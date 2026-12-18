@@ -67,6 +67,8 @@ const LISTED: readonly PlaceEntry[] = [
   // (#today/daily, #today/jobs, #today/review), found by search and reached from Today, not filed in the Desk. The Job
   // Board and the Quarterly Review keep their own Clearance Levels (modes.json `within`), so Today's tabs open as before.
   { id: "today", page: "today", label: "Today", owner: "desk", drawer: "today", mode: "today", aliases: ["today's work", "daily work", "contract of the day", "memo of the day", "night shift"], art: "karatesaurus" },
+  // The Department Bulletin moved off Home into the Desk's Today drawer (design study W2-03): this week's notices, the Incident first.
+  { id: "bulletin", page: "bulletin", label: "Department Bulletin", short: "Bulletin", note: "This week's notices: the Incident, the Office Pool, the Rivalry and more.", owner: "desk", drawer: "today", aliases: ["bulletin", "notices", "notice board", "cork board", "weekly incident", "incident", "office pool"], art: "mr-clip" },
   { id: "daily", page: "daily", label: "Daily Bout", note: "Today's Contract of the Day: one seeded fight, the same for everyone, with a streak.", owner: "desk", parent: "today", mode: "today", aliases: ["daily", "bout of the day", "streak"] },
   { id: "jobs", page: "jobs", label: "Job Board", owner: "desk", parent: "today", mode: "job-board", aliases: ["the job board", "contracts", "job", "jobs"] },
   { id: "review", page: "review", label: "Quarterly Review", owner: "desk", parent: "today", mode: "quarterly-review", aliases: ["the quarterly review", "weekly boss", "quarterly", "review"] },

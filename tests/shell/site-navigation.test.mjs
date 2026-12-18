@@ -50,10 +50,10 @@ test("every Desk place has one drawer; Home, Settings and saves are not in the D
   for (const page of ["home", "settings", "save", "search"]) assert.ok(!inDesk.includes(page), page);
 });
 
-test("the menu (plan §3): Play holds three, Today one, Collect six, Learn the exams and the reading", () => {
+test("the menu (plan §3): Play holds three, Today two, Collect six, Learn the exams and the reading", () => {
   const ids = (drawer) => drawerPlaces(drawer).map((place) => place.id);
   assert.deepEqual(ids("play"), ["playtest", "campaigns", "fieldtest"], "Play: 6 -> 4 -> 3 (Fight a Friend is Quick Duel's opponent choice)");
-  assert.deepEqual(ids("today"), ["today"], "Today: 3 -> 1");
+  assert.deepEqual(ids("today"), ["today", "bulletin"], "Today: 3 -> 1, then the Bulletin moved in from Home (W2-03)");
   assert.deepEqual(ids("collect"), ["cards", "collection", "wardrobe", "forge", "personnel", "replay"]);
   assert.deepEqual(ids("learn").slice(0, 5), ["learn", "fundamentals", "quickstart", "rules", "manual"], "Kata Problems is The Fundamentals' practice shelf");
   assert.equal(pageLabel("today"), "Today", "Today's header names it, not Home");

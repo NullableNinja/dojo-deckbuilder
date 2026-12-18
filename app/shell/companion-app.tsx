@@ -113,13 +113,13 @@ const prefetchShellMenus = () => {
   if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(run, { timeout: 4000 });
   else window.setTimeout(run, 2000);
 };
-// Home's lower half on a phone (the Dojo Record line and the Bulletin · Card of the day · Forge Five folder) draws card
+// Home's lower half on a phone (the Card of the day · Forge Five folder) draws card
 // faces and reads the Forge: one chunk of its own, like the stacked Home's card panels (docs/performance-audit.md).
 const loadHomeFolder = () => import("../home/home-folder");
 const LazyHomeLowerFolder = lazyWithRetry(() => loadHomeFolder().then((module) => ({ default: module.HomeLowerFolder })));
-function HomeLowerFolder(props: { oriented: boolean; onBrowse: () => void; focusIncident?: boolean }) {
+function HomeLowerFolder(props: { oriented: boolean; onBrowse: () => void }) {
   const [focused, setFocused] = useState(false);
-  const [ref, near] = useNearViewport<HTMLDivElement>("240px 0px", focused || props.focusIncident);
+  const [ref, near] = useNearViewport<HTMLDivElement>("240px 0px", focused);
   return <div ref={ref} role="group" aria-label="Around the dojo" tabIndex={near ? undefined : 0} onFocus={() => setFocused(true)}>
     {near && <Suspense fallback={null}><LazyHomeLowerFolder {...props} /></Suspense>}
   </div>;
@@ -133,10 +133,6 @@ const BadgeOffice = (props: ComponentProps<typeof LazyBadgeOffice>) => <Suspense
 // after first paint.
 const LazySeriesCelebrationHost = lazyOptional("series-celebration-load", async () => (await import("../collection/series-celebration-host")).SeriesCelebrationHost);
 const SeriesCelebrationHost = () => <Suspense fallback={null}><LazySeriesCelebrationHost /></Suspense>;
-// The stacked Home's Department Bulletin (wide screens) carries the Kata Problem sets and the fighters' rivalries for its
-// notices: its own chunk, below the fold, like the card panels beside it.
-const LazyBulletinBoard = lazyWithRetry(() => import("../home/bulletin-board").then((module) => ({ default: module.BulletinBoard })));
-const BulletinBoard = (props: { focusIncident?: boolean }) => <Suspense fallback={null}><LazyBulletinBoard {...props} /></Suspense>;
 // "Your cards were reprinted" waits for a quiet Home. Once it can open, keep it mounted as the route changes so
 // a note that appeared can record that it was seen when the player leaves.
 const LazyReprintedCardsMount = lazyOptional("reprinted-cards-load", async () => (await import("../cards/reprinted-cards")).ReprintedCardsMount);
@@ -302,7 +298,7 @@ function useOrientationCast(offered: boolean): OrientationOffer["cast"] | null {
   return cast;
 }
 
-function HomeView({ goTo, displayName, avatar, pictureSrc, focusIncident }: { goTo: (view: ViewId) => void; displayName: string; avatar: AvatarKey; pictureSrc: string | null; focusIncident: boolean }) {
+function HomeView({ goTo, displayName, avatar, pictureSrc }: { goTo: (view: ViewId) => void; displayName: string; avatar: AvatarKey; pictureSrc: string | null }) {
   const notify = usePaperToast();
   const careerSummary = useCareerSummary();
   const access = useModeAccess();
@@ -341,11 +337,9 @@ function HomeView({ goTo, displayName, avatar, pictureSrc, focusIncident }: { go
 
     {/* Phones: the standing is the lobby's strip above the lead (W2-03), then one small folder (docs/design/pages/pages-plan.md, M9). */}
     {compact ? <>
-      <HomeLowerFolder oriented={oriented} onBrowse={() => goTo("cards")} focusIncident={focusIncident} />
+      <HomeLowerFolder oriented={oriented} onBrowse={() => goTo("cards")} />
     </> : <>
       <TodayChecklist />
-
-      <BulletinBoard focusIncident={focusIncident} />
 
       {careerSummary && <CareerBand summary={careerSummary} onGo={(page) => goTo(page)} />}
 
@@ -688,7 +682,7 @@ export default function CompanionApp() {
     {/* Sparring reports played while you were out, and the sheet that picks who trains (docs/offline-play.md). */}
     <Suspense fallback={null}><AwayLane quiet={route.page === "playtest"} /></Suspense>
     {desk && <Suspense fallback={null}><Desk route={route} focusSearch={desk.search} live={deskLive} summary={careerSummary} sealOf={sealOf} dots={openWork.at} onNavigate={goRoute} onClose={closeDesk} onSignIn={cloudEnabled && !framedPage() && !cloudSignedIn ? () => openCard("back") : undefined} /></Suspense>}
-    <div key={routeKey} ref={stageRef} className="view-stage"><PageGuard onFault={route.page === "playtest" ? clearLaunch : undefined}><ModeGate route={route}>{routed?.page === "shell" ? <HomeView goTo={goTo} displayName={agent.displayName} avatar={avatar} pictureSrc={pictureSrc} focusIncident={route.page === "home" && route.notice === "weekly-incident"} /> : routed && <RoutedPage entry={routed} route={route} shell={pageShell} />}</ModeGate></PageGuard></div>
+    <div key={routeKey} ref={stageRef} className="view-stage"><PageGuard onFault={route.page === "playtest" ? clearLaunch : undefined}><ModeGate route={route}>{routed?.page === "shell" ? <HomeView goTo={goTo} displayName={agent.displayName} avatar={avatar} pictureSrc={pictureSrc} /> : routed && <RoutedPage entry={routed} route={route} shell={pageShell} />}</ModeGate></PageGuard></div>
     {!shellMatch && <ShellBar route={route} deskOpen={deskOpen} dots={openWork.at} packs={{ tab: placeById("collection")?.owner ?? "", count: ticketsWaiting }} onNavigate={goRoute} onDesk={toggleDesk} sealed={(page) => hidden(modeAccessNow.forPage(page))} />}
     {footer && <footer className="site-footer"><div className="shell footer-inner"><div className="brand footer-brand"><BrandMark /><span><b>DOJO</b><em>DECKBUILDER</em></span></div><p>{COLOPHON.motto}</p><span>{COLOPHON.filing}</span></div></footer>}
     {scrollProgress > .2 && route.page !== "campaigns" && <button className="back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: paperScrollBehavior() })} aria-label="Back to top"><span aria-hidden="true">↑</span><b>Top</b></button>}

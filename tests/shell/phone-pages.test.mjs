@@ -7,18 +7,18 @@ import { tableMatSource, phoneMatSource } from "../helpers/mat-source.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
-test("Home on a phone says its standing once, in the lobby strip, and files Bulletin · Card of the day · Forge Five in one folder", () => {
+test("Home on a phone says its standing once, in the lobby strip, and files Card of the day · Forge Five in one folder", () => {
   const shell = read("app/shell/companion-app.tsx");
   const home = shell.slice(shell.indexOf("function HomeView"), shell.indexOf("const QUICKSTART_STEPS"));
   assert.match(home, /compact \? <>\s*<HomeLowerFolder/, "the strip above the lead (W2-03) replaces the record rows below Today");
   // Wide screens keep the stacked Home, and only they repeat the hero's call to play.
-  assert.match(home, /: <>\s*<TodayChecklist \/>\s*<BulletinBoard focusIncident=\{focusIncident\} \/>/);
+  assert.match(home, /: <>\s*<TodayChecklist \/>\s*\{careerSummary && <CareerBand/, "the Bulletin moved into the Desk (#bulletin, W2-03) at every width");
+  assert.doesNotMatch(home, /BulletinBoard/);
   assert.match(home, /\{!compact && <section className="home-final"/);
   const folder = read("app/home/home-folder.tsx");
-  assert.match(folder, /\{ id: "bulletin", label: "Bulletin"/);
+  assert.doesNotMatch(folder, /BulletinBoard|id: "bulletin"/, "the Bulletin is a Desk page now");
   assert.match(folder, /\{ id: "card", label: "Card of the day"/);
   assert.match(folder, /forgeShown \? \[\{ id: "forge" as const, label: "Forge Five"/);
-  assert.match(folder, /<BulletinBoard inFolder focusIncident=\{focusIncident\} \/>/);
   assert.match(folder, /<HomeCardOfTheDay onBrowse=\{onBrowse\} inFolder \/>/);
   assert.match(folder, /<HomeForgeFive oriented=\{oriented\} inFolder \/>/);
   // The strip's seal links to the one Dojo Record, the Collection's Record tab; the packs chip shows only while tickets wait.
@@ -26,14 +26,16 @@ test("Home on a phone says its standing once, in the lobby strip, and files Bull
   assert.match(strip, /<a className="home-strip-record" href=\{serializeRoute\(DOJO_RECORD_ROUTE\)\}>/);
   assert.match(strip, /[{:]\s*packs && <StatChip href=\{serializeRoute\(\{ page: "collection", tab: "packs" \}\)\}/);
   assert.match(strip, /\{firstPack\.offered\s*\? <button type="button" className="home-strip-chip" onClick=\{firstPack\.open\}/, "a new career's first pack, when on offer, opens from the same chip (content/packs.json boosterRules.firstPack)");
-  assert.match(shell, /useNearViewport<HTMLDivElement>\("240px 0px", focused \|\| props.focusIncident\)/);
+  assert.match(shell, /useNearViewport<HTMLDivElement>\("240px 0px", focused\)/);
   assert.match(read("app/career/career-stamp.tsx"), /DOJO_RECORD_ROUTE: SiteRoute = \{ page: "collection", tab: "record" \}/);
 });
 
-test("the Bulletin's sideways cork keeps its swipes inside Home's folder", () => {
+test("the Bulletin is its own page in the Desk, with its own heading and this week's notices", () => {
   const board = read("app/home/bulletin-board.tsx");
-  assert.match(board, /className="bulletin-cork" data-pager-ignore=\{inFolder \? "" : undefined\}/);
-  assert.match(board, /\{!inFolder && head\}/);
+  assert.match(board, /return <main className="shell bulletin" aria-labelledby="bulletin-title">\s*\{head\}/);
+  assert.match(board, /<h1 id="bulletin-title">Department Bulletin<\/h1>/);
+  assert.match(board, /origin="#bulletin\/weekly-incident"/);
+  assert.match(read("app/shell/routes.ts"), /row\(\{ hash: "bulletin", id: "bulletin", loading: "page"/);
 });
 
 test("a folder sheet on Home keeps the light and dark tokens (no hard-coded colours, no green)", () => {

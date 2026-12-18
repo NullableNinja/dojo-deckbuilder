@@ -37,9 +37,10 @@ test("every open place is a tile and every closed one is left out, at every leve
 
 test("a drawer with nothing open is left out; Learn (reference) is always there; Level 15 shows every drawer", () => {
   const atOne = visibleDrawers(sealsAt(1)).map((drawer) => drawer.id);
-  assert.ok(!atOne.includes("today"), "Today has nothing open at Level 1 (it opens at 4, the Daily Bout's level)");
+  // The Department Bulletin (W2-03) is open from day one, as it was on Home: at Level 1 it is the Today drawer's only place.
+  assert.deepEqual(drawerContent("today", sealsAt(1)).open.map((place) => place.id), ["bulletin"], "Today's own work opens at 4, the Daily Bout's level");
   assert.ok(!atOne.includes("collect"), "Collect has nothing open at Level 1 (the Card Library opens at 2)");
-  assert.deepEqual(atOne, ["play", "learn"]);
+  assert.deepEqual(atOne, ["play", "today", "learn"]);
   assert.deepEqual(visibleDrawers(sealsAt(15)).map((drawer) => drawer.id), DESK_DRAWERS.map((drawer) => drawer.id));
   const learn = drawerContent("learn", () => ({ level: 99 }));
   assert.ok(learn.reference.length >= 4, "reference never seals");
