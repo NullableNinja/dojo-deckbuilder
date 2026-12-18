@@ -4768,3 +4768,5 @@ body:has(> .scene-reveal) .playtest-shell--live > .playtest-vfx-layer { display:
     overflow-y: clip;
   }
 }
+/* The player's fighter's rank title under the name (docs/design/fighter-ranks-study.md): brass, calm, never ember. */
+.fighter-rank { display: block; color: var(--pf-brass-text); font: 700 11px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }

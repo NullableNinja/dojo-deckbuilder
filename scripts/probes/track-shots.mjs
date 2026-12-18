@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Screenshots of a fighter's Personnel Track (docs/design/gold-stars-fighter-track.md) on the Personnel File and the
-// Forge's Upgrade a fighter screen, at the push's six sizes, light and dark. Report only.
+// Forge's Upgrade a fighter screen, at the push's six sizes, light and dark, plus the rank-up stamp on the Forge. Report only.
 //   node --experimental-strip-types --no-warnings scripts/probes/track-shots.mjs --base http://localhost:4173/ --out DIR
 // The save is a Level 30 career with one fighter at track level 5 (Defense Specialty), built through the real career
 // economy and Workshop rules, never typed in by hand.
@@ -53,7 +53,7 @@ for (const [label, width, height, mobile] of SIZES) for (const theme of ["light"
     await open();
     const track = page.locator(".track").first();
     await track.waitFor({ timeout: 10000 });
-    // Two viewport shots: the track's head (meter, Specialty, the button), then its list of levels.
+    // Two viewport shots: the track's head (rank ladder, Specialty, the button), then its list of levels.
     const name = `track-${screen}-${label}-${theme}.png`;
     for (const [part, selector] of [["head", ".track .workshop-fighter__head"], ["levels", ".track .track-level[data-rung='next']"]]) {
       await page.locator(selector).first().evaluate((node) => node.scrollIntoView({ block: "center" }));
@@ -65,6 +65,12 @@ for (const [label, width, height, mobile] of SIZES) for (const theme of ["light"
       small: [...node.querySelectorAll("button, input[type=radio]")].map((el) => (el.type === "radio" ? el.closest("label") : el)).filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && (r.height < 44 || r.width < 44); }).map((el) => `${(el.textContent || "").trim().slice(0, 24)} ${Math.round(el.getBoundingClientRect().width)}x${Math.round(el.getBoundingClientRect().height)}`),
     }));
     report.push({ name, ...check, errors: [...errors] });
+    if (screen !== "forge") continue;
+    // The rank-up moment: filing level 6 completes Specialist. Reduced motion is on, so this is the still stamp.
+    await page.getByRole("button", { name: /^File level 6/ }).click();
+    await page.locator(".track .rank-up").first().evaluate((node) => node.scrollIntoView({ block: "center" }));
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `${out}/${name.replace(".png", "-rankup.png")}` });
   }
   await context.close();
 }
