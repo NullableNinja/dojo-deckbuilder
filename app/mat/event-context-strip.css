@@ -23,3 +23,7 @@
 .event-context--redo summary::after { content: "▸"; margin-inline-start: auto; color: var(--pf-brass-on-ink); }
 .event-context--redo details[open] summary::after { content: "▾"; }
 .event-context--redo details p { margin: 0; padding-block-end: 8px; }
+
+/* The basic-table note (app/play/basic-table-note.tsx): its label keeps its width and the sentence wraps beside it. */
+.table-note .event-context-title { align-items: baseline; }
+.table-note .event-context-title b { flex: none; }

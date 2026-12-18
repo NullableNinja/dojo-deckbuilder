@@ -11,6 +11,7 @@ import type { PlayState } from "./why-chip.ts";
 import { faceModel } from "../cards/card-face-model.ts";
 import "./mat-momentum.css";
 import type { EngineCard } from "./clash-engine.ts";
+import { cardKind, isAttackCard, isDefenseCard, num } from "./card-kind.ts";
 import type { EngineAction, EngineGame, EnginePending, EngineSeat } from "./engine-session.ts";
 import { legalGuards } from "./guard-choice.ts";
 import { comboChip, goesFirst, isTempoChip, momentumMeter, standingOfferSheet, statusLabels, windowAnswers, type MatPhase, type PreviewLine, type PreviewTone } from "./mat-view.ts";
@@ -26,9 +27,7 @@ export const SeatContext = createContext({ me: 0, them: 1 });
 export const useSeats = () => useContext(SeatContext);
 export const PHASE_WORD: Record<MatPhase, string> = { "player-initiate": "INITIATE", "player-yell": "YELL", "player-ascend": "ASCEND", "defense-window": "REACTION", "reversal-window": "REVERSAL", "ai-ready": "OPPONENT" };
 export const HAND_PRIORITY = ["play-attack", "play-card", "practice", "bad-habit-focus"];
-export const num = (value: unknown) => Number.parseInt(String(value ?? 0), 10) || 0;
-export const isAttackCard = (card: EngineCard) => num(card.stats?.["Attack Power"]) > 0;
-export const isDefenseCard = (card: EngineCard) => num(card.stats?.Guard) > 0 && (card.subtype === "Defense" || (card as MatCard).details?.Type === "Defense");
+export { cardKind, isAttackCard, isDefenseCard, num } from "./card-kind.ts";
 const HP_BANDS = [80, 60, 40, 20]; // above 80% band 5 … below 20% band 1
 export const hpBand = (percent: number) => 5 - HP_BANDS.filter((edge) => percent <= edge).length;
 /** Which status look the life bar takes (strongest first): an arena draft effect, or a real damage-prevention status. */
@@ -165,7 +164,6 @@ function NativeCardArt({ card }: { card: MatCard }) {
   return <span className="native-card-art" aria-hidden="true"><span className="native-card-ribbon">{card.subtype || card.cardType}</span><b>{glyph}</b><strong>{card.name}</strong><small>{(card.rulesText ?? "No additional effect.").slice(0, 112)}</small><em>DDB · CERTIFIED COPY</em></span>;
 }
 
-export const cardKind = (card: EngineCard) => isAttackCard(card) ? "attack" : isDefenseCard(card) ? "defense" : card.subtype === "Kata" ? "kata" : card.cardType.toLocaleLowerCase();
 /** Tone shapes, so a preview never relies on colour alone. */
 export const PREVIEW_ICON: Record<PreviewTone, string> = { hit: "▼", lethal: "✖", stopped: "■", avoided: "↷" };
 export const previewClass = (line: PreviewLine) => `qd-preview qd-preview--${line.whose} qd-preview--${line.tone}`;

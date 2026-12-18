@@ -12,6 +12,7 @@ import { QUICK_DUEL_HOUSE_RULES, houseRuleFitsEdition, houseRulesForEdition } fr
 import { ChoiceCards, Segmented, SettingsTabs, Switch } from "./play-setup-parts";
 import { DIFFICULTIES, type Difficulty, type HouseSettings, type MotionMode } from "./play-setup-settings";
 import type { Edition } from "./editions";
+import { basicTableApplies, basicTableDifficulty, newcomerProgress, newcomerQualifies } from "./basic-table";
 
 const tableOptions = (gameDefinitionJson as unknown as { tableOptions?: { id: string; description: string }[] }).tableOptions ?? [];
 const tableDescription = (id: string) => tableOptions.find((option) => option.id === id)?.description.replace(/ Off:.*$/, "") ?? "";
@@ -52,6 +53,7 @@ function TableRulesPanel({ settings, onSettings, edition, sessionMode, fighterId
   return <>
           <h3 className="play-panel-title">Table rules</h3>
           <div className="play-switch-list">
+            {sessionMode === "quick-duel" && newcomerQualifies(newcomerProgress()) && <Switch label="Basic table until my first Fundamentals exam" description="No scenes, Tempo or Combos yet, against a Student opponent. Untick for the full rules." checked={settings.basicTable !== false} onChange={(value) => onSettings({ ...settings, basicTable: value })} />}
             <Switch label="Tempo" description={tableDescription("tempo")} checked={settings.tempo} onChange={(value) => onSettings({ ...settings, tempo: value })} />
             <Switch label="Locations" description={tableDescription("locations")} checked={settings.locations} onChange={(value) => onSettings({ ...settings, locations: value })} />
             <Switch label="Balanced opening Market" description={tableDescription("balancedMarket")} checked={settings.balancedMarket} onChange={(value) => onSettings({ ...settings, balancedMarket: value })} />
@@ -107,7 +109,7 @@ export function RulesStep({ mode, sessionMode, edition, fighterId, format: selec
           <div className="play-format__facts"><span><b>{selectedMode.title}</b></span><span>{selectedMode.players}</span><span>{selectedMode.win}</span></div>
           {opponents && <label className="play-inline-select"><span>Opponents</span><select value={opponents.value} onChange={(event) => opponents.onChange(Number(event.target.value))}>{[2, 3, 4, 5].map((count) => <option value={count} key={count}>{count} opponents · {count + 1} fighters</option>)}</select></label>}
         </div>
-        <SetupPayroll mode={mode} difficulty={settings.difficulty} />
+        <SetupPayroll mode={mode} difficulty={basicTableDifficulty(settings, basicTableApplies({ mode: sessionMode, settings, progress: newcomerProgress() }))} />
         <button type="button" className="button ghost" onClick={onReset}>Reset match rules</button>
         <small className="play-field-hint">Resets opponent difficulty, table rules, and house rules.</small>
         <button type="button" className="button primary field-test-launch play-launch" disabled={launchDisabled} onClick={onLaunch}>{startLabel} <span aria-hidden="true">→</span></button>

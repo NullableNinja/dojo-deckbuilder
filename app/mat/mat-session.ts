@@ -7,6 +7,8 @@ import type { AutoLaunch } from "../play/launch-queue.ts";
 import type { FriendMeta } from "../play/friend-duel.ts";
 import { auditRuleForLaunch, launchRefusal } from "../play/launch-guard.ts";
 import { reportAudit } from "../platform/internal-audit.ts";
+import { NEWCOMER_TABLE } from "../play/basic-table.ts";
+import { playableOpeningSeed } from "./opening-deal.ts";
 
 /** A launch can fix the seed, table and difficulty (the Daily Bout, puzzles, Case Files); otherwise the player's settings apply. */
 export type MatLaunch = {
@@ -16,6 +18,10 @@ export type MatLaunch = {
   /** Auto battle for this bout: offered (the default against the computer), hidden (`offer: false`), or started on Auto. */
   auto?: AutoLaunch;
   hotseatExpectedId?: string | null;
+  /** A new player's basic table (app/play/basic-table.ts): its table is laid over by the host, and its deal opens with an Attack. */
+  basicTable?: true;
+  /** The first full-table Quick Duel after a basic one: the mat shows the once-only "full table" note. Presentation only. */
+  fullTableNote?: true;
 };
 
 /** The player's settings a launch falls back on, and whose remembered Auto style a bout launched on Auto plays. */
@@ -39,9 +45,15 @@ export function matSetup(start: MatLaunch, { rulesVersion, table, difficulty }: 
  * in its style or the player's last one; where Auto is not allowed, the bout simply starts with the player.
  */
 export function newMatSession(start: MatLaunch, defaults: MatDefaults, storage?: Storage | null): EngineSession {
-  const session = new EngineSession(matSetup(checkedLaunch(start), defaults));
+  const session = new EngineSession(dealtSetup(start, matSetup(checkedLaunch(start), defaults)));
   if (start.auto?.start) handToAuto(session, 0, start.auto.start.style ?? readAutoStyle(defaults.player, storage).id);
   return session;
+}
+
+/** A basic table with no fixed seed deals the first nearby seed whose opening hand can attack; any other setup is unchanged. */
+function dealtSetup(start: MatLaunch, setup: SessionSetup): SessionSetup {
+  if (!start.basicTable || start.seed !== undefined) return setup;
+  return { ...setup, seed: playableOpeningSeed(setup, NEWCOMER_TABLE.openingHand) };
 }
 
 /**

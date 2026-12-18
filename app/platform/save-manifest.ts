@@ -91,7 +91,7 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   ...local("setting", ["paper-fu-office-memos-v1"]),
   ...local("setting", [
     "paper-fu-theme", "paper-fu-sound-v1", "paper-fu-edition-v1", "ddb-experiments", "paper-fu-library-layout-v1",
-    "paper-fu-card-layout-v1", "paper-fu-card-face-v1", "paper-fu-commentary-v1", "paper-fu-field-test-watch", "ddb-field-settings",
+    "paper-fu-card-layout-v1", "paper-fu-card-face-v1", "paper-fu-commentary-v1", "paper-fu-field-test-watch", "ddb-field-settings", "paper-fu-full-table-note-v1",
     "ddb-vfx-mode", "ddb-selected-game-mode",
   ]),
   // The agent profile (app/platform/user-preferences.ts): the agent's name, avatar, title and accent, with the presentation
