@@ -29,6 +29,8 @@ function seatFacts(game) {
     attackedThisTurn: (id) => Boolean(seat(id)?.turnStats?.attacked),
     blockedSinceOwnHide: (id) => Boolean(game.sp().blockedSinceHide[id]),
     choose: (run, request) => {
+      // The player already answered as the card was declared (sp-precommit, sp-declare-use in game.mjs); an answer
+      // that is no longer offered falls back to the first option.
       if (request.kind === "option" && run.sourceId in game.sp().precommit) {
         const index = game.sp().precommit[run.sourceId];
         delete game.sp().precommit[run.sourceId];
@@ -48,11 +50,13 @@ function seatFacts(game) {
       const card = game.findInstance(player, run.sourceId);
       if (!card || !player.equipment.includes(card) || !ctx.attackCard) return;
       const defending = ctx.defensePlayed !== undefined;
+      // Weapon bonuses are part of Attack Power (rules glossary: Attack Power), so they give nothing while defending.
       if (op.options.handler === "paperfu.weaponContribution" && !defending) {
         const amount = game.weaponAtkGiven(player, card, op.options.amount, ctx);
         if (amount) { ctx.attackPowerModifier = (ctx.attackPowerModifier ?? 0) + amount; game.markUse(player, card); }
       }
       // An Armor the strike ignores ("ignores only its Armor DEF") gives it nothing and so takes no wear from it.
+      // Armor adds DEF only to its wearer's defense, and only against its printed zones (rules glossary: Armor).
       if (op.options.handler !== "paperfu.armorContribution" || !defending || !(op.options.zones.includes(ctx.zone) || op.options.zones.includes("Any"))) return;
       // "Ignore all matching Armor DEF" counts how much DEF it ignored (read by the exit check).
       const mods = game.sp().strikeMods[ctx.attackCard.instanceId];
@@ -74,6 +78,7 @@ function seatHealth(game) {
     gainFocus: (run, amount, { printed }) => {
       const player = seat(run.actorId);
       let gained = amount;
+      // A Denied stamp takes 1 from a printed Focus gain on its owner's own turn and is spent (printedFocusGain).
       if (printed) gained -= printedFocusGain(game.sp().ledger, game.statusRules, player.id, amount, player.id === game.activePlayer).reduction;
       game.gainFocusFor(player, Math.max(0, gained));
     },
@@ -88,6 +93,7 @@ function seatHealth(game) {
       const player = seat(id);
       if (key === "active") { player.hp = Math.min(player.maxHp, player.hp + amount); return; }
       const fighter = player.roster?.[key];
+      // A K.O.'d fighter is not healed: bringing one back is a Revive (rules glossary: Revive).
       if (fighter && fighter.hp > 0) fighter.hp = Math.min(fighter.maxHp ?? fighter.hp, fighter.hp + amount);
     },
     /** "After that Consumable resolves, ...": run once the event's Consumable use has resolved (a cancelled one gives nothing). */
@@ -156,6 +162,7 @@ function seatTurnFacts(game) {
       return recorded ?? seat(target)?.hand.length ?? 0;
     },
     /** Has this player begun a turn this round (its own Initiate has come, or is in progress)? */
+    // During Honor the round's turn order is still being locked, so no turn has begun yet (rules glossary: Round).
     turnBegunThisRound: (id) => { const at = game.turnOrder.indexOf(id); return game.phase !== "Honor" && at >= 0 && at <= game.turnOrderPosition; },
     attackFacts: (id) => seat(id)?.comboFacts?.turnAttacks ?? [],
     blocksThisRound: (id) => seat(id)?.comboFacts?.roundBlocks ?? [],

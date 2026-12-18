@@ -88,9 +88,37 @@
 /* The Personnel File's Field Commendation line: a full-width row, 44 px or taller, brass once filed. */
 /* The Personnel Track: a ten-notch brass meter, then one row per level. Filed levels wear brass, the next level the ink
    outline, levels still ahead stay muted paper. Tokens only: the same rules read in light and dark. */
-.track-meter { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 3px; height: 10px; }
-.track-meter i { display: block; background: var(--pf-surface-dim); border: 1px solid var(--pf-line); }
-.track-meter i[data-filed] { background: var(--pf-brass); border-color: var(--pf-brass); }
+/* The rank ladder (docs/design/fighter-ranks-study.md): five rungs, held in brass, the next outlined in ink, the rest
+   muted paper. It answers to the panel's own width: below 420 px (a phone's Personnel File sheet) it is two rows, so
+   every title fits whole at the 12 px floor. */
+.track { container: track / inline-size; }
+.rank-ladder { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+@container track (max-width: 420px) { .rank-ladder { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.rank-ladder li {
+  display: grid; align-content: center; justify-items: center; min-height: 44px; padding: 4px 2px; text-align: center;
+  color: var(--pf-ink-soft); background: var(--pf-surface); border: 1px solid var(--pf-line);
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+.rank-ladder b { font-size: 12px; line-height: 1.15; }
+.rank-ladder small { font-family: var(--pf-mono); font-size: 11px; color: var(--pf-muted); }
+.rank-ladder li[data-state="held"] { color: var(--pf-manila-ink); background: var(--pf-brass); border-color: var(--pf-brass); }
+.rank-ladder li[data-state="held"] small { color: var(--pf-manila-ink); }
+.rank-ladder li[data-state="next"] { color: var(--pf-ink); border: 2px solid var(--pf-ink); }
+/* A rank is one line unless it is the one being worked toward. */
+.rank-line { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; align-items: baseline; padding: 8px 10px; font-size: 13px; border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); background: var(--pf-surface); }
+.rank-line span { color: var(--pf-ink-soft); }
+.rank-line small { grid-column: 2; font-family: var(--pf-mono); font-size: 11px; color: var(--pf-brass-text); }
+.rank-line[data-state="held"] { border-color: var(--pf-brass); background: color-mix(in srgb, var(--pf-brass-soft) 22%, var(--pf-surface)); }
+.rank-line[data-state="ahead"] { color: var(--pf-ink-soft); }
+.rank-open { display: grid; gap: 6px; }
+.rank-open__title { font-family: var(--pf-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--pf-ink); }
+/* The rank-up moment: a brass stamp that lands once; still under reduced motion. */
+.rank-up {
+  justify-self: start; margin: 0; padding: 4px 14px; color: var(--pf-brass-text); border: 3px solid var(--pf-brass); border-radius: 6px;
+  font: 400 18px/1.1 var(--pf-display); letter-spacing: .06em; text-transform: uppercase; animation: rank-up-stamp 380ms ease-out both;
+}
+@keyframes rank-up-stamp { from { opacity: 0; transform: scale(1.4) rotate(-8deg); } to { opacity: 1; transform: scale(1) rotate(-3deg); } }
+@media (prefers-reduced-motion: reduce) { .rank-up { animation: none; transform: rotate(-3deg); } }
 .track-levels { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .track-level {
   display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px 10px; min-width: 0;

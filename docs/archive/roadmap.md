@@ -1,5 +1,7 @@
 # Roadmap (owner's game plan, Dec 7)
 
+> Archived Dec 18 during the push; superseded by PUSH_PLAN.md / the push brief.
+
 Owner: "After this, our next priority is getting done the backlog of work, followed (and including) getting all of the
 cards up and working for second printing, then we're going to cut over to it and fix the pieces that are broken in
 second printing. After that, we're going to make story mode v2… but first we have to knock out the above features."

@@ -14,3 +14,12 @@ export const ORIENTATION = {
 
 /** The parts of the setup that make the tutorial table: the plain Dummy (not in the catalog) and the stacked draws. */
 export const orientationSetup = (match: FirstMatch = FIRST_MATCH) => ({ characterCards: [orientationDummy(match)], position: firstMatchPosition(match) });
+
+/**
+ * Orientation Day's two fighters, for pictures (Home's lead): the player's fighter by catalog ID, and the opponent the match
+ * itself fights, from the same content entry: its name, stats and picture folder (the tutorial Dummy is not in the catalog).
+ */
+export const orientationCast = (match: FirstMatch = FIRST_MATCH) => ({
+  fighterId: match.fighterId,
+  guest: { name: match.opponent.name, stats: match.opponent.stats, cutout: match.opponent.cutout },
+});

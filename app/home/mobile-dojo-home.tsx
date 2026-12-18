@@ -1,19 +1,22 @@
+// Home on a phone and a tablet: the lead card (app/home/home-lead.ts), other saved runs, Today's four cards and "More ways to play".
 import { useOpenTasks } from "../today/use-open-tasks";
 import { TaskDot } from "../ui/task-dot";
 import { placeById } from "../shell/site-navigation";
 import { useCallback, useEffect, useState } from "react";
 import type { Docket } from "../story/story-docket";
-import { facingProps, fighterIllustrationUrl } from "../mat/fighter-art";
-import { fighterById, fighterName } from "../today/daily-roster";
+import { facingProps, fighterIllustrationUrl, fighterPortraitUrl } from "../mat/fighter-art";
+import { fighterById } from "../today/daily-roster";
 import { useDailyChallenge } from "../today/use-daily-challenge";
 import { dailyNumber } from "../today/daily-bout.ts";
 import { localDayNumber } from "../today/local-day.ts";
 import { useDailyRecord } from "../today/daily-store";
 import { fieldTestStatus } from "../ladder/ladder-status";
 import type { HomeHero } from "./home-hero";
+import type { HomeLead, LeadVenue } from "./home-lead";
+import { ShellHold } from "../shell/shell-busy-hooks";
 import { boardFor, completedOn } from "../today/job-postings";
 import { attemptsLeft, readReview, REVIEW, reviewFor } from "../today/quarterly-review";
-import { serializeRoute, type SiteRoute } from "../shell/routing";
+import { serializeRoute } from "../shell/routing";
 import { sagaRunLine, sagaStatus } from "../story/story-status";
 import { useModeAccess } from "../play/mode-gate";
 import { economy } from "../career/career";
@@ -25,49 +28,35 @@ import "./mobile-dojo-home.css";
 import { currentWorldFlags } from "../story/world-state.ts";
 import { softFailure } from "../platform/soft-failure.ts";
 
-type HomeLead = {
-  route: SiteRoute;
-  title: string;
-  detail: string;
-  action: string;
-  artwork: string;
-  fighterId: string;
-  /** The stamp on the art while something is in progress ("Run in progress", "Match on hold"). */
-  stamp?: string;
-};
+const VENUE_ART: Record<LeadVenue, string> = { mailroom: mailroomArt, office: officeArt, story: storyArt };
 
+/** The lead's one action (a page link, or a button when the lead is an action) and its quiet second choice; Home's phone card and wide stage both use it. */
+export function LeadActions({ lead, actionClass, secondaryClass }: { lead: HomeLead; actionClass: string; secondaryClass: string }) {
+  return <div className="home-lead-actions action-pair">
+    {lead.onAct ? <button type="button" className={actionClass} onClick={lead.onAct}>{lead.action}<span aria-hidden="true">→</span></button>
+      : <a className={actionClass} href={serializeRoute(lead.route)}>{lead.action}<span aria-hidden="true">→</span></a>}
+    {lead.secondary && <button type="button" className={secondaryClass} onClick={lead.secondary.onAct}>{lead.secondary.label}</button>}
+  </div>;
+}
 
-function homeLead(hero: HomeHero, ladder: ReturnType<typeof fieldTestStatus>): HomeLead {
-  // A match left on the mat and kept leads: it is what the player walked away from last.
-  if (hero.kind === "match") {
-    const { match } = hero;
-    return {
-      route: { page: "playtest" }, title: "Your match is waiting", detail: `${match.label} · ${match.fighterName ?? fighterName(match.fighterId)}${match.opponentId ? ` vs ${match.opponentName ?? fighterName(match.opponentId)}` : ""}`,
-      action: "Resume the match", artwork: officeArt, fighterId: hero.faceOff.fighterId, stamp: "Match on hold",
-    };
-  }
-  if (ladder.active) {
-    const { fighterId, floor, floorName } = ladder.active;
-    return {
-      route: { page: "fieldtest" }, title: floorName, detail: `Corporate Ladder · Floor ${floor} of ${ladder.floors}`,
-      action: "Continue run", artwork: floor === 1 ? mailroomArt : officeArt, fighterId, stamp: "Run in progress",
-    };
-  }
-  const { fighterId } = hero.faceOff;
-  if (hero.kind === "story") return {
-    route: { page: "campaigns", story: { view: "board" } }, title: "Story Mode", detail: sagaRunLine(hero.run),
-    action: "Continue Story Mode", artwork: storyArt, fighterId, stamp: "Run in progress",
-  };
-  return {
-    route: { page: "fieldtest" }, title: "The Corporate Ladder", detail: `Pick a fighter · ${ladder.floors} floors`,
-    action: "Start a run", artwork: mailroomArt, fighterId,
-  };
+/** A cut-out picture; a plain paper silhouette holds its place until the art arrives on a slow connection (W2-04). */
+function CutoutArt({ image, eager = false }: { image: string | undefined; eager?: boolean }) {
+  const [loaded, setLoaded] = useState(false);
+  if (!image) return null;
+  return <span className="home-fighter-art" data-loaded={loaded || undefined}>
+    <img key={image} src={image} alt="" {...facingProps(image)} loading={eager ? "eager" : "lazy"} decoding="async" onLoad={() => setLoaded(true)} />
+  </span>;
 }
 
 function FighterArt({ fighterId, eager = false }: { fighterId: string; eager?: boolean }) {
   const fighter = fighterById.get(fighterId);
-  const image = fighter && fighterIllustrationUrl(fighter);
-  return image ? <img src={image} alt="" {...facingProps(image)} loading={eager ? "eager" : "lazy"} decoding="async" /> : null;
+  return <CutoutArt image={fighter && fighterIllustrationUrl(fighter)} eager={eager} />;
+}
+
+/** Who stands opposite on the lead card: a guest by its picture folder, else a catalog fighter, else nobody. */
+function LeadOpponent({ lead }: { lead: HomeLead }) {
+  if (lead.guest) return <CutoutArt image={fighterPortraitUrl(lead.guest.cutout)} eager />;
+  return lead.opponentId ? <FighterArt fighterId={lead.opponentId} eager /> : null;
 }
 
 /**
@@ -144,9 +133,9 @@ function Today({ storyUrl, storyFighterId }: { storyUrl: string; storyFighterId:
   </section>;
 }
 
-export function MobileDojoHome({ hero }: { hero: HomeHero }) {
+export function MobileDojoHome({ hero, lead }: { hero: HomeHero; lead: HomeLead }) {
+  const duel = Boolean(lead.guest || lead.opponentId);
   const ladder = fieldTestStatus();
-  const lead = homeLead(hero, ladder);
   const access = useModeAccess();
   const shown = (page: string) => access.forPage(page)?.open !== false;
   const story = sagaStatus().active;
@@ -155,15 +144,18 @@ export function MobileDojoHome({ hero }: { hero: HomeHero }) {
   const otherLadder = lead.route.page !== "fieldtest" && shown("fieldtest") ? ladder.active : null;
   return <section className="mobile-dojo-home shell" aria-label="Dojo home">
     <section className="mobile-dojo-feature" aria-labelledby="mobile-dojo-title">
+      {lead.intro && <ShellHold reason="intro" />}
       <div className="mobile-dojo-feature-art" aria-hidden="true">
-        <img className="mobile-dojo-venue" src={lead.artwork} alt="" fetchPriority="high" decoding="async" />
-        <div className="mobile-dojo-feature-fighter"><FighterArt fighterId={lead.fighterId} eager /></div>
+        <img className="mobile-dojo-venue" src={VENUE_ART[lead.venue]} alt="" fetchPriority="high" decoding="async" />
+        <div className={`mobile-dojo-feature-fighter${duel ? " mobile-dojo-feature-fighter--duel" : ""}`}>
+          <FighterArt fighterId={lead.fighterId} eager />{duel && <><b>VS</b><LeadOpponent lead={lead} /></>}
+        </div>
         {lead.stamp && <span className="mobile-dojo-feature-stamp">{lead.stamp}</span>}
       </div>
       <div className="mobile-dojo-feature-copy">
         <h1 id="mobile-dojo-title">{lead.title}</h1>
         <p>{lead.detail}{lead.stamp && <span className="sr-only">{lead.detail ? ". " : ""}{lead.stamp}.</span>}</p>
-        <a className="mobile-dojo-feature-action button primary" href={serializeRoute(lead.route)}>{lead.action}<span aria-hidden="true">→</span></a>
+        <LeadActions lead={lead} actionClass="mobile-dojo-feature-action button primary" secondaryClass="mobile-dojo-feature-secondary button ghost" />
       </div>
     </section>
 

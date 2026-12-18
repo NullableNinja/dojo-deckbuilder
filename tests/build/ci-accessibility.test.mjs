@@ -34,3 +34,15 @@ test("CI builds the site and runs the accessibility check", () => {
 test("the Pages deploy waits for the accessibility check", () => {
   assert.match(job("deploy"), /needs: \[verify, accessibility\]/);
 });
+
+test("the probe runs at the house sizes on request, and CI keeps its two default sizes", () => {
+  const probe = read("scripts/probes/a11y-axe.mjs");
+  for (const [key, width] of [["phone-360", 360], ["desktop-1440", 1440], ["tablet", 820]]) assert.match(probe, new RegExp(`"?${key}"?: \\{ viewport: \\{ width: ${width},`));
+  assert.match(probe, /const DEFAULT_SIZES = \["phone", "desktop"\];/);
+  assert.match(probe, /--sizes/);
+  assert.doesNotMatch(job("accessibility"), /--sizes/, "CI runs the default sizes");
+});
+
+test("the probe audits the Pack Counter (redesigned as a phone game screen in #186)", () => {
+  assert.match(read("scripts/probes/a11y-axe.mjs"), /\{ key: "packs", hash: "#collection\/packs", ready: "h1, h2" \}/);
+});

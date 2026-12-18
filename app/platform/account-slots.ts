@@ -23,15 +23,15 @@
 // before anything is removed, and a switch that cannot finish (storage full) puts the records in use back.
 import { movesWithPlayer } from "./save-manifest.ts";
 import { applyRecords, listRecords, readStamps, saveKey, saveStorage, type SaveStamps } from "./save-store.ts";
+import { readSlotState, SLOT_STATE_KEY, type SlotState } from "./slot-state.ts";
+
+export { readSlotState };
 
 export const GUEST = "guest";
-const STATE = saveKey("paper-fu-slots-v1");
 const CAREER = saveKey("paper-fu-career-v1");
 /** The record that keeps a player's stash while another player is in. */
 export const slotKey = (player: string) => saveKey(`paper-fu-slot-v1.${player}`);
 
-/** `owner`: the account whose records are in use (null: the guest's). `pending`: an account waiting on the guest offer. */
-type SlotState = { owner: string | null; guestOffered: boolean; pending: string | null };
 type Stash = { records: Record<string, string>; stamps: SaveStamps };
 /** What signing in found: the account's records are in use ("ready"), were just brought in ("switched": reload the
     page), or the guest offer waits for the player's answer ("offer": nothing syncs until then). */
@@ -40,17 +40,7 @@ export type Entry = "ready" | "switched" | "offer";
 const strings = (value: unknown): Record<string, string> =>
   value && typeof value === "object" && !Array.isArray(value) ? Object.fromEntries(Object.entries(value).filter(([, text]) => typeof text === "string")) : {};
 
-export function readSlotState(): SlotState | null {
-  try {
-    const value = JSON.parse(saveStorage.getItem(STATE) ?? "null") as (Partial<SlotState> & { version?: unknown }) | null;
-    // Anything but a record this module wrote reads as "no slots yet", never as "the guest's records are in use".
-    if (!value || typeof value !== "object" || value.version !== 1) return null;
-    return { owner: typeof value.owner === "string" ? value.owner : null, guestOffered: value.guestOffered === true, pending: typeof value.pending === "string" ? value.pending : null };
-  } catch {
-    return null;
-  }
-}
-const writeState = (state: SlotState) => saveStorage.setItem(STATE, JSON.stringify({ version: 1, ...state }));
+const writeState = (state: SlotState) => saveStorage.setItem(SLOT_STATE_KEY, JSON.stringify({ version: 1, ...state }));
 
 function readStash(player: string): Stash | null {
   try {

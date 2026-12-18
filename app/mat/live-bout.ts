@@ -176,9 +176,12 @@ export class AutoBoutHost {
     return true;
   }
 
-  /** A save the pop-up was playing when the page reloaded (marked `reel`, not unattended): pick it up on Auto. */
+  /**
+   * A save the pop-up was playing when the page reloaded or closed (marked `reel`): pick it up on Auto where it was, even
+   * one left unattended by a hidden page (owner, Dec 17). Its next save is attended again, so no turn counts as skipped.
+   */
   resumeSaved(saved: SavedSession, rawSave: string | null = null): boolean {
-    if (this.playing || !saved?.reel || saved.unattended) return false;
+    if (this.playing || !saved?.reel) return false;
     const session = EngineSession.restore(saved);
     return Boolean(session && readDuelSave(this.deps.storage) === rawSave && this.adopt(session, "boot", rawSave));
   }

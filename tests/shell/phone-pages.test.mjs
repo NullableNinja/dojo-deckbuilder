@@ -65,7 +65,8 @@ test("Personnel Files is one folder: Your files (one sideways strip), Seals said
   assert.match(page, /\{ page: "personnel", fighterId: id \}/);
   // Seals are explained once, with the files closest to their next seal (eight at most).
   assert.match(page, /function SealsGuide/);
-  assert.match(page, /\.slice\(0, 8\)/);
+  assert.match(page, /closestToSeal\(personnel, FIGHTERS/);
+  assert.match(read("app/career/personnel.ts"), /export function closestToSeal\([^)]*limit = 8\)/);
 });
 
 test("Kata Problems is one folder: a tab per Form plus Rewards, the next problem first, a sealed Form as one card", () => {
@@ -250,16 +251,15 @@ test("mobile audit batch 11: the tour holds the page between steps, the FFA ring
   assert.match(mat, /"top top" "briefing ring" "them hand"/, "sideways the ring keeps a row (modes-2)");
   assert.doesNotMatch(mat, /\.phone-mat \.pm-ring \{ display: none; \}/);
   const home = read("app/shell/companion-app.tsx");
-  assert.match(home, /const resumeFirst = compact && \(hero\.kind !== "play" \|\| Boolean\(fieldTestStatus\(\)\.active\)\);/, "only a saved game leads on compact Home");
-  assert.match(home, /return <main className="home-v3">\s*\{!resumeFirst && orientationBand\}/, "Orientation Day first for a new player (shell-5)");
-  assert.match(home, /<MobileDojoHome hero=\{hero\} \/>[\s\S]*?\{resumeFirst && orientationBand\}/, "Orientation Day follows the saved game for a returning player");
+  // W2-04: one lead at every width; a saved game outranks Orientation Day inside homeLead (tests/shell/home-lead.test.mjs).
+  assert.match(home, /<MobileDojoHome hero=\{hero\} lead=\{lead\} \/>/, "the phone draws the same lead as the wide stage");
   assert.match(read("app/story/story.css"), /> \.saga-board \{ position: relative; inset: auto; height: max\(100%, 560px\); \}/, "the board keeps its size and scrolls (story-2)");
 });
 
 test("mobile audit batch 12: coach call fits, Boss named, slimmer landscape bars, one clear button, Top steps aside", () => {
   assert.match(read("app/today/quarterly-review.css"), /\.bout-reel:has\(\.qr-call\) \.reel-standee img \{ height: clamp\(80px, 13vh, 120px\); \}/, "the three plans fit a short phone (ladder-5)");
   assert.match(read("app/today/quarterly-review.css"), /@media \(max-height: 500px\) and \(orientation: landscape\) \{\n  \.qr-call-plans \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \}/, "sideways, the plans sit side by side");
-  assert.match(phoneMatSource(), /const seatLabel = seat\.isBoss \? bossTitle\(game\) : phoneSeatLabel\(\{ side, name, title, kicker \}\)/, "the Boss keeps its stage line, with a separate identity for each other seat (app/mat/seat-label.ts)");
+  assert.match(phoneMatSource(), /const seatLabel = seat\.isBoss \? bossTitle\(game\) : phoneSeatLabel\(\{ side, name, title, kicker, rank \}\)/, "the Boss keeps its stage line, with a separate identity for each other seat (app/mat/seat-label.ts)");
   assert.match(read("app/play/play-stepper.css"), /body \.play-ready \{ padding-block: 4px; gap: 10px; \}/, "a slim ready bar sideways (mat-6)");
   assert.match(read("app/ui/globals.css"), /\.search-box input\[type="search"\]::-webkit-search-cancel-button \{ -webkit-appearance: none; appearance: none; \}/, "one clear button (reference-10)");
   assert.match(read("app/ui/globals.css"), /:root\[data-app-route="jobs"\] \.back-to-top \{ display: none; \}/, "Top stays off the Job Board's buttons (ladder-7)");
@@ -328,7 +328,7 @@ test("mobile audit batch 18: 44px word and permalink targets, folded study notes
 test("mobile-fix-19: selected tab and chip text holds its paper-on-ink pair whatever the cascade-layer order", () => {
   // Unlayered (at column 0, outside any @layer block) so reset's "button { color: inherit }" cannot win in production.
   assert.match(read("app/play/play-setup.css"), /\n\.play-tabs__list button\[aria-selected="true"\] \{ color: var\(--pf-canvas\); \}/, "selected Play settings tab: paper text on the ink fill");
-  assert.match(read("app/collection/ownership-look.css"), /\n\.ownership-filters button\[aria-pressed="true"\] \{ color: var\(--pf-on-blue\); \}/, "pressed ownership chip: on-blue text on the blue fill");
+  assert.match(read("app/collection/ownership-look.css"), /\n\.ownership-filters button\[aria-pressed="true"\] \{ color: var\(--pf-on-blue-fill\); \}/, "pressed ownership chip: cream text on the ink-blue fill (W1-16)");
   for (const file of ["app/play/play-setup.css", "app/collection/ownership-look.css"]) {
     const css = read(file); const tail = css.slice(css.lastIndexOf("\n}") + 2);
     assert.match(tail, /aria-(selected|pressed)="true"\] \{ color:/, `${file}: the override sits after the last layer block`);
@@ -470,4 +470,13 @@ test("the Pack Counter separates the one-ticket price from the balance and shows
   assert.match(counter, /Math\.min\(chosen\.cardsPerPack, chosen\.total - chosen\.owned\)/);
   assert.match(counter, /reward\.kind === "unlock-character" \? `Collect all \$\{series\.total\} to unlock fighter \$\{name\}` : `Collect all \$\{series\.total\} to unlock \$\{name\}`/);
   assert.match(read("app/collection/pack-counter.css"), /\.pack-counter-open \{ grid-column: 1 \/ -1;[^}]*width: 100%;/);
+});
+
+test("W2-08: the Quarterly Review's equipment is a dossier chip that stays a button; Start is the .bout-fight CTA with the next pay under it", () => {
+  const panel = read("app/today/quarterly-review-panel.tsx");
+  assert.match(panel, /<button type="button" className="qr-equipment" ref=\{buttonRef\} aria-haspopup="dialog" onClick=\{onOpen\}>/);
+  assert.match(panel, /className="bout-fight qr-start"[^\n]+onClick=\{start\}[^\n]+\n\s*\{\(record\.active \|\| left > 0\) && <p className="qr-next-pay">\{nextPayWords\(nextMilestone\(week, record\.best\)\)\}<\/p>\}/);
+  const css = read("app/today/quarterly-review.css");
+  assert.match(css, /\.qr-equipment \{[^}]*min-height: 64px;/, "the chip is a 44px+ target");
+  assert.match(css, /prefers-reduced-motion: reduce\)[^\n]*\.qr-equipment, \.qr-equipment:active \{ transition: none; translate: none; \}/);
 });

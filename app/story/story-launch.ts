@@ -14,6 +14,7 @@ import { activityIsSaved, openActivityBout, type ActivityHandoffOptions } from "
 import { sagaNames } from "./story-assets";
 import { boutChapter } from "./story-chapter.ts";
 import type { RunEnv, RunState } from "./story-view.ts";
+import { chapterLabel } from "./story-chapter-label.ts";
 
 /** The match event kind of a Story Mode v2 bout. */
 export const SAGA_EVENT = "saga";
@@ -43,7 +44,7 @@ const signed = (amount: number) => `${amount >= 0 ? "+" : "−"}${Math.abs(amoun
 /** The run strip the mat shows during the bout: chapter, lap, level, the deck's changes and what the run brings in. */
 export function boutContext(env: RunEnv, state: RunState, bout: SagaBout): EventContext {
   const chapter = env.pkg.chapters.get(state.chapterId);
-  const number = (env.pkg.arcs.get(state.arcId)?.chapters ?? []).indexOf(state.chapterId) + 1;
+  const arc = env.pkg.arcs.get(state.arcId);
   const you = (bout.seats[0] ?? {}) as { focus?: number; deck?: string[]; remove?: string[]; equipment?: string[] };
   const facts = [
     { label: BOUT_WORDS[bout.kind] ?? "Fight", value: `vs ${sagaNames.fighter(bout.opponentId)} · ${bout.bossFight ? "Boss fight" : `${bout.opponentHp} HP`}` },
@@ -55,7 +56,7 @@ export function boutContext(env: RunEnv, state: RunState, bout: SagaBout): Event
     ...(you.equipment?.length ? [{ label: "Equipped", value: you.equipment.map(sagaNames.card).join(", ") }] : []),
     ...(state.perks.length ? [{ label: "Perks", value: String(state.perks.length) }] : []),
   ];
-  return { title: `Story Mode · Ch ${number} · ${chapter?.title ?? state.chapterId}`, badge: `Story loan: ${sagaNames.fighter(bout.protagonistId)}`, facts };
+  return { title: `Story Mode · ${chapterLabel(arc?.chapters ?? [], state.chapterId, chapter?.title ?? state.chapterId)}`, badge: `Story loan: ${sagaNames.fighter(bout.protagonistId)}`, facts };
 }
 
 /** Sends the bout to the #play mat as the protagonist; `key` names the bout so its result is filed into it once. */

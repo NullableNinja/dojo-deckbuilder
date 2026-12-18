@@ -43,6 +43,11 @@ export const feeLabel = (tier: string) => grantWords(grantOf(RULES.fees?.[tier])
 export const FULL_BOARD_BONUS = grantOf(ideaPay(EARN, FULL_BOARD_RULE));
 /** What a met bonus clause pays: the idea rule's grants, empty while the rule is off. */
 export const BONUS_CLAUSE_PAY = grantOf(ideaPay(EARN, BONUS_CLAUSE_RULE));
+/**
+ * Whether only a bout fought by hand earns the bonus clause (the rule's `byHandOnly`). Owner, Dec 17 ("STOP PENALIZING
+ * AUTO"): off, so a clause Auto meets pays too; it still pays only with the fee, once per contract per day.
+ */
+export const BONUS_CLAUSE_BY_HAND_ONLY = (ideaRule(EARN, BONUS_CLAUSE_RULE) as { byHandOnly?: boolean } | null)?.byHandOnly === true;
 /** The punch card's prize: the idea rule's grants when it is on, else earnRules.jobBoard.punchCard. */
 export const PUNCH_PRIZE = grantOf(ideaRule(EARN, PUNCH_CARD_RULE) ? ideaPay(EARN, PUNCH_CARD_RULE) : RULES.punchCard ?? {});
 /** Receipt ids: a day's full board pays once, a contract's bonus clause once per posted day, a punch card once (the id earlier punch cards were filed under). */

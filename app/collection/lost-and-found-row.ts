@@ -3,7 +3,7 @@ import packsJson from "../../content/packs.json" with { type: "json" };
 import { careerStore, economy, type CareerState } from "../career/career.ts";
 import { saveStorage } from "../platform/save-store.ts";
 import type { TodayRow } from "../today/today-rows.ts";
-import { foundPack, localDay, peekRecord, picksPerDay, todayStatus, type LostAndFoundEconomy } from "./lost-and-found-pack.ts";
+import { filedMatchToday, foundPack, localDay, peekRecord, pickedInCareer, picksPerDay, todayStatus, type LostAndFoundEconomy } from "./lost-and-found-pack.ts";
 
 const opener = economy as unknown as LostAndFoundEconomy<CareerState>;
 const OFF = { shown: false, done: false, label: "Lost & Found", note: "" };
@@ -19,6 +19,7 @@ export const lostAndFoundRow = (): TodayRow => ({
     const day = localDay(now);
     const record = peekRecord(saveStorage);
     // Before the first visit there is no salt yet: any salt answers "is there anything left to find?".
-    return todayStatus(record, foundPack(opener, career.state, day, record?.salt ?? 1), day, picks);
+    const open = filedMatchToday(career.state.receipts, packsJson.earnRules.modes.map((entry) => entry.mode), day);
+    return todayStatus(record, foundPack(opener, career.state, day, record?.salt ?? 1), day, picks, open, pickedInCareer(career.state.claimedGrants, day));
   },
 });

@@ -2,7 +2,7 @@
 // Shown wherever unattended play is offered: the Corporate Ladder now; the Standing Orders sheet and the "While you
 // were out" slip reuse it. Brass, never green. Renders nothing without a career.
 import { useCareer } from "./use-career";
-import { careerStore, type TimesheetStatus } from "./career";
+import { careerStore, type TimesheetSource, type TimesheetStatus } from "./career";
 import { meterWords } from "./timesheet-words";
 import "./timesheet-meter.css";
 
@@ -18,9 +18,9 @@ export function TimesheetGauge({ status, className }: { status: TimesheetStatus;
   </div>;
 }
 
-/** Today's meter for this career, kept current as it changes. */
-export function TimesheetMeter({ className }: { className?: string }) {
+/** Today's meter for this career, kept current as it changes: one source's room (the Ladder shows its own), or the whole day. */
+export function TimesheetMeter({ className, source = null }: { className?: string; source?: TimesheetSource | null }) {
   useCareer();
-  const status = careerStore.timesheet();
+  const status = careerStore.timesheet(source);
   return status ? <TimesheetGauge status={status} className={className} /> : null;
 }

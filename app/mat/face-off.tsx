@@ -8,6 +8,7 @@ import { deliveryNote, useFaceOffBanter } from "./banter-runtime";
 import type { Said } from "./banter";
 import { playFoley } from "../ui/paper-foley";
 import { trapTab } from "../ui/focus-trap";
+import { useFighterRank } from "../forge/fighter-rank";
 import type { EngineSeat, EventContext } from "./engine-session.ts";
 import "./face-off.css";
 import { useShellHold } from "../shell/shell-busy-hooks";
@@ -28,7 +29,7 @@ function FaceOffFighter({ seat, side, line, listening }: { seat: EngineSeat; sid
   return <figure className={`face-off-fighter face-off-fighter--${side}${side === "right" && seat.isBoss ? " is-boss" : ""}${listening ? " is-listening" : ""}`}>
         {line && <Bubble said={line} />}
         <img src={art} alt="" {...facingProps(art)} />
-        <figcaption>{seat.character.name}</figcaption>
+        <Caption seat={seat} />
       </figure>;
 }
 
@@ -46,6 +47,12 @@ function useConversationPacing(talk: unknown, turnCount: number, still: boolean,
     return () => window.clearTimeout(timer);
   }, [talk, still]); // eslint-disable-line react-hooks/exhaustive-deps
   return shown;
+}
+
+/** A fighter's name; a ranked fighter of the player's wears the title over it (docs/design/fighter-ranks-study.md). */
+function Caption({ seat }: { seat: EngineSeat }) {
+  const rank = useFighterRank(seat.id, seat.character.catalogId ?? "");
+  return <figcaption>{rank && <small className="face-off-rank">{rank}</small>}{seat.character.name}</figcaption>;
 }
 
 export function FaceOff({ left, right, matchId, mode, still, briefing, onDone }: { left: EngineSeat; right: EngineSeat; matchId: string; mode: string; still: boolean; briefing?: EventContext; onDone: () => void }) {

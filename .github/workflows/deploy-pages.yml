@@ -165,6 +165,39 @@ jobs:
       - name: Run the accessibility check
         run: npm run a11y:check
 
+  # The app shell in a real browser (scripts/check/shell-check.mjs): aria-current on the bar, 44px controls, no sideways
+  # scroll, the Desk and the Field Agent card's focus and Escape, PLAY never covered, at 320/390/820/1440 in light and
+  # dark. Its own job, beside verify. Not yet in deploy's needs: it becomes blocking once it has three green runs on
+  # main (the lead's call, Dec 18).
+  shell-check:
+    needs: art-intake
+    if: ${{ !cancelled() && (needs.art-intake.result == 'success' || needs.art-intake.result == 'skipped') && needs.art-intake.outputs.stopped != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.art-intake.outputs.sha || '' }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies, the check's Playwright and Chromium
+        run: |
+          npm ci --no-audit --no-fund
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.66.0
+          npx --no-install playwright install --with-deps chromium
+
+      - name: Build the site
+        run: npx --no-install vite build
+
+      - name: Run the shell check
+        run: npm run shell:check
+
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [verify, accessibility]

@@ -65,7 +65,7 @@ const earn = packsJson.earnRules as unknown as {
   tables: { id: string; meritShare?: number }[];
   eventMeritMultipliers: Record<string, number>;
   autoPlay: { allAutoMeritShare: number; ticketsNeedSelfShare: number };
-  timesheet: { dailyMerit: number; carryDays: number };
+  timesheet: { dailyMerit: number; carryDays: number; sources: Record<string, { dayMerit?: number; dayShare?: number; free?: boolean }> };
   clearance: { weights: Record<string, number> };
   jobBoard: { fees: Record<string, Grants> };
   weeklyBoss: { milestones: Grants[] };
@@ -75,7 +75,10 @@ const percent = (share: number) => `${Math.round(share * 100)}%`;
 const times = (multiplier: number) => String(Math.round(multiplier * 100) / 100);
 const fees = Object.values(earn.jobBoard.fees).map((fee) => fee.merit ?? 0);
 const firstWin = earn.bonuses.find((bonus) => bonus.id === "first-win-of-day")?.grants ?? {};
-const withoutYou = Math.max(...Object.entries(earn.clearance.weights).filter(([source]) => source !== "hand" && source !== "watched").map(([, weight]) => weight));
+/** The most any play without you counts: watched sources (a free Timesheet source, a Ladder reel watched to its end) are not "without you". */
+const withoutYou = Math.max(...Object.entries(earn.clearance.weights).filter(([source]) => source !== "hand" && source !== "watched" && !earn.timesheet.sources[source]?.free).map(([, weight]) => weight));
+/** A Timesheet source's daily room, in Merit. */
+const roomOf = (source: string) => earn.timesheet.sources[source]?.dayMerit ?? Math.floor(earn.timesheet.dailyMerit * (earn.timesheet.sources[source]?.dayShare ?? 1));
 
 /** Every {{fact}} a Manual entry may name, as the words it prints. */
 // Tempo's size (content/dojo-game.json turn.tempo, engine/tempo.mjs): the base bonus, its cap, and the Speed lead that reaches the cap.
@@ -99,8 +102,9 @@ export const FACTS: Readonly<Record<string, string>> = {
   allAutoShare: percent(earn.autoPlay.allAutoMeritShare),
   ticketsNeedSelf: percent(earn.autoPlay.ticketsNeedSelfShare),
   ladderAutoShare: percent(earn.tables.find((table) => table.id === "auto-battle")?.meritShare ?? 0),
-  timesheetDaily: String(earn.timesheet.dailyMerit),
-  timesheetCarryDays: String(earn.timesheet.carryDays),
+  timesheetLadder: roomOf("ladder-auto").toLocaleString("en-US"),
+  timesheetSkipped: roomOf("unwatched").toLocaleString("en-US"),
+  timesheetOffline: roomOf("offline").toLocaleString("en-US"),
   ladderMultiplier: times(earn.eventMeritMultipliers["field-test"] ?? 1),
   blitzEffort: times(earn.modes.find((mode) => mode.mode === "dojo-drama")?.effortMeritMultiplier ?? 1),
   tagTeamEffort: times(earn.modes.find((mode) => mode.mode === "tag-team")?.effortMeritMultiplier ?? 1),
@@ -125,13 +129,13 @@ export function matchPayRows(): { when: string; pays: string }[] {
   ];
 }
 
-/** "What counts toward your level" (content/packs.json earnRules.clearance) and the Timesheet's daily allowance. */
+/** "What counts toward your level" (content/packs.json earnRules.clearance) and the Timesheet's daily rooms. */
 export function levelCountRows(): { when: string; counts: string }[] {
   return [
     { when: "Played by hand", counts: FACTS.handShare },
     { when: "Auto you watch", counts: FACTS.watchedShare },
     { when: "Earned without you", counts: FACTS.withoutYouShare },
-    { when: "The Timesheet", counts: `${FACTS.timesheetDaily} Merit a day without you, banked up to ${FACTS.timesheetCarryDays} days` },
+    { when: "The Timesheet", counts: `A room a day: ${FACTS.timesheetLadder} Merit for the Ladder's Auto, ${FACTS.timesheetSkipped} for Auto turns you skip; a Ladder reel you watch is free` },
   ];
 }
 

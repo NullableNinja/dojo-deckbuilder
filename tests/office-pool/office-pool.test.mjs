@@ -74,7 +74,8 @@ test("a perfect bracket pays once; nothing pays while the rule is off", () => {
   assert.deepEqual(poolPayout(withPool(150, false), perfect, results), [], "a rule that is off pays nothing");
   assert.deepEqual(poolPayout(withPool(0), perfect, results), [], "a zero rule pays nothing");
   const near = pickWinner(perfect, 2, 0, results[1].find((id) => id !== results[2][0]));
-  assert.deepEqual(poolPayout(withPool(150), near, results), [], "a near miss pays nothing");
+  const oneWrong = packs.earnRules.ideas.rules.find((rule) => rule.id === "office-pool-one-wrong").grants.merit;
+  assert.deepEqual(poolPayout(withPool(150), near, results), [{ kind: "merit", count: oneWrong }], "one wrong pick pays the small prize (owner, Dec 17)");
   const rewards = poolPayout(withPool(150), perfect, results);
   assert.deepEqual(rewards, [{ kind: "merit", count: 150 }]);
 
