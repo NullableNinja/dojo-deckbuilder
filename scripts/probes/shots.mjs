@@ -20,6 +20,7 @@
 //   --themes LIST     light, dark or both (default)
 //   --scale N         device pixel ratio (default 2: shots people look at)
 //   --full-page       the whole scrolled page, not only the first screen
+//   --mark-landscape  checks only: a magenta square in the top-left corner wherever the landscape-phone layout applies
 //   --motion          full motion (default: prefers-reduced-motion: reduce, the steady picture)
 //   --seed N          the deal for Math.random and crypto random values (default 20261218)
 //   --date ISO        the frozen clock (default 2026-12-14T15:00:00Z, a Monday: the Bulletin's week starts)
@@ -36,8 +37,9 @@
 // `npm run shots:compare -- <before> <after>`: random values are seeded (Math.random and crypto, so agent names and
 // the day's picks), the clock is frozen (Date only; timers run), motion is reduced and running animations are stopped
 // at their end for the capture. Every requested image is loaded and the layout has stopped moving before the capture;
-// with --full-page the page is scrolled through once (waiting at each screenful for what it loads), then the window is
-// made the whole page's height and allowed to settle before a plain capture. Known limit: the Ladder's Building
+// with --full-page the page is scrolled through once (waiting at each screenful for what it loads), then captured whole
+// at the size's own window (the window is never grown to the page: a landscape phone stays 390 tall, so its
+// max-height media queries still match; each shot records the window and fails if it is not the size's). Known limit: the Ladder's Building
 // Notice is rotated, and Chromium draws its text one of two ways a fraction of a pixel apart, at random, on full-page
 // shots (the landscape phone and tablet most often). A compare that differs only there is that, not a change.
 // `npm run shots:deal-check` proves the bout #play deals is the same every run, however soon Start is pressed: a page
@@ -68,7 +70,7 @@ const pick = (asked, known, what) => {
 };
 
 export function parseArgs(argv) {
-  const opts = { routes: [], out: "shots", saves: ["veteran"], sizes: SIZES, themes: THEMES, scale: 2, fullPage: false, motion: false, seed: 20261218, date: "2026-12-14T15:00:00Z", live: false, keepNotes: false, dist: "dist", base: null, launch: null, clicks: [], waitFor: null };
+  const opts = { routes: [], out: "shots", saves: ["veteran"], sizes: SIZES, themes: THEMES, scale: 2, fullPage: false, motion: false, seed: 20261218, date: "2026-12-14T15:00:00Z", live: false, keepNotes: false, dist: "dist", base: null, launch: null, clicks: [], waitFor: null, markLandscape: false };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     const value = () => { const next = argv[++index]; if (next === undefined) throw new Error(`${arg} needs a value`); return next; };
@@ -79,6 +81,7 @@ export function parseArgs(argv) {
     else if (arg === "--themes") { const themes = value(); opts.themes = themes === "both" ? THEMES : pick(list(themes), THEMES, "theme"); }
     else if (arg === "--scale") opts.scale = Number(value());
     else if (arg === "--full-page") opts.fullPage = true;
+    else if (arg === "--mark-landscape") opts.markLandscape = true;
     else if (arg === "--motion") opts.motion = true;
     else if (arg === "--seed") opts.seed = Number(value());
     else if (arg === "--date") opts.date = value();
@@ -231,17 +234,9 @@ async function settleWholePage(page, requestsDone) {
   }
   await page.waitForLoadState("networkidle");
   await page.evaluate(() => window.scrollTo(0, 0));
-  // Then the window becomes the whole page, as a full-page capture would make it, but before the capture, so whatever
-  // the new size re-renders is settled first. The page can grow again at the new size, so this repeats until it holds.
-  for (let round = 0; round < 3; round += 1) {
-    const full = await height();
-    const { width, height: shown } = page.viewportSize();
-    if (shown === full) break;
-    await page.setViewportSize({ width, height: full });
-    await requestsDone();
-    loading += await imagesSettled(page);
-    await layoutSteady(page);
-  }
+  await layoutSteady(page);
+  // The window keeps its size: the capture takes the whole page beyond it (Playwright's fullPage), so media queries
+  // that read the window's height (a landscape phone's max-height: 500px) still match as they do on the device.
   return loading;
 }
 
@@ -264,6 +259,7 @@ export async function shotContext(browser, { size, theme, saved, opts }) {
     await context.addInitScript(SEEDED_RANDOM, opts.seed);
     await context.clock.setFixedTime(new Date(opts.date));
   }
+  if (opts.markLandscape) await context.addInitScript(([query, color]) => addEventListener("DOMContentLoaded", () => { const style = document.createElement("style"); style.textContent = `@media ${query} { html::after { content: ""; position: absolute; top: 0; left: 0; width: 24px; height: 24px; background: ${color}; z-index: 2147483647; } }`; document.head.append(style); }), [LANDSCAPE_PHONE_QUERY, LANDSCAPE_MARK]);
   const records = [REPRINT_NOTE_READ, ...saveEntries(saved)];
   await context.addInitScript((entries) => { try { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); } catch (error) { console.warn("shots: storage blocked, the shot shows a new player", error); } }, records);
   // The launch request is queued once per page (the queue clears it when #play takes it).
@@ -271,7 +267,7 @@ export async function shotContext(browser, { size, theme, saved, opts }) {
   return context;
 }
 
-async function shoot(browser, origin, { route, size, theme, save, saved, opts }) {
+export async function shoot(browser, origin, { route, size, theme, save, saved, opts }) {
   const context = await shotContext(browser, { size, theme, saved, opts });
   const page = await context.newPage();
   const requestsDone = trackRequests(page);
@@ -280,12 +276,12 @@ async function shoot(browser, origin, { route, size, theme, save, saved, opts })
   const file = `${route.name}-${save}-${size.name}-${theme}.png`;
   const shot = { file, route: route.hash, save, size: size.name, theme, step: "opening the page", problems: [], warnings: [] };
   try {
-    await withLimit(prepare(page, shot, { origin, route, theme, opts, requestsDone }), SHOT_LIMIT_MS, () => `stuck ${shot.step} after ${SHOT_LIMIT_MS / 1000} s`);
+    await withLimit(prepare(page, shot, { origin, route, size, theme, opts, requestsDone }), SHOT_LIMIT_MS, () => `stuck ${shot.step} after ${SHOT_LIMIT_MS / 1000} s`);
   } catch (error) {
     shot.problems.push(String(error.message ?? error).split("\n")[0]);
   }
-  // --full-page has already made the window the whole page (settleWholePage), so a plain capture takes it all.
-  await page.screenshot({ path: join(opts.out, file), caret: "hide", ...(opts.live ? {} : { animations: "disabled" }) }).catch((error) => shot.problems.push(`no screenshot: ${String(error.message ?? error).split("\n")[0]}`));
+  // --full-page captures the whole page beyond the window, which keeps the size's own dimensions (settleWholePage).
+  await page.screenshot({ path: join(opts.out, file), caret: "hide", fullPage: opts.fullPage, ...(opts.live ? {} : { animations: "disabled" }) }).catch((error) => shot.problems.push(`no screenshot: ${String(error.message ?? error).split("\n")[0]}`));
   shot.problems.push(...errors);
   await withLimit(context.close(), 15_000, () => "the page would not close").catch((error) => shot.problems.push(error.message));
   delete shot.step;
@@ -293,7 +289,7 @@ async function shoot(browser, origin, { route, size, theme, save, saved, opts })
 }
 
 /** Everything between opening the page and the capture; `shot.step` names where it is, for a stuck page's report. */
-async function prepare(page, shot, { origin, route, theme, opts, requestsDone }) {
+async function prepare(page, shot, { origin, route, size, theme, opts, requestsDone }) {
   await page.goto(`${origin}${route.hash}`);
   shot.step = "waiting for the page to load";
   await settle(page);
@@ -318,6 +314,27 @@ async function prepare(page, shot, { origin, route, theme, opts, requestsDone })
   if (applied !== theme) shot.problems.push(`theme is ${applied}, expected ${theme}`);
   const sideways = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   if (sideways > 1) shot.warnings.push(`scrolls sideways by ${sideways}px`);
+  shot.step = "checking the window";
+  shot.window = await page.evaluate((query) => ({ width: window.innerWidth, height: window.innerHeight, landscapePhone: matchMedia(query).matches }), LANDSCAPE_PHONE_QUERY);
+  shot.problems.push(...windowProblems(size, shot.window));
+}
+
+/** --mark-landscape's square (scripts/probes/shots-landscape-check.mjs reads it from the PNG). */
+export const LANDSCAPE_MARK = "#ff00ff";
+
+/** The app's landscape-phone layout (its CSS asks for this): the phone-landscape size must match it in every shot. */
+export const LANDSCAPE_PHONE_QUERY = "(orientation: landscape) and (max-height: 500px)";
+
+/**
+ * What is wrong with the window a shot was taken in: not the size's own width and height (a capture that grew the
+ * window to the page, as --full-page once did, renders a different layout), or a landscape phone the app does not
+ * read as one. A shot with a problem fails the run.
+ */
+export function windowProblems(size, seen) {
+  const problems = [];
+  if (seen.width !== size.width || seen.height !== size.height) problems.push(`the window was ${seen.width}x${seen.height}, not ${size.width}x${size.height}`);
+  if (size.name === "phone-landscape" && !seen.landscapePhone) problems.push(`the landscape phone layout did not apply (${LANDSCAPE_PHONE_QUERY} is false)`);
+  return problems;
 }
 
 function writeIndex(opts, shots) {
