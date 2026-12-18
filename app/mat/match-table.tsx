@@ -43,7 +43,7 @@ import { FIRST_MATCH_TOUR } from "../learn/tour/tours.ts";
 import { skipOrientation } from "../learn/orientation-launch.ts";
 import { EventVerdict } from "../result/match-verdicts";
 import { PROGRAM_REVISION, PROGRAM_SOURCE, sessionProgramEntry, type ProgramSource } from "../cards/program-entry.ts";
-import { RetiredMatchNotice } from "../play/retired-match-notice";
+import { MatchNotice } from "../play/retired-match-notice";
 import { DUEL_SAVE_KEY } from "./auto-runner";
 import { liveBout, type ReleaseMode } from "./live-bout.ts";
 import { OneBoutGate } from "./live-bout-gate";
@@ -172,11 +172,11 @@ export default function QuickDuelMat(props: QuickDuelMatProps) {
 
 /** Starts (or resumes) a Quick Duel session and keeps its save up to date (app/mat/use-match-session.ts). */
 function QuickDuelMatBody({ start, startKey, rulesVersion, table, difficulty, onExit, ...props }: QuickDuelMatProps) {
-  const { session, opening, restarts, save, restartBout, markUnattended, leave, removeRetiredSave } = useMatchSession(start, { rulesVersion, table, difficulty }, onExit);
-  if (!session && opening.retired) {
-    const { kept } = opening.retired;
+  const { session, opening, restarts, save, restartBout, markUnattended, leave, removeSavedMatch } = useMatchSession(start, { rulesVersion, table, difficulty }, onExit);
+  if (!session && opening.notice) {
+    const { kind, kept } = opening.notice, back = { label: "Back", onClick: onExit }, remove = { label: "Remove", onClick: removeSavedMatch, ariaLabel: "Remove this saved match" };
     return <main className="page-shell shell retired-match-page">
-      <RetiredMatchNotice action={kept ? { label: "Remove", onClick: removeRetiredSave, ariaLabel: "Remove this saved match" } : { label: "Back", onClick: onExit }} />
+      <MatchNotice kind={kind} actions={!kept ? [back] : kind === "retired" ? [remove] : [back, remove]} />
     </main>;
   }
   if (!session) return null;

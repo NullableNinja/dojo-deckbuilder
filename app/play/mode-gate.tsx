@@ -62,8 +62,10 @@ function LockedMode({ access }: { access: ModeAccess }) {
   // The Pack Counter's own gate also opens a new career's first pack (content/packs.json boosterRules.firstPack), at
   // every width; once it is opened, focus goes to the gate's main button.
   const card = useRef<HTMLElement>(null);
-  const firstPack = useFirstPackEntry(() => card.current?.querySelector<HTMLElement>(".mode-gate-actions .button.primary") ?? null);
-  const packGate = firstPack.offered && access.mode.id === modeOfRoute({ page: "collection", tab: "packs" })?.id;
+  // Only the Pack Counter's gate asks, so no other gate (Kata, the Ladder…) prefetches the opener.
+  const packCounterGate = access.mode.id === modeOfRoute({ page: "collection", tab: "packs" })?.id;
+  const firstPack = useFirstPackEntry(() => card.current?.querySelector<HTMLElement>(".mode-gate-actions .button.primary") ?? null, { enabled: packCounterGate });
+  const packGate = firstPack.offered;
   const target = economy.levels.find((entry) => entry.level === access.level)?.meritTotal ?? 0;
   const merit = Math.min(state?.merit ?? 0, target);
   const pct = target > 0 ? Math.round((merit / target) * 100) : 100;
