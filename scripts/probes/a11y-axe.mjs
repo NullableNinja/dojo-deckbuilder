@@ -2,8 +2,8 @@
 // Accessibility probe (docs/qa/accessibility-2026-12.md): runs axe-core (WCAG 2.0/2.1/2.2 A and AA rules) over every
 // main route of a built site, in light and in dark, at a 360 x 800 phone and a 1440 x 900 desktop (the smallest and
 // widest definition-of-done sizes), with a veteran's career so every mode is open. It also opens a Quick Duel mat, the
-// Field Agent menu and the screens only play reaches (a Story receipt, the arc-complete screen, a match result, the pack
-// summary: scripts/probes/a11y-states.mjs).
+// Field Agent menu and the screens only play reaches (Story mid-board, its receipts and arc complete, a Ladder run's
+// report, a match result, the pack summary: scripts/probes/a11y-states.mjs).
 // Exits 1 when any page has a serious or critical violation; moderate and minor ones are printed but do not fail the run.
 //
 //   npm run build && node scripts/probes/a11y-axe.mjs [--dist dist] [--json FILE] [--only home,play] [--all] [--sizes phone-360,desktop-1440]
