@@ -685,7 +685,8 @@ Applied directly to the live project through the Supabase connector on 2026-12-1
 - A player-chosen discriminator can no longer be 69, 420, 1488, 8008 or 6969.
 - Names are folded (accents, look-alike digits and symbols, separators) before the word-list check and before the
   "same name, same number" check, so `Adm1n`, `a.d.m.i.n` and `Ádmin` are refused and `Auntie.Parry` cannot sit on
-  `AuntieParry`'s number.
+  `AuntieParry`'s number. A unique index on the folded name and number (`agent_profiles_folded_handle_unique`,
+  `supabase/migrations/20261218011500_unique_folded_handle.sql`) makes the database refuse a racing duplicate too.
 
 The Security Advisor still lists five functions signed-in players can call as `SECURITY DEFINER`:
 `delete_my_account`, `file_ladder_ghost`, `file_pack_pulls`, `file_rivalry_kos` and `rivalry_standings`. That is
