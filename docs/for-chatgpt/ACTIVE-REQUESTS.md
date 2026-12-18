@@ -109,7 +109,7 @@ art: until an asset arrives, the game shows a labelled placeholder.
 |---|---|---|---|---|
 | AR-ART-1 | **Signature Boss Attack art, 24 cards** (Bosses V3). One illustration per card; each card's art note gives the scene. | [../bosses-v3.md](../bosses-v3.md) §16.1. 5:4 landscape card window; the boss's existing portrait is the reference. | Ship | ready |
 | AR-ART-2 | **Boss Blitz card art, 12 cards** (the trophy and Blitz cards). | [../bosses-v3.md](../bosses-v3.md) §16.2. Same window and style. | Ship | ready |
-| AR-ART-3 | **Boss mat icons, 4:** Composure pip (filled and empty), FLUSTERED stamp, wind-up icon, interrupt-meter end-cap. | 96 × 96 transparent WebP; same line weight and paper texture as `app/assets/bosses/icon-*.webp`. | Ship | ready |
+| AR-ART-3 | **Boss mat icons, 5 images:** Composure pip (filled and empty), FLUSTERED stamp, wind-up icon, interrupt-meter end-cap. | 96 × 96 transparent WebP; same line weight and paper texture as `app/assets/bosses/icon-*.webp`. | Ship | ready |
 | AR-ART-4 | **Breakable boss parts, 2 × 3 states:** "Wet Floor Sign" (the Buffer) and "Cubicle Wall" (the Regional Manager), each intact, cracked and broken. | 256 × 256 transparent WebP, matching the existing Warranty plating set. | Ship | ready |
 
 ### SPRITES
