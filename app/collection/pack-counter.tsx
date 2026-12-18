@@ -1,8 +1,11 @@
 // The Pack Counter (docs/collection-packs-plan.md, section 3.1): the one place packs are opened. One hero panel for the
 // chosen series (its name, "18 / 43 filed" on a segmented bar, the next unlock, the paper-bag booster and one button),
-// and a row of small bags to choose another series (a radio group: arrow keys on a keyboard, a swipe on a phone). The
+// and a row of small bags to choose another series (a radio group: arrow keys on a keyboard, a swipe on a phone). On a
+// phone the hero is a game screen (W2-20): the bag big and centred, a swipe on it or ‹ 2 / 9 › steps to the next series,
+// and the wallet as chips. The
 // pack is filed before the opening plays (app/career/career.ts), so the ceremony can never lose it.
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { swipeDirection, turnPage } from "../ui/pager-swipe";
 import { careerStore, economy, TICKET, type CareerState, type SeriesStatus } from "../career/career";
 import { plural } from "../career/career-labels";
 import { cardName, collectionSeriesName, entryFor, imageFor, libraryRoute, seriesKeys, useCollectionFaces, CollectionCardArt } from "./collection-shelf";
@@ -119,10 +122,43 @@ function usePackOpening() {
   return { opened, open, buyAndOpen, close: () => setOpened(null) };
 }
 
+/** Where the chosen series sits among all of them, and a way to step: "‹ 2 / 9 ›", and a swipe on the bag. */
+type SeriesSteps = { series: SeriesStatus[]; index: number; onChoose: (id: string) => void };
+
+/** A swipe on the bag steps to the next or previous series. The bag owns its drags (data-pager-ignore), so the swipe
+ *  never also turns the Collection tab. The radio group of small bags stays the keyboard and screen-reader way. */
+function useBagSwipe({ series, index, onChoose }: SeriesSteps) {
+  const begun = useRef<{ x: number; y: number; at: number; startX: number } | null>(null);
+  return {
+    onPointerDown: (event: PointerEvent<HTMLDivElement>) => { if (event.isPrimary) begun.current = { x: event.clientX, y: event.clientY, at: event.timeStamp, startX: event.clientX }; },
+    onPointerCancel: () => { begun.current = null; },
+    onPointerUp: (event: PointerEvent<HTMLDivElement>) => {
+      const start = begun.current;
+      begun.current = null;
+      if (!start) return;
+      const direction = swipeDirection({ dx: event.clientX - start.x, dy: event.clientY - start.y, ms: event.timeStamp - start.at, startX: start.startX, viewportWidth: window.innerWidth });
+      const next = series[turnPage(index, direction, series.length)];
+      if (direction && next) onChoose(next.id);
+    },
+  };
+}
+
+/** ‹ 2 / 9 ›: where the chosen series sits, with named steps (no wrap-around, like the swipe). */
+function SeriesStepper({ series, index, onChoose }: SeriesSteps) {
+  const total = series.length, before = series[index - 1], after = series[index + 1];
+  const name = (entry: SeriesStatus) => collectionSeriesName(entry.name);
+  return <div className="pack-counter-step">
+    <button type="button" disabled={!before} onClick={() => before && onChoose(before.id)} aria-label={`Previous series: ${before ? name(before) : "none"}`}><span aria-hidden="true">‹</span></button>
+    <span className="pack-counter-step-count" aria-hidden="true">{index + 1} / {total}</span>
+    <button type="button" disabled={!after} onClick={() => after && onChoose(after.id)} aria-label={`Next series: ${after ? name(after) : "none"}`}><span aria-hidden="true">›</span></button>
+  </div>;
+}
+
 /** The chosen series: its name, filed count, next unlock, the counter's one button and the paper-bag booster. */
-function CounterHero({ chosen, action, tickets, cash, onAct }: { chosen: SeriesStatus; action: CounterAction; tickets: number; cash: number; onAct: () => void }) {
+function CounterHero({ chosen, action, tickets, cash, onAct, steps }: { chosen: SeriesStatus; action: CounterAction; tickets: number; cash: number; onAct: () => void; steps: SeriesSteps }) {
   const name = collectionSeriesName(chosen.name), unlock = nextUnlock(chosen), goal = completionGoal(chosen);
   const packSize = Math.min(chosen.cardsPerPack, chosen.total - chosen.owned);
+  const swipe = useBagSwipe(steps);
   return <div className="pack-counter-hero">
     <div className="pack-counter-copy">
       <span className="eyebrow">Pack Counter</span>
@@ -131,10 +167,11 @@ function CounterHero({ chosen, action, tickets, cash, onAct }: { chosen: SeriesS
       <SegmentedBar owned={chosen.owned} total={chosen.total} label={`${name}: ${chosen.owned} of ${chosen.total} collected`} />
       {goal ? <p className="pack-counter-next pack-counter-goal">{goal}</p> : unlock && <p className="pack-counter-next">{chosen.complete ? "Paid" : "Next unlock"} · <b>{unlock}</b></p>}
       <p className="pack-counter-next pack-counter-wallet" aria-label="Collection wallet" id="pack-counter-ticket-balance">
-        <span>{plural(tickets, "Booster Ticket")} available</span><span>{cashLabel(cash)} available</span>
+        <span className="pack-counter-chip is-ticket"><b>{tickets}</b> {tickets === 1 ? "Booster Ticket" : "Booster Tickets"}</span><span className="pack-counter-chip is-cash">{cashLabel(cash)}</span>
       </p>
     </div>
-    <div className="pack-counter-bag"><PaperBag name={name} note={packSize ? `${plural(packSize, "card")} you do not own` : "Every card collected"} look={chosen.look} /></div>
+    <div className="pack-counter-bag" data-pager-ignore="" {...swipe}><PaperBag key={chosen.id} name={name} note={packSize ? `${plural(packSize, "card")} you do not own` : "Every card collected"} look={chosen.look} /></div>
+    <SeriesStepper {...steps} />
     <button type="button" className={`button primary pack-counter-open${action.kind === "open" ? " is-one-line" : ""}`} onClick={onAct} disabled={action.kind === "none"} aria-describedby={action.kind === "open" ? "pack-counter-ticket-balance" : undefined}>
       <span>{action.label} {action.kind !== "none" && <span aria-hidden="true">→</span>}</span>
       {action.kind !== "open" && <small>{action.note}</small>}
@@ -169,7 +206,7 @@ export function PackCounter({ series, state, readOnly, seriesId }: { series: Ser
   const source = opened ? economy.boosters.find((pack) => pack.id === opened.seriesId) : null;
 
   return <section className="pack-counter" aria-labelledby="pack-counter-title" ref={counterRef}>
-    <CounterHero chosen={chosen} action={action} tickets={tickets} cash={cash} onAct={act} />
+    <CounterHero chosen={chosen} action={action} tickets={tickets} cash={cash} onAct={act} steps={{ series, index: series.indexOf(chosen), onChoose: choose }} />
     <div className="pack-counter-next-actions">
       {remaining > 0 && <button type="button" className="button ghost" aria-haspopup="dialog" onClick={() => setReviewingMissing(true)}>{remaining} missing · View cards</button>}
       <a className="button ghost" href={serializeRoute({ page: "manual", tab: "rewards", entry: "booster-ticket" })}>How to earn tickets</a>
