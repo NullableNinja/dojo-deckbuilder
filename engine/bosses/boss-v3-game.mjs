@@ -151,6 +151,7 @@ export class SecondPrintingBossV3Game extends SecondPrintingBossGame {
     }
     const plan = this.v3.plan;
     while (plan && plan.cursor < plan.steps.length && !boss.defeated && boss.hp > 0) {
+      if (this.v3.composure.flustered) { this.tearUpPlan(); break; } // Flustered mid-turn: the rest of this turn is off
       const entry = plan.steps[plan.cursor]; plan.cursor += 1;
       this.emit({ type: "boss-step", verb: entry.verb, index: plan.cursor - 1, card: entry.cardId ?? null, cancelled: Boolean(entry.cancelled) });
       if (VERBS[entry.verb].execute(this, entry)) return; // paused: the defender answers, then the plan resumes
@@ -159,14 +160,22 @@ export class SecondPrintingBossV3Game extends SecondPrintingBossGame {
     this.endBossTurn();
   }
 
-  /** A Flustered Boss takes no turn: its plan is torn up (its cards go to the Arsenal discard). */
+  /** A Flustered Boss takes no turn: its plan is torn up, wind-up included (a wind-up planned for this lost turn never
+   * lands, whenever the Fluster came). */
   loseTurn() {
-    const plan = this.v3.plan;
-    for (const entry of plan?.steps.slice(plan.cursor) ?? []) if (entry.card && entry.verb !== "windup") this.boss.discard.push(entry.card);
-    if (plan) plan.cursor = plan.steps.length;
+    this.cancelWindup("flustered");
+    this.tearUpPlan();
     this.bossTurn.flustered = true;
     this.emit({ type: "boss-flustered-turn", encounter: this.v3Encounter().id });
     this.endBossTurn();
+  }
+
+  /** The rest of the plan is off: its reserved cards go to the Arsenal discard (a cancelled wind-up's card already has). */
+  tearUpPlan() {
+    const plan = this.v3.plan;
+    if (!plan) return;
+    for (const entry of plan.steps.slice(plan.cursor)) if (entry.card && entry.verb !== "windup") this.boss.discard.push(entry.card);
+    plan.cursor = plan.steps.length;
   }
 
   endBossTurn() {
@@ -343,7 +352,9 @@ export class SecondPrintingBossV3Game extends SecondPrintingBossGame {
   bossMemoShows(kinds, zone = null) {
     const v3 = this.v3; if (!v3) return false;
     const inZone = (entryZone) => !zone || entryZone === zone;
-    const planned = (v3.plan?.steps.slice(v3.plan.cursor) ?? []).filter((entry) => !entry.cancelled && inZone(entry.zone)).map((entry) => MEMO_KIND[entry.verb](entry));
+    // A Flustered Boss's memo reads "Flustered: no turn": nothing it planned will happen.
+    const steps = v3.composure.flustered ? [] : v3.plan?.steps.slice(v3.plan.cursor) ?? [];
+    const planned = steps.filter((entry) => !entry.cancelled && inZone(entry.zone)).map((entry) => MEMO_KIND[entry.verb](entry));
     const standing = [
       ...(v3.windup && inZone(v3.windup.entry.zone) ? ["windup"] : []),
       ...(this.boss.guardCard && inZone(this.guardRule(this.boss.guardCard)?.zone) ? ["guard"] : []),

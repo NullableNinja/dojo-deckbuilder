@@ -172,7 +172,7 @@ const BOSS_FACTS = {
   targetControllerHasFlag: (game, run, condition) => game.hasFlag(run.bindings?.fighters?.target, condition.flag),
   targetControllerHasLargeMarketPaymentFlag: (game, run) => BOSS_FACTS.targetControllerHasFlag(game, run, { flag: LARGE_MARKET_PAYMENT }),
   // The boss-memo family: only a revision 3 game has a memo and Composure (engine/bosses/boss-v3-game.mjs).
-  targetIsBoss: (game, run) => run.actorId !== game.boss.id,
+  targetIsBoss: (game, run) => Boolean(game.v3) && run.actorId !== game.boss.id,
   bossMemoShows: (game, run, condition) => game.bossMemoShows?.(condition.what, condition.zone ?? null) ?? false,
   targetFlustered: (game) => game.isFlustered?.() ?? false,
   strikeAimedAtPart: (game, run) => game.strikeAimedAtPart?.(run.ctx.attackCard?.instanceId) ?? false,

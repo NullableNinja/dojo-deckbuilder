@@ -54,8 +54,9 @@ function turnErrors(turn, label, context) {
   return errors;
 }
 
-/** Can a player answer something in this phase (§4.3)? A Blockable strike, a Guard, or a standing part or deadline. */
-const answerable = (phase) => (phase.start ?? []).length > 0 || (phase.turns ?? []).flat().some((step) => step?.verb === "guardUp" || (step?.verb === "strike" && step.answer !== "none"));
+/** Can a player always answer something in this phase (§4.3)? A Blockable strike or a Guard in its turns: a part breaks
+ * and a deadline runs out of delays, so a standing step alone cannot keep Composure crackable. */
+const answerable = (phase) => (phase.turns ?? []).flat().some((step) => step?.verb === "guardUp" || (step?.verb === "strike" && step.answer !== "none"));
 
 function phaseErrors(phase, index, encounter, named, context) {
   const label = `${encounter.id} phase ${phase?.id ?? index}`;

@@ -158,8 +158,9 @@ test("Flustered drops the Guard and the wind-up, tears up the next turn, and the
 });
 
 test("a wind-up is announced a turn early; enough damage before it lands interrupts it (an answer)", () => {
-  const game = fight(RIVAL, 3);
-  stepUntil(game, () => game.v3.windup !== null);
+  // The first seed whose fight reaches a live wind-up (a Flustered turn may cancel one before it is seen).
+  const game = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => { const tried = fight(RIVAL, seed); stepUntil(tried, () => tried.v3.windup !== null); return tried; }).find((tried) => tried.v3.windup);
+  assert.ok(game, "some seed reaches a wind-up");
   const windup = game.v3.windup;
   assert.equal(game.bossV3View().windup.interrupt, 5);
   assert.ok(game.bossMemoShows(["windup"]));
@@ -286,4 +287,46 @@ test("fairness models one pending wind-up: a second wind-up strikes at once, alo
   stacked.phases[1].attackBonus = 2;
   stacked.phases[1].turns = [[{ ...heavy }], [{ ...heavy }]];
   assert.match(fairnessProblemsV3(table, stacked).join(" | "), /K\.O\. a fighter from full HP/);
+});
+
+test("a Flustered Boss loses a wind-up planned for its lost turn: no landing on the recovery turn (lead review #87)", () => {
+  const spec = { id: "fixture-windup-lost", profile: "DDB-BPR-CORE-002", stage: "rival", hp: 36, composure: 2, arsenal: ["DDB-BAT-CORE-002", "DDB-BAT-CORE-004", "DDB-BAT-CORE-001"],
+    phases: [{ id: "one", name: "One", turns: [[{ verb: "strike", zone: "High" }], [{ verb: "strike", zone: "Low", notice: 2, interrupt: 12 }], [{ verb: "strike", zone: "Mid" }]] }] };
+  const game = fight(spec, 5);
+  Object.assign(game.v3.composure, { left: 0, recovering: true }); // turn 0's close Flusters it, before turn 1 is announced
+  stepUntil(game, () => kinds(game, "boss-flustered-turn").length > 0);
+  assert.equal(game.v3.windup, null, "the wind-up planned for the lost turn is gone");
+  const lost = game.events.length;
+  stepUntil(game, () => game.events.slice(lost).some((event) => event.type === "boss-plan" && event.turn > 2));
+  const after = game.events.slice(lost).filter((event) => event.type === "boss-plan");
+  assert.ok(after.length > 0);
+  assert.ok(!after.some((plan) => plan.steps.some((entry) => entry.windup)), "nothing lands on the recovery turn");
+});
+
+test("a Boss Flustered mid-turn skips the rest of that turn and its memo shows no plan (lead review #87)", () => {
+  const spec = { id: "fixture-mid-turn", profile: "DDB-BPR-CORE-002", stage: "rival", hp: 36, composure: 2, arsenal: ["DDB-BAT-CORE-002", "DDB-BAT-CORE-004", "DDB-BDF-CORE-005"],
+    phases: [{ id: "one", name: "One", turns: [[{ verb: "strike", zone: "High" }, { verb: "guardUp" }]] }] };
+  const game = fight(spec, 5);
+  const beginAttack = game.beginAttack.bind(game);
+  let flustered = false;
+  game.beginAttack = (playerId, card, action) => {
+    const paused = beginAttack(playerId, card, action);
+    if (!flustered && game.players[playerId] === game.boss) { flustered = true; game.v3.composure.left = 1; game.answer("test"); }
+    return paused;
+  };
+  stepUntil(game, () => flustered && !game.bossTurn);
+  assert.equal(game.boss.guardCard, null, "the guardUp after the Fluster never ran");
+  assert.ok(!game.events.some((event) => event.type === "boss-guard"), "no Guard was raised");
+  assert.equal(game.v3.composure.flustered, true, "the next turn is still the lost one");
+  assert.equal(game.bossMemoShows(["strike", "guard", "windup"]), false, "the memo shows no plan while Flustered");
+});
+
+test("hardening: every phase needs an answerable turn step, and targetIsBoss is false outside revision 3 (lead review #87)", () => {
+  const plateOnly = structuredClone(PLATED);
+  plateOnly.phases[1].turns = [[{ verb: "strike", answer: "none" }]];
+  plateOnly.phases[1].start = [{ verb: "deadline", id: "late", turns: 2, postpone: { damage: 5, times: 1 }, due: { nextStrikePower: 1 } }];
+  assert.ok(validateEncounterV3(plateOnly, { statusRules }).some((error) => error.includes("needs at least one answerable step")));
+  const legacy = createSecondPrintingModeGame(data, { seed: 3, mode: "dojo-drama" });
+  const host = legacy.host();
+  assert.equal(host.bossFact({ host, actorId: legacy.players[0].id, ctx: {} }, "targetIsBoss", {}), false);
 });
