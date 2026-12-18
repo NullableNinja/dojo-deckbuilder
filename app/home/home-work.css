@@ -1,0 +1,111 @@
+/* Home's "Today's work": one rail of state medallions, chained by a brass line in the order the day is worked (W2-03).
+   Each medallion is one link (a 44px+ target), its disc a stage-blue coin with the fighter's head and shoulders. */
+@layer components {
+  .home-work { display: grid; gap: 10px; }
+
+  .home-work h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    font: 400 clamp(21px, 5.4vw, 31px)/1.1 var(--pf-display);
+    text-transform: uppercase;
+  }
+  .home-work h2::after { content: ""; flex: 1; height: 2px; background: var(--pf-brass); }
+  /* The heading is the way into the whole Today page (#today); the medallions are shortcuts. */
+  .home-work h2 a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; text-decoration: none; }
+  .home-work h2 a span { color: var(--pf-action-text); }
+  /* The brass stamp names the first Daily activity and the remaining Clearance requirement. */
+  .mobile-dojo-opens { flex: none; order: 2; padding: 3px 8px; border: 2px solid var(--pf-brass-text); border-radius: 2px; color: var(--pf-brass-text); font: 800 12px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; transform: rotate(-3deg); }
+  .mobile-dojo-opens span { display: block; font-weight: 700; letter-spacing: normal; text-transform: none; }
+
+  .home-work-chain {
+    --disc: clamp(56px, 16vw, 84px);
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .home-medallion { position: relative; min-width: 0; }
+  /* The chain: a brass line from the previous disc's centre to this one's, behind both. */
+  .home-medallion + .home-medallion::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: calc(6px + var(--disc) / 2 - 1px);
+    right: 50%;
+    width: calc(100% + 6px);
+    height: 3px;
+    background: var(--pf-brass);
+  }
+
+  .home-medallion > a {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 3px;
+    min-height: 44px;
+    padding: 6px 2px 4px;
+    border-radius: var(--pf-radius-small);
+    color: var(--pf-ink);
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .home-medallion-disc {
+    position: relative;
+    display: block;
+    width: var(--disc);
+    height: var(--disc);
+    margin-bottom: 3px;
+    overflow: hidden;
+    border: 3px solid var(--pf-line-strong);
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 30%, var(--pf-stage-glow), var(--pf-stage) 72%);
+    box-shadow: 2px 3px 0 var(--pf-shadow-ink-color);
+  }
+  /* Head and shoulders: the cut-out scaled up and anchored at the top of the coin. */
+  .home-medallion-disc .home-fighter-art { position: absolute; inset: 6% 0 0; }
+  .home-medallion-disc img { object-fit: cover; object-position: center 8%; filter: none; }
+  .home-medallion-disc .home-fighter-art:not([data-loaded])::before { inset: 10% 18% 0; }
+
+  .home-medallion strong { font: 400 clamp(12px, 3.4vw, 18px)/1.05 var(--pf-display); text-transform: uppercase; text-wrap: balance; }
+  .home-medallion small {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--pf-muted);
+    font: 700 12px/1.2 var(--pf-label);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  /* Done for today: a brass rim and a brass check, the words already say when it is back. */
+  .home-medallion[data-done] .home-medallion-disc { border-color: var(--pf-brass); }
+  .home-medallion-check {
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--pf-cutout-ink);
+    border-radius: 50%;
+    color: var(--pf-cutout-ink);
+    background: var(--pf-brass);
+    font: 800 14px/1 var(--pf-label);
+    font-style: normal;
+  }
+  .home-medallion .task-dot { position: absolute; top: 4px; right: calc(50% - var(--disc) / 2 - 2px); }
+
+  .home-medallion > a:hover .home-medallion-disc { border-color: var(--pf-action); }
+  .home-medallion > a:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+
+  @media (prefers-reduced-motion: reduce) { .mobile-dojo-opens { transform: none; } }
+}

@@ -27,12 +27,13 @@ function Icon({ kind }: { kind: V3LineKind }) {
 
 function Pips({ composure }: { composure: BossV3Header["composure"] }) {
   const filled = art("composure-pip-filled"); const empty = art("composure-pip-empty");
-  return <ol className="boss-v3-pips" role="img" aria-label={`Composure ${composure.left} of ${composure.max}`}>
+  // One image with one name ("Composure 2 of 3"): its pips are spans, not list items, since an image has no list inside.
+  return <span className="boss-v3-pips" role="img" aria-label={`Composure ${composure.left} of ${composure.max}`}>
     {Array.from({ length: composure.max }, (_, index) => {
       const on = index < composure.left; const src = on ? filled : empty;
-      return <li key={index} className={on ? "is-on" : ""}>{src ? <img src={src} alt="" width={18} height={18} /> : null}</li>;
+      return <span key={index} className={`boss-v3-pip${on ? " is-on" : ""}`}>{src ? <img src={src} alt="" width={18} height={18} /> : null}</span>;
     })}
-  </ol>;
+  </span>;
 }
 
 function FlusteredStamp({ still }: { still: boolean }) {

@@ -58,7 +58,7 @@ function DraftRow({ draft, pictures, onContinue }: { draft: DraftOffer; pictures
   return <div className="forge-draft-row">
     <span className="forge-draft-face" aria-hidden="true"><CardFace card={faceFor(draft.design, pictures)} size="sm" /></span>
     <p><b>{draft.design.name}</b><span>Unsaved draft · stopped at {STEP_TITLES[draft.step]}</span></p>
-    <button type="button" className="button ghost" onClick={onContinue}>Continue<span className="sr-only">: {draft.design.name}</span></button>
+    <button type="button" className="button ghost" onClick={onContinue} aria-label={`Continue: ${draft.design.name}`}>Continue</button>
   </div>;
 }
 

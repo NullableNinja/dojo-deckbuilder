@@ -50,6 +50,7 @@ export function useForgeSharing(entry: BinderEntry | null, pictures: Record<stri
 
   const copyLink = async (url: string, notes: string) => {
     try { await navigator.clipboard.writeText(url); toast({ kind: "stamp", title: "Link copied", message: notes || "Anyone with the link sees this card and can keep it.", duration: 3200 }); }
+    // The clipboard can be refused (no permission, an insecure page); the link is then offered to copy by hand.
     catch (error) { softFailure("forge: copy link", error); window.prompt("Copy this link", url); }
   };
   return {
@@ -63,10 +64,12 @@ export function useForgeSharing(entry: BinderEntry | null, pictures: Record<stri
     onShare: async () => {
       const { url, notes } = linkFor(entry.design);
       const drawn = postcardFor(entry, url);
+      // A postcard already drawn is used without an await, so share() still runs straight from the tap.
       const file = drawn.file !== undefined ? drawn.file : await drawn.drawing;
       const data: ShareData = { title: entry.design.name, text: `${entry.design.name}: a card I forged in Paper-Fu.`, url, ...(file ? { files: [file] } : {}) };
       if (typeof navigator.share === "function" && (!navigator.canShare || navigator.canShare(data))) {
         try { await navigator.share(data); say(`Shared ${entry.design.name}.`); return; }
+        // AbortError is the player closing the share sheet: nothing to fall back to. Other failures save and copy.
         catch (error) { if (error instanceof DOMException && error.name === "AbortError") return; }
       }
       if (file) download(file.name, file);
