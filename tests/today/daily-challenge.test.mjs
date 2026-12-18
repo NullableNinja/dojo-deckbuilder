@@ -120,7 +120,8 @@ test("positions add to the dealt hand, raise HP, stage the scene and slot a Comb
   assert.ok(game.knownCombos(game.players[0]).some((entry) => entry.catalogId === combo.catalogId));
 });
 
-const finished = ({ winner = 0, round = 4, events = [], uses = {}, hp = [10, 0] } = {}) => ({ winner, round, events, players: [{ id: 0, hp: hp[0], cardUses: uses }, { id: 1, hp: hp[1] }] });
+const finished = ({ winner = 0, round = 4, events = [], uses = {}, hp = [10, 0], knockedOutBy } = {}) => ({ winner, round, events, players: [{ id: 0, hp: hp[0], cardUses: uses }, { id: 1, hp: hp[1], ...(knockedOutBy ? { knockedOutBy } : {}) }] });
+const koBy = (card, player = 0) => ({ player, card });
 const strike = (cardId, damage = 3, attacker = 0) => ({ type: "attack", attacker, defender: 1 - attacker, card: cardId, damage });
 
 test("goals are checked from the finished game: wins, uses, the finishing blow, one Attack only, round limits", () => {
@@ -130,9 +131,12 @@ test("goals are checked from the finished game: wins, uses, the finishing blow, 
   assert.equal(verdict("field-test", finished({ uses: {} })).met, false, "won without using it");
   assert.equal(verdict("field-test", finished({ winner: 1, uses: { "X-Attack": 3 } })).met, false, "used it and lost");
   assert.equal(verdict("double-shift", finished({ uses: { "X-Attack": 1 } })).parts.find((part) => part.id === "uses").count, 1);
-  assert.equal(verdict("closer", finished({ events: [strike("OTHER"), strike("X-Attack"), strike("X-Attack", 0)] })).met, true, "its last damaging strike");
-  assert.equal(verdict("closer", finished({ events: [strike("X-Attack"), strike("OTHER")] })).met, false, "another card finished it");
+  assert.equal(verdict("closer", finished({ events: [strike("OTHER"), strike("X-Attack")], knockedOutBy: koBy("X-Attack") })).met, true, "its strike took the last HP");
+  assert.equal(verdict("closer", finished({ events: [strike("X-Attack"), strike("OTHER")], knockedOutBy: koBy("OTHER") })).met, false, "another card finished it");
   assert.equal(verdict("closer", finished({ hp: [10, 2], events: [strike("X-Attack")] })).met, false, "a win on HP is not a knockout");
+  assert.equal(verdict("closer", finished({ events: [strike("X-Attack")] })).met, false, "its hit was not lethal and a status (Ink Blot, Scorch) finished them");
+  assert.equal(verdict("closer", finished({ events: [strike("OTHER"), strike("X-Attack", 2)] })).met, false, "its hit was the last strike, but direct HP loss took the last HP");
+  assert.equal(verdict("closer", finished({ events: [strike("X-Attack")], knockedOutBy: koBy("X-Attack", 1) })).met, false, "the opponent's own copy of the card does not count");
   assert.equal(verdict("one-trick", finished({ uses: { "X-Attack": 2 }, events: [strike("X-Attack"), strike("X-Attack"), strike("OTHER", 3, 1)] })).met, true, "the opponent's strikes do not count");
   assert.equal(verdict("one-trick", finished({ uses: { "X-Attack": 2 }, events: [strike("X-Attack"), strike("OTHER")] })).met, false);
   assert.equal(verdict("kata-drill", finished({ round: 3, uses: { "X-Attack": 1 } })).met, true);
@@ -173,11 +177,11 @@ function metDay(store) {
   }
 }
 
-/** A finished game that meets any challenge without a round limit: a round-5 knockout by the card, used five times. */
+/** A finished game that meets any challenge without a round limit: a round-5 knockout by the card's strike, used five times. */
 function metGame(challenge) {
   const id = challenge.card.catalogId;
   const acted = [1, 2, 3, 4, 5].flatMap(() => [{ type: "scene-effect", location: id, player: 0 }, { type: "combo-activated", combo: id, player: 0 }, strike(id)]);
-  return finished({ round: 5, uses: { [id]: 5 }, events: acted });
+  return finished({ round: 5, uses: { [id]: 5 }, events: acted, knockedOutBy: koBy(id) });
 }
 
 test("meeting the challenge files the card into the collection once, then foils it on a later showing", () => {

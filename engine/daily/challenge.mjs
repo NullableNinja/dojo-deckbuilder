@@ -66,12 +66,15 @@ export function challengeUses(game, seat, card) {
 
 const strikesBy = (game, seat) => game.events.filter((event) => event.type === "attack" && event.attacker === seat);
 
-/** The seat won by knockout, and the last strike of theirs that dealt damage was this card. */
+/**
+ * The seat won by knockout, and the strike that took the opponent's last HP was this card's (the engine marks the
+ * defender `knockedOutBy` { player, card } when a strike takes it to 0). A hit that left HP standing, followed by a
+ * status (Ink Blot, Scorch) or other direct HP loss, is not the finishing blow.
+ */
 export function landedFinishingBlow(game, seat, catalogId) {
   const opponent = game.players.find((player) => player.id !== seat);
   if (game.winner !== seat || !opponent || opponent.hp > 0) return false;
-  const last = strikesBy(game, seat).filter((event) => Number(event.damage) > 0).at(-1);
-  return last?.card === catalogId;
+  return opponent.knockedOutBy?.player === seat && opponent.knockedOutBy.card === catalogId;
 }
 
 /** Every Attack the seat played was this card (and it played at least one). */

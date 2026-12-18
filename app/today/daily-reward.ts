@@ -23,7 +23,7 @@ export type RewardCareer = {
 };
 
 /** What the challenge reads of a finished game (engine/daily/challenge.mjs). */
-export type FinishedGame = { winner: number | null; round: number; events: { type: string }[]; players: { id: number; hp: number; cardUses?: Record<string, number> }[] };
+export type FinishedGame = { winner: number | null; round: number; events: { type: string }[]; players: { id: number; hp: number; cardUses?: Record<string, number>; knockedOutBy?: { player: number; card: string } }[] };
 type DailySetup = { event?: { kind?: string; day?: number } };
 
 /** What a win would give for this card now: "added" (not owned), "foil" (owned), "kept" (already foil). */
