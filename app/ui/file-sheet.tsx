@@ -1,8 +1,8 @@
 // "Open the file": the one door from a summary to its detail (docs/design/pages/design.md §3). On a phone, a sheet of
 // paper that slides up over the page and stops short of the top (86dvh), so the page you came from stays in sight;
-// on wider screens, a centred dialog. Built on the native <dialog> through app/ui/modal-dialog.ts, which brings the focus
-// trap, Escape and the old-phone fallback; this adds the scrim tap, the 44px ✕ and focus returned to whatever opened
-// it.
+// on wider screens, a centred dialog. Built on the native <dialog> through app/ui/modal-dialog.ts, which brings Escape
+// and the old-phone fallback; this adds Tab wrapping inside the sheet (a modal dialog alone lets Tab out to the page
+// or the browser: app/ui/focus-trap.ts), the scrim tap, the 44px ✕ and focus returned to whatever opened it.
 //
 // It renders into document.body, outside any paged panel, and is marked data-pager-ignore: a swipe inside a sheet
 // scrolls the sheet and never turns the folder behind it (React still bubbles the sheet's pointer events through
@@ -10,6 +10,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useModalDialog } from "./modal-dialog";
+import { trapTab } from "./focus-trap";
 import "./file-sheet.css";
 
 type FileSheetProps = {
@@ -52,7 +53,7 @@ export function FileSheet({ open, onClose, title, eyebrow, foot, stamp, doneLabe
   }, [onClose]);
   if (typeof document === "undefined") return null;
   return createPortal(<dialog ref={ref} className={`file-sheet${className ? ` ${className}` : ""}`} role="dialog" aria-modal={open ? "true" : undefined} aria-labelledby={titleId} data-pager-ignore=""
-    onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    onClick={(event) => { if (event.target === event.currentTarget) onClose(); }} onKeyDown={(event) => trapTab(event, ref.current)}>
     {open && <>
       <header className="file-sheet-head">
         <div className="file-sheet-title">{eyebrow && <span className="file-sheet-eyebrow">{eyebrow}</span>}<h2 id={titleId}>{title}</h2></div>
