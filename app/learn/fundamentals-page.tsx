@@ -218,7 +218,6 @@ export default function FundamentalsPage({ study }: { study?: FundamentalsStudy 
   const { advance, cancel } = useShiftAfterPass(shift);
   usePortraitsPreloaded();
   const at = FILE_PAGES.indexOf(page);
-  const selectedExam = at < CERTIFICATE_PAGE && exhibitState(progress, at) === "open" ? EXAMINERS[at] : null;
   const turn = (next: string) => { cancel(); setPage(next); };
 
   return <main className="page-shell shell fundamentals-page" aria-labelledby="fundamentals-title">
@@ -233,7 +232,6 @@ export default function FundamentalsPage({ study }: { study?: FundamentalsStudy 
     <label className="jobs-fighter exam-fighter"><span>Taking the exams as</span>
       <select value={fighterId} onChange={(event) => chooseFighter(event.target.value)}>{roster.map((card) => <option key={card.catalogId} value={card.catalogId}>{card.name}{card === recommended ? " · Recommended" : ""}{card.stats?.DEF ? ` · DEF ${card.stats.DEF}` : ""}</option>)}</select>
     </label>
-    {selectedExam && <button type="button" className="button primary exam-shortcut" onClick={() => launchExam(selectedExam, fighterId, edition)} disabled={!fighterId}>Start Exam {at + 1}</button>}
     <PageTabs id={FILE_ID} label="The Fundamentals case file" className="exam-file" tabs={fileTabs(progress)} value={page} onChange={turn} advance={advance}>
       {at === CERTIFICATE_PAGE
         ? <Certificate progress={progress} />

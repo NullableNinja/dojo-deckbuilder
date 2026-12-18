@@ -159,7 +159,7 @@
 }
 
 @layer components {
-  .play-phone-launch { position: sticky; z-index: 3; bottom: calc(var(--pf-thumb-bar-space, 0px) + 8px); background: var(--pf-canvas); }
+  .play-phone-launch { position: sticky; z-index: 3; bottom: var(--pf-pinned-bottom); background: var(--pf-canvas); box-shadow: 0 0 0 8px var(--pf-canvas); }
   .play-phone-launch .play-phone-fight { margin: 4px 0; }
   @media (min-width: 680px) and (max-height: 520px) and (pointer: coarse) {
     .play-phone { gap: 10px; padding-bottom: 12px; }
