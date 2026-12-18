@@ -634,3 +634,9 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
    on an 800–844px phone it no longer climbs over the turn pill ("Your reaction"), and the card keeps its full size and face. */
 .phone-mat .pm-stand:has(> .pm-stand-preview) { grid-template-columns: auto auto; align-items: center; column-gap: 8px; }
 .phone-mat .pm-stand:has(> .pm-stand-preview) > .pm-stand-row { grid-column: 1 / -1; }
+
+/* The dock's settle window (app/mat/dock-settle.ts): for a moment after its actions change the dock holds taps, and the
+   new buttons and chips fade in so they visibly arrive. Opacity only; the reduced-motion and still rules above remove
+   the fade, and the tap guard applies either way. */
+.phone-mat .pm-dock[data-settling] :is(.pm-dock-primary, .pm-dock-secondary, .pm-chips button) { animation: pm-dock-arrive 450ms ease-out both; }
+@keyframes pm-dock-arrive { from { opacity: .55; } }

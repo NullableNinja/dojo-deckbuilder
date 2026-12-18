@@ -13,6 +13,8 @@ import "./mat-momentum.css";
 import type { EngineCard } from "./clash-engine.ts";
 import type { EngineAction, EngineGame, EnginePending, EngineSeat } from "./engine-session.ts";
 import { legalGuards } from "./guard-choice.ts";
+import { dockSignature } from "./dock-settle.ts";
+import { useDockSettle } from "./dock-settle-hook.ts";
 import { comboChip, goesFirst, isTempoChip, momentumMeter, standingOfferSheet, statusLabels, windowAnswers, type MatPhase, type PreviewLine, type PreviewTone } from "./mat-view.ts";
 import type { ArenaMoment } from "./arena-moment";
 import "../play/goes-first.css";
@@ -309,6 +311,12 @@ export function DockButton({ button, prefix }: { button: MatButton; prefix: stri
     {button.label}
     {preview && <small className={previewClass(preview)}><i aria-hidden="true">{PREVIEW_ICON[preview.tone]}</i>{preview.headline}{preview.hpAfter !== null ? ` → HP ${preview.hpAfter}` : ""}</small>}
   </button>;
+}
+
+/** A row of dock buttons that holds taps for a moment after its actions change (app/mat/dock-settle.ts). */
+export function DockRow({ className, buttons, prefix }: { className: string; buttons: MatButton[]; prefix: string }) {
+  const settle = useDockSettle(dockSignature(buttons, []));
+  return <div className={className} {...settle}>{buttons.map((button) => <DockButton key={button.id} button={button} prefix={prefix} />)}</div>;
 }
 
 export type VfxKind = "attack" | "hit" | "block" | "ko" | "certified" | "promotion";

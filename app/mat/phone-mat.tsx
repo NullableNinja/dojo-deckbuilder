@@ -38,6 +38,8 @@ import type { PhoneDecision } from "./phone-decisions";
 import { PhoneHandFan } from "./phone-hand-fan";
 import { PhoneHandList } from "./phone-hand-list";
 import { PhoneStatGlossary } from "./phone-stat-glossary";
+import { dockSignature } from "./dock-settle.ts";
+import { useDockSettle } from "./dock-settle-hook.ts";
 
 // ---------- Which layout ----------
 
@@ -282,7 +284,8 @@ function PhoneDock({ decision, manual, buttons, extras, tags, tag, seat, game, c
     observer.observe(rail);
     return () => observer.disconnect();
   }, [chipCount]);
-  return <footer className="pm-dock" aria-label="Next legal action">
+  const settle = useDockSettle(dockSignature(shown, [...extras.offers, ...extras.combos, ...chips, ...extras.scene]));
+  return <footer className="pm-dock" aria-label="Next legal action" {...settle}>
     <div className={`pm-decision is-${decision.priority}`} role="status" aria-live="polite">
       <span className="pm-decision-owner">{decision.owner} <small>· Round {game.round}{manual ? " · Manual" : ""}</small></span>
       <b>{decision.title}</b>
