@@ -1,0 +1,54 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs /tmp/claude-0/s/567888848672/scratchpad/w115-before /tmp/claude-0/s/567888848672/scratchpad/w115-after
+
+✗ cards-veteran-phone-360-dark.png: 25931 of 2928960 pixels differ, in 592x96 at 112,6
+✗ cards-veteran-phone-360-light.png: 25939 of 2928960 pixels differ, in 592x96 at 112,6
+✗ cards-veteran-phone-390-dark.png: 22504 of 3166800 pixels differ, in 319x96 at 445,6
+✗ cards-veteran-phone-390-light.png: 22511 of 3166800 pixels differ, in 319x96 at 445,6
+✗ cards-veteran-phone-412-dark.png: 22504 of 3333904 pixels differ, in 319x96 at 489,6
+✗ cards-veteran-phone-412-light.png: 22509 of 3333904 pixels differ, in 319x96 at 489,6
+✗ home-veteran-phone-360-dark.png: 24594 of 1690560 pixels differ, in 591x96 at 113,6
+✗ home-veteran-phone-360-light.png: 24602 of 1690560 pixels differ, in 591x96 at 113,6
+✗ home-veteran-phone-390-dark.png: 22504 of 1842360 pixels differ, in 319x96 at 445,6
+✗ home-veteran-phone-390-light.png: 22511 of 1842360 pixels differ, in 319x96 at 445,6
+✗ home-veteran-phone-412-dark.png: 22514 of 1977600 pixels differ, in 319x96 at 489,6
+✗ home-veteran-phone-412-light.png: 22520 of 1977600 pixels differ, in 319x96 at 489,6
+✗ kata-veteran-phone-360-dark.png: 26326 of 2129760 pixels differ, in 591x96 at 113,6
+✗ kata-veteran-phone-360-light.png: 26334 of 2129760 pixels differ, in 591x96 at 113,6
+✗ kata-veteran-phone-390-dark.png: 22504 of 2308800 pixels differ, in 319x96 at 445,6
+✗ kata-veteran-phone-390-light.png: 22511 of 2308800 pixels differ, in 319x96 at 445,6
+✗ kata-veteran-phone-412-dark.png: 22504 of 2442336 pixels differ, in 319x96 at 489,6
+✗ kata-veteran-phone-412-light.png: 22509 of 2442336 pixels differ, in 319x96 at 489,6
+✗ ladder-veteran-phone-360-dark.png: 27379 of 2521440 pixels differ, in 592x96 at 112,6
+✗ ladder-veteran-phone-360-light.png: 27387 of 2521440 pixels differ, in 592x96 at 112,6
+✗ ladder-veteran-phone-390-dark.png: 22504 of 2592720 pixels differ, in 319x96 at 445,6
+✗ ladder-veteran-phone-390-light.png: 22511 of 2592720 pixels differ, in 319x96 at 445,6
+✗ ladder-veteran-phone-412-dark.png: 22504 of 2743920 pixels differ, in 319x96 at 489,6
+✗ ladder-veteran-phone-412-light.png: 22509 of 2743920 pixels differ, in 319x96 at 489,6
+✗ ladder-veteran-phone-landscape-dark.png: 9448 of 5286816 pixels differ, in 996x45 at 245,1398
+✗ personnel-veteran-phone-360-dark.png: 26643 of 1494720 pixels differ, in 591x96 at 113,6
+✗ personnel-veteran-phone-360-light.png: 26651 of 1494720 pixels differ, in 591x96 at 113,6
+✗ personnel-veteran-phone-390-dark.png: 22504 of 1620840 pixels differ, in 319x96 at 445,6
+✗ personnel-veteran-phone-390-light.png: 22511 of 1620840 pixels differ, in 319x96 at 445,6
+✗ personnel-veteran-phone-412-dark.png: 22504 of 1755120 pixels differ, in 319x96 at 489,6
+✗ personnel-veteran-phone-412-light.png: 22509 of 1755120 pixels differ, in 319x96 at 489,6
+✗ review-veteran-phone-360-dark.png: 27467 of 1810080 pixels differ, in 592x96 at 112,6
+✗ review-veteran-phone-360-light.png: 27475 of 1810080 pixels differ, in 592x96 at 112,6
+✗ review-veteran-phone-390-dark.png: 22504 of 1957800 pixels differ, in 319x96 at 445,6
+✗ review-veteran-phone-390-light.png: 22511 of 1957800 pixels differ, in 319x96 at 445,6
+✗ review-veteran-phone-412-dark.png: 22504 of 2088016 pixels differ, in 319x96 at 489,6
+✗ review-veteran-phone-412-light.png: 22509 of 2088016 pixels differ, in 319x96 at 489,6
+✗ settings-veteran-phone-360-dark.png: 27236 of 1802880 pixels differ, in 591x96 at 113,6
+✗ settings-veteran-phone-360-light.png: 27246 of 1802880 pixels differ, in 591x96 at 113,6
+✗ settings-veteran-phone-390-dark.png: 22504 of 1929720 pixels differ, in 319x96 at 445,6
+✗ settings-veteran-phone-390-light.png: 22511 of 1929720 pixels differ, in 319x96 at 445,6
+✗ settings-veteran-phone-412-dark.png: 22504 of 2010560 pixels differ, in 319x96 at 489,6
+✗ settings-veteran-phone-412-light.png: 22509 of 2010560 pixels differ, in 319x96 at 489,6
+✗ today-veteran-phone-360-dark.png: 25409 of 1620000 pixels differ, in 592x96 at 112,6
+✗ today-veteran-phone-360-light.png: 25415 of 1620000 pixels differ, in 592x96 at 112,6
+✗ today-veteran-phone-390-dark.png: 22504 of 1730040 pixels differ, in 319x96 at 445,6
+✗ today-veteran-phone-390-light.png: 22511 of 1730040 pixels differ, in 319x96 at 445,6
+✗ today-veteran-phone-412-dark.png: 22504 of 1827632 pixels differ, in 319x96 at 489,6
+✗ today-veteran-phone-412-light.png: 22509 of 1827632 pixels differ, in 319x96 at 489,6
+47 identical, 49 different; diff images in /tmp/claude-0/s/567888848672/scratchpad/w115-after-diff
