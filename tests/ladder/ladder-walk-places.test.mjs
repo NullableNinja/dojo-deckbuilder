@@ -3,7 +3,7 @@
 // stop numbers, and a stale page that must not write an older run over a newer save.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { chooseIncident, chooseInfirmary, chooseLane, currentStop, FLOORS, floorReached, incidentFor, infirmaryFor, isFight, leaveShop, newRun, opponentFor, passStop, readFieldTest, recordBout, stopsFor, walkPlace, writeFieldTest } from "../../app/ladder/ladder-run.ts";
+import { chooseCorridor, chooseIncident, corridorFor, chooseInfirmary, chooseLane, currentStop, FLOORS, floorReached, incidentFor, infirmaryFor, isFight, leaveShop, newRun, opponentFor, passStop, readFieldTest, recordBout, stopsFor, walkPlace, writeFieldTest } from "../../app/ladder/ladder-run.ts";
 import { FIELD_TEST_KEY, fieldTestStatus } from "../../app/ladder/ladder-status.ts";
 import { rungStates } from "../../app/ladder/ladder-rungs.ts";
 import { logStopLabel, logStopNumber, defaultOrders } from "../../app/ladder/ladder-orders.ts";
@@ -29,6 +29,7 @@ function clearStop(run, lane) {
   if (stop.kind === "shop") return leaveShop(run);
   if (stop.kind === "event" && incidentFor(run)) return chooseIncident(run, incidentFor(run).choices.findIndex((choice) => !choice.disabled));
   if (stop.kind === "infirmary" && infirmaryFor(run)) return chooseInfirmary(run, 0);
+  if (stop.kind === "corridor") return chooseCorridor(run, corridorFor(run).choices.findIndex((choice) => !choice.disabled));
   return passStop(run);
 }
 

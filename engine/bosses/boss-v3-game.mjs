@@ -21,6 +21,8 @@ import { arsenalErrors, encounterAtTier, encounterHp, phaseIndexFor, turnScript,
 import { actedTurnPassed, crack, createComposure, flusteredTurnPassed, refill } from "./v3/composure.mjs";
 
 export const BOSS_RULES_REVISION_V3 = 3;
+/** How much DEF a Flustered Boss loses until its lost turn has passed (docs/bosses-v3.md §4.2). */
+export const FLUSTERED_DEF_DROP = 2;
 
 /** The encounters of the game being built: the seat's constructor reads HP and Profiles before this class's fields exist. */
 const building = [];
@@ -369,6 +371,12 @@ export class SecondPrintingBossV3Game extends SecondPrintingBossGame {
   }
 
   isFlustered() { return Boolean(this.v3?.composure.flustered); }
+
+  /** A Flustered Boss is exposed: its DEF is FLUSTERED_DEF_DROP lower until its lost turn has passed (never below 0). */
+  trainingCharacterDefense(player) {
+    const defense = super.trainingCharacterDefense(player);
+    return player === this.boss && this.isFlustered() ? Math.max(0, defense - FLUSTERED_DEF_DROP) : defense;
+  }
   strikeAimedAtPart(cardInstanceId) { return Boolean(this.v3?.aim) && this.v3.aim.cardId === cardInstanceId; }
 
   result() {

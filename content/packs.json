@@ -2047,9 +2047,6 @@
           "DDB-BPR-CORE-007": 13,
           "DDB-BPR-CORE-001": 17
         },
-        "backPay": [
-          "foil-sheet"
-        ],
         "foilOrderConversion": {
           "stampedFrom": "filed",
           "cardsPerSheet": 3

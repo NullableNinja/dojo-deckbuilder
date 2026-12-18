@@ -9,7 +9,7 @@ import type { EngineSession } from "./engine-session.ts";
 import { summaryOf, type WatchRecord } from "./auto-bout-host.ts";
 
 /** Where an auto bout comes from. */
-export type AutoSource = "mat" | "pop-up" | "story" | "ladder" | "quarterly";
+type AutoSource = "mat" | "pop-up" | "story" | "ladder" | "quarterly";
 
 /**
  * How each source files: `table` (null: the mat's own rule, from the setup) and whether the cards the seat played are

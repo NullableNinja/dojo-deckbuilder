@@ -21,7 +21,7 @@ const hpShareClass = (share: number) => share <= 0.25 ? "is-low" : share <= 0.5 
  * One side of the stage: the fighter's HP bar, their standee in the beat's pose, the damage or Belt pop when the beat
  * lands on them, and what they say. `beatKey` restarts the pops' animation for each new beat.
  */
-export function ReelSide({ which, fighter, pose, beat, impact, hp, beatKey, line, hpWord }: {
+function ReelSide({ which, fighter, pose, beat, impact, hp, beatKey, line, hpWord }: {
   which: ReelSideIndex; fighter: ReelFighter; pose: PoseId; beat: ReelBeat | null; impact: boolean; hp: number; beatKey: number | string;
   /** What this fighter says on this beat (a speech balloon), if anything. */
   line?: string | null;

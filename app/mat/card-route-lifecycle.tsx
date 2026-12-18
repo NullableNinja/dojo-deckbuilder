@@ -1,5 +1,7 @@
 "use client";
 
+// Keeps the address bar on the open card's #cards/... link while a Dossier is open over the Quick Duel mat, without
+// unmounting the duel. Mounted once at the app root (src/main.tsx).
 import { useEffect } from "react";
 import type { Edition } from "../play/editions";
 import { pushTransientRoute, replaceTransientRoute, serializeRoute, type SiteRoute } from "../shell/routing";

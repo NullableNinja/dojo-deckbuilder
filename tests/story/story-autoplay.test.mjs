@@ -59,7 +59,7 @@ test("auto-play never answers a story scene, an event, a level-up, a shop, a rew
 });
 
 test("Auto-roll alone keeps only when the throw leaves one move; it never pockets, nudges, rerolls or picks build dice", () => {
-  const state = createChapterRun(ENV, { arcId: "arc-parry", chapterId: "parry-1", seed: 4 });
+  const state = createChapterRun(ENV, { arcId: "arc-parry", chapterId: "parry-1", seed: 4, carry: { seenScenes: ["parry-1.open"] } });
   const roll = autoPlayStep(ENV, state);
   assert.equal(roll.action.type, "roll");
   const thrown = step(ENV, state, roll.action).state;

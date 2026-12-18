@@ -78,8 +78,15 @@
   .play-phone-more.is-list { margin-top: 16px; }
   .play-phone-more.is-list ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; padding: 6px 0; }
 
-  .play-phone-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 2px solid var(--pf-line-strong); border-radius: 999px; background: var(--pf-surface); font-weight: 700 !important; font-size: 13px !important; white-space: nowrap; }
-  .play-phone-more.is-list .play-phone-chip { justify-content: center; width: 100%; white-space: normal; text-align: center; }
+  /* Scoped to the rail's buttons so it outranks the Play buttons' font reset without !important. */
+  .play-phone-more li > button.play-phone-chip { display: inline-flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; min-height: 44px; padding: 4px 14px; border: 2px solid var(--pf-line-strong); border-radius: 999px; color: var(--pf-ink); background: var(--pf-surface); font-weight: 700; font-size: 13px; white-space: nowrap; }
+  .play-phone-chip__title { display: inline-flex; align-items: center; gap: 6px; }
+  /* Today's work (Daily, Jobs, Review) carries its live status as a second line (design study W1-27): a square paper
+     card with an ink offset shadow. Nothing in this sheet is clipped, so the ticket's tape and shadows stay whole. */
+  .play-phone-more li > button.play-phone-chip.is-today { min-height: 52px; margin: 0 4px 5px 0; border-radius: 2px; background: var(--pf-surface-raised); box-shadow: 3px 4px 0 var(--pf-shadow-ink-color); }
+  .play-phone-chip small { color: var(--pf-ink-soft); font: 600 11px/1.2 var(--pf-sans); white-space: nowrap; text-align: left; }
+  .play-phone-more.is-list .play-phone-chip small { white-space: normal; text-align: center; }
+  .play-phone-more.is-list li > button.play-phone-chip { justify-content: center; align-items: center; width: 100%; white-space: normal; text-align: center; }
   .play-phone-chip i { padding: 2px 5px; border-radius: 3px; color: var(--pf-ink); background: var(--pf-brass-soft); font: 700 9px/1 var(--pf-label); font-style: normal; text-transform: uppercase; }
 
   /* The sheets: a native modal dialog along the bottom of the screen. */

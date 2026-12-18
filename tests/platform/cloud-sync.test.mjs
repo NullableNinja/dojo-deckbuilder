@@ -310,7 +310,8 @@ test("once a visit the account is read fresh: an entitlement set in SQL shows wi
   assert.equal(calls.at(-1).init.headers.Authorization, "Bearer access");
   assert.deepEqual(JSON.parse(storage.get(saveKey("cloud-session-v1"))).entitlements, ["founder"], "kept for the next load");
   const runtime = readFileSync(new URL("../../app/platform/cloud-runtime.ts", import.meta.url), "utf8");
-  assert.match(runtime, /const session = identityRead \? await api\.session\(\) : await api\.identity\(\);/);
+  assert.match(runtime, /const session = freshRead \? await api\.identity\(\) : await api\.session\(\);/);
+  assert.equal(session.verified, true, "a fresh answer is the only one that grants");
 });
 
 test("a failed or mismatched account read keeps the session as it was, and says why in a quiet console note", async () => {
@@ -324,6 +325,7 @@ test("a failed or mismatched account read keeps the session as it was, and says 
     storage.set(saveKey("cloud-session-v1"), JSON.stringify({ accessToken: "access", refreshToken: "refresh", expiresAt: 1_000_000 + 3_600_000, userId: USER, email: null, provider: "google", entitlements: [] }));
     const session = await cloud.identity();
     assert.deepEqual(session.entitlements, [], `answer ${answer.status}`);
+    assert.equal(session.verified, false, "the kept record grants nothing");
     assert.equal(warnings.length, 1, `answer ${answer.status}: one note, not silence`);
     assert.match(warnings[0], why);
     assert.doesNotMatch(warnings[0], /beef|access|refresh|@/, "no id, token or e-mail in the note");
@@ -387,4 +389,11 @@ test("an insert refused because the account is gone reads as signed out; only a 
   const deleted = JSON.stringify({ code: "23503", message: "insert or update on table \"player_saves\" violates foreign key constraint \"player_saves_user_id_fkey\"" });
   assert.deepEqual(failureOf(409, deleted), { ok: false, reason: "signed-out" });
   assert.deepEqual(failureOf(409, JSON.stringify({ code: "23505", message: "duplicate key value violates unique constraint" })), { ok: false, reason: "conflict" });
+});
+
+test("a kept session record edited to claim an entitlement grants nothing when the account cannot be read fresh", async () => {
+  const { cloud, storage } = client({ "/auth/v1/user": () => ({ status: 500, body: {} }) });
+  storage.set(saveKey("cloud-session-v1"), JSON.stringify({ accessToken: "access", refreshToken: "refresh", expiresAt: 1_000_000 + 3_600_000, userId: USER, email: null, provider: "google", entitlements: ["founder"] }));
+  const session = await cloud.identity();
+  assert.deepEqual([session.entitlements, session.verified], [[], false]);
 });
