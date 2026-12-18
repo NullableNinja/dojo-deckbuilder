@@ -8,3 +8,4 @@ Owner decisions since the plan was written (Dec 12, afternoon):
 - **ChatGPT** starts its round-2 work only after the new repo exists.
 - **Speed:** run the remaining waves wide in parallel cloud sessions with several cloud merge desks.
 - `gameplay-notes.md` collects rules questions for backlog item 4.
+- 46 of the 49 lane briefs, the lanes README, the merge-desk note and the schedule are archived in `docs/archive/cleanup/lanes/` (every lane is merged); three briefs that code still cites stay in `lanes/` until the end-of-push archive pass.

@@ -25,7 +25,7 @@ archive tab that still plays; Tag Team and Free-for-All moved before the switch;
 Owner (Dec 11): "where are we on having everything play on second printing? I'd really like to get rid of the first
 printing all together and want to get that done when we can, because they were right, two printings IS confusing."
 
-This plan replaces Phase 3 of `docs/roadmap.md` ("flip the switch; the First Printing stays available at Clearance
+This plan replaces Phase 3 of `docs/archive/roadmap.md` ("flip the switch; the First Printing stays available at Clearance
 Level 5") with a full retirement of the First Printing. It builds on `docs/second-printing-backlog.md` (items 1-12),
 `docs/second-printing-bosses-plan.md` and `content/editions/second-printing/COVERAGE.md`.
 
