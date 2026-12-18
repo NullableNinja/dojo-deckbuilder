@@ -1,0 +1,1218 @@
+[
+ {
+  "state": "hp-25",
+  "size": "phone-390",
+  "theme": "light",
+  "lethalStood": null,
+  "phone": [
+   {
+    "side": "ai",
+    "text": "25/25",
+    "valuetext": "25 of 25 HP, Steady",
+    "bar": {
+     "x": 64,
+     "y": 108,
+     "w": 169,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 109,
+     "w": 167,
+     "h": 14
+    },
+    "label": {
+     "x": 239,
+     "y": 108,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(23, 38, 58)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(229, 220, 205)",
+    "strip": "rgb(255, 250, 240)"
+   },
+   {
+    "side": "player",
+    "text": "25/25",
+    "valuetext": "25 of 25 HP, Steady",
+    "bar": {
+     "x": 64,
+     "y": 476,
+     "w": 168,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 477,
+     "w": 166,
+     "h": 14
+    },
+    "label": {
+     "x": 238,
+     "y": 476,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(23, 38, 58)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(229, 220, 205)",
+    "strip": "rgb(255, 250, 240)"
+   }
+  ],
+  "deskTracks": []
+ },
+ {
+  "state": "hp-16",
+  "size": "phone-390",
+  "theme": "light",
+  "lethalStood": null,
+  "phone": [
+   {
+    "side": "ai",
+    "text": "17/25",
+    "valuetext": "17 of 25 HP, Steady",
+    "bar": {
+     "x": 64,
+     "y": 108,
+     "w": 169,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 109,
+     "w": 113,
+     "h": 14
+    },
+    "label": {
+     "x": 239,
+     "y": 108,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(23, 38, 58)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(229, 220, 205)",
+    "strip": "rgb(255, 250, 240)"
+   },
+   {
+    "side": "player",
+    "text": "16/25",
+    "valuetext": "16 of 25 HP, Hurt",
+    "bar": {
+     "x": 64,
+     "y": 476,
+     "w": 168,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 477,
+     "w": 106,
+     "h": 14
+    },
+    "label": {
+     "x": 238,
+     "y": 476,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(23, 38, 58)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(229, 220, 205)",
+    "strip": "rgb(255, 250, 240)"
+   }
+  ],
+  "deskTracks": []
+ },
+ {
+  "state": "hp-8",
+  "size": "phone-390",
+  "theme": "light",
+  "lethalStood": null,
+  "phone": [
+   {
+    "side": "ai",
+    "text": "9/25",
+    "valuetext": "9 of 25 HP, Hurt",
+    "bar": {
+     "x": 64,
+     "y": 108,
+     "w": 169,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 109,
+     "w": 60,
+     "h": 14
+    },
+    "label": {
+     "x": 239,
+     "y": 108,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(23, 38, 58)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(229, 220, 205)",
+    "strip": "rgb(255, 250, 240)"
+   },
+   {
+    "side": "player",
+    "text": "8/25",
+    "valuetext": "8 of 25 HP, Critical",
+    "bar": {
+     "x": 64,
+     "y": 476,
+     "w": 168,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 477,
+     "w": 53,
+     "h": 14
+    },
+    "label": {
+     "x": 238,
+     "y": 476,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(23, 38, 58)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(229, 220, 205)",
+    "strip": "rgb(255, 250, 240)"
+   }
+  ],
+  "deskTracks": []
+ },
+ {
+  "state": "lethal",
+  "size": "phone-390",
+  "theme": "light",
+  "lethalStood": true,
+  "phone": [
+   {
+    "side": "ai",
+    "text": "1 → K.O.",
+    "valuetext": "1 of 25 HP, Critical, would drop to 0, K.O.",
+    "bar": {
+     "x": 64,
+     "y": 123,
+     "w": 147,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 124,
+     "w": 6,
+     "h": 14
+    },
+    "label": {
+     "x": 217,
+     "y": 123,
+     "w": 66,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(255, 250, 240)",
+    "labelBackground": "rgb(184, 60, 57)",
+    "track": "rgb(229, 220, 205)",
+    "strip": "rgb(255, 250, 240)"
+   },
+   {
+    "side": "player",
+    "text": "24/25",
+    "valuetext": "24 of 25 HP, Steady",
+    "bar": {
+     "x": 64,
+     "y": 427,
+     "w": 168,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 428,
+     "w": 159,
+     "h": 14
+    },
+    "label": {
+     "x": 238,
+     "y": 427,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(23, 38, 58)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(229, 220, 205)",
+    "strip": "rgb(255, 250, 240)"
+   }
+  ],
+  "deskTracks": []
+ },
+ {
+  "state": "hp-25",
+  "size": "phone-390",
+  "theme": "dark",
+  "lethalStood": null,
+  "phone": [
+   {
+    "side": "ai",
+    "text": "25/25",
+    "valuetext": "25 of 25 HP, Steady",
+    "bar": {
+     "x": 64,
+     "y": 108,
+     "w": 169,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 109,
+     "w": 167,
+     "h": 14
+    },
+    "label": {
+     "x": 239,
+     "y": 108,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(243, 241, 236)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(37, 41, 46)",
+    "strip": "rgb(52, 57, 65)"
+   },
+   {
+    "side": "player",
+    "text": "25/25",
+    "valuetext": "25 of 25 HP, Steady",
+    "bar": {
+     "x": 64,
+     "y": 476,
+     "w": 168,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 477,
+     "w": 166,
+     "h": 14
+    },
+    "label": {
+     "x": 238,
+     "y": 476,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(243, 241, 236)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(37, 41, 46)",
+    "strip": "rgb(52, 57, 65)"
+   }
+  ],
+  "deskTracks": []
+ },
+ {
+  "state": "hp-16",
+  "size": "phone-390",
+  "theme": "dark",
+  "lethalStood": null,
+  "phone": [
+   {
+    "side": "ai",
+    "text": "17/25",
+    "valuetext": "17 of 25 HP, Steady",
+    "bar": {
+     "x": 64,
+     "y": 108,
+     "w": 169,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 109,
+     "w": 113,
+     "h": 14
+    },
+    "label": {
+     "x": 239,
+     "y": 108,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(243, 241, 236)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(37, 41, 46)",
+    "strip": "rgb(52, 57, 65)"
+   },
+   {
+    "side": "player",
+    "text": "16/25",
+    "valuetext": "16 of 25 HP, Hurt",
+    "bar": {
+     "x": 64,
+     "y": 476,
+     "w": 168,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 477,
+     "w": 106,
+     "h": 14
+    },
+    "label": {
+     "x": 238,
+     "y": 476,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(243, 241, 236)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(37, 41, 46)",
+    "strip": "rgb(52, 57, 65)"
+   }
+  ],
+  "deskTracks": []
+ },
+ {
+  "state": "hp-8",
+  "size": "phone-390",
+  "theme": "dark",
+  "lethalStood": null,
+  "phone": [
+   {
+    "side": "ai",
+    "text": "9/25",
+    "valuetext": "9 of 25 HP, Hurt",
+    "bar": {
+     "x": 64,
+     "y": 108,
+     "w": 169,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 109,
+     "w": 60,
+     "h": 14
+    },
+    "label": {
+     "x": 239,
+     "y": 108,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(243, 241, 236)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(37, 41, 46)",
+    "strip": "rgb(52, 57, 65)"
+   },
+   {
+    "side": "player",
+    "text": "8/25",
+    "valuetext": "8 of 25 HP, Critical",
+    "bar": {
+     "x": 64,
+     "y": 476,
+     "w": 168,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 477,
+     "w": 53,
+     "h": 14
+    },
+    "label": {
+     "x": 238,
+     "y": 476,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(243, 241, 236)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(37, 41, 46)",
+    "strip": "rgb(52, 57, 65)"
+   }
+  ],
+  "deskTracks": []
+ },
+ {
+  "state": "lethal",
+  "size": "phone-390",
+  "theme": "dark",
+  "lethalStood": true,
+  "phone": [
+   {
+    "side": "ai",
+    "text": "1 → K.O.",
+    "valuetext": "1 of 25 HP, Critical, would drop to 0, K.O.",
+    "bar": {
+     "x": 64,
+     "y": 123,
+     "w": 147,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 124,
+     "w": 6,
+     "h": 14
+    },
+    "label": {
+     "x": 217,
+     "y": 123,
+     "w": 66,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(27, 19, 16)",
+    "labelBackground": "rgb(240, 120, 109)",
+    "track": "rgb(37, 41, 46)",
+    "strip": "rgb(52, 57, 65)"
+   },
+   {
+    "side": "player",
+    "text": "24/25",
+    "valuetext": "24 of 25 HP, Steady",
+    "bar": {
+     "x": 64,
+     "y": 427,
+     "w": 168,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 428,
+     "w": 159,
+     "h": 14
+    },
+    "label": {
+     "x": 238,
+     "y": 427,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(243, 241, 236)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(37, 41, 46)",
+    "strip": "rgb(52, 57, 65)"
+   }
+  ],
+  "deskTracks": []
+ },
+ {
+  "state": "hp-25",
+  "size": "phone-landscape",
+  "theme": "light",
+  "lethalStood": null,
+  "phone": [
+   {
+    "side": "ai",
+    "text": "25/25",
+    "valuetext": "25 of 25 HP, Steady",
+    "bar": {
+     "x": 64,
+     "y": 103,
+     "w": 142,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 104,
+     "w": 140,
+     "h": 14
+    },
+    "label": {
+     "x": 212,
+     "y": 103,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(23, 38, 58)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(229, 220, 205)",
+    "strip": "rgb(255, 250, 240)"
+   },
+   {
+    "side": "player",
+    "text": "25/25",
+    "valuetext": "25 of 25 HP, Steady",
+    "bar": {
+     "x": 64,
+     "y": 360,
+     "w": 141,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 361,
+     "w": 139,
+     "h": 14
+    },
+    "label": {
+     "x": 211,
+     "y": 360,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(23, 38, 58)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(229, 220, 205)",
+    "strip": "rgb(255, 250, 240)"
+   }
+  ],
+  "deskTracks": []
+ },
+ {
+  "state": "hp-16",
+  "size": "phone-landscape",
+  "theme": "light",
+  "lethalStood": null,
+  "phone": [
+   {
+    "side": "ai",
+    "text": "17/25",
+    "valuetext": "17 of 25 HP, Steady",
+    "bar": {
+     "x": 64,
+     "y": 103,
+     "w": 142,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 104,
+     "w": 95,
+     "h": 14
+    },
+    "label": {
+     "x": 212,
+     "y": 103,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(23, 38, 58)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(229, 220, 205)",
+    "strip": "rgb(255, 250, 240)"
+   },
+   {
+    "side": "player",
+    "text": "16/25",
+    "valuetext": "16 of 25 HP, Hurt",
+    "bar": {
+     "x": 64,
+     "y": 360,
+     "w": 141,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 361,
+     "w": 89,
+     "h": 14
+    },
+    "label": {
+     "x": 211,
+     "y": 360,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(23, 38, 58)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(229, 220, 205)",
+    "strip": "rgb(255, 250, 240)"
+   }
+  ],
+  "deskTracks": []
+ },
+ {
+  "state": "hp-8",
+  "size": "phone-landscape",
+  "theme": "light",
+  "lethalStood": null,
+  "phone": [
+   {
+    "side": "ai",
+    "text": "9/25",
+    "valuetext": "9 of 25 HP, Hurt",
+    "bar": {
+     "x": 64,
+     "y": 103,
+     "w": 142,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 104,
+     "w": 50,
+     "h": 14
+    },
+    "label": {
+     "x": 212,
+     "y": 103,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(23, 38, 58)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(229, 220, 205)",
+    "strip": "rgb(255, 250, 240)"
+   },
+   {
+    "side": "player",
+    "text": "8/25",
+    "valuetext": "8 of 25 HP, Critical",
+    "bar": {
+     "x": 64,
+     "y": 360,
+     "w": 141,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 361,
+     "w": 44,
+     "h": 14
+    },
+    "label": {
+     "x": 211,
+     "y": 360,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(23, 38, 58)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(229, 220, 205)",
+    "strip": "rgb(255, 250, 240)"
+   }
+  ],
+  "deskTracks": []
+ },
+ {
+  "state": "lethal",
+  "size": "phone-landscape",
+  "theme": "light",
+  "lethalStood": true,
+  "phone": [
+   {
+    "side": "ai",
+    "text": "1 → K.O.",
+    "valuetext": "1 of 25 HP, Critical, would drop to 0, K.O.",
+    "bar": {
+     "x": 64,
+     "y": 105,
+     "w": 119,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 106,
+     "w": 5,
+     "h": 14
+    },
+    "label": {
+     "x": 189,
+     "y": 105,
+     "w": 66,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(255, 250, 240)",
+    "labelBackground": "rgb(184, 60, 57)",
+    "track": "rgb(229, 220, 205)",
+    "strip": "rgb(255, 250, 240)"
+   },
+   {
+    "side": "player",
+    "text": "24/25",
+    "valuetext": "24 of 25 HP, Steady",
+    "bar": {
+     "x": 64,
+     "y": 360,
+     "w": 141,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 361,
+     "w": 133,
+     "h": 14
+    },
+    "label": {
+     "x": 211,
+     "y": 360,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(23, 38, 58)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(229, 220, 205)",
+    "strip": "rgb(255, 250, 240)"
+   }
+  ],
+  "deskTracks": []
+ },
+ {
+  "state": "hp-25",
+  "size": "phone-landscape",
+  "theme": "dark",
+  "lethalStood": null,
+  "phone": [
+   {
+    "side": "ai",
+    "text": "25/25",
+    "valuetext": "25 of 25 HP, Steady",
+    "bar": {
+     "x": 64,
+     "y": 103,
+     "w": 142,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 104,
+     "w": 140,
+     "h": 14
+    },
+    "label": {
+     "x": 212,
+     "y": 103,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(243, 241, 236)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(37, 41, 46)",
+    "strip": "rgb(52, 57, 65)"
+   },
+   {
+    "side": "player",
+    "text": "25/25",
+    "valuetext": "25 of 25 HP, Steady",
+    "bar": {
+     "x": 64,
+     "y": 360,
+     "w": 141,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 361,
+     "w": 139,
+     "h": 14
+    },
+    "label": {
+     "x": 211,
+     "y": 360,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(243, 241, 236)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(37, 41, 46)",
+    "strip": "rgb(52, 57, 65)"
+   }
+  ],
+  "deskTracks": []
+ },
+ {
+  "state": "hp-16",
+  "size": "phone-landscape",
+  "theme": "dark",
+  "lethalStood": null,
+  "phone": [
+   {
+    "side": "ai",
+    "text": "17/25",
+    "valuetext": "17 of 25 HP, Steady",
+    "bar": {
+     "x": 64,
+     "y": 103,
+     "w": 142,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 104,
+     "w": 95,
+     "h": 14
+    },
+    "label": {
+     "x": 212,
+     "y": 103,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(243, 241, 236)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(37, 41, 46)",
+    "strip": "rgb(52, 57, 65)"
+   },
+   {
+    "side": "player",
+    "text": "16/25",
+    "valuetext": "16 of 25 HP, Hurt",
+    "bar": {
+     "x": 64,
+     "y": 360,
+     "w": 141,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 361,
+     "w": 89,
+     "h": 14
+    },
+    "label": {
+     "x": 211,
+     "y": 360,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(243, 241, 236)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(37, 41, 46)",
+    "strip": "rgb(52, 57, 65)"
+   }
+  ],
+  "deskTracks": []
+ },
+ {
+  "state": "hp-8",
+  "size": "phone-landscape",
+  "theme": "dark",
+  "lethalStood": null,
+  "phone": [
+   {
+    "side": "ai",
+    "text": "9/25",
+    "valuetext": "9 of 25 HP, Hurt",
+    "bar": {
+     "x": 64,
+     "y": 103,
+     "w": 142,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 104,
+     "w": 50,
+     "h": 14
+    },
+    "label": {
+     "x": 212,
+     "y": 103,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(243, 241, 236)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(37, 41, 46)",
+    "strip": "rgb(52, 57, 65)"
+   },
+   {
+    "side": "player",
+    "text": "8/25",
+    "valuetext": "8 of 25 HP, Critical",
+    "bar": {
+     "x": 64,
+     "y": 360,
+     "w": 141,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 361,
+     "w": 44,
+     "h": 14
+    },
+    "label": {
+     "x": 211,
+     "y": 360,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(243, 241, 236)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(37, 41, 46)",
+    "strip": "rgb(52, 57, 65)"
+   }
+  ],
+  "deskTracks": []
+ },
+ {
+  "state": "lethal",
+  "size": "phone-landscape",
+  "theme": "dark",
+  "lethalStood": true,
+  "phone": [
+   {
+    "side": "ai",
+    "text": "1 → K.O.",
+    "valuetext": "1 of 25 HP, Critical, would drop to 0, K.O.",
+    "bar": {
+     "x": 64,
+     "y": 105,
+     "w": 119,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 106,
+     "w": 5,
+     "h": 14
+    },
+    "label": {
+     "x": 189,
+     "y": 105,
+     "w": 66,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(27, 19, 16)",
+    "labelBackground": "rgb(240, 120, 109)",
+    "track": "rgb(37, 41, 46)",
+    "strip": "rgb(52, 57, 65)"
+   },
+   {
+    "side": "player",
+    "text": "24/25",
+    "valuetext": "24 of 25 HP, Steady",
+    "bar": {
+     "x": 64,
+     "y": 360,
+     "w": 141,
+     "h": 16
+    },
+    "fill": {
+     "x": 65,
+     "y": 361,
+     "w": 133,
+     "h": 14
+    },
+    "label": {
+     "x": 211,
+     "y": 360,
+     "w": 44,
+     "h": 16
+    },
+    "labelInsideBar": false,
+    "labelInk": "rgb(243, 241, 236)",
+    "labelBackground": "rgba(0, 0, 0, 0)",
+    "track": "rgb(37, 41, 46)",
+    "strip": "rgb(52, 57, 65)"
+   }
+  ],
+  "deskTracks": []
+ },
+ {
+  "state": "hp-25",
+  "size": "tablet",
+  "theme": "light",
+  "lethalStood": null,
+  "phone": [],
+  "deskTracks": [
+   "rgb(32, 37, 41)",
+   "rgb(32, 37, 41)"
+  ]
+ },
+ {
+  "state": "hp-16",
+  "size": "tablet",
+  "theme": "light",
+  "lethalStood": null,
+  "phone": [],
+  "deskTracks": [
+   "rgb(32, 37, 41)",
+   "rgb(32, 37, 41)"
+  ]
+ },
+ {
+  "state": "hp-8",
+  "size": "tablet",
+  "theme": "light",
+  "lethalStood": null,
+  "phone": [],
+  "deskTracks": [
+   "rgb(32, 37, 41)",
+   "rgb(32, 37, 41)"
+  ]
+ },
+ {
+  "state": "lethal",
+  "size": "tablet",
+  "theme": "light",
+  "lethalStood": null,
+  "phone": [],
+  "deskTracks": [
+   "rgb(32, 37, 41)",
+   "rgb(32, 37, 41)"
+  ]
+ },
+ {
+  "state": "hp-25",
+  "size": "tablet",
+  "theme": "dark",
+  "lethalStood": null,
+  "phone": [],
+  "deskTracks": [
+   "rgb(16, 18, 20)",
+   "rgb(16, 18, 20)"
+  ]
+ },
+ {
+  "state": "hp-16",
+  "size": "tablet",
+  "theme": "dark",
+  "lethalStood": null,
+  "phone": [],
+  "deskTracks": [
+   "rgb(16, 18, 20)",
+   "rgb(16, 18, 20)"
+  ]
+ },
+ {
+  "state": "hp-8",
+  "size": "tablet",
+  "theme": "dark",
+  "lethalStood": null,
+  "phone": [],
+  "deskTracks": [
+   "rgb(16, 18, 20)",
+   "rgb(16, 18, 20)"
+  ]
+ },
+ {
+  "state": "lethal",
+  "size": "tablet",
+  "theme": "dark",
+  "lethalStood": null,
+  "phone": [],
+  "deskTracks": [
+   "rgb(16, 18, 20)",
+   "rgb(16, 18, 20)"
+  ]
+ },
+ {
+  "state": "hp-25",
+  "size": "desktop",
+  "theme": "light",
+  "lethalStood": null,
+  "phone": [],
+  "deskTracks": [
+   "rgb(32, 37, 41)",
+   "rgb(32, 37, 41)"
+  ]
+ },
+ {
+  "state": "hp-16",
+  "size": "desktop",
+  "theme": "light",
+  "lethalStood": null,
+  "phone": [],
+  "deskTracks": [
+   "rgb(32, 37, 41)",
+   "rgb(32, 37, 41)"
+  ]
+ },
+ {
+  "state": "hp-8",
+  "size": "desktop",
+  "theme": "light",
+  "lethalStood": null,
+  "phone": [],
+  "deskTracks": [
+   "rgb(32, 37, 41)",
+   "rgb(32, 37, 41)"
+  ]
+ },
+ {
+  "state": "lethal",
+  "size": "desktop",
+  "theme": "light",
+  "lethalStood": null,
+  "phone": [],
+  "deskTracks": [
+   "rgb(32, 37, 41)",
+   "rgb(32, 37, 41)"
+  ]
+ },
+ {
+  "state": "hp-25",
+  "size": "desktop",
+  "theme": "dark",
+  "lethalStood": null,
+  "phone": [],
+  "deskTracks": [
+   "rgb(16, 18, 20)",
+   "rgb(16, 18, 20)"
+  ]
+ },
+ {
+  "state": "hp-16",
+  "size": "desktop",
+  "theme": "dark",
+  "lethalStood": null,
+  "phone": [],
+  "deskTracks": [
+   "rgb(16, 18, 20)",
+   "rgb(16, 18, 20)"
+  ]
+ },
+ {
+  "state": "hp-8",
+  "size": "desktop",
+  "theme": "dark",
+  "lethalStood": null,
+  "phone": [],
+  "deskTracks": [
+   "rgb(16, 18, 20)",
+   "rgb(16, 18, 20)"
+  ]
+ },
+ {
+  "state": "lethal",
+  "size": "desktop",
+  "theme": "dark",
+  "lethalStood": null,
+  "phone": [],
+  "deskTracks": [
+   "rgb(16, 18, 20)",
+   "rgb(16, 18, 20)"
+  ]
+ }
+]

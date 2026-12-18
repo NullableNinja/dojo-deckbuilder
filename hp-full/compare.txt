@@ -1,0 +1,17 @@
+✗ hp-16-phone-390-dark.png: 7536 of 1316640 pixels differ, in 224x768 at 342,216
+✗ hp-16-phone-390-light.png: 7536 of 1316640 pixels differ, in 224x768 at 342,216
+✗ hp-16-phone-landscape-dark.png: 7554 of 1316640 pixels differ, in 204x546 at 308,206
+✗ hp-16-phone-landscape-light.png: 7554 of 1316640 pixels differ, in 204x546 at 308,206
+✗ hp-25-phone-390-dark.png: 5778 of 1316640 pixels differ, in 140x768 at 426,216
+✗ hp-25-phone-390-light.png: 5778 of 1316640 pixels differ, in 140x768 at 426,216
+✗ hp-25-phone-landscape-dark.png: 5836 of 1316640 pixels differ, in 142x546 at 370,206
+✗ hp-25-phone-landscape-light.png: 5836 of 1316640 pixels differ, in 142x546 at 370,206
+✗ hp-8-phone-390-dark.png: 5986 of 1316640 pixels differ, in 330x768 at 236,216
+✗ hp-8-phone-390-light.png: 5986 of 1316640 pixels differ, in 330x768 at 236,216
+✗ hp-8-phone-landscape-dark.png: 5984 of 1316640 pixels differ, in 294x546 at 218,206
+✗ hp-8-phone-landscape-light.png: 5984 of 1316640 pixels differ, in 294x546 at 218,206
+✗ lethal-phone-390-dark.png: 2669 of 1316640 pixels differ, in 422x32 at 142,246
+✗ lethal-phone-390-light.png: 2669 of 1316640 pixels differ, in 422x32 at 142,246
+✗ lethal-phone-landscape-dark.png: 5643 of 1316640 pixels differ, in 370x542 at 140,210
+✗ lethal-phone-landscape-light.png: 5643 of 1316640 pixels differ, in 370x542 at 140,210
+16 identical, 16 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/hpfull-shots/after-diff

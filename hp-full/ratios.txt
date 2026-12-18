@@ -1,0 +1,8 @@
+light label ink on strip 14.68
+light K.O. tag 5.39
+light --pf-surface-dim 229,220,205 vs 66,139,114 | 201,155,56 | 196,80,66 | 184,60,57
+light --pf-board-charcoal 32,37,41 vs 66,139,114 | 201,155,56 | 196,80,66 | 184,60,57
+dark label ink on strip 10.29
+dark K.O. tag 6.64
+dark --pf-surface-dim 37,41,46 vs 109,179,147 | 225,181,90 | 238,120,105 | 240,120,109
+dark --pf-board-charcoal 16,18,20 vs 109,179,147 | 225,181,90 | 238,120,105 | 240,120,109
