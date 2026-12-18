@@ -237,3 +237,9 @@
   /* The Instant Replay's header actions: the way back to the result it was opened from, and All replays. */
   .replay-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 }
+
+/* W2-13: the empty archive, its plain line and one orange way to make the first replay. */
+@layer components {
+  .replay-empty-state { display: grid; justify-items: start; gap: 12px; padding: 14px 16px; border: 1.5px dashed var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface-raised); }
+  .replay-empty-state .button { min-height: 44px; }
+}

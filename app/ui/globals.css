@@ -1209,6 +1209,10 @@
   .site-frame { position: relative; isolation: isolate; margin: 8px; min-height: calc(100vh - 16px); border: 1px solid var(--pf-line-strong); }
   .site-frame::before { content: ""; position: fixed; z-index: -1; inset: 0; pointer-events: none; opacity: .18; background-image: repeating-linear-gradient(135deg, transparent 0 95px, var(--pf-line) 96px 97px, transparent 98px 190px), repeating-linear-gradient(45deg, transparent 0 150px, var(--pf-line) 151px 152px, transparent 153px 300px); background-size: 320px 320px; animation: paper-lines-drift 45s linear infinite; }
   @keyframes paper-lines-drift { to { background-position: 320px 320px, -320px 320px; } }
+  /* On the match the paper lines hold still. The drift animates background-position, which the compositor cannot run, so
+     it restyled and repainted the whole viewport every frame of a bout (docs/perf/battle-baseline-2026-12.md), behind a
+     mat that covers it. */
+  .site-frame--match::before { animation: none; }
 
   .accent-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .quickstart-v2 .quickstart-hero h1, .rule-article .rule-article-title { line-height: 1; letter-spacing: 0; }
