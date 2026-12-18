@@ -27,8 +27,10 @@ test("the dock leads with guarding when a guard is legal, and Take the hit steps
   assert.match(readFileSync(new URL("../../app/mat/match-table.tsx", import.meta.url), "utf8"), /select: \(card: EngineCard\) => setSelectedId\(card\.instanceId!\)/);
 });
 
-test("sideways, the dock's two answers share its column equally (Take the hit was squeezed to ~84px and cut)", () => {
-  assert.match(readFileSync(new URL("../../app/mat/phone-mat.css", import.meta.url), "utf8"), /@media \(orientation: landscape\) and \(max-height: 520px\) \{ \.phone-mat \.pm-dock-buttons > :is\(\.pm-dock-primary, \.pm-dock-secondary\) \{ flex: 1 1 0; \} \}/);
+test("sideways, the dock's answers stack full width in the action column (Take the hit was squeezed to ~84px and cut)", () => {
+  const css = readFileSync(new URL("../../app/mat/phone-mat.css", import.meta.url), "utf8");
+  assert.match(css, /\.phone-mat \.pm-side > \.pm-dock \.pm-dock-buttons \{ flex-direction: column; \}/);
+  assert.match(css, /\.phone-mat \.pm-side > \.pm-dock \.pm-dock-buttons > button \{ flex: none; \}/);
 });
 
 test("an incoming strike owns the phone rail: the Scene chip steps aside while it shows", () => {

@@ -13,8 +13,8 @@ test("the probe audits Personnel, a fighter's Personnel track and the Forge figh
   }
 });
 
-test("the probe audits the pages with the shared fighter picker (#239): Fundamentals, Jobs and Review", () => {
+test("the probe audits the pages with the shared fighter picker (#239): Fundamentals, Jobs, Review and Duel", () => {
   // #fundamentals' folder-tab hints failed contrast on wide screens (A11Y-D19) while no route in the probe opened it.
-  // #duel joins once CI audits at 360 and 1440 (#267): at 390x844 its "Player 2" field rests under the sticky Start dock.
-  for (const key of ["fundamentals", "jobs", "review"]) assert.ok(probe.includes(`{ key: "${key}", hash: "#${key}", ready: "h1, h2" }`), key);
+  // At 390x844 the Duel's "Player 2" field rests under the sticky Start dock (A11Y-K1); CI audits at 360 and 1440.
+  for (const key of ["fundamentals", "jobs", "review", "duel"]) assert.ok(probe.includes(`{ key: "${key}", hash: "#${key}", ready: "h1, h2" }`), key);
 });
