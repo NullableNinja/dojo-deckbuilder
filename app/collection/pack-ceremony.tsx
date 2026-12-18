@@ -224,13 +224,18 @@ function CeremonyDossier({ slots, reading, flipped, from, note, still, cardKeyOf
 
 type FlowInput = { slots: Slot[]; ms: Ms; reduced: boolean; completion: SeriesCompletion | null; dialogRef: RefObject<HTMLDivElement | null> };
 
-/** The ceremony's steps: sealed, dealt (cards turning, one read at a time in the Dossier), then the summary. */
-function useCeremonyFlow({ slots, ms, reduced, completion, dialogRef }: FlowInput) {
-  const [phase, setPhase] = useState<Phase>("sealed");
-  // The face-up card open in the Dossier. A ref too, so the ceremony's key handler (bound once) can stand aside.
+/** The face-up card open in the Dossier. A ref too, so the ceremony's key handler (bound once) can stand aside. */
+function useReading() {
   const [reading, setReading] = useState<number | null>(null);
   const readingRef = useRef<number | null>(null);
   readingRef.current = reading;
+  return { reading, setReading, readingRef };
+}
+
+/** The ceremony's steps: sealed, dealt (cards turning, one read at a time in the Dossier), then the summary. */
+function useCeremonyFlow({ slots, ms, reduced, completion, dialogRef }: FlowInput) {
+  const [phase, setPhase] = useState<Phase>("sealed");
+  const { reading, setReading, readingRef } = useReading();
   // Whether the Dossier is actually on screen: until it is, the ceremony keeps Escape and its focus trap.
   const dossierShown = useRef(false);
   const clock = useCeremonyClock(reduced, dialogRef, readingRef);
