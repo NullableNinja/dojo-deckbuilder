@@ -21,6 +21,9 @@ reason. Saves used were disposable local profiles only (a fresh guest and the Le
   to result; reload on the result screen (paid once: one receipt, Merit unchanged). Fight a Friend pass and play.
   Pack Counter: open a pack and reload during the reveal (one ticket spent, five cards filed, once). Bad codes:
   `#duel/…`, `#replay/…`, `#save/…` each explain themselves and leave progress alone. Kata: open a problem.
+  From a result: Watch it back, Back to the result, then Redo from round 5 on Auto to the end: no Merit, receipt or
+  record change (a redo is practice). A rebuild under an open tab (a deploy mid-visit) lost the old page files; the
+  lazy loader reloaded once and landed on the asked-for replay.
 
 ## Fixed
 
