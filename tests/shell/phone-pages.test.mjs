@@ -65,7 +65,8 @@ test("Personnel Files is one folder: Your files (one sideways strip), Seals said
   assert.match(page, /\{ page: "personnel", fighterId: id \}/);
   // Seals are explained once, with the files closest to their next seal (eight at most).
   assert.match(page, /function SealsGuide/);
-  assert.match(page, /\.slice\(0, 8\)/);
+  assert.match(page, /closestToSeal\(personnel, FIGHTERS/);
+  assert.match(read("app/career/personnel.ts"), /export function closestToSeal\([^)]*limit = 8\)/);
 });
 
 test("Kata Problems is one folder: a tab per Form plus Rewards, the next problem first, a sealed Form as one card", () => {
