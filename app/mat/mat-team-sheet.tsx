@@ -1,5 +1,5 @@
-// A Tag Team / Boss Blitz team in full: every fighter's name, HP and state, and the Tag in buttons. On a tablet the
-// mat's team rail shows portraits and HP only and opens this sheet (long-pages decision 7, docs/cleanup/plan.md §2.1);
+// A Tag Team / Boss Blitz team in full: every fighter's name, HP and state, and the Tag in buttons. On a tablet and on
+// desktop the mat's team rail shows portraits and HP only and opens this sheet (long-pages decision 7, docs/cleanup/plan.md §2.1);
 // stacking the fighters covered the mat, and a wider rail takes width from it.
 import type { EngineAction, EngineSeat } from "./engine-session.ts";
 import { artistUrl, fighterIllustrationUrl } from "../cards/card-art";

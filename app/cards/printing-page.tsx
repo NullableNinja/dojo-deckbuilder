@@ -30,7 +30,6 @@ const CardInspector = lazyWithRetry(() => import("./card-inspector").then((modul
 
 /** A card of the fixed starter deck: issued to every player on day one, never found in a pack (its printed rarity). */
 const isStarterCard = (card: { rarity?: string | null }) => card.rarity === "Starter";
-const PAGE = 24;
 
 function useProofs() {
   const [cards, setCards] = useState<ProofCard[] | null>(null);
@@ -179,7 +178,7 @@ function CatalogToolbar({ shown, matches, binder, sort, onSort, roomyToggle, roo
 
 function CardCatalogPage({ embedded = false, cardId, view, binder }: { embedded?: boolean; cardId?: string; view?: "binder"; binder?: Binder }) {
   const cards = useProofs();
-  const { layout, chooseLayout } = useCatalogLayout();
+  const { layout, chooseLayout, page } = useCatalogLayout();
   const listPrograms = usePrograms(layout === "list");
   const running = useRunning();
   const career = useCareer();
@@ -196,7 +195,7 @@ function CardCatalogPage({ embedded = false, cardId, view, binder }: { embedded?
   const [roomy, setRoomy] = useState(false);
   // "Playable in matches" (outside UX review, point 5): only the cards the Second Printing engine runs today.
   const [playableOnly, setPlayableOnly] = useState(false);
-  const [shown, setShown] = useState(PAGE);
+  const [shown, setShown] = useState<number>(page);
   // The open card lives in the address, so it can be linked to and Back closes it.
   const open = cardId ? byId.get(cardId) ?? null : null;
   const setOpen = (card: ProofCard | null) => {
@@ -207,7 +206,7 @@ function CardCatalogPage({ embedded = false, cardId, view, binder }: { embedded?
   const savedIds = binder?.savedIds;
   const filtered = useMemo(() => sortCards(matchingCards(cards ?? [], { family, query, view, savedIds, playableOnly, running, ownershipFilter, collection, foils }), sort, owned),
     [cards, family, query, view, savedIds, sort, playableOnly, running, ownershipFilter, collection, foils, owned]);
-  useEffect(() => { setShown(PAGE); }, [family, query, sort, playableOnly, ownershipFilter]);
+  useEffect(() => { setShown(page); }, [family, query, sort, playableOnly, ownershipFilter, page]);
   const collected = owned ? (cards ?? []).filter((card) => owned.has(KEY(card.catalogId))).length : null;
   const filters = { query, setQuery, family, setFamily, playableOnly, setPlayableOnly, ownershipFilter, setOwnershipFilter, canFilterPlayable: Boolean(running), matches: filtered.length };
   return <section className={`sp-page${embedded ? " is-embedded" : ""}`} aria-labelledby="sp-title">
@@ -222,7 +221,7 @@ function CardCatalogPage({ embedded = false, cardId, view, binder }: { embedded?
       </li>)}
     </ul>
     {cards && !filtered.length && <p className="sp-empty">{view === "binder" && !activeFilters(filters) && !query.trim() ? "Open a card in All cards and tap its star to save it here." : "No cards match."} {activeFilters(filters) > 0 && <button type="button" className="button ghost" onClick={() => clearFilters(filters)}>Clear filters</button>} {query.trim() && <button type="button" className="button ghost" onClick={() => setQuery("")}>Clear the search</button>}</p>}
-    {filtered.length > shown && <div className="sp-more"><button type="button" className="button ghost" onClick={() => setShown(shown + PAGE)}>Show {Math.min(PAGE, filtered.length - shown)} more</button><button type="button" className="button ghost" onClick={() => document.getElementById("catalog-search")?.focus()}>Back to filters</button></div>}
+    {filtered.length > shown && <div className="sp-more"><button type="button" className="button ghost" onClick={() => setShown(shown + page)}>Show {Math.min(page, filtered.length - shown)} more</button><button type="button" className="button ghost" onClick={() => document.getElementById("catalog-search")?.focus()}>Back to filters</button></div>}
     {open && <Dossier card={open} cards={filtered.some((card) => card.catalogId === open.catalogId) ? filtered : view === "binder" ? [open] : cards ?? [open]} runs={runs(open)} series={seriesOf.get(KEY(open.catalogId))} starter={isStarterCard(open)}
       owned={owned ? owned.has(KEY(open.catalogId)) || collection.look(KEY(open.catalogId)) === "issued" : null} foil={Boolean(foils?.has(KEY(open.catalogId)))} refined={refined} binder={binder} onOpen={setOpen} onClose={() => setOpen(null)} />}
   </section>;

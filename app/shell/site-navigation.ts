@@ -1,5 +1,5 @@
 // The one place list (docs/design/nav-shell/plan.md, M2). Every destination in the game is listed here once, with
-// one name. The bottom bar (or the desktop rail), the Desk, search and the page titles all read from it, so a new mode
+// one name. The Thumb Tabs bar, the Desk, search and the page titles all read from it, so a new mode
 // is added in one place and shows up everywhere it should.
 //
 //   owner   the bar tab the page belongs to: exactly one per page. The tab is "here" on that page and "inside" on
@@ -15,9 +15,9 @@
 import { topLevelRoute, type SitePage, type SiteRoute } from "./routing.ts";
 import { modeById } from "../play/mode-unlocks.ts";
 
-/** The width where the Thumb Tabs bar becomes the desktop rail (app/shell/shell.css). Below it (phones and tablets in
- *  portrait) the site footer is not drawn, and the Desk carries its lines (the colophon) instead. */
-export const SHELL_RAIL_QUERY = "(min-width: 1100px)";
+/** Where desktop starts (app/shell/shell.css): the same Thumb Tabs bar, a wider top bar, the Desk in four columns and
+ *  the site footer. Below it (phones and tablets) the footer is not drawn, and the Desk carries its lines instead. */
+export const SHELL_DESKTOP_QUERY = "(min-width: 1100px)";
 /** The site footer's words. The footer holds no links; on a phone the same lines close the Desk. */
 export const COLOPHON = { motto: "Build your deck. Earn your belt. File the incident.", filing: "Filed with the Department. Probably correctly." } as const;
 

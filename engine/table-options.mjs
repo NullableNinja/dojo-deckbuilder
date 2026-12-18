@@ -9,7 +9,7 @@ import { normaliseCustomCardPlacement, normaliseCustomCardsOption } from "./cust
 import { normaliseSeatUpgradesOption } from "./seat-upgrades.mjs";
 import { STAKES_HOUSE_RULE, normaliseStakesOption } from "./table-rules/stakes.mjs";
 
-const TABLE_OPTION_IDS = Object.freeze(["tempo", "locations", "balancedMarket", "balancedMarketCaps", "learnedCombos", "houseRules", "cardPool", "customCards", "customCardPlacement", "seatUpgrades", "stakes"]);
+const TABLE_OPTION_IDS = /* @__PURE__ */ Object.freeze(["tempo", "locations", "balancedMarket", "balancedMarketCaps", "learnedCombos", "houseRules", "cardPool", "customCards", "customCardPlacement", "seatUpgrades", "stakes"]);
 
 function optionDefinitions(definition) {
   const declared = Array.isArray(definition?.tableOptions) ? definition.tableOptions : [];
@@ -34,7 +34,7 @@ export function assistHouseRules(definition) {
 }
 
 // Used only when older generated data declares no tableOptions: today's engine behaviour.
-const FALLBACK_DEFAULTS = Object.freeze({ tempo: true, locations: true, balancedMarket: false });
+const FALLBACK_DEFAULTS = /* @__PURE__ */ Object.freeze({ tempo: true, locations: true, balancedMarket: false });
 
 function resolveBoolean(declared, id, requested) {
   if (requested === undefined) return Boolean(declared.get(id)?.default ?? FALLBACK_DEFAULTS[id]);
@@ -68,7 +68,7 @@ function resolveHouseRules(definition, requested = [], edition = DEFAULT_EDITION
 }
 
 // Used only when older generated data declares no cardPool option.
-const FALLBACK_POOLED_DECKS = Object.freeze(["Technique Deck", "Item Deck", "Combo Deck", "Location Deck", "Boss Profile Deck"]);
+const FALLBACK_POOLED_DECKS = /* @__PURE__ */ Object.freeze(["Technique Deck", "Item Deck", "Combo Deck", "Location Deck", "Boss Profile Deck"]);
 
 /** The decks a card pool filters (definition.tableOptions cardPool.pooledDecks). */
 export function pooledDecks(definition) {
@@ -89,7 +89,7 @@ function resolveCardPool(requested) {
  * House rules a table rule plays (engine/table-rules/): Play offers them beside the canonical ones, but they switch on a
  * table option instead of an engine variant, so they never reach `houseRules`. Escalate to HR is `stakes`.
  */
-const TABLE_RULE_HOUSE_RULES = Object.freeze([STAKES_HOUSE_RULE]);
+const TABLE_RULE_HOUSE_RULES = /* @__PURE__ */ Object.freeze([STAKES_HOUSE_RULE]);
 const choosesHouseRule = (requested, id) => Array.isArray(requested) && requested.includes(id);
 const withoutTableRuleHouseRules = (requested) => (Array.isArray(requested) ? requested.filter((id) => !TABLE_RULE_HOUSE_RULES.includes(id)) : requested);
 
