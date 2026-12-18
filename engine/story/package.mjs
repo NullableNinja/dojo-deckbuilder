@@ -5,10 +5,10 @@
 import { scriptWithContinuations } from "./lines.mjs";
 
 /** Landings that may deal an event instead of a small flat payout, so no space is dull (spaces.mjs). */
-export const QUIET_LANDINGS = Object.freeze(["storySeen", "storyLocked", "gateClosed", "witness", "door"]);
+export const QUIET_LANDINGS = /* @__PURE__ */ Object.freeze(["storySeen", "storyLocked", "gateClosed", "witness", "door"]);
 
 /** The engine's default numbers; a package may override any of them in package.json `rules`. */
-export const DEFAULT_RULES = Object.freeze({
+export const DEFAULT_RULES = /* @__PURE__ */ Object.freeze({
   startingHp: 25, startingReceipts: 5, startingTray: ["d6", "d6"], nudgeCap: 3, rerolls: 1, pocketSlots: 1, spareUniforms: 1,
   offerRerolls: 1, deskItemCap: 5, winHealShareOfLost: 0.5,
   levels: [8, 20, 34, 50, 68, 88, 110],

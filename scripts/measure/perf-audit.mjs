@@ -26,9 +26,9 @@ import { tmpdir } from "node:os";
 import { dirname, extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
+import { builtBase } from "../lib/pages-base.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
-const BASE = "/dojo-deckbuilder/";
 const require = createRequire(import.meta.url);
 
 export const ROUTES = [
@@ -95,7 +95,12 @@ function localCertificate() {
  * shares one connection, so a page of many small chunks is not held to HTTP/1.1's six connections. The server's
  * `origin` property is its address.
  */
+/** The base path the site in `dist` was built for (scripts/lib/pages-base.mjs), e.g. "/dojo-deckbuilder/". */
+export const distBase = (dist) => builtBase(readFileSync(join(dist, "index.html"), "utf8"));
+
+/** Serves `dist` under the base it was built for; the server's `base` says which, `origin` where. */
 export function serveDist(dist, { http2 = false } = {}) {
+  const BASE = distBase(dist);
   const cache = new Map();
   const handler = (request, response) => {
     const url = new URL(request.url, "http://localhost");
@@ -113,7 +118,7 @@ export function serveDist(dist, { http2 = false } = {}) {
     response.writeHead(200, headers).end(cache.get(key));
   };
   const server = http2 ? createSecureServer({ ...localCertificate(), allowHTTP1: true }, handler) : createServer(handler);
-  return new Promise((resolve) => server.listen(0, "127.0.0.1", () => { server.origin = `${http2 ? "https" : "http"}://127.0.0.1:${server.address().port}`; resolve(server); }));
+  return new Promise((resolve) => server.listen(0, "127.0.0.1", () => { server.origin = `${http2 ? "https" : "http"}://127.0.0.1:${server.address().port}`; server.base = BASE; resolve(server); }));
 }
 
 // ---------- In-page instrumentation ----------
@@ -162,6 +167,7 @@ export function veteranSave() {
 }
 
 async function measureRoute(browser, origin, route, dist, save) {
+  const BASE = distBase(dist);
   const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, serviceWorkers: "block", colorScheme: "light", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1" });
   await context.addInitScript(INSTRUMENT);
   if (save) await context.addInitScript(({ key, value }) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, value); } catch { /* blocked */ } }, save);

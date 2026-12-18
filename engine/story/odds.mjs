@@ -5,7 +5,7 @@
 // `rules.quickFile.minOdds` or better (SM2-238); the chapter run checks the odds it is given.
 
 /** The fixed seeds every odds measurement plays (a setup's own seed is not used, so odds do not move with it). */
-const ODDS_SEEDS = Object.freeze([1009, 2003, 3001, 4007, 5003, 6007, 7001, 8009]);
+const ODDS_SEEDS = /* @__PURE__ */ Object.freeze([1009, 2003, 3001, 4007, 5003, 6007, 7001, 8009]);
 
 /** The parts of a bout setup that change its odds (not its seed, scene or prizes): the cache key. */
 export function oddsKey(setup) {

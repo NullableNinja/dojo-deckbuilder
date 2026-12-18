@@ -1,0 +1,36 @@
+// CI runs the axe accessibility check (scripts/probes/a11y-axe.mjs, docs/qa/accessibility-2026-12.md) on every pull
+// request and push, and the Pages deploy waits for it, so a contrast or keyboard regression fails like a health rise.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+const scripts = JSON.parse(read("package.json")).scripts;
+const workflow = read(".github/workflows/deploy-pages.yml");
+
+/** One job's block: from its "  name:" line to the next top-level job. */
+function job(name) {
+  const start = workflow.indexOf(`\n  ${name}:\n`);
+  assert.ok(start >= 0, `the workflow has a ${name} job`);
+  const next = workflow.slice(start + 1).search(/\n {2}[\w-]+:\n/);
+  return next < 0 ? workflow.slice(start) : workflow.slice(start, start + 1 + next);
+}
+
+test("npm run a11y:check is the axe probe and fails the run on serious or critical findings", () => {
+  assert.equal(scripts["a11y:check"], "node scripts/probes/a11y-axe.mjs");
+  const probe = read("scripts/probes/a11y-axe.mjs");
+  assert.match(probe, /const FAILING = new Set\(\["serious", "critical"\]\);/);
+  assert.match(probe, /if \(failing\) process\.exit\(1\);/);
+});
+
+test("CI builds the site and runs the accessibility check", () => {
+  const steps = job("accessibility");
+  assert.match(steps, /playwright install --with-deps chromium/);
+  assert.match(steps, /run: npx --no-install vite build/);
+  assert.match(steps, /run: npm run a11y:check/);
+  assert.doesNotMatch(steps, /continue-on-error/, "a finding fails the job");
+});
+
+test("the Pages deploy waits for the accessibility check", () => {
+  assert.match(job("deploy"), /needs: \[verify, accessibility\]/);
+});

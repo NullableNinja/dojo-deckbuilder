@@ -29,7 +29,7 @@ const ZONES = ["High", "Mid", "Low"];
  * current HP first (ties by the game's seeded RNG), then a different player's fighter where possible. The one policy the
  * host runs; a Stage card naming another is not run.
  */
-const BOSS_TARGET_POLICY = Object.freeze({
+const BOSS_TARGET_POLICY = /* @__PURE__ */ Object.freeze({
   solo: "onlyEligibleActivePlayerFighter",
   coopFirst: "lowestCurrentHPConsciousActive",
   ties: "scenarioRandomSeededForReplay",
@@ -90,7 +90,7 @@ const returnRoute = exactly({ stacking: OWN_MARKER, amount: power, strike: "each
 const flagPlayer = exactly({ stacking: OWN_MARKER, flag: isText, expires: "nextHonor", scope: "player" });
 
 /** The host procedures, each a check of the exact shape a card may print it in. */
-export const BOSS_PROCEDURES = Object.freeze({
+export const BOSS_PROCEDURES = /* @__PURE__ */ Object.freeze({
   retainedCoreBossStage: stageProcedure,
   resumeScenarioArsenalReveal: resumeProcedure,
   coreBossGuardDamageReduction: guardProcedure,
@@ -124,7 +124,7 @@ export function hostCardMoveReasons(op) {
 /** The triggers the Second Printing Boss host runs for the Boss's ongoing sources, its Profile and its Boss Guard
  * (engine/bosses/boss-game.mjs): its own strikes' passive and declaration effects, every other Attack's declaration,
  * every resolved strike's onHit or onBlock, and afterResolve for every Boss seat event. */
-const BOSS_PROFILE_TRIGGERS = Object.freeze(["passive", "onAttackDeclared", "onHit", "onBlock", "afterResolve"]);
+const BOSS_PROFILE_TRIGGERS = /* @__PURE__ */ Object.freeze(["passive", "onAttackDeclared", "onHit", "onBlock", "afterResolve"]);
 
 /** Of each Boss piece (Boss Attacks excepted: they strike like any Attack), the top-level operations the host runs. */
 const HOST_RUNS = {
