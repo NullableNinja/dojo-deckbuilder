@@ -75,7 +75,6 @@
   .settings-row i { grid-column: 2; grid-row: 1 / span 2; color: var(--pf-action-text); font: 400 24px/1 var(--pf-display); font-style: normal; }
   .settings-row:hover b { color: var(--pf-action-text); }
   .settings-row:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: -3px; }
-  @media (max-width: 860px) { .settings-hero-copy > p { display: none; } }
   .settings-rows + .settings-profile-actions { margin-top: 12px; }
   .settings-rows > .settings-profile-actions { padding: 10px 16px 6px; }
   /* Inside a sheet the sheet's title names the section: the section's own sheet of paper and title step aside. */
