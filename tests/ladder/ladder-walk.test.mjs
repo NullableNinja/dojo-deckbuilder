@@ -107,9 +107,7 @@ test("a grudge match is off the clock: a loss limps on and spends no Spare Unifo
   const setup = boutSetup(found);
   assert.equal(setup.event.kind, GRUDGE_EVENT_KIND, "a distinct match kind: no Merit, no Timesheet");
   assert.equal(setup.opponentId, rival.opponentId);
-  const skipped = passStop(found);
-  assert.ok(skipped.stop > found.stop, "declining a grudge moves to the next stop");
-  assert.deepEqual([skipped.hp, skipped.spares, skipped.cash, skipped.bouts], [found.hp, found.spares, found.cash, found.bouts], "no fight, reward or penalty is filed");
+  assert.equal(passStop(found), found, "a grudge match cannot be skipped (owner, Dec 17): it is fought, by hand or on the reel");
   const lost = recordBout(found, { stop: found.stop, won: false, hpAfter: 0, opponentId: rival.opponentId, auto: true });
   assert.equal(lost.status, "active", "a grudge loss never ends the run");
   assert.equal(lost.spares, found.spares, "and spends no Spare Uniform");

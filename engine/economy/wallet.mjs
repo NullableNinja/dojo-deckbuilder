@@ -227,14 +227,16 @@ export function grantRewards(e, state, { receiptId, mode, rewards, at = null }) 
 }
 
 /**
- * Job Board (earnRules.jobBoard): a won contract's fee, once per day as `contract:<day>:<contractId>`, is a line of the
- * bout's pay: its `control` sets Auto share, tickets and Clearance count (decision 268). `dispatched`: an old save's crew.
+ * Job Board (earnRules.jobBoard): a won contract's fee, once per day as `contract:<day>:<contractId>`. With
+ * `jobBoard.feeFollowsAuto` it is a line of the bout's pay: its `control` sets Auto share, tickets and Clearance count
+ * (decision 268). Off (owner, Dec 17: "STOP PENALIZING AUTO"), the fee is the contract's, paid and counted in full
+ * however the bout was played: three contracts a day bound it, so Auto cannot farm it. `dispatched`: an old save's crew.
  */
 export function applyJobBoard(e, state, { day, contractId, tier, control = null, dispatched = false, at = null }) {
   const { autoPlayShare, controlShares, countLines, earn, grantOnce, noGrant } = e;
   const fee = earn.jobBoard?.fees?.[tier];
   if (!fee) return noGrant(state, "no-fee");
-  const autoShare = autoPlayShare(control), shares = controlShares(autoShare), cut = (count) => (autoShare.ticketsPaid ? count ?? 0 : 0);
+  const autoShare = autoPlayShare(earn.jobBoard.feeFollowsAuto ? control : null), shares = controlShares(autoShare), cut = (count) => (autoShare.ticketsPaid ? count ?? 0 : 0);
   const line = grantLine("contract-fee", { merit: wholeMerit((fee.merit ?? 0) * autoShare.rate), [TICKET]: cut(fee[TICKET]), [STUB]: cut(fee[STUB]) }, { tier, ...(dispatched ? { dispatched } : {}) });
   countLines([line], [line.merit], unwatchedParts([line], shares), shares, "unwatched");
   return grantOnce(state, { receiptId: `contract:${day}:${contractId}`, mode: "job-board", line, at });

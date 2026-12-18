@@ -7,7 +7,7 @@ export function noteDirectedRepeat(before: FieldRun | null, run: FieldRun, store
   if (!before || !run.directedChoiceTimes || before.id !== run.id || before.stop === run.stop && before.status === run.status) return run;
   const career = store.get();
   return career.status === "career" && career.state ? prepareDirectedRepeat(before, run, {
-    timesheet: store.timesheet(),
+    timesheet: store.timesheet("ladder-auto"),
     claimedGrants: career.state.claimedGrants,
     receipts: career.state.receipts,
     now: Date.now(),

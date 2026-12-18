@@ -346,7 +346,7 @@ function AutoRewardTerms({ setup }: { setup: SessionSetup }) {
 
   const { autoPlay, clearance, timesheet } = economy.packs.earnRules;
   const { allAutoMeritShare, ticketsNeedSelfShare } = autoPlay;
-  const allowance = careerStore.timesheet();
+  const allowance = careerStore.timesheet("unwatched");
   const exempt = Boolean(event && timesheet.exempt?.events.includes(event));
   const percent = (share: number) => `${Math.round(share * 100)}%`;
   return <details className="auto-reward-terms">

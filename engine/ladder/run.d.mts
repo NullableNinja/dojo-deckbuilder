@@ -468,6 +468,7 @@ export type FieldBest = {
 export declare const handShare: (run: Pick<FieldRun, "bouts">) => number;
 /** The furthest floor this fighter has reached by hand: auto-continue climbs no higher (content/field-test.json autoContinue). */
 export declare const handFloorOf: (best: FieldBest, fighterId: string) => number;
+export declare const autoContinueFloor: (best: FieldBest, fighterId: string) => number;
 /** The records after this save of `run`: a run counts as finished once, when it turns won or lost. Pure. */
 export declare function nextBest(best: FieldBest, previous: FieldRun | null, run: FieldRun | null): FieldBest;
 /** A run and the career record, as the save holds them. */

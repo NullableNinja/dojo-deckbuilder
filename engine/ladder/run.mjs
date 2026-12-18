@@ -27,7 +27,7 @@ import { chooseInfirmary, incidentFor } from "./stop-choices.mjs";
 export { cardName } from "./kit.mjs";
 export { BOONS, currentStop, effectWords, FLOORS, floorReached, isFight, outcomesOf, pettyCash, resolverOf, spendsCash, STOPS, stopsFor } from "./walk.mjs";
 export { afterBuying, buyOffer, chooseIncident, chooseInfirmary, chooseLane, errandOutcome, forkFor, incidentFor, infirmaryFor, leaveShop, shopFor } from "./stop-choices.mjs";
-export { handFloorOf, handShare, nextBest, readSavedRecord, references, savedForm } from "./career-record.mjs";
+export { autoContinueFloor, handFloorOf, handShare, nextBest, readSavedRecord, references, savedForm } from "./career-record.mjs";
 const RIVAL = config.rival;
 const PETTY_CASH = config.pettyCash;
 const NOTICE_DECK = config.buildingNotice.deck;
@@ -153,8 +153,7 @@ export function passStop(run) {
     const stop = currentStop(run);
     if (run.status !== "active" || !stop || stop.kind === "fork")
         return run;
-    if (stop.kind === "rival")
-        return advance(run, { title: "Grudge match skipped", text: "You walk on with your HP and kit as they were." });
+    // Every fight is fought, grudge matches included (owner, Dec 17: grudge matches are unskippable).
     if (isFight(stop.kind))
         return run;
     if (stop.kind === "event")

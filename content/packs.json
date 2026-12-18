@@ -297,9 +297,15 @@
       {
         "id": "auto-battle",
         "rewards": "merit-only",
-        "meritShare": 0.6,
+        "meritShare": 0.15,
         "bonuses": false,
         "timesheet": "ladder-auto"
+      },
+      {
+        "id": "sparring",
+        "rewards": "merit-only",
+        "meritShare": 0.6,
+        "summary": "Offline sparring reports (engine/economy/away.mjs): each report pays this share of a match's Merit, charged to the Timesheet's offline source. Kept at the auto-battle table's old 0.6 when that table moved to pay by the minute (owner, Dec 17), so time away pays as before."
       },
       {
         "id": "open-dojo",
@@ -336,21 +342,23 @@
       "ticketsNeedFoughtShare": 0.5
     },
     "autoPlay": {
-      "summary": "A match whose player handed their seat to Auto for some turns (docs/auto-battle-plan.md §3.8). Every Merit line, bonuses included, is paid at allAutoMeritShare + (1 - allAutoMeritShare) x the share of turns played yourself: 100% for none on Auto, allAutoMeritShare for all of them, in a straight line between. Booster Tickets and Stubs need at least ticketsNeedSelfShare of the turns played yourself; below that the match pays Merit only. Turns Auto played while you watched are never capped; Auto turns finished unwatched (Skip to result, a hidden tab, a relaunch) are charged to the Timesheet. The Corporate Ladder's one-tap auto-battle keeps its own auto-battle table. The effort bonus (effortMeritMultiplier, eventMeritMultipliers) pays for effort: an Auto turn finished unwatched earns unwatchedEffortShare of its part of it (owner, Dec 13: hand play out-earns Auto everywhere, Story Mode included).",
-      "allAutoMeritShare": 0.75,
+      "summary": "A match whose player handed their seat to Auto for some turns (docs/auto-battle-plan.md §3.8). Every Merit line, bonuses included, is paid at allAutoMeritShare + (1 - allAutoMeritShare) x the share of turns played yourself: 100% for none on Auto, allAutoMeritShare for all of them, in a straight line between. Booster Tickets and Stubs need at least ticketsNeedSelfShare of the turns played yourself; below that the match pays Merit only. Turns Auto played while you watched are never capped; Auto turns finished unwatched (Skip to result, a hidden tab, a relaunch) are charged to the Timesheet. The Corporate Ladder's one-tap auto-battle keeps its own auto-battle table. The effort bonus (effortMeritMultiplier, eventMeritMultipliers) pays for effort: an Auto turn finished unwatched earns unwatchedEffortShare of its part of it. Rethought for the owner's Dec 17 \"STOP PENALIZING AUTO\" and kept at 0: at 1, tapping one turn and skipping Story bouts (exempt from the Timesheet, effort x1.9) out-levels playing them by hand at 10 minutes a day (14.9 against 12.9 Merit a minute; tests/career/clearance.test.mjs). Watched Auto keeps the whole bonus.",
+      "allAutoMeritShare": 0.8,
       "ticketsNeedSelfShare": 0.5,
       "unwatchedEffortShare": 0
     },
     "timesheet": {
-      "summary": "The Timesheet (docs/proposals/progression-plan.md section 3.4, engine/economy/timesheet.mjs): one daily Merit allowance for everything that plays without the player making the decisions. Today's allowance is spent first, then the bank; unused allowance banks for up to carryDays days. A source with dayShare may charge at most that share of one day's allowance per day. Hand play is never charged. Decision 209's 750 a day, now shared by every source.",
-      "dailyMerit": 750,
-      "carryDays": 3,
+      "summary": "The Timesheet (docs/proposals/progression-plan.md section 3.4, engine/economy/timesheet.mjs): one daily Merit allowance for everything that plays without the player making the decisions. Today's allowance is spent first, then the bank; unused allowance banks for up to carryDays days. A source may charge at most its dayMerit (or dayShare of dailyMerit) a day, shared with the sources in its room; a free source is never charged. Hand play is never charged. See roomsSummary.",
+      "dailyMerit": 4200,
+      "carryDays": 0,
+      "roomsSummary": "Owner, Dec 17: \"Leveling on the Ladder with Auto must not take days.\" Each way to earn without the player has its own room a day (docs/design/auto-pacing-case-study.md, target B without the curve cap): the Ladder's auto-battle and auto-continue share 1,350 (they count 0.346 toward the level), Auto turns finished unwatched on the mat 1,850 (at 0.1, the same 185 counted a day the study's 3,200 at 0.058 gives, without moving Story's Quick-file), sparring keeps its 250 and Quarterly Review coaching its 750. A Ladder reel the player watched is free: never charged. Rooms reset each day (carryDays 0): each room alone is bigger than the whole old 750 allowance with its 3-day bank.",
       "sources": {
-        "ladder-auto": { "label": "Ladder auto-battle" },
-        "quarterly-review": { "label": "Quarterly Review coaching" },
-        "auto-continue": { "label": "Auto-continue" },
-        "offline": { "label": "Sparring reports", "dayShare": 0.334 },
-        "unwatched": { "label": "Auto turns you skipped" }
+        "ladder-auto": { "label": "Ladder auto-battle", "room": "ladder", "dayMerit": 1350 },
+        "ladder-watched": { "label": "Ladder auto-battle you watched", "free": true },
+        "quarterly-review": { "label": "Quarterly Review coaching", "dayMerit": 750 },
+        "auto-continue": { "label": "Auto-continue", "room": "ladder", "dayMerit": 1350 },
+        "offline": { "label": "Sparring reports", "dayMerit": 250 },
+        "unwatched": { "label": "Auto turns you skipped", "dayMerit": 1850 }
       },
       "exempt": {
         "summary": "Owner (Dec 12): Story Mode is finite chapter content, not farmable, so its bouts always pay their Merit however they were played (by hand, handed to Auto on the mat or in the pop-up, watched, quick-filed) and are never charged to or capped by the Timesheet. Listed by match event kind (app/result/match-events.ts). Clearance still weighs them by how they were played (earnRules.clearance).",
@@ -359,21 +367,22 @@
       }
     },
     "clearance": {
-      "summary": "What counts toward the Clearance Level (owner, Dec 12: \"Stretch the curve we want online playing to be prioritized for level increases\"; docs/progression.md, \"What counts toward your level\"). Every Merit paid is the player's to keep (lifetime Merit fills Petty Cash), but only `weights[source]` of it counts toward the level: hand-played turns in full, Auto turns you watched at `watchedBySpeed` by the speed you watched them at (1x is `watched`; faster counts less, so watching never out-levels playing per minute), and each way to earn without the player (the Timesheet's sources) and the Paid Time Off bonus at their own weight. The rest is filed as Merit only. A bout finished unwatched after fewer than handOffFullCreditShare of its turns were played by hand counts and charges those hand turns as unwatched.",
+      "summary": "What counts toward the Clearance Level (owner, Dec 12: \"Stretch the curve we want online playing to be prioritized for level increases\"; docs/progression.md, \"What counts toward your level\"). Every Merit paid is the player's to keep (lifetime Merit fills Petty Cash), but only `weights[source]` of it counts toward the level: hand-played turns in full, Auto turns you watched at `watchedBySpeed` by the speed you watched them at (1x is `watched`; faster counts less, so watching never out-levels playing per minute), and each way to earn without the player (the Timesheet's sources) and the Paid Time Off bonus at their own weight. The rest is filed as Merit only. A bout finished unwatched after fewer than handOffFullCreditShare of its turns were played by hand counts and charges those hand turns as unwatched. Owner, Dec 17 (\"STOP PENALIZING AUTO\"; docs/design/auto-pacing-case-study.md, target B): Auto you watch counts in full (1x; 2x and 4x by the minute), a watched Ladder reel (ladder-watched) counts in full, and the Ladder's unwatched Auto counts 0.346. The hand-off share stays: without it, one hand turn then Skip would count at the hand rate in seconds.",
       "weights": {
         "hand": 1,
-        "watched": 0.6,
+        "watched": 1,
         "unwatched": 0.1,
-        "ladder-auto": 0.1,
-        "quarterly-review": 0.1,
-        "auto-continue": 0.1,
+        "ladder-auto": 0.346,
+        "ladder-watched": 1,
+        "quarterly-review": 0.346,
+        "auto-continue": 0.346,
         "offline": 0.1,
         "paid-time-off": 0.1
       },
       "watchedBySpeed": {
-        "1": 0.6,
-        "2": 0.3,
-        "4": 0.15
+        "1": 1,
+        "2": 0.5,
+        "4": 0.25
       },
       "handOffFullCreditShare": 0.5
     },
@@ -384,7 +393,8 @@
       "bonus": 0.5
     },
     "jobBoard": {
-      "summary": "The Job Board: a contract you win pays its tier's fee once per contract per day, as one more line of the bout's own pay: the bout's autoPlay share, ticketsNeedSelfShare and Clearance weights apply to it (decision 268). Every ten contracts fill a punch card, which pays punchCard once. The bout itself is paid as a match on top.",
+      "summary": "The Job Board: a contract you win pays its tier's fee once per contract per day. With feeFollowsAuto the fee is one more line of the bout's own pay (the bout's autoPlay share, ticketsNeedSelfShare and Clearance weights apply; decision 268). Owner, Dec 17 (\"STOP PENALIZING AUTO\"): off, so the fee is paid and counts toward the level in full however the bout was played; three contracts a day bound it. Every ten contracts fill a punch card, which pays punchCard once. The bout itself is paid as a match on top.",
+      "feeFollowsAuto": false,
       "fees": {
         "routine": {
           "merit": 35
@@ -493,7 +503,7 @@
         {
           "id": "rivalry",
           "enabled": false,
-          "summary": "Department Rivalry: K.O.s filed count toward your side, at most unitsPerDay a day; the winning side's stamp is cosmetic only, so it pays no currency. A K.O. from a match Auto played (fewer than half its turns by hand) counts at half value (owner, Dec 13): content/scoring.json \"knockout-filed\" autoWeight.",
+          "summary": "Department Rivalry: K.O.s filed count toward your side, at most unitsPerDay a day; the winning side's stamp is cosmetic only, so it pays no currency. A K.O. from a match Auto played (fewer than half its turns by hand) counts at content/scoring.json \"knockout-filed\" autoWeight: half on Dec 13, full since the owner's Dec 17 \"STOP PENALIZING AUTO\" (the daily cap of 5 already bounds it).",
           "grants": {},
           "unitsPerDay": 5
         },
@@ -508,7 +518,8 @@
         {
           "id": "job-board-bonus-clause",
           "enabled": true,
-          "summary": "Job Board Phase 3: a contract's bonus clause (content/job-board.json, judged by engine/scoring.mjs) met on the bout that paid the fee, played by hand, pays this once per contract per posted day. A Ticket Stub, no Merit, so the Job Board stays at or below the Ladder's Merit an hour (scripts/measure/job-board-measure.mjs).",
+          "summary": "Job Board Phase 3: a contract's bonus clause (content/job-board.json, judged by engine/scoring.mjs) met on the bout that paid the fee pays this once per contract per posted day. A Ticket Stub, no Merit, so the Job Board stays at or below the Ladder's Merit an hour (scripts/measure/job-board-measure.mjs). byHandOnly: only a bout fought by hand earns it; owner, Dec 17 (\"STOP PENALIZING AUTO\"): off.",
+          "byHandOnly": false,
           "grants": {
             "ticket-stub": 1
           }

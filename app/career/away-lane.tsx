@@ -34,7 +34,9 @@ const AutoReel = lazy(() => import("../mat/auto-reel"));
 const AutoStyleSheet = lazy(() => import("../mat/auto-battle-ui").then(({ AutoStyleSheet }) => ({ default: AutoStyleSheet })));
 
 const PRESENT_EVERY_MS = 60_000;
-const OFFLINE_SHARE = Math.floor((economy.timesheetRules?.dailyMerit ?? 0) * (economy.timesheetRules?.sources.offline?.dayShare ?? 0));
+const OFFLINE_RULE = economy.timesheetRules?.sources.offline;
+/** What sparring may pay a day: the offline source's dayMerit, else its dayShare of the allowance. */
+const OFFLINE_SHARE = OFFLINE_RULE?.dayMerit ?? Math.floor((economy.timesheetRules?.dailyMerit ?? 0) * (OFFLINE_RULE?.dayShare ?? 0));
 const names = { fighter: fighterShortName, card: (id: string) => catalogCardName(id) ?? "a card" };
 
 /** Workers to play a sheet with: one per spare core, at most four, at least one. */
@@ -176,7 +178,7 @@ function WhileYouWereOut({ slip, open, onClose, onCollect, onDrill }: { slip: Aw
   const [replayError, setReplayError] = useState(false);
   const watchedFrom = useRef<HTMLElement | null>(null);
   const closeReel = () => { setWatching(null); requestAnimationFrame(() => watchedFrom.current?.focus()); };
-  const status = careerStore.timesheet();
+  const status = careerStore.timesheet("offline");
   const pto = careerStore.paidTimeOff();
   const byN = new Map(slip.reports.map((report) => [report.n, report]));
   const watch = (n: number, decisive: boolean) => {

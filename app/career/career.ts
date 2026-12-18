@@ -115,7 +115,7 @@ export type Purchase = { id: string; item: string; kind: string; price: number; 
 /** Who played a match: its turns, those Auto played, and those Auto finished while nobody watched (Skip, away). */
 type TurnControl = { turns: number; autoTurns: number; unwatchedTurns?: number; watchedSpeeds?: Record<string, number> };
 /** Where unattended Merit came from (content/packs.json earnRules.timesheet.sources). */
-export type TimesheetSource = "ladder-auto" | "quarterly-review" | "auto-continue" | "offline" | "unwatched";
+export type TimesheetSource = "ladder-auto" | "ladder-watched" | "quarterly-review" | "auto-continue" | "offline" | "unwatched";
 /** Who earned a result: its player by hand, or (earned without them) the Timesheet source it is charged to. */
 export type ResultSource = "hand" | TimesheetSource;
 type TimesheetLedger = { day: string | null; used: number; carried: number; bySource: Partial<Record<TimesheetSource, number>> };
@@ -242,12 +242,12 @@ type Economy = {
   grantRewards(state: CareerState, grant: { receiptId: string; mode: string; rewards: Reward[]; at?: string | null }): { state: CareerState; payroll: Payroll };
   applyFieldTestRun(state: CareerState, run: FieldRunFiling & { day?: string | null; at?: string | null }): { state: CareerState; payroll: Payroll };
   /** The Timesheet on `day` ("YYYY-MM-DD"), or null without Timesheet rules. */
-  timesheet(state: CareerState, day: string | null): TimesheetStatus | null;
+  timesheet(state: CareerState, day: string | null, source?: TimesheetSource | null): TimesheetStatus | null;
   /** Every Merit a career has been paid: counted toward the level plus Merit only. */
   lifetimeMerit(state: CareerState | null): number;
   /** The share of a source's Merit that counts toward the Clearance Level. */
   clearanceWeight(source: string): number;
-  timesheetRules: { dailyMerit: number; carryDays: number; sources: Record<string, { label: string; dayShare?: number }> } | null;
+  timesheetRules: { dailyMerit: number; carryDays: number; sources: Record<string, { label: string; dayShare?: number; dayMerit?: number; room?: string; free?: boolean }> } | null;
   /** The Paid Time Off bank and its rules, or null without them. */
   paidTimeOff(state: CareerState): PaidTimeOffStatus | null;
   /** Bank whole hours away as Paid Time Off, up to the cap. */
@@ -718,10 +718,10 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
     recordFieldTestRun(run: FieldRunFiling): Payroll {
       return filePaid((state, day, at) => economy.applyFieldTestRun(state, { ...run, day, at }));
     },
-    /** Today's Timesheet (the brass meter), or null without a career. */
-    timesheet(): TimesheetStatus | null {
+    /** Today's Timesheet (the brass meter), for one source's room when `source` is given, or null without a career. */
+    timesheet(source: TimesheetSource | null = null): TimesheetStatus | null {
       const current = get();
-      return current.state ? economy.timesheet(current.state, filedDay(current.state, now())) : null;
+      return current.state ? economy.timesheet(current.state, filedDay(current.state, now()), source) : null;
     },
     /** The Paid Time Off bank, or null without a career. */
     paidTimeOff(): PaidTimeOffStatus | null {

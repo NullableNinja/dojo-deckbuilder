@@ -8,7 +8,7 @@
     { "id": "heavy-damage", "label": "Damage dealt", "on": "attack", "where": { "minDamage": 3 }, "add": { "ofDamage": 0.5, "floor": true }, "cap": { "perQuarter": 6 } },
     { "id": "full-block", "label": "Full block", "on": "block", "where": { "blocked": true }, "add": { "perEvent": 1 }, "cap": { "perQuarter": 3 } },
     { "id": "closing-bell", "label": "Last strike of the round", "on": "attack", "where": { "lastOfRound": true, "minDamage": 1 }, "add": { "perEvent": 1 } },
-    { "id": "knockout-filed", "label": "K.O. filed", "on": "knockout", "add": { "perEvent": 1 }, "cap": { "perDay": 5 }, "autoWeight": 0.5 },
+    { "id": "knockout-filed", "label": "K.O. filed", "on": "knockout", "add": { "perEvent": 1 }, "cap": { "perDay": 5 }, "autoWeight": 1 },
     { "id": "perk-overhead", "label": "Overhead: every swing files 1", "on": "attack", "add": { "perEvent": 1 }, "cap": { "perQuarter": 2 } },
     { "id": "perk-low-ball", "label": "Low Ball: a Low strike that lands files 1", "on": "attack", "where": { "zone": "Low", "minDamage": 1 }, "add": { "perEvent": 1 }, "cap": { "perQuarter": 2 } },
     { "id": "perk-top-shelf", "label": "Top Shelf: a High strike that lands files 1", "on": "attack", "where": { "zone": "High", "minDamage": 1 }, "add": { "perEvent": 1 }, "cap": { "perQuarter": 2 } },

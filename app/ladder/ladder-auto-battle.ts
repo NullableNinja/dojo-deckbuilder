@@ -20,6 +20,8 @@ type AutoBattleDeps = { run: FieldRun; watch: boolean; after: ReturnType<typeof 
 /**
  * File an auto-battled bout: the run moves on, the bout counts for the fighter, and the payroll lands with the story.
  * Saves the run (`save`) and returns it with the bout's report, or null when the run refused the bout (already filed).
+ * A reel watched to its end files as `ladder-watched` (never charged to the Timesheet, counted in full; owner, Dec 17:
+ * "STOP PENALIZING AUTO"); a reel skipped, or a bout not watched, files as `ladder-auto`.
  */
 function settleAutoBout(run: FieldRun, bout: AutoBout, watched: boolean, save: AutoBattleDeps["save"]): { next: FieldRun; report: Report } | null {
   // A grudge match is off the clock: no Merit, never charged to the Timesheet, and no Forge ledger line.
@@ -29,7 +31,7 @@ function settleAutoBout(run: FieldRun, bout: AutoBout, watched: boolean, save: A
   const finished = bout.session.save();
   const game = bout.session.game;
   recordPersonnel({ id: `${matchIdFor(bout.session.setup)}:${finished.decisions.length}`, saved: finished, events: game.events, winner: game.winner, rounds: game.round, seat: 0, at: new Date().toISOString() });
-  const payroll = !rival && bout.receipt && careerStore.get().status === "career" ? careerStore.fileResult(bout.receipt, "ladder-auto") : null;
+  const payroll = !rival && bout.receipt && careerStore.get().status === "career" ? careerStore.fileResult(bout.receipt, watched ? "ladder-watched" : "ladder-auto") : null;
   // Your agent's use of the Forge Five counts in the Forge's ledger, as auto-battles.
   const forge: ForgeMatchRecord = rival ? { lines: [], awarded: [] } : recordForgeMatch(bout.session, { auto: true });
   save(next);
@@ -60,7 +62,9 @@ export function useAutoBattle({ run, watch, after, save, setReport }: AutoBattle
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   /** The bout in the reel, filed when the reel closes, or never if the player takes over from it. */
-  const inReel = useRef<{ bout: AutoBout; file: () => void } | null>(null);
+  const inReel = useRef<{ bout: AutoBout; file: (watched: boolean) => void } | null>(null);
+  /** The reel on screen was skipped (Skip to the end, or Escape before the finish): it files as not watched. */
+  const reelSkipped = useRef(false);
   const handBackSoon = useHandBackAfterFiling(after, run);
   const stop = currentStop(run);
   const auto = () => {
@@ -77,7 +81,7 @@ export function useAutoBattle({ run, watch, after, save, setReport }: AutoBattle
         const watched = watch || stop.kind === "rival";
         setReelPlace(placeLine(run));
         // A watched bout is filed when its reel closes: until then the player may take it over (docs/auto-play.md §4).
-        if (watched) { inReel.current = { bout, file: () => fileBout(bout, true) }; setReel(bout.reel); } else fileBout(bout, false);
+        if (watched) { reelSkipped.current = false; inReel.current = { bout, file: (seen) => fileBout(bout, seen) }; setReel(bout.reel); } else fileBout(bout, false);
         setAutoError(false);
       } catch (error) { console.error("Corporate Ladder auto-battle", error); setAutoError(true); }
       finally { setBattling(false); }
@@ -92,11 +96,11 @@ export function useAutoBattle({ run, watch, after, save, setReport }: AutoBattle
     handBackSoon();
     setReport(filed.report);
   };
-  /** The reel closed (its finish, Skip or Escape): the bout files now and the run carries on. */
+  /** The reel closed (its finish, or after Skip or Escape): the bout files now, as watched unless it was skipped, and the run carries on. */
   const reelClosed = () => {
     const pending = inReel.current;
     inReel.current = null;
-    try { pending?.file(); } catch (error) { console.error("Corporate Ladder auto-battle", error); setAutoError(true); }
+    try { pending?.file(!reelSkipped.current); } catch (error) { console.error("Corporate Ladder auto-battle", error); setAutoError(true); }
     setReel(null);
   };
   /** Take over from the beat on screen: nothing is filed here; the mat files the bout into the run when it ends. */
@@ -105,5 +109,6 @@ export function useAutoBattle({ run, watch, after, save, setReport }: AutoBattle
     if (!pending || !fieldRunIsCurrent(run)) return;
     takeOverOnMat(run, takeOverSave(pending.bout, eventIndex), TABLE(run), () => { inReel.current = null; });
   };
-  return { reel, reelPlace, battling, autoError, auto, reelClosed, takeOver };
+  const reelSkip = () => { reelSkipped.current = true; };
+  return { reel, reelPlace, battling, autoError, auto, reelClosed, reelSkip, takeOver };
 }

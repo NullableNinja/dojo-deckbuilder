@@ -79,7 +79,8 @@ test("a zero-pay Ladder Auto win leaves the next eligible win's bonus intact", a
   const day = "2026-12-14";
   const initial = {
     ...economy.newCareer({ profileId: "unpaid-win", createdAt: day + "T12:00:00Z", rngSeed: 91 }),
-    timesheet: { day, used: 750, carried: 0, bySource: { "ladder-auto": 750 } },
+    // The Ladder's room is full (packs.json earnRules.timesheet.sources "ladder-auto" dayMerit).
+    timesheet: { day, used: 1350, carried: 0, bySource: { "ladder-auto": 1350 } },
   };
   const unpaid = economy.applyMatchResult(initial, { ...win("auto-win"), mode: "field-test", table: "auto-battle", day });
   assert.equal(unpaid.payroll.merit, 0);

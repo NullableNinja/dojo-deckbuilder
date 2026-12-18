@@ -31,7 +31,7 @@ export const browserAwayDeps = (): AwayDeps => ({
     creditPaidTimeOff: (hours) => careerStore.creditPaidTimeOff(hours),
     paidTimeOff: () => careerStore.paidTimeOff(),
     recordSparringSheet: (sheet) => careerStore.recordSparringSheet(sheet),
-    timesheet: () => careerStore.timesheet(),
+    timesheet: () => careerStore.timesheet("offline"),
   },
   roster: () => FIGHTERS,
   owned: ownedFighters,

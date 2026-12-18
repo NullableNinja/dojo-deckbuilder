@@ -60,10 +60,10 @@ export function ledgerOf(state) {
   return readTimesheet(state.timesheet, state.capped);
 }
 
-/** The brass meter's numbers on `day` (null without Timesheet rules). */
-export function timesheet(e, state, day) {
+/** The brass meter's numbers on `day`, for one source's room when `source` is given (null without Timesheet rules). */
+export function timesheet(e, state, day, source = null) {
   const { timesheetRules } = e;
-  return (timesheetRules ? timesheetStatus(ledgerOf(state), timesheetRules, day) : null);
+  return (timesheetRules ? timesheetStatus(ledgerOf(state), timesheetRules, day, source) : null);
 }
 
 /**
@@ -76,9 +76,11 @@ export function chargeLines(e, state, lines, parts, { day, source, unpaid = fals
   const asked = parts.reduce((sum, part) => sum + part, 0);
   if (!timesheetRules || (asked <= 0 && !unpaid)) return { line: null, fields: {}, paid: 0 };
   const charge = chargeTimesheet(ledgerOf(state), timesheetRules, { day, source, merit: asked, unpaid });
+  // A free source (a watched Ladder reel) is never charged: nothing to trim, no ledger to write, no "timesheet" line.
+  if (charge.free) return { line: null, fields: {}, paid: charge.paid };
   let room = charge.paid;
   lines.forEach((line, index) => { const kept = Math.min(parts[index], room); room -= kept; line.merit -= parts[index] - kept; });
-  const status = timesheetStatus(charge.sheet, timesheetRules, charge.sheet.day);
+  const status = timesheetStatus(charge.sheet, timesheetRules, charge.sheet.day, source);
   const line = { id: "timesheet", merit: 0, tickets: 0, stubs: 0, source, charged: charge.paid, asked, short: charge.short, ...(unpaid ? { unpaid: true } : {}), used: status.used, allowance: status.allowance, carried: status.carried };
   return { line, fields: { timesheet: charge.sheet }, paid: charge.paid };
 }
@@ -456,7 +458,7 @@ export function applySparringSheet(e, state, { sheetId, reports, difficulty = "c
   if (unlockEverything) return none("unlock-everything");
   if (!reports.length) return none("too-short");
   if (alreadyPaid(state, receiptId)) return none("already-paid");
-  const rate = (earn.difficultyMeritMultipliers[difficulty] ?? 1) * tableShare("auto-battle");
+  const rate = (earn.difficultyMeritMultipliers[difficulty] ?? 1) * tableShare("sparring");
   const earned = reports.map((report) => wholeMerit((earn.matchResults[report.won ? "win" : "loss"].merit ?? 0) * rate));
   const wins = reports.filter((report) => report.won).length;
   const lines = [{ id: "sparring-reports", merit: earned.reduce((sum, merit) => sum + merit, 0), tickets: 0, stubs: 0, times: reports.length, wins }];

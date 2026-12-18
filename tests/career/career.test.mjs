@@ -495,10 +495,12 @@ test("an auto-battled bout pays only the result at the auto-battle share: no bon
 });
 
 test("auto-battles stop paying Merit when the Timesheet is full, bouts and run commendations together, and pay again the next day", () => {
-  const cap = packs.earnRules.timesheet.dailyMerit;
+  // The Ladder's room (owner, Dec 17: each way to earn without you has its own room a day).
+  const cap = economy.timesheet(fresh(), "2026-12-04", "ladder-auto").allowance;
+  assert.equal(cap, packs.earnRules.timesheet.sources["ladder-auto"].dayMerit);
   let state = fresh();
   let paidToday = 0;
-  for (let bout = 0; bout < 40; bout += 1) {
+  for (let bout = 0; bout < 400; bout += 1) {
     const paid = economy.applyMatchResult(state, receipt({ mode: "quick-duel", event: "field-test", difficulty: "master", table: "auto-battle", matchId: `auto-${bout}`, day: "2026-12-04" }));
     state = paid.state; paidToday += paid.payroll.merit;
   }
