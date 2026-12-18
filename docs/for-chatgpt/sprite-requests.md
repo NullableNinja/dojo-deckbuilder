@@ -1,6 +1,6 @@
 # Sprite requests (from the sprites lane, PR #92)
 
-Copied verbatim from PR #92's "For ChatGPT" section. The pose contract is in the sprites lane's audit on main; the art intake converts PNG masters and makes the phone-size twins automatically.
+First copied from PR #92's "For ChatGPT" section; SPR-FIX-07..09 added Dec 18 from a scale pass over every pack (each pose's figure height against its pack's standing median, then checked by eye; low and lying poses that read as intended are not listed). The pose contract is in the sprites lane's audit on main; the art intake converts PNG masters and makes the phone-size twins automatically.
 
 
 Shared rules: match the fighter's own `portrait.webp` (and its pack, if it has one); 1147x1372 (or 2x) transparent PNG, facing right, feet on y = 1360, same scale in every pose; deliver to `app/assets/fighters/<slug>/sprites/NN-<pose>.png`, and the art intake does the rest. Counts: group A 8 requests (256 images, needed to ship), B 6 fixes (nice to have), C 12 dialogue poses × 40 fighters (480, nice to have), D 6 mat poses × 41 (246, nice to have, after owner sign-off).
@@ -28,6 +28,9 @@ Shared rules: match the fighter's own `portrait.webp` (and its pack, if it has o
 | SPR-FIX-04 | Some guy named Steve | 16-knockdown | Drawn at a much smaller scale than his other poses. Redraw at the pack's scale (head the same size as in 09 Hit Reel). | 1147x1372 PNG, same file names | Transparent | Live mat and bout reel | Nice to have |
 | SPR-FIX-05 | Coupon Carl | 13-advance-lunge | Drawn smaller than the rest of his pack. Redraw at the pack's scale. | 1147x1372 PNG, same file names | Transparent | Live mat and bout reel | Nice to have |
 | SPR-FIX-06 | Disco Dojo Dan | 04-strike-low, 13-advance-lunge | Both drawn at a smaller scale (the afro and head shrink). Redraw at the pack's scale. | 1147x1372 PNG, same file names | Transparent | Live mat and bout reel | Nice to have |
+| SPR-FIX-07 | Ink Fist (`ink-fist`) | 13-advance-lunge | Drawn smaller than the rest of his pack: the figure is 875 px tall against a 1277 px median for his standing poses (0.69), and the head is about 80% of its size in 01 Ready Stance, the same gap as Coupon Carl's and Disco Dojo Dan's lunges. Redraw at the pack's scale (head the same size as in 01 Ready Stance). | 1147x1372 PNG, same file name, feet on y = 1360 | Transparent | Live mat and bout reel | Nice to have |
+| SPR-FIX-08 | Master Bento Blitz (`master-bento-blitz`) | 13-advance-lunge | Drawn smaller than the rest of his pack: 867 px tall against a 1260 px standing median (0.69), head about 80% of Ready Stance's. Redraw at the pack's scale. | 1147x1372 PNG, same file name, feet on y = 1360 | Transparent | Live mat and bout reel | Nice to have |
+| SPR-FIX-09 | Janitor Joe (`janitor-joe`) | 23-signature-attack | Drawn smaller than the rest of his pack: 896 px tall against a 1317 px standing median (0.68), head about 80% of Ready Stance's (the mop is fine). Redraw at the pack's scale. | 1147x1372 PNG, same file name, feet on y = 1360 | Transparent | Live mat, bout reel and his Signature move | Nice to have |
 
 ### Group C: the 12 dialogue poses for every fighter (nice to have, high value for Story)
 
