@@ -136,7 +136,8 @@ function rulesContext(packs, { levels }) {
   const previousRevisions = new Map((packs.levelTrack.previousRevisions ?? []).map((entry) => [entry.revision, entry]));
   const foilCurrency = foilDraw?.currency ?? null;
   const revealRules = packs.boosterRules.reveal ?? { teasers: [], maxTeased: 0, flipMs: {} };
-  return { cardsPerPack, earn, timesheetRules, ptoRules, clearanceRules, stubRate, foilRules, seriesRewards, foilDraw, walletCurrencies, levelByNumber, curveRevision, previousRevisions, foilCurrency, revealRules };
+  const firstPackRules = packs.boosterRules.firstPack ?? null;
+  return { firstPackRules, cardsPerPack, earn, timesheetRules, ptoRules, clearanceRules, stubRate, foilRules, seriesRewards, foilDraw, walletCurrencies, levelByNumber, curveRevision, previousRevisions, foilCurrency, revealRules };
 }
 
 /** The track part of the economy context: where each mode, fighter, series, printing and Forge slot opens. */
@@ -198,7 +199,7 @@ export function createEconomy(packs, cards, stamps = null, { secondPrintingSerie
     stampLadder: e.ladder, FOIL_SHEET, bookWallet, lifetimeMerit, ownedFoils, isCollectible: (catalogId) => e.collectibleSet.has(catalogId),
     ...pick(["migrateToOneCollection", "levelFor", "levelOf", "levelProgress", "progressOf", "quarterThreshold", "trackPosition", "earnedTrackRewards", "upcomingMilestones", "modeUnlockLevel", "diplomaFor",
       "ownedCards", "seriesStatus", "unlockedRoster", "editionUnlockLevel", "editionUnlocked", "forgeSlotsOpen", "unlockSource", "revealPlan", "collectionScore",
-      "collectionComplete", "foilsComplete", "nothingLeftToCollect", "foilPool", "foilDrawBlocker", "drawFoil", "ticketUse", "foilTally", "settle", "migrateCurve", "newCareer", "boosterBlocker", "openBooster", "claimCard",
+      "collectionComplete", "foilsComplete", "nothingLeftToCollect", "foilPool", "foilDrawBlocker", "drawFoil", "ticketUse", "foilTally", "settle", "migrateCurve", "newCareer", "boosterBlocker", "openBooster", "firstPackOffer", "claimCard",
       "applyMatchResult", "applyFieldTestRun", "applyWeeklyBoss", "applyJobBoard", "applyPunchCard", "grantRewards", "timesheet", "paidTimeOff", "clearanceWeight", "applyPaidTimeOffHours", "applySparringSheet",
       "manifest", "poolIsPlayable", "resolveMatchPool", "mergeCareers", "chapterReplayShare"]),
   };
