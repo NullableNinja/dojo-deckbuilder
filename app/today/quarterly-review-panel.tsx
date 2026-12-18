@@ -6,7 +6,8 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import cardsJson from "../data/cards.json";
 import runtime from "../../content/editions/second-printing/runtime.json";
-import { FIGHTER_CARDS } from "../cards/card-index";
+import { FIGHTER_CARDS, type IndexedFighter } from "../cards/card-index";
+import { characterStats } from "../cards/character-card-model.ts";
 import { FighterPickerChip } from "../ui/fighter-picker-chip";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { filedToday } from "./local-day";
@@ -94,6 +95,9 @@ function EquipmentChip({ card, buttonRef, onOpen }: { card: { catalogId: string;
   </button>;
 }
 
+/** A fighter's HP and Defense as their card prints them, for the picker's note (the review is a damage race). */
+const statsNote = (card: IndexedFighter) => characterStats(card).filter(({ word }) => word === "HP" || word === "DEF").map(({ word, value }) => `${word} ${value}`).join(" · ") || undefined;
+
 function RewardGap({ week, best, paid }: { week: string; best: number; paid: boolean }) {
   const next = nextMilestone(week, best);
   return <p className="qr-reward-gap">{!paid && "No milestone reached this time. "}{next ? `Next milestone: ${next.damage - best} more damage for ${rewardLabel(next)}.` : "All weekly milestones reached."}</p>;
@@ -106,7 +110,7 @@ export function QuarterlyReview() {
   const [record, setRecord] = useState(() => readReview(week));
   const owns = useMemo(() => readCollection("career", careerStore.get()).owns, []);
   const roster = useMemo(() => FIGHTER_CARDS.filter((card) => owns(card.catalogId)), [owns]);
-  const pickerRoster = useMemo(() => roster.map((card) => pickerFighter(card)), [roster]);
+  const pickerRoster = useMemo(() => roster.map((card) => pickerFighter(card, statsNote(card))), [roster]);
   const [equipmentOpen, setEquipmentOpen] = useState(false);
   const equipmentButton = useRef<HTMLButtonElement>(null);
   const equipment = runtime.cards.find((card) => card.catalogId === review.equipment);

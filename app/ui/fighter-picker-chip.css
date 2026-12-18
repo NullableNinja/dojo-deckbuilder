@@ -25,11 +25,13 @@
   .fighter-pick-tools .button { min-height: 44px; }
   .fighter-pick-tools input:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 
+  /* Keyboard focus that scrolls the roster stops below the pinned search, never under it. */
+  dialog.fighter-pick-sheet .file-sheet-body { scroll-padding-top: 66px; }
   .fighter-pick-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; padding: 2px; }
   .fighter-pick-option { display: grid; align-content: start; gap: 4px; min-height: 44px; padding: 6px; color: var(--pf-ink); background: var(--pf-surface); border: 2px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); text-align: center; cursor: pointer; }
   .fighter-pick-option b { font: 700 12px/1.15 var(--pf-sans); overflow-wrap: anywhere; }
   .fighter-pick-option[aria-selected="true"] { border-color: var(--pf-action); box-shadow: 3px 3px 0 var(--pf-action); }
-  .fighter-pick-option[aria-selected="true"] b::before { content: "✓ "; color: var(--pf-action-text); }
+  .fighter-pick-option[aria-selected="true"] b::before { content: "✓ " / ""; color: var(--pf-action-text); }
   .fighter-pick-option:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 
   @media (hover: hover) {

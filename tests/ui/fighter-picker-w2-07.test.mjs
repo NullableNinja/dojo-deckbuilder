@@ -5,7 +5,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { fightersMatching, optionAfterKey, portraitInitial } from "../../app/ui/fighter-picker.ts";
+import { fighterByPrefix, fightersMatching, matchWords, optionAfterKey, portraitInitial } from "../../app/ui/fighter-picker.ts";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const chip = read("app/ui/fighter-picker-chip.tsx");
@@ -32,6 +32,34 @@ test("arrow keys step and wrap, Home and End jump, other keys are left alone", (
   assert.equal(optionAfterKey([], "a", "ArrowDown"), undefined);
 });
 
+test("in a grid, Up and Down move a whole row and stop at the edges; Left and Right still step one and wrap", () => {
+  const ids = ["a", "b", "c", "d", "e", "f", "g"]; // three columns: a b c / d e f / g
+  assert.equal(optionAfterKey(ids, "b", "ArrowDown", 3), "e");
+  assert.equal(optionAfterKey(ids, "e", "ArrowUp", 3), "b");
+  assert.equal(optionAfterKey(ids, "b", "ArrowUp", 3), "b", "the top row stays put");
+  assert.equal(optionAfterKey(ids, "e", "ArrowDown", 3), "e", "no portrait below: stays put");
+  assert.equal(optionAfterKey(ids, "d", "ArrowDown", 3), "g");
+  assert.equal(optionAfterKey(ids, "c", "ArrowRight", 3), "d");
+  assert.equal(optionAfterKey(ids, "a", "ArrowLeft", 3), "g");
+});
+
+test("type-ahead goes to the next fighter whose name starts with what was typed, and a repeated letter cycles", () => {
+  assert.equal(fighterByPrefix(fighters, "a", "f"), "c");
+  assert.equal(fighterByPrefix(fighters, "a", "AU"), "b");
+  assert.equal(fighterByPrefix(fighters, "c", "i"), "a", "wraps round");
+  const twins = [{ id: "m1", name: "Margo" }, { id: "x", name: "Ink" }, { id: "m2", name: "Master Mimen" }];
+  assert.equal(fighterByPrefix(twins, "m1", "m"), "m2");
+  assert.equal(fighterByPrefix(twins, "m2", "mm"), "m1", "a repeated letter cycles");
+  assert.equal(fighterByPrefix(twins, "m1", "z"), undefined);
+  assert.equal(fighterByPrefix(twins, "m1", " "), undefined, "a space is not a search");
+});
+
+test("the live region counts what a search shows, or says nothing matches", () => {
+  assert.equal(matchWords(1), "1 fighter shown.");
+  assert.equal(matchWords(12), "12 fighters shown.");
+  assert.equal(matchWords(0), "No fighters match that search.");
+});
+
 test("a fighter without a portrait yet shows its initial, never an empty frame", () => {
   assert.equal(portraitInitial("auntie Parry"), "A");
   assert.equal(portraitInitial("   "), "?");
@@ -42,6 +70,7 @@ test("the chip names the choice and the fighter, says it opens a dialog, and ope
   assert.match(chip, /aria-haspopup="dialog"/);
   assert.match(chip, /aria-labelledby=\{`\$\{labelId\} \$\{chipId\}`\}/, "its name is the label plus the fighter shown");
   assert.match(chip, /<FileSheet open=\{open\}/, "one sheet primitive: bottom sheet on phones, dialog on desktop, focus restored");
+  assert.match(chip, /chosen\.short \?\? chosen\.name/, "the chip shows the short name; the tiles keep the full one");
   assert.doesNotMatch(chip, /<select/);
 });
 
@@ -49,8 +78,11 @@ test("the roster is a listbox with one tab stop, selected state and arrow-key mo
   assert.match(chip, /role="listbox" aria-label=\{label\}/);
   assert.match(chip, /role="option" aria-selected=\{fighter\.id === value\}/);
   assert.match(chip, /tabIndex=\{fighter\.id === roving \? 0 : -1\}/);
-  assert.match(chip, /optionAfterKey\(ids, roving, event\.key\)/);
-  assert.match(chip, /role="status">No fighters match/, "an empty search says so");
+  assert.match(chip, /optionAfterKey\(ids, roving, event\.key, columnsOf\(event\.currentTarget\)\)/, "Up and Down step by the rendered columns");
+  assert.match(chip, /fighterByPrefix\(fighters, roving, typed\.current\.text\)/, "type-ahead");
+  assert.match(chip, /<p className="sr-only" role="status">\{search\.trim\(\) && fighters\.length \? matchWords\(shown\.length\) : ""\}<\/p>/, "one live region, always mounted");
+  assert.equal((chip.match(/role="status"/g) ?? []).length, 1, "the visible empty state is not a second live region");
+  assert.match(chip, /No fighters on your roster yet\./, "an empty roster says so");
 });
 
 test("every target is 44px or more, focus is visible and nothing moves under reduced motion", () => {
@@ -62,6 +94,20 @@ test("every target is 44px or more, focus is visible and nothing moves under red
   const moving = css.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n  \}\n/, "");
   assert.doesNotMatch(moving, /transition|animation|[^-]transform/, "motion only inside the reduced-motion guard");
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgb\(/i, "tokens only, so light and dark both come from the theme");
+});
+
+test("Tab stays inside the sheet, wrapping at the ends", () => {
+  assert.match(read("app/ui/file-sheet.tsx"), /onKeyDown=\{\(event\) => trapTab\(event, ref\.current\)\}/);
+});
+
+test("the chosen tile's check mark is decoration, not part of the fighter's name", () => {
+  assert.match(css, /\[aria-selected="true"\] b::before \{ content: "✓ " \/ "";/);
+});
+
+test("the Review's tiles still show each fighter's HP and Defense, from the card's printed stats", () => {
+  const review = read("app/today/quarterly-review-panel.tsx");
+  assert.match(review, /pickerFighter\(card, statsNote\(card\)\)/);
+  assert.match(review, /characterStats\(card\)\.filter\(\(\{ word \}\) => word === "HP" \|\| word === "DEF"\)/);
 });
 
 test("Fundamentals, the Job Board, the Quarterly Review and the friend Duel all use the one chip", () => {

@@ -2,7 +2,7 @@
 // (title, client, tier, fee, Fight) that open for the brief and the terms. Pick a fighter and start the contract; the bout is a Quick Duel set up from the contract (app/today/job-board.ts). The verdict under its result lives in
 // app/today/job-verdict.tsx; the fee and the bonus clause are filed with the bout (app/result/match-kind-filers.ts).
 // Today's work, expiring postings and the recent filing history use separate views.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import cardsJson from "../data/cards.json";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
 import { careerStore, forecastContractPay } from "../career/career";
@@ -232,7 +232,7 @@ export default function JobBoardPage({ focusPosting }: { focusPosting?: { day: s
   const fighterPicker = useRef<HTMLButtonElement>(null);
   // A row's "Choose another fighter" opens the same picker; closing it brings focus back to that row's button.
   const chooseFighter = () => fighterPicker.current?.click();
-  const pickerRoster = useMemo(() => roster.map((id) => pickerFighter({ catalogId: id, name: catalogCardName(id) ?? id })), [roster]);
+  const pickerRoster = roster.map((id) => pickerFighter({ catalogId: id, name: catalogCardName(id) ?? id }));
   const fighterId = roster.includes(picked) ? picked : fallback;
   const daily = dayBoard(today, progress.rerolls);
   const completed = new Set(progress.completions.filter((entry) => entry.day === today).map((entry) => entry.contractId));
