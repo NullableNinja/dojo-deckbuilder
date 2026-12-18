@@ -81,7 +81,7 @@ test("a veteran's Classic wins reach Story Mode's arcs, keeping what the Saga al
   assert.equal(saga.arcs[otherArc.id].chapters[otherChapter].fromV1, true);
   assert.ok(carryFor(ENV.pkg, saga, otherArc.id).chaptersWon.includes(otherChapter));
   assert.deepEqual(boutChapter({ kind: "boss", chapterId: otherChapter, chapterWon: true }), { chapter: otherChapter, finishes: true, finishedBefore: 1 });
-  assert.deepEqual(recordChapterResult(ENV.pkg, saga, { arcId: otherArc.id, chapterId: otherChapter, won: true }).grants.filter((grant) => grant.key.startsWith("saga:chapter:")), [], "no chapter Gold Stars for a Classic win");
+  assert.deepEqual(recordChapterResult(ENV.pkg, saga, { arcId: otherArc.id, chapterId: otherChapter, won: true }).grants, [], "a Classic win pays no Gold Stars, the chapter's or the arc's");
   // Idempotent: a second load changes nothing.
   assert.equal(absorbV1(ENV, saga, store), saga);
   // v1's finds are on the Classic shelf; the v1 save, the Living Dojo and the career (Merit) are untouched.

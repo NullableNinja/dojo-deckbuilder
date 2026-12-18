@@ -121,7 +121,7 @@ export function carryChapterWins(pkg, saga, wonNodes) {
     for (const chapterId of fresh) chapters[chapterId] = { bestReceipt: null, ...chapters[chapterId], won: true, fromV1: true };
     arcs = { ...arcs, [arc.id]: { ...before, chapters, complete: before.complete || arc.chapters.every((id) => chapters[id]?.won) } };
   }
-  return arcs === saga.arcs ? saga : { ...saga, arcs };
+  return arcs === saga.arcs ? saga : withCarriedArcsBooked(pkg, { ...saga, arcs }, saga);
 }
 
 /**
@@ -139,7 +139,16 @@ export function alignArcs(pkg, saga) {
     if (Object.keys(chapters).length === Object.keys(arcSave.chapters ?? {}).length && complete === Boolean(arcSave.complete)) continue;
     arcs = { ...arcs, [arcId]: { ...arcSave, chapters, complete } };
   }
-  return arcs === saga.arcs ? saga : { ...saga, arcs };
+  return arcs === saga.arcs ? saga : withCarriedArcsBooked(pkg, { ...saga, arcs }, saga);
+}
+
+/**
+ * An arc completed by carrying wins over (v1, the Living Dojo, an older save read against fewer chapters) pays nothing
+ * (owner question Q3): its grant key is booked, so a later replay never pays the arc's bundle either.
+ */
+function withCarriedArcsBooked(pkg, next, before) {
+  const fresh = Object.entries(next.arcs).filter(([id, arcSave]) => arcSave.complete && !before.arcs?.[id]?.complete && pkg.arcs.has(id)).map(([id]) => arcGrantKey(pkg, id));
+  return fresh.length ? { ...next, grants: { ...next.grants, ...Object.fromEntries(fresh.map((key) => [key, true])) } } : next;
 }
 
 /**
@@ -165,6 +174,7 @@ export function migrateV1(pkg, v1, { wonNodes = [], campaigns = [] } = {}) {
     }
     if (Object.keys(chapters).length) saga.arcs[arc.id] = { chapters, complete: arc.chapters.every((id) => chapters[id]?.won), keepsake: null, card: null, flags: [] };
   }
+  saga.grants = withCarriedArcsBooked(pkg, saga, emptySaga(pkg)).grants;
   const shelf = new Map();
   const shelve = (act) => { if (!shelf.has(act)) shelf.set(act, { act, filed: false, pagesFiled: [], chaptersWon: [] }); return shelf.get(act); };
   for (const act of archive.actsFiled) shelve(act).filed = true;

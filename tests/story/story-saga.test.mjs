@@ -3,7 +3,7 @@
 // writes, and chapter results that grant Gold Stars once, keyed by canon.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ARCHIVE_KEY, SAGA_KEY, SAGA_VERSION, V1_KEY, arcGrantKey, canWrite, carryFor, chapterGrantKey, emptyArchive, emptySaga, mergeArchive, migrateV1, parseSaga, recordChapterResult } from "../../engine/story/saga.mjs";
+import { ARCHIVE_KEY, SAGA_KEY, SAGA_VERSION, V1_KEY, alignArcs, arcGrantKey, carryChapterWins, canWrite, carryFor, chapterGrantKey, emptyArchive, emptySaga, mergeArchive, migrateV1, parseSaga, recordChapterResult } from "../../engine/story/saga.mjs";
 import { createChapterRun } from "../../engine/story/chapter-run.mjs";
 import { consolationFor } from "../../engine/story/consolation.mjs";
 import { indexPackage } from "../../engine/story/package.mjs";
@@ -38,7 +38,8 @@ test("a v1 save carries over: chapters won, the archive shelf, scenes read, and 
   assert.deepEqual(Object.keys(saga.arcs["arc-parry"].chapters), ["parry-1"], "Parry's three v1 chapters win her case");
   assert.equal(saga.arcs["arc-parry"].complete, true);
   assert.equal(saga.arcs["arc-bento"], undefined, "one of Bento's three v1 chapters does not win his case");
-  assert.deepEqual(saga.grants, {}, "no Gold Stars retroactively (owner question Q3)");
+  assert.deepEqual(saga.credits, [], "no Gold Stars retroactively (owner question Q3)");
+  assert.deepEqual(saga.grants, { "saga:arc:DDB-CHR-CORE-001:arc-parry": true }, "the carried case's arc is booked, never paid");
   assert.deepEqual(archive.corkboard, V1_SAVE.story.corkboard);
   assert.deepEqual(archive.recordAdded, [1, 2]);
   assert.deepEqual(archive.nightBook.tally, { "borrowed-pen": 3 });
@@ -112,8 +113,8 @@ test("a chapter's first clear pays Gold Stars once, keyed by canon; finishing th
 
 test("a migrated chapter is not paid again by a package that keys it the same way, and a loss pays nothing", () => {
   const { saga } = migrateV1(PKG, V1_SAVE, { wonNodes: WON, campaigns: CAMPAIGNS });
-  const granted = { ...saga, grants: { "saga:chapter:001-chapter-1": true } };
-  assert.equal(recordChapterResult(PKG, granted, { arcId: "arc-parry", chapterId: "parry-1", won: true }).grants.filter((grant) => grant.key.startsWith("saga:chapter:")).length, 0);
+  const granted = { ...saga, grants: { ...saga.grants, "saga:chapter:001-chapter-1": true } };
+  assert.equal(recordChapterResult(PKG, granted, { arcId: "arc-parry", chapterId: "parry-1", won: true }).grants.length, 0, "neither the chapter nor the arc pays again");
   assert.equal(recordChapterResult(PKG, emptySaga(PKG), { arcId: "arc-bento", chapterId: "bento-1", won: false }).grants.length, 0);
 });
 
@@ -185,4 +186,22 @@ test("a head start is a share of the XP that try earned, never of the head start
   assert.equal(carried.headStart, 8);
   assert.equal(consolationFor(env, { ...carried, xp: 8 + 20 }).xp, 5, "a quarter of the 20 earned");
   assert.equal(consolationFor(env, carried).xp, 1, "a try that earned nothing still keeps 1");
+});
+
+// A carried-over case (one chapter for a fighter's whole testimony) completes its arc without paying (owner question Q3),
+// so its first replay must not pay the arc's bundle either: each carry-over path takes the arc's grant key.
+test("a case carried over from v1, the Living Dojo or an older save pays no arc Gold Stars on its first replay", () => {
+  const nodes = ["001-chapter-1", "001-chapter-2", "001-chapter-3"];
+  const replay = (saga) => recordChapterResult(PKG, saga, { arcId: "arc-parry", chapterId: "parry-1", won: true }).grants;
+  const { saga: fromV1 } = migrateV1(PKG, V1_SAVE, { wonNodes: nodes, campaigns: CAMPAIGNS });
+  assert.ok(fromV1.arcs["arc-parry"].complete);
+  assert.deepEqual(replay(fromV1), [], "v1");
+  const living = carryChapterWins(PKG, emptySaga(PKG), nodes);
+  assert.ok(living.arcs["arc-parry"].complete);
+  assert.deepEqual(replay(living), [], "Living Dojo");
+  const older = { ...emptySaga(PKG), grants: { "saga:chapter:001-chapter-1": true }, arcs: { "arc-parry": { chapters: { "parry-1": { won: true, bestReceipt: null }, "parry-2": { won: true, bestReceipt: null } }, complete: false, keepsake: null, card: null, flags: [] } } };
+  const aligned = alignArcs(PKG, older);
+  assert.ok(aligned.arcs["arc-parry"].complete);
+  assert.deepEqual(replay(aligned), [], "an older save read against the current chapters");
+  assert.equal(alignArcs(PKG, aligned), aligned, "idempotent");
 });
