@@ -16,7 +16,7 @@ export const CORRIDOR = dice.corridor;
 export const GAMBLE_RULES = dice.gamble;
 export const GAMBLES = dice.gamblePrompts;
 /** The salts the corridor draws with: its two dice, the corridor event dealt, the gamble's die, the closing line. */
-const SALT = Object.freeze({ dice: 40, deal: 41, gamble: 42, line: 43 });
+const SALT = /* @__PURE__ */ Object.freeze({ dice: 40, deal: 41, gamble: 42, line: 43 });
 
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (match, key) => (values[key] === undefined ? match : String(values[key])));
 
