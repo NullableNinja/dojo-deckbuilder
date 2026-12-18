@@ -94,7 +94,7 @@ export function DailyReceipt({ game, setup, assisted = false, official: filedOff
     {challenge && <ChallengeResult filing={challenge} card={todaysBout(result.day).card} />}
     <Strip marks={shown.strip} />
     <dl className="daily-receipt-facts"><div><dt>Streak</dt><dd>{streak.played} {streak.played === 1 ? "day" : "days"}</dd></div><div><dt>Win streak</dt><dd>{streak.wins}</dd></div><div><dt>Biggest hit</dt><dd>{shown.biggestHit}</dd></div></dl>
-    <div className="daily-receipt-actions">{filed && <ShareButton result={filed} label="Share the official receipt" quiet />}{filed && <button type="button" className="button ghost" onClick={() => launchDailyBout(todaysBout(result.day), true, setup.event?.from)}>Retry the challenge</button>}<LeadOn label={setup.event?.from === "#today" ? "Back to Today" : "Daily Bout desk"} onPress={() => navigate({ page: setup.event?.from === "#today" ? "today" : "daily" })} /></div>
+    <div className="daily-receipt-actions">{filed && <ShareButton result={filed} label="Share the official receipt" quiet />}{filed && <button type="button" className="button ghost" onClick={() => launchDailyBout(todaysBout(result.day), true, setup.event?.from)}>Retry for the card</button>}<LeadOn label={setup.event?.from === "#today" ? "Back to Today" : "Daily Bout desk"} onPress={() => navigate({ page: setup.event?.from === "#today" ? "today" : "daily" })} /></div>
   </section>;
 }
 
@@ -202,9 +202,9 @@ export default function DailyBoutPage() {
 
     <div className="daily-columns">
       <section className="daily-panel" aria-labelledby="daily-today-title">
-        <span className="eyebrow">Today's filing</span>
+        <span className="eyebrow">Today's Daily Bout</span>
         <h2 id="daily-today-title">{result ? (result.won ? `Won in ${result.rounds} rounds` : `Filed under defeated, round ${result.rounds}`) : "Not filed yet"} <AssistedStamp result={result} /></h2>
-        {result ? <><Strip marks={result.strip} /><p>{result.won ? `${result.hpLeft} HP to spare.` : `The opponent kept ${result.opponentHpLeft} HP.`} Biggest hit: {result.biggestHit}.</p><ShareButton result={result} /></> : <p>The first bout you finish today is your official result. Retries after that are practice, and meeting the challenge in one still earns the card.</p>}
+        {result ? <><Strip marks={result.strip} /><p>{result.won ? `${result.hpLeft} HP to spare.` : `The opponent kept ${result.opponentHpLeft} HP.`} Biggest hit: {result.biggestHit}.</p><ShareButton result={result} /></> : <p>The first bout you finish today is your official result. Retry for the card; your streak keeps the first result.</p>}
         {Boolean(result?.strip.length) && <p className="daily-legend"><span className="is-hit" /> you out-hit them <span className="is-hurt" /> they out-hit you <span className="is-even" /> even <span className="is-ko">★</span> K.O. <span className="is-down">✕</span> you went down</p>}
       </section>
 

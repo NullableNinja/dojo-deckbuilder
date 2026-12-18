@@ -50,10 +50,10 @@ played, a Defense used to block, an item equipped or used, a Learned Combo compl
 |---|---|---|---|---|
 | field-test | Field Test | any card | the card in your opening hand | win, use it once |
 | double-shift | Double Shift | hand cards, Combos | one in hand, one on top of your deck | win, use it twice |
-| closer | The Closer | Attacks | one in hand, one on top | win by K.O., and its last strike is this card |
+| closer | The Closer | Attacks | two in hand, two on top; the opponent starts 8 HP down | win by K.O., and its last strike is this card |
 | hostile-takeover | Hostile Takeover | any card | the card in hand; the opponent gets +4 HP | win, use it once |
 | hold-the-line | Hold the Line | any card | the card in hand | use it, and still be standing when round 5 starts (a win counts) |
-| one-trick | One-Trick | Attacks | one in hand, two on top | win, and every Attack you play is this card |
+| one-trick | One-Trick | Attacks | two in hand, four on top; the opponent starts 8 HP down | win, and every Attack you play is this card |
 | kata-drill | Kata Drill (puzzle start) | any card | the card in hand; the opponent starts at 8 HP | win by the end of round 3, use it once |
 | hit-your-numbers | Hit Your Numbers | any card | the card in hand, at the Quota table | win, use it once |
 
@@ -82,8 +82,14 @@ The proof shows that a player can win each day's bout. It is not a claim that it
 
 **Result (Dec 18):** 511 of 549 cards a cycle; 38 left out (3 not dealt by the browser because their programs are not
 wired, 35 met no type in 6 seeds per type, mostly Locations and Learned Combos). Mix over the 1,022 days: Field Test
-156, Double Shift 151, The Closer 17, Hostile Takeover 192, Hold the Line 158, One-Trick 1, Kata Drill 174, Hit Your
-Numbers 173. The Closer and One-Trick are hard at Certified for the proof's player; they are dealt only where proven.
+156, Double Shift 151, The Closer 22, Hostile Takeover 187, Hold the Line 158, One-Trick 18, Kata Drill 157, Hit Your
+Numbers 173. The Closer and One-Trick fit Attacks only (84 cards), so about 20 days each is their share.
+
+**Clear rates at Certified** (`npm run daily:rates`: a spread of up to 40 fitting cards per type, four seeds each, one
+try per seed): Field Test 65%, Double Shift 59%, The Closer 41%, Hostile Takeover 52%, Hold the Line 83%, One-Trick
+62%, Kata Drill 66%, Hit Your Numbers 65%. One-Trick (5% as first drafted) and The Closer (about 29%) were eased with
+more copies of the card and an opponent 8 HP down, so neither is a trap: One-Trick sits at the median, The Closer
+stays the spice type above 35%.
 
 ## Reward: one door
 
@@ -100,8 +106,9 @@ Guards:
 - **Same day only:** the card is granted only when the bout's day is today on the filed clock
   (app/today/local-day.ts `localDayNumber`, which never goes back before the latest day filed). Finishing yesterday's
   saved bout after midnight still files its result, but grants no card.
-- **Retries:** the first finished bout is still the official result (streak, share receipt). Practice retries the
-  same day may still earn the card: the challenge is the point, not a single shot. (Owner question in the PR.)
+- **Retries:** the first finished bout is still the official result (streak, share receipt). A retry the same day that
+  meets the challenge still earns the card: "Retry for the card; your streak keeps the first result." (Lead's call,
+  Dec 18, per the owner's "stop penalising" direction.)
 - Auto may play the bout. Whatever the finished game shows is what is checked; Auto is not penalised.
 
 ## Weekends

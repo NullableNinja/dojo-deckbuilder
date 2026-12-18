@@ -2,15 +2,15 @@
 // with the challenge-seeking side in seat 0 and the Certified computer in seat 1, and say whether it met the challenge.
 // The generator (scripts/build/build-daily-rotation.mjs), the check (npm run daily:check) and the slow test share it.
 // Node only: it plays headless, with no career and the full catalog, as every Daily Bout table does.
-import { EngineSession, type BotPolicy, type SessionSetup } from "../mat/engine-session.ts";
-import { playOut } from "../mat/play-out.ts";
-import { withEdition } from "../play/editions.ts";
+import { EngineSession, type BotPolicy, type SessionSetup } from "../../app/mat/engine-session.ts";
+import { playOut } from "../../app/mat/play-out.ts";
+import { withEdition } from "../../app/play/editions.ts";
 import { difficultyPolicy } from "../../engine/bots/difficulty.mjs";
 import { seatedPolicy } from "../../engine/bout/policy.mjs";
 import { challengePolicy, challengeVerdict } from "../../engine/daily/challenge.mjs";
-import { DAILY_DIFFICULTY } from "./daily-bout.ts";
-import { challengeStart, challengeTable, type DailyChallenge } from "./daily-challenge.ts";
-import type { ChallengePart } from "./daily-reward.ts";
+import { DAILY_DIFFICULTY } from "../../app/today/daily-bout.ts";
+import { challengeStart, challengeTable, type DailyChallenge } from "../../app/today/daily-challenge.ts";
+import type { ChallengePart } from "../../app/today/daily-reward.ts";
 
 const STEP_LIMIT = 6000;
 

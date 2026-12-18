@@ -117,6 +117,6 @@ export function ChallengeResult({ filing, card }: { filing: DailyChallengeFiling
       <span aria-hidden="true">{part.done ? "✓" : "✕"}</span> {goalWords(part, card)}{part.id === "uses" && part.count !== undefined ? ` (${part.count})` : ""}<span className="sr-only">{part.done ? ": done" : ": missed"}</span>
     </li>)}</ul>
     {filing.met && <p>{cardName}: {REWARD_WORDS[filing.reward]}</p>}
-    {!filing.met && <p>Retry as practice today: meeting the challenge still earns the card.</p>}
+    {!filing.met && <p>Retry for the card today; your streak keeps the first result.</p>}
   </div>;
 }

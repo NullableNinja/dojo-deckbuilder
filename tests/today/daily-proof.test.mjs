@@ -1,11 +1,11 @@
-// The Daily Bout rotation's proof (app/today/daily-proof.ts, docs/design/daily-bout-v2.md), replayed: a spread of entries
+// The Daily Bout rotation's proof (scripts/lib/daily-proof.ts, docs/design/daily-bout-v2.md), replayed: a spread of entries
 // from every cycle, each the exact bout the browser deals, is still won at Certified meeting its challenge. The whole
 // rotation is replayed by `npm run daily:check`; an engine change that breaks a proof fails here first.
 import test from "node:test";
 import assert from "node:assert/strict";
 import rotation from "../../content/daily-bout-rotation.json" with { type: "json" };
 import { challengeAt } from "../../app/today/daily-challenge.ts";
-import { proveChallenge } from "../../app/today/daily-proof.ts";
+import { proveChallenge } from "../../scripts/lib/daily-proof.ts";
 
 const SAMPLE = 24;
 

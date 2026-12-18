@@ -21,7 +21,7 @@ export function dailyEvent(bout: DailyChallenge, practice: boolean, from = "#tod
 }
 
 export function dailyBoutAction(bout: DailyChallenge, practice: boolean) {
-  return activityIsSaved(dailyEvent(bout, practice)) ? "Resume today's bout" : practice ? "Retry the challenge" : "Take the challenge";
+  return activityIsSaved(dailyEvent(bout, practice)) ? "Resume today's bout" : practice ? "Retry for the card" : "Take the challenge";
 }
 
 /** Queue the challenge's table and starting position, or continue the exact saved issue. */

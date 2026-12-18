@@ -2,12 +2,14 @@
 //
 //   node --experimental-strip-types scripts/build/build-daily-rotation.mjs           build (all cores) and write
 //   node --experimental-strip-types scripts/build/build-daily-rotation.mjs --check   replay every entry; exit 1 if any fails
+//   node --experimental-strip-types scripts/build/build-daily-rotation.mjs --rates   each type's clear rate at Certified:
+//     a spread of up to RATE_SAMPLE fitting cards, the first four seeds each, cycle 0 (how often one try meets it)
 //
 // The pool is every collectible Second Printing card the browser deals. Each cycle is a seeded shuffle of the pool.
 // For each card, the challenge types that fit it are tried in a rotating order (so the mix stays even) and each type
 // with up to `attemptsPerType` seeds; the first bout the challenge-seeking side wins at Certified, meeting the
 // challenge, is the card's entry. A card no type passes in some cycle is left out of every cycle and listed. Every
-// bout is the one the browser deals (app/today/daily-proof.ts), so the proof is of the real daily.
+// bout is the one the browser deals (scripts/lib/daily-proof.ts), so the proof is of the real daily.
 import { fork } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
@@ -44,7 +46,7 @@ function jobsOf(pool) {
 
 async function work(jobs) {
   const { challengeAt } = await import("../../app/today/daily-challenge.ts");
-  const { proveChallenge } = await import("../../app/today/daily-proof.ts");
+  const { proveChallenge } = await import("../lib/daily-proof.ts");
   const found = [];
   for (const job of jobs) {
     let entry = null;
@@ -62,7 +64,7 @@ async function work(jobs) {
 /** Replay entries ({ cycle, entry: [catalogId, typeId, attempt] }); the ones that no longer meet their challenge. */
 async function check(items) {
   const { challengeAt } = await import("../../app/today/daily-challenge.ts");
-  const { proveChallenge } = await import("../../app/today/daily-proof.ts");
+  const { proveChallenge } = await import("../lib/daily-proof.ts");
   return items.filter(({ cycle, entry: [catalogId, typeId, attempt] }) => !proveChallenge(challengeAt(cycle, 0, catalogId, typeId, attempt)).met)
     .map(({ cycle, entry }) => `${cycle}:${entry.join(":")}`);
 }
@@ -71,6 +73,26 @@ async function check(items) {
 function formatRotation({ cycles, ...head }) {
   const body = cycles.map((cycle) => `[\n${cycle.map((entry) => `  ${JSON.stringify(entry)}`).join(",\n")}\n]`).join(",\n");
   return `${JSON.stringify(head, null, 1).slice(0, -2)},\n "cycles": [\n${body}\n]}\n`;
+}
+
+/** Try each { typeId, catalogId, attempt } once; whether each met its challenge. */
+async function attempt(items) {
+  const { challengeAt } = await import("../../app/today/daily-challenge.ts");
+  const { proveChallenge } = await import("../lib/daily-proof.ts");
+  return items.map((item) => ({ typeId: item.typeId, met: proveChallenge(challengeAt(0, 0, item.catalogId, item.typeId, item.attempt)).met }));
+}
+
+const RATE_SAMPLE = 40;
+const RATE_ATTEMPTS = 4;
+
+/** Each type's tries: a spread of the fitting dealt cards, the first seeds each. */
+function rateJobs(pool) {
+  return config.types.flatMap((type) => {
+    const fitting = pool.filter((id) => typeFits(type, dealt.get(id)));
+    const step = Math.max(1, Math.floor(fitting.length / RATE_SAMPLE));
+    return fitting.filter((_, at) => at % step === 0).slice(0, RATE_SAMPLE)
+      .flatMap((catalogId) => Array.from({ length: RATE_ATTEMPTS }, (_, attempt) => ({ typeId: type.id, catalogId, attempt })));
+  });
 }
 
 /** Split jobs over every core; each child process proves its share and sends it back. */
@@ -89,9 +111,16 @@ function inParallel(task, items) {
 if (process.argv[2] === "--child") {
   const task = process.argv[3];
   process.once("message", async (items) => {
-    const result = task === "check" ? await check(items) : await work(items);
+    const result = task === "check" ? await check(items) : task === "rates" ? await attempt(items) : await work(items);
     process.send(result, () => process.exit(0));
   });
+} else if (process.argv.includes("--rates")) {
+  const tries = await inParallel("rates", rateJobs(poolOf().pool));
+  for (const type of config.types) {
+    const mine = tries.filter((entry) => entry.typeId === type.id);
+    const met = mine.filter((entry) => entry.met).length;
+    console.log(`${type.id.padEnd(18)} ${String(Math.round((100 * met) / Math.max(1, mine.length))).padStart(3)}%  (${met}/${mine.length} tries)`);
+  }
 } else if (process.argv.includes("--check")) {
   const rotation = read("content/daily-bout-rotation.json");
   const started = Date.now();

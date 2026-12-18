@@ -21,9 +21,9 @@
     {
       "id": "closer",
       "name": "The Closer",
-      "brief": "It has to land the finishing blow. Win by knockout with it.",
+      "brief": "Two copies in hand, two on top of your deck, and they start 8 HP down. One of them has to land the finishing blow: win by knockout with it.",
       "fits": { "subtypes": ["Attack"] },
-      "setup": { "inHand": 1, "onDeck": 1 },
+      "setup": { "inHand": 2, "onDeck": 2, "opponentHpBonus": -8 },
       "goal": { "win": true, "finishingBlow": true }
     },
     {
@@ -43,9 +43,9 @@
     {
       "id": "one-trick",
       "name": "One-Trick",
-      "brief": "It is your only Attack: every strike you play must be this card. Win.",
+      "brief": "It is your only Attack: every strike you play must be this card. Two copies in hand, four on top of your deck, and they start 8 HP down. Win.",
       "fits": { "subtypes": ["Attack"] },
-      "setup": { "inHand": 1, "onDeck": 2 },
+      "setup": { "inHand": 2, "onDeck": 4, "opponentHpBonus": -8 },
       "goal": { "win": true, "uses": 1, "onlyAttack": true }
     },
     {

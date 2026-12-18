@@ -94,7 +94,7 @@ function DailyContract({ now, streakOnly = false }: { now: number; streakOnly?: 
     {!streakOnly && <details className="reference-disclosure today-record">
       <summary>Your record · {streak.played}-day streak</summary>
       <AttendanceRecord record={record} today={today} />
-      <p className="today-note">The first bout you finish each day is your official result. Everyone plays the same card, challenge and shuffle. Practice retries the same day can still earn the card.</p>
+      <p className="today-note">The first bout you finish each day is your official result. Everyone plays the same card, challenge and shuffle. Retry for the card the same day; your streak keeps the first result.</p>
     </details>}
   </section>;
 }
