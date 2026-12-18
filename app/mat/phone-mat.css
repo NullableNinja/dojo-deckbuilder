@@ -349,34 +349,42 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
   .phone-mat .pm-incoming strong { padding: 2px 4px; font-size: 13px; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  /* Sideways (W2-01): two stacks under the top bar that size apart. On one shared grid your strip had to be as tall as
-     the action row beside it (up to 177px), squeezing the arena to 34px; now the field gives the arena every pixel its
-     strips leave, and the side gives the hand what the action row leaves. Both stay inside 100dvh. */
-  .phone-mat { grid-template-columns: minmax(0, 1fr) minmax(300px, 46%); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "top top" "field side"; }
-  .phone-mat :is(.pm-field, .pm-side) { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-  .phone-mat .pm-field { grid-area: field; }
-  .phone-mat .pm-side { grid-area: side; }
-  .phone-mat .pm-field > *, .phone-mat .pm-side > * { flex: none; }
+  /* Sideways (W2-01): three columns under the top bar that size apart. The field (strips and arena) takes what the
+     side leaves; on one shared grid your strip had to be as tall as the action row beside it (up to 177px), squeezing
+     the arena to 34px. The side is the hand, standing the full height of the screen so its upright card is ~128px wide
+     (it was ~90 under an action row), and the action column at the right edge, under the right thumb: who moves and
+     what at its top, the answers stacked at its foot. Everything stays inside 100dvh. */
+  .phone-mat { grid-template-columns: minmax(0, 1fr) minmax(300px, 52%); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "top top" "field side"; }
+  .phone-mat .pm-field { grid-area: field; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .phone-mat .pm-field > * { flex: none; }
   .phone-mat .pm-field > .pm-arena { flex: 1 1 0; min-height: 0; }
-  .phone-mat .pm-side > .pm-hand { --pm-hand-fit: height; flex: 1 1 0; min-height: 0; padding-top: 18px; } /* its cards shrink to fit (hand-layouts.ts) */
+  .phone-mat .pm-side { grid-area: side; display: grid; grid-template-columns: minmax(0, 1fr) clamp(164px, 44%, 210px); grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
+  .phone-mat .pm-side > * { grid-column: 2; min-width: 0; }
+  /* Its cards shrink to the height if a screen is ever too short for them (hand-layouts.ts fitCardWidth). */
+  .phone-mat .pm-side > .pm-hand { --pm-hand-fit: height; grid-column: 1; grid-row: 1 / -1; display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; padding-top: 18px; }
+  .phone-mat .pm-side > .pm-dock { grid-row: 1; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; padding: 8px max(8px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) 8px; border-top: 0; border-inline-start: 3px solid var(--pf-action); }
+  .phone-mat .pm-side > .pm-dock .pm-decision { margin-bottom: auto; }
+  .phone-mat .pm-side > .pm-dock .pm-dock-buttons { flex-direction: column; }
+  .phone-mat .pm-side > .pm-dock .pm-dock-buttons > button { flex: none; } /* each answer as tall as its words, never cut */
+  .phone-mat .pm-side > .pm-dock .pm-lineup { grid-template-columns: 1fr; }
+  /* A stood card's Read and To hand (W2-14) sit side by side under the answers, which keep the column's full width. */
+  .phone-mat .pm-side > .pm-dock .pm-dock-row { grid-template-columns: 1fr 1fr; grid-template-areas: "answers answers" "read back"; }
+  .phone-mat .pm-side > .pm-dock .pm-dock-row > :nth-child(2) { grid-area: answers; } /* the answers, or an empty span */
+  .phone-mat .pm-side > .pm-dock .pm-dock-read { grid-area: read; }
+  .phone-mat .pm-side > .pm-dock .pm-dock-back { grid-area: back; }
   .phone-mat .pm-side:empty { display: none; }
   .phone-mat:has(> .pm-side:empty) .pm-field { grid-column: 1 / -1; }
-  /* Sideways, the Free-for-All seats keep a slim row above the hand instead of disappearing (mobile audit modes-2). */
+  /* Sideways, the Free-for-All seats keep a slim row above the opponent's strip (mobile audit modes-2). */
   .phone-mat .pm-ring .ffa-ring { margin: 2px 0; padding: 2px 4px; border: 0; box-shadow: none; }
   .phone-mat .pm-ring .ffa-ring-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .phone-mat .pm-ring .ffa-seat { width: 120px; min-width: 120px; min-height: 44px; }
   .phone-mat .pm-ring .ffa-seat img { width: 28px; height: 28px; }
   .phone-mat .pm-top { padding-block: 0; }
-  .phone-mat .pm-dock-status { display: none; }
-  /* The action row gives its height to the hand: who moves and what, on one line (the round is in the top bar); the
-     active fighter's status is in their strip, so the bench card drops it. */
-  .phone-mat .pm-dock { gap: 4px; min-height: 100px; padding-top: 5px; } /* steady between turns, as upright (W1-01) */
-  .phone-mat .pm-dock:has(.pm-lineup) { min-height: 148px; }
-  .phone-mat .pm-decision { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 6px; }
-  .phone-mat .pm-decision > :not(.pm-decision-owner, b) { grid-column: 1 / -1; }
-  .phone-mat .pm-decision-owner small, .phone-mat .pm-lineup li.is-active .pm-lineup-status { display: none; }
-  .phone-mat .pm-stand { --pm-stand-w: min(20vw, 136px); bottom: 6px; }
-  .phone-mat .pm-stand-preview { display: none; }
+  /* The round is in the top bar; the active fighter's status is in their strip, so the bench card drops it. */
+  .phone-mat :is(.pm-dock-status, .pm-decision-owner small, .pm-lineup li.is-active .pm-lineup-status) { display: none; }
+  /* The stood card is capped by the screen's height too: ~200px go to the top bar, its pager, its hint and a margin, so
+     its top never runs above the top bar (it reached y −87 at 740×360). */
+  .phone-mat .pm-stand { --pm-stand-w: min(20vw, 136px, calc((100dvh - 200px) / 1.4)); bottom: 6px; }
   /* Sideways the strip is wide and the arena short: Focus and Combos stand beside every row but the name. */
 }
 
@@ -490,9 +498,12 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-dock--auto { gap: 0; padding-top: 10px; }
 .phone-mat .pm-dock--auto .auto-bar { color: var(--pm-dock-ink); }
 .phone-mat .pm-dock--auto .auto-tape { display: grid; justify-content: stretch; gap: 3px; margin-inline: -4px; letter-spacing: .06em; }
+/* Sideways the bar fills the action column: the tape at its top, Take over and the speeds at its foot, under the thumb. */
 @media (orientation: landscape) and (max-height: 520px) {
-  .phone-mat .pm-dock--auto .auto-bar { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "tape tape" "take tools"; }
-  .phone-mat .pm-dock--auto .auto-skip { flex: 0 0 auto; }
+  .phone-mat .pm-dock--auto .auto-bar { flex: 1 1 auto; grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-areas: "tape" "." "take" "tools"; }
+  .phone-mat .pm-dock--auto .auto-tape { letter-spacing: .04em; }
+  .phone-mat .pm-dock--auto .auto-tools { flex-wrap: wrap; }
+  .phone-mat .pm-dock--auto .auto-skip { flex: 1 0 100%; }
 }
 /* The mat's buttons inherit its font; Auto's controls keep their own type. */
 .phone-mat .auto-button { font: 800 13px/1 var(--pf-label); }
@@ -652,9 +663,6 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .pm-stat-glossary__effects { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 0; padding: 0; list-style: none; }
 .pm-stat-glossary__effects li { padding: 2px 8px; color: var(--pf-ink); background: var(--pf-brass-soft); border-radius: 999px; font-size: 12px; font-weight: 800; }
 .pm-stat-glossary__combos { min-height: 44px; margin: 0 12px calc(12px + env(safe-area-inset-bottom)); }
-/* Sideways the dock is a ~390px column: two answers (Guard / Take the hit) share it equally, so the one with a cost line
-   reads in two or three lines instead of being squeezed to ~84px and cut (W1-02, 844×390). */
-@media (orientation: landscape) and (max-height: 520px) { .phone-mat .pm-dock-buttons > :is(.pm-dock-primary, .pm-dock-secondary) { flex: 1 1 0; } }
 /* Upright phones (W2-14): the card stands low so the opponent's strip and ring stay in sight; its numbers ride in the hint. */
 @media (orientation: portrait) { .phone-mat .pm-stand { bottom: 8px; } .phone-mat .pm-stand-why { display: block; } }
 @media (orientation: portrait) and (prefers-reduced-motion: no-preference) { :root:not([data-motion="reduced"]) .phone-mat .pm-hp-ghost { animation: pm-ghost-breathe 1.2s ease-in-out infinite; } }

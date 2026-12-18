@@ -81,7 +81,7 @@ function RefineCompare({ entry, refined }: { entry: RefinableCard; refined: bool
   const before = entry.stat;
   const after = before + entry.option.amount;
   const cost = Number(entry.card.fpCost) || 0;
-  return <div className="workshop-compare" aria-label={`${entry.option.stat} ${before} to ${after}; cost to buy ${cost} stays, paid once with a Gold Star`}>
+  return <div className="workshop-compare" role="img" aria-label={`${entry.option.stat} ${before} to ${after}; cost to buy ${cost} stays, paid once with a Gold Star`}>
     <div className="workshop-tile"><small>{entry.option.stat}</small><b>{before} <span aria-hidden="true">→</span> {after}</b></div>
     <div className="workshop-tile"><small>Cost to buy</small><b>{cost} <span aria-hidden="true">→</span> {cost}</b><small>{refined ? "Paid once, with a Gold Star" : "A Gold Star pays, once"}</small></div>
   </div>;
