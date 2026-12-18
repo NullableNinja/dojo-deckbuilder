@@ -6,7 +6,11 @@
 @layer components {
   .pack-ceremony-backdrop { position: fixed; inset: 0; z-index: 14000; display: grid; place-items: center; padding: 16px; background: var(--pf-scrim); backdrop-filter: blur(8px); }
   .pack-ceremony { position: relative; width: min(980px, 100%); max-height: calc(100dvh - 32px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; border: 1px solid var(--pf-line-strong); border-top: 6px solid var(--pf-action); border-radius: 6px; color: var(--pf-ink); background: radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--pf-brass) 16%, transparent), transparent 62%), var(--pf-surface-raised); box-shadow: 10px 12px 0 var(--pf-stage-edge), var(--pf-shadow-lifted); }
-  .pack-ceremony-head { padding: 20px 26px 4px; text-align: center; }
+  .pack-ceremony-head { position: relative; padding: 20px 56px 4px; text-align: center; }
+  /* Leaving early: a 44px × in the head, out of the thumb zone (W1-20). Its label says the cards are already safe. */
+  .pack-ceremony-close { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; display: grid; place-items: center; border: 1.5px solid var(--pf-line-strong); border-radius: 50%; color: var(--pf-ink); background: var(--pf-surface); font: 400 26px/1 var(--pf-sans); cursor: pointer; }
+  .pack-ceremony-close:hover { border-color: var(--pf-action); }
+  .pack-ceremony-close:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
   .pack-ceremony-head .eyebrow { margin-bottom: 4px; }
   .pack-ceremony-head h2 { margin: 0; font: 400 clamp(28px, 4vw, 44px)/1 var(--pf-display); text-transform: uppercase; }
   .pack-ceremony-head p { margin: 6px 0 0; color: var(--pf-ink-soft); font-size: 15px; }
@@ -19,7 +23,6 @@
   .pack-bag-button:focus-visible { outline: none; }
   .pack-bag-button:focus-visible .paper-bag { outline: 4px solid var(--pf-focus); outline-offset: 8px; }
   .pack-sealed-hint { color: var(--pf-ink-soft); font: 700 12px/1.2 var(--pf-label); letter-spacing: .14em; text-transform: uppercase; }
-  .pack-sealed-hint::after { content: " ↓"; color: var(--pf-action); }
 
   /* Beat 2-4: the row of cards, face down, flipped one by one. */
   .pack-row { position: relative; z-index: 1; width: 100%; display: grid; grid-template-columns: repeat(var(--count, 5), minmax(0, 168px)); justify-content: center; gap: 14px; margin: 0; padding: 0; list-style: none; perspective: 1200px; }
@@ -78,7 +81,7 @@
     /* Clear of the notch and home bar in the installed app (mobile audit collection-7). */
     .pack-ceremony-backdrop { padding: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
     .pack-ceremony { max-height: calc(100dvh - 16px); }
-    .pack-ceremony-head { padding: 16px 16px 2px; }
+    .pack-ceremony-head { padding: 16px 52px 2px; }
     .pack-ceremony-stage { padding: 12px 12px 14px; gap: 12px; }
     .pack-spotlight { display: grid; }
     .pack-row, .pack-ceremony.is-summary .pack-row { grid-template-columns: repeat(var(--count, 5), minmax(0, 60px)); gap: 6px; }
@@ -91,7 +94,9 @@
     /* The tag hangs under its 60px card without widening it: two whole words, never broken mid-word. */
     .pack-row { padding-bottom: 26px; }
     .pack-card-tag { position: absolute; top: calc(100% + 4px); left: 50%; width: max-content; max-width: 74px; padding: 2px 3px; font-size: 8px; letter-spacing: .02em; line-height: 1.1; white-space: normal; text-align: center; transform: translateX(-50%); }
-    .pack-card-new, .pack-card-foil-badge { display: none; }
+    /* "New" is the whole pack, so it steps aside on a 60px card; a foil pull keeps its badge (W1-20). */
+    .pack-card-new { display: none; }
+    .pack-card-foil-badge { font-size: 9px; padding: 1px 4px; }
     .pack-card-back b { font-size: 10px; }
     .pack-card-back small { display: none; }
     .pack-ceremony-actions { padding: 12px 14px 14px; }
@@ -122,7 +127,6 @@
   :root:not([data-motion="reduced"]) .pack-ceremony:not(.is-still) .pack-card.is-foil .pack-card-foil,
   :root:not([data-motion="reduced"]) .pack-ceremony:not(.is-still) .pack-spotlight.is-foil .pack-card-foil { animation: pf-foil-shimmer .9s ease-out 1; }
   :root:not([data-motion="reduced"]) .pack-ceremony:not(.is-still) .pack-spotlight { animation: pf-spot-in .3s ease-out; }
-  :root:not([data-motion="reduced"]) .pack-ceremony:not(.is-still) .pack-sealed-hint::after { display: inline-block; animation: pf-pack-hint 1.2s ease-in-out infinite; }
 }
 @keyframes pf-ceremony-in { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes pf-bag-drop { from { opacity: 0; transform: translateY(-60px) rotate(-6deg); } 70% { transform: translateY(4px) rotate(1deg); } }
@@ -133,4 +137,3 @@
 @keyframes pf-foil-shimmer { from { filter: brightness(1.6) saturate(1.4); } to { filter: none; } }
 @keyframes pf-spot-in { from { opacity: 0; transform: scale(.92); } }
 @keyframes pf-pack-burst { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.2) rotate(0deg); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.1) rotate(40deg); } }
-@keyframes pf-pack-hint { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }

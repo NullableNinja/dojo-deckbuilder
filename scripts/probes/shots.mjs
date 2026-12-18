@@ -40,7 +40,7 @@
 // Exits 1 when a route fails to load, a theme does not apply or a page throws; sideways scroll is listed as a warning.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { loadPlaywright, serveDist, veteranSave } from "../measure/perf-audit.mjs";
+import { loadPlaywright, saveEntries, serveDist, veteranSave } from "../measure/perf-audit.mjs";
 
 /** The definition of done's sizes (owner brief, Dec 17): 360x800, 390x844, 412x915, a landscape phone, a tablet, a desktop. */
 export const SIZES = [
@@ -251,7 +251,7 @@ async function shoot(browser, origin, { route, size, theme, save, saved, opts })
     await context.addInitScript(SEEDED_RANDOM, opts.seed);
     await context.clock.setFixedTime(new Date(opts.date));
   }
-  const records = [REPRINT_NOTE_READ, ...(saved ? [saved] : [])];
+  const records = [REPRINT_NOTE_READ, ...saveEntries(saved)];
   await context.addInitScript((entries) => { try { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); } catch (error) { console.warn("shots: storage blocked, the shot shows a new player", error); } }, records);
   const page = await context.newPage();
   const requestsDone = trackRequests(page);

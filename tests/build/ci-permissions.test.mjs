@@ -55,3 +55,13 @@ test("only a successful Pages deployment can automatically dispatch the read-onl
   assert.match(benchmark, /gh run download "\$SOURCE_RUN" .* --name github-pages/);
   assert.match(benchmark, /build=\$\(node -p 'require\(process\.argv\[1\]\)\.build' "\$RUNNER_TEMP\/mobile-dist\/build\.json"\)/);
 });
+
+test("the shell check runs in CI as its own job, reading only, and does not yet block the deploy", () => {
+  const { text } = workflows.find(({ name }) => name === "deploy-pages.yml");
+  const job = jobBlock(text, "shell-check");
+  assert.match(job, /npm run shell:check/);
+  assert.match(job, /playwright install --with-deps chromium/);
+  assert.doesNotMatch(job, /:\s*write/);
+  // Non-blocking until it has three green runs on main (the lead, Dec 18); then add it to deploy's needs.
+  assert.doesNotMatch(jobBlock(text, "deploy"), /shell-check/);
+});

@@ -27,11 +27,13 @@ test("Home's lead (wide and phone) prefers the carried name over the catalog's f
 
 test("a waiting match is Home's one next action: Orientation Day steps aside until it is filed", () => {
   const shell = read("app/shell/companion-app.tsx");
-  assert.match(shell, /const orientationBand = !oriented && hero\.kind !== "match" && <section/);
+  assert.match(shell, /const orientationBand = !oriented && !compact && hero\.kind !== "match" && <section/);
+  assert.match(shell, /orientation=\{!oriented && hero\.kind !== "match" \? \{ onStart: launchOrientation, onSkip: dismissOrientation \} : undefined\}/, "the phone's lead, too");
 });
 
 test("a career with Merit or a filed result is never offered the first-match tour", () => {
-  const tours = read("app/learn/tour/guided-tours.tsx");
-  assert.match(tours, /return \(state\?\.merit \?\? 0\) > 0 \|\| \(state\?\.receipts\?\.length \?\? 0\) > 0;/);
-  assert.match(tours, /export const firstMatchOfferDue = \(\) => !tourEntry\(FIRST_MATCH_TOUR\.id\) && !orientationStatus\(\)\.completed && !careerHasFiled\(\);/);
+  const launch = read("app/learn/orientation-launch.ts");
+  assert.match(launch, /return \(state\?\.merit \?\? 0\) > 0 \|\| \(state\?\.receipts\?\.length \?\? 0\) > 0;/);
+  assert.match(launch, /export const needsOrientation = \(\) => !orientationStatus\(\)\.completed && !careerHasFiled\(\);/);
+  assert.match(read("app/learn/tour/guided-tours.tsx"), /export const firstMatchOfferDue = \(\) => !tourEntry\(FIRST_MATCH_TOUR\.id\) && needsOrientation\(\);/);
 });

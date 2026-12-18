@@ -22,6 +22,8 @@ import { createRequire } from "node:module";
 import { createServer } from "node:net";
 import { veteranRecords } from "../lib/phone-budget-veteran.mjs";
 
+import { openTab } from "../lib/open-tab.mjs";
+
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const args = process.argv.slice(2);
@@ -133,11 +135,9 @@ try {
       const base = { route: hash, kind, width, height, theme, profile };
       if (!tabs.length) { rows.push({ ...base, tab: null, ...(await page.evaluate(measure)) }); continue; }
       for (let index = 0; index < tabs.length; index += 1) {
-        // A page that swaps its tab bar for a select on phones (the Field Manual's "Reference folder") hides the bar;
-        // its tabs still route, so press the hidden tab the way the select would turn the folder.
-        const tab = page.locator(".view-stage .page-tabs-shell:not(.page-tabpanel *) > .page-tabs-bar [role=tab]").nth(index);
-        if (await tab.isVisible()) await tab.click();
-        else await tab.evaluate((element) => element.click());
+        // The tab a player can reach: pressed when the bar shows, else chosen in the folder select a page shows on
+        // phones instead (the Field Manual's "Reference folder"); it must then be the open tab (scripts/lib/open-tab.mjs).
+        await openTab(page, index, tabs[index]);
         await holdStill(page, 400);
         rows.push({ ...base, tab: tabs[index], ...(await page.evaluate(measure)) });
       }
@@ -187,3 +187,6 @@ mkdirSync("reports", { recursive: true });
 writeFileSync("reports/phone-budget.json", JSON.stringify({ measuredAt: new Date().toISOString(), budgets: BUDGETS, hardCap: HARD_CAP, lines: [...lines.values()], rows, errors }, null, 2));
 console.log(`\n${over.length} over budget. Full report: reports/phone-budget.json`);
 if (strict && over.length) process.exitCode = 1;
+// Over budget is a report (fails only with --strict); a page the walk could not measure is a failure of the walk itself.
+const unmeasured = [...new Set(errors)].filter((error) => error.includes("not measured"));
+if (unmeasured.length) { console.log(`\n${unmeasured.length} page${unmeasured.length === 1 ? "" : "s"} not measured.`); process.exitCode = 1; }

@@ -1,0 +1,9 @@
+# Decisions: W2-21, Personnel on phones and tablets
+
+| # | Topic | Decision | Who | Status |
+| --- | --- | --- | --- | --- |
+| W2-21-1 | Phone tiles: a "won/3" chapter pip | Under 600px the long chapter label ("No chapters filed") was hidden; a compact pip shows the count instead: dashed and muted at 0/3, the action colour when all three are won. Shown at 0/3 too, so every tile has the same shape. Reason: progress at a glance without opening each file. | Claude (sprites lane) | Done |
+| W2-21-2 | "Link the Seals tab's closest to a seal" means a link to it from Your files | The Seals tab already lists the closest files and each one opens its file. What was missing is a way there from the drawer. A text link under the finder ("Closest to a seal: <fighter> · <seal> ›", 44px) turns to Seals, brings the list into view (no smooth scroll with reduced motion) and focuses its heading. It is hidden while searching and when nothing is in progress. | Claude (sprites lane) | Done |
+| W2-21-3 | Wrap grid from 700px, Personnel only | Between 700 and 860px the drawer wraps into a grid of 168px folders instead of one sideways row of 41; the shared roster strip still wraps from 861px for every other page. | Claude (sprites lane) | Done |
+| W2-21-4 | "Remove the tablet hero and tab stretch" fixed at the cause | `.personnel-page` is a grid inside a min-height page shell, so on a tall viewport its auto rows grew to fill it: the hero went to 388px for 218px of content and the tab strip to 116px. `align-content: start` stops it (hero 260px, strip 52px at 820x1180). The hero itself stays: it holds the title and the tally. | Claude (sprites lane) | Done |
+| W2-21-5 | One source for "closest to a seal" | `closestToSeal()` moved into `app/career/personnel.ts` (pure, tested); the Seals list and the new link both use it. | Claude (sprites lane) | Done |
