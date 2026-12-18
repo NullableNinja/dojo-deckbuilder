@@ -7,6 +7,7 @@ import { creditPaidTimeOff, readPaidTimeOff, spendPaidTimeOff } from "./paid-tim
 import { firstWinBonusDay, streakWithWinDays } from "./career-schema.mjs";
 import { earnGate, ideaPay, ideaRule, stakeBonus } from "./earn-rules.mjs";
 import { effortAttendance, effortParts } from "./effort.mjs";
+import { watchedSourceWeight } from "./watched-source.mjs";
 import { STUB, TICKET, addWallet, alreadyPaid, creditMerit, tally, unwatchedParts, wholeMerit } from "./wallet.mjs";
 
 /** `total` split over `weights` in proportion, in whole numbers that add up to it (largest remainder, ties to the earlier). */
@@ -186,15 +187,16 @@ export function watchedTurnsWeight(e, watched, speeds) {
  * what the Timesheet paid of that part counts at the source's weight, the attended rest at the hand and watched
  * weights in the proportion of `shares`. A line never counts more than it paid.
  */
-export function countLines(e, lines, before, parts, shares, source) {
+export function countLines(e, lines, before, parts, shares, source, sourceWeight = null) {
   const { clearanceWeight, watchedWeightAt } = e;
+  const unattendedWeight = sourceWeight ?? clearanceWeight(source);
   const attendedShares = shares.hand + shares.watched;
   const watchedWeight = shares.watchedWeight ?? watchedWeightAt(1);
   const attendedWeight = attendedShares > 0 ? (shares.hand * clearanceWeight("hand") + shares.watched * watchedWeight) / attendedShares : clearanceWeight("hand");
   lines.forEach((line, index) => {
     const unattendedPaid = Math.max(0, parts[index] - (before[index] - line.merit));
     const attended = Math.max(0, line.merit - unattendedPaid);
-    line.counted = Math.min(line.merit, wholeMerit(attended * attendedWeight + unattendedPaid * clearanceWeight(source)));
+    line.counted = Math.min(line.merit, wholeMerit(attended * attendedWeight + unattendedPaid * unattendedWeight));
   });
 }
 
@@ -351,7 +353,7 @@ export function applyMatchResult(e, state, receipt) {
   // what was earned without the player still counts toward the level at its source's weight (countLines).
   const exempt = timesheetExempt(timesheetRules, receipt.event);
   const charged = exempt ? exemptLine(parts, source) : chargeLines(state, lines, parts, { day, source, unpaid: Boolean(unattended && receipt.timesheet?.unpaid) });
-  countLines(lines, before, parts, shares, source);
+  countLines(lines, before, parts, shares, source, watchedSourceWeight(e, unattended, receipt.timesheet?.speed));
   // Paid Time Off (engine/economy/paid-time-off.mjs): a match played by hand draws its bonus from the bank, scaled by the
   // share of turns played by hand. A match played wholly without its player never touches it.
   const pto = unattended ? null : paidTimeOffLine(state, lines, autoShare);
@@ -395,7 +397,7 @@ export function applyMatchResult(e, state, receipt) {
  * bonus for passing, and a first-pass bonus the first time a fighter passes (the caller knows the fighter's record).
  * Paid once per run id, like a match. The bouts themselves are paid as matches.
  */
-export function applyFieldTestRun(e, state, { runId, floorsCleared, passed, firstPassWithFighter = false, foughtShare = 1, day = null, at = null, timesheetSource = "ladder-auto", unpaid = false }) {
+export function applyFieldTestRun(e, state, { runId, floorsCleared, passed, firstPassWithFighter = false, foughtShare = 1, watchedShare = 0, day = null, at = null, timesheetSource = "ladder-auto", unpaid = false }) {
   const { chargeLines, countLines, earn, levelOf, settle, tableShare, unlockEverything, unlockedRoster } = e;
   const rules = earn.fieldTestRun;
   const level = levelOf(state);
@@ -404,16 +406,19 @@ export function applyFieldTestRun(e, state, { runId, floorsCleared, passed, firs
   const matchId = `field-run:${runId}`;
   if (!rules || alreadyPaid(state, matchId)) return none("already-paid");
   // The commendation scales with the bouts you fought yourself. The auto-battled share pays at the auto-battle
-  // table's rate and is charged to the Timesheet, so auto-played runs cannot farm Merit past it.
+  // table's rate: the part whose reels were watched to the end (`watchedShare`) like a watched reel (never charged,
+  // counted in full), the rest charged to the Timesheet, so auto-played runs cannot farm Merit past it.
   const fought = Math.min(1, Math.max(0, Number(foughtShare) || 0));
-  const autoRate = (1 - fought) * tableShare("auto-battle");
+  const watched = Math.min(1 - fought, Math.max(0, Number(watchedShare) || 0));
+  const autoRate = (1 - fought - watched) * tableShare("auto-battle");
+  const attendedRate = fought + watched * tableShare("auto-battle");
   const ticketsEarned = fought >= (rules.ticketsNeedFoughtShare ?? 0);
   const autoParts = [];
   const grant = (id, amounts, times) => {
     const base = (amounts.merit ?? 0) * times;
     const auto = wholeMerit(base * autoRate);
     autoParts.push(auto);
-    return { id, merit: wholeMerit(base * fought) + auto, tickets: ticketsEarned ? (amounts[TICKET] ?? 0) * times : 0, stubs: ticketsEarned ? (amounts[STUB] ?? 0) * times : 0, times };
+    return { id, merit: wholeMerit(base * attendedRate) + auto, tickets: ticketsEarned ? (amounts[TICKET] ?? 0) * times : 0, stubs: ticketsEarned ? (amounts[STUB] ?? 0) * times : 0, times };
   };
   const floors = Math.max(0, Math.floor(Number(floorsCleared) || 0));
   const lines = [

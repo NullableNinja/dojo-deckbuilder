@@ -393,9 +393,8 @@
       "bonus": 0.5
     },
     "jobBoard": {
-      "summary": "The Job Board: a contract you win pays its tier's fee once per contract per day, in steps of 50 (owner, Dec 17: Routine raised from 35; Standard 70 and Hazardous 110 moved to 100 and 150). With feeFollowsAuto the fee is one more line of the bout's own pay (the bout's autoPlay share, ticketsNeedSelfShare and Clearance weights apply; decision 268). Owner, Dec 17 (\"STOP PENALIZING AUTO\"): off, so the fee is paid in full however the bout was played (three contracts a day bound it). feeCountsByPlay: it counts toward the level by how the bout was played, by the minute like every other line, so contracts watched on Auto at 2x never out-level playing them once the fees rose to steps of 50. Every ten contracts fill a punch card, which pays punchCard once. The bout itself is paid as a match on top.",
-      "feeFollowsAuto": false,
-      "feeCountsByPlay": true,
+      "summary": "The Job Board: a contract you win pays its tier's fee once per contract per day, in steps of 50 (owner, Dec 17: Routine raised from 35; Standard 70 and Hazardous 110 moved to 100 and 150). With feeFollowsAuto the fee is one more line of the bout's own pay (the bout's autoPlay share, ticketsNeedSelfShare and Clearance weights apply; decision 268). On (lead review of PR #106, Dec 18): the fee follows the bout's control like every other line, and its unwatched part is charged to the Timesheet's unwatched room, so hand >= watched >= unwatched holds for contracts too. Every ten contracts fill a punch card, which pays punchCard once. The bout itself is paid as a match on top.",
+      "feeFollowsAuto": true,
       "fees": {
         "routine": {
           "merit": 50
@@ -513,7 +512,7 @@
         {
           "id": "rivalry",
           "enabled": false,
-          "summary": "Department Rivalry: K.O.s filed count toward your side, at most unitsPerDay a day; the winning side's stamp is cosmetic only, so it pays no currency. A K.O. from a match Auto played (fewer than half its turns by hand) counts at content/scoring.json \"knockout-filed\" autoWeight: half on Dec 13, full since the owner's Dec 17 \"STOP PENALIZING AUTO\" (the daily cap of 5 already bounds it).",
+          "summary": "Department Rivalry: K.O.s filed count toward your side, at most unitsPerDay a day; the winning side's stamp is cosmetic only, so it pays no currency. A K.O. from a match Auto played (fewer than half its turns by hand) counts at content/scoring.json \"knockout-filed\" autoWeight: half (owner, Dec 13; kept by the lead on Dec 18 after the owner's \"STOP PENALIZING AUTO\": cosmetic, and the Auto pacing study approved it).",
           "grants": {},
           "unitsPerDay": 5
         },

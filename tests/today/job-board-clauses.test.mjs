@@ -138,3 +138,13 @@ test("phone length: separate Job views keep today's list short and expanding ear
   assert.match(css, /\.jobs-fold \{[^}]*min-height: 44px;/, "a 44px touch target");
   assert.doesNotMatch(css, /green|#[0-9a-f]{3,6}\b/i, "tokens only, no green");
 });
+
+test("the clause's byHandOnly switch: on, only a bout fought by hand pays it; off, Auto's does too; never without the fee", async () => {
+  const { clausePays } = await import("../../app/today/job-settle.ts");
+  const base = { met: true, feePaid: true };
+  assert.equal(clausePays({ ...base, byHand: false, byHandOnly: true }), false, "byHandOnly: Auto's met clause pays nothing");
+  assert.equal(clausePays({ ...base, byHand: true, byHandOnly: true }), true);
+  assert.equal(clausePays({ ...base, byHand: false, byHandOnly: false }), true, "the shipped rule");
+  assert.equal(clausePays({ met: true, feePaid: false, byHand: true, byHandOnly: false }), false, "a rematch without the fee");
+  assert.equal(clausePays({ met: false, feePaid: true, byHand: true, byHandOnly: false }), false);
+});

@@ -75,6 +75,7 @@ type BoutRecord = {
     won: boolean;
     hpAfter: number;
     auto: boolean;
+    watched?: boolean;
     attempt?: number;
     opponentHpAfter?: number;
 };
@@ -352,12 +353,13 @@ export declare function boutSetup(run: FieldRun): {
  * Uniform, or ends the run. A grudge match is off the clock: a loss limps on at lossHpShare of Max HP (no Spare
  * Uniform spent, the run goes on).
  */
-export declare function recordBout(run: FieldRun, { stop, won, hpAfter, opponentId, auto, attempt: filedAttempt, opponentHpAfter }: {
+export declare function recordBout(run: FieldRun, { stop, won, hpAfter, opponentId, auto, watched, attempt: filedAttempt, opponentHpAfter }: {
     stop: number;
     won: boolean;
     hpAfter: number;
     opponentId: string;
     auto: boolean;
+    watched?: boolean;
     attempt?: number;
     opponentHpAfter?: number;
 }): FieldRun;

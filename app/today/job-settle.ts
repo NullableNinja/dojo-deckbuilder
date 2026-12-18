@@ -21,6 +21,9 @@ export type BonusFiling = { label: string; met: boolean; pay: Payroll | null; by
 export type Settled = { payroll: Payroll | null; punch: Payroll | null; fullBoard: Payroll | null; clearedBoard: boolean; punches: number; filledCard: number; trustedNow: boolean; bonus: BonusFiling | null; losses?: number };
 export const unsettled = (): Settled => ({ payroll: null, punch: null, fullBoard: null, clearedBoard: false, punches: 0, filledCard: 0, trustedNow: false, bonus: null });
 
+/** Whether a met clause pays: only with the fee, and only by hand when the rule says `byHandOnly`. */
+export const clausePays = ({ met, feePaid, byHand, byHandOnly }: { met: boolean; feePaid: boolean; byHand: boolean; byHandOnly: boolean }) => met && feePaid && (byHand || !byHandOnly);
+
 /**
  * Judge the contract's bonus clause over the bout. It pays (content/packs.json earnRules.ideas `job-board-bonus-clause`,
  * once per contract per posted day) only with the fee, so a rematch never earns it. With the rule's `byHandOnly`, only a
@@ -30,7 +33,7 @@ function judgeBonus(day: string, contract: Contract, record: BoutRecord | undefi
   const clause = bonusClauseOf(contract);
   if (!clause || !record) return null;
   const met = judgeClause(clause, record, record.seat).passed;
-  const pay = met && feePaid && (byHand || !BONUS_CLAUSE_BY_HAND_ONLY) ? payGrant(bonusClauseReceipt(day, contract.id), BONUS_CLAUSE_PAY) : null;
+  const pay = clausePays({ met, feePaid, byHand, byHandOnly: BONUS_CLAUSE_BY_HAND_ONLY }) ? payGrant(bonusClauseReceipt(day, contract.id), BONUS_CLAUSE_PAY) : null;
   return { label: clause.label, met, pay, byHand };
 }
 

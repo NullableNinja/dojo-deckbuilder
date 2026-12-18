@@ -241,24 +241,25 @@ export function withEventCard(e, state, catalogId) {
 }
 
 /**
- * Job Board (earnRules.jobBoard): a won contract's fee, once per day as `contract:<day>:<contractId>`. With
- * `jobBoard.feeFollowsAuto` it is a line of the bout's pay: its `control` sets Auto share, tickets and Clearance count
- * (decision 268). Off (owner, Dec 17: "STOP PENALIZING AUTO"), the fee is the contract's, paid and counted in full
- * however the bout was played: three contracts a day bound it, so Auto cannot farm it; with `feeCountsByPlay` it counts
- * toward the level by how the bout was played. `dispatched`: an old save's crew.
+ * Job Board (earnRules.jobBoard): a won contract's fee, once per day as `contract:<day>:<contractId>`, is a line of the
+ * bout's pay: its `control` sets the Auto share, tickets and Clearance count (decision 268), and the part Auto finished
+ * unwatched is charged to the Timesheet's "unwatched" room like every other line (lead review of PR #106). With
+ * `jobBoard.feeFollowsAuto` false the fee ignores control and pays in full. `dispatched`: an old save's crew.
  */
 export function applyJobBoard(e, state, { day, contractId, tier, control = null, dispatched = false, at = null }) {
-  const { autoPlayShare, controlShares, countLines, earn, grantOnce, noGrant } = e;
+  const { autoPlayShare, chargeLines, controlShares, countLines, earn, grantOnce, noGrant } = e;
   const fee = earn.jobBoard?.fees?.[tier];
   if (!fee) return noGrant(state, "no-fee");
-  // feeCountsByPlay: a fee paid in full still counts toward the level by how its bout was played (the Clearance weights,
-  // by the minute), so watching contracts on Auto at 2x never out-levels playing them (tests/career/clearance.test.mjs).
-  const autoShare = autoPlayShare(earn.jobBoard.feeFollowsAuto ? control : null);
-  const shares = controlShares(earn.jobBoard.feeFollowsAuto || !earn.jobBoard.feeCountsByPlay ? autoShare : autoPlayShare(control));
-  const cut = (count) => (autoShare.ticketsPaid ? count ?? 0 : 0);
+  const receiptId = `contract:${day}:${contractId}`;
+  // Checked before the charge, so a second filing never spends Timesheet room.
+  if (alreadyPaid(state, receiptId)) return noGrant(state, "already-paid");
+  const autoShare = autoPlayShare(earn.jobBoard.feeFollowsAuto ? control : null), shares = controlShares(autoShare), cut = (count) => (autoShare.ticketsPaid ? count ?? 0 : 0);
   const line = grantLine("contract-fee", { merit: wholeMerit((fee.merit ?? 0) * autoShare.rate), [TICKET]: cut(fee[TICKET]), [STUB]: cut(fee[STUB]) }, { tier, ...(dispatched ? { dispatched } : {}) });
-  countLines([line], [line.merit], unwatchedParts([line], shares), shares, "unwatched");
-  return grantOnce(state, { receiptId: `contract:${day}:${contractId}`, mode: "job-board", line, at });
+  const parts = unwatchedParts([line], shares), before = [line.merit];
+  const charged = chargeLines(state, [line], parts, { day, source: "unwatched" });
+  countLines([line], before, parts, shares, "unwatched");
+  const paid = grantOnce({ ...state, ...charged.fields }, { receiptId, mode: "job-board", line, at });
+  return charged.line && paid.payroll.eligible ? { ...paid, payroll: { ...paid.payroll, lines: [...paid.payroll.lines, charged.line] } } : paid;
 }
 
 /** A filled Job Board punch card (packs.json earnRules.jobBoard.punchCard) pays once, as `punch-card:<number>`. */

@@ -144,6 +144,22 @@ function Elsewhere({ specials, onReplays, onAll, onChoose }: { specials: Special
   </nav>;
 }
 
+/** The fighter's power, clipped to a line until "Full ability" opens it. */
+function FighterAbility({ power, powerOpen, onToggle }: { power: ReturnType<typeof fighterPowers>[number]; powerOpen: boolean; onToggle: () => void }) {
+  return <div className={`play-ticket-phone__ability${powerOpen ? " is-open" : ""}`}>
+          <small className="play-ticket-phone__power" id="play-phone-power">{power.name ? <b>{power.name}. </b> : null}{power.text}</small>
+          <button type="button" className="play-ticket-phone__info" aria-expanded={powerOpen} aria-controls="play-phone-power" onClick={onToggle}>{powerOpen ? "Hide full ability" : "Full ability"} <span aria-hidden="true">{powerOpen ? "▴" : "▾"}</span></button>
+        </div>;
+}
+
+/** One-tap picks of the fighters played lately. */
+function RecentFighters({ recent, selectedId, onPick }: { recent: Fighter[]; selectedId: string; onPick: (id: string) => void }) {
+  return <div className="play-ticket-phone__recent">
+        <span className="play-phone-label" id="play-phone-recent">Recent</span>
+        <ul aria-labelledby="play-phone-recent">{recent.map((fighter) => <li key={fighter.id}><button type="button" className="play-recent" onClick={() => onPick(fighter.id)} aria-label={`Pick ${fighter.name}`} aria-pressed={selectedId === fighter.id}><img src={fighterArt(fighter)} alt="" /><span>{firstName(fighter)}</span></button></li>)}</ul>
+      </div>;
+}
+
 export function PlayPhone(props: Props) {
   const { mode, onMode, tagMode, team, selected, startLabel, disabled, onLaunch } = props;
   const modes = useOpenModes(props.formats);
@@ -170,10 +186,7 @@ export function PlayPhone(props: Props) {
       <div className="play-ticket-phone__who">
         <span className="play-phone-label">{tagMode ? `Your team · ${team.length} of 3` : "Your fighter"}</span>
         <b className={`play-ticket-phone__name${tagMode ? " is-team" : ""}`} aria-live="polite">{tagMode ? (team.length ? teamNames : "Pick three") : firstName(selected)}</b>
-        {!tagMode && power && <div className={`play-ticket-phone__ability${powerOpen ? " is-open" : ""}`}>
-          <small className="play-ticket-phone__power" id="play-phone-power">{power.name ? <b>{power.name}. </b> : null}{power.text}</small>
-          <button type="button" className="play-ticket-phone__info" aria-expanded={powerOpen} aria-controls="play-phone-power" onClick={() => setPowerOpen(!powerOpen)}>{powerOpen ? "Hide full ability" : "Full ability"} <span aria-hidden="true">{powerOpen ? "▴" : "▾"}</span></button>
-        </div>}
+        {!tagMode && power && <FighterAbility power={power} powerOpen={powerOpen} onToggle={() => setPowerOpen(!powerOpen)} />}
         <div className="play-ticket-phone__actions">
           <button type="button" className="play-phone-row is-compact" onClick={() => setSheet("fighter")} aria-haspopup="dialog">
             <b>{tagMode ? (team.length ? "Change team" : "Pick team") : "Change fighter"}</b><span className="play-phone-row__go" aria-hidden="true">›</span>
@@ -181,10 +194,7 @@ export function PlayPhone(props: Props) {
           <button type="button" className="play-phone-roll" onClick={props.onRoll} aria-label={tagMode ? "Random team" : "Random fighter"} aria-keyshortcuts="R" title="Random (R)"><Die /><span>Random</span></button>
         </div>
       </div>
-      {recent.length > 0 && !tagMode && <div className="play-ticket-phone__recent">
-        <span className="play-phone-label" id="play-phone-recent">Recent</span>
-        <ul aria-labelledby="play-phone-recent">{recent.map((fighter) => <li key={fighter.id}><button type="button" className="play-recent" onClick={() => props.onPick(fighter.id)} aria-label={`Pick ${fighter.name}`} aria-pressed={selected.id === fighter.id}><img src={fighterArt(fighter)} alt="" /><span>{firstName(fighter)}</span></button></li>)}</ul>
-      </div>}
+      {recent.length > 0 && !tagMode && <RecentFighters recent={recent} selectedId={selected.id} onPick={props.onPick} />}
       <div className="play-ticket-phone__rows">
         {modes.length > 1
           ? <button type="button" className="play-phone-row" onClick={() => setSheet("game")} aria-haspopup="dialog"><span className="play-phone-label">Game</span><b>{current?.name}</b><span className="play-phone-row__change" aria-hidden="true">Change</span></button>
