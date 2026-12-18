@@ -1064,7 +1064,16 @@
           "type": "object",
           "properties": {
             "kind": {
-              "type": "string"
+              "enum": [
+                "collect",
+                "key",
+                "exact",
+                "deliver",
+                "escort",
+                "avoid",
+                "underRolls",
+                "hold"
+              ]
             },
             "count": {
               "type": "integer",
@@ -1072,6 +1081,22 @@
             },
             "label": {
               "type": "string"
+            },
+            "pickup": {
+              "type": "string",
+              "minLength": 1
+            },
+            "dropoff": {
+              "type": "string",
+              "minLength": 1
+            },
+            "allowed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "line": {
+              "type": "integer",
+              "minimum": 1
             },
             "reward": {
               "type": "array",

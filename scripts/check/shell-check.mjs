@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // The app shell in a real browser (docs/design/nav-shell/plan.md, M3+). Serves the built site with `vite preview`
 // and drives Chromium at 320, 390, 820 and 1440 wide, in light and in dark, through the shell's pages:
+//   - the top bar's breadcrumb names the tab the bar lights (W2-10);
 //   - exactly one bar tab carries aria-current, "page" on a tab's own page and "true" on a deeper page it owns
 //     (Play on #play lights Play, never the Ladder);
 //   - every shell control is at least 44 x 44 px;
@@ -37,7 +38,7 @@ const THEMES = ["light", "dark"];
 // and its desks (#daily, an old address of #today/daily) are filed in the Desk (the menu, lane 38).
 const PAGES = [
   ["#home", "Home", "page"], ["#play", "Play", "page"], ["#fieldtest", "Play", "true"], ["#campaigns", "Story", "page"],
-  ["#personnel", "Story", "true"], ["#learn", "Learn", "page"], ["#fundamentals", "Learn", "true"], ["#cards", null, null], ["#collection", null, null], ["#today", "Desk", "true"], ["#daily", "Desk", "true"],
+  ["#personnel", "Story", "true"], ["#learn", "Learn", "page"], ["#fundamentals", "Learn", "true"], ["#kata", "Learn", "true"], ["#quickstart", "Learn", "true"], ["#cards", null, null], ["#collection", null, null], ["#today", "Desk", "true"], ["#daily", "Desk", "true"],
   ["#rules", "Desk", "true"], ["#settings", null, null],
 ];
 
@@ -77,9 +78,12 @@ try {
           small: controls.filter((element) => { const box = element.getBoundingClientRect(); return Math.round(box.width) < 44 || Math.round(box.height) < 44; }).map((element) => `${element.className} ${Math.round(element.getBoundingClientRect().width)}x${Math.round(element.getBoundingClientRect().height)}`),
           current: [...document.querySelectorAll(".shell-bar .shell-tab[aria-current]")].map((element) => [element.querySelector("b")?.textContent.trim(), element.getAttribute("aria-current")]),
           sideways: document.documentElement.scrollWidth > window.innerWidth + 1,
+          crumb: document.querySelector(".shell-title small")?.textContent.trim() ?? null,
         };
       });
       const where = `${width} ${theme} ${hash}`;
+      // The breadcrumb names the tab the bar lights (design study W2-10), on every deeper page that lights one.
+      if (found.crumb !== null && found.current.length === 1 && found.crumb.toLowerCase() !== found.current[0][0].toLowerCase()) failures.push(`${where}: crumb "${found.crumb}" but the bar lights "${found.current[0][0]}"`);
       if (found.small.length) failures.push(`${where}: controls under 44px: ${found.small.join(", ")}`);
       if (found.sideways) failures.push(`${where}: scrolls sideways`);
       const expected = tab ? [[tab, current]] : [];
