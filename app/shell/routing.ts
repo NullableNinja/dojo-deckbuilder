@@ -137,33 +137,9 @@ export type SiteRoute =
   | { page: "review" };
 
 const SITE_PAGES = new Set<SitePage>([
-  "home",
-  "playtest",
-  "learn",
-  "quickstart",
-  "campaigns",
-  "story",
-  "rules",
-  "cards",
-  "manual",
-  "lab",
-  "settings",
-  "collection",
-  "cases",
-  "personnel",
-  "kata",
-  "fieldtest",
-  "forge",
-  "save",
-  "duel",
-  "replay",
-  "bulletin",
-  "search",
-  "daily",
-  "jobs",
-  "today",
-  "fundamentals",
-  "review",
+  "home", "playtest", "learn", "quickstart", "campaigns", "story", "rules", "cards", "manual", "lab", "settings",
+  "collection", "cases", "personnel", "kata", "fieldtest", "forge", "save", "duel", "replay", "bulletin", "search",
+  "daily", "jobs", "today", "fundamentals", "review",
 ]);
 
 const listeners = new Set<(route: SiteRoute) => void>();
