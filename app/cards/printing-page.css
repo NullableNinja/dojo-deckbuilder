@@ -84,7 +84,6 @@
 .sp-filter-sheet__body .sp-families { flex-wrap: wrap; }
 .sp-filter-sheet :is(button):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 .sp-filter-clear { justify-self: start; min-height: 44px; }
-.sp-filter-clear:disabled { opacity: .5; cursor: default; }
 /* No card matches: say so, with the way back. */
 .sp-empty { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0 20px; color: var(--pf-ink-soft); font-weight: 700; }
 .sp-empty .button { min-height: 44px; }

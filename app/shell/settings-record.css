@@ -35,7 +35,6 @@
   .career-record-code textarea { min-height: 88px; resize: vertical; border: 1px solid var(--pf-line-strong); border-radius: 3px; padding: 10px 12px; color: var(--pf-ink); background: var(--pf-surface); font: 13px/1.4 var(--pf-mono); word-break: break-all; }
   .career-record-code textarea:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
   .career-record-code .button { justify-self: start; min-height: 44px; }
-  .career-record-code .button:disabled { cursor: default; opacity: .55; transform: none; box-shadow: none; }
   .career-record-code small { color: var(--pf-muted); font-size: 12px; line-height: 1.45; }
 }
 
