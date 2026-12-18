@@ -109,6 +109,8 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   ...local("account", ["paper-fu-picture-v1"]),
   // The "Coffee break?" slip on Home (app/platform/support.ts): when this device first saw the profile, when the slip last showed.
   ...local("device", ["paper-fu-coffee-v1"]),
+  // The last pack whose reveal reached its summary (app/collection/pack-seen.ts): a newer one waits as "Your last pack".
+  ...local("device", ["paper-fu-pack-seen-v1"]),
   // The sign-in reminder's snooze (app/platform/signin-reminder.ts): how many times "Not now", until when, or "Don't ask again".
   ...local("setting", ["signin-reminder-v1"]),
   // The Card Forge builder's layout: the five steps one at a time, or all on one page (docs/card-forge-v6-plan.md).

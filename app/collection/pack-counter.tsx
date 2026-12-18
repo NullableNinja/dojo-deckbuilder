@@ -6,12 +6,13 @@
 // pack is filed before the opening plays (app/career/career.ts), so the ceremony can never lose it.
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { swipeDirection, turnPage } from "../ui/pager-swipe";
-import { careerStore, economy, TICKET, type CareerState, type SeriesStatus } from "../career/career";
+import { careerStore, economy, TICKET, type CareerState, type PackRecord, type SeriesStatus } from "../career/career";
 import { plural } from "../career/career-labels";
 import { cardName, collectionSeriesName, entryFor, imageFor, libraryRoute, seriesKeys, useCollectionFaces, CollectionCardArt } from "./collection-shelf";
 import { LostAndFound } from "./lost-and-found";
 import { PackCeremony } from "./pack-ceremony";
-import { packReveal, type PackReveal } from "./pack-reveal";
+import { openedFromPack, packSeenRecord, revealOfOpening, unrevealedPack, type OpenedPack } from "./pack-seen";
+import { LastPackStrip } from "./last-pack-strip";
 import { PaperBag } from "./paper-bag";
 import { usePaperToast } from "../ui/paper-toast-context";
 import { navigate, replaceRoute, serializeRoute } from "../shell/routing";
@@ -27,7 +28,6 @@ const SERIES_KEY = saveKey("paper-fu-pack-counter-series");
 const PACK_ITEM = shop.items.find((item) => item.kind === TICKET);
 const SEGMENTS = 12;
 
-type Opened = PackReveal & { seriesId: string; keys: string[]; foils: string[]; serial: number };
 type CounterAction =
   | { kind: "open"; label: string; note: string }
   | { kind: "buy"; label: string; note: string }
@@ -98,7 +98,7 @@ function SeriesPicker({ series, chosen, onChoose }: { series: SeriesStatus[]; ch
 
 /** Opening a pack (buying one first when asked): the pack is filed, then its ceremony is shown; a refusal is a toast. */
 function usePackOpening() {
-  const [opened, setOpened] = useState<Opened | null>(null);
+  const [opened, setOpened] = useState<OpenedPack | null>(null);
   const toast = usePaperToast();
 
   function open(seriesId: string) {
@@ -109,7 +109,7 @@ function usePackOpening() {
       toast({ kind: "warning", eyebrow: "Pack Counter", title: "The pack stays sealed", message: result.error === "no-ticket" ? "You need a Booster Ticket." : "Try again in a moment.", duration: 3600 });
       return;
     }
-    setOpened({ ...packReveal(after, seriesId, result.cards, result.foils, claimedBefore), seriesId, keys: result.cards, foils: result.foils, serial: after.packSerial });
+    setOpened(revealOfOpening(after, seriesId, result.cards, result.foils, claimedBefore));
   }
 
   function buyAndOpen(seriesId: string) {
@@ -119,7 +119,9 @@ function usePackOpening() {
     open(seriesId);
   }
 
-  return { opened, open, buyAndOpen, close: () => setOpened(null) };
+  /** The last pack's reveal again, from the career's record: nothing is filed. */
+  const replay = (state: CareerState, pack: PackRecord) => setOpened(openedFromPack(state, pack));
+  return { opened, open, buyAndOpen, replay, close: () => setOpened(null) };
 }
 
 /** Where the chosen series sits among all of them, and a way to step: "‹ 2 / 9 ›", and a swipe on the bag. */
@@ -182,7 +184,10 @@ function CounterHero({ chosen, action, tickets, cash, onAct, steps }: { chosen: 
 export function PackCounter({ series, state, readOnly, seriesId }: { series: SeriesStatus[]; state: CareerState; readOnly: boolean; seriesId?: string }) {
   const [chosenId, setChosenId] = useState(readSeries);
   const [reviewingMissing, setReviewingMissing] = useState(false);
-  const { opened, open, buyAndOpen, close } = usePackOpening();
+  const { opened, open, buyAndOpen, replay, close } = usePackOpening();
+  const [seen, setSeen] = useState(() => packSeenRecord.read());
+  const markSeen = (serial: number) => { packSeenRecord.write(serial); setSeen(serial); };
+  const waiting = opened || readOnly ? null : unrevealedPack(state.packHistory, seen, Date.now());
   const faces = useCollectionFaces();
   // The pack that finishes a series disables the Open button, so closing hands focus to the chosen series instead.
   const counterRef = useRef<HTMLElement>(null);
@@ -206,6 +211,7 @@ export function PackCounter({ series, state, readOnly, seriesId }: { series: Ser
   const source = opened ? economy.boosters.find((pack) => pack.id === opened.seriesId) : null;
 
   return <section className="pack-counter" aria-labelledby="pack-counter-title" ref={counterRef}>
+    {waiting && <LastPackStrip pack={waiting} seriesName={collectionSeriesName(economy.boosters.find((pack) => pack.id === waiting.series)?.name ?? "")} onReveal={() => replay(state, waiting)} onNotNow={() => markSeen(waiting.serial)} />}
     <CounterHero chosen={chosen} action={action} tickets={tickets} cash={cash} onAct={act} steps={{ series, index: series.indexOf(chosen), onChoose: choose }} />
     <div className="pack-counter-next-actions">
       {remaining > 0 && <button type="button" className="button ghost" aria-haspopup="dialog" onClick={() => setReviewingMissing(true)}>{remaining} missing · View cards</button>}
@@ -225,7 +231,7 @@ export function PackCounter({ series, state, readOnly, seriesId }: { series: Ser
       imageUrlFor={(card) => imageFor(card.catalogId)}
       artFor={(card) => imageFor(card.catalogId)}
       faceFor={(card) => faces ? <CollectionCardArt cardKey={card.catalogId} faces={faces} size="md" /> : null}
-      onKeepGoing={() => open(opened.seriesId)} onDone={close}
+      onKeepGoing={() => open(opened.seriesId)} onDone={close} onSeen={() => markSeen(Math.max(seen, opened.serial))}
       returnFocus={() => counterRef.current?.querySelector<HTMLElement>(".pack-counter-open:not(:disabled), .pack-counter-picker [aria-checked=\"true\"]") ?? null} />}
   </section>;
 }
