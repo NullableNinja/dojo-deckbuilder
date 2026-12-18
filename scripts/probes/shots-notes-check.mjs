@@ -17,7 +17,7 @@ let failed = false;
 try {
   for (const count of [...new Set([2, notes])]) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    await page.goto(`${server.origin}/dojo-deckbuilder/#home`);
+    await page.goto(`${server.origin}${server.base}#home`);
     await page.waitForSelector(".shell-top");
     await page.waitForTimeout(1500);
     const titles = Array.from({ length: count }, (_, index) => `Shots check note ${index + 1}`);
