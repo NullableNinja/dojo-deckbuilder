@@ -3,7 +3,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { launchRefusal } from "../../app/play/launch-guard.ts";
-import { daySeed } from "../../app/today/daily-bout.ts";
+import { dailyChallenge } from "../../app/today/daily-challenge.ts";
+
+const dailySeed = (day) => dailyChallenge(day).seed;
 import { localDayNumber } from "../../app/today/local-day.ts";
 import { reviewFor, weekKey } from "../../app/today/quarterly-review.ts";
 import { economy } from "../../app/career/career.ts";
@@ -13,8 +15,8 @@ const newCareer = { status: "career", state: economy.migrateToOneCollection(econ
 
 test("the Daily Bout launches only as today's bout, with today's seed", () => {
   const today = localDayNumber();
-  assert.equal(launchRefusal({ seed: daySeed(today), event: { kind: "daily", day: today } }, open), null);
-  assert.equal(launchRefusal({ seed: daySeed(today - 3), event: { kind: "daily", day: today - 3 } }, open), "not-today");
+  assert.equal(launchRefusal({ seed: dailySeed(today), event: { kind: "daily", day: today } }, open), null);
+  assert.equal(launchRefusal({ seed: dailySeed(today - 3), event: { kind: "daily", day: today - 3 } }, open), "not-today");
   assert.equal(launchRefusal({ seed: 12345, event: { kind: "daily", day: today } }, open), "wrong-seed", "today's bout with another seed");
 });
 
@@ -33,12 +35,12 @@ test("an unknown kind is refused, and a mode sealed at this level is refused at 
 
 test("the mat starts a refused launch as an ordinary match: no paying event, no chosen seed", async () => {
   const { checkedLaunch } = await import("../../app/mat/mat-session.ts");
-  const forged = { fighterId: "F1", opponentId: "F2", seed: daySeed(localDayNumber() - 5), event: { kind: "daily", day: localDayNumber() - 5 }, difficulty: "certified" };
+  const forged = { fighterId: "F1", opponentId: "F2", seed: dailySeed(localDayNumber() - 5), event: { kind: "daily", day: localDayNumber() - 5 }, difficulty: "certified" };
   const checked = checkedLaunch(forged);
   assert.equal(checked.event, undefined);
   assert.equal(checked.seed, undefined);
   assert.equal(checked.fighterId, "F1");
-  const today = { ...forged, seed: daySeed(localDayNumber()), event: { kind: "daily", day: localDayNumber() } };
+  const today = { ...forged, seed: dailySeed(localDayNumber()), event: { kind: "daily", day: localDayNumber() } };
   assert.equal(checkedLaunch(today), today, "today's bout starts as launched");
   const plain = { fighterId: "F1", opponentId: "F2" };
   assert.equal(checkedLaunch(plain), plain);
