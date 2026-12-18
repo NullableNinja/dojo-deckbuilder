@@ -16,19 +16,21 @@ const widths = flag("--widths", "320,360,375,390,412,430,740,820,1024,1280,1440"
 const themes = flag("--themes", "light,dark").split(",");
 const HEIGHTS = { 740: 360, 820: 1180, 1024: 768, 1280: 800, 1440: 900 };
 
-/** Each group: where it lives, which save shows it, and the selector of the row whose children are the controls. */
+/** Each group: where it lives, which save shows it, the selector of the row whose children are the controls, and
+ *  (for controls that stack an icon, a name and a count) the element holding the name. */
 const GROUPS = [
   { name: "Home · Orientation Day", hash: "home", profile: "fresh", row: ".orientation-band-actions" },
   { name: "Play · first-match offer", hash: "play", profile: "fresh", row: ".tour-offer__actions" },
   { name: "Ladder · first-visit card", hash: "ladder", profile: "fresh", row: ".hero-card__actions" },
   { name: "Ladder · roster filters", hash: "ladder", profile: "fresh", row: ".field-roster-filter" },
   { name: "Duel · ways to play a friend", hash: "duel", profile: "veteran", row: ".friend-ways", phoneOnly: true },
+  { name: "Search · filter chips (4 groups)", hash: "search/strike", profile: "veteran", row: ".search-dashboard-filters", label: "b" },
 ];
 
 const SEED = { fresh: {}, veteran: veteranRecords() };
 
-/** Runs in the page: the layout of one row of controls. */
-function measureRow(selector) {
+/** Runs in the page: the layout of one row of controls (`label` picks the text inside a structured control). */
+function measureRow({ selector, label }) {
   const row = document.querySelector(selector);
   if (!row) return null;
   const controls = [...row.children].filter((child) => child.getBoundingClientRect().width > 0);
@@ -36,7 +38,7 @@ function measureRow(selector) {
   const style = getComputedStyle(row);
   const inner = rowBox.width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - parseFloat(style.borderLeftWidth) - parseFloat(style.borderRightWidth);
   const lineCount = (element) => { const range = document.createRange(); range.selectNodeContents(element); return new Set([...range.getClientRects()].filter((rect) => rect.width > 0).map((rect) => Math.round(rect.top))).size; };
-  return { inner, controls: controls.map((control) => { const box = control.getBoundingClientRect(); return { label: control.textContent.trim().slice(0, 32), top: Math.round(box.top), left: Math.round(box.left), width: box.width, height: box.height, lines: lineCount(control) }; }) };
+  return { inner, controls: controls.map((control) => { const box = control.getBoundingClientRect(); return { label: control.textContent.trim().slice(0, 32), top: Math.round(box.top), left: Math.round(box.left), width: box.width, height: box.height, lines: lineCount(label ? control.querySelector(label) ?? control : control) }; }) };
 }
 
 /** The problems with one measured row ([] when it is fine). */
@@ -73,7 +75,7 @@ for (const width of widths) for (const theme of themes) for (const profile of ["
     // A row that never appears is reported by rowProblems ("row not found"), not thrown.
     await page.waitForSelector(group.row, { timeout: 30000 }).then(() => true, () => false);
     await page.waitForTimeout(400);
-    const problems = rowProblems(await page.evaluate(measureRow, group.row));
+    const problems = rowProblems(await page.evaluate(measureRow, { selector: group.row, label: group.label }));
     if (problems.length) { failures += 1; console.log(`✗ ${group.name} @${width} ${theme}: ${problems.join("; ")}`); }
     else console.log(`✓ ${group.name} @${width} ${theme}`);
     await page.close();

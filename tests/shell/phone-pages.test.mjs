@@ -369,7 +369,7 @@ test("UX-17: the phone mat's strip gives the name its own row, HP one value, and
   assert.match(nameRow[1], /<b>\{title\}<\/b>/);
   assert.match(nameRow[1], /<button[^>]*className="pm-stat-glossary-trigger"[^>]*aria-haspopup="dialog"/);
   const shell = read("app/shell/companion-app.tsx");
-  assert.match(shell, /\(match && Boolean\(toast\.cosmetic\)\)/);
+  assert.match(read("app/shell/shell-busy.ts"), /Boolean\(toast\.cosmetic\) && \(!now\.home \|\| now\.match \|\| now\.cosmeticHeld\)/);
   assert.match(shell, /pushToast\(\{ kind: "note", cosmetic: true, eyebrow: "Card faces", title: "New card faces"/);
 });
 
