@@ -2,6 +2,10 @@
 // JSX text, string literals the app shows, content JSON, the web manifest, index.html or the store copy. Internal names
 // (storage keys such as paper-fu-career-v1, event names, CSS tokens, code comments) are not text a player sees, so the
 // scan reads strings only: TypeScript's own parser finds them, which keeps comments and identifiers out of it.
+//
+// Paper-Fu itself stays in the lore, by owner ruling (Dec 18, 2026, on #314): "Paper-Fu IS the name of the martial art
+// the Department officially recognizes." Those lines are listed one JSON path at a time in LORE below
+// (docs/decisions/gold-stars/paper-fu-sweep.md, GS-16).
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
