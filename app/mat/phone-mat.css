@@ -627,3 +627,6 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .pm-stat-glossary__effects { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 0; padding: 0; list-style: none; }
 .pm-stat-glossary__effects li { padding: 2px 8px; color: var(--pf-ink); background: var(--pf-brass-soft); border-radius: 999px; font-size: 12px; font-weight: 800; }
 .pm-stat-glossary__combos { min-height: 44px; margin: 0 12px calc(12px + env(safe-area-inset-bottom)); }
+/* Sideways the dock is a ~390px column: two answers (Guard / Take the hit) share it equally, so the one with a cost line
+   reads in two or three lines instead of being squeezed to ~84px and cut (W1-02, 844×390). */
+@media (orientation: landscape) and (max-height: 520px) { .phone-mat .pm-dock-buttons > :is(.pm-dock-primary, .pm-dock-secondary) { flex: 1 1 0; } }
