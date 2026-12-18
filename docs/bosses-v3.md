@@ -998,6 +998,25 @@ one paragraph, and their program becomes a single descriptive host procedure:
 
 ---
 
+## 16½. Design note: co-op Boss pressure (parked until co-op tables open)
+
+No player path deals a two-player Boss fight yet, so co-op is not a precondition for switching V3 on (lead, Dec 18).
+What the step-5 measurements showed, for whoever opens co-op tables:
+
+- **HP is not the lever.** Two teams of three (Certified Auto, 10 seeds per encounter) cleared every V3 stage 100% at
+  co-op HP 1.4×, 2×, 2.6× and 3.2× of solo; validation caps co-op HP at 400. Two teams deal about twice the damage a
+  round (a 147-HP Final fell in 8 rounds where the solo 105 HP took 11).
+- **A strike per player is the starting point.** A prototype that posts each strike step once per living player cut
+  Final clears to 63–83% at 2–3× HP, but Rivals and Minis stayed at 100%: most copies never posted, because each strike
+  reserves a card from the Boss's small signature Arsenal (a Rival's runs dry after two).
+- **Plan: an "echo".** In co-op each strike step's card is played once for real and, for each other living player, as a
+  temporary copy aimed at that player (one per player, never two at the same one); the copy leaves play after it
+  resolves and never enters the Boss's deck or discard. It scales with the number of seats, never with an ID, and keeps
+  each player's pressure what a solo player meets. Then tune co-op HP until each tier's 2-team clear rate is within 10
+  points of solo, with the sims in the PR.
+
+---
+
 ## 17. Proposal: raid boards (a future Quarterly Review)
 
 *Proposal only. Nothing here is built or scheduled.*
