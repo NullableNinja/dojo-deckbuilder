@@ -5,24 +5,23 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import notices from "../../content/audit-notices.json" with { type: "json" };
-import { AUDIT_RULES, onAudit, reportAudit, resetAudit } from "../../app/platform/internal-audit.ts";
+import { AUDIT_RULES, reportAudit, watchAudit } from "../../app/platform/internal-audit.ts";
 import { auditNoticeFor, auditToast } from "../../app/platform/audit-notice.ts";
 import { contractDayForged } from "../../app/result/match-kind-filers.ts";
 import { auditRuleForLaunch } from "../../app/play/launch-guard.ts";
 
 const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
 
-test.beforeEach(() => resetAudit());
+let heard = [];
+test.beforeEach(() => { heard = []; watchAudit((rule) => heard.push(rule)); });
 
 test("every rule has three variants of copy, and the copy names no rule the code does not know", () => {
   for (const rule of AUDIT_RULES) assert.deepEqual(notices.notices.filter((n) => n.id === rule).map((n) => n.variant).sort(), [1, 2, 3], rule);
   for (const notice of notices.notices) assert.ok(AUDIT_RULES.includes(notice.id), notice.id);
 });
 
-test("a report reaches the listener once a visit; one made before the shell listens waits for it", () => {
+test("each rule is shown once a visit", () => {
   reportAudit("audit-away-clock");
-  const heard = [];
-  onAudit((rule) => heard.push(rule));
   reportAudit("audit-away-clock");
   reportAudit("audit-seed-rebind");
   reportAudit("audit-seed-rebind");
@@ -79,9 +78,10 @@ test("every rule is reported by its guard, or listed as not wired yet", () => {
   assert.match(read("app/mat/mat-session.ts"), /reportAudit\(audit\)/, "the mat reports a refused launch");
 });
 
-test("the shell keeps the copy out of its first paint", () => {
-  const shell = read("app/shell/companion-app.tsx");
-  assert.match(shell, /import\("\.\.\/platform\/audit-notice\.ts"\)/);
-  assert.doesNotMatch(shell, /from "\.\.\/platform\/audit-notice/);
-  assert.doesNotMatch(read("app/platform/internal-audit.ts"), /^import .*audit-notices\.json/m);
+test("the copy stays out of Home's first paint and reaches the page through its toast event", () => {
+  const bus = read("app/platform/internal-audit.ts");
+  assert.match(bus, /import\("\.\/audit-notice\.ts"\)/, "loaded only when a notice shows");
+  assert.doesNotMatch(bus, /^import .*(audit-notice|audit-notices\.json)/m);
+  assert.match(bus, /new CustomEvent\(PAPER_FU_TOAST_EVENT/);
+  assert.match(read("app/shell/companion-app.tsx"), /addEventListener\(PAPER_FU_TOAST_EVENT/, "the shell shows what the event carries");
 });

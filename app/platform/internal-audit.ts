@@ -1,7 +1,10 @@
 // Internal Audit (content/audit-notices.json): when a guard sets something right that a save edit, a clock change or a
-// hand-made link tried, it reports the rule here and the shell shows that rule's humorous notice. A report changes
-// nothing: the guard has already refused or corrected the attempt, and a notice never grants or takes anything.
-// Tiny on purpose (Home's first paint); the notice copy loads only when one is shown (app/platform/audit-notice.ts).
+// hand-made link tried, it reports the rule here and the shell shows that rule's humorous notice through the page's
+// toast event (app/platform/paper-fu-events.ts). A report changes nothing: the guard has already refused or corrected
+// the attempt, and a notice never grants or takes anything. Tiny on purpose (Home's first paint): the notice copy loads
+// only when one is shown (app/platform/audit-notice.ts).
+import { PAPER_FU_TOAST_EVENT } from "./paper-fu-events.ts";
+import { softFailure } from "./soft-failure.ts";
 
 export const AUDIT_RULES = [
   "audit-clock-rollback", "audit-away-clock", "audit-contract-calendar", "audit-launch-paperwork", "audit-ledger-mismatch",
@@ -9,25 +12,24 @@ export const AUDIT_RULES = [
 ] as const;
 export type AuditRule = (typeof AUDIT_RULES)[number];
 
-type Listener = (rule: AuditRule) => void;
-const listeners = new Set<Listener>();
-const waiting: AuditRule[] = [];
+/** Shows a rule's notice: in the browser, its toast on the page's toast event once the copy has loaded. */
+function showNotice(rule: AuditRule) {
+  if (typeof window === "undefined") return;
+  void import("./audit-notice.ts").then(({ auditToast }) => {
+    const toast = auditToast(rule);
+    if (toast) window.dispatchEvent(new CustomEvent(PAPER_FU_TOAST_EVENT, { detail: toast }));
+  }).catch((error) => softFailure("audit-notice-load", error));
+}
+
+let show: (rule: AuditRule) => void = showNotice;
 const reported = new Set<AuditRule>();
 
-/** A guard caught `rule`. Each rule shows once a visit; reports before the shell listens wait for it. */
+/** A guard caught `rule`. Each rule shows once a visit. */
 export function reportAudit(rule: AuditRule) {
   if (reported.has(rule)) return;
   reported.add(rule);
-  if (listeners.size) for (const listener of listeners) listener(rule);
-  else waiting.push(rule);
+  show(rule);
 }
 
-/** Listen for reports (the shell); anything reported earlier this visit arrives at once. Returns the unsubscribe. */
-export function onAudit(listener: Listener) {
-  listeners.add(listener);
-  for (const rule of waiting.splice(0)) listener(rule);
-  return () => { listeners.delete(listener); };
-}
-
-/** Tests only: forget this visit's reports. */
-export function resetAudit() { reported.clear(); waiting.length = 0; listeners.clear(); }
+/** Tests only: forget this visit's reports and see what would be shown. */
+export function watchAudit(watcher: (rule: AuditRule) => void) { reported.clear(); show = watcher; }
