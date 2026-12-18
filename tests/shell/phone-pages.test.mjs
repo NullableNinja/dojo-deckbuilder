@@ -372,9 +372,9 @@ test("mobile-fix-23: the Fundamentals exam button is on the first screen on phon
 test("UX-17: the phone mat's strip gives the name its own row, HP one value, and cosmetic news waits out a match", () => {
   const css = read("app/mat/phone-mat.css");
   // Mobile-28 / W1-01: one row; the name sits outside the squeezed column, Stats is its own 44px cell, HP reads as one value.
-  assert.match(css, /grid-template-areas: "portrait name side stats" "portrait hp side stats" "meter meter meter meter" "roster roster roster roster";/);
+  assert.match(css, /grid-template-areas: "portrait name name side stats" "portrait hp hp-value side stats" "meter meter meter meter meter" "roster roster roster roster roster";/);
   const mat = read("app/mat/phone-mat.tsx");
-  assert.match(mat, /<strong>\{hpBarWords\(seat\.hp, seat\.maxHp, ghost\)\}<\/strong>/, "HP one value (a stood card's projection reads 25 → 24 while it stands, W2-14)");
+  assert.match(mat, /<strong className="pm-hp-value" aria-hidden="true">\{hpBarWords\(seat\.hp, seat\.maxHp, ghost\)\}<\/strong>/, "HP one value (a stood card's projection reads 25 → 24 while it stands, W2-14)");
   const nameRow = mat.match(/<p className="pm-hud-name" title=\{title\}>([\s\S]*?)<\/p>\s*<button type="button" className="pm-stat-glossary-trigger"[^>]*aria-haspopup="dialog"/);
   assert.ok(nameRow, "the name sits outside the squeezed column, with Stats in its own cell after it");
   assert.match(nameRow[1], /<b>\{title\}<\/b>/);
