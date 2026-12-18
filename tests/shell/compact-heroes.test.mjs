@@ -13,7 +13,13 @@ test("every hero's h1 stays in the page for screen readers but is not drawn on p
   for (const [file, title] of [["app/learn/kata-page.tsx", "Kata Problems"], ["app/learn/field-manual-page.tsx", "Field Manual"], ["app/shell/settings-page.tsx", "Settings"], ["app/cards/card-library.tsx", "Card Library"]]) {
     assert.ok(read(file).includes(`>${title}</h1>`), `${file} keeps its h1`);
   }
-  assert.match(read("app/ui/section-header.tsx"), /<h1>\{title\}<\/h1>/);
+  assert.match(read("app/ui/section-header.tsx"), /<h1>\{page && <span className="sr-only">\{page\}: <\/span>\}\{title\}<\/h1>/);
+});
+
+test("where a hero's title is a slogan, its h1 still names the page the shell bar names", () => {
+  assert.match(read("app/story/backstory-page.tsx"), /<SectionHeader page="Backstory"/);
+  assert.match(read("app/cards/card-library.tsx"), /<SectionHeader page="Card Library"/);
+  assert.match(read("app/shell/search-page.tsx"), /<h1 id="dojo-search-title"><span className="sr-only">Search: <\/span>Find it\. File it\. Fight about it\.<\/h1>/);
 });
 
 test("the intro is one line where it can be opened, and whole where it cannot", () => {
