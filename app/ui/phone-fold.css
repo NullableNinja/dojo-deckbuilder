@@ -1,0 +1,9 @@
+/* PhoneFold (phone-fold.tsx): a reference block folded on a phone. The summary keeps the block's heading readable and
+   is a 44px target in both themes; the body is the block itself, unchanged. */
+@layer components {
+  .phone-fold { margin-block: 10px; background: var(--pf-surface); border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); }
+  .phone-fold > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-height: 44px; padding: 11px 12px; color: var(--pf-ink); cursor: pointer; font: 800 14px/1.4 var(--pf-label); }
+  .phone-fold > summary small { color: var(--pf-muted); font: 700 12px/1.4 var(--pf-label); }
+  .phone-fold[open] > summary { border-bottom: 1px solid var(--pf-line); }
+  .phone-fold > .phone-fold-body { padding: 10px 12px 12px; }
+}
