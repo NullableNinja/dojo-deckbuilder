@@ -62,15 +62,13 @@ test("the away clock floored at the latest day earns no hours while the clock is
 });
 
 // Last in the file: it moves this process's remembered day forward for good.
-test("every default daily gate (local day, day number, ISO week, Card of the Day) reads the floor day", async () => {
+test("every default daily gate (local day, day number, ISO week) reads the floor day", async () => {
   const { localDayNumber, setDayFloor } = await import("../../app/today/local-day.ts");
   const { weekKey } = await import("../../app/today/quarterly-review.ts");
-  const { dayNumber } = await import("../../app/today/daily-card.ts");
   setDayFloor(() => "2099-06-17");
   assert.equal(localDay(), "2099-06-17");
   assert.equal(localDayNumber(), Math.round(Date.UTC(2099, 5, 17) / 86_400_000));
   assert.equal(weekKey(), "2099-W25");
-  assert.equal(dayNumber(), Math.floor(new Date(2099, 5, 17, 12).getTime() / 86_400_000));
   setDayFloor(() => null);
   assert.equal(localDay(), "2099-06-17", "this visit remembers the latest day it has seen");
 });

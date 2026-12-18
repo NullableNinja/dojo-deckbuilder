@@ -86,7 +86,8 @@ test("the runtime pack carries the Boss pieces that run, and modes.json is the r
 
 // ---- Boss Blitz on real cards only: the whole Arsenal runs, so the gate is open -------------------
 
-const realArsenal = runtimeData.cards.filter((card) => LADDER.arsenal.subtypes.includes(card.subtype)).map((card) => card.catalogId);
+/** The shared Arsenal: a later Boss rules revision's signature cards (`bossRevision`) are never shared. */
+const realArsenal = runtimeData.cards.filter((card) => LADDER.arsenal.subtypes.includes(card.subtype) && !card.bossRevision).map((card) => card.catalogId);
 
 test("the real Second Printing deals a whole Boss ladder: the full Arsenal, a Profile for every stage, every planned fight; the gate reports ready", () => {
   assert.equal(realArsenal.length, LADDER.arsenal.size, "the whole shared Arsenal runs");

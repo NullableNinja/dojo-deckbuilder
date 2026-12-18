@@ -2,7 +2,7 @@
 // The pack comes from the REAL pack opener (engine/economy/collection.mjs openBooster, run on a throwaway copy of the
 // career so nothing is spent or filed), seeded by the day plus a salt kept on this install, so two players never share
 // one answer key. The cards go face down in a shuffled tray and the player takes one blind; that card is filed through
-// the one outside-a-booster door (claimCard, the Card of the Day's). No new currency.
+// the one outside-a-booster door (claimCard). No new currency.
 //
 // Whether it is on is data: the `lost-and-found` rule in content/packs.json earnRules.ideas (read through the one
 // earn-rule reader, engine/economy/earn-rules.mjs). Off (`enabled: false`) shows nothing; on, `freeClaimsPerDay` (1)

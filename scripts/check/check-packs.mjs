@@ -218,7 +218,7 @@ function checkEarnRules(ctx, fail) {
 }
 
 /** Every Idea Lab idea named in F5 (docs/cleanup/pages-combo-ideas.md) has its one pay rule in earnRules.ideas. */
-const IDEA_RULES = ["hiring-round", "quota", "pay-grades", "escalate", "lost-and-found", "office-pool", "office-pool-one-wrong", "rivalry", "job-board-full-board", "job-board-punch-card", "job-board-bonus-clause", "directed-ladder-floor", "directed-ladder-pass", "directed-ladder-repeat"];
+const IDEA_RULES = ["hiring-round", "quota", "pay-grades", "escalate", "lost-and-found", "office-pool", "office-pool-one-wrong", "rivalry", "job-board-full-board", "job-board-punch-card", "job-board-bonus-clause", "daily-bout", "directed-ladder-floor", "directed-ladder-pass", "directed-ladder-repeat"];
 
 function checkIdeaRules(ctx, fail) {
   const { earnRules } = ctx.packs;
@@ -233,7 +233,7 @@ function checkIdeaRules(ctx, fail) {
     for (const [label, grants] of [["grants", rule.grants], ["cost", rule.cost]]) for (const id of Object.keys(grants ?? {})) if (!currencyIds.has(id)) fail(`${where} ${label} unknown currency "${id}"`);
     if (("afterFullPayShare" in rule) && !("fullPayPerDay" in rule)) fail(`${where} has afterFullPayShare but no fullPayPerDay`);
     if (("stakeCapMerit" in rule) !== ("stakeMultiplier" in rule)) fail(`${where} needs both stakeMultiplier and stakeCapMerit`);
-    if (!rule.grants && !rule.cost && !rule.stakeMultiplier) fail(`${where} pays, costs and stakes nothing: give it grants, cost or stakeMultiplier`);
+    if (!rule.grants && !rule.eventCard && !rule.cost && !rule.stakeMultiplier) fail(`${where} pays, costs and stakes nothing: give it grants, eventCard, cost or stakeMultiplier`);
   }
   checkMeasuredIdeaRules(ctx, rules, fail);
 }

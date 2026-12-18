@@ -16,6 +16,14 @@
   .manual-section-label { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 6px; color: var(--pf-ink); font: 700 14px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
   .manual-section-label small { color: var(--pf-muted); font: 700 12px/1 var(--pf-mono); letter-spacing: .04em; }
   .manual-topic { display: grid; }
+  /* A topic as a fold (phones): the whole label row is the 44px+ target, with a turn marker; the count stays beside it. */
+  .manual-topic.is-fold > summary { display: flex; align-items: center; gap: 8px; min-height: 48px; border-bottom: 1px solid var(--pf-line); cursor: pointer; list-style: none; }
+  .manual-topic.is-fold > summary::-webkit-details-marker { display: none; }
+  .manual-topic.is-fold > summary::before { content: "▸"; color: var(--pf-action-text); font-size: 14px; }
+  .manual-topic.is-fold[open] > summary::before { content: "▾"; }
+  .manual-topic.is-fold > summary > .manual-section-label { margin: 0; }
+  .manual-topic.is-fold > summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .manual-topic.is-fold[open] > :not(summary) { margin-top: 6px; }
 
   /* Chips: the index. Every chip is a 44px target; a draft entry's chip has a dashed edge (and says so to readers). */
   .manual-chips { display: flex; flex-wrap: wrap; gap: 5px; }

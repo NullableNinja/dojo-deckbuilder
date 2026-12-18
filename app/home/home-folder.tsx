@@ -15,7 +15,7 @@ export function HomeLowerFolder({ oriented, onBrowse, focusIncident }: { oriente
   const forgeHint = useForgeFiveHint();
   const tabs: PageTab<FolderTab>[] = [
     { id: "bulletin", label: "Bulletin", hint: bulletinHint() },
-    { id: "card", label: "Card of the day", hint: "New today" },
+    { id: "card", label: "Card of the day", hint: "Today's challenge" },
     ...(forgeShown ? [{ id: "forge" as const, label: "Forge Five", hint: forgeHint }] : []),
   ];
   const [chosen, choose] = usePageTab(tabs, "paper-fu-home-folder", focusIncident ? "bulletin" : undefined);

@@ -423,6 +423,7 @@
                   "enabled": { "type": "boolean" },
                   "summary": { "type": "string", "minLength": 1 },
                   "grants": { "$ref": "#/$defs/grants" },
+                  "eventCard": { "type": "boolean", "description": "The rule also grants the card its event names (the Daily Bout's card), or a foil of it when owned." },
                   "cost": { "$ref": "#/$defs/grants" },
                   "fullPayPerDay": { "type": "integer", "minimum": 0 },
                   "afterFullPayShare": { "type": "number", "minimum": 0, "maximum": 1 },

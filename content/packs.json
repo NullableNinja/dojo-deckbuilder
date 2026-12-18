@@ -550,6 +550,12 @@
           }
         },
         {
+          "id": "daily-bout",
+          "enabled": true,
+          "summary": "Daily Bout v2 (docs/design/daily-bout-v2.md): a bout that meets the day's challenge grants the day's card, or a foil of it when owned (eventCard), once per day as daily-bout:<day>. No currency: the bout's own Merit is its match pay.",
+          "eventCard": true
+        },
+        {
           "id": "job-board-bonus-clause",
           "enabled": true,
           "summary": "Job Board Phase 3: a contract's bonus clause (content/job-board.json, judged by engine/scoring.mjs) met on the bout that paid the fee pays this once per contract per posted day. A Ticket Stub, no Merit, so the Job Board stays at or below the Ladder's Merit an hour (scripts/measure/job-board-measure.mjs). byHandOnly: only a bout fought by hand earns it; owner, Dec 17 (\"STOP PENALIZING AUTO\"): off.",
