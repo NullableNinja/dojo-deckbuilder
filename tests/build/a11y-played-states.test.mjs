@@ -1,0 +1,37 @@
+// The axe probe audits the screens only play reaches (scripts/probes/a11y-states.mjs, A11Y-D18): #236 broke the Story
+// receipt in light mode and CI passed, because no route opens it. Each state's save must lead where it says: a Story run
+// that ends in the named outcome, and a finished match.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { PLAYED_STATES } from "../../scripts/probes/a11y-states.mjs";
+import { loadCatalog, loadPackage } from "../../scripts/lib/story-package-fs.mjs";
+import { indexPackage } from "../../engine/story/package.mjs";
+import { createChapterRun, replay } from "../../engine/story/chapter-run.mjs";
+import { SAGA_KEY } from "../../engine/story/saga.mjs";
+import { EngineSession } from "../../app/mat/engine-session.ts";
+
+const state = (key) => PLAYED_STATES.find((entry) => entry.key === key) ?? assert.fail(`no ${key} state`);
+
+test("the probe audits the Story receipt (won and lost), the arc-complete screen, the match result and the pack summary", () => {
+  assert.deepEqual(PLAYED_STATES.map((entry) => entry.key), ["story-receipt", "story-receipt-lost", "story-arc-complete", "match-result", "pack-summary"]);
+  assert.match(readFileSync(new URL("../../scripts/probes/a11y-axe.mjs", import.meta.url), "utf8"), /\[\.\.\.A11Y_ROUTES, \.\.\.EXTRA_STATES, \.\.\.PLAYED_STATES\]/);
+});
+
+test("each Story state's save replays to a chapter that ended as its receipt says, not yet filed", () => {
+  const env = { pkg: indexPackage(loadPackage("act-one-invoices")), catalog: loadCatalog() };
+  for (const [key, outcome] of [["story-receipt", "won"], ["story-receipt-lost", "lost"], ["story-arc-complete", "won"]]) {
+    const saga = JSON.parse(state(key).local()[SAGA_KEY]);
+    const { arcId, chapterId, seed, carry, actions } = saga.run;
+    assert.equal(replay(env, createChapterRun(env, { arcId, chapterId, seed, carry }), actions).status, outcome, key);
+    assert.deepEqual(saga.receipts, [], `${key}: unfiled, so the page files it and shows the receipt`);
+  }
+  assert.equal(env.pkg.arcs.get(JSON.parse(state("story-arc-complete").local()[SAGA_KEY]).run.arcId).chapters.length, 1, "a one-chapter arc, so the win completes it");
+});
+
+test("the match result opens from a finished match on the launch queue, won by the player's seat", () => {
+  const launch = JSON.parse(Object.values(state("match-result").session())[0]);
+  const session = EngineSession.restore(launch.restore) ?? assert.fail("the saved match restores");
+  assert.ok(session.over, "the match is over, so #play opens on its result");
+  assert.equal(session.game.winner, 0);
+});
