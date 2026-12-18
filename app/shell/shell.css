@@ -60,6 +60,8 @@
   .shell-title { min-width: 0; flex: 1; display: grid; line-height: 1.05; }
   .shell-title small { overflow: hidden; color: var(--pf-muted); font: 700 12px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; }
   .shell-title b { overflow: hidden; font: 400 21px/1.05 var(--pf-display); text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; }
+  /* A long one-word name ("Fundamentals") steps down a size on a narrow phone rather than lose its end (W2-10). */
+  @media (max-width: 420px) { .shell-title b[data-long] { font-size: 16px; letter-spacing: -.01em; } }
 
   /* The Field Agent badge: a clipped mini ID that says where the file lives, in words. */
   .agent-badge-wrap { position: relative; flex: none; }
