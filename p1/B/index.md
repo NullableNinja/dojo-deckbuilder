@@ -1,0 +1,28 @@
+# Screenshots
+
+24 shots: home; veteran and new save; phone-360 360x800, phone-390 390x844, phone-412 412x915, phone-landscape 844x390, tablet 820x1180, desktop 1440x900; light and dark; scale 2.
+
+- [home-veteran-phone-360-light.png](home-veteran-phone-360-light.png)
+- [home-veteran-phone-360-dark.png](home-veteran-phone-360-dark.png)
+- [home-veteran-phone-390-light.png](home-veteran-phone-390-light.png)
+- [home-veteran-phone-390-dark.png](home-veteran-phone-390-dark.png)
+- [home-veteran-phone-412-light.png](home-veteran-phone-412-light.png)
+- [home-veteran-phone-412-dark.png](home-veteran-phone-412-dark.png)
+- [home-veteran-phone-landscape-light.png](home-veteran-phone-landscape-light.png)
+- [home-veteran-phone-landscape-dark.png](home-veteran-phone-landscape-dark.png)
+- [home-veteran-tablet-light.png](home-veteran-tablet-light.png)
+- [home-veteran-tablet-dark.png](home-veteran-tablet-dark.png)
+- [home-veteran-desktop-light.png](home-veteran-desktop-light.png)
+- [home-veteran-desktop-dark.png](home-veteran-desktop-dark.png)
+- [home-new-phone-360-light.png](home-new-phone-360-light.png)
+- [home-new-phone-360-dark.png](home-new-phone-360-dark.png)
+- [home-new-phone-390-light.png](home-new-phone-390-light.png)
+- [home-new-phone-390-dark.png](home-new-phone-390-dark.png)
+- [home-new-phone-412-light.png](home-new-phone-412-light.png)
+- [home-new-phone-412-dark.png](home-new-phone-412-dark.png)
+- [home-new-phone-landscape-light.png](home-new-phone-landscape-light.png)
+- [home-new-phone-landscape-dark.png](home-new-phone-landscape-dark.png)
+- [home-new-tablet-light.png](home-new-tablet-light.png)
+- [home-new-tablet-dark.png](home-new-tablet-dark.png)
+- [home-new-desktop-light.png](home-new-desktop-light.png)
+- [home-new-desktop-dark.png](home-new-desktop-dark.png)
