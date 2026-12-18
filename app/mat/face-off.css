@@ -14,6 +14,7 @@
 .face-off-fighter--right .face-off-bubble { border-radius: 18px 18px 4px 18px; }
 .face-off-vs { align-self: center; color: var(--pf-action); font: 400 clamp(56px, 10vw, 120px)/1 var(--pf-display); text-shadow: 5px 5px 0 var(--pf-stage-edge); transform: rotate(-6deg); }
 .face-off-go { position: relative; grid-row: 3; }
+.face-off-go[aria-busy="true"] { opacity: .72; cursor: progress; }
 @media (prefers-reduced-motion: no-preference) {
   .face-off:not(.is-still) .face-off-fighter--left { animation: face-off-in-left .5s cubic-bezier(.2, .9, .3, 1.15) both; }
   .face-off:not(.is-still) .face-off-fighter--right { animation: face-off-in-right .5s .12s cubic-bezier(.2, .9, .3, 1.15) both; }

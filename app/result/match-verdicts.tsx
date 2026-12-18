@@ -1,55 +1,71 @@
-// The verdict under a special match's result certificate, by event kind (app/result/match-events.ts names the kinds).
-// Each entry turns the finished match into its event's own receipt: the Daily Bout's score, a Case File's verdict,
-// a Classic Story Mode chapter, a Corporate Ladder bout, the Quarterly Review's damage, a Job Board contract.
-import type { ReactNode } from "react";
+// A special match's verdict (app/result/verdicts-by-kind.tsx: the Daily Bout's score, a Case File, the Quarterly Review,
+// the Fundamentals exam, ...), loaded only for a special match, so an ordinary duel never downloads any of them
+// (docs/perf/mat-first-frame-plan.md, step 1). A verdict can file what it shows (the Quarterly Review's week, an exam),
+// so a special match does not start until the verdicts are here: useVerdictsGate holds the face-off's Fight, and the
+// mat waits on its loading card when a bout opens without one. A load that fails shows the lazy-retry notice.
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { matchIdFor } from "../career/career";
-import { editionOf } from "../play/editions";
-import { CaseVerdict } from "./case-verdict";
-import { DailyReceipt } from "../today/daily-bout-ui";
-import { ExamVerdict } from "./exam-verdict";
+import { softFailure } from "../platform/soft-failure";
+import { lazyWithRetry } from "../shell/lazy-with-retry";
 import type { EngineGame, SessionSetup } from "../mat/engine-session";
 import type { FiledMatch } from "./match-filing";
-import type { CaseFiling, ContractFiling, LadderFiling } from "./match-kind-filers";
-import { FieldTestVerdict } from "../ladder/ladder-verdict";
-import { knockoutHp } from "../career/spare-uniform";
-import { JobVerdict } from "../today/job-verdict";
-import { OrientationDiploma } from "../learn/orientation-diploma";
-import { QuarterlyVerdict } from "../today/quarterly-review-panel";
-import { ClassicChapterVerdict } from "../story/classic-chapter-verdict";
+
+type VerdictsModule = typeof import("./verdicts-by-kind");
+let pending: Promise<VerdictsModule> | null = null;
+let loaded: VerdictsModule | null = null;
+
+/** Fetches the verdicts once (a failed fetch may be tried again). */
+export function loadVerdicts(): Promise<VerdictsModule> {
+  return pending ??= import("./verdicts-by-kind").then((module) => (loaded = module), (error) => { pending = null; throw error; });
+}
+
+/** Rendered in place of a held mat after a failed fetch: it tries once more, and shows the lazy-retry notice if that fails too. */
+const VerdictsRetry = lazyWithRetry(() => loadVerdicts().then(() => ({ default: function Retried({ onReady }: { onReady: () => void }) { useEffect(onReady, [onReady]); return null; } })));
 
 /**
- * What a verdict knows: the finished game, its setup, the human seat, a stable id for this result, and what was filed
- * the moment the match ended (app/result/match-filing.ts), which the verdict shows instead of filing again.
+ * Whether a match of event `kind` may start: at once for an ordinary match (no kind), once the verdicts are loaded for a
+ * special one. `retry` is what to show instead of the mat after a failed fetch (null otherwise).
  */
-type Finished = { game: EngineGame; setup: SessionSetup; human: number; resultId: string; id: string; held: boolean; assisted: boolean; filed: FiledMatch | null };
-const VERDICTS: Record<string, (match: Finished) => ReactNode> = {
-  daily: ({ game, setup, assisted, filed }) => <DailyReceipt game={game} setup={setup} assisted={assisted} official={filed?.daily?.official} challenge={filed?.daily?.challenge} />,
-  orientation: ({ game, human }) => <OrientationDiploma won={game.winner === human} />,
-  case: ({ game, human, id, filed }) => <CaseVerdict game={game} caseId={id} won={game.winner === human} filed={filed?.event as CaseFiling | undefined} />,
-  // A chapter of the retired Classic boards still on the mat: its win is filed. Their board bouts ("story-mode") had
-  // nothing to file once the run they belonged to was retired.
-  story: ({ game, human, id }) => <ClassicChapterVerdict game={game} eventId={id} won={game.winner === human} />,
-  "field-test": ({ game, setup, human, id, filed }) => <FieldTestVerdict eventId={id} opponentId={setup.fighters[1]} won={game.winner === human} hpAfter={game.players[human].hp} opponentHpAfter={knockoutHp(game.players as { hp?: number; isBoss?: boolean }[], human)} filed={filed?.event as LadderFiling | undefined} />,
-  weekly: ({ game, setup, resultId, id, filed }) => <QuarterlyVerdict week={id} damage={Math.max(0, game.players[1].maxHp - game.players[1].hp)} fighterId={setup.fighters[0]} resultId={resultId} attemptId={setup.event?.attemptId} rounds={game.round} matchPayroll={filed?.payroll ?? null} bossRevision={setup.bossRevision} />,
-  exam: ({ game, setup, human, resultId, id }) => <ExamVerdict examinerId={id} won={game.winner === human} resultId={resultId} events={game.events} human={human} edition={editionOf(setup)} />,
-  contract: ({ game, human, id, filed }) => <JobVerdict eventId={id} won={game.winner === human} filed={filed?.event as ContractFiling | undefined} />,
-};
-// Kinds whose verdict needs no event id.
-const NEEDS_NO_ID = new Set(["daily", "orientation"]);
+function useVerdictsGate(kind: string | undefined) {
+  const [state, setState] = useState<"loading" | "ready" | "failed">(() => !kind || loaded ? "ready" : "loading");
+  useEffect(() => {
+    if (state !== "loading") return;
+    let live = true;
+    loadVerdicts().then(() => { if (live) setState("ready"); }, (error) => { softFailure("verdicts-load", error); if (live) setState("failed"); });
+    return () => { live = false; };
+  }, [state]);
+  const retry = state === "failed" ? <Suspense fallback={null}><VerdictsRetry onReady={() => setState("ready")} /></Suspense> : null;
+  return { ready: state === "ready", retry };
+}
+
+/** Whether a special match's verdicts are here (always, for an ordinary match): the Face-off's Fight waits for it. */
+export const useVerdictsReady = (kind: string | undefined) => useVerdictsGate(kind).ready;
+
+/**
+ * Holds a special match's mat until its verdicts are here when `holdsMat` (a bout that opens without the Face-off, such
+ * as a resumed save); otherwise the mat opens at once and the Face-off holds Fight. After a failed fetch it shows the
+ * lazy-retry notice instead of the mat.
+ */
+export function VerdictsGate({ kind, holdsMat, children }: { kind: string | undefined; holdsMat: boolean; children: () => ReactNode }) {
+  const { ready, retry } = useVerdictsGate(kind);
+  if (retry) return <main className="page-shell shell">{retry}</main>;
+  if (!ready && holdsMat) return <p className="mat-loading paper-stack" role="status">Getting the table ready…</p>;
+  return <>{children()}</>;
+}
+
+const LazyVerdict = lazyWithRetry(() => loadVerdicts().then((module) => ({ default: module.Verdict })));
 
 /**
  * The verdict for a finished special match, or null for an ordinary one. `decisions` makes the result id unique.
  * `held` is true while something else is still on top of the result (the payroll pop-up): scenes wait for it.
- */
-/**
  * `assisted`: Auto played some of the player's turns (the Daily Bout marks its score Assisted). `filed`: what the mat
  * filed when the match ended; a verdict files for itself only when it is absent.
  */
 export function EventVerdict({ game, setup, human, decisions, held = false, assisted = false, filed = null }: { game: EngineGame; setup: SessionSetup; human: number; decisions: number; held?: boolean; assisted?: boolean; filed?: FiledMatch | null }) {
   const kind = setup.event?.kind;
-  // The mat has already noted this result (app/result/finished-bouts.ts), so it survives a verdict that fails to load.
-  const verdict = kind ? VERDICTS[kind] : undefined;
-  const id = setup.event?.id ?? "";
-  if (!verdict || (!id && !NEEDS_NO_ID.has(kind!))) return null;
-  return <>{verdict({ game, setup, human, resultId: `${matchIdFor(setup)}:${decisions}`, id, held, assisted, filed })}</>;
+  if (!kind) return null;
+  const match = { game, setup, human, resultId: `${matchIdFor(setup)}:${decisions}`, id: setup.event?.id ?? "", held, assisted, filed };
+  // Loaded before the bout began (useVerdictsGate), so the verdict renders, and files, in the same frame as the result.
+  if (loaded) return <loaded.Verdict kind={kind} match={match} />;
+  return <Suspense fallback={null}><LazyVerdict kind={kind} match={match} /></Suspense>;
 }

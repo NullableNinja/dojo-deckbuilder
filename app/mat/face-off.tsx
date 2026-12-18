@@ -1,7 +1,8 @@
 // The Face-off: before the first bell, both fighters step onto the stage and say their piece, chosen by the Living
 // Dojo banter (app/mat/banter.ts): an authored conversation for this exact pair, played turn by turn with each line on
 // its own speaker's side, or a line each (reactive, rivalry, aimed at this opponent, first meeting or rematch, or
-// general). Tap FIGHT, press Enter or Escape, or wait. Presentation only.
+// general). Tap FIGHT, press Enter or Escape, or wait. Presentation only. A special match's Fight waits until its
+// verdict has loaded (app/result/match-verdicts.tsx), so nothing can be filed before the code that files it is here.
 import { useEffect, useRef, useState } from "react";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
 import { deliveryNote, useFaceOffBanter } from "./banter-runtime";
@@ -9,7 +10,8 @@ import type { Said } from "./banter";
 import { playFoley } from "../ui/paper-foley";
 import { trapTab } from "../ui/focus-trap";
 import { useFighterRank } from "../forge/fighter-rank";
-import type { EngineSeat, EventContext } from "./engine-session.ts";
+import type { EngineSeat, EventContext, EngineSession } from "./engine-session.ts";
+import { useVerdictsReady } from "../result/match-verdicts";
 import "./face-off.css";
 import { useShellHold } from "../shell/shell-busy-hooks";
 
@@ -55,15 +57,26 @@ function Caption({ seat }: { seat: EngineSeat }) {
   return <figcaption>{rank && <small className="face-off-rank">{rank}</small>}{seat.character.name}</figcaption>;
 }
 
-export function FaceOff({ left, right, matchId, mode, still, briefing, onDone }: { left: EngineSeat; right: EngineSeat; matchId: string; mode: string; still: boolean; briefing?: EventContext; onDone: () => void }) {
+/** Whether a bout opens with the Face-off: a new two-fighter bout, not yet begun (a Classic Story chapter has its own). */
+export const opensWithFaceOff = ({ game, decisions, setup }: Pick<EngineSession, "game" | "decisions" | "setup">) =>
+  game.players.length === 2 && decisions.length === 0 && game.round === 1 && game.winner === null && setup.event?.kind !== "story";
+
+export function FaceOff({ left, right, matchId, mode, still, briefing, eventKind, onDone }: { left: EngineSeat; right: EngineSeat; matchId: string; mode: string; still: boolean; briefing?: EventContext; eventKind?: string; onDone: () => void }) {
   useShellHold("reveal");
+  const ready = useVerdictsReady(eventKind);
   const leftId = left.character.catalogId ?? "", rightId = right.character.catalogId ?? "";
   const talk = useFaceOffBanter({ matchId, mode, left: leftId, right: rightId, rightIsBoss: Boolean(right.isBoss) });
   const turns = talk?.kind === "conversation" ? talk.turns : [];
   const buttonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
-  const done = useRef(onDone);
-  done.current = onDone;
+  // Fight, Escape and the end of the banter all start the bout; while the verdict loads, they wait for it.
+  const go = useRef(onDone);
+  go.current = onDone;
+  const waiting = useRef(false);
+  const readyNow = useRef(ready);
+  readyNow.current = ready;
+  const done = useRef(() => { if (readyNow.current) go.current(); else waiting.current = true; });
+  useEffect(() => { if (ready && waiting.current) { waiting.current = false; go.current(); } }, [ready]);
   useEffect(() => {
     buttonRef.current?.focus({ preventScroll: true });
     playFoley("slide");
@@ -95,6 +108,6 @@ export function FaceOff({ left, right, matchId, mode, still, briefing, onDone }:
       <FaceOffFighter seat={right} side="right" line={rightLine} listening={Boolean(current && current.speakerId !== rightId)} />
     </div>
     <p className="sr-only" aria-live="polite">{current ? `${current.speakerId === leftId ? left.character.name : right.character.name}: ${current.text}` : [leftLine, rightLine].filter(Boolean).map((line) => `${line!.speakerId === leftId ? left.character.name : right.character.name}: ${line!.text}`).join(". ")}</p>
-    <button type="button" ref={buttonRef} className="bout-fight face-off-go" onClick={() => { playFoley("bell"); onDone(); }}>Fight! <span aria-hidden="true">→</span></button>
+    <button type="button" ref={buttonRef} className="bout-fight face-off-go" aria-disabled={!ready || undefined} aria-busy={!ready || undefined} onClick={() => { if (!ready) return; playFoley("bell"); onDone(); }}>{ready ? <>Fight! <span aria-hidden="true">→</span></> : "Loading…"}</button>
   </div>;
 }

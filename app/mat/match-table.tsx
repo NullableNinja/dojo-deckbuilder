@@ -25,7 +25,7 @@ import { beltRequirements, stripeStatus } from "../career/belt-progress.ts";
 import { arenaCardDecor } from "./arena-card-fx";
 import { arenaMomentsIn } from "./arena-moment";
 import { foleyCuesFor } from "./foley-cues";
-import { FaceOff } from "./face-off";
+import { FaceOff, opensWithFaceOff } from "./face-off";
 import { koStory } from "../replay/ko-story.ts";
 import { MatchResult } from "../result/match-result";
 import { meritSplitWords } from "../result/merit-split.ts";
@@ -41,7 +41,7 @@ import { useTour } from "../learn/tour/use-tour.ts";
 import { SpotlightTour } from "../learn/tour/spotlight-overlay";
 import { FIRST_MATCH_TOUR } from "../learn/tour/tours.ts";
 import { skipOrientation } from "../learn/orientation-launch.ts";
-import { EventVerdict } from "../result/match-verdicts";
+import { EventVerdict, VerdictsGate } from "../result/match-verdicts";
 import { PROGRAM_REVISION, PROGRAM_SOURCE, sessionProgramEntry, type ProgramSource } from "../cards/program-entry.ts";
 import { MatchNotice } from "../play/retired-match-notice";
 import { DUEL_SAVE_KEY } from "./auto-runner";
@@ -181,9 +181,9 @@ function QuickDuelMatBody({ start, startKey, rulesVersion, table, difficulty, on
     </main>;
   }
   if (!session) return null;
-  return <QuickDuelTable {...props} key={restarts} session={session} sessionKey={startKey + restarts} onSave={save} onExit={() => leave("abandon")}
+  return <VerdictsGate kind={session.setup.event?.kind} holdsMat={!opensWithFaceOff(session)}>{() => <QuickDuelTable {...props} key={restarts} session={session} sessionKey={startKey + restarts} onSave={save} onExit={() => leave("abandon")}
     onRestartBout={restartBout} onUnattended={markUnattended} onHandOff={() => leave("hand-off")} onKeep={session.setup.event?.kind === "forge-draft" ? undefined : () => leave("keep")}
-    restarted={restarts > 0} returned={restarts === 0 ? opening.returned : undefined} arrivedFinished={restarts === 0 && opening.arrivedFinished} />;
+    restarted={restarts > 0} returned={restarts === 0 ? opening.returned : undefined} arrivedFinished={restarts === 0 && opening.arrivedFinished} />}</VerdictsGate>;
 }
 
 /** How long the mat holds a promotion (the BELT UP! moment) before the Ascend desk returns. */
@@ -262,7 +262,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   // "See the result" on the finished card showed how the bout ended: the result skips its K.O. beat.
   const [sawEnding, setSawEnding] = useState(arrivedFinished);
   // Story chapters skip the face-off: their own scenes already introduced the fight (campaign scripts take precedence).
-  const [facingOff, setFacingOff] = useState(() => game.players.length === 2 && session.decisions.length === 0 && game.round === 1 && game.winner === null && session.setup.event?.kind !== "story");
+  const [facingOff, setFacingOff] = useState(() => opensWithFaceOff(session));
   // A Care Package (an assist house rule) is opened after the face-off, before the first bell of a new match.
   const [packOpen, setPackOpen] = useState(() => session.decisions.length === 0 && game.round === 1 && game.winner === null && carePackageOf(game, HUMAN).length > 0);
   const assisted = carePackageOn(game.definition);
@@ -589,7 +589,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
 
   return <SeatContext.Provider value={{ me: HUMAN, them: COMPUTER }}><WearTableContext.Provider value={wearTable}><main ref={shellRef} inert={matHeldAfterKnockout({ over, lastBeatDone, awayCard })} style={{ "--reel-speed": autoOn ? auto.speed : 1 } as CSSProperties} className={`playtest-shell playtest-shell--live playtest-shell--engine mat-v3 location-${locationTheme(currentLocation)} motion-${motion}${guided ? " playtest-shell--guided" : ""}${over ? " playtest-shell--finished" : ""}${vfx?.screen === "impact" ? ` ddb-vfx-screen-impact ddb-vfx-screen-v${vfx.id % 5}` : ""}${vfx?.screen === "scene" ? " ddb-vfx-scene" : ""}${phone ? " phone-shell" : " shell"}`}><ShellHold reason="match" />
     {cue && !over && <MatchCue key={cue.id} said={cue} name={game.players.find((seat) => seat.character.catalogId === cue.speakerId)?.character.name ?? ""} side={game.players[HUMAN]?.character.catalogId === cue.speakerId ? "player" : "ai"} still={reducedMotion} />}
-    {facingOff && <FaceOff left={human} right={computer} matchId={matchIdFor(session.setup)} mode={banterMode(session.setup.event)} still={reducedMotion} briefing={session.setup.event?.kind === "exam" ? session.setup.event.context : undefined} onDone={() => setFacingOff(false)} />}
+    {facingOff && <FaceOff left={human} right={computer} matchId={matchIdFor(session.setup)} mode={banterMode(session.setup.event)} still={reducedMotion} briefing={session.setup.event?.kind === "exam" ? session.setup.event.context : undefined} eventKind={session.setup.event?.kind} onDone={() => setFacingOff(false)} />}
     {packOpen && !facingOff && <CarePackageReveal game={game} seat={HUMAN} still={reducedMotion} onDone={() => setPackOpen(false)} />}
     {sceneReveal?.showing && !over && <SceneReveal key={sceneReveal.key} card={sceneReveal.card} art={artistUrl(sceneReveal.card)} previousName={sceneReveal.leaving} round={sceneReveal.round} opening={sceneReveal.opening} targetSelector=".phone-shell .pm-location, .playtest-shell--live .combat-stage-heading > button" reducedMotion={reducedMotion} onDone={() => setSceneReveal(null)} />}
     <FileSheet open={draftTrialComplete} title="Two-turn tryout complete" eyebrow="Card Forge" onClose={() => setPastDraftTrial(true)} doneLabel="Keep playing"
