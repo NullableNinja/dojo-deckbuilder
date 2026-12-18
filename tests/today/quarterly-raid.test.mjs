@@ -4,7 +4,7 @@
 // same for everyone that week. The coached auto-battle and its scoring are unchanged.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { handoffFighters, raidBench, weeklySetup } from "../../app/today/quarterly-raid.ts";
+import { attemptLive, raidBench, weeklySetup } from "../../app/today/quarterly-raid.ts";
 import { REVIEW, reviewFor, reviewSetup } from "../../app/today/quarterly-review.ts";
 import { coach, playStretch, reviewDamage, reviewDone, startReview } from "../../app/today/quarterly-coaching.ts";
 import { agendaEncounter } from "../../engine/bosses/v3/content.mjs";
@@ -73,9 +73,25 @@ test("a raid attempt keeps its team, so a resumed attempt replays the same bout 
   } finally { resetSaveBackends(); }
 });
 
-test("Take over opens a raid on the mat as the raid it is: its mode, its team, its own lead (lead review of the V3 stack)", () => {
-  const raid = weeklySetup(WEEK, LEAD, OWNED, "second-printing", true);
-  assert.deepEqual(handoffFighters({ mode: raid.mode, fighters: raid.fighters, rosters: raid.rosters }), { mode: "dojo-drama", fighterId: LEAD, opponentId: LEAD, team: raid.rosters[0] });
-  const quick = weeklySetup(WEEK, LEAD, OWNED, "second-printing", false);
-  assert.deepEqual(handoffFighters({ mode: quick.mode, fighters: quick.fighters }), { mode: "quick-duel", fighterId: LEAD, opponentId: quick.opponentId });
+test("a paused attempt keeps the Boss rules it was dealt when the V3 switch flips (lead review of the Bosses V3 stack, P3)", async () => {
+  const { memoryStorage } = await import("../equivalence/harness.mjs");
+  const { resetSaveBackends, setSaveBackend } = await import("../../app/platform/save-store.ts");
+  const { readReview, startCoachedAttempt, closeCoachedAttempt } = await import("../../app/today/quarterly-review.ts");
+  const storage = memoryStorage();
+  setSaveBackend("local", () => storage);
+  try {
+    // Started with the switch off: today's Quick Duel. Resumed with it on: still the same Quick Duel.
+    const quick = weeklySetup(WEEK, LEAD, OWNED, "second-printing", attemptLive(undefined, false));
+    const paused = startCoachedAttempt(WEEK, LEAD, "second-printing", "2026-12-16", undefined, quick.bossRevision);
+    const active = readReview(WEEK).active;
+    assert.equal(active.bossRevision, undefined);
+    assert.deepEqual(weeklySetup(WEEK, LEAD, OWNED, "second-printing", attemptLive(active, true), active.team), quick);
+    closeCoachedAttempt(WEEK, paused.id);
+    // Started with the switch on: the raid. Resumed with it off: still the raid.
+    const raid = weeklySetup(WEEK, LEAD, OWNED, "second-printing", attemptLive(undefined, true));
+    startCoachedAttempt(WEEK, LEAD, "second-printing", "2026-12-16", raid.rosters[0], raid.bossRevision);
+    const raiding = readReview(WEEK).active;
+    assert.equal(raiding.bossRevision, 3);
+    assert.deepEqual(weeklySetup(WEEK, LEAD, OWNED, "second-printing", attemptLive(raiding, false), raiding.team), raid);
+  } finally { resetSaveBackends(); }
 });
