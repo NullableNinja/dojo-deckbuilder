@@ -135,6 +135,20 @@ function checkArt(root, report, refs) {
 
 // ---------- The check ----------
 
+/** Every Story package folder through the Story check; a missing packages folder is an error, not a check of nothing. */
+function checkStoryPackages(root, storyPackagesDir, report, ok) {
+  if (!existsSync(storyPackagesDir)) { report(PACKAGES_DIR, "error", "is missing, so no Story package is checked.", "Restore the Story packages folder."); return; }
+  const storyRefs = loadRefs(root);
+  for (const id of readdirSync(storyPackagesDir, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort()) {
+    const path = `${PACKAGES_DIR}/${id}`;
+    try {
+      const result = checkPackage(loadPackageDir(join(storyPackagesDir, id)), storyRefs);
+      for (const error of result.errors ?? []) report(path, "error", error, "See docs/story/story-package-guide.md.");
+      if (!(result.errors ?? []).length) ok(path, `Story package "${id}" passes the Story check.`);
+    } catch (error) { report(path, "error", `could not be read (${error.message}).`, "Check that every file in the package is valid JSON."); }
+  }
+}
+
 /**
  * Checks every drop-in file, the Story packages and the art folders.
  * @param {{ root?: string, additionsDir?: string, storyPackagesDir?: string, artRoot?: string, assign?: boolean, art?: boolean, story?: boolean, now?: Date }} options (`now`: the date --assign records as a new fighter's addedWeek)
@@ -369,18 +383,7 @@ export async function checkContent({ root = REPO, additionsDir = defaultAddition
   }
 
   // Story packages: the full Story check (schema, references, voice mix, Walk away, boards).
-  if (story && !existsSync(storyPackagesDir)) report(PACKAGES_DIR, "error", "is missing, so no Story package is checked.", "Restore the Story packages folder.");
-  if (story && existsSync(storyPackagesDir)) {
-    const storyRefs = loadRefs(root);
-    for (const id of readdirSync(storyPackagesDir, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort()) {
-      const path = `${PACKAGES_DIR}/${id}`;
-      try {
-        const result = checkPackage(loadPackageDir(join(storyPackagesDir, id)), storyRefs);
-        for (const error of result.errors ?? []) report(path, "error", error, "See docs/story/story-package-guide.md.");
-        if (!(result.errors ?? []).length) ok(path, `Story package "${id}" passes the Story check.`);
-      } catch (error) { report(path, "error", `could not be read (${error.message}).`, "Check that every file in the package is valid JSON."); }
-    }
-  }
+  if (story) checkStoryPackages(root, storyPackagesDir, report, ok);
 
   checkOverhaulCopy(root, report);
 
