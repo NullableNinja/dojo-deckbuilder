@@ -98,15 +98,15 @@
   }
 }
 
-/* Phones: on the hub pages that share the page hero, the tally is one short line instead of a 60px box and the hero
-   is tighter, so each hub's main action comes up the page (mobile scoreboard, mobile-fix-22). The Ladder's hero is
-   the Ladder team's. */
+/* Phones: every hub that shares the page hero shows its tally as one short chip instead of a 60px box, and the hero is
+   tighter, so the hub's main action comes up the page (mobile scoreboard, mobile-fix-22; W2-02 for all of them). */
 @layer responsive {
   @media (max-width: 600px) {
-    :is(.fundamentals-page, .kata-page, .cases-page, .personnel-page) > .page-hero { gap: 8px 12px; padding: 14px 14px 12px; }
-    :is(.fundamentals-page, .kata-page, .cases-page, .personnel-page) > .page-hero .page-hero-tally { display: flex; align-items: baseline; gap: 6px; padding: 4px 10px; }
-    :is(.fundamentals-page, .kata-page, .cases-page, .personnel-page) > .page-hero .page-hero-tally b { font-size: 24px; }
-    :is(.fundamentals-page, .kata-page, .cases-page, .personnel-page) > .page-hero .page-hero-tally span { font-size: 12px; }
-    :is(.fundamentals-page, .kata-page, .cases-page, .personnel-page) > .page-hero dl.page-hero-tally { gap: 12px; }
+    .page-hero { gap: 8px 12px; padding: 14px 14px 12px; }
+    .page-hero .page-hero-tally { display: flex; align-items: baseline; gap: 6px; padding: 4px 10px; }
+    .page-hero .page-hero-tally b { font-size: 24px; }
+    .page-hero .page-hero-tally span { font-size: 12px; }
+    .page-hero dl.page-hero-tally { gap: 12px; }
+    .page-hero dl.page-hero-tally dd { font-size: 24px; }
   }
 }
