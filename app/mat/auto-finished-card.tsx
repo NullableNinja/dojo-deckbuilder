@@ -6,6 +6,7 @@ import { lazy, Suspense, useEffect, useId, useRef, type ReactNode } from "react"
 import type { FinishedAway } from "./auto-finished.ts";
 import { finishedSummary, type FinishedFacts } from "./auto-finished-facts.ts";
 import { queueLaunch } from "../play/launch-queue";
+import { finishedResultLaunch } from "../result/result-return.ts";
 import { navigate } from "../shell/routing";
 import "./auto-finished.css";
 
@@ -59,15 +60,6 @@ export function AutoReelLayer({ saved, onClose }: { saved: FinishedAway["saved"]
 
 /** The result certificate of a finished save: the mat opens it from the save (the payroll shows what was filed). */
 export function openFinishedResult(saved: FinishedAway["saved"]) {
-  const { setup } = saved;
-  queueLaunch({
-    resultOnly: true,
-    mode: setup.mode, fighterId: setup.fighters[0], opponentId: setup.fighters[1] ?? setup.fighters[0],
-    ...(setup.rosters ? { team: setup.rosters[0], opponentTeam: setup.rosters[1] } : {}),
-    ...(setup.characterCards ? { characterCards: setup.characterCards } : {}),
-    // An ordinary match has no event; its rematch then starts a new Quick Duel as usual.
-    seed: setup.seed, table: setup.table ?? {}, difficulty: setup.difficulty ?? "certified",
-    ...(setup.event ? { event: setup.event, restore: saved } : { restore: saved }),
-  });
+  queueLaunch(finishedResultLaunch(saved));
   navigate({ page: "playtest" });
 }
