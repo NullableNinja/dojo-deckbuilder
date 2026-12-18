@@ -56,6 +56,8 @@ export type EngineGame = {
   /** Second Printing Learned Combos (engine/combos/learned-combos.mjs): the Combos a player knows, their Momentum meter, a
    * known or offered Combo by instance, and the learning rules (null at a table without Combo learning). */
   knownCombos?(player: EngineSeat): EngineCard[]; momentum?(player: EngineSeat): number; comboCard?(instanceId: string): EngineCard | null;
+  /** A card's effect program (Second Printing), read for what it prints, never run. */
+  program?(card: EngineCard): unknown;
   comboRules?: { momentum: { cap: number }; known: { max: number }; draft?: { offers: number } | null } | null;
   /** Tempo (engine/tempo.mjs): the Speeds Honor read to lock this round's order, whether a fighter holds Tempo this
    * round, and what it would give a strike against a fighter. */

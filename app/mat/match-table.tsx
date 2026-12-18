@@ -62,7 +62,8 @@ import { brokenItems, durabilityOn, wearTableOf } from "./durability";
 import { DurabilityStamp, WearTableContext } from "./durability-parts";
 import { carePackageOf, carePackageOn } from "../play/care-package";
 import { CarePackageNote, CarePackageReveal, CarePackageStamp } from "../play/care-package-parts";
-import { handReasons } from "./why-chip.ts";
+import { firstPlayLock, handReasons } from "./why-chip.ts";
+import { useLockNotice } from "./use-lock-notice";
 import { HAND_WINDOWS } from "../../engine/why-not.mjs";
 import { usePaperToast } from "../ui/paper-toast-context";
 import { AutoButton, AutoFinishedCard, AutoLogLines, AutoSeatLayer, AutoTakeOverBar, LeaveMatSheet, useAutoSeat } from "./auto-battle-ui";
@@ -298,6 +299,8 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const selected = selectedId ? human.hand.find((card) => card.instanceId === selectedId) ?? null : null;
   const exchange = useMemo(() => turnExchange(latestExchange(game), game), [tick]); // eslint-disable-line react-hooks/exhaustive-deps
   const log = useMemo(() => fightLog(game, HUMAN), [tick, HUMAN]); // eslint-disable-line react-hooks/exhaustive-deps
+  const handWhy = handReasons(game, HUMAN); // the why-chips, and the lock notice when a play locks cards (mat-clunky PR 3)
+  useLockNotice({ hand: human.hand, why: handWhy, acting: !over && !autoOn && game.activePlayer === HUMAN && !game.pendingChoice, quiet: facingOff || Boolean(sceneReveal) || domModalOpen(document), tick });
   const incoming = incomingAttack(game, HUMAN);
   const incomingAttacker = game.pendingChoice?.playerId === HUMAN ? game.pendingChoice.attackerId ?? null
     : declared && declared.playerId !== HUMAN && game.players[declared.playerId]?.targetId === HUMAN ? declared.playerId : null;
@@ -563,7 +566,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     hand: { cards: human.hand, selectedId, select: setSelectedId, enabled: handCardEnabled, hint: (card) => handChoice ? answerHint(handChoice) : actionHint(primaryAction(legal, card)), preview: (card) => card.instanceId && handCardEnabled(card) ? previews.byCard[card.instanceId] ?? null : null, play: commitHandCard, answering: handChoice?.kind ?? null, heading: handHeading(game, phase, handChoice, human) },
     dock: {
       decision: phoneDecision({ game, phase, viewer: HUMAN, actor: yourTurn ? "Your fighter" : actor,
-        ownsDecision: yourTurn, pending: game.pendingChoice, selectedName: selectedUse?.name ?? null, damage: previews.takeTheHit }),
+        ownsDecision: yourTurn, pending: game.pendingChoice, selectedName: selectedUse?.name ?? null, damage: previews.takeTheHit, lock: legal.some((action) => action.cardId) ? null : firstPlayLock(human.hand, handWhy) }),
       manual: auto.allowed, buttons, extras, tags: legal.filter((action) => action.type === "tag"), tag: act,
     },
     arena: { incoming, exchange, latest: log[0] ?? null, coach: guided ? coach : null, takeTheHit: previews.takeTheHit, thinking, vfx, location: currentLocation },
@@ -581,7 +584,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     <DockRow className="qd-action-pill-buttons" buttons={buttons} prefix="qd-pill" />
     {extras.answers.length > 0 && <div className="qd-action-pill-extras" role="group" aria-label="Equipment and Combos you can use now">{extras.answers.map((extra) => <button type="button" onClick={extra.run} key={extra.id} title={extra.title}><span>{extra.kicker}</span><b>{extra.label}</b></button>)}</div>}
     {extras.exhausts.length > 0 && <div className="qd-action-pill-extras" role="group" aria-label="Available Equipment actions">{extras.exhausts.map((extra) => <button type="button" onClick={extra.run} key={extra.id} title={extra.title}><span>{extra.kicker}</span><b>{extra.label}</b></button>)}</div>}
-    {extras.combos.length > 0 && <div className="qd-action-pill-extras" role="group" aria-label="Learned Combos you can use now">{extras.combos.map((extra) => <button type="button" className="is-combo" onClick={extra.run} key={extra.id} title={extra.title} aria-label={`Use Combo: ${extra.label}. ${extra.kicker}. ${extra.title ?? ""}`}><span>{extra.kicker}</span><b>{extra.label}</b></button>)}</div>}
+    {extras.combos.length > 0 && <div className="qd-action-pill-extras" role="group" aria-label="Learned Combos you can use now">{extras.combos.map((extra) => <button type="button" className="is-combo" onClick={extra.run} key={extra.id} title={extra.title} aria-label={`Use Combo: ${extra.label}. ${extra.kicker}. ${extra.warning ? `${extra.warning}. ` : ""}${extra.title ?? ""}`}><span>{extra.kicker}</span><b>{extra.label}</b>{extra.warning && <small className="combo-warning">{extra.warning}</small>}</button>)}</div>}
     {extras.offers.length > 0 && <div className="qd-action-pill-extras" role="group" aria-label="Combo offer waiting">{extras.offers.map((extra) => <OfferChip key={extra.id} chip={extra} />)}</div>}
     {extras.scene.length > 0 && <div className="qd-action-pill-extras" role="group" aria-label="Location action">{extras.scene.map((extra) => <button type="button" className="is-scene" onClick={extra.run} key={extra.id} title={extra.title} aria-label={`Use the scene: ${extra.label}. ${extra.title ?? ""}`}><span>{extra.kicker}</span><b>{extra.label}</b></button>)}</div>}
     <MatSlotStrip area="actions" {...slotProps} layout="table" />
@@ -656,7 +659,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     </section>
 
     <HandFan cards={human.hand} raised={handRaised} idle={phase === "player-initiate" && !human.hand.some(handCardEnabled)} answering={handChoice?.kind ?? null} heading={autoOn ? "Auto is playing it; press a card to read it." : handHeading(game, phase, handChoice, human)} selectedId={autoOn ? auto.pickId : selectedId} auto={autoOn} enabled={handCardEnabled} hintFor={(card) => handChoice ? answerHint(handChoice) : actionHint(primaryAction(legal, card))} previewFor={(card) => card.instanceId && handCardEnabled(card) ? previews.byCard[card.instanceId] ?? null : null} onPress={autoOn ? (card) => setInspected(card as MatCard) : pressHandCard} onHover={hoverHand} onInspect={setInspected} onToggle={toggleHand}
-      why={handReasons(game, HUMAN)}
+      why={handWhy}
       pill={autoOn && !over ? <AutoTakeOverBar auto={auto} variant="desk" /> : pill} />
 
     {/* Mat utilities float as small chips beside the hand toggle (wide screens) or after the mat (phones). */}
