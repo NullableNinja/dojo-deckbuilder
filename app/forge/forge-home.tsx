@@ -93,6 +93,23 @@ function GoldStarsPanel({ onImprove, onFighter }: Pick<HomeProps, "onImprove" | 
   </section>;
 }
 
+/**
+ * Phones and small tablets: Gold Stars to spend, right under the hero, so they are not at the bottom of a long page
+ * (design study W1-21). A component in reading order, not a reordered grid, so focus follows what the eye sees; wider
+ * screens hide it (card-forge.css) and keep the side panel.
+ */
+function ForgeGoldStarsBanner({ onImprove, onFighter }: Pick<HomeProps, "onImprove" | "onFighter">) {
+  const { wallet } = useGoldStars();
+  if (wallet.balance <= 0) return null;
+  return <section className="forge-gold-banner" aria-label="Gold Stars to spend">
+    <p><span aria-hidden="true">★ </span><b>{goldStars(wallet.balance)}</b> to spend</p>
+    <div className="forge-gold-banner__actions">
+      <button type="button" className="button ghost" onClick={onImprove}>Improve a card</button>
+      <button type="button" className="button ghost" onClick={onFighter}>Upgrade a fighter</button>
+    </div>
+  </section>;
+}
+
 export function ForgeHome(props: HomeProps) {
   const { binder, slots, pictures, draft, recipes, showMeHow, onNew, onContinue, onRecipe, onCards, onCard } = props;
   const returning = isReturning(binder, draft);
@@ -107,6 +124,7 @@ export function ForgeHome(props: HomeProps) {
       <h1 id="forge-title" ref={title} tabIndex={-1}>Card Forge</h1>
       <p>Make your own card. Put it in your <ForgeTerm word="Market" /> and it shows up in your matches.</p>
     </header>
+    <ForgeGoldStarsBanner {...props} />
     <div className="forge-home-grid">
       <div className="forge-home-main">
         <section className="forge-panel forge-start paper-stack" aria-labelledby="forge-start-title">
@@ -114,7 +132,7 @@ export function ForgeHome(props: HomeProps) {
           <span className="eyebrow">{returning ? "Make a card" : "Your first card"}</span>
           <h2 id="forge-start-title">{returning ? "New card" : "Make a card that plays in your matches"}</h2>
           <p>{returning ? "Five steps. Start blank or from a recipe below." : "Five short steps, one choice each. The Forge keeps the price fair and writes the rules for you."}</p>
-          {!returning && <ol className="forge-step-chips" aria-label="The five steps" tabIndex={0}>{FORGE_STEPS.map((step, index) => <li key={step}><b>{index + 1}</b>{STEP_TITLES[step]}</li>)}</ol>}
+          {!returning && <ol className="forge-step-chips" aria-label="The five steps">{FORGE_STEPS.map((step, index) => <li key={step}><b>{index + 1}</b>{STEP_TITLES[step]}</li>)}</ol>}
           <div className="forge-start-actions">
             <button type="button" className="button primary forge-start-button" data-tour="forge-start" onClick={onNew}>{startLabel(returning)}</button>
             {returning && <button type="button" className="button ghost" onClick={onCards}>My cards ({binder.designs.length})</button>}
