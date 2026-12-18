@@ -12,9 +12,10 @@ import { createSecondPrintingData, SecondPrintingGame } from "../../engine/game.
 import { difficultyPolicy } from "../../engine/bots/difficulty.mjs";
 import { Rng } from "../../engine/rng.mjs";
 import { runPerkAbility } from "../../engine/seat-upgrades.mjs";
-import { carryFirst, chooseSpecialty, cleanWorkshop, emptyWorkshop, fileTrackLevel, forStorage, grantStamps, levelStamps, nextTrackLevel, paidUpgrades, refinableCards, refineCard, returnable, returnSpend, specialtyOf, stampLevels, stampWallet, trackCosmetics, trackLevel, trackLevels, trackPerks, UPGRADE_RULES } from "../../app/forge/workshop.ts";
+import { availableFor, carryFirst, chooseSpecialty, cleanWorkshop, emptyWorkshop, fileTrackLevel, forStorage, grantStamps, levelStamps, nextTrackLevel, paidUpgrades, refinableCards, refineCard, returnable, returnSpend, specialtyOf, stampLevels, stampWallet, trackCosmetics, trackLevel, trackLevels, trackPerks, UPGRADE_RULES } from "../../app/forge/workshop.ts";
 import { carriedUpgrades, playerSeatUpgrades, refinementRoom, trackLoadout, upgradesSitOut, withUpgrades, withUpgradesOnMat } from "../../app/forge/workshop-table.ts";
 import { FORGE_FIVE_POLICY } from "../../app/forge/forge-five.ts";
+import { fileStoryStars } from "../../app/forge/story-stars.ts";
 import { MATCH_EVENTS } from "../../app/result/match-events.ts";
 import { economy } from "../../app/career/career.ts";
 
@@ -283,6 +284,44 @@ test("a grant from a source pays once, and Story Mode's grants add to the level 
   const wallet = stampWallet(workshop, careerAt(meritFor(7)));
   assert.deepEqual([wallet.earned, wallet.balance], [4, 4]);
   assert.ok(wallet.receipts.some((receipt) => receipt.label === "Clearance Level 7" && receipt.change === 1));
+});
+
+test("Story Mode's Gold Stars are earmarked for the fighter whose case paid them: that fighter's track only", () => {
+  const state = careerAt(0);
+  const [mine, other] = [FIGHTERS[0].catalogId, FIGHTERS[1].catalogId];
+  let workshop = grantStamps(emptyWorkshop(), "story:saga:chapter:test-1", 3, "2026-12-18T10:00:00.000Z", mine).workshop;
+  assert.equal(grantStamps(workshop, "story:saga:chapter:test-1", 3, null, mine).error, "Already filed.", "a grant is filed once");
+  const wallet = stampWallet(workshop, state);
+  assert.deepEqual([wallet.earned, wallet.balance, wallet.earmarked[mine]], [3, 0, 3], "earned, but not spendable on just anything");
+  assert.equal(availableFor(wallet, mine), 3);
+  assert.equal(availableFor(wallet, other), 0);
+  const seals = new Set(["bronze", "silver", "gold"]);
+  assert.match(fileTrackLevel(workshop, wallet, other, { seals, at: "x", visit: "v" }).error, /costs/, "another fighter cannot spend them");
+  assert.match(refineCard(workshop, wallet, SP_ATTACK.catalogId, () => true, "x", "v").error, /no Gold Star/, "nor can a card refinement");
+  for (const stat of [null, "Speed"]) workshop = fileTrackLevel(workshop, stampWallet(workshop, state), mine, { seals, stat, at: "x", visit: "v" }).workshop;
+  assert.equal(trackLevel(workshop, mine), 2);
+  assert.deepEqual(paidUpgrades(workshop, state).tracks[mine], { level: 2, specialty: "Speed" }, "levels paid by earmarked stars play");
+  assert.equal(stampWallet(workshop, state).earmarked[mine], 1);
+  assert.ok(stampWallet(workshop, state).receipts.some((receipt) => receipt.label.startsWith("Story Mode") && receipt.label.includes(FIGHTERS[0].name)));
+  const kept = cleanWorkshop(JSON.parse(JSON.stringify(forStorage(workshop))));
+  assert.equal(stampWallet(kept, state).earmarked[mine], 1, "the earmark survives a save");
+});
+
+test("a Story result's Gold Stars are filed in the Workshop once per grant, earmarked for the fighter they are for", () => {
+  const map = new Map();
+  const store = { getItem: (key) => map.get(key) ?? null, setItem: (key, value) => map.set(key, value) };
+  const fighter = FIGHTERS[3].catalogId;
+  const grants = [
+    { key: "saga:chapter:test-case", rewards: [{ kind: "forgeMaterial", id: "gold-star", amount: 8, for: fighter }, { kind: "foil-sheet", amount: 1 }] },
+    { key: "saga:arc:test-arc", rewards: [{ kind: "forgeMaterial", id: "gold-star", amount: 6, for: fighter }] },
+    { key: "saga:chapter:anyone", rewards: [{ kind: "forgeMaterial", id: "gold-star", amount: 1 }] },
+    { key: "saga:chapter:no-stars", rewards: [{ kind: "foil-sheet", amount: 2 }] },
+  ];
+  assert.equal(fileStoryStars(grants, "2026-12-18T10:00:00.000Z", store), 15);
+  assert.equal(fileStoryStars(grants, "2026-12-18T11:00:00.000Z", store), 0, "each grant key once");
+  const workshop = cleanWorkshop(JSON.parse(map.get("paper-fu:paper-fu-forge-workshop-v1")));
+  const wallet = stampWallet(workshop, careerAt(0));
+  assert.deepEqual([wallet.earned, wallet.balance, wallet.earmarked[fighter]], [15, 1, 14], "14 for the case's fighter, 1 for anything");
 });
 
 test("the track files in order, costs each level's price, and asks for the seal a level names", () => {

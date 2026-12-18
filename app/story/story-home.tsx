@@ -5,6 +5,7 @@
 // mid-bout loses nothing. Watching a bout plays it on the engine and shows the bout reel (app/story/story-watch.tsx, loaded on
 // demand). A finished run is filed once into the Saga, which pays its Gold Stars. Bookkeeping and wiring only: the
 // rules are the engine's.
+import { fileStoryStars } from "../forge/story-stars";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { cardMotionDisabled } from "../cards/card-motion";
@@ -93,6 +94,8 @@ function finishIfOver(env: RunEnv, saga: Saga, state: RunState | null = saga.run
   const arcGrants = result.grants.filter((grant) => grant.key === arcKey);
   const arcComplete = result.arcCompleted ? arcCompleteView(env, next ?? result.saga, run.arcId, forgeMaterialIn(arcGrants)) : null;
   const filed = next ?? result.saga;
+  // The Gold Stars a chapter or arc paid go to the Workshop, earmarked for the case's fighter (each grant key once).
+  fileStoryStars(result.grants, new Date().toISOString());
   return { saga: filed, finished: { run, granted: forgeMaterialIn(result.grants.filter((grant) => grant.key !== arcKey)), won, arcComplete, shardFiled: shardsOf(filed, run) > shardsOf(saga, run), foil, worldChanges: result.worldChanges } };
 }
 

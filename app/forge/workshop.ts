@@ -53,7 +53,8 @@ const DEFINITION = definitionJson as unknown as { economy: { market: { decks: st
 
 // ---------- The record ----------
 
-type StampGrant = { source: string; count: number; at: string | null };
+/** A grant from a source (a Story Mode chapter or arc). `fighter`: earmarked for that fighter's track only. */
+type StampGrant = { source: string; count: number; at: string | null; fighter?: string };
 /**
  * A Gold Star spend: a track level (`target` the fighter's catalog ID, `option` the level's id), a refinement, or a
  * Field Commendation from before the Personnel Track (retired: refunded on read).
@@ -75,6 +76,8 @@ export const emptyWorkshop = (): Workshop => ({ v: REPRINTED, grants: [], spends
 
 const isText = (value: unknown, max = 96): value is string => typeof value === "string" && value.length > 0 && value.length <= max;
 const MAX_ENTRIES = 512;
+/** The most Gold Stars one grant may carry (a Story case pays 8 and its arc 6). */
+export const MAX_GRANT = 20;
 
 /** A stored record made safe: anything malformed is dropped, never guessed. */
 export function cleanWorkshop(raw: unknown): Workshop {
@@ -83,8 +86,8 @@ export function cleanWorkshop(raw: unknown): Workshop {
     const kept = entry && typeof entry === "object" ? keep(entry as Record<string, unknown>) : null;
     return kept ? [kept] : [];
   });
-  const grants = list(source.grants, (entry) => isText(entry.source) && Number.isInteger(entry.count) && Number(entry.count) > 0 && Number(entry.count) <= 10
-    ? { source: entry.source as string, count: entry.count as number, at: isText(entry.at, 40) ? entry.at as string : null } : null);
+  const grants = list(source.grants, (entry) => isText(entry.source) && Number.isInteger(entry.count) && Number(entry.count) > 0 && Number(entry.count) <= MAX_GRANT
+    ? { source: entry.source as string, count: entry.count as number, at: isText(entry.at, 40) ? entry.at as string : null, ...(isText(entry.fighter) ? { fighter: entry.fighter as string } : {}) } : null);
   const spends = list(source.spends, (entry) => (entry.kind === "track" || entry.kind === "refinement" || entry.kind === "commendation") && isText(entry.target) && isText(entry.option, 40) && isText(entry.at, 40)
     ? { kind: entry.kind, target: entry.target as string, option: entry.option as string, at: entry.at as string } as StampSpend : null);
   const refinements = list(source.refinements, (entry) => isText(entry.catalogId) && isText(entry.option, 40) && isText(entry.at, 40)
@@ -243,20 +246,42 @@ function spendStands(spend: StampSpend) {
 
 export type Receipt = { label: string; change: number; at: string | null };
 /** `unpaid`: spends the Gold Stars earned do not cover (a hand-edited save, or a career with fewer levels than before). */
-export type StampWallet = { earned: number; spent: number; refunded: number; unpaid: number; balance: number; receipts: Receipt[] };
+/**
+ * `balance`: Gold Stars spendable on anything. `earmarked`: Gold Stars left that only a fighter's own track can take,
+ * by catalog ID (Story Mode pays them for that fighter's case: you master the fighters you play).
+ */
+export type StampWallet = { earned: number; spent: number; refunded: number; unpaid: number; balance: number; earmarked: Record<string, number>; receipts: Receipt[] };
+
+/** What a fighter's next track level can draw on: their own earmarked Gold Stars and the rest. */
+export const availableFor = (wallet: StampWallet, fighterId: string) => wallet.balance + (wallet.earmarked[fighterId] ?? 0);
 
 const priceOf = (spend: StampSpend) => spend.kind === "track" ? levelById(spend.option)?.price ?? 0 : UPGRADE_RULES.cardRefinement.price;
-const earnedStamps = (workshop: Workshop, state: CareerState | null) =>
-  [...levelStamps(state), ...seriesStamps(state)].reduce((sum, entry) => sum + entry.count, 0) + workshop.grants.reduce((sum, grant) => sum + grant.count, 0);
+/** Gold Stars earned: `general` (levels, series, grants for no one in particular) and `earmarked`, by fighter. */
+function earnedStamps(workshop: Workshop, state: CareerState | null) {
+  const earmarked: Record<string, number> = {};
+  for (const grant of workshop.grants) if (grant.fighter) earmarked[grant.fighter] = (earmarked[grant.fighter] ?? 0) + grant.count;
+  const general = [...levelStamps(state), ...seriesStamps(state)].reduce((sum, entry) => sum + entry.count, 0) + workshop.grants.filter((grant) => !grant.fighter).reduce((sum, grant) => sum + grant.count, 0);
+  return { general, earmarked };
+}
+type Earned = ReturnType<typeof earnedStamps>;
 
-/** The standing spends the Gold Stars earned pay for, oldest first: a spend past what was earned pays for nothing. */
-function paidSpends(workshop: Workshop, earned: number) {
-  let left = earned;
-  return workshop.spends.filter(spendStands).filter((spend) => {
-    if (priceOf(spend) > left) return false;
-    left -= priceOf(spend);
+/**
+ * The standing spends the Gold Stars earned pay for, oldest first, and what is left. A fighter's track level draws on
+ * that fighter's earmarked Gold Stars first, then the general ones; anything else draws on the general ones only. A
+ * spend past what was earned pays for nothing.
+ */
+function settleSpends(workshop: Workshop, earned: Earned) {
+  let general = earned.general;
+  const earmarked = { ...earned.earmarked };
+  const paid = workshop.spends.filter(spendStands).filter((spend) => {
+    const price = priceOf(spend);
+    const own = spend.kind === "track" ? Math.min(price, earmarked[spend.target] ?? 0) : 0;
+    if (price - own > general) return false;
+    if (own) earmarked[spend.target] -= own;
+    general -= price - own;
     return true;
   });
+  return { paid, general, earmarked };
 }
 
 /** What a match may bring: each fighter's paid track level and Specialty, the refinements, and the switch. */
@@ -268,7 +293,7 @@ export type PaidUpgrades = { tracks: Record<string, { level: number; specialty: 
  * carry more than its Gold Stars bought; a track counts up to its first unpaid level.
  */
 export function paidUpgrades(workshop: Workshop, state: CareerState | null): PaidUpgrades {
-  const paid = paidSpends(workshop, earnedStamps(workshop, state));
+  const { paid } = settleSpends(workshop, earnedStamps(workshop, state));
   const covered = (kind: StampSpend["kind"], target: string) => paid.some((spend) => spend.kind === kind && spend.target === target);
   const paidRecord = { ...workshop, spends: paid };
   const tracks = Object.fromEntries(fighterCards().flatMap((fighter) => {
@@ -286,7 +311,10 @@ const spendLabel = (spend: StampSpend) => {
   const level = levelById(spend.option);
   return `${UPGRADE_RULES.fighterTrack.name}: ${fighterName(spend.target)}, ${level ? `level ${level.level}, ${level.label}` : spend.option}`;
 };
-const grantLabel = (source: string) => source.startsWith("story:") ? `Story Mode: ${source.slice("story:".length).replaceAll("-", " ")}` : source;
+const grantLabel = (grant: StampGrant) => {
+  if (!grant.source.startsWith("story:")) return grant.source;
+  return grant.fighter ? `Story Mode: ${fighterName(grant.fighter)}'s case (for ${fighterName(grant.fighter)}'s track)` : `Story Mode: ${grant.source.slice("story:".length).replaceAll("-", " ")}`;
+};
 
 /** The Gold Stars this career has: earned, spent, what was refunded, the balance, and one receipt per change (newest first). */
 export function stampWallet(workshop: Workshop, state: CareerState | null): StampWallet {
@@ -294,12 +322,13 @@ export function stampWallet(workshop: Workshop, state: CareerState | null): Stam
   const earned = earnedStamps(workshop, state);
   const standing = workshop.spends.filter(spendStands);
   const refunded = workshop.spends.length - standing.length;
-  const spent = standing.reduce((sum, spend) => sum + priceOf(spend), 0);
-  const unpaid = standing.length - paidSpends(workshop, earned).length;
+  const settled = settleSpends(workshop, earned);
+  const spent = settled.paid.reduce((sum, spend) => sum + priceOf(spend), 0);
+  const unpaid = standing.length - settled.paid.length;
   const receipts: Receipt[] = [
     ...levels.map((entry) => ({ label: entry.quarter ? `Clearance Level ${entry.level}, ${entry.quarter}% milestone` : `Clearance Level ${entry.level}`, change: entry.count, at: null })),
     ...seriesStamps(state).map((entry) => ({ label: `Series complete: ${entry.name}`, change: entry.count, at: null })),
-    ...workshop.grants.map((grant) => ({ label: grantLabel(grant.source), change: grant.count, at: grant.at })),
+    ...workshop.grants.map((grant) => ({ label: grantLabel(grant), change: grant.count, at: grant.at })),
     ...workshop.spends.map((spend) => ({
       label: `${spendLabel(spend)}${spendStands(spend) ? "" : " (retired, refunded)"}`,
       change: spendStands(spend) ? -priceOf(spend) : 0, at: spend.at,
@@ -307,7 +336,9 @@ export function stampWallet(workshop: Workshop, state: CareerState | null): Stam
     ...(workshop.reprint?.returned ?? []).map((catalogId) => ({ label: `Returned at the reprint: ${cardName(catalogId)} (its new card can't be improved)`, change: 0, at: null })),
   ];
   const when = (receipt: Receipt) => receipt.at ?? "";
-  return { earned, spent, refunded, unpaid, balance: Math.max(0, earned - spent), receipts: receipts.sort((left, right) => when(right).localeCompare(when(left))) };
+  const earmarked = Object.fromEntries(Object.entries(settled.earmarked).filter(([, count]) => count > 0));
+  const total = earned.general + Object.values(earned.earmarked).reduce((sum, count) => sum + count, 0);
+  return { earned: total, spent, refunded, unpaid, balance: Math.max(0, settled.general), earmarked, receipts: receipts.sort((left, right) => when(right).localeCompare(when(left))) };
 }
 
 // ---------- Changes ----------
@@ -315,11 +346,14 @@ export function stampWallet(workshop: Workshop, state: CareerState | null): Stam
 export type WorkshopResult = { workshop: Workshop; error: string | null };
 const refuse = (workshop: Workshop, error: string): WorkshopResult => ({ workshop, error });
 
-/** Record Gold Stars from a source (a Story Mode chapter or arc): each source pays once, however often it is reported. */
-export function grantStamps(workshop: Workshop, source: string, count: number, at: string | null): WorkshopResult {
-  if (!isText(source) || !Number.isInteger(count) || count < 1 || count > 10) return refuse(workshop, "That grant is not one the Workshop can file.");
+/**
+ * Record Gold Stars from a source (a Story Mode chapter or arc): each source pays once, however often it is reported.
+ * `fighter` earmarks them for that fighter's track (Story pays them for the fighter whose case it was).
+ */
+export function grantStamps(workshop: Workshop, source: string, count: number, at: string | null, fighter: string | null = null): WorkshopResult {
+  if (!isText(source) || !Number.isInteger(count) || count < 1 || count > MAX_GRANT || (fighter !== null && !fighterExists(fighter))) return refuse(workshop, "That grant is not one the Workshop can file.");
   if (workshop.grants.some((grant) => grant.source === source)) return refuse(workshop, "Already filed.");
-  return { workshop: { ...workshop, grants: [...workshop.grants, { source, count, at }] }, error: null };
+  return { workshop: { ...workshop, grants: [...workshop.grants, { source, count, at, ...(fighter ? { fighter } : {}) }] }, error: null };
 }
 
 /**
@@ -331,7 +365,7 @@ export function fileTrackLevel(workshop: Workshop, wallet: StampWallet, fighterI
   const next = nextTrackLevel(workshop, fighterId);
   if (!next) return refuse(workshop, "This fighter's track is complete.");
   if (next.needs && !seals.has(next.needs)) return refuse(workshop, `Earn this fighter's ${sealName(next.needs)} first.`);
-  if (wallet.balance < next.price) return refuse(workshop, `This level costs ${next.price} Gold ${next.price === 1 ? "Star" : "Stars"}; you have ${wallet.balance}.`);
+  if (availableFor(wallet, fighterId) < next.price) return refuse(workshop, `This level costs ${next.price} Gold ${next.price === 1 ? "Star" : "Stars"}; you have ${availableFor(wallet, fighterId)} for this fighter.`);
   const picked = next.choices && stat ? choiceFor(next, stat)?.stat ?? null : null;
   if (next.choices && stat && picked !== stat) return refuse(workshop, "That Specialty is not on offer.");
   const spends = [...workshop.spends, { kind: "track" as const, target: fighterId, option: next.id, at, visit }];
