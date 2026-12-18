@@ -15,7 +15,8 @@ test("the case result's next step is docked above the bar on phones, and the pap
 test("a phone's board strip gives the case title the room: the loan stamp stays for screen readers only", () => {
   const css = read("app/story/story.css");
   assert.match(css, /@media \(max-width: 599px\) \{\s*\.saga-strip \.saga-loan \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\);/);
-  assert.match(read("app/story/story-strip.tsx"), /<span className="saga-loan" aria-label=\{`Story loan: \$\{loan\}`\}>/, "the loan is still named");
+  // Named in its text, not an aria-label (a plain span drops one, A11Y-D21): "Story loan: <fighter>".
+  assert.match(read("app/story/story-strip.tsx"), /<span className="saga-loan">Story loan<span className="sr-only">: \{loan\}<\/span><\/span>/, "the loan is still named");
 });
 
 test("a locked cover shows its whole arc name in up to three lines", () => {
