@@ -480,7 +480,7 @@ test("the Pack Counter separates the one-ticket price from the balance and shows
 test("W2-08: the Quarterly Review's equipment is a dossier chip that stays a button; Start is the .bout-fight CTA with the next pay under it", () => {
   const panel = read("app/today/quarterly-review-panel.tsx");
   assert.match(panel, /<button type="button" className="qr-equipment" ref=\{buttonRef\} aria-haspopup="dialog" onClick=\{onOpen\}>/);
-  assert.match(panel, /className="bout-fight qr-start"[^\n]+onClick=\{start\}[^\n]+\n\s*\{\(record\.active \|\| left > 0\) && <p className="qr-next-pay">\{nextPayWords\(nextMilestone\(week, record\.best, milestones\)\)\}<\/p>\}/);
+  assert.match(panel, /className="bout-fight qr-start"[^\n]+onClick=\{start\}[^\n]+\n\s*\{\(record\.active \|\| left > 0\) && <p className="qr-next-pay">\{nextPayWords\(nextMilestone\(week, record\.best, attemptMilestones\(edition, record\.active\)\)\)\}<\/p>\}/);
   const css = read("app/today/quarterly-review.css");
   assert.match(css, /\.qr-equipment \{[^}]*min-height: 64px;/, "the chip is a 44px+ target");
   assert.match(css, /prefers-reduced-motion: reduce\)[^\n]*\.qr-equipment, \.qr-equipment:active \{ transition: none; translate: none; \}/);

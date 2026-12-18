@@ -129,7 +129,6 @@ export function QuarterlyReview() {
   const left = attemptsLeft(record);
   const selectedFighter = record.active?.fighterId ?? fighterId;
   const { owned, setup, bench } = weeklyAttempt(week, selectedFighter, roster, record.active, edition);
-  const milestones = attemptMilestones(edition, record.active);
   const { attempt, report, issue, start, call, close, takeOver, saveBeat, pause, abandon } = useReviewAttempt(week, selectedFighter, owned, () => setRecord(readReview(week)));
   const boss = setup?.opponentId ?? review.bossId;
   const bossArt = portrait(boss);
@@ -155,7 +154,7 @@ export function QuarterlyReview() {
         <p className="qr-rules">Coach every {COACHING.every} rounds · score = damage</p>
         {record.active && <p className="qr-rules qr-checkpoint" role="status">{record.active.handoff ? "Saved on the mat. Finish this review by hand." : `Review paused. ${record.active.plans.length} coaching ${record.active.plans.length === 1 ? "call" : "calls"} saved.`} Resuming uses no extra attempt.</p>}
         {(record.active || left > 0) && <button type="button" className="bout-fight qr-start" aria-describedby={!record.active ? "qr-attempt-cost" : undefined} onClick={start} disabled={!record.active && !setup}>{record.active?.handoff ? "Resume on the mat" : record.active ? "Resume your review" : "Start the review"} <span aria-hidden="true">→</span></button>}
-        {(record.active || left > 0) && <p className="qr-next-pay">{nextPayWords(nextMilestone(week, record.best, milestones))}</p>}
+        {(record.active || left > 0) && <p className="qr-next-pay">{nextPayWords(nextMilestone(week, record.best, attemptMilestones(edition, record.active)))}</p>}
         {!record.active && <p className="qr-rules" id="qr-attempt-cost">{left ? "Uses one attempt." : nextReset()}</p>}
         {record.active && <button type="button" className="button ghost" onClick={abandon}>Abandon this attempt</button>}
       </div>
@@ -166,7 +165,7 @@ export function QuarterlyReview() {
           <div><dt>Your best</dt><dd>{record.best}{record.bestFighter ? <small> with {shortName(record.bestFighter)}</small> : null}</dd></div>
           {record.lastWeek && <div><dt>Last week</dt><dd>{record.lastWeek.best}</dd></div>}
         </dl>
-        <Milestones week={week} best={record.best} milestones={milestones} />
+        <Milestones week={week} best={record.best} milestones={attemptMilestones(edition, record.active)} />
       </div>
       {record.reports && record.reports.length > 0 && <details className="qr-details"><summary>Recent review receipts</summary><ol className="qr-rewards">
         {[...record.reports].reverse().map((entry) => <li key={entry.id}><b>{entry.damage} damage</b> · {entry.rounds} {entry.rounds === 1 ? "round" : "rounds"}
