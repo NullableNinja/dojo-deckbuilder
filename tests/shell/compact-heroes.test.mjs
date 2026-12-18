@@ -9,7 +9,7 @@ const globals = read("app/ui/globals.css");
 const phone = globals.slice(globals.indexOf("/* W2-02: the shell bar already titles the page"));
 
 test("every hero's h1 stays in the page for screen readers but is not drawn on phones", () => {
-  assert.match(phone, /:is\(\.page-hero, \.section-header, \.manual-head, \.settings-hero, \.search-page-heading, \.library-heading\) h1 \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\); white-space: nowrap; \}/);
+  assert.match(phone, /:is\(\.page-hero, \.section-header, \.manual-head, \.settings-hero, \.search-page-heading, \.library-heading, \.learn-heading, \.collection-heading, \.forge-hero, \.today-page:not\(\.today-activity-detail\) > \.today-head\) h1 \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\); white-space: nowrap; \}/);
   for (const [file, title] of [["app/learn/kata-page.tsx", "Kata Problems"], ["app/learn/field-manual-page.tsx", "Field Manual"], ["app/shell/settings-page.tsx", "Settings"], ["app/cards/card-library.tsx", "Card Library"]]) {
     assert.ok(read(file).includes(`>${title}</h1>`), `${file} keeps its h1`);
   }
