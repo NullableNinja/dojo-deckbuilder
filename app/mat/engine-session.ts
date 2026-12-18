@@ -66,6 +66,10 @@ export type SessionMode = "quick-duel" | "standard-clash" | "tag-team" | "dojo-d
 /** A mode's run context, shown on the mat during its bout (app/mat/event-context-strip.tsx): a title, a badge and facts. */
 export type EventContext = { title: string; badge?: string; facts: { label: string; value: string }[] };
 
+/** engine/positions.mjs's Position: where a game starts (a Kata Problem, a Field Test bout, a Daily Bout challenge). */
+export type SeatPosition = { hp?: number; maxHp?: number; hpBonus?: number; focus?: number; xp?: number; hand?: string[]; addHand?: string[]; equipment?: string[]; deckTop?: string[]; discard?: string[]; deck?: string[]; remove?: string[]; redeal?: boolean; combos?: string[] };
+export type SeatedPosition = { round?: number; scene?: string[]; seats?: SeatPosition[] };
+
 export type SessionSetup = {
   mode: SessionMode;
   seed: number;
@@ -103,8 +107,8 @@ export type SessionSetup = {
    * Turn (one announced plan, encounters from content/bosses/). Left out, the original rules: every save made before it.
    */
   bossRevision?: 2;
-  /** Start mid-fight (engine/positions.mjs): HP, hands, Equipment, Focus, XP, round. Applied before the first decision. */
-  position?: { round?: number; seats?: { hp?: number; maxHp?: number; focus?: number; xp?: number; hand?: string[]; equipment?: string[]; deckTop?: string[]; discard?: string[]; deck?: string[]; remove?: string[]; redeal?: boolean }[] };
+  /** Start mid-fight (engine/positions.mjs): HP, hands, Equipment, Focus, XP, round, the opening scene. Applied before the first decision. */
+  position?: SeatedPosition;
   /**
    * A special match (the Daily Bout, Orientation Day, a puzzle, a Case File, a Field Test bout). The engine never reads
    * it. `carbon`: a Story Mode Carbon bout, where the copied fighter never speaks (app/result/match-events.ts matchBanterMode).

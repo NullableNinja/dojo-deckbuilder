@@ -92,6 +92,15 @@ self.addEventListener("message", (event) => {
     event.waitUntil(self.skipWaiting());
     return;
   }
+  if (request?.type === "KEEP_LOADED") {
+    // A first visit loads Home and its shared modules before this worker controls the page, so those requests never
+    // reach the fetch handler and later pages reuse them from memory: nothing would keep them, and an offline reload of
+    // a page the player already opened would fail. The page names what it loaded; only this build's files are kept.
+    const known = new Set(ASSETS);
+    const paths = Array.isArray(request.paths) ? request.paths.filter((path) => typeof path === "string" && known.has(path)) : [];
+    if (paths.length) event.waitUntil(caches.open(ASSET_CACHE).then((cache) => downloadFiles(cache, paths, "low")));
+    return;
+  }
   const result = event.ports[0];
   if (!result || !Object.hasOwn(PACKS, request?.pack)) return;
   const paths = PACKS[request.pack];

@@ -21,6 +21,7 @@ export async function resolve(specifier, context, next) {
   if (specifier === "react" && context.parentURL !== RECORDED_REACT) return { url: RECORDED_REACT, shortCircuit: true };
   if (ASSET.test(specifier)) return { url: `data:text/javascript,export default ""`, shortCircuit: true };
   if (specifier === "virtual:saga-cards") return { url: new URL("./virtual-story-cards.mjs", import.meta.url).href, shortCircuit: true };
+  if (specifier === "virtual:saga-card-text") return { url: new URL("./virtual-story-card-text.mjs", import.meta.url).href, shortCircuit: true };
   if (specifier === "virtual:classic-act-headings") return { url: new URL("./virtual-classic-act-headings.mjs", import.meta.url).href, shortCircuit: true };
   try {
     return await next(specifier, context);

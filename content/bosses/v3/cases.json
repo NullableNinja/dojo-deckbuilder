@@ -1,0 +1,38 @@
+{
+  "$comment": "Bosses V3 Cases (docs/bosses-v3.md \u00a75): each case's three encounters, Rival to Final Boss. Briefings, twists, tables and teams stay in content/case-files.json; build step 5 points the Cases tab here.",
+  "revision": 3,
+  "cases": [
+    {
+      "id": "refund-denial",
+      "encounters": [
+        "snack-fu-rival",
+        "cinder-mini-boss",
+        "warranty-void-final-boss"
+      ]
+    },
+    {
+      "id": "traffic-court",
+      "encounters": [
+        "cone-rival",
+        "buffer-mini-boss",
+        "warranty-void-final-boss"
+      ]
+    },
+    {
+      "id": "seating-chart",
+      "encounters": [
+        "custodian-rival",
+        "clipwell-mini-boss",
+        "foldwell-final-boss"
+      ]
+    },
+    {
+      "id": "the-cabinet",
+      "encounters": [
+        "cone-rival",
+        "clipwell-mini-boss",
+        "archive-final-boss"
+      ]
+    }
+  ]
+}
