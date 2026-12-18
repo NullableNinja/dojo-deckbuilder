@@ -13,20 +13,27 @@ import { EngineSession } from "../../app/mat/engine-session.ts";
 
 const state = (key) => PLAYED_STATES.find((entry) => entry.key === key) ?? assert.fail(`no ${key} state`);
 
-test("the probe audits the Story receipt (won and lost), the arc-complete screen, the match result and the pack summary", () => {
-  assert.deepEqual(PLAYED_STATES.map((entry) => entry.key), ["story-receipt", "story-receipt-lost", "story-arc-complete", "match-result", "pack-summary"]);
+test("the probe audits a Story chapter mid-board, its receipts and arc complete, a Ladder run's report, the match result and the pack summary", () => {
+  assert.deepEqual(PLAYED_STATES.map((entry) => entry.key), ["story-board", "story-receipt", "story-receipt-lost", "story-arc-complete", "ladder-run-passed", "ladder-run-out", "match-result", "pack-summary"]);
   assert.match(readFileSync(new URL("../../scripts/probes/a11y-axe.mjs", import.meta.url), "utf8"), /\[\.\.\.A11Y_ROUTES, \.\.\.EXTRA_STATES, \.\.\.PLAYED_STATES\]/);
 });
 
-test("each Story state's save replays to a chapter that ended as its receipt says, not yet filed", () => {
+test("each Story state's save replays to where it says (mid-board, or an ended chapter not yet filed)", () => {
   const env = { pkg: indexPackage(loadPackage("act-one-invoices")), catalog: loadCatalog() };
-  for (const [key, outcome] of [["story-receipt", "won"], ["story-receipt-lost", "lost"], ["story-arc-complete", "won"]]) {
+  for (const [key, outcome] of [["story-board", "active"], ["story-receipt", "won"], ["story-receipt-lost", "lost"], ["story-arc-complete", "won"]]) {
     const saga = JSON.parse(state(key).local()[SAGA_KEY]);
     const { arcId, chapterId, seed, carry, actions } = saga.run;
     assert.equal(replay(env, createChapterRun(env, { arcId, chapterId, seed, carry }), actions).status, outcome, key);
     assert.deepEqual(saga.receipts, [], `${key}: unfiled, so the page files it and shows the receipt`);
   }
   assert.equal(env.pkg.arcs.get(JSON.parse(state("story-arc-complete").local()[SAGA_KEY]).run.arcId).chapters.length, 1, "a one-chapter arc, so the win completes it");
+});
+
+test("each Ladder state's save is a run that ended as its report says", () => {
+  for (const [key, outcome] of [["ladder-run-passed", "won"], ["ladder-run-out", "lost"]]) {
+    const { run } = JSON.parse(Object.values(state(key).local())[0]);
+    assert.equal(run.status, outcome, key);
+  }
 });
 
 test("the match result opens from a finished match on the launch queue, won by the player's seat", () => {

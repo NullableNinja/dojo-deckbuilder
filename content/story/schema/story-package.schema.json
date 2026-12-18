@@ -1402,7 +1402,31 @@
           "const": 1
         },
         "saga": {
-          "type": "object"
+          "type": "object",
+          "properties": {
+            "actPages": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "required": [
+                  "title",
+                  "lines"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "lines": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 140
+                    }
+                  }
+                }
+              }
+            }
+          }
         },
         "credits": {
           "type": "string"
