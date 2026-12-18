@@ -1,0 +1,9 @@
+# Decisions: AGENTS.md hygiene sweep, ui area
+
+Folded into docs/owner-decisions.md by the lead at the end of the push. The method is HY-1 (docs/decisions/hygiene-shell.md); the token rule is HY-10 (docs/decisions/hygiene-collection.md).
+
+| # | Topic | Decision | Who | Status |
+| --- | --- | --- | --- | --- |
+| HY-13 | Six dead ui selectors go | `.fastener` (the paperclip went in #195), `.modal-rule` and `.modal-design-note` (no modal draws them; `.modal-lede` and `.modal-win` keep their rules), `.result-pages-panel` (out of the pager and page-turn lists), `.rules-reader-header` (the reader uses the section header) and `.bout-note` with its dark contrast patch in app/ui/a11y-contrast.css. Every other candidate is built at run time (`tone-${…}`, `accent-${…}`, `paper-toast--${…}`, `accent-choice--${…}`, `is-${slide}`, `standee--${…}`, `paper-confetti--${…}`, `is-${fx.tier}`). | Claude (Daily Bout lane) | Done |
+| HY-14 | globals.css hex takes a token only where it is the same colour in both themes | 37 values: words on ink, stage, ember or deep blue take --pf-on-ink (#fffaf0 in both themes); the paper objects (Search's evidence sheets, the Bulletin notice, the bout badge) take --pf-cutout-paper and --pf-cutout-ink. Hex that matches a token in one theme only stays. | Claude (Daily Bout lane) | Done |
+| HY-15 | Two green uses outside the guard meaning, for the owner | `--pf-accent-block` is green because Block is the guard card: fine. Two others are not obviously guard or safety: the Tag Team mode's details sheet (`DetailModal accent="green"` in app/learn/reference-pages.tsx; every other sheet is red or gold) and the success toast (two uses; its tick mark, edge and progress bar are `--pf-guard`). Left unchanged: recolouring them is a design call, not hygiene. | Claude (Daily Bout lane), owner to decide | Open |
