@@ -7,6 +7,8 @@ import packs from "../../content/packs.json" with { type: "json" };
 import { seedFromText } from "../ladder/run-seeds.ts";
 import { FIGHTER_CARDS, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-index.ts";
 import { Rng } from "../../engine/rng.mjs";
+import { weeklyMilestones } from "../../engine/economy/weekly-milestones.mjs";
+import { V3_LIVE } from "../play/boss-rules-switch.ts";
 import { isEdition, type Edition } from "../play/editions.ts";
 import type { SavedSession } from "../mat/engine-session.ts";
 import { asObject, defineRecord } from "../platform/save-record.ts";
@@ -23,7 +25,10 @@ export const fightersIn = (week: string, roster: { catalogId: string; addedWeek?
 const EQUIPMENT = SECOND_PRINTING_RUNTIME_CARDS.filter((card) => config.bossEquipment.subtypes.includes(card.subtype)).map((card) => card.catalogId);
 const NAMES = new Map(SECOND_PRINTING_RUNTIME_CARDS.map((card) => [card.catalogId, card.name]));
 export const REVIEW = config;
-export const REVIEW_MILESTONES = packs.earnRules.weeklyBoss.milestones;
+/** The Boss rules a review is dealt on: the V3 raid when the switch is on, in the Second Printing; else today's (null). */
+export const reviewBossRevision = (edition: Edition = "second-printing", live = V3_LIVE): 3 | null => (live && edition === "second-printing" ? 3 : null);
+/** This week's damage milestones, for the Boss rules reviews are dealt on now (V3's raid has its own table). */
+export const REVIEW_MILESTONES = weeklyMilestones(packs.earnRules, reviewBossRevision()) as typeof packs.earnRules.weeklyBoss.milestones;
 export type ReviewMilestone = (typeof REVIEW_MILESTONES)[number];
 /** What a milestone pays, in words: "60 Merit + a Ticket Stub". */
 export const rewardLabel = (milestone: Partial<ReviewMilestone>) => [milestone.merit ? `${milestone.merit} Merit` : "", milestone["booster-ticket"] ? "a Booster Ticket" : "", milestone["ticket-stub"] ? "a Ticket Stub" : ""].filter(Boolean).join(" + ");

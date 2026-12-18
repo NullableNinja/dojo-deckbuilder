@@ -236,7 +236,7 @@ type Economy = {
   isCollectible(catalogId: string): boolean;
   claimCard(state: CareerState, catalogId: string, options?: { grantId?: string | null }): { state: CareerState; cards: string[]; error: "not-collectible" | "owned" | "claimed" | null };
   applyMatchResult(state: CareerState, receipt: MatchReceipt): { state: CareerState; payroll: Payroll };
-  applyWeeklyBoss(state: CareerState, result: { week: string; damage: number; at?: string | null }): { state: CareerState; payroll: Payroll };
+  applyWeeklyBoss(state: CareerState, result: { week: string; damage: number; bossRevision?: number | null; at?: string | null }): { state: CareerState; payroll: Payroll };
   applyJobBoard(state: CareerState, result: { day: string; contractId: string; tier: string; dispatched?: boolean; at?: string | null }): { state: CareerState; payroll: Payroll };
   applyPunchCard(state: CareerState, result: { card: number; at?: string | null }): { state: CareerState; payroll: Payroll };
   grantRewards(state: CareerState, grant: { receiptId: string; mode: string; rewards: Reward[]; at?: string | null }): { state: CareerState; payroll: Payroll };
@@ -748,7 +748,7 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
       return { payroll, perReport };
     },
     /** File the Quarterly Review milestones this week's damage reaches, once each (packs.json earnRules.weeklyBoss). */
-    recordWeeklyBoss(result: { week: string; damage: number }): Payroll {
+    recordWeeklyBoss(result: { week: string; damage: number; bossRevision?: number | null }): Payroll {
       return filePaid((state, _day, at) => economy.applyWeeklyBoss(state, { ...result, at }));
     },
     /** File a won Job Board contract's fee, once per contract per day (packs.json earnRules.jobBoard). */
