@@ -16,7 +16,7 @@ test("Learn's training preferences span the panel like the Practice list, and Ch
 });
 
 test("the friendly's start button says Start duel, like Quick Duel's, and fits one line at 320px", () => {
-  assert.match(read("app/play/friends-page.tsx"), /className="bout-fight friend-start" onClick=\{startHotseat\}>Start duel <span aria-hidden="true">→<\/span>/);
+  assert.match(read("app/play/pass-and-play-panel.tsx"), /className="bout-fight friend-start" onClick=\{startHotseat\}>Start duel <span aria-hidden="true">→<\/span>/);
 });
 
 test("a search box is never a pixel short of a 44px target", () => {

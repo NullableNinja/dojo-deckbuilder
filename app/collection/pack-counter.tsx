@@ -12,6 +12,8 @@ import { cardName, collectionSeriesName, libraryRoute, seriesKeys } from "./coll
 import { LostAndFound } from "./lost-and-found";
 import { CareerPackCeremony } from "./career-pack-ceremony";
 import { usePackOpening } from "./career-pack-opening";
+import { noteSeen, packSeenRecord, seenSerial, unrevealedPack } from "./pack-seen";
+import { LastPackStrip } from "./last-pack-strip";
 import { PaperBag } from "./paper-bag";
 import { usePaperToast } from "../ui/paper-toast-context";
 import { navigate, replaceRoute, serializeRoute } from "../shell/routing";
@@ -155,8 +157,14 @@ function CounterHero({ chosen, action, tickets, cash, onAct, steps }: { chosen: 
 export function PackCounter({ series, state, readOnly, seriesId }: { series: SeriesStatus[]; state: CareerState; readOnly: boolean; seriesId?: string }) {
   const [chosenId, setChosenId] = useState(readSeries);
   const [reviewingMissing, setReviewingMissing] = useState(false);
-  const { opened, open, close } = usePackOpening();
+  const { opened, open, replay, close } = usePackOpening();
   const toast = usePaperToast();
+  const [seen, setSeen] = useState(() => packSeenRecord.read());
+  const markSeen = (serial: number) => { noteSeen(state.profileId, serial); setSeen(packSeenRecord.read()); };
+  // Opening a pack (and its ceremony reaching the summary) writes the seen record, so it is read again on close: a Back
+  // mid-reveal then finds the pack waiting.
+  const closeCeremony = () => { close(); setSeen(packSeenRecord.read()); };
+  const waiting = opened || readOnly ? null : unrevealedPack(state.packHistory, seenSerial(seen, state.profileId), Date.now());
   // The pack that finishes a series disables the Open button, so closing hands focus to the chosen series instead.
   const counterRef = useRef<HTMLElement>(null);
   const fallback = series.find((entry) => entry.unlocked && !entry.complete) ?? series.find((entry) => !entry.complete) ?? series[0];
@@ -183,10 +191,11 @@ export function PackCounter({ series, state, readOnly, seriesId }: { series: Ser
   };
 
   return <section className="pack-counter" aria-labelledby="pack-counter-title" ref={counterRef}>
+    {waiting && <LastPackStrip pack={waiting} seriesName={collectionSeriesName(economy.boosters.find((pack) => pack.id === waiting.series)?.name ?? "")} onReveal={() => replay(state, waiting)} onNotNow={() => markSeen(waiting.serial)} />}
     <CounterHero chosen={chosen} action={action} tickets={tickets} cash={cash} onAct={act} steps={{ series, index: series.indexOf(chosen), onChoose: choose }} />
     <div className="pack-counter-next-actions">
       {remaining > 0 && <button type="button" className="button ghost" aria-haspopup="dialog" onClick={() => setReviewingMissing(true)}>{remaining} missing · View cards</button>}
-      <a className="button ghost" href={serializeRoute({ page: "manual", tab: "rewards", entry: "booster-ticket" })}>How to earn tickets</a>
+      <a className="button ghost" href={serializeRoute({ page: "manual", tab: "rewards" })}>How to earn tickets</a>
     </div>
     <FileSheet open={reviewingMissing} onClose={() => setReviewingMissing(false)} eyebrow={collectionSeriesName(chosen.name)} title="Missing from your collection">
       <p>{remaining ? `A pack contains up to ${plural(chosen.cardsPerPack, "new card")} from this list.` : "You have collected every card in this series."}</p>
@@ -194,7 +203,7 @@ export function PackCounter({ series, state, readOnly, seriesId }: { series: Ser
     </FileSheet>
     <SeriesPicker series={series} chosen={chosen.id} onChoose={choose} />
     <LostAndFound state={state} readOnly={readOnly} />
-    {opened && <CareerPackCeremony opened={opened} onKeepGoing={() => open(opened.seriesId)} onDone={close}
+    {opened && <CareerPackCeremony opened={opened} onKeepGoing={() => open(opened.seriesId)} onDone={closeCeremony}
       returnFocus={() => counterRef.current?.querySelector<HTMLElement>(".pack-counter-open:not(:disabled), .pack-counter-picker [aria-checked=\"true\"]") ?? null} />}
   </section>;
 }

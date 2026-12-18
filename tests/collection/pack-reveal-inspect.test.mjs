@@ -87,7 +87,7 @@ test("while a card is read the ceremony stands aside, and closing restores focus
 
 test("reading a card never plays the series celebration a second time", () => {
   // The ceremony marks a completion celebrated from its summary beat alone, and reading never changes the beat.
-  assert.match(ceremony, /if \(phase === "summary" && completion\) markCelebrated\(\[completion\.seriesId\]\);\n  \}, \[phase, completion\]\);/);
+  assert.match(ceremony, /if \(phase !== "summary"\) return;\n    if \(completion\) markCelebrated\(\[completion\.seriesId\]\);\n    onSeen\?\.\(\);\n  \}, \[phase, completion\]\);/);
   for (const handler of ["tapCard", "stopReading"]) {
     const body = ceremony.slice(ceremony.indexOf(`const ${handler} = `), ceremony.indexOf("};", ceremony.indexOf(`const ${handler} = `)));
     assert.doesNotMatch(body, /setPhase|markCelebrated|PaperConfetti|setFlipped|setTurning|setSpotlight/, `${handler} leaves the reveal as it is`);

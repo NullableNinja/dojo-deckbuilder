@@ -212,3 +212,17 @@ same scan and fails on a new one.
 - Containers named for their contents (active filters, the wallets, the mat's action extras, stats and combat zones)
   now carry `role="group"`, so their names are read.
 - Labels that only repeated visible text are dropped. The mat's HP bar (a progressbar with no name) gets the fighter's name.
+
+## Sweep 12: mid-flow states (Daily Bout result, Quarterly Review coaching call)
+
+Two more played states, from the lead's list:
+- `daily-result`: today's Daily Bout (`app/today/daily-launch.ts`: its challenge seed, table and starting position),
+  played to its end by the engine's bot and queued as a finished save, so `#play` opens on the Daily Bout result.
+  Building it showed why #300 was needed: before #300 the launch guard expected another seed and dropped the event,
+  so the bout opened as a plain Quick Duel. The played-states test now checks the saved bout is still a daily one.
+- `review-coaching-call`: "Start the review" on `#review`, stopping at the first coaching call in the bout reel (keep
+  the plan, change it, or take over). Taking over can also raise the browser's own `window.confirm` when another
+  match is saved; that native dialog is outside the page, so axe cannot audit it.
+
+Both are clean at 360 and 1440 in light and dark. Still to come, once their PRs land: the Field Manual entries (#313)
+and the kept-aside save notice (#301).

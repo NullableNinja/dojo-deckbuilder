@@ -84,8 +84,31 @@ function phaseErrors(phase, index, encounter, named, context) {
   for (const step of phase?.start ?? []) (step.verb === "armorPart" ? named.parts : named.deadlines).add(step.id);
   if (!Array.isArray(phase?.turns) || !phase.turns.length) return [...errors, `${label}: at least one turn is required`];
   phase.turns.forEach((turn, at) => errors.push(...turnErrors(turn, `${label}.turns[${at}]`, context)));
+  errors.push(...windupTurnErrors(phase, label));
   if (!answerable(phase)) errors.push(`${label}: needs at least one answerable step`);
   return errors;
+}
+
+/**
+ * A wind-up lands at the start of the next Boss Turn of its phase, beside that turn's own strikes, and holds its card
+ * until then (a new phase calls it off). So the turn after it may post at most one strike (two strikes in all, as every
+ * turn), and no strike from the wind-up on (the rest of its turn, then the next) may name the held card: the runtime
+ * could not reserve it and would quietly drop the step (stack review P5). A one-turn script wraps onto the wind-up
+ * itself; that step is the wind-up, not a second strike.
+ */
+function windupTurnErrors(phase, label) {
+  return phase.turns.flatMap((turn, at) => {
+    const steps = Array.isArray(turn) ? turn : [];
+    const windupAt = steps.findIndex((step) => step?.verb === "strike" && step.notice);
+    if (windupAt < 0) return [];
+    const windup = steps[windupAt];
+    const nextAt = (at + 1) % phase.turns.length;
+    const later = steps.slice(windupAt + 1).filter((step) => step?.verb === "strike").map((step) => ({ step, where: `${label}.turns[${at}]` }));
+    const next = (phase.turns[nextAt] ?? []).filter((step) => step?.verb === "strike" && step !== windup).map((step) => ({ step, where: `${label}.turns[${nextAt}]` }));
+    const errors = next.length > 1 ? [`${label}.turns[${nextAt}]: the turn after a wind-up posts at most one strike beside its landing (it posts ${next.length})`] : [];
+    for (const { step, where } of [...later, ...next]) if (windup.card && step.card === windup.card) errors.push(`${where}: a strike names ${windup.card}, which the wind-up holds until it lands; name another card`);
+    return errors;
+  });
 }
 
 /** Every reason a V3 encounter cannot run (empty when it can). `context`: { statusRules } for the status verb. */

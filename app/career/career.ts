@@ -160,7 +160,7 @@ export type Payroll = {
  * without its player (auto-continue, a sparring report): all its Merit is charged to `source`, and `unpaid` ("Keep
  * going unpaid") files it for no Merit at all. A table with its own source (the Ladder's auto-battle) needs neither.
  */
-export type MatchReceipt = { matchId: string; mode: string; table: string; result: "win" | "loss"; rounds: number; difficulty?: string; promotions: number; opponents: number; bossStage?: string; day: string; at: string; played?: Record<string, number>; event?: string; chapter?: string; finishes?: boolean; finishedBefore?: number; assist?: string; control?: TurnControl; timesheet?: { source: TimesheetSource; unpaid?: boolean; speed?: number } };
+export type MatchReceipt = { matchId: string; mode: string; table: string; result: "win" | "loss"; rounds: number; difficulty?: string; promotions: number; opponents: number; bossStage?: string; day: string; at: string; played?: Record<string, number>; event?: string; chapter?: string; finishes?: boolean; finishedBefore?: number; assist?: string; control?: TurnControl; timesheet?: { source: TimesheetSource; unpaid?: boolean; speed?: number; watchedSeconds?: number } };
 /** `retired`: a First Printing booster no longer opened (migration data), listed for the careers that completed it before the switch. */
 export type SeriesStatus = { id: string; name: string; edition: string; retired?: boolean; /** A retired booster's: the series it became. */ successor?: string; unlockLevel: number | null; unlocked: boolean; owned: number; total: number; complete: boolean; rewards: Reward[]; completionReward: Reward | null; foils: number; gilded: boolean; cardsPerPack: number; look: SeriesLook | null };
 /** A series' bag colours (content/editions/second-printing/series.json `look`): a printed object, the same in both themes. */
@@ -698,11 +698,11 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
      * Timesheet source, and `unpaid`, "Keep going unpaid", files it for no Merit; one played by hand may draw Paid Time
      * Off) and the Merit split (what counts toward the Clearance Level and what is Merit only, credited by the economy).
      */
-    fileResult(receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource = "hand", { unpaid = false, speed = 1 }: { unpaid?: boolean; speed?: number } = {}): Payroll {
-      return fileReceipt(timesheetReceipt(receipt, source, { unpaid, speed }));
+    fileResult(receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource = "hand", { unpaid = false, speed = 1, watchedSeconds }: { unpaid?: boolean; speed?: number; watchedSeconds?: number } = {}): Payroll {
+      return fileReceipt(timesheetReceipt(receipt, source, { unpaid, speed, watchedSeconds }));
     },
     /** What fileResult would pay now, through the same gates (career, off the clock, already paid, filing day), writing nothing. */
-    forecastResult(receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource = "hand", options: { unpaid?: boolean; speed?: number } = {}): Payroll {
+    forecastResult(receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource = "hand", options: { unpaid?: boolean; speed?: number; watchedSeconds?: number } = {}): Payroll {
       const current = get();
       return current.status !== "career" || !current.state ? notACareer(current.status) : settlePaid(current.state, matchPay(timesheetReceipt(receipt, source, options)), now()).payroll;
     },

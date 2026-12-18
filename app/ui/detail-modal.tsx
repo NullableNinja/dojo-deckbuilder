@@ -4,7 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { useShellHold } from "../shell/shell-busy-hooks";
 import { LAYER, TopLayer } from "../shell/top-layer";
 
-export function DetailModal({ eyebrow, title, children, onClose, accent = "red", variant, closeLabel = "Close details" }: { eyebrow: string; title: string; children: ReactNode; onClose: () => void; accent?: "red" | "green" | "gold"; variant?: "sheet"; closeLabel?: string }) {
+export function DetailModal({ eyebrow, title, children, onClose, accent = "red", variant, closeLabel = "Close details" }: { eyebrow: string; title: string; children: ReactNode; onClose: () => void; accent?: "red" | "gold"; variant?: "sheet"; closeLabel?: string }) {
   useShellHold("modal");
   const modalRef = useRef<HTMLElement>(null);
   const onCloseRef = useRef(onClose);

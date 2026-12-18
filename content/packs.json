@@ -389,7 +389,8 @@
         "2": 0.5,
         "4": 0.25
       },
-      "handOffFullCreditShare": 0.5
+      "handOffFullCreditShare": 0.5,
+    "referenceReelSeconds": 30
     },
     "paidTimeOff": {
       "summary": "Paid Time Off (docs/proposals/progression-plan.md section 3.2, engine/economy/paid-time-off.mjs): each whole hour away (the app closed or hidden) banks perHour Merit, up to bank (three days). A hand-played match draws bonus x its Merit x the share of turns played by hand from the bank until it is spent. Not on the Timesheet: only hand play spends it, and it never decays.",
