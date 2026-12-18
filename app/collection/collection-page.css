@@ -133,7 +133,7 @@
 /* The Collection as one folder (docs/design/pages/pages-plan.md, M10): the Pack Counter's tab first, and how Merit is
    earned one tap from the page head (it turns to the Dojo Record and unfolds there). */
 @layer components {
-  .collection-earn-link { justify-self: start; min-height: 44px; padding: 0; font: 700 14px/1.2 var(--pf-sans); }
+  .collection-earn-link { justify-self: start; min-height: 44px; padding: 0; font: 700 14px/1.2 var(--pf-sans); white-space: nowrap; }
   .collection-earn-link:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
   /* The page head's links: how Merit is earned, and (for a player whose cards were renamed) the quiet way back to the list. */
   .collection-head-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 20px; }

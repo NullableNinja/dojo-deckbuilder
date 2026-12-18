@@ -1,56 +1,20 @@
-// Hit Your Numbers on Today (app/today/quota-contract.ts): Quota as a Job Board contract kind and a weekly-rotating
-// Contract of the Day format. The format is seeded by the week, so it is identical for everyone on a date; a quota
-// contract and a Quota day only choose the Quota table, which the engine plays and files quarter by quarter.
+// Hit Your Numbers on Today (app/today/quota-contract.ts): Quota as a Job Board contract kind. A quota contract only
+// chooses the Quota table, which the engine plays and files quarter by quarter. The Daily Bout plays it as one of its
+// challenge types (content/daily-bout.json).
 import test from "node:test";
 import assert from "node:assert/strict";
 import board from "../../content/job-board.json" with { type: "json" };
 import { contractById, dayBoard, shiftDay, TIERS } from "../../app/today/job-board.ts";
 import { contractSetup } from "../../app/today/job-bout.ts";
-import { DAILY_TABLE } from "../../app/today/daily-bout.ts";
-import { contractHouseRules, dailyFormat, dailyTableFor, isQuotaContract, quotaWeekday, weekdayOf, weekOf } from "../../app/today/quota-contract.ts";
+import daily from "../../content/daily-bout.json" with { type: "json" };
+import { contractHouseRules, isQuotaContract } from "../../app/today/quota-contract.ts";
 import { loadSecondPrintingGameData } from "../../engine/rules-loader.mjs";
 import { SecondPrintingGame } from "../../engine/game.mjs";
 import { quotaReceipt } from "../../engine/table-rules/quota.mjs";
 
-const DAY_MS = 86_400_000;
-// 2026-12-14 is a Monday.
-const MONDAY = Math.round(Date.UTC(2026, 11, 14) / DAY_MS);
-const WEEKS = 52;
-const daysOf = (week) => Array.from({ length: 7 }, (_, offset) => MONDAY + week * 7 + offset);
-
-test("the Contract of the Day format is seeded by the date: the same day always deals the same format", () => {
-  for (let day = MONDAY - 400; day < MONDAY + 400; day += 1) {
-    assert.deepEqual(dailyFormat(day), dailyFormat(day), `day ${day}`);
-    assert.equal(weekdayOf(day), new Date(day * DAY_MS).getUTCDay());
-    assert.equal(weekdayOf(weekOf(day)), 1, "a week starts on Monday");
-  }
-  // A player's local date is the key (app/today/local-day.ts): two players on the same date, in any time zone, share it.
-  const morning = new Date(2026, 11, 16, 1, 0).getTime();
-  const evening = new Date(2026, 11, 16, 23, 0).getTime();
-  const dayNumber = (now) => { const date = new Date(now); return Math.round(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS); };
-  assert.deepEqual(dailyFormat(dayNumber(morning)), dailyFormat(dayNumber(evening)));
-});
-
-test("each week has exactly one Hit Your Numbers day, on a weekday, and the day rotates from week to week", () => {
-  const picked = new Set();
-  for (let week = 0; week < WEEKS; week += 1) {
-    const quotaDays = daysOf(week).filter((day) => dailyFormat(day).id === "quota");
-    assert.equal(quotaDays.length, 1, `week ${week} has one Quota day`);
-    const weekday = weekdayOf(quotaDays[0]);
-    assert.ok(board.quota.contractOfTheDay.weekdays.includes(weekday), `week ${week}: day ${weekday} is a listed weekday`);
-    assert.equal(quotaWeekday(quotaDays[0]), weekday);
-    picked.add(weekday);
-  }
-  assert.equal(picked.size, board.quota.contractOfTheDay.weekdays.length, "over a year every listed weekday takes a turn");
-});
-
-test("a Quota day's Daily Bout is the shared table plus the house rule quota; every other day's is the shared table", () => {
-  for (const day of daysOf(0).concat(daysOf(1))) {
-    const table = dailyTableFor(day);
-    if (dailyFormat(day).id === "quota") assert.deepEqual(table, { ...DAILY_TABLE, houseRules: ["quota"] });
-    else assert.deepEqual(table, DAILY_TABLE);
-  }
-  assert.deepEqual(DAILY_TABLE.houseRules, [], "the shared table itself is unchanged");
+test("the Contract of the Day's weekly Quota format is gone: Hit Your Numbers is a Daily Bout challenge type now", () => {
+  assert.equal(board.quota.contractOfTheDay, undefined);
+  assert.ok(daily.types.some((type) => type.id === "hit-your-numbers" && type.setup.houseRules?.includes("quota")));
 });
 
 test("quota contracts: one per tier in content/job-board.json, posted by the rotation, set up at a Quota table", () => {

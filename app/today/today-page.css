@@ -14,8 +14,6 @@
   .today-memo .eyebrow { color: var(--pf-brass-text); }
   .today-memo p { margin: 2px 0 0; color: var(--pf-ink); font-size: 15px; line-height: 1.4; }
   .today-memo small { color: var(--pf-muted); font-size: 12px; }
-  .today-memo-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 4px; }
-  .today-memo-actions .button { min-height: 44px; }
 
   .today-contract { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface-raised); }
   .today-contract + .today-contract { margin-top: 12px; }
@@ -25,7 +23,7 @@
   .today-night { border-top: 4px solid var(--pf-brass); }
   .today-contract > .button { justify-self: start; min-height: 44px; }
   .today-contract.is-streak { grid-template-columns: 1fr auto; align-items: center; gap: 6px 12px; }
-  .today-contract.is-streak > .eyebrow, .today-contract.is-streak > h2 { grid-column: 1 / -1; }
+  .today-contract.is-streak > .eyebrow, .today-contract.is-streak > h2, .today-contract.is-streak > .today-challenge { grid-column: 1 / -1; }
   .today-contract.is-streak .today-actions { justify-self: end; }
   @media (max-width: 375px) {
     .today-contract.is-streak .today-actions { grid-column: 1 / -1; justify-self: start; }
@@ -40,7 +38,8 @@
 
   .today-status, .today-note, .today-filed { margin: 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.4; }
   .today-status b, .today-filed b { color: var(--pf-ink); }
-  .today-note a { color: var(--pf-action-text); font-weight: 700; }
+  /* A lone link in a note is still a control: 44px tall (it measured 252×19, mobile audit). */
+  .today-note a { display: inline-flex; align-items: center; min-height: 44px; color: var(--pf-action-text); font-weight: 700; }
   .today-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
   .today-actions .button { min-height: 44px; }
   .today-actions small { color: var(--pf-muted); font-size: 13px; }

@@ -1,0 +1,66 @@
+{
+  "$comment": "The Daily Bout's challenge types (docs/design/daily-bout-v2.md). Each day's bout is built around one collectible card: the player starts with it and must use it. A type says which cards it fits (`fits`: subtypes and placements; left out, every card), how the bout is set up (`setup`, written as an engine/positions.mjs position by engine/daily/challenge.mjs) and what meets it (`goal`, checked generically from the finished game). `rotation` tells scripts/build/build-daily-rotation.mjs how many cycles to prove and how many seeds to try per type. Nothing here names a card.",
+  "schemaVersion": 1,
+  "rotation": { "cycles": 2, "attemptsPerType": 6, "difficulty": "certified", "sceneCopies": 3 },
+  "types": [
+    {
+      "id": "field-test",
+      "name": "Field Test",
+      "brief": "Start with it in hand. Use it at least once and win.",
+      "setup": { "inHand": 1 },
+      "goal": { "win": true, "uses": 1 }
+    },
+    {
+      "id": "double-shift",
+      "name": "Double Shift",
+      "brief": "One copy in hand, one on top of your deck. Use it twice and win.",
+      "fits": { "placements": ["hand", "combo"] },
+      "setup": { "inHand": 1, "onDeck": 1 },
+      "goal": { "win": true, "uses": 2 }
+    },
+    {
+      "id": "closer",
+      "name": "The Closer",
+      "brief": "Two copies in hand, two on top of your deck, and they start 8 HP down. One of them has to land the finishing blow: win by knockout with it.",
+      "fits": { "subtypes": ["Attack"] },
+      "setup": { "inHand": 2, "onDeck": 2, "opponentHpBonus": -8 },
+      "goal": { "win": true, "finishingBlow": true }
+    },
+    {
+      "id": "hostile-takeover",
+      "name": "Hostile Takeover",
+      "brief": "The other side starts with 4 extra HP. Use it at least once and win.",
+      "setup": { "inHand": 1, "opponentHpBonus": 4 },
+      "goal": { "win": true, "uses": 1 }
+    },
+    {
+      "id": "hold-the-line",
+      "name": "Hold the Line",
+      "brief": "Use it, and still be standing when round 5 starts. A win before then counts too.",
+      "setup": { "inHand": 1 },
+      "goal": { "uses": 1, "standingAtRound": 5 }
+    },
+    {
+      "id": "one-trick",
+      "name": "One-Trick",
+      "brief": "It is your only Attack: every strike you play must be this card. Two copies in hand, four on top of your deck, and they start 8 HP down. Win.",
+      "fits": { "subtypes": ["Attack"] },
+      "setup": { "inHand": 2, "onDeck": 4, "opponentHpBonus": -8 },
+      "goal": { "win": true, "uses": 1, "onlyAttack": true }
+    },
+    {
+      "id": "kata-drill",
+      "name": "Kata Drill",
+      "brief": "A puzzle start: they are down to 8 HP. Use it and win by the end of round 3.",
+      "setup": { "inHand": 1, "opponentHp": 8 },
+      "goal": { "win": true, "uses": 1, "byRound": 3 }
+    },
+    {
+      "id": "hit-your-numbers",
+      "name": "Hit Your Numbers",
+      "brief": "At the Quota table: every two rounds is a quarter. Use it at least once and win.",
+      "setup": { "inHand": 1, "houseRules": ["quota"] },
+      "goal": { "win": true, "uses": 1 }
+    }
+  ]
+}

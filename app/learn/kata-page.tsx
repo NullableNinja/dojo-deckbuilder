@@ -1,4 +1,4 @@
-// Kata Problems (#kata; older #kata/<printing> addresses still land here): one set of puzzles. The set
+// Kata Problems, The Fundamentals' practice shelf (#fundamentals/practice; older #kata addresses still land here): one set of puzzles. The set
 // is a folder with a tab per Form (docs/design/pages/pages-plan.md, M8): the next problem to solve first, then the Form's
 // problems as short rows; a sealed Form is one card that says what opens it. The last tab is the reward ladder, which
 // counts every solve and pays card backs, a mat frame and titles from the Wardrobe. Each problem is a
