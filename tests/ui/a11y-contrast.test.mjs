@@ -72,9 +72,11 @@ for (const [file, selector, surface, minimum, finding] of PAIRS) {
 
 test("A11Y-4: the mat's combat cue word uses a text shade, not the bright frame colour", () => {
   const mat = read("app/mat/mat.css");
-  assert.match(mat, /\.playtest-vfx-cue--combat strong \{ display: block; color: var\(--vfx-text, var\(--vfx-ink, var\(--pf-action-text\)\)\);/);
-  for (const [cue, token] of [["attack", "--pf-brass-text"], ["certified", "--pf-brass-text"], ["damage", "--pf-action-text"]]) {
-    assert.match(mat, new RegExp(`\\.playtest-shell--live \\.playtest-vfx-cue--${cue} \\{[^}]*--vfx-text: var\\(${token}\\);`));
+  // The word never falls back to the bright frame colour: no --vfx-text means ink (arena accents, debuff).
+  assert.match(mat, /\.playtest-vfx-cue--combat strong \{ display: block; color: var\(--vfx-text, var\(--pf-ink\)\);/);
+  const fx = read("app/mat/arena-card-fx.css");
+  for (const [cue, token, css] of [["attack", "--pf-brass-text", mat], ["certified", "--pf-brass-text", mat], ["promotion", "--pf-brass-text", mat], ["damage", "--pf-action-text", mat], ["boost", "--pf-brass-text", fx]]) {
+    assert.match(css, new RegExp(`\\.playtest-vfx-cue--${cue} \\{[^}]*--vfx-ink: var\\(--pf-[\\w-]+\\); --vfx-text: var\\(${token}\\);`), `${cue} cue`);
     for (const [theme, tokens] of Object.entries(THEMES)) {
       const ratio = contrast(resolve(tokens, `var(${token})`), resolve(tokens, "var(--pf-surface-raised)"));
       assert.ok(ratio >= 3, `${theme}: the ${cue} cue (22px+ bold, large text) is ${ratio.toFixed(2)}:1`);

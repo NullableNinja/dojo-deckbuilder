@@ -37,26 +37,37 @@ async function open(browser, origin, save, hash, theme, viewport, mobile) {
   return { context, page };
 }
 
-/** Tabs through the page; returns the focused elements that show no outline, ring, border or shadow change. */
+/** What a focus indicator can change: outline, ring, border, fill and text, on the element, its ::before/::after and
+ *  the wrapper that carries the ring for a field (.search-box:focus-within). */
+function lookOf() {
+  const el = document.activeElement?.dataset.a11yProbe ? document.activeElement : document.querySelector("[data-a11y-probe]");
+  const parts = [el, el.parentElement].filter(Boolean).flatMap((node) => [getComputedStyle(node), getComputedStyle(node, "::before"), getComputedStyle(node, "::after")]);
+  return parts.map((style) => [style.outlineStyle, style.outlineWidth, style.outlineColor, style.boxShadow, style.borderColor, style.borderWidth, style.backgroundColor, style.color, style.textDecorationLine].join("|")).join("/");
+}
+
+/** Tabs through the page; returns the focused elements that look exactly the same unfocused. A permanent decorative
+ *  shadow (the paper offset shadow) is not a focus indicator, so focused and unfocused styles are compared. */
 async function invisibleFocus(page) {
   const misses = new Set();
   await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
   for (let step = 0; step < TABS; step += 1) {
     await page.keyboard.press("Tab");
-    const miss = await page.evaluate(() => {
+    const label = await page.evaluate(() => {
       const el = document.activeElement;
       if (!el || el === document.body) return null;
-      const focused = getComputedStyle(el);
-      const outline = focused.outlineStyle !== "none" && parseFloat(focused.outlineWidth) > 0;
-      const ring = focused.boxShadow !== "none";
-      const pseudo = ["::before", "::after"].some((part) => { const style = getComputedStyle(el, part); return style.content !== "none" && (style.outlineStyle !== "none" || style.boxShadow !== "none"); });
-      // A wrapper may carry the ring for its field (.search-box:focus-within).
-      const wrapper = el.parentElement && el.parentElement.matches(":focus-within") && getComputedStyle(el.parentElement).outlineStyle !== "none";
-      if (outline || ring || pseudo || wrapper) return null;
-      const label = (el.getAttribute("aria-label") ?? el.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 40);
-      return `${el.tagName.toLowerCase()}${el.className && typeof el.className === "string" ? `.${el.className.trim().split(/\s+/).join(".")}` : ""} "${label}"`;
+      el.dataset.a11yProbe = "1";
+      const text = (el.getAttribute("aria-label") ?? el.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 40);
+      return `${el.tagName.toLowerCase()}${el.className && typeof el.className === "string" ? `.${el.className.trim().split(/\s+/).join(".")}` : ""} "${text}"`;
     });
-    if (miss) misses.add(miss);
+    if (!label) continue;
+    await page.waitForTimeout(250); // let any focus transition finish
+    const focused = await page.evaluate(lookOf);
+    await page.evaluate(() => document.activeElement?.blur());
+    await page.waitForTimeout(250);
+    const unfocused = await page.evaluate(lookOf);
+    // Back onto the same element: Chromium keeps :focus-visible after keyboard use, and the next Tab continues from it.
+    await page.evaluate(() => { const el = document.querySelector("[data-a11y-probe]"); el?.focus(); delete el?.dataset.a11yProbe; });
+    if (focused === unfocused) misses.add(label);
   }
   return [...misses];
 }

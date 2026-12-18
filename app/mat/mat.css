@@ -2598,8 +2598,9 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
 
 /* Comic impact cue: readable as an event, not merely a flash. */
 .playtest-shell--live .playtest-vfx-cue--combat { min-width: min(280px, calc(100vw - 32px)); display: grid; gap: 4px; padding: 11px 14px 10px; }
-/* The cue word reads in the text shade of its colour (--vfx-text); the frame keeps the bright --vfx-ink. */
-.playtest-shell--live .playtest-vfx-cue--combat strong { display: block; color: var(--vfx-text, var(--vfx-ink, var(--pf-action-text))); font-family: var(--pf-display); font-size: clamp(22px, 3vw, 34px); letter-spacing: .08em; line-height: .9; }
+/* The cue word reads in the text shade of its colour (--vfx-text), or in ink when the colour has none; the frame keeps
+   the bright --vfx-ink (arena accents, promotion, boost and debuff included). */
+.playtest-shell--live .playtest-vfx-cue--combat strong { display: block; color: var(--vfx-text, var(--pf-ink)); font-family: var(--pf-display); font-size: clamp(22px, 3vw, 34px); letter-spacing: .08em; line-height: .9; }
 .playtest-shell--live .playtest-vfx-cue--combat small { display: block; color: var(--pf-ink-soft); font: 700 9px/1.3 var(--pf-mono); letter-spacing: .03em; }
 .playtest-shell--live.ddb-vfx-screen-v1 > :is(.playtest-topbar, .playtest-arena) { animation: ddb-vfx-screen-impact-wide 520ms ease-out; }
 .playtest-shell--live.ddb-vfx-screen-v2 > :is(.playtest-topbar, .playtest-arena) { animation: ddb-vfx-screen-impact-snap 520ms ease-out; }
@@ -3132,7 +3133,7 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
   background: var(--mat-dim) !important;
 }
 
-.playtest-shell--live .playtest-vfx-cue--promotion { --vfx-ink: var(--pf-brass); }
+.playtest-shell--live .playtest-vfx-cue--promotion { --vfx-ink: var(--pf-brass); --vfx-text: var(--pf-brass-text); }
 .playtest-shell--live .playtest-belt-promotion {
   position: fixed;
   left: 50%;

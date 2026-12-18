@@ -13,7 +13,8 @@ plus the house rules in AGENTS.md (44px touch targets, both themes co-equal, red
   were reprinted") is audited, then closed with Escape and the page under it audited too. The run fails on any serious
   or critical violation.
 - **By hand, scripted** (`npm run a11y:manual`, `scripts/probes/a11y-manual.mjs`, report only): Tab 40 times through
-  every route on desktop and flag any focused element with no visible indicator; count visible h1s and main landmarks;
+  every route on desktop and flag any control that looks the same focused and unfocused (outline, ring, border, fill,
+  text, pseudo-elements and a ring-carrying wrapper are compared, so a permanent paper shadow does not count as focus); count visible h1s and main landmarks;
   list targets under 44px on a phone; reflow at 320px wide (WCAG 1.4.10); and on Home, open the Field Agent menu with
   Enter, Tab 25 times, Escape, and check focus went in, stayed in, and came back to the trigger.
 - **By hand**: keyboard-only Quick Duel on desktop and phone (Start, FIGHT!, the scene card, the hand, the dock);
@@ -37,7 +38,7 @@ without a `main` landmark (M-1, Story lane).
 | A11Y-1 | Home, Bulletin tab (dark) | "Weekly Incident · 1 of 6" pager label was page ink on the manila folder: #f3f1ec on #a68d5a, 2.8:1 (2.1:1 for the count). | **Fixed**: manila ink (`--pf-manila-ink`) on manila, 7.7:1 light, 5.5:1 dark. `app/home/home-folder.css`. |
 | A11Y-2 | Rules, chapter index (desktop, light) | The open chapter's number was `--pf-action` on `--pf-surface-dim`, 3.7:1 at 10px. An older, dead rule in the same layer set it to `--pf-brass` (2.0:1). | **Fixed**: `--pf-action-text` (the token made for ember text); the dead rule removed. `app/ui/globals.css`. |
 | A11Y-3 | Mat, "Latest filing" label (desktop, light) | `--pf-brass` text on paper, 2.4:1. Set in three places, the winning one `!important`. | **Fixed**: `--pf-brass-text` in all three (6.7:1 light after A11Y-6, 7.0:1 dark). `app/mat/mat.css`. |
-| A11Y-4 | Mat, combat cue word (ATTACK, CERTIFIED, damage) | The big cue word used its frame colour as text: brass on paper, 2.6:1 at 22px. | **Fixed**: a `--vfx-text` shade per cue (`--pf-brass-text`, `--pf-action-text`); the frame keeps the bright colour. `app/mat/mat.css`. |
+| A11Y-4 | Mat, combat cue word (ATTACK, CERTIFIED, damage) | The big cue word used its frame colour as text: brass on paper, 2.6:1 at 22px. | **Fixed**: a `--vfx-text` shade per cue (`--pf-brass-text` for attack, certified, promotion and boost; `--pf-action-text` for damage); a cue with no text shade (block, debuff, the arena-effect accents) prints its word in `--pf-ink`. The frame keeps the bright colour. `app/mat/mat.css`, `app/mat/arena-card-fx.css`. |
 | A11Y-5 | Forge home (phone) | The five step chips are one sideways-scrolling row with a hidden scrollbar, and nothing in it can take focus, so a keyboard user cannot scroll it (axe `scrollable-region-focusable`). | **Fixed**: the list takes focus (`tabIndex={0}`, it already has an accessible name) and shows the focus ring. `app/forge/forge-home.tsx`, `card-forge.css`. |
 | A11Y-6 | Mat, lane toggle label (desktop, light) | `--pf-brass` on the board recess, 1.8:1 at 7px. Moving it to `--pf-brass-text` left 4.497:1. | **Fixed**: `--pf-brass-text` in both copies of the rule, and the light `--pf-brass-text` token darkened one step, #7a5610 to #76530f (4.7:1 on the recess, 5.1:1 on the dimmest paper; every other use only gains). `app/mat/mat.css`, `app/ui/globals.css`. |
 | A11Y-7 | Mat, lane toggle count (desktop, light) | `--pf-board-ink-soft` (#5b6163) on the board recess, 4.3:1 (3.8:1 on the board canvas). | **Fixed**: the light token darkened to #4d5355 (5.3:1 recess, 4.7:1 canvas). Dark unchanged. `app/ui/globals.css`. |
