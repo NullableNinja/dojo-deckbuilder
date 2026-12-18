@@ -10,7 +10,7 @@
     "story": { "label": "Story Mode chapters", "rule": "player" },
     "saga": { "label": "Story Mode chapters (the Saga)", "rule": "main", "note": "A chapter run deals its starting deck, finds and Equipment from the Second Printing game data by data rule (engine/story/catalog.mjs storyCatalog, through app/story/story-package.ts sagaCatalog), and its bouts, Watch, Quick-file and odds are played in the Second Printing. A run saved before the move replays from its seed on the Second Printing catalog (a kept card the catalog no longer deals is dropped); one that no longer replays closes as Case reassigned." },
     "story-mode": { "label": "Story Mode", "rule": "player", "note": "One printing per run, the lowest the run's modes all deal: its act elites are Boss Blitz bouts, so a run asks for the printing in the dojo-drama mode (docs/story-mode-build-plan.md P-4). Chapters still follow \"story\"." },
-    "case": { "label": "Case Files", "rule": "player" },
+    "case": { "label": "Boss Blitz Cases", "rule": "player" },
     "daily": { "label": "Daily Bout", "rule": "main", "note": "One table for everyone, whatever printing they chose." },
     "incident": { "label": "Weekly Incident", "rule": "main" },
     "orientation": { "label": "Orientation Day", "rule": "main" },

@@ -33,3 +33,22 @@ export function frameStats(frames, longtasks, loafs = []) {
 export function tapStats(taps) {
   return { taps: taps.length, p50: round(quantile(taps, 0.5)), p95: round(quantile(taps, 0.95)), max: round(Math.max(0, ...taps)) };
 }
+
+/** The numbers the CI perf check guards (the phone profile): the bout's p95 frame time and the tap's p50. */
+export const GUARDED = [
+  { key: "p95 frame", read: (run) => run?.frames?.p95 },
+  { key: "tap p50", read: (run) => run?.input?.p50 },
+];
+
+/**
+ * Compares two probe runs of the same profile (`before` the base, `after` the change): each guarded number, its change,
+ * and whether it got worse by more than `tolerance` (0.15 = 15%). A number either run lacks is reported, never failed.
+ */
+export function compareRuns(before, after, tolerance = 0.15) {
+  return GUARDED.map(({ key, read }) => {
+    const was = read(before), now = read(after);
+    if (was == null || now == null) return { key, was, now, change: null, worse: false };
+    const change = was ? (now - was) / was : 0;
+    return { key, was, now, change: round(change * 100), worse: change > tolerance };
+  });
+}
