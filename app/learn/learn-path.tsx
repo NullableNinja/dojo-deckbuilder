@@ -10,10 +10,12 @@ import { certified, EXAMINERS, examOpen, practiceFor, readFundamentals, type Exa
 import { examFighterId, examRoster, launchExam } from "./exam-launch";
 import { launchKata } from "./kata-launch";
 import { readKataProgress } from "./kata-progress";
-import { launchOrientation, orientationStatus } from "./orientation-launch";
+import { launchOrientation, needsOrientation } from "./orientation-launch";
 
 type StepState = "passed" | "open" | "sealed";
-type Step = { id: string; title: string; line: string; state: StepState; portrait: string | null; action?: ReactNode; more?: ReactNode };
+/** `action(primary)`: the step's own button; only the path's next step (the first open one) is the ember primary. */
+type Step = { id: string; title: string; line: string; state: StepState; portrait: string | null; action?: (primary: boolean) => ReactNode; more?: ReactNode };
+const tone = (primary: boolean) => `button ${primary ? "primary" : "ghost"}`;
 
 const portraitOf = (examiner: Examiner) => fighterIllustrationUrl({ name: examiner.name, catalogId: "" }) ?? null;
 const STATE_WORDS: Record<StepState, string> = { passed: "Certified", open: "Open", sealed: "Sealed" };
@@ -22,7 +24,7 @@ const STATE_WORDS: Record<StepState, string> = { passed: "Certified", open: "Ope
 function usePath(examiner?: string, problem?: string, focusProblem?: (node: HTMLButtonElement | null) => void) {
   const [progress] = useState(readFundamentals);
   const [practice] = useState(readKataProgress);
-  const [orientation] = useState(orientationStatus);
+  const [orientationDone] = useState(() => !needsOrientation()); // a veteran's Orientation reads done (W1-06)
   const [fighterId] = useState(() => examFighterId(examRoster()));
   const edition = matchEdition("exam");
   const exams: Step[] = EXAMINERS.map((entry, index) => {
@@ -30,8 +32,8 @@ function usePath(examiner?: string, problem?: string, focusProblem?: (node: HTML
     const problems = state === "sealed" ? [] : practiceFor(entry, edition);
     return {
       id: entry.id, title: entry.name, line: state === "sealed" ? `Pass Exam ${index} to open` : entry.lesson, state, portrait: portraitOf(entry),
-      action: state === "open" ? <>
-        <button type="button" className="button primary" onClick={() => launchExam(entry, fighterId, edition)} disabled={!fighterId}>Take the exam <span aria-hidden="true">→</span></button>
+      action: state === "open" ? (primary) => <>
+        <button type="button" className={tone(primary)} onClick={() => launchExam(entry, fighterId, edition)} disabled={!fighterId}>Take the exam <span aria-hidden="true">→</span></button>
         <a className="text-link" href={serializeRoute({ page: "fundamentals" })}>Read the case file</a>
       </> : undefined,
       more: problems.length ? <details open={entry.id === examiner || undefined}><summary>Practice problems · optional</summary><ul>{problems.map((exercise) => <li key={exercise.id}>
@@ -43,14 +45,14 @@ function usePath(examiner?: string, problem?: string, focusProblem?: (node: HTML
     };
   });
   const orientationStep: Step = {
-    id: "orientation", title: "Orientation Day", line: "One guided fight with the Crash Test Dummy · 2 min", state: orientation.completed ? "passed" : "open", portrait: portraitOf(EXAMINERS[0]),
-    action: orientation.completed ? <button type="button" className="button ghost" onClick={launchOrientation}>Replay Orientation</button>
-      : <button type="button" className="button primary" onClick={launchOrientation}>Fight the Dummy <span aria-hidden="true">→</span></button>,
+    id: "orientation", title: "Orientation Day", line: "One guided fight with the Crash Test Dummy · 2 min", state: orientationDone ? "passed" : "open", portrait: portraitOf(EXAMINERS[0]),
+    action: (primary) => orientationDone ? <button type="button" className="button ghost" onClick={launchOrientation}>Replay Orientation</button>
+      : <button type="button" className={tone(primary)} onClick={launchOrientation}>Fight the Dummy <span aria-hidden="true">→</span></button>,
   };
   const done = certified(progress);
   const certificate: Step = {
     id: "certificate", title: "Certified Recruit", line: done ? "All four exams passed. The Department filed your certificate." : "Pass all four exams for the certificate and its title.", state: done ? "passed" : "sealed", portrait: null,
-    action: done ? <a className="button ghost" href={serializeRoute({ page: "fundamentals" })}>View your certificate</a> : undefined,
+    action: done ? () => <a className="button ghost" href={serializeRoute({ page: "fundamentals" })}>View your certificate</a> : undefined,
   };
   return [orientationStep, ...exams, certificate];
 }
@@ -60,18 +62,19 @@ export function LearnPath({ examiner, problem, focusLesson, focusProblem }: { ex
   const steps = usePath(examiner, problem, focusProblem);
   const counted = steps.slice(0, -1); // Orientation and the four exams; the certificate is the finish line.
   const passed = counted.filter((step) => step.state === "passed").length;
+  const next = steps.find((step) => step.state === "open")?.id;
   return <section className="learn-path" aria-labelledby="learn-path-title">
     <header className="learn-path-head">
       <h2 id="learn-path-title">Training path</h2>
       <p className="learn-path-meter" role="img" aria-label={`${passed} of ${counted.length} steps done`}><b>{passed}</b> of {counted.length}<span aria-hidden="true">{counted.map((step) => <i key={step.id} className={step.state === "passed" ? "is-done" : ""} />)}</span></p>
     </header>
-    <ol className="learn-steps">{steps.map((step) => <li key={step.id} className={`learn-step is-${step.state}`} ref={step.id === examiner ? focusLesson : undefined} tabIndex={step.id === examiner ? -1 : undefined}>
+    <ol className="learn-steps">{steps.map((step) => <li key={step.id} className={`learn-step is-${step.state}${step.id === next ? " is-next" : ""}`} aria-current={step.id === next ? "step" : undefined} ref={step.id === examiner ? focusLesson : undefined} tabIndex={step.id === examiner ? -1 : undefined}>
       <span className="learn-step-node" aria-hidden="true">{step.portrait ? <img src={step.portrait} alt="" loading="lazy" decoding="async" /> : <b>✓</b>}{step.state === "sealed" && <i className="learn-step-lock" />}</span>
       <div className="learn-step-copy">
-        <span className="learn-step-state">{step.state === "passed" ? <i className="learn-step-stamp">{STATE_WORDS.passed}</i> : STATE_WORDS[step.state]}</span>
+        <span className="learn-step-state">{step.state === "passed" ? <i className="learn-step-stamp">{STATE_WORDS.passed}</i> : step.id === next ? "Next" : STATE_WORDS[step.state]}</span>
         <h3>{step.title}</h3>
         <p>{step.line}</p>
-        {step.action && <div className="learn-step-actions">{step.action}</div>}
+        {step.action && <div className="learn-step-actions">{step.action(step.id === next)}</div>}
         {step.more}
       </div>
     </li>)}</ol>
