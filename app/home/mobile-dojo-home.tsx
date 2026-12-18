@@ -130,7 +130,6 @@ function Today({ storyUrl, storyFighterId }: { storyUrl: string; storyFighterId:
       {shown("review") && <a className="mobile-dojo-today-card" href={serializeRoute({ page: "review" })}>
         <div className="mobile-dojo-today-art mobile-dojo-today-art--review" aria-hidden="true"><FighterArt fighterId={bossId} /></div>
         <span className="mobile-dojo-today-caption"><strong>{REVIEW.title}</strong><small>{left ? `${left} ${left === 1 ? "attempt" : "attempts"} left` : "Back tomorrow"}</small></span>
-        {dot("review")}
       </a>}
       <a className="mobile-dojo-today-card" href={docket ? serializeRoute(docket.route) : storyUrl}>
         <div className="mobile-dojo-today-art mobile-dojo-today-art--story" aria-hidden="true"><img className="mobile-dojo-today-venue" src={storyArt} alt="" loading="lazy" decoding="async" /><FighterArt fighterId={docket?.fighterId ?? storyFighterId} /></div>
@@ -140,7 +139,6 @@ function Today({ storyUrl, storyFighterId }: { storyUrl: string; storyFighterId:
       {shown("jobs") && <a className="mobile-dojo-today-card" href={serializeRoute({ page: "jobs" })}>
         <div className="mobile-dojo-today-art mobile-dojo-today-art--jobs" aria-hidden="true">{(open[0] ?? board[0])?.client && <FighterArt fighterId={(open[0] ?? board[0]).client} />}</div>
         <span className="mobile-dojo-today-caption"><strong>Job Board</strong><small>{open.length ? `${open.length} of ${board.length} open` : "All done today"}</small></span>
-        {dot("jobs")}
       </a>}
     </div>
   </section>;

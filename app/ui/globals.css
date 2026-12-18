@@ -547,7 +547,8 @@
   .settings-hero-copy h1 em { color: var(--pf-action); font-style: normal; }
   .settings-hero-copy p { max-width: 650px; margin: 22px 0 0; color: var(--pf-muted); font-size: 14px; line-height: 1.65; }
   .settings-saved { display: inline-flex; align-items: center; gap: 8px; margin-top: 21px; color: var(--pf-muted); font-family: var(--pf-mono); font-size: 12px; text-transform: uppercase; }
-  .settings-saved i { width: 8px; height: 8px; border-radius: 50%; background: var(--pf-action); box-shadow: 0 0 0 4px color-mix(in srgb, var(--pf-action) 18%, transparent); }
+  /* "Saved" is calm, settled state: a brass check, never the ember task dot (design study W1-26). */
+  .settings-saved i { width: 10px; height: 6px; margin-bottom: 3px; border-left: 2.5px solid var(--pf-brass-text); border-bottom: 2.5px solid var(--pf-brass-text); transform: rotate(-45deg); }
   .settings-hero-art { position: relative; min-height: 220px; display: grid; place-items: center; border: 1px solid var(--pf-line-strong); color: #fffaf0; background: var(--pf-blue-deep); box-shadow: 10px 12px 0 var(--pf-canvas-deep); transform: rotate(2deg); }
   .settings-hero-art::before, .settings-hero-art::after { content: ""; position: absolute; border: 1px solid rgba(247,240,223,.23); }
   .settings-hero-art::before { inset: 12px; transform: rotate(-4deg); }
