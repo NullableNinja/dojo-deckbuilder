@@ -104,8 +104,6 @@
     .quickstart-v2 .quickstart-hero-actions { display: grid; grid-template-columns: 1fr; }
     .quickstart-v2 .quickstart-hero-actions .button { width: 100%; }
     .search-page .search-dashboard-total strong { font-size: 36px; }
-    .search-page .search-dashboard-filters { flex-wrap: nowrap; min-width: 0; overflow-x: auto; padding: 0 4px 4px; overscroll-behavior-x: contain; }
-    .search-page .search-dashboard-filters > button { flex: 0 0 auto; min-height: 44px; }
   }
 
   @media (orientation: landscape) and (max-height: 500px) {
