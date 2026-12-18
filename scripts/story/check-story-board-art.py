@@ -14,7 +14,6 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 STORY = ROOT / "app/assets/story"
 PACKAGE = ROOT / "content/story/packages/act-one-invoices"
-BOARD_COUNT = 168
 FULL_SIZE = (1080, 1920)
 PHONE_SIZE = (540, 960)
 BOARD_LIMIT = 120_000
@@ -37,8 +36,9 @@ def shipped_chapters():
     saga = read_json(PACKAGE / "package.json")["saga"]
     arcs = [read_json(PACKAGE / "arcs" / f"{arc}.json") for arc in saga["arcs"]]
     chapters = [chapter for arc in arcs for chapter in arc["chapters"]]
-    if len(chapters) != BOARD_COUNT or len(set(chapters)) != BOARD_COUNT:
-        raise ValueError(f"Saga must list {BOARD_COUNT} distinct chapters")
+    # The count moves as acts become cases (docs/story/rebuild-2026-12.md); every chapter still has one board pair.
+    if not chapters or len(set(chapters)) != len(chapters):
+        raise ValueError("Saga must list its chapters once each")
     return chapters, {arc["protagonistId"] for arc in arcs}
 
 

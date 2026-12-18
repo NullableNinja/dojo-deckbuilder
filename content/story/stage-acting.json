@@ -43,8 +43,8 @@
     "DDB-CHR-CORE-041": "whirlwind-wynn-rest"
   },
   "scenes": {
-    "bento-3.won": {
-      "b6": [
+    "bento-1.won": {
+      "w6": [
         {
           "actor": "DDB-CHR-CORE-023",
           "art": "story-hand-over-ladle"
@@ -59,32 +59,23 @@
         }
       ]
     },
-    "ch-005-3.won": {
-      "b1": [
-        {
-          "actor": "DDB-CHR-CORE-005",
-          "art": "coach-karen-keeps-one-complaint"
-        }
-      ]
-    },
-    "ch-005-4.mid": {
-      "b1": [
+    "ch-005-1.won": {
+      "w6": [
         {
           "actor": "STORY-BOARD",
           "art": "board-assigns-docket",
           "side": "left"
         }
       ],
-      "v03-field-clerks-docket": [
+      "w8": [
         {
-          "actor": "STORY-BOARD",
-          "art": "board-assigns-docket",
-          "side": "left"
+          "actor": "DDB-CHR-CORE-005",
+          "art": "coach-karen-keeps-one-complaint"
         }
       ]
     },
-    "ch-006-3.open": {
-      "b1": [
+    "ch-006-1.pre-boss": {
+      "p2": [
         {
           "actor": "DDB-CHR-CORE-006",
           "art": "coupon-carl-guards-the-receipt"
@@ -331,8 +322,8 @@
         }
       ]
     },
-    "ch-033-3.won": {
-      "b3": [
+    "ch-033-1.won": {
+      "w4": [
         {
           "actor": "DDB-CHR-CORE-033",
           "art": "steve-refuses-rank"
@@ -473,6 +464,22 @@
         }
       ]
     },
+    "parry-1.mid": {
+      "m2": [
+        {
+          "actor": "NPC-TEMP-AUDITOR",
+          "art": "auditor-explains-lunch-fee",
+          "side": "left"
+        }
+      ],
+      "m4": [
+        {
+          "actor": "NPC-TEMP-AUDITOR",
+          "art": "auditor-explains-lunch-fee",
+          "side": "left"
+        }
+      ]
+    },
     "parry-1.open": {
       "b2": [
         {
@@ -516,22 +523,6 @@
         {
           "actor": "DDB-CHR-CORE-001",
           "art": "parry-holds-lid"
-        }
-      ]
-    },
-    "parry-2.open": {
-      "b3": [
-        {
-          "actor": "NPC-TEMP-AUDITOR",
-          "art": "auditor-explains-lunch-fee",
-          "side": "left"
-        }
-      ],
-      "b4": [
-        {
-          "actor": "NPC-TEMP-AUDITOR",
-          "art": "auditor-explains-lunch-fee",
-          "side": "left"
         }
       ]
     }

@@ -2,9 +2,7 @@
   "scenes": {
     "bento-1.open": {
       "backdrop": "canteen-tray-return-conveyor",
-      "legacyIds": [
-        "023-chapter-1:preMatch"
-      ],
+      "legacyIds": [],
       "cast": [
         {
           "id": "DDB-CHR-CORE-023",
@@ -17,24 +15,26 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "action",
-          "text": "You come back to the hatch with the notice. The person at the front of the line asks whether watching the bout costs extra."
+          "text": "The hatch bell and the terminal beep at the same time. Bento takes the bell down.",
+          "id": "o1"
         },
         {
-          "id": "b2",
-          "kind": "action",
-          "text": "Bento waits for the terminal to answer. Its little red light is enjoying itself."
+          "kind": "line",
+          "speaker": "NPC-TEMP-AUDITOR",
+          "text": "Just reconciling! A free lunch that helps a pupil win is a combat advantage. I'll need a price. Any price. Zero is a price.",
+          "id": "o2"
         },
         {
-          "id": "b3",
-          "kind": "action",
-          "text": "The hatch bell and the terminal beep at the same time. Bento takes the bell down."
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-023",
+          "text": "Zero is a price. Write it down. Spell it out. I'll wait.",
+          "id": "o3"
         },
         {
-          "id": "b4",
           "kind": "action",
-          "text": "He lowers a lid over the terminal. The next beep is polite enough to ignore."
+          "text": "He lowers a lid over the terminal. The next beep is polite enough to ignore.",
+          "id": "o4"
         }
       ]
     },
@@ -53,22 +53,34 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "The invoices charge Steve for rescues and your queue for lunch. Same office. Same paper.",
-          "speaker": "DDB-CHR-CORE-001"
+          "speaker": "DDB-CHR-CORE-001",
+          "text": "They bill Steve for rescues and your queue for lunch. Same office. Same paper.",
+          "id": "m1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "You and I spar, everyone eats, and we file together, sweetheart.",
-          "speaker": "DDB-CHR-CORE-001"
+          "speaker": "DDB-CHR-CORE-023",
+          "text": "Then we need a date. Proof that lunch was free before anyone billed it.",
+          "id": "m2"
         },
         {
-          "id": "b3",
           "kind": "line",
-          "text": "Your ladle in my pot, Parry? Fine. Winner serves first. Everybody in the queue gets lunch.",
-          "speaker": "DDB-CHR-CORE-023"
+          "speaker": "DDB-CHR-CORE-001",
+          "text": "You've fed people here for years, Bento. What did you keep?",
+          "id": "m3"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-023",
+          "text": "Recipes. The recipe box is classified.",
+          "id": "m4"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-001",
+          "text": "So is my patience, dear.",
+          "id": "m5"
         }
       ]
     },
@@ -87,15 +99,37 @@
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "line",
-          "text": "We'll both take a turn at the hatch. Show me where you keep the bowls, sweetheart.",
-          "speaker": "DDB-CHR-CORE-001"
+          "kind": "action",
+          "text": "Bento opens the recipe box toward you. The oldest card has a crease from the apron he wore when the free lunches began.",
+          "cue": {
+            "visual": "reveal"
+          },
+          "id": "p1"
         },
         {
-          "id": "b2",
           "kind": "action",
-          "text": "Bento shifts his pot half a handspan to the left. Just enough room for a second ladle."
+          "text": "The card is for potato salad. Parry's name is on the back. The date is a year before the first meal charge.",
+          "id": "p2"
+        },
+        {
+          "kind": "action",
+          "text": "“Needs nerve,” someone has written in the margin. Parry covers it with her thumb before she passes the card to you.",
+          "cue": {
+            "visual": "quiet"
+          },
+          "id": "p3"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-001",
+          "text": "That's not my handwriting, dear. Copy the date. Leave the margin.",
+          "id": "p4"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-023",
+          "text": "Winner serves first. Everybody in the queue eats either way.",
+          "id": "p5"
         }
       ]
     },
@@ -114,18 +148,16 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
+          "speaker": "DDB-CHR-CORE-023",
           "text": "Parry, you may serve. You may not stir or season. You may look at the dumplings if both hands stay where I can see them.",
-          "speaker": "DDB-CHR-CORE-023"
+          "id": "v1"
         }
       ]
     },
     "bento-1.won": {
       "backdrop": "canteen-tray-return-conveyor",
-      "legacyIds": [
-        "023-chapter-1:victory"
-      ],
+      "legacyIds": [],
       "cast": [
         {
           "id": "DDB-CHR-CORE-023",
@@ -138,41 +170,45 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "That was a documented meal and a largely avoidable fight. Agent, please record them in that order.",
-          "speaker": "DDB-CHR-CORE-023"
+          "speaker": "DDB-CHR-CORE-023",
+          "text": "That was a documented meal and a largely avoidable fight. Agent, record them in that order.",
+          "id": "w1"
         },
         {
-          "id": "b2",
-          "kind": "action",
-          "text": "Parry turns the handle of the ladle toward him. Bento gives her the next bowl instead."
-        },
-        {
-          "id": "b3",
-          "kind": "line",
-          "text": "Just reconciling. I appear to have enjoyed the biscuit. Should I disclose that?",
-          "speaker": "NPC-TEMP-AUDITOR"
-        },
-        {
-          "id": "b4",
-          "kind": "line",
-          "text": "Have another one. Then you can disclose your favourite.",
-          "speaker": "DDB-CHR-CORE-023"
-        },
-        {
-          "id": "b5",
           "kind": "caption",
-          "text": "I signed as a witness. The young person at the front of the line came back to tell us the broth was too salty.",
-          "delivery": "night_book"
+          "delivery": "minutes",
+          "text": "One free meal, dated a year before the first charge. The charge on free lunch is withdrawn. Staff who serve it are to be paid.",
+          "id": "w2"
+        },
+        {
+          "kind": "line",
+          "speaker": "NPC-TEMP-AUDITOR",
+          "text": "Just reconciling. I appear to have enjoyed the biscuit. Should I disclose that?",
+          "id": "w3"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-023",
+          "text": "Have another. Then you can disclose your favourite.",
+          "id": "w4"
+        },
+        {
+          "kind": "action",
+          "text": "Bento frames the first receipt marked FREE and hangs it over the covered terminal.",
+          "id": "w5"
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Three names on the kitchen rota now. Mr. Bento turned the serving bell round so the next cook can reach it.",
+          "id": "w6"
         }
       ]
     },
     "bento-1.lost": {
       "backdrop": "canteen-tray-return-conveyor",
-      "legacyIds": [
-        "023-chapter-1:defeat"
-      ],
+      "legacyIds": [],
       "cast": [
         {
           "id": "DDB-CHR-CORE-023",
@@ -185,16 +221,16 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
+          "speaker": "DDB-CHR-CORE-023",
           "text": "You won the bout. The hatch stays open. I can be outcooked and still feed the queue.",
-          "speaker": "DDB-CHR-CORE-023"
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "Eat first, dear. We'll argue the case again once you've had lunch.",
-          "speaker": "DDB-CHR-CORE-001"
+          "speaker": "DDB-CHR-CORE-001",
+          "text": "Eat first, dear. We'll argue it again once you've had lunch.",
+          "id": "l2"
         }
       ]
     },

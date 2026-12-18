@@ -35,9 +35,9 @@ test("the v2 keys sit beside v1's, which v2 only reads", () => {
 test("a v1 save carries over: chapters won, the archive shelf, scenes read, and the run in progress closed with a receipt", () => {
   const { saga, archive } = migrateV1(PKG, V1_SAVE, { wonNodes: WON, campaigns: CAMPAIGNS });
   assert.equal(saga.version, SAGA_VERSION);
-  assert.deepEqual(Object.keys(saga.arcs["arc-parry"].chapters).sort(), ["parry-1", "parry-2", "parry-3"]);
-  assert.equal(saga.arcs["arc-parry"].complete, false, "parry-4 has no v1 chapter, so the arc is not complete");
-  assert.ok(saga.arcs["arc-bento"].chapters["bento-1"].won);
+  assert.deepEqual(Object.keys(saga.arcs["arc-parry"].chapters), ["parry-1"], "Parry's three v1 chapters win her case");
+  assert.equal(saga.arcs["arc-parry"].complete, true);
+  assert.equal(saga.arcs["arc-bento"], undefined, "one of Bento's three v1 chapters does not win his case");
   assert.deepEqual(saga.grants, {}, "no Gold Stars retroactively (owner question Q3)");
   assert.deepEqual(archive.corkboard, V1_SAVE.story.corkboard);
   assert.deepEqual(archive.recordAdded, [1, 2]);
@@ -88,77 +88,81 @@ test("Saga saves parse field by field; corrupt or other-version saves read as em
 test("a chapter's first clear pays Gold Stars once, keyed by canon; finishing the arc pays the arc's bundle once", () => {
   let saga = emptySaga(PKG);
   const grants = [];
-  for (const chapterId of ["parry-1", "parry-1", "parry-2", "parry-3", "parry-4"]) {
-    const result = recordChapterResult(PKG, saga, { arcId: "arc-parry", chapterId, won: true, receipt: { chapterId } });
+  for (const chapterId of ["ch-031-1", "ch-031-1", "ch-031-2", "ch-031-3", "ch-031-4"]) {
+    const result = recordChapterResult(PKG, saga, { arcId: "arc-031", chapterId, won: true, receipt: { chapterId } });
     saga = result.saga;
     grants.push(...result.grants);
   }
-  assert.deepEqual(grants.map((grant) => grant.key), ["saga:chapter:001-chapter-1", "saga:chapter:001-chapter-2", "saga:chapter:001-chapter-3", "saga:chapter:DDB-CHR-CORE-001:ending", "saga:arc:DDB-CHR-CORE-001:arc-parry"]);
+  assert.deepEqual(grants.map((grant) => grant.key), ["saga:chapter:031-chapter-1", "saga:chapter:031-chapter-2", "saga:chapter:031-chapter-3", "saga:chapter:DDB-CHR-CORE-031:031-ending", "saga:arc:DDB-CHR-CORE-031:arc-031"]);
   for (const grant of grants) for (const reward of grant.rewards) {
     assert.equal(reward.kind, "forgeMaterial");
     assert.equal(reward.id, "gold-star");
-    assert.equal(reward.for, "DDB-CHR-CORE-001", "credited to the protagonist, even on a Story loan");
+    assert.equal(reward.for, "DDB-CHR-CORE-031", "credited to the protagonist, even on a Story loan");
   }
-  assert.equal(grants.reduce((sum, grant) => sum + grant.rewards[0].amount, 0), 2 + 3 + 2 + 2 + 6);
-  assert.ok(saga.arcs["arc-parry"].complete);
-  assert.equal(recordChapterResult(PKG, saga, { arcId: "arc-parry", chapterId: "parry-2", won: true }).grants.length, 0, "a replay never pays twice");
+  assert.equal(grants.reduce((sum, grant) => sum + grant.rewards[0].amount, 0), 2 + 2 + 2 + 2 + 4);
+  assert.ok(saga.arcs["arc-031"].complete);
+  assert.equal(recordChapterResult(PKG, saga, { arcId: "arc-031", chapterId: "ch-031-2", won: true }).grants.length, 0, "a replay never pays twice");
   assert.equal(chapterGrantKey(PKG, "parry-1"), "saga:chapter:001-chapter-1");
   assert.equal(arcGrantKey(PKG, "arc-parry"), "saga:arc:DDB-CHR-CORE-001:arc-parry");
+  // A case is its arc: its first clear pays the chapter's Gold Stars and the arc's bundle together, once.
+  const solved = recordChapterResult(PKG, emptySaga(PKG), { arcId: "arc-parry", chapterId: "parry-1", won: true });
+  assert.deepEqual(solved.grants.map((grant) => grant.key), ["saga:chapter:001-chapter-1", "saga:arc:DDB-CHR-CORE-001:arc-parry"]);
+  assert.deepEqual(recordChapterResult(PKG, solved.saga, { arcId: "arc-parry", chapterId: "parry-1", won: true }).grants, []);
 });
 
 test("a migrated chapter is not paid again by a package that keys it the same way, and a loss pays nothing", () => {
   const { saga } = migrateV1(PKG, V1_SAVE, { wonNodes: WON, campaigns: CAMPAIGNS });
   const granted = { ...saga, grants: { "saga:chapter:001-chapter-1": true } };
-  assert.equal(recordChapterResult(PKG, granted, { arcId: "arc-parry", chapterId: "parry-1", won: true }).grants.length, 0);
-  assert.equal(recordChapterResult(PKG, emptySaga(PKG), { arcId: "arc-parry", chapterId: "parry-2", won: false }).grants.length, 0);
+  assert.equal(recordChapterResult(PKG, granted, { arcId: "arc-parry", chapterId: "parry-1", won: true }).grants.filter((grant) => grant.key.startsWith("saga:chapter:")).length, 0);
+  assert.equal(recordChapterResult(PKG, emptySaga(PKG), { arcId: "arc-bento", chapterId: "bento-1", won: false }).grants.length, 0);
 });
 
 test("what an arc carries into its next chapter: arc flags, drawn events, the Keepsake and the kept card", () => {
   const env = demoEnv();
-  const { saga } = recordChapterResult(PKG, emptySaga(PKG), { arcId: "arc-parry", chapterId: "parry-1", won: true, carry: { flags: ["arc.parry-stands-back", "run.temporary"], arcDrawn: ["g01-laminator-warm"], keepsake: "desk-orange-lid", card: "DDB-KAT-CORE-001" } });
-  const carry = carryFor(PKG, saga, "arc-parry");
-  assert.deepEqual(carry.arcFlags, ["arc.parry-stands-back"]);
-  const run = createChapterRun(env, { arcId: "arc-parry", chapterId: "parry-2", seed: 5, carry });
-  assert.ok(run.flags.includes("arc.parry-stands-back"));
+  const { saga } = recordChapterResult(PKG, emptySaga(PKG), { arcId: "arc-031", chapterId: "ch-031-1", won: true, carry: { flags: ["arc.bobby-asked-first", "run.temporary"], arcDrawn: ["g01-laminator-warm"], keepsake: "desk-orange-lid", card: "DDB-KAT-CORE-001" } });
+  const carry = carryFor(PKG, saga, "arc-031");
+  assert.deepEqual(carry.arcFlags, ["arc.bobby-asked-first"]);
+  const run = createChapterRun(env, { arcId: "arc-031", chapterId: "ch-031-2", seed: 5, carry });
+  assert.ok(run.flags.includes("arc.bobby-asked-first"));
   assert.ok(run.arcDrawn.includes("g01-laminator-warm"));
   assert.deepEqual(run.deskItems, ["desk-orange-lid"]);
   assert.equal(run.maxHp, PKG.rules.startingHp + 3);
   assert.deepEqual(run.deck.added, ["DDB-KAT-CORE-001"]);
-  assert.ok(carry.chaptersWon.includes("parry-1"));
+  assert.ok(carry.chaptersWon.includes("ch-031-1"));
 });
 
 test("a lost run is never wasted: its consolation becomes a head start, a Torn Page and shards toward a Gold Star", () => {
   const env = demoEnv();
-  const lost = { ...createChapterRun(env, { arcId: "arc-parry", chapterId: "parry-2", seed: 3 }), xp: 30, bouts: [{ kind: "boss", won: false }] };
+  const lost = { ...createChapterRun(env, { arcId: "arc-031", chapterId: "ch-031-2", seed: 3 }), xp: 30, bouts: [{ kind: "boss", won: false }] };
   const consolation = consolationFor(env, lost);
-  assert.deepEqual(consolation, { run: `${lost.seed}:${lost.actions}`, xp: 7, spareUniforms: 1, shard: { material: "gold-star", amount: 1 }, tornPage: PKG.chapters.get("parry-2").consolation.tornPage });
+  assert.deepEqual(consolation, { run: `${lost.seed}:${lost.actions}`, xp: 7, spareUniforms: 1, shard: { material: "gold-star", amount: 1 }, tornPage: PKG.chapters.get("ch-031-2").consolation.tornPage });
   const tryNumber = (n) => ({ ...consolation, run: `try-${n}` });
   let saga = emptySaga(PKG);
   const grants = [];
-  for (const [n, chapterId] of ["parry-2", "parry-2", "parry-2", "parry-3"].entries()) {
-    const result = recordChapterResult(PKG, saga, { arcId: "arc-parry", chapterId, won: false, consolation: tryNumber(n) });
+  for (const [n, chapterId] of ["ch-031-2", "ch-031-2", "ch-031-2", "ch-031-3"].entries()) {
+    const result = recordChapterResult(PKG, saga, { arcId: "arc-031", chapterId, won: false, consolation: tryNumber(n) });
     saga = result.saga;
     grants.push(...result.grants);
   }
-  assert.equal(saga.arcs["arc-parry"].chapters["parry-2"].shards, 2, "at most two shards from one chapter's losses");
-  assert.deepEqual(grants.map((grant) => grant.key), ["saga:shards:DDB-CHR-CORE-001:gold-star:1"], "three shards pay one Gold Star, once");
-  assert.deepEqual(grants[0].rewards, [{ kind: "forgeMaterial", id: "gold-star", amount: 1, for: "DDB-CHR-CORE-001" }]);
+  assert.equal(saga.arcs["arc-031"].chapters["ch-031-2"].shards, 2, "at most two shards from one chapter's losses");
+  assert.deepEqual(grants.map((grant) => grant.key), ["saga:shards:DDB-CHR-CORE-031:gold-star:1"], "three shards pay one Gold Star, once");
+  assert.deepEqual(grants[0].rewards, [{ kind: "forgeMaterial", id: "gold-star", amount: 1, for: "DDB-CHR-CORE-031" }]);
   assert.deepEqual(saga.tornPages, [consolation.tornPage.id]);
-  assert.equal(parseSaga(JSON.stringify(saga)).shards["DDB-CHR-CORE-001:gold-star"].paid, 1, "shards survive a reload");
+  assert.equal(parseSaga(JSON.stringify(saga)).shards["DDB-CHR-CORE-031:gold-star"].paid, 1, "shards survive a reload");
 
-  const carry = carryFor(PKG, saga, "arc-parry", [], "parry-2");
+  const carry = carryFor(PKG, saga, "arc-031", [], "ch-031-2");
   assert.deepEqual(carry.retry, { xp: 7, spareUniforms: 1 });
-  const retry = createChapterRun(env, { arcId: "arc-parry", chapterId: "parry-2", seed: 4, carry });
+  const retry = createChapterRun(env, { arcId: "arc-031", chapterId: "ch-031-2", seed: 4, carry });
   assert.equal(retry.headStart, 7);
   assert.equal(retry.xp, 7);
   assert.equal(retry.level, 1, "the head start can level up at once");
   assert.equal(retry.queue[0].source, "levelUp");
   assert.equal(retry.tokens.spareUniform, PKG.rules.spareUniforms + 1);
 
-  const cleared = recordChapterResult(PKG, saga, { arcId: "arc-parry", chapterId: "parry-2", won: true }).saga;
-  assert.equal(carryFor(PKG, cleared, "arc-parry", [], "parry-2").retry, null, "a win clears the head start");
-  const afterClear = recordChapterResult(PKG, cleared, { arcId: "arc-parry", chapterId: "parry-2", won: false, consolation: tryNumber(9) }).saga;
-  assert.equal(afterClear.arcs["arc-parry"].chapters["parry-2"].shards, 2, "a cleared chapter pays no more shards");
+  const cleared = recordChapterResult(PKG, saga, { arcId: "arc-031", chapterId: "ch-031-2", won: true }).saga;
+  assert.equal(carryFor(PKG, cleared, "arc-031", [], "ch-031-2").retry, null, "a win clears the head start");
+  const afterClear = recordChapterResult(PKG, cleared, { arcId: "arc-031", chapterId: "ch-031-2", won: false, consolation: tryNumber(9) }).saga;
+  assert.equal(afterClear.arcs["arc-031"].chapters["ch-031-2"].shards, 2, "a cleared chapter pays no more shards");
 });
 
 test("one lost run pays its consolation once: filing it again (a reload) adds no shard", () => {

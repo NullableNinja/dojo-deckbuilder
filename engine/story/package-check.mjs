@@ -14,6 +14,13 @@ import { OUTSIDE_KINDS, WORLD_EFFECT_KINDS } from "./world.mjs";
 import { setProblems } from "./event-sets.mjs";
 
 export const LIMITS = Object.freeze({ passingShare: 0.15, shortcuts: 1, topologies: 4, line: 140, arcChapters: [4, 6], boardTiles: [24, 40], chapterEvents: 12, replayOnly: 6, deliveryShare: 0.4, nonNumericShare: 0.5, gambleHp: -6, gambleReceipts: -5, junctionLook: 12, perks: 40 });
+/**
+ * A case (docs/story/rebuild-2026-12.md §5.2): an arc told on one hand-made board, held to the Casebook's bar. Its own
+ * events carry a first run (none drawn from the act or global decks), a placed set piece, and a verdict bout never
+ * easier than its fights.
+ */
+export const CASE_BAR = Object.freeze({ firstRun: LIMITS.chapterEvents, replayOnly: LIMITS.replayOnly });
+export const DIFFICULTY_ORDER = Object.freeze(["student", "certified", "master"]);
 export const BEAT_KINDS = Object.freeze(["caption", "line", "action", "choice", "cut", "illustration"]);
 export const VISUAL_CUES = Object.freeze(["impact", "reveal", "quiet"]);
 const BEAT_DELIVERIES = Object.freeze(["night_book", "minutes", "narrator_caption", "memo", "sticky_note", "overheard"]);
@@ -412,6 +419,34 @@ function checkChapter(report, context, entry) {
   if (!entry.script) report.error(`${dir}/script.json`, "", "the chapter has no script; add script.json.");
   else checkScript(report, context, `${dir}/script.json`, entry.script, chapter);
   checkPool(report, `${dir}/events.json`, entry.events ?? [], { chapter: true });
+  if (arc?.format === "case") checkCase(report, file, chapter, entry.events ?? []);
+}
+
+/** The rank of a bout's difficulty (student, certified, master), or -1 when it names none. */
+const difficultyRank = (bout) => DIFFICULTY_ORDER.indexOf(bout?.difficulty);
+
+/**
+ * A case's bar (rebuild doc §5.2): its own first-run and replay events, no shared decks on a run, a set piece that is
+ * one of its placed story stops, and a verdict bout never easier than the fights.
+ */
+function checkCase(report, file, chapter, events) {
+  const firstRun = events.filter((event) => !event.replayOnly && !event.chainOnly).length;
+  const replays = events.filter((event) => event.replayOnly).length;
+  if (firstRun < CASE_BAR.firstRun) report.error(file, "events", `a case needs at least ${CASE_BAR.firstRun} events of its own a first run can meet; it has ${firstRun}.`);
+  if (replays < CASE_BAR.replayOnly) report.error(file, "events", `a case needs at least ${CASE_BAR.replayOnly} replay-only events of its own; it has ${replays}.`);
+  const mix = chapter.events?.mix ?? {};
+  if ((mix.act ?? 0) > 0 || (mix.global ?? 0) > 0 || !(mix.chapter > 0)) report.error(file, "events.mix", "a case draws only its own events: { \"chapter\": 1, \"act\": 0, \"global\": 0 }.");
+  const stops = new Set((chapter.storyStops ?? []).map((stop) => stop.scene));
+  if (!chapter.setPiece?.scene) report.error(file, "setPiece", "a case names its set piece: { \"scene\": \"<one of its story stops>\", \"label\": \"...\" }.");
+  else if (!stops.has(chapter.setPiece.scene)) report.error(file, "setPiece.scene", `"${chapter.setPiece.scene}" is not one of this case's story stops (${[...stops].join(", ")}).`);
+  const bouts = chapter.bouts ?? {};
+  const boss = difficultyRank(bouts.boss);
+  if (boss < 0) report.error(file, "bouts.boss.difficulty", `a case sets its verdict bout's difficulty: one of ${DIFFICULTY_ORDER.join(", ")}.`);
+  const fights = difficultyRank(bouts.fights);
+  if (bouts.fights && fights < 0) report.error(file, "bouts.fights.difficulty", `a case sets its fights' difficulty: one of ${DIFFICULTY_ORDER.join(", ")}.`);
+  else if (boss >= 0 && fights > boss) report.error(file, "bouts.boss.difficulty", `the verdict bout (${bouts.boss.difficulty}) is easier than the fights (${bouts.fights.difficulty}); the verdict is never the easiest bout.`);
+  // The elite is an optional detour (often a Boss Blitz boss on its own terms), so it may be the hardest bout of the case.
+  if (bouts.elite && difficultyRank(bouts.elite) < 0 && !Number.isInteger(bouts.elite.difficultySteps)) report.error(file, "bouts.elite", "a case sets its elite's difficulty or difficultySteps.");
 }
 
 /**
@@ -431,8 +466,9 @@ function checkHandoff(report, context, file, path, next) {
 function checkArc(report, context, arc) {
   const file = `arcs/${arc.id}.json`;
   if (!context.refs.fighters.has(arc.protagonistId)) report.error(file, "protagonistId", `"${arc.protagonistId}" is not a fighter's Catalog ID.`);
-  const [low, high] = LIMITS.arcChapters;
-  if ((arc.chapters ?? []).length < low || arc.chapters.length > high) report.error(file, "chapters", `an arc has ${low} to ${high} chapters; this one lists ${(arc.chapters ?? []).length}.`);
+  const [low, high] = arc.format === "case" ? [1, 1] : LIMITS.arcChapters;
+  if (arc.format !== undefined && arc.format !== "case") report.error(file, "format", `"${arc.format}" is not an arc format; the one format is "case" (one hand-made board).`);
+  if ((arc.chapters ?? []).length < low || arc.chapters.length > high) report.error(file, "chapters", arc.format === "case" ? `a case is one chapter; this one lists ${(arc.chapters ?? []).length}.` : `an arc has ${low} to ${high} chapters; this one lists ${(arc.chapters ?? []).length}.`);
   for (const [index, id] of (arc.chapters ?? []).entries()) if (!context.chapters.has(id)) report.error(file, `chapters[${index}]`, `"${id}" has no chapters/${id}/chapter.json.`);
   for (const [index, next] of (arc.next ?? []).entries()) checkHandoff(report, context, file, `next[${index}]`, next);
   checkCondition(report, file, "opensAfter", arc.opensAfter);

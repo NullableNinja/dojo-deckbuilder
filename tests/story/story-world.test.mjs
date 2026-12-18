@@ -98,8 +98,8 @@ test("perspective links come from data: the other side of a retold event, and a 
   const parrySide = bento.find((path) => path.lead === PKG.arcs.get("arc-parry").protagonistId);
   assert.ok(parrySide, "Bento's Crossed Paths chapter points at Parry's side");
   assert.equal(parrySide.arcNumber, 1);
-  assert.equal(parrySide.chapterNumber, PKG.arcs.get("arc-parry").chapters.indexOf("parry-2") + 1);
-  assert.deepEqual(crossedPaths(ENV, "parry-1"), [], "a chapter that retells nothing has no note");
+  assert.equal(parrySide.chapterNumber, PKG.arcs.get("arc-parry").chapters.indexOf("parry-1") + 1);
+  assert.deepEqual(crossedPaths(ENV, "ch-006-1"), [], "a chapter that retells nothing has no note");
   const introduced = PKG.arcs.get("arc-bento").introducedIn;
   assert.ok(laterLeads(ENV, introduced.chapterId, introduced.scene).has(PKG.arcs.get("arc-bento").protagonistId));
   assert.equal(laterLeads(ENV, "parry-1", "parry-1.open").size, 0);
@@ -146,4 +146,14 @@ test("banter: story:check rejects a banter.add line that is missing or not gated
   const report = checkPackage(raw, refs);
   assert.ok(report.errors.some((line) => line.includes("\"missing\" is not in content/world-banter.json")), report.errors.join("\n"));
   assert.ok(report.errors.some((line) => line.includes("\"gated\" in content/world-banter.json must be gated")), report.errors.join("\n"));
+});
+
+test("a world. flag an authored story choice set is kept on a win, so a later case can call back to it; a loss keeps none", () => {
+  const carry = { flags: ["world.callback-choice", "run.only-this-run", "arc.only-this-arc"] };
+  const won = recordChapterResult(PKG, emptySaga(PKG), { arcId: "arc-parry", chapterId: "parry-1", won: true, carry });
+  assert.ok(worldFlags(won.saga).has("world.callback-choice"));
+  assert.ok(!worldFlags(won.saga).has("run.only-this-run"));
+  assert.ok(worldFlags(parseSaga(JSON.stringify(won.saga))).has("world.callback-choice"), "it survives a reload");
+  const lost = recordChapterResult(PKG, emptySaga(PKG), { arcId: "arc-parry", chapterId: "parry-1", won: false, carry });
+  assert.ok(!worldFlags(lost.saga).has("world.callback-choice"));
 });

@@ -1038,6 +1038,13 @@
             "null"
           ]
         },
+        "livingDojoNodes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
         "canonId": {
           "type": "string"
         },
@@ -1224,6 +1231,21 @@
           "items": {
             "type": "string"
           }
+        },
+        "setPiece": {
+          "type": "object",
+          "required": [
+            "scene"
+          ],
+          "properties": {
+            "scene": {
+              "type": "string",
+              "minLength": 1
+            },
+            "label": {
+              "type": "string"
+            }
+          }
         }
       }
     },
@@ -1278,13 +1300,18 @@
             "null"
           ]
         },
+        "format": {
+          "enum": [
+            "case"
+          ]
+        },
         "chapters": {
           "type": "array",
           "items": {
             "type": "string",
             "minLength": 1
           },
-          "minItems": 4,
+          "minItems": 1,
           "maxItems": 6
         },
         "next": {

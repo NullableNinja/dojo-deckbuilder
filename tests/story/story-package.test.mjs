@@ -22,16 +22,16 @@ test("the demo package passes the validator with no errors", () => {
   assert.deepEqual(errorsOf(testRaw()), []);
 });
 
-test("the demo holds Parry's full arc of four chapters and Bento's first chapter, a perspective switch on the same event", () => {
+test("the demo opens on Parry's case, which hands off to Bento's side of the same event", () => {
   const pkg = indexPackage(demoRaw());
   const parry = pkg.arcs.get("arc-parry");
-  assert.equal(parry.chapters.length, 4);
-  for (const id of parry.chapters) assert.ok(pkg.chapters.get(id).board, `${id} is playable`);
+  assert.deepEqual(parry.chapters, ["parry-1"], "a case is one chapter");
+  assert.ok(pkg.chapters.get("parry-1").board, "Parry's case is playable");
   const bento = pkg.arcs.get("arc-bento");
-  assert.ok(pkg.chapters.get(bento.chapters[0]).board, "Bento's first chapter is playable");
+  assert.ok(pkg.chapters.get(bento.chapters[0]).board, "Bento's case is playable");
   assert.notEqual(bento.protagonistId, parry.protagonistId);
   assert.deepEqual(parry.next.map((next) => next.arcId), ["arc-bento"]);
-  assert.deepEqual(pkg.chapters.get("bento-1").retells, pkg.chapters.get("parry-2").retells, "the same canon event from the other side");
+  assert.deepEqual(pkg.chapters.get("bento-1").retells, pkg.chapters.get("parry-1").retells, "the same canon event from the other side");
   assert.ok(pkg.events.size >= 60, `${pkg.events.size} events`);
   assert.equal(pkg.pools.get("global").length, 60);
   assert.ok(parry.rewards.onComplete.some((reward) => reward.kind === "forgeMaterial" && reward.id === "gold-star"));
@@ -63,10 +63,24 @@ test("validator: a wrong space kind names the file and path, and suggests the cl
 });
 
 test("validator: arcs need 4-6 chapters, chapters need a boss, opponents must be fighters", () => {
-  hasError(broken((raw) => { raw.arcs.find((arc) => arc.id === "arc-parry").chapters.pop(); }), /an arc has 4 to 6 chapters/);
+  hasError(broken((raw) => { raw.arcs.find((arc) => arc.id === "arc-031").chapters.pop(); }), /an arc has 4 to 6 chapters/);
   hasError(broken((raw) => { delete chapter(raw, "parry-1").chapter.bouts.boss; }), /every chapter needs a boss/);
   hasError(broken((raw) => { chapter(raw, "parry-1").chapter.bouts.fights.opponents[0] = "DDB-CHR-CORE-999"; }), /is not a fighter's Catalog ID/);
   hasError(broken((raw) => { chapter(raw, "parry-1").chapter.bouts.elite.opponentId = "DDB-CHR-CORE-001"; }), /cannot fight themselves/);
+});
+
+test("validator: a case is one chapter held to the Casebook's bar (docs/story/rebuild-2026-12.md §5.2)", () => {
+  const caseChapter = (raw) => chapter(raw, "parry-1");
+  hasError(broken((raw) => { raw.arcs.find((arc) => arc.id === "arc-parry").chapters.push("ch-031-1"); }), /a case is one chapter; this one lists 2/);
+  hasError(broken((raw) => { raw.arcs.find((arc) => arc.id === "arc-parry").format = "saga"; }), /"saga" is not an arc format/);
+  hasError(broken((raw) => { const own = caseChapter(raw); own.events = own.events.filter((event) => event.replayOnly || event.chainOnly).concat(own.events.filter((event) => !event.replayOnly && !event.chainOnly).slice(0, 11)); }), /at least 12 events of its own a first run can meet; it has 11/);
+  hasError(broken((raw) => { const own = caseChapter(raw); own.events = own.events.filter((event) => !event.replayOnly).concat(own.events.filter((event) => event.replayOnly).slice(0, 5)); }), /at least 6 replay-only events of its own; it has 5/);
+  hasError(broken((raw) => { caseChapter(raw).chapter.events.mix = { chapter: 0.5, act: 0.2, global: 0.3 }; }), /a case draws only its own events/);
+  hasError(broken((raw) => { delete caseChapter(raw).chapter.setPiece; }), /a case names its set piece/);
+  hasError(broken((raw) => { caseChapter(raw).chapter.setPiece.scene = "parry-1.won"; }), /"parry-1\.won" is not one of this case's story stops/);
+  hasError(broken((raw) => { caseChapter(raw).chapter.bouts.fights.difficulty = "master"; }), /the verdict bout \(student\) is easier than the fights \(master\)/);
+  hasError(broken((raw) => { delete caseChapter(raw).chapter.bouts.boss.difficulty; }), /a case sets its verdict bout's difficulty/);
+  assert.deepEqual(broken((raw) => { caseChapter(raw).chapter.bouts.elite.difficulty = "master"; }), [], "the elite, an optional detour, may be the hardest bout");
 });
 
 test("validator: events need a free walk-away, known effects, short lines and fair gambles; chains may not loop", () => {

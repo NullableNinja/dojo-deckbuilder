@@ -43,10 +43,13 @@ function veteranDevice({ sagaWritten }) {
     },
     run: { version: 1, plan: 1, status: "active", act: "IV", page: "DDB-CHR-CORE-015", seed: 99, deskItems: ["desk-lamp"], hp: 20, maxHp: 30 },
   };
-  // A Saga already in use: Parry's first chapter won (with its best run), a retry note on her second.
+  // A Saga already in use: Parry's case won (with its best run), a retry note on Bento's.
   const saga = emptySaga(ENV.pkg);
   saga.revision = 5;
-  saga.arcs = { "arc-parry": { chapters: { "parry-1": { won: true, bestReceipt: { score: 9 } }, "parry-2": { won: false, retry: { hp: 3 } } }, complete: false, keepsake: null, card: null, flags: ["met-bento"] } };
+  saga.arcs = {
+    "arc-parry": { chapters: { "parry-1": { won: true, bestReceipt: { score: 9 } } }, complete: true, keepsake: null, card: null, flags: ["met-bento"] },
+    "arc-bento": { chapters: { "bento-1": { won: false, retry: { hp: 3 } } }, complete: false, keepsake: null, card: null, flags: [] },
+  };
   const career = JSON.stringify({ checksum: 1, data: { merit: 48000 } });
   return {
     other,
@@ -58,24 +61,27 @@ function veteranDevice({ sagaWritten }) {
 }
 
 test("a veteran's Classic wins reach Story Mode's arcs, keeping what the Saga already held, once and for good", () => {
-  const { store } = veteranDevice({ sagaWritten: true });
+  const { store, other } = veteranDevice({ sagaWritten: true });
   const before = { v1: store.getItem(V1_KEY), career: store.getItem(CAREER_KEY), living: store.getItem(LIVING_KEY) };
   const saga = absorbV1(ENV, readSaga(store), store);
   assert.equal(store.getItem(V1_BACKUP_KEY), before.v1, "the v1 record is copied aside before the first carry");
   const parry = saga.arcs["arc-parry"];
-  assert.deepEqual(["parry-1", "parry-2", "parry-3"].map((id) => parry.chapters[id].won), [true, true, true], "every Living Dojo chapter won is won");
+  assert.equal(parry.chapters["parry-1"].won, true);
   assert.deepEqual(parry.chapters["parry-1"].bestReceipt, { score: 9 }, "the Saga's own best run is kept");
   assert.equal(parry.chapters["parry-1"].fromV1, undefined, "a chapter won in the Saga stays its own");
-  assert.deepEqual(parry.chapters["parry-2"].retry, { hp: 3 }, "what else a chapter held is kept");
-  assert.equal(parry.chapters["parry-3"].fromV1, true);
   assert.deepEqual(parry.flags, ["met-bento"]);
-  assert.equal(saga.arcs["arc-bento"].chapters["bento-1"].won, true);
-  assert.equal(saga.arcs["arc-bento"].chapters["bento-2"], undefined, "an unwon chapter stays open");
+  // A case is a fighter's whole testimony: one Living Dojo chapter of Bento's three does not win it.
+  assert.equal(saga.arcs["arc-bento"].chapters["bento-1"].won, false, "a case with campaign chapters still to win stays open");
+  assert.deepEqual(saga.arcs["arc-bento"].chapters["bento-1"].retry, { hp: 3 }, "what else a chapter held is kept");
   // A Classic win counts as a chapter finish (decision 301): a run of it carries it won, so its boss bout is a replay
   // (the replay share of Merit), and it pays no Gold Stars now or when it is won again.
-  assert.ok(carryFor(ENV.pkg, saga, "arc-parry").chaptersWon.includes("parry-3"));
-  assert.deepEqual(boutChapter({ kind: "boss", chapterId: "parry-3", chapterWon: true }), { chapter: "parry-3", finishes: true, finishedBefore: 1 });
-  assert.deepEqual(recordChapterResult(ENV.pkg, saga, { arcId: "arc-parry", chapterId: "parry-3", won: true }).grants, []);
+  const otherArc = [...ENV.pkg.arcs.values()].find((arc) => arc.protagonistId === other.id);
+  const otherChapter = otherArc.chapters.at(-1);
+  assert.ok(otherArc.chapters.every((id) => saga.arcs[otherArc.id].chapters[id].won), "every Living Dojo chapter won is won");
+  assert.equal(saga.arcs[otherArc.id].chapters[otherChapter].fromV1, true);
+  assert.ok(carryFor(ENV.pkg, saga, otherArc.id).chaptersWon.includes(otherChapter));
+  assert.deepEqual(boutChapter({ kind: "boss", chapterId: otherChapter, chapterWon: true }), { chapter: otherChapter, finishes: true, finishedBefore: 1 });
+  assert.deepEqual(recordChapterResult(ENV.pkg, saga, { arcId: otherArc.id, chapterId: otherChapter, won: true }).grants.filter((grant) => grant.key.startsWith("saga:chapter:")), [], "no chapter Gold Stars for a Classic win");
   // Idempotent: a second load changes nothing.
   assert.equal(absorbV1(ENV, saga, store), saga);
   // v1's finds are on the Classic shelf; the v1 save, the Living Dojo and the career (Merit) are untouched.
@@ -89,7 +95,7 @@ test("a veteran's Classic wins reach Story Mode's arcs, keeping what the Saga al
 test("a veteran opening Story Mode for the first time gets the same wins, the Classic run closed with its Desk Items", () => {
   const { store } = veteranDevice({ sagaWritten: false });
   const saga = absorbV1(ENV, readSaga(store), store);
-  assert.ok(["parry-1", "parry-2", "parry-3"].every((id) => saga.arcs["arc-parry"].chapters[id].won));
+  assert.equal(saga.arcs["arc-parry"].chapters["parry-1"].won, true, "Parry's three Living Dojo chapters win her case");
   assert.equal(saga.run, null);
   assert.equal(saga.receipts.at(-1).kind, "case-closed-early");
   assert.deepEqual(saga.keepsakeOffer, ["desk-lamp"]);

@@ -1,10 +1,15 @@
 {
   "id": "parry-1",
-  "title": "The Dish",
+  "title": "The Last Clean Casserole Dish",
   "livingDojoNode": "001-chapter-1",
+  "livingDojoNodes": [
+    "001-chapter-1",
+    "001-chapter-2",
+    "001-chapter-3"
+  ],
   "canonId": "parry-1",
-  "location": "break-room-sink",
-  "titleCard": "campaigns/001/001-chapter-1",
+  "location": "night-desk-orange-dish",
+  "titleCard": "campaigns/001/001-chapter-4",
   "board": {
     "topology": "hand",
     "file": "board.json"
@@ -12,7 +17,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Collect three witness statements",
+    "label": "Read three invoices back to the people they name",
     "reward": [
       {
         "kind": "deskItem.add",
@@ -77,6 +82,10 @@
       "opensOnLap": 2
     }
   ],
+  "setPiece": {
+    "scene": "parry-1.open",
+    "label": "Forty-one invoices, read aloud"
+  },
   "bouts": {
     "fights": {
       "count": 2,
@@ -106,9 +115,9 @@
     "file": "events.json",
     "act": "I",
     "mix": {
-      "chapter": 0.5,
-      "act": 0.2,
-      "global": 0.3
+      "chapter": 1,
+      "act": 0,
+      "global": 0
     }
   },
   "rewards": {
@@ -116,7 +125,7 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 2,
+        "amount": 8,
         "for": "protagonist"
       }
     ]
@@ -128,6 +137,47 @@
       "text": "Ledger copy. One orange casserole dish, returned. One orange lid, on loan. The line for the return date is blank."
     }
   },
-  "worldChanges": [],
-  "retells": []
+  "worldChanges": [
+    {
+      "id": "wc-invoices-everywhere",
+      "when": "win",
+      "bulletin": {
+        "headline": "WX-19 invoices are now issued Department-wide.",
+        "body": "Since the casserole dish, every desk has a stack of WX-19s. The cubicle maze is papered with them, and the Job Board has a refund to chase."
+      },
+      "effects": [
+        {
+          "kind": "flag.set",
+          "flag": "world.wx19-everywhere"
+        },
+        {
+          "kind": "location.variant",
+          "location": "office-cubicle-maze",
+          "variant": "invoices-taped"
+        },
+        {
+          "kind": "jobBoard.add",
+          "contracts": [
+            "job-world-wx19-refund"
+          ],
+          "flag": "world.wx19-everywhere"
+        },
+        {
+          "kind": "home.pin"
+        },
+        {
+          "kind": "banter.add",
+          "lines": [
+            "world-wx19-parry-1",
+            "world-wx19-bento-1",
+            "world-wx19-steve-1"
+          ],
+          "flag": "world.wx19-everywhere"
+        }
+      ]
+    }
+  ],
+  "retells": [
+    "EVT-17"
+  ]
 }

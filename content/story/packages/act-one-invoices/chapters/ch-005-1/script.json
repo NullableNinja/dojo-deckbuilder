@@ -2,72 +2,64 @@
   "scenes": {
     "ch-005-1.open": {
       "backdrop": "night-shift-reception-kiosk",
-      "legacyIds": [
-        "005-chapter-1:preMatch"
-      ],
+      "legacyIds": [],
       "cast": [
         {
           "id": "DDB-CHR-CORE-005",
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-031",
+          "id": "DDB-CHR-CORE-022",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "action",
-          "text": "You bring the paid-back membership receipt. Coach Karen opens her book to the first complaint. Someone has sent it a bill."
+          "text": "Coach Karen opens her binder to the first complaint. Someone has sent the complaint a bill.",
+          "id": "o1"
         },
         {
-          "id": "b2",
           "kind": "line",
+          "speaker": "DDB-CHR-CORE-005",
           "text": "They charged me for telling them the charges were wrong. I gave the charge one star. They invoice in whole numbers.",
-          "speaker": "DDB-CHR-CORE-005"
+          "id": "o2"
         },
         {
-          "id": "b3",
           "kind": "line",
-          "text": "The postal queue is two thousand and eleven items long. I want the Board here to hear the people who signed their names.",
-          "speaker": "DDB-CHR-CORE-005"
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "The Department's postal queue is two thousand and eleven items long. I want the Board here, in person, hearing people.",
+          "id": "o3"
         },
         {
-          "id": "b4",
           "kind": "line",
-          "text": "No, the cups can wait. That’s a separate page. I know where it is.",
-          "speaker": "DDB-CHR-CORE-005"
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "Night desk, I need the name of whoever received these. Not the desk. The person.",
+          "id": "o4"
         },
         {
-          "id": "b5",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "The class bell cut across my answer. Coach Karen left with my second-best pen clipped to her binder. Noted. Not forgotten.",
+          "id": "o5"
+        },
+        {
           "kind": "line",
-          "text": "Agent, I’ve put you down as delivery. Night desk, I need the name of the person who actually received it.",
-          "speaker": "DDB-CHR-CORE-005"
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "Carl's list starts with the pupils who stopped coming. Good. Those are the ones nobody counts.",
+          "when": {
+            "worldFlag": "world.carl-found-the-lapsed"
+          },
+          "id": "o6"
         },
         {
-          "id": "b6",
-          "kind": "caption",
-          "text": "The class bell cut across my answer. Coach Karen was already holding the binder open with one elbow.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b7",
-          "kind": "caption",
-          "text": "My second-best pen was clipped to it when she left. There was a new line for witness, in her handwriting.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b8",
-          "kind": "action",
-          "text": "You find Sentry Bobby by the loading gate. His statement is taped where the equipment tag covers the line for his name.",
-          "backdrop": "no-parking-loading-dock"
-        },
-        {
-          "id": "b9",
-          "kind": "caption",
-          "text": "The return stamp is REJECTED. Reason: equipment. He has written “please ask me” in the only space left.",
-          "delivery": "night_book"
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "Carl's list starts with the pupils who still come. Fine. We'll find the others ourselves.",
+          "when": {
+            "worldFlag": "world.carl-kept-the-regulars"
+          },
+          "id": "o7"
         }
       ]
     },
@@ -80,26 +72,78 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-031",
+          "id": "DDB-CHR-CORE-022",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "line",
-          "text": "I was there. The clerk said I can’t hear an invoice because I don’t have an ear on the form. Ask who told the pupil where to stand.",
-          "speaker": "DDB-CHR-CORE-031"
+          "kind": "action",
+          "text": "Sentry Bobby stands by the loading gate. His statement is taped where the equipment tag covers the line for his name.",
+          "id": "m1"
         },
         {
-          "id": "director-after-1",
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-031",
+          "text": "I was there. The clerk said I can't hear an invoice, because there's no ear on the form. Ask who told the pupil where to stand.",
+          "id": "m2"
+        },
+        {
           "kind": "action",
-          "text": "You turn his statement to face him and wait for him to finish. Karen lowers her pen without writing the last word for him."
+          "text": "You turn his statement to face him and wait. Karen lowers her pen without writing the last word for him.",
+          "id": "m3"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-031",
+          "text": "Write person in the box. If the word doesn't fit, the box has a problem.",
+          "id": "m4"
+        },
+        {
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "How does Karen file Bobby's statement?",
+          "options": [
+            {
+              "label": "In his own words, with the equipment tag showing underneath.",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.karen-bobby-own-words"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.bobby-filed-in-his-words"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "Typed clean, so the postal reviewers can't refuse it.",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.karen-bobby-typed"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.bobby-filed-typed"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "ch-005-1.pre-boss": {
-      "backdrop": "after-hours-equipment-cage",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [],
       "cast": [
         {
@@ -107,27 +151,50 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-031",
+          "id": "DDB-CHR-CORE-022",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "line",
-          "text": "The Demonstration Clause gives a registered party a hearing. Bobby, would you take a round, if you can call it off at any time?",
-          "speaker": "DDB-CHR-CORE-005"
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "Three slips: the appeal, the fee for filing it, the fee for disagreeing. All three cite the same four words. The Agreement, clause 9.",
+          "cue": {
+            "visual": "reveal"
+          },
+          "id": "p1"
         },
         {
-          "id": "b2",
+          "kind": "action",
+          "text": "Sensei Ducktape reads the line over your shoulder and goes very still. He asks the night desk which agreement. Nobody can tell him.",
+          "cue": {
+            "visual": "quiet"
+          },
+          "id": "p2"
+        },
+        {
           "kind": "line",
-          "text": "Yes, Coach. Put voluntary in the first line. I’ve been the thing people hit without asking for a long time.",
-          "speaker": "DDB-CHR-CORE-031"
+          "speaker": "DDB-CHR-CORE-022",
+          "text": "Two complaints with the same crease. Each one says the other is the copy. They've billed two Margos and two coaches.",
+          "id": "p3"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "The extra complaint came from me. I thought a second copy would get us heard sooner. It got us billed twice.",
+          "id": "p4"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "Put my name on the correction. Margo, I could use a practice round. One appeal, two signatures. No scores on the envelope.",
+          "id": "p5"
         }
       ]
     },
     "ch-005-1.vs": {
-      "backdrop": "after-hours-equipment-cage",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [],
       "cast": [
         {
@@ -135,106 +202,108 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-031",
+          "id": "DDB-CHR-CORE-022",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "action",
-          "text": "You check Bobby’s name against both lists. He is marked student on one and equipment on the other."
-        },
-        {
-          "id": "b2",
-          "kind": "action",
-          "text": "Karen waits outside his reach for an answer. Bobby gives the go-ahead himself."
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-022",
+          "text": "One copy, two signatures, one round. If a second Margo turns up, save her a chair.",
+          "id": "v1"
         }
       ]
     },
     "ch-005-1.won": {
-      "backdrop": "hearing-exhibit-table",
-      "legacyIds": [
-        "005-chapter-1:victory"
-      ],
+      "backdrop": "municipal-budget-hearing-mat",
+      "legacyIds": [],
       "cast": [
         {
           "id": "DDB-CHR-CORE-005",
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-031",
+          "id": "DDB-CHR-CORE-022",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "line",
-          "text": "Agent, file the account Bobby gave you. One pupil said it hurt. One witness heard them. We have room on the page for both.",
-          "speaker": "DDB-CHR-CORE-005"
-        },
-        {
-          "id": "b2",
           "kind": "caption",
-          "text": "Bobby’s equipment tag remains disputed. His student registration makes him eligible to speak.",
-          "delivery": "minutes"
+          "delivery": "minutes",
+          "text": "The Licensing Board accepts the joint petition. It will sit at the Dojo, in person. Open Hearing approved.",
+          "id": "w1"
         },
         {
-          "id": "b3",
           "kind": "caption",
-          "text": "I clipped Bobby’s own sheet on top. He asked that we leave the equipment sticker visible underneath.",
-          "delivery": "night_book"
+          "delivery": "night_book",
+          "text": "Six fifty. A recording secretary booked the hall at my desk. Her slip said Tuesday, but no date.",
+          "id": "w2"
         },
         {
-          "id": "b4",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "At seven the bell rang. Her chair was empty. It has stayed empty.",
+          "id": "w3"
+        },
+        {
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "In her absence, the Board appoints the night receptionist acting recording secretary. The first Minutes are entered from her Night Book.",
+          "id": "w4"
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Recorded by: TEMP. I asked what happens to the old minutes. Nobody would look at me.",
+          "id": "w5"
+        },
+        {
           "kind": "line",
-          "text": "Write person in the box. If the word doesn’t fit, the box has a problem.",
-          "speaker": "DDB-CHR-CORE-031"
+          "speaker": "STORY-BOARD",
+          "text": "Field Agent. You'll serve the Hearing as field clerk. Carry the docket to every demonstration, and ask each speaker to check the record.",
+          "id": "w6"
         },
         {
-          "id": "b5",
-          "kind": "action",
-          "text": "You turn over the loose tag. “Punch rental. Four hundred and twelve punches received. Billed to Sentry Bobby.”",
-          "cue": {
-            "visual": "reveal"
-          }
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "Struck from the Field Agent's record: “Instructor credential (black belt), issued in error.”",
+          "id": "w7"
         },
         {
-          "id": "b6",
           "kind": "line",
-          "text": "They’ve been charging him for being hit. Agent, carry this one yourself. I don’t want it going into the postal queue.",
-          "speaker": "DDB-CHR-CORE-005"
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "Keep the first complaint. It has a ring from my ridiculous cup. It's the only one I'm proud of.",
+          "id": "w8"
         }
       ]
     },
     "ch-005-1.lost": {
-      "backdrop": "after-hours-equipment-cage",
-      "legacyIds": [
-        "005-chapter-1:defeat"
-      ],
+      "backdrop": "municipal-budget-hearing-mat",
+      "legacyIds": [],
       "cast": [
         {
           "id": "DDB-CHR-CORE-005",
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-031",
+          "id": "DDB-CHR-CORE-022",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "I’ve lost the round. I’m keeping your statement in your words. Can you read it back to me so I can check?",
-          "speaker": "DDB-CHR-CORE-005"
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "I lost the round. I'm keeping your statement in your words. Read it back to me so I can check.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "Yes. Start with the first line. When we get as far as practise again, I’ll tell you.",
-          "speaker": "DDB-CHR-CORE-031"
+          "speaker": "DDB-CHR-CORE-022",
+          "text": "Ask me for a rematch. Ask the Board to hear you. There's paper enough for both.",
+          "id": "l2"
         }
       ]
     }

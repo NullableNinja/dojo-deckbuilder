@@ -1,0 +1,858 @@
+[
+  {
+    "id": "ch-033-1-c01-cold-drink",
+    "title": "A Cold Drink Against My Will",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-033-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“This coffee has become a cold drink against my will. I'd like that noted somewhere official.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Note it officially",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.steve-coffee-noted"
+          }
+        ]
+      },
+      {
+        "label": "Fetch him a fresh one",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              5
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-033-1-c02-faculty-schedule",
+    "title": "Faculty Schedule",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-033-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "S. Guy, black belt. Monday: Executive Composure. Tuesday: Advanced Composure. Wednesday: Composure Recovery."
+      }
+    ],
+    "options": [
+      {
+        "label": "Cross out Monday",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Cross out all three",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "iou",
+            "dueAt": "nextBout",
+            "label": "The schedule reprinted itself on your sleeve. Lose 1 HP at your next bout.",
+            "effects": [
+              {
+                "kind": "hp",
+                "amount": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-033-1-c03-vending-machine",
+    "title": "The Vending Machine Remembers",
+    "rarity": "common",
+    "kind": "gamble",
+    "tags": [
+      "ch-033-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“That machine owes Steve some crisps.” “The machine says Steve owes it an apology.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Apologise to the machine",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "reroll",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Shake it",
+        "gamble": [
+          {
+            "label": "Crisps",
+            "weight": 2,
+            "effects": [
+              {
+                "kind": "hp",
+                "amount": 4
+              }
+            ]
+          },
+          {
+            "label": "An invoice for shaking",
+            "weight": 1,
+            "effects": [
+              {
+                "kind": "receipts",
+                "amount": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-033-1-c04-your-initials",
+    "title": "Your Initials on a Belt",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-033-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "BLACK BELT, ISSUED. INITIALS: YOURS. PLEASE COLLECT BEFORE TEACHING."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave it on the rack",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Take the tag as evidence",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-033-1-c05-ronins-two",
+    "title": "Ronin's Two",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-033-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "Ronin rolls a two and pushes the die toward Steve. “Keep it. Let's see what you make of a two.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep the two",
+        "effects": [
+          {
+            "kind": "move",
+            "steps": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Ask for a reroll",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "reroll",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-033-1-c06-executive-composure",
+    "title": "Executive Composure",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-033-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "Executive Composure starts in five minutes. Instructor: S. Guy. Twelve executives are already composed in the corridor."
+      }
+    ],
+    "options": [
+      {
+        "label": "Hold the class honestly",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Cancel the class",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "hazard",
+            "ahead": [
+              2,
+              6
+            ]
+          },
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-033-1-c07-granola",
+    "title": "Half a Granola Bar",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-033-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Entry. Mr. Steve offered me half a granola bar and waited for me to say yes."
+      },
+      {
+        "delivery": "night_book",
+        "text": "It seemed important to him that I could have said no."
+      }
+    ],
+    "options": [
+      {
+        "label": "Take your half",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Save it for your next bout",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "you",
+            "focus": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-033-1-c08-desk-nine",
+    "title": "Desk Nine",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-033-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Placement: Desk Nine, Executive Development. Note for the record: the building directory ends at eight."
+      }
+    ],
+    "options": [
+      {
+        "label": "Look for desk nine",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 10
+          }
+        ]
+      },
+      {
+        "label": "Minute the discrepancy",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.desk-nine"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-033-1-c09-beginner-fee",
+    "title": "Correction Fee",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-033-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "CORRECTION REQUEST. RANK: BEGINNER. FEE: 3 RECEIPTS. FEE WAIVED IF THE RANK WAS NEVER YOURS."
+      }
+    ],
+    "options": [
+      {
+        "label": "Claim the waiver",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Pay it anyway, to be safe",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -3
+          },
+          {
+            "kind": "maxHp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-033-1-c10-again-slower",
+    "title": "Again, Slower",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-033-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Again, slower,” says Ronin. “A beginner gets as many goes as he needs.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Take another go",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -2
+          },
+          {
+            "kind": "xp",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "label": "Spar a copy of yourself",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-033-1-c15-shoelaces",
+    "title": "Both Shoelaces",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-033-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "RESCUE, ONE STEVE, FROM BOTH SHOELACES. INSTRUCTIONAL. BILLED TO: S. GUY, BLACK BELT."
+      }
+    ],
+    "options": [
+      {
+        "label": "Teach him a double knot",
+        "effects": [
+          {
+            "kind": "flag.set",
+            "flag": "run.steve-double-knot"
+          },
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Let him tie his own",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "token.add",
+            "token": "nudge",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-033-1-c16-executive-lanyard",
+    "title": "An Executive Lanyard",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-033-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "LANYARD: EXECUTIVE. ACCESS: ALL CORRIDORS. HOLDER: WHOEVER IS WEARING IT. PLEASE DO NOT LOSE IT."
+      }
+    ],
+    "options": [
+      {
+        "label": "Wear it, briefly",
+        "effects": [
+          {
+            "kind": "move",
+            "steps": 3
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Hand it in at the desk",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 3
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.lanyard-handed-in"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-033-1-c11-thank-you-card",
+    "title": "A Thank-You Card",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-033-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "THANK YOU. MY THUMB GOES HERE NOW. —S."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pin it up",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 2
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.steve-card"
+          }
+        ]
+      },
+      {
+        "label": "Write one back",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "nudge",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-033-1-c12-infinite-rerolls",
+    "title": "Infinite Rerolls",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-033-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "INFINITE REROLLS. Every rejected result to be reassigned to a registered party at random. Sign here."
+      }
+    ],
+    "options": [
+      {
+        "label": "Tear it up",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Sign it",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "reroll",
+            "amount": 3
+          },
+          {
+            "kind": "curse.add",
+            "curse": "rude"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-033-1-c13-by-the-exit",
+    "title": "By the Exit",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-033-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Is Steve leaving?” “He's sitting by the exit. That's how Steve stays.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Sit with him",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "label": "Bring him a plate",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-033-1-c14-two-belts",
+    "title": "Two Belts, One Bench",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-033-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Entry. Two belts on one bench. One white, creased. One black, tagged. The Agent sat between them for a while."
+      }
+    ],
+    "options": [
+      {
+        "label": "Fold the black one away",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Wear the white one out",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-033-1-c17-dice-etiquette",
+    "title": "Dice Etiquette",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-033-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Practice note: S. Guy apologised to a die. The die was not harmed. Apology accepted on its behalf by Ronin Reroll."
+      }
+    ],
+    "options": [
+      {
+        "label": "Second the apology",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "reroll",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Minute it in full",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-033-1-c18-beginners-guard",
+    "title": "The Beginner's Guard",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-033-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Thumb there. No, there. Yes. See? Now you know everything I know, and it took nine seconds.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Practise it again",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "you",
+            "focus": 1
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Teach it to the next beginner",
+        "effects": [
+          {
+            "kind": "card.add",
+            "pool": "market",
+            "offer": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  }
+]

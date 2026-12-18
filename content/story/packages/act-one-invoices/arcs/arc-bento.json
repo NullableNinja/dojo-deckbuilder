@@ -13,14 +13,11 @@
     "arcComplete": "arc-parry"
   },
   "introducedIn": {
-    "chapterId": "parry-2",
-    "scene": "parry-2.open"
+    "chapterId": "parry-1",
+    "scene": "parry-1.mid"
   },
   "chapters": [
-    "bento-1",
-    "bento-2",
-    "bento-3",
-    "bento-4"
+    "bento-1"
   ],
   "next": [],
   "keepsake": {
@@ -35,5 +32,7 @@
         "for": "protagonist"
       }
     ]
-  }
+  },
+  "format": "case",
+  "path": "side"
 }

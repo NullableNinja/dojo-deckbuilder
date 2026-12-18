@@ -109,16 +109,16 @@ Then the finale asks the only question left: **can we win by their own rules?**
 
 `Tease (one line) → Open stop → board → Turn stop → board → Verdict bout → Close`
 
-- **One board**, one or two laps (not three), 24 to 32 spaces (the package rule's minimum stays 24), its shape picked for the story (a kitchen, a stage, a salvage yard). The gate opens when the objective is done, or after the last lap.
-- **Bouts:** one routine fight, at most one elite (a Boss Blitz boss where the story puts one), and the verdict bout against the case's opponent. Three bouts, down from four. Every bout can be watched or taken over.
+- **One board**, 24 to 40 spaces (the package rule), its shape picked for the story (a kitchen, a stage, a salvage yard). The gate opens once the story stops are seen and two laps are done; the sim bands stay as they are (14 to 20 rolls, 3 to 4 bouts).
+- **Bouts:** two routine fights, an elite on an optional wing (a Boss Blitz boss where the story puts one), and the verdict bout against the case's opponent; a run meets three or four. Every bout can be watched or taken over.
 - **Three story stops** carry the brief's want, obstacle and change. Each stop is at most four text boxes on screen (story-mode.md §8.1 writing budget stays: 240 characters a box).
-- **Target length:** 12 to 15 minutes playing by hand, about 6 on Autopilot with bouts watched at 2×.
+- **Target length:** 12 to 15 minutes of board, plus the bouts, by hand; about 6 on Autopilot with bouts watched at 2×.
 
 ### 5.2 The quality bar (enforced by `story:check` for every case)
 
 | Rule | Bar |
 |---|---|
-| Own events | At least 10 events a first run can meet, from the case's own file, and at least 4 replay-only. A first run draws 0 events from act or global decks (`events.mix.chapter` = 1 on a first run). Shared decks are for replays and the Night Shift only. |
+| Own events | At least 12 events a first run can meet, from the case's own file, and at least 6 replay-only (the package guide's own targets, now errors for a case). A case draws only its own events (`events.mix` = chapter 1, act 0, global 0). |
 | Delivery mix | No delivery (Night Book, Minutes, cast, memo, overheard) above 40% of the case, as today. |
 | Consequence | At least half the events change more than a number: a board change, a flag a later stop reads, a loaner card, a Witness, a boss twist. |
 | Set piece | Exactly one placed (not drawn) special event, the moment the case is remembered by. |
@@ -126,7 +126,7 @@ Then the finale asks the only question left: **can we win by their own rules?**
 | Callback | At least one flag the case sets is read by a later case or the finale (a line changes, a Witness appears, an exhibit is offered). |
 | Exhibit | Each key case files one exhibit to the Corkboard. The finale reads them. |
 | Names | At most one new on-screen proper noun (4.1). |
-| Difficulty | The verdict bout is never easier than the case's fights (fixes W5). Difficulty steps up across each act. |
+| Difficulty | The verdict bout is never easier than the case's fights (fixes W5). The elite, an optional detour, may be the hardest bout. Difficulty steps up across each act. |
 | Place | The backdrop is a place in the story (a Dojo room or a named location from the brief), never a card Location reused. |
 | Finishable | A seeded sim reaches the case's receipt in under a set number of rolls, with and without the optional clue, and fails the check if it cannot (fixes W10 for content). |
 
@@ -183,7 +183,7 @@ The key line in canon order (BIBLE §4.4). Objective kinds alternate. "Exhibit" 
 
 **Side cases (17, optional).** Each is one board unlocked in its act after the key case before it, to the same quality bar except the exhibit rule (a side case adds an annex line to the act's ruling instead, and never gates a reveal). Each pays a **Witness** (the fighter can step into your corner for one bout on later boards) and opens the fighter's **Personnel File classified record**. Act I: Bento. Act II: Bobby, the Squirrels, Broski, Knuckleton, Karatesaurus. Act III: Dan, Wynn, Glitterpunch, Mimen. Act IV: Kixalot, the Nerfhammer, El Pollo Rojo, Ronin. Act V: Paper Crane, Margo. Act VI: Kwon.
 
-**What happens to the 168 chapters.** Each case is cut from its arc's four chapters: the strongest scenes and events are kept and sharpened, the rest retire with their chapter files when the act's PR lands. Chapter IDs become `case-<slug>` (for example `case-parry`), so old saves holding `parry-1` to `parry-4` reset that arc (allowed). The retired chapters' text stays in git history for writers to quote.
+**What happens to the 168 chapters.** Each case is cut from its arc's four chapters: the strongest scenes and events are kept and sharpened, the rest retire with their chapter files when the act's PR lands. Each case keeps its arc's first chapter ID (for example `parry-1`; see 12.1), and the other three chapter IDs retire, so old saves holding `parry-2` to `parry-4` lose those entries (allowed). The retired chapters' text stays in git history for writers to quote.
 
 ## 7. Cast use
 
@@ -290,6 +290,16 @@ Each step is its own focused PR (5 to 10 items), ready for review, behind `npm r
 Every content PR: ChatGPT checks continuity (chronology, prior knowledge, fighter voice, repeated jokes, props) before merge; open questions go to the owner in the PR body.
 
 **Tests every content PR adds.** A seeded sim finishes each new case with and without its optional clue; a first run draws no shared events; the verdict bout is never easier than the fights; every flag a case reads is set somewhere earlier on the key line; no on-screen text names more than the case's one new proper noun beyond the budget list.
+
+### 12.1 S1 as built (Act I)
+
+- **Cases keep their arc's first chapter ID** (`parry-1`, `bento-1`, `ch-006-1`, `ch-033-1`, `ch-005-1`) instead of a new `case-<slug>` id, so each keeps its board art, title card and the engine tests built on it. Each case files all of its fighter's Living Dojo chapters (`livingDojoNodes`), so the lead's first-completion foil and the Personnel filing still pay.
+- **Boards are the best board of each arc**, relabelled for the case: Parry's hand-placed board, Carl's key-and-door board (the key is picked up on the way past, and opens the refund drawer), Steve's exact-landing board, Karen's and Bento's own. Five shapes across Act I.
+- **Goals alternate on the key line:** collect (Parry), key and door (Carl), exact landing (Steve), collect (Karen). The new goal kinds in 5.3 come in S2.
+- **Callbacks** are `world.` flags an authored choice sets; a win now keeps them (engine change, tested), and later cases read them with `worldFlag`: Steve remembers how Parry stood, Karen remembers whose refund Carl did first.
+- **Act I's elite** (the Boss Blitz Snack-Fu 5000) stands on Carl's case, where the act's elite stood before.
+- **Gold Stars:** a case pays 8 on first clear plus its arc's 6 (14 a fighter; it was 15 for Parry and 12 for the cut arcs). The economy lane owns these numbers.
+- The twenty Act I chapters they were cut from are kept, readable, in `docs/story/archive/act-one/`.
 
 ## 13. Risks
 

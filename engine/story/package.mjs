@@ -5,6 +5,12 @@
 import { scriptWithContinuations } from "./lines.mjs";
 
 /** Landings that may deal an event instead of a small flat payout, so no space is dull (spaces.mjs). */
+/**
+ * The Living Dojo nodes a chapter files when won: a case (one board for a fighter's whole testimony) lists every node of
+ * the fighter's campaign in `livingDojoNodes`; any other chapter files its one `livingDojoNode`, or none.
+ */
+export const livingDojoNodesOf = (chapter) => chapter?.livingDojoNodes ?? (chapter?.livingDojoNode ? [chapter.livingDojoNode] : []);
+
 export const QUIET_LANDINGS = Object.freeze(["storySeen", "storyLocked", "gateClosed", "witness", "door"]);
 
 /** The engine's default numbers; a package may override any of them in package.json `rules`. */

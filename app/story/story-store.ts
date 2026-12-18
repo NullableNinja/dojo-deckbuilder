@@ -8,6 +8,7 @@ import {
   reassignRun, recordChapterResult, takeHandoff,
 } from "../../engine/story/saga.mjs";
 import { createChapterRun, replay, runReceipt } from "../../engine/story/chapter-run.mjs";
+import { livingDojoNodesOf } from "../../engine/story/package.mjs";
 import type { RunAction, RunEnv, RunState } from "./story-view.ts";
 import { saveStorage } from "../platform/save-store.ts";
 import { activeEventSets } from "../../engine/story/event-sets.mjs";
@@ -315,13 +316,16 @@ export const forgeMaterialIn = (grants: Grant[]) =>
 
 /**
  * Files a won chapter in the Living Dojo (SM2-146), however the boss was beaten (by hand, watched or quick-filed): the
- * arc's chapters with a Living Dojo node, in order, each needing the one before. `fileWin` is the campaign filing
+ * arc's chapters' Living Dojo nodes (a case files all of its fighter's), in order, each needing the one before. `fileWin` is the campaign filing
  * (app/career/campaign-rewards.ts in the browser), which pays the first-completion foil; returns the fighter a foil went to.
  */
 export function fileChapterWin(env: RunEnv, run: Pick<SagaRun, "arcId" | "chapterId">, fileWin: (fighterId: string, nodeId: string, chapters: { id: string; requiresNode: string | null }[]) => { foil: boolean }): string | null {
   const arc = env.pkg.arcs.get(run.arcId);
-  const node = env.pkg.chapters.get(run.chapterId)?.livingDojoNode;
-  if (!arc || !node) return null;
-  const nodes: string[] = arc.chapters.map((id: string) => env.pkg.chapters.get(id)?.livingDojoNode).filter(Boolean);
-  return fileWin(arc.protagonistId, node, nodes.map((id, index) => ({ id, requiresNode: index ? nodes[index - 1] : null }))).foil ? arc.protagonistId : null;
+  const won: string[] = livingDojoNodesOf(env.pkg.chapters.get(run.chapterId));
+  if (!arc || !won.length) return null;
+  const nodes: string[] = arc.chapters.flatMap((id: string) => livingDojoNodesOf(env.pkg.chapters.get(id)));
+  const chapters = nodes.map((id, index) => ({ id, requiresNode: index ? nodes[index - 1] : null }));
+  // A case files every node of the fighter's campaign, in order (each needs the one before); any one may pay the foil.
+  const foil = won.map((node) => fileWin(arc.protagonistId, node, chapters).foil).some(Boolean);
+  return foil ? arc.protagonistId : null;
 }

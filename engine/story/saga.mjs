@@ -8,6 +8,7 @@ import { betterReceipt } from "./types.mjs";
 import { nightsOf } from "./night-shift.mjs";
 import { conditionMet } from "./conditions.mjs";
 import { emptyWorld, fireWorldChanges, revealedBy, worldOf } from "./world.mjs";
+import { livingDojoNodesOf } from "./package.mjs";
 
 export const SAGA_KEY = "paper-fu:paper-fu-story-saga-v1";
 export const ARCHIVE_KEY = "paper-fu:paper-fu-story-archive-v1";
@@ -102,7 +103,7 @@ function scenesFromLegacy(pkg, seenLegacy) {
 }
 
 /**
- * Marks won every chapter whose Living Dojo node is in `wonNodes` (a chapter won on the retired Classic boards, or in
+ * Marks won every chapter whose Living Dojo nodes are all in `wonNodes` (a chapter won on the retired Classic boards, or in
  * the Campaigns before them), keeping everything else the chapter holds. Idempotent: run on every load, it returns the
  * same save when there is nothing new. No Gold Stars retroactively (owner question Q3).
  */
@@ -111,8 +112,8 @@ export function carryChapterWins(pkg, saga, wonNodes) {
   let arcs = saga.arcs;
   for (const arc of pkg.arcs.values()) {
     const fresh = arc.chapters.filter((chapterId) => {
-      const node = pkg.chapters.get(chapterId)?.livingDojoNode;
-      return node && won.has(node) && !arcs[arc.id]?.chapters?.[chapterId]?.won;
+      const nodes = livingDojoNodesOf(pkg.chapters.get(chapterId));
+      return nodes.length && nodes.every((node) => won.has(node)) && !arcs[arc.id]?.chapters?.[chapterId]?.won;
     });
     if (!fresh.length) continue;
     const before = arcs[arc.id] ?? { chapters: {}, complete: false, keepsake: null, card: null, flags: [] };
@@ -140,9 +141,9 @@ export function migrateV1(pkg, v1, { wonNodes = [], campaigns = [] } = {}) {
   for (const arc of pkg.arcs.values()) {
     const chapters = {};
     for (const chapterId of arc.chapters) {
-      const node = pkg.chapters.get(chapterId)?.livingDojoNode;
-      if (node) covered.add(node);
-      if (node && won.has(node)) chapters[chapterId] = { won: true, fromV1: true, bestReceipt: null };
+      const nodes = livingDojoNodesOf(pkg.chapters.get(chapterId));
+      for (const node of nodes) covered.add(node);
+      if (nodes.length && nodes.every((node) => won.has(node))) chapters[chapterId] = { won: true, fromV1: true, bestReceipt: null };
     }
     if (Object.keys(chapters).length) saga.arcs[arc.id] = { chapters, complete: arc.chapters.every((id) => chapters[id]?.won), keepsake: null, card: null, flags: [] };
   }
@@ -228,6 +229,9 @@ export function recordChapterResult(pkg, saga, { arcId, chapterId, won, receipt 
   // World Changes (framework §1.3): a first win, or a canon event a beat of this run revealed, fires them once.
   const world = fireWorldChanges(pkg, next, { chapterId, won, revealed: revealedBy(pkg, chapterId, carry.scenes ?? []) });
   next.world = world.saga.world;
+  // A world. flag set during the run can only come from authored story (a scene's choice: package-check refuses one on
+  // a random event); a win keeps it, so a later chapter can call back to the choice (rebuild doc §5.2).
+  if (won) next.world = { ...next.world, flags: union(next.world.flags, (carry.flags ?? []).filter((flag) => flag.startsWith("world."))) };
   for (const reward of world.rewards) grant(reward.key, reward.rewards);
   next.credits = [...(next.credits ?? []), ...grants];
   next.run = null;
