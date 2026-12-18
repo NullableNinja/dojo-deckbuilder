@@ -597,3 +597,6 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .pm-stat-glossary__paper dd small { display: block; font-size: 12px; }
 .pm-stat-glossary__paper ul { display: grid; gap: 4px; padding-inline-start: 0; margin: 4px 0 0; list-style: none; }
 .pm-stat-glossary[data-fallback] { display: block; }
+/* W1-02: while a strike is incoming it owns the rail; the Scene chip steps aside so the two never stack over the card's
+   name (it read "ody Kick"). The Scene is back the moment the strike resolves, and its rule is in the log meanwhile. */
+.phone-mat .pm-arena-rail:has(.pm-incoming) .pm-location { display: none; }
