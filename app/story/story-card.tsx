@@ -3,7 +3,7 @@
 // The card's facts come from the Second Printing game data Story Mode deals, through app/story/story-assets.ts; nothing here decides rules.
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useModalDialog } from "../ui/modal-dialog";
-import { sagaCardArt, sagaCardFacts, type SagaCardFacts } from "./story-assets";
+import { sagaCardArt, sagaCardFacts, useSagaCardText, type SagaCardFacts } from "./story-assets";
 
 /** The card as a picture: its printed art when the catalog has it, else a paper card with its name and type. */
 export function SagaCardPicture({ id, facts = sagaCardFacts(id) }: { id: string; facts?: SagaCardFacts }) {
@@ -29,6 +29,7 @@ export function SagaCardText({ facts }: { facts: SagaCardFacts }) {
 export function SagaCardInspect({ id, onClose, children }: { id: string; onClose: () => void; children?: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  useSagaCardText();
   const facts = sagaCardFacts(id);
   useModalDialog(ref, true);
   useEffect(() => { ref.current?.querySelector<HTMLElement>("[data-autofocus]")?.focus(); }, []);
@@ -51,6 +52,7 @@ export function SagaCardPages({ offers, label, autoFocus = false }: { offers: Ca
   const [page, setPage] = useState(0);
   const [inspect, setInspect] = useState<string | null>(null);
   const row = useRef<HTMLDivElement>(null);
+  useSagaCardText();
   const go = (to: number) => {
     const next = Math.max(0, Math.min(offers.length - 1, to));
     setPage(next);

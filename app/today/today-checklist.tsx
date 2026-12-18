@@ -7,7 +7,7 @@ import { dailyNumber, streaks } from "./daily-bout";
 import { filedNow, localDayNumber } from "./local-day";
 import { readDailyRecord } from "./daily-store";
 import { fieldTestStatus } from "../ladder/ladder-status";
-import { boardFor, completedOn } from "./job-board";
+import { boardFor, completedOn } from "./job-postings";
 import { attemptsLeft, readReview, REVIEW } from "./quarterly-review";
 import { navigate } from "../shell/routing";
 import { sagaRunLine, sagaStatus } from "../story/story-status";
