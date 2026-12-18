@@ -30,6 +30,12 @@
 .saga-strip-top { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .saga-strip-title { display: flex; flex: 1 1 auto; align-items: baseline; gap: 8px; min-width: 0; margin: 0; }
 .saga-strip-title b { overflow: hidden; font: 400 18px/1.1 var(--pf-display); white-space: nowrap; text-overflow: ellipsis; }
+/* A phone's strip gives the case title the room (first-run pass): the loan stamp is said in the picker, the lead's file
+   and the chapter menu, so here it is kept for screen readers only, and the title steps down a size to fit one line. */
+@media (max-width: 599px) {
+  .saga-strip .saga-loan { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .saga-strip-title b { font-size: 16px; }
+}
 .saga-strip-title span { flex: none; color: var(--pf-brass-on-ink); font: 800 12px/1 var(--pf-mono); }
 .saga-icon-button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; background: none; border: 0; border-radius: var(--pf-radius-small); }
 .saga-icon-button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
@@ -384,7 +390,7 @@
 .saga-lead .saga-arc-art { object-fit: cover; object-position: center; border-radius: var(--pf-radius-small); }
 .saga-act-nav { display: flex; gap: 8px; justify-content: space-between; align-items: center; }
 .saga-act-nav select { min-height: 44px; padding-inline: 6px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
-.saga-cover.is-locked b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; }
+.saga-cover.is-locked b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; white-space: normal; }
 .saga-primary.saga-chapter-go, .saga-sheet-actions .saga-return { text-align: center; overflow-wrap: anywhere; }
 .saga-ledger-stars small { display: block; font: 700 11px/1.2 var(--pf-label); }
 .saga-lead h1 { margin: 0 0 4px; font: 400 24px/1.05 var(--pf-display); }
@@ -448,6 +454,9 @@
 .saga-page.is-board .saga-screen { height: calc(100dvh - var(--saga-chrome-top) - var(--saga-chrome-bottom)); padding-top: 0; }
 /* The receipt ends with room for the site's Top button, so it never sits over the last button when scrolled down. */
 .saga-page.is-board .saga-screen.is-receipt { height: auto; min-height: calc(100dvh - var(--saga-chrome-top) - var(--saga-chrome-bottom)); padding-bottom: calc(env(safe-area-inset-bottom) + 72px); }
+/* The receipt's next step is docked above the bar like the picker's (first-run pass: "Try again" and "Arc complete"
+   sat below the fold), so the paper scrolls clear of the dock; from 1100px the actions sit in the page again. */
+@media (max-width: 1099px) { .saga-page.is-board .saga-screen.is-receipt { padding-bottom: calc(env(safe-area-inset-bottom) + 72px + 132px); } }
 /* Tablet and desktop: the phone board stays a phone-shaped column under the site header. */
 @media (min-width: 861px) {
   .saga-page.is-board { --saga-chrome-top: 96px; }
