@@ -99,6 +99,7 @@ test("perspective links come from data: the other side of a retold event, and a 
   assert.ok(parrySide, "Bento's Crossed Paths chapter points at Parry's side");
   assert.equal(parrySide.arcNumber, 1);
   assert.equal(parrySide.chapterNumber, PKG.arcs.get("arc-parry").chapters.indexOf("parry-1") + 1);
+  assert.equal(parrySide.place, "Arc 1", "a one-chapter case is named by its arc alone");
   assert.deepEqual(crossedPaths(ENV, "ch-006-1"), [], "a chapter that retells nothing has no note");
   assert.deepEqual(crossedPaths(ENV, "parry-1"), [], "the note only points back: Bento's side is told after Parry's, so the first case says nothing");
   const introduced = PKG.arcs.get("arc-bento").introducedIn;

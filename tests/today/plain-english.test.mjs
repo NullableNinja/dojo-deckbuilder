@@ -20,7 +20,8 @@ test("the explainer covers all six features, each with what it is and the call",
 test("house rules are written on the Friends desk, not from the Ladder's Memo of the Day", () => {
   const today = read("app/today/today-page.tsx");
   assert.doesNotMatch(today, /MemoBuilder|Create a custom match rule/, "Today no longer opens the house-rules builder");
-  assert.match(today, /Today on the Corporate Ladder/);
+  assert.match(today, />Rule of the day</, "the Memo of the Day reads as the rule of the day (W2-05)");
+  assert.match(today, /href=\{serializeRoute\(\{ page: "duel" \}\)\}>Write your own house rules/, "its link goes to the Friends desk, where house rules are written");
   const friends = read("app/play/friends-page.tsx");
   assert.match(friends, /import\("\.\/office-memos\/memo-builder"\)/);
   assert.match(friends, />Write house rules</);
