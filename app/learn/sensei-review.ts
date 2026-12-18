@@ -21,7 +21,11 @@ type Names = { card: (catalogId: string) => string };
 
 const handName = (game: EngineGame, seat: number, instanceId: string | undefined) => game.players[seat].hand.find((card) => card.instanceId === instanceId)?.name ?? "a card";
 
-/** Looks at every decision of the reviewed seat. Returns the top notes (most costly first) and the best moment. */
+/**
+ * Looks at every decision of the reviewed seat. Returns the top notes (most costly first) and the best moment.
+ * At most three notes, one per round (owner decision 113). A praised hit needs 5+ damage, the same bar the Instant
+ * Replay reel uses for a big hit (app/replay/replay-reel.ts).
+ */
 export function senseiReview(saved: SavedSession, seat = saved.setup.humanSeats[0] ?? 0, names?: Names): { notes: ReviewNote[]; praise: ReviewNote | null } {
   const notes: ReviewNote[] = [];
   const praises: ReviewNote[] = [];
