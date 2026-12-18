@@ -72,8 +72,6 @@ type AutoSeatOptions = {
   onUnattended?: (unattended: boolean) => void;
   /** Leave the mat with the bout handed to Auto (the Leave sheet's first choice): the host finishes and files it. */
   onHandOff?: () => void;
-  /** The match was finished while its player was away before this mat opened (a save left to Auto): show the card. */
-  finishedAway?: boolean;
   /** The bout came back from the pop-up (docs/auto-battle-reel-plan.md §3.4): taken over, or still on Auto. */
   returned?: "take-over" | "watch";
 };
@@ -118,7 +116,7 @@ export function useAutoSeat(options: AutoSeatOptions): AutoSeat {
   const [sheetPurpose, setSheetPurpose] = useState<SheetPurpose>("play");
   const [takeOverOpen, setTakeOverOpen] = useState(false);
   const [announcement, setAnnouncement] = useState({ id: 0, text: "" });
-  const [finished, setFinished] = useState(Boolean(options.finishedAway));
+  const [finished, setFinished] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const takeOverRef = useRef<HTMLButtonElement>(null);
   const say = (text: string) => setAnnouncement((current) => ({ id: current.id + 1, text }));

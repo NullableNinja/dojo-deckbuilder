@@ -60,9 +60,9 @@ export function unattendedSaveWaiting(storage: Store | null = browserStorage()) 
 
 /**
  * Whether the saved duel is playing in the pop-up and still to be picked up there (docs/auto-battle-reel-plan.md §3.8):
- * marked `reel`, not left unattended (a hidden or closed tab finishes it instead). Play and Home do not resume it.
+ * marked `reel`, even when a hidden or closed tab left it unattended (it resumes where it was; owner, Dec 17). Play
+ * and Home do not resume it.
  */
 export function reelSaveWaiting(storage: Store | null = browserStorage()) {
-  const saved = storedDuel(storage);
-  return Boolean(saved?.reel && !saved.unattended);
+  return Boolean(storedDuel(storage)?.reel);
 }
