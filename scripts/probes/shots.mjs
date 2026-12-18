@@ -40,6 +40,8 @@
 // made the whole page's height and allowed to settle before a plain capture. Known limit: the Ladder's Building
 // Notice is rotated, and Chromium draws its text one of two ways a fraction of a pixel apart, at random, on full-page
 // shots (the landscape phone and tablet most often). A compare that differs only there is that, not a change.
+// `npm run shots:deal-check` proves the bout #play deals is the same every run, however soon Start is pressed: a page
+// that draws randomness while rendering (React may run a render twice) would deal differently from run to run.
 //
 // Exits 1 when a route fails to load, a theme does not apply or a page throws; sideways scroll is listed as a warning.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -131,7 +133,7 @@ const STEADY_RENDERING = ["--disable-gpu", "--force-color-profile=srgb", "--disa
 export const REPRINT_NOTE_READ = { key: "paper-fu:paper-fu-reprints-seen-v1", value: JSON.stringify({ seen: true }) };
 
 /** The page is on screen: the stage has words and no loading card, fonts are in, and a frame has painted. */
-async function settle(page) {
+export async function settle(page) {
   await page.waitForFunction(() => { const stage = document.querySelector(".view-stage"); return stage && !stage.querySelector(".mat-loading") && (stage.textContent ?? "").trim().length > 40; }, null, { timeout: 30_000 })
     .catch(() => { throw new Error("the page did not finish loading in 30 s (no page, or still on its loading card)"); });
   await page.evaluate(() => document.fonts.ready);
@@ -252,7 +254,11 @@ export function withLimit(promise, ms, what) {
   return Promise.race([promise, new Promise((_, fail) => { timer = setTimeout(() => fail(new Error(what())), ms); })]).finally(() => clearTimeout(timer));
 }
 
-async function shoot(browser, origin, { route, size, theme, save, saved, opts }) {
+/**
+ * A browser context set up as every shot is: the size and theme, the seeded randomness and fixed clock (unless --live),
+ * the save's records and the queued launch. Shared with scripts/probes/shots-deal-check.mjs, so the check proves this.
+ */
+export async function shotContext(browser, { size, theme, saved, opts }) {
   const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: opts.scale, isMobile: size.phone, hasTouch: size.phone, colorScheme: theme, reducedMotion: opts.motion || opts.live ? "no-preference" : "reduce", serviceWorkers: "block" });
   if (!opts.live) {
     await context.addInitScript(SEEDED_RANDOM, opts.seed);
@@ -262,6 +268,11 @@ async function shoot(browser, origin, { route, size, theme, save, saved, opts })
   await context.addInitScript((entries) => { try { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); } catch (error) { console.warn("shots: storage blocked, the shot shows a new player", error); } }, records);
   // The launch request is queued once per page (the queue clears it when #play takes it).
   if (opts.launch) await context.addInitScript((request) => { try { if (!sessionStorage.getItem("shots:launched")) { sessionStorage.setItem("paper-fu:paper-fu-launch-v1", request); sessionStorage.setItem("shots:launched", "1"); } } catch (error) { console.warn("shots: storage blocked, no launch", error); } }, JSON.stringify(opts.launch));
+  return context;
+}
+
+async function shoot(browser, origin, { route, size, theme, save, saved, opts }) {
+  const context = await shotContext(browser, { size, theme, saved, opts });
   const page = await context.newPage();
   const requestsDone = trackRequests(page);
   const errors = [];
