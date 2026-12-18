@@ -272,6 +272,13 @@
 }
 
 @layer components {
+  /* Peer actions (a primary and its alternative, or a short row of choices). Every button sits on one row at equal width
+     when all the labels fit; when they don't, each takes a full row of its own. Never a lone half-width straggler.
+     min-width: fit-content measures each label (so the row only forms when every label fits on one line) yet still
+     lets a label wrap inside its button when even a full row is narrower than it (200% zoom). DOM order is the
+     visual order, so the keyboard order follows the primary. */
+  .action-pair { display: flex; flex-wrap: wrap; gap: 8px; }
+  .action-pair > :is(.button, a.button, button) { flex: 1 1 0; min-width: fit-content; min-height: 44px; }
   .brand { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 10px; border: 0; padding: 0; color: inherit; background: none; text-align: left; cursor: pointer; }
   .brand-mark { width: 45px; height: 45px; display: grid; place-items: center; }
   .brand-mark svg { width: 100%; height: 100%; filter: drop-shadow(3px 4px 0 rgba(0,0,0,.28)); }
@@ -1414,8 +1421,8 @@
   .orientation-band h2 { margin: 4px 0 6px; font: 400 clamp(24px, 3vw, 34px)/1 var(--pf-display); text-transform: uppercase; }
   .orientation-band p { margin: 0; max-width: 62ch; color: var(--pf-ink-soft); }
   .orientation-band-stamp { display: grid; place-items: center; width: 84px; height: 84px; border: 3px solid var(--pf-action); border-radius: 50%; color: var(--pf-action); font: 400 15px/1 var(--pf-display); text-align: center; transform: rotate(-10deg); }
-  .orientation-band-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-  .orientation-band-actions .button { min-height: 44px; }
+  /* Stacked under the copy (tablet and phone), the pair stops at a comfortable reach instead of spanning the band. */
+  .orientation-band-actions { max-width: 30rem; }
   @media (max-width: 860px) { .orientation-band { grid-template-columns: 1fr; } .orientation-band-stamp { display: none; } }
   /* Home: the Field Test, with the run in progress when there is one. */
   /* Desk pages (Replays, Friends, Kata Problems): the shared paper hero with an ink spine. */
@@ -1684,7 +1691,10 @@
   }
 
   /* ---- Search: the index desk ---------------------------------------- */
-  .search-page { --search-card: var(--pf-action); --search-rule: var(--pf-blue); --search-glossary: var(--pf-brass-text, var(--pf-brass)); --search-ruling: var(--pf-violet); --search-house: var(--pf-ink-soft, var(--pf-muted)); --search-place: var(--pf-blue-deep); }
+  .search-page { --search-card: var(--pf-action); --search-rule: var(--pf-blue); --search-glossary: var(--pf-brass-text, var(--pf-brass)); --search-place: var(--pf-blue-deep); }
+  /* At night --pf-blue-deep is the page itself, so a Places icon (dark glyph on that disc) vanished; a mid grey keeps it
+     apart from Rules (--pf-blue) and legible. */
+  :root[data-theme="dark"] .search-page { --search-place: color-mix(in srgb, var(--pf-blue) 68%, var(--pf-canvas)); }
   .search-page-hero {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -1809,9 +1819,8 @@
   .search-dashboard-filters > button:hover { transform: translateY(-2px); opacity: 1; }
   .search-page .card { --chip: var(--search-card); }
   .search-page .rule { --chip: var(--search-rule); }
-  .search-page .glossary { --chip: var(--search-glossary); }
-  .search-page .ruling { --chip: var(--search-ruling); }
-  .search-page .house-rule { --chip: var(--search-house); }
+  /* The Field Manual group (type "manual": terms, rulings and house rules in one index) takes the brass glossary chip. */
+  .search-page .manual { --chip: var(--search-glossary); }
   .search-page .place { --chip: var(--search-place); }
   :root[data-theme="dark"] .search-dashboard-filters > button > span { color: #141517; }
 
@@ -1860,7 +1869,6 @@
     .search-page-summary { grid-template-columns: 1fr; grid-template-areas: "total" "heading" "filters"; padding: 16px; }
     .search-dashboard-total { grid-template-columns: auto 1fr; align-items: end; gap: 0 12px; }
     .search-dashboard-total span { grid-column: 1 / -1; }
-    .search-dashboard-filters > button { flex: 1 1 140px; }
     .search-result-list { grid-template-columns: 1fr; }
   }
 }
