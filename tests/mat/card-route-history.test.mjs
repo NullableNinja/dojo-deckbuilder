@@ -97,3 +97,50 @@ test("opening when the address already is that card adds nothing and closing ste
   assert.equal(index, 1);
   assert.equal(here(), "#cards/second-printing/DDB-LOC-CORE-047");
 });
+
+test("closing a card and opening another before the browser's step back lands keeps the match under the new card", () => {
+  start("#home", "#play/quick-duel");
+  const entry = cardEntry();
+  let showing = null;
+  const pop = () => entry.left(showing);
+  window.addEventListener("popstate", pop);
+  entry.open(CARD_A);
+  entry.close();
+  showing = CARD_B;
+  entry.open(CARD_B); // the × and the next tap inside the same moment: history.back() has not landed yet
+  settle();
+  assert.equal(here(), "#cards/second-printing/DDB-LOC-CORE-037", "the new card is shown once the late step lands");
+  assert.deepEqual(entries.slice(0, index + 1).map((step) => step.url.slice(step.url.indexOf("#"))), ["#home", "#play/quick-duel", "#cards/second-printing/DDB-LOC-CORE-037"]);
+  window.history.back(); settle();
+  assert.equal(here(), "#play/quick-duel", "Back from the new card stays in the match");
+  window.removeEventListener("popstate", pop);
+});
+
+test("a card opened and closed again before the late step lands leaves only the match", () => {
+  start("#home", "#play/quick-duel");
+  const entry = cardEntry();
+  const pop = () => entry.left(null);
+  window.addEventListener("popstate", pop);
+  entry.open(CARD_A);
+  entry.close();
+  entry.open(CARD_B);
+  entry.close();
+  settle();
+  assert.equal(here(), "#play/quick-duel");
+  assert.equal(index, 1, "no dead card entry is left behind");
+  window.removeEventListener("popstate", pop);
+});
+
+test("the same card reopened before the late step lands (nothing changes on screen) still gets its entry back", () => {
+  start("#home", "#play/quick-duel");
+  const entry = cardEntry();
+  const pop = () => entry.left(CARD_A); // the Dossier shows card A again; the viewer never told the entry
+  window.addEventListener("popstate", pop);
+  entry.open(CARD_A);
+  entry.close();
+  settle();
+  assert.equal(here(), "#cards/second-printing/DDB-LOC-CORE-047");
+  window.history.back(); settle();
+  assert.equal(here(), "#play/quick-duel", "Back from the reopened card stays in the match");
+  window.removeEventListener("popstate", pop);
+});

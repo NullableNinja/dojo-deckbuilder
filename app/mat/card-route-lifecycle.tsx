@@ -58,7 +58,8 @@ export default function PlaytestCardRouteLifecycle() {
 
     // Browser Back/Forward left the Dossier's entry: close the overlay so visible state and the URL cannot disagree.
     const handlePopState = () => {
-      if (entry.left()) document.querySelector<HTMLButtonElement>(`${VIEWER_SELECTOR} ${VIEWER_CLOSE_SELECTOR}`)?.click();
+      const showing = document.querySelector(".playtest-shell") && document.querySelector(VIEWER_SELECTOR) ? cardRouteFromViewer() : null;
+      if (entry.left(showing)) document.querySelector<HTMLButtonElement>(`${VIEWER_SELECTOR} ${VIEWER_CLOSE_SELECTOR}`)?.click();
     };
 
     const observer = new MutationObserver(syncFromViewer);
