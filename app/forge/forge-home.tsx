@@ -115,7 +115,7 @@ export function ForgeHome(props: HomeProps) {
           <span className="eyebrow">{returning ? "Make a card" : "Your first card"}</span>
           <h2 id="forge-start-title">{returning ? "New card" : "Make a card that plays in your matches"}</h2>
           <p>{returning ? "Five steps. Start blank or from a recipe below." : "Five short steps, one choice each. The Forge keeps the price fair and writes the rules for you."}</p>
-          {!returning && <ol className="forge-step-chips" aria-label="The five steps">{FORGE_STEPS.map((step, index) => <li key={step}><b>{index + 1}</b>{STEP_TITLES[step]}</li>)}</ol>}
+          {!returning && <ol className="forge-step-chips" aria-label="The five steps" tabIndex={0}>{FORGE_STEPS.map((step, index) => <li key={step}><b>{index + 1}</b>{STEP_TITLES[step]}</li>)}</ol>}
           <div className="forge-start-actions">
             <button type="button" className="button primary forge-start-button" data-tour="forge-start" onClick={onNew}>{startLabel(returning)}</button>
             {returning && <button type="button" className="button ghost" onClick={onCards}>My cards ({binder.designs.length})</button>}

@@ -4,8 +4,8 @@
 // It never changes a rule and never names a card in code: cards come from the position's own Catalog IDs.
 
 /**
- * @typedef {{ hp?: number, maxHp?: number, focus?: number, xp?: number, hand?: string[], equipment?: string[], deckTop?: string[], discard?: string[], deck?: string[], remove?: string[], redeal?: boolean }} SeatPosition
- * @typedef {{ round?: number, seats?: SeatPosition[] }} Position
+ * @typedef {{ hp?: number, maxHp?: number, hpBonus?: number, focus?: number, xp?: number, hand?: string[], addHand?: string[], equipment?: string[], deckTop?: string[], discard?: string[], deck?: string[], remove?: string[], redeal?: boolean, combos?: string[] }} SeatPosition
+ * @typedef {{ round?: number, scene?: string[], seats?: SeatPosition[] }} Position
  */
 
 function instances(game, ids, label) {
@@ -19,10 +19,13 @@ function instances(game, ids, label) {
 /** Applies a position to a game that has just been dealt (before the first decision). */
 export function applyPosition(game, position = {}) {
   if (Number.isInteger(position.round) && position.round > 0) game.round = position.round;
+  stageScene(game, position.scene);
   (position.seats ?? []).forEach((seat, index) => {
     const player = game.players[index];
     if (!player || !seat) return;
     if (Number.isFinite(seat.maxHp)) player.maxHp = seat.maxHp;
+    // hpBonus: more (or fewer) HP than the fighter prints, on both the cap and the start (a handicap).
+    if (Number.isFinite(seat.hpBonus)) { player.maxHp = Math.max(1, player.maxHp + seat.hpBonus); player.hp = Math.max(1, Math.min(player.maxHp, player.hp + seat.hpBonus)); }
     if (Number.isFinite(seat.hp)) player.hp = Math.max(1, Math.min(seat.hp, player.maxHp));
     if (Number.isFinite(seat.focus)) player.focus = Math.max(0, seat.focus);
     if (Number.isFinite(seat.xp)) player.xp = Math.max(0, seat.xp);
@@ -44,6 +47,21 @@ export function applyPosition(game, position = {}) {
     if (seat.deckTop) player.deck.push(...instances(game, seat.deckTop, `seat ${index} deck`).reverse());
     if (seat.discard) player.discard.push(...instances(game, seat.discard, `seat ${index} discard`));
     if (seat.equipment) player.equipment.push(...instances(game, seat.equipment, `seat ${index} equipment`));
+    // addHand: cards added to the dealt hand (a challenge's card), which is otherwise kept as dealt.
+    if (seat.addHand) player.hand.push(...instances(game, seat.addHand, `seat ${index} hand`));
+    // combos: Learned Combos the seat starts with in its Combo slot (a printing without Combos ignores them).
+    for (const catalogId of seat.combos ?? []) {
+      const card = game.data.byId.get(catalogId);
+      if (!card) throw new Error(`Position seat ${index} combos: unknown card ${catalogId}`);
+      game.slotLearnedCombo?.(index, card);
+    }
   });
   return game;
+}
+
+/** scene: Locations on top of the Location deck in order; the first becomes the scene now (Locations off: ignored). */
+function stageScene(game, scene) {
+  if (!scene?.length || !game.tableOptions?.locations) return;
+  game.locationDeck.push(...instances(game, scene, "scene").reverse());
+  game.revealLocation();
 }

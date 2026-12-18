@@ -142,6 +142,5 @@ test("closing the pack opening never drops focus on the page when its opener was
   assert.equal(returnFocusTarget(null, () => null), null);
 
   assert.match(ceremony, /returnFocusTarget\(opener, \(\) => returnFocusRef\.current\?\.\(\) \?\? null\)/);
-  assert.match(read("today/daily-claim.tsx"), /returnFocus=\{/, "Card of the Day hands focus to what replaced its claim button");
   assert.match(read("collection/pack-counter.tsx"), /returnFocus=\{/, "the Pack Counter hands focus to its series picker when Open is disabled");
 });

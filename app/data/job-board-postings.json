@@ -1,0 +1,299 @@
+{
+  "board": {
+    "$comment": "Job Board Phase 2 (docs/cleanup/plan.md 2.5): one contract a day per tier, each tier in its own seeded rotation. An unfinished contract stays inTrayDays more days, labelled with the day it was posted; rerollsPerDay swaps an open contract for the next unposted one in its tier. Phase 3: each tier names its default bonus clause (an id in content/scoring.json clauses, judged by engine/scoring.mjs over the bout's event log). A contract may name its own with \"bonus\", or opt out with \"bonus\": null. A met clause pays content/packs.json earnRules.ideas job-board-bonus-clause once, with the fee, when the player fought the bout themselves. A contract with requires.worldFlag is a Story epilogue: posted on top of the three while its World Change holds, until it is done once.",
+    "inTrayDays": 2,
+    "rerollsPerDay": 1
+  },
+  "tiers": {
+    "routine": {
+      "label": "Routine",
+      "difficulty": "student",
+      "bonus": "win-with-15-hp"
+    },
+    "standard": {
+      "label": "Standard",
+      "difficulty": "certified",
+      "bonus": "win-with-10-hp"
+    },
+    "hazardous": {
+      "label": "Hazardous",
+      "difficulty": "master",
+      "bonus": "win-with-a-6-damage-strike"
+    }
+  },
+  "contracts": [
+    {
+      "id": "job-01",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-001"
+    },
+    {
+      "id": "job-02",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-007"
+    },
+    {
+      "id": "job-03",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-017"
+    },
+    {
+      "id": "job-04",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-021"
+    },
+    {
+      "id": "job-05",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-023"
+    },
+    {
+      "id": "job-06",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-014"
+    },
+    {
+      "id": "job-07",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-039"
+    },
+    {
+      "id": "job-08",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-028"
+    },
+    {
+      "id": "job-09",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-032"
+    },
+    {
+      "id": "job-10",
+      "tier": "hazardous",
+      "client": "DDB-CHR-CORE-030"
+    },
+    {
+      "id": "job-11",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-027"
+    },
+    {
+      "id": "job-12",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-006"
+    },
+    {
+      "id": "job-13",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-037"
+    },
+    {
+      "id": "job-14",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-020"
+    },
+    {
+      "id": "job-15",
+      "tier": "hazardous",
+      "client": "DDB-CHR-CORE-024"
+    },
+    {
+      "id": "job-16",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-019"
+    },
+    {
+      "id": "job-17",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-035"
+    },
+    {
+      "id": "job-18",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-008"
+    },
+    {
+      "id": "job-19",
+      "tier": "hazardous",
+      "client": "DDB-CHR-CORE-022"
+    },
+    {
+      "id": "job-20",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-033"
+    },
+    {
+      "id": "job-21",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-040"
+    },
+    {
+      "id": "job-22",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-015"
+    },
+    {
+      "id": "job-23",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-009"
+    },
+    {
+      "id": "job-24",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-041"
+    },
+    {
+      "id": "job-25",
+      "tier": "hazardous",
+      "client": "DDB-CHR-CORE-001"
+    },
+    {
+      "id": "job-26",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-016"
+    },
+    {
+      "id": "job-27",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-034"
+    },
+    {
+      "id": "job-28",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-018"
+    },
+    {
+      "id": "job-29",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-026"
+    },
+    {
+      "id": "job-30",
+      "tier": "hazardous",
+      "client": "DDB-CHR-CORE-021"
+    },
+    {
+      "id": "job-31",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-030"
+    },
+    {
+      "id": "job-32",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-011"
+    },
+    {
+      "id": "job-33",
+      "tier": "hazardous",
+      "client": "DDB-CHR-CORE-005"
+    },
+    {
+      "id": "job-34",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-038"
+    },
+    {
+      "id": "job-35",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-031"
+    },
+    {
+      "id": "job-36",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-006"
+    },
+    {
+      "id": "job-37",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-013"
+    },
+    {
+      "id": "job-38",
+      "tier": "hazardous",
+      "client": "DDB-CHR-CORE-039"
+    },
+    {
+      "id": "job-39",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-036"
+    },
+    {
+      "id": "job-40",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-010"
+    },
+    {
+      "id": "job-41",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-029"
+    },
+    {
+      "id": "job-42",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-025"
+    },
+    {
+      "id": "job-43",
+      "tier": "hazardous",
+      "client": "DDB-CHR-CORE-033"
+    },
+    {
+      "id": "job-44",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-026"
+    },
+    {
+      "id": "job-45",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-014"
+    },
+    {
+      "id": "job-46",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-002"
+    },
+    {
+      "id": "job-47",
+      "tier": "hazardous",
+      "client": "DDB-CHR-CORE-019"
+    },
+    {
+      "id": "job-48",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-023"
+    },
+    {
+      "id": "job-49",
+      "tier": "hazardous",
+      "client": "DDB-CHR-CORE-004"
+    },
+    {
+      "id": "job-50",
+      "tier": "hazardous",
+      "client": "DDB-CHR-CORE-015"
+    },
+    {
+      "id": "job-world-wx19-refund",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-023",
+      "requires": {
+        "worldFlag": "world.wx19-everywhere"
+      }
+    },
+    {
+      "id": "job-52",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-021"
+    },
+    {
+      "id": "job-53",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-017"
+    },
+    {
+      "id": "job-54",
+      "tier": "hazardous",
+      "client": "DDB-CHR-CORE-023"
+    }
+  ]
+}
