@@ -688,8 +688,7 @@ export class Game {
       equipmentReadied: 0, equipmentExhausted: 0, learned: 0, activated: 0, winnerOwned: 0,
       heldTurns: 0, heldBeforePlay: 0, heldBeforeDiscard: 0, heldBeforeDestroy: 0,
     };
-    stats.family = family;
-    stats[key] = (stats[key] ?? 0) + amount;
+    stats.family = family; stats[key] = (stats[key] ?? 0) + amount;
     if (key === "drawn") card._heldSinceTurn = this.turns;
     if (player && ["played", "discarded", "destroyed"].includes(key)) {
       stats.heldTurns += Math.max(0, this.turns - Number(card._heldSinceTurn ?? this.turns));
@@ -699,6 +698,7 @@ export class Game {
     familyStats[key] = (familyStats[key] ?? 0) + amount;
     if (player) {
       (player._used ??= new Set()).add(card.catalogId);
+      if (key === "played") { const uses = player.cardUses ??= {}; uses[card.catalogId] = (uses[card.catalogId] ?? 0) + amount; } // plays per card for this seat (engine/daily/challenge.mjs)
       if (key === "played" && card.deck !== "Starter Deck" && player.firstNonStarterCardPlayedRound === null) player.firstNonStarterCardPlayedRound = this.round;
     }
     this.cardStats.set(card.catalogId, stats);
@@ -2265,7 +2265,7 @@ export class Game {
     // Character damage reduction ("when you would take 4 or more damage", "the first time each round you are Hit").
     const nativeDamage = unreduced > 0 ? Math.max(this.definition.combat.damageFloor, this.characterEvent(defender, "damageIncoming", { attacker, card, damage: unreduced }).damage) : unreduced;
     const damage = this.trainingDamage?.(attacker, defender, card, nativeDamage) ?? nativeDamage;
-    defender.hp = Math.max(0, defender.hp - damage); if (damage > 0) { defender.lastDamagedBy = attacker.id; defender.lastTurnWasHit = true; if (!reversal) attacker.turnStats.dealtCombatDamageThisTurn = true; }
+    defender.hp = Math.max(0, defender.hp - damage); if (damage > 0) { defender.lastDamagedBy = attacker.id; defender.lastTurnWasHit = true; if (!reversal) attacker.turnStats.dealtCombatDamageThisTurn = true; if (defender.hp === 0) defender.knockedOutBy = { player: attacker.id, card: card.catalogId }; }
     const breakdown = { attackParts: attackParts.list(), blockParts: blockParts.list(), prevented: Math.max(0, Math.min(prevention, attack - block)) + (unreduced - damage), piercing: piercedArmor };
     // A ruleset may follow this strike with another of the same Attack: its "after it resolves" effects wait for the last.
     const lastStrike = !this.anotherStrikeFollows?.(attacker, defender, card);
