@@ -314,6 +314,11 @@
   @media (max-width: 860px) {
     body:has(.pf-pinned-cta) .back-to-top, :root[data-app-route="jobs"] .back-to-top { display: none; }
   }
+  /* On a phone the Rules strip stays pinned under the header with its chapter picker, so Top only covers the text it
+     sits on (mobile re-score, rules). */
+  @media (max-width: 600px) {
+    :root[data-app-route="rules"] .back-to-top { display: none; }
+  }
   /* A ghost paper tab, like .button.ghost: ink border, hard offset shadow, readable mono label. */
   .back-to-top { position: fixed; right: 22px; bottom: calc(22px + var(--pf-dock-space)); z-index: 40; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 14px 0 12px; border: 1.5px solid var(--pf-ink); border-radius: var(--pf-radius-small); color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 4px 5px 0 var(--pf-line-strong); font-family: var(--pf-mono); cursor: pointer; transition: transform .14s ease, box-shadow .14s ease, background .14s ease; }
   .back-to-top:hover { transform: translate(-2px, -2px); box-shadow: 6px 7px 0 var(--pf-line-strong); background: var(--pf-surface); }
