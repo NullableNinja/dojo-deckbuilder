@@ -34,7 +34,7 @@ import { fieldTestStatus } from "../ladder/ladder-status";
 import { applyCosmetics, COSMETICS, equipped, useEquipped, worn } from "../collection/cosmetics";
 import { useEntitlements } from "../career/use-entitlements";
 import "../collection/cosmetics.css";
-import { launchOrientation, orientationStatus, skipOrientation, undoOrientationSkip } from "../learn/orientation-launch";
+import { launchOrientation, needsOrientation, skipOrientation, undoOrientationSkip } from "../learn/orientation-launch";
 import { CareerBand, useCareerSummary } from "../career/career-ui";
 import { navigate, readRoute, replaceRoute, subscribeToRoute, topLevelRoute, type SitePage, type SiteRoute } from "./routing";
 import { COLOPHON, placeById, SHELL_DESKTOP_QUERY, type Place } from "./site-navigation";
@@ -270,7 +270,7 @@ function deskLiveStrip(): DeskLive {
   if (match) return { eyebrow: "Pick up where you left off", title: `${match.label} · your match is waiting`, artUrl: HOME_FIGHTER_BY_ID.get(match.fighterId)?.art, route: { page: "playtest" } };
   const story = sagaStatus().active;
   if (story) return { eyebrow: "Pick up where you left off", title: `Story Mode · ${sagaRunLine(story)}`, artUrl: story.fighterId ? HOME_FIGHTER_BY_ID.get(story.fighterId)?.art : undefined, route: { page: "campaigns", story: { view: "board" } } };
-  if (!orientationStatus().completed) return { eyebrow: "Start here", title: "Your first match", introductory: true, route: { page: "playtest" } };
+  if (needsOrientation()) return { eyebrow: "Start here", title: "Your first match", introductory: true, route: { page: "playtest" } };
   return null;
 }
 
@@ -315,7 +315,7 @@ function HomeView({ goTo, displayName, avatar, pictureSrc, focusIncident }: { go
   const access = useModeAccess();
   const personnel = usePersonnel();
   const compact = useMediaQuery("(max-width: 860px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape)");
-  const [oriented, setOriented] = useState(() => orientationStatus().completed);
+  const [oriented, setOriented] = useState(() => !needsOrientation());
   const liveBoutChanges = useLiveBoutChanges();
   const hero = useMemo(() => HOME_ROSTER.length ? homeHero(sagaStatus(), personnel.fighters, HOME_ROSTER, readSavedMatch()) : null, [personnel, liveBoutChanges]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!hero) return null;
@@ -327,10 +327,10 @@ function HomeView({ goTo, displayName, avatar, pictureSrc, focusIncident }: { go
     setOriented(true);
     skipOrientation();
     notify({ group: "orientation", title: "Orientation skipped", message: "You can start Orientation again from Quick Start.", duration: 7000,
-      action: { label: "Undo", onAct: () => { undoOrientationSkip(); setOriented(orientationStatus().completed); } } });
+      action: { label: "Undo", onAct: () => { undoOrientationSkip(); setOriented(!needsOrientation()); } } });
   };
-  // A first visit leads with Orientation (Home's introduction: it holds cosmetic news), unless a match waits: then Resume is the one next action. On a phone with saved play, the active game gets the first screen.
-  const orientationBand = !oriented && hero.kind !== "match" && <section className="shell orientation-band" aria-labelledby="orientation-band-title">
+  // A first visit leads with Orientation (Home's introduction), unless a match waits; on a phone it is the lead card itself (W1-06), so the band is wide-only.
+  const orientationBand = !oriented && !compact && hero.kind !== "match" && <section className="shell orientation-band" aria-labelledby="orientation-band-title">
       <ShellHold reason="intro" /><span className="orientation-band-stamp" aria-hidden="true">NEW<br />AGENT</span>
       <div><span className="eyebrow">First day at the Department?</span><h2 id="orientation-band-title">Orientation Day</h2><p>Learn the turn in one guided fight with the Crash Test Dummy. About two minutes.</p></div>
       <div className="orientation-band-actions action-pair"><button type="button" className="button primary" onClick={launchOrientation}>Start Orientation Day</button><button type="button" className="button ghost" onClick={dismissOrientation}>I know the drill</button></div>
@@ -338,7 +338,7 @@ function HomeView({ goTo, displayName, avatar, pictureSrc, focusIncident }: { go
   return <main className="home-v3">
     {!resumeFirst && orientationBand}
     {/* 1. The player's own game: two paper standees (or one) on a cut-paper stage, and one action. */}
-    {compact ? <MobileDojoHome hero={hero} /> : <section className="bout" aria-labelledby="bout-title">
+    {compact ? <MobileDojoHome hero={hero} orientation={!oriented && hero.kind !== "match" ? { onStart: launchOrientation, onSkip: dismissOrientation } : undefined} /> : <section className="bout" aria-labelledby="bout-title">
       <div className="bout-stage" aria-hidden="true"><span className="bout-burst" /><span className="bout-curtain bout-curtain--left" /><span className="bout-curtain bout-curtain--right" /><span className="bout-floor" /></div>
       <div className="bout-copy shell">
         <span className="bout-eyebrow"><AgentAvatar fallback={AVATAR_IMAGES[avatar]} picture={pictureSrc} />Welcome back, {displayName} · {copy.status}</span>
@@ -680,7 +680,7 @@ export default function CompanionApp() {
   const pageShell: RouteShell = { goTo, theme, toggleTheme, onToast: pushToast, settings };
 
   return <ToastContext.Provider value={pushToast}><div className={`site-frame${shellMatch ? " site-frame--match" : ""}`}>
-    <ShellTop route={route} match={shellMatch} deskOpen={deskOpen} brand={<BrandMark />} onNavigate={goRoute} onDesk={toggleDesk} onSearch={openDeskSearch}
+    <ShellTop route={route} match={shellMatch} deskOpen={deskOpen} brand={<BrandMark />} onNavigate={goRoute} onDesk={toggleDesk} onSearch={openDeskSearch} sealed={(page) => hidden(modeAccessNow.forPage(page))}
       badge={<div className="agent-badge-wrap"><AgentBadge ref={userMenuButtonRef} name={agent.displayName} avatarSrc={AVATAR_IMAGES[avatar]} pictureSrc={pictureSrc} level={careerSummary?.level ?? null} ticketsWaiting={ticketsWaiting} open={userMenuOpen} controls="agent-card" onToggle={() => (userMenuOpen ? closeCard() : openCard("front"))} />
         <AgentCard open={userMenuOpen} variant={CARD_VARIANT} title={wornTitle} founderTitle={wornNow.title === "title:founder"} founderFrame={wornNow.matFrame === "mat-frame:founder"} onWardrobe={hidden(modeAccessNow.forMode("collection")) ? undefined : () => goRoute({ page: "collection", tab: "wardrobe" })} agent={agent} avatarSrc={AVATAR_IMAGES[avatar]} pictureSrc={pictureSrc} summary={careerSummary} career={careerNow.state ?? null} packsOpen={packsLockedAt() === null}
           account={cardAccount} cloudState={cloud.state} lastSynced={cloud.lastSynced ? new Date(cloud.lastSynced).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : null}

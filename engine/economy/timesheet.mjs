@@ -11,7 +11,10 @@
 //   carried   banked Merit still unspent: unused allowance from earlier days, at most carryDays x dailyMerit
 //   bySource  Merit charged on `day` by source, for receipts and per-source shares (offline takes at most a third)
 //
-// Rules (content/packs.json earnRules.timesheet): { dailyMerit, carryDays, sources: { [id]: { dayShare? } }, exempt? }.
+// Rules (content/packs.json earnRules.timesheet): { dailyMerit, carryDays, sources: { [id]: { dayShare?, dayMerit?, room?, free? } }, exempt? }.
+// `dayMerit` (or `dayShare` of dailyMerit) caps what a source charges a day; sources naming the same `room` share that cap (the Ladder's auto-battle
+// and auto-continue are one room). A `free` source is named for its Clearance weight only: it is never charged, so a
+// Ladder reel the player watched pays in full (owner, Dec 17: "STOP PENALIZING AUTO").
 // `exempt.events` lists match event kinds never charged to the Timesheet (owner, Dec 12: Story Mode is finite chapter
 // content, not farmable, so its bouts always pay in full however they were played). An exempt match still counts toward
 // the Clearance Level by how it was played; only the daily allowance is not touched.
@@ -30,6 +33,17 @@ export function validateTimesheetRules(rules) {
   for (const [id, source] of sources) {
     if (!/^[a-z][a-z-]*$/.test(id)) errors.push(`timesheet source ${id}: id must be lowercase words`);
     if (source?.dayShare !== undefined && !(source.dayShare > 0 && source.dayShare <= 1)) errors.push(`timesheet source ${id}: dayShare must be in (0, 1]`);
+    if (source?.dayMerit !== undefined && !(Number.isInteger(source.dayMerit) && source.dayMerit >= 0)) errors.push(`timesheet source ${id}: dayMerit must be a whole number`);
+    if (source?.dayMerit !== undefined && source?.dayShare !== undefined) errors.push(`timesheet source ${id}: give dayMerit or dayShare, not both`);
+    if (source?.room !== undefined && !(typeof source.room === "string" && /^[a-z][a-z-]*$/.test(source.room))) errors.push(`timesheet source ${id}: room must be lowercase words`);
+    if (source?.free !== undefined && typeof source.free !== "boolean") errors.push(`timesheet source ${id}: free must be true or false`);
+  }
+  const roomShares = new Map();
+  for (const [id, source] of sources) {
+    if (source?.room === undefined) continue;
+    const cap = dayCap(rules, id);
+    if (roomShares.has(source.room) && roomShares.get(source.room) !== cap) errors.push(`timesheet source ${id}: every source in room ${source.room} needs the same daily cap`);
+    roomShares.set(source.room, cap);
   }
   if (rules.exempt !== undefined) {
     const events = rules.exempt?.events;
@@ -87,9 +101,23 @@ export function openTimesheet(sheet, rules, day) {
   return { day, used: 0, carried: banked, bySource: {} };
 }
 
-/** What the brass meter shows on `day`: today's use against the allowance, the bank, and what is still available. */
-export function timesheetStatus(sheet, rules, day) {
+/**
+ * What the brass meter shows on `day`: today's use against the allowance, the bank, and what is still available.
+ * With `source`, the meter is that source's room (its daily cap and what its room charged today), so the Ladder shows
+ * the Ladder's room and the mat its own; a source without a cap of its own reads the whole day.
+ */
+export function timesheetStatus(sheet, rules, day, source = null) {
   const ledger = openTimesheet(sheet, rules, day);
+  const whole = wholeDayStatus(ledger, rules);
+  const cap = source ? dayCap(rules, source) : null;
+  if (cap === null) return whole;
+  const used = roommates(rules, source).reduce((sum, id) => sum + (ledger.bySource[id] ?? 0), 0);
+  const available = Math.max(0, Math.min(whole.available, cap - used));
+  return { ...whole, allowance: cap, used, leftToday: Math.max(0, cap - used), carried: 0, bankedDays: 0, bankCap: 0, available, full: available <= 0 };
+}
+
+/** The whole day's meter: the allowance, today's use, the bank and what is available across every source. */
+function wholeDayStatus(ledger, rules) {
   const allowance = rules.dailyMerit;
   const leftToday = Math.max(0, allowance - ledger.used);
   const available = leftToday + ledger.carried;
@@ -101,12 +129,22 @@ export function timesheetStatus(sheet, rules, day) {
   };
 }
 
-/** Merit a source may still charge today: what is available, and within its share of the day's allowance if it has one. */
+/** The sources that share `source`'s daily cap: those naming its `room`, or the source alone. */
+const roommates = (rules, source) => {
+  const room = rules.sources?.[source]?.room;
+  return room === undefined ? [source] : Object.keys(rules.sources).filter((id) => rules.sources[id]?.room === room);
+};
+
+/** The most a source (with its room) may charge in a day: its dayMerit, else its dayShare of dailyMerit; null for no cap of its own. */
+export function dayCap(rules, source) {
+  const entry = rules.sources?.[source];
+  if (entry?.dayMerit !== undefined) return entry.dayMerit;
+  return entry?.dayShare === undefined ? null : Math.floor(rules.dailyMerit * entry.dayShare);
+}
+
+/** Merit a source may still charge today: what is available, and within its room's daily cap if it has one. */
 export function sourceRoom(sheet, rules, day, source) {
-  const status = timesheetStatus(sheet, rules, day);
-  const share = rules.sources?.[source]?.dayShare;
-  if (share === undefined) return status.available;
-  return Math.max(0, Math.min(status.available, Math.floor(rules.dailyMerit * share) - (status.bySource[source] ?? 0)));
+  return timesheetStatus(sheet, rules, day, source).available;
 }
 
 /**
@@ -118,6 +156,7 @@ export function chargeTimesheet(sheet, rules, { day, source, merit, unpaid = fal
   const asked = whole(merit);
   const ledger = openTimesheet(sheet, rules, day);
   if (!rules.sources?.[source]) return { sheet: ledger, paid: 0, asked, short: asked, refused: "unknown-source" };
+  if (rules.sources[source].free) return { sheet: ledger, paid: asked, asked, short: 0, free: true };
   if (unpaid) return { sheet: ledger, paid: 0, asked, short: asked, unpaid: true };
   const paid = Math.min(asked, sourceRoom(ledger, rules, ledger.day, source));
   const fromToday = Math.min(paid, Math.max(0, rules.dailyMerit - ledger.used));

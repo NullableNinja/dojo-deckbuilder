@@ -330,6 +330,8 @@ export class EngineSession extends BoutSessionClass {
    * (app/mat/auto-battle-controls.ts), so it is read as each Auto decision is made. Replaceable for tests.
    */
   declare watchSpeed: () => number;
+  /** Whether anyone can see the bout now; Auto decisions made while nobody can are unwatched. Replaceable for tests. */
+  declare watching: () => boolean;
   /** Called after every decision with (mark, index): the recorder (engine/bout/tape.mjs) listens here. */
   declare readonly listeners: ((mark: DecisionMark, index: number) => void)[];
   declare readonly over: boolean;
@@ -390,6 +392,8 @@ export class EngineSession extends BoutSessionClass {
       styleId: (id: string) => autoStyleById(id).id,
       autoAllowed: (normalised: SessionSetup) => autoAllowedFor(normalised),
       watchSpeed: () => readAutoSpeed(),
+      // A hidden page shows nobody the bout: Auto's decisions there are unwatched, on the mat and in the pop-up alike.
+      watching: () => typeof document === "undefined" || document.visibilityState !== "hidden",
     });
     this.customPolicy = policy;
   }

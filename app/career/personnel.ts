@@ -77,6 +77,15 @@ export function sealsFor(record: FighterRecord | undefined): Seal[] {
   ];
 }
 
+/** The played files nearest their next unearned seal, nearest first (the Seals tab's list, and the Files tab's link to it). */
+export function closestToSeal(personnel: Personnel, fighterIds: readonly string[], limit = 8): { id: string; next: Seal }[] {
+  return fighterIds.flatMap((id) => {
+    const record = personnel.fighters[id];
+    const next = record?.matches ? sealsFor(record).find((seal) => !seal.earned) : undefined;
+    return next ? [{ id, next }] : [];
+  }).sort((a, b) => b.next.progress - a.next.progress).slice(0, limit);
+}
+
 /** The title a fighter's highest seal grants. */
 export const sealTitle = (name: string, seals: Seal[]) => {
   const top = [...seals].reverse().find((seal) => seal.earned);

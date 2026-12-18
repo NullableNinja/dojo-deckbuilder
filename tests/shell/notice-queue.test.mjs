@@ -36,7 +36,7 @@ test("which toasts wait: cosmetic news for a quiet Home; others only behind over
 
 test("every first-visit introduction holds the shell while it is on screen", () => {
   assert.match(read("app/ui/hero-card.tsx"), /useShellHold\("intro"\)/);
-  assert.match(read("app/story/story-hero-card.tsx"), /useShellHold\("intro", firstVisit && fresh\)/);
+  assert.match(read("app/story/story-hero-card.tsx"), /<HeroCard id="story-hero"/, "Story's card is the shared HeroCard, which holds the shell");
   assert.match(read("app/ladder/ladder-floor-ui.tsx"), /useShellHold\("intro", /);
   assert.match(read("app/shell/companion-app.tsx"), /orientation-band" aria-labelledby="orientation-band-title">\s*<ShellHold reason="intro" \/>/);
   assert.match(read("app/shell/companion-app.tsx"), /toastWaits\(toast, \{ overlay, match, cosmeticHeld, home \}\)/);

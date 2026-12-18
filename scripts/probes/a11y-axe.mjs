@@ -4,12 +4,12 @@
 // veteran's career so every mode is open. It also opens a Quick Duel mat and the Field Agent menu. Exits 1 when any
 // page has a serious or critical violation; moderate and minor ones are printed but do not fail the run.
 //
-//   npm run build && node scripts/probes/a11y-axe.mjs [--dist dist] [--json FILE] [--only home,play] [--all]
+//   npm run build && node scripts/probes/a11y-axe.mjs [--dist dist] [--json FILE] [--only home,play] [--all] [--sizes phone-360,desktop-1440]
 //
 // --all prints every violation with its first nodes; the default prints one line per rule and page.
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { serveDist, loadPlaywright, veteranSave } from "../measure/perf-audit.mjs";
+import { serveDist, loadPlaywright, saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 
 const require = createRequire(import.meta.url);
 const AXE_SOURCE = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
@@ -47,18 +47,24 @@ export const A11Y_ROUTES = [
   { key: "settings", hash: "#settings", ready: "h1, h2" },
 ];
 
-const VIEWPORTS = [
-  { key: "phone", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
-  { key: "desktop", viewport: { width: 1360, height: 900 }, isMobile: false, hasTouch: false },
-];
+/** Every size the probe knows; the default run (and CI) uses DEFAULT_SIZES. --sizes picks others, e.g. phone-360,desktop-1440. */
+const SIZES = {
+  phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+  "phone-360": { viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true },
+  tablet: { viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true },
+  desktop: { viewport: { width: 1360, height: 900 }, isMobile: false, hasTouch: false },
+  "desktop-1440": { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false },
+};
+const DEFAULT_SIZES = ["phone", "desktop"];
 
 function parseArgs(argv) {
-  const opts = { dist: "dist", json: null, only: null, all: false };
+  const opts = { dist: "dist", json: null, only: null, all: false, sizes: DEFAULT_SIZES };
   for (let index = 0; index < argv.length; index += 1) {
     if (argv[index] === "--dist") opts.dist = argv[++index];
     else if (argv[index] === "--json") opts.json = argv[++index];
     else if (argv[index] === "--only") opts.only = new Set(argv[++index].split(","));
     else if (argv[index] === "--all") opts.all = true;
+    else if (argv[index] === "--sizes") opts.sizes = argv[++index].split(",");
     else throw new Error(`Unknown option ${argv[index]}`);
   }
   return opts;
@@ -138,7 +144,7 @@ const EXTRA_STATES = [
 /** Audits one route at one size and theme in a fresh context. Returns { violations } or { error }. */
 async function auditOnce(browser, origin, save, size, theme, route) {
   const context = await browser.newContext({ viewport: size.viewport, deviceScaleFactor: 1, isMobile: size.isMobile, hasTouch: size.hasTouch, colorScheme: theme, reducedMotion: "reduce", serviceWorkers: "block" });
-  await context.addInitScript(({ key, value }) => { if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, save);
+  await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(save));
   const page = await context.newPage();
   try {
     await page.goto(`${origin}${route.hash}`);
@@ -158,6 +164,9 @@ async function auditOnce(browser, origin, save, size, theme, route) {
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
+  const unknown = opts.sizes.filter((key) => !SIZES[key]);
+  if (unknown.length) throw new Error(`Unknown size ${unknown.join(", ")}; known: ${Object.keys(SIZES).join(", ")}`);
+  const viewports = opts.sizes.map((key) => ({ key, ...SIZES[key] }));
   const server = await serveDist(opts.dist);
   const origin = `${server.origin}${server.base}`;
   const { chromium } = loadPlaywright();
@@ -166,7 +175,7 @@ async function main() {
   const report = [];
   let failing = 0;
   try {
-    for (const size of VIEWPORTS) {
+    for (const size of viewports) {
       for (const theme of ["light", "dark"]) {
         for (const route of [...A11Y_ROUTES, ...EXTRA_STATES]) {
           if (opts.only && !opts.only.has(route.key)) continue;
