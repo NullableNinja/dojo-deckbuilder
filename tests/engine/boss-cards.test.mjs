@@ -17,7 +17,7 @@ import { MARK } from "../../engine/bosses/boss-marks.mjs";
 import { baselinePolicy } from "../../engine/bots/policies.mjs";
 import { withFixtureBoss } from "../fixtures/second-printing-boss-fixture.mjs";
 import { renamedPack } from "../fixtures/renamed-pack.mjs";
-import { fightLog } from "../../app/mat/mat-view.ts";
+import { fightLog } from "../../app/mat/fight-log.ts";
 
 const read = (file) => JSON.parse(readFileSync(new URL(`../../content/editions/second-printing/${file}`, import.meta.url), "utf8"));
 const pack = { cards: read("cards.json").cards, programs: read("effects.json").programs, statuses: read("statuses.json"), learnedCombos: read("learned-combos.json") };

@@ -113,3 +113,37 @@ Quarterly Review week, a Story grant, a match finished after a sync) each book i
 not double: it merges as a pair from the copy with the larger lifetime total. The likely fix is the #123/#158 pattern:
 book each receipt's wallet items to a source named by the receipt (`receipt:<id>`), so a merge counts it once. The six
 cases run as `todo` with the finding's id until that fix lands.
+
+## Spend-door sweep: a spend must be charged once and never lost (tests only, findings not fixed)
+
+`tests/career/spend-idempotency.test.mjs` is the twin of the reward sweep. Each spend is checked after a reload
+(through a rebuilt career store, or the Workshop record's stored form), on one device's copy merged with an untouched
+copy (both ways), on two copies that made the same spend, and as a replay where a spend has a receipt. Every case
+checks the spend changes something, so none passes vacuously.
+
+| Spend | Replay | Reload | One copy spent, merged | Both copies spent, merged |
+|---|---|---|---|---|
+| Opening a booster (`openBooster`) | (no receipt) | kept | kept | **SP-1**: one pack, two tickets |
+| Drawing a foil (`drawFoil`) | (no receipt) | kept | kept | **SP-1**: one foil, two sheets |
+| A Supply Cabinet purchase (`shop.buy`) | refused | kept | kept | two purchases: both stand, each charged once |
+| Ticket Stub exchange (`settle`) | (automatic) | kept | kept | **SP-2**: four stubs exchanged as six |
+| Gold Stars on the Personnel Track or a refinement (`fileTrackLevel`, `refineCard`) | refused | kept | kept | **SP-3**: the older device's spend is dropped |
+
+Different packs opened on two copies are fine: each costs its own ticket and both packs are kept.
+
+**SP-1 (not fixed yet):** a pack (or foil draw) is rolled from the career seed and the pack serial, so two offline
+copies that open the same series get the same cards. The merge keeps one pack (pack history is keyed by serial and
+series), but each copy's ticket or sheet was booked to its own ledger source, so the merge charges both. The player
+pays twice for one pack. Never mints; it loses a ticket. The wallet-ledger design's per-device spends would still charge both; a fix keys a pack's spend by its serial and series, so two copies of one pack merge to one charge.
+
+**SP-2 (not fixed yet):** stubs earned on two copies from different receipts are each exchanged on their own copy, and a
+merge adds both exchanges, so four stubs pay two tickets. This is BH-STUB (#158, held), which the wallet-ledger design
+(docs/design/wallet-ledger.md, derived exchanges) replaces.
+
+**SP-3 (not fixed yet):** the Workshop record (Gold Stars, `paper-fu-forge-workshop-v1`) is synced as a whole record,
+newest wins. A Personnel Track level filed on one device and a card refined on another: after a sync only the later
+device's spend stands, and the other's Gold Star comes back. Story grants in the same record are dropped the same way.
+Never mints; it loses an upgrade. A likely fix is a union merge of the record's grants (by source) and spends (by
+target and option), like the #166 `merge: "union"` record; that is outside the career ledger design.
+
+SP-1, SP-2 and SP-3 run as `todo` with their ids until fixed.

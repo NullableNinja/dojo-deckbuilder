@@ -11,7 +11,8 @@ import { withFixtureBoss } from "../fixtures/second-printing-boss-fixture.mjs";
 import { withEdition } from "../../app/play/editions.ts";
 import { EngineSession } from "../../app/mat/engine-session.ts";
 import { clashCardByCatalogId } from "../../app/mat/clash-engine.ts";
-import { fightLog, latestExchange } from "../../app/mat/mat-view.ts";
+import { latestExchange } from "../../app/mat/mat-view.ts";
+import { fightLog } from "../../app/mat/fight-log.ts";
 import { sessionCard, sessionCardName } from "../../app/mat/session-card-name.ts";
 
 const read = (path) => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), "utf8"));
