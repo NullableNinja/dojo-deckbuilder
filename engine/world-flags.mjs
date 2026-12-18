@@ -3,7 +3,7 @@
 // (`requires: { worldFlag: "world.<name>" }`). No mode reads the Saga save itself, and no code names a flag. Small and
 // framework-free on purpose: importing it never pulls in the story engine.
 
-const EMPTY = Object.freeze({ flags: Object.freeze([]), variants: Object.freeze({}), pinned: Object.freeze([]), bulletins: Object.freeze([]) });
+const EMPTY = /* @__PURE__ */ Object.freeze({ flags: Object.freeze([]), variants: Object.freeze({}), pinned: Object.freeze([]), bulletins: Object.freeze([]) });
 
 /** The world part of a Saga save, from the save object or its stored JSON text; an unreadable save is an empty world. */
 export function worldState(save) {
