@@ -5,7 +5,7 @@
 // as played by hand, coaching ends at the cut, and the mat files it through QuarterlyVerdict.
 import { Suspense, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import cardsJson from "../data/cards.json";
-import runtime from "../../content/editions/second-printing/runtime.json";
+import runtime from "../data/second-printing-play.json"; // the mat's play copy of the runtime: this panel opens with the mat
 import { CharacterCard } from "../cards/character-card";
 import { FIGHTER_CARDS, type IndexedFighter } from "../cards/card-index";
 import { RosterStrip } from "../play/roster-strip";
