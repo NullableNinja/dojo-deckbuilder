@@ -4,7 +4,7 @@
 import { hashText, pickByWeight } from "./seeds.mjs";
 
 /** Seat index of each side of a Ladder bout's position. */
-const SEAT_OF = Object.freeze({ you: 0, them: 1 });
+const SEAT_OF = /* @__PURE__ */ Object.freeze({ you: 0, them: 1 });
 
 function twistSeat(seat, change, dealEquipment, seatIndex) {
   if (!change) return seat;

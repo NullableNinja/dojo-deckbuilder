@@ -51,6 +51,27 @@ test("each report replays exactly from its seed: the same bout, the same facts, 
   assert.equal(sparringSetup(spec).table.cardPool, null, "a report never reads the player's collection");
 });
 
+// Owner, Dec 17: "Away-sparring saves move to the new save format." Both seats' judgements ride in the save as setup
+// controllers (format 2), so a report's save says who played it; the bout itself is the one the old wrapper played.
+test("a report's save is the current format and names both seats' judgements, and plays the same bout as before", async () => {
+  const { SAVE_FORMAT } = await import("../../engine/bout/session.mjs");
+  const { policyFor, seatedPolicy } = await import("../../engine/bout/policy.mjs");
+  const { autoStyleById } = await import("../../app/mat/auto-styles.ts");
+  const { playOut } = await import("../../app/mat/play-out.ts");
+  for (const spec of specsOf(sheetOf(3))) {
+    const { saved, facts } = playReport(spec);
+    assert.equal(saved.format, SAVE_FORMAT);
+    assert.deepEqual(saved.setup.controllers.map((controller) => controller.kind), ["computer", "computer"]);
+    assert.deepEqual(saved.setup.controllers[1].spec, { level: spec.difficulty });
+    const seats = [policyFor({ level: spec.difficulty, habits: autoStyleById(spec.style).habits, peeksAtHand: false }), policyFor({ level: spec.difficulty })];
+    const { controllers: _, ...oldSetup } = sparringSetup(spec);
+    const old = playOut(oldSetup, { computer: seatedPolicy((seat) => seats[seat === 0 ? 0 : 1]) });
+    assert.deepEqual(saved.decisions, old.save().decisions, `report ${spec.n}: the same decisions`);
+    assert.deepEqual(facts, reportFacts(spec, old.game), `report ${spec.n}: the same facts`);
+    assert.ok(EngineSession.restore(JSON.parse(JSON.stringify(saved))), "the bout reel can still play it back");
+  }
+});
+
 test("the wall clock decides how many reports there are, never how they play", () => {
   const record = { ...emptyAway(), clock: NOW };
   const early = startSheet(accrueAway(record, AWAY_RULES, NOW + 3 * HOUR_MS).record, { profileId: "p", fighterId: ROSTER[3], style: "balanced", edition: "first-printing" });

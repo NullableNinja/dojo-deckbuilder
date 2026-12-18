@@ -8,18 +8,18 @@ import { enqueue, runFacts } from "./run-state.mjs";
 import { spaceResolvers } from "./types.mjs";
 
 /** Space kinds a board may use (§3.2). */
-export const SPACE_KINDS = Object.freeze(["start", "bout", "elite", "boss-gate", "event", "shop", "rest", "training", "story", "treasure", "hazard", "crossroads", "shortcut", "witness", "door", "key", "carbon"]);
+export const SPACE_KINDS = /* @__PURE__ */ Object.freeze(["start", "bout", "elite", "boss-gate", "event", "shop", "rest", "training", "story", "treasure", "hazard", "crossroads", "shortcut", "witness", "door", "key", "carbon"]);
 /** Which spaces of a kind a lap mutation may turn into another (`board.transform`, §3.5). */
-export const TRANSFORM_WHERE = Object.freeze(["any", "visited", "won"]);
+export const TRANSFORM_WHERE = /* @__PURE__ */ Object.freeze(["any", "visited", "won"]);
 /**
  * Board shapes (§3.1, SM2-222): `hand` (positions authored by hand over the board art), a ring with themed wings, a
  * figure-8 of two lobes crossing at the middle, two loops joined by one-way bridges, a ladder of switchbacks, and a hub
  * with spokes that run in toward the middle and back out. The shape is how the board is drawn and how its wings sit; the
  * rules read only the spaces and their edges.
  */
-export const TOPOLOGIES = Object.freeze(["hand", "ring-wings", "figure-8", "two-loops", "switchback", "hub-spokes"]);
+export const TOPOLOGIES = /* @__PURE__ */ Object.freeze(["hand", "ring-wings", "figure-8", "two-loops", "switchback", "hub-spokes"]);
 /** Kinds an event may never plant over or swap: the board's skeleton. */
-export const FIXED_KINDS = Object.freeze(["start", "boss-gate", "story", "door", "key", "crossroads", "shortcut"]);
+export const FIXED_KINDS = /* @__PURE__ */ Object.freeze(["start", "boss-gate", "story", "door", "key", "crossroads", "shortcut"]);
 
 const boardOf = (env, state) => env.pkg.chapters.get(state.chapterId).board;
 export const tileOf = (env, state, id) => boardOf(env, state).tiles.get(id);
