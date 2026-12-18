@@ -34,7 +34,7 @@ function LevelRow({ level, rung, label, line, seals }: { level: TrackLevel; rung
       <span className="track-level__line">{line}</span>
       <span className="track-level__tags">
         <span className="track-tag" data-kind={level.cosmetic ? "look" : "play"}>{level.cosmetic ? "Look" : "Plays in your matches"}</span>
-        {level.cosmetic && rung === "filed" ? <span className="track-tag" data-kind="pending">Art on order</span> : null}
+        {level.cosmetic?.artRequest && rung === "filed" ? <span className="track-tag" data-kind="pending">Art on order</span> : null}
         {rung !== "filed" ? <span className="track-tag" data-kind="price">{stars(level.price)}</span> : null}
         {rung !== "filed" && level.needs ? <span className="track-tag" data-kind={sealMissing ? "locked" : "seal"}>{sealMissing ? `Needs the ${SEAL_NAME[level.needs]}` : SEAL_NAME[level.needs]}</span> : null}
       </span>
