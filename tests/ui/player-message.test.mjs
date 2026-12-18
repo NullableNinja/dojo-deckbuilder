@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 import { playerMessage } from "../../app/ui/player-message.ts";
 
 test("the app's own sentence is shown", () => {
-  assert.equal(playerMessage(new Error("That code is too long to be a Paper-Fu transfer code."), "Try again."), "That code is too long to be a Paper-Fu transfer code.");
+  assert.equal(playerMessage(new Error("That code is too long to be a Dojo Deckbuilder transfer code."), "Try again."), "That code is too long to be a Dojo Deckbuilder transfer code.");
   class CloudError extends Error {}
   assert.equal(playerMessage(new CloudError("You are signed out."), "Try again."), "You are signed out.");
 });

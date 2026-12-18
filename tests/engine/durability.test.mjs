@@ -1,3 +1,5 @@
+// Equipment durability (engine/durability.mjs): hidden condition, seeded wear rolls and when a broken Weapon or Armor
+// settles.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";

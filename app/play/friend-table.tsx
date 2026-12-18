@@ -1,19 +1,22 @@
 // The mat for matches between friends. Pass-and-play: when the other player must act, a privacy screen covers
 // the mat until they take the device. Postcard: this device plays one seat; when the friend must act (and their
 // standing orders cannot answer for them), the match is sealed into a postcard link to send them.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { QuickDuelTable } from "../mat/match-table";
-import { EngineSession, type EngineGame, type EnginePending, type SavedSession } from "../mat/engine-session.ts";
+import { EngineSession, newSeed, type EngineGame, type EnginePending, type SavedSession } from "../mat/engine-session.ts";
 import { isRetiredSave } from "./retired-match.ts";
 import { RetiredMatchNotice } from "./retired-match-notice";
 import { difficultyPolicy } from "../../engine/bots/difficulty.mjs";
-import { encodePostcard, seatToMove, standingAnswer, type FriendMeta } from "./friend-duel.ts";
+import { encodePostcard, handoffSeat, newDuelId, rematchSetup, seatToMove, standingAnswer, type FriendMeta } from "./friend-duel.ts";
 import { fileDuel, markPostcardShared } from "./friend-store.ts";
 import { navigate, parseRoute, serializeRoute } from "../shell/routing";
 import { playFoley } from "../ui/paper-foley";
 import { useModalDialog } from "../ui/modal-dialog";
 import { useSheetTabTrap } from "../mat/sheet-tab-trap";
-import { hotseatRecord, leaveHotseatMat, markHotseatOnMat, matchesHotseatOpening } from "./hotseat-save.ts";
+import { friendLaunch, hotseatRecord, leaveHotseatMat, markHotseatOnMat, matchesHotseatOpening } from "./hotseat-save.ts";
+import { queueLaunch } from "./launch-queue.ts";
+import { handoffHold } from "./handoff-hold.ts";
+import { useShellHold } from "../shell/shell-busy-hooks";
 import "./friends.css";
 import { softFailure } from "../platform/soft-failure.ts";
 
@@ -31,34 +34,35 @@ type Props = {
 
 const best = difficultyPolicy("certified") as { chooseChoice(game: EngineGame, pending: EnginePending): { optionId: string } };
 
-function postcardLink(code: string) {
-  return `${window.location.origin}${window.location.pathname}${serializeRoute({ page: "duel", code })}`;
+/** What the fight log says about defenses: the absent friend's standing orders (postcard), or who blocks on one device. */
+function friendLogNote(meta: FriendMeta, firstSeat: number) {
+  if (meta.kind === "postcard") return `Postcard defenses: ${meta.orders[firstSeat] === "auto" ? "standing orders answer while you are away." : "every defense is sent to you for a decision."}`;
+  return meta.orders[0] === "auto" ? "Defenses: standing orders block for whoever isn't holding the phone." : "Defenses: the phone goes to the defender for every block.";
 }
 
-export default function FriendMat({ saved, meta, viewSeat: firstSeat, hotseatExpectedId, startKey, guided, motion, sprites }: Props) {
-  const session = useMemo(() => EngineSession.restore(saved), [saved]);
-  const postcard = meta.kind === "postcard";
-  const [openingSave] = useState(() => postcard ? null : hotseatRecord.raw());
-  const [savedFriendly] = useState(() => hotseatRecord.fromText(openingSave));
-  const resumed = savedFriendly?.meta.id === meta.id;
-  const staleAtEntry = !postcard && !matchesHotseatOpening(savedFriendly, saved, hotseatExpectedId);
-  const [staleAfterEntry, setStaleAfterEntry] = useState(false);
-  const [viewSeat, setViewSeat] = useState(firstSeat);
-  const [handoff, setHandoff] = useState<number | null>(() => {
-    if (postcard || !session || session.over) return null;
-    const seat = seatToMove(session.game);
-    return resumed ? seat ?? firstSeat : seat !== firstSeat ? seat : null;
-  });
+/** Pass and play's Rematch: the same fighters, names and table on a new deal, straight onto the mat (no setup). */
+function rematchFriendly(session: EngineSession, meta: FriendMeta) {
+  const id = newDuelId();
+  queueLaunch(friendLaunch({ saved: { format: 1, setup: rematchSetup(session.setup, newSeed(), id), decisions: [] }, meta: { ...meta, id }, viewSeat: 0 }, hotseatRecord.read()?.meta.id ?? null));
+}
+
+/**
+ * Pass and play's handoff: the seat the device goes to, with the shell held from the moment that is decided (inside the
+ * move's own click, before React commits), so a scene change waits behind the cover for the player who takes it (P2-05).
+ */
+function useHandoff(initial: () => number | null) {
+  const [hold] = useState(handoffHold);
+  const [handoff, setHandoff] = useState(initial);
+  useLayoutEffect(() => { if (handoff !== null) hold.raise(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => hold.lower(), [hold]);
+  return { handoff, handTo: (seat: number) => { hold.raise(); setHandoff(seat); }, taken: () => { hold.lower(); setHandoff(null); } };
+}
+
+/** Pass and play's save after every move, for a reload of this tab; refused when another tab changed the friendly meanwhile. */
+function useHotseatSave(meta: FriendMeta, viewSeat: number) {
   const [saveFailed, setSaveFailed] = useState(false);
-  const [outgoing, setOutgoing] = useState<{ code: string; to: number; final: boolean } | null>(null);
-  const sealing = useRef(false);
   const written = useRef<string | null>(null);
-  const other = 1 - viewSeat;
-
-  // A postcard answers the absent friend's defense windows by their standing orders.
-  const autoChoice = postcard && session ? (game: EngineGame, pending: EnginePending) => standingAnswer(pending, 1 - firstSeat, meta.orders, (open) => best.chooseChoice(game, open).optionId) : undefined;
-
-  const saveHotseat = (current: EngineSession, expected: string | null) => {
+  const save = (current: EngineSession, expected: string | null) => {
     // A second tab may have continued or replaced this friendly since we opened it.
     if (hotseatRecord.raw() !== expected) { setSaveFailed(true); return; }
     if (current.over) {
@@ -72,6 +76,35 @@ export default function FriendMat({ saved, meta, viewSeat: firstSeat, hotseatExp
       markHotseatOnMat(meta.id);
     } else setSaveFailed(true);
   };
+  return { saveFailed, written, save };
+}
+
+function postcardLink(code: string) {
+  return `${window.location.origin}${window.location.pathname}${serializeRoute({ page: "duel", code })}`;
+}
+
+export default function FriendMat({ saved, meta, viewSeat: firstSeat, hotseatExpectedId, startKey, guided, motion, sprites }: Props) {
+  const session = useMemo(() => EngineSession.restore(saved), [saved]);
+  const postcard = meta.kind === "postcard";
+  const [openingSave] = useState(() => postcard ? null : hotseatRecord.raw());
+  const [savedFriendly] = useState(() => hotseatRecord.fromText(openingSave));
+  const resumed = savedFriendly?.meta.id === meta.id;
+  const staleAtEntry = !postcard && !matchesHotseatOpening(savedFriendly, saved, hotseatExpectedId);
+  const [staleAfterEntry, setStaleAfterEntry] = useState(false);
+  const [viewSeat, setViewSeat] = useState(firstSeat);
+  const { handoff, handTo, taken } = useHandoff(() => {
+    if (postcard || !session || session.over) return null;
+    const seat = seatToMove(session.game);
+    return resumed ? seat ?? firstSeat : seat !== firstSeat ? seat : null;
+  });
+  const { saveFailed, written, save: saveHotseat } = useHotseatSave(meta, viewSeat);
+  const [outgoing, setOutgoing] = useState<{ code: string; to: number; final: boolean } | null>(null);
+  const sealing = useRef(false);
+  const other = 1 - viewSeat;
+
+  // Standing orders answer the defense windows of the friend who is away (postcard) or not holding the device (pass and play).
+  const autoChoice = session ? (game: EngineGame, pending: EnginePending) => standingAnswer(pending, postcard ? 1 - firstSeat : 1 - viewSeat, meta.orders, (open) => best.chooseChoice(game, open).optionId) : undefined;
+
 
   /** After every move: hand the device over, or seal a postcard for the friend. */
   const afterMove = (current: EngineSession) => {
@@ -79,7 +112,8 @@ export default function FriendMat({ saved, meta, viewSeat: firstSeat, hotseatExp
     const pending = current.game.pendingChoice;
     if (!postcard) {
       if (written.current !== null) saveHotseat(current, written.current);
-      if (seat !== null && seat !== viewSeat && current.isHuman(seat)) setHandoff(seat);
+      const next = handoffSeat(current.game, viewSeat, (each) => current.isHuman(each), meta.orders);
+      if (next !== null) handTo(next);
       return;
     }
     const friendMustAct = seat === 1 - firstSeat && !(pending && autoChoice?.(current.game, pending));
@@ -118,10 +152,10 @@ export default function FriendMat({ saved, meta, viewSeat: firstSeat, hotseatExp
     <div className="friend-mat-view" hidden={handoff !== null}>
       {saveFailed && <p className="replay-error" role="status">Saving this friendly is unavailable. Keep this screen open to continue.</p>}
       <QuickDuelTable key={startKey} session={session} sessionKey={startKey} agentName={names[viewSeat]} opponentTitle={names[other]} viewSeat={viewSeat} friendly guided={guided} motion={motion} sprites={sprites as never}
-        autoChoice={autoChoice} logNote={postcard ? `Postcard defenses: ${meta.orders[firstSeat] === "auto" ? "standing orders answer while you are away." : "every defense is sent to you for a decision."}` : undefined} onSave={afterMove} onExit={exit} onRematch={exit} />
+        autoChoice={autoChoice} logNote={friendLogNote(meta, firstSeat)} onSave={afterMove} onExit={exit} onRematch={postcard ? exit : () => rematchFriendly(session, meta)} />
     </div>
     {handoff !== null && <PrivacyCover name={names[handoff]} decision={session.game.pendingChoice?.playerId === handoff} onReady={() => {
-      playFoley("slide"); setViewSeat(handoff); setHandoff(null);
+      playFoley("slide"); setViewSeat(handoff); taken();
     }} />}
     {outgoing && <PostcardSend id={meta.id} code={outgoing.code} to={names[outgoing.to]} final={outgoing.final} orders={meta.orders[firstSeat]} onDone={() => navigate({ page: "duel" })} />}
   </>;
@@ -142,6 +176,7 @@ function PrivacyCover({ name, decision, onReady }: { name: string; decision: boo
 }
 
 function PostcardSend({ id, code, to, final, orders, onDone }: { id: string; code: string; to: string; final: boolean; orders: FriendMeta["orders"][number]; onDone: () => void }) {
+  useShellHold("modal");
   const [status, setStatus] = useState("");
   const link = postcardLink(code);
   const delivered = () => markPostcardShared(id, code);
@@ -153,7 +188,7 @@ function PostcardSend({ id, code, to, final, orders, onDone }: { id: string; cod
   const share = async () => {
     if (typeof navigator.share !== "function") { await copy(); return; }
     try {
-      await navigator.share({ title: "A Paper-Fu postcard", text: final ? "The match is over. See how it ended:" : "Your move in our Paper-Fu duel:", url: link });
+      await navigator.share({ title: "A Dojo Deckbuilder postcard", text: final ? "The match is over. See how it ended:" : "Your move in our Dojo Deckbuilder duel:", url: link });
       delivered(); setStatus("Link shared.");
     } catch (error) {
       if ((error as Error)?.name !== "AbortError") await copy();

@@ -141,7 +141,7 @@ function drawText(context: CanvasRenderingContext2D, design: ForgeDesign, colors
   // The footer, under the card.
   context.fillStyle = colors["--pf-ink-soft"];
   context.font = `600 26px ${fonts.sans}`;
-  context.fillText(`Made in the Paper-Fu Card Forge · ${site}`, CARD.x, HEIGHT - 34, CARD.width);
+  context.fillText(`Made in the Dojo Deckbuilder Card Forge · ${site}`, CARD.x, HEIGHT - 34, CARD.width);
 }
 
 /**

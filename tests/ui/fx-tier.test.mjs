@@ -1,3 +1,4 @@
+// Effect tiers (app/ui/fx/fx-tier.ts): reduced motion, autopilot and the intensity setting decide how loud an effect is.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fxFor, seeded } from "../../app/ui/fx/fx-tier.ts";
