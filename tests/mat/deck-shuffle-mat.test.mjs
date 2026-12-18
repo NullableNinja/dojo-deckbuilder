@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { freshShuffles, latestShuffle, shuffleAnnouncement } from "../../app/mat/deck-shuffle-events.ts";
 import { foleyCuesFor } from "../../app/mat/foley-cues.ts";
 import { commentaryFor } from "../../app/mat/commentary.ts";
-import { fightLogEntries, shuffleLine } from "../../app/mat/mat-view.ts";
+import { fightLogEntries, shuffleLine } from "../../app/mat/fight-log.ts";
 import { createSecondPrintingModeGame } from "../../engine/game-factory.mjs";
 import { loadSecondPrintingGameData } from "../../engine/rules-loader.mjs";
 

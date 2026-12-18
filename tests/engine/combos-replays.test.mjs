@@ -9,7 +9,8 @@ import { readFileSync } from "node:fs";
 import { loadGameData } from "../../engine/rules-loader.mjs";
 import { createSecondPrintingData, SecondPrintingGame } from "../../engine/game.mjs";
 import { inspectCardProgram } from "../../engine/effects/effect-program.mjs";
-import { fightLog, windowAnswers } from "../../app/mat/mat-view.ts";
+import { windowAnswers } from "../../app/mat/mat-view.ts";
+import { fightLog } from "../../app/mat/fight-log.ts";
 
 const read = (file) => JSON.parse(readFileSync(new URL(`../../content/editions/second-printing/${file}`, import.meta.url), "utf8"));
 const pack = { cards: read("cards.json").cards, programs: read("effects.json").programs, statuses: read("statuses.json") };

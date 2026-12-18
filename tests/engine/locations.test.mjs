@@ -15,7 +15,7 @@ import { createSecondPrintingData as createRewrittenData, SecondPrintingGame, CA
 const createSecondPrintingData = (base, pack) => createRewrittenData(base, pack, { starters: CANONICAL_STARTERS });
 import { inspectProgram } from "../../engine/effects/effect-program.mjs";
 import { plainProgram } from "../../engine/effects/effect-compositions.mjs";
-import { fightLog } from "../../app/mat/mat-view.ts";
+import { fightLog } from "../../app/mat/fight-log.ts";
 
 const read = (file) => JSON.parse(readFileSync(new URL(`../../content/editions/second-printing/${file}`, import.meta.url), "utf8"));
 const pack = { cards: read("cards.json").cards, programs: read("effects.json").programs, statuses: read("statuses.json") };

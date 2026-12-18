@@ -65,8 +65,6 @@
 .job-brief { margin: 0; color: var(--pf-ink-soft); font: italic 15px/1.55 Georgia, serif; }
 .job-terms { display: grid; gap: 4px; margin: 0; padding: 8px 0 0; border-top: 1px dashed var(--pf-line-strong); list-style: none; color: var(--pf-ink-soft); font-size: 13.5px; }
 .job-terms li::first-letter { text-transform: uppercase; }
-.job-reroll { justify-self: start; min-height: 44px; }
-.job-reroll small { font-weight: 400; }
 .job-retry-support { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; padding: 8px 12px; border-top: 1px dashed var(--pf-line-strong); background: var(--pf-surface); color: var(--pf-ink-soft); font-size: 13px; }
 .job-retry-support p { margin: 0; }
 .job-retry-support strong { color: var(--pf-brass-text); }

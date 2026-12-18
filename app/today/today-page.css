@@ -37,8 +37,8 @@
   .today-face img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
   .today-contract.is-streak .today-face { width: 36px; height: 36px; }
 
-  .today-status, .today-note, .today-filed { margin: 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.4; }
-  .today-status b, .today-filed b { color: var(--pf-ink); }
+  .today-status, .today-note { margin: 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.4; }
+  .today-status b { color: var(--pf-ink); }
   /* A lone link in a note is still a control: 44px tall (it measured 252×19, mobile audit). */
   .today-note a { display: inline-flex; align-items: center; min-height: 44px; color: var(--pf-action-text); font-weight: 700; }
   /* Today's one fight button (DailyContract), pinned above the thumb bar on phones by .pf-pinned-cta; paper-backed. */

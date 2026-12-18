@@ -370,6 +370,17 @@ Target: everything needed to answer is readable at **360 × 800** without openin
   6 Power, at Kara. Answer: Block Low."), and each Composure change ("Composure 1 of 2").
 - **Landscape phone and tablet:** the header sits in the side rail beside the mat; desktop uses the tablet layout.
 
+*As built (step 4):* `app/mat/boss-v3-strip.tsx` draws the header from `app/mat/boss-v3-header.ts` (a pure read of the
+engine state) whenever a fight runs on `bossRevision: 3`; older fights keep the old strip. On a portrait phone the mat
+already shows the Boss's name and HP in its scoreboard, so the compact header drops them and shows Composure, **one**
+memo line with its answer, and a 44 px "+N more" toggle that holds the other lines and every card's rules. Tablet and
+desktop show two lines. On a landscape phone the strip sits under the Boss's scoreboard, so it keeps one memo line and
+the aim buttons; phase, Composure, the wind-up meter and the part chips move into "+N more" (a Flustered Boss also reads
+"Flustered: no turn" in that line), so the hand stays reachable.
+Boss art is found by file name in `app/assets/bosses/`; until a file lands, a labelled CSS placeholder stands in. A
+live region that stays mounted for the whole fight speaks once per plan (a new Boss Turn, phase, stage, a Fluster, or
+the first strike retargeted), never on a step played or a Composure crack.
+
 ---
 
 ## 7. Counterplay

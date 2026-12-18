@@ -7,7 +7,6 @@ import { mergeUsage } from "./card-stamps.mjs";
 import { mergePaidTimeOff } from "./paid-time-off.mjs";
 import { mergeTimesheets } from "./timesheet.mjs";
 import { STARTER_SOURCE, addWallet, bookWallet, mergeCounts, mergeLedgers, milestoneSource, openLedger, sortedUnique, walletOfLedger } from "./wallet.mjs";
-import { ownedFoils } from "./packs.mjs";
 import { COLLECTION_MIGRATION, firstWinBonusDay, streakWithWinDays } from "./career-schema.mjs";
 import { ledgerOf } from "./payroll.mjs";
 
