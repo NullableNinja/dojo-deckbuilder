@@ -8,7 +8,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DIALOGUE_POSES, PACK_ORDER, poseFromFileName } from "../../app/mat/pose-ids.ts";
-import { presentationSlug, spriteFolderOwner } from "../../app/mat/slug.ts";
+import { presentationSlug } from "../../app/mat/slug.ts";
 
 const ROOT = new URL("../../", import.meta.url).pathname;
 const at = (...parts) => join(ROOT, ...parts);
@@ -22,13 +22,10 @@ const PRINTING_ART = new Set(files("app/assets/editions/second-printing").map((n
 const FIGHTER_DIR = "app/assets/fighters";
 const AVATARS = new Set([...files("app/assets/characters"), ...files("app/assets/characters/core-roster")].map((name) => name.replace(/\.webp$/, "")));
 
-/** The sprite folders that belong to a fighter: its own, and any the loader maps to it (app/mat/slug.ts). */
-const spriteFoldersOf = (slug) => folders(FIGHTER_DIR).filter((folder) => spriteFolderOwner(folder) === slug);
-
 /** Which of the 32 pack poses and 12 dialogue poses a fighter's sprites hold (the half-size twins are copies). */
 function spriteCoverage(slug) {
-  const poses = new Set(spriteFoldersOf(slug).flatMap((folder) => [...files(`${FIGHTER_DIR}/${folder}/sprites`), ...files(`${FIGHTER_DIR}/${folder}/sprites`, ".png")]
-    .map((name) => poseFromFileName(name, folder))).filter(Boolean));
+  const poses = new Set([...files(`${FIGHTER_DIR}/${slug}/sprites`), ...files(`${FIGHTER_DIR}/${slug}/sprites`, ".png")]
+    .map((name) => poseFromFileName(name, slug)).filter(Boolean));
   const missing = PACK_ORDER.filter((pose) => !poses.has(pose));
   return { pack: PACK_ORDER.length - missing.length, dialogue: DIALOGUE_POSES.filter((pose) => poses.has(pose)).length, ready: poses.has("ready-stance"), missing };
 }
@@ -42,7 +39,7 @@ function fighterRows() {
     return { name: card.name, id: card.catalogId, slug, folder: known.has(slug), portrait: existsSync(at(FIGHTER_DIR, slug, "portrait.webp")), avatar: AVATARS.has(slug), cardArt: PRINTING_ART.has(card.catalogId), ...sprites };
   });
   const matched = new Set(rows.map((row) => row.slug));
-  const others = [...known].filter((slug) => !matched.has(spriteFolderOwner(slug))).sort().map((slug) => ({ slug, portrait: existsSync(at(FIGHTER_DIR, slug, "portrait.webp")), ...spriteCoverage(slug) }));
+  const others = [...known].filter((slug) => !matched.has(slug)).sort().map((slug) => ({ slug, portrait: existsSync(at(FIGHTER_DIR, slug, "portrait.webp")), ...spriteCoverage(slug) }));
   return { rows, others };
 }
 
