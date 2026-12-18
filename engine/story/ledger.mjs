@@ -44,7 +44,7 @@ export function arcLedger(pkg, saga, { acts = [], finale = null } = {}) {
     const starsPaid = chapters.reduce((sum, chapter) => sum + chapter.stars.paid, 0) + (paid(arcGrantKey(pkg, arc.id)) ? arcStars : 0);
     const starsPossible = chapters.reduce((sum, chapter) => sum + chapter.stars.possible, 0) + arcStars;
     return {
-      id: arc.id, title: arc.title, protagonistId: arc.protagonistId, open: Boolean(spine.get(arc.id)?.open), complete: Boolean(saved.complete),
+      id: arc.id, title: arc.title, protagonistId: arc.protagonistId, open: Boolean(spine.get(arc.id)?.open), comingSoon: Boolean(spine.get(arc.id)?.comingSoon), complete: Boolean(saved.complete),
       stars: { paid: starsPaid, possible: starsPossible, arc: arcStars }, chapters,
     };
   };
