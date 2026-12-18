@@ -1,4 +1,4 @@
-// Settings > Play > Reminders: the opt-in for one local notification a day about open work (app/today/use-app-reminders.ts).
+// Settings > Play > Reminders: the opt-in for one local notification a day about open work (app/today/app-reminders.ts).
 // Off by default. Turning it on asks the browser for permission; a refusal leaves it off and says why.
 import { useState } from "react";
 import { remindersEnabled } from "../platform/local-toggle";

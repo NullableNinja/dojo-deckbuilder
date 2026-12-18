@@ -85,14 +85,14 @@ function artIds(root) {
 }
 
 /**
- * The pose names the fighter sprite packs know (app/mat/fighter-sprites.ts POSES and V2_POSES): a scene's beat or cast
- * member may name only these. Read from the source so the list is never copied.
+ * The pose names the fighter sprite packs know (app/mat/pose-ids.ts: POSES, PACK_ORDER and DIALOGUE_POSES): a scene's
+ * beat or cast member may name only these. Read from the source so the list is never copied.
  */
 export function poseIds(root = ".") {
-  const source = readFileSync(join(root, "app/mat/fighter-sprites.ts"), "utf8");
+  const source = readFileSync(join(root, "app/mat/pose-ids.ts"), "utf8");
   const named = [...(source.match(/export const POSES = \[([\s\S]*?)\] as const/)?.[1] ?? "").matchAll(/id: "([a-z0-9-]+)"/g)].map((match) => match[1]);
-  const v2 = [...(source.match(/const V2_POSES = \[([\s\S]*?)\] as const/)?.[1] ?? "").matchAll(/"([a-z0-9-]+)"/g)].map((match) => match[1]);
-  return new Set([...named, ...v2]);
+  const listed = (name) => [...(source.match(new RegExp(`export const ${name} = \\[([\\s\\S]*?)\\] as const`))?.[1] ?? "").matchAll(/"([a-z0-9-]+)"/g)].map((match) => match[1]);
+  return new Set([...named, ...listed("PACK_ORDER"), ...listed("DIALOGUE_POSES")]);
 }
 
 /** What package references are checked against: fighters, speakers, cards (the ones Story Mode deals), canon events, art. */
