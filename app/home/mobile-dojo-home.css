@@ -68,6 +68,19 @@
     transform: rotate(-4deg);
   }
 
+  /* A fighter's place on the stage. Until the cut-out arrives (a slow connection), a plain paper standee silhouette holds
+     it, so the card never shows an empty stage (W2-04). It is a placeholder, not art. */
+  .home-fighter-art { position: relative; display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; }
+  .home-fighter-art:not([data-loaded])::before {
+    content: "";
+    position: absolute;
+    inset: 8% 24% 0;
+    background:
+      radial-gradient(circle at 50% 15%, var(--pf-cutout-paper) 0 12%, transparent 12.5%),
+      radial-gradient(ellipse 50% 66% at 50% 100%, var(--pf-cutout-paper) 0 99%, transparent 100%);
+    opacity: .3;
+  }
+
   .mobile-dojo-feature-fighter img,
   .mobile-dojo-today-art img {
     display: block;
@@ -110,7 +123,6 @@
     justify-content: center;
     gap: .5em;
     min-height: 51px;
-    margin-top: 5px;
     border-radius: var(--pf-radius);
     font: 400 clamp(17px, 4.6vw, 25px)/1.1 var(--pf-display);
     text-align: center;
@@ -119,7 +131,8 @@
   }
 
   /* "I know the drill": a quiet second choice under the lead's action (W1-06), never a second ember button. */
-  .mobile-dojo-feature-secondary.button { width: 100%; min-height: 44px; margin-top: 8px; }
+  .mobile-dojo-feature-copy .home-lead-actions { margin-top: 5px; }
+  .mobile-dojo-feature-secondary.button { min-height: 44px; }
 
   .mobile-dojo-today { display: grid; gap: 10px; }
 
@@ -174,9 +187,13 @@
     background: radial-gradient(ellipse at 50% 18%, var(--pf-stage-glow), var(--pf-stage) 70%);
   }
 
+  /* Two real fighters on one lead (a kept match, Orientation Day): side by side, the right one turned to face the left. */
+  .mobile-dojo-feature-fighter--duel { inset-inline: 4%; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 4px; }
+  .mobile-dojo-feature-fighter--duel b { align-self: center; color: var(--pf-brass-on-ink); font: 400 clamp(20px, 6vw, 40px)/1 var(--pf-display); text-shadow: 3px 4px 0 var(--pf-stage-edge); }
+  .mobile-dojo-feature-fighter--duel .home-fighter-art:nth-of-type(2) img { transform: scaleX(-1); }
   .mobile-dojo-today-art--duel { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
   .mobile-dojo-today-art--duel b { align-self: center; color: var(--pf-brass-on-ink); font: 400 clamp(12px, 3vw, 21px)/1 var(--pf-display); }
-  .mobile-dojo-today-art--duel img:nth-of-type(2) { transform: scaleX(-1); }
+  .mobile-dojo-today-art--duel .home-fighter-art:nth-of-type(2) img { transform: scaleX(-1); }
   .mobile-dojo-today-art--review { background: linear-gradient(150deg, var(--pf-stage), var(--pf-stage-glow)); }
   .mobile-dojo-today-art--story { position: relative; isolation: isolate; }
   .mobile-dojo-today-art--story > .mobile-dojo-today-venue { position: absolute; z-index: -1; inset: 0; object-fit: cover; object-position: center 56%; filter: none; }
