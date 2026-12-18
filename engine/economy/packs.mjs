@@ -4,7 +4,7 @@
  * economy context the facade built; the rest are pure.
  */
 import { Rng } from "../rng.mjs";
-import { TICKET, WALLET_REWARDS, addWallet, sortedUnique } from "./wallet.mjs";
+import { TICKET, WALLET_REWARDS, addWallet, bookWallet, milestoneSource, sortedUnique } from "./wallet.mjs";
 
 const ZONES = ["High", "Mid", "Low"];
 /** Each teaser's test, by the reveal rules' `when` vocabulary. `before` is what the profile owned before this pack. */
@@ -143,9 +143,13 @@ export function claimSeries(e, state) {
   const claimed = new Set(state.claimedSeries ?? []);
   const fresh = seriesStatus(state).filter((series) => series.complete && !claimed.has(series.id));
   if (!fresh.length) return { state, claimed: [] };
-  let wallet = state.wallet;
-  for (const series of fresh) for (const reward of series.rewards) if (WALLET_REWARDS.has(reward.kind)) wallet = addWallet(wallet, reward.kind, reward.count ?? 1);
-  const next = { ...state, wallet, claimedSeries: sortedUnique([...claimed, ...fresh.map((series) => series.id)]) };
+  // Each series' rewards go to that series' own source, so two copies that finish it merge to it once (wallet.mjs).
+  let next = bookWallet(state);
+  for (const series of fresh) {
+    let wallet = next.wallet;
+    for (const reward of series.rewards) if (WALLET_REWARDS.has(reward.kind)) wallet = addWallet(wallet, reward.kind, reward.count ?? 1);
+    next = bookWallet({ ...next, wallet, claimedSeries: sortedUnique([...(next.claimedSeries ?? []), series.id]) }, milestoneSource(`series:${series.id}`));
+  }
   return { state: next, claimed: fresh.map((series) => ({ series: series.id, rewards: series.rewards })) };
 }
 
