@@ -33,7 +33,7 @@ A UI PR shows what changed and that nothing else moved. In order:
 4. **Attach.** Put the after shots (both themes, all six sizes) and the diff images that show the intended change in the PR, plus the compare output. Say which differences are intended.
 5. **Both themes, every size.** Light and dark are co-equal: never attach one theme alone. Don't trim the size set to the ones that look good.
 
-Use `--full-page` for the comparison: a first-screen shot can't see a change below the fold (a 4px gap on the desktop Card Library sits under it). Full-page runs are slower, so narrow `--sizes` while you iterate and run all six before you ask for review. Run both sides with the same options (seed, clock, saves). A comparison across different options proves nothing. If two runs of the *same* build differ, that's a harness bug: report it to the test-integrity lane; don't paper over it with `--tolerance`.
+Use `--full-page` for the comparison: a first-screen shot can't see a change below the fold (a 4px gap on the desktop Card Library sits under it). Full-page runs are slower, so narrow `--sizes` while you iterate and run all six before you ask for review. One known exception: the Ladder's Building Notice is rotated, and Chromium draws its text one of two ways a fraction of a pixel apart, at random, on full-page shots. A 996x45-ish difference over that notice's line, and nothing else, is that, not your change; rerun if in doubt. Run both sides with the same options (seed, clock, saves). A comparison across different options proves nothing. If two runs of the *same* build differ, that's a harness bug: report it to the test-integrity lane; don't paper over it with `--tolerance`.
 
 ## Paper-Fu visual language
 

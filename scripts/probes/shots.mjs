@@ -32,7 +32,10 @@
 // `npm run shots:compare -- <before> <after>`: random values are seeded (Math.random and crypto, so agent names and
 // the day's picks), the clock is frozen (Date only; timers run), motion is reduced and running animations are stopped
 // at their end for the capture. Every requested image is loaded and the layout has stopped moving before the capture;
-// with --full-page the page is scrolled through once first so lazy images and sections are in.
+// with --full-page the page is scrolled through once (waiting at each screenful for what it loads), then the window is
+// made the whole page's height and allowed to settle before a plain capture. Known limit: the Ladder's Building
+// Notice is rotated, and Chromium draws its text one of two ways a fraction of a pixel apart, at random, on full-page
+// shots (the landscape phone and tablet most often). A compare that differs only there is that, not a change.
 //
 // Exits 1 when a route fails to load, a theme does not apply or a page throws; sideways scroll is listed as a warning.
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -171,12 +174,13 @@ const imagesSettled = (page) => page.evaluate((limit) => {
 const LAYOUT_WAIT_MS = 10_000;
 
 /**
- * Waits until nothing on the page has moved for 600 ms (every element's box, sampled every 200 ms): a section that
- * mounts late on a busy machine must be in place before the capture, or two runs of one build differ. Returns true
- * when the page went still, false at the limit.
+ * Waits until nothing on the page has changed for 600 ms (sampled every 200 ms): every element's box, how many
+ * controls are disabled or busy, how much text shows and how many images are in. A section that mounts late, or a
+ * button that waits for its data (Home's "Draw another"), must be settled before the capture, or two runs of one build
+ * differ. Returns true when the page went still, false at the limit.
  */
 async function layoutSteady(page) {
-  const sample = () => page.evaluate(() => { let hash = 0; for (const element of document.querySelectorAll("body *")) { const box = element.getBoundingClientRect(); for (const value of [box.top, box.left, box.width, box.height]) hash = (Math.imul(hash, 31) + Math.round(value * 256)) | 0; } return `${document.scrollingElement.scrollHeight}:${hash}`; });
+  const sample = () => page.evaluate(() => { let hash = 0; for (const element of document.querySelectorAll("body *")) { const box = element.getBoundingClientRect(); for (const value of [box.top, box.left, box.width, box.height]) hash = (Math.imul(hash, 31) + Math.round(value * 256)) | 0; } return [document.scrollingElement.scrollHeight, hash, document.querySelectorAll(":disabled, [aria-busy=true], [aria-disabled=true]").length, document.body.innerText.length, [...document.images].filter((image) => image.complete).length].join(":"); });
   let last = await sample();
   let still = 0;
   for (const started = Date.now(); Date.now() - started < LAYOUT_WAIT_MS;) {
@@ -189,16 +193,46 @@ async function layoutSteady(page) {
   return false;
 }
 
+/** Counts the page's requests in flight, so a step can wait for the loads it started (a section's data file). */
+function trackRequests(page) {
+  const open = new Set();
+  page.on("request", (request) => open.add(request));
+  for (const done of ["requestfinished", "requestfailed"]) page.on(done, (request) => open.delete(request));
+  return async function requestsDone(limit = IMAGE_WAIT_MS) {
+    for (const started = Date.now(); open.size && Date.now() - started < limit;) await page.waitForTimeout(50);
+    return open.size === 0;
+  };
+}
+
 /** A full-page shot needs the whole page in: scroll it through once so lazy images and sections mount, wait for them. */
-async function settleWholePage(page) {
-  const height = await page.evaluate(() => document.scrollingElement.scrollHeight);
+async function settleWholePage(page, requestsDone) {
   const step = await page.evaluate(() => window.innerHeight);
+  const height = () => page.evaluate(() => document.scrollingElement.scrollHeight);
   let loading = 0;
-  // Each screenful's lazy images are requested as it comes into view: wait for them there.
-  for (let top = 0; top < height; top += step) { await page.evaluate((y) => window.scrollTo(0, y), top); await page.waitForTimeout(150); loading += await imagesSettled(page); }
+  // Each screenful's lazy images and sections arrive as it comes into view: wait there until what they started has
+  // loaded and the page is still. A section cancels its load when it leaves the screen (Home's card of the day), so
+  // moving on early leaves it empty on one run and filled on the next. The page grows as sections below mount, so
+  // its height is read again at every step.
+  for (let top = 0; top < await height(); top += step) {
+    await page.evaluate((y) => window.scrollTo(0, y), top);
+    await page.waitForTimeout(150);
+    await requestsDone();
+    loading += await imagesSettled(page);
+    await layoutSteady(page);
+  }
   await page.waitForLoadState("networkidle");
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.waitForTimeout(300);
+  // Then the window becomes the whole page, as a full-page capture would make it, but before the capture, so whatever
+  // the new size re-renders is settled first. The page can grow again at the new size, so this repeats until it holds.
+  for (let round = 0; round < 3; round += 1) {
+    const full = await height();
+    const { width, height: shown } = page.viewportSize();
+    if (shown === full) break;
+    await page.setViewportSize({ width, height: full });
+    await requestsDone();
+    loading += await imagesSettled(page);
+    await layoutSteady(page);
+  }
   return loading;
 }
 
@@ -220,16 +254,18 @@ async function shoot(browser, origin, { route, size, theme, save, saved, opts })
   const records = [REPRINT_NOTE_READ, ...(saved ? [saved] : [])];
   await context.addInitScript((entries) => { try { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); } catch (error) { console.warn("shots: storage blocked, the shot shows a new player", error); } }, records);
   const page = await context.newPage();
+  const requestsDone = trackRequests(page);
   const errors = [];
   page.on("pageerror", (error) => errors.push(`page error: ${error.message}`));
   const file = `${route.name}-${save}-${size.name}-${theme}.png`;
   const shot = { file, route: route.hash, save, size: size.name, theme, step: "opening the page", problems: [], warnings: [] };
   try {
-    await withLimit(prepare(page, shot, { origin, route, theme, opts }), SHOT_LIMIT_MS, () => `stuck ${shot.step} after ${SHOT_LIMIT_MS / 1000} s`);
+    await withLimit(prepare(page, shot, { origin, route, theme, opts, requestsDone }), SHOT_LIMIT_MS, () => `stuck ${shot.step} after ${SHOT_LIMIT_MS / 1000} s`);
   } catch (error) {
     shot.problems.push(String(error.message ?? error).split("\n")[0]);
   }
-  await page.screenshot({ path: join(opts.out, file), fullPage: opts.fullPage, caret: "hide", ...(opts.live ? {} : { animations: "disabled" }) }).catch((error) => shot.problems.push(`no screenshot: ${String(error.message ?? error).split("\n")[0]}`));
+  // --full-page has already made the window the whole page (settleWholePage), so a plain capture takes it all.
+  await page.screenshot({ path: join(opts.out, file), caret: "hide", ...(opts.live ? {} : { animations: "disabled" }) }).catch((error) => shot.problems.push(`no screenshot: ${String(error.message ?? error).split("\n")[0]}`));
   shot.problems.push(...errors);
   await withLimit(context.close(), 15_000, () => "the page would not close").catch((error) => shot.problems.push(error.message));
   delete shot.step;
@@ -237,14 +273,15 @@ async function shoot(browser, origin, { route, size, theme, save, saved, opts })
 }
 
 /** Everything between opening the page and the capture; `shot.step` names where it is, for a stuck page's report. */
-async function prepare(page, shot, { origin, route, theme, opts }) {
+async function prepare(page, shot, { origin, route, theme, opts, requestsDone }) {
   await page.goto(`${origin}${route.hash}`);
   shot.step = "waiting for the page to load";
   await settle(page);
   shot.step = "closing passing notes";
   if (!opts.keepNotes) shot.closedNotes = await closePassingNotes(page);
   shot.step = opts.fullPage ? "scrolling the whole page in" : "waiting for images";
-  const loading = (opts.fullPage ? await settleWholePage(page) : 0) + await imagesSettled(page);
+  const loading = (opts.fullPage ? await settleWholePage(page, requestsDone) : 0) + await imagesSettled(page);
+  await requestsDone();
   if (loading) shot.warnings.push(`${loading} images still loading after ${IMAGE_WAIT_MS / 1000} s`);
   shot.step = "waiting for the layout to stop moving";
   if (!(await layoutSteady(page))) shot.warnings.push(`the page was still moving after ${LAYOUT_WAIT_MS / 1000} s`);
