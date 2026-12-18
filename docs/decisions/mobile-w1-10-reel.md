@@ -1,0 +1,8 @@
+# Mobile W1-10 (part 1): the auto-battle reel remembers its speed and fits a sideways phone
+
+| ID | Decision | Why |
+| --- | --- | --- |
+| Mobile-73 | The Ladder reel offers the Ringside speeds (Step, 1×, 2×, 4×, the radiogroup Story uses) instead of the 2× toggle, and remembers this player's choice in `paper-fu-ladder-reel-speed-v1` (a setting record, never in Settings). The default stays 1×. | Brief point 3: "2× resets every bout". The default is not changed to fast (brief point 4) until the lead and the economy lane decide: a watched Ladder reel counts by `watchedBySpeed` (1× = 1, 2× = 0.5), so a fast default halves Clearance credit for every player who doesn't touch it. |
+| Mobile-74 | A reel that starts at a remembered speed is counted at that speed: the watch hears the starting speed when the reel opens. | Without it a remembered 2× would file as 1× (full credit) because the player never touched the control. |
+| Mobile-75 | Sideways (landscape, ≤500px tall) the reel dialog is two columns at the screen's height with no inner scroll: the stage on the left, title, round, status, caption, progress and controls on the right. | At 844x390 the reel scrolled 592px inside 362px: its title, round badge and both HP bars sat above the visible area (y −216 to −95). |
+| Mobile-76 | Not in this PR: merging blocked runs into "blocks ×3", `MOST_STRIKES` ~10, 650 ms beats, and a fast default (brief points 1, 2, 4). | Each shortens a watched reel for the same credit, which changes Clearance credit per minute (packs.json earnRules: "watching never out-levels playing per minute"; the pacing model assumes a 40 s reel). Asked the lead. |
