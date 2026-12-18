@@ -600,8 +600,7 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
 
   type PaidChange = (state: CareerState, day: string, at: string) => { state: CareerState; payroll: Payroll };
   const notACareer = (status: CareerSnapshot["status"]) => emptyPayroll(status === "everything" ? "unlock-everything" : "no-career");
-  /** A paying change as the door settles it, unwritten (filePaid writes it; forecastResult reads its payroll): dated by
-   *  the filing day, and one reward per receipt id, for good (an id the lasting record holds is never paid again). */
+  /** A paying change as the door settles it, unwritten: dated by the filing day, and paid once per receipt id, for good. */
   function settlePaid(state: CareerState, apply: PaidChange, date: Date): { state: CareerState; payroll: Payroll } {
     const paid = apply(state, filedDay(state, date), date.toISOString());
     const listed = new Set(state.receipts.map((entry) => entry.matchId));
@@ -797,6 +796,9 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
 
 export type CareerStore = ReturnType<typeof createCareerStore>;
 
+/** Pay previews by the reward door's own economy (the Ladder's pay chips, the Job Board's fees): never written, not grants. */
+export const forecastMatchPay = (state: CareerState, receipt: MatchReceipt): Payroll => economy.applyMatchResult(state, receipt).payroll;
+export const forecastContractPay = (state: CareerState, request: Parameters<Economy["applyJobBoard"]>[1]): Payroll => economy.applyJobBoard(state, request).payroll;
 /** Whether a payroll was filed in a career: false when there was none to file in (no career, or everything unlocked). */
 export const filedInCareer = (payroll: Payroll) => payroll.reason !== "no-career" && payroll.reason !== "unlock-everything";
 
