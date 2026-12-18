@@ -36,7 +36,7 @@ test("the mat watches only while the player can act on their own turn, and never
 test("with nothing left to play, the action bar says what holds the hand and to move to Ascend", async () => {
   const { phoneDecision } = await import("../../app/mat/phone-decisions.ts");
   const base = { game: {}, phase: "player-yell", viewer: 0, actor: "Your fighter", ownsDecision: true, pending: null, selectedName: null, damage: null };
-  assert.deepEqual(phoneDecision({ ...base, lock: ban }), { owner: "Your move", title: "Nothing left to play", detail: "Can't play: Weaponized Serenity ended your Attacks this Yell. Move to Ascend: press Done · Upgrade.", priority: "action" });
+  assert.deepEqual(phoneDecision({ ...base, lock: ban }), { owner: "Your move", title: "Nothing left to play", detail: "Press Done · Upgrade to move to Ascend.", priority: "action" });
   assert.equal(phoneDecision({ ...base, lock: null }).title, "Make your play", "no lock: the usual line");
   assert.equal(phoneDecision({ ...base, phase: "player-ascend", lock: ban }).title, "Upgrade or finish the turn", "only the Yell says it");
   const { firstPlayLock } = await import("../../app/mat/why-chip.ts");

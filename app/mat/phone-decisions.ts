@@ -1,7 +1,7 @@
 // The phone's next-action summary. The engine still owns which actions are available and what each one does.
 import type { EngineGame, EnginePending } from "./engine-session.ts";
 import { choicePrompt, choiceTitle, type MatPhase, type PreviewLine } from "./mat-view.ts";
-import { whySentence, type WhyReason } from "./why-chip.ts";
+import type { WhyReason } from "./why-chip.ts";
 
 export type PhoneDecision = { owner: string; title: string; detail: string | null; priority: "action" | "reaction" | "wait" };
 type DecisionState = {
@@ -13,7 +13,8 @@ type DecisionState = {
   pending: EnginePending | null;
   selectedName: string | null;
   damage: PreviewLine | null;
-  /** What holds the hand when nothing is left to play (Stapled, a Combo that ended your Attacks), else null. */
+  /** What holds the hand when nothing is left to play (Stapled, a Combo that ended your Attacks), else null. The
+   * chips and the lock tab say which; the bar says where to go. */
   lock?: WhyReason | null;
 };
 
@@ -39,7 +40,7 @@ export function phoneDecision({ game, phase, viewer, actor, ownsDecision, pendin
   }
   if (selectedName) return action(`Confirm ${selectedName}`, "Check the preview before playing.");
   if (phase === "defense-window" || phase === "reversal-window") return action("Answer the opening move", null, "reaction");
-  // A locked hand says why and where to go next, instead of "Play an available card" (mat-clunky PR 3).
-  if (phase === "player-yell" && lock) return action("Nothing left to play", `${whySentence(lock, {})} Move to Ascend: press Done · Upgrade.`);
+  // A locked hand says where to go next, instead of "Play an available card" (mat-clunky PR 3).
+  if (phase === "player-yell" && lock) return action("Nothing left to play", "Press Done · Upgrade to move to Ascend.");
   return action(TURN[phase].title, TURN[phase].detail);
 }

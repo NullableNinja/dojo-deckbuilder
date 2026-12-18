@@ -14,8 +14,8 @@ test("a played card's Attack ban names the card, the seat and how long it lasts"
     { type: "fighter-restricted", player: 1, actions: ["normalReversal"], expires: "thisRound", source: "Pin Down" },
   ];
   assert.deepEqual(fightLog(game(events), 0).reverse(), [
-    "Weaponized Serenity: You cannot play more Attacks this turn.",
-    "Paper Wall: Kenji cannot play Katas this round.",
+    "Weaponized Serenity: no more Attacks this Yell.",
+    "Paper Wall: no Katas this round for Kenji.",
     "Pin Down: Kenji cannot make a Reversal before the next Honor.",
   ]);
 });

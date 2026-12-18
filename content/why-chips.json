@@ -9,7 +9,7 @@
     "zone": { "chip": "NOT {incoming}", "sentence": "Can't play: the incoming strike is {incoming}{covers}." },
     "no-target": { "chip": "NO TARGET", "sentence": "Can't play: there is no fighter you can target." },
     "restricted": { "chip": "LOCKED", "sentence": "Can't play: an effect stops you playing this right now." },
-    "stapled": { "chip": "STAPLED {zone}", "sentence": "Can't play: you're Stapled to {zone}. Attack {zone}, or discard another card to pull the staple; you have none to discard.", "notice": "Stapled to {zone}: only a {zone} Attack can be played ({count} locked)." },
+    "stapled": { "chip": "STAPLED {zone}", "sentence": "Can't play: you're Stapled to {zone}. Only a {zone} Attack can be played, and you have no other card to discard to pull the staple.", "notice": "Stapled to {zone}: only a {zone} Attack can be played ({count} locked)." },
     "cost": { "chip": "CAN'T PAY", "sentence": "Can't play: you can't pay its cost right now." },
     "condition": { "chip": "NOT MET", "sentence": "Can't play: what it needs to be played isn't true yet." },
     "used": { "chip": "USED", "sentence": "Can't play: its once-per-turn use is spent." },

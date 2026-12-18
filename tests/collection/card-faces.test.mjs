@@ -181,7 +181,7 @@ test("every reason the engine can give has words in content/why-chips.json", () 
 });
 
 test("a lock says what holds it: the stapled zone, or the card that ended your Attacks and for how long (mat-clunky PR 3)", () => {
-  assert.equal(whySentence({ kind: "stapled", zone: "High" }, { designType: "Attack" }), "Can't play: you're Stapled to High. Attack High, or discard another card to pull the staple; you have none to discard.");
+  assert.equal(whySentence({ kind: "stapled", zone: "High" }, { designType: "Attack" }), "Can't play: you're Stapled to High. Only a High Attack can be played, and you have no other card to discard to pull the staple.");
   const ban = { kind: "restricted", action: "playAttack", source: "DDB-X", sourceName: "Weaponized Serenity", until: "thisTurnEnd" };
   assert.equal(whyChip(ban), "ATTACKS DONE");
   assert.equal(whySentence(ban, { designType: "Attack" }), "Can't play: Weaponized Serenity ended your Attacks this Yell.");

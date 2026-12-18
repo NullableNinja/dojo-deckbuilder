@@ -3,6 +3,7 @@
 // Presentation only: it reads what the engine logged and decides nothing.
 import type { EngineEvent, EngineGame } from "./engine-session.ts";
 import { sessionCard, type CardNameSource } from "./session-card-name.ts";
+import whyWords from "../../content/why-chips.json" with { type: "json" };
 
 export function fightLog(game: EngineGame, human: number, limit = 32): string[] {
   return fightLogEntries(game, human, limit).map((entry) => entry.line);
@@ -142,12 +143,15 @@ export function shuffleLine(event: EngineEvent, who: string, whose: string, isYo
 }
 
 /** What a restriction stops, as the log says it (engine restrictFighter and restrictActions actions). */
-const RESTRICTED_ACTIONS: Record<string, string> = { normalReversal: "make a Reversal before the next Honor", voluntaryTag: "tag out at the next Initiate", playAttack: "play more Attacks", playKata: "play Katas" };
-/** How long a played-card restriction lasts, as the log says it (the restriction's `expires`). */
-const RESTRICTION_UNTIL: Record<string, string> = { thisTurnEnd: " this turn", thisRound: " this round", nextOwnInitiate: " until their next Initiate" };
-const TIMED_ACTIONS = ["playAttack", "playKata"];
+const RESTRICTED_ACTIONS: Record<string, string> = { normalReversal: "make a Reversal before the next Honor", voluntaryTag: "tag out at the next Initiate" };
+/** A played card's ban on Attacks or Katas, in the hand's own words ("no more Attacks this Yell", content/why-chips.json `until`). */
+const BANNED: Record<string, string> = { playAttack: "no more Attacks", playKata: "no Katas" };
+const UNTIL = whyWords.until as Record<string, string>;
 function restrictionLine(source: string, who: string, actions: unknown, expires?: unknown): string | null {
-  const stopped = (Array.isArray(actions) ? actions : []).map((action) => RESTRICTED_ACTIONS[String(action)] && `${RESTRICTED_ACTIONS[String(action)]}${TIMED_ACTIONS.includes(String(action)) ? RESTRICTION_UNTIL[String(expires)] ?? "" : ""}`).filter(Boolean);
+  const list = (Array.isArray(actions) ? actions : []).map(String);
+  const banned = list.map((action) => BANNED[action]).filter(Boolean);
+  if (banned.length) return `${source}: ${banned.join(" and ")} ${UNTIL[String(expires)] ?? UNTIL.other}${who === "You" ? "" : ` for ${who}`}.`;
+  const stopped = list.map((action) => RESTRICTED_ACTIONS[action]).filter(Boolean);
   return stopped.length ? `${source}: ${who} cannot ${stopped.join(" or ")}.` : null;
 }
 
