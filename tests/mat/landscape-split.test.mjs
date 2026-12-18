@@ -1,5 +1,6 @@
-// Sideways phone mat (W2-01): the play field and the hand-and-actions side are two stacks that size apart, so the action
-// row never stretches your strip and the arena keeps the height; upright nothing moves. The hand's cards fit its height.
+// Sideways phone mat (W2-01): three columns that size apart. The field (strips and arena) never stretches to the action
+// row; the hand stands the full height so its cards read; the actions sit in a column at the right edge. Upright nothing
+// moves. A hand that is ever too short shrinks its cards to fit.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -16,17 +17,18 @@ test("the field holds briefing to your strip, the side holds the hand and the do
   for (const part of ["<PhoneHandFan", "<PhoneDock", "pm-dock--auto"]) assert.ok(side.includes(part), part);
 });
 
-test("upright the two boxes vanish into the mat's grid; sideways they are the grid's two columns", () => {
+test("upright the two boxes vanish into the mat's grid; sideways the field is a stack and the side two columns", () => {
   assert.match(css, /\.phone-mat :is\(\.pm-field, \.pm-side\) \{ display: contents; \}/);
   assert.ok(sideways.length > 0, "the sideways block exists");
   assert.match(sideways, /grid-template-areas: "top top" "field side"/);
   assert.match(sideways, /\.pm-field > \.pm-arena \{ flex: 1 1 0; min-height: 0; \}/);
-  assert.match(sideways, /\.pm-side > \.pm-hand \{ --pm-hand-fit: height;/);
+  assert.match(sideways, /\.pm-side \{ grid-area: side; display: grid; grid-template-columns: minmax\(0, 1fr\) clamp\(164px, 44%, 210px\);/);
+  assert.match(sideways, /\.pm-side > \.pm-hand \{ --pm-hand-fit: height; grid-column: 1; grid-row: 1 \/ -1;/);
+  assert.match(sideways, /\.pm-side > \.pm-dock \{ grid-row: 1;[^}]*overflow-y: auto;/, "the action column scrolls rather than cuts");
 });
 
-test("the upright dock floor (W1-01) stays off the sideways dock, which keeps its own", () => {
+test("the upright dock floor (W1-01) stays off the sideways action column", () => {
   assert.match(css, /@media not \(\(orientation: landscape\) and \(max-height: 520px\)\) \{ \.phone-mat \.pm-dock \{ min-height: 120px; \} \}/);
-  assert.match(sideways, /\.phone-mat \.pm-dock \{[^}]*min-height: 100px/);
 });
 
 test("a height-bound hand shrinks its cards to fit, never below a readable floor, and never grows them", () => {
