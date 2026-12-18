@@ -53,7 +53,7 @@ function textToken(file, selector) {
 
 // [file, selector, surface token under it, minimum ratio (4.5 normal text, 3 large text), audit finding]
 const PAIRS = [
-  ["app/home/home-folder.css", "  .home-folder-tabs .bulletin-steps :is(span, strong)", "--pf-manila", 4.5, "A11Y-1: the Bulletin pager label on the manila folder"],
+  ["app/ui/globals.css", "  .bulletin-steps span", "--pf-canvas", 4.5, "A11Y-1: the Bulletin pager label on its page (the Desk's #bulletin, W2-03)"],
   ["app/ui/globals.css", "  .chapter-nav button.active b", "--pf-surface-dim", 4.5, "A11Y-2: the open chapter's number in the Rules index"],
   ["app/mat/mat.css", ".playtest-shell--live .impact-readout > header span,\n.playtest-shell--live .impact-readout > span", "--pf-surface-raised", 4.5, "A11Y-3: the mat's Latest filing label"],
   ["app/mat/mat.css", "  .playtest-shell--live .live-mat-play--stage .mat-lane-toggle > span", "--pf-board-recess", 4.5, "A11Y-6: the mat's lane toggle label"],
