@@ -39,6 +39,9 @@ export type LaunchRequest = {
   encounters?: SessionSetup["encounters"];
   /** Boss Blitz: the Boss rules revision to deal (the "Try the new Bosses" preview ladder). */
   bossRevision?: SessionSetup["bossRevision"];
+  /** Bosses V3: the encounters to face (engine/bosses/v3/content.mjs) and the setting they are played at. */
+  bossEncounters?: SessionSetup["bossEncounters"];
+  bossTier?: SessionSetup["bossTier"];
   /** A match between friends: pass-and-play or a postcard duel. */
   friends?: FriendMeta;
   /** An explicitly approved prior same-phone save. Null means the slot was empty. */

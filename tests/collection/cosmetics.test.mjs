@@ -87,5 +87,5 @@ test("a retired title (the Classic Curator: its booster series are no longer off
   for (const item of retired) assert.equal(listedFor(item, 30), false, `${item.id} is not offered as a locked item`);
   const held = { complete: new Set(), printings: new Set(["first-printing"]) };
   for (const item of retired.filter((entry) => entry.printing)) assert.equal(isUnlocked(item, 1, NO_KATA, NO_JOBS, held), true, `${item.id} stays with a career that earned it`);
-  assert.ok(ALL.filter((item) => !item.retired && !item.entitlement).every((item) => listedFor(item, 1)), "everything else is listed, locked or not");
+  assert.ok(ALL.filter((item) => !item.retired && !item.entitlement && !item.grant).every((item) => listedFor(item, 1)), "everything else is listed, locked or not (a granted item, like an entitlement's, shows only once held)");
 });
