@@ -15,6 +15,7 @@ import { settleIous, shopChoice } from "./spaces.mjs";
 import { nextRng, pickWeighted } from "./streams.mjs";
 import { conditionMet } from "./conditions.mjs";
 import { catalogDeals } from "./catalog.mjs";
+import { objectiveRole, objectiveStatus, objectiveWatch } from "./objectives.mjs";
 import { gambleShares } from "./events.mjs";
 
 const RUN_VERSION = 1;
@@ -204,6 +205,7 @@ function playAction(env, state, action, allowedActions) {
   next.actions += 1;
   handler(env, next, action, log);
   settle(env, next, log);
+  objectiveWatch(env, next, log);
   return { state: next, log };
 }
 
@@ -237,10 +239,10 @@ export function describe(env, state) {
   return {
     status: state.status, chapterId: state.chapterId, arcId: state.arcId, protagonistId: state.protagonistId, seed: state.seed,
     strip: { hp: state.hp, maxHp: state.maxHp, xp: state.xp, level: state.level, nextLevelAt: env.pkg.rules.levels[state.level] ?? null, receipts: state.receipts, lap: state.lapsDone + 1, lapsMax: { ...env.pkg.rules.laps, ...chapter.laps }.max, tokens: { ...state.tokens }, pocket: state.pocket.map((entry) => entry.steps), deskItems: [...state.deskItems], deskItemCap: env.pkg.rules.deskItemCap, curses: [...state.curses], ious: state.ious.map((iou) => ({ label: iou.label, dueAt: iou.dueAt })) },
-    objective: chapter.objective ? { label: chapter.objective.label, progress: state.objective.progress, count: chapter.objective.count, done: state.objective.done } : null,
+    objective: chapter.objective ? { kind: chapter.objective.kind ?? "collect", label: chapter.objective.label, status: objectiveStatus(env, state), progress: state.objective.progress, count: chapter.objective.count, done: state.objective.done, failed: Boolean(state.objective.failed) } : null,
     gate: { open: gateOpen(env, state), text: gateText(env, state), at: chapter.board.bossGate },
     peg: state.peg,
-    spaces: [...chapter.board.tiles.values()].map((tile) => ({ id: tile.id, x: tile.x, y: tile.y, kind: kindOf(env, state, tile.id), wing: tile.wing ?? null, label: state.tiles[tile.id]?.label ?? tile.label ?? null, fresh: state.tiles[tile.id]?.changedOnLap === state.lapsDone + 1, visited: state.visited[tile.id] ?? 0, passed: state.passed[tile.id] ?? 0, story: storyStopAt(env, state, tile.id), dealsOnPass: (tile.passing ?? []).some((effect) => effect.kind === "event.draw") })),
+    spaces: [...chapter.board.tiles.values()].map((tile) => ({ id: tile.id, x: tile.x, y: tile.y, kind: kindOf(env, state, tile.id), wing: tile.wing ?? null, label: state.tiles[tile.id]?.label ?? tile.label ?? null, fresh: state.tiles[tile.id]?.changedOnLap === state.lapsDone + 1, visited: state.visited[tile.id] ?? 0, passed: state.passed[tile.id] ?? 0, story: storyStopAt(env, state, tile.id), goal: objectiveRole(env, state, tile.id), dealsOnPass: (tile.passing ?? []).some((effect) => effect.kind === "event.draw") })),
     pending: describePending(env, state, pending),
     bout: pending?.kind === "bout" ? { ...boutSetup(env, state), named: winPreview(env, state) } : null,
     thrown: state.thrown,

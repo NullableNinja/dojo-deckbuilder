@@ -28,7 +28,6 @@
       "kind": "witness",
       "x": 11.93,
       "y": 84.35,
-      "objective": true,
       "label": "A witness who signs their name"
     },
     {
@@ -107,7 +106,6 @@
       "kind": "witness",
       "x": 83.76,
       "y": 9.66,
-      "objective": true,
       "label": "A witness who signs their name"
     },
     {
@@ -192,7 +190,6 @@
       "x": 47.4,
       "y": 44.36,
       "wing": "side-office",
-      "objective": true,
       "label": "A witness who signs their name"
     },
     {
