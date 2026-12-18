@@ -113,8 +113,9 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   ...local("device", ["paper-fu-coffee-v1"]),
   // The cosmetics an event granted (app/collection/granted-cosmetics.ts): a list that only grows, so two devices' copies union.
   ...local("progress", ["paper-fu-granted-cosmetics-v1"], { merge: "union" }),
-  // The latest day this device's own clock reached (app/today/local-day.ts): the Internal Audit's clock check, never merged.
-  ...local("device", ["paper-fu-own-latest-day-v1"]),
+  // The latest day this device's own clock reached (app/today/local-day.ts): the Internal Audit's clock check. Internal: never
+  // exported, synced or loaded from a save, so another device's clock never reads as this one rolling back.
+  ...local("internal", ["paper-fu-own-latest-day-v1"]),
   // The sign-in reminder's snooze (app/platform/signin-reminder.ts): how many times "Not now", until when, or "Don't ask again".
   ...local("setting", ["signin-reminder-v1"]),
   // The Card Forge builder's layout: the five steps one at a time, or all on one page (docs/card-forge-v6-plan.md).
@@ -187,8 +188,9 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
     "paper-fu-home-folder", "paper-fu-personnel-tab",
     // A level-up a match result owes its ceremony, played once the player leaves the result (app/collection/deferred-ceremony.ts).
     "paper-fu-ceremony-owed-v1", "paper-fu-ceremony-level-v1",
-    // The match result the Instant Replay was opened from, for its "‹ Back to the result" (app/result/result-return.ts).
-    "paper-fu-result-return-v1", "paper-fu-replay-practice-return-v1",
+    // The match result the Instant Replay was opened from, for its "‹ Back to the result", and the result on screen, for
+    // a reload (app/result/result-return.ts).
+    "paper-fu-result-return-v1", "paper-fu-replay-practice-return-v1", "paper-fu-result-shown-v1",
   ]),
   ...visit(["ddb-reloaded-"], { family: true }),
 ];

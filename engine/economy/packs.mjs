@@ -4,7 +4,7 @@
  * economy context the facade built; the rest are pure.
  */
 import { Rng } from "../rng.mjs";
-import { TICKET, WALLET_REWARDS, addWallet, bookWallet, milestoneSource, sortedUnique } from "./wallet.mjs";
+import { TICKET, WALLET_REWARDS, addWallet, alreadyPaid, bookWallet, milestoneSource, sortedUnique, withGrants } from "./wallet.mjs";
 
 const ZONES = ["High", "Mid", "Low"];
 /** Each teaser's test, by the reveal rules' `when` vocabulary. `before` is what the profile owned before this pack. */
@@ -266,14 +266,18 @@ export function foilTally(e, state) {
 }
 
 /**
- * File one card outside a booster (the Card of the Day): any collectible card the profile does not
- * own yet. No ticket is spent; the card joins the collection like an opened one and may complete a series.
+ * File one card outside a booster (the Card of the Day, Lost & Found): any collectible card the profile does not
+ * own yet. No ticket is spent; the card joins the collection like an opened one and may complete a series. With a
+ * `grantId` (Lost & Found's `lost-and-found:<day>`) the claim is once per career: the id joins `claimedGrants`, which
+ * every device's copy merges, so a second install or a cleared device record cannot claim it again.
  */
-export function claimCard(e, state, catalogId) {
+export function claimCard(e, state, catalogId, { grantId = null } = {}) {
   const { collectibleSet, ownedCards, settle } = e;
+  if (grantId && alreadyPaid(state, grantId)) return { state, cards: [], error: "claimed" };
   if (!collectibleSet.has(catalogId)) return { state, cards: [], error: "not-collectible" };
   if (ownedCards(state).has(catalogId)) return { state, cards: [], error: "owned" };
-  const settled = settle({ ...state, opened: [...state.opened, catalogId] });
+  const opened = { ...state, opened: [...state.opened, catalogId] };
+  const settled = settle(grantId ? { ...opened, claimedGrants: withGrants(state, [grantId]) } : opened);
   return { state: settled.state, cards: [catalogId], error: null, report: settled.report };
 }
 

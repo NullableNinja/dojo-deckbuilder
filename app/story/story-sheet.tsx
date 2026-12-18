@@ -278,7 +278,7 @@ export function MenuSheet({ chapterTitle, loan, onResume, onExit, fast = false, 
     <p className="saga-note">Your run is saved after every move, so you can leave and pick it up again. Roll two dice, keep one: both landing spaces light up first. Story stops halt the peg; the boss gate opens after the laps and the story are done.</p>
     {loan && <p className="saga-note"><b>Story loan</b> You play as {loan} for this arc. A loan leaves your collection as it is.</p>}
     <details className="saga-decks"><summary><b>Map legend</b></summary>
-      <p className="saga-note">A dotted brass ring marks a board-bonus space. <SpaceGlyph kind="story" /> Story stops advance the case. <SpaceGlyph kind="boss-gate" /> The boss gate waits for the required laps and story stops.</p>
+      <p className="saga-note">A dotted brass ring marks a board-bonus space: one to land on, or where to pick up or (a double ring) bring what you carry. A dashed ember ring is a space to keep clear of for the bonus. <SpaceGlyph kind="story" /> Story stops advance the case. <SpaceGlyph kind="boss-gate" /> The boss gate waits for the required laps and story stops.</p>
     </details>
     <details className="saga-decks"><summary><b>When Autopilot pauses</b></summary>
       <p className="saga-note">Auto-roll throws the only available pair. Auto-path also chooses a die to keep. Both wait for you at crossroads, events, scenes, shops and bouts.</p>

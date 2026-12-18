@@ -410,7 +410,6 @@
     },
     {"id": "title:audit-time-traveller", "name": "Time Zone Enthusiast", "grant": "internal-audit", "blurb": "Filed by the Internal Audit."},
     {"id": "title:audit-freelance-calendar", "name": "Freelance Scheduler", "grant": "internal-audit", "blurb": "Filed by the Internal Audit."},
-    {"id": "title:audit-headhunter", "name": "Tally Talent Scout", "grant": "internal-audit", "blurb": "Filed by the Internal Audit."},
     {"id": "title:audit-clairvoyant", "name": "Office Clairvoyant", "grant": "internal-audit", "blurb": "Filed by the Internal Audit."}
   ],
   "cardFaces": [

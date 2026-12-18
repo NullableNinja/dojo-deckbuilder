@@ -24,6 +24,13 @@ const EQUIPMENT = SECOND_PRINTING_RUNTIME_CARDS.filter((card) => config.bossEqui
 const NAMES = new Map(SECOND_PRINTING_RUNTIME_CARDS.map((card) => [card.catalogId, card.name]));
 export const REVIEW = config;
 export const REVIEW_MILESTONES = packs.earnRules.weeklyBoss.milestones;
+export type ReviewMilestone = (typeof REVIEW_MILESTONES)[number];
+/** What a milestone pays, in words: "60 Merit + a Ticket Stub". */
+export const rewardLabel = (milestone: Partial<ReviewMilestone>) => [milestone.merit ? `${milestone.merit} Merit` : "", milestone["booster-ticket"] ? "a Booster Ticket" : "", milestone["ticket-stub"] ? "a Ticket Stub" : ""].filter(Boolean).join(" + ");
+/** The line under the Start button (W2-08): the next milestone this week and what it pays. */
+export const nextPayWords = (next: Partial<ReviewMilestone> | undefined) => next ? `Next: ${next.damage} damage → ${rewardLabel(next)}` : "Every milestone paid this week";
+/** The Manager's Equipment in one line: its first rule, without the Hands it takes. */
+export const equipmentRule = (rulesText: string | undefined) => rulesText?.replace(/^\d+ Hands?\.\s*/, "").split(". ")[0]?.replace(/\.?$/, ".") ?? "";
 export function reviewScoreGoal(best: number) {
   const next = REVIEW_MILESTONES.find((entry) => entry.damage > best);
   return next ? `Deal damage to set your weekly score. ${next.damage - best} more to the next milestone.` : "All weekly damage milestones reached.";

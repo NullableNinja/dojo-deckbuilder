@@ -1,8 +1,14 @@
+// Directed Ladder progress (content/ladder-objectives.json): Merit for a floor cleared on the player's own choices, a
+// bonus for a fully directed pass, and a tapered repeat award once the day's Timesheet is used up.
 import config from "../../content/ladder-objectives.json" with { type: "json" };
 import { currentStop, FLOORS, rngAt, stopsFor } from "./walk.mjs";
 import { floorsCleared } from "./run.mjs";
 
+// Stop kinds share a choice type (boon, supply and vending are all "kit"), so two finds on one floor count as one kind
+// of decision (tests/ladder/directed-progress.test.mjs).
 const choiceType = (stop) => config.choiceTypes[stop?.kind];
+// First-clear grant IDs carry no run or fighter ID: each floor's first clear and the full pass pay once per career,
+// and a reopened or replayed run cannot pay them again.
 const floorAwardId = (index) => `${config.revision}:floor:${FLOORS[index].id}`;
 const passAwardId = `${config.revision}:first-pass`;
 const directedStops = (run) => Array.isArray(run.directedStops) ? run.directedStops.filter((index) => Number.isSafeInteger(index) && index >= 0) : [];
@@ -14,6 +20,8 @@ export function fileDirectedChoice(before, after, at) {
   const stop = currentStop(before);
   if (before === after || before.status !== "active" || before.id !== after.id || after.stop < before.stop || !choiceType(stop)) return after;
   const choices = new Set(directedStops(after));
+  // A stop can commit more than once (several purchases at the merchant, a two-beat incident): one decision, timed at
+  // its first commit.
   if (choices.has(before.stop)) return after;
   return {
     ...after,
@@ -37,6 +45,8 @@ function progressByFloor(run) {
   return { choices, wins };
 }
 
+// A floor qualifies only with a won floor bout and decisions of distinctChoiceTypes kinds; a floor passed on Standing
+// Orders files no choices (fileDirectedChoice), so it never pays.
 export function directedFloors(run) {
   const { choices, wins } = progressByFloor(run);
   return Array.from({ length: floorsCleared(run) }, (_, index) => index).filter((floor) => wins.has(floor) && (choices.get(floor)?.size ?? 0) >= config.firstClear.distinctChoiceTypes);
@@ -88,6 +98,7 @@ function activitySeconds(times, endedAt) {
   ), 0);
 }
 
+// The preview (currentDirectedFloor) has no clock, so it counts up to the last decision; the checkpoint counts to now.
 function repeatActivity(run, stops, endFloor, endedAt) {
   const choices = directedStops(run).filter((index) => inRepeatWindow(stops[index], endFloor) && Number.isFinite(run.directedChoiceTimes?.[index]));
   const times = choices.map((index) => run.directedChoiceTimes[index]);
@@ -98,6 +109,8 @@ function repeatActivity(run, stops, endFloor, endedAt) {
   };
 }
 
+// Rebuilds the bout's Quick Duel receipt ID from the seed engine/ladder/run.mjs boutSetup gives it (salt 3 plus the try
+// number), so a repeat can read what that bout already paid.
 function receiptFor(run, stop, bout) {
   const seed = (rngAt(run, stop, 3 + (bout.attempt ?? 0)).next() * 2 ** 31) >>> 0 || 1;
   return `quick-duel:${seed}:${run.fighterId}+${bout.opponentId}`;
@@ -108,9 +121,12 @@ export function prepareDirectedRepeat(before, after, { timesheet, claimedGrants 
   if (!before || before.id !== after.id || !timesheet?.full || !timesheet.day || !Number.isFinite(now)) return after;
   const endFloor = floorsCleared(after);
   const window = config.repeat.windows.find((entry) => entry.endFloor === endFloor);
+  // Only the stop that closes the window counts: a floor cleared earlier can never become eligible later.
   if (!window || floorsCleared(before) >= endFloor) return after;
   const pair = repeatPair(endFloor);
+  // The window's first clears must already be filed, so a first clear and a repeat never stack at one checkpoint.
   if (!pair.every((floor) => claimedGrants.includes(floorAwardId(floor)))) return after;
+  // The day-and-window prefix counts today's repeats of this window for the taper; the run ID allows one per run.
   const prefix = `${config.revision}:repeat:${timesheet.day}:${endFloor}:`;
   const id = `${prefix}${after.id}`;
   const pending = after.directedRepeatAwards ?? [];
@@ -130,8 +146,11 @@ export function prepareDirectedRepeat(before, after, { timesheet, claimedGrants 
   // Missing or older rolls cannot establish the total. Count each ticket or stub at its full possible Merit value.
   if (boutReceipts.some((receipt) => !receipt)) return missed("receipts");
   const paid = boutReceipts.reduce((total, receipt) => total + receipt.merit + (receipt.tickets + receipt.stubs) * ticketMerit, 0);
+  // Pay stays under hand play: targetShare of Quick Duel played yourself (handReferencePerHour, docs/progression.md)
+  // over the active seconds, less what the window's bouts already paid.
   const ceiling = Math.floor(config.repeat.handReferencePerHour * config.repeat.targetShare * activity.seconds / 3600);
   const repeated = claimedGrants.filter((key) => key.startsWith(prefix)).length;
+  // Repeating a window the same day tapers by its retention instead of hitting a hard cap, and never below 1 Merit.
   const taper = Math.max(1, Math.round(config.repeat.merit * window.retention ** repeated));
   const merit = Math.min(taper, ceiling - paid);
   return merit > 0 ? { ...after, directedRepeatAwards: [...pending, { id, floor: endFloor, merit }] } : missed("bout-pay");

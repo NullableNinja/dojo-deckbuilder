@@ -7,7 +7,7 @@ export declare const TEMP_CONTRACT_EVENT_KIND: "temp-contract";
 export declare const DIFFICULTY_BY_HIRES: readonly string[];
 
 export type TempBout = { at: number; opponentId: string; won: boolean; auto: boolean };
-export type TempContract = { version: number; id: string; fighterId: string; seed: number; day: number; fullPay: boolean; draft: DraftRun; bouts: TempBout[] };
+export type TempContract = { version: number; id: string; fighterId: string; seed: number; day: number; fullPay: boolean; draft: DraftRun; bouts: TempBout[]; kept?: string };
 export type PoolCard = { catalogId: string; cardType?: string; deck?: string; edition?: string; fpCost?: number; rarity?: string; [key: string]: unknown };
 export type TempData = { cards: PoolCard[]; definition: unknown };
 export type TempStatus = "drafting" | "fighting" | "won" | "lost";
@@ -27,6 +27,10 @@ export declare function hiresOf(contract: TempContract): number;
 export declare function slipsOf(contract: TempContract): number;
 export declare function contractStatus(contract: TempContract): TempStatus;
 export declare function contractOver(contract: TempContract): boolean;
+export type TempKeepRule = { afterWins: number };
+export declare function keepRule(earnRules: unknown): TempKeepRule;
+export declare function canKeepCard(contract: TempContract, rule: TempKeepRule): boolean;
+export declare function keepCard(contract: TempContract, catalogId: string): TempContract;
 export declare function boutDifficulty(contract: TempContract): string;
 export declare function opponentAt(contract: TempContract, data: Pick<TempData, "cards">, at?: number): string;
 export declare function opponentDraft(contract: TempContract, data: Pick<TempData, "cards">, at?: number, difficulty?: string): string[];
@@ -41,7 +45,7 @@ export declare function signsAtFullPay(rule: TempPayRule, contractsSignedToday: 
 export declare const HIRING_ROUND_RULE: "hiring-round";
 export declare function hireMerit(earnRules: unknown, contract: Pick<TempContract, "fullPay">): number;
 export declare function hireReceiptId(contract: TempContract, at: number): string;
-export declare function fullPaidContractsToday(receipts: readonly { matchId?: unknown; mode?: unknown; at?: string | null }[] | null | undefined, contractId: string, day: number, dayOf: (at: string | null) => number | null): number;
+export declare function fullPaidContractsToday(receipts: readonly { matchId?: unknown; mode?: unknown; at?: string | null }[] | null | undefined, contractId: string, day: string, dayOf: (at: string | null) => string | null): number;
 export declare const EMPTY_TEMP_SAVE: Readonly<TempContractSave>;
 export declare function tempContractProblems(contract: unknown): string[];
 export declare function readTempSave(saved: unknown): TempContractSave;

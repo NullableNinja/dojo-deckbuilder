@@ -89,7 +89,7 @@
 /* Forms: chapters of six problems; a locked Form is sealed until enough of the one before is solved. */
 .kata-form { display: grid; gap: 14px; }
 .kata-form > header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; padding-bottom: 10px; border-bottom: 2px solid var(--pf-line-strong); }
-.kata-form-number { padding: 8px 12px; color: var(--pf-on-blue); background: var(--pf-blue); font: 400 20px/1 var(--pf-display); text-transform: uppercase; clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%); }
+.kata-form-number { padding: 8px 12px; color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); font: 400 20px/1 var(--pf-display); text-transform: uppercase; clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%); }
 .kata-form h2 { margin: 0; font: 400 clamp(24px, 3vw, 32px)/1 var(--pf-display); text-transform: uppercase; }
 .kata-form header p { margin: 4px 0 0; color: var(--pf-ink-soft); line-height: 1.45; }
 .kata-form-count { font: 700 15px/1 var(--pf-mono); color: var(--pf-ink-soft); }
@@ -153,7 +153,7 @@
    own tally; the reward ladder above counts both sets. */
 .kata-set { display: grid; gap: 22px; padding-top: 18px; }
 .kata-set-intro { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 14px; margin: 0; padding: 12px 14px; border: 1.5px solid var(--pf-line-strong); border-left: 6px solid var(--pf-blue); border-radius: 4px; color: var(--pf-ink-soft); background: var(--pf-surface); line-height: 1.45; }
-.kata-set-printing { padding: 6px 10px; color: var(--pf-on-blue); background: var(--pf-blue); font: 400 16px/1 var(--pf-display); text-transform: uppercase; clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%); }
+.kata-set-printing { padding: 6px 10px; color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); font: 400 16px/1 var(--pf-display); text-transform: uppercase; clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%); }
 .kata-set-intro b { color: var(--pf-ink); font: 700 13px/1.2 var(--pf-mono); letter-spacing: .04em; white-space: nowrap; }
 @media (max-width: 720px) {
   .kata-set-intro { grid-template-columns: minmax(0, 1fr); justify-items: start; }

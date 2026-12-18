@@ -92,6 +92,9 @@ test("clock rollback: only this device's own clock, at least two calendar days b
   assert.equal(clockRolledBack(at("2026-11-01T12:00:00"), "2026-12-18"), true);
   const source = read("app/today/local-day.ts");
   assert.match(source, /clockRolledBack\(now, ownDay\(\)\)\) reportAudit\("audit-clock-rollback"\)/, "the report reads this device's own day, never the career's merged latest day");
+  const { isExported, isSynced, movesWithPlayer } = await import("../../app/platform/save-manifest.ts");
+  const own = "paper-fu-own-latest-day-v1";
+  assert.deepEqual([isExported(own), isSynced(own), movesWithPlayer(own)], [false, false, false], "a loaded save or a sync never brings another device's day");
 });
 
 test("granted cosmetics merge by union across devices: one device's grant never overwrites another's", async () => {
@@ -119,7 +122,6 @@ const HONEST_EDGES = {
   "audit-clock-rollback": ["tests/platform/audit-cosmetic-grant.test.mjs", "clock rollback: only this device's own clock"],
   "audit-contract-calendar": ["tests/platform/internal-audit.test.mjs", "the Job Board reports only a day it never dealt"],
   "audit-seed-rebind": ["tests/platform/internal-audit.test.mjs", "a refused launch reports its rule; another day's match does not"],
-  "audit-hiring-tally": ["tests/career/pay-guards.test.mjs", "a contract counts toward the day it was signed"],
 };
 
 test("only a rule proven silent on honest play grants a cosmetic, and each proof exists", () => {

@@ -47,6 +47,7 @@ function choicesOf(run, options, salt) {
  */
 export function errandOutcome(run, stopIndex) {
     const stops = stopsFor(run);
+    // The route not taken at a fork holds errand stops this run never met, so they stay out of the walk order.
     const walked = (stop, at) => at < run.stop && stop.deck === "errand" && (!stop.lane || run.lanes?.[String(stop.half)] === stop.lane);
     const order = stops.flatMap((stop, at) => (walked(stop, at) ? [at] : [])).indexOf(stopIndex);
     const seen = run.eventsSeen ?? [];
@@ -56,6 +57,7 @@ export function errandOutcome(run, stopIndex) {
     const paid = EVENTS.some((event) => event.deck === "payoff" && event.requires?.flag === errand.sets && seen.includes(event.id));
     if (paid)
         return "paid";
+    // Only taking an errand sets its flag (engine/run/events.mjs flagsSetBy), so a met errand without it was declined.
     if (!(run.flags ?? []).includes(errand.sets))
         return "declined";
     return run.status === "active" ? "waiting" : "open";
@@ -68,6 +70,7 @@ export function incidentFor(run) {
     if (run.beat?.stop === run.stop) {
         const event = EVENTS.find((entry) => entry.id === run.beat.event);
         const then = event ? secondBeat(event, run.beat.option) : null;
+        // The second beat deals from its own salt (14, not 4), so its cards are not a replay of the first beat's draw.
         if (event && then)
             return { id: event.id, title: event.title, text: then.text, deck: event.deck, beat: 2, choices: choicesOf(run, then.options, 14) };
     }
@@ -131,6 +134,8 @@ function stallFor(run) {
     const stop = currentStop(run);
     if (!stop || !spendsCash(stop.kind) || !SHOPS.length)
         return null;
+    // After a purchase the stall is kept on the run so its sold list survives; before one, the stop's seed deals the
+    // same stall every time.
     if (run.stall?.stop === run.stop)
         return run.stall;
     const rng = rngFor(run, 11);

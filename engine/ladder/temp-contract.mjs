@@ -131,6 +131,24 @@ export function fileTempBout(contract, { at, won, opponentId, auto = false }) {
 /** Walking out of a contract counts as a warning slip and ends it (F3: abandon = strike). */
 export const abandonTempContract = (contract) => (contractOver(contract) ? contract : { ...contract, draft: abandonDraftRun(contract.draft) });
 
+// ---------- Keeping a drafted card ----------
+
+/**
+ * How many hires let the player keep one drafted card when the contract ends: content/packs.json earnRules.ideas
+ * "hiring-round" `keepCardAfterWins` (owner, Dec 17: "after 2 or more wins, keep one drafted card"). 0 keeps nothing.
+ */
+export function keepRule(earnRules) {
+  const rule = ideaRule(earnRules, HIRING_ROUND_RULE);
+  const afterWins = Number(rule?.keepCardAfterWins);
+  return { afterWins: Number.isInteger(afterWins) && afterWins > 0 ? afterWins : 0 };
+}
+
+/** Whether this finished contract may still keep a card: enough hires, and none kept yet. */
+export const canKeepCard = (contract, rule) => rule.afterWins > 0 && contractOver(contract) && hiresOf(contract) >= rule.afterWins && !contract.kept;
+
+/** The contract with `catalogId` kept: a card it drafted, once. Anything else returns the contract unchanged. */
+export const keepCard = (contract, catalogId) => (contract.kept || !contract.draft.picks.includes(catalogId) ? contract : { ...contract, kept: catalogId });
+
 // ---------- Pay ----------
 
 /** The idea's id in content/packs.json earnRules.ideas (lane 21, F5): the one earn-rule reader pays it. */
@@ -157,29 +175,18 @@ export const signsAtFullPay = (rule, contractsSignedToday) => contractsSignedTod
  */
 export const hireMerit = (earnRules, contract) => ideaPay(earnRules, HIRING_ROUND_RULE, { fullPaidToday: contract.fullPay ? 0 : Number.POSITIVE_INFINITY }).merit ?? 0;
 
-/**
- * The receipt id of one hire's pay, so a hire is paid once however often it is filed. It ends with the day the
- * contract was signed (`@<day>`), so a contract signed before midnight counts toward that day's full-pay places even
- * when its hires are filed after it.
- */
-export const hireReceiptId = (contract, at) => `temp-contract:${contract.id}:${at}@${contract.day}`;
-
-/** The day a hire receipt's contract was signed: from its id, or (a receipt filed before ids kept it) the day it was filed. */
-const signingDayOf = (receipt, dayOf) => {
-  const kept = /@(-?\d+)$/.exec(receipt.matchId);
-  return kept ? Number(kept[1]) : dayOf(receipt.at);
-};
+/** The receipt id of one hire's pay, so a hire is paid once however often it is filed. */
+export const hireReceiptId = (contract, at) => `temp-contract:${contract.id}:${at}`;
 
 /**
- * How many other contracts signed on `day` were already hired at full pay, counted from the career's own filed
- * receipts (never from the contract record, which a player can edit): the first contracts paid among a day's
- * signings, in filing order, are the full-pay ones. A contract already paid keeps its place. `day`: the contract's
- * signing day; `dayOf(at)`: a receipt time's day, in the same units, for receipts that do not name their signing day.
+ * How many other contracts were already hired at full pay on `day`, counted from the career's own filed receipts (never
+ * from the contract record, which a player can edit): the first contracts paid on a day, in filing order, are the
+ * full-pay ones. A contract already paid today keeps its place. `dayOf(at)`: a receipt time's local day.
  */
 export function fullPaidContractsToday(receipts, contractId, day, dayOf) {
   const order = [];
   for (const receipt of receipts ?? []) {
-    if (receipt?.mode !== `idea:${HIRING_ROUND_RULE}` || typeof receipt.matchId !== "string" || signingDayOf(receipt, dayOf) !== day) continue;
+    if (receipt?.mode !== `idea:${HIRING_ROUND_RULE}` || typeof receipt.matchId !== "string" || dayOf(receipt.at) !== day) continue;
     const id = receipt.matchId.split(":")[1];
     if (!order.includes(id)) order.push(id);
   }
@@ -205,6 +212,7 @@ export function tempContractProblems(contract) {
   if (typeof contract.fighterId !== "string") problems.push("fighterId is not a Catalog ID");
   if (!Array.isArray(contract.bouts)) problems.push("bouts is not a list");
   problems.push(...draftRunProblems(contract.draft).map((problem) => `draft: ${problem}`));
+  if (contract.kept !== undefined && !(typeof contract.kept === "string" && contract.draft?.picks?.includes(contract.kept))) problems.push("kept is not a drafted card");
   return problems;
 }
 

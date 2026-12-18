@@ -26,7 +26,9 @@ test("a search box is never a pixel short of a 44px target", () => {
 test("on a phone the Field Manual's Terms fold by topic, the first open", () => {
   const page = read("app/learn/field-manual-page.tsx");
   assert.match(page, /<details key=\{group\.topic\} className="manual-topic is-fold" open=\{index === 0\}><summary>\{label\}<\/summary>\{entries\}<\/details>/);
-  assert.match(page, /<TermsTab onOpen=\{open\} fold=\{compact\} \/>/);
+  // Phones open Terms inside the Manual's accordion fold (W2-22), which passes fold; wide screens pass fold={false}.
+  assert.match(page, /<TermsTab onOpen=\{onOpen\} fold=\{fold\} \/>/);
+  assert.match(page, /\{entry\.id === tab && <FolderBody tab=\{entry\.id\} onOpen=\{onOpen\} fold \/>\}/);
   assert.match(read("app/learn/field-manual-page.css"), /\.manual-topic\.is-fold > summary \{ display: flex; align-items: center; gap: 8px; min-height: 48px;/);
 });
 

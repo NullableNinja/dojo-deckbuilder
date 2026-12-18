@@ -96,12 +96,17 @@ matches against the computer). Levels that are a **look** change only how the fi
 | 5 | Legend File | 2 ★ | Silver Seal | A gold-leaf Personnel File, the title Legend, and their own victory pose on the K.O. poster | look | — |
 | 6 | Conditioning II | 1 ★ | Silver Seal | +1 more max HP (two in all) | plays | +2.5 ±0.8 |
 | 7 | Brass Nameplate | 1 ★ | Silver Seal | Their name in brass on their Character card at the table | look | — |
-| 8 | Signature Finisher | 2 ★ | Gold Seal | When the Signature Move lands, the bout reel and the K.O. poster show their own finishing pose | look | — |
+| 8 | Signature Finisher | 2 ★ | Silver Seal | When the Signature Move lands, the bout reel and the K.O. poster show their own finishing pose | look | — |
 | 9 | Dress Uniform | 1 ★ | Gold Seal | A gold-trimmed dress uniform | look | — |
 | 10 | Black Folder | 2 ★ | Gold Seal | The top of the track: a brass plate on the Personnel File and the title Black Folder | look | — |
 
 **Whole track (all ten levels), by Specialty:** Attack **+12.3** ±2.0, Defense **+11.8** ±2.0, Speed **+10.3** ±2.4. (Second Wind measured +2.3 when
 it was level 8; it is not on the track now.)
+
+**Ranks** (GS-13, docs/design/fighter-ranks-study.md Option B): the ten levels are five ranks of two, Temp (1-2),
+Associate (3-4), Specialist (5-6), Manager (7-8) and Partner (9-10), with New Hire before level 1. A fighter holds a
+rank once both its levels are filed, and each rank asks for at most one seal, so level 8 asks for the Silver Seal
+(it asked for Gold before). Ranks are data (`fighterTrack.ranks` and each level's `rank`); no power or price changed.
 
 **A full track costs 13 Gold Stars.** The owner's five-step core (levels 1 to 5) costs 6.
 
@@ -177,7 +182,7 @@ A career earns 11 Gold Stars from the level track by Level 30, plus one per comp
 costs 13, and levels 1 to 3 (the three that play first) cost 3. So by Level 30, a typical player can take one or two
 favourite fighters to the top, or bring four or five fighters through Promotion. The track is a long per-fighter chase,
 not a power spike. The Mastery seals pace it too: a fighter needs 3 matches for level 3, 5 wins for level 5, and 12
-wins (one inside 6 rounds) for level 8.
+wins (one inside 6 rounds) for level 9.
 
 **Story Mode's Gold Stars are earmarked for the fighter whose case paid them** (decided by the lead, Dec 18). Story's
 case and arc rewards are `for` the case's fighter. When a Story result pays them, `app/forge/story-stars.ts` files each

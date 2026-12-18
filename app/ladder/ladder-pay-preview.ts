@@ -1,4 +1,4 @@
-import { economy, matchIdFor, type CareerState, type MatchReceipt } from "../career/career.ts";
+import { economy, forecastMatchPay, matchIdFor, type CareerState, type MatchReceipt } from "../career/career.ts";
 import { isTestBench } from "../career/career-match.ts";
 import type { TableOptions } from "../mat/engine-session.ts";
 import { boutSetup } from "./ladder-run.ts";
@@ -7,7 +7,7 @@ type BoutSetup = ReturnType<typeof boutSetup>;
 type OutcomePay = { merit: number; clearance: number };
 
 function forecast(state: CareerState, input: MatchReceipt): OutcomePay {
-  const { payroll } = economy.applyMatchResult(state, input);
+  const payroll = forecastMatchPay(state, input);
   return { merit: payroll.merit, clearance: payroll.counted ?? payroll.merit };
 }
 
