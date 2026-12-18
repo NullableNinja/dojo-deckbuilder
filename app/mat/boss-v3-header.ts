@@ -28,7 +28,7 @@ export type V3LineKind = "strike" | "windup" | "guard" | "status" | "deadline" |
 export type V3Line = { kind: V3LineKind; rule: string; answer: string | null; state: "open" | "answered" | "done" | "off"; zone: string | null; card: { name: string; rules: string | null } | null };
 export type V3PartView = Part & { name: string; state: "intact" | "cracked" | "broken" };
 export type BossV3Header = {
-  encounter: string; profile: string; name: string; fullName: string; hp: number; maxHp: number;
+  encounter: string; profile: string; stage: string; planTurn: number | null; name: string; fullName: string; hp: number; maxHp: number;
   composure: Composure; phase: { index: number; count: number; name: string };
   memo: V3Line[]; standing: V3Line[]; parts: V3PartView[];
   windup: { name: string; zone: string | null; power: number; dealt: number; interrupt: number; landing: boolean } | null;
@@ -90,15 +90,32 @@ export function bossV3Header(game: unknown): BossV3Header | null {
   const memo = view.composure.flustered ? [FLUSTERED] : (view.plan?.steps ?? []).map((step, index) => stepLine(v3, step, index < cursor - 1 || (index < cursor && step.verb !== "strike")));
   const windup = view.windup ? { name: view.windup.cardName ?? "Wind-up", zone: view.windup.zone ?? null, power: view.windup.power ?? 0, dealt: view.windup.dealt, interrupt: view.windup.interrupt ?? 0, landing: view.windup.landing } : null;
   return {
-    encounter: view.encounter, profile: view.profile, name: shortName(fullName), fullName, hp: view.hp, maxHp: view.maxHp,
+    encounter: view.encounter, profile: view.profile, stage: view.stage, planTurn: view.plan?.turn ?? null, name: shortName(fullName), fullName, hp: view.hp, maxHp: view.maxHp,
     composure: { ...view.composure }, phase: { index: view.phase.index, count: view.phase.count, name: view.phase.name },
     memo, standing: standingLines(view), parts: view.parts.map((part) => ({ ...part, name: partName(part.id), state: partState(part) })), windup,
   };
 }
 
-/** What a screen reader hears once per new plan: the first open line and its answer. */
+/**
+ * Which plan the screen reader last heard about: a new Boss Turn's plan (the turn counts within a phase), a new phase,
+ * stage or encounter, the Boss falling Flustered, or the plan's first strike moving to a new target (its target went
+ * down). Steps played inside a turn and Composure cracks keep the key, so the live region speaks once per plan.
+ */
+export const memoAnnouncementKey = (header: BossV3Header) => [header.encounter, header.stage, header.phase.index, header.planTurn ?? "none", header.composure.flustered ? "flustered" : "plan", header.memo[0]?.rule ?? ""].join(":");
+
+/** The sentence for a plan: its first line and that line's answer, worded the same whichever step is being played. */
 export function memoAnnouncement(header: BossV3Header) {
-  const line = header.memo.find((entry) => entry.state === "open") ?? header.memo[0];
+  const line = header.memo[0];
   if (!line) return `${header.name}: nothing announced.`;
-  return `${header.name}, next turn: ${line.rule.replace(/·/g, ",").replace("→", "at")}.${line.answer ? ` Answer: ${line.answer}.` : ""} Composure ${header.composure.left} of ${header.composure.max}.`;
+  const when = header.composure.flustered ? "" : ", next turn";
+  return `${header.name}${when}: ${line.rule.replace(/·/g, ",").replace("→", "at")}.${line.answer ? ` Answer: ${line.answer}.` : ""}`;
 }
+
+/** Whether this game shows the V3 header (so the older strips stay out of its way). */
+export const showsBossV3 = (game: unknown) => bossV3Header(game) !== null;
+
+/** Whether this is a Bosses V3 fight at all, between stages included (when no header shows). */
+export const isBossV3Fight = (game: unknown) => {
+  const v3 = game as V3Game;
+  return typeof v3?.bossV3View === "function" && v3.bossV3View() !== null;
+};

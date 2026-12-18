@@ -6,7 +6,7 @@
 // motion the stamp appears without its press.
 import { useEffect, useState } from "react";
 import { bossAimOf, setBossAim } from "./boss-telegraph-state";
-import { bossV3Header, memoAnnouncement, type BossV3Header, type V3Line, type V3LineKind } from "./boss-v3-header";
+import { bossV3Header, memoAnnouncement, memoAnnouncementKey, type BossV3Header, type V3Line, type V3LineKind } from "./boss-v3-header";
 import { AimPicker } from "./boss-aim-picker";
 import "./boss-v3.css";
 
@@ -78,9 +78,9 @@ export function BossV3Strip({ game, still, compact }: { game: unknown; tick: num
   const shown = visibleLines(header, compact ? 1 : 2);
   const rest = [...header.memo, ...header.standing].filter((line) => !shown.includes(line));
   const cards = header.memo.filter((line) => line.card);
+  const more = rest.length > 0 || cards.length > 0;
   const onAim = (part: string | null) => { setBossAim(game, part); setAim(part); };
   return <section className={`boss-telegraph boss-v3${still ? " is-still" : ""}${compact ? " is-compact" : ""}`} aria-label={`Boss: ${header.fullName}`}>
-    <span className="boss-v3-sr" role="status" aria-live="polite">{memoAnnouncement(header)}</span>
     <header className="boss-v3-head">
       <div className="boss-v3-title">
         <span className="boss-v3-eyebrow">Phase {header.phase.index + 1}/{header.phase.count} · {header.phase.name}</span>
@@ -98,15 +98,32 @@ export function BossV3Strip({ game, still, compact }: { game: unknown; tick: num
       <ol>{shown.map((line, index) => <Line key={`${index}:${line.rule}`} line={line} />)}</ol>
       {header.windup && <WindupMeter windup={header.windup} />}
       {header.parts.length > 0 && <div className="boss-v3-parts">{header.parts.map((part) => <PartChip key={part.id} part={part} />)}</div>}
-      {(rest.length > 0 || cards.length > 0) && <details className="boss-v3-more">
-        <summary>{rest.length ? `+${rest.length} more` : "Card rules"}</summary>
+      <details className={`boss-v3-more${more ? "" : " is-landscape-only"}`}>
+        <summary>{rest.length ? `+${rest.length} more` : cards.length ? "Card rules" : "Boss status"}</summary>
         {rest.length > 0 && <ol>{rest.map((line, index) => <Line key={`rest:${index}:${line.rule}`} line={line} />)}</ol>}
+        <div className="boss-v3-landscape-extras">
+          <p className="boss-v3-eyebrow">Phase {header.phase.index + 1}/{header.phase.count} · {header.phase.name}</p>
+          <Pips composure={header.composure} />
+          {header.windup && <WindupMeter windup={header.windup} />}
+          {header.parts.length > 0 && <div className="boss-v3-parts">{header.parts.map((part) => <PartChip key={part.id} part={part} />)}</div>}
+        </div>
         {cards.map((line, index) => <p key={`card:${index}`} className="boss-v3-card"><i>{line.card!.name}</i> {line.card!.rules}</p>)}
-      </details>}
+      </details>
     </div>
     <AimPicker parts={header.parts.filter((part) => !part.broken)} aim={aim} onAim={onAim} />
   </section>;
 }
 
-/** Whether this game shows the V3 header (so the older strips stay out of its way). */
-export const showsBossV3 = (game: unknown) => bossV3Header(game) !== null;
+/**
+ * The polite live region of a V3 fight. It stays mounted for the whole fight, between stages too, and starts empty, so
+ * each Boss's first plan is heard; it then speaks once per plan (memoAnnouncementKey), never on a step or a crack.
+ */
+export function BossV3Announcer({ game }: { game: unknown }) {
+  const header = bossV3Header(game);
+  const key = header ? memoAnnouncementKey(header) : null;
+  const sentence = header ? memoAnnouncement(header) : null;
+  const [said, setSaid] = useState("");
+  // A trailing no-break space alternates, so a new plan that reads like the last one still changes the text and is heard.
+  useEffect(() => { if (sentence) setSaid((previous) => `${sentence}${previous.endsWith("\u00a0") ? "" : "\u00a0"}`); }, [key, sentence]);
+  return <span className="boss-v3-sr" role="status" aria-live="polite">{said}</span>;
+}

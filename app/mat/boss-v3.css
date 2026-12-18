@@ -77,14 +77,25 @@
   .boss-v3.is-compact .boss-v3-memo > :not(ol):not(.boss-v3-more) { grid-column: 1 / -1; }
   .boss-v3.is-compact .boss-v3-more { margin-top: 0; }
   .boss-v3.is-compact .boss-v3-more[open] { grid-column: 1 / -1; }
-  /* Landscape phones: the strip sits along the foot of the arena (as the older strips do), so it keeps to one memo row
-     and the aim buttons; the aim buttons carry a part's HP, and the full memo is one tap away. */
+  /* Landscape phones: the strip sits along the foot of the arena (as the older strips do), under the Boss's scoreboard,
+     so it keeps one memo row and the aim buttons. Phase, Composure, the wind-up meter and the part chips move into
+     "+N more", one tap away (a Flustered Boss also reads "Flustered: no turn" in the memo row); in portrait they show in
+     the strip and that copy stays hidden. */
+  .boss-v3-landscape-extras, .boss-v3-more.is-landscape-only { display: none; }
   @media (orientation: landscape) and (max-height: 520px) {
-    .phone-mat .boss-v3 :is(.boss-v3-head, .boss-v3-parts, .boss-v3-windup) { display: none; }
+    .phone-mat .boss-v3 :is(.boss-v3-head, .boss-v3-memo > .boss-v3-parts, .boss-v3-memo > .boss-v3-windup) { display: none; }
+    .phone-mat .boss-v3 .boss-v3-landscape-extras { display: grid; gap: 6px; margin-top: 6px; }
+    .phone-mat .boss-v3 .boss-v3-landscape-extras .boss-v3-pips { display: flex; margin: 0; }
+    .phone-mat .boss-v3 .boss-v3-landscape-extras .boss-v3-eyebrow { margin: 0; }
+    .phone-mat .boss-v3 .boss-v3-more.is-landscape-only { display: block; }
+    /* Open, it drops down over the player's side as a paper sheet (above it sits the Boss's scoreboard), scrolling when
+       long; its summary stays at the top to close it. */
+    .phone-mat .boss-v3:has(.boss-v3-more[open]) { position: relative; z-index: 6; }
+    .phone-mat .boss-v3 .boss-v3-more[open] { position: absolute; inset: 0 0 auto; max-height: calc(100dvh - 150px); overflow-y: auto; padding: 0 10px 10px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); box-shadow: var(--pf-shadow-paper); }
     .phone-mat .boss-v3 .boss-v2-aim { gap: 4px; }
   }
 }
 
-/* Unlayered on purpose: the mat's own unlayered button styles would otherwise win over any layered rule and leave the
-   selected aim in ink on ink blue (it did in revision 2 too). */
-.boss-v3 .boss-v2-aim button[aria-checked="true"] { color: var(--pf-on-blue); }
+/* Unlayered on purpose: the mat's own unlayered button styles (`.phone-mat button { color: inherit }`) would otherwise win
+   over any layered rule and leave the selected aim in ink on ink blue, in revision 2 fights as well as revision 3. */
+.boss-v2-aim button[aria-checked="true"] { color: var(--pf-on-blue); }

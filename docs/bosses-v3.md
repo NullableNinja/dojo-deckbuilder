@@ -374,9 +374,12 @@ Target: everything needed to answer is readable at **360 × 800** without openin
 engine state) whenever a fight runs on `bossRevision: 3`; older fights keep the old strip. On a portrait phone the mat
 already shows the Boss's name and HP in its scoreboard, so the compact header drops them and shows Composure, **one**
 memo line with its answer, and a 44 px "+N more" toggle that holds the other lines and every card's rules. Tablet and
-desktop show two lines. On a landscape phone the strip keeps only the memo line and its answer (parts, wind-up meter and
-title hide) so the hand stays reachable. Boss art is found by file name in `app/assets/bosses/`; until a file lands, a
-labelled CSS placeholder stands in. The memo live region announces the new plan once per Boss Turn boundary.
+desktop show two lines. On a landscape phone the strip sits under the Boss's scoreboard, so it keeps one memo line and
+the aim buttons; phase, Composure, the wind-up meter and the part chips move into "+N more" (a Flustered Boss also reads
+"Flustered: no turn" in that line), so the hand stays reachable.
+Boss art is found by file name in `app/assets/bosses/`; until a file lands, a labelled CSS placeholder stands in. A
+live region that stays mounted for the whole fight speaks once per plan (a new Boss Turn, phase, stage, a Fluster, or
+the first strike retargeted), never on a step played or a Composure crack.
 
 ---
 
