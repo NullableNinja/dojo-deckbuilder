@@ -567,6 +567,15 @@
 
 /* ---------- Arc complete (S14) and the hand-off ---------- */
 .saga-arc-complete { display: grid; gap: 16px; max-width: 460px; margin: 0 auto; }
+/* The Night Book page that closes an act (RT-P3): Ida's page with a brass margin, her lines in ink, a brass Filed stamp; the one
+   next step is docked like the arc complete's. The stamp lands only when motion is welcome. */
+.saga-act-filed { display: grid; gap: 16px; max-width: 460px; margin: 0 auto 22px; }
+.saga-act-filed-paper { position: relative; display: grid; gap: 12px; padding: 20px 18px 26px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-left: 6px solid var(--pf-brass); border-radius: var(--pf-radius-small); box-shadow: var(--pf-stack-sheets); }
+.saga-act-filed h1 { margin: 0 96px 4px 0; font: 400 32px/1.05 var(--pf-display); outline: none; }
+.saga-act-filed-paper p { margin: 0; font: 500 16px/1.5 var(--pf-sans); }
+.saga-act-filed-stamp { position: absolute; top: 16px; right: 14px; display: grid; place-items: center; width: 84px; height: 84px; color: var(--pf-brass-text); border: 3px double currentColor; border-radius: 50%; font: 400 20px/1 var(--pf-impact); text-transform: uppercase; transform: rotate(-12deg); }
+@media (prefers-reduced-motion: no-preference) { :root:not([data-motion="reduced"]) .saga-act-filed-stamp { animation: saga-act-stamp .32s cubic-bezier(.2, .9, .3, 1.2) .2s both; } }
+@keyframes saga-act-stamp { from { opacity: 0; transform: rotate(-12deg) scale(1.6); } to { opacity: 1; transform: rotate(-12deg) scale(1); } }
 /* The arc complete's next step is docked like the result's (RT-P5): "Meet …" full width, Forge and the Saga side by
    side, so the dock fits the room the result screen leaves for it. */
 @media (max-width: 1099px) {

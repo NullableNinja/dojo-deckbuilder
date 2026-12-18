@@ -20,7 +20,7 @@ export function SettingRow({ label, value, eyebrow, children, addressed, onClose
   };
   return <>
     <SettingRowButton label={label} value={value} onOpen={() => setOpen(true)} buttonRef={buttonRef} />
-    <FileSheet open={open || Boolean(addressed)} onClose={close} title={label} eyebrow={eyebrow ? `Settings · ${eyebrow}` : "Settings"} className="settings-sheet">{children}</FileSheet>
+    <FileSheet open={open || Boolean(addressed)} onClose={close} title={label} eyebrow={eyebrow ? `Settings · ${eyebrow}` : "Settings"} className="settings-sheet" backCloses={!addressed}>{children}</FileSheet>
   </>;
 }
 

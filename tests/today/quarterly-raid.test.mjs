@@ -95,3 +95,16 @@ test("a paused attempt keeps the Boss rules it was dealt when the V3 switch flip
     assert.deepEqual(weeklySetup(WEEK, LEAD, OWNED, "second-printing", attemptLive(raiding, false), raiding.team), raid);
   } finally { resetSaveBackends(); }
 });
+
+test("Next milestone shows the table the attempt is paid on, whichever way the switch is set (economy lane's P2, wired after #278)", async () => {
+  const { attemptMilestones } = await import("../../app/today/quarterly-raid.ts");
+  const { reviewMilestones } = await import("../../app/today/quarterly-review.ts");
+  const quickTable = reviewMilestones(null), raidTable = reviewMilestones(3);
+  assert.notDeepEqual(quickTable, raidTable, "the two rules pay on different tables (the case is not vacuous)");
+  for (const live of [true, false]) {
+    assert.deepEqual(attemptMilestones("second-printing", { edition: "second-printing" }, live), quickTable, `a paused Quick Duel attempt (switch ${live})`);
+    assert.deepEqual(attemptMilestones("second-printing", { edition: "second-printing", bossRevision: 3 }, live), raidTable, `a paused raid (switch ${live})`);
+  }
+  assert.deepEqual(attemptMilestones("second-printing", undefined, true), raidTable, "a new attempt follows the switch");
+  assert.deepEqual(attemptMilestones("second-printing", undefined, false), quickTable);
+});
