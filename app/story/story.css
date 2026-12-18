@@ -409,7 +409,8 @@
 .saga-chapter-state.is-planned { color: var(--pf-muted); }
 .saga-chapter.is-picked { background: var(--pf-surface-raised); border: 2px solid var(--pf-action); box-shadow: 3px 4px 0 var(--pf-action-deep); }
 .saga-sheet-actions.is-docked { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 10px var(--saga-gutter) calc(10px + env(safe-area-inset-bottom)); background: var(--pf-ink-panel); border-top: 3px solid var(--pf-action); }
-.saga-sheet-actions.is-docked .saga-return { color: var(--saga-on-ink); }
+/* Every quiet button in a dock sits on the ink panel, so it takes the on-ink colour (the sheets' ink is for paper). */
+.saga-sheet-actions.is-docked :is(.saga-return, .saga-ghost) { color: var(--saga-on-ink); }
 @media (min-width: 600px) { .saga-sheet-actions.is-docked { left: 50%; right: auto; width: 560px; translate: -50% 0; } }
 @media (min-width: 1100px) { .saga-sheet-actions.is-docked { position: static; width: auto; translate: none; } }
 
