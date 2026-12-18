@@ -178,3 +178,10 @@
 @media (max-width: 760px) {
   .auto-bar--desk { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tape" "take" "tools"; }
 }
+
+.auto-speed-controls { display: grid; gap: 3px; }
+.auto-speed-controls > small { padding-inline: 3px; font: 750 11px/1.2 var(--pf-label); }
+.auto-tools .auto-skip { align-self: end; }
+.auto-reward-terms { color: var(--pf-ink-soft); font-size: 13px; }
+.auto-reward-terms summary { min-height: 44px; align-content: center; color: var(--pf-ink); font-weight: 700; cursor: pointer; }
+.auto-reward-terms p { margin: 0 0 8px; }

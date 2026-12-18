@@ -90,7 +90,8 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
 .forge-recipes { display: grid; gap: 10px; margin: 4px 0 0; padding: 0; list-style: none; }
 .forge-recipe { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; min-height: 84px; padding: 8px 10px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); text-align: left; cursor: pointer; font: inherit; }
 .forge-recipe:hover { border-color: var(--pf-action); box-shadow: 3px 3px 0 var(--pf-shadow-ink-color); }
-.forge-recipe-face .pf-face { width: 62px; }
+.forge-recipe-face { display: block; width: 62px; height: 56px; overflow: hidden; border-radius: var(--pf-radius-small); }
+.forge-recipe-face .pf-face { width: 62px; transform: translateY(-17px); }
 .forge-recipe-copy { display: grid; gap: 3px; min-width: 0; }
 .forge-recipe-copy b { font: 400 19px/1.1 var(--pf-display); text-transform: uppercase; }
 .forge-recipe-copy span { color: var(--pf-ink-soft); font-size: 14.5px; line-height: 1.35; }
@@ -225,6 +226,10 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
 .forge-side > small { color: var(--pf-muted); font-size: 13px; text-align: center; }
 .forge-live-card { display: block; width: 100%; padding: 0; background: none; border: 0; border-radius: 10px; cursor: zoom-in; }
 .forge-live-card .pf-face { width: 100%; }
+.forge-bench-preview { display: grid; grid-column: 1 / -1; grid-template-columns: minmax(76px, 38%) minmax(0, 1fr); align-items: center; gap: 12px; min-height: 44px; padding: 0; color: inherit; background: none; border: 0; text-align: start; cursor: zoom-in; }
+.forge-bench.is-mini .forge-bench-preview { grid-template-columns: 76px minmax(0, 1fr); }
+.forge-bench-view { color: var(--pf-action-text); font-weight: 700; }
+.forge-bench-price-help { grid-column: 1 / -1; justify-self: start; min-height: 44px; }
 
 /* The price meter: the coin, the words and a pip for each Focus up to the Forge's top price. Brass, never green. */
 .forge-meter { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 12px; width: 100%; padding: 10px 12px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
@@ -554,7 +559,7 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
   .forge-bench-kind { color: var(--pf-ink-soft); font-size: 14px; }
   .forge-bench-cost { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; }
   .forge-bench-cost .forge-coin { width: 34px; height: 34px; font-size: 18px; }
-  .forge-bench-copy .text-link { justify-self: start; font-size: 14px; }
+  .forge-bench-copy .text-link { min-height: 44px; justify-self: start; font-size: 14px; }
   .forge-bench-copy small { color: var(--pf-muted); font-size: 13px; }
   .forge-step h2 { font-size: 30px; }
   .forge-step-lead { font-size: 16px; }
@@ -666,4 +671,13 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
   .forge-step-chips b { width: 24px; height: 24px; font-size: 12px; }
   .forge-recipes { grid-auto-flow: column; grid-auto-columns: min(82%, 300px); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding-bottom: 6px; }
   .forge-recipes > li { scroll-snap-align: start; min-width: 0; }
+}
+
+@media (max-width: 600px) {
+  .forge-recipes.is-compact { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .forge-recipes.is-compact .forge-recipe { height: 100%; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .forge-recipes.is-compact .forge-recipe-face, .forge-recipes.is-compact .forge-recipe-copy span { display: none; }
+  .forge-recipes.is-compact .forge-recipe-copy b { font-size: 16px; }
+  .forge-recipes.is-compact .forge-recipe-price { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
+  .forge-recipes.is-compact .forge-recipe-price b { font-size: 14px; }
 }

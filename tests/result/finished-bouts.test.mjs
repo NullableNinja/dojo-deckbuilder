@@ -61,6 +61,6 @@ test("a Story Mode bout's result screen leads back to the board, not to a rematc
   // A bout of the retired Classic boards still on the mat leads to Story Mode.
   assert.deepEqual(eventReturn("story-mode"), { label: "Back to Story Mode", hash: "#campaigns/story" });
   assert.deepEqual(eventReturn("story"), { label: "Back to Story Mode", hash: "#campaigns/story" });
-  assert.equal(eventReturn("daily"), null);
+  assert.deepEqual(eventReturn("daily"), { label: "Daily Bout desk", hash: "#today/daily" });
   assert.equal(eventReturn(undefined), null);
 });

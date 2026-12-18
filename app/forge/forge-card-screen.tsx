@@ -26,6 +26,7 @@ type CardScreenProps = {
   roster: Fighter[];
   fighterId: string;
   onFighter: (catalogId: string) => void;
+  repeatOpponent?: { name: string; enabled: boolean; onChange: (enabled: boolean) => void };
   onPlay: () => void;
   onAddToMarket: () => void;
   onTest: () => void;
@@ -36,7 +37,7 @@ type CardScreenProps = {
   sparring: ReactNode;
 };
 
-export function ForgeCardScreen({ entry, pictures, slot, filled, sitsOut, fresh, roster, fighterId, onFighter, onPlay, onAddToMarket, onTest, onEdit, onNew, onCards, share, sparring }: CardScreenProps) {
+export function ForgeCardScreen({ entry, pictures, slot, filled, sitsOut, fresh, roster, fighterId, onFighter, repeatOpponent, onPlay, onAddToMarket, onTest, onEdit, onNew, onCards, share, sparring }: CardScreenProps) {
   const { design } = entry;
   const cost = costOf(design);
   const title = useRef<HTMLHeadingElement>(null);
@@ -61,9 +62,10 @@ export function ForgeCardScreen({ entry, pictures, slot, filled, sitsOut, fresh,
         <div className="forge-card-actions">
           {slot !== null ? <button type="button" className="button primary" data-tour="forge-play" onClick={onPlay}><span aria-hidden="true">▷ </span>Play a Quick Duel with it</button>
             : <button type="button" className="button primary" onClick={onAddToMarket}><span aria-hidden="true">★ </span>Add to my Market</button>}
-          <button type="button" className="button ghost" onClick={onTest}>Try it on the practice mat</button>
+          <button type="button" className="button ghost" onClick={onTest}>Practice · no Merit</button>
           <label className="forge-fighter-pick"><span>Practice as</span><select value={fighterId} onChange={(event) => onFighter(event.target.value)}>{roster.map((card) => <option key={card.catalogId} value={card.catalogId}>{card.name}</option>)}</select></label>
-          <p className="forge-note">The practice mat deals three copies into your deck against a random opponent. It pays no Merit.</p>
+          {repeatOpponent && <label className="forge-fighter-pick"><span>Opponent</span><select value={repeatOpponent.enabled ? "repeat" : "random"} onChange={(event) => repeatOpponent.onChange(event.target.value === "repeat")}><option value="random">Random opponent</option><option value="repeat">Same opponent · {repeatOpponent.name}</option></select></label>}
+          <p className="forge-note">Practice deals three copies into your deck.</p>
         </div>
         <div className="forge-card-more">
           <button type="button" className="button ghost" onClick={onEdit}>Edit this card</button>
@@ -75,7 +77,7 @@ export function ForgeCardScreen({ entry, pictures, slot, filled, sitsOut, fresh,
           <div className="forge-share-actions">
             <button type="button" className="button ghost" onClick={share.onShare}>Share this card</button>
             <button type="button" className="button ghost" onClick={share.onCopyLink}>Copy the link</button>
-            <button type="button" className="button ghost" onClick={share.onPostcard}>Save the postcard</button>
+            <button type="button" className="button ghost" onClick={share.onPostcard}>Download card image · PNG</button>
           </div>
         </details>
         {sparring}

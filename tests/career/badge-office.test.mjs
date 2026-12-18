@@ -87,13 +87,14 @@ test("a merged sign-in opens the card on Welcome back after the reload, once", (
   assert.match(source("app/platform/save-manifest.ts"), /"cloud-arrival"/);
 });
 
-test("'Load this save?' takes focus when it opens and hands it back on Cancel", () => {
+test("'Load this save?' takes focus within the same save sheet and hands it back on Cancel", () => {
   const saves = source("app/platform/profile-save.tsx");
-  assert.match(saves, /<div ref=\{confirm\} tabIndex=\{-1\} className="save-confirm" role="alertdialog"/, "the dialog can hold focus");
-  assert.match(saves, /useEffect\(\(\) => \{\n\s+if \(!pending\) return;\n\s+opener\.current = document\.activeElement as HTMLElement \| null;\n\s+confirm\.current\?\.focus\(\);/, "focused when a save is waiting");
-  assert.match(saves, /const cancel = \(\) => \{ setPending\(null\); opener\.current\?\.focus\(\); \};/);
-  assert.match(saves, /onClick=\{cancel\}/);
-  assert.match(source("app/platform/profile-save.css"), /\.save-confirm:focus-visible/);
+  assert.equal(saves.match(/<FileSheet /g)?.length, 1, "only one save dialog can be open");
+  assert.match(saves, /title=\{pending \? <span ref=\{confirmTitle\} className="save-confirm-title" tabIndex=\{-1\}>Load this save\?/);
+  assert.match(saves, /if \(pending\) confirmTitle\.current\?\.focus\(\);/, "focused when a save is waiting");
+  assert.match(saves, /\(sheet === "file" \? fileInput\.current : checkCode\.current\)\?\.focus\(\);/, "the originating field regains focus");
+  assert.match(saves, /doneLabel=\{pending \? "Cancel" : "Done"\}/);
+  assert.match(source("app/platform/profile-save.css"), /\.save-confirm-title:focus-visible/);
 });
 
 test("a link waiting in the inbox survives the card closing: reopening shows Check your inbox, not a fresh send form", () => {

@@ -168,7 +168,6 @@ test("term slips sit where the plan puts them, never on the mat", () => {
     "app/cards/printing-page.tsx": "durability", // the Card Library's Wear price
     "app/collection/collection-page.tsx": "clearance-level",
     "app/career/level-meter.tsx": "merit", // Collection, the ID card and the Desk
-    "app/home/bulletin-board.tsx": "tempo-advantage", // Home's Bulletin, with the Field setting filed apart
     "app/play/play-setup-rules-step.tsx": "care-package", // Play, step 3 (house rules)
   };
   for (const [file, id] of Object.entries(uses)) {
@@ -176,7 +175,10 @@ test("term slips sit where the plan puts them, never on the mat", () => {
     assert.ok(manualEntry(id), `${id} is an entry`);
   }
   for (const file of [...phoneMatFiles(), ...tableMatFiles()].map((name) => `app/mat/${name}`)) assert.doesNotMatch(read(file), /<Term /, `${file}: no slips on the mat`);
-  assert.match(read("app/home/bulletin-board.tsx"), /No <Term id="tempo-advantage">Tempo<\/Term> \(going first still happens/);
+  const incident = read("app/home/weekly-incident.tsx");
+  assert.ok(manualEntry("tempo-advantage"));
+  assert.match(incident, /id: "tempo-advantage", label: "Tempo", summary: "No Tempo bonus\. Speed still decides who goes first\."/);
+  assert.match(incident, /<summary>Field rules<\/summary>[\s\S]*<Term id=\{id\}>/);
 });
 
 test("the Modes tab opens on the four jobs, in the owner's words, each naming modes the tab lists", () => {

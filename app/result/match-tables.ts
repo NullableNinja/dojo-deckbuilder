@@ -3,6 +3,8 @@
 // Incident, Orientation Day) only need it at the tap. It is fetched once the page is idle (prefetchMatchTables), so the
 // tap does not wait, and the shell never downloads it before first paint (docs/performance-audit.md).
 import { reloadForNewVersion } from "../shell/lazy-with-retry";
+import { mayPrefetch } from "../shell/prefetch-network";
+import { PAPER_FU_TOAST_EVENT } from "../platform/paper-fu-events";
 import { softFailure } from "../platform/soft-failure.ts";
 
 type MatchEdition = typeof import("./match-edition");
@@ -17,7 +19,8 @@ function loadMatchTables(): Promise<MatchEdition> {
 
 /** Fetch the builder when the browser is idle, so a launch tap finds it ready. */
 export function prefetchMatchTables() {
-  const run = () => { loadMatchTables().catch((error) => softFailure("match-tables-prefetch", error)); };
+  if (!mayPrefetch(navigator)) return;
+  const run = () => { if (mayPrefetch(navigator)) loadMatchTables().catch((error) => softFailure("match-tables-prefetch", error)); };
   if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(run, { timeout: 4000 });
   else window.setTimeout(run, 2000);
 }
@@ -28,5 +31,9 @@ export function withMatchTable(launch: (matchTable: MatchTable) => void): void;
 /** The same, with a second module the launch needs (loaded alongside, never before first paint). */
 export function withMatchTable<T>(launch: (matchTable: MatchTable, loaded: T) => void, load: () => Promise<T>): void;
 export function withMatchTable<T>(launch: (matchTable: MatchTable, loaded?: T) => void, load?: () => Promise<T>) {
-  Promise.all([loadMatchTables(), load?.()]).then(([{ matchTable }, loaded]) => launch(matchTable, loaded), () => { reloadForNewVersion(); });
+  Promise.all([loadMatchTables(), load?.()]).then(([{ matchTable }, loaded]) => launch(matchTable, loaded), () => {
+    if (reloadForNewVersion()) return;
+    const message = navigator.onLine ? "Try opening the bout again." : "Reconnect or download this mode in Play settings.";
+    window.dispatchEvent(new CustomEvent(PAPER_FU_TOAST_EVENT, { detail: { kind: "warning", title: "The mat couldn't open", message } }));
+  });
 }

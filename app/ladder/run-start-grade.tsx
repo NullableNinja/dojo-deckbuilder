@@ -13,9 +13,17 @@ import "./run-start-grade.css";
 /** Pay Grades: choose a Gold-Sealed fighter and a grade, then ask for the raise. */
 export function PayGradePick({ onStart }: RunStartProps) {
   const personnel = usePersonnel();
-  const eligible = useMemo(() => {
+  const { eligible, closeToGold } = useMemo(() => {
     const owned = new Set(ownedFighters());
-    return FIGHTERS.filter((card) => owned.has(card.catalogId) && sealsFor(personnel.fighters[card.catalogId]).some((seal) => seal.id === UNLOCK_SEAL && seal.earned));
+    const ranked = FIGHTERS.filter((card) => owned.has(card.catalogId)).map((card) => {
+      const seals = sealsFor(personnel.fighters[card.catalogId]);
+      return { card, gold: seals.find((seal) => seal.id === UNLOCK_SEAL), silver: seals.some((seal) => seal.id === "silver" && seal.earned) };
+    });
+    return {
+      eligible: ranked.filter(({ gold }) => gold?.earned).map(({ card }) => card),
+      closeToGold: ranked.filter(({ silver, gold }) => silver && !gold?.earned)
+        .sort((a, b) => (b.gold?.progress ?? 0) - (a.gold?.progress ?? 0))[0],
+    };
   }, [personnel]);
   const [fighterId, setFighterId] = useState<string | null>(null);
   const fighter = eligible.find((card) => card.catalogId === fighterId) ?? eligible[0] ?? null;
@@ -24,9 +32,10 @@ export function PayGradePick({ onStart }: RunStartProps) {
   const [chosen, setChosen] = useState<number | null>(null);
   const grade = chosen && chosen <= open.length ? chosen : open.length;
 
-  // Nobody qualifies yet: nothing here (the Ladder stays short on a phone); the Personnel File's Pay grade row says
-  // what opens it.
-  if (!fighter) return null;
+  if (!fighter) return <section className="grade-pick" aria-labelledby="grade-pick-title">
+    <h2 id="grade-pick-title">Pay Grades</h2>
+    <p className="grade-pick-hint">{closeToGold ? <>{shortName(closeToGold.card.catalogId)} has a Silver Seal. Their Gold Seal opens Grade 1.{closeToGold.gold?.need && ` ${closeToGold.gold.need}.`}</> : "Earn a Gold Seal on an owned fighter to unlock their first Pay Grade."}</p>
+  </section>;
 
   const name = shortName(fighter.catalogId);
   // The open grades and the next locked one; the rest are one line, so the list stays short on a phone.

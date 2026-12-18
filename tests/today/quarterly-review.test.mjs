@@ -225,6 +225,26 @@ test("the review's record (paper-fu-quarterly-review-v1) round-trips: attempts, 
   } finally { resetSaveBackends(); }
 });
 
+test("a completed attempt saves its paid report once and an abandoned attempt stays off the report list", async () => {
+  const { closeCoachedAttempt, startCoachedAttempt } = await import("../../app/today/quarterly-review.ts");
+  const storage = memoryStorage();
+  setSaveBackend("local", () => storage);
+  try {
+    const week = "2026-W49";
+    const day = "2026-12-05";
+    const first = startCoachedAttempt(week, "DDB-CHR-CORE-004", SP, day);
+    const report = { id: first.id, damage: 42, rounds: 5, match: { merit: 40, counted: 4, tickets: 0, stubs: 0 }, milestones: null };
+    assert.equal(closeCoachedAttempt(week, first.id, report), true);
+    assert.equal(closeCoachedAttempt(week, first.id, { ...report, damage: 50 }), true);
+    assert.deepEqual(readReview(week).reports, [report]);
+    assert.equal(readReview(week).active, undefined);
+    const second = startCoachedAttempt(week, "DDB-CHR-CORE-004", SP, day);
+    assert.equal(closeCoachedAttempt(week, second.id), true);
+    assert.equal(readReview(week).attempts[day], 2);
+    assert.deepEqual(readReview("2026-W50").reports, [report], "recent reviews survive the next Manager's week");
+  } finally { resetSaveBackends(); }
+});
+
 test("take over at a call's pause keeps every decision played so far, and none after", () => {
   const week = "2026-W50";
   const setup = reviewSetup(week, "DDB-CHR-CORE-001", SP);
@@ -236,4 +256,32 @@ test("take over at a call's pause keeps every decision played so far, and none a
   assert.deepEqual(saved.control, [{ at: saved.decisions.length, seat: 0, controller: { kind: "person" } }]);
   const taken = EngineSession.restore(saved);
   assert.equal(taken.game.events.length, review.session.game.events.length);
+});
+
+test("coached weekly match receipts identify Review separately in the Timesheet", async () => {
+  const { economy } = await import("../../app/career/career.ts");
+  const { matchReceipt } = await import("../../app/career/career-match.ts");
+  const week = "2026-W49";
+  const { session } = coachedRun(week, "DDB-CHR-CORE-004", ["all-out"], SP);
+  const receipt = { ...matchReceipt(session, { auto: true }), day: "2026-12-05" };
+  const career = economy.newCareer({ profileId: "coaching-test", createdAt: "2026-12-05", rngSeed: 19 });
+  const { payroll, state } = economy.applyMatchResult(career, receipt);
+  const charge = payroll.lines.find((line) => line.id === "timesheet");
+  assert.ok(payroll.merit > 0);
+  assert.equal(charge.source, "quarterly-review");
+  assert.equal(state.timesheet.bySource["quarterly-review"], payroll.merit);
+  assert.equal(state.timesheet.bySource["ladder-auto"], undefined);
+  assert.equal(economy.clearanceWeight("quarterly-review"), economy.clearanceWeight("ladder-auto"));
+});
+
+test("a coaching break is captioned before the next round, at the same tape checkpoint", async () => {
+  const { captionFor } = await import("../../app/mat/bout-reel.ts");
+  const week = "2026-W49";
+  const setup = reviewSetup(week, "DDB-CHR-CORE-004", SP);
+  const review = startReview({ mode: "quick-duel", seed: setup.seed, fighters: [setup.fighterId, setup.opponentId], table: coachTable(SP), difficulty: setup.difficulty, event: setup.event, position: setup.position });
+  const opening = playStretch(review);
+  const beat = opening.beats.at(-1);
+  assert.equal(beat.kind, "break");
+  assert.equal(beat.round, opening.round);
+  assert.equal(captionFor(beat, [{ name: "Fighter", maxHp: 25 }, { name: "Regional Manager", maxHp: 250 }], () => ""), `Time out before round ${opening.round}. Fighter looks to the corner.`);
 });

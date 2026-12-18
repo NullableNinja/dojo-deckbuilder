@@ -1,27 +1,32 @@
 import react from "@vitejs/plugin-react";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { gzipSync } from "node:zlib";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import { fillServiceWorker, shellAssets, supabaseHost, withContentSecurityPolicy } from "./scripts/lib/app-shell.mjs";
 import { pagesBase } from "./scripts/lib/pages-base.mjs";
 import { routePreloads, withRoutePreload } from "./scripts/lib/route-preload.mjs";
-import { loadSecondPrintingData } from "./scripts/lib/story-package-fs.mjs";
+import { classicActHeadings, loadSecondPrintingData } from "./scripts/lib/story-package-fs.mjs";
 import { storyCardIndex } from "./engine/story/catalog.mjs";
 import { layerOrderPlugin } from "./scripts/lib/layer-order.mjs";
 
 /**
- * `virtual:saga-cards`: the card faces and run catalog Story's board reads (engine/story/catalog.mjs storyCardIndex),
- * computed here from the same Second Printing game data the bouts play, so the board's chunk carries a small JSON instead
- * of the rules runtime (scripts/check/check-bundle-budget.mjs STORY_ROUTES).
+ * The board's card faces and run catalog come from the same Second Printing game data the bouts play.
+ * The Classic shelf only needs act headings. Build both projections so neither route imports unused game data.
  */
-function sagaCards(): Plugin {
-  const id = "virtual:saga-cards";
+function storyData(): Plugin {
+  const cards = "virtual:saga-cards";
+  const acts = "virtual:classic-act-headings";
   let root = ".";
   return {
-    name: "paper-fu-saga-cards",
+    name: "paper-fu-story-data",
     configResolved(config) { root = config.root; },
-    resolveId: (source) => (source === id ? `\0${id}` : null),
-    load: (resolved) => (resolved === `\0${id}` ? `export default ${JSON.stringify(storyCardIndex(loadSecondPrintingData(root)))};` : null),
+    resolveId: (source) => source === cards || source === acts ? `\0${source}` : null,
+    load(resolved) {
+      if (resolved === `\0${cards}`) return `export default ${JSON.stringify(storyCardIndex(loadSecondPrintingData(root)))};`;
+      if (resolved === `\0${acts}`) return `export default ${JSON.stringify(classicActHeadings(root))};`;
+      return null;
+    },
   };
 }
 
@@ -31,15 +36,33 @@ function sagaCards(): Plugin {
  * register no worker.
  */
 function appShell(connectHost: string | null): Plugin {
+  let root = process.cwd();
   let outDir = "dist";
   return {
     name: "paper-fu-app-shell",
     apply: "build",
-    configResolved(config) { outDir = config.build.outDir; },
+    configResolved(config) { root = config.root; outDir = config.build.outDir; },
     transformIndexHtml: { order: "post", handler: (html) => withContentSecurityPolicy(html, { connectHost }) },
     async writeBundle(_options, bundle) {
       const worker = join(outDir, "sw.js");
-      await writeFile(worker, fillServiceWorker(await readFile(worker, "utf8"), shellAssets(bundle)));
+      const assets = shellAssets(bundle);
+      const essential = shellAssets(bundle, "main", false);
+      const fileBytes = Object.fromEntries(assets.map((file: string) => {
+        const output = bundle[file];
+        const source = output.type === "chunk" ? output.code : output.source;
+        return [file, gzipSync(source, { level: 9 }).length];
+      }));
+      const routes = routePreloads(bundle, root, "main", { includeDeferred: true }) as Record<string, string[]>;
+      const group = (...hashes: string[]) => [...new Set(hashes.flatMap((hash) => routes[hash] ?? []))].sort();
+      const packs = {
+        matches: group("play", "duel", "replay", "today", "daily", "jobs", "review"),
+        story: group("campaigns"),
+        ladder: group("ladder"),
+        training: group("learn", "fundamentals", "kata", "quickstart"),
+        library: group("cards", "collection", "forge", "manual", "rules", "search"),
+        all: assets.filter((file: string) => !essential.includes(file)),
+      };
+      await writeFile(worker, fillServiceWorker(await readFile(worker, "utf8"), assets, { essential, packs, fileBytes }));
     },
   };
 }
@@ -70,7 +93,7 @@ export default defineConfig(({ mode }) => {
     // The Pages path follows the repository name (scripts/lib/pages-base.mjs); the service worker's scope, the manifest's
     // start_url and scope (relative), the route preloads and the sign-in redirect all follow the base.
     base: mode === "offline" ? "./" : pagesBase(),
-    plugins: [react(), sagaCards(), layerOrderPlugin(), ...(mode === "offline" ? [] : [routePreload(), appShell(supabaseHost(env.VITE_SUPABASE_URL))])],
+    plugins: [react(), storyData(), layerOrderPlugin(), ...(mode === "offline" ? [] : [routePreload(), appShell(supabaseHost(env.VITE_SUPABASE_URL))])],
     build: {
       outDir: "dist",
       emptyOutDir: true,

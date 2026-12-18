@@ -1,6 +1,11 @@
 /* The Job Board (app/today/job-board-page.tsx): contracts pinned to a board, a tier stamp on each. Tokens only, so both
    themes are designed. */
 .jobs-records { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; margin: 0 0 20px; }
+.job-fee-forecast { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; color: var(--pf-ink); }
+.job-fee-forecast > div { padding: 7px 9px; border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); }
+.job-fee-forecast dt { color: var(--pf-ink-soft); font-size: 13px; }
+.job-fee-forecast dd { margin: 4px 0 0; }
+.job-fee-forecast small { display: block; color: var(--pf-ink-soft); }
 .jobs-punch, .jobs-ledger { display: grid; gap: 8px; align-content: start; padding: 16px 18px; }
 .jobs-punch ol { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
 .jobs-punch li { aspect-ratio: 1; border: 2px dashed var(--pf-line-strong); border-radius: 50%; }
@@ -10,7 +15,7 @@
 .jobs-ledger b small { font: 600 13px/1 var(--pf-sans); }
 .job-punch-line { margin: 0 0 8px; font-weight: 600; }
 .jobs-fighter { display: grid; gap: 4px; max-width: 360px; margin: 0 0 20px; color: var(--pf-muted); font: 800 12px/1.3 var(--pf-mono); letter-spacing: .03em; text-transform: uppercase; }
-.jobs-fighter select { min-height: 44px; padding: 0 10px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 2px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 600 15px/1 var(--pf-sans); text-transform: none; letter-spacing: 0; }
+.jobs-fighter select, .job-team-picks select { min-height: 44px; padding: 0 10px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 2px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 600 15px/1 var(--pf-sans); text-transform: none; letter-spacing: 0; }
 .jobs-status { margin: 0 0 10px; color: var(--pf-ink-soft); font: 700 13px/1.4 var(--pf-mono); letter-spacing: .02em; }
 
 /* The board: one row a contract (Job Board Phase 2: compact on every width, so a phone sees the day at a glance). The
@@ -52,12 +57,22 @@
 .job-terms li::first-letter { text-transform: uppercase; }
 .job-reroll { justify-self: start; min-height: 44px; }
 .job-reroll small { font-weight: 400; }
+.job-retry-support { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; padding: 8px 12px; border-top: 1px dashed var(--pf-line-strong); background: var(--pf-surface); color: var(--pf-ink-soft); font-size: 13px; }
+.job-retry-support p { margin: 0; }
+.job-retry-support strong { color: var(--pf-brass-text); }
+.job-team-form, .job-team-picks { display: grid; gap: 10px; }
+.job-team-form p { margin: 0; color: var(--pf-ink-soft); }
+.job-team-picks label { display: grid; gap: 4px; min-width: 0; color: var(--pf-ink); font: 700 13px/1.3 var(--pf-mono); }
+.job-team-picks select { width: 100%; min-width: 0; font-size: 16px; }
+.job-team-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.job-retry-support .button, .job-team-actions .button { min-height: 44px; }
+.job-team-form .job-team-error { color: var(--pf-action-text); }
 /* Past a day's three, older and finished contracts fold behind one line (a veteran's full in-tray on a phone). */
 .jobs-fold { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; width: 100%; max-width: 880px; min-height: 44px; margin: -8px 0 20px; padding: 10px 12px; color: var(--pf-ink); background: var(--pf-surface); border: 2px dashed var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 700 14px/1.3 var(--pf-sans); text-align: left; cursor: pointer; }
 .jobs-fold small { color: var(--pf-ink-soft); font: 600 12px/1.3 var(--pf-mono); }
 .jobs-fold:hover { background: var(--pf-surface-dim); }
 .job-bonus-line { margin: 0 0 8px; color: var(--pf-ink); }
-.job-row :is(button):focus-visible, .jobs-fold:focus-visible, .jobs-fighter select:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+.job-row button:focus-visible, .jobs-fold:focus-visible, .jobs-fighter select:focus-visible, .jobs-status:focus-visible, .job-team-form :is(button, select):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
 @media (max-width: 760px) { .jobs-records { grid-template-columns: 1fr; } }
 @media (max-width: 600px) {
   .jobs-fighter { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; max-width: none; margin: 10px 0; padding: 6px 10px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); background: var(--pf-surface); }
@@ -73,3 +88,20 @@
   .jobs-page > .page-hero .page-hero-tally span { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .job-paid { transform: none; } }
+.jobs-objective { margin: 5px 0 0; color: var(--pf-ink-soft); }
+.job-row-actions { display: grid; justify-items: stretch; gap: 4px; }
+.job-swap { min-height: 44px; padding: 3px 9px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 700 13px/1.2 var(--pf-sans); cursor: pointer; }
+.job-board-guide { display: grid; gap: 10px; margin: 0 0 12px; color: var(--pf-ink-soft); }
+.job-board-guide dt { color: var(--pf-ink); font-weight: 700; }
+.job-board-guide dd { margin: 2px 0 0; }
+.job-client-progress { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.job-client-progress li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
+.job-client-progress .button { min-height: 44px; }
+@media (max-width: 600px) {
+  .jobs-page > .page-hero .page-hero-tally { position: static; justify-self: start; }
+  .job-row-main:has(.is-choosing) { grid-template-columns: auto minmax(0, 1fr); }
+  .job-row-actions.is-choosing { grid-column: 1 / -1; grid-auto-flow: column; grid-template-columns: 1fr auto; }
+}
+@media (max-width: 360px) {
+  .job-terms-row { grid-template-columns: minmax(0, 1fr); }
+}

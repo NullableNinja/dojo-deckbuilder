@@ -5,7 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { BOONS, boutSetup, buyOffer, canAfford, readFieldTest, chooseIncident, chooseInfirmary, chooseLane, currentStop, leaveShop, outcomesOf, FLOORS, handFloorOf, handShare, incidentFor, isFight, newRun, nextBest, offersFor, passStop, recordBout, rerollOffers, STOPS, takeOffer } from "../../app/ladder/ladder-run.ts";
-import { afterHandBack, AUTO_CONTINUE, decide, defaultOrders, RESUMES_AFTER_ANSWER, STOP_WORDS, readOrders, readOrdersPreference, validateAutoContinue, writeOrdersPreference, ORDERS_KEY } from "../../app/ladder/ladder-orders.ts";
+import { afterHandBack, AUTO_CONTINUE, decide, defaultOrders, nextOrderCheckpoint, RESUMES_AFTER_ANSWER, STOP_WORDS, readOrders, readOrdersPreference, validateAutoContinue, writeOrdersPreference, ORDERS_KEY } from "../../app/ladder/ladder-orders.ts";
 import { chainStep, chainTally, fileChainBout, logBeforeReel, startChain, stopChain } from "../../app/mat/auto-continue.ts";
 import { autoBattle } from "../../app/ladder/ladder-bout.ts";
 import { withEdition } from "../../app/play/editions.ts";
@@ -84,6 +84,19 @@ test("the orders are data: every row has its default among its options, and a st
   writeOrdersPreference(storage, { orders: { ...orders, style: "tempo" }, view: "brief" });
   assert.ok(store.has(ORDERS_KEY));
   assert.deepEqual(readOrdersPreference(storage), { orders: { ...orders, style: "tempo" }, view: "brief" });
+});
+
+test("the Standing Orders preview follows the run's hands-off steps without simulating a bout", () => {
+  const run = newRun(FIGHTER, 701, AT);
+  const orders = defaultOrders();
+  const start = { ...CONTEXT, timesheetFull: false, ack: run.stop };
+  assert.equal(nextOrderCheckpoint(run, orders, { ...start, handFloor: 0 }).reason, "new-ground");
+  assert.equal(nextOrderCheckpoint(run, orders, { ...start, timesheetFull: true }).reason, "timesheet-full");
+  assert.equal(nextOrderCheckpoint(run, orders, start).reason, null);
+  const fork = { ...run, stop: STOPS.findIndex((stop) => stop.kind === "fork") };
+  orders.choices.fork = "ask";
+  assert.equal(nextOrderCheckpoint(fork, orders, { ...start, ack: fork.stop }).reason, "fork");
+  assert.deepEqual(fork, { ...run, stop: fork.stop });
 });
 
 test("200 seeds: a run on orders equals the same choices made by hand, and every choice is a pure function of the run and orders", () => {

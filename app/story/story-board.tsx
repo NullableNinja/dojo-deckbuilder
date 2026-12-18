@@ -37,6 +37,7 @@ export function SpaceGlyph({ kind }: { kind: string }) {
 }
 
 type SagaBoardProps = {
+  id?: string;
   env: RunEnv;
   described: any; // eslint-disable-line @typescript-eslint/no-explicit-any
   state: RunState;
@@ -71,14 +72,14 @@ function stampFor(space: BoardSpace, state: RunState): StampName | undefined {
 }
 
 /** Illustration, ink paths, operable spaces and peg share one percentage box. */
-export function SagaBoard({ env, described, state, pegAt, hopMs, lights, protagonistId, onSpace, autopilot, fast }: SagaBoardProps) {
+export function SagaBoard({ id, env, described, state, pegAt, hopMs, lights, protagonistId, onSpace, autopilot, fast }: SagaBoardProps) {
   const spaces = useMemo(() => boardSpaces({ ...described, peg: pegAt }), [described, pegAt]);
   const byId = useMemo(() => new Map(spaces.map((space) => [space.id, space])), [spaces]);
   const edges = useMemo(() => boardEdges(env, described.chapterId), [env, described.chapterId]);
   const lit = new Map(lights.map((light) => [light.id, light]));
   const peg = byId.get(pegAt);
-  // The board is one tab stop (SM2-188): the space under focus, else the peg's. Arrows walk the road (right and down to
-  // the next space, left and up to the one before), Home is the Front Desk, End the boss gate, Enter opens the sheet.
+  // The board is one tab stop (SM2-188): the space under focus, else the peg's. Left and Right follow the road.
+  // Up and Down browse all spaces in list order, including side paths.
   const [focusId, setFocusId] = useState<string | null>(null);
   const list = useRef<HTMLOListElement>(null);
   const roving = focusId && byId.has(focusId) ? focusId : described.peg;
@@ -99,10 +100,18 @@ export function SagaBoard({ env, described, state, pegAt, hopMs, lights, protago
   const onKey = (event: KeyboardEvent<HTMLOListElement>) => {
     const at = (event.target as HTMLElement).closest<HTMLElement>("[data-space]")?.dataset.space;
     if (!at) return;
-    const to = ({ ArrowRight: ahead.get(at), ArrowDown: ahead.get(at), ArrowLeft: behind.get(at), ArrowUp: behind.get(at), Home: board?.start, End: board?.bossGate } as Record<string, string | undefined>)[event.key];
-    if (to === undefined && !["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"].includes(event.key)) return;
+    const index = spaces.findIndex((space) => space.id === at);
+    const destinations: Record<string, string | undefined> = {
+      ArrowRight: ahead.get(at),
+      ArrowLeft: behind.get(at),
+      ArrowDown: spaces[index + 1]?.id,
+      ArrowUp: spaces[index - 1]?.id,
+      Home: board?.start,
+      End: board?.bossGate,
+    };
+    if (!Object.hasOwn(destinations, event.key)) return;
     event.preventDefault();
-    moveFocus(to);
+    moveFocus(destinations[event.key]);
   };
   const standee = sagaPeg(protagonistId);
   const portrait = standee ?? sagaPortrait(protagonistId);
@@ -110,7 +119,14 @@ export function SagaBoard({ env, described, state, pegAt, hopMs, lights, protago
   // the spaces the dice light stay in view without scrolling for them (mobile audit story-3), never past the paper (UX-04).
   // Neighbouring spaces closer than one target are nudged apart, so their hit areas never overlap (UX-04).
   const boardRef = useRef<HTMLDivElement>(null);
-  useEffect(() => { let stop: (() => void) | undefined; void import("./story-board-spread").then(({ spreadSpaces }) => { stop = list.current ? spreadSpaces(list.current) : undefined; }); return () => stop?.(); }, [spaces]);
+  useEffect(() => {
+    const target = list.current;
+    if (!target) return;
+    let current = true;
+    let stop: (() => void) | undefined;
+    void import("./story-board-spread").then(({ spreadSpaces }) => { if (current) stop = spreadSpaces(target); });
+    return () => { current = false; stop?.(); };
+  }, [described.chapterId]);
   const pegY = peg?.y;
   useEffect(() => {
     const element = boardRef.current;
@@ -119,7 +135,7 @@ export function SagaBoard({ env, described, state, pegAt, hopMs, lights, protago
     const top = element.offsetTop + (pegY / 100) * element.offsetHeight - frame.clientHeight / 2;
     frame.scrollTo({ top: Math.max(0, Math.min(top, element.offsetTop + element.offsetHeight - frame.clientHeight)), behavior: hopMs ? "smooth" : "auto" });
   }, [pegAt, pegY, hopMs, illustrated]);
-  return <div ref={boardRef} className={`saga-board${illustrated ? " is-illustrated" : ""}`} role="group" aria-label={`The board: ${spaces.length} spaces`}>
+  return <div id={id} ref={boardRef} className={`saga-board${illustrated ? " is-illustrated" : ""}`} role="group" aria-label={`The board: ${spaces.length} spaces`}>
     {illustrated && <img className="saga-board-art" src={art.image} srcSet={art.compact ? `${art.compact} 540w, ${art.image} 1080w` : undefined}
       sizes="(max-width: 440px) calc(100vw - 24px), 420px" width={1080} height={1920} alt="" onError={() => setFailedImage(art.image)} />}
     {illustrated && art.landmarks.length > 0 && <ul className="saga-board-landmarks" aria-label="Chapter landmarks">
@@ -134,7 +150,7 @@ export function SagaBoard({ env, described, state, pegAt, hopMs, lights, protago
         return <line key={`${from}-${to}`} className={walked ? "is-walked" : undefined} x1={a.x} y1={a.y} x2={b.x} y2={b.y} vectorEffect="non-scaling-stroke" />;
       })}
     </svg>
-    <ol className="saga-spaces" ref={list} onKeyDown={onKey} aria-label="Spaces: arrow keys walk the road, Home and End jump to the Front Desk and the boss gate">
+    <ol className="saga-spaces" ref={list} onKeyDown={onKey} aria-label="Board spaces. Left and Right follow the road. Up and Down browse every space, including side paths. Home goes to the Front Desk and End goes to the boss gate.">
       {spaces.map((space) => {
         const light = lit.get(space.id);
         const objective = board?.tiles?.get(space.id)?.objective;

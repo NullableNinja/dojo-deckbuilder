@@ -62,3 +62,13 @@ test("house rules: canonical first, ids unique", async () => {
   assert.deepEqual(HOUSE_RULES.slice(0, rules.houseRules.length).map((rule) => rule.id), rules.houseRules.map((rule) => rule.id));
   assert.equal(new Set(HOUSE_RULES.map((rule) => rule.id)).size, HOUSE_RULES.length);
 });
+
+test("combat names are shared across formats, with named events taking precedence", async () => {
+  const { matchLabel } = await import("../../app/result/match-events.ts");
+  assert.equal(matchLabel("quick-duel"), "Quick Duel");
+  assert.equal(matchLabel("standard-clash"), "Free-for-All");
+  assert.equal(matchLabel("tag-team"), "Tag Team");
+  assert.equal(matchLabel("dojo-drama"), "Boss Blitz");
+  assert.equal(matchLabel("dojo-drama", "case"), "Case Files");
+  assert.equal(matchLabel("dojo-drama", "boss-preview"), "Boss preview");
+});

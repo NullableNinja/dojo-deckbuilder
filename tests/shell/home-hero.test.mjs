@@ -4,6 +4,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { homeFighter, homeHero, sparringPartner } from "../../app/home/home-hero.ts";
+import { saveKey, resetSaveBackends, setSaveBackend } from "../../app/platform/save-store.ts";
+import { readSavedNightStatus, readStoryRecovery } from "../../app/story/story-status.ts";
 
 const ROSTER = ["F1", "F2", "F3", "F4"];
 const NO_STORY = { active: null };
@@ -50,6 +52,37 @@ test("Story Mode's status reads the Saga save's snapshot, and an empty or damage
   assert.equal(sagaRunLine(run({ night: true }).active), "Night Shift · Lap 2 · 14/20 HP");
   assert.equal(sagaStatusFrom(JSON.stringify({ ...saved, run: { ...saved.run, snapshot: null } })).active.fighterId, null, "an older run has no lead on file");
   for (const raw of [null, "", "{", JSON.stringify({ version: 1, run: null })]) assert.deepEqual(sagaStatusFrom(raw), NO_STORY);
+});
+
+test("recovery distinguishes the active board, saved chapter and unfinished shifts", () => {
+  const activeDay = "2026-12-13";
+  const parkedDay = "2026-12-12";
+  const filedDay = "2026-12-06";
+  const chapter = { arcId: "arc-parry", chapterId: "parry-2", seed: 4, actions: [] };
+  let record = JSON.stringify({
+    version: 2,
+    run: { ...chapter, night: activeDay },
+    parkedRun: chapter,
+    parkedNights: {
+      [activeDay]: { ...chapter, night: activeDay },
+      [parkedDay]: { ...chapter, night: parkedDay },
+      [filedDay]: { ...chapter, night: filedDay },
+      "2026-12-05": { ...chapter, night: "2026-12-04" },
+      "2026-11-28": { night: "2026-11-28" },
+    },
+    nights: { archive: [{ day: filedDay }] },
+  });
+  setSaveBackend("local", () => ({ getItem: (key) => key === saveKey("paper-fu-story-saga-v1") ? record : null }));
+  try {
+    assert.deepEqual(readStoryRecovery(), { board: "night", parkedChapter: true, parkedShift: true });
+    assert.deepEqual(readSavedNightStatus(filedDay), { filedToday: true, resumable: 2 });
+    record = JSON.stringify({ run: chapter, parkedRun: { ...chapter, night: parkedDay } });
+    assert.deepEqual(readStoryRecovery(), { board: "chapter", parkedChapter: false, parkedShift: true });
+    assert.deepEqual(readSavedNightStatus(filedDay), { filedToday: false, resumable: 1 });
+    record = "{";
+    assert.deepEqual(readStoryRecovery(), { board: null, parkedChapter: false, parkedShift: false });
+    assert.deepEqual(readSavedNightStatus(activeDay), { filedToday: false, resumable: 0 });
+  } finally { resetSaveBackends(); }
 });
 
 test("Home's hero no longer launches the Daily Bout; Today keeps it as a quiet row and The Fundamentals is no gate", () => {

@@ -71,4 +71,7 @@ test("a chapter carried over from v1 is won without stars, and an unwritten act 
 test("the Ledger has its own Story Mode address", () => {
   assert.equal(serializeRoute({ page: "campaigns", story: { view: "ledger" } }), "#campaigns/story/ledger");
   assert.deepEqual(parseRoute("#campaigns/story/ledger"), { page: "campaigns", story: { view: "ledger" } });
+  const linked = { page: "campaigns", story: { view: "ledger", chapterId: "parry-1" } };
+  assert.equal(serializeRoute(linked), "#campaigns/story/ledger/parry-1");
+  assert.deepEqual(parseRoute(serializeRoute(linked)), linked);
 });

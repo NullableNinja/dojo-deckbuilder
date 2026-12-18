@@ -4,6 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import "../helpers/tsx-hooks.mjs";
 
 const memory = new Map();
 const localStorage = { get length() { return memory.size; }, key: (index) => [...memory.keys()][index] ?? null, getItem: (key) => memory.get(key) ?? null, setItem: (key, value) => memory.set(key, String(value)), removeItem: (key) => memory.delete(key), clear: () => memory.clear() };
@@ -12,8 +13,11 @@ setSaveBackend("local", () => localStorage);
 
 const { saveKey } = await import("../../app/platform/save-manifest.ts");
 const { readDailyRecord } = await import("../../app/today/daily-store.ts");
-const { streaks } = await import("../../app/today/daily-bout.ts");
-const { contractOfTheDay, isNightShiftDay, recentNightShiftDays } = await import("../../app/today/today-day.ts");
+const { streaks, utcDay } = await import("../../app/today/daily-bout.ts");
+const { contractOfTheDay, isNightShiftDay, nextNightShiftDate, recentNightShiftDays } = await import("../../app/today/today-day.ts");
+const { activitySchedule } = await import("../../app/today/activity-schedule.ts");
+const { weeklyActivity } = await import("../../app/home/weekly-activity.ts");
+const { noteFinishedBout } = await import("../../app/result/finished-bouts.ts");
 const { todayRows, TODAY_ROWS } = await import("../../app/today/today-rows.ts");
 const { nightShiftFor, nightsOf, fileNight } = await import("../../engine/story/night-shift.mjs");
 const { emptySaga } = await import("../../engine/story/saga.mjs");
@@ -52,6 +56,48 @@ test("the Night Shift deals the same seeded board on weekends as it did on Story
   assert.deepEqual(days, ["2026-12-13", "2026-12-12", "2026-12-06", "2026-12-05"], "the record offers only weekend nights, newest first");
   for (const day of ["2026-12-12", "2026-12-13"]) assert.deepEqual(nightShiftFor(pkg, day), before[day]);
   assert.ok(days.every((day) => isNightShiftDay(new Date(`${day}T12:00:00`))));
+});
+
+test("the Night Shift desk gives the next local midnight across the weekend boundary", () => {
+  assert.deepEqual(nextNightShiftDate(new Date(2026, 11, 11, 18)), new Date(2026, 11, 12));
+  assert.deepEqual(nextNightShiftDate(new Date(2026, 11, 12, 18)), new Date(2026, 11, 13));
+  assert.deepEqual(nextNightShiftDate(new Date(2026, 11, 13, 18)), new Date(2026, 11, 19));
+  assert.deepEqual(nextNightShiftDate(new Date(2026, 11, 14, 18)), new Date(2026, 11, 19));
+});
+
+test("the schedule distinguishes upcoming, playable, parked and filed Night Shifts without changing the save", (t) => {
+  const key = saveKey("paper-fu-story-saga-v1");
+  const weekday = new Date(2026, 11, 11, 23, 59);
+  const weekend = new Date(2026, 11, 12, 0, 0);
+  // The test loader omits portrait images, so give the unrelated weekly row a result independent of its fighter art.
+  for (const date of [weekday, weekend]) {
+    noteFinishedBout({ kind: "incident", id: weeklyActivity(utcDay(+date)).id, winner: 0, human: 0, seats: [] });
+  }
+  t.after(() => {
+    localStorage.removeItem(key);
+    localStorage.removeItem(saveKey("finished-bouts-v1"));
+  });
+  const posted = (date, canOpen = () => true) => activitySchedule(+date, readDailyRecord(), canOpen).find((row) => row.label === "Night Shift");
+  assert.equal(posted(weekday).state, "upcoming");
+  assert.match(posted(weekday).detail, /^Next shift /);
+  assert.equal(posted(weekend).state, "open");
+  assert.equal(posted(weekend, (page) => page !== "campaigns").state, "gated");
+
+  const day = "2026-12-12";
+  const older = "2026-12-06";
+  const parked = { arcId: "arc-001", chapterId: "parry-1", seed: 19, actions: [], night: older };
+  const ready = { ...emptySaga(), parkedNights: { [older]: parked } };
+  localStorage.setItem(key, JSON.stringify(ready));
+  assert.equal(posted(weekday).state, "started");
+  assert.equal(posted(weekday).detail, "1 saved shift to resume");
+
+  const filed = fileNight(ready, { day, chapterId: "parry-1", won: true, rolls: 5, level: 2 });
+  const saved = JSON.stringify(filed);
+  localStorage.setItem(key, saved);
+  assert.equal(posted(weekend).state, "filed");
+  assert.equal(posted(weekend).detail, "Today's shift filed · 1 saved shift to resume");
+  assert.deepEqual(posted(weekend).route, { page: "campaigns", story: { view: "night-shift" } });
+  assert.equal(localStorage.getItem(key), saved);
 });
 
 test("Night Shift history is kept where it was: the Saga record's nights, read the same on Today", () => {

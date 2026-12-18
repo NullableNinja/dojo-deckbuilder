@@ -58,3 +58,32 @@ test("Job Board progress: the raw record round-trips and the backup is written o
   backUpJobProgress();
   assert.equal(storage.getItem(JOB_BOARD_BACKUP_KEY), JSON.stringify(progress), "an existing backup is never replaced");
 });
+
+test("a coached review spends and checkpoints together, and a resumed attempt is not spent twice", async () => {
+  storage.clear();
+  const { startCoachedAttempt, saveCoachedAttempt, closeCoachedAttempt, attemptsLeft } = await import("../../app/today/quarterly-review.ts");
+  const week = "2026-W51";
+  const day = "2026-12-14";
+  const fighter = "DDB-CHR-CORE-004";
+  const edition = "second-printing";
+  setSaveBackend("local", () => ({ ...storage, setItem: () => { throw new Error("disk full"); } }));
+  try {
+    assert.equal(startCoachedAttempt(week, fighter, edition, day), null);
+    assert.equal(attemptsLeft(readReview(week), day), 3);
+    assert.equal(readReview(week).active, undefined);
+  } finally { setSaveBackend("local", () => storage); }
+  const started = startCoachedAttempt(week, fighter, edition, day);
+  assert.equal(attemptsLeft(readReview(week), day), 2);
+  const midpoint = { ...started, beat: 4 };
+  assert.equal(saveCoachedAttempt(week, started, midpoint), true);
+  const resumed = readReview(week).active;
+  assert.deepEqual(resumed, midpoint);
+  assert.equal(startCoachedAttempt(week, fighter, edition, day), null);
+  const onBreak = { ...resumed, plans: ["all-out"], beat: 9 };
+  assert.equal(saveCoachedAttempt(week, resumed, onBreak), true);
+  assert.equal(saveCoachedAttempt(week, resumed, { ...resumed, plans: ["cover-up"] }), false, "another tab's stale plan cannot overwrite the newer call");
+  assert.deepEqual(readReview(week).active, onBreak);
+  assert.equal(closeCoachedAttempt(week, started.id), true);
+  assert.equal(readReview(week).active, undefined);
+  assert.equal(attemptsLeft(readReview(week), day), 2, "closing a spent attempt does not reset the allowance");
+});

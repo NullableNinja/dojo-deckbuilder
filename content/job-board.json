@@ -6,6 +6,11 @@
     "inTrayDays": 2,
     "rerollsPerDay": 1
   },
+  "retrySupport": {
+    "startingFocus": 3,
+    "teamAfterLosses": 2,
+    "teamSize": 3
+  },
   "quota": {
     "$comment": "Hit Your Numbers on Today (docs/cleanup/plan.md 2.7 idea 3). A contract with \"kind\": \"quota\" is fought at a Quota table (the house rule quota, engine/table-rules/quota.mjs, scored by content/scoring.json quota): the job is still to win, and the fee is the tier's. Quarters met pay through the bout's own payroll line (content/packs.json earnRules.ideas quota), never through the Job Board. contractOfTheDay: one weekday a week, picked by a seeded rotation from `weekdays` (0 Sunday to 6 Saturday), the Daily Bout is played at the Quota table too, the same day for everyone.",
     "label": "Quota",

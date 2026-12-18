@@ -1,0 +1,133 @@
+name: Mobile performance history
+
+on:
+  schedule:
+    - cron: '23 7 * * 1'
+  workflow_dispatch:
+    inputs:
+      pages_run_id:
+        description: 'Automatic Pages run ID. Leave blank to rebuild the currently served source.'
+        required: false
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: dojo-mobile-performance-history
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    if: github.repository == 'NullableNinja/dojo-deckbuilder' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GITHUB_PAGES: true
+    steps:
+      - name: Check out the probe
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Find the measured build
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.pages_run_id }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/mobile-pages" "$RUNNER_TEMP/mobile-perf-report"
+          if [[ -n "$SOURCE_RUN" ]]; then
+            if [[ ! "$SOURCE_RUN" =~ ^[1-9][0-9]*$ ]]; then
+              echo 'The Pages run ID must be a positive integer.' >&2
+              exit 1
+            fi
+            trusted=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" --jq '
+              .path == ".github/workflows/deploy-pages.yml" and .event == "push" and .head_branch == "main"
+              and .repository.full_name == .head_repository.full_name')
+            deployed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/jobs" --jq 'any(.jobs[]; .name == "deploy" and .conclusion == "success")')
+            if [[ "$trusted" != true || "$deployed" != true ]]; then
+              echo 'The Pages run must be a successful deployment from this repository’s main branch.' >&2
+              exit 1
+            fi
+            gh run download "$SOURCE_RUN" --repo "$GITHUB_REPOSITORY" --name github-pages --dir "$RUNNER_TEMP/mobile-pages"
+            mkdir -p "$RUNNER_TEMP/mobile-dist"
+            tar --no-same-owner --no-same-permissions -xf "$RUNNER_TEMP/mobile-pages/artifact.tar" -C "$RUNNER_TEMP/mobile-dist"
+            build=$(node -p 'require(process.argv[1]).build' "$RUNNER_TEMP/mobile-dist/build.json")
+            basis=pages-artifact
+          else
+            curl --fail --silent --show-error --retry 3 --max-time 30 -H 'Cache-Control: no-cache' \
+              "https://nullableninja.github.io/dojo-deckbuilder/build.json?stamp=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/mobile-pages/build.json"
+            build=$(node -p 'require(process.argv[1]).build' "$RUNNER_TEMP/mobile-pages/build.json")
+            basis=source-rebuild
+          fi
+          if [[ ! "$build" =~ ^[0-9a-f]{40}$ ]]; then
+            echo 'The Pages build did not provide its full commit SHA.' >&2
+            exit 1
+          fi
+          echo "sha=$build" >> "$GITHUB_OUTPUT"
+          echo "basis=$basis" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the deployed source for scheduled measurement
+        if: steps.build.outputs.basis == 'source-rebuild'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ steps.build.outputs.sha }}
+          path: deployed-source
+          persist-credentials: false
+
+      - name: Rebuild the deployed source
+        if: steps.build.outputs.basis == 'source-rebuild'
+        working-directory: deployed-source
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_SUPABASE_REDIRECT_URL: ${{ vars.VITE_SUPABASE_REDIRECT_URL }}
+          VITE_AUTH_PROVIDERS: ${{ vars.VITE_AUTH_PROVIDERS }}
+        run: |
+          npm ci --no-audit --no-fund
+          npx --no-install vite build --outDir "$RUNNER_TEMP/mobile-dist"
+
+      - name: Install probe dependencies and Chromium
+        run: |
+          npm ci --no-audit --no-fund
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.66.0
+          npx --no-install playwright install --with-deps chromium
+
+      - name: Run cold phone samples
+        run: |
+          test -s "$RUNNER_TEMP/mobile-dist/index.html"
+          npm run perf:audit -- --dist "$RUNNER_TEMP/mobile-dist" --no-build --runs 3 \
+            --routes home,play,story,ladder --out "$RUNNER_TEMP/mobile-perf-report/mobile-perf-raw.json"
+
+      - name: Append the release medians
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MEASURED_BUILD: ${{ steps.build.outputs.sha }}
+          MEASUREMENT_BASIS: ${{ steps.build.outputs.basis }}
+        run: |
+          history="$RUNNER_TEMP/mobile-perf-previous/mobile-perf-history.json"
+          if previous_runs=$(gh run list --workflow mobile-performance.yml --repo "$GITHUB_REPOSITORY" --status success --limit 10 --json databaseId --jq '.[].databaseId'); then
+            for run in $previous_runs; do
+              if gh run download "$run" --repo "$GITHUB_REPOSITORY" --name mobile-performance --dir "$(dirname "$history")" && [[ -s "$history" ]]; then
+                break
+              fi
+            done
+          fi
+          node scripts/measure/perf-history.mjs "$RUNNER_TEMP/mobile-perf-report" "$history" "$MEASURED_BUILD" "$MEASUREMENT_BASIS"
+          cat "$RUNNER_TEMP/mobile-perf-report/mobile-perf-summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish raw samples and median history
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: mobile-performance
+          path: ${{ runner.temp }}/mobile-perf-report/
+          if-no-files-found: error
+          retention-days: 90

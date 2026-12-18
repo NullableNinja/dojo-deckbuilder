@@ -9,8 +9,8 @@ export type StaffedBy = { source: string; handle: string; floor: number };
 /** The tag's words: your own former employee, or a named temp. */
 export function staffWords({ source, handle, floor }: StaffedBy) {
   return source === STAFF_SOURCES.own
-    ? { stamp: "Former employee", line: `Your old Floor ${floor} self is back, with the deck that run built. Beat it to close the file.` }
-    : { stamp: "Temp Agency", line: `${handle} is covering this desk, with the deck their run built on the way to Floor ${floor}.` };
+    ? { stamp: "Former employee", line: `Simulated replay opponent from your own Floor ${floor} run. Beat your former deck to close the file.` }
+    : { stamp: "Temp Agency", line: `Simulated replay opponent using ${handle}'s deck from Floor ${floor}.` };
 }
 
 export function FormerEmployeeTag({ staffedBy }: { staffedBy?: StaffedBy }) {

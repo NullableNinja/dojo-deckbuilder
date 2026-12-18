@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import gameDefinitionJson from "../data/game-definition.json";
 import { navigate } from "../shell/routing";
 import { Term } from "../ui/term";
-import { SetupPayroll } from "../career/career-ui";
+import { setupMeritPreview, SetupPayroll, useCareerSummary } from "../career/career-ui";
 import { ForgeFiveRow } from "../forge/forge-five-row";
 import { UpgradesRow } from "../forge/workshop-row";
 import { QUICK_DUEL_HOUSE_RULES, houseRuleFitsEdition, houseRulesForEdition } from "./house-rules";
@@ -15,6 +15,17 @@ import type { Edition } from "./editions";
 
 const tableOptions = (gameDefinitionJson as unknown as { tableOptions?: { id: string; description: string }[] }).tableOptions ?? [];
 const tableDescription = (id: string) => tableOptions.find((option) => option.id === id)?.description.replace(/ Off:.*$/, "") ?? "";
+const bossRules = gameDefinitionJson.modes.find((mode) => mode.id === "dojo-drama")?.boss;
+
+function BossStages() {
+  if (!bossRules) return null;
+  const { stageVictory } = bossRules;
+  return <ol className="play-boss-stages" aria-label="Boss Blitz stages">{bossRules.stages.map((stage, index, stages) => <li key={stage.id}>
+    <b>{stage.title}</b><span>{stage.hp} HP · {stage.attackBonus ? `+${stage.attackBonus} Attack` : "Base Attack"}</span>
+    {stage.enrage?.solo && <span>{stage.enrage.attacksPerTurn} attacks at {stage.enrage.hpAtMost} HP or less</span>}
+    <small>{index < stages.length - 1 ? `Clear: +${stageVictory.xp} XP and heal ${stageVictory.healActiveHp} HP` : `Clear: +${stageVictory.finalStageXp} XP`}</small>
+  </li>)}</ol>;
+}
 
 export type RulesStepProps = {
   mode: string;
@@ -38,6 +49,12 @@ export type RulesStepProps = {
 
 export function RulesStep({ mode, sessionMode, edition, fighterId, format: selectedMode, about, settings, onSettings, onReset, onRules, opponents, launchLabel, launchDisabled, onLaunch }: RulesStepProps) {
   const bossMode = mode === "boss-blitz";
+  const summary = useCareerSummary();
+  const difficultyOptions = (Object.entries(DIFFICULTIES) as [Difficulty, (typeof DIFFICULTIES)[Difficulty]][]).map(([id, option]) => {
+    const { winMerit, lossMerit } = setupMeritPreview(mode, id);
+    const estimate = summary?.openDojo ? "No Merit in Open Dojo" : `${lossMerit} Merit on a loss · ${winMerit} on a win`;
+    return { id, title: option.label, eyebrow: option.eyebrow, detail: option.detail, estimate, badge: id === "certified" ? "Default" : undefined };
+  });
   // A house rule of another printing stays chosen on this device but does not apply to this table, so it is not counted.
   const activeHouseRuleIds = houseRulesForEdition(settings.houseRuleIds, edition);
   const toggleHouseRule = (id: string) => onSettings({ ...settings, houseRuleIds: settings.houseRuleIds.includes(id) ? settings.houseRuleIds.filter((entry) => entry !== id) : [...settings.houseRuleIds, id] });
@@ -48,8 +65,7 @@ export function RulesStep({ mode, sessionMode, edition, fighterId, format: selec
         <SettingsTabs key={mode} tabs={[
         ...(!bossMode ? [{ id: "opponent", label: "Opponent", content: <>
           <h3 className="play-panel-title">Who sits across the mat</h3>
-          <ChoiceCards label="Opponent difficulty" value={settings.difficulty} onChange={(value) => onSettings({ ...settings, difficulty: value as Difficulty })} options={(Object.entries(DIFFICULTIES) as [Difficulty, (typeof DIFFICULTIES)[Difficulty]][]).map(([id, option]) => ({ id, title: option.label, eyebrow: option.eyebrow, detail: option.detail, badge: id === "certified" ? "Default" : undefined }))} />
-          <p className="play-field-hint">Harder filings pay more Merit; the payroll on your fight card updates as you choose.</p>
+          <ChoiceCards label="Opponent difficulty" value={settings.difficulty} onChange={(value) => onSettings({ ...settings, difficulty: value as Difficulty })} options={difficultyOptions} />
         </> }] : []),
         { id: "table", label: "Table", content: <>
           <h3 className="play-panel-title">Table rules</h3>
@@ -60,9 +76,12 @@ export function RulesStep({ mode, sessionMode, edition, fighterId, format: selec
           </div>
           <ForgeFiveRow edition={edition} mode={sessionMode} />
           <UpgradesRow fighterId={fighterId} edition={edition} />
-          <h3 className="play-panel-title">Your experience</h3>
-          <div className="play-switch-list"><Switch label="Decision Coach" description="Explains each phase and suggests a sensible move while you learn." checked={settings.guided} onChange={(value) => onSettings({ ...settings, guided: value })} /></div>
+          <section className="play-device-rules" aria-labelledby="play-device-rules-title">
+            <h3 id="play-device-rules-title" className="play-panel-title">On this device</h3>
+            <div className="play-switch-list"><Switch label="Decision Coach" description="Explains each phase and suggests a sensible move while you learn." checked={settings.guided} onChange={(value) => onSettings({ ...settings, guided: value })} /></div>
           <Segmented label="Combat motion" value={settings.motion} onChange={(value) => onSettings({ ...settings, motion: value as MotionMode })} options={[{ id: "full", label: "Full impact", hint: "Screen shake, impact words and card motion." }, { id: "reduced", label: "Reduced", hint: "Short cues without shake or travel." }, { id: "off", label: "Off", hint: "No combat animation at all." }]} />
+            <button type="button" className="text-link" onClick={() => navigate({ page: "settings", tab: "play" })}>More play settings →</button>
+          </section>
         </> },
         { id: "house", label: "House rules", badge: activeHouseRuleIds.length, content: <>
           <h3 className="play-panel-title">Optional house rules</h3>
@@ -72,6 +91,7 @@ export function RulesStep({ mode, sessionMode, edition, fighterId, format: selec
         { id: "about", label: "About", content: <>
           <h3 className="play-panel-title">{selectedMode.title}</h3>
           <p className="play-about">{about}</p>
+          {bossMode && <BossStages />}
           <div className="play-format__facts"><span>{selectedMode.players}</span><span>{selectedMode.fighters}</span><span>{selectedMode.win}</span></div>
           <button type="button" className="text-link" onClick={onRules}>Read the full rules →</button>
         </> },
@@ -83,7 +103,8 @@ export function RulesStep({ mode, sessionMode, edition, fighterId, format: selec
           {opponents && <label className="play-inline-select"><span>Opponents</span><select value={opponents.value} onChange={(event) => opponents.onChange(Number(event.target.value))}>{[2, 3, 4, 5].map((count) => <option value={count} key={count}>{count} opponents · {count + 1} fighters</option>)}</select></label>}
         </div>
         <SetupPayroll mode={mode} difficulty={settings.difficulty} />
-        <button type="button" className="button ghost" onClick={onReset}>Reset to defaults</button>
+        <button type="button" className="button ghost" onClick={onReset}>Reset match rules</button>
+        <small className="play-field-hint">Resets opponent difficulty, table rules, and house rules.</small>
         <button type="button" className="button primary field-test-launch play-launch" disabled={launchDisabled} onClick={onLaunch}>{launchLabel} <span aria-hidden="true">→</span></button>
       </aside>
     </div>

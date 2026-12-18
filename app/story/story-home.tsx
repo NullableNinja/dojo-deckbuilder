@@ -11,16 +11,15 @@ import { cardMotionDisabled } from "../cards/card-motion";
 import { navigate, replaceRoute } from "../shell/routing";
 import { newRunSeed } from "../ladder/run-seeds";
 import { loadSagaChapters, sagaChapterReady, sagaEnv } from "./story-package";
-import { SagaArcPicker, type SagaShelf, type SpineArc } from "./story-arc";
+import type { SagaShelf, SpineArc } from "./story-arc";
 import type { ArcCompleteView } from "./story-arc-complete";
-import { KeepsakePicker } from "./story-keepsake";
 import { fileCampaignWin } from "../career/campaign-rewards";
 import { WorldBulletins, type Bulletin } from "./story-world";
 import { sagaNames } from "./story-assets";
 import { SAGA_KEY, V1_KEY, arcGrantKey, arcHandoff, chapterStamp, nextOnDocket, sagaSpine } from "../../engine/story/saga.mjs";
 import { usePaperToast } from "../ui/paper-toast-context";
 import { SagaChapterPlay, type BoutResult } from "./story-play";
-import { boutContext, boutOnMat, launchSagaBout, takeOverSagaBout, resumeSagaBout, sagaBoutResult, type SagaBout } from "./story-launch";
+import { boutContext, boutOnMat, launchSagaBout, takeOverSagaBout, resumeSagaBout, sagaBoutResult, SAGA_EVENT, type SagaBout } from "./story-launch";
 import {
   absorbV1, atRunStep, boutKey, fileChapterWin, commitSaga, fileBoutResult, finishRun, forgeMaterialIn, holdsLog, pickKeepsake, readSaga, reconcileSaga, runState, sagaProgress, withSceneCheckpoint,
   chapterInPlay, playChapter, startHandoff, withActions, withBoutOut, type Saga, type SagaRun, type WorldBulletin as WorldBulletinRecord,
@@ -33,22 +32,33 @@ import { ENGINE_DUEL_STORAGE_KEY } from "../play/launch-queue";
 import { saveStorage } from "../platform/save-store.ts";
 
 /** The bout the mat holds (a Story bout taken over and left there), for a hand-back. */
-function matSave(): SavedSession | null {
-  try { return JSON.parse(saveStorage.getItem(ENGINE_DUEL_STORAGE_KEY) ?? "null") as SavedSession | null; } catch { /* storage blocked or the record unreadable: use the fallback */ return null; }
+function matSave(key: string) {
+  const raw = saveStorage.getItem(ENGINE_DUEL_STORAGE_KEY);
+  if (!raw) return null;
+  try {
+    const save = JSON.parse(raw) as SavedSession | null;
+    return save?.setup.event?.kind === SAGA_EVENT && save.setup.event.id === key ? { raw, save } : null;
+  } catch { return null; }
 }
-const clearMatSave = () => { try { saveStorage.removeItem(ENGINE_DUEL_STORAGE_KEY); } catch { /* storage blocked: the mat keeps it */ } };
+const isSameMatSave = (raw: string) => saveStorage.getItem(ENGINE_DUEL_STORAGE_KEY) === raw;
+function clearMatSave(raw: string) {
+  if (!isSameMatSave(raw)) return;
+  try { saveStorage.removeItem(ENGINE_DUEL_STORAGE_KEY); } catch { /* storage blocked: the mat keeps it */ }
+}
 import "./story.css";
 import { softFailure } from "../platform/soft-failure.ts";
 const StoryHeroCard = lazyWithRetry(() => import("./story-hero-card"));
-
+const SagaArcPicker = lazyWithRetry(() => import("./story-arc").then((module) => ({ default: module.SagaArcPicker })));
+const KeepsakePicker = lazyWithRetry(() => import("./story-keepsake").then((module) => ({ default: module.KeepsakePicker })));
 const SagaWatch = lazyWithRetry(() => import("./story-watch"));
 const SagaLedger = lazyWithRetry(() => import("./story-ledger"));
+const NightShiftDesk = lazyWithRetry(() => import("../today/today-night-shift").then((module) => ({ default: module.NightShiftDesk })));
 // The arc's finale screen shows once an arc is won: it loads then, so the board's first paint stays in its budget.
 const SagaArcComplete = lazyWithRetry(() => import("./story-arc-complete").then((module) => ({ default: module.SagaArcComplete })));
 
 /** A run that has just ended, kept on screen for its receipt after the Saga has filed it; `arcComplete` when it won the arc. */
 type Finished = { run: SagaRun; granted: number; won: boolean; arcComplete: ArcCompleteView | null; shardFiled: boolean; foil: string | null; worldChanges: WorldBulletinRecord[] };
-type Watching = { bout: SagaBout; key: string; file: (result: BoutResult) => void; from?: SavedSession | null };
+type Watching = { bout: SagaBout; key: string; file: (result: BoutResult) => void; from?: NonNullable<ReturnType<typeof matSave>> };
 
 /** Files whatever is waiting: a bout result the mat noted, then a run that has ended. Idempotent. */
 /** The Saga on screen, and the run just finished (its receipt) when there is one. */
@@ -163,7 +173,9 @@ function neededChapters(): string[] | "all" {
 }
 
 /** Story Mode's home: loads what the stored Saga needs, then shows it; `ensure` loads more before a new run starts. */
-export default function SagaHome(props: { board: boolean; ledger?: boolean }) {
+type SagaHomeProps = { board: boolean; ledger?: boolean; ledgerChapter?: string; nightShift?: boolean };
+
+export default function SagaHome(props: SagaHomeProps) {
   const [env, setEnv] = useState<RunEnv | null>(() => { const needed = neededChapters(); return needed !== "all" && needed.every((id) => sagaChapterReady(id)) ? sagaEnv() : null; });
   const ensure = useCallback<Ensure>(async (chapterIds) => { const next = await loadSagaChapters(chapterIds); setEnv(next); return next; }, []);
   useEffect(() => { if (!env) loadSagaChapters(neededChapters()).then(setEnv).catch((error) => softFailure("saga-env-load", error)); }, [env]);
@@ -171,7 +183,7 @@ export default function SagaHome(props: { board: boolean; ledger?: boolean }) {
   return <SagaHomeReady {...props} env={env} ensure={ensure} />;
 }
 
-function SagaHomeReady({ board, ledger = false, env, ensure }: { board: boolean; ledger?: boolean; env: RunEnv; ensure: Ensure }) {
+function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = false, env, ensure }: SagaHomeProps & { env: RunEnv; ensure: Ensure }) {
   const [{ saga, finished }, setState] = useState(() => settle(env));
   const [watching, setWatching] = useState<Watching | null>(null);
   const [celebrating, setCelebrating] = useState<ArcCompleteView | null>(null);
@@ -206,32 +218,41 @@ function SagaHomeReady({ board, ledger = false, env, ensure }: { board: boolean;
     setState(finishIfOver(env, next, state));
   };
 
-  const onBout = (bout: SagaBout, how: "hand" | "watched" | "handback", file: (result: BoutResult) => void) => {
+  const markBoutOut = (key: string) => {
+    if (saveStorage.available && !atRunStep(readSaga(), key)) { void takeStored(); return false; }
+    commitSaga((stored) => withBoutOut(stored, "hand", key));
+    return true;
+  };
+
+  const onBout = (bout: SagaBout, how: "hand" | "restart" | "watched" | "handback", file: (result: BoutResult) => void) => {
     if (!saga.run) return;
     const key = boutKey(saga.run);
     if (saveStorage.available && !atRunStep(readSaga(), key)) { void takeStored(); return; }
     if (how === "watched") { setWatching({ bout, key, file }); return; }
     // Hand back: the bout taken over and left on the mat finishes in Ringside from where it stands; the mat lets it go.
     if (how === "handback") {
-      const from = boutOnMat(key) ? matSave() : null;
+      const from = matSave(key);
       if (!from) { setWatching({ bout, key, file }); return; }
-      setWatching({ bout, key, from, file: (result) => { clearMatSave(); file(result); } });
+      setWatching({ bout, key, from, file: (result) => { clearMatSave(from.raw); file(result); } });
       return;
     }
     const state = runState(env, saga.run);
-    commitSaga((stored) => withBoutOut(stored, "hand", key));
-    if (state) launchSagaBout(bout, key, boutContext(env, state, bout));
+    if (state) launchSagaBout(bout, key, boutContext(env, state, bout), { resumeSaved: how !== "restart", beforeOpen: () => markBoutOut(key) });
   };
 
   /** Take over (SM2-133, SM2-176): the watched bout goes to the mat at the beat on screen, a short haptic marking it. */
   const takeOver = (watched: Watching, save: SavedSession) => {
     const state = saga.run ? runState(env, saga.run) : null;
-    setWatching(null);
     if (!state) return;
-    if (saveStorage.available && !atRunStep(readSaga(), watched.key)) { void takeStored(); return; }
-    sagaHaptic(still, [10, 40, 10]);
-    commitSaga((stored) => withBoutOut(stored, "hand", watched.key));
-    takeOverSagaBout(watched.bout, watched.key, boutContext(env, state, watched.bout), save);
+    takeOverSagaBout(watched.bout, watched.key, boutContext(env, state, watched.bout), save, {
+      resumeSaved: !watched.from || !isSameMatSave(watched.from.raw),
+      beforeOpen: () => {
+        const marked = markBoutOut(watched.key);
+        setWatching(null);
+        if (marked) sagaHaptic(still, [10, 40, 10]);
+        return marked;
+      },
+    });
   };
 
   const toChapters = () => {
@@ -239,6 +260,15 @@ function SagaHomeReady({ board, ledger = false, env, ensure }: { board: boolean;
     setCelebrating(null);
     navigate({ page: "campaigns", story: {} });
   };
+
+  if (nightShift) return <div className="saga-page">
+    <Suspense fallback={<p className="saga-watch-loading" role="status">Opening the Night Shift desk…</p>}>
+      <NightShiftDesk onChapters={toChapters} onResumeChapter={play} loadChapters={ensure} onStarted={(started) => {
+        setState({ saga: started, finished: null });
+        setCelebrating(null);
+      }} />
+    </Suspense>
+  </div>;
 
   if (celebrating) {
     return <div className="saga-page is-board">
@@ -255,8 +285,10 @@ function SagaHomeReady({ board, ledger = false, env, ensure }: { board: boolean;
     const after = finished ? afterReceipt(env, finished.run, finished.won) : null;
     const arcComplete = finished?.arcComplete ?? null;
     const offer = finished?.won && after ? (saga.arcs as Record<string, { offer?: { deskItems: string[]; cards: string[] }; keepsake?: string | null; card?: string | null }>)[run.arcId] : null;
-    const keepsake = offer?.offer && after ? <KeepsakePicker env={env} offer={offer.offer} chosen={{ keepsake: offer.keepsake ?? null, card: offer.card ?? null }} nextChapter={after.label.replace(/^Play /, "")}
-      onChoose={(pick) => { const next = commitSaga((stored) => pickKeepsake(stored, run.arcId, pick)); if (next) setState((now) => ({ ...now, saga: next })); }} /> : null;
+    const keepsake = offer?.offer && after ? <Suspense fallback={<p className="saga-note" role="status">Opening your keepsake choices…</p>}>
+      <KeepsakePicker env={env} offer={offer.offer} chosen={{ keepsake: offer.keepsake ?? null, card: offer.card ?? null }} nextChapter={after.label.replace(/^Play /, "")}
+        onChoose={(pick) => { const next = commitSaga((stored) => pickKeepsake(stored, run.arcId, pick)); if (next) setState((now) => ({ ...now, saga: next })); }} />
+    </Suspense> : null;
     return <div className="saga-page is-board">
       <SagaChapterPlay key={`${run.chapterId}:${run.seed}:${synced}`} env={env} arcId={run.arcId} chapterId={run.chapterId} seed={run.seed} actions={run.actions} carry={run.carry}
         still={still} granted={finished ? finished.granted : null} shardFiled={finished ? finished.shardFiled : null} onChange={onChange} onBout={onBout} onExit={toChapters}
@@ -268,11 +300,11 @@ function SagaHomeReady({ board, ledger = false, env, ensure }: { board: boolean;
         sceneCheckpoint={run.scene} onSceneCheckpoint={(checkpoint) => commitSaga((stored) => withSceneCheckpoint(stored, key, checkpoint))}
         stamp={run.carry?.introScene ? chapterStamp(saga, run.chapterId) : null} receiptExtra={<><FoilNote foil={finished?.foil} /><WorldBulletins bulletins={finished?.worldChanges ?? []} />{keepsake}{finished && <DocketNote env={env} saga={saga} />}</>}
         nextLabel={arcComplete ? "Arc complete" : after?.label} onNext={arcComplete ? () => setCelebrating(arcComplete) : after ? () => play(after.arcId, after.chapterId) : undefined}
-        boutOnMat={Boolean(saga.run?.bout && boutOnMat(key))} onResumeBout={resumeSagaBout}
+        boutOnMat={Boolean(saga.run?.bout && boutOnMat(key))} onResumeBout={() => resumeSagaBout(key)}
         />
       {watching && <Suspense fallback={<p className="saga-watch-loading" role="status">Setting up the bout…</p>}>
         <SagaWatch bout={watching.bout} boutKey={watching.key} place={chapterPlace} onDone={(result) => { const { file } = watching; setWatching(null); file({ ...result, how: "watched" }); }}
-          onTakeOver={(save) => takeOver(watching, save)} from={watching.from ?? null} />
+          onTakeOver={(save) => takeOver(watching, save)} from={watching.from?.save ?? null} />
       </Suspense>}
     </div>;
   }
@@ -280,13 +312,16 @@ function SagaHomeReady({ board, ledger = false, env, ensure }: { board: boolean;
   if (ledger) {
     return <div className="saga-page">
       <Suspense fallback={<p className="saga-watch-loading" role="status">Opening the Ledger…</p>}>
-        <SagaLedger env={env} saga={saga} onBack={toChapters} />
+        <SagaLedger env={env} saga={saga} onBack={toChapters} linkedChapter={ledgerChapter} />
       </Suspense>
     </div>;
   }
 
   return <div className="saga-page">
-    <Suspense fallback={null}><StoryHeroCard env={env} fresh={!saga.run && !sagaProgress(saga).won.length} onPlay={play} /></Suspense><SagaArcPicker env={env} progress={sagaProgress(saga)} shelf={shelfOf(env, saga)} initialArc={(saga.run?.night ? saga.parkedRun : saga.run)?.arcId} onPlay={play} />
+    <Suspense fallback={null}><StoryHeroCard fresh={!saga.run && !sagaProgress(saga).won.length} /></Suspense>
+    <Suspense fallback={<p className="saga-watch-loading" role="status">Opening the chapter picker…</p>}>
+      <SagaArcPicker env={env} progress={sagaProgress(saga)} shelf={shelfOf(env, saga)} initialArc={(saga.run?.night ? saga.parkedRun : saga.run)?.arcId} onPlay={play} />
+    </Suspense>
     <PickerFooter />
   </div>;
 }
@@ -318,10 +353,10 @@ function FoilNote({ foil }: { foil: string | null | undefined }) {
   return foil ? <p className="saga-note saga-foil-note"><b>First completion</b> A foil {foil} card is in your collection.</p> : null;
 }
 
-/** Under the chapter picker: the Night Shift (on Today) and the Arc Ledger. */
+/** Under the chapter picker: the Night Shift desk and the Arc Ledger. */
 function PickerFooter() {
   return <div className="saga-footer">
-    <p><button type="button" className="saga-link" onClick={() => navigate({ page: "today" })}>The Night Shift</button> One board a night on weekends, on Today.</p>
+    <p><button type="button" className="saga-link" onClick={() => navigate({ page: "campaigns", story: { view: "night-shift" } })}>The Night Shift</button> See the weekend schedule or resume a saved shift.</p>
     <p><button type="button" className="saga-link" onClick={() => navigate({ page: "campaigns", story: { view: "ledger" } })}>Arc Ledger</button> Every arc's chapters, the Gold Stars they paid and your best runs.</p>
   </div>;
 }

@@ -21,11 +21,9 @@ export const ids = (cards: EngineCard[]) => cards.map((card) => card.id ?? card.
 /** A card's printed name in the session's printing (app/mat/session-card-name.ts). */
 export const findCardName = (game: EngineGame, catalogId: string) => sessionCardName(game as unknown as CardNameSource, catalogId);
 
-/** Status moments (engine `arena-effect` events) as mat cues: app/mat/status-cues.ts reads each status's polarity from its
- *  data. The prop itself plays on the fighter's card (app/mat/arena-card-fx.tsx) or, on a phone, as the fighter's own
- *  moment (app/mat/phone-mat.tsx). */
+/** The central status cue. Any physical movement belongs to the affected fighter's prop. */
 export function statusMomentVfx(status: StatusVfx): Omit<Vfx, "id"> {
-  return { screen: status.shake ? "impact" : undefined, cue: status.cue, cueScale: status.cueScale, tone: status.tone, announcement: status.announcement, accent: status.accent, ...(status.status ? { status: status.status } : {}) };
+  return { cue: status.cue, cueScale: status.cueScale, tone: status.tone, announcement: status.announcement, accent: status.accent };
 }
 
 /** Where and how hard the latest Attack landed, for the marks on the defender's portrait. */
@@ -39,13 +37,7 @@ export function vfxFor(events: { type: string; [key: string]: unknown }[], game:
   const promotion = events.find((event) => event.type === "promotion");
   const side = (id: unknown): "human" | "computer" => id === HUMAN ? "human" : "computer";
   const arena = statusVfx(events, side);
-  if (attack && arena && statusTakesOverAttack(arena, side(attack.defender))) {
-    const attacker = side(attack.attacker); const defender = side(attack.defender);
-    return { impact: impactOf(attack, defender, Boolean(knockout)), [attacker]: "attack" as VfxKind, [defender]: knockout ? "ko" as VfxKind : "hit" as VfxKind, screen: "impact", cue: knockout ? "K.O.!" : arena.cue, cueScale: knockout ? 1.7 : arena.cueScale ?? 1.4, tone: "damage", announcement: arena.announcement, accent: knockout ? undefined : arena.accent, ...(arena.status ? { status: arena.status } : {}) };
-  }
-  if (!attack && arena) return statusMomentVfx(arena);
-  // A status that helps (or one landing on the striker) leaves the exchange's own look and plays on its fighter.
-  const gained = attack && arena?.status ? { status: arena.status } : {};
+  if (!attack && arena && arena.kind !== "ended") return statusMomentVfx(arena);
   if (attack) {
     const damage = Number(attack.damage);
     const blocked = damage <= 0;
@@ -54,9 +46,10 @@ export function vfxFor(events: { type: string; [key: string]: unknown }[], game:
     const attacker = side(attack.attacker); const defender = side(attack.defender);
     const kinds: Partial<Record<"human" | "computer", VfxKind>> = { [attacker]: "attack", [defender]: knockout ? "ko" : blocked ? "block" : "hit" };
     return {
-      ...kinds, ...gained, impact: impactOf(attack, defender, Boolean(knockout)), screen: blocked ? undefined : "impact", cue: knockout ? "K.O.!" : blocked ? "BLOCK!" : word, cueScale: knockout ? 1.7 : blocked ? 1.1 : tier.scale,
+      ...kinds, impact: impactOf(attack, defender, Boolean(knockout)), screen: blocked ? undefined : "impact", cue: knockout ? "K.O.!" : blocked ? "BLOCK!" : word, cueScale: knockout ? 1.7 : blocked ? 1.1 : tier.scale,
       tone: blocked ? "block" : "damage",
       announcement: knockout ? "The field test has reached a conclusive impact." : blocked ? "Defense filed. The hit has been redirected to the paperwork." : `${damage} damage certified.`,
+      ...(!knockout && arena && statusTakesOverAttack(arena, defender) ? statusMomentVfx(arena) : {}),
     };
   }
   if (promotion) {
@@ -65,7 +58,7 @@ export function vfxFor(events: { type: string; [key: string]: unknown }[], game:
     return { [who]: "promotion", screen: "scene", cue: who === "human" ? "BELT UP!" : "RANK SHIFT!", tone: "promotion", announcement: `${previous} to ${promotion.belt}. Certification approved.`, promotion: { side: who, belt: String(promotion.belt), previous } };
   }
   if (events.some((event) => event.type === "scene-change")) return { screen: "scene", cue: "SCENE CHANGE", tone: "summary", announcement: `Scene changed to ${game.currentLocation?.name ?? "the next location"}.` };
-  return null;
+  return arena ? statusMomentVfx(arena) : null;
 }
 
 

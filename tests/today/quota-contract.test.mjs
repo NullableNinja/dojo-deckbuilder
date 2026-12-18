@@ -4,7 +4,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import board from "../../content/job-board.json" with { type: "json" };
-import { contractById, contractSetup, dayBoard, shiftDay, TIERS } from "../../app/today/job-board.ts";
+import { contractById, dayBoard, shiftDay, TIERS } from "../../app/today/job-board.ts";
+import { contractSetup } from "../../app/today/job-bout.ts";
 import { DAILY_TABLE } from "../../app/today/daily-bout.ts";
 import { contractHouseRules, dailyFormat, dailyTableFor, isQuotaContract, quotaWeekday, weekdayOf, weekOf } from "../../app/today/quota-contract.ts";
 import { loadSecondPrintingGameData } from "../../engine/rules-loader.mjs";

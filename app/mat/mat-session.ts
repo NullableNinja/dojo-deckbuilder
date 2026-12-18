@@ -9,10 +9,11 @@ import type { FriendMeta } from "../play/friend-duel.ts";
 /** A launch can fix the seed, table and difficulty (the Daily Bout, puzzles, Case Files); otherwise the player's settings apply. */
 export type MatLaunch = {
   mode?: SessionMode; fighterId: string; opponentId: string; team?: string[]; opponentTeam?: string[]; seed?: number; table?: TableOptions; difficulty?: string;
-  event?: SessionSetup["event"]; restore?: SavedSession; viewSeat?: number; friends?: FriendMeta; bossProfiles?: string[]; bossStages?: SessionSetup["bossStages"];
+  event?: SessionSetup["event"]; restore?: SavedSession; resultOnly?: true; viewSeat?: number; friends?: FriendMeta; bossProfiles?: string[]; bossStages?: SessionSetup["bossStages"];
   encounters?: SessionSetup["encounters"]; bossRevision?: SessionSetup["bossRevision"]; position?: SessionSetup["position"]; opponents?: string[]; characterCards?: SessionSetup["characterCards"];
   /** Auto battle for this bout: offered (the default against the computer), hidden (`offer: false`), or started on Auto. */
   auto?: AutoLaunch;
+  hotseatExpectedId?: string | null;
 };
 
 /** The player's settings a launch falls back on, and whose remembered Auto style a bout launched on Auto plays. */

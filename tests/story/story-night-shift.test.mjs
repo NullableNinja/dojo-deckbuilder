@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { demoEnv } from "../helpers/story-fixtures.mjs";
 import { emptySaga, parseSaga } from "../../engine/story/saga.mjs";
 import { fileNight, nightRota, nightShiftFor, nightsOf } from "../../engine/story/night-shift.mjs";
-import { finishRun, playChapter, reconcileSaga, runState, sagaProgress, startNight, startRun } from "../../app/story/story-store.ts";
+import { finishRun, playChapter, readSaga, reconcileSaga, runState, sagaProgress, startNight, startRun, unfinishedNights, withActions, withBoutOut } from "../../app/story/story-store.ts";
 import { autoAction, simBout } from "../../engine/story/sim.mjs";
 import { step } from "../../engine/story/chapter-run.mjs";
 
@@ -100,4 +100,46 @@ test("leaving a Night Shift for the arc keeps the night parked: working it again
   assert.equal(back.parkedRun.chapterId, "parry-1", "and the arc run is parked again");
   const other = playChapter(ENV, saga, "arc-parry", "parry-2", 7);
   assert.deepEqual(startNight(ENV, other, "2026-12-13").run, night, "a new arc run does not drop the night either");
+});
+
+test("playing a past shift preserves a different unfinished night and the chapter across a reload", () => {
+  const sunday = "2026-12-13";
+  const saturday = "2026-12-12";
+  const arc = startRun(ENV, emptySaga(ENV.pkg), "arc-parry", "parry-1", 21).run;
+  const active = startNight(ENV, { ...emptySaga(ENV.pkg), run: arc }, sunday);
+  const sundayRun = oneStepOn(active.run);
+  const working = { ...active, run: sundayRun };
+  const resumedArc = playChapter(ENV, working, "arc-parry", "parry-1", 99);
+  for (const before of [working, resumedArc]) {
+    const switched = startNight(ENV, before, saturday);
+    const saturdayRun = oneStepOn(switched.run);
+    const saved = { ...switched, run: saturdayRun };
+    const reloaded = readSaga({ getItem: () => JSON.stringify(saved) });
+    assert.deepEqual(unfinishedNights(reloaded)[sunday], sundayRun);
+    const back = startNight(ENV, reloaded, sunday);
+    assert.deepEqual(back.run, sundayRun);
+    assert.deepEqual(back.parkedRun, arc);
+    assert.deepEqual(startNight(ENV, back, saturday).run, saturdayRun);
+  }
+});
+
+test("a manually played bout stays addressable when its night is parked and reloaded", () => {
+  const day = "2026-12-13";
+  let saga = startRun(ENV, emptySaga(ENV.pkg), "arc-parry", "parry-1", 21);
+  saga = startNight(ENV, saga, day);
+  let state = runState(ENV, saga.run);
+  for (let turn = 0; turn < 100 && state.status === "active" && state.queue[0]?.kind !== "bout"; turn++) {
+    const action = autoAction(ENV, state);
+    state = step(ENV, state, action).state;
+    saga = withActions(saga, [...saga.run.actions, action], state);
+  }
+  assert.equal(state.queue[0]?.kind, "bout");
+  saga = withBoutOut(saga, "hand");
+  const bout = saga.run.bout;
+  const chapter = playChapter(ENV, saga, "arc-parry", "parry-1", 99);
+  const parked = startNight(ENV, chapter, "2026-12-12");
+  for (const save of [chapter, parked]) {
+    const reloaded = readSaga({ getItem: () => JSON.stringify(save) });
+    assert.deepEqual(startNight(ENV, reloaded, day).run.bout, bout);
+  }
 });

@@ -55,7 +55,7 @@ test("the menu (plan §3): Play holds four, Today one, Collect six, Learn the ex
   assert.deepEqual(ids("play"), ["playtest", "campaigns", "fieldtest", "duel"], "Play: 6 -> 4");
   assert.deepEqual(ids("today"), ["today"], "Today: 3 -> 1");
   assert.deepEqual(ids("collect"), ["cards", "collection", "wardrobe", "forge", "personnel", "replay"]);
-  assert.deepEqual(ids("learn").slice(0, 5), ["fundamentals", "kata", "quickstart", "rules", "manual"]);
+  assert.deepEqual(ids("learn").slice(0, 6), ["learn", "fundamentals", "kata", "quickstart", "rules", "manual"]);
   assert.equal(pageLabel("today"), "Today", "Today's header names it, not Home");
 });
 

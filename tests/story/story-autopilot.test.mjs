@@ -27,15 +27,16 @@ test("the control is mounted by the dock for every decision, never by the dice, 
 });
 
 test("modes are three native radio buttons in one labelled group, the saved mode checked, and the line says what it does", () => {
-  const render = (mode, running) => renderToStaticMarkup(createElement(Autopilot, { mode, running, onChange: () => {}, onHold: () => {} }));
+  const render = (mode, running, waitsFor) => renderToStaticMarkup(createElement(Autopilot, { mode, running, waitsFor, onChange: () => {}, onHold: () => {} }));
   const html = render("roll", false);
   assert.match(html, /^<fieldset[^>]*><legend>Autopilot<\/legend>/);
   assert.equal(html.match(/type="radio"/g)?.length, 3);
   assert.equal(html.match(/checked=""/g)?.length, 1);
   assert.match(html, /checked="" value="roll"/);
-  assert.match(html, /Waits for you at anything that matters\./);
-  assert.match(render("steer", true), /class="saga-autopilot is-running"[\s\S]*Rolling and choosing the path until something matters\./);
-  assert.match(render("off", false), /You roll and choose every move\./);
+  assert.match(html, /You’re in control.*Waiting for your next decision\./);
+  assert.match(render("roll", false, "Choose a die to keep."), /You’re in control.*Choose a die to keep\./);
+  assert.match(render("steer", true), /class="saga-autopilot is-running"[\s\S]*Autopilot is in control.*Rolling and choosing a landing\. You choose at crossroads\./);
+  assert.match(render("off", false), /You’re in control.*Roll and choose each move\./);
 });
 
 test("modes are 44px, and a tap does not hold the run it just started", () => {
@@ -48,7 +49,7 @@ test("modes are 44px, and a tap does not hold the run it just started", () => {
 test("UX-14: the Autopilot says Off / Auto-roll / Auto-path with a visible cue, and the dice say Roll dice", () => {
   const pilot = readFileSync(new URL("../../app/story/story-autopilot.tsx", import.meta.url), "utf8");
   assert.match(pilot, /\{ mode: "off", label: "Off" \}, \{ mode: "roll", label: "Auto-roll" \}, \{ mode: "steer", label: "Auto-path" \}/);
-  assert.match(pilot, /<p className="saga-autopilot-cue">Auto-path also chooses your route\. Both pause for decisions\.<\/p>/);
+  assert.match(pilot, /<CampaignControlStatus className="saga-autopilot-cue"/);
   assert.match(readFileSync(new URL("../../app/story/story-dice.tsx", import.meta.url), "utf8"), /<\/span>Roll dice\n/);
   const css = readFileSync(new URL("../../app/story/story.css", import.meta.url), "utf8");
   assert.match(css, /> \.saga-dock > \.saga-dice \{ order: -1; \}/, "a phone on its side shows Roll dice first, above the fold");

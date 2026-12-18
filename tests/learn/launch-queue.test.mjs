@@ -10,7 +10,8 @@ globalThis.window = { localStorage: memory, sessionStorage: memory, addEventList
 const { setSaveBackend } = await import("../../app/platform/save-store.ts");
 setSaveBackend("local", () => memory);
 setSaveBackend("visit", () => memory);
-const { peekLaunch, queueLaunch, takeLaunch } = await import("../../app/play/launch-queue.ts");
+const { ENGINE_DUEL_STORAGE_KEY, peekLaunch, queueLaunch, takeLaunch } = await import("../../app/play/launch-queue.ts");
+const { openActivityBout } = await import("../../app/today/event-handoff.ts");
 
 const KEY = "paper-fu:paper-fu-launch-v1";
 const good = { mode: "quick-duel", fighterId: "DDB-CHR-CORE-001", opponentId: "DDB-CHR-CORE-002", seed: 7, table: {}, difficulty: "certified", event: { kind: "daily", day: 3 } };
@@ -20,6 +21,15 @@ test("a well-formed request is handed over once", () => {
   assert.deepEqual(peekLaunch(), good);
   assert.deepEqual(takeLaunch(), good);
   assert.equal(peekLaunch(), null);
+});
+
+test("a finished ordinary bout can reopen its result without a special event", () => {
+  const { event, ...request } = good;
+  const restore = { format: 1, setup: { fighters: [request.fighterId, request.opponentId] }, decisions: [] };
+  queueLaunch({ ...request, restore });
+  assert.deepEqual(takeLaunch(), { ...request, restore });
+  data.set(KEY, JSON.stringify(request));
+  assert.equal(peekLaunch(), null, "an ordinary fresh launch still requires context or a match to restore");
 });
 
 test("an unreadable request is dropped and cleared, so #play and a reload start clean", () => {
@@ -42,4 +52,37 @@ test("a fighter carried in the request itself (The Fundamentals' examiners) is k
   const examiner = { ...good, opponentId: "EXAMINER-1", characterCards: [{ catalogId: "EXAMINER-1", cardType: "Character" }] };
   queueLaunch(examiner);
   assert.deepEqual(takeLaunch(), examiner);
+});
+
+test("a campaign saves its handoff only after approval, and the exact bout resumes without a new launch", (t) => {
+  const request = { ...good, event: { kind: "saga", id: "chapter:run:1" } };
+  const saved = { format: 1, setup: { event: { kind: "field-test", id: "run:1" } }, decisions: ["kept"] };
+  const parked = JSON.stringify(saved);
+  data.set(ENGINE_DUEL_STORAGE_KEY, parked);
+  t.after(() => data.delete(ENGINE_DUEL_STORAGE_KEY));
+  window.location = { hash: "#campaigns/story/board" };
+  window.history = { pushState: (_state, _title, hash) => { window.location.hash = hash; } };
+  const calls = [];
+  let approved = false;
+  window.confirm = () => { calls.push("confirm"); return approved; };
+  const beforeOpen = () => { assert.equal(peekLaunch(), null); calls.push("save campaign"); };
+
+  assert.equal(openActivityBout(request, { beforeOpen }), false);
+  assert.deepEqual(calls, ["confirm"]);
+  assert.equal(peekLaunch(), null);
+  assert.equal(window.location.hash, "#campaigns/story/board");
+  assert.equal(data.get(ENGINE_DUEL_STORAGE_KEY), parked);
+
+  approved = true;
+  assert.equal(openActivityBout(request, { beforeOpen }), true);
+  assert.deepEqual(calls, ["confirm", "confirm", "save campaign"]);
+  assert.deepEqual(takeLaunch(), request);
+
+  data.set(ENGINE_DUEL_STORAGE_KEY, JSON.stringify({ ...saved, setup: { event: request.event } }));
+  calls.length = 0;
+  assert.equal(openActivityBout(request, { beforeOpen }), true);
+  assert.deepEqual(calls, ["save campaign"]);
+  assert.equal(peekLaunch(), null);
+  assert.equal(openActivityBout(request, { resumeSaved: false }), true);
+  assert.deepEqual(takeLaunch(), request);
 });

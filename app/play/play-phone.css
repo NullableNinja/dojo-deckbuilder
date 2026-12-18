@@ -18,21 +18,20 @@
   .play-ticket-phone__who { display: grid; gap: 6px; align-content: start; min-width: 0; }
   .play-ticket-phone__name { overflow-wrap: anywhere; font: 400 22px/1 var(--pf-display); text-transform: uppercase; }
   .play-ticket-phone__name.is-team { font-size: 17px; line-height: 1.1; }
-  /* UX-05: the fighter's power is a two-line summary; the 44px "i" beside it opens the whole text in place. */
-  .play-ticket-phone__ability { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: start; gap: 4px; }
+  .play-ticket-phone__ability { display: grid; justify-items: start; gap: 2px; }
   .play-ticket-phone__power { display: -webkit-box; overflow: hidden; color: var(--pf-ink-soft); font-size: 13px; line-height: 1.35; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; }
   .play-ticket-phone__ability.is-open .play-ticket-phone__power { display: block; -webkit-line-clamp: unset; line-clamp: none; }
-  .play-ticket-phone__info { display: grid; place-items: center; width: 44px; height: 44px; margin: -6px -6px 0 0; padding: 0; color: var(--pf-blue); background: none; border: 0; cursor: pointer; }
-  .play-ticket-phone__info span { display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid currentColor; border-radius: 50%; font: 800 14px/1 var(--pf-mono); }
-  :root[data-theme="dark"] .play-ticket-phone__info { color: var(--pf-ink); }
-  .play-ticket-phone__info:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: -3px; }
-  .play-ticket-phone__actions { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 6px; margin-top: 2px; }
+  .play-ticket-phone__info { min-width: 44px; min-height: 44px; padding: 0 4px; color: var(--pf-action-text); background: none; border: 0; font: 750 13px/1.2 var(--pf-label); cursor: pointer; }
+  :root[data-theme="dark"] .play-ticket-phone__info { color: var(--pf-action); }
+  .play-ticket-phone__actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 6px; margin-top: 2px; }
   .play-ticket-phone__rows, .play-ticket-phone__recent { grid-column: 1 / -1; min-width: 0; }
   .play-ticket-phone__rows { display: grid; gap: 8px; }
-  .play-ticket-phone__recent { display: flex; align-items: center; gap: 10px; }
-  .play-ticket-phone__recent ul { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
-  .play-recent { display: block; width: 44px; height: 44px; padding: 0; overflow: hidden; border: 2px solid var(--pf-line-strong); border-radius: 50%; background: var(--pf-surface-dim); }
-  .play-recent img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .play-ticket-phone__recent { display: grid; gap: 6px; }
+  .play-ticket-phone__recent ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .play-recent { display: grid; place-items: center; width: 100%; min-height: 44px; padding: 3px; border: 2px solid var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface-dim); }
+  .play-recent img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; object-position: top; }
+  .play-recent span { font: 650 10px/1.15 var(--pf-sans); overflow-wrap: anywhere; text-align: center; }
+  .play-recent[aria-pressed="true"] { border-color: var(--pf-action); box-shadow: inset 0 0 0 1px var(--pf-action); }
 
   /* Rows that name a choice and open its sheet: label, value, Change. */
   .play-phone-row { min-height: 52px; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label change" "value change"; align-items: center; gap: 2px 10px; width: 100%; margin: 0; padding: 8px 12px; border: 2px solid var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface); text-align: left; }
@@ -44,10 +43,14 @@
   .play-phone-row__change { grid-area: change; color: var(--pf-action-text); font: 700 11px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
   :root[data-theme="dark"] .play-phone-row__change, :root[data-theme="dark"] .play-phone-row__go { color: var(--pf-action); }
   .play-phone-row.is-compact { min-height: 48px; grid-template-areas: "value change"; padding: 6px 10px; }
-  .play-phone-row.is-compact > b { font-size: 14px; }
+  .play-phone-row.is-compact > b { font-size: 13px; white-space: normal; overflow: visible; }
   .play-phone-row__go { grid-area: change; color: var(--pf-action-text); font: 700 22px/1 var(--pf-sans); }
   .play-phone-row.is-static { border-style: dashed; background: none; }
-  .play-phone-roll { display: grid; place-items: center; min-height: 48px; border: 2px solid var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface); }
+  .play-phone-roll { display: grid; align-content: center; justify-items: center; gap: 3px; min-width: 52px; min-height: 48px; padding: 4px; border: 2px solid var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface); }
+  .play-phone-roll > span:last-child { font: 750 10px/1 var(--pf-label); }
+  .play-phone-opponents { display: grid; grid-template-columns: 1fr; grid-template-areas: "label" "value" "extra"; }
+  .play-phone-opponents select { grid-area: value; max-width: 100%; min-height: 44px; border: 0; color: var(--pf-ink); background: var(--pf-surface); font-size: 16px; }
+
 
   /* The dice, drawn small (the five pips of the desk's Random button). */
   .play-phone-die { position: relative; display: block; width: 26px; height: 26px; border: 2px solid var(--pf-ink); border-radius: 5px; background: var(--pf-surface-raised); }
@@ -63,12 +66,20 @@
 
   /* Fight: the one big ember action. Waiting for a team, it is a dashed paper slip that says what is missing. */
   .play-phone-fight { width: 100%; min-height: 60px; margin: 6px 0 8px; font: 400 26px/1 var(--pf-display); letter-spacing: .02em; text-transform: uppercase; }
-  .play-phone-fight.is-waiting { border: 2px dashed var(--pf-ink-soft); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface); font: 700 16px/1.2 var(--pf-sans); text-transform: none; cursor: not-allowed; }
+  .play-phone-fight.is-waiting { border: 2px dashed var(--pf-ink-soft); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface); font: 700 16px/1.2 var(--pf-sans); text-transform: none; cursor: pointer; }
 
   /* More ways to play, and your replays: one row of chips that scrolls sideways inside the page gutter. */
   .play-phone-more { display: grid; gap: 6px; min-width: 0; }
-  .play-phone-more ul { display: flex; gap: 8px; margin: 0; padding: 2px 2px 6px; overflow-x: auto; list-style: none; scrollbar-width: none; }
+  .play-phone-more header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .play-phone-more header .text-link { min-height: 44px; }
+  .play-phone-more__rail { position: relative; min-width: 0; }
+  .play-phone-more:not(.is-list) .play-phone-more__rail::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 18px; pointer-events: none; background: linear-gradient(to left, var(--pf-canvas), transparent); }
+  .play-phone-more ul { display: flex; gap: 8px; margin: 0; padding: 2px 20px 6px 2px; overflow-x: auto; list-style: none; scrollbar-width: none; }
+  .play-phone-more.is-list { margin-top: 16px; }
+  .play-phone-more.is-list ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; padding: 6px 0; }
+
   .play-phone-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 2px solid var(--pf-line-strong); border-radius: 999px; background: var(--pf-surface); font-weight: 700 !important; font-size: 13px !important; white-space: nowrap; }
+  .play-phone-more.is-list .play-phone-chip { justify-content: center; width: 100%; white-space: normal; text-align: center; }
   .play-phone-chip i { padding: 2px 5px; border-radius: 3px; color: var(--pf-ink); background: var(--pf-brass-soft); font: 700 9px/1 var(--pf-label); font-style: normal; text-transform: uppercase; }
 
   /* The sheets: a native modal dialog along the bottom of the screen. */
@@ -99,12 +110,24 @@
 
   /* The fighter sheet: search, a team's places, then a portrait grid with the dice first. */
   .play-fighter-sheet { display: grid; gap: 12px; }
-  .play-phone-search { flex: none; }
+  .play-picker-search { display: grid; gap: 4px; }
+  .play-picker-search__row { display: flex; gap: 6px; }
+  .play-picker-search__row .button { min-height: 44px; }
+  .play-picker-count { margin: 0; color: var(--pf-ink-soft); font-size: 13px; }
+  .play-phone-search { flex: 1; min-width: 0; }
   .play-phone-search input { font-size: 16px; }
+  .play-compare, .play-mystery { justify-self: start; min-height: 44px; }
+
   .play-face-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-  .play-face { position: relative; display: grid; grid-template-rows: 1fr auto; width: 100%; height: 100%; min-height: 96px; padding: 0; overflow: hidden; border: 2px solid var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface); }
+  .play-face { position: relative; display: grid; grid-template-rows: auto 1fr; width: 100%; height: 100%; min-height: 96px; padding: 0; overflow: hidden; border: 2px solid var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface); }
   .play-face img { width: 100%; height: 72px; object-fit: cover; object-position: top; background: var(--pf-surface-dim); }
-  .play-face b { padding: 4px 3px 5px; overflow: hidden; font: 700 11px/1.1 var(--pf-sans); text-overflow: ellipsis; white-space: nowrap; }
+  .play-face b { display: -webkit-box; padding: 4px 3px 5px; overflow: hidden; overflow-wrap: anywhere; font: 700 11px/1.15 var(--pf-sans); -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+  .play-face:disabled { color: var(--pf-ink-soft); opacity: .55; cursor: default; }
+  .play-face-grid.is-comparing { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .play-face-grid.is-comparing .play-face { grid-template-rows: auto auto 1fr; text-align: start; }
+  .play-face__details { display: grid; align-content: start; gap: 4px; padding: 0 6px 8px; color: var(--pf-ink-soft); font: 650 11px/1.2 var(--pf-sans); }
+  .play-face__details small { font-size: 11px; }
+
   .play-face.is-on { border-color: var(--pf-action); box-shadow: 0 0 0 2px var(--pf-action); }
   .play-face__mark { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: var(--pf-on-action); background: var(--pf-action); font: 900 12px/1 var(--pf-sans); }
   :root[data-theme="dark"] .play-face__mark { color: var(--pf-canvas-deep); }
@@ -113,18 +136,29 @@
   .play-face.is-dice b, .play-face.is-more b { white-space: normal; text-align: center; }
   .play-face.is-more span { align-self: end; color: var(--pf-ink-soft); font: 400 24px/1 var(--pf-display); }
   .play-phone-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-  .play-phone-slot { display: grid; place-items: center; min-height: 64px; border: 2px dashed var(--pf-line-strong); border-radius: 4px; color: var(--pf-ink-soft); }
-  .play-phone-slot > span { font: 400 20px/1 var(--pf-display); }
+  .play-phone-slot { display: grid; place-items: center; align-content: start; gap: 4px; min-width: 0; min-height: 64px; padding: 4px; border: 2px dashed var(--pf-line-strong); border-radius: 4px; color: var(--pf-ink-soft); text-align: center; }
   .play-phone-slot small { font: 700 10px/1.2 var(--pf-mono); text-transform: uppercase; }
   .play-phone-slot.is-filled { border-style: solid; border-color: var(--pf-ink); }
-  .play-phone-slot button { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 6px; width: 100%; min-height: 60px; padding: 4px 6px; border: 0; background: none; color: var(--pf-ink); text-align: left; cursor: pointer; }
-  .play-phone-slot button img { width: 40px; height: 52px; object-fit: cover; object-position: top; border-radius: 2px; }
-  .play-phone-slot button small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .play-phone-slot button[aria-current] small { color: var(--pf-action-text); }
-  :root[data-theme="dark"] .play-phone-slot button[aria-current] small { color: var(--pf-action); }
+  .play-phone-slot img { width: 36px; height: 42px; object-fit: cover; object-position: top; border-radius: 2px; }
+  .play-phone-slot b { font: 700 12px/1.15 var(--pf-sans); overflow-wrap: anywhere; }
+  .play-phone-slot__moves { display: flex; flex-wrap: wrap; justify-content: center; width: 100%; gap: 2px; }
+  .play-phone-slot__moves button { min-width: 44px; min-height: 44px; margin: 0; padding: 0; border: 1px solid var(--pf-line-strong); border-radius: 2px; background: var(--pf-surface); color: var(--pf-ink); cursor: pointer; }
+  .play-phone-slot__moves button[aria-disabled="true"] { opacity: .54; cursor: default; }
 
   /* On a phone the ticket replaces the desk's sticky ready bar, and the Top button steps aside. */
   body:has(.play-phone) .back-to-top { display: none; }
 
   @media (min-width: 400px) { .play-ticket-phone { grid-template-columns: 128px minmax(0, 1fr); } .play-face-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+}
+
+@layer components {
+  .play-phone-launch { position: sticky; z-index: 3; bottom: calc(var(--pf-thumb-bar-space, 0px) + 8px); background: var(--pf-canvas); }
+  .play-phone-launch .play-phone-fight { margin: 4px 0; }
+  @media (min-width: 680px) and (max-height: 520px) and (pointer: coarse) {
+    .play-phone { gap: 10px; padding-bottom: 12px; }
+    .play-ticket-phone { grid-template-columns: minmax(72px, 100px) minmax(0, 1fr) minmax(0, 1fr); }
+    .play-ticket-phone__rows { grid-column: 3; grid-row: 1 / span 2; }
+    .play-ticket-phone__recent { grid-column: 1 / span 2; }
+    .play-phone-launch .play-phone-fight { min-height: 48px; }
+  }
 }

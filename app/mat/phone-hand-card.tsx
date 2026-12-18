@@ -7,7 +7,7 @@ import type { EngineCard } from "./clash-engine.ts";
 import { CardPicture, cardKind, isAttackCard, isDefenseCard, isDigitalCard, num, previewSentence, tourCard, type MatCard } from "./mat-parts";
 import { faceModel, faceSpeech, type FaceCard } from "../cards/card-face-model.ts";
 import { useCardProgram } from "../cards/card-programs";
-import { whySentence, type PlayState, type WhyReason } from "./why-chip.ts";
+import { whyChip, whySentence, type PlayState, type WhyReason } from "./why-chip.ts";
 import type { PreviewLine } from "./mat-view.ts";
 import { carePackageCardWords } from "../play/care-package";
 import { CarePackageMark } from "../play/care-package-parts";
@@ -86,6 +86,7 @@ export function PhoneHandCard({ card, index, count, slot, playable, why, answeri
       <CarePackageMark card={card} />
       <RefinedMark card={card} />
       {!badged && action && <span className="pm-card-hint" aria-hidden="true">{action}</span>}
+      {!badged && !playable && !auto && <span className="pm-card-hint is-unavailable" aria-hidden="true">{whyChip(why)}</span>}
       {/* Behind the upright card only an edge shows: the card's name runs down that edge, so a full hand reads at a glance. */}
       {slot.behind && <span className={`pm-card-name is-${slot.behind < 0 ? "left" : "right"}`} aria-hidden="true">{card.name}</span>}
     </button>

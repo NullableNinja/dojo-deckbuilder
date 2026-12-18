@@ -14,6 +14,13 @@ export const CAREER_SCHEMA = 3;
 export const COLLECTION_MIGRATION = 1;
 const QUARTERS = [25, 50, 75];
 
+/** Older saves used the date of any win to track the daily bonus. */
+export const firstWinBonusDay = (streak) => streak.lastFirstWinBonusDay === undefined ? streak.lastWinDay : streak.lastFirstWinBonusDay;
+
+export function streakWithWinDays(current, best, lastWinDay, lastFirstWinBonusDay) {
+  return { current, best, lastWinDay, ...(lastFirstWinBonusDay !== lastWinDay ? { lastFirstWinBonusDay } : {}) };
+}
+
 // ---- Levels -------------------------------------------------------------------------------
 /** Clearance Level for a Merit total. */
 export function levelFor(e, merit) {

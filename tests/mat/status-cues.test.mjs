@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { loadGameData } from "../../engine/rules-loader.mjs";
 import { createSecondPrintingData, SecondPrintingGame, POSITIVE_STATUSES } from "../../engine/game.mjs";
 import { MAT_STATUS_IDS, statusPolarity, statusTakesOverAttack, statusVfx } from "../../app/mat/status-cues.ts";
+import { arenaMomentsIn } from "../../app/mat/arena-moment.ts";
 import { phoneMatSource } from "../helpers/mat-source.mjs";
 
 const read = (path) => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), "utf8"));
@@ -77,12 +78,21 @@ test("a status that helps never takes over an attack's moment; one that hurts th
   assert.equal(statusTakesOverAttack(back, "human"), false);
 });
 
-test("the phone mat plays a status on the fighter who gained it, in both themes and with reduced motion", () => {
+test("desktop and phone use the same fighter props for all status events in the current beat", () => {
   const phone = phoneMatSource();
-  assert.match(phone, /className=\{`pm-status-moment is-\$\{status\.polarity\}`\}/);
-  const css = readFileSync(new URL("../../app/mat/phone-mat.css", import.meta.url), "utf8");
-  assert.match(css, /\.pm-status-moment\.is-positive \{ --pf-status-ink: var\(--pf-brass\); \}/);
-  assert.match(css, /\.pm-status-moment\.is-negative \{ --pf-status-ink: var\(--pf-danger\); \}/);
-  // Its animation runs only when motion is allowed; otherwise it shows as a still mark for the beat.
-  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*:root:not\(\[data-motion="reduced"\]\) \.phone-mat:not\(\.is-still\) \.pm-status-moment/);
+  const table = readFileSync(new URL("../../app/mat/match-table.tsx", import.meta.url), "utf8");
+  for (const surface of [phone, table]) {
+    assert.match(surface, /moment\.player === seat\.id/);
+    assert.match(surface, /arenaCardDecor\(seat\.arena/);
+  }
+  const events = [...landing("Rush Order", 0), { type: "attack" }, ...landing("Crumpled", 1), { type: "arena-effect", kind: "tick", player: 1, effect: "burn", amount: 2 }];
+  const moments = arenaMomentsIn(events, 15);
+  assert.deepEqual(moments.map(({ index, player, kind, effect, amount }) => [index, player, kind, effect, amount]), [
+    [16, 0, "applied", "haste", undefined], [19, 1, "applied", "brittle", undefined], [20, 1, "tick", "burn", 2],
+  ]);
+});
+
+test("spending Denied calls out reduced Focus", () => {
+  const event = { type: "arena-effect", kind: "ended", player: 0, effect: "denied", effectName: "Denied", reason: "denied" };
+  assert.equal(statusVfx([event], side).cue, "FOCUS REDUCED");
 });

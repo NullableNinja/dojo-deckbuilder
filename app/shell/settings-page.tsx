@@ -1,6 +1,7 @@
 "use client";
 
 import { useFaceChoice } from "../cards/card-style";
+import { useMediaQuery } from "../ui/use-media-query";
 import { CareerStamp } from "../career/career-stamp";
 import { SettingChoice, SettingRow, SettingsRows } from "./setting-rows";
 import { ReminderRow } from "./reminder-setting";
@@ -33,7 +34,7 @@ import { careerStore, economy, walletOf } from "../career/career";
 import { CareerRecord } from "../career/career-record";
 import { readPersonalRecord } from "../career/personal-record";
 import { RULE_CHAPTERS } from "../learn/rule-chapters";
-import { navigate, type SiteRoute } from "./routing";
+import { navigate, replaceRoute, type PlaySetting, type SiteRoute } from "./routing";
 import { useCareer } from "../career/use-career";
 import { useCareerSummary } from "../career/career-ui";
 import { WardrobeRow } from "../collection/wardrobe";
@@ -45,10 +46,11 @@ import { AgentHandle, AgentNameForm } from "../platform/agent-name-form";
 import type { AgentIdentity } from "../platform/agent-identity.ts";
 import type { ScreenNameCheck } from "../platform/screen-name.ts";
 import { cloudEnabled } from "../platform/cloud-config";
+import { OfflineSettings } from "./offline-settings";
 
 type Theme = "light" | "dark";
 
-type SettingsPageProps = { /** A transfer code from a #save/<code> link, ready to load. */ saveCode?: string; /** Opened as #save ("Your saves" in the Field Agent menu): start on that tab. */ openSaves?: boolean; /** The tab the address names (#settings/look). */ routeTab?: string;
+type SettingsPageProps = { /** A transfer code from a #save/<code> link, ready to load. */ saveCode?: string; /** Opened as #save ("Your saves" in the Field Agent menu): start on that tab. */ openSaves?: boolean; /** The tab the address names (#settings/look). */ routeTab?: string; routeSetting?: PlaySetting;
   theme: Theme;
   /** What the player picked: a fixed theme, or "system" to follow the device (the default). */
   themeChoice: ThemeChoice;
@@ -88,12 +90,12 @@ function OpenDojoSetting({ onToast }: { onToast: SettingsPageProps["onToast"] })
     if (next === on) return;
     careerStore.setOpenDojo(next);
     onToast(next
-      ? { kind: "note", eyebrow: "Open Dojo", title: "Every card on loan", message: "Matches use the full catalog and earn nothing until you switch back.", duration: 3600 }
-      : { kind: "stamp", eyebrow: "My Collection", title: "Back on the record", message: "Matches pay Merit and Booster Tickets again.", duration: 3600 });
+      ? { kind: "note", eyebrow: "Open Dojo", title: "Every card on loan", message: "Ordinary practice matches earn no Merit or tickets. Special events show their own rules.", duration: 3600 }
+      : { kind: "stamp", eyebrow: "My Collection", title: "Back on the record", message: "Eligible career matches can earn Merit and Booster Tickets again.", duration: 3600 });
   };
   return <section className="settings-section paper-stack" aria-labelledby="open-dojo-title">
-    <div className="settings-section-heading"><div><span className="eyebrow">Collection</span><h2 id="open-dojo-title">My Collection or Open Dojo</h2><p>Open Dojo lends you the full catalog, every fighter and Boss, and pays nothing. Your record is kept either way.</p></div></div>
-    <div className="settings-choice-grid"><SettingChoice label="My Collection" detail="Matches pay Merit and tickets" selected={!on} onClick={() => choose(false)} /><SettingChoice label="Open Dojo" detail="Everything on loan, nothing earned" selected={on} onClick={() => choose(true)} /></div>
+    <div className="settings-section-heading"><div><span className="eyebrow">Collection</span><h2 id="open-dojo-title">My Collection or Open Dojo</h2><p>Open Dojo lends you every fighter, Boss and card. Ordinary practice pays no Merit or tickets. Check special events for their reward rules.</p></div></div>
+    <div className="settings-choice-grid"><SettingChoice label="My Collection" detail="Eligible matches can earn Merit and tickets" selected={!on} onClick={() => choose(false)} /><SettingChoice label="Open Dojo" detail="Full catalog for everyday practice" selected={on} onClick={() => choose(true)} /></div>
   </section>;
 }
 
@@ -101,19 +103,22 @@ const THEME_CHOICE_LABEL: Record<ThemeChoice, string> = { system: "Match this de
 const titleCase = (text: string) => text.replace(/[-_]+/g, " ").replace(/\b\w/g, (letter) => letter.toLocaleUpperCase());
 
 
-export default function SettingsPage({ theme, themeChoice, onThemeChoice, accent, agent, avatar, picture, pictureSrc, signInPhoto, onPictureChange, presentationPreferences, onAccentChange, onRename, onRollName, onAvatarChange, onPresentationPreferencesChange, onToast, saveCode, openSaves, routeTab }: SettingsPageProps) {
+export default function SettingsPage({ theme, themeChoice, onThemeChoice, accent, agent, avatar, picture, pictureSrc, signInPhoto, onPictureChange, presentationPreferences, onAccentChange, onRename, onRollName, onAvatarChange, onPresentationPreferencesChange, onToast, saveCode, openSaves, routeTab, routeSetting }: SettingsPageProps) {
+  const closePlaySetting = () => replaceRoute({ page: "settings", tab: "play" });
   const [savedNotice, setSavedNotice] = useState("Profile loaded from this browser.");
   const handLayout = useHandLayout();
+  const deviceReduced = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const commentary = commentaryEnabled.use();
   // One tab at a time instead of eight sections in a row. Every tab has an address (#settings/look); #save (and a
   // #save/<code> link) is "Your saves". The address wins; with none, the tab is remembered for the visit.
   const [tab, chooseTab] = usePageTab(SETTINGS_TABS, "paper-fu-settings-tab", saveCode || openSaves ? "save" : settingsTabOf(routeTab));
   const selectedAccent = useMemo(() => ACCENT_OPTIONS.find((option) => option.id === accent) ?? ACCENT_OPTIONS[0], [accent]);
 
-  useEffect(() => setSavedNotice("Saved locally · this dojo remembers"), [presentationPreferences]);
+  useEffect(() => setSavedNotice("Saved on this device"), [presentationPreferences]);
 
   const chooseAccent = (next: AccentKey) => {
     onAccentChange(next);
-    setSavedNotice("Accent filed · every page gets the memo");
+    setSavedNotice("Accent saved");
   };
 
   const resetPreferences = () => {
@@ -125,7 +130,7 @@ export default function SettingsPage({ theme, themeChoice, onThemeChoice, accent
       displayFace: DEFAULT_USER_PREFERENCES.displayFace,
     });
     onAccentChange(DEFAULT_USER_PREFERENCES.accent);
-    setSavedNotice("Defaults restored · the clipboard has been politely reset");
+    setSavedNotice("Defaults restored");
     onToast({ kind: "stamp", eyebrow: "Personal settings", title: "Defaults restored", message: "The Department has returned your dojo to Ember standard.", duration: 3200 });
   };
 
@@ -164,7 +169,7 @@ export default function SettingsPage({ theme, themeChoice, onThemeChoice, accent
           <p>{cloudEnabled ? "Saved in this browser. Sign in to keep it on every device." : "Your record stays in this browser. No account. No backend. No committee minutes."}</p>
           <div className="settings-profile-stats settings-record">
         <button type="button" onClick={() => navigate({ page: "rules" })}><strong>{record.certifiedChapters}<small> / {RULE_CHAPTERS.length}</small></strong><span>rule chapters certified</span><i aria-hidden="true">→</i></button>
-        <button type="button" onClick={() => navigate({ page: "cards" })}><strong>{record.binderCards}</strong><span>cards in the Dojo Binder</span><i aria-hidden="true">→</i></button>
+        <button type="button" onClick={() => navigate({ page: "cards", view: "binder" })}><strong>{record.binderCards}</strong><span>{record.binderCards === 1 ? "card" : "cards"} in the Dojo Binder</span><i aria-hidden="true">→</i></button>
         <button type="button" onClick={() => navigate({ page: "search" })}><strong>{record.recentSearches}</strong><span>searches on file</span><i aria-hidden="true">→</i></button>
         {career.state && career.status !== "unavailable" ? <button type="button" onClick={() => navigate({ page: "cards" })}><strong>{economy.levelOf(career.state)}<small> CL · {walletOf(career.state).tickets} tickets</small></strong><span>Clearance Level · {career.state.merit.toLocaleString()} Merit</span><i aria-hidden="true">→</i></button> : <div><strong>OPEN</strong><span>Dojo: the full catalog is on loan</span></div>}
       </div>
@@ -190,35 +195,43 @@ export default function SettingsPage({ theme, themeChoice, onThemeChoice, accent
       </SettingRow>
       <div className="settings-profile-actions"><button type="button" className="button ghost" onClick={resetPreferences}>Restore style defaults</button></div>
     </SettingsRows>}
-    {tab === "play" && <SettingsRows label="Play">
-      <SettingRow label="Motion" value={presentationPreferences.reducedMotion ? "Quiet technique" : "Full HIYAH!"} eyebrow="Motion protocol">
+    {tab === "play" && <div className="settings-play-groups">
+    <SettingsRows label="Accessibility" heading>
+      <SettingRow label="Motion" value={presentationPreferences.reducedMotion ? "Reduced" : deviceReduced ? "Reduced by device" : "Follows device"} eyebrow="Motion protocol" addressed={routeSetting === "motion"} onCloseAddress={closePlaySetting}>
         <section className="settings-section paper-stack" aria-labelledby="motion-title">
         <div className="settings-section-heading"><div><span className="eyebrow">Motion protocol</span><h2 id="motion-title">Control the theatrics</h2><p>Keep the meaning, turn down the spectacle. This setting affects the shared interaction language.</p></div></div>
-        <div className="settings-choice-grid"><SettingChoice label="Full HIYAH!" detail="Shake, burst, and cannon" selected={!presentationPreferences.reducedMotion} onClick={() => onPresentationPreferencesChange({ reducedMotion: false })} /><SettingChoice label="Quiet technique" detail="No motion theatrics" selected={presentationPreferences.reducedMotion} onClick={() => onPresentationPreferencesChange({ reducedMotion: true })} /></div>
+        <div className="settings-choice-grid"><SettingChoice label="Follow device" detail={deviceReduced ? "Your device requests reduced motion" : "Your device allows effects"} selected={!presentationPreferences.reducedMotion} onClick={() => onPresentationPreferencesChange({ reducedMotion: false })} /><SettingChoice label="Reduce motion" detail="Use quieter effects at the dojo" selected={presentationPreferences.reducedMotion} onClick={() => onPresentationPreferencesChange({ reducedMotion: true })} /></div>
       </section>
       </SettingRow>
-      <SettingRow label="Hand layout" value={HAND_LAYOUT_WORDS[handLayout].label} eyebrow="On the mat"><HandLayoutSettings onChosen={(id) => onToast({ kind: "stamp", eyebrow: "On the mat", title: `${HAND_LAYOUT_WORDS[id].label} filed`, message: "Your hand takes this layout on a phone.", duration: 2400 })} /></SettingRow>
-      <SettingRow label="Breakthrough offers" value={comboAtOnce ? "Open at once" : "Quiet chip"} eyebrow="Learned Combos"><ComboOfferSettings /></SettingRow>
-      {career.status === "career" && career.state && <SettingRow label="My Collection or Open Dojo" value={career.state.openDojo ? "Open Dojo" : "My Collection"} eyebrow="Collection"><OpenDojoSetting onToast={onToast} /></SettingRow>}
-      <SettingRow label="Sound" value={sound.enabled ? `On · ${Math.round(sound.volume * 100)}%` : "Silent filing"} eyebrow="Sound department"><SoundSettings /></SettingRow><ReminderRow />
-      <SettingRow label="Guided tours" value="Replay a tour" eyebrow="Tours"><GuidedToursSettings /></SettingRow>
-      <SettingRow label="Interface rhythm" value={presentationPreferences.density === "tight" ? "Tight filing" : "Roomy paper"} eyebrow="Interface rhythm">
+      <SettingRow label="Sound and commentary" value={`${sound.enabled ? `${Math.round(sound.volume * 100)}% volume` : "Sound off"} · ${commentary ? "Commentary on" : "Commentary off"}`} eyebrow="Sound department" addressed={routeSetting === "audio"} onCloseAddress={closePlaySetting}><SoundSettings /></SettingRow>
+      <SettingRow label="Interface density and feedback" value={`${presentationPreferences.density === "tight" ? "Compact" : "Roomy"} · ${Number(presentationPreferences.toastDuration) / 1000}s notices`} eyebrow="Interface layout">
       <section className="settings-section paper-stack" aria-labelledby="rhythm-title">
-        <div className="settings-section-heading"><div><span className="eyebrow">Interface rhythm</span><h2 id="rhythm-title">Tune the tempo</h2><p>These preferences travel with your profile so the website keeps the same rhythm wherever you go.</p></div></div>
+        <div className="settings-section-heading"><div><h2 id="rhythm-title">Interface density and feedback</h2><p>These preferences travel with your profile so the website keeps the same rhythm wherever you go.</p></div></div>
         <div className="settings-control-grid">
           <label className="settings-control"><span>Paper density</span><select value={presentationPreferences.density} onChange={(event) => onPresentationPreferencesChange({ density: event.target.value as PresentationPreferences["density"] })}><option value="roomy">Roomy paper</option><option value="tight">Tight filing</option></select><small>How much breathing room the interface keeps between papers.</small></label>
-          <label className="settings-control"><span>Default toast duration</span><select value={presentationPreferences.toastDuration} onChange={(event) => onPresentationPreferencesChange({ toastDuration: event.target.value as PresentationPreferences["toastDuration"] })}><option value="1800">Quick · 1.8 seconds</option><option value="4200">Standard · 4.2 seconds</option><option value="9000">Long · 9 seconds</option></select><small>Hover or focus pauses the timer. Preview notices may use a custom length.</small></label>
+          <label className="settings-control"><span>Notice duration</span><select value={presentationPreferences.toastDuration} onChange={(event) => onPresentationPreferencesChange({ toastDuration: event.target.value as PresentationPreferences["toastDuration"] })}><option value="1800">Quick · 1.8 seconds</option><option value="4200">Standard · 4.2 seconds</option><option value="9000">Long · 9 seconds</option></select><small>Tap a notice to pause or resume it. Hovering or focusing also pauses it.</small></label>
           <label className="settings-control"><span>Impact intensity</span><select value={presentationPreferences.effectIntensity} onChange={(event) => onPresentationPreferencesChange({ effectIntensity: event.target.value as PresentationPreferences["effectIntensity"] })}><option value="quiet">Quiet tap</option><option value="standard">Standard hit</option><option value="high">HIYAH! maximum</option></select><small>Controls the volume of shared interface motion.</small></label>
           <label className="settings-control"><span>Display typeface</span><select value={presentationPreferences.displayFace} onChange={(event) => onPresentationPreferencesChange({ displayFace: event.target.value as PresentationPreferences["displayFace"] })}><option value="classic">Paper-Fu · Lilita One</option><option value="condensed">Condensed · Barlow</option></select><small>Compare the two heading styles across the public website.</small></label>
         </div>
       </section>
       </SettingRow>
-    </SettingsRows>}
+    </SettingsRows>
+    <SettingsRows label="Match controls" heading>
+      <SettingRow label="Hand layout" value={HAND_LAYOUT_WORDS[handLayout].label} eyebrow="On the mat" addressed={routeSetting === "hand-layout"} onCloseAddress={closePlaySetting}><HandLayoutSettings onChosen={(id) => onToast({ kind: "stamp", eyebrow: "On the mat", title: `${HAND_LAYOUT_WORDS[id].label} filed`, message: "Your hand takes this layout on a phone.", duration: 2400 })} /></SettingRow>
+      <SettingRow label="Breakthrough offers" value={comboAtOnce ? "Open at once" : "Quiet chip"} eyebrow="Learned Combos"><ComboOfferSettings /></SettingRow>
+    </SettingsRows>
+    <SettingsRows label="Career and training" heading>
+      {career.status === "career" && career.state && <SettingRow label="My Collection or Open Dojo" value={career.state.openDojo ? "Open Dojo" : "My Collection"} eyebrow="Collection" addressed={routeSetting === "collection"} onCloseAddress={closePlaySetting}><OpenDojoSetting onToast={onToast} /></SettingRow>}
+      <SettingRow label="Guided tours" value="Start or replay a lesson" eyebrow="Tours" addressed={routeSetting === "guided-tours"} onCloseAddress={closePlaySetting}><GuidedToursSettings /></SettingRow>
+      <ReminderRow />
+      <OfflineSettings />
+    </SettingsRows>
+    </div>}
     {tab === "save" && <>
       <ProfileSave onToast={onToast} initialCode={saveCode} />
       <SettingsRows label="Career on file">
         <CareerStamp />
-        <SettingRow label="Dojo Record code" value="Export or import your career" eyebrow="Career on file"><CareerRecord onToast={onToast} /></SettingRow>
+        <SettingRow label="Career-only code" value="Dojo Record, Merit, card stamps and foils" eyebrow="Career on file"><CareerRecord onToast={onToast} /></SettingRow>
       </SettingsRows>
     </>}
     </PageTabs>
@@ -241,11 +254,11 @@ function SoundSettings() {
   const percent = Math.round(sound.volume * 100);
   return <section className="settings-section paper-stack" aria-labelledby="sound-title">
     <div className="settings-section-heading"><div><span className="eyebrow">Sound department</span><h2 id="sound-title">Paper Foley and the press box</h2><p>Every sound in the dojo is made from office supplies: a rubber stamp for a Block, a paper tear for a Hit, a desk bell for each round, a filing drawer for a K.O. Sound is never the only signal; everything you hear is also shown.</p></div></div>
-    <div className="settings-choice-grid"><SettingChoice label="Sound on" detail="Stamps, tears and bells" selected={sound.enabled} onClick={() => { setFoleySettings({ enabled: true }); playFoley("stamp"); }} /><SettingChoice label="Silent filing" detail="No sound at all" selected={!sound.enabled} onClick={() => setFoleySettings({ enabled: false })} /></div>
+    <div className="settings-choice-grid"><SettingChoice label="Sound on" detail="Stamps, tears and bells" selected={sound.enabled} onClick={() => { setFoleySettings({ enabled: true }); playFoley("stamp"); }} /><SettingChoice label="Sound off" detail="No paper sound effects" selected={!sound.enabled} onClick={() => setFoleySettings({ enabled: false })} /></div>
     <div className="settings-control-grid settings-sound-controls">
-      <label className="settings-control"><span>Volume · {percent}%</span><input type="range" min={0} max={100} step={5} value={percent} disabled={!sound.enabled} onChange={(event) => setFoleySettings({ volume: Number(event.target.value) / 100 })} onPointerUp={() => playFoley("tear", 0.9)} onKeyUp={() => playFoley("tick")} /><small>Applies to the whole site and every match.</small></label>
+      <label className="settings-control"><span>Volume · {percent}%</span><input type="range" min={0} max={100} step={5} value={percent} disabled={!sound.enabled} onChange={(event) => setFoleySettings({ volume: Number(event.target.value) / 100 })} /><small>Use the sound samples below to hear this volume.</small></label>
       <div className="settings-control settings-commentary"><span>Ringside Commentary Desk</span><div className="settings-choice-grid"><SettingChoice label="Commentary on" detail="Two announcers call the match" selected={commentary} onClick={() => commentaryEnabled.set(true)} /><SettingChoice label="Commentary off" detail="Just the fight log" selected={!commentary} onClick={() => commentaryEnabled.set(false)} /></div><small>Dale from Filing calls the action and Compliance Officer Prue adds colour. Screen readers hear the play-by-play as it happens.</small></div>
-      <div className="settings-control"><span>Test the props</span><div className="settings-sound-tests">{([["stamp", "Block"], ["tear", "Hit"], ["tear-heavy", "Heavy hit"], ["bell", "Round"], ["register", "Purchase"], ["fanfare", "Belt up"], ["knockout", "K.O."]] as const).map(([id, label]) => <button key={id} type="button" className="button ghost" disabled={!sound.enabled} onClick={() => playFoley(id)}>{label}</button>)}</div><small>Your browser starts sound after your first tap on the page.</small></div>
+      <div className="settings-control"><span>Sound samples</span><div className="settings-sound-tests">{([["stamp", "Block"], ["tear", "Hit"], ["tear-heavy", "Heavy hit"], ["bell", "Round"], ["register", "Purchase"], ["fanfare", "Belt up"], ["knockout", "K.O."]] as const).map(([id, label]) => <button key={id} type="button" className="button ghost" disabled={!sound.enabled} onClick={() => playFoley(id)}>{label}</button>)}</div><small>Your browser starts sound after your first tap on the page.</small></div>
     </div>
   </section>;
 }

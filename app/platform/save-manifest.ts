@@ -90,7 +90,7 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   // Office Memos (app/play/office-memos/memo-store.ts): the house memos saved here and the memo the next friendly plays under.
   ...local("setting", ["paper-fu-office-memos-v1"]),
   ...local("setting", [
-    "paper-fu-theme", "paper-fu-sound-v1", "paper-fu-edition-v1", "ddb-experiments",
+    "paper-fu-theme", "paper-fu-sound-v1", "paper-fu-edition-v1", "ddb-experiments", "paper-fu-library-layout-v1",
     "paper-fu-card-layout-v1", "paper-fu-card-face-v1", "paper-fu-commentary-v1", "paper-fu-field-test-watch", "ddb-field-settings",
     "ddb-vfx-mode", "ddb-selected-game-mode",
   ]),
@@ -133,7 +133,7 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   // code never hands another device this install's tray. The picked card itself lives in the career and travels with it.
   ...local("internal", ["paper-fu-lost-and-found-v1"]),
   // Matches in progress and the Forge's unfinished draft: this player's play, so they move with the account slot.
-  ...local("device", ["ddb-engine-duel", "ddb-field-match", "paper-fu-forge-draft-v2"], { heavy: true, player: true }),
+  ...local("device", ["ddb-engine-duel", "ddb-field-match", "paper-fu-forge-draft-v2", "paper-fu-hotseat-v1"], { heavy: true, player: true }),
   // A bout Auto finished while its player was away (its card waits), and the ledger that files each result once.
   ...local("device", ["auto-finished-v1", "filed-matches-v1"], { heavy: true, player: true }),
   // Redo the Meeting (app/result/redo.ts): the moments the player took over again, listed under Kata Problems. Practice only.
@@ -160,11 +160,11 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   // for now: a local record would change the save round-trip digest (tests/equivalence), a lane of its own.
   ...visit(["cloud-hidden-ghosts-v1"]),
   ...visit([
-    "paper-fu-launch-v1", "ddb-stale-build-retry-at", "ddb-ticket-toast", "fundamentals-file-seen",
-    "paper-fu-quickstart-setup", "paper-fu-quickstart-step", "paper-fu-library-tab", "paper-fu-settings-tab",
+    "paper-fu-launch-v1", "ddb-stale-build-retry-at", "ddb-ticket-toast", "fundamentals-file-seen", "fundamentals-exam-fighter",
+    "paper-fu-quickstart-setup", "paper-fu-quickstart-step", "job-board-fighter", "paper-fu-library-tab", "paper-fu-settings-tab", "paper-fu-save-imported", "paper-fu-today-tab",
     "paper-fu-collection-printing", "paper-fu-collection-tab", "paper-fu-forge-draft",
-    "paper-fu-forge-desk-v2", "paper-fu-collection-filter", "paper-fu-pack-counter-series",
-    "dojo-backstory-chapter", "ddb-dev-service-worker-cleared", "live-bout-view",
+    "paper-fu-forge-desk-v2", "paper-fu-forge-practice-opponent", "paper-fu-collection-filter", "paper-fu-pack-counter-series",
+    "dojo-backstory-chapter", "ddb-dev-service-worker-cleared", "live-bout-view", "paper-fu-reference-match", "paper-fu-hotseat-on-mat-v1",
     // When this visit began, so the "Coffee break?" slip never shows in a profile's first visit (app/platform/support-links.tsx).
     "coffee-visit-start",
     // The Desk drawer the player had open (app/shell/desk.tsx), for the rest of the visit.
@@ -182,7 +182,7 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
     // A level-up a match result owes its ceremony, played once the player leaves the result (app/collection/deferred-ceremony.ts).
     "paper-fu-ceremony-owed-v1", "paper-fu-ceremony-level-v1",
     // The match result the Instant Replay was opened from, for its "‹ Back to the result" (app/result/result-return.ts).
-    "paper-fu-result-return-v1",
+    "paper-fu-result-return-v1", "paper-fu-replay-practice-return-v1",
   ]),
   ...visit(["ddb-reloaded-"], { family: true }),
 ];

@@ -1,0 +1,40 @@
+// The phone's next-action summary. The engine still owns which actions are available and what each one does.
+import type { EngineGame, EnginePending } from "./engine-session.ts";
+import { choicePrompt, choiceTitle, type MatPhase, type PreviewLine } from "./mat-view.ts";
+
+export type PhoneDecision = { owner: string; title: string; detail: string | null; priority: "action" | "reaction" | "wait" };
+type DecisionState = {
+  game: EngineGame;
+  phase: MatPhase;
+  viewer: number;
+  actor: string;
+  ownsDecision: boolean;
+  pending: EnginePending | null;
+  selectedName: string | null;
+  damage: PreviewLine | null;
+};
+
+const TURN: Record<"player-initiate" | "player-yell" | "player-ascend", { title: string; detail: string }> = {
+  "player-initiate": { title: "Prepare your fighter", detail: "Equip a card or proceed to Yell." },
+  "player-yell": { title: "Make your play", detail: "Play an available card or move to Ascend." },
+  "player-ascend": { title: "Upgrade or finish the turn", detail: "Spend Focus in the Market or check your Belt." },
+};
+
+export function phoneDecision({ game, phase, viewer, actor, ownsDecision, pending, selectedName, damage }: DecisionState): PhoneDecision {
+  if (!ownsDecision || phase === "ai-ready") {
+    return { owner: actor, title: "Waiting for the next decision", detail: null, priority: "wait" };
+  }
+  const action = (title: string, detail: string | null, priority: PhoneDecision["priority"] = "action"): PhoneDecision =>
+    ({ owner: "Your move", title, detail, priority });
+  if (pending) {
+    if (pending.kind === "defense") {
+      const title = selectedName ? `Confirm ${selectedName}` : pending.zone ? `Defend the ${pending.zone} attack` : "Defend the incoming attack";
+      const detail = damage ? (damage.amount > 0 ? `Taking the hit costs ${damage.amount} HP.` : "Taking the hit costs no HP.") : "Choose a legal Defense or take the hit.";
+      return action(title, detail, "reaction");
+    }
+    return action(selectedName ? `Confirm ${selectedName}` : choiceTitle(pending), choicePrompt(game, pending, viewer), "reaction");
+  }
+  if (selectedName) return action(`Confirm ${selectedName}`, "Check the preview before playing.");
+  if (phase === "defense-window" || phase === "reversal-window") return action("Answer the opening move", null, "reaction");
+  return action(TURN[phase].title, TURN[phase].detail);
+}

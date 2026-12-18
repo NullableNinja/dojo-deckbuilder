@@ -118,9 +118,9 @@ export function PackCeremonyFooter({ phase, footNote, ticketsLeft, faceDown, can
     <span>{footNote}{ticketsLeft !== null && phase === "summary" && <> · <b className="pack-ceremony-tickets">{ticketsLeft} {ticketsLeft === 1 ? "ticket" : "tickets"} left</b></>}</span>
     <div>
       {phase === "dealt" && faceDown > 0 && <button type="button" className="button ghost" onClick={onRevealAll}>Reveal all</button>}
-      {phase === "summary" && canKeepGoing && <button type="button" className="button primary" onClick={onKeepGoing}>Open another pack <span aria-hidden="true">→</span></button>}
+      {phase === "summary" && canKeepGoing && <button type="button" className="button primary" onClick={onKeepGoing}>Open another for 1 ticket <span aria-hidden="true">→</span></button>}
       {phase === "summary" && <button type="button" className={`button ${canKeepGoing ? "ghost" : "primary"}`} onClick={onDone}>{loan ? "To the mat" : "Done"}</button>}
-      {phase !== "summary" && <button type="button" className="button ghost" onClick={onDone}>{loan ? "Skip" : "Later"}</button>}
+      {phase !== "summary" && <button type="button" className="button ghost" onClick={onDone}>{loan ? "Skip" : ticketsLeft !== null ? "Close · cards saved" : "Close"}</button>}
     </div>
   </footer>;
 }

@@ -41,7 +41,7 @@ export const SWIPE_PLAY = 72;
 export const LONG_PRESS_MS = 480;
 export const SWIPE_BROWSE = 44;
 
-export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspect, auto }: { hand: PhoneHand; why: HandWhy; still: boolean; deck: number; discard: number; riffle?: ReactNode; onInspect: (card: MatCard) => void; auto: { pickId: string | null } | null }) {
+export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspect, onList, auto }: { hand: PhoneHand; onList: () => void; why: HandWhy; still: boolean; deck: number; discard: number; riffle?: ReactNode; onInspect: (card: MatCard) => void; auto: { pickId: string | null } | null }) {
   const { cards, hint, preview, play } = hand;
   // While Auto plays, the hand is only to look at: nothing is playable, a tap reads the card, and the card Auto is
   // about to play stands up out of the fan instead of a card you picked.
@@ -55,10 +55,12 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
   const selected = selectedIndex >= 0 ? cards[selectedIndex] : null;
   // The spotlight's upright card: the picked one, Auto's next play, the one last brought up, else the first playable.
   const [peekId, setPeekId] = useState<string | null>(null);
+  const [handTip, setHandTip] = useState(true);
   const peekIndex = layout !== "spotlight" ? -1 : uprightIndex(cards.map((card) => ({ id: card.instanceId!, playable: enabled(card), junk: card.subtype === "Junk" })), { picked: selectedId, autoPick: auto?.pickId ?? null, peek: peekId });
   const slots = layout === "wide" ? wideSlots(cards.length, width, cardWidth) : layout === "spotlight" ? spotlightSlots(cards.length, peekIndex, width, cardWidth) : fanSlots(cards.length, width, cardWidth);
   const pickAt = (index: number) => {
     if (auto) return;
+    setHandTip(false);
     const card = cards[Math.max(0, Math.min(cards.length - 1, index))];
     if (!card) return;
     // In the spotlight a swipe or an arrow brings a card upright; a tap picks it.
@@ -98,18 +100,23 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
   };
 
   return <section className="pm-hand" data-hand={layout} aria-label="Your hand" style={{ "--pm-card-w": `${cardWidth}px` } as CSSProperties}>
-    <p className="pm-piles" aria-label={`Deck ${deck} cards, discard ${discard} cards`}><span><i aria-hidden="true">▤</i>{deck}{riffle}</span><span><i aria-hidden="true">⌫</i>{discard}</span></p>
+    {handTip && !auto && cards.length > 1 && !selected && <p className="pm-hand-tip">Swipe sideways to browse</p>}
+    <p className="pm-piles" aria-label={`Deck ${deck} cards, discard ${discard} cards`}><span>Deck {deck}{riffle}</span><span>Discard {discard}</span></p>
+    <button type="button" className="pm-hand-list-trigger" aria-haspopup="dialog" onClick={onList}>Hand list</button>
     <ol ref={fanRef} className="pm-fan pf-fan" data-pager-ignore="" aria-label={`Your hand, ${cards.length} card${cards.length === 1 ? "" : "s"}. ${auto ? "Auto is playing it; tap a card to read it." : hand.heading}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onKeyDown={onKey}>
       {cards.map((card, index) => {
         const playable = enabled(card);
         const isSelected = card.instanceId === selectedId;
         return <PhoneHandCard key={card.instanceId} card={card} index={index} count={cards.length} slot={slots[index]} playable={playable} why={why(card.instanceId)} answering={Boolean(hand.answering)} selected={isSelected}
           action={playable ? hint(card) : undefined} preview={playable ? preview(card) : null} auto={auto ? { pick: auto.pickId === card.instanceId } : null}
-          onPress={() => { if (auto) onInspect(card as MatCard); else if (isSelected && playable) play(card); else select(isSelected ? null : card.instanceId!); }} />;
+          onPress={() => { setHandTip(false); if (auto) onInspect(card as MatCard); else if (isSelected && playable) play(card); else select(isSelected ? null : card.instanceId!); }} />;
       })}
     </ol>
-    {selected && <StandingCard key={selected.instanceId} card={selected} playable={enabled(selected)} why={why(selected.instanceId)} action={hint(selected)} preview={enabled(selected) ? preview(selected) : null} answering={Boolean(hand.answering)} still={still}
-      onPlay={() => { buzz(still, [6, 30, 12]); play(selected); }} onBrowse={(step) => pickAt(selectedIndex + step)} onInspect={() => onInspect(selected as MatCard)} onClose={() => select(null)} />}
+    {selected && <StandingCard key={selected.instanceId} card={selected} playable={enabled(selected)} why={why(selected.instanceId)} action={hint(selected)} preview={enabled(selected) ? preview(selected) : null} answering={Boolean(hand.answering)} still={still} position={selectedIndex + 1} total={cards.length}
+      onPlay={() => { buzz(still, [6, 30, 12]); play(selected); }} onBrowse={(step) => pickAt(selectedIndex + step)} onInspect={() => onInspect(selected as MatCard)} onClose={() => {
+        select(null);
+        window.requestAnimationFrame(() => fanRef.current?.querySelectorAll<HTMLButtonElement>(".pm-card")[selectedIndex]?.focus({ preventScroll: true }));
+      }} />}
   </section>;
 }
 
@@ -117,7 +124,7 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
  * The card you picked, stood up and enlarged above the fan so it can be read (the Design Lab's hand treatment).
  * Swipe it up to play it, sideways to flip to the next card, tap it to read every word in the inspector.
  */
-export function StandingCard({ card, playable, why, action, preview, answering, still, onPlay, onBrowse, onInspect, onClose }: { card: EngineCard; playable: boolean; why: WhyReason; action?: string; preview: PreviewLine | null; answering: boolean; still: boolean; onPlay: () => void; onBrowse: (step: 1 | -1) => void; onInspect: () => void; onClose: () => void }) {
+export function StandingCard({ card, playable, why, action, preview, answering, still, position, total, onPlay, onBrowse, onInspect, onClose }: { card: EngineCard; playable: boolean; why: WhyReason; action?: string; preview: PreviewLine | null; answering: boolean; still: boolean; position: number; total: number; onPlay: () => void; onBrowse: (step: 1 | -1) => void; onInspect: () => void; onClose: () => void }) {
   const [drag, setDrag] = useState({ x: 0, y: 0 });
   const [leaving, setLeaving] = useState(false);
   const start = useRef<{ id: number; x: number; y: number } | null>(null);
@@ -156,7 +163,12 @@ export function StandingCard({ card, playable, why, action, preview, answering, 
   const verb = (action ?? (answering ? "answer" : "play")).toLowerCase();
   // Read and Back sit beside the card, never on it, so nothing covers its name, badge or price.
   return <div className={`pm-stand${ready ? " is-ready" : ""}${leaving ? " is-leaving" : ""}${playable ? " is-playable" : ""}${badged ? " is-digital" : ""}`} style={{ "--dx": `${drag.x}px`, "--dy": `${drag.y}px`, "--tilt": `${drag.x / 24}deg` } as CSSProperties}>
-    {preview && <p className={`pm-stand-preview ${previewClass(preview)}`} aria-hidden="true"><i>{PREVIEW_ICON[preview.tone]}</i>{hpText(preview) ?? preview.headline}</p>}
+    {preview && <p className={`pm-stand-preview ${previewClass(preview)}`} aria-hidden="true"><i>{PREVIEW_ICON[preview.tone]}</i><span>{hpText(preview) ?? preview.headline}<small>{preview.detail}</small></span></p>}
+    <div className="pm-stand-browse" role="group" aria-label="Browse hand">
+      <button type="button" onClick={() => onBrowse(-1)} aria-label="Previous card" disabled={position === 1}>‹</button>
+      <span aria-live="polite">{position} of {total}</span>
+      <button type="button" onClick={() => onBrowse(1)} aria-label="Next card" disabled={position === total}>›</button>
+    </div>
     <div className="pm-stand-row">
       <button type="button" className="pm-stand-side pm-stand-read" onClick={onInspect} aria-label={`Read all of ${card.name}`}><span aria-hidden="true">⤢</span>Read</button>
       <button type="button" className={`pm-stand-card pm-card--${cardKind(card)}`} {...tourCard("standing-card", card)} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancel}
@@ -166,7 +178,7 @@ export function StandingCard({ card, playable, why, action, preview, answering, 
         <CarePackageMark card={card} />
         <RefinedMark card={card} />
       </button>
-      <button type="button" className="pm-stand-side pm-stand-close" onClick={onClose} aria-label={`Put ${card.name} back in your hand`}><span aria-hidden="true">×</span>Back</button>
+      <button type="button" className="pm-stand-side pm-stand-close" onClick={onClose} aria-label={`Put ${card.name} back in your hand`}><span aria-hidden="true">×</span>To hand</button>
     </div>
     <p className={`pm-stand-hint${playable ? "" : " is-why"}`} aria-hidden="true">{playable ? <><span className="pm-swipe-arrow">↑</span> Swipe up or tap to {verb}</> : liftedWhy(card, why)}</p>
   </div>;

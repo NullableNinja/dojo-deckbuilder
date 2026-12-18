@@ -34,23 +34,23 @@ export function CareerStamp({ summary = null, onOpen }: { summary?: CareerSummar
   </button>;
 }
 
-/** What the Booster Ticket note says: nothing with no tickets; where to open them; or that they keep (while packs are
- *  still closed, without naming when or where they open: that place arrives with the unlock reveal). */
+/** Where waiting Booster Tickets can be used, including the required Clearance when the counter is sealed. */
 function ticketNoteText(tickets: number, packsAt: number | null) {
   if (tickets <= 0) return null;
   const count = `${tickets} Booster ${tickets === 1 ? "Ticket" : "Tickets"}`;
   return packsAt !== null
-    ? { title: `${count} saved`, detail: "Kept safe for later. Keep playing.", action: null }
+    ? { title: `${count} saved`, detail: `Pack Counter opens at Clearance Level ${packsAt}.`, action: "See requirement" }
     : { title: `${count} waiting`, detail: "Open them at the Pack Counter.", action: ticketActionLabel(null, tickets) };
 }
 
-/** The Booster Ticket note: a link to the Pack Counter while tickets wait (and a plain line while packs are sealed). */
+/** A link to the Pack Counter or its Clearance seal while Booster Tickets wait. */
 export function BoosterTicketNote() {
   const summary = useCareerSummary();
-  const note = ticketNoteText(summary?.tickets ?? 0, summary ? packsLockedAt(careerStore.get()) : null);
+  const packsAt = summary ? packsLockedAt(careerStore.get()) : null;
+  const note = ticketNoteText(summary?.tickets ?? 0, packsAt);
   if (!note) return null;
-  const body = <><span className="ticket-note-punch" aria-hidden="true" /><span className="ticket-note-text"><b>{note.title}</b><small>{note.detail}</small></span>{note.action && <em>{note.action} <i aria-hidden="true">›</i></em>}</>;
-  return note.action
-    ? <button type="button" className="ticket-note" onClick={() => navigate({ page: "collection", tab: "packs" })}>{body}</button>
-    : <p className="ticket-note is-sealed">{body}</p>;
+  return <button type="button" className={packsAt === null ? "ticket-note" : "ticket-note is-sealed"} onClick={() => navigate({ page: "collection", tab: "packs" })}>
+    <span className="ticket-note-punch" aria-hidden="true" /><span className="ticket-note-text"><b>{note.title}</b><small>{note.detail}</small></span>
+    <em>{note.action} <i aria-hidden="true">›</i></em>
+  </button>;
 }

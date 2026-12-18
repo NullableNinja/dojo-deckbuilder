@@ -4,8 +4,8 @@
 export const PLAY_FORMATS = ["quick-duel", "tag-team", "standard-clash", "boss-blitz"] as const;
 export type PlayFormat = (typeof PLAY_FORMATS)[number];
 
-/** Boss Blitz's series tab: Case Files lives there now (#play/boss-blitz/cases, decision M5). */
-export type PlaySeriesTab = "cases";
+/** Boss Blitz tabs that can be opened directly. */
+export type PlaySeriesTab = "cases" | "preview";
 
 const FORMAT_TITLES: Record<PlayFormat, string> = {
   "quick-duel": "Quick Duel",

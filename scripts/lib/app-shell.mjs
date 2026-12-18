@@ -60,7 +60,7 @@ export function withContentSecurityPolicy(html, options) {
  * Every script and style the game page can load: the entry chunk named `entry` and everything it imports, at once or
  * lazily, with their stylesheets. Any other entry of the build is left out. `bundle` is Rollup's.
  */
-export function shellAssets(bundle, entry = "main") {
+export function shellAssets(bundle, entry = "main", includeDeferred = true) {
   const chunks = Object.values(bundle).filter((output) => output.type === "chunk");
   const byFile = new Map(chunks.map((chunk) => [chunk.fileName, chunk]));
   const start = chunks.find((chunk) => chunk.isEntry && chunk.name === entry);
@@ -71,14 +71,19 @@ export function shellAssets(bundle, entry = "main") {
     if (files.has(chunk.fileName)) continue;
     files.add(chunk.fileName);
     for (const css of chunk.viteMetadata?.importedCss ?? []) files.add(css);
-    for (const next of [...chunk.imports, ...chunk.dynamicImports]) if (byFile.has(next)) queue.push(byFile.get(next));
+    const imports = includeDeferred ? [...chunk.imports, ...chunk.dynamicImports] : chunk.imports;
+    for (const next of imports) if (byFile.has(next)) queue.push(byFile.get(next));
   }
   return [...files].filter((name) => /^assets\/[^/]+\.(?:js|css)$/.test(name)).sort();
 }
 
-/** Fill the worker template: a build id (from the file list, so every deploy gets a fresh cache) and the file list. */
-export function fillServiceWorker(template, assets) {
-  const build = createHash("sha256").update(assets.join("\n")).digest("hex").slice(0, 16);
-  if (!template.includes("__SW_BUILD__") || !template.includes("__SW_ASSETS__")) throw new Error("public/sw.js lost its build placeholders.");
-  return template.replace("__SW_BUILD__", build).replace("__SW_ASSETS__", JSON.stringify(assets));
+/** Fill the worker template with the first-paint files and the optional offline groups. */
+export function fillServiceWorker(template, assets, { essential = assets, packs = {}, fileBytes = {} } = {}) {
+  const plan = { assets, essential, packs, fileBytes };
+  const build = createHash("sha256").update(template).update(JSON.stringify(plan)).digest("hex").slice(0, 16);
+  return Object.entries({ BUILD: build, ASSETS: assets, ESSENTIAL: essential, PACKS: packs, FILE_BYTES: fileBytes }).reduce((source, [name, value]) => {
+    const placeholder = `__SW_${name}__`;
+    if (!source.includes(placeholder)) throw new Error(`public/sw.js lost ${placeholder}.`);
+    return source.replace(placeholder, name === "BUILD" ? value : JSON.stringify(value));
+  }, template);
 }

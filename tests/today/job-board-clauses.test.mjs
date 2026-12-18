@@ -18,7 +18,9 @@ setSaveBackend("local", () => memoryStorage());
 
 const { careerStore } = await import("../../app/career/career.ts");
 const { settleContract } = await import("../../app/today/job-settle.ts");
-const { BOARD, boardFor, bonusClauseOf, contractById, isEpilogue, postings, shiftDay, TIERS } = await import("../../app/today/job-board.ts");
+const { BOARD, boardFor, contractById, isEpilogue, shiftDay, TIERS } = await import("../../app/today/job-board.ts");
+const { postings } = await import("../../app/today/job-support.ts");
+const { bonusClauseOf } = await import("../../app/today/job-bout.ts");
 const { BONUS_CLAUSE_PAY, BONUS_CLAUSE_RULE } = await import("../../app/today/job-pay.ts");
 const { completeContract, emptyJobProgress } = await import("../../app/today/job-progress.ts");
 
@@ -126,11 +128,11 @@ test("the drop-in folder keeps its shape: no bonus field in its schema (contract
   assert.deepEqual(Object.keys(schema.properties).sort(), ["$comment", "brief", "client", "id", "opponent", "requires", "tier", "title", "twist"]);
 });
 
-test("phone length: past a day's three, older and finished contracts fold behind one focusable Show N more line", () => {
+test("phone length: separate Job views keep today's list short and expanding earlier filings moves focus", () => {
   const page = readFileSync(new URL("../../app/today/job-board-page.tsx", import.meta.url), "utf8");
   const css = readFileSync(new URL("../../app/today/job-board.css", import.meta.url), "utf8");
-  assert.match(page, /const VISIBLE_ROWS = 3;/);
-  assert.match(page, /className="jobs-fold"[^>]*onClick=\{\(\) => \{ setUnfolded\(true\); setFocusId\(titleIdOf\(folded\[0\]\)\); \}\}/, "unfolding moves focus to the first row it shows");
+  assert.match(page, /label: "Today".*label: "Expiring".*label: "Filed"/);
+  assert.match(page, /setFocusId\(showAll \? "jobs-fold-filings" : titleIdOf\(earlier\)\);/, "unfolding moves focus to the first row it shows");
   assert.match(css, /\.jobs-fold \{[^}]*min-height: 44px;/, "a 44px touch target");
   assert.doesNotMatch(css, /green|#[0-9a-f]{3,6}\b/i, "tokens only, no green");
 });

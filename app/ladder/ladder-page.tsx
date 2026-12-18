@@ -28,19 +28,35 @@ import { OrdersSheet } from "./ladder-orders-ui";
 import { currentWorldFlags } from "../story/world-state.ts";
 import { shortName, TABLE } from "./ladder-fighters";
 import { TimesheetPanel } from "./ladder-timesheet-panel";
-import { RunStartPanel } from "./ladder-run-start";
+import { HiringReturn, RunStartPanel } from "./ladder-run-start";
+import type { LadderVariant } from "./run-starts";
+import { TEMP_CONTRACT_KEY } from "./hiring/temp-contract-record";
+import { readTempContracts } from "./hiring/temp-contract-save";
+import { replaceRoute } from "../shell/routing";
+import { fileDirectedLadderPay } from "./ladder-objective-pay";
 import { RunView } from "./ladder-run-view";
 
-export function FieldTestPage() {
+export function FieldTestPage({ view = "climb" }: { view?: LadderVariant }) {
   const compact = useMediaQuery("(max-width: 860px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape)");
   const title = useRef<HTMLHeadingElement>(null);
   const [saved, setSaved] = useState(readFieldTest);
+  const [hiring, setHiring] = useState(() => readTempContracts().contract);
   const run = saved.run as FieldRun | null;
   // Each save names the run this page shows, so a page that fell behind gets the saved run back instead of writing.
   const save = (next: FieldRun | null) => setSaved(writeFieldTest(next, run));
   // Another tab, or a cloud restore, changed the run: show what is saved now.
-  useEffect(() => watchRecord(FIELD_TEST_KEY, () => setSaved(readFieldTest())), []);
+  useEffect(() => {
+    const committed = readFieldTest().run;
+    if (committed?.directedStops?.length) fileDirectedLadderPay(committed);
+    return watchRecord(FIELD_TEST_KEY, () => setSaved(readFieldTest()));
+  }, []);
+  useEffect(() => {
+    const refreshHiring = () => setHiring(readTempContracts().contract);
+    refreshHiring();
+    return watchRecord(TEMP_CONTRACT_KEY, refreshHiring);
+  }, [view]);
   const chain: AutoContinue = useAutoContinue({ run, best: saved.best, save, table: TABLE, names: shortName, isCurrent: fieldRunIsCurrent });
+  useEffect(() => { if (view !== "climb" && chain.running) chain.stopNow(); }, [view, chain.running, chain.stopNow]);
 
   // A new run takes a copy of the Forge Five (cut-over M7: a Second Printing table plays each as its effect program,
   // app/forge/forge-five.ts).
@@ -49,6 +65,7 @@ export function FieldTestPage() {
   const start = (fighterId: string, patch?: Partial<FieldRun>) => {
     const fresh = freshRun(fighterId);
     save(patch ? { ...fresh, ...patch } : fresh);
+    if (view !== "climb") replaceRoute({ page: "fieldtest" });
     if (compact) requestAnimationFrame(() => {
       window.scrollTo({ top: 0, behavior: "instant" });
       title.current?.focus({ preventScroll: true });
@@ -56,10 +73,11 @@ export function FieldTestPage() {
   };
   // LP-1 (docs/cleanup/plan.md §2.1 #1): on a phone during an active run the hero keeps only its (visually hidden)
   // title, and the Timesheet panel is left out, so the stop's choice lands on screen one.
-  const active = run?.status === "active";
+  const showRun = Boolean(run && view === "climb");
+  const active = showRun && run?.status === "active";
   const heroParts = !(compact && active);
 
-  return <main className={`page-shell shell field-page${active ? " field-page--run" : run ? " field-page--ended" : ""}`} aria-labelledby="field-title">
+  return <main className={`page-shell shell field-page${active ? " field-page--run" : showRun ? " field-page--ended" : ""}`} aria-labelledby="field-title">
     <header className="page-hero">
       <div>
         <span className="eyebrow">Department of Competitive Safety · probation exercise</span>
@@ -69,10 +87,14 @@ export function FieldTestPage() {
       {!compact && <TimesheetPanel best={saved.best} />}
     </header>
 
-    {!run && <RunStartPanel best={saved.best} onStart={start} compact={compact} />}
+    {!showRun && <RunStartPanel best={saved.best} onStart={start} compact={compact} variant={view} hiring={hiring} run={run} />}
     {!run && compact && <details className="field-record-fold"><summary>Timesheet and run records</summary><TimesheetPanel best={saved.best} /></details>}
-    {run && <RunView run={run} best={saved.best} compact={compact} chain={chain} save={save} freshRun={freshRun} />}
-    <OrdersSheet open={chain.sheetOpen} orders={chain.orders} view={chain.view} fighterName={run ? shortName(run.fighterId) : "Your fighter"} handFloor={chain.handFloor} onStart={chain.startWith} onClose={chain.closeSheet} />
+    {showRun && run && <>
+      {hiring && !chain.running && <HiringReturn contract={hiring} />}
+      <RunView run={run} best={saved.best} compact={compact} chain={chain} save={save} freshRun={freshRun} />
+      {!hiring && !chain.running && <HiringReturn contract={null} />}
+    </>}
+    <OrdersSheet open={chain.sheetOpen} orders={chain.orders} view={chain.view} run={run} fighterName={run ? shortName(run.fighterId) : "Your fighter"} handFloor={chain.handFloor} onStart={chain.startWith} onClose={chain.closeSheet} />
   </main>;
 }
 

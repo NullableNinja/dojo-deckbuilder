@@ -12,7 +12,7 @@ import {
   meritRate, meritSplitWords, percentWords, personToAct, readAutoSpeed, readAutoStyle, skipToResult, stepPaced, switchNow, switchesFromControl,
   takeSeatBack, turnSplitOf, writeAutoSpeed, writeAutoStyle,
 } from "../../app/mat/auto-battle-controls.ts";
-import { finishedFacts, finishedSummary } from "../../app/mat/auto-finished.ts";
+import { finishedFacts, finishedSummary } from "../../app/mat/auto-finished-facts.ts";
 
 EngineSession.cardPoolSource = () => null;
 EngineSession.careerSource = () => false;

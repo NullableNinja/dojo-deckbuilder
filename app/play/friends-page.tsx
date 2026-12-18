@@ -4,45 +4,58 @@
 import { matchEdition } from "../result/match-edition";
 import { friendMemo, setFriendMemo, type HouseMemo } from "./office-memos/memo-store";
 import { MemoCard } from "./office-memos/memo-card";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import cardsJson from "../data/cards.json";
 import { artistUrl, fighterIllustrationUrl } from "../cards/card-art";
-import { cleanName, decodeInvite, decodePostcardOutcome, encodeInvite, inviteRetired, friendSetup, newDuelId, INVITE_PREFIX, POSTCARD_PREFIX, type FriendMeta, type Invite, type Orders, type Postcard } from "./friend-duel.ts";
-import { keptMatchOtherThan, type SavedMatch } from "../mat/saved-match.ts";
-import { duelLabel, fileDuel, markInviteSent, removeDuel, useDuelEntries } from "./friend-store.ts";
+import { cleanName, decodeInvite, decodePostcardOutcome, encodeInvite, inviteRetired, friendSetup, newDuelId, INVITE_PREFIX, POSTCARD_PREFIX, type FriendMeta, type Invite, type Orders } from "./friend-duel.ts";
+import { duelEntries, duelHandoffs, duelLabel, fileDuel, markInviteSent, removeDuel, useDuelEntries } from "./friend-store.ts";
 import { RetiredMatchNotice } from "./retired-match-notice";
 import { useRetiredCodes } from "../collection/use-retired-codes.ts";
 import { queueLaunch } from "./launch-queue.ts";
+import { friendLaunch, hotseatRecord } from "./hotseat-save.ts";
 import { newSeed, type SavedSession } from "../mat/engine-session.ts";
-import { navigate, serializeRoute } from "../shell/routing";
+import { navigate, readPastedCode, serializeRoute } from "../shell/routing";
 import { readUserPreferences } from "../platform/user-preferences";
-import rulesData from "../data/rules.json";
+import gameDefinition from "../data/game-definition.json";
 import "./friends.css";
 import "../ui/paste-field.css";
 import { HeroIntro } from "../home/hero-intro";
 import { useMediaQuery } from "../ui/use-media-query";
+import { PhoneSheet } from "./play-phone";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { softFailure } from "../platform/soft-failure.ts";
 
 type Fighter = { catalogId: string; name: string; cardType: string; stats?: Record<string, string | number>; image?: string | null };
 const FIGHTERS = (cardsJson as unknown as { cards: Fighter[] }).cards.filter((card) => card.cardType === "Character").sort((a, b) => a.name.localeCompare(b.name));
 const byId = new Map(FIGHTERS.map((card) => [card.catalogId, card]));
-const RULES_VERSION = (rulesData as { version?: string }).version ?? "rules";
+const RULES_VERSION = gameDefinition.rulesRevision;
 const art = (card: Fighter) => fighterIllustrationUrl(card) ?? artistUrl(card);
 const randomFighter = (not?: string) => { const pool = FIGHTERS.filter((card) => card.catalogId !== not); return pool[Math.floor(Math.random() * pool.length)].catalogId; };
 
 function FighterPicker({ label, value, onChange, idPrefix }: { label: string; value: string; onChange: (id: string) => void; idPrefix: string }) {
   const [query, setQuery] = useState("");
-  const shown = FIGHTERS.filter((card) => card.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+  const [open, setOpen] = useState(false);
+  const compact = useMediaQuery("(max-width: 760px), (max-height: 500px) and (orientation: landscape)");
+  const shown = FIGHTERS.filter((card) => card.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
   const chosen = byId.get(value);
-  return <fieldset className="friend-picker">
-    <legend>{label}: <b>{chosen?.name ?? "choose"}</b></legend>
-    <div className="friend-picker-tools"><input type="search" aria-label={`Find a fighter for ${label}`} placeholder="Find a fighter" value={query} onChange={(event) => setQuery(event.target.value)} /><button type="button" className="button ghost" onClick={() => onChange(randomFighter(value))}>Random</button></div>
+  const pick = (id: string) => { onChange(id); setOpen(false); };
+  const choices = <>
+    <div className="friend-picker-tools"><input type="search" aria-label={`Find a fighter for ${label}`} placeholder="Find a fighter" value={query} onChange={(event) => setQuery(event.target.value)} /><button type="button" className="button ghost" onClick={() => pick(randomFighter(value))}>Random</button></div>
+    {!shown.length && <p role="status">No fighters match your search.</p>}
     <div className="friend-picker-grid" role="radiogroup" aria-label={label}>
-      {shown.map((card) => <button key={card.catalogId} id={`${idPrefix}-${card.catalogId}`} type="button" role="radio" aria-checked={card.catalogId === value} className={card.catalogId === value ? "is-chosen" : ""} onClick={() => onChange(card.catalogId)}>
+      {shown.map((card) => <button key={card.catalogId} id={`${idPrefix}-${card.catalogId}`} type="button" role="radio" aria-checked={card.catalogId === value} className={card.catalogId === value ? "is-chosen" : ""} onClick={() => pick(card.catalogId)}>
         <img src={art(card)} alt="" loading="lazy" decoding="async" /><span>{card.name}</span>
       </button>)}
     </div>
+  </>;
+  return <fieldset className="friend-picker">
+    <legend>{label}</legend>
+    {compact ? <>
+      <button type="button" className="friend-picker-current" aria-haspopup="dialog" onClick={() => { setQuery(""); setOpen(true); }}>
+        {chosen && <img src={art(chosen)} alt="" />}<b>{chosen?.name ?? "Choose a fighter"}</b><span>Change</span>
+      </button>
+      <PhoneSheet title={label} open={open} onClose={() => setOpen(false)}>{choices}</PhoneSheet>
+    </> : choices}
   </fieldset>;
 }
 
@@ -61,9 +74,8 @@ function EscalateChoice({ checked, onChange, name }: { checked: boolean; onChang
   </label>;
 }
 
-function launchFriends(saved: SavedSession, meta: FriendMeta, viewSeat: number) {
-  const [fighterId, opponentId] = saved.setup.fighters;
-  queueLaunch({ mode: "quick-duel", fighterId, opponentId, seed: saved.setup.seed, table: saved.setup.table ?? {}, difficulty: "certified", event: saved.setup.event ?? { kind: meta.kind }, restore: saved, viewSeat, friends: meta });
+function launchFriends(saved: SavedSession, meta: FriendMeta, viewSeat: number, hotseatExpectedId?: string | null) {
+  queueLaunch(friendLaunch({ saved, meta, viewSeat }, hotseatExpectedId));
   navigate({ page: "playtest" });
 }
 
@@ -123,9 +135,10 @@ const linkFor = (code: string) => `${window.location.origin}${window.location.pa
 function PostcardDuels({ duels, retired }: { duels: ReturnType<typeof useDuelEntries>; retired: ReadonlySet<string> }) {
   const [rowStatus, setRowStatus] = useState("");
   if (!duels.length) return null;
-  return <section className="friend-duels" aria-labelledby="duels-title">
-    <h2 id="duels-title">Your postcard duels</h2>
-    <ol>{duels.map((duel) => {
+  const order = { "your-move": 0, invited: 1, "their-move": 2, finished: 3 };
+  const active = duels.filter((duel) => duel.status !== "finished").sort((first, next) => order[first.status] - order[next.status]);
+  const history = duels.filter((duel) => duel.status === "finished");
+  const row = (duel: (typeof duels)[number]) => {
       if (retired.has(duel.code)) return <li key={duel.id}><RetiredMatchNotice action={{ label: "Remove", onClick: () => removeDuel(duel.id), ariaLabel: `Remove the duel ${duel.names[0]} vs ${duel.names[1]}` }} /></li>;
       const title = `${duel.names[0]} vs ${duel.names[1]}`;
       return <li key={duel.id}><button type="button" id={duelRowId(duel.id)} onClick={() => navigate({ page: "duel", code: duel.code })}>
@@ -133,11 +146,30 @@ function PostcardDuels({ duels, retired }: { duels: ReturnType<typeof useDuelEnt
         <b>{title}</b>
         <small>{duel.fighters.map((id) => byId.get(id)?.name ?? "?").join(" vs ")} · {new Date(duel.updatedAt).toLocaleDateString()}</small>
       </button>
+      <details className="friend-duel-history">
+        <summary>Handoff history</summary>
+        <ol>{duelHandoffs(duel).map((step, index) => <li key={`${step.at}-${index}`}>
+          <time dateTime={step.at}>{new Date(step.at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</time>
+          <span>{step.status === "invited" ? step.shared ? "Invite link copied or shared" : "Invite drafted"
+            : step.status === "your-move" ? "Postcard received · your move"
+            : step.status === "finished" ? step.shared ? "Result link copied or shared" : "Result ready"
+            : step.shared ? "Move link copied or shared" : "Move ready to send"}</span>
+          {step.moves !== undefined && <small>{step.moves} decisions recorded</small>}
+        </li>)}</ol>
+        <p>{duel.status === "your-move" ? "Open the latest postcard to make your move."
+          : duel.status === "their-move" ? duel.shared ? `Waiting for ${duel.names[1 - duel.mySeat]}’s reply.` : `Open the latest postcard and send it to ${duel.names[1 - duel.mySeat]}.`
+          : duel.status === "finished" ? "The latest postcard contains the result."
+          : duel.draft ? "Send the invite link to start the duel." : "Wait for your friend’s first postcard."}</p>
+      </details>
       {duel.draft && <div className="friend-duel-actions">
         <button type="button" className="button primary" aria-label={`Share invite: ${title}`} onClick={() => handOff(duel.id, shareLink(linkFor(duel.code), inviteText(duel.names[duel.mySeat])), setRowStatus, duelRowId(duel.id))}>Share invite</button>
         <button type="button" className="button" aria-label={`Copy link: ${title}`} onClick={() => handOff(duel.id, copyLink(linkFor(duel.code)), setRowStatus, duelRowId(duel.id))}>Copy link</button>
       </div>}</li>;
-    })}</ol>
+  };
+  return <section className="friend-duels" aria-labelledby="duels-title">
+    <h2 id="duels-title">Your postcard duels</h2>
+    {active.length > 0 && <ol>{active.map(row)}</ol>}
+    {history.length > 0 && <details><summary>Finished duels ({history.length})</summary><ol>{history.map(row)}</ol></details>}
     <p className="friend-duels-status" role="status" aria-live="polite">{rowStatus}</p>
   </section>;
 }
@@ -167,10 +199,13 @@ function Desk({ memo }: { memo: HouseMemo | null }) {
   const [paste, setPaste] = useState("");
   const duels = useDuelEntries();
   const retired = useRetiredCodes(duels.map((duel) => duel.code));
+  const paused = hotseatRecord.read();
   const startHotseat = () => {
+    const older = hotseatRecord.read();
+    if (older && !window.confirm("Start a new friendly and replace the saved Pass and Play match? Cancel to keep it.")) return;
     const id = newDuelId();
     const setup = friendSetup({ seed: newSeed(), fighters: [p1, p2], rulesVersion: RULES_VERSION, id, kind: "hotseat", edition: matchEdition("friend"), escalate: escalateHere, memo });
-    launchFriends({ format: 1, setup, decisions: [] }, { kind: "hotseat", id, names: [cleanName(names[0], "Player 1"), cleanName(names[1], "Player 2")], orders: ["ask", "ask"] }, 0);
+    launchFriends({ format: 1, setup, decisions: [] }, { kind: "hotseat", id, names: [cleanName(names[0], "Player 1"), cleanName(names[1], "Player 2")], orders: ["ask", "ask"] }, 0, older?.meta.id ?? null);
   };
   const createInvite = async () => {
     const body: Invite = { id: newDuelId(), seed: newSeed(), host: mine, hostName: cleanName(myName, "Field Agent"), hostOrders: orders, rulesVersion: RULES_VERSION, edition: matchEdition("friend"), ...(memo ? { memo } : escalateByLink ? { escalate: true as const } : {}) };
@@ -178,52 +213,64 @@ function Desk({ memo }: { memo: HouseMemo | null }) {
     setInvite({ id: body.id, code });
     fileDuel({ id: body.id, names: [body.hostName, "?"], fighters: [mine, ""], mySeat: 0, code, status: "invited", draft: true, winner: null, updatedAt: new Date().toISOString() });
   };
-  const pasted = paste.trim();
-  const pastedCode = pasted.includes("#duel/") ? decodeURIComponent(pasted.split("#duel/")[1] ?? "") : pasted;
-  const pasteOk = pastedCode.startsWith(`${INVITE_PREFIX}.`) || pastedCode.startsWith(`${POSTCARD_PREFIX}.`);
+  const pastedCode = readPastedCode(paste, "duel");
+  const playableCode = pastedCode && (pastedCode.startsWith(`${INVITE_PREFIX}.`) || pastedCode.startsWith(`${POSTCARD_PREFIX}.`)) ? pastedCode : null;
+  const pasteError = Boolean(paste.trim() && !playableCode);
   // Phones show one way to play at a time under three tabs (owner call LP-8): Pass and play, By link, Open an invite.
   const phone = useMediaQuery("(max-width: 760px), (max-height: 500px) and (orientation: landscape)");
   const [way, setWay] = useState<FriendWay>("table");
   const shows = (id: FriendWay) => !phone || way === id;
   return <>
     {phone && <FriendWays value={way} onChange={setWay} />}
+    <PostcardDuels duels={duels} retired={retired} />
     <div className="friend-columns">
       {shows("table") && <section className="friend-panel" aria-labelledby="hotseat-title" {...wayPanel(phone, "table")}>
         <span className="eyebrow">One device</span>
         <h2 id="hotseat-title">Pass and play</h2>
         <p>Two friends, one screen. When it is the other player's move, a cover goes over the mat until they take the device, so nobody sees the other hand.</p>
+        {paused && <div className="friend-resume">
+          <p><b>Saved friendly</b> · {paused.meta.names.join(" vs ")}</p>
+          <button type="button" className="button primary" onClick={() => {
+            const current = hotseatRecord.read();
+            if (current) launchFriends(current.saved, current.meta, current.viewSeat, current.meta.id);
+          }}>Resume Pass and Play</button>
+        </div>}
         <div className="friend-slips">
           <div className="friend-slip"><label className="friend-name">Player 1<input value={names[0]} maxLength={24} onChange={(event) => setNames([event.target.value, names[1]])} /></label><FighterPicker label="Player 1 fights as" value={p1} onChange={setP1} idPrefix="p1" /></div>
           <div className="friend-slip"><label className="friend-name">Player 2<input value={names[1]} maxLength={24} onChange={(event) => setNames([names[0], event.target.value])} /></label><FighterPicker label="Player 2 fights as" value={p2} onChange={setP2} idPrefix="p2" /></div>
         </div>
+        {p1 === p2 && <p className="friend-mirror" role="status">Mirror match · both players picked the same fighter.</p>}
         {!memo && <EscalateChoice checked={escalateHere} onChange={setEscalateHere} name="hotseat-escalate" />}
-        <button type="button" className="bout-fight" onClick={startHotseat}>Start the friendly <span aria-hidden="true">→</span></button>
+        <button type="button" className="bout-fight friend-start" onClick={startHotseat}>Start the friendly <span aria-hidden="true">→</span></button>
       </section>}
 
       {shows("link") && <section className="friend-panel" aria-labelledby="postcard-title" {...wayPanel(phone, "link")}>
         <span className="eyebrow">Any distance · no account</span>
         <h2 id="postcard-title">Postcard duel</h2>
         <p>Play by link, over minutes or days. Send an invite in any chat; after that, each move comes back as a postcard link that holds the whole match.</p>
-        <label className="friend-name">Your name on the postcard<input value={myName} maxLength={24} onChange={(event) => setMyName(event.target.value)} /></label>
-        <FighterPicker label="You fight as" value={mine} onChange={setMine} idPrefix="me" />
-        <OrdersChoice value={orders} onChange={setOrders} name="host-orders" />
-        {!invite && !memo && <EscalateChoice checked={escalateByLink} onChange={setEscalateByLink} name="host-escalate" />}
+        {!invite && <>
+          <label className="friend-name">Your name on the postcard<input value={myName} maxLength={24} onChange={(event) => setMyName(event.target.value)} /></label>
+          <FighterPicker label="You fight as" value={mine} onChange={setMine} idPrefix="me" />
+          <OrdersChoice value={orders} onChange={setOrders} name="host-orders" />
+          {!memo && <EscalateChoice checked={escalateByLink} onChange={setEscalateByLink} name="host-escalate" />}
+        </>}
         {!invite ? <button type="button" className="bout-fight" onClick={createInvite}>Write the invite <span aria-hidden="true">→</span></button>
           : <div className="friend-invite">
-            <p><b>Invite ready.</b> Send it to your friend. When they accept, their first postcard comes back to you.</p>
-            <div className="friend-postcard-actions"><button type="button" className="button primary" onClick={() => handOff(invite.id, shareLink(linkFor(invite.code), inviteText(myName)), setStatus)}>Share invite</button><button type="button" className="button" onClick={() => handOff(invite.id, copyLink(linkFor(invite.code)), setStatus)}>Copy link</button><button type="button" className="button ghost" onClick={() => { setInvite(null); setStatus(""); }}>Write another</button></div>
+            <p><b>Invite ready.</b> {cleanName(myName, "Field Agent")} fights as {byId.get(mine)?.name}. {orders === "auto" ? "Standing orders answer your defenses." : "Your friend sends back each defense decision."}</p>
+            <p>When your friend accepts, their first postcard comes back to you.</p>
+            <div className="friend-postcard-actions"><button type="button" className="button primary" onClick={() => handOff(invite.id, shareLink(linkFor(invite.code), inviteText(myName)), setStatus)}>Share invite</button><button type="button" className="button" onClick={() => handOff(invite.id, copyLink(linkFor(invite.code)), setStatus)}>Copy link</button><button type="button" className="button ghost" onClick={() => { setInvite(null); setStatus(""); }}>Edit and make a new link</button></div>
             <label className="friend-postcard-link"><span>Or copy the link</span><input readOnly value={linkFor(invite.code)} onFocus={(event) => event.currentTarget.select()} onCopy={() => markInviteSent(invite.id)} /></label>
             <p role="status" aria-live="polite">{status}</p>
           </div>}
       </section>}
     </div>
 
-    {shows("open") && <form className="replay-paste" {...wayPanel(phone, "open")} onSubmit={(event) => { event.preventDefault(); if (pasteOk) navigate({ page: "duel", code: pastedCode }); }}>
+    {shows("open") && <form className="replay-paste" {...wayPanel(phone, "open")} onSubmit={(event) => { event.preventDefault(); if (playableCode) navigate({ page: "duel", code: playableCode }); }}>
       <label htmlFor="duel-paste">Open an invite or a postcard</label>
-      <div><input id="duel-paste" value={paste} onChange={(event) => setPaste(event.target.value)} placeholder="Paste a link or a PFI1 / PFP1 code" /><button type="submit" className="button primary" disabled={!pasteOk}>Open</button></div>
+      <div><input id="duel-paste" value={paste} onChange={(event) => setPaste(event.target.value)} placeholder="Paste a link or a PFI1 / PFP1 code" aria-invalid={pasteError || undefined} aria-describedby={pasteError ? "duel-paste-error" : undefined} /><button type="submit" className="button primary" disabled={!playableCode}>Open</button></div>
+      {pasteError && <p id="duel-paste-error" className="paste-field-error" role="status">Paste the full invite link or a code starting with PFI1 or PFP1.</p>}
     </form>}
 
-    <PostcardDuels duels={duels} retired={retired} />
   </>;
 }
 
@@ -243,6 +290,7 @@ function Challenge({ invite, code }: { invite: Invite; code: string }) {
     <span className="eyebrow">A postcard has arrived</span>
     <h2 id="challenge-title">{invite.hostName} challenges you</h2>
     {host && <figure className="friend-host"><img src={art(host)} alt="" /><figcaption>They fight as <b>{host.name}</b></figcaption></figure>}
+    <p>{invite.hostName} {invite.hostOrders === "auto" ? "uses standing orders to answer defenses while away." : "asks for a postcard for each defense."}</p>
     <label className="friend-name">Your name on the postcard<input value={myName} maxLength={24} onChange={(event) => setMyName(event.target.value)} /></label>
     <FighterPicker label="You fight as" value={mine} onChange={setMine} idPrefix="guest" />
     <OrdersChoice value={orders} onChange={setOrders} name="guest-orders" />
@@ -260,25 +308,8 @@ function RetiredPostcard({ code }: { code: string }) {
   return <RetiredMatchNotice action={listed.length ? { label: "Remove", onClick: remove, ariaLabel: "Remove this duel from this device" } : undefined} />;
 }
 
-/** A postcard link would replace the match kept on the mat: ask first. Keeping it resumes that match; the postcard stays
- * on the Friends desk for later. */
-function ReplaceKeptMatch({ kept, onOpen }: { kept: SavedMatch; onOpen: () => void }) {
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { heading.current?.focus(); }, []);
-  return <section className="friend-panel friend-replace" aria-labelledby="replace-title">
-    <span className="eyebrow">A postcard has arrived</span>
-    <h2 id="replace-title" ref={heading} tabIndex={-1}>Replace your match in progress?</h2>
-    <p>Your {kept.label} ({kept.moves} {kept.moves === 1 ? "move" : "moves"} in) is still on the mat. Opening this postcard puts the friendly in its place, and that match is lost. The postcard stays on your Friends desk either way.</p>
-    <div className="friend-replace-actions">
-      <button type="button" className="button primary" onClick={onOpen}>Open the postcard</button>
-      <button type="button" className="button ghost" onClick={() => navigate({ page: "playtest" })}>Keep my match</button>
-    </div>
-  </section>;
-}
-
 export default function FriendsPage({ code }: { code?: string }) {
-  const [state, setState] = useState<{ kind: "invite"; invite: Invite } | { kind: "replace"; card: Postcard; seat: number; kept: SavedMatch } | { kind: "bad" } | { kind: "retired" } | { kind: "loading" } | null>(code ? { kind: "loading" } : null);
-  const duels = useDuelEntries();
+  const [state, setState] = useState<{ kind: "invite"; invite: Invite } | { kind: "older"; latest: string; moves: number | null } | { kind: "bad" } | { kind: "retired" } | { kind: "loading" } | null>(code ? { kind: "loading" } : null);
   useEffect(() => {
     if (!code) { setState(null); return; }
     let live = true;
@@ -288,7 +319,12 @@ export default function FriendsPage({ code }: { code?: string }) {
         const invite = await decodeInvite(code);
         if (!live) return;
         // Your own invite: nothing to accept, go back to the desk.
-        if (invite && duels.some((duel) => duel.id === invite.id && duel.status === "invited" && duel.mySeat === 0)) { navigate({ page: "duel" }); return; }
+        const known = invite && duelEntries().find((duel) => duel.id === invite.id);
+        if (known?.status === "invited" && known.mySeat === 0) { navigate({ page: "duel" }); return; }
+        if (known?.code.startsWith(`${POSTCARD_PREFIX}.`)) {
+          setState({ kind: "older", latest: known.code, moves: known.moves ?? null });
+          return;
+        }
         setState(!invite ? { kind: "bad" } : inviteRetired(invite) ? { kind: "retired" } : { kind: "invite", invite });
         return;
       }
@@ -297,11 +333,17 @@ export default function FriendsPage({ code }: { code?: string }) {
       if (card === "retired") { setState({ kind: "retired" }); return; }
       if (!card) { setState({ kind: "bad" }); return; }
       // The device that sent this card keeps its own seat; anyone else takes the seat it is addressed to.
-      const known = duels.find((duel) => duel.id === card.meta.id);
+      const known = duelEntries().find((duel) => duel.id === card.meta.id);
+      const moves = card.saved.decisions.length;
+      if (known && known.code !== code && known.code.startsWith(`${POSTCARD_PREFIX}.`)) {
+        const previous = known.moves === undefined ? await decodePostcardOutcome(known.code) : null;
+        if (!live) return;
+        const localMoves = known.moves ?? (previous && previous !== "retired" ? previous.saved.decisions.length : 0);
+        if (localMoves > moves) { setState({ kind: "older", latest: known.code, moves: localMoves }); return; }
+      }
       const seat = known && known.status !== "invited" ? known.mySeat : card.to;
-      fileDuel({ id: card.meta.id, names: card.meta.names, fighters: card.saved.setup.fighters as [string, string], mySeat: seat, code, status: seat === card.to ? "your-move" : "their-move", winner: null, updatedAt: new Date().toISOString() });
-      const kept = keptMatchOtherThan(card.meta.id);
-      if (kept) setState({ kind: "replace", card, seat, kept }); else launchFriends(card.saved, card.meta, seat);
+      if (known?.code !== code || known.status !== "finished") fileDuel({ id: card.meta.id, names: card.meta.names, fighters: card.saved.setup.fighters as [string, string], mySeat: seat, code, status: seat === card.to ? "your-move" : "their-move", winner: null, moves, updatedAt: new Date().toISOString() });
+      launchFriends(card.saved, card.meta, seat);
     })();
     return () => { live = false; };
   }, [code]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -310,7 +352,10 @@ export default function FriendsPage({ code }: { code?: string }) {
     <header className="page-hero"><div><span className="eyebrow">Friendly bouts · no payroll, all glory</span><h1 id="friends-title">Fight a friend</h1><HeroIntro>{intro}</HeroIntro></div>{code && <button type="button" className="button ghost" onClick={() => navigate({ page: "duel" })}>Friends desk</button>}</header>
     {state?.kind === "loading" && <p className="replay-quiet">Opening the envelope…</p>}
     {state?.kind === "bad" && <p className="replay-error" role="alert">This postcard can't be opened. The link may be cut short or changed, or come from a different version of the rules.</p>}
-    {state?.kind === "replace" && <ReplaceKeptMatch kept={state.kept} onOpen={() => launchFriends(state.card.saved, state.card.meta, state.seat)} />}
+    {state?.kind === "older" && <section className="friend-panel" aria-labelledby="postcard-older">
+      <h2 id="postcard-older">A newer postcard is on this device</h2>{state.moves !== null && <p>Your latest postcard has {state.moves} recorded decisions.</p>}
+      <button type="button" className="button primary" onClick={() => navigate({ page: "duel", code: state.latest })}>Open the latest postcard</button>
+    </section>}
     {state?.kind === "retired" && <RetiredPostcard code={code!} />}
     {state?.kind === "invite" && <Challenge invite={state.invite} code={code!} />}
     {!code && <MemoDesk />}

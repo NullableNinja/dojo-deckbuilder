@@ -733,3 +733,8 @@ body:has(.universal-card-inspector-backdrop) {
   .card-inspector-card-stage { overflow-y: auto; padding-block: 12px; }
   .card-inspector-card-wrap { width: min(100%, calc((100dvh - 130px) * .66)); }
 }
+
+.card-inspector-jump, .card-inspector-id { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.card-inspector-jump { padding: 6px 12px; }
+.card-inspector-jump .button, .card-inspector-id .button { min-height: 44px; }
+.card-inspector-source, .card-inspector-pages { scroll-margin-top: 52px; }

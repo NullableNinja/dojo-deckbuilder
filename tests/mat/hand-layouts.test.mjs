@@ -64,8 +64,9 @@ test("the hand layout is the player's choice, kept in the user preferences throu
   const setting = source("app/mat/hand-layout-setting.tsx");
   assert.match(setting, /updateUserPreferences\(\{ handLayout: layout \}\)/);
   assert.doesNotMatch(setting, /writeUserPreferences/);
-  // Settings › Play (behind the Field Agent menu, no new Settings button) carries the choice, with a preview each.
-  assert.match(source("app/shell/settings-page.tsx"), /<SettingRow label="Hand layout" value=\{HAND_LAYOUT_WORDS\[handLayout\]\.label\} eyebrow="On the mat"><HandLayoutSettings/);
+  // Play Settings groups the preference with other match controls and has a link to its sheet.
+  const settings = source("app/shell/settings-page.tsx");
+  assert.match(settings, /<SettingsRows label="Match controls" heading>[\s\S]*?<SettingRow label="Hand layout"[^\n]*value=\{HAND_LAYOUT_WORDS\[handLayout\]\.label\}[^\n]*addressed=\{routeSetting === "hand-layout"\}[^\n]*><HandLayoutSettings/);
   assert.match(setting, /<HandLayoutPreview layout=\{id\} \/>/);
   assert.match(setting, /aria-pressed=\{on\}/);
   // The address no longer picks a layout.

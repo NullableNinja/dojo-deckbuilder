@@ -1,23 +1,31 @@
 // The Corporate Ladder's run view (app/ladder/ladder-page.tsx shows it while a run is on or just ended): the floor map,
 // the run's kit and the stage, where the stop's choice, a bout's reel and report, auto-continue and the Run Report
 // take turns. What an auto-battle files is app/ladder/ladder-auto-battle.ts.
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { careerStore, type Payroll } from "../career/career";
 import type { AutoContinue } from "../mat/use-auto-continue";
 import { saveKey } from "../platform/save-manifest.ts";
 import { saveStorage } from "../platform/save-store.ts";
+import { softFailure } from "../platform/soft-failure.ts";
+import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { useAutoBattle } from "./ladder-auto-battle";
 import { useChainAfter } from "./ladder-chain-after";
 import { fightBoutByHand, ladderBoutPaused, resumeLadderBout } from "./ladder-launch";
 import { liveLine, OrdersLog, StopCard, ChainTicker } from "./ladder-orders-ui";
-import { cardName, chooseLane, currentStop, floorsCleared, forkFor, isFight, pettyCash, rerollsLeft, type FieldBest, type FieldRun } from "./ladder-run";
+import { directLadderChoice, cardName, chooseLane, currentStop, floorsCleared, forkFor, isFight, pettyCash, rerollsLeft, type FieldBest, type FieldRun } from "./ladder-run";
 import { CashChip, RouteCards } from "./ladder-stops-ui";
 import { RunKitPanel } from "./run-kit-panel";
 import { BY_ID, portrait, TABLE } from "./ladder-fighters";
 import { FloorMap } from "./ladder-floor-map";
-import { FiledBoutReport, RunReport, type Report } from "./ladder-reports";
+import type { Report } from "./ladder-reports";
+import { LadderObjectiveAwards } from "./ladder-objective-preview";
 import { StopPanel, type BoutControls } from "./ladder-stop-panel";
 import { BoutReel, ChainReel } from "./ladder-reel-slot";
+import { floorCopy } from "./ladder-floor-copy";
+
+const loadReports = () => import("./ladder-reports");
+const FiledBoutReport = lazyWithRetry(() => loadReports().then(({ FiledBoutReport }) => ({ default: FiledBoutReport })));
+const RunReport = lazyWithRetry(() => loadReports().then(({ RunReport }) => ({ default: RunReport })));
 
 const WATCH_KEY = saveKey("paper-fu-field-test-watch");
 const readWatch = () => { try { return saveStorage.getItem(WATCH_KEY) !== "off"; } catch { /* storage blocked or the record unreadable: use the fallback */ return true; } };
@@ -38,7 +46,9 @@ function Kit({ run }: { run: FieldRun }) {
   const forge = run.forge?.specs.length ? [{ term: "Forge Five", text: `Forge Five on this run: ${run.forge.specs.length} (${run.forge.specs.map((spec) => spec.name).join(", ")}), in every bout's Market` }] : [];
   const references = (run.references ?? 0) > 0 ? [{ term: "References", text: `+${run.references} Max HP from fighters who vouched for you` }] : [];
   const cash = [{ term: "Petty Cash", text: <><CashChip amount={pettyCash(run)} /> <small className="field-kit-note">won fights pay it; the half floors' merchants take it</small></> }];
-  return <RunKitPanel kit={run} fighterName={BY_ID.get(run.fighterId)?.name ?? ""} portrait={portrait(run.fighterId)} rerolls={rerollsLeft(run)} rerollText="swap all three finds at a stop for new ones" rows={[...cash, ...forge, ...references]} nameOf={cardName} />;
+  return <><RunKitPanel kit={run} fighterName={BY_ID.get(run.fighterId)?.name ?? ""} portrait={portrait(run.fighterId)} rerolls={rerollsLeft(run)} rerollText="swap all three finds at a stop for new ones" rows={[...cash, ...forge, ...references]} nameOf={cardName} />
+    <details className="field-briefing-compact"><summary>First day rules</summary><p>{floorCopy(0)?.briefing}</p></details>
+  </>;
 }
 
 /** Abandoning takes two presses; moving focus away disarms it. */
@@ -119,13 +129,18 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
     : null;
   const fightYourself = () => fightBoutByHand(run, TABLE(run));
   const { reel, reelPlace, battling, autoError, auto, reelClosed, takeOver } = useAutoBattle({ run, watch, after, save, setReport });
+  // The result UI can load while the player is already watching the bout.
+  const watchingBout = reel !== null;
+  useEffect(() => {
+    if (watchingBout) loadReports().catch((error) => softFailure("ladder-report-preload", error));
+  }, [watchingBout]);
 
   const fork = stop?.kind === "fork" ? forkFor(run) : null;
   const grudgeKey = `${run.id}:${run.stop}`;
   const controls: BoutControls = {
     chain, after, battling, autoError, watch, boutHeading,
     onWatch: (on) => { setWatch(on); writeWatch(on); }, onAuto: auto, onFightYourself: fightYourself,
-    onResume: isFight(stop?.kind) && ladderBoutPaused(run) ? resumeLadderBout : undefined,
+    onResume: isFight(stop?.kind) && ladderBoutPaused(run) ? () => resumeLadderBout(run) : undefined,
     grudgeOpen: grudgeClosed !== grudgeKey, onGrudgeClosed: () => setGrudgeClosed(grudgeKey),
   };
   const halted = chain.stop && chain.stop !== "run-over" && run.status === "active" && !report;
@@ -138,15 +153,20 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
       {/* While a Watch reel plays its bout, the bout's line waits for the reel to finish (no spoiler). */}
       <p className="sr-only" aria-live="polite">{chain.running && !chain.reel ? liveLine(run.orderLog?.at(-1)) : ""}</p>
       {halted && <StopCard reason={chain.stop!} headingRef={chain.stopHeading} onResume={chain.resume} onUnpaid={chain.keepGoingUnpaid} onDismiss={chain.dismiss}>
-        {chain.stop === "fork" && fork ? <RouteCards lanes={fork.lanes} onChoose={(lane) => save(chooseLane(run, lane as "a" | "b"))} label="Pick the route yourself" /> : null}
+        {chain.stop === "fork" && fork ? <RouteCards lanes={fork.lanes} label="Pick the route yourself"
+          resources={{ hp: run.hp, maxHp: run.maxHp, pettyCash: pettyCash(run) }}
+          onChoose={(lane) => save(directLadderChoice(run, chooseLane(run, lane as "a" | "b")))} /> : null}
       </StopCard>}
       {halted && <OrdersLog entries={run.orderLog ?? []} limit={5} label="Last steps on orders" />}
       {chain.failed && <p className="field-auto-error" role="alert">Auto-continue could not finish that step. Nothing more was filed: try again, or take it from here.</p>}
       <ChainReel run={run} chain={chain} />
       {reel && <BoutReel run={run} reel={reel} place={reelPlace} chain={chain} after={after} onClose={reelClosed} onTakeOver={takeOver} />}
       {report && !reel && run.status === "active" && !chain.running && <button type="button" className="button primary field-chain-from-report" onClick={() => { setReport(null); chain.beginWith(run); }}>Auto-continue from here <span aria-hidden="true">⇥</span></button>}
-      {report && !reel && <FiledBoutReport report={report} onContinue={() => setReport(null)} />}
-      {!report && run.status !== "active" && <RunReport compact={compact} run={run} best={best} commendation={commendation} onNew={() => { setCommendation(null); save(null); }} onRunItBack={runItBack} />}
+      {!reel && !chain.running && <LadderObjectiveAwards run={run} />}
+      <Suspense fallback={<p className="mat-loading paper-stack" role="status">Opening the report…</p>}>
+        {report && !reel && <FiledBoutReport report={report} onContinue={() => setReport(null)} />}
+        {!report && run.status !== "active" && <RunReport compact={compact} run={run} best={best} commendation={commendation} onNew={() => { setCommendation(null); save(null); }} onRunItBack={runItBack} />}
+      </Suspense>
       {!report && !reel && !chain.running && run.status === "active" && stop && <StopPanel run={run} stop={stop} compact={compact} save={save} controls={controls} />}
     </section>
     {run.status === "active" && !report && !reel && !chain.running && <AbandonButton onAbandon={() => save(null)} />}

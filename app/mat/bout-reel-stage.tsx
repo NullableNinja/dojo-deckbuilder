@@ -2,15 +2,17 @@
 // Quarterly Review) and the live pop-up that plays a bout handed to Auto (app/mat/live-bout-dock.tsx): each fighter's pose
 // for a beat, the caption that tells it, and one side of the stage (HP bar, paper standee, damage pop, speech balloon).
 // Presentation only: a beat says what happened, this draws it.
-import type { CSSProperties, ReactNode } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 import { resolveSprite, type PoseId } from "./fighter-sprites";
 import { facingProps, type ArtCard } from "../cards/card-art";
 import type { ReelBeat, ReelSideIndex } from "./bout-reel";
+import { arenaCardDecor } from "./arena-card-fx";
+import type { ArenaSeatState } from "./arena-moment";
 
 export { captionFor, posesFor, type ReelSideIndex } from "./bout-reel";
 
 /** A fighter on the stage: the card that draws them, the name the caption uses and their full HP. */
-export type ReelFighter = { card: ArtCard; name: string; maxHp: number };
+export type ReelFighter = { card: ArtCard; name: string; maxHp: number; arena?: ArenaSeatState };
 
 /** The HP bar's band: low at a quarter, mid at a half. */
 const hpShareClass = (share: number) => share <= 0.25 ? "is-low" : share <= 0.5 ? "is-mid" : "";
@@ -30,6 +32,12 @@ export function ReelSide({ which, fighter, pose, beat, impact, hp, beatKey, line
   const strike = beat?.kind === "attack" ? beat : null;
   const attacking = strike?.attacker === which;
   const struck = strike !== null && strike.attacker !== which && impact ? strike : null;
+  const arena = beat?.arena ? beat.arena[which] : fighter.arena;
+  const statusMoment = beat?.kind === "status" && beat.player === which ? beat.moment : null;
+  const statusDecor = arenaCardDecor(arena, statusMoment ? [statusMoment] : [], which === 0 ? "right" : "left");
+  const statusesId = useId();
+  const statuses = arena?.effects.map(({ name, id, stacks }) => `${name ?? id}, ${stacks} ${stacks === 1 ? "stack" : "stacks"}`) ?? [];
+  if (arena?.reimburse) statuses.push("Reimburse");
   const share = Math.max(0, Math.min(1, hp / Math.max(1, fighter.maxHp)));
   // Knocked out without a drawn K.O. pose: the paper standee tips over instead.
   const fallen = pose === "ko-flat" && sprite.pose !== "ko-flat";
@@ -38,12 +46,14 @@ export function ReelSide({ which, fighter, pose, beat, impact, hp, beatKey, line
     struck && !struck.blocked && struck.damage > 0 ? "is-struck" : "", struck?.blocked ? "is-guarding" : "", fallen ? "is-fallen" : "",
   ].filter(Boolean).join(" ");
   return <div className={classes}>
-    <div className="reel-hp" role="img" aria-label={`${fighter.name}: ${hp} of ${fighter.maxHp} HP${hpWord ? `, ${hpWord}` : ""}`}>
+    <div className="reel-hp" role="img" aria-label={`${fighter.name}: ${hp} of ${fighter.maxHp} HP${hpWord ? `, ${hpWord}` : ""}`} aria-describedby={statuses.length ? statusesId : undefined}>
       <b>{fighter.name}</b><span>{hp}/{fighter.maxHp}</span>
       <i style={{ "--hp": share } as CSSProperties} className={hpShareClass(share)} />
     </div>
+    {statuses.length > 0 && <span id={statusesId} className="sr-only">{statuses.join(". ")}.</span>}
     <div className="reel-standee">
       <img src={sprite.url} alt="" draggable={false} {...facingProps(sprite.url)} className={sprite.source === "portrait" ? "is-portrait" : ""} />
+      {statusDecor && <span className={`reel-standee-status fx-compact ${statusDecor.className}`}>{statusDecor.panel}</span>}
       {struck && <span key={beatKey} className={`reel-pop${struck.blocked ? " is-block" : struck.damage >= 7 ? " is-heavy" : ""}`} aria-hidden="true">{struck.blocked ? "Blocked" : struck.damage > 0 ? `−${struck.damage}` : "Miss"}</span>}
       {beat?.kind === "promotion" && beat.player === which && <span key={beatKey} className="reel-pop is-belt" aria-hidden="true">{beat.belt} Belt</span>}
     </div>

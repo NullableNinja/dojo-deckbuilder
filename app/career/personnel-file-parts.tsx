@@ -23,7 +23,7 @@ export function PersonnelFolder({ fighter, slot, record, save, lifted, onOpen }:
     <span className="personnel-folder-sheet" aria-hidden="true"><i className="pf-clip" /><img src={fighterIllustrationUrl(fighter)} alt="" loading="lazy" decoding="async" /></span>
     <span className="personnel-folder-front" aria-hidden="true">
       <span className="personnel-folder-label">File {fighter.catalogId.slice(-3)}<span className="personnel-folder-record"> · {record?.matches ? `${record.wins}–${record.matches - record.wins}` : "no record"}</span></span>
-      <span className="personnel-folder-foot"><SealRow record={record} /><span className={`personnel-folder-chapters${done ? " is-done" : ""}`}>{done ? "Chapters ✓" : `Chapters ${won}/3`}</span></span>
+      <span className="personnel-folder-foot">{record?.matches ? <SealRow record={record} /> : null}<span className={`personnel-folder-chapters${done ? " is-done" : ""}`}>{done ? "Chapters ✓" : won ? `Chapters ${won}/3` : "No chapters filed"}</span></span>
     </span>
   </button>;
 }

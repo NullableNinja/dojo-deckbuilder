@@ -11,6 +11,7 @@ import cardsJson from "../data/cards.json";
 import gameDefinitionJson from "../data/game-definition.json";
 import { clearLaunch, LAUNCH_EVENT, peekLaunch, takeLaunch } from "./launch-queue";
 import { storedDuelToResume } from "../mat/saved-match";
+import { confirmSavedMatchReplacement } from "../today/event-handoff";
 import { OneBoutGate } from "../mat/live-bout-gate";
 import { LIVE_RETURN_EVENT } from "../mat/auto-finished";
 import type { QuickDuelStart } from "../mat/match-table";
@@ -22,6 +23,7 @@ import { useCareer } from "../career/use-career";
 import { FirstMatchOffer } from "../learn/tour/guided-tours";
 import { PlayPhone } from "./play-phone";
 import { useMediaQuery } from "../ui/use-media-query";
+import { BossRunBrief } from "./boss-run-brief";
 import { useModeAccess } from "./mode-gate";
 import { SavedTeams } from "./play-setup-parts";
 import { FighterStep } from "./play-setup-fighter-step";
@@ -29,15 +31,17 @@ import { RulesStep } from "./play-setup-rules-step";
 import { BossSeriesTabs, type BossTab } from "./play-setup-series";
 import { yourLadderBossRules } from "./boss-rules-flag";
 import { usePlaySpecials } from "./play-setup-specials";
+import { CollectionMode } from "./collection-mode";
 import { DEFAULT_SETTINGS, DIFFICULTIES, type HouseSettings, type MotionMode } from "./play-setup-settings";
 import { isPlayFormat } from "./play-formats";
-import { loadExperimentSettings, saveExperimentSettings, visualOn } from "./experiment-settings";
+import { loadExperimentSettings, visualOn } from "./experiment-settings";
 import { withEdition, type Edition } from "./editions";
 import { useMatchEdition } from "../result/match-edition";
 import { editionForMode } from "./edition-policy";
 import { currentForgeFive, withForgeFiveOnMat } from "../forge/forge-five";
 import { withUpgradesOnMat } from "../forge/workshop-table";
 import { currentUpgrades } from "../forge/workshop-store";
+import { leaveHotseatMat, resumeHotseatOnMat } from "./hotseat-save.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
 /**
@@ -98,9 +102,9 @@ function shuffle<T>(items: T[]) {
 function cardFor(id: string) { return byId.get(id); }
 
 /** Boss Blitz's tab an address names: the Cases tab, or the player's own ladder. */
-const playTabOf = (route: SiteRoute): BossTab => route.page === "playtest" && route.tab === "cases" ? "cases" : "ladder";
+const playTabOf = (route: SiteRoute): BossTab => route.page === "playtest" ? route.tab ?? "ladder" : "ladder";
 /** Play's address for a format and Boss Blitz tab (#play/boss-blitz/cases). */
-const playRouteOf = (mode: string, tab: BossTab): SiteRoute => isPlayFormat(mode) ? { page: "playtest", format: mode, ...(mode === "boss-blitz" && tab === "cases" ? { tab } : {}) } : { page: "playtest" };
+const playRouteOf = (mode: string, tab: BossTab): SiteRoute => isPlayFormat(mode) ? { page: "playtest", format: mode, ...(mode === "boss-blitz" && tab !== "ladder" ? { tab } : {}) } : { page: "playtest" };
 
 type SetupProps = { selectedId: string; setSelectedId: (id: string) => void; settings: HouseSettings; setSettings: (settings: HouseSettings) => void; begin: (options?: { fighterId?: string; mode?: GameModeId; team?: string[]; opponents?: number }) => void; mode: GameModeId; setMode: (mode: GameModeId) => void; bossTab: BossTab; setBossTab: (tab: BossTab) => void; goTo: (view: "rules" | "cards" | "quickstart") => void };
 
@@ -126,10 +130,6 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
   const clashMode = mode === "standard-clash";
   const [opponents, setOpponents] = useState(3);
   const tagMode = mode === "tag-team" || bossMode;
-  // Boss Blitz (and so its Cases tab) still closed by Clearance Level: an address that names it opens Quick Duel, on the
-  // phone as on the desk (the step-1 board does the same for a remembered format).
-  const bossClosed = useModeAccess().forPlayCard("boss-blitz")?.open === false;
-  useEffect(() => { if (bossMode && bossClosed) setMode("quick-duel"); }, [bossMode, bossClosed]); // eslint-disable-line react-hooks/exhaustive-deps
   const [team, setTeam] = useState<string[]>([]);
   const chooseCharacter = (id: string) => {
     setSelectedId(id);
@@ -144,27 +144,39 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
     setTeam((current) => current.some((id) => !allowed.has(id)) ? current.filter((id) => allowed.has(id)) : current);
   }, [career]); // eslint-disable-line react-hooks/exhaustive-deps
   const makeStarter = (id: string) => setTeam((current) => [id, ...current.filter((entry) => entry !== id)]);
+  const moveTeamMember = (index: number, step: -1 | 1) => {
+    const next = index + step;
+    if (next < 0 || next >= team.length) return;
+    const roster = [...team];
+    [roster[index], roster[next]] = [roster[next], roster[index]];
+    setTeam(roster);
+    setSelectedId(roster[0]);
+  };
   // Switching to a team format keeps the fighter you had as the team's first pick, rather than starting from nobody.
   const chooseMode = (id: string) => {
     setMode(id as GameModeId);
     if ((id === "tag-team" || id === "boss-blitz") && !tagMode) setTeam((current) => current.length ? current : [selectedId]);
   };
-  const phone = useMediaQuery("(max-width: 760px)");
+  const phone = useMediaQuery("(max-width: 760px), (max-height: 520px) and (pointer: coarse)");
   const isPicked = (id: string) => tagMode ? team.includes(id) : selectedId === id;
   const selectedMode = CANONICAL_GAME_MODES.find((entry) => entry.id === mode) ?? CANONICAL_GAME_MODES[0];
-  const [step, setStep] = useState<1 | 2 | 3>(() => bossMode && bossTab === "cases" ? 2 : 1);
-  // An address that names the Cases tab (#play/boss-blitz/cases, the old #cases) opens Step 2 on it.
-  useEffect(() => { if (bossMode && bossTab === "cases") setStep(2); }, [bossMode, bossTab]);
+  const [step, setStep] = useState<1 | 2 | 3>(() => bossMode && bossTab !== "ladder" ? 2 : 1);
+  // An address naming a Boss Blitz tab opens its panel on the desktop stepper.
+  useEffect(() => { if (bossMode && bossTab !== "ladder") setStep(2); }, [bossMode, bossTab]);
   // The printing this format deals (app/play/edition-policy.ts).
   const sessionMode = mode === "boss-blitz" ? "dojo-drama" : mode;
   const edition = editionForMode(useMatchEdition("play"), sessionMode);
   const roll = tagMode ? randomTeam : randomize;
-  // "R" rolls the dice, unless you are typing or a dialog is open.
+  const bossSeries = bossMode && bossTab !== "ladder";
+  // Shortcut parity with the visible dice, including the phone fighter picker.
   useEffect(() => {
+    if ((!phone && step !== 2) || bossSeries) return;
     const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key.toLowerCase() !== "r" || event.metaKey || event.ctrlKey || event.altKey || event.repeat || step !== 2 || (bossMode && bossTab === "cases")) return;
+      if (event.defaultPrevented || event.key.toLowerCase() !== "r" || event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
       const target = event.target as HTMLElement | null;
-      if (target?.closest("input, textarea, select, [contenteditable='true'], dialog")) return;
+      if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
+      const dialog = target?.closest("dialog");
+      if (dialog && !dialog.querySelector(".play-fighter-sheet")) return;
       event.preventDefault();
       roll();
     };
@@ -174,20 +186,22 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
   const allowed = new Set(roster.map((character) => character.id));
   const activeHouseRuleIds = houseRulesForEdition(settings.houseRuleIds, edition);
   const houseNames = QUICK_DUEL_HOUSE_RULES.filter((rule) => activeHouseRuleIds.includes(rule.id)).map((rule) => rule.name);
-  const resetSettings = () => { setSettings(DEFAULT_SETTINGS); saveExperimentSettings({ modules: [], exclude: [], visuals: [] }); };
-  const formatBrief = clashMode ? <>A free-for-all for {opponents + 1} fighters: you and {opponents} computer opponents, each with one Character and the same starter deck. Attack anyone; they will attack you and each other. Win by being the last fighter standing or by certifying Black Belt.</> : bossMode ? <>Your three-fighter team climbs a Boss ladder: Rival (30 HP), Mini-Boss (45 HP, +1 Attack) and Final Boss (60 HP, +2 Attack, two Attacks once Enraged at 30 HP). Bosses act from a 32-card Arsenal: Techniques fire, Defenses become Boss Guard, Attacks come at your active fighter. Clear a stage for +5 XP and 8 HP. Lose all three fighters and the file closes.{clearedBosses ? ` Bosses are drawn from the ${clearedBosses.size} Boss Profiles cleared in My Collection.` : ""}</> : tagMode ? <>Three fighters each, one on the mat at a time. Tag once during Initiate before equipping; Equipment and injuries stay with each fighter. A knockout sends in your next fighter; lose all three and the file closes. Reach Black Belt to win outright.</> : <>One fighter. One tactical opponent. A complete {starterDeckSize}-card curriculum, persistent Market, Locations, Reversals, Combos, and Belt progression.</>;
+  const resetSettings = () => setSettings({ ...DEFAULT_SETTINGS, guided: settings.guided, motion: settings.motion });
+  const formatBrief = clashMode ? <>A free-for-all for {opponents + 1} fighters: you and {opponents} computer opponents, each with one Character and the same starter deck. Attack anyone; they will attack you and each other. Win by being the last fighter standing or by certifying Black Belt.</> : bossMode ? <>Your three-fighter team climbs a Boss ladder. Bosses reveal Arsenal cards until they attack your active fighter. Techniques resolve immediately and Defenses become Boss Guard. Lose all three fighters and the ladder ends.{clearedBosses ? ` Bosses are drawn from the ${clearedBosses.size} Boss Profiles cleared in My Collection.` : ""}</> : tagMode ? <>Three fighters each, one on the mat at a time. Tag once during Initiate before equipping; Equipment and injuries stay with each fighter. A knockout sends in your next fighter; lose all three and the file closes. Reach Black Belt to win outright.</> : <>One fighter. One tactical opponent. A complete {starterDeckSize}-card curriculum, persistent Market, Locations, Reversals, Combos, and Belt progression.</>;
   const launchLabel = clashMode ? "Open the Free-for-All mat" : tagMode ? (team.length === 3 ? (bossMode ? "Enter the Boss room" : "Open the Tag Team mat") : `Pick ${3 - team.length} more fighter${3 - team.length === 1 ? "" : "s"}`) : "Open the Quick Duel mat";
+  const startLabel = clashMode ? "Enter Free-for-All" : bossMode ? "Enter Boss room" : tagMode ? "Start tag match" : "Start duel";
   const launch = () => clashMode ? begin({ mode: "standard-clash", fighterId: selectedId, opponents }) : tagMode ? begin({ mode: bossMode ? "boss-blitz" : "tag-team", team }) : begin();
   const formats: FormatCard[] = CANONICAL_GAME_MODES.map((entry) => ({ id: entry.id, number: GAME_MODE_META[entry.id as GameModeId]?.number ?? "", title: entry.title, players: entry.players, fighters: entry.fighters, hook: GAME_MODE_META[entry.id as GameModeId]?.hook ?? "", tone: GAME_MODE_META[entry.id as GameModeId]?.tone }));
   const specials = usePlaySpecials();
   const fighterSummary = tagMode ? (team.length ? `${team.map((id) => cardFor(id)?.name ?? "").join(", ")}${team.length < 3 ? ` (${team.length} of 3)` : ""}` : "Pick three") : selected.name;
   // Newcomers never need Step 3: until something changes it reads "Standard rules", and then names only what changed.
   const changed = [
-    !bossMode && settings.difficulty !== "certified" && `${DIFFICULTIES[settings.difficulty].label} opponent`,
     !settings.tempo && "Tempo off", !settings.locations && "Locations off", !settings.balancedMarket && "Random Market",
     ...houseNames, !settings.guided && "Coach off", settings.motion !== "full" && (settings.motion === "reduced" ? "Reduced motion" : "Motion off"),
   ].filter(Boolean) as string[];
-  const settingsSummary = `${changed.length ? `Custom: ${changed.join(" · ")}` : "Standard rules · Coach on"}`;
+  const difficulty = bossMode ? null : DIFFICULTIES[settings.difficulty].label;
+  const desktopChanges = !difficulty || settings.difficulty === "certified" ? changed : [`${difficulty} opponent`, ...changed];
+  const settingsSummary = desktopChanges.length ? `Custom: ${desktopChanges.join(" · ")}` : "Standard rules · Coach on";
   const modeName = plainModeName(mode, selectedMode.title);
   // The printing is never named here: there is only one to deal.
   const readySummary = `${modeName} · ${fighterSummary}`;
@@ -196,36 +210,39 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
   const fighterStep = <FighterStep formatTitle={selectedMode.title} tagMode={tagMode} team={team} selected={selected as never} fighters={filteredCharacters as never} mystery={mystery as never}
     hiddenCount={cleared ? characters.length - roster.length : null} query={query} onQuery={setQuery} onRoll={roll} motion={settings.motion}
     isPicked={isPicked} onPick={chooseCharacter} onStarter={(id) => { makeStarter(id); setSelectedId(id); }} fighterById={(id) => cardFor(id) as never} savedTeams={savedTeams} onNext={() => setStep(3)} />;
+  const opponentCount = clashMode ? { value: opponents, onChange: setOpponents } : null;
   const settingsPanel = <RulesStep mode={mode} sessionMode={sessionMode} edition={edition} fighterId={selected.catalogId} format={selectedMode} about={formatBrief}
     settings={settings} onSettings={setSettings} onReset={resetSettings} onRules={() => goTo("rules")}
-    opponents={clashMode ? { value: opponents, onChange: setOpponents } : null} launchLabel={launchLabel} launchDisabled={tagMode && team.length !== 3} onLaunch={launch} />;
-  const previewOpen = bossMode && bossTab === "preview", casesOpen = previewOpen || (bossMode && bossTab === "cases"); // both bring their own launch
+    opponents={phone ? null : opponentCount} launchLabel={launchLabel} launchDisabled={tagMode && team.length !== 3} onLaunch={launch} />;
+  const previewOpen = bossMode && bossTab === "preview";
   // Phones get one screen: the match as a ticket, each choice a sheet away (app/play/play-phone.tsx). Wider screens keep the desk.
   // Both ask a new player "First match?" once (app/learn/tour/guided-tours.tsx). Boss Blitz's Cases tab replaces the ticket.
   if (phone) {
     const ticket = <PlayPhone formats={formats} mode={mode} onMode={chooseMode} specials={specials}
-      fighters={filteredCharacters as never} roster={roster as never} mysteryCount={mystery.length} selected={selected as never} tagMode={tagMode} team={team} isPicked={isPicked} onPick={chooseCharacter} onRoll={roll} onStarter={makeStarter}
+      fighters={filteredCharacters as never} roster={roster as never} mysteryCount={mystery.length} nextUnlock={mystery[0]?.hint.replace(/^Unlocks at /, "") ?? null} selected={selected as never} tagMode={tagMode} team={team} isPicked={isPicked} onPick={chooseCharacter} onRoll={roll} onMove={moveTeamMember}
       fighterById={(id) => cardFor(id) as never} query={query} onQuery={setQuery} savedTeams={savedTeams} notes={null}
-      rulesChanged={changed} difficulty={bossMode ? null : DIFFICULTIES[settings.difficulty].label}
-      settingsPanel={settingsPanel} launchLabel={launchLabel} disabled={tagMode && team.length !== 3} onLaunch={launch} onReplays={() => navigate({ page: "replay" })} motion={settings.motion} />;
+      matchBrief={bossMode ? <BossRunBrief style="random" /> : undefined}
+      rulesChanged={changed} difficulty={bossMode ? null : settings.difficulty}
+      opponents={opponentCount} settingsPanel={settingsPanel} startLabel={startLabel} disabled={tagMode && team.length !== 3} onLaunch={launch} onReplays={() => navigate({ page: "replay" })} motion={settings.motion} />;
     return <><FirstMatchOffer />{bossMode ? <BossSeriesTabs tab={bossTab} onTab={setBossTab} phone>{ticket}</BossSeriesTabs> : ticket}</>;
   }
   return <main className="playtest-shell playtest-shell--setup shell play-desk play-desk--steps">
     <FirstMatchOffer />
     <header className="play-desk__bar">
       <div className="play-desk__title"><span className="play-label">Play · {characters.length} fighters on file</span><h1>Choose your fight</h1><p className="play-desk__lede">Pick a game, pick a fighter, and go. The rules are already set.</p></div>
+      {!bossSeries && <CollectionMode />}
     </header>
     <SetupStep id="play-step-mode" number={1} title="Pick a game" summary={modeName} open={step === 1} onOpen={() => setStep(1)}>
       <ModeBoard formats={formats} value={mode} onChoose={(id) => { chooseMode(id); setStep(2); }} specials={specials} />
     </SetupStep>
-    <SetupStep id="play-step-fighter" number={2} title={previewOpen ? "Try the new Bosses" : casesOpen ? "Pick a case" : tagMode ? "Pick your team" : "Pick your fighter"} summary={previewOpen ? "Boss preview" : casesOpen ? "Case Files" : fighterSummary} open={step === 2} onOpen={() => setStep(2)}>
+    <SetupStep id="play-step-fighter" number={2} title={previewOpen ? "Try the new Bosses" : bossSeries ? "Pick a case" : tagMode ? "Pick your team" : "Pick your fighter"} summary={previewOpen ? "Boss preview" : bossSeries ? "Case Files" : fighterSummary} open={step === 2} onOpen={() => setStep(2)}>
       {bossMode ? <BossSeriesTabs tab={bossTab} onTab={setBossTab}>{fighterStep}</BossSeriesTabs> : fighterStep}
     </SetupStep>
-    {!casesOpen && <SetupStep id="play-step-settings" number={3} title="Rules & difficulty" optional summary={settingsSummary} open={step === 3} onOpen={() => setStep(3)}>
+    {!bossSeries && <SetupStep id="play-step-settings" number={3} title="Rules & difficulty" optional summary={settingsSummary} open={step === 3} onOpen={() => setStep(3)}>
       <p className="play-step-settings__lede">Optional. Everything is set to the standard rules; change only what you want.</p>
       {settingsPanel}
     </SetupStep>}
-    {!casesOpen && <ReadyBar summary={readySummary} label={launchLabel} short="Fight" disabled={tagMode && team.length !== 3} onLaunch={launch} onReplays={() => navigate({ page: "replay" })} />}
+    {!bossSeries && <ReadyBar summary={readySummary} label={launchLabel} short="Fight" disabled={tagMode && team.length !== 3} onLaunch={launch} onReplays={() => navigate({ page: "replay" })} />}
     <footer className="play-desk__foot"><span>Progress saves on this device.</span><button type="button" className="text-link" onClick={() => goTo("rules")}>Check the rules →</button></footer>
   </main>;
 }
@@ -233,6 +250,7 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
 export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" | "quickstart") => void }) {
   // The edition policy decides the table's printing (app/result/match-edition.ts).
   const edition = useMatchEdition("play");
+  const modeAccess = useModeAccess();
   const [selectedId, setSelectedId] = useState(() => characters.find((card) => card.name === "Sensei Ducktape")?.id ?? characters[0].id);
   const [agentName] = useState(() => {
     const name = readUserPreferences().displayName;
@@ -245,7 +263,7 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
     if (route.page === "playtest" && route.format && CANONICAL_GAME_MODES.some((entry) => entry.id === route.format)) return route.format as GameModeId;
     let saved: string | null = null;
     try { saved = saveStorage.getItem(saveKey("ddb-selected-game-mode")); } catch { /* storage blocked: default mode */ }
-    return CANONICAL_GAME_MODES.some((entry) => entry.id === saved) ? saved as GameModeId : "quick-duel";
+    return isPlayFormat(saved) && modeAccess.forPlayCard(saved)?.open !== false ? saved : "quick-duel";
   });
   const [settings, setSettings] = useState<HouseSettings>(() => {
     try {
@@ -262,6 +280,8 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
     // A special match queued by another page (the Daily Bout, Orientation Day, a puzzle, a Case File) starts first.
     const launch = peekLaunch();
     if (launch) return { start: launch, key: Date.now() };
+    const friendly = resumeHotseatOnMat();
+    if (friendly) return { start: friendly, key: Date.now() };
     // A duel playing in the live bout pop-up stays there: Play opens its setup (docs/auto-battle-reel-plan.md §3.6).
     return storedDuelToResume() ? { start: "resume", key: 0 } : null;
   });
@@ -275,6 +295,9 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
     window.addEventListener(LIVE_RETURN_EVENT, onReturn);
     return () => { window.removeEventListener(LAUNCH_EVENT, onLaunch); window.removeEventListener(LIVE_RETURN_EVENT, onReturn); };
   }, []);
+  useEffect(() => {
+    if (!engineDuel || engineDuel.start === "resume" || engineDuel.start.friends?.kind !== "hotseat") leaveHotseatMat();
+  }, [engineDuel]);
   useEffect(() => {
     try {
       saveStorage.setItem(saveKey("ddb-field-settings"), JSON.stringify(settings));
@@ -293,13 +316,15 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
     if (route.page !== "playtest") return;
     if (!route.format) { replaceRoute(playRouteOf(modeRef.current, tabRef.current)); return; }
     if (CANONICAL_GAME_MODES.some((entry) => entry.id === route.format)) setMode(route.format as GameModeId);
-    setBossTab((current) => (current === "preview" && playTabOf(route) === "ladder" ? current : playTabOf(route))); // Preview has no address of its own
+    setBossTab(playTabOf(route));
   }), []);
   const modeRef = useRef(mode); modeRef.current = mode;
   const tabRef = useRef(bossTab); tabRef.current = bossTab;
 
   const duelSerial = useRef(0);
+  const canStartNewMatch = () => !storedDuelToResume() || confirmSavedMatchReplacement("Start a new bout");
   const begin = (options: { fighterId?: string; mode?: GameModeId; team?: string[]; opponents?: number } = {}) => {
+    if (!canStartNewMatch()) return;
     const key = ++duelSerial.current;
     const fighterId = options.fighterId ?? selectedId;
     const team = (options.team?.length === 3 ? options.team : [fighterId]).map((id) => cardFor(id)?.catalogId ?? id);
@@ -321,8 +346,17 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
   };
   /** One bout at a time: the bout taken over from the pop-up opens on the mat instead (app/mat/live-bout-gate.tsx). */
   const resumeDuel = () => setEngineDuel({ start: "resume", key: Date.now() });
-  if (engineDuel && engineDuel.start !== "resume" && engineDuel.start.event?.kind === "kata" && engineDuel.start.event.id) return <OneBoutGate asks onTakeOver={resumeDuel} onBack={() => setEngineDuel(null)}><Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><KataMat key={engineDuel.key} problemId={engineDuel.start.event.id} guided={settings.guided} motion={matMotion} /></Suspense></OneBoutGate>;
-  if (engineDuel && engineDuel.start !== "resume" && engineDuel.start.friends && engineDuel.start.restore) return <OneBoutGate asks onTakeOver={resumeDuel} onBack={() => setEngineDuel(null)}><Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><FriendMat key={engineDuel.key} saved={engineDuel.start.restore} meta={engineDuel.start.friends} viewSeat={engineDuel.start.viewSeat ?? 0} startKey={engineDuel.key} guided={settings.guided} motion={matMotion} sprites={visualOn(loadExperimentSettings(), "fighter-sprites") ? {} : undefined} /></Suspense></OneBoutGate>;
-  if (engineDuel) return <Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><QuickDuelMat key={engineDuel.key} start={engineDuel.start} startKey={engineDuel.key} rulesVersion={activeRulesRevision} difficulty={settings.difficulty} table={matTable(engineDuel.start)} agentName={agentName} guided={settings.guided} motion={matMotion} sprites={visualOn(loadExperimentSettings(), "fighter-sprites") ? {} : undefined} onExit={() => setEngineDuel(null)} onRematch={() => engineDuel.start !== "resume" && engineDuel.start.event ? setEngineDuel({ start: { ...engineDuel.start, restore: undefined }, key: Date.now() }) : begin(engineDuel.start === "resume" ? { fighterId: selectedId } : { mode: engineDuel.start.mode === "dojo-drama" ? "boss-blitz" : engineDuel.start.mode ?? "quick-duel", fighterId: engineDuel.start.fighterId, team: engineDuel.start.team, opponents: engineDuel.start.opponents?.length })} /></Suspense>;
+  const rematch = (start: QuickDuelStart) => {
+    if (start === "resume") {
+      begin({ fighterId: selectedId });
+    } else if (start.event) {
+      if (canStartNewMatch()) setEngineDuel({ start: { ...start, restore: undefined, resultOnly: undefined }, key: Date.now() });
+    } else {
+      begin({ mode: start.mode === "dojo-drama" ? "boss-blitz" : start.mode ?? "quick-duel", fighterId: start.fighterId, team: start.team, opponents: start.opponents?.length });
+    }
+  };
+  if (engineDuel && engineDuel.start !== "resume" && engineDuel.start.event?.kind === "kata" && engineDuel.start.event.id) return <OneBoutGate asks onTakeOver={resumeDuel} onBack={() => setEngineDuel(null)}><Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><KataMat key={engineDuel.key} problemId={engineDuel.start.event.id} from={engineDuel.start.event.from} guided={settings.guided} motion={matMotion} /></Suspense></OneBoutGate>;
+  if (engineDuel && engineDuel.start !== "resume" && engineDuel.start.friends && engineDuel.start.restore) return <OneBoutGate asks onTakeOver={resumeDuel} onBack={() => setEngineDuel(null)}><Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><FriendMat key={engineDuel.key} saved={engineDuel.start.restore} meta={engineDuel.start.friends} viewSeat={engineDuel.start.viewSeat ?? 0} hotseatExpectedId={engineDuel.start.hotseatExpectedId} startKey={engineDuel.key} guided={settings.guided} motion={matMotion} sprites={visualOn(loadExperimentSettings(), "fighter-sprites") ? {} : undefined} /></Suspense></OneBoutGate>;
+  if (engineDuel) return <Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><QuickDuelMat key={engineDuel.key} start={engineDuel.start} startKey={engineDuel.key} rulesVersion={activeRulesRevision} difficulty={settings.difficulty} table={matTable(engineDuel.start)} agentName={agentName} guided={settings.guided} motion={matMotion} sprites={visualOn(loadExperimentSettings(), "fighter-sprites") ? {} : undefined} onExit={() => setEngineDuel(null)} onRematch={() => rematch(engineDuel.start)} /></Suspense>;
   return <SetupView selectedId={selectedId} setSelectedId={setSelectedId} settings={settings} setSettings={setSettings} begin={begin} mode={mode} setMode={setMode} bossTab={bossTab} setBossTab={setBossTab} goTo={goTo} />;
 }

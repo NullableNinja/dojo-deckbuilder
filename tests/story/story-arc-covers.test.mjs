@@ -17,7 +17,9 @@ test("arc covers are a group of pressed/unpressed buttons, not an incomplete tab
 test("UX-13: later arcs wait under one disclosure an act, and every cover has a unique spoken name", () => {
   const source = read("app/story/story-arc.tsx");
   assert.match(source, /shown: entry\.open \|\| entry\.id === lit \|\| index === lastOpen \+ 1/);
-  assert.match(source, /<details key=\{act\} className="saga-act-fold"/);
+  assert.match(source, /new Set\(filed\.map\(\(cover\) => cover\.act\)\)/, "later covers are grouped by distinct acts");
+  assert.match(source, /<details key=\{act\} id=\{`saga-picker-act-\$\{act\}`\} className="saga-act-fold"/, "each disclosure can be reached by Jump to act");
+  assert.match(source, /counts\.set\(act, number\)/, "numbering advances within each act");
   assert.match(source, /aria-label=\{`\$\{act \? `Act \$\{act\}, arc` : "Arc"\} \$\{number\}: /);
 });
 

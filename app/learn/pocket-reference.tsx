@@ -12,7 +12,7 @@ const GOLDEN_RULE = RULE_CHAPTERS.flatMap((chapter) => [...chapter.intro, ...cha
 export function PocketReference({ onOpen, folded }: { onOpen: (chapterNumber: number, sectionId?: string) => void; folded: boolean }) {
   const formulaLines = COMBAT_FORMULA_TEXT.split(/(?<=\.)\s+/).filter(Boolean);
   return <details className="pocket-reference" open={!folded}>
-    <summary><span className="eyebrow">Pocket reference</span><b>Four cards worth keeping by the mat</b><span className="pocket-reference-toggle" aria-hidden="true" /></summary>
+    <summary><span className="eyebrow">Pocket reference</span><b>Round phases, combat math, rule priority and the golden rule</b><span className="pocket-reference-toggle" aria-hidden="true" /></summary>
     <div className="pocket-cards">
       <article className="pocket-card pocket-card--phases">
         <h3>The H.I.Y.A.H. round</h3>

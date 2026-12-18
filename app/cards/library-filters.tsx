@@ -3,7 +3,7 @@
 // the filters that are on, opens them in a bottom sheet with Clear filters. The empty grid offers the same clear.
 import { useId, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { OwnershipFilterChips } from "../collection/ownership-filter-chips";
-import type { OwnershipFilter } from "../collection/collection-filter";
+import { OWNERSHIP_FILTERS, type OwnershipFilter } from "../collection/collection-filter";
 import { useModalDialog } from "../ui/modal-dialog";
 import { useMediaQuery } from "../ui/use-media-query";
 
@@ -15,6 +15,7 @@ export type CatalogFiltersProps = {
   family: string; setFamily: (family: string) => void;
   playableOnly: boolean; setPlayableOnly: Dispatch<SetStateAction<boolean>>; canFilterPlayable: boolean;
   ownershipFilter: OwnershipFilter; setOwnershipFilter: (filter: OwnershipFilter) => void;
+  matches: number;
 };
 
 /** How many filters are on (the search is counted where it shows, in its own field). */
@@ -41,11 +42,12 @@ function FilterSheet({ open, onClose, ...props }: CatalogFiltersProps & { open: 
   const on = activeFilters(props);
   return <dialog ref={ref} className="sp-filter-sheet" aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === ref.current) onClose(); }}>
     {open && <div className="sp-filter-sheet__paper">
-      <header className="sp-filter-sheet__head"><h2 id={titleId}>Filters</h2><button type="button" className="sp-filter-sheet__done" onClick={onClose}>Done</button></header>
+      <header className="sp-filter-sheet__head"><h2 id={titleId}>Filters</h2><button type="button" className="sp-filter-sheet__done" onClick={onClose}>Done · {props.matches}</button></header>
       <div className="sp-filter-sheet__body">
-        <section aria-labelledby={`${titleId}-type`}><h3 id={`${titleId}-type`}>Card type</h3><Families {...props} /></section>
         <section aria-labelledby={`${titleId}-own`}><h3 id={`${titleId}-own`}>Ownership</h3><OwnershipFilterChips value={props.ownershipFilter} onChange={props.setOwnershipFilter} /></section>
         <section aria-labelledby={`${titleId}-play`}><h3 id={`${titleId}-play`}>Playable</h3><Playable {...props} /></section>
+        <section aria-labelledby={`${titleId}-type`}><h3 id={`${titleId}-type`}>Card type</h3><Families {...props} /></section>
+        <p className="sr-only" role="status">{props.matches} matching cards</p>
         <button type="button" className="button ghost sp-filter-clear" disabled={!on} onClick={() => clearFilters(props)}>Clear filters{on ? ` (${on})` : ""}</button>
       </div>
     </div>}
@@ -58,12 +60,17 @@ export function CatalogFilters(props: CatalogFiltersProps) {
   const [sheet, setSheet] = useState(false);
   const on = activeFilters(props);
   return <div className="sp-filters">
-    <label className="sp-search"><span>Search the cards</span><input type="search" value={props.query} onChange={(event) => props.setQuery(event.target.value)} placeholder="Name, rules or tag" /></label>
+    <label className="sp-search"><span>Search the cards</span><input id="catalog-search" type="search" value={props.query} onChange={(event) => props.setQuery(event.target.value)} placeholder="Name, ID, rules or tag" /></label>
     {phone ? <>
       <button type="button" className={`sp-filters-open${on ? " is-active" : ""}`} aria-haspopup="dialog" onClick={() => setSheet(true)}>
         Filters{on ? <b className="sp-filter-count" aria-hidden="true">{on}</b> : null}<span className="sr-only">{on ? `, ${on} on` : ", none on"}</span>
       </button>
       <FilterSheet {...props} open={sheet} onClose={() => setSheet(false)} />
+      {on > 0 && <div className="sp-active-filters" aria-label="Active filters">
+        {props.family !== "all" && <button type="button" className="button ghost" onClick={() => props.setFamily("all")}>{FAMILIES.find(([id]) => id === props.family)?.[1]} ×</button>}
+        {props.ownershipFilter !== "all" && <button type="button" className="button ghost" onClick={() => props.setOwnershipFilter("all")}>{OWNERSHIP_FILTERS.find(({ id }) => id === props.ownershipFilter)?.label} ×</button>}
+        {props.playableOnly && <button type="button" className="button ghost" onClick={() => props.setPlayableOnly(false)}>Playable ×</button>}
+      </div>}
     </> : <div className="sp-filter-row">
       <Families {...props} />
       <Playable {...props} />

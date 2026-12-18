@@ -23,10 +23,11 @@ import { COLOPHON, DESK_DRAWERS, SHELL_RAIL_QUERY, placeIsHere, placeRoute, type
 import { serializeRoute, type SiteRoute } from "./routing";
 import { visitStorage } from "../platform/save-store.ts";
 import { softFailure } from "../platform/soft-failure.ts";
+import { openBeforeYouGo } from "../career/away-events";
 
 import { saveKey } from "../platform/save-manifest.ts";
 /** The strip under the search: the player's own game to go back to, if there is one. */
-export type DeskLive = { eyebrow: string; title: string; artUrl?: string; route: SiteRoute } | null;
+export type DeskLive = { eyebrow: string; title: string; artUrl?: string; route: SiteRoute; introductory?: true } | null;
 
 type Props = {
   route: SiteRoute;
@@ -155,6 +156,7 @@ export function Desk({ route, focusSearch, live, summary, sealOf, onNavigate, on
     return <>
       {content.open.length > 0 && <div className="desk-grid">{content.open.map((place) => tile(place, id === "play" && place.id === "playtest"))}</div>}
       {content.reference.length > 0 && <div className="desk-refs">{content.reference.map((place) => { const target = placeRoute(place); return <a key={place.id} className="desk-ref" href={serializeRoute(target)} aria-current={route.page === place.page ? "page" : undefined} onClick={(event) => routeClick(event, () => go(target))}><span><b>{place.label}</b><small>{place.note}</small></span><span className="desk-chev" aria-hidden="true">›</span></a>; })}</div>}
+      {id === "today" && <button type="button" className="desk-ref desk-ref--button" onClick={() => { onClose(false); openBeforeYouGo(); }}><span><b>Away sparring</b><small>Choose who trains and how</small></span><span className="desk-chev" aria-hidden="true">›</span></button>}
     </>;
   };
 
@@ -175,7 +177,7 @@ export function Desk({ route, focusSearch, live, summary, sealOf, onNavigate, on
             role="combobox" aria-autocomplete="list" aria-controls={resultsId} aria-expanded={ordered.length > 0} aria-activedescendant={selection >= 0 ? `${resultsId}-option-${selection}` : undefined} />
           <kbd aria-hidden="true">/</kbd>
         </label>
-        {live && !searching && <a className="desk-live" href={serializeRoute(live.route)} onClick={(event) => routeClick(event, () => go(live.route))}>
+        {live && !searching && <a className={live.introductory ? "desk-live desk-live--intro" : "desk-live"} href={serializeRoute(live.route)} onClick={(event) => routeClick(event, () => go(live.route))}>
           {live.artUrl && <span className="desk-live-art" aria-hidden="true"><img src={live.artUrl} alt="" /></span>}
           <span className="desk-live-copy"><small>{live.eyebrow}</small><b>{live.title}</b></span><span className="desk-chev" aria-hidden="true">›</span>
         </a>}

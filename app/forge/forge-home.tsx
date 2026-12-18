@@ -24,14 +24,11 @@ type HomeProps = {
   pictures: Record<string, string>;
   draft: DraftOffer | null;
   recipes: readonly ForgeRecipe[];
-  /** How many recipes the home lists before "All recipes". */
-  recipesShown: number;
   /** The tour's launcher, once a Forge tour ships (content/tours); null until then. */
   showMeHow: ReactNode;
   onNew: () => void;
   onContinue: () => void;
   onRecipe: (recipe: ForgeRecipe) => void;
-  onAllRecipes: () => void;
   onCards: () => void;
   onCard: (uid: string) => void;
   onImprove: () => void;
@@ -50,7 +47,7 @@ export function RecipeRow({ recipe, pictures, onPick }: { recipe: ForgeRecipe; p
     <button type="button" className="forge-recipe" data-tour="forge-recipe" data-tour-value={recipe.id} onClick={() => onPick(recipe)}>
       <span className="forge-recipe-face" aria-hidden="true"><CardFace card={faceFor(design, pictures)} size="sm" /></span>
       <span className="forge-recipe-copy"><b>{design.name}</b><span>{recipe.pitch}</span></span>
-      <span className="forge-recipe-price"><small>Buy</small><b>{costOf(design)}</b><small>{design.kind}</small></span>
+      <span className="forge-recipe-price"><small>{design.kind}{design.zone ? ` · ${design.zone}` : ""}</small><b>{costOf(design)}</b><small>Focus</small></span>
     </button>
   </li>;
 }
@@ -90,14 +87,14 @@ function GoldStarsPanel({ onImprove, onFighter }: Pick<HomeProps, "onImprove" | 
       </div>
     </div>
     {started && <div className="forge-doors">
-      <button type="button" className="forge-door" onClick={onImprove}><b>Improve a card</b><span>+1 Attack Power or Guard on a card you own</span></button>
-      <button type="button" className="forge-door" onClick={onFighter}><b>Upgrade a fighter</b><span>One Field Commendation for any fighter</span></button>
+      <button type="button" className="forge-door" onClick={onImprove}><b>Improve a card</b><span>1 Gold Star · +1 Attack Power or Guard</span></button>
+      <button type="button" className="forge-door" onClick={onFighter}><b>Upgrade a fighter</b><span>1 Gold Star · One Field Commendation</span></button>
     </div>}
   </section>;
 }
 
 export function ForgeHome(props: HomeProps) {
-  const { binder, slots, pictures, draft, recipes, recipesShown, showMeHow, onNew, onContinue, onRecipe, onAllRecipes, onCards, onCard } = props;
+  const { binder, slots, pictures, draft, recipes, showMeHow, onNew, onContinue, onRecipe, onCards, onCard } = props;
   const returning = isReturning(binder, draft);
   const filled = fiveEntries(binder, slots.open).length;
   const title = useRef<HTMLHeadingElement>(null);
@@ -128,16 +125,15 @@ export function ForgeHome(props: HomeProps) {
         </section>
         <section className="forge-panel paper-stack" aria-labelledby="forge-recipes-title">
           <span className="eyebrow">Or start from a recipe</span>
-          <h2 id="forge-recipes-title">Ready-made cards</h2>
+          <h2 id="forge-recipes-title">{recipes.length} ready-made recipes</h2>
           <p>Each one is a finished, fairly priced card. Change anything before you save.</p>
-          <ul className="forge-recipes" data-pager-ignore="">{recipes.slice(0, recipesShown).map((recipe) => <RecipeRow key={recipe.id} recipe={recipe} pictures={pictures} onPick={onRecipe} />)}</ul>
-          {recipes.length > recipesShown && <button type="button" className="text-link forge-more-link" onClick={onAllRecipes}>All {recipes.length} recipes <span aria-hidden="true">›</span></button>}
+          <ul className="forge-recipes is-compact" data-pager-ignore="">{recipes.map((recipe) => <RecipeRow key={recipe.id} recipe={recipe} pictures={pictures} onPick={onRecipe} />)}</ul>
         </section>
       </div>
       <div className="forge-home-side">
         <section className="forge-panel paper-stack" aria-labelledby="forge-five-home-title">
           <span className="eyebrow">Your cards in matches</span>
-          <h2 id="forge-five-home-title"><ForgeTerm word="Forge Five" /> · {filled} of {slots.open}</h2>
+          <h2 id="forge-five-home-title">Market slots · {filled}/{slots.open} filled</h2>
           <p>Cards in these slots show up in the <ForgeTerm word="Market" /> of your own matches. {slots.open === 1 ? "You have one slot now; Clearance Levels open the rest." : `You have ${slots.open} slots open${slots.next ? `; Clearance Level ${slots.next.level} opens the next` : ""}.`}</p>
           <FiveSlotsStrip binder={binder} slots={slots} onCard={onCard} />
           <FiveMatches />
