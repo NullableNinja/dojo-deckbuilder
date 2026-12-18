@@ -93,13 +93,19 @@ test("today's Daily, launched for real and played to the K.O., files once as the
   assert.deepEqual(calls, { pay: 1, daily: 1 }, "filed and paid once, however often the finish is shown");
 });
 
-test("a retry of today's Daily after the official result passes the check and is never the official result", () => {
-  const { deps, record } = dailyDeps();
-  fileFinishedMatch(playOut(newMatSession(dailyLaunch(), DEFAULTS)), deps);
+test("a retry of today's Daily after the official result passes the check and is never the official result", async () => {
+  // A fresh filing module: the test above already filed this same official bout in this one's memory.
+  const { fileFinishedMatch: fileFresh } = await import(`../../app/result/match-filing.ts?retry=${Date.now()}`);
+  const { calls, deps, record } = dailyDeps();
+  fileFresh(playOut(newMatSession(dailyLaunch(), DEFAULTS)), deps);
   const official = record().results[today];
+  assert.ok(official, "the official bout filed first");
   const retry = dailyLaunch(true);
+  assert.equal(retry.seed, dailyLaunch().seed, "a retry deals the day's one challenge seed: the attempt in it is the rotation's, not the player's");
   assert.equal(checkedLaunch(retry), retry, "the practice retry starts as the Daily too");
-  const filed = fileFinishedMatch(playOut(newMatSession(retry, DEFAULTS)), deps);
+  const filed = fileFresh(playOut(newMatSession(retry, DEFAULTS)), deps);
   assert.equal(filed?.daily?.official, false, "practice: not filed as the official result");
+  assert.equal(filed?.payroll, null, "practice: no payroll");
+  assert.deepEqual(calls, { pay: 1, daily: 1 }, "only the official bout was paid and filed to the record");
   assert.equal(record().results[today], official, "the official result is unchanged");
 });
