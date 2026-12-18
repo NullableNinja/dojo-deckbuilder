@@ -193,6 +193,7 @@ test("a hand Attack against a Boss with a part never opens the equip sheet, and 
   // A real equip choice (a Weapon swap) still asks, part variants or not.
   const swap = { type: "play-card", cardId: "w", replaceCardIds: ["old"] };
   assert.deepEqual(equipSheetVariants([{ type: "play-card", cardId: "w" }, swap, { ...swap, part: "plating" }], { type: "play-card", cardId: "w" }).length, 2);
+});
 
 test("a called-off wind-up reads \"Called off\" even when it was unanswerable, and the announcement leads with what will happen (re-review R4)", () => {
   const strike = (extra) => ({ verb: "strike", cardId: "c", cardName: "Card", zone: "High", power: 6, targetId: 0, answerable: true, ...extra });
