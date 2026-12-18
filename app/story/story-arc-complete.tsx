@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import { seedFromText } from "../../engine/run/seeds.mjs";
 import { CampaignCelebration } from "../ui/campaign-celebration";
 import { sagaNames, sagaSprite } from "./story-assets";
+import type { ActPageView } from "./story-act-page.ts";
 
 export type ArcCompleteView = {
   arcId: string; title: string; protagonistId: string;
@@ -16,6 +17,8 @@ export type ArcCompleteView = {
   handoff: { protagonistId: string; title: string; tease: string | null; stamp: string | null } | null;
   /** The acts this completion opened (engine actsOpened), each with how many of its arcs are open now. */
   opened: { act: string; arcs: number }[];
+  /** The Night Book page of the act this completion closed (package `saga.actPages`), shown first; null otherwise. */
+  filed: ActPageView | null;
 };
 
 export function SagaArcComplete({ view, onMeet, onForge, onChapters }: { view: ArcCompleteView; onMeet: () => void; onForge: () => void; onChapters: () => void }) {
