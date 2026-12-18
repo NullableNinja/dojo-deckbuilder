@@ -7,6 +7,8 @@ import { editionOf, playsSecondPrintingPack } from "./editions.ts";
 
 /** The one thing a player is told about a retired match, wherever they find it. */
 export const RETIRED_MATCH_MESSAGE = "This match was played with retired cards and can't be replayed.";
+/** A saved match this build can't open (its setup is one the engine refuses, or its moves no longer replay). */
+export const UNREADABLE_MATCH_MESSAGE = "This match can't be read, so it can't be played on. Your career and progress are safe.";
 
 type SetupLike = Parameters<typeof editionOf>[0];
 

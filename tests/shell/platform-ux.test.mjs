@@ -39,7 +39,7 @@ test("Home never offers to resume a retired (First Printing) match; Play still o
   }
   assert.ok(savedMatchFrom(saved(), REVISION), "a Second Printing match is still offered");
   const mat = tableMatSource();
-  assert.match(mat, /if \(isRetiredSave\(saved\)\) return \{ session: null, retired: \{ kept: true \} \}/, "the mat shows a kept retired match's notice");
+  assert.match(mat, /if \(isRetiredSave\(saved\)\) return \{ session: null, notice: \{ kind: "retired", kept: true \} \}/, "the mat shows a kept retired match's notice");
 });
 
 test("Play never opens the mat on a record that is not a mat save (the M11 smoke's veteran fixture crashed #play)", () => {
