@@ -160,12 +160,13 @@ test("buildStops: one flat list; a half floor follows its floor's boss and count
     assert.equal(stops[first - 1].floor, config.halfFloors[half].after);
     assert.ok(mine.every((stop) => stop.floor === config.halfFloors[half].after + 1 && stop.segment === "half"));
     assert.deepEqual(mine.map((stop) => stop.slot), mine.map((_, index) => index));
-    assert.deepEqual(mine.map((stop) => stop.part), ["head", "fork", "lane", "lane", "lane", "lane", "tail", "tail", "tail"]);
+    assert.deepEqual(mine.map((stop) => stop.part), ["head", "fork", "lane", "lane", "lane", "lane", "tail", "tail", "tail", "tail"]);
     assert.equal(mine[1].trade, layouts[half].trade);
     assert.deepEqual(mine.filter((stop) => stop.lane).map((stop) => stop.lane), ["a", "a", "b", "b"]);
     assert.ok(mine.filter((stop) => stop.kind === "event").every((stop) => stop.deck));
+    assert.equal(mine.at(-1).kind, "corridor", "the corridor closes the half floor");
   }
-  assert.equal(stops.length, floorStops.length + config.halfFloors.length * 9);
+  assert.equal(stops.length, floorStops.length + config.halfFloors.length * 10);
   assert.equal(stops.at(-1).kind, "boss");
 });
 
@@ -177,7 +178,7 @@ test("nextStopIndex walks one route and skips the other", () => {
     for (let index = 0; index < stops.length; index = nextStopIndex(stops, index, lanes)) walked.push(stops[index]);
     assert.ok(walked.every((stop) => !stop.lane || stop.lane === pick));
     assert.equal(walked.length, stops.length - config.halfFloors.length * 2);
-    assert.equal(walked.filter((stop) => stop.segment === "half").length, config.halfFloors.length * 7, "landing, fork, 2 route stops, merchant, Coffee Break, door");
+    assert.equal(walked.filter((stop) => stop.segment === "half").length, config.halfFloors.length * 8, "landing, fork, 2 route stops, merchant, Coffee Break, door, corridor");
   }
   const fork = stops.findIndex((stop) => stop.kind === "fork");
   assert.equal(stops[nextStopIndex(stops, fork, { 0: "b" })].lane, "b");

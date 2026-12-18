@@ -5,6 +5,9 @@ import { Suspense, useEffect, useState } from "react";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { PERSONAL_STORAGE_KEYS, readBinderCards, writeStoredList } from "../career/personal-record";
 import { navigate, serializeRoute } from "../shell/routing";
+import { stampWallet } from "../forge/workshop";
+import { useWorkshop } from "../forge/workshop-store";
+import { useCareer } from "../career/use-career";
 import { SectionHeader } from "../ui/section-header";
 import { useMediaQuery } from "../ui/use-media-query";
 import { ReturnToMatch } from "../learn/reference-links";
@@ -28,18 +31,33 @@ function useBinder() {
 
 const COMPACT_MEDIA = "(max-width: 860px), (max-width: 1000px) and (max-height: 500px) and (orientation: landscape)";
 
-/** On a phone the heading is one line, and its button is the way to the Pack Counter (owner call LP-2: reach the cards sooner). */
+/**
+ * The way to the Card Forge with the Gold Stars waiting there, as a brass count (design study W1-21; the same calm
+ * lasting-state mark as the CARDS tab's pack count, W1-26). Shown only when there are Gold Stars to spend.
+ */
+function ForgeGoldStarsLink() {
+  const balance = stampWallet(useWorkshop(), useCareer().state).balance;
+  if (balance <= 0) return null;
+  return <button type="button" className="button ghost library-forge-link" onClick={() => navigate({ page: "forge" })}>
+    Card Forge <span className="library-gold-count"><span aria-hidden="true">★ {balance > 99 ? "99+" : balance}</span><span className="sr-only">{` (${balance} Gold ${balance === 1 ? "Star" : "Stars"} to spend)`}</span></span>
+  </button>;
+}
+
+/** On a phone the heading is one line, and its buttons are the way to the Pack Counter (owner call LP-2: reach the cards sooner) and the Forge. */
 function LibraryHeading({ artwork, compact }: { artwork: string; compact: boolean }) {
   if (compact) return <header className="library-heading">
     <h1>Card Library</h1>
-    <button type="button" className="button ghost" onClick={() => navigate({ page: "collection" })}>Pack Counter <span aria-hidden="true">→</span></button>
+    <div className="library-heading-actions">
+      <button type="button" className="button ghost" onClick={() => navigate({ page: "collection" })}>Pack Counter <span aria-hidden="true">→</span></button>
+      <ForgeGoldStarsLink />
+    </div>
   </header>;
   return <SectionHeader eyebrow="Card Library" title="Every card. Same dojo, new paperwork." intro="Every card in the game, collected in booster series with Booster Tickets. Open one for its full dossier." art={artwork} />;
 }
 
 /** Packs are opened in one place: the Collection's Pack Counter. */
 function PackCounterLink() {
-  return <p className="library-pack-counter-link"><button type="button" className="button ghost" onClick={() => navigate({ page: "collection" })}>Open packs at the Pack Counter <span aria-hidden="true">→</span></button></p>;
+  return <p className="library-pack-counter-link"><button type="button" className="button ghost" onClick={() => navigate({ page: "collection" })}>Open packs at the Pack Counter <span aria-hidden="true">→</span></button><ForgeGoldStarsLink /></p>;
 }
 
 export function CardLibrary({ cardId = "", view, headerArt }: { cardId?: string; view?: "binder"; headerArt: string }) {

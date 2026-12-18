@@ -12,6 +12,8 @@ import { liveBout, type LiveOrigin, type ReleaseMode } from "./live-bout.ts";
 import { browserDeps, fileFinishedMatch } from "../result/match-filing";
 import { recordForgeMatch } from "../forge/forge-ledger-record";
 import { eventReturn } from "../result/match-events";
+import { isPractice } from "../result/redo.ts";
+import { matchReceipt } from "../career/career-match";
 import { navigate } from "../shell/routing";
 import { usePaperToast } from "../ui/paper-toast-context";
 import { AUTO_WORDS } from "./auto-battle-controls.ts";
@@ -31,33 +33,34 @@ function readSaved(raw: string | null): SavedSession | null {
 
 /** `retired`: the match asked for is a retired First Printing match (app/play/retired-match.ts), so the mat shows the one
  * message instead of a table; `kept` when it is the mat's own save, which the message's Remove clears. */
-export type Opening = { session: EngineSession | null; finishedAway: boolean; returned?: ReleaseMode; arrivedFinished?: boolean; retired?: { kept: boolean } };
+export type Opening = { session: EngineSession | null; returned?: ReleaseMode; arrivedFinished?: boolean; retired?: { kept: boolean } };
 
 /**
  * The session a mat opens with: a launch's new match, a finished save to show its result ("See the result" on the
  * card), or the saved duel. A bout handed back from the pop-up is the very session it was playing (no replay,
- * docs/auto-battle-reel-plan.md §3.1). A save left to Auto (unattended) is not resumed: the table plays it to its end at
- * once and opens on the "Your fighter finished the bout" card (docs/auto-battle-plan.md §3.7). It only reads, so it may
- * run twice; the mat lets go of the pop-up's session once it is mounted.
+ * docs/auto-battle-reel-plan.md §3.1). A save left to Auto (unattended: a reload or a closed app mid-bout) resumes where
+ * it was, with Auto on (owner, Dec 17). It only reads, so it may run twice; the mat lets go of the pop-up's session once
+ * it is mounted.
  */
 export function openingSession(start: QuickDuelStart, options: SessionOptions, rawSave = readDuelSave()): Opening {
   if (start !== "resume") {
-    if (start.restore && isRetiredSave(start.restore)) return { session: null, finishedAway: false, retired: { kept: false } };
-    if (start.resultOnly && !start.restore) return { session: null, finishedAway: false };
+    if (start.restore && isRetiredSave(start.restore)) return { session: null, retired: { kept: false } };
+    if (start.resultOnly && !start.restore) return { session: null };
     const session = start.restore ? EngineSession.restore(start.restore) : newMatSession(start, { ...options, player: careerStore.get().state?.profileId ?? "" });
-    if (start.resultOnly && !session?.over) return { session: null, finishedAway: false };
+    if (start.resultOnly && !session?.over) return { session: null };
     // A finished save opened by "See the result" (the Auto pop-up's card): the player saw the ending already.
-    return { session, finishedAway: false, arrivedFinished: Boolean(start.restore && session?.over) };
+    return { session, arrivedFinished: Boolean(start.restore && session?.over) };
   }
   const raw = readSaved(rawSave);
-  if (!raw?.setup) return { session: null, finishedAway: false };
+  if (!raw?.setup) return { session: null };
   const saved = restoreCampaignReelRevision(raw, options.rulesVersion);
-  if (saved.setup.rulesVersion !== options.rulesVersion) return { session: null, finishedAway: false };
-  if (isRetiredSave(saved)) return { session: null, finishedAway: false, retired: { kept: true } };
+  if (saved.setup.rulesVersion !== options.rulesVersion) return { session: null };
+  if (isRetiredSave(saved)) return { session: null, retired: { kept: true } };
   const released = liveBout().peekReleased(saved);
-  if (released) return { session: released.session, finishedAway: false, returned: released.mode };
-  const session = EngineSession.restore(saved);
-  return { session, finishedAway: Boolean(saved.unattended && session?.allOnAuto()) };
+  if (released) return { session: released.session, returned: released.mode };
+  // A save left to Auto (a reload, the app closed mid-bout) resumes where it was, Auto still on (owner, Dec 17): nothing
+  // was played while the page was gone, so no turn was skipped unwatched. The next save drops its `unattended` mark.
+  return { session: EngineSession.restore(saved) };
 }
 
 /** Where "Hand it to Auto and go" takes the player: the mode's home when it has one (Story Mode, the Ladder), else Home. */
@@ -78,6 +81,16 @@ export type MatchSession = {
   leave: (fate: "hand-off" | "keep" | "abandon") => void;
   removeRetiredSave: () => void;
 };
+
+/**
+ * Started over mid-match: the bout so far files as a forfeit (a loss, through the one reward door), and the new one is
+ * reshuffled from a seed derived from the old (engine-session.ts startOver).
+ */
+function forfeitAndStartOver(session: EngineSession, restarts: number) {
+  const forfeit = session.game.winner === null && !isPractice(session.setup) ? matchReceipt(session, { forfeit: true }) : null;
+  if (forfeit) careerStore.fileResult(forfeit);
+  return session.startOver(restarts);
+}
 
 /** Starts (or resumes) a Quick Duel session and keeps its save up to date. */
 export function useMatchSession(start: QuickDuelStart, options: SessionOptions, onExit: () => void): MatchSession {
@@ -150,12 +163,12 @@ export function useMatchSession(start: QuickDuelStart, options: SessionOptions, 
   }, [session]); // eslint-disable-line react-hooks/exhaustive-deps
   const restartBout = () => {
     if (!session) return;
-    const next = session.restart();
+    const next = forfeitAndStartOver(session, restarts + 1);
     unattended.current = false;
     save(next);
     setSession(next);
     setRestarts((count) => count + 1);
-    toast({ kind: "note", eyebrow: "Take over", title: AUTO_WORDS.restarted, message: "Same fighters, same shuffle, same Market. You have the seat.", duration: 3600 });
+    toast({ kind: "note", eyebrow: "Take over", title: AUTO_WORDS.restarted, message: "Same fighters, a fresh shuffle. The bout you left counts as a forfeit. You have the seat.", duration: 3600 });
   };
   const markUnattendedNow = (flag: boolean) => { unattended.current = flag; if (session) save(session); };
   const leave = (fate: "hand-off" | "keep" | "abandon") => {

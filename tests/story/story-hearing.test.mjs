@@ -11,6 +11,7 @@ import { createChapterRun } from "../../engine/story/chapter-run.mjs";
 import { finishScene } from "../../engine/story/scenes.mjs";
 import { bossPreview } from "../../engine/story/bouts.mjs";
 import { boutSeating } from "../../app/story/story-seating.ts";
+import { livingDojoNodesOf } from "../../engine/story/package.mjs";
 
 const STORY = JSON.parse(readFileSync("content/story/story-mode.json", "utf8"));
 const ENV = demoEnv();
@@ -82,7 +83,7 @@ test("the hearing's final bout is a Boss fight against the finale's Boss profile
 
 test("every act elite is the Boss fight of the chapter it stood before; a plain bout stays a Quick Duel", () => {
   for (const act of STORY.acts) for (const elite of act.elites) {
-    const chapter = [...ENV.pkg.chapters.values()].find((entry) => entry.livingDojoNode === elite.placement.node);
+    const chapter = [...ENV.pkg.chapters.values()].find((entry) => livingDojoNodesOf(entry).includes(elite.placement.node));
     assert.ok(chapter, elite.placement.node);
     assert.equal(chapter.bouts.elite.bossProfileId, elite.bossProfileId, chapter.id);
     assert.equal(chapter.bouts.elite.opponentId, elite.bossProfileId);
@@ -97,7 +98,7 @@ test("a Boss fight's corner reaches the mat's launch and its run strip; its betw
   const { boutContext } = await import("../../app/story/story-launch.ts");
   const { fileBout } = await import("../../engine/story/bouts.mjs");
   const elite = STORY.acts[0].elites[0];
-  const chapter = [...ENV.pkg.chapters.values()].find((entry) => entry.livingDojoNode === elite.placement.node);
+  const chapter = [...ENV.pkg.chapters.values()].find((entry) => livingDojoNodesOf(entry).includes(elite.placement.node));
   const arcId = ENV.pkg.arcOfChapter.get(chapter.id);
   const state = createChapterRun(ENV, { arcId, chapterId: chapter.id, seed: 2 });
   const pending = { kind: "bout", boutKind: "elite", tile: null, attempt: 0, opponentId: chapter.bouts.elite.opponentId };

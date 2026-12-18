@@ -1,3 +1,5 @@
+// Confetti when a campaign (a Ladder run or a Story arc) is finished; nothing when motion is reduced or effects are
+// quiet.
 import { lazy, Suspense } from "react";
 import { cardMotionDisabled } from "../cards/card-motion";
 

@@ -4,10 +4,11 @@
 // sent to the mat is remembered by its key until its result is filed, so a reload mid-bout loses nothing.
 // Framework-free (Storage is passed in), so Node tests run it. No rules here: replay, results and grants are the engine's.
 import {
-  ARCHIVE_KEY, SAGA_KEY, V1_BACKUP_KEY, V1_KEY, applyRenames, carryChapterWins, carryFor, chooseKeepsake, emptyArchive, emptySaga, mergeArchive, migrateV1, parseSaga, pendingHandoff,
+  ARCHIVE_KEY, SAGA_KEY, V1_BACKUP_KEY, V1_KEY, alignArcs, applyRenames, carryChapterWins, carryFor, chooseKeepsake, emptyArchive, emptySaga, mergeArchive, migrateV1, parseSaga, pendingHandoff,
   reassignRun, recordChapterResult, takeHandoff,
 } from "../../engine/story/saga.mjs";
 import { createChapterRun, replay, runReceipt } from "../../engine/story/chapter-run.mjs";
+import { livingDojoNodesOf } from "../../engine/story/package.mjs";
 import type { RunAction, RunEnv, RunState } from "./story-view.ts";
 import { saveStorage } from "../platform/save-store.ts";
 import { activeEventSets } from "../../engine/story/event-sets.mjs";
@@ -267,10 +268,11 @@ export const pickKeepsake = (saga: Saga, arcId: string, pick: { keepsake: string
 
 /**
  * Brings a stored Saga in line with the package it is played with (SM2-244, SM2-252): renamed chapters move to their
- * new ids, and a run the package no longer replays closes with a "Case reassigned" receipt (grants already made stay).
+ * new ids, each saved arc is read against its current chapters (alignArcs), and a run the package no longer replays closes
+ * with a "Case reassigned" receipt (grants already made stay).
  */
 export function reconcileSaga(env: RunEnv, saga: Saga): Saga {
-  const renamed = applyRenames(env.pkg, saga) as Saga;
+  const renamed = alignArcs(env.pkg, applyRenames(env.pkg, saga)) as Saga;
   if (!renamed.run || runState(env, renamed.run)) return renamed;
   return reassignRun(renamed) as Saga;
 }
@@ -315,13 +317,16 @@ export const forgeMaterialIn = (grants: Grant[]) =>
 
 /**
  * Files a won chapter in the Living Dojo (SM2-146), however the boss was beaten (by hand, watched or quick-filed): the
- * arc's chapters with a Living Dojo node, in order, each needing the one before. `fileWin` is the campaign filing
+ * arc's chapters' Living Dojo nodes (a case files all of its fighter's), in order, each needing the one before. `fileWin` is the campaign filing
  * (app/career/campaign-rewards.ts in the browser), which pays the first-completion foil; returns the fighter a foil went to.
  */
 export function fileChapterWin(env: RunEnv, run: Pick<SagaRun, "arcId" | "chapterId">, fileWin: (fighterId: string, nodeId: string, chapters: { id: string; requiresNode: string | null }[]) => { foil: boolean }): string | null {
   const arc = env.pkg.arcs.get(run.arcId);
-  const node = env.pkg.chapters.get(run.chapterId)?.livingDojoNode;
-  if (!arc || !node) return null;
-  const nodes: string[] = arc.chapters.map((id: string) => env.pkg.chapters.get(id)?.livingDojoNode).filter(Boolean);
-  return fileWin(arc.protagonistId, node, nodes.map((id, index) => ({ id, requiresNode: index ? nodes[index - 1] : null }))).foil ? arc.protagonistId : null;
+  const won: string[] = livingDojoNodesOf(env.pkg.chapters.get(run.chapterId));
+  if (!arc || !won.length) return null;
+  const nodes: string[] = arc.chapters.flatMap((id: string) => livingDojoNodesOf(env.pkg.chapters.get(id)));
+  const chapters = nodes.map((id, index) => ({ id, requiresNode: index ? nodes[index - 1] : null }));
+  // A case files every node of the fighter's campaign, in order (each needs the one before); any one may pay the foil.
+  const foil = won.map((node) => fileWin(arc.protagonistId, node, chapters).foil).some(Boolean);
+  return foil ? arc.protagonistId : null;
 }

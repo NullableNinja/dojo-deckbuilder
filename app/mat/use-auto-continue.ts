@@ -6,13 +6,15 @@
 import { useEffect, useRef, useState } from "react";
 import { careerStore } from "../career/career";
 import { recordForgeMatch } from "../forge/forge-ledger-record";
-import { handFloorOf, type FieldBest, type FieldRun } from "../ladder/ladder-run";
+import { autoContinueFloor, type FieldBest, type FieldRun } from "../ladder/ladder-run";
 import { autoBattle, takeOverSave, type AutoBout, type Reel, type SessionTable } from "../ladder/ladder-bout";
 import { takeOverOnMat } from "../ladder/ladder-launch";
 import { chainStep, fileChainBout, nextIsFight, startChain, stopChain } from "./auto-continue";
 import { afterHandBack, readOrdersPreference, writeOrdersPreference, ORDERS_KEY, type OrdersView, type StandingOrders, type StopReason } from "../ladder/ladder-orders";
 import { recordPersonnel } from "../career/personnel";
 import { saveStorage } from "../platform/save-store.ts";
+// A chain that stops hands back: it sends what it filed to the cloud now, not after the sync debounce (sync-schedule.ts).
+import { flushCloudSync } from "../platform/cloud-runtime";
 
 /** Milliseconds between steps: Watch leaves time to follow the token; Brief just files. */
 const STEP_MS: Record<OrdersView, number> = { watch: 700, brief: 160 };
@@ -45,7 +47,7 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
   /** The stop the player told the chain to carry on through (pressing Auto-continue there). */
   const ack = useRef<number | null>(null);
   const running = Boolean(run?.status === "active" && run.autoContinue?.on);
-  const handFloor = run ? handFloorOf(best, run.fighterId) : 0;
+  const handFloor = run ? autoContinueFloor(best, run.fighterId) : 0;
   const view = preference.view;
 
   useEffect(() => {
@@ -66,7 +68,7 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
   const halt = (current: FieldRun, reason: StopReason) => {
     window.clearTimeout(timer.current);
     handedBackAt.current = { id: current.id, stop: current.stop };
-    save(stopChain(current)); setStop(reason); resetHandBack(); clearReel();
+    save(stopChain(current)); setStop(reason); resetHandBack(); clearReel(); flushCloudSync();
   };
 
   function fileStep({ before, next, bout }: PreparedStep) {
@@ -90,7 +92,7 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
     if (handBackWanted.current && nextIsFight(current)) { halt(current, "you"); return; }
     let bout: PreparedBout | null = null;
     const next = chainStep(current, { handFloor, unpaid: Boolean(current.autoContinue?.unpaid), ack: ack.current }, {
-      timesheetFull: () => careerStore.timesheet()?.full ?? false,
+      timesheetFull: () => careerStore.timesheet("auto-continue")?.full ?? false,
       fight: (battleRun, { style, unpaid }) => {
         const played = autoBattle(battleRun, { table: table(battleRun), style, names });
         bout = { played, unpaid };

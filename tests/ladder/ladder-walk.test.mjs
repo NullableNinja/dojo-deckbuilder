@@ -4,7 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { boutSetup, buyOffer, careerFacts, chooseIncident, chooseInfirmary, chooseLane, currentStop, FLOORS, forkFor, GRUDGE_EVENT_KIND, halfFloorFor, incidentFor, infirmaryFor, isFight, leaveShop, newRun, nextBest, opponentFor, passStop, pettyCash, readFieldTest, recordBout, rivalFor, shopFor, stopsFor, todaysNotice, twistFor, bossTitle, STOPS } from "../../app/ladder/ladder-run.ts";
+import { boutSetup, buyOffer, careerFacts, chooseCorridor, chooseIncident, chooseInfirmary, chooseLane, currentStop, FLOORS, forkFor, GRUDGE_EVENT_KIND, halfFloorFor, incidentFor, infirmaryFor, isFight, leaveShop, newRun, nextBest, opponentFor, passStop, pettyCash, readFieldTest, recordBout, rivalFor, shopFor, stopsFor, todaysNotice, twistFor, bossTitle, STOPS } from "../../app/ladder/ladder-run.ts";
 import { applyStep, decide, defaultOrders, stepWords, validateAutoContinue } from "../../app/ladder/ladder-orders.ts";
 import { fileChainBout } from "../../app/mat/auto-continue.ts";
 import { createCareerStore } from "../../app/career/career.ts";
@@ -59,7 +59,7 @@ test("the walk: one skeleton length, half floors count as the floor above, a new
   const run = newRun(FIGHTER, 11, AT);
   const stops = stopsFor(run);
   assert.equal(stops.length, STOPS.length);
-  assert.equal(stops.filter((stop) => stop.segment === "half").length, 6 * 9);
+  assert.equal(stops.filter((stop) => stop.segment === "half").length, 6 * 10);
   const head = stops.findIndex((stop) => stop.segment === "half");
   assert.equal(stops[head].floor, stops[head - 1].floor + 1, "a half floor counts as the floor above it");
   assert.equal(halfFloorFor(run, head).number, "1½");
@@ -70,7 +70,10 @@ test("the walk: one skeleton length, half floors count as the floor above, a new
   assert.equal(entered.hp, entered.maxHp);
   const tail = stops.findIndex((stop, index) => index > head && stop.segment === "floor") - 1;
   const hurt = { ...entered, stop: tail, hp: 9, lanes: { 0: "a" } };
-  const climbed = chooseIncident(hurt, incidentFor(hurt).choices.findIndex((choice) => !choice.disabled && !choice.then));
+  assert.equal(stops[tail].kind, "corridor", "the corridor is the half floor's last stop");
+  // Keep the first die; a corridor event is walked away from.
+  const kept = chooseCorridor(hurt, 0);
+  const climbed = kept.stop === hurt.stop ? chooseCorridor(kept, 1) : kept;
   assert.equal(stops[climbed.stop].segment, "floor");
   assert.ok(climbed.hp < climbed.maxHp, "no second heal on the floor itself");
 });
@@ -107,9 +110,7 @@ test("a grudge match is off the clock: a loss limps on and spends no Spare Unifo
   const setup = boutSetup(found);
   assert.equal(setup.event.kind, GRUDGE_EVENT_KIND, "a distinct match kind: no Merit, no Timesheet");
   assert.equal(setup.opponentId, rival.opponentId);
-  const skipped = passStop(found);
-  assert.ok(skipped.stop > found.stop, "declining a grudge moves to the next stop");
-  assert.deepEqual([skipped.hp, skipped.spares, skipped.cash, skipped.bouts], [found.hp, found.spares, found.cash, found.bouts], "no fight, reward or penalty is filed");
+  assert.equal(passStop(found), found, "a grudge match cannot be skipped (owner, Dec 17): it is fought, by hand or on the reel");
   const lost = recordBout(found, { stop: found.stop, won: false, hpAfter: 0, opponentId: rival.opponentId, auto: true });
   assert.equal(lost.status, "active", "a grudge loss never ends the run");
   assert.equal(lost.spares, found.spares, "and spends no Spare Uniform");

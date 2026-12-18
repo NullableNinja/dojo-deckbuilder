@@ -4,7 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { BOONS, boutSetup, buyOffer, canAfford, readFieldTest, chooseIncident, chooseInfirmary, chooseLane, currentStop, leaveShop, outcomesOf, FLOORS, handFloorOf, handShare, incidentFor, isFight, newRun, nextBest, offersFor, passStop, recordBout, rerollOffers, STOPS, takeOffer } from "../../app/ladder/ladder-run.ts";
+import { BOONS, boutSetup, buyOffer, canAfford, readFieldTest, chooseCorridor, chooseIncident, chooseInfirmary, chooseLane, currentStop, leaveShop, outcomesOf, FLOORS, handFloorOf, handShare, incidentFor, isFight, newRun, nextBest, offersFor, passStop, recordBout, rerollOffers, STOPS, takeOffer } from "../../app/ladder/ladder-run.ts";
 import { afterHandBack, AUTO_CONTINUE, decide, defaultOrders, nextOrderCheckpoint, RESUMES_AFTER_ANSWER, STOP_WORDS, readOrders, readOrdersPreference, validateAutoContinue, writeOrdersPreference, ORDERS_KEY } from "../../app/ladder/ladder-orders.ts";
 import { chainStep, chainTally, fileChainBout, logBeforeReel, startChain, stopChain } from "../../app/mat/auto-continue.ts";
 import { autoBattle } from "../../app/ladder/ladder-bout.ts";
@@ -54,6 +54,7 @@ function byHand(hand, entry) {
   if (entry.kind === "buy") return buyOffer(hand, entry.index);
   if (entry.kind === "leave") return leaveShop(hand);
   if (entry.kind === "infirmary") return chooseInfirmary(hand, entry.index);
+  if (entry.kind === "corridor") return chooseCorridor(hand, entry.index);
   return passStop(hand);
 }
 /** The orders' own choices, varied by seed so every option is walked. */
@@ -235,11 +236,12 @@ test("an old Ladder record is grandfathered: its best floor counts as reached by
 const receiptFor = (run, n) => ({ matchId: `orders-${run.id}-${n}`, mode: "quick-duel", table: "auto-battle", result: "win", rounds: 6, difficulty: "master", promotions: 0, opponents: 1, played: {} });
 
 test("the Timesheet is never exceeded: orders runs on one day pay at most the allowance, then stop or keep going unpaid", () => {
-  const allowance = packs.earnRules.timesheet.dailyMerit;
   let state = economy.newCareer({ profileId: "orders", createdAt: `${DAY}T09:00:00Z`, rngSeed: 3 });
+  // Auto-continue's room, shared with the Ladder's auto-battle (owner, Dec 17).
+  const allowance = economy.timesheet(state, DAY, "auto-continue").allowance;
   const merit = () => state.merit;
   const start = merit();
-  const full = () => economy.timesheet(state, DAY).full;
+  const full = () => economy.timesheet(state, DAY, "auto-continue").full;
   let filed = 0;
   const deps = (unpaid) => fakeDeps({
     timesheetFull: full,
@@ -253,10 +255,10 @@ test("the Timesheet is never exceeded: orders runs on one day pay at most the al
     },
   });
   let stoppedFull = false;
-  for (let seed = 1; seed <= 40 && !stoppedFull; seed += 1) stoppedFull = runChain(startChain(newRun(FIGHTER, seed, AT), defaultOrders()), { deps: deps(false) }).reason === "timesheet-full";
+  for (let seed = 1; seed <= 400 && !stoppedFull; seed += 1) stoppedFull = runChain(startChain(newRun(FIGHTER, seed, AT), defaultOrders()), { deps: deps(false) }).reason === "timesheet-full";
   assert.ok(stoppedFull, "the chain stops when the Timesheet fills");
   assert.ok(merit() - start <= allowance, `paid ${merit() - start} of ${allowance}`);
-  assert.equal(economy.timesheet(state, DAY).used, allowance);
+  assert.equal(economy.timesheet(state, DAY, "auto-continue").used, allowance);
   // Keep going unpaid: the run goes on, every bout files 0 Merit.
   const before = merit();
   const { run, reason } = runChain(startChain(newRun(FIGHTER, 99, AT), defaultOrders(), true), { context: { ...CONTEXT, unpaid: true }, deps: deps(true) });

@@ -1,5 +1,6 @@
 // The Field Manual page (#manual/<tab>/<entry>; docs/design/pages/pages-plan.md M4-M6). One reference folder with one
-// search box and six tabs: Terms · House rules · Rulings · Rewards · On the mat · Modes. Each tab opens on its one
+// search box and six folders: Terms · House rules · Rulings · Rewards · On the mat · Modes, as tabs on wide screens and
+// as one vertical accordion on phones (W2-22). Each tab opens on its one
 // thing (an index of chips, a pay table, the Two-Minute Table Judge), and every entry opens as a sheet with its own
 // address, so Back closes it. Entries whose wording waits for the owner carry a "draft" stamp. Every word and number
 // comes from app/learn/field-manual.ts; nothing here is copy of its own beyond the page's labels.
@@ -8,7 +9,7 @@ import { SUPPORT_URL } from "../platform/support";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TABLE_JUDGE_STEPS } from "../cards/canonical-presentation";
 import { FileSheet, OpenTheFile } from "../ui/file-sheet";
-import { FACTS, isManualTab, levelCountRows, manualEntry, MANUAL_TABS, MODE_JOBS, matchPayRows, searchManual, tabEntries, tabTopics, type ManualEntry, type ManualTab } from "./field-manual";
+import { FACTS, isListed, isStamped, SHOW_DRAFTS, isManualTab, levelCountRows, manualEntry, MANUAL_TABS, MODE_JOBS, matchPayRows, searchManual, tabEntries, tabTopics, type ManualEntry, type ManualTab } from "./field-manual";
 import { PageTabs, type PageTab } from "../ui/page-tabs";
 import { usePaperToast } from "../ui/paper-toast-context";
 import { navigate, replaceRoute, serializeRoute } from "../shell/routing";
@@ -19,7 +20,9 @@ import { ReturnToMatch, SearchAllReferences } from "./reference-links";
 import "./field-manual-page.css";
 import { softFailure } from "../platform/soft-failure.ts";
 
-const TABS: PageTab<ManualTab>[] = MANUAL_TABS.map((tab) => ({ id: tab.id, label: tab.label, hint: `${tabEntries(tab.id).length} entries` }));
+/** A tab's hint counts its listed entries; a tab whose entries all wait as drafts (Rewards) still holds its pay tables. */
+const tabHint = (count: number) => (count ? `${count} ${count === 1 ? "entry" : "entries"}` : "Pay tables");
+const TABS: PageTab<ManualTab>[] = MANUAL_TABS.map((tab) => ({ id: tab.id, label: tab.label, hint: tabHint(tabEntries(tab.id).length) }));
 const tabLabel = (tab: ManualTab) => MANUAL_TABS.find((entry) => entry.id === tab)?.label ?? "";
 const SEARCH_PAGE_SIZE = 30;
 
@@ -48,18 +51,10 @@ export default function FieldManualPage({ tab: routeTab, entry: routeEntry }: { 
       <div className="reference-lookup-actions"><SearchAllReferences query={query} /><ReturnToMatch /></div>
     </header>
     {query.trim() ? <SearchResults key={query.trim()} query={query} results={results} onOpen={open} />
-      : <>{compact && <label className="manual-folder-select">Reference folder <select value={tab} onChange={(event) => {
-        const next = event.target.value;
-        if (isManualTab(next)) navigate({ page: "manual", tab: next });
-      }}>{TABS.map((entry) => <option key={entry.id} value={entry.id}>{entry.label}</option>)}</select></label>}
-      <PageTabs id="manual" label="Field Manual tabs" tabs={TABS} value={tab} onChange={() => undefined} route={(next) => ({ page: "manual", tab: next })} pager={!compact} sticky={!compact} className="manual-folder">
-        <TermScope>{tab === "terms" ? <TermsTab onOpen={open} fold={compact} />
-          : tab === "house" ? <HouseTab onOpen={open} />
-          : tab === "rulings" ? <RulingsTab onOpen={open} />
-          : tab === "rewards" ? <RewardsTab onOpen={open} />
-          : tab === "mat" ? <MatTab onOpen={open} />
-          : <ModesTab onOpen={open} />}</TermScope>
-      </PageTabs></>}
+      : compact ? <ManualAccordion tab={tab} onOpen={open} />
+      : <PageTabs id="manual" label="Field Manual tabs" tabs={TABS} value={tab} onChange={() => undefined} route={(next) => ({ page: "manual", tab: next })} pager sticky className="manual-folder">
+        <FolderBody tab={tab} onOpen={open} fold={false} />
+      </PageTabs>}
     {SUPPORT_URL && <aside className="manual-about" aria-labelledby="manual-about-title" id="support">
       <h2 id="manual-about-title">About Paper-Fu</h2>
       <p>Paper-Fu is free to play, with no ads and no tracking. If it made your day, you can buy the dojo a coffee.</p>
@@ -70,6 +65,31 @@ export default function FieldManualPage({ tab: routeTab, entry: routeEntry }: { 
 }
 
 type Opens = { onOpen: (entry: ManualEntry) => void };
+
+/** One folder's contents: the same on a tab (wide screens) and inside an accordion fold (phones). */
+function FolderBody({ tab, onOpen, fold }: Opens & { tab: ManualTab; fold: boolean }) {
+  return <TermScope>{tab === "terms" ? <TermsTab onOpen={onOpen} fold={fold} />
+    : tab === "house" ? <HouseTab onOpen={onOpen} />
+    : tab === "rulings" ? <RulingsTab onOpen={onOpen} />
+    : tab === "rewards" ? <RewardsTab onOpen={onOpen} />
+    : tab === "mat" ? <MatTab onOpen={onOpen} />
+    : <ModesTab onOpen={onOpen} />}</TermScope>;
+}
+
+/**
+ * Phones (W2-22): the six folders as one vertical accordion under the page's one search. A fold is a native
+ * `details` in one named group, so opening one closes the others, and it is keyboard- and screen-reader-ready as is.
+ * The open fold is the address's tab (#manual/<tab>): opening another replaces the address, so Back leaves the page.
+ * Only the open folder renders its entries.
+ */
+function ManualAccordion({ tab, onOpen }: Opens & { tab: ManualTab }) {
+  return <div className="manual-accordion">{TABS.map((entry) => <details key={entry.id} name="manual-folders" className="manual-fold" open={entry.id === tab} onToggle={(event) => {
+    if (event.currentTarget.open && entry.id !== tab) replaceRoute({ page: "manual", tab: entry.id });
+  }}>
+    <summary><b>{entry.label}</b><small>{entry.hint}</small></summary>
+    {entry.id === tab && <FolderBody tab={entry.id} onOpen={onOpen} fold />}
+  </details>)}</div>;
+}
 
 function SearchResults({ query, results, onOpen }: Opens & { query: string; results: ManualEntry[] }) {
   const [limit, setLimit] = useState(SEARCH_PAGE_SIZE);
@@ -93,7 +113,7 @@ function SearchResults({ query, results, onOpen }: Opens & { query: string; resu
 /** An entry as a row: its name, the line that says what it is, and its tab when it comes from a search. */
 function EntryRow({ entry, where = false, line, onOpen }: Opens & { entry: ManualEntry; where?: boolean; line?: string }) {
   return <button type="button" className="manual-row" onClick={() => onOpen(entry)} aria-haspopup="dialog">
-    <span><b>{entry.term}</b>{entry.draft && <i className="manual-draft-stamp">Draft</i>}<small>{where && `${tabLabel(entry.tab)} · `}{line ?? entry.gist}</small></span>
+    <span><b>{entry.term}</b>{isStamped(entry) && <i className="manual-draft-stamp">Draft</i>}<small>{where && `${tabLabel(entry.tab)} · `}{line ?? entry.gist}</small></span>
     <i aria-hidden="true">›</i>
   </button>;
 }
@@ -104,7 +124,7 @@ function ChipIndex({ tab, onOpen, definitions = false, fold = false }: Opens & {
   return <>{tabTopics(tab).map((group, index) => {
     const label = <h2 className="manual-section-label">{group.topic} <small>{group.entries.length}</small></h2>;
     const entries = definitions ? <div className="manual-rows">{group.entries.map((entry) => <EntryRow key={entry.id} entry={entry} onOpen={onOpen} />)}</div>
-      : <div className="manual-chips">{group.entries.map((entry) => <button key={entry.id} type="button" className={`manual-chip${entry.draft ? " is-draft" : ""}`} onClick={() => onOpen(entry)} aria-haspopup="dialog">{entry.term}{entry.draft && <small className="manual-draft-stamp">Draft</small>}</button>)}</div>;
+      : <div className="manual-chips">{group.entries.map((entry) => <button key={entry.id} type="button" className={`manual-chip${isStamped(entry) ? " is-draft" : ""}`} onClick={() => onOpen(entry)} aria-haspopup="dialog">{entry.term}{isStamped(entry) && <small className="manual-draft-stamp">Draft</small>}</button>)}</div>;
     return fold ? <details key={group.topic} className="manual-topic is-fold" open={index === 0}><summary>{label}</summary>{entries}</details>
       : <section key={group.topic} className="manual-topic" aria-label={group.topic}>{label}{entries}</section>;
   })}</>;
@@ -113,7 +133,7 @@ function ChipIndex({ tab, onOpen, definitions = false, fold = false }: Opens & {
 function TermsTab({ onOpen, fold }: Opens & { fold: boolean }) {
   const [definitions, showDefinitions] = useState(false);
   return <>
-    <p className="manual-lede">The rules words, filed by topic. Tap one for its meaning. <span className="manual-key"><i className="manual-chip is-draft is-key" aria-hidden="true">Dashed</i> new entries waiting for approval.</span></p>
+    <p className="manual-lede">The rules words, filed by topic. Tap one for its meaning.{SHOW_DRAFTS && <> <span className="manual-key"><i className="manual-chip is-draft is-key" aria-hidden="true">Dashed</i> new entries waiting for approval.</span></>}</p>
     <button className="button ghost" type="button" aria-pressed={definitions} onClick={() => showDefinitions(!definitions)}>Show short definitions</button>
     <ChipIndex tab="terms" onOpen={onOpen} definitions={definitions} fold={fold} />
   </>;
@@ -181,7 +201,7 @@ function ModesTab({ onOpen }: Opens) {
         <p>{job.line}</p>
       </li>)}</ol>
     </section>
-    <p className="manual-lede">Every way to play, and what it pays. <i className="manual-draft-stamp">Draft</i> <span className="sr-only">The pay lines are draft wording.</span></p>
+    <p className="manual-lede">Every way to play, and what it pays.{SHOW_DRAFTS && <> <i className="manual-draft-stamp">Draft</i> <span className="sr-only">The pay lines are draft wording.</span></>}</p>
     {tabTopics("modes").map((group) => <section key={group.topic} className="manual-topic" aria-label={group.topic}>
       <h2 className="manual-section-label">{group.topic}</h2>
       <div className="manual-rows">{group.entries.map((entry) => <EntryRow key={entry.id} entry={entry} line={entry.note} onOpen={onOpen} />)}</div>
@@ -192,7 +212,7 @@ function ModesTab({ onOpen }: Opens) {
 /** One entry, in a sheet: the meaning, its notes, where it shows up, what to read next, and a link to copy. */
 function EntrySheet({ entry, onOpen, onClose }: Opens & { entry: ManualEntry | null; onClose: () => void }) {
   const toast = usePaperToast();
-  const related = (entry?.related ?? []).map((id) => manualEntry(id)).filter((item): item is ManualEntry => Boolean(item));
+  const related = (entry?.related ?? []).map((id) => manualEntry(id)).filter((item): item is ManualEntry => Boolean(item) && isListed(item!));
   const seen = (entry?.seen ?? []).map((id) => placeById(id)).filter((place): place is NonNullable<ReturnType<typeof placeById>> => Boolean(place));
   const modePlace = entry?.mode ? PLACES.find((place) => place.mode === entry.mode) ?? null : null;
   const copy = async () => {
@@ -202,7 +222,7 @@ function EntrySheet({ entry, onOpen, onClose }: Opens & { entry: ManualEntry | n
     catch (error) { softFailure("manual-copy-link", error); toast({ kind: "note", eyebrow: "Copy this link", title: entry.term, message: url, duration: 6000 }); }
   };
   return <FileSheet open={Boolean(entry)} onClose={onClose} eyebrow={entry ? `Field Manual · ${tabLabel(entry.tab)} · ${entry.topic}` : ""} title={entry?.term ?? ""}
-    stamp={entry?.draft ? <i className="manual-draft-stamp is-sheet" title="New wording, waiting for the owner's approval">Draft</i> : undefined}
+    stamp={entry && isStamped(entry) ? <i className="manual-draft-stamp is-sheet" title="New wording, waiting for the owner's approval">Draft</i> : undefined}
     foot={<>{modePlace && <button type="button" className="button primary" onClick={() => navigate(placeRoute(modePlace))}>Go to {modePlace.label}</button>}<button type="button" className="button ghost" onClick={() => void copy()}>Copy link</button></>}>
     {entry && <TermScope>
       <p className="manual-meaning">{entry.meaning}</p>
@@ -210,7 +230,7 @@ function EntrySheet({ entry, onOpen, onClose }: Opens & { entry: ManualEntry | n
       {entry.source !== "mode" && entry.note && <p className="manual-note">{entry.note}</p>}
       {entry.source === "house" && <p className="manual-note">A house rule: off unless picked in Play, step 3.</p>}
       {seen.length > 0 && <div className="manual-links"><span>Where it shows up</span><div>{seen.map((place) => <button key={place.id} type="button" className="manual-chip" onClick={() => navigate(placeRoute(place))}>{place.label}</button>)}</div></div>}
-      {related.length > 0 && <div className="manual-links"><span>See also</span><div>{related.map((item) => <button key={item.id} type="button" className={`manual-chip${item.draft ? " is-draft" : ""}`} onClick={() => onOpen(item)}>{item.term}</button>)}</div></div>}
+      {related.length > 0 && <div className="manual-links"><span>See also</span><div>{related.map((item) => <button key={item.id} type="button" className={`manual-chip${isStamped(item) ? " is-draft" : ""}`} onClick={() => onOpen(item)}>{item.term}</button>)}</div></div>}
     </TermScope>}
   </FileSheet>;
 }

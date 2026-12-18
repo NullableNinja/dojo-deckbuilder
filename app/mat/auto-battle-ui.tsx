@@ -20,13 +20,13 @@ import {
 import { AWAY_GRACE_MS, AwayClock } from "./auto-runner";
 import "./auto-battle.css";
 import { softFailure } from "../platform/soft-failure.ts";
+import { haptic } from "../ui/haptics.ts";
 
 type AutoVariant = "phone" | "desk";
 
 /** A short buzz on a change of hands: a guarded extra, never the only signal, and never with reduced motion. */
 function buzz(still: boolean) {
-  if (still || typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return;
-  try { navigator.vibrate(12); } catch { /* some browsers refuse without a recent tap */ }
+  if (!still) haptic(12);
 }
 
 /** After taking the seat back, focus goes to what needs you: the open window's first option, else the dock's primary
@@ -72,8 +72,6 @@ type AutoSeatOptions = {
   onUnattended?: (unattended: boolean) => void;
   /** Leave the mat with the bout handed to Auto (the Leave sheet's first choice): the host finishes and files it. */
   onHandOff?: () => void;
-  /** The match was finished while its player was away before this mat opened (a save left to Auto): show the card. */
-  finishedAway?: boolean;
   /** The bout came back from the pop-up (docs/auto-battle-reel-plan.md §3.4): taken over, or still on Auto. */
   returned?: "take-over" | "watch";
 };
@@ -118,7 +116,7 @@ export function useAutoSeat(options: AutoSeatOptions): AutoSeat {
   const [sheetPurpose, setSheetPurpose] = useState<SheetPurpose>("play");
   const [takeOverOpen, setTakeOverOpen] = useState(false);
   const [announcement, setAnnouncement] = useState({ id: 0, text: "" });
-  const [finished, setFinished] = useState(Boolean(options.finishedAway));
+  const [finished, setFinished] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const takeOverRef = useRef<HTMLButtonElement>(null);
   const say = (text: string) => setAnnouncement((current) => ({ id: current.id + 1, text }));
@@ -346,7 +344,7 @@ function AutoRewardTerms({ setup }: { setup: SessionSetup }) {
 
   const { autoPlay, clearance, timesheet } = economy.packs.earnRules;
   const { allAutoMeritShare, ticketsNeedSelfShare } = autoPlay;
-  const allowance = careerStore.timesheet();
+  const allowance = careerStore.timesheet("unwatched");
   const exempt = Boolean(event && timesheet.exempt?.events.includes(event));
   const percent = (share: number) => `${Math.round(share * 100)}%`;
   return <details className="auto-reward-terms">

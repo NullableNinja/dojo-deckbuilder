@@ -10,15 +10,17 @@ const setup = { ...boutSetup(newRun("DDB-CHR-CORE-004", 17)), difficulty: "certi
 const table = { tempo: true, locations: false, balancedMarket: true, houseRules: [] };
 const timesheet = (used, carried = 0) => ({ ...state, timesheet: { day, used, carried, bySource: { "ladder-auto": used } } });
 
-test("Ladder preview shows both amounts at full, partly full, and with bank", () => {
-  const full = ladderPayPreview(timesheet(750), setup, table, day);
+test("Ladder preview shows both amounts at full, partly full, and with the Ladder's room open", () => {
+  const room = economy.timesheet(state, day, "ladder-auto").allowance;
+  const full = ladderPayPreview(timesheet(room), setup, table, day);
   assert.deepEqual(full.auto.win, { merit: 0, clearance: 0 });
   assert.ok(full.hand.win.merit > 0);
   assert.equal(full.hand.win.clearance, full.hand.win.merit);
-  const oneLeft = ladderPayPreview(timesheet(749), setup, table, day);
+  const oneLeft = ladderPayPreview(timesheet(room - 1), setup, table, day);
   assert.deepEqual(oneLeft.auto.win, { merit: 1, clearance: 0 });
-  const banked = ladderPayPreview(timesheet(750, 100), setup, table, day);
-  assert.deepEqual(banked.auto.win, { merit: 60, clearance: 6 });
+  // An open room: the auto-battle table's 15% of a Certified win, 0.346 of it toward the level (owner, Dec 17).
+  const open = ladderPayPreview(timesheet(0), setup, table, day);
+  assert.deepEqual(open.auto.win, { merit: 15, clearance: 5 });
 });
 
 test("grudge bouts show no expected merit preview", () => {

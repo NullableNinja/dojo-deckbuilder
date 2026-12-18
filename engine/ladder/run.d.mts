@@ -41,7 +41,7 @@ type Floor = {
         title?: string;
     };
 };
-export type StopKind = "bout" | "elite" | "boss" | "boon" | "supply" | "vending" | "event" | "infirmary" | "rival" | "shop" | "fork";
+export type StopKind = "bout" | "elite" | "boss" | "boon" | "supply" | "vending" | "event" | "infirmary" | "rival" | "shop" | "fork" | "corridor";
 /**
  * One stop on the walk (engine/run/ladder-path.mjs buildStops). `step` keys the stop's seeded draws: a floor stop keeps
  * its plan-2 number (the n-th floor stop), so the floors deal what they dealt before half floors existed.
@@ -75,6 +75,7 @@ type BoutRecord = {
     won: boolean;
     hpAfter: number;
     auto: boolean;
+    watched?: boolean;
     attempt?: number;
     opponentHpAfter?: number;
 };
@@ -132,6 +133,8 @@ export type FieldRun = {
         at: number;
         title: string;
         text: string;
+        /** The die a corridor kept or a corridor gamble rolled (engine/ladder/corridor.mjs), shown beside the notice. */
+        die?: number;
     };
     /**
      * The Forge Five this run brings to every bout's Market (app/forge/forge-five.ts), copied when the run starts, so editing
@@ -180,6 +183,14 @@ export type FieldRun = {
     runsFinished?: number;
     /** Max HP at the start (Reputation reads the Max HP gained since). */
     startMaxHp?: number;
+    /** A corridor event in progress (engine/ladder/corridor.mjs): the face kept and the gamble dealt, at stop `stop`. */
+    corridor?: {
+        stop: number;
+        kept: number;
+        gamble: string;
+    };
+    /** The corridor gambles met this run (never dealt twice while others are left). */
+    gambles?: string[];
     /** A second beat in progress: the event and the option that led to it, at stop `stop`. */
     beat?: {
         stop: number;
@@ -352,12 +363,13 @@ export declare function boutSetup(run: FieldRun): {
  * Uniform, or ends the run. A grudge match is off the clock: a loss limps on at lossHpShare of Max HP (no Spare
  * Uniform spent, the run goes on).
  */
-export declare function recordBout(run: FieldRun, { stop, won, hpAfter, opponentId, auto, attempt: filedAttempt, opponentHpAfter }: {
+export declare function recordBout(run: FieldRun, { stop, won, hpAfter, opponentId, auto, watched, attempt: filedAttempt, opponentHpAfter }: {
     stop: number;
     won: boolean;
     hpAfter: number;
     opponentId: string;
     auto: boolean;
+    watched?: boolean;
     attempt?: number;
     opponentHpAfter?: number;
 }): FieldRun;
@@ -441,6 +453,7 @@ export declare function infirmaryFor(run: FieldRun): {
 } | null;
 /** Make the Infirmary's choice and move on. */
 export declare function chooseInfirmary(run: FieldRun, index: number): FieldRun;
+export { chooseCorridor, corridorFor, gambleDie } from "./corridor.mjs";
 /**
  * One fighter's Field Test record: runs finished, the furthest floor reached, runs passed, bouts won, and `handFloor`:
  * the furthest floor reached in a run they fought at least handShare of by hand, the floors auto-continue may climb.
@@ -468,6 +481,7 @@ export type FieldBest = {
 export declare const handShare: (run: Pick<FieldRun, "bouts">) => number;
 /** The furthest floor this fighter has reached by hand: auto-continue climbs no higher (content/field-test.json autoContinue). */
 export declare const handFloorOf: (best: FieldBest, fighterId: string) => number;
+export declare const autoContinueFloor: (best: FieldBest, fighterId: string) => number;
 /** The records after this save of `run`: a run counts as finished once, when it turns won or lost. Pure. */
 export declare function nextBest(best: FieldBest, previous: FieldRun | null, run: FieldRun | null): FieldBest;
 /** A run and the career record, as the save holds them. */

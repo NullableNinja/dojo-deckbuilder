@@ -1,0 +1,852 @@
+[
+  {
+    "id": "ch-006-1-c01-four-cents",
+    "title": "Four Cents, Exactly",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-006-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "MEMBERSHIP 4¢. PAID 4¢, COINS, LUNCH BAG. RENEWAL: AT THE ADMINISTRATOR'S DISCRETION. DISCRETION: PENDING."
+      }
+    ],
+    "options": [
+      {
+        "label": "Count the coins back into the bag",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Keep the receipt for the file",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-006-1-c02-coupon-book",
+    "title": "The Coupon Book",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-006-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Every coupon in this book is a promise I made at four cents. Pick one. I'll tell you who it was for.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Pick the dog-eared one",
+        "effects": [
+          {
+            "kind": "card.add",
+            "pool": "market",
+            "offer": 3
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Pick the clean one",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.carl-clean-coupon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-006-1-c03-clearance-counter",
+    "title": "The Clearance Counter",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-006-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“You worked clearance, Carl?” “Ten years. Everything I sold had a story and a markdown.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask about the markdowns",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Ask about the stories",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-006-1-c04-renew-renew",
+    "title": "Renew? Renew? Renew?",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-006-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Your membership has been renewed. To cancel the renewal, please renew your cancellation."
+      }
+    ],
+    "options": [
+      {
+        "label": "Renew the cancellation (2 Receipts)",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Contest the renewal",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-006-1-c05-refund-table",
+    "title": "The Refund Table",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-006-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Entry. Mr. Carl set up a refund table with a tablecloth. Nobody has been refunded yet. He says the tablecloth is for morale."
+      }
+    ],
+    "options": [
+      {
+        "label": "Sit behind it",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Letter a sign: REFUNDS",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-006-1-c06-pupil-at-the-door",
+    "title": "A Pupil at the Door",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-006-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“I stopped coming because of the letters. Am I allowed back, or is that another renewal?”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Walk them to the mat",
+        "effects": [
+          {
+            "kind": "flag.set",
+            "flag": "arc.carl-pupil-returned"
+          },
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Find their original slip",
+        "effects": [
+          {
+            "kind": "board.door",
+            "state": "open"
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-006-1-c07-priceless",
+    "title": "PRICELESS",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-006-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "THIS SLEEVE IS PRICELESS. PLEASE DO NOT ASK ME THE PRICE. —C."
+      }
+    ],
+    "options": [
+      {
+        "label": "Don't ask",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Ask",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "iou",
+            "dueAt": "nextBout",
+            "label": "Carl looked wounded. Lose 1 HP at your next bout.",
+            "effects": [
+              {
+                "kind": "hp",
+                "amount": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-006-1-c08-define-discretion",
+    "title": "Define Discretion",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-006-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Clause read aloud: “renewal at discretion.” Motion to define discretion. Definition deferred to the next renewal."
+      }
+    ],
+    "options": [
+      {
+        "label": "Second the motion",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "nudge",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Read the next clause",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-006-1-c09-auditor-coupon",
+    "title": "The Auditor's Coupon",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-006-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! I found a four-cent coupon in my wallet. Is it yours? I'd hate to be billed for it.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Honour it",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 3
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-coupon"
+          }
+        ]
+      },
+      {
+        "label": "Ask him what he does upstairs",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-006-1-c10-lunch-bag",
+    "title": "The Lunch Bag",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-006-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Entry. A pupil left a lunch bag at my desk. A sandwich, an apple and thirty-eight copied renewals. They came back for the sandwich."
+      }
+    ],
+    "options": [
+      {
+        "label": "File the renewals",
+        "effects": [
+          {
+            "kind": "objective.progress",
+            "amount": 1
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Return the bag",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-006-1-c15-terms-and-conditions",
+    "title": "Terms and Conditions",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-006-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "TERMS: ONE LESSON. CONDITIONS: YOU COME BACK IF YOU WANT TO. —C. (ORIGINAL TERMS, 4¢)"
+      }
+    ],
+    "options": [
+      {
+        "label": "Pin it over the copies",
+        "effects": [
+          {
+            "kind": "flag.set",
+            "flag": "run.carl-original-terms"
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Copy it for every pupil",
+        "effects": [
+          {
+            "kind": "card.add",
+            "pool": "market",
+            "offer": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-006-1-c16-renewal-reminder",
+    "title": "Your Renewal Reminder",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-006-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "REMINDER: your renewal is due. REMINDER: this reminder is due. A reminder about the reminder follows."
+      }
+    ],
+    "options": [
+      {
+        "label": "Unsubscribe in person",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Feed it to the shredder",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "hazard",
+            "ahead": [
+              2,
+              6
+            ]
+          },
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-006-1-c11-mustard-sharp",
+    "title": "Mustard, Sharp",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-006-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "CLEARANCE. MUSTARD, SHARP, 1 JAR. NO EXCHANGES EVEN OPENED."
+      },
+      {
+        "delivery": "receipt",
+        "text": "A navy thread is still caught in the staple."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave it in the sleeve",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Ask Carl who bought it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.carl-asked-who"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-006-1-c12-second-lifetime",
+    "title": "A Second Lifetime",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-006-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "LIFETIME MEMBERSHIP. One lifetime, four cents. A second lifetime has been printed across the cancellation box."
+      }
+    ],
+    "options": [
+      {
+        "label": "Cancel the second lifetime",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Keep it in case Boo-Fu asks",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-006-1-c13-biscuit-terms",
+    "title": "Biscuit Terms",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-006-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Biscuit?” “Is there a charge?” “There's a plate.” “Thank you. I'll give the plate back.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Take a biscuit",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "label": "Carry the plate back for him",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-006-1-c14-bus-fare",
+    "title": "Bus Fare",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-006-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "Bus stop outside the Dojo. One pupil, four cents short, every Tuesday for a year. Mr. Carl walked them to it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Walk the route",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Leave four cents at the stop",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-006-1-c17-the-latch",
+    "title": "The Latch",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-006-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“I used one of the coins to fix my bag. Is that allowed? It's the first thing I've fixed all year.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Say it's allowed",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Show them a better knot",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-006-1-c18-four-cent-ledger",
+    "title": "The Four-Cent Ledger",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-006-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Refunds returned: thirty-eight. Coins counted twice. One pupil insisted on a receipt for the refund. Receipt issued. Free."
+      }
+    ],
+    "options": [
+      {
+        "label": "Countersign it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.carl-ledger-signed"
+          }
+        ]
+      },
+      {
+        "label": "Frame it for Carl",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  }
+]

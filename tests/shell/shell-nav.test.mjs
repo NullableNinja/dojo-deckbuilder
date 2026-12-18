@@ -111,25 +111,24 @@ test("the Card Forge builder puts the Thumb Tabs bar and its space aside on phon
   assert.match(phone, /\.site-frame:has\(\.forge-builder\) \.shell-bar, body:has\(\.forge-builder\) \.back-to-top \{ display: none; \}/);
 });
 
-test("the site footer is drawn only beside the desktop rail; on phones its lines close the Desk (decision 271)", async () => {
-  const { COLOPHON, SHELL_RAIL_QUERY } = await import("../../app/shell/site-navigation.ts");
+test("the site footer is drawn only at desktop width; on phones its lines close the Desk (decision 271)", async () => {
+  const { COLOPHON, SHELL_DESKTOP_QUERY } = await import("../../app/shell/site-navigation.ts");
   const app = read("app/shell/companion-app.tsx");
   const desk = read("app/shell/desk.tsx");
   const shell = read("app/shell/shell.css");
   const styles = read("app/ui/globals.css");
-  // One breakpoint: the width where the Thumb Tabs bar becomes the rail is the width where the footer appears.
-  const rail = SHELL_RAIL_QUERY.match(/min-width: (\d+)px/)[1];
-  assert.match(shell, new RegExp(`Desktop \\(${rail}\\+\\)[^\\n]*\\n\\s*@media \\(min-width: ${rail}px\\)`), "the rail starts at the footer's width");
-  assert.match(shell, new RegExp(`@media \\(max-width: ${Number(rail) - 1}px\\)`), "below it the Thumb Tabs bar is the foot");
+  // One breakpoint: the width where the shell's desktop styles start is the width where the footer appears.
+  const rail = SHELL_DESKTOP_QUERY.match(/min-width: (\d+)px/)[1];
+  assert.match(shell, new RegExp(`Desktop \\(${rail}\\+\\)[^\\n]*\\n(?:\\s*[^@\\n]*\\n)*?\\s*@media \\(min-width: ${rail}px\\)`), "desktop starts at the footer's width");
   // Phone width: not rendered at all. Desktop width: rendered, as before.
-  assert.match(app, /const footer = useMediaQuery\(SHELL_RAIL_QUERY\);/);
+  assert.match(app, /const footer = useMediaQuery\(SHELL_DESKTOP_QUERY\);/);
   assert.match(app, /\{footer && <footer className="site-footer">/);
-  assert.equal((app.match(/<footer className="site-footer"/g) ?? []).length, 1, "one footer, behind the rail query");
+  assert.equal((app.match(/<footer className="site-footer"/g) ?? []).length, 1, "one footer, behind the desktop query");
   // Everything the footer carried is reachable on a phone: it has no links, and its words are on the Desk.
   const footer = app.slice(app.indexOf('<footer className="site-footer"'), app.indexOf("</footer>"));
   assert.doesNotMatch(footer, /<a |href=|onClick=/, "the footer carries no links that a phone would lose");
   assert.match(footer, /\{COLOPHON\.motto\}[\s\S]*\{COLOPHON\.filing\}/);
-  assert.match(desk, /const wide = useMediaQuery\(SHELL_RAIL_QUERY\);/);
+  assert.match(desk, /const wide = useMediaQuery\(SHELL_DESKTOP_QUERY\);/);
   assert.match(desk, /!wide && <p className="desk-colophon">[^\n]*\{COLOPHON\.motto\}[^\n]*\{COLOPHON\.filing\}/);
   assert.ok(COLOPHON.motto.length > 10 && COLOPHON.filing.length > 10);
   // No page padding left over for a phone footer; the page foot still clears the bar and the auto-battle lane.
@@ -138,7 +137,7 @@ test("the site footer is drawn only beside the desktop rail; on phones its lines
   assert.match(shell, /\.site-frame \{ padding-bottom: calc\(var\(--pf-thumb-bar-space\) \+ var\(--pf-dock-space, 0px\)\); \}/);
 });
 
-test("closing the Desk puts focus back on a control at once, on the rail as on the bar", () => {
+test("closing the Desk puts focus back on a control at once, at every width", () => {
   const app = read("app/shell/companion-app.tsx");
   assert.match(app, /useLayoutEffect\(\(\) => \{\s*if \(desk \|\| !deskFocusReturn\.current\) return;/, "in the commit that removes the Desk, not a later frame");
   assert.doesNotMatch(app, /requestAnimationFrame\(\(\) => \(opener\?\.isConnected/, "no frame-late focus return");
@@ -156,7 +155,7 @@ test("Escape closes the Desk wherever focus is, but never under a sheet or dialo
 test("raised PLAY is never covered by the open Desk sheet (the bar stacks over it while the Desk is open)", () => {
   const css = read("app/shell/shell.css");
   assert.match(css, /:root:has\(\.desk\) \.shell-bar \{ z-index: calc\(var\(--pf-z-desk\) \+ 1\); \}/);
-  assert.match(css, /\.shell-tab--play \{\s*height: calc\(var\(--pf-shell-bar\) - 4px\); transform: translateY\(-12px\);/, "PLAY is the one raised tab");
+  assert.match(css, /\.shell-tab--play \{\s*height: calc\(var\(--pf-shell-bar\) - 4px\); transform: translateY\(calc\(-1 \* var\(--pf-fab-rise\)\)\);/, "PLAY is the one raised tab (its 12px rise is tests/shell/dock-rule.test.mjs')");
   assert.match(read("scripts/check/shell-check.mjs"), /PLAY covered at/, "the browser check samples PLAY's top edge at 360, 390 and 430");
 });
 
@@ -187,4 +186,20 @@ test("automatic reprint and series notices stay quiet after a failed import", ()
   assert.match(app, /lazyOptional\("reprinted-cards-load", async \(\) => \(await import\("\.\.\/cards\/reprinted-cards"\)\)/);
   assert.match(app, /lazyOptional\("series-celebration-load", async \(\) => \(await import\("\.\.\/collection\/series-celebration-host"\)\)/);
   assert.match(read("app/shell/routes.ts"), /id: "cards", loading: "page", page: lazyWithRetry\(/);
+});
+
+// Owner, Dec 17: "I like the mobile look and hate that sidebar." Desktop keeps the phone's shell: the Thumb Tabs bar
+// at every width, no left rail and no second nav bar, and the tablet's team sheet on the desktop mat (decision SN-10).
+test("desktop keeps the phone's shell: the Thumb Tabs bar at every width, no rail, and the tablet's team sheet", () => {
+  const shell = read("app/shell/shell.css");
+  const bar = read("app/shell/shell-bar.tsx");
+  assert.doesNotMatch(shell, /shell-rail|--pf-shell-rail/, "no rail styles or rail width left in the shell");
+  assert.doesNotMatch(bar, /shell-rail|ClearanceFoot/, "the bar draws the five tabs only");
+  const desktop = shell.slice(shell.indexOf("@media (min-width: 1100px)"));
+  assert.doesNotMatch(desktop.slice(0, desktop.indexOf("\n  }\n")), /--pf-shell-bar: 0px|\.shell-bar \{/, "desktop never hides or moves the bar");
+  assert.match(shell, /\.back-to-top \{ bottom: calc\(var\(--pf-thumb-bar-space\)/, "Top clears the bar at every width");
+  assert.match(read("app/mat/live-bout.css"), /\.live-dock \{[^}]*bottom: calc\(var\(--pf-thumb-bar-space, 0px\) \+ 22px/, "the Auto pop-up stands above the bar on desktop too");
+  const mat = read("app/mat/tablet-mat.css");
+  const sheet = mat.slice(mat.indexOf(".roster-sheet-open { display: none; }"));
+  assert.match(sheet, /^\.roster-sheet-open \{ display: none; \}\n@media \(min-width: 761px\) \{/, "the Team button shows from tablet width up, desktop included");
 });

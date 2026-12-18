@@ -190,7 +190,7 @@
 
   /* The mat utilities (a footer after the hand) ride in the bar's left column. */
   .qd-mat-utilities {
-    position: relative; z-index: calc(var(--layer-floating) + 1); display: grid; grid-template-columns: repeat(2, max-content); align-content: center; gap: 6px;
+    position: relative; z-index: calc(var(--layer-floating) + 1); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: center; gap: 6px;
     width: var(--tablet-tools-w); height: var(--tablet-bar-h); margin: calc(-1 * var(--tablet-bar-h)) 0 0 15px; padding: 0; pointer-events: none;
   }
   .qd-mat-utilities :is(button, .qd-mat-more) { pointer-events: auto; }
@@ -205,20 +205,18 @@
    Take over bar takes the action pill's column: the tape across the top, Take over, speed and Skip in one row under
    it. The hand is always whole here (decision 244), so it stays visible, dimmed, while Auto plays. */
 @media (min-width: 761px) and (max-width: 1023px), (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) {
-  .playtest-shell.playtest-shell--live.playtest-shell--engine.mat-v3:has(.qd-mat-utilities .auto-button) { --tablet-tools-w: 284px; }
-  .qd-mat-utilities:has(.auto-button) { grid-template-columns: repeat(3, max-content); }
   .auto-bar--desk { grid-column: 2; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "tape tape" "take tools"; gap: 6px 10px; }
   .auto-bar--desk .auto-tape { justify-self: start; padding-block: 4px; }
   .auto-bar--desk .auto-takeover { min-height: 50px; }
   .auto-bar--desk .auto-skip { flex: 0 1 auto; }
 }
 
-/* ---------- Tag Team / Boss Blitz team rail on a tablet (long-pages decision 7) ----------
+/* ---------- Tag Team / Boss Blitz team rail on a tablet and on desktop (long-pages decision 7, decision SN-10) ----------
    The rail shows portraits and HP only, in one row, so it never takes width from the mat; its "Team" button opens the
-   team sheet (app/mat/mat-team-sheet.tsx) with names, HP numbers and the Tag in buttons. Off a tablet the button is
-   hidden and the rail is the full one. */
+   team sheet (app/mat/mat-team-sheet.tsx) with names, HP numbers and the Tag in buttons. Desktop gets the tablet's
+   sheet too (owner, Dec 17). On a phone the button is hidden and the rail is the full one. */
 .playtest-shell.mat-v3 .roster-sheet-open { display: none; }
-@media (min-width: 761px) and (max-width: 1023px), (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) {
+@media (min-width: 761px) {
   .playtest-shell.mat-v3 .roster-rail > header { align-items: center; }
   .playtest-shell.mat-v3 .roster-rail > header b { display: none; }
   .playtest-shell.mat-v3 .roster-sheet-open {

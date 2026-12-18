@@ -81,8 +81,8 @@ export type CareerState = {
   purchases?: Purchase[];
   /** Quarter milestones paid, as "<level>:<25|50|75>" (content/packs.json levelTrack quarters). */
   claimedQuarters?: string[];
-  /** The track revision this career's Merit is on (levelTrack.curveRevision); an older one moves once (engine migrateCurve). */
-  curveRevision?: number;
+  /** The track revision this career's Merit is on (levelTrack.curveRevision); an older one moves once (engine migrateCurve). */ curveRevision?: number;
+  /** Schema 4: milestone rewards on their own ledger sources; without it they move once (engine migrateMilestoneLedger). */ milestoneLedger?: boolean;
   /** The highest Clearance Level held: the level never drops below it (no demotion). */
   levelFloor?: number;
   /** Fighters and Bosses kept from an earlier track (a retuned table never takes one away). */
@@ -115,7 +115,7 @@ export type Purchase = { id: string; item: string; kind: string; price: number; 
 /** Who played a match: its turns, those Auto played, and those Auto finished while nobody watched (Skip, away). */
 type TurnControl = { turns: number; autoTurns: number; unwatchedTurns?: number; watchedSpeeds?: Record<string, number> };
 /** Where unattended Merit came from (content/packs.json earnRules.timesheet.sources). */
-export type TimesheetSource = "ladder-auto" | "quarterly-review" | "auto-continue" | "offline" | "unwatched";
+export type TimesheetSource = "ladder-auto" | "ladder-watched" | "quarterly-review" | "auto-continue" | "offline" | "unwatched";
 /** Who earned a result: its player by hand, or (earned without them) the Timesheet source it is charged to. */
 export type ResultSource = "hand" | TimesheetSource;
 type TimesheetLedger = { day: string | null; used: number; carried: number; bySource: Partial<Record<TimesheetSource, number>> };
@@ -160,7 +160,7 @@ export type Payroll = {
  * without its player (auto-continue, a sparring report): all its Merit is charged to `source`, and `unpaid` ("Keep
  * going unpaid") files it for no Merit at all. A table with its own source (the Ladder's auto-battle) needs neither.
  */
-export type MatchReceipt = { matchId: string; mode: string; table: string; result: "win" | "loss"; rounds: number; difficulty?: string; promotions: number; opponents: number; bossStage?: string; day: string; at: string; played?: Record<string, number>; event?: string; chapter?: string; finishes?: boolean; finishedBefore?: number; assist?: string; control?: TurnControl; timesheet?: { source: TimesheetSource; unpaid?: boolean } };
+export type MatchReceipt = { matchId: string; mode: string; table: string; result: "win" | "loss"; rounds: number; difficulty?: string; promotions: number; opponents: number; bossStage?: string; day: string; at: string; played?: Record<string, number>; event?: string; chapter?: string; finishes?: boolean; finishedBefore?: number; assist?: string; control?: TurnControl; timesheet?: { source: TimesheetSource; unpaid?: boolean; speed?: number } };
 /** `retired`: a First Printing booster no longer opened (migration data), listed for the careers that completed it before the switch. */
 export type SeriesStatus = { id: string; name: string; edition: string; retired?: boolean; /** A retired booster's: the series it became. */ successor?: string; unlockLevel: number | null; unlocked: boolean; owned: number; total: number; complete: boolean; rewards: Reward[]; completionReward: Reward | null; foils: number; gilded: boolean; cardsPerPack: number; look: SeriesLook | null };
 /** A series' bag colours (content/editions/second-printing/series.json `look`): a printed object, the same in both themes. */
@@ -242,12 +242,12 @@ type Economy = {
   grantRewards(state: CareerState, grant: { receiptId: string; mode: string; rewards: Reward[]; at?: string | null }): { state: CareerState; payroll: Payroll };
   applyFieldTestRun(state: CareerState, run: FieldRunFiling & { day?: string | null; at?: string | null }): { state: CareerState; payroll: Payroll };
   /** The Timesheet on `day` ("YYYY-MM-DD"), or null without Timesheet rules. */
-  timesheet(state: CareerState, day: string | null): TimesheetStatus | null;
+  timesheet(state: CareerState, day: string | null, source?: TimesheetSource | null): TimesheetStatus | null;
   /** Every Merit a career has been paid: counted toward the level plus Merit only. */
   lifetimeMerit(state: CareerState | null): number;
   /** The share of a source's Merit that counts toward the Clearance Level. */
   clearanceWeight(source: string): number;
-  timesheetRules: { dailyMerit: number; carryDays: number; sources: Record<string, { label: string; dayShare?: number }> } | null;
+  timesheetRules: { dailyMerit: number; carryDays: number; sources: Record<string, { label: string; dayShare?: number; dayMerit?: number; room?: string; free?: boolean }> } | null;
   /** The Paid Time Off bank and its rules, or null without them. */
   paidTimeOff(state: CareerState): PaidTimeOffStatus | null;
   /** Bank whole hours away as Paid Time Off, up to the cap. */
@@ -265,7 +265,7 @@ type Economy = {
 };
 
 /** A finished Corporate Ladder run's commendation. `timesheetSource`: who played its auto bouts (default the one-tap auto-battle); `unpaid`: Keep going unpaid. */
-type FieldRunFiling = { runId: string; floorsCleared: number; passed: boolean; firstPassWithFighter?: boolean; foughtShare?: number; timesheetSource?: TimesheetSource; unpaid?: boolean };
+type FieldRunFiling = { runId: string; floorsCleared: number; passed: boolean; firstPassWithFighter?: boolean; foughtShare?: number; watchedShare?: number; timesheetSource?: TimesheetSource; unpaid?: boolean };
 
 // The economy reads no First Printing card but the shared fighters: the collectible cards are the Second Printing's
 // ("SP:" keys), its Boss Profiles come from the cards the browser deals, and the series, the migration's lists and the
@@ -288,7 +288,7 @@ export async function exportCode(state: CareerState) {
     ...(state.foils?.length ? { f: state.foils } : {}), ...(state.usage && Object.keys(state.usage).length ? { u: state.usage } : {}),
     ...(state.claimedSeries?.length ? { cs: state.claimedSeries } : {}), ...(state.purchases?.length ? { pu: state.purchases } : {}),
     ...(state.claimedQuarters?.length ? { q: state.claimedQuarters } : {}), ...(state.curveRevision ? { cv: state.curveRevision } : {}),
-    ...(state.levelFloor ? { lf: state.levelFloor } : {}), ...(state.keptRoster?.length ? { kr: state.keptRoster } : {}), ...(state.modesUsed?.length ? { mu: state.modesUsed } : {}),
+    ...(state.milestoneLedger ? { ml: 1 } : {}), ...(state.levelFloor ? { lf: state.levelFloor } : {}), ...(state.keptRoster?.length ? { kr: state.keptRoster } : {}), ...(state.modesUsed?.length ? { mu: state.modesUsed } : {}),
     ...(state.collectionMigration ? { cm: state.collectionMigration } : {}),
     ...(state.ledger ? { lg: state.ledger } : {}), ...(state.claimedGrants?.length ? { cg: state.claimedGrants } : {}),
     ...(state.storyFinishes && Object.keys(state.storyFinishes).length ? { sf: state.storyFinishes } : {}), ...(state.timesheet ? { ts: state.timesheet } : {}), ...(state.pto ? { pt: state.pto } : {}),
@@ -371,7 +371,7 @@ export async function parseCode(code: string): Promise<CareerState> {
     starterKits: data.k, opened: decodeCardSet((data.o ?? {}) as { bits?: Record<string, string>; loose?: string[] }), wallet: data.w,
     merit: data.m, meritOnly: data.mo, claimedLevels: data.l, bonusRewards: data.b, streak: data.st, stats: data.x, foils: data.f, usage: data.u,
     claimedSeries: data.cs, purchases: data.pu,
-    claimedQuarters: data.q, curveRevision: data.cv, levelFloor: data.lf, keptRoster: data.kr, modesUsed: data.mu, collectionMigration: data.cm,
+    claimedQuarters: data.q, curveRevision: data.cv, milestoneLedger: data.ml === 1, levelFloor: data.lf, keptRoster: data.kr, modesUsed: data.mu, collectionMigration: data.cm,
     ledger: data.lg, claimedGrants: data.cg, storyFinishes: data.sf, timesheet: data.ts, pto: data.pt, latestDay: data.ld, paidIds: data.pi,
   });
 }
@@ -408,8 +408,8 @@ export function normalizeState(raw: Record<string, unknown>): CareerState {
     claimedSeries: [...new Set(asStrings(raw.claimedSeries))].sort(),
     purchases: asPurchases(raw.purchases),
     claimedQuarters: [...new Set(asStrings(raw.claimedQuarters).filter((key) => /^\d+:(25|50|75)$/.test(key)))],
-    // A record without a revision was saved before the track had one: revision 1, which moves once on load.
-    curveRevision: Math.max(1, Math.floor(asNumber(raw.curveRevision, 1))),
+    // No revision stays none: the engine reads it as this track's and marks held milestones claimed, unpaid (migrateCurve).
+    ...(raw.curveRevision === undefined || raw.curveRevision === null ? {} : { curveRevision: Math.max(1, Math.floor(asNumber(raw.curveRevision, economy.curveRevision))) }), ...(raw.milestoneLedger === true ? { milestoneLedger: true } : {}),
     levelFloor: Math.max(1, Math.floor(asNumber(raw.levelFloor, 1))),
     keptRoster: [...new Set(asStrings(raw.keptRoster))],
     modesUsed: [...new Set(asStrings(raw.modesUsed))],
@@ -515,7 +515,7 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
    * played stay open for good. Runs once, as the career moves to this track.
    */
   const withModeHistory = (state: CareerState): CareerState => {
-    if ((state.curveRevision ?? 1) >= economy.curveRevision) return state;
+    if ((state.curveRevision ?? economy.curveRevision) >= economy.curveRevision) return state;
     const hasRecord = (name: string) => orWhenStorageFails(() => storage()?.getItem(`${SAVE_PREFIX}${name}`) != null, false);
     const played = modesEvidenced(state, hasRecord);
     return { ...state, modesUsed: [...new Set([...(state.modesUsed ?? []), ...played])].sort() };
@@ -539,7 +539,7 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
    * career stored as schema 2 must read as newer to a pre-ledger build before it next changes).
    */
   function settleStored(stored: CareerState, olderSchema = false): CareerState {
-    const moved = (stored.curveRevision ?? 1) < economy.curveRevision;
+    const moved = stored.curveRevision === undefined || stored.curveRevision < economy.curveRevision;
     // One collection (cut-over M11): every owned First Printing card, foil and stamp moves onto its Second Printing
     // twin once. Versioned and idempotent; the save before it stays as the backup record (writeRecord).
     const migrated = economy.migrateToOneCollection(stored);
@@ -707,8 +707,8 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
      * Timesheet source, and `unpaid`, "Keep going unpaid", files it for no Merit; one played by hand may draw Paid Time
      * Off) and the Merit split (what counts toward the Clearance Level and what is Merit only, credited by the economy).
      */
-    fileResult(receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource = "hand", { unpaid = false }: { unpaid?: boolean } = {}): Payroll {
-      return fileReceipt(source === "hand" ? receipt : { ...receipt, timesheet: { source, ...(unpaid ? { unpaid: true } : {}) } });
+    fileResult(receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource = "hand", { unpaid = false, speed = 1 }: { unpaid?: boolean; speed?: number } = {}): Payroll {
+      return fileReceipt(source === "hand" ? receipt : { ...receipt, timesheet: { source, ...(unpaid ? { unpaid: true } : {}), ...(speed > 1 ? { speed } : {}) } });
     },
     /** @deprecated The reward door is `fileResult`; this stays until lanes 16, 18 and 23 switch their callers. */
     recordMatch(receipt: Omit<MatchReceipt, "day" | "at">): Payroll {
@@ -718,10 +718,10 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
     recordFieldTestRun(run: FieldRunFiling): Payroll {
       return filePaid((state, day, at) => economy.applyFieldTestRun(state, { ...run, day, at }));
     },
-    /** Today's Timesheet (the brass meter), or null without a career. */
-    timesheet(): TimesheetStatus | null {
+    /** Today's Timesheet (the brass meter), for one source's room when `source` is given, or null without a career. */
+    timesheet(source: TimesheetSource | null = null): TimesheetStatus | null {
       const current = get();
-      return current.state ? economy.timesheet(current.state, filedDay(current.state, now())) : null;
+      return current.state ? economy.timesheet(current.state, filedDay(current.state, now()), source) : null;
     },
     /** The Paid Time Off bank, or null without a career. */
     paidTimeOff(): PaidTimeOffStatus | null {

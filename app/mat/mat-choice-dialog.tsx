@@ -7,15 +7,17 @@ import { type EngineGame, type EnginePending } from "./engine-session.ts";
 import { choicePrompt, choiceTitle, findInstance, type PreviewLine } from "./mat-view.ts";
 import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
 import { CardPicture, useSeats, type MatCard } from "./mat-parts";
+import { optionGlyph } from "./choice-glyph.ts";
 
-export const SECONDARY_OPTION = /^(pass|skip|cancel|decline|keep)$/i;
-export const SECONDARY_LABEL = /^(skip|keep|leave|decline|cancel|no\b)/i;
-export const ZONE_LETTER: Record<string, string> = { High: "H", Mid: "M", Low: "L" };
+const SECONDARY_OPTION = /^(pass|skip|cancel|decline|keep)$/i;
+const SECONDARY_LABEL = /^(skip|keep|leave|decline|cancel|no\b)/i;
+const ZONE_LETTER: Record<string, string> = { High: "H", Mid: "M", Low: "L" };
 
 /**
  * A decision the engine is waiting on: a centred sheet over the mat. Zones are three big buttons with their damage
- * preview; cards show as small cards; "skip / keep / cancel" options sit in a quieter row. Number keys pick an
- * option and Tab stays inside. It cannot be dismissed: the game needs an answer.
+ * preview; cards show as small cards; an option with an amount is a glyph tile ("+1 Focus", then what it does: "Focus
+ * 3 → 4"; app/mat/choice-glyph.ts); "skip / keep / cancel" options sit in a quieter row. Number keys pick an option and
+ * Tab stays inside. It cannot be dismissed and has no Back: the engine allows no cancel, the game needs an answer.
  */
 export function ChoiceDialog({ game, pending, zones, onChoose }: { game: EngineGame; pending: EnginePending; zones: PreviewLine["zones"] | null; onChoose: (optionId: string) => void }) {
   const { me: HUMAN } = useSeats();
@@ -53,7 +55,9 @@ export function ChoiceDialog({ game, pending, zones, onChoose }: { game: EngineG
       {zoneChoice ? <div className="qd-choice__zones">{primary.map((option) => { const damage = zones?.find((entry) => entry.zone.toLowerCase() === option.id.toLowerCase()); return <button type="button" key={option.id} className={option.id === best ? "is-best" : ""} onClick={() => onChoose(option.id)} aria-keyshortcuts={String(key(option))}>
         <b aria-hidden="true">{ZONE_LETTER[option.id] ?? option.label[0]}</b><span>{option.label}</span>{damage && <small>{damage.amount} damage if unblocked</small>}{option.id === best && <em>Best zone</em>}<kbd aria-hidden="true">{key(option)}</kbd>
       </button>; })}</div>
-        : <div className={`qd-choice__options${primary.some((option) => cardFor(option)) ? " has-cards" : ""}`}>{primary.map((option) => { const card = cardFor(option); return <button type="button" key={option.id} className={card ? "is-card" : "is-text"} onClick={() => onChoose(option.id)} aria-keyshortcuts={String(key(option))}>
+        : <div className={`qd-choice__options${primary.some((option) => cardFor(option)) ? " has-cards" : ""}`}>{primary.map((option) => { const card = cardFor(option); const glyph = card ? null : optionGlyph(option.label, game.players[HUMAN] ?? null); if (glyph) return <button type="button" key={option.id} className={`is-glyph tone-${glyph.tone}`} onClick={() => onChoose(option.id)} aria-keyshortcuts={String(key(option))} aria-label={`${option.label}.${glyph.result ? ` ${glyph.result.replace(/ → /g, " to ").replace(/ · /g, ". ")}.` : ""}`}>
+          <b className="qd-choice__glyph" aria-hidden="true">{glyph.glyph}</b>{glyph.result && <small className="qd-choice__result" aria-hidden="true">{glyph.result}</small>}<kbd aria-hidden="true">{key(option)}</kbd>
+        </button>; return <button type="button" key={option.id} className={card ? "is-card" : "is-text"} onClick={() => onChoose(option.id)} aria-keyshortcuts={String(key(option))}>
           {card && <span className="qd-choice__art"><CardPicture card={card} /></span>}
           <span className="qd-choice__text">{card && <span className="qd-choice__kind">{card.subtype || card.cardType}</span>}<b>{option.label}</b>{card?.rulesText && <small>{card.rulesText}</small>}</span>
           <kbd aria-hidden="true">{key(option)}</kbd>

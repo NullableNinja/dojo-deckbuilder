@@ -140,7 +140,9 @@ test("the stage: a held, labelled modal; reduced motion draws the calm card; fol
   assert.match(stage, /if \(event\.key === "Escape"\) \{ event\.preventDefault\(\); event\.stopPropagation\(\); void later\(\); \}/, "Escape is Later");
   assert.match(stage, /if \(event\.key === "Tab"\) trapTab\(event, paperRef\.current\);/);
   assert.match(stage, /Skip all \(\{left \+ 1\}\)/);
-  assert.match(stage, /typeof navigator\.vibrate === "function"/, "haptics only where offered");
+  // Haptics go through the one guarded helper (offered, motion and intensity allowed: tests/ui/haptics.test.mjs).
+  assert.match(stage, /import \{ haptic \} from "\.\.\/ui\/haptics\.ts";/, "haptics only through the guarded helper");
+  assert.doesNotMatch(stage, /navigator\.vibrate\(/, "never a bare vibrate");
   assert.match(stage, /playFoley\("rip"\); playFoley\("stamp"/);
   const css = read("app/play/mode-reveal.css");
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);

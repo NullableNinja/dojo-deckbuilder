@@ -28,8 +28,8 @@ export type PhoneDeskProps = {
   onClose: () => void;
 };
 
-export const DESK_TAB: Record<DeskView, string> = { market: "Buy", belt: "Belt" };
-export const DESK_TITLE: Record<DeskView, string> = { market: "Market", belt: "Belt check" };
+const DESK_TAB: Record<DeskView, string> = { market: "Buy", belt: "Belt" };
+const DESK_TITLE: Record<DeskView, string> = { market: "Market", belt: "Belt check" };
 
 /**
  * The Ascend desk on a phone: your Focus pinned at the top (it updates as you buy), the table's steps as tabs, the

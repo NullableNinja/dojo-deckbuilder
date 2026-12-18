@@ -1,5 +1,5 @@
 // The Corporate Ladder's stop panel, in the run view's stage (app/ladder/ladder-run-view.tsx): the stop the run is on,
-// with its header and its choice (a bout, an incident, finds, the Infirmary, a fork or the merchant). Every stop is
+// with its header and its choice (a bout, an incident, finds, the Infirmary, a fork, the merchant or the corridor). Every stop is
 // drawn from what app/ladder/ladder-run.ts deals; nothing here reads a card, event or layout ID.
 import { useId, useState, type ReactNode, type RefObject } from "react";
 import { facingProps } from "../cards/card-art";
@@ -8,7 +8,7 @@ import { opponentHpWords } from "../career/spare-uniform";
 import { useFaceOffBanter } from "../mat/banter-runtime";
 import { FormerEmployeeTag } from "./former-employees.tsx";
 import type { AutoContinue } from "../mat/use-auto-continue";
-import { bossTitle, boutSetup, directLadderChoice, buyOffer, canAfford, chooseIncident, chooseInfirmary, chooseLane, eliteDrops, flavorFor, FLOORS, forkFor, halfFloorFor, incidentFor, infirmaryFor, isFight, leaveShop, offersFor, passStop, pettyCash, placeWords, rerollOffers, rerollsLeft, rivalFor, shopFor, takeOffer, twistFor, type FieldRun, type Stop } from "./ladder-run";
+import { bossTitle, boutSetup, directLadderChoice, buyOffer, canAfford, chooseIncident, chooseInfirmary, chooseLane, eliteDrops, flavorFor, FLOORS, forkFor, halfFloorFor, incidentFor, infirmaryFor, isFight, leaveShop, offersFor, passStop, pettyCash, placeWords, rerollOffers, rerollsLeft, resolverOf, rivalFor, shopFor, takeOffer, twistFor, type FieldRun, type Stop } from "./ladder-run";
 import { DECK_LABEL, stopLabel } from "./ladder-map";
 import { BossDossier, FloorRules } from "./ladder-floor-ui";
 import { ChoicePanel, GrudgeSheet, MerchantPanel, NoticeSlip, RouteCards, TwistChip } from "./ladder-stops-ui";
@@ -17,11 +17,16 @@ import { handFloorNote } from "./ladder-orders-ui";
 import type { useChainAfter } from "./ladder-chain-after";
 import { LadderObjectivePreview, LadderObjectiveProgress, useLadderPayPreview } from "./ladder-objective-preview";
 import { BY_ID, portrait, shortName } from "./ladder-fighters";
+import { PaperDie } from "../story/story-die";
+// The corridor rides in the Ladder's own lazy route chunk: a chunk of its own would add its name to Home's preload map.
+import CorridorPanel from "./ladder-corridor";
 
 const AUTO_TABLE = economy.packs.earnRules.tables.find((table) => table.id === "auto-battle");
 const AUTO_SHARE = AUTO_TABLE?.meritShare ?? 0;
-const TIMESHEET_DAILY = economy.timesheetRules?.dailyMerit ?? 0;
-const TIMESHEET_CARRY = economy.timesheetRules?.carryDays ?? 0;
+const LADDER_SOURCE = economy.timesheetRules?.sources["ladder-auto"];
+/** The Ladder's Timesheet room a day: its dayMerit, else its dayShare of the allowance. */
+const LADDER_ROOM = LADDER_SOURCE?.dayMerit ?? Math.floor((economy.timesheetRules?.dailyMerit ?? 0) * (LADDER_SOURCE?.dayShare ?? 1));
+const WATCHED_FREE = Boolean(economy.timesheetRules?.sources["ladder-watched"]?.free);
 
 type ChainAfter = ReturnType<typeof useChainAfter>;
 
@@ -111,12 +116,12 @@ export type BoutControls = {
 function BoutNotes({ run, rival, handFloor }: { run: FieldRun; rival: boolean; handFloor: number }) {
   return <>
     <p className="field-chain-note" id="field-chain-note">Auto-continue plays stop after stop on your Standing Orders and hands the run back when one of your stops comes up. {handFloorNote(shortName(run.fighterId), handFloor)}</p>
-    <small className="field-pay-note">{rival ? `A grudge match pays Petty Cash and a reward, never Merit, and is never charged to your Timesheet. Losing it costs HP: you limp on, and the run goes on.` : <>Fighting it yourself pays full Merit and stamps the cards you play. An auto-battle pays {Math.round(AUTO_SHARE * 100)}% of the Merit, with no bonuses or tickets, charged to your Timesheet: {TIMESHEET_DAILY} Merit a day for everything that plays without you, and unused days bank for up to {TIMESHEET_CARRY} days. Both count as a match for {shortName(run.fighterId)}.</>}</small>
+    <small className="field-pay-note">{rival ? `A grudge match pays Petty Cash and a reward, never Merit, and is never charged to your Timesheet. Losing it costs HP: you limp on, and the run goes on.` : <>Fighting it yourself pays full Merit and stamps the cards you play. An auto-battle is quick, so it pays {Math.round(AUTO_SHARE * 100)}% of the Merit, with no bonuses or tickets.{WATCHED_FREE ? " Watch its reel to the end and all of it counts toward your level, with no Timesheet. Skipped or unwatched, it" : " It"} draws on the Ladder's Timesheet: {LADDER_ROOM} Merit a day, shared with auto-continue. Both count as a match for {shortName(run.fighterId)}.</>}</small>
   </>;
 }
 
 /** A bout, an elite, a boss or a grudge match: who you face, its twist and stakes, and how to play it. */
-function BoutPanel({ run, stop, compact, controls, onSkip, briefing }: { run: FieldRun; stop: Stop; compact: boolean; controls: BoutControls; onSkip: () => void; briefing?: ReactNode }) {
+function BoutPanel({ run, stop, compact, controls, briefing }: { run: FieldRun; stop: Stop; compact: boolean; controls: BoutControls; briefing?: ReactNode }) {
   const { chain, after, battling, autoError, watch, onWatch, onAuto, onFightYourself, onResume, boutHeading, grudgeOpen, onGrudgeClosed } = controls;
   const setup = boutSetup(run);
   const opponent = BY_ID.get(setup.opponentId);
@@ -135,7 +140,6 @@ function BoutPanel({ run, stop, compact, controls, onSkip, briefing }: { run: Fi
         <button type="button" className="button primary" onClick={onAuto} disabled={battling} aria-describedby={payEstimate ? autoPayId : undefined}>{battling ? "Battling…" : rival ? "Watch the reel" : "Auto-battle"}</button>
         <button type="button" className="button ghost" onClick={onFightYourself} disabled={battling} aria-describedby={payEstimate ? handPayId : undefined}>Fight it yourself</button>
         <button type="button" className="button ghost field-chain-start" onClick={battling ? after.toggle : chain.press} aria-pressed={battling ? after.on : undefined} disabled={chain.handFloor < stop.floor + 1} aria-describedby="field-chain-note">{battling && after.on ? "Starts after this bout" : <>Auto-continue <span aria-hidden="true">⇥</span></>}</button>
-        {rival && <button type="button" className="button ghost" onClick={onSkip} disabled={battling}>Skip grudge</button>}
       </>}
     </div>
     {!onResume && payEstimate && <LadderObjectivePreview preview={payEstimate} activeId={handPayId} autoId={autoPayId} showMeter={compact} />}
@@ -161,7 +165,7 @@ function BoutPanel({ run, stop, compact, controls, onSkip, briefing }: { run: Fi
       {autoError && <p className="field-auto-error" role="alert">That auto-battle could not finish. Nothing was filed: try again, or fight it yourself.</p>}
     </div>
     {rival && !onResume && <GrudgeSheet open={grudgeOpen && !battling} title={rival.title} text={rival.text} opponentName={opponent?.name ?? ""} stakes={rival.stakes}
-      onWatch={() => { onGrudgeClosed(); onAuto(); }} onFight={() => { if (onFightYourself()) onGrudgeClosed(); }} onSkip={onSkip} onClose={onGrudgeClosed} returnFocus={boutHeading} />}
+      onWatch={() => { onGrudgeClosed(); onAuto(); }} onFight={() => { if (onFightYourself()) onGrudgeClosed(); }} onClose={onGrudgeClosed} returnFocus={boutHeading} />}
   </div>;
 }
 
@@ -195,15 +199,16 @@ export function StopPanel({ run, stop, compact, save, controls }: { run: FieldRu
     {run.stop === 0 && run.bouts.length === 0 && run.buildingNotice && !(compact && fight) && <NoticeSlip title={run.buildingNotice.title} line={run.buildingNotice.line} />}
     <StopHeader run={run} stop={stop} compact={compact} />
     <span className="field-stop-label">{placeWords(run)} · {stopLabel(stop)}</span>
-    {run.notice?.at === run.stop && <p className="field-notice" role="status"><b>{run.notice.title}.</b> {run.notice.text}</p>}
+    {run.notice?.at === run.stop && <p className="field-notice" role="status">{run.notice.die !== undefined && <PaperDie value={run.notice.die} small />}<b>{run.notice.title}.</b> {run.notice.text}</p>}
     {stop.kind !== "event" && flavorFor(run) && <p className="field-flavor">{flavorFor(run)}</p>}
   </>;
   return <>
     {!(compact && fight) && briefing}
-    {fight && <BoutPanel run={run} stop={stop} compact={compact} controls={controls} onSkip={() => save(passStop(run))} briefing={compact ? briefing : undefined} />}
+    {fight && <BoutPanel run={run} stop={stop} compact={compact} controls={controls} briefing={compact ? briefing : undefined} />}
     {stop.kind === "event" && <EventPanel run={run} stop={stop} save={save} />}
     {(stop.kind === "boon" || stop.kind === "supply" || stop.kind === "vending") && <FieldOffers key={`${run.id}:${run.stop}`} run={run} kind={stop.kind} compact={compact} onSave={save} />}
     {stop.kind === "infirmary" && <InfirmaryPanel run={run} save={save} />}
+    {resolverOf(stop.kind) === "keep-one" && <CorridorPanel run={run} autopilot={controls.chain.running} save={save} />}
     {stop.kind === "fork" && fork && <section className="field-fork" aria-labelledby="field-fork-title">
       <h2 id="field-fork-title">Choose a route</h2>
       <p className="field-flavor">Both routes meet again at the merchant.</p>

@@ -4,6 +4,7 @@
 // surprise for the unlock reveal on Home, app/mode-reveal.tsx), fighters, Forge slots and Gold Stars, then tickets,
 // Foil Sheets and keepsakes. Fighters are then unmasked one by one (app/shell/unlock-reveal.tsx).
 // Reduced motion: no stamp slam, no confetti, the same content at once. Presentation only.
+import { haptic } from "../ui/haptics.ts";
 import { useEffect, useRef } from "react";
 import type { Reward } from "./career";
 import { announcedRewards, rewardLabel } from "./career-labels";
@@ -34,7 +35,7 @@ export function LevelUpCeremony({ level, rewards, motion, onDone }: { level: num
   const rest = rewards.filter((reward) => reward.kind !== "unlock-mode" && !BIG.has(reward.kind));
   useEffect(() => {
     doneRef.current?.focus();
-    if (!still) { playFoley("fanfare"); if (typeof navigator.vibrate === "function") navigator.vibrate([20, 60, 20, 60, 40]); }
+    if (!still) { playFoley("fanfare"); haptic([20, 60, 20, 60, 40]); }
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") { event.preventDefault(); onDone(); }
       if (event.key === "Tab") keepFocusInside(paperRef.current, event);

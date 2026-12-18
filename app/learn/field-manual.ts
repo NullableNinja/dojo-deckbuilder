@@ -65,7 +65,7 @@ const earn = packsJson.earnRules as unknown as {
   tables: { id: string; meritShare?: number }[];
   eventMeritMultipliers: Record<string, number>;
   autoPlay: { allAutoMeritShare: number; ticketsNeedSelfShare: number };
-  timesheet: { dailyMerit: number; carryDays: number };
+  timesheet: { dailyMerit: number; carryDays: number; sources: Record<string, { dayMerit?: number; dayShare?: number; free?: boolean }> };
   clearance: { weights: Record<string, number> };
   jobBoard: { fees: Record<string, Grants> };
   weeklyBoss: { milestones: Grants[] };
@@ -75,7 +75,10 @@ const percent = (share: number) => `${Math.round(share * 100)}%`;
 const times = (multiplier: number) => String(Math.round(multiplier * 100) / 100);
 const fees = Object.values(earn.jobBoard.fees).map((fee) => fee.merit ?? 0);
 const firstWin = earn.bonuses.find((bonus) => bonus.id === "first-win-of-day")?.grants ?? {};
-const withoutYou = Math.max(...Object.entries(earn.clearance.weights).filter(([source]) => source !== "hand" && source !== "watched").map(([, weight]) => weight));
+/** The most any play without you counts: watched sources (a free Timesheet source, a Ladder reel watched to its end) are not "without you". */
+const withoutYou = Math.max(...Object.entries(earn.clearance.weights).filter(([source]) => source !== "hand" && source !== "watched" && !earn.timesheet.sources[source]?.free).map(([, weight]) => weight));
+/** A Timesheet source's daily room, in Merit. */
+const roomOf = (source: string) => earn.timesheet.sources[source]?.dayMerit ?? Math.floor(earn.timesheet.dailyMerit * (earn.timesheet.sources[source]?.dayShare ?? 1));
 
 /** Every {{fact}} a Manual entry may name, as the words it prints. */
 // Tempo's size (content/dojo-game.json turn.tempo, engine/tempo.mjs): the base bonus, its cap, and the Speed lead that reaches the cap.
@@ -99,8 +102,9 @@ export const FACTS: Readonly<Record<string, string>> = {
   allAutoShare: percent(earn.autoPlay.allAutoMeritShare),
   ticketsNeedSelf: percent(earn.autoPlay.ticketsNeedSelfShare),
   ladderAutoShare: percent(earn.tables.find((table) => table.id === "auto-battle")?.meritShare ?? 0),
-  timesheetDaily: String(earn.timesheet.dailyMerit),
-  timesheetCarryDays: String(earn.timesheet.carryDays),
+  timesheetLadder: roomOf("ladder-auto").toLocaleString("en-US"),
+  timesheetSkipped: roomOf("unwatched").toLocaleString("en-US"),
+  timesheetOffline: roomOf("offline").toLocaleString("en-US"),
   ladderMultiplier: times(earn.eventMeritMultipliers["field-test"] ?? 1),
   blitzEffort: times(earn.modes.find((mode) => mode.mode === "dojo-drama")?.effortMeritMultiplier ?? 1),
   tagTeamEffort: times(earn.modes.find((mode) => mode.mode === "tag-team")?.effortMeritMultiplier ?? 1),
@@ -125,13 +129,13 @@ export function matchPayRows(): { when: string; pays: string }[] {
   ];
 }
 
-/** "What counts toward your level" (content/packs.json earnRules.clearance) and the Timesheet's daily allowance. */
+/** "What counts toward your level" (content/packs.json earnRules.clearance) and the Timesheet's daily rooms. */
 export function levelCountRows(): { when: string; counts: string }[] {
   return [
     { when: "Played by hand", counts: FACTS.handShare },
     { when: "Auto you watch", counts: FACTS.watchedShare },
     { when: "Earned without you", counts: FACTS.withoutYouShare },
-    { when: "The Timesheet", counts: `${FACTS.timesheetDaily} Merit a day without you, banked up to ${FACTS.timesheetCarryDays} days` },
+    { when: "The Timesheet", counts: `A room a day: ${FACTS.timesheetLadder} Merit for the Ladder's Auto, ${FACTS.timesheetSkipped} for Auto turns you skip; a Ladder reel you watch is free` },
   ];
 }
 
@@ -173,11 +177,22 @@ const BY_ID = new Map(MANUAL_ENTRIES.map((entry) => [entry.id, entry]));
 const BY_NAME = new Map(MANUAL_ENTRIES.map((entry) => [slugOf(entry.term), entry]));
 /** An entry by its id, or by its name as an old link wrote it (#glossary/Focus Cost, #rulings/house/Steal the Belt). */
 export const manualEntry = (id: string | undefined) => (id ? BY_ID.get(slugOf(id)) ?? BY_NAME.get(slugOf(id)) ?? null : null);
-export const tabEntries = (tab: ManualTab) => MANUAL_ENTRIES.filter((entry) => entry.tab === tab);
+/**
+ * Draft entries (new wording that waits for the owner's approval) are listed only in development builds: production
+ * holds them back from the index, the searches and "See also" (design study W1-25). A direct link and a term slip still
+ * open one, unstamped. Under Node (the tests) `import.meta.env` is undefined, so drafts are held back there too.
+ */
+export const SHOW_DRAFTS: boolean = Boolean((import.meta.env ?? {}).DEV);
+type Listing = { drafts?: boolean };
+/** Whether an entry is listed (index, search, "See also") in this build. */
+export const isListed = (entry: ManualEntry, { drafts = SHOW_DRAFTS }: Listing = {}) => drafts || !entry.draft;
+/** Whether an entry shows its draft stamp: only where drafts are listed, so players never see the approval workflow. */
+export const isStamped = (entry: ManualEntry, { drafts = SHOW_DRAFTS }: Listing = {}) => drafts && entry.draft;
+export const tabEntries = (tab: ManualTab, listing: Listing = {}) => MANUAL_ENTRIES.filter((entry) => entry.tab === tab && isListed(entry, listing));
 export const draftEntries = () => MANUAL_ENTRIES.filter((entry) => entry.draft);
 
 /** One of the four jobs the modes do (docs/cleanup/story-ladder-overlap.md §4): its label, its line, its modes' entries. */
-export type ModeJob = { id: string; label: string; line: string; entries: ManualEntry[] };
+type ModeJob = { id: string; label: string; line: string; entries: ManualEntry[] };
 export const MODE_JOBS: readonly ModeJob[] = (manualJson.modes.jobs as { id: string; label: string; line: string; modes: string[] }[]).map((job) => ({
   id: job.id, label: job.label, line: job.line,
   entries: job.modes.map((id) => {
@@ -188,8 +203,8 @@ export const MODE_JOBS: readonly ModeJob[] = (manualJson.modes.jobs as { id: str
 }));
 
 /** A tab's entries in its topics, in the filed order (Terms by its five topics, Rulings by topic, A-Z inside each). */
-export function tabTopics(tab: ManualTab): { topic: string; entries: ManualEntry[] }[] {
-  const entries = tabEntries(tab);
+export function tabTopics(tab: ManualTab, listing: Listing = {}): { topic: string; entries: ManualEntry[] }[] {
+  const entries = tabEntries(tab, listing);
   const filed = tab === "modes" ? manualJson.modes.groups.map((group) => group.label) : ((manualJson.topics as Record<string, string[]>)[tab] ?? []);
   const order = [...filed, ...[...new Set(entries.map((entry) => entry.topic))].filter((topic) => !filed.includes(topic)).sort()];
   const sorted = (list: ManualEntry[]) => (tab === "modes" ? list : [...list].sort((a, b) => a.term.localeCompare(b.term)));
@@ -205,7 +220,7 @@ const matches = (haystack: string, needle: string) => ` ${normal(haystack)} `.in
  * The Manual's own search, over every tab: a name or alias that starts with the words ranks first, then a gist, then
  * the full meaning. "XP" finds Merit (an alias) and the rules word XP; "tickets" finds Booster Ticket.
  */
-export function searchManual(query: string): ManualEntry[] {
+export function searchManual(query: string, listing: Listing = {}): ManualEntry[] {
   const needle = normal(query);
   if (!needle) return [];
   const rank = (entry: ManualEntry) => {
@@ -216,7 +231,7 @@ export function searchManual(query: string): ManualEntry[] {
     if (matches(`${entry.meaning} ${entry.note ?? ""} ${entry.topic}`, needle)) return 3;
     return -1;
   };
-  return MANUAL_ENTRIES.map((entry) => ({ entry, score: rank(entry) }))
+  return MANUAL_ENTRIES.filter((entry) => isListed(entry, listing)).map((entry) => ({ entry, score: rank(entry) }))
     .filter((hit) => hit.score >= 0)
     .sort((a, b) => a.score - b.score || a.entry.term.localeCompare(b.entry.term))
     .map((hit) => hit.entry);

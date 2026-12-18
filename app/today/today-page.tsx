@@ -1,7 +1,8 @@
-// Today (#today; docs/cleanup/plan.md §2.6-§2.7, overlap M4): about ten minutes of daily work in one place. The Memo of
-// the Day on top (engine/run/memo.mjs), then three tabs: the Contract of the Day (the Daily Bout and its card challenge on
+// Today (#today; docs/cleanup/plan.md §2.6-§2.7, overlap M4): about ten minutes of daily work in one place. One line of
+// how much is still open, then three tabs (the fight leads, design study W2-05): the Contract of the Day (the Daily Bout and its card challenge on
 // weekdays, keeping `paper-fu-daily-v1` and its streak; the Night Shift on weekends, with the bout below it), today's contracts (the Job Board) and the week's
-// Quarterly Review. Rows other pages register in app/today/today-rows.ts follow the tabs. Every record is read where it
+// Quarterly Review; the Memo of the Day (engine/run/memo.mjs) sits under them as the rule of the day. Rows other pages
+// register in app/today/today-rows.ts follow. Every record is read where it
 // already lives; nothing here files a result or decides a rule. Each tab keeps its record behind a "Your record"
 // disclosure (LP-8), so the page stays inside the phone budget.
 import { Suspense, useCallback } from "react";
@@ -14,7 +15,7 @@ import { useModeAccess } from "../play/mode-gate";
 import { PageTabs, usePageTab, type PageTab } from "../ui/page-tabs";
 import { currentWorldFlags } from "../story/world-state.ts";
 import { dailyNumber, streaks } from "./daily-bout.ts";
-import { AssistedStamp, AttendanceRecord, Strip, untilNextBout } from "./daily-bout-ui";
+import { AssistedStamp, AttendanceRecord, StreakChip, streakHeading, streakWords, Strip, untilNextBout } from "./daily-bout-ui";
 import { useDailyRecord } from "./daily-store.ts";
 import { dailyBoutAction, fighterById, fighterName, launchDailyBout, todaysBout } from "./daily-launch.ts";
 import { BOARD, boardFor, completedOn, tierOf } from "./job-board";
@@ -46,16 +47,18 @@ function Face({ catalogId }: { catalogId: string }) {
 }
 
 /**
- * The Memo of the Day: today's one twist on every Corporate Ladder run. It pays nothing extra. Your own house rules
- * (Office Memos) are written on the Friends desk, where they play (docs/design/plain-english-features.md).
+ * The Memo of the Day: today's one twist on every Corporate Ladder run. It pays nothing extra. It sits under the day's
+ * fight (W2-05), with a plain link to write your own house rules (Office Memos) on the Friends desk, where they play
+ * (docs/design/plain-english-features.md).
  */
-function MemoOfTheDay({ now }: { now: Date }) {
+function MemoOfTheDay({ now, builder }: { now: Date; builder: boolean }) {
   const memo = memoOfTheDay(now);
   if (!memo.id) return null;
   return <aside className="today-memo" aria-labelledby="today-memo-title">
-    <span className="eyebrow" id="today-memo-title">Today on the Corporate Ladder</span>
+    <span className="eyebrow" id="today-memo-title">Rule of the day</span>
     <p>{sentence(memoTwist(memo.line))}</p>
     <small>{memo.title} · every Ladder run today</small>
+    {builder && <a className="today-memo-builder" href={serializeRoute({ page: "duel" })}>Write your own house rules <span aria-hidden="true">→</span></a>}
   </aside>;
 }
 
@@ -71,6 +74,9 @@ function DailyContract({ now, streakOnly = false }: { now: number; streakOnly?: 
   const result = record.results[today];
   const streak = streaks(record, today);
   const status = result ? `${result.won ? "Won" : "Lost"} in ${result.rounds} ${result.rounds === 1 ? "round" : "rounds"}` : "Not filed yet";
+  const { stake, chip } = streakWords(streak, Boolean(result));
+  // The one fight button: pinned above the thumb bar on phones on weekdays (design study P1-04), inline in the weekend's short row.
+  const fight = <button type="button" className={`button ${result ? "ghost" : "primary"}`} onClick={() => launchDailyBout(bout, Boolean(result), "#today")}>{dailyBoutAction(bout, Boolean(result))} <span aria-hidden="true">→</span></button>;
   return <section className={`today-contract${streakOnly ? " is-streak" : ""}`} aria-labelledby="today-daily-title">
     <span className="eyebrow">{streakOnly ? "Keep your streak" : "Contract of the Day"} · Daily #{dailyNumber(today)}</span>
     <h2 id="today-daily-title" className="today-bout">
@@ -82,13 +88,14 @@ function DailyContract({ now, streakOnly = false }: { now: number; streakOnly?: 
     </div>
     <p className="today-status"><b>{status}</b> <AssistedStamp result={result} />{streak.played > 0 && <span> · {streak.played}-day streak</span>}</p>
     {result && !streakOnly && <Strip marks={result.strip} />}
+    {!streakOnly && <div className="today-fight pf-pinned-cta">{fight}{stake && <small className="daily-stake">{stake}</small>}</div>}
     <div className="today-actions">
-      <button type="button" className={`button ${result ? "ghost" : "primary"}`} onClick={() => launchDailyBout(bout, Boolean(result), "#today")}>{dailyBoutAction(bout, Boolean(result))} <span aria-hidden="true">→</span></button>
+      {streakOnly && fight}
       <a className="button ghost" href={serializeRoute({ page: "daily" })}>Daily Bout desk</a>
-      {!streakOnly && <small>Resets at local midnight · {untilNextBout(now)} left</small>}
+      {!streakOnly && <small>Resets at local midnight · {untilNextBout(now)} left <StreakChip text={chip} /></small>}
     </div>
     {!streakOnly && <details className="reference-disclosure today-record">
-      <summary>Your record · {streak.played}-day streak</summary>
+      <summary>Your record{streak.played ? ` · ${streakHeading(streak)}` : ""}</summary>
       <AttendanceRecord record={record} today={today} />
       <p className="today-note">The first bout you finish each day is your official result. Everyone plays the same card, challenge and shuffle. Retry for the card the same day; your streak keeps the first result.</p>
     </details>}
@@ -149,13 +156,6 @@ export default function TodayPage({ schedule }: { schedule?: ScheduleActivity | 
   const [chosen, setChosen] = usePageTab<TabId>(defaultTab ? [defaultTab, ...tabs.filter((entry) => entry !== defaultTab)] : [{ id: "contract", label: "Daily" }], "today-tab");
   const tab = schedule ? "weekly" : tabs.find((entry) => entry.id === chosen)?.id ?? defaultTab?.id;
   const remaining = tabs.flatMap((entry) => entry.tasks ?? []).length + rows.filter(({ status }) => !status.done).length;
-  const taskSummary: Record<string, string> = {
-    "daily-bout": "Daily Bout · Unfiled",
-    "job-board": `Jobs · ${jobsOpen} open`,
-    "quarterly-review": review.active ? "Review · Resume" : `Review · ${left} left`,
-    "night-shift": "Night Shift · Unfiled",
-  };
-  const nextTasks = tabs.flatMap((entry) => (entry.tasks ?? []).map((task) => ({ ...task, tab: entry.id }))).slice(0, 3);
 
   if (typeof schedule === "string") return <TodayActivity activity={schedule} now={now} />;
   const switchTab = (next: TabId) => {
@@ -169,17 +169,14 @@ export default function TodayPage({ schedule }: { schedule?: ScheduleActivity | 
       <span className="eyebrow">{LONG_DAY.format(date)}</span>
       <h1 id="today-title">Today.</h1>
       {work.ready && <p>{remaining ? `${remaining} thing${remaining === 1 ? "" : "s"} still open today.` : "All caught up for today."}</p>}
-      {nextTasks.length > 0 && <ul className="today-next-tasks" aria-label="Work still open">{nextTasks.map((task) => <li key={task.id}>
-        <button type="button" aria-label={task.label} onClick={() => { switchTab(task.tab); document.getElementById(`today-tab-${task.tab}`)?.focus(); }}>{taskSummary[task.id] ?? task.label}</button>
-      </li>)}</ul>}
       <a className="today-rewards-link" href={serializeRoute({ page: "today", schedule: "rewards" })}>Reward history <span aria-hidden="true">→</span></a>
     </header>
-    <MemoOfTheDay now={date} />
     {tab && <PageTabs id="today" label="Today's work" className="today-tabs" tabs={tabs} value={tab} onChange={switchTab}>
       {tab === "contract" && <ContractOfTheDay now={now} nightShift={open("campaigns")} />}
       {tab === "contracts" && <Contracts day={day} />}
       {tab === "weekly" && <TodaySchedule activities={activitySchedule(now, daily, open)} />}
     </PageTabs>}
+    <MemoOfTheDay now={date} builder={open("duel")} />
     {rows.length > 0 && <ul className="today-rows" aria-label="Also today">{rows.map(({ row, status }) => <li key={row.id} className={status.done ? "is-done" : ""}>
       <a href={serializeRoute(row.route)}><span className="today-tick" aria-hidden="true">{status.done ? "✓" : ""}</span><span><b>{status.label}</b><small>{status.note}</small></span><i aria-hidden="true">→</i></a>
     </li>)}</ul>}

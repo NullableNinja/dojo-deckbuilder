@@ -216,3 +216,25 @@ test("a saved log keeps only hand-offs the match could have made: no person in t
   assert.deepEqual(retired.controllerOf(0), AUTO(AUTO_STYLES.default), "a style no longer on file plays the default");
   assert.ok(retired.runToEnd(), "and the match plays on instead of throwing");
 });
+
+test("start over mid-match: the same fighters and table, a reshuffled seed derived from the old one and the count", async () => {
+  const { restartSeed } = await import("../../app/mat/engine-session.ts");
+  const original = new EngineSession(setup(67, "second"));
+  stepUntil(original, (current) => current.decisions.length >= 10);
+  const once = original.startOver(1), twice = original.startOver(2);
+  assert.equal(once.decisions.length, 0);
+  assert.deepEqual(once.setup.fighters, original.setup.fighters);
+  assert.notEqual(once.setup.seed, original.setup.seed, "not the deal the player has seen");
+  assert.notEqual(twice.setup.seed, once.setup.seed);
+  assert.equal(original.startOver(1).setup.seed, once.setup.seed, "seeded, never random");
+  assert.equal(restartSeed(67, 1), once.setup.seed);
+});
+
+test("a bout started over files as a forfeit: a loss, even with no winner yet", async () => {
+  const { matchReceipt } = await import("../../app/career/career-match.ts");
+  const session = new EngineSession(setup(83, "second"));
+  stepUntil(session, (current) => current.decisions.length >= 12);
+  assert.equal(session.game.winner, null);
+  assert.equal(matchReceipt(session), null, "an unfinished bout files nothing by itself");
+  assert.equal(matchReceipt(session, { forfeit: true })?.result, "loss");
+});

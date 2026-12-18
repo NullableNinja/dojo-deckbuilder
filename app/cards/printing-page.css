@@ -12,10 +12,10 @@
 .sp-search input { min-height: 44px; padding: 0 12px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: inherit; font-weight: 400; }
 .sp-families { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 1 480px; }
 .sp-families button { min-height: 44px; padding: 0 14px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line); border-radius: 999px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
-.sp-families button.is-active { color: var(--pf-on-blue); background: var(--pf-blue); border-color: var(--pf-blue); }
+.sp-families button.is-active { color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); border-color: var(--pf-blue-fill); }
 /* "Playable in matches": a toggle beside the families, ticked when on. */
 .sp-playable { min-height: 44px; padding: 0 14px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1.5px dashed var(--pf-line-strong); border-radius: 999px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
-.sp-playable.is-active { border-style: solid; border-color: var(--pf-blue); color: var(--pf-on-blue); background: var(--pf-blue); }
+.sp-playable.is-active { border-style: solid; border-color: var(--pf-blue-fill); color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); }
 .sp-playable.is-active::before { content: "✓ "; }
 .sp-playable:disabled { cursor: progress; opacity: .6; }
 .sp-families button:focus-visible, .sp-playable:focus-visible, .sp-tile:focus-visible, .sp-search input:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
@@ -68,7 +68,7 @@
   .sp-search > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .sp-filters-open { flex: none; display: inline-flex; align-items: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 14px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 800 14px/1 var(--pf-sans); cursor: pointer; }
   .sp-filters-open.is-active { border-color: var(--pf-blue); box-shadow: inset 0 0 0 1px var(--pf-blue); }
-  .sp-filter-count { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; color: var(--pf-on-blue); background: var(--pf-blue); border-radius: 999px; font: 800 12px/1 var(--pf-mono); }
+  .sp-filter-count { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); border-radius: 999px; font: 800 12px/1 var(--pf-mono); }
   .sp-filters-open:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
 }
 
@@ -110,6 +110,7 @@
 .sp-totals, .sp-result-toolbar, .sp-active-filters, .sp-more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .sp-totals { margin: 0 0 8px; }
 .sp-totals span { color: var(--pf-ink-soft); font-weight: 700; }
+.sp-collected-note { max-width: 60ch; margin: 0 0 10px; color: var(--pf-ink-soft); font-size: 13px; line-height: 1.45; }
 .sp-result-toolbar { justify-content: space-between; margin-bottom: 8px; }
 .sp-result-toolbar .sp-count { margin: 0; }
 .sp-result-toolbar select { min-height: 44px; padding: 6px 8px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: inherit; }

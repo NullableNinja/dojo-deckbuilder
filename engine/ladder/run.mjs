@@ -22,12 +22,13 @@ import { MEMOS, memoOfTheDay } from "../run/memo.mjs";
 import { pickByWeight } from "../run/seeds.mjs";
 import { gradeDifficultySteps, gradeTwist } from "./pay-grades.mjs";
 import { staffFloor } from "./floor-staffing.mjs";
-import { advance, applyPlain, BOONS, currentStop, dealFor, dealsOffers, effectWords, EVENTS, FLOOR_STOP_COUNT, FLOORS, HALF_FLOORS, isFight, layoutsFor, rngAt, rngFor, sentence, stopsFor } from "./walk.mjs";
+import { advance, applyPlain, BOONS, currentStop, resolverOf, dealFor, dealsOffers, effectWords, EVENTS, FLOOR_STOP_COUNT, FLOORS, HALF_FLOORS, isFight, layoutsFor, rngAt, rngFor, sentence, stopsFor } from "./walk.mjs";
 import { chooseInfirmary, incidentFor } from "./stop-choices.mjs";
 export { cardName } from "./kit.mjs";
 export { BOONS, currentStop, effectWords, FLOORS, floorReached, isFight, outcomesOf, pettyCash, resolverOf, spendsCash, STOPS, stopsFor } from "./walk.mjs";
 export { afterBuying, buyOffer, chooseIncident, chooseInfirmary, chooseLane, errandOutcome, forkFor, incidentFor, infirmaryFor, leaveShop, shopFor } from "./stop-choices.mjs";
-export { handFloorOf, handShare, nextBest, readSavedRecord, references, savedForm } from "./career-record.mjs";
+export { autoContinueFloor, handFloorOf, handShare, nextBest, readSavedRecord, references, savedForm } from "./career-record.mjs";
+export { chooseCorridor, corridorFor, gambleDie } from "./corridor.mjs";
 const RIVAL = config.rival;
 const PETTY_CASH = config.pettyCash;
 const NOTICE_DECK = config.buildingNotice.deck;
@@ -153,9 +154,8 @@ export function passStop(run) {
     const stop = currentStop(run);
     if (run.status !== "active" || !stop || stop.kind === "fork")
         return run;
-    if (stop.kind === "rival")
-        return advance(run, { title: "Grudge match skipped", text: "You walk on with your HP and kit as they were." });
-    if (isFight(stop.kind))
+    // Every fight is fought, grudge matches included (owner, Dec 17: grudge matches are unskippable).
+    if (isFight(stop.kind) || resolverOf(stop.kind) === "keep-one")
         return run;
     if (stop.kind === "event")
         return incidentFor(run) ? run : advance(run);
@@ -285,7 +285,7 @@ function spoils(run, stop) {
  * Uniform, or ends the run. A grudge match is off the clock: a loss limps on at lossHpShare of Max HP (no Spare
  * Uniform spent, the run goes on).
  */
-export function recordBout(run, { stop, won, hpAfter, opponentId, auto, attempt: filedAttempt, opponentHpAfter }) {
+export function recordBout(run, { stop, won, hpAfter, opponentId, auto, watched = false, attempt: filedAttempt, opponentHpAfter }) {
     // A stop is filed once won; a lost attempt can be retried with a Spare Uniform.
     if (run.status !== "active" || stop !== run.stop || run.bouts.some((bout) => bout.stop === stop && bout.won))
         return run;
@@ -297,7 +297,8 @@ export function recordBout(run, { stop, won, hpAfter, opponentId, auto, attempt:
     if (filedAttempt !== undefined && filedAttempt !== attempt)
         return run;
     const kept = typeof opponentHpAfter === "number" && Number.isFinite(opponentHpAfter) ? { opponentHpAfter: Math.max(0, Math.round(opponentHpAfter)) } : {};
-    const bouts = [...run.bouts, { stop, opponentId, won, hpAfter, auto, attempt, ...kept }];
+    // `watched`: an auto-battle whose reel played on screen to its end (the run commendation counts it like one).
+    const bouts = [...run.bouts, { stop, opponentId, won, hpAfter, auto, attempt, ...kept, ...(auto && watched ? { watched: true } : {}) }];
     const cleared = (kit) => takeEdge(kit, { boss: here.kind === "boss" }).kit;
     if (here.kind === "rival" && !won) {
         const limp = Math.max(1, Math.min(run.hp, Math.ceil(run.maxHp * RIVAL.lossHpShare)));

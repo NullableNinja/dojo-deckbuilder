@@ -231,7 +231,7 @@ export function PageTabs<T extends string>({ id, label, tabs, value, onChange, c
   return <div className={`page-tabs-shell${pager ? " is-pager" : ""}${sticky ? " is-sticky" : ""}${className ? ` ${className}` : ""}`}>
     <div className="page-tabs-bar">
       <div ref={rowRef} className="page-tabs" role="tablist" aria-label={label} style={{ ["--tab-count" as string]: tabs.length }}>{tabs.map((entry, index) => <button key={entry.id} type="button" role="tab" id={`${id}-tab-${entry.id}`} aria-selected={value === entry.id} aria-controls={`${id}-panel`} tabIndex={value === entry.id ? 0 : -1} className={value === entry.id ? "is-on" : ""} onClick={() => turnTo(index, false)} onKeyDown={move}>
-        <b>{entry.label}</b>{entry.hint && <small>{entry.hint}</small>}{entry.tasks && <TaskDot tasks={entry.tasks} />}
+        <b>{entry.label}{entry.tasks && <TaskDot tasks={entry.tasks} className="task-dot--inline" />}</b>{entry.hint && <small>{entry.hint}</small>}
       </button>)}</div>
       {steps && <PagerSteps labels={labels} at={at} onStep={(index) => turnTo(index, true)} minPages={2} nameCurrent={nameCurrent} />}
     </div>

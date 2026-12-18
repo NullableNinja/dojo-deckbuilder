@@ -260,9 +260,10 @@ the move happens once:
   it, whatever the Merit says, and merging two copies keeps the higher floor.
 - **Fighters and Bosses kept.** Everyone the old track had unlocked for the career stays unlocked (`keptRoster`),
   even fighters the new table places later (El Pollo Rojo moved from 2 to 17) or that are no longer starting fighters.
-- **What it is paid.** The Foil Sheets of the level-ups it already held (back pay, `previousRevisions[].backPay`),
-  and, once, the quarter milestones of the levels it has already passed. Level-ups it already claimed are not paid
-  again.
+- **What it is paid.** Nothing. Lifetime Merit (Merit plus Merit only) stays exactly the same: a costlier track takes
+  the rise out of Merit only as far as it goes, and the floor holds the level. Every level and quarter it already held
+  counts as claimed, unpaid (bug hunt, Dec 2026: the old back pay and quarter catch-up minted tickets, Foil Sheets and
+  Petty Cash). A record with no revision is read as this track's, with the milestones it already holds marked claimed.
 - **Foil orders converted.** Unspent foil-order progress (a card that had reached the "filed" stamp, the cheap foil
   order price, in a finished series, not yet foil) converts at one Foil Sheet per three such cards, rounded up.
   Foils bought with tickets are kept and nothing is given back or taken.

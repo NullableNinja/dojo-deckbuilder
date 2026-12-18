@@ -49,7 +49,8 @@ test("a full Timesheet cannot block directed progress or permit a duplicate afte
   const makeStore = () => createCareerStore({ storage: () => storage, now: () => clock, random: () => 0.42 });
   const store = makeStore();
   const start = store.get().state;
-  const paid = economy.applyMatchResult({ ...start, timesheet: { day, used: 750, carried: 0, bySource: { "ladder-auto": 750 } } }, { day, matchId: "preview-cap", mode: "quick-duel", table: "auto-battle", result: "win", rounds: 7, difficulty: "certified" });
+  const room = economy.timesheet(start, day, "ladder-auto").allowance;
+  const paid = economy.applyMatchResult({ ...start, timesheet: { day, used: room, carried: 0, bySource: { "ladder-auto": room } } }, { day, matchId: "preview-cap", mode: "quick-duel", table: "auto-battle", result: "win", rounds: 7, difficulty: "certified" });
   assert.equal(paid.payroll.merit, 0);
   const { careerRecordText } = await import("../../app/career/career.ts");
   const { saveKey } = await import("../../app/platform/save-manifest.ts");
@@ -61,7 +62,7 @@ test("a full Timesheet cannot block directed progress or permit a duplicate afte
   const [receipt] = fileDirectedLadderPay(cleared, credited);
   assert.equal(receipt.merit, 25);
   assert.equal(receipt.counted, 25);
-  assert.equal(economy.timesheet(credited.get().state, day).used, 750);
+  assert.equal(economy.timesheet(credited.get().state, day).used, room);
   assert.deepEqual(fileDirectedLadderPay(cleared, makeStore()), []);
   const imported = await parseCode(await exportCode(credited.get().state));
   const merged = economy.mergeCareers(credited.get().state, imported);
