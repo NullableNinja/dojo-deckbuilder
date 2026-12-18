@@ -21,7 +21,9 @@ import { saveKey } from "../platform/save-manifest.ts";
 const voiceFiles = import.meta.glob<{ default: Voice }>("../data/living-dojo/voices/*.json");
 const TRIGGERS = (index as unknown as { triggers: Trigger[] }).triggers ?? [];
 const JUNIOR = (index as unknown as { juniorFighterIds: string[] }).juniorFighterIds ?? [];
+// Voices load per fighter on demand (owner decision 126); the cache lets the three hooks share one fetch per fighter.
 const cache = new Map<string, Promise<Voice | null>>();
+// A voice file in another schema reads as missing, so the fighter falls back to the legacy lines.
 function loadVoice(id: string): Promise<Voice | null> {
   if (!cache.has(id)) {
     const load = voiceFiles[`../data/living-dojo/voices/${id}.json`];
@@ -85,6 +87,7 @@ export function useFaceOffBanter({ matchId, mode, left, right, rightIsBoss }: { 
     if (voices === null) {
       // No voice files: the same rules with the legacy lines. A rivalry in its authored order (never for a junior),
       // else one taunt from one side, picked by the match.
+      // The legacy pick is never remembered, so it is seeded from the match ID to say the same line on every render.
       const legacy = legacyFaceOff(left, right, matchId.length);
       if (legacy.rivalry && !JUNIOR.includes(left) && !JUNIOR.includes(right)) { setTalk(rivalryExchange(legacy.rivalry, () => "spoken")); return; }
       const said = (speakerId: string, text: string | null): Said | null => text ? { speakerId, text, delivery: "spoken", id: `legacy:${speakerId}`, kind: "legacy" } : null;
@@ -138,6 +141,7 @@ export function useMatchCue({ matchId, mode, game, paused }: { matchId: string; 
     const [a, b] = ids;
     const factsFor = (seat: number): Facts => { const record = defenseRecord(game.events, 1 - seat); return { elapsedActiveMatchSeconds: seconds, opponentEligibleActions: record.eligible, ...(record.eligible ? { opponentDefenseRatio: record.defended / record.eligible } : {}) }; };
     const last = [...game.events].reverse().find((event) => event.type === "attack");
+    // Thresholds are the LD-02 runtime contract's proposals (owner decision 126), presentation only.
     const heavy = last && Number(last.damage) >= 7 && game.events.filter((event) => event.type === "attack").length >= 4 ? { attacker: ids[Number(last.attacker)], defender: ids[Number(last.defender)] } : null;
     const said = selectInMatch(context(matchId, mode, voices, a, b, memory), { speakers: [{ id: a, opponent: b, facts: factsFor(0) }, ...(a === b ? [] : [{ id: b, opponent: a, facts: factsFor(1) }])], heavyHit: heavy });
     if (!said) return;
@@ -172,6 +176,7 @@ export function usePostMatchBanter({ matchId, mode, game, humanSeat, personnelId
     const humanWon = game.winner === humanSeat;
     const personnel = readPersonnel();
     const filedInPersonnel = personnel.filed.includes(personnelId);
+    // Personnel may have filed this match already: take its win back out so it is not counted twice.
     const baselineWins = Math.max(0, (personnel.fighters[human]?.wins ?? 0) - (filedInPersonnel && humanWon ? 1 : 0));
     const history = memory.fighters[human] ?? { wins: baselineWins, losses: 0 };
     const lossStreakBefore = history.lossStreak;

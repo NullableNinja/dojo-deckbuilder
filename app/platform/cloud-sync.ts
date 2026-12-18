@@ -98,6 +98,15 @@ export function mergeCareerRecords(local: string | undefined, remote: string | u
 /** A record name this build has never heard of (a newer build's record). */
 const unknownRecord = (name: string) => recordSpec(name) === null;
 
+/** Two copies of a list record as one sorted list holding both, or null when either is not a list of strings. */
+function unionOf(left: string, right: string): string | null {
+  try {
+    const [a, b] = [JSON.parse(left), JSON.parse(right)] as unknown[];
+    const strings = (value: unknown): value is string[] => Array.isArray(value) && value.every((entry) => typeof entry === "string");
+    return strings(a) && strings(b) ? JSON.stringify([...new Set([...a, ...b])].sort()) : null;
+  } catch (error) { softFailure("cloud-union-record", error); return null; }
+}
+
 /** Merge this device's save with the cloud's, record by record. Nothing is removed. */
 export function mergeSaves(local: CloudSave, remote: CloudSave | null, now = new Date(), ledgerSource?: string): CloudSave {
   if (!remote) return { ...local, savedAt: now.toISOString() };
@@ -113,6 +122,7 @@ export function mergeSaves(local: CloudSave, remote: CloudSave | null, now = new
     if (name === CAREER) keys[name] = mergeCareerRecords(mine, theirs, ledgerSource)!;
     else if (mine === undefined) keys[name] = theirs;
     else if (theirs === undefined) keys[name] = mine;
+    else if (recordSpec(name)?.merge === "union" && unionOf(mine, theirs) !== null) keys[name] = unionOf(mine, theirs)!;
     // A tie (two copies with no change time) goes to the cloud's copy, so every device settles on the same one
     // instead of each keeping its own and the cloud flipping between them.
     else keys[name] = Date.parse(theirsAt) >= Date.parse(mineAt) ? theirs : mine;

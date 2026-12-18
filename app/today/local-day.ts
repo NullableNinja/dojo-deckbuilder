@@ -7,6 +7,8 @@ const DAY_MS = 86_400_000;
 // The pure filed-day rules live with the career, which keeps the latest day (app/career/filed-day.ts).
 import { calendarDay, dayStart, filedDate, laterDay } from "../career/career.ts";
 import { reportAudit } from "../platform/internal-audit.ts";
+import { defineRecord } from "../platform/save-record.ts";
+import { saveKey } from "../platform/save-manifest.ts";
 
 export { dayStart, filedDate, laterDay };
 
@@ -20,10 +22,30 @@ export const visitStartFloor = () => visitFloor;
 /** The latest day filed: the career's or this visit's, whichever is later. */
 export const dayFloor = () => laterDay(sessionFloor, floorSource());
 
+/**
+ * The latest calendar day this device's own clock has reached: a device-only record, so a later day merged in from
+ * another device (whose clock may run ahead) never counts as this device's.
+ */
+const ownDayRecord = defineRecord<string | null>({ key: saveKey("paper-fu-own-latest-day-v1"), version: 1, parse: (value) => (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null), empty: () => null });
+let ownDayCache: string | null | undefined;
+const ownDay = () => (ownDayCache === undefined ? (ownDayCache = ownDayRecord.read()) : ownDayCache);
+function noteOwnDay(day: string) {
+  if (laterDay(ownDay(), day) === ownDay()) return;
+  ownDayCache = day;
+  ownDayRecord.write(day);
+}
+
+/** Calendar days of drift a clock may show without being a rollback: travel west and an honest clock fix stay silent. */
+const ROLLBACK_DAYS = 2;
+const dayCount = (day: string) => { const [year, month, date] = day.split("-").map(Number); return Math.round(Date.UTC(year, month - 1, date) / DAY_MS); };
+/** Whether `now` sits at least ROLLBACK_DAYS calendar days before the latest day this device's own clock reached. */
+export const clockRolledBack = (now: Date, own: string | null) => Boolean(own) && dayCount(calendarDay(now)) <= dayCount(own!) - ROLLBACK_DAYS;
+
 /** Today as the daily gates read it: the clock, never earlier than the latest day filed. Remembered for this visit. */
 export function filedToday(): Date {
   const now = new Date(), floor = dayFloor();
-  if (floor && now.getTime() < dayStart(floor)) reportAudit("audit-clock-rollback");
+  if (clockRolledBack(now, ownDay())) reportAudit("audit-clock-rollback");
+  else noteOwnDay(calendarDay(now));
   const date = filedDate(now, floor);
   sessionFloor = laterDay(sessionFloor, calendarDay(date));
   return date;

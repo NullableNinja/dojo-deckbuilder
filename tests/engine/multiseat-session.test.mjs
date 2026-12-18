@@ -8,7 +8,7 @@ import { EDITION_POLICY, editionFor, secondPrintingRuns, withSwitch } from "../.
 import { withEdition } from "../../app/play/editions.ts";
 import { EngineSession } from "../../app/mat/engine-session.ts";
 import { matSetup } from "../../app/mat/mat-session.ts";
-import { fightLog } from "../../app/mat/mat-view.ts";
+import { fightLog } from "../../app/mat/fight-log.ts";
 
 const TABLE = withEdition({ tempo: true, locations: true, balancedMarket: true, houseRules: [] }, "second-printing");
 const DEFAULTS = { rulesVersion: "test", table: TABLE, difficulty: "certified" };

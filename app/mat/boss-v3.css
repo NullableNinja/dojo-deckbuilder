@@ -1,0 +1,103 @@
+/* The Bosses V3 header on the mat (app/mat/boss-v3-strip.tsx). Paper with an ember edge. Ember is the Boss's HP and
+   its strikes; brass is Composure, the Flustered stamp and the wind-up meter; ink blue is the answer; the guard token
+   (green's one meaning) marks only a Guard line. Every colour is a token, so light and dark are both designed here. The
+   stamp's press drops with reduced motion. Phone first: the header is one row; landscape phones put it along the foot
+   of the arena like the older strips. */
+@layer components {
+  .boss-v3 { gap: 6px; width: min(640px, 100%); justify-self: center; }
+  .boss-v3-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .boss-v3-head { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; width: 100%; padding: 6px 10px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-left: 5px solid var(--pf-action); border-radius: var(--pf-radius-small); box-shadow: var(--pf-shadow-paper); }
+  .boss-v3-title { display: grid; min-width: 0; }
+  .boss-v3-eyebrow { color: var(--pf-muted); font: 800 10.5px/1.3 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+  .boss-v3-title strong { font: 400 20px/1.05 var(--pf-display); text-transform: uppercase; }
+  .boss-v3-hp { position: relative; flex: 1 1 120px; min-width: 96px; height: 20px; overflow: hidden; background: var(--pf-surface-dim); border: 1px solid var(--pf-line-strong); border-radius: 3px; }
+  .boss-v3-hp-fill { position: absolute; inset: 0 auto 0 0; background: var(--pf-action); transition: width .35s ease-out; }
+  /* The number sits on its own paper chip: ink on --pf-surface-raised in both themes, whatever the ember fill behind it
+     (cream on the fill was 3.3:1 in dark, a11y lane). */
+  .boss-v3-hp b { position: relative; display: inline-block; margin: 1px; padding: 0 5px; color: var(--pf-ink); background: var(--pf-surface-raised); border-radius: 2px; font: 800 11.5px/16px var(--pf-mono); }
+  .boss-v3-pips { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+  .boss-v3-pips .boss-v3-pip { display: grid; place-items: center; width: 18px; height: 18px; }
+  .boss-v3-pips .boss-v3-pip:not(:has(img))::before { content: ""; width: 11px; height: 11px; border: 2px solid var(--pf-brass); transform: rotate(45deg); }
+  .boss-v3-pips .boss-v3-pip.is-on:not(:has(img))::before { background: var(--pf-brass); }
+  .boss-v3-stamp { position: absolute; right: 8px; top: -10px; display: grid; place-items: center; padding: 2px 8px; color: var(--pf-brass-text); background: var(--pf-surface-raised); border: 3px double var(--pf-brass); border-radius: 4px; font: 800 13px/1.1 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; transform: rotate(-8deg); animation: boss-v3-stamp-press .45s cubic-bezier(.2, 1.6, .4, 1) both; }
+  .boss-v3-stamp:has(img) { padding: 0; background: none; border: 0; }
+  .boss-v3-stamp.is-still { animation: none; }
+  @keyframes boss-v3-stamp-press { 0% { opacity: 0; transform: rotate(-8deg) scale(1.6); } 100% { opacity: 1; transform: rotate(-8deg) scale(1); } }
+  @media (prefers-reduced-motion: reduce) { .boss-v3-stamp { animation: none; } .boss-v3-hp-fill, .boss-v3-meter-fill { transition: none; } }
+  :root[data-motion="reduced"] .boss-v3-stamp { animation: none; }
+  :root[data-motion="reduced"] :is(.boss-v3-hp-fill, .boss-v3-meter-fill) { transition: none; }
+  .boss-v3-memo { width: 100%; padding: 6px 10px 8px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); box-shadow: var(--pf-shadow-paper); pointer-events: auto; }
+  .boss-v3-memo h3 { margin: 0 0 4px; color: var(--pf-action-text); font: 800 10.5px/1.3 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
+  .boss-v3-memo ol { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+  .boss-v3-line { display: grid; grid-template-columns: 28px 1fr; align-items: center; gap: 8px; }
+  .boss-v3-line p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; font-size: 13px; line-height: 1.3; }
+  .boss-v3-line b { font-weight: 750; }
+  .boss-v3-answer { color: var(--pf-blue); font: 800 12px/1.3 var(--pf-label); letter-spacing: .03em; }
+  .boss-v3-answer::before { content: "Answer: "; color: var(--pf-muted); font-weight: 700; }
+  .boss-v3-line.is-guard .boss-v3-icon { outline: 2px solid var(--pf-guard); outline-offset: 1px; border-radius: 3px; }
+  .boss-v3-line.is-flustered b { color: var(--pf-brass-text); }
+  .boss-v3-line:is(.is-answered, .is-done, .is-off) { opacity: .62; }
+  .boss-v3-line:is(.is-answered, .is-off) b { text-decoration: line-through; text-decoration-thickness: 1px; }
+  .boss-v3-line.is-answered .boss-v3-answer::before, .boss-v3-line.is-off .boss-v3-answer::before { content: ""; }
+  .boss-v3-icon { width: 28px; height: 28px; }
+  /* A labelled stand-in until the art queue's file lands (app/assets/bosses/<name>.webp). */
+  .boss-v3-placeholder { display: grid; place-items: center; color: var(--pf-ink-soft); background: var(--pf-surface-dim); border: 1px dashed var(--pf-line-strong); border-radius: 4px; font: 800 12px/1 var(--pf-label); font-style: normal; }
+  .boss-v3-placeholder.is-part { width: 36px; height: 36px; }
+  .boss-v3-windup { display: grid; gap: 3px; margin-top: 6px; font-size: 12px; }
+  .boss-v3-windup b { color: var(--pf-brass-text); }
+  .boss-v3-meter { position: relative; height: 16px; overflow: visible; background: var(--pf-surface-dim); border: 1px solid var(--pf-brass); border-radius: 3px; }
+  .boss-v3-meter-fill { position: absolute; inset: 0 auto 0 0; background: var(--pf-brass-soft); transition: width .35s ease-out; }
+  .boss-v3-meter > b { position: relative; display: block; padding: 0 6px; color: var(--pf-ink); font: 800 11px/14px var(--pf-mono); }
+  .boss-v3-meter-cap { position: absolute; right: -6px; top: -5px; width: 24px; height: 24px; }
+  .boss-v3-meter-cap.is-placeholder { width: 10px; height: 22px; top: -4px; right: -2px; background: var(--pf-brass); border-radius: 2px; }
+  .boss-v3-parts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .boss-v3-part { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px 2px 2px; font-size: 12px; background: var(--pf-surface); border: 1px solid var(--pf-brass); border-radius: var(--pf-radius-small); }
+  .boss-v3-part b { color: var(--pf-brass-text); }
+  .boss-v3-part.is-broken { opacity: .72; border-style: dashed; }
+  .boss-v3-more { margin-top: 4px; }
+  .boss-v3-more summary { display: flex; align-items: center; min-width: 44px; min-height: 44px; color: var(--pf-blue); font: 800 12px/1.2 var(--pf-label); letter-spacing: .04em; cursor: pointer; }
+  .boss-v3-more summary:focus-visible { outline: 3px solid var(--pf-focus, var(--pf-blue)); outline-offset: 2px; }
+  .boss-v3-card { margin: 4px 0 0; color: var(--pf-ink-soft); font-size: 12px; }
+  .boss-v3-card i { margin-right: 4px; color: var(--pf-ink); font: 800 11px/1.3 var(--pf-label); font-style: normal; letter-spacing: .04em; text-transform: uppercase; }
+  .boss-v3.is-still .boss-v3-hp-fill, .boss-v3.is-still .boss-v3-meter-fill { transition: none; }
+  /* Phones: the header takes the ring row above the Boss's strip (a Boss fight never uses it), tighter type, no shadows. */
+  .phone-mat .boss-v3 { width: auto; }
+  .phone-mat .boss-v3-head { gap: 4px 8px; padding: 4px 8px; box-shadow: none; }
+  .phone-mat .boss-v3-title strong { font-size: 16px; }
+  .phone-mat .boss-v3-memo { padding: 4px 8px 4px; box-shadow: none; }
+  .phone-mat .boss-v3-line { grid-template-columns: 24px 1fr; gap: 6px; }
+  .phone-mat .boss-v3-icon { width: 24px; height: 24px; }
+  .phone-mat .boss-v3-line p { font-size: 12px; }
+  /* A compact phone header: the Boss card right below already shows its name and HP, so this keeps to what only it
+     knows (phase, Composure, the next answer) in two short rows; the memo line and its "+N more" share a row. */
+  .boss-v3.is-compact .boss-v3-head { flex-wrap: nowrap; padding-block: 2px; }
+  .boss-v3.is-compact :is(.boss-v3-title strong, .boss-v3-hp) { display: none; }
+  .boss-v3.is-compact .boss-v3-eyebrow { font-size: 10px; }
+  .boss-v3.is-compact .boss-v3-pips { margin-left: auto; }
+  .boss-v3.is-compact .boss-v3-stamp { position: static; transform: rotate(-4deg); font-size: 11px; }
+  .boss-v3.is-compact .boss-v3-memo { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 6px; padding-block: 0; }
+  .boss-v3.is-compact .boss-v3-memo > :not(ol):not(.boss-v3-more) { grid-column: 1 / -1; }
+  .boss-v3.is-compact .boss-v3-more { margin-top: 0; }
+  .boss-v3.is-compact .boss-v3-more[open] { grid-column: 1 / -1; }
+  /* Landscape phones: the strip sits along the foot of the arena (as the older strips do), under the Boss's scoreboard,
+     so it keeps one memo row and the aim buttons. Phase, Composure, the wind-up meter and the part chips move into
+     "+N more", one tap away (a Flustered Boss also reads "Flustered: no turn" in the memo row); in portrait they show in
+     the strip and that copy stays hidden. */
+  .boss-v3-landscape-extras, .boss-v3-more.is-landscape-only { display: none; }
+  @media (orientation: landscape) and (max-height: 520px) {
+    .phone-mat .boss-v3 :is(.boss-v3-head, .boss-v3-memo > .boss-v3-parts, .boss-v3-memo > .boss-v3-windup) { display: none; }
+    .phone-mat .boss-v3 .boss-v3-landscape-extras { display: grid; gap: 6px; margin-top: 6px; }
+    .phone-mat .boss-v3 .boss-v3-landscape-extras .boss-v3-pips { display: flex; margin: 0; }
+    .phone-mat .boss-v3 .boss-v3-landscape-extras .boss-v3-eyebrow { margin: 0; }
+    .phone-mat .boss-v3 .boss-v3-more.is-landscape-only { display: block; }
+    /* Open, it drops down over the player's side as a paper sheet (above it sits the Boss's scoreboard), scrolling when
+       long; its summary stays at the top to close it. */
+    .phone-mat .boss-v3:has(.boss-v3-more[open]) { position: relative; z-index: 6; }
+    .phone-mat .boss-v3 .boss-v3-more[open] { position: absolute; inset: 0 0 auto; max-height: calc(100dvh - 150px); overflow-y: auto; padding: 0 10px 10px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); box-shadow: var(--pf-shadow-paper); }
+    .phone-mat .boss-v3 .boss-v2-aim { gap: 4px; }
+  }
+}
+
+/* Unlayered on purpose: the mat's own unlayered button styles (`.phone-mat button { color: inherit }`) would otherwise win
+   over any layered rule and leave the selected aim in ink on ink blue, in revision 2 fights as well as revision 3. */
+.boss-v2-aim button[aria-checked="true"] { color: var(--pf-on-blue); }

@@ -17,6 +17,7 @@ function database(): Promise<IDBDatabase | null> {
       request.onupgradeneeded = () => request.result.createObjectStore(STORE);
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => resolve(null);
+      // Another tab holding an older version open blocks the open; carry on without pictures rather than wait.
       request.onblocked = () => resolve(null);
     } catch { resolve(null); }
   });
@@ -29,6 +30,7 @@ function run<T>(mode: IDBTransactionMode, act: (store: IDBObjectStore) => IDBReq
     try {
       const transaction = db.transaction(STORE, mode);
       const request = act(transaction.objectStore(STORE));
+      // Answer on the transaction, not the request: a write is kept only once it commits, and a full disk aborts it.
       transaction.oncomplete = () => resolve(request.result ?? null);
       transaction.onerror = () => resolve(null);
       transaction.onabort = () => resolve(null);

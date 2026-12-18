@@ -27,11 +27,16 @@
   }
 }
 
-/* The map key under the floor's path (app/ladder/ladder-map.tsx). */
+/* The map key: a 44px "(i) Key" chip in the path frame's top corner (W2-12), above the board token's hop room. Open, its
+   key drops as a paper card over the path; Escape closes it (app/ladder/ladder-map.tsx). Tokens only. */
 @layer components {
-  .ladder-legend { margin-top: 6px; font-size: .88rem; }
-  .ladder-legend summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--pf-ink-soft); font-family: var(--pf-mono); text-transform: uppercase; letter-spacing: .06em; }
-  .ladder-legend dl { display: grid; gap: 6px; margin: 0; }
+  .ladder-legend { position: absolute; top: 6px; right: 6px; z-index: 3; font-size: .88rem; }
+  .ladder-legend summary { display: inline-flex; align-items: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 12px 0 8px; list-style: none; cursor: pointer; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: 999px; box-shadow: var(--pf-shadow-paper); font: 800 13px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+  .ladder-legend summary::-webkit-details-marker { display: none; }
+  .ladder-legend summary > span { display: grid; place-items: center; width: 20px; height: 20px; color: var(--pf-on-ink); background: var(--pf-ink-panel); border-radius: 50%; font: italic 800 13px/1 var(--pf-display); text-transform: none; }
+  .ladder-legend[open] summary { color: var(--pf-on-ink); background: var(--pf-ink-panel); border-color: var(--pf-ink-panel); }
+  .ladder-legend summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .ladder-legend dl { position: absolute; top: calc(100% + 6px); right: 0; display: grid; gap: 6px; width: min(300px, calc(100vw - 48px)); margin: 0; padding: 10px 12px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); box-shadow: var(--pf-shadow-lifted); }
   .ladder-legend dt { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; }
   .ladder-legend dt .ladder-icon { width: 18px; height: 18px; }
   .ladder-legend dd { margin: 0 0 0 24px; color: var(--pf-ink-soft); }

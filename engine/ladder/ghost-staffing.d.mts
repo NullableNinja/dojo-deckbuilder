@@ -11,5 +11,4 @@ export declare const ghostKey: (ghost: Ghost) => string;
 export declare const legalGhosts: (ghosts: unknown) => Ghost[];
 export declare function staffRun(input: { seed: number; fighterId: string; stops: readonly { kind: string; floor: number; segment?: string }[]; own?: readonly unknown[]; temps?: readonly unknown[]; rules?: StaffRules }): StaffEntry[];
 export declare function formerEmployeeStaffing(context: { run: { stop: number; fighterId: string; staff?: unknown }; stop: { kind: string } | null }): { opponentId: string; seat: { deck: string[] }; source: StaffSource; handle: string; floor: number } | null;
-export declare const staffAt: (run: { stop: number; staff?: StaffEntry[] }, stopIndex?: number) => StaffEntry | null;
 export declare function beatenFiles(previous: { id: string; bouts?: { stop: number; won: boolean }[]; staff?: StaffEntry[] } | null | undefined, next: { id: string; bouts?: { stop: number; won: boolean }[]; staff?: StaffEntry[] } | null | undefined): string[];
