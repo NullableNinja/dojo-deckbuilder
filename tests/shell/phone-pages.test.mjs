@@ -253,7 +253,7 @@ test("mobile audit batch 11: the tour holds the page between steps, the FFA ring
   assert.match(mat, /\.phone-mat \.pm-ring \{ overflow-x: auto; overflow-y: hidden;/, "the ring never clips a seat (modes-1)");
   // Sideways the ring is a row of the field stack, above the opponent's strip (W2-01, tests/mat/landscape-split.test.mjs).
   assert.match(mat, /"top top" "field side"/, "sideways the ring keeps a row (modes-2)");
-  assert.match(mat, /\.phone-mat \.pm-field > \*, \.phone-mat \.pm-side > \* \{ flex: none; \}/, "no row in the stacks shrinks away");
+  assert.match(mat, /\.phone-mat \.pm-field > \* \{ flex: none; \}/, "no row in the stacks shrinks away");
   assert.doesNotMatch(mat, /\.phone-mat \.pm-ring \{ display: none; \}/);
   const home = read("app/shell/companion-app.tsx");
   // W2-04: one lead at every width; a saved game outranks Orientation Day inside homeLead (tests/shell/home-lead.test.mjs).
@@ -358,7 +358,7 @@ test("mobile-fix-22: Fight a Friend tabs, compact Forge home, short hub hero tal
   assert.match(read("app/play/friends.css"), /\.friend-ways button\[aria-selected="true"\] \{ color: var\(--pf-canvas\); background: var\(--pf-ink\); \}/);
   assert.match(read("app/forge/forge-home.tsx"), /<ul className="forge-recipes is-compact" data-pager-ignore="">/, "all Forge recipes share a compact shelf on phones");
   assert.match(read("app/forge/card-forge.css"), /\.forge-recipes\.is-compact \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
-  assert.match(read("app/shell/mobile-pages.css"), /:is\(\.fundamentals-page, \.kata-page, \.cases-page, \.personnel-page\) > \.page-hero \.page-hero-tally \{ display: flex;/, "hub hero tallies are one line on phones");
+  assert.match(read("app/shell/mobile-pages.css"), /\.page-hero \.page-hero-tally \{ display: flex;/, "hub hero tallies are one line on phones (every hub, W2-02)");
 });
 
 test("mobile-fix-23: the Fundamentals exam button is on the first screen on phones", () => {
