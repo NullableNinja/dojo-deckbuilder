@@ -2,6 +2,7 @@
 // before you choose, the level-up's pick 1 of 3, a crossroads, and the bout card (the VS screen). The options are the
 // engine's queued decision as they stand; whether one can be taken is the engine's legalActions. The board's top strip
 // stays visible above the sheet. A sheet is a decision, so Escape does not dismiss it.
+import { trapTab } from "../ui/focus-trap";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { CampaignControlStatus } from "../ui/campaign-control-status.tsx";
 import { useModalDialog } from "../ui/modal-dialog";
@@ -28,7 +29,7 @@ export function Sheet({ label, tone = "paper", onDismiss, children }: { label: s
   const titleId = useId();
   useModalDialog(ref, true);
   useEffect(() => { ref.current?.querySelector<HTMLElement>("[data-autofocus], button:not([disabled])")?.focus(); }, []);
-  return <dialog ref={ref} className={`saga-sheet tone-${tone}`} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onDismiss?.(); }}>
+  return <dialog ref={ref} className={`saga-sheet tone-${tone}`} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onDismiss?.(); }} onKeyDown={(event) => trapTab(event, ref.current)}>
     <div className="saga-sheet-paper"><span id={titleId} className="sr-only">{label}</span>{children}</div>
   </dialog>;
 }

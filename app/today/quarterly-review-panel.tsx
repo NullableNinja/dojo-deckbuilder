@@ -27,8 +27,9 @@ import { matchTable, useMatchEdition } from "../result/match-edition";
 import { editionOf, type Edition } from "../play/editions";
 import type { SavedSession, TableOptions } from "../mat/engine-session";
 import { ENGINE_DUEL_STORAGE_KEY, NEEDS_THE_PLAYER, savedDuelEvent } from "../play/launch-queue";
-import { attemptsLeft, closeCoachedAttempt, equipmentRule, fileDamage, nextPayWords, readReview, REVIEW, REVIEW_MILESTONES, rewardLabel, reviewFor, reviewSetup, saveCoachedAttempt, startCoachedAttempt, weekKey, type CoachedAttemptSave, type ReviewReportSave } from "./quarterly-review";
+import { attemptsLeft, closeCoachedAttempt, equipmentRule, fileDamage, nextPayWords, readReview, REVIEW, REVIEW_MILESTONES, rewardLabel, reviewFor, saveCoachedAttempt, startCoachedAttempt, weekKey, type CoachedAttemptSave, type ReviewReportSave } from "./quarterly-review";
 import { navigate } from "../shell/routing";
+import { weeklySetup } from "./quarterly-raid";
 import "./quarterly-review.css";
 import { FoldPay, LeadOn } from "../result/result-primary";
 import { VerdictPanel } from "../ui/verdict-panel";
@@ -112,6 +113,13 @@ function RewardGap({ week, best, paid }: { week: string; best: number; paid: boo
   return <p className="qr-reward-gap">{!paid && "No milestone reached this time. "}{next ? `Next milestone: ${next.damage - best} more damage for ${rewardLabel(next)}.` : "All weekly milestones reached."}</p>;
 }
 
+/** This attempt's setup (today's Quick Duel or the V3 raid) and the two fighters backing your lead in a raid. */
+function weeklyAttempt(week: string, lead: string | undefined, roster: IndexedFighter[], active: CoachedAttemptSave | undefined, edition: Edition) {
+  const owned = roster.map((card) => card.catalogId);
+  const setup = lead ? weeklySetup(week, lead, owned, active?.edition ?? edition, undefined, active?.team) : null;
+  return { owned, setup, bench: setup?.rosters?.[0].slice(1) ?? [] };
+}
+
 export function QuarterlyReview() {
   const [week] = useState(weekKey);
   const edition = useMatchEdition("weekly");
@@ -127,8 +135,8 @@ export function QuarterlyReview() {
   const [fighterId, setFighterId] = useState(() => record.bestFighter && roster.some((card) => card.catalogId === record.bestFighter) ? record.bestFighter : roster[0]?.catalogId ?? "");
   const left = attemptsLeft(record);
   const selectedFighter = record.active?.fighterId ?? fighterId;
-  const setup = selectedFighter ? reviewSetup(week, selectedFighter, record.active?.edition ?? edition) : null;
-  const { attempt, report, issue, start, call, close, takeOver, saveBeat, pause, abandon } = useReviewAttempt(week, selectedFighter, () => setRecord(readReview(week)));
+  const { owned, setup, bench } = weeklyAttempt(week, selectedFighter, roster, record.active, edition);
+  const { attempt, report, issue, start, call, close, takeOver, saveBeat, pause, abandon } = useReviewAttempt(week, selectedFighter, owned, () => setRecord(readReview(week)));
   const boss = setup?.opponentId ?? review.bossId;
   const bossArt = portrait(boss);
   return <section className="qr-panel" aria-labelledby="qr-title">
@@ -147,7 +155,7 @@ export function QuarterlyReview() {
     <div className="qr-body">
       <div className="qr-actions">
         <div className="qr-fighter"><span>Your fighter</span>
-          <button type="button" className="button ghost" aria-haspopup="dialog" disabled={Boolean(record.active)} onClick={() => setPickerOpen(true)}>{selectedFighter ? shortName(selectedFighter) : "Choose a fighter"}</button>
+          <button type="button" className="button ghost" aria-haspopup="dialog" disabled={Boolean(record.active)} onClick={() => setPickerOpen(true)}>{selectedFighter ? shortName(selectedFighter) : "Choose a fighter"}</button>{bench.length > 0 && <small className="qr-bench">Backed by {bench.map(shortName).join(" and ")}</small>}
         </div>
         <p className="qr-rules">Coach every {COACHING.every} rounds · score = damage</p>
         {record.active && <p className="qr-rules qr-checkpoint" role="status">{record.active.handoff ? "Saved on the mat. Finish this review by hand." : `Review paused. ${record.active.plans.length} coaching ${record.active.plans.length === 1 ? "call" : "calls"} saved.`} Resuming uses no extra attempt.</p>}
@@ -193,7 +201,7 @@ export function QuarterlyReview() {
 }
 
 /** One coached attempt at a time. Its recorded plans reproduce the reel at the last displayed beat. */
-function useReviewAttempt(week: string, selectedFighter: string | undefined, refresh: () => void) {
+function useReviewAttempt(week: string, selectedFighter: string | undefined, owned: string[], refresh: () => void) {
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [report, setReport] = useState<Report | null>(null);
   const [issue, setIssue] = useState("");
@@ -201,7 +209,7 @@ function useReviewAttempt(week: string, selectedFighter: string | undefined, ref
 
   const handoffEvent = (id: string) => ({ kind: "weekly", id: week, attemptId: id, from: "#today/review", context: { title: REVIEW.title, facts: [] } });
   const openMat = (saved: SavedSession, id: string, allowReplace = false) => {
-    const [fighterId, opponentId] = saved.setup.fighters;
+    const [fighterId, opponentId = fighterId] = saved.setup.fighters; // a V3 raid names only your lead
     openActivityBout({ mode: "quick-duel", fighterId, opponentId, seed: saved.setup.seed, table: saved.setup.table as TableOptions, difficulty: saved.setup.difficulty ?? REVIEW.difficulty, event: handoffEvent(id), restore: saved, auto: NEEDS_THE_PLAYER }, { replaceConfirmed: allowReplace });
   };
   const start = () => {
@@ -213,8 +221,8 @@ function useReviewAttempt(week: string, selectedFighter: string | undefined, ref
     try {
       const table = TABLE(saved?.edition);
       const edition = editionOf({ mode: "quick-duel", table });
-      const next = buildAttempt(week, fighterId, table, saved);
-      const stored = saved ?? startCoachedAttempt(week, fighterId, edition);
+      const next = buildAttempt(week, fighterId, owned, table, saved);
+      const stored = saved ?? startCoachedAttempt(week, fighterId, edition, undefined, next.team);
       refresh();
       if (!stored) {
         if (!readReview(week).active && attemptsLeft(readReview(week)) > 0) setIssue("The review didn't start. This browser couldn't save the attempt. Free some space and try again.");
@@ -282,7 +290,7 @@ function useReviewAttempt(week: string, selectedFighter: string | undefined, ref
   return { attempt, report, issue, start, call, close, takeOver, saveBeat, pause: reset, abandon };
 }
 
-type Attempt = { review: CoachedReview; fighterId: string; bossId: string; beats: ReelBeat[]; start: [number, number]; maxHp: [number, number]; resultId: string; initialBeat: number };
+type Attempt = { review: CoachedReview; fighterId: string; bossId: string; team?: string[]; beats: ReelBeat[]; start: [number, number]; maxHp: [number, number]; resultId: string; initialBeat: number };
 type Report = Filed & { damage: number; rounds: number; calls: string[]; matchPayroll: Payroll | null };
 
 function savedReport(id: string, damage: number, rounds: number, match: Payroll | null, milestones: Payroll | null): ReviewReportSave {
@@ -290,11 +298,13 @@ function savedReport(id: string, damage: number, rounds: number, match: Payroll 
   return { id, damage, rounds, match: compact(match), milestones: compact(milestones) };
 }
 
-function buildAttempt(week: string, fighterId: string, table: TableOptions, saved?: CoachedAttemptSave) {
-  const dealt = reviewSetup(week, fighterId, editionOf({ mode: "quick-duel", table }));
-  const review = startReview({ mode: "quick-duel", seed: dealt.seed, fighters: [fighterId, dealt.opponentId], table, difficulty: dealt.difficulty, event: dealt.event, position: dealt.position });
+/** An attempt's bout: today's Quick Duel, or the V3 raid with its team (app/today/quarterly-raid.ts), replayed to `saved`. */
+function buildAttempt(week: string, fighterId: string, owned: string[], table: TableOptions, saved?: CoachedAttemptSave) {
+  const { fighterId: _lead, opponentId, edition: _edition, ...dealt } = weeklySetup(week, fighterId, owned, editionOf({ mode: "quick-duel", table }), undefined, saved?.team);
+  const review = startReview({ ...dealt, table });
   const [player, boss] = review.session.game.players;
-  let attempt = play({ review, fighterId, bossId: dealt.opponentId, start: [player.hp, boss.hp], maxHp: [player.maxHp, boss.maxHp], beats: [], resultId: saved?.id ?? "", initialBeat: saved?.beat ?? -1 });
+  const team = dealt.rosters?.[0];
+  let attempt = play({ review, fighterId, bossId: opponentId, ...(team ? { team } : {}), start: [player.hp, boss.hp], maxHp: [player.maxHp, boss.maxHp], beats: [], resultId: saved?.id ?? "", initialBeat: saved?.beat ?? -1 });
   for (const plan of saved?.plans ?? []) {
     if (reviewDone(review)) break;
     coach(review, plan);
