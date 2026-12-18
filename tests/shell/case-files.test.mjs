@@ -51,6 +51,22 @@ test("#cases redirects to Boss Blitz's Cases tab", async () => {
   } finally { delete globalThis.window; }
 });
 
+// Owner, Dec 17: "Old Case Files links quietly open the right page." #case-files was the mode's own name before M5.
+test("#case-files links quietly land on Boss Blitz's Cases tab", async () => {
+  const { parseRoute, readRoute } = await import("../../app/shell/routing.ts");
+  const cases = { page: "playtest", format: "boss-blitz", tab: "cases" };
+  for (const hash of ["#case-files", "#/case-files", "#CASE-FILES", "#case-files/", "#case-files/11-a"]) {
+    assert.deepEqual(parseRoute(hash), cases, hash);
+  }
+  const calls = [];
+  const location = { hash: "#case-files" };
+  globalThis.window = { location, history: { state: null, replaceState: (state, _title, hash) => { calls.push(hash); location.hash = hash; }, pushState: () => assert.fail("a redirect never pushes") } };
+  try {
+    assert.deepEqual(readRoute(), cases);
+    assert.deepEqual(calls, ["#play/boss-blitz/cases"], "the address bar is rewritten in place");
+  } finally { delete globalThis.window; }
+});
+
 test("#play names its format, and only Boss Blitz has a Cases tab", async () => {
   const { parseRoute, serializeRoute } = await import("../../app/shell/routing.ts");
   for (const format of ["quick-duel", "tag-team", "standard-clash", "boss-blitz"]) {

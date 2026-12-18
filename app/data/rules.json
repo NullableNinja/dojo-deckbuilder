@@ -11,61 +11,70 @@
         {
           "kind": "paragraph",
           "text": "A government-approved martial-art system, publicly tested through card combat and an amount of paperwork nobody has successfully escaped."
-        },
+        }
+      ],
+      "sections": [
         {
-          "kind": "paragraph",
-          "text": "The Department of Competitive Safety has one straightforward job: make sure martial-arts schools do not injure the public, endanger property, or claim that a parking lot is a sacred training ground."
-        },
-        {
-          "kind": "paragraph",
-          "text": "For years, every dojo certified itself. That policy ended during the Municipal Demonstration Expo, when three judges accepted discount coupons as evidence, an emotional-support ferret interfered with the final two bouts, and the flaming monks spent six minutes arguing that the fountain was ‘part of the ceremony.’ They are now under restraining orders from the fountain, the fire marshal, and each other."
-        },
-        {
-          "kind": "paragraph",
-          "text": "Rather than decide who was to blame, the Department created a standardized system from techniques submitted by every participating school. A junior clerk filed thousands of entries in a rusty cabinet marked TAX RECEIPTS and went home early. When the cabinet collapsed, the Department named it the Archive of Practical Fighting Wisdom. The masters immediately declared it ancient."
-        },
-        {
-          "kind": "paragraph",
-          "text": "The result was Paper-Fu: a government-approved discipline built from registered techniques, defenses, equipment, drills, and wildly optimistic professional opinions. Every player leads a certified delegation—one competitor or a three-fighter demonstration team—for the annual Licensing Tournament. Every approved dojo keeps its license; the tournament tests whether Paper-Fu earns another year of funding and names a Provisional Model Dojo."
-        },
-        {
-          "kind": "table",
-          "rows": [
-            [
-              "THE GOLDEN RULE\nWhen a card directly contradicts this rulebook, the card wins. When two cards conflict, use the timing and priority rules in Section 15. When the table still cannot agree, the active player makes the temporary ruling, finishes the turn, and everyone may yell about it afterward."
-            ]
+          "id": "the-department",
+          "title": "The Department",
+          "content": [
+            {
+              "kind": "paragraph",
+              "text": "The Department of Competitive Safety has one straightforward job: make sure martial-arts schools do not injure the public, endanger property, or claim that a parking lot is a sacred training ground."
+            },
+            {
+              "kind": "paragraph",
+              "text": "For years, every dojo certified itself. That policy ended during the Municipal Demonstration Expo, when three judges accepted discount coupons as evidence, an emotional-support ferret interfered with the final two bouts, and the flaming monks spent six minutes arguing that the fountain was ‘part of the ceremony.’ They are now under restraining orders from the fountain, the fire marshal, and each other."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Rather than decide who was to blame, the Department created a standardized system from techniques submitted by every participating school. A junior clerk filed thousands of entries in a rusty cabinet marked TAX RECEIPTS and went home early. When the cabinet collapsed, the Department named it the Archive of Practical Fighting Wisdom. The masters immediately declared it ancient."
+            },
+            {
+              "kind": "paragraph",
+              "text": "The result was Paper-Fu: a government-approved discipline built from registered techniques, defenses, equipment, drills, and wildly optimistic professional opinions. Every player leads a certified delegation—one competitor or a three-fighter demonstration team—for the annual Licensing Tournament. Every approved dojo keeps its license; the tournament tests whether Paper-Fu earns another year of funding and names a Provisional Model Dojo."
+            },
+            {
+              "kind": "table",
+              "rows": [
+                [
+                  "THE GOLDEN RULE\nWhen a card directly contradicts this rulebook, the card wins. When two cards conflict, use the timing and priority rules in Section 15. When the table still cannot agree, the active player makes the temporary ruling, finishes the turn, and everyone may yell about it afterward."
+                ]
+              ]
+            }
           ]
         },
         {
-          "kind": "paragraph",
-          "text": "What Kind of Game Is This?"
-        },
-        {
-          "kind": "paragraph",
-          "text": "Dojo Deckbuilder is a competitive martial-arts deckbuilding game. Each player leads a certified delegation, starts with the same awkward 15-card curriculum, plays cards to fight and generate Focus, acquires stronger registered techniques from a shared Market, learns Combos, completes Belt certification tasks, and climbs from White Belt to Black Belt."
-        },
-        {
-          "kind": "bullet",
-          "text": "Fixed packs, not randomized boosters. Every registered technique is in the field kit; the Department had enough trouble cataloging them once."
-        },
-        {
-          "kind": "bullet",
-          "text": "Deckbuilding happens during play. Purchased Techniques and Items enter your discard pile and cycle into future hands; learned Combos remain face up beside your fighter."
-        },
-        {
-          "kind": "bullet",
-          "text": "Combat is direct. Attacks target High, Mid, or Low zones; defenders answer with cards, armor, and panic."
-        },
-        {
-          "kind": "bullet",
-          "text": "Two routes to victory. Reach Black Belt or become the last fighter standing."
-        },
-        {
-          "kind": "bullet",
-          "text": "Expandable by design. New dojos can add Characters, Techniques, Items, Equipment, Locations, Combos, Bosses, and new varieties of deeply avoidable nonsense."
+          "id": "what-kind-of-game-is-this",
+          "title": "What Kind of Game Is This?",
+          "content": [
+            {
+              "kind": "paragraph",
+              "text": "Dojo Deckbuilder is a competitive martial-arts deckbuilding game. Each player leads a certified delegation, starts with the same awkward 15-card curriculum, plays cards to fight and generate Focus, acquires stronger registered techniques from a shared Market, learns Combos, completes Belt certification tasks, and climbs from White Belt to Black Belt."
+            },
+            {
+              "kind": "bullet",
+              "text": "Fixed packs, not randomized boosters. Every registered technique is in the field kit; the Department had enough trouble cataloging them once."
+            },
+            {
+              "kind": "bullet",
+              "text": "Deckbuilding happens during play. Purchased Techniques and Items enter your discard pile and cycle into future hands; learned Combos remain face up beside your fighter."
+            },
+            {
+              "kind": "bullet",
+              "text": "Combat is direct. Attacks target High, Mid, or Low zones; defenders answer with cards, armor, and panic."
+            },
+            {
+              "kind": "bullet",
+              "text": "Two routes to victory. Reach Black Belt or become the last fighter standing."
+            },
+            {
+              "kind": "bullet",
+              "text": "Expandable by design. New dojos can add Characters, Techniques, Items, Equipment, Locations, Combos, Bosses, and new varieties of deeply avoidable nonsense."
+            }
+          ]
         }
-      ],
-      "sections": []
+      ]
     },
     {
       "id": "2-components-card-types",
