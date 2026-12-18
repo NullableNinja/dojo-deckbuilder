@@ -14,7 +14,7 @@ import packsJson from "../../content/packs.json" with { type: "json" };
 import { FIGHTER_CARDS, SECOND_PRINTING_COLLECTIBLE, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-index.ts";
 import cardStamps from "../../content/card-stamps.json" with { type: "json" };
 import { CAREER_SCHEMA, createEconomy, economyCards } from "../../engine/economy/collection.mjs";
-import { readTimesheet } from "../../engine/economy/timesheet.mjs";
+import { readTimesheet, timesheetReceipt } from "../../engine/economy/timesheet.mjs";
 import { readPaidTimeOff } from "../../engine/economy/paid-time-off.mjs";
 import { EVENT_CARD, ideaPay } from "../../engine/economy/earn-rules.mjs";
 import { saveStorage } from "../platform/save-store.ts";
@@ -461,7 +461,7 @@ type StoreOptions = { storage: () => StorageLike | null; now?: () => Date; rando
 export type IdeaUsage = { units?: number; unitsToday?: number; fullPaidToday?: number; practice?: boolean; /** The card the event names (a collection key), for a rule with `eventCard`: the Daily Bout's card. */ card?: string };
 
 /** The day a change is filed on: the clock's, never before the career's latest day filed (app/today/local-day.ts). */
-const filedDay = (state: CareerState, date: Date) => calendarDay(filedDate(date, state.latestDay));
+export const filedDay = (state: CareerState, date: Date) => calendarDay(filedDate(date, state.latestDay));
 
 export function createCareerStore({ storage, now = () => new Date(), random = Math.random, earnRules = packsJson.earnRules }: StoreOptions) {
   let snapshot: CareerSnapshot | null = null;
@@ -704,7 +704,7 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
      * Off) and the Merit split (what counts toward the Clearance Level and what is Merit only, credited by the economy).
      */
     fileResult(receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource = "hand", { unpaid = false, speed = 1 }: { unpaid?: boolean; speed?: number } = {}): Payroll {
-      return fileReceipt(source === "hand" ? receipt : { ...receipt, timesheet: { source, ...(unpaid ? { unpaid: true } : {}), ...(speed > 1 ? { speed } : {}) } });
+      return fileReceipt(timesheetReceipt(receipt, source, { unpaid, speed }));
     },
     /** @deprecated The reward door is `fileResult`; this stays until lanes 16, 18 and 23 switch their callers. */
     recordMatch(receipt: Omit<MatchReceipt, "day" | "at">): Payroll {
