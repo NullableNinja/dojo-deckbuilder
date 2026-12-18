@@ -77,25 +77,6 @@
 
   @media (max-width: 600px) {
     .site-frame > .view-stage .page-shell.shell { width: calc(100% - max(12px, env(safe-area-inset-left, 0px)) - max(12px, env(safe-area-inset-right, 0px))); }
-    .section-header {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) clamp(62px, 22vw, 110px);
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-      padding: 14px;
-      border-top-width: 4px;
-      border-radius: var(--pf-radius);
-      box-shadow: 3px 4px 0 var(--pf-stage-edge);
-    }
-    .section-header h1 { font-size: clamp(28px, 8vw, 40px); line-height: .98; overflow-wrap: anywhere; }
-    .section-header-copy > p { margin-top: 8px; font-size: 13.5px; line-height: 1.45; }
-    .section-header-foot { display: none; }
-    /* min-height 0 and centred: the desktop frame (min-height 210px, stretched) left the picture a strip over blank
-       paper (mobile audit story-9). */
-    .section-header .section-header-art { position: relative; inset: auto; display: block; width: 100%; height: auto; min-height: 0; align-self: center; margin: 0; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); box-shadow: 2px 3px 0 var(--pf-stage-edge); }
-    .section-header-art img { width: 100%; height: auto; min-height: 0; aspect-ratio: 4 / 5; object-fit: cover; }
-    .section-header-art :is(.section-header-art-label, .section-header-art-stamp), .section-header-art::before, .section-header-art::after { display: none; }
     /* The picture fills the tile above its label (the label band is 52px: globals.css pads the picture to clear it).
        Never cap the picture's own box: with that padding a small cap leaves no room to draw the fighter. */
     .settings-avatar-choice { min-height: 148px; }
@@ -109,8 +90,6 @@
 
   @media (orientation: landscape) and (max-height: 500px) {
     .site-frame > .view-stage .page-shell { padding-block-start: 12px; }
-    .section-header .section-header-art { display: none; }
-    .section-header { display: block; }
   }
 }
 
