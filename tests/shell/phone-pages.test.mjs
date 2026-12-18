@@ -309,7 +309,7 @@ test("mobile audit batch 16: owner calls LP-2, LP-3 and LP-5 (compact Library, f
   assert.match(rules, /const view = sectionView\(selected\.sections, activeSectionId, paged, mark\?\.scope === INTRO_KEY\);/, "the reader pages with the tested rule (LP-5)");
   assert.match(rules, /const openedAt = chapterOpenedAt\.current\.at;/, "reading time counts from opening the chapter");
   assert.match(read("app/learn/reference-pages.tsx"), /Try one turn or play a guided fight against the Crash Test Dummy/, "Quick Start has a short mobile-first introduction");
-  assert.match(read("app/shell/mobile-pages.css"), /\.quickstart-v2 \.quickstart-hero-visual, \.quickstart-v2 \.quickstart-hero-more, \.quickstart-v2 \.quickstart-rules-link/);
+  assert.match(read("app/learn/quickstart-hero.css"), /\.quickstart-v2 \.quickstart-hero-visual, \.quickstart-v2 \.quickstart-rules-link, \.quickstart-v2 \.quickstart-hero h1 br \{ display: none; \}/, "on phones the hero drops its picture and the Training path link (LP-5)");
 });
 
 test("mobile audit batch 17: notes wait behind any open aria-modal sheet, not only registry holds", () => {
