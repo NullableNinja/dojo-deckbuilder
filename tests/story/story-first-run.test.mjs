@@ -21,3 +21,9 @@ test("a phone's board strip gives the case title the room: the loan stamp stays 
 test("a locked cover shows its whole arc name in up to three lines", () => {
   assert.match(read("app/story/story.css"), /\.saga-cover\.is-locked b \{[^}]*-webkit-line-clamp: 3; line-clamp: 3;/);
 });
+
+test("a docked bar's quiet buttons take the on-ink colour (the result's \"Back to the chapters\" was ink on ink in light)", () => {
+  const css = read("app/story/story.css");
+  assert.match(css, /\.saga-sheet-actions\.is-docked :is\(\.saga-return, \.saga-ghost\) \{ color: var\(--saga-on-ink\); \}/);
+  assert.match(css, /\.saga-sheet-actions \.saga-ghost \{ color: var\(--pf-ink\); \}/, "paper sheets keep ink buttons");
+});
