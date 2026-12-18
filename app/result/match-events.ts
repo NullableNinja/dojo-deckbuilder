@@ -26,6 +26,8 @@ type EventSpec = {
   offClock?: true;
   /** Practice (earnGate, engine/economy/earn-rules.mjs): files nothing at all, no Merit, stamps, records or run state. */
   practice?: true;
+  /** The mode the match pays as, whatever mode it is played in: the receipt files this mode and no Boss stage. */
+  paysAs?: string;
 };
 export type EventReturn = { label: string; hash: string };
 
@@ -44,7 +46,9 @@ export const MATCH_EVENTS: Record<string, EventSpec> = {
   "story-mode": { label: "Story Mode", pays: true, banter: "campaign", returnTo: { label: "Back to Story Mode", hash: "#campaigns/story" } },
   /** A Story Mode v2 chapter's bout (app/story/story-launch.ts): the board files the result when you return to it. */
   saga: { label: "Story Mode", pays: true, banter: "campaign", returnTo: { label: "Back to the board", hash: "#campaigns/story/board" }, quickReturn: true },
-  weekly: { label: "Quarterly Review", pays: true, shared: true },
+  /** Pays as a Quick Duel on any Boss rules (lead, Dec 18: Bosses V3 is economy-neutral), so the V3 raid's Boss mode
+   * never brings its stage and effort multipliers to the weekly review. */
+  weekly: { label: "Quarterly Review", pays: true, shared: true, paysAs: "quick-duel" },
   contract: { label: "Job Board", pays: true, returnTo: { label: "Back to the Job Board", hash: "#jobs" } },
   /** A Temp contract bout (app/ladder/hiring/): both decks drafted; the contract files it when you return to the Ladder. */
   "temp-contract": { label: "Temp contract", pays: true, returnTo: { label: "Back to the Temp contract", hash: "#ladder/hiring" } },
@@ -64,6 +68,8 @@ export const MATCH_EVENTS: Record<string, EventSpec> = {
 /** Whether a match of this kind is practice: it files nothing (Redo the Meeting). */
 export const eventIsPractice = (kind: string | undefined) => Boolean(kind && MATCH_EVENTS[kind]?.practice);
 export const eventPays = (kind: string | undefined) => Boolean(kind && MATCH_EVENTS[kind]?.pays);
+/** The mode a match of this kind pays as, when it pays as another mode than the one it is played in. */
+export const eventPaysAs = (kind: string | undefined) => (kind && MATCH_EVENTS[kind]?.paysAs) || null;
 /** Whether a match of this kind is off the clock: no Merit, never on the Timesheet. */
 export const eventOffClock = (kind: string | undefined) => Boolean(kind && MATCH_EVENTS[kind]?.offClock);
 /** Whether everyone plays this kind of match alike, so no assist house rule may join it. */

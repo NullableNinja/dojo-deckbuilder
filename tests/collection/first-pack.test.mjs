@@ -61,8 +61,23 @@ test("nothing is offered where nothing may be spent: Open Dojo, a read-only copy
   const state = fresh(on);
   assert.equal(on.firstPackOffer({ ...state, openDojo: true }), null, "the engine refuses under Open Dojo, like the Pack Counter");
   const snapshot = (status, over = {}) => ({ status, state: { ...state, ...over }, restoredFromBackup: false });
-  assert.ok(firstPackOfferFor(snapshot("career"), on.firstPackOffer), "a career this device can write to");
-  assert.equal(firstPackOfferFor(snapshot("read-only"), on.firstPackOffer), null, "a copy from a newer version");
-  assert.equal(firstPackOfferFor(snapshot("career", { openDojo: true }), on.firstPackOffer), null, "Open Dojo");
-  assert.equal(firstPackOfferFor({ status: "everything", state: null, restoredFromBackup: false }, on.firstPackOffer), null, "everything unlocked");
+  const past = { oriented: true, offerOf: on.firstPackOffer };
+  assert.ok(firstPackOfferFor(snapshot("career"), past), "a career this device can write to");
+  assert.equal(firstPackOfferFor(snapshot("read-only"), past), null, "a copy from a newer version");
+  assert.equal(firstPackOfferFor(snapshot("career", { openDojo: true }), past), null, "Open Dojo");
+  assert.equal(firstPackOfferFor({ status: "everything", state: null, restoredFromBackup: false }, past), null, "everything unlocked");
+});
+
+test("the first pack rewards the first fight: nothing is offered before the player is past Orientation Day", () => {
+  const snapshot = { status: "career", state: fresh(on), restoredFromBackup: false };
+  assert.equal(firstPackOfferFor(snapshot, { oriented: false, offerOf: on.firstPackOffer }), null, "before Orientation (not fought, not skipped)");
+  assert.ok(firstPackOfferFor(snapshot, { oriented: true, offerOf: on.firstPackOffer }), "after it was fought, or skipped with I know the drill");
+});
+
+test("only the Pack Counter's early gate asks about the first pack, so no other gate prefetches its opener", () => {
+  const gate = readFileSync(new URL("../../app/play/mode-gate.tsx", import.meta.url), "utf8");
+  assert.match(gate, /const packCounterGate = access\.mode\.id === modeOfRoute\(\{ page: "collection", tab: "packs" \}\)\?\.id;/);
+  assert.match(gate, /useFirstPackEntry\([^\n]*\{ enabled: packCounterGate \}\)/);
+  const entry = readFileSync(new URL("../../app/collection/first-pack-entry.tsx", import.meta.url), "utf8");
+  assert.match(entry, /const offered = enabled && /, "a disabled entry neither checks the offer nor prefetches");
 });

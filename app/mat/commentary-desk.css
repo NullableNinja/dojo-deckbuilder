@@ -49,3 +49,21 @@
 :root[data-theme="dark"] .commentary-transcript li b { color: var(--pf-brass); }
 /* While the chyron is up, the "Clipboard thinking" tag under it steps aside. */
 .combat-stage-column:has(.commentary-chyron) .ai-thinking { visibility: hidden; }
+
+/* Design study W2-18: on a desktop table the calls get their own lane across the top of the combat column, under the HUD
+   rail, instead of bubbles over the scene banner and the clash. The column keeps the lane's height free at all times
+   (an empty lane between calls), so nothing jumps when a call arrives; each call is up to two lines beside its announcer
+   (the whole line is in the live region and the Fight log's transcript). Only where the stage has the height to spare
+   (1000px and taller): a shorter desktop's stage has no free row (its clash cards and plaque already fill it), so it keeps
+   the bubbles rather than squeezing the plaque onto the clash. */
+@media (min-width: 1101px) and (min-height: 1000px) {
+  .playtest-shell--live .combat-stage-column { --commentary-lane: 54px; padding-top: var(--commentary-lane); }
+  .playtest-shell--live .commentary-chyron { top: 0; left: 0; right: 0; height: var(--commentary-lane); align-items: center; gap: 8px; }
+  .playtest-shell--live .commentary-line { grid-row: 1; grid-template-columns: 28px minmax(0, 1fr); align-items: center; }
+  .playtest-shell--live .commentary-line--color { grid-template-columns: minmax(0, 1fr) 28px; }
+  .playtest-shell--live .commentary-line img { width: 28px; height: 28px; box-shadow: 1px 1px 0 var(--pf-ink); }
+  .playtest-shell--live .commentary-line > span { display: -webkit-box; overflow: hidden; padding: 4px 10px; border-radius: 8px; box-shadow: 2px 2px 0 var(--pf-ink); -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+  .playtest-shell--live .commentary-line b { margin-right: 6px; }
+  .playtest-shell--live .commentary-line > span::before { display: none; }
+  .playtest-shell--live .commentary-line > span > span { display: inline; font-size: 13px; line-height: 1.25; }
+}
