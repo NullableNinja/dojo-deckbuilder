@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { loadGameData } from "../../engine/rules-loader.mjs";
 import { createSecondPrintingData } from "../../engine/game.mjs";
 import { createSecondPrintingModeGame } from "../../engine/game-factory.mjs";
-import { V3_ENCOUNTERS, agendaEncounter } from "../../engine/bosses/v3/content.mjs";
+import { V3_AGENDA, V3_ENCOUNTERS, agendaEncounter } from "../../engine/bosses/v3/content.mjs";
 import { baselinePolicy } from "../../engine/bots/policies.mjs";
 import { renamedPack } from "../fixtures/renamed-pack.mjs";
 
@@ -37,7 +37,8 @@ test("renamed copies of every revision 3 Boss card play the same seeded V3 fight
   }
   // A card only a later phase plays (the Boss may go down before it): play that phase from its own start.
   const usesCard = (phase, id) => JSON.stringify(phase.turns).includes(`"${id}"`);
-  for (const encounter of V3_ENCOUNTERS) for (const phase of encounter.phases.slice(1)) {
+  const wholeAgenda = { ...agendaEncounter(1), id: "regional-manager-pool", phases: [V3_AGENDA.opener, ...V3_AGENDA.pool] };
+  for (const encounter of [...V3_ENCOUNTERS, wholeAgenda]) for (const phase of encounter.phases.slice(1)) {
     if (!encounter.arsenal.some((id) => id.includes("-BBZ-") && !played.has(id) && usesCard(phase, id))) continue;
     const { trigger: _trigger, ...opening } = structuredClone(phase);
     const alone = [{ ...encounter, id: `${encounter.id}-${phase.id}`, phases: [opening] }];

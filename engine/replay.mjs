@@ -1,3 +1,5 @@
+// Replays a finished game from its recorded decisions with the same seed, and compares the two, to prove the engine
+// is deterministic.
 import { createSecondPrintingModeGame } from "./game-factory.mjs";
 
 /**

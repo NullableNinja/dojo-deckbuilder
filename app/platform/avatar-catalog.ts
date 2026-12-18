@@ -1,3 +1,5 @@
+// The built-in avatars: each key, its portrait and its label and quip. Kept here, not in user-preferences.ts, so the
+// catalog depends on nothing (no import cycle).
 import baronVonBackflipUrl from "../assets/characters/core-roster/baron-von-backflip.webp";
 import blurryMonkUrl from "../assets/characters/core-roster/blurry-monk.webp";
 import booFuUrl from "../assets/characters/core-roster/boo-fu.webp";
@@ -25,7 +27,6 @@ import elPolloRojoUrl from "../assets/characters/el-pollo-rojo.webp";
 import mrBobbyUrl from "../assets/characters/mr-bobby.webp";
 import senseiDucktapeUrl from "../assets/characters/sensei-ducktape.webp";
 import waveyDaveyUrl from "../assets/characters/wavey-davey.webp";
-/** The built-in avatars. Kept here, not in user-preferences.ts, so the catalog depends on nothing (no import cycle). */
 export type AvatarKey = "baron-von-backflip" | "blurry-monk" | "boo-fu" | "century-bob" | "coach-karen" | "crash-test-dummy" | "disco-dojo-dan" | "doodle-bopper" | "dopplebopper" | "flaming-monk-dude-broski" | "glitterpunch" | "honorable-trash-panda" | "ink-fist" | "janitor-joe" | "karatesaurus" | "master-mimefu" | "miss-direction" | "paper-crain" | "punchline-pete" | "sleepy-chad" | "the-belt-collector" | "the-nerfhammer" | "the-rebooter" | "el-pollo-rojo" | "mr-bobby" | "sensei-ducktape" | "wavey-davey";
 
 export const AVATAR_IMAGES: Record<AvatarKey, string> = {

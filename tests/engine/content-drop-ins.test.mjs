@@ -288,3 +288,16 @@ test("the repository's own content passes content:check", async () => {
   assert.equal(result.counts.error, 0, formatReport(result));
   process.env.PAPERFU_ADDITIONS_DIR = ADDITIONS;
 });
+
+test("a missing art folder or Story packages folder is an error, not a check of nothing", async () => {
+  const { checkContent, ART_FOLDERS } = await import("../../scripts/check/content-check.mjs");
+  const art = join(TMP, "art-missing");
+  const [gone, awaited] = [ART_FOLDERS.find((folder) => !folder.awaitingArt), ART_FOLDERS.find((folder) => folder.awaitingArt)];
+  for (const folder of ART_FOLDERS.filter((entry) => entry !== gone && entry !== awaited)) mkdirSync(join(art, folder.dir), { recursive: true });
+  const result = await checkContent({ additionsDir: ADDITIONS, story: false, artRoot: art });
+  assert.match(textOf(result, gone.dir), /^error: is missing/);
+  assert.match(textOf(result, awaited.dir), /^waiting: has no .* files yet/, "a drop folder still waiting for its art shows as waiting");
+  assert.equal(ART_FOLDERS.filter((folder) => folder !== gone && folder !== awaited && textOf(result, folder.dir)).length, 0, "only the absent folders are reported");
+  const noPackages = await checkContent({ additionsDir: ADDITIONS, art: false, storyPackagesDir: join(TMP, "no-such-packages") });
+  assert.match(textOf(noPackages, "content/story/packages"), /is missing/);
+});

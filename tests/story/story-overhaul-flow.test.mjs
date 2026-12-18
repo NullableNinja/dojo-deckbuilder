@@ -9,7 +9,8 @@ import { demoEnv } from "../helpers/story-fixtures.mjs";
 
 const ARC = "arc-parry";
 const CHAPTER = "parry-1";
-const SETUP = { arcId: ARC, chapterId: CHAPTER, seed: 55 };
+// On the board: a try that has already seen the case's cold open (it plays before the first roll on a first try).
+const SETUP = { arcId: ARC, chapterId: CHAPTER, seed: 55, carry: { seenScenes: [`${CHAPTER}.open`] } };
 const names = { fighter: (id) => id, card: (id) => id };
 
 function atBoss(env, carry, spareUniform = 0) {

@@ -14,13 +14,13 @@ const NOTED = saveKey("cloud-arrival-noted");
 /** The career store reads the career again on every merge (app/platform/cloud-runtime.ts, `device.apply`). */
 const CAREER = "paper-fu-career-v1";
 
-export type ArrivalNotice = "silent" | "shown" | "held" | "already";
+type ArrivalNotice = "silent" | "shown" | "held" | "already";
 
 let notedHere = false;
 let stopWaiting: (() => void) | null = null;
 
 /** True when something that arrived is read once per page, so the page shows it only after a refresh. */
-export const needsRefresh = (applied: readonly string[]) => applied.some((name) => name !== CAREER && !shownLive(name));
+const needsRefresh = (applied: readonly string[]) => applied.some((name) => name !== CAREER && !shownLive(name));
 
 function alreadyNoted() {
   if (notedHere) return true;

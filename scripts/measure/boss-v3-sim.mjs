@@ -1,0 +1,64 @@
+#!/usr/bin/env node
+// Bosses V3 tuning report (docs/bosses-v3.md §8): every roster encounter, a seeded random ladder, each Case and the
+// Regional Manager's weekly agenda, played solo by three judgements of the player's seat:
+//   answering  the engine's default play, answering the memo (engine/bots/boss-memo.mjs)
+//   Auto       Certified Auto (engine/bout/policy.mjs), which answers the memo too
+//   blind      the engine's default play, ignoring the memo
+//   autoBlind  Certified Auto with the memo habit off: the counterplay control (the same player, not reading the memo)
+// Deterministic: seeds 1..N. Usage: node scripts/measure/boss-v3-sim.mjs [seeds=40] [--json]
+import { loadSecondPrintingGameData } from "../../engine/rules-loader.mjs";
+import { createSecondPrintingModeGame } from "../../engine/game-factory.mjs";
+import { Rng } from "../../engine/rng.mjs";
+import { baselinePolicy } from "../../engine/bots/policies.mjs";
+import { withAnswerMemo } from "../../engine/bots/boss-memo.mjs";
+import { policyFor } from "../../engine/bout/policy.mjs";
+import { agendaEncounter, caseEncountersV3, drawLadderV3, V3_CASES, V3_ENCOUNTERS } from "../../engine/bosses/v3/content.mjs";
+
+const args = process.argv.slice(2);
+const SEEDS = Number(args.find((arg) => /^\d+$/.test(arg)) ?? 40);
+const JSON_OUT = args.includes("--json");
+const data = await loadSecondPrintingGameData();
+
+const defaultPlay = { chooseAction: (game, legal) => game.defaultAction(legal), chooseChoice: (game, pending) => baselinePolicy.chooseChoice(game, pending) };
+export const JUDGEMENTS = { answering: withAnswerMemo(defaultPlay, 1), auto: policyFor({ level: "certified" }), blind: defaultPlay, autoBlind: policyFor({ level: "certified", habits: { answerMemo: 0 } }) };
+
+function play(encounters, policy, seed, extra = {}) {
+  const game = createSecondPrintingModeGame(data, { seed, mode: "dojo-drama", bossRevision: 3, bossEncounters: encounters, ...extra });
+  const result = game.run({ policy, maxSteps: 150000 });
+  return { won: Boolean(result.boss.playersWon), rounds: game.round, flustered: result.boss.flustered, answers: result.boss.answers, cleared: result.boss.stagesCleared, damage: game.boss.maxHp - game.boss.hp };
+}
+
+/** One fight, every judgement, seeds 1..N: { answering: {...}, auto: {...}, blind: {...} }. */
+function measure(encountersFor, extra = {}) {
+  return Object.fromEntries(Object.entries(JUDGEMENTS).map(([name, policy]) => {
+    const runs = Array.from({ length: SEEDS }, (_, at) => play(encountersFor(at + 1), policy, at + 1, extra));
+    const wins = runs.filter((run) => run.won);
+    const mean = (list, key) => (list.length ? list.reduce((total, run) => total + run[key], 0) / list.length : 0);
+    return [name, { clear: Math.round((100 * wins.length) / SEEDS), rounds: +mean(runs, "rounds").toFixed(1), answers: +mean(runs, "answers").toFixed(1), flusteredWins: wins.length ? Math.round((100 * wins.filter((run) => run.flustered > 0).length) / wins.length) : 0, cleared: +mean(runs, "cleared").toFixed(2) }];
+  }));
+}
+
+/** The Regional Manager over N seeded weeks, by Certified Auto: the damage it deals. */
+function agendaDamage(weeks = SEEDS) {
+  const damage = Array.from({ length: weeks }, (_, at) => play([agendaEncounter(at + 1)], JUDGEMENTS.auto, at + 1).damage).sort((left, right) => left - right);
+  return { median: damage[Math.floor(damage.length / 2)], over120: Math.round((100 * damage.filter((value) => value >= 120).length) / weeks), min: damage[0], max: damage.at(-1) };
+}
+
+export function report() {
+  const rows = [];
+  for (const encounter of V3_ENCOUNTERS) rows.push({ fight: encounter.id, stage: encounter.stage, ...measure(() => [encounter]) });
+  rows.push({ fight: "random ladder", stage: "ladder", ...measure((seed) => drawLadderV3(new Rng(seed))) });
+  for (const entry of V3_CASES) rows.push({ fight: `case ${entry.id}`, stage: "case", ...measure(() => caseEncountersV3(entry.id)) });
+  return { seeds: SEEDS, rows, regionalManager: agendaDamage() };
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const out = report();
+  if (JSON_OUT) { console.log(JSON.stringify(out, null, 2)); process.exit(0); }
+  console.log(`Bosses V3 sim, seeds 1..${SEEDS}, solo three-fighter team\n`);
+  console.log("| Fight | Auto | Auto, memo off | Default play, answering | Default play, blind | Auto rounds | Auto answers | Flustered in Auto wins |");
+  console.log("|---|---|---|---|---|---|---|---|");
+  for (const row of out.rows) console.log(`| ${row.fight} | ${row.auto.clear}% | ${row.autoBlind.clear}% | ${row.answering.clear}% | ${row.blind.clear}% | ${row.auto.rounds} | ${row.auto.answers} | ${row.auto.flusteredWins}% |`);
+  const rm = out.regionalManager;
+  console.log(`\nRegional Manager (Auto, ${SEEDS} weeks): median damage ${rm.median}, 120+ in ${rm.over120}% of weeks (min ${rm.min}, max ${rm.max})`);
+}

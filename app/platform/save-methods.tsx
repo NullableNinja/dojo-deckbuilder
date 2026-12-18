@@ -1,3 +1,5 @@
+// The backup and restore choices in Settings' save panel (app/platform/profile-save.tsx): a save file or a save code,
+// and the preview of what a restore would change.
 import type { previewBundle } from "./profile-bundle";
 
 export type SaveMethod = "file" | "code";

@@ -5,6 +5,7 @@
 // mid-bout loses nothing. Watching a bout plays it on the engine and shows the bout reel (app/story/story-watch.tsx, loaded on
 // demand). A finished run is filed once into the Saga, which pays its Gold Stars. Bookkeeping and wiring only: the
 // rules are the engine's.
+import { fileStoryStars } from "../forge/story-stars";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { cardMotionDisabled } from "../cards/card-motion";
@@ -93,6 +94,8 @@ function finishIfOver(env: RunEnv, saga: Saga, state: RunState | null = saga.run
   const arcGrants = result.grants.filter((grant) => grant.key === arcKey);
   const arcComplete = result.arcCompleted ? arcCompleteView(env, next ?? result.saga, run.arcId, forgeMaterialIn(arcGrants)) : null;
   const filed = next ?? result.saga;
+  // The Gold Stars a chapter or arc paid go to the Workshop, earmarked for the case's fighter (each grant key once).
+  fileStoryStars(result.grants, new Date().toISOString());
   return { saga: filed, finished: { run, granted: forgeMaterialIn(result.grants.filter((grant) => grant.key !== arcKey)), won, arcComplete, shardFiled: shardsOf(filed, run) > shardsOf(saga, run), foil, worldChanges: result.worldChanges } };
 }
 
@@ -179,7 +182,9 @@ export default function SagaHome(props: SagaHomeProps) {
   const [env, setEnv] = useState<RunEnv | null>(() => { const needed = neededChapters(); return needed !== "all" && needed.every((id) => sagaChapterReady(id)) ? sagaEnv() : null; });
   const ensure = useCallback<Ensure>(async (chapterIds) => { const next = await loadSagaChapters(chapterIds); setEnv(next); return next; }, []);
   useEffect(() => { if (!env) loadSagaChapters(neededChapters()).then(setEnv).catch((error) => softFailure("saga-env-load", error)); }, [env]);
-  if (!env) return <div className="saga-page"><p className="saga-watch-loading" role="status">Opening Story Mode…</p></div>;
+  // One <main> per page: the picker, the Ledger and this loading state are the page's main region; the board, its receipt
+  // and the Night Shift desk render their own.
+  if (!env) return <main className="saga-page"><p className="saga-watch-loading" role="status">Opening Story Mode…</p></main>;
   return <SagaHomeReady {...props} env={env} ensure={ensure} />;
 }
 
@@ -310,20 +315,20 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
   }
 
   if (ledger) {
-    return <div className="saga-page">
+    return <main className="saga-page">
       <Suspense fallback={<p className="saga-watch-loading" role="status">Opening the Ledger…</p>}>
         <SagaLedger env={env} saga={saga} onBack={toChapters} linkedChapter={ledgerChapter} />
       </Suspense>
-    </div>;
+    </main>;
   }
 
-  return <div className="saga-page">
+  return <main className="saga-page">
     <Suspense fallback={null}><StoryHeroCard fresh={!saga.run && !sagaProgress(saga).won.length} /></Suspense>
     <Suspense fallback={<p className="saga-watch-loading" role="status">Opening the chapter picker…</p>}>
       <SagaArcPicker env={env} progress={sagaProgress(saga)} shelf={shelfOf(env, saga)} initialArc={(saga.run?.night ? saga.parkedRun : saga.run)?.arcId} onPlay={play} />
     </Suspense>
     <PickerFooter />
-  </div>;
+  </main>;
 }
 
 /**

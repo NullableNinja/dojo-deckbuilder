@@ -51,10 +51,7 @@
         "label": "Walk away",
         "walkAway": true
       }
-    ],
-    "requires": {
-      "chapterWon": "parry-2"
-    }
+    ]
   },
   {
     "id": "act-i-inc-second-witness",
@@ -100,10 +97,7 @@
         "label": "Walk away",
         "walkAway": true
       }
-    ],
-    "requires": {
-      "chapterWon": "parry-2"
-    }
+    ]
   },
   {
     "id": "act-i-inc-benefit-in-kind",
@@ -149,10 +143,7 @@
         "label": "Walk away",
         "walkAway": true
       }
-    ],
-    "requires": {
-      "chapterWon": "parry-2"
-    }
+    ]
   },
   {
     "id": "act-i-enc-rescue-invoice",
@@ -185,10 +176,7 @@
         "label": "Walk away",
         "walkAway": true
       }
-    ],
-    "requires": {
-      "chapterWon": "parry-1"
-    }
+    ]
   },
   {
     "id": "act-i-enc-twelve-minute-renewal",
@@ -221,10 +209,7 @@
         "label": "Walk away",
         "walkAway": true
       }
-    ],
-    "requires": {
-      "chapterWon": "ch-006-1"
-    }
+    ]
   },
   {
     "id": "act-i-enc-free-lunch",

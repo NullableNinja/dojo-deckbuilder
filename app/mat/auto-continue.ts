@@ -17,8 +17,11 @@ type ChainDeps = {
   timesheetFull(): boolean;
 };
 
-/** The longest orders log a run keeps: the Brief view and the Run Report read the latest lines. */
-const LOG_LIMIT = 120;
+/**
+ * The longest orders log a run keeps: the Brief view and the Run Report read the latest lines. Enough for a whole run:
+ * 120 before the corridors, plus 12 for six corridors of two steps each (keep a die, then roll or walk away).
+ */
+const LOG_LIMIT = 132;
 
 type ChainStep = { run: FieldRun; step: OrderStep; entry: OrderLogEntry | null; stop: StopReason | null; bout: FiledBout | null };
 

@@ -17,7 +17,7 @@ import { playSagaBout, quickFileSagaBout, type BoutToPlay } from "../story/story
 import { EngineSession, type SavedSession, type TableOptions } from "./engine-session.ts";
 import { escalationOdds } from "../../engine/table-rules/stakes.mjs";
 
-export type BoutJob =
+type BoutJob =
   | { job: "away"; specs: ReportSpec[]; saved?: boolean }
   | { job: "forge-sparring"; spec: SparringSpec; pairs: number }
   | { job: "story-odds" | "story-play"; id: number; setup: BoutToPlay; table: TableOptions }

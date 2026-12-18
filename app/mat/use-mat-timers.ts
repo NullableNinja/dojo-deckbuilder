@@ -13,7 +13,7 @@ export const matHeldAfterKnockout = ({ over, lastBeatDone, awayCard }: { over: b
   over && !lastBeatDone && !awayCard;
 
 /** A new moment to show and how long it holds (ms), or null when the latest move brought none. */
-export type NextMoment = () => { moment: Omit<Vfx, "id" | "ms">; ms: number } | null;
+type NextMoment = () => { moment: Omit<Vfx, "id" | "ms">; ms: number } | null;
 
 type MatTimers = {
   /** Changes after every move: the mat asks `next` for a new moment then. */

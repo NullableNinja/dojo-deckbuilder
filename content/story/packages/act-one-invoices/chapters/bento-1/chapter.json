@@ -1,10 +1,15 @@
 {
   "id": "bento-1",
-  "title": "Crossed Paths",
+  "title": "The Lunch Rush of Doom",
   "livingDojoNode": "023-chapter-1",
+  "livingDojoNodes": [
+    "023-chapter-1",
+    "023-chapter-2",
+    "023-chapter-3"
+  ],
   "canonId": "bento-1",
   "location": "canteen-tray-return-conveyor",
-  "titleCard": "campaigns/023/023-chapter-1",
+  "titleCard": "campaigns/023/023-chapter-4",
   "board": {
     "topology": "hub-spokes",
     "file": "board.json"
@@ -12,7 +17,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Serve three people before the rush",
+    "label": "Feed three people before the rush",
     "reward": [
       {
         "kind": "maxHp",
@@ -76,6 +81,10 @@
       "opensOnLap": 2
     }
   ],
+  "setPiece": {
+    "scene": "bento-1.pre-boss",
+    "label": "The recipe box, and its margin"
+  },
   "bouts": {
     "fights": {
       "count": 2,
@@ -87,10 +96,11 @@
     },
     "elite": {
       "opponentId": "DDB-CHR-CORE-005",
-      "difficultySteps": 1
+      "difficulty": "student"
     },
     "boss": {
       "opponentId": "DDB-CHR-CORE-001",
+      "difficulty": "student",
       "scene": "bento-1.vs",
       "onWin": "bento-1.won",
       "onLoss": "bento-1.lost"
@@ -104,9 +114,9 @@
     "file": "events.json",
     "act": "I",
     "mix": {
-      "chapter": 0.5,
-      "act": 0.2,
-      "global": 0.3
+      "chapter": 1,
+      "act": 0,
+      "global": 0
     }
   },
   "rewards": {
@@ -114,7 +124,7 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 3,
+        "amount": 8,
         "for": "protagonist"
       }
     ]

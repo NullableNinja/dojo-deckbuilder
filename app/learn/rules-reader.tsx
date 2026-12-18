@@ -160,7 +160,7 @@ function ChapterIndex({ selected, activeSectionId, certifiedState, onChapter, on
 }
 
 /** On a phone: where you are in the chapter, the page before, and Next to the page after. */
-export function SectionPager({ noun, at, count, nextTitle, onStep }: { noun: string; at: number; count: number; nextTitle?: string; onStep: (at: number) => void }) {
+function SectionPager({ noun, at, count, nextTitle, onStep }: { noun: string; at: number; count: number; nextTitle?: string; onStep: (at: number) => void }) {
   return <nav className="rule-section-pager" aria-label={`${noun}s in this chapter`}>
     <span className="rule-section-count">{noun} {at + 1} of {count}</span>
     <div>

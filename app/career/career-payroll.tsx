@@ -1,6 +1,7 @@
 // "Department payroll": the stamped slip on an engine table's result screen. It records the finished
 // match in the career once (app/career/career-match.ts) and shows what it paid: Merit, tickets and stubs,
 // any Clearance Level reached with its rewards, and the wallet afterwards.
+import { haptic } from "../ui/haptics.ts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LevelUpCeremony } from "./level-up-ceremony";
 import { quarterWhere } from "./level-meter";
@@ -242,7 +243,7 @@ function useSlipFoley(beats: ReturnType<typeof revealBeats>, done: number, still
   }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     // One short pulse as the stamp lands; a bonus on top of the stamp, never the only signal.
-    if (!still && stampBeat >= 0 && done === stampBeat + 1 && typeof navigator.vibrate === "function") navigator.vibrate(levelled ? [14, 40, 14] : 10);
+    if (!still && stampBeat >= 0 && done === stampBeat + 1) haptic(levelled ? [14, 40, 14] : 10);
   }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 

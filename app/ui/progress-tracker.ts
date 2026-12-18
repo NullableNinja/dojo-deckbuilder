@@ -14,7 +14,7 @@
 // app/collection/series-progress.ts derives its tally from the career store; leave both as they are.
 
 /** A stored record: lane 10's `defineRecord` result, or anything with the same shape. */
-export interface StoredRecord<T> {
+interface StoredRecord<T> {
   read(): T;
   write(value: T): void;
   update(change: (value: T) => T): T;
@@ -23,7 +23,7 @@ export interface StoredRecord<T> {
 /** What filing a change reports: the progress before it and after it. */
 export type Filed<T> = { before: T; after: T };
 
-export interface ProgressTracker<T, Tally> {
+interface ProgressTracker<T, Tally> {
   /** The progress on this device (the record's fallback when storage is blocked or unreadable). */
   read(): T;
   /** The counts the rewards and the Wardrobe read, from the stored progress or the given one. */

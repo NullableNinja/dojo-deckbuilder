@@ -1,3 +1,5 @@
+// The recap after a Fundamentals exam: which of the examiner's checks the learner really did, read from the bout's
+// event log for the learner's seat.
 import type { EngineEvent } from "../mat/engine-session.ts";
 import type { Examiner } from "./fundamentals.ts";
 

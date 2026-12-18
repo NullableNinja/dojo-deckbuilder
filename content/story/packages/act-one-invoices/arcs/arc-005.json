@@ -7,16 +7,13 @@
   ],
   "act": "I",
   "cover": "covers/arc-005",
-  "tease": "The Department's postal queue is two thousand and eleven items long. Coach Karen says she is going over their heads.",
+  "tease": "Coach Karen has a complaint about the complaints.",
   "opensAfter": {
     "arcComplete": "arc-033"
   },
   "introducedIn": null,
   "chapters": [
-    "ch-005-1",
-    "ch-005-2",
-    "ch-005-3",
-    "ch-005-4"
+    "ch-005-1"
   ],
   "next": [],
   "keepsake": {
@@ -32,5 +29,6 @@
       }
     ]
   },
-  "path": "key"
+  "path": "key",
+  "format": "case"
 }

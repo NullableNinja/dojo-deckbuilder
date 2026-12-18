@@ -31,6 +31,8 @@
   .manual-chip:hover { border-color: var(--pf-action); }
   .manual-chip:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
   .manual-chip.is-draft { border-style: dashed; border-color: var(--pf-action-text); }
+  /* Development builds only (drafts are held back in production, W1-25): the tilted stamp keeps clear of the word. */
+  .manual-chip .manual-draft-stamp, .manual-row b + .manual-draft-stamp { margin-left: 6px; }
   .manual-chip.is-key { min-height: 0; padding: 2px 8px; font-size: 12px; font-style: normal; box-shadow: none; cursor: default; }
 
   /* Rows: a ruled list on one sheet of paper. */

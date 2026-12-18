@@ -22,12 +22,13 @@ import { MEMOS, memoOfTheDay } from "../run/memo.mjs";
 import { pickByWeight } from "../run/seeds.mjs";
 import { gradeDifficultySteps, gradeTwist } from "./pay-grades.mjs";
 import { staffFloor } from "./floor-staffing.mjs";
-import { advance, applyPlain, BOONS, currentStop, dealFor, dealsOffers, effectWords, EVENTS, FLOOR_STOP_COUNT, FLOORS, HALF_FLOORS, isFight, layoutsFor, rngAt, rngFor, sentence, stopsFor } from "./walk.mjs";
+import { advance, applyPlain, BOONS, currentStop, resolverOf, dealFor, dealsOffers, effectWords, EVENTS, FLOOR_STOP_COUNT, FLOORS, HALF_FLOORS, isFight, layoutsFor, rngAt, rngFor, sentence, stopsFor } from "./walk.mjs";
 import { chooseInfirmary, incidentFor } from "./stop-choices.mjs";
 export { cardName } from "./kit.mjs";
 export { BOONS, currentStop, effectWords, FLOORS, floorReached, isFight, outcomesOf, pettyCash, resolverOf, spendsCash, STOPS, stopsFor } from "./walk.mjs";
 export { afterBuying, buyOffer, chooseIncident, chooseInfirmary, chooseLane, errandOutcome, forkFor, incidentFor, infirmaryFor, leaveShop, shopFor } from "./stop-choices.mjs";
 export { handFloorOf, handShare, nextBest, readSavedRecord, references, savedForm } from "./career-record.mjs";
+export { chooseCorridor, corridorFor, gambleDie } from "./corridor.mjs";
 const RIVAL = config.rival;
 const PETTY_CASH = config.pettyCash;
 const NOTICE_DECK = config.buildingNotice.deck;
@@ -155,7 +156,7 @@ export function passStop(run) {
         return run;
     if (stop.kind === "rival")
         return advance(run, { title: "Grudge match skipped", text: "You walk on with your HP and kit as they were." });
-    if (isFight(stop.kind))
+    if (isFight(stop.kind) || resolverOf(stop.kind) === "keep-one")
         return run;
     if (stop.kind === "event")
         return incidentFor(run) ? run : advance(run);
