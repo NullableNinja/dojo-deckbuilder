@@ -1,8 +1,8 @@
-// The player's worn title on the mat's HUD (app/collection/cosmetics.ts). Reading it walks the career's level and kata
-// record in storage, and a tap changes neither, so it is worked out again only when the career or the outfit changes.
+// The worn title on the mat. The mat re-renders on every tap; the title reads the career's level and kata record
+// from storage, and a tap changes neither, so it is worked out again only when the career or the outfit does.
 import { useMemo } from "react";
-import { titleName, useEquipped } from "../collection/cosmetics";
 import { careerStore, economy } from "../career/career";
+import { titleName, useEquipped } from "../collection/cosmetics";
 
 export function useWornTitle() {
   const cosmetics = useEquipped();

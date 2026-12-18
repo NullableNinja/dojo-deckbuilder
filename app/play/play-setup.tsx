@@ -43,6 +43,7 @@ import { currentForgeFive, withForgeFiveOnMat } from "../forge/forge-five";
 import { withUpgradesOnMat } from "../forge/workshop-table";
 import { currentUpgrades } from "../forge/workshop-store";
 import { leaveHotseatMat, resumeHotseatOnMat } from "./hotseat-save.ts";
+import { rematchLaunch } from "../mat/rematch-launch.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
 /**
@@ -359,7 +360,7 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
     if (start === "resume") {
       begin({ fighterId: selectedId });
     } else if (start.event) {
-      if (canStartNewMatch()) setEngineDuel({ start: { ...start, restore: undefined, resultOnly: undefined }, key: Date.now() });
+      if (canStartNewMatch()) setEngineDuel({ start: rematchLaunch(start), key: Date.now() });
     } else {
       begin({ mode: start.mode === "dojo-drama" ? "boss-blitz" : start.mode ?? "quick-duel", fighterId: start.fighterId, team: start.team, opponents: start.opponents?.length });
     }
