@@ -4,6 +4,7 @@
 @layer components {
   /* align-content: start, so a tall viewport (a portrait tablet) never stretches the hero and the tab strip to fill the
      page shell's minimum height (W2-21). */
+  .personnel-eyebrow-short { display: none; }
   .personnel-page { display: grid; align-content: start; gap: 22px; padding-block: 28px 56px; color: var(--pf-ink); }
   /* Grid children may shrink below their content (the tab strip scrolls inside the file instead of widening it). */
   .personnel-page > *, .pf-open > *, .pf-open-spread > *, .pf-sheet, .personnel-panel-grid > * { min-width: 0; }
@@ -400,4 +401,26 @@
   .personnel-glance[open] > summary::after { rotate: 90deg; }
   .personnel-glance > summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { .personnel-glance > summary::after { transition: none; } }
+}
+
+/* Personnel's first screen on a phone (G2): the shell's responsive rules pad every tab panel and hero, so these sit in
+   the same layer to narrow them for this page alone. */
+@layer responsive {
+  @media (max-width: 600px) {
+    /* A short eyebrow, the tally as one line and tighter gaps, so the first folder row is whole on screen 1. */
+    .personnel-page { gap: 14px; }
+    .personnel-hero .personnel-eyebrow-full { display: none; }
+    .personnel-hero .personnel-eyebrow-short { display: inline; }
+    .personnel-hero dl.page-hero-tally { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 2px 14px; padding: 6px 10px; }
+    .personnel-hero dl.page-hero-tally div { flex-direction: row-reverse; align-items: baseline; gap: 5px; }
+    .personnel-hero dl.page-hero-tally dd { font-size: 20px; }
+    .personnel-finder [role="status"] { padding-inline: 8px; }
+  }
+  /* Two whole folders side by side on a 360px phone, and a third peeking from 390px (G2). */
+  @media (max-width: 400px) {
+    .personnel-folder-tabs .page-tabpanel { padding-inline: 6px; }
+    .personnel-cabinet.roster-strip { grid-auto-columns: clamp(130px, calc((100% - 8px) / 2), 140px); gap: 8px; padding-inline: 6px; }
+    /* A narrower folder is shorter too: the front panel rises a little and tightens so its typed label stays whole. */
+    .personnel-folder-front { inset: 58% 0 0; gap: 4px; padding: 6px 8px; }
+  }
 }

@@ -147,7 +147,9 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
 .forge-gold-faces .pf-face { width: 100%; }
 .forge-gold-faces .forge-gold-arrow { rotate: none; }
 .forge-gold-actions { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; }
-.forge-gold-spend { gap: 10px; min-height: 52px; color: var(--pf-ink); background: var(--pf-brass-soft); border: 2px solid var(--pf-brass); box-shadow: 4px 5px 0 var(--pf-brass); font: 400 19px/1.1 var(--pf-display); text-transform: uppercase; }
+.forge-gold-spend { gap: 10px; min-height: 52px; font: 400 19px/1.1 var(--pf-display); text-transform: uppercase; }
+/* Live brass only while the spend is open: blocked, the shared disabled look (globals.css, utilities) shows instead. */
+.forge-gold-spend:not([aria-disabled="true"]) { color: var(--pf-ink); background: var(--pf-brass-soft); border: 2px solid var(--pf-brass); box-shadow: 4px 5px 0 var(--pf-brass); }
 .forge-gold-spend small { font: 800 11px/1.2 var(--pf-mono); }
 .forge-gold-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .forge-gold-picks button { display: grid; gap: 3px; width: 100%; min-height: 60px; padding: 8px 12px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-left: 4px solid var(--pf-brass); border-radius: var(--pf-radius-small); text-align: left; font: inherit; cursor: pointer; }
@@ -247,10 +249,8 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
 .forge-dock { display: grid; gap: 8px; padding: 12px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
 .forge-dock-buttons { display: grid; grid-template-columns: minmax(84px, auto) minmax(0, 1fr); gap: 10px; }
 .forge-dock-buttons .button { min-height: 54px; font: 400 20px/1 var(--pf-display); letter-spacing: .03em; text-transform: uppercase; }
-.forge-dock-buttons .button:disabled { opacity: .45; cursor: not-allowed; }
 .forge-dock-main { gap: 10px; }
 .forge-dock-main small { font: 800 11px/1 var(--pf-mono); letter-spacing: .1em; opacity: .85; }
-.forge-dock-main[aria-disabled="true"] { opacity: .6; box-shadow: none; cursor: not-allowed; }
 .forge-dock-why { margin: 0; color: var(--pf-action-text); font-size: 13px; font-weight: 700; }
 
 /* The big card sheet: tap a part of the card, or a button under it. */
@@ -431,7 +431,6 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
 .forge-art { display: grid; gap: 16px; min-width: 0; }
 .forge-art-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .forge-history { display: flex; gap: 6px; }
-.forge-history .button:disabled { opacity: .45; cursor: not-allowed; }
 .forge-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
 .forge-swatches button { display: grid; gap: 4px; justify-items: center; min-height: 44px; padding: 5px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line); border-radius: var(--pf-radius-small); font: 700 11px/1.2 var(--pf-sans); cursor: pointer; }
 .forge-swatches button[aria-checked="true"] { border: 2.5px solid var(--pf-action); }

@@ -22,6 +22,8 @@ import { navigate, serializeRoute, type FundamentalsStudy } from "../shell/routi
 import "./fundamentals.css";
 import { examFighterId, examRoster, launchExam, rememberExamFighter } from "./exam-launch";
 import { useMediaQuery } from "../ui/use-media-query";
+import { economy } from "../career/career";
+import { fundamentalsIntro } from "./fundamentals-intro";
 import { FighterPickerChip } from "../ui/fighter-picker-chip";
 import { pickerFighter } from "../play/fighter-roster";
 
@@ -179,6 +181,16 @@ function Certificate({ progress }: { progress: FundamentalsProgress }) {
   </article>;
 }
 
+/**
+ * The hero's intro: when exams pay Merit, and whether the Kata Problems are open yet (app/learn/fundamentals-intro.ts).
+ * A plain intro, not HeroIntro: phones clamp an intro that has a "How it works" toggle to one line, and the rounds an
+ * exam needs to pay (P2-04) must be read before the exam, so the whole line shows.
+ */
+function IntroLine() {
+  const kata = useModeAccess().forMode("kata");
+  return <p className="page-hero-intro">{fundamentalsIntro({ rounds: economy.packs.earnRules.eligibility.minimumCompletedRounds, kataLevel: kata?.level ?? null, kataOpen: kata?.open ?? true })}</p>;
+}
+
 /** The picker's note under a fighter's name: the recommended pick and the Defense the exams test. */
 const examNote = (card: { stats?: Record<string, string | number> }, recommended: boolean) =>
   [recommended && "Recommended", card.stats?.DEF && `DEF ${card.stats.DEF}`].filter(Boolean).join(" · ") || undefined;
@@ -208,7 +220,7 @@ export default function FundamentalsPage({ study }: { study?: FundamentalsStudy 
       <div>
         <span className="eyebrow">Train · the four introductory encounters</span>
         <h1 id="fundamentals-title">{FUNDAMENTALS.title}</h1>
-        <p className="page-hero-intro">Exams can earn Merit. Kata practice is optional.</p>
+        <IntroLine />
       </div>
       <div className="page-hero-tally"><b>{passedCount(progress)}</b><span>of {EXAMINERS.length} exams passed</span></div>
     </header>

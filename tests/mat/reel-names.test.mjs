@@ -10,21 +10,21 @@ const cards = JSON.parse(readFileSync(new URL("../../app/data/cards.json", impor
 const rule = (selector) => css.match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
 
 test("a reel name wraps to two lines and is clipped only past the second", () => {
-  const name = rule("dialog.bout-reel .reel-hp b");
+  const name = rule(".bout-reel:is(dialog, .bout-reel--inline) .reel-hp b");
   assert.match(name, /white-space: normal/);
   assert.match(name, /-webkit-line-clamp: 2/);
   assert.match(name, /overflow-wrap: anywhere/);
-  assert.match(rule("dialog.bout-reel .reel-hp span"), /flex: none/, "the HP figures never squeeze the name");
+  assert.match(rule(".bout-reel:is(dialog, .bout-reel--inline) .reel-hp span"), /flex: none/, "the HP figures never squeeze the name");
 });
 
 test("on phones both plates keep room for two lines, and the narrowest phones step the name down once", () => {
   const phones = css.slice(css.indexOf("@media (max-width: 560px) {\n  .bout-reel__stage"));
-  assert.match(phones, /dialog\.bout-reel \.reel-hp \{ min-height: 44px; \}/);
-  assert.match(css, /@media \(max-width: 380px\) \{ dialog\.bout-reel \.reel-hp b \{ font-size: 12px; \} \}/);
+  assert.match(phones, /\.bout-reel:is\(dialog, \.bout-reel--inline\) \.reel-hp \{ min-height: 44px; \}/);
+  assert.match(css, /@media \(max-width: 380px\) \{ \.bout-reel:is\(dialog, \.bout-reel--inline\) \.reel-hp b \{ font-size: 12px; \} \}/);
 });
 
 test("the live mat's dock keeps its own one-line plates", () => {
-  assert.doesNotMatch(css, /(^|[\s,}])\.bout-reel \.reel-hp/m, "the wrap is scoped to the reel dialog, not the live dock's section.bout-reel");
+  assert.doesNotMatch(css, /(^|[\s,}])\.bout-reel \.reel-hp/m, "the wrap is scoped to the reel (a dialog, or an inline reel), not the live dock's section.bout-reel");
 });
 
 test("no fighter's short name is longer than the one the fit was checked with", () => {

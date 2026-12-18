@@ -56,7 +56,6 @@
 .workshop-option__line { color: var(--pf-ink-soft); font-size: 13px; }
 .workshop-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .workshop :is(.button, button) { min-height: 44px; }
-.workshop .button[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
 .workshop :is(button, input, select, summary, a):focus-visible, .workshop-option:has(input:focus-visible) { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 
 .workshop-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
@@ -147,4 +146,3 @@
 .personnel-track__notice[data-kind="warning"] { color: var(--pf-action-text); }
 .track :is(button, input):focus-visible, .track .workshop-option:has(input:focus-visible) { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 .track .workshop-actions .button { min-height: 44px; }
-.track .button[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }

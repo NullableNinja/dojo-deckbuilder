@@ -29,7 +29,12 @@
 .qr-scorecard { min-width: 0; padding: 12px 13px 4px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface); }
 .qr-scorecard h3 { margin: 0 0 8px; font: 400 19px/1.1 var(--pf-display); }
 .qr-next-reward { display: grid; gap: 4px; margin-top: 9px; color: var(--pf-ink-soft); font-size: 14px; }
-.qr-next-reward progress { width: 100%; accent-color: var(--pf-brass); }
+/* The review meter: native <progress> for its meaning, drawn as a paper track with a brass fill in both themes. The fill
+   is the text brass: the fill brass is 2.2:1 on paper by day, under the 3:1 a meter's fill needs against its track. */
+.qr-next-reward progress { width: 100%; height: 14px; appearance: none; border: 1.5px solid var(--pf-muted); border-radius: 2px; background: var(--pf-surface); color: var(--pf-brass-text); }
+.qr-next-reward progress::-webkit-progress-bar { background: var(--pf-surface); }
+.qr-next-reward progress::-webkit-progress-value { background: var(--pf-brass-text); }
+.qr-next-reward progress::-moz-progress-bar { background: var(--pf-brass-text); }
 .qr-rewards { display: grid; gap: 4px; margin: 0 0 10px; padding-left: 20px; }
 .qr-reward-gap { color: var(--pf-ink-soft); font-size: 14px; }
 /* W2-08: the Manager's Equipment as a dossier chip, one button (art, name, first rule, a chevron) that opens the card. */
@@ -44,7 +49,6 @@
 @media (hover: hover) and (pointer: fine) { .qr-equipment:hover { border-color: var(--pf-action); } }
 /* The Start button is the shared .bout-fight CTA, sized down so "Start the review" fits a 360px phone on one line. */
 .qr-actions .qr-start { justify-content: center; padding-inline: 18px; font-size: clamp(20px, 6vw, 24px); }
-.qr-start:disabled { opacity: .55; cursor: not-allowed; }
 .qr-next-pay { flex-basis: 100%; margin: 4px 0 0; color: var(--pf-brass-text); font: 800 14px/1.3 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; }
 .qr-stats { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; }
 .qr-stats dt { color: var(--pf-brass-text); font: 800 11px/1.3 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
