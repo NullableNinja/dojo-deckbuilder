@@ -277,6 +277,8 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-stand-why { display: none; margin-top: 2px; font: 700 11px/1.2 var(--pf-mono); letter-spacing: 0; text-transform: none; opacity: .9; }
 /* The stood card's damage as a ghost chunk on the HP bar it hits (W2-14): striped danger over the part it would take. */
 .phone-mat .pm-hp-ghost { background: repeating-linear-gradient(135deg, var(--pf-danger) 0 4px, color-mix(in srgb, var(--pf-danger) 40%, var(--pf-surface-raised)) 4px 8px); box-shadow: inset 1px 0 0 var(--pf-ink); }
+.phone-mat .pm-hp-ghost.is-lethal { background: var(--pf-danger); }
+.phone-mat .pm-hp:has(> .pm-hp-ghost.is-lethal) strong { color: var(--pf-on-action); background: var(--pf-danger); }
 /* Read and To hand ride in the dock row, either side of the next actions, in thumb reach (W2-14). */
 .phone-mat .pm-dock-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; }
 .phone-mat .pm-dock-stand { display: grid; place-items: center; align-content: center; gap: 2px; min-width: 52px; min-height: 52px; padding: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 2px solid var(--pf-surface-raised); border-radius: var(--pf-radius-small); box-shadow: 2px 3px 0 var(--pf-stage-edge); font: 800 10px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }

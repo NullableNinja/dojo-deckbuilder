@@ -5,7 +5,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { hpGhost } from "../../app/mat/hp-ghost.ts";
+import { ghostValueWords, hpBarWords, hpGhost } from "../../app/mat/hp-ghost.ts";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const fan = read("app/mat/phone-hand-fan.tsx");
@@ -16,20 +16,28 @@ const portrait = css.slice(css.indexOf("@media (orientation: portrait) {"));
 const line = (whose, hpBefore, hpAfter) => ({ whose, tone: "hit", amount: hpBefore - hpAfter, headline: "", detail: "", breakdown: "", hpBefore, hpAfter });
 
 test("the ghost is the chunk the card would take off, on the bar of the fighter it hits", () => {
-  assert.deepEqual(hpGhost(line("opponent", 30, 24), "ai", 30), { from: 80, width: 20, after: 24 });
-  assert.deepEqual(hpGhost(line("you", 25, 23), "player", 25), { from: 92, width: 8, after: 23 });
+  assert.deepEqual(hpGhost(line("opponent", 30, 24), "ai", 30), { from: 80, width: 20, after: 24, lethal: false });
+  assert.deepEqual(hpGhost(line("you", 25, 23), "player", 25), { from: 92, width: 8, after: 23, lethal: false });
   assert.equal(hpGhost(line("opponent", 30, 24), "player", 30), null, "an Attack never ghosts your own bar");
   assert.equal(hpGhost(line("you", 25, 25), "player", 25), null, "no chunk when nothing is lost");
   assert.equal(hpGhost({ ...line("opponent", 30, 24), hpBefore: null }, "ai", 30), null);
   assert.equal(hpGhost(null, "ai", 30), null);
-  assert.deepEqual(hpGhost(line("opponent", 5, -3), "ai", 30), { from: 0, width: 16.67, after: 0 }, "never below zero");
+  assert.deepEqual(hpGhost(line("opponent", 5, -3), "ai", 30), { from: 0, width: 16.67, after: 0, lethal: true }, "never below zero; a K.O.");
 });
 
-test("the HP bar draws the ghost and says the projection in words", () => {
-  assert.match(mat, /\{ghost && <i className="pm-hp-ghost" style=\{\{ left: `\$\{ghost\.from\}%`, width: `\$\{ghost\.width\}%` \}\} \/>\}/);
-  assert.match(mat, /<strong>\{ghost \? `\$\{seat\.hp\} → \$\{ghost\.after\}` : `\$\{seat\.hp\}\/\$\{seat\.maxHp\}`\} HP<\/strong>/);
-  assert.match(mat, /aria-valuetext=\{`\$\{hpValueText\(seat\.hp, seat\.maxHp\)\}\$\{ghost \? `, would drop to \$\{ghost\.after\}` : ""\}`\}/);
+test("the HP bar draws the ghost and says the projection in words; a K.O. is louder", () => {
+  assert.equal(hpBarWords(25, 25, null), "25/25 HP", "one value while no card stands");
+  assert.equal(hpBarWords(25, 25, { from: 92, width: 8, after: 23, lethal: false }), "25 → 23 HP");
+  assert.equal(hpBarWords(5, 30, { from: 0, width: 16.67, after: 0, lethal: true }), "5 → K.O.");
+  assert.equal(ghostValueWords(null), "");
+  assert.equal(ghostValueWords({ from: 92, width: 8, after: 23, lethal: false }), ", would drop to 23");
+  assert.equal(ghostValueWords({ from: 0, width: 16.67, after: 0, lethal: true }), ", would drop to 0, K.O.");
+  assert.match(mat, /\{ghost && <i className=\{`pm-hp-ghost\$\{ghost\.lethal \? " is-lethal" : ""\}`\} style=\{\{ left: `\$\{ghost\.from\}%`, width: `\$\{ghost\.width\}%` \}\} \/>\}/);
+  assert.match(mat, /<strong>\{hpBarWords\(seat\.hp, seat\.maxHp, ghost\)\}<\/strong>/);
+  assert.match(mat, /aria-valuetext=\{`\$\{hpValueText\(seat\.hp, seat\.maxHp\)\}\$\{ghostValueWords\(ghost\)\}`\}/);
   assert.match(css, /\.phone-mat \.pm-hp-ghost \{[^}]*repeating-linear-gradient/);
+  assert.match(css, /\.phone-mat \.pm-hp-ghost\.is-lethal \{[^}]*background: var\(--pf-danger\);/, "a K.O. is solid danger, not stripes");
+  assert.match(css, /\.phone-mat \.pm-hp:has\(> \.pm-hp-ghost\.is-lethal\) strong \{[^}]*color: var\(--pf-on-action\); background: var\(--pf-danger\);/, "the bar's words turn to the K.O. tag");
 });
 
 test("the floating preview chip is gone; its numbers ride in the hint", () => {

@@ -36,7 +36,7 @@ import type { MatSlotProps } from "./mat-slots";
 import { PhoneArena } from "./phone-arena";
 import type { PhoneDecision } from "./phone-decisions";
 import { focusHandCard, PhoneHandFan } from "./phone-hand-fan";
-import { hpGhost, type HpGhost } from "./hp-ghost";
+import { ghostValueWords, hpBarWords, hpGhost, type HpGhost } from "./hp-ghost";
 import { PhoneHandList } from "./phone-hand-list";
 import { PhoneStatGlossary } from "./phone-stat-glossary";
 
@@ -208,12 +208,12 @@ function PhoneHud({ game, seat, side, ghost, name, kicker, onStats, onLoadout }:
     <p className="pm-hud-name" title={title}><b>{title}</b>{statuses[0] && <span className="pm-status">{statuses[0]}</span>}{statuses.length > 1 && <span className="pm-status">+{statuses.length - 1}</span>}{seatLabel && <small>{seatLabel}</small>}</p>
     <button type="button" className="pm-stat-glossary-trigger" onClick={onStats} aria-haspopup="dialog" aria-label={`Stats for ${fighter.name}: Attack ${stats.atk}, Defense ${stats.def}, Speed ${stats.speed}${statuses.length ? `, ${statuses.length} ${statuses.length === 1 ? "effect" : "effects"}` : ""}${side === "ai" ? `, ${seat.hand.length} cards in hand` : ", Combos"}`}>Stats</button>
     <div className="pm-hud-main">
-      <div className="pm-hp" role="progressbar" aria-label={`${fighter.name} health`} aria-valuemin={0} aria-valuemax={seat.maxHp} aria-valuenow={seat.hp} aria-valuetext={`${hpValueText(seat.hp, seat.maxHp)}${ghost ? `, would drop to ${ghost.after}` : ""}`}>
+      <div className="pm-hp" role="progressbar" aria-label={`${fighter.name} health`} aria-valuemin={0} aria-valuemax={seat.maxHp} aria-valuenow={seat.hp} aria-valuetext={`${hpValueText(seat.hp, seat.maxHp)}${ghostValueWords(ghost)}`}>
         <i className="pm-hp-trail" style={{ width: `${trail}%` }} />
         <i className="pm-hp-fill" style={{ width: `${percent}%` }} />
-        {ghost && <i className="pm-hp-ghost" style={{ left: `${ghost.from}%`, width: `${ghost.width}%` }} />}
+        {ghost && <i className={`pm-hp-ghost${ghost.lethal ? " is-lethal" : ""}`} style={{ left: `${ghost.from}%`, width: `${ghost.width}%` }} />}
         {healed > 0 && <i key={healed} className="pm-hp-heal" />}
-        <strong>{ghost ? `${seat.hp} → ${ghost.after}` : `${seat.hp}/${seat.maxHp}`} HP</strong>
+        <strong>{hpBarWords(seat.hp, seat.maxHp, ghost)}</strong>
       </div>
       <MomentumMeter game={game} seat={seat} compact />
       {side === "ai" && seat.roster && <ol className="pm-roster" aria-label="Team">{seat.roster.map((entry, index) => {

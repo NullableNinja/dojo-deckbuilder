@@ -3,7 +3,7 @@
 // Reaction). Presentation only; the numbers come from the mat's preview (app/mat/mat-view.ts).
 import type { PreviewLine } from "./mat-view.ts";
 
-export type HpGhost = { from: number; width: number; after: number };
+export type HpGhost = { from: number; width: number; after: number; lethal: boolean };
 
 const round = (value: number) => Math.round(value * 100) / 100;
 
@@ -14,5 +14,17 @@ export function hpGhost(line: PreviewLine | null, side: "player" | "ai", maxHp: 
   const after = Math.max(0, line.hpAfter);
   if (after >= line.hpBefore) return null;
   const scale = 100 / Math.max(1, maxHp);
-  return { from: round(after * scale), width: round((line.hpBefore - after) * scale), after };
+  return { from: round(after * scale), width: round((line.hpBefore - after) * scale), after, lethal: after === 0 };
+}
+
+/** The bar's own words: one value while no card stands, the projection while one does, and K.O. when it would end it. */
+export function hpBarWords(hp: number, maxHp: number, ghost: HpGhost | null) {
+  if (!ghost) return `${hp}/${maxHp} HP`;
+  return ghost.lethal ? `${hp} → K.O.` : `${hp} → ${ghost.after} HP`;
+}
+
+/** What the bar's value text adds for a screen reader while a card stands. */
+export function ghostValueWords(ghost: HpGhost | null) {
+  if (!ghost) return "";
+  return `, would drop to ${ghost.after}${ghost.lethal ? ", K.O." : ""}`;
 }
