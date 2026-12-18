@@ -37,11 +37,12 @@ const THEMES = ["light", "dark"];
 // [hash, the tab that must be current, its aria-current]. The check runs as a new player (Level 1): the Card Library
 // is closed, so the Cards slot reads Learn. #learn is that tab's own page ("page"); The Fundamentals is a child of
 // Learn, so the same tab is "true" there (app/shell/site-navigation.ts barCurrent: a screen reader hears "current
-// page" on the hub and "current" inside it). A direct link to #cards lights no tab at all. Today
-// and its desks (#daily, an old address of #today/daily) are filed in the Desk (the menu, lane 38).
+// page" on the hub and "current" inside it). A direct link to #cards lights no tab at all. Today and its desks (#daily,
+// an old address of #today/daily) are Play's (the lead's call, Dec 18); the Bulletin and the reference pages are the Desk's.
 const PAGES = [
   ["#home", "Home", "page"], ["#play", "Play", "page"], ["#fieldtest", "Play", "true"], ["#campaigns", "Story", "page"],
-  ["#personnel", "Story", "true"], ["#learn", "Learn", "page"], ["#fundamentals", "Learn", "true"], ["#kata", "Learn", "true"], ["#quickstart", "Learn", "true"], ["#cards", null, null], ["#collection", null, null], ["#today", "Desk", "true"], ["#daily", "Desk", "true"],
+  ["#personnel", "Story", "true"], ["#learn", "Learn", "page"], ["#fundamentals", "Learn", "true"], ["#kata", "Learn", "true"], ["#quickstart", "Learn", "true"], ["#cards", null, null], ["#collection", null, null], ["#today", "Play", "true"], ["#daily", "Play", "true"],
+  ["#jobs", "Play", "true"], ["#review", "Play", "true"], ["#bulletin", "Desk", "true"],
   ["#rules", "Desk", "true"], ["#settings", null, null],
 ];
 
