@@ -1,11 +1,12 @@
 // A fighter's Personnel Track (docs/design/gold-stars-fighter-track.md): their own ladder of permanent upgrades, one
-// level at a time for Gold Stars. Shows every level (filed, next, or still ahead, with its price and any Mastery seal it
-// asks for), the Specialty pick once it is filed (changed for free between matches), the button that files the next
-// level, and the way to return Gold Stars spent in this visit. Story Mode's Gold Stars for the fighter's own case are
-// spent on their track first. Shown on the fighter's Personnel File and on the Forge's
-// Upgrade a fighter screen. Every change goes through app/forge/workshop.ts; the caller keeps it and announces it.
+// level at a time for Gold Stars, shown as five promotion ranks of two levels (docs/design/fighter-ranks-study.md).
+// A rank ladder sits on top; the rank being worked toward is open level by level, every other rank is one line, and a
+// stamp marks a rank-up. Also the Specialty pick once it is filed (changed for free between matches), the button that
+// files the next level, and the way to return Gold Stars spent in this visit. Story Mode's Gold Stars for the
+// fighter's own case are spent on their track first. Shown on the fighter's Personnel File and on the Forge's Upgrade
+// a fighter screen. Every change goes through app/forge/workshop.ts; the caller keeps it and announces it.
 import { useId, useState } from "react";
-import { availableFor, chooseSpecialty, fileTrackLevel, filedLabel, filedLine, nextTrackLevel, returnable, returnSpend, specialtyOf, trackLevel, trackLevels, UPGRADE_RULES, type StampWallet, type TrackLevel, type Workshop, type WorkshopResult } from "../forge/workshop";
+import { availableFor, chooseSpecialty, completesRank, fileTrackLevel, filedLabel, filedLine, nextRankAt, nextTrackLevel, rankAt, returnable, returnSpend, specialtyOf, trackLevel, trackLevels, trackRanks, UPGRADE_RULES, type RankInfo, type StampWallet, type TrackLevel, type Workshop, type WorkshopResult } from "../forge/workshop";
 import { WORKSHOP_VISIT } from "../forge/workshop-store";
 import { BrassStamp } from "../forge/workshop-stamp";
 import "../forge/workshop.css";
@@ -42,6 +43,57 @@ function LevelRow({ level, rung, label, line, seals }: { level: TrackLevel; rung
   </li>;
 }
 
+/** The five rungs: filed ranks in brass, the rank being worked toward outlined in ink, the rest muted paper. */
+function RankLadder({ ranks, level, fighter }: { ranks: RankInfo[]; level: number; fighter: string }) {
+  const next = nextRankAt(level);
+  return <ol className="rank-ladder" aria-label={`${fighter}'s ranks`}>
+    {ranks.map((rank) => {
+      const state = rank.top <= level ? "held" : rank.id === next?.id ? "next" : "ahead";
+      return <li key={rank.id} data-state={state} aria-current={state === "next" ? "step" : undefined}>
+        <b>{rank.title}</b>
+        <small>{rank.seal ? SEAL_NAME[rank.seal].replace(" Seal", "") : "No seal"}</small>
+        <span className="sr-only">{state === "held" ? " (held)" : state === "next" ? " (next)" : " (still ahead)"}</span>
+      </li>;
+    })}
+  </ol>;
+}
+
+/** A rank that is filed or still ahead, in one line: its title and its two levels. */
+function RankLine({ rank, state, labels }: { rank: RankInfo; state: "held" | "ahead"; labels: string[] }) {
+  const price = rank.levels.reduce((sum, level) => sum + level.price, 0);
+  return <li className="rank-line" data-state={state}>
+    <b>{rank.title}</b> <span>{labels.join(", ")}</span>
+    {state === "ahead" && <small>{stars(price)}{rank.seal ? ` · ${SEAL_NAME[rank.seal]}` : ""}</small>}
+  </li>;
+}
+
+/** Only the rank being worked toward is open, level by level; the others are one line each, so a phone shows two to
+ * four rows instead of ten (fighter ranks study, "On a phone"). */
+function RankedLevels({ workshop, fighter, seals, level }: { workshop: Workshop; fighter: Props["fighter"]; seals: ReadonlySet<string>; level: number }) {
+  const working = nextRankAt(level);
+  const labelOf = (item: TrackLevel) => (item.level <= level ? filedLabel(workshop, fighter.catalogId, item) : item.label);
+  const rungOf = (item: TrackLevel): Rung => (item.level <= level ? "filed" : item.level === level + 1 ? "next" : "ahead");
+  return <ol className="track-levels" aria-label={`${fighter.name}'s ranks and levels`}>
+    {trackRanks().map((entry) => {
+      if (entry.id !== working?.id) return <RankLine key={entry.id} rank={entry} state={entry.top <= level ? "held" : "ahead"} labels={entry.levels.map(labelOf)} />;
+      return <li key={entry.id} className="rank-open"><b className="rank-open__title">{entry.title}</b>
+        <ol className="track-levels">{entry.levels.map((item) => <LevelRow key={item.id} level={item} seals={seals} rung={rungOf(item)} label={labelOf(item)} line={item.level <= level ? filedLine(workshop, fighter.catalogId, item) : item.line} />)}</ol>
+      </li>;
+    })}
+  </ol>;
+}
+
+type SpecialtyChoice = NonNullable<TrackLevel["choices"]>[number];
+function SpecialtyPicker({ name, choices, filed, specialty, picked, onPick }: { name: string; choices: SpecialtyChoice[]; filed: boolean; specialty: string | null; picked: string | null; onPick: (stat: string) => void }) {
+  return <fieldset className="workshop-options">
+    <legend className="workshop-legend">{filed ? "Specialty (change it for free between matches)" : "Pick a Specialty"}</legend>
+    {choices.map((choice) => <label key={choice.id} className="workshop-option" data-current={(filed && specialty === choice.stat) || undefined}>
+      <input type="radio" name={name} value={choice.stat} checked={picked === choice.stat} onChange={() => onPick(choice.stat)} />
+      <span><strong>{choice.label}</strong> <small>{choice.stat}</small><br /><span className="workshop-option__line">{choice.line}</span></span>
+    </label>)}
+  </fieldset>;
+}
+
 export function FighterTrack({ fighter, workshop, wallet, seals, onChange }: Props) {
   const id = useId();
   const levels = trackLevels();
@@ -56,16 +108,23 @@ export function FighterTrack({ fighter, workshop, wallet, seals, onChange }: Pro
   const have = availableFor(wallet, fighter.catalogId);
   const blocked = !next ? "This fighter's track is complete." : next.needs && !seals.has(next.needs) ? `Earn ${fighter.name}'s ${SEAL_NAME[next.needs]} to file it.` : have < next.price ? `You have ${stars(have)} for ${fighter.name}; this level costs ${stars(next.price)}.` : null;
 
+  const ranks = trackRanks();
+  const rank = rankAt(level);
+  const working = nextRankAt(level);
+  // The rank-up moment: set when the level just filed completed a rank; the stamp shows until the next change.
+  const [promoted, setPromoted] = useState<string | null>(null);
   const file = () => {
     if (!next) return;
     const result = fileTrackLevel(workshop, wallet, fighter.catalogId, { seals, stat: choosing ? picked : null, at: new Date().toISOString(), visit: WORKSHOP_VISIT });
-    onChange(result, `${fighter.name}: level ${next.level}, ${next.label}, filed. ${stars(next.price)} spent.`);
+    const rankUp = !result.error && completesRank(next.level) ? rankAt(next.level).title : null;
+    setPromoted(rankUp);
+    onChange(result, `${rankUp ? `Promoted: ${fighter.name} is now ${rankUp}. ` : ""}${fighter.name}: level ${next.level}, ${next.label}, filed. ${stars(next.price)} spent.`);
   };
   const choose = (stat: string) => {
     setPicked(stat);
     if (offering && level >= offering.level && stat !== specialty) onChange(chooseSpecialty(workshop, fighter.catalogId, stat), `${fighter.name}'s Specialty is now ${offering.choices?.find((choice) => choice.stat === stat)?.label}.`);
   };
-  const giveBack = () => onChange(returnSpend(workshop, "track", fighter.catalogId, WORKSHOP_VISIT), `Gold Stars returned. ${fighter.name} is back to level ${level - 1}.`);
+  const giveBack = () => { setPromoted(null); onChange(returnSpend(workshop, "track", fighter.catalogId, WORKSHOP_VISIT), `Gold Stars returned. ${fighter.name} is back to level ${level - 1}.`); };
   const showChoices = offering && (level >= offering.level || choosing);
 
   return <section className="workshop-fighter track" aria-labelledby={`${id}-title`} data-open={level > 0 || undefined}>
@@ -74,26 +133,17 @@ export function FighterTrack({ fighter, workshop, wallet, seals, onChange }: Pro
         <p className="workshop-eyebrow">{UPGRADE_RULES.fighterTrack.name}</p>
         <h3 id={`${id}-title`}>{fighter.name}</h3>
       </div>
-      {level > 0 && <BrassStamp label={`${UPGRADE_RULES.fighterTrack.name} level ${level} of ${levels.length}`}>Level {level}</BrassStamp>}
+      {level > 0 && <BrassStamp label={`Rank: ${rank.title}, level ${level} of ${levels.length}`}>{rank.title}</BrassStamp>}
     </header>
-    <div className="track-meter" role="meter" aria-label={`${fighter.name}'s ${UPGRADE_RULES.fighterTrack.name}`} aria-valuemin={0} aria-valuemax={levels.length} aria-valuenow={level} aria-valuetext={`Level ${level} of ${levels.length}`}>
-      {levels.map((entry) => <i key={entry.id} data-filed={entry.level <= level || undefined} />)}
-    </div>
-    <p className="workshop-line" id={`${id}-status`}>{next ? `Level ${level} of ${levels.length}. Next: ${next.label}, ${stars(next.price)} (you have ${have}${own ? `, ${own} of them from ${fighter.name}'s Story case` : ""}).` : `Every level filed: ${levels.length} of ${levels.length}.`}</p>
-    {showChoices && offering?.choices && <fieldset className="workshop-options">
-      <legend className="workshop-legend">{level >= offering.level ? "Specialty (change it for free between matches)" : "Pick a Specialty"}</legend>
-      {offering.choices.map((choice) => <label key={choice.id} className="workshop-option" data-current={(level >= offering.level && specialty === choice.stat) || undefined}>
-        <input type="radio" name={`${id}-specialty`} value={choice.stat} checked={picked === choice.stat} onChange={() => choose(choice.stat)} />
-        <span><strong>{choice.label}</strong> <small>{choice.stat}</small><br /><span className="workshop-option__line">{choice.line}</span></span>
-      </label>)}
-    </fieldset>}
+    {promoted && <p className="rank-up" data-rank={promoted}><span aria-hidden="true">Promoted</span> <b>{promoted}</b></p>}
+    <RankLadder ranks={ranks} level={level} fighter={fighter.name} />
+    <p className="workshop-line" id={`${id}-status`}>{next ? `${rank.title}, level ${level} of ${levels.length}. Next: ${next.label}${working ? ` toward ${working.title}` : ""}, ${stars(next.price)} (you have ${have}${own ? `, ${own} of them from ${fighter.name}'s Story case` : ""}).` : `${rank.title}: every level filed.`}</p>
+    {showChoices && offering?.choices && <SpecialtyPicker name={`${id}-specialty`} choices={offering.choices} filed={level >= offering.level} specialty={specialty} picked={picked} onPick={choose} />}
     <div className="workshop-actions">
       {next && <button type="button" className="button primary" aria-disabled={Boolean(blocked) || undefined} aria-describedby={`${id}-status ${id}-why`} onClick={file}>File level {next.level}: {next.label} · {stars(next.price)}</button>}
       {returnable(workshop, "track", fighter.catalogId, WORKSHOP_VISIT) && <button type="button" className="button ghost" onClick={giveBack}>Return level {level}'s Gold Stars</button>}
     </div>
     <p className="workshop-note" id={`${id}-why`}>{blocked ?? "Levels that play count in your own matches against the computer: Quick Duel, Personnel sparring, Story Mode chapters, the Corporate Ladder and the Job Board. A match in progress keeps the upgrades it started with."}</p>
-    <ol className="track-levels" aria-label={`${fighter.name}'s levels`}>
-      {levels.map((entry) => <LevelRow key={entry.id} level={entry} seals={seals} rung={entry.level <= level ? "filed" : entry.level === level + 1 ? "next" : "ahead"} label={entry.level <= level ? filedLabel(workshop, fighter.catalogId, entry) : entry.label} line={entry.level <= level ? filedLine(workshop, fighter.catalogId, entry) : entry.line} />)}
-    </ol>
+    <RankedLevels workshop={workshop} fighter={fighter} seals={seals} level={level} />
   </section>;
 }

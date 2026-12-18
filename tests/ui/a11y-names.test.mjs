@@ -7,12 +7,13 @@ import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
-test("Today's open-work chips are named by what they show (\"Daily Bout · Unfiled\"), the task's label is a description", () => {
+test("Today leads with the fight (W2-05): one \"N things open\" line, no chip list, the rule of the day under the tabs", () => {
   const page = read("app/today/today-page.tsx");
-  const chip = /<ul className="today-next-tasks"[\s\S]*?<\/ul>/.exec(page)?.[0] ?? "";
-  assert.ok(chip, "the chip list is there");
-  assert.doesNotMatch(chip, /aria-label=\{task\.label\}/, "an aria-label would replace the visible words");
-  assert.match(chip, /<button type="button" title=\{task\.label\}[\s\S]*?\}>\{taskSummary\[task\.id\] \?\? task\.label\}<\/button>/);
+  assert.doesNotMatch(page, /today-next-tasks/, "the chip list is gone: the tabs below carry each task's dot and name");
+  assert.match(page, /\$\{remaining\} thing\$\{remaining === 1 \? "" : "s"\} still open today\./);
+  assert.ok(page.indexOf("<PageTabs id=\"today\"") < page.indexOf("<MemoOfTheDay now={date}"), "the fight's tabs come before the rule of the day");
+  assert.match(page, /<a className="today-memo-builder" href=\{serializeRoute\(\{ page: "duel" \}\)\}>Write your own house rules/);
+  assert.match(read("app/today/today-page.css"), /\.today-memo-builder \{[^}]*min-block-size: 44px;/, "the builder link is a 44px target");
 });
 
 test("a glossary word's invisible pad is at least 44 x 44px, centred on the word", () => {

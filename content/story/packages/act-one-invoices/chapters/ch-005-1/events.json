@@ -19,8 +19,9 @@
         "label": "Carry a stack to Karen",
         "effects": [
           {
-            "kind": "objective.progress",
-            "amount": 1
+            "kind": "modifier",
+            "stat": "nextMovePips",
+            "amount": 2
           },
           {
             "kind": "hp",
@@ -208,8 +209,8 @@
         "label": "Ask him",
         "effects": [
           {
-            "kind": "objective.progress",
-            "amount": 1
+            "kind": "token.add",
+            "token": "nudge"
           },
           {
             "kind": "xp",

@@ -9,7 +9,7 @@ import { createShop } from "../../engine/economy/shop.mjs";
 import { CAREER_KEY, createCareerStore, crc32, economy, exportCode, normalizeState, parseCode } from "../../app/career/career.ts";
 import { clearanceGoalLabel, clearanceSplitWords, meritOnlyNote, meritOnlyReasons } from "../../app/career/clearance-words.ts";
 import { levelMeritOf, revealBeats, revealState } from "../../app/result/payroll-reveal.ts";
-import { FIT_AWAY, SESSION, simulate, typicalHoursToLevels } from "../../scripts/measure/progression-measure.mjs";
+import { FIT_AWAY, SESSION, simulate, TARGET_HOURS, typicalHoursToLevels } from "../../scripts/measure/progression-measure.mjs";
 import shopJson from "../../content/shop.json" with { type: "json" };
 
 const packs = economy.packs;
@@ -37,9 +37,15 @@ test("the final Clearance Level leads to repeat bonus rewards rather than an ext
 test("the rules are data: every Timesheet source and the Paid Time Off bonus say how much counts, and less than playing yourself", () => {
   assert.deepEqual(validateClearanceRules(rules, packs.earnRules.timesheet), []);
   assert.equal(rules.weights.hand, 1, "playing yourself counts in full");
-  for (const source of Object.keys(packs.earnRules.timesheet.sources)) assert.ok(rules.weights[source] < rules.weights.watched, `${source} counts less than watched Auto`);
+  // Owner, Dec 17 ("STOP PENALIZING AUTO"; docs/design/auto-pacing-case-study.md, target B): Auto you watch counts in
+  // full by the minute; everything that plays without you, and is charged to the Timesheet, counts less.
+  for (const [source, entry] of Object.entries(packs.earnRules.timesheet.sources)) {
+    if (entry.free) assert.ok(rules.weights[source] <= rules.weights.hand, `${source}, watched, counts no more than playing yourself`);
+    else assert.ok(rules.weights[source] < rules.weights.watched, `${source} counts less than watched Auto`);
+  }
   assert.ok(rules.weights["paid-time-off"] < 1);
-  assert.ok(rules.weights.watched < 1);
+  assert.ok(rules.weights.watched <= rules.weights.hand);
+  for (const [speed, weight] of Object.entries(rules.watchedBySpeed)) assert.ok(weight * Number(speed) <= rules.weights.hand, `watching at ${speed}x never counts more a minute than playing`);
   const { offline, ...missing } = rules.weights;
   assert.match(validateClearanceRules({ ...rules, weights: missing }, packs.earnRules.timesheet).join(), /no weight for offline/);
   assert.throws(() => createEconomy({ ...packs, earnRules: { ...packs.earnRules, clearance: { ...rules, weights: missing } } }, [], null), /no weight for offline/);
@@ -63,7 +69,8 @@ test("property: a bout played by hand counts in full, and no way of handing it t
     assert.ok(mixed.counted <= mixed.merit && mixed.counted + mixed.meritOnly === mixed.merit);
     for (const line of mixed.lines) assert.ok((line.counted ?? line.merit) <= line.merit, `${line.id} never counts more than it paid`);
     for (const source of ["ladder-auto", "auto-continue"]) {
-      const unattended = pay(fresh(trial), { ...shape, table: source === "ladder-auto" ? "auto-battle" : "vs-bots", timesheet: { source } });
+      // Both file on the auto-battle table, as the game files them (app/mat/auto-bout-filing.ts, source "ladder").
+      const unattended = pay(fresh(trial), { ...shape, table: "auto-battle", timesheet: { source } });
       // Per minute of the bout's own clock: even finished at 4x the pace, an unattended bout counts less than playing it.
       assert.ok(unattended.counted * 4 < hand.counted, `${source}: ${unattended.counted} x 4 >= ${hand.counted}`);
     }
@@ -121,14 +128,20 @@ test("time away is fully paid as Merit but counts little toward the level", () =
   assert.deepEqual(meritOnlyReasons(withBonus.lines), [`the Paid Time Off bonus (${Math.round(rules.weights["paid-time-off"] * 100)}%)`]);
 });
 
-test("the measured table: 45 minutes a day reaches Level 30 in about 100 hours with time away, slower without, much slower all on Auto", () => {
+test("the measured table: 60 minutes a day reaches Level 30 near its target with time away, slower without, much slower all on Auto", () => {
+  // The capped curve (curve revision 4, lead's call delegated by the owner, Dec 18) at the decided 60-minute session:
+  // the same bounds the 100-hour curve was held to, around the new Level 30 target (TARGET_HOURS, 50 h).
+  const target = TARGET_HOURS[30];
   const at30 = (options) => typicalHoursToLevels(economy, options)[29].hours;
   const withAway = at30({ away: FIT_AWAY });
   const without = at30({});
   const allAuto = at30({ auto: "handoff", horizon: 400 });
-  assert.ok(withAway >= 95 && withAway <= 105, `with time away: ${withAway.toFixed(1)} h`);
-  assert.ok(without > withAway && without <= 115, `without time away: ${without.toFixed(1)} h`);
+  assert.ok(withAway >= target * 0.95 && withAway <= target * 1.05, `with time away: ${withAway.toFixed(1)} h against ${target} h`);
+  assert.ok(without > withAway && without <= target * 1.15, `without time away: ${without.toFixed(1)} h`);
+  // Hand play stays well ahead (owner, Dec 17: "Hand play should still earn more than Auto, but Auto should feel good").
   assert.ok(allAuto > withAway * 2, `all on Auto, never away: ${allAuto?.toFixed(1)} h`);
+  // ...but Auto still gets there: measured 155.1 h (lead review of #126, item 6; #106 held it at 185 on the old curve).
+  assert.ok(allAuto <= 170, `all on Auto reaches Level 30 within 170 h: ${allAuto?.toFixed(1)} h`);
 });
 
 function memoryStorage() {
@@ -233,7 +246,8 @@ test("watched Auto counts less the faster it is watched, so it never out-levels 
   assert.equal(three.counted, pay(fresh(), { control: { turns: 12, autoTurns: 12, watchedSpeeds: { 2: 12 } } }).counted);
   const mixed = pay(fresh(), { control: { turns: 12, autoTurns: 6, watchedSpeeds: { 4: 3 } } });
   assert.ok(mixed.counted < pay(fresh(), { control: { turns: 12, autoTurns: 6 } }).counted);
-  assert.match(clearanceSplitWords(mixed).detail, /Auto turns you watched \(60%\) and Auto turns you watched at 4× \(15%\)/);
+  assert.match(clearanceSplitWords(mixed).detail, /Auto turns you watched at 4× \(25%\)/);
+  assert.doesNotMatch(clearanceSplitWords(mixed).detail, /watched \(100%\)/, "Auto watched at 1x counts in full, so it is not listed as counting less");
   // A receipt's speeds are data: never more fast turns than watched Auto turns, and nonsense is dropped.
   const capped = economy.applyMatchResult(fresh(), receipt({ control: { turns: 12, autoTurns: 4, unwatchedTurns: 1, watchedSpeeds: { 4: 9, x: 3, 1: 5 } } }));
   assert.deepEqual(capped.state.receipts.at(-1).control.watchedSpeeds, { 4: 3 });
@@ -319,8 +333,8 @@ test("the effort bonus kept for attended turns is never charged to the Timesheet
   const effortOf = (payroll) => payroll.lines.find((line) => line.id === "effort");
   const empty = economy.applyMatchResult(fresh(), bout(0)).payroll;
   let state = fresh();
-  // Fill the day's Timesheet with Ladder auto-battles.
-  for (let index = 0; index < 200; index += 1) state = economy.applyMatchResult(state, receipt({ matchId: `fill-${index}`, table: "auto-battle", event: "field-test", timesheet: { source: "ladder-auto" } })).state;
+  // Fill the day's Timesheet room for skipped Auto turns with bouts handed to Auto and skipped.
+  for (let index = 0; index < 200; index += 1) state = economy.applyMatchResult(state, receipt({ matchId: `fill-${index}`, event: "field-test", control: { turns: 8, autoTurns: 8, unwatchedTurns: 8 } })).state;
   const full = economy.applyMatchResult(state, bout(1)).payroll;
   assert.ok(full.lines.some((line) => line.id === "timesheet" && line.short > 0), "the Timesheet is full");
   assert.ok(effortOf(empty).merit > 0);

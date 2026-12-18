@@ -9,7 +9,7 @@ import { FLOORS, type FieldBest } from "./ladder-run";
 
 export function TimesheetPanel({ best }: { best: FieldBest }) {
   return <>
-    <TimesheetMeter className="field-timesheet" />
+    <TimesheetMeter className="field-timesheet" source="ladder-auto" />
     <dl className="page-hero-tally"><div><dt>Furthest floor</dt><dd>{best.floors}/{FLOORS.length}</dd></div><div><dt>Most bouts won</dt><dd>{best.wins}</dd></div><div><dt>Runs passed</dt><dd>{best.runsWon}</dd></div></dl>
   </>;
 }

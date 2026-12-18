@@ -206,7 +206,7 @@ function Desk({ memo }: { memo: HouseMemo | null }) {
   const agent = readUserPreferences().displayName;
   const [p1, setP1] = useState(() => randomFighter());
   const [p2, setP2] = useState(() => randomFighter(p1));
-  const [names, setNames] = useState<[string, string]>(["Player 1", "Player 2"]);
+  const [names, setNames] = useState<[string, string]>([agent, "Player 2"]);
   const [mine, setMine] = useState(() => randomFighter());
   const [myName, setMyName] = useState(agent);
   const [orders, setOrders] = useState<Orders>("auto");
@@ -259,7 +259,7 @@ function Desk({ memo }: { memo: HouseMemo | null }) {
         </div>
         {p1 === p2 && <p className="friend-mirror" role="status">Mirror match · both players picked the same fighter.</p>}
         {!memo && <EscalateChoice checked={escalateHere} onChange={setEscalateHere} name="hotseat-escalate" />}
-        <button type="button" className="bout-fight friend-start" onClick={startHotseat}>Start duel <span aria-hidden="true">→</span></button>
+        <div className="friend-start-dock"><button type="button" className="bout-fight friend-start" onClick={startHotseat}>Start duel <span aria-hidden="true">→</span></button></div>
       </section>}
 
       {shows("link") && <section className="friend-panel" aria-labelledby="postcard-title" {...wayPanel(phone, "link")}>

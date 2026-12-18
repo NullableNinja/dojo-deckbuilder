@@ -15,6 +15,7 @@ const SOUNDS: Record<string, { sound: FoleySound; intensity: number }> = {
   deskItem: { sound: "tape", intensity: 1 }, card: { sound: "card", intensity: 0.8 }, objective: { sound: "fanfare", intensity: 0.6 },
   pass: { sound: "tear", intensity: 0.4 }, iouDue: { sound: "register", intensity: 0.8 }, gamble: { sound: "shuffle", intensity: 1 },
   spareUniform: { sound: "slide", intensity: 1 }, carbonLost: { sound: "crumple", intensity: 0.8 }, door: { sound: "slide", intensity: 0.6 },
+  objectiveDone: { sound: "fanfare", intensity: 0.6 }, objectivePickup: { sound: "tape", intensity: 0.6 }, objectiveFailed: { sound: "crumple", intensity: 0.6 },
 };
 
 /**

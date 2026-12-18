@@ -159,8 +159,9 @@ test("trust opens a fighter's confidential record, never the highly classified o
   assert.equal(recordOpen({ classification: "confidential", unlock: { kind: "campaign_completed", fighterId: "G" } }, "G", facts), false);
 });
 
-test("the fee follows the bout's control: a mostly-Auto bout's fee counts only its hand-played share toward Clearance", () => {
-  const packs = read("content/packs.json");
+test("with feeFollowsAuto on, the fee follows the bout's control: a mostly-Auto bout's fee counts only its hand-played share", () => {
+  const live = read("content/packs.json");
+  const packs = { ...live, earnRules: { ...live.earnRules, jobBoard: { ...live.earnRules.jobBoard, feeFollowsAuto: true } } };
   const economy = loadEconomy({ packs, stamps: null });
   const state = economy.newCareer({ profileId: "jobs", createdAt: "2026-12-05T09:00:00Z", rngSeed: 3 });
   const fee = packs.earnRules.jobBoard.fees.hazardous;
@@ -178,14 +179,37 @@ test("the fee follows the bout's control: a mostly-Auto bout's fee counts only i
   assert.equal(auto.stubs, 0, "Stubs need ticketsNeedSelfShare of the turns played yourself");
   // Fewer than handOffFullCreditShare of the turns by hand, finished unwatched: a hand-off, so it all counts as unwatched.
   assert.equal(auto.counted, Math.round(auto.merit * weights.unwatched), `a hand-off counts at the unwatched weight (${auto.counted} of ${auto.merit})`);
-  // Half the turns by hand, the rest on Auto watched at 1x: the hand-played share counts in full, the watched share at its weight.
-  const half = economy.applyJobBoard(state, { day: "2026-12-05", contractId: "job-10", tier: "hazardous", control: { turns: 10, autoTurns: 5 } }).payroll;
+  // Half the turns by hand, the rest on Auto watched at 2x: the hand-played share counts in full, the watched share at its weight.
+  const half = economy.applyJobBoard(state, { day: "2026-12-05", contractId: "job-10", tier: "hazardous", control: { turns: 10, autoTurns: 5, watchedSpeeds: { 2: 5 } } }).payroll;
   const halfRate = allAutoMeritShare + (1 - allAutoMeritShare) * 0.5;
   const handShare = 0.5 / halfRate, watchedShare = (allAutoMeritShare * 0.5) / halfRate;
   assert.equal(half.merit, Math.round(fee.merit * halfRate));
-  assert.equal(half.counted, Math.round(half.merit * (handShare * weights.hand + watchedShare * packs.earnRules.clearance.watchedBySpeed["1"]) / (handShare + watchedShare)));
+  assert.equal(half.counted, Math.round(half.merit * (handShare * weights.hand + watchedShare * packs.earnRules.clearance.watchedBySpeed["2"]) / (handShare + watchedShare)));
   assert.ok(half.counted < half.merit);
   assert.equal(auto.meritOnly, auto.merit - auto.counted, "the rest is the player's as Merit only");
+});
+
+test("the live fee follows the bout's control: hand >= watched >= unwatched, and the unwatched part is charged to the Timesheet", () => {
+  const packs = read("content/packs.json");
+  assert.equal(packs.earnRules.jobBoard.feeFollowsAuto, true, "lead review of PR #106");
+  const economy = loadEconomy({ packs, stamps: null });
+  const state = economy.newCareer({ profileId: "jobs", createdAt: "2026-12-05T09:00:00Z", rngSeed: 3 });
+  const pay = (control, from = state) => economy.applyJobBoard(from, { day: "2026-12-05", contractId: "job-10", tier: "hazardous", ...(control ? { control } : {}) });
+  const hand = pay(null).payroll, watched = pay({ turns: 10, autoTurns: 10 }).payroll, skipped = pay({ turns: 10, autoTurns: 10, unwatchedTurns: 10 });
+  assert.ok(hand.merit >= watched.merit && watched.merit >= skipped.payroll.merit, `paid ${hand.merit} >= ${watched.merit} >= ${skipped.payroll.merit}`);
+  assert.ok(hand.counted >= watched.counted && watched.counted > skipped.payroll.counted, `counted ${hand.counted} >= ${watched.counted} > ${skipped.payroll.counted}`);
+  assert.ok(hand.stubs > 0 && skipped.payroll.stubs === 0, "the Stub needs the turns played yourself");
+  const timesheet = skipped.payroll.lines.find((line) => line.id === "timesheet");
+  assert.deepEqual([timesheet?.source, timesheet?.charged], ["unwatched", skipped.payroll.merit], "the unwatched fee is charged to the Timesheet");
+  assert.equal(skipped.state.timesheet.bySource.unwatched, skipped.payroll.merit);
+  assert.ok(!watched.lines.some((line) => line.id === "timesheet"), "watched Auto is never charged");
+  // A full unwatched room pays the fee nothing; a second filing never charges the room again.
+  const room = economy.timesheet(state, "2026-12-05", "unwatched").allowance;
+  const full = { ...state, timesheet: { day: "2026-12-05", used: room, carried: 0, bySource: { unwatched: room } } };
+  assert.equal(pay({ turns: 10, autoTurns: 10, unwatchedTurns: 10 }, full).payroll.merit, 0);
+  const again = pay({ turns: 10, autoTurns: 10, unwatchedTurns: 10 }, skipped.state);
+  assert.equal(again.payroll.reason, "already-paid");
+  assert.equal(again.state.timesheet.bySource.unwatched, skipped.payroll.merit);
 });
 
 test("a filled punch card pays once", () => {
@@ -281,14 +305,14 @@ test("pay: the full-board bonus and the punch prize are read from the idea pay r
 
 import { simulateBoard } from "../../scripts/measure/job-board-measure.mjs";
 
-test("sim: the Job Board's pay is seeded, and its full-board bonus and bonus clause add no Merit (lane 34 guard)", () => {
+test("sim: the Job Board's pay is seeded, and on a new career its full-board ticket and bonus clause add no Merit (lane 34 guard)", () => {
   const economy = loadEconomy({ packs: read("content/packs.json"), stamps: null });
   const off = simulateBoard(economy, { bonus: 0, seed: 7, days: 20 });
   assert.deepEqual(simulateBoard(economy, { bonus: 0, seed: 7, days: 20 }), off, "same seed, same pay");
   const rates = { routine: { rate: 0.5 }, standard: { rate: 0.5 }, hazardous: { rate: 0.5 } };
   const shipped = simulateBoard(economy, { seed: 7, days: 20, fullBoardGrant: FULL_BOARD_BONUS, clauseGrant: BONUS_CLAUSE_PAY, passRates: rates });
   assert.equal(shipped.perHour, off.perHour, `the shipped bonuses pay no Merit: ${Math.round(off.perHour)} -> ${Math.round(shipped.perHour)} an hour`);
-  assert.ok(shipped.stubsPerHour > 0, "they pay Ticket Stubs instead");
+  assert.ok(shipped.stubsPerHour > 0, "the clause pays Ticket Stubs; the full board pays a Booster Ticket, which is Merit only once the collection is complete");
   const merit = simulateBoard(economy, { bonus: 20, seed: 7, days: 20 });
   assert.ok(merit.perHour > off.perHour, "a Merit full-board bonus would raise the rate");
 });

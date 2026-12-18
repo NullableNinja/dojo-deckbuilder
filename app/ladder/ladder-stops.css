@@ -68,7 +68,6 @@
 .lstop-grudge__vs { margin: 0; font: 400 20px/1.2 var(--pf-display); }
 .lstop-grudge__vs span { margin-right: 6px; color: var(--pf-action-text); font: 800 12px/1 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; vertical-align: middle; }
 .lstop-stakes { margin: 0; padding: 10px 12px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line); border-left: 4px solid var(--pf-brass); border-radius: 0 var(--pf-radius-small) var(--pf-radius-small) 0; font-weight: 700; font-size: 14.5px; line-height: 1.45; }
-.lstop-grudge__skip { flex: 0 1 auto !important; }
 @media (max-width: 560px) {
   .lstop-sheet { width: 100%; max-width: none; margin: auto auto 0; }
   .lstop-sheet__paper { padding: 16px; border-radius: var(--pf-radius) var(--pf-radius) 0 0; }

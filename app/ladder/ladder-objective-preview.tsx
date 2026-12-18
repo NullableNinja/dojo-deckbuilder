@@ -26,7 +26,7 @@ export function useLadderPayPreview(run: FieldRun) {
 }
 
 export function LadderObjectivePreview({ preview, activeId, autoId, showMeter }: { preview: NonNullable<ReturnType<typeof ladderPayPreview>>; activeId: string; autoId: string; showMeter: boolean }) {
-  const sheet = careerStore.timesheet();
+  const sheet = careerStore.timesheet("ladder-auto");
   const minimum = economy.packs.earnRules.eligibility.minimumCompletedRounds;
   return <section className="ladder-objective-preview" aria-label="Estimated bout pay">
     <div className="ladder-objective-preview__entries">

@@ -23,8 +23,10 @@ import CorridorPanel from "./ladder-corridor";
 
 const AUTO_TABLE = economy.packs.earnRules.tables.find((table) => table.id === "auto-battle");
 const AUTO_SHARE = AUTO_TABLE?.meritShare ?? 0;
-const TIMESHEET_DAILY = economy.timesheetRules?.dailyMerit ?? 0;
-const TIMESHEET_CARRY = economy.timesheetRules?.carryDays ?? 0;
+const LADDER_SOURCE = economy.timesheetRules?.sources["ladder-auto"];
+/** The Ladder's Timesheet room a day: its dayMerit, else its dayShare of the allowance. */
+const LADDER_ROOM = LADDER_SOURCE?.dayMerit ?? Math.floor((economy.timesheetRules?.dailyMerit ?? 0) * (LADDER_SOURCE?.dayShare ?? 1));
+const WATCHED_FREE = Boolean(economy.timesheetRules?.sources["ladder-watched"]?.free);
 
 type ChainAfter = ReturnType<typeof useChainAfter>;
 
@@ -114,12 +116,12 @@ export type BoutControls = {
 function BoutNotes({ run, rival, handFloor }: { run: FieldRun; rival: boolean; handFloor: number }) {
   return <>
     <p className="field-chain-note" id="field-chain-note">Auto-continue plays stop after stop on your Standing Orders and hands the run back when one of your stops comes up. {handFloorNote(shortName(run.fighterId), handFloor)}</p>
-    <small className="field-pay-note">{rival ? `A grudge match pays Petty Cash and a reward, never Merit, and is never charged to your Timesheet. Losing it costs HP: you limp on, and the run goes on.` : <>Fighting it yourself pays full Merit and stamps the cards you play. An auto-battle pays {Math.round(AUTO_SHARE * 100)}% of the Merit, with no bonuses or tickets, charged to your Timesheet: {TIMESHEET_DAILY} Merit a day for everything that plays without you, and unused days bank for up to {TIMESHEET_CARRY} days. Both count as a match for {shortName(run.fighterId)}.</>}</small>
+    <small className="field-pay-note">{rival ? `A grudge match pays Petty Cash and a reward, never Merit, and is never charged to your Timesheet. Losing it costs HP: you limp on, and the run goes on.` : <>Fighting it yourself pays full Merit and stamps the cards you play. An auto-battle is quick, so it pays {Math.round(AUTO_SHARE * 100)}% of the Merit, with no bonuses or tickets.{WATCHED_FREE ? " Watch its reel to the end and all of it counts toward your level, with no Timesheet. Skipped or unwatched, it" : " It"} draws on the Ladder's Timesheet: {LADDER_ROOM} Merit a day, shared with auto-continue. Both count as a match for {shortName(run.fighterId)}.</>}</small>
   </>;
 }
 
 /** A bout, an elite, a boss or a grudge match: who you face, its twist and stakes, and how to play it. */
-function BoutPanel({ run, stop, compact, controls, onSkip, lead, briefing }: { run: FieldRun; stop: Stop; compact: boolean; controls: BoutControls; onSkip: () => void; lead?: ReactNode; briefing?: ReactNode }) {
+function BoutPanel({ run, stop, compact, controls, lead, briefing }: { run: FieldRun; stop: Stop; compact: boolean; controls: BoutControls; lead?: ReactNode; briefing?: ReactNode }) {
   const { chain, after, battling, autoError, watch, onWatch, onAuto, onFightYourself, onResume, boutHeading, grudgeOpen, onGrudgeClosed } = controls;
   const setup = boutSetup(run);
   const opponent = BY_ID.get(setup.opponentId);
@@ -139,7 +141,6 @@ function BoutPanel({ run, stop, compact, controls, onSkip, lead, briefing }: { r
         <button type="button" className="button primary" onClick={onAuto} disabled={battling} aria-describedby={payEstimate ? autoPayId : undefined}>{battling ? "Battling…" : rival ? "Watch the reel" : "Auto-battle"}</button>
         <button type="button" className="button ghost" onClick={onFightYourself} disabled={battling} aria-describedby={payEstimate ? handPayId : undefined}>Fight it yourself</button>
         <button type="button" className="button ghost field-chain-start" onClick={battling ? after.toggle : chain.press} aria-pressed={battling ? after.on : undefined} disabled={chain.handFloor < stop.floor + 1} aria-describedby="field-chain-note">{battling && after.on ? "Starts after this bout" : <>Auto-continue <span aria-hidden="true">⇥</span></>}</button>
-        {rival && <button type="button" className="button ghost" onClick={onSkip} disabled={battling}>Skip grudge</button>}
       </>}
     </div>
     {!onResume && payEstimate && <LadderObjectivePreview preview={payEstimate} activeId={handPayId} autoId={autoPayId} showMeter={compact} />}
@@ -172,7 +173,7 @@ function BoutPanel({ run, stop, compact, controls, onSkip, lead, briefing }: { r
       {autoError && <p className="field-auto-error" role="alert">That auto-battle could not finish. Nothing was filed: try again, or fight it yourself.</p>}
     </div>
     {rival && !onResume && <GrudgeSheet open={grudgeOpen && !battling} title={rival.title} text={rival.text} opponentName={opponent?.name ?? ""} stakes={rival.stakes}
-      onWatch={() => { onGrudgeClosed(); onAuto(); }} onFight={() => { if (onFightYourself()) onGrudgeClosed(); }} onSkip={onSkip} onClose={onGrudgeClosed} returnFocus={boutHeading} />}
+      onWatch={() => { onGrudgeClosed(); onAuto(); }} onFight={() => { if (onFightYourself()) onGrudgeClosed(); }} onClose={onGrudgeClosed} returnFocus={boutHeading} />}
   </div>;
 }
 
@@ -236,7 +237,7 @@ export function StopPanel({ run, stop, compact, save, controls }: { run: FieldRu
   </>;
   return <>
     {!leads && briefing}
-    {fight && <BoutPanel run={run} stop={stop} compact={compact} controls={controls} onSkip={() => save(passStop(run))} lead={leads ? <>{stopLine}{flavor}</> : undefined} briefing={compact ? briefing : undefined} />}
+    {fight && <BoutPanel run={run} stop={stop} compact={compact} controls={controls} lead={leads ? <>{stopLine}{flavor}</> : undefined} briefing={compact ? briefing : undefined} />}
     {stop.kind === "event" && <EventPanel run={run} stop={stop} save={save} />}
     {(stop.kind === "boon" || stop.kind === "supply" || stop.kind === "vending") && <FieldOffers key={`${run.id}:${run.stop}`} run={run} kind={stop.kind} compact={compact} onSave={save} />}
     {stop.kind === "infirmary" && <InfirmaryPanel run={run} save={save} />}

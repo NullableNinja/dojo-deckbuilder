@@ -23,12 +23,16 @@ const PHASE_KEYS = new Set(["id", "name", "trigger", "attackBonus", "defenseBonu
 const TRIGGER_KEYS = ["hpAtMost", "hpFractionAtMost", "partBroken", "deadlineFired", "round"];
 export const COOP_HP_RATIO = 1.4;
 const MAX_STEPS = 3;
+// Two posted strikes a turn on every tier: one strike a turn never threatened a three-fighter team at any Power the
+// fairness check allows (docs/bosses-v3.md §4.4, docs/decisions/bosses-v3-tuning.md).
 const MAX_STRIKES = 2;
 
 const isInt = (value) => Number.isInteger(value);
 const between = (value, low, high) => isInt(value) && value >= low && value <= high;
 const unknownKeys = (object, allowed, label) => Object.keys(object ?? {}).filter((key) => !allowed.has(key)).map((key) => `${label}: unknown field "${key}"`);
 
+// `anyOf` exists for phases the design starts on two triggers: with only the HP one, a fired, non-repeating deadline
+// left the Boss with no clock pressure until half HP (Codex review of #108, docs/decisions/bosses-v3-content.md).
 function triggerErrors(trigger, label, named) {
   if (trigger && Object.hasOwn(trigger, "anyOf")) {
     const { anyOf, ...rest } = trigger;
@@ -74,6 +78,7 @@ function phaseErrors(phase, index, encounter, named, context) {
   if (typeof phase?.id !== "string" || typeof phase?.name !== "string") errors.push(`${label}: id and name are required`);
   if (index === 0 && phase?.trigger) errors.push(`${label}: the first phase starts the stage and takes no trigger`);
   if (index > 0) errors.push(...triggerErrors(phase?.trigger, label, named));
+  // §4.4 limits a phase to -1..+2: revision 2 allowed ±3 and reached +6 through stacking.
   for (const key of ["attackBonus", "defenseBonus"]) if (phase?.[key] !== undefined && !between(phase[key], -1, 2)) errors.push(`${label}: ${key} must be -1 to 2`);
   errors.push(...stepErrors(phase?.start ?? [], STANDING_VERBS, `${label}.start`, context));
   for (const step of phase?.start ?? []) (step.verb === "armorPart" ? named.parts : named.deadlines).add(step.id);
@@ -116,6 +121,8 @@ export function arsenalErrors(encounter, byId) {
 
 /** The settings a revision 3 fight may be played at (docs/bosses-v3.md §4.7). */
 export const BOSS_TIERS = Object.freeze(["standard", "master"]);
+// A V3 Boss is scripted, so Boss Blitz difficulty never reached it; Master is one generic change that adds no rule
+// to learn (docs/bosses-v3.md §4.7, owner decision 442).
 const MASTER = { composure: 1, hpScale: 1.25 };
 
 /** The encounter at a setting: Master adds one Composure (5 at most) and a quarter more HP; Standard is unchanged. */

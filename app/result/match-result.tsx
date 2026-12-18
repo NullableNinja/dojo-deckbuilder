@@ -30,7 +30,7 @@ import { eventReturn, matchLabel } from "./match-events";
 import type { EngineGame, EngineSession, SavedSession } from "../mat/engine-session";
 import type { FiledMatch } from "./match-filing";
 import { initialFlow, resultFlow, skipsBeat, type ResultSheet } from "./result-flow.ts";
-import { keepResultFor, replayForPractice } from "./result-return.ts";
+import { keepResultFor, keepShownResult, replayForPractice } from "./result-return.ts";
 import { ResultPrimaryScope, type ClaimedPrimary, type FoldedPay } from "./result-primary";
 import { combinePayrolls } from "./payroll-combine.ts";
 import { CardPicture } from "../mat/mat-parts";
@@ -106,6 +106,8 @@ export function MatchResult(props: MatchResultProps) {
   const { game, human, story, still, arrivedFinished } = props;
   const [flow, dispatch] = useReducer(resultFlow, undefined, initialFlow);
   useEffect(() => { dispatch({ type: "settled", skipBeat: skipsBeat({ reducedMotion: still, arrivedFinished }) || !story }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // While the result is up, a reload or a discarded tab brings it back (result-return.ts); leaving it forgets it.
+  useEffect(() => props.saved && props.filed && !props.friendly ? keepShownResult(props.saved, props.filed.resultId) : undefined, []); // eslint-disable-line react-hooks/exhaustive-deps
   // A level-up on this payroll is owed its ceremony, played after the player leaves the result.
   const paid = payroll(props.filed, props.session.setup.event?.kind);
   useEffect(() => { if (paid?.eligible) oweCeremony(paid); }, [paid]);

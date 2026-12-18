@@ -1,0 +1,57 @@
+// Design study W1-07: one dock rule for pinned buttons. The raised PLAY tab's rise is a token, every pinned call to
+// action rides at one bottom derived from the bar, that rise and the auto-battle pop-up, a pinned row has a canvas
+// backing, and the dead per-page offsets are gone. Plus the study's page fixes: Fight a Friend's start button stays
+// pinned in landscape on its own backing, its phone hero is one line, Player 1 is the Field Agent, and the Fundamentals
+// shortcut that doubled "Take the exam" is gone.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+const shell = read("app/shell/shell.css");
+
+test("PLAY's rise is one token, and the pinned bottom is derived from it", () => {
+  assert.match(shell, /--pf-fab-rise: 12px;/);
+  assert.match(shell, /--pf-pinned-bottom: calc\(var\(--pf-thumb-bar-space\) \+ var\(--pf-fab-rise\) \+ 8px \+ var\(--pf-dock-space, 0px\)\);/);
+  assert.match(shell, /:root:has\(\.site-frame--match\) \{[^}]*--pf-fab-rise: 0px;/, "no rise when the bar is gone");
+  assert.match(shell, /--pf-shell-bar: 48px; --pf-fab-rise: 4px;/, "short landscape phones raise PLAY 4px");
+  assert.match(shell, /\.pf-pinned-cta, \.play-ready \{ bottom: var\(--pf-pinned-bottom\); \}/);
+  assert.match(shell, /div\.pf-pinned-cta \{ background: var\(--pf-canvas\);/);
+});
+
+test("every pinned call to action rides at the one bottom; the dead offsets are gone", () => {
+  const pinned = {
+    "app/ladder/ladder.css": [".field-page .pf-pinned-cta", ".field-page--ended .field-end > .field-actions"],
+    "app/play/cases.css": [".case-briefing .bout-fight"],
+    "app/play/play-phone.css": [".play-phone-launch"],
+    "app/play/friends.css": [".friend-panel .friend-start-dock"],
+    "app/forge/card-forge.css": [".forge-gold-actions"],
+    "app/replay/incident-report.css": [".replay-transport"],
+  };
+  for (const [path, selectors] of Object.entries(pinned)) {
+    const css = read(path);
+    for (const selector of selectors) {
+      const at = css.lastIndexOf(`${selector} {`);
+      assert.ok(at >= 0, `${path}: ${selector}`);
+      assert.match(css.slice(at, css.indexOf("}", at)), /bottom: var\(--pf-pinned-bottom\)/, `${path}: ${selector}`);
+    }
+  }
+  assert.doesNotMatch(read("app/ui/globals.css"), /\.pf-pinned-cta \{[^}]*82px/);
+  assert.doesNotMatch(read("app/play/play-stepper.css"), /bottom: 84px/);
+  assert.match(read("app/story/story.css"), /\.saga-sheet-actions\.is-docked \{ bottom: calc\(var\(--saga-chrome-bottom\) \+ var\(--pf-fab-rise, 0px\)\); \}/);
+});
+
+test("Fight a Friend: pinned in landscape too, one-line phone hero, Player 1 is the Field Agent", () => {
+  const css = read("app/play/friends.css");
+  assert.match(css, /@media \(max-width: 760px\), \(max-height: 500px\) and \(orientation: landscape\) \{\s*\.friend-panel \.friend-start-dock \{ position: sticky;/);
+  assert.match(css, /\.friends-page \.page-hero-intro:not\(\.is-open\) \{ -webkit-line-clamp: 1;/);
+  const page = read("app/play/friends-page.tsx");
+  assert.match(page, /useState<\[string, string\]>\(\[agent, "Player 2"\]\)/);
+  assert.match(page, /<div className="friend-start-dock"><button type="button" className="bout-fight friend-start"/);
+});
+
+test("Fundamentals: one Take the exam per screen, docked; no shortcut button", () => {
+  assert.doesNotMatch(read("app/learn/fundamentals-page.tsx"), /exam-shortcut/);
+  assert.doesNotMatch(read("app/learn/fundamentals.css"), /exam-shortcut/);
+  assert.match(read("app/learn/fundamentals-page.tsx"), /<div className="exhibit-action pf-pinned-cta">/);
+});

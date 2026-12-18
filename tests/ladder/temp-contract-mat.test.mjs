@@ -10,10 +10,11 @@ import { finishedBoutOf, noteFinishedBout } from "../../app/result/finished-bout
 import { eventAllowsAuto, eventPays, eventReturn } from "../../app/result/match-events.ts";
 import { readFileSync } from "node:fs";
 import { autoController } from "../../engine/seat-control.mjs";
-import { boutLaunch, draftPick, fileFinishedBout, readTempContracts, saveContract, signContract, contractStatus, TEMP_TABLE, tempData } from "../../app/ladder/hiring/temp-contract-store.ts";
+import { boutLaunch, draftPick, fileFinishedBout, fileTempBout, keepDraftedCard, readTempContracts, saveContract, signContract, contractStatus, TEMP_TABLE, tempData } from "../../app/ladder/hiring/temp-contract-store.ts";
 
 import { setSaveBackend } from "../../app/platform/save-store.ts";
 import { careerStore, matchIdFor } from "../../app/career/career.ts";
+import { watchAudit } from "../../app/platform/internal-audit.ts";
 import { matchReceipt } from "../../app/career/career-match.ts";
 
 // The browser's storage, in memory: the contract's record and the mat's finished-bout note live here.
@@ -23,8 +24,19 @@ setSaveBackend("local", () => local);
 EngineSession.cardPoolSource = () => null;
 EngineSession.careerSource = () => false;
 
-function draftedContract() {
-  let contract = signContract("DDB-CHR-CORE-001").contract;
+/**
+ * Math.random, seeded: a contract's seed comes from newRunSeed, so a test that signs one fixes the draw it makes. Unseeded,
+ * about one bout in fifty ended by K.O. before payroll's minimum rounds and filed nothing (lead, Dec 18).
+ */
+function withSeededRandom(seed, run) {
+  const real = Math.random;
+  let state = seed;
+  Math.random = () => (state = (state * 48271) % 2147483647) / 2147483647;
+  try { return run(); } finally { Math.random = real; }
+}
+
+function draftedContract(seed = 1) {
+  let contract = withSeededRandom(seed, () => signContract("DDB-CHR-CORE-001").contract);
   while (contractStatus(contract) === "drafting") contract = draftPick(contract, tempData(), contract.draft.offer[0]);
   saveContract(contract);
   return contract;
@@ -68,6 +80,27 @@ test("a bout on the real mat: drafted decks in both seats, played out on Auto, f
   assert.deepEqual(readTempContracts(), filed);
 });
 
+test("a K.O. before payroll's minimum rounds is no contest: no hire, no slip, no audit, and the bout is fought again", () => {
+  const audits = [];
+  watchAudit((rule) => audits.push(rule));
+  saveContract(null);
+  // Seed 55 draws a contract whose first bout your agent wins by K.O. in round 2.
+  const contract = draftedContract(55);
+  const session = sessionFor(boutLaunch(contract, { onAuto: true }), [autoController("balanced"), null]);
+  session.runToEnd();
+  assert.equal(session.game.winner, 0);
+  assert.ok(session.game.round < 3, "the bout ended before the minimum rounds");
+  fileOnMat(session);
+  const filed = fileFinishedBout();
+  assert.equal(filed.contract.bouts.length, 0, "neither a hire nor a slip");
+  assert.equal(contractStatus(filed.contract), "fighting", "the same bout is fought again");
+  assert.deepEqual(audits, [], "an honest early K.O. is not an audit finding");
+  const forged = draftedContract(1);
+  noteFinishedBout({ kind: "temp-contract", id: `${forged.id}:0`, winner: 0, human: 0, seats: [], rounds: 7, matchId: "quick-duel:1:x+y" });
+  fileFinishedBout();
+  assert.deepEqual(audits, ["audit-unfiled-bout"], "a win long enough to pay that the career never filed still is");
+});
+
 test("Take over: the bout cut mid-way keeps its Temp contract event, so it files the same way", () => {
   const contract = readTempContracts().contract ?? draftedContract();
   const launch = boutLaunch(contract);
@@ -109,6 +142,38 @@ test("with storage refused, the contract is held for the visit: the trip to the 
   // Storage works again: the next write lands and the held copy is dropped.
   saveContract(null);
   assert.equal(readTempContracts().contract, null);
+});
+
+test("keeping a drafted card files it through claimCard and saves the choice: once, and only after two hires", () => {
+  let contract = draftedContract();
+  contract = [true, false, true, false].reduce((next, won, at) => fileTempBout(next, { at, won, opponentId: "x" }), contract);
+  saveContract(contract);
+  const claimed = [];
+  const grants = [];
+  const claim = (id, grantId) => { claimed.push(id); grants.push(grantId); return { error: null }; };
+  const card = contract.draft.picks[1];
+  assert.equal(keepDraftedCard(contract, "not-drafted", claim), "not-allowed");
+  assert.equal(keepDraftedCard(contract, card, () => ({ error: "owned" })), "owned", "a refused claim saves nothing");
+  assert.equal(readTempContracts().contract.kept, undefined);
+  assert.equal(keepDraftedCard(contract, card, claim), null);
+  assert.deepEqual(claimed, [`SP:${card}`], "filed under its collection key, the printing the temp deck was drafted in");
+  assert.deepEqual(grants, [`temp-keep:${contract.id}`], "once per career, across installs");
+  const saved = readTempContracts().contract;
+  assert.equal(saved.kept, card);
+  assert.equal(keepDraftedCard(saved, contract.draft.picks[2], claim), "not-allowed", "one card a contract");
+  assert.equal(keepDraftedCard(contract, contract.draft.picks[2], claim), "not-allowed", "a stale copy of the contract (from before the keep) keeps nothing more");
+  let oneHire = draftedContract();
+  oneHire = [true, false, false].reduce((next, won, at) => fileTempBout(next, { at, won, opponentId: "x" }), oneHire);
+  saveContract(oneHire);
+  assert.equal(keepDraftedCard(oneHire, oneHire.draft.picks[0], claim), "not-allowed", "one hire keeps nothing");
+  assert.deepEqual(claimed, [`SP:${card}`]);
+});
+
+test("every card a contract can draft is a collectible card under its collection key", async () => {
+  const { economy } = await import("../../app/career/career.ts");
+  const { keptCardKey } = await import("../../app/ladder/hiring/temp-contract-store.ts");
+  const contract = draftedContract();
+  for (const id of contract.draft.picks) assert.ok(economy.isCollectible(keptCardKey(id)), `${id} can join a collection`);
 });
 
 test("a bout started over and then won is hired and paid once, under its reshuffled match", () => {

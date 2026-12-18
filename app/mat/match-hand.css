@@ -441,16 +441,10 @@
 .playtest-shell--engine .fighter-panel.is-enemy.is-boss .fighter-card-illustration:hover img,
 .playtest-shell--engine .fighter-panel.is-boss .fighter-card-illustration img { transform: none !important; }
 
-/* Paper Foley's mute chip (app/ui/paper-foley.ts): the same chip as the other utilities, struck through when silent. */
+/* Paper Foley's mute item in the mat's More menu (app/ui/paper-foley.ts), struck through when silent (W1-04). */
 .qd-mat-utilities .qd-sound-toggle[aria-pressed="false"] { color: var(--mat-ink-soft); }
 .qd-mat-utilities .qd-sound-toggle[aria-pressed="false"] .qd-sound-label { text-decoration: line-through; text-decoration-thickness: 2px; }
 .qd-sound-icon { margin-right: 6px; font-family: var(--pf-display); font-size: 16px; line-height: 1; }
-/* Wide screens: a round speaker chip stacked above the hand toggle, so the utility grid keeps its two rows. */
-@media (min-width: 1101px), (min-width: 1024px) and (orientation: landscape) {
-  .qd-mat-utilities .qd-sound-toggle { position: absolute; left: -60px; bottom: 66px; width: 48px; min-width: 48px; height: 48px; padding: 0; border-radius: 50%; }
-  .qd-mat-utilities .qd-sound-toggle .qd-sound-icon { margin: 0; font-size: 20px; }
-  .qd-mat-utilities .qd-sound-toggle .qd-sound-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
 
 /* What a promotion pays: the next Belt's perk and the fighter's own unlock, a receipt right after promoting, and
    the road to Black Belt. Tokens only, so both themes follow. */

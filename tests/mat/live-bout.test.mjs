@@ -8,6 +8,7 @@ import { EngineSession } from "../../app/mat/engine-session.ts";
 import { clashData } from "../../app/mat/clash-engine.ts";
 import { LiveBout } from "../../app/mat/live-bout.ts";
 import { DUEL_SAVE_KEY, finishSavedDuel, readFinishedAway } from "../../app/mat/auto-runner.ts";
+import { reelSaveWaiting } from "../../app/mat/auto-finished.ts";
 import { autoWait, AUTO_BEAT_MS } from "../../app/mat/auto-battle-controls.ts";
 import { BEAT_MS } from "../../app/mat/bout-reel.ts";
 import { fileFinishedMatch, resultIdOf } from "../../app/result/match-filing.ts";
@@ -292,7 +293,7 @@ test("a match a person must play is never adopted", () => {
   assert.equal(bout.adopt(session, "leave"), false);
 });
 
-test("reload: a pop-up save picks up on Auto; one left unattended is finished and shows its result", () => {
+test("reload: a pop-up save picks up on Auto, even one left unattended by a hidden page", () => {
   const first = setup();
   const session = handedToAuto(73);
   first.bout.adopt(session, "leave");
@@ -315,18 +316,42 @@ test("reload: a pop-up save picks up on Auto; one left unattended is finished an
   assert.equal(reloaded.bout.snapshot().status, "finished");
   assert.deepEqual(reloaded.bout.live ?? null, null);
 
-  // Closed while hidden: the save is unattended, the boot finish files it and the pop-up shows the result.
+  // Reloaded or closed while hidden (owner, Dec 17): the save is marked unattended, and it resumes where it was, on
+  // Auto, with nothing filed; the next save drops the mark, so no turn counts as skipped.
   const away = setup();
-  const unattended = { ...saved, unattended: true };
-  assert.equal(away.bout.resumeSaved(unattended), false);
+  const unattendedRaw = JSON.stringify({ ...saved, unattended: true });
+  away.storage.setItem(DUEL_SAVE_KEY, unattendedRaw);
+  assert.equal(reelSaveWaiting(away.storage), true, "the pop-up picks it up");
+  assert.equal(away.bout.resumeSaved(JSON.parse(unattendedRaw), unattendedRaw), true);
+  assert.equal(away.bout.live.decisions.length, saved.decisions.length, "where it was");
+  assert.equal(away.filings.length, 0, "nothing was filed at launch");
+  assert.equal(JSON.parse(away.storage.getItem(DUEL_SAVE_KEY)).unattended, undefined, "the resumed save is attended again");
+  away.clock.drain();
+  assert.equal(away.bout.snapshot().status, "finished");
+  assert.equal(away.bout.snapshot().endedAway, false, "watched to its end, not finished away");
+});
+
+test("a save left to Auto with no pop-up to play it is still finished and shows its result (the fallback)", () => {
+  const first = setup();
+  first.bout.adopt(handedToAuto(73), "leave");
+  first.clock.advance(3000);
+  const unattended = { ...JSON.parse(first.storage.getItem(DUEL_SAVE_KEY)), unattended: true };
+  const away = setup();
   away.storage.setItem(DUEL_SAVE_KEY, JSON.stringify(unattended));
-  assert.equal(duelSaveToResume(JSON.stringify(unattended)), true, "the mat may still open it on its result");
+  assert.equal(duelSaveToResume(JSON.stringify(unattended)), true, "the mat may still open it");
   const finished = finishSavedDuel(away.storage, (match) => fileFinishedMatch(match, filingDeps(away.storage, away.filings)));
   assert.ok(finished);
   away.bout.showFinished(finished);
   assert.equal(away.bout.snapshot().status, "finished");
   assert.equal(away.bout.snapshot().endedAway, true);
   assert.equal(away.bout.snapshot().beat.kind, "finish");
+});
+
+test("the mat resumes a save left to Auto where it was, instead of finishing it at launch (owner, Dec 17)", () => {
+  const source = readFileSync(new URL("../../app/mat/use-match-session.ts", import.meta.url), "utf8");
+  const opening = source.slice(source.indexOf("export function openingSession"), source.indexOf("/** Where \"Hand it to Auto and go\""));
+  assert.match(opening, /return \{ session: EngineSession\.restore\(saved\) \};/);
+  assert.doesNotMatch(opening, /unattended && session\?\.allOnAuto\(\)/, "no longer opened finished");
 });
 
 test("pace: after a strike the wait is the beat at that speed or the mat's floor, whichever is longer", () => {
