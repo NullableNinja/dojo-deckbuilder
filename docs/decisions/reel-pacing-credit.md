@@ -1,0 +1,84 @@
+# A watched reel's level credit at phone pacing (economy lane, Dec 18; for the lead)
+
+The Mobile lane's W1-10 asks to cut the auto-battle reel's beats to about 650 ms, show about 10 strikes and merge blocked
+runs. That would take a 1x Ladder reel from about 30 s to about 10 s. The rule at stake is in `earnRules.clearance`:
+watching never out-levels playing per minute. This is a design note: nothing is built.
+
+All per-bout numbers are paid by the real economy (`applyMatchResult`, Certified, 2 promotions, the first-win-of-day
+bonus left out). A typical player wins 55%.
+- **A hand-played Ladder bout** counts 160 for a win and 70 for a loss, so 119.5 on average, in about 9 minutes of play
+  (`progression-measure` SESSION).
+- **A watched reel** files on the auto-battle table (15% of the match) under `ladder-watched`. It counts 15 for a win
+  and 6 for a loss, so 10.95 on average at 1x. At 2x and 4x it counts half and a quarter (`watchedBySpeed`).
+
+## (a) Is credit per minute binding?
+
+Yes, and it already is today for a player who walks the Ladder's stops quickly. `ladder-watched` is a free Timesheet
+source, never charged, so no daily room caps it. Only the reel's length and the time spent at the stops between bouts
+limit it. Stops cost the same with either way to play.
+
+Counted Merit per hour of Ladder play, with today's rule:
+
+| Time at stops per bout | Hand play | 1x reel today (30 s) | 1x reel cut (10 s) | 2x cut (5 s) | 4x cut (2.5 s) |
+|---|---|---|---|---|---|
+| 60 s (the simulator's) | 717 | 438 | 563 | 318 | 179 |
+| 20 s (a quick walker) | 768 | **788** | **1,314** | **828** | 496 |
+| 0 s (reel time only) | 797 | **1,314** | **3,942** | **4,140** | **4,464** |
+
+- With 60-second stops, the cut stays under hand play: the 1x reel earns 79% of hand play's rate.
+- With 20-second stops, today's 1x reel is already at parity with hand play, and the cut puts watching at 1.7 times it.
+- Per minute of reel alone, watching out-levels playing today, and far more so after the cut.
+
+The rule holds today only because the stops dilute it. A speed label can't keep it: a shorter reel at the same label
+earns the same credit in less time.
+
+## (b) The cleanest rule
+
+Key a watched reel's credit to how long it was actually on screen, not to its speed label. The reel already knows its
+watched time (`reelWatch`), so the receipt carries `watchedSeconds` through the one reward door (`fileResult`), and the
+engine resolves it generically from content. It branches on no mode and drops `watchedBySpeed`, because 2x simply
+takes half the time. Two settings of the same mechanism:
+
+- **C. Per-minute cap (recommended; it is the stated rule).** A watched reel counts at most the hand-play rate times
+  its minutes on screen: `counted ≤ handMeritPerMinute × watchedSeconds / 60`. `handMeritPerMinute` (13.3 today) is
+  pinned in `earnRules.clearance` from `progression-measure`, with a test, like the Job Board's premium. Watching then
+  can't out-level playing per minute at any reel length, speed or stop time. **Cost:** today's 1x reel counts 6.35 a
+  bout instead of 10.95 (−42%). That is a deliberate pay change, so it goes to the owner.
+- **B. Length-neutral against today's reel.** Weight = `min(1, watchedSeconds / 30)`, with today's 1x reel length in
+  content. Credit per second of reel stays exactly today's at any pacing, and the speed label becomes redundant. It
+  isn't a pay change for today's reels, but it keeps today's breach for players who walk the stops quickly (788
+  against 768 at 20-second stops), and it lowers the per-hour credit of anyone who watches the shorter reel at 1x.
+
+## (c) The numbers at the new pacing (10 s at 1x)
+
+Counted per bout and per hour, with 60-second stops (the simulator's typical Ladder session):
+
+| Reel | Today's rule (label) | B (length) | C (cap) |
+|---|---|---|---|
+| 1x, 10 s | 10.95 a bout, 563 an hour | 3.65, 188 | 2.21, 114 |
+| 2x, 5 s | 5.75, 318 | 1.82, 101 | 1.11, 61 |
+| 4x, 2.5 s | 3.10, 179 | 0.91, 53 | 0.55, 32 |
+| *Today's 1x reel, 30 s, for comparison* | *10.95, 438* | *10.95, 438* | *6.35, 254* |
+
+**A typical Ladder session** (60-second stops, 1x):
+- Today: 438 counted an hour, against hand play's 717.
+- The cut under today's rule: 563 (+29%).
+- The cut under B: 188 (−57%). The player gets the time back, and the stops still cost the same.
+- The cut under C: 114 (−74%), and today's reel under C: 254.
+
+## The choice
+
+| | Keeps "never out-levels per minute"? | Pay change today? |
+|---|---|---|
+| Today's rule (label) | No, for quick walkers today, and broadly after the cut | none |
+| B (length) | No, for quick walkers (today's breach stays) | none today; −57% an hour after the cut at 1x |
+| C (cap) | Yes, always | −42% a bout today: owner decision |
+
+**Recommendation:** C, put to the owner as a deliberate change, because it is the stated rule and the only one that
+holds whatever the Mobile lane does to pacing. If the owner keeps "a watched reel counts in full" (target B of the
+auto-pacing study), the honest fix is to drop the "per minute" wording and state the rule per session, at the
+simulator's stop time. Then B guards the cut. **Either way, don't ship the 10-second reel on today's label weights:**
+that is the one option that makes watching beat playing for a typical quick walker by 1.7 times.
+
+Not measured: real stop times on phones (60 s and 20 s are assumptions; 0 s is the bound), hand-play speed on a phone,
+and the Mobile lane's exact reel length after merging blocked runs (10 s is their estimate).
