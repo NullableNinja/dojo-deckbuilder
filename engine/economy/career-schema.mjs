@@ -26,21 +26,23 @@ export function streakWithWinDays(current, best, lastWinDay, lastFirstWinBonusDa
 }
 
 const SEQ_DIGITS = 9;
+/** The stamp of a streak no result has set yet: sequence 0. A record saved before stamps existed reads as this. */
+export const STREAK_BASELINE = `${"0".repeat(SEQ_DIGITS)}||`;
 /** A stamp's sequence number: the count of stamped results in this career's history, as far as this copy has seen. */
 const stampSeq = (stamp) => (typeof stamp === "string" ? Number.parseInt(stamp.split("|")[0], 10) || 0 : 0);
 
 /**
  * The stamp of the paid result that set a streak: `<seq>|<receipt at>|<match id>`. `seq` is one more than the stamp it
  * replaces (Lamport style), so a copy that has merged in a later stamp always writes a greater one, whatever its clock
- * says. A receipt with no time writes no stamp. Written by applyMatchResult (the reward door, careerStore.fileResult), and
+ * says. A receipt with no time writes no new stamp. Written by applyMatchResult (the reward door, careerStore.fileResult), and
  * only for a result that can change the streak.
  */
 export function streakStamp(receipt, previous) {
-  if (!receipt.at) return undefined;
+  if (!receipt.at) return previous;
   return `${String(stampSeq(previous) + 1).padStart(SEQ_DIGITS, "0")}|${receipt.at}|${receipt.matchId}`;
 }
 
-/** The order of two stamped streaks: the later stamp, then the smaller streak, then the earlier win day. */
+/** The order of two streaks: the later stamp, then the smaller streak, then the earlier win day. */
 function laterStreak(left, right) {
   const bySeq = stampSeq(left.lastResult) - stampSeq(right.lastResult);
   if (bySeq) return bySeq > 0 ? left : right;
@@ -50,20 +52,18 @@ function laterStreak(left, right) {
 }
 
 /**
- * Two copies' streaks, merged. The streak (`current`, `lastWinDay`) comes from the copy with the later stamp, so a sync
- * never forgives the losses the copy that is behind has not seen; ties break on the whole tuple, so either order gives the
- * same streak. When either copy has no stamp (saved before it existed, or by an untimed result), the merge is exactly the
- * old one, the larger streak, and keeps no stamp until the next paid result. `best` and the first-win bonus day merge by
- * maximum. The merged streak is always one of the two copies' and never longer than the larger.
+ * Two copies' streaks, merged. The streak (`current`, `lastWinDay`, its stamp) comes from the copy with the later stamp,
+ * so a sync never forgives the losses the copy that is behind has not seen. A streak with no stamp (saved before stamps
+ * existed) reads as STREAK_BASELINE, sequence 0, so it loses to any stamped result; two of them fall to the rest of the
+ * order (the smaller streak, then the earlier win day), which can pay less than the old larger-streak rule, never more.
+ * Either order gives the same streak. `best` and the first-win bonus day merge by maximum. The merged streak is always one
+ * whole copy's, never longer than the larger.
  */
 export function mergeStreaks(left, right) {
   const best = Math.max(left.best, right.best);
   const bonusDay = [firstWinBonusDay(left), firstWinBonusDay(right)].filter(Boolean).sort().pop() ?? null;
-  if (typeof left.lastResult !== "string" || typeof right.lastResult !== "string") {
-    const lastWinDay = [left.lastWinDay, right.lastWinDay].filter(Boolean).sort().pop() ?? null;
-    return streakWithWinDays(Math.max(left.current, right.current), best, lastWinDay, bonusDay);
-  }
-  const later = laterStreak(left, right);
+  const stamped = (streak) => ({ ...streak, lastResult: typeof streak.lastResult === "string" ? streak.lastResult : STREAK_BASELINE });
+  const later = laterStreak(stamped(left), stamped(right));
   return streakWithWinDays(later.current, best, later.lastWinDay ?? null, bonusDay, later.lastResult);
 }
 
@@ -252,7 +252,7 @@ export function newCareer(e, { profileId, createdAt, rngSeed }) {
     ledger: {}, ledgerSource: STARTER_SOURCE, milestoneLedger: true,
     schema: CAREER_SCHEMA, profileId, createdAt, packsRevision: packs.packsRevision, rngSeed: Number(rngSeed) >>> 0 || 1,
     packSerial: 0, starterKits: [], opened: [], packHistory: [], wallet: { [TICKET]: 0, [STUB]: 0 }, merit: 0, meritOnly: 0,
-    claimedLevels: [], claimedQuarters: [], curveRevision, levelFloor: levels[0].level, keptRoster: [], modesUsed: [], claimedSeries: [], purchases: [], bonusRewards: 0, streak: { current: 0, best: 0, lastWinDay: null },
+    claimedLevels: [], claimedQuarters: [], curveRevision, levelFloor: levels[0].level, keptRoster: [], modesUsed: [], claimedSeries: [], purchases: [], bonusRewards: 0, streak: { current: 0, best: 0, lastWinDay: null, lastResult: STREAK_BASELINE },
     stats: { wins: 0, losses: 0, byMode: {} }, receipts: [], openDojo: false,
   };
   // The level-1 rewards are the starter grant, booked to the source every career shares.

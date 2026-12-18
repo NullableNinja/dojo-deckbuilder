@@ -1,24 +1,18 @@
 // The win streak across a sync (engine/economy/career-schema.mjs mergeStreaks): a merge kept the larger streak, so every
 // sync forgave the losses the copy that was behind had not seen, and one device plus the cloud paid the every-third-win
-// bonus more than the same games played on one copy. The streak now carries `lastResult`, the stamp of the paid result
-// that last set it, and a merge keeps the later copy's streak. A copy without the stamp merges as before, and the streak
-// never ends longer than the old merge's. The stamp travels through every place a career is kept.
+// bonus more than the same games played on one copy. The streak now carries `lastResult`, a stamp of how many paid results
+// set it, and a merge keeps the copy with the higher count. A copy saved before stamps reads as the baseline (count 0).
+// The merged streak is always one whole copy's, never longer than the old merge's. The stamp travels everywhere a career is kept.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { CAREER_KEY, canonicalCareer, careerRecordText, economy, exportCode, normalizeState, parseCode, parseStoredRecord } from "../../app/career/career.ts";
-import { mergeStreaks } from "../../engine/economy/career-schema.mjs";
+import { mergeStreaks, STREAK_BASELINE } from "../../engine/economy/career-schema.mjs";
 import { Rng } from "../../engine/rng.mjs";
-
-const STREAK_BONUS = economy.packs.earnRules.bonuses.find((bonus) => bonus.when === "every-third-consecutive-win").id;
-const fresh = () => economy.newCareer({ profileId: "streak", createdAt: "2026-12-01T00:00:00Z", rngSeed: 9 });
-/** Each match on its own day, so the first-win bonus never hides what the streak pays. */
-const DAY = (index) => `2026-12-${String(1 + (index % 28)).padStart(2, "0")}`;
-const receipt = (index, won) => ({ matchId: `m${index}`, mode: "quick-duel", table: "vs-bots", result: won ? "win" : "loss", rounds: 7, difficulty: "certified", promotions: 0, opponents: 1, day: DAY(index), at: `2026-12-18T10:${String(index).padStart(2, "0")}:00.000Z` });
-const withoutStamp = (state) => { const { lastResult: _stamp, ...streak } = state.streak; return { ...state, streak }; };
+import { assertMergeProperties, divergedPair, fresh, oldStreakMerge, receipt, STREAK_BONUS, wholeCopy, withoutStamp } from "../fixtures/streak-careers.mjs";
 
 /**
  * One copy plays `results` (true: a win). `sync`: after every match the cloud copy is merged in, as cloud-sync does,
- * and becomes the result. `oldMerge`: both copies lose their stamp first, which is the merge as it was.
+ * and becomes the result. `oldMerge`: the streak is then merged as it was, by the larger.
  * Returns the streak at the end and how many times the every-third-win bonus paid.
  */
 function play(results, { sync = false, oldMerge = false } = {}) {
@@ -28,8 +22,8 @@ function play(results, { sync = false, oldMerge = false } = {}) {
     bonuses += filed.payroll.lines.filter((line) => line.id === STREAK_BONUS).length;
     device = filed.state;
     if (!sync) return;
-    const [local, remote] = oldMerge ? [withoutStamp(device), withoutStamp(cloud)] : [device, cloud];
-    device = economy.mergeCareers(local, remote);
+    const merged = economy.mergeCareers(device, cloud);
+    device = oldMerge ? { ...merged, streak: oldStreakMerge(device.streak, cloud.streak) } : merged;
     cloud = device;
   });
   return { streak: device.streak.current, bonuses };
@@ -54,46 +48,52 @@ test("over random win and loss runs, a synced career never pays the streak bonus
   }
 });
 
-/** A pair of copies of one career that each played on from a shared start. */
-function divergedPair(rng) {
-  let left = fresh(), right = fresh();
-  for (let index = 0; index < 12; index += 1) {
-    const won = rng.next() < 0.6, side = rng.next() < 0.5;
-    if (side) left = economy.applyMatchResult(left, receipt(index, won)).state;
-    else right = economy.applyMatchResult(right, receipt(index, won)).state;
-  }
-  return [left, right];
-}
-
-test("the streak merge is commutative and idempotent, and never ends longer than the old merge's", () => {
-  const rng = new Rng(7);
-  for (let pair = 0; pair < 40; pair += 1) {
-    const [left, right] = divergedPair(rng);
-    const merged = mergeStreaks(left.streak, right.streak);
-    assert.deepEqual(mergeStreaks(right.streak, left.streak), merged, "either order");
-    assert.deepEqual(mergeStreaks(merged, merged), merged, "merging again changes nothing");
-    assert.deepEqual(mergeStreaks(merged, left.streak), merged, "a copy already merged in changes nothing");
-    assert.ok(merged.current <= Math.max(left.streak.current, right.streak.current), "never longer than the old merge's");
-    assert.equal(merged.best, Math.max(left.streak.best, right.streak.best));
-  }
+test("over 200 diverged pairs the merge is commutative, idempotent and absorbing, one whole copy's, never above both", () => {
+  assertMergeProperties(200, 7); // 5,000 in the slow tier: tests/career/streak-sync-property.test.mjs
 });
 
-test("on the same last result, the smaller streak; a copy without the stamp merges as before, by the larger", () => {
-  const stamp = "2026-12-18T10:00:00.000Z|m1";
-  assert.equal(mergeStreaks({ current: 2, best: 4, lastWinDay: "2026-12-01", lastResult: stamp }, { current: 5, best: 5, lastWinDay: "2026-12-01", lastResult: stamp }).current, 2);
-  const old = { current: 5, best: 5, lastWinDay: "2026-12-02" };
-  const stamped = { current: 1, best: 3, lastWinDay: "2026-12-03", lastResult: stamp };
-  const merged = mergeStreaks(old, stamped);
-  assert.equal(merged.current, 5, "the old rule: the larger streak");
-  assert.equal(merged.lastWinDay, "2026-12-03", "and the later win day");
-  assert.equal(merged.lastResult, stamp, "the stamp it knows is kept");
-  assert.deepEqual(mergeStreaks(old, { ...old }), old, "two old copies merge exactly as before");
+test("two copies saved before stamps (both the baseline) merge to one whole copy's streak, never above the old merge's", () => {
+  const rng = new Rng(11);
+  for (let pair = 0; pair < 200; pair += 1) {
+    const [left, right] = divergedPair(rng).map(withoutStamp);
+    assert.equal(left.streak.lastResult, STREAK_BASELINE, "normalizeState fills the baseline; no migration");
+    const merged = mergeStreaks(left.streak, right.streak);
+    assert.ok(wholeCopy(merged, left.streak) || wholeCopy(merged, right.streak), `pair ${pair}`);
+    assert.ok(merged.current <= Math.max(left.streak.current, right.streak.current), `pair ${pair}`);
+  }
+  // A tie at the baseline falls to the rest of the order, the smaller streak: it may pay less than the old merge, never more.
+  const two = { current: 2, best: 4, lastWinDay: "2026-12-02", lastResult: STREAK_BASELINE };
+  const five = { current: 5, best: 5, lastWinDay: "2026-12-01", lastResult: STREAK_BASELINE };
+  assert.deepEqual(mergeStreaks(two, five), { ...two, best: 5 });
+});
+
+test("a stamped copy outranks the baseline: in a mixed fleet an old build's streak is ignored once a stamped copy has played", () => {
+  const old = { current: 5, best: 5, lastWinDay: "2026-12-02", lastResult: STREAK_BASELINE };
+  const played = economy.applyMatchResult(fresh(), receipt(3, false)).state.streak;
+  const merged = mergeStreaks(old, played);
+  assert.equal(merged.current, 0, "the stamped copy's streak, though it is shorter");
+  assert.equal(merged.best, 5, "the best streak is never lost");
+  assert.equal(merged.lastResult, played.lastResult);
+});
+
+test("on diverged copies the merged streak is never above the old merge's, but the bonus can land on another win", () => {
+  // A wins 4 (the bonus at 3). B, from the same start, loses 3 and then wins 2: more results, so B's streak is kept.
+  let a = fresh(), b = fresh();
+  for (let index = 0; index < 4; index += 1) a = economy.applyMatchResult(a, receipt(index, true)).state;
+  [false, false, false, true, true].forEach((won, index) => { b = economy.applyMatchResult(b, receipt(10 + index, won)).state; });
+  const merged = economy.mergeCareers(a, b), old = oldStreakMerge(a.streak, b.streak);
+  assert.equal(merged.streak.current, 2, "B's streak");
+  assert.equal(old.current, 4, "the old merge's: A's");
+  // The next win is the third of B's streak and pays the bonus, where the old merge's fifth would not. One device plus the
+  // cloud never diverges like this, and stays exactly solo (above).
+  const next = economy.applyMatchResult(merged, receipt(20, true));
+  assert.equal(next.payroll.lines.filter((line) => line.id === STREAK_BONUS).length, 1);
 });
 
 test("the stamp travels: stored record (and its backup and stash), save code, canonical cloud form and bundle", async () => {
   const played = economy.applyMatchResult(fresh(), receipt(3, true)).state;
   const stamp = played.streak.lastResult;
-  assert.equal(stamp, "2026-12-18T10:03:00.000Z|m3", "written by the reward door's payroll");
+  assert.equal(stamp, "000000001|2026-12-18T10:03:00.000Z|m3", "written by the reward door's payroll: the first paid result");
   assert.equal(normalizeState(JSON.parse(JSON.stringify(played))).streak.lastResult, stamp, "normalizeState keeps it");
   assert.equal(parseStoredRecord(careerRecordText(played)).streak.lastResult, stamp, "the stored record, its backup and a stash keep its text");
   assert.equal((await parseCode(await exportCode(played))).streak.lastResult, stamp, "the Dojo Record code (st)");
@@ -124,4 +124,34 @@ test("the stamp survives an account switch's stash (app/platform/account-slots.t
     assert.ok(kept, "the guest's career went into its stash");
     assert.equal(parseStoredRecord(kept).streak.lastResult, played.streak.lastResult);
   } finally { resetSaveBackends(); setSaveClock(() => new Date()); }
+});
+
+test("the stamp survives a restore from the backup record and a cloud sync (mergeSaves, syncOnce)", async () => {
+  const { CAREER_BACKUP_KEY, createCareerStore } = await import("../../app/career/career.ts");
+  const { memoryStorage } = await import("../fixtures/veteran-device.mjs");
+  const played = economy.applyMatchResult(fresh(), receipt(4, true)).state;
+  const storage = memoryStorage({ [CAREER_KEY]: "not a record", [CAREER_BACKUP_KEY]: careerRecordText(played) });
+  const restored = createCareerStore({ storage: () => storage }).get();
+  assert.equal(restored.restoredFromBackup, true);
+  assert.equal(restored.state.streak.lastResult, played.streak.lastResult, "the backup record keeps it");
+
+  // The cloud holds A (four wins); this device holds B (three losses, then two wins: more results). The sync keeps B's streak.
+  const { cloudSaveOf, mergeSaves, syncOnce } = await import("../../app/platform/cloud-sync.ts");
+  let a = fresh(), b = fresh();
+  for (let index = 0; index < 4; index += 1) a = economy.applyMatchResult(a, receipt(index, true)).state;
+  [false, false, false, true, true].forEach((won, index) => { b = economy.applyMatchResult(b, receipt(10 + index, won)).state; });
+  const { recordName } = await import("../../app/platform/save-manifest.ts");
+  const name = recordName(CAREER_KEY);
+  const now = new Date("2026-12-18T12:00:00Z");
+  const cloudSave = cloudSaveOf({ [name]: careerRecordText(a) }, {}, now);
+  const merged = mergeSaves(cloudSaveOf({ [name]: careerRecordText(b) }, {}, now), cloudSave, now);
+  assert.deepEqual(parseStoredRecord(merged.keys[name]).streak, mergeStreaks(b.streak, a.streak), "mergeSaves");
+  assert.equal(parseStoredRecord(merged.keys[name]).streak.current, 2);
+  let row = { save: cloudSave, revision: 1 };
+  const backend = { load: async () => structuredClone(row), store: async (save, expected) => { row = { save: structuredClone(save), revision: expected + 1 }; return { ok: true, row }; } };
+  const records = { [name]: careerRecordText(b) };
+  const result = await syncOnce(backend, { read: () => ({ records: { ...records }, stamps: {} }), apply: (changes) => Object.assign(records, changes) }, { now: () => now });
+  assert.equal(result.status, "synced");
+  assert.equal(parseStoredRecord(row.save.keys[name]).streak.lastResult, b.streak.lastResult, "syncOnce uploads B's stamp");
+  assert.equal(parseStoredRecord(records[name]).streak.current, 2, "and this device keeps B's streak");
 });
