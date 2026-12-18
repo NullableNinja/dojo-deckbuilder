@@ -68,6 +68,7 @@ function wearFor(quality) {
   return QUALITY_WEAR[quality];
 }
 
+// Case-folds the two reserved zones so a host cannot slip past Scrap's terminal, break-only rule by writing "scrap".
 function zoneName(zone) {
   textId(zone, "zone");
   const name = zone.trim();
@@ -99,15 +100,18 @@ function assertState(state) {
     textId(receipt.actionId, "receipt.actionId");
     if (seen.has(receipt.actionId)) throw new TypeError("Duplicate durability action receipt");
     seen.add(receipt.actionId);
+    // Condition 0 always breaks, so no recorded use can start from it.
     integer(receipt.conditionBefore, "receipt.conditionBefore", 1, MAX_CONDITION);
     integer(receipt.roll, "receipt.roll", 1, 100);
     if (receipt.instanceId !== state.instanceId || receipt.quality !== state.quality || receipt.wear !== wearFor(state.quality)
       || receipt.conditionAfter !== Math.max(0, receipt.conditionBefore - receipt.wear)
       || receipt.broke !== (receipt.conditionAfter === 0 || receipt.roll > receipt.conditionAfter)
       || receipt.forced !== (receipt.conditionAfter === 0)) throw new TypeError("Invalid durability action receipt");
+    // Condition only falls between receipts unless an explicit repair raised it, and nothing follows a break.
     if (previous?.broke || receipt.conditionBefore < (previous?.conditionAfter ?? MAX_CONDITION)) throw new TypeError("Invalid durability action history");
     previous = receipt;
   }
+  // Repairs can leave condition above the last receipt, but a broken item is never repaired, so its condition is exact.
   if (state.broken !== (previous?.broke ?? false)
     || state.condition < (previous?.conditionAfter ?? MAX_CONDITION)
     || (state.broken && state.condition !== previous.conditionAfter)) throw new TypeError("Durability state contradicts action history");
@@ -140,6 +144,8 @@ export function settleDurabilityUse(state, { actionId, qualifies, effectResolved
   if (typeof qualifies !== "boolean") throw new TypeError("qualifies must be explicit true or false");
   if (!qualifies) return { state, applied: false, reason: "not-qualifying", transition: null };
   if (state.broken) throw new TypeError("Broken Scrap cannot be used");
+  // "Final use fully resolves" (combat-v3 authoring contract): the item keeps full efficacy through the action that
+  // breaks it.
   if (effectResolved !== true) throw new TypeError("Resolve the entire effect before durability settlement");
   if (typeof rollD100 !== "function") throw new TypeError("Inject a rollD100 function returning an integer 1..100");
   const wear = wearFor(state.quality);
@@ -158,6 +164,7 @@ export function moveDurabilityItem(state, zone) {
   if (state.broken && destination !== "Scrap") throw new TypeError("Scrap cannot leave its separate terminal zone");
   if (!state.broken && destination === "Scrap") throw new TypeError("Only a durability break can move an item to Scrap");
   if (state.zone === destination) return state;
+  // Only Equipped items can be ready, so any zone change drops readiness; condition and receipts never reset on a move.
   return freezeState({ ...state, zone: destination, ready: false });
 }
 
@@ -186,6 +193,8 @@ export function serializeDurabilityState(state) {
 }
 
 export function restoreDurabilityState(saved) {
+  // Rebuilt from the known fields so stray save-data keys never ride along, and receipts are copied so freezing them
+  // leaves the caller's parsed object untouched.
   const state = assertState(typeof saved === "string" ? JSON.parse(saved) : saved);
   return freezeState({ schemaVersion: 1, instanceId: state.instanceId, quality: state.quality, condition: state.condition, broken: state.broken, zone: state.zone, ready: state.ready, receipts: state.receipts.map((receipt) => ({ ...receipt })) });
 }
@@ -208,6 +217,7 @@ export function createDurabilityRng(seedOrSnapshot) {
         mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
         value = (mixed ^ (mixed >>> 14)) >>> 0;
         uint32Draws += 1;
+        // 4294967200 is the largest multiple of 100 below 2^32: rejecting the rest keeps value % 100 unbiased.
       } while (value >= 4294967200);
       draws += 1;
       return (value % 100) + 1;
@@ -235,6 +245,7 @@ export function analyzeDurability(quality) {
   }
   const meanUses = distribution.reduce((sum, row) => sum + row.reachesUseProbability, 0);
   const secondMoment = distribution.reduce((sum, row) => sum + (2 * row.use - 1) * row.reachesUseProbability, 0);
+  // Floating-point cancellation in E[T^2] - E[T]^2 can dip just below 0, so the variance is clamped there.
   return { quality, wear, maxUses, meanUses, variance: Math.max(0, secondMoment - meanUses ** 2), quantiles: lifetimeQuantiles(distribution), distribution };
 }
 
@@ -264,6 +275,8 @@ export function simulateDurability(quality, { trials = 100000, seed = 20261202 }
   return { trials, seed, algorithm: "mulberry32-v1; uint32 rejection sampling then modulo 100 + 1", totalUses, rngFinalSnapshot: rng.snapshot(), meanUses, sampleVariance, standardError, approximate95PercentMeanInterval: [meanUses - 1.96 * standardError, meanUses + 1.96 * standardError], meanErrorVsExact: meanUses - exact.meanUses, maxAbsoluteSurvivalError: Math.max(...distribution.map((row, index) => Math.abs(row.survivesUseProbability - exact.distribution[index].survivesUseProbability))), quantiles: lifetimeQuantiles(distribution), distribution };
 }
 
+// Its output is the checked-in tests/fixtures/second-printing-durability-analysis.json, which the tests compare with
+// fresh results, so it carries no timestamp or ambient randomness.
 export function buildDurabilityAnalysis({ trials = 100000, seed = 20261202 } = {}) {
   return {
     schemaVersion: 1,

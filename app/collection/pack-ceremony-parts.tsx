@@ -19,10 +19,22 @@ export function slotsFor(cards: CardEntry[], plan: RevealPlan | undefined, foils
   return ordered.map((slot) => ({ ...slot, foil: foils.includes(slot.card.catalogId) }));
 }
 
-export function eyebrowFor({ mode, daily, packNumber }: { mode: "career" | "preview" | "loan"; daily: boolean; packNumber: number }) {
-  if (daily) return "Card of the day · filed to your collection";
-  if (mode === "loan") return "For this bout only · not filed to your collection";
-  return mode === "career" ? `Pack ${packNumber} · already filed` : `Preview only · pack ${packNumber}`;
+/**
+ * The line over the pack's name. A real pack names its series and where it stands (`Iron Wall · 18/62`), never the
+ * filing: that the cards are already safe is said to screen readers and on the close button, not into the suspense
+ * (design study W1-20).
+ */
+export function eyebrowFor({ mode, daily, packNumber, series }: { mode: "career" | "preview" | "loan"; daily: boolean; packNumber: number; series?: { name: string; owned: number; total: number } }) {
+  if (daily) return "Card of the day · yours to keep";
+  if (mode === "loan") return "For this bout only";
+  if (mode !== "career") return `Preview only · pack ${packNumber}`;
+  return series ? `${series.name} · ${series.owned}/${series.total}` : `Pack ${packNumber}`;
+}
+
+/** The close button's words: what leaving now does, by the kind of pack. */
+export function closeLabel(mode: "career" | "preview" | "loan", daily: boolean) {
+  if (mode === "loan") return "Skip, play without these cards";
+  return mode === "career" || daily ? "Close, your cards are already in your collection" : "Close";
 }
 
 type ModalRefs = {
@@ -101,6 +113,8 @@ export function PackCardRow({ slots, flipped, turning, spotlight, showNew, face,
 
 type FooterProps = {
   phase: Phase;
+  /** Tears the sealed pack: the footer's primary while it is sealed, under the thumb. */
+  onTear: () => void;
   footNote: string;
   /** Tickets left, shown on a real pack's summary; null hides the count. */
   ticketsLeft: number | null;
@@ -112,15 +126,16 @@ type FooterProps = {
   onDone: () => void;
 };
 
-/** The footer: where the reveal stands, then Reveal all, Open another pack, and Done (or Later / Skip). */
-export function PackCeremonyFooter({ phase, footNote, ticketsLeft, faceDown, canKeepGoing, loan, onRevealAll, onKeepGoing, onDone }: FooterProps) {
+/** The footer: where the reveal stands, then Tear it open, Reveal all, Open another pack, and Done. Leaving early is the
+ *  head's close button, so the thumb zone never holds a full-width Close (design study W1-20). */
+export function PackCeremonyFooter({ phase, footNote, ticketsLeft, faceDown, canKeepGoing, loan, onTear, onRevealAll, onKeepGoing, onDone }: FooterProps) {
   return <footer className="pack-ceremony-actions">
     <span>{footNote}{ticketsLeft !== null && phase === "summary" && <> · <b className="pack-ceremony-tickets">{ticketsLeft} {ticketsLeft === 1 ? "ticket" : "tickets"} left</b></>}</span>
     <div>
+      {phase === "sealed" && <button type="button" className="button primary pack-tear" onClick={onTear}>Tear it open</button>}
       {phase === "dealt" && faceDown > 0 && <button type="button" className="button ghost" onClick={onRevealAll}>Reveal all</button>}
       {phase === "summary" && canKeepGoing && <button type="button" className="button primary" onClick={onKeepGoing}>Open another for 1 ticket <span aria-hidden="true">→</span></button>}
       {phase === "summary" && <button type="button" className={`button ${canKeepGoing ? "ghost" : "primary"}`} onClick={onDone}>{loan ? "To the mat" : "Done"}</button>}
-      {phase !== "summary" && <button type="button" className="button ghost" onClick={onDone}>{loan ? "Skip" : ticketsLeft !== null ? "Close · cards saved" : "Close"}</button>}
     </div>
   </footer>;
 }

@@ -75,6 +75,7 @@ type BoutRecord = {
     won: boolean;
     hpAfter: number;
     auto: boolean;
+    watched?: boolean;
     attempt?: number;
     opponentHpAfter?: number;
 };
@@ -362,12 +363,13 @@ export declare function boutSetup(run: FieldRun): {
  * Uniform, or ends the run. A grudge match is off the clock: a loss limps on at lossHpShare of Max HP (no Spare
  * Uniform spent, the run goes on).
  */
-export declare function recordBout(run: FieldRun, { stop, won, hpAfter, opponentId, auto, attempt: filedAttempt, opponentHpAfter }: {
+export declare function recordBout(run: FieldRun, { stop, won, hpAfter, opponentId, auto, watched, attempt: filedAttempt, opponentHpAfter }: {
     stop: number;
     won: boolean;
     hpAfter: number;
     opponentId: string;
     auto: boolean;
+    watched?: boolean;
     attempt?: number;
     opponentHpAfter?: number;
 }): FieldRun;
@@ -479,6 +481,7 @@ export type FieldBest = {
 export declare const handShare: (run: Pick<FieldRun, "bouts">) => number;
 /** The furthest floor this fighter has reached by hand: auto-continue climbs no higher (content/field-test.json autoContinue). */
 export declare const handFloorOf: (best: FieldBest, fighterId: string) => number;
+export declare const autoContinueFloor: (best: FieldBest, fighterId: string) => number;
 /** The records after this save of `run`: a run counts as finished once, when it turns won or lost. Pure. */
 export declare function nextBest(best: FieldBest, previous: FieldRun | null, run: FieldRun | null): FieldBest;
 /** A run and the career record, as the save holds them. */

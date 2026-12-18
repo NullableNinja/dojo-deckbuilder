@@ -13,12 +13,15 @@ function shuffleDeck(run, task, op, kit) {
 function draw(run, task, op, kit) {
   const { host } = run;
   const amount = op.amount ?? 1;
+  // "Draw after combat" waits for the strike in progress to end; outside a strike there is nothing to wait for.
   if (op.duration === "afterCombat" && run.ctx.attackCard) host.afterStrike(run, () => host.draw(run.actorId, amount)); else host.draw(run.actorId, amount);
 }
 
 function gainFocus(run, task, op, kit) {
   const { host } = run;
   const amount = op.amount ?? 1;
+  // After-combat Focus is a plain gain, never printed Focus, so effects that reduce printed Focus do not touch it.
+  // A negative amount is a payment ("spend 1 Focus"): one that cannot be paid halts what it pays for.
   if (amount > 0 && op.duration === "afterCombat" && run.ctx.attackCard) host.afterStrike(run, () => host.gainFocus(run, amount, { printed: false })); else if (amount < 0) { if (!host.spendFocus(run.actorId, -amount)) return HALT; } else host.gainFocus(run, amount, { printed: Boolean(op.options?.printed) });
 }
 
@@ -35,6 +38,8 @@ function heal(run, task, op, kit) {
     host.healOwnFighter(run.actorId, (fighters[picked] ?? fighters[0]).key, amount);
     return;
   }
+  // A heal marked cannotRevive or conscious-only skips a KO'd fighter: "A KO'd Character cannot be healed unless an
+  // effect explicitly says Revive" (rules 16, Healing at 0 HP).
   if (host.hp(run.actorId) > 0 || !(op.options?.cannotRevive || op.options?.revive === false || op.options?.consciousOriginalSourceOnly)) host.heal(run.actorId, amount);
 }
 
@@ -50,6 +55,7 @@ function loseHP(run, task, op, kit) {
 function repair(run, task, op, kit) {
   const { host } = run;
   const amount = op.amount ?? 1;
+  // Kept for "equipmentConditionBeforeRepair" conditions, which read the condition the item had before this repair.
   const before = host.repair(run, amount, op.options ?? {}); if (before !== undefined) run.bindings.repairedFrom = before;
 }
 

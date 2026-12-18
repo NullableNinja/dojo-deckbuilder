@@ -12,6 +12,7 @@ import { faceModel } from "../cards/card-face-model.ts";
 import "./mat-momentum.css";
 import type { EngineCard } from "./clash-engine.ts";
 import type { EngineAction, EngineGame, EnginePending, EngineSeat } from "./engine-session.ts";
+import { legalGuards } from "./guard-choice.ts";
 import { comboChip, goesFirst, isTempoChip, momentumMeter, standingOfferSheet, statusLabels, windowAnswers, type MatPhase, type PreviewLine, type PreviewTone } from "./mat-view.ts";
 import type { ArenaMoment } from "./arena-moment";
 import "../play/goes-first.css";
@@ -166,7 +167,7 @@ function NativeCardArt({ card }: { card: MatCard }) {
 
 export const cardKind = (card: EngineCard) => isAttackCard(card) ? "attack" : isDefenseCard(card) ? "defense" : card.subtype === "Kata" ? "kata" : card.cardType.toLocaleLowerCase();
 /** Tone shapes, so a preview never relies on colour alone. */
-export const PREVIEW_ICON: Record<PreviewTone, string> = { hit: "▲", lethal: "✖", stopped: "■", avoided: "↷" };
+export const PREVIEW_ICON: Record<PreviewTone, string> = { hit: "▼", lethal: "✖", stopped: "■", avoided: "↷" };
 export const previewClass = (line: PreviewLine) => `qd-preview qd-preview--${line.whose} qd-preview--${line.tone}`;
 export const zoneText = (line: PreviewLine) => `Best ${line.zones![0].zone} · ${line.zones!.map((entry) => `${entry.zone} ${entry.amount}`).join(" · ")}`;
 export const hpText = (line: PreviewLine) => line.hpBefore !== null && line.hpAfter !== null ? `${line.whose === "opponent" ? "Opponent" : "You"} ${line.hpBefore} → ${line.hpAfter} HP` : null;
@@ -197,7 +198,7 @@ type DockState = {
   game: EngineGame; phase: MatPhase; human: EngineSeat; legal: EngineAction[];
   selected: EngineCard | null; selectedUse: EngineCard | null; handChoice: EnginePending | null; takeTheHit: PreviewLine | null;
   act: (action: EngineAction) => void; choose: (optionId: string) => void; deskAct: (action: EngineAction) => void;
-  commit: (card: EngineCard) => void; deselect: () => void; openDesk: (view: "market" | "belt") => void;
+  commit: (card: EngineCard) => void; select: (card: EngineCard) => void; deselect: () => void; openDesk: (view: "market" | "belt") => void;
   stripeHeal: () => number; findCard: (instanceId: string) => EngineCard | null;
   /** Opens the standing Combo offer's sheet (Second Printing Breakthrough); absent where the mat cannot show it. */
   openOffer?: () => void;
@@ -211,7 +212,7 @@ function takeTheHitLabel(preview: PreviewLine | null): string {
 
 /** What the player can press right now, most important first, for any mat layout. */
 export function dockButtons(state: DockState): MatButton[] {
-  const { game, phase, human, legal, selected, selectedUse, handChoice, takeTheHit, act, choose, deskAct, commit, deselect, openDesk, stripeHeal } = state;
+  const { game, phase, human, legal, selected, selectedUse, handChoice, takeTheHit, act, choose, deskAct, commit, select, deselect, openDesk, stripeHeal } = state;
   const pass = legal.find((action) => action.type === "pass");
   const promote = phase === "player-ascend" ? legal.find((action) => action.type === "promote") : undefined;
   const recover = phase === "player-ascend" ? legal.find((action) => action.type === "recover-training-stripe") : undefined;
@@ -227,10 +228,12 @@ export function dockButtons(state: DockState): MatButton[] {
     if (pass) buttons.push({ id: "finish", label: "Finish turn → Hide", tone: lead(Boolean(selectedUse || promote)), run: () => act(pass) });
   }
   if (handChoice) {
+    const guards = selectedUse ? [] : legalGuards(handChoice, human.hand);
+    if (guards.length) buttons.push({ id: "guard", label: guards.length === 1 ? `Guard with ${guards[0].name}` : "Choose a guard", tone: "primary", run: () => (guards.length === 1 ? commit(guards[0]) : select(guards[0])) });
     const label = handChoice.kind === "defense" ? takeTheHitLabel(takeTheHit) : handChoice.kind === "reversal" ? "Decline Reversal" : "No Reaction";
     // The damage is in the label itself (outside UX review, point 10), so the line under it shows only the HP it leaves.
     const preview = takeTheHit && takeTheHit.hpBefore !== null ? { ...takeTheHit, headline: `HP ${takeTheHit.hpBefore}` } : takeTheHit;
-    buttons.push({ id: "decline", label, tone: lead(Boolean(selectedUse)), className: takeTheHit ? "has-preview" : undefined, preview, run: () => choose("pass") });
+    buttons.push({ id: "decline", label, tone: lead(Boolean(selectedUse) || guards.length > 0), className: takeTheHit ? "has-preview" : undefined, preview, run: () => choose("pass") });
   }
   if (selected) buttons.push({ id: "cancel", label: "×", tone: "cancel", ariaLabel: `Put ${selected.name} back in your hand`, title: "Put it back (Esc)", run: deselect });
   return buttons;

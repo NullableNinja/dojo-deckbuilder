@@ -10,6 +10,7 @@ function modifyAttackPower(run, task, op, kit) {
   const { STRIKE_SCOPES, boundCount, formulaAmount, onPrintedStrike, targetId } = kit;
   // Held on the fighter until their next Attack, whichever turn it comes in: no strike needed now.
   if (op.duration === "nextAttack") { host.holdNextAttackPower(run, targetId(run, op.target), amount); return; }
+  // A card that strikes more than once may name which of its strikes this applies to (options.strikeOrdinals).
   if (!onPrintedStrike(run, op)) return;
   if (op.options?.amountFormula !== undefined) { host.modifyAttackPower(run, op, formulaAmount(run, op.options), "strike"); return; }
   // "+1 per item exhausted this way, maximum +3": a count a Combo bound before playing the Attack.
@@ -62,6 +63,7 @@ function chooseZone(run, task, op, kit) {
   const { ask } = kit;
   if (op.target === "source") return; // asked with the Attack's declaration
   const zones = op.options.zones;
+  // A single zone is no choice, so the player is not asked.
   const picked = zones.length === 1 ? 0 : ask(run, task, { kind: "option", actorId: run.actorId, prompt: "Choose a zone", options: zones.map((zone, index) => ({ index, label: zone })) });
   if (picked === PENDING) return PENDING;
   run.bindings.zones = { ...(run.bindings.zones ?? {}), [op.options.bind]: zones[picked] ?? zones[0] };
