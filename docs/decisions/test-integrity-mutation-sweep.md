@@ -1,0 +1,7 @@
+# Decisions: test integrity, mutation sweep of the pay path (push lane R1)
+
+Folded into docs/owner-decisions.md by the lead at the end of the Dec 17 push.
+
+| ID | Decision | Why |
+| --- | --- | --- |
+| R1-16 | Tests for the 16 pay-path mutants no test caught; 3 more recorded as equivalent | The lead's assignment (Dec 18): a mutation sweep where a silent bug costs most. 52 mutants (flipped comparisons, min/max and floor/ceil swaps, and/or swaps, dropped guards, off-by-one) over engine/economy payroll, paid-ids, timesheet, earn-rules, paid-time-off and effort, app/result match-filing and payroll-combine, and engine/ladder pay-grades; files with open PRs (#126, #158, #166, #176) left out. Unit tests killed 33 (63%), the equivalence digests one more, 18 survived both. Four new test files kill 16 of them, so 49 of 52 (94%) now die on unit tests alone. Among them: the paid-ids hash pinned to published FNV-1a values (a changed hash makes stored records miss, so old matches could pay again); a new match not counted as paid because some other receipt exists; a merge that dropped a copy's paid-ids record; a match filed without pay that threw; the filed-match ledger lost after a reload; the Booster Ticket self-play threshold at exactly its value. The 3 left are equivalent: shareOut with a total of 0 (zeros either way), a legacy Auto ledger with 0 Merit (opens the same empty day), and the first-win "paid" test with tickets and stubs swapped (the shipped bonus always pays 50 Merit). | Claude (push lane R1) | Done |

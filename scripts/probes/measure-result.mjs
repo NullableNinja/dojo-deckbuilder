@@ -9,7 +9,8 @@
 //   node scripts/probes/measure-result.mjs [--out DIR] [--only win,loss] [--sizes 390,1440] [--tall 1]
 //
 // Checks per shot: exactly one primary (ember) button, the primary inside the viewport, no horizontal scroll, no
-// target under 44 px, no text under 12 px outside the card face, and the stamp clear of the result's text.
+// target under 44 px, no text under 12 px outside the card face, the stamp clear of the result's text, and the Incident
+// Report's folder tab clear of the line above it.
 // Nothing here changes the game: the seeds and bots are the engine's, and the page is the real app.
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
@@ -23,7 +24,7 @@ const { chromium } = require("playwright");
 const arg = (name, fallback) => { const at = process.argv.indexOf(`--${name}`); return at > 0 ? process.argv[at + 1] : fallback; };
 const OUT = arg("out", join(ROOT, "result-shots"));
 const ONLY = arg("only", "")?.split(",").filter(Boolean);
-const SIZES = [[360, 780], [375, 667], [390, 844], [430, 932], [820, 1180], [1440, 900]].filter(([width]) => !arg("sizes") || arg("sizes").split(",").includes(String(width)))
+const SIZES = [[360, 780], [375, 667], [390, 844], [412, 915], [430, 932], [844, 390], [820, 1180], [900, 1000], [1024, 768], [1440, 900]].filter(([width]) => !arg("sizes") || arg("sizes").split(",").includes(String(width)))
   // --tall: a 2600 px tall window, to read a whole sheet in one shot (the fit checks then mean nothing).
   .map(([width, height]) => [width, arg("tall") ? 2600 : height]);
 const THEMES = ["light", "dark"];
@@ -60,7 +61,7 @@ async function openResult(page, scenario, { trim = 0 } = {}) {
   const found = await page.evaluate(async ({ scenario, trim }) => {
     const base = "/dojo-deckbuilder/app/";
     const [{ newMatSession }, { queueLaunch }, controls, def, orientation] = await Promise.all([
-      import(`${base}mat-session.ts`), import(`${base}launch-queue.ts`), import(`${base}auto-battle-controls.ts`), import(`${base}data/game-definition.json`), import(`${base}orientation.ts`),
+      import(`${base}mat/mat-session.ts`), import(`${base}play/launch-queue.ts`), import(`${base}mat/auto-battle-controls.ts`), import(`${base}data/game-definition.json`), import(`${base}learn/orientation.ts`),
     ]);
     const rulesVersion = (def.default ?? def).rulesRevision;
     for (let seed = 11; seed < 400; seed += 1) {
@@ -68,13 +69,11 @@ async function openResult(page, scenario, { trim = 0 } = {}) {
         ? { mode: "quick-duel", fighterId: orientation.ORIENTATION.fighterId, opponentId: orientation.ORIENTATION.opponentId, seed: orientation.ORIENTATION.seed, table: orientation.ORIENTATION.table, difficulty: orientation.ORIENTATION.difficulty, event: { kind: "orientation" }, ...orientation.orientationSetup() }
         : { mode: "quick-duel", fighterId: "DDB-CHR-CORE-014", opponentId: "DDB-CHR-CORE-031", seed, table: {}, difficulty: "certified", ...(scenario.event ? { event: scenario.event } : {}), ...(scenario.start ?? {}) };
       const session = newMatSession(start, { rulesVersion, table: {}, difficulty: "certified", player: "" });
-      if (scenario.auto) controls.handToAuto(session, 0, "balanced");
-      const opponent = session.controllerOf(1);
-      for (let guard = 0; guard < 4000 && !session.over; guard += 1) {
-        session.stepBots(200);
-        if (session.over) break;
-        if (session.personToAct()) session.botMove(session.waitingOn(), session.policyFor(opponent));
-      }
+      // The engine's bot plays the player's seat too: Auto for an Auto scenario, else handed back once the match is over
+      // so the result still reads as the player's own.
+      controls.handToAuto(session, 0, "balanced");
+      controls.skipToResult(session);
+      if (!scenario.auto) session.setController?.(0, { kind: "person" });
       if (!session.over || (session.game.round < 3 && !scenario.orientation)) continue;
       const won = session.game.winner === 0;
       if (scenario.want === "win" && !won) continue;
@@ -124,7 +123,16 @@ async function measure(page) {
       const box = el.getBoundingClientRect();
       if (box.right > stamp.left + 6 && box.left < stamp.right - 6 && box.bottom > stamp.top + 6 && box.top < stamp.bottom - 6) overlaps.push((el.textContent || "").trim().slice(0, 24));
     }
+    // A folder's tab rides above its box: it must clear whatever sits above the folder (the #227 review's overlap).
+    const tabOverlaps = [];
+    for (const tab of root.querySelectorAll(".mr-folder-tab")) {
+      const above = tab.closest(".mr-folder")?.previousElementSibling;
+      if (!above || !above.getClientRects().length) continue;
+      const box = tab.getBoundingClientRect(), prior = above.getBoundingClientRect();
+      if (box.top < prior.bottom - 1 && box.right > prior.left && box.left < prior.right) tabOverlaps.push(`${(above.textContent || "").trim().slice(0, 24)} by ${Math.round(prior.bottom - box.top)}px`);
+    }
     return {
+      tabOverlaps,
       primaries: primaries.length, primaryLabel: primaries[0]?.textContent?.trim(), primaryBottom: primary ? Math.round(primary.bottom) : null, primaryInView: primary ? primary.bottom <= vh && primary.top >= 0 : false,
       hScroll: root.scrollWidth > vw + 1, height: root.scrollHeight, screens: +(root.scrollHeight / vh).toFixed(2),
       smallTargets: targets, smallText: [...new Set(small)].slice(0, 8), stampOverlaps: overlaps,
@@ -161,6 +169,7 @@ try {
         if (facts.smallTargets.length) failures.push(`${key}: small targets ${facts.smallTargets.join("; ")}`);
         if (facts.smallText.length) failures.push(`${key}: small text ${facts.smallText.join("; ")}`);
         if (facts.stampOverlaps.length) failures.push(`${key}: stamp covers ${facts.stampOverlaps.join("; ")}`);
+        if (facts.tabOverlaps.length) failures.push(`${key}: folder tab covers ${facts.tabOverlaps.join("; ")}`);
         if (errors.length) failures.push(`${key}: page errors ${errors.join("; ")}`);
         // The sheets, at 390 only: each opens, takes focus, and Escape returns to the result.
         if (width === 390) for (const [sheet, opener] of [["pay", ".mr-receipt-more"], ["ir", ".mr-folder"], ["comic", ".mr-tile"]]) {

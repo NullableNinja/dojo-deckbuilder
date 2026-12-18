@@ -167,8 +167,8 @@ jobs:
 
   # The app shell in a real browser (scripts/check/shell-check.mjs): aria-current on the bar, 44px controls, no sideways
   # scroll, the Desk and the Field Agent card's focus and Escape, PLAY never covered, at 320/390/820/1440 in light and
-  # dark. Its own job, beside verify. Not yet in deploy's needs: it becomes blocking once it has three green runs on
-  # main (the lead's call, Dec 18).
+  # dark. Its own job, beside verify. In deploy's needs since it had three green runs on main (the lead's call, Dec 18),
+  # so a shell regression stops the deploy like a health rise does.
   shell-check:
     needs: art-intake
     if: ${{ !cancelled() && (needs.art-intake.result == 'success' || needs.art-intake.result == 'skipped') && needs.art-intake.outputs.stopped != 'true' }}
@@ -198,9 +198,55 @@ jobs:
       - name: Run the shell check
         run: npm run shell:check
 
+  # Battle performance (scripts/measure/battle-perf.mjs): the pull request's base and head, built and measured on this one
+  # runner with the same seed, so the two runs compare like for like where a stored number from another machine would
+  # not. Reports a phone bout p95 frame or tap p50 more than 15% worse (scripts/check/battle-perf-compare.mjs).
+  # Non-blocking and not in deploy's needs until it has shown it is steady (the lead's call, Dec 18).
+  battle-perf:
+    needs: art-intake
+    if: ${{ github.event_name == 'pull_request' && !cancelled() && (needs.art-intake.result == 'success' || needs.art-intake.result == 'skipped') && needs.art-intake.outputs.stopped != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    continue-on-error: true
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.art-intake.outputs.sha || '' }}
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies, the probe's Playwright and Chromium
+        run: |
+          npm ci --no-audit --no-fund
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.66.0
+          npx --no-install playwright install --with-deps chromium
+
+      - name: Build this change and its base
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          npx --no-install vite build --outDir "$RUNNER_TEMP/perf-head"
+          git worktree add "$RUNNER_TEMP/base-src" "$BASE_SHA"
+          ln -s "$PWD/node_modules" "$RUNNER_TEMP/base-src/node_modules"
+          (cd "$RUNNER_TEMP/base-src" && npx --no-install vite build --outDir "$RUNNER_TEMP/perf-base")
+
+      - name: Measure both (phone profile, same seed)
+        run: |
+          node scripts/measure/battle-perf.mjs --dist "$RUNNER_TEMP/perf-base" --profile phone --memory 0 --out "$RUNNER_TEMP/perf-base.json"
+          node scripts/measure/battle-perf.mjs --dist "$RUNNER_TEMP/perf-head" --profile phone --memory 0 --out "$RUNNER_TEMP/perf-head.json"
+
+      - name: Compare (fails over +15% on p95 frame or tap p50)
+        run: node scripts/check/battle-perf-compare.mjs "$RUNNER_TEMP/perf-base.json" "$RUNNER_TEMP/perf-head.json"
+
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [verify, accessibility]
+    needs: [verify, accessibility, shell-check]
     permissions:
       pages: write
       id-token: write
