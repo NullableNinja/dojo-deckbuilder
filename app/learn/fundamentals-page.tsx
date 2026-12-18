@@ -24,7 +24,6 @@ import { examFighterId, examRoster, launchExam, rememberExamFighter } from "./ex
 import { useMediaQuery } from "../ui/use-media-query";
 import { economy } from "../career/career";
 import { fundamentalsIntro } from "./fundamentals-intro";
-import { HeroIntro } from "../home/hero-intro";
 import { FighterPickerChip } from "../ui/fighter-picker-chip";
 import { pickerFighter } from "../play/fighter-roster";
 
@@ -184,11 +183,12 @@ function Certificate({ progress }: { progress: FundamentalsProgress }) {
 
 /**
  * The hero's intro: when exams pay Merit, and whether the Kata Problems are open yet (app/learn/fundamentals-intro.ts).
- * Phones clamp a hero intro to two lines, so it is the shared HeroIntro, whose "How it works" opens the rest.
+ * A plain intro, not HeroIntro: phones clamp an intro that has a "How it works" toggle to one line, and the rounds an
+ * exam needs to pay (P2-04) must be read before the exam, so the whole line shows.
  */
 function IntroLine() {
   const kata = useModeAccess().forMode("kata");
-  return <HeroIntro>{fundamentalsIntro({ rounds: economy.packs.earnRules.eligibility.minimumCompletedRounds, kataLevel: kata?.level ?? null, kataOpen: kata?.open ?? true })}</HeroIntro>;
+  return <p className="page-hero-intro">{fundamentalsIntro({ rounds: economy.packs.earnRules.eligibility.minimumCompletedRounds, kataLevel: kata?.level ?? null, kataOpen: kata?.open ?? true })}</p>;
 }
 
 /** The picker's note under a fighter's name: the recommended pick and the Defense the exams test. */

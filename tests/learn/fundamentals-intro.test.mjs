@@ -17,8 +17,8 @@ test("locked Kata Problems name their level; only open ones are optional practic
   assert.match(fundamentalsIntro({ rounds: 3, kataLevel: 6, kataOpen: true }), /Kata Problems are optional practice\./);
 });
 
-test("the page shows the intro through the shared HeroIntro, so a phone's two-line clamp can open the rest", () => {
+test("the page shows the whole intro: no toggle, so a phone never clamps the rounds an exam needs to pay", () => {
   const page = readFileSync(new URL("../../app/learn/fundamentals-page.tsx", import.meta.url), "utf8");
-  assert.match(page, /<HeroIntro>\{fundamentalsIntro\(/);
-  assert.doesNotMatch(page, /<p className="page-hero-intro">/);
+  assert.match(page, /<p className="page-hero-intro">\{fundamentalsIntro\(/);
+  assert.doesNotMatch(page, /<HeroIntro>/);
 });
