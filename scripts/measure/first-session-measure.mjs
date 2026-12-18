@@ -6,6 +6,7 @@
 //   npm run build && npx vite preview --port 4173
 //   node scripts/measure/first-session-measure.mjs --base http://localhost:4173/dojo-deckbuilder/ [--out DIR]
 //     [--viewport 390x844] [--theme light|dark] (a viewport wider than 600 px is shot as a desktop, not a phone)
+//     [--dismiss] (leave the result by The Fundamentals instead, then open the first pack from Home's pack chip)
 // Times are the probe's, on the machine it runs on, with no network or CPU throttling: they show the shape of the
 // session (screens, steps, waits), not how long a person takes to read. The study adds reading time separately.
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -19,6 +20,7 @@ const base = flag("--base");
 const out = flag("--out", null);
 const [width, height] = flag("--viewport", "390x844").split("x").map(Number);
 const theme = flag("--theme", "light");
+const dismiss = args.includes("--dismiss");
 const phone = width <= 600 || height <= 500;
 if (!base) throw new Error("Pass --base, the URL of a served build (see the header).");
 
@@ -63,8 +65,8 @@ async function playGuidedFight(page) {
  * When Orientation's result offers the first pack (packs.json boosterRules.firstPack on), open it and play its
  * ceremony to Done, as a player taps through it: tear, reveal all, done. Returns the cards it showed, or null.
  */
-async function openFirstPack(page) {
-  const offer = page.getByRole("button", { name: /Open your pack/ });
+async function openFirstPack(page, where) {
+  const offer = page.getByRole("button", { name: /Open your pack/ }).filter({ visible: true }).first();
   if (!(await offer.count())) return null;
   await offer.click();
   await page.getByRole("button", { name: "Tear it open" }).click({ timeout: 15000 });
@@ -80,7 +82,7 @@ async function openFirstPack(page) {
   await page.waitForTimeout(400);
   const focusAfter = await page.evaluate(() => document.activeElement?.textContent?.trim().replace(/\s+/g, " ") ?? null);
   const announced = await page.locator("[aria-live='polite']").filter({ hasText: "Pack opened" }).allInnerTexts();
-  return { taps: 4, cardsShown: cards, footer, focusAfter, announced };
+  return { where, taps: 4, cardsShown: cards, footer, focusAfter, announced };
 }
 
 const visibleLabels = async (page, selector) => (await page.locator(selector).allInnerTexts()).map((text) => text.replace(/\s+/g, " ").trim()).filter(Boolean);
@@ -106,12 +108,19 @@ await page.locator(".face-off-go").click();
 const fight = await playGuidedFight(page);
 await mark("First win: the result sheet", "03-result");
 const resultActions = await visibleLabels(page, "dialog[open] button:visible");
-const firstPack = await openFirstPack(page);
+let firstPack = null;
+if (dismiss) {
+  // The player leaves the result without the pack: the offer waits on Home's pack chip.
+  const fundamentals = page.getByRole("button", { name: /The Fundamentals/ }).filter({ visible: true }).first();
+  if (await fundamentals.count()) await fundamentals.click();
+  await page.waitForTimeout(800);
+} else firstPack = await openFirstPack(page, "result");
 await page.goto(`${base}#home`);
 await page.locator("main").first().waitFor({ timeout: 30000 });
 await page.waitForTimeout(1500);
 await mark("Home after the first win", "04-home-after");
 const homeAfter = await visibleLabels(page, "main button:visible, main a:visible");
+if (dismiss) firstPack = await openFirstPack(page, "home");
 await browser.close();
 
 const report = {
