@@ -185,3 +185,44 @@ and dark. Scripted keyboard pass, plus axe with the sheet closed and open.
 - **Found on the way (not #239's):**
   - The Fundamentals folder tabs' hint was `--pf-muted` on manila at widths over 600px: 3.9:1 in light, 1.4:1 in dark. Fixed (A11Y-D19).
   - At 390×844, the Duel's "Player 2" name field rests under the sticky Start dock, which axe counts as an obscured target. Focused by keyboard it is fully visible at 360, 390 and 412, so Focus Not Obscured passes. It does not show at 360 or 1440.
+
+
+## Sweep 10: more played states (Story mid-board, Ladder run end)
+
+The probe's played states (A11Y-D18) gain three more, from the lead's list:
+- `story-board`: the probe's Story chapter cut to half its actions, so the run is still on the board.
+- `ladder-run-passed`, `ladder-run-out`: a Corporate Ladder run played on the engine's default standing orders
+  (`engine/ladder/orders.mjs`) to a pass, or lost at its first bout until no Spare Uniform is left, so `#ladder` opens
+  on the run's report.
+
+**Found:** at 1440, both themes and both Ladder ends, the Petty Cash chip was a plain span with an `aria-label` over
+`aria-hidden` parts, so a screen reader announced nothing for it (axe aria-prohibited-attr, serious). Fixed (A11Y-D20).
+After the fix, all eight played states are clean at 360 and 1440 in light and dark.
+
+## Sweep 11: names screen readers drop (app-wide)
+
+A label on an element whose role cannot carry one is dropped: an `aria-label` on a plain span, div, p, b or i with no
+role. The Ladder's Petty Cash chip (A11Y-D20) was one; the lead asked for the rest. A TypeScript AST scan of every
+`app/**/*.tsx` found 30 more in 13 files. All are fixed (A11Y-D21), and `tests/ui/aria-label-roles.test.mjs` runs the
+same scan and fails on a new one.
+- Silent before: a locked Ladder Pay Grade ("Grade 3, …: Locked until Grade 2 is cleared."), and the Story strip's
+  loaned fighter ("Story loan: Coupon Carl").
+- Read wrongly before: the personnel ●● intensity and the kata ★ difficulty were read as glyphs; "×2" stake, the
+  Incident Report's "R3", the Gold Star compare and the run HP lost their words.
+- Containers named for their contents (active filters, the wallets, the mat's action extras, stats and combat zones)
+  now carry `role="group"`, so their names are read.
+- Labels that only repeated visible text are dropped. The mat's HP bar (a progressbar with no name) gets the fighter's name.
+
+## Sweep 12: mid-flow states (Daily Bout result, Quarterly Review coaching call)
+
+Two more played states, from the lead's list:
+- `daily-result`: today's Daily Bout (`app/today/daily-launch.ts`: its challenge seed, table and starting position),
+  played to its end by the engine's bot and queued as a finished save, so `#play` opens on the Daily Bout result.
+  Building it showed why #300 was needed: before #300 the launch guard expected another seed and dropped the event,
+  so the bout opened as a plain Quick Duel. The played-states test now checks the saved bout is still a daily one.
+- `review-coaching-call`: "Start the review" on `#review`, stopping at the first coaching call in the bout reel (keep
+  the plan, change it, or take over). Taking over can also raise the browser's own `window.confirm` when another
+  match is saved; that native dialog is outside the page, so axe cannot audit it.
+
+Both are clean at 360 and 1440 in light and dark. Still to come, once their PRs land: the Field Manual entries (#313)
+and the kept-aside save notice (#301).

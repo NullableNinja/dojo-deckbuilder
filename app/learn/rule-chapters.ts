@@ -7,8 +7,9 @@ export type RuleBlock =
   | { kind: "bullet"; text: string }
   | { kind: "table"; rows: (string | number)[][] };
 export type RuleSection = { id: string; title: string; content: RuleBlock[] };
-export type RuleChapter = { id: string; number: number; title: string; intro: RuleBlock[]; sections: RuleSection[] };
+export type RuleChapter = { id: string; number: number; title: string; fullTitle?: string; intro: RuleBlock[]; sections: RuleSection[] };
 
+// The one place the chapter range is decided: the reference pages, search and the rules reader all read this list.
 export const RULE_CHAPTERS = (CANONICAL_RULES as unknown as { chapters: RuleChapter[] }).chapters.filter((chapter) => chapter.number >= 1 && chapter.number <= 16);
 
 export const chapterNumber = (chapter: RuleChapter) => String(RULE_CHAPTERS.findIndex((entry) => entry.id === chapter.id) + 1).padStart(2, "0");

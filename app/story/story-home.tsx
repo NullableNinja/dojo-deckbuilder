@@ -14,6 +14,7 @@ import { newRunSeed } from "../ladder/run-seeds";
 import { loadSagaChapters, sagaChapterReady, sagaEnv } from "./story-package";
 import type { SagaShelf, SpineArc } from "./story-arc";
 import type { ArcCompleteView } from "./story-arc-complete";
+import { actPageClosedBy } from "./story-act-page.ts";
 import { fileCampaignWin } from "../career/campaign-rewards";
 import { WorldBulletins, type Bulletin } from "./story-world";
 import { sagaNames } from "./story-assets";
@@ -55,7 +56,7 @@ const SagaWatch = lazyWithRetry(() => import("./story-watch"));
 const SagaLedger = lazyWithRetry(() => import("./story-ledger"));
 const NightShiftDesk = lazyWithRetry(() => import("../today/today-night-shift").then((module) => ({ default: module.NightShiftDesk })));
 // The arc's finale screen shows once an arc is won: it loads then, so the board's first paint stays in its budget.
-const SagaArcComplete = lazyWithRetry(() => import("./story-arc-complete").then((module) => ({ default: module.SagaArcComplete })));
+const SagaFinale = lazyWithRetry(() => import("./story-finale").then((module) => ({ default: module.SagaFinale })));
 
 /** A run that has just ended, kept on screen for its receipt after the Saga has filed it; `arcComplete` when it won the arc. */
 type Finished = { run: SagaRun; granted: number; won: boolean; arcComplete: ArcCompleteView | null; shardFiled: boolean; foil: string | null; worldChanges: WorldBulletinRecord[] };
@@ -122,6 +123,7 @@ function arcCompleteView(env: RunEnv, before: Saga, saga: Saga, arcId: string, s
     retired: retired ? env.pkg.deskItems.get(retired)?.name ?? retired : null,
     handoff: handoff ? { protagonistId: handoff.protagonistId, title: handoff.title, tease: handoff.tease, stamp: handoff.stamp } : null,
     opened: actsOpened(env.pkg, before, saga),
+    filed: actPageClosedBy(env.pkg, before, saga),
   };
 }
 
@@ -279,7 +281,7 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
   if (celebrating) {
     return <div className="saga-page is-board">
       <main className={`saga-screen is-receipt${still ? " is-still" : ""}`}>
-        <Suspense fallback={<p className="saga-note" role="status">Filing the arc…</p>}><SagaArcComplete view={celebrating} onMeet={() => meetNext(celebrating.arcId)} onForge={() => navigate({ page: "forge" })} onChapters={toChapters} /></Suspense>
+        <Suspense fallback={<p className="saga-note" role="status">Filing the arc…</p>}><SagaFinale key={celebrating.arcId} view={celebrating} onMeet={() => meetNext(celebrating.arcId)} onForge={() => navigate({ page: "forge" })} onChapters={toChapters} /></Suspense>
         <FoilNote foil={finished?.foil} />
       </main>
     </div>;

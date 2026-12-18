@@ -7,6 +7,7 @@ import { beltRequirements, beltRoad, promotionThisTurn, stripeStatus, type BeltR
 import { type DeskView, useSeats, type MatCard } from "./mat-parts";
 import { durabilityOn } from "./durability";
 import { WearGlyph } from "./durability-parts";
+import { useBackCloses } from "../shell/use-back-closes";
 import { PlayCard } from "./mat-hand-fan";
 
 const STATION_NAME: Record<DeskView, string> = { market: "Buy", belt: "Belt" };
@@ -80,6 +81,7 @@ function BeltPayout({ stop, fighter, gained = false, compact = false }: { stop: 
 
 export function AscendDesk({ game, view, legal, onView, onAct, onInspect, onClose, onFinish }: { game: EngineGame; view: DeskView; legal: EngineAction[]; onView: (view: DeskView) => void; onAct: (action: EngineAction) => void; onInspect: (card: MatCard) => void; onClose: () => void; onFinish: (() => void) | null }) {
   const { me: HUMAN } = useSeats();
+  useBackCloses("mat-desk", true, onClose);
   const human = game.players[HUMAN];
   const promote = legal.find((action) => action.type === "promote");
   const recover = legal.find((action) => action.type === "recover-training-stripe");
@@ -124,7 +126,7 @@ export function AscendDesk({ game, view, legal, onView, onAct, onInspect, onClos
           : <div className="ascend-guide-actions">
             {promote && view !== "belt" && <button type="button" className="button primary is-ready" onClick={() => onView("belt")}>Promote to {req.next?.name} →</button>}
             {following && <button type="button" className={promote ? "button ghost" : "button primary"} onClick={() => onView(following)}>Next: {STATION_NAME[following]} →</button>}
-            <button type="button" className={following || promote ? "button ghost" : "button primary"} data-tour="desk-finish" onClick={finish}>Finish turn → Hide</button>
+            <button type="button" className={following || promote ? "button ghost" : "button primary"} data-tour="desk-finish" onClick={finish}>End turn</button>
           </div>}
       </footer>}
     </section>
