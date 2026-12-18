@@ -22,12 +22,6 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-005",
-          "text": "They charged me for telling them the charges were wrong. I gave the charge one star. They invoice in whole numbers.",
-          "id": "o2"
-        },
-        {
-          "kind": "line",
-          "speaker": "DDB-CHR-CORE-005",
           "text": "The Department's postal queue is two thousand and eleven items long. I want the Board here, in person, hearing people.",
           "id": "o3"
         },
@@ -36,18 +30,6 @@
           "speaker": "DDB-CHR-CORE-005",
           "text": "The Dojo's license is up for renewal at this year's Tournament. If it lapses before the postal queue moves, none of it counts.",
           "id": "o4"
-        },
-        {
-          "kind": "line",
-          "speaker": "DDB-CHR-CORE-005",
-          "text": "Night desk, I need the name of whoever received these. Not the desk. The person.",
-          "id": "o5"
-        },
-        {
-          "kind": "caption",
-          "delivery": "night_book",
-          "text": "The class bell cut across my answer. Coach Karen left with my second-best pen clipped to her binder. Noted. Not forgotten.",
-          "id": "o6"
         },
         {
           "kind": "line",
@@ -170,14 +152,6 @@
             "visual": "reveal"
           },
           "id": "p1"
-        },
-        {
-          "kind": "action",
-          "text": "Sensei Ducktape reads the line over your shoulder and goes very still. He asks the night desk which agreement. Nobody can tell him.",
-          "cue": {
-            "visual": "quiet"
-          },
-          "id": "p2"
         },
         {
           "kind": "line",
