@@ -170,3 +170,18 @@ passed. #257 fixed the button.
   sizes, with the same number of audits. On main, all 104 audits (every route, the mat's three steps, the Field Agent
   menu and the five played states, in both themes) are clean.
 
+## Sweep 9: #239, the shared fighter picker (main b54421d4)
+
+The chip and its sheet on Fundamentals, the Job Board, the Quarterly Review and the friend Duel, at 360 and 1440, light
+and dark. Scripted keyboard pass, plus axe with the sheet closed and open.
+- **Passed on all four pages (16 runs):**
+  - axe is clean with the sheet open; the chip is 58px tall with a 3px ring.
+  - Enter opens the sheet on the chosen fighter (`aria-selected`).
+  - Left and Right step through the tiles, Up and Down move by a row, Home and End jump, and typing "sa" goes to Sensei Ducktape.
+  - Tab stays inside the sheet (option, Done, ✕, search).
+  - A search with no match says "No fighters match that search." once; a hit says "22 fighters shown."
+  - Down from the search box goes into the list, and Escape returns focus to the chip.
+  - Enter picks and closes, and the chip shows the new name with focus back on it. No target is under 44px.
+- **Found on the way (not #239's):**
+  - The Fundamentals folder tabs' hint was `--pf-muted` on manila at widths over 600px: 3.9:1 in light, 1.4:1 in dark. Fixed (A11Y-D19).
+  - At 390×844, the Duel's "Player 2" name field rests under the sticky Start dock, which axe counts as an obscured target. Focused by keyboard it is fully visible at 360, 390 and 412, so Focus Not Obscured passes. It does not show at 360 or 1440.

@@ -106,15 +106,11 @@
   .friend-start-dock { display: grid; justify-items: start; }
   @media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
     .friend-panel .friend-start-dock { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 2; justify-items: stretch; padding-block: 6px; background: var(--pf-canvas); box-shadow: 0 0 0 8px var(--pf-canvas); }
-    /* A fighter chip that takes keyboard focus scrolls clear of the pinned Start dock instead of stopping behind it. */
-    .friend-panel .fighter-pick-chip { scroll-margin-bottom: calc(var(--pf-pinned-bottom) + 96px); }
+    /* A fighter chip or a player's name field that takes keyboard focus scrolls clear of the pinned Start dock instead of
+       stopping behind it (A11Y-K1). */
+    .friend-panel :is(.fighter-pick-chip, .friend-name input) { scroll-margin-bottom: calc(var(--pf-pinned-bottom) + 96px); }
     /* The way tabs already name the panel: its eyebrow and title stay for screen readers only. */
     .friends-page .friend-panel > :is(.eyebrow, h2) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  }
-  /* A phone's first screen goes to the form: the hero is its eyebrow and one line, with "How it works" for the rest. */
-  @media (max-width: 600px) {
-    .friends-page .page-hero h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .friends-page .page-hero-intro:not(.is-open) { -webkit-line-clamp: 1; line-clamp: 1; }
   }
 }
 

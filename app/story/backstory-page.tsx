@@ -64,7 +64,7 @@ export function StoryPage({ art, onPlay }: { art: string; onPlay: () => void }) 
   const chapter = CHAPTERS[at];
   const next = CHAPTERS[at + 1];
   return <main className="page-shell shell story-page">
-    <SectionHeader eyebrow="The Backstory" title="Approved. Not filed." intro="How a dozen self-certified schools became a registered art, a Dojo with a leaky roof and a copier with opinions." art={art} />
+    <SectionHeader page="Backstory" eyebrow="The Backstory" title="Approved. Not filed." intro="How a dozen self-certified schools became a registered art, a Dojo with a leaky roof and a copier with opinions." art={art} />
     <div className="story-pager" id={READER_ID}>
       <div className="story-chapter-bar">
         <span className="eyebrow">The case file · {CHAPTERS.length} chapters</span>

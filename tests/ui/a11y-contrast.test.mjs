@@ -135,3 +135,21 @@ for (const [effect, colourToken] of EFFECTS) {
     }
   });
 }
+
+test("A11Y-11: the Fundamentals folder tabs' hint is the folder's ink at every width, 4.5:1 on a resting and a chosen tab", () => {
+  const css = read("app/learn/fundamentals.css");
+  // Top level, not only in the phone block: on wider screens the shared page-tabs hint is --pf-muted (1.4:1 in dark here).
+  const hint = /^\.exam-file \.page-tabs button small \{([^}]*)\}/m.exec(css)?.[1] ?? assert.fail("a top-level rule for the tab hint");
+  assert.match(hint, /color: var\(--pf-manila-ink\)/);
+  for (const [theme, tokens] of Object.entries(THEMES)) {
+    const ink = resolve(tokens, "var(--pf-manila-ink)");
+    const chosen = resolve(tokens, "var(--pf-manila)");
+    // A resting tab: color-mix(in srgb, --pf-manila-deep 40%, --pf-manila), as fundamentals.css paints it.
+    const deep = resolve(tokens, "var(--pf-manila-deep)");
+    const resting = chosen.map((channel, index) => Math.round(deep[index] * 0.4 + channel * 0.6));
+    for (const [tab, surface] of [["chosen", chosen], ["resting", resting]]) {
+      const ratio = contrast(ink, surface);
+      assert.ok(ratio >= 4.5, `${theme}, ${tab} tab: ${ratio.toFixed(2)}:1`);
+    }
+  }
+});
