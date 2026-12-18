@@ -56,6 +56,7 @@ Merge order runs top to bottom where lanes share files. "Owns" lists the files n
 
 - **Design study (owner's request):** every screen at phone, tablet and desktop in both themes, critiqued against the Paper-Fu system, then a ranked fix wave.
 - **Clean-code final sweep** over the rebuilt areas.
+- **Claude Security scan, then a production week (owner, Dec 18):** tabled to the very end. Run the full-repo scan on a fresh week's quota, then spend that week reviewing and repairing for production. Lane 12 keeps doing manual hardening until then.
 - **ChatGPT G2/G3** (card errata and balance), once behaviour is stable; errata needs the owner's rules approval.
 - **The final summary to the owner:**
   - what merged;
@@ -67,6 +68,6 @@ Merge order runs top to bottom where lanes share files. "Owns" lists the files n
 
 ## Shared files and the lead's own outputs
 
-- `docs/owner-decisions.md`: append only; on conflicts keep both sides.
+- `docs/owner-decisions.md`: the lead only. Lanes write `docs/decisions/<lane>.md` (rule from Dec 18, after every merge conflicted on the shared log); the lead folds them in at the end.
 - `ART_REQUESTS.md` and `docs/for-chatgpt/ACTIVE-REQUESTS.md`: the lead writes these from each PR's "For ChatGPT" section.
 - `PUSH_LOG.md`: the lead.

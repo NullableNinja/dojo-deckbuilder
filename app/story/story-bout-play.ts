@@ -82,8 +82,8 @@ export function storyReceipt(session: EngineSession, watch: WatchRecord = {}): A
 
 /**
  * The turns the player had played by hand when they last handed back to Ringside, the turn they were in counted as
- * theirs (today's Story pay; gameplay-notes (f) asks whether the ledger's count, where Auto finishing that turn makes
- * it Auto's, should replace it). 0 for a bout never handed back.
+ * theirs (owner, Dec 13, gameplay-notes (f): keep today's Story pay, not the ledger's count, where Auto finishing that
+ * turn would make it Auto's). 0 for a bout never handed back.
  */
 function handedBackTurns(session: EngineSession): number {
   const mine = session.control.filter((entry) => entry.seat === 0);
