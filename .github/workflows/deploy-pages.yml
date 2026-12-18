@@ -133,9 +133,10 @@ jobs:
         with:
           path: dist
 
-  # Accessibility (docs/qa/accessibility-2026-12.md): axe-core WCAG 2.2 AA over every main route, the mat and the Field
-  # Agent menu, light and dark, phone and desktop. Fails on a serious or critical finding, so a contrast or keyboard
-  # regression stops the deploy like a health rise does. Its own job, beside verify, so neither waits on the other.
+  # Accessibility (docs/qa/accessibility-2026-12.md): axe-core WCAG 2.2 AA over every main route, the mat, the Field
+  # Agent menu and the screens only play reaches (Story receipt, match result, pack summary), light and dark, at 360 and
+  # 1440. Fails on a serious or critical finding, so a contrast or keyboard regression stops the deploy like a health rise
+  # does. Its own job, beside verify, so neither waits on the other.
   accessibility:
     needs: art-intake
     if: ${{ !cancelled() && (needs.art-intake.result == 'success' || needs.art-intake.result == 'skipped') && needs.art-intake.outputs.stopped != 'true' }}
