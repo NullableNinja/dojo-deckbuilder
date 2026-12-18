@@ -5,6 +5,7 @@
 import { useId, useRef, useState } from "react";
 import { AgentAvatar } from "./agent-avatar";
 import { BUILT_IN, PICTURE_SIZE, UPLOAD_LIMIT, centreSquare, gravatarHash, gravatarUrl, isUploadedPicture, type AvatarPicture } from "./avatar-picture";
+import { playerMessage } from "../ui/player-message.ts";
 
 type Props = {
   picture: AvatarPicture;
@@ -79,7 +80,7 @@ export function PictureSettings({ picture, avatarSrc, signInPhoto, onChange }: P
     if (!file) return;
     setBusy(true);
     try { pick({ source: "upload", upload: await shrink(file) }); }
-    catch (error) { setNote(error instanceof Error ? error.message : "That picture could not be read."); }
+    catch (error) { setNote(playerMessage(error, "That picture could not be read.")); }
     finally { setBusy(false); if (fileRef.current) fileRef.current.value = ""; }
   };
 
