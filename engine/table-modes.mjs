@@ -7,7 +7,7 @@
  * (cut-over plan M9). No imports, so the app's edition
  * helpers can read it without loading the engine. engine/game-factory.mjs builds the game for each of these modes.
  */
-export const SECOND_PRINTING_ENGINE_MODES = Object.freeze(["quick-duel", "dojo-drama", "tag-team", "standard-clash"]);
+export const SECOND_PRINTING_ENGINE_MODES = /* @__PURE__ */ Object.freeze(["quick-duel", "dojo-drama", "tag-team", "standard-clash"]);
 
 /** Whether the Second Printing engine can play this session mode at all. */
 export const secondPrintingEngineRuns = (mode) => SECOND_PRINTING_ENGINE_MODES.includes(mode);

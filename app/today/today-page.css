@@ -14,8 +14,6 @@
   .today-memo .eyebrow { color: var(--pf-brass-text); }
   .today-memo p { margin: 2px 0 0; color: var(--pf-ink); font-size: 15px; line-height: 1.4; }
   .today-memo small { color: var(--pf-muted); font-size: 12px; }
-  .today-memo-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 4px; }
-  .today-memo-actions .button { min-height: 44px; }
 
   .today-contract { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface-raised); }
   .today-contract + .today-contract { margin-top: 12px; }
