@@ -25,27 +25,45 @@ export function streakWithWinDays(current, best, lastWinDay, lastFirstWinBonusDa
   return { current, best, lastWinDay, ...(lastFirstWinBonusDay !== lastWinDay ? { lastFirstWinBonusDay } : {}), ...(typeof lastResult === "string" ? { lastResult } : {}) };
 }
 
-/**
- * The stamp of the paid result that last set a streak: `<receipt at>|<match id>`. Written by applyMatchResult (the reward
- * door, careerStore.fileResult) and nowhere else; it orders two copies' streaks so a merge keeps the later one.
- */
-export const streakStamp = (receipt) => `${receipt.at ?? ""}|${receipt.matchId}`;
+const SEQ_DIGITS = 9;
+/** A stamp's sequence number: the count of stamped results in this career's history, as far as this copy has seen. */
+const stampSeq = (stamp) => (typeof stamp === "string" ? Number.parseInt(stamp.split("|")[0], 10) || 0 : 0);
 
 /**
- * Two copies' streaks, merged. The streak (`current`, `lastWinDay`) comes from the copy whose last paid result is later,
- * so a sync never forgives the losses the copy that is behind has not seen; on the same result, the smaller streak. A copy
- * without `lastResult` (saved before it existed) merges as before, by the larger streak. `best` and the first-win bonus
- * day merge by maximum. The streak is never longer than the larger of the two, so a merge never pays more than before.
+ * The stamp of the paid result that set a streak: `<seq>|<receipt at>|<match id>`. `seq` is one more than the stamp it
+ * replaces (Lamport style), so a copy that has merged in a later stamp always writes a greater one, whatever its clock
+ * says. A receipt with no time writes no stamp. Written by applyMatchResult (the reward door, careerStore.fileResult), and
+ * only for a result that can change the streak.
+ */
+export function streakStamp(receipt, previous) {
+  if (!receipt.at) return undefined;
+  return `${String(stampSeq(previous) + 1).padStart(SEQ_DIGITS, "0")}|${receipt.at}|${receipt.matchId}`;
+}
+
+/** The order of two stamped streaks: the later stamp, then the smaller streak, then the earlier win day. */
+function laterStreak(left, right) {
+  const bySeq = stampSeq(left.lastResult) - stampSeq(right.lastResult);
+  if (bySeq) return bySeq > 0 ? left : right;
+  if (left.lastResult !== right.lastResult) return left.lastResult > right.lastResult ? left : right;
+  if (left.current !== right.current) return left.current < right.current ? left : right;
+  return String(left.lastWinDay ?? "") <= String(right.lastWinDay ?? "") ? left : right;
+}
+
+/**
+ * Two copies' streaks, merged. The streak (`current`, `lastWinDay`) comes from the copy with the later stamp, so a sync
+ * never forgives the losses the copy that is behind has not seen; ties break on the whole tuple, so either order gives the
+ * same streak. When either copy has no stamp (saved before it existed, or by an untimed result), the merge is exactly the
+ * old one, the larger streak, and keeps no stamp until the next paid result. `best` and the first-win bonus day merge by
+ * maximum. The merged streak is always one of the two copies' and never longer than the larger.
  */
 export function mergeStreaks(left, right) {
   const best = Math.max(left.best, right.best);
   const bonusDay = [firstWinBonusDay(left), firstWinBonusDay(right)].filter(Boolean).sort().pop() ?? null;
-  const stamps = [left.lastResult, right.lastResult].filter((stamp) => typeof stamp === "string");
-  if (stamps.length < 2) {
+  if (typeof left.lastResult !== "string" || typeof right.lastResult !== "string") {
     const lastWinDay = [left.lastWinDay, right.lastWinDay].filter(Boolean).sort().pop() ?? null;
-    return streakWithWinDays(Math.max(left.current, right.current), best, lastWinDay, bonusDay, stamps.sort().pop());
+    return streakWithWinDays(Math.max(left.current, right.current), best, lastWinDay, bonusDay);
   }
-  const later = left.lastResult === right.lastResult ? (left.current <= right.current ? left : right) : left.lastResult > right.lastResult ? left : right;
+  const later = laterStreak(left, right);
   return streakWithWinDays(later.current, best, later.lastWinDay ?? null, bonusDay, later.lastResult);
 }
 
