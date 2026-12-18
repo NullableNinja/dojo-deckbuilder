@@ -53,6 +53,7 @@ test("drawer hints count what is open, and never name a level", () => {
   assert.equal(drawerHint("play", drawerContent("play", sealsAt(1))), "3 open");
   assert.equal(drawerHint("collect", drawerContent("collect", sealsAt(2))), "3 open", "the Card Library, the Collection and the Wardrobe");
   assert.equal(drawerHint("learn", drawerContent("learn", sealsAt(15))), "Rules & exams");
+  assert.equal(drawerHint("office", drawerContent("office", sealsAt(15))), "Notices", "the Bulletin is a notice board, not a mode");
 });
 
 test("Desk search and the search page never list a closed place", () => {

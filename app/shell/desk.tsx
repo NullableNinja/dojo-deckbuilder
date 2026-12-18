@@ -1,6 +1,6 @@
 // The Desk (docs/design/nav-shell/plan.md, M4): the one full-screen menu, opened by the Desk tab (or the
 // top bar's search, "/" and Ctrl/Cmd+K). Search first; then "pick up where you left off"; then four drawers (Play,
-// Today, Collect, Learn) of art tiles from the one place list; then the Clearance strip. On phones and tablets the
+// Office, Collect, Learn) of art tiles from the one place list; then the Clearance strip. On phones and tablets the
 // drawers are tabs you swipe between; on desktop all four sit side by side.
 //
 // It is a non-modal dialog: the page behind it is inert, the bar stays live so the Desk tab closes it again. Escape

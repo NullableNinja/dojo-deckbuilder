@@ -41,3 +41,23 @@ test("a meter of the five steps, and Take the exam is the case file's own launch
   assert.match(path, /<a className="text-link" href=\{serializeRoute\(\{ page: "fundamentals" \}\)\}>Read the case file<\/a>/);
   assert.match(read("app/learn/fundamentals-page.tsx"), /import \{ examFighterId, examRoster, launchExam, rememberExamFighter \} from "\.\/exam-launch";/, "one launch for both pages");
 });
+
+test("a skipped Orientation is open and says Skipped: never Certified, never counted (review NAV-3)", () => {
+  assert.match(path, /const orientationDone = orientation === "passed";/);
+  assert.match(path, /state: orientationDone \? "passed" : "open", word: orientation === "skipped" \? "Skipped" : undefined,/);
+  assert.match(path, /const passed = counted\.filter\(\(step\) => step\.state === "passed"\)\.length;/, "only passed steps fill the meter");
+});
+
+test("Quick Start is a quiet reading with a book glyph, and turns Reference once Orientation is passed (review V4)", () => {
+  assert.match(path, /word: orientationDone \? "Reference" : "A short read",/);
+  assert.match(path, /step\.reading \? <ShellIcon name="story" \/> : <b>✓<\/b>/, "the open-book icon, not a step number");
+  assert.doesNotMatch(path, /Read first/);
+  assert.match(path, /step\.word \?\? \(step\.id === next \? "Next" : STATE_WORDS\[step\.state\]\)/);
+});
+
+test("on a landscape phone the reading is one header link and the rail tightens, so the ember next step is on screen 1 (review V3)", () => {
+  assert.match(path, /<a className="learn-path-read text-link" href=\{serializeRoute\(\{ page: "quickstart" \}\)\}>Quick Start · a short read<\/a>/);
+  const css = read("app/learn/learn-page.css");
+  assert.match(css, /\.learn-path-read \{ display: none; \}/, "one Quick Start link at a time");
+  assert.match(css, /@media \(max-height: 500px\) \{[^}]*\.learn-path \{ gap: 6px; \}[\s\S]*?\.learn-step\.is-reading \{ display: none; \}\n\}/);
+});

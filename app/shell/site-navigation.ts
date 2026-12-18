@@ -206,5 +206,17 @@ export function backRoute(route: SiteRoute): SiteRoute {
   return topLevelRoute(page);
 }
 
+/** What a back arrow to `page` is called: a tab's root takes the tab's name ("Back to Play", not the page under it). */
+export const backLabel = (page: SitePage) => SHELL_TABS.find((tab) => tab.page === page)?.label ?? pageLabel(page);
+
 /** A tab's own page shows the brand in the top bar; anything deeper shows the way back. */
 export const isTabRoot = (route: SiteRoute) => SHELL_TABS.some((tab) => tab.page === route.page);
+
+/** The keys a place's tasks also count under: its parent place, its Thumb Tab (`tab:<owner>`) and its Desk drawer. */
+export function placeKeys(placeId: string): string[] {
+  const place = placeById(placeId);
+  if (!place) return [];
+  const parent = place.parent ? placeById(place.parent) : null;
+  const drawer = place.drawer ?? parent?.drawer;
+  return [...(parent ? [parent.id] : []), `tab:${place.owner}`, ...(drawer ? [`drawer:${drawer}`] : [])];
+}

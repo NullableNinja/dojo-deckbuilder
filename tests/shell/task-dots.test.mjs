@@ -10,7 +10,9 @@ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "
 
 test("the bar's pack count sits on the tab's icon; its work dot in the tab's own corner, one rule for every tab", () => {
   const bar = read("app/shell/shell-bar.tsx");
-  assert.match(bar, /<span className="shell-tab-icon"><ShellIcon name=\{tab\.icon\} \/>\{count > 0 && <PackCount count=\{count\} \/>\}<\/span><b>\{tab\.label\}<\/b>\{tab\.icon === tab\.id && <TaskDot tasks=\{dots\(`tab:\$\{tab\.id\}`\)\} \/>\}/, "the dot is the tab's child, inside its link, so its words stay in the tab's name");
+  assert.match(bar, /<span className="shell-tab-icon"><ShellIcon name=\{tab\.icon\} \/>\{count > 0 && <PackCount count=\{count\} \/>\}<\/span><b>\{tab\.label\}<\/b>\{tab\.icon === tab\.id && <TaskDot tasks=\{dots\(`tab:\$\{tab\.id\}`\)\} className=\{tab\.id === EMBER_TAB \? "task-dot--on-action" : undefined\} \/>\}/, "the dot is the tab's child, inside its link, so its words stay in the tab's name");
+  assert.match(bar, /const EMBER_TAB = "play";/);
+  assert.match(read("app/ui/task-dot.css"), /\.task-dot--on-action \.task-dot-mark \{ background: var\(--pf-on-action\); box-shadow: 0 0 0 2px var\(--pf-action-deep\); \}/, "on the ember tab the dot is paper ringed in deep ember, not ember on ember (review V1)");
   const css = read("app/shell/shell.css");
   assert.match(css, /\.shell-tab-icon \{ position: relative;/);
   assert.doesNotMatch(css, /\.shell-tab-icon \.task-dot|\.shell-tab--\w+ \.task-dot/, "no icon offset and no per-tab offset: the dot's own corner rule (app/ui/task-dot.css) places it");
@@ -38,4 +40,12 @@ test("folder tabs use the inline dot; Home's tiles that already say their state 
   assert.match(notice, /color: var\(--pf-brass-on-ink\)/);
   assert.match(check, /currentColor/);
   for (const rule of [notice, check]) assert.doesNotMatch(rule, /--pf-action/);
+});
+
+test("Play's Daily, Jobs and Review links carry their place's dot, so following PLAY's dot lands on one (review V2)", () => {
+  const specials = read("app/play/play-setup-specials.ts");
+  for (const [id, place] of [["daily", "daily"], ["jobs", "jobs"], ["weekly", "review"]]) assert.match(specials, new RegExp(`id: "${id}", group: "today", place: "${place}",`));
+  assert.match(read("app/play/play-phone.tsx"), /\{special\.place && <TaskDot tasks=\{dots\(special\.place\)\} \/>\}<\/button>/);
+  assert.match(read("app/play/play-stepper.tsx"), /\{special\.place && <TaskDot className="task-dot--inline" tasks=\{dots\(special\.place\)\} \/>\}<\/button>/);
+  assert.match(read("app/shell/companion-app.tsx"), /<TaskDotsContext\.Provider value=\{openWork\.at\}>/);
 });

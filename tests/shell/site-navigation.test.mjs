@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { DESK_DRAWERS, PLACES, SHELL_TABS, backRoute, drawerPlaces, ownerOfPage, pageLabel, placeOfPage, tabCurrent } from "../../app/shell/site-navigation.ts";
+import { DESK_DRAWERS, PLACES, SHELL_TABS, backLabel, backRoute, drawerPlaces, ownerOfPage, placeKeys, pageLabel, placeOfPage, tabCurrent } from "../../app/shell/site-navigation.ts";
 import { parseRoute, readPastedCode, serializeRoute } from "../../app/shell/routing.ts";
 
 const routingSource = readFileSync(new URL("../../app/shell/routing.ts", import.meta.url), "utf8");
@@ -89,6 +89,7 @@ test("every old address of Today's desks and of Quick Start still lands (Dec 18 
     const route = parseRoute(hash);
     assert.equal(route.page, page, hash);
     assert.ok(placeOfPage(route.page), `${hash} has a place, so it gets a name, a lit tab and a back arrow`);
+    assert.deepEqual(parseRoute(serializeRoute(route)), route, `${hash} round-trips through its canonical address ${serializeRoute(route)}`);
   }
 });
 
@@ -175,4 +176,18 @@ test("modes 13 -> 11: Fight a Friend lives in Quick Duel and Kata Problems in Th
   assert.equal(readPastedCode("https://x.test/#replay/r1", "replay"), "r1");
   assert.deepEqual(parseRoute("#play/quick-duel"), { page: "playtest", format: "quick-duel" }, "a format is still a format");
   assert.deepEqual(parseRoute("#kata/second-printing/form-2/p9"), { page: "kata", edition: "second-printing", tab: "form-2", problem: "p9" });
+});
+
+test("Today's work counts under Today, the PLAY tab and the Desk's Play drawer, never the Desk or the Office (review NAV-2)", () => {
+  for (const id of ["daily", "jobs", "review"]) assert.deepEqual(placeKeys(id), ["today", "tab:play", "drawer:play"], id);
+  const all = ["daily", "jobs", "review", "today"].flatMap(placeKeys);
+  assert.ok(!all.includes("tab:desk") && !all.includes("drawer:office"));
+  assert.deepEqual(placeKeys("nowhere"), []);
+});
+
+test("a back arrow to a tab's root names the tab: Today goes Back to Play, not Back to Quick Duel (review NAV-6)", () => {
+  assert.equal(backLabel(backRoute(parseRoute("#today")).page), "Play");
+  assert.equal(backLabel(backRoute(parseRoute("#daily")).page), "Today", "a desk's arrow still names Today");
+  assert.equal(backLabel("home"), "Home");
+  assert.match(readFileSync("app/shell/shell-top.tsx", "utf8"), /aria-label=\{`Back to \$\{backLabel\(back\.page\)\}`\}/);
 });
