@@ -6,6 +6,10 @@ source under its own key (V5-1). It stops all wallet booking under schema 5 (V5-
 over-counts with their bounds instead of claiming none (V5-3). The lane calls from the re-check are applied in place.
 Do not build until the lead confirms. Supersedes #158 (closed) and v2 to v4.
 
+**v5.1** (the lead's call on the cap residual for ids with no day): evicted tombstones are recorded in a fixed-size
+Bloom filter (section 3). It replaces v5's proposal of a 32K seen set, which would not fit the 1,000,000-byte save
+limit.
+
 Owner rules that bind it: saves can break and no effort goes into save migration, but nothing may mint; seeded and
 deterministic (no `Date` in the engine); one reward door.
 
@@ -113,12 +117,31 @@ only) still reads, as seen hashes.
 ascending. Each one's amount is added to its `evictedBase`, and `evictedThrough` rises to the day of the last one
 evicted. A live entry is never evicted.
 
-**Lane proposal, for the lead to decide: an evicted tombstone leaves its hash as a seen hash.** Rule 1 then blocks
-any later dated entry for it on a merge, and `idWasPaid` blocks a re-filing on the same copy. That closes the cap
-residual exactly for ids with no day of their own, which a canonical day can't fix. The cost is seen-set growth of 7
-bytes per evicted entry. It needs its own cap, about 32,768 hashes (about 230 KB, several years at a heavy 50
-filings a day). Past that, the oldest seen hashes go, and the residual returns only for an id filed again years
-later. Without this, those ids keep the cap residual in section 9.
+**The evicted filter (v5.1).** Each evicted tombstone's hash is added to a fixed-size Bloom filter,
+`evictedFilter`. That closes the cap residual for every id kind, including ids with no day of their own, which a
+canonical day can't fix.
+- **Size:** a 64 KB bit array (m = 524,288 bits), stored base64 in the career: 87,384 characters, the same size
+  forever.
+- **Hashing:** k = 7 positions by double hashing, from the stored 32-bit hash alone. An evicted entry no longer has its
+  receipt id, so the hashing can't use it.
+  - `h1 = h`, and `h2 = fmix32(h) | 1`, where `fmix32` is the MurmurHash3 finalizer and the `| 1` keeps `h2` odd.
+  - Position i is `(h1 + i·h2) mod m`, for i = 0 to 6.
+- **Merge:** bitwise OR, which is commutative, associative and idempotent.
+- **Use:** rule 1 (seen beats dated) and `idWasPaid` also consult it, and a hit blocks the dated entry or the
+  re-filing.
+- **False positives** only ever block a legitimate new filing, so they are an under-count and can never mint. With
+  p = (1 − e^(−kn/m))^k:
+
+  | Evicted ids (n) | False-positive rate | At a heavy 50 filings a day, beyond the 8,192 window |
+  |---|---|---|
+  | 8,192 | about 0.00001% (1.3 × 10⁻⁷) | about 5 months |
+  | 16,384 | about 0.001% (1.1 × 10⁻⁵) | about 11 months |
+  | 32,768 | about 0.07% (7.0 × 10⁻⁴) | about 1.8 years |
+  | 65,536 | about 2.3% | about 3.6 years |
+
+  Past about 32,768 evictions the rate climbs: a named under-count (section 9). A generation rotation, with two
+  filters and the older one dropped, can be added later if real players reach it.
+- **Schema 4:** a record without the field reads as an empty filter (all zeros), so reading schema 4 stays a no-op.
 
 **Seen hashes** read from every pre-v5 record (a bare hash is seen, as the grammar says). They are never evicted by
 the dated cap. After a guest's career is brought in, the seen set can reach about 16,000 hashes.
@@ -179,8 +202,8 @@ schema-5 cloud it stops syncing ("outdated"), but its copy is not lost: when tha
 
 `exportCode` and `parseCode` change in the same commit:
 - The code carries `packHistory` as `ph`, each entry `(serial, series, kind, cards, cost, at)`.
-- It also carries `evictedBase`, `evictedThrough`, `ticketsConvertedThrough`, and `paidIds` in the new grammar
-  (`pi`).
+- It also carries `evictedBase`, `evictedThrough`, `evictedFilter` (87,384 characters, fixed),
+  `ticketsConvertedThrough`, and `paidIds` in the new grammar (`pi`).
 - `parseCode` passes all of these through.
 - **Sized against `LIMITS.codeChars` (1,000,000 characters, `career-codec.ts`):** `paidIds` at the cap is about
   210 KB worst case (section 11). `ph` holds at most about 543 entries (every series to completion plus every foil
@@ -198,10 +221,9 @@ main pays today. The owner is asked to sign both off, and the property test boun
   source, which a schema-5 copy can't see into.
 
 **Closed:**
-- **(c) the cap:** the same day or week id filed on two copies, or filed again on one, on either side of an
-  `evictedThrough`. The canonical day makes both filings agree, so rule 3 treats them alike. For ids with no day of
-  their own, the lane proposal in section 3 closes it. Without that proposal, (c) stays a third bounded residual for
-  those ids only.
+- **(c) the cap:** the same id filed on two copies, or filed again on one, on either side of an `evictedThrough`.
+  For day and week ids, the canonical day makes both filings agree, so rule 3 treats them alike. For every id, the
+  evicted filter blocks a filing of an evicted id (v5.1).
 
 **Under-counts:**
 - **Rollout:**
@@ -218,6 +240,8 @@ main pays today. The owner is asked to sign both off, and the property test boun
   - Two careers that share an id collapse it to one entry when a guest's career is brought in.
   - At the cap, a guest bring can drop entries (P-11).
 - **Cap:**
+  - The evicted filter's false positives block a legitimate new filing at the rates in section 3. That is about 0.07%
+    at 32,768 evicted ids, and it climbs past that.
   - A copy far ahead on `evictedThrough` drops the other copy's old dated entries that it lacks.
   - The discarded `evictedBase` of the lower-`evictedThrough` copy is lost, a guest's included (P-12, M3).
   - A fast-clock copy at the cap can evict early (P-14).
@@ -245,8 +269,10 @@ spec. Gold Stars earned are re-derived from the career's levels and the upgrade 
 
 - A dated entry is about 17 to 18 bytes with a base36 day. At the cap that is about 143 to 151 KB, plus at most about
   61 KB of seen hashes: about 210 KB worst case.
-- The veteran fixture (paidIds at the cap, a long `packHistory`) is about 435 to 500 KB, inside the 1,000,000-byte
-  cloud row cap.
+- The evicted filter is a fixed 87,384 characters per career (v5.1).
+- The veteran fixture (paidIds at the cap, a long `packHistory`) is about 435 to 500 KB before the filter, so about
+  520 to 590 KB with it. That is inside the 1,000,000-byte cloud row cap (`CLOUD_SAVE_MAX_BYTES`, also checked by the
+  server). A guest career in the same save adds its own filter; the build measures a save with both.
 - **Performance:** the budget is a baseline measured on main at the cap (about 150 ms per merge). The new merge must
   not be slower than that baseline on the same fixture, with `paidIds` parsed once per merge.
 
@@ -263,6 +289,13 @@ spec. Gold Stars earned are re-derived from the career's levels and the upgrade 
 - The full tie (the same `evictedThrough` and the same vector) gives the same result in both orders.
 - Canonical day: a day id and a week id filed on either side of an `evictedThrough` pay once (V5-3c).
 - Seen hashes under cap pressure. The per-currency minimum ("rec-min") is pinned.
+- The evicted filter:
+  - a dayless id (a `mode:seed:fighters` match id, a purchase) filed again after its eviction is blocked, on the
+    same copy and across a merge;
+  - the OR merge is commutative, associative and idempotent;
+  - the measured false-positive rate at 8,192, 16,384 and 32,768 random hashes matches the table within tolerance;
+  - a schema-4 record reads as an empty filter;
+  - a veteran save with a guest career fits `CLOUD_SAVE_MAX_BYTES`.
 - The encoding round-trips through `readPaidIds`, `normalizeState` and the save code. The record mixes live entries,
   tombstones, `h~d` and seen hashes. An old-format record still reads.
 - The cap: 0–19,999 on one copy against a tablet at 0–10,999, in both orders. The records are identical, no live entry
@@ -336,7 +369,8 @@ once, at the amount of its first filing. Over random filings, spends, folds and 
 - with shared ids, a fast clock, cap pressure or 30-day gaps, it is at most the single-device total;
 - with staggered schema-4 copies, the over-count is at most one extra filing per id, and only for residuals (a) and
   (b);
-- the cap residual (c) is exact for day and week ids;
+- the cap residual (c) is exact for every id kind, with any under-count bounded by the filter's measured
+  false-positive rate;
 - a two-career guest bring;
 - every mode is idempotent and commutative.
 
