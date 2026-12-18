@@ -14,7 +14,7 @@
 .card-style-hand .pf-face, .card-style-full .pf-face { width: 100%; }
 .card-style-copy { display: grid; gap: 4px; }
 .card-style-copy b { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--pf-display); font-size: 17px; font-weight: 400; }
-.card-style-copy em { padding: 1px 8px; color: var(--pf-on-blue); background: var(--pf-blue); border-radius: 999px; font-family: var(--pf-sans); font-size: 11px; font-style: normal; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.card-style-copy em { padding: 1px 8px; color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); border-radius: 999px; font-family: var(--pf-sans); font-size: 11px; font-style: normal; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 .card-style-copy em.is-lock { color: var(--pf-ink); background: var(--pf-surface-dim); border: 1px dashed var(--pf-line-strong); }
 .card-style-copy small { color: var(--pf-muted); font-size: 13px; line-height: 1.45; }
 @media (max-width: 720px) {

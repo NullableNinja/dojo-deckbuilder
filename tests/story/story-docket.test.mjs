@@ -24,7 +24,7 @@ test("the docket is the run in progress, else the first open chapter not won, el
 
 test("Home's line reads the save alone (no scripts or boards) and links the run straight to its board", () => {
   const fresh = docketFrom(null);
-  assert.match(fresh.line, /^Next on the docket: Ch 1 · /);
+  assert.equal(fresh.line, `Next on the docket: ${PKG.chapters.get("parry-1").title}`, "a one-chapter case is named by its title alone");
   assert.deepEqual(fresh.route, { page: "campaigns", story: {} });
   const saga = { ...emptySaga(PKG), run: { arcId: "arc-031", chapterId: "ch-031-2", seed: 3, actions: [], carry: {}, snapshot: { lap: 2, hp: 18, maxHp: 25, level: 3, peg: "t04" }, bout: null } };
   const running = docketFrom(JSON.stringify(saga));
