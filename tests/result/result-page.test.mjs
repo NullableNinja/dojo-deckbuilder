@@ -49,7 +49,7 @@ test("Orientation Day leads to The Fundamentals, never the Daily Bout, and shows
 
 test("with the first pack on offer (packs.json boosterRules.firstPack), Orientation leads to it and The Fundamentals waits beside it", () => {
   const view = resultView({ ...base, kind: "orientation", won: true, firstPack: true });
-  assert.deepEqual(view.primary, { id: "first-pack", label: "Open your first pack" });
+  assert.deepEqual(view.primary, { id: "first-pack", label: "Open your pack" });
   assert.deepEqual(view.secondary, { id: "fundamentals", label: "The Fundamentals" });
   assert.equal(resultView({ ...base, kind: undefined, won: true, firstPack: true }).primary.id, "rematch", "only Orientation Day offers it");
 });

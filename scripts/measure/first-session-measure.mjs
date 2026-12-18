@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // A brand-new player's first session on a phone (docs/design/monetisation-readiness-2026-12.md §1), played by a
 // probe from cold open to Home after the first win. It times each step, counts the guide's notes and the taps the
-// guided fight asks for, and records what Home offers next (the first pack, the next unlock). Report only.
+// guided fight asks for, and records what Home offers next (the first pack, the next unlock). With packs.json
+// boosterRules.firstPack on, it also opens the first pack from the result and times its ceremony. Report only.
 //   npm run build && npx vite preview --port 4173
 //   node scripts/measure/first-session-measure.mjs --base http://localhost:4173/dojo-deckbuilder/ [--out DIR]
+//     [--viewport 390x844] [--theme light|dark] (a viewport wider than 600 px is shot as a desktop, not a phone)
 // Times are the probe's, on the machine it runs on, with no network or CPU throttling: they show the shape of the
 // session (screens, steps, waits), not how long a person takes to read. The study adds reading time separately.
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -15,6 +17,9 @@ const args = process.argv.slice(2);
 const flag = (name, fallback) => { const index = args.indexOf(name); return index >= 0 ? args[index + 1] : fallback; };
 const base = flag("--base");
 const out = flag("--out", null);
+const [width, height] = flag("--viewport", "390x844").split("x").map(Number);
+const theme = flag("--theme", "light");
+const phone = width <= 600 || height <= 500;
 if (!base) throw new Error("Pass --base, the URL of a served build (see the header).");
 
 const RESULT = /Incident Report|K\.O\. Poster|Certificate/;
@@ -54,10 +59,30 @@ async function playGuidedFight(page) {
   throw new Error(`The guided fight did not reach its result in ${MAX_ACTIONS} actions.`);
 }
 
+/**
+ * When Orientation's result offers the first pack (packs.json boosterRules.firstPack on), open it and play its
+ * ceremony to Done, as a player taps through it: tear, reveal all, done. Returns the cards it showed, or null.
+ */
+async function openFirstPack(page) {
+  const offer = page.getByRole("button", { name: /Open your pack/ });
+  if (!(await offer.count())) return null;
+  await offer.click();
+  await page.getByRole("button", { name: "Tear it open" }).click({ timeout: 15000 });
+  const revealAll = page.getByRole("button", { name: "Reveal all" });
+  await revealAll.waitFor({ timeout: 15000 });
+  await revealAll.click();
+  const done = page.getByRole("button", { name: "Done" });
+  await done.waitFor({ timeout: 15000 });
+  const cards = await page.locator(".pack-ceremony [data-card], .pack-ceremony li").count();
+  await mark("The first pack's cards are revealed", "03b-first-pack");
+  await done.click();
+  return { taps: 4, cardsShown: cards };
+}
+
 const visibleLabels = async (page, selector) => (await page.locator(selector).allInnerTexts()).map((text) => text.replace(/\s+/g, " ").trim()).filter(Boolean);
 
 const browser = await chromium.launch();
-const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+const context = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, colorScheme: theme, reducedMotion: "reduce", serviceWorkers: "block" });
 const page = await context.newPage();
 const started = Date.now();
 const timeline = [];
@@ -68,27 +93,30 @@ const mark = async (step, shot) => {
 if (out) mkdirSync(out, { recursive: true });
 
 await page.goto(base);
-await page.getByRole("button", { name: /Fight the Dummy/ }).waitFor({ timeout: 30000 });
+await page.getByRole("button", { name: /Fight the Dummy|Start Orientation Day/ }).waitFor({ timeout: 30000 });
 await mark("Home shows the Orientation Day lead", "01-home");
-await page.getByRole("button", { name: /Fight the Dummy/ }).click();
+await page.getByRole("button", { name: /Fight the Dummy|Start Orientation Day/ }).click();
 await page.locator(".face-off-go").waitFor({ timeout: 30000 });
 await mark("Face-off", "02-face-off");
 await page.locator(".face-off-go").click();
 const fight = await playGuidedFight(page);
 await mark("First win: the result sheet", "03-result");
 const resultActions = await visibleLabels(page, "dialog[open] button:visible");
+const firstPack = await openFirstPack(page);
 await page.goto(`${base}#home`);
-await page.getByText(/Booster Tickets? (saved|waiting)/).first().waitFor({ timeout: 30000 });
+await page.locator("main").first().waitFor({ timeout: 30000 });
+await page.waitForTimeout(1500);
 await mark("Home after the first win", "04-home-after");
 const homeAfter = await visibleLabels(page, "main button:visible, main a:visible");
 await browser.close();
 
 const report = {
-  viewport: "390x844 phone, no throttling",
+  viewport: `${width}x${height} ${phone ? "phone" : "desktop"}, ${theme}, no throttling`,
   timeline,
   guideSteps: fight.steps,
   actions: Object.fromEntries(fight.actions),
   resultActions,
+  firstPack,
   homeAfterFirstWin: homeAfter.slice(0, 12),
 };
 console.log(JSON.stringify(report, null, 2));
