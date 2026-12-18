@@ -9,7 +9,7 @@ export const PERSONAL_STORAGE_KEYS = {
 } as const;
 
 /** A stored list of ids (the strings in it; anything else is dropped). */
-const listRecord = (key: string) => defineRecord<string[]>({
+const listRecord = (key: string) => defineRecord<string[]>({ label: "personal record",
   key,
   version: 1,
   parse: (value) => Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string") : [],

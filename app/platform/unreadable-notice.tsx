@@ -1,6 +1,7 @@
 // The "kept aside" notice: when saved progress this build couldn't read was kept aside before a write
-// (app/platform/unreadable-saves.ts), one paper toast per record says so, in that module's words. Informational, never
-// blocking; it reuses the toast lane's styles (both themes, 44px targets, no motion when reduced motion is asked).
+// (app/platform/unreadable-saves.ts), one paper note per record says so, in that module's words. Informational, never
+// blocking: it waits out a live match or an open overlay (app/shell/shell-busy-hooks.ts toastWaits), closes on × or
+// Escape, and wears the toast lane's note styles (both themes, 44px targets, no motion when reduced motion is asked).
 import { useSyncExternalStore } from "react";
 import { dismissKept, keptAsideWords, keptThisVisit, onKeptAside, type KeptAside } from "./unreadable-saves";
 
@@ -8,8 +9,9 @@ const subscribe = (listener: () => void) => onKeptAside(listener);
 
 function KeptAsideItem({ entry }: { entry: KeptAside }) {
   const { title, message } = keptAsideWords(entry);
-  return <article className="paper-toast kept-aside" role="status">
-    <div className="paper-toast-mark" aria-hidden="true">i</div>
+  return <article className="paper-toast paper-toast--note paper-toast--variant-1" role="status" onKeyDown={(event) => { if (event.key === "Escape") dismissKept(entry.key); }}>
+    <i className="paper-toast-tape" aria-hidden="true" />
+    <div className="paper-toast-mark" aria-hidden="true">•</div>
     <div className="paper-toast-copy">
       <span>Kept aside</span>
       <strong>{title}</strong>
@@ -19,8 +21,8 @@ function KeptAsideItem({ entry }: { entry: KeptAside }) {
   </article>;
 }
 
-/** One toast per record kept aside this visit, until the player dismisses it. */
-export function KeptAsideNotices() {
+/** One note per record kept aside this visit, until the player dismisses it; none while `held` (a live match, an overlay). */
+export function KeptAsideNotices({ held }: { held: boolean }) {
   const kept = useSyncExternalStore(subscribe, keptThisVisit, keptThisVisit);
-  return <>{kept.map((entry) => <KeptAsideItem key={entry.key} entry={entry} />)}</>;
+  return held ? null : <>{kept.map((entry) => <KeptAsideItem key={`${entry.key}:${entry.result}:${entry.outcome}`} entry={entry} />)}</>;
 }

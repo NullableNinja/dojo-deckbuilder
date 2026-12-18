@@ -8,6 +8,7 @@ import { duelSaveToResume, savedMatchFrom } from "../../app/mat/saved-match.ts";
 import { homeHero } from "../../app/home/home-hero.ts";
 import { LEGACY_THEME_STORAGE_KEY, THEME_STORAGE_KEY, migrateThemeChoice, saveThemeChoice } from "../../app/platform/theme-choice.ts";
 import { tableMatSource } from "../helpers/mat-source.mjs";
+import { checkResumable } from "../../app/mat/resumable-save.ts";
 
 const REVISION = "v-test";
 /** A kept match as the mat writes it now: a Second Printing table, stamped. */
@@ -38,8 +39,7 @@ test("Home never offers to resume a retired (First Printing) match; Play still o
     assert.equal(duelSaveToResume(raw), true, `${name}: Play opens the mat on it, so the player can take it out`);
   }
   assert.ok(savedMatchFrom(saved(), REVISION), "a Second Printing match is still offered");
-  const mat = tableMatSource();
-  assert.match(mat, /if \(isRetiredSave\(saved\)\) return \{ session: null, notice: \{ kind: "retired", kept: true \} \}/, "the mat shows a kept retired match's notice");
+  for (const raw of [stamped, unstamped]) assert.deepEqual(checkResumable(raw, REVISION), { refused: "retired" }, "the mat shows a kept retired match's notice");
 });
 
 test("Play never opens the mat on a record that is not a mat save (the M11 smoke's veteran fixture crashed #play)", () => {
@@ -50,9 +50,9 @@ test("Play never opens the mat on a record that is not a mat save (the M11 smoke
   assert.equal(duelSaveToResume(JSON.stringify({ format: 1 })), false);
   assert.equal(duelSaveToResume(JSON.stringify({ format: 1, setup: null })), false);
   assert.equal(duelSaveToResume("null"), false);
-  const mat = tableMatSource();
-  assert.match(mat, /const raw = readSaved\(rawSave\);[\s\S]{0,200}if \(!raw\?\.setup\) return rawSave \? \{ session: null, notice: \{ kind: "unreadable", kept: true \} \} : \{ session: null \};\s*const saved = restoreCampaignReelRevision\(raw, options\.rulesVersion\);/, "the mat's own resume checks for a setup before handling a legacy reel save, and says so when there is none");
-  assert.match(mat, /if \(saved\.setup\.rulesVersion !== options\.rulesVersion\) return \{ session: null, notice: \{ kind: "unreadable", kept: true \} \};/, "the mat rejects a save with a rules revision it cannot play, and says so");
+  // The mat's own resume (app/mat/resumable-save.ts) refuses, and says so, a slot with no setup or with other rules.
+  for (const raw of [JSON.stringify({ format: 1 }), JSON.stringify({ format: 2, setup: null }), "null", "{"]) assert.deepEqual(checkResumable(raw, REVISION), { refused: "unreadable" }, raw);
+  assert.deepEqual(checkResumable(saved({ rulesVersion: "older" }), REVISION), { refused: "unreadable" }, "a save with a rules revision it cannot play");
 });
 
 const ROSTER = ["F1", "F2", "F3"];

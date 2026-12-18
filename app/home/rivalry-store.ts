@@ -6,7 +6,7 @@ import { saveKey } from "../platform/save-manifest.ts";
 import { utcDay } from "../today/daily-bout.ts";
 import { fileKnockouts, parseRivalry, pickSide, rivalryFor, seasonOfDay, type RivalryEntry } from "./rivalry.ts";
 
-export const RIVALRY_RECORD = defineRecord<RivalryEntry | null>({
+export const RIVALRY_RECORD = defineRecord<RivalryEntry | null>({ label: "Department Rivalry record",
   key: saveKey("paper-fu-rivalry-v1"),
   version: 1,
   parse: parseRivalry,

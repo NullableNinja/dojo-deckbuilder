@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import type { EngineEvent, SavedSession } from "../mat/engine-session.ts";
 import { forgedCardIds } from "../forge/forge-table-ids.ts";
-import { defineRecord } from "../platform/save-record.ts";
+import { asObject, defineRecord } from "../platform/save-record.ts";
 import { editionOf } from "../play/editions.ts";
 import { usageKey } from "../../engine/economy/card-stamps.mjs";
 
@@ -99,7 +99,7 @@ const KEY = saveKey("paper-fu-personnel-v1");
 const listeners = new Set<() => void>();
 let cached: Personnel | null = null;
 
-const personnelRecord = defineRecord<Personnel>({ key: KEY, version: 2, parse: migratePersonnel, empty: emptyPersonnel });
+const personnelRecord = defineRecord<Personnel>({ label: "Personnel File record", key: KEY, version: 2, parse: migratePersonnel, empty: emptyPersonnel, readable: (text) => [1, 2].includes(asObject(JSON.parse(text))?.version as number) });
 
 export function readPersonnel(): Personnel {
   cached ??= personnelRecord.read();

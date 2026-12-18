@@ -172,7 +172,7 @@ own PR.
 | 13 M | Story Fight or Take over with no run state | Did nothing | Part c |
 | 14 M | A Story chapter log that throws on replay | Restarted at move 0 silently | Part c |
 | 15 L | A Kata link to an unknown problem | The first problem opened | Part c |
-| 16 L | Postcard duels, Incident Archive, redos, finished bouts and Kata progress, unreadable | Emptied and overwritten | Kept aside before the write (`defineRecord` and the list stores) |
+| 16 L | Postcard duels, Incident Archive, redos, finished bouts, Kata progress, Case Files, the Workshop, saved teams, banter memory, Lost & Found and the filed-matches ledger, unreadable or from a newer build | Emptied and overwritten | Kept aside before the write (`writeGuarded`) |
 | 17 L | A save file whose career can't be read | Career skipped, the rest loaded as a success | Part c |
 | 18 L | The Incident Report section for a save that won't replay | Missing | Unchanged: the replay view already says it can't be played back |
 
@@ -180,11 +180,15 @@ own PR.
 - `app/platform/unreadable-saves.ts` keeps a stored text this build can't read in that record's own stash before any
   write replaces it.
   - The stash is `paper-fu-unreadable-v1.<record>`, holding the latest text only.
-  - It stays on this device only.
-  - It is capped at the size the save path allows one record (`app/platform/record-limits.ts`).
-- `defineRecord` does this for every record. The Saga, the Ladder, the duel slot, the list stores and the career's
-  write call the same guard.
+  - It stays on this device only: never synced, merged, exported, coded or moved with an account slot.
+  - It is capped per record (`app/platform/record-limits.ts`) and for every stash together (1,000,000 characters).
+  - A stash that would stop the real write is undone.
+- One guarded write, `writeGuarded`, used by `defineRecord` and every store with its own writer. Cloud merges and loaded
+  save files go through the same check.
+- A parser that reads an unknown or newer version as empty no longer hides it: a higher `version` counts as unreadable.
 - **The career:** it was **not** already safe. A stored career that couldn't be read, with no readable backup, was
-  replaced by a new career unseen. Its write now keeps it aside too.
-- One "Kept aside" toast tells the player, once per record per visit. Its words live in that one module.
+  replaced by a new career unseen. Its write now keeps it aside too, and the note says whether the last good copy was
+  restored.
+- One note per record tells the player, again only when the result or the text changes. It waits out a live match and
+  an overlay. Its words live in that one module.
 - A save from other rules, which used to be deleted silently, now shows the mat's can't-be-read notice.

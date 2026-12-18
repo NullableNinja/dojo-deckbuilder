@@ -9,7 +9,7 @@ function parseFundamentals(raw: unknown): FundamentalsProgress | null {
   if (!value || value.version !== 1 || typeof value.passed !== "object") return null;
   return { version: 1, passed: { ...value.passed }, attempts: typeof value.attempts === "object" && value.attempts ? { ...value.attempts } : {} };
 }
-export const fundamentalsRecord = defineRecord<FundamentalsProgress>({ key: saveKey("paper-fu-fundamentals-v1"), version: 1, parse: parseFundamentals, empty: emptyFundamentals });
+export const fundamentalsRecord = defineRecord<FundamentalsProgress>({ label: "Fundamentals progress record", key: saveKey("paper-fu-fundamentals-v1"), version: 1, parse: parseFundamentals, empty: emptyFundamentals });
 export const readFundamentals = (): FundamentalsProgress => fundamentalsRecord.read();
 /** Files an exam attempt; a win passes it (once). Returns the progress before and after. */
 export function fileExam(examinerId: string, won: boolean, now = new Date().toISOString()) {

@@ -55,7 +55,7 @@ export function shiftAnnouncement(to: number) {
 
 // ---------- The visit's note (sessionStorage; lost when the tab closes, which is the point) ----------
 
-export const seenPassedRecord = defineRecord<string[]>({
+export const seenPassedRecord = defineRecord<string[]>({ label: "Fundamentals file note",
   key: saveKey("fundamentals-file-seen"),
   version: 1,
   parse: (seen) => Array.isArray(seen) ? seen.filter((id): id is string => typeof id === "string") : null,

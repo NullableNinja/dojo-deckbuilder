@@ -12,7 +12,7 @@ import { saveKey } from "../platform/save-manifest.ts";
 export const CELEBRATED_KEY = saveKey("paper-fu-celebrated-series-v1");
 type Store = Pick<StorageBackend, "getItem" | "setItem">;
 
-export const celebratedRecord = defineRecord<string[]>({
+export const celebratedRecord = defineRecord<string[]>({ label: "series celebration record",
   key: CELEBRATED_KEY,
   version: 1,
   parse: (value) => Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string") : null,

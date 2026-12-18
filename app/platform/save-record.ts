@@ -8,7 +8,7 @@
 // hand-written stores did, so no save changes shape by moving onto this helper. Records go through `saveStorage`, so
 // they keep their change times and change notices.
 import { saveStorage, type StorageBackend } from "./save-store.ts";
-import { guardUnreadable } from "./unreadable-saves.ts";
+import { registerReadable, writeGuarded } from "./unreadable-saves.ts";
 
 /** The part of a store a record needs. `saveStorage` by default; tests pass an in-memory map. */
 export type RecordStore = Pick<StorageBackend, "getItem" | "setItem" | "removeItem">;
@@ -30,8 +30,13 @@ type RecordSpec<T> = {
   serialize?: (value: T) => string;
   /** The stored text as a value before `migrate`/`parse`. `JSON.parse` when omitted. */
   deserialize?: (text: string) => unknown;
-  /** What the record is, in the player's words ("Pass-and-Play friendly": "A saved Pass-and-Play friendly couldn't be read"), for the notice when an unreadable copy is kept aside. */
-  label?: string;
+  /** What the record is, as a plain noun ("Pass-and-Play friendly": "A saved Pass-and-Play friendly couldn't be read"), for the kept-aside notice. */
+  label: string;
+  /**
+   * Whether this build can read a stored text, when `parse` would read it as an empty record rather than null (an
+   * unknown or newer version migrated to empty). Unreadable text is kept aside before a write (unreadable-saves.ts).
+   */
+  readable?: (text: string) => boolean;
 };
 
 export type SaveRecord<T> = {
@@ -53,6 +58,11 @@ export type SaveRecord<T> = {
   fromText(text: string | null): T | null;
 };
 
+/** A plain write for a store that can't be read back (it has no stored text to check). */
+function tryStore(store: WriteStore, key: string, text: string) {
+  try { store.setItem(key, text); return true; } catch { return false; /* storage blocked or full */ }
+}
+
 export function defineRecord<T>(spec: RecordSpec<T>): SaveRecord<T> {
   const { key, version, parse, empty } = spec;
   const migrate = spec.migrate ?? ((value: unknown) => value);
@@ -68,19 +78,26 @@ export function defineRecord<T>(spec: RecordSpec<T>): SaveRecord<T> {
   };
   // The last text this record read cleanly or wrote: a write over it needs no unreadable check.
   let known: string | null = null;
+  // Saved progress this build can't read is kept aside before it is written over (app/platform/unreadable-saves.ts).
+  // A record from a newer build (a higher `version` than this module writes) is never read as this build's empty.
+  const notNewer = (text: string) => { const stored = asObject(deserialize(text)); return !(typeof stored?.version === "number" && stored.version > version); };
+  const readsAsItself = (text: string) => notNewer(text) && (spec.readable?.(text) ?? true);
+  const readable = (text: string) => fromText(text) !== null && readsAsItself(text);
   const peek = (store?: ReadStore | null) => {
     const text = raw(store);
     const value = fromText(text);
-    if (value !== null) known = text;
+    // Only text this build reads as itself is known; one read as empty is still checked before it is written over.
+    if (value !== null && readsAsItself(text!)) known = text;
     return value;
   };
   const read = (store?: ReadStore | null) => peek(store) ?? empty();
-  // Saved progress this build can't read is kept aside before it is written over (app/platform/unreadable-saves.ts).
+  registerReadable(key, spec.label, readable);
   const write = (value: T, store: WriteStore | null = saveStorage) => {
     if (!store) return false;
-    if (store.getItem) guardUnreadable(store as Pick<StorageBackend, "getItem" | "setItem">, key, spec.label ?? "record", (text) => fromText(text) !== null, known);
     const text = serialize(value);
-    try { store.setItem(key, text); known = text; return true; } catch { return false; /* storage blocked or full */ }
+    const stored = store.getItem ? writeGuarded(store as Pick<StorageBackend, "getItem" | "setItem" | "removeItem">, key, text, spec.label, readable, known) : tryStore(store, key, text);
+    if (stored) known = text;
+    return stored;
   };
   const update = (change: (current: T) => T, store: RecordStore | null = saveStorage) => {
     const next = change(read(store));

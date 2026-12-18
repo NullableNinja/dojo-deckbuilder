@@ -8,6 +8,7 @@
 // No account and no server: cloud sync can later upload exactly this package.
 import { CAREER_BACKUP_KEY, CAREER_KEY, careerLevel, careerRecordText, careerStore, crc32, parseStoredRecord, pipeBytes, type CareerState } from "../career/career.ts";
 import { exportableRecords, saveStorage } from "./save-store.ts";
+import { keepAsideBeforeReplace } from "./unreadable-saves.ts";
 import { autoStyleRecord, isExported, legacyAutoStyleRecord, recordSpec, SAVE_PREFIX } from "./save-manifest.ts";
 import { isNewerCareer } from "./cloud-sync.ts";
 import { asObject } from "./save-record.ts";
@@ -181,8 +182,11 @@ function refusal(bundle: ProfileBundle, storage: Pick<Storage, "setItem" | "remo
 type Writes = (readonly [string, string | null])[];
 
 /** Write each record (null removes it). */
-function writeAll(storage: Pick<Storage, "setItem" | "removeItem">, writes: Writes) {
-  for (const [key, value] of writes) { if (value === null) storage.removeItem(key); else storage.setItem(key, value); }
+function writeAll(storage: Pick<Storage, "getItem" | "setItem" | "removeItem">, writes: Writes) {
+  for (const [key, value] of writes) {
+    keepAsideBeforeReplace(storage, key);
+    if (value === null) storage.removeItem(key); else storage.setItem(key, value);
+  }
 }
 
 /**

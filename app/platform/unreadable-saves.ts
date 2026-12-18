@@ -1,80 +1,161 @@
 // Saved progress this build can't read is never written over without a trace. Before a store replaces a record whose
 // stored text it can't read (cut short, or written by a newer build), the old text is kept aside in that record's own
 // stash, `paper-fu-unreadable-v1.<record>`: the latest unreadable text only, on this device only (never synced, never
-// in a save file or code), and no larger than the save path allows one record. The player is told once per record per
-// visit (app/platform/unreadable-notice.tsx), in the words below. Keeping a copy is not a migration: nothing reads it.
-import { recordName, saveKey } from "./save-manifest.ts";
-import { saveStorage, type StorageBackend } from "./save-store.ts";
+// in a save file, code, bundle or account stash), within a size cap for one record and for the whole stash family. A
+// stash that would stop the real write is undone. Progress records tell the player once per record and text per visit
+// (again when the outcome changes) in the words below; settings and the device's own chores are kept quietly. Not a migration: nothing
+// reads a kept copy back.
+import { recordName, recordSpec, saveKey } from "./save-manifest.ts";
+import { onBeforeReplace, saveStorage, type StorageBackend } from "./save-store.ts";
 import { softFailure } from "./soft-failure.ts";
 import { RECORD_MAX_CHARS } from "./record-limits.ts";
 
 /** The stash family: one internal record per kept record, named after it. */
 export const UNREADABLE_PREFIX = "paper-fu-unreadable-v1.";
+/** The most text every stash together may hold, in characters: well inside a browser's storage for the whole site. */
+export const STASH_FAMILY_MAX_CHARS = 1_000_000;
 /** The stash that holds `key`'s latest unreadable text. */
 export const stashKeyFor = (key: string) => saveKey(`${UNREADABLE_PREFIX}${recordName(key) ?? key}`);
 
-type Store = Pick<StorageBackend, "getItem" | "setItem">;
-/** What the notice tells the player: which record, in their words, and whether its text was too large to keep. */
-export type KeptAside = { key: string; label: string; tooLarge: boolean };
+type Store = Pick<StorageBackend, "getItem" | "setItem"> & Partial<Pick<StorageBackend, "removeItem" | "key" | "length">>;
+/** How keeping went: kept, too large for one record, or no room left in the stash family. */
+export type KeptResult = "kept" | "too-large" | "no-room";
+/** What the record does next: starts fresh, was restored from its own backup (the career), or was replaced by a copy
+ *  arriving from a save file or the cloud. */
+export type KeptOutcome = "fresh" | "restored" | "replaced";
+/** What the notice tells the player about one record. */
+export type KeptAside = { key: string; label: string; result: KeptResult; outcome: KeptOutcome };
 
 /** The notice's words, in one place: "A saved Story Mode save couldn't be read; it's been kept aside." */
-export function keptAsideWords({ label, tooLarge }: KeptAside): { title: string; message: string } {
-  return tooLarge
-    ? { title: `A saved ${label} couldn't be read`, message: "It was too large to keep aside on this device, so this version starts it fresh." }
-    : { title: `A saved ${label} couldn't be read; it's been kept aside`, message: "This version starts it fresh. The old copy stays on this device." };
+export function keptAsideWords({ label, result, outcome }: KeptAside): { title: string; message: string } {
+  const next = outcome === "restored" ? "Your last good copy was restored." : outcome === "replaced" ? "Your other saved copy took its place." : "This version starts it fresh.";
+  if (result === "kept") return { title: `A saved ${label} couldn't be read; it's been kept aside`, message: `${next} The old copy stays on this device.` };
+  const why = result === "too-large" ? "It was too large to keep aside on this device." : "There was no room left on this device to keep it aside.";
+  return { title: `A saved ${label} couldn't be read`, message: `${why} ${next}` };
 }
 
-/** Stored texts that hold no progress, so there is nothing to keep. */
-const EMPTY_TEXTS = new Set(["", "null", "{}", "[]", "\"\""]);
+/** Stored texts that hold no progress, so there is nothing to keep (and a slot holding one is empty). */
+export const isEmptyText = (text: string | null | undefined) => !text || ["", "null", "{}", "[]", "\"\""].includes(text.trim());
 
-const told = new Set<string>();
 let fresh: KeptAside[] = [];
+const told = new Map<string, string>();
 const listeners = new Set<() => void>();
-const announce = (entry: KeptAside) => {
-  if (told.has(entry.key)) return;
-  told.add(entry.key);
-  fresh = [...fresh, entry];
-  listeners.forEach((listener) => listener());
-};
+const notify = () => listeners.forEach((listener) => listener());
+/** A short fingerprint of a text, so a different unreadable text is told as news and the same one is not. */
+function fingerprint(text: string) {
+  let hash = 5381;
+  for (let index = 0; index < text.length; index += 1) hash = (hash * 33 + text.charCodeAt(index)) >>> 0;
+  return `${text.length}:${hash.toString(36)}`;
+}
+/** Tell the player about `entry` (once per record and text per visit, again when the result changes); settings and device chores stay quiet. */
+function announce(entry: KeptAside, text: string) {
+  const spec = recordSpec(recordName(entry.key) ?? "");
+  // A setting, or a device record that isn't the player's (a layout, a reminder day), is kept without a word.
+  if (spec?.policy === "setting" || (spec?.policy === "device" && !spec.player)) { softFailure("unreadable-saves-quiet", new Error(`${entry.key}: ${entry.result}`)); return; }
+  const said = `${entry.result}/${entry.outcome}/${fingerprint(text)}`;
+  if (told.get(entry.key) === said) return;
+  told.set(entry.key, said);
+  fresh = [...fresh.filter((shown) => shown.key !== entry.key), entry];
+  notify();
+}
+
+/** Characters every other stash holds now (0 when the store can't be listed). */
+function familyChars(store: Store, except: string): number {
+  if (typeof store.length !== "number" || !store.key) return 0;
+  const prefix = saveKey(UNREADABLE_PREFIX);
+  let total = 0;
+  for (let index = 0; index < store.length; index += 1) {
+    const key = store.key(index);
+    if (key && key.startsWith(prefix) && key !== except) total += store.getItem(key)?.length ?? 0;
+  }
+  return total;
+}
+
+/** A stash write that can be undone: its key and what it held before (null when it held nothing). */
+export type StashWrite = { stash: string; before: string | null } | null;
 
 /**
  * Keep `text` (the stored text of `key` this build can't read) in `key`'s stash before it is written over, replacing any
- * older stash. `label` names the record for the player ("Story Mode save"). Too large a text is not kept, and the
- * notice says so. Announced once per record per visit. Returns whether the text was kept.
+ * older stash. `label` names the record for the player. Too large a text, or one the stash family has no room for, is
+ * not kept (and a stale stash of this record is cleared), and the notice says so. Returns the stash write, to undo it
+ * if the real write then fails.
  */
-export function keepAside(key: string, text: string, label: string, store: Store | null = saveStorage): boolean {
-  if (!store || EMPTY_TEXTS.has(text.trim())) return false;
-  const tooLarge = text.length > RECORD_MAX_CHARS;
-  let kept = false;
-  if (!tooLarge) {
-    try { store.setItem(stashKeyFor(key), text); kept = true; } catch (error) { softFailure("unreadable-saves-keep", error); }
+export function keepAside(key: string, text: string, label: string, store: Store | null = saveStorage, outcome: KeptOutcome = "fresh"): StashWrite {
+  if (!store || isEmptyText(text)) return null;
+  const stash = stashKeyFor(key);
+  const before = store.getItem(stash);
+  let result: KeptResult = text.length > RECORD_MAX_CHARS ? "too-large" : familyChars(store, stash) + text.length > STASH_FAMILY_MAX_CHARS ? "no-room" : "kept";
+  if (result === "kept") {
+    try { store.setItem(stash, text); } catch (error) { softFailure("unreadable-saves-keep", error); result = "no-room"; }
   }
-  announce({ key, label, tooLarge: !kept });
-  return kept;
+  if (result !== "kept" && before !== null) {
+    try { store.removeItem?.(stash); } catch (error) { softFailure("unreadable-saves-clear", error); }
+  }
+  announce({ key, label, result, outcome }, text);
+  return result === "kept" ? { stash, before } : null;
 }
 
-/** Every record kept aside (or too large to keep) this visit that the player has not dismissed yet, oldest first. */
-export const keptThisVisit = (): KeptAside[] => fresh;
-/** The player dismissed `key`'s notice: it stays quiet for the rest of the visit. */
-export function dismissKept(key: string) { fresh = fresh.filter((entry) => entry.key !== key); listeners.forEach((listener) => listener()); }
-/** Forget this visit's notices entirely (tests). */
-export function resetKeptNotices() { told.clear(); fresh = []; listeners.forEach((listener) => listener()); }
-/** Hear about each change to the list. Returns the unsubscribe function. */
-export function onKeptAside(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; }
+/** Undo a stash write whose real write then failed (the original record is still in place). */
+export function undoKeep(write: StashWrite, store: Store | null = saveStorage) {
+  if (!write || !store) return;
+  try {
+    if (write.before === null) store.removeItem?.(write.stash);
+    else store.setItem(write.stash, write.before);
+  } catch (error) { softFailure("unreadable-saves-undo", error); }
+}
 
 /**
  * Guard a write: when the stored text of `key` is present and `readable(text)` says this build can't read it, keep it
- * aside first. `known` is the last text this store read or wrote itself, which needs no check.
+ * aside first. `known` is the last text this store read or wrote itself, which needs no check. Returns the stash write.
  */
-export function guardUnreadable(store: Store | null, key: string, label: string, readable: (text: string) => boolean, known?: string | null) {
-  if (!store) return;
+export function guardUnreadable(store: Store | null, key: string, label: string, readable: (text: string) => boolean, known?: string | null, outcome: KeptOutcome = "fresh"): StashWrite {
+  if (!store) return null;
   let stored: string | null = null;
-  try { stored = store.getItem(key); } catch (error) { softFailure("unreadable-saves-guard", error); return; }
-  if (stored === null || stored === known || EMPTY_TEXTS.has(stored.trim()) || readable(stored)) return;
-  keepAside(key, stored, label, store);
+  try { stored = store.getItem(key); } catch (error) { softFailure("unreadable-saves-guard", error); return null; }
+  if (stored === null || stored === known || isEmptyText(stored) || readable(stored)) return null;
+  return keepAside(key, stored, label, store, outcome);
 }
+
+/**
+ * The one guarded write: keep an unreadable stored text aside, write `text`, and undo the stash when the write fails (a
+ * full store must never lose its real write to a stash). Returns whether `text` was stored.
+ */
+export function writeGuarded(store: Store | null, key: string, text: string, label: string, readable: (text: string) => boolean, known?: string | null, outcome: KeptOutcome = "fresh"): boolean {
+  if (!store) return false;
+  const stashed = guardUnreadable(store, key, label, readable, known, outcome);
+  try { store.setItem(key, text); return true; } catch (error) {
+    undoKeep(stashed, store);
+    softFailure("unreadable-saves-write", error);
+    return false;
+  }
+}
+
+/** Every record kept aside (or not keepable) this visit that the player has not dismissed yet, oldest first. */
+export const keptThisVisit = (): KeptAside[] => fresh;
+/** The player dismissed `key`'s notice: it stays quiet until its result changes. */
+export function dismissKept(key: string) { fresh = fresh.filter((entry) => entry.key !== key); notify(); }
+/** Forget this visit's notices entirely (tests). */
+export function resetKeptNotices() { told.clear(); fresh = []; notify(); }
+/** Hear about each change to the list. Returns the unsubscribe function. */
+export function onKeptAside(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; }
 
 /** `readable` for a list record: the stored text is a JSON array. */
 export function isJsonList(text: string): boolean {
   try { return Array.isArray(JSON.parse(text)); } catch (error) { softFailure("unreadable-saves-list", error); return false; }
 }
+
+/** `readable` for a plain-object record: the stored text is a JSON object (not an array). */
+export function isJsonObject(text: string): boolean {
+  try { const value = JSON.parse(text); return Boolean(value) && typeof value === "object" && !Array.isArray(value); } catch (error) { softFailure("unreadable-saves-object", error); return false; }
+}
+
+/** How each record that declared it (registerReadable) tells text this build can read, for writes that bypass the record. */
+const readers = new Map<string, { label: string; readable: (text: string) => boolean }>();
+/** Declare how `key` is read, so a cloud merge or a loaded save replacing it keeps unreadable text aside first. */
+export function registerReadable(key: string, label: string, readable: (text: string) => boolean) { readers.set(key, { label, readable }); }
+/** Before a cloud merge or a loaded save replaces `key`: keep its stored text aside when its record can't read it. */
+export function keepAsideBeforeReplace(store: Store | null, key: string) {
+  const reader = readers.get(key);
+  if (reader) guardUnreadable(store, key, reader.label, reader.readable, null, "replaced");
+}
+onBeforeReplace(keepAsideBeforeReplace);

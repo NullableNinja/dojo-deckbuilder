@@ -19,7 +19,7 @@ import { readPaidTimeOff } from "../../engine/economy/paid-time-off.mjs";
 import { EVENT_CARD, ideaPay } from "../../engine/economy/earn-rules.mjs";
 import { saveStorage } from "../platform/save-store.ts";
 import { softFailure } from "../platform/soft-failure.ts";
-import { keepAside } from "../platform/unreadable-saves.ts";
+import { registerReadable, writeGuarded, type KeptOutcome } from "../platform/unreadable-saves.ts";
 import { recordSaveOutcome } from "../platform/save-health.ts";
 export { onSaveTrouble, recordSaveOutcome, retryAllSaves, saveTroubles, type SaveTrouble } from "../platform/save-health.ts";
 import { calendarDay, filedDate, laterDay } from "./filed-day.ts";
@@ -479,12 +479,11 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
     return { state: normalizeState(record.data), future: schema > CAREER_SCHEMA, older: schema < CAREER_SCHEMA };
   }, { state: null, future: false, older: false });
 
-  const writeRecord = (state: CareerState) => orWhenStorageFails(() => {
+  // A readable career becomes the backup; one this build can't read is kept aside, never written over unseen (unreadable-saves.ts).
+  const writeRecord = (state: CareerState, outcome: KeptOutcome = "fresh") => orWhenStorageFails(() => {
     const target = storage(), previous = target?.getItem(CAREER_KEY);
-    if (!target) return false;
-    if (previous && readRecord(CAREER_KEY).state) target.setItem(CAREER_BACKUP_KEY, previous); else if (previous) keepAside(CAREER_KEY, previous, "career", target); // unreadable: kept, never overwritten unseen
-    target.setItem(CAREER_KEY, canonicalRecordText(state));
-    return true;
+    if (previous && readRecord(CAREER_KEY).state) target?.setItem(CAREER_BACKUP_KEY, previous);
+    return writeGuarded(target ?? null, CAREER_KEY, canonicalRecordText(state), "career", (text) => parseStoredRecord(text) !== null, null, outcome);
   }, false);
 
   /** This device's ledger source: made once and kept on the device (never exported or synced). */
@@ -539,14 +538,14 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
    * `olderSchema`: the stored record carries an older schema. It is written back at once under this one (a ledger
    * career stored as schema 2 must read as newer to a pre-ledger build before it next changes).
    */
-  function settleStored(stored: CareerState, olderSchema = false): CareerState {
+  function settleStored(stored: CareerState, olderSchema = false, outcome: KeptOutcome = "fresh"): CareerState {
     const moved = stored.curveRevision === undefined || stored.curveRevision < economy.curveRevision;
     // One collection (cut-over M11): every owned First Printing card, foil and stamp moves onto its Second Printing
     // twin once. Versioned and idempotent; the save before it stays as the backup record (writeRecord).
     const migrated = economy.migrateToOneCollection(stored);
     if (!migrated.summary.already) keepBeforeOneCollection(stored);
     const state = economy.settle(withModeHistory({ ...migrated.state, ledgerSource: ledgerSource() })).state;
-    if (moved || olderSchema || !migrated.summary.already || !stored.ledger) writeRecord(state);
+    if (moved || olderSchema || !migrated.summary.already || !stored.ledger) writeRecord(state, outcome);
     return state;
   }
 
@@ -559,8 +558,8 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
     const hadPrimary = orWhenStorageFails(() => Boolean(storage()?.getItem(CAREER_KEY)), false);
     const backup = readRecord(CAREER_BACKUP_KEY);
     if (hadPrimary && backup.state && !backup.future) {
-      const restored = settleStored(backup.state);
-      writeRecord(restored);
+      const restored = settleStored(backup.state, false, "restored");
+      writeRecord(restored, "restored");
       return { status: "career", state: restored, restoredFromBackup: true };
     }
     // A new career starts on one collection: the migration has nothing to move and is stamped done.
@@ -811,6 +810,7 @@ const browserStorage = () => (saveStorage.available ? saveStorage : null);
 
 /** The browser's career store. */
 export const careerStore = createCareerStore({ storage: browserStorage });
+registerReadable(CAREER_KEY, "career", (text) => parseStoredRecord(text) !== null);
 
 if (typeof window !== "undefined") {
   window.addEventListener("storage", (event) => { if (event.key === CAREER_KEY) careerStore.reload(); });
