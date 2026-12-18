@@ -1,3 +1,5 @@
+// Generates app/data (game definition, rules, cards, card effects) from the canonical content/ JSON (npm run
+// game:generate). Never edit app/data by hand: change content/ and run this.
 import { readFile, writeFile } from "node:fs/promises";
 import { expectedCardEffectAggregate } from "../lib/card-effect-registry.mjs";
 import { catalogWithFighters } from "../../engine/content/fighter-import.mjs";

@@ -9,11 +9,11 @@ import { durabilityOn } from "./durability";
 import { WearGlyph } from "./durability-parts";
 import { PlayCard } from "./mat-hand-fan";
 
-export const STATION_NAME: Record<DeskView, string> = { market: "Buy", belt: "Belt" };
-export const STATION_TITLE: Record<DeskView, string> = { market: "Acquisition Desk", belt: "Belt Check" };
+const STATION_NAME: Record<DeskView, string> = { market: "Buy", belt: "Belt" };
+const STATION_TITLE: Record<DeskView, string> = { market: "Acquisition Desk", belt: "Belt Check" };
 
 /** What the player should do at this station, in one sentence (live Ascend only). `following` is the next step, if any. */
-export function stationCoach(view: DeskView, following: DeskView | undefined, req: BeltRequirements, affordable: number, healHp: number | null): string {
+function stationCoach(view: DeskView, following: DeskView | undefined, req: BeltRequirements, affordable: number, healHp: number | null): string {
   if (req.ready && view !== "belt") return `You qualify for ${req.next?.name} Belt. Open the Belt step to promote.`;
   if (healHp !== null && view !== "belt") return `You hold a Training Stripe: spend it in the Belt step to recover ${healHp} HP.`;
   const onward = following ? `go on to the ${STATION_NAME[following]} step.` : "finish your turn.";
@@ -22,7 +22,7 @@ export function stationCoach(view: DeskView, following: DeskView | undefined, re
   return req.ready ? `Promote to ${req.next?.name} Belt, then finish your turn.` : `${req.nextStep} Then finish your turn.`;
 }
 
-export function StripeRack({ stripes, live, recover, onAct }: { stripes: StripeStatus; live: boolean; recover?: EngineAction; onAct: (action: EngineAction) => void }) {
+function StripeRack({ stripes, live, recover, onAct }: { stripes: StripeStatus; live: boolean; recover?: EngineAction; onAct: (action: EngineAction) => void }) {
   return <div className={`belt-stripes${recover ? " is-ready" : ""}`} role="group" aria-label="Training Stripes">
     <header><span>Training Stripes</span><b>{stripes.held} of {stripes.max} held</b></header>
     <div className="belt-stripe-rack" role="img" aria-label={`${stripes.held} of ${stripes.max} Training Stripes held`}>{Array.from({ length: stripes.max }, (_, index) => <i key={index} className={index < stripes.held ? (stripes.provisional && index === stripes.held - 1 ? "is-new" : "is-held") : ""} />)}</div>
@@ -71,7 +71,7 @@ export function BeltCheck({ game, seat, req, live, promote, recover, onAct }: { 
 }
 
 /** What one Belt pays: the perk every fighter gets, and the ability this fighter's own card unlocks there. */
-export function BeltPayout({ stop, fighter, gained = false, compact = false }: { stop: BeltStop; fighter: string; gained?: boolean; compact?: boolean }) {
+function BeltPayout({ stop, fighter, gained = false, compact = false }: { stop: BeltStop; fighter: string; gained?: boolean; compact?: boolean }) {
   return <div className={`belt-payout${compact ? " is-compact" : ""}`}>
     {stop.perk && <p><span className="belt-payout-mark" aria-hidden="true">★</span><span><b>{gained ? "You gained" : "Belt perk"}</b> {stop.perk}</span></p>}
     {stop.unlock && <p className="is-unlock"><span className="belt-payout-mark" aria-hidden="true">✦</span><span><b>{gained ? `${fighter} unlocked` : `${fighter} unlocks`}{stop.unlock.name ? ` ${stop.unlock.name}` : ""}</b> {stop.unlock.text}</span></p>}

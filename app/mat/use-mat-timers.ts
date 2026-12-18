@@ -8,7 +8,7 @@ export const FINAL_HIT_MS = 900;
 export const FINAL_HIT_STILL_MS = 400;
 
 /** A new moment to show and how long it holds (ms), or null when the latest move brought none. */
-export type NextMoment = () => { moment: Omit<Vfx, "id" | "ms">; ms: number } | null;
+type NextMoment = () => { moment: Omit<Vfx, "id" | "ms">; ms: number } | null;
 
 type MatTimers = {
   /** Changes after every move: the mat asks `next` for a new moment then. */

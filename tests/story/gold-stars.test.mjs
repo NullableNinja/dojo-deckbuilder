@@ -65,7 +65,7 @@ test("nothing in the Gold Star code keys on a card ID or name", () => {
 
 // ---------- The engine ----------
 
-const refinedTable = (card, seat = 0) => ({ seatUpgrades: [{ seat, commendations: [], refinements: [{ catalogId: card.catalogId, stat: optionFor(card).stat, amount: optionFor(card).amount }] }] });
+const refinedTable = (card, seat = 0) => ({ seatUpgrades: [{ seat, track: [], refinements: [{ catalogId: card.catalogId, stat: optionFor(card).stat, amount: optionFor(card).amount }] }] });
 const pick = (subtype, index) => refinableCards().filter((entry) => entry.card.subtype === subtype).map((entry) => second.byId.get(entry.card.catalogId))[index];
 
 test("a refined Second Printing card is placed once in the opening row and only its owner's copy is raised", () => {
@@ -135,7 +135,7 @@ test("seeded simulation: refined cards resolve at the raised stat for their owne
 
 test("the player's own Second Printing match carries the refinement; events, shared tables and other printings do not", () => {
   const entry = refinableCards().find((candidate) => candidate.card.subtype === "Attack");
-  const profile = { commendations: {}, refinements: [{ catalogId: entry.card.catalogId, option: entry.option.id, at: "x" }], upgradesOn: true };
+  const profile = { tracks: {}, refinements: [{ catalogId: entry.card.catalogId, option: entry.option.id, at: "x" }], upgradesOn: true };
   assert.deepEqual(playerSeatUpgrades(profile, { printing: SP_PACK })[0].refinements, [{ catalogId: entry.card.catalogId, stat: entry.option.stat, amount: entry.option.amount }]);
   assert.equal(playerSeatUpgrades(profile, {}), null, "a First Printing table (archive replays only) carries nothing");
   assert.ok(withUpgrades("play", { printing: SP_PACK }, profile).seatUpgrades);
@@ -148,7 +148,7 @@ const v1 = (refinements, extra = {}) => ({
   v: 1,
   grants: [{ source: "story:chapter-parry-1", count: 2, at: "2026-12-11T09:00:00.000Z" }],
   spends: refinements.map(([catalogId, option]) => ({ kind: "refinement", target: catalogId, option, at: "2026-12-11T10:00:00.000Z" })),
-  commendations: {}, refinements: refinements.map(([catalogId, option]) => ({ catalogId, option, at: "2026-12-11T10:00:00.000Z" })), upgradesOn: true, ...extra,
+  specialties: {}, refinements: refinements.map(([catalogId, option]) => ({ catalogId, option, at: "2026-12-11T10:00:00.000Z" })), upgradesOn: true, ...extra,
 });
 
 test("a First Printing refinement whose reprint takes the same improvement is kept, Gold Star still spent on it", () => {

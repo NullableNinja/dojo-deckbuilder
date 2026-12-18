@@ -2,6 +2,7 @@
 // sounds like, timed to the animation (the throw rattles as the dice tumble, a pencil tick on each hop, the stamp as the
 // space is revealed). Pure so it is tested without audio; the site's sound setting decides whether anything plays
 // (app/ui/paper-foley.ts). A landing also asks for a short guarded haptic: never the only feedback, never under reduced motion.
+import { haptic } from "../ui/haptics.ts";
 import type { FoleyCue, FoleySound } from "../mat/foley-cues";
 
 type Entry = { kind: string; [key: string]: unknown };
@@ -45,6 +46,5 @@ export const stampsSpace = (log: Entry[]) => log.some((entry) => entry.kind === 
 
 /** A short guarded haptic: skipped under reduced motion, where unsupported, or when the browser refuses it. */
 export function sagaHaptic(still: boolean, pattern: number | number[] = 10) {
-  if (still || typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return;
-  try { navigator.vibrate(pattern); } catch { /* some browsers refuse without a recent tap */ }
+  if (!still) haptic(pattern);
 }

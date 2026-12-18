@@ -1,3 +1,6 @@
+// Arena moments: a presentation-only reading of the engine's arena-effect events (a status effect landing, stacking,
+// arming or wearing off on a fighter) for the reel and the arena effects to show. It reads what the engine logged and
+// never reconstructs a status rule.
 export type ArenaMoment = {
   index: number;
   player: number;

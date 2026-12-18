@@ -45,7 +45,7 @@ function bootWorker() {
     handlers.message({ data, ports: [], waitUntil: (promise) => work.push(promise) });
     await Promise.all(work);
   };
-  const kept = async (path) => Boolean(await cacheNamed("paper-fu-companion-assets").match(new URL(path, SCOPE).toString()));
+  const kept = async (path) => Boolean(await cacheNamed(`paper-fu-companion-${new URL(SCOPE).pathname}:assets`).match(new URL(path, SCOPE).toString()));
   return { post, kept, fetched };
 }
 

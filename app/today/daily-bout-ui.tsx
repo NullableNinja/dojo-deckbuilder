@@ -2,7 +2,7 @@
 // from app/today/daily-bout.ts and the engine's event log; nothing here decides a rule.
 import { useEffect, useMemo, useState } from "react";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
-import { dailyNumber, dailyResultOf, dayLabel, shareText, streaks, type DailyMark, type DailyRecord, type DailyResult } from "./daily-bout.ts";
+import { dailyNumber, dailyResultOf, dayLabel, shareText, streakHeading, streaks, streakWords, type DailyMark, type DailyRecord, type DailyResult } from "./daily-bout.ts";
 import { localDayNumber, untilLocalMidnight } from "./local-day.ts";
 import { ChallengeBrief, ChallengeCardFace, ChallengeResult } from "./daily-challenge-ui";
 import type { DailyChallengeFiling } from "./daily-reward.ts";
@@ -21,7 +21,7 @@ import { DIFFICULTIES } from "../play/play-setup-settings";
 import { useDailyClock } from "./use-daily-clock";
 import { isNightShiftDay } from "./today-day";
 
-export { dailyResultOf };
+export { dailyResultOf, streakHeading, streakWords };
 
 const MARK_LABEL: Record<DailyMark, string> = { hit: "You out-hit them", hurt: "They out-hit you", even: "Even round", ko: "Knockout", down: "You went down" };
 
@@ -135,6 +135,24 @@ export function WeeklyReviewLink() {
   </a>;
 }
 
+/** A running streak as a brass chip ("Day 4 streak, keep it alive"); nothing before the first filed day. */
+export function StreakChip({ text }: { text: string | null }) {
+  return text ? <span className="daily-streak-chip">{text}</span> : null;
+}
+
+/**
+ * The Daily Bout desk's fight bar: today's result, the one fight button and the streak at stake, pinned above the thumb
+ * bar on phones (`.pf-pinned-cta`) so the action is in reach however far the poster scrolls.
+ */
+function DailyFight({ bout, result, streak }: { bout: ReturnType<typeof todaysBout>; result: DailyResult | undefined; streak: ReturnType<typeof streaks> }) {
+  const { stake } = streakWords(streak, Boolean(result));
+  return <div className="daily-hero-fight pf-pinned-cta">
+    {result && <p className="daily-bout-status">{result.won ? "Won" : "Lost"} today's official bout in {result.rounds} {result.rounds === 1 ? "round" : "rounds"} <AssistedStamp result={result} /></p>}
+    <button type="button" className="bout-fight" onClick={() => launchDailyBout(bout, Boolean(result))}>{dailyBoutAction(bout, Boolean(result))} <span aria-hidden="true">→</span></button>
+    {stake && <p className="daily-stake">{stake}</p>}
+  </div>;
+}
+
 /** The Daily Bout's attendance record: the streak facts and the last 14 days (the Daily Bout page and Today share it). */
 export function AttendanceRecord({ record, today }: { record: DailyRecord; today: number }) {
   const streak = streaks(record, today);
@@ -142,7 +160,7 @@ export function AttendanceRecord({ record, today }: { record: DailyRecord; today
   const [selected, setSelected] = useState<number | null>(null);
   const filing = selected === null || !history.includes(selected) ? undefined : record.results[selected];
   return <>
-    <dl className="daily-receipt-facts"><div><dt>Win streak</dt><dd>{streak.wins}</dd></div><div><dt>Bouts filed</dt><dd>{streak.total}</dd></div><div><dt>Wins</dt><dd>{streak.totalWins}</dd></div></dl>
+    {streak.total > 0 && <dl className="daily-receipt-facts"><div><dt>Win streak</dt><dd>{streak.wins}</dd></div><div><dt>Bouts filed</dt><dd>{streak.total}</dd></div><div><dt>Wins</dt><dd>{streak.totalWins}</dd></div></dl>}
     <ol className="daily-calendar" aria-label="The last 14 days">
       {history.map((day) => {
         const entry = record.results[day];
@@ -185,10 +203,9 @@ export default function DailyBoutPage() {
         <div className="daily-hero-card"><ChallengeCardFace catalogId={bout.card.catalogId} /></div>
         <ChallengeBrief challenge={bout} heading="h2" />
       </div>
+      <DailyFight bout={bout} result={result} streak={streak} />
       <div className="daily-hero-actions">
-        {result && <p className="daily-bout-status">{result.won ? "Won" : "Lost"} today's official bout in {result.rounds} {result.rounds === 1 ? "round" : "rounds"} <AssistedStamp result={result} /></p>}
-        <button type="button" className="bout-fight" onClick={() => launchDailyBout(bout, Boolean(result))}>{dailyBoutAction(bout, Boolean(result))} <span aria-hidden="true">→</span></button>
-        <span className="daily-countdown">Resets at local midnight · {untilNextBout(now)} left</span>
+        <span className="daily-countdown">Resets at local midnight · {untilNextBout(now)} left <StreakChip text={streakWords(streak, Boolean(result)).chip} /></span>
         {isNightShiftDay(new Date(now)) && <a className="button ghost" href={serializeRoute({ page: "campaigns", story: { view: "night-shift" } })}>Weekend Night Shift</a>}
         <details className="daily-hero-details">
           <summary>Bout briefing</summary>
@@ -210,7 +227,7 @@ export default function DailyBoutPage() {
 
       <section className="daily-panel" aria-labelledby="daily-streak-title">
         <span className="eyebrow">Attendance record</span>
-        <h2 id="daily-streak-title">{streak.played}-day streak</h2>
+        <h2 id="daily-streak-title">{streakHeading(streak)}</h2>
         <AttendanceRecord record={record} today={today} />
       </section>
     </div>

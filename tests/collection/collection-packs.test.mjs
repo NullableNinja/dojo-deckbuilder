@@ -283,12 +283,14 @@ test("the transfer code round-trips claimed series and receipts; an older record
   const parsed = await parseCode(await exportCode(state));
   assert.deepEqual(parsed.claimedSeries, state.claimedSeries);
   assert.deepEqual(parsed.purchases, state.purchases);
-  const older = normalizeState({ schema: 1, profileId: "old", merit: 300, opened: [], wallet: { [TICKET]: 2 } });
+  const older = normalizeState({ schema: 1, profileId: "old", merit: 300, curveRevision: 1, opened: [], wallet: { [TICKET]: 2 } });
   assert.deepEqual(older.claimedSeries, []);
   assert.deepEqual(older.purchases, []);
-  // An older record is also on the older level curve: it moves once to the same place on today's track, never lower.
+  assert.equal(older.curveRevision, 1, "the record is on the older level curve");
+  // It moves once to today's track: never lower, and never with more lifetime Merit than it had.
   const settled = economy.settle(older).state;
-  assert.ok(settled.merit >= 300, "an older record never loses Merit");
+  assert.equal(settled.merit + (settled.meritOnly ?? 0), 300, "an older record neither loses nor gains Merit");
+  assert.ok(economy.levelOf(settled) >= 2, "the level it held on the older curve is kept");
   assert.equal(settled.curveRevision, packs.levelTrack.curveRevision);
 });
 

@@ -22,12 +22,12 @@ export const ids = (cards: EngineCard[]) => cards.map((card) => card.id ?? card.
 export const findCardName = (game: EngineGame, catalogId: string) => sessionCardName(game as unknown as CardNameSource, catalogId);
 
 /** The central status cue. Any physical movement belongs to the affected fighter's prop. */
-export function statusMomentVfx(status: StatusVfx): Omit<Vfx, "id"> {
+function statusMomentVfx(status: StatusVfx): Omit<Vfx, "id"> {
   return { cue: status.cue, cueScale: status.cueScale, tone: status.tone, announcement: status.announcement, accent: status.accent };
 }
 
 /** Where and how hard the latest Attack landed, for the marks on the defender's portrait. */
-export function impactOf(attack: { [key: string]: unknown }, side: "human" | "computer", ko: boolean): Impact {
+function impactOf(attack: { [key: string]: unknown }, side: "human" | "computer", ko: boolean): Impact {
   return { side, zone: typeof attack.zone === "string" ? attack.zone : null, damage: Math.max(0, Number(attack.damage) || 0), ko, reversal: Boolean(attack.reversal) };
 }
 

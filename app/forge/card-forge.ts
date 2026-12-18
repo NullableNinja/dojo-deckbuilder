@@ -162,9 +162,11 @@ export function encodeDesign(design: ForgeDesign) {
   const { picture: _picture, ...rest } = cleanDesign(design);
   return `f2.${toBase64Url(JSON.stringify(rest))}`;
 }
+/** The longest design code read: far past any real design, short enough that a pasted blob is refused unread. */
+export const DESIGN_CODE_LIMIT = 20_000;
 /** A design from a code; old f1 codes (free rules text) still open, as a plain card with their name and art. */
 export function decodeDesign(code: string): ForgeDesign | null {
-  if (!/^f[12]\./.test(code)) return null;
+  if (code.length > DESIGN_CODE_LIMIT || !/^f[12]\./.test(code)) return null;
   try {
     const raw = JSON.parse(fromBase64Url(code.slice(3)));
     return raw && typeof raw === "object" && !Array.isArray(raw) ? cleanDesign(raw) : null;

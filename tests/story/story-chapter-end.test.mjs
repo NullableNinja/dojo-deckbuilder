@@ -11,7 +11,7 @@ import { autoAction, simBout } from "../../engine/story/sim.mjs";
 const { SagaChapterPlay } = await import("../../app/story/story-play.tsx");
 const ENV = demoEnv();
 /** Two seeded runs of the demo package whose last action is the final bout's result: one won, one lost. */
-const RUNS = [{ arcId: "arc-bento", chapterId: "bento-1", seed: 1, ends: "won" }, { arcId: "arc-bento", chapterId: "bento-2", seed: 4, ends: "lost" }];
+const RUNS = [{ arcId: "arc-bento", chapterId: "bento-1", seed: 1, ends: "won" }, { arcId: "arc-006", chapterId: "ch-006-1", seed: 15, ends: "lost" }];
 
 /** The chapter played to its end, with its last action (the final bout's result) kept apart. */
 function playedToTheEnd(run) {

@@ -12,7 +12,7 @@ import { gainXp, levelUpChoice } from "../../engine/story/growth.mjs";
 import { demoEnv, testEnv, testRaw } from "../helpers/story-fixtures.mjs";
 
 const DEMO = demoEnv();
-const PARRY_1 = { arcId: "arc-parry", chapterId: "parry-1" };
+const PARRY_1 = { arcId: "arc-parry", chapterId: "parry-1", carry: { seenScenes: ["parry-1.open"] } }; // on the board: the cold open already seen
 const TEST = testEnv();
 const fresh = (seed = 7, env = TEST) => createChapterRun(env, { arcId: "arc-test", chapterId: "c1", seed });
 

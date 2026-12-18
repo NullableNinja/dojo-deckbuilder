@@ -1,22 +1,19 @@
 {
   "id": "arc-033",
-  "title": "Some Guy Saves the Day (Against His Better Judgment)",
+  "title": "Some Guy Saves the Day",
   "protagonistId": "DDB-CHR-CORE-033",
   "protagonistTags": [
     "shift"
   ],
   "act": "I",
   "cover": "covers/arc-033",
-  "tease": "A man named Steve has been billed for being an expert. So, this morning, has our new recruit.",
+  "tease": "Steve would like to return a black belt.",
   "opensAfter": {
     "arcComplete": "arc-006"
   },
   "introducedIn": null,
   "chapters": [
-    "ch-033-1",
-    "ch-033-2",
-    "ch-033-3",
-    "ch-033-4"
+    "ch-033-1"
   ],
   "next": [],
   "keepsake": {
@@ -32,5 +29,6 @@
       }
     ]
   },
-  "path": "key"
+  "path": "key",
+  "format": "case"
 }

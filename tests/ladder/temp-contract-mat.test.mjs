@@ -13,6 +13,8 @@ import { autoController } from "../../engine/seat-control.mjs";
 import { boutLaunch, draftPick, fileFinishedBout, readTempContracts, saveContract, signContract, contractStatus, TEMP_TABLE, tempData } from "../../app/ladder/hiring/temp-contract-store.ts";
 
 import { setSaveBackend } from "../../app/platform/save-store.ts";
+import { careerStore, matchIdFor } from "../../app/career/career.ts";
+import { matchReceipt } from "../../app/career/career-match.ts";
 
 // The browser's storage, in memory: the contract's record and the mat's finished-bout note live here.
 const memory = () => { const data = new Map(); return { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, String(value)), removeItem: (key) => data.delete(key), key: (index) => [...data.keys()][index] ?? null, get length() { return data.size; } }; };
@@ -26,6 +28,13 @@ function draftedContract() {
   while (contractStatus(contract) === "drafting") contract = draftPick(contract, tempData(), contract.draft.offer[0]);
   saveContract(contract);
   return contract;
+}
+
+/** What the mat files when a bout ends: the career's receipt (the one reward door) and the note naming that match. */
+function fileOnMat(session) {
+  const receipt = matchReceipt(session);
+  if (receipt) careerStore.fileResult(receipt);
+  noteFinishedBout({ ...finishedBoutOf(session.setup.event, session.game, 0), matchId: matchIdFor(session.setup) });
 }
 
 /** The mat's session for a queued launch, the way the play page builds it. */
@@ -51,7 +60,7 @@ test("a bout on the real mat: drafted decks in both seats, played out on Auto, f
   for (const id of launch.position.seats[1].deck) assert.ok(theirs.includes(id), `${id} was shuffled into their deck`);
   session.runToEnd();
   assert.notEqual(session.game.winner, null);
-  noteFinishedBout(finishedBoutOf(session.setup.event, session.game, 0));
+  fileOnMat(session);
   const filed = fileFinishedBout();
   assert.equal(filed.contract.bouts.length, 1);
   assert.equal(filed.contract.bouts[0].won, session.game.winner === 0);
@@ -100,4 +109,40 @@ test("with storage refused, the contract is held for the visit: the trip to the 
   // Storage works again: the next write lands and the held copy is dropped.
   saveContract(null);
   assert.equal(readTempContracts().contract, null);
+});
+
+test("a bout started over and then won is hired and paid once, under its reshuffled match", () => {
+  saveContract(null);
+  const contract = draftedContract();
+  const launch = boutLaunch(contract);
+  const first = sessionFor(launch, [autoController("balanced"), autoController("balanced")]);
+  first.stepBots(20);
+  let won = null;
+  for (let restarts = 1; restarts < 40 && !won; restarts += 1) {
+    const again = first.startOver(restarts);
+    again.runToEnd();
+    if (again.game.winner === 0) won = again;
+  }
+  assert.ok(won, "some reshuffle is won");
+  assert.notEqual(won.setup.seed, launch.seed);
+  fileOnMat(won);
+  const hireId = `temp-contract:${contract.id}:0`;
+  const filed = fileFinishedBout();
+  assert.equal(filed.contract.bouts.length, 1);
+  assert.equal(filed.contract.bouts[0].won, true);
+  const paid = () => careerStore.get().state.receipts.filter((entry) => entry.matchId === hireId).length;
+  assert.equal(paid(), 1, "the hire is paid");
+  fileFinishedBout();
+  assert.equal(paid(), 1, "and only once");
+});
+
+test("a win the career never filed leaves the contract where it is", () => {
+  saveContract(null);
+  const contract = draftedContract();
+  const session = sessionFor(boutLaunch(contract), [autoController("balanced"), autoController("balanced")]);
+  session.runToEnd();
+  noteFinishedBout({ ...finishedBoutOf(session.setup.event, session.game, 0), winner: 0, matchId: matchIdFor(session.setup) });
+  if (!careerStore.get().state.receipts.some((entry) => entry.matchId === matchIdFor(session.setup) && entry.result === "win")) {
+    assert.equal(fileFinishedBout().contract.bouts.length, 0);
+  }
 });

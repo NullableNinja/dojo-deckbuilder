@@ -20,7 +20,7 @@
         "x": 40.37,
         "y": 17.734
       },
-      "label": "paired serving ladles",
+      "label": "classified recipe box",
       "labelX": 50.556,
       "labelY": 27.005,
       "x": 50.556,
@@ -37,129 +37,6 @@
       "labelX": 32.778,
       "labelY": 74.505,
       "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "bento-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 44.722,
-        "y": 16.849
-      },
-      "label": "supervised hot line",
-      "labelX": 56.481,
-      "labelY": 27.891,
-      "x": 56.481,
-      "y": 22.708
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 45.443
-      },
-      "label": "sponsor envelope",
-      "labelX": 65.37,
-      "labelY": 54.714,
-      "x": 65.37,
-      "y": 50.417
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "dumpling heat station",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "bento-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 50.648,
-        "y": 56.432
-      },
-      "label": "dated recipe box",
-      "labelX": 62.407,
-      "labelY": 67.474,
-      "x": 62.407,
-      "y": 62.292
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 58.148,
-        "y": 13.776
-      },
-      "label": "donation jar",
-      "labelX": 68.333,
-      "labelY": 23.047,
-      "x": 68.333,
-      "y": 18.75
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 46.296,
-        "y": 71.172
-      },
-      "label": "shared serving counter",
-      "labelX": 56.481,
-      "labelY": 80.443,
-      "x": 56.481,
-      "y": 76.146
-    }
-  ],
-  "bento-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 44.722,
-        "y": 42.578
-      },
-      "label": "three prep stations",
-      "labelX": 56.481,
-      "labelY": 53.62,
-      "x": 56.481,
-      "y": 48.438
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 19.714
-      },
-      "label": "framed free receipt",
-      "labelX": 32.778,
-      "labelY": 28.984,
-      "x": 32.778,
-      "y": 24.688
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 37.407,
-        "y": 65.234
-      },
-      "label": "reopened canteen hatch",
-      "labelX": 47.593,
-      "labelY": 74.505,
-      "x": 47.593,
       "y": 70.208
     }
   ],
@@ -663,7 +540,7 @@
         "x": 47.685,
         "y": 16.849
       },
-      "label": "tagged sentry base",
+      "label": "clipped complaint binder",
       "labelX": 59.444,
       "labelY": 27.891,
       "x": 59.444,
@@ -676,134 +553,11 @@
         "x": 55.185,
         "y": 45.443
       },
-      "label": "clipped complaint binder",
+      "label": "tagged sentry base",
       "labelX": 65.37,
       "labelY": 54.714,
       "x": 65.37,
       "y": 50.417
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "witness registration mat",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-005-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 47.685,
-        "y": 52.474
-      },
-      "label": "dispute checkbox form",
-      "labelX": 59.444,
-      "labelY": 63.516,
-      "x": 59.444,
-      "y": 58.333
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 31.481,
-        "y": 21.693
-      },
-      "label": "fee schedule pages",
-      "labelX": 41.667,
-      "labelY": 30.964,
-      "x": 41.667,
-      "y": 26.667
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 49.259,
-        "y": 65.234
-      },
-      "label": "Sensei's tea mug",
-      "labelX": 59.444,
-      "labelY": 74.505,
-      "x": 59.444,
-      "y": 70.208
-    }
-  ],
-  "ch-005-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 44.722,
-        "y": 38.62
-      },
-      "label": "paired stamped complaints",
-      "labelX": 56.481,
-      "labelY": 49.661,
-      "x": 56.481,
-      "y": 44.479
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 19.63,
-        "y": 21.693
-      },
-      "label": "undated booking slip",
-      "labelX": 29.815,
-      "labelY": 30.964,
-      "x": 29.815,
-      "y": 26.667
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 43.333,
-        "y": 71.172
-      },
-      "label": "recording secretary chair",
-      "labelX": 53.519,
-      "labelY": 80.443,
-      "x": 53.519,
-      "y": 76.146
-    }
-  ],
-  "ch-005-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 47.685,
-        "y": 44.557
-      },
-      "label": "open complaint box",
-      "labelX": 59.444,
-      "labelY": 55.599,
-      "x": 59.444,
-      "y": 50.417
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 27.63
-      },
-      "label": "Night Book docket",
-      "labelX": 65.37,
-      "labelY": 36.901,
-      "x": 65.37,
-      "y": 32.604
     },
     {
       "bounds": {
@@ -824,51 +578,10 @@
       "bounds": {
         "height": 11.719,
         "width": 23.519,
-        "x": 47.685,
-        "y": 18.828
-      },
-      "label": "impounded coupon book",
-      "labelX": 59.444,
-      "labelY": 29.87,
-      "x": 59.444,
-      "y": 24.688
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 58.148,
-        "y": 45.443
-      },
-      "label": "four-cent receipt sleeve",
-      "labelX": 68.333,
-      "labelY": 54.714,
-      "x": 68.333,
-      "y": 50.417
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "renewal demonstration mat",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-006-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
         "x": 44.722,
         "y": 52.474
       },
-      "label": "spare granola bar",
+      "label": "PRICELESS receipt sleeve",
       "labelX": 56.481,
       "labelY": 63.516,
       "x": 56.481,
@@ -881,7 +594,7 @@
         "x": 19.63,
         "y": 19.714
       },
-      "label": "black-belt coffee voucher",
+      "label": "locked refund drawer",
       "labelX": 29.815,
       "labelY": 28.984,
       "x": 29.815,
@@ -894,93 +607,11 @@
         "x": 55.185,
         "y": 65.234
       },
-      "label": "friendly spar corner",
+      "label": "clearance counter",
       "labelX": 65.37,
       "labelY": 74.505,
       "x": 65.37,
       "y": 70.208
-    }
-  ],
-  "ch-006-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 44.557
-      },
-      "label": "four-cent original",
-      "labelX": 50.556,
-      "labelY": 55.599,
-      "x": 50.556,
-      "y": 50.417
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 19.714
-      },
-      "label": "navy yarn strand",
-      "labelX": 65.37,
-      "labelY": 28.984,
-      "x": 65.37,
-      "y": 24.688
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "Department filing tray",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-006-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 21.019,
-        "y": 54.453
-      },
-      "label": "returned receipt halves",
-      "labelX": 32.778,
-      "labelY": 65.495,
-      "x": 32.778,
-      "y": 60.312
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 58.148,
-        "y": 27.63
-      },
-      "label": "free biscuit plate",
-      "labelX": 68.333,
-      "labelY": 36.901,
-      "x": 68.333,
-      "y": 32.604
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 67.214
-      },
-      "label": "sealed envelope drawer",
-      "labelX": 32.778,
-      "labelY": 76.484,
-      "x": 32.778,
-      "y": 72.188
     }
   ],
   "ch-007-1": [
@@ -5088,92 +4719,10 @@
       "bounds": {
         "height": 11.719,
         "width": 23.519,
-        "x": 50.648,
-        "y": 46.536
-      },
-      "label": "coffee voucher printout",
-      "labelX": 62.407,
-      "labelY": 57.578,
-      "x": 62.407,
-      "y": 52.396
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 27.63
-      },
-      "label": "die showing two",
-      "labelX": 65.37,
-      "labelY": 36.901,
-      "x": 65.37,
-      "y": 32.604
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "practice recording floor",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-033-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 41.759,
-        "y": 52.474
-      },
-      "label": "unrolled membership voucher",
-      "labelX": 53.519,
-      "labelY": 63.516,
-      "x": 53.519,
-      "y": 58.333
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 19.63,
-        "y": 19.714
-      },
-      "label": "cooling coffee cup",
-      "labelX": 29.815,
-      "labelY": 28.984,
-      "x": 29.815,
-      "y": 24.688
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 65.234
-      },
-      "label": "referral corkboard",
-      "labelX": 65.37,
-      "labelY": 74.505,
-      "x": 65.37,
-      "y": 70.208
-    }
-  ],
-  "ch-033-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
         "x": 38.796,
         "y": 68.307
       },
-      "label": "folded black belt",
+      "label": "vending machine",
       "labelX": 50.556,
       "labelY": 79.349,
       "x": 50.556,
@@ -5186,7 +4735,7 @@
         "x": 52.222,
         "y": 35.547
       },
-      "label": "unopened teaching offer",
+      "label": "folded black belt",
       "labelX": 62.407,
       "labelY": 44.818,
       "x": 62.407,
@@ -5199,52 +4748,11 @@
         "x": 28.519,
         "y": 37.526
       },
-      "label": "beginner demonstration mat",
+      "label": "beginner practice mat",
       "labelX": 38.704,
       "labelY": 46.797,
       "x": 38.704,
       "y": 42.5
-    }
-  ],
-  "ch-033-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 21.019,
-        "y": 54.453
-      },
-      "label": "thank-you card",
-      "labelX": 32.778,
-      "labelY": 65.495,
-      "x": 32.778,
-      "y": 60.312
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 58.148,
-        "y": 27.63
-      },
-      "label": "empty coffee cup",
-      "labelX": 68.333,
-      "labelY": 36.901,
-      "x": 68.333,
-      "y": 32.604
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 67.214
-      },
-      "label": "exit-side snack table",
-      "labelX": 32.778,
-      "labelY": 76.484,
-      "x": 32.778,
-      "y": 72.188
     }
   ],
   "ch-034-1": [
@@ -6762,129 +6270,6 @@
       "labelY": 74.505,
       "x": 32.778,
       "y": 70.208
-    }
-  ],
-  "parry-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 47.685,
-        "y": 54.453
-      },
-      "label": "payment terminal casing",
-      "labelX": 59.444,
-      "labelY": 65.495,
-      "x": 59.444,
-      "y": 60.312
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 52.222,
-        "y": 15.755
-      },
-      "label": "invoice archive",
-      "labelX": 62.407,
-      "labelY": 25.026,
-      "x": 62.407,
-      "y": 20.729
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 67.214
-      },
-      "label": "canteen serving hatch",
-      "labelX": 65.37,
-      "labelY": 76.484,
-      "x": 65.37,
-      "y": 72.188
-    }
-  ],
-  "parry-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 18.056,
-        "y": 42.578
-      },
-      "label": "closed first-aid kit",
-      "labelX": 29.815,
-      "labelY": 53.62,
-      "x": 29.815,
-      "y": 48.438
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 52.222,
-        "y": 23.672
-      },
-      "label": "renewal letter",
-      "labelX": 62.407,
-      "labelY": 32.943,
-      "x": 62.407,
-      "y": 28.646
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "unassisted practice mat",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "parry-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 68.307
-      },
-      "label": "extra dinner chair",
-      "labelX": 50.556,
-      "labelY": 79.349,
-      "x": 50.556,
-      "y": 74.167
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 58.148,
-        "y": 17.734
-      },
-      "label": "handwritten recipe card",
-      "labelX": 68.333,
-      "labelY": 27.005,
-      "x": 68.333,
-      "y": 22.708
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 40.37,
-        "y": 37.526
-      },
-      "label": "front-desk telephone",
-      "labelX": 50.556,
-      "labelY": 46.797,
-      "x": 50.556,
-      "y": 42.5
     }
   ]
 }

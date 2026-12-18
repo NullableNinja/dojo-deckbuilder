@@ -42,12 +42,32 @@ export type RulesStepProps = {
   onRules: () => void;
   /** The Free-for-All's opponent count; null for the other formats. */
   opponents: { value: number; onChange: (count: number) => void } | null;
-  launchLabel: string;
+  startLabel: string;
   launchDisabled: boolean;
   onLaunch: () => void;
 };
 
-export function RulesStep({ mode, sessionMode, edition, fighterId, format: selectedMode, about, settings, onSettings, onReset, onRules, opponents, launchLabel, launchDisabled, onLaunch }: RulesStepProps) {
+/** The Table tab: the table switches, the Forge Five and upgrades rows, and the per-device play settings. */
+function TableRulesPanel({ settings, onSettings, edition, sessionMode, fighterId }: Pick<RulesStepProps, "settings" | "onSettings" | "edition" | "sessionMode" | "fighterId">) {
+  return <>
+          <h3 className="play-panel-title">Table rules</h3>
+          <div className="play-switch-list">
+            <Switch label="Tempo" description={tableDescription("tempo")} checked={settings.tempo} onChange={(value) => onSettings({ ...settings, tempo: value })} />
+            <Switch label="Locations" description={tableDescription("locations")} checked={settings.locations} onChange={(value) => onSettings({ ...settings, locations: value })} />
+            <Switch label="Balanced opening Market" description={tableDescription("balancedMarket")} checked={settings.balancedMarket} onChange={(value) => onSettings({ ...settings, balancedMarket: value })} />
+          </div>
+          <ForgeFiveRow edition={edition} mode={sessionMode} />
+          <UpgradesRow fighterId={fighterId} edition={edition} />
+          <section className="play-device-rules" aria-labelledby="play-device-rules-title">
+            <h3 id="play-device-rules-title" className="play-panel-title">On this device</h3>
+            <div className="play-switch-list"><Switch label="Decision Coach" description="Explains each phase and suggests a sensible move while you learn." checked={settings.guided} onChange={(value) => onSettings({ ...settings, guided: value })} /></div>
+          <Segmented label="Combat motion" value={settings.motion} onChange={(value) => onSettings({ ...settings, motion: value as MotionMode })} options={[{ id: "full", label: "Full impact", hint: "Screen shake, impact words and card motion." }, { id: "reduced", label: "Reduced", hint: "Short cues without shake or travel." }, { id: "off", label: "Off", hint: "No combat animation at all." }]} />
+            <button type="button" className="text-link" onClick={() => navigate({ page: "settings", tab: "play" })}>More play settings →</button>
+          </section>
+        </>;
+}
+
+export function RulesStep({ mode, sessionMode, edition, fighterId, format: selectedMode, about, settings, onSettings, onReset, onRules, opponents, startLabel, launchDisabled, onLaunch }: RulesStepProps) {
   const bossMode = mode === "boss-blitz";
   const summary = useCareerSummary();
   const difficultyOptions = (Object.entries(DIFFICULTIES) as [Difficulty, (typeof DIFFICULTIES)[Difficulty]][]).map(([id, option]) => {
@@ -67,22 +87,7 @@ export function RulesStep({ mode, sessionMode, edition, fighterId, format: selec
           <h3 className="play-panel-title">Who sits across the mat</h3>
           <ChoiceCards label="Opponent difficulty" value={settings.difficulty} onChange={(value) => onSettings({ ...settings, difficulty: value as Difficulty })} options={difficultyOptions} />
         </> }] : []),
-        { id: "table", label: "Table", content: <>
-          <h3 className="play-panel-title">Table rules</h3>
-          <div className="play-switch-list">
-            <Switch label="Tempo" description={tableDescription("tempo")} checked={settings.tempo} onChange={(value) => onSettings({ ...settings, tempo: value })} />
-            <Switch label="Locations" description={tableDescription("locations")} checked={settings.locations} onChange={(value) => onSettings({ ...settings, locations: value })} />
-            <Switch label="Balanced opening Market" description={tableDescription("balancedMarket")} checked={settings.balancedMarket} onChange={(value) => onSettings({ ...settings, balancedMarket: value })} />
-          </div>
-          <ForgeFiveRow edition={edition} mode={sessionMode} />
-          <UpgradesRow fighterId={fighterId} edition={edition} />
-          <section className="play-device-rules" aria-labelledby="play-device-rules-title">
-            <h3 id="play-device-rules-title" className="play-panel-title">On this device</h3>
-            <div className="play-switch-list"><Switch label="Decision Coach" description="Explains each phase and suggests a sensible move while you learn." checked={settings.guided} onChange={(value) => onSettings({ ...settings, guided: value })} /></div>
-          <Segmented label="Combat motion" value={settings.motion} onChange={(value) => onSettings({ ...settings, motion: value as MotionMode })} options={[{ id: "full", label: "Full impact", hint: "Screen shake, impact words and card motion." }, { id: "reduced", label: "Reduced", hint: "Short cues without shake or travel." }, { id: "off", label: "Off", hint: "No combat animation at all." }]} />
-            <button type="button" className="text-link" onClick={() => navigate({ page: "settings", tab: "play" })}>More play settings →</button>
-          </section>
-        </> },
+        { id: "table", label: "Table", content: <TableRulesPanel settings={settings} onSettings={onSettings} edition={edition} sessionMode={sessionMode} fighterId={fighterId} /> },
         { id: "house", label: "House rules", badge: activeHouseRuleIds.length, content: <>
           <h3 className="play-panel-title">Optional house rules</h3>
           <p className="play-field-hint">Only variants the engine can enforce for every fighter appear here. Each one in full, in the Field Manual: <Term id="durability">Durability</Term>, <Term id="care-package">Care Package</Term> or <button type="button" className="text-link" onClick={() => navigate({ page: "manual", tab: "house" })}>every house rule</button>.</p>
@@ -105,7 +110,7 @@ export function RulesStep({ mode, sessionMode, edition, fighterId, format: selec
         <SetupPayroll mode={mode} difficulty={settings.difficulty} />
         <button type="button" className="button ghost" onClick={onReset}>Reset match rules</button>
         <small className="play-field-hint">Resets opponent difficulty, table rules, and house rules.</small>
-        <button type="button" className="button primary field-test-launch play-launch" disabled={launchDisabled} onClick={onLaunch}>{launchLabel} <span aria-hidden="true">→</span></button>
+        <button type="button" className="button primary field-test-launch play-launch" disabled={launchDisabled} onClick={onLaunch}>{startLabel} <span aria-hidden="true">→</span></button>
       </aside>
     </div>
   </>;
