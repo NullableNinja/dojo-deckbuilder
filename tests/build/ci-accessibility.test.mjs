@@ -37,10 +37,10 @@ test("the Pages deploy waits for the accessibility check", () => {
   assert.ok(needs.includes("verify") && needs.includes("accessibility"), `deploy needs: ${needs.join(", ")}`);
 });
 
-test("the probe runs at the house sizes on request, and CI keeps its two default sizes", () => {
+test("CI runs the probe at the smallest and widest house sizes (360 and 1440), and others on request", () => {
   const probe = read("scripts/probes/a11y-axe.mjs");
   for (const [key, width] of [["phone-360", 360], ["desktop-1440", 1440], ["tablet", 820]]) assert.match(probe, new RegExp(`"?${key}"?: \\{ viewport: \\{ width: ${width},`));
-  assert.match(probe, /const DEFAULT_SIZES = \["phone", "desktop"\];/);
+  assert.match(probe, /const DEFAULT_SIZES = \["phone-360", "desktop-1440"\];/);
   assert.match(probe, /--sizes/);
   assert.doesNotMatch(job("accessibility"), /--sizes/, "CI runs the default sizes");
 });
