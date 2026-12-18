@@ -136,7 +136,7 @@ test("on a landscape phone phase, Composure, the wind-up and parts are one tap a
   assert.match(landscape, /\.boss-v3-more\.is-landscape-only \{ display: block; \}/, "which is there even with no other lines");
   const strip = read("app/mat/boss-v3-strip.tsx");
   assert.match(strip, /<div className="boss-v3-landscape-extras">\n\s*<p className="boss-v3-eyebrow">Phase [^\n]+\n\s*<Pips composure=\{header\.composure\} \/>\n\s*\{header\.windup && <WindupMeter windup=\{header\.windup\} \/>\}/);
-  assert.match(css, /^\.boss-v2-aim button\[aria-checked="true"\] \{ color: var\(--pf-on-blue\); \}$/m, "unlayered and unscoped, so revision 2 phones read it too");
+  assert.match(css, /^\.boss-v2-aim button\[aria-checked="true"\] \{ color: var\(--pf-on-blue-fill\); \}$/m, "unlayered and unscoped, so revision 2 phones read it too");
   const telegraph = read("app/mat/boss-telegraph.tsx");
   assert.match(telegraph, /if \(isBossV3Fight\(game\)\) return <><BossV3Announcer game=\{game\} \/>/, "the live region stays mounted between stages");
   assert.match(strip, /const \[said, setSaid\] = useState\(""\);/, "and starts empty, so the first plan is heard");

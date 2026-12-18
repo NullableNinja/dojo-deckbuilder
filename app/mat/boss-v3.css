@@ -97,5 +97,6 @@
 }
 
 /* Unlayered on purpose: the mat's own unlayered button styles (`.phone-mat button { color: inherit }`) would otherwise win
-   over any layered rule and leave the selected aim in ink on ink blue, in revision 2 fights as well as revision 3. */
-.boss-v2-aim button[aria-checked="true"] { color: var(--pf-on-blue); }
+   over any layered rule and leave the selected aim in ink on ink blue, in revision 2 fights as well as revision 3. The ink
+   is the fill's own partner, --pf-on-blue-fill: --pf-on-blue is ink in dark (for the brighter --pf-blue), 2.3:1 here. */
+.boss-v2-aim button[aria-checked="true"] { color: var(--pf-on-blue-fill); }
