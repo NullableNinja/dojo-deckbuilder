@@ -17,28 +17,17 @@
         {
           "kind": "caption",
           "delivery": "night_book",
-          "text": "Entry. Wednesday. Mr. Carl came to the desk with a coupon book under one arm and a plastic sleeve on his belt. He asked for a dry square.",
+          "text": "Entry. Wednesday. Mr. Carl laid a blue coupon beside Steve's pink invoice. The same little box is ticked on both.",
           "id": "o1"
-        },
-        {
-          "kind": "action",
-          "text": "You clear one. Carl lays a blue coupon beside Steve's pink invoice. The same little box is ticked on both.",
-          "id": "o2"
         },
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-006",
-          "text": "I sold memberships for four cents to anyone who couldn't afford a lesson. One lesson, one stop, no renewal.",
+          "text": "I sold memberships for four cents to anyone who couldn't afford a lesson. I folded the price under. Now every copy renews itself.",
           "cue": {
             "visual": "reveal"
           },
           "id": "o3"
-        },
-        {
-          "kind": "line",
-          "speaker": "DDB-CHR-CORE-006",
-          "text": "I folded the price under, so nobody else had to see it. Now every copy renews itself. Look.",
-          "id": "o4"
         },
         {
           "kind": "caption",
@@ -47,29 +36,9 @@
           "id": "o5"
         },
         {
-          "kind": "action",
-          "text": "In the doorway, Sensei Ducktape puts his mug down very carefully on a shelf that isn't there. He catches it.",
-          "cue": {
-            "visual": "quiet"
-          },
-          "id": "o6"
-        },
-        {
-          "kind": "line",
-          "speaker": "DDB-CHR-CORE-030",
-          "text": "Every office has an administrator, Carl. The landlord's people, probably. Carry on.",
-          "id": "o7"
-        },
-        {
-          "kind": "line",
-          "speaker": "DDB-CHR-CORE-006",
-          "text": "The original is in here. It's the only paper that says what they actually agreed to. I'm not ready to take it out.",
-          "id": "o8"
-        },
-        {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-001",
-          "text": "Then don't, dear. Find me the pupils first. We'll know who they are before we ask the paper.",
+          "text": "The original's in your sleeve, Carl? Keep it there. Find me the pupils first. We'll know who they are before we ask the paper.",
           "id": "o9"
         },
         {
@@ -169,18 +138,6 @@
       ],
       "beats": [
         {
-          "kind": "caption",
-          "delivery": "night_book",
-          "text": "Mr. Carl asked me to hold the sleeve by its edge. I kept the opening facing him.",
-          "id": "p1"
-        },
-        {
-          "kind": "line",
-          "speaker": "DDB-CHR-CORE-006",
-          "text": "The first pupil paid me four cents out of their bus fare. I walked them to the stop. I can still tell you which pocket.",
-          "id": "p2"
-        },
-        {
           "kind": "action",
           "text": "Carl takes out the four-cent receipt himself. Your thumb, on the sleeve's back pocket, finds a smaller paper folded round a navy thread.",
           "cue": {
@@ -199,14 +156,6 @@
           "speaker": "DDB-CHR-CORE-006",
           "text": "You found that one, not me. I sold that jar. Best markdown I ever made. I never said who bought it, and I'm not starting tonight.",
           "id": "p5"
-        },
-        {
-          "kind": "action",
-          "text": "Parry holds out a hand. You wait. She puts it back in her apron without touching the thread.",
-          "cue": {
-            "visual": "quiet"
-          },
-          "id": "p6"
         },
         {
           "kind": "line",

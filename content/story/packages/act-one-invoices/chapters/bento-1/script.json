@@ -55,20 +55,8 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-001",
-          "text": "They bill Steve for rescues and your queue for lunch. Same office. Same paper.",
+          "text": "They bill Steve for rescues and your queue for lunch. You've fed people here for years, Bento. What did you keep?",
           "id": "m1"
-        },
-        {
-          "kind": "line",
-          "speaker": "DDB-CHR-CORE-023",
-          "text": "Then we need a date. Proof that lunch was free before anyone billed it.",
-          "id": "m2"
-        },
-        {
-          "kind": "line",
-          "speaker": "DDB-CHR-CORE-001",
-          "text": "You've fed people here for years, Bento. What did you keep?",
-          "id": "m3"
         },
         {
           "kind": "line",
@@ -100,16 +88,11 @@
       "beats": [
         {
           "kind": "action",
-          "text": "Bento opens the recipe box toward you. The oldest card has a crease from the apron he wore when the free lunches began.",
+          "text": "Bento opens the recipe box. The oldest card is potato salad, Parry's name on the back, dated a year before the first meal charge.",
           "cue": {
             "visual": "reveal"
           },
           "id": "p1"
-        },
-        {
-          "kind": "action",
-          "text": "The card is for potato salad. Parry's name is on the back. The date is a year before the first meal charge.",
-          "id": "p2"
         },
         {
           "kind": "action",

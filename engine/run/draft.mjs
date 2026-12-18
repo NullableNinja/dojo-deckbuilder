@@ -18,7 +18,7 @@ const OFFER_SALT = 0x0d4a;
  */
 
 /** The Hiring Round's shape: 8 picks of 1-of-3, until 3 hires or 2 warning slips. */
-export const DEFAULT_DRAFT_RULES = /* @__PURE__ */ Object.freeze({ picks: 8, offerSize: 3, winsNeeded: 3, strikesAllowed: 2 });
+const DEFAULT_DRAFT_RULES = /* @__PURE__ */ Object.freeze({ picks: 8, offerSize: 3, winsNeeded: 3, strikesAllowed: 2 });
 
 /** A pool filter for the cards a deck may hold at this table: the Market decks the definition names. */
 export function marketDraftFilter(definition, extra = {}) {

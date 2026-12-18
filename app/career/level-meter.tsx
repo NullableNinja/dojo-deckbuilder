@@ -22,8 +22,9 @@ export function milestoneLine(milestone: Milestone) {
 }
 
 /** `underHeading`: the meter sits under a "Clearance Level N" heading of its own, so it names where the bar leads instead.
- *  `simple` (the ID card; the owner, Dec 12: "a lot of words that I don't know need to be there"): one line, "265 / 450
- *  Merit to Level 3", the bar, and the next reward. What counts as Merit only is in the Merit term slip (tap "Merit"). */
+ *  `simple` (the ID card; the owner, Dec 12: "a lot of words that I don't know need to be there"): one line, "115 / 300
+ *  Merit to Level 3", the bar, and the next reward. Every label counts the Merit inside the level, as the bar fills
+ *  (design study W1-17), and past the last level it leads to the next bonus, never "Level 31". What counts as Merit only is in the Merit term slip (tap "Merit"). */
 export function LevelMeter({ state, compact = false, underHeading = false, simple = false, meritHelp = "inline" }: { state: CareerState; compact?: boolean; underHeading?: boolean; simple?: boolean; meritHelp?: "inline" | "row" }) {
   const progress = economy.progressOf(state);
   const next = economy.upcomingMilestones(state, 1)[0] ?? null;
@@ -36,7 +37,7 @@ export function LevelMeter({ state, compact = false, underHeading = false, simpl
   const shortGoal = clearanceGoalLabel(progress, true);
   if (simple) return <div className="level-meter is-compact is-simple">
     <div className="level-meter-head">{progress.next !== null
-      ? <span>{Math.max(state.merit, progress.floor).toLocaleString()} / {progress.next.toLocaleString()} <Term id="merit">Merit</Term> to {shortGoal}</span>
+      ? <span>{progress.into.toLocaleString()} / {progress.span.toLocaleString()} <Term id="merit">Merit</Term> to {shortGoal}</span>
       : <span>{state.merit.toLocaleString()} <Term id="merit">Merit</Term> · top of the track</span>}</div>
     {progress.next !== null && <div className="level-meter-bar" role="progressbar" aria-label={`Merit toward ${goal}`} aria-valuemin={0} aria-valuemax={progress.span || 1} aria-valuenow={Math.min(progress.into, progress.span || 1)} aria-valuetext={`${Math.round(pct)} per cent of the way to ${shortGoal}`}>
       <i className="level-meter-fill" style={{ width: `${pct}%` }} />
@@ -48,7 +49,7 @@ export function LevelMeter({ state, compact = false, underHeading = false, simpl
   return <div className={`level-meter${compact ? " is-compact" : ""}`}>
     <div className="level-meter-head">
       <b>{underHeading && !progress.maxed ? `Toward Level ${progress.level + 1}` : `Clearance Level ${progress.level}`}</b>
-      {progress.next !== null && <span>{Math.max(state.merit, progress.floor).toLocaleString()} / {progress.next.toLocaleString()} {meritHelp === "row" ? "Merit" : <Term id="merit">Merit</Term>} toward {progress.maxed ? shortGoal : "level"}</span>}
+      {progress.next !== null && <span>{progress.into.toLocaleString()} / {progress.span.toLocaleString()} {meritHelp === "row" ? "Merit" : <Term id="merit">Merit</Term>} to {shortGoal}</span>}
     </div>
     <div className="level-meter-bar" role="progressbar" aria-label={`Merit toward ${goal}`} aria-valuemin={0} aria-valuemax={progress.span || 1} aria-valuenow={Math.min(progress.into, progress.span || 1)} aria-valuetext={`${Math.round(pct)} per cent of the way to ${shortGoal}`}>
       <i className="level-meter-fill" style={{ width: `${pct}%` }} />

@@ -1,8 +1,9 @@
-// The player's experimental-update switches (the retired v1.7 packages), remembered on this device.
+// The player's experimental-update switches (the retired v1.7 packages), as saved on this device by older versions;
+// no screen changes them any more, so this only reads.
 // A convenience only: the table option they produce is recorded in each game's setup, so saves and replays never
 // depend on this storage.
 import registry from "../../content/experimental/experiments.json" with { type: "json" };
-import { saveStorage, tryWrite } from "../platform/save-store.ts";
+import { saveStorage } from "../platform/save-store.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
 /** `visuals`: look-and-feel tests. They change only how the mat looks, so they never enter the engine's table option. */
@@ -31,11 +32,6 @@ export function loadExperimentSettings(): ExperimentSettings {
     return { modules, exclude: [], visuals };
   } catch { return { ...EMPTY_EXPERIMENTS, modules }; }
 }
-
-export function saveExperimentSettings(settings: ExperimentSettings) {
-  tryWrite(saveStorage, STORAGE_KEY, JSON.stringify(settings)); // storage blocked: the switches last for this visit
-}
-
 
 export const visualOn = (settings: ExperimentSettings, id: (typeof VISUAL_EXPERIMENTS)[number]["id"]) => settings.visuals.includes(id);
 
