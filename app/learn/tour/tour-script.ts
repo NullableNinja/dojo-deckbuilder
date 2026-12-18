@@ -86,10 +86,9 @@ export type Tour = {
 const STEP_KEYS = new Set(["id", "title", "text", "brief", "cues", "target", "advance", "waitFor", "waitText", "showIf", "optional", "branch", "nextLabel"]);
 const CUE_KEYS = new Set(["when", "title", "text", "brief"]);
 /**
- * `match`: the surface's own data (the first match's table); `offer`: the words of the surface's one-time offer. Both
- * are carried in `extra` and never read here.
+ * `match`: the surface's own data (the first match's table), carried in `extra` and never read here.
  */
-const TOUR_KEYS = new Set(["$comment", "id", "version", "surface", "title", "summary", "guide", "outro", "steps", "match", "offer"]);
+const TOUR_KEYS = new Set(["$comment", "id", "version", "surface", "title", "summary", "guide", "outro", "steps", "match"]);
 const TARGET_KEYS = new Set(["tour", "card", "kind", "value", "look", "when"]);
 const GUIDE_KEYS = new Set(["name", "art", "say", "outro"]);
 const ID = /^[a-z][a-z0-9-]*$/;

@@ -24,7 +24,7 @@ import { navigate, readPastedCode } from "../shell/routing";
 import { matchLabel } from "../result/match-events.ts";
 import { forgetResult, replayInitialMove, resultFor } from "../result/result-return.ts";
 import { openFinishedResult } from "../mat/auto-finished-card";
-import { launchRedo } from "../result/redo-launch.ts";
+import { launchRedo, useRedosOpen } from "../result/redo-launch.ts";
 import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
 import "./incident-report.css";
 import "../ui/paste-field.css";
@@ -58,7 +58,7 @@ function stageKey(event: React.KeyboardEvent, toggle: () => void, step: (delta: 
 /** Return keyboard focus to the reel opener when closing via Escape or the close button. */
 const refocusWhenLost = (target: React.RefObject<HTMLElement | null>) => window.setTimeout(() => { if (document.activeElement === document.body) target.current?.focus({ preventScroll: true }); });
 
-function Viewer({ saved, code }: { saved: SavedSession; code: string | null }) {
+function Viewer({ saved, code, redosOpen }: { saved: SavedSession; code: string | null; redosOpen: boolean }) {
   const built = useMemo(() => buildFrames(saved), [saved]);
   const frames = built?.frames ?? null;
   const reel = useMemo(() => buildReel(saved), [saved]);
@@ -103,8 +103,8 @@ function Viewer({ saved, code }: { saved: SavedSession; code: string | null }) {
   const match = matchLabel(saved.setup.mode, saved.setup.event?.kind);
   const title = saved.setup.event?.context?.title;
   const replayMatch = title?.startsWith(`${match} · `) ? title : match;
-  // Any one-person match can be taken over at a move before its end (never a match between friends).
-  const redoable = saved.setup.humanSeats.length <= 1;
+  // Any one-person match can be taken over at a move before its end (never a match between friends), once Kata is open.
+  const redoable = redosOpen && saved.setup.humanSeats.length <= 1;
   const practice = (at: number) => launchRedo(saved, at, frames[at]?.round ?? 1, code ?? undefined);
   const watch = () => {
     setPlaying(false);
@@ -159,7 +159,7 @@ function Viewer({ saved, code }: { saved: SavedSession; code: string | null }) {
     </div>
     {code && <div className="incident-actions"><button type="button" className="button ghost" onClick={async () => { try { await navigator.clipboard.writeText(replayLink(code)); setCopied("Replay link copied."); } catch { setCopied("Copying was blocked by the browser."); } }}>Copy replay link</button><span role="status" aria-live="polite">{copied}</span></div>}
     {saved.setup.humanSeats.length === 1 && <div id="replay-review" ref={reviewPanel} tabIndex={-1} hidden={!reviewing}>
-      {reviewing && <SenseiReviewPanel saved={saved} onRedo={practice} onJump={jumpFromReview} move={index} />}
+      {reviewing && <SenseiReviewPanel saved={saved} onRedo={redoable ? practice : undefined} onJump={jumpFromReview} move={index} />}
     </div>}
     {report && report.seats.length === 2 && <section className="incident-report" aria-labelledby="replay-report-title"><header><span className="eyebrow">Form IR-7</span><h2 id="replay-report-title">Incident Report</h2></header><IncidentFindings report={report} labels={labels} human={human} /></section>}
   </div>;
@@ -216,6 +216,7 @@ export default function ReplayPage({ code }: { code?: string }) {
   // Opened from a match result: the way back reopens that result (app/result/result-return.ts).
   const backTo = useMemo(() => resultFor(code), [code]);
   const [saved, setSaved] = useState<SavedSession | null | "loading" | "invalid" | "retired">(code ? "loading" : null);
+  const redosOpen = useRedosOpen();
   useEffect(() => {
     if (!code) { setSaved(null); return; }
     let live = true;
@@ -228,7 +229,7 @@ export default function ReplayPage({ code }: { code?: string }) {
     {saved === "loading" && <p className="replay-quiet">Unsealing the evidence…</p>}
     {saved === "retired" && code && <RetiredReplay code={code} />}
     {saved === "invalid" && <p className="replay-error">That replay code could not be read. It may be cut short, or from a different version of the rules.</p>}
-    {saved && typeof saved === "object" && <Viewer key={code} saved={saved} code={code ?? null} />}
+    {saved && typeof saved === "object" && <Viewer key={code} saved={saved} code={code ?? null} redosOpen={redosOpen} />}
     {!code && <Archive />}
   </main>;
 }
