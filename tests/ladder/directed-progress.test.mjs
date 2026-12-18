@@ -123,3 +123,16 @@ test("a repeat needs an empty Timesheet, recorded wins and real decisions on two
   assert.equal(directedRepeatAwards(tapered)[0].merit, 17, "doing the same easier window again tapers instead of hitting a hard cap");
   assert.deepEqual(directedRepeatAwards(tapered, [directedRepeatAwards(tapered)[0].id]), [], "reloading a paid run does not pay a second time");
 });
+
+test("the Ladder's directed awards pay only through the reward door's idea pay (AE-8)", async () => {
+  const { fileDirectedLadderPay } = await import("../../app/ladder/ladder-objective-pay.ts");
+  const run = choose(choose(fixture(), "infirmary"), "boon");
+  const stops = stopsFor(run);
+  const cleared = { ...run, stop: stops.findIndex((stop) => stop.floor === 1), bouts: [{ won: true, stop: place(run, "boss") }] };
+  const filed = [];
+  // A store that is only the door: a payer that went around it (grantRewards, recordMatch) would throw here.
+  const door = { get: () => ({ status: "career", state: { claimedGrants: [], receipts: [] } }), fileIdeaPay: (rule, id, options) => { filed.push({ rule, id, options }); return { merit: options.units }; } };
+  const paid = fileDirectedLadderPay(cleared, door);
+  assert.deepEqual(filed.map(({ rule, options }) => [rule, options]), [["directed-ladder-floor", { units: 25 }]]);
+  assert.deepEqual(paid, [{ merit: 25 }]);
+});

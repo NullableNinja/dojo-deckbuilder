@@ -6,7 +6,8 @@
 //
 // Whether it is on is data: the `lost-and-found` rule in content/packs.json earnRules.ideas (read through the one
 // earn-rule reader, engine/economy/earn-rules.mjs). Off (`enabled: false`) shows nothing; on, `freeClaimsPerDay` (1)
-// free blind picks a day. The rule's `cost` (a Ticket Stub for a further claim) is not offered yet: one pick a day.
+// free blind picks a day, which wait until the player has filed a match that day (owner, Dec 17). The rule's `cost` (a
+// Ticket Stub for a further claim) is not offered yet: one pick a day.
 import { ideaRule } from "../../engine/economy/earn-rules.mjs";
 import { Rng } from "../../engine/rng.mjs";
 import livingIndex from "../data/living-dojo/index.json" with { type: "json" };
@@ -93,18 +94,37 @@ function randomSalt(): number {
   return words[0] || (Date.now() >>> 0);
 }
 
-/** True once today's pick is taken. */
+/** A receipt as the career keeps it: enough to tell a filed match (an engine mode) from a grant, and when it was filed. */
+type FiledReceipt = { mode: string; at?: string | null };
+
+/**
+ * Whether a match was filed on the local `day`: a receipt of one of the engine's match modes (packs.json earnRules.modes;
+ * grants file under "idea:…", "job-board" and the like) whose filing time falls on that day.
+ */
+export function filedMatchToday(receipts: readonly FiledReceipt[], matchModes: readonly string[], day: string): boolean {
+  const modes = new Set(matchModes);
+  return receipts.some((receipt) => modes.has(receipt.mode) && typeof receipt.at === "string" && !Number.isNaN(Date.parse(receipt.at)) && localDay(new Date(receipt.at)) === day);
+}
+
+/** True once today's pick is taken on this install. */
 export const claimedToday = (record: LostAndFoundRecord, day: string) => record.claimed?.day === day;
 
-type ClaimError = "off" | "claimed" | "empty" | "bad-slot" | "not-filed";
+/** The career's grant id for a day's pick: kept in claimedGrants, so the pick is once a day per career, not per install. */
+export const lostAndFoundGrant = (day: string) => `lost-and-found:${day}`;
+/** True once the career took `day`'s pick, on this install or another. */
+export const pickedInCareer = (claimedGrants: readonly string[] | undefined, day: string) => (claimedGrants ?? []).includes(lostAndFoundGrant(day));
+
+type ClaimError = "off" | "waiting" | "claimed" | "empty" | "bad-slot" | "not-filed";
 /**
- * Take the card in face-down `slot` of today's tray. `file` files it into the career (careerStore.claimCard) and says
- * whether it landed; only then is the day marked, so a refused filing never costs the day's pick.
+ * Take the card in face-down `slot` of today's tray, once a match has been filed today (`matchFiledToday`). `file` files
+ * it into the career (careerStore.claimCard) and says whether it landed; only then is the day marked, so a refused
+ * filing never costs the day's pick.
  */
-export function claimSlot(record: LostAndFoundRecord, pack: FoundPack | null, slot: number, options: { storage: Store; picks: number; file: (catalogId: string) => boolean }): { record: LostAndFoundRecord; card: string | null; error: ClaimError | null } {
+export function claimSlot(record: LostAndFoundRecord, pack: FoundPack | null, slot: number, options: { storage: Store; picks: number; matchFiledToday: boolean; pickedInCareer?: boolean; file: (catalogId: string) => boolean }): { record: LostAndFoundRecord; card: string | null; error: ClaimError | null } {
   if (options.picks < 1) return { record, card: null, error: "off" };
+  if (!options.matchFiledToday) return { record, card: null, error: "waiting" };
   if (!pack) return { record, card: null, error: "empty" };
-  if (claimedToday(record, pack.day)) return { record, card: null, error: "claimed" };
+  if (claimedToday(record, pack.day) || options.pickedInCareer) return { record, card: null, error: "claimed" };
   const card = pack.cards[slot];
   if (!card) return { record, card: null, error: "bad-slot" };
   if (!options.file(card)) return { record, card: null, error: "not-filed" };
@@ -113,14 +133,20 @@ export function claimSlot(record: LostAndFoundRecord, pack: FoundPack | null, sl
   return { record: next, card, error: null };
 }
 
+/** The locker's line while it waits for the day's first filed match. */
+export const WAITING_NOTE = "Opens after today's first match";
+
 /**
  * Today's status for the Today rows registry (app/today/today-rows.ts): shown only when Lost & Found is on and there is
  * something to find or a pick taken. `record` is null before the first visit (no salt yet, so no owner to name).
+ * `matchFiledToday`: whether the pick is open yet; until then the note says it waits for the day's first match.
+ * `takenInCareer`: the career took today's pick, perhaps on another install.
  */
-export function todayStatus(record: LostAndFoundRecord | null, pack: FoundPack | null, day: string, picks: number): { shown: boolean; done: boolean; label: string; note: string } {
-  const done = record ? claimedToday(record, day) : false;
+export function todayStatus(record: LostAndFoundRecord | null, pack: FoundPack | null, day: string, picks: number, matchFiledToday = true, takenInCareer = false): { shown: boolean; done: boolean; label: string; note: string } {
+  const done = (record ? claimedToday(record, day) : false) || takenInCareer;
   if (picks < 1 || (!pack && !done)) return { shown: false, done, label: "Lost & Found", note: "" };
   const owner = done ? record?.claimed?.owner : record ? pack?.owner : null;
   const locker = owner ? `${owner}'s locker` : "A coworker's locker";
-  return { shown: true, done, label: "Lost & Found", note: done ? `Picked from ${locker.replace(/^A /, "a ")}` : `${locker} · one blind pick` };
+  const note = done ? `Picked from ${locker.replace(/^A /, "a ")}` : matchFiledToday ? `${locker} · one blind pick` : `${locker} · ${WAITING_NOTE.toLowerCase()}`;
+  return { shown: true, done, label: "Lost & Found", note };
 }

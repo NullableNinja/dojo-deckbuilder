@@ -46,7 +46,7 @@ export const SESSION = {
   reviewDamage: 90,
   reviewMinutes: 7,
   // A typical day of play, and how the rest of it is split between the three open-from-the-start modes.
-  minutesPerDay: 45,
+  minutesPerDay: 60,
   mix: { "quick-duel": 0.35, story: 0.35, ladder: 0.3 },
   // Story Mode is finite chapter content (owner, Dec 12): about 320 bouts on a first play-through (Classic's 123 chapter
   // bouts and about 200 board bouts, and Story v2's chapters). Its bouts are never charged to the Timesheet, so once
@@ -58,7 +58,9 @@ export const SESSION = {
  * The owner's targets (Dec 11): hours of typical play to reach each anchor level. Since Dec 12 ("Stretch the curve we
  * want online playing to be prioritized for level increases") they hold for the typical player WITH time away on.
  */
-export const TARGET_HOURS = { 2: 1 / 3, 5: 2.5, 10: 9, 20: 40, 30: 100 };
+// Dec 18 (lead's call, delegated by the owner): the 1,800-Merit level cap (levelTrack curve revision 4) brings Level 20
+// to about 30 hours and Level 30 to about 50; Levels 2-10 keep the owner's first targets.
+export const TARGET_HOURS = { 2: 1 / 3, 5: 2.5, 10: 9, 20: 30, 30: 50 };
 
 /** Hours to reach `level` on the owner's curve: straight lines between the anchors in log(hours) against log(level - 1). */
 export function targetHours(level) {
@@ -83,19 +85,29 @@ function modeLevels(packs) {
 const dayName = (day) => new Date(Date.UTC(2027, 0, 1 + day)).toISOString().slice(0, 10);
 
 /**
+ * The career a simulation starts from: new, or (`collection: "complete"`) one that owns every booster card, so each
+ * Booster Ticket it earns turns into Merit (packs.json boosterRules.completedCollection), as it does for a late player.
+ */
+export function startingCareer(economy, { profileId, rngSeed, collection = "fresh" }) {
+  const fresh = economy.newCareer({ profileId, createdAt: "2027-01-01T00:00:00Z", rngSeed });
+  if (collection !== "complete") return fresh;
+  return economy.settle({ ...fresh, opened: economy.boosters.flatMap((pack) => pack.cards.map((card) => card.catalogId)) }).state;
+}
+
+/**
  * One simulated player. `plan(state, clock)` is called each day; every activity files through the real economy.
  * Returns the Merit and level after every simulated minute block, so callers can read hours-to-level.
  * `away` (off by default, as the curve was fitted): the rest of each day away from the app, banking Paid Time Off
  * (`pto`) and filing a sheet of sparring reports at the sparring difficulty (`offline`), both through the real economy.
  */
-export function simulate(economy, { hours = 120, seed = 7, session = { ...SESSION }, only = null, auto = null, away = null } = {}) {
+export function simulate(economy, { hours = 120, seed = 7, session = { ...SESSION }, only = null, auto = null, away = null, collection = "fresh" } = {}) {
   const rng = new Rng(seed);
   const opensAt = modeLevels(economy.packs);
   const open = (state, mode) => economy.unlockEverything || economy.levelFor(state.merit) >= opensAt(mode);
-  let state = economy.newCareer({ profileId: "sim", createdAt: "2027-01-01T00:00:00Z", rngSeed: seed });
+  let state = startingCareer(economy, { profileId: "sim", rngSeed: seed, collection });
   let minutes = 0;
   let serial = 0;
-  const trace = [{ minutes: 0, merit: 0, paid: 0, level: 1 }];
+  const trace = [{ minutes: 0, merit: state.merit, paid: economy.lifetimeMerit(state), level: economy.levelFor(state.merit) }];
   const note = () => trace.push({ minutes, merit: state.merit, paid: economy.lifetimeMerit(state), level: economy.levelFor(state.merit) });
   const turns = session.turnsPerMatch;
   const autoTurns = auto === "all" ? turns : auto === "none" ? 0 : Math.round(turns * session.autoTurnShare);
@@ -104,10 +116,12 @@ export function simulate(economy, { hours = 120, seed = 7, session = { ...SESSIO
   // Turns on Auto play at its speed; a match handed off at once finishes in the background (half a minute of taps), and
   // the turns Auto finished there are unwatched: their Merit is charged to the Timesheet, as the game does.
   const autoMinutes = (base) => (auto === "handoff" ? 0.5 : base * (1 - (autoTurns / turns) * (1 - 1 / session.autoSpeed)));
+  // Who played each bout, as the game files it with the match and with its contract fee (app/result/match-kind-filers.ts).
+  const boutControl = auto === "handoff" ? { turns, autoTurns: turns - 1, unwatchedTurns: turns - 1 } : control;
   const match = (day, extra = {}) => {
     serial += 1;
     const won = rng.next() < session.winRate;
-    const receipt = { matchId: `sim-${serial}`, mode: "quick-duel", table: "vs-bots", result: won ? "win" : "loss", rounds: 7, difficulty: "certified", promotions: session.promotions, opponents: 1, day, at: null, ...(control || auto === "handoff" ? { control: auto === "handoff" ? { turns, autoTurns: turns - 1, unwatchedTurns: turns - 1 } : control } : {}), ...extra };
+    const receipt = { matchId: `sim-${serial}`, mode: "quick-duel", table: "vs-bots", result: won ? "win" : "loss", rounds: 7, difficulty: "certified", promotions: session.promotions, opponents: 1, day, at: null, ...(boutControl ? { control: boutControl } : {}), ...extra };
     state = economy.applyMatchResult(state, receipt).state;
     return won;
   };
@@ -152,7 +166,7 @@ export function simulate(economy, { hours = 120, seed = 7, session = { ...SESSIO
     if (!only && open(state, "job-board")) {
       for (let index = 0; index < session.contractsPerDay; index += 1) {
         const won = match(today, { event: "contract" });
-        if (won) state = economy.applyJobBoard(state, { day: today, contractId: `c${index}`, tier: session.contractTiers[index % session.contractTiers.length] }).state;
+        if (won) state = economy.applyJobBoard(state, { day: today, contractId: `c${index}`, tier: session.contractTiers[index % session.contractTiers.length], ...(boutControl ? { control: boutControl } : {}) }).state;
         spend(autoMinutes(session.matchMinutes));
       }
     }
@@ -188,10 +202,10 @@ export function meritAt(trace, hours) {
 }
 
 /** Merit per hour of one mode alone (first day's bonus included, averaged over `hours`): counted toward the level, and paid. */
-export function modeRates(economy, mode, { hours = 10, auto = null, seed = 11, session = SESSION } = {}) {
-  const { trace } = simulate(economy, { hours, seed, only: mode, auto, session: { ...session } });
+export function modeRates(economy, mode, { hours = 10, auto = null, seed = 11, session = SESSION, collection = "fresh" } = {}) {
+  const { trace } = simulate(economy, { hours, seed, only: mode, auto, session: { ...session }, collection });
   const perHour = (value) => Math.round(value / (trace.at(-1).minutes / 60));
-  return { counted: perHour(trace.at(-1).merit), paid: perHour(trace.at(-1).paid) };
+  return { counted: perHour(trace.at(-1).merit - trace[0].merit), paid: perHour(trace.at(-1).paid - trace[0].paid) };
 }
 /** Merit per hour of one mode alone that counts toward the level. */
 export const modeRate = (economy, mode, options) => modeRates(economy, mode, options).counted;
@@ -280,7 +294,7 @@ async function main() {
   console.log(`\nTypical player with time away, average of ${SEEDS.length} (${SESSION.minutesPerDay} min a day; mix ${JSON.stringify(SESSION.mix)}; dailies once open):`);
   marks.forEach((hours, index) => console.log(`  after ${hours} h: ${merits[index]} Merit toward the level (${Math.round(merits[index] / hours)} an hour)`));
   if (process.argv.includes("--away")) {
-    // The same 45-minute player with no time away, Paid Time Off only, sparring only, both (as fitted); and a player who
+    // The same 60-minute player with no time away, Paid Time Off only, sparring only, both (as fitted); and a player who
     // never leaves the app and hands every bout to Auto at once.
     const columns = [
       ["No time away", null, null], ["Paid Time Off", { pto: true }, null], ["Sparring", { offline: true }, null],
