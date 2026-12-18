@@ -11,7 +11,7 @@
 //   node scripts/probes/route-smoke.mjs [--dist dist] [--shots DIR] [--only home,cards]
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { ROUTES, serveDist, loadPlaywright, veteranSave } from "../measure/perf-audit.mjs";
+import { ROUTES, serveDist, loadPlaywright, saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 
 const PHONE = { width: 390, height: 844 };
 const WIDE = { width: 1360, height: 900 };
@@ -134,7 +134,7 @@ async function main() {
         const viewport = route.viewport ?? PHONE;
         const phone = viewport.width < 600;
         const context = await browser.newContext({ viewport, deviceScaleFactor: 1, isMobile: phone, hasTouch: phone, colorScheme: theme, serviceWorkers: "block" });
-        await context.addInitScript(({ key, value }) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, value); } catch { /* blocked */ } }, save);
+        await context.addInitScript((entries) => { try { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); } catch { /* blocked */ } }, saveEntries(save));
         const page = await context.newPage();
         const errors = [];
         page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));

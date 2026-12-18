@@ -176,7 +176,7 @@ function Archive() {
   return <>
     <section className="replay-archive" aria-labelledby="archive-title">
       <h2 id="archive-title">Incident Archive</h2>
-      <p>{matches.length === 1 ? "Your last finished match on this device." : `Your last ${matches.length || "few"} finished matches on this device.`} Watch any of them again, or share its link.</p>
+      {matches.length > 0 && <p>{matches.length === 1 ? "Your last finished match on this device." : `Your last ${matches.length} finished matches on this device.`} Watch any of them again, or share its link.</p>}
       {matches.length ? <ol>{matches.map((match) => {
         if (retired.has(match.code)) return <li key={match.id}><RetiredMatchNotice action={{ label: "Remove", onClick: () => removeArchivedMatch(match.id), ariaLabel: "Remove this match from the Incident Archive" }} /></li>;
         const names = match.fighters.map((id) => clashCardByCatalogId(id)?.name ?? "A fighter");
@@ -186,12 +186,15 @@ function Archive() {
           <b>{names[match.human]} vs {names.filter((_, seat) => seat !== match.human).join(", ")}</b>
           <small>{matchLabel(match.mode, match.event)} · {match.rounds} rounds{match.carePackage ? ` · ${CARE_PACKAGE_USED}` : ""} · {new Date(match.at).toLocaleDateString()}</small>
         </button></li>;
-      })}</ol> : <p className="replay-empty">Nothing filed yet. Finish a match on the engine mat and it lands here.</p>}
+      })}</ol> : <div className="replay-empty-state">
+        <p className="replay-empty">No replays yet. Every match you finish on this device is saved here, so you can watch it again, step through the big moments, or send it to a friend.</p>
+        <button type="button" className="button primary" onClick={() => navigate({ page: "playtest" })}>Play a Quick Duel <span aria-hidden="true">→</span></button>
+      </div>}
     </section>
     <form className="replay-paste" onSubmit={(event) => { event.preventDefault(); setCheckPaste(true); if (validCode && codeFromPaste) navigate({ page: "replay", code: codeFromPaste }); }}>
       <label htmlFor="replay-paste-input">Watch a shared replay</label>
-      <div><input id="replay-paste-input" value={paste} onBlur={() => setCheckPaste(true)} onChange={(event) => setPaste(event.target.value)} placeholder="Paste a replay link or a PFR1 code" aria-invalid={invalidPaste || undefined} aria-describedby={invalidPaste ? "replay-paste-error" : undefined} /><button type="submit" className="button primary" disabled={!paste.trim()}>Watch</button></div>
-      {invalidPaste && <p id="replay-paste-error" className="paste-field-error" role="status">Paste a complete replay link or PFR1 code.</p>}
+      <div><input id="replay-paste-input" value={paste} onBlur={() => setCheckPaste(true)} onChange={(event) => setPaste(event.target.value)} placeholder="Replay link or code" aria-invalid={invalidPaste || undefined} aria-describedby={invalidPaste ? "replay-paste-error" : undefined} /><button type="submit" className="button primary" disabled={!paste.trim()}>Watch</button></div>
+      {invalidPaste && <p id="replay-paste-error" className="paste-field-error" role="status">Paste the whole replay link or code.</p>}
     </form>
   </>;
 }

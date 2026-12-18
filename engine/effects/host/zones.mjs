@@ -13,6 +13,7 @@ function sourceAndPiles(game) {
   const seat = (id) => game.players[id];
   return {
     cards: (id, zone) => seat(id)?.[zone] ?? [],
+    // The deck draws from its end, so its bottom card is the first one.
     takeDeckBottom: (run) => { const player = seat(run.actorId); if (!player.deck.length) return false; player.hand.push(player.deck.shift()); return true; },
     /** One of the player's own cards, from play or discard, to hand or the top of the deck. */
     moveOwnCard: (run, instanceId, destination) => {
@@ -24,7 +25,9 @@ function sourceAndPiles(game) {
       if (destination === "hand") player.hand.push(card); else player.deck.push(card);
     },
     sourceInPlay: (run) => { const card = game.findInstance(seat(run.actorId), run.sourceId); return Boolean(card && (seat(run.actorId).equipment.includes(card) || seat(run.actorId).played.includes(card))); },
+    // discardSource and destroySource take back what the card gave the strike in progress before it leaves play.
     discardSource: (run) => { const player = seat(run.actorId); const card = game.findInstance(player, run.sourceId); if (card) { game.withdrawContribution(run, card); player.equipment = player.equipment.filter((entry) => entry !== card); game.discardCard(player, card); } },
+    // Only while still in play: a one-use card its own effect already moved stays put (as finishOneUseCard).
     returnSourceToSupply: (run) => { const player = seat(run.actorId); const card = game.findInstance(player, run.sourceId); if (card && player.played.includes(card)) game.returnToBox(player, card); },
     shuffleDeck: (id, options) => game.shuffleDeck(seat(id), options),
     destroySource: (run) => { const player = seat(run.actorId); const card = game.findInstance(player, run.sourceId); if (card) { game.withdrawContribution(run, card); player.equipment = player.equipment.filter((entry) => entry !== card); game.destroyCard(player, card); } },
@@ -53,9 +56,11 @@ function sourceAndPiles(game) {
       if (remainder?.destination === "splitTopBottom") {
         const top = rest.filter((card) => remainder.top.includes(card.instanceId));
         player.deck.unshift(...rest.filter((card) => !top.includes(card)));
+        // Pushed in reverse so the cards go back in the order they were seen: the first one seen is on top again.
         player.deck.push(...top.reverse());
       } else if (remainder === "deckBottom") player.deck.unshift(...rest);
       else if (remainder === "discard") player.discard.push(...rest);
+      // By default the unchosen cards go back on top, in the order they were seen.
       else player.deck.push(...rest.reverse());
       player.spLooked = null;
     },
@@ -86,7 +91,10 @@ function cardMoves(game) {
     selectableCards: (run, options) => {
       const player = seat(run.actorId);
       const piles = selectPiles(options.from).map((pile) => SELECT_ZONES[pile]);
+      // Equipping puts a card in `played` as well as `equipment`; a choice from play means cards played,
+      // not items worn.
       const cards = piles.flatMap((pile) => (player[pile] ?? []).filter((card) => pile !== "played" || !player.equipment.includes(card)));
+      // A filter may want the exact Defense whose Block enabled the current Reversal (rules glossary: Reversal).
       const enabling = run.ctx?.defenseCard?.instanceId;
       return cards.filter((card) => cardSelectAccepts(card, options.filter, { ...game.selectFacts(player, card), enablingDefense: Boolean(enabling) && card.instanceId === enabling }));
     },

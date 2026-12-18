@@ -84,7 +84,7 @@
     .play-step-settings { grid-template-columns: 1fr; }
     .play-step-settings__card { position: static; }
     /* Phones: the ready bar spans the screen just above the bottom navigation, with a short label. */
-    .play-ready { left: 12px; right: 12px; bottom: 84px; width: auto; grid-template-columns: minmax(0, 1fr) auto; padding: 8px 8px 8px 14px; transform: none; }
+    .play-ready { left: 12px; right: 12px; width: auto; grid-template-columns: minmax(0, 1fr) auto; padding: 8px 8px 8px 14px; transform: none; }
     .play-ready__replays { display: none; }
     .play-ready__go { min-width: 104px; }
     .play-ready__summary b { display: -webkit-box; white-space: normal; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 14px; }
