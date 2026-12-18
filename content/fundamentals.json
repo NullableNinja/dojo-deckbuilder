@@ -9,6 +9,10 @@
       "stage": "Prologue",
       "bio": "A patient target on the school’s test bench. The Department awarded it an attendance certificate before anyone checked its pulse.",
       "lesson": "Basic card reading, Focus, zones and defending.",
+      "objectives": [
+        { "id": "land-hit", "label": "Land an attack", "practice": "sp-kata-01" },
+        { "id": "block-attack", "label": "Block a strike with a Defense card", "practice": "sp-kata-01" }
+      ],
       "kataIds": {
         "first-printing": [
           "order-of-operations",
@@ -38,6 +42,10 @@
       "stage": "Exam I",
       "bio": "The school’s most exacting demonstration partner. She used to lose bouts by waiting for an ideal opening, and now teaches students to make one.",
       "lesson": "Attack order, Focus, hand economy, follow-ups.",
+      "objectives": [
+        { "id": "attack-twice", "label": "Play two attacks in one Yell", "practice": "sp-kata-11" },
+        { "id": "buy-card", "label": "Spend Focus on a Market card", "practice": "sp-kata-10" }
+      ],
       "kataIds": {
         "first-printing": [
           "read-the-room",
@@ -72,6 +80,10 @@
       "stage": "Exam II",
       "bio": "An instructor who learned defense after losing an exhibition to a folding chair. He keeps the chair’s certificate in his desk.",
       "lesson": "Guard baiting, weapons, armor, defense sequencing.",
+      "objectives": [
+        { "id": "hit-through-defense", "label": "Land a hit through a Defense card", "practice": "sp-kata-08" },
+        { "id": "hit-after-block", "label": "Land a hit after an attack was blocked in the same Yell", "practice": "sp-kata-02" }
+      ],
       "kataIds": {
         "first-printing": [
           "swing-batter",
@@ -106,6 +118,10 @@
       "stage": "Exam III",
       "bio": "A faceless demonstration form that refuses to specialize. The archive could not assign a preferred stance because it had already changed to another one.",
       "lesson": "Adaptability, zone changes and combo sequencing.",
+      "objectives": [
+        { "id": "hit-two-zones", "label": "Land hits in two different zones", "practice": "sp-kata-18" },
+        { "id": "activate-combo", "label": "Activate a learned Combo", "practice": "sp-kata-16" }
+      ],
       "kataIds": {
         "first-printing": [
           "spend-or-discard",

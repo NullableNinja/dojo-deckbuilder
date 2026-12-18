@@ -165,6 +165,10 @@
   .desk-search kbd { display: none; margin-right: 12px; padding: 5px 7px; border: 1px solid var(--pf-line-strong); border-bottom-width: 3px; border-radius: 3px; color: var(--pf-muted); font: 700 12px/1 var(--pf-mono); }
   .desk-live { position: relative; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 6px 10px 6px 6px; border: 1.5px solid var(--pf-ink); color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 3px 4px 0 var(--pf-desk-offset); text-decoration: none; }
   .desk-live::before { content: ""; position: absolute; left: 40%; top: -9px; width: 74px; height: 18px; background: color-mix(in srgb, var(--pf-manila) 78%, transparent); transform: rotate(-3deg); }
+  .desk-live--intro { min-height: 44px; padding: 6px 10px; }
+  .desk-live--intro::before { display: none; }
+  .desk-live--intro .desk-live-copy { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .desk-live--intro .desk-live-copy b { font-size: 16px; }
   .desk-live:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
   .desk-live-art { flex: none; width: 50px; height: 50px; overflow: hidden; border: 1px solid var(--pf-line-strong); background: var(--pf-brass-soft); }
   .desk-live-art img { width: 100%; height: 130%; object-fit: cover; object-position: top; }
@@ -215,6 +219,7 @@
   .desk-refs { display: grid; border-top: 1.5px solid var(--pf-ink); }
   .desk-ref { min-height: 52px; display: flex; align-items: center; gap: 10px; padding: 4px 6px; border-bottom: 1px solid var(--pf-line-strong); color: var(--pf-ink); text-decoration: none; }
   .desk-ref > span:first-child { flex: 1; display: grid; gap: 2px; }
+  .desk-ref--button { inline-size: 100%; border: 0; border-bottom: 1.5px solid var(--pf-line-strong); background: none; text-align: start; cursor: pointer; }
   .desk-ref b { font: 400 17px/1 var(--pf-display); text-transform: uppercase; }
   .desk-ref small { color: var(--pf-muted); font: 600 13px/1.2 var(--pf-sans); }
   .desk-ref[aria-current="page"] b { text-decoration: underline 3px var(--pf-blue); text-underline-offset: 4px; }

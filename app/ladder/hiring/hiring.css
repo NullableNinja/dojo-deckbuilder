@@ -3,8 +3,6 @@
    are drawn together. The tape belongs to the panel and moves with it. */
 .temp-contract { position: relative; margin: 24px 0 8px; padding: 20px clamp(14px, 3vw, 26px) 20px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow-paper); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); }
 .temp-contract-head { position: relative; }
-.temp-contract-teaser { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
-.temp-contract-teaser .temp-contract-lede { flex: 1 1 28ch; margin: 0; }
 .temp-contract-tape { position: absolute; top: -32px; left: 18px; width: 92px; height: 20px; background: color-mix(in srgb, var(--pf-brass-soft) 78%, transparent); border: 1px solid color-mix(in srgb, var(--pf-brass) 45%, transparent); transform: rotate(-3deg); }
 .temp-contract .eyebrow { margin: 0 0 4px; }
 .temp-contract h2 { margin: 0 0 10px; font: 400 clamp(22px, 2.6vw, 30px)/1.05 var(--pf-display); text-transform: uppercase; }
@@ -14,7 +12,8 @@
 
 .temp-resumes, .temp-offer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 12px 0; padding: 0; list-style: none; }
 .temp-resumes li > button, .temp-offer li > button { display: grid; gap: 6px; align-content: start; justify-items: center; width: 100%; height: 100%; min-height: 44px; padding: 10px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); box-shadow: var(--pf-shadow-paper); cursor: pointer; font: inherit; text-align: center; transition: transform .15s ease; }
-.temp-offer li > button { justify-items: start; text-align: left; border-top: 4px solid var(--pf-ink-soft); }
+.temp-offer > li { display: grid; grid-template-rows: 1fr auto; }
+.temp-offer li > button { height: auto; justify-items: start; text-align: left; border-top: 4px solid var(--pf-ink-soft); }
 .temp-resumes li > button > .pf-face { width: 100%; }
 .temp-resumes li > button:hover, .temp-offer li > button:hover { transform: translateY(-3px); }
 .temp-resumes li > button.is-chosen, .temp-offer li > button.is-chosen { border: 2px solid var(--pf-action); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pf-action) 22%, transparent), var(--pf-shadow-paper); transform: translateY(-3px); }
@@ -57,10 +56,6 @@
 
 @media (max-width: 860px) {
   /* Folded on a phone: the heading and its one button, so the Ladder's own run start keeps the screen. */
-  .temp-contract.is-folded { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; margin: 8px 0 0; padding: 8px 12px; }
-  .temp-contract.is-folded .temp-contract-tape { display: none; }
-  .temp-contract.is-folded .eyebrow, .temp-contract.is-folded .temp-contract-teaser .temp-contract-lede { display: none; }
-  .temp-contract.is-folded h2 { margin: 0; font-size: 20px; }
 }
 
 @media (max-width: 560px) {
@@ -73,6 +68,11 @@
   .temp-contract-actions > .button { flex: 1 1 100%; }
   .temp-deck ul { columns: 1; }
 }
+
+.temp-offer-rules { padding: 0 .5rem .5rem; }
+.temp-offer-rules summary { align-content: center; min-block-size: 44px; font-size: .875rem; }
+.temp-offer-rules p { margin: .25rem 0; }
+.temp-draft-position { font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) {
   .temp-resumes li > button, .temp-offer li > button { transition: none; }

@@ -3,7 +3,7 @@
 // this device once drawn, so a return visit shows it at once (outside UX review, point 4); a first visit shows a paper
 // skeleton, and a failed load says so with a retry instead of waiting for ever. The same day picks the same card for
 // everyone (app/today/daily-card.ts).
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { CardFace, type FaceCard } from "../cards/card-face";
 import { DailyClaim } from "../today/daily-claim";
 import { useModeAccess } from "../play/mode-gate";
@@ -13,6 +13,7 @@ import { saveKey } from "../platform/save-store.ts";
 import { asObject, defineRecord } from "../platform/save-record.ts";
 import type { CardEntry } from "../shell/search";
 import { softFailure } from "../platform/soft-failure.ts";
+import { useNearViewport } from "../ui/use-near-viewport";
 
 type DailyCard = FaceCard & { designType: string };
 /** Fighters and Boss pieces are not filings; they are never the Card of the Day. */
@@ -49,26 +50,12 @@ function useSecondPrintingCards(near: boolean): Load {
   return { cards, failed, retry };
 }
 
-/** True once the element is within a screen or so of the viewport (at once where IntersectionObserver is missing). */
-function useNearScreen<T extends Element>() {
-  const ref = useRef<T>(null);
-  const [near, setNear] = useState(false);
-  useEffect(() => {
-    if (near) return;
-    if (typeof IntersectionObserver === "undefined" || !ref.current) { setNear(true); return; }
-    const observer = new IntersectionObserver((entries) => { if (entries.some((entry) => entry.isIntersecting)) setNear(true); }, { rootMargin: "800px 0px" });
-    observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, [near]);
-  return [ref, near] as const;
-}
-
 /**
  * `inFolder`: inside Home's lower folder on a phone (app/home/home-folder.tsx). The folder tab names it, so the heading is
  * the card's name, and the card prints small beside its words instead of a whole screen tall.
  */
 export function HomeCardOfTheDay({ onBrowse, inFolder = false }: { onBrowse: () => void; inFolder?: boolean }) {
-  const [ref, near] = useNearScreen<HTMLElement>();
+  const [ref, near] = useNearViewport<HTMLElement>("800px 0px");
   const libraryOpen = useModeAccess().forMode("card-library")?.open !== false;
   const { cards, failed, retry } = useSecondPrintingCards(near);
   const [today] = useState(dayNumber);

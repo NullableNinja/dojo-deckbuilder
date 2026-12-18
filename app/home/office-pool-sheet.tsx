@@ -1,6 +1,6 @@
-// The Office Pool's bracket sheet under the Bulletin's cork (app/home/bulletin-board.tsx opens it): pick a winner for
+// The Office Pool's bracket sheet in Today: pick a winner for
 // every bout, lock the picks by playing the Quarterfinals, and watch each round's engine bouts in the shared bout reel.
-// The Final is printed as a K.O. poster. The floor's pool ranks you against seeded staff picks until the cloud has rows.
+// The Final is printed as a K.O. poster. The floor's pool ranks the device's picks against seeded staff picks.
 // Loaded on demand (React.lazy), with the engine module behind it loaded only when a round is played or watched.
 // The perfect-bracket prize is filed through the reward door for idea pay (careerStore.fileIdeaPay, rule "office-pool",
 // receipt office-pool:<week>) when the Final settles a perfect bracket. The rule is off until the owner switches it on.
@@ -15,11 +15,14 @@ import { posterModel } from "../replay/ko-poster-model.ts";
 import { matchHighlights } from "../replay/match-highlights.ts";
 import {
   bracketComplete, entrantsFor, isOut, isPerfect, MAX_POINTS, pairsOf, filePoolPrize, pickWinner, poolFor, poolScore,
-  ROUND_NAMES, ROUND_POINTS, roundsPlayed, standings, type PoolEntry, type PoolWeek,
+  poolReceiptId, ROUND_NAMES, ROUND_POINTS, roundsPlayed, standings, type PoolEntry, type PoolWeek,
 } from "./office-pool.ts";
 import { readPoolEntry, writePoolEntry } from "./office-pool-store.ts";
-import { careerStore } from "../career/career.ts";
+import { careerStore, economy } from "../career/career.ts";
+import { RewardAmounts } from "../career/reward-amounts";
+import { ideaRule } from "../../engine/economy/earn-rules.mjs";
 import type { PoolBout } from "./office-pool-bouts.ts";
+import { softFailure } from "../platform/soft-failure.ts";
 import "../replay/ko-comic.css";
 import "./office-pool.css";
 
@@ -31,55 +34,93 @@ const shortName = (id: string | null) => (id ? (FIGHTER_BY_ID.get(id)?.name ?? i
 const artCard = (id: string) => FIGHTER_BY_ID.get(id) as unknown as ArtCard;
 const loadBouts = () => import("./office-pool-bouts.ts");
 
-export default function OfficePoolSheet({ week, roster, table, onClose }: { week: number; roster: string[]; table: Table; onClose: () => void }) {
+export default function OfficePoolSheet({ week, roster, table }: { week: number; roster: string[]; table: Table }) {
   const pool = useMemo(() => poolFor(week, roster), [week, roster]);
   const [entry, setEntry] = useState<PoolEntry>(() => readPoolEntry(week));
   const [busy, setBusy] = useState(false);
-  const heading = useRef<HTMLHeadingElement>(null);
+  const [issue, setIssue] = useState("");
+  const [undo, setUndo] = useState<PoolEntry["picks"] | null>(null);
   const champion = useRef<HTMLSpanElement>(null);
   const played = roundsPlayed(entry.results);
   const locked = played > 0;
   const done = played === ROUND_NAMES.length;
+  const prize = done ? careerStore.get().state?.receipts.find((receipt) => receipt.matchId === poolReceiptId(pool)) : undefined;
+  const prizeOn = Boolean(ideaRule(economy.packs.earnRules, "office-pool"));
+  const complete = bracketComplete(entry.picks);
+  const nextPick = entry.picks.findIndex((picks) => picks.some((pick) => !pick));
+  const selected = entry.view ?? (locked ? Math.min(played, ROUND_NAMES.length - 1) : nextPick);
+  const view = Math.max(0, selected);
+  const pickCount = entry.picks.flat().filter(Boolean).length;
   const reels = usePoolReels(() => { if (done) champion.current?.focus(); });
   const final = useFinalBout(done, pool, entry, table);
-  const save = (next: PoolEntry) => { setEntry(next); writePoolEntry(next); };
-  useEffect(() => { heading.current?.focus(); }, []);
+  const save = (next: PoolEntry) => {
+    if (!writePoolEntry(next)) { setIssue("The bracket couldn't be saved on this device. Try again."); return false; }
+    setEntry(next);
+    setIssue("");
+    return true;
+  };
 
-  const pick = (round: number, match: number, fighter: string) => { if (!locked) save({ ...entry, picks: pickWinner(entry.picks, round, match, fighter) }); };
-  const playRound = async () => {
+  const pick = (round: number, match: number, fighter: string) => {
+    if (locked) return;
+    const picks = pickWinner(entry.picks, round, match, fighter);
+    const cleared = picks.slice(round + 1).some((later, index) => later.some((choice, slot) => !choice && entry.picks[round + 1 + index][slot]));
+    if (save({ ...entry, picks })) setUndo(cleared ? entry.picks : null);
+  };
+  const playRounds = async (watchAsPlayed: boolean) => {
+    if (busy || done || !complete) return;
     setBusy(true);
-    const { settleRound } = await loadBouts();
-    const settled = settleRound(pool, entry.results, played, table);
-    const next = { ...entry, results: settled.results };
-    save(next);
-    filePoolPrize(careerStore, pool, next);
-    setBusy(false);
-    reels.play(settled.bouts);
+    try {
+      const { settleRound } = await loadBouts();
+      const current = readPoolEntry(week);
+      if (!bracketComplete(current.picks)) { setEntry(current); return; }
+      const from = roundsPlayed(current.results);
+      const end = watchAsPlayed ? Math.min(from + 1, ROUND_NAMES.length) : ROUND_NAMES.length;
+      let results = current.results;
+      let bouts: PoolBout[] = [];
+      for (let round = from; round < end; round += 1) {
+        const settled = settleRound(pool, results, round, table);
+        results = settled.results;
+        bouts = settled.bouts;
+      }
+      const next = { ...current, results, view: Math.min(end, ROUND_NAMES.length - 1) };
+      if (!save(next)) return;
+      setUndo(null);
+      filePoolPrize(careerStore, pool, next);
+      if (watchAsPlayed && bouts.length) reels.play(bouts);
+      else if (end === ROUND_NAMES.length) window.requestAnimationFrame(() => champion.current?.focus());
+    } catch (error) {
+      softFailure("office-pool-settle", error);
+      setIssue("The engine couldn't settle the bracket. Your saved picks are still here.");
+    } finally { setBusy(false); }
   };
   const watch = async (round: number, match: number) => {
-    const { replayBout } = await loadBouts();
-    reels.play([replayBout(pool, entry.results, round, match, table)]);
+    try {
+      const { replayBout } = await loadBouts();
+      reels.play([replayBout(pool, entry.results, round, match, table)]);
+    } catch (error) {
+      softFailure("office-pool-watch", error);
+      setIssue("This bout couldn't open. Try Watch again.");
+    }
   };
-  const nextLabel = !bracketComplete(entry.picks) ? "Pick every bout first" : locked ? `Play the ${ROUND_NAMES[played]}` : "Lock my picks and play the Quarterfinals";
+  const nextLabel = locked ? `Watch the ${ROUND_NAMES[played]}` : "Lock picks and watch Quarterfinals";
 
-  return <section className="office-pool" aria-labelledby="office-pool-title">
-    <header className="office-pool-head">
-      <div>
-        <span className="office-pool-kicker">Office Pool · this week's bracket</span>
-        <h3 id="office-pool-title" ref={heading} tabIndex={-1}>Eight fighters, seven bouts</h3>
-        <p>{locked ? "Your picks are locked. The engine settles each round; watch every bout in the reel." : `Pick who wins each bout. Later rounds fill in from your picks. ${MAX_POINTS} points for a perfect bracket.`}</p>
-      </div>
-      <button type="button" className="button ghost office-pool-close" onClick={onClose}>Close the pool</button>
-    </header>
-    <div className="office-pool-rounds">
-      {ROUND_NAMES.map((name, round) => <PoolRound key={name} round={round} field={pool.field} entry={entry} locked={locked} frozen={busy} onPick={pick} onWatch={(match) => void watch(round, match)} />)}
+  return <section className="office-pool" aria-label="Weekly bracket">
+    {!locked && <p className="office-pool-note">Pick every winner. Later rounds use your picks.</p>}
+    <div className="office-pool-progress">
+      <p role="status"><b>{pickCount} of 7 picks</b> · {done ? "Final filed" : locked ? `${played} of 3 rounds settled` : complete ? "Ready to lock" : "Saved on this device"}</p>
+      <div role="group" aria-label="Bracket rounds">{ROUND_NAMES.map((name, round) => <button key={name} type="button" className="button ghost" aria-pressed={view === round} onClick={() => save({ ...entry, view: round })}>{name}</button>)}</div>
     </div>
+    <PoolRound key={view} round={view} field={pool.field} entry={entry} locked={locked} frozen={busy} onPick={pick} onWatch={(match) => void watch(view, match)} />
+    {issue && <p className="office-pool-note" role="alert">{issue}</p>}
+    {undo && !locked && <div className="office-pool-actions"><p>Changing that pick cleared later picks.</p><button type="button" className="button ghost" onClick={() => { if (save({ ...entry, picks: undo })) setUndo(null); }}>Undo pick change</button></div>}
     {!done && <div className="office-pool-actions">
-      <button type="button" className="button primary" disabled={!bracketComplete(entry.picks) || busy} onClick={() => void playRound()}>{busy ? "The engine is playing…" : nextLabel}</button>
+      {complete ? <><button type="button" className="button primary" disabled={busy} onClick={() => void playRounds(true)}>{busy ? "The engine is playing…" : nextLabel}</button><button type="button" className="button ghost" disabled={busy} onClick={() => void playRounds(false)}>{locked ? "Settle remaining bouts and show score" : "Lock picks and show score"}</button></> : <button type="button" className="button ghost" onClick={() => { save({ ...entry, view: nextPick }); document.querySelector(".office-pool-round button:not(:disabled)")?.scrollIntoView({ block: "center" }); }}>Go to next unfilled round</button>}
     </div>}
-    <FloorPool board={standings(pool, entry.picks, entry.results)} score={poolScore(entry.picks, entry.results)} perfect={done && isPerfect(entry.picks, entry.results)} />
+    <details className="reference-disclosure office-pool-rules"><summary>This week’s table rules</summary><p>Tempo {table.tempo ? "on" : "off"} · Locations {table.locations ? "on" : "off"} · {table.balancedMarket ? "Balanced" : "Open"} Market{table.houseRules.length ? ` · ${table.houseRules.map((rule) => rule.replaceAll("-", " ")).join(", ")}` : ""}</p></details>
+    {locked && <FloorPool board={standings(pool, entry.picks, entry.results)} score={poolScore(entry.picks, entry.results)} perfect={done && isPerfect(entry.picks, entry.results)} />}
     {done && <div className="office-pool-final">
       <span ref={champion} tabIndex={-1} className="office-pool-stamp">Champion: {shortName(entry.results[2][0])}</span>
+      {prize ? <RewardAmounts merit={prize.merit} counted={prize.counted} tickets={prize.tickets} stubs={prize.stubs} /> : <p className="office-pool-note">{prizeOn ? `The prize goes to a perfect ${MAX_POINTS}-point bracket.` : "The Office Pool awards bracket points this week."}</p>}
       {final && <FinalPoster bout={final} />}
     </div>}
     {reels.showing && <PoolReel key={reels.key} bout={reels.showing} more={reels.left > 1} onNext={reels.next} onLeave={reels.leave} />}
@@ -108,7 +149,7 @@ function useFinalBout(done: boolean, pool: PoolWeek, entry: PoolEntry, table: Ta
   useEffect(() => {
     if (!done || final) return;
     let live = true;
-    void loadBouts().then(({ replayBout }) => { if (live) setFinal(replayBout(pool, entry.results, 2, 0, table)); });
+    void loadBouts().then(({ replayBout }) => { if (live) setFinal(replayBout(pool, entry.results, 2, 0, table)); }).catch((error) => softFailure("office-pool-poster", error));
     return () => { live = false; };
   }, [done, final, pool, entry.results, table]);
   return final;
@@ -147,9 +188,9 @@ function PoolRound({ round, field, entry, locked, frozen, onPick, onWatch }: { r
 function FloorPool({ board, score, perfect }: { board: ReturnType<typeof standings>; score: number; perfect: boolean }) {
   return <div className="office-pool-floor">
     <h4>The floor's pool</h4>
-    <p className="office-pool-note">Staff entries until real agents file theirs.</p>
+    <p className="office-pool-note">Simulated staff standings</p>
     <ol aria-live="polite">
-      {board.map((row) => <li key={row.handle} className={row.you ? "is-you" : undefined}><span>{row.you ? <b>You</b> : row.handle}</span><b>{row.points} pts</b></li>)}
+      {board.map((row) => <li key={row.handle} className={row.you ? "is-you" : undefined}><span>{row.you ? <b>This device</b> : row.handle}</span><b>{row.points} pts</b></li>)}
     </ol>
     <p>Your score: <b>{score} of {MAX_POINTS}</b>{perfect ? " — a perfect bracket." : ""}</p>
   </div>;

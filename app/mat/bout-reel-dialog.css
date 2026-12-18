@@ -29,6 +29,7 @@
 .reel-standee img { width: min(100%, 260px); height: clamp(170px, 32vw, 250px); object-fit: contain; object-position: bottom; filter: var(--pf-cutout) drop-shadow(4px 5px 0 rgba(0, 0, 0, .28)); will-change: transform; user-select: none; }
 .reel-standee img.is-portrait { border-radius: 50% 50% 6px 6px; }
 .reel-fighter--right .reel-standee img { transform: scaleX(-1); }
+.reel-standee-status { position: absolute; inset: 5% 2px 18px; z-index: 1; max-width: 230px; margin-inline: auto; pointer-events: none; }
 
 /* Motion: the attacker lunges toward the middle, the target recoils and shakes, guards brace. */
 .reel-fighter--left.is-attacking .reel-standee { transform: translateX(8%); }

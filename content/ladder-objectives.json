@@ -1,0 +1,42 @@
+{
+  "revision": "directed-ladder-v1",
+  "firstClear": {
+    "merit": 25,
+    "distinctChoiceTypes": 2
+  },
+  "firstPass": {
+    "merit": 50
+  },
+  "choiceTypes": {
+    "fork": "route",
+    "event": "incident",
+    "boon": "kit",
+    "supply": "kit",
+    "vending": "kit",
+    "shop": "merchant",
+    "infirmary": "recovery"
+  },
+  "repeat": {
+    "merit": 24,
+    "minimumSeconds": 120,
+    "maxSecondsBetweenChoices": 90,
+    "distinctChoiceTypes": 3,
+    "minimumDecisions": 5,
+    "handReferencePerHour": 646,
+    "targetShare": 0.6,
+    "windows": [
+      {
+        "endFloor": 3,
+        "retention": 0.7
+      },
+      {
+        "endFloor": 5,
+        "retention": 0.8
+      },
+      {
+        "endFloor": 7,
+        "retention": 0.9
+      }
+    ]
+  }
+}

@@ -56,7 +56,7 @@ test("the card is one renderer swap away from the owner's pick, and Settings is 
 test("the card's level block is the bar, \"265 / 450 Merit to Level 3\" and the next reward; Merit only lives in the Merit slip", () => {
   const meter = readFileSync(new URL("../../app/career/level-meter.tsx", import.meta.url), "utf8");
   const simple = meter.slice(meter.indexOf("if (simple) return"), meter.indexOf("return <div className={`level-meter${compact"));
-  assert.match(simple, /<Term id="merit">Merit<\/Term> to Level \{progress\.level \+ 1\}/);
+  assert.match(simple, /<Term id="merit">Merit<\/Term> to \{shortGoal\}/);
   assert.doesNotMatch(simple, /meritOnlyNote|level-meter-only|toward level/, "no standing Merit-only line");
   assert.match(simple, /Next reward/);
   const manual = JSON.parse(readFileSync(new URL("../../content/field-manual.json", import.meta.url), "utf8"));

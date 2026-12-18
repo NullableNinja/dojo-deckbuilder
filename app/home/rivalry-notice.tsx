@@ -1,30 +1,65 @@
 // Department Rivalry's notice on the Bulletin's cork (app/home/bulletin-board.tsx): the season meter, your side against
 // the rival department's seeded pace, its staff's latest filings and the stamps you have won. Light: no engine.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { dayLabel, utcDay } from "../today/daily-bout.ts";
-import { DAILY_CAP, rivalPosts, rivalSeason, rivalSide, rivalTotal, SEASON_DAYS, seasonDayIndex, seasonOfDay, seasonStartDay, yourTotal } from "./rivalry.ts";
+import { DAILY_CAP, rivalPosts, rivalSeason, rivalSide, rivalTotal, SEASON_DAYS, seasonDayIndex, seasonOfDay, seasonStartDay, yourTotal, type RivalryStamp } from "./rivalry.ts";
 import { chooseSide, readRivalry } from "./rivalry-store.ts";
 import "./rivalry.css";
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
+const closingDay = (season: number) => dayLabel(seasonStartDay(season) + SEASON_DAYS - 1);
 
-export function RivalryNotice({ day = utcDay() }: { day?: number }) {
-  const [entry, setEntry] = useState(() => readRivalry(day));
+function StampArchive({ stamps }: { stamps: RivalryStamp[] }) {
+  if (!stamps.length) return null;
+  return <details className="rivalry-archive"><summary>Season stamps ({stamps.length})</summary>
+    <ol>{[...stamps].reverse().map((stamp) => <li key={stamp.season}>
+      <b>{stamp.side}</b><span>Won · ended {closingDay(stamp.season)} UTC</span>
+      {Number.isInteger(stamp.score) && Number.isInteger(stamp.rivalScore) && <span>{stamp.score}–{stamp.rivalScore} K.O.s</span>}
+    </li>)}</ol>
+  </details>;
+}
+
+const dayMs = 86_400_000;
+
+export function RivalryNotice({ day: fixedDay }: { day?: number }) {
+  const [now, setNow] = useState(Date.now);
+  const day = fixedDay ?? utcDay(now);
+  const [record, setRecord] = useState(() => readRivalry(day));
+  const [choice, setChoice] = useState<{ season: number; side: string } | null>(null);
+  const choiceButton = useRef<HTMLButtonElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
   const season = seasonOfDay(day);
+  const pending = choice?.season === season ? choice.side : null;
+  const entry = record.season === season ? record : readRivalry(day);
   const rival = rivalSeason(season);
   const at = seasonDayIndex(season, day);
-  const closes = dayLabel(seasonStartDay(season) + SEASON_DAYS - 1);
-  const lastStamp = entry.stamps.at(-1);
+  const closes = closingDay(season);
+  const minutes = Math.ceil(((utcDay(now) + 1) * dayMs - now) / 60_000);
+  const remaining = `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+  useEffect(() => {
+    const clock = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(clock);
+  }, []);
   if (!entry.side) {
     return <article className="bulletin-notice bulletin-notice--season" aria-labelledby="rivalry-title">
       <i className="bulletin-pin" aria-hidden="true" />
-      <span className="bulletin-kicker">Department Rivalry · season meter</span>
+      <span className="bulletin-kicker">Join · Department Rivalry</span>
       <h3 id="rivalry-title">{rival.sides[0]} vs {rival.sides[1]}</h3>
-      <p>Pick a side for this two-week season. Every K.O. you file counts for it (up to {DAILY_CAP} a day). The side ahead on {closes} gets a stamp on its agents' ID cards.</p>
-      <div className="rivalry-sides" role="group" aria-label="Pick your department">
-        {rival.sides.map((side) => <button key={side} type="button" className="button ghost" onClick={() => setEntry(chooseSide(side, day))}>Join {side}</button>)}
-      </div>
-      {lastStamp && <p className="rivalry-stamp-line">Stamp on file: <b>{lastStamp.side}</b>.</p>}
+      <p>Your choice is locked for this two-week season. The last day is {closes} (UTC). Up to {DAILY_CAP} credited K.O.s count each UTC day. The winning side earns an ID-card stamp.</p>
+      <form className="rivalry-join" onSubmit={(event) => {
+        event.preventDefault();
+        if (!pending) return;
+        setRecord(chooseSide(pending, day));
+        setChoice(null);
+        requestAnimationFrame(() => title.current?.focus());
+      }}>
+        <div className="rivalry-sides" role="group" aria-label="Pick your department">
+          {rival.sides.map((side) => <button key={side} type="button" className="button ghost" aria-pressed={side === pending} onClick={(event) => { choiceButton.current = event.currentTarget; setChoice({ season, side }); }}>Choose {side}</button>)}
+        </div>
+        {pending && <div className="rivalry-confirm"><button type="submit" className="button primary">Join {pending}</button>
+          <button type="button" className="button ghost" onClick={() => { setChoice(null); choiceButton.current?.focus(); }}>Cancel</button></div>}
+      </form>
+      <StampArchive stamps={entry.stamps} />
     </article>;
   }
   const mine = yourTotal(entry);
@@ -36,15 +71,18 @@ export function RivalryNotice({ day = utcDay() }: { day?: number }) {
   return <article className="bulletin-notice bulletin-notice--season" aria-labelledby="rivalry-title">
     <i className="bulletin-pin" aria-hidden="true" />
     <span className="bulletin-kicker">Department Rivalry · day {at + 1} of {SEASON_DAYS}</span>
-    <h3 id="rivalry-title">{entry.side} vs {them}</h3>
+    <h3 id="rivalry-title" ref={title} tabIndex={-1}>{entry.side} vs {them}</h3>
     <dl className="rivalry-meter">
       <div><dt>{entry.side} (you)</dt><dd><span className="rivalry-bar rivalry-bar--you" style={{ inlineSize: `calc(${mine / scale} * 70%)` }} aria-hidden="true" />{plural(mine, "K.O.")}</dd></div>
-      <div><dt>{them}</dt><dd><span className="rivalry-bar rivalry-bar--them" style={{ inlineSize: `calc(${theirs / scale} * 70%)` }} aria-hidden="true" />{plural(theirs, "K.O.")}</dd></div>
+      <div><dt>{them} (simulated)</dt><dd><span className="rivalry-bar rivalry-bar--them" style={{ inlineSize: `calc(${theirs / scale} * 70%)` }} aria-hidden="true" />{plural(theirs, "K.O.")}</dd></div>
     </dl>
-    <p>{lead} Today you have filed {today} of {DAILY_CAP}. The season closes {closes}.</p>
-    <ul className="rivalry-feed" aria-label={`${them}'s latest filings`}>
-      {rivalPosts(rival, at).map((post) => <li key={post.dayIndex}><b>{post.handle}</b> filed {plural(post.kos, "K.O.")} for {them}{post.dayIndex === at ? " today" : ""}.</li>)}
+    <p>{lead} {today} of {DAILY_CAP} K.O.s this UTC day. Resets at 00:00 UTC in {remaining}. The last day is {closes} (UTC).</p>
+    {today >= DAILY_CAP ? <p className="rivalry-full"><b>Daily contribution full</b></p>
+      : <a className="button ghost" href="#play/quick-duel">Fight a Quick Duel</a>}
+    <h4 className="rivalry-feed-title">Simulated rival desk</h4>
+    <ul className="rivalry-feed" aria-label="Simulated rival desk">
+      {rivalPosts(rival, at).map((post) => <li key={post.dayIndex}><b>{post.handle}</b> filed {plural(post.kos, "K.O.")} for {them}{post.dayIndex === at ? " this UTC day" : ""}.</li>)}
     </ul>
-    {lastStamp && <p className="rivalry-stamp-line"><span className="rivalry-stamp" aria-hidden="true">Won</span> Stamp on file: <b>{lastStamp.side}</b>{entry.stamps.length > 1 ? ` (${plural(entry.stamps.length, "season")} won)` : ""}.</p>}
+    <StampArchive stamps={entry.stamps} />
   </article>;
 }

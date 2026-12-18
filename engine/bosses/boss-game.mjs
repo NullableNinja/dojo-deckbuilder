@@ -88,7 +88,7 @@ export function bossReadiness(data, stagePlan = null) {
   const ladder = bossLadder(data);
   if (!ladder) return ["the rules define no Boss ladder"];
   const planned = Array.isArray(stagePlan) ? ladder.stages.filter((stage) => stagePlan.includes(stage.id)) : ladder.stages;
-  const profiles = data.cards.filter((card) => card.subtype === "Boss Profile");
+  const profiles = data.cards.filter((card) => card.subtype === "Boss Profile" && !card.bossRevision);
   const arsenal = data.cards.filter((card) => ladder.arsenal.subtypes.includes(card.subtype));
   return [
     ...planned.flatMap((stage) => stageReasons(data, stage)),

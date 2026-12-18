@@ -58,15 +58,18 @@ function LockedMode({ access }: { access: ModeAccess }) {
   const state = career.state;
   const target = economy.levels.find((entry) => entry.level === access.level);
   const left = target && state ? Math.max(0, target.meritTotal - state.merit) : null;
+  const rounds = economy.packs.earnRules.eligibility.minimumCompletedRounds;
   return <main className="page-shell shell mode-gate" aria-labelledby="mode-gate-title">
     <section className="mode-gate-card">
       <span className="mode-gate-stamp" aria-hidden="true">Early</span>
       <span className="eyebrow">You found this one early</span>
       <h1 id="mode-gate-title">{access.mode.name}</h1>
       <p className="mode-gate-pitch">{access.mode.pitch}</p>
-      <p className="mode-gate-where">It opens at Clearance Level {access.level}{left !== null && left > 0 ? `, about ${left.toLocaleString()} Merit from here` : ""}. Every match you finish counts, and when it opens you'll see it arrive on Home.</p>
-      {state && <LevelMeter state={state} />}
+      {access.mode.id === "kata" && <p>One-turn sample: Steve has 6 HP and guards High and Low. Which zone lets both of your attacks get through?</p>}
+      <p className="mode-gate-where">It opens at Clearance Level {access.level}{left !== null && left > 0 ? `, ${left.toLocaleString()} more Merit toward your level` : ""}. Play a Quick Duel by hand in My Collection and complete at least {rounds} rounds to earn full level credit for eligible match pay. The mode appears on Home when it opens.</p>
+      {state && <LevelMeter state={state} meritHelp="row" />}
       <div className="mode-gate-actions">
+        {access.mode.id === "kata" && <button type="button" className="button ghost" onClick={() => navigate({ page: "fundamentals" })}>Train in The Fundamentals</button>}
         <button type="button" className="button primary" onClick={() => navigate({ page: "playtest" })}>Play Quick Duel <span aria-hidden="true">→</span></button>
         <button type="button" className="button ghost" onClick={() => navigate({ page: "campaigns", story: {} })}>Story Mode</button>
         <button type="button" className="button ghost" onClick={() => navigate({ page: "fieldtest" })}>The Corporate Ladder</button>

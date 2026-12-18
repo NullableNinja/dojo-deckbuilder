@@ -1,0 +1,18 @@
+.night-shift-desk { display: grid; gap: 12px; max-width: 720px; padding-bottom: 80px; color: var(--pf-ink); }
+.night-shift-desk > header, .night-shift-chapter, .night-shift-desk .today-night {
+  padding: 12px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface-raised);
+}
+.night-shift-desk h1 { margin: 4px 0 6px; font: 400 clamp(24px, 6vw, 38px)/1.1 var(--pf-display); }
+.night-shift-desk h2 { margin: 5px 0 8px; font: 800 19px/1.2 var(--pf-label); }
+.night-shift-desk h3 { margin: 12px 0 6px; }
+.night-shift-desk p { margin: 6px 0; }
+.night-shift-desk .button { min-height: 44px; }
+.night-shift-desk > header p { font-size: 14px; line-height: 1.3; }
+.night-shift-chapter { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+.night-shift-chapter h2 { margin: 0; }
+.night-shift-chapter [role="alert"] { grid-column: 1 / -1; }
+.night-shift-desk .today-record { margin-top: 12px; }
+.night-shift-desk .today-record summary { display: list-item; min-height: 44px; padding: 10px 0; cursor: pointer; }
+.night-shift-desk .today-night-list { display: grid; gap: 8px; margin: 6px 0; padding: 0; list-style: none; }
+.night-shift-desk .today-night-list li { display: grid; gap: 5px; padding: 8px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface); }
+.night-shift-desk .today-night-list li span b { display: block; }

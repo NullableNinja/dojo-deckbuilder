@@ -55,8 +55,8 @@ test("route cards list both routes with stamp, 2 stops, every stop's chip, prize
   assert.equal(out.match(/>2 stops</g).length, 2);
   for (const chip of ["Off the clock", "Pays off at the door"]) assert.ok(out.includes(`<span class="lstop-chip">${chip}</span>`));
   assert.ok(out.includes("Equipment and 2 Petty Cash"));
-  assert.match(out, /Choose<span class="sr-only"> The Back Stairs<\/span>/);
-  assert.match(out, /aria-haspopup="dialog"[^>]*>Details<span class="sr-only"> of The Long Corridor/);
+  assert.match(out, />Take The Back Stairs</);
+  assert.match(out, /aria-haspopup="dialog"[^>]*>See stops<span class="sr-only"> on The Long Corridor/);
   assert.match(out, /<dialog class="lstop-sheet lstop-sheet--route" aria-labelledby=/, "the Details sheet is a labelled dialog");
 });
 
@@ -66,7 +66,7 @@ test("a chosen route is marked and the other is dimmed, with no Choose left", ()
   assert.match(out, /lstop-route is-fight is-passed/);
   assert.match(out, /\(your route\)/);
   assert.match(out, /\(not taken\)/);
-  assert.doesNotMatch(out, />Choose</);
+  assert.doesNotMatch(out, />Take The /);
 });
 
 test("the route details sheet describes every stop", () => {
@@ -75,7 +75,7 @@ test("the route details sheet describes every stop", () => {
   assert.match(out, /Stop 2: Errand/);
   assert.match(out, /A rematch\./);
   assert.match(out, /aria-label="Close the route details"/);
-  assert.match(out, />Take this route</);
+  assert.match(out, />Take The Back Stairs</);
 });
 
 test("the merchant prices in Petty Cash, disables what you cannot afford or is sold, and can be left", () => {
@@ -88,9 +88,9 @@ test("the merchant prices in Petty Cash, disables what you cannot afford or is s
   assert.match(out, /<span class="lstop-cash" aria-label="5 Petty Cash">/);
   assert.match(out, /Buy · 3 Petty Cash/);
   assert.equal(out.match(/<button type="button" class="lstop-offer[^"]*" disabled="">/g).length, 2);
-  assert.match(out, /Need 2 more/);
-  assert.match(out, />Sold</);
-  assert.match(out, />Leave</);
+  assert.match(out, /Need 2 more Petty Cash/);
+  assert.match(out, />Sold this run</);
+  assert.match(out, />Leave merchant</);
 });
 
 test("the grudge sheet offers the reel first, hand play, an optional skip, and always the stakes", () => {

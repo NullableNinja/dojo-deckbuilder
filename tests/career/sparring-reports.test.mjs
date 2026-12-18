@@ -79,6 +79,7 @@ test("a sheet pays at the auto-battle rate, Merit only, charged to the Timesheet
   assert.deepEqual(state.usage ?? {}, fresh().usage ?? {}, "no card stamps");
   assert.equal(state.timesheet.bySource.offline, 84);
   assert.equal(state.receipts.at(-1).source, "offline");
+  assert.equal(state.receipts.at(-1).counted, payroll.counted, "payroll history keeps the filed direct Clearance split");
   assert.equal(payroll.lines.find((line) => line.id === "timesheet").source, "offline");
 });
 

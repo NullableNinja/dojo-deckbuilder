@@ -12,7 +12,9 @@
 // Presentation only: every number comes from the engine's finished game, the filed payroll and the match replay.
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import { careerStore, economy, type Payroll } from "../career/career";
+import { clearanceGoalLabel } from "../career/clearance-words";
 import { plural } from "../career/career-labels";
+import { ClearanceEarned } from "../career/reward-amounts";
 import { CharacterCard, characterArt, type CharacterCardData } from "../cards/character-card";
 import { PayrollReceipt, PayrollSlip, refusalWords } from "../career/career-payroll";
 import { deliveryNote, usePostMatchBanter } from "../mat/banter-runtime";
@@ -23,12 +25,12 @@ import { KoBeat } from "../mat/ko-beat";
 import { KoComic } from "../replay/ko-comic";
 import type { KoStory } from "../replay/ko-story.ts";
 import { levelMeritOf } from "./payroll-reveal";
-import { eventLabel, eventReturn } from "./match-events";
-import { plainModeName } from "../play/play-stepper";
+import { timesheetUsageWords } from "../career/timesheet-words";
+import { eventReturn, matchLabel } from "./match-events";
 import type { EngineGame, EngineSession, SavedSession } from "../mat/engine-session";
 import type { FiledMatch } from "./match-filing";
 import { initialFlow, resultFlow, skipsBeat, type ResultSheet } from "./result-flow.ts";
-import { keepResultFor } from "./result-return.ts";
+import { keepResultFor, replayForPractice } from "./result-return.ts";
 import { ResultPrimaryScope, type ClaimedPrimary, type FoldedPay } from "./result-primary";
 import { combinePayrolls } from "./payroll-combine.ts";
 import { CardPicture } from "../mat/mat-parts";
@@ -85,7 +87,7 @@ type MatchResultProps = {
 const TILE_WORDS: Record<ResultTile, { label: string; sub: string }> = {
   comic: { label: "K.O. Poster", sub: "The poster of this match" },
   sensei: { label: "Sensei's Review", sub: "Notes on your play" },
-  replay: { label: "Watch it back", sub: "The whole bout" },
+  replay: { label: "Watch it back", sub: "Replay and review" },
 };
 
 function TileIcon({ tile }: { tile: ResultTile }) {
@@ -129,9 +131,10 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
   const review = useMemo(() => (reviewable && reportable && saved && !allAuto ? senseiReview(saved, human) : null), [reviewable, reportable, saved, human, allAuto]);
   const hasReview = Boolean(review && (review.notes.length || review.praise));
   const banter = usePostMatchBanter({ matchId, mode: banterMode, game, humanSeat: human, personnelId });
-  const returnTo = eventReturn(kind);
+  const returnTo = eventReturn(kind, kind === "forge" ? session.setup.event?.id : session.setup.event?.from);
+  const label = matchLabel(session.setup.mode, kind);
   const view = resultView({
-    kind, eventName: eventLabel(kind), returnTo, won, friendly, allAuto,
+    kind, eventName: label, returnTo, won, friendly, allAuto,
     // The K.O. Poster draws the knockout's two fighters at any seat count (app/replay/ko-poster-model.ts posterSeats).
     comic: Boolean(story), sensei: hasReview, replay: Boolean(onWatch || code), round: game.round, opponent: them.character.name, caseNo: caseNumber(matchId),
   });
@@ -149,6 +152,9 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
   const notesOnReceipt = receiptLines({ kind, won, practice, payroll: payroll(filed, kind), event: filed?.event });
   useEffect(() => { for (const extra of extras) oweCeremony(extra.payroll); }, [folded]); // eslint-disable-line react-hooks/exhaustive-deps
   const actions = withClaimedPrimary(view, claimed);
+  const actionLabel = (action: { id: string; label: string }) => action.id === "rematch" && !kind ? "New bout" : action.label;
+  const practiceReplay = replayForPractice(session.setup.event);
+  const openReplay = code && saved ? (move = 0) => watchOnReplayPage(code, saved, move) : undefined;
   const headingRef = useRef<HTMLHeadingElement>(null);
   const openers = useRef(new Map<ResultSheet, HTMLElement | null>());
   useEffect(() => { headingRef.current?.focus({ preventScroll: true }); }, []);
@@ -170,8 +176,8 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
   const tile = (which: ResultTile, from: HTMLElement) => {
     if (which === "comic") open("comic", from);
     else if (which === "sensei") open("sensei", from);
-    else if (onWatch) onWatch();
-    else if (code && saved) watchOnReplayPage(code, saved);
+    else if (openReplay) openReplay();
+    else onWatch?.();
   };
 
   // What the player hears once: the headline, how it ended, HP and the pay.
@@ -201,6 +207,11 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
             <div className="mr-headline">
               <h1 id="mr-title" ref={headingRef} tabIndex={-1}>{view.h1}</h1>
               <p className="mr-sentence">{view.sentence}</p>
+              {report && decided && <button type="button" className="mr-folder mr-headline-takeaway" onClick={(event) => open("ir", event.currentTarget)} aria-label={`Incident Report. What decided it: ${decided} Open the report.`}>
+                <span className="mr-folder-tab" aria-hidden="true">Incident Report</span>
+                <span className="mr-folder-body" aria-hidden="true"><span className="mr-folder-label">What decided it</span><span className="mr-folder-text">{decided}</span></span>
+                <span className="mr-folder-open" aria-hidden="true">Open <span>›</span></span>
+              </button>}
             </div>
             <section className="mr-hero" aria-label="Your fighter">
               <div className="mr-card">
@@ -227,11 +238,6 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
               </figure> : winnerLine && <figure className="mr-quote">
                 <div><blockquote>“{winnerLine}”</blockquote><figcaption>{game.players[game.winner ?? 0].character.name}</figcaption></div>
               </figure>}
-              {report && decided && <button type="button" className="mr-folder" onClick={(event) => open("ir", event.currentTarget)} aria-label={`Incident Report. What decided it: ${decided} Open the report.`}>
-                <span className="mr-folder-tab" aria-hidden="true">Incident Report</span>
-                <span className="mr-folder-body" aria-hidden="true"><span className="mr-folder-label">What decided it</span><span className="mr-folder-text">{decided}</span></span>
-                <span className="mr-folder-open" aria-hidden="true">Open <span>›</span></span>
-              </button>}
               <Receipt kind={view.receipt} payroll={total} includes={extras.map((extra) => extra.label)} onOpen={(from) => open("pay", from)} />
               <ReceiptNotes lines={notesOnReceipt} />
               {(verdict || notes) && <ResultPrimaryScope onClaim={setClaimed} onFold={fold}><div className="mr-verdict">{verdict}{notes}</div></ResultPrimaryScope>}
@@ -246,8 +252,10 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
             </div>
           </div>
           <footer className="mr-dock">
-            {actions.secondary && <button type="button" className="mr-btn mr-btn-secondary" onClick={() => press(actions.secondary!.id)}>{actions.secondary.label}</button>}
-            <button type="button" className="mr-btn mr-btn-primary" onClick={() => press(actions.primary.id)}>{actions.primary.label}{actions.primary.id !== "rematch" && <span aria-hidden="true"> →</span>}</button>
+            {practiceReplay
+              ? <button type="button" className="mr-btn mr-btn-secondary" onClick={() => navigate({ page: "replay", code: practiceReplay.code })}>Back to move {practiceReplay.move}</button>
+              : actions.secondary && <button type="button" className="mr-btn mr-btn-secondary" onClick={() => press(actions.secondary!.id)}>{actionLabel(actions.secondary)}</button>}
+            <button type="button" className="mr-btn mr-btn-primary" onClick={() => press(actions.primary.id)}>{actionLabel(actions.primary)}{actions.primary.id !== "rematch" && <span aria-hidden="true"> →</span>}</button>
           </footer>
         </TermScope>
       </section>
@@ -263,22 +271,22 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
     {sheet === "ir" && report && <ResultSheet kind="ir" eyebrow={`Form IR-7 · Case ${caseNumber(matchId)} · ${game.round} rounds`} title="Incident Report" onClose={close}
       foot={(onWatch || code) && <ReplayFoot code={code} saved={saved} onWatch={onWatch} />}>
       <IncidentCaseFile report={report} labels={game.players.map((seat) => seat.character.name)} human={human} decided={decided}
-        review={allAuto ? <p className="mr-sheet-note">Auto played every turn, so Sensei has nothing to say about your play this time.</p> : hasReview && saved ? <SenseiReviewPanel saved={saved} onRedo={onRedo} /> : null}
+        review={allAuto ? <p className="mr-sheet-note">Auto played every turn, so Sensei has nothing to say about your play this time.</p> : hasReview && saved ? <SenseiReviewPanel saved={saved} onRedo={onRedo} onJump={openReplay} /> : null}
         onRecord={winnerLine ? { text: winnerLine, by: game.players[game.winner ?? 0].character.name } : null} bestFace={bestFace} />
     </ResultSheet>}
     {sheet === "sensei" && saved && <ResultSheet kind="sensei" eyebrow="Sensei's Review" title="Notes on your play" onClose={close}>
-      <SenseiReviewPanel saved={saved} onRedo={onRedo} />
+      <SenseiReviewPanel saved={saved} onRedo={onRedo} onJump={openReplay} />
     </ResultSheet>}
     {sheet === "redo" && saved && <ResultSheet kind="redo" eyebrow="Redo the Meeting · practice" title="Try a moment again" onClose={close}>
       <RedoPicker saved={saved} human={human} />
     </ResultSheet>}
-    {sheet === "comic" && story && <TopLayer rank={LAYER.sheet}><KoComic game={game} story={story} still={still} onDone={close} saved={saved} human={human} mode={eventLabel(kind) ?? plainModeName(session.setup.mode, "Quick Duel")} auto={split.autoTurns > 0} onWatch={onWatch ? () => { close(); onWatch(); } : undefined} /></TopLayer>}
+    {sheet === "comic" && story && <TopLayer rank={LAYER.sheet}><KoComic game={game} story={story} still={still} onDone={close} saved={saved} human={human} mode={label} auto={split.autoTurns > 0} onWatch={onWatch ? () => { close(); onWatch(); } : undefined} /></TopLayer>}
   </TopLayer>;
 }
 
 /** The Instant Replay page, with a way back to this result (app/result/result-return.ts). */
-function watchOnReplayPage(code: string, saved: SavedSession) {
-  keepResultFor(code, saved);
+function watchOnReplayPage(code: string, saved: SavedSession, move = 0) {
+  keepResultFor(code, saved, move);
   navigate({ page: "replay", code });
 }
 
@@ -327,11 +335,12 @@ function Receipt({ kind, payroll: pay, includes = [], onOpen }: { kind: string; 
       <span className="mr-receipt-merit">+{pay.merit}<small> <Term id="merit">Merit</Term></small></span>
       <span className="mr-receipt-paid" aria-hidden="true">Paid</span>
     </p>
+    <ClearanceEarned className="mr-receipt-note" points={levelMeritOf(pay)} />
     {chips.length > 0 && <p className="mr-receipt-chips">{chips.map((chip) => <span key={chip}>{chip}</span>)}</p>}
     <LevelLine pay={pay} />
     {(pay.meritOnly ?? 0) > 0 && <p className="mr-receipt-note">{pay.meritOnly} of it is <Term id="merit-only">Merit only</Term>.</p>}
     {includes.length > 0 && <p className="mr-receipt-note">Includes the {includes.join(" and the ")}.</p>}
-    {timesheet && <p className="mr-receipt-note"><Term id="timesheet">Timesheet</Term>: {timesheet.used ?? 0} / {timesheet.allowance ?? 0} today.</p>}
+    {timesheet && <p className="mr-receipt-note"><Term id="timesheet">Timesheet</Term>: {timesheetUsageWords(timesheet.used ?? 0, timesheet.allowance ?? 0)}{timesheet.carried ? ` · ${timesheet.carried} banked` : ""}.</p>}
     {more("How it adds up")}
   </section>;
 }
@@ -364,10 +373,11 @@ function LevelLine({ pay }: { pay: Payroll }) {
   const after = ((now - progress.floor) / progress.span) * 100;
   return <div className="mr-meter">
     <p className="mr-meter-label"><b><Term id="clearance-level">Clearance Level</Term> {progress.level}</b><span>{now.toLocaleString()} / {progress.next.toLocaleString()}</span></p>
-    <span className="mr-meter-bar" role="img" aria-label={`${Math.round(after)} per cent of the way to Level ${progress.level + 1}`}>
+    <p className="mr-receipt-note">{Math.max(0, progress.next - now).toLocaleString()} points to {clearanceGoalLabel(progress)}.</p>
+    <span className="mr-meter-bar" role="img" aria-label={`${Math.round(after)} per cent of the way to ${clearanceGoalLabel(progress, true)}`}>
       <span className="was" style={{ width: `${was}%` }} />
       <span className="gain" style={{ left: `${was}%`, width: `${Math.max(0, after - was)}%` }} />
-      {[25, 50, 75].map((tick) => <span key={tick} className="tick" style={{ left: `${tick}%` }} />)}
+      {!progress.maxed && [25, 50, 75].map((tick) => <span key={tick} className="tick" style={{ left: `${tick}%` }} />)}
     </span>
   </div>;
 }
@@ -382,7 +392,7 @@ function ReplayFoot({ code, saved, onWatch }: { code: string | null; saved: Save
   };
   return <>
     {code && <button type="button" className="mr-btn mr-btn-secondary" onClick={copy}>Copy link</button>}
-    <button type="button" className="mr-btn mr-btn-primary" onClick={() => (onWatch ? onWatch() : code && saved && watchOnReplayPage(code, saved))}>Watch the replay <span aria-hidden="true">▶</span></button>
+    <button type="button" className="mr-btn mr-btn-primary" onClick={() => (code && saved ? watchOnReplayPage(code, saved) : onWatch?.())}>Watch the replay <span aria-hidden="true">▶</span></button>
     <span className="sr-only" role="status">{copied}</span>
   </>;
 }

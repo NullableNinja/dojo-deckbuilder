@@ -9,8 +9,8 @@ import type { EventContext, SavedSession, TableOptions } from "../mat/engine-ses
 import { finishedBout } from "../result/finished-bouts";
 import { knockoutHp } from "../career/spare-uniform";
 import { boutSeating, type BossFight } from "./story-seating.ts";
-import { queueLaunch, savedDuelEvent } from "../play/launch-queue";
 import { navigate } from "../shell/routing";
+import { activityIsSaved, openActivityBout, type ActivityHandoffOptions } from "../today/event-handoff";
 import { sagaNames } from "./story-assets";
 import { boutChapter } from "./story-chapter.ts";
 import type { RunEnv, RunState } from "./story-view.ts";
@@ -59,12 +59,11 @@ export function boutContext(env: RunEnv, state: RunState, bout: SagaBout): Event
 }
 
 /** Sends the bout to the #play mat as the protagonist; `key` names the bout so its result is filed into it once. */
-export function launchSagaBout(bout: SagaBout, key: string, context: EventContext) {
-  queueLaunch({
+export function launchSagaBout(bout: SagaBout, key: string, context: EventContext, options: ActivityHandoffOptions) {
+  return openActivityBout({
     ...seatingRequest(bout), seed: bout.seed, table: sagaTable(),
     difficulty: bout.difficulty, event: { kind: SAGA_EVENT, id: key, context, ...boutChapter(bout) },
-  } as never);
-  navigate({ page: "playtest" });
+  }, options);
 }
 
 /**
@@ -72,13 +71,12 @@ export function launchSagaBout(bout: SagaBout, key: string, context: EventContex
  * the protagonist's seat. The save carries the bout's own event (its key, run strip and chapter), so the mat files its
  * result into the run like a bout fought by hand; the mat's Auto button hands it back (SM2-134).
  */
-export function takeOverSagaBout(bout: SagaBout, key: string, context: EventContext, save: SavedSession) {
+export function takeOverSagaBout(bout: SagaBout, key: string, context: EventContext, save: SavedSession, options: ActivityHandoffOptions) {
   const event = { kind: SAGA_EVENT, id: key, context, ...boutChapter(bout) };
-  queueLaunch({
+  return openActivityBout({
     ...seatingRequest(bout), seed: bout.seed, table: sagaTable(),
     difficulty: bout.difficulty, event, restore: { ...save, setup: { ...save.setup, event } },
-  } as never);
-  navigate({ page: "playtest" });
+  }, options);
 }
 
 /** The mat's result for a bout, once it has one: whether the protagonist won, the HP they finished on, and the opponent's. */
@@ -90,9 +88,8 @@ export function sagaBoutResult(key: string) {
 
 /** Whether the mat holds this bout mid-fight (a reload or a trip back to the board left it there). */
 export function boutOnMat(key: string): boolean {
-  const event = savedDuelEvent();
-  return event?.kind === SAGA_EVENT && event.id === key;
+  return activityIsSaved({ kind: SAGA_EVENT, id: key });
 }
 
 /** Back to a bout the mat is holding: #play resumes its saved duel. */
-export const resumeSagaBout = () => navigate({ page: "playtest" });
+export const resumeSagaBout = (key: string) => { if (boutOnMat(key)) navigate({ page: "playtest" }); };

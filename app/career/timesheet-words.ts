@@ -12,10 +12,16 @@ export const sourceLabel = (source: string | undefined) => (source && SOURCES[so
 
 const days = (count: number) => `${count} day${count === 1 ? "" : "s"}`;
 
+/** Today's spend and the separate carryover spend. */
+export function timesheetUsageWords(used: number, allowance: number) {
+  const spentFromBank = Math.max(0, used - allowance);
+  return `${Math.min(used, allowance)} / ${allowance} today${spentFromBank ? ` · ${spentFromBank} spent from bank` : ""}`;
+}
+
 /** "310 / 750 today", "+2 days banked" (or "+140 banked" for less than a day), and whether it is full. */
 export function meterWords(status: Pick<TimesheetStatus, "used" | "allowance" | "carried" | "bankedDays" | "full">) {
-  const bank = status.carried <= 0 ? null : status.bankedDays > 0 ? `+${days(status.bankedDays)} banked` : `+${status.carried} banked`;
-  const today = `${status.used} / ${status.allowance} today`;
+  const bank = status.carried <= 0 ? null : status.bankedDays > 0 && status.carried === status.bankedDays * status.allowance ? `+${days(status.bankedDays)} banked` : `+${status.carried} banked`;
+  const today = timesheetUsageWords(status.used, status.allowance);
   return {
     today, bank,
     full: status.full ? "Full until tomorrow" : null,
@@ -24,10 +30,10 @@ export function meterWords(status: Pick<TimesheetStatus, "used" | "allowance" | 
 }
 
 /** The payroll's "timesheet" line as words. */
-export function timesheetLineWords(line: Pick<PayrollLine, "source" | "charged" | "short" | "unpaid" | "used" | "allowance">) {
+export function timesheetLineWords(line: Pick<PayrollLine, "source" | "charged" | "short" | "unpaid" | "used" | "allowance" | "carried">) {
   const label = sourceLabel(line.source);
   if (line.unpaid) return `Kept going unpaid · ${label}: no Merit filed`;
-  const meter = `${line.used ?? 0} / ${line.allowance ?? 0} today`;
+  const meter = timesheetUsageWords(line.used ?? 0, line.allowance ?? 0) + (line.carried ? ` · ${line.carried} banked` : "");
   if ((line.short ?? 0) > 0) return `Timesheet full · ${label}: ${line.short} Merit not paid (${meter})`;
   return `Timesheet · ${label}: ${line.charged ?? 0} Merit charged (${meter})`;
 }

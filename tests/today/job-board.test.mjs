@@ -3,7 +3,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { boardFor, canReroll, contractSetup, dayBoard, fullBoardDone, IN_TRAY_DAYS, parseContractEvent, postings, rerollFor, shiftDay, TIERS } from "../../app/today/job-board.ts";
+import { boardFor, contractDeadline, dayBoard, fullBoardDone, IN_TRAY_DAYS, rerollFor, shiftDay, TIERS } from "../../app/today/job-board.ts";
+import { canReroll, postings } from "../../app/today/job-support.ts";
+import { contractSetup, parseContractEvent } from "../../app/today/job-bout.ts";
 import { loadEconomy } from "../../scripts/lib/economy-inputs.mjs";
 
 const read = (path) => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), "utf8"));
@@ -14,6 +16,14 @@ const ids = new Set(read("content/editions/second-printing/runtime.json").cards.
 const SP_RUNS = ids;
 const fighters = new Set(cards.filter((card) => card.cardType === "Character").map((card) => card.catalogId));
 const day = (offset) => new Date(Date.UTC(2026, 11, 1) + offset * 86_400_000).toISOString().slice(0, 10);
+
+test("a contract deadline follows its posting across the calendar and epilogues have no deadline", () => {
+  const regular = board.contracts.find((contract) => !contract.requires);
+  const epilogue = board.contracts.find((contract) => contract.requires);
+  assert.equal(contractDeadline("2026-12-31", regular), "2027-01-02");
+  assert.equal(contractDeadline("2026-12-31", epilogue), null);
+  assert.equal(contractDeadline("missing-date", regular), null);
+});
 
 test("every contract names real fighters and cards, and a known tier", () => {
   const seen = new Set();
@@ -191,7 +201,7 @@ test("a filled punch card pays once", () => {
 import { EngineSession } from "../../app/mat/engine-session.ts";
 import { withEdition } from "../../app/play/editions.ts";
 import { jobCardName } from "../../app/today/job-cards.ts";
-import { twistLines } from "../../app/today/job-board.ts";
+import { twistLines } from "../../app/today/job-bout.ts";
 
 test("every contract deals the Second Printing: its twist's Equipment is dealt, and the card names come from the Second Printing", () => {
   const spNames = new Map(read("content/editions/second-printing/runtime.json").cards.map((card) => [card.catalogId, card.name]));
@@ -215,7 +225,7 @@ test("Dispatch is retired: no crew code, data or copy is left behind", () => {
   assert.equal(read("content/edition-policy.json").activities?.dispatch, undefined);
   const source = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
   for (const path of ["app/play/play-setup.tsx", "app/today/today-checklist.tsx", "app/today/job-board-page.tsx", "app/today/job-cards.ts"]) assert.doesNotMatch(source(path), /job-dispatch|awayFighters|KIT_SERIES/, path);
-  assert.match(source("app/today/job-board-page.tsx"), /Busy\? Hand the bout to Auto on the mat\./);
+  assert.match(source("app/today/job-board-page.tsx"), /Hand the bout to Auto on the mat\./);
 });
 
 test("one settle path: the verdict shows what the mat filed and never pays itself", () => {

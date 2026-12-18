@@ -98,6 +98,28 @@ type RouteLane = { id: string; name: string; stamp: RouteStamp; stops: readonly 
 const STAMP_WORD: Record<RouteStamp, string> = { fight: "Fight", quiet: "Quiet", risk: "Risk" };
 const stopsWords = (count: number) => `${count} stop${count === 1 ? "" : "s"}`;
 
+type RouteResources = { hp: number; maxHp: number; pettyCash: number };
+
+function RouteComparison({ lanes, resources }: { lanes: readonly RouteLane[]; resources?: RouteResources }) {
+  return <details className="lstop-route-compare" onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.scrollIntoView({ block: "start" }); }}>
+    <summary>Compare both routes</summary>
+    {resources && <p className="lstop-route-compare__kit">You carry <b>{resources.hp}/{resources.maxHp} HP</b> and <b>{resources.pettyCash} Petty Cash</b>.</p>}
+    <table aria-label="Route comparison">
+      <thead><tr><td />{lanes.map((lane) => <th scope="col" key={lane.id}>{lane.name}<small>{STAMP_WORD[lane.stamp]}</small></th>)}</tr></thead>
+      <tbody>
+        {Array.from({ length: Math.max(...lanes.map((lane) => lane.stops.length)) }, (_, at) => <tr key={at}>
+          <th scope="row">Stop {at + 1}</th>
+          {lanes.map((lane) => {
+            const stop = lane.stops[at];
+            return <td key={lane.id}>{stop ? <><b>{stop.label}</b>{(stop.text || stop.chip) && <span>{stop.text || stop.chip}</span>}</> : "—"}</td>;
+          })}
+        </tr>)}
+        <tr><th scope="row">Prize</th>{lanes.map((lane) => <td key={lane.id}>{lane.prize}</td>)}</tr>
+      </tbody>
+    </table>
+  </details>;
+}
+
 function RouteCard({ lane, state, onChoose, onDetails }: {
   lane: RouteLane; state: "open" | "chosen" | "passed"; onChoose: () => void; onDetails: () => void;
 }) {
@@ -117,9 +139,9 @@ function RouteCard({ lane, state, onChoose, onDetails }: {
     <p className="lstop-route__prize"><span>Prize</span> {lane.prize}</p>
     <div className="lstop-route__actions">
       {state === "open"
-        ? <button type="button" className="button primary" onClick={onChoose}>Choose<span className="sr-only"> {lane.name}</span></button>
-        : <span className="lstop-route__picked" aria-hidden="true">{state === "chosen" ? "Your route" : "Not taken"}</span>}
-      <button type="button" className="button ghost" aria-haspopup="dialog" onClick={onDetails}>Details<span className="sr-only"> of {lane.name}</span></button>
+        ? <button type="button" className="button primary" onClick={onChoose}>Take {lane.name}</button>
+        : <span className="lstop-route__picked" aria-hidden="true">{state === "chosen" ? "Your route" : "Route skipped"}</span>}
+      <button type="button" className="button ghost" aria-haspopup="dialog" onClick={onDetails}>See stops<span className="sr-only"> on {lane.name}</span></button>
     </div>
   </li>;
 }
@@ -145,7 +167,7 @@ export function RouteDetailsSheet({ lane, open, onClose, onChoose }: { lane: Rou
       </ol>
       <p className="lstop-route__prize"><span>Prize</span> {lane.prize}</p>
       <footer className="lstop-sheet__foot">
-        {onChoose && <button type="button" className="button primary" onClick={onChoose}>Take this route</button>}
+        {onChoose && <button type="button" className="button primary" onClick={onChoose}>Take {lane.name}</button>}
         <button type="button" className="button ghost" onClick={onClose}>Close</button>
       </footer>
     </>}
@@ -157,13 +179,14 @@ export function RouteDetailsSheet({ lane, open, onClose, onChoose }: { lane: Rou
  * its name, "2 stops", every stop with its chip, and its prize; Choose takes it and Details opens a sheet about every
  * stop. Once a route is `chosen`, its card is marked and the other is dimmed.
  */
-export function RouteCards({ lanes, onChoose, chosen, label = "Choose a route" }: {
-  lanes: readonly RouteLane[]; onChoose: (id: string) => void; chosen?: string | null; label?: string;
+export function RouteCards({ lanes, onChoose, chosen, label = "Choose a route", resources }: {
+  lanes: readonly RouteLane[]; onChoose: (id: string) => void; chosen?: string | null; label?: string; resources?: RouteResources;
 }) {
   const [details, setDetails] = useState<string | null>(null);
   const shown = lanes.find((lane) => lane.id === details) ?? null;
   const stateOf = (lane: RouteLane) => !chosen ? "open" : lane.id === chosen ? "chosen" : "passed";
   return <div className="lstop-routes">
+    {lanes.length === 2 && <RouteComparison lanes={lanes} resources={resources} />}
     <ol className="lstop-routes__list" aria-label={label}>
       {lanes.map((lane) => <RouteCard key={lane.id} lane={lane} state={stateOf(lane)} onChoose={() => onChoose(lane.id)} onDetails={() => setDetails(lane.id)} />)}
     </ol>
@@ -185,7 +208,7 @@ export function CashChip({ amount }: { amount: number }) {
 type MerchantOffer = { label: string; text: string; price: number; affordable: boolean; sold?: boolean };
 
 /** The merchant: offer cards priced in Petty Cash (an offer you cannot afford is shown, and disabled), and Leave. */
-export function MerchantPanel({ name, keeper, text, cash, offers, onBuy, onLeave, leaveLabel = "Leave" }: {
+export function MerchantPanel({ name, keeper, text, cash, offers, onBuy, onLeave, leaveLabel = "Leave merchant" }: {
   name: string; keeper: string; text: string; cash: number; offers: readonly MerchantOffer[];
   onBuy: (index: number) => void; onLeave: () => void; leaveLabel?: string;
 }) {
@@ -201,18 +224,19 @@ export function MerchantPanel({ name, keeper, text, cash, offers, onBuy, onLeave
     <p className="lstop-shop__text">{text}</p>
     <ul className="lstop-shop__offers">
       {offers.map((offer, index) => {
-        const short = offer.price - cash;
-        const why = offer.sold ? "Sold" : !offer.affordable ? `Need ${short > 0 ? short : offer.price} more` : null;
+        const short = Math.max(0, offer.price - cash);
+        const why = !offer.sold && !offer.affordable ? `Need ${short} more Petty Cash` : null;
         return <li key={index}>
           <button type="button" className={`lstop-offer${offer.sold ? " is-sold" : ""}`} disabled={offer.sold || !offer.affordable} onClick={() => onBuy(index)}>
             <b className="lstop-offer__label">{offer.label}</b>
             <span className="lstop-offer__text">{offer.text}</span>
-            <span className="lstop-offer__price">{offer.sold ? "Sold" : `Buy · ${cashWords(offer.price)}`}</span>
-            {why && !offer.sold && <small className="lstop-offer__why">{why}</small>}
+            <span className="lstop-offer__price">{offer.sold ? "Sold this run" : `Buy · ${cashWords(offer.price)}`}</span>
+            {why && <small className="lstop-offer__why">{why}</small>}
           </button>
         </li>;
       })}
     </ul>
+    <p className="lstop-shop__text">Unspent Petty Cash stays with you for the next merchant.</p>
     <div className="lstop-actions"><button type="button" className="button ghost" onClick={onLeave}>{leaveLabel}</button></div>
   </section>;
 }

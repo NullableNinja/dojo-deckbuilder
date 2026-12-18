@@ -8,7 +8,8 @@ import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } fr
 import { autoStyles } from "../mat/auto-styles";
 import { careerStore } from "../career/career";
 import { useModalDialog } from "../ui/modal-dialog";
-import { AUTO_CONTINUE, logStopLabel, STOP_WORDS, type OrderLogEntry, type OrdersView, type StandingOrders, type StopReason } from "./ladder-orders";
+import { CampaignControlStatus } from "../ui/campaign-control-status.tsx";
+import { AUTO_CONTINUE, logStopLabel, nextOrderCheckpoint, STOP_WORDS, type OrderLogEntry, type OrdersView, type StandingOrders, type StopReason } from "./ladder-orders";
 import { chainTally } from "../mat/auto-continue";
 import { FLOORS, type FieldRun } from "./ladder-run";
 import { TimesheetGauge } from "../career/timesheet-meter";
@@ -21,8 +22,8 @@ export const handFloorNote = (name: string, handFloor: number) => handFloor >= F
   : `${name} can auto-continue on ${floorsWords(handFloor)}: the floors reached in a run fought at least half by hand.`;
 
 /** The Standing Orders sheet: how to fight, what to do at each stop, when to stop, and how to watch. Escape closes it. */
-export function OrdersSheet({ open, orders, view, fighterName, handFloor, onStart, onClose }: {
-  open: boolean; orders: StandingOrders; view: OrdersView; fighterName: string; handFloor: number;
+export function OrdersSheet({ open, orders, view, run, fighterName, handFloor, onStart, onClose }: {
+  open: boolean; orders: StandingOrders; view: OrdersView; run: FieldRun | null; fighterName: string; handFloor: number;
   onStart: (orders: StandingOrders, view: OrdersView) => void; onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -34,12 +35,16 @@ export function OrdersSheet({ open, orders, view, fighterName, handFloor, onStar
   const status = open ? careerStore.timesheet() : null;
   const choose = (row: string, option: string) => setDraft((current) => ({ ...current, choices: { ...current.choices, [row]: option } }));
   const toggle = (row: string, on: boolean) => setDraft((current) => ({ ...current, stops: { ...current.stops, [row]: on } }));
+  const manual = [...AUTO_CONTINUE.orders.filter((row) => draft.choices[row.id] === "ask").map((row) => row.label),
+    ...AUTO_CONTINUE.stops.filter((row) => draft.stops[row.id]).map((row) => row.label)];
+  const disabledHandoffs = AUTO_CONTINUE.stops.filter((row) => !draft.stops[row.id]).map((row) => row.label);
+  const checkpoint = open && run?.status === "active" ? nextOrderCheckpoint(run, draft, { handFloor, timesheetFull: status?.full ?? false, unpaid: false, ack: run.stop }) : null;
   return <dialog ref={ref} className="orders-sheet" aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onClose(); }} onClose={() => { if (open) onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <form className="orders-sheet__paper" onSubmit={(event) => { event.preventDefault(); onStart(draft, pickedView); }}>
       <header className="orders-sheet__head">
         <span className="eyebrow">Auto-continue · Corporate Ladder</span>
         <h2 id={titleId}>Standing Orders</h2>
-        <p>Set them once. Your agent plays stop after stop on these orders and hands the run back when a stop below comes up. {handFloorNote(fighterName, handFloor)}</p>
+        <p>These orders control the run until a handoff checked below. {handFloorNote(fighterName, handFloor)}</p>
         {status && <TimesheetGauge status={status} />}
       </header>
       <fieldset className="orders-row">
@@ -74,6 +79,14 @@ export function OrdersSheet({ open, orders, view, fighterName, handFloor, onStar
         </div>
       </fieldset>
       <footer className="orders-sheet__foot">
+        {checkpoint && <p className="orders-fixed" role="status">
+          {checkpoint.reason ? <><b>Next handoff</b> · {checkpoint.where} · {STOP_WORDS[checkpoint.reason].title}</> : <><b>Next bout on Auto</b> · {checkpoint.where}. The next handoff depends on this bout.</>}
+        </p>}
+        <details className="orders-handoff-preview"><summary>What can stop this run?</summary>
+          <p>The first matching checkpoint hands the run back to you.</p>
+          <ul>{[...AUTO_CONTINUE.fixedStops, ...manual].map((item) => <li key={item}>{item}</li>)}</ul>
+          {disabledHandoffs.length > 0 && <p><b>Optional handoffs off</b> · {disabledHandoffs.join(", ")}</p>}
+        </details>
         <button type="submit" className="button primary">Start auto-continue <span aria-hidden="true">→</span></button>
         <button type="button" className="button ghost" onClick={onClose}>Cancel</button>
       </footer>
@@ -108,7 +121,7 @@ export function ChainTicker({ entries, view, handBack, onStop, onHandBack, compa
   focusRef?: RefObject<HTMLDivElement | null>;
 }) {
   return <div className={`chain-ticker${compact ? " chain-ticker--compact" : ""}`} ref={focusRef} tabIndex={focusRef ? -1 : undefined} role={focusRef ? "group" : undefined} aria-label={focusRef ? "Auto-continue" : undefined}>
-    <p className="chain-ticker__head"><span className="chain-ticker__tape">Auto-continue · {view === "watch" ? "Watch" : "Brief"}</span>{handBack && <small> · stopping before the next bout</small>}</p>
+    <CampaignControlStatus className="chain-ticker__head" owner="orders" next={handBack ? "You take the next bout." : view === "watch" ? "Watch view." : "Brief view."} />
     {/* The controls come before the log: the log grows a line a step, and controls below it would slide down the
         screen (and under the bottom bar) while auto-play runs. Here they stay where the thumb found them. */}
     <div className="chain-ticker__controls">
@@ -134,7 +147,7 @@ export function StopCard({ reason, headingRef, onResume, onUnpaid, onDismiss, ch
   return <section className={`chain-stop is-${reason}`} aria-labelledby="chain-stop-title">
     <span className="chain-stop__stamp" aria-hidden="true">Handed back</span>
     <h2 id="chain-stop-title" ref={headingRef} tabIndex={-1}>{words.title}</h2>
-    <p>{words.text}</p>
+    <CampaignControlStatus owner="player" next={words.text} />
     {children && <div className="chain-stop__choice">{children}</div>}
     <div className="chain-stop__actions">
       {reason === "timesheet-full" && <button type="button" className="button primary" onClick={onUnpaid}>Keep going unpaid</button>}

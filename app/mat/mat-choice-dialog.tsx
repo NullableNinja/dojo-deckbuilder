@@ -25,7 +25,11 @@ export function ChoiceDialog({ game, pending, zones, onChoose }: { game: EngineG
   const cardFor = (option: EnginePending["options"][number]) => findInstance(game, String((option as { cardId?: string }).cardId ?? option.id).replace(/^(discard|activate):/, ""));
   const secondary = pending.options.filter((option) => SECONDARY_OPTION.test(option.id) || SECONDARY_LABEL.test(option.label));
   const primary = pending.options.filter((option) => !secondary.includes(option));
-  const source = typeof pending.sourceCardId === "string" ? findInstance(game, pending.sourceCardId) : null;
+  const playEffect = pending.kind === "sp-precommit";
+  const sourceId = typeof pending.sourceCardId === "string" ? pending.sourceCardId : playEffect ? pending.cardId : undefined;
+  const source = sourceId ? findInstance(game, sourceId) : null;
+  const title = playEffect ? source?.name ?? "Choose a card effect" : choiceTitle(pending);
+  const prompt = playEffect ? "Choose which effect to apply when you play this card." : choicePrompt(game, pending, HUMAN);
   // A Combo learned at a promotion or by Breakthrough is a certification moment: brass, like a reward.
   const tone = pending.kind === "denied-attack" ? "stamp" : pending.kind === "status-reward" || pending.kind.startsWith("combo-") || (pending as { characterAbility?: string }).characterAbility ? "brass" : zoneChoice ? "action" : "ink";
   useEffect(() => {
@@ -44,7 +48,7 @@ export function ChoiceDialog({ game, pending, zones, onChoose }: { game: EngineG
     <section ref={sheetRef} className={`qd-choice__sheet tone-${tone}`} data-tour={`choice-${pending.kind}`} role="dialog" aria-modal="true" aria-labelledby="qd-choice-title" aria-describedby="qd-choice-prompt">
       <header className="qd-choice__head">
         {source && <span className="qd-choice__source"><img src={artistUrl(source as MatCard) ?? cardPlaceholderUrl} alt="" /></span>}
-        <div><span className="qd-choice__eyebrow">Your decision{source ? ` · ${source.name}` : ""}</span><h2 id="qd-choice-title">{choiceTitle(pending)}</h2><p id="qd-choice-prompt">{choicePrompt(game, pending, HUMAN)}</p></div>
+        <div>{source && !playEffect && <span className="qd-choice__eyebrow">{source.name}</span>}<h2 id="qd-choice-title">{title}</h2><p id="qd-choice-prompt">{prompt}</p></div>
       </header>
       {zoneChoice ? <div className="qd-choice__zones">{primary.map((option) => { const damage = zones?.find((entry) => entry.zone.toLowerCase() === option.id.toLowerCase()); return <button type="button" key={option.id} className={option.id === best ? "is-best" : ""} onClick={() => onChoose(option.id)} aria-keyshortcuts={String(key(option))}>
         <b aria-hidden="true">{ZONE_LETTER[option.id] ?? option.label[0]}</b><span>{option.label}</span>{damage && <small>{damage.amount} damage if unblocked</small>}{option.id === best && <em>Best zone</em>}<kbd aria-hidden="true">{key(option)}</kbd>

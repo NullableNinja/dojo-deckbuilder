@@ -103,8 +103,7 @@ export function useAutoBattle({ run, watch, after, save, setReport }: AutoBattle
   const takeOver = (eventIndex: number) => {
     const pending = inReel.current;
     if (!pending || !fieldRunIsCurrent(run)) return;
-    inReel.current = null;
-    takeOverOnMat(run, takeOverSave(pending.bout, eventIndex), TABLE(run));
+    takeOverOnMat(run, takeOverSave(pending.bout, eventIndex), TABLE(run), () => { inReel.current = null; });
   };
   return { reel, reelPlace, battling, autoError, auto, reelClosed, takeOver };
 }

@@ -13,6 +13,7 @@
   .career-stamp > i, .ticket-note em i { color: var(--pf-action-text); font: 400 24px/1 var(--pf-display); font-style: normal; }
   .ticket-note { border-left: 6px solid var(--pf-action); }
   .ticket-note.is-sealed { border-left-color: var(--pf-brass); box-shadow: none; }
+  .ticket-note.is-sealed small { white-space: normal; }
   .ticket-note-punch { flex: none; width: 14px; height: 30px; border: 2px dashed var(--pf-line-strong); border-radius: 3px; }
   .ticket-note em { flex: none; display: flex; align-items: center; gap: 4px; color: var(--pf-action-text); font: 700 13px/1 var(--pf-label); font-style: normal; letter-spacing: .05em; text-transform: uppercase; }
   @media (max-width: 380px) { .ticket-note em { font-size: 0; } .ticket-note em i { font-size: 24px; } }

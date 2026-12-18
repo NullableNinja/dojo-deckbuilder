@@ -14,15 +14,19 @@ import { usePaperToast } from "../ui/paper-toast-context";
 import { navigate, replaceRoute, serializeRoute } from "../shell/routing";
 import { PLACES, placeById, placeRoute } from "../shell/site-navigation";
 import { TermScope } from "../ui/term";
+import { useMediaQuery } from "../ui/use-media-query";
+import { ReturnToMatch, SearchAllReferences } from "./reference-links";
 import "./field-manual-page.css";
 import { softFailure } from "../platform/soft-failure.ts";
 
 const TABS: PageTab<ManualTab>[] = MANUAL_TABS.map((tab) => ({ id: tab.id, label: tab.label, hint: `${tabEntries(tab.id).length} entries` }));
 const tabLabel = (tab: ManualTab) => MANUAL_TABS.find((entry) => entry.id === tab)?.label ?? "";
+const SEARCH_PAGE_SIZE = 30;
 
 export default function FieldManualPage({ tab: routeTab, entry: routeEntry }: { tab?: string; entry?: string }) {
   const named = manualEntry(routeEntry);
   const tab: ManualTab = named?.tab ?? (isManualTab(routeTab) ? routeTab : "terms");
+  const compact = useMediaQuery("(max-width: 600px)");
   // An old link that named a search rather than an entry (#rulings/official/<words>) lands as that search.
   const [query, setQuery] = useState(() => (routeEntry && !named ? routeEntry.replace(/-/g, " ") : ""));
   const results = useMemo(() => searchManual(query), [query]);
@@ -41,16 +45,21 @@ export default function FieldManualPage({ tab: routeTab, entry: routeEntry }: { 
       <h1 id="manual-title">Field Manual</h1>
       <p>Every word the game uses, filed in one folder.</p>
       <label className="search-box manual-search"><span aria-hidden="true">⌕</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search: Merit, Tempo, Guard…" aria-label="Search the Field Manual" />{query && <button type="button" onClick={() => setQuery("")} aria-label="Clear the search">×</button>}</label>
+      <div className="reference-lookup-actions"><SearchAllReferences query={query} /><ReturnToMatch /></div>
     </header>
-    {query.trim() ? <SearchResults query={query} results={results} onOpen={open} />
-      : <PageTabs id="manual" label="Field Manual tabs" tabs={TABS} value={tab} onChange={() => undefined} route={(next) => ({ page: "manual", tab: next })} sticky className="manual-folder">
+    {query.trim() ? <SearchResults key={query.trim()} query={query} results={results} onOpen={open} />
+      : <>{compact && <label className="manual-folder-select">Reference folder <select value={tab} onChange={(event) => {
+        const next = event.target.value;
+        if (isManualTab(next)) navigate({ page: "manual", tab: next });
+      }}>{TABS.map((entry) => <option key={entry.id} value={entry.id}>{entry.label}</option>)}</select></label>}
+      <PageTabs id="manual" label="Field Manual tabs" tabs={TABS} value={tab} onChange={() => undefined} route={(next) => ({ page: "manual", tab: next })} pager={!compact} sticky={!compact} className="manual-folder">
         <TermScope>{tab === "terms" ? <TermsTab onOpen={open} />
           : tab === "house" ? <HouseTab onOpen={open} />
           : tab === "rulings" ? <RulingsTab onOpen={open} />
           : tab === "rewards" ? <RewardsTab onOpen={open} />
           : tab === "mat" ? <MatTab onOpen={open} />
           : <ModesTab onOpen={open} />}</TermScope>
-      </PageTabs>}
+      </PageTabs></>}
     {SUPPORT_URL && <aside className="manual-about" aria-labelledby="manual-about-title" id="support">
       <h2 id="manual-about-title">About Paper-Fu</h2>
       <p>Paper-Fu is free to play, with no ads and no tracking. If it made your day, you can buy the dojo a coffee.</p>
@@ -63,9 +72,21 @@ export default function FieldManualPage({ tab: routeTab, entry: routeEntry }: { 
 type Opens = { onOpen: (entry: ManualEntry) => void };
 
 function SearchResults({ query, results, onOpen }: Opens & { query: string; results: ManualEntry[] }) {
+  const [limit, setLimit] = useState(SEARCH_PAGE_SIZE);
+  const rows = useRef<HTMLDivElement>(null);
+  const nextFocus = useRef<number | null>(null);
+  const shown = Math.min(limit, results.length);
+  const remaining = results.length - shown;
+  const showMore = () => { nextFocus.current = shown; setLimit(limit + SEARCH_PAGE_SIZE); };
+  useEffect(() => {
+    if (nextFocus.current === null) return;
+    (rows.current?.children[nextFocus.current] as HTMLElement | undefined)?.focus();
+    nextFocus.current = null;
+  }, [limit]);
   return <section className="manual-results" aria-labelledby="manual-results-title">
-    <h2 id="manual-results-title" className="manual-section-label" role="status">{results.length ? `${results.length} ${results.length === 1 ? "entry" : "entries"} for “${query.trim()}”` : `Nothing filed under “${query.trim()}”`}</h2>
-    <div className="manual-rows">{results.slice(0, 30).map((entry) => <EntryRow key={entry.id} entry={entry} where onOpen={onOpen} />)}</div>
+    <h2 id="manual-results-title" className="manual-section-label" role="status">{results.length ? `${remaining ? `${shown} of ` : ""}${results.length} ${results.length === 1 ? "entry" : "entries"} for “${query.trim()}”` : `Nothing filed under “${query.trim()}”`}</h2>
+    <div ref={rows} className="manual-rows">{results.slice(0, shown).map((entry) => <EntryRow key={entry.id} entry={entry} where onOpen={onOpen} />)}</div>
+    {remaining > 0 && <button type="button" className="button ghost" onClick={showMore}>Show {Math.min(remaining, SEARCH_PAGE_SIZE)} more</button>}
   </section>;
 }
 
@@ -78,17 +99,20 @@ function EntryRow({ entry, where = false, line, onOpen }: Opens & { entry: Manua
 }
 
 /** A topic's entries as chips: the whole Terms index fits in about two screens. */
-function ChipIndex({ tab, onOpen }: Opens & { tab: ManualTab }) {
+function ChipIndex({ tab, onOpen, definitions = false }: Opens & { tab: ManualTab; definitions?: boolean }) {
   return <>{tabTopics(tab).map((group) => <section key={group.topic} className="manual-topic" aria-label={group.topic}>
     <h2 className="manual-section-label">{group.topic} <small>{group.entries.length}</small></h2>
-    <div className="manual-chips">{group.entries.map((entry) => <button key={entry.id} type="button" className={`manual-chip${entry.draft ? " is-draft" : ""}`} onClick={() => onOpen(entry)} aria-haspopup="dialog">{entry.term}{entry.draft && <span className="sr-only"> (draft)</span>}</button>)}</div>
+    {definitions ? <div className="manual-rows">{group.entries.map((entry) => <EntryRow key={entry.id} entry={entry} onOpen={onOpen} />)}</div>
+      : <div className="manual-chips">{group.entries.map((entry) => <button key={entry.id} type="button" className={`manual-chip${entry.draft ? " is-draft" : ""}`} onClick={() => onOpen(entry)} aria-haspopup="dialog">{entry.term}{entry.draft && <small className="manual-draft-stamp">Draft</small>}</button>)}</div>}
   </section>)}</>;
 }
 
 function TermsTab({ onOpen }: Opens) {
+  const [definitions, showDefinitions] = useState(false);
   return <>
     <p className="manual-lede">The rules words, filed by topic. Tap one for its meaning. <span className="manual-key"><i className="manual-chip is-draft is-key" aria-hidden="true">Dashed</i> new entries waiting for approval.</span></p>
-    <ChipIndex tab="terms" onOpen={onOpen} />
+    <button className="button ghost" type="button" aria-pressed={definitions} onClick={() => showDefinitions(!definitions)}>Show short definitions</button>
+    <ChipIndex tab="terms" onOpen={onOpen} definitions={definitions} />
   </>;
 }
 

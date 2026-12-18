@@ -107067,6 +107067,530 @@
       "artAcceptance": "Pass: Independent visual review. One rust paper yoyo has a continuous taut ivory string around the lifted navy shell tab on an unmistakably hollow manila sleeve, while a second tab remains in place. Crease and physical connections are readable; no flesh limb or hand. Both actual composites show full sleeve/yoyo/string/tab edges, muted angular cardstock depth and clear outer transparency, without haze/checkerboard, stage or unrelated props.",
       "artSource": "Built-in included image_gen",
       "artVersion": "ddb-con-core-062__art-v2.png"
+    },
+    {
+      "id": "PF-BP011",
+      "artFile": "ddb-bpr-core-011__art-v1.png",
+      "reviewStatus": "Authored for Boss Blitz V2 Milestone B; stats and rules pending owner review",
+      "sourceCatalogId": "DDB-BPR-CORE-011",
+      "sourceCategory": "Boss Profile",
+      "name": "The Stamp Custodian",
+      "type": "Boss Profile",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Setup",
+      "bossStats": {
+        "atk": 2,
+        "def": 3,
+        "speed": 4,
+        "stageFit": [
+          "Rival"
+        ]
+      },
+      "bossRevision": 2,
+      "rules": "Stage Fit: Rival. The first time a face-up Boss Defense is replaced each round, the next Boss Attack before Honor gets +1 Power on its first strike.",
+      "triggerLabel": "GUARD REPLACED",
+      "limitLabel": "ONCE / ROUND; NEXT ATTACK",
+      "rail": [
+        {
+          "label": "ATK / DEF",
+          "value": "2 / 3",
+          "role": "power"
+        },
+        {
+          "label": "Speed",
+          "value": 4,
+          "role": "utility"
+        }
+      ],
+      "fullRail": [
+        {
+          "label": "ATK",
+          "value": 2,
+          "role": "power"
+        },
+        {
+          "label": "DEF",
+          "value": 3,
+          "role": "power"
+        },
+        {
+          "label": "Speed",
+          "value": 4,
+          "role": "utility"
+        }
+      ],
+      "tags": [
+        "Boss Profile",
+        "Rival",
+        "Boss Guard",
+        "Replacement"
+      ],
+      "archetypes": [
+        "Guard Management"
+      ],
+      "flavor": "Every stamp has its place. Mine has two drawers and a reserved parking spot.",
+      "decision": "Spend the current Guard first, or strike a zone the stamp leaves open.",
+      "weakness": "Only +1, once per round; the first Guard never triggers it.",
+      "ruling": "Count one face-up Boss Defense replacing another.",
+      "example": "A Mid Guard is replaced by High: the next strike gets +1.",
+      "artMode": "boss-profile",
+      "artCastIds": [],
+      "artBrief": "Owner portrait from assets/overhaul-v2.",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "afterResolve",
+          "action": "conditional",
+          "target": "self",
+          "conditions": [
+            {
+              "kind": "eventIsBossGuardReplacement",
+              "operator": "==",
+              "value": true
+            },
+            {
+              "kind": "firstBossGuardReplacementThisRound",
+              "operator": "==",
+              "value": true
+            }
+          ],
+          "then": [
+            {
+              "action": "conditional",
+              "target": "self",
+              "options": {
+                "procedure": "armNextBossAttackPower",
+                "automatic": true,
+                "descriptiveOnly": true,
+                "stacking": "replaceSameCatalogMarker",
+                "amount": 1,
+                "strike": "first",
+                "consume": "nextBossAttackDeclaration",
+                "expires": "nextHonor"
+              }
+            }
+          ],
+          "limit": {
+            "scope": "round",
+            "sharedBy": "boss+catalogId",
+            "count": 1
+          }
+        }
+      ],
+      "mechanicsContract": "paper-fu-combat-v3-playtest-01",
+      "governingRules": {
+        "snapshot": "redesign/comparison/current-main/rules.json",
+        "revision": "b06fb4f9642b3f551b3084c4b4104911b3d67aed",
+        "rulings": [
+          "DDB-RUL-003",
+          "DDB-RUL-004",
+          "DDB-RUL-109",
+          "DDB-RUL-110",
+          "DDB-RUL-117",
+          "DDB-RUL-118"
+        ]
+      },
+      "mechanicsReviewPending": true,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 2 only; stats and program authored for Milestone B from existing Profile patterns, pending owner review."
+      ]
+    },
+    {
+      "id": "PF-BP012",
+      "artFile": "ddb-bpr-core-012__art-v1.png",
+      "reviewStatus": "Authored for Boss Blitz V2 Milestone B; stats and rules pending owner review",
+      "sourceCatalogId": "DDB-BPR-CORE-012",
+      "sourceCategory": "Boss Profile",
+      "name": "The Backlog Registrar",
+      "type": "Boss Profile",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Setup",
+      "bossStats": {
+        "atk": 3,
+        "def": 3,
+        "speed": 2,
+        "stageFit": [
+          "Mini-Boss"
+        ]
+      },
+      "bossRevision": 2,
+      "rules": "Stage Fit: Mini-Boss. The first time a Boss Attack is Blocked each round, the next Boss Attack before Honor gets +1 Power on its first strike.",
+      "triggerLabel": "FIRST BLOCK",
+      "limitLabel": "ONCE / ROUND; NEXT ATTACK",
+      "rail": [
+        {
+          "label": "ATK / DEF",
+          "value": "3 / 3",
+          "role": "power"
+        },
+        {
+          "label": "Speed",
+          "value": 2,
+          "role": "utility"
+        }
+      ],
+      "fullRail": [
+        {
+          "label": "ATK",
+          "value": 3,
+          "role": "power"
+        },
+        {
+          "label": "DEF",
+          "value": 3,
+          "role": "power"
+        },
+        {
+          "label": "Speed",
+          "value": 2,
+          "role": "utility"
+        }
+      ],
+      "tags": [
+        "Boss Profile",
+        "Mini-Boss",
+        "Block Punish"
+      ],
+      "archetypes": [
+        "Tempo Pressure"
+      ],
+      "flavor": "Your queue number is 4. We are currently serving the concept of 3.",
+      "decision": "Choose which Boss Attack to Block first.",
+      "weakness": "Only the first Block each round, only +1.",
+      "ruling": "Count the first Boss Attack Blocked this round.",
+      "example": "You Block its first strike: the next gets +1.",
+      "artMode": "boss-profile",
+      "artCastIds": [],
+      "artBrief": "Owner portrait from assets/overhaul-v2.",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "onBlock",
+          "action": "conditional",
+          "target": "self",
+          "conditions": [
+            {
+              "kind": "eventIsBossAttack",
+              "operator": "==",
+              "value": true
+            },
+            {
+              "kind": "firstBossAttackBlockThisRound",
+              "operator": "==",
+              "value": true
+            }
+          ],
+          "then": [
+            {
+              "action": "conditional",
+              "target": "self",
+              "options": {
+                "procedure": "armNextBossAttackPower",
+                "automatic": true,
+                "descriptiveOnly": true,
+                "stacking": "replaceSameCatalogMarker",
+                "amount": 1,
+                "strike": "first",
+                "consume": "nextBossAttackDeclaration",
+                "expires": "nextHonor"
+              }
+            }
+          ],
+          "limit": {
+            "scope": "round",
+            "sharedBy": "boss+catalogId",
+            "count": 1
+          }
+        }
+      ],
+      "mechanicsContract": "paper-fu-combat-v3-playtest-01",
+      "governingRules": {
+        "snapshot": "redesign/comparison/current-main/rules.json",
+        "revision": "b06fb4f9642b3f551b3084c4b4104911b3d67aed",
+        "rulings": [
+          "DDB-RUL-003",
+          "DDB-RUL-004",
+          "DDB-RUL-109",
+          "DDB-RUL-110",
+          "DDB-RUL-117",
+          "DDB-RUL-118"
+        ]
+      },
+      "mechanicsReviewPending": true,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 2 only; stats and program authored for Milestone B from existing Profile patterns, pending owner review."
+      ]
+    },
+    {
+      "id": "PF-BP013",
+      "artFile": "ddb-bpr-core-013__art-v1.png",
+      "reviewStatus": "Authored for Boss Blitz V2 Milestone B; stats and rules pending owner review",
+      "sourceCatalogId": "DDB-BPR-CORE-013",
+      "sourceCategory": "Boss Profile",
+      "name": "Deputy Return Address",
+      "type": "Boss Profile",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Setup",
+      "bossStats": {
+        "atk": 3,
+        "def": 2,
+        "speed": 3,
+        "stageFit": [
+          "Mini-Boss"
+        ]
+      },
+      "bossRevision": 2,
+      "rules": "Stage Fit: Mini-Boss. Once per player per round, when their second Attack card against this Boss resolves in the same zone as their first, apply 1 Paper Cut (cap 2) to that attacker until their next Hide.",
+      "triggerLabel": "SAME ZONE TWICE",
+      "limitLabel": "ONCE / PLAYER / ROUND",
+      "rail": [
+        {
+          "label": "ATK / DEF",
+          "value": "3 / 2",
+          "role": "power"
+        },
+        {
+          "label": "Speed",
+          "value": 3,
+          "role": "utility"
+        }
+      ],
+      "fullRail": [
+        {
+          "label": "ATK",
+          "value": 3,
+          "role": "power"
+        },
+        {
+          "label": "DEF",
+          "value": 2,
+          "role": "power"
+        },
+        {
+          "label": "Speed",
+          "value": 3,
+          "role": "utility"
+        }
+      ],
+      "tags": [
+        "Boss Profile",
+        "Mini-Boss",
+        "Zone Repeat",
+        "Status"
+      ],
+      "archetypes": [
+        "Zone Discipline"
+      ],
+      "flavor": "A properly addressed form always comes back. Usually with a fee.",
+      "decision": "Vary your zones each round.",
+      "weakness": "Only the second Attack card, once per player; Paper Cut caps at 2.",
+      "ruling": "Compare the first two Attack cards' declared zones this round.",
+      "example": "High, then High again: 1 Paper Cut.",
+      "artMode": "boss-profile",
+      "artCastIds": [],
+      "artBrief": "Owner portrait from assets/overhaul-v2.",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "afterResolve",
+          "action": "conditional",
+          "target": "self",
+          "conditions": [
+            {
+              "kind": "eventIsPlayerAttackAgainstBoss",
+              "operator": "==",
+              "value": true
+            },
+            {
+              "kind": "eventPlayerAttackOrdinalAgainstBossThisRound",
+              "operator": "==",
+              "value": 2
+            },
+            {
+              "kind": "declaredZoneMatchesEventPlayerFirstAttack",
+              "operator": "==",
+              "value": true
+            },
+            {
+              "kind": "recordedAttackerConscious",
+              "operator": "==",
+              "value": true
+            }
+          ],
+          "then": [
+            {
+              "action": "applyStatus",
+              "target": "opponent",
+              "amount": 1,
+              "options": {
+                "statusDefinition": "authoring-contract.statuses",
+                "targetFighter": "recordedAttacker",
+                "cap": 2,
+                "expires": "affectedControllerNextTurnHide"
+              },
+              "status": "Paper Cut"
+            }
+          ],
+          "limit": {
+            "scope": "round",
+            "sharedBy": "eventPlayer+catalogId",
+            "count": 1
+          }
+        }
+      ],
+      "mechanicsContract": "paper-fu-combat-v3-playtest-01",
+      "governingRules": {
+        "snapshot": "redesign/comparison/current-main/rules.json",
+        "revision": "b06fb4f9642b3f551b3084c4b4104911b3d67aed",
+        "rulings": [
+          "DDB-RUL-003",
+          "DDB-RUL-004",
+          "DDB-RUL-109",
+          "DDB-RUL-110",
+          "DDB-RUL-117",
+          "DDB-RUL-118"
+        ]
+      },
+      "mechanicsReviewPending": true,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 2 only; stats and program authored for Milestone B from existing Profile patterns, pending owner review."
+      ]
+    },
+    {
+      "id": "PF-BP014",
+      "artFile": "ddb-bpr-core-014__art-v1.png",
+      "reviewStatus": "Authored for Boss Blitz V2 Milestone B; stats and rules pending owner review",
+      "sourceCatalogId": "DDB-BPR-CORE-014",
+      "sourceCategory": "Boss Profile",
+      "name": "The Cabinet's Acting Lock",
+      "type": "Boss Profile",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Setup",
+      "bossStats": {
+        "atk": 4,
+        "def": 3,
+        "speed": 1,
+        "stageFit": [
+          "Final Boss"
+        ]
+      },
+      "bossRevision": 2,
+      "rules": "Stage Fit: Final Boss. Once per round, after one player strike deals 3 or more actual HP damage to this Boss, it discards its face-up Boss Guard.",
+      "triggerLabel": "TAKES 3+ HP IN ONE STRIKE",
+      "limitLabel": "ONCE / ROUND",
+      "rail": [
+        {
+          "label": "ATK / DEF",
+          "value": "4 / 3",
+          "role": "power"
+        },
+        {
+          "label": "Speed",
+          "value": 1,
+          "role": "utility"
+        }
+      ],
+      "fullRail": [
+        {
+          "label": "ATK",
+          "value": 4,
+          "role": "power"
+        },
+        {
+          "label": "DEF",
+          "value": 3,
+          "role": "power"
+        },
+        {
+          "label": "Speed",
+          "value": 1,
+          "role": "utility"
+        }
+      ],
+      "tags": [
+        "Boss Profile",
+        "Final Boss",
+        "Boss Guard",
+        "Burst Reward"
+      ],
+      "archetypes": [
+        "Guard Break"
+      ],
+      "flavor": "I am Acting Lock until the permanent lock finishes its locking certification.",
+      "decision": "Land one Hit of 3 or more to strip the Guard.",
+      "weakness": "Small Hits never add up; once per round.",
+      "ruling": "Check one strike's actual HP loss after all reduction.",
+      "example": "A 4-damage Hit discards the Guard.",
+      "artMode": "boss-profile",
+      "artCastIds": [],
+      "artBrief": "Owner portrait from assets/overhaul-v2.",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "onHit",
+          "action": "conditional",
+          "target": "self",
+          "conditions": [
+            {
+              "kind": "eventTargetIsSourceBoss",
+              "operator": "==",
+              "value": true
+            },
+            {
+              "kind": "actualStrikeHpLoss",
+              "operator": ">=",
+              "value": 3
+            }
+          ],
+          "then": [
+            {
+              "action": "conditional",
+              "target": "self",
+              "options": {
+                "procedure": "discardFaceUpBossGuard",
+                "automatic": true,
+                "descriptiveOnly": true,
+                "reason": "directRemoval",
+                "ifPresent": true
+              }
+            }
+          ],
+          "limit": {
+            "scope": "round",
+            "sharedBy": "boss+catalogId",
+            "count": 1
+          }
+        }
+      ],
+      "mechanicsContract": "paper-fu-combat-v3-playtest-01",
+      "governingRules": {
+        "snapshot": "redesign/comparison/current-main/rules.json",
+        "revision": "b06fb4f9642b3f551b3084c4b4104911b3d67aed",
+        "rulings": [
+          "DDB-RUL-003",
+          "DDB-RUL-004",
+          "DDB-RUL-109",
+          "DDB-RUL-110",
+          "DDB-RUL-117",
+          "DDB-RUL-118"
+        ]
+      },
+      "mechanicsReviewPending": true,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 2 only; stats and program authored for Milestone B from existing Profile patterns, pending owner review."
+      ]
     }
   ]
 }

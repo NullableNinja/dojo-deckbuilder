@@ -36,7 +36,8 @@ function Harness() {
       const saved = read() ?? run;
       const state = replay(env, createChapterRun(env, { arcId: saved.arcId, chapterId: saved.chapterId, seed: saved.seed }), saved.actions);
       const result = simBout(env, state);
-      window.setTimeout(() => file({ won: result.won, hpAfter: result.hpAfter, opponentHpAfter: result.opponentHpAfter, how: how === "handback" ? "watched" : how }), 300);
+      const playedBy = how === "hand" || how === "restart" ? "hand" : "watched";
+      window.setTimeout(() => file({ won: result.won, hpAfter: result.hpAfter, opponentHpAfter: result.opponentHpAfter, how: playedBy }), 300);
     }}
     onExit={() => { write(null); setRun(null); }} />;
 }

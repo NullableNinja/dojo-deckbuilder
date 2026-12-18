@@ -30,13 +30,14 @@ export function ShellTop({ route, match, deskOpen, brand, badge, onNavigate, onD
   const back = backRoute(route);
   // Play is titled by the format being set up (#play/tag-team reads "Tag Team", not the page's "Quick Duel").
   const title = route.page === "playtest" && route.format ? formatTitle(route.format) : pageLabel(route.page);
+  const phoneTitle = route.page === "fundamentals" ? "Exams" : title;
   return <header className="shell-top">
     {root
       ? <a className="shell-brand" href={serializeRoute({ page: "home" })} aria-label="Dojo Deckbuilder, Home" onClick={(event) => routeClick(event, () => onNavigate({ page: "home" }))}>{brand}</a>
       : <a className="shell-back" href={serializeRoute(back)} aria-label={`Back to ${pageLabel(back.page)}`} onClick={(event) => routeClick(event, () => onNavigate(back))}><ShellIcon name="back" /></a>}
     <div className="shell-title">
       {!root && <small>{OWNER_NAME[owner]}</small>}
-      <b>{title}</b>
+      <b>{phoneTitle}</b>
     </div>
     <button type="button" className="shell-search" onClick={onSearch} aria-label="Search modes, cards and rules" aria-keyshortcuts="/ Control+K Meta+K" aria-haspopup="dialog"><ShellIcon name="search" /></button>
     {badge}

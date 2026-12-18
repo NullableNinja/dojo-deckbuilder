@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { boutSetup, createChapterRun, describe, legalActions, replay, runReceipt, step } from "../../engine/story/chapter-run.mjs";
+import { boutSetup, choiceBlockedReason, createChapterRun, describe, legalActions, replay, runReceipt, step } from "../../engine/story/chapter-run.mjs";
 import { autoAction, bandFailures, simulateChapter, simulateMany, simBout } from "../../engine/story/sim.mjs";
 import { eventChoice } from "../../engine/story/events.mjs";
 import { SPACE_KINDS } from "../../engine/story/board.mjs";
@@ -233,6 +233,34 @@ test("the shop sells from a stock drawn once, stays open after a purchase, and p
   assert.equal(bought.receipts, 30 - TEST.pkg.rules.shop.heal);
   const broke = moveBy(TEST, { ...at(fresh(), "t04"), receipts: 0 }, 1).state;
   assert.deepEqual(legalActions(TEST, broke).map(({ option }) => broke.queue[0].options[option].label), ["Leave"]);
+});
+
+test("a Desk Item purchase needs space and an unowned item, while old purchase logs replay", () => {
+  const raw = testRaw();
+  raw.package.rules.deskItemCap = 1;
+  const env = testEnv(raw);
+  const start = { ...at(fresh(7, env), "t04"), receipts: 30, deskItems: ["d-1"] };
+  const landed = moveBy(env, start, 1).state;
+  const options = landed.queue[0].options;
+  const index = options.findIndex((option) => option.deskItem === "d-2");
+  const action = { type: "choose", option: index };
+  const price = env.pkg.rules.shop.deskItem;
+  assert.ok(index >= 0, "the original offer keeps its stock index");
+  assert.equal(choiceBlockedReason(env, landed, options[index]), "desk-items-full");
+  assert.ok(!legalActions(env, landed).some((choice) => choice.option === index));
+  assert.throws(() => step(env, landed, action), /Illegal action/);
+  assert.equal(landed.receipts, 30);
+  const alreadyOwned = { ...landed, deskItems: ["d-2"] };
+  assert.equal(choiceBlockedReason(env, alreadyOwned, options[index]), "desk-item-owned");
+  assert.throws(() => step(env, alreadyOwned, action), /Illegal action/);
+  const legacy = replay(env, landed, [action]);
+  assert.equal(legacy.receipts, 30 - price);
+  assert.deepEqual(legacy.deskItems, ["d-1"]);
+  const withRoom = { ...landed, deskItems: [] };
+  assert.equal(choiceBlockedReason(env, withRoom, options[index]), null);
+  const bought = step(env, withRoom, action).state;
+  assert.equal(bought.receipts, 30 - price);
+  assert.deepEqual(bought.deskItems, ["d-2"]);
 });
 
 test("a purchase that asks for a card (shred, copy) asks first; the shop opens again after", () => {

@@ -63,6 +63,9 @@
    the left and where it stands on the right; the controls open in a file sheet (app/ui/file-sheet.tsx). */
 @layer components {
   .settings-rows { display: grid; margin-top: 16px; padding: 4px 0; }
+  .settings-play-groups { display: grid; gap: 12px; }
+  .settings-play-groups > .settings-rows { margin: 0; }
+  .settings-rows__title { margin: 0; padding: 12px 15px 8px; color: var(--pf-ink); font: 400 20px/1.1 var(--pf-display); }
   .settings-rows > .career-stamp { width: auto; margin: 10px 12px; }
   .settings-row { min-height: 56px; display: grid; grid-template-columns: minmax(0, 1fr) 20px; align-items: center; column-gap: 12px; row-gap: 2px; padding: 8px 16px; color: var(--pf-ink); background: none; border: 0; border-bottom: 1px solid var(--pf-line); text-align: left; cursor: pointer; }
   .settings-rows > .settings-row:last-of-type { border-bottom: 0; }

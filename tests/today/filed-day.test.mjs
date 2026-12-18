@@ -74,3 +74,22 @@ test("every default daily gate (local day, day number, ISO week, Card of the Day
   setDayFloor(() => null);
   assert.equal(localDay(), "2099-06-17", "this visit remembers the latest day it has seen");
 });
+
+test("a zero-pay Ladder Auto win leaves the next eligible win's bonus intact", async () => {
+  const day = "2026-12-14";
+  const initial = {
+    ...economy.newCareer({ profileId: "unpaid-win", createdAt: day + "T12:00:00Z", rngSeed: 91 }),
+    timesheet: { day, used: 750, carried: 0, bySource: { "ladder-auto": 750 } },
+  };
+  const unpaid = economy.applyMatchResult(initial, { ...win("auto-win"), mode: "field-test", table: "auto-battle", day });
+  assert.equal(unpaid.payroll.merit, 0);
+  assert.equal(unpaid.state.stats.wins, 1, "the win remains in the record");
+  assert.equal(unpaid.state.streak.lastWinDay, day);
+  assert.equal(unpaid.state.streak.lastFirstWinBonusDay, null);
+  const restored = await parseCode(await exportCode(unpaid.state));
+  const merged = economy.mergeCareers(unpaid.state, restored);
+  const first = economy.applyMatchResult(merged, { ...win("hand-win"), day });
+  assert.ok(firstWinMerit(first.payroll) > 0);
+  assert.ok(first.payroll.stubs > 0);
+  assert.equal(firstWinMerit(economy.applyMatchResult(first.state, { ...win("second-hand-win"), day }).payroll), 0);
+});

@@ -5,13 +5,14 @@ import { EngineSession, type SavedSession, type TableOptions } from "./engine-se
 import { newMatSession, type MatLaunch } from "./mat-session.ts";
 import { careerStore } from "../career/career";
 import { isRetiredSave } from "../play/retired-match.ts";
-import { DUEL_SAVE_KEY, finishSavedDuel, markUnattended } from "./auto-runner";
+import { finishUnattended, markUnattended } from "./auto-runner";
+import { keepFinishedAway } from "./auto-finished.ts";
+import { readDuelSave, updateDuelSave } from "./duel-save.ts";
 import { liveBout, type LiveOrigin, type ReleaseMode } from "./live-bout.ts";
 import { browserDeps, fileFinishedMatch } from "../result/match-filing";
 import { recordForgeMatch } from "../forge/forge-ledger-record";
 import { eventReturn } from "../result/match-events";
 import { navigate } from "../shell/routing";
-import { saveStorage } from "../platform/save-store.ts";
 import { usePaperToast } from "../ui/paper-toast-context";
 import { AUTO_WORDS } from "./auto-battle-controls.ts";
 import { restoreCampaignReelRevision } from "./campaign-reel-save.ts";
@@ -24,12 +25,8 @@ export type QuickDuelStart = MatLaunch | "resume";
 
 type SessionOptions = { rulesVersion: string; table: TableOptions; difficulty: string };
 
-function readSaved(): SavedSession | null {
-  try { return JSON.parse(saveStorage.getItem(DUEL_SAVE_KEY) ?? "null") as SavedSession | null; } catch { return null; }
-}
-
-export function clearSaved() {
-  try { saveStorage.removeItem(DUEL_SAVE_KEY); } catch { /* storage blocked: nothing was saved */ }
+function readSaved(raw: string | null): SavedSession | null {
+  try { return JSON.parse(raw ?? "null") as SavedSession | null; } catch { return null; }
 }
 
 /** `retired`: the match asked for is a retired First Printing match (app/play/retired-match.ts), so the mat shows the one
@@ -43,14 +40,16 @@ export type Opening = { session: EngineSession | null; finishedAway: boolean; re
  * once and opens on the "Your fighter finished the bout" card (docs/auto-battle-plan.md §3.7). It only reads, so it may
  * run twice; the mat lets go of the pop-up's session once it is mounted.
  */
-export function openingSession(start: QuickDuelStart, options: SessionOptions): Opening {
+export function openingSession(start: QuickDuelStart, options: SessionOptions, rawSave = readDuelSave()): Opening {
   if (start !== "resume") {
     if (start.restore && isRetiredSave(start.restore)) return { session: null, finishedAway: false, retired: { kept: false } };
+    if (start.resultOnly && !start.restore) return { session: null, finishedAway: false };
     const session = start.restore ? EngineSession.restore(start.restore) : newMatSession(start, { ...options, player: careerStore.get().state?.profileId ?? "" });
+    if (start.resultOnly && !session?.over) return { session: null, finishedAway: false };
     // A finished save opened by "See the result" (the Auto pop-up's card): the player saw the ending already.
     return { session, finishedAway: false, arrivedFinished: Boolean(start.restore && session?.over) };
   }
-  const raw = readSaved();
+  const raw = readSaved(rawSave);
   if (!raw?.setup) return { session: null, finishedAway: false };
   const saved = restoreCampaignReelRevision(raw, options.rulesVersion);
   if (saved.setup.rulesVersion !== options.rulesVersion) return { session: null, finishedAway: false };
@@ -62,8 +61,8 @@ export function openingSession(start: QuickDuelStart, options: SessionOptions): 
 }
 
 /** Where "Hand it to Auto and go" takes the player: the mode's home when it has one (Story Mode, the Ladder), else Home. */
-function goToModeHome(kind: string | undefined) {
-  const returnTo = eventReturn(kind);
+function goToModeHome(kind: string | undefined, id?: string) {
+  const returnTo = eventReturn(kind, id);
   if (returnTo) window.location.hash = returnTo.hash;
   else navigate({ page: "home" });
 }
@@ -77,6 +76,7 @@ export type MatchSession = {
   restartBout: () => void;
   markUnattended: (flag: boolean) => void;
   leave: (fate: "hand-off" | "keep" | "abandon") => void;
+  removeRetiredSave: () => void;
 };
 
 /** Starts (or resumes) a Quick Duel session and keeps its save up to date. */
@@ -85,7 +85,11 @@ export function useMatchSession(start: QuickDuelStart, options: SessionOptions, 
   const [restarts, setRestarts] = useState(0);
   const unattended = useRef(false);
   const toast = usePaperToast();
-  const [opening] = useState(() => openingSession(start, options));
+  const [opening] = useState(() => {
+    const rawSave = readDuelSave();
+    return { ...openingSession(start, options, rawSave), rawSave };
+  });
+  const lastSaved = useRef(opening.rawSave);
   const [session, setSession] = useState<EngineSession | null>(opening.session);
   const live = useRef(session);
   live.current = session;
@@ -93,11 +97,16 @@ export function useMatchSession(start: QuickDuelStart, options: SessionOptions, 
   const decided = useRef(false);
   // How the bout reaches the pop-up when the mat goes: by the Leave sheet, or any other way out (Back, another page).
   const leaving = useRef<LiveOrigin>("back");
+  const replaceSaved = (next: string | null) => {
+    if (!updateDuelSave(lastSaved.current, next)) return false;
+    lastSaved.current = next;
+    return true;
+  };
   const save = (current: EngineSession) => {
-    try {
-      if (current.over) saveStorage.removeItem(DUEL_SAVE_KEY);
-      else saveStorage.setItem(DUEL_SAVE_KEY, JSON.stringify(unattended.current ? markUnattended(current.save()) : current.save()));
-    } catch { /* storage full or blocked: the duel continues unsaved */ }
+    if (opening.arrivedFinished || current.setup.event?.kind === "forge-draft") return false;
+    if (current.over) return replaceSaved(null);
+    const saved = current.save();
+    return replaceSaved(JSON.stringify(unattended.current ? markUnattended(saved) : saved));
   };
   /**
    * Auto holds every seat its person owns: the bout moves to the pop-up and plays on. If the pop-up cannot take it (it
@@ -105,10 +114,14 @@ export function useMatchSession(start: QuickDuelStart, options: SessionOptions, 
    */
   const handOffIfOnAuto = (current: EngineSession | null, origin: LiveOrigin) => {
     if (!current || current.over || !current.allOnAuto()) return;
-    if (liveBout().adopt(current, origin)) return;
+    if (liveBout().adopt(current, origin, lastSaved.current)) return;
     unattended.current = true;
     save(current);
-    finishSavedDuel(undefined, (finished) => fileFinishedMatch(finished, matFilingDeps()), { rulesVersion: options.rulesVersion });
+    const finished = finishUnattended(markUnattended(current.save()), (result) => fileFinishedMatch(result, matFilingDeps()));
+    if (finished) {
+      replaceSaved(null);
+      keepFinishedAway(finished);
+    }
   };
   // The pop-up's session is the mat's now.
   useEffect(() => { liveBout().clearReleased(); }, []);
@@ -125,7 +138,12 @@ export function useMatchSession(start: QuickDuelStart, options: SessionOptions, 
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!session && opening.retired) return;
-    if (!session) { clearSaved(); onExit(); return; }
+    if (!session && start !== "resume" && start.event?.kind === "forge-draft") { goToModeHome("forge-draft"); return; }
+    if (!session) {
+      if (start === "resume") replaceSaved(null);
+      onExit();
+      return;
+    }
     // A new duel is saved before its first move, so a reload during the face-off resumes it (a launched special
     // match, such as a Story Mode bout, would otherwise be lost: its launch request is taken on arrival).
     if (start !== "resume") save(session);
@@ -141,12 +159,31 @@ export function useMatchSession(start: QuickDuelStart, options: SessionOptions, 
   };
   const markUnattendedNow = (flag: boolean) => { unattended.current = flag; if (session) save(session); };
   const leave = (fate: "hand-off" | "keep" | "abandon") => {
+    const event = session?.setup.event;
+    if (event?.kind === "forge-draft") { decided.current = true; goToModeHome("forge-draft"); return; }
     // Handing it to Auto leaves the match's fate to the pop-up: the mat's unmount moves it there (above).
-    if (fate === "hand-off") { leaving.current = "leave"; goToModeHome(session?.setup.event?.kind); return; }
+    if (fate === "hand-off") { leaving.current = "leave"; goToModeHome(event?.kind, event?.from ?? event?.id); return; }
+    if (fate === "keep" && session) {
+      if (!save(session)) {
+        const slotChanged = readDuelSave() !== lastSaved.current;
+        toast({
+          kind: "warning", title: "Match save failed", duration: 6000,
+          message: slotChanged ? "The match save changed while you played. Your current bout is open." : "Your current bout is open. Try saving it again.",
+        });
+        return;
+      }
+      decided.current = true;
+      navigate({ page: "home" });
+      return;
+    }
     decided.current = true;
-    if (fate === "keep" && session) { save(session); navigate({ page: "home" }); return; }
-    clearSaved();
+    if (!opening.arrivedFinished) replaceSaved(null);
+    if (event?.kind === "forge") { goToModeHome(event.kind, event.id); return; }
     onExit();
   };
-  return { session, opening, restarts, save, restartBout, markUnattended: markUnattendedNow, leave };
+  const removeRetiredSave = () => {
+    replaceSaved(null);
+    onExit();
+  };
+  return { session, opening, restarts, save, restartBout, markUnattended: markUnattendedNow, leave, removeRetiredSave };
 }

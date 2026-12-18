@@ -9,7 +9,43 @@ import { ACTOR_POSES, EXAMINER_ACTORS } from "../../app/mat/examiner-actors.ts";
 import { existsSync } from "node:fs";
 import { KATA_SETS } from "../../app/learn/kata-catalog.ts";
 import { editionFor, withSwitch } from "../../app/play/edition-policy.ts";
-import { serializeRoute } from "../../app/shell/routing.ts";
+import { examFeedback } from "../../app/learn/exam-feedback.ts";
+import { parseRoute, serializeRoute } from "../../app/shell/routing.ts";
+
+test("a practice return names the exhibit and its recommended Kata", () => {
+  const examiner = EXAMINERS[1];
+  const problem = practiceFor(examiner, editionFor("exam"))[0];
+  const study = { examinerId: examiner.id, problemId: problem.id };
+  const route = { page: "fundamentals", study };
+  assert.equal(serializeRoute(route), `#fundamentals/${examiner.id}/study/${problem.id}`);
+  assert.deepEqual(parseRoute(serializeRoute(route)), route);
+  assert.deepEqual(parseRoute(`#fundamentals/${examiner.id}/study`), { page: "fundamentals" });
+});
+
+test("training links round-trip to one exercise, its setting sheet, and its briefing topic", () => {
+  for (const hash of ["#learn/training-dummy/sp-kata-01", "#settings/play/collection", "#quickstart/combat"]) {
+    assert.equal(serializeRoute(parseRoute(hash)), hash);
+  }
+  assert.deepEqual(parseRoute("#settings/look/collection"), { page: "settings", tab: "look" });
+});
+
+test("exam feedback credits the learner's events and resets same-Yell checks when they Hide", () => {
+  const bob = EXAMINERS[2];
+  const blocked = { type: "attack", attacker: 0, defender: 1, defense: "test-guard", damage: 0 };
+  const hit = { type: "attack", attacker: 0, defender: 1, defense: "test-guard", damage: 2 };
+  const feedback = (events) => examFeedback(bob, events, 0).map((goal) => [goal.id, goal.demonstrated]);
+  assert.deepEqual(feedback([blocked, hit]), [["hit-through-defense", true], ["hit-after-block", true]]);
+  assert.deepEqual(feedback([blocked, { type: "hide", player: 0 }, hit]), [["hit-through-defense", true], ["hit-after-block", false]]);
+  assert.deepEqual(feedback([{ ...hit, attacker: 1, defender: 0 }]), [["hit-through-defense", false], ["hit-after-block", false]]);
+});
+
+test("optional exam objectives link to practice in the examiner's own file", () => {
+  for (const examiner of EXAMINERS) {
+    const ids = practiceFor(examiner, "second-printing").map((problem) => problem.id);
+    assert.ok(examiner.objectives.length > 0);
+    for (const goal of examiner.objectives) assert.ok(ids.includes(goal.practice), `${examiner.id}: ${goal.id}`);
+  }
+});
 
 test("four examiners, in order, each linking existing Kata Problems in each set, and techniques to study", () => {
   assert.deepEqual(EXAMINERS.map((examiner) => examiner.name), ["The Dummy", "Alice", "Bob", "Formless"]);

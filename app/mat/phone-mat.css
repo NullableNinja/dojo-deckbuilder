@@ -59,6 +59,9 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-brand span { color: var(--pf-brass-on-ink); font: 800 12px/1 var(--pf-label); letter-spacing: .02em; }
 .phone-mat .pm-icon { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: none; border: 0; border-radius: var(--pf-radius-small); cursor: pointer; }
 .phone-mat .pm-icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.phone-mat .pm-menu-button, .phone-mat .pm-log-button { align-content: center; gap: 1px; }
+.phone-mat :is(.pm-menu-button, .pm-log-button) svg { width: 19px; height: 19px; }
+.phone-mat :is(.pm-menu-button, .pm-log-button) small { font: 750 10px/1 var(--pf-label); }
 .phone-mat .pm-menu-button { grid-area: menu; }
 .phone-mat .pm-log-button { grid-area: log; }
 .phone-mat .pm-turn { grid-area: turn; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 32px; border-top: 1px solid color-mix(in srgb, var(--pm-dock-ink) 24%, transparent); }
@@ -69,7 +72,8 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-wear .wear-glyph { width: 7px; height: 11px; }
 .phone-mat .pm-steps { display: flex; flex: 1 1 auto; justify-content: space-evenly; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .phone-mat .pm-steps li { padding: 4px 5px; color: color-mix(in srgb, var(--pm-dock-ink) 70%, transparent); font: 800 12px/1 var(--pf-label); letter-spacing: .02em; text-transform: uppercase; border-bottom: 2px solid transparent; }
-.phone-mat .pm-steps li[aria-current="step"] { color: var(--pf-ink-panel); background: var(--pf-brass-on-ink); border-radius: var(--pf-radius-small); border-bottom-color: var(--pf-action); }
+.phone-mat .pm-steps li[aria-current="step"] { padding: 0; color: var(--pf-ink-panel); background: var(--pf-brass-on-ink); border-radius: var(--pf-radius-small); border-bottom-color: var(--pf-action); }
+.phone-mat .pm-steps button { min-width: 44px; min-height: 44px; padding: 0 5px; border: 0; color: inherit; background: transparent; font: inherit; text-transform: inherit; cursor: pointer; }
 .phone-mat .pm-turn-word { color: color-mix(in srgb, var(--pm-dock-ink) 78%, transparent); font: 800 12px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
 .phone-mat .pm-turn-word.is-window { padding: 4px 8px; color: var(--pf-ink-panel); background: var(--pf-brass-on-ink); border-radius: var(--pf-radius-small); }
 
@@ -126,23 +130,18 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-stat .fighter-stat-glyph { width: 12px; height: 12px; fill: currentColor; }
 .phone-mat .pm-status { max-width: 100%; overflow: hidden; text-overflow: ellipsis; padding: 1px 6px; color: var(--pf-ink); background: var(--pf-brass-soft); border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; }
 .phone-mat .pm-roster { display: flex; gap: 4px; margin: 1px 0 0; padding: 0; list-style: none; }
-.phone-mat .pm-roster li { width: 20px; height: 20px; overflow: hidden; border: 1.5px solid var(--pf-line-strong); border-radius: 50%; }
+.phone-mat .pm-roster li { position: relative; width: 20px; height: 20px; overflow: hidden; border: 1.5px solid var(--pf-line-strong); border-radius: 50%; }
 .phone-mat .pm-roster li.is-active { border-color: var(--pf-action); }
-.phone-mat .pm-roster li.is-ko { opacity: .4; filter: grayscale(1); }
+.phone-mat .pm-roster li.is-ko img { opacity: .45; filter: grayscale(1); }
+.phone-mat .pm-roster-state { position: absolute; inset: auto 0 0 auto; min-width: 9px; color: var(--pf-on-action); background: var(--pf-action); border-radius: 4px; font: 900 9px/1 var(--pf-sans); text-align: center; }
 .phone-mat .pm-roster img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 10%; }
 .phone-mat .pm-hud-side { grid-area: side; display: flex; align-items: center; gap: 6px; }
 .phone-mat .pm-focus { display: grid; justify-items: center; min-width: 44px; padding: 3px 4px; color: var(--pf-ink-panel); background: var(--pf-brass-on-ink); border: 1.5px solid var(--pf-ink); border-radius: var(--pf-radius-small); }
 .phone-mat .pm-focus .fighter-stat-glyph { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.5; }
 .phone-mat .pm-focus span { font: 400 20px/1 var(--pf-display); }
 .phone-mat .pm-focus small { font: 800 12px/1 var(--pf-mono); letter-spacing: .02em; }
-.phone-mat .pm-their-hand { position: relative; display: grid; place-items: center; width: 44px; height: 50px; }
-.phone-mat .pm-their-hand > i { position: absolute; width: 26px; height: 36px; border-width: 1.5px; border-radius: 3px; box-shadow: 1px 1px 0 var(--pf-line-strong); }
-.phone-mat .pm-their-hand > i:nth-child(1) { transform: rotate(-16deg) translateX(-8px); }
-.phone-mat .pm-their-hand > i:nth-child(2) { transform: rotate(-6deg) translateX(-3px); }
-.phone-mat .pm-their-hand > i:nth-child(3) { transform: rotate(4deg) translateX(2px); }
-.phone-mat .pm-their-hand > i:nth-child(4) { transform: rotate(13deg) translateX(7px); }
-.phone-mat .pm-their-hand > i:nth-child(5) { transform: rotate(21deg) translateX(11px); }
-.phone-mat .pm-their-hand > b { position: relative; z-index: 1; display: grid; place-items: center; min-width: 22px; height: 22px; margin-top: 22px; color: var(--pm-dock-ink); background: var(--pf-ink-panel); border: 1.5px solid var(--pf-brass-on-ink); border-radius: 50%; font: 900 12px/1 var(--pf-mono); }
+.phone-mat .pm-their-hand { position: relative; display: grid; place-items: center; min-width: 44px; min-height: 32px; }
+.phone-mat .pm-their-hand > b { position: relative; z-index: 1; padding: 3px 5px; color: var(--pm-dock-ink); background: var(--pf-ink-panel); border: 1.5px solid var(--pf-brass-on-ink); border-radius: 4px; font: 800 11px/1.1 var(--pf-mono); white-space: nowrap; }
 /* The strip's Combos chip (app/mat/mat-momentum.css .mat-combo-chip): narrow here, so its halves stack. */
 .phone-mat .pm-combos { max-width: 132px; padding: 3px 8px 3px 6px; font-size: 10px; }
 /* The strip's own Momentum meter sits right under it, so the chip keeps only its Combos half (its label says both). */
@@ -173,7 +172,8 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-incoming { grid-column: 2; grid-row: 1; justify-self: end; display: grid; align-content: center; gap: 3px; width: min(100%, 166px); min-height: var(--pm-rail-height); padding: 4px 7px; color: var(--pf-on-action); background: var(--pf-action); border: 2px solid var(--pf-action-deep); }
 .phone-mat .pm-incoming span { font: 800 12px/1.1 var(--pf-mono); text-transform: uppercase; letter-spacing: .05em; }
 .phone-mat .pm-incoming strong { overflow: hidden; padding: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); border-radius: 3px; font: 400 16px/1 var(--pf-display); text-overflow: ellipsis; white-space: nowrap; }
-.phone-mat .pm-incoming small { font-size: .72em; }
+.phone-mat .pm-incoming small { font: 650 10px/1.1 var(--pf-sans); }
+.phone-mat .pm-location small { overflow: hidden; color: var(--pf-ink-soft); font: 650 11px/1.15 var(--pf-sans); text-overflow: ellipsis; white-space: nowrap; }
 .phone-mat .pm-location b { overflow: hidden; font: 400 13px/1.15 var(--pf-display); white-space: nowrap; text-overflow: ellipsis; }
 .phone-mat .pm-zones { position: absolute; z-index: 1; inset: 22% 0 7%; display: grid; grid-template-rows: repeat(3, 1fr); pointer-events: none; }
 .phone-mat .pm-zones span { position: relative; border-top: 1px dashed color-mix(in srgb, var(--pm-dock-ink) 16%, transparent); }
@@ -182,8 +182,8 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-zones span.is-hot b { color: var(--pm-dock-ink); }
 .phone-mat .pm-fighter { position: absolute; z-index: 2; bottom: 4%; width: 44%; height: 76%; margin: 0; }
 .phone-mat .pm-arena.has-incoming .pm-fighter { height: min(76%, calc(96% - var(--pm-rail-height) - 12px)); }
-.phone-mat .pm-fighter--player { left: -2%; }
-.phone-mat .pm-fighter--ai { right: -2%; }
+.phone-mat .pm-fighter--player { left: 0; }
+.phone-mat .pm-fighter--ai { right: 0; }
 .phone-mat .pm-fighter > button { width: 100%; height: 100%; padding: 0; background: none; border: 0; cursor: pointer; }
 .phone-mat .pm-fighter img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: var(--pf-cutout) drop-shadow(0 6px 0 rgba(0, 0, 0, .28)); will-change: transform; } /* own layer: the outline filter is drawn once, not on every nearby repaint */
 .phone-mat .pm-fighter--ai img { transform: scaleX(-1); }
@@ -205,7 +205,7 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-clash.is-settled { grid-template-columns: 1fr 1fr; width: min(64%, 240px); }
 .phone-mat .pm-clash.is-settled .pm-clash-card:first-child { rotate: -7deg; translate: 8px 0; }
 .phone-mat .pm-clash.is-settled .pm-clash-card:nth-child(2) { rotate: 6deg; translate: -8px 6px; }
-.phone-mat .pm-clash.is-settled .pm-clash-card:only-of-type { grid-column: 1 / -1; rotate: -4deg; translate: 0; }
+.phone-mat .pm-clash.is-settled.is-single .pm-clash-card { grid-column: 1 / -1; rotate: -4deg; translate: 0; }
 .phone-mat .pm-result { grid-column: 1 / -1; display: grid; justify-items: center; margin: -14px 0 0; padding: 4px 14px 5px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 2.5px solid var(--pf-ink); box-shadow: 3px 3px 0 var(--pf-stage-edge); rotate: -3deg; }
 .phone-mat .pm-result strong { font: 400 26px/1 var(--pf-impact); }
 .phone-mat .pm-clash.is-hit .pm-result { border-color: var(--pf-action); }
@@ -274,6 +274,7 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-stand.is-digital.is-ready .pm-stand-card { box-shadow: none; filter: drop-shadow(0 0 3px var(--pf-brass)) drop-shadow(5px 7px 0 var(--pf-shadow-ink-color)); }
 .phone-mat .pm-stand-card > img, .phone-mat .pm-stand-card > .native-card-art { display: block; width: 100%; aspect-ratio: 5 / 7; object-fit: cover; border-radius: 7px; pointer-events: none; }
 .phone-mat .pm-stand-preview { order: -1; display: inline-flex; gap: 6px; margin: 0; padding: 5px 10px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 2px solid var(--pf-ink); border-radius: var(--pf-radius-small); box-shadow: 2px 3px 0 rgba(0, 0, 0, .3); font: 900 13px/1.2 var(--pf-mono); white-space: nowrap; }
+.phone-mat .pm-stand-preview small { display: block; margin-top: 2px; color: var(--pf-ink-soft); font: 700 11px/1.1 var(--pf-sans); }
 .phone-mat .pm-stand-preview i { font-style: normal; color: var(--pf-action); }
 .phone-mat .pm-stand-preview.qd-preview--lethal { border-color: var(--pf-danger); }
 .phone-mat .pm-stand-hint { max-width: calc(var(--pm-stand-w) + 40px); margin: 0; padding: 4px 10px; color: var(--pm-dock-ink); background: var(--pf-ink-panel); border-radius: var(--pf-radius-small); font: 800 11px/1.2 var(--pf-label); letter-spacing: .06em; text-align: center; text-transform: uppercase; }
@@ -468,7 +469,7 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 /* The dock becomes the Take over bar: tape, Take over in the thumb zone, speed and Skip under it. */
 .phone-mat .pm-dock--auto { gap: 0; padding-top: 10px; }
 .phone-mat .pm-dock--auto .auto-bar { color: var(--pm-dock-ink); }
-.phone-mat .pm-dock--auto .auto-tape { margin-inline: -4px; }
+.phone-mat .pm-dock--auto .auto-tape { display: grid; justify-content: stretch; gap: 3px; margin-inline: -4px; letter-spacing: .06em; }
 @media (orientation: landscape) and (max-height: 520px) {
   .phone-mat .pm-dock--auto .auto-bar { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "tape tape" "take tools"; }
   .phone-mat .pm-dock--auto .auto-skip { flex: 0 0 auto; }
@@ -507,33 +508,90 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-hand[data-hand="rail"] .pm-slot.is-digital.is-unplayable { translate: 0 8px; }
 .phone-mat .pm-hand[data-hand="rail"] .pm-piles { top: 2px; }
 
-/* A status landing on a fighter plays on that fighter (app/mat/status-cues.ts reads its polarity from the status data):
-   one that helps lifts them with a brass ring and rising chevrons, one that hurts washes them in ink with falling
-   drops. Visible as a still mark when motion is reduced (the moment clears when the mat's beat ends). */
-.phone-mat .pm-status-moment { position: absolute; z-index: 3; inset: 18% 14% 0; pointer-events: none; }
-.phone-mat .pm-status-moment::before { content: ""; position: absolute; left: 8%; right: 8%; bottom: 0; height: 16%; border-radius: 50%; border: 3px solid var(--pf-status-ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pf-status-ink) 28%, transparent); }
-.phone-mat .pm-status-moment i { position: absolute; width: 18%; aspect-ratio: 1; background: var(--pf-status-ink); filter: drop-shadow(1px 2px 0 var(--pf-shadow-ink-color)); }
-.phone-mat .pm-status-moment i:nth-child(1) { left: 10%; top: 30%; }
-.phone-mat .pm-status-moment i:nth-child(2) { left: 41%; top: 10%; }
-.phone-mat .pm-status-moment i:nth-child(3) { right: 10%; top: 36%; }
-.phone-mat .pm-status-moment.is-positive { --pf-status-ink: var(--pf-brass); }
-.phone-mat .pm-status-moment.is-positive i { clip-path: polygon(50% 0, 100% 60%, 72% 60%, 72% 100%, 28% 100%, 28% 60%, 0 60%); }
-.phone-mat .pm-status-moment.is-negative { --pf-status-ink: var(--pf-danger); }
-.phone-mat .pm-status-moment.is-negative::after { content: ""; position: absolute; inset: 0 0 8%; border-radius: 40% 40% 12% 12%; background: color-mix(in srgb, var(--pf-ink) 22%, transparent); mix-blend-mode: multiply; }
-.phone-mat .pm-status-moment.is-negative i { width: 12%; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); }
-:root[data-theme="dark"] .phone-mat .pm-status-moment.is-negative::after { background: color-mix(in srgb, var(--pf-canvas-deep) 45%, transparent); mix-blend-mode: normal; }
-@media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion="reduced"]) .phone-mat:not(.is-still) .pm-status-moment { animation: pm-status-fade 1s ease-out both; }
-  :root:not([data-motion="reduced"]) .phone-mat:not(.is-still) .pm-status-moment.is-positive i { animation: pm-status-rise .9s ease-out both; }
-  :root:not([data-motion="reduced"]) .phone-mat:not(.is-still) .pm-status-moment.is-negative i { animation: pm-status-drip .9s ease-in both; }
-  :root:not([data-motion="reduced"]) .phone-mat:not(.is-still) .pm-status-moment i:nth-child(2) { animation-delay: .12s; }
-  :root:not([data-motion="reduced"]) .phone-mat:not(.is-still) .pm-status-moment i:nth-child(3) { animation-delay: .24s; }
-}
-@keyframes pm-status-fade { 0% { opacity: 0; } 15% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes pm-status-rise { from { opacity: 0; translate: 0 60%; } 30% { opacity: 1; } to { opacity: 0; translate: 0 -90%; } }
-@keyframes pm-status-drip { from { opacity: 0; translate: 0 -40%; } 30% { opacity: 1; } to { opacity: 0; translate: 0 120%; } }
-
 /* Spotlight: the cards behind show only their outer edge, so each one's name runs down that edge on a paper strip. */
 .phone-mat .pm-card-name { position: absolute; z-index: 3; top: 6px; bottom: 26%; display: block; max-height: calc(100% - 32px); padding: 4px 2px; overflow: hidden; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: 3px; font: 800 13px/1.05 var(--pf-label); letter-spacing: .03em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; writing-mode: vertical-rl; pointer-events: none; }
 .phone-mat .pm-card-name.is-right { right: 2px; }
 .phone-mat .pm-card-name.is-left { left: 2px; transform: rotate(180deg); }
+
+.phone-mat .pm-stand-browse { display: flex; align-items: center; gap: 6px; padding: 0 4px; border-radius: var(--pf-radius-small); background: var(--pf-ink-panel); color: var(--pm-dock-ink); font: 800 11px/1 var(--pf-label); }
+.phone-mat .pm-stand-browse button { min-width: 44px; min-height: 44px; border: 0; background: transparent; font: 800 21px/1 var(--pf-sans); cursor: pointer; }
+.phone-mat .pm-stand-browse button:disabled { opacity: .5; cursor: default; }
+
+.phone-mat .pm-portrait-label { position: absolute; inset: 0 auto auto 0; padding: 1px 3px; color: var(--pm-dock-ink); background: var(--pf-ink-panel); font: 750 10px/1 var(--pf-label); }
+.phone-mat button.pm-result { min-height: 44px; cursor: pointer; }
+.phone-mat .pm-result-modifier { display: block; max-width: 128px; overflow: hidden; text-overflow: ellipsis; }
+.phone-mat .pm-chips-more { margin-inline-start: auto; color: var(--pf-brass-on-ink); font: 750 11px/1.2 var(--pf-label); white-space: nowrap; }
+.phone-mat .pm-card-hint.is-unavailable { color: var(--pm-dock-ink); background: var(--pf-ink-panel); }
+
+.phone-mat .pm-lane-icon { font: normal 10px/1 var(--pf-sans); }
+.phone-mat .pm-hand-tip { position: absolute; top: 46px; left: var(--pm-gutter); z-index: 2; max-width: 115px; margin: 0; padding: 2px 6px; border-radius: 4px; color: var(--pf-ink-soft); background: var(--pf-surface-raised); pointer-events: none; font: 750 11px/1.15 var(--pf-label); }
+
+/* One decision at a time, with controls still supplied by the shared engine. */
+.phone-mat .pm-decision { display: grid; gap: 2px; min-width: 0; padding-inline-start: 9px; border-inline-start: 3px solid var(--pf-action); }
+.phone-mat .pm-decision.is-reaction { border-color: var(--pf-brass-on-ink); }
+.phone-mat .pm-decision.is-wait { border-color: var(--pf-line-strong); }
+.phone-mat .pm-decision-owner { color: var(--pf-brass-on-ink); font: 800 11px/1.1 var(--pf-label); }
+.phone-mat .pm-decision-owner small { color: var(--pm-dock-ink); font: inherit; }
+.phone-mat .pm-decision b { color: var(--pm-dock-ink); font: 850 15px/1.15 var(--pf-sans); text-wrap: pretty; }
+.phone-mat .pm-decision p { display: -webkit-box; overflow: hidden; margin: 0; color: var(--pm-dock-ink); font: 550 12px/1.25 var(--pf-sans); -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; }
+.phone-mat .pm-decision p.pm-decision-guide { color: var(--pf-brass-on-ink); }
+.phone-mat .pm-lineup { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.phone-mat .pm-lineup li { min-width: 0; }
+.phone-mat .pm-lineup li > :is(button, span) { display: grid; align-content: center; gap: 2px; width: 100%; min-height: 44px; padding: 4px; border: 1px solid var(--pf-line); border-radius: 4px; color: var(--pm-dock-ink); background: var(--pf-ink-panel); text-align: start; }
+.phone-mat .pm-lineup li > button { border-color: var(--pf-brass-on-ink); cursor: pointer; }
+.phone-mat .pm-lineup li.is-active > span { border-color: var(--pf-action); }
+.phone-mat .pm-lineup b { overflow: hidden; font: 750 12px/1.15 var(--pf-sans); text-overflow: ellipsis; white-space: nowrap; }
+.phone-mat .pm-lineup small { color: var(--pf-brass-on-ink); font: 650 11px/1.1 var(--pf-label); }
+.phone-mat .pm-crowd-context { display: flex; flex-wrap: wrap; gap: 2px 10px; padding: 3px 4px 0; color: var(--pf-ink); font: 650 12px/1.2 var(--pf-sans); }
+.phone-mat .pm-crowd-context b { color: var(--pf-ink-soft); }
+.phone-mat .pm-crowd-context .is-threat b { color: var(--pf-action-text); }
+.phone-mat .auto-tape small { display: block; font: 700 12px/1.2 var(--pf-sans); letter-spacing: normal; text-transform: none; }
+@media (max-height: 620px) {
+  .phone-mat .pm-decision p { -webkit-line-clamp: 1; line-clamp: 1; }
+  .phone-mat .pm-decision b { font-size: 14px; }
+}
+
+/* The comparison list stays in reach without removing the tactile shortcut in the fan. */
+.phone-mat .pm-hand-list-trigger { position: absolute; z-index: 31; inset: 0 auto auto var(--pm-gutter); min-height: 44px; padding: 0 8px; border: 1px solid var(--pf-line-strong); border-radius: 4px; color: var(--pm-dock-ink); background: var(--pf-ink-panel); font: 800 11px/1 var(--pf-label); }
+.pm-hand-list { width: min(100%, 520px); max-height: min(82dvh, 640px); margin: auto auto 0; padding: 0; border: 2px solid var(--pf-line-strong); border-bottom: 0; border-radius: 10px 10px 0 0; color: var(--pf-ink); background: var(--pf-surface-raised); }
+.pm-hand-list::backdrop { background: var(--pf-scrim); }
+.pm-hand-list__body { display: grid; grid-template-rows: auto minmax(0, 1fr); max-height: min(82dvh, 640px); }
+.pm-hand-list__body header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-bottom: 2px solid var(--pf-line-strong); }
+.pm-hand-list__body h2, .pm-hand-list__body p, .pm-hand-list__body ul { margin: 0; }
+.pm-hand-list__body h2 { font: 400 25px/1 var(--pf-display); }
+.pm-hand-list__body p, .pm-hand-list__body small { color: var(--pf-ink-soft); font-size: 13px; }
+.pm-hand-list__body ul { display: grid; gap: 6px; overflow: auto; list-style: none; padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); overscroll-behavior: contain; }
+.pm-hand-list__body li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px; border-inline-start: 3px solid var(--pf-line-strong); background: var(--pf-surface); }
+.pm-hand-list__body li.is-playable { border-color: var(--pf-action); }
+.pm-hand-list__body li b, .pm-hand-list__body li small { display: block; }
+.pm-hand-list__body button { min-height: 44px; }
+.pm-hand-list__empty { padding: 14px; }
+
+
+.phone-mat .pm-lineup .pm-lineup-status { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 360px) and (max-height: 700px) {
+  .phone-mat .pm-steps li:not([aria-current]) { display: none; }
+  .phone-mat .pm-steps { flex: 0 0 auto; }
+}
+@media (max-height: 620px) and (orientation: portrait) {
+  .phone-mat { grid-template-rows: auto auto auto auto minmax(0, 1fr) auto minmax(0, min(110px, 21dvh)) auto; }
+  .phone-mat .pm-hand { min-height: 0; }
+  .phone-mat .pm-hand .pm-fan { max-height: min(110px, 21dvh); }
+  .phone-mat .pm-dock-buttons > button { min-height: 44px; }
+  .phone-mat .pm-lineup { gap: 2px; }
+}
+
+.phone-mat .pm-stat-glossary-trigger { align-self: center; flex: none; min-width: 44px; min-height: 44px; margin-inline-start: auto; padding: 2px 6px; border: 1px solid var(--pf-line-strong); border-radius: 4px; color: var(--pf-action-text); background: var(--pf-surface); font: 800 11px/1 var(--pf-label); cursor: pointer; }
+.pm-stat-glossary { width: min(100%, 480px); max-height: 82dvh; margin: auto auto 0; padding: 0; border: 2px solid var(--pf-line-strong); border-bottom: 0; border-radius: 10px 10px 0 0; color: var(--pf-ink); background: var(--pf-surface-raised); }
+.pm-stat-glossary::backdrop { background: var(--pf-scrim); }
+.pm-stat-glossary__paper { display: grid; grid-template-rows: auto minmax(0, 1fr); max-height: 82dvh; }
+.pm-stat-glossary__paper header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--pf-line-strong); }
+.pm-stat-glossary__paper header button { min-height: 44px; }
+.pm-stat-glossary__paper h2 { margin: 0; font: 400 23px/1.1 var(--pf-display); }
+.pm-stat-glossary__paper dl { display: grid; gap: 8px; margin: 0; overflow: auto; padding: 10px 12px calc(14px + env(safe-area-inset-bottom)); overscroll-behavior: contain; }
+.pm-stat-glossary__paper dl > div { padding: 6px 8px; border-inline-start: 2px solid var(--pf-line-strong); background: var(--pf-surface); }
+.pm-stat-glossary__paper dt { display: flex; justify-content: space-between; font-weight: 850; }
+.pm-stat-glossary__paper dd { margin: 3px 0 0; color: var(--pf-ink-soft); font-size: 13px; }
+.pm-stat-glossary__paper dd small { display: block; font-size: 12px; }
+.pm-stat-glossary__paper ul { display: grid; gap: 4px; padding-inline-start: 0; margin: 4px 0 0; list-style: none; }
+.pm-stat-glossary[data-fallback] { display: block; }

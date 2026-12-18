@@ -23,7 +23,7 @@ import { useMediaQuery } from "../ui/use-media-query";
 import { useForgeSharing } from "./forge-sharing";
 import { readOnePage } from "./forge-layout";
 import { useGoldStars } from "./forge-gold-stars";
-import { FIGHTERS } from "./forge-match-launch";
+import { FIGHTERS, lastForgeOpponent } from "./forge-match-launch";
 import { useBinderActions } from "./forge-binder-actions";
 import { useDraftKeeper } from "./forge-draft-keeper";
 import { cryptoRandom, download, LAST_STEP, namesBesides, pictureFrom, sameDesign, spoken, stepAt, storageOf, useMovePicturesOut, usePictures, UNDO_MS, type ForgeToast } from "./forge-page-tools";
@@ -137,7 +137,7 @@ export type DeskMoves = ReturnType<typeof useDeskMoves>;
 /** The draft an earlier visit left: kept while the desk changes, picked back up, or set aside with Undo. */
 export function useDraftOffer(route: ForgeRoute, desk: ForgeDesk, { toast }: ForgeVoice, moves: DeskMoves) {
   const { pending, setPending, setDesk, setAuto, setReached } = desk;
-  const draftPicture = useDraftKeeper({ desk: desk.desk, pending, visitPicture: desk.opening.visitPicture, setDesk, toast });
+  const { draftPicture, flushDraft } = useDraftKeeper({ desk: desk.desk, pending, visitPicture: desk.opening.visitPicture, setDesk, toast });
 
   /** Open a draft on the desk, with its picture (already loaded from IndexedDB, or none). */
   const restoreDraft = (record: DraftRecord, picture: string | null) => {
@@ -157,7 +157,7 @@ export function useDraftOffer(route: ForgeRoute, desk: ForgeDesk, { toast }: For
   };
   // The builder opened straight from an address while an earlier draft waits: that draft is the one to carry on.
   useEffect(() => { if (moves.screen === "build" && pending && !route.code) void resumeDraft(pending); }, [moves.screen]); // eslint-disable-line react-hooks/exhaustive-deps
-  return { draftPicture, resumeDraft, setAsideDraft };
+  return { draftPicture, flushDraft, resumeDraft, setAsideDraft };
 }
 export type DraftOffer = ReturnType<typeof useDraftOffer>;
 
@@ -189,7 +189,10 @@ export function useFighterPick() {
   const owns = useMemo(() => readCollection("career", careerStore.get()).owns, []);
   const roster = FIGHTERS.filter((card) => owns(card.catalogId));
   const [fighterId, setFighterId] = useState(() => roster[0]?.catalogId ?? FIGHTERS[0].catalogId);
-  return { roster, fighterId, setFighterId };
+  const [repeatOpponent, setRepeatOpponent] = useState(false);
+  const lastOpponent = lastForgeOpponent();
+  const repeatable = lastOpponent?.catalogId === fighterId ? undefined : lastOpponent;
+  return { roster, fighterId, setFighterId, repeatOpponent, setRepeatOpponent, repeatable, previousOpponent: repeatOpponent ? repeatable?.catalogId : undefined };
 }
 
 /** An uploaded picture onto the desk; one that will not load says so. */

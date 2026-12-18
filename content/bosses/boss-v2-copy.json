@@ -258,9 +258,8 @@
     "defeatLine": "Warranty service approves the claim. The robot is its first satisfied customer.",
     "victoryLine": "Claim closed. The fine print files the fine print under normal operation."
   },
-  "PROVISIONAL-stamp-custodian": {
+  "DDB-BPR-CORE-011": {
     "name": "The Stamp Custodian",
-    "provisionalId": true,
     "signature": "Strike before the Guard lands, or switch to a zone the stamp leaves open.",
     "entrance": "Every stamp has its place. Mine has two drawers and a reserved parking spot.",
     "stages": {
@@ -282,9 +281,8 @@
     "defeatLine": "The Custodian stamps the result and lends the delegation the good ink.",
     "victoryLine": "The Custodian certifies the result and charges the stamp for overtime."
   },
-  "PROVISIONAL-backlog-registrar": {
+  "DDB-BPR-CORE-012": {
     "name": "The Backlog Registrar",
-    "provisionalId": true,
     "signature": "Land hits in two different zones before the clock expires to delay it.",
     "entrance": "Your queue number is 4. We are currently serving the concept of 3.",
     "stages": {
@@ -308,9 +306,8 @@
     "defeatLine": "The Registrar calls the last number. The queue applauds the empty counter.",
     "victoryLine": "The Registrar clears the front of the queue. The backlog requests its own queue."
   },
-  "PROVISIONAL-deputy-return-address": {
+  "DDB-BPR-CORE-013": {
     "name": "Deputy Return Address",
-    "provisionalId": true,
     "signature": "Vary your Attack zones to avoid a status for repeating a zone.",
     "entrance": "A properly addressed form always comes back. Usually with a fee.",
     "stages": {
@@ -333,9 +330,8 @@
     "defeatLine": "The Deputy signs for the result and delivers it by hand.",
     "victoryLine": "The result comes back marked Address Verified. The surcharge ships separately."
   },
-  "PROVISIONAL-cabinets-acting-lock": {
+  "DDB-BPR-CORE-014": {
     "name": "The Cabinet's Acting Lock",
-    "provisionalId": true,
     "signature": "Target the lock to remove its protection, or hit the cabinet in another zone.",
     "entrance": "I am Acting Lock until the permanent lock finishes its locking certification.",
     "stages": {

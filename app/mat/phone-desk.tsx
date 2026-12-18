@@ -53,7 +53,7 @@ export function PhoneDesk({ view, stations, live, focus, market, belt, beltNote,
       {view === "market" && <ul className="pm-desk-market" aria-label="Market">
         {market.map(({ card, price, buy }) => { const worn = wearOn && wearPrice(card) !== null; return <li key={card.instanceId} className={buy ? "is-affordable" : ""}>
           <button type="button" className="pm-desk-card" onClick={() => onInspect(card as MatCard)} aria-label={`Read ${card.name}`}><CardPicture card={card} price state={buy || !live ? undefined : { playable: false, why: marketWhy(price, focus) }} /></button>
-          <button type="button" className="pm-desk-buy" {...tourCard("market-card", card)} disabled={!buy || !live} onClick={() => buy && onBuy(buy)} aria-label={buy ? buyLabel(`Buy ${card.name}`, price, worn) : `${card.name} costs ${price} Focus${worn ? ", Durability price" : ""}`}>
+          <button type="button" className="pm-desk-buy" {...tourCard("market-card", card)} disabled={!buy || !live} onClick={() => buy && onBuy(buy)} aria-label={buy ? buyLabel(`Buy ${card.name}`, price, worn) : `${card.name} costs ${price} Focus${live && price > focus ? `, needs ${price - focus} more Focus` : ""}${worn ? ", Durability price" : ""}`}>
             {worn && <WearGlyph />}{!live ? <>Costs <span>{price}</span></> : buy ? <>Buy <span>{price}</span></> : price > focus ? <>Need <span>{price - focus}</span> more</> : <>Costs <span>{price}</span></>}
           </button>
         </li>; })}
@@ -62,7 +62,7 @@ export function PhoneDesk({ view, stations, live, focus, market, belt, beltNote,
     </div>
     {onFinish && <footer className="pm-desk-foot">
       {promote && view !== "belt" && <button type="button" className="pm-desk-promote" onClick={promote.open}>{promote.label}</button>}
-      <button type="button" className={`pm-desk-finish${promote ? " is-quiet" : ""}`} data-tour="desk-finish" onClick={onFinish}>{promote ? "Finish without promoting" : "Finish turn → Hide"}</button>
+      <button type="button" className={`pm-desk-finish${promote ? " is-quiet" : ""}`} data-tour="desk-finish" onClick={onFinish}>{promote ? "Finish without promoting" : "Finish turn"}</button>
     </footer>}
   </dialog>;
 }

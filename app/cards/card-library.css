@@ -17,4 +17,6 @@
 /* The way to the Pack Counter, where the Packs tab used to be. */
 .library-pack-counter-link { margin: -6px 0 16px; }
 .library-pack-counter-link .button { min-height: 44px; }
+.library-views { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.library-views .button[aria-current="page"] { border-color: var(--pf-action); color: var(--pf-action-text); }
 .card-library-page .ownership-filters { margin: 0 0 12px; }

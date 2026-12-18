@@ -4,6 +4,8 @@
 // and hands each save to the Former Employees file (app/ladder/former-employees.ts).
 import { FIELD_TEST_KEY } from "./ladder-status.ts";
 import { saveStorage } from "../platform/save-store.ts";
+import { fileDirectedChoice } from "../../engine/ladder/directed-progress.mjs";
+import { fileDirectedLadderPay, noteDirectedRepeat } from "./ladder-objective-pay.ts";
 import { fileFormerEmployees } from "./former-employees.ts";
 import { nextBest, readSavedRecord, savedForm, type FieldRun, type SavedLadder } from "../../engine/ladder/run.mjs";
 import { clearedGrade } from "../../engine/ladder/pay-grades.mjs";
@@ -22,6 +24,8 @@ export function readFieldTest(): SavedLadder {
   return readSavedRecord(null);
 }
 
+export const directLadderChoice = (before: FieldRun, next: FieldRun) => fileDirectedChoice(before, next, Date.now());
+
 /** A scheduled choice or bout may write only while the run it started from is still current. */
 export function fieldRunIsCurrent(run: FieldRun) {
   return !saveStorage.available || savedForm(readFieldTest().run) === savedForm(run);
@@ -32,11 +36,14 @@ export function fieldRunIsCurrent(run: FieldRun) {
  * or a cloud restore landed), nothing is written and the saved record comes back, so a page that fell behind can never
  * undo a finished run, replay a stop or count a run twice. Without storage the run lasts the visit, unguarded.
  */
-export function writeFieldTest(run: FieldRun | null, base?: FieldRun | null): SavedLadder {
+export function writeFieldTest(next: FieldRun | null, base?: FieldRun | null): SavedLadder {
   const saved = readFieldTest();
   if (base !== undefined && saveStorage.available && savedForm(saved.run) !== savedForm(base)) return saved;
+  const run = next ? noteDirectedRepeat(saved.run, next) : null;
   const best = nextBest(saved.best, saved.run, run);
-  try { saveStorage.setItem(KEY, JSON.stringify({ run, best })); } catch { /* storage blocked: the run lasts this visit */ }
+  let committed = false;
+  try { saveStorage.setItem(KEY, JSON.stringify({ run, best })); committed = true; } catch { /* storage blocked: the run lasts this visit */ }
+  if (committed && run?.directedStops?.length) fileDirectedLadderPay(run);
   // A won graded run files its Pay Grade on the fighter's Personnel File (every way a run ends saves through here).
   if (run && clearedGrade(run)) recordPayGrade(run.fighterId, clearedGrade(run));
   // Former Employees: a run that just finished files its ghost; a former employee it beat closes its file.

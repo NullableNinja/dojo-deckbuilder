@@ -6,7 +6,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { AUTO_FINISHED_EVENT, LIVE_BOUT_EVENT, readFinishedAway, reelSaveWaiting, unattendedSaveWaiting } from "./auto-finished.ts";
 
-const LiveBoutDock = lazy(() => import("./live-bout-dock"));
+const LiveBoutDock = lazy(async () => (await import("./live-bout-loader")).loadLiveBoutDock());
 
 /** Something for the pop-up to play or show. A save left unattended counts only off Play (Play's mat finishes it). */
 const somethingToShow = (onPlay: boolean) => reelSaveWaiting() || Boolean(readFinishedAway()) || (!onPlay && unattendedSaveWaiting());

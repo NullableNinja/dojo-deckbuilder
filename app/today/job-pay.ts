@@ -8,7 +8,7 @@ import { ideaPay, ideaRule } from "../../engine/economy/earn-rules.mjs";
 /** A grant as packs.json writes it: a count per wallet currency ({ "merit": 40 }, { "foil-sheet": 1 }). */
 export type Grant = Record<string, number>;
 type GrantReward = { kind: string; count: number };
-type JobBoardRules = { punchCard?: Grant & { label?: string } };
+type JobBoardRules = { punchCard?: Grant & { label?: string }; fees?: Record<string, Grant> };
 
 const EARN = packs.earnRules as Record<string, unknown>;
 const RULES = (EARN.jobBoard ?? {}) as JobBoardRules;
@@ -36,6 +36,8 @@ export function grantWords(grant: Grant, none = "nothing yet") {
   });
   return words.join(" + ") || none;
 }
+
+export const feeLabel = (tier: string) => grantWords(grantOf(RULES.fees?.[tier]), "No fee");
 
 /** The full-board bonus: the idea rule's grants, empty while the rule is off. */
 export const FULL_BOARD_BONUS = grantOf(ideaPay(EARN, FULL_BOARD_RULE));

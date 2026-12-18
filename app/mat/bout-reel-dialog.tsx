@@ -10,7 +10,7 @@
 // A host can start it at 2×, close it on its own after the finish, and carry a ticker (auto-continue's Watch view on
 // the Corporate Ladder; the floating reel of task #98 can host the same ticker).
 import { closeModal, openModal } from "../ui/modal-dialog";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { cardMotionDisabled } from "../cards/card-motion";
 import { playFoley } from "../ui/paper-foley";
 import { BEAT_MS, type ReelBeat, type ReelStatus } from "./bout-reel";
@@ -37,7 +37,7 @@ const REEL_SPEEDS = [0, 1, 2, 4] as const;
 type ReelSpeed = (typeof REEL_SPEEDS)[number];
 const SPEED_WORDS: Record<ReelSpeed, string> = { 0: "Step", 1: "1×", 2: "2×", 4: "4×" };
 
-export function BoutReelDialog({ beats, fighters, start, place, cardName, onClose, between, stamp, eyebrow, opening, closing, calls, finishLabel = "See the report", fastStart = false, closeAfterMs, ticker, startStatus, speed: initialSpeed, onSpeed, onSkip, onDismiss, onTakeOver, resumedAt }: {
+export function BoutReelDialog({ beats, fighters, start, place, cardName, onClose, between, stamp, eyebrow, opening, closing, calls, finishLabel = "See the report", fastStart = false, closeAfterMs, ticker, startStatus, speed: initialSpeed, onSpeed, onSkip, onDismiss, dismissLabel = "Close the replay", onTakeOver, resumedAt, initialBeat = -1, onBeat }: {
   beats: ReelBeat[]; fighters: [Fighter, Fighter]; start: [number, number]; place: string; cardName: (id: string) => string; onClose: () => void;
   /**
    * A watch-it-back reel (nothing waits on its result) can be left at any moment: a close button in the header and a
@@ -45,6 +45,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
    * result is filed (Story, Ladder, the Review) leave it unset: there Escape skips to the end, as before.
    */
   onDismiss?: () => void;
+  dismissLabel?: string;
   /** Shown while the reel waits on a break (a coached bout's call). */
   between?: ReactNode;
   /** The finish stamp's word, instead of Won / Lost. */
@@ -76,6 +77,9 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   onTakeOver?: (eventIndex: number) => void;
   /** The reel resumes a bout handed back at this round (SM2-134): the opening says so instead of the first bell. */
   resumedAt?: number;
+  /** Reopen a persisted reel at the last displayed beat. */
+  initialBeat?: number;
+  onBeat?: (index: number) => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [still] = useState(() => cardMotionDisabled());
@@ -84,7 +88,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   const [rate, setRate] = useState<ReelSpeed>(initialSpeed ?? 1);
   const pickRate = (next: ReelSpeed) => { setRate(next); onSpeed?.(next); };
   // -1: the opening face-off, before the first beat.
-  const [index, setIndex] = useState(-1);
+  const [index, setIndex] = useState(() => Math.max(-1, Math.min(initialBeat, beats.length - 1)));
   const [impact, setImpact] = useState(false);
   const last = beats.length - 1;
   const beat = index >= 0 ? beats[index] : null;
@@ -99,6 +103,8 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
     openModal(dialog);
     return () => closeModal(dialog);
   }, []);
+
+  useEffect(() => { onBeat?.(index); }, [index, onBeat]);
 
   // Walk the beats on a timer: each strike winds up, lands at IMPACT, then the next beat starts.
   useEffect(() => {
@@ -144,13 +150,13 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   const talk = index < 0 ? opening : finished && beat?.kind === "finish" ? closing : undefined;
   const called = index >= 0 ? calls?.[index] : undefined;
 
-  return <dialog ref={dialogRef} className={`bout-reel${still ? " is-still" : ""}${fast ? " is-fast" : ""}`} aria-labelledby="bout-reel-title" onCancel={(event) => { event.preventDefault(); if (onDismiss) onDismiss(); else if (onBreak) return; else if (finished) onClose(); else skip(); }}
+  return <dialog ref={dialogRef} className={`bout-reel${still ? " is-still" : ""}${fast ? " is-fast" : ""}`} style={{ "--reel-speed": speeds ? rate || 2 : fast ? 2 : 1 } as CSSProperties} aria-labelledby="bout-reel-title" onCancel={(event) => { event.preventDefault(); if (onDismiss) onDismiss(); else if (onBreak) return; else if (finished) onClose(); else skip(); }}
     onClick={onDismiss ? (event) => { if (event.target === event.currentTarget) onDismiss(); } : undefined}>
     <header className="bout-reel__head">
       <span className="eyebrow">{eyebrow ?? `Auto-battle · ${place}`}</span>
       <h2 id="bout-reel-title">{fighters[0].name} <em>vs</em> {fighters[1].name}</h2>
       <span className="bout-reel__round">{beat ? `Round ${beat.round}` : `Round ${resumedAt ?? 1}`}</span>
-      {onDismiss && <button type="button" className="bout-reel__close" aria-label="Close the replay" onClick={onDismiss}><span aria-hidden="true">✕</span></button>}
+      {onDismiss && <button type="button" className="bout-reel__close" aria-label={dismissLabel} onClick={onDismiss}><span aria-hidden="true">✕</span></button>}
     </header>
     <BoutReel fighters={fighters} poses={poses} beat={beat} impact={impact} hp={hp} beatKey={index} lines={talk}
       stamp={finished && beat?.kind === "finish" ? stamp ?? (beat.winner === 0 ? "Won" : "Lost") : null}>

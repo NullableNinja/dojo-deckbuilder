@@ -1,0 +1,38 @@
+@layer components {
+  .ladder-objective-preview {
+    display: grid;
+    gap: 6px;
+    margin-block: 8px;
+    color: var(--pf-ink);
+    font: 500 12px/1.35 var(--pf-sans);
+  }
+
+  .ladder-objective-preview p {
+    margin: 0;
+  }
+
+  .ladder-objective-preview > summary {
+    min-block-size: 44px;
+    padding-block: 12px;
+    cursor: pointer;
+  }
+
+  details.ladder-objective-preview > p + p {
+    margin-block-start: 6px;
+  }
+
+  .ladder-objective-preview__entries {
+    display: grid;
+    gap: 4px;
+  }
+
+  .ladder-objective-preview__entries p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+  }
+
+  .ladder-objective-preview__entries b {
+    min-inline-size: 7em;
+  }
+}

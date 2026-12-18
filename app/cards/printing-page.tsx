@@ -21,6 +21,7 @@ import { useRefinedCards, goldStarStatus, type RefinedCards } from "./use-refine
 import { useWorkshop } from "../forge/workshop-store";
 import "./printing-page.css";
 import { Term } from "../ui/term";
+import { CatalogLayoutChoices, CatalogListRow, useCatalogLayout } from "./catalog-list";
 
 /** The Dojo Binder, shared with the First Printing tab; Second Printing cards are saved under `SP:<id>`. */
 export type Binder = { savedIds: Set<string>; toggle: (key: string) => void };
@@ -107,7 +108,7 @@ function GoldStarLine({ card, owned, refined }: { card: ProofCard; owned: boolea
   const { option, stat } = status.entry;
   if (status.kind === "refined") return <div className="dossier-gold-star" role="note"><span aria-hidden="true">★</span><p><b>Improved with a Gold Star.</b> Your copies play at {option.stat} {stat + option.amount} (printed {stat}) in your own matches against the computer.</p></div>;
   return <div className="dossier-gold-star"><span aria-hidden="true">★</span><p><b>You can improve this card.</b> One Gold Star makes your copies {option.stat} {stat} → {stat + option.amount}, for good.</p>
-    <button type="button" className="button" onClick={() => navigate({ page: "forge", screen: "improve" })}>Improve in the Forge<span className="sr-only">: {card.name}</span></button></div>;
+    <button type="button" className="button" onClick={() => navigate({ page: "forge", screen: "improve", cardId: card.catalogId })}>Improve in the Forge<span className="sr-only">: {card.name}</span></button></div>;
 }
 /** Where these cards play today. */
 const WHERE_IT_PLAYS = "Matches deal every card that runs; collecting them earns stamps, styles and foils.";
@@ -121,7 +122,11 @@ function CatalogHead({ cards, running, collected, embedded }: CatalogHeadProps) 
   return <header className="sp-head">
     <span className="eyebrow">Card Library</span>
     <Title id="sp-title">The catalog</Title>
-    <p>{cards ? `${cards.length} cards${collected !== null ? `, ${collected} collected` : ""}${running ? `; ${cards.filter((card) => running.has(card.catalogId)).length} run on the engine, the rest are marked Not in play yet` : ""}; ${finished} with finished illustrations, the rest wait under a cast sketch.` : "Loading the cards…"} {WHERE_IT_PLAYS}</p>
+    {cards ? <div className="sp-totals"><span>{cards.length} cards</span>{collected !== null && <span>{collected} collected</span>}</div> : <p>Loading the cards…</p>}
+    {cards && <details className="sp-two-prices"><summary>Card symbols and availability</summary>
+      <p><b>Power</b> is attack strength. <b>Focus</b> is the resource a card provides when spent. <b>Cost</b> is the Focus needed to buy it. <b>Zone</b> is where the attack lands or the defense blocks.</p>
+      <p>{running && `${cards.filter((card) => running.has(card.catalogId)).length} are playable. `}{finished} have finished illustrations. Preview cards are marked separately. {WHERE_IT_PLAYS}</p>
+    </details>}
     {/* Folded on every width: on a phone the paragraph pushed the search and the first cards below the fold (mobile audit collection-3). */}
     <details className="sp-two-prices"><summary>Why Weapons and Armor show two prices</summary><p><WearGlyph />Weapons and Armor print two prices: the coin is the normal price, for an item that lasts the whole match; the small <b>Wear</b> tag is the cheaper price it costs with the <Term id="durability">Durability</Term> house rule, when it can break. Open a card to see both explained.</p></details>
   </header>;
@@ -134,12 +139,14 @@ function CatalogTile({ card, look, series, runs, foil, refined, onOpen }: Catalo
   return <button type="button" className={`sp-tile ${ownershipClass(look)}`} onClick={() => onOpen(card)} aria-label={`Open ${card.name}. ${ownershipLabel(look, series)}${runs === false ? " Not in play yet." : ""}`}>
     <CardFace card={look === "unfiled" ? card : asYours(card, refined)} stampKey={stampKeyOf(card)} finish={look === "unfiled" ? "plain" : foil ? "foil" : undefined} price />
     <OwnershipMark look={look} seriesName={series} />
-    {runs === false && <span className="sp-tile-pending">Not in play yet</span>}
+    {runs === false && <span className="sp-tile-pending">Preview · not in play yet</span>}
   </button>;
 }
 
-function CardCatalogPage({ embedded = false, cardId, binder }: { embedded?: boolean; cardId?: string; binder?: Binder }) {
+function CardCatalogPage({ embedded = false, cardId, view, binder }: { embedded?: boolean; cardId?: string; view?: "binder"; binder?: Binder }) {
   const cards = useProofs();
+  const { layout, chooseLayout } = useCatalogLayout();
+  const listPrograms = usePrograms(layout === "list");
   const running = useRunning();
   const career = useCareer();
   const owned = useMemo(() => (career.state && !career.state.openDojo ? economy.ownedCards(career.state) : null), [career.state]);
@@ -148,38 +155,55 @@ function CardCatalogPage({ embedded = false, cardId, binder }: { embedded?: bool
   const refined = useRefinedCards();
   const [ownershipFilter, setOwnershipFilter] = useOwnershipFilter();
   const byId = useMemo(() => new Map((cards ?? []).map((card) => [card.catalogId, card])), [cards]);
-  const seriesOf = useMemo(() => new Map(economy.boosters.filter((pack) => pack.edition === "second-printing").flatMap((pack) => pack.cards.map((entry) => [entry.catalogId, pack.name.replace(" · Second Printing", "")]))), []);
+  const seriesOf = useMemo(() => new Map(economy.boosters.filter((pack) => pack.edition === "second-printing").flatMap((pack) => pack.cards.map((entry) => [entry.catalogId, { id: pack.id, name: pack.name.replace(" · Second Printing", "") }]))), []);
   const [family, setFamily] = useState("all");
   const [query, setQuery] = useState("");
+  const [sort, setSort] = useState("catalog");
+  const [roomy, setRoomy] = useState(false);
   // "Playable in matches" (outside UX review, point 5): only the cards the Second Printing engine runs today.
   const [playableOnly, setPlayableOnly] = useState(false);
   const [shown, setShown] = useState(PAGE);
-  // The open card lives in the address (#cards/second-printing/<id>), so it can be linked to and Back closes it.
+  // The open card lives in the address, so it can be linked to and Back closes it.
   const open = cardId ? byId.get(cardId) ?? null : null;
-  const setOpen = (card: ProofCard | null) => card ? navigate({ page: "cards", edition: "second-printing", cardId: card.catalogId }) : replaceRoute({ page: "cards", edition: "second-printing" });
+  const setOpen = (card: ProofCard | null) => {
+    const route = { page: "cards", edition: "second-printing", view, cardId: card?.catalogId } as const;
+    if (card) navigate(route); else replaceRoute(route);
+  };
   const runs = (card: ProofCard) => running ? running.has(card.catalogId) : null;
+  const savedIds = binder?.savedIds;
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return (cards ?? []).filter((card) => (family === "all" || (family === STARTER_FILTER ? isStarterCard(card) : familyOf(card.designType) === family))
+    const matches = (cards ?? []).filter((card) => (family === "all" || (family === STARTER_FILTER ? isStarterCard(card) : familyOf(card.designType) === family))
+      && (view !== "binder" || savedIds?.has(KEY(card.catalogId)))
       && (!playableOnly || running?.has(card.catalogId))
       && passesFilter(ownershipFilter, collection.look(KEY(card.catalogId)), Boolean(foils?.has(KEY(card.catalogId))))
-      && (!needle || `${card.name} ${card.rulesText} ${(card.tags ?? []).join(" ")}`.toLowerCase().includes(needle)));
-  }, [cards, family, query, playableOnly, running, ownershipFilter, collection, foils]);
-  useEffect(() => { setShown(PAGE); }, [family, query, playableOnly, ownershipFilter]);
+      && (!needle || `${card.catalogId} ${card.id ?? ""} ${card.name} ${card.rulesText} ${(card.tags ?? []).join(" ")}`.toLowerCase().includes(needle)));
+    if (sort === "name") return matches.sort((a, b) => a.name.localeCompare(b.name));
+    if (sort === "cost") return matches.sort((a, b) => Number(a.fpCost ?? Infinity) - Number(b.fpCost ?? Infinity));
+    if (sort === "collected") return matches.sort((a, b) => Number(Boolean(owned?.has(KEY(b.catalogId)))) - Number(Boolean(owned?.has(KEY(a.catalogId)))));
+    return matches;
+  }, [cards, family, query, view, savedIds, sort, playableOnly, running, ownershipFilter, collection, foils, owned]);
+  useEffect(() => { setShown(PAGE); }, [family, query, sort, playableOnly, ownershipFilter]);
   const collected = owned ? (cards ?? []).filter((card) => owned.has(KEY(card.catalogId))).length : null;
-  const filters = { query, setQuery, family, setFamily, playableOnly, setPlayableOnly, ownershipFilter, setOwnershipFilter, canFilterPlayable: Boolean(running) };
+  const filters = { query, setQuery, family, setFamily, playableOnly, setPlayableOnly, ownershipFilter, setOwnershipFilter, canFilterPlayable: Boolean(running), matches: filtered.length };
   return <section className={`sp-page${embedded ? " is-embedded" : ""}`} aria-labelledby="sp-title">
-    <CatalogHead cards={cards} running={running} collected={collected} embedded={embedded} />
+    {view === "binder" ? <header className="sp-head"><h2 id="sp-title">Dojo Binder</h2><p>Cards you star in a dossier appear here, whether you have collected them or not.</p></header> : <CatalogHead cards={cards} running={running} collected={collected} embedded={embedded} />}
     <CatalogFilters {...filters} />
-    {cards && <p className="sp-count" aria-live="polite">{filtered.length} {filtered.length === 1 ? "card" : "cards"}</p>}
-    <ul className="sp-grid">
+    <CatalogLayoutChoices layout={layout} onChange={chooseLayout} />
+    {cards && <div className="sp-result-toolbar">
+      <p className="sp-count" aria-live="polite">{filtered.length > shown ? `${shown} of ` : ""}{filtered.length} {view === "binder" ? "saved " : ""}{filtered.length === 1 ? "card" : "cards"}</p>
+      <label>Sort <select value={sort} onChange={(event) => setSort(event.target.value)}><option value="catalog">Catalog order</option><option value="name">Name</option><option value="cost">Buy cost</option><option value="collected">Collected first</option></select></label>
+      {layout === "cards" && <button type="button" className="button ghost sp-roomy-toggle" aria-pressed={roomy} onClick={() => setRoomy(!roomy)}>Larger cards</button>}
+    </div>}
+    <ul className={layout === "list" ? "catalog-list" : `sp-grid${roomy ? " is-roomy" : ""}`}>
       {filtered.slice(0, shown).map((card) => <li key={card.catalogId}>
-        <CatalogTile card={card} look={collection.look(KEY(card.catalogId))} series={seriesOf.get(KEY(card.catalogId))} runs={runs(card)} foil={Boolean(foils?.has(KEY(card.catalogId)))} refined={refined} onOpen={setOpen} />
+        {layout === "list" ? <CatalogListRow card={card} look={collection.look(KEY(card.catalogId))} rules={listPrograms?.[card.catalogId]} playable={runs(card)} saved={Boolean(savedIds?.has(KEY(card.catalogId)))} onOpen={() => setOpen(card)} />
+          : <CatalogTile card={card} look={collection.look(KEY(card.catalogId))} series={seriesOf.get(KEY(card.catalogId))?.name} runs={runs(card)} foil={Boolean(foils?.has(KEY(card.catalogId)))} refined={refined} onOpen={setOpen} />}
       </li>)}
     </ul>
-    {cards && !filtered.length && <p className="sp-empty">No cards match. {activeFilters(filters) > 0 && <button type="button" className="button ghost" onClick={() => clearFilters(filters)}>Clear filters</button>} {query.trim() && <button type="button" className="button ghost" onClick={() => setQuery("")}>Clear the search</button>}</p>}
-    {filtered.length > shown && <div className="sp-more"><button type="button" className="button ghost" onClick={() => setShown(shown + PAGE)}>Show {Math.min(PAGE, filtered.length - shown)} more</button></div>}
-    {open && <Dossier card={open} cards={filtered.some((card) => card.catalogId === open.catalogId) ? filtered : cards ?? [open]} runs={runs(open)} series={seriesOf.get(KEY(open.catalogId))} starter={isStarterCard(open)}
+    {cards && !filtered.length && <p className="sp-empty">{view === "binder" && !activeFilters(filters) && !query.trim() ? "Open a card in All cards and tap its star to save it here." : "No cards match."} {activeFilters(filters) > 0 && <button type="button" className="button ghost" onClick={() => clearFilters(filters)}>Clear filters</button>} {query.trim() && <button type="button" className="button ghost" onClick={() => setQuery("")}>Clear the search</button>}</p>}
+    {filtered.length > shown && <div className="sp-more"><button type="button" className="button ghost" onClick={() => setShown(shown + PAGE)}>Show {Math.min(PAGE, filtered.length - shown)} more</button><button type="button" className="button ghost" onClick={() => document.getElementById("catalog-search")?.focus()}>Back to filters</button></div>}
+    {open && <Dossier card={open} cards={filtered.some((card) => card.catalogId === open.catalogId) ? filtered : view === "binder" ? [open] : cards ?? [open]} runs={runs(open)} series={seriesOf.get(KEY(open.catalogId))} starter={isStarterCard(open)}
       owned={owned ? owned.has(KEY(open.catalogId)) || collection.look(KEY(open.catalogId)) === "issued" : null} foil={Boolean(foils?.has(KEY(open.catalogId)))} refined={refined} binder={binder} onOpen={setOpen} onClose={() => setOpen(null)} />}
   </section>;
 }
@@ -189,7 +213,7 @@ export default CardCatalogPage;
 /** A Second Printing card in the full dossier: its digital face, specs, printed rules, the Technique Breakdown from its
  *  effect program, tags and archetypes, its notes, collecting status and style picker, paging through the list on show,
  *  the Dojo Binder star and its own address (#cards/second-printing/<id>). */
-function Dossier({ card, cards, runs, series, starter, owned, foil, refined, binder, onOpen, onClose }: { card: ProofCard; cards: ProofCard[]; runs: boolean | null; series?: string; starter: boolean; owned: boolean | null; foil: boolean; refined: RefinedCards; binder?: Binder; onOpen: (card: ProofCard) => void; onClose: () => void }) {
+function Dossier({ card, cards, runs, series, starter, owned, foil, refined, binder, onOpen, onClose }: { card: ProofCard; cards: ProofCard[]; runs: boolean | null; series?: { id: string; name: string }; starter: boolean; owned: boolean | null; foil: boolean; refined: RefinedCards; binder?: Binder; onOpen: (card: ProofCard) => void; onClose: () => void }) {
   const programs = usePrograms(true);
   const at = cards.findIndex((entry) => entry.catalogId === card.catalogId);
   const previous = at > 0 ? cards[at - 1] : undefined;
@@ -198,7 +222,7 @@ function Dossier({ card, cards, runs, series, starter, owned, foil, refined, bin
   const program = programs?.[card.catalogId];
   const status = owned === null ? "Open Dojo: every card is on loan." : owned ? `Collected${foil ? ", with the foil" : ""}.` : "Not collected yet.";
   return <Suspense fallback={null}><CardInspector
-    card={dossierEntry(card, runs, series)}
+    card={dossierEntry(card, runs, series?.name)}
     imageUrl=""
     face={<CardFace card={owned === false ? card : asYours(card, refined)} size="lg" finish={foil ? "foil" : undefined} stampKey={stampKeyOf(card)} className="sp-detail-face" price />}
     effectEntry={programEntry(card.name, program)}
@@ -207,12 +231,13 @@ function Dossier({ card, cards, runs, series, starter, owned, foil, refined, bin
     edition="second-printing"
     saved={Boolean(binder?.savedIds.has(key))}
     onToggleSaved={() => binder?.toggle(key)}
-    positionLabel={at >= 0 ? `${card.catalogId} · ${at + 1} of ${cards.length}` : card.catalogId}
+    positionLabel={at >= 0 ? `${at + 1} of ${cards.length}` : undefined}
     previousName={previous?.name} nextName={next?.name} previousDisabled={!previous} nextDisabled={!next}
     onPrevious={() => previous && onOpen(previous)} onNext={() => next && onOpen(next)}
     onClose={onClose}
     reveal
-    provenance={<><div className={`dossier-provenance${owned === false ? " is-sealed" : ""}`}><p><b>{starter ? "Starter deck: issued to every player on day one." : series ? `Found in ${series} packs.` : "Standard issue."}</b> {status}{runs === false ? " Not in play yet." : ""}</p>
+    provenance={<><div className={`dossier-provenance${owned === false ? " is-sealed" : ""}`}><p><b>{starter ? "Starter deck: issued to every player on day one." : series ? `Found in ${series.name} packs.` : "Standard issue."}</b> {status}{runs === false ? " Not in play yet." : ""}</p>
+      {series && !starter && <button type="button" className="button ghost" onClick={() => navigate({ page: "collection", tab: "packs", seriesId: series.id })}>View {series.name} packs</button>}
       {owned !== null && <FoilStatus cardKey={key} />}</div>
       <GoldStarLine card={card} owned={owned} refined={refined} /></>}
     related={<><PriceExplainer card={card} /><ProofNotes card={card} runs={runs} /><CardStylePicker stampKey={stampKeyOf(card)} /></>}

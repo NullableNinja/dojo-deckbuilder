@@ -26,9 +26,13 @@ export function writeStoredList(key: string, values: Iterable<string>) {
   listRecord(key).write([...values]);
 }
 
+export function readBinderCards() {
+  return new Set(readStoredList(PERSONAL_STORAGE_KEYS.binder).map((id) => id.startsWith("SP:") ? id : `SP:${id}`));
+}
+
 export function readPersonalRecord() {
   return {
-    binderCards: readStoredList(PERSONAL_STORAGE_KEYS.binder).length,
+    binderCards: readBinderCards().size,
     certifiedChapters: readStoredList(PERSONAL_STORAGE_KEYS.rulesCertified).length,
     recentSearches: readStoredList(PERSONAL_STORAGE_KEYS.recentSearches).length,
   };

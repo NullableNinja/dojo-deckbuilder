@@ -74,12 +74,12 @@ test("a mode the Second Printing engine does not run, the policy does not list, 
 });
 
 test("every special match kind maps to a policy activity", () => {
-  const byEvent = { daily: "daily", orientation: "orientation", incident: "incident", case: "case", story: "story", "field-test": "field-test", "ladder-grudge": "field-test", "temp-contract": "field-test", weekly: "weekly", contract: "contract", exam: "exam", personnel: "personnel", kata: "kata", "story-mode": "story-mode", saga: "saga", redo: "play", "boss-preview": "play" };
+  const byEvent = { daily: "daily", orientation: "orientation", incident: "incident", case: "case", story: "story", "field-test": "field-test", "ladder-grudge": "field-test", "temp-contract": "field-test", weekly: "weekly", contract: "contract", exam: "exam", personnel: "personnel", kata: "kata", forge: "forge", "forge-draft": "forge", "story-mode": "story-mode", saga: "saga", redo: "play", "boss-preview": "play" };
   for (const kind of Object.keys(MATCH_EVENTS)) assert.ok(ACTIVITIES.includes(byEvent[kind]), kind);
 });
 
 test("pages ask the policy: no match-starting page names a printing itself", () => {
-  const pages = ["app/today/daily-launch.ts", "app/learn/orientation-launch.ts", "app/home/bulletin-board.tsx", "app/ladder/ladder-fighters.ts", "app/today/job-board-page.tsx", "app/today/quarterly-review-panel.tsx", "app/learn/fundamentals-page.tsx", "app/forge/forge-match-launch.ts", "app/career/personnel-page.tsx", "app/play/cases-page.tsx", "app/play/friends-page.tsx", "app/play/play-setup.tsx"];
+  const pages = ["app/today/daily-launch.ts", "app/learn/orientation-launch.ts", "app/home/weekly-incident.tsx", "app/ladder/ladder-fighters.ts", "app/today/job-board-page.tsx", "app/today/quarterly-review-panel.tsx", "app/learn/fundamentals-page.tsx", "app/forge/forge-match-launch.ts", "app/career/personnel-page.tsx", "app/play/cases-page.tsx", "app/play/friends-page.tsx", "app/play/play-setup.tsx"];
   for (const page of pages) {
     const source = read(page);
     assert.doesNotMatch(source, /withEdition\([^)]*"(first|second)-printing"\)/, page);

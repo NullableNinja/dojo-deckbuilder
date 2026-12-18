@@ -25,10 +25,10 @@ const ways = (quickBusy) => {
   const { result } = hooksOf("BoutSheet", () => BoutSheet({ decision: firstBout(), pay: PAY, onFight: () => {}, onWatch: () => {}, onQuick: () => {}, quickBusy }));
   const buttons = flatten(result).filter((node) => node.type === "button");
   const named = (word) => buttons.find((button) => flatten(button).some((node) => node.type === "b" && node.props.children === word));
-  return { fight: named("Fight it myself"), watch: named("Watch") };
+  return { fight: named("Fight it myself"), watch: named("Watch in Ringside") };
 };
 
-test("while Quick-file is filing, Fight it myself and Watch are disabled", () => {
+test("while Quick-file is filing, Fight it myself and Watch in Ringside are disabled", () => {
   const idle = ways(false);
   assert.ok(idle.fight && idle.watch, "the bout card offers both");
   assert.ok(!idle.fight.props.disabled && !idle.watch.props.disabled, "and both are live before Quick-file");

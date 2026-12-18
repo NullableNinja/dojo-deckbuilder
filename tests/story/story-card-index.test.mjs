@@ -14,7 +14,8 @@ test("the board's catalog is the one chapter runs deal from", () => {
 });
 
 test("every dealt card has its face, with only the fields the screens show", () => {
-  assert.equal(index.cards.length, data.cards.length);
+  // Every card Story can deal: all but a Boss Profile written for a later Boss rules revision (the original rules refuse it).
+  assert.equal(index.cards.length, data.cards.filter((card) => !card.bossRevision).length);
   for (const card of index.cards) {
     assert.ok(card.catalogId && card.name, `${card.catalogId} has a name`);
     for (const field of Object.keys(card)) assert.ok(STORY_CARD_FIELDS.includes(field), `${field} is a face field`);

@@ -90,14 +90,14 @@ export type CareerState = {
   /** Modes this career has played: they stay open whatever the table says (content/modes.json, app/play/mode-unlocks.ts). */
   modesUsed?: string[];
   bonusRewards: number;
-  streak: { current: number; best: number; lastWinDay: string | null };
+  streak: { current: number; best: number; lastWinDay: string | null; lastFirstWinBonusDay?: string | null };
   stats: { wins: number; losses: number; byMode: Record<string, { wins: number; losses: number }> };
   /** `source`: the Timesheet source the receipt was charged to (engine/economy/timesheet.mjs), when any of it was. */
   /** Paid-once grant ids (Quarterly Review milestones, Orientation, contracts, events): kept after the receipts move on. */
   claimedGrants?: string[];
   /** Story chapter finishes by "<event>:<chapter>" (earnRules.storyReplay): the replay Merit share reads them. */
   storyFinishes?: Record<string, number>;
-  receipts: { matchId: string; mode: string; result: string; merit: number; tickets: number; stubs: number; at: string | null; control?: TurnControl; source?: TimesheetSource }[];
+  receipts: { matchId: string; mode: string; result: string; merit: number; tickets: number; stubs: number; at: string | null; counted?: number; event?: string; control?: TurnControl; source?: TimesheetSource }[];
   /** The player's Open Dojo switch: play with the full catalog, earn nothing. */
   openDojo: boolean;
   /** Before the Timesheet: Merit paid today by the auto-battle table. Read once as today's use, with no carry. */
@@ -115,7 +115,7 @@ export type Purchase = { id: string; item: string; kind: string; price: number; 
 /** Who played a match: its turns, those Auto played, and those Auto finished while nobody watched (Skip, away). */
 type TurnControl = { turns: number; autoTurns: number; unwatchedTurns?: number; watchedSpeeds?: Record<string, number> };
 /** Where unattended Merit came from (content/packs.json earnRules.timesheet.sources). */
-export type TimesheetSource = "ladder-auto" | "auto-continue" | "offline" | "unwatched";
+export type TimesheetSource = "ladder-auto" | "quarterly-review" | "auto-continue" | "offline" | "unwatched";
 /** Who earned a result: its player by hand, or (earned without them) the Timesheet source it is charged to. */
 export type ResultSource = "hand" | TimesheetSource;
 type TimesheetLedger = { day: string | null; used: number; carried: number; bySource: Partial<Record<TimesheetSource, number>> };
@@ -414,7 +414,9 @@ export function normalizeState(raw: Record<string, unknown>): CareerState {
     keptRoster: [...new Set(asStrings(raw.keptRoster))],
     modesUsed: [...new Set(asStrings(raw.modesUsed))],
     bonusRewards: Math.max(0, Math.floor(asNumber(raw.bonusRewards))),
-    streak: { current: Math.max(0, asNumber(streak.current)), best: Math.max(0, asNumber(streak.best)), lastWinDay: typeof streak.lastWinDay === "string" ? streak.lastWinDay : null },
+    streak: { current: Math.max(0, asNumber(streak.current)), best: Math.max(0, asNumber(streak.best)), lastWinDay: typeof streak.lastWinDay === "string" ? streak.lastWinDay : null,
+      ...(typeof streak.lastFirstWinBonusDay === "string" || streak.lastFirstWinBonusDay === null ? { lastFirstWinBonusDay: streak.lastFirstWinBonusDay } : {}),
+    },
     stats: { wins: Math.max(0, asNumber(stats.wins)), losses: Math.max(0, asNumber(stats.losses)), byMode: Object.fromEntries(Object.entries(byMode).map(([mode, entry]) => [mode, { wins: asNumber(entry?.wins), losses: asNumber(entry?.losses) }])) },
     receipts: Array.isArray(raw.receipts) ? (raw.receipts as CareerState["receipts"]) : [],
     foils: [...new Set(asStrings(raw.foils))],

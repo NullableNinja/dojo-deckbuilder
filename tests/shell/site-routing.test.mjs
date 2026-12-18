@@ -2,12 +2,30 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { parseRoute, serializeRoute, topLevelRoute } from "../../app/shell/routing.ts";
+import { parseRoute, readPastedCode, serializeRoute, topLevelRoute } from "../../app/shell/routing.ts";
 
 test("the game page is published as #play", () => {
   assert.equal(serializeRoute({ page: "playtest" }), "#play");
   assert.deepEqual(parseRoute("#play"), { page: "playtest" });
   assert.deepEqual(parseRoute("https://example.test/dojo/#play"), { page: "playtest" });
+});
+
+test("both Boss Blitz entry links keep the Boss Blitz access requirement", async () => {
+  const { modeOfRoute } = await import("../../app/play/mode-unlocks.ts");
+  for (const hash of ["#play/boss-blitz", "#play/boss-blitz/cases", "#cases"]) {
+    assert.equal(modeOfRoute(parseRoute(hash))?.id, "boss-blitz", hash);
+  }
+  assert.equal(modeOfRoute(parseRoute("#play"))?.id, "quick-duel");
+  assert.equal(modeOfRoute(parseRoute("#duel/PFI1.valid"))?.id, undefined, "a guest can still accept a friend's invite");
+});
+
+test("share paste reads raw codes or a hash, and rejects malformed escapes", () => {
+  assert.equal(readPastedCode(" PFI1.valid ", "duel"), "PFI1.valid");
+  assert.equal(readPastedCode("https://example.test/dojo/#duel/PFI1%2Evalid", "duel"), "PFI1.valid");
+  assert.equal(readPastedCode("#replay/PFR1%2Evalid", "replay"), "PFR1.valid");
+  assert.equal(readPastedCode("https://example.test/dojo/#duel/100% complete", "duel"), null);
+  assert.equal(readPastedCode("#replay/%", "replay"), null);
+  assert.equal(readPastedCode("#duel/", "duel"), null);
 });
 
 test("legacy #playtest links and deep links land on the game page", () => {
@@ -22,6 +40,15 @@ test("other routes are unchanged", () => {
   assert.deepEqual(parseRoute("#players"), { page: "home" });
 });
 
+test("the Dojo Binder and its card dossiers have stable addresses", () => {
+  for (const cardId of [undefined, "DDB-ATK-CORE-001"]) {
+    const route = { page: "cards", view: "binder", ...(cardId ? { cardId } : {}) };
+    const address = cardId ? `#cards/binder/${cardId}` : "#cards/binder";
+    assert.equal(serializeRoute(route), address);
+    assert.deepEqual(parseRoute(address), route);
+  }
+});
+
 test("the retired Test Arena route falls back to home", () => {
   assert.deepEqual(parseRoute("#arena"), { page: "home" });
 });
@@ -34,6 +61,9 @@ test("the Corporate Ladder lives at #ladder, and old #fieldtest links still open
   assert.equal(serializeRoute({ page: "kata" }), "#kata");
   assert.deepEqual(parseRoute("#fieldtest"), { page: "fieldtest" });
   assert.equal(serializeRoute({ page: "fieldtest" }), "#ladder");
+  assert.deepEqual(parseRoute("#ladder/hiring"), { page: "fieldtest", view: "hiring" });
+  assert.deepEqual(parseRoute("#ladder/pay-grades"), { page: "fieldtest", view: "pay-grades" });
+  assert.equal(serializeRoute({ page: "fieldtest", view: "hiring" }), "#ladder/hiring");
 });
 
 test("the retired Campaigns home's links land in Story Mode: #campaigns and #campaigns/<fighter>", () => {
@@ -56,6 +86,8 @@ test("Story Mode's addresses: the picker, the board and the Arc Ledger; the reti
   assert.deepEqual(parseRoute("#campaigns/story/board"), { page: "campaigns", story: { view: "board" } });
   assert.equal(serializeRoute({ page: "campaigns", story: { view: "ledger" } }), "#campaigns/story/ledger");
   assert.deepEqual(parseRoute("#campaigns/Story/Ledger"), { page: "campaigns", story: { view: "ledger" } });
+  assert.equal(serializeRoute({ page: "campaigns", story: { view: "night-shift" } }), "#campaigns/story/night-shift");
+  assert.deepEqual(parseRoute("#campaigns/story/night-shift"), { page: "campaigns", story: { view: "night-shift" } });
   // The Classic boards (v1, retired Dec 12): their home, acts, hearing and Night Book, and anything else under story/.
   for (const old of ["classic", "ii", "VI", "vii", "hearing", "Night-Book"]) assert.deepEqual(parseRoute(`#campaigns/story/${old}`), { page: "campaigns", story: { view: "board" } }, old);
 });
@@ -81,7 +113,11 @@ test("a fighter's Personnel File has its own address", () => {
 test("the shell mounts Story Mode's home for every #campaigns address: no Classic page is left to choose", () => {
   const shell = readFileSync(new URL("../../app/shell/companion-app.tsx", import.meta.url), "utf8");
   const routes = readFileSync(new URL("../../app/shell/routes.ts", import.meta.url), "utf8");
-  assert.match(routes, /row\(\{ hash: "campaigns", id: "campaigns", loading: "mat", page: lazyWithRetry\(\(\) => import\("\.\.\/story\/story-home"\)\), props: \(route\) => \(\{ board: route\.story\.view === "board", ledger: route\.story\.view === "ledger" \}\) \}\),/);
+  const campaignPage = routes.split("\n").find((line) => line.includes('hash: "campaigns"'));
+  assert.ok(campaignPage);
+  assert.match(campaignPage, /id: "campaigns", loading: "mat", page: lazyWithRetry\(\(\) => import\("\.\.\/story\/story-home"\)\)/);
+  for (const view of ["board", "ledger", "night-shift"]) assert.ok(campaignPage.includes(`route.story.view === "${view}"`));
+  assert.match(campaignPage, /ledgerChapter: route\.story\.chapterId/);
   for (const source of [shell, routes]) assert.doesNotMatch(source, /StoryModePage|isClassicStory|classicPage/);
 });
 
@@ -123,4 +159,12 @@ test("the menu (lane 38): every old hash lands on its new home, rewritten with r
   for (const page of ["daily", "jobs", "review"]) assert.deepEqual(parseRoute(serializeRoute({ page })), { page }, `#today/${page} round-trips`);
   assert.deepEqual(parseRoute("#today"), { page: "today" });
   assert.deepEqual(parseRoute("#today/nonsense"), { page: "today" });
+});
+
+test("the Weekly Incident result returns to its own Home notice", async () => {
+  const { eventReturn } = await import("../../app/result/match-events.ts");
+  const notice = { page: "home", notice: "weekly-incident" };
+  assert.deepEqual(parseRoute(eventReturn("incident").hash), notice);
+  assert.equal(serializeRoute(notice), "#home/weekly-incident");
+  assert.deepEqual(topLevelRoute("home"), { page: "home" });
 });

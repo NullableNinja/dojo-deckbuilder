@@ -25,10 +25,12 @@ function nightFiled(day: string) {
 export function readTaskFacts(now = new Date()): TaskFacts {
   const board = boardFor(undefined, currentWorldFlags());
   const done = completedOn();
+  const review = readReview();
   return {
     dailyUnplayed: !readDailyRecord().results[localDayNumber(now.getTime())],
     jobsOpen: board.filter((contract) => !done.has(contract.id)).length,
-    reviewAttemptsLeft: attemptsLeft(readReview()),
+    reviewAttemptsLeft: attemptsLeft(review),
+    reviewInProgress: Boolean(review.active),
     nightShiftUnfiled: isNightShiftDay(now) && !nightFiled(localDay(now)),
     storyRunParked: Boolean(sagaStatus().active),
     ladderRunParked: Boolean(fieldTestStatus().active),

@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { placeById, type Place } from "../shell/site-navigation";
 import { openTasks, tasksByKey, type OpenTask, type TaskFacts } from "./open-tasks.ts";
+import { onSaveChange } from "../platform/save-store.ts";
 import { softFailure } from "../platform/soft-failure.ts";
+import { untilLocalMidnight } from "./local-day.ts";
 
 /** The keys a place's tasks also count under: its parent place, its Thumb Tab (`tab:<owner>`) and its Desk drawer. */
 function placeKeys(placeId: string): string[] {
@@ -23,13 +25,22 @@ export function useOpenTasks(reachable: (placeId: string) => boolean): OpenTaskV
   useEffect(() => {
     let live = true;
     const read = () => { import("./open-tasks-facts").then(({ readTaskFacts }) => { if (live) setFacts(readTaskFacts()); }).catch((error) => softFailure("open-tasks", error)); };
-    const onVisible = () => { if (document.visibilityState === "visible") read(); };
-    read();
+    let boundary = 0;
+    function refreshDay() {
+      window.clearTimeout(boundary);
+      read();
+      boundary = window.setTimeout(refreshDay, untilLocalMidnight());
+    }
+    const onVisible = () => { if (document.visibilityState === "visible") refreshDay(); };
+    refreshDay();
+    const unsubscribe = onSaveChange(({ name }) => {
+      if (["paper-fu-daily-v1", "paper-fu-job-board-v1", "paper-fu-quarterly-review-v1", "paper-fu-story-saga-v1"].includes(name)) read();
+    });
     const timer = window.setInterval(read, 60_000);
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("hashchange", read);
     window.addEventListener("storage", read);
-    return () => { live = false; window.clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); window.removeEventListener("hashchange", read); window.removeEventListener("storage", read); };
+    return () => { live = false; unsubscribe(); window.clearTimeout(boundary); window.clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); window.removeEventListener("hashchange", read); window.removeEventListener("storage", read); };
   }, []);
   return useMemo(() => {
     const tasks = facts ? openTasks(facts, reachable) : [];

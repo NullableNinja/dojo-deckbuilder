@@ -1,0 +1,9 @@
+.catalog-layout-choices { display: flex; gap: 8px; margin: 8px 0; }
+.catalog-layout-choices [aria-pressed="true"] { border-color: var(--pf-action); color: var(--pf-action-text); }
+.catalog-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.catalog-list-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(96px, 0.48fr); gap: 6px 12px; width: 100%; min-height: 60px; padding: 10px 12px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); text-align: start; font: inherit; cursor: pointer; }
+.catalog-list-row:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.catalog-list-main, .catalog-list-meta { display: grid; align-content: start; gap: 4px; }
+.catalog-list-main > strong { font: 400 19px/1.2 var(--pf-display); }
+.catalog-list-main > span { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: var(--pf-ink-soft); font-size: 14px; }
+.catalog-list-meta { color: var(--pf-ink-soft); font: 700 12px/1.35 var(--pf-label); }

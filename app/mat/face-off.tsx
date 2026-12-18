@@ -8,7 +8,7 @@ import { deliveryNote, useFaceOffBanter } from "./banter-runtime";
 import type { Said } from "./banter";
 import { playFoley } from "../ui/paper-foley";
 import { trapTab } from "../ui/focus-trap";
-import type { EngineSeat } from "./engine-session.ts";
+import type { EngineSeat, EventContext } from "./engine-session.ts";
 import "./face-off.css";
 import { useShellHold } from "../shell/shell-busy-hooks";
 
@@ -20,7 +20,7 @@ function Bubble({ said }: { said: Said }) {
   return <blockquote className={`face-off-bubble${note ? ` is-${note}` : ""}`} key={`${said.id}:${said.text}`}>{note === "writes" ? <><small>writes</small> {said.text}</> : note === "captioned" ? <em>[{said.text}]</em> : `“${said.text}”`}</blockquote>;
 }
 
-export function FaceOff({ left, right, matchId, mode, still, onDone }: { left: EngineSeat; right: EngineSeat; matchId: string; mode: string; still: boolean; onDone: () => void }) {
+export function FaceOff({ left, right, matchId, mode, still, briefing, onDone }: { left: EngineSeat; right: EngineSeat; matchId: string; mode: string; still: boolean; briefing?: EventContext; onDone: () => void }) {
   useShellHold("reveal");
   const leftId = left.character.catalogId ?? "", rightId = right.character.catalogId ?? "";
   const talk = useFaceOffBanter({ matchId, mode, left: leftId, right: rightId, rightIsBoss: Boolean(right.isBoss) });
@@ -61,9 +61,10 @@ export function FaceOff({ left, right, matchId, mode, still, onDone }: { left: E
   const leftLine = latest("left"), rightLine = latest("right");
   return <div className={`face-off${still ? " is-still" : ""}${talk?.kind === "conversation" ? " is-conversation" : ""}`} role="dialog" aria-modal="true" aria-labelledby="face-off-title" ref={dialogRef}>
     <span className="face-off-rays" aria-hidden="true" />
-    <h2 id="face-off-title" className="sr-only">{left.character.name} versus {right.character.name}{rivalry ? `: ${rivalry}` : ""}</h2>
-    {rivalry && <p className="face-off-rivalry"><span>Rivalry on file</span><b>{rivalry}</b></p>}
-    {talk?.kind === "conversation" && !rivalry && <p className="face-off-rivalry is-banter"><span>Overheard at the mat</span><b>{turns.length > 1 ? `${Math.min(shown, turns.length)} of ${turns.length}` : "Banter"}</b></p>}
+    <h2 id="face-off-title" className="sr-only">{left.character.name} versus {right.character.name}{briefing ? `. ${briefing.title}` : rivalry ? `: ${rivalry}` : ""}</h2>
+    {briefing && <p className="face-off-rivalry"><span>{briefing.title}</span><b>{briefing.facts[0]?.value}</b></p>}
+    {!briefing && rivalry && <p className="face-off-rivalry"><span>Rivalry on file</span><b>{rivalry}</b></p>}
+    {talk?.kind === "conversation" && !rivalry && !briefing && <p className="face-off-rivalry is-banter"><span>Overheard at the mat</span><b>{turns.length > 1 ? `${Math.min(shown, turns.length)} of ${turns.length}` : "Banter"}</b></p>}
     <div className="face-off-ring">
       <figure className={`face-off-fighter face-off-fighter--left${current && current.speakerId !== leftId ? " is-listening" : ""}`}>
         {leftLine && <Bubble said={leftLine} />}

@@ -13,7 +13,7 @@ import "./mat-momentum.css";
 import type { EngineCard } from "./clash-engine.ts";
 import type { EngineAction, EngineGame, EnginePending, EngineSeat } from "./engine-session.ts";
 import { comboChip, goesFirst, isTempoChip, momentumMeter, standingOfferSheet, statusLabels, windowAnswers, type MatPhase, type PreviewLine, type PreviewTone } from "./mat-view.ts";
-import type { StatusMoment } from "./status-cues";
+import type { ArenaMoment } from "./arena-moment";
 import "../play/goes-first.css";
 
 export type MatCard = EngineCard & { timing?: string | null; flavorText?: string | null; details?: Record<string, string | number> };
@@ -104,14 +104,14 @@ export function handHeading(game: EngineGame, phase: MatPhase, handChoice: Engin
   return "The opponent's turn";
 }
 
-export function coachLine(game: EngineGame, phase: MatPhase, legal: EngineAction[], selected: EngineCard | null, handChoice: EnginePending | null) {
+export function coachLine(game: EngineGame, phase: MatPhase, legal: EngineAction[], selected: EngineCard | null, handChoice: EnginePending | null, waiting: string) {
   if (game.winner !== null) return "The field test is over. A rematch is one click away.";
   if (handChoice?.kind === "defense") return handChoice.options.length > 1 ? `A ${handChoice.zone} Attack is incoming. Glowing cards cover that zone; play one or take the hit.` : "No Defense in hand covers that zone. Base DEF still applies.";
   if (handChoice?.kind === "reversal") return "You blocked with a Defense. Choose an Attack for a counter, or decline.";
   if (phase === "player-initiate") return legal.some((action) => action.type === "play-card") ? "Equip any Equipment you want before Yell. Each Equip generates its printed Focus." : "Nothing to equip. Proceed to Yell.";
   if (phase === "player-yell") return selected ? `Declare ${selected.name}, or pick another card.` : legal.some((action) => action.type === "play-attack") ? "Pick an Attack, practice a Defense for Focus, or play a Kata or Consumable." : "No legal Attacks. Play support cards or proceed to Ascend.";
   if (phase === "player-ascend") return "Buy from the Market and promote if your Belt is ready. Then finish the turn.";
-  return "The computer is taking its turn.";
+  return waiting;
 }
 
 /**
@@ -309,7 +309,7 @@ export function DockButton({ button, prefix }: { button: MatButton; prefix: stri
 }
 
 export type VfxKind = "attack" | "hit" | "block" | "ko" | "certified" | "promotion";
-export type Vfx = { id: number; /** How long the moment holds on screen. */ ms?: number; accent?: string; human?: VfxKind; computer?: VfxKind; screen?: "impact" | "scene"; cue: string; cueScale?: number; tone: "attack" | "damage" | "block" | "certified" | "promotion" | "summary" | "boost" | "debuff"; announcement: string; /** A status landing on one fighter (app/mat/status-cues.ts): plays as that fighter's own moment. */ status?: StatusMoment; promotion?: { side: "human" | "computer"; belt: string; previous: string }; impact?: Impact };
+export type Vfx = { id: number; /** How long the moment holds on screen. */ ms?: number; accent?: string; human?: VfxKind; computer?: VfxKind; screen?: "impact" | "scene"; cue: string; cueScale?: number; tone: "attack" | "damage" | "block" | "certified" | "promotion" | "summary" | "boost" | "debuff"; announcement: string; arenaMoments?: ArenaMoment[]; promotion?: { side: "human" | "computer"; belt: string; previous: string }; impact?: Impact };
 export type { DeskView } from "./mat-view.ts";
 
 /** The HP bar's chip trail: after a Hit the lost chunk shows in cream, then drains away; a heal flashes the bar. */

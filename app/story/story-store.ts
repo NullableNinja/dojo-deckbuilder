@@ -15,6 +15,7 @@ import { fileNight, nightShiftFor } from "../../engine/story/night-shift.mjs";
 import { softFailure } from "../platform/soft-failure.ts";
 import type { BoutMerit } from "../result/finished-bouts.ts";
 import type { SceneCheckpoint } from "./scene-playback.ts";
+import { savedStoryRun } from "./story-run-save.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
 /** A local date as "YYYY-MM-DD". */
@@ -38,24 +39,31 @@ export type SagaRun = {
   /** A Night Shift run: its day. It files into the Night Shift archive, never into the arcs (no stars, no World Changes). */
   night?: string;
 };
-export type Saga = ReturnType<typeof emptySaga> & { run: SagaRun | null; parkedRun: SagaRun | null };
+export type Saga = ReturnType<typeof emptySaga> & { run: SagaRun | null; parkedRun: SagaRun | null; parkedNights: Record<string, SagaRun> };
 type Grant = { key: string; rewards: { kind: string; id?: string; amount?: number; for?: string }[] };
 
 /** The calls the Saga save needs: the storage adapter (app/platform/save-store.ts) in the browser, a test hands in its own. */
 type SagaStore = Pick<Storage, "getItem" | "setItem">;
 
-const isRun = (run: any): run is SagaRun => Boolean(run) && typeof run.arcId === "string" && typeof run.chapterId === "string"
-  && Number.isInteger(run.seed) && Array.isArray(run.actions);
+const isRun = (run: unknown): run is SagaRun => savedStoryRun(run) !== null;
+
+function readRun(run: unknown): SagaRun | null {
+  if (!isRun(run)) return null;
+  const bout = run.bout?.key === boutKey(run) && (run.bout.how === "hand" || run.bout.how === "watched") ? run.bout : null;
+  return { ...run, carry: run.carry ?? {}, snapshot: run.snapshot ?? null, bout };
+}
 
 /** The stored Saga (an empty one when there is none or it cannot be read); a run that cannot be read is dropped. */
 export function readSaga(store: SagaStore | null = saveStorage): Saga {
   let raw: string | null = null;
   try { raw = store?.getItem(SAGA_KEY) ?? null; } catch { /* storage blocked: a fresh Saga */ }
   const saga = parseSaga(raw) as Saga;
-  const run = saga.run as any;
-  saga.run = isRun(run) ? { ...run, carry: run.carry ?? {}, snapshot: run.snapshot ?? null, bout: run.bout ?? null } : null;
-  const parked = saga.parkedRun as any;
-  saga.parkedRun = isRun(parked) ? { ...parked, carry: parked.carry ?? {}, snapshot: parked.snapshot ?? null, bout: null } : null;
+  saga.run = readRun(saga.run);
+  saga.parkedRun = readRun(saga.parkedRun);
+  saga.parkedNights = Object.fromEntries(Object.entries(saga.parkedNights).flatMap(([day, saved]) => {
+    const night = readRun(saved);
+    return night?.night === day ? [[day, night]] : [];
+  }));
   return saga;
 }
 
@@ -98,9 +106,16 @@ export function startRun(env: RunEnv, saga: Saga, arcId: string, chapterId: stri
   return { ...saga, run: { arcId, chapterId, seed, actions: [], carry, snapshot: snapshotOf(state), bout: null }, parkedRun: night };
 }
 
-/** The run set aside beside the one in play (one arc run and one night at most): the arc run's, or the night's. */
+/** The run set aside beside the one in play: the arc run's, or the last night's. */
 const arcRunParked = (saga: Saga) => (saga.parkedRun && !saga.parkedRun.night ? saga.parkedRun : null);
 const nightParked = (saga: Saga) => (saga.parkedRun?.night ? saga.parkedRun : null);
+
+/** The local unfinished shifts, including the one currently on the board. */
+export function unfinishedNights(saga: Saga): Record<string, SagaRun> {
+  const nights = { ...saga.parkedNights };
+  for (const run of [saga.parkedRun, saga.run]) if (run?.night) nights[run.night] = run;
+  return nights;
+}
 
 /**
  * Starts a Night Shift (SM2-157, SM2-201): the day's chapter and seed, the same for everyone, carrying nothing from this
@@ -110,13 +125,15 @@ const nightParked = (saga: Saga) => (saga.parkedRun?.night ? saga.parkedRun : nu
 export function startNight(env: RunEnv, saga: Saga, day: string): Saga {
   if (saga.run?.night === day) return saga;
   const parked = saga.run && !saga.run.night ? saga.run : arcRunParked(saga);
-  // The night set aside for the arc run comes back as it stood.
-  if (saga.parkedRun?.night === day) return { ...saga, run: saga.parkedRun, parkedRun: parked };
+  const parkedNights = unfinishedNights(saga);
+  const previous = parkedNights[day];
+  delete parkedNights[day];
+  if (previous) return { ...saga, run: previous, parkedRun: parked, parkedNights };
   const night = nightShiftFor(env.pkg, day);
   if (!night) return saga;
   const carry = { outcomeScenes: true, ...eventCarry(env, night.chapterId, day) };
   const state = createChapterRun(env, { arcId: night.arcId, chapterId: night.chapterId, seed: night.seed, carry });
-  return { ...saga, parkedRun: parked, run: { arcId: night.arcId, chapterId: night.chapterId, seed: night.seed, actions: [], carry, snapshot: snapshotOf(state), bout: null, night: day } };
+  return { ...saga, parkedRun: parked, parkedNights, run: { arcId: night.arcId, chapterId: night.chapterId, seed: night.seed, actions: [], carry, snapshot: snapshotOf(state), bout: null, night: day } };
 }
 
 /** The run's state now, replayed from its seed and actions (null when the package no longer fits the log). */
@@ -143,9 +160,15 @@ const isRunOf = (run: SagaRun, state: RunState) => run.chapterId === state.chapt
  * continue the stored run (a stale tab, or one still playing a chapter another tab replaced: SM2-254) is refused, and
  * the Saga comes back unchanged.
  */
-export const withActions = (saga: Saga, actions: RunAction[], state: RunState): Saga =>
-  saga.run && isRunOf(saga.run, state) && continuesLog(saga.run, actions)
-    ? { ...saga, run: { ...saga.run, actions: [...actions], snapshot: snapshotOf(state), bout: null, scene: undefined } } : saga;
+export function withActions(saga: Saga, actions: RunAction[], state: RunState): Saga {
+  if (!saga.run || !isRunOf(saga.run, state) || !continuesLog(saga.run, actions)) return saga;
+  // Ledger playback is independent of the filed scene history which controls skips on a retry.
+  const replayScenes = [...new Set([...(saga.seen.replayScenes ?? []), ...state.seenScenes])];
+  return {
+    ...saga, seen: { ...saga.seen, replayScenes },
+    run: { ...saga.run, actions: [...actions], snapshot: snapshotOf(state), bout: null, scene: undefined },
+  };
+}
 
 /** Whether the stored Saga holds exactly this log for its run (a write went through). */
 export const holdsLog = (saga: Saga | null, actions: RunAction[]) => Boolean(saga?.run) && saga!.run!.actions.length === actions.length && continuesLog(saga!.run!, actions);

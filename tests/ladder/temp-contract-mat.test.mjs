@@ -33,10 +33,10 @@ const sessionFor = (launch, controllers) => new EngineSession({ mode: launch.mod
 
 test("the Temp contract is a registered run start, its event kind pays, allows Auto and leads back to the Ladder", () => {
   const registry = readFileSync(new URL("../../app/ladder/run-starts.ts", import.meta.url), "utf8");
-  assert.match(registry, /^  \{ id: "temp-contract", Panel: TempContractPanel \},$/m);
+  assert.match(registry, /^  \{ id: "temp-contract", variant: "hiring", [^\n]+Panel: TempContractPanel \},$/m);
   assert.equal(eventPays("temp-contract"), true);
   assert.equal(eventAllowsAuto("temp-contract"), true);
-  assert.equal(eventReturn("temp-contract")?.hash, "#ladder");
+  assert.equal(eventReturn("temp-contract")?.hash, "#ladder/hiring");
 });
 
 test("a bout on the real mat: drafted decks in both seats, played out on Auto, filed from the mat's note once", () => {

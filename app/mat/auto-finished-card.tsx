@@ -3,8 +3,9 @@
 // the live bout pop-up (app/mat/live-bout-dock.tsx, docs/auto-battle-reel-plan.md §3.7). See the result opens the result
 // certificate; Watch it back opens the bout reel. Light on purpose: no engine here, and the reel loads only when asked for.
 import { lazy, Suspense, useEffect, useId, useRef, type ReactNode } from "react";
-import { finishedSummary, type FinishedAway, type FinishedFacts } from "./auto-finished.ts";
-import { queueLaunch, type LaunchRequest } from "../play/launch-queue";
+import type { FinishedAway } from "./auto-finished.ts";
+import { finishedSummary, type FinishedFacts } from "./auto-finished-facts.ts";
+import { queueLaunch } from "../play/launch-queue";
 import { navigate } from "../shell/routing";
 import "./auto-finished.css";
 
@@ -60,10 +61,13 @@ export function AutoReelLayer({ saved, onClose }: { saved: FinishedAway["saved"]
 export function openFinishedResult(saved: FinishedAway["saved"]) {
   const { setup } = saved;
   queueLaunch({
+    resultOnly: true,
     mode: setup.mode, fighterId: setup.fighters[0], opponentId: setup.fighters[1] ?? setup.fighters[0],
     ...(setup.rosters ? { team: setup.rosters[0], opponentTeam: setup.rosters[1] } : {}),
+    ...(setup.characterCards ? { characterCards: setup.characterCards } : {}),
     // An ordinary match has no event; its rematch then starts a new Quick Duel as usual.
-    seed: setup.seed, table: setup.table ?? {}, difficulty: setup.difficulty ?? "certified", event: setup.event as LaunchRequest["event"], restore: saved,
+    seed: setup.seed, table: setup.table ?? {}, difficulty: setup.difficulty ?? "certified",
+    ...(setup.event ? { event: setup.event, restore: saved } : { restore: saved }),
   });
   navigate({ page: "playtest" });
 }

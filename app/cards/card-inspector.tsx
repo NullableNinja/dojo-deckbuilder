@@ -400,6 +400,30 @@ function CardInspectorContent({
   const dialogRef = useInspectorDialog(onClose, { onPrevious, onNext, previousDisabled, nextDisabled });
   const freshlyFiled = useFiledStamp(card.catalogId, saved);
   const section = useInspectorSection(fieldData && Boolean(fieldEntry(card.catalogId)));
+  const catalogCode = useRef<HTMLElement>(null);
+  const [copiedId, setCopiedId] = useState("");
+  const jumpTo = (target: string) => {
+    const element = dialogRef.current?.querySelector<HTMLElement>(target);
+    element?.focus();
+    element?.scrollIntoView({ block: "start" });
+  };
+  const jumpToSection = (target: InspectorSection) => {
+    section.choose(target);
+    window.requestAnimationFrame(() => jumpTo(".card-inspector-pages [role=tabpanel]"));
+  };
+  const copyId = async () => {
+    try { await navigator.clipboard.writeText(card.catalogId); setCopiedId(card.catalogId); }
+    catch {
+      const code = catalogCode.current;
+      if (!code) return;
+      code.focus();
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const selected = window.getSelection();
+      selected?.removeAllRanges();
+      selected?.addRange(range);
+    }
+  };
 
   const hint = <p>Use the star to {saved ? "remove this card from" : "save this card to"} your Dojo Binder.</p>;
   const star = <button type="button" className={`card-inspector-star${saved ? " is-saved" : ""}`} aria-pressed={saved} aria-label={saved ? `Remove ${card.name} from Dojo Binder` : `Add ${card.name} to Dojo Binder`} title={saved ? "Remove from Dojo Binder" : "Add to Dojo Binder"} onClick={onToggleSaved}>{saved ? "★" : "☆"}</button>;
@@ -407,6 +431,11 @@ function CardInspectorContent({
     <article ref={dialogRef} className="universal-card-inspector" role="dialog" aria-modal="true" aria-labelledby="universal-card-inspector-title" tabIndex={-1} data-edition={edition}>
       <button className="card-inspector-close" type="button" onClick={onClose} aria-label="Close card inspector">×</button>
       <InspectorNav position={positionLabel || card.catalogId} {...{ previousName, nextName, previousDisabled, nextDisabled, onPrevious, onNext }} />
+      {reveal && <nav className="card-inspector-jump" aria-label="Jump in this dossier">
+        <button className="button ghost" type="button" onClick={() => jumpToSection("rules")}>Rules</button>
+        <button className="button ghost" type="button" onClick={() => jumpTo(".card-inspector-source")}>Source</button>
+        <button className="button ghost" type="button" onClick={() => jumpToSection("more")}>Print</button>
+      </nav>}
 
       <div className="card-inspector-layout">
         <section className="card-inspector-card-stage" aria-label={`${card.name} card image`}>
@@ -429,8 +458,11 @@ function CardInspectorContent({
             {card.flavorText && <p className="card-inspector-flavor">{card.flavorText}</p>}
           </header>
 
-          <div className="card-inspector-badges"><span>{card.deck}</span>{card.lineage && <span>{card.lineage}</span>}{card.category && <span>{card.category}</span>}</div>
-          {provenance}
+          <div className="card-inspector-source" tabIndex={-1}>
+            <div className="card-inspector-badges"><span>{card.deck}</span>{card.lineage && <span>{card.lineage}</span>}{card.category && <span>{card.category}</span>}</div>
+            {reveal && <div className="card-inspector-id"><code ref={catalogCode} tabIndex={-1}>{card.catalogId}</code><button type="button" className="button ghost" onClick={copyId}>{copiedId === card.catalogId ? "Copied" : "Copy ID"}</button></div>}
+            {provenance}
+          </div>
           <RefinedNote card={card} />
 
           <PageTabs id="card-inspector-section" label={`${card.name}: sections`} className="card-inspector-pages" tabs={section.sections} value={section.shown} onChange={section.choose}>

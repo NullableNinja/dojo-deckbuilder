@@ -2,6 +2,7 @@
 // friend's defense windows, and a whole postcard duel can be played by two devices trading links.
 import test from "node:test";
 import assert from "node:assert/strict";
+import definition from "../../app/data/game-definition.json" with { type: "json" };
 import { EngineSession } from "../../app/mat/engine-session.ts";
 import { decodeInvite, decodePostcard, encodeInvite, encodePostcard, friendSetup, seatToMove, standingAnswer } from "../../app/play/friend-duel.ts";
 import { difficultyPolicy } from "../../engine/bots/difficulty.mjs";
@@ -9,9 +10,15 @@ import { difficultyPolicy } from "../../engine/bots/difficulty.mjs";
 const best = difficultyPolicy("certified");
 
 test("an invite round-trips", async () => {
-  const invite = { id: "abc", seed: 42, host: "DDB-CHR-CORE-001", hostName: "Agent", hostOrders: "auto", rulesVersion: "v" };
+  const invite = { id: "abc", seed: 42, host: "DDB-CHR-CORE-001", hostName: "Agent", hostOrders: "auto", rulesVersion: definition.rulesRevision, edition: "second-printing" };
   assert.deepEqual(await decodeInvite(await encodeInvite(invite)), invite);
   assert.equal(await decodeInvite("PFP1.z.AAAA"), null);
+});
+
+test("previously issued Second Printing invites still open", async () => {
+  const invite = { id: "old", seed: 42, host: "DDB-CHR-CORE-001", hostName: "Agent", hostOrders: "auto", rulesVersion: "v2.3 — Official Rules", edition: "second-printing" };
+  assert.deepEqual(await decodeInvite(await encodeInvite(invite)), invite);
+  assert.equal(await decodeInvite(await encodeInvite({ ...invite, rulesVersion: "unrecognized display text" })), null);
 });
 
 test("standing orders answer only the absent seat's defense windows, and only when set to auto", () => {

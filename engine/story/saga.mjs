@@ -26,10 +26,10 @@ export const emptyArchive = () => ({
 
 export const emptySaga = (pkg = null) => ({
   version: SAGA_VERSION, revision: 0, packageId: pkg?.id ?? null, packageVersion: pkg?.version ?? null,
-  arcs: {}, world: emptyWorld(), run: null, arcRun: {}, grants: {}, seen: { events: {}, scenes: [] },
+  arcs: {}, world: emptyWorld(), run: null, arcRun: {}, grants: {}, seen: { events: {}, scenes: [], replayScenes: [] },
   receipts: [], archiveShelf: [], keepsakeOffer: [], migratedFromV1: false, shards: {}, tornPages: [], credits: [], stamps: [],
-  // The Night Shift (night-shift.mjs): nights worked and their archive, and the arc run parked while a night is played.
-  nights: { worked: 0, archive: [] }, parkedRun: null,
+  // Finished nights, the run parked beside the board, and further unfinished shifts keyed by date.
+  nights: { worked: 0, archive: [] }, parkedRun: null, parkedNights: {},
 });
 
 const list = (value) => (Array.isArray(value) ? value.filter((entry) => typeof entry === "string" || typeof entry === "number") : []);
@@ -52,12 +52,13 @@ export function parseSaga(raw) {
   return {
     ...blank, revision: Number.isInteger(parsed.revision) ? parsed.revision : 0, packageId: parsed.packageId ?? null, packageVersion: parsed.packageVersion ?? null,
     arcs: record(parsed.arcs), world: worldOf(parsed), run: parsed.run ?? null,
-    arcRun: record(parsed.arcRun), grants: record(parsed.grants), seen: { events: record(parsed.seen?.events), scenes: list(parsed.seen?.scenes) },
+    arcRun: record(parsed.arcRun), grants: record(parsed.grants), seen: { events: record(parsed.seen?.events), scenes: list(parsed.seen?.scenes), replayScenes: list(parsed.seen?.replayScenes) },
     receipts: Array.isArray(parsed.receipts) ? parsed.receipts.slice(-RECEIPTS_KEPT) : [], archiveShelf: Array.isArray(parsed.archiveShelf) ? parsed.archiveShelf : [],
     keepsakeOffer: list(parsed.keepsakeOffer), migratedFromV1: Boolean(parsed.migratedFromV1),
     shards: record(parsed.shards), tornPages: list(parsed.tornPages), credits: Array.isArray(parsed.credits) ? parsed.credits.filter(isCredit) : [],
     stamps: Array.isArray(parsed.stamps) ? parsed.stamps.filter(isStamp) : [],
     nights: nightsOf(parsed), parkedRun: parsed.parkedRun && typeof parsed.parkedRun === "object" ? parsed.parkedRun : null,
+    parkedNights: record(parsed.parkedNights),
   };
 }
 
@@ -392,6 +393,7 @@ export function applyRenames(pkg, saga) {
   const moved = (run) => run && { ...run, arcId: to(run.arcId), chapterId: to(run.chapterId) };
   next.run = moved(next.run);
   next.parkedRun = moved(next.parkedRun);
+  next.parkedNights = Object.fromEntries(Object.entries(next.parkedNights ?? {}).map(([day, run]) => [day, moved(run)]));
   next.arcRun = Object.fromEntries(Object.entries(next.arcRun ?? {}).map(([arcId, entry]) => [to(arcId), entry]));
   return next;
 }

@@ -199,6 +199,32 @@ test("golden line: every step appears in order and the copy's numbers are the ma
   assert.equal(seen.at(-1).total, 13);
 });
 
+test("Wild Swing coaches each current action without changing the saved step or its count", () => {
+  const table = tutorialTable();
+  const { seen } = playTour(table);
+  const facts = seen.find((step) => step.id === "wild-swing").facts;
+  const wildSwing = FIRST_MATCH_TOUR.steps.find((step) => step.id === "wild-swing").targets.find((target) => target.tour === "standing-card").card;
+  const store = memoryStore();
+  startTour(FIRST_MATCH_TOUR, store);
+  const runner = new TourRunner(FIRST_MATCH_TOUR, store);
+  runner.index = FIRST_MATCH_TOUR.steps.findIndex((step) => step.id === "wild-swing");
+  const states = [
+    [{ standingCard: null, pendingKind: null }, "Select Wild Swing", "hand-card"],
+    [{ standingCard: wildSwing, pendingKind: null }, "Play Wild Swing", "standing-card"],
+    [{ standingCard: null, pendingKind: "sp-precommit" }, "Choose Wild Swing’s bonus", "choice-sp-precommit"],
+    [{ standingCard: null, pendingKind: "attack-zone" }, "Pick Wild Swing’s zone", "choice-attack-zone"],
+  ];
+  for (const [state, title, target] of states) {
+    runner.settle({ ...facts, ...state }, false);
+    const { step } = runner.view({ ...facts, ...state }, false);
+    assert.equal(step.title, title);
+    assert.ok(step.targets.some((entry) => entry.tour === target));
+    assert.equal(step.number, 6);
+    assert.equal(step.total, 13);
+    assert.equal(readTours(store)["first-match"].step, "wild-swing");
+  }
+});
+
 test("the guides are The Fundamentals' trainers, taking turns run by run with their own words; Coach Karen is gone and no code names a guide", () => {
   const names = FIRST_MATCH_TOUR.guides.map((guide) => guide.name);
   assert.deepEqual(names, TRAINERS);

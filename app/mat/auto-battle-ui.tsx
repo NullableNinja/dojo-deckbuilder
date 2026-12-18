@@ -6,6 +6,11 @@
 // session is reached only through app/mat/auto-battle-controls.ts.
 import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from "react";
 import { useModalDialog } from "../ui/modal-dialog";
+import { careerStore, economy } from "../career/career";
+import { isTestBench } from "../career/career-match";
+import type { SessionSetup } from "./engine-session";
+import { eventOffClock, eventPays } from "../result/match-events";
+import { isPractice } from "../result/redo";
 import {
   AUTO_SPEEDS, AUTO_STAND_MS, AUTO_WORDS, autoAllowed, autoButtonName, autoHasSeat, handOffNote, autoNextCard, autoStyleById, autoStyleOf, autoStyles, autoWait,
   eventCounts, handToAuto, isAutoController, personToAct, readAutoSpeed, readAutoStyle, skipToResult, speedWords, stepPaced,
@@ -239,11 +244,13 @@ export function useAutoSeat(options: AutoSeatOptions): AutoSeat {
 }
 
 /** The dialogs and the live region an Auto seat needs, mounted once by the mat. */
-export function AutoSeatLayer({ auto, variant }: { auto: AutoSeat; variant: AutoVariant }) {
+type TakeoverPosition = { round: number; fighter: string; hp: string; prompt: string };
+
+export function AutoSeatLayer({ auto, variant, position, setup }: { auto: AutoSeat; variant: AutoVariant; position?: TakeoverPosition; setup?: SessionSetup }) {
   const { layer } = auto;
   return <>
-    <AutoStyleSheet open={layer.sheetOpen} purpose={layer.sheetPurpose} initial={layer.initialStyle} variant={variant} onStart={auto.start} onClose={layer.closeSheet} />
-    <TakeOverDialog open={layer.takeOverOpen} variant={variant} style={auto.style} onHere={auto.takeOverHere} onRestart={auto.restartBout} onClose={layer.closeTakeOver} />
+    <AutoStyleSheet open={layer.sheetOpen} purpose={layer.sheetPurpose} initial={layer.initialStyle} variant={variant} setup={setup} onStart={auto.start} onClose={layer.closeSheet} />
+    <TakeOverDialog open={layer.takeOverOpen} variant={variant} style={auto.style} position={position} onHere={auto.takeOverHere} onRestart={auto.restartBout} onClose={layer.closeTakeOver} />
     <p className="sr-only" role="status" aria-live="polite" key={layer.announcement.id}>{layer.announcement.text}</p>
   </>;
 }
@@ -271,19 +278,21 @@ export function AutoButton({ auto, variant }: { auto: AutoSeat; variant: AutoVar
 // ---------- The style sheet ----------
 
 const GAUGES = [["attack", "Attack"], ["guard", "Guard"], ["focus", "Focus use"]] as const;
+const GAUGE_LEVELS = ["Low", "Medium", "High"];
 
 function StyleGauges({ gauges }: { gauges: AutoStyle["gauges"] }) {
   return <span className="auto-gauges">
     {GAUGES.map(([key, label]) => <span className="auto-gauge" key={key}>
-      <small aria-hidden="true">{label}</small>
+      <small aria-hidden="true">{label} · {GAUGE_LEVELS[gauges[key] - 1]}</small>
       <span className="auto-gauge-pips" aria-hidden="true">{[1, 2, 3].map((pip) => <i key={pip} className={pip <= gauges[key] ? "is-on" : undefined} />)}</span>
       <span className="sr-only">{label} {gauges[key]} of 3.</span>
     </span>)}
   </span>;
 }
 
-function AutoStyleSheet({ open, purpose = "play", initial, variant, onStart, onClose }: { open: boolean; purpose?: SheetPurpose; initial: string; variant: AutoVariant; onStart: (styleId: string) => void; onClose: () => void }) {
+export function AutoStyleSheet({ open, purpose = "play", initial, variant, setup, onStart, onClose }: { open: boolean; purpose?: SheetPurpose | "drill"; initial: string; variant: AutoVariant; setup?: SessionSetup; onStart: (styleId: string) => void; onClose: () => void }) {
   const leaving = purpose === "leave";
+  const drilling = purpose === "drill";
   const ref = useRef<HTMLDialogElement>(null);
   const radios = useRef<(HTMLButtonElement | null)[]>([]);
   const titleId = useId();
@@ -310,44 +319,69 @@ function AutoStyleSheet({ open, purpose = "play", initial, variant, onStart, onC
   return <dialog ref={ref} className={`auto-sheet auto-sheet--${variant}`} aria-labelledby={titleId} onClose={onBrowserClose} onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <form className="auto-sheet-paper" onSubmit={(event) => { event.preventDefault(); onStart(picked); }}>
       <header className="auto-sheet-head">
-        <span className="eyebrow">{leaving ? AUTO_WORDS.leaveEyebrow : AUTO_WORDS.sheetEyebrow}</span>
-        <h2 id={titleId}>{AUTO_WORDS.sheetTitle}</h2>
-        <p>{leaving ? AUTO_WORDS.leaveNote : "Auto plays your seat from exactly where you are. Take over at any time."}</p>
+        <span className="eyebrow">{drilling ? "Away sparring" : leaving ? AUTO_WORDS.leaveEyebrow : AUTO_WORDS.sheetEyebrow}</span>
+        <h2 id={titleId}>{drilling ? "Choose a sparring style" : AUTO_WORDS.sheetTitle}</h2>
+        <p>{drilling ? "Your saved Auto style also applies to future sparring reports." : leaving ? AUTO_WORDS.leaveNote : "Auto plays your seat from exactly where you are. Take over at any time."}</p>
       </header>
+      {open && !drilling && setup && <AutoRewardTerms setup={setup} />}
       <div className="auto-styles" role="radiogroup" aria-labelledby={titleId} onKeyDown={onKey}>
         {styles.map((style, index) => <button type="button" role="radio" key={style.id} ref={(node) => { radios.current[index] = node; }} className="auto-style" aria-checked={picked === style.id} tabIndex={picked === style.id ? 0 : -1} onClick={() => setPicked(style.id)} onDoubleClick={() => onStart(style.id)}>
           <span className="auto-style-mark" aria-hidden="true" />
-          <span className="auto-style-text"><b>{style.name}</b><span>{style.line}</span></span>
+          <span className="auto-style-text"><b>{style.name}{style.id === "balanced" ? " · Recommended" : ""}</b><span>{style.line}</span></span>
           <StyleGauges gauges={style.gauges} />
         </button>)}
       </div>
       <footer className="auto-sheet-foot">
-        <button type="submit" className="auto-start">{leaving ? AUTO_WORDS.handOff : AUTO_WORDS.start}</button>
-        <button type="button" className="auto-cancel" onClick={onClose}>{leaving ? "Back" : "Keep playing"}</button>
+        <button type="submit" className="auto-start">{drilling ? "Save Auto style" : leaving ? AUTO_WORDS.handOff : AUTO_WORDS.start}</button>
+        <button type="button" className="auto-cancel" onClick={onClose}>{drilling || leaving ? "Back" : "Keep playing"}</button>
       </footer>
     </form>
   </dialog>;
 }
 
+function AutoRewardTerms({ setup }: { setup: SessionSetup }) {
+  const event = setup.event?.kind;
+  const paidTable = !isPractice(setup) && !eventOffClock(event) && !isTestBench(setup.table) && (setup.career || setup.table?.cardPool || eventPays(event));
+  if (!paidTable || !careerStore.get().state) return null;
+
+  const { autoPlay, clearance, timesheet } = economy.packs.earnRules;
+  const { allAutoMeritShare, ticketsNeedSelfShare } = autoPlay;
+  const allowance = careerStore.timesheet();
+  const exempt = Boolean(event && timesheet.exempt?.events.includes(event));
+  const percent = (share: number) => `${Math.round(share * 100)}%`;
+  return <details className="auto-reward-terms">
+    <summary>Auto pay and Clearance{!exempt && allowance ? ` · ${allowance.available} Merit in Timesheet` : ""}</summary>
+    {exempt ? <p>Story bouts leave the Timesheet alone. Auto’s Merit share still applies.</p> : <p>All-Auto Merit starts at {percent(allAutoMeritShare)} of hand pay. The share goes up with your hand-played turns. Unwatched pay uses the Timesheet.</p>}
+    <p>Play at least {percent(ticketsNeedSelfShare)} of the turns yourself to qualify for Tickets or Stubs. When Auto finishes unwatched and you played under {percent(clearance.handOffFullCreditShare)}, your hand turns also count at the unwatched Clearance rate.</p>
+    <p>Clearance credit: by hand {percent(clearance.weights.hand)}, watched at 1× {percent(clearance.watchedBySpeed[1])}, 2× {percent(clearance.watchedBySpeed[2])}, 4× {percent(clearance.watchedBySpeed[4])}, unwatched {percent(clearance.weights.unwatched)}.</p>
+  </details>;
+}
+
 // ---------- While Auto plays: the Take over bar ----------
 
-export function AutoTakeOverBar({ auto, variant }: { auto: AutoSeat; variant: AutoVariant }) {
+export function AutoTakeOverBar({ auto, variant, checkpoint, merit, showEstimate }: { auto: AutoSeat; variant: AutoVariant; checkpoint?: string; merit?: string | null; showEstimate?: boolean }) {
   if (!auto.style) return null;
   return <section className={`auto-bar auto-bar--${variant}`} aria-label="Auto is playing your seat">
-    <p className="auto-tape"><b>Auto</b><span aria-hidden="true">·</span><span>{auto.style.name}</span></p>
-    <button ref={auto.takeOverRef} type="button" className="auto-takeover" aria-haspopup="dialog" onClick={auto.press}>{AUTO_WORDS.takeOver}</button>
+    <div className="auto-tape" role="status"><span><b>Auto has your seat</b><span aria-hidden="true"> · </span>{auto.style.name}</span>
+      {checkpoint && <small>{checkpoint}</small>}
+      {showEstimate && <small>{merit ? `${merit} so far, if this bout pays.` : "Merit estimate updates after the first Auto turn."}</small>}
+    </div>
+    <button ref={auto.takeOverRef} type="button" className="auto-takeover" aria-haspopup={variant === "desk" ? "dialog" : undefined} onClick={variant === "phone" ? auto.takeOverHere : auto.press}>{AUTO_WORDS.takeOver}</button>
     <div className="auto-tools">
-      <div className="auto-speed" role="group" aria-label="Auto speed">
-        {AUTO_SPEEDS.map((speed) => <button type="button" key={speed} aria-pressed={auto.speed === speed} aria-label={`${speed}× speed`} onClick={() => auto.setSpeed(speed)}>{speed}×</button>)}
+      <div className="auto-speed-controls">
+        <small aria-hidden="true">Playback speed</small>
+        <div className="auto-speed" role="group" aria-label="Playback speed">
+          {AUTO_SPEEDS.map((speed) => <button type="button" key={speed} aria-pressed={auto.speed === speed} aria-label={`${speed}× speed`} onClick={() => auto.setSpeed(speed)}>{speed}×</button>)}
+        </div>
       </div>
-      <button type="button" className="auto-skip" onClick={auto.skip}>{AUTO_WORDS.skip}</button>
+      <button type="button" className="auto-skip" title="Resolve the rest of the match now" onClick={auto.skip}>{AUTO_WORDS.skip}</button>
     </div>
   </section>;
 }
 
 // ---------- Take over: from here, or from the start ----------
 
-function TakeOverDialog({ open, variant, style, onHere, onRestart, onClose }: { open: boolean; variant: AutoVariant; style: AutoStyle | null; onHere: () => void; onRestart: (() => void) | null; onClose: () => void }) {
+function TakeOverDialog({ open, variant, style, position, onHere, onRestart, onClose }: { open: boolean; variant: AutoVariant; style: AutoStyle | null; position?: TakeoverPosition; onHere: () => void; onRestart: (() => void) | null; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [confirming, setConfirming] = useState(false);
@@ -359,7 +393,8 @@ function TakeOverDialog({ open, variant, style, onHere, onRestart, onClose }: { 
       <header className="auto-sheet-head">
         <span className="eyebrow">{style ? `Auto · ${style.name}` : "Auto"}</span>
         <h2 id={titleId}>{confirming ? "Start this bout over?" : "Take the seat back"}</h2>
-        {confirming && <p>What Auto did is thrown away. Same fighters, same shuffle, same Market, from the first bell.</p>}
+        {confirming ? <p>What Auto did is thrown away. Same fighters, same shuffle, same Market, from the first bell.</p>
+          : position && <p>Round {position.round} · {position.fighter} · {position.hp} HP<br />{position.prompt}</p>}
       </header>
       {confirming ? <div className="auto-choices">
         <button type="button" className="auto-choice is-primary" autoFocus onClick={onRestart ?? undefined}><b>Start over</b><span>{AUTO_WORDS.fromStartNote}</span></button>

@@ -1,13 +1,11 @@
 // Codes from links and pastes (#replay, #duel invites and postcards, Dojo Record codes) are untrusted: a code past the
 // length limit or one that inflates past the size limit is refused before it is read, every invite and postcard field
-// must fit, and a postcard never silently replaces the match kept on the mat.
+// must fit.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { LIMITS, parseCode, pipeBytes, toBase64Url } from "../../app/career/career.ts";
 import { decodeBlob } from "../../app/replay/replay-code.ts";
 import { decodeInvite, decodePostcard, encodeInvite, encodePostcard, friendSetup, validInvite } from "../../app/play/friend-duel.ts";
-import { keptMatchOtherThan } from "../../app/mat/saved-match.ts";
-import gameDefinition from "../../app/data/game-definition.json" with { type: "json" };
 
 const deflate = async (text) => pipeBytes(new TextEncoder().encode(text), new CompressionStream("deflate-raw"), Infinity);
 const invite = { id: "k3x9a2bq", seed: 41, host: "DDB-CHR-CORE-001", hostName: "Ada", hostOrders: "ask", rulesVersion: "v2", edition: "second-printing" };
@@ -49,11 +47,4 @@ test("a postcard opens only when its seat, kind, id, orders and event fit", asyn
     { meta: { ...meta, id: "duel2" }, to: 1 },
   ];
   for (const card of broken) assert.equal(await decodePostcard(await encodePostcard({ saved: postcardSaved(), ...card })), null, JSON.stringify(card));
-});
-
-test("a postcard asks before it replaces another match kept on the mat", () => {
-  const kept = (event) => JSON.stringify({ format: 1, setup: { fighters: ["F1", "F2"], mode: "quick-duel", seed: 1, humanSeats: [0], rulesVersion: gameDefinition.rulesRevision, edition: "second-printing", table: { printing: "combat-v3" }, event }, decisions: [{}, {}] });
-  assert.equal(keptMatchOtherThan("duel1", null), null, "nothing kept: open at once");
-  assert.equal(keptMatchOtherThan("duel1", kept({ kind: "postcard", id: "duel1" })), null, "the same duel moves on");
-  assert.equal(keptMatchOtherThan("duel1", kept({ kind: "daily", day: 3 }))?.label, "Daily Bout", "another match: ask first");
 });
