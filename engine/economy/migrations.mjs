@@ -23,14 +23,15 @@ export function ownedBeforeMigration(e, state) {
 // ---- A retuned track: move a career saved under an earlier one --------------------------------
 /**
  * A career saved under an earlier revision of the track (content/packs.json levelTrack.previousRevisions) moves to
- * this one once: the same level and the same share of the way to the next (so nobody is demoted and nobody loses
- * progress), every fighter and Boss it had unlocked kept, the new table's `backPay` rewards paid for the levels it
- * already held, and its foil-order progress (cards stamped to the cheap order price, in completed series, not yet
- * foil) converted into Foil Sheets. A revision the data does not describe keeps its Merit as it is.
+ * this one once: the same level (held by `levelFloor`, so nobody is demoted), every fighter and Boss it had unlocked
+ * kept, and its foil-order progress (cards stamped to the cheap order price, in completed series, not yet foil)
+ * converted into Foil Sheets. The move never mints anything: lifetime Merit (Merit plus Merit only, which fills Petty
+ * Cash) stays the same, and no reward is paid for a level or quarter the career already held. A record with no
+ * revision is read as this track's. A revision the data does not describe keeps its Merit as it is.
  */
 export function migrateCurve(e, state) {
-  const { curveRevision, finalLevel, foilDraw, foilOrderSheets, ladder, levelByNumber, packs, payRewards, previousRevisions } = e;
-  const from = Number(state.curveRevision) || 1;
+  const { curveRevision, finalLevel, foilDraw, foilOrderSheets, ladder, levelByNumber, levels, milestones, packs, previousRevisions } = e;
+  const from = Number(state.curveRevision) || curveRevision;
   if (from >= curveRevision) return state.claimedQuarters ? state : { ...state, claimedQuarters: [] };
   const old = previousRevisions.get(from);
   const base = { ...openLedger(state), curveRevision, claimedQuarters: state.claimedQuarters ?? [], keptRoster: state.keptRoster ?? [] };
@@ -53,17 +54,19 @@ export function migrateCurve(e, state) {
     ...Object.entries(old.bossLevels ?? {}).filter(([, level]) => level <= oldLevel).map(([id]) => id),
   ];
   let wallet = state.wallet;
-  for (const level of state.claimedLevels ?? []) {
-    const rewards = (levelByNumber.get(level)?.rewards ?? []).filter((reward) => (old.backPay ?? []).includes(reward.kind));
-    wallet = payRewards(wallet, rewards);
-  }
   // Foil-order progress (cards stamped to the cheap order price) becomes Foil Sheets (stamps.mjs).
   if (old.foilOrderConversion && foilDraw && ladder) wallet = addWallet(wallet, foilDraw.currency, foilOrderSheets(state, old.foilOrderConversion));
-  // The level and the share of the way to the next are kept. A track that needs more Merit for that raises it; one
-  // that needs less keeps the rest as Merit only, so lifetime Merit (and Petty Cash) never drops.
-  const meritOnly = (Number(state.meritOnly) || 0) + Math.max(0, state.merit - merit);
-  // The back pay is booked once per career and revision, so two copies of the same career moving merge to one.
-  return bookWallet({ ...base, merit: Math.max(0, merit), meritOnly, wallet, levelFloor: Math.max(Number(state.levelFloor) || 1, oldLevel), keptRoster: [...new Set([...base.keptRoster, ...kept])].sort() }, `curve:${curveRevision}:${state.profileId}`);
+  // Lifetime Merit stays the same. A track that needs less for the same share keeps the rest as Merit only; one that
+  // needs more takes the rise out of Merit only, as far as it goes, and the level floor holds the level either way.
+  const total = Math.max(0, state.merit) + (Number(state.meritOnly) || 0);
+  const counted = Math.max(0, Math.min(merit, total));
+  const levelFloor = Math.max(Number(state.levelFloor) || 1, oldLevel);
+  // Every milestone below the level held, and every quarter the kept Merit already passes, counts as claimed, so the
+  // move pays nothing the career did not earn on its own track.
+  const claimedQuarters = sortedUnique([...base.claimedQuarters, ...milestones.filter((entry) => entry.quarter !== null && (entry.level < levelFloor || entry.merit <= counted)).map((entry) => entry.key)]);
+  const claimedLevels = sortedUnique([...(state.claimedLevels ?? []), ...levels.filter((entry) => entry.level <= levelFloor).map((entry) => entry.level)].map(Number)).sort((left, right) => left - right);
+  // The conversion is booked once per career and revision, so two copies of the same career moving merge to one.
+  return bookWallet({ ...base, merit: counted, meritOnly: total - counted, wallet, claimedLevels, claimedQuarters, levelFloor, keptRoster: [...new Set([...base.keptRoster, ...kept])].sort() }, `curve:${curveRevision}:${state.profileId}`);
 }
 
 // ---- Import -------------------------------------------------------------------------------
@@ -83,6 +86,14 @@ export function mergePurchases(local = [], imported = []) {
 function latestDayOf(local, imported) {
   const days = [local.latestDay, imported.latestDay].filter((day) => typeof day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(day)).sort();
   return days.length ? { latestDay: days.at(-1) } : {};
+}
+
+/** `{ merit, meritOnly }` of the copy with the larger lifetime Merit (the larger counted Merit on a tie). */
+function lifetimeMeritOf(local, imported) {
+  const pair = (state) => ({ merit: Math.max(0, Number(state.merit) || 0), meritOnly: Math.max(0, Number(state.meritOnly) || 0) });
+  const [left, right] = [pair(local), pair(imported)];
+  const total = (entry) => entry.merit + entry.meritOnly;
+  return total(right) > total(left) || (total(right) === total(left) && right.merit > left.merit) ? right : left;
 }
 
 export function mergeCareers(e, localState, importedState, { source = localState.ledgerSource } = {}) {
@@ -109,8 +120,9 @@ export function mergeCareers(e, localState, importedState, { source = localState
     ledger,
     wallet: walletOfLedger(ledger, local.wallet, imported.wallet),
     ...(source ? { ledgerSource: source } : {}),
-    merit: Math.max(local.merit, imported.merit),
-    meritOnly: Math.max(Number(local.meritOnly) || 0, Number(imported.meritOnly) || 0),
+    // Merit and Merit only travel together, from the copy with the larger lifetime total: taking each one's larger
+    // value separately could add up to more than either copy ever earned.
+    ...lifetimeMeritOf(local, imported),
     claimedLevels: [...new Set([...local.claimedLevels, ...imported.claimedLevels].map(Number))].sort((left, right) => left - right),
     claimedSeries: sortedUnique([...(local.claimedSeries ?? []), ...(imported.claimedSeries ?? [])]),
     purchases: mergePurchases(local.purchases, imported.purchases),

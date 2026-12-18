@@ -2,7 +2,7 @@
  * The career's schema and its level track: the Clearance Levels and their milestones, settling a career after any
  * change, and a brand-new career. Part of createEconomy (collection.mjs); every function here reads the economy context `e`.
  */
-import { STARTER_SOURCE, STUB, TICKET, addWallet, bookWallet, creditMerit, openLedger } from "./wallet.mjs";
+import { STARTER_SOURCE, STUB, TICKET, addWallet, bookWallet, creditMerit, milestoneSource, openLedger } from "./wallet.mjs";
 
 /**
  * The career's schema. 3: the wallet ledger. A build from before it (schema 2) reads a ledger career as newer, so its
@@ -147,17 +147,18 @@ export function payRewards(e, wallet, rewards) {
  */
 export function claimLevels(e, state) {
   const { finalLevel, levelFor, levels, milestones, packs, payRewards } = e;
-  let next = state;
+  // The device's own changes are booked to it first; each milestone's rewards then go to that milestone's source.
+  let next = bookWallet(state);
   const claimed = [];
   for (const milestone of milestones) {
     if (milestone.merit > next.merit) break;
     if (milestone.quarter === null) {
       if (next.claimedLevels.includes(milestone.level)) continue;
-      next = { ...next, wallet: payRewards(next.wallet, milestone.rewards), claimedLevels: [...next.claimedLevels, milestone.level].sort((left, right) => left - right) };
+      next = bookWallet({ ...next, wallet: payRewards(next.wallet, milestone.rewards), claimedLevels: [...next.claimedLevels, milestone.level].sort((left, right) => left - right) }, milestoneSource(milestone.key));
       claimed.push({ level: milestone.level, rewards: milestone.rewards });
     } else {
       if ((next.claimedQuarters ?? []).includes(milestone.key)) continue;
-      next = { ...next, wallet: payRewards(next.wallet, milestone.rewards), claimedQuarters: [...(next.claimedQuarters ?? []), milestone.key] };
+      next = bookWallet({ ...next, wallet: payRewards(next.wallet, milestone.rewards), claimedQuarters: [...(next.claimedQuarters ?? []), milestone.key] }, milestoneSource(milestone.key));
       claimed.push({ level: milestone.level, quarter: milestone.quarter, rewards: milestone.rewards });
     }
   }
@@ -165,7 +166,7 @@ export function claimLevels(e, state) {
   if (after?.meritPerReward && next.merit >= finalLevel.meritTotal) {
     const earned = Math.floor((next.merit - finalLevel.meritTotal) / after.meritPerReward);
     for (let bonus = next.bonusRewards; bonus < earned; bonus += 1) {
-      next = { ...next, wallet: payRewards(next.wallet, after.rewards), bonusRewards: bonus + 1 };
+      next = bookWallet({ ...next, wallet: payRewards(next.wallet, after.rewards), bonusRewards: bonus + 1 }, milestoneSource(`bonus:${bonus + 1}`));
       claimed.push({ level: finalLevel.level, bonus: bonus + 1, rewards: after.rewards });
     }
   }

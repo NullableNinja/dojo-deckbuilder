@@ -408,8 +408,9 @@ export function normalizeState(raw: Record<string, unknown>): CareerState {
     claimedSeries: [...new Set(asStrings(raw.claimedSeries))].sort(),
     purchases: asPurchases(raw.purchases),
     claimedQuarters: [...new Set(asStrings(raw.claimedQuarters).filter((key) => /^\d+:(25|50|75)$/.test(key)))],
-    // A record without a revision was saved before the track had one: revision 1, which moves once on load.
-    curveRevision: Math.max(1, Math.floor(asNumber(raw.curveRevision, 1))),
+    // A record without a revision is read as this track's: reading it as revision 1 moved a current career again on
+    // load and re-levelled it on the first track's table (saves may break during the push; nothing older is kept).
+    curveRevision: Math.max(1, Math.floor(asNumber(raw.curveRevision, economy.curveRevision))),
     levelFloor: Math.max(1, Math.floor(asNumber(raw.levelFloor, 1))),
     keptRoster: [...new Set(asStrings(raw.keptRoster))],
     modesUsed: [...new Set(asStrings(raw.modesUsed))],
@@ -515,7 +516,7 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
    * played stay open for good. Runs once, as the career moves to this track.
    */
   const withModeHistory = (state: CareerState): CareerState => {
-    if ((state.curveRevision ?? 1) >= economy.curveRevision) return state;
+    if ((state.curveRevision ?? economy.curveRevision) >= economy.curveRevision) return state;
     const hasRecord = (name: string) => orWhenStorageFails(() => storage()?.getItem(`${SAVE_PREFIX}${name}`) != null, false);
     const played = modesEvidenced(state, hasRecord);
     return { ...state, modesUsed: [...new Set([...(state.modesUsed ?? []), ...played])].sort() };
@@ -539,7 +540,7 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
    * career stored as schema 2 must read as newer to a pre-ledger build before it next changes).
    */
   function settleStored(stored: CareerState, olderSchema = false): CareerState {
-    const moved = (stored.curveRevision ?? 1) < economy.curveRevision;
+    const moved = (stored.curveRevision ?? economy.curveRevision) < economy.curveRevision;
     // One collection (cut-over M11): every owned First Printing card, foil and stamp moves onto its Second Printing
     // twin once. Versioned and idempotent; the save before it stays as the backup record (writeRecord).
     const migrated = economy.migrateToOneCollection(stored);

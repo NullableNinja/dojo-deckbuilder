@@ -32,12 +32,13 @@ const saveCareer = (storage, data) => storage.setItem(CAREER_KEY, JSON.stringify
 /** The Dec 11 rewrite's starting point: the first track (revision 1), whatever revisions came after it. */
 const revisionOne = track.previousRevisions.find((entry) => entry.revision === 1);
 
-/** A career as an older build saved it: no track revision, no quarters, no floor (the fields this change added). */
+/** A career as an older build saved it: on track revision 1, with no quarters and no floor (the fields this change
+ *  added). A record with no revision at all now reads as the current track (tests/career/economy-no-mint.test.mjs). */
 function revisionOneCareer(merit, extra = {}) {
   const { claimedQuarters, curveRevision, levelFloor, keptRoster, modesUsed, ...old } = fresh(5);
   const totals = revisionOne.meritTotals;
   const claimedLevels = totals.map((total, index) => (merit >= total ? index + 1 : null)).filter(Boolean);
-  return { ...old, merit, claimedLevels, ...extra };
+  return { ...old, curveRevision: 1, merit, claimedLevels, ...extra };
 }
 
 const accessFor = (state, everything = false) => {
@@ -147,15 +148,20 @@ test("opening a mode notes it as played, so a later, steeper table never takes i
 
 // ---- No demotion and the curve migration --------------------------------------------------------
 
-test("nobody is demoted: an older career keeps its level and its share of the way to the next", () => {
+test("nobody is demoted, and the move mints no Merit: the share of the way is kept only as far as Merit only pays for it", () => {
   const old = revisionOne;
+  const lifetime = (state) => state.merit + (Number(state.meritOnly) || 0);
   for (const oldLevel of [2, 8, 15, 22, 29]) {
     const halfway = Math.round((old.meritTotals[oldLevel - 1] + old.meritTotals[oldLevel]) / 2);
     const moved = economy.settle(revisionOneCareer(halfway)).state;
     assert.ok(economy.levelOf(moved) >= oldLevel, `old Level ${oldLevel} is at least Level ${oldLevel}`);
     assert.equal(moved.levelFloor >= oldLevel, true);
-    const progress = economy.progressOf(moved);
-    if (progress.level === oldLevel) assert.ok(Math.abs(progress.into / progress.span - 0.5) < 0.02, `halfway stays halfway at Level ${oldLevel}`);
+    assert.equal(lifetime(moved), halfway, `old Level ${oldLevel}: lifetime Merit (Petty Cash) unchanged`);
+    // With enough Merit only banked, the costlier track's share of the way is bought from it, still minting nothing.
+    const banked = economy.settle(revisionOneCareer(halfway, { meritOnly: 200_000 })).state;
+    assert.equal(lifetime(banked), halfway + 200_000);
+    const progress = economy.progressOf(banked);
+    if (progress.level === oldLevel) assert.ok(Math.abs(progress.into / progress.span - 0.5) < 0.02, `halfway stays halfway at Level ${oldLevel} when Merit only pays for it`);
   }
   const maxed = economy.settle(revisionOneCareer(old.meritTotals.at(-1) + 500)).state;
   assert.equal(economy.levelOf(maxed), 30);

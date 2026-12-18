@@ -1,0 +1,90 @@
+// Nothing in the career's bookkeeping may mint Merit, Petty Cash or wallet items (bug hunt, Dec 2026; the lead's
+// Petty Cash investigation). Three paths did:
+// 1. Moving a career to a costlier level track raised its Merit to keep the share of the way to the next level, and
+//    back-paid the new track's rewards for levels it already held (engine/economy/migrations.mjs migrateCurve).
+// 2. A career record missing its track revision was read as revision 1, so a current career moved again on load
+//    (app/career/career.ts normalizeState).
+// 3. Two copies of a career each booked the same level rewards under their own device's ledger source, so a merge
+//    paid them twice; and Merit and Merit only merged by separate maximums, which can exceed either copy
+//    (engine/economy/migrations.mjs mergeCareers).
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { CAREER_KEY, createCareerStore, crc32, economy } from "../../app/career/career.ts";
+
+const packs = JSON.parse(readFileSync(new URL("../../content/packs.json", import.meta.url), "utf8"));
+const revisionOne = packs.levelTrack.previousRevisions.find((entry) => entry.revision === 1);
+const TICKET = "booster-ticket";
+const SHEET = economy.foilCurrency;
+const fresh = (seed = 5) => economy.newCareer({ profileId: `profile-${seed}`, createdAt: "2026-12-11T09:00:00Z", rngSeed: seed });
+const lifetime = (state) => state.merit + (Number(state.meritOnly) || 0);
+const meritFor = (level) => economy.levels.find((entry) => entry.level === level).meritTotal;
+const wallet = (state) => ({ tickets: state.wallet[TICKET] ?? 0, sheets: state.wallet[SHEET] ?? 0 });
+
+/** A career saved on the first track: revision 1 and the levels it held there. */
+function revisionOneCareer(merit, extra = {}) {
+  const { claimedQuarters, levelFloor, keptRoster, modesUsed, ...old } = fresh();
+  const claimedLevels = revisionOne.meritTotals.map((total, index) => (merit >= total ? index + 1 : null)).filter(Boolean);
+  return { ...old, curveRevision: 1, merit, claimedLevels, ...extra };
+}
+const oldLevelOf = (merit) => revisionOne.meritTotals.filter((total) => merit >= total).length;
+
+function memoryStorage() {
+  const map = new Map();
+  return { getItem: (key) => (map.has(key) ? map.get(key) : null), setItem: (key, value) => map.set(key, String(value)), removeItem: (key) => map.delete(key) };
+}
+const storeOn = (storage) => createCareerStore({ storage: () => storage, now: () => new Date("2026-12-11T12:00:00Z"), random: () => 0.42 });
+
+test("moving to a costlier track keeps the level and mints no Merit, Petty Cash or wallet items", () => {
+  for (const merit of [3900, 8000, revisionOne.meritTotals.at(-1) + 500]) {
+    const before = revisionOneCareer(merit);
+    const moved = economy.settle(before).state;
+    assert.ok(economy.levelOf(moved) >= oldLevelOf(merit), `old Level ${oldLevelOf(merit)} is kept`);
+    assert.equal(lifetime(moved), lifetime(before), `lifetime Merit stays ${lifetime(before)} (no Petty Cash minted)`);
+    assert.deepEqual(wallet(moved), wallet(before), "no tickets or Foil Sheets for levels already held");
+  }
+});
+
+test("Merit only pays for keeping the share of the way, when the career has it, and lifetime Merit stays the same", () => {
+  const before = revisionOneCareer(3900, { meritOnly: 20_000 });
+  const moved = economy.settle(before).state;
+  assert.equal(lifetime(moved), lifetime(before));
+  assert.ok(moved.merit > before.merit, "counted Merit rises to keep the share of the way");
+  assert.equal(moved.meritOnly, lifetime(before) - moved.merit, "the rise comes out of Merit only");
+  assert.deepEqual(wallet(moved), wallet(before));
+});
+
+test("a career record missing its track revision is read as the current track, and loads unchanged", () => {
+  const current = economy.settle({ ...fresh(9), merit: 6250 }).state;
+  const { curveRevision, ...withoutRevision } = current;
+  const storage = memoryStorage();
+  storage.setItem(CAREER_KEY, JSON.stringify({ checksum: crc32(JSON.stringify(withoutRevision)), data: withoutRevision }));
+  const loaded = storeOn(storage).get().state;
+  assert.equal(loaded.curveRevision, economy.curveRevision);
+  assert.equal(loaded.merit, current.merit, "no Merit is added");
+  assert.equal(economy.levelOf(loaded), economy.levelOf(current), "the level does not jump");
+  assert.deepEqual(wallet(loaded), wallet(current));
+});
+
+test("two copies that each reach the same level merge to that level's rewards once", () => {
+  const base = economy.settle({ ...fresh(11) }).state;
+  const reach = (source) => economy.settle({ ...base, ledgerSource: source, merit: meritFor(10) }).state;
+  const phone = reach("phone");
+  const laptop = reach("laptop");
+  assert.deepEqual(wallet(phone), wallet(laptop), "both copies hold the same rewards");
+  const merged = economy.mergeCareers(phone, laptop);
+  assert.deepEqual(wallet(merged), wallet(phone), "a merge counts each level's rewards once");
+  assert.deepEqual(wallet(economy.mergeCareers(laptop, phone)), wallet(phone));
+});
+
+test("a merge keeps one copy's Merit and Merit only together, never more than either copy holds", () => {
+  // Settled, as every stored career is: its level floor holds the level its Merit reached.
+  const a = economy.settle({ ...fresh(13), merit: 10_000, meritOnly: 0 }).state;
+  const b = economy.settle({ ...fresh(13), merit: 5_000, meritOnly: 8_000 }).state;
+  for (const [left, right] of [[a, b], [b, a]]) {
+    const merged = economy.mergeCareers(left, right);
+    assert.ok(lifetime(merged) <= Math.max(lifetime(a), lifetime(b)), `lifetime ${lifetime(merged)} is no more than either copy`);
+    assert.equal(lifetime(merged), Math.max(lifetime(a), lifetime(b)), "and no less than the larger");
+    assert.ok(economy.levelOf(merged) >= Math.max(economy.levelOf(a), economy.levelOf(b)), "never a lower level");
+  }
+});
