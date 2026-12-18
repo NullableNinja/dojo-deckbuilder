@@ -630,3 +630,7 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 /* Sideways the dock is a ~390px column: two answers (Guard / Take the hit) share it equally, so the one with a cost line
    reads in two or three lines instead of being squeezed to ~84px and cut (W1-02, 844×390). */
 @media (orientation: landscape) and (max-height: 520px) { .phone-mat .pm-dock-buttons > :is(.pm-dock-primary, .pm-dock-secondary) { flex: 1 1 0; } }
+/* Upright phones (W2-14): the card stands low so the opponent's strip and ring stay in sight; its numbers ride in the hint. */
+@media (orientation: portrait) { .phone-mat .pm-stand { bottom: 8px; } .phone-mat .pm-stand-why { display: block; } }
+@media (orientation: portrait) and (prefers-reduced-motion: no-preference) { :root:not([data-motion="reduced"]) .phone-mat .pm-hp-ghost { animation: pm-ghost-breathe 1.2s ease-in-out infinite; } }
+@keyframes pm-ghost-breathe { 50% { opacity: .55; } }
