@@ -55,7 +55,8 @@ type PackCeremonyProps = {
   faceFor?: (card: CardEntry) => ReactNode | null;
   /** The card's art alone, cropped square in the phone's reveal strip (design study W2-20); without it the strip shows the card. */
   artFor?: (card: CardEntry) => string | null;
-  onKeepGoing: () => void;
+  /** Open another pack; without it (the first pack, a one-off) the ceremony offers no other. */
+  onKeepGoing?: () => void;
   onDone: () => void;
   /** Where focus goes on close when the opener is gone or disabled (the claim it opened swapped it out, say). */
   returnFocus?: () => HTMLElement | null;
@@ -292,7 +293,7 @@ export function PackCeremony({ source, cards, packNumber, remaining, mode, ticke
   useShellHold("pack");
   const career = mode === "career";
   const loan = mode === "loan";
-  const canKeepGoing = !daily && !loan && remaining > 0 && (!career || tickets > 0);
+  const canKeepGoing = Boolean(onKeepGoing) && !daily && !loan && remaining > 0 && (!career || tickets > 0);
   const dialogRef = useRef<HTMLDivElement>(null);
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;

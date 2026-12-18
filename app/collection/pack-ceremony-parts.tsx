@@ -126,7 +126,7 @@ type FooterProps = {
   canKeepGoing: boolean;
   loan: boolean;
   onRevealAll: () => void;
-  onKeepGoing: () => void;
+  onKeepGoing?: () => void;
   onDone: () => void;
 };
 
