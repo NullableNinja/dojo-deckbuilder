@@ -29,5 +29,5 @@ test("sheets whose open state is the address do not hold a second entry", () => 
 });
 
 test("the Filters button names its count without a stray comma", () => {
-  assert.match(read("app/cards/library-filters.tsx"), /aria-label=\{`Filters, \$\{on \? `\$\{on\} on` : "none on"\}`\}/);
+  assert.match(read("app/cards/library-filters.tsx"), /aria-label=\{`Filters, \$\{on \|\| "none"\} on`\}/);
 });
