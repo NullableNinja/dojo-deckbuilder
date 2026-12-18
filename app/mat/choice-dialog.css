@@ -37,7 +37,7 @@
   .qd-choice__art { display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 3px; background: var(--pf-surface-dim); }
   .qd-choice__art > img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
   .qd-choice__text { display: grid; gap: 2px; padding-right: 18px; }
-  .qd-choice__kind { color: var(--pf-action); font-family: var(--pf-mono); font-size: 8px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+  .qd-choice__kind { color: var(--pf-action-text); font-family: var(--pf-mono); font-size: 8px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
   .qd-choice__text b { font-size: 13px; line-height: 1.25; }
   .qd-choice__text small { display: -webkit-box; overflow: hidden; color: var(--pf-ink-soft); font-size: 10px; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 
