@@ -78,7 +78,12 @@
   button.series-card { width: 100%; min-height: 44px; color: var(--pf-ink); font: inherit; text-align: left; cursor: pointer; }
   button.series-card[aria-pressed="true"] { border: 2px solid var(--pf-action); }
   button.series-card:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
-  .collection-score { color: var(--pf-brass-text); }
+  /* The collector score opens its own one-line explainer on a tap (W1-29): a 44px summary, no hover-only tooltip. */
+  .collection-score { display: inline-block; color: var(--pf-brass-text); }
+  .collection-score summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; list-style: none; text-decoration: underline dotted; text-underline-offset: 3px; }
+  .collection-score summary::-webkit-details-marker { display: none; }
+  .collection-score summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .collection-score small { display: block; max-width: 36ch; color: var(--pf-ink-soft); font-size: 13px; line-height: 1.4; }
   .pack-card-face > img { width: 100%; height: 100%; object-fit: contain; }
 }
 

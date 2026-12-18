@@ -9,7 +9,7 @@ import { defineRecord } from "../platform/save-record.ts";
 
 export type OwnershipFilter = "all" | "filed" | "unfiled" | "foil";
 export const OWNERSHIP_FILTERS: { id: OwnershipFilter; label: string }[] = [
-  { id: "all", label: "All" }, { id: "filed", label: "Filed" }, { id: "unfiled", label: "Unfiled" }, { id: "foil", label: "Foil" },
+  { id: "all", label: "All" }, { id: "filed", label: "Collected" }, { id: "unfiled", label: "Uncollected" }, { id: "foil", label: "Foil" },
 ];
 const KEY = saveKey("paper-fu-collection-filter");
 

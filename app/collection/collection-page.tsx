@@ -65,10 +65,15 @@ function CollectionUnavailable() {
   </main>;
 }
 
+/** The collector score, explained on a tap: a hover-only tooltip did nothing on touch (design study W1-29). */
+function CollectorScore({ score }: { score: number }) {
+  return <details className="collection-score"><summary>Collector score <b>{score.toLocaleString()}</b></summary><small>Every card you collect, every foil, every finished series and every fighter adds to it.</small></details>;
+}
+
 function CollectionHeading({ level, score, onShowEarning }: { level: number; score: number; onShowEarning: () => void }) {
   return <header className="collection-heading">
     <h1 id="collection-title">Collection</h1>
-    <span><Term id="clearance-level">Clearance Level</Term> {level} · <b className="collection-score" title="Your collection score: every card, foil, finished series and fighter adds to it">Collection {score.toLocaleString()}</b></span>
+    <span><Term id="clearance-level">Clearance Level</Term> {level} · <CollectorScore score={score} /></span>
     <div className="collection-head-links">
       <button type="button" className="text-link collection-earn-link" onClick={onShowEarning}>How Merit is earned <span aria-hidden="true">›</span></button>
       <ReprintedCardsLink className="collection-earn-link" />
@@ -82,7 +87,7 @@ function PacksTab({ series, state, readOnly, phone, faces, seriesId }: { series:
     {state.openDojo && <aside className="collection-note" role="note"><p><b>Open Dojo is on.</b> The full catalog is on loan and matches pay nothing. Your record is safe.</p><button type="button" className="button ghost" onClick={() => careerStore.setOpenDojo(false)}>Back to My Collection</button></aside>}
     <PackCounter series={series} state={state} readOnly={readOnly} seriesId={seriesId} />
     {phone
-      ? <details className="collection-more"><summary>More <small>Recently filed</small></summary><RecentCards opened={state.opened} faces={faces} /></details>
+      ? <details className="collection-more"><summary>More <small>Recently collected</small></summary><RecentCards opened={state.opened} faces={faces} /></details>
       : <RecentCards opened={state.opened} faces={faces} />}
     <button type="button" className="button ghost collection-browse" onClick={() => navigate({ page: "cards" })}>Browse all cards <span aria-hidden="true">→</span></button>
   </>;
@@ -92,7 +97,7 @@ function PacksTab({ series, state, readOnly, phone, faces, seriesId }: { series:
 function SeriesTab({ series, chosen, tally, state, onChoose }: { series: SeriesEntry[]; chosen: SeriesEntry | undefined; tally: SeriesCount; state: CareerState; onChoose: (id: string) => void }) {
   return <>
     <section className="collection-block" aria-labelledby="series-title">
-      <header><span className="eyebrow">{tally.filed} of {tally.inSeries} series cards filed</span><h2 id="series-title">Card series</h2><p>Booster packs hold up to five cards you have not filed yet. Finishing a series pays every time: its rewards, and confetti. Choose a series to open its binder page.</p></header>
+      <header><span className="eyebrow">{tally.filed} of {tally.inSeries} series cards collected</span><h2 id="series-title">Card series</h2><p>Booster packs hold up to five cards you have not collected yet. Finishing a series pays every time: its rewards, and confetti. Choose a series to open its binder page.</p></header>
       <div className="series-grid" data-pager-ignore="">
         {series.map((entry) => <button type="button" key={entry.id} aria-pressed={entry.id === chosen?.id} onClick={() => onChoose(entry.id)} className={`series-card${entry.unlocked ? "" : " is-locked"}${entry.complete ? " is-complete" : ""}${entry.look ? " has-look" : ""}`} style={entry.look ? ({ "--series-tape": entry.look.tape } as CSSProperties) : undefined}>
           <h3>{collectionSeriesName(entry.name)}</h3>
