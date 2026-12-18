@@ -29,7 +29,7 @@ test("one disabled-button rule, in tokens, and no local opacity copies", () => {
   const globals = read("app/ui/globals.css");
   assert.doesNotMatch(globals, /\.button:disabled/);
   assert.match(globals, /:is\(\.button, \.bout-fight\):is\(:disabled, \[aria-disabled="true"\]\) \{ color: var\(--pf-muted\); background: var\(--pf-surface-dim\); border: 1\.5px dashed var\(--pf-line-strong\);/);
-  for (const file of ["app/forge/card-forge.css", "app/replay/incident-report.css", "app/learn/fundamentals.css"]) assert.doesNotMatch(read(file), /\.button:disabled/, file);
+  for (const file of ["app/forge/card-forge.css", "app/replay/incident-report.css", "app/replay/replay-page.css", "app/learn/fundamentals.css"]) assert.doesNotMatch(read(file), /\.button:disabled/, file);
 });
 
 test("Tag Team is not green, and the green accent is gone", () => {

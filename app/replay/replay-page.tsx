@@ -12,7 +12,8 @@ import { foleyCuesFor } from "../mat/foley-cues.ts";
 import { playFoleyCues } from "../ui/paper-foley";
 import { radioArrowKeys } from "../ui/radio-keys";
 import { decodeReplayOutcome, REPLAY_PREFIX } from "./replay-code.ts";
-import { archivedMatches, removeArchivedMatch, useArchivedMatches } from "./replay-archive.ts";
+import { archivedMatches, removeArchivedMatch, useArchivedMatches, type ArchivedMatch } from "./replay-archive.ts";
+import { relativeDay } from "./relative-day.ts";
 import { readBinder, removeHighlight } from "../story/story-binder.ts";
 import { RetiredMatchNotice } from "../play/retired-match-notice";
 import { useRetiredCodes } from "../collection/use-retired-codes.ts";
@@ -27,6 +28,7 @@ import { openFinishedResult } from "../mat/auto-finished-card";
 import { launchRedo, useRedosOpen } from "../result/redo-launch.ts";
 import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
 import "./incident-report.css";
+import "./replay-page.css";
 import "../ui/paste-field.css";
 import { HeroIntro } from "../home/hero-intro";
 
@@ -40,7 +42,7 @@ function ReplaySeat({ seat, side, active }: { seat: Seat; side: "left" | "right"
   const percent = Math.round((seat.hp / Math.max(1, seat.maxHp)) * 100);
   return <section className={`replay-seat replay-seat--${side}${active ? " is-active" : ""}`} aria-label={`${seat.name}: ${seat.hp} of ${seat.maxHp} HP, ${seat.belt} Belt`}>
     <span className="replay-portrait" aria-hidden="true">{art && <img src={art} alt="" {...facingProps(art)} />}</span>
-    <div><b>{seat.name}</b><span className="replay-hp" aria-hidden="true"><i style={{ width: `${percent}%` }} /></span><small>{seat.hp}/{seat.maxHp} HP · {seat.belt} Belt · {seat.xp} XP</small></div>
+    <div><b>{seat.name}</b><span className="replay-hp" aria-hidden="true"><i style={{ width: `${percent}%` }} /></span><small>{seat.hp}/{seat.maxHp} HP · {seat.belt} Belt<span className="replay-seat-xp"> · {seat.xp} XP</span></small></div>
   </section>;
 }
 
@@ -57,6 +59,22 @@ function stageKey(event: React.KeyboardEvent, toggle: () => void, step: (delta: 
 
 /** Return keyboard focus to the reel opener when closing via Escape or the close button. */
 const refocusWhenLost = (target: React.RefObject<HTMLElement | null>) => window.setTimeout(() => { if (document.activeElement === document.body) target.current?.focus({ preventScroll: true }); });
+
+/**
+ * The transport: Play is the viewer's one ember control (B1). Watching as a reel is a ghost beside it, "Reel" on phones,
+ * after the scrubber in reading order.
+ */
+function ReplayTransport({ index, last, playing, nextBeat, step, toggle, seek, watch, watchButton }: { index: number; last: number; playing: boolean; nextBeat: number; step: (delta: number) => void; toggle: () => void; seek: (at: number) => void; watch: (() => void) | null; watchButton: React.RefObject<HTMLButtonElement | null> }) {
+  return <div className="replay-transport" role="group" aria-label="Replay controls">
+    <button type="button" disabled={index === 0} onClick={() => step(-1)} aria-label="Back one move">◀</button>
+    <button type="button" className="is-play" onClick={toggle} aria-label={index >= last ? "Play again" : undefined} aria-pressed={playing}>{playing ? "Pause" : "Play"}</button>
+    <button type="button" disabled={index >= last} onClick={() => step(1)} aria-label="Forward one move">▶</button>
+    <button type="button" disabled={index >= last} onClick={() => seek(nextBeat < 0 ? last : nextBeat)}>{nextBeat < 0 ? "Finish" : "Next exchange"}</button>
+    <label className="replay-scrub"><span className="sr-only">Replay move</span><input type="range" min={0} max={last} value={index} aria-valuetext={`Move ${index} of ${last}`} onChange={(event) => seek(Number(event.target.value))} /></label>
+    <span className="replay-count" aria-hidden="true">{index}/{last}</span>
+    {watch && <button type="button" ref={watchButton} className="replay-reel-button" aria-label={index === 0 ? "Watch as a reel" : "Watch as a reel from this move"} onClick={watch}><span className="replay-reel-long" aria-hidden="true">Watch as a reel</span><span className="replay-reel-short" aria-hidden="true">Reel</span></button>}
+  </div>;
+}
 
 function Viewer({ saved, code, redosOpen }: { saved: SavedSession; code: string | null; redosOpen: boolean }) {
   const built = useMemo(() => buildFrames(saved), [saved]);
@@ -142,20 +160,12 @@ function Viewer({ saved, code, redosOpen }: { saved: SavedSession; code: string 
       </div>
       <div className="replay-desk" aria-live="off">{calls.map((call) => <p key={call.id} className={`is-${call.voice}`}><b>{ANNOUNCERS[call.voice].name}</b> {call.text}</p>)}</div>
       <div className="replay-actions" role="group" aria-label={`Actions for move ${index}`}>
-        {reel && <button type="button" ref={watchButton} className="button primary" onClick={watch}>{index === 0 ? "Watch the replay" : "Watch from this move"}</button>}
         {saved.setup.humanSeats.length === 1 && <button type="button" className="button ghost" aria-expanded={reviewing} aria-controls="replay-review" onClick={openReview}>Review the match</button>}
         {redoable && <button type="button" className="button ghost" disabled={index >= last} onClick={() => practice(index)}>Practice from here</button>}
         {redoable && <small className="replay-practice-note">{index >= last ? "Choose an earlier move to practice." : "Practice pays no Merit."}</small>}
       </div>
       <div className="replay-speed" role="radiogroup" aria-label="Playback speed" onKeyDown={radioArrowKeys}><span>Speed</span>{SPEEDS.map((value) => <button key={value} type="button" role="radio" aria-checked={speed === value} tabIndex={speed === value ? 0 : -1} onClick={() => setSpeed(value)}>{value}×</button>)}</div>
-      <div className="replay-transport" role="group" aria-label="Replay controls">
-        <button type="button" disabled={index === 0} onClick={() => step(-1)} aria-label="Back one move">◀</button>
-        <button type="button" className="is-play" onClick={toggle} aria-label={index >= last ? "Play again" : undefined} aria-pressed={playing}>{playing ? "Pause" : "Play"}</button>
-        <button type="button" disabled={index >= last} onClick={() => step(1)} aria-label="Forward one move">▶</button>
-        <button type="button" disabled={index >= last} onClick={() => seek(nextBeat < 0 ? last : nextBeat)}>{nextBeat < 0 ? "Finish" : "Next exchange"}</button>
-        <label className="replay-scrub"><span className="sr-only">Replay move</span><input type="range" min={0} max={last} value={index} aria-valuetext={`Move ${index} of ${last}`} onChange={(event) => seek(Number(event.target.value))} /></label>
-        <span className="replay-count" aria-hidden="true">{index}/{last}</span>
-      </div>
+      <ReplayTransport index={index} last={last} playing={playing} nextBeat={nextBeat} step={step} toggle={toggle} seek={seek} watch={reel ? watch : null} watchButton={watchButton} />
     </div>
     {code && <div className="incident-actions"><button type="button" className="button ghost" onClick={async () => { try { await navigator.clipboard.writeText(replayLink(code)); setCopied("Replay link copied."); } catch { setCopied("Copying was blocked by the browser."); } }}>Copy replay link</button><span role="status" aria-live="polite">{copied}</span></div>}
     {saved.setup.humanSeats.length === 1 && <div id="replay-review" ref={reviewPanel} tabIndex={-1} hidden={!reviewing}>
@@ -163,6 +173,26 @@ function Viewer({ saved, code, redosOpen }: { saved: SavedSession; code: string 
     </div>}
     {report && report.seats.length === 2 && <section className="incident-report" aria-labelledby="replay-report-title"><header><span className="eyebrow">Form IR-7</span><h2 id="replay-report-title">Incident Report</h2></header><IncidentFindings report={report} labels={labels} human={human} /></section>}
   </div>;
+}
+
+/** A face for an archived seat: the fighter's art, or nothing (the row's names still say who fought). */
+function SeatFace({ catalogId }: { catalogId: string }) {
+  const card = clashCardByCatalogId(catalogId);
+  const art = card ? fighterIllustrationUrl(card) ?? artistUrl(card) : null;
+  return <span className="replay-face">{art && <img src={art} alt="" loading="lazy" {...facingProps(art)} />}</span>;
+}
+
+/** One filed match: the verdict stamp, both fighters' faces, who fought, and when (B1). */
+function ArchiveRow({ match }: { match: ArchivedMatch }) {
+  const names = match.fighters.map((id) => clashCardByCatalogId(id)?.name ?? "A fighter");
+  const won = match.winner === match.human;
+  const rival = match.fighters.findIndex((_, seat) => seat !== match.human);
+  return <button type="button" onClick={() => navigate({ page: "replay", code: match.code })}>
+    <span className={`replay-result ${won ? "is-won" : "is-lost"}`}>{won ? "WON" : "LOST"}</span>
+    <span className="replay-faces" aria-hidden="true"><SeatFace catalogId={match.fighters[match.human]} />{rival >= 0 && <SeatFace catalogId={match.fighters[rival]} />}</span>
+    <b>{names[match.human]} vs {names.filter((_, seat) => seat !== match.human).join(", ")}</b>
+    <small>{matchLabel(match.mode, match.event)} · {match.rounds} rounds{match.carePackage ? ` · ${CARE_PACKAGE_USED}` : ""} · <time dateTime={match.at}>{relativeDay(match.at)}</time></small>
+  </button>;
 }
 
 function Archive() {
@@ -179,13 +209,7 @@ function Archive() {
       {matches.length > 0 && <p>{matches.length === 1 ? "Your last finished match on this device." : `Your last ${matches.length} finished matches on this device.`} Watch any of them again, or share its link.</p>}
       {matches.length ? <ol>{matches.map((match) => {
         if (retired.has(match.code)) return <li key={match.id}><RetiredMatchNotice action={{ label: "Remove", onClick: () => removeArchivedMatch(match.id), ariaLabel: "Remove this match from the Incident Archive" }} /></li>;
-        const names = match.fighters.map((id) => clashCardByCatalogId(id)?.name ?? "A fighter");
-        const won = match.winner === match.human;
-        return <li key={match.id}><button type="button" onClick={() => navigate({ page: "replay", code: match.code })}>
-          <span className={`replay-result ${won ? "is-won" : "is-lost"}`}>{won ? "WON" : "LOST"}</span>
-          <b>{names[match.human]} vs {names.filter((_, seat) => seat !== match.human).join(", ")}</b>
-          <small>{matchLabel(match.mode, match.event)} · {match.rounds} rounds{match.carePackage ? ` · ${CARE_PACKAGE_USED}` : ""} · {new Date(match.at).toLocaleDateString()}</small>
-        </button></li>;
+        return <li key={match.id}><ArchiveRow match={match} /></li>;
       })}</ol> : <div className="replay-empty-state">
         <p className="replay-empty">No replays yet. Every match you finish on this device is saved here, so you can watch it again, step through the big moments, or send it to a friend.</p>
         <button type="button" className="button primary" onClick={() => navigate({ page: "playtest" })}>Play a Quick Duel <span aria-hidden="true">→</span></button>
