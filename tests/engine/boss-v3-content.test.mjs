@@ -1,0 +1,121 @@
+// Bosses V3 content (docs/bosses-v3.md §5, §16.1; content/bosses/v3/): the nine-Boss roster, the four Cases, the Regional
+// Manager's agenda, the 24 signature Boss Attacks in the printing, and the Master setting. Balance is not checked here
+// (the V3 sim tunes it, build step 3); these tests check the content holds together and plays as announced.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { loadSecondPrintingGameData } from "../../engine/rules-loader.mjs";
+import { createSecondPrintingModeGame } from "../../engine/game-factory.mjs";
+import { Rng } from "../../engine/rng.mjs";
+import { agendaEncounter, caseEncountersV3, drawLadderV3, LADDER_STAGES, rosterSummaryV3, V3_AGENDA, V3_CASES, V3_ENCOUNTERS, V3_ROSTER, v3ContentProblems } from "../../engine/bosses/v3/content.mjs";
+import { arsenalErrors, encounterAtTier, validateEncounterV3 } from "../../engine/bosses/v3/encounter.mjs";
+import { fairnessProblemsV3, fairnessTable } from "../../engine/bosses/v3/fairness.mjs";
+import { replayGame, replayMatches } from "../../engine/replay.mjs";
+import { baselinePolicy } from "../../engine/bots/policies.mjs";
+
+const data = await loadSecondPrintingGameData();
+const SIGNATURE = data.cards.filter((card) => /^DDB-BAT-BBZ-\d{3}$/.test(card.catalogId));
+const fight = (encounters, seed = 1, extra = {}) => createSecondPrintingModeGame(data, { seed, mode: "dojo-drama", bossRevision: 3, bossEncounters: encounters, ...extra });
+const statusRules = fight([V3_ENCOUNTERS[0]]).statusRules;
+const WEEKS = Array.from({ length: 52 }, (_, at) => at + 1);
+
+test("the V3 content holds together: every encounter and 52 weeks of agenda validate, deal their Arsenal and are fair", () => {
+  assert.deepEqual(v3ContentProblems(), []);
+  const table = fairnessTable(data);
+  for (const encounter of [...V3_ENCOUNTERS, ...WEEKS.map(agendaEncounter)]) {
+    assert.deepEqual(validateEncounterV3(encounter, { statusRules }), [], encounter.id);
+    assert.deepEqual(arsenalErrors(encounter, data.byId), [], encounter.id);
+    assert.deepEqual(fairnessProblemsV3(table, encounter), [], encounter.id);
+  }
+});
+
+test("the roster: nine Bosses, three per stage, one stage each, every one with a summary; the five retired Profiles are out", () => {
+  assert.equal(V3_ROSTER.length, 9);
+  assert.equal(new Set(V3_ROSTER.map((entry) => entry.profile)).size, 9, "one stage per Boss");
+  for (const stage of LADDER_STAGES) assert.equal(V3_ROSTER.filter((entry) => entry.stage === stage).length, 3, stage);
+  for (const retired of ["DDB-BPR-CORE-006", "DDB-BPR-CORE-007", "DDB-BPR-CORE-012", "DDB-BPR-CORE-013", "DDB-BPR-CORE-014"]) assert.ok(!V3_ROSTER.some((entry) => entry.profile === retired), retired);
+  for (const entry of V3_ROSTER) assert.ok(rosterSummaryV3(entry.profile)?.startsWith("Composure"), entry.profile);
+});
+
+test("each Boss owns its signature cards: 24 revision 3 Boss Attacks, each in exactly one Arsenal", () => {
+  assert.equal(SIGNATURE.length, 24);
+  for (const card of SIGNATURE) assert.equal(card.bossRevision, 3, card.catalogId);
+  const owners = new Map();
+  for (const encounter of [...V3_ENCOUNTERS, agendaEncounter(1)]) for (const id of encounter.arsenal.filter((entry) => entry.includes("-BBZ-"))) owners.set(id, [...(owners.get(id) ?? []), encounter.profile]);
+  assert.deepEqual([...owners.keys()].sort(), SIGNATURE.map((card) => card.catalogId).sort());
+  for (const [id, profiles] of owners) assert.equal(new Set(profiles).size, 1, `${id} belongs to one Boss`);
+});
+
+test("the original Boss Blitz never deals a revision 3 card: its shared Arsenal is still the 32, and its random ladders skip the Regional Manager", () => {
+  for (const seed of [1, 2, 3, 4, 5, 6]) {
+    const legacy = createSecondPrintingModeGame(data, { seed, mode: "dojo-drama" });
+    assert.equal(legacy.boss.arsenal.length, 32);
+    assert.ok(!legacy.boss.arsenal.some((card) => card.bossRevision), "no signature card in the shared Arsenal");
+    assert.ok(!legacy.bossProfiles.some((card) => card.bossRevision === 3), "no revision 3 Profile on a random ladder");
+  }
+});
+
+test("the Cases: four Rival-to-Final ladders that together meet all nine Bosses", () => {
+  assert.equal(V3_CASES.length, 4);
+  const met = new Set();
+  for (const entry of V3_CASES) {
+    const encounters = caseEncountersV3(entry.id);
+    assert.deepEqual(encounters.map((encounter) => encounter.stage), LADDER_STAGES, entry.id);
+    for (const encounter of encounters) met.add(encounter.profile);
+  }
+  assert.deepEqual([...met].sort(), V3_ROSTER.map((entry) => entry.profile).sort());
+  assert.equal(caseEncountersV3("no-such-case"), null);
+});
+
+test("the agenda: the opener first, then four distinct pool items in a seeded order at 80/60/40/20%", () => {
+  const ids = (encounter) => encounter.phases.map((phase) => phase.id);
+  for (const week of WEEKS) {
+    const agenda = agendaEncounter(week);
+    assert.deepEqual(agenda, agendaEncounter(week), "the same week gives the same agenda");
+    assert.equal(agenda.phases[0].id, V3_AGENDA.opener.id);
+    assert.equal(new Set(ids(agenda)).size, 5);
+    assert.deepEqual(agenda.phases.slice(1).map((phase) => phase.trigger.hpFractionAtMost), [0.8, 0.6, 0.4, 0.2]);
+    assert.equal(agenda.hp, 250);
+  }
+  assert.ok(new Set(WEEKS.map((week) => ids(agendaEncounter(week)).join())).size > 10, "weeks vary");
+});
+
+test("a random ladder draws one rotation encounter per stage from the seeded RNG", () => {
+  const ladder = drawLadderV3(new Rng(42));
+  assert.deepEqual(ladder.map((encounter) => encounter.stage), LADDER_STAGES);
+  assert.deepEqual(drawLadderV3(new Rng(42)), ladder);
+  const game = fight(ladder, 3);
+  assert.deepEqual(game.setup.bossProfiles, ladder.map((encounter) => encounter.profile));
+});
+
+test("every roster encounter plays its announced plan, in order (two seeds each)", () => {
+  for (const encounter of V3_ENCOUNTERS) for (const seed of [1, 2]) {
+    const { events } = fight([encounter], seed).run({ policy: baselinePolicy, maxSteps: 60000 });
+    let plan = null; let at = 0;
+    for (const event of events) {
+      if (event.type === "boss-plan") { plan = event; at = 0; continue; }
+      if (event.type !== "boss-step") continue;
+      const announced = plan.steps[at]; at += 1;
+      assert.equal(event.card, announced.cardId ?? null, `${encounter.id} seed ${seed}`);
+    }
+  }
+});
+
+test("Master: +1 Composure and a quarter more HP, recorded in the setup and the result, and it replays", () => {
+  const [cone] = V3_ENCOUNTERS;
+  assert.deepEqual(encounterAtTier(cone, "standard"), cone);
+  const master = encounterAtTier(cone, "master");
+  assert.equal(master.composure, cone.composure + 1);
+  assert.equal(master.hp, Math.round(cone.hp * 1.25));
+  assert.equal(encounterAtTier({ ...cone, composure: 5 }, "master").composure, 5, "five at most");
+  assert.throws(() => encounterAtTier(cone, "legendary"), /not one of standard, master/);
+  const game = fight([cone], 4, { bossTier: "master" });
+  assert.equal(game.boss.maxHp, master.hp);
+  assert.equal(game.v3.composure.max, master.composure);
+  assert.equal(game.setup.bossTier, "master");
+  assert.deepEqual(game.setup.bossEncounters, [cone], "the setup keeps the encounter as written");
+  const result = game.run({ policy: baselinePolicy, maxSteps: 60000 });
+  assert.equal(result.boss.tier, "master");
+  assert.ok(replayMatches(result, replayGame(data, result)));
+  assert.equal(fight([cone], 4).result().boss.tier, "standard");
+  assert.equal(fight([cone], 4).setup.bossTier, undefined);
+});

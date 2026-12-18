@@ -673,7 +673,8 @@ test("every Boss card this test file covers runs; the ones it does not still say
  * renamed game, mapped back, must equal the original's.
  */
 test("renamed copies of every running Boss card (new IDs and names, same programs) play the same seeded games", () => {
-  const running = new Set(coverage.filter((card) => card.type.startsWith("Boss") && card.type !== "Boss Stage" && card.status === "runs").map((card) => card.catalogId));
+  // The shared Arsenal's cards (the CORE set; revision 3's BBZ signature cards are never dealt by this game).
+  const running = new Set(coverage.filter((card) => card.type.startsWith("Boss") && card.type !== "Boss Stage" && card.status === "runs" && card.catalogId.includes("-CORE-")).map((card) => card.catalogId));
   const renames = [];
   const rename = (card) => {
     if (!running.has(card.catalogId)) return card;

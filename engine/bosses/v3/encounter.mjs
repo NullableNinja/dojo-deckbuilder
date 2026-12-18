@@ -104,5 +104,17 @@ export function arsenalErrors(encounter, byId) {
   return errors;
 }
 
+/** The settings a revision 3 fight may be played at (docs/bosses-v3.md §4.7). */
+export const BOSS_TIERS = Object.freeze(["standard", "master"]);
+const MASTER = { composure: 1, hpScale: 1.25 };
+
+/** The encounter at a setting: Master adds one Composure (5 at most) and a quarter more HP; Standard is unchanged. */
+export function encounterAtTier(encounter, tier = "standard") {
+  if (!BOSS_TIERS.includes(tier)) throw new Error(`Boss tier ${tier} is not one of ${BOSS_TIERS.join(", ")}`);
+  if (tier === "standard") return encounter;
+  const scaled = (hp) => (hp === undefined ? undefined : Math.round(hp * MASTER.hpScale));
+  return { ...encounter, composure: Math.min(5, encounter.composure + MASTER.composure), hp: scaled(encounter.hp), ...(encounter.coopHp === undefined ? {} : { coopHp: scaled(encounter.coopHp) }) };
+}
+
 /** The encounter's HP for a table: solo `hp`, co-op `coopHp` (or hp × 1.4). */
 export const encounterHp = (encounter, coop) => (coop ? encounter.coopHp ?? Math.round(encounter.hp * COOP_HP_RATIO) : encounter.hp);

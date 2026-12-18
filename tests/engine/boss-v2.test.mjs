@@ -175,7 +175,8 @@ test("the roster covers every Boss Profile on file, its stageFit agrees with the
   const { BOSS_ROSTER } = await import("../../engine/bosses/boss-v2-content.mjs");
   const { stageFits } = await import("../../engine/bosses/boss-seat.mjs");
   const ladder = data.definition.modes.find((mode) => mode.id === "dojo-drama").boss.stages;
-  const profiles = data.cards.filter((card) => card.subtype === "Boss Profile");
+  // Revision 3's own Profiles (the Regional Manager) are not revision 2's to cover.
+  const profiles = data.cards.filter((card) => card.subtype === "Boss Profile" && (card.bossRevision ?? 1) <= 2);
   assert.deepEqual(BOSS_ROSTER.map((entry) => entry.profile).sort(), profiles.map((card) => card.catalogId).sort());
   for (const entry of BOSS_ROSTER) {
     const printed = ladder.filter((stage) => stageFits(data.byId.get(entry.profile), stage)).map((stage) => stage.id);
