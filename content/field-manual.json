@@ -272,7 +272,7 @@
       "tab": "rewards",
       "topic": "Earning",
       "gist": "Career points from every finished match",
-      "meaning": "Career experience. Every finished match pays it: a win {{winMerit}}, a loss {{lossMerit}}, and the first win of the day {{firstWinMerit}} more. Merit raises your Clearance Level. It is never the in-match XP. Merit earned without you playing (what Auto played while you were not watching, sparring reports, the Paid Time Off bonus) counts for less toward your level; the rest is filed as Merit only. Merit only is still yours (it fills Petty Cash); it just does not move your Clearance Level.",
+      "meaning": "Career experience. Every finished match pays it: a win {{winMerit}}, a loss {{lossMerit}}, and the first win of the day {{firstWinMerit}} more. Merit raises your Clearance Level. It is never the in-match XP. Merit earned without you playing (what Auto played while you were not watching, sparring reports, the Paid Time Off bonus) counts for less toward your level; the rest is filed as Merit only. Merit only is still yours (it fills Petty Cash); it just does not move your Clearance Level. A match pays once at least {{minimumRounds}} rounds are complete, and the turns you play by hand count most.",
       "alias": [
         "XP",
         "career points",
