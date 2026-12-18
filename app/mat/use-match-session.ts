@@ -81,6 +81,16 @@ export type MatchSession = {
   removeRetiredSave: () => void;
 };
 
+/**
+ * Started over mid-match: the bout so far files as a forfeit (a loss, through the one reward door), and the new one is
+ * reshuffled from a seed derived from the old (engine-session.ts startOver).
+ */
+function forfeitAndStartOver(session: EngineSession, restarts: number) {
+  const forfeit = session.game.winner === null && !isPractice(session.setup) ? matchReceipt(session, { forfeit: true }) : null;
+  if (forfeit) careerStore.fileResult(forfeit);
+  return session.startOver(restarts);
+}
+
 /** Starts (or resumes) a Quick Duel session and keeps its save up to date. */
 export function useMatchSession(start: QuickDuelStart, options: SessionOptions, onExit: () => void): MatchSession {
   // Take over from the start swaps in the same match from the first bell; the table remounts with it.
@@ -152,11 +162,7 @@ export function useMatchSession(start: QuickDuelStart, options: SessionOptions, 
   }, [session]); // eslint-disable-line react-hooks/exhaustive-deps
   const restartBout = () => {
     if (!session) return;
-    // Started over mid-match: the bout so far files as a forfeit (a loss, through the one reward door), and the new one
-    // is reshuffled from a seed derived from the old (engine-session.ts startOver).
-    const forfeit = session.game.winner === null && !isPractice(session.setup) ? matchReceipt(session, { forfeit: true }) : null;
-    if (forfeit) careerStore.fileResult(forfeit);
-    const next = session.startOver(restarts + 1);
+    const next = forfeitAndStartOver(session, restarts + 1);
     unattended.current = false;
     save(next);
     setSession(next);
