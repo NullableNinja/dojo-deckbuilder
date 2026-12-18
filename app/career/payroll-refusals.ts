@@ -5,7 +5,7 @@ import { economy, type Payroll } from "./career.ts";
 
 export const REFUSALS: Record<string, { stamp: string; text: () => string }> = {
   "open-dojo": { stamp: "Open Dojo", text: () => "Played with the full catalog, so no payroll is filed. Switch to My Collection in the Card Library to earn Merit and Booster Tickets." },
-  "too-short": { stamp: "Quick K.O.", text: () => `Quick K.O. — Payroll files from round ${economy.packs.earnRules.eligibility.minimumCompletedRounds}.` },
+  "too-short": { stamp: "Quick K.O.", text: () => `Quick K.O. — Payroll files from round ${economy.packs.earnRules.eligibility.minimumCompletedRounds}` },
   "no-career": { stamp: "No record", text: () => "This browser is not keeping records, so nothing could be paid." },
   "already-paid": { stamp: "Paid", text: () => "This match has already been paid." },
   "practice": { stamp: "Practice", text: () => "A redo is practice: it pays nothing and changes no record, stamp or run." },

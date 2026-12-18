@@ -10,6 +10,12 @@ test("no player string on the Settings page says website", () => {
   assert.match(page, /The lettering for headings across the game\./);
 });
 
+test("the accent toast fired from Settings speaks of the game, not a website", () => {
+  const app = readFileSync(new URL("../../app/shell/companion-app.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(app, /website/i);
+  assert.match(app, /The whole game has received the memo\./);
+});
+
 test("How to earn tickets opens the published Rewards tab, not a draft entry", () => {
   const counter = readFileSync(new URL("../../app/collection/pack-counter.tsx", import.meta.url), "utf8");
   assert.match(counter, /serializeRoute\(\{ page: "manual", tab: "rewards" \}\)\}>How to earn tickets/);

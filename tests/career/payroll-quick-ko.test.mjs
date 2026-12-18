@@ -9,7 +9,7 @@ test("a too-short match reads Quick K.O. with the round the payroll files from",
   const rounds = economy.packs.earnRules.eligibility.minimumCompletedRounds;
   assert.equal(rounds, 3, "the rule is unchanged");
   const words = refusalWords("too-short");
-  assert.equal(words.text, "Quick K.O. — Payroll files from round 3.");
+  assert.equal(words.text, "Quick K.O. — Payroll files from round 3");
   assert.equal(words.stamp, "Quick K.O.");
   assert.doesNotMatch(`${words.stamp} ${words.text}`, /not filed|needs at least|longer match/i);
 });
