@@ -46,6 +46,7 @@ import { receiptLines, type ReceiptLine } from "./receipt-lines.ts";
 import { isPractice } from "./redo.ts";
 import { launchRedo, useRedosOpen } from "./redo-launch.ts";
 import { RedoPicker } from "./redo-picker";
+import { useFirstPack } from "../collection/first-pack";
 import "./match-result.css";
 
 const SENSEI_ART = fighterIllustrationUrl({ name: "Sensei Ducktape", catalogId: "" });
@@ -102,6 +103,18 @@ function Stamp({ stamp }: { stamp: ResultStamp }) {
   </span>;
 }
 
+/** A verdict's own pay (a Job Board fee, a Quarterly Review milestone) folded into the one receipt, by verdict id. */
+function useFoldedPays() {
+  const [folded, setFolded] = useState<Record<string, FoldedPay>>({});
+  const fold = useCallback((id: string, pay: FoldedPay | null) => setFolded((now) => {
+    if (pay ? now[id]?.payroll === pay.payroll : !now[id]) return now;
+    const next = { ...now };
+    if (pay) next[id] = pay; else delete next[id];
+    return next;
+  }), []);
+  return [folded, fold] as const;
+}
+
 export function MatchResult(props: MatchResultProps) {
   const { game, human, story, still, arrivedFinished } = props;
   const [flow, dispatch] = useReducer(resultFlow, undefined, initialFlow);
@@ -136,20 +149,14 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
   const banter = usePostMatchBanter({ matchId, mode: banterMode, game, humanSeat: human, personnelId });
   const returnTo = eventReturn(kind, kind === "forge" ? session.setup.event?.id : session.setup.event?.from);
   const label = matchLabel(session.setup.mode, kind);
+  const firstPack = useFirstPack(kind === "orientation", () => document.querySelector<HTMLElement>(".mr-dock .mr-btn-primary") ?? headingRef.current);
   const view = resultView({
-    kind, eventName: label, returnTo, won, friendly, allAuto,
+    kind, eventName: label, returnTo, won, friendly, allAuto, firstPack: firstPack.offered,
     // The K.O. Poster draws the knockout's two fighters at any seat count (app/replay/ko-poster-model.ts posterSeats).
     comic: Boolean(story), sensei: hasReview, replay: Boolean(onWatch || code), round: game.round, opponent: them.character.name, caseNo: caseNumber(matchId),
   });
   const [claimed, setClaimed] = useState<ClaimedPrimary | null>(null);
-  // A verdict's own pay (a Job Board fee, a Quarterly Review milestone), folded into the one receipt.
-  const [folded, setFolded] = useState<Record<string, FoldedPay>>({});
-  const fold = useCallback((id: string, pay: FoldedPay | null) => setFolded((now) => {
-    if (pay ? now[id]?.payroll === pay.payroll : !now[id]) return now;
-    const next = { ...now };
-    if (pay) next[id] = pay; else delete next[id];
-    return next;
-  }), []);
+  const [folded, fold] = useFoldedPays();
   const extras = Object.values(folded);
   const total = useMemo(() => combinePayrolls([payroll(filed, kind), ...extras.map((extra) => extra.payroll)]), [filed, kind, folded]); // eslint-disable-line react-hooks/exhaustive-deps
   const notesOnReceipt = receiptLines({ kind, won, practice, payroll: payroll(filed, kind), event: filed?.event });
@@ -172,6 +179,7 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
     if (id === "claimed") claimed?.onPress();
     else if (id === "rematch") onRematch();
     else if (id === "setup") onExit();
+    else if (id === "first-pack") firstPack.open();
     else if (id === "fundamentals") navigate({ page: "fundamentals" });
     else if (id === "cards") navigate({ page: "cards" });
     else if (id === "return" && view.primary.id === "return") window.location.hash = returnTo ? returnTo.hash : view.primary.hash;
@@ -262,8 +270,9 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
           </footer>
         </TermScope>
       </section>
-      <p className="sr-only" aria-live="polite">{announce}</p>
+      <p className="sr-only" aria-live="polite">{firstPack.filed === null ? announce : `Pack opened: ${firstPack.filed} ${firstPack.filed === 1 ? "card" : "cards"} filed. Next: ${actionLabel(actions.primary)}.`}</p>
     </div>
+    {firstPack.ceremony}
     {sheet === "pay" && <ResultSheet kind="pay" eyebrow="Department payroll · Form PF-1" title={view.receipt === "orientation" ? "Certificate of Orientation" : "How it adds up"} onClose={close}>
       {view.receipt === "orientation" ? <>
         <p className="mr-sheet-lede">Orientation Day pays a one-time welcome bonus. From your first real match on, every match pays <Term id="merit">Merit</Term> and tickets.</p>
