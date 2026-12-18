@@ -1,0 +1,682 @@
+{
+  "plan": 3,
+  "floors": [
+    {
+      "id": "mailroom",
+      "name": "The Mailroom",
+      "intro": "At Foldwell orientation, mail clerk Nessa gives you a blue time slip. It records the fifteen-minute break her shift keeps losing. Both your application and the slip need to reach Floor 7.",
+      "stops": [
+        "bout",
+        "event",
+        "boon",
+        "bout",
+        "supply",
+        "infirmary",
+        "boss"
+      ],
+      "difficulty": "student",
+      "opponentHp": 9,
+      "bossHpBonus": 3,
+      "band": "early",
+      "eliteTwists": "early",
+      "boss": {
+        "title": "Head of Sorting"
+      }
+    },
+    {
+      "id": "copy-room",
+      "name": "The Copy Room",
+      "intro": "The employee copy of the blue slip has a strip torn away. It is exactly fifteen minutes wide. The Key Operator insists blank space can't belong to anybody.",
+      "stops": [
+        "event",
+        "bout",
+        "boon",
+        "elite",
+        "vending",
+        "bout",
+        "infirmary",
+        "boss"
+      ],
+      "difficulty": "student",
+      "opponentHp": 11,
+      "bossHpBonus": 4,
+      "band": "early",
+      "eliteTwists": "early",
+      "boss": {
+        "title": "The Key Operator"
+      }
+    },
+    {
+      "id": "open-plan",
+      "name": "The Open-Plan Office",
+      "intro": "The coverage chart schedules everybody to take over for everybody else. On paper, nobody has to move. On the floor, nobody has left their chair.",
+      "stops": [
+        "bout",
+        "event",
+        "supply",
+        "bout",
+        "elite",
+        "boon",
+        "infirmary",
+        "boss"
+      ],
+      "difficulty": "certified",
+      "opponentHp": 16,
+      "bossHpBonus": 9,
+      "band": "mid",
+      "eliteTwists": "early",
+      "boss": {
+        "title": "The Seating-Chart Czar"
+      }
+    },
+    {
+      "id": "break-room",
+      "name": "The Break Room",
+      "intro": "The break room has a working kettle and no one with fifteen minutes to boil it. Nessa has started bringing her lunch home in the same bag she carried it in.",
+      "stops": [
+        "vending",
+        "bout",
+        "event",
+        "bout",
+        "boon",
+        "elite",
+        "infirmary",
+        "boss"
+      ],
+      "difficulty": "certified",
+      "opponentHp": 22,
+      "bossHpBonus": 6,
+      "band": "mid",
+      "eliteTwists": "mid",
+      "boss": {
+        "title": "The Fridge Monitor"
+      }
+    },
+    {
+      "id": "human-resources",
+      "name": "Human Resources",
+      "intro": "HR has a form for a missed break. To complete it, you need a witness who was there while everyone else was working. Nessa adds her name to the slip herself.",
+      "stops": [
+        "event",
+        "bout",
+        "boon",
+        "elite",
+        "supply",
+        "bout",
+        "event",
+        "infirmary",
+        "boss"
+      ],
+      "difficulty": "master",
+      "opponentHp": 27,
+      "bossHpBonus": 9,
+      "band": "mid",
+      "eliteTwists": "upper",
+      "boss": {
+        "title": "The Grievance Officer"
+      }
+    },
+    {
+      "id": "server-room",
+      "name": "The Server Room",
+      "intro": "The server stamps every break as taken the instant it appears on a rota. One technician has left the queue open before it runs the same bad instruction again.",
+      "stops": [
+        "bout",
+        "vending",
+        "event",
+        "elite",
+        "boon",
+        "bout",
+        "infirmary",
+        "boss"
+      ],
+      "difficulty": "master",
+      "opponentHp": 36,
+      "bossHpBonus": 14,
+      "band": "late",
+      "eliteTwists": "late",
+      "boss": {
+        "title": "The Sysadmin on Call"
+      }
+    },
+    {
+      "id": "executive",
+      "name": "The Executive Floor",
+      "intro": "The board has already initialled the performance summary. The blue time slip is thinner than the packet, so the lift clerk clips it on top.",
+      "stops": [
+        "event",
+        "boon",
+        "bout",
+        "elite",
+        "supply",
+        "bout",
+        "event",
+        "infirmary",
+        "boss"
+      ],
+      "difficulty": "master",
+      "opponentHp": 40,
+      "bossHpBonus": 20,
+      "band": "late",
+      "eliteTwists": "late",
+      "boss": {
+        "title": "The Chair of the Board"
+      }
+    }
+  ],
+  "halfFloors": [
+    {
+      "id": "loading-dock",
+      "name": "The Loading Dock Stairwell",
+      "number": "1½",
+      "after": 0,
+      "intro": "The blue slip lets you past the loading gate. One route is quicker only on the rota. Read what each actually costs."
+    },
+    {
+      "id": "toner-annex",
+      "name": "The Toner Annex",
+      "number": "2½",
+      "after": 1,
+      "intro": "There is toner in every tread. Someone has brushed a small rectangle clean so a person could put a lunch bag down."
+    },
+    {
+      "id": "water-cooler",
+      "name": "The Water Cooler Landing",
+      "number": "3½",
+      "after": 2,
+      "intro": "The handover chart says the water cooler covers the whole team. The water cooler would like a deputy."
+    },
+    {
+      "id": "facilities",
+      "name": "The Facilities Corridor",
+      "number": "4½",
+      "after": 3,
+      "intro": "Facilities has booked fifteen minutes to fix the break-room timer. The minutes were deducted as a break."
+    },
+    {
+      "id": "records",
+      "name": "The Records Archive",
+      "number": "5½",
+      "after": 4,
+      "intro": "Someone filed the last complaint under TRAINING MATERIAL. The tab underneath says KEEP THE EMPLOYEE COPY."
+    },
+    {
+      "id": "exec-lobby",
+      "name": "The Executive Elevator Lobby",
+      "number": "6½",
+      "after": 5,
+      "intro": "The lift clerk asks what is on the blue slip, reads it and slides the executive packet under it. ‘Their meeting can start with that.’"
+    }
+  ],
+  "halfFloorShape": {
+    "summary": "Every half floor: a landing, a fork into two routes of exactly two stops (one layout dealt per half floor per run, engine/run/ladder-path.mjs dealLayouts), then the merchant, a Coffee Break and the door. A stop with `payoffs` deals a due errand payoff (engine/run/events.mjs duePayoff) before its own deck. Each layout carries a trade id; a run never deals the same trade on two half floors in a row, nor one trade more than twice. Routes are read by their tags (fight, quiet, risk, ...), never by id. Both routes are always two stops: length never signals risk.",
+    "head": [
+      {
+        "kind": "event",
+        "deck": "landing",
+        "payoffs": "next-landing"
+      }
+    ],
+    "tail": [
+      {
+        "kind": "shop"
+      },
+      {
+        "kind": "event",
+        "deck": "coffee-break"
+      },
+      {
+        "kind": "event",
+        "deck": "door",
+        "payoffs": "door"
+      }
+    ],
+    "layouts": [
+      {
+        "id": "back-stairs",
+        "trade": "grudge-vs-errand",
+        "lanes": [
+          {
+            "id": "a",
+            "name": "The Back Stairs",
+            "stamp": "fight",
+            "tags": [
+              "fight",
+              "risk"
+            ],
+            "stops": [
+              {
+                "kind": "rival"
+              },
+              {
+                "kind": "boon"
+              }
+            ],
+            "prize": "A grudge match for Petty Cash and a prize, then a lucky find"
+          },
+          {
+            "id": "b",
+            "name": "The Long Corridor",
+            "stamp": "quiet",
+            "tags": [
+              "quiet",
+              "errand"
+            ],
+            "stops": [
+              {
+                "kind": "event",
+                "deck": "errand"
+              },
+              {
+                "kind": "event",
+                "deck": "office"
+              }
+            ],
+            "prize": "An errand that pays off later, then an incident"
+          }
+        ]
+      },
+      {
+        "id": "service-lift",
+        "trade": "grudge-vs-errand",
+        "lanes": [
+          {
+            "id": "a",
+            "name": "The Service Lift",
+            "stamp": "fight",
+            "tags": [
+              "fight",
+              "risk"
+            ],
+            "stops": [
+              {
+                "kind": "event",
+                "deck": "office"
+              },
+              {
+                "kind": "rival"
+              }
+            ],
+            "prize": "An incident, then a grudge match for Petty Cash and a prize"
+          },
+          {
+            "id": "b",
+            "name": "The Mail Chute Ladder",
+            "stamp": "quiet",
+            "tags": [
+              "quiet",
+              "errand"
+            ],
+            "stops": [
+              {
+                "kind": "boon"
+              },
+              {
+                "kind": "event",
+                "deck": "errand"
+              }
+            ],
+            "prize": "A lucky find, then an errand that pays off later"
+          }
+        ]
+      },
+      {
+        "id": "office-pool",
+        "trade": "wager-vs-find",
+        "lanes": [
+          {
+            "id": "a",
+            "name": "The Office Pool",
+            "stamp": "risk",
+            "tags": [
+              "risk",
+              "wager"
+            ],
+            "stops": [
+              {
+                "kind": "event",
+                "deck": "wager"
+              },
+              {
+                "kind": "event",
+                "deck": "office"
+              }
+            ],
+            "prize": "A bet of Petty Cash or HP, then an incident"
+          },
+          {
+            "id": "b",
+            "name": "The Lost Property Shelf",
+            "stamp": "quiet",
+            "tags": [
+              "quiet",
+              "find"
+            ],
+            "stops": [
+              {
+                "kind": "event",
+                "deck": "landing"
+              },
+              {
+                "kind": "boon"
+              }
+            ],
+            "prize": "A story from the stairs, then a lucky find"
+          }
+        ]
+      },
+      {
+        "id": "card-table",
+        "trade": "wager-vs-find",
+        "lanes": [
+          {
+            "id": "a",
+            "name": "The Card Table",
+            "stamp": "risk",
+            "tags": [
+              "risk",
+              "wager"
+            ],
+            "stops": [
+              {
+                "kind": "event",
+                "deck": "office"
+              },
+              {
+                "kind": "event",
+                "deck": "wager"
+              }
+            ],
+            "prize": "An incident, then a bet of Petty Cash or HP"
+          },
+          {
+            "id": "b",
+            "name": "The Supply Cupboard",
+            "stamp": "quiet",
+            "tags": [
+              "quiet",
+              "find"
+            ],
+            "stops": [
+              {
+                "kind": "boon"
+              },
+              {
+                "kind": "boon"
+              }
+            ],
+            "prize": "Two lucky finds, one after the other"
+          }
+        ]
+      },
+      {
+        "id": "night-cart",
+        "trade": "merchant-vs-rest",
+        "lanes": [
+          {
+            "id": "a",
+            "name": "The Night Janitor's Route",
+            "stamp": "quiet",
+            "tags": [
+              "quiet",
+              "shop"
+            ],
+            "stops": [
+              {
+                "kind": "shop"
+              },
+              {
+                "kind": "event",
+                "deck": "office"
+              }
+            ],
+            "prize": "An extra merchant, then an incident"
+          },
+          {
+            "id": "b",
+            "name": "The Sick Bay",
+            "stamp": "quiet",
+            "tags": [
+              "quiet",
+              "rest"
+            ],
+            "stops": [
+              {
+                "kind": "infirmary"
+              },
+              {
+                "kind": "boon"
+              }
+            ],
+            "prize": "A nurse's choice (heal, Max HP or shred), then a lucky find"
+          }
+        ]
+      },
+      {
+        "id": "rumour-mill",
+        "trade": "story-vs-coin",
+        "lanes": [
+          {
+            "id": "a",
+            "name": "The Rumour Mill",
+            "stamp": "quiet",
+            "tags": [
+              "quiet",
+              "story"
+            ],
+            "stops": [
+              {
+                "kind": "event",
+                "deck": "landing"
+              },
+              {
+                "kind": "event",
+                "deck": "office"
+              }
+            ],
+            "prize": "A story from the stairs, then an incident"
+          },
+          {
+            "id": "b",
+            "name": "The Petty Cash Run",
+            "stamp": "risk",
+            "tags": [
+              "risk",
+              "cash"
+            ],
+            "stops": [
+              {
+                "kind": "event",
+                "deck": "wager"
+              },
+              {
+                "kind": "shop"
+              }
+            ],
+            "prize": "A bet, then an extra merchant to spend your Petty Cash"
+          }
+        ]
+      },
+      {
+        "id": "executive-stairwell",
+        "trade": "twist-vs-chain",
+        "lanes": [
+          {
+            "id": "a",
+            "name": "The Executive Stairwell",
+            "stamp": "fight",
+            "tags": [
+              "fight",
+              "risk",
+              "twist"
+            ],
+            "stops": [
+              {
+                "kind": "rival",
+                "twist": "elite"
+              },
+              {
+                "kind": "boon"
+              }
+            ],
+            "prize": "A grudge match with an elite twist, then a lucky find"
+          },
+          {
+            "id": "b",
+            "name": "The Bookie's Errand",
+            "stamp": "risk",
+            "tags": [
+              "risk",
+              "chain"
+            ],
+            "stops": [
+              {
+                "kind": "event",
+                "deck": "wager"
+              },
+              {
+                "kind": "event",
+                "deck": "errand"
+              }
+            ],
+            "prize": "A bet, then an errand that pays off later"
+          }
+        ]
+      },
+      {
+        "id": "quiet-wing",
+        "trade": "errand-vs-rest",
+        "lanes": [
+          {
+            "id": "a",
+            "name": "The Filing Wing",
+            "stamp": "quiet",
+            "tags": [
+              "quiet",
+              "errand"
+            ],
+            "stops": [
+              {
+                "kind": "event",
+                "deck": "errand"
+              },
+              {
+                "kind": "event",
+                "deck": "office"
+              }
+            ],
+            "prize": "An errand that pays off later, then an incident"
+          },
+          {
+            "id": "b",
+            "name": "The Wellness Room",
+            "stamp": "quiet",
+            "tags": [
+              "quiet",
+              "rest"
+            ],
+            "stops": [
+              {
+                "kind": "infirmary"
+              },
+              {
+                "kind": "event",
+                "deck": "landing"
+              }
+            ],
+            "prize": "A nurse's choice (heal, Max HP or shred), then a story"
+          }
+        ]
+      },
+      {
+        "id": "fire-escape",
+        "trade": "grudge-vs-wager",
+        "lanes": [
+          {
+            "id": "a",
+            "name": "The Fire Escape",
+            "stamp": "fight",
+            "tags": [
+              "fight",
+              "risk"
+            ],
+            "stops": [
+              {
+                "kind": "event",
+                "deck": "wager"
+              },
+              {
+                "kind": "rival"
+              }
+            ],
+            "prize": "A bet, then a grudge match for Petty Cash and a prize"
+          },
+          {
+            "id": "b",
+            "name": "The Roof Access",
+            "stamp": "risk",
+            "tags": [
+              "risk",
+              "wager"
+            ],
+            "stops": [
+              {
+                "kind": "event",
+                "deck": "office"
+              },
+              {
+                "kind": "event",
+                "deck": "wager"
+              }
+            ],
+            "prize": "An incident, then a bet of Petty Cash or HP"
+          }
+        ]
+      },
+      {
+        "id": "loading-bay",
+        "trade": "merchant-vs-grudge",
+        "lanes": [
+          {
+            "id": "a",
+            "name": "The Loading Bay",
+            "stamp": "fight",
+            "tags": [
+              "fight",
+              "risk"
+            ],
+            "stops": [
+              {
+                "kind": "rival"
+              },
+              {
+                "kind": "event",
+                "deck": "office"
+              }
+            ],
+            "prize": "A grudge match for Petty Cash and a prize, then an incident"
+          },
+          {
+            "id": "b",
+            "name": "The Mop Cupboard Shortcut",
+            "stamp": "quiet",
+            "tags": [
+              "quiet",
+              "shop"
+            ],
+            "stops": [
+              {
+                "kind": "shop"
+              },
+              {
+                "kind": "event",
+                "deck": "coffee-break"
+              }
+            ],
+            "prize": "An extra merchant, then an extra Coffee Break"
+          }
+        ]
+      }
+    ]
+  }
+}
