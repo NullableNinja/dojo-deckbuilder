@@ -186,6 +186,7 @@ export function PackCounter({ series, state, readOnly, seriesId }: { series: Ser
       remaining={live.total - live.owned} progress={{ owned: live.owned, total: live.total }}
       tickets={careerStore.get().state?.wallet[TICKET] ?? 0} foils={opened.foils} plan={opened.plan} completion={opened.completion}
       imageUrlFor={(card) => imageFor(card.catalogId)}
+      artFor={(card) => imageFor(card.catalogId)}
       faceFor={(card) => faces ? <CollectionCardArt cardKey={card.catalogId} faces={faces} size="md" /> : null}
       onKeepGoing={() => open(opened.seriesId)} onDone={close}
       returnFocus={() => counterRef.current?.querySelector<HTMLElement>(".pack-counter-open:not(:disabled), .pack-counter-picker [aria-checked=\"true\"]") ?? null} />}
