@@ -1,12 +1,21 @@
 // The notice for an Internal Audit rule (content/audit-notices.json), as a toast. Each rule has three variants; the day
-// picks one, so the same day always reads the same and the copy rotates over days. Loaded only when a notice shows.
+// picks one, so the same day always reads the same and the copy rotates over days. A rule's notice may name a title (the
+// same one in every variant): filing the notice grants it, once ever, as a look only (SR-24). Only a rule proven silent
+// on honest play names one (tests/platform/audit-cosmetic-grant.test.mjs). Its name lives in the catalog
+// (content/cosmetics.json). Loaded only when a notice shows.
 import notices from "../../content/audit-notices.json" with { type: "json" };
+import catalog from "../../content/cosmetics.json" with { type: "json" };
+import { grantCosmetic } from "../collection/granted-cosmetics.ts";
+import type { RecordStore } from "./save-record.ts";
 import type { ToastInput } from "../ui/paper-toast-context.ts";
 import type { AuditRule } from "./internal-audit.ts";
 import { localDayNumber } from "../today/local-day.ts";
 
-type Notice = { id: string; variant: number; tone: "commendation" | "memo"; headline: string; body: string; stamp: string };
+type Notice = { id: string; variant: number; tone: "commendation" | "memo"; headline: string; body: string; stamp: string; cosmetic?: { kind: "title"; id: string } };
 const ALL = (notices as { notices: Notice[] }).notices;
+/** Where each kind of granted item shows, for the line that announces it. */
+const KEPT_IN = { title: "Filed to your Wardrobe: the title" } as const;
+const NAMES = new Map<string, string>(catalog.titles.map((item) => [item.id, item.name]));
 
 /** The variant shown for `rule` on day number `day` (days since 1970), or null for a rule with no copy. */
 export function auditNoticeFor(rule: AuditRule, day: number): Notice | null {
@@ -22,4 +31,20 @@ export function auditToast(rule: AuditRule, day = localDayNumber()): ToastInput 
   const notice = auditNoticeFor(rule, day);
   if (!notice) return null;
   return { kind: notice.tone === "memo" ? "note" : "stamp", eyebrow: `Internal Audit · ${notice.stamp}`, title: notice.headline, message: notice.body, duration: 7000, cosmetic: true };
+}
+
+/** The title a rule's notice names (every variant of a rule names the same one), or null. */
+export function auditCosmetic(rule: AuditRule): string | null {
+  return ALL.find((notice) => notice.id === rule && notice.cosmetic)?.cosmetic?.id ?? null;
+}
+
+/**
+ * File a rule's notice: grant the title it names, once ever, and return its toast. The first notice that
+ * grants it says where it went; later ones read as before. `store`: the save store (tests pass an in-memory one).
+ */
+export function fileAuditNotice(rule: AuditRule, day = localDayNumber(), store?: RecordStore | null): ToastInput | null {
+  const toast = auditToast(rule, day);
+  const cosmetic = ALL.find((notice) => notice.id === rule && notice.cosmetic)?.cosmetic;
+  if (!toast || !cosmetic || !grantCosmetic(cosmetic.id, store)) return toast;
+  return { ...toast, message: `${toast.message} ${KEPT_IN[cosmetic.kind]} ${NAMES.get(cosmetic.id) ?? cosmetic.id}.` };
 }
