@@ -1,6 +1,7 @@
 {
-  "$comment": "Bosses V3 (docs/bosses-v3.md \u00a75): the nine Boss Blitz Bosses, one stage each, and the revision 3 summary the mat and dossier show (the Profile card's printed text stays the original while Story deals it on the original rules). rotation: random Boss Blitz ladders may draw it.",
+  "$comment": "Bosses V3 (docs/bosses-v3.md \u00a75): the nine Boss Blitz Bosses, one stage each, and the revision 3 summary the mat and dossier show (the Profile card's printed text stays the original while Story deals it on the original rules). rotation: random Boss Blitz ladders may draw it. live: whether a new Your ladder or Case deals these rules (app/play/boss-rules.ts); off until the whole V3 stack is reviewed, while the Preview tab deals them regardless.",
   "revision": 3,
+  "live": false,
   "roster": [
     {
       "profile": "DDB-BPR-CORE-002",
