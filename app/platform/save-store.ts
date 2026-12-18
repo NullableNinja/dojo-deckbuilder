@@ -14,7 +14,7 @@
 // before they read, so newer Story Mode progress is never treated as older than a cloud copy.
 //
 // Framework-free and synchronous, like the browser storage it wraps. Blocked storage behaves like the browser:
-// reads give null, writes throw, and every caller already catches.
+// reads give null and writes throw. A caller catches the throw itself, or uses tryWrite / tryRemove for an optional record.
 import { autoStyleRecord, isExported, isHeavy, isSynced, LEGACY_SAVE_PREFIX, legacyAutoStyleRecord, movesWithPlayer, recordName, SAVE_PREFIX, SAVE_RECORDS, saveKey, type SaveArea } from "./save-manifest.ts";
 import { softFailure } from "./soft-failure.ts";
 
@@ -317,6 +317,32 @@ function areaStorage(area: SaveArea): SaveStorage {
 export const saveStorage = areaStorage("local");
 /** Records kept for this tab's visit only (sessionStorage). */
 export const visitStorage = areaStorage("visit");
+
+// Optional writes: for records the app can live without for a visit (a remembered tab, a speed, a way back), a blocked
+// store's throw is expected and the fallback is always "keep it in memory this visit", so there is nothing to report.
+// Records that must not vanish quietly keep their own catch and call softFailure instead.
+
+/** Write `value` under `key`; false when there is no storage or it refused the write. */
+export function tryWrite(storage: Pick<Storage, "setItem"> | null | undefined, key: string, value: string): boolean {
+  if (!storage) return false;
+  try {
+    storage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Remove `key`; false when there is no storage or it refused the removal. */
+export function tryRemove(storage: Pick<Storage, "removeItem"> | null | undefined, key: string): boolean {
+  if (!storage) return false;
+  try {
+    storage.removeItem(key);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 
 /** Every record on the device under the prefix, by name. */

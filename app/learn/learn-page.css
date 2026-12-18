@@ -15,3 +15,10 @@
 .learn-lessons details ul { display: grid; gap: 5px; padding-inline-start: 22px; }
 .learn-links .button { width: 100%; }
 .learn-lessons :focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+/* The preferences panel's rows span the panel like the Practice list above it: its shortcuts (Motion, Audio, Hand layout)
+   were short left-aligned slabs of three different widths (mobile audit). */
+.learn-preferences > :is(.learn-links, .play-collection-mode) { justify-self: stretch; }
+/* A link list is one row of equal cells from tablet width up, however many links it has (the 230px auto-fit grid split
+   three links 2 + 1 at 740–820px); phones keep the full-width stack. */
+.learn-links { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 700px) { .learn-links { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }
