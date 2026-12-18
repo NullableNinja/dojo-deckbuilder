@@ -6,7 +6,7 @@
 // fighter's own case are spent on their track first. Shown on the fighter's Personnel File and on the Forge's Upgrade
 // a fighter screen. Every change goes through app/forge/workshop.ts; the caller keeps it and announces it.
 import { useId, useState } from "react";
-import { availableFor, chooseSpecialty, completesRank, fileTrackLevel, filedLabel, filedLine, nextRankAt, nextTrackLevel, rankAt, returnable, returnSpend, specialtyOf, trackLevel, trackLevels, trackRanks, UPGRADE_RULES, type RankInfo, type StampWallet, type TrackLevel, type Workshop, type WorkshopResult } from "../forge/workshop";
+import { availableFor, chooseSpecialty, completesRank, fileTrackLevel, filedLabel, filedLine, nextRankAt, nextTrackLevel, rankAt, returnable, returnSpend, specialtyOf, trackCosmetics, trackLevel, trackLevels, trackRanks, UPGRADE_RULES, type RankInfo, type StampWallet, type TrackLevel, type Workshop, type WorkshopResult } from "../forge/workshop";
 import { WORKSHOP_VISIT } from "../forge/workshop-store";
 import { BrassStamp } from "../forge/workshop-stamp";
 import "../forge/workshop.css";
@@ -33,8 +33,8 @@ function LevelRow({ level, rung, label, line, seals }: { level: TrackLevel; rung
       <b>{label}</b>
       <span className="track-level__line">{line}</span>
       <span className="track-level__tags">
-        <span className="track-tag" data-kind={level.cosmetic ? "look" : "play"}>{level.cosmetic ? "Look" : "Plays in your matches"}</span>
-        {level.cosmetic?.artRequest && rung === "filed" ? <span className="track-tag" data-kind="pending">Art on order</span> : null}
+        {level.effect || level.choices ? <span className="track-tag" data-kind="play">Plays in your matches</span> : null}
+        {level.cosmetic ? <span className="track-tag" data-kind="look">{level.cosmetic.stamp ? "Stamp" : "Look"}: {level.cosmetic.label}</span> : null}
         {rung !== "filed" ? <span className="track-tag" data-kind="price">{stars(level.price)}</span> : null}
         {rung !== "filed" && level.needs ? <span className="track-tag" data-kind={sealMissing ? "locked" : "seal"}>{sealMissing ? `Needs the ${SEAL_NAME[level.needs]}` : SEAL_NAME[level.needs]}</span> : null}
       </span>
@@ -133,7 +133,10 @@ export function FighterTrack({ fighter, workshop, wallet, seals, onChange }: Pro
         <p className="workshop-eyebrow">{UPGRADE_RULES.fighterTrack.name}</p>
         <h3 id={`${id}-title`}>{fighter.name}</h3>
       </div>
-      {level > 0 && <BrassStamp label={`Rank: ${rank.title}, level ${level} of ${levels.length}`}>{rank.title}</BrassStamp>}
+      {level > 0 && <div className="track-stamps">
+        <BrassStamp label={`Rank: ${rank.title}, level ${level} of ${levels.length}`}>{rank.title}</BrassStamp>
+        {trackCosmetics(level).filter((look) => look.stamp).map((look) => <BrassStamp key={look.id} label={`Stamp: ${look.label}`}>{look.label}</BrassStamp>)}
+      </div>}
     </header>
     {promoted && <p className="rank-up" data-rank={promoted}><span aria-hidden="true">Promoted</span> <b>{promoted}</b></p>}
     <RankLadder ranks={ranks} level={level} fighter={fighter.name} />

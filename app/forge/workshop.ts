@@ -26,7 +26,7 @@ export type PerkEffect = { kind: string; amount?: number; [key: string]: unknown
 export type SealId = "bronze" | "silver" | "gold";
 /** One pick of a level that offers a choice (a Specialty): its `stat` ties it to the matching pick a later level doubles. */
 export type TrackChoice = { id: string; label: string; stat: string; line: string; effect: PerkEffect };
-export type TrackLevel = { level: number; rank: string; id: string; label: string; price: number; line: string; needs?: SealId; effect?: PerkEffect; choices?: TrackChoice[]; upgrades?: string; cosmetic?: { slot: string; id: string; artRequest?: string } };
+export type TrackLevel = { level: number; rank: string; id: string; label: string; price: number; line: string; needs?: SealId; effect?: PerkEffect; choices?: TrackChoice[]; upgrades?: string; cosmetic?: { slot: string; id: string; label: string; stamp?: boolean } };
 /** A promotion rank: two track levels under one office title (docs/design/fighter-ranks-study.md). */
 export type TrackRank = { id: string; title: string; line: string };
 type RefinementOption = { id: string; subtype: string; stat: string; amount: number; line: string };
@@ -35,7 +35,7 @@ type Measurement = { seeds: number; change: number; margin: number };
 type UpgradeRules = {
   material: { id: string; name: string; plural: string; summary: string };
   sizeLimit: { winRatePoints: number; probe: string };
-  fighterTrack: { name: string; summary: string; unranked: { title: string; line: string }; ranks: TrackRank[]; levels: TrackLevel[] };
+  fighterTrack: { name: string; summary: string; unranked: { title: string; line: string }; ranks: TrackRank[]; levels: TrackLevel[]; renamed?: Record<string, string> };
   cardRefinement: { name: string; price: number; perCard: number; maxPerMatch: number; printing: string; eligible: { decks: string; subtypes: string[] }; options: RefinementOption[]; openingRow: boolean };
   sources: { kind: string; note: string }[];
   measured: {
@@ -91,7 +91,7 @@ export function cleanWorkshop(raw: unknown): Workshop {
   const grants = list(source.grants, (entry) => isText(entry.source) && Number.isInteger(entry.count) && Number(entry.count) > 0 && Number(entry.count) <= MAX_GRANT
     ? { source: entry.source as string, count: entry.count as number, at: isText(entry.at, 40) ? entry.at as string : null, ...(isText(entry.fighter) ? { fighter: entry.fighter as string } : {}) } : null);
   const spends = list(source.spends, (entry) => (entry.kind === "track" || entry.kind === "refinement" || entry.kind === "commendation") && isText(entry.target) && isText(entry.option, 40) && isText(entry.at, 40)
-    ? { kind: entry.kind, target: entry.target as string, option: entry.option as string, at: entry.at as string } as StampSpend : null);
+    ? { kind: entry.kind, target: entry.target as string, option: renamedLevel(entry.kind, entry.option as string), at: entry.at as string } as StampSpend : null);
   const refinements = list(source.refinements, (entry) => isText(entry.catalogId) && isText(entry.option, 40) && isText(entry.at, 40)
     ? { catalogId: entry.catalogId as string, option: entry.option as string, at: entry.at as string } : null);
   // An upgrade stands only on a Gold Star spent for it: a record that lists one without its spend loses it, never gains it.
@@ -135,6 +135,13 @@ const fighterExists = (fighterId: string) => CARDS.some((card) => card.cardType 
 /** The Personnel Track's levels, in order. */
 export const trackLevels = (): TrackLevel[] => [...UPGRADE_RULES.fighterTrack.levels].sort((left, right) => left.level - right.level);
 const levelById = (id: string) => trackLevels().find((level) => level.id === id) ?? null;
+/**
+ * A track spend filed under a level's old id is read under its new one (`fighterTrack.renamed`), so a fighter keeps
+ * every level they bought when a level is redesigned in place: level N stays level N (the owner's rebuild, Dec 18).
+ */
+function renamedLevel(kind: unknown, option: string): string {
+  return kind === "track" ? UPGRADE_RULES.fighterTrack.renamed?.[option] ?? option : option;
+}
 
 /** The highest level filed for a fighter: levels count only in order, each on a standing spend. 0 when none. */
 export function trackLevel(workshop: Workshop, fighterId: string) {
@@ -209,7 +216,7 @@ export const completesRank = (level: number) => trackRanks().some((rank) => rank
 export const rankOf = (workshop: Workshop, fighterId: string) => rankAt(trackLevel(workshop, fighterId));
 
 /** The cosmetics a fighter at `level` has earned (uniforms, files), latest last. */
-export const trackCosmetics = (level: number) => trackLevels().filter((entry) => entry.level <= level && entry.cosmetic).map((entry) => ({ level: entry.level, label: entry.label, ...entry.cosmetic! }));
+export const trackCosmetics = (level: number) => trackLevels().filter((entry) => entry.level <= level && entry.cosmetic).map((entry) => ({ level: entry.level, ...entry.cosmetic! }));
 
 // ---------- Cards that can be refined ----------
 
