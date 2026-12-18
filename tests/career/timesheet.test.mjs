@@ -14,17 +14,24 @@ import { meterWords, timesheetLineWords } from "../../app/career/timesheet-words
 const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const packs = readJson("../../content/packs.json");
 const cards = readJson("../../app/data/cards.json").cards;
-const rules = packs.earnRules.timesheet;
-const economy = loadEconomy({ packs, stamps: null });
+const live = packs.earnRules.timesheet;
+// The ledger's mechanics (a shared allowance, a bank, the clock) are tested on a fixed rule set, the shape the game
+// shipped with before the owner's Dec 17 rooms; the live rooms are tested at the end of this file.
+const rules = {
+  dailyMerit: 750, carryDays: 3,
+  sources: Object.fromEntries(Object.entries(live.sources).filter(([, source]) => !source.free).map(([id, source]) => [id, { label: source.label, ...(id === "offline" ? { dayShare: 0.334 } : {}) }])),
+  exempt: live.exempt,
+};
+const withTimesheet = (timesheet) => ({ ...packs, earnRules: { ...packs.earnRules, timesheet } });
+const economy = loadEconomy({ packs: withTimesheet(rules), stamps: null });
+const liveEconomy = loadEconomy({ packs, stamps: null });
 const fresh = () => economy.newCareer({ profileId: "timesheet", createdAt: "2026-12-11T09:00:00Z", rngSeed: 7 });
 const DAY = "2026-12-11";
 const addDays = (day, count) => new Date(Date.UTC(Number(day.slice(0, 4)), Number(day.slice(5, 7)) - 1, Number(day.slice(8, 10)) + count)).toISOString().slice(0, 10);
 const SOURCES = Object.keys(rules.sources);
 
-test("the rules are data: 750 a day, three days of carry, the named sources, offline at most about a third", () => {
+test("the mechanics' fixture is valid: 750 a day, three days of carry, the named sources, offline at most about a third", () => {
   assert.deepEqual(validateTimesheetRules(rules), []);
-  assert.equal(rules.dailyMerit, 750);
-  assert.equal(rules.carryDays, 3);
   assert.deepEqual(SOURCES.sort(), ["auto-continue", "ladder-auto", "offline", "quarterly-review", "unwatched"]);
   assert.equal(Math.floor(rules.dailyMerit * rules.sources.offline.dayShare), 250);
   for (const source of SOURCES) assert.ok(rules.sources[source].label, `${source} has a label for receipts`);
@@ -246,4 +253,43 @@ test("the Timesheet presents daily and bank spending as separate amounts", () =>
   assert.equal(banked.sentence, "Timesheet 750 / 750 today · 113 spent from bank (+37 banked)");
   const line = timesheetLineWords({ used: 863, allowance: 750, carried: 37, charged: 113, short: 0, source: "quarterly-review" });
   assert.match(line, /Quarterly Review coaching.*750 \/ 750 today · 113 spent from bank · 37 banked/);
+});
+
+// ---- The live rooms (owner, Dec 17: "STOP PENALIZING AUTO"; docs/design/auto-pacing-case-study.md, target B) ----------
+
+test("the live rules are data: a room a day per way to earn without you, the Ladder's shared, a watched reel free", () => {
+  assert.deepEqual(validateTimesheetRules(live), []);
+  assert.equal(live.carryDays, 0, "rooms reset each day");
+  const cap = (source) => timesheetStatus(readTimesheet(null), live, DAY, source).allowance;
+  assert.deepEqual(["ladder-auto", "auto-continue", "unwatched", "offline", "quarterly-review"].map(cap), [1350, 1350, 1850, 250, 750]);
+  assert.equal(live.sources["ladder-auto"].room, live.sources["auto-continue"].room, "the Ladder's auto-battle and auto-continue share one room");
+  assert.equal(live.sources["ladder-watched"].free, true);
+  for (const id of Object.keys(live.sources)) assert.ok(live.sources[id].label, `${id} has a label for receipts`);
+  assert.ok(validateTimesheetRules({ ...live, sources: { a: { label: "a", room: "x", dayMerit: 1 }, b: { label: "b", room: "x", dayMerit: 2 } } }).length, "a room has one cap");
+  assert.ok(validateTimesheetRules({ ...live, sources: { a: { label: "a", dayMerit: 1, dayShare: 0.5 } } }).length, "dayMerit or dayShare, not both");
+});
+
+test("the Ladder's room is shared: auto-battles and auto-continue together pay at most 1,350 a day", () => {
+  let sheet = readTimesheet(null);
+  const first = chargeTimesheet(sheet, live, { day: DAY, source: "ladder-auto", merit: 1000 });
+  const second = chargeTimesheet(first.sheet, live, { day: DAY, source: "auto-continue", merit: 1000 });
+  assert.deepEqual([first.paid, second.paid], [1000, 350]);
+  const mat = chargeTimesheet(second.sheet, live, { day: DAY, source: "unwatched", merit: 5000 });
+  assert.equal(mat.paid, 1850, "the mat's room is its own");
+  sheet = mat.sheet;
+  assert.equal(chargeTimesheet(sheet, live, { day: addDays(DAY, 1), source: "ladder-auto", merit: 5000 }).paid, 1350, "a new day opens every room again");
+  assert.equal(timesheetStatus(sheet, live, addDays(DAY, 5)).carried, 0, "nothing banks");
+});
+
+test("a Ladder reel watched to its end is never charged and counts in full; skipped, it draws on the Ladder's room", () => {
+  const watched = liveEconomy.applyMatchResult(fresh(), ladderBout("watched", DAY, { timesheet: { source: "ladder-watched" } }));
+  assert.ok(watched.payroll.merit > 0);
+  assert.ok(!watched.payroll.lines.some((line) => line.id === "timesheet"), "no Timesheet line");
+  assert.equal(watched.payroll.counted, watched.payroll.merit, "all of it counts toward the level");
+  assert.equal(watched.state.timesheet?.used ?? 0, 0);
+  const skipped = liveEconomy.applyMatchResult(fresh(), ladderBout("skipped"));
+  const line = skipped.payroll.lines.find((entry) => entry.id === "timesheet");
+  assert.deepEqual([line.source, line.allowance], ["ladder-auto", 1350], "the receipt shows the Ladder's room");
+  assert.equal(skipped.payroll.merit, watched.payroll.merit, "the same pay");
+  assert.ok(skipped.payroll.counted < skipped.payroll.merit, "counted at the Ladder's unwatched weight");
 });

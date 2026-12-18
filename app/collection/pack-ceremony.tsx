@@ -34,7 +34,7 @@ import "./foil.css";
 import "./pack-ceremony.css";
 import { useShellHold } from "../shell/shell-busy-hooks";
 import { LAYER, TopLayer } from "../shell/top-layer";
-import { eyebrowFor, PackCardRow, PackCeremonyFooter, slotsFor, useCeremonyModal, type Phase, type Slot } from "./pack-ceremony-parts";
+import { closeLabel, eyebrowFor, PackCardRow, PackCeremonyFooter, slotsFor, useCeremonyModal, type Phase, type Slot } from "./pack-ceremony-parts";
 
 const PackCardDossier = lazyWithRetry(() => import("./pack-card-dossier"));
 
@@ -44,7 +44,7 @@ type PackCeremonyProps = {
   /** Changes for every pack so the bag and the deal replay. */
   packNumber: number;
   remaining: number;
-  /** "career": a real pack, already filed. "preview": a free pack, nothing saved. "loan": cards for one bout only. */
+  /** "career": a real pack, already in the collection. "preview": a free pack, nothing saved. "loan": cards for one bout only. */
   mode: "career" | "preview" | "loan";
   /** Booster Tickets left after this pack (career only). */
   tickets?: number;
@@ -157,13 +157,13 @@ type CeremonyWordsInput = {
 function ceremonyWords({ phase, slots, flipped, faceDown, career, daily, loan, sourceName, progress, completion }: CeremonyWordsInput) {
   const summaryLine = loan ? "Shuffled into your deck for this bout. Gone when it ends."
     : daily ? "Yours to keep. It is in your collection now."
-      : `${slots.length} filed${progress ? ` · ${sourceName} ${progress.owned} / ${progress.total}` : ""}`;
+      : `${slots.length} collected${progress ? ` · ${sourceName} ${progress.owned} / ${progress.total}` : ""}`;
   const turnedNames = slots.filter((_, index) => flipped.has(index)).map((slot) => `${slot.card.name}${slot.foil ? " (foil)" : ""}`);
-  const announcement = phase === "sealed" ? `${sourceName}: a sealed pack. Tear it open to deal the cards face down.`
+  const announcement = phase === "sealed" ? `${sourceName}: a sealed pack. Tear it open to deal the cards face down.${career && !daily ? " Its cards are already in your collection." : ""}`
     : phase === "dealt" ? (turnedNames.length ? `${turnedNames.join(", ")}.` : `${plural(slots.length, "card")} face down.${slots.some((slot) => slot.teaser) ? " Something good is in there." : ""}`)
       : `${summaryLine}.${completion ? ` ${completionAnnouncement(completion.seriesName, completion.rewards)}` : ""}`;
   const allUp = phase !== "sealed" && faceDown === 0;
-  const footNote = phase === "summary" ? summaryLine : phase === "dealt" ? (allUp ? "" : `${faceDown} face down · tap a card or press Enter`) : career && !daily ? "Already filed: leaving early loses nothing" : "";
+  const footNote = phase === "summary" ? summaryLine : phase === "dealt" ? (allUp ? "" : `${faceDown} face down · tap a card or press Enter`) : "";
   return { announcement, footNote, allUp };
 }
 
@@ -180,7 +180,7 @@ function CeremonyStage({ phase, source, slots, daily, reduced, packNumber, showN
   return <div className={`pack-ceremony-stage${shown ? " has-spotlight" : ""}`} key={packNumber}>
     {phase === "sealed" && <button type="button" className="pack-bag-button" onClick={onTear} aria-label={`Tear open ${source.name}`}>
       <PaperBag name={source.name} note={daily ? "Today's special issue" : `${slots.length} ${slots.length === 1 ? "card" : "cards"} inside`} size="lg" look={source.look} />
-      <span className="pack-sealed-hint">Tap to tear it open</span>
+      <span className="pack-sealed-hint">Tap the bag to tear it open</span>
     </button>}
     {phase !== "sealed" && <>
       {!reduced && <div className="pack-burst" aria-hidden="true" />}
@@ -316,7 +316,7 @@ export function PackCeremony({ source, cards, packNumber, remaining, mode, ticke
     ? `Read ${slot.card.name}.${career && !daily ? " New." : ""}${slot.foil ? " Foil." : ""}`
     : `Card ${index + 1} of ${slots.length}, face down${slot.teaser ? ", something good" : ""}. Flip it.`;
   const { announcement, footNote, allUp } = ceremonyWords({ phase, slots, flipped, faceDown: faceDown.length, career, daily, loan, sourceName: source.name, progress, completion });
-  const eyebrow = eyebrowFor({ mode, daily, packNumber });
+  const eyebrow = eyebrowFor({ mode, daily, packNumber, series: career && progress ? { name: source.name, ...progress } : undefined });
 
   return <TopLayer rank={LAYER.sheet}><div className="pack-ceremony-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onDone()}>
     <div ref={dialogRef} className={`pack-ceremony is-${phase}${daily ? " pack-ceremony--daily" : ""}${reduced ? " is-still" : ""}`} role="dialog" aria-modal="true" aria-labelledby="pack-ceremony-title" aria-describedby="pack-ceremony-reveal">
@@ -324,11 +324,12 @@ export function PackCeremony({ source, cards, packNumber, remaining, mode, ticke
         <span className="eyebrow">{eyebrow}</span>
         <h2 id="pack-ceremony-title">{source.name}</h2>
         {phase === "sealed" && <p>{source.tagline}</p>}
+        {phase !== "summary" && <button type="button" className="pack-ceremony-close" onClick={onDone} aria-label={closeLabel(mode, daily)}><span aria-hidden="true">×</span></button>}
       </header>
       <CeremonyStage phase={phase} source={source} slots={slots} daily={daily} reduced={reduced} packNumber={packNumber} showNew={career && !daily} allUp={allUp}
         completion={completion} turns={turns} face={face} cardLabel={cardLabel} tapCard={tapCard} onTear={flow.tear} />
       <p className="sr-only" id="pack-ceremony-reveal" aria-live="polite">{announcement}</p>
-      <PackCeremonyFooter phase={phase} footNote={footNote} ticketsLeft={career && !daily ? tickets : null} faceDown={faceDown.length} canKeepGoing={canKeepGoing} loan={loan} onRevealAll={turns.revealAll} onKeepGoing={onKeepGoing} onDone={onDone} />
+      <PackCeremonyFooter phase={phase} footNote={footNote} ticketsLeft={career && !daily ? tickets : null} faceDown={faceDown.length} canKeepGoing={canKeepGoing} loan={loan} onTear={flow.tear} onRevealAll={turns.revealAll} onKeepGoing={onKeepGoing} onDone={onDone} />
     </div>
     {phase === "summary" && completion && !reduced && <PaperConfetti key={packNumber} seed={packNumber + slots.length} count={110} delay={150} gold />}
     {reading !== null && slots[reading] && <CeremonyDossier slots={slots} reading={reading} flipped={flipped} cardKeyOf={cardKeyOf} still={reduced}

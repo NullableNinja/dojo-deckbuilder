@@ -115,7 +115,7 @@ export type Purchase = { id: string; item: string; kind: string; price: number; 
 /** Who played a match: its turns, those Auto played, and those Auto finished while nobody watched (Skip, away). */
 type TurnControl = { turns: number; autoTurns: number; unwatchedTurns?: number; watchedSpeeds?: Record<string, number> };
 /** Where unattended Merit came from (content/packs.json earnRules.timesheet.sources). */
-export type TimesheetSource = "ladder-auto" | "quarterly-review" | "auto-continue" | "offline" | "unwatched";
+export type TimesheetSource = "ladder-auto" | "ladder-watched" | "quarterly-review" | "auto-continue" | "offline" | "unwatched";
 /** Who earned a result: its player by hand, or (earned without them) the Timesheet source it is charged to. */
 export type ResultSource = "hand" | TimesheetSource;
 type TimesheetLedger = { day: string | null; used: number; carried: number; bySource: Partial<Record<TimesheetSource, number>> };
@@ -160,7 +160,7 @@ export type Payroll = {
  * without its player (auto-continue, a sparring report): all its Merit is charged to `source`, and `unpaid` ("Keep
  * going unpaid") files it for no Merit at all. A table with its own source (the Ladder's auto-battle) needs neither.
  */
-export type MatchReceipt = { matchId: string; mode: string; table: string; result: "win" | "loss"; rounds: number; difficulty?: string; promotions: number; opponents: number; bossStage?: string; day: string; at: string; played?: Record<string, number>; event?: string; chapter?: string; finishes?: boolean; finishedBefore?: number; assist?: string; control?: TurnControl; timesheet?: { source: TimesheetSource; unpaid?: boolean } };
+export type MatchReceipt = { matchId: string; mode: string; table: string; result: "win" | "loss"; rounds: number; difficulty?: string; promotions: number; opponents: number; bossStage?: string; day: string; at: string; played?: Record<string, number>; event?: string; chapter?: string; finishes?: boolean; finishedBefore?: number; assist?: string; control?: TurnControl; timesheet?: { source: TimesheetSource; unpaid?: boolean; speed?: number } };
 /** `retired`: a First Printing booster no longer opened (migration data), listed for the careers that completed it before the switch. */
 export type SeriesStatus = { id: string; name: string; edition: string; retired?: boolean; /** A retired booster's: the series it became. */ successor?: string; unlockLevel: number | null; unlocked: boolean; owned: number; total: number; complete: boolean; rewards: Reward[]; completionReward: Reward | null; foils: number; gilded: boolean; cardsPerPack: number; look: SeriesLook | null };
 /** A series' bag colours (content/editions/second-printing/series.json `look`): a printed object, the same in both themes. */
@@ -242,12 +242,12 @@ type Economy = {
   grantRewards(state: CareerState, grant: { receiptId: string; mode: string; rewards: Reward[]; at?: string | null }): { state: CareerState; payroll: Payroll };
   applyFieldTestRun(state: CareerState, run: FieldRunFiling & { day?: string | null; at?: string | null }): { state: CareerState; payroll: Payroll };
   /** The Timesheet on `day` ("YYYY-MM-DD"), or null without Timesheet rules. */
-  timesheet(state: CareerState, day: string | null): TimesheetStatus | null;
+  timesheet(state: CareerState, day: string | null, source?: TimesheetSource | null): TimesheetStatus | null;
   /** Every Merit a career has been paid: counted toward the level plus Merit only. */
   lifetimeMerit(state: CareerState | null): number;
   /** The share of a source's Merit that counts toward the Clearance Level. */
   clearanceWeight(source: string): number;
-  timesheetRules: { dailyMerit: number; carryDays: number; sources: Record<string, { label: string; dayShare?: number }> } | null;
+  timesheetRules: { dailyMerit: number; carryDays: number; sources: Record<string, { label: string; dayShare?: number; dayMerit?: number; room?: string; free?: boolean }> } | null;
   /** The Paid Time Off bank and its rules, or null without them. */
   paidTimeOff(state: CareerState): PaidTimeOffStatus | null;
   /** Bank whole hours away as Paid Time Off, up to the cap. */
@@ -265,7 +265,7 @@ type Economy = {
 };
 
 /** A finished Corporate Ladder run's commendation. `timesheetSource`: who played its auto bouts (default the one-tap auto-battle); `unpaid`: Keep going unpaid. */
-type FieldRunFiling = { runId: string; floorsCleared: number; passed: boolean; firstPassWithFighter?: boolean; foughtShare?: number; timesheetSource?: TimesheetSource; unpaid?: boolean };
+type FieldRunFiling = { runId: string; floorsCleared: number; passed: boolean; firstPassWithFighter?: boolean; foughtShare?: number; watchedShare?: number; timesheetSource?: TimesheetSource; unpaid?: boolean };
 
 // The economy reads no First Printing card but the shared fighters: the collectible cards are the Second Printing's
 // ("SP:" keys), its Boss Profiles come from the cards the browser deals, and the series, the migration's lists and the
@@ -707,8 +707,8 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
      * Timesheet source, and `unpaid`, "Keep going unpaid", files it for no Merit; one played by hand may draw Paid Time
      * Off) and the Merit split (what counts toward the Clearance Level and what is Merit only, credited by the economy).
      */
-    fileResult(receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource = "hand", { unpaid = false }: { unpaid?: boolean } = {}): Payroll {
-      return fileReceipt(source === "hand" ? receipt : { ...receipt, timesheet: { source, ...(unpaid ? { unpaid: true } : {}) } });
+    fileResult(receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource = "hand", { unpaid = false, speed = 1 }: { unpaid?: boolean; speed?: number } = {}): Payroll {
+      return fileReceipt(source === "hand" ? receipt : { ...receipt, timesheet: { source, ...(unpaid ? { unpaid: true } : {}), ...(speed > 1 ? { speed } : {}) } });
     },
     /** @deprecated The reward door is `fileResult`; this stays until lanes 16, 18 and 23 switch their callers. */
     recordMatch(receipt: Omit<MatchReceipt, "day" | "at">): Payroll {
@@ -718,10 +718,10 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
     recordFieldTestRun(run: FieldRunFiling): Payroll {
       return filePaid((state, day, at) => economy.applyFieldTestRun(state, { ...run, day, at }));
     },
-    /** Today's Timesheet (the brass meter), or null without a career. */
-    timesheet(): TimesheetStatus | null {
+    /** Today's Timesheet (the brass meter), for one source's room when `source` is given, or null without a career. */
+    timesheet(source: TimesheetSource | null = null): TimesheetStatus | null {
       const current = get();
-      return current.state ? economy.timesheet(current.state, filedDay(current.state, now())) : null;
+      return current.state ? economy.timesheet(current.state, filedDay(current.state, now()), source) : null;
     },
     /** The Paid Time Off bank, or null without a career. */
     paidTimeOff(): PaidTimeOffStatus | null {

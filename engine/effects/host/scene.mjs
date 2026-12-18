@@ -19,6 +19,7 @@ function sceneEvents(game) {
       const scene = game.scene();
       scene.counts[key] = (scene.counts[key] ?? 0) + amount;
       game.emitSceneEvent("scene-count", { key, count: scene.counts[key], threshold });
+      // Only a request: the Location is replaced after the triggering effect finishes (rules glossary: Scene Change).
       if (scene.counts[key] >= threshold) game.requestSceneChange();
     },
     requestSceneChange: (run) => { if (game.isCurrentScene(run)) game.requestSceneChange(); },
@@ -34,6 +35,7 @@ function sceneEvents(game) {
     eventAttackIsCombo: (run) => Boolean(game.sp().comboAttacks?.[run.ctx.attackCard?.instanceId ?? run.ctx.attackCardId]),
     previousZoneAgainstTarget: (run) => game.sceneAttack(run.ctx.attackCard?.instanceId ?? run.ctx.attackCardId)?.previousZone ?? null,
     strikeArmorCoverage: (run, name) => game.sp().strikeMods[run.ctx.attackCard?.instanceId ?? run.ctx.attackCardId]?.coverage?.[name] ?? 0,
+    // Read through `_sp`: game.scene() would create the scene's state just to answer a question.
     blockedHereBefore: (defenseId) => (game._sp?.scene?.blockedDefenses ?? []).includes(defenseId),
     /** The follow-up waits until the enclosing action (an Attack, a Combo's whole payoff) is over. */
     afterEnclosingAction: (run, ops) => {
@@ -81,6 +83,7 @@ function sceneBets(game) {
     /** "Mark your active fighter": its next played Defense gains Guard (a new mark replaces the old one). */
     markNextDefenseGuard: (run, guard) => {
       if (!game.isCurrentScene(run)) return false;
+      // The mark names the active fighter: after a Tag, another fighter's Defense leaves it in place (game.mjs).
       (game.scene().defenseMarks ??= {})[run.actorId] = { guard, fighter: seat(run.actorId).activeIndex ?? 0 };
       game.emitSceneEvent("scene-defense-mark", { player: run.actorId, guard });
       return true;
@@ -133,6 +136,7 @@ function sceneMarkers(game) {
     advanceSceneCycle: (run, key, cycle) => {
       if (!game.isCurrentScene(run)) return;
       const state = game.scene().state ??= {};
+      // An unset value (indexOf gives -1) starts the cycle at its first entry.
       state[key] = cycle[(cycle.indexOf(state[key]) + 1) % cycle.length];
       game.emitSceneEvent("scene-state", { key, value: state[key] });
     },

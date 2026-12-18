@@ -7,7 +7,7 @@ type TurnControl = NonNullable<MatchReceipt["control"]>;
 import { judgeClause } from "../../engine/scoring.mjs";
 import { boardDay, contractById, fileCompletion, fullBoardDone, IN_TRAY_DAYS, isEpilogue, jobLossKey, readJobs, shiftDay, type Contract } from "./job-board.ts";
 import { bonusClauseOf } from "./job-bout.ts";
-import { BONUS_CLAUSE_PAY, bonusClauseReceipt, FULL_BOARD_BONUS, fullBoardReceipt, PUNCH_PRIZE, punchCardReceipt, rewardsOf, type Grant } from "./job-pay.ts";
+import { BONUS_CLAUSE_BY_HAND_ONLY, BONUS_CLAUSE_PAY, bonusClauseReceipt, FULL_BOARD_BONUS, fullBoardReceipt, PUNCH_PRIZE, punchCardReceipt, rewardsOf, type Grant } from "./job-pay.ts";
 import { backUpJobProgress, jobsForClient, readRawJobProgress, tallyJobs, TRUST_JOBS, unpaidDispatches, writeJobProgress } from "./job-progress.ts";
 
 /**
@@ -15,22 +15,25 @@ import { backUpJobProgress, jobsForClient, readRawJobProgress, tallyJobs, TRUST_
  * took the contract.
  */
 export type BoutRecord = { seat: number; events: unknown[]; winner: number | null; rounds: number; players: { id: number; hp: number }[] };
-/** The bout's bonus clause: what it asked, whether this bout met it, and its pay (null unless met on the bout that paid the fee, played by hand). */
+/** The bout's bonus clause: what it asked, whether this bout met it, and its pay (null unless met on the bout that paid the fee; by hand only under `byHandOnly`). */
 export type BonusFiling = { label: string; met: boolean; pay: Payroll | null; byHand: boolean };
 /** `fullBoard`: the bonus, when this win cleared its day's three; `clearedBoard`: it did (whether or not a bonus is set). */
 export type Settled = { payroll: Payroll | null; punch: Payroll | null; fullBoard: Payroll | null; clearedBoard: boolean; punches: number; filledCard: number; trustedNow: boolean; bonus: BonusFiling | null; losses?: number };
 export const unsettled = (): Settled => ({ payroll: null, punch: null, fullBoard: null, clearedBoard: false, punches: 0, filledCard: 0, trustedNow: false, bonus: null });
 
+/** Whether a met clause pays: only with the fee, and only by hand when the rule says `byHandOnly`. */
+export const clausePays = ({ met, feePaid, byHand, byHandOnly }: { met: boolean; feePaid: boolean; byHand: boolean; byHandOnly: boolean }) => met && feePaid && (byHand || !byHandOnly);
+
 /**
  * Judge the contract's bonus clause over the bout. It pays (content/packs.json earnRules.ideas `job-board-bonus-clause`,
- * once per contract per posted day) only with the fee, so a rematch never earns it, and only when the player fought the
- * bout themselves: Auto's wins earn the fee at its own share, never the bonus.
+ * once per contract per posted day) only with the fee, so a rematch never earns it. With the rule's `byHandOnly`, only a
+ * bout the player fought themselves earns it.
  */
 function judgeBonus(day: string, contract: Contract, record: BoutRecord | undefined, feePaid: boolean, byHand: boolean): BonusFiling | null {
   const clause = bonusClauseOf(contract);
   if (!clause || !record) return null;
   const met = judgeClause(clause, record, record.seat).passed;
-  const pay = met && feePaid && byHand ? payGrant(bonusClauseReceipt(day, contract.id), BONUS_CLAUSE_PAY) : null;
+  const pay = clausePays({ met, feePaid, byHand, byHandOnly: BONUS_CLAUSE_BY_HAND_ONLY }) ? payGrant(bonusClauseReceipt(day, contract.id), BONUS_CLAUSE_PAY) : null;
   return { label: clause.label, met, pay, byHand };
 }
 

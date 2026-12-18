@@ -45,7 +45,7 @@ export function RivalryNotice({ day: fixedDay }: { day?: number }) {
       <i className="bulletin-pin" aria-hidden="true" />
       <span className="bulletin-kicker">Join · Department Rivalry</span>
       <h3 id="rivalry-title">{rival.sides[0]} vs {rival.sides[1]}</h3>
-      <p>Your choice is locked for this two-week season. The last day is {closes} (UTC). Up to {DAILY_CAP} credited K.O.s count each UTC day; a match Auto played counts {AUTO_WEIGHT === 0.5 ? "half" : `×${AUTO_WEIGHT}`}. The winning side earns an ID-card stamp.</p>
+      <p>Your choice is locked for this two-week season. The last day is {closes} (UTC). Up to {DAILY_CAP} credited K.O.s count each UTC day{AUTO_WEIGHT < 1 && `; a match Auto played counts ${AUTO_WEIGHT === 0.5 ? "half" : `×${AUTO_WEIGHT}`}`}. The winning side earns an ID-card stamp.</p>
       <form className="rivalry-join" onSubmit={(event) => {
         event.preventDefault();
         if (!pending) return;

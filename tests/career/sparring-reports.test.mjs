@@ -27,7 +27,7 @@ const fresh = () => economy.newCareer({ profileId: "sparring", createdAt: "2026-
 const DAY = "2026-12-11";
 const NOW = Date.UTC(2026, 11, 11, 9);
 const ROSTER = clashData().cards.filter((card) => card.cardType === "Character").map((card) => card.catalogId);
-const OFFLINE_SHARE = Math.floor(packs.earnRules.timesheet.dailyMerit * packs.earnRules.timesheet.sources.offline.dayShare);
+const OFFLINE_SHARE = packs.earnRules.timesheet.sources.offline.dayMerit;
 const sheetOf = (count, id = "p:1") => ({ id, fighterId: ROSTER[3], style: "balanced", edition: "first-printing", count });
 const specsOf = (sheet) => sheetReports(sheet, ROSTER).map((report) => ({ ...report, difficulty: "certified" }));
 const wins = (count) => Array.from({ length: count }, () => ({ won: true }));
@@ -117,8 +117,11 @@ test("offline pay never passes its Timesheet share: 24 wins pay 250, a second sh
 });
 
 test("offline pay is also bounded by what is left on the Timesheet when other unattended play used it", () => {
+  // Today's rooms (packs.json) never add up to more than the day, so the shared bound is shown on a one-allowance sheet.
+  const shared = { dailyMerit: 750, carryDays: 0, sources: { ...packs.earnRules.timesheet.sources, "ladder-auto": { label: "Ladder auto-battle" }, offline: { label: "Sparring reports", dayMerit: 250 } } };
+  const economy = loadEconomy({ packs: { ...packs, earnRules: { ...packs.earnRules, timesheet: shared } }, stamps: null });
   let state = fresh();
-  for (let index = 0; index < 20; index += 1) {
+  for (let index = 0; index < 200; index += 1) {
     state = economy.applyMatchResult(state, { matchId: `ladder:${index}`, mode: "quick-duel", table: "auto-battle", result: "win", rounds: 6, difficulty: "certified", promotions: 0, opponents: 1, day: DAY, at: `${DAY}T10:00:00Z` }).state;
   }
   assert.equal(economy.timesheet(state, DAY).available, 0);
