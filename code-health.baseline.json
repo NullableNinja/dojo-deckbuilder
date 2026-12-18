@@ -156,7 +156,7 @@
     "app/story/story-store.ts": {"silentCatches":4},
     "app/today/job-board-page.tsx": {"longFunctions":["ContractRow@106:72","JobBoardPage@221:105"],"silentCatches":1},
     "app/today/job-settle.ts": {"meritGrants":2},
-    "app/today/quarterly-review-panel.tsx": {"longFunctions":["QuarterlyReview@115:79","useReviewAttempt@196:88"],"silentCatches":1,"meritGrants":1},
+    "app/today/quarterly-review-panel.tsx": {"longFunctions":["QuarterlyReview@123:79","useReviewAttempt@204:88"],"silentCatches":1,"meritGrants":1},
     "app/today/today-night-shift.tsx": {"silentCatches":1},
     "engine/bosses/boss-game.mjs": {"longFunctions":["withBossSeat@224:253"]},
     "engine/bosses/boss-seat.mjs": {"longFunctions":["withBossSeat@43:391"]},
