@@ -130,7 +130,7 @@ export function SagaStage({ env, state, sceneId, still, fast, title, checkpoint,
         })}
       </div>
       {cast.length > 0 && <details className="saga-stage-cast-list"><summary>Cast</summary><ul>{cast.map((member) => <li key={member.id}>{sagaNames.fighter(member.id)}</li>)}</ul></details>}
-      {crossed.length > 0 && <aside className="saga-margin-note" aria-label="Crossed Paths">{crossed.map((path) => <p key={`${path.event}-${path.arcNumber}`}>You saw this from {sagaNames.fighter(path.lead)}'s side in Arc {path.arcNumber}, ch {path.chapterNumber}: “{path.chapterTitle}”.</p>)}</aside>}
+      {crossed.length > 0 && <aside className="saga-margin-note" aria-label="Crossed Paths">{crossed.map((path) => <p key={`${path.event}-${path.arcNumber}`}>Seen from {sagaNames.fighter(path.lead)}'s side: “{path.chapterTitle}”, {path.place}.</p>)}</aside>}
       {beat && <div className={`saga-beat${accent ? " is-accent" : ""}`} key={`${sceneAt}-${beatAt}`} aria-live="polite">
         {beat.choice ? <div className="saga-stage-choice" role="group" aria-label={beat.choice.prompt || "Choose"}>
           {beat.choice.prompt && <p className="saga-stage-prompt">{beat.choice.prompt}</p>}
