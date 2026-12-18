@@ -90,19 +90,23 @@ function phaseErrors(phase, index, encounter, named, context) {
 }
 
 /**
- * A wind-up lands at the start of the next Boss Turn, beside that turn's own strikes, and holds its card until then.
- * So the turn after it may post at most one strike (two strikes in all, as every turn), and none naming the held card:
- * the runtime could not reserve it and would quietly drop the step (stack review P5).
+ * A wind-up lands at the start of the next Boss Turn of its phase, beside that turn's own strikes, and holds its card
+ * until then (a new phase calls it off). So the turn after it may post at most one strike (two strikes in all, as every
+ * turn), and no strike from the wind-up on (the rest of its turn, then the next) may name the held card: the runtime
+ * could not reserve it and would quietly drop the step (stack review P5). A one-turn script wraps onto the wind-up
+ * itself; that step is the wind-up, not a second strike.
  */
 function windupTurnErrors(phase, label) {
   return phase.turns.flatMap((turn, at) => {
-    const windup = Array.isArray(turn) ? turn.find((step) => step?.verb === "strike" && step.notice) : null;
-    if (!windup) return [];
+    const steps = Array.isArray(turn) ? turn : [];
+    const windupAt = steps.findIndex((step) => step?.verb === "strike" && step.notice);
+    if (windupAt < 0) return [];
+    const windup = steps[windupAt];
     const nextAt = (at + 1) % phase.turns.length;
-    const strikes = (phase.turns[nextAt] ?? []).filter((step) => step?.verb === "strike");
-    const errors = [];
-    if (strikes.length > 1) errors.push(`${label}.turns[${nextAt}]: the turn after a wind-up posts at most one strike (it posts ${strikes.length})`);
-    if (windup.card && strikes.some((step) => step.card === windup.card)) errors.push(`${label}.turns[${nextAt}]: names ${windup.card}, the card the wind-up holds`);
+    const later = steps.slice(windupAt + 1).filter((step) => step?.verb === "strike").map((step) => ({ step, where: `${label}.turns[${at}]` }));
+    const next = (phase.turns[nextAt] ?? []).filter((step) => step?.verb === "strike" && step !== windup).map((step) => ({ step, where: `${label}.turns[${nextAt}]` }));
+    const errors = next.length > 1 ? [`${label}.turns[${nextAt}]: the turn after a wind-up posts at most one strike beside its landing (it posts ${next.length})`] : [];
+    for (const { step, where } of [...later, ...next]) if (windup.card && step.card === windup.card) errors.push(`${where}: a strike names ${windup.card}, which the wind-up holds until it lands; name another card`);
     return errors;
   });
 }

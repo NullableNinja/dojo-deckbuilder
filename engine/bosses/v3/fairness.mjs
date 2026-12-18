@@ -5,8 +5,9 @@
  *      wind-up landing from the turn before) on one fighter, each with the strongest Attack it can still reserve from
  *      the encounter's own Arsenal (a strike with nothing left to reserve never lands), that card's riders as if they
  *      apply (strikeRiders), the Profile's ATK, the phase's bonus, the step's Power and, on the first strike, every
- *      deadline's due Power, against the lowest printed DEF and the fighters' starting HP; a Hit's Crumpled and Wet
- *      Floor carry to the turn's later strikes.
+ *      deadline's due Power, against the lowest printed DEF and the fighters' starting HP; a Hit's Wet Floor carries to
+ *      the turn's later strikes, and its Crumpled to the next strike that gets past DEF (which spends it). A wind-up
+ *      never carries into a new phase: the phase change calls it off.
  *   2. A high-pressure turn (worst case at least HIGH_PRESSURE of that HP) has a timely answer: every plan is announced
  *      a whole round ahead, and each strike zone can be Blocked by a starter Defense, or the wind-up can be interrupted
  *      for at most MAX_FAIR_INTERRUPT damage.
@@ -57,10 +58,11 @@ const zoneOf = (table, encounter, step) => step.zone ?? table.profiles.get(step.
 /**
  * The strikes that land in each turn of a phase, as the runtime plays them (engine/bosses/v3/verbs.mjs): a pending
  * wind-up lands first; a wind-up step becomes the pending one only when none is pending, otherwise it strikes at once.
- * The phase's script is walked twice from the wind-up carried in (`pending`), so every turn is seen both with and
- * without a landing. Returns { turns: [[case, ...], ...], pending } (each case a list of strikes; the wind-up carried out).
+ * The phase's script is walked twice, so every turn is seen both with and without a landing (a phase starts with
+ * none: a new phase calls off a pending wind-up). Returns { turns: [[case, ...], ...] }, each case a list of strikes.
  */
-function landingStrikes(phase, pending = null) {
+function landingStrikes(phase) {
+  let pending = null;
   const turns = phase.turns.map(() => []);
   for (let pass = 0; pass < 2; pass += 1) phase.turns.forEach((steps, at) => {
     const lands = pending ? [pending] : [];
@@ -73,11 +75,11 @@ function landingStrikes(phase, pending = null) {
     // A wind-up announced this turn holds its card through it; a planned status lands on the fighter before the strikes.
     turns[at].push({ strikes: lands, holds: next, statuses: steps.filter((entry) => entry.verb === "status" && entry.target !== "boss") });
   });
-  return { turns, pending };
+  return { turns };
 }
 
 /** One turn's strikes on one fighter, in order, each with the card the Arsenal can still reserve (a strike with none
- * left never lands); a Hit's Crumpled and Wet Floor carry to the strikes after it. */
+ * left never lands); a Hit's Wet Floor holds for the turn, its Crumpled until a strike gets past DEF. */
 function turnDamage(table, encounter, { atk, duePower }, phase, { strikes, holds, statuses }) {
   const free = arsenalAttacks(table, encounter);
   if (holds) free.splice(free.indexOf(reserveWorst(table, free, holds)), 1);
@@ -90,7 +92,9 @@ function turnDamage(table, encounter, { atk, duePower }, phase, { strikes, holds
     free.splice(free.indexOf(card), 1);
     const riders = strikeRiders(table, card.catalogId);
     const power = attackPower(card) + riders.power + atk + (phase.attackBonus ?? 0) + (step.power ?? 0) + (landed.length ? 0 : duePower);
-    damage += Math.max(0, power - Math.max(0, table.lowestDef - (wetFloor ? 1 : 0))) + crumpled;
+    // As status-service.mjs strikeDamage: Crumpled adds only to a strike that gets past DEF, and that Hit spends it.
+    const base = Math.max(0, power - Math.max(0, table.lowestDef - (wetFloor ? 1 : 0)));
+    if (base > 0) { damage += base + crumpled; crumpled = 0; }
     crumpled += riders.crumpled; wetFloor ||= riders.wetFloor;
     landed.push(step);
   }
@@ -109,11 +113,11 @@ function turnWorstCase(table, encounter, facts, phase, landing, turn) {
 /** Every turn of an encounter, worst case first. */
 export function encounterWorstCasesV3(table, encounter) {
   const atk = number(table.profiles.get(encounter.profile)?.stats?.ATK);
-  let duePower = 0; let pending = null;
+  let duePower = 0;
   const turns = encounter.phases.flatMap((phase) => {
     for (const step of phase.start ?? []) if (step.verb === "deadline") duePower += step.due.nextStrikePower;
-    const landing = landingStrikes(phase, pending);
-    pending = landing.pending;
+    // A new phase calls off a wind-up that has not landed (boss-v3-game.mjs announce), so none carries in.
+    const landing = landingStrikes(phase);
     return landing.turns.map((cases, turn) => cases.map((strikes) => turnWorstCase(table, encounter, { atk, duePower }, phase, strikes, turn)).reduce((worst, next) => (next.damage > worst.damage ? next : worst)));
   });
   return turns.sort((left, right) => right.damage - left.damage);

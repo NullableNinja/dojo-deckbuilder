@@ -129,17 +129,21 @@ export class SecondPrintingBossV3Game extends SecondPrintingBossGame {
 
   v3Facts() { return { hp: this.boss.hp, maxHp: this.boss.maxHp, round: this.round, brokenParts: this.v3.brokenParts, firedDeadlines: this.v3.firedDeadlines }; }
 
-  /** An announcement boundary: the phase the facts call for, then the next Boss Turn's plan (a wind-up lands first). */
+  /** An announcement boundary: the phase the facts call for, then the next Boss Turn's plan (a wind-up lands first).
+   * A new phase calls off a wind-up that has not landed: its landing stays on the memo as called off, so the player
+   * sees it drop, and the new phase's opening turn is never stacked on top of the old phase's big hit. */
   announce() {
     const v3 = this.v3;
     const next = phaseIndexFor(this.v3Encounter(), this.v3Facts(), v3.phase);
-    if (next > v3.phase) this.enterV3Phase(next);
+    const newPhase = next > v3.phase;
+    if (newPhase) this.enterV3Phase(next);
     const planned = [];
     if (v3.windup && !v3.windup.landing) {
       // The landing keeps the wind-up's target spec and answer, so the strike posted a turn early is the one that lands
       // (Codex #87, tests/engine/boss-v3.test.mjs).
       const { card, bonus, target, answerable } = v3.windup.entry;
       planned.push(v3.windup.landing = strikeEntry(this, card, { bonus, target, answerable, windup: true }, planned));
+      if (newPhase) this.cancelWindup("new-phase");
     }
     for (const step of turnScript(this.v3Phase(), v3.turns)) {
       const entry = VERBS[step.verb].plan(this, step, planned);

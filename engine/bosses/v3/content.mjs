@@ -41,11 +41,16 @@ export function v3ContentProblems(data) {
   return problems;
 }
 
-/** One encounter per agenda pool item (the opener, then that item at the first threshold), so every item any week can
- * draw is checked, not only the items one seed happens to deal. */
+/** One encounter per agenda pool item (the opener, then that item at the first threshold), and one per item drawn
+ * right after an item that winds up, so every item and every hand-over any week can deal is checked, not only the items
+ * one seed happens to draw. */
 function agendaItemEncounters() {
   const week = agendaEncounter(0);
-  return V3_AGENDA.pool.map((item) => ({ ...week, id: `regional-manager-${item.id}`, phases: [week.phases[0], { ...structuredClone(item), trigger: { hpFractionAtMost: V3_AGENDA.triggers[0] } }] }));
+  const at = (item, slot) => ({ ...structuredClone(item), trigger: { hpFractionAtMost: V3_AGENDA.triggers[slot] } });
+  const windsUp = (item) => item.turns.flat().some((step) => step.notice);
+  const singles = V3_AGENDA.pool.map((item) => ({ ...week, id: `regional-manager-${item.id}`, phases: [week.phases[0], at(item, 0)] }));
+  const handOvers = V3_AGENDA.pool.filter(windsUp).flatMap((first) => V3_AGENDA.pool.filter((item) => item !== first).map((item) => ({ ...week, id: `regional-manager-${first.id}-then-${item.id}`, phases: [week.phases[0], at(first, 0), at(item, 1)] })));
+  return [...singles, ...handOvers];
 }
 
 function rosterProblems() {

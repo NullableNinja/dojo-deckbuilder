@@ -211,6 +211,10 @@ printed ATK / DEF / Speed. HP is solo / co-op starting points; the sims set the 
 | Final Boss | 3 | 75 / 105 | 3 | 1, then 2 in phase 3 |
 | Regional Manager | 4 | 250 / 250 | 5 (agenda) | 1, 2 in Restructuring |
 
+*Superseded (stack review P5/P7):* the "Strikes a turn" column is the step 1 plan. As built, every Boss posts two
+strikes a turn, or one beside a landing wind-up, and a new phase calls off a wind-up that has not landed (it shows as
+called off on the memo). `content/bosses/v3/encounters.json` and the roster summaries are the current numbers.
+
 Leaving the rotation: **Lord Leasehold (006), Madam Misdemeanor (007), The Backlog Registrar (012), Deputy Return Address
 (013), The Cabinet's Acting Lock (014).** Their rules depend on hidden or long-past choices (Equipment counts, Focus
 spent, repeated zones) that can't be posted a turn ahead. Their cards stay in the catalog; V3 never deals them. The
@@ -312,8 +316,8 @@ order, from the other six. A new item starts at 80%, 60%, 40% and 20% HP.
 | Budget Cuts | Deadline "Cost Review": 2 turns, repeats, due +2; postponed by 8 (once each). | Delay it. |
 | Synergy Session | Wind-up All-Hands Slam (notice 2, interrupt 8). | Interrupt or Block. |
 | Open-Plan Office | Armor part "Cubicle Wall", 15 HP (core strikes lose 2). | Break the wall. |
-| Mandatory Fun | Downsizing Sweep with Crumpled on Hit. | Block the sweep. |
-| Restructuring | Two strikes a turn. | Block both. |
+| Mandatory Fun | Crumpled 1 on the team, then one strike; then two strikes. | Block the strike that follows the Crumpled. |
+| Restructuring | Two strikes, both aimed at the fighter with the most HP. | Block both with the healthiest fighter. |
 | Hostile Takeover | Guard every turn, alternating zones. | Break the Guards. |
 
 *As built (step 5b):* behind the `live` switch, in the Second Printing, `app/today/quarterly-raid.ts` deals the week's
@@ -983,6 +987,9 @@ one paragraph, and their program becomes a single descriptive host procedure:
 ```json
 [{"trigger":"passive","action":"conditional","target":"self","options":{"procedure":"bossV3Encounter","automatic":true,"descriptiveOnly":true}}]
 ```
+
+*Superseded (stack review P7):* the rules text below is the step 1 draft. The current text is each entry's `summary`
+in `content/bosses/v3/roster.json`, which a test keeps in step with its encounter.
 
 | ID | Revision 3 rules text |
 |---|---|

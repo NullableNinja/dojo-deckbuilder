@@ -217,7 +217,7 @@ test("P5: fairness reads each strike's riders from its program and counts only t
 });
 
 // ---------- Stack review P7: what the player reads matches what the encounter deals ----------
-test("P7: every roster summary states its encounter's numbers: Composure, part HP, deadline Power and delay, wind-up names, two strikes", () => {
+test("P7: every roster summary states its encounter's numbers: Composure, part HP and reduction, deadline Power and delay, phase triggers, wind-up names and pace, two strikes", () => {
   for (const entry of V3_ROSTER) {
     const encounter = V3_ENCOUNTERS.find((candidate) => candidate.id === entry.encounter);
     const said = entry.summary;
@@ -233,8 +233,20 @@ test("P7: every roster summary states its encounter's numbers: Composure, part H
     const twoStrikes = encounter.phases.some((phase) => phase.turns.some((turn) => turn.filter((step) => step.verb === "strike").length === 2));
     if (twoStrikes) assert.match(said, /[Tt]wo strikes/, `${entry.encounter}: posts two strikes a turn`);
     assert.doesNotMatch(said, /one strike a turn|strikes twice/, `${entry.encounter}: stale strike count`);
+    for (const part of standing.filter((step) => step.verb === "armorPart")) assert.ok(said.includes(`takes ${part.reduction} off`), `${entry.encounter}: ${part.id} takes ${part.reduction} off`);
+    for (const phase of encounter.phases.slice(1)) for (const branch of phase.trigger.anyOf ?? [phase.trigger]) assert.ok(TRIGGER_WORDS.some(([key, words]) => branch[key] !== undefined && words(branch[key]).test(said)), `${entry.encounter} ${phase.id}: says when it starts (${JSON.stringify(branch)})`);
+    for (const phase of encounter.phases.filter((candidate) => candidate.trigger?.anyOf)) assert.match(said, /, or /, `${entry.encounter} ${phase.id}: either trigger starts it`);
+    for (const phase of encounter.phases.filter((candidate) => candidate.turns.flat().some((step) => step.notice))) assert.ok(said.includes(`every ${PACE[phase.turns.length]} turn`), `${entry.encounter} ${phase.id}: winds up every ${PACE[phase.turns.length]} turn`);
   }
 });
+
+const PACE = { 1: "", 2: "other", 3: "third", 4: "fourth" };
+/** How a summary says a phase trigger: "half HP" or "N%", "breaks"/"broken" for a part, "fires" for a deadline. */
+const TRIGGER_WORDS = [
+  ["hpFractionAtMost", (fraction) => (fraction === 0.5 ? /half HP/ : new RegExp(`${Math.round(fraction * 100)}%`))],
+  ["partBroken", () => /breaks|broken/],
+  ["deadlineFired", () => /fires/],
+];
 
 test("P5/P7: a status step's Crumpled counts toward the turn's worst case, and Mandatory Fun plays differently from Restructuring", () => {
   const table = fairnessTable(data);
@@ -244,4 +256,48 @@ test("P5/P7: a status step's Crumpled counts toward the turn's worst case, and M
   assert.equal(worst([[{ verb: "status", status: "Crumpled", stacks: 1, target: "player" }, strike("DDB-BAT-BBZ-003")]]), plain + 1);
   const verbs = (id) => V3_AGENDA.pool.find((item) => item.id === id).turns.flat().map((step) => step.verb).sort().join(",");
   assert.notEqual(verbs("mandatory-fun"), verbs("restructuring"));
+});
+
+test("F1: no Boss Turn of the roster or any agenda week posts more than two live strikes (a new phase calls off a pending wind-up)", () => {
+  const live = (event) => event.steps.filter((entry) => entry.verb === "strike" && !entry.cancelled).length;
+  const fights = [...V3_ENCOUNTERS.flatMap((encounter) => [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => [[encounter], seed])), ...WEEKS.map((week) => [[agendaEncounter(week)], week])];
+  for (const [encounters, seed] of fights) {
+    const { events } = fight(encounters, seed).run({ policy: baselinePolicy, maxSteps: 60000 });
+    const crowded = events.filter((event) => event.type === "boss-plan" && live(event) > 2);
+    assert.deepEqual(crowded.map((event) => `${event.encounter} phase ${event.phase} turn ${event.turn}`), [], `${encounters[0].id} seed ${seed}`);
+  }
+});
+
+test("F3: fairness spends Crumpled on the first strike past DEF, adds it only to a strike that gets through, and counts Wet Floor's DEF -1", () => {
+  const table = fairnessTable(data);
+  const cone = V3_ENCOUNTERS.find((encounter) => encounter.id === "cone-rival");
+  const worst = (turns, arsenal) => encounterWorstCasesV3(table, { ...turnsOf(cone, turns), arsenal })[0].damage;
+  const crumpled = { verb: "status", status: "Crumpled", stacks: 1, target: "player" };
+  const one = worst([[strike("DDB-BAT-BBZ-003")]], ["DDB-BAT-BBZ-003"]);
+  const two = worst([[strike("DDB-BAT-BBZ-003"), strike("DDB-BAT-BBZ-001")]], ["DDB-BAT-BBZ-003", "DDB-BAT-BBZ-001"]);
+  assert.equal(worst([[crumpled, strike("DDB-BAT-BBZ-003"), strike("DDB-BAT-BBZ-001")]], ["DDB-BAT-BBZ-003", "DDB-BAT-BBZ-001"]), two + 1, "status then two strikes: +1 once, spent by the first Hit");
+  const weak = strike("DDB-BAT-BBZ-003", { power: -20 });
+  assert.equal(worst([[crumpled, weak, strike("DDB-BAT-BBZ-001")]], ["DDB-BAT-BBZ-003", "DDB-BAT-BBZ-001"]), two - one + 1, "a strike stopped by DEF neither gains nor spends it");
+  const wet = { verb: "status", status: "Wet Floor", stacks: 1, target: "player" };
+  assert.equal(worst([[wet, strike("DDB-BAT-BBZ-003"), strike("DDB-BAT-BBZ-001")]], ["DDB-BAT-BBZ-003", "DDB-BAT-BBZ-001"]), two + 2, "Wet Floor: DEF -1 on each strike");
+});
+
+test("F4: every agenda item has a mechanic of its own (deadline, wind-up, part, status, target, Guard) that no other item shares, and none is the opener again", () => {
+  const mechanics = (item) => new Set([
+    ...(item.start ?? []).map((step) => step.verb),
+    ...item.turns.flat().flatMap((step) => [step.notice ? "windup" : null, step.target ? `target:${step.target}` : null, step.verb === "strike" ? null : step.verb]).filter(Boolean),
+  ]);
+  const plan = (item) => JSON.stringify([item.start ?? [], item.turns]);
+  for (const item of V3_AGENDA.pool) {
+    const own = [...mechanics(item)].filter((mechanic) => V3_AGENDA.pool.every((other) => other === item || !mechanics(other).has(mechanic)));
+    assert.ok(own.length, `${item.id} has a mechanic no other item has (it has ${[...mechanics(item)].join(", ") || "none"})`);
+    assert.notEqual(plan(item), plan(V3_AGENDA.opener), `${item.id} is not the opener again`);
+  }
+});
+
+test("F6: the held-card check covers the rest of the wind-up's turn, and a one-turn script wrapping onto its wind-up is fine", () => {
+  const archive = V3_ENCOUNTERS.find((encounter) => encounter.id === "archive-final-boss");
+  const windup = strike("DDB-BAT-BBZ-021", { notice: 2, interrupt: 8 });
+  assert.ok(validateEncounterV3(turnsOf(archive, [[windup, strike("DDB-BAT-BBZ-021")], [strike("DDB-BAT-BBZ-019")]]), { statusRules }).some((error) => /turns\[0\].*wind-up holds/.test(error)));
+  assert.deepEqual(validateEncounterV3(turnsOf(archive, [[windup, strike("DDB-BAT-BBZ-019")]]), { statusRules }), []);
 });

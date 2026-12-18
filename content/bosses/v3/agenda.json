@@ -194,12 +194,14 @@
           {
             "verb": "strike",
             "card": "DDB-BAT-BBZ-022",
-            "power": 2
+            "power": 2,
+            "target": "highestHp"
           },
           {
             "verb": "strike",
             "card": "DDB-BAT-BBZ-023",
-            "power": 2
+            "power": 2,
+            "target": "highestHp"
           }
         ]
       ]

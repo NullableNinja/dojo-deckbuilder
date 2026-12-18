@@ -173,6 +173,26 @@ test("a wind-up is announced a turn early; enough damage before it lands interru
   assert.equal(kinds(game, "boss-answered").at(-1).answer, "interrupt");
 });
 
+test("a new phase calls off a wind-up that has not landed: the memo shows it called off, beside at most two live strikes (lead review #299 F1)", () => {
+  const game = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => { const tried = fight(RIVAL, seed); stepUntil(tried, () => tried.v3.windup !== null); return tried; }).find((tried) => tried.v3.windup && tried.v3.phase === 0);
+  assert.ok(game, "some seed reaches the first phase's wind-up");
+  const held = game.v3.windup.entry.cardId;
+  const answers = game.v3Stats.answers;
+  // The next announcement boundary, reached below half HP without dealing damage (so nothing interrupts the wind-up).
+  game.boss.hp = 17; game.v3.lastHp = 17;
+  const from = game.events.length;
+  game.announce();
+  const plan = game.events.slice(from).find((event) => event.type === "boss-plan");
+  assert.equal(plan.phase, 1, "the next plan is the new phase's");
+  assert.deepEqual(game.events.slice(from).filter((event) => event.type === "boss-windup-cancelled").map((event) => [event.card, event.reason]), [[held, "new-phase"]]);
+  assert.ok(plan.steps.find((entry) => entry.windup)?.cancelled, "the landing is on the memo, called off");
+  assert.ok(plan.steps.filter((entry) => entry.verb === "strike" && !entry.cancelled).length <= 2);
+  assert.equal(game.v3.windup, null);
+  assert.equal(game.v3Stats.answers, answers, "a phase change is not the player's answer");
+  stepUntil(game, () => game.boss.discard.some((card) => card.catalogId === held));
+  assert.ok(game.boss.discard.some((card) => card.catalogId === held), "its card goes to the Arsenal discard when the turn reaches it");
+});
+
 test("a deadline delayed by damage, a broken part and a broken Guard are answers", () => {
   const clock = fight(RIVAL, 5);
   clock.boss.hp = 18; clock.v3.lastHp = 18;
