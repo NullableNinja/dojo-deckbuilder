@@ -10,7 +10,7 @@
 .jobs-ledger small { color: var(--pf-ink-soft); font-size: 13px; line-height: 1.45; }
 
 /* W2-09: what the board pays, in its hero. The tally says what a full board pays (content/packs.json), and the punch card
-   is an always-visible strip of ten holes: ink for punched, dashed paper for open. Tokens only, no green. */
+   is an always-visible strip of ten holes: ink for punched, dashed paper for open. Paper-Fu tokens only. */
 .jobs-full-board { display: block; margin-top: 3px; color: var(--pf-brass-text); font: 800 12px/1.3 var(--pf-label); letter-spacing: .04em; text-transform: uppercase; }
 .jobs-punch-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; grid-column: 1 / -1; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--pf-line-strong); }
 .jobs-punch-strip__label { color: var(--pf-ink); font: 800 12px/1.2 var(--pf-mono); letter-spacing: .03em; text-transform: uppercase; }
