@@ -465,7 +465,7 @@
       "id": "buffer-mini-boss",
       "profile": "DDB-BPR-CORE-004",
       "stage": "mini-boss",
-      "hp": 110,
+      "hp": 95,
       "composure": 3,
       "arsenal": [
         "DDB-BAT-BBZ-011",
@@ -479,7 +479,7 @@
             {
               "verb": "armorPart",
               "id": "wet-floor-sign",
-              "hp": 8,
+              "hp": 10,
               "reduction": 2,
               "zone": "Low"
             }
@@ -654,7 +654,7 @@
       "id": "foldwell-final-boss",
       "profile": "DDB-BPR-CORE-003",
       "stage": "final-boss",
-      "hp": 80,
+      "hp": 77,
       "composure": 3,
       "arsenal": [
         "DDB-BAT-BBZ-016",
@@ -783,7 +783,7 @@
       "id": "archive-final-boss",
       "profile": "DDB-BPR-CORE-001",
       "stage": "final-boss",
-      "hp": 94,
+      "hp": 100,
       "composure": 3,
       "arsenal": [
         "DDB-BAT-BBZ-019",
