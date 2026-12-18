@@ -205,3 +205,18 @@ test("a case carried over from v1, the Living Dojo or an older save pays no arc 
   assert.deepEqual(replay(aligned), [], "an older save read against the current chapters");
   assert.equal(alignArcs(PKG, aligned), aligned, "idempotent");
 });
+
+test("a case lost often enough still pays one Gold Star from its shards (its cap is one star's worth, not a chapter's)", () => {
+  const env = demoEnv();
+  const lost = { ...createChapterRun(env, { arcId: "arc-parry", chapterId: "parry-1", seed: 3 }), xp: 30, bouts: [{ kind: "boss", won: false }] };
+  const consolation = consolationFor(env, lost);
+  let saga = emptySaga(PKG);
+  const grants = [];
+  for (const n of [1, 2, 3, 4, 5]) {
+    const result = recordChapterResult(PKG, saga, { arcId: "arc-parry", chapterId: "parry-1", won: false, consolation: { ...consolation, run: `try-${n}` } });
+    saga = result.saga;
+    grants.push(...result.grants);
+  }
+  assert.deepEqual(grants.map((grant) => grant.key), ["saga:shards:DDB-CHR-CORE-001:gold-star:1"], "three losses pay one Gold Star, and no more");
+  assert.equal(saga.arcs["arc-parry"].chapters["parry-1"].shards, PKG.rules.consolation.shardsPerStar);
+});

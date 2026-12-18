@@ -71,7 +71,8 @@
   "storyStops": [
     {
       "scene": "parry-1.open",
-      "opensOnLap": 1
+      "opensOnLap": 1,
+      "atStart": true
     },
     {
       "scene": "parry-1.mid",

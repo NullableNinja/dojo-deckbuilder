@@ -1130,6 +1130,9 @@
               "opensOnLap": {
                 "type": "integer",
                 "minimum": 1
+              },
+              "atStart": {
+                "type": "boolean"
               }
             }
           }

@@ -182,7 +182,7 @@
         },
         {
           "kind": "action",
-          "text": "Carl takes out the four-cent receipt himself. A smaller paper comes with it, folded around a single navy thread.",
+          "text": "Carl takes out the four-cent receipt himself. Your thumb, on the sleeve's back pocket, finds a smaller paper folded round a navy thread.",
           "cue": {
             "visual": "reveal"
           },
@@ -197,7 +197,7 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-006",
-          "text": "I sold that jar. Best markdown I ever made. I never said who bought it, and I'm not starting tonight.",
+          "text": "You found that one, not me. I sold that jar. Best markdown I ever made. I never said who bought it, and I'm not starting tonight.",
           "id": "p5"
         },
         {

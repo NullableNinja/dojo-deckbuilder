@@ -36,9 +36,12 @@ def shipped_chapters():
     saga = read_json(PACKAGE / "package.json")["saga"]
     arcs = [read_json(PACKAGE / "arcs" / f"{arc}.json") for arc in saga["arcs"]]
     chapters = [chapter for arc in arcs for chapter in arc["chapters"]]
-    # The count moves as acts become cases (docs/story/rebuild-2026-12.md); every chapter still has one board pair.
+    # The count moves as acts become cases (docs/story/rebuild-2026-12.md), so it is read from the package: the Saga
+    # lists every chapter folder exactly once, and a chapter dropped from an arc (or a stray folder) fails here.
     if not chapters or len(set(chapters)) != len(chapters):
         raise ValueError("Saga must list its chapters once each")
+    folders = {path.name for path in (PACKAGE / "chapters").iterdir() if (path / "chapter.json").is_file()}
+    exact_entries(set(chapters), folders, "Saga chapters against chapter folders")
     return chapters, {arc["protagonistId"] for arc in arcs}
 
 

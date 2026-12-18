@@ -81,6 +81,13 @@ test("validator: a case is one chapter held to the Casebook's bar (docs/story/re
   hasError(broken((raw) => { caseChapter(raw).chapter.bouts.fights.difficulty = "master"; }), /the verdict bout \(student\) is easier than the fights \(master\)/);
   hasError(broken((raw) => { delete caseChapter(raw).chapter.bouts.boss.difficulty; }), /a case sets its verdict bout's difficulty/);
   assert.deepEqual(broken((raw) => { caseChapter(raw).chapter.bouts.elite.difficulty = "master"; }), [], "the elite, an optional detour, may be the hardest bout");
+  // Each clause of the bar on its own (so a rule cannot be dropped without a test noticing).
+  hasError(broken((raw) => { caseChapter(raw).chapter.events.mix = { chapter: 0, act: 0, global: 0 }; }), /a case draws only its own events/);
+  hasError(broken((raw) => { caseChapter(raw).chapter.events.mix = { chapter: 1, act: 0, global: 0.1 }; }), /a case draws only its own events/);
+  hasError(broken((raw) => { delete caseChapter(raw).chapter.bouts.fights.difficulty; }), /a case sets its fights' difficulty/);
+  hasError(broken((raw) => { const elite = caseChapter(raw).chapter.bouts.elite; delete elite.difficulty; delete elite.difficultySteps; }), /a case sets its elite's difficulty or difficultySteps/);
+  assert.deepEqual(broken((raw) => { const elite = caseChapter(raw).chapter.bouts.elite; delete elite.difficulty; elite.difficultySteps = 1; }), [], "an elite may set its difficulty by steps");
+  hasError(broken((raw) => { raw.arcs.find((arc) => arc.id === "arc-parry").chapters = []; }), /a case is one chapter; this one lists 0/);
 });
 
 test("validator: events need a free walk-away, known effects, short lines and fair gambles; chains may not loop", () => {
@@ -113,7 +120,7 @@ test("validator: scripts resolve every scene, speaker and goto, and keep lines t
   const long = checkPackage(longRaw, REFS);
   assert.ok(!long.errors.some((line) => /150 characters/.test(line)));
   assert.ok(long.warnings.some((line) => /150 characters; it plays as 2 beats/.test(line)));
-  hasError(broken((raw) => { chapter(raw, "parry-1").script.scenes["parry-1.open"].beats.at(-1).options[0].goto = "parry-1.nowhere"; }), /"parry-1\.nowhere" is not a scene/);
+  hasError(broken((raw) => { chapter(raw, "parry-1").script.scenes["parry-1.mid"].beats.at(-1).options[0].goto = "parry-1.nowhere"; }), /"parry-1\.nowhere" is not a scene/);
 });
 
 test("validator: rewards go through the career pipeline's kinds", () => {

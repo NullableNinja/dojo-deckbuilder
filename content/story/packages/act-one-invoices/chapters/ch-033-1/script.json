@@ -22,14 +22,19 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-033",
-          "text": "It says one black coffee. Four inches lower it says I teach black belts. I'd like to give back the coffee and keep the four inches.",
+          "text": "It says one black coffee. Four inches lower it says I teach black belts. I'd like to keep the coffee and give back the four inches.",
           "id": "o2"
+        },
+        {
+          "kind": "action",
+          "text": "The terminal by the machine prints Steve's placement. FOLDWELL SHARED SERVICES is stamped into its case.",
+          "id": "o3"
         },
         {
           "kind": "caption",
           "delivery": "memo",
           "text": "Instructor placement. S. Guy, black belt. Premium executive class. Course provider: Foldwell Executive Development.",
-          "id": "o3"
+          "id": "o4"
         },
         {
           "kind": "caption",
@@ -38,18 +43,18 @@
           "cue": {
             "visual": "reveal"
           },
-          "id": "o4"
+          "id": "o5"
         },
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-033",
           "text": "There's a second one. It has your initials on it. Sorry. I only asked the terminal for coffee.",
-          "id": "o5"
+          "id": "o6"
         },
         {
           "kind": "action",
           "text": "On the rack by the door hangs a black belt with your initials on the tag. The white belt you were issued is still creased from the packet.",
-          "id": "o6"
+          "id": "o7"
         },
         {
           "id": "c1",

@@ -196,15 +196,18 @@ const alreadyPaid = (chapterSave, consolation) => Boolean(consolation.run) && (c
 
 /**
  * Files a lost run's consolation: the next try's head start (kept on the chapter until it is won), a shard toward the
- * protagonist's next Forge material (one per lost run, at most `shardsPerChapter` from one chapter, and none once it is
- * cleared; every `shardsPerStar` shards pay one, once, through the grants ledger) and the chapter's Torn Page.
+ * protagonist's next Forge material (one per lost run, at most `shardsPerChapter` from one chapter or a star's worth from
+ * a case, and none once it is cleared; every `shardsPerStar` shards pay one, once, through the grants ledger) and the
+ * chapter's Torn Page.
  */
 function fileConsolation(pkg, saga, arc, chapterSave, consolation, grant) {
   const rules = pkg.rules.consolation;
   chapterSave.retry = retryFrom(consolation);
   if (consolation.tornPage && !saga.tornPages.includes(consolation.tornPage.id)) saga.tornPages.push(consolation.tornPage.id);
   const shard = consolation.shard;
-  if (!shard || chapterSave.won || (chapterSave.shards ?? 0) >= rules.shardsPerChapter || alreadyPaid(chapterSave, consolation)) return;
+  // A case is a fighter's whole testimony on one board, so its cap is one Gold Star's worth: its losses can still pay one.
+  const cap = arc.format === "case" ? rules.shardsPerStar : rules.shardsPerChapter;
+  if (!shard || chapterSave.won || (chapterSave.shards ?? 0) >= cap || alreadyPaid(chapterSave, consolation)) return;
   chapterSave.shards = (chapterSave.shards ?? 0) + shard.amount;
   if (consolation.run) chapterSave.shardRuns = [...(chapterSave.shardRuns ?? []), consolation.run];
   const key = `${arc.protagonistId}:${shard.material}`;

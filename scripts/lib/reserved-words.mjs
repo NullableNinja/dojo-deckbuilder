@@ -34,8 +34,6 @@ export const LADDER_ONLY = Object.freeze([
 
 /** Reviewed uses that are not the other mode's word. Each names the file and the exact text it allows. */
 export const EXCEPTIONS = Object.freeze([
-  { file: "content/story/packages/act-one-invoices/chapters/parry-4/events.json", word: "fork", text: "Forks on the left. Knives on the right.", why: "table cutlery, not a route fork" },
-  { file: "content/story/packages/act-one-invoices/chapters/parry-4/board.json", word: "grudge match", text: "Grudge match at the hatch", pending: "renamed in Story round 2 (docs/for-chatgpt/story-round-2.md, Batch 2)" },
   { file: "content/field-test.json", word: "Desk Item", text: "win for a Desk Item.", pending: "Performance Bonus copy is the owner's one-at-a-time pass (docs/ladder-balance.md §5)" },
 ]);
 

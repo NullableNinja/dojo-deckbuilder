@@ -464,22 +464,6 @@
         }
       ]
     },
-    "parry-1.mid": {
-      "m2": [
-        {
-          "actor": "NPC-TEMP-AUDITOR",
-          "art": "auditor-explains-lunch-fee",
-          "side": "left"
-        }
-      ],
-      "m4": [
-        {
-          "actor": "NPC-TEMP-AUDITOR",
-          "art": "auditor-explains-lunch-fee",
-          "side": "left"
-        }
-      ]
-    },
     "parry-1.open": {
       "b2": [
         {
@@ -498,11 +482,14 @@
           "actor": "DDB-CHR-CORE-001",
           "art": "parry-reads-invoices"
         }
-      ],
-      "b5": [
+      ]
+    },
+    "parry-1.pre-boss": {
+      "p1": [
         {
-          "actor": "DDB-CHR-CORE-001",
-          "art": "parry-reads-invoices"
+          "actor": "NPC-TEMP-AUDITOR",
+          "art": "auditor-explains-lunch-fee",
+          "side": "left"
         }
       ]
     },

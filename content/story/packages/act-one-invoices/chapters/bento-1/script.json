@@ -249,26 +249,27 @@
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "action",
-          "text": "The Agent files the canteen notice. Behind the hatch, you find the other half of the carbon still warm."
-        },
-        {
-          "id": "b2",
-          "kind": "action",
-          "text": "Bento slides the last plate to a student who has started counting coins in their palm."
-        },
-        {
-          "id": "b3",
-          "kind": "line",
-          "text": "Put those away. I gave you lunch. Agent, ask the terminal what it thinks they bought.",
-          "speaker": "DDB-CHR-CORE-023"
-        },
-        {
-          "id": "b4",
           "kind": "caption",
-          "text": "Canteen record. One bowl served. Payment record. One instructional unit billed. Same minute.",
-          "delivery": "memo"
+          "delivery": "narrator_caption",
+          "text": "Crossed Paths. The same evening, the other side of the hatch.",
+          "id": "x1"
+        },
+        {
+          "kind": "action",
+          "text": "Bento is still wiping the hatch when the terminal prints a bill for the tray he gave Steve.",
+          "id": "x2"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-023",
+          "text": "I gave that boy his supper. Agent, ask the terminal what it thinks he bought.",
+          "id": "x3"
+        },
+        {
+          "kind": "caption",
+          "delivery": "memo",
+          "text": "Canteen record: one tray, given. Payment record: one instructional unit, billed. Same minute.",
+          "id": "x4"
         }
       ],
       "stamp": "Crossed Paths"

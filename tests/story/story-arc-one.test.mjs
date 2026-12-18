@@ -156,7 +156,7 @@ test("a gamble's wheel is the engine's odds, and the log names the segment drawn
   assert.deepEqual(gambleShares(gamble).map((entry) => entry.share), [0.75, 0.25]);
   const events = [...ENV.pkg.events.values()].filter((event) => event.options.some((option) => option.gamble));
   assert.ok(events.length >= 1, "the demo has gambles");
-  let state = createChapterRun(ENV, { arcId: "arc-parry", chapterId: "parry-1", seed: 3 });
+  let state = createChapterRun(ENV, { arcId: "arc-parry", chapterId: "parry-1", seed: 3, carry: { seenScenes: ["parry-1.open"] } });
   const event = events[0];
   const index = event.options.findIndex((option) => option.gamble);
   state = structuredClone(state);
@@ -326,4 +326,15 @@ test("an old save that won Parry's first three chapters (not the fourth) opens t
   assert.ok(open.get("arc-006") && open.get("arc-bento"), "Carl's and Bento's cases open");
   assert.notEqual(nextOnDocket(ENV.pkg, loaded).kind, "caught-up");
   assert.equal(reconcileSaga(ENV, loaded), loaded, "a save already in line is returned as it is");
+});
+
+test("a case's opening stop marked atStart plays before the first roll on a first try, and a retry that saw it starts on the board", () => {
+  const chapter = ENV.pkg.chapters.get("parry-1");
+  const opening = chapter.storyStops.find((stop) => stop.atStart);
+  assert.equal(opening?.scene, "parry-1.open", "the cold open is Parry's opening stop");
+  const first = createChapterRun(ENV, { arcId: "arc-parry", chapterId: "parry-1", seed: 7 });
+  assert.equal(first.queue[0]?.kind, "scene");
+  assert.equal(first.queue[0]?.scene, "parry-1.open", "nothing is dealt before the cold open");
+  const retry = createChapterRun(ENV, { arcId: "arc-parry", chapterId: "parry-1", seed: 8, carry: { seenScenes: ["parry-1.open"] } });
+  assert.equal(retry.queue.length, 0, "a retry that already saw it rolls straight away");
 });

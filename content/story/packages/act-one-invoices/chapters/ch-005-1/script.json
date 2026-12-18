@@ -34,14 +34,20 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-005",
-          "text": "Night desk, I need the name of whoever received these. Not the desk. The person.",
+          "text": "The Dojo's license is up for renewal at this year's Tournament. If it lapses before the postal queue moves, none of it counts.",
           "id": "o4"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "Night desk, I need the name of whoever received these. Not the desk. The person.",
+          "id": "o5"
         },
         {
           "kind": "caption",
           "delivery": "night_book",
           "text": "The class bell cut across my answer. Coach Karen left with my second-best pen clipped to her binder. Noted. Not forgotten.",
-          "id": "o5"
+          "id": "o6"
         },
         {
           "kind": "line",
@@ -50,7 +56,7 @@
           "when": {
             "worldFlag": "world.carl-found-the-lapsed"
           },
-          "id": "o6"
+          "id": "o7"
         },
         {
           "kind": "line",
@@ -59,7 +65,7 @@
           "when": {
             "worldFlag": "world.carl-kept-the-regulars"
           },
-          "id": "o7"
+          "id": "o8"
         }
       ]
     },
@@ -272,10 +278,26 @@
           "id": "w7"
         },
         {
+          "kind": "action",
+          "text": "You hand the folded black belt across. The Board bags it as an exhibit. Your white belt stays on.",
+          "when": {
+            "worldFlag": "world.agent-carried-the-black-belt"
+          },
+          "id": "w8"
+        },
+        {
+          "kind": "action",
+          "text": "The Board looks at your white belt, then at the record, and initials the line. Nobody asks you to prove it.",
+          "when": {
+            "worldFlag": "world.agent-kept-the-white-belt"
+          },
+          "id": "w9"
+        },
+        {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-005",
           "text": "Keep the first complaint. It has a ring from my ridiculous cup. It's the only one I'm proud of.",
-          "id": "w8"
+          "id": "w10"
         }
       ]
     },
