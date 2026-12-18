@@ -3,8 +3,10 @@
 @layer components {
   .home-strip { display: flex; align-items: center; gap: 6px; min-width: 0; }
 
-  .home-strip a { color: var(--pf-ink); text-decoration: none; }
-  .home-strip a:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .home-strip a, .home-strip button { color: var(--pf-ink); text-decoration: none; }
+  .home-strip a:focus-visible, .home-strip button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  /* The first pack's chip opens it in place (content/packs.json boosterRules.firstPack): a button, drawn as the link chips. */
+  button.home-strip-chip { font: inherit; cursor: pointer; }
 
   .home-strip-record { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-inline-end: auto; padding-inline: 2px 6px; }
   .home-strip-seal { flex: none; width: 40px; height: 40px; display: grid; place-content: center; color: var(--pf-ink); background: color-mix(in srgb, var(--pf-brass) 22%, var(--pf-surface)); border: 2px solid var(--pf-brass); border-radius: 50%; font: 400 17px/1 var(--pf-display); text-align: center; transform: rotate(-6deg); }
