@@ -4,7 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { BOONS, boutSetup, buyOffer, canAfford, readFieldTest, chooseIncident, chooseInfirmary, chooseLane, currentStop, leaveShop, outcomesOf, FLOORS, handFloorOf, handShare, incidentFor, isFight, newRun, nextBest, offersFor, passStop, recordBout, rerollOffers, STOPS, takeOffer } from "../../app/ladder/ladder-run.ts";
+import { BOONS, boutSetup, buyOffer, canAfford, readFieldTest, chooseCorridor, chooseIncident, chooseInfirmary, chooseLane, currentStop, leaveShop, outcomesOf, FLOORS, handFloorOf, handShare, incidentFor, isFight, newRun, nextBest, offersFor, passStop, recordBout, rerollOffers, STOPS, takeOffer } from "../../app/ladder/ladder-run.ts";
 import { afterHandBack, AUTO_CONTINUE, decide, defaultOrders, nextOrderCheckpoint, RESUMES_AFTER_ANSWER, STOP_WORDS, readOrders, readOrdersPreference, validateAutoContinue, writeOrdersPreference, ORDERS_KEY } from "../../app/ladder/ladder-orders.ts";
 import { chainStep, chainTally, fileChainBout, logBeforeReel, startChain, stopChain } from "../../app/mat/auto-continue.ts";
 import { autoBattle } from "../../app/ladder/ladder-bout.ts";
@@ -54,6 +54,7 @@ function byHand(hand, entry) {
   if (entry.kind === "buy") return buyOffer(hand, entry.index);
   if (entry.kind === "leave") return leaveShop(hand);
   if (entry.kind === "infirmary") return chooseInfirmary(hand, entry.index);
+  if (entry.kind === "corridor") return chooseCorridor(hand, entry.index);
   return passStop(hand);
 }
 /** The orders' own choices, varied by seed so every option is walked. */

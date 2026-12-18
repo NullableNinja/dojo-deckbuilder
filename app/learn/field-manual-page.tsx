@@ -8,7 +8,7 @@ import { SUPPORT_URL } from "../platform/support";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TABLE_JUDGE_STEPS } from "../cards/canonical-presentation";
 import { FileSheet, OpenTheFile } from "../ui/file-sheet";
-import { FACTS, isManualTab, levelCountRows, manualEntry, MANUAL_TABS, MODE_JOBS, matchPayRows, searchManual, tabEntries, tabTopics, type ManualEntry, type ManualTab } from "./field-manual";
+import { FACTS, isListed, isStamped, SHOW_DRAFTS, isManualTab, levelCountRows, manualEntry, MANUAL_TABS, MODE_JOBS, matchPayRows, searchManual, tabEntries, tabTopics, type ManualEntry, type ManualTab } from "./field-manual";
 import { PageTabs, type PageTab } from "../ui/page-tabs";
 import { usePaperToast } from "../ui/paper-toast-context";
 import { navigate, replaceRoute, serializeRoute } from "../shell/routing";
@@ -19,7 +19,9 @@ import { ReturnToMatch, SearchAllReferences } from "./reference-links";
 import "./field-manual-page.css";
 import { softFailure } from "../platform/soft-failure.ts";
 
-const TABS: PageTab<ManualTab>[] = MANUAL_TABS.map((tab) => ({ id: tab.id, label: tab.label, hint: `${tabEntries(tab.id).length} entries` }));
+/** A tab's hint counts its listed entries; a tab whose entries all wait as drafts (Rewards) still holds its pay tables. */
+const tabHint = (count: number) => (count ? `${count} ${count === 1 ? "entry" : "entries"}` : "Pay tables");
+const TABS: PageTab<ManualTab>[] = MANUAL_TABS.map((tab) => ({ id: tab.id, label: tab.label, hint: tabHint(tabEntries(tab.id).length) }));
 const tabLabel = (tab: ManualTab) => MANUAL_TABS.find((entry) => entry.id === tab)?.label ?? "";
 const SEARCH_PAGE_SIZE = 30;
 
@@ -93,7 +95,7 @@ function SearchResults({ query, results, onOpen }: Opens & { query: string; resu
 /** An entry as a row: its name, the line that says what it is, and its tab when it comes from a search. */
 function EntryRow({ entry, where = false, line, onOpen }: Opens & { entry: ManualEntry; where?: boolean; line?: string }) {
   return <button type="button" className="manual-row" onClick={() => onOpen(entry)} aria-haspopup="dialog">
-    <span><b>{entry.term}</b>{entry.draft && <i className="manual-draft-stamp">Draft</i>}<small>{where && `${tabLabel(entry.tab)} · `}{line ?? entry.gist}</small></span>
+    <span><b>{entry.term}</b>{isStamped(entry) && <i className="manual-draft-stamp">Draft</i>}<small>{where && `${tabLabel(entry.tab)} · `}{line ?? entry.gist}</small></span>
     <i aria-hidden="true">›</i>
   </button>;
 }
@@ -104,7 +106,7 @@ function ChipIndex({ tab, onOpen, definitions = false, fold = false }: Opens & {
   return <>{tabTopics(tab).map((group, index) => {
     const label = <h2 className="manual-section-label">{group.topic} <small>{group.entries.length}</small></h2>;
     const entries = definitions ? <div className="manual-rows">{group.entries.map((entry) => <EntryRow key={entry.id} entry={entry} onOpen={onOpen} />)}</div>
-      : <div className="manual-chips">{group.entries.map((entry) => <button key={entry.id} type="button" className={`manual-chip${entry.draft ? " is-draft" : ""}`} onClick={() => onOpen(entry)} aria-haspopup="dialog">{entry.term}{entry.draft && <small className="manual-draft-stamp">Draft</small>}</button>)}</div>;
+      : <div className="manual-chips">{group.entries.map((entry) => <button key={entry.id} type="button" className={`manual-chip${isStamped(entry) ? " is-draft" : ""}`} onClick={() => onOpen(entry)} aria-haspopup="dialog">{entry.term}{isStamped(entry) && <small className="manual-draft-stamp">Draft</small>}</button>)}</div>;
     return fold ? <details key={group.topic} className="manual-topic is-fold" open={index === 0}><summary>{label}</summary>{entries}</details>
       : <section key={group.topic} className="manual-topic" aria-label={group.topic}>{label}{entries}</section>;
   })}</>;
@@ -113,7 +115,7 @@ function ChipIndex({ tab, onOpen, definitions = false, fold = false }: Opens & {
 function TermsTab({ onOpen, fold }: Opens & { fold: boolean }) {
   const [definitions, showDefinitions] = useState(false);
   return <>
-    <p className="manual-lede">The rules words, filed by topic. Tap one for its meaning. <span className="manual-key"><i className="manual-chip is-draft is-key" aria-hidden="true">Dashed</i> new entries waiting for approval.</span></p>
+    <p className="manual-lede">The rules words, filed by topic. Tap one for its meaning.{SHOW_DRAFTS && <> <span className="manual-key"><i className="manual-chip is-draft is-key" aria-hidden="true">Dashed</i> new entries waiting for approval.</span></>}</p>
     <button className="button ghost" type="button" aria-pressed={definitions} onClick={() => showDefinitions(!definitions)}>Show short definitions</button>
     <ChipIndex tab="terms" onOpen={onOpen} definitions={definitions} fold={fold} />
   </>;
@@ -181,7 +183,7 @@ function ModesTab({ onOpen }: Opens) {
         <p>{job.line}</p>
       </li>)}</ol>
     </section>
-    <p className="manual-lede">Every way to play, and what it pays. <i className="manual-draft-stamp">Draft</i> <span className="sr-only">The pay lines are draft wording.</span></p>
+    <p className="manual-lede">Every way to play, and what it pays.{SHOW_DRAFTS && <> <i className="manual-draft-stamp">Draft</i> <span className="sr-only">The pay lines are draft wording.</span></>}</p>
     {tabTopics("modes").map((group) => <section key={group.topic} className="manual-topic" aria-label={group.topic}>
       <h2 className="manual-section-label">{group.topic}</h2>
       <div className="manual-rows">{group.entries.map((entry) => <EntryRow key={entry.id} entry={entry} line={entry.note} onOpen={onOpen} />)}</div>
@@ -192,7 +194,7 @@ function ModesTab({ onOpen }: Opens) {
 /** One entry, in a sheet: the meaning, its notes, where it shows up, what to read next, and a link to copy. */
 function EntrySheet({ entry, onOpen, onClose }: Opens & { entry: ManualEntry | null; onClose: () => void }) {
   const toast = usePaperToast();
-  const related = (entry?.related ?? []).map((id) => manualEntry(id)).filter((item): item is ManualEntry => Boolean(item));
+  const related = (entry?.related ?? []).map((id) => manualEntry(id)).filter((item): item is ManualEntry => Boolean(item) && isListed(item!));
   const seen = (entry?.seen ?? []).map((id) => placeById(id)).filter((place): place is NonNullable<ReturnType<typeof placeById>> => Boolean(place));
   const modePlace = entry?.mode ? PLACES.find((place) => place.mode === entry.mode) ?? null : null;
   const copy = async () => {
@@ -202,7 +204,7 @@ function EntrySheet({ entry, onOpen, onClose }: Opens & { entry: ManualEntry | n
     catch (error) { softFailure("manual-copy-link", error); toast({ kind: "note", eyebrow: "Copy this link", title: entry.term, message: url, duration: 6000 }); }
   };
   return <FileSheet open={Boolean(entry)} onClose={onClose} eyebrow={entry ? `Field Manual · ${tabLabel(entry.tab)} · ${entry.topic}` : ""} title={entry?.term ?? ""}
-    stamp={entry?.draft ? <i className="manual-draft-stamp is-sheet" title="New wording, waiting for the owner's approval">Draft</i> : undefined}
+    stamp={entry && isStamped(entry) ? <i className="manual-draft-stamp is-sheet" title="New wording, waiting for the owner's approval">Draft</i> : undefined}
     foot={<>{modePlace && <button type="button" className="button primary" onClick={() => navigate(placeRoute(modePlace))}>Go to {modePlace.label}</button>}<button type="button" className="button ghost" onClick={() => void copy()}>Copy link</button></>}>
     {entry && <TermScope>
       <p className="manual-meaning">{entry.meaning}</p>
@@ -210,7 +212,7 @@ function EntrySheet({ entry, onOpen, onClose }: Opens & { entry: ManualEntry | n
       {entry.source !== "mode" && entry.note && <p className="manual-note">{entry.note}</p>}
       {entry.source === "house" && <p className="manual-note">A house rule: off unless picked in Play, step 3.</p>}
       {seen.length > 0 && <div className="manual-links"><span>Where it shows up</span><div>{seen.map((place) => <button key={place.id} type="button" className="manual-chip" onClick={() => navigate(placeRoute(place))}>{place.label}</button>)}</div></div>}
-      {related.length > 0 && <div className="manual-links"><span>See also</span><div>{related.map((item) => <button key={item.id} type="button" className={`manual-chip${item.draft ? " is-draft" : ""}`} onClick={() => onOpen(item)}>{item.term}</button>)}</div></div>}
+      {related.length > 0 && <div className="manual-links"><span>See also</span><div>{related.map((item) => <button key={item.id} type="button" className={`manual-chip${isStamped(item) ? " is-draft" : ""}`} onClick={() => onOpen(item)}>{item.term}</button>)}</div></div>}
     </TermScope>}
   </FileSheet>;
 }

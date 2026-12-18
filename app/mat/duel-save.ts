@@ -1,3 +1,5 @@
+// The device's one saved Quick Duel slot. A write is a compare-and-set: it only replaces the match the caller last
+// saw, so two tabs (or a live bout and an auto runner) never overwrite each other's match.
 import { DUEL_SAVE_KEY } from "./auto-finished.ts";
 import { saveStorage } from "../platform/save-store.ts";
 

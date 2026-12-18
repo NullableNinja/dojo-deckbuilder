@@ -1,3 +1,4 @@
+// One line that says who is playing a campaign right now (you, Autopilot or Standing Orders) and what happens next.
 const OWNERS = {
   player: "You’re in control",
   autopilot: "Autopilot is in control",

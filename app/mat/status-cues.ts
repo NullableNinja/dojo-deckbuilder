@@ -9,7 +9,7 @@ type Polarity = "positive" | "negative";
 export type Side = "human" | "computer";
 type StatusCue = { cue: string; accent: string; rank: number; polarity: Polarity | null; lands: boolean };
 /** A status landing on one fighter, for selecting the central cue. */
-export type StatusMoment = { side: Side; polarity: Polarity; effect: string };
+type StatusMoment = { side: Side; polarity: Polarity; effect: string };
 type ArenaEvent = { type: string; [key: string]: unknown };
 
 type EffectRule = { id: string; name: string; buff?: boolean };

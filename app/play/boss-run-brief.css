@@ -8,3 +8,11 @@
 .boss-run-brief li small, .boss-run-brief p { color: var(--pf-ink-soft); font: 600 11px/1.25 var(--pf-sans); overflow-wrap: anywhere; }
 .boss-run-brief p { margin: 0; }
 .phone-mat .boss-run-brief { margin-inline: var(--pm-gutter); }
+/* On the phone mat the brief is the three-step ladder only (Mobile-29): the run's title and its filing line stay for screen
+   readers (they are on Play's setup and on the receipt too), so the strip is ~44px instead of 121 and the arena keeps
+   the fight. Every stage keeps its name or HP and its Current / Cleared state, at 12px. */
+.phone-mat .boss-run-brief { padding: 3px 6px; }
+.phone-mat .boss-run-brief > :is(b, p) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.phone-mat .boss-run-brief ol { margin: 0; }
+.phone-mat .boss-run-brief li { gap: 0; padding: 2px 4px; }
+.phone-mat .boss-run-brief li span, .phone-mat .boss-run-brief li small { overflow: hidden; font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }

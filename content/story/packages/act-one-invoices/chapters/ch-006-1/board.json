@@ -1,6 +1,6 @@
 {
   "id": "ch-006-1-board",
-  "topology": "ring-wings",
+  "topology": "figure-8",
   "art": "boards/ch-006-1",
   "start": "t00",
   "bossGate": "t01",
@@ -8,119 +8,66 @@
     {
       "id": "t00",
       "kind": "start",
-      "x": 49.51,
-      "y": 92.51
+      "x": 48.26,
+      "y": 93.08
     },
     {
       "id": "t01",
       "kind": "boss-gate",
-      "x": 32.87,
-      "y": 92.71
+      "x": 30.85,
+      "y": 92.73
     },
     {
       "id": "t02",
       "kind": "event",
-      "x": 16.35,
-      "y": 91.93
+      "x": 15.4,
+      "y": 88.69
     },
     {
       "id": "t03",
-      "kind": "witness",
-      "x": 11.54,
-      "y": 84.16,
-      "objective": true
+      "kind": "crossroads",
+      "x": 7.5,
+      "y": 78.85
     },
     {
       "id": "t04",
-      "kind": "bout",
-      "x": 11.31,
-      "y": 73.76
+      "kind": "key",
+      "x": 7.5,
+      "y": 68.05,
+      "sets": "run.ch-006-1-key",
+      "label": "Refund drawer key (picked up on the way past)",
+      "passing": [
+        {
+          "kind": "board.door",
+          "state": "open"
+        }
+      ]
     },
     {
       "id": "t05",
-      "kind": "story",
-      "x": 11.56,
-      "y": 63.14,
-      "scene": "ch-006-1.open"
+      "kind": "bout",
+      "x": 13.88,
+      "y": 60.01
     },
     {
       "id": "t06",
-      "kind": "event",
-      "x": 12.17,
-      "y": 52.28,
-      "label": "Witness noticeboard",
-      "passing": [
-        {
-          "kind": "event.draw"
-        }
-      ]
+      "kind": "story",
+      "x": 26.12,
+      "y": 53.98,
+      "scene": "ch-006-1.open"
     },
     {
       "id": "t07",
       "kind": "crossroads",
-      "x": 12.69,
-      "y": 41.14
+      "x": 41.7,
+      "y": 47.67
     },
     {
       "id": "t08",
-      "kind": "treasure",
-      "x": 12.74,
-      "y": 29.76
-    },
-    {
-      "id": "t09",
-      "kind": "shortcut",
-      "x": 12.38,
-      "y": 18.16,
-      "exit": "t14",
-      "cost": 3,
-      "label": "Pneumatic tube"
-    },
-    {
-      "id": "t10",
-      "kind": "hazard",
-      "x": 16.74,
-      "y": 9.93,
-      "label": "Wet floor"
-    },
-    {
-      "id": "t11",
-      "kind": "bout",
-      "x": 33.54,
-      "y": 10.71
-    },
-    {
-      "id": "t12",
       "kind": "event",
-      "x": 50.27,
-      "y": 10.51
-    },
-    {
-      "id": "t13",
-      "kind": "shop",
-      "x": 66.94,
-      "y": 9.8
-    },
-    {
-      "id": "t14",
-      "kind": "witness",
-      "x": 83.54,
-      "y": 9.41,
-      "objective": true
-    },
-    {
-      "id": "t15",
-      "kind": "story",
-      "x": 88.38,
-      "y": 17.61,
-      "scene": "ch-006-1.mid"
-    },
-    {
-      "id": "t16",
-      "kind": "event",
-      "x": 88.74,
-      "y": 28.92,
-      "label": "Witness noticeboard",
+      "x": 34.9,
+      "y": 41.21,
+      "label": "Coupon noticeboard",
       "passing": [
         {
           "kind": "event.draw"
@@ -128,89 +75,191 @@
       ]
     },
     {
-      "id": "t17",
+      "id": "t09",
+      "kind": "hazard",
+      "x": 21.53,
+      "y": 35.29,
+      "label": "Spilled coupon book"
+    },
+    {
+      "id": "t10",
+      "kind": "treasure",
+      "x": 11.32,
+      "y": 26.25
+    },
+    {
+      "id": "t11",
+      "kind": "event",
+      "x": 11.48,
+      "y": 16.03
+    },
+    {
+      "id": "t12",
+      "kind": "witness",
+      "x": 22.57,
+      "y": 8.25
+    },
+    {
+      "id": "t13",
+      "kind": "bout",
+      "x": 39.49,
+      "y": 5.23
+    },
+    {
+      "id": "t14",
       "kind": "rest",
-      "x": 88.69,
-      "y": 40.12
+      "x": 57.08,
+      "y": 4.89
+    },
+    {
+      "id": "t15",
+      "kind": "event",
+      "x": 73.95,
+      "y": 7.24
+    },
+    {
+      "id": "t16",
+      "kind": "shop",
+      "x": 86.06,
+      "y": 14.57
+    },
+    {
+      "id": "t17",
+      "kind": "story",
+      "x": 87.41,
+      "y": 24.47,
+      "scene": "ch-006-1.mid"
     },
     {
       "id": "t18",
-      "kind": "bout",
-      "x": 88.17,
-      "y": 51.19
+      "kind": "event",
+      "x": 75.2,
+      "y": 32.26
     },
     {
       "id": "t19",
-      "kind": "event",
-      "x": 87.56,
-      "y": 62.12
+      "kind": "shortcut",
+      "x": 61.17,
+      "y": 38.2,
+      "exit": "t22",
+      "cost": 3,
+      "label": "Pneumatic tube"
     },
     {
       "id": "t20",
-      "kind": "treasure",
-      "x": 87.31,
-      "y": 72.92
+      "kind": "event",
+      "x": 66.83,
+      "y": 48.6
     },
     {
       "id": "t21",
-      "kind": "story",
-      "x": 87.54,
-      "y": 83.61,
-      "scene": "ch-006-1.pre-boss"
+      "kind": "rest",
+      "x": 78.48,
+      "y": 58.04
     },
     {
       "id": "t22",
-      "kind": "rest",
-      "x": 83.15,
-      "y": 91.41
+      "kind": "bout",
+      "x": 90.43,
+      "y": 67.63
     },
     {
       "id": "t23",
+      "kind": "story",
+      "x": 91.69,
+      "y": 79.33,
+      "scene": "ch-006-1.pre-boss"
+    },
+    {
+      "id": "t24",
       "kind": "event",
-      "x": 66.27,
-      "y": 91.8
+      "x": 81.18,
+      "y": 87.61,
+      "label": "Coupon noticeboard",
+      "passing": [
+        {
+          "kind": "event.draw"
+        }
+      ]
+    },
+    {
+      "id": "t25",
+      "kind": "treasure",
+      "x": 65.85,
+      "y": 91.94
     },
     {
       "id": "a1",
-      "kind": "event",
-      "x": 26.72,
-      "y": 50.87,
-      "wing": "side-office"
+      "kind": "door",
+      "x": 19.89,
+      "y": 81.62,
+      "wing": "locked-cupboard",
+      "opensWhen": {
+        "flag": "run.ch-006-1-key"
+      }
     },
     {
       "id": "a2",
-      "kind": "elite",
-      "x": 42.08,
-      "y": 56.01,
-      "wing": "side-office"
+      "kind": "witness",
+      "x": 30.52,
+      "y": 77.1,
+      "wing": "locked-cupboard",
+      "objective": true,
+      "label": "A pupil who paid four cents"
     },
     {
       "id": "a3",
-      "kind": "witness",
-      "x": 49.98,
-      "y": 46.5,
-      "wing": "side-office",
-      "objective": true
+      "kind": "elite",
+      "x": 31.48,
+      "y": 69.62,
+      "wing": "locked-cupboard"
     },
     {
       "id": "a4",
-      "kind": "training",
-      "x": 46.86,
-      "y": 34.85,
-      "wing": "side-office"
+      "kind": "witness",
+      "x": 29.56,
+      "y": 61.82,
+      "wing": "locked-cupboard",
+      "objective": true,
+      "label": "A pupil who paid four cents"
     },
     {
-      "id": "a5",
+      "id": "b1",
+      "kind": "event",
+      "x": 47.9,
+      "y": 37.44,
+      "wing": "queue"
+    },
+    {
+      "id": "b2",
+      "kind": "rest",
+      "x": 51.73,
+      "y": 27.77,
+      "wing": "queue"
+    },
+    {
+      "id": "b3",
       "kind": "treasure",
-      "x": 40.61,
-      "y": 23,
-      "wing": "side-office"
+      "x": 46.21,
+      "y": 19.2,
+      "wing": "queue"
+    },
+    {
+      "id": "b4",
+      "kind": "event",
+      "x": 34.61,
+      "y": 13.88,
+      "wing": "queue"
     }
   ],
   "wings": {
-    "side-office": {
-      "theme": "side-office",
-      "label": "The side office"
+    "locked-cupboard": {
+      "theme": "locked-cupboard",
+      "label": "The refund drawer"
+    },
+    "queue": {
+      "theme": "queue",
+      "label": "The coupon queue"
     }
   },
   "edges": [
@@ -308,10 +357,18 @@
     ],
     [
       "t23",
+      "t24"
+    ],
+    [
+      "t24",
+      "t25"
+    ],
+    [
+      "t25",
       "t00"
     ],
     [
-      "t07",
+      "t03",
       "a1"
     ],
     [
@@ -328,11 +385,27 @@
     ],
     [
       "a4",
-      "a5"
+      "t06"
     ],
     [
-      "a5",
-      "t11"
+      "t07",
+      "b1"
+    ],
+    [
+      "b1",
+      "b2"
+    ],
+    [
+      "b2",
+      "b3"
+    ],
+    [
+      "b3",
+      "b4"
+    ],
+    [
+      "b4",
+      "t12"
     ]
   ]
 }

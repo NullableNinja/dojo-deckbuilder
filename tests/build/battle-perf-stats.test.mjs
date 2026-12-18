@@ -1,0 +1,38 @@
+// The battle probe's arithmetic (scripts/lib/battle-perf-stats.mjs): the numbers every speed PR quotes.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { frameStats, quantile, renderStats, tapStats } from "../../scripts/lib/battle-perf-stats.mjs";
+
+test("quantile is the nearest rank, and null for nothing", () => {
+  assert.equal(quantile([], 0.5), null);
+  assert.equal(quantile([5, 1, 3, 2, 4], 0.5), 3);
+  assert.equal(quantile(Array.from({ length: 100 }, (_, i) => i + 1), 0.95), 96);
+});
+
+test("a smooth bout drops nothing; a 50 ms gap drops two frames and counts as over 33 and over 50 ms", () => {
+  const smooth = frameStats(Array(60).fill(16.7), []);
+  assert.equal(smooth.droppedFrames, 0);
+  assert.equal(smooth.over33, 0);
+  const hitch = frameStats([16.7, 16.7, 50.1, 16.7], []);
+  assert.equal(hitch.droppedFrames, 2);
+  assert.equal(hitch.over33, 1);
+  assert.equal(hitch.over50, 1);
+  assert.equal(hitch.max, 50.1);
+});
+
+test("long tasks add up, and only the part over 50 ms blocks", () => {
+  const stats = frameStats([16.7], [{ duration: 120 }, { duration: 60 }]);
+  assert.equal(stats.longTasks, 2);
+  assert.equal(stats.longTaskMs, 180);
+  assert.equal(stats.blockingMs, 80);
+});
+
+test("long animation frames split script from rendering", () => {
+  assert.deepEqual(renderStats([{ duration: 80, script: 50, render: 20, layout: 10 }, { duration: 60, script: 10, render: 40, layout: 30 }]),
+    { longFrames: 2, longFrameMs: 140, scriptMs: 60, renderMs: 60, layoutMs: 40 });
+});
+
+test("tap stats report how many taps and their p50, p95 and max", () => {
+  assert.deepEqual(tapStats([100, 120, 80]), { taps: 3, p50: 100, p95: 120, max: 120 });
+  assert.deepEqual(tapStats([]), { taps: 0, p50: null, p95: null, max: 0 });
+});

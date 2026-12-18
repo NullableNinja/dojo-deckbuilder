@@ -124,7 +124,8 @@
 }
 /* Hit area grows upward only, so it never steals a press meant for the card face. The tab shows only on a
    zoomed card, where it renders at 1.45-1.75x, so the target is 44px or more. */
-.qd-hand-card-inspect::after { content: ""; position: absolute; inset: -18px -6px 0 -6px; } /* 44px tall hit area (mobile audit mat-12) */
+/* At least 44px tall (mobile audit mat-12): 18px up, or more when the tab is short (a 25px tab on a tablet, a11y W2-19). */
+.qd-hand-card-inspect::after { content: ""; position: absolute; inset: auto -6px 0 -6px; top: min(-18px, calc(100% - 44px)); }
 .qd-hand-card-inspect:hover { color: var(--qd-on-action); background: var(--pf-action); }
 .qd-hand-card-inspect:focus-visible { outline: 3px solid var(--pf-brass); outline-offset: 2px; }
 .qd-hand-slot:is(.is-selected, :focus-within) .qd-hand-card-inspect { opacity: 1; pointer-events: auto; }

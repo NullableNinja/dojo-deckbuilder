@@ -1,39 +1,34 @@
 {
-  "description": "What Gold Stars buy (docs/card-forge-v5-plan.md part B, docs/field-commendations-proposal.md Shape 1). A Stamp is a rare career material: Clearance Levels grant some (content/packs.json `gold-star` rewards) and Story Mode v2 grants more through its own data. It buys a Field Commendation for one fighter (one option, changeable between matches, never stacked) or a refinement of one Market card the player owns. The engine reads `fighterCommendation.options[].effect` and `cardRefinement` to check a table's `seatUpgrades` option (engine/seat-upgrades.mjs, passed in as data.upgrades); everything else is read by the app. `measured` is the seeded probe's result for each shipped option (scripts/probes/forge-upgrade-probe.mjs, the change in win-rate points and its 95% margin): every option must stay at or under `sizeLimit.winRatePoints` on both printings, and tests/career/fighter-upgrades.test.mjs fails if one does not. Upgrades count only in the player's own matches against the computer (the Forge Five's activity list in content/card-forge.json `forgeFive`), never for the computer's seat.",
+  "description": "What Gold Stars buy (docs/design/gold-stars-fighter-track.md; refinements: docs/card-forge-v5-plan.md part B). A Gold Star is a rare career material: Clearance Levels and completed booster series grant them (content/packs.json `gold-star` rewards). It buys the next level of a fighter's Personnel Track (`fighterTrack`: small measured perks, a Specialty, and new looks, ten levels per fighter) or a refinement of one Market card the player owns. The engine reads the track levels' `effect` and their choices' and `cardRefinement` to check a table's `seatUpgrades` option (engine/seat-upgrades.mjs, passed in as data.upgrades); everything else is read by the app. `measured` is the seeded probes' result (scripts/probes/fighter-track-probe.mjs for the track, scripts/probes/forge-upgrade-probe.mjs for refinements: the change in win-rate points and its 95% margin): every perk must stay at or under `sizeLimit.winRatePoints`, and the whole track at or under `sizeLimit.trackWinRatePoints`, and tests/career/fighter-upgrades.test.mjs fails if one does not. Upgrades count only in the player's own matches against the computer (the Forge Five's activity list in content/card-forge.json `forgeFive`), never for the computer's seat.",
   "material": {
     "id": "gold-star",
     "name": "Gold Star",
     "plural": "Gold Stars",
-    "summary": "A rare Department stamp. Spend one to file a Field Commendation for a fighter or to refine a Market card you own, for good."
+    "summary": "A rare Department stamp. Spend them on a fighter's Personnel Track, one level at a time, or to refine a Market card you own, for good."
   },
   "sizeLimit": {
     "winRatePoints": 3.5,
-    "probe": "scripts/probes/forge-upgrade-probe.mjs"
+    "trackWinRatePoints": 12.5,
+    "probe": "scripts/probes/fighter-track-probe.mjs"
   },
-  "fighterCommendation": {
-    "name": "Field Commendation",
-    "price": 1,
-    "options": [
-      {
-        "id": "conditioning",
-        "label": "Conditioning",
-        "line": "+1 max HP: starts every match one HP stronger.",
-        "effect": { "kind": "maxHp", "amount": 1 }
-      },
-      {
-        "id": "fast-tracked",
-        "label": "Fast-tracked",
-        "line": "Their Green Belt ability works from the first turn.",
-        "requires": "beltAbility",
-        "effect": { "kind": "beltAbilityFromStart" }
-      },
-      {
-        "id": "second-wind",
-        "label": "Second Wind",
-        "line": "Once per match, at the start of your turn with half HP or less, heal 1.",
-        "requires": "noBeltAbility",
-        "effect": { "kind": "ability", "trigger": "startOfTurn", "condition": "hpAtOrBelowHalfMax", "action": "heal", "amount": 1, "limit": { "per": "game", "count": 1 } }
-      }
+  "fighterTrack": {
+    "name": "Personnel Track",
+    "summary": "Each fighter's own ladder of permanent upgrades, bought with Gold Stars one level at a time and filed on their Personnel File (docs/design/gold-stars-fighter-track.md). A level needs the one before it, its price in Gold Stars and, where it names one, a Mastery seal the fighter has earned (app/career/personnel.ts sealsFor). Levels with an `effect` play in the player's own matches against the computer (the same rule as refinements); levels with a `cosmetic` change how the fighter looks and play no differently. A level with `choices` is filed once and its choice can be changed for free between matches; `upgrades` names the earlier level whose choice it doubles.",
+    "levels": [
+      { "level": 1, "id": "conditioning", "label": "Conditioning", "price": 1, "line": "+1 max HP: they start every match one HP stronger.", "effect": {"kind": "maxHp", "amount": 1} },
+      { "level": 2, "id": "specialty", "label": "Specialty", "price": 1, "line": "Pick one, and change it for free between matches.", "choices": [
+        { "id": "opening-strike", "label": "Opening Strike", "stat": "Attack", "line": "On their first turn of each match, their first Attack gets +1 Attack Power.", "effect": {"kind": "ability", "trigger": "startOfTurn", "condition": "always", "action": "thisTurnAttackPower", "amount": 1, "limit": {"per": "game", "count": 1}} },
+        { "id": "opening-guard", "label": "Opening Guard", "stat": "Defense", "line": "Their first Defense each match gets +1 Guard.", "effect": {"kind": "ability", "trigger": "startOfAnyTurn", "condition": "nextDefenseUnguarded", "action": "nextDefenseGuard", "amount": 1, "limit": {"per": "game", "count": 1}} },
+        { "id": "quick-start", "label": "Quick Start", "stat": "Speed", "line": "+1 Speed in the first round, so they are likelier to go first and hold Tempo.", "effect": {"kind": "openingSpeed", "amount": 1, "rounds": 1} }
+      ] },
+      { "level": 3, "id": "promotion", "label": "Promotion", "price": 1, "needs": "bronze", "line": "A Signature Move: the first time they earn a Belt promotion in a match, their next Attack gets +1 Attack Power.", "effect": {"kind": "ability", "trigger": "promotion", "condition": "nextAttackUnboosted", "action": "nextAttackPower", "amount": 1, "limit": {"per": "game", "count": 1}} },
+      { "level": 4, "id": "field-uniform", "label": "Field Uniform", "price": 1, "needs": "bronze", "line": "A new uniform on their Personnel File and on the mat.", "cosmetic": { "slot": "uniform", "id": "field" } },
+      { "level": 5, "id": "legend-file", "label": "Legend File", "price": 2, "needs": "silver", "line": "A gold-leaf Personnel File, the title Legend, and their own victory pose on the K.O. poster.", "cosmetic": { "slot": "file", "id": "legend" } },
+      { "level": 6, "id": "conditioning-2", "label": "Conditioning II", "price": 1, "needs": "silver", "line": "+1 more max HP: two in all.", "effect": {"kind": "maxHp", "amount": 1} },
+      { "level": 7, "id": "brass-nameplate", "label": "Brass Nameplate", "price": 1, "needs": "silver", "line": "Their name in brass on their Character card at the table, so opponents know who they are facing.", "cosmetic": { "slot": "nameplate", "id": "brass" } },
+      { "level": 8, "id": "signature-finisher", "label": "Signature Finisher", "price": 2, "needs": "gold", "line": "When their Signature Move lands, the bout reel and the K.O. poster show their own finishing pose.", "cosmetic": { "slot": "pose", "id": "signature-finisher" } },
+      { "level": 9, "id": "dress-uniform", "label": "Dress Uniform", "price": 1, "needs": "gold", "line": "A gold-trimmed dress uniform on their Personnel File and on the mat.", "cosmetic": { "slot": "uniform", "id": "dress" } },
+      { "level": 10, "id": "black-folder", "label": "Black Folder", "price": 2, "needs": "gold", "line": "The top of the track: a brass plate on their Personnel File and the title Black Folder.", "cosmetic": { "slot": "file", "id": "black-folder" } }
     ]
   },
   "cardRefinement": {
@@ -55,23 +50,27 @@
     "openingRow": true
   },
   "sources": [
-    { "kind": "clearance-level", "note": "content/packs.json levelTrack: a gold-star reward at Levels 8, 12, 16, 22, 26 and 30" },
-    { "kind": "story-mode", "note": "granted by Story Mode v2 data when a chapter or an arc is completed (app/forge/workshop-store.ts grantGoldStars)" }
+    { "kind": "clearance-level", "note": "content/packs.json levelTrack: gold-star rewards at Levels 7, 12, 17, 22, 27 and 30 (two) and at the halfway marks of Levels 9, 14, 19 and 24" },
+    { "kind": "series", "note": "content/packs.json secondPrinting.mirrorCompletionRewards: one for each completed booster series" },
+    { "kind": "story-mode", "note": "granted by Story Mode v2 data when a chapter or an arc is completed (app/forge/workshop.ts grantStamps)" }
   ],
   "measured": {
-    "method": "Certified bot in both seats, the upgraded seat alternating by seed, paired against the same seeds without the upgrade (scripts/probes/forge-upgrade-probe.mjs); change and 95% margin in win-rate points. Refinements are placed once in the opening Market row, as the game deals them. Fast-tracked counts only seeds whose fighter has a Belt-gated ability.",
+    "method": "Certified bot in both seats, the upgraded seat alternating by seed, paired against the same seeds without the upgrade; change and 95% margin in win-rate points, Second Printing. Track perks: scripts/probes/fighter-track-probe.mjs 1500 (Dec 18). Refinements: scripts/probes/forge-upgrade-probe.mjs, placed once in the opening Market row as the game deals them.",
     "options": {
-      "conditioning": { "first": { "seeds": 2000, "change": 2.6, "margin": 0.7 }, "second": { "seeds": 2000, "change": 2.7, "margin": 0.7 } },
-      "fast-tracked": { "first": { "seeds": 2000, "change": 2.0, "margin": 1.6 }, "second": { "seeds": 2000, "change": 0.8, "margin": 1.7 } },
-      "second-wind": { "first": { "seeds": 2000, "change": 2.2, "margin": 0.6 }, "second": { "seeds": 2000, "change": 2.4, "margin": 0.7 } },
-      "power": { "first": { "seeds": 6000, "change": 2.1, "margin": 1.3 }, "second": { "seeds": 6000, "change": 2.0, "margin": 1.3 } },
-      "guard": { "first": { "seeds": 6000, "change": 1.8, "margin": 1.4 }, "second": { "seeds": 6000, "change": 1.0, "margin": 1.3 } }
+      "conditioning": {"second": {"seeds": 1500, "change": 2.5, "margin": 0.8}},
+      "opening-strike": {"second": {"seeds": 1500, "change": 3.3, "margin": 1.4}},
+      "opening-guard": {"second": {"seeds": 1500, "change": 3.1, "margin": 1.4}},
+      "quick-start": {"second": {"seeds": 1500, "change": 2.3, "margin": 2.1}},
+      "promotion": {"second": {"seeds": 1500, "change": 2.9, "margin": 1.1}},
+      "conditioning-2": {"second": {"seeds": 1500, "change": 2.5, "margin": 0.8}},
+      "power": {"first": {"seeds": 6000, "change": 2.1, "margin": 1.3}, "second": {"seeds": 6000, "change": 2.0, "margin": 1.3}},
+      "guard": {"first": {"seeds": 6000, "change": 1.8, "margin": 1.4}, "second": {"seeds": 6000, "change": 1.0, "margin": 1.3}}
     },
-    "stack": {
-      "note": "The most one match carries: Conditioning (the largest commendation) and cardRefinement.maxPerMatch refined Attacks, placed. With two refined cards it measured +6.5 on both printings (6,000 seeds), +3.9 over Conditioning alone, so the cap is one. With one it measured +3.4 (First) and +2.8 (Second) over Conditioning alone on the same 4,000 seeds.",
-      "refinements": 1,
-      "first": { "seeds": 4000, "change": 5.9, "margin": 1.6, "commendation": 2.5 },
-      "second": { "seeds": 4000, "change": 5.5, "margin": 1.6, "commendation": 2.7 }
+    "track": {
+      "summary": "Every level that plays at once (the top of the track), by Specialty.",
+      "Attack": {"second": {"seeds": 1500, "change": 12.3, "margin": 2.0}},
+      "Defense": {"second": {"seeds": 1500, "change": 11.8, "margin": 2.0}},
+      "Speed": {"second": {"seeds": 1500, "change": 10.3, "margin": 2.4}}
     }
   }
 }

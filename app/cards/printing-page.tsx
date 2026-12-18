@@ -122,6 +122,7 @@ function CatalogHead({ cards, running, collected, embedded }: CatalogHeadProps) 
     <span className="eyebrow">Card Library</span>
     <Title id="sp-title">The catalog</Title>
     {cards ? <div className="sp-totals"><span>{cards.length} cards</span>{collected !== null && <span>{collected} collected</span>}</div> : <p>Loading the cards…</p>}
+    {cards && collected !== null && <p className="sp-collected-note">Starter-deck cards count as collected. A series page counts only the cards you collect from its packs.</p>}
     {cards && <details className="sp-two-prices"><summary>Card symbols and availability</summary>
       <p><b>Power</b> is attack strength. <b>Focus</b> is the resource a card provides when spent. <b>Cost</b> is the Focus needed to buy it. <b>Zone</b> is where the attack lands or the defense blocks.</p>
       <p>{running && `${cards.filter((card) => running.has(card.catalogId)).length} are playable. `}{finished} have finished illustrations. Preview cards are marked separately. {WHERE_IT_PLAYS}</p>

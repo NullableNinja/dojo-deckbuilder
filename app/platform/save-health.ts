@@ -13,13 +13,13 @@ const notify = () => listeners.forEach((listener) => listener());
 
 /** A write of `area` failed: keep it listed (with the newest retry) until a write works. Each failure is a new entry,
     so a notice the player dismissed comes back when the next write fails too. */
-export function reportSaveFailure(trouble: SaveTrouble) {
+function reportSaveFailure(trouble: SaveTrouble) {
   troubles.set(trouble.area, { ...trouble });
   notify();
 }
 
 /** A write of `area` worked: it no longer needs a notice. */
-export function clearSaveFailure(area: string) {
+function clearSaveFailure(area: string) {
   if (troubles.delete(area)) notify();
 }
 

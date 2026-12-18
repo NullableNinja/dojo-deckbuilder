@@ -108,10 +108,12 @@ test("a 6 is rolled, travelled and revealed in under 1.2 s, and at once under re
 
 test("Parry's first choice keeps its saved indices and shows the matching victory beat", () => {
   const env = demoEnv();
+  // The choice is at the falling class (the mid stop): play on until it is the decision waiting.
+  const scene = "parry-1.mid";
   let run = createChapterRun(env, { arcId: "arc-parry", chapterId: "parry-1", seed: 5 });
-  run = step(env, run, autoAction(env, run)).state;
-  run = step(env, run, autoAction(env, run)).state;
-  const scene = "parry-1.open";
+  for (let guard = 0; guard < 400 && run.queue[0]?.scene !== scene; guard += 1) {
+    run = step(env, run, run.queue[0]?.kind === "bout" ? { type: "boutResult", won: true, hpAfter: run.hp, how: "sim" } : autoAction(env, run)).state;
+  }
   const beat = "c1";
   assert.equal(run.queue[0].scene, scene);
   const pick = (option) => step(env, run, { type: "sceneDone", picks: [{ scene, beat, option }] });
@@ -172,7 +174,7 @@ test("the receipt says Gold Stars on a win, and the chapter list reads the data"
   assert.ok(stars > 0);
   assert.equal(receipt.goldStars, state.status === "won" ? stars : 0);
   assert.equal(receipt.number, 1);
-  const chapters = arcChapters(env, "arc-parry", { won: ["parry-1"], current: "parry-2" });
+  const chapters = arcChapters(env, "arc-031", { won: ["ch-031-1"], current: "ch-031-2" });
   assert.equal(chapters[0].won, true);
   assert.equal(chapters[1].current, true);
   assert.ok(chapters.every((chapter) => chapter.number >= 1 && typeof chapter.playable === "boolean"));

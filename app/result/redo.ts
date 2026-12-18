@@ -62,7 +62,7 @@ export function redoSave(saved: SavedSession, at: number, seat = saved.setup.hum
 }
 
 /** What a redo's match is called on the list: its origin's event label, or its mode. */
-export function redoFrom(save: SavedSession): string {
+function redoFrom(save: SavedSession): string {
   const from = save.setup.event?.from;
   return eventLabel(from) ?? (save.setup.mode === "quick-duel" ? "Quick Duel" : save.setup.mode.replace(/-/g, " "));
 }

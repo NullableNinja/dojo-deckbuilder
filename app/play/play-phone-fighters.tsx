@@ -1,3 +1,4 @@
+// The phone fighter picker's parts: the search box with its live count, and one fighter's face to pick.
 import { useId } from "react";
 import { fighterPowers } from "../mat/fighter-abilities";
 import { fighterArt, fighterStat, type SetupFighter } from "./play-setup-parts";

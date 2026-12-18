@@ -14,8 +14,8 @@ test("the docket is the run in progress, else the first open chapter not won, el
   const saga = emptySaga(PKG);
   assert.deepEqual(nextOnDocket(PKG, saga), { kind: "chapter", arcId: "arc-parry", chapterId: "parry-1", snapshot: null });
   const won = recordChapterResult(PKG, saga, { arcId: "arc-parry", chapterId: "parry-1", won: true }).saga;
-  assert.equal(nextOnDocket(PKG, won).chapterId, "parry-2");
-  const running = { ...won, run: { arcId: "arc-parry", chapterId: "parry-2", seed: 3, actions: [], carry: {}, snapshot: { lap: 2, hp: 18, maxHp: 25, level: 3, peg: "t04" }, bout: null } };
+  assert.equal(nextOnDocket(PKG, won).chapterId, "bento-1", "Parry hands off to Bento's side of the same lunch rush");
+  const running = { ...won, run: { arcId: "arc-006", chapterId: "ch-006-1", seed: 3, actions: [], carry: {}, snapshot: { lap: 2, hp: 18, maxHp: 25, level: 3, peg: "t04" }, bout: null } };
   assert.equal(nextOnDocket(PKG, running).kind, "run");
   let all = saga;
   for (const arc of PKG.arcs.values()) for (const chapterId of arc.chapters) if (PKG.chapters.get(chapterId)?.board) all = recordChapterResult(PKG, all, { arcId: arc.id, chapterId, won: true }).saga;
@@ -26,11 +26,18 @@ test("Home's line reads the save alone (no scripts or boards) and links the run 
   const fresh = docketFrom(null);
   assert.match(fresh.line, /^Next on the docket: Ch 1 · /);
   assert.deepEqual(fresh.route, { page: "campaigns", story: {} });
-  const saga = { ...emptySaga(PKG), run: { arcId: "arc-parry", chapterId: "parry-2", seed: 3, actions: [], carry: {}, snapshot: { lap: 2, hp: 18, maxHp: 25, level: 3, peg: "t04" }, bout: null } };
+  const saga = { ...emptySaga(PKG), run: { arcId: "arc-031", chapterId: "ch-031-2", seed: 3, actions: [], carry: {}, snapshot: { lap: 2, hp: 18, maxHp: 25, level: 3, peg: "t04" }, bout: null } };
   const running = docketFrom(JSON.stringify(saga));
   assert.match(running.line, /^Continue Ch 2 · /);
   assert.equal(running.detail, "Lap 2 · 18/25 HP · level 3");
   assert.deepEqual(running.route, { page: "campaigns", story: { view: "board" } });
   assert.ok(running.inProgress);
-  assert.equal(running.fighterId, PKG.arcs.get("arc-parry").protagonistId);
+  assert.equal(running.fighterId, PKG.arcs.get("arc-031").protagonistId);
+});
+
+test("Home's line reads an old save against the current arcs: a half-finished arc retold as a case is not 'caught up'", () => {
+  const old = { ...emptySaga(PKG), revision: 3, arcs: { "arc-parry": { chapters: { "parry-1": { won: true }, "parry-2": { won: true }, "parry-3": { won: true } }, complete: false, keepsake: null, card: null, flags: [] } } };
+  const line = docketFrom(JSON.stringify(old));
+  assert.doesNotMatch(line.line, /caught up/i);
+  assert.match(line.line, /^Next on the docket: /);
 });

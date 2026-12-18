@@ -1,13 +1,13 @@
 // The words of "Next on the docket" (SM2-160): the engine's next step (engine/story/saga.mjs nextOnDocket) as Home's
 // line and the place it links to. Pure; app/story/story-docket.ts feeds it the package outline and this device's save.
-import { nextOnDocket, parseSaga } from "../../engine/story/saga.mjs";
+import { alignArcs, nextOnDocket, parseSaga } from "../../engine/story/saga.mjs";
 import type { SiteRoute } from "../shell/routing";
 
 export type Docket = { line: string; detail: string | null; route: SiteRoute; fighterId: string | null; inProgress: boolean };
 
 /** The docket line for a Saga save (its stored JSON text). */
 export function docketFor(pkg: any, text: string | null): Docket { // eslint-disable-line @typescript-eslint/no-explicit-any
-  const next = nextOnDocket(pkg, parseSaga(text));
+  const next = nextOnDocket(pkg, alignArcs(pkg, parseSaga(text)));
   if (next.kind === "caught-up") return { line: "Every written chapter is filed", detail: "More are being written", route: { page: "campaigns", story: { view: "ledger" } }, fighterId: null, inProgress: false };
   const arc = pkg.arcs.get(next.arcId);
   const number = (arc?.chapters ?? []).indexOf(next.chapterId) + 1;
