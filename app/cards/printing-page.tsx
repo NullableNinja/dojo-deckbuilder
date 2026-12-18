@@ -174,8 +174,8 @@ function CatalogToolbar({ shown, matches, binder, layout, onLayout, sort, onSort
   return <>
     <div className="sp-result-toolbar">
       <CatalogLayoutChoices layout={layout} onChange={onLayout} />
-      <label><span className="sp-sort-word">Sort</span> <select aria-label="Sort the cards" value={sort} onChange={(event) => onSort(event.target.value)}><option value="catalog">Catalog order</option><option value="name">Name</option><option value="cost">Buy cost</option><option value="collected">Collected first</option></select></label>
-      {layout === "cards" && <button type="button" className="button ghost sp-roomy-toggle" aria-pressed={roomy} onClick={() => onRoomy(!roomy)}>Larger cards</button>}
+      <label><span className="sp-sort-word">Sort</span> <select aria-label="Sort the cards" value={sort} onChange={(event) => onSort(event.target.value)}><option value="catalog">Catalog</option><option value="name">Name</option><option value="cost">Cost</option><option value="collected">Collected</option></select></label>
+      {layout === "cards" && <button type="button" className="button ghost sp-roomy-toggle" aria-pressed={roomy} onClick={() => onRoomy(!roomy)}><svg className="sp-roomy-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg><span className="sp-roomy-word">Larger cards</span></button>}
     </div>
     <p className="sp-count" aria-live="polite">{matches > shown ? `${shown} of ` : ""}{matches} {binder ? "saved " : ""}{matches === 1 ? "card" : "cards"}</p>
   </>;

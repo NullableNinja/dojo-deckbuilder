@@ -62,7 +62,7 @@
   .sp-page.is-embedded .sp-head .eyebrow, .sp-page.is-embedded .sp-head h2 { display: none; }
   .sp-page.is-embedded .sp-head p { margin: 0; font-size: 13.5px; line-height: 1.45; }
   /* The totals and the ⓘ fold share one row (W1-22); open, the fold takes the full width under them. */
-  .sp-page.is-embedded .sp-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 8px; }
+  .sp-page.is-embedded .sp-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; }
   .sp-page.is-embedded .sp-head .sp-totals { margin: 0; }
   .sp-page.is-embedded .sp-about { margin-top: 0; }
   .sp-page.is-embedded .sp-about[open] { flex-basis: 100%; }
@@ -132,4 +132,11 @@
   .sp-sort-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .sp-result-toolbar .button { min-height: 44px; padding-inline: 10px; white-space: nowrap; }
   .sp-grid.is-roomy { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sp-roomy-glyph { display: none; }
+}
+/* Up to 420px, Larger cards is a 44px icon toggle (its words read, not drawn), so the sort select shows its whole choice. */
+@media (max-width: 420px) {
+  .sp-result-toolbar .sp-roomy-toggle { justify-content: center; width: 44px; padding: 0; flex: none; }
+  .sp-roomy-glyph { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .sp-roomy-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }

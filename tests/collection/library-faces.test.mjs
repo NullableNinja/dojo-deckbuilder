@@ -28,3 +28,16 @@ test("on a phone the layout pair, the sort and Larger cards share one 44px row; 
   assert.match(css, /\.sp-result-toolbar \{ flex-wrap: nowrap; gap: 6px; \}/);
   assert.match(css, /\.sp-result-toolbar \.button \{ min-height: 44px;/);
 });
+
+test("review nits: Larger cards is an icon up to 420px, the h1 is read not drawn sideways, the open fold clears the totals", () => {
+  const page = read("app/cards/printing-page.tsx");
+  assert.match(page, /<svg className="sp-roomy-glyph"[^>]*aria-hidden="true">.*<span className="sp-roomy-word">Larger cards<\/span>/);
+  const css = read("app/cards/printing-page.css");
+  const narrow = css.slice(css.indexOf("@media (max-width: 420px) {"));
+  assert.match(narrow, /\.sp-result-toolbar \.sp-roomy-toggle \{[^}]*width: 44px;/);
+  assert.match(narrow, /\.sp-roomy-word \{ position: absolute; width: 1px;/);
+  assert.match(css, /\.sp-page\.is-embedded \.sp-head \{ display: flex;[^}]*gap: 6px 8px; \}/, "a row gap keeps the fold's focus ring off the totals");
+  assert.match(page, /<option value="catalog">Catalog<\/option><option value="name">Name<\/option><option value="cost">Cost<\/option><option value="collected">Collected<\/option>/, "short choices fit a 320 row");
+  const library = read("app/cards/card-library.css");
+  assert.match(library, /\(max-width: 1099px\) and \(max-height: 500px\) and \(orientation: landscape\) \{\n  \.library-heading h1 \{ position: absolute; width: 1px;[^\n]*\n  \.card-library-page \.sp-page\.is-embedded \.sp-head \.eyebrow, [^{]*\{ display: none; \}/);
+});
