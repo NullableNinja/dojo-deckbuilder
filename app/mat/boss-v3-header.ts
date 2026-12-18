@@ -54,7 +54,7 @@ function strikeLine(game: V3Game, step: Step, done: boolean): V3Line {
   const zone = step.zone ?? null;
   const target = targetName(game, step.targetId);
   const rule = step.windup ? `Wind-up lands · ${zone} · ${step.power} → ${target}` : `${zone} strike · ${step.power} Power → ${target}`;
-  const answer = step.answerable === false ? null : step.cancelled ? "Called off" : `Block ${zone}`;
+  const answer = step.cancelled ? "Called off" : step.answerable === false ? null : `Block ${zone}`;
   return { kind: step.windup ? "windup" : "strike", rule, answer, state: stateOf(step, done), zone, card: card(step) };
 }
 
@@ -105,7 +105,8 @@ export const memoAnnouncementKey = (header: BossV3Header) => [header.encounter, 
 
 /** The sentence for a plan: its first line and that line's answer, worded the same whichever step is being played. */
 export function memoAnnouncement(header: BossV3Header) {
-  const line = header.memo[0];
+  // A called-off line is news, but never the headline: the announcement leads with what will happen.
+  const line = header.memo.find((entry) => entry.state !== "off") ?? header.memo[0];
   if (!line) return `${header.name}: nothing announced.`;
   const when = header.composure.flustered ? "" : ", next turn";
   return `${header.name}${when}: ${line.rule.replace(/\s*·\s*/g, ", ").replace("→", "at")}.${line.answer ? ` Answer: ${line.answer}.` : ""}`;

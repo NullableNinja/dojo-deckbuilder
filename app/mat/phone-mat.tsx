@@ -13,6 +13,7 @@
 // Designed from how phone card games handle a hand (docs/phone-mat.md): cards big enough to hit, the legal ones
 // raised and lit, a read step before a play so a card is never played by accident, and the clash in the middle.
 import { useModalDialog } from "../ui/modal-dialog";
+import { useBackCloses } from "../shell/use-back-closes";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { artistUrl, facingProps, fighterIllustrationUrl, presentationSlug } from "../cards/card-art";
 import type { EngineCard } from "./clash-engine.ts";
@@ -39,6 +40,8 @@ import { focusHandCard, PhoneHandFan } from "./phone-hand-fan";
 import { ghostValueWords, hpBarWords, hpGhost, type HpGhost } from "./hp-ghost";
 import { PhoneHandList } from "./phone-hand-list";
 import { PhoneStatGlossary } from "./phone-stat-glossary";
+import { dockSignature } from "./dock-settle.ts";
+import { useDockSettle } from "./dock-settle-hook.ts";
 
 // ---------- Which layout ----------
 
@@ -305,7 +308,8 @@ function PhoneDock({ decision, manual, buttons, extras, tags, tag, seat, game, c
     observer.observe(rail);
     return () => observer.disconnect();
   }, [chipCount]);
-  return <footer className="pm-dock" aria-label="Next legal action">
+  const settle = useDockSettle(dockSignature(shown, [...extras.offers, ...extras.combos, ...chips, ...extras.scene]));
+  return <footer className="pm-dock" aria-label="Next legal action" {...settle}>
     <div className={`pm-decision is-${decision.priority}`} role="status" aria-live="polite">
       <span className="pm-decision-owner">{decision.owner} <small>· Round {game.round}{manual ? " · Manual" : ""}</small></span>
       <b>{decision.title}</b>
@@ -329,6 +333,7 @@ function PhoneDock({ decision, manual, buttons, extras, tags, tag, seat, game, c
 function PhoneMenu({ open, explain, phase, onClose, desk, loadout, log, exit, tableLayout, reference, sound, wear, assist, meId, themId, canDesk }: { open: boolean; explain: boolean; phase: MatPhase; onClose: () => void; sound: PhoneMatProps["sound"]; wear: boolean; assist: boolean; meId: number; themId: number; canDesk: boolean } & PhoneMatProps["open"]) {
   const ref = useRef<HTMLDialogElement>(null);
   useModalDialog(ref, open);
+  useBackCloses("mat-menu", open, onClose);
   const then = (run: () => void) => () => { onClose(); run(); };
   return <dialog ref={ref} className="pm-menu" aria-labelledby="pm-menu-title" onClose={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <div className="pm-menu-sheet">

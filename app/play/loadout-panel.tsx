@@ -11,6 +11,7 @@ import { MomentumMeter } from "../mat/mat-parts";
 import "./loadout-panel.css";
 import arenaEffects from "../../content/experimental/status-effects.json";
 import { useShellHold } from "../shell/shell-busy-hooks";
+import { useBackCloses } from "../shell/use-back-closes";
 import { LAYER, TopLayer } from "../shell/top-layer";
 
 const signed = (value: number) => (value > 0 ? `+${value}` : `${value}`);
@@ -63,6 +64,7 @@ function useSheetFocus(sheetRef: RefObject<HTMLElement | null>, closeRef: RefObj
 /** Known Combos, opened from the mat's Combos chip: each Combo's window and Momentum cost; a tap opens its card. */
 export function KnownCombosSheet({ game, seat, title, onInspect, onClose }: { game: EngineGame; seat: EngineSeat; title: string; onInspect: (card: EngineCard) => void; onClose: () => void }) {
   useShellHold("modal");
+  useBackCloses("mat-combos", true, onClose);
   const closeRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLElement>(null);
   useSheetFocus(sheetRef, closeRef, onClose);
@@ -80,6 +82,7 @@ export function KnownCombosSheet({ game, seat, title, onInspect, onClose }: { ga
 
 export function LoadoutPanel({ game, seat, title, onInspect, onClose }: { game: EngineGame; seat: EngineSeat; title: string; onInspect: (card: EngineCard) => void; onClose: () => void }) {
   useShellHold("modal");
+  useBackCloses("mat-loadout", true, onClose);
   const closeRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLElement>(null);
   const ledger = loadoutLedger(game, seat, { equipmentEffects: true });

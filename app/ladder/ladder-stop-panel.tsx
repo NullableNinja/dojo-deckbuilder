@@ -133,6 +133,20 @@ export function BoutChoices({ handFirst, battling, onAuto, onFightYourself, auto
   return <>{handFirst ? [hand, auto] : [auto, hand]}</>;
 }
 
+/**
+ * Who meets whom at a bout stop (W2-12): each side's HP under its portrait, and the opponent's difficulty, where the eye
+ * already is. The stop panel and auto-continue's between-bouts card share it.
+ */
+export function FieldVersus({ run, setup }: { run: FieldRun; setup: ReturnType<typeof boutSetup> }) {
+  const them = setup.position.seats[1];
+  const stillHurt = them.maxHp !== undefined && them.hp < them.maxHp;
+  return <div className="field-versus">
+    <figure><img src={portrait(run.fighterId)} alt="" {...facingProps(portrait(run.fighterId))} /><figcaption><b>{run.hp}/{run.maxHp} HP</b><span>You</span></figcaption></figure>
+    <span aria-hidden="true">vs</span>
+    <figure><img src={portrait(setup.opponentId)} alt="" {...facingProps(portrait(setup.opponentId))} /><figcaption><b>{stillHurt ? `${them.hp}/${them.maxHp}` : them.hp} HP</b><span>{setup.difficulty}<span className="sr-only"> difficulty</span></span></figcaption></figure>
+  </div>;
+}
+
 /** A bout, an elite, a boss or a grudge match: who you face, its twist and stakes, and how to play it. */
 function BoutPanel({ run, stop, compact, controls, lead, briefing }: { run: FieldRun; stop: Stop; compact: boolean; controls: BoutControls; lead?: ReactNode; briefing?: ReactNode }) {
   const { chain, after, battling, autoError, watch, onWatch, onAuto, onFightYourself, onResume, boutHeading, grudgeOpen, onGrudgeClosed } = controls;
@@ -160,12 +174,7 @@ function BoutPanel({ run, stop, compact, controls, lead, briefing }: { run: Fiel
   </>;
   return <div className={`field-bout${rival ? " field-bout--grudge" : ""}`}>
     {lead && <div className="field-bout-lead">{lead}</div>}
-    {/* W2-12: each side's HP under its portrait, and the opponent's difficulty, where the eye already is. */}
-    <div className="field-versus">
-      <figure><img src={portrait(run.fighterId)} alt="" {...facingProps(portrait(run.fighterId))} /><figcaption><b>{run.hp}/{run.maxHp} HP</b><span>You</span></figcaption></figure>
-      <span aria-hidden="true">vs</span>
-      <figure><img src={portrait(setup.opponentId)} alt="" {...facingProps(portrait(setup.opponentId))} /><figcaption><b>{stillHurt ? `${them.hp}/${them.maxHp}` : them.hp} HP</b><span>{setup.difficulty}<span className="sr-only"> difficulty</span></span></figcaption></figure>
-    </div>
+    <FieldVersus run={run} setup={setup} />
     {rival && <span className="eyebrow">Grudge match · Off the clock</span>}
     <h2 ref={boutHeading} tabIndex={-1}>{title}</h2>
     {compact && actions}

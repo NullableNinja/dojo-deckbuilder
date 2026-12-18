@@ -53,6 +53,15 @@
     --pf-brass-soft: #f0dca9;
     --pf-guard: #427283;
     --pf-guard-soft: #d3e3e4;
+    /* A glyph or word on a --pf-guard fill (the Guarded shield): cream by day, ink at night, where the guard is pale. */
+    --pf-on-guard: #fffaf0;
+    /* Burning on the HP bar (flame tips, spark glow). Its own value, never an alias of the action colour, which the
+       accent setting re-colours (teal under Guard): a status reads the same whatever the accent. */
+    --pf-status-fire: #bf4630;
+    /* The other HP-bar statuses' hues (app/mat/hp-bar.css), and the ink every status layer is edged with: a theme's darkest
+       board ink, 3:1 or more on each health tier's fill in both themes, so a status shows on any tier. */
+    --pf-status-ink: var(--pf-board-charcoal);
+    --pf-status-frost: #d6ecf7; --pf-status-water: #2f86d6; --pf-status-heal: #f2a7c3; --pf-status-poison: #6b3fd0; --pf-status-shock: #e8b400;
     --pf-violet: #685582;
     --pf-danger: #b83c39;
     /* Text placed on always-ink surfaces (header, footer, ink cards, stamps). Never a fill. */
@@ -162,6 +171,8 @@
     --pf-blue: #cfd3d8; --pf-blue-deep: #15171a; --pf-action: #f3866c; --pf-on-action: #1b1310; --pf-action-text: var(--pf-action); --pf-action-deep: #b84535; --pf-brass: #e3b457; --pf-brass-soft: #5a4522; --pf-guard: #8fc6c4; --pf-guard-soft: #1e4046; --pf-violet: #c9adde; --pf-danger: #f0786d;
     --pf-brass-on-ink: #ecd59c; --pf-brass-text: #e8bd62; --pf-focus: var(--pf-brass); --pf-on-blue: #16181b; --pf-blue-fill: #2b5580; --pf-on-blue-fill: #fffaf0; --pf-scrim: rgba(8, 9, 11, .8);
     --pf-ink-panel: #2d3239;
+    --pf-on-guard: #16181b; --pf-status-fire: #f3866c;
+    --pf-status-frost: #bfe3f7; --pf-status-water: #75b9ec; --pf-status-heal: #f4b6cb; --pf-status-poison: #a388f2; --pf-status-shock: #f2cd3c;
     --pf-auto-tape: #3b5674; --pf-auto-tape-ink: #f3f1ec; --pf-auto-tape-edge: var(--pf-brass-on-ink);
     --pf-tour-scrim: rgba(6, 7, 9, .68); --pf-tour-ring: var(--pf-brass); --pf-tour-ring-shadow: rgba(0, 0, 0, .7);
     --pf-auto-hand-filter: saturate(.4) brightness(.66);
@@ -249,9 +260,6 @@
   /* Where the action fill is light and its text is ink (night, and the Brass accent by day), hover lifts the fill
      instead of darkening it, so the ink keeps its contrast. */
   :root:is([data-theme="dark"], [data-accent="brass"]) .button.primary:hover { background: color-mix(in srgb, var(--pf-action) 82%, #fff); }
-  /* A disabled button looks unavailable (it used to look exactly like its live neighbours). */
-  .button:disabled { opacity: .45; cursor: not-allowed; }
-  .button:disabled:hover { transform: none; box-shadow: none; }
   .button.ghost { border-color: var(--pf-line-strong); background: var(--pf-surface-raised); }
   .button.ghost:hover { background: var(--pf-surface); }
   /* 44px tall hit area; the underline still hugs the words. */
@@ -298,6 +306,7 @@
   @media (max-width: 760px) {
     /* Its distance from the bottom is the shell's one rule, --pf-pinned-bottom (app/shell/shell.css, W1-07). */
     .pf-pinned-cta { position: sticky; z-index: 5; }
+    :root:has(.pf-pinned-cta) { --pf-pinned-dock-height: 96px; } /* the tallest: a two-line button on its paper bar */
     body:has(.pf-pinned-cta) .back-to-top { display: none; }
   }
   /* The Ladder pins its bout bar up to 860px, and the Job Board's contracts end in a button at the right edge: the Top
@@ -459,7 +468,6 @@
   .detail-modal { position: relative; width: min(760px, 100%); max-height: min(820px, calc(100vh - 44px)); overflow: auto; padding: clamp(25px, 5vw, 46px); color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-lifted); }
   .detail-modal { border-top: 6px solid var(--pf-action); }
   .detail-modal.accent-gold { border-top-color: var(--pf-brass); }
-  .detail-modal.accent-green { border-top-color: var(--pf-guard); }
   .modal-burst { position: absolute; right: 36px; top: 32px; width: 54px; height: 54px; border: 2px solid var(--pf-action); transform: rotate(20deg); }
   .modal-burst::after { content: "!"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--pf-action); font-family: var(--pf-display); font-size: 33px; transform: rotate(-20deg); }
   .modal-close { position: absolute; top: 14px; right: 14px; z-index: 3; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--pf-line); color: var(--pf-ink); background: var(--pf-surface); font-size: 23px; cursor: pointer; }
@@ -689,6 +697,10 @@
 }
 
 @layer utilities {
+  /* A disabled action reads "not yet": dashed paper in muted ink, the same in both themes (an opacity wash turned ember
+     pink on paper and brown at night). The one rule for every .button and .bout-fight; utilities come after components,
+     so it wins without specificity games. */
+  :is(.button, .bout-fight):is(:disabled, [aria-disabled="true"]) { color: var(--pf-muted); background: var(--pf-surface-dim); border: 1.5px dashed var(--pf-line-strong); box-shadow: none; transform: none; translate: none; opacity: 1; cursor: not-allowed; }
   @keyframes pf-route-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @keyframes pf-toast-progress { from { transform: scaleX(1); } to { transform: scaleX(0); } }
   @keyframes pf-lab-pulse { from { opacity: .4; transform: scaleX(.82); transform-origin: left; } to { opacity: 1; transform: scaleX(1); transform-origin: left; } }

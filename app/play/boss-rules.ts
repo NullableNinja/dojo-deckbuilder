@@ -2,7 +2,7 @@
 // the whole Bosses V3 stack is reviewed: off, "Your ladder" and the Cases deal the original rules with no stamp, so
 // every save and replay is unchanged. On, they deal revision 3 encounters (docs/bosses-v3.md): a random ladder drawn
 // from the match seed, or a Case's fixed three. The Preview tab always deals revision 3. Framework-free, for Node tests.
-import { caseEncountersV3, drawLadderV3, rosterSummaryV3, V3_REVISION } from "../../engine/bosses/v3/content.mjs";
+import { caseEncountersV3, drawLadderV3, rosterSummaryV3, V3_CASES, V3_REVISION } from "../../engine/bosses/v3/content.mjs";
 import { Rng } from "../../engine/rng.mjs";
 import { newSeed, type SessionSetup } from "../mat/engine-session.ts";
 import { V3_LIVE } from "./boss-rules-switch.ts";
@@ -52,4 +52,10 @@ export function redrawPreviewSeed(current: number, draw: () => number = newSeed,
   let next = draw();
   for (let attempt = 1; attempt < tries && ladderKey(next) === shown; attempt += 1) next = draw();
   return next;
+}
+
+/** A Case's briefing: its V3 story when the Case deals V3 and its Bosses changed (content/bosses/v3/cases.json), else
+ * the original (content/case-files.json). */
+export function caseBriefing(file: { id: string; briefing: string }, live = V3_LIVE): string {
+  return (live && (V3_CASES as { id: string; briefing?: string }[]).find((entry) => entry.id === file.id)?.briefing) || file.briefing;
 }

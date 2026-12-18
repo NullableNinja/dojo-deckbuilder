@@ -189,6 +189,6 @@ export function mergeTimesheets(left, right) {
  * played by hand carries no tag; any other source names itself, with "Keep going unpaid" and a watched reel's speed
  * when they apply. A preview of the same filing (the Ladder reel's "+N Merit" stamp) tags it the same way.
  */
-export function timesheetReceipt(receipt, source, { unpaid = false, speed = 1 } = {}) {
-  return source === "hand" ? receipt : { ...receipt, timesheet: { source, ...(unpaid ? { unpaid: true } : {}), ...(speed > 1 ? { speed } : {}) } };
+export function timesheetReceipt(receipt, source, { unpaid = false, speed = 1, watchedSeconds } = {}) {
+  return source === "hand" ? receipt : { ...receipt, timesheet: { source, ...(unpaid ? { unpaid: true } : {}), ...(speed > 1 ? { speed } : {}), ...(Number.isFinite(watchedSeconds) ? { watchedSeconds: Math.round(watchedSeconds * 10) / 10 } : {}) } };
 }
