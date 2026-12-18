@@ -18,7 +18,8 @@
 // - Numbered sprite PNGs (sprites/NN-<pose>.png) convert like any other sprite: the loader reads the pose from the
 //   name. (They used to ship as PNG, about 1 MB a pose; docs/art/sprite-audit-2026-12.md.)
 // - Every fighter sprite WebP also gets a half-size twin in sprites/half/ (574x686), which phones load instead
-//   (app/mat/sprite-size.ts, the fighter-sprite-sizes plugin in vite.config.ts). A twin is made once, when missing.
+//   (app/mat/sprite-size.ts, the fighter-sprite-sizes plugin in vite.config.ts). half/sources.json records each
+//   sprite's hash: a twin is remade when its sprite changes and removed when its sprite is gone.
 // - A master is moved to art-sources/<same path>; an older, different master already there is archived first as
 //   <name>.<first 8 hex of its sha256>.<ext>. A WebP without a master is never touched. A second run finds nothing.
 import { execFileSync } from "node:child_process";
@@ -144,29 +145,62 @@ function keepMaster(root, { rel, archive }) {
   return archived;
 }
 
-/** Fighter sprite WebPs (repository-relative) that have no half-size twin yet, with the twin's path. */
-export function missingHalves(root = REPO) {
-  const jobs = [];
+/** Each sprites/half/ folder keeps the hash of the sprite every twin was made from, so a replaced sprite gets a new twin. */
+const TWIN_SOURCES = "sources.json";
+const readSources = (path) => (existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {});
+
+/**
+ * Half-size twins to (re)make and to remove: a twin is made when it is missing or its sprite changed since (the hash in
+ * half/sources.json differs: a new master converted this run, or a WebP replaced in place); a twin whose sprite is gone
+ * is removed, so the build never serves art the pack no longer has.
+ */
+export function staleHalves(root = REPO) {
+  const jobs = [], orphans = [];
   for (const spriteRoot of SPRITE_ROOTS) {
+    const folders = new Map();
     for (const path of filesUnder(join(root, spriteRoot))) {
       const rel = relative(root, path).split(sep).join("/");
-      if (!SPRITE_WEBP.test(rel)) continue;
-      const half = `${dirname(rel)}/${HALF_SPRITE.folder}/${basename(rel)}`;
-      if (!existsSync(join(root, half))) jobs.push({ rel, half });
+      const folder = dirname(rel);
+      if (SPRITE_WEBP.test(rel)) (folders.get(folder) ?? folders.set(folder, { sprites: [], twins: [] }).get(folder)).sprites.push(rel);
+      else if (basename(folder) === HALF_SPRITE.folder && rel.endsWith(".webp")) {
+        const sprites = dirname(folder);
+        (folders.get(sprites) ?? folders.set(sprites, { sprites: [], twins: [] }).get(sprites)).twins.push(rel);
+      }
+    }
+    for (const [folder, { sprites, twins }] of folders) {
+      const sources = readSources(join(root, folder, HALF_SPRITE.folder, TWIN_SOURCES));
+      for (const rel of sprites) {
+        const half = `${folder}/${HALF_SPRITE.folder}/${basename(rel)}`;
+        const hash = shortHash(join(root, rel));
+        if (!existsSync(join(root, half)) || sources[basename(rel)] !== hash) jobs.push({ rel, half, hash });
+      }
+      const kept = new Set(sprites.map((rel) => basename(rel)));
+      orphans.push(...twins.filter((twin) => !kept.has(basename(twin))));
     }
   }
-  return jobs;
+  return { jobs, orphans };
 }
 
-/** Makes the missing half-size twins (scaled down to fit HALF_SPRITE.box, alpha kept). Returns one record per twin. */
+/** Makes the stale half-size twins (scaled down to fit HALF_SPRITE.box, alpha kept), removes orphans, records the hashes. */
 export function halfSprites(root = process.env.ART_INTAKE_ROOT || REPO) {
-  const jobs = missingHalves(root);
+  const { jobs, orphans } = staleHalves(root);
   for (const { half } of jobs) mkdirSync(dirname(join(root, half)), { recursive: true });
   const results = convertAll(root, jobs.map(({ rel, half }) => ({ rel, webp: half, rule: { box: HALF_SPRITE.box, fit: "contain", alpha: true, quality: HALF_SPRITE.quality, method: HALF_SPRITE.method } })));
-  return jobs.map((job, index) => ({ ...job, size: results[index].size }));
+  for (const orphan of orphans) rmSync(join(root, orphan));
+  const touched = new Set([...jobs.map(({ half }) => dirname(half)), ...orphans.map((orphan) => dirname(orphan))]);
+  for (const folder of touched) {
+    const path = join(root, folder, TWIN_SOURCES);
+    const sources = readSources(path);
+    for (const { rel, half, hash } of jobs) if (dirname(half) === folder) sources[basename(rel)] = hash;
+    for (const orphan of orphans) if (dirname(orphan) === folder) delete sources[basename(orphan)];
+    const names = Object.keys(sources).sort();
+    if (names.length) writeFileSync(path, `${JSON.stringify(Object.fromEntries(names.map((name) => [name, sources[name]])), null, 2)}\n`);
+    else if (existsSync(path)) rmSync(path);
+  }
+  return jobs.map((job, index) => ({ rel: job.rel, half: job.half, size: results[index].size }));
 }
 
-/** Converts every waiting master under root, then makes any missing half-size sprite twins. Returns one record per master. */
+/** Converts every waiting master under root, then remakes any stale half-size sprite twins. Returns one record per master. */
 export function runIntake({ root = process.env.ART_INTAKE_ROOT || REPO, dryRun = false, onHalf = () => {} } = {}) {
   const jobs = findMasters(root);
   if (dryRun) return jobs.map((job) => ({ ...job, size: null }));
@@ -176,22 +210,25 @@ export function runIntake({ root = process.env.ART_INTAKE_ROOT || REPO, dryRun =
   return records;
 }
 
-/** "Art intake: N images" and one line per image, for the commit CI makes. */
-export function commitMessage(records) {
+/** "Art intake: N images[, M half-size sprite twins]" and one line per file, for the commit CI makes. */
+export function commitMessage(records, halves = []) {
   const lines = records.map(({ rel, webp, size }) => `- ${webp}${size ? ` (${size[0]}x${size[1]})` : ""} from ${basename(rel)}`);
-  return `Art intake: ${records.length} image${records.length === 1 ? "" : "s"}\n\n${lines.join("\n")}\n`;
+  const twins = halves.map(({ half }) => `- ${half}`);
+  const title = `Art intake: ${records.length} image${records.length === 1 ? "" : "s"}${halves.length ? `, ${halves.length} half-size sprite twin${halves.length === 1 ? "" : "s"}` : ""}`;
+  return `${title}\n\n${[...lines, ...twins].join("\n")}\n`;
 }
 
 function main(argv) {
   const dryRun = argv.includes("--dry-run");
   const messageAt = argv.indexOf("--commit-message");
-  let halves = 0;
-  const records = runIntake({ dryRun, onHalf: ({ half, size }) => { halves += 1; console.log(`half-size twin ${half} (${size[0]}x${size[1]})`); } });
+  const halves = [];
+  const records = runIntake({ dryRun, onHalf: (half) => { halves.push(half); console.log(`half-size twin ${half.half} (${half.size[0]}x${half.size[1]})`); } });
   for (const { rel, webp, size, archived } of records) {
     console.log(`${dryRun ? "would convert" : "converted"} ${rel} -> ${webp}${size ? ` (${size[0]}x${size[1]})` : ""}${archived ? `; older master kept as ${archived}` : ""}`);
   }
-  console.log(`Art intake: ${records.length} image${records.length === 1 ? "" : "s"}${dryRun ? " waiting" : " converted"}${halves ? `, ${halves} half-size sprite twin${halves === 1 ? "" : "s"} made` : ""}.`);
-  if (messageAt >= 0 && records.length && !dryRun) writeFileSync(argv[messageAt + 1], commitMessage(records));
+  console.log(`Art intake: ${records.length} image${records.length === 1 ? "" : "s"}${dryRun ? " waiting" : " converted"}${halves.length ? `, ${halves.length} half-size sprite twin${halves.length === 1 ? "" : "s"} made` : ""}.`);
+  // The deploy commits whatever changed under app/assets with this message, so it is written whenever anything was made.
+  if (messageAt >= 0 && (records.length || halves.length) && !dryRun) writeFileSync(argv[messageAt + 1], commitMessage(records, halves));
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv.slice(2));

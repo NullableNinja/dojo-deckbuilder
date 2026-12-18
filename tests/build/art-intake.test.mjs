@@ -96,6 +96,52 @@ test("a WebP sprite without a half-size twin gets one, and only once", { skip },
   assert.deepEqual(halfSprites(ROOT), []);
 });
 
+/** The colour of a twin's centre pixel (the sprites drawn here are one block, so it tells the art apart). */
+const centre = (rel) => JSON.parse(python(`image = Image.open(args["path"]).convert("RGBA")
+print(json.dumps(list(image.getpixel((image.width * 3 // 8, image.height * 3 // 8)))))`, { path: join(ROOT, rel) }));
+
+/** Whether a twin's centre is about `colour` (the twin is lossy WebP, so a channel may be off by a few). */
+const looksLike = (rel, colour) => centre(rel).slice(0, 3).every((channel, index) => Math.abs(channel - colour[index]) <= 6);
+
+/** Writes a WebP sprite at rel: a solid block of `colour` on a clear 1147x1372 canvas. */
+function webpSprite(rel, colour) {
+  mkdirSync(dirname(join(ROOT, rel)), { recursive: true });
+  python(`image = Image.new("RGBA", (1147, 1372), (0, 0, 0, 0))
+image.paste(tuple(args["colour"]) + (255,), (286, 343, 573, 686))
+image.save(args["path"], "WEBP", lossless=True)`, { path: join(ROOT, rel), colour });
+}
+
+test("a replaced sprite gets a fresh twin; a removed sprite loses its twin", { skip }, async () => {
+  const { halfSprites } = await import("../../scripts/build/art-intake.mjs");
+  const sprite = "app/assets/fighters/twin-fighter/sprites/03-strike-mid.webp";
+  const twin = "app/assets/fighters/twin-fighter/sprites/half/03-strike-mid.webp";
+  webpSprite(sprite, [200, 30, 30]);
+  assert.deepEqual(halfSprites(ROOT).map((record) => record.half), [twin]);
+  assert.ok(looksLike(twin, [200, 30, 30]));
+  // The WebP is replaced in place (an upload of a new WebP): the twin follows it.
+  webpSprite(sprite, [30, 30, 200]);
+  assert.deepEqual(halfSprites(ROOT).map((record) => record.half), [twin]);
+  assert.ok(looksLike(twin, [30, 30, 200]), "the twin shows the new art");
+  assert.deepEqual(halfSprites(ROOT), [], "an unchanged sprite is left alone");
+  // A new PNG master for the same pose: the intake converts it and the twin follows.
+  png("app/assets/fighters/twin-fighter/sprites/03-strike-mid.png", [1147, 1372], true);
+  await intake();
+  assert.ok(looksLike(twin, [40, 50, 90]), "the twin shows the new master");
+  // The sprite is deleted: its twin goes too, so the build never serves art the pack no longer has.
+  rmSync(join(ROOT, sprite));
+  halfSprites(ROOT);
+  assert.ok(!existsSync(join(ROOT, twin)));
+});
+
+test("a run that only makes twins still writes the commit message the deploy commits with", { skip }, () => {
+  webpSprite("app/assets/fighters/twin-only/sprites/01-ready-stance.webp", [90, 160, 60]);
+  const message = join(ROOT, "intake-message.txt");
+  const run = spawnSync(process.execPath, ["scripts/build/art-intake.mjs", "--commit-message", message], { cwd: new URL("../../", import.meta.url).pathname, env: { ...process.env, ART_INTAKE_ROOT: ROOT }, encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr);
+  assert.ok(existsSync(message), "the deploy's git commit --file needs this file");
+  assert.match(readFileSync(message, "utf8"), /^Art intake: 0 images, 1 half-size sprite twin\n[\s\S]*twin-only\/sprites\/half\/01-ready-stance\.webp/);
+});
+
 test("a second run changes nothing", { skip }, async () => {
   const before = readFileSync(join(ROOT, "app/assets/editions/second-printing/ddb-atk-core-001.webp"));
   assert.deepEqual(await intake(), []);
