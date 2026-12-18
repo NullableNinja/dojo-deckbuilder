@@ -8,7 +8,7 @@ import { fighterById, fighterName, todaysBout } from "../today/daily-roster";
 import { useDailyRecord } from "../today/daily-store";
 import { fieldTestStatus } from "../ladder/ladder-status";
 import type { HomeHero } from "./home-hero";
-import { boardFor, completedOn } from "../today/job-board";
+import { boardFor, completedOn } from "../today/job-postings";
 import { attemptsLeft, readReview, REVIEW, reviewFor } from "../today/quarterly-review";
 import { serializeRoute, type SiteRoute } from "../shell/routing";
 import { sagaRunLine, sagaStatus } from "../story/story-status";
