@@ -2,6 +2,7 @@
 // Node. Every rule stays in engine/story: this file only names things (space kinds, effect words), classifies the
 // decision the engine is waiting on, and asks the engine itself where a die would land (by stepping a copy of the run:
 // `step` is pure), so nothing here prices, scores or moves anything. It never branches on a story, chapter or fighter id.
+import { COUNTED_GOALS, GOAL_NOTES, GOAL_WORDS, type GoalRole } from "./story-goal-words.ts";
 import { bossPreview, choiceBlockedReason, describe, legalActions, runReceipt, step } from "../../engine/story/chapter-run.mjs";
 import { companionsOf } from "../../engine/story/dice.mjs";
 import { gambleShares } from "../../engine/story/events.mjs";
@@ -148,7 +149,6 @@ export function deskItemView(env: RunEnv, id: string, names?: Names) {
 
 // ---------- A space's info sheet (the engine's spaceInfo, in words) ----------
 
-export type GoalRole = "goal" | "avoid" | "pickup" | "dropoff";
 export type SpaceInfo = { id: string; kind: string; lap?: boolean; label: string | null; wing: string | null; land: any; extra: Effect[]; pass: Effect[]; passDeals: boolean; exact: Effect[]; objective: GoalRole | null; visited: number; passed: number; here: boolean };
 type SpaceRow = { heading: string; lines: string[] };
 
@@ -183,17 +183,6 @@ function landingLines(land: any, names?: Names): string[] {
 }
 
 /** The rows a space's info sheet prints: what it is, landing, passing, an exact landing, the goal, the record. */
-/** Goal kinds whose count is spaces landed on: only these print "2 of 3" (an underRolls count is a roll limit). */
-const COUNTED_GOALS = ["collect", "key", "exact"];
-
-/** What a space is to the board goal (engine objectiveRole), for its info sheet. */
-const GOAL_WORDS: Record<GoalRole, string> = {
-  goal: "Landing here counts toward the board goal.",
-  avoid: "Keep clear: the board goal is lost or set back here.",
-  pickup: "Pick up what the board goal asks you to carry.",
-  dropoff: "Bring what you carry here, landing or passing, to meet the board goal.",
-};
-
 export function spaceRows(info: SpaceInfo, names?: Names, wingLabel?: string | null): SpaceRow[] {
   const rows: SpaceRow[] = [];
   const kindLine = info.kind === "story" && info.land?.opensOnLap > 1 && info.land?.does !== "scene" && !info.land?.seen ? [`Opens on lap ${info.land.opensOnLap}.`] : [];
@@ -424,6 +413,7 @@ export function logNotes(log: LogEntry[], env?: RunEnv): string[] {
     else if (entry.kind === "reveal" && Array.isArray(entry.tiles) && entry.tiles.length) notes.push(`Default route ahead: ${entry.tiles.map((tile) => spaceName(tile.kind)).join(", ")}`);
     else if (entry.kind === "carbonLost") notes.push(`Carbon lost: down to ${entry.hp} HP`);
     else if (entry.kind === "objective") notes.push(`Goal ${entry.progress}/${entry.of}`);
+    else if (entry.kind in GOAL_NOTES) notes.push(GOAL_NOTES[entry.kind](entry));
     else if (entry.kind === "gamble") notes.push(`It came up: ${entry.label}`);
     else if (entry.kind === "iouDue") notes.push(`IOU due: ${entry.label}`);
     else if (entry.kind === "gateClosed") notes.push("The gate is still closed");

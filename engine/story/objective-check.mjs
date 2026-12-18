@@ -4,8 +4,9 @@
 // gate shut on themselves (their goal is filed at the gate). Called by package-check.mjs; reports through its
 // collector. Pure.
 import { OBJECTIVE_KINDS } from "./objectives.mjs";
+import { COUNTING_KINDS } from "./effects.mjs";
+import { lapsForGate } from "./board.mjs";
 
-const COUNTING = /* @__PURE__ */ Object.freeze(["collect", "key", "exact"]);
 const CARRYING = /* @__PURE__ */ Object.freeze(["deliver", "escort"]);
 const MARKS_HAZARDS = /* @__PURE__ */ Object.freeze(["avoid", "escort"]);
 const AT_THE_GATE = /* @__PURE__ */ Object.freeze(["underRolls", "hold"]);
@@ -16,19 +17,72 @@ const marks = (board) => (board.tiles ?? []).filter((tile) => tile.objective);
 const asksObjectiveDone = (condition) => JSON.stringify(condition ?? {}).includes('"objectiveDone"');
 const positiveInteger = (value) => Number.isInteger(value) && value >= 1;
 
-/** Checks a chapter's objective against its board (tiles as a Map by id). */
-export function checkObjective(report, file, chapter, board, tiles) {
+/** The most steps one roll can move: the larger of two kept d6. */
+const MOST_STEPS_A_ROLL = 6;
+
+/** The next spaces from each space: the board's edges and its shortcut exits. */
+function exitsOf(board) {
+  const exits = new Map((board.tiles ?? []).map((tile) => [tile.id, tile.exit ? [tile.exit] : []]));
+  for (const [from, to] of board.edges ?? []) exits.get(from)?.push(to);
+  return exits;
+}
+
+/** The fewest steps from one space to another, never entering a space `blocked` says no to (Infinity if none). */
+function fewestSteps(exits, from, to, blocked = () => false) {
+  const seen = new Map([[from, 0]]);
+  const queue = [from];
+  while (queue.length) {
+    const at = queue.shift();
+    for (const next of exits.get(at) ?? []) {
+      if (next === to) return seen.get(at) + 1;
+      if (seen.has(next) || blocked(next)) continue;
+      seen.set(next, seen.get(at) + 1);
+      queue.push(next);
+    }
+  }
+  return Infinity;
+}
+
+/** Checks a chapter's objective against its board (tiles as a Map by id) and the package's rules. */
+export function checkObjective(report, file, chapter, board, tiles, rules) {
   const objective = chapter.objective;
   if (!objective) return;
   const kind = objective.kind ?? "collect";
   if (!OBJECTIVE_KINDS.includes(kind)) { report.error(file, "objective.kind", `"${kind}" is not an objective kind. Objective kinds: ${OBJECTIVE_KINDS.join(", ")}.`); return; }
-  if (COUNTING.includes(kind) && objectiveSources(board) < objective.count) report.error(file, "tiles", `the objective needs ${objective.count} ways to progress; the board marks ${objectiveSources(board)} (objective spaces, or exact landings that give objective.progress).`);
+  if (COUNTING_KINDS.includes(kind) && objectiveSources(board) < objective.count) report.error(file, "tiles", `the objective needs ${objective.count} ways to progress; the board marks ${objectiveSources(board)} (objective spaces, or exact landings that give objective.progress).`);
   if (CARRYING.includes(kind)) checkCarry(report, file, objective, tiles);
   if (MARKS_HAZARDS.includes(kind) && !marks(board).length) report.error(file, "tiles", `a ${kind} objective needs at least one space marked "objective" (the spaces to keep clear of).`);
   if (kind === "avoid" && objective.allowed !== undefined && !(Number.isInteger(objective.allowed) && objective.allowed >= 0)) report.error(file, "objective.allowed", "allowed is how many marked spaces a clean lap may land on: a whole number, 0 or more.");
   if (kind === "underRolls" && !positiveInteger(objective.count)) report.error(file, "objective.count", "an underRolls objective needs count: the most rolls that reach the gate in time.");
   if (kind === "hold" && !positiveInteger(objective.line)) report.error(file, "objective.line", "a hold objective needs line: the HP the run must not fall below before the gate.");
   if (AT_THE_GATE.includes(kind) && asksObjectiveDone(chapter.laps?.gateOpens)) report.error(file, "laps.gateOpens", `a ${kind} objective is filed at the gate, so the gate cannot wait for it (objectiveDone).`);
+  checkReachable(report, file, chapter, board, tiles, rules, kind);
+}
+
+/** A goal that does not count steps cannot be moved by `objective.progress` from the chapter's board, script or events. */
+export function checkProgressSources(report, file, entry) {
+  const kind = entry.chapter.objective?.kind ?? "collect";
+  if (COUNTING_KINDS.includes(kind)) return;
+  if (JSON.stringify([entry.board, entry.script, entry.events]).includes('"objective.progress"')) report.error(file, "objective.kind", `a ${kind} objective does not count steps, so nothing in the chapter may give objective.progress.`);
+}
+
+/** Whether the goal can be met at all on this board, with the run's numbers. */
+function checkReachable(report, file, chapter, board, tiles, rules, kind) {
+  const objective = chapter.objective;
+  const exits = exitsOf(board);
+  const marked = (id) => Boolean(tiles.get(id)?.objective);
+  if (kind === "hold" && objective.line > rules.startingHp) report.error(file, "objective.line", `the line (${objective.line} HP) is above the starting HP (${rules.startingHp}), so the goal is missed before the first roll.`);
+  if (kind === "avoid" && (objective.allowed ?? 0) >= marks(board).length) report.error(file, "objective.allowed", `allowed (${objective.allowed}) lets a lap land on every marked space (${marks(board).length}), so the goal cannot be missed.`);
+  if (kind === "escort" && fewestSteps(exits, objective.pickup, objective.dropoff, marked) === Infinity) report.error(file, "objective.dropoff", "no road from the pickup to the dropoff stays clear of the marked spaces.");
+  if (kind === "underRolls") {
+    const fewest = lapsForGate({ ...rules.laps, ...chapter.laps }) * Math.ceil(fewestSteps(exits, board.start, board.start) / MOST_STEPS_A_ROLL);
+    if (objective.count < fewest) report.error(file, "objective.count", `the gate needs at least ${fewest} rolls on this board (its laps at ${MOST_STEPS_A_ROLL} steps a roll); ${objective.count} cannot be met.`);
+  }
+  // A story stop that halts a move is neither landed on nor passed, so it cannot be one of these goals' spaces.
+  if (CARRYING.includes(kind) || MARKS_HAZARDS.includes(kind)) {
+    const ends = [objective.pickup, objective.dropoff].filter(Boolean);
+    for (const tile of board.tiles ?? []) if (tile.kind === "story" && (tile.objective || ends.includes(tile.id))) report.error(file, `tiles.${tile.id}`, `a story stop cannot be a ${kind} objective's space: a move that halts there neither lands nor passes.`);
+  }
 }
 
 function checkCarry(report, file, objective, tiles) {

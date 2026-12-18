@@ -138,10 +138,14 @@ export function scheduleEvent(state, { event, delay = {}, if: condition }, log) 
   log.push({ kind: "scheduled", event, delay });
 }
 
+/** Objective kinds that count steps (spaces landed on, `objective.progress` effects) toward `count`. */
+export const COUNTING_KINDS = /* @__PURE__ */ Object.freeze(["collect", "key", "exact"]);
+
 /** Moves a board objective on; its reward effects apply once, when it is done. */
 export function advanceObjective(env, state, amount, log) {
   const objective = env.pkg.chapters.get(state.chapterId).objective;
-  if (!objective || state.objective.done) return;
+  // Only a counting goal moves by steps; a missed goal never moves again (engine/story/objectives.mjs).
+  if (!objective || state.objective.done || state.objective.failed || !COUNTING_KINDS.includes(objective.kind ?? "collect")) return;
   state.objective.progress += amount;
   log.push({ kind: "objective", progress: state.objective.progress, of: objective.count });
   if (state.objective.progress >= objective.count) finishObjective(env, state, log);

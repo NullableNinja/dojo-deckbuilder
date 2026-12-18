@@ -4,7 +4,8 @@
 // name what they are and how they stand (ahead, passed, landed). Every fact comes from the engine's describe(); the
 // board draws, it never decides.
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { boardEdges, boardSpaces, type GoalRole, type RunEnv, type RunState } from "./story-view.ts";
+import { boardEdges, boardSpaces, type RunEnv, type RunState } from "./story-view.ts";
+import type { GoalRole } from "./story-goal-words.ts";
 import { sagaBoardArt, sagaPeg, sagaPortrait, sagaStoryArt } from "./story-assets";
 
 export type BoardLight = { id: string; die: number | string; stop: string; focus: boolean };
