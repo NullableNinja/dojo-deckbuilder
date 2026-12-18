@@ -1,0 +1,28 @@
+# Screenshots
+
+24 shots: #campaigns/story; veteran and new save; phone-360 360x800, phone-390 390x844, phone-412 412x915, phone-landscape 844x390, tablet 820x1180, desktop 1440x900; light and dark; scale 2; seed 20261218, clock 2026-12-14T15:00:00Z, reduced motion.
+
+- [campaigns-story-veteran-phone-360-light.png](campaigns-story-veteran-phone-360-light.png)
+- [campaigns-story-veteran-phone-360-dark.png](campaigns-story-veteran-phone-360-dark.png)
+- [campaigns-story-veteran-phone-390-light.png](campaigns-story-veteran-phone-390-light.png)
+- [campaigns-story-veteran-phone-390-dark.png](campaigns-story-veteran-phone-390-dark.png)
+- [campaigns-story-veteran-phone-412-light.png](campaigns-story-veteran-phone-412-light.png)
+- [campaigns-story-veteran-phone-412-dark.png](campaigns-story-veteran-phone-412-dark.png)
+- [campaigns-story-veteran-phone-landscape-light.png](campaigns-story-veteran-phone-landscape-light.png)
+- [campaigns-story-veteran-phone-landscape-dark.png](campaigns-story-veteran-phone-landscape-dark.png)
+- [campaigns-story-veteran-tablet-light.png](campaigns-story-veteran-tablet-light.png)
+- [campaigns-story-veteran-tablet-dark.png](campaigns-story-veteran-tablet-dark.png)
+- [campaigns-story-veteran-desktop-light.png](campaigns-story-veteran-desktop-light.png)
+- [campaigns-story-veteran-desktop-dark.png](campaigns-story-veteran-desktop-dark.png)
+- [campaigns-story-new-phone-360-light.png](campaigns-story-new-phone-360-light.png)
+- [campaigns-story-new-phone-360-dark.png](campaigns-story-new-phone-360-dark.png)
+- [campaigns-story-new-phone-390-light.png](campaigns-story-new-phone-390-light.png)
+- [campaigns-story-new-phone-390-dark.png](campaigns-story-new-phone-390-dark.png)
+- [campaigns-story-new-phone-412-light.png](campaigns-story-new-phone-412-light.png)
+- [campaigns-story-new-phone-412-dark.png](campaigns-story-new-phone-412-dark.png)
+- [campaigns-story-new-phone-landscape-light.png](campaigns-story-new-phone-landscape-light.png)
+- [campaigns-story-new-phone-landscape-dark.png](campaigns-story-new-phone-landscape-dark.png)
+- [campaigns-story-new-tablet-light.png](campaigns-story-new-tablet-light.png)
+- [campaigns-story-new-tablet-dark.png](campaigns-story-new-tablet-dark.png)
+- [campaigns-story-new-desktop-light.png](campaigns-story-new-desktop-light.png)
+- [campaigns-story-new-desktop-dark.png](campaigns-story-new-desktop-dark.png)
