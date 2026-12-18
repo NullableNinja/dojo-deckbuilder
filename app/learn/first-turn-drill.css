@@ -1,0 +1,43 @@
+/* Quick Start's mini-mat drill (app/learn/first-turn-drill.tsx): a phase rail, the mat with its card slot and Focus,
+   and the hand, all paper on theme tokens so both themes read the same. Motion only when the player has not asked
+   for stillness. */
+
+@layer components {
+  .mini-mat-phases { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 4px 0 0; padding: 0; list-style: none; }
+  .mini-mat-phases li { display: grid; justify-items: center; gap: 2px; padding: 6px 2px 5px; border: 1.5px solid var(--pf-line); border-radius: 3px; color: var(--pf-muted); background: var(--pf-surface); }
+  .mini-mat-phases b { font: 400 22px/1 var(--pf-display); }
+  .mini-mat-phases span { font: 700 10px/1.1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
+  .mini-mat-phases [aria-current="step"] { border-color: var(--pf-action); color: var(--pf-on-action); background: var(--pf-action); box-shadow: 3px 3px 0 var(--pf-line-strong); transform: rotate(-2deg); }
+
+  .mini-mat { display: grid; gap: 10px; }
+  .mini-mat-phases, .mini-mat { width: 100%; max-width: 560px; }
+  .mini-mat-label { color: var(--pf-muted); font: 700 10px/1 var(--pf-label); letter-spacing: .14em; text-transform: uppercase; }
+  .mini-mat-table { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; align-items: center; gap: 8px 12px; padding: 10px 12px 12px; border: 2px solid var(--pf-line-strong); border-radius: 4px; background: repeating-linear-gradient(0deg, transparent 0 23px, color-mix(in srgb, var(--pf-line) 55%, transparent) 23px 24px), var(--pf-surface-dim); }
+  .mini-mat-table .mini-mat-label { grid-column: 1 / -1; }
+  .mini-mat-slot { min-height: 76px; display: grid; place-items: center; border: 2px dashed var(--pf-line-strong); border-radius: 4px; padding: 8px; color: var(--pf-muted); font-size: 14px; text-align: center; }
+  .mini-mat-slot.is-filled { border-style: solid; border-color: var(--pf-action); }
+  .mini-mat-focus { display: grid; justify-items: center; min-width: 64px; padding: 6px 8px; border: 3px double var(--pf-brass); border-radius: 3px; color: var(--pf-brass-text); background: var(--pf-surface-raised); }
+  .mini-mat-focus small { font: 700 10px/1 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; }
+  .mini-mat-focus b { font: 400 30px/1 var(--pf-display); }
+  .mini-mat-hand { display: grid; justify-items: start; gap: 6px; }
+  .mini-mat-actions, .mini-mat-say { justify-self: start; }
+  .mini-mat-empty { min-height: 60px; display: grid; align-items: center; color: var(--pf-muted); font-size: 14px; font-style: italic; }
+
+  .mini-mat-card { display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; column-gap: 10px; min-width: min(220px, 100%); padding: 6px 12px 6px 6px; border: 1.5px solid var(--pf-line-strong); border-left: 5px solid var(--pf-action); border-radius: 3px; color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 3px 4px 0 var(--pf-line-strong); text-align: left; }
+  .mini-mat-card img { grid-row: 1 / 3; width: 44px; height: 44px; object-fit: cover; border-radius: 2px; }
+  .mini-mat-card b { font: 400 17px/1.05 var(--pf-display); text-transform: uppercase; }
+  .mini-mat-card small { color: var(--pf-ink-soft); font: 700 11px/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+
+  .mini-mat-say { min-height: 72px; }
+  .mini-mat-say .eyebrow { margin: 0; }
+  .mini-mat-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .mini-mat-actions .button { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) .mini-mat-slot.is-filled .mini-mat-card { animation: pf-mini-mat-land .32s cubic-bezier(.2, .9, .3, 1.2) both; }
+  :root:not([data-motion="reduced"]) .mini-mat-focus b { animation: pf-mini-mat-tick .3s ease-out both; }
+  :root:not([data-motion="reduced"]) .mini-mat-phases li { transition: background .18s ease, color .18s ease, transform .18s ease; }
+}
+@keyframes pf-mini-mat-land { from { opacity: 0; transform: translateY(40px) rotate(-6deg); } }
+@keyframes pf-mini-mat-tick { from { transform: scale(1.5); } }
