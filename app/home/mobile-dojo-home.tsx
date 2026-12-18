@@ -36,10 +36,17 @@ type HomeLead = {
   fighterId: string;
   /** The stamp on the art while something is in progress ("Run in progress", "Match on hold"). */
   stamp?: string;
+  /** A lead that is an action, not a page (Orientation Day): its button runs this instead of following `route`. */
+  onAct?: () => void;
+  /** A quiet second choice beside the action ("I know the drill"). */
+  secondary?: { label: string; onAct: () => void };
 };
 
+/** Orientation Day's invitation, when Home makes it (app/shell/companion-app.tsx decides, through needsOrientation). */
+type OrientationOffer = { onStart: () => void; onSkip: () => void };
 
-function homeLead(hero: HomeHero, ladder: ReturnType<typeof fieldTestStatus>): HomeLead {
+
+function homeLead(hero: HomeHero, ladder: ReturnType<typeof fieldTestStatus>, orientation?: OrientationOffer): HomeLead {
   // A match left on the mat and kept leads: it is what the player walked away from last.
   if (hero.kind === "match") {
     const { match } = hero;
@@ -56,6 +63,12 @@ function homeLead(hero: HomeHero, ladder: ReturnType<typeof fieldTestStatus>): H
     };
   }
   const { fighterId } = hero.faceOff;
+  // A new player's one first step (W1-06): the guided fight, in the thumb slot. The Ladder stays in "More ways to play".
+  if (orientation && hero.kind === "play") return {
+    route: { page: "learn" }, title: "Orientation Day", detail: "One guided fight with the Crash Test Dummy · 2 min",
+    action: "Fight the Dummy", artwork: officeArt, fighterId, stamp: "New agent", onAct: orientation.onStart,
+    secondary: { label: "I know the drill", onAct: orientation.onSkip },
+  };
   if (hero.kind === "story") return {
     route: { page: "campaigns", story: { view: "board" } }, title: "Story Mode", detail: sagaRunLine(hero.run),
     action: "Continue Story Mode", artwork: storyArt, fighterId, stamp: "Run in progress",
@@ -146,9 +159,9 @@ function Today({ storyUrl, storyFighterId }: { storyUrl: string; storyFighterId:
   </section>;
 }
 
-export function MobileDojoHome({ hero }: { hero: HomeHero }) {
+export function MobileDojoHome({ hero, orientation }: { hero: HomeHero; orientation?: OrientationOffer }) {
   const ladder = fieldTestStatus();
-  const lead = homeLead(hero, ladder);
+  const lead = homeLead(hero, ladder, orientation);
   const access = useModeAccess();
   const shown = (page: string) => access.forPage(page)?.open !== false;
   const story = sagaStatus().active;
@@ -165,7 +178,9 @@ export function MobileDojoHome({ hero }: { hero: HomeHero }) {
       <div className="mobile-dojo-feature-copy">
         <h1 id="mobile-dojo-title">{lead.title}</h1>
         <p>{lead.detail}{lead.stamp && <span className="sr-only">{lead.detail ? ". " : ""}{lead.stamp}.</span>}</p>
-        <a className="mobile-dojo-feature-action button primary" href={serializeRoute(lead.route)}>{lead.action}<span aria-hidden="true">→</span></a>
+        {lead.onAct ? <button type="button" className="mobile-dojo-feature-action button primary" onClick={lead.onAct}>{lead.action}<span aria-hidden="true">→</span></button>
+          : <a className="mobile-dojo-feature-action button primary" href={serializeRoute(lead.route)}>{lead.action}<span aria-hidden="true">→</span></a>}
+        {lead.secondary && <button type="button" className="mobile-dojo-feature-secondary button ghost" onClick={lead.secondary.onAct}>{lead.secondary.label}</button>}
       </div>
     </section>
 
