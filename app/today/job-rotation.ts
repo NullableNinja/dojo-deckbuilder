@@ -24,21 +24,12 @@ export const shiftDay = (day: string, offset: number) => dayAt(dayIndex(day) + o
 /** A Story epilogue: a contract a World Change posts. */
 export const isEpilogue = (contract: Posting) => Boolean(contract.requires);
 
-/** The rotation over `contracts` (file order), `tiers` (board order, Routine first) and the board's in-tray days. */
-export function jobRotation<C extends Posting>(contracts: C[], tiers: readonly string[], inTrayDays: number) {
-  // The shared rotation never includes a World Change's contract, so every player's daily board stays the same; a
-  // contract the story has opened is posted every day on top of it, for this player only.
-  const shared = contracts.filter((contract) => !contract.requires);
-  const world = contracts.filter((contract) => contract.requires);
-  const byId = new Map(contracts.map((contract) => [contract.id, contract]));
-  // A contract never comes back while it can still be on the board: today's and the in-tray days' are all different.
-  const spacing = inTrayDays + 1;
-  const contractById = (id: string) => byId.get(id);
-
-  /**
-   * A tier's rotation: cycle after cycle of its contracts in a seeded order, each slot a day. A contract posted in the
-   * last `spacing` slots waits for the next one that is free, so the in-tray never holds the same contract twice.
-   */
+/**
+ * Who is posted in each slot of a tier: cycle after cycle of the tier's contracts in a seeded order, each slot a day.
+ * A contract posted in the last `spacing` slots waits for the next one that is free, so the in-tray never holds the
+ * same contract twice. Built lazily, slot by slot, and kept.
+ */
+function seededPostings<C extends Posting>(shared: C[], spacing: number) {
   const rotations = new Map<string, C[]>();
   function rotation(tier: string, slots: number): C[] {
     const posted = rotations.get(tier) ?? [];
@@ -54,7 +45,20 @@ export function jobRotation<C extends Posting>(contracts: C[], tiers: readonly s
     }
     return posted;
   }
-  const postedIn = (tier: string, index: number): C | undefined => rotation(tier, index + 1)[index];
+  /** The contract a tier posts in slot `index` (day `index` from the epoch). */
+  return (tier: string, index: number): C | undefined => rotation(tier, index + 1)[index];
+}
+
+/** The rotation over `contracts` (file order), `tiers` (board order, Routine first) and the board's in-tray days. */
+export function jobRotation<C extends Posting>(contracts: C[], tiers: readonly string[], inTrayDays: number) {
+  // The shared rotation never includes a World Change's contract, so every player's daily board stays the same; a
+  // contract the story has opened is posted every day on top of it, for this player only.
+  const shared = contracts.filter((contract) => !contract.requires);
+  const world = contracts.filter((contract) => contract.requires);
+  const byId = new Map(contracts.map((contract) => [contract.id, contract]));
+  const contractById = (id: string) => byId.get(id);
+  // A contract never comes back while it can still be on the board: today's and the in-tray days' are all different.
+  const postedIn = seededPostings(shared, inTrayDays + 1);
 
   /** The three contracts the rotation posts on `day`, one per tier, before any reroll. Days before the epoch show day 0's. */
   const baseBoard = (day: string): C[] => { const index = Math.max(0, dayIndex(day)); return tiers.flatMap((tier) => postedIn(tier, index) ?? []); };
