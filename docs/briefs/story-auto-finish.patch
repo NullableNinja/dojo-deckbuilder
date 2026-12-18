@@ -1,0 +1,133 @@
+diff --git a/app/story/story-bout-return.ts b/app/story/story-bout-return.ts
+new file mode 100644
+index 00000000..b424aa51
+--- /dev/null
++++ b/app/story/story-bout-return.ts
+@@ -0,0 +1,23 @@
++// A Story bout can finish while the board is already on screen: the player handed it to Auto and left the mat (the
++// Leave sheet's "Hand it to Auto and go", or Back), so the live bout pop-up (app/mat/live-bout.ts) plays it on over the
++// board, or the page came back from the background and the bout left to Auto was finished then. The mat notes the
++// result (app/result/finished-bouts.ts) and announces it with AUTO_FINISHED_EVENT. The board files a noted result only
++// when it mounts (story-home.tsx settle), so without this it kept offering the finished bout until a reload. Flow only:
++// the result is still filed by fileBoutResult, through the same door as "Back to the board".
++import { useEffect, useRef } from "react";
++import { AUTO_FINISHED_EVENT } from "../mat/auto-finished.ts";
++
++/**
++ * Runs `onFinished` when a bout finished elsewhere and `key` (the run's bout out on the mat, or null) now has a noted
++ * result (`hasResult`). Nothing happens for another bout's result, or while no bout is out.
++ */
++export function useBoutFinishedElsewhere(key: string | null, hasResult: (key: string) => boolean, onFinished: () => void) {
++  const latest = useRef(onFinished);
++  latest.current = onFinished;
++  useEffect(() => {
++    if (!key || typeof window === "undefined" || typeof window.addEventListener !== "function") return;
++    const check = () => { if (hasResult(key)) latest.current(); };
++    window.addEventListener(AUTO_FINISHED_EVENT, check);
++    return () => window.removeEventListener(AUTO_FINISHED_EVENT, check);
++  }, [key, hasResult]);
++}
+diff --git a/app/story/story-home.tsx b/app/story/story-home.tsx
+index 57098087..f69594cc 100644
+--- a/app/story/story-home.tsx
++++ b/app/story/story-home.tsx
+@@ -22,6 +22,7 @@ import { SAGA_KEY, V1_KEY, actsOpened, arcGrantKey, arcHandoff, chapterStamp, ne
+ import { usePaperToast } from "../ui/paper-toast-context";
+ import { SagaChapterPlay, type BoutResult } from "./story-play";
+ import { boutContext, boutOnMat, launchSagaBout, takeOverSagaBout, resumeSagaBout, sagaBoutResult, SAGA_EVENT, type SagaBout } from "./story-launch";
++import { useBoutFinishedElsewhere } from "./story-bout-return";
+ import {
+   absorbV1, atRunStep, boutKey, fileChapterWin, commitSaga, fileBoutResult, finishRun, forgeMaterialIn, holdsLog, pickKeepsake, readSaga, reconcileSaga, runState, sagaProgress, withSceneCheckpoint,
+   chapterInPlay, playChapter, startHandoff, withActions, withBoutOut, type Saga, type SagaRun, type WorldBulletin as WorldBulletinRecord,
+@@ -196,6 +197,8 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
+   const [watching, setWatching] = useState<Watching | null>(null);
+   const [celebrating, setCelebrating] = useState<ArcCompleteView | null>(null);
+   const { synced, takeStored } = useOtherTabSaga(ensure, setState);
++  // A bout handed to Auto and finished in the live pop-up while the board is on screen files now, not on a reload.
++  useBoutFinishedElsewhere(saga.run?.bout?.key ?? null, boutResultNoted, () => { void takeStored({ quiet: true }); });
+   const still = cardMotionDisabled();
+   const run = finished?.run ?? saga.run;
+ 
+@@ -333,6 +336,9 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
+   </main>;
+ }
+ 
++/** Whether the mat has noted a result for this bout key (module level, so the hook's listener is bound once per key). */
++const boutResultNoted = (key: string) => sagaBoutResult(key) !== null;
++
+ /**
+  * Another tab moved the Saga on (SM2-254): take the stored Saga in place of this tab's and say so. `synced` is bumped
+  * each time, so the board replays from the stored log.
+@@ -340,12 +346,12 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
+ function useOtherTabSaga(ensure: Ensure, setState: (change: (now: Settled) => Settled) => void) {
+   const [synced, setSynced] = useState(0);
+   const toast = usePaperToast();
+-  const takeStored = useCallback(async () => {
++  const takeStored = useCallback(async ({ quiet = false }: { quiet?: boolean } = {}) => {
+     const stored = readSaga();
+     const ready = await ensure([stored.run?.chapterId, stored.parkedRun?.chapterId]);
+     setState((now) => (now.finished ? now : settle(ready)));
+     setSynced((count) => count + 1);
+-    toast({ kind: "note", eyebrow: "Story Mode", title: "Updated from another tab", message: "The run continues where the other tab left it.", duration: 3600 });
++    if (!quiet) toast({ kind: "note", eyebrow: "Story Mode", title: "Updated from another tab", message: "The run continues where the other tab left it.", duration: 3600 });
+   }, [ensure, setState, toast]);
+   useEffect(() => {
+     const onStorage = (event: StorageEvent) => { if (event.key === SAGA_KEY) takeStored(); };
+diff --git a/tests/story/story-bout-return.test.mjs b/tests/story/story-bout-return.test.mjs
+new file mode 100644
+index 00000000..e1827ac6
+--- /dev/null
++++ b/tests/story/story-bout-return.test.mjs
+@@ -0,0 +1,52 @@
++// A Story bout handed to Auto and finished in the live bout pop-up while the board is on screen (owner bug, Dec 18:
++// "Auto battle doesn't seem to be working for story mode"): the board files it when the mat says a bout finished, not
++// only on its next mount (app/story/story-bout-return.ts, wired in app/story/story-home.tsx).
++import test from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import "../helpers/tsx-hooks.mjs";
++import { hostHook } from "../helpers/hook-host.mjs";
++
++const { AUTO_FINISHED_EVENT } = await import("../../app/mat/auto-finished.ts");
++const { useBoutFinishedElsewhere } = await import("../../app/story/story-bout-return.ts");
++
++/** A window that only holds event listeners, and fires one event by name. */
++function fakeWindow() {
++  const listeners = new Map();
++  return {
++    addEventListener: (name, fn) => listeners.set(name, [...(listeners.get(name) ?? []), fn]),
++    removeEventListener: (name, fn) => listeners.set(name, (listeners.get(name) ?? []).filter((each) => each !== fn)),
++    fire: (name) => (listeners.get(name) ?? []).forEach((fn) => fn(new Event(name))),
++    count: (name) => (listeners.get(name) ?? []).length,
++  };
++}
++
++test("the board files a bout the pop-up finished while it was on screen, once its result is noted", () => {
++  const win = fakeWindow();
++  globalThis.window = win;
++  const noted = new Set();
++  let filed = 0;
++  const world = { key: "parry-1:1343874861:11" };
++  const host = hostHook(() => useBoutFinishedElsewhere(world.key, (key) => noted.has(key), () => { filed += 1; }));
++
++  win.fire(AUTO_FINISHED_EVENT);
++  assert.equal(filed, 0, "another bout finishing (no result for this key yet) files nothing");
++
++  noted.add("some-other-bout");
++  win.fire(AUTO_FINISHED_EVENT);
++  assert.equal(filed, 0, "a different bout's result is not this run's");
++
++  noted.add(world.key);
++  win.fire(AUTO_FINISHED_EVENT);
++  assert.equal(filed, 1, "this run's bout finished in the pop-up: the board files it now");
++
++  world.key = null;
++  host.rerender();
++  assert.equal(win.count(AUTO_FINISHED_EVENT), 0, "no bout out: nothing listens");
++  delete globalThis.window;
++});
++
++test("Story Mode's board listens for bouts finished off the mat", () => {
++  const home = readFileSync(new URL("../../app/story/story-home.tsx", import.meta.url), "utf8");
++  assert.match(home, /useBoutFinishedElsewhere\(saga\.run\?\.bout\?\.key/, "SagaHomeReady files a bout finished in the live pop-up");
++});
