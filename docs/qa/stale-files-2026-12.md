@@ -15,7 +15,7 @@ duplicate or a scratch file whose content lives elsewhere.
 **Refs** = files in `app/ engine/ scripts/ tests/ src/` that mention the path (mostly comments citing it) / other
 Markdown files that link to it. Archiving a file with refs means updating those references in the same PR.
 
-Totals: 17100 keep, 32 archive, 0 delete in the table, plus the groups below
+Totals: 89 keep, 32 archive, 0 delete in the table, plus the groups below
 (52 lane briefs and 46 simulation files to archive, 5 production files to archive).
 
 | File | Last change | Refs (code / docs) | Call | Reason |
