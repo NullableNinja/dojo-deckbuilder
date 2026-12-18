@@ -1,11 +1,11 @@
 // The Field Manual (docs/design/pages/pages-plan.md M4-M6; app/learn/field-manual.ts, content/field-manual.json). One
 // reference for every word: the glossary, house rules and rulings from app/data/rules.json, the Auto styles and modes
-// from their own content, and the new entries as drafts whose numbers are read from content/packs.json. Old Glossary,
+// from their own content, and the Manual's own entries, whose numbers are read from content/packs.json. Old Glossary,
 // Rulings and House Rules addresses land on the right entry.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { draftEntries, FACTS, fillFacts, manualEntry, MANUAL_ENTRIES, MANUAL_TABS, MODE_JOBS, matchPayRows, searchManual, tabEntries, tabTopics } from "../../app/learn/field-manual.ts";
+import { FACTS, fillFacts, manualEntry, MANUAL_ENTRIES, MANUAL_TABS, MODE_JOBS, matchPayRows, searchManual, tabEntries, tabTopics } from "../../app/learn/field-manual.ts";
 import { parseRoute, serializeRoute } from "../../app/shell/routing.ts";
 import { PLACES } from "../../app/shell/site-navigation.ts";
 import { phoneMatFiles, tableMatFiles } from "../helpers/mat-source.mjs";
@@ -41,8 +41,7 @@ test("nothing is typed twice: every glossary term, house rule, ruling, Auto styl
     assert.ok(manual.modes.pay[id], `${id} has a pay line`);
     assert.ok(PLACES.some((place) => place.mode === id), `${id} has a place to go to`);
   }
-  assert.equal(tabEntries("terms", { drafts: true }).length, rules.glossary.length + manual.entries.filter((entry) => entry.tab === "terms").length);
-  assert.equal(tabEntries("terms").length, rules.glossary.length, "players see the approved glossary; drafts wait (W1-25)");
+  assert.equal(tabEntries("terms").length, rules.glossary.length + manual.entries.filter((entry) => entry.tab === "terms").length, "players see the glossary and the Manual's own terms");
 });
 
 test("every glossary term is filed under one of the Terms tab's five topics", () => {
@@ -52,11 +51,10 @@ test("every glossary term is filed under one of the Terms tab's five topics", ()
   assert.deepEqual(tabTopics("terms").map((group) => group.topic), topics);
 });
 
-test("the 27 new entries are one list of drafts, each stamped until the owner approves it", () => {
-  assert.equal(manual.entries.length, 27);
-  assert.equal(draftEntries().length, 27);
+test("the Manual's 26 own entries are published: no entry carries a draft flag", () => {
+  assert.equal(manual.entries.length, 26);
   for (const entry of manual.entries) {
-    assert.notEqual(entry.draft, false, `${entry.id} waits for approval`);
+    assert.ok(!("draft" in entry), `${entry.id} is published`);
     for (const id of entry.related ?? []) assert.ok(manualEntry(id), `${entry.id} relates to ${id}, an entry`);
     for (const id of entry.seen ?? []) assert.ok(PLACES.some((place) => place.id === id), `${entry.id} is seen on ${id}, a place`);
   }
@@ -84,34 +82,31 @@ test("no number is typed into the Manual: every one is a {{fact}} read from cont
   assert.match(matchPayRows()[0].pays, new RegExp(`^${earn.matchResults.win.merit} Merit`));
 });
 
-// The ranking tests read the development listing: the entries they rank are drafts, held back from players (W1-25).
-const devSearch = (query) => searchManual(query, { drafts: true });
 
 test("search: Merit, tickets, XP and Tempo find the right entries", () => {
-  assert.equal(devSearch("Merit")[0].id, "merit");
-  assert.equal(devSearch("tickets")[0].id, "booster-ticket");
-  assert.equal(devSearch("stubs")[0].id, "ticket-stub");
-  const xp = devSearch("XP").map((entry) => entry.id);
+  assert.equal(searchManual("Merit")[0].id, "merit");
+  assert.equal(searchManual("tickets")[0].id, "booster-ticket");
+  assert.equal(searchManual("stubs")[0].id, "ticket-stub");
+  const xp = searchManual("XP").map((entry) => entry.id);
   assert.ok(xp.includes("merit") && xp.includes("xp"), "XP finds the rules word and Merit (never in-match XP)");
-  assert.deepEqual(devSearch("").length, 0);
-  assert.ok(searchManual("XP").some((entry) => entry.id === "xp"), "players still find the approved rules word");
+  assert.deepEqual(searchManual("").length, 0);
 });
 
-test("one word, one meaning: Tempo is the go-first bonus (and its Field setting); the Auto style is Initiative", () => {
-  const tempo = devSearch("Tempo").map((entry) => entry.id);
+test("one word, one meaning: Tempo is the go-first bonus (and a table rule); the Auto style is Initiative", () => {
+  const tempo = searchManual("Tempo").map((entry) => entry.id);
   for (const id of ["tempo", "tempo-advantage"]) assert.ok(tempo.includes(id), id);
   assert.equal(manualEntry("tempo-advantage").tab, "terms");
   assert.equal(manualEntry("auto-style-tempo").tab, "mat", "the renamed style keeps its id, so saves and links keep working");
   assert.equal(manualEntry("auto-style-tempo").topic, "Auto styles");
   assert.equal(manualEntry("auto-style-tempo").term, "Initiative");
   assert.equal(manualEntry("auto-style-tempo").term, styles.styles.find((style) => style.id === "tempo").name);
-  assert.ok(devSearch("Initiative").some((entry) => entry.id === "auto-style-tempo"), "the style is found by its name");
-  assert.match(manualEntry("tempo").meaning, /Field setting/);
+  assert.ok(searchManual("Initiative").some((entry) => entry.id === "auto-style-tempo"), "the style is found by its name");
+  assert.match(manualEntry("tempo").meaning, /Tempo is also a table rule/, "named as setup names it (Table rules), not a \"Field setting\" no screen shows");
   assert.match(manualEntry("tempo").meaning, /goes first/);
   assert.doesNotMatch(manualEntry("tempo").meaning + manualEntry("tempo-advantage").meaning, /\binitiative\b/i, "the go-first rule never borrows the Auto style's name");
   const authored = manual.entries.find((entry) => entry.id === "tempo");
   assert.doesNotMatch(authored.meaning + authored.gist, /\d/, "Tempo's numbers are facts from the rules data, never typed");
-  assert.ok(manualEntry("tempo").meaning.includes(`${FACTS.tempoMax} when ${FACTS.tempoMaxLead} or more Speed ahead`));
+  assert.ok(manualEntry("tempo").meaning.includes(`${FACTS.tempoMax} when you are ${FACTS.tempoMaxLead} or more Speed ahead`));
   assert.deepEqual(manualEntry("tempo").related.sort(), ["current-speed", "tempo-advantage"]);
 });
 
@@ -207,23 +202,41 @@ test("each job's modes pitch themselves in one sentence that leads with the job"
   for (const mode of modes.modes) assert.ok(!/[.!?]\s/.test(mode.pitch.slice(0, -1)) && /\.$/.test(mode.pitch), `${mode.id}: one sentence`);
 });
 
-// Design study W1-25 (lead default: hide drafts until the owner approves them). Production builds hold draft entries
-// back from the index, both searches and "See also", and never show the approval workflow; development builds keep it.
-test("drafts wait off the players' Manual: no index chip, no search hit, no stamp, no approval legend", async () => {
-  const { SHOW_DRAFTS, isListed, isStamped } = await import("../../app/learn/field-manual.ts");
-  assert.equal(SHOW_DRAFTS, false, "outside a development build drafts are held back");
-  for (const tab of MANUAL_TABS.map((entry) => entry.id)) {
-    for (const group of tabTopics(tab)) assert.ok(group.entries.every((entry) => !entry.draft), `${tab} · ${group.topic} lists no draft`);
+// The lead approved the Manual's own entries as one batch (Dec 18, delegated by the owner): W1-25's draft workflow is
+// gone, so every entry is listed, searched and linked like the glossary, and nothing on the page names a draft.
+test("published: every entry is listed, searchable and linked, and the page keeps no draft workflow", () => {
+  for (const entry of manual.entries) {
+    assert.ok(tabEntries(entry.tab).some((listed) => listed.id === entry.id), `${entry.id} is on its tab`);
+    assert.ok(searchManual(entry.term).some((found) => found.id === entry.id), `${entry.id} is found by its name`);
   }
-  assert.ok(searchManual("Merit").every((entry) => !entry.draft), "the Manual's search finds no draft");
-  assert.ok(draftEntries().every((entry) => !isListed(entry) && !isStamped(entry)));
-  assert.ok(draftEntries().every((entry) => isListed(entry, { drafts: true }) && isStamped(entry, { drafts: true })), "a development build lists and stamps them");
-  assert.equal(manualEntry("merit")?.draft, true, "a direct link or a term slip still opens the entry");
+  for (const file of ["app/learn/field-manual-page.tsx", "app/learn/field-manual.ts", "app/ui/term.tsx", "app/shell/search.ts", "app/ui/file-sheet.tsx"]) {
+    assert.doesNotMatch(readFileSync(new URL(`../../${file}`, import.meta.url), "utf8"), /SHOW_DRAFTS|isStamped|isListed|draftEntries|manual-draft-stamp|\.draft\b/, `${file} keeps no draft workflow`);
+  }
+  for (const file of ["app/learn/field-manual-page.css", "app/ui/term.css"]) assert.doesNotMatch(readFileSync(new URL(`../../${file}`, import.meta.url), "utf8"), /draft/i, `${file} keeps no draft styles`);
+});
+
+test("the game is Dojo Deckbuilder: the Manual never names it Paper-Fu", () => {
   const page = readFileSync(new URL("../../app/learn/field-manual-page.tsx", import.meta.url), "utf8");
-  assert.doesNotMatch(page, /\b(entry|item)\.draft\b/, "every stamp goes through isStamped");
-  assert.match(page, /\{SHOW_DRAFTS && <> <span className="manual-key">/, "the dashed legend is development-only");
-  assert.match(page, /\{SHOW_DRAFTS && <> <i className="manual-draft-stamp">Draft<\/i>/, "the Modes stamp is development-only");
-  assert.match(page, /isListed\(item!\)/, "See also lists no held-back draft");
-  assert.match(page, /const tabHint = \(count: number\) => \(count \? .* : "Pay tables"\);/, "a tab of drafts never reads \"0 entries\"");
-  assert.doesNotMatch(readFileSync(new URL("../../app/ui/term.tsx", import.meta.url), "utf8"), /entry\.draft/);
+  assert.match(page, /<h2 id="manual-about-title">About Dojo Deckbuilder<\/h2>/);
+  const words = [...manual.entries.flatMap((entry) => [entry.term, entry.gist, entry.meaning]), ...Object.values(manual.modes.pay), JSON.stringify(manual.modes.jobs)];
+  for (const text of words) assert.doesNotMatch(text, /paper-?fu/i, text);
+  assert.doesNotMatch(page.replace(/saveKey\("paper-fu[^"]*"\)/g, ""), /Paper-Fu/, "the page's own words");
+});
+
+// The lead's batch check (Dec 18): plain English (short sentences), every Manual entry an entry names is linked under
+// "See also", and nothing names a retired thing (Starter Kits and Field Commendations were retired; H.I.Y.A.H. is a round).
+test("plain English: short sentences, the entries they name are linked, nothing retired is named", () => {
+  const own = manual.entries.map((entry) => entry.term).sort((a, b) => b.length - a.length);
+  for (const entry of manual.entries) {
+    for (const sentence of entry.meaning.split(/(?<=[.!?])\s+/)) assert.ok(sentence.split(/\s+/).length <= 22, `${entry.id}: a sentence of ${sentence.split(/\s+/).length} words: ${sentence}`);
+    let text = `${entry.gist} ${entry.meaning}`;
+    for (const term of own) {
+      const pattern = new RegExp(`(^|[^\\w-])${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-]| Sheet)`, "g");
+      const id = manual.entries.find((other) => other.term === term).id;
+      if (id !== entry.id && pattern.test(text)) assert.ok((entry.related ?? []).includes(id), `${entry.id} names ${term}, so it links ${id}`);
+      text = text.replace(pattern, "$1·");
+    }
+    assert.doesNotMatch(`${entry.gist} ${entry.meaning}`, /Starter Kit|Field Commendation|phases of every turn/, `${entry.id} names nothing retired`);
+  }
+  assert.equal(manualEntry("starter-kit"), null, "the retired Starter Kit entry is gone");
 });

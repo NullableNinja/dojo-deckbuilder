@@ -1,5 +1,5 @@
 {
-  "$comment": "The Field Manual (docs/design/pages/pages-plan.md M4-M6; app/learn/field-manual.ts). The Manual is presentation over data: glossary, house-rule and ruling text stay in app/data/rules.json, Auto styles in content/auto-styles.json, modes in content/modes.json. This file holds only what has no home elsewhere: the topic each glossary term is filed under, the Modes tab's grouping and pay lines, and the new entries. Every new entry is `draft: true` (shown with a draft stamp) until the owner approves it. Numbers are never typed here: a {{fact}} is filled from content/packs.json or the rules data (app/learn/field-manual.ts FACTS), so a retune of the pay moves the Manual with it. `related` and `seen` are entry ids and place ids (app/shell/site-navigation.ts).",
+  "$comment": "The Field Manual (docs/design/pages/pages-plan.md M4-M6; app/learn/field-manual.ts). The Manual is presentation over data: glossary, house-rule and ruling text stay in app/data/rules.json, Auto styles in content/auto-styles.json, modes in content/modes.json. This file holds only what has no home elsewhere: the topic each glossary term is filed under, the Modes tab's grouping and pay lines, and the Manual's own entries (approved by the lead as one batch, Dec 18). Numbers are never typed here: a {{fact}} is filled from content/packs.json or the rules data (app/learn/field-manual.ts FACTS), so a retune of the pay moves the Manual with it. `related` and `seen` are entry ids and place ids (app/shell/site-navigation.ts).",
   "version": 1,
   "tabs": [
     {
@@ -180,16 +180,15 @@
         "belt-exam",
         "xp",
         "clearance-level"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "hiyah",
       "term": "H.I.Y.A.H.",
       "tab": "terms",
       "topic": "Rounds, Belts and bosses",
-      "gist": "The five phases of every turn",
-      "meaning": "The five phases of every turn, in order: Honor, Initiate, Yell, Ascend, Hide.",
+      "gist": "The five phases of every round",
+      "meaning": "Every round runs five phases, in order: Honor, Initiate, Yell, Ascend, Hide. Honor happens once, for everyone at the table. Then each player takes a turn of the other four.",
       "alias": [
         "HIYAH",
         "Honor",
@@ -202,8 +201,7 @@
       "seen": [],
       "related": [
         "round"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "location",
@@ -211,7 +209,7 @@
       "tab": "terms",
       "topic": "Rounds, Belts and bosses",
       "gist": "The shared place the fight happens in",
-      "meaning": "The shared place the fight happens in. Its On Reveal and Ongoing text apply until a Scene Change replaces it.",
+      "meaning": "The shared place the fight happens in. Its On Reveal text happens once, when it comes up. Its Ongoing text lasts until a Scene Change replaces it.",
       "alias": [
         "locations"
       ],
@@ -220,8 +218,7 @@
         "on-reveal",
         "ongoing",
         "scene-change"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "learned-combo",
@@ -229,7 +226,7 @@
       "tab": "terms",
       "topic": "Combos",
       "gist": "A Combo you know, not a card in your hand",
-      "meaning": "A Combo you know. It is not a card in your hand: you learn it at a Belt promotion or by Breakthrough, and spend Momentum to use it.",
+      "meaning": "A Combo you know. It is not a card in your hand. You learn it at a Belt promotion or by Breakthrough, and you spend Momentum to use it.",
       "alias": [
         "learned combos"
       ],
@@ -238,9 +235,9 @@
         "combo",
         "momentum",
         "breakthrough",
-        "learned-combo-draft"
-      ],
-      "draft": true
+        "learned-combo-draft",
+        "belt"
+      ]
     },
     {
       "id": "tempo",
@@ -248,7 +245,7 @@
       "tab": "terms",
       "topic": "Fighting",
       "gist": "Whoever goes first holds it: {{tempoBase}}, or {{tempoMax}} at a Speed lead of {{tempoMaxLead}}",
-      "meaning": "Tempo is the bonus for going first. At Honor the fastest fighter goes first and holds Tempo for the round: once, {{tempoBase}} on one Attack or one Defense, or {{tempoMax}} when {{tempoMaxLead}} or more Speed ahead. On a Speed tie the first seat alternates round by round, so somebody holds Tempo every round. A Boss never holds it. Tempo is also a Field setting that switches the bonus on or off: when the Bulletin says Tempo is suspended, the faster fighter still goes first but nobody gets the bonus.",
+      "meaning": "Tempo is the bonus for going first. At Honor, faster fighters go first. Going before an opponent gives you Tempo against them for the round. It adds {{tempoBase}} once, to one Attack or one Defense, or {{tempoMax}} when you are {{tempoMaxLead}} or more Speed ahead. On a Speed tie, the first seat swaps each round. A Boss never holds Tempo. Tempo is also a table rule that can be turned off. When the Bulletin says Tempo is suspended, the faster fighter still goes first, but nobody gets the bonus.",
       "alias": [
         "tempo field setting",
         "field setting",
@@ -263,8 +260,7 @@
       "related": [
         "tempo-advantage",
         "current-speed"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "merit",
@@ -272,7 +268,7 @@
       "tab": "rewards",
       "topic": "Earning",
       "gist": "Career points from every finished match",
-      "meaning": "Career experience. Every finished match pays it: a win {{winMerit}}, a loss {{lossMerit}}, and the first win of the day {{firstWinMerit}} more. Merit raises your Clearance Level. It is never the in-match XP. Merit earned without you playing (what Auto played while you were not watching, sparring reports, the Paid Time Off bonus) counts for less toward your level; the rest is filed as Merit only. Merit only is still yours (it fills Petty Cash); it just does not move your Clearance Level. A match pays once at least {{minimumRounds}} rounds are complete, and the turns you play by hand count most.",
+      "meaning": "Career experience. Every finished match pays it: a win {{winMerit}}, a loss {{lossMerit}}. Your first win of the day pays {{firstWinMerit}} more. A match pays once {{minimumRounds}} rounds are complete. Merit raises your Clearance Level. It is not the XP you earn inside a match. Turns you play yourself count most. Merit earned without you counts for less toward your level. That is Auto play you did not watch, sparring reports and the Paid Time Off bonus. The rest is filed as Merit only. All your Merit fills Petty Cash.",
       "alias": [
         "XP",
         "career points",
@@ -287,9 +283,9 @@
       ],
       "related": [
         "clearance-level",
-        "xp"
-      ],
-      "draft": true
+        "xp",
+        "merit-only"
+      ]
     },
     {
       "id": "clearance-level",
@@ -297,7 +293,7 @@
       "tab": "rewards",
       "topic": "Earning",
       "gist": "Your career rank, from the first level to {{levelCount}}",
-      "meaning": "Your career rank, from the first level to {{levelCount}}, raised by Merit. Each level pays something: a booster series, a Booster Ticket, a fighter, a mode, a Diploma. Merit you earn playing by hand counts in full toward it; Auto turns you watch at normal speed count {{watchedShare}}, and Merit earned without you counts up to {{withoutYouShare}}.",
+      "meaning": "Your career rank, from the first level to {{levelCount}}. Merit raises it. Each level pays something: a booster series, a Booster Ticket, a fighter, a mode or a Diploma. Merit you earn playing yourself counts in full. Auto turns you watch at normal speed count {{watchedShare}}. Merit earned without you counts up to {{withoutYouShare}}.",
       "alias": [
         "level",
         "CL",
@@ -311,9 +307,9 @@
       ],
       "related": [
         "merit",
-        "diploma"
-      ],
-      "draft": true
+        "diploma",
+        "booster-ticket"
+      ]
     },
     {
       "id": "merit-only",
@@ -321,7 +317,7 @@
       "tab": "rewards",
       "topic": "Earning",
       "gist": "Merit that is yours to keep but does not raise your level",
-      "meaning": "Every Merit a match pays is yours. Playing yourself counts in full toward your Clearance Level; Auto turns you watched at normal speed count {{watchedShare}}, and play without you counts up to {{withoutYouShare}}. The rest is filed as Merit only: it fills Petty Cash and is still yours to spend, it just does not move your level.",
+      "meaning": "Every Merit a match pays is yours. Playing yourself counts in full toward your Clearance Level. Auto turns you watched at normal speed count {{watchedShare}}. Play without you counts up to {{withoutYouShare}}. The rest is filed as Merit only. It fills Petty Cash like all your Merit. It just does not move your level.",
       "alias": [
         "merit only",
         "toward your level",
@@ -335,8 +331,7 @@
         "merit",
         "clearance-level",
         "auto-battle"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "timesheet",
@@ -344,7 +339,7 @@
       "tab": "rewards",
       "topic": "Earning",
       "gist": "How much unattended play pays each day",
-      "meaning": "Play that happens without you draws on the Timesheet, a room a day for each kind: the Ladder's auto battle and auto-continue share {{timesheetLadder}} Merit, Auto turns you skip {{timesheetSkipped}}, sparring reports {{timesheetOffline}}. A Ladder reel you watch to the end is never charged. Once a room is full, that kind of play pays no more Merit until tomorrow; playing yourself is never charged.",
+      "meaning": "Play that happens without you draws on the Timesheet. Each kind has a room a day. The Ladder's auto battle and auto-continue share {{timesheetLadder}} Merit. Auto turns you skip get {{timesheetSkipped}}, and sparring reports {{timesheetOffline}}. Quarterly Review coaching has its own room of {{timesheetCoaching}}. Once a room is full, that kind of play pays no more Merit until tomorrow. A Ladder reel you watch to the end is never charged. Playing yourself and Story Mode are never charged.",
       "alias": [
         "timesheet",
         "daily limit",
@@ -357,8 +352,7 @@
       "related": [
         "merit",
         "auto-battle"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "diploma",
@@ -377,8 +371,7 @@
       "related": [
         "clearance-level",
         "belt"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "booster-ticket",
@@ -401,8 +394,7 @@
       "related": [
         "ticket-stub",
         "series"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "ticket-stub",
@@ -422,28 +414,7 @@
       ],
       "related": [
         "booster-ticket"
-      ],
-      "draft": true
-    },
-    {
-      "id": "starter-kit",
-      "term": "Starter Kit",
-      "tab": "rewards",
-      "topic": "Packs",
-      "gist": "Your first deck",
-      "meaning": "The deck you choose when you start. Each kit belongs to one series; later levels offer another kit.",
-      "alias": [
-        "kit",
-        "starter deck"
-      ],
-      "seen": [
-        "cards",
-        "collection"
-      ],
-      "related": [
-        "series"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "series",
@@ -451,7 +422,7 @@
       "tab": "rewards",
       "topic": "Packs",
       "gist": "A family of boosters",
-      "meaning": "A family of boosters with its own cards. Clearance Levels unlock more series; finishing one pays a fighter.",
+      "meaning": "A family of boosters with its own cards. Clearance Levels unlock more series. Finishing a series pays a reward: a Gold Star and Foil Sheets, and usually a fighter and a title.",
       "alias": [
         "booster series"
       ],
@@ -460,9 +431,9 @@
       ],
       "related": [
         "booster-ticket",
-        "starter-kit"
-      ],
-      "draft": true
+        "gold-star",
+        "foil-sheet"
+      ]
     },
     {
       "id": "foil",
@@ -480,8 +451,7 @@
       ],
       "related": [
         "foil-sheet"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "foil-sheet",
@@ -489,7 +459,7 @@
       "tab": "rewards",
       "topic": "Packs",
       "gist": "Draws one foil",
-      "meaning": "Draws one foil: a card you do not hold in foil yet, never a repeat. Clearance Level milestones, level-ups and events pay them.",
+      "meaning": "Draws one foil: a card you do not hold in foil yet, never a repeat. Clearance Levels, finished series and Job Board punch cards pay them. You can also buy one in the Supply Cabinet.",
       "alias": [
         "foil sheets"
       ],
@@ -497,17 +467,17 @@
         "collection"
       ],
       "related": [
-        "foil"
-      ],
-      "draft": true
+        "foil",
+        "clearance-level"
+      ]
     },
     {
       "id": "gold-star",
       "term": "Gold Star",
       "tab": "rewards",
       "topic": "Forge",
-      "gist": "Spend one in the Forge Workshop",
-      "meaning": "A rare Department stamp. Spend one in the Forge Workshop to file a Field Commendation (a Fighter Upgrade) or to refine a card.",
+      "gist": "Spend it in the Card Forge",
+      "meaning": "A rare Department stamp. Spend Gold Stars in the Card Forge. Buy the next level of a fighter's Personnel Track, or refine a card you own.",
       "alias": [
         "gold stars",
         "stars"
@@ -519,16 +489,15 @@
       "related": [
         "fighter-upgrade",
         "forge-five"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "fighter-upgrade",
       "term": "Fighter Upgrade",
       "tab": "rewards",
       "topic": "Forge",
-      "gist": "Filed with a Gold Star",
-      "meaning": "A Field Commendation filed with a Gold Star: a small, permanent improvement to one fighter. The Workshop says which modes it counts in.",
+      "gist": "A fighter's next level, bought with Gold Stars",
+      "meaning": "Each fighter has a Personnel Track of upgrade levels. You buy them one at a time with Gold Stars, and some levels need a Seal. They count only in your own matches against the computer. You can switch them off at setup.",
       "alias": [
         "field commendation",
         "upgrade",
@@ -538,9 +507,9 @@
         "forge"
       ],
       "related": [
-        "gold-star"
-      ],
-      "draft": true
+        "gold-star",
+        "seals"
+      ]
     },
     {
       "id": "forge-five",
@@ -548,7 +517,7 @@
       "tab": "rewards",
       "topic": "Forge",
       "gist": "Your starred forged cards, in the Market",
-      "meaning": "The cards you star in your Card Forge binder. They join the Market in your own matches.",
+      "meaning": "The cards you star in your Card Forge binder. They join the Market in your own matches against the computer. Only your open slots play: you start with one, and Clearance Levels open more.",
       "alias": [
         "forged cards",
         "binder"
@@ -558,9 +527,9 @@
         "collection"
       ],
       "related": [
-        "gold-star"
-      ],
-      "draft": true
+        "gold-star",
+        "market"
+      ]
     },
     {
       "id": "wardrobe",
@@ -568,7 +537,7 @@
       "tab": "rewards",
       "topic": "Look",
       "gist": "Card backs, mat frames, titles",
-      "meaning": "The card backs, mat frames, board tokens and titles you have earned. Kata Problems and Clearance Levels pay them.",
+      "meaning": "The card backs, mat frames, board tokens and titles you have earned. Clearance Levels, Kata Problems, Job Board contracts, Fundamentals exams and finished series pay them.",
       "alias": [
         "card back",
         "mat frame",
@@ -580,9 +549,9 @@
         "kata"
       ],
       "related": [
-        "clearance-level"
-      ],
-      "draft": true
+        "clearance-level",
+        "kata"
+      ]
     },
     {
       "id": "seals",
@@ -599,8 +568,7 @@
       ],
       "seen": [
         "personnel"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "field-agent",
@@ -608,7 +576,7 @@
       "tab": "rewards",
       "topic": "Look",
       "gist": "You, and your ID card",
-      "meaning": "You: your name, your avatar and the ID card at the top right, which holds your Settings and your saves.",
+      "meaning": "You: your name, your avatar and the ID card in the top bar. Your Settings and your saves are behind it.",
       "alias": [
         "agent",
         "ID card",
@@ -616,8 +584,7 @@
       ],
       "seen": [
         "settings"
-      ],
-      "draft": true
+      ]
     },
     {
       "id": "momentum",
@@ -634,9 +601,9 @@
       ],
       "related": [
         "learned-combo",
-        "breakthrough"
-      ],
-      "draft": true
+        "breakthrough",
+        "combo"
+      ]
     },
     {
       "id": "breakthrough",
@@ -644,7 +611,7 @@
       "tab": "mat",
       "topic": "Momentum",
       "gist": "Learn a Combo by doing it",
-      "meaning": "Perform a Combo's pattern you do not know yet and you may be offered it to learn: a quiet chip beside the mat, at most once a match.",
+      "meaning": "Perform the pattern of a Combo you do not know yet, and you may be offered it to learn. The offer is a quiet chip in your action dock. It stays for two of your turns, at most once a match.",
       "alias": [
         "breakthroughs"
       ],
@@ -654,9 +621,9 @@
       ],
       "related": [
         "learned-combo",
-        "momentum"
-      ],
-      "draft": true
+        "momentum",
+        "combo"
+      ]
     },
     {
       "id": "learned-combo-draft",
@@ -673,9 +640,9 @@
       ],
       "related": [
         "learned-combo",
-        "belt"
-      ],
-      "draft": true
+        "belt",
+        "combo"
+      ]
     },
     {
       "id": "auto-battle",
@@ -683,7 +650,7 @@
       "tab": "mat",
       "topic": "Auto battle",
       "gist": "The bot plays your fighter",
-      "meaning": "Hand your seat to Auto for some turns or the whole match, in a style you pick. Every Merit line is paid between {{allAutoShare}} (all Auto) and in full (all yours); tickets and stubs need at least {{ticketsNeedSelf}} of the turns played yourself. The Corporate Ladder's one-tap auto battle is quick, so it pays {{ladderAutoShare}} of the Merit: watch its reel to the end and all of it counts toward your level; skipped, it draws on the Timesheet.",
+      "meaning": "Hand your seat to Auto for some turns or the whole match, in a style you pick. Every Merit line pays between {{allAutoShare}} (all Auto) and in full (all yours). Tickets and stubs need at least {{ticketsNeedSelf}} of the turns played yourself. The Corporate Ladder's one-tap auto battle is quick, so it pays {{ladderAutoShare}} of the Merit. Watch its reel to the end at normal speed, and all of it counts toward your level. Skip it, and it draws on the Timesheet.",
       "alias": [
         "auto",
         "autoplay",
@@ -695,9 +662,10 @@
       ],
       "related": [
         "take-over",
-        "auto-style-balanced"
-      ],
-      "draft": true
+        "auto-style-balanced",
+        "merit",
+        "timesheet"
+      ]
     },
     {
       "id": "take-over",
@@ -705,7 +673,7 @@
       "tab": "mat",
       "topic": "Auto battle",
       "gist": "Play it yourself",
-      "meaning": "Stop the auto battle and play yourself, from here or from the start.",
+      "meaning": "Stop the auto battle and play yourself: from here, or from the start where that is offered.",
       "alias": [
         "take over from here",
         "take over from the start"
@@ -715,8 +683,7 @@
       ],
       "related": [
         "auto-battle"
-      ],
-      "draft": true
+      ]
     }
   ]
 }

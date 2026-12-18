@@ -21,8 +21,6 @@ type FileSheetProps = {
   eyebrow?: ReactNode;
   /** The primary action row at the foot ("Play as Auntie Parry", "Copy link"); a Close button is added after it. */
   foot?: ReactNode;
-  /** A stamp beside the title (the Manual's "draft" stamp). */
-  stamp?: ReactNode;
   /** The closing button at the foot: "Done" in ghost ink by default; a sheet whose only job is to be read can make
    *  it the primary action ("Got it"). */
   doneLabel?: string;
@@ -31,7 +29,7 @@ type FileSheetProps = {
   children: ReactNode;
 };
 
-export function FileSheet({ open, onClose, title, eyebrow, foot, stamp, doneLabel = "Done", donePrimary = false, className = "", children }: FileSheetProps) {
+export function FileSheet({ open, onClose, title, eyebrow, foot, doneLabel = "Done", donePrimary = false, className = "", children }: FileSheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const opener = useRef<HTMLElement | null>(null);
@@ -57,7 +55,6 @@ export function FileSheet({ open, onClose, title, eyebrow, foot, stamp, doneLabe
     {open && <>
       <header className="file-sheet-head">
         <div className="file-sheet-title">{eyebrow && <span className="file-sheet-eyebrow">{eyebrow}</span>}<h2 id={titleId}>{title}</h2></div>
-        {stamp}
         <button type="button" className="file-sheet-close" onClick={onClose} aria-label="Close"><span aria-hidden="true">✕</span></button>
       </header>
       <div className="file-sheet-body">{children}</div>
