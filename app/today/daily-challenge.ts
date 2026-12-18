@@ -64,6 +64,9 @@ export const challengeTable = (challenge: Pick<DailyChallenge, "type">) => ({ ..
 export const challengeStart = (challenge: Pick<DailyChallenge, "type" | "card">): SeatedPosition =>
   challengePosition(challenge.type, challenge.card, { seat: 0, sceneCopies: ROTATION_RULES.sceneCopies }) as SeatedPosition;
 
+/** A challenge's brief with the day's card named: the data writes it as {card}, so no rule line says only "it". */
+export const challengeBrief = (challenge: Pick<DailyChallenge, "type" | "card">) => challenge.type.brief.replaceAll("{card}", challenge.card.name);
+
 /** Where the card is at the start, in words for the brief. */
 export function placementWords(card: ChallengeCard) {
   const placement = placementOf(card);
