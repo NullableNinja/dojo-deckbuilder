@@ -55,7 +55,8 @@ type PackCeremonyProps = {
   faceFor?: (card: CardEntry) => ReactNode | null;
   /** The card's art alone, cropped square in the phone's reveal strip (design study W2-20); without it the strip shows the card. */
   artFor?: (card: CardEntry) => string | null;
-  onKeepGoing: () => void;
+  /** Open another pack; without it (the first pack, a one-off) the ceremony offers no other. */
+  onKeepGoing?: () => void;
   onDone: () => void;
   /** Where focus goes on close when the opener is gone or disabled (the claim it opened swapped it out, say). */
   returnFocus?: () => HTMLElement | null;
@@ -224,13 +225,18 @@ function CeremonyDossier({ slots, reading, flipped, from, note, still, cardKeyOf
 
 type FlowInput = { slots: Slot[]; ms: Ms; reduced: boolean; completion: SeriesCompletion | null; dialogRef: RefObject<HTMLDivElement | null> };
 
-/** The ceremony's steps: sealed, dealt (cards turning, one read at a time in the Dossier), then the summary. */
-function useCeremonyFlow({ slots, ms, reduced, completion, dialogRef }: FlowInput) {
-  const [phase, setPhase] = useState<Phase>("sealed");
-  // The face-up card open in the Dossier. A ref too, so the ceremony's key handler (bound once) can stand aside.
+/** The face-up card open in the Dossier. A ref too, so the ceremony's key handler (bound once) can stand aside. */
+function useReading() {
   const [reading, setReading] = useState<number | null>(null);
   const readingRef = useRef<number | null>(null);
   readingRef.current = reading;
+  return { reading, setReading, readingRef };
+}
+
+/** The ceremony's steps: sealed, dealt (cards turning, one read at a time in the Dossier), then the summary. */
+function useCeremonyFlow({ slots, ms, reduced, completion, dialogRef }: FlowInput) {
+  const [phase, setPhase] = useState<Phase>("sealed");
+  const { reading, setReading, readingRef } = useReading();
   // Whether the Dossier is actually on screen: until it is, the ceremony keeps Escape and its focus trap.
   const dossierShown = useRef(false);
   const clock = useCeremonyClock(reduced, dialogRef, readingRef);
@@ -292,7 +298,7 @@ export function PackCeremony({ source, cards, packNumber, remaining, mode, ticke
   useShellHold("pack");
   const career = mode === "career";
   const loan = mode === "loan";
-  const canKeepGoing = !daily && !loan && remaining > 0 && (!career || tickets > 0);
+  const canKeepGoing = Boolean(onKeepGoing) && !daily && !loan && remaining > 0 && (!career || tickets > 0);
   const dialogRef = useRef<HTMLDivElement>(null);
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;

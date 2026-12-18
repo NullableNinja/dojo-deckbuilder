@@ -180,7 +180,7 @@ function Desk({ memo }: { memo: HouseMemo | null }) {
         <p>Play by link, over minutes or days. Send an invite in any chat; after that, each move comes back as a postcard link that holds the whole match.</p>
         {!invite && <>
           <label className="friend-name">Your name on the postcard<input value={myName} maxLength={24} onChange={(event) => setMyName(event.target.value)} /></label>
-          <FighterPicker label="You fight as" value={mine} onChange={setMine} idPrefix="me" />
+          <FighterPicker label="You fight as" value={mine} onChange={setMine} />
           <OrdersChoice value={orders} onChange={setOrders} name="host-orders" />
           {!memo && <EscalateChoice checked={escalateByLink} onChange={setEscalateByLink} name="host-escalate" />}
         </>}
@@ -222,7 +222,7 @@ function Challenge({ invite, code }: { invite: Invite; code: string }) {
     {host && <figure className="friend-host"><img src={art(host)} alt="" /><figcaption>They fight as <b>{host.name}</b></figcaption></figure>}
     <p>{invite.hostName} {invite.hostOrders === "auto" ? "uses standing orders to answer defenses while away." : "asks for a postcard for each defense."}</p>
     <label className="friend-name">Your name on the postcard<input value={myName} maxLength={24} onChange={(event) => setMyName(event.target.value)} /></label>
-    <FighterPicker label="You fight as" value={mine} onChange={setMine} idPrefix="guest" />
+    <FighterPicker label="You fight as" value={mine} onChange={setMine} />
     <OrdersChoice value={orders} onChange={setOrders} name="guest-orders" />
     {invite.memo && <MemoCard memo={invite.memo} eyebrow="Their house memo" className="friend-memo" />}
     {!invite.memo && invite.escalate === true && <p className="friend-house-rule"><b>House rule: Escalate to HR.</b> Either of you may double the stakes at the start of your turn; the other signs or settles.</p>}

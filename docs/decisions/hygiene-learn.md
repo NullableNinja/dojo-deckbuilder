@@ -1,0 +1,10 @@
+# Decisions: AGENTS.md hygiene sweep, learn area
+
+Folded into docs/owner-decisions.md by the lead at the end of the push. The method is HY-1 (docs/decisions/hygiene-shell.md).
+
+| # | Topic | Decision | Who | Status |
+| --- | --- | --- | --- | --- |
+| HY-4 | Every Quick Start hero rule lives in app/learn/quickstart-hero.css | The hero was styled from four layers of globals.css (an early hero, a later override block, the "split hero" block, the SITE v4 poster lists shared with Search) and two blocks of app/shell/mobile-pages.css. Rules overridden at every size go: the early gradient, border, radius and shadow (the poster wins), the frame's tilt and inner rule, the early burst (a later rule turned it off; the poster draws its own), and size steps a later step always replaces. Raw #fffaf0 becomes --pf-on-ink. The burst keeps `height: 70%`, which the early hero set and the poster never undid. Snapshot (768 states, 5 routes x 6 sizes x 2 themes): step 1 identical; step 2 differs only in colour serialisation, the picture's width and margins at phone sizes where it is hidden, and a grid value on the phone action row, which is a flex row. | Claude (Daily Bout lane) | Done |
+| HY-5 | Dead learn selectors go | `.quickstart-hero-more` (no markup since the phone hero), `.quickstart-v2 .quickstart-hero .eyebrow` (the hero uses the kicker), `.kata-list-number` and `.kata-list-brief` (the rows draw a glyph since W2-22), and the `.kata-set*` intro (no markup), with its stray comment. The tour's `is-*` and `tour-pointer--*` classes are built at run time and stay. | Claude (Daily Bout lane) | Done |
+| HY-6 | The Quick Start photo mount keeps #f2ead9 | No token has that value (the nearest paper tokens change with the theme; the mount is the same paper in both). Left for a design call. | Claude (Daily Bout lane) | Open |
+| HY-7 | Daily Bout briefs name the day's card | The improvement loop found "Use it at least once" with no "it". Each brief in content/daily-bout.json now writes the card as `{card}`, and `challengeBrief` fills the name from the day's challenge: no per-rule copy in code. A test holds every brief to it. | Claude (Daily Bout lane) | Done |

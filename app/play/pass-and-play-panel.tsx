@@ -46,8 +46,8 @@ export function PassAndPlayPanel({ memo, panel }: { memo: HouseMemo | null; pane
     <p>Two friends, one screen. When it is the other player's move, a cover goes over the mat until they take the device, so nobody sees the other hand.</p>
     <ResumeFriendly />
     <div className="friend-slips">
-      <div className="friend-slip"><label className="friend-name">Player 1<input value={names[0]} maxLength={24} placeholder="Player 1" onChange={(event) => change({ names: [event.target.value, names[1]] })} /></label><FighterPicker label="Player 1 fights as" value={p1} onChange={(id) => change({ fighters: [id, p2] })} idPrefix="p1" /></div>
-      <div className="friend-slip"><label className="friend-name">Player 2<input value={names[1]} maxLength={24} placeholder="Player 2" onChange={(event) => change({ names: [names[0], event.target.value] })} /></label><FighterPicker label="Player 2 fights as" value={p2} onChange={(id) => change({ fighters: [p1, id] })} idPrefix="p2" /></div>
+      <div className="friend-slip"><label className="friend-name">Player 1<input value={names[0]} maxLength={24} placeholder="Player 1" onChange={(event) => change({ names: [event.target.value, names[1]] })} /></label><FighterPicker label="Player 1 fights as" value={p1} onChange={(id) => change({ fighters: [id, p2] })} /></div>
+      <div className="friend-slip"><label className="friend-name">Player 2<input value={names[1]} maxLength={24} placeholder="Player 2" onChange={(event) => change({ names: [names[0], event.target.value] })} /></label><FighterPicker label="Player 2 fights as" value={p2} onChange={(id) => change({ fighters: [p1, id] })} /></div>
     </div>
     {p1 === p2 && <p className="friend-mirror" role="status">Mirror match · both players picked the same fighter.</p>}
     <DefendingChoice value={defending} onChange={(value) => change({ defending: value })} />

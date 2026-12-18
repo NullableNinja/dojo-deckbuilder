@@ -1,17 +1,21 @@
-/* The Story page (app/story/backstory-page.tsx): a contents card that is also the chapter tabs, then one numbered chapter per
-   page (the shared pager, app/ui/page-tabs.tsx). Tokens only, both themes. */
+/* The Story page (app/story/backstory-page.tsx): a chapter bar with the Chapters sheet, then one numbered chapter per page
+   (the shared pager, app/ui/page-tabs.tsx). Tokens only, both themes. */
 
 @layer components {
-  .story-contents { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 24px 32px; align-items: start; margin-bottom: 28px; padding: 28px; }
-  .story-contents-head h2 { margin: 8px 0 0; color: var(--pf-ink); font: 700 clamp(25px, 3vw, 36px)/1.15 var(--pf-display); }
-  .story-contents-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .story-contents button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); padding: 8px 12px; color: var(--pf-ink); background: var(--pf-surface-raised); font: 600 14px/1.25 var(--pf-sans); text-align: left; cursor: pointer; }
-  .story-contents button:hover { border-color: var(--pf-line-strong); box-shadow: 3px 3px 0 var(--pf-line-strong); }
-  .story-contents button span { flex: none; color: var(--pf-action-text); font: 700 13px/1 var(--pf-mono); }
-  .story-contents button.is-on { border-color: var(--pf-line-strong); border-left: 5px solid var(--pf-action); box-shadow: 3px 3px 0 var(--pf-line-strong); font-weight: 800; }
-  .story-contents button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 
-  .story-pager { display: grid; gap: 10px; margin-bottom: 28px; }
+  .story-pager { display: grid; gap: 10px; margin-bottom: 28px; scroll-margin-top: calc(var(--pf-mobile-header-space, 0px) + 12px); }
+  .story-chapter-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+  .story-chapter-bar .eyebrow { margin: 0; }
+  .story-chapters-button { min-height: 44px; }
+
+  /* The Chapters sheet: every chapter numbered, the one being read marked with an ember edge and "Reading". */
+  .story-chapter-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .story-chapter-list button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); padding: 8px 12px; color: var(--pf-ink); background: var(--pf-surface-raised); font: 600 15px/1.25 var(--pf-sans); text-align: left; cursor: pointer; }
+  .story-chapter-list button:hover { border-color: var(--pf-line-strong); box-shadow: 3px 3px 0 var(--pf-line-strong); }
+  .story-chapter-list button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .story-chapter-list button > span { flex: none; color: var(--pf-action-text); font: 700 13px/1 var(--pf-mono); }
+  .story-chapter-list button[aria-current="true"] { border-color: var(--pf-line-strong); border-left: 5px solid var(--pf-action); box-shadow: 3px 3px 0 var(--pf-line-strong); font-weight: 800; }
+  .story-chapter-list small { margin-left: auto; padding: 2px 6px; border: 1.5px solid var(--pf-action); border-radius: 2px; color: var(--pf-action-text); font: 700 10px/1.2 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
   .story-chapter-page { display: grid; gap: 16px; min-width: 0; touch-action: pan-y; scroll-margin-top: 90px; }
   .story-chapter-page:focus { outline: none; }
   .story-chapter-page:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 4px; }
@@ -29,14 +33,27 @@
 
 @layer responsive {
   @media (max-width: 860px) {
-    .story-contents { grid-template-columns: 1fr; }
     .story-chapter { grid-template-columns: 1fr; }
     .story-chapter-number { font-size: 40px; }
   }
   @media (max-width: 600px) {
-    .story-contents, .story-chapter { padding: 20px 16px; }
-    .story-contents-tabs { grid-template-columns: 1fr; }
+    .story-chapter { padding: 20px 16px; }
     .story-chapter.is-tilted { transform: none; }
     .story-next { justify-self: stretch; }
+  }
+}
+
+/* The closing call to action under the last chapter. */
+@layer components {
+  .story-cta { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 28px; }
+  .story-cta h2 { margin: 0; color: var(--pf-ink); font: 700 30px/1.15 var(--pf-display); }
+  .story-page .eyebrow::before { content: none; }
+}
+@layer responsive {
+  @media (max-width: 860px) {
+    .story-cta { align-items: start; flex-direction: column; }
+  }
+  @media (max-width: 600px) {
+    .story-cta .button { width: 100%; }
   }
 }

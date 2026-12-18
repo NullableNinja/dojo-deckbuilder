@@ -6,6 +6,12 @@ import { boutSetup } from "./ladder-run.ts";
 type BoutSetup = ReturnType<typeof boutSetup>;
 type OutcomePay = { merit: number; clearance: number };
 
+/** A bout's Merit from a loss to a win, for the pay chip under each bout button (W2-12): "18–45 Merit", or "0 Merit". */
+export function meritRange({ loss, win }: { loss: OutcomePay; win: OutcomePay }) {
+  const low = Math.min(loss.merit, win.merit), high = Math.max(loss.merit, win.merit);
+  return `${low === high ? low : `${low}–${high}`} Merit`;
+}
+
 function forecast(state: CareerState, input: MatchReceipt): OutcomePay {
   const payroll = forecastMatchPay(state, input);
   return { merit: payroll.merit, clearance: payroll.counted ?? payroll.merit };

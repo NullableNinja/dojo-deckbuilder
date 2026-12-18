@@ -316,6 +316,11 @@ order, from the other six. A new item starts at 80%, 60%, 40% and 20% HP.
 | Restructuring | Two strikes a turn. | Block both. |
 | Hostile Takeover | Guard every turn, alternating zones. | Break the Guards. |
 
+*As built (step 5b):* behind the `live` switch, in the Second Printing, `app/today/quarterly-raid.ts` deals the week's
+agenda and Equipment to a team of three: your picked fighter leads, the first two fighters you own after it back it up
+(the page says so), and the attempt saves that team. Coaching calls at each new agenda item are not built yet (the
+calls cap is 4). Co-op tuning is a separate step: two teams clear every V3 stage at any co-op HP the data allows.
+
 The same week gives everyone the same Manager, agenda, Equipment and shuffle. Coaching calls stay (every 2 rounds
 from round 3, at most 4), and a call also comes at each new agenda item. The raid WIP on `quarterly/v2-raid` already
 built the weekly seeding, the phase calls and an `aimAtParts` habit; V3 reuses those pieces and drops its four
@@ -369,6 +374,17 @@ Target: everything needed to answer is readable at **360 × 800** without openin
 - **Screen readers:** the memo is a live region that announces the new plan once per boundary ("Next turn: Low swing,
   6 Power, at Kara. Answer: Block Low."), and each Composure change ("Composure 1 of 2").
 - **Landscape phone and tablet:** the header sits in the side rail beside the mat; desktop uses the tablet layout.
+
+*As built (step 4):* `app/mat/boss-v3-strip.tsx` draws the header from `app/mat/boss-v3-header.ts` (a pure read of the
+engine state) whenever a fight runs on `bossRevision: 3`; older fights keep the old strip. On a portrait phone the mat
+already shows the Boss's name and HP in its scoreboard, so the compact header drops them and shows Composure, **one**
+memo line with its answer, and a 44 px "+N more" toggle that holds the other lines and every card's rules. Tablet and
+desktop show two lines. On a landscape phone the strip sits under the Boss's scoreboard, so it keeps one memo line and
+the aim buttons; phase, Composure, the wind-up meter and the part chips move into "+N more" (a Flustered Boss also reads
+"Flustered: no turn" in that line), so the hand stays reachable.
+Boss art is found by file name in `app/assets/bosses/`; until a file lands, a labelled CSS placeholder stands in. A
+live region that stays mounted for the whole fight speaks once per plan (a new Boss Turn, phase, stage, a Fluster, or
+the first strike retargeted), never on a step played or a Composure crack.
 
 ---
 
@@ -486,6 +502,11 @@ One reward door: `careerStore.fileResult`. No Merit outside it, no new currency,
   `#boss-blitz`, `#bosses` and `#boss-rush` all land on the right tab with `history.replaceState` (no extra Back step).
   `#play/boss-blitz/preview` (V2) lands on the Ladder tab.
 - Internal ids keep their names (`dojo-drama`, `boss-blitz`, `case`), so no data or save keys move.
+- *As built (step 5a):* V3 is behind one data switch, `content/bosses/v3/roster.json` `live` (off until the lead's review
+  of the whole stack). Off, Your ladder and the Cases deal the original rules; on, a seeded V3 ladder and each Case's own
+  three. The Preview tab deals V3 (Standard or Master) until the switch is on, then goes away and its links land on the
+  ladder. Mode labels say "Boss Blitz Cases"; "Case File" stays as the in-world object. See
+  `docs/decisions/bosses-v3-modes.md`.
 
 ---
 
@@ -974,6 +995,25 @@ one paragraph, and their program becomes a single descriptive host procedure:
 | DDB-BPR-CORE-010 The Warranty Void | Stage Fit: Final Boss. Composure 3. Warranty Plating (10 HP) takes 2 off every strike until broken. Then a Recall Notice deadline runs; below 35% it strikes twice and winds up Total Recall. |
 | DDB-BPR-CORE-003 Chairman Foldwell | Stage Fit: Final Boss. Composure 3. Puts up a Guard every turn. From 60% it winds up Musical Chairs; from 30% it drops its Guards and strikes twice. Answer: Attack into Guards; interrupt; Block. |
 | DDB-BPR-CORE-001 The Archive | Stage Fit: Final Boss. Composure 3. An Acting Lock (8 HP) takes 3 off your Mid strikes until broken. Then an Overdue Notice repeats; below 30% it strikes twice and winds up the Final Index. |
+
+---
+
+## 16½. Design note: co-op Boss pressure (parked until co-op tables open)
+
+No player path deals a two-player Boss fight yet, so co-op is not a precondition for switching V3 on (lead, Dec 18).
+What the step-5 measurements showed, for whoever opens co-op tables:
+
+- **HP is not the lever.** Two teams of three (Certified Auto, 10 seeds per encounter) cleared every V3 stage 100% at
+  co-op HP 1.4×, 2×, 2.6× and 3.2× of solo; validation caps co-op HP at 400. Two teams deal about twice the damage a
+  round (a 147-HP Final fell in 8 rounds where the solo 105 HP took 11).
+- **A strike per player is the starting point.** A prototype that posts each strike step once per living player cut
+  Final clears to 63–83% at 2–3× HP, but Rivals and Minis stayed at 100%: most copies never posted, because each strike
+  reserves a card from the Boss's small signature Arsenal (a Rival's runs dry after two).
+- **Plan: an "echo".** In co-op each strike step's card is played once for real and, for each other living player, as a
+  temporary copy aimed at that player (one per player, never two at the same one); the copy leaves play after it
+  resolves and never enters the Boss's deck or discard. It scales with the number of seats, never with an ID, and keeps
+  each player's pressure what a solo player meets. Then tune co-op HP until each tier's 2-team clear rate is within 10
+  points of solo, with the sims in the PR.
 
 ---
 
