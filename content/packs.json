@@ -423,7 +423,7 @@
       "welcomeMerit": 100
     },
     "weeklyBoss": {
-      "summary": "The Quarterly Review: each week's damage milestones pay once, the first time your damage that week reaches them. The bout itself is paid as a match on top.",
+      "summary": "The Quarterly Review: each week's damage milestones pay once, the first time your damage that week reaches them. The bout itself is paid as a match on top, as a Quick Duel (MATCH_EVENTS.weekly.paysAs). milestonesByBossRevision: Bosses V3's Regional Manager raid deals more damage (median 53 against today's 20, scripts/measure/bosses-v3-economy.mjs), so its thresholds sit where V3 players reach them as often as today's players reach today's, keeping a week's expected milestone pay within 1% (lead, Dec 18: V3 is economy-neutral; docs/decisions/bosses-v3-quarterly.md). Re-measure when the Manager's agenda is retuned.",
       "milestones": [
         {
           "damage": 20,
@@ -449,7 +449,35 @@
           "merit": 150,
           "booster-ticket": 1
         }
-      ]
+      ],
+      "milestonesByBossRevision": {
+        "3": [
+          {
+            "damage": 52,
+            "merit": 40
+          },
+          {
+            "damage": 65,
+            "merit": 60,
+            "ticket-stub": 1
+          },
+          {
+            "damage": 95,
+            "merit": 80,
+            "ticket-stub": 1
+          },
+          {
+            "damage": 100,
+            "merit": 100,
+            "booster-ticket": 1
+          },
+          {
+            "damage": 130,
+            "merit": 150,
+            "booster-ticket": 1
+          }
+        ]
+      }
     },
     "ideas": {
       "summary": "Every Idea Lab idea's pay rule, in one place (docs/cleanup/pages-combo-ideas.md F5), read only by engine/economy/earn-rules.mjs. Each rule is off (enabled: false) until its idea ships; a rule that is off pays nothing. A practice bout (practice: true, a Redo the Meeting cut) pays nothing under any rule and counts toward no stamps, records or runs. Numbers marked measured come from scripts/measure/earn-rules-measure.mjs (progression-measure's seeded simulation); the rest are zero until the idea's own lane sets them with a seeded sim.",

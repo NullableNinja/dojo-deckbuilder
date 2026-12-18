@@ -11,11 +11,13 @@ const KataMat = lazyWithRetry(() => import("../learn/kata-mat.tsx"));
 import cardsJson from "../data/cards.json";
 import gameDefinitionJson from "../data/game-definition.json";
 import { clearLaunch, LAUNCH_EVENT, peekLaunch, takeLaunch } from "./launch-queue";
+import { resumedRematch } from "./rematch-start";
 import { storedDuelToResume } from "../mat/saved-match";
 import { confirmSavedMatchReplacement } from "../today/event-handoff";
 import { OneBoutGate } from "../mat/live-bout-gate";
 import { LIVE_RETURN_EVENT } from "../mat/auto-finished";
 import type { QuickDuelStart } from "../mat/match-table";
+import type { SavedSession } from "../mat/engine-session";
 import { QUICK_DUEL_HOUSE_RULES, houseRulesForEdition, sanitizeQuickDuelHouseRuleIds } from "./house-rules";
 import { GAME_MODES as CANONICAL_GAME_MODES } from "../cards/canonical-presentation";
 import { readUserPreferences } from "../platform/user-preferences";
@@ -44,6 +46,7 @@ import { currentForgeFive, withForgeFiveOnMat } from "../forge/forge-five";
 import { withUpgradesOnMat } from "../forge/workshop-table";
 import { currentUpgrades } from "../forge/workshop-store";
 import { leaveHotseatMat, resumeHotseatOnMat } from "./hotseat-save.ts";
+import { rematchLaunch } from "../mat/rematch-launch.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
 /**
@@ -356,17 +359,16 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
   };
   /** One bout at a time: the bout taken over from the pop-up opens on the mat instead (app/mat/live-bout-gate.tsx). */
   const resumeDuel = () => setEngineDuel({ start: "resume", key: Date.now() });
-  const rematch = (start: QuickDuelStart) => {
-    if (start === "resume") {
-      begin({ fighterId: selectedId });
-    } else if (start.event) {
-      if (canStartNewMatch()) setEngineDuel({ start: { ...start, restore: undefined, resultOnly: undefined }, key: Date.now() });
+  const rematch = (start: QuickDuelStart, saved: SavedSession) => {
+    if (start === "resume") { const next = resumedRematch(saved); if (!("launch" in next)) begin({ ...next.begin, mode: next.begin.mode as GameModeId }); else if (canStartNewMatch()) setEngineDuel({ start: next.launch, key: Date.now() }); }
+    else if (start.event) {
+      if (canStartNewMatch()) setEngineDuel({ start: rematchLaunch(start), key: Date.now() });
     } else {
       begin({ mode: start.mode === "dojo-drama" ? "boss-blitz" : start.mode ?? "quick-duel", fighterId: start.fighterId, team: start.team, opponents: start.opponents?.length });
     }
   };
   if (engineDuel && engineDuel.start !== "resume" && engineDuel.start.event?.kind === "kata" && engineDuel.start.event.id) return <OneBoutGate asks onTakeOver={resumeDuel} onBack={() => setEngineDuel(null)}><Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><KataMat key={engineDuel.key} problemId={engineDuel.start.event.id} from={engineDuel.start.event.from} guided={settings.guided} motion={matMotion} /></Suspense></OneBoutGate>;
   if (engineDuel && engineDuel.start !== "resume" && engineDuel.start.friends && engineDuel.start.restore) return <OneBoutGate asks onTakeOver={resumeDuel} onBack={() => setEngineDuel(null)}><Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><FriendMat key={engineDuel.key} saved={engineDuel.start.restore} meta={engineDuel.start.friends} viewSeat={engineDuel.start.viewSeat ?? 0} hotseatExpectedId={engineDuel.start.hotseatExpectedId} startKey={engineDuel.key} guided={settings.guided} motion={matMotion} sprites={visualOn(loadExperimentSettings(), "fighter-sprites") ? {} : undefined} /></Suspense></OneBoutGate>;
-  if (engineDuel) return <Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><QuickDuelMat key={engineDuel.key} start={engineDuel.start} startKey={engineDuel.key} rulesVersion={activeRulesRevision} difficulty={settings.difficulty} table={matTable(engineDuel.start)} agentName={agentName} guided={settings.guided} motion={matMotion} sprites={visualOn(loadExperimentSettings(), "fighter-sprites") ? {} : undefined} onExit={() => setEngineDuel(null)} onRematch={() => rematch(engineDuel.start)} /></Suspense>;
+  if (engineDuel) return <Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><QuickDuelMat key={engineDuel.key} start={engineDuel.start} startKey={engineDuel.key} rulesVersion={activeRulesRevision} difficulty={settings.difficulty} table={matTable(engineDuel.start)} agentName={agentName} guided={settings.guided} motion={matMotion} sprites={visualOn(loadExperimentSettings(), "fighter-sprites") ? {} : undefined} onExit={() => setEngineDuel(null)} onRematch={(saved) => rematch(engineDuel.start, saved)} /></Suspense>;
   return <SetupView selectedId={selectedId} setSelectedId={setSelectedId} settings={settings} setSettings={setSettings} begin={begin} mode={mode} setMode={setMode} bossTab={bossTab} setBossTab={setBossTab} goTo={goTo} />;
 }
