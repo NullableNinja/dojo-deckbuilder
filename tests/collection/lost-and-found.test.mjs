@@ -18,7 +18,7 @@ test("the earn rule (earnRules.ideas lost-and-found) reads off when missing or o
   const rules = (rule) => ({ ideas: { rules: [{ id: "lost-and-found", ...rule }] } });
   assert.equal(picksPerDay(undefined), 0);
   assert.equal(picksPerDay({}), 0);
-  assert.equal(picksPerDay(economy.packs.earnRules), 1, "shipped on (owner, Dec 17)");
+  assert.equal(picksPerDay(economy.packs.earnRules), 0, "held off until the wallet-ledger design keeps one offline pick a day (lead, Dec 18)");
   assert.equal(picksPerDay(rules({ enabled: false, freeClaimsPerDay: 1 })), 0);
   assert.equal(picksPerDay(rules({ enabled: true, freeClaimsPerDay: "nope" })), 0);
   assert.equal(picksPerDay(rules({ enabled: true, freeClaimsPerDay: 1 })), 1);
