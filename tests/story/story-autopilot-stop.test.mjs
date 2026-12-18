@@ -48,3 +48,14 @@ test("the Stop bar is pinned outside the dock and the sheets, shown whenever Aut
   assert.match(bar, /<span className="saga-stopbar-space" hidden \/>\{hostInto\(host,/, "a marker stays in the screen even when the bar portals into a dialog");
   assert.match(css, /\.saga-page\.is-board \.saga-screen:has\(> \.saga-stopbar-space\) \{ --saga-stopbar-reserve: 63px; padding-top: var\(--saga-stopbar-reserve\); \}/);
 });
+
+test("phone landscape: the dice tray steps out of the side column while Autopilot runs, and its line says so on screen (owner, Dec 13)", () => {
+  const css = readFileSync("app/story/story.css", "utf8");
+  const landscape = css.slice(css.indexOf("@media (max-width: 860px) and (max-height: 560px) and (orientation: landscape)"));
+  const block = landscape.slice(0, landscape.indexOf("\n}\n"));
+  assert.match(block, /\.saga-dock:has\(> \.saga-autopilot\.is-running\) > \.saga-dice \{ display: none; \}/, "hidden only while Autopilot is moving the run");
+  assert.match(block, /\.saga-dock:has\(> \.saga-autopilot\.is-running\) \.saga-autopilot-note \{ position: static;/, "the Autopilot's status line shows instead");
+  const play = readFileSync("app/story/story-play.tsx", "utf8");
+  const dock = play.slice(play.indexOf('<footer className="saga-dock">'));
+  assert.ok(dock.indexOf("<Autopilot ") < dock.indexOf("<SagaDice "), "the Autopilot is the dock's own child, beside the tray");
+});
