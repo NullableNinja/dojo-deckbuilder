@@ -106,7 +106,7 @@
   .daily-strip { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
   .daily-strip li { display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--pf-ink); border-radius: 3px 6px 3px 5px; font: 400 16px/1 var(--pf-display); color: var(--pf-ink); background: var(--pf-surface-dim); }
   .daily-strip .is-hit { background: var(--pf-action); }
-  .daily-strip .is-hurt { background: var(--pf-blue); }
+  .daily-strip .is-hurt { background: var(--pf-blue-fill); }
   .daily-strip .is-even { background: var(--pf-surface); }
   .daily-strip .is-ko { color: var(--pf-ink); background: var(--pf-brass); }
   .daily-strip .is-down { color: var(--pf-on-blue); background: var(--pf-ink-soft); }
@@ -114,7 +114,7 @@
   .daily-legend span { display: inline-grid; place-items: center; width: 14px; height: 14px; border: 1.5px solid var(--pf-ink); border-radius: 2px; font-size: 10px; }
   /* Filled swatches draw their glyph in the fill's own on-colour, so it reads in both themes. */
   .daily-legend .is-hit { color: var(--pf-on-action); background: var(--pf-action); }
-  .daily-legend .is-hurt { color: var(--pf-on-blue); background: var(--pf-blue); }
+  .daily-legend .is-hurt { color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); }
   .daily-legend .is-even { background: var(--pf-surface); }
   .daily-legend .is-ko { color: var(--pf-manila-ink); background: var(--pf-brass); }
   .daily-legend .is-down { color: var(--pf-ink); background: var(--pf-surface-dim); }

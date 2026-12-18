@@ -56,7 +56,7 @@
   .boss-v2-aim { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; pointer-events: auto; }
   .boss-v2-aim > span { color: var(--pf-muted); font: 800 10.5px/1.3 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
   .boss-v2-aim button { min-width: 44px; min-height: 44px; padding: 6px 12px; color: var(--pf-ink); font: 700 13px/1.2 var(--pf-sans); background: var(--pf-surface-raised); border: 2px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); cursor: pointer; }
-  .boss-v2-aim button[aria-checked="true"] { color: var(--pf-on-blue); background: var(--pf-blue); border-color: var(--pf-blue-deep); box-shadow: 2px 3px 0 var(--pf-shadow-ink-color); }
+  .boss-v2-aim button[aria-checked="true"] { color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); border-color: var(--pf-blue-deep); box-shadow: 2px 3px 0 var(--pf-shadow-ink-color); }
   .boss-v2.is-still .boss-v2-hp-fill { transition: none; }
   @media (prefers-reduced-motion: reduce) { .boss-v2-hp-fill { transition: none; } }
   :root[data-motion="reduced"] .boss-v2-hp-fill { transition: none; }
