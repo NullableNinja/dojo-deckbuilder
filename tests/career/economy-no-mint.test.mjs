@@ -187,3 +187,37 @@ test("a series finished on two copies merges to its completion rewards once", ()
   assert.ok(wallet(phone).tickets + wallet(phone).sheets > wallet(base).tickets + wallet(base).sheets, "and it paid something");
   assert.deepEqual(wallet(economy.mergeCareers(phone, laptop)), wallet(phone), "the series counts once");
 });
+
+test("curve back pay is one move per career: a copy that moved in two steps and one that moved in one merge to one back pay", () => {
+  // A finished series with stamped, non-foil cards: its foil-order progress becomes Foil Sheets on the move.
+  const ids = economy.boosters[0].cards.map((card) => card.catalogId);
+  const usage = Object.fromEntries(ids.slice(0, 7).map((id) => [id, { plays: 3, wins: 1 }]));
+  const before = revisionOneCareer(3000, { profileId: "p1", claimedLevels: [1, 2, 3, 4, 5, 6, 7, 8], opened: ids, usage });
+  const movedOnce = economy.settle(before).state;
+  const backPay = movedOnce.ledger[`curve-backpay:p1`];
+  assert.ok(backPay, "the move is booked under the career's one back-pay source");
+  assert.ok(Object.values(backPay.earned).some((count) => count > 0), "the fixture's move pays something, so a double would show");
+  // A build before this fix booked the same move under its revision (`curve:3:p1`); the copy then moved on to revision 4.
+  const { [`curve-backpay:p1`]: held, ...rest } = movedOnce.ledger;
+  const twoSteps = { ...movedOnce, ledger: { ...rest, "curve:3:p1": held } };
+  for (const merged of [economy.mergeCareers(before, twoSteps), economy.mergeCareers(twoSteps, before)]) {
+    assert.deepEqual(wallet(merged), wallet(movedOnce), "the back pay is paid once");
+    assert.deepEqual(Object.keys(merged.ledger).filter((source) => source.startsWith("curve")), ["curve-backpay:p1"]);
+  }
+});
+
+test("moving tracks rounds Merit down, so a career one Merit short of a milestone is still short after the move", () => {
+  const revisionThree = packs.levelTrack.previousRevisions.find((entry) => entry.revision === 3);
+  const span = (level) => meritFor(level + 1) - meritFor(level);
+  const oldSpan = (level) => revisionThree.meritTotals[level] - revisionThree.meritTotals[level - 1];
+  const cases = [
+    { label: "Level 30", old: revisionThree.meritTotals.at(-1), now: meritFor(30) },
+    { label: "the first bonus after Level 30", old: revisionThree.meritTotals.at(-1) + revisionThree.afterFinalMeritPerReward, now: meritFor(30) + packs.levelTrack.afterFinalLevel.meritPerReward },
+    { label: "Level 20's 25% quarter", old: revisionThree.meritTotals[19] + Math.ceil(oldSpan(20) / 4), now: meritFor(20) + Math.ceil(span(20) / 4) },
+  ];
+  for (const { label, old, now } of cases) {
+    const moved = (merit) => economy.migrateCurve({ ...fresh(), curveRevision: 3, merit, bonusRewards: 0 }).merit;
+    assert.ok(moved(old - 1) < now, `${label}: ${old - 1} on revision 3 stays short of ${now} (got ${moved(old - 1)})`);
+    assert.ok(moved(old) >= now, `${label}: ${old} on revision 3 reaches ${now} (got ${moved(old)})`);
+  }
+});

@@ -126,6 +126,8 @@ type StoryModeData = {
   finale: Finale;
 };
 
+// A JSON import types its strings as plain `string`, not the unions above; scripts/story/story-mode-check.mjs checks
+// the real shape, so the cast is safe.
 export const STORY = storyJson as unknown as StoryModeData;
 export const ACTS = STORY.acts;
 export const ACT_IDS = ACTS.map((act) => act.id);
@@ -168,6 +170,7 @@ export function conditionMet(cond: Cond | undefined, facts: CondFacts): boolean 
       case "runFighterJunior": return Boolean(facts.runFighterJunior) === value;
       case "all": return (value as Cond[]).every((inner) => conditionMet(inner, facts));
       case "any": return (value as Cond[]).some((inner) => conditionMet(inner, facts));
+      // Fails closed: story-mode-check.mjs refuses unknown keys, so one here is unchecked data and gates nothing in.
       default: return false;
     }
   });

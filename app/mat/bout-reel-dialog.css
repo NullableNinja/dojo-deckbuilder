@@ -19,6 +19,11 @@
 .reel-hp { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 6px 10px 10px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
 .reel-hp b { min-width: 0; overflow: hidden; font: 400 15px/1.1 var(--pf-display); text-overflow: ellipsis; white-space: nowrap; }
 .reel-hp span { font: 800 13px/1 var(--pf-mono); }
+/* In the reel a long name ("Flaming Monk Dude Broski") wraps to a second line rather than being cut; only a third line
+   would be clipped. The live mat's dock (a section, live-bout.css) keeps its one line. */
+dialog.bout-reel .reel-hp { align-items: center; }
+dialog.bout-reel .reel-hp b { display: -webkit-box; overflow-wrap: anywhere; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+dialog.bout-reel .reel-hp span { flex: none; }
 .reel-hp i { position: absolute; inset: auto auto 0 0; width: calc(var(--hp) * 100%); height: 5px; background: var(--pf-health-high); transition: width .35s ease, background-color .35s ease; }
 .reel-hp i.is-mid { background: var(--pf-health-warning); }
 .reel-hp i.is-low { background: var(--pf-health-critical); }
@@ -93,10 +98,14 @@
 .bout-reel__stage:has(.reel-say) .bout-reel__stamp { top: 74%; }
 @media (max-width: 560px) { .reel-say { padding: 5px 8px; font-size: 11.5px; } }
 
+@media (max-width: 380px) { dialog.bout-reel .reel-hp b { font-size: 12px; } }
 @media (max-width: 560px) {
   .bout-reel__stage { padding: 10px 10px 0; gap: 6px; }
   .reel-hp { padding: 5px 7px 9px; }
   .reel-hp b { font-size: 13px; }
+  /* Both reel plates keep room for a two-line name, so the standees under them stay level; the narrowest phones step
+     the name down once more so the longest one fits in two lines. */
+  dialog.bout-reel .reel-hp { min-height: 44px; }
   .reel-pop { font-size: 21px; }
   .reel-pop.is-heavy { font-size: 26px; }
   .bout-reel__stamp { font-size: 30px; }

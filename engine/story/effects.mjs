@@ -8,6 +8,8 @@ import { plantTile, restockShops, revealAhead, setDoor, setTileState, startMove,
 import { spaceResolvers } from "./types.mjs";
 import { dealEvent } from "./events.mjs";
 
+// These word lists are the vocabulary package-check.mjs and the JSON Schema (scripts/story/story-schema.mjs) check
+// content against (§2.7, §2.8): a word added here is a word a writer may use.
 /** Effect kinds whose amount is a number (negative = a cost, shown first). */
 export const NUMERIC_KINDS = /* @__PURE__ */ Object.freeze(["xp", "receipts", "hp", "maxHp", "focus"]);
 /** Where a card added or chosen may go: the run deck, or the next bout's opening hand, deck top or Equipment. */
@@ -15,6 +17,7 @@ export const CARD_DESTINATIONS = /* @__PURE__ */ Object.freeze(["deck", "hand", 
 export const TOKENS = /* @__PURE__ */ Object.freeze(["nudge", "reroll", "pocket", "spareUniform", "offerRerolls"]);
 export const MODIFIERS = /* @__PURE__ */ Object.freeze(["xpBonus", "receiptBonus", "healOnWin", "shopDiscount", "nextMovePips", "lapBonus", "boutFocus", "opponentHp"]);
 export const IOU_DUE = /* @__PURE__ */ Object.freeze(["nextBout", "lapStart", "bossGate", "chapterEnd"]);
+// A prefix is the flag's lifetime (§4.3): `run.` the chapter, `arc.` the arc; `world.` comes from authored story only.
 export const FLAG_PREFIXES = /* @__PURE__ */ Object.freeze(["run.", "arc.", "world."]);
 
 const destination = (effect) => effect.to ?? "deck";
@@ -37,6 +40,7 @@ function queueDeckPick(env, state, effect, verb, make) {
   for (let times = 0; times < (effect.count ?? 1); times += 1) cardChoice(state, `${verb} a card`, offered, make, "deck");
 }
 
+// A full desk (the cap, §5.3) or an owned item is logged, never thrown: an older saved purchase log must still replay.
 function grantDeskItem(env, state, id, log) {
   if (state.deskItems.length >= env.pkg.rules.deskItemCap || state.deskItems.includes(id)) { log.push({ kind: "deskItem", action: "full", id }); return; }
   state.deskItems.push(id);
@@ -44,6 +48,7 @@ function grantDeskItem(env, state, id, log) {
   applyEffects(env, state, env.pkg.deskItems.get(id).effects ?? [], log);
 }
 
+// Liabilities (§5.3: a cost with an upside) come only from an effect that asks for one, never as a plain reward.
 const deskItemsOpen = (env, state, effect) => [...env.pkg.deskItems.values()]
   .filter((item) => !state.deskItems.includes(item.id) && !item.liability === !effect.liability && (!effect.tag || (item.tags ?? []).includes(effect.tag)))
   .map((item) => item.id);
@@ -93,6 +98,7 @@ const HANDLERS = {
     if (effect.offer) { enqueue(state, { kind: "choice", source: "offer", title: "Pick a Desk Item", options: [...sampleWeighted(rng, open, effect.offer).map((id) => ({ label: env.pkg.deskItems.get(id).name, deskItem: id, effects: [{ kind: "deskItem.add", id }] })), { label: "Take nothing", walkAway: true }] }); return; }
     grantDeskItem(env, state, rng.pick(open), log);
   },
+  // §3.3 caps nudges (`rules.nudgeCap`); the other tokens have no cap.
   "token.add": (env, state, effect, log) => {
     const amount = effect.amount ?? 1;
     const cap = effect.token === "nudge" ? env.pkg.rules.nudgeCap : Infinity;
@@ -101,6 +107,7 @@ const HANDLERS = {
   },
   "dice.add": (env, state, effect, log) => { state.tray.push(effect.die); log.push({ kind: "dice", action: "add", die: effect.die }); },
   modifier: (env, state, effect, log) => { state.modifiers[effect.stat] = (state.modifiers[effect.stat] ?? 0) + effect.amount; log.push({ kind: "modifier", stat: effect.stat, amount: effect.amount }); },
+  // Every move, an event's too, goes through the one move() (§3.4, §4.4), so none skips a story stop or the gate.
   move: (env, state, effect, log) => {
     if (effect.to) { startMove(env, state, { to: effect.to }, log); return; }
     const steps = effect.steps ?? intBetween(nextRng(state, "board"), ...(effect.range ?? [1, 6]));
@@ -118,6 +125,7 @@ const HANDLERS = {
     for (const key of ["hp", "focus"]) if (Number.isFinite(effect[key])) seat[key] += effect[key];
     log.push({ kind: "boutNext", seat: effect.seat, hp: effect.hp, focus: effect.focus });
   },
+  // An event's bout defaults to a Carbon, which is off the docket, so events keep the 3-4 bout budget (Appendix D 8).
   "bout.now": (env, state, effect, log) => spaceResolvers.queueBout(env, state, effect.bout ?? "carbon", state.peg, log, { opponentId: effect.opponentId, label: effect.label }),
   iou: (env, state, effect, log) => { state.ious.push({ effects: effect.effects, dueAt: effect.dueAt, label: effect.label ?? "IOU" }); log.push({ kind: "iou", dueAt: effect.dueAt, label: effect.label }); },
   "flag.set": (env, state, effect, log) => { if (!state.flags.includes(effect.flag)) state.flags.push(effect.flag); log.push({ kind: "flag", flag: effect.flag, set: true }); },
@@ -162,6 +170,7 @@ export function finishObjective(env, state, log) {
 export function applyEffects(env, state, effects, log) {
   for (const effect of effects ?? []) {
     const handler = HANDLERS[effect.kind];
+    // story:check refuses unknown kinds (§2.7), so one reaching the engine is a bug, not content to skip quietly.
     if (!handler) throw new Error(`Unknown effect kind "${effect.kind}"`);
     handler(env, state, effect, log);
   }

@@ -62,8 +62,8 @@ export function CatalogFilters(props: CatalogFiltersProps) {
   return <div className="sp-filters">
     <label className="sp-search"><span>Search the cards</span><input id="catalog-search" type="search" value={props.query} onChange={(event) => props.setQuery(event.target.value)} placeholder="Name, ID, rules or tag" /></label>
     {phone ? <>
-      <button type="button" className={`sp-filters-open${on ? " is-active" : ""}`} aria-haspopup="dialog" onClick={() => setSheet(true)}>
-        Filters{on ? <b className="sp-filter-count" aria-hidden="true">{on}</b> : null}<span className="sr-only">{on ? `, ${on} on` : ", none on"}</span>
+      <button type="button" className={`sp-filters-open${on ? " is-active" : ""}`} aria-haspopup="dialog" aria-label={`Filters, ${on || "none"} on`} onClick={() => setSheet(true)}>
+        Filters{on ? <b className="sp-filter-count" aria-hidden="true">{on}</b> : null}
       </button>
       <FilterSheet {...props} open={sheet} onClose={() => setSheet(false)} />
       {on > 0 && <div className="sp-active-filters" aria-label="Active filters">

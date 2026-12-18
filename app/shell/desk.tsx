@@ -6,8 +6,11 @@
 // It is a non-modal dialog: the page behind it is inert, the bar stays live so the Desk tab closes it again. Escape
 // clears the search, then closes; focus goes back to whatever opened it.
 import { CoffeeLink } from "../platform/support-links";
+import { deskSearchStatus } from "./desk-search-status";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import type { CareerSummary } from "../career/career-summary";
+/** Where the Clearance bar leads, in the words its fill measures: the next level, or past the last one the next bonus (never "Level 31"). */
+const goalOf = (summary: CareerSummary) => (summary.progress.maxed ? "the next bonus" : `Level ${summary.level + 1}`);
 import { fighterPortraitUrl } from "../mat/fighter-art";
 import { drawerContent, drawerHint, sealedResult, visibleDrawers, type DrawerContent, type SealOf } from "./desk-drawers";
 import { useMediaQuery } from "../ui/use-media-query";
@@ -182,10 +185,10 @@ export function Desk({ route, focusSearch, live, summary, sealOf, onNavigate, on
           <span className="desk-live-copy"><small>{live.eyebrow}</small><b>{live.title}</b></span><span className="desk-chev" aria-hidden="true">›</span>
         </a>}
       </div>
-      <p className="sr-only" role="status">{query.trim().length >= 2 ? `${results.length} ${results.length === 1 ? "result" : "results"}` : ""}</p>
+      <p className="sr-only" role="status">{deskSearchStatus(query, Boolean(searchIndex), ordered.length)}</p>
       <div id={resultsId} className="desk-results" role="listbox" aria-label="Search results" hidden={!searching}>
         {searching && query.trim().length < 2 && <p className="desk-empty">Keep typing: a mode, a card or a rules word.</p>}
-        {searching && query.trim().length >= 2 && !searchIndex && <p className="desk-empty" role="status">Searching the cabinet…</p>}
+        {searching && query.trim().length >= 2 && !searchIndex && <p className="desk-empty">Searching the cabinet…</p>}
         {searching && query.trim().length >= 2 && searchIndex && !ordered.length && !(onSignIn && SIGN_IN_WORDS.test(query.trim())) && <p className="desk-empty">Nothing on file for “{query.trim()}”. Try a mode, a card or a rules word.</p>}
         {groups.map((group) => <div key={group.type} role="group" aria-labelledby={`${resultsId}-${group.type}`} className="desk-result-group">
           <h3 id={`${resultsId}-${group.type}`}>{SEARCH_GROUP_LABELS[group.type]}</h3>
@@ -206,8 +209,8 @@ export function Desk({ route, focusSearch, live, summary, sealOf, onNavigate, on
         <span className="shell-level-seal" aria-hidden="true">{summary.level}</span>
         <span className="desk-clearance-copy">
           <b>Clearance Level {summary.level}</b>
-          {summary.progress.next !== null && <span className="shell-meter" role="img" aria-label={`${Math.round(summary.fraction * 100)}% of the way to Level ${summary.level + 1}`}><i style={{ width: `${Math.round(summary.fraction * 100)}%` }} /></span>}
-          <small>{summary.merit.toLocaleString()} Merit{summary.progress.next !== null ? ` · ${Math.max(0, summary.progress.next - summary.merit).toLocaleString()} to Level ${summary.level + 1}` : ""}</small>
+          {summary.progress.next !== null && <span className="shell-meter" role="img" aria-label={`${Math.round(summary.fraction * 100)}% of the way to ${goalOf(summary)}`}><i style={{ width: `${Math.round(summary.fraction * 100)}%` }} /></span>}
+          <small>{summary.progress.next !== null ? `${summary.progress.into.toLocaleString()} / ${summary.progress.span.toLocaleString()} Merit to ${goalOf(summary)}` : `${summary.merit.toLocaleString()} Merit`}</small>
         </span>
       </div>}
       {/* Paper-Fu is free: a permanent, quiet way to support it (hidden while no support page is set). */}

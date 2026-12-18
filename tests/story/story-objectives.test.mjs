@@ -180,7 +180,6 @@ test("story:check knows each kind's needs", () => {
   assert.ok(has(errorsFor({ kind: "deliver", pickup: "t02", dropoff: "nowhere" }), "objective.dropoff"));
   assert.ok(has(errorsFor({ kind: "deliver", pickup: "t03", dropoff: "t05" }), "objective.pickup"), "a pickup cannot be a marked space");
   assert.ok(has(errorsFor({ kind: "underRolls" }), "objective.count"));
-  assert.ok(has(errorsFor({ kind: "underRolls", count: 2 }), "objective.count"), "fewer rolls than the gate's laps can take");
   assert.ok(has(errorsFor({ kind: "hold" }), "objective.line"));
   assert.ok(has(errorsFor({ kind: "hold", line: 99 }), "objective.line"), "a line above the starting HP");
   assert.ok(has(errorsFor({ kind: "hold", line: 8 }, { laps: { gateOpens: { objectiveDone: true } } }), "laps.gateOpens"));
@@ -193,4 +192,38 @@ test("story:check knows each kind's needs", () => {
   assert.deepEqual(errorsFor({ kind: "deliver", pickup: "t02", dropoff: "t04" }, { tiles: unmarked, uncounted: true }), []);
   assert.deepEqual(errorsFor({ kind: "avoid" }, { uncounted: true }), []);
   assert.deepEqual(errorsFor({ kind: "underRolls", count: 16 }, { tiles: unmarked, uncounted: true }), []);
+});
+
+test("a lost Carbon is judged on the half HP it leaves, and it still drops a carried thing", () => {
+  const carbon = (state) => ({ ...state, queue: [{ kind: "bout", boutKind: "carbon", opponentId: "DDB-CHR-CORE-012", tile: "t04", attempt: 1 }] });
+  const hold = envWith({ kind: "hold", line: 10 });
+  const onTheLine = step(hold, carbon({ ...fresh(hold), hp: 20 }), { type: "boutResult", won: false, hpAfter: 0 });
+  assert.equal(onTheLine.state.hp, 10);
+  assert.equal(onTheLine.state.objective.failed, undefined, "10 HP is on the line, so the goal holds");
+  assert.ok(!logNotes(onTheLine.log).some((note) => note.startsWith("Board bonus missed")));
+  assert.equal(step(hold, carbon({ ...fresh(hold), hp: 19 }), { type: "boutResult", won: false, hpAfter: 0 }).state.objective.failed, true, "9 HP is below it");
+  const deliver = envWith({ kind: "deliver", pickup: "t07", dropoff: "t10" });
+  const carried = move(deliver, fresh(deliver), "t06", 1).state;
+  assert.equal(step(deliver, carbon(carried), { type: "boutResult", won: false, hpAfter: 0 }).state.objective.failed, true, "a lost Carbon is a lost fight (S2-3)");
+});
+
+test("story:check: the follow-up rules (no-road escort, pickup = dropoff, a reachable roll limit, progress from any dealt event)", () => {
+  const raw = () => demoRaw();
+  const errorsOf = (edit) => { const copy = raw(); const entry = copy.chapters.find((chapter) => chapter.chapter.id === "parry-1"); edit(entry, copy); return checkPackage(copy, loadRefs(".")); };
+  const uncount = (value) => JSON.parse(JSON.stringify(value).replace(/\{"kind":"objective\.progress"(,"amount":\d+)?\}/g, '{"kind":"xp","amount":1}'));
+  const nonCounting = (entry, objective) => { entry.chapter.objective = { label: "Test", ...objective }; for (const part of ["board", "script", "events"]) entry[part] = uncount(entry[part]); entry.board.tiles = entry.board.tiles.map((tile) => ({ ...tile, objective: undefined })); };
+  const mine = (result, path) => result.errors.some((line) => line.includes("parry-1") && line.includes(path));
+  assert.ok(mine(errorsOf((entry) => nonCounting(entry, { kind: "deliver", pickup: "t02", dropoff: "t02" })), "objective.dropoff"), "the pickup cannot be the dropoff");
+  assert.ok(mine(errorsOf((entry) => { nonCounting(entry, { kind: "escort", pickup: "t02", dropoff: "t04" }); entry.board.tiles = entry.board.tiles.map((tile) => ({ ...tile, objective: !["t02", "t04"].includes(tile.id) && tile.kind !== "story" ? true : undefined })); }), "objective.dropoff"), "every road from the pickup crosses a mark");
+  const short = errorsOf((entry) => nonCounting(entry, { kind: "underRolls", count: 2 }));
+  assert.ok(!mine(short, "objective.count"), "a tight roll limit is not an error: nudges and pocket dice can beat six steps a roll");
+  assert.ok(short.warnings.some((line) => line.includes("parry-1") && line.includes("objective.count")));
+  assert.ok(mine(errorsOf((entry) => { nonCounting(entry, { kind: "underRolls", count: 16 }); entry.chapter.events = { ...entry.chapter.events, act: "I", mix: { chapter: 1, act: 0.3, global: 0 } }; }), "act-i-w06"), "the act pool it draws on gives progress");
+  assert.ok(mine(errorsOf((entry, copy) => {
+    nonCounting(entry, { kind: "underRolls", count: 16 });
+    entry.chapter.events = { ...entry.chapter.events, mix: { chapter: 1, act: 0, global: 0 } };
+    const target = copy.events.global[0];
+    target.options = [{ label: "Progress", effects: [{ kind: "objective.progress" }] }, ...(target.options ?? []).slice(1)];
+    entry.events[0].next = [{ event: target.id, delay: { laps: 0 } }];
+  }), "event "), "a chain from its own events reaches an event that gives progress");
 });

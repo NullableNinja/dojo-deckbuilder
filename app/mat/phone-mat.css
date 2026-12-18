@@ -33,6 +33,9 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat :is(button, [role="button"]):focus-visible { outline: 3px solid var(--pf-action); outline-offset: 2px; }
 
 .phone-mat .pm-top { grid-area: top; }
+/* The play field (briefing to your strip) and the side (hand and actions) are boxes only sideways; upright their parts
+   sit straight on the mat's grid. */
+.phone-mat :is(.pm-field, .pm-side) { display: contents; }
 .phone-mat .pm-briefing { grid-area: briefing; min-width: 0; }
 .phone-mat .pm-ring { grid-area: ring; }
 .phone-mat .pm-hud--ai { grid-area: them; }
@@ -179,7 +182,10 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-fighter--player { left: 0; }
 .phone-mat .pm-fighter--ai { right: 0; }
 .phone-mat .pm-fighter > button { width: 100%; height: 100%; padding: 0; background: none; border: 0; cursor: pointer; }
-.phone-mat .pm-fighter img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: var(--pf-cutout) drop-shadow(0 6px 0 rgba(0, 0, 0, .28)); will-change: transform; } /* own layer: the outline filter is drawn once, not on every nearby repaint */
+/* No will-change here: a layer's filter is applied each time the compositor draws, so a sprite kept on its own layer
+   redrew its SVG outline and shadow every frame of a bout. Painted with the arena, the outline is drawn once and only
+   redrawn when the arena repaints (docs/perf/battle-baseline-2026-12.md). */
+.phone-mat .pm-fighter img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: var(--pf-cutout) drop-shadow(0 6px 0 rgba(0, 0, 0, .28)); }
 .phone-mat .pm-fighter--ai img { transform: scaleX(-1); }
 /* Framed by the fighter's measured Ready Stance (app/mat/sprite-frame.ts): same standing height and baseline for both. */
 .phone-mat .pm-fighter[data-framed] { container-type: size; }
@@ -213,7 +219,6 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-thinking i { width: 5px; height: 5px; background: currentColor; border-radius: 50%; animation: pm-dot 1s ease-in-out infinite; }
 .phone-mat .pm-thinking i:nth-child(2) { animation-delay: .15s; }
 .phone-mat .pm-thinking i:nth-child(3) { animation-delay: .3s; }
-.phone-mat .pm-coach { margin: 0; padding-inline-start: 8px; color: var(--pm-dock-ink); border-inline-start: 2px solid var(--pf-brass-on-ink); font-size: 12px; line-height: 1.3; }
 
 /* ---------- Hand ---------- */
 .phone-mat .pm-hand { position: relative; z-index: 8; padding: 0 var(--pm-gutter); background: linear-gradient(var(--pf-canvas), var(--pf-canvas-deep)); }
@@ -332,27 +337,38 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
   .phone-mat .pm-hud-portrait { width: 44px; height: 44px; }
   .phone-mat .pm-hud-name b { font-size: 15px; }
   .phone-mat .pm-hud-name small { display: none; }
-  .phone-mat .pm-coach { display: none; }
   .phone-mat .pm-arena { --pm-rail-height: 44px; }
   .phone-mat .pm-incoming strong { padding: 2px 4px; font-size: 13px; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  .phone-mat { grid-template-columns: minmax(0, 1fr) minmax(300px, 46%); grid-template-rows: auto auto auto minmax(0, 1fr) auto; grid-template-areas: "top top" "briefing hand" "them hand" "arena hand" "me dock"; }
-  /* Sideways (Mobile-28): your strip shares the last row with the action row instead of spanning two rows (it stretched
-     into blank paper there), so the arena gets that height; the hand starts at the briefing row. The Free-for-All seats
-     keep their row above the hand. */
-  .phone-mat:has(> .pm-ring) { grid-template-areas: "top top" "briefing ring" "them hand" "arena hand" "me dock"; }
+  /* Sideways (W2-01): two stacks under the top bar that size apart. On one shared grid your strip had to be as tall as
+     the action row beside it (up to 177px), squeezing the arena to 34px; now the field gives the arena every pixel its
+     strips leave, and the side gives the hand what the action row leaves. Both stay inside 100dvh. */
+  .phone-mat { grid-template-columns: minmax(0, 1fr) minmax(300px, 46%); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "top top" "field side"; }
+  .phone-mat :is(.pm-field, .pm-side) { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .phone-mat .pm-field { grid-area: field; }
+  .phone-mat .pm-side { grid-area: side; }
+  .phone-mat .pm-field > *, .phone-mat .pm-side > * { flex: none; }
+  .phone-mat .pm-field > .pm-arena { flex: 1 1 0; min-height: 0; }
+  .phone-mat .pm-side > .pm-hand { --pm-hand-fit: height; flex: 1 1 0; min-height: 0; padding-top: 18px; } /* its cards shrink to fit (hand-layouts.ts) */
+  .phone-mat .pm-side:empty { display: none; }
+  .phone-mat:has(> .pm-side:empty) .pm-field { grid-column: 1 / -1; }
   /* Sideways, the Free-for-All seats keep a slim row above the hand instead of disappearing (mobile audit modes-2). */
   .phone-mat .pm-ring .ffa-ring { margin: 2px 0; padding: 2px 4px; border: 0; box-shadow: none; }
   .phone-mat .pm-ring .ffa-ring-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .phone-mat .pm-ring .ffa-seat { width: 120px; min-width: 120px; min-height: 44px; }
   .phone-mat .pm-ring .ffa-seat img { width: 28px; height: 28px; }
   .phone-mat .pm-top { padding-block: 0; }
-  .phone-mat .pm-hand { align-self: end; }
   .phone-mat .pm-dock-status { display: none; }
+  /* The action row gives its height to the hand: who moves and what, on one line (the round is in the top bar); the
+     active fighter's status is in their strip, so the bench card drops it. */
+  .phone-mat .pm-dock { gap: 4px; min-height: 100px; padding-top: 5px; } /* steady between turns, as upright (W1-01) */
+  .phone-mat .pm-dock:has(.pm-lineup) { min-height: 148px; }
+  .phone-mat .pm-decision { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 6px; }
+  .phone-mat .pm-decision > :not(.pm-decision-owner, b) { grid-column: 1 / -1; }
+  .phone-mat .pm-decision-owner small, .phone-mat .pm-lineup li.is-active .pm-lineup-status { display: none; }
   .phone-mat .pm-stand { --pm-stand-w: min(20vw, 136px); bottom: 6px; }
   .phone-mat .pm-stand-preview { display: none; }
-  .phone-mat .pm-coach { display: none; }
   /* Sideways the strip is wide and the arena short: Focus and Combos stand beside every row but the name. */
 }
 
@@ -618,8 +634,9 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-arena:has(.pm-arena-rail .pm-location, .goes-first--phone) .pm-clash.is-quiet { top: calc(var(--pm-rail-height) + 14px); }
 @media (prefers-reduced-motion: reduce) { .phone-mat .pm-arena-rail .pm-location small, .phone-mat .pm-arena-rail .goes-first--phone > b { animation-duration: 0s; } }
 
-/* W1-01: the dock keeps one height between turns, so the hand above it never jumps under the thumb. */
-.phone-mat .pm-dock { min-height: 120px; }
+/* W1-01: the dock keeps one height between turns, so the hand above it never jumps under the thumb. Sideways the hand
+   sits beside the arena instead and fits whatever height the dock leaves it (W2-01). */
+@media not ((orientation: landscape) and (max-height: 520px)) { .phone-mat .pm-dock { min-height: 120px; } }
 /* Up to 400px wide the Focus pip is its glyph and number (the Focus mark the cards use); the word stays in the strip's
    label and the pip's title. It gives the name and its first effect the ~45px they need to both read whole. */
 @media (max-width: 400px) { .phone-mat .pm-focus small { display: none; } .phone-mat .pm-focus { padding-inline: 5px; } }

@@ -4,7 +4,7 @@
  * economy context the facade built; the rest are pure.
  */
 import { Rng } from "../rng.mjs";
-import { TICKET, WALLET_REWARDS, addWallet, bookWallet, milestoneSource, sortedUnique } from "./wallet.mjs";
+import { TICKET, WALLET_REWARDS, addWallet, alreadyPaid, bookWallet, milestoneSource, sortedUnique, withGrants } from "./wallet.mjs";
 
 const ZONES = ["High", "Mid", "Low"];
 /** Each teaser's test, by the reveal rules' `when` vocabulary. `before` is what the profile owned before this pack. */
@@ -175,10 +175,12 @@ export function boosterBlocker(e, state, seriesId) {
 /**
  * Spend one Booster Ticket on a series. The pack holds only cards the profile does not own,
  * at most cardsPerPack of them (a series' last pack holds what is left), rolled from
- * (profile seed, pack serial), and is saved into the state before anyone sees it.
+ * (profile seed, pack serial), and is saved into the state before anyone sees it. With a `grantId` (the first pack's)
+ * the opening is once per career: the id joins `claimedGrants`, which every device's copy merges.
  */
-export function openBooster(e, state, seriesId, at = null) {
+export function openBooster(e, state, seriesId, at = null, { grantId = null } = {}) {
   const { boosterBlocker, cardsPerPack, foilRules, ownedCards, packById, packIds, settle } = e;
+  if (grantId && alreadyPaid(state, grantId)) return { state, cards: [], error: "claimed" };
   const blocker = boosterBlocker(state, seriesId);
   if (blocker) return { state, cards: [], error: blocker };
   const owned = ownedCards(state);
@@ -195,7 +197,7 @@ export function openBooster(e, state, seriesId, at = null) {
   const held = ownedFoils(state);
   const foils = foilRules ? pack.filter(() => rng.next() < foilChance).filter((id) => !held.has(id)) : [];
   const serial = state.packSerial + 1;
-  const opened = { ...state, packSerial: serial, opened: [...state.opened, ...pack], ...(foils.length ? { foils: [...(state.foils ?? []), ...foils] } : {}), wallet: addWallet(state.wallet, TICKET, -1), packHistory: [...state.packHistory, { serial, series: seriesId, cards: pack, ...(foils.length ? { foils } : {}), at }] };
+  const opened = { ...state, packSerial: serial, opened: [...state.opened, ...pack], ...(foils.length ? { foils: [...(state.foils ?? []), ...foils] } : {}), wallet: addWallet(state.wallet, TICKET, -1), packHistory: [...state.packHistory, { serial, series: seriesId, cards: pack, ...(foils.length ? { foils } : {}), at }], ...(grantId ? { claimedGrants: withGrants(state, [grantId]) } : {}) };
   const settled = settle(opened);
   return { state: settled.state, cards: pack, foils, error: null, report: settled.report };
 }
@@ -251,6 +253,18 @@ export function drawFoil(e, state, at = null) {
   return { state: settled.state, cards: [key], foils: [key], error: null, report: settled.report };
 }
 
+/**
+ * The first pack (packs.json boosterRules.firstPack): a career that has never opened a pack may open one with a ticket
+ * it already holds, before the Pack Counter opens. Returns the series to open and the grant id that makes it once per
+ * career, or null (switched off, Open Dojo on, already claimed, a pack already opened, or nothing it can open).
+ */
+export function firstPackOffer(e, state) {
+  const { boosterBlocker, firstPackRules, seriesStatus } = e;
+  if (!firstPackRules?.enabled || !state || state.openDojo || state.packHistory.length || alreadyPaid(state, firstPackRules.grantId)) return null;
+  const series = seriesStatus(state).find((entry) => entry.unlocked && !entry.complete);
+  return series && !boosterBlocker(state, series.id) ? { seriesId: series.id, grantId: firstPackRules.grantId } : null;
+}
+
 /** What a Booster Ticket does now: open a pack, wait for the next series, or file as Merit. */
 export function ticketUse(e, state) {
   const { nothingLeftToCollect, seriesStatus } = e;
@@ -266,14 +280,18 @@ export function foilTally(e, state) {
 }
 
 /**
- * File one card outside a booster (the Card of the Day): any collectible card the profile does not
- * own yet. No ticket is spent; the card joins the collection like an opened one and may complete a series.
+ * File one card outside a booster (the Card of the Day, Lost & Found): any collectible card the profile does not
+ * own yet. No ticket is spent; the card joins the collection like an opened one and may complete a series. With a
+ * `grantId` (Lost & Found's `lost-and-found:<day>`) the claim is once per career: the id joins `claimedGrants`, which
+ * every device's copy merges, so a second install or a cleared device record cannot claim it again.
  */
-export function claimCard(e, state, catalogId) {
+export function claimCard(e, state, catalogId, { grantId = null } = {}) {
   const { collectibleSet, ownedCards, settle } = e;
+  if (grantId && alreadyPaid(state, grantId)) return { state, cards: [], error: "claimed" };
   if (!collectibleSet.has(catalogId)) return { state, cards: [], error: "not-collectible" };
   if (ownedCards(state).has(catalogId)) return { state, cards: [], error: "owned" };
-  const settled = settle({ ...state, opened: [...state.opened, catalogId] });
+  const opened = { ...state, opened: [...state.opened, catalogId] };
+  const settled = settle(grantId ? { ...opened, claimedGrants: withGrants(state, [grantId]) } : opened);
   return { state: settled.state, cards: [catalogId], error: null, report: settled.report };
 }
 
@@ -327,7 +345,7 @@ export function collectionScore(e, state) {
 // ---- Tables -------------------------------------------------------------------------------
 /** What one profile brings to a table: its owned collectible cards and unlocked Boss Profiles. */
 export function manifest(e, state) {
-  const { cards, ownedCards, unlockedRoster } = e;
+  const { ownedCards, unlockedRoster } = e;
   const owned = ownedCards(state);
   return { cards: [...owned].sort(), bosses: [...unlockedRoster(state, owned).bosses].sort() };
 }
@@ -363,4 +381,4 @@ export function resolveMatchPool(e, manifests) {
 }
 
 /** The functions here that read the economy context, for createEconomy to bind. */
-export const packsOps = { ownedCards, seriesStatus, unlockedRoster, editionUnlockLevel, editionUnlocked, forgeSlotsOpen, unlockSource, collectionComplete, foilsComplete, nothingLeftToCollect, claimSeries, boosterBlocker, openBooster, hasTwin, foilPool, foilWeight, foilDrawBlocker, drawFoil, ticketUse, foilTally, claimCard, subtypeOf, revealPlan, collectionScore, manifest, poolIsPlayable, resolveMatchPool };
+export const packsOps = { ownedCards, seriesStatus, unlockedRoster, editionUnlockLevel, editionUnlocked, forgeSlotsOpen, unlockSource, collectionComplete, foilsComplete, nothingLeftToCollect, claimSeries, boosterBlocker, openBooster, firstPackOffer, hasTwin, foilPool, foilWeight, foilDrawBlocker, drawFoil, ticketUse, foilTally, claimCard, subtypeOf, revealPlan, collectionScore, manifest, poolIsPlayable, resolveMatchPool };

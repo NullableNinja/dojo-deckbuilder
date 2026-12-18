@@ -208,7 +208,6 @@ type Economy = {
   seriesStatus(state: CareerState): SeriesStatus[];
   unlockedRoster(state: CareerState): { characters: Set<string>; bosses: Set<string> };
   editionUnlockLevel(edition: string): number | null;
-  editionUnlocked(state: CareerState, edition: string): boolean;
   /** The Clearance Level each Forge Five slot opens at, in slot order ("forge-slot" rewards). */
   forgeSlotLevels: number[];
   forgeSlotsOpen(state: CareerState | null): number;
@@ -220,7 +219,8 @@ type Economy = {
   settle(state: CareerState): { state: CareerState; report: { series: { series: string; rewards: Reward[] }[] } };
   newCareer(seed: { profileId: string; createdAt: string; rngSeed: number }): CareerState;
   boosterBlocker(state: CareerState, seriesId: string): "unknown-series" | "locked" | "complete" | "no-ticket" | null;
-  openBooster(state: CareerState, seriesId: string, at?: string | null): { state: CareerState; cards: string[]; foils: string[]; error: string | null };
+  openBooster(state: CareerState, seriesId: string, at?: string | null, options?: { grantId?: string | null }): { state: CareerState; cards: string[]; foils: string[]; error: string | null };
+  firstPackOffer(state: CareerState | null | undefined): { seriesId: string; grantId: string } | null;
   foilRules: { chance: number; draw?: { currency: string; cost: number; weights: { base: number; owned: number; played: number } } } | null;
   /** The wallet currency a foil draw spends (Foil Sheets), or null without foil rules. */
   foilCurrency: string | null;
@@ -234,7 +234,7 @@ type Economy = {
   foilsComplete(state: CareerState): boolean;
   migrateCurve(state: CareerState): CareerState;
   isCollectible(catalogId: string): boolean;
-  claimCard(state: CareerState, catalogId: string): { state: CareerState; cards: string[]; error: "not-collectible" | "owned" | null };
+  claimCard(state: CareerState, catalogId: string, options?: { grantId?: string | null }): { state: CareerState; cards: string[]; error: "not-collectible" | "owned" | "claimed" | null };
   applyMatchResult(state: CareerState, receipt: MatchReceipt): { state: CareerState; payroll: Payroll };
   applyWeeklyBoss(state: CareerState, result: { week: string; damage: number; at?: string | null }): { state: CareerState; payroll: Payroll };
   applyJobBoard(state: CareerState, result: { day: string; contractId: string; tier: string; dispatched?: boolean; at?: string | null }): { state: CareerState; payroll: Payroll };
@@ -638,10 +638,10 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
     /** Drop the cached snapshot (another tab wrote the record) and tell subscribers. */
     reload() { snapshot = null; notify(); },
     setOpenDojo(on: boolean) { return update((state) => (state.openDojo === on ? state : { ...state, openDojo: on })); },
-    openBooster(seriesId: string) {
+    openBooster(seriesId: string, options: { grantId?: string | null } = {}) {
       let result: { cards: string[]; foils: string[]; error: string | null } = { cards: [], foils: [], error: get().status === "career" ? null : "no-career" };
       update((state) => {
-        const opened = economy.openBooster(state, seriesId, now().toISOString());
+        const opened = economy.openBooster(state, seriesId, now().toISOString(), options);
         result = { cards: opened.cards, foils: opened.foils ?? [], error: opened.error };
         return opened.error ? state : opened.state;
       });
@@ -690,14 +690,10 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
         return fresh.length ? { ...state, modesUsed: [...(state.modesUsed ?? []), ...fresh].sort() } : state;
       });
     },
-    /** File one card outside a booster (Lost & Found's pick). */
-    claimCard(catalogId: string) {
+    /** File one card outside a booster (Lost & Found's pick); a `grantId` makes it once per career. */
+    claimCard(catalogId: string, options: { grantId?: string | null } = {}) {
       let result: { cards: string[]; error: string | null } = { cards: [], error: get().status === "career" ? null : "no-career" };
-      update((state) => {
-        const claimed = economy.claimCard(state, catalogId);
-        result = { cards: claimed.cards, error: claimed.error };
-        return claimed.error ? state : claimed.state;
-      });
+      update((state) => { const claimed = economy.claimCard(state, catalogId, options); result = { cards: claimed.cards, error: claimed.error }; return claimed.error ? state : claimed.state; });
       return result;
     },
     /**
@@ -800,6 +796,10 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
 export type CareerStore = ReturnType<typeof createCareerStore>;
 
 /** Whether a payroll was filed in a career: false when there was none to file in (no career, or everything unlocked). */
+/** Forecasts by the reward door's own economy, never written (the Ladder's and the Job Board's pay previews): not grants. */
+export const forecastMatchPay = (state: CareerState, receipt: MatchReceipt): Payroll => economy.applyMatchResult(state, receipt).payroll;
+export const forecastContractPay = (state: CareerState, request: Parameters<Economy["applyJobBoard"]>[1]): Payroll => economy.applyJobBoard(state, request).payroll;
+
 export const filedInCareer = (payroll: Payroll) => payroll.reason !== "no-career" && payroll.reason !== "unlock-everything";
 
 function emptyPayroll(reason: Payroll["reason"]): Payroll {

@@ -95,25 +95,40 @@ export function standings(pool: PoolWeek, picks: Bracket, results: Bracket) {
   return [you, ...staff].sort((a, b) => b.points - a.points || Number(b.you) - Number(a.you));
 }
 
-/**
- * What a perfect bracket pays: the Office Pool's rule in content/packs.json earnRules.ideas (lane 21, F5), read only
- * through engine/economy/earn-rules.mjs. Off or zero, the pool pays nothing. Paid once a week: the receipt id is the week's.
- */
-const POOL_RULE_ID = "office-pool";
-export const poolReceiptId = (pool: PoolWeek) => `office-pool:${pool.week}`;
-export function poolPayout(earnRules: unknown, picks: Bracket, results: Bracket): { kind: string; count: number }[] {
-  if (!isPerfect(picks, results)) return [];
-  return Object.entries(ideaPay(earnRules, POOL_RULE_ID) as Record<string, number>).map(([kind, count]) => ({ kind, count }));
+/** How many settled bouts your picks got wrong (a bout not yet settled counts as neither). */
+export function wrongPicks(picks: Bracket, results: Bracket): number {
+  return results.reduce((sum, winners, round) => sum + winners.filter((winner, match) => winner && picks[round]?.[match] !== winner).length, 0);
 }
 
 /**
- * Files the perfect-bracket prize through the reward door for idea pay once the Final is settled: the door works out
- * the amount from the "office-pool" rule and pays each week's receipt once. Null when the week is not over or the
- * bracket is not perfect.
+ * The prize rules (content/packs.json earnRules.ideas, lane 21, F5) by wrong picks: a perfect bracket, then one wrong pick
+ * (owner, Dec 17: "a small prize for a bracket with one wrong pick"). Amounts are the rules'; read only through
+ * engine/economy/earn-rules.mjs.
+ */
+const PRIZE_RULES_BY_WRONG_PICKS = ["office-pool", "office-pool-one-wrong"] as const;
+export const poolReceiptId = (pool: PoolWeek) => `office-pool:${pool.week}`;
+
+/** The prize rule a finished week's bracket earns, or null (the Final not settled, or too many wrong picks). */
+export function poolPrizeRule(picks: Bracket, results: Bracket): string | null {
+  if (!bracketComplete(results)) return null;
+  return PRIZE_RULES_BY_WRONG_PICKS[wrongPicks(picks, results)] ?? null;
+}
+
+/** What the bracket's prize pays: the rule's grants; nothing while it is off or earned no prize. */
+export function poolPayout(earnRules: unknown, picks: Bracket, results: Bracket): { kind: string; count: number }[] {
+  const rule = poolPrizeRule(picks, results);
+  if (!rule) return [];
+  return Object.entries(ideaPay(earnRules, rule) as Record<string, number>).map(([kind, count]) => ({ kind, count }));
+}
+
+/**
+ * Files the week's prize through the reward door for idea pay once the Final is settled: the door works out the amount
+ * from the rule the bracket earned. One receipt a week (the week's id), so a week never pays two prizes. Null when the
+ * week is not over or the bracket earned no prize.
  */
 export function filePoolPrize<Payroll>(door: { fileIdeaPay(ruleId: string, receiptId: string): Payroll }, pool: PoolWeek, entry: { picks: Bracket; results: Bracket }): Payroll | null {
-  if (roundsPlayed(entry.results) !== ROUND_NAMES.length || !isPerfect(entry.picks, entry.results)) return null;
-  return door.fileIdeaPay(POOL_RULE_ID, poolReceiptId(pool));
+  const rule = roundsPlayed(entry.results) === ROUND_NAMES.length ? poolPrizeRule(entry.picks, entry.results) : null;
+  return rule ? door.fileIdeaPay(rule, poolReceiptId(pool)) : null;
 }
 
 // ---------- The saved week ----------

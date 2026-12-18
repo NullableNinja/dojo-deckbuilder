@@ -15,20 +15,10 @@
       ],
       "beats": [
         {
-          "kind": "action",
-          "text": "You find Steve beside the vending machine, holding a coffee receipt the way people hold a permission slip they hope nobody checks.",
-          "id": "o1"
-        },
-        {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-033",
           "text": "It says one black coffee. Four inches lower it says I teach black belts. I'd like to keep the coffee and give back the four inches.",
           "id": "o2"
-        },
-        {
-          "kind": "action",
-          "text": "The terminal by the machine prints Steve's placement. FOLDWELL SHARED SERVICES is stamped into its case.",
-          "id": "o3"
         },
         {
           "kind": "caption",
@@ -44,12 +34,6 @@
             "visual": "reveal"
           },
           "id": "o5"
-        },
-        {
-          "kind": "line",
-          "speaker": "DDB-CHR-CORE-033",
-          "text": "There's a second one. It has your initials on it. Sorry. I only asked the terminal for coffee.",
-          "id": "o6"
         },
         {
           "kind": "action",
@@ -174,12 +158,6 @@
           "kind": "action",
           "text": "Steve turns his wrist slowly so you can copy him. You get it wrong. He leaves room for you to try again. You get it right.",
           "id": "p2"
-        },
-        {
-          "kind": "line",
-          "speaker": "DDB-CHR-CORE-033",
-          "text": "That's it. That's all of what I know. Please don't put it on a certificate.",
-          "id": "p3"
         },
         {
           "kind": "caption",

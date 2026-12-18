@@ -7,6 +7,8 @@
   :root[data-theme="dark"] .ownership { --ownership-stamp: var(--pf-action); }
 
   .ownership.is-unfiled { box-shadow: none; outline: 2px dashed var(--pf-line-strong); outline-offset: 3px; }
+  /* Focus wins over the dashed "not collected" outline (it took the place of the focus ring on binder cards, a11y A11Y-D15). */
+  .ownership.is-unfiled:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 4px; }
   .ownership.is-unfiled :is(.pf-face-art, .sf-art, .tf-art, .cf-art, .collection-binder-art) { filter: saturate(.15) contrast(.92); }
   .ownership.is-unfiled .pf-face { box-shadow: none; }
 

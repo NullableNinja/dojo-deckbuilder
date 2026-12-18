@@ -6,8 +6,8 @@ quotes its before and after from the same probe, the same seed and the same mach
 
 ## The probe
 
-`node scripts/measure/battle-perf.mjs` (options in its header). It serves the build with `vite preview` and runs two
-profiles:
+`node scripts/measure/battle-perf.mjs` (options in its header). It serves the build the way GitHub Pages does (HTTP/2
+over TLS with gzip, `perf-audit`'s server) and runs two profiles:
 
 | Profile | Screen | CPU | Network |
 |---|---|---|---|
@@ -35,37 +35,38 @@ Caveats:
 - Frame gaps come in 16.7 ms steps, so p95 can jump a step between identical runs (66.7 and 83.3 ms on desktop). Dropped
   frames and long-task time are the steadier numbers.
 
-## Baseline (main @ 46d8c52e, seed 20261218)
+## Baseline (main @ 46d8c52e, seed 20261218, HTTP/2)
 
 ### Phone (mid-range profile)
 
 | Load | FCP | Ready | TTI | JS (gzip) | CSS (gzip) |
 |---|---:|---:|---:|---:|---:|
-| Home | 5,708 ms | 5,913 ms | 5,913 ms | 307.0 KB | 78.1 KB |
-| Play | 14,040 ms | 14,567 ms | 14,567 ms | 832.7 KB | 96.7 KB |
-| Mat (Start duel → Fight) | | 10,641 ms | 10,641 ms | +313.9 KB | +81.9 KB |
+| Home | 3,456 ms | 3,641 ms | 3,641 ms | 259.8 KB | 80.2 KB |
+| Play | 7,012 ms | 7,605 ms | 7,605 ms | 837.6 KB | 96.7 KB |
+| Mat (Start duel → Fight, instant tap) | | 4,334 ms | 4,334 ms | +317.3 KB | +82.3 KB |
 
-- **Frames** over a 176 s Auto bout: 9,534 frames, p50 16.7 ms, **p95 33.3 ms**, p99 66.6 ms, max 850 ms. 275 frames were
-  over 33 ms and 131 over 50 ms, with **1,035 dropped frames**.
-  - 100 long tasks: **8,850 ms**, of which 3,850 ms blocking.
-  - 191 long animation frames: 14,281 ms, of which script 10,863 ms and style+layout 376 ms.
-- **Tap to next frame**: p50 **105.4 ms**, p95 118.6 ms.
+- **Frames** over a 176 s Auto bout: 9,560 frames, p50 16.7 ms, **p95 33.3 ms**, p99 66.6 ms. 262 frames were over 33 ms
+  and 127 over 50 ms, with **990 dropped frames**.
+  - 100 long tasks: 8,482 ms.
+  - 181 long animation frames: 13,581 ms, of which script 10,112 ms.
+- **Tap to next frame**: p50 **90.8 ms**, p95 103.5 ms.
 
 ### Desktop
 
 | Load | FCP | Ready | TTI | JS (gzip) | CSS (gzip) |
 |---|---:|---:|---:|---:|---:|
-| Home | 380 ms | 415 ms | 415 ms | 544.1 KB | 91.4 KB |
-| Play | 296 ms | 491 ms | 491 ms | 854.3 KB | 99.8 KB |
-| Mat (Start duel → Fight) | | 608 ms | 608 ms | +331.7 KB | +81.9 KB |
+| Home | 364 ms | 417 ms | 417 ms | 544.0 KB | 91.4 KB |
+| Play | 268 ms | 444 ms | 444 ms | 854.3 KB | 99.8 KB |
+| Mat (Start duel → Fight) | | 587 ms | 587 ms | +331.7 KB | +81.9 KB |
 
-- **Frames** over a 95 s Auto bout: p50 16.8 ms, p95 83.3 ms (66.7 ms in an identical run), p99 100.1 ms. 745 frames were
-  over 33 ms, with **2,639 dropped frames**.
-  - 1 long task (185 ms).
-  - 353 long animation frames: 27,667 ms, of which script 1,940 ms. The rest is raster.
-- **Tap to next frame**: p50 32.2 ms, p95 52.2 ms.
-- **Memory over 10 matches**: heap 22.07 → 25.58 MB (**+3.5 MB**). DOM nodes 2,506 → 2,678, but they swing by about 600
-  between matches, so the heap is the signal.
+- **Frames** over a 95 s Auto bout: p50 16.7 ms, p95 66.7 ms. 728 frames were over 33 ms, with **2,516 dropped frames**.
+  - 368 long animation frames: 27,504 ms, of which script 1,802 ms. The rest is software raster.
+- **Tap to next frame**: p50 30.1 ms, p95 63.7 ms.
+- **Memory over 10 matches**: heap 22.11 → 24.95 MB (+2.8 MB).
+
+The first baseline was served over HTTP/1.1 (`vite preview`), and its numbers are in the footnote. Six connections at a
+562 ms round trip punish a page made of many small chunks in a way GitHub Pages' HTTP/2 does not: the mat start read
+10.6 s there against 4.3 s here. Every speed PR from #167 on compares against the HTTP/2 numbers above.
 
 ## Where the time goes
 
@@ -107,6 +108,19 @@ Hot spots, in the order to fix them:
 At least 25% better than this baseline on each headline number, with nothing else worse:
 
 - mat p95 frame time and dropped frames (phone);
-- tap to next frame (phone p50 105 ms → ≤ 79 ms);
-- mat time to interactive (phone 10.6 s → ≤ 8.0 s);
-- route bytes: Play (phone) 833 KB → ≤ 625 KB, and mat +314 KB → ≤ 235 KB.
+- tap to next frame (phone p50 91 ms → ≤ 68 ms);
+- mat time to interactive on an instant tap (phone 4.3 s → ≤ 3.25 s), with Play ready no worse (7.6 s);
+- route bytes: Play (phone) 838 KB → ≤ 628 KB, and mat +317 KB → ≤ 238 KB, as fewer bytes, not bytes moved later.
+
+## Footnote: the first baseline, over HTTP/1.1 (`vite preview`, same seed)
+
+- **Phone**: Home ready 5,913 ms (307 KB JS); Play ready 14,567 ms (832.7 KB); mat (Start duel → Fight) 10,641 ms
+  (+313.9 KB).
+  - Bout: p95 frame 33.3 ms, 1,035 dropped frames, 100 long tasks (8,850 ms).
+  - Tap to next frame: p50 105.4 ms, p95 118.6 ms.
+- **Desktop**: Home ready 415 ms; Play ready 491 ms; mat 608 ms.
+  - Bout: p95 83.3 ms (66.7 ms in an identical run), 2,639 dropped frames.
+  - Tap: p50 32.2 ms. Memory: +3.5 MB over 10 matches.
+
+#146 was measured this way (phone p95 33.3 → 16.8 ms, dropped 1,035 → 872). Its frame numbers do not depend on the
+server.

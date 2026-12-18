@@ -15,6 +15,7 @@ type AttackEvent = EngineEvent & { attacker: number; defender: number; damage: n
 
 const attacks = (game: EngineGame) => game.events.filter((event): event is AttackEvent => event.type === "attack");
 const sum = (parts: { value: number }[] | undefined) => (parts ?? []).reduce((total, part) => total + (Number(part.value) || 0), 0);
+// Labels are the engine's own breakdown parts (engine/game-base.mjs attackParts), so the lesson matches the clash log.
 const part = (parts: { label: string; value: number }[] | undefined, label: string) => sum((parts ?? []).filter((entry) => entry.label === label));
 
 /** The latest Attack the player threw, as the damage lesson reads it: card + ATK − DEF = damage. */
@@ -52,6 +53,7 @@ export function matTourFacts(game: EngineGame, seat: number, view: MatTourView):
     hand: me.hand.map((card) => card.catalogId),
     deskOpen: view.deskOpen,
     attacksThisTurn: me.attackCount ?? 0,
+    // From the event log, not attackCount (reset every round), so a tour can wait for the match's second Attack.
     attacksThrown: attacks(game).filter((event) => event.attacker === seat).length,
     attacksTaken: attacks(game).filter((event) => event.defender === seat).length,
     practiced: Boolean(me.practiceUsed),

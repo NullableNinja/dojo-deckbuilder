@@ -85,21 +85,25 @@ type RowProps = {
   /** A real pack's new cards wear "New" (not a loan, not the Card of the Day). */
   showNew: boolean;
   face: (card: CardEntry) => ReactNode;
+  /** The card's art alone, for the phone's square reveal strip. */
+  art?: (card: CardEntry) => string | null;
   cardLabel: (slot: Slot, index: number) => string;
   tapCard: (index: number) => void;
 };
 
 /** The dealt cards: each one a button that flips it face down, or reads it face up. */
-export function PackCardRow({ slots, flipped, turning, spotlight, showNew, face, cardLabel, tapCard }: RowProps) {
-  return <ol className="pack-row" style={{ ["--count" as string]: slots.length }}>
+export function PackCardRow({ slots, flipped, turning, spotlight, showNew, face, art, cardLabel, tapCard }: RowProps) {
+  return <ol className={`pack-row${art ? " has-art" : ""}`} style={{ ["--count" as string]: slots.length }}>
     {slots.map((slot, index) => {
       const up = flipped.has(index);
+      const artUrl = art?.(slot.card);
       const classes = ["pack-card", up ? "is-up" : "is-down", turning.has(index) ? "is-turning" : "", slot.teaser && !up ? `is-teased glow-${slot.teaser.glow}` : "", slot.foil && up ? "is-foil" : "", spotlight === index ? "is-spotlit" : ""].filter(Boolean).join(" ");
       return <li key={slot.card.catalogId} className={classes} style={{ ["--i" as string]: index }}>
         <button type="button" className="pack-card-button" data-index={index} aria-label={cardLabel(slot, index)} onClick={() => tapCard(index)}>
           <span className="pack-card-inner">
             <span className="pack-card-back" aria-hidden="true"><b>Paper-Fu</b><small>Department issue</small></span>
             {up && face(slot.card)}
+            {up && artUrl && <img className="pack-card-front pack-card-art" src={artUrl} alt="" loading="lazy" decoding="async" />}
             {up && slot.foil && <span className="foil-sheen pack-card-foil" aria-hidden="true" />}
           </span>
         </button>
@@ -122,7 +126,7 @@ type FooterProps = {
   canKeepGoing: boolean;
   loan: boolean;
   onRevealAll: () => void;
-  onKeepGoing: () => void;
+  onKeepGoing?: () => void;
   onDone: () => void;
 };
 
@@ -130,7 +134,7 @@ type FooterProps = {
  *  head's close button, so the thumb zone never holds a full-width Close (design study W1-20). */
 export function PackCeremonyFooter({ phase, footNote, ticketsLeft, faceDown, canKeepGoing, loan, onTear, onRevealAll, onKeepGoing, onDone }: FooterProps) {
   return <footer className="pack-ceremony-actions">
-    <span>{footNote}{ticketsLeft !== null && phase === "summary" && <> · <b className="pack-ceremony-tickets">{ticketsLeft} {ticketsLeft === 1 ? "ticket" : "tickets"} left</b></>}</span>
+    <span>{footNote}{ticketsLeft !== null && phase === "summary" && <> · <b className="pack-ceremony-tickets">{ticketsLeft} {ticketsLeft === 1 ? "ticket" : "tickets"} {onKeepGoing ? "left" : "saved for the Pack Counter"}</b></>}</span>
     <div>
       {phase === "sealed" && <button type="button" className="button primary pack-tear" onClick={onTear}>Tear it open</button>}
       {phase === "dealt" && faceDown > 0 && <button type="button" className="button ghost" onClick={onRevealAll}>Reveal all</button>}
