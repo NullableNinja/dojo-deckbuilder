@@ -1,7 +1,7 @@
 // A Kata Problem on the real mat: a goal strip with Steve's HP, a hint, a reset, and a sheet when the problem is
 // solved (the lesson, any reward it unlocked, then the next problem) or when your Yell ends without a knockout
 // (try again, or see a winning line from the solver). A problem belongs to its set: the next problem comes from the same set, and "All problems" returns to that set's tab.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { QuickDuelTable } from "../mat/match-table";
 import { KATA_PROBLEMS, kataProblemById, kataSet, nextOpenProblem, problemStatus, solveProblem, startProblem, type KataProblem } from "./kata-problems.ts";
 import { readKataProgress, recordAttempt, tallyKata } from "./kata-progress.ts";
@@ -17,6 +17,9 @@ import { useSheetTabTrap } from "../mat/sheet-tab-trap";
 import "./kata.css";
 
 const stars = (count: number) => "★".repeat(count) + "☆".repeat(3 - count);
+
+/** The fighter the problem asks you to knock out, as the goal strip and the result sheet name it. */
+type KataOpponent = { character: { name: string }; hp: number };
 
 export default function KataMat({ problemId, from, guided, motion }: { problemId: string; from?: string; guided: boolean; motion: "full" | "reduced" | "off" }) {
   const problem = kataProblemById(problemId) ?? KATA_PROBLEMS[0];
@@ -62,33 +65,54 @@ export default function KataMat({ problemId, from, guided, motion }: { problemId
   const nextProblem = nextOpenProblem(problem, solvedHere);
   const opponent = session.game.players[1];
   const playerAttacked = session.game.events.some((event) => event.type === "attack" && event.attacker === 0);
-  const briefing = <aside className="kata-goal" aria-label={`Kata Problem ${problem.number}: ${problem.title}`}>
-      <span className="kata-goal-number">No. {problem.number}</span>
-      <div><b>{problem.title}</b><span>Knock out {opponent.character.name} before your Yell ends. {opponent.hp} HP left. <span aria-label={`Difficulty ${problem.difficulty} of 3`}>{stars(problem.difficulty)}</span></span>{hint && <em>{problem.hint}</em>}</div>
-      <div className="kata-goal-actions"><button type="button" onClick={() => { setHint((value) => !value); setHinted(true); }} aria-pressed={hint} aria-label={hinted ? "Hint already used" : "Show hint. This counts as an assisted solve."}>Hint <small>{hinted ? "Used" : "Assisted"}</small></button><button ref={resetButton} type="button" aria-label="Restart attempt" onClick={reset}>Restart</button><button type="button" onClick={exitPractice} aria-label={exitLabel}>{study ? "Notes" : "Problems"}</button></div>
-    </aside>;
+  const toggleHint = () => { setHint((value) => !value); setHinted(true); };
+  const briefing = <KataBriefing problem={problem} opponent={opponent} hint={hint} hinted={hinted} onToggleHint={toggleHint}
+    resetButton={resetButton} onReset={reset} onExit={exitPractice} exitLabel={exitLabel} exitShort={study ? "Notes" : "Problems"} />;
   return <>
     <QuickDuelTable key={attempt} session={session} sessionKey={attempt} agentName="You" guided={guided} motion={motion} resultless briefing={briefing}
       onSave={afterMove} onExit={exitPractice} onRematch={reset} />
     <dialog ref={resultDialog} className="kata-sheet" aria-modal="true" aria-labelledby="kata-sheet-title" aria-describedby="kata-sheet-summary" onCancel={(event) => event.preventDefault()}>
-      {finished && <div className={`kata-sheet-card is-${status}`}>
-        <span className="kata-stamp" aria-hidden="true">{status === "solved" ? cleanSolve ? "CLEAN" : "SOLVED" : "NOT YET"}</span>
-        <span className="eyebrow">Kata Problem No. {problem.number}</span>
-        <h2 id="kata-sheet-title">{status === "solved" ? `${problem.title}: ${cleanSolve ? "solved clean" : "solved"}` : "Your Yell ended without the knockout"}</h2>
-        <p id="kata-sheet-summary">{status === "solved" ? problem.lesson : `${opponent.character.name} has ${opponent.hp} HP left. ${playerAttacked ? "Try a different order to finish the knockout." : "Try attacking before you end Yell."}`}</p>
-        {status === "solved" && unlocked.length > 0 && <ul className="kata-unlocks" aria-label="Unlocked">{unlocked.map(({ slot, item }) => <li key={item.id}><CosmeticSwatch slot={slot} item={item} /><span><small>Unlocked · {SLOT_NAME[slot]}</small><b>{item.name}</b></span></li>)}</ul>}
-        {status === "failed" && solution && <ol className="kata-solution" aria-label="One winning line">{solution.map((step, index) => <li key={index}>{step}</li>)}</ol>}
-        <div className="kata-sheet-actions">
-          {status === "solved" && nextProblem && <button type="button" className="button primary" onClick={() => launchKata(nextProblem, from)}>Next problem: {nextProblem.title}</button>}
-          {status === "solved" && !nextProblem && <button type="button" className="button primary" onClick={exitPractice}>{exitLabel}</button>}
-          {status === "solved" && unlocked.length > 0 && <button type="button" className="button ghost" onClick={() => navigate({ page: "collection" })}>Wear it in the Wardrobe</button>}
-          {status === "failed" && <button type="button" className="button primary" onClick={reset}>Try again</button>}
-          {status === "failed" && !solution && <button type="button" className="button ghost" onClick={() => setSolution(solveProblem(problem).winning[0] ?? [])}>Show a winning line</button>}
-          {(status === "failed" || nextProblem) && <button type="button" className="button ghost" onClick={exitPractice}>{exitLabel}</button>}
-        </div>
-      </div>}
+      {finished && <KataResultCard problem={problem} solved={status === "solved"} cleanSolve={cleanSolve} opponent={opponent} playerAttacked={playerAttacked}
+        unlocked={unlocked} solution={solution} onShowSolution={() => setSolution(solveProblem(problem).winning[0] ?? [])}
+        nextProblem={nextProblem} onNext={(next) => launchKata(next, from)} onReset={reset} onExit={exitPractice} exitLabel={exitLabel} />}
     </dialog>
   </>;
+}
+
+/** The goal strip over the mat: the problem, the opponent's HP, the hint, Restart and the way out. */
+function KataBriefing({ problem, opponent, hint, hinted, onToggleHint, resetButton, onReset, onExit, exitLabel, exitShort }: {
+  problem: KataProblem; opponent: KataOpponent; hint: boolean; hinted: boolean; onToggleHint: () => void;
+  resetButton: RefObject<HTMLButtonElement | null>; onReset: () => void; onExit: () => void; exitLabel: string; exitShort: string;
+}) {
+  return <aside className="kata-goal" aria-label={`Kata Problem ${problem.number}: ${problem.title}`}>
+      <span className="kata-goal-number">No. {problem.number}</span>
+      <div><b>{problem.title}</b><span>Knock out {opponent.character.name} before your Yell ends. {opponent.hp} HP left. <span aria-label={`Difficulty ${problem.difficulty} of 3`}>{stars(problem.difficulty)}</span></span>{hint && <em>{problem.hint}</em>}</div>
+      <div className="kata-goal-actions"><button type="button" onClick={onToggleHint} aria-pressed={hint} aria-label={hinted ? "Hint already used" : "Show hint. This counts as an assisted solve."}>Hint <small>{hinted ? "Used" : "Assisted"}</small></button><button ref={resetButton} type="button" aria-label="Restart attempt" onClick={onReset}>Restart</button><button type="button" onClick={onExit} aria-label={exitLabel}>{exitShort}</button></div>
+    </aside>;
+}
+
+/** The sheet when the attempt ends: the lesson and any unlocks on a solve; the HP left and a winning line on a miss. */
+function KataResultCard({ problem, solved, cleanSolve, opponent, playerAttacked, unlocked, solution, onShowSolution, nextProblem, onNext, onReset, onExit, exitLabel }: {
+  problem: KataProblem; solved: boolean; cleanSolve: boolean; opponent: KataOpponent; playerAttacked: boolean;
+  unlocked: { slot: Slot; item: Cosmetic }[]; solution: string[] | null; onShowSolution: () => void;
+  nextProblem: KataProblem | null | undefined; onNext: (next: KataProblem) => void; onReset: () => void; onExit: () => void; exitLabel: string;
+}) {
+  return <div className={`kata-sheet-card is-${solved ? "solved" : "failed"}`}>
+        <span className="kata-stamp" aria-hidden="true">{solved ? cleanSolve ? "CLEAN" : "SOLVED" : "NOT YET"}</span>
+        <span className="eyebrow">Kata Problem No. {problem.number}</span>
+        <h2 id="kata-sheet-title">{solved ? `${problem.title}: ${cleanSolve ? "solved clean" : "solved"}` : "Your Yell ended without the knockout"}</h2>
+        <p id="kata-sheet-summary">{solved ? problem.lesson : `${opponent.character.name} has ${opponent.hp} HP left. ${playerAttacked ? "Try a different order to finish the knockout." : "Try attacking before you end Yell."}`}</p>
+        {solved && unlocked.length > 0 && <ul className="kata-unlocks" aria-label="Unlocked">{unlocked.map(({ slot, item }) => <li key={item.id}><CosmeticSwatch slot={slot} item={item} /><span><small>Unlocked · {SLOT_NAME[slot]}</small><b>{item.name}</b></span></li>)}</ul>}
+        {!solved && solution && <ol className="kata-solution" aria-label="One winning line">{solution.map((step, index) => <li key={index}>{step}</li>)}</ol>}
+        <div className="kata-sheet-actions">
+          {solved && nextProblem && <button type="button" className="button primary" onClick={() => onNext(nextProblem)}>Next problem: {nextProblem.title}</button>}
+          {solved && !nextProblem && <button type="button" className="button primary" onClick={onExit}>{exitLabel}</button>}
+          {solved && unlocked.length > 0 && <button type="button" className="button ghost" onClick={() => navigate({ page: "collection" })}>Wear it in the Wardrobe</button>}
+          {!solved && <button type="button" className="button primary" onClick={onReset}>Try again</button>}
+          {!solved && !solution && <button type="button" className="button ghost" onClick={onShowSolution}>Show a winning line</button>}
+          {(!solved || nextProblem) && <button type="button" className="button ghost" onClick={onExit}>{exitLabel}</button>}
+        </div>
+      </div>;
 }
 
 export type { KataProblem };

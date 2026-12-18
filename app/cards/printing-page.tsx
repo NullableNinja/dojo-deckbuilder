@@ -143,6 +143,40 @@ function CatalogTile({ card, look, series, runs, foil, refined, onOpen }: Catalo
   </button>;
 }
 
+type MatchCriteria = {
+  family: string; query: string; view?: "binder"; savedIds?: Set<string>; playableOnly: boolean; running: Set<string> | null;
+  ownershipFilter: Parameters<typeof passesFilter>[0]; collection: ReturnType<typeof readCollection>; foils: Set<string> | null;
+};
+
+/** The cards the filters, the search and the Binder view let through, in catalog order. */
+function matchingCards(cards: ProofCard[], { family, query, view, savedIds, playableOnly, running, ownershipFilter, collection, foils }: MatchCriteria) {
+  const needle = query.trim().toLowerCase();
+  return cards.filter((card) => (family === "all" || (family === STARTER_FILTER ? isStarterCard(card) : familyOf(card.designType) === family))
+    && (view !== "binder" || savedIds?.has(KEY(card.catalogId)))
+    && (!playableOnly || running?.has(card.catalogId))
+    && passesFilter(ownershipFilter, collection.look(KEY(card.catalogId)), Boolean(foils?.has(KEY(card.catalogId))))
+    && (!needle || `${card.catalogId} ${card.id ?? ""} ${card.name} ${card.rulesText} ${(card.tags ?? []).join(" ")}`.toLowerCase().includes(needle)));
+}
+
+/** Sorts `matches` in place by the chosen order; "catalog" keeps the order they came in. */
+function sortCards(matches: ProofCard[], sort: string, owned: Set<string> | null) {
+  if (sort === "name") return matches.sort((a, b) => a.name.localeCompare(b.name));
+  if (sort === "cost") return matches.sort((a, b) => Number(a.fpCost ?? Infinity) - Number(b.fpCost ?? Infinity));
+  if (sort === "collected") return matches.sort((a, b) => Number(Boolean(owned?.has(KEY(b.catalogId)))) - Number(Boolean(owned?.has(KEY(a.catalogId)))));
+  return matches;
+}
+
+/** The count of matching cards, the sort order and, in the card layout, the "Larger cards" toggle. */
+function CatalogToolbar({ shown, matches, binder, sort, onSort, roomyToggle, roomy, onRoomy }: {
+  shown: number; matches: number; binder: boolean; sort: string; onSort: (sort: string) => void; roomyToggle: boolean; roomy: boolean; onRoomy: (roomy: boolean) => void;
+}) {
+  return <div className="sp-result-toolbar">
+      <p className="sp-count" aria-live="polite">{matches > shown ? `${shown} of ` : ""}{matches} {binder ? "saved " : ""}{matches === 1 ? "card" : "cards"}</p>
+      <label>Sort <select value={sort} onChange={(event) => onSort(event.target.value)}><option value="catalog">Catalog order</option><option value="name">Name</option><option value="cost">Buy cost</option><option value="collected">Collected first</option></select></label>
+      {roomyToggle && <button type="button" className="button ghost sp-roomy-toggle" aria-pressed={roomy} onClick={() => onRoomy(!roomy)}>Larger cards</button>}
+    </div>;
+}
+
 function CardCatalogPage({ embedded = false, cardId, view, binder }: { embedded?: boolean; cardId?: string; view?: "binder"; binder?: Binder }) {
   const cards = useProofs();
   const { layout, chooseLayout } = useCatalogLayout();
@@ -171,18 +205,8 @@ function CardCatalogPage({ embedded = false, cardId, view, binder }: { embedded?
   };
   const runs = (card: ProofCard) => running ? running.has(card.catalogId) : null;
   const savedIds = binder?.savedIds;
-  const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    const matches = (cards ?? []).filter((card) => (family === "all" || (family === STARTER_FILTER ? isStarterCard(card) : familyOf(card.designType) === family))
-      && (view !== "binder" || savedIds?.has(KEY(card.catalogId)))
-      && (!playableOnly || running?.has(card.catalogId))
-      && passesFilter(ownershipFilter, collection.look(KEY(card.catalogId)), Boolean(foils?.has(KEY(card.catalogId))))
-      && (!needle || `${card.catalogId} ${card.id ?? ""} ${card.name} ${card.rulesText} ${(card.tags ?? []).join(" ")}`.toLowerCase().includes(needle)));
-    if (sort === "name") return matches.sort((a, b) => a.name.localeCompare(b.name));
-    if (sort === "cost") return matches.sort((a, b) => Number(a.fpCost ?? Infinity) - Number(b.fpCost ?? Infinity));
-    if (sort === "collected") return matches.sort((a, b) => Number(Boolean(owned?.has(KEY(b.catalogId)))) - Number(Boolean(owned?.has(KEY(a.catalogId)))));
-    return matches;
-  }, [cards, family, query, view, savedIds, sort, playableOnly, running, ownershipFilter, collection, foils, owned]);
+  const filtered = useMemo(() => sortCards(matchingCards(cards ?? [], { family, query, view, savedIds, playableOnly, running, ownershipFilter, collection, foils }), sort, owned),
+    [cards, family, query, view, savedIds, sort, playableOnly, running, ownershipFilter, collection, foils, owned]);
   useEffect(() => { setShown(PAGE); }, [family, query, sort, playableOnly, ownershipFilter]);
   const collected = owned ? (cards ?? []).filter((card) => owned.has(KEY(card.catalogId))).length : null;
   const filters = { query, setQuery, family, setFamily, playableOnly, setPlayableOnly, ownershipFilter, setOwnershipFilter, canFilterPlayable: Boolean(running), matches: filtered.length };
@@ -190,11 +214,7 @@ function CardCatalogPage({ embedded = false, cardId, view, binder }: { embedded?
     {view === "binder" ? <header className="sp-head"><h2 id="sp-title">Dojo Binder</h2><p>Cards you star in a dossier appear here, whether you have collected them or not.</p></header> : <CatalogHead cards={cards} running={running} collected={collected} embedded={embedded} />}
     <CatalogFilters {...filters} />
     <CatalogLayoutChoices layout={layout} onChange={chooseLayout} />
-    {cards && <div className="sp-result-toolbar">
-      <p className="sp-count" aria-live="polite">{filtered.length > shown ? `${shown} of ` : ""}{filtered.length} {view === "binder" ? "saved " : ""}{filtered.length === 1 ? "card" : "cards"}</p>
-      <label>Sort <select value={sort} onChange={(event) => setSort(event.target.value)}><option value="catalog">Catalog order</option><option value="name">Name</option><option value="cost">Buy cost</option><option value="collected">Collected first</option></select></label>
-      {layout === "cards" && <button type="button" className="button ghost sp-roomy-toggle" aria-pressed={roomy} onClick={() => setRoomy(!roomy)}>Larger cards</button>}
-    </div>}
+    {cards && <CatalogToolbar shown={shown} matches={filtered.length} binder={view === "binder"} sort={sort} onSort={setSort} roomyToggle={layout === "cards"} roomy={roomy} onRoomy={setRoomy} />}
     <ul className={layout === "list" ? "catalog-list" : `sp-grid${roomy ? " is-roomy" : ""}`}>
       {filtered.slice(0, shown).map((card) => <li key={card.catalogId}>
         {layout === "list" ? <CatalogListRow card={card} look={collection.look(KEY(card.catalogId))} rules={listPrograms?.[card.catalogId]} playable={runs(card)} saved={Boolean(savedIds?.has(KEY(card.catalogId)))} onOpen={() => setOpen(card)} />
