@@ -62,14 +62,18 @@ export const keptCardKey = (catalogId: string) => collectionKey(catalogId, "seco
 
 /**
  * Keep one drafted card from a finished contract with enough hires: the card is filed into the collection through the
- * outside-a-booster door (careerStore.claimCard, the Card of the Day's), then the choice is saved on the contract, so a
- * contract keeps one card. Returns the claim's refusal ("owned", "not-collectible", "no-career"), "not-allowed", or null.
+ * outside-a-booster door (careerStore.claimCard), then the choice is saved on the contract, so a contract keeps one
+ * card. The stored contract is read again first, so a stale copy (a second tab, a slow tap) cannot keep a second card,
+ * and the claim files under `temp-keep:<contract id>`, which the career keeps once across installs.
+ * Returns the claim's refusal ("owned", "not-collectible", "claimed", "no-career"), "not-allowed", or null.
  */
-export function keepDraftedCard(contract: TempContract, catalogId: string, claim: (catalogId: string) => { error: string | null } = (id) => careerStore.claimCard(id), store: Store = saveStorage): string | null {
-  if (!canKeepCard(contract, TEMP_KEEP) || keepCard(contract, catalogId) === contract) return "not-allowed";
-  const claimed = claim(keptCardKey(catalogId));
+export function keepDraftedCard(contract: TempContract, catalogId: string, claim: (catalogId: string, grantId: string) => { error: string | null } = (id, grantId) => careerStore.claimCard(id, { grantId }), store: Store = saveStorage): string | null {
+  const stored = readTempContracts(store).contract;
+  if (!stored || stored.id !== contract.id) return "not-allowed";
+  if (!canKeepCard(stored, TEMP_KEEP) || keepCard(stored, catalogId) === stored) return "not-allowed";
+  const claimed = claim(keptCardKey(catalogId), `temp-keep:${stored.id}`);
   if (claimed.error) return claimed.error;
-  saveContract(keepCard(contract, catalogId), store);
+  saveContract(keepCard(stored, catalogId), store);
   return null;
 }
 export const walkOut = (contract: TempContract) => saveContract(abandonTempContract(contract));
