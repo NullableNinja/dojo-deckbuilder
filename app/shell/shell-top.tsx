@@ -1,5 +1,5 @@
 // The top bar (docs/design/nav-shell/plan.md, M3): the brand on a tab's own page or a back arrow to the tab that owns
-// a deeper page, the page's one name with its crumb, search (phones and tablets; the rail has it on desktop), and the
+// a deeper page, the page's one name with its crumb, search (at every width), and the
 // Field Agent badge. In a live match it folds to one pull tab that opens the Desk over the paused match.
 import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
 import { serializeRoute, type SiteRoute } from "./routing";

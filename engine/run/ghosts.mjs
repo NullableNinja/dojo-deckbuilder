@@ -5,7 +5,7 @@
 // Legality is read from data (the definition's Market decks and the Character cards), never from a card's ID or name.
 
 /** Caps that match the planned cloud table (docs/cleanup/pages-combo-ideas.md, idea 5+8). */
-export const GHOST_LIMITS = Object.freeze({ maxDeck: 40, minFloor: 1, maxFloor: 7, maxHandle: 32 });
+export const GHOST_LIMITS = /* @__PURE__ */ Object.freeze({ maxDeck: 40, minFloor: 1, maxFloor: 7, maxHandle: 32 });
 
 /**
  * @typedef {{ handle: string, fighter: string, deck: string[], floor: number, seed: number }} Ghost

@@ -96,13 +96,13 @@ const drawsCards = (game, card) => allEffects(game, card).some((effect) => effec
 // and amount.
 
 /** What one unit of each action is worth to the card's owner, on the owner's side ("self"/"source"). */
-const PROGRAM_ACTION_VALUE = Object.freeze({ draw: 1.5, gainFocus: 1, heal: 0.7, applyStatus: 0.8, modifyAttackPower: 1, modifyGuard: 0.8, piercing: 0.8, grantFlow: 0.6, modifySpeed: 0.4, destroyJunk: 0.8, removeStatus: 0.4, loseHP: 1.5 });
+const PROGRAM_ACTION_VALUE = /* @__PURE__ */ Object.freeze({ draw: 1.5, gainFocus: 1, heal: 0.7, applyStatus: 0.8, modifyAttackPower: 1, modifyGuard: 0.8, piercing: 0.8, grantFlow: 0.6, modifySpeed: 0.4, destroyJunk: 0.8, removeStatus: 0.4, loseHP: 1.5 });
 /** Actions that hurt whoever they target: worth their value against an opponent, the opposite against yourself. */
 const HARMFUL_ACTIONS = new Set(["loseHP"]);
 /** Applying or removing a status helps the side that does it, whoever it lands on. */
 const STATUS_ACTIONS = new Set(["applyStatus", "removeStatus"]);
 /** How sure a trigger is to pay off: a Hit or a Block has to happen first. */
-const TRIGGER_ODDS = Object.freeze({ onHit: 0.7, onBlock: 0.6, afterResolve: 0.8, activate: 0.8, onHide: 0.8 });
+const TRIGGER_ODDS = /* @__PURE__ */ Object.freeze({ onHit: 0.7, onBlock: 0.6, afterResolve: 0.8, activate: 0.8, onHide: 0.8 });
 /** A condition that may not hold, and the branch a player does not take. */
 const CONDITIONAL_ODDS = 0.6;
 const OPPONENTS = new Set(["opponent", "allOpponents"]);
@@ -287,7 +287,7 @@ function plannedMarketScore(game, player, card) {
 const printedSpeed = (game, card) => printedAmount(game, card, { triggers: ["passive", "onPlay", "onEquip"], actions: ["modifySpeed"] });
 
 /** What a weighted Market (an Auto style, content/auto-styles.json) reads off a card: printed data only. */
-export const MARKET_FEATURES = Object.freeze({
+export const MARKET_FEATURES = /* @__PURE__ */ Object.freeze({
   attack: (game, card) => attackPower(card) + printedAttackBonus(game, card) + lastingAttack(game, card),
   guard: (game, card) => guard(card) + printedGuardBonus(game, card) + permanentDefensePoints(game, card),
   focus: (game, card) => focus(card),
@@ -375,7 +375,7 @@ const sameSide = (game, player, other) => Boolean(other) && (other.id === player
  * How the look-ahead weighs a table (a style's `evaluation` habit multiplies each term). The defaults are the level's
  * own numbers: HP, 0.45 per XP and 0.25 per Focus, with Speed and Momentum not counted.
  */
-const DEFAULT_EVALUATION = Object.freeze({ ownHp: 1, foeHp: 1, xp: 1, focus: 1, speed: 0, momentum: 0 });
+const DEFAULT_EVALUATION = /* @__PURE__ */ Object.freeze({ ownHp: 1, foeHp: 1, xp: 1, focus: 1, speed: 0, momentum: 0 });
 const evaluationOf = (profile) => (profile.evaluation ? { ...DEFAULT_EVALUATION, ...profile.evaluation } : DEFAULT_EVALUATION);
 
 function fighterValue(sim, player, weights, hpWeight) {
@@ -926,7 +926,7 @@ const isIntegerIn = (value, low, high) => Number.isInteger(value) && value >= lo
 const isWeights = (value, keys, low, high) => Boolean(value) && typeof value === "object" && !Array.isArray(value)
   && Object.entries(value).every(([key, weight]) => keys.includes(key) && isNumberIn(weight, low, high));
 
-const GAME_PLAN_HABITS = Object.freeze({
+const GAME_PLAN_HABITS = /* @__PURE__ */ Object.freeze({
   skipDefenseChance: (value) => isNumberIn(value, 0, 1),
   reactionChance: (value) => isNumberIn(value, 0, 1),
   defenseStyle: (value) => value === "efficient" || value === "biggest",
@@ -967,4 +967,4 @@ export function coachedPolicy(level, habits = {}, { peeksAtHand } = {}) {
 
 // Look-ahead copies are played forward with Certified judgement (never recursive look-ahead,
 // and without re-verifying every choice on a further copy).
-const SIMULATION_POLICY = buildPolicy(PROFILES.certified, { verifyChoices: false });
+const SIMULATION_POLICY = /* @__PURE__ */ buildPolicy(PROFILES.certified, { verifyChoices: false });

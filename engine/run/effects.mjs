@@ -6,23 +6,23 @@
 // summed), and `applyRunEffects` files a plain list into the kit. `describeEffects` puts any stage into words.
 
 /** Effect kinds whose `amount` is a number added to the kit. */
-export const NUMERIC_KINDS = Object.freeze(["hp", "maxHp", "focus", "spare", "rerolls", "cash"]);
+export const NUMERIC_KINDS = /* @__PURE__ */ Object.freeze(["hp", "maxHp", "focus", "spare", "rerolls", "cash"]);
 /** Effect kinds that deal a card by rule, and the rule each one takes. */
-const CARD_KINDS = Object.freeze({ card: "market", equipment: "random", shred: "starter", copy: "added" });
+const CARD_KINDS = /* @__PURE__ */ Object.freeze({ card: "market", equipment: "random", shred: "starter", copy: "added" });
 /** Effect kinds that change the next bout (or the next floor boss) through seat fields. */
-const EDGE_KINDS = Object.freeze({ "bout.next": "next", "bout.boss": "boss" });
+const EDGE_KINDS = /* @__PURE__ */ Object.freeze({ "bout.next": "next", "bout.boss": "boss" });
 /** The seat fields a twist, a Case, a Notice or an edge may change: valid on both printings (engine/positions.mjs). */
-const SEAT_FIELDS = Object.freeze(["hp", "focus", "equipment"]);
+const SEAT_FIELDS = /* @__PURE__ */ Object.freeze(["hp", "focus", "equipment"]);
 /**
  * `removeCurse`: lifts what is held against you on the waiting edges (the next bout's and the next floor boss's): an
  * opponent's gains and your own losses go, what helps you stays. It takes no fields.
  */
 const REMOVE_CURSE = "removeCurse";
 /** Every effect kind the run engine knows. */
-export const EFFECT_KINDS = Object.freeze([...NUMERIC_KINDS, ...Object.keys(CARD_KINDS), "flag.set", "flag.clear", ...Object.keys(EDGE_KINDS), REMOVE_CURSE, "gamble"]);
+export const EFFECT_KINDS = /* @__PURE__ */ Object.freeze([...NUMERIC_KINDS, ...Object.keys(CARD_KINDS), "flag.set", "flag.clear", ...Object.keys(EDGE_KINDS), REMOVE_CURSE, "gamble"]);
 
 /** The kit never drops below these: an incident can hurt but never knocks you out (engine/ladder/kit.mjs applyEffects). */
-const KIT_FLOORS = Object.freeze({ hp: 1, maxHp: 10 });
+const KIT_FLOORS = /* @__PURE__ */ Object.freeze({ hp: 1, maxHp: 10 });
 
 // ---------- Validation ----------
 

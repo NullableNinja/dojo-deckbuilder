@@ -337,7 +337,7 @@ const CONDITION_FIELDS = {
  *   beforeKataEffect    a Kata is played in its player's own Yell, before its effect (the play waits for the answer)
  *   kataResolved        a Kata has fully resolved; heard once the action is over
  */
-export const LOCATION_EVENTS = Object.freeze(["sceneReveal", "manualSceneAction", "purchase", "purchasePrice", "junkDestroyed", "attack", "defense", "strikeResult", "block", "afterAttack", "attackResolved", "consumableUseCommit", "consumableResolve", "consumableReturned", "equipmentEquip", "equipmentExhaust", "equipmentReadied", "comboComplete",
+export const LOCATION_EVENTS = /* @__PURE__ */ Object.freeze(["sceneReveal", "manualSceneAction", "purchase", "purchasePrice", "junkDestroyed", "attack", "defense", "strikeResult", "block", "afterAttack", "attackResolved", "consumableUseCommit", "consumableResolve", "consumableReturned", "equipmentEquip", "equipmentExhaust", "equipmentReadied", "comboComplete",
   "focusGeneration", "coreFlowDraw", "tempoSpent", "beforeKataEffect", "kataResolved"]);
 /** One event printed under two names: "after a Consumable use resolves" (consumableResolve, consumableResolved). */
 const LOCATION_EVENT_NAMES = { consumableResolved: "consumableResolve" };
@@ -671,7 +671,7 @@ function limitKeywords(node, found = new Set()) {
  * A card's tags mix keywords with type tags ("Weapon", "Focus"), so a tag alone is not enough: a limit naming a type
  * tag would quietly share one limit across every card of that type.
  */
-export const LIMIT_KEYWORDS = Object.freeze(["reimburse"]);
+export const LIMIT_KEYWORDS = /* @__PURE__ */ Object.freeze(["reimburse"]);
 const REGISTERED_LIMIT_KEYWORDS = new Set(LIMIT_KEYWORDS);
 
 /**
@@ -2211,7 +2211,7 @@ const FOLLOWS_THROUGH = new Set(["draw", "heal", "gainFocus", "applyStatus", "lo
 /** The interpreter helpers an op handler (engine/effects/ops/) may use; step() adds its queue and after(). Passed in,
  * not imported, so the handler modules never import this file back (no import cycle). Defined last: every helper
  * above is initialised by then. */
-const RUN_KIT = Object.freeze({
+const RUN_KIT = /* @__PURE__ */ Object.freeze({
   ACTING_TARGET_CONTROLLER, STRIKE_SCOPES, ZONES, SCENE_CHOICES, actedByThem, actualCardType, ask, boundCards,
   boundCount, cardRequest, cardResolverStep, choiceOptions, commitDefense, describeOps, discardOwnEquipped,
   distinctPicks, equipFromHand, formulaAmount, handCandidates, handOfType, isCardResolver, isType, junkCandidates,
