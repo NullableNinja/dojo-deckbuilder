@@ -85,7 +85,7 @@ function FoilReveal({ cardKey, sheetsLeft, onAgain, onClose }: { cardKey: string
   const name = cardName(cardKey);
   return <dialog ref={ref} className="foil-reveal" aria-labelledby="foil-reveal-title" onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <div className="foil-reveal-paper">
-      <span className="eyebrow">Foil filed</span>
+      <span className="eyebrow">Foil collected</span>
       <div className={`foil-reveal-card${turned ? " is-turned" : ""}`} aria-hidden="true">
         <span className="foil-reveal-back pack-card-back"><b>PF</b></span>
         <span className="foil-reveal-front">{face ? <CardFace card={face} finish="foil" stampKey={cardKey} /> : <><img src={imageFor(cardKey)} alt="" decoding="async" /><span className="foil-sheen" /></>}</span>
