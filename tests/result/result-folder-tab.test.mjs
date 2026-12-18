@@ -18,7 +18,7 @@ test("the folder tab's position and height come from the tab-height token", () =
   assert.match(tab, /height:\s*var\(--mr-folder-tab-h\)/);
 });
 
-test("every margin-top on the folder or the headline takeaway reserves the tab's room through the token", () => {
+test("from 900px up, the folder and headline-takeaway margins reserve the tab's room through the token (the phone chip's 8px has no tab)", () => {
   const margins = [...rulesFor(".mr-folder"), ...rulesFor(".mr-headline .mr-headline-takeaway")].flatMap((body) => body.match(/margin-top:[^;]+/g) ?? []);
   assert.ok(margins.length >= 2);
   for (const margin of margins) assert.match(margin, /var\(--mr-folder-tab-h\)/, margin);
