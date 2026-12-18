@@ -1,0 +1,146 @@
+[
+ {
+  "tier": "healthy",
+  "size": "tablet",
+  "theme": "light",
+  "real": {
+   "className": "mr-hp-bar hp-tier-healthy",
+   "hp": "28 / 30"
+  },
+  "fill": "rgb(66, 139, 114)",
+  "track": "rgb(32, 37, 41)",
+  "page": "rgba(0, 0, 0, 0)"
+ },
+ {
+  "tier": "warning",
+  "size": "tablet",
+  "theme": "light",
+  "real": {
+   "className": "mr-hp-bar hp-tier-healthy",
+   "hp": "28 / 30"
+  },
+  "fill": "rgb(201, 155, 56)",
+  "track": "rgb(32, 37, 41)",
+  "page": "rgba(0, 0, 0, 0)"
+ },
+ {
+  "tier": "critical",
+  "size": "tablet",
+  "theme": "light",
+  "real": {
+   "className": "mr-hp-bar hp-tier-healthy",
+   "hp": "28 / 30"
+  },
+  "fill": "rgb(196, 80, 66)",
+  "track": "rgb(32, 37, 41)",
+  "page": "rgba(0, 0, 0, 0)"
+ },
+ {
+  "tier": "healthy",
+  "size": "tablet",
+  "theme": "dark",
+  "real": {
+   "className": "mr-hp-bar hp-tier-healthy",
+   "hp": "28 / 30"
+  },
+  "fill": "rgb(109, 179, 147)",
+  "track": "rgb(16, 18, 20)",
+  "page": "rgba(0, 0, 0, 0)"
+ },
+ {
+  "tier": "warning",
+  "size": "tablet",
+  "theme": "dark",
+  "real": {
+   "className": "mr-hp-bar hp-tier-healthy",
+   "hp": "28 / 30"
+  },
+  "fill": "rgb(225, 181, 90)",
+  "track": "rgb(16, 18, 20)",
+  "page": "rgba(0, 0, 0, 0)"
+ },
+ {
+  "tier": "critical",
+  "size": "tablet",
+  "theme": "dark",
+  "real": {
+   "className": "mr-hp-bar hp-tier-healthy",
+   "hp": "28 / 30"
+  },
+  "fill": "rgb(238, 120, 105)",
+  "track": "rgb(16, 18, 20)",
+  "page": "rgba(0, 0, 0, 0)"
+ },
+ {
+  "tier": "healthy",
+  "size": "desktop",
+  "theme": "light",
+  "real": {
+   "className": "mr-hp-bar hp-tier-healthy",
+   "hp": "28 / 30"
+  },
+  "fill": "rgb(66, 139, 114)",
+  "track": "rgb(32, 37, 41)",
+  "page": "rgba(0, 0, 0, 0)"
+ },
+ {
+  "tier": "warning",
+  "size": "desktop",
+  "theme": "light",
+  "real": {
+   "className": "mr-hp-bar hp-tier-healthy",
+   "hp": "28 / 30"
+  },
+  "fill": "rgb(201, 155, 56)",
+  "track": "rgb(32, 37, 41)",
+  "page": "rgba(0, 0, 0, 0)"
+ },
+ {
+  "tier": "critical",
+  "size": "desktop",
+  "theme": "light",
+  "real": {
+   "className": "mr-hp-bar hp-tier-healthy",
+   "hp": "28 / 30"
+  },
+  "fill": "rgb(196, 80, 66)",
+  "track": "rgb(32, 37, 41)",
+  "page": "rgba(0, 0, 0, 0)"
+ },
+ {
+  "tier": "healthy",
+  "size": "desktop",
+  "theme": "dark",
+  "real": {
+   "className": "mr-hp-bar hp-tier-healthy",
+   "hp": "28 / 30"
+  },
+  "fill": "rgb(109, 179, 147)",
+  "track": "rgb(16, 18, 20)",
+  "page": "rgba(0, 0, 0, 0)"
+ },
+ {
+  "tier": "warning",
+  "size": "desktop",
+  "theme": "dark",
+  "real": {
+   "className": "mr-hp-bar hp-tier-healthy",
+   "hp": "28 / 30"
+  },
+  "fill": "rgb(225, 181, 90)",
+  "track": "rgb(16, 18, 20)",
+  "page": "rgba(0, 0, 0, 0)"
+ },
+ {
+  "tier": "critical",
+  "size": "desktop",
+  "theme": "dark",
+  "real": {
+   "className": "mr-hp-bar hp-tier-healthy",
+   "hp": "28 / 30"
+  },
+  "fill": "rgb(238, 120, 105)",
+  "track": "rgb(16, 18, 20)",
+  "page": "rgba(0, 0, 0, 0)"
+ }
+]

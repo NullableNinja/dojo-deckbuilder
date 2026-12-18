@@ -1,0 +1,5 @@
+✗ disabled-1440x900-dark.png: 438165 of 1296000 pixels differ, in 1415x579 at 15,0
+✗ disabled-1440x900-light.png: 438184 of 1296000 pixels differ, in 1415x579 at 15,0
+✗ disabled-390x844-dark.png: 164766 of 329160 pixels differ, in 390x580 at 0,11
+✗ disabled-390x844-light.png: 160798 of 329160 pixels differ, in 390x580 at 0,11
+0 identical, 4 different; diff images in disabled-after-diff

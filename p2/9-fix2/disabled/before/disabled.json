@@ -1,0 +1,386 @@
+[
+ {
+  "size": "390x844",
+  "theme": "light",
+  "looks": [
+   {
+    "name": "qr-start",
+    "opacity": "0.55",
+    "color": "rgb(255, 250, 240)",
+    "background": "rgb(191, 70, 48)",
+    "border": "solid rgb(5, 13, 23)",
+    "shadow": "rgb(5, 13, 23) 5px 6px 0px 0px",
+    "cursor": "not-allowed"
+   },
+   {
+    "name": "sp-filter-clear",
+    "opacity": "0.5",
+    "color": "rgb(23, 38, 58)",
+    "background": "rgb(255, 250, 240)",
+    "border": "solid rgba(23, 38, 58, 0.4)",
+    "shadow": "rgba(23, 38, 58, 0.4) 4px 5px 0px 0px",
+    "cursor": "default"
+   },
+   {
+    "name": "workshop",
+    "opacity": "0.55",
+    "color": "rgb(23, 38, 58)",
+    "background": "rgba(0, 0, 0, 0)",
+    "border": "solid rgb(23, 38, 58)",
+    "shadow": "none",
+    "cursor": "not-allowed"
+   },
+   {
+    "name": "track",
+    "opacity": "0.55",
+    "color": "rgb(23, 38, 58)",
+    "background": "rgba(0, 0, 0, 0)",
+    "border": "solid rgb(23, 38, 58)",
+    "shadow": "none",
+    "cursor": "not-allowed"
+   },
+   {
+    "name": "field-reward-accept",
+    "opacity": "0.55",
+    "color": "rgb(255, 250, 240)",
+    "background": "rgb(191, 70, 48)",
+    "border": "solid rgb(191, 70, 48)",
+    "shadow": "rgba(32, 46, 64, 0.12) 0px 5px 0px 0px, rgba(25, 35, 49, 0.13) 0px 18px 34px 0px",
+    "cursor": "not-allowed"
+   },
+   {
+    "name": "field-clock-in",
+    "opacity": "1",
+    "color": "rgb(83, 93, 110)",
+    "background": "rgb(239, 232, 220)",
+    "border": "solid rgba(23, 38, 58, 0.4)",
+    "shadow": "none",
+    "cursor": "default"
+   },
+   {
+    "name": "career-record-code",
+    "opacity": "0.55",
+    "color": "rgb(23, 38, 58)",
+    "background": "rgba(0, 0, 0, 0)",
+    "border": "solid rgb(23, 38, 58)",
+    "shadow": "none",
+    "cursor": "default"
+   },
+   {
+    "name": "pack-counter-open",
+    "opacity": "0.7",
+    "color": "rgb(255, 250, 240)",
+    "background": "rgb(191, 70, 48)",
+    "border": "solid rgb(191, 70, 48)",
+    "shadow": "rgb(142, 47, 36) 4px 5px 0px 0px",
+    "cursor": "not-allowed"
+   },
+   {
+    "name": "forge-gold-spend blocked",
+    "opacity": "1",
+    "color": "rgb(23, 38, 58)",
+    "background": "rgb(240, 220, 169)",
+    "border": "solid rgb(199, 150, 46)",
+    "shadow": "rgb(199, 150, 46) 4px 5px 0px 0px",
+    "cursor": "pointer"
+   },
+   {
+    "name": "forge-gold-spend live",
+    "opacity": "1",
+    "color": "rgb(23, 38, 58)",
+    "background": "rgb(240, 220, 169)",
+    "border": "solid rgb(199, 150, 46)",
+    "shadow": "rgb(199, 150, 46) 4px 5px 0px 0px",
+    "cursor": "pointer"
+   }
+  ]
+ },
+ {
+  "size": "390x844",
+  "theme": "dark",
+  "looks": [
+   {
+    "name": "qr-start",
+    "opacity": "0.55",
+    "color": "rgb(27, 19, 16)",
+    "background": "rgb(243, 134, 108)",
+    "border": "solid rgb(10, 11, 13)",
+    "shadow": "rgb(10, 11, 13) 5px 6px 0px 0px",
+    "cursor": "not-allowed"
+   },
+   {
+    "name": "sp-filter-clear",
+    "opacity": "0.5",
+    "color": "rgb(243, 241, 236)",
+    "background": "rgb(52, 57, 65)",
+    "border": "solid rgba(243, 241, 236, 0.38)",
+    "shadow": "rgba(243, 241, 236, 0.38) 4px 5px 0px 0px",
+    "cursor": "default"
+   },
+   {
+    "name": "workshop",
+    "opacity": "0.55",
+    "color": "rgb(243, 241, 236)",
+    "background": "rgba(0, 0, 0, 0)",
+    "border": "solid rgb(243, 241, 236)",
+    "shadow": "none",
+    "cursor": "not-allowed"
+   },
+   {
+    "name": "track",
+    "opacity": "0.55",
+    "color": "rgb(243, 241, 236)",
+    "background": "rgba(0, 0, 0, 0)",
+    "border": "solid rgb(243, 241, 236)",
+    "shadow": "none",
+    "cursor": "not-allowed"
+   },
+   {
+    "name": "field-reward-accept",
+    "opacity": "0.55",
+    "color": "rgb(27, 19, 16)",
+    "background": "rgb(243, 134, 108)",
+    "border": "solid rgb(243, 134, 108)",
+    "shadow": "rgba(0, 0, 0, 0.55) 0px 5px 0px 0px, rgba(0, 0, 0, 0.45) 0px 18px 34px 0px",
+    "cursor": "not-allowed"
+   },
+   {
+    "name": "field-clock-in",
+    "opacity": "1",
+    "color": "rgb(169, 173, 179)",
+    "background": "rgb(42, 46, 52)",
+    "border": "solid rgba(243, 241, 236, 0.38)",
+    "shadow": "none",
+    "cursor": "default"
+   },
+   {
+    "name": "career-record-code",
+    "opacity": "0.55",
+    "color": "rgb(243, 241, 236)",
+    "background": "rgba(0, 0, 0, 0)",
+    "border": "solid rgb(243, 241, 236)",
+    "shadow": "none",
+    "cursor": "default"
+   },
+   {
+    "name": "pack-counter-open",
+    "opacity": "0.7",
+    "color": "rgb(27, 19, 16)",
+    "background": "rgb(243, 134, 108)",
+    "border": "solid rgb(243, 134, 108)",
+    "shadow": "rgb(184, 69, 53) 4px 5px 0px 0px",
+    "cursor": "not-allowed"
+   },
+   {
+    "name": "forge-gold-spend blocked",
+    "opacity": "1",
+    "color": "rgb(243, 241, 236)",
+    "background": "rgb(90, 69, 34)",
+    "border": "solid rgb(227, 180, 87)",
+    "shadow": "rgb(227, 180, 87) 4px 5px 0px 0px",
+    "cursor": "pointer"
+   },
+   {
+    "name": "forge-gold-spend live",
+    "opacity": "1",
+    "color": "rgb(243, 241, 236)",
+    "background": "rgb(90, 69, 34)",
+    "border": "solid rgb(227, 180, 87)",
+    "shadow": "rgb(227, 180, 87) 4px 5px 0px 0px",
+    "cursor": "pointer"
+   }
+  ]
+ },
+ {
+  "size": "1440x900",
+  "theme": "light",
+  "looks": [
+   {
+    "name": "qr-start",
+    "opacity": "0.55",
+    "color": "rgb(255, 250, 240)",
+    "background": "rgb(191, 70, 48)",
+    "border": "solid rgb(5, 13, 23)",
+    "shadow": "rgb(5, 13, 23) 5px 6px 0px 0px",
+    "cursor": "not-allowed"
+   },
+   {
+    "name": "sp-filter-clear",
+    "opacity": "0.5",
+    "color": "rgb(23, 38, 58)",
+    "background": "rgb(255, 250, 240)",
+    "border": "solid rgba(23, 38, 58, 0.4)",
+    "shadow": "rgba(23, 38, 58, 0.4) 4px 5px 0px 0px",
+    "cursor": "default"
+   },
+   {
+    "name": "workshop",
+    "opacity": "0.55",
+    "color": "rgb(23, 38, 58)",
+    "background": "rgba(0, 0, 0, 0)",
+    "border": "solid rgb(23, 38, 58)",
+    "shadow": "none",
+    "cursor": "not-allowed"
+   },
+   {
+    "name": "track",
+    "opacity": "0.55",
+    "color": "rgb(23, 38, 58)",
+    "background": "rgba(0, 0, 0, 0)",
+    "border": "solid rgb(23, 38, 58)",
+    "shadow": "none",
+    "cursor": "not-allowed"
+   },
+   {
+    "name": "field-reward-accept",
+    "opacity": "0.45",
+    "color": "rgb(255, 250, 240)",
+    "background": "rgb(191, 70, 48)",
+    "border": "solid rgb(191, 70, 48)",
+    "shadow": "rgb(142, 47, 36) 4px 5px 0px 0px",
+    "cursor": "not-allowed"
+   },
+   {
+    "name": "field-clock-in",
+    "opacity": "1",
+    "color": "rgb(83, 93, 110)",
+    "background": "rgb(239, 232, 220)",
+    "border": "solid rgba(23, 38, 58, 0.4)",
+    "shadow": "none",
+    "cursor": "default"
+   },
+   {
+    "name": "career-record-code",
+    "opacity": "0.55",
+    "color": "rgb(23, 38, 58)",
+    "background": "rgba(0, 0, 0, 0)",
+    "border": "solid rgb(23, 38, 58)",
+    "shadow": "none",
+    "cursor": "default"
+   },
+   {
+    "name": "pack-counter-open",
+    "opacity": "0.7",
+    "color": "rgb(255, 250, 240)",
+    "background": "rgb(191, 70, 48)",
+    "border": "solid rgb(191, 70, 48)",
+    "shadow": "rgb(142, 47, 36) 4px 5px 0px 0px",
+    "cursor": "not-allowed"
+   },
+   {
+    "name": "forge-gold-spend blocked",
+    "opacity": "1",
+    "color": "rgb(23, 38, 58)",
+    "background": "rgb(240, 220, 169)",
+    "border": "solid rgb(199, 150, 46)",
+    "shadow": "rgb(199, 150, 46) 4px 5px 0px 0px",
+    "cursor": "pointer"
+   },
+   {
+    "name": "forge-gold-spend live",
+    "opacity": "1",
+    "color": "rgb(23, 38, 58)",
+    "background": "rgb(240, 220, 169)",
+    "border": "solid rgb(199, 150, 46)",
+    "shadow": "rgb(199, 150, 46) 4px 5px 0px 0px",
+    "cursor": "pointer"
+   }
+  ]
+ },
+ {
+  "size": "1440x900",
+  "theme": "dark",
+  "looks": [
+   {
+    "name": "qr-start",
+    "opacity": "0.55",
+    "color": "rgb(27, 19, 16)",
+    "background": "rgb(243, 134, 108)",
+    "border": "solid rgb(10, 11, 13)",
+    "shadow": "rgb(10, 11, 13) 5px 6px 0px 0px",
+    "cursor": "not-allowed"
+   },
+   {
+    "name": "sp-filter-clear",
+    "opacity": "0.5",
+    "color": "rgb(243, 241, 236)",
+    "background": "rgb(52, 57, 65)",
+    "border": "solid rgba(243, 241, 236, 0.38)",
+    "shadow": "rgba(243, 241, 236, 0.38) 4px 5px 0px 0px",
+    "cursor": "default"
+   },
+   {
+    "name": "workshop",
+    "opacity": "0.55",
+    "color": "rgb(243, 241, 236)",
+    "background": "rgba(0, 0, 0, 0)",
+    "border": "solid rgb(243, 241, 236)",
+    "shadow": "none",
+    "cursor": "not-allowed"
+   },
+   {
+    "name": "track",
+    "opacity": "0.55",
+    "color": "rgb(243, 241, 236)",
+    "background": "rgba(0, 0, 0, 0)",
+    "border": "solid rgb(243, 241, 236)",
+    "shadow": "none",
+    "cursor": "not-allowed"
+   },
+   {
+    "name": "field-reward-accept",
+    "opacity": "0.45",
+    "color": "rgb(27, 19, 16)",
+    "background": "rgb(243, 134, 108)",
+    "border": "solid rgb(243, 134, 108)",
+    "shadow": "rgb(184, 69, 53) 4px 5px 0px 0px",
+    "cursor": "not-allowed"
+   },
+   {
+    "name": "field-clock-in",
+    "opacity": "1",
+    "color": "rgb(169, 173, 179)",
+    "background": "rgb(42, 46, 52)",
+    "border": "solid rgba(243, 241, 236, 0.38)",
+    "shadow": "none",
+    "cursor": "default"
+   },
+   {
+    "name": "career-record-code",
+    "opacity": "0.55",
+    "color": "rgb(243, 241, 236)",
+    "background": "rgba(0, 0, 0, 0)",
+    "border": "solid rgb(243, 241, 236)",
+    "shadow": "none",
+    "cursor": "default"
+   },
+   {
+    "name": "pack-counter-open",
+    "opacity": "0.7",
+    "color": "rgb(27, 19, 16)",
+    "background": "rgb(243, 134, 108)",
+    "border": "solid rgb(243, 134, 108)",
+    "shadow": "rgb(184, 69, 53) 4px 5px 0px 0px",
+    "cursor": "not-allowed"
+   },
+   {
+    "name": "forge-gold-spend blocked",
+    "opacity": "1",
+    "color": "rgb(243, 241, 236)",
+    "background": "rgb(90, 69, 34)",
+    "border": "solid rgb(227, 180, 87)",
+    "shadow": "rgb(227, 180, 87) 4px 5px 0px 0px",
+    "cursor": "pointer"
+   },
+   {
+    "name": "forge-gold-spend live",
+    "opacity": "1",
+    "color": "rgb(243, 241, 236)",
+    "background": "rgb(90, 69, 34)",
+    "border": "solid rgb(227, 180, 87)",
+    "shadow": "rgb(227, 180, 87) 4px 5px 0px 0px",
+    "cursor": "pointer"
+   }
+  ]
+ }
+]
