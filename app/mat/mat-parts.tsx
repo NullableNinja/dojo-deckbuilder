@@ -110,7 +110,7 @@ export function coachLine(game: EngineGame, phase: MatPhase, legal: EngineAction
   if (handChoice?.kind === "reversal") return "You blocked with a Defense. Choose an Attack for a counter, or decline.";
   if (phase === "player-initiate") return legal.some((action) => action.type === "play-card") ? "Equip any Equipment you want before Yell. Each Equip generates its printed Focus." : "Nothing to equip · Start attacking →";
   if (phase === "player-yell") return selected ? `Declare ${selected.name}, or pick another card.` : legal.some((action) => action.type === "play-attack") ? "Pick an Attack, practice a Defense for Focus, or play a Kata or Consumable." : "No legal Attacks. Play support cards or proceed to Ascend.";
-  if (phase === "player-ascend") return "Buy from the Market and promote if your Belt is ready. Then finish the turn.";
+  if (phase === "player-ascend") return "Buy from the Market and promote if your Belt is ready. Then end the turn.";
   return waiting;
 }
 
