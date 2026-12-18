@@ -396,12 +396,17 @@ export async function checkContent({ root = REPO, additionsDir = defaultAddition
 
   const artChecked = art ? checkArt(artRoot, report, refs) : 0;
 
-  const counts = { files: files.size, ok: 0, waiting: 0, error: 0, art: artChecked };
+  return { files, counts: countLevels(files, artChecked) };
+}
+
+/** How many files are ready, waiting or in error: a file takes its worst message's level. */
+function countLevels(files, art) {
+  const counts = { files: files.size, ok: 0, waiting: 0, error: 0, art };
   for (const messages of files.values()) {
     const level = messages.some((item) => item.level === "error") ? "error" : messages.some((item) => item.level === "waiting") ? "waiting" : "ok";
     counts[level] += 1;
   }
-  return { files, counts };
+  return counts;
 }
 
 /** The Bosses V3 content (content/bosses/v3/) against the dealt cards: validation, Arsenals and fairness. */
