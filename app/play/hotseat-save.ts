@@ -1,7 +1,7 @@
 import type { SavedSession } from "../mat/engine-session.ts";
 import { asObject, defineRecord } from "../platform/save-record.ts";
 import { saveKey } from "../platform/save-manifest.ts";
-import { visitStorage } from "../platform/save-store.ts";
+import { tryRemove, tryWrite, visitStorage } from "../platform/save-store.ts";
 import type { FriendMeta } from "./friend-duel.ts";
 import type { LaunchRequest } from "./launch-queue.ts";
 
@@ -33,12 +33,11 @@ export function matchesHotseatOpening(stored: HotseatMatch | null, saved: SavedS
 }
 
 export function markHotseatOnMat(id: string) {
-  try { visitStorage.setItem(visitKey, id); } catch { /* Friends still offers the saved match. */ }
+  tryWrite(visitStorage, visitKey, id); // Friends still offers the saved match.
 }
 
 export function leaveHotseatMat(id?: string) {
-  try { if (id === undefined || visitStorage.getItem(visitKey) === id) visitStorage.removeItem(visitKey); }
-  catch { /* blocked storage */ }
+  if (id === undefined || visitStorage.getItem(visitKey) === id) tryRemove(visitStorage, visitKey);
 }
 
 export function friendLaunch({ saved, meta, viewSeat }: HotseatMatch, hotseatExpectedId?: string | null): LaunchRequest {
@@ -51,8 +50,7 @@ export function friendLaunch({ saved, meta, viewSeat }: HotseatMatch, hotseatExp
 
 /** Only a reload of the tab playing this friendly resumes it instead of the ordinary mat. */
 export function resumeHotseatOnMat() {
-  let id: string | null;
-  try { id = visitStorage.getItem(visitKey); } catch { return null; }
+  const id = visitStorage.getItem(visitKey);
   if (!id) return null;
   const match = hotseatRecord.read();
   return match?.meta.id === id ? friendLaunch(match, id) : null;
