@@ -87,3 +87,29 @@ Second follow-up (the lead's independent review of #123):
 |---|---|---|
 | Ticket Stub exchange on merge | Two devices that each merge the other's copy exchange the same Ticket Stubs twice (the exchange is booked to each device's own source). Reproduced by the lead; also on main before #123. | Logged as a follow-up by the lead's ruling; it needs its own design (the exchange is a device action, not a milestone). |
 
+
+## Reward-door sweep: the same grant must not land twice (tests only, findings not fixed)
+
+`tests/career/reward-idempotency.test.mjs` files each grant door three ways: again after a reload (through a rebuilt
+career store), on two devices' copies of one career that then merge, and as a replay of the same receipt on one copy.
+Every reload case checks the first filing grants something, so none passes vacuously.
+
+| Door | Replay | Reload | Two-device merge |
+|---|---|---|---|
+| A finished match (`fileResult`) | once | once | **RS-1**: +1 ticket, +1 stub |
+| A Ladder run (`recordFieldTestRun`) | once | once | **RS-1**: +1 ticket |
+| A sparring sheet (`recordSparringSheet`) | once | once | once (Merit only) |
+| A Quarterly Review week (`recordWeeklyBoss`) | once | once | **RS-1**: +3 tickets (one stub fewer) |
+| A Job Board contract (`recordContract`) | once | once | **RS-1**: +1 stub |
+| A punch card (`recordPunchCard`) | once | once | **RS-1**: +5 tickets |
+| An event's rewards (`grantRewards`) | once | once | **RS-1**: +2 tickets, +1 Foil Sheet |
+| An idea's pay (`fileIdeaPay`) | once | once | once (Merit only) |
+| One card outside a booster (`claimCard`) | once | once | once |
+| The level track's milestones (`settle`) | once | (engine only) | once (fixed in #123) |
+
+**RS-1 (not fixed yet):** a receipt's own wallet items (tickets, stubs, Foil Sheets) are booked to the filing
+device's ledger source. Two devices that file the same receipt (today's Job Board contract, the same punch card or
+Quarterly Review week, a Story grant, a match finished after a sync) each book it, and a merge adds both. Merit does
+not double: it merges as a pair from the copy with the larger lifetime total. The likely fix is the #123/#158 pattern:
+book each receipt's wallet items to a source named by the receipt (`receipt:<id>`), so a merge counts it once. The six
+cases run as `todo` with the finding's id until that fix lands.

@@ -32,6 +32,7 @@ import { sagaCuesFor, sagaHaptic, stampsSpace, type CueTiming } from "./story-fo
 import { playFoleyCues } from "../ui/paper-foley";
 import "./story.css";
 import { softFailure } from "../platform/soft-failure.ts";
+import { chapterLabel } from "./story-chapter-label";
 
 const SagaStage = lazyWithRetry(() => import("./story-stage"));
 
@@ -139,7 +140,6 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
   const described = useMemo(() => describe(env, run.state), [env, run.state]);
   const decision = useMemo(() => decisionOf(env, run.state), [env, run.state]);
   const chapter = env.pkg.chapters.get(chapterId);
-  const chapterNumber = (env.pkg.arcs.get(arcId)?.chapters ?? []).indexOf(chapterId) + 1;
   const spaceOf = (id: string) => described.spaces.find((space: { id: string }) => space.id === id);
   const busy = anim !== null;
   const onBoard = decision.kind !== "over" || busy;
@@ -222,7 +222,7 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
     </main>;
   }
   return <main className={`saga-screen${still ? " is-still" : ""}${prefs.fast ? " is-fast" : ""}${mapExpanded ? " is-map-expanded" : ""}`}>
-    <SagaStrip chapterLabel={`Ch ${chapterNumber} · ${chapter?.title ?? chapterId}`} strip={{ ...described.strip, curses: curseLabels }} objective={described.objective} gate={described.gate} loan={sagaNames.fighter(run.state.protagonistId)}
+    <SagaStrip chapterLabel={chapterLabel(env.pkg.arcs.get(arcId)?.chapters ?? [], chapterId, chapter?.title ?? chapterId)} strip={{ ...described.strip, curses: curseLabels }} objective={described.objective} gate={described.gate} loan={sagaNames.fighter(run.state.protagonistId)}
       onMenu={() => { window.clearTimeout(autoTimer.current); setMenu(true); }} />
     <div className="saga-board-wrap" ref={frameRef}>
       {(clipped || mapExpanded || mapToggleFocused) && <div className="saga-map-overview" role="region" aria-label="Board overview">
