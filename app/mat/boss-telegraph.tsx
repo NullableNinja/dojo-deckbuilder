@@ -27,7 +27,7 @@ import lockBroken from "../assets/bosses/acting-lock-broken.webp";
 import "./boss-telegraph.css";
 
 /** The mat's act() sends each play-attack aimed where this header says. */
-export { aimedAction } from "./boss-telegraph-state";
+export { aimedAction, equipSheetVariants } from "./boss-telegraph-state";
 
 const PHASE_CARD_MS = 2600;
 const ICONS: Record<MemoVerb, string> = { strike: strikeIcon, guardUp: guardIcon, status: statusIcon, deadline: deadlineIcon, armorPart: partIcon };

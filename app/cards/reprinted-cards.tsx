@@ -95,7 +95,8 @@ export function ReprintedCardsMount({ route }: { route: SiteRoute }) {
   }, [open]);
 
   if (!reprinted?.cards.length) return null;
-  return <ReprintedCardsSheet open={open} cards={reprinted.cards} onClose={close} />;
+  // It opens by itself on a quiet Home, with no tap: an entry pushed then is one Chrome on Android may skip on Back.
+  return <ReprintedCardsSheet open={open} cards={reprinted.cards} onClose={close} backCloses={false} />;
 }
 
 /** The Collection's quiet way back to the list: "Reprinted cards (N)", only when there are some. */
@@ -111,8 +112,8 @@ export function ReprintedCardsLink({ className = "" }: { className?: string }) {
 }
 
 /** The sheet: what changed, then every renamed card as "Old name → New name". */
-function ReprintedCardsSheet({ open, cards, onClose }: { open: boolean; cards: readonly ReprintedCard[]; onClose: () => void }) {
-  return <FileSheet open={open} onClose={onClose} className="reprint-sheet" eyebrow={`${cards.length} ${cards.length === 1 ? "card" : "cards"} renamed`} title="Your cards were reprinted" doneLabel="Got it" donePrimary>
+function ReprintedCardsSheet({ open, cards, onClose, backCloses = true }: { open: boolean; cards: readonly ReprintedCard[]; onClose: () => void; backCloses?: boolean }) {
+  return <FileSheet open={open} onClose={onClose} className="reprint-sheet" backCloses={backCloses} eyebrow={`${cards.length} ${cards.length === 1 ? "card" : "cards"} renamed`} title="Your cards were reprinted" doneLabel="Got it" donePrimary>
     <p className="reprint-intro">Some of your cards have new names. Same catalog number, same copies, stamps and foils.</p>
     <ul className="reprint-list" aria-label="Renamed cards">
       {cards.map((card) => <li key={card.catalogId} className="reprint-row">
