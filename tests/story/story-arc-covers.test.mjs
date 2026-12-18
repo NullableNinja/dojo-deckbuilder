@@ -35,3 +35,9 @@ test("the chosen cover keeps its look in both themes (one semantic-token rule, k
   assert.doesNotMatch(css, /\.saga-cover\[aria-selected/);
   assert.match(css, /\.saga-cover\[aria-pressed="true"\] \{ background: var\(--pf-surface-raised\); border: 2px solid var\(--pf-action\);/);
 });
+
+test("Story's unlayered button reset leaves the shared .button alone, so the hero card's ember button keeps its ink (axe contrast)", () => {
+  const css = read("app/story/story.css");
+  assert.match(css, /:where\(\.saga-screen, \.saga-sheet, \.saga-stage, \.saga-arcs\) :where\(button:not\(\.button\)\) \{ font: inherit; color: inherit;/);
+  assert.doesNotMatch(css, /:where\(button\) \{ font: inherit; color: inherit;/);
+});
