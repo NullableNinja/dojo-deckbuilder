@@ -149,7 +149,7 @@ async function main() {
   opts.out = resolve(opts.out);
   mkdirSync(opts.out, { recursive: true });
   const server = opts.base ? null : await serveDist(resolve(opts.dist));
-  const origin = opts.base ?? `${server.origin}/dojo-deckbuilder/`;
+  const origin = opts.base ?? `${server.origin}${server.base}`;
   const saves = { veteran: opts.saves.includes("veteran") ? veteranSave() : null, new: null };
   const { chromium } = loadPlaywright();
   const browser = await chromium.launch();
