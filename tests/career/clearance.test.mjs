@@ -128,20 +128,21 @@ test("time away is fully paid as Merit but counts little toward the level", () =
   assert.deepEqual(meritOnlyReasons(withBonus.lines), [`the Paid Time Off bonus (${Math.round(rules.weights["paid-time-off"] * 100)}%)`]);
 });
 
-test("the measured table: 45 minutes a day reaches Level 30 in about 88 hours with time away, slower without, much slower all on Auto", () => {
+test("the measured table: 45 minutes a day reaches Level 30 in about 46 hours with time away, slower without, much slower all on Auto", () => {
   const at30 = (options) => typicalHoursToLevels(economy, options)[29].hours;
   const withAway = at30({ away: FIT_AWAY });
   const without = at30({});
   const allAuto = at30({ auto: "handoff", horizon: 400 });
   // About 100 hours before the owner's Dec 17 "STOP PENALIZING AUTO": watching Auto now counts by the minute, so the
   // typical player (a quarter of turns watched at 2x) climbs a little faster, and the Job Board's fees in steps of 50
-  // (owner, Dec 17) faster again. Refitting the curve is the owner's call.
-  assert.ok(withAway >= 84 && withAway <= 92, `with time away: ${withAway.toFixed(1)} h`);
+  // (owner, Dec 17) faster again; the 1,800-Merit level cap (curve revision 4, lead's call delegated by the owner, Dec 18)
+  // halves the back half of the curve: about 88 h before the cap, about 46 h with it.
+  assert.ok(withAway >= 42 && withAway <= 50, `with time away: ${withAway.toFixed(1)} h`);
   assert.ok(without > withAway && without <= 115, `without time away: ${without.toFixed(1)} h`);
   // Hand play stays well ahead (owner, Dec 17: "Hand play should still earn more than Auto, but Auto should feel good"):
-  // handing every bout to Auto took about 267 h before the Timesheet's rooms, and about 224 h now that the simulator files
-  // each contract fee with its bout's control, as the game does (scripts/measure/progression-measure.mjs).
-  assert.ok(allAuto > withAway * 1.5 && allAuto <= 235, `all on Auto, never away: ${allAuto?.toFixed(1)} h`);
+  // handing every bout to Auto took about 267 h before the Timesheet's rooms, about 224 h once the simulator filed each
+  // contract fee with its bout's control, as the game does, and about 118 h on the capped curve.
+  assert.ok(allAuto > withAway * 1.5 && allAuto <= 125, `all on Auto, never away: ${allAuto?.toFixed(1)} h`);
 });
 
 function memoryStorage() {

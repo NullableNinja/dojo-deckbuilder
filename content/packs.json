@@ -578,7 +578,7 @@
   "levelTrack": {
     "name": "Clearance Level",
     "currency": "merit",
-    "curveRevision": 3,
+    "curveRevision": 4,
     "summary": "Career progression across matches. Each level pays at 25%, 50% and 75% of the way to the next (a Foil Sheet, something decent, a collectible) and then the level-up itself: modes, fighters, Forge slots and Gold Stars. Diplomas borrow the Belt colors, but Belts stay an in-match rank. Plain-English table and measurements: docs/progression.md.",
     "diplomas": [
       {
@@ -1175,7 +1175,7 @@
       },
       {
         "level": 12,
-        "meritTotal": 9400,
+        "meritTotal": 9350,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1222,7 +1222,7 @@
       },
       {
         "level": 13,
-        "meritTotal": 11300,
+        "meritTotal": 11150,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1266,7 +1266,7 @@
       },
       {
         "level": 14,
-        "meritTotal": 13300,
+        "meritTotal": 12950,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1305,7 +1305,7 @@
       },
       {
         "level": 15,
-        "meritTotal": 15600,
+        "meritTotal": 14750,
         "rewards": [
           {
             "kind": "unlock-mode",
@@ -1347,7 +1347,7 @@
       },
       {
         "level": 16,
-        "meritTotal": 18400,
+        "meritTotal": 16550,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1391,7 +1391,7 @@
       },
       {
         "level": 17,
-        "meritTotal": 21200,
+        "meritTotal": 18350,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1442,7 +1442,7 @@
       },
       {
         "level": 18,
-        "meritTotal": 24200,
+        "meritTotal": 20150,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1481,7 +1481,7 @@
       },
       {
         "level": 19,
-        "meritTotal": 27400,
+        "meritTotal": 21950,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1525,7 +1525,7 @@
       },
       {
         "level": 20,
-        "meritTotal": 30600,
+        "meritTotal": 23750,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1568,7 +1568,7 @@
       },
       {
         "level": 21,
-        "meritTotal": 34700,
+        "meritTotal": 25550,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1607,7 +1607,7 @@
       },
       {
         "level": 22,
-        "meritTotal": 38900,
+        "meritTotal": 27350,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1654,7 +1654,7 @@
       },
       {
         "level": 23,
-        "meritTotal": 43200,
+        "meritTotal": 29150,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1693,7 +1693,7 @@
       },
       {
         "level": 24,
-        "meritTotal": 47900,
+        "meritTotal": 30950,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1741,7 +1741,7 @@
       },
       {
         "level": 25,
-        "meritTotal": 52800,
+        "meritTotal": 32750,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1779,7 +1779,7 @@
       },
       {
         "level": 26,
-        "meritTotal": 57700,
+        "meritTotal": 34550,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1818,7 +1818,7 @@
       },
       {
         "level": 27,
-        "meritTotal": 63000,
+        "meritTotal": 36350,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1865,7 +1865,7 @@
       },
       {
         "level": 28,
-        "meritTotal": 68400,
+        "meritTotal": 38150,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1904,7 +1904,7 @@
       },
       {
         "level": 29,
-        "meritTotal": 74300,
+        "meritTotal": 39950,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1943,7 +1943,7 @@
       },
       {
         "level": 30,
-        "meritTotal": 80400,
+        "meritTotal": 41750,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1993,7 +1993,7 @@
       }
     ],
     "afterFinalLevel": {
-      "meritPerReward": 6500,
+      "meritPerReward": 1800,
       "rewards": [
         {
           "kind": "booster-ticket",
@@ -2006,6 +2006,12 @@
       ]
     },
     "previousRevisions": [
+      {
+        "revision": 3,
+        "note": "Dec 12 track (decision 268, refit as revision 3). Revision 4 (Dec 18, lead's call delegated by the owner; docs/design/auto-pacing-case-study.md target B) caps every level at 1,800 Merit, so a level-up fits an evening by hand or on Auto: Levels 1-10 unchanged, Level 30 at 41,750, a post-30 bonus every 1,800. The same rewards at every level, so a career moves at the same level and share of the way to the next.",
+        "meritTotals": [0,  150,  450,  900,  1400,  2150,  2900,  3700,  4850,  6000,  7550,  9400,  11300,  13300,  15600,  18400,  21200,  24200,  27400,  30600,  34700,  38900,  43200,  47900,  52800,  57700,  63000,  68400,  74300,  80400],
+        "afterFinalMeritPerReward": 6500
+      },
       {
         "revision": 2,
         "note": "Dec 11 track (decision 257), fitted without time away. Revision 3 (Dec 12, decision 268) is fitted with time away on and with watched Auto counting less toward the level by speed; the same rewards at every level, so a career moves at the same level and share of the way to the next, and Merit the new totals do not need is kept as Merit only.",

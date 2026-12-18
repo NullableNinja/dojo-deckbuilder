@@ -58,7 +58,9 @@ export const SESSION = {
  * The owner's targets (Dec 11): hours of typical play to reach each anchor level. Since Dec 12 ("Stretch the curve we
  * want online playing to be prioritized for level increases") they hold for the typical player WITH time away on.
  */
-export const TARGET_HOURS = { 2: 1 / 3, 5: 2.5, 10: 9, 20: 40, 30: 100 };
+// Dec 18 (lead's call, delegated by the owner): the 1,800-Merit level cap (levelTrack curve revision 4) brings Level 20
+// to about 30 hours and Level 30 to about 50; Levels 2-10 keep the owner's first targets.
+export const TARGET_HOURS = { 2: 1 / 3, 5: 2.5, 10: 9, 20: 30, 30: 50 };
 
 /** Hours to reach `level` on the owner's curve: straight lines between the anchors in log(hours) against log(level - 1). */
 export function targetHours(level) {
