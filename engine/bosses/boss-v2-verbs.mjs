@@ -52,7 +52,7 @@ export function planTarget(game, spec = "lowestHp", avoid = []) {
 }
 
 /** The announced target if it can still be struck, else the lowest-HP fighter who can (first in seat order; no RNG). */
-function liveTarget(game, targetId) {
+export function liveTarget(game, targetId) {
   const pool = candidates(game);
   const announced = pool.find((player) => player.id === targetId);
   if (announced || !pool.length) return announced ?? null;

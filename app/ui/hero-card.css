@@ -4,6 +4,5 @@
   .hero-card::before { content: ""; position: absolute; top: -9px; left: 50%; width: 88px; height: 18px; translate: -50% 0; rotate: -2deg; background: var(--pf-brass-soft); opacity: .85; }
   .hero-card h2 { margin: 0; font: 800 1.35rem/1.15 var(--pf-display); }
   .hero-card p { margin: 0; color: var(--pf-ink-soft); }
-  .hero-card__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-  .hero-card__actions .button { min-height: 44px; }
+  .hero-card__actions { max-width: 30rem; margin-top: 6px; }
 }

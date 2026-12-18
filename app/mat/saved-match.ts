@@ -2,10 +2,13 @@
 // the mat's own save (`ddb-engine-duel`, written after every move), and Home leads with it as the match to resume.
 // Opening Play resumes it; "Forfeit" on the mat is the only way to throw it out. This module reads that save for Home:
 // pure, so Node tests can call it, with one storage read on top.
-import gameDefinition from "../data/game-definition.json" with { type: "json" };
+// The rules revision alone (a generated slice, scripts/lib/shell-slices.mjs): this module is in Home's first paint.
+import rulesRevisionSlice from "../data/rules-revision.json" with { type: "json" };
 import { eventLabel } from "../result/match-events.ts";
 import { isRetiredSave } from "../play/retired-match.ts";
 import { saveKey, saveStorage } from "../platform/save-store.ts";
+
+const RULES_REVISION = rulesRevisionSlice.rulesRevision;
 
 const SAVED_MATCH_RECORD = "ddb-engine-duel";
 
@@ -17,6 +20,10 @@ export type SavedMatch = {
   label: string;
   /** Decisions filed so far. */
   moves: number;
+  /** Names of fighters the save brought with it (a plain card outside the catalog, like Orientation Day's sparring
+   *  partner), so Home can name them; null for a fighter the catalog names. */
+  fighterName: string | null;
+  opponentName: string | null;
 };
 
 const MODE_LABELS: Record<string, string> = {
@@ -26,7 +33,14 @@ const MODE_LABELS: Record<string, string> = {
 /** What a match is called: the event's name (Daily Bout, Job Board...) or the mode's. */
 export const matchLabelOf = (kind: string | undefined, mode: unknown) => eventLabel(kind) ?? MODE_LABELS[String(mode)] ?? "Quick Duel";
 
-type StoredSession = { format?: unknown; unattended?: unknown; reel?: unknown; setup?: { fighters?: unknown; mode?: string; rulesVersion?: unknown; event?: { kind?: unknown; id?: unknown } }; decisions?: unknown };
+type StoredSession = { format?: unknown; unattended?: unknown; reel?: unknown; setup?: { fighters?: unknown; mode?: string; rulesVersion?: unknown; event?: { kind?: unknown; id?: unknown }; characterCards?: unknown }; decisions?: unknown };
+
+/** The name a save's own fighter cards give a catalog ID, or null (malformed cards are skipped). */
+function carriedName(cards: unknown, catalogId: unknown): string | null {
+  if (!Array.isArray(cards) || typeof catalogId !== "string") return null;
+  const card = cards.find((entry) => typeof entry === "object" && entry !== null && (entry as { catalogId?: unknown }).catalogId === catalogId) as { name?: unknown } | undefined;
+  return typeof card?.name === "string" ? card.name : null;
+}
 
 /**
  * The kept match in a stored save, or null when there is none or the mat would not resume it: unreadable, or saved
@@ -49,6 +63,8 @@ export function savedMatchFrom(raw: string | null, rulesVersion: string): SavedM
     opponentId: typeof opponentId === "string" ? opponentId : null,
     label: matchLabelOf(kind, setup.mode),
     moves: Array.isArray(saved.decisions) ? saved.decisions.length : 0,
+    fighterName: carriedName(setup.characterCards, fighterId),
+    opponentName: carriedName(setup.characterCards, opponentId),
   };
 }
 
@@ -76,5 +92,5 @@ export function storedDuelToResume(): boolean {
 export function readSavedMatch(): SavedMatch | null {
   let raw: string | null = null;
   try { raw = saveStorage.getItem(saveKey(SAVED_MATCH_RECORD)); } catch { /* storage blocked: nothing was kept */ }
-  return savedMatchFrom(raw, gameDefinition.rulesRevision);
+  return savedMatchFrom(raw, RULES_REVISION);
 }

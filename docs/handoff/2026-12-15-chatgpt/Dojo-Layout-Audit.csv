@@ -1,0 +1,403 @@
+﻿Profile,Requested hash,Observed hash,Theme,Width CSS px,Height CSS px,Document overflow px,Page errors,Opening text sample,Small boxes (sample),Line breaks (plain buttons),Content wider than control (sample),Flex groups on several rows (sample)
+Level 30 fixture,#campaigns,#campaigns,dark,360,800,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Level 30 fixture,#campaigns,#campaigns,light,360,800,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Level 30 fixture,#campaigns,#campaigns,dark,375,800,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Level 30 fixture,#campaigns,#campaigns,light,375,800,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Level 30 fixture,#campaigns,#campaigns,dark,390,800,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Level 30 fixture,#campaigns,#campaigns,light,390,800,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Level 30 fixture,#campaigns,#campaigns,dark,430,800,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Level 30 fixture,#campaigns,#campaigns,light,430,800,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Level 30 fixture,#campaigns,#campaigns,dark,820,850,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Level 30 fixture,#campaigns,#campaigns,light,820,850,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Level 30 fixture,#campaigns,#campaigns,dark,1280,850,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Level 30 fixture,#campaigns,#campaigns,light,1280,850,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Level 30 fixture,#campaigns/story/board,#campaigns/story,dark,360,800,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Level 30 fixture,#campaigns/story/board,#campaigns/story,light,360,800,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Level 30 fixture,#campaigns/story/board,#campaigns/story,dark,375,800,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Level 30 fixture,#campaigns/story/board,#campaigns/story,light,375,800,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Level 30 fixture,#campaigns/story/board,#campaigns/story,dark,390,800,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Level 30 fixture,#campaigns/story/board,#campaigns/story,light,390,800,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Level 30 fixture,#campaigns/story/board,#campaigns/story,dark,430,800,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Level 30 fixture,#campaigns/story/board,#campaigns/story,light,430,800,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Level 30 fixture,#campaigns/story/board,#campaigns/story,dark,820,850,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Level 30 fixture,#campaigns/story/board,#campaigns/story,light,820,850,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Level 30 fixture,#campaigns/story/board,#campaigns/story,dark,1280,850,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Level 30 fixture,#campaigns/story/board,#campaigns/story,light,1280,850,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Level 30 fixture,#campaigns/story/ledger,#campaigns/story/ledger,dark,360,800,0,0,THE SAGA · EVERY FIGHTER'S TESTIMONY Arc Ledger 0 of 562 Gold Stars paid 0 of 168 chapters won 0 of,,,,
+Level 30 fixture,#campaigns/story/ledger,#campaigns/story/ledger,light,360,800,0,0,THE SAGA · EVERY FIGHTER'S TESTIMONY Arc Ledger 0 of 562 Gold Stars paid 0 of 168 chapters won 0 of,,,,
+Level 30 fixture,#campaigns/story/ledger,#campaigns/story/ledger,dark,375,800,0,0,THE SAGA · EVERY FIGHTER'S TESTIMONY Arc Ledger 0 of 562 Gold Stars paid 0 of 168 chapters won 0 of,,,,
+Level 30 fixture,#campaigns/story/ledger,#campaigns/story/ledger,light,375,800,0,0,THE SAGA · EVERY FIGHTER'S TESTIMONY Arc Ledger 0 of 562 Gold Stars paid 0 of 168 chapters won 0 of,,,,
+Level 30 fixture,#campaigns/story/ledger,#campaigns/story/ledger,dark,390,800,0,0,THE SAGA · EVERY FIGHTER'S TESTIMONY Arc Ledger 0 of 562 Gold Stars paid 0 of 168 chapters won 0 of,,,,
+Level 30 fixture,#campaigns/story/ledger,#campaigns/story/ledger,light,390,800,0,0,THE SAGA · EVERY FIGHTER'S TESTIMONY Arc Ledger 0 of 562 Gold Stars paid 0 of 168 chapters won 0 of,,,,
+Level 30 fixture,#campaigns/story/ledger,#campaigns/story/ledger,dark,430,800,0,0,THE SAGA · EVERY FIGHTER'S TESTIMONY Arc Ledger 0 of 562 Gold Stars paid 0 of 168 chapters won 0 of,,,,
+Level 30 fixture,#campaigns/story/ledger,#campaigns/story/ledger,light,430,800,0,0,THE SAGA · EVERY FIGHTER'S TESTIMONY Arc Ledger 0 of 562 Gold Stars paid 0 of 168 chapters won 0 of,,,,
+Level 30 fixture,#campaigns/story/ledger,#campaigns/story/ledger,dark,820,850,0,0,THE SAGA · EVERY FIGHTER'S TESTIMONY Arc Ledger 0 of 562 Gold Stars paid 0 of 168 chapters won 0 of,,,,
+Level 30 fixture,#campaigns/story/ledger,#campaigns/story/ledger,light,820,850,0,0,THE SAGA · EVERY FIGHTER'S TESTIMONY Arc Ledger 0 of 562 Gold Stars paid 0 of 168 chapters won 0 of,,,,
+Level 30 fixture,#campaigns/story/ledger,#campaigns/story/ledger,dark,1280,850,0,0,THE SAGA · EVERY FIGHTER'S TESTIMONY Arc Ledger 0 of 562 Gold Stars paid 0 of 168 chapters won 0 of,,,,
+Level 30 fixture,#campaigns/story/ledger,#campaigns/story/ledger,light,1280,850,0,0,THE SAGA · EVERY FIGHTER'S TESTIMONY Arc Ledger 0 of 562 Gold Stars paid 0 of 168 chapters won 0 of,,,,
+Level 30 fixture,#campaigns/story/night-shift,#campaigns/story/night-shift,dark,360,800,0,0,STORY MODE The Night Shift New shifts open at local midnight on weekends. Resume a saved shift any,,,,
+Level 30 fixture,#campaigns/story/night-shift,#campaigns/story/night-shift,light,360,800,0,0,STORY MODE The Night Shift New shifts open at local midnight on weekends. Resume a saved shift any,,,,
+Level 30 fixture,#campaigns/story/night-shift,#campaigns/story/night-shift,dark,375,800,0,0,STORY MODE The Night Shift New shifts open at local midnight on weekends. Resume a saved shift any,,,,
+Level 30 fixture,#campaigns/story/night-shift,#campaigns/story/night-shift,light,375,800,0,0,STORY MODE The Night Shift New shifts open at local midnight on weekends. Resume a saved shift any,,,,
+Level 30 fixture,#campaigns/story/night-shift,#campaigns/story/night-shift,dark,390,800,0,0,STORY MODE The Night Shift New shifts open at local midnight on weekends. Resume a saved shift any,,,,
+Level 30 fixture,#campaigns/story/night-shift,#campaigns/story/night-shift,light,390,800,0,0,STORY MODE The Night Shift New shifts open at local midnight on weekends. Resume a saved shift any,,,,
+Level 30 fixture,#campaigns/story/night-shift,#campaigns/story/night-shift,dark,430,800,0,0,STORY MODE The Night Shift New shifts open at local midnight on weekends. Resume a saved shift any,,,,
+Level 30 fixture,#campaigns/story/night-shift,#campaigns/story/night-shift,light,430,800,0,0,STORY MODE The Night Shift New shifts open at local midnight on weekends. Resume a saved shift any,,,,
+Level 30 fixture,#campaigns/story/night-shift,#campaigns/story/night-shift,dark,820,850,0,0,STORY MODE The Night Shift New shifts open at local midnight on weekends. Resume a saved shift any,,,,
+Level 30 fixture,#campaigns/story/night-shift,#campaigns/story/night-shift,light,820,850,0,0,STORY MODE The Night Shift New shifts open at local midnight on weekends. Resume a saved shift any,,,,
+Level 30 fixture,#campaigns/story/night-shift,#campaigns/story/night-shift,dark,1280,850,0,0,STORY MODE The Night Shift New shifts open at local midnight on weekends. Resume a saved shift any,,,,
+Level 30 fixture,#campaigns/story/night-shift,#campaigns/story/night-shift,light,1280,850,0,0,STORY MODE The Night Shift New shifts open at local midnight on weekends. Resume a saved shift any,,,,
+Level 30 fixture,#cards,#cards,dark,360,800,0,0,CARD LIBRARY Pack Counter → All cards Dojo Binder 609 cards 100 collected Card symbols and availabil,,,,
+Level 30 fixture,#cards,#cards,light,360,800,0,0,CARD LIBRARY Pack Counter → All cards Dojo Binder 609 cards 100 collected Card symbols and availabil,,,,
+Level 30 fixture,#cards,#cards,dark,375,800,0,0,CARD LIBRARY Pack Counter → All cards Dojo Binder 609 cards 100 collected Card symbols and availabil,,,,
+Level 30 fixture,#cards,#cards,light,375,800,0,0,CARD LIBRARY Pack Counter → All cards Dojo Binder 609 cards 100 collected Card symbols and availabil,,,,
+Level 30 fixture,#cards,#cards,dark,390,800,0,0,CARD LIBRARY Pack Counter → All cards Dojo Binder Loading the cards… Why Weapons and Armor show tw,,,,
+Level 30 fixture,#cards,#cards,light,390,800,0,0,CARD LIBRARY Pack Counter → All cards Dojo Binder Loading the cards… Why Weapons and Armor show tw,,,,
+Level 30 fixture,#cards,#cards,dark,430,800,0,0,CARD LIBRARY Pack Counter → All cards Dojo Binder 609 cards 100 collected Card symbols and availabil,,,,
+Level 30 fixture,#cards,#cards,light,430,800,0,0,CARD LIBRARY Pack Counter → All cards Dojo Binder 609 cards 100 collected Card symbols and availabil,,,,
+Level 30 fixture,#cards,#cards,dark,820,850,0,0,CARD LIBRARY Pack Counter → All cards Dojo Binder CARD LIBRARY The catalog 609 cards 100 collected C,,,,"['sp-families', 13, 'Bosses']"
+Level 30 fixture,#cards,#cards,light,820,850,0,0,CARD LIBRARY Pack Counter → All cards Dojo Binder CARD LIBRARY The catalog 609 cards 100 collected C,,,,"['sp-families', 13, 'Bosses']"
+Level 30 fixture,#cards,#cards,dark,1280,850,0,0,"CARD LIBRARY EVERY CARD. SAME DOJO, NEW PAPERWORK. Every card in the game, collected in booster ser",,,,"['sp-families', 13, 'Bosses']"
+Level 30 fixture,#cards,#cards,light,1280,850,0,0,"CARD LIBRARY EVERY CARD. SAME DOJO, NEW PAPERWORK. Every card in the game, collected in booster ser",,,,"['sp-families', 13, 'Bosses']"
+Level 30 fixture,#cases,#play/boss-blitz/cases,dark,360,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,"['tour-offer__actions', 2, 'Play normally']"
+Level 30 fixture,#cases,#play/boss-blitz/cases,light,360,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,"['tour-offer__actions', 2, 'Play normally']"
+Level 30 fixture,#cases,#play/boss-blitz/cases,dark,375,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,"['tour-offer__actions', 2, 'Play normally']"
+Level 30 fixture,#cases,#play/boss-blitz/cases,light,375,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,"['tour-offer__actions', 2, 'Play normally']"
+Level 30 fixture,#cases,#play/boss-blitz/cases,dark,390,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Level 30 fixture,#cases,#play/boss-blitz/cases,light,390,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Level 30 fixture,#cases,#play/boss-blitz/cases,dark,430,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Level 30 fixture,#cases,#play/boss-blitz/cases,light,430,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Level 30 fixture,#cases,#play/boss-blitz/cases,dark,820,850,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Level 30 fixture,#cases,#play/boss-blitz/cases,light,820,850,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Level 30 fixture,#cases,#play/boss-blitz/cases,dark,1280,850,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Level 30 fixture,#cases,#play/boss-blitz/cases,light,1280,850,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Level 30 fixture,#collection,#collection,dark,360,800,0,0,COLLECTION CLEARANCE LEVEL 30 · COLLECTION 265 How Merit is earned › Reprinted cards (54) PACKS SUPP,,Reprinted cards (54),CLEARANCE LEVEL,"['pack-counter-next-actions', 2, 'How to earn tickets']"
+Level 30 fixture,#collection,#collection,light,360,800,0,0,COLLECTION CLEARANCE LEVEL 30 · COLLECTION 265 How Merit is earned › Reprinted cards (54) PACKS SUPP,,Reprinted cards (54),CLEARANCE LEVEL,"['pack-counter-next-actions', 2, 'How to earn tickets']"
+Level 30 fixture,#collection,#collection,dark,375,800,0,0,COLLECTION CLEARANCE LEVEL 30 · COLLECTION 265 How Merit is earned › Reprinted cards (54) PACKS SUPP,,Reprinted cards (54),CLEARANCE LEVEL,"['pack-counter-next-actions', 2, 'How to earn tickets']"
+Level 30 fixture,#collection,#collection,light,375,800,0,0,COLLECTION CLEARANCE LEVEL 30 · COLLECTION 265 How Merit is earned › Reprinted cards (54) PACKS SUPP,,Reprinted cards (54),CLEARANCE LEVEL,"['pack-counter-next-actions', 2, 'How to earn tickets']"
+Level 30 fixture,#collection,#collection,dark,390,800,0,0,COLLECTION CLEARANCE LEVEL 30 · COLLECTION 265 How Merit is earned › Reprinted cards (54) PACKS SUPP,,Reprinted cards (54),CLEARANCE LEVEL,"['pack-counter-next-actions', 2, 'How to earn tickets']"
+Level 30 fixture,#collection,#collection,light,390,800,0,0,COLLECTION CLEARANCE LEVEL 30 · COLLECTION 265 How Merit is earned › Reprinted cards (54) PACKS SUPP,,Reprinted cards (54),CLEARANCE LEVEL,"['pack-counter-next-actions', 2, 'How to earn tickets']"
+Level 30 fixture,#collection,#collection,dark,430,800,0,0,COLLECTION CLEARANCE LEVEL 30 · COLLECTION 265 How Merit is earned › Reprinted cards (54) PACKS SUPP,,Reprinted cards (54),CLEARANCE LEVEL,"['pack-counter-next-actions', 2, 'How to earn tickets']"
+Level 30 fixture,#collection,#collection,light,430,800,0,0,COLLECTION CLEARANCE LEVEL 30 · COLLECTION 265 How Merit is earned › Reprinted cards (54) PACKS SUPP,,Reprinted cards (54),CLEARANCE LEVEL,"['pack-counter-next-actions', 2, 'How to earn tickets']"
+Level 30 fixture,#collection,#collection,dark,820,850,0,0,COLLECTION CLEARANCE LEVEL 30 · COLLECTION 265 How Merit is earned › Reprinted cards (54) PACKS SUPP,,Reprinted cards (54),CLEARANCE LEVEL,
+Level 30 fixture,#collection,#collection,light,820,850,0,0,COLLECTION CLEARANCE LEVEL 30 · COLLECTION 265 How Merit is earned › Reprinted cards (54) PACKS SUPP,,Reprinted cards (54),CLEARANCE LEVEL,
+Level 30 fixture,#collection,#collection,dark,1280,850,0,0,COLLECTION CLEARANCE LEVEL 30 · COLLECTION 265 How Merit is earned › Reprinted cards (54) PACKS 28 t,,Reprinted cards (54),CLEARANCE LEVEL,
+Level 30 fixture,#collection,#collection,light,1280,850,0,0,COLLECTION CLEARANCE LEVEL 30 · COLLECTION 265 How Merit is earned › Reprinted cards (54) PACKS 28 t,,Reprinted cards (54),CLEARANCE LEVEL,
+Level 30 fixture,#daily,#today/daily,dark,360,800,0,0,PAPER-FU DAILY #17 THE DAILY BOUT SEEDED MATCH · DEC 15 YOU DISCO DOJO DAN ATK 3 · DEF 2 · SPD 4 V,,,,
+Level 30 fixture,#daily,#today/daily,light,360,800,0,0,PAPER-FU DAILY #17 THE DAILY BOUT SEEDED MATCH · DEC 15 YOU DISCO DOJO DAN ATK 3 · DEF 2 · SPD 4 V,,,,
+Level 30 fixture,#daily,#today/daily,dark,375,800,0,0,PAPER-FU DAILY #17 THE DAILY BOUT SEEDED MATCH · DEC 15 YOU DISCO DOJO DAN ATK 3 · DEF 2 · SPD 4 V,,,,
+Level 30 fixture,#daily,#today/daily,light,375,800,0,0,PAPER-FU DAILY #17 THE DAILY BOUT SEEDED MATCH · DEC 15 YOU DISCO DOJO DAN ATK 3 · DEF 2 · SPD 4 V,,,,
+Level 30 fixture,#daily,#today/daily,dark,390,800,0,0,PAPER-FU DAILY #17 THE DAILY BOUT SEEDED MATCH · DEC 15 YOU DISCO DOJO DAN ATK 3 · DEF 2 · SPD 4 V,,,,
+Level 30 fixture,#daily,#today/daily,light,390,800,0,0,PAPER-FU DAILY #17 THE DAILY BOUT SEEDED MATCH · DEC 15 YOU DISCO DOJO DAN ATK 3 · DEF 2 · SPD 4 V,,,,
+Level 30 fixture,#daily,#today/daily,dark,430,800,0,0,PAPER-FU DAILY #17 THE DAILY BOUT SEEDED MATCH · DEC 15 YOU DISCO DOJO DAN ATK 3 · DEF 2 · SPD 4 V,,,,
+Level 30 fixture,#daily,#today/daily,light,430,800,0,0,PAPER-FU DAILY #17 THE DAILY BOUT SEEDED MATCH · DEC 15 YOU DISCO DOJO DAN ATK 3 · DEF 2 · SPD 4 V,,,,
+Level 30 fixture,#daily,#today/daily,dark,820,850,0,0,PAPER-FU DAILY #17 THE DAILY BOUT SEEDED MATCH · DEC 15 YOU DISCO DOJO DAN ATK 3 · DEF 2 · SPD 4 V,,,,
+Level 30 fixture,#daily,#today/daily,light,820,850,0,0,PAPER-FU DAILY #17 THE DAILY BOUT SEEDED MATCH · DEC 15 YOU DISCO DOJO DAN ATK 3 · DEF 2 · SPD 4 V,,,,
+Level 30 fixture,#daily,#today/daily,dark,1280,850,0,0,PAPER-FU DAILY #17 THE DAILY BOUT SEEDED MATCH · DEC 15 YOU DISCO DOJO DAN ATK 3 · DEF 2 · SPD 4 V,,,,
+Level 30 fixture,#daily,#today/daily,light,1280,850,0,0,PAPER-FU DAILY #17 THE DAILY BOUT SEEDED MATCH · DEC 15 YOU DISCO DOJO DAN ATK 3 · DEF 2 · SPD 4 V,,,,
+Level 30 fixture,#duel,#duel,dark,360,800,0,0,"FRIENDLY BOUTS · NO PAYROLL, ALL GLORY FIGHT A FRIEND Play a friend on this device, or by link from",,Pass and play | Open an invite,,
+Level 30 fixture,#duel,#duel,light,360,800,0,0,"FRIENDLY BOUTS · NO PAYROLL, ALL GLORY FIGHT A FRIEND Play a friend on this device, or by link from",,Pass and play | Open an invite,,
+Level 30 fixture,#duel,#duel,dark,375,800,0,0,"FRIENDLY BOUTS · NO PAYROLL, ALL GLORY FIGHT A FRIEND Play a friend on this device, or by link from",,Open an invite,,
+Level 30 fixture,#duel,#duel,light,375,800,0,0,"FRIENDLY BOUTS · NO PAYROLL, ALL GLORY FIGHT A FRIEND Play a friend on this device, or by link from",,Open an invite,,
+Level 30 fixture,#duel,#duel,dark,390,800,0,0,"FRIENDLY BOUTS · NO PAYROLL, ALL GLORY FIGHT A FRIEND Play a friend on this device, or by link from",,Open an invite,,
+Level 30 fixture,#duel,#duel,light,390,800,0,0,"FRIENDLY BOUTS · NO PAYROLL, ALL GLORY FIGHT A FRIEND Play a friend on this device, or by link from",,Open an invite,,
+Level 30 fixture,#duel,#duel,dark,430,800,0,0,"FRIENDLY BOUTS · NO PAYROLL, ALL GLORY FIGHT A FRIEND Play a friend on this device, or by link from",,,,
+Level 30 fixture,#duel,#duel,light,430,800,0,0,"FRIENDLY BOUTS · NO PAYROLL, ALL GLORY FIGHT A FRIEND Play a friend on this device, or by link from",,,,
+Level 30 fixture,#duel,#duel,dark,820,850,0,0,"FRIENDLY BOUTS · NO PAYROLL, ALL GLORY FIGHT A FRIEND Play a friend on this device, or by link from",,,,
+Level 30 fixture,#duel,#duel,light,820,850,0,0,"FRIENDLY BOUTS · NO PAYROLL, ALL GLORY FIGHT A FRIEND Play a friend on this device, or by link from",,,,
+Level 30 fixture,#duel,#duel,dark,1280,850,0,0,"FRIENDLY BOUTS · NO PAYROLL, ALL GLORY FIGHT A FRIEND Play a friend on this device, or by link from",,,,
+Level 30 fixture,#duel,#duel,light,1280,850,0,0,"FRIENDLY BOUTS · NO PAYROLL, ALL GLORY FIGHT A FRIEND Play a friend on this device, or by link from",,,,
+Level 30 fixture,#forge,#forge,dark,360,800,0,0,AFTER HOURS DEPARTMENT OF CREATIVE REQUISITIONS CARD FORGE Make your own card. Put it in your Marke,,,,
+Level 30 fixture,#forge,#forge,light,360,800,0,0,AFTER HOURS DEPARTMENT OF CREATIVE REQUISITIONS CARD FORGE Make your own card. Put it in your Marke,,,,
+Level 30 fixture,#forge,#forge,dark,375,800,0,0,AFTER HOURS DEPARTMENT OF CREATIVE REQUISITIONS CARD FORGE Make your own card. Put it in your Marke,,,,
+Level 30 fixture,#forge,#forge,light,375,800,0,0,AFTER HOURS DEPARTMENT OF CREATIVE REQUISITIONS CARD FORGE Make your own card. Put it in your Marke,,,,
+Level 30 fixture,#forge,#forge,dark,390,800,0,0,AFTER HOURS DEPARTMENT OF CREATIVE REQUISITIONS CARD FORGE Make your own card. Put it in your Marke,,,,
+Level 30 fixture,#forge,#forge,light,390,800,0,0,AFTER HOURS DEPARTMENT OF CREATIVE REQUISITIONS CARD FORGE Make your own card. Put it in your Marke,,,,
+Level 30 fixture,#forge,#forge,dark,430,800,0,0,AFTER HOURS DEPARTMENT OF CREATIVE REQUISITIONS CARD FORGE Make your own card. Put it in your Marke,,,,
+Level 30 fixture,#forge,#forge,light,430,800,0,0,AFTER HOURS DEPARTMENT OF CREATIVE REQUISITIONS CARD FORGE Make your own card. Put it in your Marke,,,,
+Level 30 fixture,#forge,#forge,dark,820,850,0,0,AFTER HOURS DEPARTMENT OF CREATIVE REQUISITIONS CARD FORGE Make your own card. Put it in your Marke,,,,
+Level 30 fixture,#forge,#forge,light,820,850,0,0,AFTER HOURS DEPARTMENT OF CREATIVE REQUISITIONS CARD FORGE Make your own card. Put it in your Marke,,,,
+Level 30 fixture,#forge,#forge,dark,1280,850,0,0,AFTER HOURS DEPARTMENT OF CREATIVE REQUISITIONS CARD FORGE Make your own card. Put it in your Marke,,,,
+Level 30 fixture,#forge,#forge,light,1280,850,0,0,AFTER HOURS DEPARTMENT OF CREATIVE REQUISITIONS CARD FORGE Make your own card. Put it in your Marke,,,,
+Level 30 fixture,#fundamentals,#fundamentals,dark,360,800,0,0,TRAIN · THE FOUR INTRODUCTORY ENCOUNTERS THE FUNDAMENTALS Exams can earn Merit. Kata practice is op,,,,
+Level 30 fixture,#fundamentals,#fundamentals,light,360,800,0,0,TRAIN · THE FOUR INTRODUCTORY ENCOUNTERS THE FUNDAMENTALS Exams can earn Merit. Kata practice is op,,,,
+Level 30 fixture,#fundamentals,#fundamentals,dark,375,800,0,0,TRAIN · THE FOUR INTRODUCTORY ENCOUNTERS THE FUNDAMENTALS Exams can earn Merit. Kata practice is op,,,,
+Level 30 fixture,#fundamentals,#fundamentals,light,375,800,0,0,TRAIN · THE FOUR INTRODUCTORY ENCOUNTERS THE FUNDAMENTALS Exams can earn Merit. Kata practice is op,,,,
+Level 30 fixture,#fundamentals,#fundamentals,dark,390,800,0,0,TRAIN · THE FOUR INTRODUCTORY ENCOUNTERS THE FUNDAMENTALS Exams can earn Merit. Kata practice is op,,,,
+Level 30 fixture,#fundamentals,#fundamentals,light,390,800,0,0,TRAIN · THE FOUR INTRODUCTORY ENCOUNTERS THE FUNDAMENTALS Exams can earn Merit. Kata practice is op,,,,
+Level 30 fixture,#fundamentals,#fundamentals,dark,430,800,0,0,TRAIN · THE FOUR INTRODUCTORY ENCOUNTERS THE FUNDAMENTALS Exams can earn Merit. Kata practice is op,,,,
+Level 30 fixture,#fundamentals,#fundamentals,light,430,800,0,0,TRAIN · THE FOUR INTRODUCTORY ENCOUNTERS THE FUNDAMENTALS Exams can earn Merit. Kata practice is op,,,,
+Level 30 fixture,#fundamentals,#fundamentals,dark,820,850,0,0,TRAIN · THE FOUR INTRODUCTORY ENCOUNTERS THE FUNDAMENTALS Exams can earn Merit. Kata practice is op,,,,
+Level 30 fixture,#fundamentals,#fundamentals,light,820,850,0,0,TRAIN · THE FOUR INTRODUCTORY ENCOUNTERS THE FUNDAMENTALS Exams can earn Merit. Kata practice is op,,,,
+Level 30 fixture,#fundamentals,#fundamentals,dark,1280,850,0,0,TRAIN · THE FOUR INTRODUCTORY ENCOUNTERS THE FUNDAMENTALS Exams can earn Merit. Kata practice is op,,,,
+Level 30 fixture,#fundamentals,#fundamentals,light,1280,850,0,0,TRAIN · THE FOUR INTRODUCTORY ENCOUNTERS THE FUNDAMENTALS Exams can earn Merit. Kata practice is op,,,,
+Level 30 fixture,#home,#home,dark,360,800,0,0,FIRST DAY AT THE DEPARTMENT? ORIENTATION DAY Learn the turn in one guided fight with the Crash Test,,,,"['orientation-band-actions', 2, 'I know the drill']"
+Level 30 fixture,#home,#home,light,360,800,0,0,FIRST DAY AT THE DEPARTMENT? ORIENTATION DAY Learn the turn in one guided fight with the Crash Test,,,,"['orientation-band-actions', 2, 'I know the drill']"
+Level 30 fixture,#home,#home,dark,375,800,0,0,FIRST DAY AT THE DEPARTMENT? ORIENTATION DAY Learn the turn in one guided fight with the Crash Test,,,,"['orientation-band-actions', 2, 'I know the drill']"
+Level 30 fixture,#home,#home,light,375,800,0,0,FIRST DAY AT THE DEPARTMENT? ORIENTATION DAY Learn the turn in one guided fight with the Crash Test,,,,"['orientation-band-actions', 2, 'I know the drill']"
+Level 30 fixture,#home,#home,dark,390,800,0,0,FIRST DAY AT THE DEPARTMENT? ORIENTATION DAY Learn the turn in one guided fight with the Crash Test,,,,
+Level 30 fixture,#home,#home,light,390,800,0,0,FIRST DAY AT THE DEPARTMENT? ORIENTATION DAY Learn the turn in one guided fight with the Crash Test,,,,
+Level 30 fixture,#home,#home,dark,430,800,0,0,FIRST DAY AT THE DEPARTMENT? ORIENTATION DAY Learn the turn in one guided fight with the Crash Test,,,,
+Level 30 fixture,#home,#home,light,430,800,0,0,FIRST DAY AT THE DEPARTMENT? ORIENTATION DAY Learn the turn in one guided fight with the Crash Test,,,,
+Level 30 fixture,#home,#home,dark,820,850,0,0,FIRST DAY AT THE DEPARTMENT? ORIENTATION DAY Learn the turn in one guided fight with the Crash Test,,,,
+Level 30 fixture,#home,#home,light,820,850,0,0,FIRST DAY AT THE DEPARTMENT? ORIENTATION DAY Learn the turn in one guided fight with the Crash Test,,,,
+Level 30 fixture,#home,#home,dark,1280,850,0,0,NEW AGENT FIRST DAY AT THE DEPARTMENT? ORIENTATION DAY Learn the turn in one guided fight with the,,,,
+Level 30 fixture,#home,#home,light,1280,850,0,0,NEW AGENT FIRST DAY AT THE DEPARTMENT? ORIENTATION DAY Learn the turn in one guided fight with the,"['Merit', 39, 18]",,Merit,
+Level 30 fixture,#jobs,#today/jobs,dark,360,800,0,0,"POSTED TUESDAY, DECEMBER 15 · NEW CONTRACTS AT MIDNIGHT THE JOB BOARD Defeat the target to collect",,,,
+Level 30 fixture,#jobs,#today/jobs,light,360,800,0,0,"POSTED TUESDAY, DECEMBER 15 · NEW CONTRACTS AT MIDNIGHT THE JOB BOARD Defeat the target to collect",,,,
+Level 30 fixture,#jobs,#today/jobs,dark,375,800,0,0,"POSTED TUESDAY, DECEMBER 15 · NEW CONTRACTS AT MIDNIGHT THE JOB BOARD Defeat the target to collect",,,,
+Level 30 fixture,#jobs,#today/jobs,light,375,800,0,0,"POSTED TUESDAY, DECEMBER 15 · NEW CONTRACTS AT MIDNIGHT THE JOB BOARD Defeat the target to collect",,,,
+Level 30 fixture,#jobs,#today/jobs,dark,390,800,0,0,"POSTED TUESDAY, DECEMBER 15 · NEW CONTRACTS AT MIDNIGHT THE JOB BOARD Defeat the target to collect",,,,
+Level 30 fixture,#jobs,#today/jobs,light,390,800,0,0,"POSTED TUESDAY, DECEMBER 15 · NEW CONTRACTS AT MIDNIGHT THE JOB BOARD Defeat the target to collect",,,,
+Level 30 fixture,#jobs,#today/jobs,dark,430,800,0,0,"POSTED TUESDAY, DECEMBER 15 · NEW CONTRACTS AT MIDNIGHT THE JOB BOARD Defeat the target to collect",,,,
+Level 30 fixture,#jobs,#today/jobs,light,430,800,0,0,"POSTED TUESDAY, DECEMBER 15 · NEW CONTRACTS AT MIDNIGHT THE JOB BOARD Defeat the target to collect",,,,
+Level 30 fixture,#jobs,#today/jobs,dark,820,850,0,0,"POSTED TUESDAY, DECEMBER 15 · NEW CONTRACTS AT MIDNIGHT THE JOB BOARD Defeat the target to collect",,,,
+Level 30 fixture,#jobs,#today/jobs,light,820,850,0,0,"POSTED TUESDAY, DECEMBER 15 · NEW CONTRACTS AT MIDNIGHT THE JOB BOARD Defeat the target to collect",,,,
+Level 30 fixture,#jobs,#today/jobs,dark,1280,850,0,0,"POSTED TUESDAY, DECEMBER 15 · NEW CONTRACTS AT MIDNIGHT THE JOB BOARD Defeat the target to collect",,,,
+Level 30 fixture,#jobs,#today/jobs,light,1280,850,0,0,"POSTED TUESDAY, DECEMBER 15 · NEW CONTRACTS AT MIDNIGHT THE JOB BOARD Defeat the target to collect",,,,
+Level 30 fixture,#kata,#kata,dark,360,800,0,0,PRACTICE FORMS · SECOND PRINTING KATA PROBLEMS Short puzzles on the real engine. Each one drops you,,,,
+Level 30 fixture,#kata,#kata,light,360,800,0,0,PRACTICE FORMS · SECOND PRINTING KATA PROBLEMS Short puzzles on the real engine. Each one drops you,,,,
+Level 30 fixture,#kata,#kata,dark,375,800,0,0,PRACTICE FORMS · SECOND PRINTING KATA PROBLEMS Short puzzles on the real engine. Each one drops you,,,,
+Level 30 fixture,#kata,#kata,light,375,800,0,0,PRACTICE FORMS · SECOND PRINTING KATA PROBLEMS Short puzzles on the real engine. Each one drops you,,,,
+Level 30 fixture,#kata,#kata,dark,390,800,0,0,PRACTICE FORMS · SECOND PRINTING KATA PROBLEMS Short puzzles on the real engine. Each one drops you,,,,
+Level 30 fixture,#kata,#kata,light,390,800,0,0,PRACTICE FORMS · SECOND PRINTING KATA PROBLEMS Short puzzles on the real engine. Each one drops you,,,,
+Level 30 fixture,#kata,#kata,dark,430,800,0,0,PRACTICE FORMS · SECOND PRINTING KATA PROBLEMS Short puzzles on the real engine. Each one drops you,,,,
+Level 30 fixture,#kata,#kata,light,430,800,0,0,PRACTICE FORMS · SECOND PRINTING KATA PROBLEMS Short puzzles on the real engine. Each one drops you,,,,
+Level 30 fixture,#kata,#kata,dark,820,850,0,0,PRACTICE FORMS · SECOND PRINTING KATA PROBLEMS Short puzzles on the real engine. Each one drops you,,,,
+Level 30 fixture,#kata,#kata,light,820,850,0,0,PRACTICE FORMS · SECOND PRINTING KATA PROBLEMS Short puzzles on the real engine. Each one drops you,,,,
+Level 30 fixture,#kata,#kata,dark,1280,850,0,0,PRACTICE FORMS · SECOND PRINTING KATA PROBLEMS Short puzzles on the real engine. Each one drops you,,,,
+Level 30 fixture,#kata,#kata,light,1280,850,0,0,PRACTICE FORMS · SECOND PRINTING KATA PROBLEMS Short puzzles on the real engine. Each one drops you,,,,
+Level 30 fixture,#ladder,#ladder,dark,360,800,0,0,"THE CORPORATE LADDER Climb seven floors of office trouble. Fight or send your agent, upgrade your k",,,,"['hero-card__actions', 2, 'Not now'] | ['field-roster-filter', 4, 'Passed']"
+Level 30 fixture,#ladder,#ladder,light,360,800,0,0,"THE CORPORATE LADDER Climb seven floors of office trouble. Fight or send your agent, upgrade your k",,,,"['hero-card__actions', 2, 'Not now'] | ['field-roster-filter', 4, 'Passed']"
+Level 30 fixture,#ladder,#ladder,dark,375,800,0,0,"THE CORPORATE LADDER Climb seven floors of office trouble. Fight or send your agent, upgrade your k",,,,
+Level 30 fixture,#ladder,#ladder,light,375,800,0,0,"THE CORPORATE LADDER Climb seven floors of office trouble. Fight or send your agent, upgrade your k",,,,
+Level 30 fixture,#ladder,#ladder,dark,390,800,0,0,"THE CORPORATE LADDER Climb seven floors of office trouble. Fight or send your agent, upgrade your k",,,,
+Level 30 fixture,#ladder,#ladder,light,390,800,0,0,"THE CORPORATE LADDER Climb seven floors of office trouble. Fight or send your agent, upgrade your k",,,,
+Level 30 fixture,#ladder,#ladder,dark,430,800,0,0,"THE CORPORATE LADDER Climb seven floors of office trouble. Fight or send your agent, upgrade your k",,,,
+Level 30 fixture,#ladder,#ladder,light,430,800,0,0,"THE CORPORATE LADDER Climb seven floors of office trouble. Fight or send your agent, upgrade your k",,,,
+Level 30 fixture,#ladder,#ladder,dark,820,850,0,0,"THE CORPORATE LADDER Climb seven floors of office trouble. Fight or send your agent, upgrade your k",,,,
+Level 30 fixture,#ladder,#ladder,light,820,850,0,0,"THE CORPORATE LADDER Climb seven floors of office trouble. Fight or send your agent, upgrade your k",,,,
+Level 30 fixture,#ladder,#ladder,dark,1280,850,0,0,DEPARTMENT OF COMPETITIVE SAFETY · PROBATION EXERCISE THE CORPORATE LADDER Climb seven floors of of,,,,
+Level 30 fixture,#ladder,#ladder,light,1280,850,0,0,DEPARTMENT OF COMPETITIVE SAFETY · PROBATION EXERCISE THE CORPORATE LADDER Climb seven floors of of,,,,
+Level 30 fixture,#learn,#learn,dark,360,800,0,0,LEARN THE MAT Start with a guided fight. Build the rest of your game one lesson at a time. YOUR NE,,,Change,
+Level 30 fixture,#learn,#learn,light,360,800,0,0,LEARN THE MAT Start with a guided fight. Build the rest of your game one lesson at a time. YOUR NE,,,Change,
+Level 30 fixture,#learn,#learn,dark,375,800,0,0,LEARN THE MAT Start with a guided fight. Build the rest of your game one lesson at a time. YOUR NE,,,,
+Level 30 fixture,#learn,#learn,light,375,800,0,0,LEARN THE MAT Start with a guided fight. Build the rest of your game one lesson at a time. YOUR NE,,,,
+Level 30 fixture,#learn,#learn,dark,390,800,0,0,LEARN THE MAT Start with a guided fight. Build the rest of your game one lesson at a time. YOUR NE,,,,
+Level 30 fixture,#learn,#learn,light,390,800,0,0,LEARN THE MAT Start with a guided fight. Build the rest of your game one lesson at a time. YOUR NE,,,,
+Level 30 fixture,#learn,#learn,dark,430,800,0,0,LEARN THE MAT Start with a guided fight. Build the rest of your game one lesson at a time. YOUR NE,,,,
+Level 30 fixture,#learn,#learn,light,430,800,0,0,LEARN THE MAT Start with a guided fight. Build the rest of your game one lesson at a time. YOUR NE,,,,
+Level 30 fixture,#learn,#learn,dark,820,850,0,0,LEARN THE MAT Start with a guided fight. Build the rest of your game one lesson at a time. YOUR NE,,,,
+Level 30 fixture,#learn,#learn,light,820,850,0,0,LEARN THE MAT Start with a guided fight. Build the rest of your game one lesson at a time. YOUR NE,,,,
+Level 30 fixture,#learn,#learn,dark,1280,850,0,0,LEARN THE MAT Start with a guided fight. Build the rest of your game one lesson at a time. YOUR NE,,,,
+Level 30 fixture,#learn,#learn,light,1280,850,0,0,LEARN THE MAT Start with a guided fight. Build the rest of your game one lesson at a time. YOUR NE,,,,
+Level 30 fixture,#manual,#manual,dark,360,800,0,0,"DEPARTMENT REFERENCE FIELD MANUAL Every word the game uses, filed in one folder. ⌕ Search cards an",,,,"['manual-chips', 19, 'Zone'] | ['manual-chips', 19, 'Status Effect'] | ['manual-chips', 7, 'Market Mercy']"
+Level 30 fixture,#manual,#manual,light,360,800,0,0,"DEPARTMENT REFERENCE FIELD MANUAL Every word the game uses, filed in one folder. ⌕ Search cards an",,,,"['manual-chips', 19, 'Zone'] | ['manual-chips', 19, 'Status Effect'] | ['manual-chips', 7, 'Market Mercy']"
+Level 30 fixture,#manual,#manual,dark,375,800,0,0,"DEPARTMENT REFERENCE FIELD MANUAL Every word the game uses, filed in one folder. ⌕ Search cards an",,,,"['manual-chips', 19, 'Zone'] | ['manual-chips', 19, 'Status Effect'] | ['manual-chips', 7, 'Market Mercy']"
+Level 30 fixture,#manual,#manual,light,375,800,0,0,"DEPARTMENT REFERENCE FIELD MANUAL Every word the game uses, filed in one folder. ⌕ Search cards an",,,,"['manual-chips', 19, 'Zone'] | ['manual-chips', 19, 'Status Effect'] | ['manual-chips', 7, 'Market Mercy']"
+Level 30 fixture,#manual,#manual,dark,390,800,0,0,"DEPARTMENT REFERENCE FIELD MANUAL Every word the game uses, filed in one folder. ⌕ Search cards an",,,,"['manual-chips', 19, 'Zone'] | ['manual-chips', 19, 'Status Effect'] | ['manual-chips', 7, 'Market Mercy']"
+Level 30 fixture,#manual,#manual,light,390,800,0,0,"DEPARTMENT REFERENCE FIELD MANUAL Every word the game uses, filed in one folder. ⌕ Search cards an",,,,"['manual-chips', 19, 'Zone'] | ['manual-chips', 19, 'Status Effect'] | ['manual-chips', 7, 'Market Mercy']"
+Level 30 fixture,#manual,#manual,dark,430,800,0,0,"DEPARTMENT REFERENCE FIELD MANUAL Every word the game uses, filed in one folder. ⌕ Search cards an",,,,"['manual-chips', 19, 'Zone'] | ['manual-chips', 19, 'Status Effect'] | ['manual-chips', 7, 'Market Mercy']"
+Level 30 fixture,#manual,#manual,light,430,800,0,0,"DEPARTMENT REFERENCE FIELD MANUAL Every word the game uses, filed in one folder. ⌕ Search cards an",,,,"['manual-chips', 19, 'Zone'] | ['manual-chips', 19, 'Status Effect'] | ['manual-chips', 7, 'Market Mercy']"
+Level 30 fixture,#manual,#manual,dark,820,850,0,0,"DEPARTMENT REFERENCE FIELD MANUAL Every word the game uses, filed in one folder. ⌕ Search cards an",,,,"['manual-chips', 19, 'Zone'] | ['manual-chips', 19, 'Status Effect'] | ['manual-chips', 7, 'Market Mercy']"
+Level 30 fixture,#manual,#manual,light,820,850,0,0,"DEPARTMENT REFERENCE FIELD MANUAL Every word the game uses, filed in one folder. ⌕ Search cards an",,,,"['manual-chips', 19, 'Zone'] | ['manual-chips', 19, 'Status Effect'] | ['manual-chips', 7, 'Market Mercy']"
+Level 30 fixture,#manual,#manual,dark,1280,850,0,0,"DEPARTMENT REFERENCE FIELD MANUAL Every word the game uses, filed in one folder. ⌕ Search cards an",,,,"['manual-chips', 19, 'Zone'] | ['manual-chips', 19, 'Status Effect'] | ['manual-chips', 12, 'XP']"
+Level 30 fixture,#manual,#manual,light,1280,850,0,0,"DEPARTMENT REFERENCE FIELD MANUAL Every word the game uses, filed in one folder. ⌕ Search cards an",,,,"['manual-chips', 19, 'Zone'] | ['manual-chips', 19, 'Status Effect'] | ['manual-chips', 12, 'XP']"
+Level 30 fixture,#personnel,#personnel,dark,360,800,0,0,"HUMAN RESOURCES · STRICTLY CONFIDENTIAL PERSONNEL FILES Every fighter has a file: who they are, who",,,,
+Level 30 fixture,#personnel,#personnel,light,360,800,0,0,"HUMAN RESOURCES · STRICTLY CONFIDENTIAL PERSONNEL FILES Every fighter has a file: who they are, who",,,,
+Level 30 fixture,#personnel,#personnel,dark,375,800,0,0,"HUMAN RESOURCES · STRICTLY CONFIDENTIAL PERSONNEL FILES Every fighter has a file: who they are, who",,,,
+Level 30 fixture,#personnel,#personnel,light,375,800,0,0,"HUMAN RESOURCES · STRICTLY CONFIDENTIAL PERSONNEL FILES Every fighter has a file: who they are, who",,,,
+Level 30 fixture,#personnel,#personnel,dark,390,800,0,0,"HUMAN RESOURCES · STRICTLY CONFIDENTIAL PERSONNEL FILES Every fighter has a file: who they are, who",,,,
+Level 30 fixture,#personnel,#personnel,light,390,800,0,0,"HUMAN RESOURCES · STRICTLY CONFIDENTIAL PERSONNEL FILES Every fighter has a file: who they are, who",,,,
+Level 30 fixture,#personnel,#personnel,dark,430,800,0,0,"HUMAN RESOURCES · STRICTLY CONFIDENTIAL PERSONNEL FILES Every fighter has a file: who they are, who",,,,
+Level 30 fixture,#personnel,#personnel,light,430,800,0,0,"HUMAN RESOURCES · STRICTLY CONFIDENTIAL PERSONNEL FILES Every fighter has a file: who they are, who",,,,
+Level 30 fixture,#personnel,#personnel,dark,820,850,0,0,"HUMAN RESOURCES · STRICTLY CONFIDENTIAL PERSONNEL FILES Every fighter has a file: who they are, who",,,,
+Level 30 fixture,#personnel,#personnel,light,820,850,0,0,"HUMAN RESOURCES · STRICTLY CONFIDENTIAL PERSONNEL FILES Every fighter has a file: who they are, who",,,,
+Level 30 fixture,#personnel,#personnel,dark,1280,850,0,0,"HUMAN RESOURCES · STRICTLY CONFIDENTIAL PERSONNEL FILES Every fighter has a file: who they are, who",,,,
+Level 30 fixture,#personnel,#personnel,light,1280,850,0,0,"HUMAN RESOURCES · STRICTLY CONFIDENTIAL PERSONNEL FILES Every fighter has a file: who they are, who",,,,
+Level 30 fixture,#play,#play/quick-duel,dark,360,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,"['tour-offer__actions', 2, 'Play normally']"
+Level 30 fixture,#play,#play/quick-duel,light,360,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,"['tour-offer__actions', 2, 'Play normally']"
+Level 30 fixture,#play,#play/quick-duel,dark,375,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,"['tour-offer__actions', 2, 'Play normally']"
+Level 30 fixture,#play,#play/quick-duel,light,375,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,"['tour-offer__actions', 2, 'Play normally']"
+Level 30 fixture,#play,#play/quick-duel,dark,390,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Level 30 fixture,#play,#play/quick-duel,light,390,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Level 30 fixture,#play,#play/quick-duel,dark,430,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Level 30 fixture,#play,#play/quick-duel,light,430,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Level 30 fixture,#play,#play/quick-duel,dark,820,850,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Level 30 fixture,#play,#play/quick-duel,light,820,850,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Level 30 fixture,#play,#play/quick-duel,dark,1280,850,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Level 30 fixture,#play,#play/quick-duel,light,1280,850,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Level 30 fixture,#play/boss-blitz,#play/boss-blitz,dark,360,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,"['tour-offer__actions', 2, 'Play normally']"
+Level 30 fixture,#play/boss-blitz,#play/boss-blitz,light,360,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,"['tour-offer__actions', 2, 'Play normally']"
+Level 30 fixture,#play/boss-blitz,#play/boss-blitz,dark,375,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,"['tour-offer__actions', 2, 'Play normally']"
+Level 30 fixture,#play/boss-blitz,#play/boss-blitz,light,375,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,"['tour-offer__actions', 2, 'Play normally']"
+Level 30 fixture,#play/boss-blitz,#play/boss-blitz,dark,390,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Level 30 fixture,#play/boss-blitz,#play/boss-blitz,light,390,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Level 30 fixture,#play/boss-blitz,#play/boss-blitz,dark,430,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Level 30 fixture,#play/boss-blitz,#play/boss-blitz,light,430,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Level 30 fixture,#play/boss-blitz,#play/boss-blitz,dark,820,850,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Level 30 fixture,#play/boss-blitz,#play/boss-blitz,light,820,850,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Level 30 fixture,#play/boss-blitz,#play/boss-blitz,dark,1280,850,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Level 30 fixture,#play/boss-blitz,#play/boss-blitz,light,1280,850,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Level 30 fixture,#quickstart,#quickstart,dark,360,800,0,0,QUICK START LEARN THE MAT.MAKE IT LOUD. Try one turn or play a guided fight against the Crash Test,,,,"['quickstart-hero-actions', 2, 'Try your first turn']"
+Level 30 fixture,#quickstart,#quickstart,light,360,800,0,0,QUICK START LEARN THE MAT.MAKE IT LOUD. Try one turn or play a guided fight against the Crash Test,,,,"['quickstart-hero-actions', 2, 'Try your first turn']"
+Level 30 fixture,#quickstart,#quickstart,dark,375,800,0,0,QUICK START LEARN THE MAT.MAKE IT LOUD. Try one turn or play a guided fight against the Crash Test,,,,"['quickstart-hero-actions', 2, 'Try your first turn']"
+Level 30 fixture,#quickstart,#quickstart,light,375,800,0,0,QUICK START LEARN THE MAT.MAKE IT LOUD. Try one turn or play a guided fight against the Crash Test,,,,"['quickstart-hero-actions', 2, 'Try your first turn']"
+Level 30 fixture,#quickstart,#quickstart,dark,390,800,0,0,QUICK START LEARN THE MAT.MAKE IT LOUD. Try one turn or play a guided fight against the Crash Test,,,,"['quickstart-hero-actions', 2, 'Try your first turn']"
+Level 30 fixture,#quickstart,#quickstart,light,390,800,0,0,QUICK START LEARN THE MAT.MAKE IT LOUD. Try one turn or play a guided fight against the Crash Test,,,,"['quickstart-hero-actions', 2, 'Try your first turn']"
+Level 30 fixture,#quickstart,#quickstart,dark,430,800,0,0,QUICK START LEARN THE MAT.MAKE IT LOUD. Try one turn or play a guided fight against the Crash Test,,,,"['quickstart-hero-actions', 2, 'Try your first turn']"
+Level 30 fixture,#quickstart,#quickstart,light,430,800,0,0,QUICK START LEARN THE MAT.MAKE IT LOUD. Try one turn or play a guided fight against the Crash Test,,,,"['quickstart-hero-actions', 2, 'Try your first turn']"
+Level 30 fixture,#quickstart,#quickstart,dark,820,850,0,0,QUICK START LEARN THE MAT. MAKE IT LOUD. Try one turn or play a guided fight against the Crash Test,,,,"['quickstart-hero-actions', 3, 'Training path']"
+Level 30 fixture,#quickstart,#quickstart,light,820,850,0,0,QUICK START LEARN THE MAT. MAKE IT LOUD. Try one turn or play a guided fight against the Crash Test,,,,"['quickstart-hero-actions', 3, 'Training path']"
+Level 30 fixture,#quickstart,#quickstart,dark,1280,850,0,0,QUICK START LEARN THE MAT. MAKE IT LOUD. Try one turn or play a guided fight against the Crash Test,,,,"['quickstart-hero-actions', 3, 'Training path']"
+Level 30 fixture,#quickstart,#quickstart,light,1280,850,0,0,QUICK START LEARN THE MAT. MAKE IT LOUD. Try one turn or play a guided fight against the Crash Test,,,,"['quickstart-hero-actions', 3, 'Training path']"
+Level 30 fixture,#replay,#replay,dark,360,800,0,0,"DEPARTMENT FILM ROOM INSTANT REPLAY Browse recent bouts, jump to a key exchange, or practice a move",,,,
+Level 30 fixture,#replay,#replay,light,360,800,0,0,"DEPARTMENT FILM ROOM INSTANT REPLAY Browse recent bouts, jump to a key exchange, or practice a move",,,,
+Level 30 fixture,#replay,#replay,dark,375,800,0,0,"DEPARTMENT FILM ROOM INSTANT REPLAY Browse recent bouts, jump to a key exchange, or practice a move",,,,
+Level 30 fixture,#replay,#replay,light,375,800,0,0,"DEPARTMENT FILM ROOM INSTANT REPLAY Browse recent bouts, jump to a key exchange, or practice a move",,,,
+Level 30 fixture,#replay,#replay,dark,390,800,0,0,"DEPARTMENT FILM ROOM INSTANT REPLAY Browse recent bouts, jump to a key exchange, or practice a move",,,,
+Level 30 fixture,#replay,#replay,light,390,800,0,0,"DEPARTMENT FILM ROOM INSTANT REPLAY Browse recent bouts, jump to a key exchange, or practice a move",,,,
+Level 30 fixture,#replay,#replay,dark,430,800,0,0,"DEPARTMENT FILM ROOM INSTANT REPLAY Browse recent bouts, jump to a key exchange, or practice a move",,,,
+Level 30 fixture,#replay,#replay,light,430,800,0,0,"DEPARTMENT FILM ROOM INSTANT REPLAY Browse recent bouts, jump to a key exchange, or practice a move",,,,
+Level 30 fixture,#replay,#replay,dark,820,850,0,0,"DEPARTMENT FILM ROOM INSTANT REPLAY Browse recent bouts, jump to a key exchange, or practice a move",,,,
+Level 30 fixture,#replay,#replay,light,820,850,0,0,"DEPARTMENT FILM ROOM INSTANT REPLAY Browse recent bouts, jump to a key exchange, or practice a move",,,,
+Level 30 fixture,#replay,#replay,dark,1280,850,0,0,"DEPARTMENT FILM ROOM INSTANT REPLAY Browse recent bouts, jump to a key exchange, or practice a move",,,,
+Level 30 fixture,#replay,#replay,light,1280,850,0,0,"DEPARTMENT FILM ROOM INSTANT REPLAY Browse recent bouts, jump to a key exchange, or practice a move",,,,
+Level 30 fixture,#review,#today/review,dark,360,800,0,0,WEEKLY BOSS CHALLENGE · DEC 14 – 20 THE QUARTERLY REVIEW REGIONAL MANAGER The Belt Collector 250 HP,,,,
+Level 30 fixture,#review,#today/review,light,360,800,0,0,WEEKLY BOSS CHALLENGE · DEC 14 – 20 THE QUARTERLY REVIEW REGIONAL MANAGER The Belt Collector 250 HP,,,,
+Level 30 fixture,#review,#today/review,dark,375,800,0,0,WEEKLY BOSS CHALLENGE · DEC 14 – 20 THE QUARTERLY REVIEW REGIONAL MANAGER The Belt Collector 250 HP,,,,
+Level 30 fixture,#review,#today/review,light,375,800,0,0,WEEKLY BOSS CHALLENGE · DEC 14 – 20 THE QUARTERLY REVIEW REGIONAL MANAGER The Belt Collector 250 HP,,,,
+Level 30 fixture,#review,#today/review,dark,390,800,0,0,WEEKLY BOSS CHALLENGE · DEC 14 – 20 THE QUARTERLY REVIEW REGIONAL MANAGER The Belt Collector 250 HP,,,,
+Level 30 fixture,#review,#today/review,light,390,800,0,0,WEEKLY BOSS CHALLENGE · DEC 14 – 20 THE QUARTERLY REVIEW REGIONAL MANAGER The Belt Collector 250 HP,,,,
+Level 30 fixture,#review,#today/review,dark,430,800,0,0,WEEKLY BOSS CHALLENGE · DEC 14 – 20 THE QUARTERLY REVIEW REGIONAL MANAGER The Belt Collector 250 HP,,,,
+Level 30 fixture,#review,#today/review,light,430,800,0,0,WEEKLY BOSS CHALLENGE · DEC 14 – 20 THE QUARTERLY REVIEW REGIONAL MANAGER The Belt Collector 250 HP,,,,
+Level 30 fixture,#review,#today/review,dark,820,850,0,0,WEEKLY BOSS CHALLENGE · DEC 14 – 20 THE QUARTERLY REVIEW REGIONAL MANAGER The Belt Collector 250 HP,,,,
+Level 30 fixture,#review,#today/review,light,820,850,0,0,WEEKLY BOSS CHALLENGE · DEC 14 – 20 THE QUARTERLY REVIEW REGIONAL MANAGER The Belt Collector 250 HP,,,,
+Level 30 fixture,#review,#today/review,dark,1280,850,0,0,WEEKLY BOSS CHALLENGE · DEC 14 – 20 THE QUARTERLY REVIEW REGIONAL MANAGER The Belt Collector 250 HP,,,,
+Level 30 fixture,#review,#today/review,light,1280,850,0,0,WEEKLY BOSS CHALLENGE · DEC 14 – 20 THE QUARTERLY REVIEW REGIONAL MANAGER The Belt Collector 250 HP,,,,
+Level 30 fixture,#rules,#rules,dark,360,800,0,0,"OFFICIAL GAME GUIDE FULL RULES. Find a chapter, search a term, and get back to the table. ⌕ Search",,,,
+Level 30 fixture,#rules,#rules,light,360,800,0,0,"OFFICIAL GAME GUIDE FULL RULES. Find a chapter, search a term, and get back to the table. ⌕ Search",,,,
+Level 30 fixture,#rules,#rules,dark,375,800,0,0,"OFFICIAL GAME GUIDE FULL RULES. Find a chapter, search a term, and get back to the table. ⌕ Search",,,,
+Level 30 fixture,#rules,#rules,light,375,800,0,0,"OFFICIAL GAME GUIDE FULL RULES. Find a chapter, search a term, and get back to the table. ⌕ Search",,,,
+Level 30 fixture,#rules,#rules,dark,390,800,0,0,"OFFICIAL GAME GUIDE FULL RULES. Find a chapter, search a term, and get back to the table. ⌕ Search",,,,
+Level 30 fixture,#rules,#rules,light,390,800,0,0,"OFFICIAL GAME GUIDE FULL RULES. Find a chapter, search a term, and get back to the table. ⌕ Search",,,,
+Level 30 fixture,#rules,#rules,dark,430,800,0,0,"OFFICIAL GAME GUIDE FULL RULES. Find a chapter, search a term, and get back to the table. ⌕ Search",,,,
+Level 30 fixture,#rules,#rules,light,430,800,0,0,"OFFICIAL GAME GUIDE FULL RULES. Find a chapter, search a term, and get back to the table. ⌕ Search",,,,
+Level 30 fixture,#rules,#rules,dark,820,850,0,0,"OFFICIAL GAME GUIDE FULL RULES. Find a chapter, search a term, and get back to the table. DEPARTME","['Focus', 43, 29] | ['Market', 53, 29]",,Focus | Market,
+Level 30 fixture,#rules,#rules,light,820,850,0,0,"OFFICIAL GAME GUIDE FULL RULES. Find a chapter, search a term, and get back to the table. DEPARTME","['Focus', 43, 29] | ['Market', 53, 29]",,Focus | Market,
+Level 30 fixture,#rules,#rules,dark,1280,850,0,0,"OFFICIAL GAME GUIDE FULL RULES. Find a chapter, search a term, and get back to the table. DEPARTME","['Focus', 43, 29] | ['Market', 53, 29]",,Focus | Market,
+Level 30 fixture,#rules,#rules,light,1280,850,0,0,"OFFICIAL GAME GUIDE FULL RULES. Find a chapter, search a term, and get back to the table. DEPARTME","['Focus', 43, 29] | ['Market', 53, 29]",,Focus | Market,
+Level 30 fixture,#save,#save,dark,360,800,0,0,SETTINGS SAVED ON THIS DEVICE YOU LOOK PLAY YOUR SAVES YOUR SAVES KEEP AND MOVE YOUR PROGRESS Every,,,,"['save-actions save-task-actions', 2, 'Restore from another devic']"
+Level 30 fixture,#save,#save,light,360,800,0,0,SETTINGS SAVED ON THIS DEVICE YOU LOOK PLAY YOUR SAVES YOUR SAVES KEEP AND MOVE YOUR PROGRESS Every,,,,"['save-actions save-task-actions', 2, 'Restore from another devic']"
+Level 30 fixture,#save,#save,dark,375,800,0,0,SETTINGS SAVED ON THIS DEVICE YOU LOOK PLAY YOUR SAVES YOUR SAVES KEEP AND MOVE YOUR PROGRESS Every,,,,"['save-actions save-task-actions', 2, 'Restore from another devic']"
+Level 30 fixture,#save,#save,light,375,800,0,0,SETTINGS SAVED ON THIS DEVICE YOU LOOK PLAY YOUR SAVES YOUR SAVES KEEP AND MOVE YOUR PROGRESS Every,,,,"['save-actions save-task-actions', 2, 'Restore from another devic']"
+Level 30 fixture,#save,#save,dark,390,800,0,0,SETTINGS SAVED ON THIS DEVICE YOU LOOK PLAY YOUR SAVES YOUR SAVES KEEP AND MOVE YOUR PROGRESS Every,,,,"['save-actions save-task-actions', 2, 'Restore from another devic']"
+Level 30 fixture,#save,#save,light,390,800,0,0,SETTINGS SAVED ON THIS DEVICE YOU LOOK PLAY YOUR SAVES YOUR SAVES KEEP AND MOVE YOUR PROGRESS Every,,,,"['save-actions save-task-actions', 2, 'Restore from another devic']"
+Level 30 fixture,#save,#save,dark,430,800,0,0,SETTINGS SAVED ON THIS DEVICE YOU LOOK PLAY YOUR SAVES YOUR SAVES KEEP AND MOVE YOUR PROGRESS Every,,,,"['save-actions save-task-actions', 2, 'Restore from another devic']"
+Level 30 fixture,#save,#save,light,430,800,0,0,SETTINGS SAVED ON THIS DEVICE YOU LOOK PLAY YOUR SAVES YOUR SAVES KEEP AND MOVE YOUR PROGRESS Every,,,,"['save-actions save-task-actions', 2, 'Restore from another devic']"
+Level 30 fixture,#save,#save,dark,820,850,0,0,SETTINGS SAVED ON THIS DEVICE YOU LOOK PLAY YOUR SAVES YOUR SAVES KEEP AND MOVE YOUR PROGRESS Every,,,,
+Level 30 fixture,#save,#save,light,820,850,0,0,SETTINGS SAVED ON THIS DEVICE YOU LOOK PLAY YOUR SAVES YOUR SAVES KEEP AND MOVE YOUR PROGRESS Every,,,,
+Level 30 fixture,#save,#save,dark,1280,850,0,0,"PERSONAL FILING SETTINGS Manage your Field Agent, appearance, play preferences, and save data. SAV",,,,
+Level 30 fixture,#save,#save,light,1280,850,0,0,"PERSONAL FILING SETTINGS Manage your Field Agent, appearance, play preferences, and save data. SAV",,,,
+Level 30 fixture,#search,#search,dark,360,800,0,0,"DOJO SEARCH DESK FIND IT. FILE IT. FIGHT ABOUT IT. SEARCH CARDS, RULES AND THE FIELD MANUAL ⌕ SEARCH",,,,"['search-chip-row', 7, 'DDB-RUL-001']"
+Level 30 fixture,#search,#search,light,360,800,0,0,"DOJO SEARCH DESK FIND IT. FILE IT. FIGHT ABOUT IT. SEARCH CARDS, RULES AND THE FIELD MANUAL ⌕ SEARCH",,,,"['search-chip-row', 7, 'DDB-RUL-001']"
+Level 30 fixture,#search,#search,dark,375,800,0,0,"DOJO SEARCH DESK FIND IT. FILE IT. FIGHT ABOUT IT. SEARCH CARDS, RULES AND THE FIELD MANUAL ⌕ SEARCH",,,,"['search-chip-row', 7, 'DDB-RUL-001']"
+Level 30 fixture,#search,#search,light,375,800,0,0,"DOJO SEARCH DESK FIND IT. FILE IT. FIGHT ABOUT IT. SEARCH CARDS, RULES AND THE FIELD MANUAL ⌕ SEARCH",,,,"['search-chip-row', 7, 'DDB-RUL-001']"
+Level 30 fixture,#search,#search,dark,390,800,0,0,"DOJO SEARCH DESK FIND IT. FILE IT. FIGHT ABOUT IT. SEARCH CARDS, RULES AND THE FIELD MANUAL ⌕ SEARCH",,,,"['search-chip-row', 7, 'DDB-RUL-001']"
+Level 30 fixture,#search,#search,light,390,800,0,0,"DOJO SEARCH DESK FIND IT. FILE IT. FIGHT ABOUT IT. SEARCH CARDS, RULES AND THE FIELD MANUAL ⌕ SEARCH",,,,"['search-chip-row', 7, 'DDB-RUL-001']"
+Level 30 fixture,#search,#search,dark,430,800,0,0,"DOJO SEARCH DESK FIND IT. FILE IT. FIGHT ABOUT IT. SEARCH CARDS, RULES AND THE FIELD MANUAL ⌕ SEARCH",,,,"['search-chip-row', 7, 'DDB-RUL-001']"
+Level 30 fixture,#search,#search,light,430,800,0,0,"DOJO SEARCH DESK FIND IT. FILE IT. FIGHT ABOUT IT. SEARCH CARDS, RULES AND THE FIELD MANUAL ⌕ SEARCH",,,,"['search-chip-row', 7, 'DDB-RUL-001']"
+Level 30 fixture,#search,#search,dark,820,850,0,0,"DOJO SEARCH DESK FIND IT. FILE IT. FIGHT ABOUT IT. Search the whole dojo from one index: cards, can",,,,"['search-chip-row', 7, 'DDB-RUL-001']"
+Level 30 fixture,#search,#search,light,820,850,0,0,"DOJO SEARCH DESK FIND IT. FILE IT. FIGHT ABOUT IT. Search the whole dojo from one index: cards, can",,,,"['search-chip-row', 7, 'DDB-RUL-001']"
+Level 30 fixture,#search,#search,dark,1280,850,0,0,"DOJO SEARCH DESK FIND IT. FILE IT. FIGHT ABOUT IT. Search the whole dojo from one index: cards, can",,,,
+Level 30 fixture,#search,#search,light,1280,850,0,0,"DOJO SEARCH DESK FIND IT. FILE IT. FIGHT ABOUT IT. Search the whole dojo from one index: cards, can",,,,
+Level 30 fixture,#search/laminate,#search/laminate,dark,360,800,0,0,"SEARCH CARDS, RULES AND THE FIELD MANUAL ⌕ FILTER THE PILE ALL ➜ Places 1 result ◇ Cards 17 results",,SHOW ALL 17 CARDS,,
+Level 30 fixture,#search/laminate,#search/laminate,light,360,800,0,0,"SEARCH CARDS, RULES AND THE FIELD MANUAL ⌕ FILTER THE PILE ALL ➜ Places 1 result ◇ Cards 17 results",,SHOW ALL 17 CARDS,,
+Level 30 fixture,#search/laminate,#search/laminate,dark,375,800,0,0,"SEARCH CARDS, RULES AND THE FIELD MANUAL ⌕ FILTER THE PILE ALL ➜ Places 1 result ◇ Cards 17 results",,SHOW ALL 17 CARDS,,
+Level 30 fixture,#search/laminate,#search/laminate,light,375,800,0,0,"SEARCH CARDS, RULES AND THE FIELD MANUAL ⌕ FILTER THE PILE ALL ➜ Places 1 result ◇ Cards 17 results",,SHOW ALL 17 CARDS,,
+Level 30 fixture,#search/laminate,#search/laminate,dark,390,800,0,0,"SEARCH CARDS, RULES AND THE FIELD MANUAL ⌕ FILTER THE PILE ALL ➜ Places 1 result ◇ Cards 17 results",,SHOW ALL 17 CARDS,,
+Level 30 fixture,#search/laminate,#search/laminate,light,390,800,0,0,"SEARCH CARDS, RULES AND THE FIELD MANUAL ⌕ FILTER THE PILE ALL ➜ Places 1 result ◇ Cards 17 results",,SHOW ALL 17 CARDS,,
+Level 30 fixture,#search/laminate,#search/laminate,dark,430,800,0,0,"SEARCH CARDS, RULES AND THE FIELD MANUAL ⌕ FILTER THE PILE ALL ➜ Places 1 result ◇ Cards 17 results",,SHOW ALL 17 CARDS,,
+Level 30 fixture,#search/laminate,#search/laminate,light,430,800,0,0,"SEARCH CARDS, RULES AND THE FIELD MANUAL ⌕ FILTER THE PILE ALL ➜ Places 1 result ◇ Cards 17 results",,SHOW ALL 17 CARDS,,
+Level 30 fixture,#search/laminate,#search/laminate,dark,820,850,0,0,"DOJO SEARCH DESK FIND IT. FILE IT. FIGHT ABOUT IT. Search the whole dojo from one index: cards, can",,,,"['search-dashboard-filters', 4, '§\nRules\n0 results']"
+Level 30 fixture,#search/laminate,#search/laminate,light,820,850,0,0,"DOJO SEARCH DESK FIND IT. FILE IT. FIGHT ABOUT IT. Search the whole dojo from one index: cards, can",,,,"['search-dashboard-filters', 4, '§\nRules\n0 results']"
+Level 30 fixture,#search/laminate,#search/laminate,dark,1280,850,0,0,"DOJO SEARCH DESK FIND IT. FILE IT. FIGHT ABOUT IT. Search the whole dojo from one index: cards, can",,,,
+Level 30 fixture,#search/laminate,#search/laminate,light,1280,850,0,0,"DOJO SEARCH DESK FIND IT. FILE IT. FIGHT ABOUT IT. Search the whole dojo from one index: cards, can",,,,
+Level 30 fixture,#settings,#settings,dark,360,800,0,0,SETTINGS SAVED ON THIS DEVICE YOU LOOK PLAY YOUR SAVES AGENT IDENTITY FILE YOUR FIELD AGENT Keep th,,,,
+Level 30 fixture,#settings,#settings,light,360,800,0,0,SETTINGS SAVED ON THIS DEVICE YOU LOOK PLAY YOUR SAVES AGENT IDENTITY FILE YOUR FIELD AGENT Keep th,,,,
+Level 30 fixture,#settings,#settings,dark,375,800,0,0,SETTINGS SAVED ON THIS DEVICE YOU LOOK PLAY YOUR SAVES AGENT IDENTITY FILE YOUR FIELD AGENT Keep th,,,,
+Level 30 fixture,#settings,#settings,light,375,800,0,0,SETTINGS SAVED ON THIS DEVICE YOU LOOK PLAY YOUR SAVES AGENT IDENTITY FILE YOUR FIELD AGENT Keep th,,,,
+Level 30 fixture,#settings,#settings,dark,390,800,0,0,SETTINGS SAVED ON THIS DEVICE YOU LOOK PLAY YOUR SAVES AGENT IDENTITY FILE YOUR FIELD AGENT Keep th,,,,
+Level 30 fixture,#settings,#settings,light,390,800,0,0,SETTINGS SAVED ON THIS DEVICE YOU LOOK PLAY YOUR SAVES AGENT IDENTITY FILE YOUR FIELD AGENT Keep th,,,,
+Level 30 fixture,#settings,#settings,dark,430,800,0,0,SETTINGS SAVED ON THIS DEVICE YOU LOOK PLAY YOUR SAVES AGENT IDENTITY FILE YOUR FIELD AGENT Keep th,,,,
+Level 30 fixture,#settings,#settings,light,430,800,0,0,SETTINGS SAVED ON THIS DEVICE YOU LOOK PLAY YOUR SAVES AGENT IDENTITY FILE YOUR FIELD AGENT Keep th,,,,
+Level 30 fixture,#settings,#settings,dark,820,850,0,0,SETTINGS SAVED ON THIS DEVICE YOU LOOK PLAY YOUR SAVES AGENT IDENTITY FILE YOUR FIELD AGENT Keep th,,,,
+Level 30 fixture,#settings,#settings,light,820,850,0,0,SETTINGS SAVED ON THIS DEVICE YOU LOOK PLAY YOUR SAVES AGENT IDENTITY FILE YOUR FIELD AGENT Keep th,,,,
+Level 30 fixture,#settings,#settings,dark,1280,850,0,0,"PERSONAL FILING SETTINGS Manage your Field Agent, appearance, play preferences, and save data. SAV",,,,
+Level 30 fixture,#settings,#settings,light,1280,850,0,0,"PERSONAL FILING SETTINGS Manage your Field Agent, appearance, play preferences, and save data. SAV",,,,
+Level 30 fixture,#story,#story,dark,360,800,0,0,THE BACKSTORY THE FIELD TEST WAS APPROVED. THE FILING CABINET WAS NOT. How a dozen self-certified s,,,,
+Level 30 fixture,#story,#story,light,360,800,0,0,THE BACKSTORY THE FIELD TEST WAS APPROVED. THE FILING CABINET WAS NOT. How a dozen self-certified s,,,,
+Level 30 fixture,#story,#story,dark,375,800,0,0,THE BACKSTORY THE FIELD TEST WAS APPROVED. THE FILING CABINET WAS NOT. How a dozen self-certified s,,,,
+Level 30 fixture,#story,#story,light,375,800,0,0,THE BACKSTORY THE FIELD TEST WAS APPROVED. THE FILING CABINET WAS NOT. How a dozen self-certified s,,,,
+Level 30 fixture,#story,#story,dark,390,800,0,0,THE BACKSTORY THE FIELD TEST WAS APPROVED. THE FILING CABINET WAS NOT. How a dozen self-certified s,,,,
+Level 30 fixture,#story,#story,light,390,800,0,0,THE BACKSTORY THE FIELD TEST WAS APPROVED. THE FILING CABINET WAS NOT. How a dozen self-certified s,,,,
+Level 30 fixture,#story,#story,dark,430,800,0,0,THE BACKSTORY THE FIELD TEST WAS APPROVED. THE FILING CABINET WAS NOT. How a dozen self-certified s,,,,
+Level 30 fixture,#story,#story,light,430,800,0,0,THE BACKSTORY THE FIELD TEST WAS APPROVED. THE FILING CABINET WAS NOT. How a dozen self-certified s,,,,
+Level 30 fixture,#story,#story,dark,820,850,0,0,THE BACKSTORY THE FIELD TEST WAS APPROVED. THE FILING CABINET WAS NOT. How a dozen self-certified s,,,,
+Level 30 fixture,#story,#story,light,820,850,0,0,THE BACKSTORY THE FIELD TEST WAS APPROVED. THE FILING CABINET WAS NOT. How a dozen self-certified s,,,,
+Level 30 fixture,#story,#story,dark,1280,850,0,0,THE BACKSTORY THE FIELD TEST WAS APPROVED. THE FILING CABINET WAS NOT. How a dozen self-certified s,,,,
+Level 30 fixture,#story,#story,light,1280,850,0,0,THE BACKSTORY THE FIELD TEST WAS APPROVED. THE FILING CABINET WAS NOT. How a dozen self-certified s,,,,
+Level 30 fixture,#today,#today,dark,360,800,0,0,"TUESDAY, DECEMBER 15 Today. 3 things still open today. Daily Bout · Unfiled Jobs · 3 open Review ·","['Night Shift schedule and saved runs', 252, 19]",,,"['today-actions', 2, 'Daily Bout desk']"
+Level 30 fixture,#today,#today,light,360,800,0,0,"TUESDAY, DECEMBER 15 Today. 3 things still open today. Daily Bout · Unfiled Jobs · 3 open Review ·","['Night Shift schedule and saved runs', 252, 19]",,,"['today-actions', 2, 'Daily Bout desk']"
+Level 30 fixture,#today,#today,dark,375,800,0,0,"TUESDAY, DECEMBER 15 Today. 3 things still open today. Daily Bout · Unfiled Jobs · 3 open Review ·","['Night Shift schedule and saved runs', 252, 19]",,,"['today-actions', 2, 'Daily Bout desk']"
+Level 30 fixture,#today,#today,light,375,800,0,0,"TUESDAY, DECEMBER 15 Today. 3 things still open today. Daily Bout · Unfiled Jobs · 3 open Review ·","['Night Shift schedule and saved runs', 252, 19]",,,"['today-actions', 2, 'Daily Bout desk']"
+Level 30 fixture,#today,#today,dark,390,800,0,0,"TUESDAY, DECEMBER 15 Today. 3 things still open today. Daily Bout · Unfiled Jobs · 3 open Review ·","['Night Shift schedule and saved runs', 252, 19]",,,"['today-actions', 2, 'Daily Bout desk']"
+Level 30 fixture,#today,#today,light,390,800,0,0,"TUESDAY, DECEMBER 15 Today. 3 things still open today. Daily Bout · Unfiled Jobs · 3 open Review ·","['Night Shift schedule and saved runs', 252, 19]",,,"['today-actions', 2, 'Daily Bout desk']"
+Level 30 fixture,#today,#today,dark,430,800,0,0,"TUESDAY, DECEMBER 15 Today. 3 things still open today. Daily Bout · Unfiled Jobs · 3 open Review ·","['Night Shift schedule and saved runs', 252, 19]",,,"['today-actions', 2, 'Daily Bout desk']"
+Level 30 fixture,#today,#today,light,430,800,0,0,"TUESDAY, DECEMBER 15 Today. 3 things still open today. Daily Bout · Unfiled Jobs · 3 open Review ·","['Night Shift schedule and saved runs', 252, 19]",,,"['today-actions', 2, 'Daily Bout desk']"
+Level 30 fixture,#today,#today,dark,820,850,0,0,"TUESDAY, DECEMBER 15 Today. 3 things still open today. Daily Bout · Unfiled Jobs · 3 open Review ·","['Night Shift schedule and saved runs', 252, 19]",,,
+Level 30 fixture,#today,#today,light,820,850,0,0,"TUESDAY, DECEMBER 15 Today. 3 things still open today. Daily Bout · Unfiled Jobs · 3 open Review ·","['Night Shift schedule and saved runs', 252, 19]",,,
+Level 30 fixture,#today,#today,dark,1280,850,0,0,"TUESDAY, DECEMBER 15 Today. 3 things still open today. Daily Bout · Unfiled Jobs · 3 open Review ·","['Night Shift schedule and saved runs', 252, 19]",,,
+Level 30 fixture,#today,#today,light,1280,850,0,0,"TUESDAY, DECEMBER 15 Today. 3 things still open today. Daily Bout · Unfiled Jobs · 3 open Review ·","['Night Shift schedule and saved runs', 252, 19]",,,
+Fresh guest,#campaigns/story,#campaigns/story,dark,360,800,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Fresh guest,#campaigns/story,#campaigns/story,light,360,800,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Fresh guest,#campaigns/story,#campaigns/story,dark,390,800,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Fresh guest,#campaigns/story,#campaigns/story,light,390,800,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Fresh guest,#campaigns/story,#campaigns/story,dark,1280,850,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Fresh guest,#campaigns/story,#campaigns/story,light,1280,850,0,0,The Night Book You’re the Field Agent. The Night Receptionist records the case in the Night Book. I,,,,"['saga-covers is-filed', 3, ''] | ['saga-covers is-filed', 9, ''] | ['saga-covers is-filed', 8, '']"
+Fresh guest,#duel,#duel,dark,360,800,0,0,"EARLY YOU FOUND THIS ONE EARLY FIGHT A FRIEND Pass one phone back and forth, or send a duel by a li",,,How Merit works,"['mode-gate-actions', 3, 'The Corporate Ladder']"
+Fresh guest,#duel,#duel,light,360,800,0,0,"EARLY YOU FOUND THIS ONE EARLY FIGHT A FRIEND Pass one phone back and forth, or send a duel by a li",,,How Merit works,"['mode-gate-actions', 3, 'The Corporate Ladder']"
+Fresh guest,#duel,#duel,dark,390,800,0,0,"EARLY YOU FOUND THIS ONE EARLY FIGHT A FRIEND Pass one phone back and forth, or send a duel by a li",,,How Merit works,"['mode-gate-actions', 3, 'The Corporate Ladder']"
+Fresh guest,#duel,#duel,light,390,800,0,0,"EARLY YOU FOUND THIS ONE EARLY FIGHT A FRIEND Pass one phone back and forth, or send a duel by a li",,,How Merit works,"['mode-gate-actions', 3, 'The Corporate Ladder']"
+Fresh guest,#duel,#duel,dark,1280,850,0,0,"EARLY YOU FOUND THIS ONE EARLY FIGHT A FRIEND Pass one phone back and forth, or send a duel by a li",,,How Merit works,
+Fresh guest,#duel,#duel,light,1280,850,0,0,"EARLY YOU FOUND THIS ONE EARLY FIGHT A FRIEND Pass one phone back and forth, or send a duel by a li",,,How Merit works,
+Fresh guest,#home,#home,dark,360,800,0,0,FIRST DAY AT THE DEPARTMENT? ORIENTATION DAY Learn the turn in one guided fight with the Crash Test,,,,"['orientation-band-actions', 2, 'I know the drill']"
+Fresh guest,#home,#home,light,360,800,0,0,FIRST DAY AT THE DEPARTMENT? ORIENTATION DAY Learn the turn in one guided fight with the Crash Test,,,,"['orientation-band-actions', 2, 'I know the drill']"
+Fresh guest,#home,#home,dark,390,800,0,0,FIRST DAY AT THE DEPARTMENT? ORIENTATION DAY Learn the turn in one guided fight with the Crash Test,,,,
+Fresh guest,#home,#home,light,390,800,0,0,FIRST DAY AT THE DEPARTMENT? ORIENTATION DAY Learn the turn in one guided fight with the Crash Test,,,,
+Fresh guest,#home,#home,dark,1280,850,0,0,NEW AGENT FIRST DAY AT THE DEPARTMENT? ORIENTATION DAY Learn the turn in one guided fight with the,"['Merit', 39, 18]",,Merit,
+Fresh guest,#home,#home,light,1280,850,0,0,NEW AGENT FIRST DAY AT THE DEPARTMENT? ORIENTATION DAY Learn the turn in one guided fight with the,"['Merit', 39, 18]",,Merit,
+Fresh guest,#ladder,#ladder,dark,360,800,0,0,"THE CORPORATE LADDER Climb seven floors of office trouble. Fight or send your agent, upgrade your k",,,,"['hero-card__actions', 2, 'Not now'] | ['field-roster-filter', 4, 'Passed']"
+Fresh guest,#ladder,#ladder,light,360,800,0,0,"THE CORPORATE LADDER Climb seven floors of office trouble. Fight or send your agent, upgrade your k",,,,"['hero-card__actions', 2, 'Not now'] | ['field-roster-filter', 4, 'Passed']"
+Fresh guest,#ladder,#ladder,dark,390,800,0,0,"THE CORPORATE LADDER Climb seven floors of office trouble. Fight or send your agent, upgrade your k",,,,
+Fresh guest,#ladder,#ladder,light,390,800,0,0,"THE CORPORATE LADDER Climb seven floors of office trouble. Fight or send your agent, upgrade your k",,,,
+Fresh guest,#ladder,#ladder,dark,1280,850,0,0,DEPARTMENT OF COMPETITIVE SAFETY · PROBATION EXERCISE THE CORPORATE LADDER Climb seven floors of of,,,,
+Fresh guest,#ladder,#ladder,light,1280,850,0,0,DEPARTMENT OF COMPETITIVE SAFETY · PROBATION EXERCISE THE CORPORATE LADDER Climb seven floors of of,,,,
+Fresh guest,#learn,#learn,dark,360,800,0,0,LEARN THE MAT Start with a guided fight. Build the rest of your game one lesson at a time. YOUR NE,,,Change,
+Fresh guest,#learn,#learn,light,360,800,0,0,LEARN THE MAT Start with a guided fight. Build the rest of your game one lesson at a time. YOUR NE,,,Change,
+Fresh guest,#learn,#learn,dark,390,800,0,0,LEARN THE MAT Start with a guided fight. Build the rest of your game one lesson at a time. YOUR NE,,,,
+Fresh guest,#learn,#learn,light,390,800,0,0,LEARN THE MAT Start with a guided fight. Build the rest of your game one lesson at a time. YOUR NE,,,,
+Fresh guest,#learn,#learn,dark,1280,850,0,0,LEARN THE MAT Start with a guided fight. Build the rest of your game one lesson at a time. YOUR NE,,,,
+Fresh guest,#learn,#learn,light,1280,850,0,0,LEARN THE MAT Start with a guided fight. Build the rest of your game one lesson at a time. YOUR NE,,,,
+Fresh guest,#play,#play/quick-duel,dark,360,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,"['tour-offer__actions', 2, 'Play normally']"
+Fresh guest,#play,#play/quick-duel,light,360,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,"['tour-offer__actions', 2, 'Play normally']"
+Fresh guest,#play,#play/quick-duel,dark,390,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Fresh guest,#play,#play/quick-duel,light,390,800,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Fresh guest,#play,#play/quick-duel,dark,1280,850,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Fresh guest,#play,#play/quick-duel,light,1280,850,0,0,FIRST MATCH? TAKE THE 2-MINUTE GUIDED MATCH A guided first match against the Crash Test Dummy: one,,,,
+Fresh guest,#quickstart,#quickstart,dark,360,800,0,0,QUICK START LEARN THE MAT.MAKE IT LOUD. Try one turn or play a guided fight against the Crash Test,,,,"['quickstart-hero-actions', 2, 'Try your first turn']"
+Fresh guest,#quickstart,#quickstart,light,360,800,0,0,QUICK START LEARN THE MAT.MAKE IT LOUD. Try one turn or play a guided fight against the Crash Test,,,,"['quickstart-hero-actions', 2, 'Try your first turn']"
+Fresh guest,#quickstart,#quickstart,dark,390,800,0,0,QUICK START LEARN THE MAT.MAKE IT LOUD. Try one turn or play a guided fight against the Crash Test,,,,"['quickstart-hero-actions', 2, 'Try your first turn']"
+Fresh guest,#quickstart,#quickstart,light,390,800,0,0,QUICK START LEARN THE MAT.MAKE IT LOUD. Try one turn or play a guided fight against the Crash Test,,,,"['quickstart-hero-actions', 2, 'Try your first turn']"
+Fresh guest,#quickstart,#quickstart,dark,1280,850,0,0,QUICK START LEARN THE MAT. MAKE IT LOUD. Try one turn or play a guided fight against the Crash Test,,,,"['quickstart-hero-actions', 3, 'Training path']"
+Fresh guest,#quickstart,#quickstart,light,1280,850,0,0,QUICK START LEARN THE MAT. MAKE IT LOUD. Try one turn or play a guided fight against the Crash Test,,,,"['quickstart-hero-actions', 3, 'Training path']"
