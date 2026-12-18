@@ -9,6 +9,7 @@ import { useFx } from "../ui/fx/use-fx";
 import { chooseCorridor, corridorFor, directLadderChoice, pettyCash, type FieldRun } from "./ladder-run";
 import { CORRIDOR } from "../../engine/ladder/corridor.mjs";
 import { cashWords } from "./ladder-stops-ui";
+import { focusGambleHeading, type CorridorPhase } from "./corridor-focus";
 import "./ladder-corridor.css";
 import paintedD6 from "../assets/story/pieces/die-d6.webp?url&no-inline";
 
@@ -60,7 +61,7 @@ function KeepTray({ run, dice, choices, autopilot, save }: { run: FieldRun; dice
   </div>;
 }
 
-function GambleTray({ run, corridor, autopilot, save }: { run: FieldRun; corridor: Extract<NonNullable<ReturnType<typeof corridorFor>>, { phase: "gamble" }>; autopilot: boolean; save: (next: FieldRun) => void }) {
+function GambleTray({ run, corridor, autopilot, costId, save }: { run: FieldRun; corridor: Extract<NonNullable<ReturnType<typeof corridorFor>>, { phase: "gamble" }>; autopilot: boolean; costId: string; save: (next: FieldRun) => void }) {
   const { gamble, choices } = corridor;
   const { tumbling, tumble } = useTumble();
   const [roll, walk] = choices;
@@ -68,7 +69,7 @@ function GambleTray({ run, corridor, autopilot, save }: { run: FieldRun; corrido
   // The roll is filed when the tumble ends; the next stop's notice shows the face and what it paid.
   const rollIt = () => tumble(() => save(directLadderChoice(run, chooseCorridor(run, 0))));
   return <div className="lcorridor-tray">
-    <p className="lcorridor-cost"><b>{gamble.cost}</b> {gamble.odds}</p>
+    <p className="lcorridor-cost" id={costId}><b>{gamble.cost}</b> {gamble.odds}</p>
     {autopilot ? <p className="lcorridor-auto" role="status">Auto is deciding whether to roll…</p> : <>
       <div className="lcorridor-dice" aria-hidden="true"><PaperDie value={null} idle={!tumbling} tumbling={tumbling} image={tumbling ? paintedD6 : undefined} /></div>
       <div className="lcorridor-actions">
@@ -84,14 +85,22 @@ function GambleTray({ run, corridor, autopilot, save }: { run: FieldRun; corrido
 export default function CorridorPanel({ run, autopilot, save }: { run: FieldRun; autopilot: boolean; save: (next: FieldRun) => void }) {
   const corridor = corridorFor(run);
   const titleId = useId();
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const phase: CorridorPhase = corridor?.phase ?? null;
+  const shownPhase = useRef(phase);
+  // Keeping a 3 or 4 removes the focused Keep button: the gamble's heading takes focus, read with its story and cost.
+  useEffect(() => {
+    if (focusGambleHeading(shownPhase.current, phase, autopilot)) headingRef.current?.focus();
+    shownPhase.current = phase;
+  }, [phase, autopilot]);
   if (!corridor) return null;
   const gamble = corridor.phase === "gamble" ? corridor : null;
   return <section className={`lcorridor${autopilot ? " is-autopilot" : ""}`} aria-labelledby={titleId}>
     <span className="eyebrow">{gamble ? `Corridor event · kept ${gamble.kept}` : "Corridor · between floors"}</span>
-    <h2 id={titleId}>{gamble ? gamble.gamble.title : "Roll two, keep one"}</h2>
-    {gamble ? <p className="lcorridor-body">{gamble.gamble.body}</p> : <CorridorKey />}
+    <h2 id={titleId} ref={headingRef} tabIndex={-1} aria-describedby={gamble ? `${titleId}-body ${titleId}-cost` : undefined}>{gamble ? gamble.gamble.title : "Roll two, keep one"}</h2>
+    {gamble ? <p className="lcorridor-body" id={`${titleId}-body`}>{gamble.gamble.body}</p> : <CorridorKey />}
     {corridor.phase === "gamble"
-      ? <GambleTray run={run} corridor={corridor} autopilot={autopilot} save={save} />
+      ? <GambleTray run={run} corridor={corridor} autopilot={autopilot} costId={`${titleId}-cost`} save={save} />
       : <KeepTray key={`${run.id}:${run.stop}`} run={run} dice={corridor.dice} choices={corridor.choices} autopilot={autopilot} save={save} />}
     <p className="lcorridor-note">Everything here stays in this run. Petty Cash is never Merit.</p>
   </section>;

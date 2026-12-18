@@ -6,7 +6,7 @@
 .lcorridor h2 { margin: 0; font: 400 clamp(22px, 3vw, 28px)/1.1 var(--pf-display); }
 .lcorridor .eyebrow { margin: 0 0 4px; }
 .lcorridor-body { margin: 8px 0 12px; color: var(--pf-ink-soft); font-size: 15px; line-height: 1.5; }
-.lcorridor :is(button):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+.lcorridor :is(button, h2[tabindex]):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
 
 .lcorridor-key { display: grid; gap: 4px; margin: 10px 0 12px; padding: 8px 10px; list-style: none; background: var(--pf-surface-raised); border-left: 4px solid var(--pf-brass); border-radius: var(--pf-radius-small); }
 .lcorridor-key li { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); column-gap: 8px; align-items: baseline; font-size: 14px; }
