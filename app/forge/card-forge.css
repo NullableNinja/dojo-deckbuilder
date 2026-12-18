@@ -530,6 +530,7 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
   .forge-card-frame { max-width: 260px; }
   .forge-card-copy h1 { text-align: center; }
   .forge-card-more { grid-template-columns: minmax(0, 1fr); }
+  :root:has(.forge-gold-actions) { --pf-pinned-dock-height: 80px; } /* focus lands clear of it (A11Y-K1) */
   .forge-gold-actions { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 4; padding: 8px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); }
   .forge-gold-compare { grid-template-columns: minmax(0, 1fr); }
   .forge-gold-arrow { justify-self: center; rotate: 90deg; }

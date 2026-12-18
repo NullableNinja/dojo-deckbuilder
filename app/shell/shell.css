@@ -27,7 +27,11 @@
     --pf-pinned-bottom: calc(var(--pf-thumb-bar-space) + var(--pf-fab-rise) + 8px + var(--pf-dock-space, 0px));
     --pf-mobile-header-space: calc(var(--pf-shell-top) + env(safe-area-inset-top, 0px));
     scroll-padding-top: calc(var(--pf-mobile-header-space) + 8px);
-    scroll-padding-bottom: calc(var(--pf-thumb-bar-space) + 8px);
+    /* Focus and scrollIntoView land clear of the bar, and of a pinned dock when the page has one (A11Y-K1): each dock
+       sets --pf-pinned-dock-height (its own height, never 0 while it is pinned), and the padding then adds the dock's
+       lift above the bar too. min(h * 1000, lift) is the lift for any dock and 0 for none, so pages without one keep
+       the bar's padding. */
+    scroll-padding-bottom: calc(var(--pf-thumb-bar-space) + 8px + var(--pf-pinned-dock-height, 0px) + min(var(--pf-pinned-dock-height, 0px) * 1000, var(--pf-pinned-bottom) - var(--pf-thumb-bar-space)));
   }
   /* A live match owns the whole screen: no bar, and the top bar folds to its pull tab. */
   :root:has(.site-frame--match) { --pf-shell-bar: 0px; --pf-fab-rise: 0px; --pf-mobile-header-space: 0px; }

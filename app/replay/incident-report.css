@@ -187,6 +187,7 @@
     .replay-seat b { font-size: 16px; overflow-wrap: anywhere; }
     .replay-seat { gap: 4px; }
     .replay-portrait { width: min(45px, 100%); }
+    :root:has(.replay-transport) { --pf-pinned-dock-height: 64px; } /* focus lands clear of it (A11Y-K1) */
     .replay-transport { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 3; column-gap: 4px; row-gap: 0; padding: 4px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); background: var(--pf-surface); }
     .replay-transport .is-play, .replay-transport button:nth-of-type(4) { flex: 1; }
     .replay-scrub { flex: 1 0 75%; }
