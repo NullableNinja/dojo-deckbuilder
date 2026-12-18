@@ -2049,16 +2049,23 @@
           "tickets": 0,
           "winner": 0
         },
-        "seed-5": {
-          "decisionHash": "a1a4f7e017e7b6f2",
-          "decisions": 84,
+        "seed-6": {
+          "decisionHash": "416b9671cab1d5ce",
+          "decisions": 170,
+          "eligible": true,
           "finalHp": [
-            24,
+            15,
             0
           ],
-          "handBack": null,
+          "fromEvent": 148,
+          "handTurns": 2,
+          "merit": 179,
+          "payrollHash": "31deb26c9ea36e64",
           "reason": "knockout",
-          "rounds": 3,
+          "receiptHash": "d6ef392962c8be85",
+          "rounds": 6,
+          "stubs": 0,
+          "tickets": 0,
           "winner": 0
         },
         "seed-8": {

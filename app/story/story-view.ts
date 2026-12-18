@@ -2,6 +2,7 @@
 // Node. Every rule stays in engine/story: this file only names things (space kinds, effect words), classifies the
 // decision the engine is waiting on, and asks the engine itself where a die would land (by stepping a copy of the run:
 // `step` is pure), so nothing here prices, scores or moves anything. It never branches on a story, chapter or fighter id.
+import { COUNTED_GOALS, GOAL_NOTES, GOAL_WORDS, type GoalRole } from "./story-goal-words.ts";
 import { bossPreview, choiceBlockedReason, describe, legalActions, runReceipt, step } from "../../engine/story/chapter-run.mjs";
 import { companionsOf } from "../../engine/story/dice.mjs";
 import { gambleShares } from "../../engine/story/events.mjs";
@@ -148,7 +149,7 @@ export function deskItemView(env: RunEnv, id: string, names?: Names) {
 
 // ---------- A space's info sheet (the engine's spaceInfo, in words) ----------
 
-export type SpaceInfo = { id: string; kind: string; lap?: boolean; label: string | null; wing: string | null; land: any; extra: Effect[]; pass: Effect[]; passDeals: boolean; exact: Effect[]; objective: boolean; visited: number; passed: number; here: boolean };
+export type SpaceInfo = { id: string; kind: string; lap?: boolean; label: string | null; wing: string | null; land: any; extra: Effect[]; pass: Effect[]; passDeals: boolean; exact: Effect[]; objective: GoalRole | null; visited: number; passed: number; here: boolean };
 type SpaceRow = { heading: string; lines: string[] };
 
 const BOUT_KIND_WORDS: Record<string, string> = { fight: "a fight", elite: "an elite fight", boss: "the boss fight" };
@@ -189,7 +190,7 @@ export function spaceRows(info: SpaceInfo, names?: Names, wingLabel?: string | n
   const passing = [...(info.lap ? ["starts a new lap and pays the lap bonus (twice on an exact landing)"] : []), ...listWords(info.pass, names), ...(info.passDeals ? ["deals an event card"] : [])];
   if (passing.length) rows.push({ heading: "Pass by", lines: [`${passing.join(", ").replace(/^./, (letter) => letter.toUpperCase())}.`] });
   if (info.exact.length) rows.push({ heading: "Exact landing", lines: [`${listWords(info.exact, names).join(", ")}.`] });
-  if (info.objective) rows.push({ heading: "Goal", lines: ["Landing here counts toward the board goal."] });
+  if (info.objective) rows.push({ heading: "Goal", lines: [GOAL_WORDS[info.objective]] });
   rows.push({ heading: "So far", lines: [info.here ? "The peg is here." : info.visited ? `Landed ${info.visited === 1 ? "once" : `${info.visited} times`}.` : info.passed ? `Passed ${info.passed === 1 ? "once" : `${info.passed} times`}.` : "Not reached yet."] });
   if (wingLabel) rows[0].lines.unshift(`In the ${wingLabel}.`);
   return rows;
@@ -390,7 +391,7 @@ export function receiptView(env: RunEnv, state: RunState, names: Names) {
     protagonist: names.fighter(receipt.protagonistId),
     goldStars: receipt.status === "won" ? goldStarsOf(chapter) : 0,
     /** The chapter's goal as the receipt files it: its label and how far the run got (null when it has none). */
-    goal: chapter?.objective ? { label: chapter.objective.label ?? "Goal", progress: receipt.objective.progress ?? 0, count: chapter.objective.count ?? null, done: Boolean(receipt.objective.done) } : null,
+    goal: chapter?.objective ? { label: chapter.objective.label ?? "Goal", progress: receipt.objective.progress ?? 0, count: COUNTED_GOALS.includes(chapter.objective.kind ?? "collect") ? chapter.objective.count ?? null : null, done: Boolean(receipt.objective.done) } : null,
     /** The case number as printed: the seed only (the package and chapter are on the receipt already). */
     caseLabel: `No. ${String(receipt.caseNumber).split("/").at(-1)}`,
     boutsLine: `${receipt.bouts.length} bout${receipt.bouts.length === 1 ? "" : "s"}${receipt.bouts.length ? ` (${ways})` : ""}`,
@@ -417,6 +418,7 @@ export function logNotes(log: LogEntry[], env?: RunEnv): string[] {
     else if (entry.kind === "reveal" && Array.isArray(entry.tiles) && entry.tiles.length) notes.push(`Default route ahead: ${entry.tiles.map((tile) => spaceName(tile.kind)).join(", ")}`);
     else if (entry.kind === "carbonLost") notes.push(`Carbon lost: down to ${entry.hp} HP`);
     else if (entry.kind === "objective") notes.push(`Goal ${entry.progress}/${entry.of}`);
+    else if (entry.kind in GOAL_NOTES) notes.push(GOAL_NOTES[entry.kind](entry));
     else if (entry.kind === "gamble") notes.push(`It came up: ${entry.label}`);
     else if (entry.kind === "iouDue") notes.push(`IOU due: ${entry.label}`);
     else if (entry.kind === "gateClosed") notes.push("The gate is still closed");

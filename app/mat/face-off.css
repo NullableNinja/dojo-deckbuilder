@@ -75,3 +75,5 @@
   .phone-shell .face-off-fighter img { max-height: 28dvh; }
   .phone-shell .face-off-fighter figcaption { font-size: 16px; }
 }
+/* A ranked fighter of the player's: the title over the name, in the caption's own ink (its paper is light in both themes). */
+.face-off-rank { display: block; margin-bottom: 2px; color: var(--pf-stage-edge); opacity: .8; font: 700 11px/1 var(--pf-mono); letter-spacing: .08em; }
