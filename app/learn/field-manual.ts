@@ -69,7 +69,7 @@ const earn = packsJson.earnRules as unknown as {
   jobBoard: { fees: Record<string, Grants> };
   weeklyBoss: { milestones: Grants[] };
 };
-const track = packsJson.levelTrack as unknown as { levels: { level: number }[]; diplomas: { name: string; fromLevel: number }[] };
+const track = packsJson.levelTrack as unknown as { levels: { level: number; rewards: { kind: string; mode?: string }[] }[]; diplomas: { name: string; fromLevel: number }[] };
 const percent = (share: number) => `${Math.round(share * 100)}%`;
 const times = (multiplier: number) => String(Math.round(multiplier * 100) / 100);
 const fees = Object.values(earn.jobBoard.fees).map((fee) => fee.merit ?? 0);
@@ -95,6 +95,7 @@ export const FACTS: Readonly<Record<string, string>> = {
   firstWinStubs: String(firstWin["ticket-stub"] ?? 0),
   stubsPerTicket: String(earn.currencies.find((currency) => currency.id === "ticket-stub")?.exchangeRate ?? 0),
   levelCount: String(Math.max(...track.levels.map((level) => level.level))),
+  forgeOpens: String(track.levels.find((level) => level.rewards.some((reward) => reward.kind === "unlock-mode" && reward.mode === "forge"))?.level ?? ""),
   diplomaLadder: track.diplomas.map((diploma, index) => `${diploma.name.replace(/ Diploma$/, "")} from ${index ? "" : "level "}${diploma.fromLevel}`).join(", "),
   handShare: percent(earn.clearance.weights.hand),
   watchedShare: percent(earn.clearance.weights.watched),
@@ -114,6 +115,9 @@ export const FACTS: Readonly<Record<string, string>> = {
   tempoMax: `+${tempoMax}`,
   tempoMaxLead: String(tempoMaxLead),
 };
+
+/** An entry's meaning as its paragraphs: a blank line in content/field-manual.json starts a new one. */
+export const paragraphsOf = (meaning: string) => meaning.split(/\n\n+/);
 
 /** Fills the {{fact}} tokens; an unknown fact is left visible, so a test (and a reader) catches it. */
 export const fillFacts = (text: string) => text.replace(/\{\{(\w+)\}\}/g, (token, name: string) => FACTS[name] ?? token);
@@ -136,7 +140,7 @@ export function levelCountRows(): { when: string; counts: string }[] {
     { when: "Played by hand", counts: FACTS.handShare },
     { when: "Auto you watch", counts: FACTS.watchedShare },
     { when: "Earned without you", counts: FACTS.withoutYouShare },
-    { when: "The Timesheet", counts: `A room a day: ${FACTS.timesheetLadder} Merit for the Ladder's Auto, ${FACTS.timesheetSkipped} for Auto turns you skip; a Ladder reel you watch is free` },
+    { when: "The Timesheet", counts: `A room a day: ${FACTS.timesheetLadder} Merit for the Ladder's Auto, ${FACTS.timesheetSkipped} for Auto turns you skip, ${FACTS.timesheetOffline} for sparring reports, ${FACTS.timesheetCoaching} for Quarterly Review coaching; a Ladder reel you watch is free` },
   ];
 }
 

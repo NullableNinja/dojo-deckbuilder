@@ -61,6 +61,6 @@ test("the card's level block is the bar, \"265 / 450 Merit to Level 3\" and the 
   assert.match(simple, /Next reward/);
   const manual = JSON.parse(readFileSync(new URL("../../content/field-manual.json", import.meta.url), "utf8"));
   const merit = JSON.stringify(manual).match(/"id":"merit","term":"Merit"[^}]*"meaning":"([^"]+)"/)[1];
-  assert.match(merit, /filed as Merit only/);
+  assert.match(merit, /The rest is Merit only/);
   assert.match(merit, /All your Merit fills Petty Cash/, "Merit only is still yours: every Merit fills Petty Cash (wallet.mjs), Merit only just does not move the level");
 });

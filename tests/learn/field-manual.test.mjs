@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { FACTS, fillFacts, manualEntry, MANUAL_ENTRIES, MANUAL_TABS, MODE_JOBS, matchPayRows, searchManual, tabEntries, tabTopics } from "../../app/learn/field-manual.ts";
+import { FACTS, fillFacts, manualEntry, MANUAL_ENTRIES, MANUAL_TABS, MODE_JOBS, matchPayRows, paragraphsOf, searchManual, tabEntries, tabTopics } from "../../app/learn/field-manual.ts";
 import { parseRoute, serializeRoute } from "../../app/shell/routing.ts";
 import { PLACES } from "../../app/shell/site-navigation.ts";
 import { phoneMatFiles, tableMatFiles } from "../helpers/mat-source.mjs";
@@ -51,8 +51,8 @@ test("every glossary term is filed under one of the Terms tab's five topics", ()
   assert.deepEqual(tabTopics("terms").map((group) => group.topic), topics);
 });
 
-test("the Manual's 26 own entries are published: no entry carries a draft flag", () => {
-  assert.equal(manual.entries.length, 26);
+test("the Manual's 27 own entries are published: no entry carries a draft flag", () => {
+  assert.equal(manual.entries.length, 27);
   for (const entry of manual.entries) {
     assert.ok(!("draft" in entry), `${entry.id} is published`);
     for (const id of entry.related ?? []) assert.ok(manualEntry(id), `${entry.id} relates to ${id}, an entry`);
@@ -106,7 +106,9 @@ test("one word, one meaning: Tempo is the go-first bonus (and a table rule); the
   assert.doesNotMatch(manualEntry("tempo").meaning + manualEntry("tempo-advantage").meaning, /\binitiative\b/i, "the go-first rule never borrows the Auto style's name");
   const authored = manual.entries.find((entry) => entry.id === "tempo");
   assert.doesNotMatch(authored.meaning + authored.gist, /\d/, "Tempo's numbers are facts from the rules data, never typed");
-  assert.ok(manualEntry("tempo").meaning.includes(`${FACTS.tempoMax} when you are ${FACTS.tempoMaxLead} or more Speed ahead`));
+  assert.ok(manualEntry("tempo").meaning.includes(`${FACTS.tempoMax} instead when you are ${FACTS.tempoMaxLead} or more Speed ahead of them`));
+  // Tempo is pairwise (engine/tempo.mjs): the slip a term shows says so as plainly as the meaning does.
+  assert.match(manualEntry("tempo").gist, /^Going before an opponent adds .+ against them/);
   assert.deepEqual(manualEntry("tempo").related.sort(), ["current-speed", "tempo-advantage"]);
 });
 
@@ -223,15 +225,17 @@ test("the game is Dojo Deckbuilder: the Manual never names it Paper-Fu", () => {
   assert.doesNotMatch(page.replace(/saveKey\("paper-fu[^"]*"\)/g, ""), /Paper-Fu/, "the page's own words");
 });
 
-// The lead's batch check (Dec 18): plain English (short sentences), every Manual entry an entry names is linked under
-// "See also", and nothing names a retired thing (Starter Kits and Field Commendations were retired; H.I.Y.A.H. is a round).
-test("plain English: short sentences, the entries they name are linked, nothing retired is named", () => {
+// The lead's batch check (Dec 18): plain English (short sentences in short paragraphs), every Manual entry an entry
+// names is linked under "See also", whatever its case, and nothing names a retired thing (Starter Kits and Field
+// Commendations were retired; H.I.Y.A.H. is a round).
+test("plain English: short sentences and paragraphs, the entries they name are linked, nothing retired is named", () => {
   const own = manual.entries.map((entry) => entry.term).sort((a, b) => b.length - a.length);
   for (const entry of manual.entries) {
+    for (const paragraph of paragraphsOf(entry.meaning)) assert.ok(paragraph.split(/\s+/).length <= 60, `${entry.id}: a paragraph of ${paragraph.split(/\s+/).length} words: ${paragraph}`);
     for (const sentence of entry.meaning.split(/(?<=[.!?])\s+/)) assert.ok(sentence.split(/\s+/).length <= 22, `${entry.id}: a sentence of ${sentence.split(/\s+/).length} words: ${sentence}`);
     let text = `${entry.gist} ${entry.meaning}`;
     for (const term of own) {
-      const pattern = new RegExp(`(^|[^\\w-])${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-]| Sheet)`, "g");
+      const pattern = new RegExp(`(^|[^\\w-])${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-]| Sheet)`, "gi");
       const id = manual.entries.find((other) => other.term === term).id;
       if (id !== entry.id && pattern.test(text)) assert.ok((entry.related ?? []).includes(id), `${entry.id} names ${term}, so it links ${id}`);
       text = text.replace(pattern, "$1·");

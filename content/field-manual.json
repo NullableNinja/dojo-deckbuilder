@@ -188,7 +188,7 @@
       "tab": "terms",
       "topic": "Rounds, Belts and bosses",
       "gist": "The five phases of every round",
-      "meaning": "Every round runs five phases, in order: Honor, Initiate, Yell, Ascend, Hide. Honor happens once, for everyone at the table. Then each player takes a turn of the other four.",
+      "meaning": "Every round runs five phases, in order: Honor, Initiate, Yell, Ascend, Hide. Honor happens once, for everyone at the table. Then each player takes a turn: Initiate, Yell, Ascend, Hide.",
       "alias": [
         "HIYAH",
         "Honor",
@@ -209,7 +209,7 @@
       "tab": "terms",
       "topic": "Rounds, Belts and bosses",
       "gist": "The shared place the fight happens in",
-      "meaning": "The shared place the fight happens in. Its On Reveal text happens once, when it comes up. Its Ongoing text lasts until a Scene Change replaces it.",
+      "meaning": "The shared place the fight happens in. A new Location comes up every round. Its On Reveal text happens once, when it comes up. Its Ongoing text lasts while it stays in play. A Scene Change can replace it sooner.",
       "alias": [
         "locations"
       ],
@@ -244,11 +244,9 @@
       "term": "Tempo",
       "tab": "terms",
       "topic": "Fighting",
-      "gist": "Whoever goes first holds it: {{tempoBase}}, or {{tempoMax}} at a Speed lead of {{tempoMaxLead}}",
-      "meaning": "Tempo is the bonus for going first. At Honor, faster fighters go first. Going before an opponent gives you Tempo against them for the round. It adds {{tempoBase}} once, to one Attack or one Defense, or {{tempoMax}} when you are {{tempoMaxLead}} or more Speed ahead. On a Speed tie, the first seat swaps each round. A Boss never holds Tempo. Tempo is also a table rule that can be turned off. When the Bulletin says Tempo is suspended, the faster fighter still goes first, but nobody gets the bonus.",
+      "gist": "Going before an opponent adds {{tempoBase}} against them, or {{tempoMax}} at a Speed lead of {{tempoMaxLead}}",
+      "meaning": "Tempo is the bonus for going before an opponent. At Honor, faster fighters go first. Going before an opponent gives you Tempo against them for the round. It adds {{tempoBase}} once, to one Attack or one Defense. It adds {{tempoMax}} instead when you are {{tempoMaxLead}} or more Speed ahead of them.\n\nOn a Speed tie, the first seat swaps each round. A Boss never holds Tempo. Tempo is also a table rule that can be turned off. When the Bulletin says Tempo is suspended, the faster fighter still goes first, but nobody gets the bonus.",
       "alias": [
-        "tempo field setting",
-        "field setting",
         "speed bonus",
         "goes first",
         "going first",
@@ -267,8 +265,8 @@
       "term": "Merit",
       "tab": "rewards",
       "topic": "Earning",
-      "gist": "Career points from every finished match",
-      "meaning": "Career experience. Every finished match pays it: a win {{winMerit}}, a loss {{lossMerit}}. Your first win of the day pays {{firstWinMerit}} more. A match pays once {{minimumRounds}} rounds are complete. Merit raises your Clearance Level. It is not the XP you earn inside a match. Turns you play yourself count most. Merit earned without you counts for less toward your level. That is Auto play you did not watch, sparring reports and the Paid Time Off bonus. The rest is filed as Merit only. All your Merit fills Petty Cash.",
+      "gist": "Career points from almost every finished match",
+      "meaning": "Career experience, paid by almost every finished match: a win {{winMerit}}, a loss {{lossMerit}}. Your first win of the day pays {{firstWinMerit}} more. A match pays once {{minimumRounds}} rounds are complete.\n\nMerit raises your Clearance Level. Turns you play yourself, or watch at normal speed, count in full toward your level. Merit earned without you counts up to about {{withoutYouShare}}. The rest is Merit only. All your Merit fills Petty Cash. It is not the XP you earn inside a match.",
       "alias": [
         "XP",
         "career points",
@@ -283,8 +281,9 @@
       ],
       "related": [
         "clearance-level",
-        "xp",
-        "merit-only"
+        "merit-only",
+        "petty-cash",
+        "xp"
       ]
     },
     {
@@ -293,7 +292,7 @@
       "tab": "rewards",
       "topic": "Earning",
       "gist": "Your career rank, from the first level to {{levelCount}}",
-      "meaning": "Your career rank, from the first level to {{levelCount}}. Merit raises it. Each level pays something: a booster series, a Booster Ticket, a fighter, a mode or a Diploma. Merit you earn playing yourself counts in full. Auto turns you watch at normal speed count {{watchedShare}}. Merit earned without you counts up to {{withoutYouShare}}.",
+      "meaning": "Your career rank, from the first level to {{levelCount}}. Merit raises it. Each level pays something: Booster Tickets, Foil Sheets, fighters, modes, Wardrobe items, booster series, Gold Stars, Forge slots, bosses or titles.\n\nTurns you play yourself, or watch at normal speed, count in full toward your level. Merit earned without you counts up to about {{withoutYouShare}}. The rest is Merit only.",
       "alias": [
         "level",
         "CL",
@@ -307,8 +306,13 @@
       ],
       "related": [
         "merit",
-        "diploma",
-        "booster-ticket"
+        "merit-only",
+        "booster-ticket",
+        "foil-sheet",
+        "gold-star",
+        "wardrobe",
+        "series",
+        "diploma"
       ]
     },
     {
@@ -317,7 +321,7 @@
       "tab": "rewards",
       "topic": "Earning",
       "gist": "Merit that is yours to keep but does not raise your level",
-      "meaning": "Every Merit a match pays is yours. Playing yourself counts in full toward your Clearance Level. Auto turns you watched at normal speed count {{watchedShare}}. Play without you counts up to {{withoutYouShare}}. The rest is filed as Merit only. It fills Petty Cash like all your Merit. It just does not move your level.",
+      "meaning": "Merit that is yours to keep but does not raise your Clearance Level. It still fills Petty Cash, like all your Merit.\n\nTurns you play yourself, or watch at normal speed, count in full toward your level. Merit earned without you counts up to about {{withoutYouShare}}. The rest is filed as Merit only.\n\nWithout you means Auto turns you skip, and the Ladder's auto battle when you skip its reel. It also means auto-continue, Quarterly Review coaching, sparring reports and the Paid Time Off bonus. Sparring reports are bouts your fighter plays while you are away. Paid Time Off is extra pay that time away banks.",
       "alias": [
         "merit only",
         "toward your level",
@@ -330,7 +334,30 @@
       "related": [
         "merit",
         "clearance-level",
-        "auto-battle"
+        "petty-cash",
+        "auto-battle",
+        "timesheet"
+      ]
+    },
+    {
+      "id": "petty-cash",
+      "term": "Petty Cash",
+      "tab": "rewards",
+      "topic": "Earning",
+      "gist": "Spending money that your Merit fills",
+      "meaning": "Your spending money. Every Merit you earn adds Petty Cash, Merit only included. Spend it in the Supply Cabinet, at fixed prices. Spending it never lowers your Clearance Level.\n\nInside a Corporate Ladder run, Petty Cash is the run's own money. It stays in that run and is never Merit.",
+      "alias": [
+        "cash",
+        "supply cabinet",
+        "spending money"
+      ],
+      "seen": [
+        "collection"
+      ],
+      "related": [
+        "merit",
+        "merit-only",
+        "clearance-level"
       ]
     },
     {
@@ -339,7 +366,7 @@
       "tab": "rewards",
       "topic": "Earning",
       "gist": "How much unattended play pays each day",
-      "meaning": "Play that happens without you draws on the Timesheet. Each kind has a room a day. The Ladder's auto battle and auto-continue share {{timesheetLadder}} Merit. Auto turns you skip get {{timesheetSkipped}}, and sparring reports {{timesheetOffline}}. Quarterly Review coaching has its own room of {{timesheetCoaching}}. Once a room is full, that kind of play pays no more Merit until tomorrow. A Ladder reel you watch to the end is never charged. Playing yourself and Story Mode are never charged.",
+      "meaning": "Play that happens without you draws on the Timesheet. Each kind has its own room a day. Once a room is full, that kind of play pays no more Merit until tomorrow.\n\nThe Ladder's auto battle and auto-continue share {{timesheetLadder}} Merit. Auto turns you skip get {{timesheetSkipped}}, sparring reports {{timesheetOffline}} and Quarterly Review coaching {{timesheetCoaching}}. A Ladder reel you watch to the end is never charged. Neither is playing yourself, or Story Mode.",
       "alias": [
         "timesheet",
         "daily limit",
@@ -351,6 +378,7 @@
       ],
       "related": [
         "merit",
+        "merit-only",
         "auto-battle"
       ]
     },
@@ -468,7 +496,8 @@
       ],
       "related": [
         "foil",
-        "clearance-level"
+        "clearance-level",
+        "series"
       ]
     },
     {
@@ -477,7 +506,7 @@
       "tab": "rewards",
       "topic": "Forge",
       "gist": "Spend it in the Card Forge",
-      "meaning": "A rare Department stamp. Spend Gold Stars in the Card Forge. Buy the next level of a fighter's Personnel Track, or refine a card you own.",
+      "meaning": "A rare Department stamp. Spend Gold Stars on a fighter's Personnel Track, one level at a time. Buy the levels in the Card Forge or on the fighter's Personnel File. In the Card Forge, they also refine a Market card you own, for good. The Card Forge opens at Clearance Level {{forgeOpens}}.",
       "alias": [
         "gold stars",
         "stars"
@@ -488,7 +517,8 @@
       ],
       "related": [
         "fighter-upgrade",
-        "forge-five"
+        "forge-five",
+        "clearance-level"
       ]
     },
     {
@@ -497,18 +527,19 @@
       "tab": "rewards",
       "topic": "Forge",
       "gist": "A fighter's next level, bought with Gold Stars",
-      "meaning": "Each fighter has a Personnel Track of upgrade levels. You buy them one at a time with Gold Stars, and some levels need a Seal. They count only in your own matches against the computer. You can switch them off at setup.",
+      "meaning": "Each fighter has a Personnel Track of upgrade levels. You buy them one at a time with Gold Stars, and some levels need a Seal. They play in the same matches as the Forge Five. The Card Forge's Which matches? note lists them. You can switch them off at setup.",
       "alias": [
-        "field commendation",
         "upgrade",
-        "commendation"
+        "upgrades",
+        "personnel track"
       ],
       "seen": [
         "forge"
       ],
       "related": [
         "gold-star",
-        "seals"
+        "seals",
+        "forge-five"
       ]
     },
     {
@@ -517,7 +548,7 @@
       "tab": "rewards",
       "topic": "Forge",
       "gist": "Your starred forged cards, in the Market",
-      "meaning": "The cards you star in your Card Forge binder. They join the Market in your own matches against the computer. Only your open slots play: you start with one, and Clearance Levels open more.",
+      "meaning": "The cards you star in your Card Forge binder. They join the Market in your own matches, like Quick Duel, the Corporate Ladder and Job Board contracts. Shared tables, like the Daily Bout and friend duels, never deal them. The Card Forge's Which matches? note has the full list.\n\nOnly your open slots play: the first opens with the Card Forge, and Clearance Levels open more.",
       "alias": [
         "forged cards",
         "binder"
@@ -528,7 +559,9 @@
       ],
       "related": [
         "gold-star",
-        "market"
+        "market",
+        "clearance-level",
+        "fighter-upgrade"
       ]
     },
     {
@@ -550,7 +583,8 @@
       ],
       "related": [
         "clearance-level",
-        "kata"
+        "mode-kata",
+        "series"
       ]
     },
     {
@@ -650,7 +684,7 @@
       "tab": "mat",
       "topic": "Auto battle",
       "gist": "The bot plays your fighter",
-      "meaning": "Hand your seat to Auto for some turns or the whole match, in a style you pick. Every Merit line pays between {{allAutoShare}} (all Auto) and in full (all yours). Tickets and stubs need at least {{ticketsNeedSelf}} of the turns played yourself. The Corporate Ladder's one-tap auto battle is quick, so it pays {{ladderAutoShare}} of the Merit. Watch its reel to the end at normal speed, and all of it counts toward your level. Skip it, and it draws on the Timesheet.",
+      "meaning": "Hand your seat to Auto for some turns or the whole match, in a style you pick. With Auto you watch, every Merit line pays between {{allAutoShare}} (all Auto) and in full (all yours).\n\nAuto turns you skip also lose their part of any effort bonus, and they draw on the Timesheet. Tickets and stubs need at least {{ticketsNeedSelf}} of the turns played yourself.\n\nThe Corporate Ladder's one-tap auto battle is quick, so it pays {{ladderAutoShare}} of the Merit. Watch its reel to the end at normal speed, and all of it counts toward your level. Skip it, and it draws on the Timesheet.",
       "alias": [
         "auto",
         "autoplay",

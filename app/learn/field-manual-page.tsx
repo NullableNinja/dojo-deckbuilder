@@ -9,7 +9,7 @@ import { SUPPORT_URL } from "../platform/support";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TABLE_JUDGE_STEPS } from "../cards/canonical-presentation";
 import { FileSheet, OpenTheFile } from "../ui/file-sheet";
-import { FACTS, isManualTab, levelCountRows, manualEntry, MANUAL_TABS, MODE_JOBS, matchPayRows, searchManual, tabEntries, tabTopics, type ManualEntry, type ManualTab } from "./field-manual";
+import { FACTS, isManualTab, levelCountRows, manualEntry, MANUAL_TABS, MODE_JOBS, matchPayRows, paragraphsOf, searchManual, tabEntries, tabTopics, type ManualEntry, type ManualTab } from "./field-manual";
 import { PageTabs, type PageTab } from "../ui/page-tabs";
 import { usePaperToast } from "../ui/paper-toast-context";
 import { navigate, replaceRoute, serializeRoute } from "../shell/routing";
@@ -162,7 +162,7 @@ function RulingsTab({ onOpen }: Opens) {
       <span><b>{group.topic}</b><small>{group.entries.length} {group.entries.length === 1 ? "ruling" : "rulings"}</small></span><i aria-hidden="true">›</i>
     </button>)}</div>
     <FileSheet open={Boolean(shown)} onClose={() => setTopic(null)} eyebrow="Field Manual · Rulings" title={shown?.topic ?? ""}>
-      {shown?.entries.map((entry) => <details key={entry.id} className="manual-ruling"><summary><b>{entry.term}</b><small>{entry.note}</small></summary><p>{entry.meaning}</p><button type="button" className="text-link" onClick={() => { setTopic(null); onOpen(entry); }}>Open the ruling <span aria-hidden="true">›</span></button></details>)}
+      {shown?.entries.map((entry) => <details key={entry.id} className="manual-ruling"><summary><b>{entry.term}</b><small>{entry.note}</small></summary>{paragraphsOf(entry.meaning).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}<button type="button" className="text-link" onClick={() => { setTopic(null); onOpen(entry); }}>Open the ruling <span aria-hidden="true">›</span></button></details>)}
     </FileSheet>
   </>;
 }
@@ -224,7 +224,7 @@ function EntrySheet({ entry, onOpen, onClose }: Opens & { entry: ManualEntry | n
   return <FileSheet open={Boolean(entry)} onClose={onClose} eyebrow={entry ? `Field Manual · ${tabLabel(entry.tab)} · ${entry.topic}` : ""} title={entry?.term ?? ""}
     foot={<>{modePlace && <button type="button" className="button primary" onClick={() => navigate(placeRoute(modePlace))}>Go to {modePlace.label}</button>}<button type="button" className="button ghost" onClick={() => void copy()}>Copy link</button></>}>
     {entry && <TermScope>
-      <p className="manual-meaning">{entry.meaning}</p>
+      {paragraphsOf(entry.meaning).map((paragraph) => <p key={paragraph} className="manual-meaning">{paragraph}</p>)}
       {entry.source === "mode" && entry.note && <p className="manual-note"><b>Pays</b> {entry.note}</p>}
       {entry.source !== "mode" && entry.note && <p className="manual-note">{entry.note}</p>}
       {entry.source === "house" && <p className="manual-note">A house rule: off unless picked in Play, step 3.</p>}
