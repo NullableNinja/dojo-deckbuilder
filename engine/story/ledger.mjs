@@ -26,6 +26,7 @@ export function receiptLine(receipt) {
  */
 export function arcLedger(pkg, saga, { acts = [], finale = null } = {}) {
   const spine = new Map(sagaSpine(pkg, saga).map((arc) => [arc.id, arc]));
+  // Grants are keyed by canon, not by package (§2.9), so stars stay paid when a new package replaces the demo.
   const paid = (key) => Boolean(saga.grants?.[key]);
   const order = acts.length ? acts : [...new Set([...pkg.arcs.values()].map((arc) => arc.act).filter(Boolean))].map((id) => ({ id, title: null }));
   const arcEntry = (arc) => {
@@ -48,6 +49,7 @@ export function arcLedger(pkg, saga, { acts = [], finale = null } = {}) {
     };
   };
   const arcsByAct = new Map();
+  // `package.json` `saga.arcs` sets the arcs' order (story-package-guide); without it they keep file order.
   for (const id of pkg.meta.saga?.arcs ?? [...pkg.arcs.keys()]) {
     const arc = pkg.arcs.get(id);
     if (arc) arcsByAct.set(arc.act, [...(arcsByAct.get(arc.act) ?? []), arcEntry(arc)]);
@@ -61,6 +63,7 @@ export function arcLedger(pkg, saga, { acts = [], finale = null } = {}) {
   const allChapters = allArcs.flatMap((arc) => arc.chapters);
   return {
     acts: ledgerActs,
+    // The finale fills in as the writers' arcs land (SM2-158), so the Ledger lists it as not yet written.
     finale: finale ? { title: finale.title ?? null, written: false } : null,
     totals: {
       starsPaid: allArcs.reduce((sum, arc) => sum + arc.stars.paid, 0), starsPossible: allArcs.reduce((sum, arc) => sum + arc.stars.possible, 0),
