@@ -59,11 +59,24 @@ export function checkObjective(report, file, chapter, board, tiles, rules) {
   checkReachable(report, file, chapter, board, tiles, rules, kind);
 }
 
-/** A goal that does not count steps cannot be moved by `objective.progress` from the chapter's board, script or events. */
-export function checkProgressSources(report, file, entry) {
+/** The events a chapter can be dealt: its own pool, the act and global pools its mix draws on, every event set, and their chains. */
+function dealtEvents(entry, arc, context) {
+  const mix = { ...context.rules.mix, ...entry.chapter.events?.mix };
+  const act = entry.chapter.events?.act ?? arc?.act;
+  const pools = [`chapter:${entry.chapter.id}`, ...(mix.act > 0 ? [`act:${act}`] : []), ...(mix.global > 0 ? ["global"] : []), ...[...context.pools.keys()].filter((pool) => pool.startsWith("set:"))];
+  const dealt = pools.flatMap((pool) => (context.pools.get(pool) ?? []).map(({ event }) => event));
+  const everyEvent = new Map([...context.pools.values()].flat().map(({ event }) => [event.id, event]));
+  for (let index = 0; index < dealt.length; index += 1) for (const next of dealt[index].next ?? []) if (everyEvent.has(next.event) && !dealt.includes(everyEvent.get(next.event))) dealt.push(everyEvent.get(next.event));
+  return dealt;
+}
+
+/** A goal that does not count steps cannot be moved by `objective.progress` from its board, its script or any event it can be dealt. */
+export function checkProgressSources(report, file, entry, arc, context) {
   const kind = entry.chapter.objective?.kind ?? "collect";
   if (COUNTING_KINDS.includes(kind)) return;
-  if (JSON.stringify([entry.board, entry.script, entry.events]).includes('"objective.progress"')) report.error(file, "objective.kind", `a ${kind} objective does not count steps, so nothing in the chapter may give objective.progress.`);
+  for (const [where, value] of [["board", entry.board], ["script", entry.script], ...dealtEvents(entry, arc, context).map((event) => [`event ${event.id}`, event])]) {
+    if (JSON.stringify(value ?? null).includes('"objective.progress"')) report.error(file, "objective.kind", `a ${kind} objective does not count steps, so nothing it can meet may give objective.progress (${where} does).`);
+  }
 }
 
 /** Whether the goal can be met at all on this board, with the run's numbers. */
@@ -76,7 +89,8 @@ function checkReachable(report, file, chapter, board, tiles, rules, kind) {
   if (kind === "escort" && fewestSteps(exits, objective.pickup, objective.dropoff, marked) === Infinity) report.error(file, "objective.dropoff", "no road from the pickup to the dropoff stays clear of the marked spaces.");
   if (kind === "underRolls") {
     const fewest = lapsForGate({ ...rules.laps, ...chapter.laps }) * Math.ceil(fewestSteps(exits, board.start, board.start) / MOST_STEPS_A_ROLL);
-    if (objective.count < fewest) report.error(file, "objective.count", `the gate needs at least ${fewest} rolls on this board (its laps at ${MOST_STEPS_A_ROLL} steps a roll); ${objective.count} cannot be met.`);
+    // A warning, not an error: nudges, pocket dice and pips bonuses can beat six steps a roll.
+    if (objective.count < fewest) report.warn(file, "objective.count", `the gate takes about ${fewest} rolls on this board (its laps at ${MOST_STEPS_A_ROLL} steps a roll); ${objective.count} may be out of reach.`);
   }
   // A story stop that halts a move is neither landed on nor passed, so it cannot be one of these goals' spaces.
   if (CARRYING.includes(kind) || MARKS_HAZARDS.includes(kind)) {
