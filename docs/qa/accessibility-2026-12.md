@@ -122,3 +122,25 @@ This covers #141, #143, #145, #146, #152, #153, #154, #156, #157, #159, #160, #1
 - **Story (#147, #164):** opening an arc ("Auntie Parry · Open") and then "Open the first case", at 360 and 1440 in both themes: axe clean.
   - Every target is 44px or more, except two 44×44 buttons on the phone case screen that measure a fraction under 44 before rounding. That's a hairline, not a finding.
 - #183 (fighter ranks) and #194 (Pack Counter part B) weren't merged yet; they get the same sweep when they land.
+
+## Sweep 5: #183 (fighter ranks), main b6decd17+
+
+- The probe now also audits Personnel (`#personnel`), a fighter's Personnel track (`#personnel/<fighter>`) and the Forge fighter workshop (`#forge/fighter`), in PR #211.
+- That found an older fault: Personnel folder name tabs were 3.7:1 in dark (manila ink on `--pf-manila-deep`). They now sit on `--pf-manila`: 5.5:1 dark, 7.7:1 light (A11Y-D10).
+- #183's face-off and mat changes are covered by the mat states: clean.
+
+## Sweep 6: #194 (the pack opening)
+
+The pack opening was run from the keyboard at 360 and 1440, in both themes:
+- axe is clean before and after the card flips, and targets are 44px.
+- Focus goes to "Tear open" (a 4px ring on the bag), then to each face-down card in turn.
+- Escape closes it and restores focus to "Open for 1 ticket".
+- Nothing animates under reduced motion.
+
+## Sweep 7: #196, plus a keyboard-only pass of Learn and Collection (main 2e3e7961)
+
+- **axe at 360 and 1440, both themes:** every route. No findings.
+- **Keyboard only, Tab until focus wraps**, on Learn, the Fundamentals, Kata practice, Quick Start, Rules, the Field Manual and every Collection tab (Packs, Supply, Record, Unlocks, Cards, Wardrobe), at 360 and 1440 in both themes. That's 48 page passes, checking for a visible focus change, focus on hidden or off-screen elements, and focus traps.
+  - 44 passes were clean.
+  - The other 4 were the same fault: in Collection → Cards, the binder's uncollected cards showed no focus ring, because the dashed "not collected" outline replaced it. Fixed (A11Y-D15); the re-run is clean.
+- **#162 (the Ladder pre-run and run view):** axe at 360 and 1440 in both themes is clean. A keyboard-only Tab pass of `#ladder` (60–62 stops) shows a visible focus change at every stop, with nothing hidden or off-screen.

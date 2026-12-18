@@ -144,7 +144,7 @@ function CounterHero({ chosen, action, tickets, cash, onAct, steps }: { chosen: 
     </div>
     <div className="pack-counter-bag" data-pager-ignore="" {...swipe}><PaperBag key={chosen.id} name={name} note={packSize ? `${plural(packSize, "card")} you do not own` : "Every card collected"} look={chosen.look} /></div>
     <SeriesStepper {...steps} />
-    <button type="button" className={`button primary pack-counter-open${action.kind === "open" ? " is-one-line" : ""}`} onClick={onAct} disabled={action.kind === "none"} aria-describedby={action.kind === "open" ? "pack-counter-ticket-balance" : undefined}>
+    <button type="button" className={`button primary pack-counter-open pf-pinned-cta${action.kind === "open" ? " is-one-line" : ""}`} onClick={onAct} disabled={action.kind === "none"} aria-describedby={action.kind === "open" ? "pack-counter-ticket-balance" : undefined}>
       <span>{action.label} {action.kind !== "none" && <span aria-hidden="true">→</span>}</span>
       {action.kind !== "open" && <small>{action.note}</small>}
     </button>

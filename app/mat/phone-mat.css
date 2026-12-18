@@ -179,7 +179,10 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-fighter--player { left: 0; }
 .phone-mat .pm-fighter--ai { right: 0; }
 .phone-mat .pm-fighter > button { width: 100%; height: 100%; padding: 0; background: none; border: 0; cursor: pointer; }
-.phone-mat .pm-fighter img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: var(--pf-cutout) drop-shadow(0 6px 0 rgba(0, 0, 0, .28)); will-change: transform; } /* own layer: the outline filter is drawn once, not on every nearby repaint */
+/* No will-change here: a layer's filter is applied each time the compositor draws, so a sprite kept on its own layer
+   redrew its SVG outline and shadow every frame of a bout. Painted with the arena, the outline is drawn once and only
+   redrawn when the arena repaints (docs/perf/battle-baseline-2026-12.md). */
+.phone-mat .pm-fighter img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: var(--pf-cutout) drop-shadow(0 6px 0 rgba(0, 0, 0, .28)); }
 .phone-mat .pm-fighter--ai img { transform: scaleX(-1); }
 /* Framed by the fighter's measured Ready Stance (app/mat/sprite-frame.ts): same standing height and baseline for both. */
 .phone-mat .pm-fighter[data-framed] { container-type: size; }
