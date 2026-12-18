@@ -9,7 +9,8 @@
   }
   .lost-found-tape { position: absolute; top: -2px; left: 22px; width: 64px; height: 16px; background: var(--pf-brass-soft); transform: rotate(-3deg); }
   .lost-found-head { display: grid; gap: 4px; }
-  .lost-found-head .eyebrow { margin: 0; color: var(--pf-brass-text); }
+  /* The panel's own ink: brass text fails 4.5:1 on manila in both themes (a11y probe, PR #126). */
+  .lost-found-head .eyebrow { margin: 0; color: var(--pf-manila-ink); }
   .lost-found-head h3 { margin: 0; font: 400 clamp(22px, 5vw, 30px)/1 var(--pf-display); text-transform: uppercase; overflow-wrap: anywhere; }
   .lost-found-head p, .lost-found-foot { margin: 0; color: var(--pf-manila-ink); }
   .lost-found-foot { font: 700 12px/1.3 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
