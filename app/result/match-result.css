@@ -34,7 +34,8 @@
   .mr-hp dt { font: 700 13px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; color: var(--pf-ink-soft); }
   .mr-hp dd { margin: 0; font: 400 34px/1 var(--pf-display); font-variant-numeric: tabular-nums; color: var(--pf-ink); }
   .mr-hp dd small { font-size: 18px; color: var(--pf-ink-soft); }
-  .mr-hp-bar { position: relative; height: 8px; overflow: hidden; border: 1.5px solid var(--pf-line-strong); background: var(--pf-surface-dim); }
+  /* A dark track, as on the mat's HUD: on paper every health tier fell under 3:1 (Hurt amber 1.9:1 by day). */
+  .mr-hp-bar { position: relative; height: 8px; overflow: hidden; border: 1.5px solid var(--pf-line-strong); background: var(--pf-board-charcoal); }
   /* The HP left in its health tier's colour, as on the mat (app/ui/hp-words.ts). */
   .mr-hp .mr-hp-bar i { position: absolute; inset: 0 auto 0 0; background: var(--pf-health-high); }
   .mr-hp .mr-hp-bar.hp-tier-warning i { background: var(--pf-health-warning); }

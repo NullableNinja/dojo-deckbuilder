@@ -53,6 +53,11 @@
     --pf-brass-soft: #f0dca9;
     --pf-guard: #427283;
     --pf-guard-soft: #d3e3e4;
+    /* A glyph or word on a --pf-guard fill (the Guarded shield): cream by day, ink at night, where the guard is pale. */
+    --pf-on-guard: #fffaf0;
+    /* Burning on the HP bar (flame tips, spark glow). Its own value, never an alias of the action colour, which the
+       accent setting re-colours (teal under Guard): a status reads the same whatever the accent. */
+    --pf-status-fire: #bf4630;
     --pf-violet: #685582;
     --pf-danger: #b83c39;
     /* Text placed on always-ink surfaces (header, footer, ink cards, stamps). Never a fill. */
@@ -162,6 +167,7 @@
     --pf-blue: #cfd3d8; --pf-blue-deep: #15171a; --pf-action: #f3866c; --pf-on-action: #1b1310; --pf-action-text: var(--pf-action); --pf-action-deep: #b84535; --pf-brass: #e3b457; --pf-brass-soft: #5a4522; --pf-guard: #8fc6c4; --pf-guard-soft: #1e4046; --pf-violet: #c9adde; --pf-danger: #f0786d;
     --pf-brass-on-ink: #ecd59c; --pf-brass-text: #e8bd62; --pf-focus: var(--pf-brass); --pf-on-blue: #16181b; --pf-blue-fill: #2b5580; --pf-on-blue-fill: #fffaf0; --pf-scrim: rgba(8, 9, 11, .8);
     --pf-ink-panel: #2d3239;
+    --pf-on-guard: #16181b; --pf-status-fire: #f3866c;
     --pf-auto-tape: #3b5674; --pf-auto-tape-ink: #f3f1ec; --pf-auto-tape-edge: var(--pf-brass-on-ink);
     --pf-tour-scrim: rgba(6, 7, 9, .68); --pf-tour-ring: var(--pf-brass); --pf-tour-ring-shadow: rgba(0, 0, 0, .7);
     --pf-auto-hand-filter: saturate(.4) brightness(.66);

@@ -204,7 +204,6 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
   const [announce, setAnnounce] = useState("");
   useEffect(() => { const timer = window.setTimeout(() => setAnnounce(live), 250); return () => window.clearTimeout(timer); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const hpPct = me.maxHp ? Math.max(0, Math.min(100, (me.hp / me.maxHp) * 100)) : 0;
   const themArt = characterArt(them.character as unknown as CharacterCardData);
   return <TopLayer rank={LAYER.page}>
     <div className={`mr${still ? " is-still" : ""}`}>
@@ -232,11 +231,7 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
                 <Stamp stamp={view.stamp} />
               </div>
               <div className="mr-facts">
-                <dl className="mr-hp">
-                  <dt>{won ? "Your HP left" : "Your HP"}</dt>
-                  <dd>{Math.max(0, me.hp)}<small> / {me.maxHp}</small></dd>
-                  <dd className={`mr-hp-bar hp-tier-${healthTier(Math.max(0, me.hp), me.maxHp)}`} aria-hidden="true"><i style={{ width: `${hpPct}%` }} /></dd>
-                </dl>
+                <ResultHp hp={me.hp} maxHp={me.maxHp} won={won} />
                 <p className="mr-vs">
                   {themArt ? <img src={themArt} alt="" /> : <i className="mr-vs-blank" aria-hidden="true" />}
                   <span>vs <b>{them.character.name}</b>{won ? `Down in round ${game.round}` : `Left on ${Math.max(0, them.hp)} HP`}</span>
@@ -298,6 +293,17 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
 }
 
 /** The Instant Replay page, with a way back to this result (app/result/result-return.ts). */
+/** The HP the player ends on: the number, and a bar in its health tier's colour (app/ui/hp-words.ts). */
+function ResultHp({ hp, maxHp, won }: { hp: number; maxHp: number; won: boolean }) {
+  const left = Math.max(0, hp);
+  const percent = maxHp ? Math.min(100, (left / maxHp) * 100) : 0;
+  return <dl className="mr-hp">
+    <dt>{won ? "Your HP left" : "Your HP"}</dt>
+    <dd>{left}<small> / {maxHp}</small></dd>
+    <dd className={`mr-hp-bar hp-tier-${healthTier(left, maxHp)}`} aria-hidden="true"><i style={{ width: `${percent}%` }} /></dd>
+  </dl>;
+}
+
 function watchOnReplayPage(code: string, saved: SavedSession, move = 0) {
   keepResultFor(code, saved, move);
   navigate({ page: "replay", code });

@@ -249,7 +249,6 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
 .forge-dock-buttons .button { min-height: 54px; font: 400 20px/1 var(--pf-display); letter-spacing: .03em; text-transform: uppercase; }
 .forge-dock-main { gap: 10px; }
 .forge-dock-main small { font: 800 11px/1 var(--pf-mono); letter-spacing: .1em; opacity: .85; }
-.forge-dock-main[aria-disabled="true"] { opacity: .6; box-shadow: none; cursor: not-allowed; }
 .forge-dock-why { margin: 0; color: var(--pf-action-text); font-size: 13px; font-weight: 700; }
 
 /* The big card sheet: tap a part of the card, or a button under it. */
