@@ -12,6 +12,7 @@ import { recordContractLoss, settleContract, unsettled, type BoutRecord, type Se
 import { careerStore, type MatchReceipt, type Payroll } from "../career/career.ts";
 type TurnControl = NonNullable<MatchReceipt["control"]>;
 import packsJson from "../../content/packs.json" with { type: "json" };
+import { reportAudit } from "../platform/internal-audit.ts";
 
 /** What a kind's filer reads of a finished match. */
 export type FinishedEvent = {
@@ -47,6 +48,16 @@ export function fileLadderBout({ id, won, hpAfter, opponentHpAfter, opponentId, 
 /** A Case File's attempt: closed on a win, its best stage kept either way. */
 const fileCaseBout = ({ id, won, stagesCleared }: FinishedEvent): CaseFiling => fileCaseResult(id, won, stagesCleared);
 
+const dayNumber = (day: string) => Date.parse(`${day}T00:00:00Z`) / 86_400_000;
+/**
+ * Whether a contract bout's launch named a day the board never dealt it on: not today, and not yesterday (a bout begun
+ * before midnight and finished after is honest). Only reported; the pay already uses the board's own day.
+ */
+export const contractDayForged = (launched: string, today: string) => {
+  const gap = dayNumber(today) - dayNumber(launched);
+  return !(gap === 0 || gap === 1);
+};
+
 /**
  * A Job Board contract: on a win, the completion, the fee (once per contract per day, at the bout's own Auto share and
  * Clearance weights), its bonus clause, judged over the bout's log, and any punch card it fills. A loss unlocks retry support.
@@ -57,6 +68,7 @@ function fileContractBout({ id, resultId, won, fighterId, control, record, fough
   // The day is the board's own (the local, monotonic day: app/today/local-day.ts), never the one the launch carried:
   // a launch can name its contract, not the day it is paid or retried on.
   const day = boardDay();
+  if (contractDayForged(parsed.day, day)) reportAudit("audit-contract-calendar");
   if (won) return settleContract(day, parsed.contract, [fighterId], { control, record, byHand: foughtYourself });
   // An old in-progress bout uses the same key as the loss recovered from its legacy log entry.
   const losses = recordContractLoss(day, parsed.contract, id.endsWith("/bout") ? resultId ?? id : id);

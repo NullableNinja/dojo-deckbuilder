@@ -12,6 +12,7 @@ import type { PaidTimeOffStatus, Payroll, SparringSheetFiling, TimesheetStatus }
 
 import { saveKey } from "../platform/save-manifest.ts";
 import { defineRecord } from "../platform/save-record.ts";
+import { reportAudit } from "../platform/internal-audit.ts";
 /** `mode`: the mode sparring belongs to (content/modes.json); reports accrue and play only while it is open (mode unlocks). */
 export const AWAY_RULES = awayJson as { hoursPerReport: number; maxReports: number; difficulty: string; mode?: string };
 { const errors = validateAwayRules(AWAY_RULES); if (errors.length) throw new Error(errors.join("; ")); }
@@ -83,7 +84,9 @@ export function accrueNow(deps: AwayDeps) {
   const ptoHours = ptoRules && ptoRules.perHour > 0 ? Math.ceil(ptoRules.cap / ptoRules.perHour) : 0;
   const stored = readAwayRecord(deps.storage);
   const floor = deps.floor?.() ?? null;
-  const before = floor !== null && stored.clock !== null && stored.clock < floor ? { ...stored, clock: floor, spare: 0 } : stored;
+  const raised = floor !== null && stored.clock !== null && stored.clock < floor;
+  if (raised) reportAudit("audit-away-clock");
+  const before = raised ? { ...stored, clock: floor, spare: 0 } : stored;
   const accrued = accrueAway(before, AWAY_RULES, deps.now(), { ptoHours });
   // A player whose sparring mode is still sealed banks Paid Time Off but no reports: the clock moves on, nothing waits.
   const open = sparringOpen(deps);

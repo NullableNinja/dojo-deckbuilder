@@ -9,6 +9,7 @@ import type { SavedSession } from "../mat/engine-session.ts";
 import { stripInvisible } from "../platform/screen-name.ts";
 import { tableWithMemo } from "../../engine/table-rules/memo.mjs";
 import { cleanMemo, type HouseMemo } from "./office-memos/memo-store.ts";
+import { reportAudit } from "../platform/internal-audit.ts";
 
 export const INVITE_PREFIX = "PFI1";
 export const POSTCARD_PREFIX = "PFP1";
@@ -121,5 +122,9 @@ export async function decodePostcard(code: string): Promise<Postcard | null> {
 export async function decodePostcardOutcome(code: string): Promise<Postcard | "retired" | null> {
   const decoded = await decodeMatchOutcome<{ m?: unknown; t?: unknown }>(POSTCARD_PREFIX, code);
   if (decoded === "retired") return decoded;
-  return decoded ? validPostcard(decoded.saved, decoded.extra) : null;
+  if (!decoded) return null;
+  // A postcard that opens but does not hold a legal match from its game was edited by hand: refused, and reported.
+  const postcard = validPostcard(decoded.saved, decoded.extra);
+  if (!postcard) reportAudit("audit-postcard-forgery");
+  return postcard;
 }

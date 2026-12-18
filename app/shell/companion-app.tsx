@@ -72,6 +72,7 @@ import { prefetchMatchTables } from "../result/match-tables";
 import { softFailure } from "../platform/soft-failure.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
+import { onAudit } from "../platform/internal-audit.ts";
 // An automatic notice can wait for the next visit if its files are unavailable. Views the player opens still use
 // lazyWithRetry and offer recovery when their files cannot be loaded.
 function lazyOptional<Props>(label: string, load: () => Promise<ComponentType<Props>>) {
@@ -477,6 +478,10 @@ export default function CompanionApp() {
     // card-style.ts carries the face rules and the stamp ladder: read the one-time notice once the page is up.
     void import("../cards/card-style").then(({ takeCaseFileNotice }) => { if (takeCaseFileNotice()) pushToast({ kind: "note", cosmetic: true, eyebrow: "Card faces", title: "New card faces", message: "Prefer the old look? Settings → Card style → Case File.", action: { label: "Settings", onAct: () => navigate({ page: "settings" }) }, duration: 9000 }); }).catch((error) => softFailure("card-style-notice-load", error));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Internal Audit (app/platform/internal-audit.ts): a guard's report becomes its notice; the copy loads only then.
+  useEffect(() => onAudit((rule) => {
+    void import("../platform/audit-notice.ts").then(({ auditToast }) => { const toast = auditToast(rule); if (toast) pushToast(toast); }).catch((error) => softFailure("audit-notice-load", error));
+  }), [pushToast]);
   useEffect(() => {
     const handlePaperFuToast = (event: Event) => {
       const detail = (event as CustomEvent<PaperFuToastDetail>).detail;

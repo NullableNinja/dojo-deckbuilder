@@ -6,6 +6,7 @@ const DAY_MS = 86_400_000;
 
 // The pure filed-day rules live with the career, which keeps the latest day (app/career/filed-day.ts).
 import { calendarDay, dayStart, filedDate, laterDay } from "../career/career.ts";
+import { reportAudit } from "../platform/internal-audit.ts";
 
 export { dayStart, filedDate, laterDay };
 
@@ -21,7 +22,9 @@ export const dayFloor = () => laterDay(sessionFloor, floorSource());
 
 /** Today as the daily gates read it: the clock, never earlier than the latest day filed. Remembered for this visit. */
 export function filedToday(): Date {
-  const date = filedDate(new Date(), dayFloor());
+  const now = new Date(), floor = dayFloor();
+  if (floor && now.getTime() < dayStart(floor)) reportAudit("audit-clock-rollback");
+  const date = filedDate(now, floor);
   sessionFloor = laterDay(sessionFloor, calendarDay(date));
   return date;
 }

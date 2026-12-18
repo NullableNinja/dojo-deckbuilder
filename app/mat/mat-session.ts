@@ -5,7 +5,8 @@ import { EngineSession, newSeed, type SavedSession, type SessionMode, type Sessi
 import { handToAuto, readAutoStyle } from "./auto-battle-controls.ts";
 import type { AutoLaunch } from "../play/launch-queue.ts";
 import type { FriendMeta } from "../play/friend-duel.ts";
-import { launchRefusal } from "../play/launch-guard.ts";
+import { auditRuleForLaunch, launchRefusal } from "../play/launch-guard.ts";
+import { reportAudit } from "../platform/internal-audit.ts";
 
 /** A launch can fix the seed, table and difficulty (the Daily Bout, puzzles, Case Files); otherwise the player's settings apply. */
 export type MatLaunch = {
@@ -51,7 +52,10 @@ export function newMatSession(start: MatLaunch, defaults: MatDefaults, storage?:
  */
 export function checkedLaunch(start: MatLaunch): MatLaunch {
   if (!start.event || start.seed === undefined) return start;
-  if (launchRefusal({ seed: start.seed, event: start.event as { kind: string; id?: string; day?: number } }) === null) return start;
+  const refusal = launchRefusal({ seed: start.seed, event: start.event as { kind: string; id?: string; day?: number } });
+  if (refusal === null) return start;
+  const audit = auditRuleForLaunch(refusal);
+  if (audit) reportAudit(audit);
   const { event: _refused, seed: _chosen, position: _position, ...ordinary } = start;
   return ordinary;
 }

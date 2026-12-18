@@ -19,6 +19,7 @@ import {
   signedOn, signsAtFullPay, HIRING_ROUND_RULE, TEMP_CONTRACT_EVENT_KIND, tempBoutSetup, tempPayRule, withContract, withSigned,
   type TempContract, type TempContractSave, type TempData,
 } from "../../../engine/ladder/temp-contract.mjs";
+import { reportAudit } from "../../platform/internal-audit.ts";
 
 export * from "../../../engine/ladder/temp-contract.mjs";
 export { TEMP_CONTRACT_KEY } from "./temp-contract-record.ts";
@@ -66,6 +67,9 @@ export function payHire(contract: TempContract, at: number): Payroll {
   // The daily full-pay cap counts the career's filed hires today, not the contract record's own flag or counts.
   const receipts = careerStore.get().state?.receipts ?? [];
   const fullPaidToday = fullPaidContractsToday(receipts, contract.id, localDay(), (time: string | null) => (time ? localDay(new Date(time)) : null));
+  // The record said full pay where the filed hires say the day's full-pay places are gone: the receipts decide.
+  const cap = TEMP_PAY.fullPayContractsPerDay;
+  if (contract.fullPay && cap > 0 && fullPaidToday >= cap) reportAudit("audit-hiring-tally");
   return careerStore.fileIdeaPay(HIRING_ROUND_RULE, hireReceiptId(contract, at), { fullPaidToday });
 }
 
@@ -85,7 +89,7 @@ export function fileFinishedBout(store: Store = saveStorage): TempContractSave {
   // A win counts (and the hire pays) only when the career filed the bout as won, its receipt under the match the note
   // names: a restarted bout's reshuffled seed included. An unverified win leaves the contract where it is.
   const verified = !won || boutWinFiled(bout, { mode: "quick-duel", seed: setup.seed, fighters: [setup.fighterId, setup.opponentId] });
-  if (!verified) return saved;
+  if (!verified) { reportAudit("audit-unfiled-bout"); return saved; }
   const next = fileTempBout(contract, { at, won, opponentId: setup.opponentId });
   if (won) payHire(next, at);
   return writeTempContracts(withContract(saved, next), store);
