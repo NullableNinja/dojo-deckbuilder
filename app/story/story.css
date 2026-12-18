@@ -572,6 +572,9 @@
 .saga-arc-hero { position: relative; display: grid; place-items: center; margin: 0; padding: 8px; background: radial-gradient(ellipse at 50% 75%, var(--pf-stage-glow), var(--pf-stage) 70%); border-radius: var(--pf-radius-small); }
 .saga-arc-hero img, .saga-arc-hero .saga-silhouette { width: 160px; height: 190px; object-fit: contain; object-position: 50% 100%; }
 .saga-arc-hero .saga-receipt-stamp { top: 10px; right: 10px; width: 92px; height: 92px; color: var(--pf-brass-on-ink); font-size: 12px; letter-spacing: .02em; }
+/* An act opened by this arc (engine actsOpened): a brass certification line, the reason to come back for the next act. */
+.saga-act-opened { margin: 0; padding: 10px 12px; color: var(--pf-ink); background: var(--pf-brass-soft); border: 2px dashed var(--pf-brass); border-radius: var(--pf-radius-small); font: 600 14px/1.35 var(--pf-sans); }
+.saga-act-opened b { display: block; color: var(--pf-brass-text); font: 400 20px/1.1 var(--pf-display); }
 .saga-handoff { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px; color: var(--saga-on-ink); background: var(--pf-ink-panel); border-radius: var(--pf-radius-small); }
 .saga-handoff img, .saga-handoff .saga-silhouette { width: 84px; height: 104px; object-fit: contain; object-position: 50% 100%; }
 .saga-handoff > div { display: grid; gap: 3px; }

@@ -15,7 +15,7 @@ import { CareerPackCeremony, usePackOpening } from "./career-pack-opening";
  */
 export function useFirstPack(eligible: boolean, returnFocus: () => HTMLElement | null) {
   const career = useCareer();
-  const offer = eligible ? firstPackOfferFor(career) : null;
+  const offer = eligible ? firstPackOfferFor(career, { oriented: true }) : null;
   const { opened, open, close } = usePackOpening();
   const [filed, setFiled] = useState<number | null>(null);
   // The faces load while the player reads the offer, so a quick tear never shows plain illustrations first.
@@ -41,7 +41,7 @@ export function FirstPackOpener({ returnFocus, onClosed }: { returnFocus: () => 
     if (started.current) return;
     started.current = true;
     loadCollectionFaces().catch((error) => softFailure("first-pack-faces-preload", error));
-    const offer = firstPackOfferFor(career);
+    const offer = firstPackOfferFor(career, { oriented: true });
     if (!offer || !open(offer.seriesId, { grantId: offer.grantId })) onClosed();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return opened ? <CareerPackCeremony opened={opened} onDone={() => { close(); onClosed(); }} returnFocus={returnFocus} /> : null;
