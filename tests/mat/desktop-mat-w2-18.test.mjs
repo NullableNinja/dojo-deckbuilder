@@ -27,11 +27,13 @@ test("the HUD's headline is the fighter; the small line says who plays it, never
 
 test("a Defense or Reaction window raises the hand only when a card in it can answer", () => {
   const table = read("app/mat/match-table.tsx");
-  assert.match(table, /const answerInHand = answering && human\.hand\.some\(handCardEnabled\);/);
-  assert.match(table, /useEffect\(\(\) => setHandOpen\(answerInHand\), \[answerInHand\]\);/);
-  assert.match(table, /setTimeout\(\(\) => setHandOpen\(answerInHand\), 260\)/, "leaving the hand tucks it back to the same rule");
-  assert.doesNotMatch(table, /setHandOpen\(answering\)/);
+  assert.match(table, /const \{ handOpen, setHandOpen, hoverHand \} = useHandRaise\(answering && human\.hand\.some\(handCardEnabled\)\);/);
   assert.match(table, /const handRaised = !over && \(handOpen \|\| Boolean\(selected\)\);/, "a selected card and Show hand still raise it");
+  const hook = read("app/mat/use-hand-raise.ts");
+  assert.match(hook, /useEffect\(\(\) => setHandOpen\(answerInHand\), \[answerInHand\]\);/);
+  assert.match(hook, /setTimeout\(\(\) => setHandOpen\(answerInHand\), TUCK_AFTER_MS\)/, "leaving the hand tucks it back to the same rule");
+  assert.match(hook, /const TUCK_AFTER_MS = 260;/);
+  assert.doesNotMatch(table, /setHandOpen\(answering\)/);
 });
 
 test("the small line: your handle and worn title, the computer's title, a boss, never the fighter twice", async () => {
