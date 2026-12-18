@@ -24,7 +24,7 @@ export function updateDuelSave(expected: string | null, next: string | null, sto
   try {
     if (!storage || storage.getItem(DUEL_SAVE_KEY) !== expected) return false;
     if (next === null) storage.removeItem(DUEL_SAVE_KEY);
-    else { guardUnreadable(storage, DUEL_SAVE_KEY, "a saved match", isMatSave); storage.setItem(DUEL_SAVE_KEY, next); }
+    else { guardUnreadable(storage, DUEL_SAVE_KEY, "match", isMatSave); storage.setItem(DUEL_SAVE_KEY, next); }
     return true;
   } catch { return false; }
 }

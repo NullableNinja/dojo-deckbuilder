@@ -48,7 +48,7 @@ export function writeFieldTest(next: FieldRun | null, base?: FieldRun | null): S
   const run = next ? noteDirectedRepeat(saved.run, next) : null;
   const best = nextBest(saved.best, saved.run, run);
   let committed = false;
-  guardUnreadable(saveStorage, KEY, "your Corporate Ladder record", ladderReadable);
+  guardUnreadable(saveStorage, KEY, "Corporate Ladder record", ladderReadable);
   try { saveStorage.setItem(KEY, JSON.stringify({ run, best })); committed = true; } catch { /* storage blocked: the run lasts this visit */ }
   if (committed && run?.directedStops?.length) fileDirectedLadderPay(run);
   // A won graded run files its Pay Grade on the fighter's Personnel File (every way a run ends saves through here).

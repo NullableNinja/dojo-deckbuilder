@@ -224,12 +224,6 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
     setState(finishIfOver(env, next, state));
   };
 
-  /** A run whose state can't be built any more (its log no longer replays): close it with the "Case reassigned" receipt. */
-  const closeUnreadableRun = () => {
-    const next = commitSaga((stored) => reconcileSaga(env, stored));
-    if (next) setState({ saga: next, finished: null });
-  };
-
   const markBoutOut = (key: string) => {
     if (saveStorage.available && !atRunStep(readSaga(), key)) { void takeStored(); return false; }
     commitSaga((stored) => withBoutOut(stored, "hand", key));
@@ -249,14 +243,13 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
       return;
     }
     const state = runState(env, saga.run);
-    if (!state) { closeUnreadableRun(); return; }
-    launchSagaBout(bout, key, boutContext(env, state, bout), { resumeSaved: how !== "restart", beforeOpen: () => markBoutOut(key) });
+    if (state) launchSagaBout(bout, key, boutContext(env, state, bout), { resumeSaved: how !== "restart", beforeOpen: () => markBoutOut(key) });
   };
 
   /** Take over (SM2-133, SM2-176): the watched bout goes to the mat at the beat on screen, a short haptic marking it. */
   const takeOver = (watched: Watching, save: SavedSession) => {
     const state = saga.run ? runState(env, saga.run) : null;
-    if (!state) { closeUnreadableRun(); return; }
+    if (!state) return;
     takeOverSagaBout(watched.bout, watched.key, boutContext(env, state, watched.bout), save, {
       resumeSaved: !watched.from || !isSameMatSave(watched.from.raw),
       beforeOpen: () => {

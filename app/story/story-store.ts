@@ -89,7 +89,7 @@ export function readSaga(store: SagaStore | null = saveStorage): Saga {
 export function commitSaga(change: (saga: Saga) => Saga, store: SagaStore | null = saveStorage): Saga | null {
   const stored = readSaga(store);
   const next = { ...change(stored), revision: stored.revision + 1 };
-  guardUnreadable(store, SAGA_KEY, "your Story Mode progress", sagaReadable);
+  guardUnreadable(store, SAGA_KEY, "Story Mode save", sagaReadable);
   try { store?.setItem(SAGA_KEY, JSON.stringify(next)); return next; } catch { /* storage blocked or full: the next write tries again */ return null; }
 }
 

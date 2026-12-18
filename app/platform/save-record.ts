@@ -30,7 +30,7 @@ type RecordSpec<T> = {
   serialize?: (value: T) => string;
   /** The stored text as a value before `migrate`/`parse`. `JSON.parse` when omitted. */
   deserialize?: (text: string) => unknown;
-  /** What the record is, in the player's words ("your Pass-and-Play friendly"), for the notice when an unreadable copy is kept aside. */
+  /** What the record is, in the player's words ("Pass-and-Play friendly": "A saved Pass-and-Play friendly couldn't be read"), for the notice when an unreadable copy is kept aside. */
   label?: string;
 };
 
@@ -78,7 +78,7 @@ export function defineRecord<T>(spec: RecordSpec<T>): SaveRecord<T> {
   // Saved progress this build can't read is kept aside before it is written over (app/platform/unreadable-saves.ts).
   const write = (value: T, store: WriteStore | null = saveStorage) => {
     if (!store) return false;
-    if (store.getItem) guardUnreadable(store as Pick<StorageBackend, "getItem" | "setItem">, key, spec.label ?? "some saved progress", (text) => fromText(text) !== null, known);
+    if (store.getItem) guardUnreadable(store as Pick<StorageBackend, "getItem" | "setItem">, key, spec.label ?? "record", (text) => fromText(text) !== null, known);
     const text = serialize(value);
     try { store.setItem(key, text); known = text; return true; } catch { return false; /* storage blocked or full */ }
   };

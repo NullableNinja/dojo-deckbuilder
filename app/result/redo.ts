@@ -77,7 +77,7 @@ function readLog(storage: Store | null): RedoEntry[] {
 
 function writeLog(storage: Store | null, entries: RedoEntry[]) {
   // Storage blocked or full: the redo still plays, it is only missing from the list.
-  guardUnreadable(storage ?? null, KEY, "your practice redos", isJsonList);
+  guardUnreadable(storage ?? null, KEY, "redo list", isJsonList);
   try { storage?.setItem(KEY, JSON.stringify(entries.slice(-KEEP))); } catch (error) { softFailure("redo-list-write", error); }
 }
 

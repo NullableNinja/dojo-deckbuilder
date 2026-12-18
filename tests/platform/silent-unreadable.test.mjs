@@ -1,6 +1,7 @@
-// The silent-unreadable sweep (lead brief after #296): a save, replay code or launch this build can't read is never
-// written over, deleted or dropped without a word. Each test drives one store or opening path from the sweep's list
-// (docs/qa/bug-hunt-2026-12.md) and checks the player is told and the old text is kept.
+// Saved progress this build can't read is never written over unseen (the silent-unreadable sweep, part a+b; robustness,
+// not migration). For each root cause, text this build can't read is (1) not written over unseen, (2) kept aside in its
+// own stash, (3) announced once per visit, and (4) the next write still works. Part b: the mat says so instead of
+// deleting or bouncing, a slot holding anything asks before it is replaced, and a dropped launch is told.
 import "../helpers/tsx-hooks.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -15,77 +16,113 @@ globalThis.window = { localStorage: memory, sessionStorage: visit, location: { h
 const { setSaveBackend, saveStorage } = await import("../../app/platform/save-store.ts");
 setSaveBackend("local", () => memory);
 setSaveBackend("visit", () => visit);
-const { UNREADABLE_KEY, acknowledgeKept, keptThisVisit } = await import("../../app/platform/unreadable-saves.ts");
+const { keepAside, keptAsideWords, keptThisVisit, resetKeptNotices, stashKeyFor } = await import("../../app/platform/unreadable-saves.ts");
+const { RECORD_MAX_CHARS } = await import("../../app/platform/record-limits.ts");
+const { isExported, isSynced, recordName } = await import("../../app/platform/save-manifest.ts");
+const { defineRecord } = await import("../../app/platform/save-record.ts");
 const { DUEL_SAVE_KEY } = await import("../../app/mat/auto-finished.ts");
 const { updateDuelSave } = await import("../../app/mat/duel-save.ts");
+const { duelSlotOccupied } = await import("../../app/mat/saved-match.ts");
 const { openingSession } = await import("../../app/mat/use-match-session.ts");
 const { commitSaga, readSaga } = await import("../../app/story/story-store.ts");
 const { SAGA_KEY } = await import("../../engine/story/saga.mjs");
-const { writeFieldTest } = await import("../../app/ladder/ladder-run.ts");
+const { writeFieldTest, readFieldTest } = await import("../../app/ladder/ladder-run.ts");
 const { FIELD_TEST_KEY } = await import("../../app/ladder/ladder-status.ts");
 const { peekLaunch, takeDroppedLaunch } = await import("../../app/play/launch-queue.ts");
-const { loadBundle } = await import("../../app/platform/profile-bundle.ts");
+const { CAREER_KEY, createCareerStore, parseStoredRecord } = await import("../../app/career/career.ts");
+
+const reset = () => { memory.data.clear(); visit.data.clear(); resetKeptNotices(); };
+const LIST_KEY = "paper-fu:test-list-v1";
+const list = defineRecord({ key: LIST_KEY, version: 1, label: "test list", parse: (value) => (Array.isArray(value) ? value : null), empty: () => [] });
+
+/** Each root cause: its key, a text it can't read, its label, one write, and whether what it stores reads back. */
+const ROOT_CAUSES = [
+  { name: "a record built on defineRecord (lists, Pass-and-Play, Kata, Incident Archive)", key: LIST_KEY, unreadable: "{\"cut\": [1, 2", label: "test list",
+    write: () => list.update((current) => [...current, "new"]), readsBack: () => JSON.parse(memory.getItem(LIST_KEY)).includes("new") },
+  { name: "the Story Mode save", key: SAGA_KEY, unreadable: "{\"version\": 9, \"arcs\": {}}", label: "Story Mode save",
+    write: () => commitSaga((saga) => saga, saveStorage), readsBack: () => readSaga(saveStorage).version === 2 && JSON.parse(memory.getItem(SAGA_KEY)).version === 2 },
+  { name: "the Corporate Ladder record", key: FIELD_TEST_KEY, unreadable: "{\"best\": {\"floors\": 9", label: "Corporate Ladder record",
+    write: () => writeFieldTest(null), readsBack: () => typeof readFieldTest().best === "object" && JSON.parse(memory.getItem(FIELD_TEST_KEY)) !== null },
+  { name: "the mat's save slot", key: DUEL_SAVE_KEY, unreadable: "{\"format\": 9, \"setup\": {}}", label: "match",
+    write: () => updateDuelSave("{\"format\": 9, \"setup\": {}}", JSON.stringify({ format: 2, setup: { mode: "quick-duel" }, decisions: [] }), saveStorage),
+    readsBack: () => JSON.parse(memory.getItem(DUEL_SAVE_KEY)).format === 2 },
+  { name: "the career", key: CAREER_KEY, unreadable: "{\"checksum\": \"0\", \"data\": {\"merit\": 9000}}", label: "career",
+    write: () => createCareerStore({ storage: () => memory }).get(), readsBack: () => parseStoredRecord(memory.getItem(CAREER_KEY)) !== null },
+];
+
+for (const cause of ROOT_CAUSES) {
+  test(`${cause.name}: text it can't read is kept aside, told once, and the next write still works`, () => {
+    reset();
+    memory.setItem(cause.key, cause.unreadable);
+    cause.write();
+    assert.notEqual(memory.getItem(cause.key), cause.unreadable, "the write went ahead");
+    assert.equal(memory.getItem(stashKeyFor(cause.key)), cause.unreadable, "(1, 2) the unreadable text is kept in its own stash, not lost");
+    assert.deepEqual(keptThisVisit().map((entry) => [entry.key, entry.label, entry.tooLarge]), [[cause.key, cause.label, false]], "(3) announced");
+    cause.write();
+    assert.equal(keptThisVisit().length, 1, "(3) once per record per visit");
+    assert.ok(cause.readsBack(), "(4) the next write still works");
+  });
+}
+
+test("the stash holds the latest unreadable text only, stays on this device, and refuses one too large to keep", () => {
+  reset();
+  keepAside(LIST_KEY, "first", "test list", memory);
+  keepAside(LIST_KEY, "second", "test list", memory);
+  assert.equal(memory.getItem(stashKeyFor(LIST_KEY)), "second", "overwritten, never accumulated");
+  assert.equal(keptThisVisit().length, 1, "told once");
+  const name = recordName(stashKeyFor(LIST_KEY));
+  assert.deepEqual([isExported(name), isSynced(name)], [false, false], "never in a save file, code or the cloud");
+  reset();
+  assert.equal(keepAside(LIST_KEY, "x".repeat(RECORD_MAX_CHARS + 1), "test list", memory), false);
+  assert.equal(memory.getItem(stashKeyFor(LIST_KEY)), null, "too large: not kept");
+  assert.equal(keptThisVisit()[0].tooLarge, true);
+  assert.match(keptAsideWords(keptThisVisit()[0]).message, /too large to keep aside/, "and the notice says so");
+});
+
+test("the notice's words come from one place, name the record and carry no ids", () => {
+  const { title, message } = keptAsideWords({ key: "paper-fu:paper-fu-field-test-v1", label: "Corporate Ladder record", tooLarge: false });
+  assert.equal(title, "A saved Corporate Ladder record couldn't be read; it's been kept aside");
+  assert.doesNotMatch(`${title} ${message}`, /paper-fu|-v1|:/);
+});
+
+test("readable, missing and empty records are written as before, with nothing kept", () => {
+  for (const stored of [undefined, "[\"a\"]", "null", "", "{}"]) {
+    reset();
+    if (stored !== undefined) memory.setItem(LIST_KEY, stored);
+    list.write(["b"]);
+    assert.equal(memory.getItem(stashKeyFor(LIST_KEY)), null, `stored ${JSON.stringify(stored)}`);
+    assert.deepEqual(keptThisVisit(), []);
+  }
+});
 
 const OPTIONS = { rulesVersion: "test", table: {}, difficulty: "certified" };
-const keptText = (key) => JSON.parse(memory.getItem(UNREADABLE_KEY) ?? "{}")[key]?.text;
-const reset = () => { memory.data.clear(); visit.data.clear(); acknowledgeKept(); };
 
-test("the mat's own slot: a record that isn't a mat save, or a save from other rules, opens the notice and is kept (1, 2)", () => {
+test("the mat's own slot that isn't a mat save, or a save from other rules, opens the notice and is kept (1, 2)", () => {
   reset();
   assert.deepEqual(openingSession("resume", OPTIONS, "{\"cut\": "), { session: null, notice: { kind: "unreadable", kept: true } });
   assert.deepEqual(openingSession("resume", OPTIONS, JSON.stringify({ format: 2, setup: { mode: "quick-duel", rulesVersion: "older" }, decisions: [] })), { session: null, notice: { kind: "unreadable", kept: true } });
   assert.deepEqual(openingSession("resume", OPTIONS, null), { session: null }, "an empty slot is just empty");
 });
 
-test("a result that can't be shown opens the notice instead of bouncing (10)", () => {
+test("a result that can't be shown opens the notice with Back, instead of bouncing (10)", () => {
   reset();
   const launch = { mode: "quick-duel", fighterId: "A", opponentId: "B", seed: 1, table: {}, difficulty: "certified", resultOnly: true };
   assert.deepEqual(openingSession(launch, OPTIONS, null), { session: null, notice: { kind: "unreadable", kept: false } });
 });
 
-test("a new match never replaces an unreadable slot without keeping it aside (3)", () => {
+test("a slot holding anything counts as occupied, so a new match asks before replacing it (3)", () => {
   reset();
-  memory.setItem(DUEL_SAVE_KEY, "{\"format\": 3, \"setup\": {}}");
-  assert.ok(updateDuelSave("{\"format\": 3, \"setup\": {}}", JSON.stringify({ format: 2, setup: {}, decisions: [] }), saveStorage));
-  assert.equal(keptText(DUEL_SAVE_KEY), "{\"format\": 3, \"setup\": {}}");
-  assert.deepEqual(keptThisVisit().map((entry) => entry.label), ["a saved match"]);
-});
-
-test("Story Mode: a Saga this build can't read is kept aside before the next write (4, 5)", () => {
-  for (const unreadable of ["{\"version\": 3, \"arcs\": {}}", "not json", JSON.stringify({ version: 2, run: { arcId: "x" } })]) {
-    reset();
-    memory.setItem(SAGA_KEY, unreadable);
-    assert.ok(commitSaga((saga) => saga, saveStorage));
-    assert.equal(keptText(SAGA_KEY), unreadable, unreadable);
-    assert.deepEqual(keptThisVisit().map((entry) => entry.label), ["your Story Mode progress"]);
-  }
-  reset();
-  commitSaga((saga) => saga, saveStorage);
-  commitSaga((saga) => saga, saveStorage);
-  assert.equal(memory.getItem(UNREADABLE_KEY), null, "a readable Saga is written as before");
-  assert.equal(readSaga(saveStorage).version, 2);
-});
-
-test("the Ladder: a record that isn't JSON is kept aside before the next write wipes its bests (6)", () => {
-  reset();
-  memory.setItem(FIELD_TEST_KEY, "{\"best\": {\"floors\": 9");
-  writeFieldTest(null);
-  assert.equal(keptText(FIELD_TEST_KEY), "{\"best\": {\"floors\": 9");
-  assert.deepEqual(keptThisVisit().map((entry) => entry.label), ["your Corporate Ladder record"]);
+  assert.equal(duelSlotOccupied(), false, "empty");
+  memory.setItem(DUEL_SAVE_KEY, "{\"format\": 9}");
+  assert.equal(duelSlotOccupied(), true, "a record this build can't read");
+  memory.setItem(DUEL_SAVE_KEY, "null");
+  assert.equal(duelSlotOccupied(), false);
 });
 
 test("a queued launch this build can't read is dropped once, and Play is told (9)", () => {
   reset();
   visit.setItem("paper-fu:paper-fu-launch-v1", JSON.stringify({ fighterId: "nobody", seed: 1, table: {}, difficulty: "certified", event: { kind: "case" } }));
   assert.equal(peekLaunch(), null);
-  assert.equal(takeDroppedLaunch()?.title, "That match couldn't be opened");
-  assert.equal(takeDroppedLaunch(), null, "told once");
-});
-
-test("a save file whose career can't be read is refused whole, with nothing written (17)", async () => {
-  const target = area();
-  target.setItem("paper-fu:paper-fu-kata-v1", "mine");
-  const bundle = { format: "paper-fu-profile", version: 1, savedAt: "2026-12-18T00:00:00Z", keys: { "paper-fu-career-v1": "{\"checksum\": 1, \"data\": {}}", "paper-fu-kata-v1": "theirs" } };
-  await assert.rejects(loadBundle(bundle, target), /career in that save can't be read/);
-  assert.equal(target.getItem("paper-fu:paper-fu-kata-v1"), "mine");
+  assert.equal(takeDroppedLaunch(), true);
+  assert.equal(takeDroppedLaunch(), false, "told once");
 });

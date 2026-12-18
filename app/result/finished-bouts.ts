@@ -43,7 +43,7 @@ export function readFinishedBouts(store: Pick<Storage, "getItem" | "setItem"> | 
 /** Remember a finished bout (once per kind and id; the newest few are kept). */
 export function noteFinishedBout(bout: FinishedBout, store: Pick<Storage, "getItem" | "setItem"> | null = storage()) {
   const kept = readFinishedBouts(store).filter((entry) => entry.kind !== bout.kind || entry.id !== bout.id);
-  guardUnreadable(store, KEY, "your recent bout results", isJsonList);
+  guardUnreadable(store, KEY, "list of recent bout results", isJsonList);
   try { store?.setItem(KEY, JSON.stringify([...kept, bout].slice(-KEEP))); } catch { /* storage blocked: the verdict on screen still files it */ }
 }
 

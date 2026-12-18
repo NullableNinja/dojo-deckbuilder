@@ -19,6 +19,7 @@ import { readPaidTimeOff } from "../../engine/economy/paid-time-off.mjs";
 import { EVENT_CARD, ideaPay } from "../../engine/economy/earn-rules.mjs";
 import { saveStorage } from "../platform/save-store.ts";
 import { softFailure } from "../platform/soft-failure.ts";
+import { keepAside } from "../platform/unreadable-saves.ts";
 import { recordSaveOutcome } from "../platform/save-health.ts";
 export { onSaveTrouble, recordSaveOutcome, retryAllSaves, saveTroubles, type SaveTrouble } from "../platform/save-health.ts";
 import { calendarDay, filedDate, laterDay } from "./filed-day.ts";
@@ -478,10 +479,9 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
   }, { state: null, future: false, older: false });
 
   const writeRecord = (state: CareerState) => orWhenStorageFails(() => {
-    const target = storage();
+    const target = storage(), previous = target?.getItem(CAREER_KEY);
     if (!target) return false;
-    const previous = target.getItem(CAREER_KEY);
-    if (previous && readRecord(CAREER_KEY).state) target.setItem(CAREER_BACKUP_KEY, previous);
+    if (previous && readRecord(CAREER_KEY).state) target.setItem(CAREER_BACKUP_KEY, previous); else if (previous) keepAside(CAREER_KEY, previous, "career", target); // unreadable: kept, never overwritten unseen
     target.setItem(CAREER_KEY, canonicalRecordText(state));
     return true;
   }, false);

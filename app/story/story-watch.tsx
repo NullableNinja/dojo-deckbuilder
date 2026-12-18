@@ -15,8 +15,6 @@ import { SAGA_EVENT, sagaTable, type SagaBout } from "./story-launch";
 import { boutChapter, handBackToRingside, outcomeOf, playOnTape, sagaBoutSession, storyReceipt, takeOverAtBeat, type AutoReceipt, type WatchRecord } from "./story-bout-play";
 import { readSagaPrefs, withSpeed, writeSagaPrefs } from "./story-prefs";
 import { softFailure } from "../platform/soft-failure.ts";
-import { keepAside } from "../platform/unreadable-saves.ts";
-import { ENGINE_DUEL_STORAGE_KEY } from "../play/launch-queue";
 
 /**
  * Plays the whole bout on the engine with the computer on both seats, in the run's printing, on tape; the reel and the
@@ -25,9 +23,6 @@ import { ENGINE_DUEL_STORAGE_KEY } from "../play/launch-queue";
  */
 function watchBout(bout: SagaBout, key: string, from?: SavedSession | null) {
   const back = from ? handBackToRingside(from) : null;
-  // A mat save that no longer replays can't hand back: the bout is watched from the start, and the hand-played part
-  // is kept aside (the player is told) before the mat's save is let go.
-  if (from && !back) keepAside(ENGINE_DUEL_STORAGE_KEY, JSON.stringify(from), "a saved match");
   const { session, game } = back ?? sagaBoutSession(bout, sagaTable(), { kind: SAGA_EVENT, id: key, ...boutChapter(bout) });
   const fromEvent = back?.fromEvent ?? 0;
   const hpNow = (): [number, number] => [game.players[0].hp, game.players[1].hp];

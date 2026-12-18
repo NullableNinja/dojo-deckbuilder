@@ -10,9 +10,9 @@ const KataMat = lazyWithRetry(() => import("../learn/kata-mat.tsx"));
 import cardsJson from "../data/cards.json";
 import gameDefinitionJson from "../data/game-definition.json";
 import { clearLaunch, LAUNCH_EVENT, peekLaunch, takeDroppedLaunch, takeLaunch } from "./launch-queue";
-import { usePaperToast } from "../ui/paper-toast-context";
 import { resumedRematch } from "./rematch-start";
-import { storedDuelToResume } from "../mat/saved-match";
+import { duelSlotOccupied, storedDuelToResume } from "../mat/saved-match";
+import { MatchNotice } from "./retired-match-notice";
 import { confirmSavedMatchReplacement } from "../today/event-handoff";
 import { OneBoutGate } from "../mat/live-bout-gate";
 import { LIVE_RETURN_EVENT } from "../mat/auto-finished";
@@ -289,7 +289,7 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
   // The personal Reduce motion setting (Settings) caps the mat's own Combat motion: "full" plays as "reduced" (no idle
   // bobbing, HP shimmer or shake) while it is on; a mat set to "off" stays off.
   const matMotion: MotionMode = settings.motion === "full" && readUserPreferences().reducedMotion ? "reduced" : settings.motion;
-  const toast = usePaperToast();
+  const [droppedLaunch, setDroppedLaunch] = useState(false);
   const [engineDuel, setEngineDuel] = useState<{ start: QuickDuelStart; key: number } | null>(() => {
     // A special match queued by another page (the Daily Bout, Orientation Day, a puzzle, a Case File) starts first.
     const launch = peekLaunch();
@@ -302,9 +302,8 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
   // A launch queued while #play is already open (a "next bout" button on a result) starts at once.
   useEffect(() => {
     clearLaunch(); // the initializer only peeked, so a second StrictMode run still found it
-    const dropped = takeDroppedLaunch();
-    if (dropped) toast(dropped);
-    const onLaunch = () => { const launch = takeLaunch(); if (launch) setEngineDuel({ start: launch, key: Date.now() }); else { const lost = takeDroppedLaunch(); if (lost) toast(lost); } };
+    if (takeDroppedLaunch()) setDroppedLaunch(true);
+    const onLaunch = () => { const launch = takeLaunch(); if (launch) setEngineDuel({ start: launch, key: Date.now() }); else if (takeDroppedLaunch()) setDroppedLaunch(true); };
     // The live bout pop-up handed its bout back while Play's setup was open (docs/auto-battle-reel-plan.md §3.4).
     const onReturn = () => { if (storedDuelToResume()) setEngineDuel({ start: "resume", key: Date.now() }); };
     window.addEventListener(LAUNCH_EVENT, onLaunch);
@@ -338,7 +337,7 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
   const tabRef = useRef(bossTab); tabRef.current = bossTab;
 
   const duelSerial = useRef(0);
-  const canStartNewMatch = () => !storedDuelToResume() || confirmSavedMatchReplacement("Start a new bout");
+  const canStartNewMatch = () => !duelSlotOccupied() || confirmSavedMatchReplacement("Start a new bout");
   const begin = (options: { fighterId?: string; mode?: GameModeId; team?: string[]; opponents?: number } = {}) => {
     if (!canStartNewMatch()) return;
     const key = ++duelSerial.current;
@@ -363,11 +362,8 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
   /** One bout at a time: the bout taken over from the pop-up opens on the mat instead (app/mat/live-bout-gate.tsx). */
   const resumeDuel = () => setEngineDuel({ start: "resume", key: Date.now() });
   const rematch = (start: QuickDuelStart, saved: SavedSession) => {
-    if (start === "resume") {
-      const next = resumedRematch(saved);
-      if (!("launch" in next)) begin({ ...next.begin, mode: next.begin.mode as GameModeId });
-      else if (canStartNewMatch()) setEngineDuel({ start: rematchLaunch(next.launch), key: Date.now() });
-    } else if (start.event) {
+    if (start === "resume") { const next = resumedRematch(saved); if (!("launch" in next)) begin({ ...next.begin, mode: next.begin.mode as GameModeId }); else if (canStartNewMatch()) setEngineDuel({ start: next.launch, key: Date.now() }); }
+    else if (start.event) {
       if (canStartNewMatch()) setEngineDuel({ start: rematchLaunch(start), key: Date.now() });
     } else {
       begin({ mode: start.mode === "dojo-drama" ? "boss-blitz" : start.mode ?? "quick-duel", fighterId: start.fighterId, team: start.team, opponents: start.opponents?.length });
@@ -375,6 +371,8 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
   };
   if (engineDuel && engineDuel.start !== "resume" && engineDuel.start.event?.kind === "kata" && engineDuel.start.event.id) return <OneBoutGate asks onTakeOver={resumeDuel} onBack={() => setEngineDuel(null)}><Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><KataMat key={engineDuel.key} problemId={engineDuel.start.event.id} from={engineDuel.start.event.from} guided={settings.guided} motion={matMotion} /></Suspense></OneBoutGate>;
   if (engineDuel && engineDuel.start !== "resume" && engineDuel.start.friends && engineDuel.start.restore) return <OneBoutGate asks onTakeOver={resumeDuel} onBack={() => setEngineDuel(null)}><Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><FriendMat key={engineDuel.key} saved={engineDuel.start.restore} meta={engineDuel.start.friends} viewSeat={engineDuel.start.viewSeat ?? 0} hotseatExpectedId={engineDuel.start.hotseatExpectedId} startKey={engineDuel.key} guided={settings.guided} motion={matMotion} sprites={visualOn(loadExperimentSettings(), "fighter-sprites") ? {} : undefined} /></Suspense></OneBoutGate>;
+  // A queued match this build couldn't read: the can't-be-read notice, with Back to setup (never a silent setup screen).
+  if (droppedLaunch) return <main className="page-shell shell retired-match-page"><MatchNotice kind="unreadable" actions={[{ label: "Back", onClick: () => setDroppedLaunch(false) }]} /></main>;
   if (engineDuel) return <Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><QuickDuelMat key={engineDuel.key} start={engineDuel.start} startKey={engineDuel.key} rulesVersion={activeRulesRevision} difficulty={settings.difficulty} table={matTable(engineDuel.start)} agentName={agentName} guided={settings.guided} motion={matMotion} sprites={visualOn(loadExperimentSettings(), "fighter-sprites") ? {} : undefined} onExit={() => setEngineDuel(null)} onRematch={(saved) => rematch(engineDuel.start, saved)} /></Suspense>;
   return <SetupView selectedId={selectedId} setSelectedId={setSelectedId} settings={settings} setSettings={setSettings} begin={begin} mode={mode} setMode={setMode} bossTab={bossTab} setBossTab={setBossTab} goTo={goTo} />;
 }

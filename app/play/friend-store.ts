@@ -24,7 +24,7 @@ export function duelEntries(): DuelEntry[] {
 /** Keep `entries` as this device's list and tell every reader. */
 function store(entries: DuelEntry[]) {
   cached = entries;
-  guardUnreadable(saveStorage, KEY, "your postcard duels", isJsonList);
+  guardUnreadable(saveStorage, KEY, "postcard duel list", isJsonList);
   tryWrite(saveStorage, KEY, JSON.stringify(cached)); // storage blocked: kept for this visit
   for (const listener of listeners) listener();
 }

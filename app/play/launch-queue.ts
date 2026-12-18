@@ -122,11 +122,11 @@ export function peekLaunch(): LaunchRequest | null {
 }
 
 let dropped = false;
-/** The toast for a queued match that couldn't be opened, once per drop (null when nothing was dropped). */
-export function takeDroppedLaunch(): { kind: "warning"; title: string; message: string } | null {
-  if (!dropped) return null;
+/** Whether a queued match was dropped because this build couldn't read it, once per drop (Play then says so). */
+export function takeDroppedLaunch(): boolean {
+  const was = dropped;
   dropped = false;
-  return { kind: "warning", title: "That match couldn't be opened", message: "Its details didn't read on this version. Nothing was played or paid; start it again from where you found it." };
+  return was;
 }
 
 /** Forget the queued request once it has started. */
