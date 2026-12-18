@@ -61,6 +61,13 @@
   .sp-page.is-embedded .sp-head { margin-bottom: 10px; }
   .sp-page.is-embedded .sp-head .eyebrow, .sp-page.is-embedded .sp-head h2 { display: none; }
   .sp-page.is-embedded .sp-head p { margin: 0; font-size: 13.5px; line-height: 1.45; }
+  /* The totals and the ⓘ fold share one row (W1-22); open, the fold takes the full width under them. */
+  .sp-page.is-embedded .sp-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 8px; }
+  .sp-page.is-embedded .sp-head .sp-totals { margin: 0; }
+  .sp-page.is-embedded .sp-about { margin-top: 0; }
+  .sp-page.is-embedded .sp-about[open] { flex-basis: 100%; }
+  .sp-page.is-embedded .sp-about[open] > p { margin-top: 8px; }
+  .sp-about-more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* UX-09: the sticky block is the search and one 44px Filters button (with how many are on); the filters themselves
      open in a bottom sheet. */
   .sp-filters { position: sticky; top: var(--library-sticky-top, 70px); z-index: 20; flex-wrap: nowrap; align-items: stretch; gap: 8px; margin-inline: -4px; padding: 8px 4px; background: var(--pf-canvas); box-shadow: 0 6px 10px -8px rgba(0, 0, 0, .35); }
@@ -110,14 +117,20 @@
 .sp-totals, .sp-result-toolbar, .sp-active-filters, .sp-more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .sp-totals { margin: 0 0 8px; }
 .sp-totals span { color: var(--pf-ink-soft); font-weight: 700; }
-.sp-collected-note { max-width: 60ch; margin: 0 0 10px; color: var(--pf-ink-soft); font-size: 13px; line-height: 1.45; }
 .sp-result-toolbar { justify-content: space-between; margin-bottom: 8px; }
-.sp-result-toolbar .sp-count { margin: 0; }
+.sp-result-toolbar .catalog-layout-choices { margin: 0; }
+.sp-result-toolbar + .sp-count { margin-top: 0; }
 .sp-result-toolbar select { min-height: 44px; padding: 6px 8px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: inherit; }
 .sp-roomy-toggle { display: none !important; }
 .sp-active-filters { grid-column: 1 / -1; }
 .sp-two-prices .term-word { min-height: 44px; }
 @media (max-width: 760px) {
   .sp-roomy-toggle { display: inline-flex !important; }
+  /* One 44px view row on a phone (W1-22): the layout pair, the sort (its word read from its label) and Larger cards. */
+  .sp-result-toolbar { flex-wrap: nowrap; gap: 6px; }
+  .sp-result-toolbar label { flex: 1 1 auto; min-width: 0; }
+  .sp-result-toolbar select { width: 100%; min-width: 0; }
+  .sp-sort-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sp-result-toolbar .button { min-height: 44px; padding-inline: 10px; white-space: nowrap; }
   .sp-grid.is-roomy { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
