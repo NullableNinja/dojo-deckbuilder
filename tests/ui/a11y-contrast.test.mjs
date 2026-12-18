@@ -104,3 +104,33 @@ test("A11Y-9: a Personnel folder's name tab sits on front-panel manila, so its m
     assert.ok(ratio >= 4.5, `${theme}: manila ink on manila is ${ratio.toFixed(2)}:1`);
   }
 });
+
+// A11Y-10 (V3 sweep): a fighter's status tab (app/mat/arena-card-fx.css) is its effect colour mixed into panel ink, with
+// paper words; shock and haste are bright, so they print ink on the bare colour. Every tab is held to 4.5:1 in both
+// themes, read from the stylesheet's own theme blocks so a new effect or a colour change is checked too.
+const ARENA_FX = read("app/mat/arena-card-fx.css");
+const fxBlock = (opener) => { const start = ARENA_FX.indexOf(`  ${opener} {`); assert.ok(start >= 0, `arena-card-fx.css has ${opener}`); const body = ARENA_FX.slice(start, ARENA_FX.indexOf("\n  }", start)); return Object.fromEntries([...body.matchAll(/(--fx-[\w-]+):\s*([^;]+);/g)].map((match) => [match[1], match[2].trim()])); };
+const FX_LIGHT = fxBlock(".arena-card-fx");
+const FX_THEMES = { light: FX_LIGHT, dark: { ...FX_LIGHT, ...fxBlock(':root[data-theme="dark"] .arena-card-fx') } };
+const INK_ON_COLOUR = new Set([...ARENA_FX.matchAll(/\.fx-tab:is\(([^)]*)\) \{ color: var\(--fx-ink\); background: var\(--c\); \}/g)].flatMap((match) => [...match[1].matchAll(/data-effect="(\w+)"/g)].map((effect) => effect[1])));
+const EFFECTS = [...ARENA_FX.matchAll(/\.arena-card-fx \[data-effect="(\w+)"\] \{ --c: var\(--fx-(\w+)\); \}/g)].map((match) => [match[1], `--fx-${match[2]}`]);
+
+test("A11Y-10: the status-tab rules the contrast rows read are still in place", () => {
+  assert.match(ARENA_FX, /\.fx-tab \{[^}]*color: var\(--fx-paper\);[^}]*background: color-mix\(in srgb, var\(--c, var\(--fx-ink\)\) var\(--fx-tab-tint\), var\(--fx-ink\)\);/);
+  assert.deepEqual([...INK_ON_COLOUR].sort(), ["haste", "shock"]);
+  assert.ok(EFFECTS.length >= 13, `every effect has a tab colour (${EFFECTS.length})`);
+});
+
+for (const [effect, colourToken] of EFFECTS) {
+  test(`A11Y-10: the ${effect} status tab's words reach 4.5:1 in light and dark`, () => {
+    for (const [theme, fx] of Object.entries(FX_THEMES)) {
+      const tokens = THEMES[theme];
+      const fxColour = (name) => resolve(tokens, fx[name]);
+      const ink = fxColour("--fx-ink"), colour = fxColour(colourToken);
+      const weight = Number.parseFloat(fx["--fx-tab-tint"]) / 100;
+      const [words, surface] = INK_ON_COLOUR.has(effect) ? [ink, colour] : [fxColour("--fx-paper"), colour.map((channel, index) => Math.round(channel * weight + ink[index] * (1 - weight)))];
+      const ratio = contrast(words, surface);
+      assert.ok(ratio >= 4.5, `${theme}: ${effect} tab is ${ratio.toFixed(2)}:1`);
+    }
+  });
+}
