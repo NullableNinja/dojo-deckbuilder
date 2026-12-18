@@ -13,7 +13,7 @@ import { closeModal, openModal } from "../ui/modal-dialog";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { cardMotionDisabled } from "../cards/card-motion";
 import { playFoley } from "../ui/paper-foley";
-import { BEAT_MS, type ReelBeat, type ReelStatus } from "./bout-reel";
+import { BEAT_MS, blockedRun, type ReelBeat, type ReelStatus } from "./bout-reel";
 import { BoutReel, captionFor, posesFor, type ReelFighter } from "./bout-reel-stage";
 import { ANNOUNCERS, type CommentaryLine } from "./commentary";
 import { AVATAR_IMAGES } from "../platform/avatar-catalog";
@@ -166,7 +166,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
     </BoutReel>
     {(beat?.status ?? startStatus) && <ReelStatusStrip status={(beat?.status ?? startStatus)!} round={beat?.round ?? 1} hp={hp} fighters={fighters} />}
     {speeds && <p className="sr-only" aria-live="polite">{roundLine}</p>}
-    <p className="bout-reel__caption" aria-live={perRound ? "off" : "polite"}>{!beat && resumedAt ? `Handed back, round ${resumedAt}: your agent plays on.` : captionFor(beat, fighters, cardName)}
+    <p className="bout-reel__caption" aria-live={perRound ? "off" : "polite"}>{!beat && resumedAt ? `Handed back, round ${resumedAt}: your agent plays on.` : captionFor(beat, fighters, cardName, blockedRun(beats, index))}
       {talk && <span className="sr-only">{talk.map((line, side) => line ? ` ${fighters[side].name}: “${line}”` : "").join("")}</span>}
       {called && <span className="sr-only">{called.map((line) => ` ${ANNOUNCERS[line.voice].name}: ${line.text}`).join("")}</span>}</p>
     <div className="bout-reel__progress" aria-hidden="true"><i style={{ width: `${((index + 1) / beats.length) * 100}%` }} /></div>

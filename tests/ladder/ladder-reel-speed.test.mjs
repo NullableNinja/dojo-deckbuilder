@@ -33,3 +33,30 @@ test("sideways the reel is two columns at the screen's height and never scrolls 
   assert.match(sideways, /dialog\.bout-reel\[open\] \{ display: grid; grid-template-columns: minmax\(0, 1\.1fr\) minmax\(240px, 1fr\);[^}]*height: calc\(100dvh - 16px\); max-height: none; overflow: hidden; \}/);
   assert.match(sideways, /dialog\.bout-reel > \.bout-reel__stage \{ grid-column: 1; grid-row: 1 \/ -1;/);
 });
+
+test("a watched Ladder reel files the same Clearance weight as before W1-10: no saved speed, the full ladder-watched weight", async () => {
+  const { watchedSourceWeight } = await import("../../engine/economy/watched-source.mjs");
+  const { watchedWeightAt } = await import("../../engine/economy/payroll.mjs");
+  const { earnRules } = JSON.parse(read("content/packs.json"));
+  const clearanceWeight = (source) => earnRules.clearance.weights[source] ?? 1;
+  const e = { clearanceRules: earnRules.clearance, clearanceWeight, timesheetRules: earnRules.timesheet };
+  e.watchedWeightAt = (speed) => watchedWeightAt(e, speed);
+  const weightOf = (speed) => watchedSourceWeight(e, "ladder-watched", speed) ?? clearanceWeight("ladder-watched");
+  // Before: the watch started at 1x (fastest = 1). After: it hears the remembered speed, which defaults to 1x.
+  const before = reelWatch(); before.start(false); before.finish();
+  const after = reelWatch(); after.start(false); after.pace(DEFAULT_LADDER_REEL_SPEED); after.finish();
+  assert.equal(after.speed(), before.speed());
+  assert.equal(weightOf(after.speed()), weightOf(before.speed()));
+  assert.equal(weightOf(after.speed()), earnRules.clearance.weights["ladder-watched"]);
+});
+
+test("a run of blocks says so in the caption; the beats and their timing are untouched", async () => {
+  const { blockedRun, captionFor } = await import("../../app/mat/bout-reel.ts");
+  const strike = (attacker, blocked) => ({ kind: "attack", round: 1, attacker, damage: 0, zone: "High", card: "x", reversal: false, blocked, hp: [10, 10], at: 0 });
+  const beats = [strike(0, true), strike(0, true), strike(0, true), strike(1, true), strike(0, false)];
+  assert.deepEqual(beats.map((_, index) => blockedRun(beats, index)), [1, 2, 3, 1, 0]);
+  const fighters = [{ name: "Auntie", maxHp: 25 }, { name: "Dummy", maxHp: 14 }];
+  assert.equal(captionFor(beats[0], fighters, () => "Jab"), "Auntie tries Jab. Dummy blocks it.");
+  assert.equal(captionFor(beats[2], fighters, () => "Jab", 3), "Auntie tries Jab. Dummy blocks it again (×3).");
+  assert.match(read("app/mat/bout-reel-dialog.tsx"), /captionFor\(beat, fighters, cardName, blockedRun\(beats, index\)\)/);
+});
