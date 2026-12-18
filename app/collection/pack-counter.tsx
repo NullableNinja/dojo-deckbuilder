@@ -160,6 +160,9 @@ export function PackCounter({ series, state, readOnly, seriesId }: { series: Ser
   const toast = usePaperToast();
   const [seen, setSeen] = useState(() => packSeenRecord.read());
   const markSeen = (serial: number) => { noteSeen(state.profileId, serial); setSeen(packSeenRecord.read()); };
+  // Opening a pack (and its ceremony reaching the summary) writes the seen record, so it is read again on close: a Back
+  // mid-reveal then finds the pack waiting.
+  const closeCeremony = () => { close(); setSeen(packSeenRecord.read()); };
   const waiting = opened || readOnly ? null : unrevealedPack(state.packHistory, seenSerial(seen, state.profileId), Date.now());
   // The pack that finishes a series disables the Open button, so closing hands focus to the chosen series instead.
   const counterRef = useRef<HTMLElement>(null);
@@ -199,7 +202,7 @@ export function PackCounter({ series, state, readOnly, seriesId }: { series: Ser
     </FileSheet>
     <SeriesPicker series={series} chosen={chosen.id} onChoose={choose} />
     <LostAndFound state={state} readOnly={readOnly} />
-    {opened && <CareerPackCeremony opened={opened} onKeepGoing={() => open(opened.seriesId)} onDone={close} onSeen={() => setSeen(packSeenRecord.read())}
+    {opened && <CareerPackCeremony opened={opened} onKeepGoing={() => open(opened.seriesId)} onDone={closeCeremony}
       returnFocus={() => counterRef.current?.querySelector<HTMLElement>(".pack-counter-open:not(:disabled), .pack-counter-picker [aria-checked=\"true\"]") ?? null} />}
   </section>;
 }
