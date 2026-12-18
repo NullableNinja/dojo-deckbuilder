@@ -6,80 +6,22 @@ import { friendMemo, setFriendMemo, type HouseMemo } from "./office-memos/memo-s
 import { MemoCard } from "./office-memos/memo-card";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
-import cardsJson from "../data/cards.json";
-import { artistUrl, fighterIllustrationUrl } from "../cards/card-art";
 import { cleanName, decodeInvite, decodePostcardOutcome, encodeInvite, inviteRetired, friendSetup, newDuelId, INVITE_PREFIX, POSTCARD_PREFIX, type FriendMeta, type Invite, type Orders } from "./friend-duel.ts";
 import { duelEntries, duelHandoffs, duelLabel, fileDuel, markInviteSent, removeDuel, useDuelEntries } from "./friend-store.ts";
 import { RetiredMatchNotice } from "./retired-match-notice";
 import { useRetiredCodes } from "../collection/use-retired-codes.ts";
-import { queueLaunch } from "./launch-queue.ts";
-import { friendLaunch, hotseatRecord } from "./hotseat-save.ts";
-import { newSeed, type SavedSession } from "../mat/engine-session.ts";
+import { newSeed } from "../mat/engine-session.ts";
 import { navigate, readPastedCode, serializeRoute } from "../shell/routing";
 import { readUserPreferences } from "../platform/user-preferences";
-import gameDefinition from "../data/game-definition.json";
 import "./friends.css";
 const MemoBuilder = lazyWithRetry(() => import("./office-memos/memo-builder"));
 import "../ui/paste-field.css";
 import { HeroIntro } from "../home/hero-intro";
 import { useMediaQuery } from "../ui/use-media-query";
-import { PhoneSheet } from "./play-phone";
+import { art, byId, EscalateChoice, FighterPicker, launchFriends, OrdersChoice, randomFighter, RULES_VERSION } from "./friend-slip-parts";
+import { PassAndPlayPanel } from "./pass-and-play-panel";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { softFailure } from "../platform/soft-failure.ts";
-
-type Fighter = { catalogId: string; name: string; cardType: string; stats?: Record<string, string | number>; image?: string | null };
-const FIGHTERS = (cardsJson as unknown as { cards: Fighter[] }).cards.filter((card) => card.cardType === "Character").sort((a, b) => a.name.localeCompare(b.name));
-const byId = new Map(FIGHTERS.map((card) => [card.catalogId, card]));
-const RULES_VERSION = gameDefinition.rulesRevision;
-const art = (card: Fighter) => fighterIllustrationUrl(card) ?? artistUrl(card);
-const randomFighter = (not?: string) => { const pool = FIGHTERS.filter((card) => card.catalogId !== not); return pool[Math.floor(Math.random() * pool.length)].catalogId; };
-
-function FighterPicker({ label, value, onChange, idPrefix }: { label: string; value: string; onChange: (id: string) => void; idPrefix: string }) {
-  const [query, setQuery] = useState("");
-  const [open, setOpen] = useState(false);
-  const compact = useMediaQuery("(max-width: 760px), (max-height: 500px) and (orientation: landscape)");
-  const shown = FIGHTERS.filter((card) => card.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
-  const chosen = byId.get(value);
-  const pick = (id: string) => { onChange(id); setOpen(false); };
-  const choices = <>
-    <div className="friend-picker-tools"><input type="search" aria-label={`Find a fighter for ${label}`} placeholder="Find a fighter" value={query} onChange={(event) => setQuery(event.target.value)} /><button type="button" className="button ghost" onClick={() => pick(randomFighter(value))}>Random</button></div>
-    {!shown.length && <p role="status">No fighters match your search.</p>}
-    <div className="friend-picker-grid" role="radiogroup" aria-label={label}>
-      {shown.map((card) => <button key={card.catalogId} id={`${idPrefix}-${card.catalogId}`} type="button" role="radio" aria-checked={card.catalogId === value} className={card.catalogId === value ? "is-chosen" : ""} onClick={() => pick(card.catalogId)}>
-        <img src={art(card)} alt="" loading="lazy" decoding="async" /><span>{card.name}</span>
-      </button>)}
-    </div>
-  </>;
-  return <fieldset className="friend-picker">
-    <legend>{label}</legend>
-    {compact ? <>
-      <button type="button" className="friend-picker-current" aria-haspopup="dialog" onClick={() => { setQuery(""); setOpen(true); }}>
-        {chosen && <img src={art(chosen)} alt="" />}<b>{chosen?.name ?? "Choose a fighter"}</b><span>Change</span>
-      </button>
-      <PhoneSheet title={label} open={open} onClose={() => setOpen(false)}>{choices}</PhoneSheet>
-    </> : choices}
-  </fieldset>;
-}
-
-function OrdersChoice({ value, onChange, name }: { value: Orders; onChange: (orders: Orders) => void; name: string }) {
-  return <fieldset className="friend-orders"><legend>When it is your turn to defend while you are away</legend>
-    <label><input type="radio" name={name} checked={value === "auto"} onChange={() => onChange("auto")} /><span><b>Standing orders</b> The Department blocks for me with my best Defense. Fewer postcards.</span></label>
-    <label><input type="radio" name={name} checked={value === "ask"} onChange={() => onChange("ask")} /><span><b>Ask me</b> Send me a postcard for every Attack. Slower, every decision mine.</span></label>
-  </fieldset>;
-}
-
-/** The Escalate to HR house rule (engine/table-rules/stakes.mjs): either friend may double the stakes; the other signs or settles. */
-function EscalateChoice({ checked, onChange, name }: { checked: boolean; onChange: (on: boolean) => void; name: string }) {
-  return <label className="friend-house-rule-toggle">
-    <input type="checkbox" name={name} checked={checked} onChange={(event) => onChange(event.target.checked)} />
-    <span><b>Escalate to HR</b> · double the stakes</span>
-  </label>;
-}
-
-function launchFriends(saved: SavedSession, meta: FriendMeta, viewSeat: number, hotseatExpectedId?: string | null) {
-  queueLaunch(friendLaunch({ saved, meta, viewSeat }, hotseatExpectedId));
-  navigate({ page: "playtest" });
-}
 
 type Handoff = { sent: boolean; message: string };
 
@@ -204,27 +146,15 @@ function useInviteFor(memo: HouseMemo | null) {
 
 function Desk({ memo }: { memo: HouseMemo | null }) {
   const agent = readUserPreferences().displayName;
-  const [p1, setP1] = useState(() => randomFighter());
-  const [p2, setP2] = useState(() => randomFighter(p1));
-  const [names, setNames] = useState<[string, string]>([agent, "Player 2"]);
   const [mine, setMine] = useState(() => randomFighter());
   const [myName, setMyName] = useState(agent);
   const [orders, setOrders] = useState<Orders>("auto");
-  const [escalateHere, setEscalateHere] = useState(false);
   const [escalateByLink, setEscalateByLink] = useState(false);
   const [invite, setInvite] = useInviteFor(memo);
   const [status, setStatus] = useState("");
   const [paste, setPaste] = useState("");
   const duels = useDuelEntries();
   const retired = useRetiredCodes(duels.map((duel) => duel.code));
-  const paused = hotseatRecord.read();
-  const startHotseat = () => {
-    const older = hotseatRecord.read();
-    if (older && !window.confirm("Start a new friendly and replace the saved Pass and Play match? Cancel to keep it.")) return;
-    const id = newDuelId();
-    const setup = friendSetup({ seed: newSeed(), fighters: [p1, p2], rulesVersion: RULES_VERSION, id, kind: "hotseat", edition: matchEdition("friend"), escalate: escalateHere, memo });
-    launchFriends({ format: 1, setup, decisions: [] }, { kind: "hotseat", id, names: [cleanName(names[0], "Player 1"), cleanName(names[1], "Player 2")], orders: ["ask", "ask"] }, 0, older?.meta.id ?? null);
-  };
   const createInvite = async () => {
     const body: Invite = { id: newDuelId(), seed: newSeed(), host: mine, hostName: cleanName(myName, "Field Agent"), hostOrders: orders, rulesVersion: RULES_VERSION, edition: matchEdition("friend"), ...(memo ? { memo } : escalateByLink ? { escalate: true as const } : {}) };
     const code = await encodeInvite(body);
@@ -242,25 +172,7 @@ function Desk({ memo }: { memo: HouseMemo | null }) {
     {phone && <FriendWays value={way} onChange={setWay} />}
     <PostcardDuels duels={duels} retired={retired} />
     <div className="friend-columns">
-      {shows("table") && <section className="friend-panel" aria-labelledby="hotseat-title" {...wayPanel(phone, "table")}>
-        <span className="eyebrow">One device</span>
-        <h2 id="hotseat-title">Pass and play</h2>
-        <p>Two friends, one screen. When it is the other player's move, a cover goes over the mat until they take the device, so nobody sees the other hand.</p>
-        {paused && <div className="friend-resume">
-          <p><b>Saved friendly</b> · {paused.meta.names.join(" vs ")}</p>
-          <button type="button" className="button primary" onClick={() => {
-            const current = hotseatRecord.read();
-            if (current) launchFriends(current.saved, current.meta, current.viewSeat, current.meta.id);
-          }}>Resume Pass and Play</button>
-        </div>}
-        <div className="friend-slips">
-          <div className="friend-slip"><label className="friend-name">Player 1<input value={names[0]} maxLength={24} onChange={(event) => setNames([event.target.value, names[1]])} /></label><FighterPicker label="Player 1 fights as" value={p1} onChange={setP1} idPrefix="p1" /></div>
-          <div className="friend-slip"><label className="friend-name">Player 2<input value={names[1]} maxLength={24} onChange={(event) => setNames([names[0], event.target.value])} /></label><FighterPicker label="Player 2 fights as" value={p2} onChange={setP2} idPrefix="p2" /></div>
-        </div>
-        {p1 === p2 && <p className="friend-mirror" role="status">Mirror match · both players picked the same fighter.</p>}
-        {!memo && <EscalateChoice checked={escalateHere} onChange={setEscalateHere} name="hotseat-escalate" />}
-        <div className="friend-start-dock"><button type="button" className="bout-fight friend-start" onClick={startHotseat}>Start duel <span aria-hidden="true">→</span></button></div>
-      </section>}
+      {shows("table") && <PassAndPlayPanel memo={memo} panel={wayPanel(phone, "table")} />}
 
       {shows("link") && <section className="friend-panel" aria-labelledby="postcard-title" {...wayPanel(phone, "link")}>
         <span className="eyebrow">Any distance · no account</span>

@@ -54,3 +54,10 @@ test("starting or resuming pass-and-play rechecks the slot observed at launch", 
   assert.equal(matchesHotseatOpening(newer, older.saved, older.meta.id), false);
   assert.equal(hotseatRecord.fromText(JSON.stringify({ ...older, meta: { ...older.meta, kind: "postcard" } })), null);
 });
+
+test("a saved friendly on standing orders resumes; one with an unknown order does not", () => {
+  const raw = (orders) => JSON.stringify({ ...match("duel9"), meta: { ...match("duel9").meta, orders } });
+  assert.deepEqual(hotseatRecord.fromText(raw(["auto", "auto"]))?.meta.orders, ["auto", "auto"]);
+  assert.equal(hotseatRecord.fromText(raw(["steal", "ask"])), null);
+  assert.equal(hotseatRecord.fromText(raw(["ask"])), null);
+});
