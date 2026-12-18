@@ -8,9 +8,10 @@ import { DELIVERIES, EVENT_KINDS, RARITIES, voiceMix } from "./events.mjs";
 import { PERK_RARITIES } from "./growth.mjs";
 import { REWARD_KINDS } from "./saga.mjs";
 import { BOUT_KINDS } from "./bouts.mjs";
-import { QUIET_LANDINGS, packageEvents } from "./package.mjs";
+import { DEFAULT_RULES, QUIET_LANDINGS, packageEvents } from "./package.mjs";
 import { splitLine } from "./lines.mjs";
 import { OUTSIDE_KINDS, WORLD_EFFECT_KINDS } from "./world.mjs";
+import { checkObjective, checkProgressSources } from "./objective-check.mjs";
 import { setProblems } from "./event-sets.mjs";
 import { checkArcShape } from "./case-check.mjs";
 
@@ -305,7 +306,7 @@ function checkBoard(report, context, file, board, chapter) {
     const same = list.some((first, index) => list.slice(index + 1).some((other) => { const [a, b] = branchContents(exits, tiles, first, other); return a === b; }));
     if (same) report.error(file, `tiles.${id}`, "this junction's branches differ only by length or cost; give each branch a different wing theme or a different mix of spaces (§3.1).");
   }
-  if (chapter.objective && objectiveSources(board) < chapter.objective.count) report.error(file, "tiles", `the objective needs ${chapter.objective.count} ways to progress; the board marks ${objectiveSources(board)} (objective spaces, or exact landings that give objective.progress).`);
+  checkObjective(report, file, chapter, board, tiles, context.rules);
   if (!TOPOLOGIES.includes(board.topology)) report.error(file, "topology", suggest(board.topology, TOPOLOGIES, "a board shape"));
   if ([...tiles.values()].filter((tile) => tile.kind === "shortcut").length < LIMITS.shortcuts) report.error(file, "tiles", "the board has no shortcut tube; every board needs at least one (a `shortcut` space with an `exit`).");
   const passing = [...tiles.values()].filter((tile) => tile.passing?.length || PASSING_KINDS.includes(tile.kind)).length;
@@ -315,9 +316,6 @@ function checkBoard(report, context, file, board, chapter) {
 
 /** Space kinds that act when the peg passes them (spaces.mjs PASSING, and the Front Desk's lap). */
 const PASSING_KINDS = /* @__PURE__ */ Object.freeze(["start", "hazard", "witness"]);
-
-/** The ways a board's objective can move: objective spaces, and exact landings that give objective progress. */
-const objectiveSources = (board) => (board.tiles ?? []).filter((tile) => tile.objective || (tile.exact?.effects ?? []).some((effect) => effect.kind === "objective.progress")).length;
 
 /** A bout pinned to a space by the writer (SM2-239): a fight, against a real opponent who is not the protagonist. */
 function checkPinnedBout(report, context, file, at, tile, chapter) {
@@ -397,7 +395,7 @@ function checkChapter(report, context, entry) {
   if (arc && [chapter.bouts?.boss?.opponentId, chapter.bouts?.elite?.opponentId, ...(chapter.bouts?.fights?.opponents ?? [])].includes(arc.protagonistId)) report.error(file, "bouts", "the protagonist cannot fight themselves; pick another opponent.");
   checkCondition(report, file, "laps.gateOpens", chapter.laps?.gateOpens);
   for (const [index, mutation] of (chapter.laps?.mutations ?? []).entries()) checkEffects(report, context, file, `laps.mutations[${index}].effects`, mutation.effects);
-  if (chapter.objective) checkEffects(report, context, file, "objective.reward", chapter.objective.reward);
+  if (chapter.objective) { checkEffects(report, context, file, "objective.reward", chapter.objective.reward); checkProgressSources(report, file, entry); }
   checkRewards(report, file, "rewards.firstClear", chapter.rewards?.firstClear);
   const page = chapter.consolation?.tornPage;
   if (page && (!page.id || !page.text)) report.error(file, "consolation.tornPage", "a Torn Page needs an id and its text.");
@@ -476,7 +474,7 @@ export function checkPackage(raw, refs) {
     deskItems: new Set((raw.deskItems ?? []).map((item) => item.id)), dice: new Set((raw.dice ?? []).map((die) => die.id)), curses: new Set(Object.keys(meta.curses ?? {})),
     // A script may name a speaker by Catalog ID, by speakers.json id, or by one of the package's aliases (e.g. "LEAD").
     speakerIds: new Set([...refs.fighters, ...refs.speakers, ...Object.keys(meta.aliases ?? {})]),
-    handoffScenes: handoffScenes(arcs), worldIds: new Set(),
+    handoffScenes: handoffScenes(arcs), worldIds: new Set(), rules: { ...DEFAULT_RULES, ...(meta.rules ?? {}) },
   };
   for (const id of meta.saga?.arcs ?? []) if (!arcs.has(id)) report.error("package.json", "saga.arcs", `"${id}" has no arcs/${id}.json.`);
   for (const [alias, id] of Object.entries(meta.aliases ?? {})) if (!refs.fighters.has(id) && !refs.speakers.has(id)) report.error("package.json", `aliases.${alias}`, `"${id}" is not a fighter or a speaker.`);

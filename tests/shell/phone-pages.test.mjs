@@ -260,7 +260,7 @@ test("mobile audit batch 11: the tour holds the page between steps, the FFA ring
 test("mobile audit batch 12: coach call fits, Boss named, slimmer landscape bars, one clear button, Top steps aside", () => {
   assert.match(read("app/today/quarterly-review.css"), /\.bout-reel:has\(\.qr-call\) \.reel-standee img \{ height: clamp\(80px, 13vh, 120px\); \}/, "the three plans fit a short phone (ladder-5)");
   assert.match(read("app/today/quarterly-review.css"), /@media \(max-height: 500px\) and \(orientation: landscape\) \{\n  \.qr-call-plans \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \}/, "sideways, the plans sit side by side");
-  assert.match(phoneMatSource(), /const seatLabel = seat\.isBoss \? bossTitle\(game\) : phoneSeatLabel\(\{ side, name, title, kicker \}\)/, "the Boss keeps its stage line, with a separate identity for each other seat (app/mat/seat-label.ts)");
+  assert.match(phoneMatSource(), /const seatLabel = seat\.isBoss \? bossTitle\(game\) : phoneSeatLabel\(\{ side, name, title, kicker, rank \}\)/, "the Boss keeps its stage line, with a separate identity for each other seat (app/mat/seat-label.ts)");
   assert.match(read("app/play/play-stepper.css"), /body \.play-ready \{ padding-block: 4px; gap: 10px; \}/, "a slim ready bar sideways (mat-6)");
   assert.match(read("app/ui/globals.css"), /\.search-box input\[type="search"\]::-webkit-search-cancel-button \{ -webkit-appearance: none; appearance: none; \}/, "one clear button (reference-10)");
   assert.match(read("app/ui/globals.css"), /:root\[data-app-route="jobs"\] \.back-to-top \{ display: none; \}/, "Top stays off the Job Board's buttons (ladder-7)");
@@ -471,4 +471,13 @@ test("the Pack Counter separates the one-ticket price from the balance and shows
   assert.match(counter, /Math\.min\(chosen\.cardsPerPack, chosen\.total - chosen\.owned\)/);
   assert.match(counter, /reward\.kind === "unlock-character" \? `Collect all \$\{series\.total\} to unlock fighter \$\{name\}` : `Collect all \$\{series\.total\} to unlock \$\{name\}`/);
   assert.match(read("app/collection/pack-counter.css"), /\.pack-counter-open \{ grid-column: 1 \/ -1;[^}]*width: 100%;/);
+});
+
+test("W2-08: the Quarterly Review's equipment is a dossier chip that stays a button; Start is the .bout-fight CTA with the next pay under it", () => {
+  const panel = read("app/today/quarterly-review-panel.tsx");
+  assert.match(panel, /<button type="button" className="qr-equipment" ref=\{buttonRef\} aria-haspopup="dialog" onClick=\{onOpen\}>/);
+  assert.match(panel, /className="bout-fight qr-start"[^\n]+onClick=\{start\}[^\n]+\n\s*\{\(record\.active \|\| left > 0\) && <p className="qr-next-pay">\{nextPayWords\(nextMilestone\(week, record\.best\)\)\}<\/p>\}/);
+  const css = read("app/today/quarterly-review.css");
+  assert.match(css, /\.qr-equipment \{[^}]*min-height: 64px;/, "the chip is a 44px+ target");
+  assert.match(css, /prefers-reduced-motion: reduce\)[^\n]*\.qr-equipment, \.qr-equipment:active \{ transition: none; translate: none; \}/);
 });

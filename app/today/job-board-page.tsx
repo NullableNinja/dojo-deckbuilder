@@ -184,21 +184,27 @@ const viewOf = (posting: Posting, today: string): JobView => posting.done ? "fil
 
 const LEDGER_REWARDS = [...COSMETICS.title, ...COSMETICS.cardBack].filter((item) => item.contracts !== undefined).sort((a, b) => (a.contracts ?? 0) - (b.contracts ?? 0));
 
-/** The punch card (every contract won punches one hole) and the contract ledger (different contracts completed). */
+/**
+ * The punch card, always in view under the board's hero (design study W2-09): every contract won punches one of its ten
+ * holes, and a full card pays the prize content/packs.json names. The holes are decorative; the line says the count.
+ */
+function PunchStrip({ progress }: { progress: JobProgress }) {
+  const tally = tallyJobs(progress);
+  return <div className="jobs-punch-strip" role="group" aria-label="Punch card">
+    <span className="jobs-punch-strip__label">Punch card{tally.cardsFilled ? ` · ${tally.cardsFilled} filled` : ""}</span>
+    <ol aria-hidden="true">{Array.from({ length: PUNCHES_PER_CARD }, (_, index) => <li key={index} className={index < tally.punches ? "is-punched" : ""} />)}</ol>
+    <span className="jobs-punch-strip__count"><b>{tally.punches}/{PUNCHES_PER_CARD}</b> · full card: {grantWords(PUNCH_PRIZE, "a prize")}</span>
+  </div>;
+}
+
+/** The contract ledger (different contracts completed) and client trust; the punch card is always in view (PunchStrip). */
 function JobRecords({ progress }: { progress: JobProgress }) {
   const tally = tallyJobs(progress);
   const clients = [...new Set(progress.completions.map(({ client }) => client).filter(Boolean))]
     .map((id) => ({ id, jobs: jobsForClient(progress, id) }))
     .sort((a, b) => b.jobs - a.jobs);
-  const prize = grantWords(PUNCH_PRIZE, "a prize");
   const next = LEDGER_REWARDS.find((item) => (item.contracts ?? 0) > tally.ledger);
   return <section className="jobs-records" aria-label="Your Job Board record">
-    <div className="jobs-punch paper-stack">
-      <span className="eyebrow">Punch card{tally.cardsFilled ? ` · ${tally.cardsFilled} filled` : ""}</span>
-      <b>{tally.punches} of {PUNCHES_PER_CARD} punches</b>
-      <ol aria-hidden="true">{Array.from({ length: PUNCHES_PER_CARD }, (_, index) => <li key={index} className={index < tally.punches ? "is-punched" : ""} aria-hidden="true" />)}</ol>
-      <small>Every contract you win punches a hole. A full card pays {prize}.</small>
-    </div>
     <div className="jobs-ledger paper-stack">
       <span className="eyebrow">Contract ledger</span>
       <b>{tally.ledger} <small>of {BOARD.contracts.length} contracts filed</small></b>
@@ -272,6 +278,7 @@ export default function JobBoardPage({ focusPosting }: { focusPosting?: { day: s
       reroll={canReroll(today, progress, posting.contract.id) && posting.day === today ? () => swap(posting.contract.id) : null}
       sendTeam={backupRoster(roster, posting).length >= BACKUP_TEAM_SIZE ? () => setBackupPosting(posting) : null} />
   </li>;
+  // The full-board bonus as content/packs.json writes it (W2-09: the hero says what a full board pays); never hardcoded.
   const bonus = Object.keys(FULL_BOARD_BONUS).length ? ` for ${grantWords(FULL_BOARD_BONUS)}` : "";
   const todayFollowUps = view === "today" ? shown.filter((posting) => isEpilogue(posting.contract)) : [];
   const primaryRows = view === "today" ? shown.filter((posting) => !isEpilogue(posting.contract)) : shown;
@@ -282,7 +289,8 @@ export default function JobBoardPage({ focusPosting }: { focusPosting?: { day: s
         <h1 id="jobs-title">{BOARD.title}</h1>
         <p className="jobs-objective">Defeat the target to collect the contract fee.</p>
       </div>
-      <div className="page-hero-tally"><b>{finished}</b><span>of {daily.length} daily jobs</span></div>
+      <div className="page-hero-tally"><b>{finished}</b><span>of {daily.length} daily jobs</span>{bonus && <small className="jobs-full-board">Full board: {grantWords(FULL_BOARD_BONUS)}</small>}</div>
+      <PunchStrip progress={progress} />
     </header>
     <label className="jobs-fighter"><span>Taking jobs as</span>
       <select ref={fighterPicker} value={fighterId} onChange={(event) => {
@@ -310,7 +318,7 @@ export default function JobBoardPage({ focusPosting }: { focusPosting?: { day: s
         <div><dt>Retry and backup</dt><dd>Get extra Focus after a loss. After {BACKUP_LOSSES} losses on the same job, you can send a team.</dd></div>
       </dl>
     </details>
-    <details className="reference-disclosure jobs-record-drawer"><summary>Contract records</summary><JobRecords progress={progress} /></details>
+    <details className="reference-disclosure jobs-record-drawer"><summary>Contract ledger</summary><JobRecords progress={progress} /></details>
     {backupPosting && <TeamBackup posting={backupPosting} fighters={backupRoster(roster, backupPosting)}
       onConfirm={(fighters) => sendTeam(backupPosting, fighters)} onClose={() => setBackupPosting(null)} />}
   </main>;

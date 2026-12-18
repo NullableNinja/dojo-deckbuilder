@@ -7,7 +7,7 @@ type Strip = { hp: number; maxHp: number; xp: number; level: number; nextLevelAt
 export function SagaStrip({ chapterLabel, strip, objective, gate, loan, onMenu }: {
   chapterLabel: string;
   strip: Strip;
-  objective: { label: string; progress: number; count: number; done: boolean } | null;
+  objective: { label: string; status: string | null; done: boolean; failed: boolean } | null;
   gate: { open: boolean; text: string };
   /** The protagonist's name when Story lends them (framework §1.10, SM2-216). */
   loan: string | null;
@@ -29,7 +29,7 @@ export function SagaStrip({ chapterLabel, strip, objective, gate, loan, onMenu }
       <div><dt>Nudges</dt><dd>{strip.tokens.nudge ?? 0}</dd></div>
     </dl>
     <p className={`saga-goal${gate.open ? " is-open" : ""}`}>
-      {objective && <span className={objective.done ? "is-done" : undefined}><b>Board bonus</b> {objective.label} {objective.progress}/{objective.count}</span>}
+      {objective && <span className={objective.done ? "is-done" : objective.failed ? "is-missed" : undefined}><b>Board bonus</b> {objective.label} · {objective.status}</span>}
       <span><b>Gate</b> {gate.text}</span>
     </p>
     {(strip.ious.length > 0 || strip.curses.length > 0) && <p className="saga-slips">

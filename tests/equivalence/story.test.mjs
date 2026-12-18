@@ -15,7 +15,10 @@ const TABLE = withEdition(TABLE_SETTINGS, "second-printing");
 const EVENT = { kind: "saga", id: "parry-1:equivalence", chapter: "parry-1" };
 const boutFor = (seed) => ({ protagonistId: "DDB-CHR-CORE-001", opponentId: "DDB-CHR-CORE-006", difficulty: "student", seed, seats: [{ hp: 25, maxHp: 25 }, { hp: 14, maxHp: 14 }], kind: "fight", chapterId: "parry-1" });
 const paid = (seed, receipt) => receiptDigest(receipt, receipt ? payMatch(freshCareer(seed), receipt).payroll : null);
-const cases = (play) => Object.fromEntries(SEEDS.map((seed) => [`seed-${seed}`, () => play(seed)]));
+const cases = (play, seeds = SEEDS) => Object.fromEntries(seeds.map((seed) => [`seed-${seed}`, () => play(seed)]));
+/** The hand-back runner's seeds: the shared ones, but 6 for 5, whose bout ends by knockout inside the two hand-played
+ *  turns and so never reaches the hand-back (it recorded `handBack: null` and checked nothing about it). */
+const HAND_BACK_SEEDS = SEEDS.map((seed) => (seed === 5 ? 6 : seed));
 
 function watchedBout(seed) {
   const { session, game } = sagaBoutSession(boutFor(seed), TABLE, EVENT);
@@ -71,7 +74,7 @@ digestRunner("story-hand-back", "taken over, two turns played by hand, handed ba
   if (!back) return { handBack: null, ...sessionDigest(onMat) };
   playOnTape(back.session, back.game);
   return { handTurns, fromEvent: back.fromEvent, ...sessionDigest(back.session), ...paid(seed, storyReceipt(back.session, { speed: 2 })) };
-}));
+}, HAND_BACK_SEEDS));
 
 const ENV = demoEnv();
 digestRunner("story-chapter", "a whole Story chapter board run (parry-1) on the auto policy", cases((seed) => {
@@ -79,13 +82,12 @@ digestRunner("story-chapter", "a whole Story chapter board run (parry-1) on the 
   return { status: state.status, hp: state.hp, bouts: state.bouts.length, actions: actions.length, actionHash: stableHash(actions), stateHash: stableHash(state), statsHash: stableHash(stats) };
 }));
 
-// The hand-back runner above must really exercise the hand-back: a case whose bout ends inside the two hand-played
-// turns records `handBack: null` and checks nothing about it (seed 5 does: a knockout in round 3). If the seeds or the
-// engine ever let most cases end early, the recorded digests would still match while the hand-back went untested.
-test("the hand-back is exercised in at least 5 of the 6 seeded cases", () => {
-  const reached = SEEDS.filter((seed) => {
+// The hand-back runner above must really exercise the hand-back in every case: one whose bout ends inside the two
+// hand-played turns records `handBack: null` and checks nothing about it (seed 5 did, so the runner uses 6 instead).
+test("the hand-back is exercised in every seeded case", () => {
+  const reached = HAND_BACK_SEEDS.filter((seed) => {
     const { save } = takeOverAt(seed);
     return save && handBackToRingside(playTwoTurnsByHand(save).save()) !== null;
   });
-  assert.ok(reached.length >= SEEDS.length - 1, `the hand-back is reached for seeds ${reached.join(", ") || "none"} of ${SEEDS.join(", ")}`);
+  assert.deepEqual(reached, HAND_BACK_SEEDS, `the hand-back is reached for seeds ${reached.join(", ") || "none"} of ${HAND_BACK_SEEDS.join(", ")}`);
 });
