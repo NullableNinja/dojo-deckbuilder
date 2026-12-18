@@ -58,7 +58,7 @@ function stageKey(event: React.KeyboardEvent, toggle: () => void, step: (delta: 
 /** Return keyboard focus to the reel opener when closing via Escape or the close button. */
 const refocusWhenLost = (target: React.RefObject<HTMLElement | null>) => window.setTimeout(() => { if (document.activeElement === document.body) target.current?.focus({ preventScroll: true }); });
 
-function Viewer({ saved, code }: { saved: SavedSession; code: string | null }) {
+function Viewer({ saved, code, redosOpen }: { saved: SavedSession; code: string | null; redosOpen: boolean }) {
   const built = useMemo(() => buildFrames(saved), [saved]);
   const frames = built?.frames ?? null;
   const reel = useMemo(() => buildReel(saved), [saved]);
@@ -73,7 +73,6 @@ function Viewer({ saved, code }: { saved: SavedSession; code: string | null }) {
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(2);
   const [copied, setCopied] = useState("");
   const watchButton = useRef<HTMLButtonElement>(null);
-  const redosOpen = useRedosOpen();
   const stage = useRef<HTMLDivElement>(null);
   const reviewPanel = useRef<HTMLDivElement>(null);
   const last = (frames?.length ?? 1) - 1;
@@ -217,6 +216,7 @@ export default function ReplayPage({ code }: { code?: string }) {
   // Opened from a match result: the way back reopens that result (app/result/result-return.ts).
   const backTo = useMemo(() => resultFor(code), [code]);
   const [saved, setSaved] = useState<SavedSession | null | "loading" | "invalid" | "retired">(code ? "loading" : null);
+  const redosOpen = useRedosOpen();
   useEffect(() => {
     if (!code) { setSaved(null); return; }
     let live = true;
@@ -229,7 +229,7 @@ export default function ReplayPage({ code }: { code?: string }) {
     {saved === "loading" && <p className="replay-quiet">Unsealing the evidence…</p>}
     {saved === "retired" && code && <RetiredReplay code={code} />}
     {saved === "invalid" && <p className="replay-error">That replay code could not be read. It may be cut short, or from a different version of the rules.</p>}
-    {saved && typeof saved === "object" && <Viewer key={code} saved={saved} code={code ?? null} />}
+    {saved && typeof saved === "object" && <Viewer key={code} saved={saved} code={code ?? null} redosOpen={redosOpen} />}
     {!code && <Archive />}
   </main>;
 }
