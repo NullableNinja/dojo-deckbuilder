@@ -211,3 +211,23 @@
   .kata-list--rows b { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .kata-sealed-stamp, .kata-list--rows .kata-list-stamp { transform: none; } }
+
+/* W2-22 (docs/design/design-study-2026-12.md, KATA-1). The hero tally says what unlocks next; a problem row leads with
+   its number as a round position glyph (an empty ring when open, brass when solved, filled brass when clean); and on
+   phones the folder strip's ‹ n of N › sit together in a row of their own under the tabs, the counter between the arrows. */
+.kata-page .page-hero-tally { flex-wrap: wrap; justify-content: center; }
+.kata-tally-next { flex-basis: 100%; color: var(--pf-ink-soft); font: 700 11px/1.3 var(--pf-mono); letter-spacing: .04em; text-transform: uppercase; }
+.kata-tally-next b { color: var(--pf-ink); font: inherit; }
+.kata-list-glyph { display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid var(--pf-line-strong); border-radius: 50%; color: var(--pf-ink); background: var(--pf-surface); font: 400 18px/1 var(--pf-display); }
+.kata-list-glyph.is-solved { border-color: var(--pf-brass); color: var(--pf-brass-text); }
+.kata-list-glyph.is-clean { border-color: var(--pf-brass); color: var(--pf-ink); background: var(--pf-brass); }
+:root[data-theme="dark"] .kata-list-glyph.is-solved { color: var(--pf-brass); }
+:root[data-theme="dark"] .kata-list-glyph.is-clean { color: var(--pf-canvas); }
+.kata-list--rows .kata-list-glyph { grid-area: number; }
+@media (max-width: 860px) {
+  .page-tabs-shell.is-sticky.kata-folder > .page-tabpanel { scroll-margin-top: calc(var(--pf-mobile-header-space) + var(--pf-strip-height) + 58px); }
+  .page-tabs-shell.is-sticky.kata-folder > .page-tabs-bar > .page-tabs { grid-column: 1 / -1; }
+  .page-tabs-shell.is-sticky.kata-folder > .page-tabs-bar > .page-tabs-pager { display: flex; grid-column: 1 / -1; grid-row: 2; justify-content: center; align-items: center; gap: 4px; padding: 2px 0 4px; }
+  .page-tabs-shell.is-sticky.kata-folder .page-tabs-step { grid-row: auto; grid-column: auto; min-width: 44px; }
+  .page-tabs-shell.is-sticky.kata-folder .page-tabs-count { grid-row: auto; grid-column: auto; order: 0; justify-self: auto; min-width: 72px; padding: 0 6px; font-size: 12px; line-height: 44px; text-align: center; }
+}
