@@ -15,7 +15,7 @@ import { ChoicePanel, GrudgeSheet, MerchantPanel, NoticeSlip, RouteCards, TwistC
 import { IncidentChoices, OfferCard } from "./run-offers";
 import { handFloorNote } from "./ladder-orders-ui";
 import type { useChainAfter } from "./ladder-chain-after";
-import { LadderObjectivePreview, LadderObjectiveProgress, useLadderPayPreview } from "./ladder-objective-preview";
+import { LadderObjectivePreview, LadderObjectiveProgress, PayChip, useLadderPayPreview } from "./ladder-objective-preview";
 import { BY_ID, portrait, shortName } from "./ladder-fighters";
 import { PaperDie } from "../story/story-die";
 // The corridor rides in the Ladder's own lazy route chunk: a chunk of its own would add its name to Home's preload map.
@@ -138,12 +138,19 @@ function BoutPanel({ run, stop, compact, controls, lead, briefing }: { run: Fiel
   const actions = <>
     <div className="field-bout-controls pf-pinned-cta">
       {onResume ? <button type="button" className="button primary" onClick={onResume}>Resume the bout</button> : <>
-        <button type="button" className="button primary" onClick={onAuto} disabled={battling} aria-describedby={payEstimate ? autoPayId : undefined}>{battling ? "Battling…" : rival ? "Watch the reel" : "Auto-battle"}</button>
-        <button type="button" className="button ghost" onClick={onFightYourself} disabled={battling} aria-describedby={payEstimate ? handPayId : undefined}>Fight it yourself</button>
+        {/* W2-12: each way's Merit as a chip under its button, from the career's own forecast (content/packs.json). */}
+        <span className="field-bout-choice">
+          <button type="button" className="button primary" onClick={onAuto} disabled={battling} aria-describedby={payEstimate ? autoPayId : undefined}>{battling ? "Battling…" : rival ? "Watch the reel" : "Auto-battle"}</button>
+          {payEstimate && <PayChip id={autoPayId} estimate={payEstimate.auto} />}
+        </span>
+        <span className="field-bout-choice">
+          <button type="button" className="button ghost" onClick={onFightYourself} disabled={battling} aria-describedby={payEstimate ? handPayId : undefined}>Fight it yourself</button>
+          {payEstimate && <PayChip id={handPayId} estimate={payEstimate.hand} />}
+        </span>
         <button type="button" className="button ghost field-chain-start" onClick={battling ? after.toggle : chain.press} aria-pressed={battling ? after.on : undefined} disabled={chain.handFloor < stop.floor + 1} aria-describedby="field-chain-note">{battling && after.on ? "Starts after this bout" : <>Auto-continue <span aria-hidden="true">⇥</span></>}</button>
       </>}
     </div>
-    {!onResume && payEstimate && <LadderObjectivePreview preview={payEstimate} activeId={handPayId} autoId={autoPayId} showMeter={compact} />}
+    {!onResume && payEstimate && <LadderObjectivePreview preview={payEstimate} showMeter={compact} />}
   </>;
   return <div className={`field-bout${rival ? " field-bout--grudge" : ""}`}>
     {lead && <div className="field-bout-lead">{lead}</div>}
