@@ -16,20 +16,26 @@ export type ReelWatch = {
   watched(): boolean;
   /** The fastest speed the reel played at, 1 when it never sped up. */
   speed(): number;
+  /** Seconds the reel was on screen, from its start to its last beat (or until now, before it finishes). */
+  seconds(): number;
 };
 
-export function reelWatch(): ReelWatch {
+/** `now`: a clock in milliseconds (the page's; a test passes its own). */
+export function reelWatch(now: () => number = () => Date.now()): ReelWatch {
   let missed = false;
   let done = false;
   let fastest = 1;
+  let startedAt = now();
+  let endedAt: number | null = null;
   const miss = () => { if (!done) missed = true; };
   return {
-    start(hidden = false) { missed = hidden; done = false; fastest = 1; },
+    start(hidden = false) { missed = hidden; done = false; fastest = 1; startedAt = now(); endedAt = null; },
     skip: miss,
     pageHidden: miss,
     pace(speed) { if (!done && speed > fastest) fastest = speed; },
-    finish() { done = true; },
+    finish() { if (!done) endedAt = now(); done = true; },
     watched: () => !missed,
     speed: () => fastest,
+    seconds: () => ((endedAt ?? now()) - startedAt) / 1000,
   };
 }

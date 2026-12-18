@@ -1,8 +1,12 @@
-# A watched reel's level credit at phone pacing (economy lane, Dec 18; for the lead)
+# A watched reel's level credit at phone pacing (economy lane, Dec 18)
 
 The Mobile lane's W1-10 asks to cut the auto-battle reel's beats to about 650 ms, show about 10 strikes and merge blocked
 runs. That would take a 1x Ladder reel from about 30 s to about 10 s. The rule at stake is in `earnRules.clearance`:
-watching never out-levels playing per minute. This is a design note: nothing is built.
+watching never out-levels playing per minute.
+
+**Decided (lead, delegated by the owner, Dec 18): option B, built.** A watched reel's credit is keyed to its measured
+seconds on screen against today's 30 s reel (`earnRules.clearance.referenceReelSeconds`), so no player's current pay
+changes. Option C stays documented below as a future option.
 
 All per-bout numbers are paid by the real economy (`applyMatchResult`, Certified, 2 promotions, the first-win-of-day
 bonus left out). A typical player wins 55%.
@@ -74,11 +78,19 @@ Counted per bout and per hour, with 60-second stops (the simulator's typical Lad
 | B (length) | No, for quick walkers (today's breach stays) | none today; −57% an hour after the cut at 1x |
 | C (cap) | Yes, always | −42% a bout today: owner decision |
 
-**Recommendation:** C, put to the owner as a deliberate change, because it is the stated rule and the only one that
-holds whatever the Mobile lane does to pacing. If the owner keeps "a watched reel counts in full" (target B of the
-auto-pacing study), the honest fix is to drop the "per minute" wording and state the rule per session, at the
-simulator's stop time. Then B guards the cut. **Either way, don't ship the 10-second reel on today's label weights:**
-that is the one option that makes watching beat playing for a typical quick walker by 1.7 times.
+**What was built (B).** The reel measures its seconds on screen, from its start to its last beat
+(`app/ladder/ladder-reel-watch.ts`). The Ladder files them through the one reward door
+(`fileResult(..., { watchedSeconds })`), and the receipt carries `timesheet.watchedSeconds`. The engine counts a free
+watched source at its weight × `min(1, watchedSeconds / referenceReelSeconds)` (`engine/economy/watched-source.mjs`).
+- A 30 s 1x reel files exactly today's credit, and today's 2x reel (15 s) files what the 2x label filed.
+- A 10 s reel files a third.
+- A receipt without the seconds keeps the speed rule.
+
+Tests: `tests/career/reel-seconds-credit.test.mjs`.
+
+**Future option (C), not built:** cap a watched reel at the hand-play rate per minute on screen (13.3 counted a minute
+today). It is the only setting that holds "never out-levels playing per minute" at any stop time, at −42% a bout for
+today's 1x reel. It would reuse the same `watchedSeconds`, with a different formula.
 
 Not measured: real stop times on phones (60 s and 20 s are assumptions; 0 s is the bound), hand-play speed on a phone,
 and the Mobile lane's exact reel length after merging blocked runs (10 s is their estimate).
