@@ -105,7 +105,7 @@ export function ReprintedCardsLink({ className = "" }: { className?: string }) {
   const [open, setOpen] = useState(false);
   if (!reprinted || !listOffered(record, reprinted.cards.length, reprinted.migrated)) return null;
   return <>
-    <button type="button" className={`text-link reprint-link${className ? ` ${className}` : ""}`} aria-haspopup="dialog" onClick={() => setOpen(true)}>Reprinted cards ({reprinted.cards.length})</button>
+    <button type="button" className={`text-link reprint-link${className ? ` ${className}` : ""}`} aria-haspopup="dialog" onClick={() => setOpen(true)}>Your renamed cards ({reprinted.cards.length})</button>
     <ReprintedCardsSheet open={open} cards={reprinted.cards} onClose={() => { setOpen(false); markSeen(); }} />
   </>;
 }
