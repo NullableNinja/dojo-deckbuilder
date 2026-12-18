@@ -25,7 +25,7 @@ import { PageTabs, type PageAdvance, type PageTab } from "../ui/page-tabs";
 import { paperScrollBehavior, prefersReducedMotion } from "../ui/paper-toast-context";
 import { navigate, serializeRoute, type FundamentalsStudy } from "../shell/routing";
 import { saveKey } from "../platform/save-manifest";
-import { visitStorage } from "../platform/save-store";
+import { tryWrite, visitStorage } from "../platform/save-store";
 import "./fundamentals.css";
 import { useMediaQuery } from "../ui/use-media-query";
 
@@ -204,7 +204,7 @@ export default function FundamentalsPage({ study }: { study?: FundamentalsStudy 
   });
   const chooseFighter = (id: string) => {
     setFighterId(id);
-    try { visitStorage.setItem(FIGHTER_KEY, id); } catch { /* The exhibit remains playable with storage blocked. */ }
+    tryWrite(visitStorage, FIGHTER_KEY, id); // The exhibit remains playable with storage blocked.
   };
   // The printing the exams are dealt in decides which Kata set and Card Library tab the examiners point to.
   const edition = matchEdition("exam");
