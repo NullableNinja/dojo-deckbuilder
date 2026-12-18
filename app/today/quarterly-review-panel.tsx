@@ -25,10 +25,10 @@ import { fighterShortName, pickerFighter } from "../play/fighter-roster";
 import { matchTable, useMatchEdition } from "../result/match-edition";
 import { editionOf, type Edition } from "../play/editions";
 import type { SavedSession, TableOptions } from "../mat/engine-session";
-import { ENGINE_DUEL_STORAGE_KEY, NEEDS_THE_PLAYER, savedDuelEvent } from "../play/launch-queue";
+import { ENGINE_DUEL_STORAGE_KEY, savedDuelEvent } from "../play/launch-queue";
 import { attemptsLeft, closeCoachedAttempt, equipmentRule, fileDamage, nextPayWords, readReview, REVIEW, REVIEW_MILESTONES, rewardLabel, reviewFor, saveCoachedAttempt, startCoachedAttempt, weekKey, type CoachedAttemptSave, type ReviewReportSave } from "./quarterly-review";
 import { navigate } from "../shell/routing";
-import { handoffFighters, weeklySetup } from "./quarterly-raid";
+import { attemptSetup, handoffLaunch } from "./quarterly-raid";
 import "./quarterly-review.css";
 import { FoldPay, LeadOn } from "../result/result-primary";
 import { VerdictPanel } from "../ui/verdict-panel";
@@ -107,7 +107,7 @@ function RewardGap({ week, best, paid }: { week: string; best: number; paid: boo
 /** This attempt's setup (today's Quick Duel or the V3 raid) and the two fighters backing your lead in a raid. */
 function weeklyAttempt(week: string, lead: string | undefined, roster: IndexedFighter[], active: CoachedAttemptSave | undefined, edition: Edition) {
   const owned = roster.map((card) => card.catalogId);
-  const setup = lead ? weeklySetup(week, lead, owned, active?.edition ?? edition, undefined, active?.team) : null;
+  const setup = lead ? attemptSetup(week, lead, owned, edition, active) : null;
   return { owned, setup, bench: setup?.rosters?.[0].slice(1) ?? [] };
 }
 
@@ -200,7 +200,7 @@ function useReviewAttempt(week: string, selectedFighter: string | undefined, own
 
   const handoffEvent = (id: string) => ({ kind: "weekly", id: week, attemptId: id, from: "#today/review", context: { title: REVIEW.title, facts: [] } });
   const openMat = (saved: SavedSession, id: string, allowReplace = false) => {
-    openActivityBout({ ...handoffFighters(saved.setup), seed: saved.setup.seed, table: saved.setup.table as TableOptions, difficulty: saved.setup.difficulty ?? REVIEW.difficulty, event: handoffEvent(id), restore: saved, auto: NEEDS_THE_PLAYER }, { replaceConfirmed: allowReplace });
+    openActivityBout(handoffLaunch(saved, handoffEvent(id), REVIEW.difficulty), { replaceConfirmed: allowReplace });
   };
   const start = () => {
     setIssue("");
@@ -211,8 +211,8 @@ function useReviewAttempt(week: string, selectedFighter: string | undefined, own
     try {
       const table = TABLE(saved?.edition);
       const edition = editionOf({ mode: "quick-duel", table });
-      const next = buildAttempt(week, fighterId, owned, table, saved);
-      const stored = saved ?? startCoachedAttempt(week, fighterId, edition, undefined, next.team);
+      const { attempt: next, bossRevision } = buildAttempt(week, fighterId, owned, table, saved);
+      const stored = saved ?? startCoachedAttempt(week, fighterId, edition, undefined, next.team, bossRevision);
       refresh();
       if (!stored) {
         if (!readReview(week).active && attemptsLeft(readReview(week)) > 0) setIssue("The review didn't start. This browser couldn't save the attempt. Free some space and try again.");
@@ -288,9 +288,12 @@ function savedReport(id: string, damage: number, rounds: number, match: Payroll 
   return { id, damage, rounds, match: compact(match), milestones: compact(milestones) };
 }
 
-/** An attempt's bout: today's Quick Duel, or the V3 raid with its team (app/today/quarterly-raid.ts), replayed to `saved`. */
+/**
+ * An attempt's bout: today's Quick Duel, or the V3 raid with its team (app/today/quarterly-raid.ts), replayed to `saved`,
+ * on the rules a saved attempt was dealt. Returns the Boss rules revision dealt, for a new attempt to store.
+ */
 function buildAttempt(week: string, fighterId: string, owned: string[], table: TableOptions, saved?: CoachedAttemptSave) {
-  const { fighterId: _lead, opponentId, edition: _edition, ...dealt } = weeklySetup(week, fighterId, owned, editionOf({ mode: "quick-duel", table }), undefined, saved?.team);
+  const { fighterId: _lead, opponentId, edition: _edition, ...dealt } = attemptSetup(week, fighterId, owned, editionOf({ mode: "quick-duel", table }), saved);
   const review = startReview({ ...dealt, table });
   const [player, boss] = review.session.game.players;
   const team = dealt.rosters?.[0];
@@ -300,7 +303,7 @@ function buildAttempt(week: string, fighterId: string, owned: string[], table: T
     coach(review, plan);
     attempt = play(attempt);
   }
-  return attempt;
+  return { attempt, bossRevision: dealt.bossRevision === 3 ? (3 as const) : undefined };
 }
 
 /** Each reel beat carries the engine event index used for handoff. */
