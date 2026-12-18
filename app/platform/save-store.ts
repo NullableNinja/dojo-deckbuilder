@@ -363,6 +363,10 @@ export function exportableRecords(storage: Pick<StorageBackend, "key" | "length"
   return Object.fromEntries(Object.entries(listRecords(storage)).filter(([name]) => isExported(name) && !(light && isHeavy(name))));
 }
 
+/** Run before applyRecords replaces a stored record: app/platform/unreadable-saves.ts keeps text this build can't read aside. */
+let beforeReplace: (backend: StorageBackend, key: string) => void = () => {};
+export function onBeforeReplace(hook: (backend: StorageBackend, key: string) => void) { beforeReplace = hook; }
+
 /**
  * Write a set of records with the change times they carry (a cloud merge) instead of "now". A null
  * value removes the record. Returns the names written. Change notices go out as for any write.
@@ -374,6 +378,7 @@ export function applyRecords(records: Record<string, string | null>, stamps: Sav
   for (const [name, value] of Object.entries(records)) {
     if (movesWithPlayer(name) && switchedElsewhere(backend)) continue; // another tab switched accounts: see above
     try {
+      beforeReplace(backend, saveKey(name));
       if (value === null) backend.removeItem(saveKey(name));
       else backend.setItem(saveKey(name), value);
       written.push(name);

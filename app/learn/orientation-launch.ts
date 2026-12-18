@@ -9,7 +9,7 @@ import { careerStore } from "../career/career.ts";
 
 type OrientationStatus = { completed: boolean; won: boolean; declined?: true };
 
-const orientationRecord = defineRecord<OrientationStatus>({
+const orientationRecord = defineRecord<OrientationStatus>({ label: "Orientation record",
   key: saveKey("paper-fu-orientation-v1"),
   version: 1,
   parse: (value) => {

@@ -2,21 +2,11 @@
 // not migration). For each root cause, text this build can't read is (1) not written over unseen, (2) kept aside in its
 // own stash, (3) announced once per visit, and (4) the next write still works. Part b: the mat says so instead of
 // deleting or bouncing, a slot holding anything asks before it is replaced, and a dropped launch is told.
-import "../helpers/tsx-hooks.mjs";
+import { memory, reset, visit } from "../helpers/unreadable-world.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
-
-function area() {
-  const data = new Map();
-  return { data, get length() { return data.size; }, key: (index) => [...data.keys()][index] ?? null, getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, String(value)), removeItem: (key) => data.delete(key) };
-}
-const memory = area();
-const visit = area();
-globalThis.window = { localStorage: memory, sessionStorage: visit, location: { hash: "" }, addEventListener() {}, removeEventListener() {}, dispatchEvent() {} };
-const { setSaveBackend, saveStorage } = await import("../../app/platform/save-store.ts");
-setSaveBackend("local", () => memory);
-setSaveBackend("visit", () => visit);
-const { keepAside, keptAsideWords, keptThisVisit, resetKeptNotices, stashKeyFor } = await import("../../app/platform/unreadable-saves.ts");
+const { saveStorage } = await import("../../app/platform/save-store.ts");
+const { keepAside, keptAsideWords, keptThisVisit, stashKeyFor } = await import("../../app/platform/unreadable-saves.ts");
 const { RECORD_MAX_CHARS } = await import("../../app/platform/record-limits.ts");
 const { isExported, isSynced, recordName } = await import("../../app/platform/save-manifest.ts");
 const { defineRecord } = await import("../../app/platform/save-record.ts");
@@ -31,7 +21,6 @@ const { FIELD_TEST_KEY } = await import("../../app/ladder/ladder-status.ts");
 const { peekLaunch, takeDroppedLaunch } = await import("../../app/play/launch-queue.ts");
 const { CAREER_KEY, createCareerStore, parseStoredRecord } = await import("../../app/career/career.ts");
 
-const reset = () => { memory.data.clear(); visit.data.clear(); resetKeptNotices(); };
 const LIST_KEY = "paper-fu:test-list-v1";
 const list = defineRecord({ key: LIST_KEY, version: 1, label: "test list", parse: (value) => (Array.isArray(value) ? value : null), empty: () => [] });
 
@@ -57,7 +46,7 @@ for (const cause of ROOT_CAUSES) {
     cause.write();
     assert.notEqual(memory.getItem(cause.key), cause.unreadable, "the write went ahead");
     assert.equal(memory.getItem(stashKeyFor(cause.key)), cause.unreadable, "(1, 2) the unreadable text is kept in its own stash, not lost");
-    assert.deepEqual(keptThisVisit().map((entry) => [entry.key, entry.label, entry.tooLarge]), [[cause.key, cause.label, false]], "(3) announced");
+    assert.deepEqual(keptThisVisit().map((entry) => [entry.key, entry.label, entry.result]), [[cause.key, cause.label, "kept"]], "(3) announced");
     cause.write();
     assert.equal(keptThisVisit().length, 1, "(3) once per record per visit");
     assert.ok(cause.readsBack(), "(4) the next write still works");
@@ -69,20 +58,27 @@ test("the stash holds the latest unreadable text only, stays on this device, and
   keepAside(LIST_KEY, "first", "test list", memory);
   keepAside(LIST_KEY, "second", "test list", memory);
   assert.equal(memory.getItem(stashKeyFor(LIST_KEY)), "second", "overwritten, never accumulated");
-  assert.equal(keptThisVisit().length, 1, "told once");
+  assert.equal(keptThisVisit().length, 1, "one notice per record");
   const name = recordName(stashKeyFor(LIST_KEY));
   assert.deepEqual([isExported(name), isSynced(name)], [false, false], "never in a save file, code or the cloud");
   reset();
-  assert.equal(keepAside(LIST_KEY, "x".repeat(RECORD_MAX_CHARS + 1), "test list", memory), false);
-  assert.equal(memory.getItem(stashKeyFor(LIST_KEY)), null, "too large: not kept");
-  assert.equal(keptThisVisit()[0].tooLarge, true);
+  keepAside(LIST_KEY, "older", "test list", memory);
+  assert.equal(keepAside(LIST_KEY, "x".repeat(RECORD_MAX_CHARS + 1), "test list", memory), null);
+  assert.equal(memory.getItem(stashKeyFor(LIST_KEY)), null, "too large: not kept, and the stale stash is cleared");
+  assert.equal(keptThisVisit()[0].result, "too-large", "told again: the result changed");
   assert.match(keptAsideWords(keptThisVisit()[0]).message, /too large to keep aside/, "and the notice says so");
 });
 
-test("the notice's words come from one place, name the record and carry no ids", () => {
-  const { title, message } = keptAsideWords({ key: "paper-fu:paper-fu-field-test-v1", label: "Corporate Ladder record", tooLarge: false });
-  assert.equal(title, "A saved Corporate Ladder record couldn't be read; it's been kept aside");
-  assert.doesNotMatch(`${title} ${message}`, /paper-fu|-v1|:/);
+test("the notice's words come from one place, name the record, say what happens next and carry no ids", () => {
+  const words = (result, outcome) => keptAsideWords({ key: "paper-fu:paper-fu-field-test-v1", label: "Corporate Ladder record", result, outcome });
+  assert.deepEqual(words("kept", "fresh"), { title: "A saved Corporate Ladder record couldn't be read; it's been kept aside", message: "This version starts it fresh. The old copy stays on this device." });
+  assert.equal(words("kept", "restored").message, "Your last good copy was restored. The old copy stays on this device.");
+  assert.equal(words("no-room", "replaced").title, "A saved Corporate Ladder record couldn't be read");
+  assert.equal(words("no-room", "replaced").message, "There was no room left on this device to keep it aside. Your other saved copy took its place.");
+  for (const result of ["kept", "too-large", "no-room"]) for (const outcome of ["fresh", "restored", "replaced"]) {
+    const { title, message } = words(result, outcome);
+    assert.doesNotMatch(`${title} ${message}`, /paper-fu|-v1|:/);
+  }
 });
 
 test("readable, missing and empty records are written as before, with nothing kept", () => {

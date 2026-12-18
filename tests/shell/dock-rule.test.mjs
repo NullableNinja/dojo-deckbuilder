@@ -44,7 +44,8 @@ test("every pinned call to action rides at the one bottom; the dead offsets are 
 test("Fight a Friend: pinned in landscape too, one-line phone hero, Player 1 is the Field Agent", () => {
   const css = read("app/play/friends.css");
   assert.match(css, /@media \(max-width: 760px\), \(max-height: 500px\) and \(orientation: landscape\) \{\s*\.friend-panel \.friend-start-dock \{ position: sticky;/);
-  assert.match(css, /\.friends-page \.page-hero-intro:not\(\.is-open\) \{ -webkit-line-clamp: 1;/);
+  // The one-line hero is every hub's now (W2-02, tests/shell/compact-heroes.test.mjs).
+  assert.match(read("app/ui/globals.css"), /\.page-hero-intro:not\(\.is-open\):has\(\+ \.page-hero-more\) \{ display: -webkit-box; -webkit-line-clamp: 1;/);
   const page = read("app/play/friends-page.tsx");
   assert.match(page, /useState<\[string, string\]>\(\[agent, "Player 2"\]\)/);
   assert.match(page, /<div className="friend-start-dock"><button type="button" className="bout-fight friend-start"/);

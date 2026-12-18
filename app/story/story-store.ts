@@ -14,7 +14,7 @@ import { saveStorage } from "../platform/save-store.ts";
 import { activeEventSets } from "../../engine/story/event-sets.mjs";
 import { fileNight, nightShiftFor } from "../../engine/story/night-shift.mjs";
 import { softFailure } from "../platform/soft-failure.ts";
-import { guardUnreadable } from "../platform/unreadable-saves.ts";
+import { isJsonObject, registerReadable, writeGuarded } from "../platform/unreadable-saves.ts";
 import type { BoutMerit } from "../result/finished-bouts.ts";
 import type { SceneCheckpoint } from "./scene-playback.ts";
 import { savedStoryRun } from "./story-run-save.ts";
@@ -63,10 +63,13 @@ function sagaReadable(text: string): boolean {
   try {
     const saved = JSON.parse(text);
     if (!saved || typeof saved !== "object" || saved.version !== SAGA_VERSION) return false;
-    const runs = [saved.run, saved.parkedRun, ...Object.values(saved.parkedNights ?? {})].filter((run) => run !== null && run !== undefined);
-    return runs.every((run) => readRun(run) !== null);
+    const runs = [saved.run, saved.parkedRun].filter((run) => run !== null && run !== undefined);
+    // A parked night reads only as the night it was parked on (readSaga drops any other).
+    const nights = Object.entries(saved.parkedNights ?? {}).every(([day, night]) => readRun(night)?.night === day);
+    return nights && runs.every((run) => readRun(run) !== null);
   } catch (error) { softFailure("story-saga-unreadable", error); return false; }
 }
+registerReadable(SAGA_KEY, "Story Mode save", sagaReadable);
 
 /** The stored Saga (an empty one when there is none or it cannot be read); a run that cannot be read is dropped. */
 export function readSaga(store: SagaStore | null = saveStorage): Saga {
@@ -89,8 +92,8 @@ export function readSaga(store: SagaStore | null = saveStorage): Saga {
 export function commitSaga(change: (saga: Saga) => Saga, store: SagaStore | null = saveStorage): Saga | null {
   const stored = readSaga(store);
   const next = { ...change(stored), revision: stored.revision + 1 };
-  guardUnreadable(store, SAGA_KEY, "Story Mode save", sagaReadable);
-  try { store?.setItem(SAGA_KEY, JSON.stringify(next)); return next; } catch { /* storage blocked or full: the next write tries again */ return null; }
+  // Storage blocked or full: null, and the next write tries again.
+  return writeGuarded(store, SAGA_KEY, JSON.stringify(next), "Story Mode save", sagaReadable) ? next : null;
 }
 
 const snapshotOf = (state: RunState): RunSnapshot => ({ lap: state.lapsDone + 1, hp: state.hp, maxHp: state.maxHp, level: state.level, peg: state.peg, fighterId: state.protagonistId });
@@ -312,7 +315,7 @@ export function absorbV1(env: RunEnv, saga: Saga, store: SagaStore | null = save
   // The first time, the v1 record is copied aside untouched before anything reads it into the Saga.
   try { if (!store?.getItem(V1_BACKUP_KEY)) store?.setItem(V1_BACKUP_KEY, store?.getItem(V1_KEY) ?? ""); } catch { /* storage blocked: copied next load */ }
   const archive = mergeArchive(readJson(store, ARCHIVE_KEY) ?? emptyArchive(), v1);
-  try { store?.setItem(ARCHIVE_KEY, JSON.stringify(archive)); } catch { /* storage blocked: merged again next load */ }
+  writeGuarded(store, ARCHIVE_KEY, JSON.stringify(archive), "Story archive", isJsonObject); // storage blocked: merged again next load
   if (saga.migratedFromV1 || saga.revision > 0) return carryChapterWins(env.pkg, saga, wonNodes) as Saga;
   const { saga: migrated } = migrateV1(env.pkg, v1, { wonNodes });
   return { ...(migrated as Saga), run: null };

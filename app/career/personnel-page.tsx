@@ -165,7 +165,7 @@ function RelationshipsPanel({ dossier, onOpen }: { dossier: Dossier; onOpen: (id
     return <li key={relation.id} className={`is-${relation.type}`}>
       {other && <img src={fighterIllustrationUrl(other)} alt="" loading="lazy" decoding="async" />}
       <div>
-        <span className="personnel-relation-type">{RELATION_WORD[relation.type] ?? relation.type}<i aria-label={`Intensity ${relation.intensity} of 3`}>{"●".repeat(Math.max(1, Math.min(3, relation.intensity)))}</i></span>
+        <span className="personnel-relation-type">{RELATION_WORD[relation.type] ?? relation.type}<i role="img" aria-label={`Intensity ${relation.intensity} of 3`}>{"●".repeat(Math.max(1, Math.min(3, relation.intensity)))}</i></span>
         <h4><button type="button" className="text-link" onClick={() => onOpen(relation.targetId)}>{relation.targetName}</button> · {relation.title}</h4>
         <p>{relation.sharedHistory}</p>
         {talk && <button type="button" className="personnel-overheard-toggle" aria-expanded={heard === relation.id} onClick={() => setHeard(heard === relation.id ? null : relation.id)}>{heard === relation.id ? "Hide the exchange" : "Overheard in the hallway"}</button>}

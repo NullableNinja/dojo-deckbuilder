@@ -22,7 +22,7 @@ const saveLink = (code: string) => `${window.location.origin}${window.location.p
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 const messageOf = (error: unknown) => playerMessage(error, "Try again.");
 type SaveSheet = SaveMethod | SaveTask;
-const IMPORT_NOTICE = defineRecord<string>({
+const IMPORT_NOTICE = defineRecord<string>({ label: "save-import note",
   key: saveKey("paper-fu-save-imported"), version: 1, empty: () => "",
   parse: (value) => typeof value === "string" ? value : null,
 });

@@ -11,10 +11,11 @@ function area(entries = {}) {
 }
 
 test("a save file whose career can't be read is refused whole, with nothing written (17)", async () => {
-  const target = area({ "paper-fu:paper-fu-kata-v1": "mine" });
+  const local = { "paper-fu:paper-fu-kata-v1": "mine", "paper-fu:paper-fu-career-v1": "this device's career", "paper-fu:paper-fu-career-v1-backup": "its backup" };
+  const target = area(local);
   const bundle = { format: "paper-fu-profile", version: 1, savedAt: "2026-12-18T00:00:00Z", keys: { "paper-fu-career-v1": "{\"checksum\": 1, \"data\": {}}", "paper-fu-kata-v1": "theirs" } };
-  await assert.rejects(loadBundle(bundle, target), /career in that save can't be read/);
-  assert.equal(target.getItem("paper-fu:paper-fu-kata-v1"), "mine", "nothing else was loaded either");
+  await assert.rejects(loadBundle(bundle, target), { message: "The career in that save can't be read on this version, so nothing was loaded. Your progress here is unchanged." }, "the player is told why, in plain words");
+  assert.deepEqual(Object.fromEntries(target.data), local, "every local record is untouched: nothing loaded, nothing kept aside");
 });
 
 test("a Story log that parses but no longer plays is kept aside before it restarts, and told once (14)", () => {

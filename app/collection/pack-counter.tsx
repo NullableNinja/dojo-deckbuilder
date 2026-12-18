@@ -34,7 +34,7 @@ type CounterAction =
   | { kind: "none"; label: string; note: string };
 
 /** The series last chosen this visit, stored as its bare id (no JSON). Blocked storage: chosen for this page only. */
-const chosenSeriesRecord = defineRecord<string | null>({
+const chosenSeriesRecord = defineRecord<string | null>({ label: "Pack Counter setting",
   key: SERIES_KEY, version: 1, empty: () => null,
   deserialize: (text) => text, serialize: (id) => id ?? "", parse: (value) => typeof value === "string" ? value : null,
 });
@@ -139,7 +139,7 @@ function CounterHero({ chosen, action, tickets, cash, onAct, steps }: { chosen: 
       <p className="pack-counter-count"><b>{chosen.owned} / {chosen.total}</b> collected{chosen.foils ? ` · ${plural(chosen.foils, "foil")}` : ""}</p>
       <SegmentedBar owned={chosen.owned} total={chosen.total} label={`${name}: ${chosen.owned} of ${chosen.total} collected`} />
       {goal ? <p className="pack-counter-next pack-counter-goal">{goal}</p> : unlock && <p className="pack-counter-next">{chosen.complete ? "Paid" : "Next unlock"} · <b>{unlock}</b></p>}
-      <p className="pack-counter-next pack-counter-wallet" aria-label="Collection wallet" id="pack-counter-ticket-balance">
+      <p className="pack-counter-next pack-counter-wallet" role="group" aria-label="Collection wallet" id="pack-counter-ticket-balance">
         <span className="pack-counter-chip is-ticket"><b>{tickets}</b> {tickets === 1 ? "Booster Ticket" : "Booster Tickets"}</span><span className="pack-counter-chip is-cash">{cashLabel(cash)}</span>
       </p>
     </div>

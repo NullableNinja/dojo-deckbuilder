@@ -245,7 +245,7 @@ export function forgeReceiptSentence(lines: ForgeMatchLine[]): string {
 type StorageLike = Pick<Storage, "getItem" | "setItem">;
 
 /** A stored ledger, cleaned; an empty one when there is none or it is broken. Never throws. */
-export const ledgerRecord = defineRecord<ForgeLedger>({
+export const ledgerRecord = defineRecord<ForgeLedger>({ label: "Card Forge ledger",
   key: STORAGE_PREFIX + LEDGER_KEY,
   version: 1,
   parse: (value) => {

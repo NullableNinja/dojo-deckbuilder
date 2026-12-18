@@ -8,7 +8,7 @@ import { eventLabel } from "../result/match-events.ts";
 import { isRetiredSave } from "../play/retired-match.ts";
 import { saveKey, saveStorage } from "../platform/save-store.ts";
 import { softFailure } from "../platform/soft-failure.ts";
-import { isMatSave } from "./duel-save.ts";
+import { isEmptyText } from "../platform/unreadable-saves.ts";
 
 const RULES_REVISION = rulesRevisionSlice.rulesRevision;
 
@@ -85,6 +85,11 @@ export function duelSaveToResume(raw: string | null): boolean {
   } catch { return true; }
 }
 
+/** A stored slot text that is a mat save in shape (format 1 or 2, with a setup); the mat's full check is resumable-save.ts. */
+export function isMatSave(text: string): boolean {
+  try { const saved = JSON.parse(text); return (saved?.format === 1 || saved?.format === 2) && typeof saved.setup === "object" && saved.setup !== null; } catch (error) { softFailure("duel-save-not-json", error); return false; }
+}
+
 /**
  * Whether the mat's save slot holds anything a new match would replace: a match Play would resume, or a record this
  * build can't read (it counts as occupied, so starting a new match asks first; it is never replaced unasked).
@@ -92,7 +97,7 @@ export function duelSaveToResume(raw: string | null): boolean {
 export function duelSlotOccupied(): boolean {
   let raw: string | null = null;
   try { raw = saveStorage.getItem(saveKey(SAVED_MATCH_RECORD)); } catch (error) { softFailure("duel-slot-read", error); return false; }
-  return duelSaveToResume(raw) || (Boolean(raw?.trim()) && raw !== "null" && !isMatSave(raw!));
+  return duelSaveToResume(raw) || (!isEmptyText(raw) && !isMatSave(raw!));
 }
 
 /** Whether the duel saved on this device is one Play should resume (see duelSaveToResume). */
