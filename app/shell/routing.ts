@@ -277,7 +277,7 @@ export function parseRoute(location: string): SiteRoute {
   // on it; readRoute() rewrites them to #play in the address bar.
   if (page === PLAY_HASH_PAGE) return playRoute(parts);
   if (page === LEGACY_PLAY_HASH_PAGE) return { page: "playtest" };
-  if (page === "cases") return CASES_ROUTE;
+  if (page === "cases" || page === "case-files") return CASES_ROUTE; // #case-files: the mode's own address before M5
 
   // #wardrobe is the short address of the Wardrobe, the Collection's folder tab (the owner, Dec 12: "it's buried").
   if (page === "wardrobe") return { page: "collection", tab: "wardrobe" };
@@ -423,8 +423,8 @@ const LEGACY_MANUAL_HASH = /^#\/*(glossary|rulings|house-rules)(?:[/?].*)?$/i;
 const SHORT_HASH = /^#\/*wardrobe\/*$/i;
 /** The retired Classic boards' addresses and the retired Campaigns' fighter links: readRoute() writes Story Mode's board. */
 const RETIRED_STORY_HASH = /^#\/*campaigns\/+(?!story\/*(?:board|ledger)?\/*$)[^?]+$/i;
-/** Case Files' old page: readRoute() writes Boss Blitz's Cases tab (replace, so Back does not bounce). */
-const RETIRED_CASES_HASH = /^#\/*cases(?:[/?].*)?$/i;
+/** Case Files' old pages (#cases, #case-files): readRoute() writes Boss Blitz's Cases tab (replace, so Back does not bounce). */
+const RETIRED_CASES_HASH = /^#\/*case(?:s|-files)(?:[/?].*)?$/i;
 /** The Daily Bout, the Job Board and the Quarterly Review moved under Today: readRoute() writes #today/<desk>. */
 const RETIRED_TODAY_HASH = /^#\/*(?:daily|jobs|review)(?:[/?].*)?$/i;
 

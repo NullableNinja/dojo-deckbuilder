@@ -14,7 +14,7 @@ const REVISION = "v-test";
 const saved = (setup = {}, decisions = [{ type: "pass" }, { type: "pass" }]) => JSON.stringify({ format: 1, setup: { mode: "quick-duel", seed: 1, fighters: ["F1", "F2"], humanSeats: [0], rulesVersion: REVISION, edition: "second-printing", table: { printing: "combat-v3" }, ...setup }, decisions });
 
 test("a kept match reads back with its fighters, its name and the moves filed", () => {
-  assert.deepEqual(savedMatchFrom(saved(), REVISION), { fighterId: "F1", opponentId: "F2", label: "Quick Duel", moves: 2 });
+  assert.deepEqual(savedMatchFrom(saved(), REVISION), { fighterId: "F1", opponentId: "F2", label: "Quick Duel", moves: 2, fighterName: null, opponentName: null });
   assert.equal(savedMatchFrom(saved({ event: { kind: "daily", day: 3 } }), REVISION).label, "Daily Bout");
   assert.equal(savedMatchFrom(saved({ mode: "tag-team" }), REVISION).label, "Tag Team");
   assert.equal(savedMatchFrom(saved({ fighters: ["F1"] }), REVISION).opponentId, null);

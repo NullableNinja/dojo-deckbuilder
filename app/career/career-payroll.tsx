@@ -57,7 +57,8 @@ function lineLabel(line: PayrollLine) {
   if (line.id === "field-first-pass") return "First pass with this fighter";
   if (line.id === "stake") return stakeWords(line as PayrollLine & { stake?: number; forfeited?: number });
   if (line.id === "extra-opponents") return `Extra opponents ×${line.times ?? 1}`;
-  if (line.id === "effort") return `Effort bonus · ${effortName(line.multiplier?.key ?? "")} ×${line.multiplier?.value ?? 1}`;
+  // An effort bonus paid only for the turns played or watched (earnRules.autoPlay.unwatchedEffortShare) says so.
+  if (line.id === "effort") return `Effort bonus · ${effortName(line.multiplier?.key ?? "")} ×${line.multiplier?.value ?? 1}${line.rate !== undefined && line.rate < 1 ? " · less for skipped Auto turns" : ""}`;
   const when = economy.packs.earnRules.bonuses.find((bonus) => bonus.id === line.id)?.when ?? "";
   return BONUS_LABELS[when]?.(line.times ?? 1) ?? titleCase(line.id);
 }

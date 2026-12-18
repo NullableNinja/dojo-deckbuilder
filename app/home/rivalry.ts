@@ -8,7 +8,8 @@
 //
 // The stored shape (`paper-fu-rivalry-v1`), kept simple so the cloud lane can sync it later as
 // `rivalry_contributions (user_id, season, side, kos)`: the season, the side you picked, your capped K.O.s by UTC day,
-// the result ids already counted (so a match is filed once) and the stamps of seasons won.
+// the result ids already counted (so a match is filed once) and the stamps of seasons won. A day's K.O.s may hold a
+// half (a K.O. from a match Auto played counts at AUTO_WEIGHT); a cloud sync (not wired yet) must round to whole K.O.s.
 import { Rng } from "../../engine/rng.mjs";
 import { scoreRule } from "../../engine/scoring.mjs";
 import scoringJson from "../../content/scoring.json" with { type: "json" };
@@ -20,9 +21,14 @@ const SEASON_WEEKS = 2;
 export const SEASON_DAYS = SEASON_WEEKS * 7;
 /** The scoring rule a contribution is counted by: one point a K.O., capped per day (content/scoring.json). */
 const KO_RULE_ID = "knockout-filed";
-type ScoringRule = { id: string; on: string; add: { perEvent?: number }; cap?: { perDay?: number } };
+type ScoringRule = { id: string; on: string; add: { perEvent?: number }; cap?: { perDay?: number }; autoWeight?: number };
 const KO_RULE = (scoringJson.rules as ScoringRule[]).find((rule) => rule.id === KO_RULE_ID)!;
 export const DAILY_CAP = KO_RULE.cap?.perDay ?? 5;
+/**
+ * What one K.O. from a match Auto played counts for (the rule's `autoWeight`; owner, Dec 13: half value). A match counts
+ * as Auto's when its player played fewer than half of their turns by hand.
+ */
+export const AUTO_WEIGHT = Math.min(1, Math.max(0, KO_RULE.autoWeight ?? 1));
 /** How many coworkers file for the rival department. */
 const STAFF_COUNT = 3;
 /** How many result ids the record keeps to file each match once (a season rarely has more uncapped matches). */
@@ -86,13 +92,13 @@ export function pickSide(entry: RivalryEntry, side: string): RivalryEntry {
 
 /**
  * File a finished match's K.O.s for your side: the "knockout-filed" rule over its event log, for your seat, within
- * what that rule already paid today. Nothing before you pick a side, nothing twice for one result id, nothing from
- * another season's day.
+ * what that rule already paid today. A match Auto played (`auto`) counts each K.O. at the rule's AUTO_WEIGHT, so a
+ * day's total may hold halves. Nothing before you pick a side, nothing twice for one result id, nothing from another season's day.
  */
-export function fileKnockouts(entry: RivalryEntry, { events, seat, resultId, day }: { events: readonly object[]; seat: number; resultId: string; day: number }): RivalryEntry {
+export function fileKnockouts(entry: RivalryEntry, { events, seat, resultId, day, auto = false }: { events: readonly object[]; seat: number; resultId: string; day: number; auto?: boolean }): RivalryEntry {
   if (!entry.side || entry.filed.includes(resultId) || seasonOfDay(day) !== entry.season) return entry;
   const today = entry.kos[day] ?? 0;
-  const { points } = scoreRule(KO_RULE, events as object[], { seat, earnedToday: today });
+  const { points } = scoreRule(KO_RULE, events as object[], { seat, earnedToday: today, auto });
   const kos = points > 0 ? { ...entry.kos, [day]: today + points } : entry.kos;
   return { ...entry, kos, filed: [...entry.filed, resultId].slice(-FILED_KEEP) };
 }
@@ -120,7 +126,7 @@ const isStamp = (value: unknown): value is RivalryStamp => typeof (value as Riva
 export function parseRivalry(value: unknown): RivalryEntry | null {
   const entry = value as Partial<RivalryEntry> | null;
   if (!entry || typeof entry.season !== "number" || !(entry.side === null || typeof entry.side === "string")) return null;
-  const kos = entry.kos && typeof entry.kos === "object" ? Object.fromEntries(Object.entries(entry.kos).filter(([day, kos]) => /^\d+$/.test(day) && Number.isInteger(kos) && kos >= 0).map(([day, kos]) => [day, Math.min(DAILY_CAP, kos)])) : {};
+  const kos = entry.kos && typeof entry.kos === "object" ? Object.fromEntries(Object.entries(entry.kos).filter(([day, kos]) => /^\d+$/.test(day) && Number.isFinite(kos) && kos >= 0).map(([day, kos]) => [day, Math.min(DAILY_CAP, kos)])) : {};
   const filed = Array.isArray(entry.filed) ? entry.filed.filter((id): id is string => typeof id === "string") : [];
   const stamps = Array.isArray(entry.stamps) ? entry.stamps.filter(isStamp) : [];
   return { season: entry.season, side: entry.side, kos, filed, stamps };

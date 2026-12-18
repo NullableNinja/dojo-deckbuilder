@@ -1,16 +1,17 @@
 // Where guided tours are offered (docs/spotlight-tutorial-plan.md §3.5 and §5.3): Settings → Play → Guided tours ("Show
 // me again", one row per tour file), the one-time "First match?" sheet on the Play page for a player who has never seen
-// the first-match tour and has not done Orientation Day, and a surface's own one-time offer (the Forge's first visit).
+// the first-match tour and has not done Orientation Day. The Forge has no first-visit sheet (the owner removed it on Dec 14;
+// its how-to starts from "Show me how" on the Forge's home).
 import { useEffect, useRef, useState } from "react";
 import { useModalDialog } from "../../ui/modal-dialog";
 import { useModeAccess } from "../../play/mode-gate";
 import { serializeRoute } from "../../shell/routing";
+import { careerStore } from "../../career/career.ts";
 import { orientationStatus } from "../orientation-launch.ts";
 import { fileTour, readTours, tourEntry, type TourEntry } from "./tour-progress.ts";
 import { offerHeld, releaseOffer } from "./offer-hold.ts";
 import { TOUR_MODES, TOUR_STARTERS } from "./tour-starters.ts";
 import { FIRST_MATCH_TOUR, TOURS } from "./tours.ts";
-import type { Tour } from "./tour-script.ts";
 import "./guided-tours.css";
 
 const STATUS_WORDS: Record<TourEntry["status"] | "unseen", string> = {
@@ -43,8 +44,13 @@ export function GuidedToursSettings() {
   </section>;
 }
 
-/** Whether the Play page should ask "First match?": the tour was never offered and Orientation Day is not done. */
-export const firstMatchOfferDue = () => !tourEntry(FIRST_MATCH_TOUR.id) && !orientationStatus().completed;
+/** A career with any Merit or filed result is past its first match, whatever Orientation's record says (a restored or
+ *  carried-over save): it is never asked "First match?" on its way to Boss Blitz or Cases (U2). */
+const careerHasFiled = () => { const state = careerStore.get().state; return (state?.merit ?? 0) > 0 || (state?.receipts?.length ?? 0) > 0; };
+
+/** Whether the Play page should ask "First match?": the tour was never offered, Orientation Day is not done, and the
+ *  career has filed nothing yet. */
+export const firstMatchOfferDue = () => !tourEntry(FIRST_MATCH_TOUR.id) && !orientationStatus().completed && !careerHasFiled();
 
 /** A one-time offer's words. */
 type OfferWords = { eyebrow: string; title: string; text: string; accept: string; decline: string };
@@ -63,7 +69,7 @@ function OfferSheet({ id, words, onAccept, onDecline, onDismiss }: { id: string;
       <span className="eyebrow">{words.eyebrow}</span>
       <h2 id={`${id}-title`}>{words.title}</h2>
       <p id={`${id}-text`}>{words.text}</p>
-      <div className="tour-offer__actions">
+      <div className="tour-offer__actions action-pair">
         <button ref={accept} type="button" className="button primary" onClick={onAccept}>{words.accept}</button>
         <button type="button" className="button ghost" onClick={onDecline}>{words.decline}</button>
       </div>
@@ -85,16 +91,4 @@ export function FirstMatchOffer() {
   };
   const decline = () => { fileTour(FIRST_MATCH_TOUR.id, { status: "offered-declined", version: FIRST_MATCH_TOUR.version }); setOpen(false); };
   return <OfferSheet id="first-match-offer" words={words} onDecline={decline} onDismiss={() => setOpen(false)} onAccept={() => { setOpen(false); TOUR_STARTERS[FIRST_MATCH_TOUR.id]?.(); }} />;
-}
-
-/**
- * A surface's one-time offer for its own tour (the Forge's first visit), in the words of the tour file's `offer` block.
- * It shows while the tour is unseen on this device; `onAccept` starts the tour where the player is.
- */
-export function TourOffer({ tour, onAccept }: { tour: Tour; onAccept: () => void }) {
-  const words = tour.extra.offer as OfferWords | undefined;
-  const [open, setOpen] = useState(() => Boolean(words) && !tourEntry(tour.id));
-  if (!open || !words) return null;
-  const decline = () => { fileTour(tour.id, { status: "offered-declined", version: tour.version }); setOpen(false); };
-  return <OfferSheet id={`${tour.id}-offer`} words={words} onDecline={decline} onDismiss={() => setOpen(false)} onAccept={() => { setOpen(false); onAccept(); }} />;
 }

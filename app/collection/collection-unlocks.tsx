@@ -5,6 +5,7 @@ import { BOSS_PROFILE_CARDS, FIGHTER_CARDS } from "../cards/card-index";
 import { artistUrl, fighterIllustrationUrl } from "../cards/card-art";
 import { economy } from "../career/career";
 import { CollectionForgeTile } from "../forge/forge-showcase";
+import { nextUnlock as firstToClear, unlocksStillWritten } from "./next-unlock";
 
 /** Unlocks shown before "Show all": the next two rows. */
 const UNLOCK_PREVIEW = 12;
@@ -40,12 +41,13 @@ export function CollectionUnlocks({ unlocks, showAllUnlocks, onShowAll: setShowA
   const fightersOwned = unlocks.filter((entry) => entry.kind === "fighter" && entry.owned).length + startingFighters;
   const bossesTotal = unlocks.filter((entry) => entry.kind === "boss").length + startingBosses;
   const bossesOwned = unlocks.filter((entry) => entry.kind === "boss" && entry.owned).length + startingBosses;
-  const nextUnlock = unlocks.find((entry) => !entry.owned);
+  const nextUnlock = firstToClear(unlocks);
+  const beingWritten = unlocksStillWritten(unlocks);
   return <>
     {/* Forged cards: the Forge Five slots open on the level track. */}
     <CollectionForgeTile />
     <section className="collection-block" aria-labelledby="roster-title">
-      <header><span className="eyebrow">{fightersOwned} of {fightersTotal} fighters · {bossesOwned} of {bossesTotal} Bosses</span><h2 id="roster-title">Fighters and Bosses to unlock</h2><p>{nextUnlock ? <>Next up: <b>{nextUnlock.name}</b> at Level {nextUnlock.level}.</> : "Everyone has been cleared for duty."} Computer opponents may field anyone.</p></header>
+      <header><span className="eyebrow">{fightersOwned} of {fightersTotal} fighters · {bossesOwned} of {bossesTotal} Bosses</span><h2 id="roster-title">Fighters and Bosses to unlock</h2><p>{nextUnlock ? <>Next up: <b>{nextUnlock.name}</b> at Level {nextUnlock.level}.</> : beingWritten ? `Everyone on the track is cleared for duty; ${beingWritten} more ${beingWritten === 1 ? "is" : "are"} being written.` : "Everyone has been cleared for duty."} Computer opponents may field anyone.</p></header>
       <ul className="unlock-grid" data-pager-ignore="">
         {(showAllUnlocks ? unlocks : unlocks.slice(0, UNLOCK_PREVIEW)).map((entry) => {
           const card = CARDS.get(entry.catalogId);
