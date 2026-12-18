@@ -5,7 +5,9 @@ import { createSecondPrintingModeGame } from "../../engine/game-factory.mjs";
 import { clashData, type EngineCard } from "./clash-engine.ts";
 import { difficultyPolicy } from "../../engine/bots/difficulty.mjs";
 import { CANONICAL_STARTERS, createSecondPrintingData } from "../../engine/game.mjs";
-import secondPrintingPack from "../../content/editions/second-printing/runtime.json" with { type: "json" };
+// The play copy of the Second Printing runtime (scripts/lib/shell-slices.mjs): every card and program, without the design
+// notes no mat shows, so the mat downloads about a third less.
+import secondPrintingPack from "../data/second-printing-play.json" with { type: "json" };
 import secondPrintingStatuses from "../../content/editions/second-printing/statuses.json" with { type: "json" };
 import { applyPosition } from "../../engine/positions.mjs";
 import { collectionActive, tableCardPool } from "../career/career.ts";
