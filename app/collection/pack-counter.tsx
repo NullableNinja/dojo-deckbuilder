@@ -11,7 +11,7 @@ import { plural } from "../career/career-labels";
 import { cardName, collectionSeriesName, entryFor, imageFor, libraryRoute, seriesKeys, useCollectionFaces, CollectionCardArt } from "./collection-shelf";
 import { LostAndFound } from "./lost-and-found";
 import { PackCeremony } from "./pack-ceremony";
-import { openedFromPack, packSeenRecord, revealOfOpening, unrevealedPack, type OpenedPack } from "./pack-seen";
+import { noteOpening, noteSeen, openedFromPack, packSeenRecord, revealOfOpening, seenSerial, unrevealedPack, type OpenedPack } from "./pack-seen";
 import { LastPackStrip } from "./last-pack-strip";
 import { PaperBag } from "./paper-bag";
 import { usePaperToast } from "../ui/paper-toast-context";
@@ -109,6 +109,7 @@ function usePackOpening() {
       toast({ kind: "warning", eyebrow: "Pack Counter", title: "The pack stays sealed", message: result.error === "no-ticket" ? "You need a Booster Ticket." : "Try again in a moment.", duration: 3600 });
       return;
     }
+    noteOpening(after.profileId, after.packSerial);
     setOpened(revealOfOpening(after, seriesId, result.cards, result.foils, claimedBefore));
   }
 
@@ -186,8 +187,8 @@ export function PackCounter({ series, state, readOnly, seriesId }: { series: Ser
   const [reviewingMissing, setReviewingMissing] = useState(false);
   const { opened, open, buyAndOpen, replay, close } = usePackOpening();
   const [seen, setSeen] = useState(() => packSeenRecord.read());
-  const markSeen = (serial: number) => { packSeenRecord.write(serial); setSeen(serial); };
-  const waiting = opened || readOnly ? null : unrevealedPack(state.packHistory, seen, Date.now());
+  const markSeen = (serial: number) => { noteSeen(state.profileId, serial); setSeen(packSeenRecord.read()); };
+  const waiting = opened || readOnly ? null : unrevealedPack(state.packHistory, seenSerial(seen, state.profileId), Date.now());
   const faces = useCollectionFaces();
   // The pack that finishes a series disables the Open button, so closing hands focus to the chosen series instead.
   const counterRef = useRef<HTMLElement>(null);
@@ -231,7 +232,7 @@ export function PackCounter({ series, state, readOnly, seriesId }: { series: Ser
       imageUrlFor={(card) => imageFor(card.catalogId)}
       artFor={(card) => imageFor(card.catalogId)}
       faceFor={(card) => faces ? <CollectionCardArt cardKey={card.catalogId} faces={faces} size="md" /> : null}
-      onKeepGoing={() => open(opened.seriesId)} onDone={close} onSeen={() => markSeen(Math.max(seen, opened.serial))}
+      onKeepGoing={() => open(opened.seriesId)} onDone={close} onSeen={() => markSeen(opened.serial)}
       returnFocus={() => counterRef.current?.querySelector<HTMLElement>(".pack-counter-open:not(:disabled), .pack-counter-picker [aria-checked=\"true\"]") ?? null} />}
   </section>;
 }

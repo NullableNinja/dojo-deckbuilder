@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { economy } from "../../app/career/career.ts";
-import { openedFromPack, packSeenRecord, revealOfOpening, unrevealedPack } from "../../app/collection/pack-seen.ts";
+import { noteOpening, noteSeen, openedFromPack, packSeenRecord, revealOfOpening, seenSerial, unrevealedPack } from "../../app/collection/pack-seen.ts";
+import { movesWithPlayer } from "../../app/platform/save-manifest.ts";
 
 const NOW = Date.parse("2026-12-18T12:00:00Z");
 const hoursAgo = (hours) => new Date(NOW - hours * 3600_000).toISOString();
@@ -26,16 +27,48 @@ test("nothing waits once that pack is seen, for foil records alone, or for a pac
   assert.equal(unrevealedPack([], 0, NOW), null);
 });
 
-test("the seen record keeps a serial and reads a bad value as 0", () => {
+test("the seen record keeps a career's id with its serial and reads a bad value as none", () => {
   const data = new Map();
   const store = { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, String(value)) };
-  assert.equal(packSeenRecord.read(store), 0);
-  packSeenRecord.write(7, store);
-  assert.equal(packSeenRecord.read(store), 7);
-  store.setItem(packSeenRecord.key, "nonsense");
-  assert.equal(packSeenRecord.read(store), 0);
-  store.setItem(packSeenRecord.key, "-3");
-  assert.equal(packSeenRecord.read(store), 0);
+  assert.equal(packSeenRecord.read(store), null);
+  packSeenRecord.write({ profileId: "career-a", serial: 7 }, store);
+  assert.deepEqual(packSeenRecord.read(store), { profileId: "career-a", serial: 7 });
+  for (const junk of ["nonsense", "7", JSON.stringify({ profileId: "career-a", serial: -3 }), JSON.stringify({ serial: 7 }), JSON.stringify({ profileId: "", serial: 7 })]) {
+    store.setItem(packSeenRecord.key, junk);
+    assert.equal(packSeenRecord.read(store), null, junk);
+  }
+});
+
+const memoryStore = () => {
+  const data = new Map();
+  return { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, String(value)) };
+};
+const waitingFor = (profileId, history, store) => unrevealedPack(history, seenSerial(packSeenRecord.read(store), profileId), NOW);
+
+test("the seen record belongs to the player: it moves with the account slot", () => {
+  assert.equal(movesWithPlayer("paper-fu-pack-seen-v1"), true);
+});
+
+test("after an account switch, another career's seen serial neither hides this career's unseen pack nor offers a seen one", () => {
+  const store = memoryStore();
+  noteSeen("career-a", 30, store);
+  assert.equal(waitingFor("career-b", [booster(20)], store), null, "B's pack 20, opened elsewhere, may have been seen there: not offered");
+  noteOpening("career-b", 5, store);
+  assert.equal(waitingFor("career-b", [booster(4), booster(5)], store)?.serial, 5, "B's pack opened here and left mid-reveal waits, though A had seen up to 30");
+  noteSeen("career-b", 5, store);
+  assert.equal(waitingFor("career-b", [booster(5)], store), null, "and stops waiting once seen");
+});
+
+test("a second device offers no pack opened on the first, and still offers its own interrupted reveal", () => {
+  const store = memoryStore();
+  assert.equal(waitingFor("career-a", [booster(19), booster(20)], store), null, "no record here: pack 20 was opened (and maybe seen) on the other device");
+  noteOpening("career-a", 21, store);
+  assert.equal(waitingFor("career-a", [booster(20), booster(21)], store)?.serial, 21, "the pack opened here waits");
+  noteOpening("career-a", 22, store);
+  assert.deepEqual(packSeenRecord.read(store), { profileId: "career-a", serial: 20 }, "a second opening keeps what was seen");
+  noteSeen("career-a", 21, store);
+  noteSeen("career-a", 19, store);
+  assert.deepEqual(packSeenRecord.read(store), { profileId: "career-a", serial: 21 }, "seen never goes backward");
 });
 
 test("the strip's ceremony is the original reveal: the same cards, foils, order and series, from the record", () => {
