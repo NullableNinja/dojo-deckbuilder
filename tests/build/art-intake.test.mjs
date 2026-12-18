@@ -13,6 +13,11 @@ const PYTHON = process.env.PYTHON || "python3";
 const hasPillow = spawnSync(PYTHON, ["-I", "-c", "import PIL.features as f; assert f.check('webp')"]).status === 0;
 const skip = hasPillow ? false : "needs python3 with Pillow (WebP); CI installs it";
 
+// On CI these tests must run: if the runner lost Pillow, say so in red instead of skipping all of them quietly.
+test("CI has Pillow with WebP for the art intake tests", { skip: process.env.CI ? false : "only checked on CI" }, () => {
+  assert.ok(hasPillow, `${PYTHON} cannot import Pillow with WebP on CI, so every art intake test would be skipped`);
+});
+
 const ROOT = mkdtempSync(join(tmpdir(), "paperfu-art-intake-"));
 test.after(() => rmSync(ROOT, { recursive: true, force: true }));
 
