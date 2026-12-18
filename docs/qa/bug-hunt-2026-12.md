@@ -10,9 +10,11 @@ reason. Saves used were disposable local profiles only (a fresh guest and the Le
 - **Route sweep:** every public address (36 hashes, including old aliases, bad codes and a nonsense route) on a fresh
   and a Level 30 save, light and dark, at 390x844 and 1280x800: 288 loads. Result: no page errors, no console errors,
   no sideways scroll.
-- **Engine sims:** `scripts/measure/simulate-modes.mjs 1500` (every mode, 1,500 seeds each): every game finished, no
-  invariant failures, no exceptions. The few "simultaneous-knockout" endings were checked: both fighters reach 0 HP and
-  the tiebreakers name the winner, as engine/game-base.mjs `checkWinner` documents.
+- **Engine sims:** `scripts/measure/simulate-modes.mjs 1500` across Standard Clash 2/3/4/6p, Tag Team 2p/3p and Dojo War
+  (10,500 games), plus `simulate-modes.mjs 500 dojo-drama` (solo and co-op, 1,000 games): every game finished, no
+  invariant failures, no exceptions. The few "simultaneous-knockout" endings were checked: both fighters reach 0 HP
+  and the tiebreakers name the winner, as engine/game-base.mjs `checkWinner` documents. Balance note for G3, not a
+  defect: in Tag Team 2p the first seat wins 805 of 1,500 (53.7%); every other setup is even.
 - **Checks:** `ladder:check`, `story:check`, `content:check` pass; `shell:check` failed on the starting main (bug 1 below).
 - **Probes:** `scripts/probes/route-smoke.mjs` failed on Home and Cards (bug 3); `play-phone-check.mjs` clean.
 - **By hand at 390x844:** Quick Duel by hand, then Auto, reload mid-Auto (it resumed), Take over, back to Auto, Skip
