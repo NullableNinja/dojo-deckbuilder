@@ -329,7 +329,7 @@ export function arrangeBinder(binder: Binder, filter: BinderFilter, sort: Binder
 
 // ---------- Export and import ----------
 
-export const binderFileName = (now: Date) => `paper-fu-forge-binder-${now.toISOString().slice(0, 10)}.json`;
+export const binderFileName = (now: Date) => `dojo-deckbuilder-forge-binder-${now.toISOString().slice(0, 10)}.json`;
 
 /** The binder as a file: every design and the Forge Five, without pictures (they stay on this device). */
 export function exportBinder(binder: Binder, now: string): BinderFile {

@@ -11,6 +11,9 @@ import { playerMessage } from "../ui/player-message.ts";
 const PROVIDER_NAMES: Record<string, string> = { google: "Google", discord: "Discord", email: "an e-mail link" };
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 
+/** The name of the file "Download my data" saves, dated today. */
+const cloudDataFileName = () => `dojo-deckbuilder-cloud-data-${new Date().toISOString().slice(0, 10)}.json`;
+
 function saveJson(value: unknown, name: string) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], { type: "application/json" }));
   Object.assign(document.createElement("a"), { href: url, download: name }).click();
@@ -161,7 +164,7 @@ function Account({ title, busy, error, run, status, onAction }: StepProps) {
     </div>
     <dl className="office-kv">
       <div><dt>Signed in with</dt><dd>{status.provider ? PROVIDER_NAMES[status.provider] ?? status.provider : "An e-mail link"}{status.email ? ` · ${maskedEmail(status.email)}` : ""}</dd></div>
-      <div><dt>Your data</dt><dd>A copy of everything we keep <button type="button" className="office-quiet" disabled={busy} onClick={() => void run(async () => saveJson(await downloadCloudData(), `paper-fu-cloud-data-${new Date().toISOString().slice(0, 10)}.json`))}>Download</button></dd></div>
+      <div><dt>Your data</dt><dd>A copy of everything we keep <button type="button" className="office-quiet" disabled={busy} onClick={() => void run(async () => saveJson(await downloadCloudData(), cloudDataFileName()))}>Download</button></dd></div>
     </dl>
     {error && <p className="office-error" role="alert">{error}</p>}
     <button type="button" className="office-quiet office-danger" onClick={() => onAction("delete")}>Delete my account…</button>
@@ -177,7 +180,7 @@ function Delete({ title, busy, error, run, onAction }: StepProps) {
       <div className="office-callout is-danger"><b>Goes for good</b><ul><li>Your sign-in</li><li>The save kept in the cloud</li><li>This account's progress on this device</li></ul></div>
       <div className="office-callout"><b>Stays</b><ul><li>Progress from before you signed in</li><li>Your save files</li></ul></div>
     </div>
-    <button type="button" className="button ghost" disabled={busy} onClick={() => void run(async () => saveJson(await downloadCloudData(), `paper-fu-cloud-data-${new Date().toISOString().slice(0, 10)}.json`))}>Download my data first</button>
+    <button type="button" className="button ghost" disabled={busy} onClick={() => void run(async () => saveJson(await downloadCloudData(), cloudDataFileName()))}>Download my data first</button>
     <label className="office-check" htmlFor={boxId}><input id={boxId} type="checkbox" checked={understood} onChange={(event) => setUnderstood(event.target.checked)} />I understand this can't be undone.</label>
     {error && <p className="office-error" role="alert">{error}</p>}
     <div className="office-row">
