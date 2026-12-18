@@ -15,7 +15,7 @@ test("the Daily Bout launches only as today's bout, with today's seed", () => {
   const today = localDayNumber();
   assert.equal(launchRefusal({ seed: daySeed(today), event: { kind: "daily", day: today } }, open), null);
   assert.equal(launchRefusal({ seed: daySeed(today - 3), event: { kind: "daily", day: today - 3 } }, open), "not-today");
-  assert.equal(launchRefusal({ seed: 12345, event: { kind: "daily", day: today } }, open), "not-today");
+  assert.equal(launchRefusal({ seed: 12345, event: { kind: "daily", day: today } }, open), "wrong-seed", "today's bout with another seed");
 });
 
 test("the Quarterly Review launches only for this week, with its seed", () => {

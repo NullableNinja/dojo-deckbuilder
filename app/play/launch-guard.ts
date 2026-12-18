@@ -9,6 +9,7 @@ import { MATCH_EVENTS } from "../result/match-events.ts";
 import { daySeed } from "../today/daily-bout.ts";
 import { localDayNumber } from "../today/local-day.ts";
 import { reviewFor, weekKey } from "../today/quarterly-review.ts";
+import type { AuditRule } from "../platform/internal-audit.ts";
 
 type LaunchEvent = { kind: string; id?: string; day?: number };
 type Launch = { seed: number; event: LaunchEvent };
@@ -26,10 +27,11 @@ const EVENT_MODES: Record<string, string> = {
 };
 const OTHER_KINDS = new Set(["hotseat", "postcard", "forge"]);
 
-/** Per clock-keyed paying kind: whether the request names today's match, as this build deals it. */
-const CLOCK_KEYED: Record<string, (launch: Launch) => boolean> = {
-  daily: ({ seed, event }) => event.day === localDayNumber() && seed === daySeed(event.day),
-  weekly: ({ seed, event }) => event.id === weekKey() && seed === reviewFor(event.id).seed,
+type ClockRefusal = "not-today" | "wrong-seed" | null;
+/** Per clock-keyed paying kind: null when the request names today's match as this build deals it, else why not. */
+const CLOCK_KEYED: Record<string, (launch: Launch) => ClockRefusal> = {
+  daily: ({ seed, event }) => (event.day !== localDayNumber() ? "not-today" : seed === daySeed(event.day) ? null : "wrong-seed"),
+  weekly: ({ seed, event }) => (event.id !== weekKey() ? "not-today" : seed === reviewFor(event.id).seed ? null : "wrong-seed"),
 };
 
 /** Whether a mode is open to this career (no career in use, or everything unlocked: every mode is). */
@@ -40,12 +42,21 @@ function modeOpen(id: string, snapshot: CareerSnapshot): boolean {
   return modeAccess(mode, { level: economy.levelOf(snapshot.state), used: new Set(snapshot.state?.modesUsed ?? []), everything, unlockLevel: economy.modeUnlockLevel }).open;
 }
 
+export type LaunchRefusal = "unknown-kind" | "locked" | "not-today" | "wrong-seed";
+
+/**
+ * The Internal Audit rule a refusal reports (app/platform/internal-audit.ts), or null. Another day's match is not
+ * reported: a launch queued just before midnight and built just after is honest.
+ */
+export const auditRuleForLaunch = (refusal: LaunchRefusal | null): AuditRule | null =>
+  refusal === "wrong-seed" ? "audit-seed-rebind" : refusal === "unknown-kind" || refusal === "locked" ? "audit-launch-paperwork" : null;
+
 /** Why a launch is refused, or null when it may start. */
-export function launchRefusal(launch: Launch, snapshot: CareerSnapshot = careerStore.get()): "unknown-kind" | "locked" | "not-today" | null {
+export function launchRefusal(launch: Launch, snapshot: CareerSnapshot = careerStore.get()): LaunchRefusal | null {
   const { kind } = launch.event;
   if (!(kind in MATCH_EVENTS) && !OTHER_KINDS.has(kind)) return "unknown-kind";
   const mode = EVENT_MODES[kind] ?? null;
   if (mode && !modeOpen(mode, snapshot)) return "locked";
   const keyed = CLOCK_KEYED[kind];
-  return keyed && !keyed(launch) ? "not-today" : null;
+  return keyed ? keyed(launch) : null;
 }

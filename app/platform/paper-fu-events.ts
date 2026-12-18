@@ -8,4 +8,6 @@ export type PaperFuToastDetail = {
   message?: string;
   duration?: number;
   variant?: number;
+  /** Waiting news (app/shell/shell-busy.ts toastWaits): told on a quiet Home, never pushed out unread. */
+  cosmetic?: boolean;
 };
