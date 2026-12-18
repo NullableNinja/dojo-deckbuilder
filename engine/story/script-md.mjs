@@ -71,6 +71,7 @@ function valueOf(raw) {
   if (/^[[{"]|^-?\d|^(true|false|null)$/.test(raw)) { try { return JSON.parse(raw); } catch { /* a bare word that starts like JSON */ } }
   return raw;
 }
+// A bare word is written unquoted only when it parses back as the same string, so render then parse round-trips.
 const written = (value) => (typeof value === "string" && value && !/[;{}\s]/.test(value) && valueOf(value) === value ? value : JSON.stringify(value));
 
 /** A condition: a bare flag is `{ flag }`, anything else is JSON. */
@@ -103,6 +104,7 @@ function applyAttr(target, key, raw) {
 
 /** Splits `HEAD [stage] {attrs}: text` into its parts; null when the line has no head. */
 function headed(line) {
+  // JSON inside `{attrs}` has colons of its own, so the head ends at the first colon outside braces.
   const colon = (() => {
     let at = 0;
     while (at < line.length) {
@@ -125,6 +127,7 @@ function headed(line) {
 
 /** Text that may end in `{attrs}`: the text before them, and the attributes (empty when there are none). */
 function trailingAttrs(text) {
+  // Only a brace block that ends the line is attributes, so braces in a line's own words stay text.
   for (let at = text.indexOf("{"); at >= 0; at = text.indexOf("{", at + 1)) {
     const block = braced(text, at);
     if (block && !text.slice(block.end).trim()) return { before: text.slice(0, at).trim(), attrs: splitAttrs(block.inner) };
@@ -136,6 +139,7 @@ function trailingAttrs(text) {
 function optionOf(text) {
   const { before, attrs } = trailingAttrs(text);
   const option = { label: before };
+  // Effects keep the order they are written in: a run applies an option's effects one after another.
   const effects = [];
   for (const [key, raw] of attrs) {
     if (key === "flag" || NUMERIC.includes(key) || key === "effect") effects.push(effectOf(key, raw));
@@ -147,6 +151,7 @@ function optionOf(text) {
 /** An option's fields in the order a hand-written JSON script puts them. */
 const orderOption = ({ label, effects, ...rest }) => ({ label, ...(effects ? { effects } : {}), ...rest });
 
+// A long line is a warning, not a problem: it plays as continuation beats (story-package-guide, 140 characters).
 /**
  * Parses a Markdown script into `{ script, problems, warnings }`. `resolve(name)` maps a speaker's name to its id, or
  * returns `{ error }`; ids are given beat by beat (`b1`, `b2`, ...) unless a beat writes its own `{id ...}`.

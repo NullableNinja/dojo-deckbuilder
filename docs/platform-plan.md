@@ -60,7 +60,7 @@ the Google sign-in, and paste two public values into the GitHub repository setti
 ### Every place the site stores things (Dec 11, `origin/main` 6ba318c9)
 
 All durable records live in `localStorage` under the prefix `paper-fu:` (before the Dec 12 repository move:
-`dojo-deckbuilder-v2:`, copied over once at start, see `docs/repo-move.md`) (constant `PREFIX` in
+`dojo-deckbuilder-v2:`, copied over once at start, see `docs/archive/repo-move.md`) (constant `PREFIX` in
 `app/platform/profile-bundle.ts`). About 45 records, written by about 40 modules, each with its own `getItem`/`setItem`.
 
 | Kind | Records (after the prefix) | Modules |
