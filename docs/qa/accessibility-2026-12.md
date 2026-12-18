@@ -143,3 +143,4 @@ The pack opening was run from the keyboard at 360 and 1440, in both themes:
 - **Keyboard only, Tab until focus wraps**, on Learn, the Fundamentals, Kata practice, Quick Start, Rules, the Field Manual and every Collection tab (Packs, Supply, Record, Unlocks, Cards, Wardrobe), at 360 and 1440 in both themes. That's 48 page passes, checking for a visible focus change, focus on hidden or off-screen elements, and focus traps.
   - 44 passes were clean.
   - The other 4 were the same fault: in Collection → Cards, the binder's uncollected cards showed no focus ring, because the dashed "not collected" outline replaced it. Fixed (A11Y-D15); the re-run is clean.
+- **#162 (the Ladder pre-run and run view):** axe at 360 and 1440 in both themes is clean. A keyboard-only Tab pass of `#ladder` (60–62 stops) shows a visible focus change at every stop, with nothing hidden or off-screen.
