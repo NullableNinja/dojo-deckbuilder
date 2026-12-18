@@ -27,7 +27,7 @@ import { useAutoContinue, type AutoContinue } from "../mat/use-auto-continue";
 import { OrdersSheet } from "./ladder-orders-ui";
 import { currentWorldFlags } from "../story/world-state.ts";
 import { shortName, TABLE } from "./ladder-fighters";
-import { TimesheetPanel } from "./ladder-timesheet-panel";
+import { RecordStrip, TimesheetPanel } from "./ladder-timesheet-panel";
 import { HiringReturn, RunStartPanel } from "./ladder-run-start";
 import type { LadderVariant } from "./run-starts";
 import { TEMP_CONTRACT_KEY } from "./hiring/temp-contract-record";
@@ -87,8 +87,8 @@ export function FieldTestPage({ view = "climb" }: { view?: LadderVariant }) {
       {!compact && <TimesheetPanel best={saved.best} />}
     </header>
 
+    {!run && compact && <RecordStrip best={saved.best} />}
     {!showRun && <RunStartPanel best={saved.best} onStart={start} compact={compact} variant={view} hiring={hiring} run={run} />}
-    {!run && compact && <details className="field-record-fold"><summary>Timesheet and run records</summary><TimesheetPanel best={saved.best} /></details>}
     {showRun && run && <>
       {hiring && !chain.running && <HiringReturn contract={hiring} />}
       <RunView run={run} best={saved.best} compact={compact} chain={chain} save={save} freshRun={freshRun} />

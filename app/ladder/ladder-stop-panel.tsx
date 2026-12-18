@@ -99,7 +99,7 @@ function FieldOffers({ run, kind, compact, onSave }: { run: FieldRun; kind: "boo
 }
 
 /** What an elite drops, in the bout's line: its Locker Key(s), or none when its twist keeps it. */
-const dropWords = (keys: string[]) => keys.length ? `drops ${keys.length > 1 ? `${keys.length} Locker Keys` : "a Locker Key"}: ${keys.join(", ")}` : "no Locker Key on this one";
+const dropWords = (keys: string[]) => keys.length ? `Drops ${keys.length > 1 ? `${keys.length} Locker Keys` : "a Locker Key"}: ${keys.join(", ")}` : "No Locker Key on this one";
 
 /** How a bout is played from its stop: auto-battled here, fought on the mat, or handed to auto-continue. */
 export type BoutControls = {
@@ -123,7 +123,8 @@ function BoutPanel({ run, stop, compact, controls, onSkip, briefing }: { run: Fi
   const { chain, after, battling, autoError, watch, onWatch, onAuto, onFightYourself, onResume, boutHeading, grudgeOpen, onGrudgeClosed } = controls;
   const setup = boutSetup(run);
   const opponent = BY_ID.get(setup.opponentId);
-  const hp = opponentHpWords(setup.position.seats[1]);
+  const them = setup.position.seats[1];
+  const stillHurt = them.maxHp !== undefined && them.hp < them.maxHp;
   const twist = twistFor(run, run.stop);
   const rival = stop.kind === "rival" ? rivalFor(run) : null;
   const title = rival ? `${rival.title}: ${opponent?.name ?? ""}` : `${opponent?.name}${stop.kind === "boss" ? `, ${bossTitle(stop.floor) ?? "floor boss"}` : stop.kind === "elite" ? ", elite" : ""}`;
@@ -144,7 +145,12 @@ function BoutPanel({ run, stop, compact, controls, onSkip, briefing }: { run: Fi
     {!onResume && payEstimate && <LadderObjectivePreview preview={payEstimate} activeId={handPayId} autoId={autoPayId} showMeter={compact} />}
   </>;
   return <div className={`field-bout${rival ? " field-bout--grudge" : ""}`}>
-    <div className="field-versus"><img src={portrait(run.fighterId)} alt="" {...facingProps(portrait(run.fighterId))} /><span aria-hidden="true">vs</span><img src={portrait(setup.opponentId)} alt="" {...facingProps(portrait(setup.opponentId))} /></div>
+    {/* W2-12: each side's HP under its portrait, and the opponent's difficulty, where the eye already is. */}
+    <div className="field-versus">
+      <figure><img src={portrait(run.fighterId)} alt="" {...facingProps(portrait(run.fighterId))} /><figcaption><b>{run.hp}/{run.maxHp} HP</b><span>You</span></figcaption></figure>
+      <span aria-hidden="true">vs</span>
+      <figure><img src={portrait(setup.opponentId)} alt="" {...facingProps(portrait(setup.opponentId))} /><figcaption><b>{stillHurt ? `${them.hp}/${them.maxHp}` : them.hp} HP</b><span>{setup.difficulty}<span className="sr-only"> difficulty</span></span></figcaption></figure>
+    </div>
     {rival && <span className="eyebrow">Grudge match · Off the clock</span>}
     <h2 ref={boutHeading} tabIndex={-1}>{title}</h2>
     {compact && actions}
@@ -153,7 +159,8 @@ function BoutPanel({ run, stop, compact, controls, onSkip, briefing }: { run: Fi
     {twist && <TwistChip name={twist.name} text={twist.text} kind={twist.kind} />}
     {run.buildingNotice && <p className="field-bout-notice"><span className="field-bout-notice__stamp">Building Notice</span> {run.buildingNotice.line}</p>}
     {rival && <p>{rival.text}</p>}
-    <p>{hp} · {setup.difficulty} difficulty{stop.kind === "elite" ? ` · ${dropWords(eliteDrops(run, run.stop))}` : ""}</p>
+    {stillHurt && <p>{opponentHpWords(them)}.</p>}
+    {stop.kind === "elite" && <p className="field-elite-drops">{dropWords(eliteDrops(run, run.stop))}.</p>}
     {rival && <p className="lstop-stakes">{rival.stakes}</p>}
     <BoutTalk matchId={setup.event.id} left={run.fighterId} right={setup.opponentId} compact={compact} />
     {!compact && actions}

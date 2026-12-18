@@ -168,16 +168,16 @@
   .field-page:not(.field-page--run, .field-page--ended) > .page-hero :is(.eyebrow, .page-hero-tally) { display: none; }
   .field-page:not(.field-page--run, .field-page--ended) > .page-hero { margin-bottom: 4px; }
 
-  /* The status strip: portrait, name and HP, the floor chip, then the floor's name beside a thin row of all 13 floors. */
-  .field-run-status { grid-template-rows: auto auto; row-gap: 4px; }
+  /* The status strip: portrait, name and HP, the floor chip and the floor's name, then the climb as one full-width
+     strip of seven floor segments (W2-12): ink for cleared, ember for here (dashed on its half floor), paper ahead. */
+  .field-run-status { grid-template-rows: auto auto auto; row-gap: 4px; }
   .field-run-status > img { grid-row: 1 / span 2; }
-  .field-run-status__track { grid-column: 2 / -1; display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .field-run-status__track > p { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; color: var(--pf-ink-soft); font: 800 12px/1.2 var(--pf-label); letter-spacing: .03em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
-  .field-run-status__track > ol { display: flex; flex: none; gap: 2px; margin: 0; padding: 0; list-style: none; }
-  .field-run-status__track li { display: grid; place-items: center; width: 13px; height: 16px; color: var(--pf-muted); background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-radius: 2px; font: 800 9px/1 var(--pf-mono); }
-  .field-run-status__track li.is-half { width: 6px; border-style: dashed; }
-  .field-run-status__track li.is-done { color: var(--pf-brass-on-ink); background: var(--pf-ink-panel); border-color: var(--pf-ink-panel); }
-  .field-run-status__track li.is-here { color: var(--pf-on-action); background: var(--pf-action); border-color: var(--pf-action-deep); }
+  .field-run-status__where { grid-column: 2 / -1; min-width: 0; margin: 0; overflow: hidden; color: var(--pf-ink-soft); font: 800 12px/1.2 var(--pf-label); letter-spacing: .03em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+  .field-floor-strip { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin: 2px 0 0; padding: 0; list-style: none; }
+  .field-floor-strip li { display: grid; place-items: center; height: 18px; color: var(--pf-muted); background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-radius: 2px; font: 800 10px/1 var(--pf-mono); }
+  .field-floor-strip li.is-done { color: var(--pf-brass-on-ink); background: var(--pf-ink-panel); border-color: var(--pf-ink-panel); }
+  .field-floor-strip li.is-here { color: var(--pf-on-action); background: var(--pf-action); border-color: var(--pf-action-deep); }
+  .field-floor-strip li.is-landing { border-style: dashed; border-color: var(--pf-ink); }
 
   /* The map keeps its path; the floor's header, its row and the half floor's tall map (the route cards below carry every
      lane) are in the strip or the stop already. */
@@ -187,7 +187,7 @@
   .field-page--run .field-board { gap: 10px; }
   .field-page--run .field-stage h2 { font-size: 22px; }
   .field-page--run .field-versus img { width: 64px; height: 64px; }
-  .field-page--run .field-versus span { font-size: 22px; }
+  .field-page--run .field-versus > span { font-size: 22px; }
   .field-page--run .field-talk { margin-top: 8px; }
 
   /* Offers (finds, the Supply Closet, vending): three slim rows, art beside the words, so all three and the pinned Take
@@ -229,14 +229,19 @@
   .field-page--run .lstop-shop__offers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 }
 
-.field-map-fold, .field-record-fold { min-width: 0; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); background: var(--pf-surface-raised); }
-.field-map-fold { grid-area: track; }
-.field-record-fold { margin-top: 12px; }
-:is(.field-map-fold, .field-record-fold) > summary { min-height: 44px; padding: 11px 12px; cursor: pointer; font: 800 14px/1.4 var(--pf-label); }
-.field-map-fold .ladder-map, .field-record-fold > :not(summary) { margin: 0 8px 8px; }
+.field-map-fold { grid-area: track; min-width: 0; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); background: var(--pf-surface-raised); }
+.field-map-fold > summary { min-height: 44px; padding: 11px 12px; cursor: pointer; font: 800 14px/1.4 var(--pf-label); }
+.field-map-fold .ladder-map { margin: 0 8px 8px; }
+
+/* The phone's record before a run (W2-12): one line of ink figures with brass dividers; the Timesheet goes action-text when
+   full. Wraps rather than scrolling at 360px. Tokens only, so light and dark come from the same rule. */
+.field-record-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; margin: 0 0 10px; padding: 7px 12px; list-style: none; color: var(--pf-ink-soft); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-left: 4px solid var(--pf-brass); border-radius: var(--pf-radius-small); font: 700 13px/1.35 var(--pf-label); }
+.field-record-strip li { white-space: nowrap; }
+.field-record-strip li + li::before { content: "·"; margin: 0 8px; color: var(--pf-brass); font-weight: 900; }
+.field-record-strip b { color: var(--pf-ink); font: 800 14px/1 var(--pf-mono); }
+.field-record-strip .is-full b { color: var(--pf-action-text); }
 .field-page--run .field-map-fold .ladder-map:not(:has(.ladder-path)) { display: grid; row-gap: 0; }
 .field-page--run .field-map-fold .ladder-half { display: block; }
-.field-record-fold .page-hero-tally { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 
 @media (max-width: 440px) and (max-height: 660px) and (orientation: portrait) {
   .field-page:not(.field-page--run, .field-page--ended) > .page-hero { padding: 10px 12px; }
@@ -249,14 +254,14 @@
 }
 
 @media (max-width: 440px) and (max-height: 660px) and (orientation: portrait), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
-  .field-run-status__track > ol { gap: 1px; }
-  .field-run-status__track li { width: 11px; }
-  .field-run-status__track li.is-half { width: 4px; }
+  .field-floor-strip li { height: 14px; font-size: 9px; }
   .field-page--run .field-bout { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 8px; }
   .field-page--run .field-bout > :not(.field-versus, h2) { grid-column: 1 / -1; }
   .field-page--run .field-stage .field-versus { grid-area: 1 / 1; gap: 3px; margin: 0; }
   .field-page--run .field-stage .field-versus img { width: 28px; height: 28px; }
-  .field-page--run .field-stage .field-versus span { font-size: 13px; }
+  .field-page--run .field-stage .field-versus > span { font-size: 13px; }
+  .field-page--run .field-stage .field-versus figcaption b { font-size: 11px; }
+  .field-page--run .field-stage .field-versus figcaption > span { font-size: 9px; }
   .field-page--run .field-bout > h2 { grid-area: 1 / 2; }
 }
 
@@ -270,9 +275,8 @@
   .field-page--run .field-board { grid-template-columns: minmax(155px, 36%) minmax(0, 1fr); grid-template-rows: min-content min-content min-content 1fr; grid-template-areas: "status stage" "track stage" "kit stage" "abandon stage"; align-items: start; }
   .field-page--run .ladder-map { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stops"; }
   .field-page--run .ladder-floor { display: contents; }
-  .field-page--run .ladder-path { grid-area: stops; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); background-color: var(--pf-surface-dim); }
-  .field-page--run .field-run-status__track { flex-wrap: wrap; }
-  .field-page--run .field-run-status__track > p { flex-basis: 100%; }
+  .field-page--run .ladder-path-frame { grid-area: stops; }
+  .field-page--run .ladder-path { border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); background-color: var(--pf-surface-dim); }
   .field-page--run .field-run-status h2 { font-size: clamp(14px, 2.5vw, 18px); }
   .field-page--run .field-stage { padding: 8px 12px; }
   .field-page--run .field-kit-fold > summary { padding: 8px; }

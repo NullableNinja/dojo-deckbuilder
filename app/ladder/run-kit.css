@@ -16,7 +16,12 @@
 .field-flavor { margin: 6px 0 14px; font: italic 16px/1.5 Georgia, serif; color: var(--pf-ink-soft); }
 .field-versus { display: flex; align-items: center; gap: 14px; }
 .field-versus img { width: 120px; height: 120px; object-fit: contain; background: var(--pf-surface-dim); border-radius: 50%; }
-.field-versus span { font-family: var(--pf-display); font-size: 28px; color: var(--pf-action); }
+.field-versus > span { font-family: var(--pf-display); font-size: 28px; color: var(--pf-action); }
+/* W2-12: each side's HP under its portrait, the opponent's difficulty under theirs: ink figures, a quiet label. */
+.field-versus figure { display: grid; justify-items: center; gap: 4px; margin: 0; }
+.field-versus figcaption { display: grid; justify-items: center; gap: 1px; text-align: center; }
+.field-versus figcaption b { color: var(--pf-ink); font: 800 14px/1.1 var(--pf-mono); white-space: nowrap; }
+.field-versus figcaption > span { color: var(--pf-ink-soft); font: 800 11px/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
 .field-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .field-offers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 14px 0; padding: 0; list-style: none; }
 .field-offer { display: grid; gap: 6px; align-content: start; width: 100%; height: 100%; min-height: 44px; padding: 12px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-top: 4px solid var(--pf-action); border-radius: var(--pf-radius-small); box-shadow: var(--pf-shadow-paper); cursor: pointer; font: inherit; text-align: left; transition: transform .15s ease; }
@@ -35,7 +40,7 @@
 .field-talk li.is-them p { border-top-right-radius: 3px; background: var(--pf-surface-dim); }
 .field-talk b { display: block; color: var(--pf-muted); font: 800 12px/1.3 var(--pf-label); letter-spacing: .03em; text-transform: uppercase; }
 .field-reroll[disabled] { opacity: .55; cursor: not-allowed; }
-.field-versus img:last-of-type, .field-talk li.is-them img { transform: scaleX(-1); }
+.field-versus figure:last-of-type img, .field-talk li.is-them img { transform: scaleX(-1); }
 .field-notice { margin: 10px 0 0; padding: 10px 12px; background: var(--pf-surface); border-left: 4px solid var(--pf-action); border-radius: 0 var(--pf-radius-small) var(--pf-radius-small) 0; line-height: 1.45; }
 .field-notice > .saga-die { float: left; margin: 0 10px 2px 0; }
 .field-incident { position: relative; margin-top: 10px; padding: 16px 18px; background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); box-shadow: var(--pf-shadow-paper); }
