@@ -36,5 +36,5 @@ test("the search says what it finds; the bar's distance is the shell's (no dead 
 });
 
 test("the record strip's dots part it on screen and are silent to a screen reader", () => {
-  assert.match(css, /\.field-record-strip li \+ li::before \{ content: "·" \/ "";/);
+  assert.match(css, /\.field-record-strip li \+ li::before \{ content: "·"; content: "·" \/ "";/, "a plain dot first for older Safari");
 });

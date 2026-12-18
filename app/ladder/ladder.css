@@ -250,7 +250,8 @@
   .field-pick-roster > li:has([aria-pressed="true"]) { scroll-snap-align: center; }
 }
 /* The dots part the record visually; a screen reader hears the three facts without "dot" between them. */
-.field-record-strip li + li::before { content: "·" / ""; margin: 0 8px; color: var(--pf-brass); font-weight: 900; }
+/* Safari before 17.4 drops a content with alt text entirely: the plain dot first, so the dots stay there. */
+.field-record-strip li + li::before { content: "·"; content: "·" / ""; margin: 0 8px; color: var(--pf-brass); font-weight: 900; }
 .field-record-strip b { color: var(--pf-ink); font: 800 14px/1 var(--pf-mono); }
 .field-record-strip .is-full b { color: var(--pf-action-text); }
 .field-page--run .field-map-fold .ladder-map:not(:has(.ladder-path)) { display: grid; row-gap: 0; }
