@@ -1,0 +1,11 @@
+/* Reduced motion on every page but the mat and the Design Lab: no animation, transition or smooth scroll inside the
+   site frame. A rule that ends in `*` is tried on every element at every style recalculation, so it lives in its own
+   sheet, switched on only when it applies (app/ui/reduced-motion-pages.ts); the mat, which handles reduced motion
+   itself, never pays for it. The conditions stay in the selector, so the sheet means the same thing if it is on. */
+:root[data-motion="reduced"]:not([data-app-route="playtest"]):not([data-app-route="lab"]) .site-frame *,
+:root[data-motion="reduced"]:not([data-app-route="playtest"]):not([data-app-route="lab"]) .site-frame *::before,
+:root[data-motion="reduced"]:not([data-app-route="playtest"]):not([data-app-route="lab"]) .site-frame *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}

@@ -199,6 +199,11 @@ jobs:
       - name: Run the shell check
         run: npm run shell:check
 
+      # Reduced motion on the mat (scripts/probes/mat-motion-check.mjs): with the setting on, nothing on the Face-off or
+      # the phone mat animates. The page-wide rule skips the mat, so this proves the mat's own rules still cover it.
+      - name: Run the mat's reduced-motion check
+        run: npm run motion:check
+
   # Battle performance (scripts/measure/battle-perf.mjs): the pull request's base and head, built and measured on this one
   # runner with the same seed, so the two runs compare like for like where a stored number from another machine would
   # not. Reports a phone bout p95 frame or tap response p50 more than 15% worse (scripts/check/battle-perf-compare.mjs).

@@ -884,13 +884,8 @@
    .site-frame) and smooth scrolling on <html>. On every route, the mat included. */
 :root[data-motion="reduced"] { scroll-behavior: auto; }
 :root[data-motion="reduced"] .site-frame::before { animation: none; }
-:root[data-motion="reduced"]:not([data-app-route="playtest"]):not([data-app-route="lab"]) .site-frame *,
-:root[data-motion="reduced"]:not([data-app-route="playtest"]):not([data-app-route="lab"]) .site-frame *::before,
-:root[data-motion="reduced"]:not([data-app-route="playtest"]):not([data-app-route="lab"]) .site-frame *::after {
-  animation: none !important;
-  transition: none !important;
-  scroll-behavior: auto !important;
-}
+/* Every other page's motion, under reduced motion: app/ui/reduced-motion-pages.css, a sheet the shell switches on only
+   when it applies (app/ui/reduced-motion-pages.ts). */
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

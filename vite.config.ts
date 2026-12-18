@@ -10,6 +10,7 @@ import { classicActHeadings, loadSecondPrintingData } from "./scripts/lib/story-
 import { storyCardIndex, storyCardText } from "./engine/story/catalog.mjs";
 import { layerOrderPlugin } from "./scripts/lib/layer-order.mjs";
 import { isContentJson, stripJsonComments } from "./scripts/lib/json-comments.mjs";
+import { expandRightmostIs } from "./scripts/lib/css-is-expand.mjs";
 import { fighterSpriteSizes } from "./scripts/build/fighter-sprite-sizes.mjs";
 
 /**
@@ -41,6 +42,15 @@ function jsonComments(): Plugin {
     name: "paper-fu-json-comments",
     enforce: "pre",
     transform: (code, id) => (isContentJson(id) ? stripJsonComments(code) : null),
+  };
+}
+
+/** Rewrites a rule ending in `:is(.a, .b)` as `… .a, … .b`, so the browser files it by class (scripts/lib/css-is-expand.mjs). */
+function cssIsExpand(): Plugin {
+  return {
+    name: "paper-fu-css-is-expand",
+    enforce: "pre",
+    transform: (code, id) => (/\.css(?:\?|$)/.test(id) && !id.includes("node_modules") ? expandRightmostIs(code) : null),
   };
 }
 
@@ -107,7 +117,7 @@ export default defineConfig(({ mode }) => {
     // The Pages path follows the repository name (scripts/lib/pages-base.mjs); the service worker's scope, the manifest's
     // start_url and scope (relative), the route preloads and the sign-in redirect all follow the base.
     base: mode === "offline" ? "./" : pagesBase(),
-    plugins: [react(), jsonComments(), storyData(), layerOrderPlugin(), fighterSpriteSizes(), ...(mode === "offline" ? [] : [routePreload(), appShell(supabaseHost(env.VITE_SUPABASE_URL))])],
+    plugins: [react(), jsonComments(), cssIsExpand(), storyData(), layerOrderPlugin(), fighterSpriteSizes(), ...(mode === "offline" ? [] : [routePreload(), appShell(supabaseHost(env.VITE_SUPABASE_URL))])],
     build: {
       outDir: "dist",
       emptyOutDir: true,

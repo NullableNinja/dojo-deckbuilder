@@ -71,6 +71,8 @@ import { LiveBoutMount } from "../mat/live-bout-mount";
 import { openBeforeYouGo } from "../career/away-events";
 import { prefetchMatchTables } from "../result/match-tables";
 import { softFailure } from "../platform/soft-failure.ts";
+import { syncReducedMotionPages } from "../ui/reduced-motion-pages";
+import reducedMotionPagesCss from "../ui/reduced-motion-pages.css?inline";
 
 import { saveKey } from "../platform/save-manifest.ts";
 // An automatic notice can wait for the next visit if its files are unavailable. Views the player opens still use
@@ -435,6 +437,9 @@ export default function CompanionApp() {
   useShellHold("desk", deskOpen);
   useShellHold("agent-card", userMenuOpen);
   const shellMatch = useShellMatch();
+  // The shell's sizes under a live match (app/shell/shell.css) key on this attribute rather than :has(), which the
+  // browser re-checks down the whole page whenever the mat's hand changes; set before paint, like the class it mirrors.
+  useLayoutEffect(() => { document.documentElement.dataset.frame = shellMatch ? "match" : "page"; }, [shellMatch]);
 
   const pushToast = useCallback((input: ToastInput) => {
     toastSequence += 1;
@@ -539,6 +544,7 @@ export default function CompanionApp() {
     root.dataset.appRoute = view;
     root.dataset.density = presentationPreferences.density;
     root.dataset.motion = presentationPreferences.reducedMotion ? "reduced" : "full";
+    syncReducedMotionPages(reducedMotionPagesCss, presentationPreferences.reducedMotion, view);
     root.dataset.effectIntensity = presentationPreferences.effectIntensity;
     root.dataset.displayFace = presentationPreferences.displayFace;
   }, [presentationPreferences, view]);

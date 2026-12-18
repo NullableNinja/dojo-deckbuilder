@@ -44,6 +44,8 @@
 .face-off-bubble.is-writes { border-style: dashed; font-family: var(--pf-mono); font-weight: 600; }
 .face-off-bubble.is-writes small { display: block; color: #526157; font: 700 10px/1.2 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
 .face-off-bubble.is-captioned em { font-style: italic; font-weight: 600; }
+/* Still (the player's Reduced motion setting, or the system's): each line just appears; no pop, no step back. */
+.face-off.is-still.is-conversation :is(.face-off-fighter, .face-off-bubble) { transition: none; animation: none; transform: none; }
 @media (prefers-reduced-motion: reduce) { .face-off.is-conversation .face-off-fighter, .face-off.is-conversation .face-off-bubble { transition: none; animation: none; transform: none; } }
 
 /* LD-02: the one in-match line, a paper speech bubble by the speaker's side. It never takes a click. */
