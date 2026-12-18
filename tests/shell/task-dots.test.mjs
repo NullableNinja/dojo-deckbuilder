@@ -8,11 +8,14 @@ import { placeById } from "../../app/shell/site-navigation.ts";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
-test("the bar's dot and pack count sit on the tab's icon", () => {
+test("the bar's pack count sits on the tab's icon; its work dot in the tab's own corner, one rule for every tab", () => {
   const bar = read("app/shell/shell-bar.tsx");
-  assert.match(bar, /<span className="shell-tab-icon"><ShellIcon name=\{tab\.icon\} \/>\{tab\.icon === tab\.id && <TaskDot [^]*?\{count > 0 && <PackCount count=\{count\} \/>\}<\/span><b>\{tab\.label\}<\/b>/);
+  assert.match(bar, /<span className="shell-tab-icon"><ShellIcon name=\{tab\.icon\} \/>\{count > 0 && <PackCount count=\{count\} \/>\}<\/span><b>\{tab\.label\}<\/b>\{tab\.icon === tab\.id && <TaskDot tasks=\{dots\(`tab:\$\{tab\.id\}`\)\} \/>\}/, "the dot is the tab's child, inside its link, so its words stay in the tab's name");
   const css = read("app/shell/shell.css");
   assert.match(css, /\.shell-tab-icon \{ position: relative;/);
+  assert.doesNotMatch(css, /\.shell-tab-icon \.task-dot|\.shell-tab--\w+ \.task-dot/, "no icon offset and no per-tab offset: the dot's own corner rule (app/ui/task-dot.css) places it");
+  assert.match(css, /  \.shell-tab \{\s*position: relative;/, "the tab is the dot's corner");
+  assert.match(read("app/ui/task-dot.css"), /\.task-dot \{ position: absolute; inset-block-start: 4px; inset-inline-end: 4px;/);
   assert.match(css, /\.shell-tab-count \{[^}]*background: var\(--pf-brass\);/, "a pack count is brass, not ember");
   assert.doesNotMatch(css, /agent-badge-dot/);
   assert.doesNotMatch(read("app/platform/agent-badge-button.tsx"), /agent-badge-dot/, "no second ticket dot on the badge");
