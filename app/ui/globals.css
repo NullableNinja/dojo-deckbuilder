@@ -904,19 +904,12 @@
   .button.ghost { box-shadow: 4px 5px 0 var(--pf-line-strong); }
   .button.ghost:hover { box-shadow: 6px 7px 0 var(--pf-line-strong); }
   .button.ghost:active { box-shadow: none; }
-  .story-tape { top: -10px; right: 12%; transform: rotate(7deg); }
-  .story-cta { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 28px; }
-  .story-cta h2 { margin: 0; color: var(--pf-ink); font: 700 30px/1.15 var(--pf-display); }
   .rule-section-picker { margin: 0 0 28px; border: 1px solid var(--pf-line); background: var(--pf-surface); }
   .rule-section-picker summary { min-height: 48px; padding: 14px; color: var(--pf-ink); font-weight: 700; cursor: pointer; }
   .rule-section-picker .rule-section-nav { margin: 0; border-top: 1px solid var(--pf-line); padding: 12px; }
 }
 @layer responsive {
-  @media (max-width: 860px) {
-    .story-cta { align-items: start; flex-direction: column; }
-  }
   @media (max-width: 600px) {
-    .story-cta .button { width: 100%; }
     .rules-page .table-scroll { overflow: visible; }
     .rules-page .rule-table { min-width: 0; }
     .rules-page .rule-table thead { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -1136,8 +1129,6 @@
   .combat-result h4 { margin: 0; color: var(--pf-ink); font-size: 16px; }
   .combat-result p, .combat-worked-note { margin: 6px 0 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.6; }
   .combat-worked-note { margin-top: 14px; }
-
-  .story-page .eyebrow::before { content: none; }
 }
 @layer responsive {
   @media (max-width: 860px) {
