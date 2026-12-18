@@ -1,8 +1,9 @@
 // A fighter as the run pages name and show them: the short name ("Ink Fist", not "Ink Fist, of the Night Shift"),
 // the portrait, and the Characters the player owns (their collection, read the way every page reads it). One copy for
-// Story Mode, the Corporate Ladder, the Job Board and the Quarterly Review. Presentation only.
+// Story Mode, the Corporate Ladder, the Job Board, the Quarterly Review and the shared fighter picker. Presentation only.
 import { FIGHTER_CARDS, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-index";
-import { fighterIllustrationUrl } from "../cards/card-art";
+import { artistUrl, fighterIllustrationUrl } from "../cards/card-art";
+import type { PickerFighter } from "../ui/fighter-picker";
 import { careerStore } from "../career/career";
 import { readCollection } from "../collection/collection";
 
@@ -16,6 +17,10 @@ export const fighterShortName = (id: string) => (BY_ID.get(id)?.name ?? id).spli
 
 /** A fighter's portrait illustration, if the card has one. */
 export const fighterPortrait = (id: string) => { const card = BY_ID.get(id); return card ? fighterIllustrationUrl(card) : undefined; };
+
+/** A fighter as the shared picker (app/ui/fighter-picker-chip.tsx) shows it: the portrait, else the card's printed art. */
+export const pickerFighter = (card: { catalogId: string; name: string }, note?: string): PickerFighter =>
+  ({ id: card.catalogId, name: card.name, art: fighterIllustrationUrl(card) ?? artistUrl(card), note });
 
 /** A fighter's or dealt card's full name, if there is such a card. */
 export const catalogCardName = (id: string): string | undefined => BY_ID.get(id)?.name;

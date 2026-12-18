@@ -15,20 +15,7 @@
   .friend-slip { display: grid; gap: 10px; min-inline-size: 0; }
   .friend-name { display: grid; gap: 4px; min-inline-size: 0; font: 700 12px/1.2 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; }
   .friend-name input { inline-size: 100%; min-inline-size: 0; box-sizing: border-box; text-overflow: ellipsis; }
-  .friend-name input, .friend-picker-tools input, .friend-postcard-link input { min-height: 44px; padding: 0 12px; border: 1.5px solid var(--pf-line-strong); border-radius: 2px; color: var(--pf-ink); background: var(--pf-surface); font: 500 15px/1 var(--pf-sans); text-transform: none; letter-spacing: 0; }
-
-  .friend-picker { min-width: 0; margin: 0; padding: 0; border: 0; }
-  .friend-picker legend { margin-bottom: 6px; font: 700 12px/1.2 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; }
-  .friend-picker legend b { color: var(--pf-action); }
-  .friend-picker-tools { display: flex; gap: 8px; margin-bottom: 8px; }
-  .friend-picker-tools input { flex: 1; min-width: 0; }
-  .friend-picker-tools .button { min-height: 44px; }
-  .friend-picker-grid { display: grid; grid-auto-flow: column; grid-auto-columns: 88px; gap: 8px; overflow-x: auto; padding: 4px 2px 10px; scroll-snap-type: x proximity; }
-  .friend-picker-grid button { display: grid; gap: 4px; min-height: 44px; padding: 6px 4px; border: 2px solid var(--pf-line-strong); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface); scroll-snap-align: start; cursor: pointer; }
-  .friend-picker-grid button img { width: 100%; aspect-ratio: 1; object-fit: contain; }
-  .friend-picker-grid button span { font: 700 11px/1.15 var(--pf-sans); text-align: center; }
-  .friend-picker-grid button.is-chosen { border-color: var(--pf-action); box-shadow: 3px 3px 0 var(--pf-action); }
-  .friend-picker-grid button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .friend-name input, .friend-postcard-link input { min-height: 44px; padding: 0 12px; border: 1.5px solid var(--pf-line-strong); border-radius: 2px; color: var(--pf-ink); background: var(--pf-surface); font: 500 15px/1 var(--pf-sans); text-transform: none; letter-spacing: 0; }
 
   .friend-orders { display: grid; gap: 8px; margin: 0; padding: 12px 14px; border: 1.5px dashed var(--pf-line-strong); border-radius: 4px; }
   .friend-orders legend { padding: 0 4px; font: 700 12px/1.2 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; }
@@ -69,7 +56,6 @@
     .friend-columns { gap: 14px; }
     .friend-panel { gap: 11px; padding: 14px; }
     .friend-panel .bout-fight, .friend-panel > .button.primary { width: 100%; }
-    .friend-picker-grid { grid-auto-columns: 84px; }
     .friend-panel input { font-size: 16px; }
   }
 }
@@ -114,9 +100,6 @@
 }
 
 @layer components {
-  .friend-picker-current { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 6px; width: 100%; min-height: 52px; padding: 4px 8px; border: 1.5px solid var(--pf-line-strong); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface); text-align: start; cursor: pointer; }
-  .friend-picker-current img { width: 36px; height: 40px; object-fit: contain; }
-  .friend-picker-current span { color: var(--pf-action-text); font: 800 12px/1 var(--pf-label); }
   .friend-duels summary { min-height: 44px; color: var(--pf-ink); cursor: pointer; }
   /* Start duel rides pinned on phones, upright or on their side (W1-07): its dock row sits at the shell's one
      pinned bottom on a canvas backing, so the form never shows through behind the tilted button. */
@@ -130,9 +113,6 @@
   @media (max-width: 600px) {
     .friends-page .page-hero h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .friends-page .page-hero-intro:not(.is-open) { -webkit-line-clamp: 1; line-clamp: 1; }
-  }
-  @media (max-width: 760px) {
-    .play-sheet .friend-picker-grid { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); grid-auto-columns: auto; overflow: visible; }
   }
 }
 

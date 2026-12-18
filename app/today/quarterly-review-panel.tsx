@@ -6,10 +6,8 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import cardsJson from "../data/cards.json";
 import runtime from "../../content/editions/second-printing/runtime.json";
-import { CharacterCard } from "../cards/character-card";
-import { FIGHTER_CARDS, type IndexedFighter } from "../cards/card-index";
-import { RosterStrip } from "../play/roster-strip";
-import { DetailModal } from "../ui/detail-modal";
+import { FIGHTER_CARDS } from "../cards/card-index";
+import { FighterPickerChip } from "../ui/fighter-picker-chip";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { filedToday } from "./local-day";
 import { artistUrl, facingProps, fighterIllustrationUrl, type ArtCard } from "../cards/card-art";
@@ -22,7 +20,7 @@ import { PayrollReceipt, refusalWords } from "../career/career-payroll";
 import { RewardAmounts } from "../career/reward-amounts";
 import { levelMeritOf } from "../result/payroll-reveal";
 import { readCollection } from "../collection/collection";
-import { fighterShortName } from "../play/fighter-roster";
+import { fighterShortName, pickerFighter } from "../play/fighter-roster";
 import { matchTable, useMatchEdition } from "../result/match-edition";
 import { editionOf, type Edition } from "../play/editions";
 import type { SavedSession, TableOptions } from "../mat/engine-session";
@@ -96,17 +94,6 @@ function EquipmentChip({ card, buttonRef, onOpen }: { card: { catalogId: string;
   </button>;
 }
 
-function FighterPicker({ roster, selected, onPick, onClose }: { roster: IndexedFighter[]; selected: string; onPick: (id: string) => void; onClose: () => void }) {
-  const [search, setSearch] = useState("");
-  const fighters = roster.filter(({ name }) => name.toLowerCase().includes(search.trim().toLowerCase()));
-  return <DetailModal eyebrow="Quarterly Review" title="Choose your fighter" variant="sheet" accent="gold" onClose={onClose}>
-    <label className="qr-search">Find a fighter <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
-    {fighters.length ? <RosterStrip label="Fighters you can send to the review" items={fighters} itemKey={(card) => card.catalogId} wrapWide className="qr-roster" renderItem={(card) => <button type="button" aria-pressed={card.catalogId === selected} onClick={() => onPick(card.catalogId)}>
-      <CharacterCard fighter={card} />
-    </button>} /> : <p role="status">No fighters match that search.</p>}
-  </DetailModal>;
-}
-
 function RewardGap({ week, best, paid }: { week: string; best: number; paid: boolean }) {
   const next = nextMilestone(week, best);
   return <p className="qr-reward-gap">{!paid && "No milestone reached this time. "}{next ? `Next milestone: ${next.damage - best} more damage for ${rewardLabel(next)}.` : "All weekly milestones reached."}</p>;
@@ -118,8 +105,8 @@ export function QuarterlyReview() {
   const review = reviewFor(week, edition);
   const [record, setRecord] = useState(() => readReview(week));
   const owns = useMemo(() => readCollection("career", careerStore.get()).owns, []);
-  const roster = FIGHTER_CARDS.filter((card) => owns(card.catalogId));
-  const [pickerOpen, setPickerOpen] = useState(false);
+  const roster = useMemo(() => FIGHTER_CARDS.filter((card) => owns(card.catalogId)), [owns]);
+  const pickerRoster = useMemo(() => roster.map((card) => pickerFighter(card)), [roster]);
   const [equipmentOpen, setEquipmentOpen] = useState(false);
   const equipmentButton = useRef<HTMLButtonElement>(null);
   const equipment = runtime.cards.find((card) => card.catalogId === review.equipment);
@@ -146,9 +133,7 @@ export function QuarterlyReview() {
     {bossArt && <div className="qr-boss" aria-hidden="true"><img src={bossArt} alt="" decoding="async" {...facingProps(bossArt)} /></div>}
     <div className="qr-body">
       <div className="qr-actions">
-        <div className="qr-fighter"><span>Your fighter</span>
-          <button type="button" className="button ghost" aria-haspopup="dialog" disabled={Boolean(record.active)} onClick={() => setPickerOpen(true)}>{selectedFighter ? shortName(selectedFighter) : "Choose a fighter"}</button>
-        </div>
+        <FighterPickerChip className="qr-fighter" label="Your fighter" eyebrow="Quarterly Review" fighters={pickerRoster} value={selectedFighter} onChange={setFighterId} disabled={Boolean(record.active)} />
         <p className="qr-rules">Coach every {COACHING.every} rounds · score = damage</p>
         {record.active && <p className="qr-rules qr-checkpoint" role="status">{record.active.handoff ? "Saved on the mat. Finish this review by hand." : `Review paused. ${record.active.plans.length} coaching ${record.active.plans.length === 1 ? "call" : "calls"} saved.`} Resuming uses no extra attempt.</p>}
         {(record.active || left > 0) && <button type="button" className="bout-fight qr-start" aria-describedby={!record.active ? "qr-attempt-cost" : undefined} onClick={start} disabled={!record.active && !setup}>{record.active?.handoff ? "Resume on the mat" : record.active ? "Resume your review" : "Start the review"} <span aria-hidden="true">→</span></button>}
@@ -179,7 +164,6 @@ export function QuarterlyReview() {
         <p>Coached reviews use the Timesheet and count {Math.round(economy.clearanceWeight("quarterly-review") * 100)}% of their paid Merit toward Clearance, whether you watch or skip. If you take over, the mat tracks the turns you play yourself.</p>
       </details>
     </div>
-    {pickerOpen && <FighterPicker roster={roster} selected={selectedFighter} onPick={(id) => { setFighterId(id); setPickerOpen(false); }} onClose={() => setPickerOpen(false)} />}
     {equipmentOpen && equipment && <Suspense fallback={<p role="status">Opening equipment details…</p>}><PackCardDossier
       target={{ key: `${economy.packs.secondPrinting.keyPrefix}${equipment.catalogId}`, printing: "second-printing", catalogId: equipment.catalogId, foil: false }}
       from="Regional Manager equipment" note="" positionLabel="" still onClose={closeEquipment} /></Suspense>}
