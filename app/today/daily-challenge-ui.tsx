@@ -6,7 +6,7 @@ import { CardFace, type FaceCard } from "../cards/card-face";
 import { useCareer } from "../career/use-career";
 import { economy } from "../career/career";
 import { softFailure } from "../platform/soft-failure.ts";
-import { collectionKey, placementWords, type ChallengeCard, type ChallengeGoal, type DailyChallenge } from "./daily-challenge.ts";
+import { challengeBrief, collectionKey, placementWords, type ChallengeCard, type ChallengeGoal, type DailyChallenge } from "./daily-challenge.ts";
 import { placementOf } from "../../engine/daily/challenge.mjs";
 import "./daily-challenge.css";
 import { dailyReceiptId, rewardFor, type ChallengePart, type DailyChallengeFiling, type DailyReward } from "./daily-reward.ts";
@@ -102,7 +102,7 @@ export function ChallengeBrief({ challenge, heading: Heading = "h3", named = tru
   return <div className="daily-challenge">
     <span className="daily-challenge-kind">Today's challenge</span>
     <Heading className="daily-challenge-title">{challenge.type.name}{named && <small> · {challenge.card.name}</small>}</Heading>
-    <p>{challenge.type.brief} {placementWords(challenge.card)}</p>
+    <p>{challengeBrief(challenge)} {placementWords(challenge.card)}</p>
     <ul className="daily-goals" aria-label="Goals">{goalParts(challenge.type.goal).map((part) => <li key={part.id}>{goalWords(part, challenge.card)}</li>)}</ul>
     <p className={`daily-challenge-reward${reward.earned ? " is-earned" : ""}`}><b>{reward.earned ? "Filed." : "The prize:"}</b> {reward.line}</p>
   </div>;
