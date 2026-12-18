@@ -1,0 +1,28 @@
+# Screenshots
+
+24 shots: #play/boss-blitz/cases; veteran and new save; phone-360 360x800, phone-390 390x844, phone-412 412x915, phone-landscape 844x390, tablet 820x1180, desktop 1440x900; light and dark; scale 2; seed 20261218, clock 2026-12-14T15:00:00Z, reduced motion.
+
+- [play-boss-blitz-cases-veteran-phone-360-light.png](play-boss-blitz-cases-veteran-phone-360-light.png)
+- [play-boss-blitz-cases-veteran-phone-360-dark.png](play-boss-blitz-cases-veteran-phone-360-dark.png)
+- [play-boss-blitz-cases-veteran-phone-390-light.png](play-boss-blitz-cases-veteran-phone-390-light.png)
+- [play-boss-blitz-cases-veteran-phone-390-dark.png](play-boss-blitz-cases-veteran-phone-390-dark.png)
+- [play-boss-blitz-cases-veteran-phone-412-light.png](play-boss-blitz-cases-veteran-phone-412-light.png)
+- [play-boss-blitz-cases-veteran-phone-412-dark.png](play-boss-blitz-cases-veteran-phone-412-dark.png)
+- [play-boss-blitz-cases-veteran-phone-landscape-light.png](play-boss-blitz-cases-veteran-phone-landscape-light.png)
+- [play-boss-blitz-cases-veteran-phone-landscape-dark.png](play-boss-blitz-cases-veteran-phone-landscape-dark.png)
+- [play-boss-blitz-cases-veteran-tablet-light.png](play-boss-blitz-cases-veteran-tablet-light.png)
+- [play-boss-blitz-cases-veteran-tablet-dark.png](play-boss-blitz-cases-veteran-tablet-dark.png)
+- [play-boss-blitz-cases-veteran-desktop-light.png](play-boss-blitz-cases-veteran-desktop-light.png)
+- [play-boss-blitz-cases-veteran-desktop-dark.png](play-boss-blitz-cases-veteran-desktop-dark.png)
+- [play-boss-blitz-cases-new-phone-360-light.png](play-boss-blitz-cases-new-phone-360-light.png)
+- [play-boss-blitz-cases-new-phone-360-dark.png](play-boss-blitz-cases-new-phone-360-dark.png)
+- [play-boss-blitz-cases-new-phone-390-light.png](play-boss-blitz-cases-new-phone-390-light.png)
+- [play-boss-blitz-cases-new-phone-390-dark.png](play-boss-blitz-cases-new-phone-390-dark.png)
+- [play-boss-blitz-cases-new-phone-412-light.png](play-boss-blitz-cases-new-phone-412-light.png)
+- [play-boss-blitz-cases-new-phone-412-dark.png](play-boss-blitz-cases-new-phone-412-dark.png)
+- [play-boss-blitz-cases-new-phone-landscape-light.png](play-boss-blitz-cases-new-phone-landscape-light.png)
+- [play-boss-blitz-cases-new-phone-landscape-dark.png](play-boss-blitz-cases-new-phone-landscape-dark.png)
+- [play-boss-blitz-cases-new-tablet-light.png](play-boss-blitz-cases-new-tablet-light.png)
+- [play-boss-blitz-cases-new-tablet-dark.png](play-boss-blitz-cases-new-tablet-dark.png)
+- [play-boss-blitz-cases-new-desktop-light.png](play-boss-blitz-cases-new-desktop-light.png)
+- [play-boss-blitz-cases-new-desktop-dark.png](play-boss-blitz-cases-new-desktop-dark.png)
