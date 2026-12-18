@@ -12,6 +12,7 @@ import { navigate, replaceRoute } from "../shell/routing";
 import { collectedSeries, collectionSeriesName, RecentCards, useCollectionFaces } from "./collection-shelf";
 import { CollectionRecord, LevelTrack } from "./collection-record";
 import { CollectionUnlocks, useUnlocks } from "./collection-unlocks";
+import { unlocksTabNote } from "./next-unlock";
 import { PackCounter } from "./pack-counter";
 import { SeriesBinder } from "./series-binder";
 import { SupplyCabinet } from "../story/supply-cabinet";
@@ -45,12 +46,12 @@ const seriesCount = (series: SeriesEntry[]): SeriesCount => ({
 });
 
 /** The note under each tab's label: where you stand. */
-function tabHints(summary: CareerSummary, state: CareerState, nextUnlock: { level: number | null } | undefined, { filed, inSeries }: SeriesCount): Record<CollectionTab, string> {
+function tabHints(summary: CareerSummary, state: CareerState, unlocksNote: string, { filed, inSeries }: SeriesCount): Record<CollectionTab, string> {
   return {
     packs: summary.tickets ? `${summary.tickets} ${summary.tickets === 1 ? "ticket" : "tickets"}` : "No tickets",
     supply: summary.readOnly ? "Foil desk" : cashLabel(shop.balance(state).left),
     record: `Level ${summary.level}`,
-    unlocks: nextUnlock ? `Next at Level ${nextUnlock.level}` : "All cleared",
+    unlocks: unlocksNote,
     cards: `${filed} of ${inSeries} filed`,
     wardrobe: summary.diploma,
   };
@@ -132,7 +133,7 @@ export default function CollectionPage({ routeTab, seriesId }: { routeTab?: stri
   const shownSeries = collectedSeries(series);
   const binderSeries = shownSeries.find((entry) => entry.id === binderId) ?? shownSeries.find((entry) => entry.unlocked && !entry.complete) ?? shownSeries[0];
   const tally = seriesCount(shownSeries);
-  const hints = tabHints(summary, state, unlocks.find((entry) => !entry.owned), tally);
+  const hints = tabHints(summary, state, unlocksTabNote(unlocks), tally);
   const tabs: PageTab<CollectionTab>[] = BLANK_TABS.map((entry) => ({ ...entry, hint: hints[entry.id] }));
 
   return <main className="page-shell shell collection-page" aria-labelledby="collection-title">
