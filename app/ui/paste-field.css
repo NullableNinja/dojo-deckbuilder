@@ -1,7 +1,8 @@
 /* A labelled one-line paste field with its button (a replay link on #replay, an invite or postcard on #duel).
    Tokens only, both themes. */
 @layer components {
-  .replay-paste { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; max-width: 720px; }
+  /* A paper box at every width (W1-24: bare on tablet and desktop, it read as loose text beside a slab of a button). */
+  .replay-paste { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; max-width: 720px; padding: 12px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); background: var(--pf-surface-raised); }
   .replay-paste label { font: 700 12px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
   .replay-paste > div { display: flex; gap: 8px; }
   .replay-paste input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--pf-line-strong); border-radius: 2px; color: var(--pf-ink); background: var(--pf-surface); }
@@ -10,7 +11,6 @@
 }
 @layer responsive {
   @media (max-width: 600px) {
-    .replay-paste { border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); padding: 12px; background: var(--pf-surface-raised); }
     .replay-paste input { font-size: 16px; }
   }
 }
