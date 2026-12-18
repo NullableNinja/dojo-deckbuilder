@@ -114,7 +114,7 @@ type TableProps = {
   motion: "full" | "reduced" | "off";
   onSave: (session: EngineSession) => void;
   onExit: () => void;
-  onRematch: () => void;
+  onRematch: (saved: SavedSession) => void; // the finished save: a resumed bout rematches on its own setup (app/play/rematch-start.ts)
   /** Extra layers drawn over each fighter's art (lingering experimental effects). */
   seatOverlay?: (seat: EngineSeat) => ReactNode;
   /** Effects on a fighter's whole card: a class for the panel and a layer drawn over it (the experimental status-effects feature). */
@@ -635,7 +635,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
       arrivedFinished={sawEnding} still={reducedMotion} motion={motion}
       verdict={<>{computer.isBoss && <LiveBossRun game={game} setup={session.setup} human={HUMAN} finished />}<EventVerdict game={game} setup={session.setup} human={HUMAN} decisions={finished?.decisions.length ?? 0} assisted={session.turnSplit(HUMAN).autoTurns > 0} filed={filed} /></>}
       notes={<>{durabilityOn(game.definition) && <p className="result-house-rule"><DurabilityStamp /><span>House rule on: Weapons and Armor wore out with use, could break, and cost their Wear price.</span></p>}{carePackageOn(game.definition) && <CarePackageNote won={game.winner === HUMAN} />}</>}
-      onWatch={finished && reelable(finished) ? () => setWatching(finished) : undefined} onRematch={onRematch} onExit={onExit} />}
+      onWatch={finished && reelable(finished) ? () => setWatching(finished) : undefined} onRematch={() => onRematch(session.save())} onExit={onExit} />}
     {loadoutSeat !== null && <LoadoutPanel game={game} seat={game.players[loadoutSeat]} title={loadoutSeat === HUMAN ? "You" : "Opponent"} onInspect={(card) => { setLoadoutSeat(null); setInspected(card as MatCard); }} onClose={() => setLoadoutSeat(null)} />}
     {combosSeat !== null && <KnownCombosSheet game={game} seat={game.players[combosSeat]} title={combosSeat === HUMAN ? "You" : "Opponent"} onInspect={(card) => { setCombosSeat(null); setInspected(card as MatCard); }} onClose={() => setCombosSeat(null)} />}
 
