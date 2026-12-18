@@ -107,6 +107,23 @@ async function settle(page) {
   await holdStill(page);
 }
 
+/** The route's own tabs (not a tab strip nested inside a tab's panel), and the picker a phone layout may show instead. */
+const TABS = ".view-stage .page-tabs-shell:not(.page-tabpanel *) > .page-tabs-bar [role=tab]";
+// The picker sits beside the tabs (the Field Manual's labelled folder select comes just before them), never in a panel.
+const TAB_PICKER = ".view-stage :has(> .page-tabs-shell:not(.page-tabpanel *)) > :not(.page-tabs-shell) select";
+
+/**
+ * Opens the route's tab at `index` the way a player would: a tap on the tab, or, where a phone layout hides the tab bar
+ * and shows a picker instead (the Field Manual's folder select), a choice in the picker, whose options follow the tabs.
+ */
+async function openTab(page, index) {
+  const tab = page.locator(TABS).nth(index);
+  if (await tab.isVisible()) return tab.click();
+  const picker = page.locator(TAB_PICKER).first();
+  if (!(await picker.count())) throw new Error(`tab ${index + 1} is hidden and the page shows no tab picker`);
+  await picker.selectOption({ index });
+}
+
 const server = flag("--base") ? { base: flag("--base"), stop: () => {} } : await serve();
 const veteran = veteranRecords();
 const rows = [];
@@ -129,11 +146,11 @@ try {
     for (const [hash, kind] of routes) try {
       await page.goto(`${server.base}#${hash}`);
       await settle(page);
-      const tabs = await page.$$eval(".view-stage .page-tabs-shell:not(.page-tabpanel *) > .page-tabs-bar [role=tab]", (found) => found.map((tab) => (tab.querySelector("b") ?? tab).textContent.trim()));
+      const tabs = await page.$$eval(TABS, (found) => found.map((tab) => (tab.querySelector("b") ?? tab).textContent.trim()));
       const base = { route: hash, kind, width, height, theme, profile };
       if (!tabs.length) { rows.push({ ...base, tab: null, ...(await page.evaluate(measure)) }); continue; }
       for (let index = 0; index < tabs.length; index += 1) {
-        await page.locator(".view-stage .page-tabs-shell:not(.page-tabpanel *) > .page-tabs-bar [role=tab]").nth(index).click();
+        await openTab(page, index);
         await holdStill(page, 400);
         rows.push({ ...base, tab: tabs[index], ...(await page.evaluate(measure)) });
       }
