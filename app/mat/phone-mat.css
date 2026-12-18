@@ -367,6 +367,11 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
   .phone-mat .pm-side > .pm-dock .pm-dock-buttons { flex-direction: column; }
   .phone-mat .pm-side > .pm-dock .pm-dock-buttons > button { flex: none; } /* each answer as tall as its words, never cut */
   .phone-mat .pm-side > .pm-dock .pm-lineup { grid-template-columns: 1fr; }
+  /* A stood card's Read and To hand (W2-14) sit side by side under the answers, which keep the column's full width. */
+  .phone-mat .pm-side > .pm-dock .pm-dock-row { grid-template-columns: 1fr 1fr; grid-template-areas: "answers answers" "read back"; }
+  .phone-mat .pm-side > .pm-dock .pm-dock-row > :nth-child(2) { grid-area: answers; } /* the answers, or an empty span */
+  .phone-mat .pm-side > .pm-dock .pm-dock-read { grid-area: read; }
+  .phone-mat .pm-side > .pm-dock .pm-dock-back { grid-area: back; }
   .phone-mat .pm-side:empty { display: none; }
   .phone-mat:has(> .pm-side:empty) .pm-field { grid-column: 1 / -1; }
   /* Sideways, the Free-for-All seats keep a slim row above the opponent's strip (mobile audit modes-2). */

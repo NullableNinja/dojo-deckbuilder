@@ -40,3 +40,13 @@ test("a height-bound hand shrinks its cards to fit, never below a readable floor
     assert.equal(fitCardWidth(layout, 140, 40), 72, "the floor");
   }
 });
+
+test("the stood card is capped by the screen's height, so its top stays under the top bar", () => {
+  assert.match(sideways, /\.phone-mat \.pm-stand \{ --pm-stand-w: min\(20vw, 136px, calc\(\(100dvh - 200px\) \/ 1\.4\)\); bottom: 6px; \}/);
+  assert.doesNotMatch(css, /\.pm-side \.pm-stand-(row|card|side)|\.pm-stand-preview/, "W2-14 owns Read and To hand in the dock row");
+});
+
+test("a stood card's Read and To hand sit under the answers in the action column, never squeezing them", () => {
+  assert.match(sideways, /\.pm-side > \.pm-dock \.pm-dock-row \{ grid-template-columns: 1fr 1fr; grid-template-areas: "answers answers" "read back"; \}/);
+  assert.match(sideways, /\.pm-side > \.pm-dock \.pm-dock-row > :nth-child\(2\) \{ grid-area: answers; \}/);
+});
