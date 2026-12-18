@@ -184,7 +184,8 @@ async function main() {
           failing += bad.length;
           report.push({ page: route.key, size: size.key, theme, violations });
           console.log(`${bad.length ? "✗" : "✓"} ${label}: ${violations.length ? violations.map((v) => `${v.id}[${v.impact}]×${v.nodes.length}`).join(", ") : "clean"}`);
-          if (opts.all) for (const violation of violations) for (const node of violation.nodes.slice(0, 6)) console.log(`    ${violation.id}: ${node.target} — ${node.summary}`);
+          // Serious and critical findings always name their nodes, so a CI log says which element failed; --all adds the rest.
+          for (const violation of opts.all ? violations : bad) for (const node of violation.nodes.slice(0, 6)) console.log(`    ${violation.id}: ${node.target} — ${node.summary}`);
         }
       }
     }
