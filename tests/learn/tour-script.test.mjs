@@ -56,6 +56,12 @@ test("the loader lists every problem in a broken tour", () => {
   assert.throws(() => parseTour(minimal([])), /steps: a non-empty list/);
 });
 
+test("a tour file has no one-time offer block: the Forge's first-visit sheet was retired (owner, Dec 14)", () => {
+  const offered = { ...minimal([step("a")]), offer: { eyebrow: "e", title: "t", text: "x", accept: "a", decline: "d" } };
+  assert.ok(tourErrors(offered).includes('unknown field "offer"'));
+  assert.ok(TOURS.every((tour) => !("offer" in tour.extra)), "no shipped tour carries offer copy nothing shows");
+});
+
 test("conditions: is, atLeast, atMost, has, all, any, not; a missing fact never holds", () => {
   const facts = { phase: "player-yell", round: 1, hand: ["A", "B"], hp: { them: 5 }, over: false };
   assert.equal(holds({ fact: "phase", is: "player-yell" }, facts), true);
