@@ -21,6 +21,7 @@ export function sagaStatusFrom(raw: string | null): SagaStatus {
   try {
     const run = JSON.parse(raw ?? "null")?.run;
     if (!run || typeof run.chapterId !== "string") return NONE;
+    // A run saved before snapshots existed still reads as on the board: lap 1, level 1, no lead on file.
     const snap = run.snapshot ?? {};
     return { active: {
       chapterId: run.chapterId, night: Boolean(run.night), lap: count(snap.lap) || 1, hp: count(snap.hp), maxHp: count(snap.maxHp), level: count(snap.level) || 1,
@@ -51,6 +52,7 @@ function savedStoryState() {
   for (const date of [activeNight, shiftDate(parked?.night)]) {
     if (date && !filed.has(date)) resumable.add(date);
   }
+  // As readSaga (story-store.ts) does, a parked night filed under another day's key is dropped; a filed night is done.
   for (const [day, run] of Object.entries(asObject(saved?.parkedNights) ?? {})) {
     const date = shiftDate(savedStoryRun(run)?.night);
     if (date && date === day && !filed.has(date)) resumable.add(date);
@@ -67,7 +69,9 @@ export function readStoryRecovery() {
   const { active, parked, activeNight, resumable } = savedStoryState();
   return {
     board: active ? (activeNight ? "night" : "chapter") : null,
+    // An arc run is parked only behind a Night Shift on the board (story-store.ts startNight).
     parkedChapter: Boolean(activeNight && parked && !parked.night),
+    // The night on the board is not a saved one, so it does not count as a shift to find.
     parkedShift: resumable.size > (activeNight && resumable.has(activeNight) ? 1 : 0),
   };
 }

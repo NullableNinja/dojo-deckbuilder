@@ -37,7 +37,9 @@ export type Highlights = {
   deck: string;
 };
 
+// Fighters are named "Name, Title" ("Coupon Carl, Black Belt in Fine Print"); the poster speaks the name alone.
 const first = (name: string) => name.split(",")[0];
+// HP is compared as a share of full HP, which differs between seats (most fighters have 25, a Boss 45 to 85).
 const share = (hp: number, max: number) => hp / Math.max(1, max);
 
 /** The seat ahead on HP (as a share of full HP), or null when level. */

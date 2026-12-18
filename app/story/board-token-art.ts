@@ -15,6 +15,7 @@ export type TokenArt = { outline: string; wire?: number; parts: TokenPart[] };
 
 // Side on, facing right: the tail and the neck rise from a keeled body, the wing stands between them, the head hooks down.
 const CRANE_OUTLINE = "M10 26 L3 12 L15 22 L22 3 L23 22 L32 9 L37 12 L33 12 L30 26 L20 31 Z";
+// One drawing, two inks: the Gilt Crane (level 24) is the starting crane "folded again in brass leaf" (cosmetics.json).
 const crane = (tone: Tone): TokenArt => ({
   outline: CRANE_OUTLINE,
   parts: [
@@ -57,6 +58,7 @@ export const BOARD_TOKEN_ART: Record<string, TokenArt> = {
       { d: "M8 29a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z", tone: "ink" },
     ],
   },
+  // Parts paint in order, later on top: the handle goes first so the cup's side covers the join.
   "coffee-mug": {
     outline: MUG_OUTLINE,
     parts: [
