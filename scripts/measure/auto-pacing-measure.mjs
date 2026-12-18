@@ -47,6 +47,9 @@ export const WAYS = {
 };
 
 const TURNS = 12;
+// Belt promotions a bout earns, whoever played its turns: the mat counts them from the bout's events
+// (app/career/career-match.ts), and the payroll pays them before Auto's share applies (progression-measure.mjs SESSION).
+const PROMOTIONS = 2;
 const LEVELS = [1, 5, 10, 20, 30];
 const SESSION_MINUTES = 60;
 const MAX_SESSIONS = 40;
@@ -113,7 +116,10 @@ export function applyProposal(packs, proposal, { storyQuickFile = false } = {}) 
   // The watched reel is never charged; each unwatched source may pay at most unwatchedDaily a day (modelled with a
   // large allowance and per-source day shares: the sim plays one way at a time, so the shares never mix).
   const allowance = 10_000_000;
+  // Sparring keeps today's room (its share of today's allowance), whatever the allowance becomes.
+  const offlineRoom = Math.floor(earn.timesheet.dailyMerit * (earn.timesheet.sources.offline?.dayShare ?? 1));
   earn.timesheet.dailyMerit = allowance;
+  if (earn.timesheet.sources.offline) earn.timesheet.sources = { ...earn.timesheet.sources, offline: { ...earn.timesheet.sources.offline, dayShare: offlineRoom / allowance } };
   earn.timesheet.sources = { ...earn.timesheet.sources, "ladder-watched": { label: "Ladder auto-battle you watched" } };
   const daily = typeof unwatchedDaily === "number" ? { ladder: unwatchedDaily, mat: unwatchedDaily } : unwatchedDaily;
   for (const source of UNWATCHED_SOURCES) earn.timesheet.sources[source] = { ...earn.timesheet.sources[source], dayShare: Math.min(1, (source === "unwatched" ? daily.mat : daily.ladder) / allowance) };
@@ -140,7 +146,7 @@ const dayName = (day) => new Date(Date.UTC(2027, 0, 1 + day)).toISOString().slic
 
 /** The receipt one bout files, as the game files it today (or, with `watchedSource`, as a proposal would). */
 function boutReceipt(way, { serial, won, day, watchedSource }) {
-  const base = { matchId: `pace-${serial}`, mode: "quick-duel", table: "vs-bots", result: won ? "win" : "loss", rounds: way.rounds, difficulty: "certified", promotions: way.play === "hand" ? 2 : 0, opponents: 1, day, at: null };
+  const base = { matchId: `pace-${serial}`, mode: "quick-duel", table: "vs-bots", result: won ? "win" : "loss", rounds: way.rounds, difficulty: "certified", promotions: PROMOTIONS, opponents: 1, day, at: null };
   const event = way.kind === "ladder" ? { event: "field-test" } : way.kind === "story" ? { event: "story-mode" } : {};
   if (way.play === "hand") return { ...base, ...event };
   if (way.play === "watched") return { ...base, ...event, control: { turns: TURNS, autoTurns: TURNS, ...(way.speed > 1 ? { watchedSpeeds: { [way.speed]: TURNS } } : {}) } };
