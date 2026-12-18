@@ -114,7 +114,7 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
 
   return <section className="pm-hand" data-hand={layout} aria-label="Your hand" style={{ "--pm-card-w": `${cardWidth}px` } as CSSProperties}>
     {handTip && !auto && cards.length > 1 && !selected && <p className="pm-hand-tip">Swipe sideways to browse</p>}
-    <p className="pm-piles" aria-label={`Deck ${deck} cards, discard ${discard} cards`}><span>Deck {deck}{riffle}</span><span>Discard {discard}</span></p>
+    <p className="pm-piles"><span>Deck {deck}{riffle}</span><span>Discard {discard}</span></p>
     <button type="button" className="pm-hand-list-trigger" aria-haspopup="dialog" onClick={onList}>Hand list</button>
     <ol ref={fanRef} className="pm-fan pf-fan" data-pager-ignore="" aria-label={`Your hand, ${cards.length} card${cards.length === 1 ? "" : "s"}. ${auto ? "Auto is playing it; tap a card to read it." : hand.heading}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onKeyDown={onKey}>
       {cards.map((card, index) => {
