@@ -43,8 +43,7 @@
 
   /* ---------- Fighter rails: a capped standee, then stats, XP, ability and the Loadout at the foot ---------- */
   .playtest-shell.mat-v3 .fighter-panel.living-fighter-card,
-  .playtest-shell.mat-v3 .fighter-panel.living-fighter-card.is-enemy,
-  .playtest-shell.mat-v3 .fighter-column:has(.fighter-combo-rack) .fighter-panel.living-fighter-card {
+  .playtest-shell.mat-v3 .fighter-panel.living-fighter-card.is-enemy {
     height: 100% !important; min-height: 0 !important; gap: 8px !important;
     grid-template-rows: auto minmax(120px, clamp(220px, 32dvh, 440px)) auto auto auto auto 1fr !important;
   }
