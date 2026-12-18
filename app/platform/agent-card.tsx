@@ -1,7 +1,8 @@
 // The Field Agent ID card: the user menu (docs/design/nav-shell/plan.md, M5). The badge at the top right opens it as a
 // modal dialog (focus kept inside, Escape closes, focus back on the badge). Its front has the agent's identity with
 // the account state stamped on the photo, the Clearance Level and the next unlock, the account strip, Settings ·
-// Packs · Saves one tap away, and Lighting (Device / Light / Dark).
+// Packs · Saves one tap away, and Lighting (Device / Light / Dark). On a phone it rises as a bottom sheet with a drag handle
+// (design study W2-06); wider screens keep it dropping from the badge.
 //
 // Three designs exist (A, B, C). The content is one model (app/platform/agent-card-model.ts) and the design is one renderer
 // per variant in FRONTS, so a pick is a one-line change of CARD_VARIANT. The owner picked C (Dec 12). The card flips:
@@ -18,6 +19,7 @@ import type { CareerState } from "../career/career";
 import type { CareerSummary } from "../career/career-summary";
 import type { CloudState } from "./cloud-runtime";
 import { trapTab } from "../ui/focus-trap";
+import { useSheetDrag } from "../ui/sheet-drag";
 import { LevelMeter } from "../career/level-meter";
 import { useModalDialog } from "../ui/modal-dialog";
 import { ShellIcon } from "../shell/shell-icons";
@@ -75,10 +77,13 @@ export function AgentCard(props: AgentCardProps) {
   // The card opens on its title, so a screen reader hears whose card it is and Tab moves through it from the top.
   useEffect(() => { if (props.open && props.face === "front") window.requestAnimationFrame(() => titleRef.current?.focus({ preventScroll: true })); }, [props.open, props.face]);
   const Front = FRONTS[props.variant] ?? FRONTS.c;
+  const handle = useSheetDrag(ref, props.onClose);
   return <dialog ref={ref} id="agent-card" className={`agent-card agent-card--${props.variant}${props.founderFrame ? " is-founder" : ""}`} aria-labelledby={props.face === "front" ? "agent-card-title" : "office-title"}
     onClose={props.onClose} onCancel={(event) => { event.preventDefault(); props.onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) props.onClose(); }} onKeyDown={(event) => trapTab(event, ref.current)}>
     {props.open && <>
       <span className="agent-card-clip" aria-hidden="true" />
+      {/* On a phone the card is a bottom sheet (W2-06): drag its handle down, or tap it, to close. */}
+      <button type="button" className="agent-card-handle" aria-label="Close your ID card" {...handle}><i aria-hidden="true" /></button>
       <button type="button" className="agent-card-close" onClick={props.onClose} aria-label="Close your ID card"><ShellIcon name="close" size={18} /></button>
       {props.face === "front"
         ? <section key="front" className="agent-card-face is-front"><Front {...props} titleRef={titleRef} wonSeasons={wonSeasons} /></section>
@@ -113,17 +118,16 @@ function FrontC(props: FrontProps) {
           {/* The Wardrobe, one tap from your title and photo (the owner, Dec 12: "it's buried"); only once the Collection is open. */}
           {props.onWardrobe && <button type="button" className="agent-card-wardrobe" onClick={props.onWardrobe}>Wardrobe <span aria-hidden="true">›</span></button>}
         </span>
-        {summary && <>
-          <p>Clearance Level <b>{summary.level}</b> · {summary.diploma}</p>
-          {/* The simple meter: "265 / 450 Merit to Level 3", the bar, the next reward. Merit only is in the Merit slip. */}
-          {props.career && <LevelMeter state={props.career} simple />}
-        </>}
+        {summary && <p>Clearance Level <b>{summary.level}</b> · {summary.diploma}</p>}
         <WonSeasonStamp won={props.wonSeasons} />
       </div>
     </div>
-    {props.nameForm && <details className="agent-card-rename"><summary>Change your name</summary>{props.nameForm}</details>}
-    <AccountStripButton {...props} />
+    {/* W2-06: who you are, then where you go (Settings · Packs · Saves), then how far to the next level. */}
     <QuickRow {...props} />
+    {/* The simple meter: "265 / 450 Merit to Level 3", the bar, the next reward. Merit only is in the Merit slip. */}
+    {summary && props.career && <LevelMeter state={props.career} simple />}
+    <AccountStripButton {...props} />
+    {props.nameForm && <details className="agent-card-rename"><summary>Change your name</summary>{props.nameForm}</details>}
     {props.extras && <div className="agent-card-extras">{props.extras}</div>}
     <Lighting choice={props.themeChoice} onChoice={props.onThemeChoice} />
     <i className="agent-card-barcode" aria-hidden="true" />

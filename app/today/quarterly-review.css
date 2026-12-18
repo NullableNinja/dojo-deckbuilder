@@ -51,13 +51,10 @@
 .qr-stats dd { margin: 2px 0 0; font: 400 22px/1.1 var(--pf-display); }
 .qr-stats dd small { color: var(--pf-ink-soft); font: 600 12px/1 var(--pf-sans); }
 .qr-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
-.qr-fighter { display: grid; flex: 1 1 10rem; gap: 4px; min-width: 0; color: var(--pf-brass-text); font: 800 12px/1.3 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
-.qr-fighter .button { text-align: left; }
-.qr-search { display: grid; gap: 4px; color: var(--pf-ink); }
-.qr-search input { min-height: 44px; padding: 6px 10px; color: var(--pf-ink); background: var(--pf-surface); border: 2px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font-size: 16px; }
-.qr-roster button { display: block; width: 100%; padding: 0; border: 2px solid transparent; background: transparent; border-radius: var(--pf-radius-small); cursor: pointer; }
-.qr-roster button[aria-pressed="true"] { border-color: var(--pf-brass); }
-.qr-roster button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.qr-fighter { display: grid; flex: 1 1 14rem; gap: 4px; min-width: 0; }
+.qr-fighter .fighter-pick-label { color: var(--pf-brass-text); }
+/* A Bosses V3 raid: the two fighters who back your lead (app/today/quarterly-raid.ts). */
+.qr-bench { color: var(--pf-ink-soft); font: 600 13px/1.35 var(--pf-sans); letter-spacing: 0; text-transform: none; }
 .qr-actions .button { min-height: 48px; box-shadow: 3px 4px 0 var(--pf-action-deep); }
 /* An attempt storage refused to record: an ember-edged note in both themes (tokens only); the Start button is the retry. */
 .qr-save-trouble { margin: 0; border-left: 4px solid var(--pf-action); padding: 8px 10px; color: var(--pf-ink); background: var(--pf-surface); font-size: 14px; line-height: 1.4; }
