@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { loadEconomy } from "../../scripts/lib/economy-inputs.mjs";
-import { claimSlot, claimedToday, daySeed, filedMatchToday, foundPack, LOST_AND_FOUND_KEY, peekRecord, picksPerDay, readRecord, todayStatus } from "../../app/collection/lost-and-found-pack.ts";
+import { claimSlot, claimedToday, daySeed, filedMatchToday, foundPack, LOST_AND_FOUND_KEY, lostAndFoundGrant, peekRecord, pickedInCareer, picksPerDay, readRecord, todayStatus } from "../../app/collection/lost-and-found-pack.ts";
 import { SAVE_RECORDS } from "../../app/platform/save-manifest.ts";
 import { measureLostAndFound } from "../../scripts/measure/lost-and-found-measure.mjs";
 
@@ -159,4 +159,25 @@ test("a match filed today is a match receipt (an engine mode) whose filing falls
   assert.equal(filedMatchToday([{ matchId: "m1", mode: "quick-duel", at: null }], modes, day), false, "no time filed");
   assert.equal(filedMatchToday([{ matchId: "m2", mode: "quick-duel", at: localNoon(day) }], modes, day), true);
   assert.equal(filedMatchToday([{ matchId: "m3", mode: "tag-team", at: localNoon(day) }], modes, day), true);
+});
+
+test("the pick is once a day per career: a second install, or a cleared install record, takes nothing more", () => {
+  const day = "2026-12-12";
+  const career = { state: fresh() };
+  const fileOnce = (card) => { const filed = economy.claimCard(career.state, card, { grantId: lostAndFoundGrant(day) }); if (filed.error) return false; career.state = filed.state; return true; };
+  const owned = () => economy.ownedCards(career.state).size;
+  const start = owned();
+  const pickOn = (install) => {
+    const held = readRecord(install, () => 11);
+    return claimSlot(held, foundPack(economy, career.state, day, held.salt), 0, { storage: install, picks: 1, matchFiledToday: true, pickedInCareer: pickedInCareer(career.state.claimedGrants, day), file: fileOnce });
+  };
+  assert.equal(pickOn(memory()).error, null, "the first install's pick lands");
+  assert.equal(owned(), start + 1);
+  assert.ok(pickedInCareer(career.state.claimedGrants, day), "the day is marked on the career, which every install shares");
+  assert.equal(pickOn(memory()).error, "claimed", "a second install (or a cleared record) sees the day taken");
+  const another = foundPack(economy, career.state, day, 11).cards[0];
+  assert.equal(economy.claimCard(career.state, another, { grantId: lostAndFoundGrant(day) }).error, "claimed", "and the career refuses it even if asked directly");
+  assert.equal(owned(), start + 1, "one card that day");
+  assert.equal(economy.claimCard(career.state, another, { grantId: lostAndFoundGrant("2026-12-13") }).error, null, "the next day opens again");
+  assert.equal(todayStatus(null, null, day, 1, true, true).done, true, "Today's row reads the day as done");
 });

@@ -162,6 +162,9 @@ function timeToInteractive(ready, longtasks) {
 }
 
 /** The veteran's career (scripts/probes/perf-veteran-save.mjs), so every mode is open: the owner's own situation. */
+/** Every record a save writes: the career, then its other records (Orientation, Daily results) when it carries them. */
+export const saveEntries = (save) => (save ? [{ key: save.key, value: save.value }, ...(save.more ?? [])] : []);
+
 export function veteranSave() {
   return JSON.parse(execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(ROOT, "scripts/probes/perf-veteran-save.mjs")], { cwd: ROOT, encoding: "utf8" }));
 }
@@ -170,7 +173,7 @@ async function measureRoute(browser, origin, route, dist, save) {
   const BASE = distBase(dist);
   const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, serviceWorkers: "block", colorScheme: "light", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1" });
   await context.addInitScript(INSTRUMENT);
-  if (save) await context.addInitScript(({ key, value }) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, value); } catch { /* blocked */ } }, save);
+  if (save) await context.addInitScript((entries) => { try { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); } catch { /* blocked */ } }, saveEntries(save));
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   await cdp.send("Network.enable");

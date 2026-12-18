@@ -62,14 +62,18 @@ export const keptCardKey = (catalogId: string) => collectionKey(catalogId, "seco
 
 /**
  * Keep one drafted card from a finished contract with enough hires: the card is filed into the collection through the
- * outside-a-booster door (careerStore.claimCard, the Card of the Day's), then the choice is saved on the contract, so a
- * contract keeps one card. Returns the claim's refusal ("owned", "not-collectible", "no-career"), "not-allowed", or null.
+ * outside-a-booster door (careerStore.claimCard), then the choice is saved on the contract, so a contract keeps one
+ * card. The stored contract is read again first, so a stale copy (a second tab, a slow tap) cannot keep a second card,
+ * and the claim files under `temp-keep:<contract id>`, which the career keeps once across installs.
+ * Returns the claim's refusal ("owned", "not-collectible", "claimed", "no-career"), "not-allowed", or null.
  */
-export function keepDraftedCard(contract: TempContract, catalogId: string, claim: (catalogId: string) => { error: string | null } = (id) => careerStore.claimCard(id), store: Store = saveStorage): string | null {
-  if (!canKeepCard(contract, TEMP_KEEP) || keepCard(contract, catalogId) === contract) return "not-allowed";
-  const claimed = claim(keptCardKey(catalogId));
+export function keepDraftedCard(contract: TempContract, catalogId: string, claim: (catalogId: string, grantId: string) => { error: string | null } = (id, grantId) => careerStore.claimCard(id, { grantId }), store: Store = saveStorage): string | null {
+  const stored = readTempContracts(store).contract;
+  if (!stored || stored.id !== contract.id) return "not-allowed";
+  if (!canKeepCard(stored, TEMP_KEEP) || keepCard(stored, catalogId) === stored) return "not-allowed";
+  const claimed = claim(keptCardKey(catalogId), `temp-keep:${stored.id}`);
   if (claimed.error) return claimed.error;
-  saveContract(keepCard(contract, catalogId), store);
+  saveContract(keepCard(stored, catalogId), store);
   return null;
 }
 export const walkOut = (contract: TempContract) => saveContract(abandonTempContract(contract));
@@ -93,6 +97,9 @@ export function payHire(contract: TempContract, at: number): Payroll {
   return careerStore.fileIdeaPay(HIRING_ROUND_RULE, hireReceiptId(contract, at), { fullPaidToday });
 }
 
+/** Whether a noted bout ended before payroll's minimum rounds, so the career filed nothing for it (content/packs.json). */
+const tooShortToFile = (bout: { rounds?: number }) => (bout.rounds ?? Infinity) < packsJson.earnRules.eligibility.minimumCompletedRounds;
+
 /**
  * Files the open bout if the mat finished it (app/result/finished-bouts.ts notes every special match the moment it
  * ends): a win is a hire and is paid, a loss a warning slip. Returns the record, changed or not.
@@ -109,7 +116,12 @@ export function fileFinishedBout(store: Store = saveStorage): TempContractSave {
   // A win counts (and the hire pays) only when the career filed the bout as won, its receipt under the match the note
   // names: a restarted bout's reshuffled seed included. An unverified win leaves the contract where it is.
   const verified = !won || boutWinFiled(bout, { mode: "quick-duel", seed: setup.seed, fighters: [setup.fighterId, setup.opponentId] });
-  if (!verified) { reportAudit("audit-unfiled-bout"); return saved; }
+  if (!verified) {
+    // A K.O. before the minimum rounds is no contest: payroll files nothing for it, so it is neither a hire nor a
+    // slip and the bout is fought again. Only a win that should have been filed is an audit finding.
+    if (!tooShortToFile(bout)) reportAudit("audit-unfiled-bout");
+    return saved;
+  }
   const next = fileTempBout(contract, { at, won, opponentId: setup.opponentId });
   if (won) payHire(next, at);
   return writeTempContracts(withContract(saved, next), store);

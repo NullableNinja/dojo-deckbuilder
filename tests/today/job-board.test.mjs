@@ -305,14 +305,14 @@ test("pay: the full-board bonus and the punch prize are read from the idea pay r
 
 import { simulateBoard } from "../../scripts/measure/job-board-measure.mjs";
 
-test("sim: the Job Board's pay is seeded, and its full-board bonus and bonus clause add no Merit (lane 34 guard)", () => {
+test("sim: the Job Board's pay is seeded, and on a new career its full-board ticket and bonus clause add no Merit (lane 34 guard)", () => {
   const economy = loadEconomy({ packs: read("content/packs.json"), stamps: null });
   const off = simulateBoard(economy, { bonus: 0, seed: 7, days: 20 });
   assert.deepEqual(simulateBoard(economy, { bonus: 0, seed: 7, days: 20 }), off, "same seed, same pay");
   const rates = { routine: { rate: 0.5 }, standard: { rate: 0.5 }, hazardous: { rate: 0.5 } };
   const shipped = simulateBoard(economy, { seed: 7, days: 20, fullBoardGrant: FULL_BOARD_BONUS, clauseGrant: BONUS_CLAUSE_PAY, passRates: rates });
   assert.equal(shipped.perHour, off.perHour, `the shipped bonuses pay no Merit: ${Math.round(off.perHour)} -> ${Math.round(shipped.perHour)} an hour`);
-  assert.ok(shipped.stubsPerHour > 0, "they pay Ticket Stubs instead");
+  assert.ok(shipped.stubsPerHour > 0, "the clause pays Ticket Stubs; the full board pays a Booster Ticket, which is Merit only once the collection is complete");
   const merit = simulateBoard(economy, { bonus: 20, seed: 7, days: 20 });
   assert.ok(merit.perHour > off.perHour, "a Merit full-board bonus would raise the rate");
 });

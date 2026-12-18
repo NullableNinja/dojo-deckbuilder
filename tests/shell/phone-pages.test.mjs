@@ -65,7 +65,8 @@ test("Personnel Files is one folder: Your files (one sideways strip), Seals said
   assert.match(page, /\{ page: "personnel", fighterId: id \}/);
   // Seals are explained once, with the files closest to their next seal (eight at most).
   assert.match(page, /function SealsGuide/);
-  assert.match(page, /\.slice\(0, 8\)/);
+  assert.match(page, /closestToSeal\(personnel, FIGHTERS/);
+  assert.match(read("app/career/personnel.ts"), /export function closestToSeal\([^)]*limit = 8\)/);
 });
 
 test("Kata Problems is one folder: a tab per Form plus Rewards, the next problem first, a sealed Form as one card", () => {
@@ -252,7 +253,7 @@ test("mobile audit batch 11: the tour holds the page between steps, the FFA ring
   const home = read("app/shell/companion-app.tsx");
   assert.match(home, /const resumeFirst = compact && \(hero\.kind !== "play" \|\| Boolean\(fieldTestStatus\(\)\.active\)\);/, "only a saved game leads on compact Home");
   assert.match(home, /return <main className="home-v3">\s*\{!resumeFirst && orientationBand\}/, "Orientation Day first for a new player (shell-5)");
-  assert.match(home, /<MobileDojoHome hero=\{hero\} \/>[\s\S]*?\{resumeFirst && orientationBand\}/, "Orientation Day follows the saved game for a returning player");
+  assert.match(home, /<MobileDojoHome hero=\{hero\}[^>]*\/>[\s\S]*?\{resumeFirst && orientationBand\}/, "Orientation Day follows the saved game for a returning player");
   assert.match(read("app/story/story.css"), /> \.saga-board \{ position: relative; inset: auto; height: max\(100%, 560px\); \}/, "the board keeps its size and scrolls (story-2)");
 });
 
@@ -292,7 +293,7 @@ test("mobile audit batch 14: ledger stamps match the picker, binder sheet says i
 test("mobile audit batch 16: owner calls LP-2, LP-3 and LP-5 (compact Library, folded Collection, mini Forge card, paged Rules)", () => {
   assert.match(read("app/cards/printing-page.css"), /@media \(max-width: 430px\) \{\n  \.sp-grid \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/, "three compact Library tiles under 430px (LP-2)");
   const collection = read("app/collection/collection-page.tsx");
-  assert.match(collection, /<details className="collection-more"><summary>More <small>Recently filed<\/small><\/summary><RecentCards/, "recent cards fold behind one More row on phones (LP-3)");
+  assert.match(collection, /<details className="collection-more"><summary>More <small>Recently collected<\/small><\/summary><RecentCards/, "recent cards fold behind one More row on phones (LP-3)");
   assert.ok(collection.indexOf('useMediaQuery("(max-width: 760px)")') < collection.indexOf("if (!summary || !state)"), "the media hook runs before the early return");
   const builder = read("app/forge/forge-builder.tsx");
   assert.match(builder, /mini=\{!onePage && FORGE_STEPS\.indexOf\(step\) < 3\}/, "a mini card on Forge steps 1-3 (LP-3)");
@@ -468,6 +469,6 @@ test("the Pack Counter separates the one-ticket price from the balance and shows
   const counter = read("app/collection/pack-counter.tsx");
   assert.match(counter, /label: "Open for 1 ticket", note: `\$\{plural\(tickets, "Booster Ticket"\)\} available`/);
   assert.match(counter, /Math\.min\(chosen\.cardsPerPack, chosen\.total - chosen\.owned\)/);
-  assert.match(counter, /reward\.kind === "unlock-character" \? `File all \$\{series\.total\} to unlock fighter \$\{name\}` : `File all \$\{series\.total\} to unlock \$\{name\}`/);
+  assert.match(counter, /reward\.kind === "unlock-character" \? `Collect all \$\{series\.total\} to unlock fighter \$\{name\}` : `Collect all \$\{series\.total\} to unlock \$\{name\}`/);
   assert.match(read("app/collection/pack-counter.css"), /\.pack-counter-open \{ grid-column: 1 \/ -1;[^}]*width: 100%;/);
 });

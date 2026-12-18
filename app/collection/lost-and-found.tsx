@@ -7,7 +7,7 @@ import { careerStore, economy, type CareerState } from "../career/career";
 import { saveStorage } from "../platform/save-store.ts";
 import { usePaperToast } from "../ui/paper-toast-context";
 import { collectionSeriesName, entryFor, imageFor, useCollectionFaces, CollectionCardArt } from "./collection-shelf";
-import { claimSlot, claimedToday, filedMatchToday, foundPack, localDay, picksPerDay, readRecord, WAITING_NOTE, type LostAndFoundEconomy } from "./lost-and-found-pack.ts";
+import { claimSlot, claimedToday, filedMatchToday, foundPack, localDay, lostAndFoundGrant, pickedInCareer, picksPerDay, readRecord, WAITING_NOTE, type LostAndFoundEconomy } from "./lost-and-found-pack.ts";
 import { PackCeremony } from "./pack-ceremony";
 import { packReveal, type PackReveal } from "./pack-reveal";
 import "./lost-and-found.css";
@@ -29,13 +29,14 @@ export function LostAndFound({ state, readOnly }: { state: CareerState; readOnly
   const open = filedMatchToday(state.receipts, MATCH_MODES, day);
   // Re-derived while unclaimed: the same day, salt and collection always lay out the same tray.
   const pack = useMemo(() => (done || PICKS < 1 ? null : foundPack(opener, state, day, record.salt)), [done, state, day, record.salt]);
-  if (PICKS < 1 || readOnly || state.openDojo) return null;
+  // Taken on another install: this one has no tray to show, so the locker stays shut until tomorrow.
+  if (PICKS < 1 || readOnly || state.openDojo || (!done && pickedInCareer(state.claimedGrants, day))) return null;
   const tray = done ? record.claimed : pack;
   if (!tray) return null;
 
   const pick = (slot: number) => {
     const claimedBefore = careerStore.get().state?.claimedSeries ?? [];
-    const result = claimSlot(record, pack, slot, { storage: saveStorage, picks: PICKS, matchFiledToday: open, file: (card) => !careerStore.claimCard(card).error });
+    const result = claimSlot(record, pack, slot, { storage: saveStorage, picks: PICKS, matchFiledToday: open, file: (card) => !careerStore.claimCard(card, { grantId: lostAndFoundGrant(day) }).error });
     const after = careerStore.get().state;
     if (result.error || !result.card || !after) {
       toast({ kind: "warning", eyebrow: "Lost & Found", title: "The locker sticks", message: "Nothing was filed. Try again in a moment.", duration: 3600 });

@@ -46,6 +46,7 @@ export function stepMatches(step, card, zone = "") {
 }
 
 function cardFor(data, id) {
+  // A card instance's id is its Catalog ID plus "#<serial>" (game-base cardInstance); facts may carry either form.
   return data.byId.get(String(id).split("#")[0]) ?? null;
 }
 
@@ -62,6 +63,7 @@ function historyEntries(context) {
 
 /** Played-card facts for this turn, with each Attack's Hit result joined from the attack history (in order). */
 function playedWithHits(turnPlayed, turnAttacks) {
+  // Joined in play order, spending each Attack fact once, so two copies of one card each keep their own Hit result.
   const remaining = [...turnAttacks];
   return turnPlayed.map((fact) => {
     if (!isAttack(fact.card)) return fact;
@@ -85,6 +87,10 @@ function blockHistoryMatches(requirement, context) {
   return matches.length >= required;
 }
 
+// orderedSequence skips cards between steps ("Other legal actions may occur between steps unless the Combo says
+// Consecutive") and must end on the current card, so a Combo completes on its final required step (rules: Combo
+// Timing, Modifier vs. Aftermath), never on a pattern finished earlier. An unknown kind returns null, not false, so
+// evaluateRequirements reports the Combo as unsupported instead of quietly never firing it.
 function requirementSatisfied(requirement, context) {
   switch (requirement.kind) {
     case "orderedSequence": {
@@ -178,6 +184,8 @@ function requirementSatisfied(requirement, context) {
 export function comboContext(data, player, currentCard, currentZone, event = {}) {
   const facts = player.comboFacts;
   const allTurnPlayed = cardsForFacts(data, facts.turnPlayed);
+  // The engine records the current Attack before onHit and the current card before afterResolve, so each is taken off
+  // the end here: requirements see it as the current card, never as a prior one.
   const turnPlayed = currentCard && allTurnPlayed.at(-1)?.card?.catalogId === currentCard.catalogId ? allTurnPlayed.slice(0, -1) : allTurnPlayed;
   const roundPlayed = cardsForFacts(data, facts.roundPlayed);
   const sinceLastTurnPlayed = cardsForFacts(data, facts.sinceLastTurnPlayed);
@@ -249,6 +257,7 @@ export function evaluateRequirements(requirements, context) {
   return { eligible: true, supported: true, reason: "Canonical Combo requirement complete.", context };
 }
 
+// Decision 43: a Combo triggers once per round unless its card says otherwise; a printed "Once per turn" counts too.
 export function comboTimingAllows(combo, player) {
   const id = combo.catalogId;
   const timing = lower(combo.timing);

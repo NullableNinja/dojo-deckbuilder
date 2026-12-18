@@ -19,6 +19,7 @@ function discardOrBottomDeck(run, task, op, kit) {
   const amount = op.amount ?? 1;
   const { ACTING_TARGET_CONTROLLER, actedByThem, after, ask, cardRequest, handCandidates, remember, targetId } = kit;
   if (op.action === "discard" && op.target === "source") { host.discardSource(run); return; }
+  // "The target's controller discards": the struck fighter's controller pays from their own hand, as themselves.
   if (op.options?.owner === ACTING_TARGET_CONTROLLER) { host.actAsFighter(run, targetId(run, "opponent"), [actedByThem(op, "owner")]); return; }
   // A move from a host zone: what follows needs the card to have moved.
   if (op.options?.sourceZone !== undefined) { if (!host.moveHostCard?.(run, op.options)) return HALT; after([].concat(op.then ?? []).map((child) => ({ t: "op", op: child }))); return; }
@@ -68,6 +69,7 @@ function inspect(run, task, op, kit) {
   const { host } = run;
   const amount = op.amount ?? 1;
   const { actualCardType, after, ask, cardResolverStep, distinctPicks, isCardResolver, matchesFilter, remainderOf, searchTopAsInspect } = kit;
+  // The plain inspect queued in its place carries this op's follow-up and limit, so HALT keeps them from running twice.
   if (op.options?.resolver === "searchTop") { after([{ t: "op", op: searchTopAsInspect(op), checked: true }]); return HALT; }
   if (isCardResolver(op)) {
     const moved = cardResolverStep(run, task, op);
@@ -80,6 +82,8 @@ function inspect(run, task, op, kit) {
   const seen = task.looked;
   if (options.chooseTop) {
     if (!seen.length) return;
+    // chooseTop 1 is "Put 1 back on top and the rest on the bottom" (exactly one); { min: 0, max: 1 } is "Return up to
+    // 1 to the top".
     const keep = options.chooseTop === 1 ? { min: 1, max: 1 } : options.chooseTop;
     const top = seen.length === 1 && keep.min === 1 ? [seen[0].instanceId] : ask(run, task, { kind: "cards", actorId: run.actorId, prompt: keep.min ? "Put 1 back on top (the rest go to the bottom)" : "You may put 1 back on top (the rest go to the bottom)", min: keep.min, max: keep.max, cards: seen.map((card) => card.instanceId) });
     if (top === PENDING) return PENDING;

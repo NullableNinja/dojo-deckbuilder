@@ -46,7 +46,7 @@ export function SeriesBinder({ series, state, preview = false }: { series: Serie
       <div>
         <span className="eyebrow">Binder page</span>
         <h2 id={titleId}>{name}</h2>
-        <p><b>{series.owned} / {series.total}</b> filed{series.foils ? ` · ${plural(series.foils, "foil")}` : ""}{series.complete ? " · complete" : ""}</p>
+        <p><b>{series.owned} / {series.total}</b> collected{series.foils ? ` · ${plural(series.foils, "foil")}` : ""}{series.complete ? " · complete" : ""}</p>
       </div>
       <OwnershipFilterChips value={filter} onChange={setFilter} />
     </header>
