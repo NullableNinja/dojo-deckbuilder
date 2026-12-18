@@ -117,3 +117,16 @@
 @media (max-width: 360px) {
   .job-terms-row { grid-template-columns: minmax(0, 1fr); }
 }
+/* A phone on its side (W2-09): the hero keeps to a few lines (a small title, the tally inline, the punch strip) so the
+   day's contracts start on the first screen. */
+@media (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
+  .jobs-page > .page-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 6px 14px; min-height: 0; padding: 10px 14px; }
+  .jobs-page > .page-hero h1 { font-size: 28px; }
+  .jobs-page > .page-hero .jobs-objective { margin-top: 2px; font-size: 14px; }
+  .jobs-page > .page-hero .page-hero-tally { position: static; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; align-self: start; max-width: 220px; margin: 0; padding: 4px 10px; }
+  .jobs-page > .page-hero .page-hero-tally b { font-size: 22px; }
+  .jobs-page > .page-hero .page-hero-tally span { font-size: 12px; }
+  .jobs-page > .page-hero .jobs-full-board { flex-basis: 100%; margin-top: 0; }
+  .jobs-page > .page-hero .jobs-punch-strip { margin-top: 0; padding-top: 6px; }
+  .jobs-fighter { margin: 8px 0; }
+}
