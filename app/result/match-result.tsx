@@ -107,7 +107,7 @@ export function MatchResult(props: MatchResultProps) {
   const [flow, dispatch] = useReducer(resultFlow, undefined, initialFlow);
   useEffect(() => { dispatch({ type: "settled", skipBeat: skipsBeat({ reducedMotion: still, arrivedFinished }) || !story }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // While the result is up, a reload or a discarded tab brings it back (result-return.ts); leaving it forgets it.
-  useEffect(() => props.saved && !props.friendly ? keepShownResult(props.saved) : undefined, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => props.saved && props.filed && !props.friendly ? keepShownResult(props.saved, props.filed.resultId) : undefined, []); // eslint-disable-line react-hooks/exhaustive-deps
   // A level-up on this payroll is owed its ceremony, played after the player leaves the result.
   const paid = payroll(props.filed, props.session.setup.event?.kind);
   useEffect(() => { if (paid?.eligible) oweCeremony(paid); }, [paid]);

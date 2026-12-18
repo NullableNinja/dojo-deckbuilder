@@ -50,8 +50,9 @@ if (import.meta.env.PROD && import.meta.env.MODE !== "offline" && "serviceWorker
 
 // Saves first (migrations), then the theme and the app, so every page reads the migrated records.
 prepareSaves();
-// A result that was on screen when this tab reloaded (or the phone discarded it) opens again, once.
-reopenShownResult();
+// A result that was on screen when this tab reloaded (or the phone discarded it) opens again, once. It can never stop
+// the game from starting: anything wrong with the kept record is named and the tab opens as usual.
+try { reopenShownResult(); } catch (error) { softFailure("result-reopen", error); }
 const initialPreferences = readUserPreferences();
 document.documentElement.dataset.accent = initialPreferences.accent;
 applyThemeToDocument(readInitialTheme());
