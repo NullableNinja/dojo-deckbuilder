@@ -12,11 +12,11 @@ import { useHandLayout } from "./hand-layout-setting";
 import { liftedWhy, PhoneHandCard, playStateOf, useBadgedFace, useHandCardSpeech } from "./phone-hand-card";
 import { type HandWhy, type WhyReason } from "./why-chip.ts";
 import type { PhoneHand } from "./phone-mat";
+import { haptic } from "../ui/haptics.ts";
 
 /** A small buzz as an extra cue (never the only one). Skipped where unsupported and whenever motion is reduced. */
 function buzz(still: boolean, pattern: number | number[] = 8) {
-  if (still || typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return;
-  try { navigator.vibrate(pattern); } catch { /* some browsers refuse without a recent tap */ }
+  if (!still) haptic(pattern);
 }
 
 // ---------- Hand ----------

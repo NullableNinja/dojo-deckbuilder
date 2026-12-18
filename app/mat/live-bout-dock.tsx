@@ -26,6 +26,7 @@ import type { SavedSession } from "./engine-session.ts";
 import "./bout-reel-dialog.css";
 import "./live-bout.css";
 import "./live-bout-scene.css";
+import { haptic } from "../ui/haptics.ts";
 
 /** The hit lands this far through a strike, as in the modal reel. */
 const IMPACT = 0.45;
@@ -35,9 +36,9 @@ const IMPACT = 0.45;
  * player has touched the page (the browser refuses it then, and says so in the console).
  */
 function buzz() {
-  if (cardMotionDisabled() || typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return;
+  if (cardMotionDisabled() || typeof navigator === "undefined") return;
   if ((navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive === false) return;
-  try { navigator.vibrate(18); } catch { /* some browsers refuse without a recent tap */ }
+  haptic(18);
 }
 
 /** Done hands focus back to the page: its main heading, made focusable for the moment if it is not. */

@@ -8,7 +8,8 @@ import { saveKey } from "../platform/save-manifest.ts";
 import type { Payroll } from "../career/career.ts";
 type FinishedSeat = { hp: number; isBoss?: boolean; activeIndex?: number; roster?: { hp?: number; knockedOut: boolean }[] | null };
 export type BoutMerit = { merit: number; reason: Payroll["reason"]; timesheetExempt?: true; replay?: true };
-type FinishedBout = { kind: string; id: string; winner: number | null; human: number; seats: FinishedSeat[]; pay?: BoutMerit; how?: "hand" | "watched" };
+/** `matchId`: the match as the career filed it (its id carries the seed actually dealt, a restarted bout's included). */
+type FinishedBout = { kind: string; id: string; winner: number | null; human: number; seats: FinishedSeat[]; pay?: BoutMerit; how?: "hand" | "watched"; matchId?: string };
 
 /** The small part of the payroll that can travel back to a campaign board. Reward granting stays in the career. */
 export function boutMerit(payroll: Payroll | null): BoutMerit | undefined {
