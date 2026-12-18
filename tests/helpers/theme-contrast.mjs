@@ -39,17 +39,24 @@ export const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)
 /** A stylesheet of the app with its comments removed. */
 export const readCss = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 
-/** The body of the last rule with this exact selector text in a stylesheet, and where it starts. */
-export function ruleOf(file, selector) {
+const declares = (body, property) => new RegExp(`(?:^|[;{\\s])${property}:`).test(` ${body}`);
+
+/**
+ * The body of the last rule with this exact selector text in a stylesheet, and where it starts. With `property`, the
+ * last such rule that declares it: a later rule for the same selector often only resizes the element at a breakpoint.
+ */
+export function ruleOf(file, selector, property) {
   const css = readCss(file);
-  const at = css.lastIndexOf(`${selector} {`);
-  assert.ok(at >= 0, `${file} has ${selector}`);
-  return { body: css.slice(css.indexOf("{", at) + 1, css.indexOf("}", at)), at, css };
+  for (let at = css.lastIndexOf(`${selector} {`); at >= 0; at = css.lastIndexOf(`${selector} {`, at - 1)) {
+    const body = css.slice(css.indexOf("{", at) + 1, css.indexOf("}", at));
+    if (!property || declares(body, property)) return { body, at, css };
+  }
+  assert.fail(`${file} has ${selector}${property ? ` declaring ${property}` : ""}`);
 }
 
-/** The var(--pf-*) token a property takes in the last rule with this exact selector text. */
+/** The var(--pf-*) token a property takes in the last rule with this exact selector text that declares it. */
 export function tokenOf(file, selector, property) {
-  const value = new RegExp(`(?:^|[;{\\s])${property}:\\s*var\\((--pf-[\\w-]+)`).exec(` ${ruleOf(file, selector).body}`);
+  const value = new RegExp(`(?:^|[;{\\s])${property}:\\s*var\\((--pf-[\\w-]+)`).exec(` ${ruleOf(file, selector, property).body}`);
   assert.ok(value, `${selector} takes its ${property} from a --pf token`);
   return value[1];
 }
