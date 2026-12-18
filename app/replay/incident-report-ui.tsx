@@ -147,7 +147,7 @@ export function IncidentCaseFile({ report, labels, human, decided, review, onRec
     {decided && <section><h3 className="ic-h">What decided it</h3><p className="ic-lede">{decided}</p></section>}
     {rows.length > 0 && <section><h3 className="ic-h">Turning points</h3>
       <ol className="ic-turns">{rows.map((row) => <li key={row.round} className={row.key ? "is-key" : undefined}>
-        <span className="ic-round" aria-label={`Round ${row.round}`}>R{row.round}</span>
+        <span className="ic-round"><span aria-hidden="true">R{row.round}</span><span className="sr-only">Round {row.round}</span></span>
         <span>{row.key && <b className="ic-key">Turning point</b>}{row.text}</span>
         <span className="ic-delta">{row.delta}</span>
       </li>)}</ol>

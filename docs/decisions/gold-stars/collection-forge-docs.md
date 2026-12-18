@@ -1,0 +1,5 @@
+# Decision: app/collection/ and app/forge/ documented (overnight comment-and-document pass)
+
+| ID | Decision | Why |
+|---|---|---|
+| GS-15 | Each of app/collection/ and app/forge/ gets a README: what the folder holds, the reward door it uses, where its rules live, and a map of every module. All 115 modules already open with a header note that says what they own, and none names a file that no longer exists, so no header changed. The READMEs record two facts the headers don't gather in one place: the Collection only spends or files through `careerStore` (a series' Foil Sheets are paid once by the engine's `claimSeries`; its fighter, title and Gold Stars follow from completion), and Story Mode's Gold Stars are the one pay that never passes through `careerStore` (app/story/story-home.tsx files them straight into the Workshop record through app/forge/story-stars.ts). | The lead's overnight pass. A newcomer finds the folder's money rules before reading 60 files, and the one exception to "one reward door" is written down where someone touching it will see it. |
