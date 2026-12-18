@@ -53,7 +53,7 @@ export default function FieldManualPage({ tab: routeTab, entry: routeEntry }: { 
         if (isManualTab(next)) navigate({ page: "manual", tab: next });
       }}>{TABS.map((entry) => <option key={entry.id} value={entry.id}>{entry.label}</option>)}</select></label>}
       <PageTabs id="manual" label="Field Manual tabs" tabs={TABS} value={tab} onChange={() => undefined} route={(next) => ({ page: "manual", tab: next })} pager={!compact} sticky={!compact} className="manual-folder">
-        <TermScope>{tab === "terms" ? <TermsTab onOpen={open} />
+        <TermScope>{tab === "terms" ? <TermsTab onOpen={open} fold={compact} />
           : tab === "house" ? <HouseTab onOpen={open} />
           : tab === "rulings" ? <RulingsTab onOpen={open} />
           : tab === "rewards" ? <RewardsTab onOpen={open} />
@@ -98,21 +98,24 @@ function EntryRow({ entry, where = false, line, onOpen }: Opens & { entry: Manua
   </button>;
 }
 
-/** A topic's entries as chips: the whole Terms index fits in about two screens. */
-function ChipIndex({ tab, onOpen, definitions = false }: Opens & { tab: ManualTab; definitions?: boolean }) {
-  return <>{tabTopics(tab).map((group) => <section key={group.topic} className="manual-topic" aria-label={group.topic}>
-    <h2 className="manual-section-label">{group.topic} <small>{group.entries.length}</small></h2>
-    {definitions ? <div className="manual-rows">{group.entries.map((entry) => <EntryRow key={entry.id} entry={entry} onOpen={onOpen} />)}</div>
-      : <div className="manual-chips">{group.entries.map((entry) => <button key={entry.id} type="button" className={`manual-chip${entry.draft ? " is-draft" : ""}`} onClick={() => onOpen(entry)} aria-haspopup="dialog">{entry.term}{entry.draft && <small className="manual-draft-stamp">Draft</small>}</button>)}</div>}
-  </section>)}</>;
+/** A topic's entries as chips. On a phone (`fold`) each topic is a fold, the first open, so the index is a list of
+ *  topics with counts rather than three screens of chips (it measured 3.1 screens at 360px against reference's 2.5). */
+function ChipIndex({ tab, onOpen, definitions = false, fold = false }: Opens & { tab: ManualTab; definitions?: boolean; fold?: boolean }) {
+  return <>{tabTopics(tab).map((group, index) => {
+    const label = <h2 className="manual-section-label">{group.topic} <small>{group.entries.length}</small></h2>;
+    const entries = definitions ? <div className="manual-rows">{group.entries.map((entry) => <EntryRow key={entry.id} entry={entry} onOpen={onOpen} />)}</div>
+      : <div className="manual-chips">{group.entries.map((entry) => <button key={entry.id} type="button" className={`manual-chip${entry.draft ? " is-draft" : ""}`} onClick={() => onOpen(entry)} aria-haspopup="dialog">{entry.term}{entry.draft && <small className="manual-draft-stamp">Draft</small>}</button>)}</div>;
+    return fold ? <details key={group.topic} className="manual-topic is-fold" open={index === 0}><summary>{label}</summary>{entries}</details>
+      : <section key={group.topic} className="manual-topic" aria-label={group.topic}>{label}{entries}</section>;
+  })}</>;
 }
 
-function TermsTab({ onOpen }: Opens) {
+function TermsTab({ onOpen, fold }: Opens & { fold: boolean }) {
   const [definitions, showDefinitions] = useState(false);
   return <>
     <p className="manual-lede">The rules words, filed by topic. Tap one for its meaning. <span className="manual-key"><i className="manual-chip is-draft is-key" aria-hidden="true">Dashed</i> new entries waiting for approval.</span></p>
     <button className="button ghost" type="button" aria-pressed={definitions} onClick={() => showDefinitions(!definitions)}>Show short definitions</button>
-    <ChipIndex tab="terms" onOpen={onOpen} definitions={definitions} />
+    <ChipIndex tab="terms" onOpen={onOpen} definitions={definitions} fold={fold} />
   </>;
 }
 

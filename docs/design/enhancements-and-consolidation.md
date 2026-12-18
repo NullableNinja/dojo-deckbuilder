@@ -96,7 +96,7 @@ Everything else above is a proposal for the owner or a hand-off to the owning la
 
 ## Decided (lead, Dec 18; owner may veto)
 
-1. **Modes 13 → 11: approved.** M1 (Fight a Friend becomes an opponent choice in Quick Duel) and M2 (Kata Problems becomes The Fundamentals' practice shelf) are built in a follow-up PR. Old addresses (`#duel`, `#kata`) redirect quietly, as Case Files did. The count is agreed with the Screens lane's explainer.
+1. **Modes 13 → 11: approved and built.** M1 (Fight a Friend becomes an opponent choice in Quick Duel, at `#play/friend`) and M2 (Kata Problems becomes The Fundamentals' practice shelf, at `#fundamentals/practice`) are built. Each keeps its own Clearance Level through `within`. Old addresses (`#duel`, `#kata`) redirect quietly, as Case Files did. The count is agreed with the Screens lane's explainer.
 2. **Community ghosts (N3 / MF-03): stay dormant.** Revisit in the production week, after the security scan. Do not delete them.
 3. **Daily Climb (N4 / MF-10):** decide after the Daily Bout lane ships. Leave the copy file alone.
 

@@ -162,7 +162,8 @@ An answer counts once per step. A step that's answered is crossed out on the mem
 ### 4.4 Phases
 
 Kept from V2: `phases[0]` starts the stage; later phases trigger on `hpFractionAtMost`, `partBroken`, `deadlineFired`
-or `round`, only at an announcement boundary, forward only. Rules for V3 phases:
+or `round`, only at an announcement boundary, forward only. New in V3: `{ anyOf: [2–3 of those] }` starts the phase on
+whichever comes first ("the deadline fires or 50% HP"). Rules for V3 phases:
 
 - A phase **changes the question**, not just the numbers. Each phase must add or swap at least one verb or answer.
 - `attackBonus` is limited to −1..+2 per phase (V2 allowed ±3 and used up to +6 through stacking).
@@ -219,7 +220,7 @@ moves into Director Clipwell.
 
 | Phase | Trigger | Turn plan | Question → answer |
 |---|---|---|---|
-| Mandatory Reroute | start | One strike, lanes rotate High → Mid → Low (Lane Closure Lariat, Detour Sweep). | Block the posted lane. |
+| Mandatory Reroute | start | One strike, lanes alternate Mid → Low (Lane Closure Lariat, Detour Sweep). | Block the posted lane. |
 | Double-Parked | 50% HP | Strike, then a Guard on the lane it just struck. | Block the lane; Attack the parked lane to tow the Guard. |
 
 **Snack-Fu 5000: Vending Machine of Refund Denial** (DDB-BPR-CORE-009) · ATK 3 · DEF 2 · Speed 2
@@ -295,8 +296,9 @@ moves into Director Clipwell.
 
 ### The Regional Manager (Quarterly Review)
 
-This week's fighter (the seeded pick, as today), promoted. Its sprite, name and printed ATK / DEF / Speed are the
-fighter's; it carries this week's Equipment (as today). Its Arsenal is the three Regional Manager signature cards. HP
+This week's fighter (the seeded pick, as today), promoted. Its sprite and name are the fighter's; its numbers are the
+Regional Manager Profile's (DDB-BPR-BBZ-001: ATK 3, DEF 3, Speed 2), so every week's score is measured against the same
+Boss. It carries this week's Equipment (as today). Its Arsenal is the three Regional Manager signature cards. HP
 250, Composure 4. The agenda has five items: **Performance Review** always opens; the week's seed draws four more, in
 order, from the other six. A new item starts at 80%, 60%, 40% and 20% HP.
 
@@ -541,7 +543,9 @@ with the card's name, and the mat uses text and the existing boss icons.
 ## 16. The cards
 
 All effects are canonical structured JSON on existing resolvers, plus one small generic family (16.3). No program
-branches on a card or boss ID or name. IDs use the `BBZ` (Boss Blitz) set code, provisional like `PPR`. Boss cards have
+branches on a card or boss ID or name. Boss cards use the `BBZ` (Boss Blitz) set code in the canonical source. *As built:* the 12 player
+cards (§16.2) enter through the card drop-in folder, so `content:check --assign` gives them `DDB-<TYPE>-EXP-nnn` IDs;
+the `BBZ` IDs in §16.2 are working names until then. Boss cards have
 no cost or rarity (they're never in a player's deck); their "rarity" column reads **Boss Arsenal**.
 
 Art notes apply to every card: Paper-Fu house style (ink line on warm paper, ink-blue structure, ember accents, flat
@@ -927,6 +931,11 @@ outside a revision 3 Boss fight every condition is false and both procedures do 
 | procedure `postponeBossDeadline` | `{ procedure, automatic: true, descriptiveOnly: true, turns: 1 }` | Adds a turn to the running deadline, using one of its delays. Nothing if none remain. |
 
 ### 16.4 Boss Profile text, revision 3
+
+*As built (step 2):* Story Mode still deals these nine Profiles on the original rules, so their printed cards stay as
+they are for now. The revision 3 text below lives in `content/bosses/v3/roster.json` (`summary`), which the mat and the
+dossier show; the cards are reprinted with it when Story moves off the original rules. The Regional Manager's own
+Profile (DDB-BPR-BBZ-001) is printed with the `bossV3Encounter` program from the start.
 
 The nine rotation Profiles keep their IDs, names, stats, art and flavor. Their printed rules become their encounter in
 one paragraph, and their program becomes a single descriptive host procedure:

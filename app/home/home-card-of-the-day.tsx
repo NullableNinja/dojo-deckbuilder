@@ -1,54 +1,17 @@
-// Home's Card of the Day, from the Second Printing: the Card Library's main catalog (content/edition-policy.json). The Second
-// Printing's cards are a large file, so they load only when the section comes near the screen. Today's card is kept on
-// this device once drawn, so a return visit shows it at once (outside UX review, point 4); a first visit shows a paper
-// skeleton, and a failed load says so with a retry instead of waiting for ever. The same day picks the same card for
-// everyone (app/today/daily-card.ts).
-import { useCallback, useEffect, useState } from "react";
-import { CardFace, type FaceCard } from "../cards/card-face";
-import { DailyClaim } from "../today/daily-claim";
-import { useModeAccess } from "../play/mode-gate";
-import { dayNumber, pickBySeed } from "../today/daily-card";
+// Home's card of the day: the Daily Bout's card and its challenge (docs/design/daily-bout-v2.md). The card is earned by
+// meeting the challenge on the Daily Bout, never claimed here. The rotation and the Second Printing's card faces load
+// after Home has painted (app/today/use-daily-challenge.ts, app/today/daily-challenge-ui.tsx), so Home's own bundle
+// carries neither; until then a paper skeleton holds the place.
+import { lazy, Suspense } from "react";
 import { navigate } from "../shell/routing";
-import { saveKey } from "../platform/save-store.ts";
-import { asObject, defineRecord } from "../platform/save-record.ts";
-import type { CardEntry } from "../shell/search";
-import { softFailure } from "../platform/soft-failure.ts";
+import { useModeAccess } from "../play/mode-gate";
+import { useDailyChallenge } from "../today/use-daily-challenge";
 import { useNearViewport } from "../ui/use-near-viewport";
 
-type DailyCard = FaceCard & { designType: string };
-/** Fighters and Boss pieces are not filings; they are never the Card of the Day. */
-const featurable = (card: DailyCard) => card.designType !== "Fighter" && card.designType !== "Boss";
-const claimKey = (card: DailyCard) => `SP:${card.catalogId}`;
+const ChallengeCard = lazy(() => import("../today/daily-challenge-ui").then((module) => ({ default: module.ChallengeCardFace })));
+const ChallengeBrief = lazy(() => import("../today/daily-challenge-ui").then((module) => ({ default: module.ChallengeBrief })));
 
-/** Today's card, kept on this device so Home can show it before the large file arrives. */
-type CachedCard = { day: number; card: DailyCard };
-const cachedCardRecord = defineRecord<Partial<CachedCard>>({ key: saveKey("paper-fu-cotd-v1"), version: 1, parse: asObject, empty: () => ({}) });
-
-function readCachedCard(day: number): DailyCard | null {
-  const cached = cachedCardRecord.read();
-  return cached.day === day && cached.card?.catalogId ? cached.card : null;
-}
-
-const writeCachedCard = (day: number, card: DailyCard) => { cachedCardRecord.write({ day, card }); }; // storage full or blocked: no cache
-
-type Load = { cards: DailyCard[] | null; failed: boolean; retry: () => void };
-
-function useSecondPrintingCards(near: boolean): Load {
-  const [cards, setCards] = useState<DailyCard[] | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    if (!near || cards) return;
-    let live = true;
-    setFailed(false);
-    import("../../content/editions/second-printing/cards.json")
-      .then((module) => { if (live) setCards((module.default as unknown as { cards: DailyCard[] }).cards.filter(featurable)); })
-      .catch((error) => { softFailure("card-of-the-day-load", error); if (live) setFailed(true); });
-    return () => { live = false; };
-  }, [near, cards, attempt]);
-  const retry = useCallback(() => setAttempt((count) => count + 1), []);
-  return { cards, failed, retry };
-}
+const Pending = () => <div className="cotd-print cotd-print--pending" aria-hidden="true"><i /><i /><i /><i /></div>;
 
 /**
  * `inFolder`: inside Home's lower folder on a phone (app/home/home-folder.tsx). The folder tab names it, so the heading is
@@ -56,40 +19,25 @@ function useSecondPrintingCards(near: boolean): Load {
  */
 export function HomeCardOfTheDay({ onBrowse, inFolder = false }: { onBrowse: () => void; inFolder?: boolean }) {
   const [ref, near] = useNearViewport<HTMLElement>("800px 0px");
-  const libraryOpen = useModeAccess().forMode("card-library")?.open !== false;
-  const { cards, failed, retry } = useSecondPrintingCards(near);
-  const [today] = useState(dayNumber);
-  const [cached] = useState(() => readCachedCard(today));
-  const [seed, setSeed] = useState(today);
-  const card = cards?.length ? pickBySeed(cards, seed) : seed === today ? cached : null;
-  useEffect(() => { if (cards?.length && seed === today) writeCachedCard(today, pickBySeed(cards, today)); }, [cards, seed, today]);
-  const open = () => card && navigate({ page: "cards", edition: "second-printing", cardId: card.catalogId });
-  // The claim works on collection keys: Second Printing cards are filed as "SP:" + catalog ID.
-  const entry = card ? { id: claimKey(card), catalogId: claimKey(card), name: card.name, cardType: card.designType } as unknown as CardEntry : null;
-  const waiting = !card && !failed;
-  return <section ref={ref} className={inFolder ? "cotd is-in-folder" : "shell home-block cotd"} aria-labelledby="cotd-title" aria-busy={waiting}>
+  const access = useModeAccess();
+  const libraryOpen = access.forMode("card-library")?.open !== false;
+  const dailyOpen = access.forPage("daily")?.open !== false;
+  const challenge = useDailyChallenge();
+  const shown = near && challenge;
+  return <section ref={ref} className={inFolder ? "cotd is-in-folder" : "shell home-block cotd"} aria-labelledby="cotd-title" aria-busy={!challenge}>
     <div className="cotd-card">
-      {card && !libraryOpen
-        ? <div className="cotd-print cotd-print--face" key={card.catalogId} data-card-motion="fold-in"><CardFace card={card} stampKey={claimKey(card)} /></div>
-        : card
-        ? <button type="button" className="cotd-print cotd-print--face" key={card.catalogId} data-card-motion="fold-in" onClick={open} aria-label={`Open ${card.name} in the Card Library`}><CardFace card={card} stampKey={claimKey(card)} /></button>
-        : <div className={`cotd-print cotd-print--pending${failed ? " is-failed" : ""}`} aria-hidden="true"><i /><i /><i /><i /></div>}
+      {shown ? <Suspense fallback={<Pending />}><ChallengeCard catalogId={challenge.card.catalogId} /></Suspense> : <Pending />}
       <span className="cotd-pin" aria-hidden="true" />
     </div>
     <div className="cotd-copy">
       {!inFolder && <span className="home-block-tab" aria-hidden="true" />}
       {inFolder
-        ? <h3 id="cotd-title"><span className="sr-only">Card of the day: </span>{card ? card.name : failed ? "File not found" : <span className="sr-only">loading today's card</span>}</h3>
-        : <h2 id="cotd-title">Card of the day{card ? <>: <em>{card.name}</em></> : failed ? <>: <em>file not found</em></> : <span className="sr-only">: loading today's card</span>}</h2>}
-      {card ? <p>{card.flavorText || card.rulesText || "Filed, stamped and ready for the mat."}</p>
-        : failed ? <p>The records room did not answer. Check your connection and try again.</p>
+        ? <h3 id="cotd-title"><span className="sr-only">Card of the day: </span>{challenge ? challenge.card.name : <span className="sr-only">loading today's card</span>}</h3>
+        : <h2 id="cotd-title">Card of the day{challenge ? <>: <em>{challenge.card.name}</em></> : <span className="sr-only">: loading today's card</span>}</h2>}
+      {shown ? <Suspense fallback={<p className="cotd-skeleton" aria-hidden="true"><i /><i /></p>}><ChallengeBrief challenge={challenge} named={false} /></Suspense>
         : <p className="cotd-skeleton" aria-hidden="true"><i /><i /></p>}
-      {card && inFolder && <span className="cotd-type">{card.designType}</span>}
-      {card && !inFolder && <dl><div><dt>Type</dt><dd>{card.designType}</dd></div><div><dt>Filing</dt><dd>{card.catalogId}</dd></div></dl>}
-      {card && entry && seed === today && <DailyClaim card={entry} imageUrlFor={() => ""} faceFor={() => <CardFace card={card} />} openRoute={{ page: "cards", edition: "second-printing", cardId: card.catalogId }} />}
       <div className="cotd-actions">
-        {failed ? <button type="button" className="button primary" onClick={retry}>Try again <span aria-hidden="true">↻</span></button>
-          : <button type="button" className="button primary" disabled={!cards?.length} onClick={() => setSeed((current) => current + 1)}>Draw another <span aria-hidden="true">↻</span></button>}
+        {dailyOpen && <button type="button" className="button primary" onClick={() => navigate({ page: "daily" })}>Take the challenge <span aria-hidden="true">→</span></button>}
         {libraryOpen && <button type="button" className="button ghost" onClick={onBrowse}>Browse the Card Library</button>}
       </div>
     </div>

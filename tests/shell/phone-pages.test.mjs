@@ -128,7 +128,8 @@ test("each folder tab has its own address, and the old addresses still open the 
   }
   assert.deepEqual(parseRoute("#collection"), { page: "collection" });
   assert.deepEqual(parseRoute("#kata/second-printing/form-2"), { page: "kata", edition: "second-printing", tab: "form-2" });
-  assert.equal(serializeRoute({ page: "kata", edition: "first-printing", tab: "rewards" }), "#kata/first-printing/rewards");
+  assert.equal(serializeRoute({ page: "kata", edition: "first-printing", tab: "rewards" }), "#fundamentals/practice/first-printing/rewards");
+  assert.deepEqual(parseRoute("#fundamentals/practice/second-printing/rewards"), { page: "kata", edition: "second-printing", tab: "rewards" });
   assert.deepEqual(parseRoute("#kata/second-printing"), { page: "kata", edition: "second-printing" });
   assert.deepEqual(parseRoute("#kata"), { page: "kata" });
   // The shared career stamp goes to the one Dojo Record: the Collection's Record tab.
@@ -256,7 +257,7 @@ test("mobile audit batch 11: the tour holds the page between steps, the FFA ring
 test("mobile audit batch 12: coach call fits, Boss named, slimmer landscape bars, one clear button, Top steps aside", () => {
   assert.match(read("app/today/quarterly-review.css"), /\.bout-reel:has\(\.qr-call\) \.reel-standee img \{ height: clamp\(80px, 13vh, 120px\); \}/, "the three plans fit a short phone (ladder-5)");
   assert.match(read("app/today/quarterly-review.css"), /@media \(max-height: 500px\) and \(orientation: landscape\) \{\n  \.qr-call-plans \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \}/, "sideways, the plans sit side by side");
-  assert.match(phoneMatSource(), /const seatLabel = seat\.isBoss \? bossTitle\(game\) : side === "player"/, "the Boss keeps its stage line, with a separate identity for each other seat");
+  assert.match(phoneMatSource(), /const seatLabel = seat\.isBoss \? bossTitle\(game\) : phoneSeatLabel\(\{ side, name, title, kicker \}\)/, "the Boss keeps its stage line, with a separate identity for each other seat (app/mat/seat-label.ts)");
   assert.match(read("app/play/play-stepper.css"), /body \.play-ready \{ padding-block: 4px; gap: 10px; \}/, "a slim ready bar sideways (mat-6)");
   assert.match(read("app/ui/globals.css"), /\.search-box input\[type="search"\]::-webkit-search-cancel-button \{ -webkit-appearance: none; appearance: none; \}/, "one clear button (reference-10)");
   assert.match(read("app/ui/globals.css"), /:root\[data-app-route="jobs"\] \.back-to-top \{ display: none; \}/, "Top stays off the Job Board's buttons (ladder-7)");
@@ -266,7 +267,7 @@ test("mobile audit batch 12: coach call fits, Boss named, slimmer landscape bars
 });
 
 test("mobile audit batch 13: polish (labels, brass, hover, sheets, tour ring, bulletin, inspector preload)", () => {
-  assert.match(read("app/ui/globals.css"), /--pf-brass-text: #7a5610;/, "light brass text clears 4.5:1 on the dimmest paper (collection-13)");
+  assert.match(read("app/ui/globals.css"), /--pf-brass-text: #76530f;/, "light brass text clears 4.5:1 on the dimmest paper (collection-13) and the mat board recess (a11y A11Y-6)");
   assert.match(read("app/shell/settings-record.css"), /\.settings-row span \{[^}]*-webkit-line-clamp: 2;/, "row subtitles wrap to two lines (shell-8)");
   assert.match(read("app/cards/printing-page.css"), /@media \(hover: hover\) \{ \.sp-tile:hover/, "no sticky hover lift on touch (collection-14)");
   assert.match(read("app/forge/forge-pose-sheet.tsx"), /if \(at > 0\) cell\?\.scrollIntoView\(\{ block: "nearest" \}\);/, "the pose sheet opens with its close button in view (collection-16)");

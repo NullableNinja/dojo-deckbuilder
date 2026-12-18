@@ -16,7 +16,7 @@ import cardStamps from "../../content/card-stamps.json" with { type: "json" };
 import { CAREER_SCHEMA, createEconomy, economyCards } from "../../engine/economy/collection.mjs";
 import { readTimesheet } from "../../engine/economy/timesheet.mjs";
 import { readPaidTimeOff } from "../../engine/economy/paid-time-off.mjs";
-import { ideaPay } from "../../engine/economy/earn-rules.mjs";
+import { EVENT_CARD, ideaPay } from "../../engine/economy/earn-rules.mjs";
 import { saveStorage } from "../platform/save-store.ts";
 import { softFailure } from "../platform/soft-failure.ts";
 import { recordSaveOutcome } from "../platform/save-health.ts";
@@ -458,7 +458,7 @@ type StoreOptions = { storage: () => StorageLike | null; now?: () => Date; rando
  * already paid today (the rule's unitsPerDay cap), `fullPaidToday` full-pay events already today (fullPayPerDay), and
  * `practice` (a Redo the Meeting bout: pays nothing).
  */
-export type IdeaUsage = { units?: number; unitsToday?: number; fullPaidToday?: number; practice?: boolean };
+export type IdeaUsage = { units?: number; unitsToday?: number; fullPaidToday?: number; practice?: boolean; /** The card the event names (a collection key), for a rule with `eventCard`: the Daily Bout's card. */ card?: string };
 
 /** The day a change is filed on: the clock's, never before the career's latest day filed (app/today/local-day.ts). */
 const filedDay = (state: CareerState, date: Date) => calendarDay(filedDate(date, state.latestDay));
@@ -680,7 +680,7 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
      */
     fileIdeaPay(ruleId: string, receiptId: string, usage: IdeaUsage = {}): Payroll {
       const grants = ideaPay(earnRules, ruleId, usage) as Record<string, number>;
-      const rewards = Object.entries(grants).map(([kind, count]) => ({ kind, count }));
+      const rewards = Object.entries(grants).filter(([kind]) => kind !== EVENT_CARD || usage.card).map(([kind, count]) => (kind === EVENT_CARD ? { kind, count, catalogId: usage.card } : { kind, count }));
       return rewards.length ? grantEventRewards({ receiptId, mode: `idea:${ruleId}`, rewards }) : emptyPayroll("rule-off");
     },
     /** Note that the player has played a mode, so it stays open for them whatever the table says later. */
@@ -690,7 +690,7 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
         return fresh.length ? { ...state, modesUsed: [...(state.modesUsed ?? []), ...fresh].sort() } : state;
       });
     },
-    /** File one card outside a booster (the Card of the Day). */
+    /** File one card outside a booster (Lost & Found's pick). */
     claimCard(catalogId: string) {
       let result: { cards: string[]; error: string | null } = { cards: [], error: get().status === "career" ? null : "no-career" };
       update((state) => {

@@ -4,7 +4,7 @@
 // removes a record, so a removed record lost to the cloud's old choice: decision 307). A choice still under the
 // pre-Dec-3 bare name is moved over once and the bare record removed, so two records can never disagree.
 // Framework-free, for Node tests.
-import { saveStorage } from "./save-store.ts";
+import { saveStorage, tryWrite } from "./save-store.ts";
 import { readWatched, watchRecord, writeWatched } from "../result/watched-record.ts";
 
 import { saveKey } from "./save-manifest.ts";
@@ -58,5 +58,5 @@ export const watchThemeChoice = (listener: () => void) => watchRecord(THEME_STOR
 /** Remember the player's choice, "system" included. Storage blocked: the choice is held for this visit. */
 export function saveThemeChoice(choice: ThemeChoice, storage: ThemeStore = saveStorage) {
   if (storage === saveStorage) { writeWatched(THEME_STORAGE_KEY, choice); return; }
-  try { storage.setItem(THEME_STORAGE_KEY, choice); } catch { /* storage blocked: the theme lasts this visit */ }
+  tryWrite(storage, THEME_STORAGE_KEY, choice); // storage blocked: the theme lasts this visit
 }

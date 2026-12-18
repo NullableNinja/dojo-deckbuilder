@@ -6,7 +6,7 @@ import type { EventReturn } from "../result/match-events.ts";
 import type { FiledMatch } from "../result/match-filing.ts";
 import type { FinishedFacts } from "./auto-finished-facts.ts";
 import type { SavedSession } from "./engine-session.ts";
-import { saveStorage } from "../platform/save-store.ts";
+import { saveStorage, tryRemove, tryWrite } from "../platform/save-store.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
 /** The calls these records need; app/platform/save-store.ts provides them in the browser, a test hands in its own. */
@@ -40,12 +40,12 @@ export function readFinishedAway(storage: Store | null = browserStorage()): Fini
 
 /** Keep the card waiting, and tell the page on screen (a storage failure still leaves the result filed). */
 export function keepFinishedAway(finished: FinishedAway, storage: Store | null = browserStorage()) {
-  try { storage?.setItem(AWAY_KEY, JSON.stringify(finished)); } catch { /* storage blocked: the result was still filed */ }
+  tryWrite(storage, AWAY_KEY, JSON.stringify(finished)); // storage blocked: the result was still filed
   try { if (typeof window !== "undefined") window.dispatchEvent(new Event(AUTO_FINISHED_EVENT)); } catch { /* no window events (Node) */ }
 }
 
 export function clearFinishedAway(storage: Store | null = browserStorage()) {
-  try { storage?.removeItem(AWAY_KEY); } catch { /* storage blocked: nothing kept */ }
+  tryRemove(storage, AWAY_KEY); // storage blocked: nothing kept
 }
 
 /** The mat's saved duel, or null (unreadable, blocked or none). */

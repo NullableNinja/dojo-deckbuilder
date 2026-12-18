@@ -107591,6 +107591,1864 @@
       "runtimeNotes": [
         "Boss rules revision 2 only; stats and program authored for Milestone B from existing Profile patterns, pending owner review."
       ]
+    },
+    {
+      "id": "PF-BBZ-A001",
+      "sourceCatalogId": "DDB-BAT-BBZ-001",
+      "sourceCategory": "Boss Attack",
+      "name": "Lane Closure Lariat",
+      "type": "Boss Attack",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Turn / scheduled Attack",
+      "power": 3,
+      "zone": "Mid",
+      "rules": "On Hit: give the target 1 Stapled, recording Mid.",
+      "triggerLabel": "BOSS STRIKE",
+      "limitLabel": "SIGNATURE ARSENAL",
+      "rail": [
+        {
+          "label": "Power",
+          "value": 3,
+          "role": "power"
+        },
+        {
+          "label": "Zone",
+          "value": "Mid",
+          "role": "zone"
+        }
+      ],
+      "tags": [
+        "Boss Arsenal",
+        "Signature",
+        "Mid"
+      ],
+      "archetypes": [
+        "Signature Attack"
+      ],
+      "flavor": "This lane is closed for a ceremony honouring the lane.",
+      "decision": "Read the memo: Block its zone, or interrupt it if it is winding up.",
+      "weakness": "Announced a whole Boss turn ahead.",
+      "example": null,
+      "ruling": "Boss rules revision 3 only (docs/bosses-v3.md).",
+      "artMode": "scene",
+      "artCastIds": [],
+      "artBrief": "Captain Cone spins, a striped barrier tape trailing from its tip like a lasso, snapping around a fighter's middle; motion lines in ember, the tape in ink blue.",
+      "artFile": null,
+      "artStatus": "placeholder",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "onHit",
+          "action": "conditional",
+          "target": "self",
+          "then": [
+            {
+              "action": "applyStatus",
+              "target": "opponent",
+              "amount": 1,
+              "status": "Stapled",
+              "options": {
+                "zone": "Mid"
+              }
+            }
+          ]
+        }
+      ],
+      "bossRevision": 3,
+      "reviewStatus": "Authored for Bosses V3 (docs/bosses-v3.md §16.1); tuning by the V3 sim",
+      "mechanicsReviewPending": false,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 3 only: dealt from an encounter's signature Arsenal, never by the original Boss Blitz."
+      ]
+    },
+    {
+      "id": "PF-BBZ-A002",
+      "sourceCatalogId": "DDB-BAT-BBZ-002",
+      "sourceCategory": "Boss Attack",
+      "name": "Detour Sweep",
+      "type": "Boss Attack",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Turn / scheduled Attack",
+      "power": 2,
+      "zone": "Low",
+      "rules": "If no Defense card is played against this strike, it gets +1 Power.",
+      "triggerLabel": "BOSS STRIKE",
+      "limitLabel": "SIGNATURE ARSENAL",
+      "rail": [
+        {
+          "label": "Power",
+          "value": 2,
+          "role": "power"
+        },
+        {
+          "label": "Zone",
+          "value": "Low",
+          "role": "zone"
+        }
+      ],
+      "tags": [
+        "Boss Arsenal",
+        "Signature",
+        "Low"
+      ],
+      "archetypes": [
+        "Signature Attack"
+      ],
+      "flavor": "Please follow the signs. The signs are also kicking.",
+      "decision": "Read the memo: Block its zone, or interrupt it if it is winding up.",
+      "weakness": "Announced a whole Boss turn ahead.",
+      "example": null,
+      "ruling": "Boss rules revision 3 only (docs/bosses-v3.md).",
+      "artMode": "scene",
+      "artCastIds": [],
+      "artBrief": "Low angle: the Captain tips sideways and sweeps its weighted base across the floor, a trail of tiny paper detour arrows scattering behind it.",
+      "artFile": null,
+      "artStatus": "placeholder",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "onDefenseDeclared",
+          "action": "conditional",
+          "target": "self",
+          "conditions": [
+            {
+              "kind": "defenderPlayedDefense",
+              "operator": "==",
+              "value": false
+            }
+          ],
+          "then": [
+            {
+              "action": "modifyAttackPower",
+              "target": "source",
+              "amount": 1,
+              "options": {
+                "strike": "first",
+                "nativeEffect": "combat.modifyAttackPower"
+              }
+            }
+          ]
+        }
+      ],
+      "bossRevision": 3,
+      "reviewStatus": "Authored for Bosses V3 (docs/bosses-v3.md §16.1); tuning by the V3 sim",
+      "mechanicsReviewPending": false,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 3 only: dealt from an encounter's signature Arsenal, never by the original Boss Blitz."
+      ]
+    },
+    {
+      "id": "PF-BBZ-A003",
+      "sourceCatalogId": "DDB-BAT-BBZ-003",
+      "sourceCategory": "Boss Attack",
+      "name": "Exact Change Jab",
+      "type": "Boss Attack",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Turn / scheduled Attack",
+      "power": 2,
+      "zone": "Mid",
+      "rules": "On Hit: give the target 1 Denied.",
+      "triggerLabel": "BOSS STRIKE",
+      "limitLabel": "SIGNATURE ARSENAL",
+      "rail": [
+        {
+          "label": "Power",
+          "value": 2,
+          "role": "power"
+        },
+        {
+          "label": "Zone",
+          "value": "Mid",
+          "role": "zone"
+        }
+      ],
+      "tags": [
+        "Boss Arsenal",
+        "Signature",
+        "Mid"
+      ],
+      "archetypes": [
+        "Signature Attack"
+      ],
+      "flavor": "Correct change only. Incorrect fighters will be returned.",
+      "decision": "Read the memo: Block its zone, or interrupt it if it is winding up.",
+      "weakness": "Announced a whole Boss turn ahead.",
+      "example": null,
+      "ruling": "Boss rules revision 3 only (docs/bosses-v3.md).",
+      "artMode": "scene",
+      "artCastIds": [],
+      "artBrief": "The vending machine's coin-return flap punches out like a fist, a single coin flying off the knuckle; its display glows a stern ember \"no\" shape (no letters).",
+      "artFile": null,
+      "artStatus": "placeholder",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "onHit",
+          "action": "conditional",
+          "target": "self",
+          "then": [
+            {
+              "action": "applyStatus",
+              "target": "opponent",
+              "amount": 1,
+              "status": "Denied"
+            }
+          ]
+        }
+      ],
+      "bossRevision": 3,
+      "reviewStatus": "Authored for Bosses V3 (docs/bosses-v3.md §16.1); tuning by the V3 sim",
+      "mechanicsReviewPending": false,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 3 only: dealt from an encounter's signature Arsenal, never by the original Boss Blitz."
+      ]
+    },
+    {
+      "id": "PF-BBZ-A004",
+      "sourceCatalogId": "DDB-BAT-BBZ-004",
+      "sourceCategory": "Boss Attack",
+      "name": "Jumbo Can Toss",
+      "type": "Boss Attack",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Turn / scheduled Attack",
+      "power": 4,
+      "zone": "High",
+      "rules": "On Hit: give the target 1 Crumpled.",
+      "triggerLabel": "BOSS STRIKE",
+      "limitLabel": "SIGNATURE ARSENAL",
+      "rail": [
+        {
+          "label": "Power",
+          "value": 4,
+          "role": "power"
+        },
+        {
+          "label": "Zone",
+          "value": "High",
+          "role": "zone"
+        }
+      ],
+      "tags": [
+        "Boss Arsenal",
+        "Signature",
+        "High"
+      ],
+      "archetypes": [
+        "Signature Attack"
+      ],
+      "flavor": "Now in family size. The family has not been consulted.",
+      "decision": "Read the memo: Block its zone, or interrupt it if it is winding up.",
+      "weakness": "Announced a whole Boss turn ahead.",
+      "example": null,
+      "ruling": "Boss rules revision 3 only (docs/bosses-v3.md).",
+      "artMode": "scene",
+      "artCastIds": [],
+      "artBrief": "The machine leans back on two feet, its delivery slot launching an oversized drink can in a high arc; the can casts a long paper shadow over the target.",
+      "artFile": null,
+      "artStatus": "placeholder",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "onHit",
+          "action": "conditional",
+          "target": "self",
+          "then": [
+            {
+              "action": "applyStatus",
+              "target": "opponent",
+              "amount": 1,
+              "status": "Crumpled"
+            }
+          ]
+        }
+      ],
+      "bossRevision": 3,
+      "reviewStatus": "Authored for Bosses V3 (docs/bosses-v3.md §16.1); tuning by the V3 sim",
+      "mechanicsReviewPending": false,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 3 only: dealt from an encounter's signature Arsenal, never by the original Boss Blitz."
+      ]
+    },
+    {
+      "id": "PF-BBZ-A005",
+      "sourceCatalogId": "DDB-BAT-BBZ-005",
+      "sourceCategory": "Boss Attack",
+      "name": "Pending-Approval Palm",
+      "type": "Boss Attack",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Turn / scheduled Attack",
+      "power": 2,
+      "zone": "Mid",
+      "rules": "If this Boss has a face-up Guard, this strike gets +1 Power.",
+      "triggerLabel": "BOSS STRIKE",
+      "limitLabel": "SIGNATURE ARSENAL",
+      "rail": [
+        {
+          "label": "Power",
+          "value": 2,
+          "role": "power"
+        },
+        {
+          "label": "Zone",
+          "value": "Mid",
+          "role": "zone"
+        }
+      ],
+      "tags": [
+        "Boss Arsenal",
+        "Signature",
+        "Mid"
+      ],
+      "archetypes": [
+        "Signature Attack"
+      ],
+      "flavor": "Your strike has been received and will be reviewed in the order it hurt.",
+      "decision": "Read the memo: Block its zone, or interrupt it if it is winding up.",
+      "weakness": "Announced a whole Boss turn ahead.",
+      "example": null,
+      "ruling": "Boss rules revision 3 only (docs/bosses-v3.md).",
+      "artMode": "scene",
+      "artCastIds": [],
+      "artBrief": "The Custodian pushes a flat palm forward from behind a stack of in-trays, a fresh stamp impression (a plain circle) glowing on the palm.",
+      "artFile": null,
+      "artStatus": "placeholder",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "onAttackDeclared",
+          "action": "conditional",
+          "target": "self",
+          "conditions": [
+            {
+              "kind": "hasFaceUpBossGuard",
+              "operator": "==",
+              "value": true
+            }
+          ],
+          "then": [
+            {
+              "action": "modifyAttackPower",
+              "target": "self",
+              "amount": 1,
+              "duration": "thisStrike"
+            }
+          ]
+        }
+      ],
+      "bossRevision": 3,
+      "reviewStatus": "Authored for Bosses V3 (docs/bosses-v3.md §16.1); tuning by the V3 sim",
+      "mechanicsReviewPending": false,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 3 only: dealt from an encounter's signature Arsenal, never by the original Boss Blitz."
+      ]
+    },
+    {
+      "id": "PF-BBZ-A006",
+      "sourceCatalogId": "DDB-BAT-BBZ-006",
+      "sourceCategory": "Boss Attack",
+      "name": "Rubber-Stamp Uppercut",
+      "type": "Boss Attack",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Turn / scheduled Attack",
+      "power": 3,
+      "zone": "High",
+      "rules": "On Hit: give the target 1 Ink Blot.",
+      "triggerLabel": "BOSS STRIKE",
+      "limitLabel": "SIGNATURE ARSENAL",
+      "rail": [
+        {
+          "label": "Power",
+          "value": 3,
+          "role": "power"
+        },
+        {
+          "label": "Zone",
+          "value": "High",
+          "role": "zone"
+        }
+      ],
+      "tags": [
+        "Boss Arsenal",
+        "Signature",
+        "High"
+      ],
+      "archetypes": [
+        "Signature Attack"
+      ],
+      "flavor": "APPROVED, in a font that can be felt from the inside.",
+      "decision": "Read the memo: Block its zone, or interrupt it if it is winding up.",
+      "weakness": "Announced a whole Boss turn ahead.",
+      "example": null,
+      "ruling": "Boss rules revision 3 only (docs/bosses-v3.md).",
+      "artMode": "scene",
+      "artCastIds": [],
+      "artBrief": "A rising uppercut holding a giant wooden rubber stamp, ink spraying upward in a blue fan; the stamp face is a blank oval.",
+      "artFile": null,
+      "artStatus": "placeholder",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "onHit",
+          "action": "conditional",
+          "target": "self",
+          "then": [
+            {
+              "action": "applyStatus",
+              "target": "opponent",
+              "amount": 1,
+              "status": "Ink Blot"
+            }
+          ]
+        }
+      ],
+      "bossRevision": 3,
+      "reviewStatus": "Authored for Bosses V3 (docs/bosses-v3.md §16.1); tuning by the V3 sim",
+      "mechanicsReviewPending": false,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 3 only: dealt from an encounter's signature Arsenal, never by the original Boss Blitz."
+      ]
+    },
+    {
+      "id": "PF-BBZ-A007",
+      "sourceCatalogId": "DDB-BAT-BBZ-007",
+      "sourceCategory": "Boss Attack",
+      "name": "Three-Stapler Salute",
+      "type": "Boss Attack",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Turn / scheduled Attack",
+      "power": 3,
+      "zone": "Mid",
+      "rules": "On Hit: give the target 1 Stapled, recording Mid.",
+      "triggerLabel": "BOSS STRIKE",
+      "limitLabel": "SIGNATURE ARSENAL",
+      "rail": [
+        {
+          "label": "Power",
+          "value": 3,
+          "role": "power"
+        },
+        {
+          "label": "Zone",
+          "value": "Mid",
+          "role": "zone"
+        }
+      ],
+      "tags": [
+        "Boss Arsenal",
+        "Signature",
+        "Mid"
+      ],
+      "archetypes": [
+        "Signature Attack"
+      ],
+      "flavor": "One for receipt, one for review, one for you.",
+      "decision": "Read the memo: Block its zone, or interrupt it if it is winding up.",
+      "weakness": "Announced a whole Boss turn ahead.",
+      "example": null,
+      "ruling": "Boss rules revision 3 only (docs/bosses-v3.md).",
+      "artMode": "scene",
+      "artCastIds": [],
+      "artBrief": "Clipwell fans three staplers between his fingers like throwing stars and snaps them shut in a salute, three staples flying in a tight ember arc.",
+      "artFile": null,
+      "artStatus": "placeholder",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "onHit",
+          "action": "conditional",
+          "target": "self",
+          "then": [
+            {
+              "action": "applyStatus",
+              "target": "opponent",
+              "amount": 1,
+              "status": "Stapled",
+              "options": {
+                "zone": "Mid"
+              }
+            }
+          ]
+        }
+      ],
+      "bossRevision": 3,
+      "reviewStatus": "Authored for Bosses V3 (docs/bosses-v3.md §16.1); tuning by the V3 sim",
+      "mechanicsReviewPending": false,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 3 only: dealt from an encounter's signature Arsenal, never by the original Boss Blitz."
+      ]
+    },
+    {
+      "id": "PF-BBZ-A008",
+      "sourceCatalogId": "DDB-BAT-BBZ-008",
+      "sourceCategory": "Boss Attack",
+      "name": "Late-Filing Penalty",
+      "type": "Boss Attack",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Turn / scheduled Attack",
+      "power": 3,
+      "zone": "Low",
+      "rules": "On Hit: give the target 1 Paper Cut.",
+      "triggerLabel": "BOSS STRIKE",
+      "limitLabel": "SIGNATURE ARSENAL",
+      "rail": [
+        {
+          "label": "Power",
+          "value": 3,
+          "role": "power"
+        },
+        {
+          "label": "Zone",
+          "value": "Low",
+          "role": "zone"
+        }
+      ],
+      "tags": [
+        "Boss Arsenal",
+        "Signature",
+        "Low"
+      ],
+      "archetypes": [
+        "Signature Attack"
+      ],
+      "flavor": "The penalty for lateness is backdated to before you arrived.",
+      "decision": "Read the memo: Block its zone, or interrupt it if it is winding up.",
+      "weakness": "Announced a whole Boss turn ahead.",
+      "example": null,
+      "ruling": "Boss rules revision 3 only (docs/bosses-v3.md).",
+      "artMode": "scene",
+      "artCastIds": [],
+      "artBrief": "A low sweeping kick that trails a long accordion of overdue forms, their edges sharp as blades; a wall clock in the background with its hands blurred.",
+      "artFile": null,
+      "artStatus": "placeholder",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "onHit",
+          "action": "conditional",
+          "target": "self",
+          "then": [
+            {
+              "action": "applyStatus",
+              "target": "opponent",
+              "amount": 1,
+              "status": "Paper Cut"
+            }
+          ]
+        }
+      ],
+      "bossRevision": 3,
+      "reviewStatus": "Authored for Bosses V3 (docs/bosses-v3.md §16.1); tuning by the V3 sim",
+      "mechanicsReviewPending": false,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 3 only: dealt from an encounter's signature Arsenal, never by the original Boss Blitz."
+      ]
+    },
+    {
+      "id": "PF-BBZ-A009",
+      "sourceCatalogId": "DDB-BAT-BBZ-009",
+      "sourceCategory": "Boss Attack",
+      "name": "Searing Objection",
+      "type": "Boss Attack",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Turn / scheduled Attack",
+      "power": 3,
+      "zone": "High",
+      "rules": "On Hit: give the target 1 Scorch.",
+      "triggerLabel": "BOSS STRIKE",
+      "limitLabel": "SIGNATURE ARSENAL",
+      "rail": [
+        {
+          "label": "Power",
+          "value": 3,
+          "role": "power"
+        },
+        {
+          "label": "Zone",
+          "value": "High",
+          "role": "zone"
+        }
+      ],
+      "tags": [
+        "Boss Arsenal",
+        "Signature",
+        "High"
+      ],
+      "archetypes": [
+        "Signature Attack"
+      ],
+      "flavor": "Objection. Also, fire.",
+      "decision": "Read the memo: Block its zone, or interrupt it if it is winding up.",
+      "weakness": "Announced a whole Boss turn ahead.",
+      "example": null,
+      "ruling": "Boss rules revision 3 only (docs/bosses-v3.md).",
+      "artMode": "scene",
+      "artCastIds": [],
+      "artBrief": "Sister Cinder thrusts one pointed finger forward, her sleeve trailing a ribbon of ember flame shaped like a gavel's swing; legal papers curl and brown at the edges.",
+      "artFile": null,
+      "artStatus": "placeholder",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "onHit",
+          "action": "conditional",
+          "target": "self",
+          "then": [
+            {
+              "action": "applyStatus",
+              "target": "opponent",
+              "amount": 1,
+              "status": "Scorch"
+            }
+          ]
+        }
+      ],
+      "bossRevision": 3,
+      "reviewStatus": "Authored for Bosses V3 (docs/bosses-v3.md §16.1); tuning by the V3 sim",
+      "mechanicsReviewPending": false,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 3 only: dealt from an encounter's signature Arsenal, never by the original Boss Blitz."
+      ]
+    },
+    {
+      "id": "PF-BBZ-A010",
+      "sourceCatalogId": "DDB-BAT-BBZ-010",
+      "sourceCategory": "Boss Attack",
+      "name": "Closing Argument",
+      "type": "Boss Attack",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Turn / scheduled Attack",
+      "power": 4,
+      "zone": "Mid",
+      "rules": "If no Defense card is played against this strike, it gets +1 Power.",
+      "triggerLabel": "BOSS STRIKE",
+      "limitLabel": "SIGNATURE ARSENAL",
+      "rail": [
+        {
+          "label": "Power",
+          "value": 4,
+          "role": "power"
+        },
+        {
+          "label": "Zone",
+          "value": "Mid",
+          "role": "zone"
+        }
+      ],
+      "tags": [
+        "Boss Arsenal",
+        "Signature",
+        "Mid"
+      ],
+      "archetypes": [
+        "Signature Attack"
+      ],
+      "flavor": "The defence rests. Mostly on the floor.",
+      "decision": "Read the memo: Block its zone, or interrupt it if it is winding up.",
+      "weakness": "Announced a whole Boss turn ahead.",
+      "example": null,
+      "ruling": "Boss rules revision 3 only (docs/bosses-v3.md).",
+      "artMode": "scene",
+      "artCastIds": [],
+      "artBrief": "Both palms driving forward into a chest-height strike, a bound case file between them bursting into a ring of paper and ember sparks.",
+      "artFile": null,
+      "artStatus": "placeholder",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "onDefenseDeclared",
+          "action": "conditional",
+          "target": "self",
+          "conditions": [
+            {
+              "kind": "defenderPlayedDefense",
+              "operator": "==",
+              "value": false
+            }
+          ],
+          "then": [
+            {
+              "action": "modifyAttackPower",
+              "target": "source",
+              "amount": 1,
+              "options": {
+                "strike": "first",
+                "nativeEffect": "combat.modifyAttackPower"
+              }
+            }
+          ]
+        }
+      ],
+      "bossRevision": 3,
+      "reviewStatus": "Authored for Bosses V3 (docs/bosses-v3.md §16.1); tuning by the V3 sim",
+      "mechanicsReviewPending": false,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 3 only: dealt from an encounter's signature Arsenal, never by the original Boss Blitz."
+      ]
+    },
+    {
+      "id": "PF-BBZ-A011",
+      "sourceCatalogId": "DDB-BAT-BBZ-011",
+      "sourceCategory": "Boss Attack",
+      "name": "Slip Hazard Sweep",
+      "type": "Boss Attack",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Turn / scheduled Attack",
+      "power": 2,
+      "zone": "Low",
+      "rules": "On Hit: give the target 1 Wet Floor.",
+      "triggerLabel": "BOSS STRIKE",
+      "limitLabel": "SIGNATURE ARSENAL",
+      "rail": [
+        {
+          "label": "Power",
+          "value": 2,
+          "role": "power"
+        },
+        {
+          "label": "Zone",
+          "value": "Low",
+          "role": "zone"
+        }
+      ],
+      "tags": [
+        "Boss Arsenal",
+        "Signature",
+        "Low"
+      ],
+      "archetypes": [
+        "Signature Attack"
+      ],
+      "flavor": "The floor was dry when the inspection began. That was the problem.",
+      "decision": "Read the memo: Block its zone, or interrupt it if it is winding up.",
+      "weakness": "Announced a whole Boss turn ahead.",
+      "example": null,
+      "ruling": "Boss rules revision 3 only (docs/bosses-v3.md).",
+      "artMode": "scene",
+      "artCastIds": [],
+      "artBrief": "Buffer swings a floor-polisher in a flat circle at ankle height, a glossy blue sheen spreading under the target's feet.",
+      "artFile": null,
+      "artStatus": "placeholder",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "onHit",
+          "action": "conditional",
+          "target": "self",
+          "then": [
+            {
+              "action": "applyStatus",
+              "target": "opponent",
+              "amount": 1,
+              "status": "Wet Floor"
+            }
+          ]
+        }
+      ],
+      "bossRevision": 3,
+      "reviewStatus": "Authored for Bosses V3 (docs/bosses-v3.md §16.1); tuning by the V3 sim",
+      "mechanicsReviewPending": false,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 3 only: dealt from an encounter's signature Arsenal, never by the original Boss Blitz."
+      ]
+    },
+    {
+      "id": "PF-BBZ-A012",
+      "sourceCatalogId": "DDB-BAT-BBZ-012",
+      "sourceCategory": "Boss Attack",
+      "name": "Full Polish",
+      "type": "Boss Attack",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Turn / scheduled Attack",
+      "power": 4,
+      "zone": "Low",
+      "rules": "If the target has Wet Floor, this strike gets +1 Power.",
+      "triggerLabel": "BOSS STRIKE",
+      "limitLabel": "SIGNATURE ARSENAL",
+      "rail": [
+        {
+          "label": "Power",
+          "value": 4,
+          "role": "power"
+        },
+        {
+          "label": "Zone",
+          "value": "Low",
+          "role": "zone"
+        }
+      ],
+      "tags": [
+        "Boss Arsenal",
+        "Signature",
+        "Low"
+      ],
+      "archetypes": [
+        "Signature Attack"
+      ],
+      "flavor": "Inspection passed. You did not.",
+      "decision": "Read the memo: Block its zone, or interrupt it if it is winding up.",
+      "weakness": "Announced a whole Boss turn ahead.",
+      "example": null,
+      "ruling": "Boss rules revision 3 only (docs/bosses-v3.md).",
+      "artMode": "scene",
+      "artCastIds": [],
+      "artBrief": "Buffer rides the polisher like a charging bull, its pad spinning in a blur of concentric blue rings, a yellow wet-floor sign tumbling in its wake.",
+      "artFile": null,
+      "artStatus": "placeholder",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "onAttackDeclared",
+          "action": "conditional",
+          "target": "self",
+          "conditions": [
+            {
+              "kind": "hasStatus",
+              "target": "opponent",
+              "status": "Wet Floor",
+              "amount": 1,
+              "operator": ">="
+            }
+          ],
+          "then": [
+            {
+              "action": "modifyAttackPower",
+              "target": "self",
+              "amount": 1,
+              "duration": "thisStrike"
+            }
+          ]
+        }
+      ],
+      "bossRevision": 3,
+      "reviewStatus": "Authored for Bosses V3 (docs/bosses-v3.md §16.1); tuning by the V3 sim",
+      "mechanicsReviewPending": false,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 3 only: dealt from an encounter's signature Arsenal, never by the original Boss Blitz."
+      ]
+    },
+    {
+      "id": "PF-BBZ-A013",
+      "sourceCatalogId": "DDB-BAT-BBZ-013",
+      "sourceCategory": "Boss Attack",
+      "name": "Allen-Key Jab",
+      "type": "Boss Attack",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Turn / scheduled Attack",
+      "power": 2,
+      "zone": "Mid",
+      "rules": "Piercing 1 on its first strike.",
+      "triggerLabel": "BOSS STRIKE",
+      "limitLabel": "SIGNATURE ARSENAL",
+      "rail": [
+        {
+          "label": "Power",
+          "value": 2,
+          "role": "power"
+        },
+        {
+          "label": "Zone",
+          "value": "Mid",
+          "role": "zone"
+        }
+      ],
+      "tags": [
+        "Boss Arsenal",
+        "Signature",
+        "Mid"
+      ],
+      "archetypes": [
+        "Signature Attack"
+      ],
+      "flavor": "Tool not included. Tool included in you.",
+      "decision": "Read the memo: Block its zone, or interrupt it if it is winding up.",
+      "weakness": "Announced a whole Boss turn ahead.",
+      "example": null,
+      "ruling": "Boss rules revision 3 only (docs/bosses-v3.md).",
+      "artMode": "scene",
+      "artCastIds": [],
+      "artBrief": "The robot's forearm unfolds into a hex key and jabs forward, a single bright point of ember light at the tip; loose screws hover around the joint.",
+      "artFile": null,
+      "artStatus": "placeholder",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "onAttackDeclared",
+          "action": "piercing",
+          "target": "source",
+          "amount": 1,
+          "options": {
+            "strike": "first",
+            "nativeEffect": "combat.piercing"
+          }
+        }
+      ],
+      "bossRevision": 3,
+      "reviewStatus": "Authored for Bosses V3 (docs/bosses-v3.md §16.1); tuning by the V3 sim",
+      "mechanicsReviewPending": false,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 3 only: dealt from an encounter's signature Arsenal, never by the original Boss Blitz."
+      ]
+    },
+    {
+      "id": "PF-BBZ-A014",
+      "sourceCatalogId": "DDB-BAT-BBZ-014",
+      "sourceCategory": "Boss Attack",
+      "name": "Some-Assembly Haymaker",
+      "type": "Boss Attack",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Turn / scheduled Attack",
+      "power": 4,
+      "zone": "High",
+      "rules": "If no Defense card is played against this strike, it gets +1 Power.",
+      "triggerLabel": "BOSS STRIKE",
+      "limitLabel": "SIGNATURE ARSENAL",
+      "rail": [
+        {
+          "label": "Power",
+          "value": 4,
+          "role": "power"
+        },
+        {
+          "label": "Zone",
+          "value": "High",
+          "role": "zone"
+        }
+      ],
+      "tags": [
+        "Boss Arsenal",
+        "Signature",
+        "High"
+      ],
+      "archetypes": [
+        "Signature Attack"
+      ],
+      "flavor": "Step 7: attach arm to opponent.",
+      "decision": "Read the memo: Block its zone, or interrupt it if it is winding up.",
+      "weakness": "Announced a whole Boss turn ahead.",
+      "example": null,
+      "ruling": "Boss rules revision 3 only (docs/bosses-v3.md).",
+      "artMode": "scene",
+      "artCastIds": [],
+      "artBrief": "A huge wind-up haymaker with the arm still half bolted on, instruction-sheet diagrams (pictograms only) fluttering off the elbow.",
+      "artFile": null,
+      "artStatus": "placeholder",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "onDefenseDeclared",
+          "action": "conditional",
+          "target": "self",
+          "conditions": [
+            {
+              "kind": "defenderPlayedDefense",
+              "operator": "==",
+              "value": false
+            }
+          ],
+          "then": [
+            {
+              "action": "modifyAttackPower",
+              "target": "source",
+              "amount": 1,
+              "options": {
+                "strike": "first",
+                "nativeEffect": "combat.modifyAttackPower"
+              }
+            }
+          ]
+        }
+      ],
+      "bossRevision": 3,
+      "reviewStatus": "Authored for Bosses V3 (docs/bosses-v3.md §16.1); tuning by the V3 sim",
+      "mechanicsReviewPending": false,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 3 only: dealt from an encounter's signature Arsenal, never by the original Boss Blitz."
+      ]
+    },
+    {
+      "id": "PF-BBZ-A015",
+      "sourceCatalogId": "DDB-BAT-BBZ-015",
+      "sourceCategory": "Boss Attack",
+      "name": "Total Recall",
+      "type": "Boss Attack",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Turn / scheduled Attack",
+      "power": 5,
+      "zone": "Mid",
+      "rules": "If this strike is Blocked, the next Boss Attack before Honor gets −1 Power on its first strike.",
+      "triggerLabel": "BOSS STRIKE",
+      "limitLabel": "SIGNATURE ARSENAL",
+      "rail": [
+        {
+          "label": "Power",
+          "value": 5,
+          "role": "power"
+        },
+        {
+          "label": "Zone",
+          "value": "Mid",
+          "role": "zone"
+        }
+      ],
+      "tags": [
+        "Boss Arsenal",
+        "Signature",
+        "Mid"
+      ],
+      "archetypes": [
+        "Signature Attack"
+      ],
+      "flavor": "Every unit has been recalled. To you. At speed.",
+      "decision": "Read the memo: Block its zone, or interrupt it if it is winding up.",
+      "weakness": "Announced a whole Boss turn ahead.",
+      "example": null,
+      "ruling": "Boss rules revision 3 only (docs/bosses-v3.md).",
+      "artMode": "scene",
+      "artCastIds": [],
+      "artBrief": "The Void folds into a compact battering ram, every panel slamming shut at once; a shock ring of paper recall notices bursts outward.",
+      "artFile": null,
+      "artStatus": "placeholder",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "afterResolve",
+          "action": "conditional",
+          "target": "self",
+          "conditions": [
+            {
+              "kind": "attackBlocked",
+              "operator": "==",
+              "value": true
+            }
+          ],
+          "then": [
+            {
+              "action": "conditional",
+              "target": "self",
+              "options": {
+                "procedure": "armNextBossAttackPower",
+                "automatic": true,
+                "descriptiveOnly": true,
+                "stacking": "replaceSameCatalogMarker",
+                "amount": -1,
+                "strike": "first",
+                "consume": "nextBossAttackDeclaration",
+                "expires": "nextHonor"
+              }
+            }
+          ]
+        }
+      ],
+      "bossRevision": 3,
+      "reviewStatus": "Authored for Bosses V3 (docs/bosses-v3.md §16.1); tuning by the V3 sim",
+      "mechanicsReviewPending": false,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 3 only: dealt from an encounter's signature Arsenal, never by the original Boss Blitz."
+      ]
+    },
+    {
+      "id": "PF-BBZ-A016",
+      "sourceCatalogId": "DDB-BAT-BBZ-016",
+      "sourceCategory": "Boss Attack",
+      "name": "Reserved-Seat Shove",
+      "type": "Boss Attack",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Turn / scheduled Attack",
+      "power": 3,
+      "zone": "Low",
+      "rules": "On Hit: give the target 1 Crumpled.",
+      "triggerLabel": "BOSS STRIKE",
+      "limitLabel": "SIGNATURE ARSENAL",
+      "rail": [
+        {
+          "label": "Power",
+          "value": 3,
+          "role": "power"
+        },
+        {
+          "label": "Zone",
+          "value": "Low",
+          "role": "zone"
+        }
+      ],
+      "tags": [
+        "Boss Arsenal",
+        "Signature",
+        "Low"
+      ],
+      "archetypes": [
+        "Signature Attack"
+      ],
+      "flavor": "That seat is reserved for whoever falls into it.",
+      "decision": "Read the memo: Block its zone, or interrupt it if it is winding up.",
+      "weakness": "Announced a whole Boss turn ahead.",
+      "example": null,
+      "ruling": "Boss rules revision 3 only (docs/bosses-v3.md).",
+      "artMode": "scene",
+      "artCastIds": [],
+      "artBrief": "Foldwell shoves a folding chair along the floor into a fighter's shins, a reserved placard (blank) taped to its backrest.",
+      "artFile": null,
+      "artStatus": "placeholder",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "onHit",
+          "action": "conditional",
+          "target": "self",
+          "then": [
+            {
+              "action": "applyStatus",
+              "target": "opponent",
+              "amount": 1,
+              "status": "Crumpled"
+            }
+          ]
+        }
+      ],
+      "bossRevision": 3,
+      "reviewStatus": "Authored for Bosses V3 (docs/bosses-v3.md §16.1); tuning by the V3 sim",
+      "mechanicsReviewPending": false,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 3 only: dealt from an encounter's signature Arsenal, never by the original Boss Blitz."
+      ]
+    },
+    {
+      "id": "PF-BBZ-A017",
+      "sourceCatalogId": "DDB-BAT-BBZ-017",
+      "sourceCategory": "Boss Attack",
+      "name": "Folding-Chair Verdict",
+      "type": "Boss Attack",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Turn / scheduled Attack",
+      "power": 4,
+      "zone": "High",
+      "rules": "On Hit: give the target 1 Denied.",
+      "triggerLabel": "BOSS STRIKE",
+      "limitLabel": "SIGNATURE ARSENAL",
+      "rail": [
+        {
+          "label": "Power",
+          "value": 4,
+          "role": "power"
+        },
+        {
+          "label": "Zone",
+          "value": "High",
+          "role": "zone"
+        }
+      ],
+      "tags": [
+        "Boss Arsenal",
+        "Signature",
+        "High"
+      ],
+      "archetypes": [
+        "Signature Attack"
+      ],
+      "flavor": "The Chairman has reached a decision. It is metal.",
+      "decision": "Read the memo: Block its zone, or interrupt it if it is winding up.",
+      "weakness": "Announced a whole Boss turn ahead.",
+      "example": null,
+      "ruling": "Boss rules revision 3 only (docs/bosses-v3.md).",
+      "artMode": "scene",
+      "artCastIds": [],
+      "artBrief": "The Chairman raises a folding chair overhead in both hands like a judge's gavel, the light behind him casting a long chair-shaped shadow.",
+      "artFile": null,
+      "artStatus": "placeholder",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "onHit",
+          "action": "conditional",
+          "target": "self",
+          "then": [
+            {
+              "action": "applyStatus",
+              "target": "opponent",
+              "amount": 1,
+              "status": "Denied"
+            }
+          ]
+        }
+      ],
+      "bossRevision": 3,
+      "reviewStatus": "Authored for Bosses V3 (docs/bosses-v3.md §16.1); tuning by the V3 sim",
+      "mechanicsReviewPending": false,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 3 only: dealt from an encounter's signature Arsenal, never by the original Boss Blitz."
+      ]
+    },
+    {
+      "id": "PF-BBZ-A018",
+      "sourceCatalogId": "DDB-BAT-BBZ-018",
+      "sourceCategory": "Boss Attack",
+      "name": "Musical Chairs",
+      "type": "Boss Attack",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Turn / scheduled Attack",
+      "power": 5,
+      "zone": "Mid",
+      "rules": "If this strike is Blocked, the next Boss Attack before Honor gets −1 Power on its first strike.",
+      "triggerLabel": "BOSS STRIKE",
+      "limitLabel": "SIGNATURE ARSENAL",
+      "rail": [
+        {
+          "label": "Power",
+          "value": 5,
+          "role": "power"
+        },
+        {
+          "label": "Zone",
+          "value": "Mid",
+          "role": "zone"
+        }
+      ],
+      "tags": [
+        "Boss Arsenal",
+        "Signature",
+        "Mid"
+      ],
+      "archetypes": [
+        "Signature Attack"
+      ],
+      "flavor": "When the music stops, you will be seated. Firmly.",
+      "decision": "Read the memo: Block its zone, or interrupt it if it is winding up.",
+      "weakness": "Announced a whole Boss turn ahead.",
+      "example": null,
+      "ruling": "Boss rules revision 3 only (docs/bosses-v3.md).",
+      "artMode": "scene",
+      "artCastIds": [],
+      "artBrief": "A ring of folding chairs whirls around the Chairman like a tornado, one chair flying out of the ring toward the viewer; musical notes drawn as tiny paper cut-outs.",
+      "artFile": null,
+      "artStatus": "placeholder",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "afterResolve",
+          "action": "conditional",
+          "target": "self",
+          "conditions": [
+            {
+              "kind": "attackBlocked",
+              "operator": "==",
+              "value": true
+            }
+          ],
+          "then": [
+            {
+              "action": "conditional",
+              "target": "self",
+              "options": {
+                "procedure": "armNextBossAttackPower",
+                "automatic": true,
+                "descriptiveOnly": true,
+                "stacking": "replaceSameCatalogMarker",
+                "amount": -1,
+                "strike": "first",
+                "consume": "nextBossAttackDeclaration",
+                "expires": "nextHonor"
+              }
+            }
+          ]
+        }
+      ],
+      "bossRevision": 3,
+      "reviewStatus": "Authored for Bosses V3 (docs/bosses-v3.md §16.1); tuning by the V3 sim",
+      "mechanicsReviewPending": false,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 3 only: dealt from an encounter's signature Arsenal, never by the original Boss Blitz."
+      ]
+    },
+    {
+      "id": "PF-BBZ-A019",
+      "sourceCatalogId": "DDB-BAT-BBZ-019",
+      "sourceCategory": "Boss Attack",
+      "name": "Drawer Slam",
+      "type": "Boss Attack",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Turn / scheduled Attack",
+      "power": 3,
+      "zone": "Mid",
+      "rules": "On Hit: give the target 1 Ink Blot.",
+      "triggerLabel": "BOSS STRIKE",
+      "limitLabel": "SIGNATURE ARSENAL",
+      "rail": [
+        {
+          "label": "Power",
+          "value": 3,
+          "role": "power"
+        },
+        {
+          "label": "Zone",
+          "value": "Mid",
+          "role": "zone"
+        }
+      ],
+      "tags": [
+        "Boss Arsenal",
+        "Signature",
+        "Mid"
+      ],
+      "archetypes": [
+        "Signature Attack"
+      ],
+      "flavor": "Filed. Under you.",
+      "decision": "Read the memo: Block its zone, or interrupt it if it is winding up.",
+      "weakness": "Announced a whole Boss turn ahead.",
+      "example": null,
+      "ruling": "Boss rules revision 3 only (docs/bosses-v3.md).",
+      "artMode": "scene",
+      "artCastIds": [],
+      "artBrief": "The upright filing cabinet shoots its middle drawer out like a piston, index cards and an ink cloud bursting from the drawer.",
+      "artFile": null,
+      "artStatus": "placeholder",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "onHit",
+          "action": "conditional",
+          "target": "self",
+          "then": [
+            {
+              "action": "applyStatus",
+              "target": "opponent",
+              "amount": 1,
+              "status": "Ink Blot"
+            }
+          ]
+        }
+      ],
+      "bossRevision": 3,
+      "reviewStatus": "Authored for Bosses V3 (docs/bosses-v3.md §16.1); tuning by the V3 sim",
+      "mechanicsReviewPending": false,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 3 only: dealt from an encounter's signature Arsenal, never by the original Boss Blitz."
+      ]
+    },
+    {
+      "id": "PF-BBZ-A020",
+      "sourceCatalogId": "DDB-BAT-BBZ-020",
+      "sourceCategory": "Boss Attack",
+      "name": "Cross-Reference Kick",
+      "type": "Boss Attack",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Turn / scheduled Attack",
+      "power": 3,
+      "zone": "Low",
+      "rules": "If no Defense card is played against this strike, it gets +1 Power.",
+      "triggerLabel": "BOSS STRIKE",
+      "limitLabel": "SIGNATURE ARSENAL",
+      "rail": [
+        {
+          "label": "Power",
+          "value": 3,
+          "role": "power"
+        },
+        {
+          "label": "Zone",
+          "value": "Low",
+          "role": "zone"
+        }
+      ],
+      "tags": [
+        "Boss Arsenal",
+        "Signature",
+        "Low"
+      ],
+      "archetypes": [
+        "Signature Attack"
+      ],
+      "flavor": "See also: the floor.",
+      "decision": "Read the memo: Block its zone, or interrupt it if it is winding up.",
+      "weakness": "Announced a whole Boss turn ahead.",
+      "example": null,
+      "ruling": "Boss rules revision 3 only (docs/bosses-v3.md).",
+      "artMode": "scene",
+      "artCastIds": [],
+      "artBrief": "The Archive pivots on one caster and kicks out its bottom drawer at ankle height, tabbed dividers fanning like a sweeping leg.",
+      "artFile": null,
+      "artStatus": "placeholder",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "onDefenseDeclared",
+          "action": "conditional",
+          "target": "self",
+          "conditions": [
+            {
+              "kind": "defenderPlayedDefense",
+              "operator": "==",
+              "value": false
+            }
+          ],
+          "then": [
+            {
+              "action": "modifyAttackPower",
+              "target": "source",
+              "amount": 1,
+              "options": {
+                "strike": "first",
+                "nativeEffect": "combat.modifyAttackPower"
+              }
+            }
+          ]
+        }
+      ],
+      "bossRevision": 3,
+      "reviewStatus": "Authored for Bosses V3 (docs/bosses-v3.md §16.1); tuning by the V3 sim",
+      "mechanicsReviewPending": false,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 3 only: dealt from an encounter's signature Arsenal, never by the original Boss Blitz."
+      ]
+    },
+    {
+      "id": "PF-BBZ-A021",
+      "sourceCatalogId": "DDB-BAT-BBZ-021",
+      "sourceCategory": "Boss Attack",
+      "name": "Final Index",
+      "type": "Boss Attack",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Turn / scheduled Attack",
+      "power": 5,
+      "zone": "High",
+      "rules": "On Hit: give the target 2 Paper Cut.",
+      "triggerLabel": "BOSS STRIKE",
+      "limitLabel": "SIGNATURE ARSENAL",
+      "rail": [
+        {
+          "label": "Power",
+          "value": 5,
+          "role": "power"
+        },
+        {
+          "label": "Zone",
+          "value": "High",
+          "role": "zone"
+        }
+      ],
+      "tags": [
+        "Boss Arsenal",
+        "Signature",
+        "High"
+      ],
+      "archetypes": [
+        "Signature Attack"
+      ],
+      "flavor": "Every lesson it ever kept, alphabetised and thrown at once.",
+      "decision": "Read the memo: Block its zone, or interrupt it if it is winding up.",
+      "weakness": "Announced a whole Boss turn ahead.",
+      "example": null,
+      "ruling": "Boss rules revision 3 only (docs/bosses-v3.md).",
+      "artMode": "scene",
+      "artCastIds": [],
+      "artBrief": "All drawers open at once and a storm of index cards spirals upward into a single pointed wave crashing down from above; the cabinet's silhouette dark at the centre.",
+      "artFile": null,
+      "artStatus": "placeholder",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "onHit",
+          "action": "conditional",
+          "target": "self",
+          "then": [
+            {
+              "action": "applyStatus",
+              "target": "opponent",
+              "amount": 2,
+              "status": "Paper Cut"
+            }
+          ]
+        }
+      ],
+      "bossRevision": 3,
+      "reviewStatus": "Authored for Bosses V3 (docs/bosses-v3.md §16.1); tuning by the V3 sim",
+      "mechanicsReviewPending": false,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 3 only: dealt from an encounter's signature Arsenal, never by the original Boss Blitz."
+      ]
+    },
+    {
+      "id": "PF-BBZ-A022",
+      "sourceCatalogId": "DDB-BAT-BBZ-022",
+      "sourceCategory": "Boss Attack",
+      "name": "Quarterly Haymaker",
+      "type": "Boss Attack",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Turn / scheduled Attack",
+      "power": 4,
+      "zone": "High",
+      "rules": "If no Defense card is played against this strike, it gets +1 Power.",
+      "triggerLabel": "BOSS STRIKE",
+      "limitLabel": "SIGNATURE ARSENAL",
+      "rail": [
+        {
+          "label": "Power",
+          "value": 4,
+          "role": "power"
+        },
+        {
+          "label": "Zone",
+          "value": "High",
+          "role": "zone"
+        }
+      ],
+      "tags": [
+        "Boss Arsenal",
+        "Signature",
+        "High"
+      ],
+      "archetypes": [
+        "Signature Attack"
+      ],
+      "flavor": "Results are down. So are you.",
+      "decision": "Read the memo: Block its zone, or interrupt it if it is winding up.",
+      "weakness": "Announced a whole Boss turn ahead.",
+      "example": null,
+      "ruling": "Boss rules revision 3 only (docs/bosses-v3.md).",
+      "artMode": "scene",
+      "artCastIds": [],
+      "artBrief": "A faceless figure in a sharp ink-blue suit (no fighter likeness, since any fighter can be the Manager) swings a rolled-up quarterly report like a club; a falling bar chart drawn in the background (bars only).",
+      "artFile": null,
+      "artStatus": "placeholder",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "onDefenseDeclared",
+          "action": "conditional",
+          "target": "self",
+          "conditions": [
+            {
+              "kind": "defenderPlayedDefense",
+              "operator": "==",
+              "value": false
+            }
+          ],
+          "then": [
+            {
+              "action": "modifyAttackPower",
+              "target": "source",
+              "amount": 1,
+              "options": {
+                "strike": "first",
+                "nativeEffect": "combat.modifyAttackPower"
+              }
+            }
+          ]
+        }
+      ],
+      "bossRevision": 3,
+      "reviewStatus": "Authored for Bosses V3 (docs/bosses-v3.md §16.1); tuning by the V3 sim",
+      "mechanicsReviewPending": false,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 3 only: dealt from an encounter's signature Arsenal, never by the original Boss Blitz."
+      ]
+    },
+    {
+      "id": "PF-BBZ-A023",
+      "sourceCatalogId": "DDB-BAT-BBZ-023",
+      "sourceCategory": "Boss Attack",
+      "name": "Downsizing Sweep",
+      "type": "Boss Attack",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Turn / scheduled Attack",
+      "power": 3,
+      "zone": "Low",
+      "rules": "On Hit: give the target 1 Crumpled.",
+      "triggerLabel": "BOSS STRIKE",
+      "limitLabel": "SIGNATURE ARSENAL",
+      "rail": [
+        {
+          "label": "Power",
+          "value": 3,
+          "role": "power"
+        },
+        {
+          "label": "Zone",
+          "value": "Low",
+          "role": "zone"
+        }
+      ],
+      "tags": [
+        "Boss Arsenal",
+        "Signature",
+        "Low"
+      ],
+      "archetypes": [
+        "Signature Attack"
+      ],
+      "flavor": "Your position has been made smaller.",
+      "decision": "Read the memo: Block its zone, or interrupt it if it is winding up.",
+      "weakness": "Announced a whole Boss turn ahead.",
+      "example": null,
+      "ruling": "Boss rules revision 3 only (docs/bosses-v3.md).",
+      "artMode": "scene",
+      "artCastIds": [],
+      "artBrief": "The suited figure drops into a low spinning sweep, a pink-slip-shaped paper (blank) whipping off the heel.",
+      "artFile": null,
+      "artStatus": "placeholder",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "onHit",
+          "action": "conditional",
+          "target": "self",
+          "then": [
+            {
+              "action": "applyStatus",
+              "target": "opponent",
+              "amount": 1,
+              "status": "Crumpled"
+            }
+          ]
+        }
+      ],
+      "bossRevision": 3,
+      "reviewStatus": "Authored for Bosses V3 (docs/bosses-v3.md §16.1); tuning by the V3 sim",
+      "mechanicsReviewPending": false,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 3 only: dealt from an encounter's signature Arsenal, never by the original Boss Blitz."
+      ]
+    },
+    {
+      "id": "PF-BBZ-A024",
+      "sourceCatalogId": "DDB-BAT-BBZ-024",
+      "sourceCategory": "Boss Attack",
+      "name": "All-Hands Slam",
+      "type": "Boss Attack",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Turn / scheduled Attack",
+      "power": 5,
+      "zone": "Mid",
+      "rules": "If this strike is Blocked, the next Boss Attack before Honor gets −1 Power on its first strike.",
+      "triggerLabel": "BOSS STRIKE",
+      "limitLabel": "SIGNATURE ARSENAL",
+      "rail": [
+        {
+          "label": "Power",
+          "value": 5,
+          "role": "power"
+        },
+        {
+          "label": "Zone",
+          "value": "Mid",
+          "role": "zone"
+        }
+      ],
+      "tags": [
+        "Boss Arsenal",
+        "Signature",
+        "Mid"
+      ],
+      "archetypes": [
+        "Signature Attack"
+      ],
+      "flavor": "Attendance is mandatory. So is impact.",
+      "decision": "Read the memo: Block its zone, or interrupt it if it is winding up.",
+      "weakness": "Announced a whole Boss turn ahead.",
+      "example": null,
+      "ruling": "Boss rules revision 3 only (docs/bosses-v3.md).",
+      "artMode": "scene",
+      "artCastIds": [],
+      "artBrief": "The suited figure brings both fists down on a conference table that splits in two, a shockwave of meeting agendas and paper cups flying outward.",
+      "artFile": null,
+      "artStatus": "placeholder",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "afterResolve",
+          "action": "conditional",
+          "target": "self",
+          "conditions": [
+            {
+              "kind": "attackBlocked",
+              "operator": "==",
+              "value": true
+            }
+          ],
+          "then": [
+            {
+              "action": "conditional",
+              "target": "self",
+              "options": {
+                "procedure": "armNextBossAttackPower",
+                "automatic": true,
+                "descriptiveOnly": true,
+                "stacking": "replaceSameCatalogMarker",
+                "amount": -1,
+                "strike": "first",
+                "consume": "nextBossAttackDeclaration",
+                "expires": "nextHonor"
+              }
+            }
+          ]
+        }
+      ],
+      "bossRevision": 3,
+      "reviewStatus": "Authored for Bosses V3 (docs/bosses-v3.md §16.1); tuning by the V3 sim",
+      "mechanicsReviewPending": false,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 3 only: dealt from an encounter's signature Arsenal, never by the original Boss Blitz."
+      ]
+    },
+    {
+      "id": "PF-BBZ-P001",
+      "sourceCatalogId": "DDB-BPR-BBZ-001",
+      "sourceCategory": "Boss Profile",
+      "name": "The Regional Manager",
+      "type": "Boss Profile",
+      "cost": null,
+      "focus": null,
+      "timing": "Boss Setup",
+      "bossStats": {
+        "atk": 3,
+        "def": 3,
+        "speed": 2,
+        "stageFit": [
+          "Final Boss"
+        ]
+      },
+      "bossRevision": 3,
+      "rules": "Stage Fit: Quarterly Review. Composure 4. Runs a five-part agenda: Performance Review, then four items drawn by the week. Your score is the damage you deal.",
+      "triggerLabel": "WEEKLY AGENDA",
+      "limitLabel": "QUARTERLY REVIEW ONLY",
+      "rail": [
+        {
+          "label": "ATK / DEF",
+          "value": "3 / 3",
+          "role": "power"
+        },
+        {
+          "label": "Speed",
+          "value": 2,
+          "role": "utility"
+        }
+      ],
+      "fullRail": [
+        {
+          "label": "ATK",
+          "value": 3,
+          "role": "power"
+        },
+        {
+          "label": "DEF",
+          "value": 3,
+          "role": "power"
+        },
+        {
+          "label": "Speed",
+          "value": 2,
+          "role": "utility"
+        }
+      ],
+      "tags": [
+        "Boss Profile",
+        "Quarterly Review"
+      ],
+      "archetypes": [
+        "Raid"
+      ],
+      "flavor": "The Regional Manager does not lose reviews. They merely conclude them.",
+      "decision": "Answer the agenda's questions to Fluster the Manager and buy damage.",
+      "weakness": "Every agenda item is posted a turn ahead.",
+      "ruling": "Boss rules revision 3 only. The mat shows this week's fighter as the Manager.",
+      "example": null,
+      "artMode": "boss-profile",
+      "artCastIds": [],
+      "artBrief": "No art: the mat shows this week's fighter.",
+      "artFile": null,
+      "artStatus": "placeholder",
+      "parentReviewPending": false,
+      "effectProgram": [
+        {
+          "trigger": "passive",
+          "action": "conditional",
+          "target": "self",
+          "options": {
+            "procedure": "bossV3Encounter",
+            "automatic": true,
+            "descriptiveOnly": true
+          }
+        }
+      ],
+      "reviewStatus": "Authored for Bosses V3 (docs/bosses-v3.md §5)",
+      "mechanicsReviewPending": false,
+      "detailsPending": false,
+      "runtimeImplemented": false,
+      "runtimeNotes": [
+        "Boss rules revision 3 only: the Quarterly Review's raid Boss."
+      ]
     }
   ]
 }
