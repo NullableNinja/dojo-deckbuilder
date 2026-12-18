@@ -406,12 +406,13 @@
         },
         "weeklyBoss": {
           "type": "object",
-          "description": "The Quarterly Review's weekly damage milestones (engine/economy/collection.mjs applyWeeklyBoss).",
+          "description": "The Quarterly Review's weekly damage milestones (engine/economy/wallet.mjs applyWeeklyBoss, weeklyMilestones).",
           "required": ["summary", "milestones"],
           "additionalProperties": false,
           "properties": {
             "summary": { "type": "string" },
-            "milestones": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["damage"], "additionalProperties": false, "properties": { "damage": { "type": "integer", "minimum": 1 }, "merit": { "type": "integer", "minimum": 0 }, "booster-ticket": { "type": "integer", "minimum": 0 }, "ticket-stub": { "type": "integer", "minimum": 0 } } } }
+            "milestones": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["damage"], "additionalProperties": false, "properties": { "damage": { "type": "integer", "minimum": 1 }, "merit": { "type": "integer", "minimum": 0 }, "booster-ticket": { "type": "integer", "minimum": 0 }, "ticket-stub": { "type": "integer", "minimum": 0 } } } },
+            "milestonesByBossRevision": { "type": "object", "description": "A Boss rules revision's own table, keyed by the revision number: its raid deals different damage.", "additionalProperties": false, "properties": { "3": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["damage"], "additionalProperties": false, "properties": { "damage": { "type": "integer", "minimum": 1 }, "merit": { "type": "integer", "minimum": 0 }, "booster-ticket": { "type": "integer", "minimum": 0 }, "ticket-stub": { "type": "integer", "minimum": 0 } } } } } }
           }
         },
         "ideas": {
