@@ -39,7 +39,7 @@ assumptions; they are listed in the script's `WAYS` with a source for each. The 
   A level-up on watched Auto then takes under 50 minutes through Level 5, and 93 to 105 minutes (one evening) at every
   level after that. Hand play stays about 1.3 times faster.
 
-  The curve cap shortens the typical path to Level 30 from about 101 hours to about 52. That is the owner's call (see
+  The curve cap shortens the typical path to Level 30 from about 95 hours to about 48. That is the owner's call (see
   "Questions for the owner"). B's Auto changes can ship without it: the "B without the curve cap" column shows what
   that gives.
 
@@ -51,8 +51,9 @@ assumptions; they are listed in the script's `WAYS` with a source for each. The 
 |---|---|---|---|---|---|---|
 | Merit toward the level | 150 | 750 | 1,550 | 4,100 | 6,100 | 6,500 each |
 
-The typical 45-minute-a-day player (`scripts/measure/progression-measure.mjs`, time away on) reaches Level 5 in 2.4
-hours of play, Level 10 in 9.3, Level 20 in 39.8 and Level 30 in 101.
+The typical 45-minute-a-day player (`scripts/measure/progression-measure.mjs`, time away on) reaches Level 5 in 2.0
+hours of play, Level 10 in 8.0, Level 20 in 37.4 and Level 30 in 95 (main after PR #62, whose Story ×1.9 effort
+bonus made Story by hand faster; before it, 2.4 / 9.3 / 39.8 / 101).
 
 ### Every Auto cut, and its size
 
@@ -63,8 +64,8 @@ hours of play, Level 10 in 9.3, Level 20 in 39.8 and Level 30 in 101.
 | Ladder auto-battle table | `earnRules.tables` `auto-battle` | Pays 60% of a bout's Merit, with no bonuses, no Ladder effort ×1.5, no tickets and no card stamps. A Certified win pays 60, of which 6 counts toward the level. |
 | Auto on the mat | `earnRules.autoPlay` | A bout played wholly by Auto pays 75% (the rate scales in a straight line with turns played by hand). Tickets and stubs need at least half the turns played by hand. |
 | The hand-off cap | `clearance.handOffFullCreditShare` 0.5 | If a bout finishes unwatched before half its turns were played by hand, those hand turns also count and charge as unwatched. |
-| Effort bonus | `payroll.mjs`, `eventMeritMultipliers` | The Ladder's ×1.5 effort and the day's bonuses (first win, belt promotions) are dropped on the auto-battle table. PR #62 (`owner/decisions-batch-1`, not merged) adds `autoPlay.unwatchedEffortShare` 0: an unwatched Auto turn earns none of its share of the effort bonus anywhere. |
-| Rivalry half credit | PR #62 only (`content/scoring.json` `knockout-filed` `autoWeight` 0.5) | A K.O. from a match mostly played by Auto files as half a K.O. It is cosmetic: Rivalry pays no currency. |
+| Effort bonus | `payroll.mjs`, `eventMeritMultipliers` | The Ladder's ×1.5 effort and the day's bonuses (first win, belt promotions) are dropped on the auto-battle table. Since PR #62 (decision 436), `autoPlay.unwatchedEffortShare` is 0: an unwatched Auto turn earns none of its share of the effort bonus anywhere, and Story's bouts carry an effort bonus of ×1.9. |
+| Rivalry half credit | PR #62 (`content/scoring.json` `knockout-filed` `autoWeight` 0.5) | A K.O. from a match mostly played by Auto files as half a K.O. It is cosmetic: Rivalry pays no currency. |
 | Job Board | `engine/economy/wallet.mjs` | The contract fee is scaled by the same Auto rate (75% to 100%), and its counted share uses the toward-the-level weights. The fee is **not** charged to the Timesheet. The bonus-clause stub pays only when played by hand. |
 | Hiring Round | `earnRules.ideas` `hiring-round` | 85 Merit a hire. The first 3 runs a day pay in full, later runs at 50%. This is not an Auto cut; it applies to everyone. |
 | Grudge matches | `ladder-auto-battle.ts` | Unpaid and unskippable, by design (the owner keeps this). |
@@ -80,8 +81,8 @@ Merit paid, in one fresh-day session at Level 10.
 | Ladder, by hand | 7 min | 34 min | 67 min (2) | 2.7 h (3) | 4.0 h (5) | 1,330 / 1,330 |
 | **Ladder, Auto watched** (reel at 1x) | 68 min (2) | 10.0 h (11) | **20.1 h (21)** | 54.9 h (55) | 87.9 h (88) | **75 / 750** |
 | Ladder, Auto unwatched (auto-continue) | 2.0 h (3) | 10.0 h (11) | 20.0 h (21) | 55.0 h (55) | 88.0 h (88) | 75 / 750 |
-| Story, by hand | 11 min | 74 min (2) | 3.0 h (4) | 8.1 h (10) | 11.6 h (14) | 420 / 420 |
-| Story, Auto watched (Ringside 2x) | 48 min | 3.8 h (4) | 8.7 h (9) | 23.7 h (24) | 36.6 h (37) | 185 / 608 |
+| Story, by hand | 11 min | 53 min | 116 min (3) | 4.7 h (6) | 6.1 h (7) | 708 / 708 |
+| Story, Auto watched (Ringside 2x) | 24 min | 2.1 h (3) | 4.6 h (5) | 13.2 h (14) | 20.1 h (21) | 337 / 1,124 |
 | Story, Quick-file (unwatched) | 13 min | 62 min (2) | 2.2 h (3) | 5.9 h (6) | 9.4 h (10) | 729 / 6,923 |
 | Quick Duel, by hand | 9 min | 72 min (2) | 2.7 h (3) | 7.0 h (8) | 9.9 h (11) | 530 / 530 |
 | Quick Duel, Auto watched at 2x | 36 min | 2.9 h (3) | 6.7 h (7) | 18.0 h (19) | 28.0 h (29) | 254 / 833 |
@@ -93,8 +94,8 @@ What this shows:
    Ladder by hand. The 750-a-day Timesheet caps it, and watching the reel isn't exempt.
 2. **The Ladder by hand is the fastest way to level** (1,330 an hour, 2.5 times Quick Duel). It sets the bar
    any Auto target is measured against.
-3. **Story's Quick-file already levels faster than Story by hand** (729 against 420 a session). Story is exempt
-   from the Timesheet, and a skipped bout takes seconds. What bounds it is that Story is finite: about 320 bouts, and
+3. **Story's Quick-file levels about as fast as Story by hand** (729 against 708 a session; before PR #62's Story
+   effort bonus it was 729 against 420). Story is exempt from the Timesheet, and a skipped bout takes seconds. What bounds it is that Story is finite: about 320 bouts, and
    a replay pays half once and then nothing. None of the proposals change this. It is flagged for the Story lane.
 4. **Past Level 10, a level-up takes more than one session even by hand.** So "one session per level on Auto" at
    Level 20 or 30 requires cheaper late levels, not just better Auto.
@@ -156,7 +157,7 @@ The proposals share two rules:
 | Unwatched Auto runs on the clock | no (finishes at once) | yes | **yes** | yes | yes |
 | Most Merit any level costs | 6,100 (6,500 past 30) | unchanged | **1,800** | unchanged | 1,200 |
 | Level 30 at | 80,400 | 80,400 | **41,750** | 80,400 | 30,000 |
-| Typical player to Level 5 / 10 / 20 / 30 (hours) | 2.4 / 9.3 / 39.8 / 101 | 2.4 / 9.3 / 40.1 / 101 | **2.4 / 8.9 / 30.2 / 52** | 2.4 / 8.9 / 38.4 / 97 | 2.4 / 8.1 / 22.7 / 36 |
+| Typical player to Level 5 / 10 / 20 / 30 (hours) | 2.0 / 8.0 / 37.4 / 95 | 2.0 / 8.0 / 37.6 / 96 | **2.0 / 7.6 / 27.8 / 48** | 2.0 / 7.6 / 36.0 / 92 | 1.9 / 7.6 / 20.9 / 34 |
 
 The mat's unwatched weight drops in every proposal, but that row still levels faster than today. The bout now runs on
 the clock, and the daily room is four times larger, so Merit per day rises while the share counted per Merit falls.
@@ -181,8 +182,8 @@ their turns to Auto, and only on the mat.
 | Ladder, by hand | 7 min | 34 min | 67 min | 80 min | 74 min | 1,330 / 1,330 |
 | **Ladder, Auto watched** | **10 min** | **46 min** | **93 min** | **105 min** | **103 min** | **1,031 / 1,031** |
 | Ladder, Auto unwatched | 18 min | 98 min | 3.4 h | 4.0 h | 4.0 h | 449 / 1,346 |
-| Story, by hand | 11 min | 74 min | 3.0 h | 3.5 h | 3.0 h | 420 / 420 |
-| Story, Auto watched (2x) | 24 min | 2.1 h | 4.8 h | 6.0 h | 5.0 h | 324 / 648 |
+| Story, by hand | 11 min | 53 min | 116 min | 116 min | 105 min | 708 / 708 |
+| Story, Auto watched (2x) | 12 min | 72 min | 2.7 h | 3.3 h | 2.6 h | 600 / 1,196 |
 | Story, Quick-file | 13 min | 62 min | 2.2 h | 2.6 h | 2.6 h | 729 / 7,384 |
 | Quick Duel, by hand | 9 min | 72 min | 2.7 h | 3.1 h | 2.5 h | 530 / 530 |
 | Quick Duel, Auto watched at 2x | 18 min | 99 min | 3.7 h | 4.6 h | 3.8 h | 444 / 888 |
@@ -263,16 +264,16 @@ the minute: 15 Merit, all toward your level") so the smaller per-bout number doe
   mat weights by speed still hold, because they are relative, but `allAutoMeritShare` should be re-derived.
 - **Mixed play and the daily modes** (the Daily Bout, Job Board contracts, the Quarterly Review) aren't in the
   per-level-up tables, which play one way at a time. The typical-player row covers them.
-- **PR #62 is not on main.** Its Story ×1.9 effort raises Story by hand and Story watched, its
-  `unwatchedEffortShare` 0 lowers unwatched Story and mat rows a little, and its Rivalry change moves no currency.
-  None of them change the Ladder rows, which drive the recommendation.
+- **PR #62 merged while this study was open.** Every table here is re-measured on main after it. Its Story ×1.9
+  effort moved the Story rows and the typical player's hours (Level 30 from 101 h to 95 h). The Ladder and Quick Duel
+  rows, which drive the recommendation, did not move.
 - **On-the-clock filing for unwatched Auto is a design**, not something the game does today. The numbers model a
   background bout that takes its reel's length.
 
 ## Questions for the owner
 
-1. **The curve cap.** Target B makes no level cost more than 1,800 Merit, which brings Level 30 from about 101 hours
-   of typical play to about 52. It is the only way a level-up at Level 20+ fits in an evening, by hand or on Auto.
+1. **The curve cap.** Target B makes no level cost more than 1,800 Merit, which brings Level 30 from about 95 hours
+   of typical play to about 48. It is the only way a level-up at Level 20+ fits in an evening, by hand or on Auto.
    Without the cap, B's Auto changes still end "days" on Auto: 93 minutes at Level 10, but 3.8 hours at Level 20 and
    6.2 at 30. Conservative default if unanswered: ship B's Auto changes now and hold the cap.
 2. **What a "session" is.** These tables use 60 minutes. At 30-minute sessions, B's watched Ladder level-up at Level
