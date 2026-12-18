@@ -22,7 +22,7 @@ function buzz(still: boolean, pattern: number | number[] = 8) {
 // ---------- Hand ----------
 
 /** Measures an element's width and keeps it current. */
-export function useWidth<T extends HTMLElement>() {
+function useWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   const [width, setWidth] = useState(360);
   useLayoutEffect(() => {
@@ -37,9 +37,9 @@ export function useWidth<T extends HTMLElement>() {
   return [ref, width] as const;
 }
 
-export const SWIPE_PLAY = 72;
-export const LONG_PRESS_MS = 480;
-export const SWIPE_BROWSE = 44;
+const SWIPE_PLAY = 72;
+const LONG_PRESS_MS = 480;
+const SWIPE_BROWSE = 44;
 
 export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspect, onList, auto }: { hand: PhoneHand; onList: () => void; why: HandWhy; still: boolean; deck: number; discard: number; riffle?: ReactNode; onInspect: (card: MatCard) => void; auto: { pickId: string | null } | null }) {
   const { cards, hint, preview, play } = hand;
@@ -124,7 +124,7 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
  * The card you picked, stood up and enlarged above the fan so it can be read (the Design Lab's hand treatment).
  * Swipe it up to play it, sideways to flip to the next card, tap it to read every word in the inspector.
  */
-export function StandingCard({ card, playable, why, action, preview, answering, still, position, total, onPlay, onBrowse, onInspect, onClose }: { card: EngineCard; playable: boolean; why: WhyReason; action?: string; preview: PreviewLine | null; answering: boolean; still: boolean; position: number; total: number; onPlay: () => void; onBrowse: (step: 1 | -1) => void; onInspect: () => void; onClose: () => void }) {
+function StandingCard({ card, playable, why, action, preview, answering, still, position, total, onPlay, onBrowse, onInspect, onClose }: { card: EngineCard; playable: boolean; why: WhyReason; action?: string; preview: PreviewLine | null; answering: boolean; still: boolean; position: number; total: number; onPlay: () => void; onBrowse: (step: 1 | -1) => void; onInspect: () => void; onClose: () => void }) {
   const [drag, setDrag] = useState({ x: 0, y: 0 });
   const [leaving, setLeaving] = useState(false);
   const start = useRef<{ id: number; x: number; y: number } | null>(null);

@@ -1,3 +1,5 @@
+// The animation when a mode is unsealed: the envelope drops, shakes and tears open under its stamp, then the mode's
+// tile flies to the tab it now lives on. Reduced motion starts at the buttons.
 import { useEffect, useRef, useState } from "react";
 import { cardMotionDisabled } from "../cards/card-motion";
 import { fighterPortraitUrl } from "../mat/fighter-art";

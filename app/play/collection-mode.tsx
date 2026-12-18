@@ -1,3 +1,5 @@
+// The line on Play and Learn that says which collection a match uses: My Collection (eligible matches pay) or Open
+// Dojo (every card on loan), with a link to change it in Settings.
 import { collectionActive } from "../career/career";
 import { useCareer } from "../career/use-career";
 import { serializeRoute } from "../shell/routing";

@@ -13,13 +13,13 @@ import { RefinedMark, refinedCardWords } from "../cards/refined-mark";
 import { hasDigitalFace, liftedWhy, playStateOf, useBadgedFace, useHandCardSpeech } from "./phone-hand-card";
 import { type HandWhy, type WhyReason } from "./why-chip.ts";
 
-export function beginCardDrag(event: DragEvent<HTMLElement>, card: EngineCard, allowed: boolean) {
+function beginCardDrag(event: DragEvent<HTMLElement>, card: EngineCard, allowed: boolean) {
   if (!allowed || !card.instanceId) { event.preventDefault(); return; }
   event.dataTransfer.effectAllowed = "move";
   event.dataTransfer.setData("application/x-dojo-card", card.instanceId);
 }
 
-export type HandFanProps = {
+type HandFanProps = {
   cards: EngineCard[];
   raised: boolean;
   idle: boolean;
@@ -74,7 +74,7 @@ export function HandFan({ cards, raised, idle, answering, heading, selectedId, e
 }
 
 /** `auto`: Auto holds the hand; pressing a card reads it, and the selected card is the one Auto is about to play. */
-export function HandCard({ card, offset, total, selected, playable, why, answer, hint, preview, auto = false, onPress, onInspect }: { card: MatCard; offset: number; total: number; selected: boolean; playable: boolean; why: WhyReason; answer: boolean; hint?: string; preview: PreviewLine | null; auto?: boolean; onPress: () => void; onInspect: () => void }) {
+function HandCard({ card, offset, total, selected, playable, why, answer, hint, preview, auto = false, onPress, onInspect }: { card: MatCard; offset: number; total: number; selected: boolean; playable: boolean; why: WhyReason; answer: boolean; hint?: string; preview: PreviewLine | null; auto?: boolean; onPress: () => void; onInspect: () => void }) {
   const kindLabel = String(card.details?.Type ?? card.subtype ?? card.cardType);
   const zone = card.zone && card.zone !== "—" ? card.zone : null;
   const focus = card.focusValue ?? card.details?.["Focus Value"];

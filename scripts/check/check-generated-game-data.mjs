@@ -1,3 +1,5 @@
+// npm run game:check: fails when app/data has drifted from the canonical content/ JSON, or when the generated data
+// breaks its own invariants.
 import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { catalogWithFighters } from "../../engine/content/fighter-import.mjs";

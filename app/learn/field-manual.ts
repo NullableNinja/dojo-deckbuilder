@@ -177,7 +177,7 @@ export const tabEntries = (tab: ManualTab) => MANUAL_ENTRIES.filter((entry) => e
 export const draftEntries = () => MANUAL_ENTRIES.filter((entry) => entry.draft);
 
 /** One of the four jobs the modes do (docs/cleanup/story-ladder-overlap.md §4): its label, its line, its modes' entries. */
-export type ModeJob = { id: string; label: string; line: string; entries: ManualEntry[] };
+type ModeJob = { id: string; label: string; line: string; entries: ManualEntry[] };
 export const MODE_JOBS: readonly ModeJob[] = (manualJson.modes.jobs as { id: string; label: string; line: string; modes: string[] }[]).map((job) => ({
   id: job.id, label: job.label, line: job.line,
   entries: job.modes.map((id) => {

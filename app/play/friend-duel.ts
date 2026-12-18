@@ -16,10 +16,10 @@ export const POSTCARD_PREFIX = "PFP1";
 export const FRIEND_TABLE = { tempo: true, locations: true, balancedMarket: true, houseRules: [] as string[], cardPool: null };
 
 /** The friendly table, with the Escalate to HR house rule (engine/table-rules/stakes.mjs) when the friends chose it. */
-export const ESCALATE_HOUSE_RULE = "escalate";
-export const friendTable = (escalate = false) => ({ ...FRIEND_TABLE, houseRules: escalate ? [ESCALATE_HOUSE_RULE] : [] });
+const ESCALATE_HOUSE_RULE = "escalate";
+const friendTable = (escalate = false) => ({ ...FRIEND_TABLE, houseRules: escalate ? [ESCALATE_HOUSE_RULE] : [] });
 /** The friendly table under a house memo (app/play/office-memos): the memo's switches and house rules over the friendly ones. */
-export const memoFriendTable = (memo: HouseMemo) => tableWithMemo(FRIEND_TABLE, memo) as typeof FRIEND_TABLE;
+const memoFriendTable = (memo: HouseMemo) => tableWithMemo(FRIEND_TABLE, memo) as typeof FRIEND_TABLE;
 
 /** "auto": the Department answers my defense windows while I am away (best block). "ask": send me a postcard. */
 export type Orders = "auto" | "ask";
