@@ -73,14 +73,17 @@
   .qr-boss img { height: clamp(112px, 38vw, 185px); }
   .qr-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
 }
-@media (min-width: 640px) and (max-width: 860px) and (orientation: landscape) and (max-height: 500px) {
-  .qr-panel { grid-template-areas: "heading portrait" "manager portrait" "equipment portrait" "body portrait"; row-gap: 8px; padding-block: 11px; }
+/* Phones held sideways (W2-01): the fighter, the rules and Start take the right column in place of the Manager's
+   portrait (decorative; the name, HP and equipment stay on the left), so Start is on the first screen (it was ~130px
+   below the thumb bar at 844x390). */
+@media (min-width: 640px) and (max-width: 1099px) and (orientation: landscape) and (max-height: 500px) {
+  .qr-panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "heading body" "manager body" "equipment body" ". body"; align-items: start; row-gap: 8px; padding-block: 11px; }
+  .qr-boss { display: none; }
   .qr-header .eyebrow { margin-bottom: 3px; }
   .qr-header h1 { font-size: clamp(27px, 4.2vw, 35px); }
   .qr-manager h2 { font-size: clamp(24px, 3.5vw, 30px); }
   .qr-attempts { margin-top: 6px; }
-  .qr-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
-  .qr-actions .qr-rules { grid-column: 1 / -1; }
+  .qr-actions { gap: 8px; }
 }
 
 /* The corner's call inside the bout reel (a coached Quarterly Review): three game plans as paper cards; the plan in
