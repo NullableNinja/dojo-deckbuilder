@@ -133,7 +133,7 @@ export function MemoBuilder({ open, onClose, tables = { quickDuel: true, friends
   };
   const useForFriends = () => { setFriendMemo(draft); onClose(); navigate({ page: "duel" }); };
 
-  return <FileSheet open={open} onClose={onClose} eyebrow="Office Memos" title="Write a house memo" className="memo-builder-sheet"
+  return <FileSheet open={open} onClose={onClose} eyebrow="House rules" title="Write your house rules" className="memo-builder-sheet"
     foot={<>
       {tables.quickDuel && <button type="button" className="button primary" onClick={useForQuickDuel}>Use for a Quick Duel</button>}
       {tables.friends && <button type="button" className="button" onClick={useForFriends}>Use for Fight a Friend</button>}

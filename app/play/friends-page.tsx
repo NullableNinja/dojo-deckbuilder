@@ -4,7 +4,8 @@
 import { matchEdition } from "../result/match-edition";
 import { friendMemo, setFriendMemo, type HouseMemo } from "./office-memos/memo-store";
 import { MemoCard } from "./office-memos/memo-card";
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { lazyWithRetry } from "../shell/lazy-with-retry";
 import cardsJson from "../data/cards.json";
 import { artistUrl, fighterIllustrationUrl } from "../cards/card-art";
 import { cleanName, decodeInvite, decodePostcardOutcome, encodeInvite, inviteRetired, friendSetup, newDuelId, INVITE_PREFIX, POSTCARD_PREFIX, type FriendMeta, type Invite, type Orders } from "./friend-duel.ts";
@@ -18,6 +19,7 @@ import { navigate, readPastedCode, serializeRoute } from "../shell/routing";
 import { readUserPreferences } from "../platform/user-preferences";
 import gameDefinition from "../data/game-definition.json";
 import "./friends.css";
+const MemoBuilder = lazyWithRetry(() => import("./office-memos/memo-builder"));
 import "../ui/paste-field.css";
 import { HeroIntro } from "../home/hero-intro";
 import { useMediaQuery } from "../ui/use-media-query";
@@ -174,12 +176,19 @@ function PostcardDuels({ duels, retired }: { duels: ReturnType<typeof useDuelEnt
   </section>;
 }
 
-/** The house memo the next friendly plays under (app/play/office-memos), shown above the desk with a way back to the standard table. */
+/**
+ * House rules (Office Memos, app/play/office-memos): written here, where they play. The memo the next friendly plays
+ * under is shown above the desk with a way back to the standard table; the builder can also send one to Quick Duel.
+ */
 function MemoDesk() {
   const [memo, setMemo] = useState<HouseMemo | null>(() => friendMemo());
+  const [writing, setWriting] = useState(false);
   const clearMemo = () => { setFriendMemo(null); setMemo(null); };
+  const closeBuilder = () => { setWriting(false); setMemo(friendMemo()); };
   return <>
-    {memo && <MemoCard memo={memo} eyebrow="House memo for your friendlies" className="friend-memo" action={<button type="button" className="button ghost" onClick={clearMemo}>Use the standard table</button>} />}
+    {memo ? <MemoCard memo={memo} eyebrow="House rules for your friendlies" className="friend-memo" action={<><button type="button" className="button ghost" aria-haspopup="dialog" onClick={() => setWriting(true)}>Change house rules</button><button type="button" className="button ghost" onClick={clearMemo}>Use the standard table</button></>} />
+      : <button type="button" className="button ghost friend-memo-write" aria-haspopup="dialog" onClick={() => setWriting(true)}>Write house rules</button>}
+    {writing && <Suspense fallback={<p role="status">Opening house rules…</p>}><MemoBuilder open={writing} onClose={closeBuilder} /></Suspense>}
     <Desk memo={memo} />
   </>;
 }

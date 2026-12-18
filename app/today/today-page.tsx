@@ -4,9 +4,10 @@
 // Quarterly Review. Rows other pages register in app/today/today-rows.ts follow the tabs. Every record is read where it
 // already lives; nothing here files a result or decides a rule. Each tab keeps its record behind a "Your record"
 // disclosure (LP-8), so the page stays inside the phone budget.
-import { Suspense, useCallback, useState } from "react";
+import { Suspense, useCallback } from "react";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
 import { memoOfTheDay } from "../../engine/run/memo.mjs";
+import { memoTwist } from "./memo-line.ts";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { navigate, serializeRoute, type ScheduleActivity } from "../shell/routing";
 import { useModeAccess } from "../play/mode-gate";
@@ -32,7 +33,6 @@ import "./daily-bout.css";
 import "./today-page.css";
 
 const NightShift = lazyWithRetry(() => import("./today-night-shift"));
-const MemoBuilder = lazyWithRetry(() => import("../play/office-memos/memo-builder"));
 const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const LONG_DAY = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
 
@@ -44,21 +44,17 @@ function Face({ catalogId }: { catalogId: string }) {
   return <span className="today-face" aria-hidden="true">{art && <img src={art} alt="" loading="lazy" decoding="async" {...facingProps(art)} />}</span>;
 }
 
-/** The Memo of the Day, and the door to Office Memos (app/play/office-memos) when Quick Duel or the Friends desk is open. */
-function MemoOfTheDay({ now, tables }: { now: Date; tables: { quickDuel: boolean; friends: boolean } }) {
+/**
+ * The Memo of the Day: today's one twist on every Corporate Ladder run. It pays nothing extra. Your own house rules
+ * (Office Memos) are written on the Friends desk, where they play (docs/design/plain-english-features.md).
+ */
+function MemoOfTheDay({ now }: { now: Date }) {
   const memo = memoOfTheDay(now);
-  const [writing, setWriting] = useState(false);
-  const destinations = [tables.quickDuel && "Quick Duel", tables.friends && "Friends"].filter(Boolean).join(" and ");
   if (!memo.id) return null;
   return <aside className="today-memo" aria-labelledby="today-memo-title">
-    <span className="eyebrow" id="today-memo-title">Rule of the day</span>
-    <p>{sentence(memo.line.replace(/^Today: [^-]+ - /, ""))}</p>
-    <small>{memo.title} · Corporate Ladder</small>
-    {destinations && <div className="today-memo-actions">
-      <button type="button" className="button ghost" aria-haspopup="dialog" aria-describedby="memo-destinations" onClick={() => setWriting(true)}>Create a custom match rule</button>
-      <small id="memo-destinations">For {destinations}</small>
-    </div>}
-    {writing && <Suspense fallback={<p role="status">Opening custom rules…</p>}><MemoBuilder open={writing} onClose={() => setWriting(false)} tables={tables} /></Suspense>}
+    <span className="eyebrow" id="today-memo-title">Today on the Corporate Ladder</span>
+    <p>{sentence(memoTwist(memo.line))}</p>
+    <small>{memo.title} · every Ladder run today</small>
   </aside>;
 }
 
@@ -172,7 +168,7 @@ export default function TodayPage({ schedule }: { schedule?: ScheduleActivity | 
       </li>)}</ul>}
       <a className="today-rewards-link" href={serializeRoute({ page: "today", schedule: "rewards" })}>Reward history <span aria-hidden="true">→</span></a>
     </header>
-    <MemoOfTheDay now={date} tables={{ quickDuel: open("playtest"), friends: open("duel") }} />
+    <MemoOfTheDay now={date} />
     {tab && <PageTabs id="today" label="Today's work" className="today-tabs" tabs={tabs} value={tab} onChange={switchTab}>
       {tab === "contract" && <ContractOfTheDay now={now} nightShift={open("campaigns")} />}
       {tab === "contracts" && <Contracts day={day} />}
