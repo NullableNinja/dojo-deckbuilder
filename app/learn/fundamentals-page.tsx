@@ -17,6 +17,7 @@ import { withEdition, type Edition } from "../play/editions";
 import { newSeed } from "../mat/engine-session";
 import { EXAMINERS, examSetup, FUNDAMENTALS, passedCount, practiceFor, readFundamentals, techniquesFor, type Examiner, type FundamentalsProgress } from "./fundamentals";
 import { CERTIFICATE_PAGE, exhibitLetter, exhibitState, FILE_PAGES, fileShift, openingPage, readSeenPassed, rememberSeenPassed, sealedUntil, shiftAnnouncement, type ExhibitState, type FileShift } from "./fundamentals-file";
+import { useModeAccess } from "../play/mode-gate";
 import { launchKata } from "./kata-launch";
 import { readKataProgress } from "./kata-progress";
 import { NEEDS_THE_PLAYER } from "../play/launch-queue";
@@ -238,5 +239,23 @@ export default function FundamentalsPage({ study }: { study?: FundamentalsStudy 
         ? <Certificate progress={progress} />
         : <Exhibit examiner={EXAMINERS[at]} index={at} progress={progress} fighterId={fighterId} edition={edition} justPassed={shift?.from === at} studyProblem={page === studyPage ? study?.problemId : undefined} />}
     </PageTabs>
+    <PracticeShelf />
   </main>;
+}
+
+/**
+ * The practice shelf: Kata Problems lives inside The Fundamentals (modes 13 -> 11, M2). It keeps its own Clearance Level,
+ * so a closed shelf says when it opens instead of linking to a locked page.
+ */
+function PracticeShelf() {
+  const kata = useModeAccess().forMode("kata");
+  if (!kata) return null;
+  return <section className="fundamentals-practice paper-stack" aria-labelledby="fundamentals-practice-title">
+    <span className="eyebrow">Practice shelf</span>
+    <h2 id="fundamentals-practice-title">Kata Problems</h2>
+    <p>Short puzzles on the real engine: find the knockout in one turn. They pay card backs and titles.</p>
+    {kata.open
+      ? <a className="button ghost" href={serializeRoute({ page: "kata" })}>Open the practice shelf</a>
+      : <p className="fundamentals-practice-lock">Opens at Clearance Level {kata.level}.</p>}
+  </section>;
 }

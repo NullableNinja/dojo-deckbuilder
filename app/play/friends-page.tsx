@@ -1,4 +1,4 @@
-// The Friends desk (#duel, #duel/<code>): pass-and-play on one device, postcard duels by link (create an invite,
+// The Friends desk (#play/friend, #play/friend/<code>; older #duel links still land here): pass-and-play on one device, postcard duels by link (create an invite,
 // accept one, open a postcard), and the postcard duels in progress on this device. No server and no accounts:
 // every link carries everything the engine needs. Rules are the engine's; this page only sets matches up.
 import { matchEdition } from "../result/match-edition";

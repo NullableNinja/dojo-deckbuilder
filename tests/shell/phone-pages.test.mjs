@@ -128,7 +128,8 @@ test("each folder tab has its own address, and the old addresses still open the 
   }
   assert.deepEqual(parseRoute("#collection"), { page: "collection" });
   assert.deepEqual(parseRoute("#kata/second-printing/form-2"), { page: "kata", edition: "second-printing", tab: "form-2" });
-  assert.equal(serializeRoute({ page: "kata", edition: "first-printing", tab: "rewards" }), "#kata/first-printing/rewards");
+  assert.equal(serializeRoute({ page: "kata", edition: "first-printing", tab: "rewards" }), "#fundamentals/practice/first-printing/rewards");
+  assert.deepEqual(parseRoute("#fundamentals/practice/second-printing/rewards"), { page: "kata", edition: "second-printing", tab: "rewards" });
   assert.deepEqual(parseRoute("#kata/second-printing"), { page: "kata", edition: "second-printing" });
   assert.deepEqual(parseRoute("#kata"), { page: "kata" });
   // The shared career stamp goes to the one Dojo Record: the Collection's Record tab.
