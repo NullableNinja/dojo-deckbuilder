@@ -1,8 +1,9 @@
 // The "not saved" notice: one paper toast per record whose last write failed (app/platform/save-health.ts), with a
-// Retry button. It stays until a write works or the player dismisses it, never blocks the page, and reuses the toast
+// Retry button, followed by the "kept aside" notice for saved progress this version couldn't read (unreadable-notice.tsx). It stays until a write works or the player dismisses it, never blocks the page, and reuses the toast
 // lane's styles (both themes, 44px targets, no motion when reduced motion is asked for).
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { onSaveTrouble, saveTroubles, type SaveTrouble } from "../career/career";
+import { KeptAsideNotices } from "./unreadable-notice";
 
 let shown = saveTroubles();
 const subscribe = (listener: () => void) => onSaveTrouble(() => { shown = saveTroubles(); listener(); });
@@ -28,5 +29,5 @@ export function SaveTroubleNotices() {
   const troubles = useSyncExternalStore(subscribe, snapshot, snapshot);
   const [dismissed, setDismissed] = useState<ReadonlySet<SaveTrouble>>(new Set());
   useEffect(() => { setDismissed((current) => new Set([...current].filter((trouble) => troubles.includes(trouble)))); }, [troubles]);
-  return <>{troubles.filter((trouble) => !dismissed.has(trouble)).map((trouble) => <SaveTroubleItem key={trouble.area} trouble={trouble} onDismiss={() => setDismissed((current) => new Set([...current, trouble]))} />)}</>;
+  return <>{troubles.filter((trouble) => !dismissed.has(trouble)).map((trouble) => <SaveTroubleItem key={trouble.area} trouble={trouble} onDismiss={() => setDismissed((current) => new Set([...current, trouble]))} />)}<KeptAsideNotices /></>;
 }

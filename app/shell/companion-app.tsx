@@ -48,7 +48,6 @@ import { useNearViewport } from "../ui/use-near-viewport";
 import { skipStaleOverlayEntries, useBackCloses } from "./use-back-closes";
 import { saveStorage } from "../platform/save-store.ts";
 import { SaveTroubleNotices } from "../platform/save-trouble";
-import { KeptAsideNotices } from "../platform/unreadable-notice";
 import { readSavedMatch } from "../mat/saved-match.ts";
 import { AUTO_FINISHED_EVENT, LIVE_BOUT_EVENT } from "../mat/auto-finished.ts";
 import { startCloud } from "../platform/cloud-runtime.ts";
@@ -229,7 +228,7 @@ function PaperToastItem({ toast, onDismiss }: { toast: PaperToast; onDismiss: (i
 function PaperToastStack({ toasts, home, onDismiss }: { toasts: PaperToast[]; home: boolean; onDismiss: (id: number) => void }) {
   const overlay = useShellOverlay(), match = useShellMatch(), cosmeticHeld = useShellCosmeticHeld();
   const shown = toasts.filter((toast) => !toastWaits(toast, { overlay, match, cosmeticHeld, home }));
-  return <aside className="paper-toast-stack" aria-label="Dojo notifications" aria-live="polite" data-held={shown.length < toasts.length ? "true" : undefined}><SaveTroubleNotices /><KeptAsideNotices />{shown.map((toast) => <PaperToastItem key={toast.id} toast={toast} onDismiss={onDismiss} />)}</aside>;
+  return <aside className="paper-toast-stack" aria-label="Dojo notifications" aria-live="polite" data-held={shown.length < toasts.length ? "true" : undefined}><SaveTroubleNotices />{shown.map((toast) => <PaperToastItem key={toast.id} toast={toast} onDismiss={onDismiss} />)}</aside>;
 }
 
 const fighterCutoutModules = import.meta.glob<string>(["../assets/fighters/*/portrait.webp", "../../content/additions/fighters/*/portrait.webp"], { eager: true, query: "?url", import: "default" });

@@ -68,3 +68,10 @@ export function guardUnreadable(store: Store | null, key: string, label: string,
 export function isJsonList(text: string): boolean {
   try { return Array.isArray(JSON.parse(text)); } catch (error) { softFailure("unreadable-saves-list", error); return false; }
 }
+
+/** Keep the stored text of `key` aside as it is now (a store about to replace readable text it can't use). */
+export function keepStoredAside(key: string, label: string, store: Store | null = saveStorage) {
+  let stored: string | null = null;
+  try { stored = store?.getItem(key) ?? null; } catch (error) { softFailure("unreadable-saves-keep", error); }
+  if (stored && !EMPTY_TEXTS.has(stored.trim())) keepAside(key, stored, label, store);
+}

@@ -205,6 +205,8 @@ export async function loadBundle(bundle: ProfileBundle, storage: Pick<Storage, "
   const refused = refusal(bundle, storage);
   if (refused) throw new Error(refused);
   const incoming = parseStoredRecord(bundle.keys[CAREER]);
+  // A save whose career this version can't read is refused whole: loading the rest would look like a load that worked.
+  if (bundle.keys[CAREER] !== undefined && !incoming) throw new Error("The career in that save can't be read on this version, so nothing was loaded. Your progress here is unchanged.");
   // The Forge binder's reader (it carries the Forge's rules) loads only when a save is loaded, never with the shell
   // (docs/performance-audit.md).
   const { withBinderV3 } = await import("../forge/forge-binder.ts");

@@ -3,6 +3,7 @@
 import { DUEL_SAVE_KEY } from "./auto-finished.ts";
 import { saveStorage } from "../platform/save-store.ts";
 import { guardUnreadable } from "../platform/unreadable-saves.ts";
+import { softFailure } from "../platform/soft-failure.ts";
 
 type DuelStore = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
@@ -12,7 +13,7 @@ export function readDuelSave(storage: DuelStore | null = saveStorage): string | 
 
 /** A stored slot text this build reads as a mat save (format 1 or 2, with a setup). */
 export function isMatSave(text: string): boolean {
-  try { const saved = JSON.parse(text); return (saved?.format === 1 || saved?.format === 2) && typeof saved.setup === "object" && saved.setup !== null; } catch { return false; /* not JSON: not a mat save */ }
+  try { const saved = JSON.parse(text); return (saved?.format === 1 || saved?.format === 2) && typeof saved.setup === "object" && saved.setup !== null; } catch (error) { softFailure("duel-save-not-json", error); return false; }
 }
 
 /**

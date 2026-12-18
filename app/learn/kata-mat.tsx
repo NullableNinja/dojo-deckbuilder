@@ -15,14 +15,22 @@ import { playFoley } from "../ui/paper-foley";
 import { useModalDialog } from "../ui/modal-dialog";
 import { useSheetTabTrap } from "../mat/sheet-tab-trap";
 import "./kata.css";
+import { usePaperToast } from "../ui/paper-toast-context";
 
 const stars = (count: number) => "★".repeat(count) + "☆".repeat(3 - count);
 
 /** The fighter the problem asks you to knock out, as the goal strip and the result sheet name it. */
 type KataOpponent = { character: { name: string }; hp: number };
 
+/** A link to a problem this version doesn't have opens the first one, and says so once. */
+function useUnknownProblemNote(unknown: boolean) {
+  const toast = usePaperToast();
+  useEffect(() => { if (unknown) toast({ kind: "note", eyebrow: "Kata Problems", title: "That problem isn't in this version", message: "The first problem is open instead." }); }, [unknown, toast]);
+}
+
 export default function KataMat({ problemId, from, guided, motion }: { problemId: string; from?: string; guided: boolean; motion: "full" | "reduced" | "off" }) {
   const problem = kataProblemById(problemId) ?? KATA_PROBLEMS[0];
+  useUnknownProblemNote(problem.id !== problemId);
   const origin = from ? parseRoute(from) : null;
   const study = origin?.page === "fundamentals" && origin.study ? origin : null;
   const training = origin?.page === "learn" && origin.examiner ? origin : null;
