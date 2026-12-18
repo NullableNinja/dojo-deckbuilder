@@ -10,7 +10,7 @@ import collectible from "../../content/editions/second-printing/collectible.json
 import index from "../../app/data/card-index.json" with { type: "json" };
 import { challengePosition, challengeVerdict, cycleOrder, placementOf, rotationEntry, typeFits } from "../../engine/daily/challenge.mjs";
 import { applyPosition } from "../../engine/positions.mjs";
-import { CHALLENGE_FIGHTER_IDS, challengeAt, dailyChallenge, rotationSpan } from "../../app/today/daily-challenge.ts";
+import { CHALLENGE_FIGHTER_IDS, challengeAt, challengeBrief, dailyChallenge, rotationSpan } from "../../app/today/daily-challenge.ts";
 import { DAILY_EPOCH_DAY } from "../../app/today/daily-bout.ts";
 import { fileDailyChallenge, rewardFor } from "../../app/today/daily-reward.ts";
 import { createCareerStore, economy } from "../../app/career/career.ts";
@@ -223,4 +223,15 @@ test("the rotation's proof attempt is the bout the day deals", () => {
   const challenge = dailyChallenge(DAILY_EPOCH_DAY + 3);
   const [catalogId, typeId, attempt] = rotation.cycles[challenge.cycle][challenge.index];
   assert.deepEqual(challengeAt(challenge.cycle, challenge.index, catalogId, typeId, attempt, challenge.day), challenge);
+});
+
+test("every challenge brief names the day's card, filled in from the data (never a bare \"it\")", () => {
+  const card = { catalogId: "X", name: "Stapler of Doom", subtype: "Weapon" };
+  for (const type of config.types) {
+    assert.match(type.brief, /\{card\}/, `${type.id} names the card`);
+    const words = challengeBrief({ type, card });
+    assert.match(words, /Stapler of Doom/, type.id);
+    assert.doesNotMatch(words, /[{}]/, `${type.id}: no placeholder left`);
+    assert.doesNotMatch(words.split(/[.:]/)[0], /^\s*(Use it|It )/, `${type.id}: the first line does not open on "it"`);
+  }
 });
