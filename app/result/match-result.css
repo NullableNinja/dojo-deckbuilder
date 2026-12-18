@@ -242,7 +242,9 @@
 }
 
 @layer components {
-  .mr-headline .mr-headline-takeaway { width: 100%; max-width: 620px; margin-top: 8px; text-align: start; }
+  /* From 900px up the folder's tab rides 24px above its box, so the box keeps 24px for the tab plus 10px of air below the
+     sentence above it (phones draw the tab inside the chip, below). */
+  .mr-headline .mr-headline-takeaway { width: 100%; max-width: 620px; margin-top: 34px; text-align: start; }
 }
 
 /* W2-15: on a phone the Incident Report is one 44px chip (its label, what decided it cut to one line, Open), so Payroll
@@ -250,7 +252,7 @@
 @layer responsive {
   @media (max-width: 899px) {
     .mr-headline .mr-folder.mr-headline-takeaway { grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; min-height: 44px; margin-top: 8px; padding: 6px 10px; }
-    .mr-headline-takeaway .mr-folder-tab { position: static; height: auto; padding: 0; background: none; border: 0; clip-path: none; font-size: 11px; }
+    .mr-headline-takeaway .mr-folder-tab { position: static; height: auto; padding: 0; background: none; border: 0; clip-path: none; font-size: 12px; }
     .mr-headline-takeaway .mr-folder-body { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .mr-headline-takeaway .mr-folder-label { display: none; }
     .mr-headline-takeaway .mr-folder-text { font-size: 14px; }
