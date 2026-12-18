@@ -222,6 +222,11 @@
      inside the clipped column (at 1440×900 it hung below the edge, under the dock: V3 pre-live, a11y target-size). */
   .playtest-shell.mat-v3 .fighter-column:has(> .roster-rail) { display: flex; flex-direction: column; }
   .playtest-shell.mat-v3 .fighter-column:has(> .roster-rail) > .fighter-panel { flex: 1 1 0; height: auto !important; min-height: 0 !important; }
+  /* A short desktop (a 1280×720 laptop): while you answer, the raised hand's action button rises over the foot of the
+     opponent's column, so that column keeps the button's height clear and its Loadout stays tappable. */
+  @media (min-width: 1024px) and (max-height: 800px) {
+    .playtest-shell.mat-v3 .fighter-column--enemy { padding-bottom: 52px; box-sizing: border-box; }
+  }
   .playtest-shell.mat-v3 .roster-sheet-open {
     display: inline-flex; align-items: center; justify-content: center; gap: 4px;
     min-width: 44px; min-height: 44px; margin: -10px -4px -10px auto; padding: 0 10px;
