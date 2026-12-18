@@ -66,7 +66,9 @@ test("the week's milestones are chosen by the attempt's Boss revision", () => {
 });
 
 test("the review shows the table for the Boss rules it deals, and the setup deals the same rules", async () => {
-  const { REVIEW_MILESTONES, reviewBossRevision } = await import("../../app/today/quarterly-review.ts");
+  const { REVIEW_MILESTONES, reviewBossRevision, reviewMilestones } = await import("../../app/today/quarterly-review.ts");
+  assert.deepEqual(reviewMilestones(3), earn.weeklyBoss.milestonesByBossRevision["3"], "a paused V3 attempt shows V3's table");
+  assert.deepEqual(reviewMilestones(null), earn.weeklyBoss.milestones);
   const { V3_LIVE } = await import("../../app/play/boss-rules-switch.ts");
   assert.equal(reviewBossRevision("second-printing", true), 3);
   assert.equal(reviewBossRevision("second-printing", false), null);

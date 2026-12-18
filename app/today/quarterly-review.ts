@@ -27,8 +27,11 @@ const NAMES = new Map(SECOND_PRINTING_RUNTIME_CARDS.map((card) => [card.catalogI
 export const REVIEW = config;
 /** The Boss rules a review is dealt on: the V3 raid when the switch is on, in the Second Printing; else today's (null). */
 export const reviewBossRevision = (edition: Edition = "second-printing", live = V3_LIVE): 3 | null => (live && edition === "second-printing" ? 3 : null);
-/** This week's damage milestones, for the Boss rules reviews are dealt on now (V3's raid has its own table). */
-export const REVIEW_MILESTONES = weeklyMilestones(packs.earnRules, reviewBossRevision()) as typeof packs.earnRules.weeklyBoss.milestones;
+/** The damage milestones an attempt on Boss rules `bossRevision` is paid on (V3's raid has its own table). */
+export const reviewMilestones = (bossRevision: number | null = reviewBossRevision()) => weeklyMilestones(packs.earnRules, bossRevision) as typeof packs.earnRules.weeklyBoss.milestones;
+/** This week's damage milestones, for the Boss rules a new attempt is dealt on now. A paused attempt shows its own
+ * revision's table: reviewMilestones(its revision). */
+export const REVIEW_MILESTONES = reviewMilestones();
 export type ReviewMilestone = (typeof REVIEW_MILESTONES)[number];
 /** What a milestone pays, in words: "60 Merit + a Ticket Stub". */
 export const rewardLabel = (milestone: Partial<ReviewMilestone>) => [milestone.merit ? `${milestone.merit} Merit` : "", milestone["booster-ticket"] ? "a Booster Ticket" : "", milestone["ticket-stub"] ? "a Ticket Stub" : ""].filter(Boolean).join(" + ");
