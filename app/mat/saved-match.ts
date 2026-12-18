@@ -20,6 +20,10 @@ export type SavedMatch = {
   label: string;
   /** Decisions filed so far. */
   moves: number;
+  /** Names of fighters the save brought with it (a plain card outside the catalog, like Orientation Day's sparring
+   *  partner), so Home can name them; null for a fighter the catalog names. */
+  fighterName: string | null;
+  opponentName: string | null;
 };
 
 const MODE_LABELS: Record<string, string> = {
@@ -29,7 +33,14 @@ const MODE_LABELS: Record<string, string> = {
 /** What a match is called: the event's name (Daily Bout, Job Board...) or the mode's. */
 export const matchLabelOf = (kind: string | undefined, mode: unknown) => eventLabel(kind) ?? MODE_LABELS[String(mode)] ?? "Quick Duel";
 
-type StoredSession = { format?: unknown; unattended?: unknown; reel?: unknown; setup?: { fighters?: unknown; mode?: string; rulesVersion?: unknown; event?: { kind?: unknown; id?: unknown } }; decisions?: unknown };
+type StoredSession = { format?: unknown; unattended?: unknown; reel?: unknown; setup?: { fighters?: unknown; mode?: string; rulesVersion?: unknown; event?: { kind?: unknown; id?: unknown }; characterCards?: unknown }; decisions?: unknown };
+
+/** The name a save's own fighter cards give a catalog ID, or null (malformed cards are skipped). */
+function carriedName(cards: unknown, catalogId: unknown): string | null {
+  if (!Array.isArray(cards) || typeof catalogId !== "string") return null;
+  const card = cards.find((entry) => typeof entry === "object" && entry !== null && (entry as { catalogId?: unknown }).catalogId === catalogId) as { name?: unknown } | undefined;
+  return typeof card?.name === "string" ? card.name : null;
+}
 
 /**
  * The kept match in a stored save, or null when there is none or the mat would not resume it: unreadable, or saved
@@ -52,6 +63,8 @@ export function savedMatchFrom(raw: string | null, rulesVersion: string): SavedM
     opponentId: typeof opponentId === "string" ? opponentId : null,
     label: matchLabelOf(kind, setup.mode),
     moves: Array.isArray(saved.decisions) ? saved.decisions.length : 0,
+    fighterName: carriedName(setup.characterCards, fighterId),
+    opponentName: carriedName(setup.characterCards, opponentId),
   };
 }
 
