@@ -14,8 +14,10 @@ import { activityIsSaved } from "../../today/event-handoff";
 import {
   boutDifficulty, boutEvent, closeContract, contractFighters, contractOver, contractStatus, fightBout, fileFinishedBout, hirePay, hiresOf,
   opponentAt, readTempContracts, signContract, signedOn, signsAtFullPay, slipsOf, takePick, TEMP_CONTRACT_KEY, TEMP_PAY, tempData,
-  walkOut, type TempContract, type TempContractSave,
+  canKeepCard, keepDraftedCard, TEMP_KEEP, walkOut, type TempContract, type TempContractSave,
 } from "./temp-contract-store";
+import { careerStore, economy } from "../../career/career";
+import { radioArrowKeys } from "../../ui/radio-keys";
 import "./hiring.css";
 
 type DraftCard = { catalogId: string; name: string; cardType?: string; subtype?: string; fpCost?: number; rarity?: string; rulesText?: string; edition?: string };
@@ -54,7 +56,7 @@ export function TempContractPanel(_props: RunStartProps) {
     {!contract && <SignContract saved={saved} onSign={(fighterId) => setSaved(signContract(fighterId))} />}
     {contract && contractStatus(contract) === "drafting" && <Draft contract={contract} onPick={(id) => setSaved(takePick(contract, id))} onWalkOut={() => setSaved(walkOut(contract))} />}
     {contract && contractStatus(contract) === "fighting" && <Interviews contract={contract} onWalkOut={() => setSaved(walkOut(contract))} />}
-    {contract && contractOver(contract) && <ContractEnd contract={contract} onClose={() => setSaved(closeContract())} />}
+    {contract && contractOver(contract) && <ContractEnd contract={contract} onKept={() => setSaved(readTempContracts())} onClose={() => setSaved(closeContract())} />}
   </section>;
 }
 
@@ -208,14 +210,56 @@ function Interviews({ contract, onWalkOut }: { contract: TempContract; onWalkOut
   </>;
 }
 
-function ContractEnd({ contract, onClose }: { contract: TempContract; onClose: () => void }) {
+const KEEP_REFUSED: Record<string, string> = {
+  owned: "You already own that card. Pick another.",
+  "not-collectible": "That card can't join a collection. Pick another.",
+  "no-career": "Nothing is filed without a career.",
+};
+
+/** After enough hires (packs.json hiring-round keepCardAfterWins), one drafted card the player picks joins the collection. */
+function KeepOne({ contract, onKept }: { contract: TempContract; onKept: () => void }) {
+  const byId = useMemo(() => new Map((tempData().cards as DraftCard[]).map((card) => [card.catalogId, card])), []);
+  const state = careerStore.get().state;
+  const owned = state ? economy.ownedCards(state) : new Set<string>();
+  const cards = [...new Set(contract.draft.picks)];
+  const keepable = (id: string) => !owned.has(id) && economy.isCollectible(id);
+  const [choice, setChoice] = useState<string | null>(null);
+  const [issue, setIssue] = useState("");
+  const name = (id: string) => byId.get(id)?.name ?? id;
+  if (!cards.some(keepable)) return <p className="temp-contract-note">{hiresOf(contract)} hires earn a card to keep, but you already own every card you drafted.</p>;
+  const keep = () => {
+    if (!choice) return;
+    const refused = keepDraftedCard(contract, choice);
+    if (refused) { setIssue(KEEP_REFUSED[refused] ?? "That card could not be kept. Try again."); return; }
+    onKept();
+  };
+  return <section className="temp-keep" aria-labelledby="temp-keep-title">
+    <h3 id="temp-keep-title">Keep one card</h3>
+    <p className="temp-contract-note">{hiresOf(contract)} hires: one card you drafted joins your collection.</p>
+    <div className="temp-keep-cards" role="radiogroup" aria-labelledby="temp-keep-title" onKeyDown={radioArrowKeys}>
+      {cards.map((id) => {
+        const open = keepable(id);
+        const first = choice === null && id === cards.find(keepable);
+        return <button key={id} type="button" role="radio" aria-checked={choice === id} tabIndex={choice === id || first ? 0 : -1} disabled={!open} className="temp-keep-card" onClick={() => { setChoice(id); setIssue(""); }}>
+          <b>{name(id)}</b><small>{open ? byId.get(id)?.cardType ?? "Card" : "Already yours"}</small>
+        </button>;
+      })}
+    </div>
+    {issue && <p className="temp-contract-note" role="alert">{issue}</p>}
+    <div className="temp-contract-actions"><button type="button" className="button primary" disabled={!choice} onClick={keep}>{choice ? `Keep ${name(choice)}` : "Pick a card to keep"}</button></div>
+  </section>;
+}
+
+function ContractEnd({ contract, onKept, onClose }: { contract: TempContract; onKept: () => void; onClose: () => void }) {
   const cleared = contractStatus(contract) === "won";
   const perHire = hirePay(contract);
   return <>
     <p className={`temp-stamp temp-stamp--big ${cleared ? "is-hire" : "is-slip"}`}>{cleared ? "Hired" : "Two slips"}</p>
     <Record contract={contract} />
     {perHire > 0 && <p className="temp-contract-note">Hire pay: {hiresOf(contract)} × {perHire} Merit = {hiresOf(contract) * perHire} Merit{contract.fullPay ? "" : " (past today's full-pay contracts)"}.</p>}
-    <p className="temp-contract-note">The temp deck is dissolved; nothing drafted joins your collection.</p>
+    {canKeepCard(contract, TEMP_KEEP) ? <KeepOne contract={contract} onKept={onKept} />
+      : contract.kept ? <p className="temp-contract-note">Kept for your collection: <b>{(tempData().cards as DraftCard[]).find((card) => card.catalogId === contract.kept)?.name ?? contract.kept}</b>. The rest of the temp deck is dissolved.</p>
+      : <p className="temp-contract-note">The temp deck is dissolved; nothing drafted joins your collection{TEMP_KEEP.afterWins ? ` (${TEMP_KEEP.afterWins} hires keep a card)` : ""}.</p>}
     <BoutList contract={contract} />
     <div className="temp-contract-actions"><button type="button" className="button primary" onClick={onClose}>File it and take a new contract</button></div>
   </>;

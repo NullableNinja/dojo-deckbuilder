@@ -7,12 +7,14 @@ import { careerStore, economy, type CareerState } from "../career/career";
 import { saveStorage } from "../platform/save-store.ts";
 import { usePaperToast } from "../ui/paper-toast-context";
 import { collectionSeriesName, entryFor, imageFor, useCollectionFaces, CollectionCardArt } from "./collection-shelf";
-import { claimSlot, claimedToday, foundPack, localDay, picksPerDay, readRecord, type LostAndFoundEconomy } from "./lost-and-found-pack.ts";
+import { claimSlot, claimedToday, filedMatchToday, foundPack, localDay, picksPerDay, readRecord, WAITING_NOTE, type LostAndFoundEconomy } from "./lost-and-found-pack.ts";
 import { PackCeremony } from "./pack-ceremony";
 import { packReveal, type PackReveal } from "./pack-reveal";
 import "./lost-and-found.css";
 
 const PICKS = picksPerDay(packsJson.earnRules);
+/** The engine's match modes (packs.json earnRules.modes): a receipt in one of them is a filed match. */
+export const MATCH_MODES = packsJson.earnRules.modes.map((entry) => entry.mode);
 const opener = economy as unknown as LostAndFoundEconomy<CareerState>;
 const seriesName = (id: string) => collectionSeriesName(economy.boosters.find((pack) => pack.id === id)?.name ?? "");
 
@@ -24,6 +26,7 @@ export function LostAndFound({ state, readOnly }: { state: CareerState; readOnly
   const trayRef = useRef<HTMLDivElement>(null);
   const day = localDay(new Date());
   const done = claimedToday(record, day);
+  const open = filedMatchToday(state.receipts, MATCH_MODES, day);
   // Re-derived while unclaimed: the same day, salt and collection always lay out the same tray.
   const pack = useMemo(() => (done || PICKS < 1 ? null : foundPack(opener, state, day, record.salt)), [done, state, day, record.salt]);
   if (PICKS < 1 || readOnly || state.openDojo) return null;
@@ -32,7 +35,7 @@ export function LostAndFound({ state, readOnly }: { state: CareerState; readOnly
 
   const pick = (slot: number) => {
     const claimedBefore = careerStore.get().state?.claimedSeries ?? [];
-    const result = claimSlot(record, pack, slot, { storage: saveStorage, picks: PICKS, file: (card) => !careerStore.claimCard(card).error });
+    const result = claimSlot(record, pack, slot, { storage: saveStorage, picks: PICKS, matchFiledToday: open, file: (card) => !careerStore.claimCard(card).error });
     const after = careerStore.get().state;
     if (result.error || !result.card || !after) {
       toast({ kind: "warning", eyebrow: "Lost & Found", title: "The locker sticks", message: "Nothing was filed. Try again in a moment.", duration: 3600 });
@@ -49,7 +52,8 @@ export function LostAndFound({ state, readOnly }: { state: CareerState; readOnly
       <h3 id="lost-found-title">{tray.owner}'s locker</h3>
       <p>{done
         ? <>You took one. The rest go back until tomorrow.</>
-        : <>An opened {seriesName(tray.seriesId)} pack, face down and shuffled. Take one, sight unseen.</>}</p>
+        : open ? <>An opened {seriesName(tray.seriesId)} pack, face down and shuffled. Take one, sight unseen.</>
+          : <>An opened {seriesName(tray.seriesId)} pack, face down and shuffled. The locker opens after you file today's first match.</>}</p>
     </div>
     <div className="lost-found-tray" ref={trayRef} role="group" aria-label={done ? "Today's tray, turned face up" : "Today's tray: pick one card"}>
       {tray.cards.map((card, slot) => {
@@ -59,12 +63,12 @@ export function LostAndFound({ state, readOnly }: { state: CareerState; readOnly
             <CollectionCardArt cardKey={card} faces={faces} size="sm" />
             <figcaption>{mine ? <b className="lost-found-stamp">Yours</b> : <span>Left</span>}</figcaption>
           </figure>
-          : <button key={slot} type="button" className="lost-found-slot lost-found-back" onClick={() => pick(slot)} aria-label={`Take card ${slot + 1} of ${tray.cards.length}, face down`}>
+          : <button key={slot} type="button" className="lost-found-slot lost-found-back" disabled={!open} onClick={() => pick(slot)} aria-label={open ? `Take card ${slot + 1} of ${tray.cards.length}, face down` : `Card ${slot + 1} of ${tray.cards.length}, face down: ${WAITING_NOTE.toLowerCase()}`}>
             <span aria-hidden="true">Inter-office</span>
           </button>;
       })}
     </div>
-    <p className="lost-found-foot">{done ? "Tomorrow, another locker." : "One pick a day. No tickets spent."}</p>
+    <p className="lost-found-foot">{done ? "Tomorrow, another locker." : open ? "One pick a day. No tickets spent." : `${WAITING_NOTE}. One pick a day, no tickets spent.`}</p>
     {ceremony && <PackCeremony source={{ id: "lost-and-found", kind: "booster", name: "Lost & Found", tagline: `Found in ${tray.owner}'s locker.`, catalogIds: [ceremony.card] }}
       cards={[entryFor(ceremony.card)]} packNumber={1} remaining={0} mode="career" daily plan={ceremony.plan} completion={ceremony.completion}
       imageUrlFor={(card) => imageFor(card.catalogId)}

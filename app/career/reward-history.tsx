@@ -11,9 +11,9 @@ const titles: Record<string, string> = {
   "weekly-boss": "Quarterly Review milestone",
   "job-board": "Job Board fee or bonus",
   "field-test": "Corporate Ladder",
-  "directed-ladder-floor": "Corporate Ladder first directed floor",
-  "directed-ladder-pass": "Corporate Ladder first directed pass",
-  "directed-ladder-repeat": "Corporate Ladder repeat objective",
+  "idea:directed-ladder-floor": "Corporate Ladder first directed floor",
+  "idea:directed-ladder-pass": "Corporate Ladder first directed pass",
+  "idea:directed-ladder-repeat": "Corporate Ladder repeat objective",
   "sparring": "While you were out",
   "idea:office-pool": "Office Pool",
 };

@@ -21,6 +21,11 @@ import { loadSecondPrintingGameData } from "../../engine/rules-loader.mjs";
 import { SecondPrintingGame } from "../../engine/game.mjs";
 import { completeContract, emptyJobProgress } from "../../app/today/job-progress.ts";
 
+/**
+ * The most the Job Board may pay an hour, as a share of the Ladder's rate. Owner, Dec 17: fees in steps of 50 (Routine
+ * raised). Three contracts a day bound the board, so a small premium over the Ladder for those minutes is allowed.
+ */
+export const JOB_BOARD_PREMIUM = 1.1;
 const DAYS = 60;
 const SEEDS = [3, 7, 11, 19, 23, 31, 41, 53];
 // Win rates by the tier's opponent difficulty (student, certified, master); a bout lasts SESSION.matchMinutes.
@@ -101,7 +106,8 @@ async function main() {
   };
   for (const bonus of BONUSES) line(`full board ${String(bonus).padStart(3)}, no clause`, { bonus });
   const shipped = line(`shipped (content/packs.json): full board ${words(FULL_BOARD_BONUS)}, clause ${words(BONUS_CLAUSE_PAY)}`, { fullBoardGrant: FULL_BOARD_BONUS, clauseGrant: BONUS_CLAUSE_PAY });
-  console.log(shipped <= ladder ? `The shipped Job Board stays at or below the Ladder (${shipped} <= ${ladder}).` : `WARNING: the shipped Job Board pays more than the Ladder (${shipped} > ${ladder}).`);
+  const ceiling = Math.round(ladder * JOB_BOARD_PREMIUM);
+  console.log(shipped <= ceiling ? `The shipped Job Board stays within ${Math.round((JOB_BOARD_PREMIUM - 1) * 100)}% of the Ladder (${shipped} <= ${ceiling}).` : `WARNING: the shipped Job Board pays more than ${Math.round(JOB_BOARD_PREMIUM * 100)}% of the Ladder (${shipped} > ${ceiling}).`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) await main();

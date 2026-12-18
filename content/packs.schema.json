@@ -425,6 +425,7 @@
                   "cost": { "$ref": "#/$defs/grants" },
                   "fullPayPerDay": { "type": "integer", "minimum": 0 },
                   "afterFullPayShare": { "type": "number", "minimum": 0, "maximum": 1 },
+                  "keepCardAfterWins": { "type": "integer", "minimum": 0 },
                   "unitsPerDay": { "type": "integer", "minimum": 0 },
                   "freeClaimsPerDay": { "type": "integer", "minimum": 0 },
                   "byHandOnly": { "type": "boolean" },

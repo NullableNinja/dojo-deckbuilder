@@ -9,7 +9,7 @@ import { draftPool } from "../../engine/run/draft.mjs";
 import {
   abandonTempContract, boutDifficulty, contractFighters, contractStatus, draftPick, EMPTY_TEMP_SAVE, fileTempBout, hireMerit, hiresOf,
   newTempContract, NO_TEMP_PAY, opponentAt, opponentDraft, parseBoutId, readTempSave, signedOn, signsAtFullPay, slipsOf, tempBoutSetup,
-  tempContractFilter, tempContractProblems, tempPayRule, withContract, withSigned,
+  tempContractFilter, tempContractProblems, tempPayRule, withContract, withSigned, canKeepCard, keepCard, keepRule,
 } from "../../engine/ladder/temp-contract.mjs";
 
 const data = await loadSecondPrintingGameData();
@@ -121,4 +121,28 @@ test("hires are paid through the career's idea-pay door (careerStore.fileIdeaPay
   const store = readFileSync(new URL("../../app/ladder/hiring/temp-contract-store.ts", import.meta.url), "utf8");
   assert.match(store, /careerStore\.fileIdeaPay\(HIRING_ROUND_RULE,/);
   assert.doesNotMatch(store, /\.grantRewards\(/);
+});
+
+test("two or more hires let the player keep one drafted card at contract end, once (owner, Dec 17)", () => {
+  const packs = JSON.parse(readFileSync(new URL("../../content/packs.json", import.meta.url), "utf8"));
+  const rule = keepRule(packs.earnRules);
+  assert.equal(rule.afterWins, 2, "content/packs.json earnRules.ideas hiring-round keepCardAfterWins");
+  assert.deepEqual(keepRule({}), { afterWins: 0 }, "no rule keeps nothing");
+  const play = (results) => results.reduce((next, won, at) => fileTempBout(next, { at, won, opponentId: "x" }), drafted(31));
+  const oneHire = play([true, false, false]);
+  assert.equal(contractStatus(oneHire), "lost");
+  assert.equal(canKeepCard(oneHire, rule), false, "one hire keeps nothing");
+  const twoHires = play([true, false, true, false]);
+  assert.equal(contractStatus(twoHires), "lost");
+  assert.equal(canKeepCard(twoHires, rule), true, "two hires keep one, even when two slips ended it");
+  const cleared = play([true, true, true]);
+  assert.equal(canKeepCard(cleared, rule), true);
+  assert.equal(canKeepCard(drafted(31), rule), false, "not while the contract is open");
+  const card = cleared.draft.picks[2];
+  const kept = keepCard(cleared, card);
+  assert.equal(kept.kept, card);
+  assert.equal(canKeepCard(kept, rule), false, "one card a contract");
+  assert.equal(keepCard(kept, cleared.draft.picks[3]), kept, "a second keep changes nothing");
+  assert.equal(keepCard(cleared, "not-drafted"), cleared, "only a drafted card");
+  assert.equal(canKeepCard(cleared, { afterWins: 0 }), false, "off keeps nothing");
 });

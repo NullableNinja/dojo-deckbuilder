@@ -14,7 +14,7 @@ import { withEdition } from "../../play/editions.ts";
 import { EDITION_POLICY, editionFor } from "../../play/edition-policy.ts";
 import { readTempContracts, writeTempContracts } from "./temp-contract-save.ts";
 import {
-  abandonTempContract, contractStatus, draftPick, fileTempBout, hireMerit, hireReceiptId, newTempContract,
+  abandonTempContract, canKeepCard, contractStatus, draftPick, fileTempBout, hireMerit, hireReceiptId, keepCard, keepRule, newTempContract,
   signedOn, signsAtFullPay, HIRING_ROUND_RULE, TEMP_CONTRACT_EVENT_KIND, tempBoutSetup, tempPayRule, withContract, withSigned,
   type TempContract, type TempContractSave, type TempData,
 } from "../../../engine/ladder/temp-contract.mjs";
@@ -50,6 +50,22 @@ export function signContract(fighterId: string, now = filedNow(), store: Store =
 export const saveContract = (next: TempContract | null, store: Store = saveStorage) => writeTempContracts(withContract(readTempContracts(store), next), store);
 
 export const takePick = (contract: TempContract, catalogId: string) => saveContract(draftPick(contract, tempData(), catalogId));
+
+/** The keep rule: content/packs.json earnRules.ideas "hiring-round" keepCardAfterWins (owner, Dec 17). */
+export const TEMP_KEEP = keepRule(packsJson.earnRules);
+
+/**
+ * Keep one drafted card from a finished contract with enough hires: the card is filed into the collection through the
+ * outside-a-booster door (careerStore.claimCard, the Card of the Day's), then the choice is saved on the contract, so a
+ * contract keeps one card. Returns the claim's refusal ("owned", "not-collectible", "no-career"), "not-allowed", or null.
+ */
+export function keepDraftedCard(contract: TempContract, catalogId: string, claim: (catalogId: string) => { error: string | null } = (id) => careerStore.claimCard(id), store: Store = saveStorage): string | null {
+  if (!canKeepCard(contract, TEMP_KEEP) || keepCard(contract, catalogId) === contract) return "not-allowed";
+  const claimed = claim(catalogId);
+  if (claimed.error) return claimed.error;
+  saveContract(keepCard(contract, catalogId), store);
+  return null;
+}
 export const walkOut = (contract: TempContract) => saveContract(abandonTempContract(contract));
 /** Clears a finished contract off the desk, keeping the record. */
 export const closeContract = () => saveContract(null);

@@ -393,17 +393,17 @@
       "bonus": 0.5
     },
     "jobBoard": {
-      "summary": "The Job Board: a contract you win pays its tier's fee once per contract per day. With feeFollowsAuto the fee is one more line of the bout's own pay (the bout's autoPlay share, ticketsNeedSelfShare and Clearance weights apply; decision 268). Owner, Dec 17 (\"STOP PENALIZING AUTO\"): off, so the fee is paid and counts toward the level in full however the bout was played; three contracts a day bound it. Every ten contracts fill a punch card, which pays punchCard once. The bout itself is paid as a match on top.",
+      "summary": "The Job Board: a contract you win pays its tier's fee once per contract per day, in steps of 50 (owner, Dec 17: Routine raised from 35; Standard 70 and Hazardous 110 moved to 100 and 150). With feeFollowsAuto the fee is one more line of the bout's own pay (the bout's autoPlay share, ticketsNeedSelfShare and Clearance weights apply; decision 268). Owner, Dec 17 (\"STOP PENALIZING AUTO\"): off, so the fee is paid and counts toward the level in full however the bout was played; three contracts a day bound it. Every ten contracts fill a punch card, which pays punchCard once. The bout itself is paid as a match on top.",
       "feeFollowsAuto": false,
       "fees": {
         "routine": {
-          "merit": 35
+          "merit": 50
         },
         "standard": {
-          "merit": 70
+          "merit": 100
         },
         "hazardous": {
-          "merit": 110,
+          "merit": 150,
           "ticket-stub": 1
         }
       },
@@ -452,12 +452,13 @@
         {
           "id": "hiring-round",
           "enabled": true,
-          "summary": "Hiring Round: Merit per hire on top of the bouts' own match pay (measured: lifts a run to the Corporate Ladder's Merit per minute). The first fullPayPerDay runs of a day pay in full, later runs at afterFullPayShare, so it never out-earns Story.",
+          "summary": "Hiring Round: Merit per hire on top of the bouts' own match pay (measured: lifts a run to the Corporate Ladder's Merit per minute). The first fullPayPerDay runs of a day pay in full, later runs at afterFullPayShare, so it never out-earns Story. A contract that ends with at least keepCardAfterWins hires keeps one drafted card of the player's choice (owner, Dec 17), filed like the Card of the Day.",
           "grants": {
             "merit": 85
           },
           "fullPayPerDay": 3,
-          "afterFullPayShare": 0.5
+          "afterFullPayShare": 0.5,
+          "keepCardAfterWins": 2
         },
         {
           "id": "quota",
@@ -485,8 +486,8 @@
         },
         {
           "id": "lost-and-found",
-          "enabled": false,
-          "summary": "Lost & Found: claiming the day's found pack costs `cost` (no new currency), or is free once a day after any filed match.",
+          "enabled": true,
+          "summary": "Lost & Found: claiming the day's found pack costs `cost` (no new currency), or is free once a day after any filed match. Owner, Dec 17: on; the daily pick waits until the player has filed a match that day.",
           "cost": {
             "ticket-stub": 1
           },
@@ -501,6 +502,14 @@
           }
         },
         {
+          "id": "office-pool-one-wrong",
+          "enabled": true,
+          "summary": "Office Pool: a small prize for a weekly bracket with exactly one wrong pick (owner, Dec 17), a quarter of the perfect prize. Filed under the week's one receipt, so a week pays one prize.",
+          "grants": {
+            "merit": 75
+          }
+        },
+        {
           "id": "rivalry",
           "enabled": false,
           "summary": "Department Rivalry: K.O.s filed count toward your side, at most unitsPerDay a day; the winning side's stamp is cosmetic only, so it pays no currency. A K.O. from a match Auto played (fewer than half its turns by hand) counts at content/scoring.json \"knockout-filed\" autoWeight: half on Dec 13, full since the owner's Dec 17 \"STOP PENALIZING AUTO\" (the daily cap of 5 already bounds it).",
@@ -508,11 +517,35 @@
           "unitsPerDay": 5
         },
         {
+          "id": "directed-ladder-floor",
+          "enabled": true,
+          "summary": "The Corporate Ladder's directed objectives (a floor's first directed clear): engine/ladder/directed-progress.mjs works out the award's Merit from content/ladder-objectives.json; it is paid through the reward door as that many units of 1 Merit, once per award id.",
+          "grants": {
+            "merit": 1
+          }
+        },
+        {
+          "id": "directed-ladder-pass",
+          "enabled": true,
+          "summary": "The Corporate Ladder's directed objectives (the first directed pass): engine/ladder/directed-progress.mjs works out the award's Merit from content/ladder-objectives.json; it is paid through the reward door as that many units of 1 Merit, once per award id.",
+          "grants": {
+            "merit": 1
+          }
+        },
+        {
+          "id": "directed-ladder-repeat",
+          "enabled": true,
+          "summary": "The Corporate Ladder's directed objectives (a repeat objective, tapered): engine/ladder/directed-progress.mjs works out the award's Merit from content/ladder-objectives.json; it is paid through the reward door as that many units of 1 Merit, once per award id.",
+          "grants": {
+            "merit": 1
+          }
+        },
+        {
           "id": "job-board-full-board",
           "enabled": true,
-          "summary": "Job Board: finishing all three of a day's contracts pays a small bonus once: a Ticket Stub, no Merit, so the Job Board stays at or below the Ladder's Merit an hour (lane 34, scripts/measure/job-board-measure.mjs).",
+          "summary": "Job Board: finishing all three of a day's contracts pays a bonus once: a Booster Ticket, a whole pack to open that day (owner, Dec 17: three options weighed in the economy PR; a Merit bonus would push the Job Board further past the Ladder an hour, a streak needs new saved state). No Merit (lane 34, scripts/measure/job-board-measure.mjs).",
           "grants": {
-            "ticket-stub": 1
+            "booster-ticket": 1
           }
         },
         {

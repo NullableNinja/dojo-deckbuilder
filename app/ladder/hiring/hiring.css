@@ -81,3 +81,14 @@
   .temp-deck summary::before { transition: none; }
   .temp-resumes { scroll-snap-type: none; }
 }
+
+/* Keep one card (owner, Dec 17): a radio list of the drafted cards, paper tiles with an ember edge when chosen. */
+.temp-keep { margin: 14px 0; }
+.temp-keep h3 { margin: 0 0 4px; font: 800 18px/1.2 var(--pf-display); color: var(--pf-ink); }
+.temp-keep-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 10px 0; }
+.temp-keep-card { display: grid; gap: 2px; min-height: 44px; padding: 8px 10px; text-align: start; cursor: pointer; color: var(--pf-ink); background: var(--pf-surface-raised); border: 2px solid var(--pf-line); border-radius: 4px; box-shadow: 2px 3px 0 var(--pf-object-shadow); }
+.temp-keep-card small { color: var(--pf-muted); font-size: 12px; }
+.temp-keep-card[aria-checked="true"] { border-color: var(--pf-action); box-shadow: 3px 4px 0 var(--pf-action); }
+.temp-keep-card:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.temp-keep-card:disabled { cursor: not-allowed; opacity: .55; box-shadow: none; }
+

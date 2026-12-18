@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { loadEconomy } from "../../scripts/lib/economy-inputs.mjs";
-import { claimSlot, claimedToday, daySeed, foundPack, LOST_AND_FOUND_KEY, peekRecord, picksPerDay, readRecord, todayStatus } from "../../app/collection/lost-and-found-pack.ts";
+import { claimSlot, claimedToday, daySeed, filedMatchToday, foundPack, LOST_AND_FOUND_KEY, peekRecord, picksPerDay, readRecord, todayStatus } from "../../app/collection/lost-and-found-pack.ts";
 import { SAVE_RECORDS } from "../../app/platform/save-manifest.ts";
 import { measureLostAndFound } from "../../scripts/measure/lost-and-found-measure.mjs";
 
@@ -14,11 +14,11 @@ const memory = () => { const data = new Map(); return { getItem: (key) => data.g
 const record = (salt = 11) => ({ version: 1, salt, claimed: null });
 const fileInto = (holder) => (card) => { const filed = economy.claimCard(holder.state, card); if (filed.error) return false; holder.state = filed.state; return true; };
 
-test("the earn rule (earnRules.ideas lost-and-found) reads off by default and on from freeClaimsPerDay", () => {
+test("the earn rule (earnRules.ideas lost-and-found) reads off when missing or off, and on from freeClaimsPerDay", () => {
   const rules = (rule) => ({ ideas: { rules: [{ id: "lost-and-found", ...rule }] } });
   assert.equal(picksPerDay(undefined), 0);
   assert.equal(picksPerDay({}), 0);
-  assert.equal(picksPerDay(economy.packs.earnRules), 0, "shipped off");
+  assert.equal(picksPerDay(economy.packs.earnRules), 1, "shipped on (owner, Dec 17)");
   assert.equal(picksPerDay(rules({ enabled: false, freeClaimsPerDay: 1 })), 0);
   assert.equal(picksPerDay(rules({ enabled: true, freeClaimsPerDay: "nope" })), 0);
   assert.equal(picksPerDay(rules({ enabled: true, freeClaimsPerDay: 1 })), 1);
@@ -54,27 +54,27 @@ test("one claim a day: the first pick files the card, a second is refused, tomor
   const storage = memory();
   const holder = { state: fresh() };
   const today = foundPack(economy, holder.state, "2026-12-12", 11);
-  const first = claimSlot(record(), today, 2, { storage, picks: 1, file: fileInto(holder) });
+  const first = claimSlot(record(), today, 2, { storage, picks: 1, matchFiledToday: true, file: fileInto(holder) });
   assert.equal(first.error, null);
   assert.equal(first.card, today.cards[2]);
   assert.ok(economy.ownedCards(holder.state).has(first.card), "filed into the career");
   assert.ok(claimedToday(first.record, "2026-12-12"));
   assert.deepEqual(JSON.parse(storage.getItem(LOST_AND_FOUND_KEY)).claimed.cards, today.cards, "the tray is kept as it was");
 
-  const again = claimSlot(first.record, today, 0, { storage, picks: 1, file: fileInto(holder) });
+  const again = claimSlot(first.record, today, 0, { storage, picks: 1, matchFiledToday: true, file: fileInto(holder) });
   assert.equal(again.error, "claimed");
 
   const tomorrow = foundPack(economy, holder.state, "2026-12-13", 11);
-  assert.equal(claimSlot(first.record, tomorrow, 0, { storage, picks: 1, file: fileInto(holder) }).error, null);
+  assert.equal(claimSlot(first.record, tomorrow, 0, { storage, picks: 1, matchFiledToday: true, file: fileInto(holder) }).error, null);
 });
 
 test("off, empty, a bad slot or a refused filing never marks the day", () => {
   const storage = memory();
   const pack = foundPack(economy, fresh(), "2026-12-12", 11);
-  assert.equal(claimSlot(record(), pack, 0, { storage, picks: 0, file: () => true }).error, "off");
-  assert.equal(claimSlot(record(), null, 0, { storage, picks: 1, file: () => true }).error, "empty");
-  assert.equal(claimSlot(record(), pack, 99, { storage, picks: 1, file: () => true }).error, "bad-slot");
-  const refused = claimSlot(record(), pack, 0, { storage, picks: 1, file: () => false });
+  assert.equal(claimSlot(record(), pack, 0, { storage, picks: 0, matchFiledToday: true, file: () => true }).error, "off");
+  assert.equal(claimSlot(record(), null, 0, { storage, picks: 1, matchFiledToday: true, file: () => true }).error, "empty");
+  assert.equal(claimSlot(record(), pack, 99, { storage, picks: 1, matchFiledToday: true, file: () => true }).error, "bad-slot");
+  const refused = claimSlot(record(), pack, 0, { storage, picks: 1, matchFiledToday: true, file: () => false });
   assert.equal(refused.error, "not-filed");
   assert.equal(refused.record.claimed, null);
   assert.equal(storage.getItem(LOST_AND_FOUND_KEY), null);
@@ -129,4 +129,34 @@ test("the install's salt and claim never leave the device: a save bundle leaves 
   const bundle = collectBundle(keys(storage), { light: false }, new Date("2026-12-12T12:00:00Z"));
   assert.equal("paper-fu-lost-and-found-v1" in bundle.keys, false);
   assert.equal(bundle.keys["paper-fu-theme"], "dark", "other records still travel");
+});
+
+test("the daily pick waits until a match is filed that day (owner, Dec 17), and waiting never marks the day", () => {
+  const storage = memory();
+  const holder = { state: fresh() };
+  const before = holder.state;
+  const pack = foundPack(economy, holder.state, "2026-12-12", 11);
+  const waiting = claimSlot(record(), pack, 0, { storage, picks: 1, matchFiledToday: false, file: fileInto(holder) });
+  assert.equal(waiting.error, "waiting");
+  assert.equal(waiting.record.claimed, null);
+  assert.equal(storage.getItem(LOST_AND_FOUND_KEY), null);
+  assert.equal(holder.state, before, "nothing filed");
+  const status = todayStatus(record(), pack, "2026-12-12", 1, false);
+  assert.equal(status.shown, true);
+  assert.equal(status.done, false);
+  assert.match(status.note, /after today's first match/i);
+  assert.doesNotMatch(todayStatus(record(), pack, "2026-12-12", 1, true).note, /first match/i);
+});
+
+test("a match filed today is a match receipt (an engine mode) whose filing falls on the local day; a grant is not", () => {
+  const modes = economy.packs.earnRules.modes.map((entry) => entry.mode);
+  const localNoon = (day) => new Date(`${day}T12:00:00`).toISOString();
+  const day = "2026-12-12";
+  assert.equal(filedMatchToday([], modes, day), false);
+  assert.equal(filedMatchToday([{ matchId: "office-pool:3", mode: "idea:office-pool", at: localNoon(day) }], modes, day), false, "a grant");
+  assert.equal(filedMatchToday([{ matchId: "contract:x", mode: "job-board", at: localNoon(day) }], modes, day), false, "a contract fee");
+  assert.equal(filedMatchToday([{ matchId: "m1", mode: "quick-duel", at: localNoon("2026-12-11") }], modes, day), false, "yesterday's match");
+  assert.equal(filedMatchToday([{ matchId: "m1", mode: "quick-duel", at: null }], modes, day), false, "no time filed");
+  assert.equal(filedMatchToday([{ matchId: "m2", mode: "quick-duel", at: localNoon(day) }], modes, day), true);
+  assert.equal(filedMatchToday([{ matchId: "m3", mode: "tag-team", at: localNoon(day) }], modes, day), true);
 });

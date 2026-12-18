@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import cardsJson from "../data/cards.json";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
-import { careerStore, economy } from "../career/career";
+import { careerStore, forecastContractPay } from "../career/career";
 import { levelMeritOf } from "../result/payroll-reveal";
 import { catalogCardName, fighterShortName, ownedFighters } from "../play/fighter-roster";
 import { matchTable } from "../result/match-edition";
@@ -56,7 +56,7 @@ function FeeForecast({ posting }: { posting: Posting }) {
   const fees = [["By hand", null], ["Unwatched Auto", unattended]] as const;
   return <dl className="job-fee-forecast" aria-label="Contract fee on a win">{fees.map(([label, control]) => {
     const request = { day, contractId: contract.id, tier: contract.tier, control };
-    const { payroll } = economy.applyJobBoard(state, request);
+    const payroll = forecastContractPay(state, request);
     const extras = [payroll.tickets && `${payroll.tickets} ${payroll.tickets === 1 ? "Ticket" : "Tickets"}`, payroll.stubs && `${payroll.stubs} ${payroll.stubs === 1 ? "Stub" : "Stubs"}`].filter(Boolean).join(" + ");
     return <div key={label}><dt>{label}</dt><dd><b>{payroll.merit} Merit</b>{extras && ` + ${extras}`}<small>{levelMeritOf(payroll)} toward Clearance</small></dd></div>;
   })}</dl>;
