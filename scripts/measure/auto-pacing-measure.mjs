@@ -54,6 +54,8 @@ const LEVELS = [1, 5, 10, 20, 30];
 const SESSION_MINUTES = 60;
 const MAX_SESSIONS = 40;
 const UNWATCHED_SOURCES = ["unwatched", "ladder-auto", "auto-continue"];
+/** The event kind a watched Ladder reel's bout files under in the proposals (Timesheet-exempt, counted in full). */
+const WATCHED_LADDER_EVENT = "ladder-watched";
 
 /**
  * The three proposals (docs/design/auto-pacing-case-study.md part 3). Each is a target, not hand-picked weights: Auto
@@ -113,16 +115,23 @@ export function applyProposal(packs, proposal, { storyQuickFile = false } = {}) 
   earn.clearance.watchedBySpeed = weights.bySpeed;
   earn.autoPlay.allAutoMeritShare = proposal.matShare;
   earn.tables.find((table) => table.id === "auto-battle").meritShare = proposal.autoBattleShare;
-  // The watched reel is never charged; each unwatched source may pay at most unwatchedDaily a day (modelled with a
-  // large allowance and per-source day shares: the sim plays one way at a time, so the shares never mix).
-  const allowance = 10_000_000;
-  // Sparring keeps today's room (its share of today's allowance), whatever the allowance becomes.
-  const offlineRoom = Math.floor(earn.timesheet.dailyMerit * (earn.timesheet.sources.offline?.dayShare ?? 1));
-  earn.timesheet.dailyMerit = allowance;
-  if (earn.timesheet.sources.offline) earn.timesheet.sources = { ...earn.timesheet.sources, offline: { ...earn.timesheet.sources.offline, dayShare: offlineRoom / allowance } };
-  earn.timesheet.sources = { ...earn.timesheet.sources, "ladder-watched": { label: "Ladder auto-battle you watched" } };
+  // The watched reel is never charged. Each unwatched source gets a room a day, and the Timesheet's allowance is the
+  // rooms added up, so the day's unattended total is bounded: the Ladder's unwatched Auto (ladder-auto and
+  // auto-continue; the design gives the two ONE shared room, which the engine's per-source dayShare cannot say yet, so
+  // a player mixing both could reach twice it; the simulator plays one at a time), the mat's unwatched turns, and
+  // sparring and the Quarterly Review's coaching at their rooms today.
+  const today = earn.timesheet;
+  const todayRoom = (source) => Math.floor(today.dailyMerit * (today.sources[source]?.dayShare ?? 1));
   const daily = typeof unwatchedDaily === "number" ? { ladder: unwatchedDaily, mat: unwatchedDaily } : unwatchedDaily;
-  for (const source of UNWATCHED_SOURCES) earn.timesheet.sources[source] = { ...earn.timesheet.sources[source], dayShare: Math.min(1, (source === "unwatched" ? daily.mat : daily.ladder) / allowance) };
+  const rooms = { "ladder-auto": daily.ladder, "auto-continue": daily.ladder, unwatched: daily.mat, offline: todayRoom("offline"), "quarterly-review": todayRoom("quarterly-review") };
+  const allowance = daily.ladder + daily.mat + rooms.offline + rooms["quarterly-review"];
+  earn.timesheet = {
+    ...today,
+    dailyMerit: allowance,
+    sources: { ...Object.fromEntries(Object.entries(today.sources).map(([id, source]) => [id, { ...source, dayShare: Math.min(1, ((rooms[id] ?? 0) + 0.5) / allowance) || undefined }])), "ladder-watched": { label: "Ladder auto-battle you watched" } },
+    // A watched reel is never charged: its bouts file under their own event kind, exempt like Story's.
+    exempt: { ...today.exempt, events: [...(today.exempt?.events ?? []), WATCHED_LADDER_EVENT] },
+  };
   if (proposal.levelCostCap) capLevelCosts(packs, proposal.levelCostCap);
   return packs;
 }
@@ -153,7 +162,8 @@ function boutReceipt(way, { serial, won, day, watchedSource }) {
   if (way.play === "unwatched") return { ...base, ...event, control: { turns: TURNS, autoTurns: TURNS, unwatchedTurns: TURNS } };
   // The Ladder's auto-battle files on the auto-battle table: today as ladder-auto whether watched or not.
   const source = way.play === "ladder-unwatched" ? "auto-continue" : watchedSource ? "ladder-watched" : "ladder-auto";
-  return { ...base, ...event, table: "auto-battle", played: {}, timesheet: { source } };
+  const kind = source === "ladder-watched" ? { event: WATCHED_LADDER_EVENT } : event;
+  return { ...base, ...kind, table: "auto-battle", played: {}, timesheet: { source } };
 }
 
 /** A career at Level `level`, as if it had just got there. */

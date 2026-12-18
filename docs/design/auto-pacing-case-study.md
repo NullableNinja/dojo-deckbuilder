@@ -39,9 +39,9 @@ assumptions; they are listed in the script's `WAYS` with a source for each. The 
   A level-up on watched Auto then takes under 50 minutes through Level 5, and 93 to 105 minutes (one evening) at every
   level after that. Hand play stays about 1.3 times faster.
 
-  The curve cap shortens the typical path to Level 30 from about 95 hours to about 48. That is the owner's call (see
-  "Questions for the owner"). B's Auto changes can ship without it: the "B without the curve cap" column shows what
-  that gives.
+  The curve cap shortens the typical path to Level 30 from about 95 hours to about 48. The lead decided to ship it on
+  the owner's behalf (see "Decided (Dec 18)"). The "B without the curve cap" column shows what B's Auto changes give on
+  their own.
 
 ## 1. How Auto works today
 
@@ -238,7 +238,7 @@ Minutes per level-up at Level 10, and the multiple by which hand play is faster:
 
 | Data (`content/packs.json`) | Old | New |
 |---|---|---|
-| `earnRules.timesheet` daily room | 750 a day, shared by every source | a room per source (`dayShare` of a 5,150 `dailyMerit`): `ladder-auto` and `auto-continue` share 1,350, `unwatched` 3,550, `offline` keeps today's 250 |
+| `earnRules.timesheet` daily room | 750 a day, shared by every source | a room per source, and `dailyMerit` the rooms added up (5,900): `ladder-auto` and `auto-continue` share one room of 1,350 (the engine's per-source `dayShare` cannot express a shared room yet, so the economy lane adds a room group or merges the two sources), `unwatched` 3,550, `offline` keeps today's 250 and `quarterly-review` today's 750 |
 | New Timesheet-free source for a watched Ladder reel | (charged as `ladder-auto`) | `ladder-watched`, weight 1, not charged |
 | `earnRules.tables` `auto-battle` `meritShare` | 0.6 | 0.15 (all counted when watched) |
 | `earnRules.clearance.weights` `ladder-auto`, `auto-continue` | 0.1 | 0.346 |
@@ -272,12 +272,13 @@ the minute: 15 Merit, all toward your level") so the smaller per-bout number doe
 - **On-the-clock filing for unwatched Auto is a design**, not something the game does today. The numbers model a
   background bout that takes its reel's length.
 
-## Questions for the owner
+## Decided (Dec 18)
 
-1. **The curve cap.** Target B makes no level cost more than 1,800 Merit, which brings Level 30 from about 95 hours
-   of typical play to about 48. It is the only way a level-up at Level 20+ fits in an evening, by hand or on Auto.
-   Without the cap, B's Auto changes still end "days" on Auto: 93 minutes at Level 10, but 3.8 hours at Level 20 and
-   6.2 at 30. Conservative default if unanswered: ship B's Auto changes now and hold the cap.
-2. **What a "session" is.** These tables use 60 minutes. At 30-minute sessions, B's watched Ladder level-up at Level
-   10 takes four sessions. Hitting one 30-minute session per level would need C's 1,200 cap or lower, which shortens
-   Level 30 to about 36 hours.
+The owner delegated these to the lead, who decided:
+
+1. **The curve cap ships.** No level costs more than 1,800 Merit, Level 30 is at 41,750, and each post-30 reward is
+   1,800.
+2. **A session is 60 minutes.** There is no 1,200 cap (Target C's).
+3. **On-the-clock filing for unwatched Auto, and retiring the hand-off cap, are deferred.** The Auto-and-economy lane
+   ships B's numbers and the cap in its Step 2 PR. Until on-the-clock filing exists, the per-source Timesheet rooms
+   bound the day's unattended total.

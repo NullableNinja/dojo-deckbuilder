@@ -121,6 +121,19 @@ How the owner's two shapes map onto it:
 - **"More after":** levels 6 to 10 are one more HP and four looks (Brass Nameplate, Signature Finisher, Dress Uniform,
   Black Folder), so the late track is a chase without power creep. Four levels play and six are looks.
 
+### Old versus new
+
+| | Before (Field Commendation) | Now (Personnel Track) |
+|---|---|---|
+| Per fighter | one slot, filed once for 1 Gold Star | ten levels, filed in order, 13 Gold Stars in all |
+| What plays | one option: Conditioning +1 max HP (+2.7), Fast-tracked (+0.8) or Second Wind (+2.4) | Conditioning +1 HP (+2.5), a Specialty (Opening Strike +3.3, Opening Guard +3.1 or Quick Start +2.3), the Signature Move (+2.9), Conditioning II +1 HP (+2.5) |
+| Most a fighter gains | +2.7 win-rate points | +10.3 to +12.3 (cap 12.5) |
+| Changing your mind | the option, free | the Specialty, free; a level only in the visit it was filed |
+| Gates | a Gold Star | price, the level before, and the fighter's Mastery seals at levels 3, 5 and 8 |
+| Looks | none | six: Field Uniform, Legend File, Brass Nameplate, Signature Finisher, Dress Uniform, Black Folder |
+| Where | the Forge's Upgrade a fighter screen; a line on the Personnel File | the full track on the Personnel File's Record tab and on the Forge's screen |
+| Card refinements | +1 Attack Power or Guard, one a match | unchanged |
+
 ### How the numbers were chosen
 
 The first draft measured too big, and it was cut back three times. All figures are paired seeds on the Second
