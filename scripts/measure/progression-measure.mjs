@@ -85,19 +85,29 @@ function modeLevels(packs) {
 const dayName = (day) => new Date(Date.UTC(2027, 0, 1 + day)).toISOString().slice(0, 10);
 
 /**
+ * The career a simulation starts from: new, or (`collection: "complete"`) one that owns every booster card, so each
+ * Booster Ticket it earns turns into Merit (packs.json boosterRules.completedCollection), as it does for a late player.
+ */
+export function startingCareer(economy, { profileId, rngSeed, collection = "fresh" }) {
+  const fresh = economy.newCareer({ profileId, createdAt: "2027-01-01T00:00:00Z", rngSeed });
+  if (collection !== "complete") return fresh;
+  return economy.settle({ ...fresh, opened: economy.boosters.flatMap((pack) => pack.cards.map((card) => card.catalogId)) }).state;
+}
+
+/**
  * One simulated player. `plan(state, clock)` is called each day; every activity files through the real economy.
  * Returns the Merit and level after every simulated minute block, so callers can read hours-to-level.
  * `away` (off by default, as the curve was fitted): the rest of each day away from the app, banking Paid Time Off
  * (`pto`) and filing a sheet of sparring reports at the sparring difficulty (`offline`), both through the real economy.
  */
-export function simulate(economy, { hours = 120, seed = 7, session = { ...SESSION }, only = null, auto = null, away = null } = {}) {
+export function simulate(economy, { hours = 120, seed = 7, session = { ...SESSION }, only = null, auto = null, away = null, collection = "fresh" } = {}) {
   const rng = new Rng(seed);
   const opensAt = modeLevels(economy.packs);
   const open = (state, mode) => economy.unlockEverything || economy.levelFor(state.merit) >= opensAt(mode);
-  let state = economy.newCareer({ profileId: "sim", createdAt: "2027-01-01T00:00:00Z", rngSeed: seed });
+  let state = startingCareer(economy, { profileId: "sim", rngSeed: seed, collection });
   let minutes = 0;
   let serial = 0;
-  const trace = [{ minutes: 0, merit: 0, paid: 0, level: 1 }];
+  const trace = [{ minutes: 0, merit: state.merit, paid: economy.lifetimeMerit(state), level: economy.levelFor(state.merit) }];
   const note = () => trace.push({ minutes, merit: state.merit, paid: economy.lifetimeMerit(state), level: economy.levelFor(state.merit) });
   const turns = session.turnsPerMatch;
   const autoTurns = auto === "all" ? turns : auto === "none" ? 0 : Math.round(turns * session.autoTurnShare);
@@ -192,10 +202,10 @@ export function meritAt(trace, hours) {
 }
 
 /** Merit per hour of one mode alone (first day's bonus included, averaged over `hours`): counted toward the level, and paid. */
-export function modeRates(economy, mode, { hours = 10, auto = null, seed = 11, session = SESSION } = {}) {
-  const { trace } = simulate(economy, { hours, seed, only: mode, auto, session: { ...session } });
+export function modeRates(economy, mode, { hours = 10, auto = null, seed = 11, session = SESSION, collection = "fresh" } = {}) {
+  const { trace } = simulate(economy, { hours, seed, only: mode, auto, session: { ...session }, collection });
   const perHour = (value) => Math.round(value / (trace.at(-1).minutes / 60));
-  return { counted: perHour(trace.at(-1).merit), paid: perHour(trace.at(-1).paid) };
+  return { counted: perHour(trace.at(-1).merit - trace[0].merit), paid: perHour(trace.at(-1).paid - trace[0].paid) };
 }
 /** Merit per hour of one mode alone that counts toward the level. */
 export const modeRate = (economy, mode, options) => modeRates(economy, mode, options).counted;

@@ -11,7 +11,7 @@
 //   node --experimental-strip-types scripts/measure/job-board-measure.mjs
 import { Rng } from "../../engine/rng.mjs";
 import { loadEconomy } from "../lib/economy-inputs.mjs";
-import { modeRates, SESSION } from "./progression-measure.mjs";
+import { modeRates, SESSION, startingCareer } from "./progression-measure.mjs";
 import { dayBoard, shiftDay, TIERS } from "../../app/today/job-board.ts";
 import { postings } from "../../app/today/job-support.ts";
 import { bonusClauseOf } from "../../app/today/job-bout.ts";
@@ -52,13 +52,16 @@ const rewardsOf = (grant) => Object.entries(grant).map(([kind, count]) => ({ kin
  * One seeded player's Job Board days. A full board pays `bonus` Merit (a sweep) or `fullBoardGrant`; a won bout meets
  * its tier's clause at the tier's pass rate (`passRates`) and is then paid `clauseGrant`. Returns Merit counted per
  * hour, the Ticket Stubs the clause and the full board pay an hour (three make a Booster Ticket), and the share of days with a full board.
+ * `collection: "complete"` starts from a career that owns every booster card, so each Booster Ticket (the full-board
+ * prize included) turns into Merit as it lands.
  */
-export function simulateBoard(economy, { bonus = 0, seed, days = DAYS, fullBoardGrant = {}, clauseGrant = {}, passRates = {} }) {
+export function simulateBoard(economy, { bonus = 0, seed, days = DAYS, fullBoardGrant = {}, clauseGrant = {}, passRates = {}, collection = "fresh" }) {
   const rng = new Rng(seed);
   const clauseRng = new Rng(seed + 1_000_003);
   let stubs = 0;
   const pay = (receiptId, grant) => { stubs += grant["ticket-stub"] ?? 0; state = economy.grantRewards(state, { receiptId, mode: "job-board", rewards: rewardsOf(grant) }).state; };
-  let state = economy.newCareer({ profileId: "jobs-sim", createdAt: "2027-01-01T00:00:00Z", rngSeed: seed });
+  let state = startingCareer(economy, { profileId: "jobs-sim", rngSeed: seed, collection });
+  const startMerit = state.merit;
   let progress = emptyJobProgress();
   let minutes = 0, serial = 0, fullBoards = 0;
   const start = "2027-01-04";
@@ -84,10 +87,24 @@ export function simulateBoard(economy, { bonus = 0, seed, days = DAYS, fullBoard
     }
   }
   const hours = minutes / 60;
-  return { perHour: state.merit / hours, stubsPerHour: stubs / hours, fullBoardShare: fullBoards / days };
+  return { perHour: (state.merit - startMerit) / hours, stubsPerHour: stubs / hours, fullBoardShare: fullBoards / days };
 }
 
 const average = (runs, key) => runs.reduce((sum, run) => sum + run[key], 0) / runs.length;
+
+/**
+ * The shipped board's Merit an hour against the Ladder's, for a new career and for one with a complete collection
+ * (where the full-board Booster Ticket, like every ticket, pays Merit). `passRates` defaults to every win meeting
+ * its clause, an upper bound. The guard: each ratio stays at or under JOB_BOARD_PREMIUM.
+ */
+export function shippedPremium(economy, { seeds = SEEDS, days = DAYS, passRates = { routine: { rate: 1 }, standard: { rate: 1 }, hazardous: { rate: 1 } } } = {}) {
+  return Object.fromEntries(["fresh", "complete"].map((collection) => {
+    const runs = seeds.map((seed) => simulateBoard(economy, { seed, days, passRates, collection, fullBoardGrant: FULL_BOARD_BONUS, clauseGrant: BONUS_CLAUSE_PAY }));
+    const board = Math.round(average(runs, "perHour"));
+    const ladder = modeRates(economy, "ladder", { collection }).counted;
+    return [collection, { board, ladder, ratio: board / ladder }];
+  }));
+}
 
 async function main() {
   const economy = loadEconomy();
@@ -105,9 +122,12 @@ async function main() {
     return perHour;
   };
   for (const bonus of BONUSES) line(`full board ${String(bonus).padStart(3)}, no clause`, { bonus });
-  const shipped = line(`shipped (content/packs.json): full board ${words(FULL_BOARD_BONUS)}, clause ${words(BONUS_CLAUSE_PAY)}`, { fullBoardGrant: FULL_BOARD_BONUS, clauseGrant: BONUS_CLAUSE_PAY });
-  const ceiling = Math.round(ladder * JOB_BOARD_PREMIUM);
-  console.log(shipped <= ceiling ? `The shipped Job Board stays within ${Math.round((JOB_BOARD_PREMIUM - 1) * 100)}% of the Ladder (${shipped} <= ${ceiling}).` : `WARNING: the shipped Job Board pays more than ${Math.round(JOB_BOARD_PREMIUM * 100)}% of the Ladder (${shipped} > ${ceiling}).`);
+  line(`shipped (content/packs.json): full board ${words(FULL_BOARD_BONUS)}, clause ${words(BONUS_CLAUSE_PAY)}`, { fullBoardGrant: FULL_BOARD_BONUS, clauseGrant: BONUS_CLAUSE_PAY });
+  const premium = shippedPremium(economy, { passRates });
+  for (const [collection, { board, ladder: rate, ratio }] of Object.entries(premium)) {
+    const verdict = ratio <= JOB_BOARD_PREMIUM ? "within" : "WARNING: over";
+    console.log(`  ${collection} collection, shipped: board ${board} against the Ladder's ${rate} Merit an hour (${Math.round(ratio * 100)}%), ${verdict} the ${Math.round(JOB_BOARD_PREMIUM * 100)}% ceiling`);
+  }
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) await main();

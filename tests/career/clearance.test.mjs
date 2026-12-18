@@ -140,6 +140,8 @@ test("the measured table: 60 minutes a day reaches Level 30 near its target with
   assert.ok(without > withAway && without <= target * 1.15, `without time away: ${without.toFixed(1)} h`);
   // Hand play stays well ahead (owner, Dec 17: "Hand play should still earn more than Auto, but Auto should feel good").
   assert.ok(allAuto > withAway * 2, `all on Auto, never away: ${allAuto?.toFixed(1)} h`);
+  // ...but Auto still gets there: measured 155.1 h (lead review of #126, item 6; #106 held it at 185 on the old curve).
+  assert.ok(allAuto <= 170, `all on Auto reaches Level 30 within 170 h: ${allAuto?.toFixed(1)} h`);
 });
 
 function memoryStorage() {
