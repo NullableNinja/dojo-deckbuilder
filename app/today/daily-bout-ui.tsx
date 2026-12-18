@@ -2,9 +2,10 @@
 // from app/today/daily-bout.ts and the engine's event log; nothing here decides a rule.
 import { useEffect, useMemo, useState } from "react";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
-import { dailyNumber, dailyResultOf, dayLabel, shareText, streaks, type DailyMark, type DailyRecord, type DailyResult } from "./daily-bout.ts";
+import { dailyNumber, dailyResultOf, dayLabel, shareText, streakHeading, streaks, streakWords, type DailyMark, type DailyRecord, type DailyResult } from "./daily-bout.ts";
 import { localDayNumber, untilLocalMidnight } from "./local-day.ts";
-import { dailyFormat, QUOTA_TERMS } from "./quota-contract.ts";
+import { ChallengeBrief, ChallengeCardFace, ChallengeResult } from "./daily-challenge-ui";
+import type { DailyChallengeFiling } from "./daily-reward.ts";
 import { fileDailyResult, useDailyRecord } from "./daily-store.ts";
 import { dailyBoutAction, fighterById as byId, fighterName, launchDailyBout, todaysBout } from "./daily-launch.ts";
 import { useMatchEdition } from "../result/match-edition";
@@ -20,7 +21,7 @@ import { DIFFICULTIES } from "../play/play-setup-settings";
 import { useDailyClock } from "./use-daily-clock";
 import { isNightShiftDay } from "./today-day";
 
-export { dailyResultOf };
+export { dailyResultOf, streakHeading, streakWords };
 
 const MARK_LABEL: Record<DailyMark, string> = { hit: "You out-hit them", hurt: "They out-hit you", even: "Even round", ko: "Knockout", down: "You went down" };
 
@@ -72,7 +73,7 @@ const officialFilings = new WeakMap<EngineGame, boolean>();
  * On the mat's result: shows the strip, the streak and the share button. `official`: whether the mat filed this result
  * as the day's official one when the match ended (app/result/match-filing.ts); without it, the receipt files the result once.
  */
-export function DailyReceipt({ game, setup, assisted = false, official: filedOfficial }: { game: EngineGame; setup: SessionSetup; assisted?: boolean; official?: boolean }) {
+export function DailyReceipt({ game, setup, assisted = false, official: filedOfficial, challenge }: { game: EngineGame; setup: SessionSetup; assisted?: boolean; official?: boolean; challenge?: DailyChallengeFiling | null }) {
   const result = useMemo(() => dailyResultOf(game, setup, 0, { assisted }), [game, setup, assisted]);
   const practice = setup.event?.practice === true;
   const [official, setOfficial] = useState(() => !practice && (filedOfficial ?? officialFilings.get(game) ?? false));
@@ -89,10 +90,11 @@ export function DailyReceipt({ game, setup, assisted = false, official: filedOff
   const streak = streaks(record, localDayNumber());
   return <section className="daily-receipt" aria-labelledby="daily-receipt-title">
     <header><span className="eyebrow">Paper-Fu Daily #{dailyNumber(result.day)} · {dayLabel(result.day)}</span><h3 id="daily-receipt-title">{official ? "Official result filed" : "Practice run"} <AssistedStamp result={shown} /></h3>
-      <p>{official ? "The first finished bout of the day is the one that counts. Everyone played this exact shuffle." : filed ? `This issue's official result: ${filed.won ? `a win in ${filed.rounds} rounds` : `a loss in round ${filed.rounds}`}. Practice leaves it as filed.` : "This is a practice result."}</p></header>
+      <p>{official ? "The first finished bout of the day is the one that counts for the streak. Everyone played this exact card, challenge and shuffle." : filed ? `This issue's official result: ${filed.won ? `a win in ${filed.rounds} rounds` : `a loss in round ${filed.rounds}`}. Practice leaves it as filed.` : "This is a practice result."}</p></header>
+    {challenge && <ChallengeResult filing={challenge} card={todaysBout(result.day).card} />}
     <Strip marks={shown.strip} />
     <dl className="daily-receipt-facts"><div><dt>Streak</dt><dd>{streak.played} {streak.played === 1 ? "day" : "days"}</dd></div><div><dt>Win streak</dt><dd>{streak.wins}</dd></div><div><dt>Biggest hit</dt><dd>{shown.biggestHit}</dd></div></dl>
-    <div className="daily-receipt-actions">{filed && <ShareButton result={filed} label="Share the official receipt" quiet />}{filed && <button type="button" className="button ghost" onClick={() => launchDailyBout(todaysBout(result.day), true, setup.event?.from)}>Retry as practice</button>}<LeadOn label={setup.event?.from === "#today" ? "Back to Today" : "Daily Bout desk"} onPress={() => navigate({ page: setup.event?.from === "#today" ? "today" : "daily" })} /></div>
+    <div className="daily-receipt-actions">{filed && <ShareButton result={filed} label="Share the official receipt" quiet />}{filed && <button type="button" className="button ghost" onClick={() => launchDailyBout(todaysBout(result.day), true, setup.event?.from)}>Retry for the card</button>}<LeadOn label={setup.event?.from === "#today" ? "Back to Today" : "Daily Bout desk"} onPress={() => navigate({ page: setup.event?.from === "#today" ? "today" : "daily" })} /></div>
   </section>;
 }
 
@@ -133,6 +135,24 @@ export function WeeklyReviewLink() {
   </a>;
 }
 
+/** A running streak as a brass chip ("Day 4 streak, keep it alive"); nothing before the first filed day. */
+export function StreakChip({ text }: { text: string | null }) {
+  return text ? <span className="daily-streak-chip">{text}</span> : null;
+}
+
+/**
+ * The Daily Bout desk's fight bar: today's result, the one fight button and the streak at stake, pinned above the thumb
+ * bar on phones (`.pf-pinned-cta`) so the action is in reach however far the poster scrolls.
+ */
+function DailyFight({ bout, result, streak }: { bout: ReturnType<typeof todaysBout>; result: DailyResult | undefined; streak: ReturnType<typeof streaks> }) {
+  const { stake } = streakWords(streak, Boolean(result));
+  return <div className="daily-hero-fight pf-pinned-cta">
+    {result && <p className="daily-bout-status">{result.won ? "Won" : "Lost"} today's official bout in {result.rounds} {result.rounds === 1 ? "round" : "rounds"} <AssistedStamp result={result} /></p>}
+    <button type="button" className="bout-fight" onClick={() => launchDailyBout(bout, Boolean(result))}>{dailyBoutAction(bout, Boolean(result))} <span aria-hidden="true">→</span></button>
+    {stake && <p className="daily-stake">{stake}</p>}
+  </div>;
+}
+
 /** The Daily Bout's attendance record: the streak facts and the last 14 days (the Daily Bout page and Today share it). */
 export function AttendanceRecord({ record, today }: { record: DailyRecord; today: number }) {
   const streak = streaks(record, today);
@@ -140,7 +160,7 @@ export function AttendanceRecord({ record, today }: { record: DailyRecord; today
   const [selected, setSelected] = useState<number | null>(null);
   const filing = selected === null || !history.includes(selected) ? undefined : record.results[selected];
   return <>
-    <dl className="daily-receipt-facts"><div><dt>Win streak</dt><dd>{streak.wins}</dd></div><div><dt>Bouts filed</dt><dd>{streak.total}</dd></div><div><dt>Wins</dt><dd>{streak.totalWins}</dd></div></dl>
+    {streak.total > 0 && <dl className="daily-receipt-facts"><div><dt>Win streak</dt><dd>{streak.wins}</dd></div><div><dt>Bouts filed</dt><dd>{streak.total}</dd></div><div><dt>Wins</dt><dd>{streak.totalWins}</dd></div></dl>}
     <ol className="daily-calendar" aria-label="The last 14 days">
       {history.map((day) => {
         const entry = record.results[day];
@@ -162,7 +182,6 @@ export default function DailyBoutPage() {
   const now = useDailyClock();
   const today = localDayNumber(now);
   const bout = todaysBout(today);
-  const format = dailyFormat(today);
   const talk = faceOff(bout.fighterId, bout.opponentId, bout.seed);
   const record = useDailyRecord();
   const result = record.results[today];
@@ -172,7 +191,7 @@ export default function DailyBoutPage() {
       <header className="daily-hero-heading">
         <span className="daily-issue">Paper-Fu Daily #{bout.number}</span>
         <h1 id="daily-title">The Daily Bout</h1>
-        <p className="daily-deckline">Seeded match <span aria-hidden="true">·</span> {dayLabel(today)}{format.id === "quota" && <> <span aria-hidden="true">·</span> {format.label}</>}</p>
+        <p className="daily-deckline">{bout.type.name} <span aria-hidden="true">·</span> {dayLabel(today)}</p>
       </header>
       <div className="daily-ring" role="group" aria-label={`${fighterName(bout.fighterId)} versus ${fighterName(bout.opponentId)}`}>
         <Standee catalogId={bout.fighterId} side="left" />
@@ -180,15 +199,17 @@ export default function DailyBoutPage() {
         <Standee catalogId={bout.opponentId} side="right" />
         {talk.rivalry && <p className="daily-rivalry"><b>{talk.rivalry.name}</b>{talk.left && <span>{fighterName(bout.fighterId)}: “{talk.left}”</span>}</p>}
       </div>
+      <div className="daily-hero-challenge">
+        <div className="daily-hero-card"><ChallengeCardFace catalogId={bout.card.catalogId} /></div>
+        <ChallengeBrief challenge={bout} heading="h2" />
+      </div>
+      <DailyFight bout={bout} result={result} streak={streak} />
       <div className="daily-hero-actions">
-        {result && <p className="daily-bout-status">{result.won ? "Won" : "Lost"} today's official bout in {result.rounds} {result.rounds === 1 ? "round" : "rounds"} <AssistedStamp result={result} /></p>}
-        <button type="button" className="bout-fight" onClick={() => launchDailyBout(bout, Boolean(result))}>{dailyBoutAction(bout, Boolean(result))} <span aria-hidden="true">→</span></button>
-        <span className="daily-countdown">Resets at local midnight · {untilNextBout(now)} left</span>
+        <span className="daily-countdown">Resets at local midnight · {untilNextBout(now)} left <StreakChip text={streakWords(streak, Boolean(result)).chip} /></span>
         {isNightShiftDay(new Date(now)) && <a className="button ghost" href={serializeRoute({ page: "campaigns", story: { view: "night-shift" } })}>Weekend Night Shift</a>}
         <details className="daily-hero-details">
           <summary>Bout briefing</summary>
-          {format.id === "quota" && <p><strong>{format.label}.</strong> {QUOTA_TERMS}</p>}
-          <p>Everyone gets the same fighters, shuffle, Market and opening scene against a Certified computer with the full catalog.</p>
+          <p>Everyone gets the same card, challenge, fighters, shuffle and Market against a Certified computer with the full catalog. Every day's challenge has been won at Certified in a seeded test, so each one can be done.</p>
           <p><strong>Certified difficulty.</strong> {DIFFICULTIES.certified.detail}</p>
           {!talk.rivalry && talk.left && <p><strong>{fighterName(bout.fighterId)}</strong> “{talk.left}”</p>}
           {talk.right && <p><strong>{fighterName(bout.opponentId)}</strong> “{talk.right}”</p>}
@@ -198,15 +219,15 @@ export default function DailyBoutPage() {
 
     <div className="daily-columns">
       <section className="daily-panel" aria-labelledby="daily-today-title">
-        <span className="eyebrow">Today's filing</span>
+        <span className="eyebrow">Today's Daily Bout</span>
         <h2 id="daily-today-title">{result ? (result.won ? `Won in ${result.rounds} rounds` : `Filed under defeated, round ${result.rounds}`) : "Not filed yet"} <AssistedStamp result={result} /></h2>
-        {result ? <><Strip marks={result.strip} /><p>{result.won ? `${result.hpLeft} HP to spare.` : `The opponent kept ${result.opponentHpLeft} HP.`} Biggest hit: {result.biggestHit}.</p><ShareButton result={result} /></> : <p>The first bout you finish today is your official result. Replays after that are practice.</p>}
+        {result ? <><Strip marks={result.strip} /><p>{result.won ? `${result.hpLeft} HP to spare.` : `The opponent kept ${result.opponentHpLeft} HP.`} Biggest hit: {result.biggestHit}.</p><ShareButton result={result} /></> : <p>The first bout you finish today is your official result. Retry for the card; your streak keeps the first result.</p>}
         {Boolean(result?.strip.length) && <p className="daily-legend"><span className="is-hit" /> you out-hit them <span className="is-hurt" /> they out-hit you <span className="is-even" /> even <span className="is-ko">★</span> K.O. <span className="is-down">✕</span> you went down</p>}
       </section>
 
       <section className="daily-panel" aria-labelledby="daily-streak-title">
         <span className="eyebrow">Attendance record</span>
-        <h2 id="daily-streak-title">{streak.played}-day streak</h2>
+        <h2 id="daily-streak-title">{streakHeading(streak)}</h2>
         <AttendanceRecord record={record} today={today} />
       </section>
     </div>

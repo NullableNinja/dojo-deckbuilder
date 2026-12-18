@@ -416,7 +416,7 @@
   "rerollsPerRun": 1,
   "rerollSummary": "At a lucky find or the Supply Closet, a reroll swaps all three offers for three new ones. Each run starts with rerollsPerRun free rerolls and can never hold or spend more than maxRerollsPerRun in total. To fund the reroll with a rewarded ad later, set rerollsPerRun to 0 and call grantReroll (app/ladder/ladder-run.ts) once the ad has played.",
   "maxRerollsPerRun": 1,
-  "plan": 3,
+  "plan": 4,
   "eliteHpBonus": 4,
   "vendingHpCost": 4,
   "events": [
@@ -954,7 +954,7 @@
     }
   ],
   "halfFloorShape": {
-    "summary": "Every half floor: a landing, a fork into two routes of exactly two stops (one layout dealt per half floor per run, engine/run/ladder-path.mjs dealLayouts), then the merchant, a Coffee Break and the door. A stop with `payoffs` deals a due errand payoff (engine/run/events.mjs duePayoff) before its own deck. Each layout carries a trade id; a run never deals the same trade on two half floors in a row, nor one trade more than twice. Routes are read by their tags (fight, quiet, risk, ...), never by id. Both routes are always two stops: length never signals risk.",
+    "summary": "Every half floor: a landing, a fork into two routes of exactly two stops (one layout dealt per half floor per run, engine/run/ladder-path.mjs dealLayouts), then the merchant, a Coffee Break, the door and the corridor (roll two, keep one). A stop with `payoffs` deals a due errand payoff (engine/run/events.mjs duePayoff) before its own deck. Each layout carries a trade id; a run never deals the same trade on two half floors in a row, nor one trade more than twice. Routes are read by their tags (fight, quiet, risk, ...), never by id. Both routes are always two stops: length never signals risk.",
     "head": [
       {
         "kind": "event",
@@ -974,6 +974,9 @@
         "kind": "event",
         "deck": "door",
         "payoffs": "door"
+      },
+      {
+        "kind": "corridor"
       }
     ],
     "layouts": [
@@ -1451,6 +1454,10 @@
     "event": {
       "resolver": "incident",
       "label": "Incident"
+    },
+    "corridor": {
+      "resolver": "keep-one",
+      "label": "Corridor"
     }
   },
   "pettyCash": {

@@ -89,7 +89,7 @@ export function bossReadiness(data, stagePlan = null) {
   if (!ladder) return ["the rules define no Boss ladder"];
   const planned = Array.isArray(stagePlan) ? ladder.stages.filter((stage) => stagePlan.includes(stage.id)) : ladder.stages;
   const profiles = data.cards.filter((card) => card.subtype === "Boss Profile" && !card.bossRevision);
-  const arsenal = data.cards.filter((card) => ladder.arsenal.subtypes.includes(card.subtype));
+  const arsenal = data.cards.filter((card) => ladder.arsenal.subtypes.includes(card.subtype) && !card.bossRevision);
   return [
     ...planned.flatMap((stage) => stageReasons(data, stage)),
     ...ladder.stages.filter((stage) => !profiles.some((card) => stageFits(card, stage))).map((stage) => `${stage.title}: no Boss Profile that runs fits this stage`),
@@ -199,6 +199,7 @@ const PERFORMED = {
   },
   removeBarrierFromEachActivePlayerFighter: (game, run, options) => { for (const player of game.livingHumans().filter((fighter) => fighter.hp > 0)) game.takeStatus(player, "Barrier", options.amount); },
   crackBossComposure: (game, run, options) => game.crackComposure?.(options.amount, run.catalogId),
+  bossV3Encounter: () => {},
   postponeBossDeadline: (game, run, options) => game.postponeDeadline?.(options.turns),
   flagEventPlayerUntilHonor: (game, run, options) => {
     const playerId = run.ctx.eventSeats?.eventPlayer;
@@ -206,14 +207,15 @@ const PERFORMED = {
   },
 };
 
-const SECOND_PRINTING_BOSS_RULES = Object.freeze({
+const SECOND_PRINTING_BOSS_RULES = /* @__PURE__ */ Object.freeze({
   /** The stage's numbers from its Stage card; the game refuses to start on a missing or disagreeing card. */
   stageRules(game, stage) {
     const reasons = stageReasons(game.data, stage);
     if (reasons.length) throw new Error(`Second Printing Boss fight: ${reasons.join("; ")}`);
     return stageCardRules(game.data, stage);
   },
-  arsenal(game) { return game.data.cards.filter((card) => game.mode.boss.arsenal.subtypes.includes(card.subtype)).map((card) => game.cardInstance(card)); },
+  /** The shared Arsenal: every Boss card of its subtypes, except a later revision's signature cards (`bossRevision`). */
+  arsenal(game) { return game.data.cards.filter((card) => game.mode.boss.arsenal.subtypes.includes(card.subtype) && !card.bossRevision).map((card) => game.cardInstance(card)); },
   revealTechnique(game, card, target) { game.programEffects(game.boss, card, "onPlay", { opponent: target, attackCard: null }); },
   guardAgainst(game, card, zone) { return game.armBossGuard(card, zone); },
   profileEvent(game, type, event) { game.sourcesHearEvent(type, event); },

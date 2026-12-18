@@ -47,10 +47,11 @@ test("the Daily Bout stays on offer every day, so a weekend never breaks the str
 
 test("the Night Shift deals the same seeded board on weekends as it did on Story's home", () => {
   const { pkg } = demoEnv();
-  // Pinned before the move (lane 26): the boards Story's home dealt for the weekend of 12-13 December 2026.
+  // Pinned before the move (lane 26): the boards Story's home dealt for the weekend of 12-13 December 2026. Re-recorded
+  // when Act I became cases (the rota is the package's playable chapters, so it shortened; the seeds are the day's own).
   const before = {
-    "2026-12-12": { day: "2026-12-12", arcId: "arc-006", chapterId: "ch-006-1", seed: 1656960034 },
-    "2026-12-13": { day: "2026-12-13", arcId: "arc-022", chapterId: "ch-022-3", seed: 2060944677 },
+    "2026-12-12": { day: "2026-12-12", arcId: "arc-031", chapterId: "ch-031-4", seed: 1656960034 },
+    "2026-12-13": { day: "2026-12-13", arcId: "arc-010", chapterId: "ch-010-2", seed: 2060944677 },
   };
   const days = recentNightShiftDays(new Date(2026, 11, 13));
   assert.deepEqual(days, ["2026-12-13", "2026-12-12", "2026-12-06", "2026-12-05"], "the record offers only weekend nights, newest first");

@@ -5,6 +5,8 @@ import { EngineSession, newSeed, type SavedSession, type SessionMode, type Sessi
 import { handToAuto, readAutoStyle } from "./auto-battle-controls.ts";
 import type { AutoLaunch } from "../play/launch-queue.ts";
 import type { FriendMeta } from "../play/friend-duel.ts";
+import { auditRuleForLaunch, launchRefusal } from "../play/launch-guard.ts";
+import { reportAudit } from "../platform/internal-audit.ts";
 
 /** A launch can fix the seed, table and difficulty (the Daily Bout, puzzles, Case Files); otherwise the player's settings apply. */
 export type MatLaunch = {
@@ -37,7 +39,23 @@ export function matSetup(start: MatLaunch, { rulesVersion, table, difficulty }: 
  * in its style or the player's last one; where Auto is not allowed, the bout simply starts with the player.
  */
 export function newMatSession(start: MatLaunch, defaults: MatDefaults, storage?: Storage | null): EngineSession {
-  const session = new EngineSession(matSetup(start, defaults));
+  const session = new EngineSession(matSetup(checkedLaunch(start), defaults));
   if (start.auto?.start) handToAuto(session, 0, start.auto.start.style ?? readAutoStyle(defaults.player, storage).id);
   return session;
+}
+
+/**
+ * A launch as the mat may start it (app/play/launch-guard.ts). A queued launch is kept where the player can edit it, so
+ * one this build refuses (an unknown kind, a mode sealed at this Clearance Level, a clock-keyed paying kind that does not
+ * name today's match) starts as an ordinary match: no event and a fresh seed, so it neither pays as that event nor
+ * deals a chosen table. Every other launch is unchanged.
+ */
+export function checkedLaunch(start: MatLaunch): MatLaunch {
+  if (!start.event || start.seed === undefined) return start;
+  const refusal = launchRefusal({ seed: start.seed, event: start.event as { kind: string; id?: string; day?: number } });
+  if (refusal === null) return start;
+  const audit = auditRuleForLaunch(refusal);
+  if (audit) reportAudit(audit);
+  const { event: _refused, seed: _chosen, position: _position, ...ordinary } = start;
+  return ordinary;
 }

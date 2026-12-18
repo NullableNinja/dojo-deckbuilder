@@ -75,8 +75,10 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
 .forge-start { border: 1.5px solid var(--pf-action); }
 .forge-tape { position: absolute; top: -11px; left: 50%; translate: -50% 0; rotate: -1.5deg; }
 .forge-step-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0; padding: 0; list-style: none; }
-.forge-step-chips li { display: inline-flex; align-items: center; gap: 8px; padding: 4px 14px 4px 4px; background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-radius: 999px; font-weight: 700; }
-.forge-step-chips b { display: grid; place-items: center; width: 30px; height: 30px; color: var(--pf-on-blue); background: var(--pf-blue); border-radius: 50%; font: 800 14px/1 var(--pf-mono); }
+/* The five steps read as plain text (design study W1-21): numbered words that wrap, nothing that looks tappable. */
+.forge-step-chips li { display: inline; color: var(--pf-ink-soft); font-weight: 700; }
+.forge-step-chips li:not(:last-child)::after { content: " ·"; color: var(--pf-muted); }
+.forge-step-chips b { margin-right: 4px; color: var(--pf-blue); font: 800 14px/1 var(--pf-mono); }
 .forge-start-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .forge-start-actions .button { flex: 1 1 200px; min-height: 52px; font: 400 21px/1.1 var(--pf-display); letter-spacing: .02em; text-transform: uppercase; }
 .forge-show-me-how { justify-self: start; font-size: 15px; }
@@ -658,17 +660,16 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
 }
 
 /* Phones: the Forge home is a short hub (mobile scoreboard: 3.2 screens at 360x740). The hero is one short block, the
-   five steps are one row of small chips, and the recipes are one sideways row, so "Start a new card" is on the first
+   five steps are one wrapping line of plain text, and the recipes are one sideways row, so "Start a new card" is on the first
    screen and Forge Five and Gold Stars follow. */
 @media (max-width: 600px) {
   .forge-hero { gap: 4px; padding: 14px 14px 12px; }
   .forge-hero h1 { font-size: 34px; }
   .forge-hero p { font-size: 15px; line-height: 1.4; }
   .forge-hero-stamp { scale: .8; transform-origin: top right; }
-  .forge-step-chips { flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-  .forge-step-chips::-webkit-scrollbar { display: none; }
-  .forge-step-chips li { flex: none; gap: 6px; padding: 2px 10px 2px 2px; font-size: 13px; }
-  .forge-step-chips b { width: 24px; height: 24px; font-size: 12px; }
+  .forge-step-chips { gap: 4px 8px; }
+  .forge-step-chips li { font-size: 13px; }
+  .forge-step-chips b { font-size: 12px; }
   .forge-recipes { grid-auto-flow: column; grid-auto-columns: min(82%, 300px); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding-bottom: 6px; }
   .forge-recipes > li { scroll-snap-align: start; min-width: 0; }
 }
@@ -680,4 +681,21 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
   .forge-recipes.is-compact .forge-recipe-copy b { font-size: 16px; }
   .forge-recipes.is-compact .forge-recipe-price { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
   .forge-recipes.is-compact .forge-recipe-price b { font-size: 14px; }
+}
+
+/* Gold Stars to spend, under the hero on phones and small tablets (design study W1-21); wider screens keep the side panel. */
+.forge-gold-banner { display: none; }
+@media (max-width: 860px), (max-width: 1000px) and (max-height: 500px) and (orientation: landscape) {
+  .forge-gold-banner {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 14px;
+    color: var(--pf-ink); background: color-mix(in srgb, var(--pf-brass-soft) 30%, var(--pf-surface)); border: 1px solid var(--pf-brass);
+  }
+  .forge-gold-banner p { margin: 0; font-size: 15px; }
+  .forge-gold-banner p b, .forge-gold-banner p span { color: var(--pf-brass-text); }
+  .forge-gold-banner__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .forge-gold-banner .button { min-height: 44px; }
+}
+/* Narrow phones: the hero's stamp sits in the flow above the eyebrow instead of over it (design study W1-21). */
+@media (max-width: 600px) {
+  .forge-hero-stamp { position: static; justify-self: start; scale: 1; transform: none; font-size: 15px; }
 }

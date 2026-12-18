@@ -1,3 +1,5 @@
+// npm run game:check: fails when app/data has drifted from the canonical content/ JSON, or when the generated data
+// breaks its own invariants.
 import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { catalogWithFighters } from "../../engine/content/fighter-import.mjs";
@@ -203,7 +205,8 @@ for (const mode of modes) {
     else if (soloHp !== stage.hp || coopHp !== stage.coopHp) fail(`Mode ${mode.id} stage ${stage.id} HP ${stage.hp} / ${stage.coopHp} differs from printed ${stageCard.stats?.["HP Solo / Co-op"]}`);
   }
   if (mode.boss) {
-    const arsenal = printed.filter((card) => mode.boss.arsenal.subtypes.includes(card.subtype)).length;
+    // A later Boss rules revision's signature cards (`bossRevision`) are dealt only by that revision, never shared.
+    const arsenal = printed.filter((card) => mode.boss.arsenal.subtypes.includes(card.subtype) && !card.bossRevision).length;
     if (arsenal !== mode.boss.arsenal.size) fail(`Mode ${mode.id} Boss Arsenal has ${arsenal} cards, expected ${mode.boss.arsenal.size}`);
   }
 }

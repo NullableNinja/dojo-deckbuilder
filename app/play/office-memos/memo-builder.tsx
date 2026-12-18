@@ -102,12 +102,15 @@ function MemoClauses({ draft, edit }: { draft: HouseMemo; edit: Edit }) {
   </section>;
 }
 
-/** `tables`: which tables this career has open; the builder offers to apply a memo only to those. */
-export function MemoBuilder({ open, onClose, tables = { quickDuel: true, friends: true } }: { open: boolean; onClose: () => void; tables?: { quickDuel: boolean; friends: boolean } }) {
+/**
+ * `tables`: which tables this career has open; the builder offers to apply a memo only to those. `initial`: the house
+ * rules in use, when the player is changing them (else the builder opens on the first preset).
+ */
+export function MemoBuilder({ open, onClose, tables = { quickDuel: true, friends: true }, initial }: { open: boolean; onClose: () => void; tables?: { quickDuel: boolean; friends: boolean }; initial?: HouseMemo }) {
   const previewId = useId();
   const presets = useMemo(() => (presetsOn(new Date()) as HouseMemo[]).map(editable), []);
   const [book, setBook] = useState<MemoBook>(() => memoBookRecord.read());
-  const [draft, setDraft] = useState<HouseMemo>(() => presets[0]);
+  const [draft, setDraft] = useState<HouseMemo>(() => (initial ? editable(initial) : presets[0]));
   const [status, setStatus] = useState("");
   /** File the book; false (and nothing changes) when this browser is not keeping it. */
   const keep = (next: MemoBook) => {
@@ -133,7 +136,7 @@ export function MemoBuilder({ open, onClose, tables = { quickDuel: true, friends
   };
   const useForFriends = () => { setFriendMemo(draft); onClose(); navigate({ page: "duel" }); };
 
-  return <FileSheet open={open} onClose={onClose} eyebrow="Office Memos" title="Write a house memo" className="memo-builder-sheet"
+  return <FileSheet open={open} onClose={onClose} eyebrow="House rules" title="Write your house rules" className="memo-builder-sheet"
     foot={<>
       {tables.quickDuel && <button type="button" className="button primary" onClick={useForQuickDuel}>Use for a Quick Duel</button>}
       {tables.friends && <button type="button" className="button" onClick={useForFriends}>Use for Fight a Friend</button>}

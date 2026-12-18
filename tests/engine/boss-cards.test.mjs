@@ -16,6 +16,7 @@ import { BOSS_EVENTS, stageFits } from "../../engine/bosses/boss-seat.mjs";
 import { MARK } from "../../engine/bosses/boss-marks.mjs";
 import { baselinePolicy } from "../../engine/bots/policies.mjs";
 import { withFixtureBoss } from "../fixtures/second-printing-boss-fixture.mjs";
+import { renamedPack } from "../fixtures/renamed-pack.mjs";
 import { fightLog } from "../../app/mat/fight-log.ts";
 
 const read = (file) => JSON.parse(readFileSync(new URL(`../../content/editions/second-printing/${file}`, import.meta.url), "utf8"));
@@ -667,35 +668,20 @@ test("every Boss card this test file covers runs; the ones it does not still say
   for (const card of boss.filter((entry) => entry.status !== "runs")) assert.ok(card.blockers.length > 0, card.catalogId);
 });
 
-/**
- * The same Boss cards under new IDs and names (programs unchanged) play the same seeded games: no Boss rule anywhere
- * reads a card's ID or name. Card order is kept, so the seeded shuffles and Profile draws are the same; the log of the
- * renamed game, mapped back, must equal the original's.
- */
-test("renamed copies of every running Boss card (new IDs and names, same programs) play the same seeded games", () => {
-  const running = new Set(coverage.filter((card) => card.type.startsWith("Boss") && card.type !== "Boss Stage" && card.status === "runs").map((card) => card.catalogId));
-  const renames = [];
-  const rename = (card) => {
-    if (!running.has(card.catalogId)) return card;
-    const copy = { ...card, catalogId: card.catalogId.replace("-CORE-", "-COPY-"), id: `${card.id}-copy`, name: `${card.name} (Copy)` };
-    renames.push([copy.catalogId, card.catalogId], [copy.id, card.id], [copy.name, card.name]);
-    return copy;
-  };
-  const renamedPack = {
-    ...pack,
-    cards: pack.cards.map(rename),
-    programs: Object.fromEntries(Object.entries(pack.programs).map(([id, program]) => [running.has(id) ? id.replace("-CORE-", "-COPY-") : id, program])),
-  };
-  const keepRenamed = [...running].map((id) => id.replace("-CORE-", "-COPY-"));
-  const original = createSecondPrintingData(base, withFixtureBoss(pack, { size: LADDER.arsenal.size, keep: [...running], attacksOnly: true }).pack);
-  const renamed = createSecondPrintingData(base, withFixtureBoss(renamedPack, { size: LADDER.arsenal.size, keep: keepRenamed, attacksOnly: true }).pack);
-  assert.equal(renamed.cards.filter((card) => card.catalogId.includes("-COPY-")).length, running.size, "every renamed copy is dealt");
-  const mapBack = (text) => renames.reduce((out, [now, was]) => out.split(now).join(was), text);
+const bossRevisionOf = (catalogId) => pack.cards.find((card) => card.catalogId === catalogId)?.bossRevision;
+
+test("renamed copies of every running shared-Arsenal Boss card play the same seeded games (original rules)", () => {
+  // The cards the original Boss Blitz deals: every running Boss card without a later revision's stamp.
+  const running = coverage.filter((card) => card.type.startsWith("Boss") && card.type !== "Boss Stage" && card.status === "runs" && !bossRevisionOf(card.catalogId)).map((card) => card.catalogId);
+  const { pack: renamedSource, idOf, mapBack } = renamedPack(pack, running);
+  const original = createSecondPrintingData(base, withFixtureBoss(pack, { size: LADDER.arsenal.size, keep: running, attacksOnly: true }).pack);
+  const renamed = createSecondPrintingData(base, withFixtureBoss(renamedSource, { size: LADDER.arsenal.size, keep: running.map(idOf), attacksOnly: true }).pack);
+  assert.equal(renamed.cards.filter((card) => card.catalogId.endsWith("-RENAMED")).length, running.length, "every renamed copy is dealt");
   for (const players of [1, 2]) for (const seed of [9, 31]) {
     const play = (data) => new SecondPrintingBossGame(data, { seed, mode: "dojo-drama", players }).run({ policy: baselinePolicy, maxSteps: 100000 });
     const was = play(original);
     const now = play(renamed);
-    assert.ok(JSON.stringify(now.events).includes("-COPY-"), "the renamed cards are played");
+    assert.ok(JSON.stringify(now.events).includes("-RENAMED"), "the renamed cards are played");
     assert.equal(mapBack(JSON.stringify(now.events)), JSON.stringify(was.events), `${players} player(s), seed ${seed}`);
     assert.equal(now.winner, was.winner);
   }

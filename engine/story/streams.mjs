@@ -4,7 +4,7 @@
 import { Rng } from "../rng.mjs";
 
 /** The stream names a chapter run draws from. */
-const STREAMS = Object.freeze(["dice", "events", "offers", "shop", "board", "bouts", "gamble"]);
+const STREAMS = /* @__PURE__ */ Object.freeze(["dice", "events", "offers", "shop", "board", "bouts", "gamble"]);
 
 /** FNV-1a over text: a stable, non-zero 32-bit number. */
 export function hashText(text) {

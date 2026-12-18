@@ -57,8 +57,8 @@ test("the Corporate Ladder lives at #ladder, and old #fieldtest links still open
   assert.deepEqual(parseRoute("#ladder"), { page: "fieldtest" });
   assert.deepEqual(parseRoute("#kata"), { page: "kata" });
   assert.deepEqual(parseRoute("#kata/second-printing"), { page: "kata", edition: "second-printing" });
-  assert.equal(serializeRoute({ page: "kata", edition: "first-printing" }), "#kata/first-printing");
-  assert.equal(serializeRoute({ page: "kata" }), "#kata");
+  assert.equal(serializeRoute({ page: "kata", edition: "first-printing" }), "#fundamentals/practice/first-printing");
+  assert.equal(serializeRoute({ page: "kata" }), "#fundamentals/practice");
   assert.deepEqual(parseRoute("#fieldtest"), { page: "fieldtest" });
   assert.equal(serializeRoute({ page: "fieldtest" }), "#ladder");
   assert.deepEqual(parseRoute("#ladder/hiring"), { page: "fieldtest", view: "hiring" });

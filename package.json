@@ -4,6 +4,11 @@
   "private": true,
   "license": "MIT",
   "type": "module",
+  "sideEffects": [
+    "./app/**",
+    "**/*.css",
+    "./engine/story/spaces.mjs"
+  ],
   "imports": {
     "#drop-ins/*": {
       "node": "./scripts/drop-ins/*.mjs",
@@ -37,6 +42,9 @@
     "editions:build": "node scripts/build/build-cards.mjs && node scripts/build/build-card-index.mjs && node scripts/build/build-refinable-cards.mjs",
     "cards:trial": "node scripts/measure/card-trials.mjs",
     "story:check": "node scripts/story/check-story-mode.mjs",
+    "daily:build": "node --experimental-strip-types --no-warnings scripts/build/build-daily-rotation.mjs",
+    "daily:check": "node --experimental-strip-types --no-warnings scripts/build/build-daily-rotation.mjs --check",
+    "daily:rates": "node --experimental-strip-types --no-warnings scripts/build/build-daily-rotation.mjs --rates",
     "story:import": "node scripts/story/story-import.mjs",
     "story:schema": "node scripts/story/story-schema.mjs",
     "story:assets": "node scripts/story/story-asset-inventory.mjs --check",
@@ -45,6 +53,8 @@
     "measure:story": "node scripts/story/measure-story-mode.mjs",
     "auto:styles": "node --experimental-strip-types scripts/measure/auto-styles-report.mjs",
     "shell:check": "node scripts/check/shell-check.mjs",
+    "a11y:check": "node scripts/probes/a11y-axe.mjs",
+    "a11y:manual": "node scripts/probes/a11y-manual.mjs",
     "reminder:check": "node scripts/check/reminder-check.mjs",
     "audit:story": "node scripts/story/audit-story.mjs",
     "story:script": "node scripts/story/story-script.mjs",
@@ -54,6 +64,7 @@
     "cards:index": "node scripts/build/build-card-index.mjs && node scripts/build/build-refinable-cards.mjs",
     "perf:budget": "node scripts/check/check-bundle-budget.mjs dist --report",
     "perf:audit": "node scripts/measure/perf-audit.mjs",
+    "perf:battle": "node scripts/measure/battle-perf.mjs",
     "ladder:measure": "node --experimental-strip-types --no-warnings scripts/measure/ladder-measure.mjs",
     "temp:measure": "node --experimental-strip-types --no-warnings scripts/measure/temp-contract-measure.mjs",
     "ladder:check": "node scripts/check/ladder-check.mjs",
@@ -75,6 +86,7 @@
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "6.0.2",
+    "axe-core": "4.10.3",
     "electron": "^44.13.2",
     "typescript": "5.9.3",
     "vite": "8.4.4"

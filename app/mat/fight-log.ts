@@ -62,8 +62,8 @@ const EVENT_LINES: Record<string, (event: EngineEvent, w: LogWords) => string | 
   "scene-choices": (event, w) => sceneChoicesLine(w.placeName(event), event.values, w.name),
   "scene-collected": (event, w) => Array.isArray(event.values) ? `${w.placeName(event)}: Hits so far in ${event.values.join(", ")}.` : null,
   "purchase": (event, w) => `${w.name(event.player)} ${w.verb(event.player, "buy", "buys")} ${w.cardName(event.card)} for ${event.cost} Focus.`,
-  // What Gold Stars bought (engine/seat-upgrades.mjs): a commendation ability firing, a refined copy bought.
-  "commendation": (event, w) => event.action === "heal" ? `Field Commendation: ${w.name(event.player)} ${w.verb(event.player, "heal", "heals")} ${event.amount}.` : null,
+  // What Gold Stars bought (engine/seat-upgrades.mjs): a Personnel Track perk firing, a refined copy bought.
+  "perk": (event, w) => perkLine(event, w),
   "refined": (event, w) => `${w.Possessive(event.player)} ${w.cardName(event.card)} is refined: +${event.amount} ${event.stat}.`,
   "combo-learned": (event, w) => `${w.name(event.player)} ${w.verb(event.player, "learn", "learns")} ${w.cardName(event.combo)}.`,
   // A quiet Breakthrough: the offer waits as a chip beside the mat; an unanswered one lapses.
@@ -120,6 +120,14 @@ function choosersOf(event: EngineEvent): number[] {
   if (event.type === "shuffle") return [];
   const seats = event.type === "attack" ? [event.attacker, event.defense ? event.defender : null] : [event.player];
   return seats.filter((seat): seat is number => typeof seat === "number");
+}
+
+/** A Personnel Track perk firing (engine/seat-upgrades.mjs runPerkAbility), in the fight log's words. */
+function perkLine(event: EngineEvent, w: LogWords): string | null {
+  if (event.action === "heal") return `Personnel Track: ${w.name(event.player)} ${w.verb(event.player, "heal", "heals")} ${event.amount}.`;
+  if (event.action === "nextAttackPower") return `Personnel Track: ${w.Possessive(event.player)} next Attack gets +${event.amount} Attack Power.`;
+  if (event.action === "nextDefenseGuard") return `Personnel Track: ${w.Possessive(event.player)} next Defense gets +${event.amount} Guard.`;
+  return null;
 }
 
 /** A deck shuffle as the log says it: "Parry shuffles the discard pile back into the deck (18 cards)." */

@@ -4,11 +4,14 @@ import { placeById } from "../shell/site-navigation";
 import { useCallback, useEffect, useState } from "react";
 import type { Docket } from "../story/story-docket";
 import { facingProps, fighterIllustrationUrl } from "../mat/fighter-art";
-import { fighterById, fighterName, todaysBout } from "../today/daily-roster";
+import { fighterById, fighterName } from "../today/daily-roster";
+import { useDailyChallenge } from "../today/use-daily-challenge";
+import { dailyNumber } from "../today/daily-bout.ts";
+import { localDayNumber } from "../today/local-day.ts";
 import { useDailyRecord } from "../today/daily-store";
 import { fieldTestStatus } from "../ladder/ladder-status";
 import type { HomeHero } from "./home-hero";
-import { boardFor, completedOn } from "../today/job-board";
+import { boardFor, completedOn } from "../today/job-postings";
 import { attemptsLeft, readReview, REVIEW, reviewFor } from "../today/quarterly-review";
 import { serializeRoute, type SiteRoute } from "../shell/routing";
 import { sagaRunLine, sagaStatus } from "../story/story-status";
@@ -92,7 +95,8 @@ function storyCaption(): string {
 function Today({ storyUrl, storyFighterId }: { storyUrl: string; storyFighterId: string }) {
   const docket = useSagaDocket();
   const storyLine = storyCaption();
-  const bout = todaysBout();
+  const today = localDayNumber();
+  const bout = useDailyChallenge(today);
   const daily = useDailyRecord();
   const review = readReview();
   const left = attemptsLeft(review);
@@ -118,15 +122,14 @@ function Today({ storyUrl, storyFighterId }: { storyUrl: string; storyFighterId:
     <div className="mobile-dojo-today-grid">
       {shown("daily") && <a className="mobile-dojo-today-card" href={serializeRoute({ page: "daily" })}>
         <div className="mobile-dojo-today-art mobile-dojo-today-art--duel" aria-hidden="true">
-          <FighterArt fighterId={bout.fighterId} /><b>VS</b><FighterArt fighterId={bout.opponentId} />
+          {bout && <><FighterArt fighterId={bout.fighterId} /><b>VS</b><FighterArt fighterId={bout.opponentId} /></>}
         </div>
-        <span className="mobile-dojo-today-caption"><strong>Daily Bout</strong><small>{daily.results[bout.day] ? "Filed today" : `Bout #${bout.number}`}</small></span>
+        <span className="mobile-dojo-today-caption"><strong>Daily Bout</strong><small>{daily.results[today] ? "Filed today" : bout ? `${bout.type.name} · ${bout.card.name}` : `Bout #${dailyNumber(today)}`}</small></span>
         {dot("daily", "today")}
       </a>}
       {shown("review") && <a className="mobile-dojo-today-card" href={serializeRoute({ page: "review" })}>
         <div className="mobile-dojo-today-art mobile-dojo-today-art--review" aria-hidden="true"><FighterArt fighterId={bossId} /></div>
         <span className="mobile-dojo-today-caption"><strong>{REVIEW.title}</strong><small>{left ? `${left} ${left === 1 ? "attempt" : "attempts"} left` : "Back tomorrow"}</small></span>
-        {dot("review")}
       </a>}
       <a className="mobile-dojo-today-card" href={docket ? serializeRoute(docket.route) : storyUrl}>
         <div className="mobile-dojo-today-art mobile-dojo-today-art--story" aria-hidden="true"><img className="mobile-dojo-today-venue" src={storyArt} alt="" loading="lazy" decoding="async" /><FighterArt fighterId={docket?.fighterId ?? storyFighterId} /></div>
@@ -134,9 +137,8 @@ function Today({ storyUrl, storyFighterId }: { storyUrl: string; storyFighterId:
         {dot("campaigns")}
       </a>
       {shown("jobs") && <a className="mobile-dojo-today-card" href={serializeRoute({ page: "jobs" })}>
-        <div className="mobile-dojo-today-art mobile-dojo-today-art--jobs" aria-hidden="true"><FighterArt fighterId={(open[0] ?? board[0])?.client ?? bout.opponentId} /></div>
+        <div className="mobile-dojo-today-art mobile-dojo-today-art--jobs" aria-hidden="true">{(open[0] ?? board[0])?.client && <FighterArt fighterId={(open[0] ?? board[0]).client} />}</div>
         <span className="mobile-dojo-today-caption"><strong>Job Board</strong><small>{open.length ? `${open.length} of ${board.length} open` : "All done today"}</small></span>
-        {dot("jobs")}
       </a>}
     </div>
   </section>;
@@ -160,7 +162,7 @@ export function MobileDojoHome({ hero }: { hero: HomeHero }) {
       </div>
       <div className="mobile-dojo-feature-copy">
         <h1 id="mobile-dojo-title">{lead.title}</h1>
-        <p>{lead.detail}{lead.stamp && <span className="sr-only">. {lead.stamp}.</span>}</p>
+        <p>{lead.detail}{lead.stamp && <span className="sr-only">{lead.detail ? ". " : ""}{lead.stamp}.</span>}</p>
         <a className="mobile-dojo-feature-action button primary" href={serializeRoute(lead.route)}>{lead.action}<span aria-hidden="true">→</span></a>
       </div>
     </section>

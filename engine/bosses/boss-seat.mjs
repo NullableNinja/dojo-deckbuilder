@@ -23,7 +23,7 @@ import { encounterArsenal, intentAt, phaseFor, validateEncounter } from "./boss-
 const number = (value) => Number.parseInt(String(value ?? 0), 10) || 0;
 
 /** What a Profile's Boss Rule can hear (`printing.profileEvent`). Each printing answers the ones its rules read. */
-export const BOSS_EVENTS = Object.freeze({
+export const BOSS_EVENTS = /* @__PURE__ */ Object.freeze({
   bossTurnBegins: "bossTurnBegins",
   bossGuardPlaced: "bossGuardPlaced",
   strikeResolved: "strikeResolved",

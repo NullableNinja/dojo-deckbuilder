@@ -12,9 +12,9 @@ import { QUIET_EVENT, voiceMix } from "./events.mjs";
 import { companionsOf, dieOf } from "./dice.mjs";
 
 /** Simulator bands a demo chapter should land in (framework §2.7; events raised to 8-12 by the M1 review). */
-const SIM_BANDS = Object.freeze({ rolls: [14, 20], laps: [2, 3], bouts: [3, 4], levelUps: [5, 7], events: [8, 12] });
+const SIM_BANDS = /* @__PURE__ */ Object.freeze({ rolls: [14, 20], laps: [2, 3], bouts: [3, 4], levelUps: [5, 7], events: [8, 12] });
 /** The floors the whole batch must meet: runs that reach the boss gate, and the largest share one event voice may take. */
-export const SIM_FLOORS = Object.freeze({ reachGate: 0.85, voiceShare: 0.4, lapChanges: 3, thinLapShare: 0.05 });
+export const SIM_FLOORS = /* @__PURE__ */ Object.freeze({ reachGate: 0.85, voiceShare: 0.4, lapChanges: 3, thinLapShare: 0.05 });
 const MAX_ACTIONS = 1500;
 const BOUT_BASE = { fight: 0.72, carbon: 0.7, elite: 0.55, boss: 0.5 };
 
@@ -243,7 +243,7 @@ export function bandFailures(summary, bands = SIM_BANDS, floors = SIM_FLOORS) {
 }
 
 /** The measures a die is judged on (SM2-229): the chapter's win rate, the XP a run earns and how often the goal is done. */
-const DIE_MEASURES = Object.freeze({ winRate: 0.03, xpMean: 2, objectiveRate: 0.03 });
+const DIE_MEASURES = /* @__PURE__ */ Object.freeze({ winRate: 0.03, xpMean: 2, objectiveRate: 0.03 });
 
 /**
  * Each die of the package (and a plain d6) added to the starting tray, played over `count` seeds of every chapter given

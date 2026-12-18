@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } fr
 import { deleteEnabled, emailProblem, maskedEmail, officeStep, resendLabel, resendLeft, socialButtons, type OfficeAction, type OfficeStep } from "./badge-office";
 import { cloudConfig } from "../platform/cloud-config";
 import { answerGuestOffer, deleteCloudAccount, downloadCloudData, emailSignInLink, signInWith, signOut, syncNow, type CloudStatus } from "../platform/cloud-runtime";
+import { playerMessage } from "../ui/player-message.ts";
 
 const PROVIDER_NAMES: Record<string, string> = { google: "Google", discord: "Discord", email: "an e-mail link" };
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
@@ -43,7 +44,7 @@ export function BadgeOffice(props: Props) {
   const [error, setError] = useState<string | null>(null);
   const run = async (work: () => Promise<unknown>, after?: OfficeAction) => {
     setBusy(true); setError(null);
-    try { await work(); if (after !== undefined) props.onAction(after); } catch (reason) { setError(reason instanceof Error ? reason.message : "That did not work. Try again."); } finally { setBusy(false); }
+    try { await work(); if (after !== undefined) props.onAction(after); } catch (reason) { setError(playerMessage(reason, "That did not work. Try again.")); } finally { setBusy(false); }
   };
 
   switch (step) {

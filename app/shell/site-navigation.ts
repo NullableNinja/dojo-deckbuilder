@@ -1,5 +1,5 @@
 // The one place list (docs/design/nav-shell/plan.md, M2). Every destination in the game is listed here once, with
-// one name. The bottom bar (or the desktop rail), the Desk, search and the page titles all read from it, so a new mode
+// one name. The Thumb Tabs bar, the Desk, search and the page titles all read from it, so a new mode
 // is added in one place and shows up everywhere it should.
 //
 //   owner   the bar tab the page belongs to: exactly one per page. The tab is "here" on that page and "inside" on
@@ -15,9 +15,9 @@
 import { topLevelRoute, type SitePage, type SiteRoute } from "./routing.ts";
 import { modeById } from "../play/mode-unlocks.ts";
 
-/** The width where the Thumb Tabs bar becomes the desktop rail (app/shell/shell.css). Below it (phones and tablets in
- *  portrait) the site footer is not drawn, and the Desk carries its lines (the colophon) instead. */
-export const SHELL_RAIL_QUERY = "(min-width: 1100px)";
+/** Where desktop starts (app/shell/shell.css): the same Thumb Tabs bar, a wider top bar, the Desk in four columns and
+ *  the site footer. Below it (phones and tablets) the footer is not drawn, and the Desk carries its lines instead. */
+export const SHELL_DESKTOP_QUERY = "(min-width: 1100px)";
 /** The site footer's words. The footer holds no links; on a phone the same lines close the Desk. */
 export const COLOPHON = { motto: "Build your deck. Earn your belt. File the incident.", filing: "Filed with the Department. Probably correctly." } as const;
 
@@ -55,7 +55,9 @@ const LISTED: readonly PlaceEntry[] = [
   { id: "playtest", page: "playtest", label: "Quick Duel", owner: "play", drawer: "play", mode: "quick-duel", aliases: ["play", "play the game", "fight the computer", "match", "fight"], art: "gramma-uppercut" },
   { id: "campaigns", page: "campaigns", label: "Story Mode", owner: "story", drawer: "play", mode: "story-mode", aliases: ["story", "acts", "testimony", "board", "saga"], art: "paper-crane" },
   { id: "fieldtest", page: "fieldtest", label: "Corporate Ladder", owner: "play", drawer: "play", mode: "corporate-ladder", aliases: ["the corporate ladder", "ladder", "run", "roguelike", "roguelite", "field test"], art: "sensei-ducktape" },
-  { id: "duel", page: "duel", label: "Fight a Friend", owner: "play", drawer: "play", mode: "friend-duels", aliases: ["friend", "friends", "friend duels", "pass and play", "postcard", "two player"], art: "coach-karen" },
+  // Fight a Friend is Quick Duel's opponent choice (#play/friend; the modes 13 -> 11 merge, docs/design/enhancements-and-
+  // consolidation.md M1): not a Desk tile, found by search and on Play's step 1; it keeps its own Clearance Level (`within`).
+  { id: "duel", page: "duel", label: "Fight a Friend", owner: "play", parent: "playtest", mode: "friend-duels", aliases: ["friend", "friends", "friend duels", "pass and play", "postcard", "two player"], art: "coach-karen" },
   // Boss Blitz is a Play format (one ticket, one Fight), so it is not a Desk tile (the Play drawer is 6 -> 4, plan §3);
   // search still finds it, and the Case Files with it: they are its Cases tab now.
   { id: "boss-blitz", page: "playtest", label: "Boss Blitz", owner: "play", mode: "boss-blitz", route: { page: "playtest", format: "boss-blitz" }, aliases: ["boss fight", "bosses", "blitz", "cases", "case files", "boss cases", "boss series"], art: "chairman-foldwell-supreme-director-of-seating" },
@@ -76,7 +78,8 @@ const LISTED: readonly PlaceEntry[] = [
   { id: "replay", page: "replay", label: "Instant Replay", owner: "play", drawer: "collect", mode: "replays", aliases: ["replays", "your replays", "watch again"], art: "honorable-trash-panda" },
   { id: "learn", page: "learn", label: "Learn", note: "Find your next lesson, practice a move or look up a rule.", owner: "play", drawer: "learn", aliases: ["training", "tutorial", "lessons", "orientation"], art: "crash-test-dummy" },
   { id: "fundamentals", page: "fundamentals", label: "The Fundamentals", owner: "play", parent: "learn", drawer: "learn", mode: "fundamentals", aliases: ["fundamentals", "exam", "exams", "examiners"], art: "crash-test-dummy" },
-  { id: "kata", page: "kata", label: "Kata Problems", owner: "play", drawer: "learn", mode: "kata", aliases: ["puzzle", "puzzles", "kata"], art: "master-mimen" },
+  // Kata Problems is The Fundamentals' practice shelf (#fundamentals/practice, M2): not a Desk tile, its own level kept.
+  { id: "kata", page: "kata", label: "Kata Problems", owner: "play", parent: "fundamentals", mode: "kata", aliases: ["puzzle", "puzzles", "kata", "practice", "practice shelf"], art: "master-mimen" },
   { id: "quickstart", page: "quickstart", label: "Quick Start", note: "Set up and play the first round.", owner: "desk", parent: "learn", drawer: "learn", reference: true, aliases: ["setup", "first round", "learn to play"] },
   { id: "rules", page: "rules", label: "Full Rules", note: "Every official procedure.", owner: "desk", drawer: "learn", reference: true, aliases: ["rules", "rulebook"] },
   { id: "manual", page: "manual", label: "Field Manual", note: "Every word the game uses: terms, rewards, the mat, modes, house rules and rulings.", owner: "desk", drawer: "learn", reference: true, aliases: ["glossary", "terms", "rulings", "official rulings", "variants", "house rules", "manual", "field manual", "merit", "rewards"] },

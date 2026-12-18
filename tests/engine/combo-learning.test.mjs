@@ -360,7 +360,9 @@ test("Ascend has no Combo step: Combos come by Belt draft and Breakthrough; the 
   assert.match(table, /stations = ASCEND_STATIONS/, "the desk's steps are Buy, then Belt");
   assert.match(table, /<ComboChip game=\{game\} seat=\{seat\} onOpen=\{onOpenCombo\}/, "the table's fighter panel carries the Combos chip");
   assert.match(table, /onOpenCombo=\{game\.comboRules \? \(\) => setCombosSeat\(HUMAN\)/, "it opens Known Combos where the table learns Combos");
-  assert.match(phone, /<ComboChip game=\{game\} seat=\{seat\} onOpen=\{onCombos\}/, "the phone strip carries the same chip");
+  // Design study W1-01: on a phone the Combos entry is one tap away in the strip's Stats sheet (the strip is one row).
+  assert.match(phone, /mine=\{statsSeat === me\.id\} onCombos=\{\(\) => props\.open\.combos\(me\.id\)\}/, "the phone's Stats sheet opens Known Combos");
+  assert.match(source("mat/phone-stat-glossary.tsx"), /onClick=\{\(\) => \{ onClose\(\); onCombos\(\); \}\}>Combos you know<\/button>/, "the sheet carries the Combos button");
   assert.match(phone, /onCombos=\{\(\) => props\.open\.combos\(me\.id\)\}/, "the phone chip opens Known Combos");
   assert.match(table, /<KnownCombosSheet game=\{game\} seat=\{game\.players\[combosSeat\]\}/, "Known Combos is one sheet for both mats");
   assert.match(phone, /stations\.map\(/, "the phone desk's tabs are the table's steps");

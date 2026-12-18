@@ -1,3 +1,6 @@
+// The player's profile on this device: screen name, avatar, accent, density, motion, toast and effect settings, hand
+// layout and Design Lab notes. One record (paper-fu-user-profile-v1) with read, write and partial-update helpers; the
+// theme lives in theme-choice.ts and is re-exported here.
 import { AVATAR_OPTIONS, type AvatarKey } from "./avatar-catalog";
 export type { AvatarKey } from "./avatar-catalog";
 import { identityFromRecord, type AgentIdentity } from "./agent-identity.ts";

@@ -5,7 +5,7 @@ import { searchSecondPrinting, searchSecondPrintingSeries, secondPrintingSeriesO
 import CANONICAL_RULES from "../data/rules.json";
 import type { SiteRoute } from "./routing";
 import { PLACES as SITE_PLACES, placeRoute } from "./site-navigation";
-import { MANUAL_TABS, searchManual } from "../learn/field-manual";
+import { isStamped, MANUAL_TABS, searchManual } from "../learn/field-manual";
 import { normalizeSearchQuery, SEARCH_GROUP_ORDER, type SearchResult } from "./search-text";
 
 // The light half (normalising a query, result groups) lives in app/shell/search-text.ts, so the shell can use it without
@@ -163,7 +163,7 @@ export function searchDojo(query: string): SearchResult[] {
   const manual: SearchResult[] = searchManual(query).map((entry) => ({
     type: "manual",
     title: entry.term,
-    detail: `${MANUAL_TABS.find((tab) => tab.id === entry.tab)?.label} · ${entry.topic}${entry.draft ? " · draft" : ""}`,
+    detail: `${MANUAL_TABS.find((tab) => tab.id === entry.tab)?.label} · ${entry.topic}${isStamped(entry) ? " · draft" : ""}`,
     body: entry.gist,
     identifier: entry.id,
     route: { page: "manual", tab: entry.tab, entry: entry.id },

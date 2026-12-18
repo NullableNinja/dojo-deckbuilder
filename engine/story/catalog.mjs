@@ -27,15 +27,27 @@ export function catalogDeals(env, cardId) {
   return [...Object.values(env.catalog.pools), ...Object.values(env.pkg.cardPools ?? {})].some((pool) => pool.includes(cardId));
 }
 
-/** The fields Story's screens show for a card (app/story/story-assets.ts sagaCard): its face, never its program. */
-export const STORY_CARD_FIELDS = ["catalogId", "name", "edition", "image", "cardType", "subtype", "fpCost", "focusValue", "zone", "timing", "rulesText", "flavorText", "stats"];
+/** The fields Story's board paints a card with (app/story/story-assets.ts sagaCard): its face, never its program. */
+export const STORY_CARD_FIELDS = ["catalogId", "name", "edition", "image", "cardType", "subtype", "fpCost", "focusValue", "zone", "timing", "stats"];
+/** The card's printed words, read only when a card is shown in full: about half the index, so they load after the board. */
+export const STORY_CARD_TEXT_FIELDS = ["rulesText", "flavorText"];
+
+const pick = (card, fields) => Object.fromEntries(fields.filter((field) => card[field] !== undefined).map((field) => [field, card[field]]));
+// A Boss Profile written for a later Boss rules revision is never dealt by Story (the original rules refuse it).
+const storyCards = (data) => data.cards.filter((card) => !card.bossRevision);
 
 /**
  * What Story's board reads from the game data, built once at build time (vite.config.ts `virtual:saga-cards`) so the
  * board never downloads the rules runtime: the run catalog and each dealt card's face. Same data, smaller file.
  */
 export function storyCardIndex(data) {
-  const face = (card) => Object.fromEntries(STORY_CARD_FIELDS.filter((field) => card[field] !== undefined).map((field) => [field, card[field]]));
-  // A Boss Profile written for a later Boss rules revision is never dealt by Story (the original rules refuse it).
-  return { catalog: storyCatalog(data), cards: data.cards.filter((card) => !card.bossRevision).map(face) };
+  return { catalog: storyCatalog(data), cards: storyCards(data).map((card) => pick(card, STORY_CARD_FIELDS)) };
+}
+
+/**
+ * Each dealt card's printed words by catalog ID (vite.config.ts `virtual:saga-card-text`): a separate file the board
+ * fetches once it has painted, so the first paint does not wait for text no one has opened yet.
+ */
+export function storyCardText(data) {
+  return Object.fromEntries(storyCards(data).map((card) => [card.catalogId, pick(card, STORY_CARD_TEXT_FIELDS)]).filter(([, text]) => Object.keys(text).length));
 }

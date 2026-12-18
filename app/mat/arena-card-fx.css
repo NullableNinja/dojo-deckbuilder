@@ -379,5 +379,5 @@
    own colour (a pale one, such as Crumpled's paper, never leaves the cue unframed). */
 .playtest-vfx-cue.playtest-vfx-cue--boost.arena-cue { --vfx-ink: #ffd98a; }
 .playtest-vfx-cue.playtest-vfx-cue--debuff.arena-cue { --vfx-ink: #ff9d8f; }
-.playtest-shell--live .playtest-vfx-cue.playtest-vfx-cue--boost { --vfx-ink: var(--pf-brass); }
+.playtest-shell--live .playtest-vfx-cue.playtest-vfx-cue--boost { --vfx-ink: var(--pf-brass); --vfx-text: var(--pf-brass-text); }
 .playtest-shell--live .playtest-vfx-cue.playtest-vfx-cue--debuff { --vfx-ink: var(--pf-danger); }

@@ -1,0 +1,234 @@
+{
+  "$comment": "The Regional Manager's agenda (docs/bosses-v3.md \u00a75, Quarterly Review). The opener always runs first; the week's seed draws four more items, in order, from the pool. Item n starts at triggers[n-1]. engine/bosses/v3/content.mjs builds the week's encounter.",
+  "revision": 3,
+  "profile": "DDB-BPR-BBZ-001",
+  "stage": "final-boss",
+  "hp": 250,
+  "composure": 4,
+  "arsenal": [
+    "DDB-BAT-BBZ-022",
+    "DDB-BAT-BBZ-023",
+    "DDB-BAT-BBZ-024",
+    "DDB-BDF-CORE-001",
+    "DDB-BDF-CORE-002",
+    "DDB-BDF-CORE-003",
+    "DDB-BDF-CORE-004"
+  ],
+  "triggers": [
+    0.8,
+    0.6,
+    0.4,
+    0.2
+  ],
+  "draw": 4,
+  "opener": {
+    "id": "performance-review",
+    "name": "Performance Review",
+    "attackBonus": 1,
+    "turns": [
+      [
+        {
+          "verb": "strike",
+          "card": "DDB-BAT-BBZ-022",
+          "power": 2
+        },
+        {
+          "verb": "strike",
+          "card": "DDB-BAT-BBZ-023",
+          "power": 2
+        }
+      ],
+      [
+        {
+          "verb": "guardUp",
+          "card": "DDB-BDF-CORE-003"
+        },
+        {
+          "verb": "strike",
+          "card": "DDB-BAT-BBZ-022",
+          "power": 2
+        },
+        {
+          "verb": "strike",
+          "card": "DDB-BAT-BBZ-023",
+          "power": 2
+        }
+      ]
+    ]
+  },
+  "pool": [
+    {
+      "id": "budget-cuts",
+      "name": "Budget Cuts",
+      "attackBonus": 1,
+      "start": [
+        {
+          "verb": "deadline",
+          "id": "cost-review",
+          "turns": 2,
+          "postpone": {
+            "damage": 8,
+            "times": 2
+          },
+          "due": {
+            "nextStrikePower": 2
+          },
+          "repeat": true
+        }
+      ],
+      "turns": [
+        [
+          {
+            "verb": "strike",
+            "card": "DDB-BAT-BBZ-023",
+            "power": 2
+          },
+          {
+            "verb": "strike",
+            "card": "DDB-BAT-BBZ-022",
+            "power": 2
+          }
+        ]
+      ]
+    },
+    {
+      "id": "synergy-session",
+      "name": "Synergy Session",
+      "attackBonus": 1,
+      "turns": [
+        [
+          {
+            "verb": "strike",
+            "card": "DDB-BAT-BBZ-022",
+            "power": 2
+          },
+          {
+            "verb": "strike",
+            "card": "DDB-BAT-BBZ-023",
+            "power": 2
+          }
+        ],
+        [
+          {
+            "verb": "strike",
+            "card": "DDB-BAT-BBZ-024",
+            "notice": 2,
+            "interrupt": 8,
+            "power": 2
+          }
+        ],
+        [
+          {
+            "verb": "strike",
+            "card": "DDB-BAT-BBZ-022",
+            "power": 2
+          }
+        ]
+      ]
+    },
+    {
+      "id": "open-plan-office",
+      "name": "Open-Plan Office",
+      "attackBonus": 1,
+      "start": [
+        {
+          "verb": "armorPart",
+          "id": "cubicle-wall",
+          "hp": 15,
+          "reduction": 2
+        }
+      ],
+      "turns": [
+        [
+          {
+            "verb": "strike",
+            "card": "DDB-BAT-BBZ-023",
+            "power": 2
+          },
+          {
+            "verb": "strike",
+            "card": "DDB-BAT-BBZ-022",
+            "power": 2
+          }
+        ]
+      ]
+    },
+    {
+      "id": "mandatory-fun",
+      "name": "Mandatory Fun",
+      "attackBonus": 1,
+      "turns": [
+        [
+          {
+            "verb": "strike",
+            "card": "DDB-BAT-BBZ-023",
+            "power": 2
+          },
+          {
+            "verb": "strike",
+            "card": "DDB-BAT-BBZ-022",
+            "power": 2
+          }
+        ]
+      ]
+    },
+    {
+      "id": "restructuring",
+      "name": "Restructuring",
+      "attackBonus": 1,
+      "turns": [
+        [
+          {
+            "verb": "strike",
+            "card": "DDB-BAT-BBZ-022",
+            "power": 2
+          },
+          {
+            "verb": "strike",
+            "card": "DDB-BAT-BBZ-023",
+            "power": 2
+          }
+        ]
+      ]
+    },
+    {
+      "id": "hostile-takeover",
+      "name": "Hostile Takeover",
+      "attackBonus": 1,
+      "turns": [
+        [
+          {
+            "verb": "guardUp",
+            "card": "DDB-BDF-CORE-001"
+          },
+          {
+            "verb": "strike",
+            "card": "DDB-BAT-BBZ-023",
+            "power": 2
+          },
+          {
+            "verb": "strike",
+            "card": "DDB-BAT-BBZ-022",
+            "power": 2
+          }
+        ],
+        [
+          {
+            "verb": "guardUp",
+            "card": "DDB-BDF-CORE-004"
+          },
+          {
+            "verb": "strike",
+            "card": "DDB-BAT-BBZ-022",
+            "power": 2
+          },
+          {
+            "verb": "strike",
+            "card": "DDB-BAT-BBZ-023",
+            "power": 2
+          }
+        ]
+      ]
+    }
+  ]
+}

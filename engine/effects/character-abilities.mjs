@@ -37,7 +37,7 @@ const marked = (player, key) => player.characterMarks[key];
 const strikeHas = (game, key) => Boolean(game.combat?.marks?.includes(key));
 const markStrike = (game, key) => { if (game.combat) (game.combat.marks ??= []).push(key); };
 
-export const CHARACTER_ABILITIES = Object.freeze({
+export const CHARACTER_ABILITIES = /* @__PURE__ */ Object.freeze({
   // ---- Abilities the engine applies at a fixed step (zone offers, prices) --------
   // Their limits live here; the engine reads them through characterAbilityAvailable().
   "character.firstSpinAttackRound": { on: "zoneGrant", limit: "round" },
@@ -454,4 +454,4 @@ export function characterZoneGrants(game, player, card) {
 }
 
 /** First-of-their-kind zone abilities spend their limit on the first matching Attack, changed or not. */
-export const ZONE_GRANT_SPENT_ON_ELIGIBLE_ATTACK = Object.freeze(["character.firstSpinAttackRound", "character.firstHighAttackToMid"]);
+export const ZONE_GRANT_SPENT_ON_ELIGIBLE_ATTACK = /* @__PURE__ */ Object.freeze(["character.firstSpinAttackRound", "character.firstHighAttackToMid"]);

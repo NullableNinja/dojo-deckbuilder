@@ -1,3 +1,5 @@
+// A tiny static server for the offline package (npm run package:offline copies it in as tools/offline-server.mjs):
+// serves dist/ on localhost and opens the browser.
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { spawn } from "node:child_process";

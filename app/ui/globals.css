@@ -59,7 +59,7 @@
     --pf-on-ink: #fffaf0;
     --pf-brass-on-ink: #f0dca9;
     /* Brass for small text on paper. --pf-brass is a fill/accent and is too light for 8-10px type on cream. */
-    --pf-brass-text: #7a5610; /* 4.6:1 on the dimmest paper (was #8a6214, 3.8:1; mobile audit collection-13, story-11) */
+    --pf-brass-text: #76530f; /* 4.7:1 on the mat board recess, 5.1:1 on the dimmest paper (was #7a5610, 4.497:1 on the recess, a11y audit A11Y-6; before that #8a6214, mobile audit collection-13, story-11) */
     /* Keyboard focus ring. Ink-blue on paper by day (7:1 or better on every paper surface; brass was 1.9-2.6:1),
        brass at night. Surfaces that stay ink or stage in both themes switch to --pf-focus-on-stage (see @layer base). */
     --pf-focus: var(--pf-blue); --pf-focus-on-stage: var(--pf-brass-on-ink);
@@ -96,7 +96,7 @@
     --pf-board-raised: #f5f2e9;
     --pf-board-recess: #d4d5d1;
     --pf-board-ink: #222629;
-    --pf-board-ink-soft: #5b6163;
+    --pf-board-ink-soft: #4d5355; /* 4.7:1 on the board canvas, 5.3:1 on the recess (was #5b6163, 4.3:1; a11y audit A11Y-7) */
     --pf-board-line: rgba(34, 38, 41, .24);
     --pf-board-line-strong: rgba(34, 38, 41, .52);
     --pf-board-charcoal: #202529;
@@ -422,7 +422,7 @@
   .quick-footer-card h2 { max-width: 740px; }
 
   .rules-toolbar { display: flex; gap: 12px; align-items: end; margin-bottom: 22px; }
-  .search-box { min-height: 43px; display: flex; align-items: center; gap: 9px; border: 1px solid var(--pf-line-strong); border-radius: 3px; padding: 0 12px; color: var(--pf-blue); background: var(--pf-surface-raised); }
+  .search-box { min-height: 44px; display: flex; align-items: center; gap: 9px; border: 1px solid var(--pf-line-strong); border-radius: 3px; padding: 0 12px; color: var(--pf-blue); background: var(--pf-surface-raised); }
   .search-box.large { flex: 1; min-height: 52px; }
   .search-box input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--pf-ink); background: transparent; font-size: 12px; }
   /* The box has its own clear button where one is needed: the browser's second × is hidden (mobile audit reference-10). */
@@ -439,7 +439,6 @@
   .chapter-nav button { width: 100%; display: grid; grid-template-columns: 26px 1fr; gap: 8px; border: 0; border-bottom: 1px solid var(--pf-line); padding: 11px 12px; color: var(--pf-ink); background: transparent; text-align: left; cursor: pointer; }
   .chapter-nav button:hover, .chapter-nav button.active { color: var(--pf-on-blue); background: var(--pf-blue); }
   .chapter-nav button b { color: var(--pf-action-text); font-family: var(--pf-mono); font-size: 8px; }
-  .chapter-nav button.active b { color: var(--pf-brass); }
   .chapter-nav button span { font-size: 10px; line-height: 1.25; }
   .rule-article { max-width: 900px; padding: clamp(25px, 5vw, 56px); }
   .rule-article > header { margin-bottom: 25px; border-bottom: 5px solid var(--pf-action); padding-bottom: 22px; }
@@ -548,7 +547,8 @@
   .settings-hero-copy h1 em { color: var(--pf-action); font-style: normal; }
   .settings-hero-copy p { max-width: 650px; margin: 22px 0 0; color: var(--pf-muted); font-size: 14px; line-height: 1.65; }
   .settings-saved { display: inline-flex; align-items: center; gap: 8px; margin-top: 21px; color: var(--pf-muted); font-family: var(--pf-mono); font-size: 12px; text-transform: uppercase; }
-  .settings-saved i { width: 8px; height: 8px; border-radius: 50%; background: var(--pf-action); box-shadow: 0 0 0 4px color-mix(in srgb, var(--pf-action) 18%, transparent); }
+  /* "Saved" is calm, settled state: a brass check, never the ember task dot (design study W1-26). */
+  .settings-saved i { width: 10px; height: 6px; margin-bottom: 3px; border-left: 2.5px solid var(--pf-brass-text); border-bottom: 2.5px solid var(--pf-brass-text); transform: rotate(-45deg); }
   .settings-hero-art { position: relative; min-height: 220px; display: grid; place-items: center; border: 1px solid var(--pf-line-strong); color: #fffaf0; background: var(--pf-blue-deep); box-shadow: 10px 12px 0 var(--pf-canvas-deep); transform: rotate(2deg); }
   .settings-hero-art::before, .settings-hero-art::after { content: ""; position: absolute; border: 1px solid rgba(247,240,223,.23); }
   .settings-hero-art::before { inset: 12px; transform: rotate(-4deg); }
@@ -1117,7 +1117,7 @@
   .chapter-nav button { min-height: 44px; }
   .chapter-nav button span { font-size: 14px; }
   .chapter-nav button:hover, .chapter-nav button.active { color: var(--pf-ink); background: var(--pf-surface-dim); box-shadow: inset 3px 0 0 var(--pf-action); }
-  .chapter-nav button.active b { color: var(--pf-action); }
+  .chapter-nav button.active b { color: var(--pf-action-text); }
   .rule-article { max-width: none; }
   .rule-article p, .rule-bullets { font-size: 16px; line-height: 1.7; }
   .rule-article h2 { color: var(--pf-ink); line-height: 1.12; }
@@ -1412,8 +1412,14 @@
   .bout-vs { align-self: center; margin-bottom: 70px; }
   .bout-vs b { display: block; color: var(--pf-action); font-family: var(--pf-impact); font-size: clamp(64px, 10vw, 150px); font-weight: 400; line-height: .8; text-shadow: 5px 5px 0 var(--pf-surface-raised), 11px 11px 0 var(--pf-stage-edge); transform: rotate(-8deg); animation: pf-vs-slam .5s cubic-bezier(.2, 1.5, .4, 1) .25s both; }
   .bout-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; margin-top: 8px; }
-  .bout-fight { min-height: 56px; display: inline-flex; align-items: center; gap: 12px; border: 3px solid var(--pf-stage-edge); border-radius: 8px 4px 8px 5px; padding: 0 28px; color: var(--pf-on-action); background: var(--pf-action); box-shadow: 5px 6px 0 var(--pf-stage-edge); font-family: var(--pf-display); font-size: 24px; text-transform: uppercase; cursor: pointer; transform: rotate(-1.5deg); transition: transform .15s ease, box-shadow .15s ease; }
-  .bout-fight:hover { transform: translate(-2px, -3px) rotate(-2.5deg); box-shadow: 8px 10px 0 var(--pf-stage-edge); }
+  .bout-fight { min-height: 56px; display: inline-flex; align-items: center; gap: 12px; border: 3px solid var(--pf-stage-edge); border-radius: 8px 4px 8px 5px; padding: 0 28px; color: var(--pf-on-action); background: var(--pf-action); box-shadow: 5px 6px 0 var(--pf-stage-edge); font-family: var(--pf-display); font-size: 24px; text-transform: uppercase; cursor: pointer; transform: rotate(-1.5deg); transition: transform .15s ease, translate .15s ease, box-shadow .15s ease; }
+  /* Lift and press use the translate property, so they compose with each page's own tilt (design study W1-19). */
+  .bout-fight:hover { translate: -2px -3px; box-shadow: 8px 10px 0 var(--pf-stage-edge); }
+  .bout-fight:active { translate: 3px 4px; box-shadow: 1px 1px 0 var(--pf-stage-edge); transition-duration: 60ms; }
+  /* On touch a hover lift sticks after the tap: there the button only presses. */
+  @media (hover: none), (pointer: coarse) { .bout-fight:hover:not(:active) { translate: none; box-shadow: 5px 6px 0 var(--pf-stage-edge); } }
+  /* Reduced motion: the press still shows, by its shadow, without moving. */
+  @media (prefers-reduced-motion: reduce) { .bout-fight:hover, .bout-fight:active { translate: none; } }
   .bout-note { flex-basis: 100%; margin: 4px 0 0; color: #17263a; font-family: var(--pf-mono); font-size: 11px; letter-spacing: .06em; text-align: center; text-transform: uppercase; }
   /* Home: Orientation Day invitation for agents who have not done it. */
   .orientation-band { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 18px 24px; margin-block: 28px 8px; padding: 20px 24px; border: 2px solid var(--pf-line-strong); border-left: 8px solid var(--pf-brass); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-paper); }

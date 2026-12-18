@@ -3,6 +3,8 @@
  * the one-off grants (event rewards, the Quarterly Review, Job Board fees and punch cards). Part of createEconomy
  * (collection.mjs): a function that takes `e` reads the economy context the facade built; the rest are pure.
  */
+import { EVENT_CARD } from "./earn-rules.mjs";
+
 export const TICKET = "booster-ticket";
 export const STUB = "ticket-stub";
 /** The Foil Sheet wallet kind (the platform team's foil economy; app/collection/foil-sheet-adapter.ts reads it). */
@@ -33,6 +35,16 @@ export function addWallet(wallet, currency, amount) {
 /** The source a career's own wallet changes are booked to: its device, or (engine callers with none) its profile. */
 export function sourceOf(state) {
   return state.ledgerSource ?? `profile:${state.profileId}`;
+}
+
+/**
+ * The source one milestone's rewards are booked to (a level, a quarter of a level, a series, a bonus after the last
+ * level): one per milestone, not per device. Every copy of a career that claims a milestone books the same rewards
+ * under the same source, so a merge (the larger total of each source) counts each claimed milestone once, the way
+ * the merged career's claimed lists union. Level 1's reward is the starter grant, which keeps its shared source.
+ */
+export function milestoneSource(key) {
+  return key === "level:1" ? STARTER_SOURCE : `milestone:${key}`;
 }
 
 export function sortedObject(object) {
@@ -222,8 +234,20 @@ export function grantRewards(e, state, { receiptId, mode, rewards, at = null }) 
   if (unlockEverything) return noGrant(state, "unlock-everything");
   if (alreadyPaid(state, receiptId)) return noGrant(state, "already-paid");
   const merit = rewards.filter((reward) => reward.kind === packs.levelTrack.currency).reduce((sum, reward) => sum + (reward.count ?? 0), 0);
-  const paid = grantOnce({ ...state, wallet: payRewards(state.wallet, rewards.filter((reward) => ![TICKET, STUB].includes(reward.kind))) }, { receiptId, mode, at, line: { id: "event-grant", merit, tickets: rewards.filter((reward) => reward.kind === TICKET).reduce((sum, reward) => sum + (reward.count ?? 1), 0), stubs: rewards.filter((reward) => reward.kind === STUB).reduce((sum, reward) => sum + (reward.count ?? 1), 0) } });
+  const carded = rewards.filter((reward) => reward.kind === EVENT_CARD).reduce((next, reward) => withEventCard(e, next, reward.catalogId), state);
+  const paid = grantOnce({ ...carded, wallet: payRewards(state.wallet, rewards.filter((reward) => ![TICKET, STUB].includes(reward.kind))) }, { receiptId, mode, at, line: { id: "event-grant", merit, tickets: rewards.filter((reward) => reward.kind === TICKET).reduce((sum, reward) => sum + (reward.count ?? 1), 0), stubs: rewards.filter((reward) => reward.kind === STUB).reduce((sum, reward) => sum + (reward.count ?? 1), 0) } });
   return paid;
+}
+
+/**
+ * The card an event names ({ kind: EVENT_CARD, catalogId }, a collection key): filed into the collection when it is
+ * not owned, else a foil of it when it is not foil yet, else nothing. A key that is not collectible files nothing.
+ */
+export function withEventCard(e, state, catalogId) {
+  const { collectibleSet, ownedCards } = e;
+  if (!collectibleSet.has(catalogId)) return state;
+  if (!ownedCards(state).has(catalogId)) return { ...state, opened: [...state.opened, catalogId] };
+  return (state.foils ?? []).includes(catalogId) ? state : { ...state, foils: [...(state.foils ?? []), catalogId] };
 }
 
 /**

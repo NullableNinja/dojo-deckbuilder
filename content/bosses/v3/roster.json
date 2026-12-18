@@ -1,0 +1,69 @@
+{
+  "$comment": "Bosses V3 (docs/bosses-v3.md \u00a75): the nine Boss Blitz Bosses, one stage each, and the revision 3 summary the mat and dossier show (the Profile card's printed text stays the original while Story deals it on the original rules). rotation: random Boss Blitz ladders may draw it.",
+  "revision": 3,
+  "roster": [
+    {
+      "profile": "DDB-BPR-CORE-002",
+      "stage": "rival",
+      "encounter": "cone-rival",
+      "rotation": true,
+      "summary": "Composure 2. Posts one strike a turn, alternating lanes. From half HP it also parks a Guard on the lane it just struck. Answer: Block the posted lane; Attack the parked lane."
+    },
+    {
+      "profile": "DDB-BPR-CORE-009",
+      "stage": "rival",
+      "encounter": "snack-fu-rival",
+      "rotation": true,
+      "summary": "Composure 2. Its Dispensing deadline adds +2 Power when it runs out; 5 damage delays it. From half HP it winds up a Jumbo Can Toss. Answer: delay, interrupt or Block."
+    },
+    {
+      "profile": "DDB-BPR-CORE-011",
+      "stage": "rival",
+      "encounter": "custodian-rival",
+      "rotation": true,
+      "summary": "Composure 2. Puts up a Guard in a rotating zone before it strikes. Answer: Attack into the Guard; Block its strikes."
+    },
+    {
+      "profile": "DDB-BPR-CORE-005",
+      "stage": "mini-boss",
+      "encounter": "clipwell-mini-boss",
+      "rotation": true,
+      "summary": "Composure 3. Runs a Filing Deadline (+2 Power when it runs out; 6 damage delays it). From half HP the deadline repeats every 2 turns. Answer: delay it; Block."
+    },
+    {
+      "profile": "DDB-BPR-CORE-008",
+      "stage": "mini-boss",
+      "encounter": "cinder-mini-boss",
+      "rotation": true,
+      "summary": "Composure 3. Her objections Scorch on a Hit. From half HP she winds up a Closing Argument. Answer: Block the objection; interrupt the argument."
+    },
+    {
+      "profile": "DDB-BPR-CORE-004",
+      "stage": "mini-boss",
+      "encounter": "buffer-mini-boss",
+      "rotation": true,
+      "summary": "Composure 3. A Wet Floor Sign (8 HP) takes 2 off your Low strikes until broken. Then he winds up a Full Polish. Answer: break the sign; interrupt or Block."
+    },
+    {
+      "profile": "DDB-BPR-CORE-010",
+      "stage": "final-boss",
+      "encounter": "warranty-void-final-boss",
+      "rotation": true,
+      "summary": "Composure 3. Warranty Plating (10 HP) takes 2 off every strike until broken. Then a Recall Notice deadline runs; below 35% it strikes twice and winds up Total Recall."
+    },
+    {
+      "profile": "DDB-BPR-CORE-003",
+      "stage": "final-boss",
+      "encounter": "foldwell-final-boss",
+      "rotation": true,
+      "summary": "Composure 3. Puts up a Guard every turn. From 60% it winds up Musical Chairs; from 30% it drops its Guards and strikes twice. Answer: Attack into Guards; interrupt; Block."
+    },
+    {
+      "profile": "DDB-BPR-CORE-001",
+      "stage": "final-boss",
+      "encounter": "archive-final-boss",
+      "rotation": true,
+      "summary": "Composure 3. An Acting Lock (8 HP) takes 3 off your Mid strikes until broken. Then an Overdue Notice repeats; below 30% it strikes twice and winds up the Final Index."
+    }
+  ]
+}
