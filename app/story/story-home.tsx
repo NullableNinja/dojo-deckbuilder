@@ -158,7 +158,7 @@ function afterReceipt(env: RunEnv, run: SagaRun, won: boolean): { label: string;
 function DocketNote({ env, saga }: { env: RunEnv; saga: Saga }) {
   const next = nextOnDocket(env.pkg, saga);
   const arc = next.arcId ? env.pkg.arcs.get(next.arcId) : null;
-  const words = next.kind === "caught-up" ? "Every written chapter is filed. More are being written."
+  const words = next.kind === "caught-up" ? (next.comingSoon ? `Act ${next.comingSoon}: coming soon. Replay a filed case while it is written.` : "Every written chapter is filed. More are being written.")
     : `${chapterLabel(arc?.chapters ?? [], next.chapterId, env.pkg.chapters.get(next.chapterId)?.title ?? next.chapterId)}${arc ? `, ${sagaNames.fighter(arc.protagonistId)}'s arc` : ""}`;
   return <p className="saga-note saga-docket-note"><b>Next on the docket</b> {words}</p>;
 }
