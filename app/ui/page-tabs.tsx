@@ -12,7 +12,7 @@ import { replaceRoute, type SiteRoute } from "../shell/routing";
 import { keyedTab, NO_WHEEL_GESTURE, showsSteps, startsGesture, swipeDirection, turnPage, wheelPixels, wheelTurn } from "./pager-swipe";
 import { prefersReducedMotion } from "./paper-toast-context";
 import { useMediaQuery } from "./use-media-query";
-import { SAVE_PREFIX, visitStorage } from "../platform/save-store.ts";
+import { SAVE_PREFIX, tryWrite, visitStorage } from "../platform/save-store.ts";
 
 import { TaskDot } from "./task-dot";
 import type { OpenTask } from "../today/open-tasks.ts";
@@ -30,10 +30,11 @@ export function usePageTab<T extends string>(tabs: PageTab<T>[], storageName?: s
   const storageKey = storageName && (storageName.startsWith(SAVE_PREFIX) ? storageName : `${SAVE_PREFIX}${storageName}`);
   const [tab, setTab] = useState<T>(() => {
     if (initial) return initial;
-    try { const saved = storageKey ? visitStorage.getItem(storageKey) : null; if (tabs.some((entry) => entry.id === saved)) return saved as T; } catch { /* storage blocked */ }
+    const saved = storageKey ? visitStorage.getItem(storageKey) : null;
+    if (tabs.some((entry) => entry.id === saved)) return saved as T;
     return tabs[0].id;
   });
-  const choose = (next: T) => { setTab(next); try { if (storageKey) visitStorage.setItem(storageKey, next); } catch { /* storage blocked */ } };
+  const choose = (next: T) => { setTab(next); if (storageKey) tryWrite(visitStorage, storageKey, next); };
   useEffect(() => { if (initial && tabs.some((entry) => entry.id === initial)) choose(initial); }, [initial]); // eslint-disable-line react-hooks/exhaustive-deps
   return [tab, choose] as const;
 }
