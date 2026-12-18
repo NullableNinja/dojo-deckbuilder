@@ -169,3 +169,14 @@
     .play-phone-launch .play-phone-fight { min-height: 48px; }
   }
 }
+
+/* W2-11: a portrait tablet gets the phone ticket (app/play/play-setup.tsx), in a centred column of 560px plus the page's
+   16px gutters, so rows and the Fight button stay a thumb's width instead of stretching across the screen. The Cards row
+   is a link (it opens Settings), drawn like the other rows. */
+@layer components {
+  a.play-phone-row { color: var(--pf-ink); text-decoration: none; }
+  a.play-phone-row:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  @media (min-width: 600px) and (orientation: portrait) {
+    .play-phone { max-width: 592px; margin-inline: auto; }
+  }
+}
