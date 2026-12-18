@@ -190,7 +190,9 @@ test("mobile audit batch 7: the phone mat, reference pages and Collection keep r
     assert.ok(line, rule);
     assert.doesNotMatch(line, /\b(7|8|9|10|11)px/, `${rule} has no sub-12px type (mat-3)`);
   }
-  assert.match(mat, /\.phone-mat \.pm-hud-row \{ display: flex; flex-wrap: wrap;/, "status chips wrap, never cut (mat-4)");
+  // mat-4, under W1-01: the one-row strip shows the first effect and how many more; the Stats sheet lists every one whole.
+  assert.match(read("app/mat/phone-mat.tsx"), /\{statuses\.length > 1 && <span className="pm-status">\+\{statuses\.length - 1\}<\/span>\}/, "the strip says how many more effects");
+  assert.match(read("app/mat/phone-stat-glossary.tsx"), /\{statuses\.map\(\(status\) => <li key=\{status\}>\{status\}<\/li>\)\}/, "the sheet lists every effect, never cut");
   assert.match(read("app/learn/fundamentals.css"), /\.exam-file \.page-tabs button small \{ display: block; color: currentColor; opacity: \.8; font-size: 12px;/);
   assert.match(read("app/collection/cosmetics.css"), /\.wardrobe-item\.is-locked > :first-child \{ opacity: \.45; filter: grayscale\(1\); \}/);
   assert.doesNotMatch(read("app/collection/cosmetics.css"), /\.wardrobe-item\.is-locked \{[^}]*opacity/, "locked text keeps full contrast (collection-9)");
@@ -362,8 +364,8 @@ test("mobile-fix-23: the Fundamentals exam button is on the first screen on phon
 
 test("UX-17: the phone mat's strip gives the name its own row, HP one value, and cosmetic news waits out a match", () => {
   const css = read("app/mat/phone-mat.css");
-  // Mobile-28: the name keeps the head row up to Stats (its own cell), HP and Focus share the row under it.
-  assert.match(css, /grid-template-areas: "portrait name name stats" "portrait hp side stats" "row row row row" "meter meter meter meter" "roster roster roster roster";/);
+  // Mobile-28 / W1-01: one row; the name sits outside the squeezed column, Stats is its own 44px cell, HP reads as one value.
+  assert.match(css, /grid-template-areas: "portrait name side stats" "portrait hp side stats" "meter meter meter meter" "roster roster roster roster";/);
   const mat = read("app/mat/phone-mat.tsx");
   assert.match(mat, /<strong>\{seat\.hp\}\/\{seat\.maxHp\} HP<\/strong>/);
   const nameRow = mat.match(/<p className="pm-hud-name" title=\{title\}>([\s\S]*?)<\/p>\s*<button type="button" className="pm-stat-glossary-trigger"[^>]*aria-haspopup="dialog"/);

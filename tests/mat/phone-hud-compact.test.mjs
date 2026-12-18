@@ -1,7 +1,7 @@
-// The phone mat's fighter strips, compacted (docs/decisions/mobile-mat-hud-compact.md, Mobile-28/29): a 44px head row
-// (portrait | name over HP and Focus | Stats), one row of stats, statuses and the hand count or Combos, then the meter;
-// and the Boss ladder as a three-step strip. Nothing is dropped: every value is still on the strip or one tap away.
-// Arena heights per mode were measured in a browser and are in the PR.
+// The phone mat's fighter strips, compacted (docs/decisions/mobile-mat-hud-compact.md, Mobile-28/29, design study W1-01):
+// one 44px row (portrait | the name and first effect over HP | Focus | Stats) and a slim Momentum track; ATK/DEF/SPD,
+// every effect, equipment, the hand count and Combos are one tap away in the Stats sheet. The Boss ladder is a three-step
+// strip. Arena heights per mode were measured in a browser and are in the PR.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -9,25 +9,39 @@ import { readFileSync } from "node:fs";
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const css = read("app/mat/phone-mat.css");
 const mat = read("app/mat/phone-mat.tsx");
+const sheet = read("app/mat/phone-stat-glossary.tsx");
 const hud = mat.slice(mat.indexOf("function PhoneHud("), mat.indexOf("function PhoneOpponentRail("));
 
-test("a strip is a 44px head row, one stats row and the meter, in portrait and sideways alike", () => {
-  assert.match(css, /\.phone-mat \.pm-hud \{[^}]*grid-template-columns: 44px minmax\(0, 1fr\) auto 44px; grid-template-areas: "portrait name name stats" "portrait hp side stats" "row row row row"/);
-  assert.doesNotMatch(css, /"row row side"/, "sideways no longer keeps a tall side column");
+test("a strip is one 44px row and a Momentum track, in portrait and sideways alike", () => {
+  assert.match(css, /\.phone-mat \.pm-hud \{[^}]*grid-template-columns: 44px minmax\(0, 1fr\) auto 44px; grid-template-areas: "portrait name side stats" "portrait hp side stats" "meter meter meter meter" "roster roster roster roster";/);
+  assert.doesNotMatch(css, /"row row/, "no second row of chips");
   assert.match(css, /\.phone-mat \.pm-stat-glossary-trigger \{ grid-area: stats;[^}]*min-width: 44px; min-height: 44px;/);
+  assert.match(css, /\.phone-mat \.pm-hud \.mat-momentum \.mat-momentum__track \{ height: 4px; \}/);
+  assert.match(css, /\.phone-mat \.pm-hud \.mat-momentum:not\(\.is-ready\) \.mat-momentum__label/, "COMBO READY still shows");
 });
 
-test("every value stays on the strip: HP, Focus, ATK/DEF/SPD, gear, statuses, the hand count or Combos, the meter", () => {
-  for (const piece of [/<strong>\{seat\.hp\}\/\{seat\.maxHp\} HP<\/strong>/, /className="pm-focus"[^>]*><StatGlyph stat="FP" \/><span>\{seat\.focus\}<\/span><small>FOCUS<\/small>/,
-    /\["ATK", stats\.atk\], \["DEF", stats\.def\], \["SPD", stats\.speed\]/, /pm-stat--gear/, /className="pm-status"/, /<MomentumMeter game=\{game\} seat=\{seat\} compact \/>/]) assert.match(hud, piece);
-  const row = hud.slice(hud.indexOf('<div className="pm-hud-row">'), hud.indexOf("<MomentumMeter"));
-  assert.match(row, /className="pm-their-hand" aria-label=\{`\$\{seat\.hand\.length\} cards in hand`\}/);
-  assert.match(row, /<ComboChip game=\{game\} seat=\{seat\} onOpen=\{onCombos\} className="pm-combos" \/>/);
+test("the strip keeps HP, Focus, the first effect (and how many more) and the name; Stats names what it holds", () => {
+  assert.match(hud, /<strong>\{seat\.hp\}\/\{seat\.maxHp\} HP<\/strong>/);
+  assert.match(hud, /className="pm-focus" aria-hidden="true" title=\{`\$\{seat\.focus\} Focus`\}><StatGlyph stat="FP" \/><span>\{seat\.focus\}<\/span><small>FOCUS<\/small>/);
+  assert.match(hud, /\{statuses\[0\] && <span className="pm-status">\{statuses\[0\]\}<\/span>\}\{statuses\.length > 1 && <span className="pm-status">\+\{statuses\.length - 1\}<\/span>\}/);
+  assert.match(hud, /aria-label=\{`Stats for \$\{fighter\.name\}: Attack \$\{stats\.atk\}, Defense \$\{stats\.def\}, Speed \$\{stats\.speed\}/);
+  assert.match(hud, /<MomentumMeter game=\{game\} seat=\{seat\} compact \/>/);
 });
 
-test("Focus is a compact brass chip beside HP, still glyph, number and label", () => {
-  assert.match(css, /\.phone-mat \.pm-focus \{ display: flex; align-items: center; gap: 3px;/);
-  assert.match(css, /\.phone-mat \.pm-focus span \{ font: 400 17px\/1 var\(--pf-display\); \}/);
+test("everything that left the strip is in the Stats sheet: every effect, ATK/DEF/SPD, equipment, hand count, Combos", () => {
+  assert.match(sheet, /statusLabels\(seat, game, Infinity\)/);
+  assert.match(sheet, /<dt>Effects <b>\{statuses\.length\}<\/b><\/dt>/);
+  for (const stat of ["Attack \\(ATK\\)", "Defense \\(DEF\\)", "Speed \\(SPD\\)", "Equipment"]) assert.match(sheet, new RegExp(`<dt>${stat}`));
+  assert.match(sheet, /\{!mine && <div><dt>Cards in hand <b>\{seat\.hand\.length\}<\/b><\/dt>/);
+  assert.match(sheet, /\{mine && onCombos && <button type="button" className="button ghost pm-stat-glossary__combos" onClick=\{\(\) => \{ onClose\(\); onCombos\(\); \}\}>Combos you know<\/button>\}/);
+  assert.match(mat, /mine=\{statsSeat === me\.id\} onCombos=\{\(\) => props\.open\.combos\(me\.id\)\}/);
+});
+
+test("the rail's notes fold after 2s (instantly under reduced motion) and the quiet filing starts below them", () => {
+  assert.match(css, /animation: pm-rail-fold \.2s ease-out 2s both;/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.phone-mat \.pm-arena-rail \.pm-location small, \.phone-mat \.pm-arena-rail \.goes-first--phone > b \{ animation-duration: 0s; \} \}/);
+  assert.match(css, /\.pm-clash\.is-quiet \{ top: calc\(var\(--pm-rail-height\) \+ 14px\); \}/);
+  assert.match(css, /\.phone-mat \.pm-dock \{ min-height: 120px; \}/);
 });
 
 test("on the phone mat the Boss ladder is the three-step strip; its title and filing line stay for screen readers", () => {
