@@ -1,6 +1,8 @@
 // React hooks over the shell busy registry (app/shell/shell-busy.ts).
 import { useEffect, useSyncExternalStore } from "react";
-import { domModalOpen, holdShell, shellBusyVersion, shellHolds, shellOverlayHeld, subscribeShellBusy, type ShellHoldReason } from "./shell-busy";
+import { domModalOpen, holdShell, shellBusyVersion, shellCosmeticHeld, shellHolds, shellOverlayHeld, subscribeShellBusy, type ShellHoldReason } from "./shell-busy";
+// The toast queue's pure rules, beside the hooks that feed them (the shell imports both from here).
+export { keepNewestToasts, toastWaits } from "./shell-busy";
 
 /** Hold the shell with `reason` while `active` is true (and the component is mounted). */
 export function useShellHold(reason: ShellHoldReason, active = true) {
@@ -41,4 +43,10 @@ export function ShellHold({ reason }: { reason: ShellHoldReason }) {
 export function useShellMatch(): boolean {
   useShellVersion();
   return shellHolds().includes("match");
+}
+
+/** True while a match, autopilot, tour or first-visit introduction holds the shell: cosmetic news waits. */
+export function useShellCosmeticHeld(): boolean {
+  useShellVersion();
+  return shellCosmeticHeld();
 }
