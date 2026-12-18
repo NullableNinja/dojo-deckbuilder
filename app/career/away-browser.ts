@@ -10,7 +10,7 @@ import { matchEdition } from "../result/match-edition";
 import { saveStorage } from "../platform/save-store.ts";
 import { modeIsOpen } from "../play/mode-gate";
 import { AWAY_RULES } from "./away.ts";
-import { dayFloor, dayStart, flooredClock, visitStartFloor } from "../today/local-day.ts";
+import { dayStart, flooredClock, visitStartFloor } from "../today/local-day.ts";
 
 /** The away clock: never before the start of the latest day filed, so a clock set back earns no time away. */
 export const awayClock = () => flooredClock();
