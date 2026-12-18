@@ -1,8 +1,9 @@
 // What a Learned Combo may choose (engine/combos/combo-programs.mjs checks whole programs): the Combo windows, the card
 // facts its choice operations filter on, and the exact printed shapes of its select, snapshot and bound moveCards
-// operations. Framework-free and pure: no state, no randomness, no card names or IDs.
+// operations. Framework-free and pure: no state, no randomness, no card names or IDs. Its helpers (only, same, isCount,
+// pilesKnown, ZONES...) are exported for combo-programs.mjs alone; everything else imports the Combo surface from there.
 
-export const ZONES = ["High", "Mid", "Low"];
+export const ZONES = /* @__PURE__ */ Object.freeze(["High", "Mid", "Low"]);
 export const only = (options, allowed) => Object.keys(options ?? {}).filter((field) => !allowed.includes(field));
 /** Deep equality of plain JSON values, whatever the order of their keys (undefined fields are absent). */
 const canonical = (value) => Array.isArray(value) ? value.map(canonical) : value && typeof value === "object" ? Object.fromEntries(Object.keys(value).filter((key) => value[key] !== undefined).sort().map((key) => [key, canonical(value[key])])) : value;

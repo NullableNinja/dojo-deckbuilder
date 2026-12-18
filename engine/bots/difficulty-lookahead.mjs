@@ -1,6 +1,5 @@
 // Master's look-ahead (engine/bots/difficulty.mjs): each option is tried on a copy of the table, played forward with
 // Certified judgement and scored. A copy is dealt blind (the opponent's hidden hand dealt again) unless the policy peeks.
-import { focus } from "./bots.mjs";
 import { cloneGame } from "../game-clone.mjs";
 import { chance, num, peekAtHand, sum } from "./difficulty-reading.mjs";
 
@@ -9,6 +8,11 @@ import { chance, num, peekAtHand, sum } from "./difficulty-reading.mjs";
 /** The policy that plays look-ahead copies forward; difficulty.mjs registers Certified judgement once, at load. */
 let simulationJudge = null;
 export function setSimulationJudge(policy) { simulationJudge = policy; }
+
+/** A look-ahead asked for before any judge was registered: a wiring mistake, never a move to skip quietly. */
+export class LookAheadNotWired extends Error {
+  constructor() { super("The bots' look-ahead has no judge: engine/bots/difficulty.mjs registers one with setSimulationJudge at load."); }
+}
 
 const WIN_SCORE = 1e6;
 
@@ -85,6 +89,7 @@ function blindCopy(game, seat) {
 
 /** Try each option on its own copy, finish the current Yell, and score the result for `seat`. */
 export function bestBySimulation(game, seat, candidates, apply, profile) {
+  if (!simulationJudge) throw new LookAheadNotWired();
   const turnOwner = game.activePlayer;
   let best = null;
   for (const candidate of candidates) {

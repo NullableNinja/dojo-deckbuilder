@@ -26,7 +26,7 @@ import { cloneGame } from "../game-clone.mjs";
 import { DIFFICULTIES } from "./difficulty-levels.mjs";
 import { attackScore, cardWorth, defenderFor, drawsCards, isDefenseCard, legalTargets, locksOwnAttacks, maxBy, pickAtRandom, selfDamageAtHide, withPeek, withTarget } from "./difficulty-reading.mjs";
 import { choosePurchase, MARKET_FEATURES, MARKET_SCORES } from "./difficulty-market.mjs";
-import { bestBySimulation, DEFAULT_EVALUATION, setSimulationJudge } from "./difficulty-lookahead.mjs";
+import { bestBySimulation, DEFAULT_EVALUATION, LookAheadNotWired, setSimulationJudge } from "./difficulty-lookahead.mjs";
 import { chooseChoiceFor, optionIds } from "./difficulty-choices.mjs";
 
 export { DIFFICULTIES, MARKET_FEATURES };
@@ -194,8 +194,14 @@ function safeChoice(game, pending, choice) {
   return safe ? { optionId: safe } : choice;
 }
 
+/** A bot's pick, or the fallback when its reading of the game fails; a wiring mistake (LookAheadNotWired) still throws. */
 function guarded(choose, fallback) {
-  try { return choose(); } catch { return fallback(); }
+  try {
+    return choose();
+  } catch (error) {
+    if (error instanceof LookAheadNotWired) throw error;
+    return fallback();
+  }
 }
 
 function buildPolicy(profile, { verifyChoices }) {

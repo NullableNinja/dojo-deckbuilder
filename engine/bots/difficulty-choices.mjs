@@ -1,6 +1,6 @@
 // How the difficulty bots answer the engine's pending choices (engine/bots/difficulty.mjs): Defenses and Reactions,
 // zones, card movements, effect-program branches and Combo drafts.
-import { focus, guard } from "./bots.mjs";
+import { guard } from "./bots.mjs";
 import { allEffects, attackEstimate, blockEstimate, cardWorth, chance, defenderFor, effectAction, handWorth, isAttackCard, isJunk, maxBy, minBy, num, openZone, operationValue, optionsOf, pickAtRandom, programOf, sum, zoneCover, ZONES } from "./difficulty-reading.mjs";
 import { bestBySimulation, sameSide } from "./difficulty-lookahead.mjs";
 
