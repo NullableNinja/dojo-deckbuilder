@@ -25,11 +25,13 @@ the memo, answer it, punish the opening".
 - **The Quarterly Review** becomes a real weekly raid: this week's fighter, promoted to Regional Manager, runs a
   five-part agenda drawn by the week's seed. Score is still damage, the weekly milestones are unchanged.
 - **Rewards** stay inside the one reward door. Merit is unchanged. The first time you beat each boss, it hands over its
-  **trophy card** (one of 12 new Boss Blitz cards) for your collection.
+  **trophy card** (one of 12 new Boss Blitz cards) for your collection. The first time you beat it on **Master** (Boss
+  Blitz's hard setting), that trophy turns **foil**.
 - **Auto** reads the memo like you do, so it answers questions too, and pays the same as playing by hand.
 - The mode is called **Boss Blitz** everywhere. Old Case Files links quietly open the Cases tab.
 
-Your call is needed on three things, listed under "Questions for the owner". The build doesn't wait on them.
+The owner decided the three open questions on December 18 (section 14): trophies with a foil upgrade, the two
+retired fan favourites stay out for now, and raid boards get a short proposal (section 17).
 
 ---
 
@@ -181,6 +183,14 @@ or `round`, only at an announcement boundary, forward only. Rules for V3 phases:
 worst case reaches 40% of that HP is high pressure and needs an answer announced at least one full round ahead that a
 starter Defense can deliver (or an `interrupt` of at most 8). New: every phase must have at least one answerable step,
 so Composure can always be cracked.
+
+### 4.7 Settings: Standard and Master
+
+Boss Blitz difficulty used to steer only computer seats, and a V3 Boss is scripted, so V3 has a setting of its own.
+**Master** is one generic change applied to any encounter at setup (`bossTier: "master"`, recorded in the setup):
+**Composure +1 and HP × 1.25** (rounded), everything else unchanged. Harder to Fluster, longer to beat, and still
+readable (no new rules to learn). Master is offered on the Ladder and every Case once the player has beaten any V3 Final
+Boss at Standard. The Quarterly Review has no Master; its hardest setting is its top milestone (120 damage).
 
 ---
 
@@ -390,6 +400,7 @@ team (the case team where one exists, otherwise a seeded team), seeds 1..100, th
 | Full ladder | 25–40% | — | — |
 | Each Case | 25–45% | — | — |
 | Regional Manager | median damage 60–90 (Auto, default coaching); 120+ in 20–40% of weeks over 52 seeded weeks | — | — |
+| Master (any Boss) | the Standard band minus 20–30 points | +1–3 | — |
 
 Checks that fail the build (in `npm run test:slow`):
 
@@ -411,9 +422,16 @@ One reward door: `careerStore.fileResult`. No Merit outside it, no new currency,
   applies here too; bosses add no Auto cut of their own.
 - **Quarterly Review:** unchanged (weekly milestones 20 / 40 / 60 / 90 / 120 damage, paid once a week, plus the match).
 - **Trophies (new):** the first time a career defeats a boss, in any mode, by hand or on Auto, `fileResult` grants that
-  boss's **trophy card** (one copy, to the collection). The match receipt carries `boss.defeated: [profileIds]`; a new
-  earn rule `bossTrophies` in `content/packs.json` maps each Profile to its trophy. Once per career per boss. The first
-  Regional Manager review that reaches 120 damage grants the Regional Manager's trophy the same way.
+  boss's **trophy card** (one plain copy, to the collection). The match receipt carries `boss.defeated: [profileIds]`
+  and `boss.tier`; a new earn rule `bossTrophies` in `content/packs.json` maps each Profile to its trophy. Once per
+  career per boss.
+- **Foil upgrade (new):** the first time a career defeats that boss on **Master** (section 4.7), `fileResult` adds the
+  trophy to the existing foil collection (the career's `foils` list, as a Foil Sheet does). Once per career per boss,
+  and it also grants the plain copy if that's somehow still missing. The trophy card's dossier shows "Beat at Master
+  for the foil" until then. Two trophy moments per boss, no grind loop, no new currency.
+- **Regional Manager:** its trophy comes with the first review that reaches 90 damage, and the foil with the first
+  review that reaches 120 (the Review's hardest setting, since it has no Master). Its dossier line reads "Reach 120 in a
+  review for the foil".
 - **Blitz Market cards** (two commons) are dealt into Boss Blitz Markets and join the collection through the normal
   booster series (`content/editions/second-printing/series.json`); they're not trophies.
 - **Receipt fields** (presentation only, no pay): `boss.revision: 3`, `stagesCleared`, `answers`, `flustered`,
@@ -462,27 +480,47 @@ Each step is one focused PR, after this design PR. All of it lives behind `bossR
 4. **Mat UI:** boss header, memo, Composure, Flustered, wind-up and deadline meters, in both themes and every size.
 5. **Modes and rename:** Boss Blitz Ladder and Cases on V3, Quarterly Review raid on V3, rename sweep and redirects, V2
    deletion, PR #66 closed.
-6. **Player cards and trophies:** the 12 Boss Blitz cards, `bossTrophies` earn rule through `fileResult`, result
-   screen line.
+6. **Player cards and trophies:** the 12 Boss Blitz cards, `bossTrophies` earn rule (plain on first defeat, foil on
+   first Master defeat) through `fileResult`, the dossier line, the result screen line. The engine's `bossTier`
+   setup option lands with step 2's content.
 
 ---
 
-## 13. Decisions taken here (also in `docs/owner-decisions.md`)
+## 13. Decisions taken here (also in `docs/decisions/bosses-v3-design.md`)
 
 - V3 picks direction B (questions, Composure, Flustered) over polishing V2 or raid boards.
 - One stage per boss; nine bosses in rotation; 006, 007, 012, 013, 014 leave it.
 - Shared Arsenal, reveal loop, Boss Techniques, Enrage and Profile riders are not used by V3.
-- Merit numbers don't change; trophies are cards granted through `fileResult`, once per boss per career.
+- Merit numbers don't change; trophies are cards granted through `fileResult`, once per boss per career, plus a foil
+  upgrade on the first Master defeat.
+- Master is a generic V3 setting (Composure +1, HP × 1.25); the Quarterly Review's top milestone stands in for it.
 - The Quarterly Review keeps its name and its milestones, and becomes a V3 raid on the week's fighter.
 - Story keeps the V1 encounter contract until its own lane moves it.
 
-## 14. Questions for the owner
+## 14. Decided (Dec 18)
 
-1. **Trophies:** one copy of the boss's card on first defeat. Would you rather trophies be foil, or repeatable (one per
-   tier of difficulty)? Default: one plain copy.
-2. **Retired Bosses:** Lord Leasehold and Madam Misdemeanor have finished art and names you may like. Keep them out of
-   rotation, or bring them back later with new V3 questions? Default: out for now, revisit after tuning.
-3. **Raid boards (direction C)** for a future Quarterly Review: worth a proposal after V3 ships? Default: no.
+The owner answered the three questions; the lead relayed them, final.
+
+1. **Trophies:** one plain copy on the first defeat, plus a **foil upgrade** the first time you beat that boss at the
+   top setting. Since Boss Blitz difficulty didn't apply to scripted bosses, V3's top setting is **Master** (section
+   4.7); for the Regional Manager it's the 120-damage milestone. Once per career each, through `fileResult` and the
+   existing foil collection. See section 9.
+2. **Lord Leasehold and Madam Misdemeanor** stay out of rotation. See "Returning bosses" below.
+3. **Raid boards:** the owner is open to the idea. A short proposal is in section 17; nothing is built.
+
+### Returning bosses
+
+Lord Leasehold (006) and Madam Misdemeanor (007), and the three preview Profiles (012, 013, 014), keep their cards,
+portraits and sprites. Bringing one back needs no new character art, only the same per-boss V3 kit every boss in this
+doc has:
+
+- one encounter (stage, HP, Composure, phases, each with a question a phone can show a turn ahead);
+- two signature Boss Attack cards, each with one illustration;
+- an armor part's three-state art (intact, cracked, broken), only if its encounter uses a part;
+- a revision 3 Profile text and a trophy card (with its illustration).
+
+Their old rules (Equipment counts, Focus spent on a purchase) can't be posted a turn ahead, so each needs a new
+question, not a port. That's a later pass, after the nine are tuned.
 
 ## 15. For ChatGPT (art/canon)
 
@@ -910,6 +948,35 @@ one paragraph, and their program becomes a single descriptive host procedure:
 | DDB-BPR-CORE-001 The Archive | Stage Fit: Final Boss. Composure 3. An Acting Lock (8 HP) takes 3 off your Mid strikes until broken. Then an Overdue Notice repeats; below 30% it strikes twice and winds up the Final Index. |
 
 ---
+
+## 17. Proposal: raid boards (a future Quarterly Review)
+
+*Proposal only. Nothing here is built or scheduled.*
+
+**Idea.** The Regional Manager stops being one target. The mat shows a board of two or three **pieces** with their
+own HP and their own memo line: limbs ("the clipboard arm", "the expense-report arm"), minions ("two interns") or lanes
+("the High desk, the Low filing drawer"). Each piece posts its own question; breaking a piece removes its question for
+good and cracks the Manager's Composure. The core can only be hit hard once its pieces are down, or while it's
+Flustered.
+
+**What it adds.** Target choice every turn (which piece first), co-op roles (one player on the arm, one on the core),
+and a weekly puzzle with more variety than an agenda order. It's the natural place for the boss-memo cards that aim at
+parts.
+
+**What it costs.**
+
+- *Engine:* each piece needs its own plan, targeting and turn order. Today's armor part is a passive HP pool, not an
+  actor. Roughly the size of the V3 engine again.
+- *Art:* per piece, an illustration in three states, plus per-week variants to stay fresh. Expect 6–9 new pieces for a
+  first set.
+- *Sims and Auto:* Auto must choose targets; the sim needs a target-choice policy and more seeds per week.
+- *Phone:* three pieces each with a memo line don't fit a 360 px header. It needs a board view above the mat (the mat
+  shrinks) or a swipeable piece strip. Both need a new layout in both themes, with 44 px targets for aiming.
+
+**Recommendation.** Not before V3 has shipped and been tuned for a few weeks. If the Quarterly Review is still the
+least-played Today desk then, start with a **two-piece pilot** (core plus one limb) on one week's agenda, using the
+existing armor-part art style, and measure it against the plain agenda before any art commission. Skip minions and
+lanes until the pilot shows players choose targets rather than just hitting the biggest number.
 
 ## Appendix A: the V2 baseline
 
