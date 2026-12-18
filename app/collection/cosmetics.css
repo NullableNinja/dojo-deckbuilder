@@ -1,7 +1,7 @@
 /* Cosmetics worn across the site: the card back (pack openings and the Wardrobe) and the mat frame (engine
    mats). Set by <html data-card-back> and <html data-mat-frame> from app/collection/cosmetics.ts. Designed for both themes:
    the backs are printed objects (the same in both), the frames sit on the stage edge. */
-.cosmetic-back { display: grid; place-items: center; align-content: center; gap: 6px; border: 3px solid #fffaf0; border-radius: 7px; color: #f0dca9; background: repeating-linear-gradient(45deg, #183f62 0 10px, #1d4a72 10px 20px); }
+.cosmetic-back { display: grid; place-items: center; align-content: center; gap: 6px; border: 3px solid var(--pf-cutout-paper); border-radius: 7px; color: #f0dca9; background: repeating-linear-gradient(45deg, #183f62 0 10px, #1d4a72 10px 20px); }
 .cosmetic-back b { font: 400 18px/1 var(--pf-display); letter-spacing: .06em; text-transform: uppercase; }
 .cosmetic-back small { font: 700 9px/1 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
 
@@ -9,12 +9,12 @@
 :root[data-card-back="carbon-copy"] .pack-card-back, .cosmetic-back--carbon-copy { color: #dfe8ff; background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, .18), transparent 40%), linear-gradient(160deg, #22327a, #121a4a); }
 :root[data-card-back="carbon-copy"] .pack-card-back b, .cosmetic-back--carbon-copy b { text-shadow: 3px 2px 0 rgba(170, 190, 255, .45); }
 /* Red Tape: crossed bands of red tape over manila. */
-:root[data-card-back="level-15"] .pack-card-back, .cosmetic-back--level-15 { color: #fffaf0; background: linear-gradient(30deg, transparent 42%, #c23b2e 42% 52%, transparent 52%), linear-gradient(-30deg, transparent 46%, #a0291f 46% 56%, transparent 56%), #dcc48e; }
+:root[data-card-back="level-15"] .pack-card-back, .cosmetic-back--level-15 { color: var(--pf-cutout-paper); background: linear-gradient(30deg, transparent 42%, #c23b2e 42% 52%, transparent 52%), linear-gradient(-30deg, transparent 46%, #a0291f 46% 56%, transparent 56%), var(--pf-object-manila); }
 :root[data-card-back="level-15"] .pack-card-back b, .cosmetic-back--level-15 b { padding: 2px 8px; background: #c23b2e; }
 /* Brass Seal: an embossed brass medallion on ink. */
-:root[data-card-back="level-20"] .pack-card-back, .cosmetic-back--level-20 { color: #17263a; background: radial-gradient(circle, #f0c64a 0 32%, #c7962e 33% 36%, transparent 37%), radial-gradient(circle, rgba(240, 198, 74, .18) 1.5px, transparent 1.8px) 0 0 / 10px 10px, #16181b; }
+:root[data-card-back="level-20"] .pack-card-back, .cosmetic-back--level-20 { color: var(--pf-cutout-ink); background: radial-gradient(circle, #f0c64a 0 32%, var(--pf-object-brass) 33% 36%, transparent 37%), radial-gradient(circle, rgba(240, 198, 74, .18) 1.5px, transparent 1.8px) 0 0 / 10px 10px, #16181b; }
 /* Classified: manila with redaction bars and a stamp. */
-:root[data-card-back="level-25"] .pack-card-back, .cosmetic-back--level-25 { color: #a0291f; background: linear-gradient(#17263a, #17263a) 18% 28% / 64% 8px no-repeat, linear-gradient(#17263a, #17263a) 18% 72% / 50% 8px no-repeat, #dcc48e; }
+:root[data-card-back="level-25"] .pack-card-back, .cosmetic-back--level-25 { color: #a0291f; background: linear-gradient(var(--pf-cutout-ink), var(--pf-cutout-ink)) 18% 28% / 64% 8px no-repeat, linear-gradient(var(--pf-cutout-ink), var(--pf-cutout-ink)) 18% 72% / 50% 8px no-repeat, var(--pf-object-manila); }
 :root[data-card-back="level-25"] .pack-card-back b, .cosmetic-back--level-25 b { padding: 2px 8px; border: 3px double #a0291f; transform: rotate(-8deg); }
 
 /* Mat frames on the engine mat's arena. */
@@ -73,11 +73,11 @@
 :root[data-mat-frame="founder"] .phone-mat .pm-arena::after { box-shadow: inset 0 0 0 4px var(--pf-stage-deep), inset 0 0 0 5px var(--pf-brass); }
 .diploma-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
 .diploma-frame { display: block; padding: 8px; border-radius: 3px; background: linear-gradient(135deg, #6b4a2b, #3e2a18); box-shadow: 4px 6px 0 rgba(0, 0, 0, .3); }
-.diploma-paper { position: relative; display: grid; justify-items: center; gap: 6px; padding: 16px 10px 14px; border: 2px solid var(--diploma); color: #17263a; background: #fffaf0; text-align: center; }
+.diploma-paper { position: relative; display: grid; justify-items: center; gap: 6px; padding: 16px 10px 14px; border: 2px solid var(--diploma); color: var(--pf-cutout-ink); background: var(--pf-cutout-paper); text-align: center; }
 .diploma-paper small { font: 700 9px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; color: #526157; }
 .diploma-paper b { font: 400 20px/1 var(--pf-display); text-transform: uppercase; }
 .diploma-paper em { font-size: 12px; color: #3b4a42; }
-.diploma-ribbon { width: 38px; height: 38px; border-radius: 50%; background: var(--diploma); box-shadow: 0 0 0 3px #fffaf0, 0 0 0 5px var(--diploma); }
+.diploma-ribbon { width: 38px; height: 38px; border-radius: 50%; background: var(--diploma); box-shadow: 0 0 0 3px var(--pf-cutout-paper), 0 0 0 5px var(--diploma); }
 .diploma-wall .is-locked .diploma-frame { filter: grayscale(1); opacity: .45; }
 @media (prefers-reduced-motion: reduce) { .cosmetic-back b { transform: none !important; } }
 .wardrobe-item .cosmetic-back { overflow: hidden; }
@@ -86,8 +86,8 @@
 @media (max-width: 760px) { .diploma-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .diploma-paper b { font-size: 15px; } }
 
 /* Kata ladder rewards. Practice Scroll: rice paper with a brushed circle and ruled margin notes. */
-:root[data-card-back="practice-scroll"] .pack-card-back, .cosmetic-back--practice-scroll { color: #17263a; background: radial-gradient(circle at 50% 44%, transparent 0 27%, #17263a 28% 31%, transparent 32%), repeating-linear-gradient(0deg, transparent 0 13px, rgba(23, 38, 58, .12) 13px 14px), #f3ead4; }
-:root[data-card-back="practice-scroll"] .pack-card-back b, .cosmetic-back--practice-scroll b { padding: 2px 6px; color: #fffaf0; background: #a0291f; }
+:root[data-card-back="practice-scroll"] .pack-card-back, .cosmetic-back--practice-scroll { color: var(--pf-cutout-ink); background: radial-gradient(circle at 50% 44%, transparent 0 27%, var(--pf-cutout-ink) 28% 31%, transparent 32%), repeating-linear-gradient(0deg, transparent 0 13px, rgba(23, 38, 58, .12) 13px 14px), #f3ead4; }
+:root[data-card-back="practice-scroll"] .pack-card-back b, .cosmetic-back--practice-scroll b { padding: 2px 6px; color: var(--pf-cutout-paper); background: #a0291f; }
 /* Ensō: an open brushed ring on black lacquer. */
 :root[data-card-back="enso"] .pack-card-back, .cosmetic-back--enso { color: #f3ead4; background: conic-gradient(from 10deg at 50% 46%, #16181b 0 34deg, transparent 34deg), radial-gradient(circle at 50% 46%, transparent 0 23%, #f3ead4 24% 30%, transparent 31%), #16181b; }
 .cosmetic-back--enso b, :root[data-card-back="enso"] .pack-card-back b { position: relative; padding: 2px 6px; color: #16181b; background: #e3b457; }
@@ -100,8 +100,8 @@
 .wardrobe-frame--hanko i { position: relative; outline: 2px solid #a0291f; outline-offset: 4px; background-image: radial-gradient(circle, #a0291f 0 4px, transparent 5px), radial-gradient(circle, #a0291f 0 4px, transparent 5px); background-position: 0 0, 100% 100%; background-size: 10px 10px; background-repeat: no-repeat; }
 
 /* Job Board ledger reward. The Fixer: cork, a pinned slip and red string. */
-:root[data-card-back="the-fixer"] .pack-card-back, .cosmetic-back--the-fixer { color: #17263a; background: linear-gradient(#fffaf0, #fffaf0) 50% 46% / 46% 30% no-repeat, linear-gradient(28deg, transparent 49%, #a0291f 49% 51%, transparent 51%), linear-gradient(-34deg, transparent 49%, #a0291f 49% 51%, transparent 51%), radial-gradient(circle at 30% 30%, rgba(0, 0, 0, .12) 0 1px, transparent 2px) 0 0 / 9px 9px, #b98a55; }
-:root[data-card-back="the-fixer"] .pack-card-back b, .cosmetic-back--the-fixer b { position: relative; padding: 2px 6px; color: #fffaf0; background: #17263a; }
+:root[data-card-back="the-fixer"] .pack-card-back, .cosmetic-back--the-fixer { color: var(--pf-cutout-ink); background: linear-gradient(var(--pf-cutout-paper), var(--pf-cutout-paper)) 50% 46% / 46% 30% no-repeat, linear-gradient(28deg, transparent 49%, #a0291f 49% 51%, transparent 51%), linear-gradient(-34deg, transparent 49%, #a0291f 49% 51%, transparent 51%), radial-gradient(circle at 30% 30%, rgba(0, 0, 0, .12) 0 1px, transparent 2px) 0 0 / 9px 9px, #b98a55; }
+:root[data-card-back="the-fixer"] .pack-card-back b, .cosmetic-back--the-fixer b { position: relative; padding: 2px 6px; color: var(--pf-cutout-paper); background: var(--pf-cutout-ink); }
 
 /* Quarter-milestone keepsakes (docs/progression.md): a Diploma-coloured mat frame for each colour, worn where
    opponents see it, and four printed card backs. Printed objects, the same in both themes, like the rest. */
@@ -118,10 +118,10 @@
 :root[data-card-back="interoffice"] .pack-card-back, .cosmetic-back--interoffice { color: #3a2a12; background: radial-gradient(circle at 50% 30%, #a0291f 0 5px, transparent 6px), linear-gradient(90deg, transparent 47%, #a0291f 47% 53%, transparent 53%) 50% 0 / 100% 34% no-repeat, repeating-linear-gradient(#d9bf86 0 16px, #c9ac70 16px 17px), #d9bf86; }
 :root[data-card-back="interoffice"] .pack-card-back b, .cosmetic-back--interoffice b { padding: 2px 6px; background: #f6ecd2; }
 /* Graph Paper: a blue grid on cream with a bolder square every five. */
-:root[data-card-back="graph-paper"] .pack-card-back, .cosmetic-back--graph-paper { color: #17263a; background: linear-gradient(#4a78b8 1px, transparent 1px) 0 0 / 30px 30px, linear-gradient(90deg, #4a78b8 1px, transparent 1px) 0 0 / 30px 30px, linear-gradient(rgba(74, 120, 184, .35) 1px, transparent 1px) 0 0 / 6px 6px, linear-gradient(90deg, rgba(74, 120, 184, .35) 1px, transparent 1px) 0 0 / 6px 6px, #fbf6e8; }
+:root[data-card-back="graph-paper"] .pack-card-back, .cosmetic-back--graph-paper { color: var(--pf-cutout-ink); background: linear-gradient(#4a78b8 1px, transparent 1px) 0 0 / 30px 30px, linear-gradient(90deg, #4a78b8 1px, transparent 1px) 0 0 / 30px 30px, linear-gradient(rgba(74, 120, 184, .35) 1px, transparent 1px) 0 0 / 6px 6px, linear-gradient(90deg, rgba(74, 120, 184, .35) 1px, transparent 1px) 0 0 / 6px 6px, #fbf6e8; }
 :root[data-card-back="graph-paper"] .pack-card-back b, .cosmetic-back--graph-paper b { padding: 2px 6px; background: #fbf6e8; }
 /* Legal Pad: yellow ruled sheets with a red margin line. */
-:root[data-card-back="legal-pad"] .pack-card-back, .cosmetic-back--legal-pad { color: #17263a; background: linear-gradient(90deg, transparent 18%, #c23b2e 18% 19%, transparent 19%), repeating-linear-gradient(#f5e27a 0 13px, #8fa8c9 13px 14px), #f5e27a; }
+:root[data-card-back="legal-pad"] .pack-card-back, .cosmetic-back--legal-pad { color: var(--pf-cutout-ink); background: linear-gradient(90deg, transparent 18%, #c23b2e 18% 19%, transparent 19%), repeating-linear-gradient(#f5e27a 0 13px, #8fa8c9 13px 14px), #f5e27a; }
 :root[data-card-back="legal-pad"] .pack-card-back b, .cosmetic-back--legal-pad b { padding: 2px 6px; background: #f5e27a; }
 /* Gilt Ledger: black cloth, gold corners and a gold rule. */
 :root[data-card-back="gilt-ledger"] .pack-card-back, .cosmetic-back--gilt-ledger { color: #e3b457; background: linear-gradient(135deg, #e3b457 0 12%, transparent 12%), linear-gradient(-45deg, #e3b457 0 12%, transparent 12%), radial-gradient(circle, rgba(227, 180, 87, .14) 1px, transparent 1.5px) 0 0 / 8px 8px, #16181b; box-shadow: inset 0 0 0 6px #16181b, inset 0 0 0 7px #e3b457; }
