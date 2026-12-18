@@ -358,7 +358,7 @@ test("mobile-fix-22: Fight a Friend tabs, compact Forge home, short hub hero tal
   assert.match(read("app/play/friends.css"), /\.friend-ways button\[aria-selected="true"\] \{ color: var\(--pf-canvas\); background: var\(--pf-ink\); \}/);
   assert.match(read("app/forge/forge-home.tsx"), /<ul className="forge-recipes is-compact" data-pager-ignore="">/, "all Forge recipes share a compact shelf on phones");
   assert.match(read("app/forge/card-forge.css"), /\.forge-recipes\.is-compact \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
-  assert.match(read("app/shell/mobile-pages.css"), /:is\(\.fundamentals-page, \.kata-page, \.cases-page, \.personnel-page\) > \.page-hero \.page-hero-tally \{ display: flex;/, "hub hero tallies are one line on phones");
+  assert.match(read("app/shell/mobile-pages.css"), /\.page-hero \.page-hero-tally \{ display: flex;/, "hub hero tallies are one line on phones (every hub, W2-02)");
 });
 
 test("mobile-fix-23: the Fundamentals exam button is on the first screen on phones", () => {
