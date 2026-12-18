@@ -567,6 +567,12 @@
 
 /* ---------- Arc complete (S14) and the hand-off ---------- */
 .saga-arc-complete { display: grid; gap: 16px; max-width: 460px; margin: 0 auto; }
+/* The arc complete's next step is docked like the result's (RT-P5): "Meet …" full width, Forge and the Saga side by
+   side, so the dock fits the room the result screen leaves for it. */
+@media (max-width: 1099px) {
+  .saga-arc-complete .saga-sheet-actions.is-docked { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .saga-arc-complete .saga-sheet-actions.is-docked .saga-primary { grid-column: 1 / -1; }
+}
 .saga-arc-complete-paper { position: relative; display: grid; gap: 10px; padding: 18px 16px; background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-top: 6px solid var(--pf-brass); border-radius: var(--pf-radius-small); box-shadow: var(--pf-stack-sheets); }
 .saga-arc-complete h1 { margin: 0; font: 400 28px/1.05 var(--pf-display); outline: none; }
 .saga-arc-hero { position: relative; display: grid; place-items: center; margin: 0; padding: 8px; background: radial-gradient(ellipse at 50% 75%, var(--pf-stage-glow), var(--pf-stage) 70%); border-radius: var(--pf-radius-small); }
