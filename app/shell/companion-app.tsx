@@ -115,9 +115,7 @@ const prefetchShellMenus = () => {
 // Home's lower half on a phone (the Dojo Record line and the Bulletin · Card of the day · Forge Five folder) draws card
 // faces and reads the Forge: one chunk of its own, like the stacked Home's card panels (docs/performance-audit.md).
 const loadHomeFolder = () => import("../home/home-folder");
-const LazyHomeRecord = lazyWithRetry(() => import("../home/home-record").then((module) => ({ default: module.HomeRecord })));
 const LazyHomeLowerFolder = lazyWithRetry(() => loadHomeFolder().then((module) => ({ default: module.HomeLowerFolder })));
-const HomeRecord = () => <Suspense fallback={null}><LazyHomeRecord /></Suspense>;
 function HomeLowerFolder(props: { oriented: boolean; onBrowse: () => void; focusIncident?: boolean }) {
   const [focused, setFocused] = useState(false);
   const [ref, near] = useNearViewport<HTMLDivElement>("240px 0px", focused || props.focusIncident);
@@ -339,9 +337,8 @@ function HomeView({ goTo, displayName, avatar, pictureSrc, focusIncident }: { go
       <div className="bout-actions shell"><LeadActions lead={lead} actionClass="bout-fight" secondaryClass="button ghost" /></div>
     </section>}
 
-    {/* Phones: the Dojo Record said once as one line, then one small folder (docs/design/pages/pages-plan.md, M9). */}
+    {/* Phones: the standing is the lobby's strip above the lead (W2-03), then one small folder (docs/design/pages/pages-plan.md, M9). */}
     {compact ? <>
-      <HomeRecord />
       <HomeLowerFolder oriented={oriented} onBrowse={() => goTo("cards")} focusIncident={focusIncident} />
     </> : <>
       <TodayChecklist />

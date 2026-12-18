@@ -18,6 +18,26 @@ test("the full-pay cap counts today's filed hires by contract, in filing order",
   assert.equal(fullPaidContractsToday(null, "tc-new", "2026-12-12", dayOf), 0);
 });
 
+test("a hire's receipt id never reads the contract record's day, so editing the record cannot pay a hire twice (lead's review of #166)", async () => {
+  const { hireReceiptId } = await import("../../engine/ladder/temp-contract.mjs");
+  const contract = { id: "tc-1", day: 20805 };
+  assert.equal(hireReceiptId(contract, 0), hireReceiptId({ ...contract, day: contract.day + 500 }, 0));
+  assert.equal(hireReceiptId(contract, 0), hireReceiptId({ ...contract, day: undefined }, 0));
+});
+
+// Honest edge, not fixed: a contract signed before midnight whose hires are filed after it counts toward the next
+// day's full-pay places. Fixing it needs a signing record the career owns (the contract record is player-editable), so
+// until then the hiring-tally rule grants no title (docs/decisions/bug-hunt-audit-cosmetics.md BH-AUD-10).
+test("a contract counts toward the day it was signed, even when its hires are filed after midnight", { todo: "BH-AUD-10: needs a career-owned signing record" }, async () => {
+  const { hireReceiptId } = await import("../../engine/ladder/temp-contract.mjs");
+  const dayNumberOf = (at) => (at ? Math.floor(Date.parse(at) / 86_400_000) : null);
+  const nextDay = Math.floor(Date.parse("2026-12-13T00:00:00Z") / 86_400_000);
+  const filed = (id, at, time) => ({ matchId: hireReceiptId({ id }, at), mode: `idea:${HIRING_ROUND_RULE}`, at: time });
+  // tc-1 was signed at 23:50 the day before; its hires are filed after midnight. tc-2 and tc-3 are signed and hired today.
+  const receipts = [filed("tc-1", 0, "2026-12-13T00:05:00Z"), filed("tc-1", 1, "2026-12-13T00:20:00Z"), filed("tc-2", 0, "2026-12-13T09:00:00Z"), filed("tc-3", 0, "2026-12-13T10:00:00Z")];
+  assert.equal(fullPaidContractsToday(receipts, "tc-4", nextDay, dayNumberOf), 2, "tc-4 is third among today's signings");
+});
+
 test("a hire needs the career's own winning receipt for that bout", () => {
   const setup = { mode: "quick-duel", seed: 99, fighters: ["F1", "F2"] };
   const career = (receipts) => ({ status: "career", state: { receipts }, restoredFromBackup: false });

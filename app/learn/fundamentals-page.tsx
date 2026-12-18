@@ -24,6 +24,8 @@ import { examFighterId, examRoster, launchExam, rememberExamFighter } from "./ex
 import { useMediaQuery } from "../ui/use-media-query";
 import { economy } from "../career/career";
 import { fundamentalsIntro } from "./fundamentals-intro";
+import { FighterPickerChip } from "../ui/fighter-picker-chip";
+import { pickerFighter } from "../play/fighter-roster";
 
 const FILE_ID = "fundamentals-file";
 // How long the just-passed exhibit shows its fresh stamp before the file turns to the next page.
@@ -185,12 +187,17 @@ function IntroLine() {
   return <p className="page-hero-intro">{fundamentalsIntro({ rounds: economy.packs.earnRules.eligibility.minimumCompletedRounds, kataLevel: kata?.level ?? null, kataOpen: kata?.open ?? true })}</p>;
 }
 
+/** The picker's note under a fighter's name: the recommended pick and the Defense the exams test. */
+const examNote = (card: { stats?: Record<string, string | number> }, recommended: boolean) =>
+  [recommended && "Recommended", card.stats?.DEF && `DEF ${card.stats.DEF}`].filter(Boolean).join(" · ") || undefined;
+
 export default function FundamentalsPage({ study }: { study?: FundamentalsStudy }) {
   const progress = useMemo(readFundamentals, []);
   const exams = useMemo(examRoster, []);
   const { roster, recommended } = exams;
   const [fighterId, setFighterId] = useState(() => examFighterId(exams));
   const chooseFighter = (id: string) => { setFighterId(id); rememberExamFighter(id); };
+  const pickerRoster = useMemo(() => roster.map((card) => pickerFighter(card, examNote(card, card === recommended))), [roster, recommended]);
   // The printing the exams are dealt in decides which Kata set and Card Library tab the examiners point to.
   const edition = matchEdition("exam");
   // A pass since the file was last open turns it from that exhibit to the next page; otherwise it opens on the next exam.
@@ -213,9 +220,7 @@ export default function FundamentalsPage({ study }: { study?: FundamentalsStudy 
       </div>
       <div className="page-hero-tally"><b>{passedCount(progress)}</b><span>of {EXAMINERS.length} exams passed</span></div>
     </header>
-    <label className="jobs-fighter exam-fighter"><span>Taking the exams as</span>
-      <select value={fighterId} onChange={(event) => chooseFighter(event.target.value)}>{roster.map((card) => <option key={card.catalogId} value={card.catalogId}>{card.name}{card === recommended ? " · Recommended" : ""}{card.stats?.DEF ? ` · DEF ${card.stats.DEF}` : ""}</option>)}</select>
-    </label>
+    <FighterPickerChip className="exam-fighter" label="Taking the exams as" eyebrow={FUNDAMENTALS.title} fighters={pickerRoster} value={fighterId} onChange={chooseFighter} />
     <PageTabs id={FILE_ID} label="The Fundamentals case file" className="exam-file" tabs={fileTabs(progress)} value={page} onChange={turn} advance={advance}>
       {at === CERTIFICATE_PAGE
         ? <Certificate progress={progress} />

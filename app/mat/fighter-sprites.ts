@@ -27,15 +27,12 @@ const spriteModules = import.meta.glob<string>(["../assets/fighters/*/sprites/*.
 
 type FighterSprites = { poses: Partial<Record<PoseId, string>>; unmatched: string[] };
 const SPRITES: Record<string, FighterSprites> = {};
-// A sprite folder named differently from its card's slug.
-const ROSTER_SLUGS: Record<string, string> = { "coupon-carl": "coupon-carl-black-belt-in-fine-print" };
 // Phones get the half-size twin of every pack sprite (the build serves it beside the full file).
 const sized = currentSpriteScale() === "half" ? halfSpriteUrl : (url: string) => url;
 for (const [path, url] of Object.entries(spriteModules)) {
   const [, fighter, file] = path.match(/\/fighters\/([^/]+)\/sprites\/([^/]+)$/) ?? [];
   if (!fighter || !file) continue;
-  const slug = ROSTER_SLUGS[fighter] ?? fighter;
-  const entry = SPRITES[slug] ??= { poses: {}, unmatched: [] };
+  const entry = SPRITES[fighter] ??= { poses: {}, unmatched: [] };
   const pose = poseFromFileName(file, fighter);
   // One file per pose; a WebP wins over a PNG master the art intake has not converted yet.
   if (pose && (!entry.poses[pose] || file.endsWith(".webp"))) entry.poses[pose] = sized(url);

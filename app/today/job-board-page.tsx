@@ -7,7 +7,8 @@ import cardsJson from "../data/cards.json";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
 import { careerStore, forecastContractPay } from "../career/career";
 import { levelMeritOf } from "../result/payroll-reveal";
-import { catalogCardName, fighterShortName, ownedFighters } from "../play/fighter-roster";
+import { catalogCardName, fighterShortName, ownedFighters, pickerFighter } from "../play/fighter-roster";
+import { FighterPickerChip } from "../ui/fighter-picker-chip";
 import { matchTable } from "../result/match-edition";
 import { BACKUP_LOSSES, BACKUP_TEAM_SIZE, BOARD, boardDay, contractById, dayBoard, IN_TRAY_DAYS, isEpilogue, readJobs, rerollFor, RETRY_FOCUS, shiftDay, tierOf } from "./job-board";
 import { bonusClauseOf, contractSetup, twistLines } from "./job-bout";
@@ -228,8 +229,10 @@ export default function JobBoardPage({ focusPosting }: { focusPosting?: { day: s
   const knownFighter = progress.completions.at(-1)?.fighters?.[0];
   const fallback = knownFighter && roster.includes(knownFighter) ? knownFighter : roster[0] ?? "";
   const [picked, setFighterId] = useState(() => visitStorage.getItem(JOB_FIGHTER) ?? fallback);
-  const fighterPicker = useRef<HTMLSelectElement>(null);
-  const chooseFighter = () => fighterPicker.current?.focus();
+  const fighterPicker = useRef<HTMLButtonElement>(null);
+  // A row's "Choose another fighter" opens the same picker; closing it brings focus back to that row's button.
+  const chooseFighter = () => fighterPicker.current?.click();
+  const pickerRoster = roster.map((id) => pickerFighter({ catalogId: id, name: catalogCardName(id) ?? id }));
   const fighterId = roster.includes(picked) ? picked : fallback;
   const daily = dayBoard(today, progress.rerolls);
   const completed = new Set(progress.completions.filter((entry) => entry.day === today).map((entry) => entry.contractId));
@@ -292,13 +295,10 @@ export default function JobBoardPage({ focusPosting }: { focusPosting?: { day: s
       <div className="page-hero-tally"><b>{finished}</b><span>of {daily.length} daily jobs</span>{bonus && <small className="jobs-full-board">Full board: {grantWords(FULL_BOARD_BONUS)}</small>}</div>
       <PunchStrip progress={progress} />
     </header>
-    <label className="jobs-fighter"><span>Taking jobs as</span>
-      <select ref={fighterPicker} value={fighterId} onChange={(event) => {
-        const selected = event.target.value;
-        setFighterId(selected);
-        try { visitStorage.setItem(JOB_FIGHTER, selected); } catch { /* the picker still works when tab storage is blocked */ }
-      }}>{roster.map((id) => <option key={id} value={id}>{catalogCardName(id) ?? id}</option>)}</select>
-    </label>
+    <FighterPickerChip className="jobs-fighter" label="Taking jobs as" eyebrow={BOARD.title} fighters={pickerRoster} value={fighterId} chipRef={fighterPicker} onChange={(selected) => {
+      setFighterId(selected);
+      try { visitStorage.setItem(JOB_FIGHTER, selected); } catch { /* the picker still works when tab storage is blocked */ }
+    }} />
     <p className="jobs-status" id="jobs-status" tabIndex={-1} aria-live="polite">{teamNotice && `${teamNotice} `}{finished === daily.length && daily.length ? "Full board today." : `Swap: ${rerollLeft ? "one left today" : "used today"}.`}</p>
     <PageTabs id="job-postings" label="Contract views" tabs={tabs} value={view} onChange={selectView}>
       {primaryRows.length === 0 && <p className="jobs-status">{view === "filed" ? "No contracts filed yet." : view === "expiring" ? "No earlier contracts due to expire." : "Today's contracts are filed."}</p>}

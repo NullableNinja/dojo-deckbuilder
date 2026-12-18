@@ -31,9 +31,12 @@ export function withMatchTable(launch: (matchTable: MatchTable) => void): void;
 /** The same, with a second module the launch needs (loaded alongside, never before first paint). */
 export function withMatchTable<T>(launch: (matchTable: MatchTable, loaded: T) => void, load: () => Promise<T>): void;
 export function withMatchTable<T>(launch: (matchTable: MatchTable, loaded?: T) => void, load?: () => Promise<T>) {
-  Promise.all([loadMatchTables(), load?.()]).then(([{ matchTable }, loaded]) => launch(matchTable, loaded), () => {
-    if (reloadForNewVersion()) return;
-    const message = navigator.onLine ? "Try opening the bout again." : "Reconnect or download this mode in Play settings.";
-    window.dispatchEvent(new CustomEvent(PAPER_FU_TOAST_EVENT, { detail: { kind: "warning", title: "The mat couldn't open", message } }));
-  });
+  Promise.all([loadMatchTables(), load?.()]).then(([{ matchTable }, loaded]) => launch(matchTable, loaded), launchLoadFailed);
+}
+
+/** A launch whose code didn't load: a new deploy reloads the page; otherwise a paper note says what to try. */
+export function launchLoadFailed() {
+  if (reloadForNewVersion()) return;
+  const message = navigator.onLine ? "Try opening the bout again." : "Reconnect or download this mode in Play settings.";
+  window.dispatchEvent(new CustomEvent(PAPER_FU_TOAST_EVENT, { detail: { kind: "warning", title: "The mat couldn't open", message } }));
 }

@@ -39,6 +39,7 @@ export function examSteps(kind: string, seat: EngineSeat): BeltStep[] {
       return [{ label: "Two Attacks in one Yell", met: (turn.attacksThisTurn ?? 0) >= 2 }, { label: "At least one Hit", met: Boolean(turn.hit) }];
     case "attack-and-defend":
       return [{ label: "Make an Attack", met: Boolean(state.honorStats?.attacked) }, { label: "Block an Attack", met: Boolean(state.honorStats?.blocked) }];
+    // Counters are capped at their target so a step never reads past it ("3 of 2").
     case "market-types": {
       const bought = (progress.purchasedTypes ?? []).length;
       return [{ label: `Market card types bought: ${Math.min(bought, 2)} of 2`, met: bought >= 2 }];
@@ -72,6 +73,7 @@ function nextStepFor(kind: string, steps: BeltStep[]): string {
 export function beltRequirements(game: EngineGame, seat: EngineSeat): BeltRequirements {
   const next = game.definition.progression.belts[seat.beltIndex + 1] ?? null;
   const checkUsed = Boolean((seat as EngineSeat & ExamState).beltCheckActionUsed);
+  // At the top rank there is nothing to earn, so the XP bar reads full and the desk never offers a promotion.
   if (!next) return { next: null, xp: { have: seat.xp, need: seat.xp, met: true }, exam: null, checkUsed, ready: false, nextStep: "Every Belt is certified." };
   const exam = next.exam as { title: string; summary: string; kind?: string };
   const done = seat.completedTasks.includes(seat.beltIndex + 1);
@@ -114,9 +116,12 @@ export function stripeStatus(game: EngineGame, seat: EngineSeat, canRecover: boo
   const state = ((seat as EngineSeat & { trainingStripes?: StripeState }).trainingStripes ?? {}) as StripeState;
   const enabled = Boolean(rule?.enabled) && mode?.trainingStripes !== false;
   const held = state.held ?? 0;
+  // Fallbacks match content/dojo-game.json (maxHeld 3, healHp 2) for a ruleset that leaves them out.
   const max = rule?.maxHeld ?? 3;
   const healHp = rule?.spend?.healHp ?? 2;
   const checkUsed = Boolean((seat as EngineSeat & ExamState).beltCheckActionUsed);
+  // Each line names one of the conditions engine canRecoverTrainingStripe checks; the rest (wrong phase, the
+  // per-turn use) fall to the last line.
   const blocker = canRecover ? null
     : held === 0 ? "No Training Stripe held yet."
     : state.provisional ? "This Stripe was just earned. You can spend it from your next turn."
@@ -150,6 +155,7 @@ export function beltRoad(game: EngineGame, seat: EngineSeat): BeltStop[] {
 export function promotionThisTurn(game: EngineGame, seat: EngineSeat): BeltStop | null {
   const history = (seat as EngineSeat & { promotionHistory?: { to: number; round: number }[] }).promotionHistory ?? [];
   const last = history[history.length - 1];
+  // Promotion is legal only in Ascend (engine `promote`), so a receipt outside this seat's Ascend would be stale.
   if (!last || last.round !== game.round || game.activePlayer !== seat.id || game.phase !== "Ascend") return null;
   return beltRoad(game, seat)[last.to] ?? null;
 }

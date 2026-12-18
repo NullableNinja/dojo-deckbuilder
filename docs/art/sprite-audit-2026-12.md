@@ -47,7 +47,7 @@ is right.
 | DDB-CHR-CORE-003 | Blurred Monk | `blurred-monk` | 32 WebP | 32 WebP + 32 half | 1147x1372 | 99.1% | right | Clean: one canvas, one baseline, transparent edges. |
 | DDB-CHR-CORE-004 | Boo-Fu | `boo-fu` | 32 WebP | 32 WebP + 32 half | 1147x1372 | 99.1% | right | A pale ghost on paper: low contrast on the light mat by design; check in light mode only if the owner raises it. |
 | DDB-CHR-CORE-005 | Coach Karen | `coach-karen` | 32 WebP | 32 WebP + 32 half | 1147x1372 | 99.1% | right | Clean: one canvas, one baseline, transparent edges. |
-| DDB-CHR-CORE-006 | Coupon Carl, Black Belt in Fine Print | `coupon-carl` | 32 PNG | 32 WebP + 32 half | 1147x1372 | 99.1% | right | Was numbered PNG (863 KB); converted. Sprites live in `coupon-carl/`, portrait in `coupon-carl-black-belt-in-fine-print/` (loader alias). 13 Advance Lunge is drawn smaller than his other poses. |
+| DDB-CHR-CORE-006 | Coupon Carl, Black Belt in Fine Print | `coupon-carl-black-belt-in-fine-print` | 32 PNG | 32 WebP + 32 half | 1147x1372 | 99.1% | right | Was numbered PNG (863 KB); converted. Sprites and portrait now share `coupon-carl-black-belt-in-fine-print/` (moved from `coupon-carl/`; the loader alias is gone). 13 Advance Lunge is drawn smaller than his other poses. |
 | DDB-CHR-CORE-007 | Crash Test Dummy | `crash-test-dummy` | 32 PNG | 32 WebP + 32 half | 1147x1372 | 99.1% | right | Was numbered PNG (878 KB); converted. |
 | DDB-CHR-CORE-008 | Custodian Kwon | `custodian-kwon` | 32 PNG | 32 WebP + 32 half | 1148x1371 | 97.8% | right | Was numbered PNG (1,023 KB); converted. Canvas 1148x1371 (contract 1147x1372). Feet sit at 97.8% of the canvas in most poses against the roster's 99.1% (about 18 px high); Strike Low at 89%. |
 | DDB-CHR-CORE-009 | Disco Dojo Dan | `disco-dojo-dan` | 32 PNG | 32 WebP + 32 half | 1147x1372 | 99.1% | right | Was numbered PNG (967 KB); converted. 04 Strike Low and 13 Advance Lunge are drawn at a smaller scale (the head shrinks). |
@@ -157,7 +157,7 @@ Sprite bytes a phone downloads for one fighter's first 14 poses:
 | custodian-kwon | 15,075 | 1,662 | 643 |
 | disco-dojo-dan | 13,322 | 1,456 | 629 |
 | baron-von-backflip | 13,148 | 1,520 | 598 |
-| coupon-carl | 11,739 | 1,478 | 609 |
+| coupon-carl-black-belt-in-fine-print | 11,739 | 1,478 | 609 |
 | crash-test-dummy | 11,713 | 1,445 | 623 |
 | doodle-bopper | 4,469 | 4,469 | 1,339 |
 | glitterpunch | 3,447 | 3,447 | 1,006 |

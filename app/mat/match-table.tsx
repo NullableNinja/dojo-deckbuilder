@@ -15,7 +15,8 @@ import { useCardMotion } from "../cards/use-card-motion";
 import type { EngineCard } from "./clash-engine.ts";
 import { sceneChangeOf, type CardNameSource } from "./session-card-name.ts";
 import { EngineSession, type TableOptions, type EngineAction, type EngineGame, type EnginePending, type EngineSeat, type SavedSession } from "./engine-session.ts";
-import { ASCEND_STATIONS, choicePrompt, choiceTitle, draftSheet, standingOfferSheet, fightLog, fightLogEntries, findInstance, incomingAttack, latestExchange, livePreviews, matPhase, type PreviewLine } from "./mat-view.ts";
+import { ASCEND_STATIONS, choicePrompt, choiceTitle, draftSheet, standingOfferSheet, findInstance, incomingAttack, latestExchange, livePreviews, matPhase, type PreviewLine } from "./mat-view.ts";
+import { fightLog, fightLogEntries } from "./fight-log.ts";
 import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
 import { KnownCombosSheet, LoadoutPanel } from "../play/loadout-panel";
 import { LiveBossRun } from "../play/boss-run-brief";
@@ -29,8 +30,8 @@ import { koStory } from "../replay/ko-story.ts";
 import { MatchResult } from "../result/match-result";
 import { meritSplitWords } from "../result/merit-split.ts";
 import { banterMode, useMatchCue } from "./banter-runtime";
-import { titleName, useEquipped } from "../collection/cosmetics";
 import { careerStore, economy } from "../career/career";
+import { useWornTitle } from "./worn-title";
 import { matchIdFor } from "../career/career";
 import { commentaryFor, type CommentaryLine } from "./commentary";
 import { CommentaryDesk, CommentaryTranscript } from "./commentary-desk";
@@ -248,8 +249,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const layout = usePhoneMat();
   const phone = layout.phone;
   const sound = useFoleySettings();
-  const cosmetics = useEquipped();
-  const wornTitle = titleName(cosmetics, economy.trackPosition(careerStore.get().state));
+  const wornTitle = useWornTitle();
   // The Face-off plays once, before the first bell of a new two-fighter match (not on a resumed save).
   // The K.O. Comic Strip plays once when a match ends on a knockout, before the result and payroll.
   const story = useMemo(() => game.winner !== null ? koStory(game) : null, [game.winner !== null]); // eslint-disable-line react-hooks/exhaustive-deps
