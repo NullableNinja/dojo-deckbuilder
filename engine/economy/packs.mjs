@@ -245,8 +245,8 @@ export function drawFoil(e, state, at = null) {
   const pool = foilPool(state);
   const weights = pool.map((key) => foilWeight(state, owned, key));
   let roll = packRng(state.rngSeed, state.packSerial).next() * weights.reduce((sum, weight) => sum + weight, 0);
-  const index = Math.max(0, weights.findIndex((weight) => (roll -= weight) < 0));
-  const key = pool[index === -1 ? pool.length - 1 : index];
+  // The clamp covers a roll no weight spends (every weight 0, or float rounding at the top): the pool's first card.
+  const key = pool[Math.max(0, weights.findIndex((weight) => (roll -= weight) < 0))];
   const serial = state.packSerial + 1;
   const next = { ...state, packSerial: serial, foils: [...(state.foils ?? []), key], wallet: addWallet(state.wallet, foilCurrency, -(foilDraw.cost ?? 1)), packHistory: [...state.packHistory, { serial, series: packOfCard.get(key)?.id ?? "catalog", cards: [key], foils: [key], kind: "foil-draw", at }] };
   const settled = settle(next);

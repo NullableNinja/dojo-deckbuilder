@@ -28,7 +28,7 @@ function LazyCeremony({ opened, onDone, returnFocus }: { opened: OpenedPack; onD
  */
 export function useFirstPack(eligible: boolean, returnFocus: () => HTMLElement | null) {
   const career = useCareer();
-  const offer = eligible ? firstPackOfferFor(career) : null;
+  const offer = eligible ? firstPackOfferFor(career, { oriented: true }) : null;
   const { opened, open, close } = usePackOpening();
   const [filed, setFiled] = useState<number | null>(null);
   useEffect(() => { if (offer) void preloadCeremony(); }, [Boolean(offer)]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -53,7 +53,7 @@ export function FirstPackOpener({ returnFocus, onClosed }: { returnFocus: () => 
     if (started.current) return;
     started.current = true;
     void preloadCeremony();
-    const offer = firstPackOfferFor(career);
+    const offer = firstPackOfferFor(career, { oriented: true });
     if (!offer || !open(offer.seriesId, { grantId: offer.grantId })) onClosed();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return opened ? <LazyCeremony opened={opened} onDone={() => { close(); onClosed(); }} returnFocus={returnFocus} /> : null;

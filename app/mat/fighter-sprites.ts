@@ -12,7 +12,6 @@
 // Phones load each sprite's half-size twin (app/mat/sprite-size.ts). Audit: docs/art/sprite-audit-2026-12.md.
 import { fighterIllustrationUrl, presentationSlug, type ArtCard } from "../cards/card-art";
 import { poseFromFileName, type PoseId } from "./pose-ids.ts";
-import { spriteFolderOwner } from "./slug.ts";
 import { ACTOR_POSES, EXAMINER_ACTORS } from "./examiner-actors";
 import { POSE_FALLBACKS } from "./pose-fallbacks.ts";
 import { currentSpriteScale, halfSpriteUrl } from "./sprite-size.ts";
@@ -33,8 +32,7 @@ const sized = currentSpriteScale() === "half" ? halfSpriteUrl : (url: string) =>
 for (const [path, url] of Object.entries(spriteModules)) {
   const [, fighter, file] = path.match(/\/fighters\/([^/]+)\/sprites\/([^/]+)$/) ?? [];
   if (!fighter || !file) continue;
-  const slug = spriteFolderOwner(fighter);
-  const entry = SPRITES[slug] ??= { poses: {}, unmatched: [] };
+  const entry = SPRITES[fighter] ??= { poses: {}, unmatched: [] };
   const pose = poseFromFileName(file, fighter);
   // One file per pose; a WebP wins over a PNG master the art intake has not converted yet.
   if (pose && (!entry.poses[pose] || file.endsWith(".webp"))) entry.poses[pose] = sized(url);
