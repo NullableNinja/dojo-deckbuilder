@@ -94,7 +94,7 @@ Merit per hour, one mode only (first win of the day included), paid and counted 
 | Quick Duel, every turn on Auto, watched at 1x | 488 | 295 |
 | Quick Duel, every turn on Auto, watched at 2x | 917 | 273 |
 | Quick Duel, every turn on Auto, watched at 4x | 1,720 | 255 |
-| Story Mode bouts | 576 | 498 |
+| Story Mode bouts (owner, Dec 13: raised to just under the Ladder, effort ×1.9) | 986 | 849 |
 | Corporate Ladder (bouts and run commendations) | 1,023 | 878 |
 | Quick Duel handed to Auto at once, finishing in the background | 7,781 before the Timesheet; 1,000 now | 104 |
 
@@ -149,6 +149,13 @@ the payroll says "Story Mode: not counted against your daily Timesheet". The Cle
 Auto in Story counts 10% toward the level and watched Auto by its speed. The simulator now treats Story as finite (about
 320 bouts on a first play-through, `SESSION.storyBouts`); the typical player is unchanged, and a player who hands every
 bout to Auto reaches Level 30 in 243 hours instead of 267.
+
+**Story pays just under the Ladder (owner, Dec 13).** Story's event kinds carry an effort bonus of ×1.9
+(`earnRules.eventMeritMultipliers`), so Story Mode bouts pay 849 Merit an hour toward the level at the typical Auto mix
+(Ladder 878) and 929 played by hand (Ladder 979). Because Story is never charged to the Timesheet, the effort bonus pays
+for effort: an Auto turn finished unwatched earns none of it (`earnRules.autoPlay.unwatchedEffortShare` 0, for every
+mode), so a bout skipped to its result pays about what it did before the raise and hand play still out-levels Auto at
+every day length (tests/career/clearance.test.mjs).
 
 **Replays pay less (owner, Dec 12: "maybe 1 replay for 50% and then subsequent replays gain no merit").** Because Story
 is exempt from the Timesheet, replaying a finished chapter must not be a Merit farm. The career counts each chapter's

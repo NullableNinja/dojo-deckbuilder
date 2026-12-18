@@ -6,17 +6,19 @@ import { softFailure } from "../platform/soft-failure.ts";
 // Two kinds of hold:
 // - overlays (a modal, sheet or dialog, the Desk, the ID card, search, a pack opening, a reveal) cover the page, so
 //   toasts queue behind them as well;
-// - activities (a live match, Story Mode's autopilot, a tour, the Card Forge's builder) fill the page but leave room
-//   for toasts.
+// - activities (a live match, Story Mode's autopilot, a tour, the Card Forge's builder, a first-visit introduction) fill
+//   the page but leave room for toasts. Cosmetic news (a new look, never a result) waits for these as well.
 //
 // Framework-free: React hooks live in app/shell-busy-hooks.ts. Nothing here touches the DOM unless asked to, so the
 // registry is testable in node.
 
 export type ShellHoldReason =
   | "modal" | "desk" | "agent-card" | "search" | "sealed" | "pack" | "reveal"
-  | "match" | "autopilot" | "tour" | "builder";
+  | "match" | "autopilot" | "tour" | "builder" | "intro";
 
-const ACTIVITY_REASONS: ReadonlySet<ShellHoldReason> = new Set(["match", "autopilot", "tour", "builder"]);
+const ACTIVITY_REASONS: ReadonlySet<ShellHoldReason> = new Set(["match", "autopilot", "tour", "builder", "intro"]);
+/** Activities that cosmetic news waits out: the player is reading or playing at the top of the page. */
+const COSMETIC_WAITS: ReadonlySet<ShellHoldReason> = new Set(["match", "autopilot", "tour", "intro"]);
 
 /** Whether a hold of this reason covers the page (and so also holds back toasts). */
 export const isOverlayReason = (reason: ShellHoldReason) => !ACTIVITY_REASONS.has(reason);
@@ -51,6 +53,28 @@ export const shellHolds = (): ShellHoldReason[] => [...holds.values()];
 
 /** True while any overlay hold is up (toasts wait for these). */
 export const shellOverlayHeld = (): boolean => [...holds.values()].some(isOverlayReason);
+
+/** True while a match, autopilot, tour or first-visit introduction holds the shell (cosmetic news waits for these). */
+export const shellCosmeticHeld = (): boolean => [...holds.values()].some((reason) => COSMETIC_WAITS.has(reason));
+
+/**
+ * Whether a toast waits its turn. Nothing covers an overlay but a warning. Cosmetic news (a new look, never a result)
+ * is told on Home, the dashboard, and only once Home is quiet: never over a page the player opened for something else
+ * (it covered the head of the Ladder, Forge, Story and the Manual), a live match, a tour or a first-visit introduction.
+ * It then shows with its full time.
+ */
+export function toastWaits(toast: { kind?: string; cosmetic?: boolean }, now: { overlay: boolean; match: boolean; cosmeticHeld: boolean; home: boolean }): boolean {
+  if (toast.kind === "warning" || toast.kind === "critical") return false;
+  return now.overlay || (Boolean(toast.cosmetic) && (!now.home || now.match || now.cosmeticHeld));
+}
+
+/** The toasts to keep: the newest four that are not cosmetic, plus every cosmetic one. Cosmetic news can wait a long
+ *  time for a quiet Home and is told only once, so newer results never push it out of the queue. Order is kept. */
+export function keepNewestToasts<T extends { cosmetic?: boolean }>(toasts: T[], limit = 4): T[] {
+  const others = toasts.filter((toast) => !toast.cosmetic);
+  const dropped = new Set(others.slice(0, Math.max(0, others.length - limit)));
+  return toasts.filter((toast) => !dropped.has(toast));
+}
 
 /** A number that changes on every hold and release (for useSyncExternalStore snapshots). */
 export const shellBusyVersion = () => version;
