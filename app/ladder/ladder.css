@@ -59,7 +59,6 @@
 .field-clock-in { display: flex; justify-content: center; margin-top: 16px; padding: 10px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-lifted); }
 .field-clock-in.pf-pinned-cta { position: sticky; bottom: 16px; z-index: 5; }
 .field-clock-in .button { min-height: 48px; width: min(100%, 420px); justify-content: center; }
-.field-clock-in .button:disabled { cursor: default; opacity: 1; color: var(--pf-muted); background: var(--pf-surface); border-color: var(--pf-line-strong); box-shadow: none; }
 .field-pick-record { margin-top: 2px; padding: 2px 8px; color: var(--pf-muted); border: 1px dashed var(--pf-line-strong); border-radius: 999px; font: 800 12px/1.4 var(--pf-label); letter-spacing: .03em; text-transform: uppercase; }
 .field-pick li > button.is-passed .field-pick-record { color: var(--pf-brass-text); border-style: solid; border-color: var(--pf-brass); }
 
@@ -119,8 +118,9 @@
   .field-page .pf-pinned-cta { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 5; }
   .field-page .field-offer[aria-pressed="true"] { border-color: var(--pf-action); outline: 2px solid var(--pf-action); background: var(--pf-surface-raised); }
   .field-page .field-offer > span:not(.field-offer-mark) { display: block; overflow: visible; }
-  .field-reward-accept, .field-rest .button { width: 100%; min-height: 48px; margin-top: 10px; box-shadow: var(--pf-shadow-paper); }
-  .field-reward-accept:disabled { opacity: .55; cursor: not-allowed; }
+  .field-reward-accept, .field-rest .button { width: 100%; min-height: 48px; margin-top: 10px; }
+  /* The lift is for the live button; disabled, the shared look (globals.css, utilities) shows, flat. */
+  :is(.field-reward-accept, .field-rest .button):not(:disabled) { box-shadow: var(--pf-shadow-paper); }
 }
 .field-pick-record b { color: var(--pf-action-text); }
 
@@ -219,6 +219,7 @@
   /* A finished run: the report is the page; its buttons stay in reach. */
   .field-page--ended .ladder-map, .field-page--ended .field-kit-fold { display: none; }
   .field-page--ended .field-board { grid-template-areas: "stage"; }
+  :root:has(.field-page--ended .field-end > .field-actions) { --pf-pinned-dock-height: 120px; } /* two rows (A11Y-K1) */
   .field-page--ended .field-end > .field-actions { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 5; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow-paper); }
   .field-page--ended .field-end > .field-actions > :first-child { grid-column: 1 / -1; }
   .field-page--ended .field-end > .field-actions > .button { width: 100%; }
@@ -295,13 +296,9 @@
 
 @media (prefers-reduced-motion: reduce) { .field-pick-roster { scroll-behavior: auto; } }
 
-/* Auto-continue on a phone: Stop and "Fight the next bout myself" must not move while it plays. The floor path changes
-   height floor to floor (and vanishes on half floors), so it steps aside while the ticker runs (the status strip still
-   says where you are); and the page stops scroll anchoring, which scrolled the ticker away as its log grew. */
-@media (max-width: 860px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
-  .field-page--run:has(.field-stage > .chain-ticker) :is(.ladder-map, .field-map-fold) { display: none; }
-  html:has(.field-page--run .field-stage > .chain-ticker) { overflow-anchor: none; }
-}
+/* Auto-continue keeps the board on screen at every width (ladder-chain-split.css lays out the split stage); the page
+   only stops scroll anchoring while it plays, which would scroll the bar away as the log and stamps grow. */
+html:has(.field-board.is-chain-split) { overflow-anchor: none; }
 
 /* The Auto-continue switch in a hand-started auto-battle's reel (owner: it must be reachable while the bout plays). */
 .field-chain-after { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }

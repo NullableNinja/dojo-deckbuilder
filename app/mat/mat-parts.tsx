@@ -3,16 +3,21 @@
 // ring). The table (app/mat/match-table.tsx) and the phone mat (app/mat/phone-mat.tsx) both draw from here. No rules
 // live here: everything reads the engine's state and legal actions.
 import { faceOfDealt } from "../forge/card-forge";
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, memo, useContext, useEffect, useRef, useState } from "react";
 import type { Impact } from "./hit-feedback";
 import { artistUrl, fighterIllustrationUrl } from "../cards/card-art";
 import { CardFace, type FaceCard } from "../cards/card-face";
-import type { PlayState } from "./why-chip.ts";
+import { samePlayState, type PlayState } from "./why-chip.ts";
 import { faceModel } from "../cards/card-face-model.ts";
 import "./mat-momentum.css";
 import type { EngineCard } from "./clash-engine.ts";
+import { cardKind, isAttackCard, isDefenseCard, num } from "./card-kind.ts";
 import type { EngineAction, EngineGame, EnginePending, EngineSeat } from "./engine-session.ts";
 import { legalGuards } from "./guard-choice.ts";
+import { dockSignature } from "./dock-settle.ts";
+import { useDockSettle } from "./dock-settle-hook.ts";
+import { primaryAction } from "./hand-action.ts";
+export { primaryAction } from "./hand-action.ts";
 import { comboChip, goesFirst, isTempoChip, momentumMeter, standingOfferSheet, statusLabels, windowAnswers, type MatPhase, type PreviewLine, type PreviewTone } from "./mat-view.ts";
 import type { ArenaMoment } from "./arena-moment";
 import "../play/goes-first.css";
@@ -25,10 +30,7 @@ export type MatCard = EngineCard & { timing?: string | null; flavorText?: string
 export const SeatContext = createContext({ me: 0, them: 1 });
 export const useSeats = () => useContext(SeatContext);
 export const PHASE_WORD: Record<MatPhase, string> = { "player-initiate": "INITIATE", "player-yell": "YELL", "player-ascend": "ASCEND", "defense-window": "REACTION", "reversal-window": "REVERSAL", "ai-ready": "OPPONENT" };
-export const HAND_PRIORITY = ["play-attack", "play-card", "practice", "bad-habit-focus"];
-export const num = (value: unknown) => Number.parseInt(String(value ?? 0), 10) || 0;
-export const isAttackCard = (card: EngineCard) => num(card.stats?.["Attack Power"]) > 0;
-export const isDefenseCard = (card: EngineCard) => num(card.stats?.Guard) > 0 && (card.subtype === "Defense" || (card as MatCard).details?.Type === "Defense");
+export { cardKind, isAttackCard, isDefenseCard, num } from "./card-kind.ts";
 const HP_BANDS = [80, 60, 40, 20]; // above 80% band 5 … below 20% band 1
 export const hpBand = (percent: number) => 5 - HP_BANDS.filter((edge) => percent <= edge).length;
 /** Which status look the life bar takes (strongest first): an arena draft effect, or a real damage-prevention status. */
@@ -45,11 +47,6 @@ export function bossTitle(game: EngineGame) {
   const count = boss.stages?.length ?? 3;
   // A one-stage plan (a Story Mode act elite) is a single fight, not a ladder.
   return stage ? count > 1 ? `${stage.title} · stage ${(boss.stageIndex ?? 0) + 1} of ${count}` : stage.title : "Boss";
-}
-
-export function primaryAction(legal: EngineAction[], card: EngineCard) {
-  const actions = legal.filter((action) => action.cardId === card.instanceId);
-  return HAND_PRIORITY.map((type) => actions.find((action) => action.type === type)).find(Boolean) ?? actions[0] ?? null;
 }
 
 export function actionHint(action: EngineAction | null) {
@@ -99,7 +96,7 @@ export function handHeading(game: EngineGame, phase: MatPhase, handChoice: Engin
   if (handChoice?.kind === "reaction") return handChoice.window === "after-block" ? "Blocked! Play an after-Block Reaction or pass" : "Play a Reaction or pass";
   if (handChoice?.kind === "reversal") return "Return the favor immediately";
   if (game.pendingChoice) return "Waiting on a decision";
-  if (phase === "player-initiate") return human.hand.some((card) => ["Weapon", "Gear", "Defense Equipment"].includes(card.subtype ?? "")) ? "Equip before the yelling starts" : "No Equipment in hand. Proceed to Yell.";
+  if (phase === "player-initiate") return human.hand.some((card) => ["Weapon", "Gear", "Defense Equipment"].includes(card.subtype ?? "")) ? "Equip before the yelling starts" : "No Equipment in hand · Start attacking →";
   if (phase === "player-yell") return "Choose your next card";
   if (phase === "player-ascend") return "Spend Focus at the Ascend desk";
   return "The opponent's turn";
@@ -109,9 +106,9 @@ export function coachLine(game: EngineGame, phase: MatPhase, legal: EngineAction
   if (game.winner !== null) return "The field test is over. A rematch is one click away.";
   if (handChoice?.kind === "defense") return handChoice.options.length > 1 ? `A ${handChoice.zone} Attack is incoming. Glowing cards cover that zone; play one or take the hit.` : "No Defense in hand covers that zone. Base DEF still applies.";
   if (handChoice?.kind === "reversal") return "You blocked with a Defense. Choose an Attack for a counter, or decline.";
-  if (phase === "player-initiate") return legal.some((action) => action.type === "play-card") ? "Equip any Equipment you want before Yell. Each Equip generates its printed Focus." : "Nothing to equip. Proceed to Yell.";
-  if (phase === "player-yell") return selected ? `Declare ${selected.name}, or pick another card.` : legal.some((action) => action.type === "play-attack") ? "Pick an Attack, practice a Defense for Focus, or play a Kata or Consumable." : "No legal Attacks. Play support cards or proceed to Ascend.";
-  if (phase === "player-ascend") return "Buy from the Market and promote if your Belt is ready. Then finish the turn.";
+  if (phase === "player-initiate") return legal.some((action) => action.type === "play-card") ? "Equip any Equipment you want before Yell. Each Equip generates its printed Focus." : "Nothing to equip · Start attacking →";
+  if (phase === "player-yell") return selected ? `Declare ${selected.name}, or pick another card.` : legal.some((action) => action.type === "play-attack") ? "Pick an Attack, practice a Defense for Focus, or play a Kata or Consumable." : "No legal Attacks. Play support cards, or Done · Upgrade →";
+  if (phase === "player-ascend") return "Buy from the Market and promote if your Belt is ready. Then End turn.";
   return waiting;
 }
 
@@ -165,7 +162,6 @@ function NativeCardArt({ card }: { card: MatCard }) {
   return <span className="native-card-art" aria-hidden="true"><span className="native-card-ribbon">{card.subtype || card.cardType}</span><b>{glyph}</b><strong>{card.name}</strong><small>{(card.rulesText ?? "No additional effect.").slice(0, 112)}</small><em>DDB · CERTIFIED COPY</em></span>;
 }
 
-export const cardKind = (card: EngineCard) => isAttackCard(card) ? "attack" : isDefenseCard(card) ? "defense" : card.subtype === "Kata" ? "kata" : card.cardType.toLocaleLowerCase();
 /** Tone shapes, so a preview never relies on colour alone. */
 export const PREVIEW_ICON: Record<PreviewTone, string> = { hit: "▼", lethal: "✖", stopped: "■", avoided: "↷" };
 export const previewClass = (line: PreviewLine) => `qd-preview qd-preview--${line.whose} qd-preview--${line.tone}`;
@@ -219,13 +215,13 @@ export function dockButtons(state: DockState): MatButton[] {
   const lead = (taken: boolean): MatButton["tone"] => taken ? "secondary" : "primary";
   const buttons: MatButton[] = [];
   if (selectedUse) buttons.push({ id: "use", label: playLabel(selectedUse, handChoice, primaryAction(legal, selectedUse)), tone: "primary", run: () => commit(selectedUse) });
-  if (phase === "player-initiate" && pass) buttons.push({ id: "to-yell", label: "Proceed to Yell →", tone: lead(Boolean(selectedUse)), run: () => act(pass) });
-  if (phase === "player-yell" && pass) buttons.push({ id: "to-ascend", label: selectedUse ? "Skip · Ascend" : "Proceed to Ascend →", tone: lead(Boolean(selectedUse)), run: () => act(pass) });
+  if (phase === "player-initiate" && pass) buttons.push({ id: "to-yell", label: "Start attacking →", tone: lead(Boolean(selectedUse)), run: () => act(pass) });
+  if (phase === "player-yell" && pass) buttons.push({ id: "to-ascend", label: "Done · Upgrade →", tone: lead(Boolean(selectedUse)), run: () => act(pass) });
   if (phase === "player-ascend") {
     if (recover && !promote) buttons.push({ id: "stripe", label: `Spend Stripe · +${stripeHeal()} HP`, tone: "secondary", className: "is-stripe", run: () => act(recover) });
     if (promote) buttons.push({ id: "promote", label: `Promote to ${game.definition.progression.belts[human.beltIndex + 1]?.name} Belt →`, tone: "primary", className: "is-promote", run: () => deskAct(promote) });
     buttons.push({ id: "desk", label: "Ascend desk", tone: "secondary", run: () => openDesk(promote ? "belt" : "market") });
-    if (pass) buttons.push({ id: "finish", label: "Finish turn → Hide", tone: lead(Boolean(selectedUse || promote)), run: () => act(pass) });
+    if (pass) buttons.push({ id: "finish", label: "End turn", tone: lead(Boolean(selectedUse || promote)), run: () => act(pass) });
   }
   if (handChoice) {
     const guards = selectedUse ? [] : legalGuards(handChoice, human.hand);
@@ -311,6 +307,12 @@ export function DockButton({ button, prefix }: { button: MatButton; prefix: stri
   </button>;
 }
 
+/** A row of dock buttons that holds taps for a moment after its actions change (app/mat/dock-settle.ts). */
+export function DockRow({ className, buttons, prefix }: { className: string; buttons: MatButton[]; prefix: string }) {
+  const settle = useDockSettle(dockSignature(buttons, []));
+  return <div className={className} {...settle}>{buttons.map((button) => <DockButton key={button.id} button={button} prefix={prefix} />)}</div>;
+}
+
 export type VfxKind = "attack" | "hit" | "block" | "ko" | "certified" | "promotion";
 export type Vfx = { id: number; /** How long the moment holds on screen. */ ms?: number; accent?: string; human?: VfxKind; computer?: VfxKind; screen?: "impact" | "scene"; cue: string; cueScale?: number; tone: "attack" | "damage" | "block" | "certified" | "promotion" | "summary" | "boost" | "debuff"; announcement: string; arenaMoments?: ArenaMoment[]; promotion?: { side: "human" | "computer"; belt: string; previous: string }; impact?: Impact };
 export type { DeskView } from "./mat-view.ts";
@@ -336,13 +338,17 @@ export const isDigitalCard = (card: EngineCard) => (card as { edition?: string }
  * A card as the mat shows it: the digital face for Second Printing, the printed card image for the First Printing.
  * `price` shows the buy price (a Market, the inspector); `state` says whether a hand card can be played now, and why not.
  */
-export function CardPicture({ card, lazy = true, price = false, state }: { card: EngineCard; lazy?: boolean; price?: boolean; state?: PlayState }) {
+/**
+ * A card's picture. Memoised: a tap that only picks or moves a card re-renders the hand around it, never the face, as
+ * long as the card (the engine's object, replaced when the game changes) and its flags are the same.
+ */
+export const CardPicture = memo(function CardPicture({ card, lazy = true, price = false, state }: { card: EngineCard; lazy?: boolean; price?: boolean; state?: PlayState }) {
   if (isDigitalCard(card)) return <CardFace card={card as unknown as FaceCard} size="sm" stampKey={`SP:${card.catalogId}`} price={price} state={state} />;
   // A forged card (the Card Forge's test bench) wears the same face it has in the Forge.
   if ((card as { custom?: boolean }).custom) return <CardFace card={faceOfDealt(card as never) as unknown as FaceCard} size="sm" price={price} state={state} />;
   const art = artistUrl(card as MatCard);
   return art ? <img src={art} alt="" loading={lazy ? "lazy" : undefined} decoding="async" draggable={false} /> : <NativeCardArt card={card as MatCard} />;
-}
+}, (before, after) => before.card === after.card && before.lazy === after.lazy && before.price === after.price && samePlayState(before.state, after.state));
 
 /**
  * Who goes first this round, and why ("Kixalot goes first · Speed 4 vs 3", "Speed tied: first seat alternates"). It

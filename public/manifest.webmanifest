@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Dojo Deckbuilder",
   "short_name": "Dojo",
-  "description": "Paper-Fu card combat: the official game and companion for Dojo Deckbuilder.",
+  "description": "Office martial-arts card combat: the official Dojo Deckbuilder game and companion.",
   "lang": "en",
   "start_url": "./#home",
   "scope": "./",

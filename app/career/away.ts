@@ -59,7 +59,7 @@ export type AwayDeps = {
 const sparringOpen = (deps: Pick<AwayDeps, "sparringOpen">) => deps.sparringOpen?.() ?? true;
 
 /** The away record: the engine reads any stored shape (engine/economy/away.mjs readAway), so nothing needs migrating. */
-const awayRecord = defineRecord<AwayRecord>({
+const awayRecord = defineRecord<AwayRecord>({ label: "time-away record",
   key: AWAY_KEY,
   version: 1,
   parse: (value) => readAway(value, AWAY_RULES.maxReports) as AwayRecord,

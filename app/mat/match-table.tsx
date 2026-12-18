@@ -52,9 +52,9 @@ import { finishedFacts, reelable } from "./auto-finished-facts";
 import { AutoReelLayer } from "./auto-finished-card";
 import { EventContextStrip } from "./event-context-strip";
 import { playFoleyCues, setFoleySettings, useFoleySettings } from "../ui/paper-foley";
-import { aimedAction, BossTelegraphStrip } from "./boss-telegraph";
+import { aimedAction, BossTelegraphStrip, equipSheetVariants } from "./boss-telegraph";
 import { CharacterCard, type CharacterCardData } from "../cards/character-card";
-import { CardPicture, isDigitalCard, DockButton, OfferChip, type DeskView, TargetChips, dockButtons, dockExtras, PHASE_WORD, SeatContext, actionHint, answerHint, bossTitle, coachLine, dockLabel, handHeading, primaryAction, type MatCard } from "./mat-parts";
+import { CardPicture, isDigitalCard, DockRow, OfferChip, type DeskView, TargetChips, dockButtons, dockExtras, PHASE_WORD, SeatContext, actionHint, answerHint, bossTitle, coachLine, dockLabel, handHeading, primaryAction, type MatCard } from "./mat-parts";
 import { PhoneMat, usePhoneMat, type PhoneMatProps } from "./phone-mat";
 import { useHandRaise } from "./use-hand-raise";
 import { phoneDecision } from "./phone-decisions.ts";
@@ -459,7 +459,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     if (handChoice) { choose(card.instanceId!); return; }
     const action = primaryAction(legal, card);
     if (!action) return;
-    const variants = legal.filter((candidate) => candidate.type === action.type && candidate.cardId === card.instanceId);
+    const variants = equipSheetVariants(legal, action);
     // Equipping over a full set of Hands discards Weapons; always ask first (owner decision 17).
     if (variants.length > 1 || variants.some((candidate) => candidate.replaceCardIds?.length)) { setEquipChoices(variants); return; }
     // An Any-zone Attack asks for its zone next; keep its per-zone preview for that dialog.
@@ -578,7 +578,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const pill = !over && <nav className={`qd-action-pill pill-${phase}`} aria-label="Next legal action">
     <dl className="qd-hand-counters" aria-label="Hand counters"><div><dt>Deck</dt><dd>{human.deck.length}</dd><DeckRiffle events={game.events} seat={HUMAN} still={reducedMotion} /></div><div><dt>Discard</dt><dd>{human.discard.length}</dd></div><div><dt>Attacks</dt><dd>{human.attackCount ?? 0}</dd></div><div><dt>Practice</dt><dd>{human.practiceUsed ? "Used" : "Ready"}</dd></div><div className="is-focus"><dt>Focus</dt><dd>{human.focus}</dd></div></dl>
     <p className="qd-action-pill-status"><span>{PHASE_WORD[phase]}</span><b>{dockLabel(game, phase, selected, handChoice, HUMAN)}</b></p>
-    <div className="qd-action-pill-buttons">{buttons.map((button) => <DockButton key={button.id} button={button} prefix="qd-pill" />)}</div>
+    <DockRow className="qd-action-pill-buttons" buttons={buttons} prefix="qd-pill" />
     {extras.answers.length > 0 && <div className="qd-action-pill-extras" role="group" aria-label="Equipment and Combos you can use now">{extras.answers.map((extra) => <button type="button" onClick={extra.run} key={extra.id} title={extra.title}><span>{extra.kicker}</span><b>{extra.label}</b></button>)}</div>}
     {extras.exhausts.length > 0 && <div className="qd-action-pill-extras" role="group" aria-label="Available Equipment actions">{extras.exhausts.map((extra) => <button type="button" onClick={extra.run} key={extra.id} title={extra.title}><span>{extra.kicker}</span><b>{extra.label}</b></button>)}</div>}
     {extras.combos.length > 0 && <div className="qd-action-pill-extras" role="group" aria-label="Learned Combos you can use now">{extras.combos.map((extra) => <button type="button" className="is-combo" onClick={extra.run} key={extra.id} title={extra.title} aria-label={`Use Combo: ${extra.label}. ${extra.kicker}. ${extra.title ?? ""}`}><span>{extra.kicker}</span><b>{extra.label}</b></button>)}</div>}
@@ -592,7 +592,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     {facingOff && <FaceOff left={human} right={computer} matchId={matchIdFor(session.setup)} mode={banterMode(session.setup.event)} still={reducedMotion} briefing={session.setup.event?.kind === "exam" ? session.setup.event.context : undefined} onDone={() => setFacingOff(false)} />}
     {packOpen && !facingOff && <CarePackageReveal game={game} seat={HUMAN} still={reducedMotion} onDone={() => setPackOpen(false)} />}
     {sceneReveal?.showing && !over && <SceneReveal key={sceneReveal.key} card={sceneReveal.card} art={artistUrl(sceneReveal.card)} previousName={sceneReveal.leaving} round={sceneReveal.round} opening={sceneReveal.opening} targetSelector=".phone-shell .pm-location, .playtest-shell--live .combat-stage-heading > button" reducedMotion={reducedMotion} onDone={() => setSceneReveal(null)} />}
-    <FileSheet open={draftTrialComplete} title="Two-turn tryout complete" eyebrow="Card Forge" onClose={() => setPastDraftTrial(true)} doneLabel="Keep playing"
+    <FileSheet open={draftTrialComplete} backCloses={false} title="Two-turn tryout complete" eyebrow="Card Forge" onClose={() => setPastDraftTrial(true)} doneLabel="Keep playing"
       foot={<button type="button" className="button primary" onClick={onExit}>Back to your draft</button>}>
       <p>Return to the builder to adjust or save your card, or keep playing this practice bout.</p>
     </FileSheet>

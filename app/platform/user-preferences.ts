@@ -13,6 +13,7 @@ export type AccentKey = "ember" | "crimson" | "hot-pink" | "cobalt" | "brass" | 
 import type { Theme } from "./theme-choice.ts";
 import { HAND_LAYOUTS, type HandLayout } from "../mat/hand-layouts.ts";
 import { saveKey } from "./save-manifest.ts";
+import { guardUnreadable, isJsonObject } from "./unreadable-saves.ts";
 export type { Theme } from "./theme-choice.ts";
 export type PreferenceDensity = "roomy" | "tight";
 export type ToastDuration = "1800" | "4200" | "9000";
@@ -69,7 +70,7 @@ export const applyThemeToDocument = (theme: Theme) => {
 export const ACCENT_OPTIONS: Array<{ id: AccentKey; label: string; shortLabel: string; description: string }> = [
   { id: "ember", label: "Ember", shortLabel: "HIYAH! red", description: "The original action stamp. Warm, loud, and certified." },
   { id: "crimson", label: "Crimson", shortLabel: "Deep red", description: "A clear, cool red for action and emphasis." },
-  { id: "hot-pink", label: "Hot Pink", shortLabel: "Electric pink", description: "A bright, unapologetic pop of Paper-Fu energy." },
+  { id: "hot-pink", label: "Hot Pink", shortLabel: "Electric pink", description: "A bright, unapologetic pop of dojo energy." },
   { id: "cobalt", label: "Cobalt", shortLabel: "Ink blue", description: "A colder, official filing with extra authority." },
   { id: "brass", label: "Brass", shortLabel: "Victory gold", description: "For users who want every click to feel promoted." },
   { id: "plum", label: "Plum", shortLabel: "Rival purple", description: "A sly alternate palette for questionable technique." },
@@ -152,7 +153,9 @@ export const watchUserProfile = (listener: () => void) => watchRecord(USER_PREFE
 export const writeUserPreferences = (preferences: UserPreferences) => {
   if (typeof window === "undefined") return;
   const text = JSON.stringify(preferences);
-  if (readWatched(USER_PREFERENCES_STORAGE_KEY) !== text) writeWatched(USER_PREFERENCES_STORAGE_KEY, text);
+  if (readWatched(USER_PREFERENCES_STORAGE_KEY) === text) return;
+  guardUnreadable(saveStorage, USER_PREFERENCES_STORAGE_KEY, "preferences", isJsonObject); // a setting: kept quietly, not announced
+  writeWatched(USER_PREFERENCES_STORAGE_KEY, text);
 };
 
 /**

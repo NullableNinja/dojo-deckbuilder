@@ -6,6 +6,7 @@
 import { saveStorage } from "../platform/save-store.ts";
 import { saveKey } from "../platform/save-manifest.ts";
 import type { Payroll } from "../career/career.ts";
+import { isJsonList, writeGuarded } from "../platform/unreadable-saves.ts";
 type FinishedSeat = { hp: number; isBoss?: boolean; activeIndex?: number; roster?: { hp?: number; knockedOut: boolean }[] | null };
 export type BoutMerit = { merit: number; reason: Payroll["reason"]; timesheetExempt?: true; replay?: true };
 /** `matchId`: the match as the career filed it (its id carries the seed actually dealt, a restarted bout's included). */
@@ -42,7 +43,7 @@ export function readFinishedBouts(store: Pick<Storage, "getItem" | "setItem"> | 
 /** Remember a finished bout (once per kind and id; the newest few are kept). */
 export function noteFinishedBout(bout: FinishedBout, store: Pick<Storage, "getItem" | "setItem"> | null = storage()) {
   const kept = readFinishedBouts(store).filter((entry) => entry.kind !== bout.kind || entry.id !== bout.id);
-  try { store?.setItem(KEY, JSON.stringify([...kept, bout].slice(-KEEP))); } catch { /* storage blocked: the verdict on screen still files it */ }
+  writeGuarded(store, KEY, JSON.stringify([...kept, bout].slice(-KEEP)), "list of recent bout results", isJsonList); // blocked: the verdict on screen still files it
 }
 
 /** The finished bout of this kind and id, if the mat noted one. */

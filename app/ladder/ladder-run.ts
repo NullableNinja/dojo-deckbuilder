@@ -11,6 +11,7 @@ import { nextBest, readSavedRecord, savedForm, type FieldRun, type SavedLadder }
 import { clearedGrade } from "../../engine/ladder/pay-grades.mjs";
 import { recordPayGrade } from "../career/personnel.ts";
 import { softFailure } from "../platform/soft-failure.ts";
+import { registerReadable, writeGuarded } from "../platform/unreadable-saves.ts";
 
 export * from "../../engine/ladder/run.mjs";
 export type { Boon, Offer } from "../../engine/ladder/kit.mjs";
@@ -23,6 +24,20 @@ export function readFieldTest(): SavedLadder {
   try { return readSavedRecord(JSON.parse(saveStorage.getItem(KEY) ?? "null")); } catch (error) { softFailure("ladder save unreadable", error); /* start clean */ }
   return readSavedRecord(null);
 }
+
+/**
+ * A stored Ladder record this build can read: a plain object whose run, if any, is this build's run version. A version 1
+ * run on an older floor plan reads too: it is retired by design, its bests kept (engine/ladder/career-record.mjs).
+ */
+function ladderReadable(text: string): boolean {
+  try {
+    const saved = JSON.parse(text);
+    if (saved === null) return true;
+    if (typeof saved !== "object" || Array.isArray(saved)) return false;
+    return saved.run === null || saved.run === undefined || saved.run.version === 1;
+  } catch (error) { softFailure("ladder save unreadable", error); return false; }
+}
+registerReadable(KEY, "Corporate Ladder record", ladderReadable);
 
 export const directLadderChoice = (before: FieldRun, next: FieldRun) => fileDirectedChoice(before, next, Date.now());
 
@@ -41,8 +56,7 @@ export function writeFieldTest(next: FieldRun | null, base?: FieldRun | null): S
   if (base !== undefined && saveStorage.available && savedForm(saved.run) !== savedForm(base)) return saved;
   const run = next ? noteDirectedRepeat(saved.run, next) : null;
   const best = nextBest(saved.best, saved.run, run);
-  let committed = false;
-  try { saveStorage.setItem(KEY, JSON.stringify({ run, best })); committed = true; } catch { /* storage blocked: the run lasts this visit */ }
+  const committed = writeGuarded(saveStorage, KEY, JSON.stringify({ run, best }), "Corporate Ladder record", ladderReadable); // blocked: the run lasts this visit
   if (committed && run?.directedStops?.length) fileDirectedLadderPay(run);
   // A won graded run files its Pay Grade on the fighter's Personnel File (every way a run ends saves through here).
   if (run && clearedGrade(run)) recordPayGrade(run.fighterId, clearedGrade(run));

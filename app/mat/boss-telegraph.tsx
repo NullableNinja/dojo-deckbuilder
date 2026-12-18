@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { AimPicker } from "./boss-aim-picker";
 import { BossV3Announcer, BossV3Strip } from "./boss-v3-strip";
 import { isBossV3Fight } from "./boss-v3-header";
+import { healthTier } from "../ui/hp-words.ts";
 import { aimableParts, bossAimOf, bossTelegraph, bossV2Header, setBossAim, type BossV2Header, type MemoLine, type MemoVerb, type PartView } from "./boss-telegraph-state";
 import strikeIcon from "../assets/bosses/icon-strike.webp";
 import guardIcon from "../assets/bosses/icon-guard.webp";
@@ -26,7 +27,7 @@ import lockBroken from "../assets/bosses/acting-lock-broken.webp";
 import "./boss-telegraph.css";
 
 /** The mat's act() sends each play-attack aimed where this header says. */
-export { aimedAction } from "./boss-telegraph-state";
+export { aimedAction, equipSheetVariants } from "./boss-telegraph-state";
 
 const PHASE_CARD_MS = 2600;
 const ICONS: Record<MemoVerb, string> = { strike: strikeIcon, guardUp: guardIcon, status: statusIcon, deadline: deadlineIcon, armorPart: partIcon };
@@ -118,7 +119,7 @@ function BossHeader({ header, still, compact, aim, onAim, card }: { header: Boss
         <span className="boss-v2-eyebrow">Phase {header.phase.index + 1} of {header.phase.count} · {header.phase.name}</span>
         <strong>{header.name}</strong>
       </div>
-      <div className="boss-v2-hp" role="meter" aria-label="Boss HP" aria-valuemin={0} aria-valuemax={header.maxHp} aria-valuenow={header.hp}>
+      <div className={`boss-v2-hp hp-tier-${healthTier(header.hp, header.maxHp)}`} role="meter" aria-label="Boss HP" aria-valuemin={0} aria-valuemax={header.maxHp} aria-valuenow={header.hp}>
         <span className="boss-v2-hp-fill" style={{ width: `${hpShare}%` }} />
         <b>{header.hp} / {header.maxHp} HP</b>
       </div>

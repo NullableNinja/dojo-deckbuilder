@@ -11,6 +11,7 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useModalDialog } from "./modal-dialog";
 import { trapTab } from "./focus-trap";
+import { useBackCloses } from "../shell/use-back-closes";
 import "./file-sheet.css";
 
 type FileSheetProps = {
@@ -26,12 +27,15 @@ type FileSheetProps = {
   doneLabel?: string;
   donePrimary?: boolean;
   className?: string;
+  /** Back closes the sheet (it holds one history entry while open). False when the address itself opened it. */
+  backCloses?: boolean;
   children: ReactNode;
 };
 
-export function FileSheet({ open, onClose, title, eyebrow, foot, doneLabel = "Done", donePrimary = false, className = "", children }: FileSheetProps) {
+export function FileSheet({ open, onClose, title, eyebrow, foot, doneLabel = "Done", donePrimary = false, className = "", backCloses = true, children }: FileSheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  useBackCloses(`file-sheet:${titleId}`, open && backCloses, onClose);
   const opener = useRef<HTMLElement | null>(null);
   if (open && !opener.current && typeof document !== "undefined") opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   useModalDialog(ref, open);

@@ -13,7 +13,7 @@ import { newSeed } from "../mat/engine-session.ts";
 import { openActivityBout } from "../today/event-handoff.ts";
 import { PageTabs, type PageTab } from "../ui/page-tabs";
 import { BossRunBrief } from "./boss-run-brief";
-import { caseBossRule, caseBossRules, caseLineup } from "./boss-rules";
+import { caseBossRule, caseBossRules, caseBriefing, caseLineup } from "./boss-rules";
 import "./cases.css";
 import { useMediaQuery } from "../ui/use-media-query";
 import { careerStore } from "../career/career";
@@ -115,10 +115,10 @@ function Briefing({ file, record, compact }: { file: CaseFile; record: CaseRecor
     <span className="case-stamp" aria-hidden="true">{record?.closed ? "CLOSED" : `CASE ${file.number}`}</span>
     <span className="eyebrow">Case {file.number} · {caseStatus(true, record)}</span>
     <h3 id="case-briefing-title" className="case-title">{file.title}</h3>
-    {!compact && <p>{file.briefing}</p>}
+    {!compact && <p>{caseBriefing(file)}</p>}
     <BossRunBrief style="case" names={caseLineup(file).map((id) => shortName(secondBosses.get(id)?.name))} />
     <BossLineup file={file} compact={compact} />
-    {compact && <details className="case-disclosure"><summary>Read the briefing</summary><p>{file.briefing}</p></details>}
+    {compact && <details className="case-disclosure"><summary>Read the briefing</summary><p>{caseBriefing(file)}</p></details>}
     {compact ? <details className="case-disclosure"><summary>Change task force<span className="case-team-summary">{team.map((id, index) => `${index === 0 ? "Starter: " : ""}${shortName(FIGHTERS_BY_ID.get(id)?.name)}`).join(" · ")}</span></summary>{picker}</details> : picker}
     <p className="case-twist"><b>Table rules</b> {file.twist}</p>
     {rival && <p className="case-opening-rival" id="case-opening-rival">First rival: {shortName(rival.name)}</p>}

@@ -18,14 +18,16 @@ globalThis.window = {
     back() { tasks.push(() => { if (index > 0) { index -= 1; listeners.slice().forEach((listener) => listener({})); } }); },
     forward() { tasks.push(() => { if (index < entries.length - 1) { index += 1; listeners.slice().forEach((listener) => listener({})); } }); },
   },
-  get location() { const url = entries[index].url; return { href: url, hash: url.slice(url.indexOf("#")) }; },
+  get location() { const url = entries[index].url; return { href: url, hash: url.slice(url.indexOf("#")), pathname: "/", search: "" }; },
 };
 const settle = () => { while (tasks.length) tasks.shift()(); };
 const here = () => window.location.hash;
 const marks = () => entries.map((entry) => entry.state?.paperFuOverlay ?? null);
 
 const { holdOverlayEntry, skipStaleOverlayEntries } = await import("../../app/shell/overlay-history.ts");
-const { navigate } = await import("../../app/shell/routing.ts");
+const { navigate, replaceRoute } = await import("../../app/shell/routing.ts");
+const { cardEntry } = await import("../../app/mat/card-route-history.ts");
+const { leaveSaveLink, savesSheetHoldsBack } = await import("../../app/platform/save-link.ts");
 skipStaleOverlayEntries();
 
 const overlays = [];
@@ -91,4 +93,66 @@ test("an overlay closed in place still drops its entry, and Back still closes an
   window.history.back(); settle();
   assert.equal(desk.isOpen, false);
   assert.equal(index, 0);
+});
+
+test("a replace while a sheet lets go lands on the page's own entry", () => {
+  start();
+  navigate({ page: "playtest", format: "quick-duel" }); settle();
+  const sheet = overlay("play-sheet");
+  sheet.open(); settle();
+  // Play's Game sheet: picking a format runs onMode, then close(), then the setup's replaceRoute effect, in one task.
+  sheet.close(); replaceRoute({ page: "playtest", format: "tag-team" }); settle();
+  const behind = entries.slice(0, index + 1);
+  assert.deepEqual(behind.map((entry) => entry.url.slice(entry.url.indexOf("#"))), ["#home", "#play/tag-team"], "the replace rewrote the page's own entry");
+  assert.deepEqual(behind.map((entry) => entry.state?.paperFuOverlay ?? null), [null, null], "no overlay mark is left behind Back");
+  window.history.back(); settle();
+  assert.equal(here(), "#home", "Back leaves Play instead of flipping the format back");
+});
+
+test("Back from a card opened over the mat's Desk closes the card, then the Desk", () => {
+  start();
+  navigate({ page: "playtest", format: "quick-duel" }); settle();
+  const desk = overlay("mat-desk");
+  desk.open(); settle();
+  const card = cardEntry();
+  card.open({ page: "cards", cardId: "DDB-STA-001" });
+  window.history.back(); settle();
+  assert.equal(card.left(), true, "the card closes");
+  assert.equal(desk.isOpen, true, "the Desk stays open");
+  window.history.back(); settle();
+  assert.equal(desk.isOpen, false, "the next Back closes the Desk");
+  assert.equal(here(), "#play/quick-duel", "and the mat's address stays");
+});
+
+test("two sheets with different ids never take each other's entry", () => {
+  start();
+  const menu = overlay("mat-menu");
+  const log = overlay("mat-log");
+  menu.open(); settle();
+  log.open(); settle();
+  assert.deepEqual(marks(), [null, "mat-menu", "mat-log"]);
+  window.history.back(); settle();
+  assert.equal(log.isOpen, false);
+  assert.equal(menu.isOpen, true);
+  window.history.back(); settle();
+  assert.equal(menu.isOpen, false);
+  assert.equal(index, 0);
+});
+
+test("Back after loading a save from a #save/<code> link does not offer that save again", () => {
+  start();
+  navigate({ page: "save", code: "PFP1.scanned" }); settle();
+  // ProfileSave opens its sheet on the scanned code by itself, holding an entry only if savesSheetHoldsBack says so.
+  const sheet = overlay("file-sheet:saves");
+  if (savesSheetHoldsBack("PFP1.scanned")) { sheet.open(); settle(); }
+  // "Load it": the address is rewritten to #save, then the page reloads (which only drops this page's listeners).
+  leaveSaveLink();
+  assert.equal(here(), "#save");
+  window.history.back(); settle();
+  assert.equal(here(), "#home", "Back leaves Your saves instead of landing on the scanned link");
+});
+
+test("the saves sheet opened by a tap still holds a Back entry", () => {
+  assert.equal(savesSheetHoldsBack(undefined), true);
+  assert.equal(savesSheetHoldsBack("PFP1.scanned"), false);
 });

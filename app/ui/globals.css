@@ -43,6 +43,9 @@
     --pf-line-strong: rgba(23, 38, 58, .4);
     --pf-blue: #183f62;
     --pf-blue-deep: #0e2943;
+    /* A quiet ink-blue rule: the open page's underline on the quiet tabs. The same ink-blue as --pf-blue by day; at night
+       --pf-blue is a pale grey for text, so the rule keeps a blue of its own, 3:1 or more on the canvas. */
+    --pf-blue-line: #183f62;
     --pf-action: #bf4630;
     --pf-action-deep: #8e2f24;
     /* Text and icons placed on an --pf-action fill (primary buttons, stamps, chips). Cream by day, ink at night. */
@@ -53,6 +56,15 @@
     --pf-brass-soft: #f0dca9;
     --pf-guard: #427283;
     --pf-guard-soft: #d3e3e4;
+    /* A glyph or word on a --pf-guard fill (the Guarded shield): cream by day, ink at night, where the guard is pale. */
+    --pf-on-guard: #fffaf0;
+    /* Burning on the HP bar (flame tips, spark glow). Its own value, never an alias of the action colour, which the
+       accent setting re-colours (teal under Guard): a status reads the same whatever the accent. */
+    --pf-status-fire: #bf4630;
+    /* The other HP-bar statuses' hues (app/mat/hp-bar.css), and the ink every status layer is edged with: a theme's darkest
+       board ink, 3:1 or more on each health tier's fill in both themes, so a status shows on any tier. */
+    --pf-status-ink: var(--pf-board-charcoal);
+    --pf-status-frost: #d6ecf7; --pf-status-water: #2f86d6; --pf-status-heal: #f2a7c3; --pf-status-poison: #6b3fd0; --pf-status-shock: #e8b400;
     --pf-violet: #685582;
     --pf-danger: #b83c39;
     /* Text placed on always-ink surfaces (header, footer, ink cards, stamps). Never a fill. */
@@ -68,7 +80,8 @@
     /* The ink-blue FILL of an active tab, chip, band or badge, and the cream on it (design study W1-16). Light is the same
        ink-blue as --pf-blue; dark keeps a deep ink-blue, where --pf-blue itself turns pale grey for lines and text. */
     --pf-blue-fill: #183f62; --pf-on-blue-fill: #fffaf0;
-    /* Stage: the fight-night house (Home bout, game stage, scene reveal, header). Ink-navy in light mode. */
+    /* Stage: the fight-night house (Home bout, game stage, scene reveal, header). Ink-navy by day, night ink-blue after
+       hours (W2-24): the same blue family in both themes, never the graphite of the dark paper desk. */
     --pf-stage: #0e2943; --pf-stage-deep: #081a2c; --pf-stage-glow: #24476d; --pf-stage-edge: #050d17;
     --pf-curtain-a: #8e2f24; --pf-curtain-b: #a63a2c; --pf-floor-top: #e9dcc2; --pf-floor-bottom: #d8c7a6; --pf-floor-seam: rgba(23, 38, 58, .14);
     /* Modal scrim. Built from a fixed ink value, never from --pf-ink (a text color that turns cream in dark). */
@@ -150,18 +163,20 @@
     --pf-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
     --ink: var(--pf-ink); --ink-soft: var(--pf-ink-soft); --paper: var(--pf-canvas); --paper-light: var(--pf-surface-raised); --paper-deep: var(--pf-canvas-deep); --red: var(--pf-action); --red-dark: var(--pf-action-deep); --gold: var(--pf-brass); --line: var(--pf-line); --shadow: var(--pf-shadow-paper); --shadow-soft: var(--pf-shadow-paper); --shadow-high: var(--pf-shadow-lifted); --sans: var(--pf-sans); --display: var(--pf-display);
   }
-  /* After-hours dojo: the same paper desk under a lamp. Surfaces carry an ink-navy hue so the blue
-     structure survives in dark mode; ember action and brass certification stay warm against it. */
-  /* After-hours dojo, Graphite: cool neutral greys with real value steps so paper layers and
-     offset shadows read; the accent is used for action and highlights, never mixed into surfaces. */
+  /* After-hours dojo: the paper desk is graphite, cool neutral greys with real value steps so paper layers and offset
+     shadows read; the accent is used for action and highlights, never mixed into surfaces. The stage, the ink panel
+     and the ink fills are night ink-blue (W2-24, docs/decisions/w2-24-night-ink.md), the same family as the day's
+     ink-navy, so a stage reads as the fight-night house in both themes. */
   :root[data-theme="dark"] {
     color-scheme: dark;
     --pf-chart-you: #e2654a; --pf-chart-them: #5b9be0;
     --pf-canvas: #202328; --pf-canvas-deep: #181a1e; --pf-surface: #2a2e34; --pf-surface-raised: #343941; --pf-surface-dim: #25292e;
     --pf-ink: #f3f1ec; --pf-ink-soft: #d5d3ce; --pf-muted: #a9adb3; --pf-faint: #81868d; --pf-line: rgba(243, 241, 236, .14); --pf-line-strong: rgba(243, 241, 236, .38);
-    --pf-blue: #cfd3d8; --pf-blue-deep: #15171a; --pf-action: #f3866c; --pf-on-action: #1b1310; --pf-action-text: var(--pf-action); --pf-action-deep: #b84535; --pf-brass: #e3b457; --pf-brass-soft: #5a4522; --pf-guard: #8fc6c4; --pf-guard-soft: #1e4046; --pf-violet: #c9adde; --pf-danger: #f0786d;
+    --pf-blue: #cfd3d8; --pf-blue-deep: #0d1a2c; --pf-blue-line: #6f9bd1; --pf-action: #f3866c; --pf-on-action: #1b1310; --pf-action-text: var(--pf-action); --pf-action-deep: #b84535; --pf-brass: #e3b457; --pf-brass-soft: #5a4522; --pf-guard: #8fc6c4; --pf-guard-soft: #1e4046; --pf-violet: #c9adde; --pf-danger: #f0786d;
     --pf-brass-on-ink: #ecd59c; --pf-brass-text: #e8bd62; --pf-focus: var(--pf-brass); --pf-on-blue: #16181b; --pf-blue-fill: #2b5580; --pf-on-blue-fill: #fffaf0; --pf-scrim: rgba(8, 9, 11, .8);
-    --pf-ink-panel: #2d3239;
+    --pf-ink-panel: #1d3352;
+    --pf-on-guard: #16181b; --pf-status-fire: #f3866c;
+    --pf-status-frost: #bfe3f7; --pf-status-water: #75b9ec; --pf-status-heal: #f4b6cb; --pf-status-poison: #a388f2; --pf-status-shock: #f2cd3c;
     --pf-auto-tape: #3b5674; --pf-auto-tape-ink: #f3f1ec; --pf-auto-tape-edge: var(--pf-brass-on-ink);
     --pf-tour-scrim: rgba(6, 7, 9, .68); --pf-tour-ring: var(--pf-brass); --pf-tour-ring-shadow: rgba(0, 0, 0, .7);
     --pf-auto-hand-filter: saturate(.4) brightness(.66);
@@ -169,7 +184,8 @@
     --pf-auto-pick: var(--pf-brass);
     --pf-dock-paper: var(--pf-surface-raised); --pf-dock-edge: var(--pf-auto-tape); --pf-dock-shadow: rgba(0, 0, 0, .55);
     --pf-gloss: rgba(255, 240, 210, .22);
-    --pf-manila: #a68d5a; --pf-manila-deep: #85703f; --pf-manila-ink: #1e180c;
+    /* Night manila (W2-24): warmer and a step lighter than the olive it was, so the deep fold can carry manila ink at 4.5:1. */
+    --pf-manila: #b49564; --pf-manila-deep: #9a7d4c; --pf-manila-ink: #1e180c;
     /* Card types at night, designed separately: Defense is a mid cobalt with cream text (the opposite polarity to
        the pale lilac Kata), and the Combo seal a darker brass so it stays apart from Attack under deuteranopia. */
     --pf-type-attack: #f3866c; --pf-type-attack-on: #1b1310;
@@ -183,8 +199,8 @@
     --pf-type-edge: rgba(243, 241, 236, .5);
     --pf-type-wash: 13%;
     --pf-spot-strength: 9%;
-    --pf-stage: #191b1f; --pf-stage-deep: #111316; --pf-stage-glow: #2c3038; --pf-stage-edge: #0a0b0d;
-    --pf-curtain-a: #2f2a2c; --pf-curtain-b: #3a3234; --pf-floor-top: #3b3f46; --pf-floor-bottom: #2e3238; --pf-floor-seam: rgba(255, 250, 240, .07);
+    --pf-stage: #10223a; --pf-stage-deep: #0a1729; --pf-stage-glow: #1f3a5e; --pf-stage-edge: #050c17;
+    --pf-curtain-a: #3c2228; --pf-curtain-b: #4a2a30; --pf-floor-top: #2b3a50; --pf-floor-bottom: #213046; --pf-floor-seam: rgba(255, 250, 240, .07);
     --pf-board-canvas: #1d2024; --pf-board-surface: #262a30; --pf-board-raised: #30353c; --pf-board-recess: #22262b; --pf-board-ink: #f3f1ec; --pf-board-ink-soft: #c9ccd0; --pf-board-line: rgba(243, 241, 236, .16); --pf-board-line-strong: rgba(243, 241, 236, .4); --pf-board-charcoal: #101214; --pf-board-charcoal-deep: #0a0b0d; --pf-health-high: #6db393; --pf-health-warning: #e1b55a; --pf-health-critical: #ee7869;
     --pf-object-shadow: rgba(0, 0, 0, .62);
     --pf-shadow-paper: 0 5px 0 rgba(0, 0, 0, .55), 0 18px 34px rgba(0, 0, 0, .45); --pf-shadow-lifted: 0 8px 0 rgba(0, 0, 0, .6), 0 26px 54px rgba(0, 0, 0, .55); --pf-shadow-ink: 0 10px 0 rgba(0, 0, 0, .6), 0 28px 58px rgba(0, 0, 0, .6); --pf-shadow-ink-color: rgba(0, 0, 0, .6);
@@ -249,9 +265,6 @@
   /* Where the action fill is light and its text is ink (night, and the Brass accent by day), hover lifts the fill
      instead of darkening it, so the ink keeps its contrast. */
   :root:is([data-theme="dark"], [data-accent="brass"]) .button.primary:hover { background: color-mix(in srgb, var(--pf-action) 82%, #fff); }
-  /* A disabled button looks unavailable (it used to look exactly like its live neighbours). */
-  .button:disabled { opacity: .45; cursor: not-allowed; }
-  .button:disabled:hover { transform: none; box-shadow: none; }
   .button.ghost { border-color: var(--pf-line-strong); background: var(--pf-surface-raised); }
   .button.ghost:hover { background: var(--pf-surface); }
   /* 44px tall hit area; the underline still hugs the words. */
@@ -298,12 +311,18 @@
   @media (max-width: 760px) {
     /* Its distance from the bottom is the shell's one rule, --pf-pinned-bottom (app/shell/shell.css, W1-07). */
     .pf-pinned-cta { position: sticky; z-index: 5; }
+    :root:has(.pf-pinned-cta) { --pf-pinned-dock-height: 96px; } /* the tallest: a two-line button on its paper bar */
     body:has(.pf-pinned-cta) .back-to-top { display: none; }
   }
   /* The Ladder pins its bout bar up to 860px, and the Job Board's contracts end in a button at the right edge: the Top
      button stays out of both on phones and small tablets (mobile audit ladder-7). */
   @media (max-width: 860px) {
     body:has(.pf-pinned-cta) .back-to-top, :root[data-app-route="jobs"] .back-to-top { display: none; }
+  }
+  /* On a phone the Rules strip stays pinned under the header with its chapter picker, so Top only covers the text it
+     sits on (mobile re-score, rules). */
+  @media (max-width: 600px) {
+    :root[data-app-route="rules"] .back-to-top { display: none; }
   }
   /* A ghost paper tab, like .button.ghost: ink border, hard offset shadow, readable mono label. */
   .back-to-top { position: fixed; right: 22px; bottom: calc(22px + var(--pf-dock-space)); z-index: 40; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 14px 0 12px; border: 1.5px solid var(--pf-ink); border-radius: var(--pf-radius-small); color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 4px 5px 0 var(--pf-line-strong); font-family: var(--pf-mono); cursor: pointer; transition: transform .14s ease, box-shadow .14s ease, background .14s ease; }
@@ -459,7 +478,6 @@
   .detail-modal { position: relative; width: min(760px, 100%); max-height: min(820px, calc(100vh - 44px)); overflow: auto; padding: clamp(25px, 5vw, 46px); color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-lifted); }
   .detail-modal { border-top: 6px solid var(--pf-action); }
   .detail-modal.accent-gold { border-top-color: var(--pf-brass); }
-  .detail-modal.accent-green { border-top-color: var(--pf-guard); }
   .modal-burst { position: absolute; right: 36px; top: 32px; width: 54px; height: 54px; border: 2px solid var(--pf-action); transform: rotate(20deg); }
   .modal-burst::after { content: "!"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--pf-action); font-family: var(--pf-display); font-size: 33px; transform: rotate(-20deg); }
   .modal-close { position: absolute; top: 14px; right: 14px; z-index: 3; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--pf-line); color: var(--pf-ink); background: var(--pf-surface); font-size: 23px; cursor: pointer; }
@@ -587,7 +605,7 @@
   .page-tabs button:hover { color: var(--pf-ink); }
   .page-tabs button b { font: 700 15px/1.05 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
   .page-tabs button small { color: var(--pf-muted); font: 600 12px/1.2 var(--pf-sans); letter-spacing: 0; text-transform: none; white-space: nowrap; }
-  .page-tabs button.is-on { color: var(--pf-ink); border-bottom-color: var(--pf-blue); }
+  .page-tabs button.is-on { color: var(--pf-ink); border-bottom-color: var(--pf-blue-line); }
   .page-tabs button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: -3px; }
   .page-tabpanel { display: grid; gap: 22px; min-width: 0; padding: 22px; background: var(--pf-surface-raised); border: 2px solid var(--pf-line-strong); border-radius: 8px; }
   /* The quiet tabs no longer tuck under a page's hero like folder tabs did: they start below its stacked sheets. */
@@ -689,6 +707,10 @@
 }
 
 @layer utilities {
+  /* A disabled action reads "not yet": dashed paper in muted ink, the same in both themes (an opacity wash turned ember
+     pink on paper and brown at night). The one rule for every .button and .bout-fight; utilities come after components,
+     so it wins without specificity games. */
+  :is(.button, .bout-fight):is(:disabled, [aria-disabled="true"]) { color: var(--pf-muted); background: var(--pf-surface-dim); border: 1.5px dashed var(--pf-line-strong); box-shadow: none; transform: none; translate: none; opacity: 1; cursor: not-allowed; }
   @keyframes pf-route-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @keyframes pf-toast-progress { from { transform: scaleX(1); } to { transform: scaleX(0); } }
   @keyframes pf-lab-pulse { from { opacity: .4; transform: scaleX(.82); transform-origin: left; } to { opacity: 1; transform: scaleX(1); transform-origin: left; } }
@@ -1424,7 +1446,7 @@
 
   /* ---- Search: the index desk ---------------------------------------- */
   .search-page { --search-card: var(--pf-action); --search-rule: var(--pf-blue); --search-glossary: var(--pf-brass-text, var(--pf-brass)); --search-place: var(--pf-blue-deep); }
-  /* At night --pf-blue-deep is the page itself, so a Places icon (dark glyph on that disc) vanished; a mid grey keeps it
+  /* At night --pf-blue-deep is as dark as the page, so a Places icon (dark glyph on that disc) vanished; a mid grey keeps it
      apart from Rules (--pf-blue) and legible. */
   :root[data-theme="dark"] .search-page { --search-place: color-mix(in srgb, var(--pf-blue) 68%, var(--pf-canvas)); }
   .search-page-hero {
