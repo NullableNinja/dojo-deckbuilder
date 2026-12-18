@@ -18,7 +18,7 @@ function ResumeLesson() {
   if (!lesson) return null;
   return <section className="learn-next paper-stack" aria-labelledby="learn-next-title">
     <span className="eyebrow">Your next lesson</span>
-    <h2 id="learn-next-title">Resume {lesson}</h2><p>Your fight is saved at the last move.</p><a className="button primary" href={serializeRoute({ page: "playtest", format: "quick-duel" })}>Return to the mat</a>
+    <h2 id="learn-next-title">Resume {lesson}</h2><p>Your fight is saved at the last move.</p><a className="button primary" href={serializeRoute({ page: "playtest", resume: true })}>Return to the mat</a>
   </section>;
 }
 

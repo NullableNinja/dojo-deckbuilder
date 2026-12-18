@@ -256,6 +256,18 @@
   @keyframes play-dossier-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 }
 
+/* The Play setup's way back to a match the mat keeps (app/play/saved-match-row.tsx): an ink-blue slip above the steps
+   and the phone ticket. Not ember: Start stays the setup's one action colour. */
+@layer components {
+  .play-resume-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; margin: 0 0 12px; padding: 8px 8px 8px 14px; border: 1.5px solid var(--pf-line-strong); border-left: 5px solid var(--pf-blue); border-radius: var(--pf-radius); color: var(--pf-ink); background: var(--pf-surface-raised); }
+  .play-resume-row__text { display: grid; gap: 2px; min-width: 0; }
+  .play-resume-row__text b { font: 700 13px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+  .play-resume-row__text span { color: var(--pf-ink-soft); font-size: 14px; }
+  .play-resume-row__go { display: inline-flex; align-items: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 14px; border: 2px solid var(--pf-blue); border-radius: var(--pf-radius); color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); font: 700 14px/1 var(--pf-label); letter-spacing: .04em; text-decoration: none; }
+  .play-resume-row__go:hover { box-shadow: 3px 3px 0 var(--pf-blue); }
+  .play-resume-row__go:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+}
+
 /* Outside the layers on purpose: in production the cascade layers can rank components below reset (whose
    "button { color: inherit }" then wins), which left the selected tab ink on ink. The selected tab's paper-on-ink pair
    holds whatever the layer order (the order itself is the lead's call; mobile-fix-19). */
