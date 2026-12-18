@@ -9,7 +9,7 @@ import headerBackstoryUrl from "../assets/art/backstory-expo-v3.webp";
 import headerQuickstartUrl from "../assets/art/quickstart-expo-v3.webp";
 import starterJabArtUrl from "../assets/editions/second-printing/ddb-sta-core-003.webp";
 import highGuardArtUrl from "../assets/editions/second-printing/ddb-sta-core-009.webp";
-import { CANONICAL_RULES, COMBAT_FORMULA_TEXT, COMBAT_SEQUENCE, COMBAT_XP_RULE, DEFENSE_WITHOUT_CARD_RULE, GAME_MODES as CANONICAL_GAME_MODES, HAND_SIZE, PHASES as CANONICAL_PHASES, PHASE_DETAILS as CANONICAL_PHASE_DETAILS, ROUND_STRUCTURE_SUMMARY, SETUP_STEPS, STARTER_CARDS as CANONICAL_STARTER_CARDS, STARTER_EXAMPLES } from "../cards/canonical-presentation";
+import { COMBAT_FORMULA_TEXT, COMBAT_SEQUENCE, COMBAT_XP_RULE, DEFENSE_WITHOUT_CARD_RULE, GAME_MODES as CANONICAL_GAME_MODES, HAND_SIZE, PHASES as CANONICAL_PHASES, PHASE_DETAILS as CANONICAL_PHASE_DETAILS, ROUND_STRUCTURE_SUMMARY, SETUP_STEPS, STARTER_CARDS as CANONICAL_STARTER_CARDS, STARTER_EXAMPLES } from "../cards/canonical-presentation";
 import { paperScrollBehavior } from "../ui/paper-toast-context";
 import { editionFor } from "../play/edition-policy";
 import { DetailModal } from "../ui/detail-modal";
@@ -20,18 +20,10 @@ import { launchOrientation, needsOrientation } from "./orientation-launch";
 import { ModeCard } from "../play/mode-card";
 import { storedDuelToResume } from "../mat/saved-match";
 import { replaceRoute, serializeRoute, type QuickstartTopic, type SitePage } from "../shell/routing";
+import { RULE_CHAPTERS } from "./rule-chapters";
 
 type ViewId = Exclude<SitePage, "search">;
-type RuleBlock =
-  | { kind: "paragraph"; text: string }
-  | { kind: "bullet"; text: string }
-  | { kind: "table"; rows: (string | number)[][] };
-type RuleSection = { id: string; title: string; content: RuleBlock[] };
-type RuleChapter = { id: string; number: number; title: string; fullTitle: string; intro: RuleBlock[]; sections: RuleSection[] };
-
-const rulesData = CANONICAL_RULES as unknown as { version: string; chapters: RuleChapter[] };
-const ruleChapters = rulesData.chapters.filter((chapter) => chapter.number >= 1 && chapter.number <= 16);
-const GOLDEN_RULE = ruleChapters.flatMap((chapter) => [...chapter.intro, ...chapter.sections.flatMap((section) => section.content)])
+const GOLDEN_RULE = RULE_CHAPTERS.flatMap((chapter) => [...chapter.intro, ...chapter.sections.flatMap((section) => section.content)])
   .flatMap((block) => block.kind === "table" ? block.rows.flat() : [])
   .map(String)
   .find((text) => text.startsWith("THE GOLDEN RULE\n"))

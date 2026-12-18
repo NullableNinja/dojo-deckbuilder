@@ -7,6 +7,7 @@ import type { SiteRoute } from "./routing";
 import { PLACES as SITE_PLACES, placeRoute } from "./site-navigation";
 import { isStamped, MANUAL_TABS, searchManual } from "../learn/field-manual";
 import { normalizeSearchQuery, SEARCH_GROUP_ORDER, type SearchResult } from "./search-text";
+import { chapterNumber, RULE_CHAPTERS, type RuleBlock, type RuleChapter } from "../learn/rule-chapters";
 
 // The light half (normalising a query, result groups) lives in app/shell/search-text.ts, so the shell can use it without
 // this module's card and rule data.
@@ -42,12 +43,6 @@ export type CardEntry = {
   details: Record<string, string | number>;
 };
 
-type RuleBlock =
-  | { kind: "paragraph"; text: string }
-  | { kind: "bullet"; text: string }
-  | { kind: "table"; rows: (string | number)[][] };
-type RuleSection = { id: string; title: string; content: RuleBlock[] };
-type RuleChapter = { id: string; number: number; title: string; fullTitle?: string; intro: RuleBlock[]; sections: RuleSection[] };
 type OfficialRuling = { id: string; filed: string; tag: string; title: string; ruling: string };
 type GlossaryEntry = { term: string; meaning: string };
 type HouseRule = { id?: string; name: string; rule: string; category?: string; summary?: string; notes?: string };
@@ -60,7 +55,6 @@ type SearchRulesData = {
 };
 
 const rulesData = CANONICAL_RULES as unknown as SearchRulesData;
-const ruleChapters = rulesData.chapters.filter((chapter) => chapter.number >= 1 && chapter.number <= 16);
 
 export const ALL_GLOSSARY_ENTRIES = Array.from(
   new Map(rulesData.glossary.map((entry) => [normalizeSearchQuery(entry.term), entry])).values(),
@@ -68,7 +62,6 @@ export const ALL_GLOSSARY_ENTRIES = Array.from(
 
 
 const ruleBlockText = (blocks: RuleBlock[]) => blocks.flatMap((block) => block.kind === "table" ? block.rows.flat().map(String) : [block.text]).join(" ");
-const displayRuleNumber = (chapter: RuleChapter) => String(ruleChapters.findIndex((entry) => entry.id === chapter.id) + 1).padStart(2, "0");
 
 const resultRank = (result: SearchResult, normalizedTerm: string) => {
   const title = normalizeSearchQuery(result.title);
@@ -85,14 +78,14 @@ const resultRank = (result: SearchResult, normalizedTerm: string) => {
   return body.includes(normalizedTerm) ? 6 : 7;
 };
 
-const ruleResults = (term: string): SearchResult[] => ruleChapters.flatMap((chapter) => {
+const ruleResults = (term: string): SearchResult[] => RULE_CHAPTERS.flatMap((chapter) => {
   const chapterIntro = ruleBlockText(chapter.intro);
   const chapterHaystack = normalizeSearchQuery(`${chapter.id} ${chapter.title} ${chapter.fullTitle ?? ""} ${chapterIntro}`);
   const matchingSections = chapter.sections.filter((section) => normalizeSearchQuery(`${section.id} ${section.title} ${ruleBlockText(section.content)}`).includes(term));
   const results: SearchResult[] = matchingSections.map((section) => ({
     type: "rule",
     title: section.title,
-    detail: `Chapter ${displayRuleNumber(chapter)} · ${chapter.title}`,
+    detail: `Chapter ${chapterNumber(chapter)} · ${chapter.title}`,
     body: ruleBlockText(section.content),
     identifier: `${chapter.id}/${section.id}`,
     route: { page: "rules", chapterId: chapter.id, sectionId: section.id },
@@ -101,7 +94,7 @@ const ruleResults = (term: string): SearchResult[] => ruleChapters.flatMap((chap
     results.push({
       type: "rule",
       title: chapter.title,
-      detail: `Chapter ${displayRuleNumber(chapter)} · overview`,
+      detail: `Chapter ${chapterNumber(chapter)} · overview`,
       body: chapterIntro,
       identifier: chapter.id,
       route: { page: "rules", chapterId: chapter.id },
