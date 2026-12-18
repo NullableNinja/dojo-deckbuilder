@@ -390,6 +390,7 @@
         "4": 0.25
       },
       "handOffFullCreditShare": 0.5,
+    "referenceBeatSeconds": 0.96,
     "referenceReelSeconds": 30
     },
     "paidTimeOff": {
