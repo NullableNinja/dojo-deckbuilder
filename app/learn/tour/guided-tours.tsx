@@ -63,7 +63,7 @@ function OfferSheet({ id, words, onAccept, onDecline, onDismiss }: { id: string;
       <span className="eyebrow">{words.eyebrow}</span>
       <h2 id={`${id}-title`}>{words.title}</h2>
       <p id={`${id}-text`}>{words.text}</p>
-      <div className="tour-offer__actions">
+      <div className="tour-offer__actions action-pair">
         <button ref={accept} type="button" className="button primary" onClick={onAccept}>{words.accept}</button>
         <button type="button" className="button ghost" onClick={onDecline}>{words.decline}</button>
       </div>

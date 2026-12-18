@@ -9,3 +9,4 @@ area they probe changes. Each file's header says how to run it.
 - `play-phone-check.mjs`: browser walk of `#play` on phones (targets, overflow), light and dark.
 - `play-phone-shots.mjs`: screenshots of `#play` on phones, light and dark, new and veteran save.
 - `route-smoke.mjs`: every main route of a built site on a phone, light and dark, with a veteran save.
+- `action-groups-check.mjs`: browser check that action groups pair or stack deliberately (no straggler, 44px, no split labels) from 320 to 1440, light and dark.
