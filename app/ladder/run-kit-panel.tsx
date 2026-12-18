@@ -25,7 +25,7 @@ export function RunKitPanel({ kit, fighterName, portrait, rerolls, rerollText, r
       <div><span className="eyebrow">{eyebrow}</span><b>{fighterName}</b></div>
     </div>
     <AgentBadge />
-    <div className="field-hp" aria-label={`${kit.hp} of ${kit.maxHp} HP`}><span>HP</span><b>{kit.hp}</b><small>/ {kit.maxHp}</small><i style={{ width: `${(kit.hp / kit.maxHp) * 100}%` }} aria-hidden="true" /></div>
+    <div className="field-hp" role="img" aria-label={`${kit.hp} of ${kit.maxHp} HP`}><span>HP</span><b>{kit.hp}</b><small>/ {kit.maxHp}</small><i style={{ width: `${(kit.hp / kit.maxHp) * 100}%` }} aria-hidden="true" /></div>
     <dl className="field-perks">
       <div><dt>Reroll</dt><dd>{rerolls ? `${rerolls} left: ${rerollText}` : "Used this run"}</dd></div>
       <div><dt>Spare Uniform</dt><dd>{kit.spares ? `${kit.spares} packed: after your next knockout you're back up at half HP, and the opponent keeps the damage` : "None left: the next knockout ends the run"}</dd></div>
