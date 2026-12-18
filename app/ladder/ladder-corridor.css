@@ -1,0 +1,37 @@
+/* The corridor stop (app/ladder/ladder-corridor.tsx): a paper card like the Ladder's other choice stops, Story's paper
+   dice in a tray, brass for the certification line (what each face pays), ember for the one action. Every colour is a
+   Paper-Fu token, so light and dark come from the same rules. Every control is 44 px or more. The dice's tumble and its
+   still twin live with the die (app/story/story-die.css). */
+.lcorridor { margin: 14px 0 0; padding: 16px 16px 14px; background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
+.lcorridor h2 { margin: 0; font: 400 clamp(22px, 3vw, 28px)/1.1 var(--pf-display); }
+.lcorridor .eyebrow { margin: 0 0 4px; }
+.lcorridor-body { margin: 8px 0 12px; color: var(--pf-ink-soft); font-size: 15px; line-height: 1.5; }
+.lcorridor :is(button):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+
+.lcorridor-key { display: grid; gap: 4px; margin: 10px 0 12px; padding: 8px 10px; list-style: none; background: var(--pf-surface-raised); border-left: 4px solid var(--pf-brass); border-radius: var(--pf-radius-small); }
+.lcorridor-key li { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); column-gap: 8px; align-items: baseline; font-size: 14px; }
+.lcorridor-key b { font: 900 14px/1.2 var(--pf-mono); }
+.lcorridor-key span { font-weight: 700; }
+.lcorridor-key small { grid-column: 2; color: var(--pf-ink-soft); font-size: 13px; }
+
+.lcorridor-tray { display: grid; gap: 10px; }
+.lcorridor-dice { display: flex; gap: 12px; }
+.lcorridor-roll { min-height: 48px; }
+.lcorridor-hint, .lcorridor-short, .lcorridor-note { margin: 0; color: var(--pf-ink-soft); font-size: 13px; }
+.lcorridor-note { margin-top: 10px; }
+.lcorridor-keeps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 10px; }
+.lcorridor-keep { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 12px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-left: 4px solid var(--pf-action); border-radius: var(--pf-radius-small); box-shadow: var(--pf-shadow-paper); font: inherit; text-align: left; cursor: pointer; }
+.lcorridor-keep > span { display: grid; gap: 2px; }
+.lcorridor-keep b { font: 400 17px/1.2 var(--pf-display); }
+.lcorridor-keep small { color: var(--pf-ink-soft); font-size: 13px; line-height: 1.35; }
+@media (prefers-reduced-motion: no-preference) { :root:not([data-motion="reduced"]) .lcorridor-keep:active { translate: 1px 2px; box-shadow: none; } }
+.lcorridor-cost { margin: 0; font-size: 15px; line-height: 1.5; }
+.lcorridor-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.lcorridor-actions .button { min-height: 48px; }
+.lcorridor-auto { display: grid; place-items: center; min-height: 48px; margin: 0; font: 800 13px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+
+/* A phone on its side while Auto runs: the tray gives its room back to the stage (owner decision: the landscape dice
+   tray hides under Autopilot). The heading still says where the run is. */
+@media (max-width: 860px) and (max-height: 560px) and (orientation: landscape), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
+  .lcorridor.is-autopilot :is(.lcorridor-tray, .lcorridor-key, .lcorridor-note) { display: none; }
+}

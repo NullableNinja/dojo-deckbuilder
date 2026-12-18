@@ -6,16 +6,13 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { SpaceGlyph } from "./story-board";
 import { spaceName, type Decision, type KeepChoice, type RunAction } from "./story-view.ts";
 import { sagaStoryArt } from "./story-assets";
+import { PaperDie } from "./story-die";
 import "./story-controls.css";
 
 type Space = { id: string; kind: string; label?: string | null };
 
 function DieFace({ die, value, label = null, tumbling = false, small = false }: { die: string; value: number | null; label?: string | null; tumbling?: boolean; small?: boolean }) {
-  const image = sagaStoryArt("pieces", `die-${die}`);
-  return <span className={`saga-die${tumbling ? " is-tumbling" : ""}${value === null ? " is-wheel" : ""}${image ? " is-painted" : ""}${small ? " is-small" : ""}`} aria-hidden="true">
-    {image && <img src={image} data-board-piece={`die-${die}`} alt="" width={320} height={320} />}
-    {tumbling ? <i>?</i> : value !== null ? <i>{value}</i> : <small>{label ?? "Wheel"}</small>}
-  </span>;
+  return <PaperDie value={value} label={label} image={sagaStoryArt("pieces", `die-${die}`)} piece={`die-${die}`} tumbling={tumbling} small={small} />;
 }
 
 const stopWords = (stop: string) => (stop === "halt" ? "story stop first" : stop === "gate" ? "stops at the gate" : stop === "branch" ? "then choose a way" : "");
@@ -151,7 +148,7 @@ function PairPicker({ pairs, busy, dieName, dieText, onRoll }: { pairs: number[]
       })}</ul>
     </details>}
     <button type="button" className="saga-roll" disabled={busy || !pair} onClick={() => pair && onRoll(pair)}>
-      <span className="saga-die is-idle" aria-hidden="true"><i>⚂</i></span>Roll dice
+      <PaperDie value={null} idle />Roll dice
     </button>
   </>;
 }
