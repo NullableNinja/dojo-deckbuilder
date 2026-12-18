@@ -35,5 +35,5 @@ test("every built stylesheet opens with the order, so no chunk can reorder the l
 });
 
 test("pages tuned under the broken order keep their intent under the designed one", () => {
-  assert.match(readFileSync("app/collection/collection-page.css", "utf8"), /\.collection-heading \.collection-head-links \{ gap: 0 14px; \}\n    \.collection-heading \.collection-earn-link \{ font-size: 13px; \}/, "the Collection's two head links share one row down to 360px");
+  assert.match(readFileSync("app/collection/collection-page.css", "utf8"), /\.collection-heading \.collection-head-links \{ gap: 0 14px; \}\n    \.collection-heading \.collection-earn-link \{ font-size: 13px; \}/, "the Collection's head link sits on the score row down to 360px");
 });

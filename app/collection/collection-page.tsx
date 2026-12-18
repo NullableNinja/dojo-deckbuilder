@@ -67,16 +67,18 @@ function CollectionUnavailable() {
 
 /** The collector score, explained on a tap: a hover-only tooltip did nothing on touch (design study W1-29). */
 function CollectorScore({ score }: { score: number }) {
-  return <details className="collection-score"><summary>Collector score <b>{score.toLocaleString()}</b></summary><small>Every card you collect, every foil, every finished series and every fighter adds to it.</small></details>;
+  return <details className="collection-score"><summary><span className="collection-score-long">Collector score</span><span className="collection-score-short">Score</span> <b>{score.toLocaleString()}</b></summary><small>Every card you collect, every foil, every finished series and every fighter adds to it.</small></details>;
 }
 
-function CollectionHeading({ level, score, onShowEarning }: { level: number; score: number; onShowEarning: () => void }) {
+/** The page head. On a phone the Merit link is one short word on the score row and the renamed cards wait in the
+ *  Record tab, so the Pack Counter's bag is on the first screen (G1). */
+function CollectionHeading({ level, score, phone, onShowEarning }: { level: number; score: number; phone: boolean; onShowEarning: () => void }) {
   return <header className="collection-heading">
     <h1 id="collection-title">Collection</h1>
     <span><Term id="clearance-level">Clearance Level</Term> {level} · <CollectorScore score={score} /></span>
     <div className="collection-head-links">
-      <button type="button" className="text-link collection-earn-link" onClick={onShowEarning}>How Merit is earned <span aria-hidden="true">›</span></button>
-      <ReprintedCardsLink className="collection-earn-link" />
+      <button type="button" className="text-link collection-earn-link" aria-label={phone ? "How Merit is earned" : undefined} onClick={onShowEarning}>{phone ? "Merit" : "How Merit is earned"} <span aria-hidden="true">›</span></button>
+      {!phone && <ReprintedCardsLink className="collection-earn-link" />}
     </div>
   </header>;
 }
@@ -142,7 +144,7 @@ export default function CollectionPage({ routeTab, seriesId }: { routeTab?: stri
   const tabs: PageTab<CollectionTab>[] = BLANK_TABS.map((entry) => ({ ...entry, hint: hints[entry.id] }));
 
   return <main className="page-shell shell collection-page" aria-labelledby="collection-title">
-    <CollectionHeading level={summary.level} score={score} onShowEarning={showEarning} />
+    <CollectionHeading level={summary.level} score={score} phone={phone} onShowEarning={showEarning} />
     <PageTabs id="collection" label="Collection" tabs={tabs} value={tab} onChange={setTab} route={tabRoute} sticky className="collection-folder">
       {tab === "packs" && <PacksTab series={shownSeries} state={state} readOnly={summary.readOnly} phone={phone} faces={faces} seriesId={seriesId} />}
       {tab === "supply" && <>
@@ -150,6 +152,7 @@ export default function CollectionPage({ routeTab, seriesId }: { routeTab?: stri
         <FoilDrawDesk />
       </>}
       {tab === "record" && <>
+        {phone && <ReprintedCardsLink className="collection-record-reprints" />}
         <CollectionRecord summary={summary} state={state} earnOpen={earnOpen} onEarnToggle={setEarnOpen} onPackCounter={() => chooseTab("packs")} />
         <LevelTrack summary={summary} showAllLevels={showAllLevels} onShowAll={setShowAllLevels} />
       </>}

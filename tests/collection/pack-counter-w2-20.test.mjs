@@ -30,7 +30,8 @@ test("the radio group of small bags stays, arrow keys and all", () => {
 });
 
 test("on phones the bag is centred and sized min(70vw, ...), and the wallet is chips", () => {
-  assert.match(phone, /\.pack-counter-bag \.paper-bag \{ --bag-w: min\(70vw, 260px, 78cqi\); \}/);
+  assert.match(phone, /\.pack-counter-bag \.paper-bag \{ --bag-w: min\(70vw, 260px, 78cqi, max\(150px, \(100dvh - 560px\) \* \.74\)\); \}/, "a short phone shrinks the bag so its button stays on screen 1 (G1)");
+  assert.match(phone, /\.pack-counter-wallet \{ flex-wrap: nowrap; gap: 6px; \}/, "the wallet is one line of chips (G1)");
   assert.match(counter, /<span className="pack-counter-chip is-ticket">/);
   assert.match(counter, /<span className="pack-counter-chip is-cash">/);
   assert.match(css, /\.pack-counter-chip \{[^}]*border-radius: 999px/);

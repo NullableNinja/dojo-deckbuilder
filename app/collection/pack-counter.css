@@ -104,7 +104,13 @@
     .pack-counter-hero { container-type: inline-size; grid-template-columns: minmax(0, 1fr); justify-items: stretch; padding: 18px 14px; gap: 12px; }
     .pack-counter-bag { justify-self: center; padding: 6px 0 2px; touch-action: pan-y; transform: rotate(3deg); }
     /* 70% of the screen, but never wider than the counter itself (a 360px phone's counter is narrower than 70vw + tilt). */
-    .pack-counter-bag .paper-bag { --bag-w: min(70vw, 260px, 78cqi); }
+    /* ...and never so tall that it pushes the one button off the first screen (G1): on a short phone it shrinks with
+       the screen's height, to no less than 150px. */
+    .pack-counter-bag .paper-bag { --bag-w: min(70vw, 260px, 78cqi, max(150px, (100dvh - 560px) * .74)); }
+    /* The shell bar already says Collection, so the stage drops its eyebrow, and the wallet is one line of chips. */
+    .pack-counter-copy .eyebrow { display: none; }
+    .pack-counter-wallet { flex-wrap: nowrap; gap: 6px; }
+    .pack-counter-chip { min-width: 0; padding: 2px 9px; white-space: nowrap; }
     .pack-counter-step { display: flex; align-items: center; justify-content: center; gap: 10px; }
   }
   /* Phones, upright or on their side: the one action rides pinned above the tab bar while the counter is on screen

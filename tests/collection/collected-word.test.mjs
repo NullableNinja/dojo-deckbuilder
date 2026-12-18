@@ -28,7 +28,7 @@ test("no ownership screen says filed or unfiled", () => {
 
 test("the score explains itself on a tap; the Library explains starter cards; the renamed link says what it counts", () => {
   const page = visible("app/collection/collection-page.tsx");
-  assert.match(page, /<details className="collection-score"><summary>Collector score <b>/);
+  assert.match(page, /<details className="collection-score"><summary><span className="collection-score-long">Collector score<\/span><span className="collection-score-short">Score<\/span> <b>/);
   assert.doesNotMatch(page, /title="Your collection score/, "no hover-only tooltip");
   assert.match(read("app/collection/pack-counter.css"), /\.collection-score summary \{[^}]*min-height: 44px;/);
   assert.match(visible("app/cards/printing-page.tsx"), /Starter-deck cards count as collected\. A series page counts only the cards you collect from its packs\./);
