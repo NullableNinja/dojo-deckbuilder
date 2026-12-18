@@ -160,13 +160,26 @@
       "turns": [
         [
           {
+            "verb": "status",
+            "status": "Crumpled",
+            "stacks": 1,
+            "target": "player"
+          },
+          {
             "verb": "strike",
             "card": "DDB-BAT-BBZ-023",
+            "power": 2
+          }
+        ],
+        [
+          {
+            "verb": "strike",
+            "card": "DDB-BAT-BBZ-022",
             "power": 2
           },
           {
             "verb": "strike",
-            "card": "DDB-BAT-BBZ-022",
+            "card": "DDB-BAT-BBZ-023",
             "power": 2
           }
         ]
@@ -181,11 +194,19 @@
           {
             "verb": "strike",
             "card": "DDB-BAT-BBZ-022",
+            "power": 2,
+            "answer": "none"
+          }
+        ],
+        [
+          {
+            "verb": "strike",
+            "card": "DDB-BAT-BBZ-023",
             "power": 2
           },
           {
             "verb": "strike",
-            "card": "DDB-BAT-BBZ-023",
+            "card": "DDB-BAT-BBZ-022",
             "power": 2
           }
         ]

@@ -369,7 +369,7 @@ function HomeView({ goTo, displayName, avatar, pictureSrc, focusIncident }: { go
 /** How Settings files the picture, accent and avatar: each handler files its own field, then says so (decision 307). */
 const settingsFiling = (pushToast: (toast: ToastInput) => void): Pick<RouteShell["settings"], "onPictureChange" | "onAccentChange" | "onAvatarChange"> => ({
   onPictureChange: (next: AvatarPicture) => { pictureStore.set(next); pushToast({ kind: "stamp", eyebrow: "Personal settings", title: next.source === "built-in" ? "Avatar filed" : "Picture filed", message: next.source === "built-in" ? "Back to your Paper-Fu avatar." : "Your ID card wears it now.", duration: 2800 }); },
-  onAccentChange: (next) => { updateUserPreferences({ accent: next }); pushToast({ kind: "stamp", eyebrow: "Personal settings", title: `${next.toLocaleUpperCase()} accent filed`, message: "The whole website has received the memo.", duration: 2800 }); },
+  onAccentChange: (next) => { updateUserPreferences({ accent: next }); pushToast({ kind: "stamp", eyebrow: "Personal settings", title: `${next.toLocaleUpperCase()} accent filed`, message: "The whole game has received the memo.", duration: 2800 }); },
   onAvatarChange: (next) => { updateUserPreferences({ avatar: next }); pushToast({ kind: "stamp", eyebrow: "Personal settings", title: "Avatar filed", message: "The new field agent has been cleared for the dojo.", duration: 2800 }); },
 });
 
@@ -473,11 +473,12 @@ export default function CompanionApp() {
   const [officeAction, setOfficeAction] = useState<OfficeAction>(null);
   const [officeStep, setOfficeStep] = useState<OfficeStep>("pitch");
   const cardFromReminder = useRef(false);
+  const [cardHoldsBack, setCardHoldsBack] = useState(true); // Not when a sign-in's arrival opened it: no tap, so an entry Chrome may skip.
   const closeUserMenu = useCallback(() => setUserMenuOpen(false), []);
   const openCard = useCallback((face: "front" | "back", action?: OfficeAction) => {
     setCardFace(face);
     setOfficeAction((last) => reopenedAction(last, action));
-    setUserMenuOpen(true);
+    setCardHoldsBack(!action); setUserMenuOpen(true);
   }, []);
   // Where focus goes when the Desk closes: set by closeDesk, taken by the effect below once the Desk has left the page
   // (the same commit, never a later frame, so no check or slow phone sees focus stranded on the page body).
@@ -638,7 +639,7 @@ export default function CompanionApp() {
     cardFromReminder.current = false;
     window.requestAnimationFrame(() => userMenuButtonRef.current?.focus({ preventScroll: true }));
   };
-  useBackCloses("agent-card", userMenuOpen, closeCard);
+  useBackCloses("agent-card", userMenuOpen && cardHoldsBack, closeCard);
   useEffect(() => {
     const open = (event: Event) => openCard((event as CustomEvent<OpenIdCardDetail>).detail?.face ?? "front");
     window.addEventListener(OPEN_ID_CARD_EVENT, open);

@@ -44,7 +44,6 @@
   .pack-counter-goal { color: var(--pf-on-ink); letter-spacing: .06em; }
   .pack-counter-open > span { font: 400 clamp(20px, 5vw, 26px)/1 var(--pf-display); text-transform: uppercase; }
   .pack-counter-open small { font: 700 12px/1.2 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; opacity: .9; }
-  .pack-counter-open:disabled { opacity: .7; }
   .pack-counter-bag { transform: rotate(6deg); }
   .pack-counter-series { display: grid; gap: 8px; }
   .pack-counter-series > .button { justify-self: start; min-height: 44px; }

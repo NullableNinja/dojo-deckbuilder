@@ -23,7 +23,10 @@ import { loadPackageDir, loadRefs, PACKAGES_DIR, poseIds } from "../lib/story-pa
 import { ladderCheck } from "./ladder-check.mjs";
 import { intakeRuleFor } from "../build/art-intake.mjs";
 import { checkOverhaulCopy } from "./overhaul-copy-check.mjs";
+import { v3ContentProblems } from "../../engine/bosses/v3/content.mjs";
+import { loadSecondPrintingGameData } from "../../engine/rules-loader.mjs";
 
+const BOSSES_V3_DIR = "content/bosses/v3";
 const REPO = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 const CARD_IDS = "content/additions/card-ids.json";
@@ -389,15 +392,28 @@ export async function checkContent({ root = REPO, additionsDir = defaultAddition
   }
 
   checkOverhaulCopy(root, report);
+  await checkBossesV3(report);
 
   const artChecked = art ? checkArt(artRoot, report, refs) : 0;
 
-  const counts = { files: files.size, ok: 0, waiting: 0, error: 0, art: artChecked };
+  return { files, counts: countLevels(files, artChecked) };
+}
+
+/** How many files are ready, waiting or in error: a file takes its worst message's level. */
+function countLevels(files, art) {
+  const counts = { files: files.size, ok: 0, waiting: 0, error: 0, art };
   for (const messages of files.values()) {
     const level = messages.some((item) => item.level === "error") ? "error" : messages.some((item) => item.level === "waiting") ? "waiting" : "ok";
     counts[level] += 1;
   }
-  return { files, counts };
+  return counts;
+}
+
+/** The Bosses V3 content (content/bosses/v3/) against the dealt cards: validation, Arsenals and fairness. */
+async function checkBossesV3(report) {
+  const problems = v3ContentProblems(await loadSecondPrintingGameData());
+  for (const problem of problems) report(BOSSES_V3_DIR, "error", problem, "See docs/bosses-v3.md §4 (the verbs and fairness) and engine/bosses/v3/encounter.mjs.");
+  if (!problems.length) report(BOSSES_V3_DIR, "ok", "the nine encounters, four Cases and every agenda item validate, deal their Arsenal and are fair.");
 }
 
 /** The report as text: problems first, then a one-line summary. Ready files are listed only with --verbose. */

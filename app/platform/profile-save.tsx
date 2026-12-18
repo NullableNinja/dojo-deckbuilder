@@ -15,10 +15,9 @@ import { defineRecord } from "./save-record";
 import { navigate } from "../shell/routing";
 import { qrPath } from "./qr-path.ts";
 import { playerMessage } from "../ui/player-message.ts";
+import { leaveSaveLink, saveLink, savesSheetHoldsBack } from "./save-link.ts";
 
 const QR_LIMIT = 2800;
-/** A link that opens this site with the code ready to load (what the QR carries). */
-const saveLink = (code: string) => `${window.location.origin}${window.location.pathname}#save/${code}`;
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 const messageOf = (error: unknown) => playerMessage(error, "Try again.");
 type SaveSheet = SaveMethod | SaveTask;
@@ -26,6 +25,23 @@ const IMPORT_NOTICE = defineRecord<string>({ label: "save-import note",
   key: saveKey("paper-fu-save-imported"), version: 1, empty: () => "",
   parse: (value) => typeof value === "string" ? value : null,
 });
+
+const saveFile = () => new File([bundleToFile(collectBundle(saveStorage))], saveFileName(), { type: "application/json" });
+const canShare = typeof navigator !== "undefined" && typeof navigator.canShare === "function";
+function downloadSave(onToast: (toast: ToastInput) => void) {
+  const file = saveFile();
+  const url = URL.createObjectURL(file);
+  const link = Object.assign(document.createElement("a"), { href: url, download: file.name });
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  onToast({ kind: "stamp", eyebrow: "Your saves", title: "Save file filed", message: "Keep it somewhere safe, or load it on another device.", duration: 3200 });
+}
+/** The phone's share sheet where it takes files; a download where it does not. */
+async function shareSave(onToast: (toast: ToastInput) => void) {
+  const file = saveFile();
+  if (!navigator.canShare?.({ files: [file] })) { downloadSave(onToast); return; }
+  try { await navigator.share({ files: [file], title: "Paper-Fu save" }); } catch { /* the player closed the share sheet */ }
+}
 
 /** Drawn by React from the module grid: no markup from the library reaches the page. */
 function QrCode({ text }: { text: string }) {
@@ -105,21 +121,8 @@ export function ProfileSave({ onToast, initialCode }: { onToast: (toast: ToastIn
     } else setSheet(null);
   };
 
-  const fileOf = () => new File([bundleToFile(collectBundle(saveStorage))], saveFileName(), { type: "application/json" });
-  const download = () => {
-    const file = fileOf();
-    const url = URL.createObjectURL(file);
-    const link = Object.assign(document.createElement("a"), { href: url, download: file.name });
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    onToast({ kind: "stamp", eyebrow: "Your saves", title: "Save file filed", message: "Keep it somewhere safe, or load it on another device.", duration: 3200 });
-  };
-  const canShare = typeof navigator !== "undefined" && typeof navigator.canShare === "function";
-  const share = async () => {
-    const file = fileOf();
-    if (!navigator.canShare?.({ files: [file] })) { download(); return; }
-    try { await navigator.share({ files: [file], title: "Paper-Fu save" }); } catch { /* the player closed the share sheet */ }
-  };
+  const download = () => downloadSave(onToast);
+  const share = () => shareSave(onToast);
   const makeCode = async () => {
     setBusy(true);
     setError("");
@@ -150,11 +153,10 @@ export function ProfileSave({ onToast, initialCode }: { onToast: (toast: ToastIn
     if (!pending || (!confirmReplacement && previewBundle(pending.bundle).protectedRuns.length)) return;
     setBusy(true);
     setError("");
-    // Leave a #save/<code> link behind, so the reload does not offer the same save again.
     try {
       await loadBundle(pending.bundle);
       IMPORT_NOTICE.write(pending.source, visitStorage);
-      window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#save`);
+      leaveSaveLink();
       window.location.reload();
     } catch (failure) { setBusy(false); setError(messageOf(failure)); }
   };
@@ -207,7 +209,7 @@ export function ProfileSave({ onToast, initialCode }: { onToast: (toast: ToastIn
       </SettingsRows>
     </details>
 
-    <FileSheet open={Boolean(sheet || pending)} onClose={closeSheet} eyebrow="Settings · Your saves" className="settings-sheet profile-save-sheet"
+    <FileSheet open={Boolean(sheet || pending)} onClose={closeSheet} eyebrow="Settings · Your saves" className="settings-sheet profile-save-sheet" backCloses={savesSheetHoldsBack(initialCode)}
       title={pending ? <span ref={confirmTitle} className="save-confirm-title" tabIndex={-1}>Load this save?</span> : <span ref={methodTitle} tabIndex={-1}>{sheet === "backup" ? "Back up my progress" : sheet === "restore" ? "Restore from another device" : sheet === "file" ? "Save file" : "Transfer code"}</span>}
       doneLabel={pending ? "Cancel" : "Done"} foot={pending && <button type="button" className="button primary" onClick={confirmLoad} disabled={busy || (hasProtectedRuns && !confirmReplacement)}>{busy ? "Loading…" : "Load it"}</button>}>
       {sheetContent}

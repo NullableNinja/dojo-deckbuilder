@@ -111,27 +111,6 @@ export function OrdersLog({ entries, limit = 8, label = "Auto-continue log" }: {
 /** What is said to a screen reader as each step lands (polite: it never interrupts). */
 export const liveLine = (entry: OrderLogEntry | undefined) => entry ? `${logStopLabel(entry)}: ${entry.text}${entry.kind === "fight" && entry.unpaid ? " Unpaid." : entry.kind === "fight" && typeof entry.merit === "number" ? ` ${entry.merit} Merit.` : ""}` : "";
 
-/**
- * The ticker: the chain's latest lines and its two controls. The page shows it while the chain runs; the bout reel
- * carries it in Watch view (and, later, the floating reel of task #98).
- */
-export function ChainTicker({ entries, view, handBack, onStop, onHandBack, compact = false, focusRef }: {
-  entries: readonly OrderLogEntry[]; view: OrdersView; handBack: boolean; onStop: () => void; onHandBack: () => void; compact?: boolean;
-  /** Where the host puts focus when a reel over it closes (the page's ticker). */
-  focusRef?: RefObject<HTMLDivElement | null>;
-}) {
-  return <div className={`chain-ticker${compact ? " chain-ticker--compact" : ""}`} ref={focusRef} tabIndex={focusRef ? -1 : undefined} role={focusRef ? "group" : undefined} aria-label={focusRef ? "Auto-continue" : undefined}>
-    <CampaignControlStatus className="chain-ticker__head" owner="orders" next={handBack ? "You take the next bout." : view === "watch" ? "Watch view." : "Brief view."} />
-    {/* The controls come before the log: the log grows a line a step, and controls below it would slide down the
-        screen (and under the bottom bar) while auto-play runs. Here they stay where the thumb found them. */}
-    <div className="chain-ticker__controls">
-      <button type="button" className="button primary" onClick={onStop}>Stop</button>
-      <button type="button" className="button ghost" aria-pressed={handBack} onClick={onHandBack}>Fight the next bout myself</button>
-    </div>
-    <OrdersLog entries={entries} limit={compact ? 3 : 8} />
-  </div>;
-}
-
 /** Stop reasons that wait for a choice made by hand (auto-continue picks up again once it is made): no Auto-continue button. */
 const ASKS: ReadonlySet<StopReason> = new Set<StopReason>(["run-over", "new-ground", "timesheet-full", "ask", "fork"]);
 

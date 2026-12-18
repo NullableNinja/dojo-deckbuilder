@@ -4,11 +4,12 @@
 //
 //   node scripts/check/check-bundle-budget.mjs [dist]            check the budgets (exit 1 on a breach)
 //   node scripts/check/check-bundle-budget.mjs [dist] --report   also list every chunk with its sizes (Markdown)
+//   node scripts/check/check-bundle-budget.mjs [dist] --update-mat   record a smaller mat (refused if it grew)
 //
 // "The shell" is what every page downloads before anything renders: index.html's entry script, every module it
 // imports statically (the modulepreload list), and the stylesheets index.html links. Home renders from the shell
 // alone, so the shell is Home's first-paint JS. Sizes are gzip -9, what GitHub Pages sends.
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
@@ -135,6 +136,41 @@ export function checkStoryRoutes(shell, assets, readAsset, routes = STORY_ROUTES
   });
 }
 
+/**
+ * The mat after Start (docs/decisions/speed-battle.md, B17): what tapping Start duel downloads on top of the shell and
+ * the Play setup, the static closure of the mat's lazy chunk (the battle probe's "mat after Start" less the few modules
+ * the mat imports once mounted). A ratchet, like `npm run health`: it may only shrink. A change that adds to the mat
+ * pays the bytes back in the same pull request; `--update-mat` records a smaller mat and refuses a bigger one.
+ */
+export const MAT_ROUTE = { name: "Mat after Start", entry: "match-table", after: "play-setup" };
+const MAT_BASELINE_PATH = fileURLToPath(new URL("./mat-budget.json", import.meta.url));
+
+/** The files tapping Start duel adds, or null when the build has no mat or Play chunk. */
+export function matFiles(shell, assets, readAsset) {
+  const shellLoaded = [...shell.js, ...shell.css];
+  const play = routeFiles(MAT_ROUTE.after, assets, readAsset, shellLoaded);
+  return play && routeFiles(MAT_ROUTE.entry, assets, readAsset, [...shellLoaded, ...play.js, ...play.css]);
+}
+
+/** The mat against its recorded size (`baseline`, gzip bytes): breaches as sentences, and whether it shrank. */
+export function checkMat(files, baseline, readAsset) {
+  if (!files) return { jsGzip: 0, cssGzip: 0, problems: [`${MAT_ROUTE.name}: no ${MAT_ROUTE.entry} or ${MAT_ROUTE.after} chunk in the build; update MAT_ROUTE.`], improved: false };
+  const gzip = (file) => gzipSync(readAsset(file), { level: 9 }).length;
+  const jsGzip = files.js.reduce((sum, file) => sum + gzip(file), 0);
+  const cssGzip = files.css.reduce((sum, file) => sum + gzip(file), 0);
+  const problems = [];
+  if (jsGzip > baseline.jsGzip) problems.push(`${MAT_ROUTE.name} adds ${kb(jsGzip)} of JS gzip, ${kb(jsGzip - baseline.jsGzip)} over its recorded ${kb(baseline.jsGzip)}: pay it back in this change (the mat only shrinks).`);
+  if (cssGzip > baseline.cssGzip) problems.push(`${MAT_ROUTE.name} adds ${kb(cssGzip)} of CSS gzip, ${kb(cssGzip - baseline.cssGzip)} over its recorded ${kb(baseline.cssGzip)}: pay it back in this change (the mat only shrinks).`);
+  return { jsGzip, cssGzip, problems, improved: jsGzip < baseline.jsGzip || cssGzip < baseline.cssGzip };
+}
+
+/** Records a smaller mat; a bigger one is refused, so the ratchet cannot be raised from here. */
+function updateMatBaseline(result, baseline) {
+  if (result.jsGzip > baseline.jsGzip || result.cssGzip > baseline.cssGzip) return `${MAT_ROUTE.name} grew; the record only goes down.`;
+  writeFileSync(MAT_BASELINE_PATH, `${JSON.stringify({ jsGzip: result.jsGzip, cssGzip: result.cssGzip }, null, 2)}\n`);
+  return null;
+}
+
 const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
 
 function report(dist, shell) {
@@ -164,6 +200,11 @@ function main() {
     console.log(`${result.route.name}: ${result.files?.js.length ?? 0} more JS files, ${kb(result.jsGzip)} gzip (budget ${kb(result.route.jsGzip)}); CSS ${kb(result.cssGzip)} gzip (budget ${kb(result.route.cssGzip)}).`);
     problems.push(...result.problems);
   }
+  const baseline = JSON.parse(readFileSync(MAT_BASELINE_PATH, "utf8"));
+  const mat = checkMat(matFiles(shell, assets, readAsset), baseline, readAsset);
+  console.log(`${MAT_ROUTE.name}: ${kb(mat.jsGzip)} JS gzip (recorded ${kb(baseline.jsGzip)}); CSS ${kb(mat.cssGzip)} gzip (recorded ${kb(baseline.cssGzip)}).`);
+  if (args.includes("--update-mat")) { const refused = updateMatBaseline(mat, baseline); if (refused) problems.push(refused); else console.log("Recorded the smaller mat."); }
+  else { problems.push(...mat.problems); if (mat.improved && !mat.problems.length) console.log(`The mat shrank. Lock it in with \`node scripts/check/check-bundle-budget.mjs --update-mat\`.`); }
   if (problems.length) {
     for (const problem of problems) console.error(`  ✗ ${problem}`);
     process.exit(1);
