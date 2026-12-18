@@ -34,3 +34,11 @@ export function weeklySetup(week: string, lead: string, owned: string[], edition
     position: { seats: [{}, { equipment: [review.equipment] }] }, event: quick.event,
   };
 }
+
+/** The launch fields that reopen a saved attempt on the mat (Take over): a raid as a Boss fight with its team; a Quick
+ * Duel against its Manager. The saved setup decides the bout; these name it for the mat and its guard. */
+export function handoffFighters(setup: Pick<SessionSetup, "mode" | "fighters" | "rosters">) {
+  const [fighterId, opponentId = fighterId] = setup.fighters;
+  const team = setup.rosters?.[0];
+  return { mode: setup.mode ?? "quick-duel", fighterId, opponentId, ...(team ? { team } : {}) };
+}

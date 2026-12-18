@@ -34,9 +34,9 @@ Clearance Level 2. This branch has it built and tested, switched off. Saying yes
 **Risks:**
 - **Cards they can't browse yet.** The five cards are theirs, but the Collection and Card Library stay sealed until
   Level 2 (one more match). The ceremony shows the cards; the shelf waits.
-- **Skippers miss it.** A player who taps "I know the drill" on Home, or leaves the result without tapping, never sees
-  the offer (condition 1 below fixes the second case). They reach the Pack Counter at Level 2 as today, with their
-  tickets saved.
+- **Skippers could miss it.** On phones and tablets, Home's pack chip now keeps the offer for a player who skips
+  Orientation or leaves the result (condition 1). On desktop they still reach the Pack Counter at Level 2 as today, with
+  their tickets saved.
 - **Same series for everyone.** The first pack comes from the first open series (today the Iron Wall), so every new
   player's first pack is from that set. The cards inside differ by player.
 - **Luck.** A pack is always five cards the player doesn't own, so it can't be a dud, but it can be unexciting. There
@@ -45,10 +45,10 @@ Clearance Level 2. This branch has it built and tested, switched off. Saying yes
   option D).
 
 **Before it can be turned on** (two conditions, not in #227):
-1. **A second place to open it.** Today, tapping "The Fundamentals" on the result leaves the offer behind until
-   Orientation is replayed. Home's ticket line, or the Collection's early gate, should read the same offer
-   (`economy.firstPackOffer`) and open the same ceremony. `scripts/measure/first-session-measure.mjs` should then also
-   measure the "dismissed on the result" path.
+1. **A second place to open it** (done on phones and tablets; open on desktop). Home's brass pack chip reads "1 pack
+   to open" while the offer stands and opens the same ceremony (FP-9), so leaving the result, or skipping Orientation
+   with "I know the drill", no longer loses it. Desktop Home has no pack chip, so a desktop player who leaves the
+   result still waits for Level 2: the Collection's early gate, or a desktop Home spot, is the remaining piece.
 2. **A spend keyed to the pack itself**, built with the wallet ledger (SP-1), so two unsynced copies of one career
    cannot each open it.
 
@@ -67,3 +67,4 @@ minute 3 to 5 instead of 15, and can be switched off again with the same line.
 | FP-6 | `first-pack` in `claimedGrants` is a **non-paying claim**: it marks the offer as used and pays nothing (the pack spends an ordinary ticket). The wallet-ledger migration must not treat it as a paid grant. | Most ids in `claimedGrants` stand for paid grants; this one is a use, like Lost & Found's daily pick. |
 | FP-7 | No offer where nothing may be spent: `firstPackOffer` returns null under Open Dojo (the career's `openDojo` field), and the app offers it only for a career this device can write (`status` "career") whose collection is in use (`collectionActive`). | The Pack Counter, Lost & Found, the foil draw and the shop all refuse there; the first pack now does too (review of #227). |
 | FP-8 | The one-off ceremony words its ticket count "1 ticket saved for the Pack Counter" (no "Open another"); after Done, focus goes to the result's new main button and the live region says "Pack opened: 5 cards filed. Next: The Fundamentals."; the card faces start loading when the offer shows. | At Level 1 the counter is sealed, so "left" promised a counter the player can't use yet; a quick tear on a slow connection no longer flashes plain illustrations. |
+| FP-9 | Home's pack chip is the second place: while the offer stands, the chip (the brass one that reads "1 ticket · opens L2" today) reads "1 pack to open" and opens the same ceremony in place; afterwards it is a link again and takes focus back. The offer belongs to the career, not to Orientation, so the chip shows it before Orientation too. Home loads the opener only on tap (prefetched while offered), so its first paint carries none of the ceremony. Desktop Home has no chip; that surface is still open. | The review's first flag-on condition: tapping "The Fundamentals" on the result lost the offer. A calm brass chip, never the ember lead, keeps W1-06's one first step. |

@@ -19,6 +19,7 @@ import { StoryPage } from "../story/backstory-page";
 import { launchOrientation, needsOrientation } from "./orientation-launch";
 import { ModeCard } from "../play/mode-card";
 import { storedDuelToResume } from "../mat/saved-match";
+import "./quickstart-hero.css";
 import { replaceRoute, serializeRoute, type QuickstartTopic, type SitePage } from "../shell/routing";
 import { RULE_CHAPTERS } from "./rule-chapters";
 

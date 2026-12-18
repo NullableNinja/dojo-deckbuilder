@@ -6,10 +6,9 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import cardsJson from "../data/cards.json";
 import runtime from "../../content/editions/second-printing/runtime.json";
-import { CharacterCard } from "../cards/character-card";
 import { FIGHTER_CARDS, type IndexedFighter } from "../cards/card-index";
-import { RosterStrip } from "../play/roster-strip";
-import { DetailModal } from "../ui/detail-modal";
+import { characterStats } from "../cards/character-card-model.ts";
+import { FighterPickerChip } from "../ui/fighter-picker-chip";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { filedToday } from "./local-day";
 import { artistUrl, facingProps, fighterIllustrationUrl, type ArtCard } from "../cards/card-art";
@@ -22,14 +21,14 @@ import { PayrollReceipt, refusalWords } from "../career/career-payroll";
 import { RewardAmounts } from "../career/reward-amounts";
 import { levelMeritOf } from "../result/payroll-reveal";
 import { readCollection } from "../collection/collection";
-import { fighterShortName } from "../play/fighter-roster";
+import { fighterShortName, pickerFighter } from "../play/fighter-roster";
 import { matchTable, useMatchEdition } from "../result/match-edition";
 import { editionOf, type Edition } from "../play/editions";
 import type { SavedSession, TableOptions } from "../mat/engine-session";
 import { ENGINE_DUEL_STORAGE_KEY, NEEDS_THE_PLAYER, savedDuelEvent } from "../play/launch-queue";
 import { attemptsLeft, closeCoachedAttempt, equipmentRule, fileDamage, nextPayWords, readReview, REVIEW, REVIEW_MILESTONES, rewardLabel, reviewFor, saveCoachedAttempt, startCoachedAttempt, weekKey, type CoachedAttemptSave, type ReviewReportSave } from "./quarterly-review";
 import { navigate } from "../shell/routing";
-import { weeklySetup } from "./quarterly-raid";
+import { handoffFighters, weeklySetup } from "./quarterly-raid";
 import "./quarterly-review.css";
 import { FoldPay, LeadOn } from "../result/result-primary";
 import { VerdictPanel } from "../ui/verdict-panel";
@@ -97,16 +96,8 @@ function EquipmentChip({ card, buttonRef, onOpen }: { card: { catalogId: string;
   </button>;
 }
 
-function FighterPicker({ roster, selected, onPick, onClose }: { roster: IndexedFighter[]; selected: string; onPick: (id: string) => void; onClose: () => void }) {
-  const [search, setSearch] = useState("");
-  const fighters = roster.filter(({ name }) => name.toLowerCase().includes(search.trim().toLowerCase()));
-  return <DetailModal eyebrow="Quarterly Review" title="Choose your fighter" variant="sheet" accent="gold" onClose={onClose}>
-    <label className="qr-search">Find a fighter <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
-    {fighters.length ? <RosterStrip label="Fighters you can send to the review" items={fighters} itemKey={(card) => card.catalogId} wrapWide className="qr-roster" renderItem={(card) => <button type="button" aria-pressed={card.catalogId === selected} onClick={() => onPick(card.catalogId)}>
-      <CharacterCard fighter={card} />
-    </button>} /> : <p role="status">No fighters match that search.</p>}
-  </DetailModal>;
-}
+/** A fighter's HP and Defense as their card prints them, for the picker's note (the review is a damage race). */
+const statsNote = (card: IndexedFighter) => characterStats(card).filter(({ word }) => word === "HP" || word === "DEF").map(({ word, value }) => `${word} ${value}`).join(" · ") || undefined;
 
 function RewardGap({ week, best, paid }: { week: string; best: number; paid: boolean }) {
   const next = nextMilestone(week, best);
@@ -126,8 +117,8 @@ export function QuarterlyReview() {
   const review = reviewFor(week, edition);
   const [record, setRecord] = useState(() => readReview(week));
   const owns = useMemo(() => readCollection("career", careerStore.get()).owns, []);
-  const roster = FIGHTER_CARDS.filter((card) => owns(card.catalogId));
-  const [pickerOpen, setPickerOpen] = useState(false);
+  const roster = useMemo(() => FIGHTER_CARDS.filter((card) => owns(card.catalogId)), [owns]);
+  const pickerRoster = useMemo(() => roster.map((card) => pickerFighter(card, statsNote(card))), [roster]);
   const [equipmentOpen, setEquipmentOpen] = useState(false);
   const equipmentButton = useRef<HTMLButtonElement>(null);
   const equipment = runtime.cards.find((card) => card.catalogId === review.equipment);
@@ -154,8 +145,9 @@ export function QuarterlyReview() {
     {bossArt && <div className="qr-boss" aria-hidden="true"><img src={bossArt} alt="" decoding="async" {...facingProps(bossArt)} /></div>}
     <div className="qr-body">
       <div className="qr-actions">
-        <div className="qr-fighter"><span>Your fighter</span>
-          <button type="button" className="button ghost" aria-haspopup="dialog" disabled={Boolean(record.active)} onClick={() => setPickerOpen(true)}>{selectedFighter ? shortName(selectedFighter) : "Choose a fighter"}</button>{bench.length > 0 && <small className="qr-bench">Backed by {bench.map(shortName).join(" and ")}</small>}
+        <div className="qr-fighter">
+          <FighterPickerChip label="Your fighter" eyebrow="Quarterly Review" fighters={pickerRoster} value={selectedFighter} onChange={setFighterId} disabled={Boolean(record.active)} />
+          {bench.length > 0 && <small className="qr-bench">Backed by {bench.map(shortName).join(" and ")}</small>}
         </div>
         <p className="qr-rules">Coach every {COACHING.every} rounds · score = damage</p>
         {record.active && <p className="qr-rules qr-checkpoint" role="status">{record.active.handoff ? "Saved on the mat. Finish this review by hand." : `Review paused. ${record.active.plans.length} coaching ${record.active.plans.length === 1 ? "call" : "calls"} saved.`} Resuming uses no extra attempt.</p>}
@@ -187,7 +179,6 @@ export function QuarterlyReview() {
         <p>Coached reviews use the Timesheet and count {Math.round(economy.clearanceWeight("quarterly-review") * 100)}% of their paid Merit toward Clearance, whether you watch or skip. If you take over, the mat tracks the turns you play yourself.</p>
       </details>
     </div>
-    {pickerOpen && <FighterPicker roster={roster} selected={selectedFighter} onPick={(id) => { setFighterId(id); setPickerOpen(false); }} onClose={() => setPickerOpen(false)} />}
     {equipmentOpen && equipment && <Suspense fallback={<p role="status">Opening equipment details…</p>}><PackCardDossier
       target={{ key: `${economy.packs.secondPrinting.keyPrefix}${equipment.catalogId}`, printing: "second-printing", catalogId: equipment.catalogId, foil: false }}
       from="Regional Manager equipment" note="" positionLabel="" still onClose={closeEquipment} /></Suspense>}
@@ -209,8 +200,7 @@ function useReviewAttempt(week: string, selectedFighter: string | undefined, own
 
   const handoffEvent = (id: string) => ({ kind: "weekly", id: week, attemptId: id, from: "#today/review", context: { title: REVIEW.title, facts: [] } });
   const openMat = (saved: SavedSession, id: string, allowReplace = false) => {
-    const [fighterId, opponentId = fighterId] = saved.setup.fighters; // a V3 raid names only your lead
-    openActivityBout({ mode: "quick-duel", fighterId, opponentId, seed: saved.setup.seed, table: saved.setup.table as TableOptions, difficulty: saved.setup.difficulty ?? REVIEW.difficulty, event: handoffEvent(id), restore: saved, auto: NEEDS_THE_PLAYER }, { replaceConfirmed: allowReplace });
+    openActivityBout({ ...handoffFighters(saved.setup), seed: saved.setup.seed, table: saved.setup.table as TableOptions, difficulty: saved.setup.difficulty ?? REVIEW.difficulty, event: handoffEvent(id), restore: saved, auto: NEEDS_THE_PLAYER }, { replaceConfirmed: allowReplace });
   };
   const start = () => {
     setIssue("");
