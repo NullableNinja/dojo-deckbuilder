@@ -1,6 +1,7 @@
 import { SecondPrintingGame } from "./game.mjs";
 import { bossReadiness, plannedFightReasons, SecondPrintingBossGame } from "./bosses/boss-game.mjs";
 import { SecondPrintingBossV2Game } from "./bosses/boss-v2-game.mjs";
+import { BOSS_RULES_REVISION as BOSS_RULES_REVISION_V2 } from "./bosses/boss-v2-content.mjs";
 import { BOSS_RULES_REVISION_V3, SecondPrintingBossV3Game } from "./bosses/boss-v3-game.mjs";
 import { SECOND_PRINTING_ENGINE_MODES } from "./table-modes.mjs";
 
@@ -30,11 +31,30 @@ function secondPrintingEngine(mode) {
  * dojo-drama (revision 2 or 3 when the config is stamped `bossRevision: 2` or `3`), the plain Second Printing game otherwise. `data` comes from createSecondPrintingData.
  */
 export function createSecondPrintingModeGame(data, config = {}) {
-  const { Game } = secondPrintingEngine(config.mode ?? "quick-duel");
-  // A Boss fight stamped with a Boss rules revision plays that revision (docs/boss-encounter-v2.md); unstamped, the original.
+  const mode = config.mode ?? "quick-duel";
+  const { Game } = secondPrintingEngine(mode);
+  checkBossRules(mode, Game === SecondPrintingBossGame, config);
+  // A Boss fight stamped with a Boss rules revision plays that revision (docs/boss-encounter-v2.md); unstamped or 1, the original.
   if (Game === SecondPrintingBossGame && config.bossRevision === BOSS_RULES_REVISION_V3) return new SecondPrintingBossV3Game(data, config);
-  if (Game === SecondPrintingBossGame && config.bossRevision !== undefined) return new SecondPrintingBossV2Game(data, config);
+  if (Game === SecondPrintingBossGame && config.bossRevision === BOSS_RULES_REVISION_V2) return new SecondPrintingBossV2Game(data, config);
   return new Game(data, config);
+}
+
+/** The Boss rules revisions a Boss fight can be stamped with (none and 1 both play the original rules). */
+const BOSS_REVISIONS = Object.freeze([undefined, 1, BOSS_RULES_REVISION_V2, BOSS_RULES_REVISION_V3]);
+
+/**
+ * Refuse Boss rules the setup can't play, instead of quietly dealing another game: Boss rules on a mode with no Boss
+ * seat (a relaunch that lost its mode would otherwise play a plain duel under a Boss event), or a revision this engine
+ * doesn't know.
+ */
+function checkBossRules(mode, hasBossSeat, config) {
+  if (!hasBossSeat && (config.bossRevision !== undefined || config.bossEncounters !== undefined)) {
+    throw new Error(`Boss rules (bossRevision or bossEncounters) need a mode with a Boss seat; ${mode} has none`);
+  }
+  if (!BOSS_REVISIONS.includes(config.bossRevision)) {
+    throw new Error(`Boss rules revision ${JSON.stringify(config.bossRevision)} is not one this engine plays (1, ${BOSS_RULES_REVISION_V2} or ${BOSS_RULES_REVISION_V3})`);
+  }
 }
 
 /**

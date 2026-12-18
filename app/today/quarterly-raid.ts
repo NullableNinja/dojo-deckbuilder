@@ -35,10 +35,8 @@ export function weeklySetup(week: string, lead: string, owned: string[], edition
   };
 }
 
-/** The launch fields that reopen a saved attempt on the mat (Take over): a raid as a Boss fight with its team; a Quick
- * Duel against its Manager. The saved setup decides the bout; these name it for the mat and its guard. */
-export function handoffFighters(setup: Pick<SessionSetup, "mode" | "fighters" | "rosters">) {
-  const [fighterId, opponentId = fighterId] = setup.fighters;
-  const team = setup.rosters?.[0];
-  return { mode: setup.mode ?? "quick-duel", fighterId, opponentId, ...(team ? { team } : {}) };
-}
+/**
+ * Whether an attempt deals the V3 raid: a saved attempt by the revision it was dealt, so turning the switch on or off
+ * never changes the rules of an attempt in progress; a new attempt by the switch.
+ */
+export const attemptLive = (active: { bossRevision?: number } | undefined, live = V3_LIVE) => (active ? active.bossRevision === 3 : live);

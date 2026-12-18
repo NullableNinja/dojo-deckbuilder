@@ -84,6 +84,8 @@ export type CoachedAttemptSave = {
   edition: Edition;
   /** A Bosses V3 raid's team of three (app/today/quarterly-raid.ts), kept so a resumed attempt deals the same bout. */
   team?: string[];
+  /** The Boss rules revision the attempt was dealt (3: the V3 raid; none: today's Quick Duel), so a resume deals the same. */
+  bossRevision?: 3;
   plans: string[];
   beat: number;
   handoff?: SavedSession;
@@ -117,9 +119,10 @@ function readCoachedAttempt(raw: unknown): CoachedAttemptSave | undefined {
   const { id, fighterId, edition, beat, plans } = value;
   if (typeof beat !== "number" || !Number.isSafeInteger(beat) || beat < -1 || !Array.isArray(plans) || plans.length > config.coaching.calls || !plans.every((plan) => planIds.has(plan))) return;
   const team = Array.isArray(value.team) && value.team.length === 3 && value.team.every((member) => typeof member === "string") ? { team: value.team as string[] } : {};
+  const revision = value.bossRevision === 3 ? { bossRevision: 3 as const } : {};
   const handoff = asObject(value.handoff);
-  if (handoff?.setup && Array.isArray(handoff.decisions)) return { id, fighterId, edition, ...team, beat, plans, handoff: handoff as SavedSession };
-  return { id, fighterId, edition, ...team, beat, plans };
+  if (handoff?.setup && Array.isArray(handoff.decisions)) return { id, fighterId, edition, ...team, ...revision, beat, plans, handoff: handoff as SavedSession };
+  return { id, fighterId, edition, ...team, ...revision, beat, plans };
 }
 const blank = (week: string): ReviewRecord => ({ week, best: 0, bestFighter: null, attempts: {}, lastWeek: null });
 const reviewRecord = defineRecord<Partial<ReviewRecord>>({
@@ -163,7 +166,7 @@ export const attemptsLeft = (record: ReviewRecord, today = dayKey()) => Math.max
  * when the spend could not be stored (storage full or blocked): an attempt that is not on record never starts, so a
  * refused write can never make attempts unlimited. `unsavedSpend` tells the two apart.
  */
-function storeAttempt(week: string, today: string, coach?: Pick<CoachedAttemptSave, "fighterId" | "edition" | "team">) {
+function storeAttempt(week: string, today: string, coach?: Pick<CoachedAttemptSave, "fighterId" | "edition" | "team" | "bossRevision">) {
   const record = readReview(week);
   if ((record.lastWeek?.week ?? "") > week || record.active || attemptsLeft(record, today) < 1) return null;
   const number = (record.attempts[today] ?? 0) + 1;
@@ -176,9 +179,9 @@ export function spendAttempt(week = weekKey(), today = dayKey()) {
   return storeAttempt(week, today);
 }
 
-/** Count the attempt and store how to replay it in the same write. */
-export function startCoachedAttempt(week: string, fighterId: string, edition: Edition, today = dayKey(), team?: string[]) {
-  return storeAttempt(week, today, { fighterId, edition, ...(team ? { team } : {}) })?.active ?? null;
+/** Count the attempt and store how to replay it in the same write, with the Boss rules revision it was dealt. */
+export function startCoachedAttempt(week: string, fighterId: string, edition: Edition, today = dayKey(), team?: string[], bossRevision?: 3) {
+  return storeAttempt(week, today, { fighterId, edition, ...(team ? { team } : {}), ...(bossRevision ? { bossRevision } : {}) })?.active ?? null;
 }
 
 /** Keep later checkpoint beats and refuse to overwrite a different plan or a handoff from another tab. */
