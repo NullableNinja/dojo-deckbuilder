@@ -32,6 +32,8 @@ import { sagaCuesFor, sagaHaptic, stampsSpace, type CueTiming } from "./story-fo
 import { playFoleyCues } from "../ui/paper-foley";
 import "./story.css";
 import { softFailure } from "../platform/soft-failure.ts";
+import { keepStoredAside } from "../platform/unreadable-saves.ts";
+import { SAGA_KEY } from "../../engine/story/saga.mjs";
 import { chapterLabel } from "./story-chapter-label";
 
 const SagaStage = lazyWithRetry(() => import("./story-stage"));
@@ -110,7 +112,12 @@ function useBoardClipping(active: boolean) {
 export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedActions = [], carry, still, onChange, canFileBout, sceneCheckpoint, onSceneCheckpoint, onBout, onExit, onNext, nextLabel, granted = null, shardFiled = null, receiptExtra, stamp = null, boutOnMat = false, onResumeBout }: SagaPlayProps) {
   const start = useMemo(() => createChapterRun(env, { arcId, chapterId, seed, carry }), [env, arcId, chapterId, seed]); // eslint-disable-line react-hooks/exhaustive-deps
   const [run, setRun] = useState<{ state: RunState; actions: RunAction[] }>(() => {
-    try { return { state: replay(env, start, savedActions), actions: [...savedActions] }; } catch (error) { softFailure("saga-chapter-start", error); return { state: start, actions: [] }; }
+    try { return { state: replay(env, start, savedActions), actions: [...savedActions] }; } catch (error) {
+      // The chapter's log no longer replays: it starts over, and the Saga holding the old log is kept aside first (the player is told).
+      softFailure("saga-chapter-start", error);
+      keepStoredAside(SAGA_KEY, "Story Mode run");
+      return { state: start, actions: [] };
+    }
   });
   const [prefs, setPrefs] = useState<SagaPrefs>(readSagaPrefs);
   const { anim, animate, after } = useBoardAnimation(still, prefs.fast);
