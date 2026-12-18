@@ -34,10 +34,11 @@ export function tapStats(taps) {
   return { taps: taps.length, p50: round(quantile(taps, 0.5)), p95: round(quantile(taps, 0.95)), max: round(Math.max(0, ...taps)) };
 }
 
-/** The numbers the CI perf check guards (the phone profile): the bout's p95 frame time and the tap's p50. */
+/** The numbers the CI perf check guards (the phone profile): the bout's p95 frame time, and the tap's p50 to the next frame and to the paint that answers it. */
 export const GUARDED = [
   { key: "p95 frame", read: (run) => run?.frames?.p95 },
   { key: "tap p50", read: (run) => run?.input?.p50 },
+  { key: "tap response p50", read: (run) => run?.input?.response?.p50 },
 ];
 
 /**
