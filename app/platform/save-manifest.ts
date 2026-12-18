@@ -99,7 +99,7 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   ...local("setting", ["paper-fu-user-profile-v1"], { player: true }),
   // Second Printing Combo offers: a Breakthrough waits as a quiet chip or opens its draft sheet at once.
   ...local("setting", ["combo-offers-open-v1"]),
-  // Reminders (app/today/use-app-reminders.ts): the opt-in, and the day this device last showed one.
+  // Reminders (app/today/app-reminders.ts): the opt-in, and the day this device last showed one.
   ...local("setting", ["reminders-v1"]),
   ...local("device", ["reminder-last-day-v1"]),
   // First-visit cards and briefings already read (app/ui/first-visit.ts): Story and Ladder hero cards, the Floor 1 briefing.

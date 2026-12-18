@@ -34,13 +34,14 @@
 @layer responsive {
   .home-folder-tabs .page-tabs { margin-bottom: 0; border-bottom-color: var(--pf-manila-deep); }
   .home-folder-tabs .page-tabpanel { gap: 8px; padding: 6px; background: var(--pf-manila); border: 1px solid var(--pf-manila-deep); border-top: 0; border-radius: 0 0 var(--pf-radius-small) var(--pf-radius-small); }
+  /* The Bulletin pager label sits straight on manila: manila ink, not the page ink (light ink on dark-theme manila was 2.8:1). */
+  .home-folder-tabs .bulletin-steps :is(span, strong) { color: var(--pf-manila-ink); }
 
   /* A new agent's Orientation Day band, tightened on phones so the folder still starts on the second screen. */
   @media (max-width: 600px) {
     .orientation-band { gap: 10px; width: calc(100% - 28px); margin-block: 12px 0; padding: 12px 14px; border-left-width: 6px; }
     .orientation-band h2 { margin: 2px 0 4px; font-size: 22px; }
     .orientation-band p { font-size: 14px; line-height: 1.4; }
-    .orientation-band-actions { gap: 8px; }
   }
 }
 

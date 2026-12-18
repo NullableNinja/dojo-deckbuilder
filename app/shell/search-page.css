@@ -32,8 +32,7 @@
     .search-page-input > div { min-height: 50px; padding-inline: 10px; }
     .search-page-input input { min-height: 44px; }
     .search-page .search-page-summary { gap: 6px; margin-bottom: 8px; padding: 8px 10px; }
-    .search-page .search-dashboard-filters { gap: 6px; }
-    .search-page .search-dashboard-filters > button { flex: 1 1 100px; min-height: 44px; gap: 6px; padding: 4px 6px; }
+    .search-page .search-dashboard-filters > button { min-height: 44px; gap: 6px; padding: 4px 6px; }
     .search-page .search-dashboard-filters > button > span { flex: 0 0 24px; height: 24px; }
     .search-page .search-result-group { margin-top: 10px; }
     .search-page .search-result-list { gap: 8px; margin-top: 8px; }
@@ -41,5 +40,26 @@
     .search-page .search-results-heading h2 { font-size: 24px; }
     .search-page .search-result-card { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto; align-items: center; min-height: 64px; padding: 10px 12px; }
     .search-result-card .search-result-kind { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+}
+
+/* The filter chips, in one place (they used to have three competing flex rules across globals.css, mobile-pages.css and
+   this file, so the stylesheet that loaded last decided, and on phones the chips squeezed until their labels broke).
+   Wide: one row of equal chips under the heading, across the whole summary, so four never split 3 + 1. Phone: a
+   2-column grid of equal chips; an odd last chip takes the whole row. */
+@layer responsive {
+  .search-page .search-page-summary { grid-template-areas: "total heading" "total filters"; }
+  .search-page .search-dashboard-filters { display: flex; flex-wrap: wrap; gap: 10px; }
+  .search-page .search-dashboard-filters > button { flex: 1 1 0; min-width: fit-content; }
+  @media (max-width: 1100px) { .search-page .search-page-summary { grid-template-areas: "total heading" "filters filters"; } }
+  @media (max-width: 760px) { .search-page .search-page-summary { grid-template-areas: "total" "heading" "filters"; } }
+  @media (max-width: 600px) {
+    .search-page .search-dashboard-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .search-page .search-dashboard-filters > button { min-width: 0; }
+    .search-page .search-dashboard-filters > button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    /* Narrowest phones: the decorative type disc gives its 30px to the label, so "Field Manual" stays on one line. */
+    @media (max-width: 340px) { .search-page .search-dashboard-filters > button > span { display: none; } }
+    /* "Show all" closes its list across the full width, so its count never pushes the label onto a second line. */
+    .search-page .search-group-more { width: 100%; }
   }
 }

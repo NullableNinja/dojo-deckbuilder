@@ -256,7 +256,7 @@ test("mobile audit batch 11: the tour holds the page between steps, the FFA ring
 test("mobile audit batch 12: coach call fits, Boss named, slimmer landscape bars, one clear button, Top steps aside", () => {
   assert.match(read("app/today/quarterly-review.css"), /\.bout-reel:has\(\.qr-call\) \.reel-standee img \{ height: clamp\(80px, 13vh, 120px\); \}/, "the three plans fit a short phone (ladder-5)");
   assert.match(read("app/today/quarterly-review.css"), /@media \(max-height: 500px\) and \(orientation: landscape\) \{\n  \.qr-call-plans \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \}/, "sideways, the plans sit side by side");
-  assert.match(phoneMatSource(), /const seatLabel = seat\.isBoss \? bossTitle\(game\) : side === "player"/, "the Boss keeps its stage line, with a separate identity for each other seat");
+  assert.match(phoneMatSource(), /const seatLabel = seat\.isBoss \? bossTitle\(game\) : phoneSeatLabel\(\{ side, name, title, kicker \}\)/, "the Boss keeps its stage line, with a separate identity for each other seat (app/mat/seat-label.ts)");
   assert.match(read("app/play/play-stepper.css"), /body \.play-ready \{ padding-block: 4px; gap: 10px; \}/, "a slim ready bar sideways (mat-6)");
   assert.match(read("app/ui/globals.css"), /\.search-box input\[type="search"\]::-webkit-search-cancel-button \{ -webkit-appearance: none; appearance: none; \}/, "one clear button (reference-10)");
   assert.match(read("app/ui/globals.css"), /:root\[data-app-route="jobs"\] \.back-to-top \{ display: none; \}/, "Top stays off the Job Board's buttons (ladder-7)");
@@ -266,7 +266,7 @@ test("mobile audit batch 12: coach call fits, Boss named, slimmer landscape bars
 });
 
 test("mobile audit batch 13: polish (labels, brass, hover, sheets, tour ring, bulletin, inspector preload)", () => {
-  assert.match(read("app/ui/globals.css"), /--pf-brass-text: #7a5610;/, "light brass text clears 4.5:1 on the dimmest paper (collection-13)");
+  assert.match(read("app/ui/globals.css"), /--pf-brass-text: #76530f;/, "light brass text clears 4.5:1 on the dimmest paper (collection-13) and the mat board recess (a11y A11Y-6)");
   assert.match(read("app/shell/settings-record.css"), /\.settings-row span \{[^}]*-webkit-line-clamp: 2;/, "row subtitles wrap to two lines (shell-8)");
   assert.match(read("app/cards/printing-page.css"), /@media \(hover: hover\) \{ \.sp-tile:hover/, "no sticky hover lift on touch (collection-14)");
   assert.match(read("app/forge/forge-pose-sheet.tsx"), /if \(at > 0\) cell\?\.scrollIntoView\(\{ block: "nearest" \}\);/, "the pose sheet opens with its close button in view (collection-16)");
@@ -369,7 +369,7 @@ test("UX-17: the phone mat's strip gives the name its own row, HP one value, and
   assert.match(nameRow[1], /<b>\{title\}<\/b>/);
   assert.match(nameRow[1], /<button[^>]*className="pm-stat-glossary-trigger"[^>]*aria-haspopup="dialog"/);
   const shell = read("app/shell/companion-app.tsx");
-  assert.match(shell, /\(match && Boolean\(toast\.cosmetic\)\)/);
+  assert.match(read("app/shell/shell-busy.ts"), /Boolean\(toast\.cosmetic\) && \(!now\.home \|\| now\.match \|\| now\.cosmeticHeld\)/);
   assert.match(shell, /pushToast\(\{ kind: "note", cosmetic: true, eyebrow: "Card faces", title: "New card faces"/);
 });
 

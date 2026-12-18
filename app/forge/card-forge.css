@@ -76,6 +76,7 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
 .forge-tape { position: absolute; top: -11px; left: 50%; translate: -50% 0; rotate: -1.5deg; }
 .forge-step-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0; padding: 0; list-style: none; }
 .forge-step-chips li { display: inline-flex; align-items: center; gap: 8px; padding: 4px 14px 4px 4px; background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-radius: 999px; font-weight: 700; }
+.forge-step-chips:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 .forge-step-chips b { display: grid; place-items: center; width: 30px; height: 30px; color: var(--pf-on-blue); background: var(--pf-blue); border-radius: 50%; font: 800 14px/1 var(--pf-mono); }
 .forge-start-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .forge-start-actions .button { flex: 1 1 200px; min-height: 52px; font: 400 21px/1.1 var(--pf-display); letter-spacing: .02em; text-transform: uppercase; }

@@ -104,7 +104,9 @@
 @media (prefers-reduced-motion: reduce) { .friend-postcard-stamp { transform: none; } }
 
 /* Phones: the three ways to play a friend are tabs (app/play/friends-page.tsx FriendWays), one panel at a time. */
-.friend-ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 0 0 12px; padding: 4px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface); }
+/* Three tabs on one row: each column is as wide as its label and the spare width is shared, so a short label never
+   forces a long one onto two lines. */
+.friend-ways { display: grid; grid-template-columns: repeat(3, auto); gap: 4px; margin: 0 0 12px; padding: 4px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface); }
 .friend-ways button { min-height: 44px; padding: 4px 6px; border: 0; border-radius: var(--pf-radius-small); color: var(--pf-ink-soft); background: transparent; font: 800 13px/1.15 var(--pf-sans); cursor: pointer; }
 .friend-ways button[aria-selected="true"] { color: var(--pf-canvas); background: var(--pf-ink); }
 .friend-ways button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }

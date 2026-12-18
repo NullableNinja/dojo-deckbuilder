@@ -1,0 +1,49 @@
+// The shared screenshot harness (scripts/probes/shots.mjs): the definition of done's six sizes, and how it reads its
+// options and names its files. The browser part is run by hand (npm run shots); these pin what lanes rely on.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { SIZES, parseArgs, routeOf } from "../../scripts/probes/shots.mjs";
+
+test("the harness shoots the definition of done's six sizes", () => {
+  assert.deepEqual(SIZES.map(({ width, height }) => `${width}x${height}`), ["360x800", "390x844", "412x915", "844x390", "820x1180", "1440x900"]);
+  assert.ok(SIZES.find((size) => size.name === "phone-landscape").width > SIZES.find((size) => size.name === "phone-landscape").height, "the landscape phone is wider than tall");
+});
+
+test("by default every size, both themes, a veteran save, at scale 2", () => {
+  const opts = parseArgs(["--routes", "home,#cards"]);
+  assert.deepEqual(opts.routes, ["home", "#cards"]);
+  assert.equal(opts.sizes.length, 6);
+  assert.deepEqual(opts.themes, ["light", "dark"]);
+  assert.deepEqual(opts.saves, ["veteran"]);
+  assert.equal(opts.scale, 2);
+});
+
+test("sizes, themes and saves narrow or widen by name", () => {
+  const opts = parseArgs(["--routes", "play", "--sizes", "phone-390,desktop", "--themes", "dark", "--save", "both", "--scale", "1"]);
+  assert.deepEqual(opts.sizes.map((size) => size.name), ["phone-390", "desktop"]);
+  assert.deepEqual(opts.themes, ["dark"]);
+  assert.deepEqual(opts.saves, ["veteran", "new"]);
+  assert.equal(opts.scale, 1);
+});
+
+test("a missing route list, an unknown size, theme, save or option is refused", () => {
+  assert.throws(() => parseArgs([]), /at least one route/);
+  assert.throws(() => parseArgs(["--routes", "home", "--sizes", "phone-375"]), /Unknown size: phone-375/);
+  assert.throws(() => parseArgs(["--routes", "home", "--themes", "sepia"]), /Unknown theme: sepia/);
+  assert.throws(() => parseArgs(["--routes", "home", "--save", "legacy"]), /Unknown save: legacy/);
+  assert.throws(() => parseArgs(["--routes", "home", "--colour"]), /Unknown option --colour/);
+  assert.throws(() => parseArgs(["--routes"]), /--routes needs a value/);
+});
+
+test("a route given as a key or a hash becomes the same hash and a file-safe name", () => {
+  assert.deepEqual(routeOf("cards"), { hash: "#cards", name: "cards" });
+  assert.deepEqual(routeOf("#cards"), { hash: "#cards", name: "cards" });
+  assert.deepEqual(routeOf("#today/daily"), { hash: "#today/daily", name: "today-daily" });
+});
+
+test("the harness files the reprint note as read under the app's own record", async () => {
+  const { REPRINT_NOTE_READ } = await import("../../scripts/probes/shots.mjs");
+  const { reprintsSeenRecord } = await import("../../app/cards/reprinted-cards-gate.ts");
+  assert.equal(REPRINT_NOTE_READ.key, reprintsSeenRecord.key);
+  assert.deepEqual(reprintsSeenRecord.fromText(REPRINT_NOTE_READ.value), { seen: true });
+});

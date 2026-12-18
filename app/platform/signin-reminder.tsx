@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { cloudEnabled, framedPage } from "./cloud-config";
 import { signedInHere, useCloudStatus } from "./cloud-runtime";
 import { prefersReducedMotion, type ToastInput } from "../ui/paper-toast-context";
-import { saveStorage, visitStorage } from "./save-store.ts";
+import { saveStorage, tryRemove, tryWrite, visitStorage } from "./save-store.ts";
 import { domModalOpen, shellHolds } from "../shell/shell-busy";
 import { ShellIcon } from "../shell/shell-icons";
 import {
@@ -15,11 +15,11 @@ import {
 } from "./signin-reminder";
 
 const readRecord = (): ReminderRecord | null => { try { return parseReminderRecord(saveStorage.getItem(REMINDER_KEY)); } catch { /* storage blocked or the record unreadable: use the fallback */ return null; } };
-const writeRecord = (record: ReminderRecord) => { try { saveStorage.setItem(REMINDER_KEY, JSON.stringify(record)); } catch { /* storage blocked: once per visit still holds */ } };
-const clearRecord = () => { try { saveStorage.removeItem(REMINDER_KEY); } catch { /* storage blocked */ } };
+const writeRecord = (record: ReminderRecord) => { tryWrite(saveStorage, REMINDER_KEY, JSON.stringify(record)); }; // storage blocked: once per visit still holds
+const clearRecord = () => { tryRemove(saveStorage, REMINDER_KEY); };
 let shownInMemory = false;
 const shownThisVisit = () => { if (shownInMemory) return true; try { return visitStorage.getItem(REMINDER_VISIT_KEY) === "1"; } catch { /* storage blocked or the record unreadable: use the fallback */ return false; } };
-const markShown = () => { shownInMemory = true; try { visitStorage.setItem(REMINDER_VISIT_KEY, "1"); } catch { /* storage blocked: kept in memory */ } };
+const markShown = () => { shownInMemory = true; tryWrite(visitStorage, REMINDER_VISIT_KEY, "1"); }; // storage blocked: kept in memory
 
 /** Sign in from the memo, then the ID card closed unfinished: that counts as Not now, with no extra toast. */
 export function snoozeAfterSignInClosed() {

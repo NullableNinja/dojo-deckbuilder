@@ -782,5 +782,9 @@ details.saga-ledger-act { border-bottom: 2px solid var(--pf-line-strong); paddin
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-dock .saga-autopilot-cue { font-size: 11px; line-height: 1.2; }
   /* As on a short upright phone: the dice hint (the same every roll) gives its line to the Roll button. */
   .saga-dice > .saga-dice-hint:first-child { display: none; }
+  /* Owner (Dec 13): while Autopilot is moving the run, the dice tray steps out of the side column, so it never scrolls
+     there; the Autopilot's own line says on screen that it is rolling. The tray is back the moment Autopilot waits. */
+  .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-dock:has(> .saga-autopilot.is-running) > .saga-dice { display: none; }
+  .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-dock:has(> .saga-autopilot.is-running) .saga-autopilot-note { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
   .saga-stopbar { inset: var(--pf-mobile-header-space, 0px) max(260px, 42%) auto 0; width: auto; translate: none; border-width: 0 3px 3px 0; border-style: solid; border-color: var(--pf-action); border-radius: 0; box-shadow: none; }
 }
