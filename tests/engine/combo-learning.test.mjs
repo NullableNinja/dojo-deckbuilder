@@ -313,7 +313,8 @@ test("The mat reads Combo learning from the engine: Momentum meter, known Combos
   assert.equal(choiceTitle(game.pendingChoice), "Promotion: learn a Combo");
   assert.equal(findInstance(game, game.pendingChoice.options[0].cardId)?.subtype, "Learned Combo", "an offer shows as its card");
   // One sheet: the offers, the known Combos to forget (full), and the option each pick answers.
-  const { draftSheet, standingOfferSheet, fightLog } = await import("../../app/mat/mat-view.ts");
+  const { draftSheet, standingOfferSheet } = await import("../../app/mat/mat-view.ts");
+  const { fightLog } = await import("../../app/mat/fight-log.ts");
   game.resolveChoice({ optionId: game.pendingChoice.options[0].id });
   game.slotLearnedCombo(me.id, data.byId.get(LOW_HANGING_FRUIT));
   game.offerComboDraft(me, game.comboSupplyFor(me).slice(0, 3), "promotion");

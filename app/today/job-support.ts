@@ -1,3 +1,5 @@
+// The Job Board's live postings and the help a hard contract earns: today's board with the in-tray days' leftovers,
+// the daily reroll, losses recovered from the old log, and the team backup after repeated losses.
 import { careerStore } from "../career/career.ts";
 import { FIGHTER_CARDS } from "../cards/card-index.ts";
 import { readCollection } from "../collection/collection.ts";
@@ -29,6 +31,7 @@ export function postings(today: string, progress: JobProgress, worldFlags: Set<s
   for (let back = 1; back <= IN_TRAY_DAYS; back += 1) {
     const day = shiftDay(today, -back);
     const done = completedOnDay(progress, day);
+    // Days before the rotation's epoch all post day 0's board (job-rotation.ts baseBoard), so a contract can repeat.
     for (const contract of dayBoard(day, rerolls)) if (!done.has(contract.id) && !shown.has(contract.id)) { shown.add(contract.id); posted.push(openPosting(progress, day, contract)); }
   }
   return posted;
@@ -45,6 +48,7 @@ export function canReroll(today: string, progress: JobProgress, contractId: stri
 export function rerollToday(contractId: string, today = boardDay()) {
   const before = readJobs();
   if (!canReroll(today, before, contractId)) return before;
+  // A reroll older than the in-tray window no longer changes any posting, so it is pruned from the save.
   return writeJobProgress(rerollContract(before, today, contractId, shiftDay(today, -IN_TRAY_DAYS)));
 }
 
@@ -54,6 +58,7 @@ export function openJobBoard() {
   const progress = readJobs();
   const losses = { ...progress.losses };
   const remembered = new Map<string, string>();
+  // Only two-part IDs (day/contract) predate the loss log; current `day/contract/bout` bouts record their own loss.
   for (const bout of readFinishedBouts()) {
     if (bout.kind !== "contract" || bout.winner === null || bout.winner === bout.human || bout.id.split("/").length !== 2) continue;
     const parsed = parseContractEvent(bout.id);
@@ -73,6 +78,7 @@ export function openJobBoard() {
 /** A team completes the posting immediately, earning its ordinary fee and progress without a bout to score. */
 export function settleTeamBackup(day: string, contractId: string, fighters: string[]): Settled | null {
   const posting = postings(boardDay(), readJobs(), currentWorldFlags()).find((entry) => entry.day === day && entry.contract.id === contractId);
+  // content/job-board.json retrySupport: two finished losses unlock a team of three.
   if (!posting || posting.done || (posting.losses ?? 0) < BACKUP_LOSSES) return null;
   if (fighters.length !== BACKUP_TEAM_SIZE || new Set(fighters).size !== BACKUP_TEAM_SIZE) return null;
   const { owns } = readCollection("career", careerStore.get());
