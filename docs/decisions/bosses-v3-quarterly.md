@@ -84,7 +84,7 @@ and fails above ±10%, so a retune that moves the damage fails CI until the tabl
   on the opening plan per (week, lead), the same for both revisions, so the comparison holds. The absolute figures are
   a lower bound.
 
-### Boss Blitz, per attempt: outside ±10%, proposal only
+### Boss Blitz, per attempt: outside ±10% today, fix decided, built after the retune
 
 | Per attempt | Today (V2) | V3 | Change |
 |---|---|---|---|
@@ -99,21 +99,30 @@ Where V3 attempts end ("Your ladder", out of 20): rival loss 5, mini-Boss loss 9
 out of 80: rival loss 1, mini-Boss loss 31, final-Boss loss 12, win 36.
 
 **Plain English:** today Auto clears every Boss Blitz attempt, so each pays the full final-Boss win. V3's Bosses beat
-the player most of the time, so an attempt pays about half on a ladder and two thirds on a Case. Per-bout rates are
-unchanged; only the wins became rare. This is outside ±10%, so it goes to the owner as a choice, not a change:
+the player more often, so an attempt pays about half on a ladder and two thirds on a Case. Per-bout rates are
+unchanged; only the wins became rare.
 
-- **A. Leave it.** V3 is the harder mode, and Boss Blitz pays less while the player is still learning the memos. Other
-  modes then pay more by the hour. Hand play may also win more often than Auto, which the sim doesn't measure.
-- **B. Credit the Bosses beaten (recommended).** A loss pays the win Merit of the last Boss beaten. A loss to the
-  mini-Boss pays the rival's win (200), and a loss to the final Boss pays the mini-Boss's win (250). On top, V3's Boss
-  Blitz effort bonus rises from ×2 to ×2.5. Measured on the same attempts: "Your ladder" about 247 (−18%), a Case
-  about 314 (+5%). It rewards progress through the ladder without paying a loss like a win. It needs a generic
-  stage-credit rule in `earnRules.modes` (no ID branch) and the receipt to carry the stages cleared.
-- **C. Raise only V3's effort bonus,** ×2 to ×3.5: "Your ladder" about 256 (−15%), a Case about 337 (+12%). Simplest,
-  but it widens the gap between ladders and Cases.
+**Lead decision (Dec 18): restore neutrality, sized after the retune.** Restoring ±10% is inside the rule already set,
+so it is the lead's call, not an owner question. Only a deliberate change of pay would go to the owner.
+- **The shape: credit the Bosses beaten, plus an effort multiplier.** A loss pays the win Merit of the last Boss
+  beaten: a loss to the mini-Boss pays the rival's win, and a loss to the final Boss pays the mini-Boss's win. On top,
+  V3's Boss Blitz effort bonus gets its own multiplier. It rewards progress through the ladder when wins are rarer, it
+  never pays a loss like a win, and it's generic: a stage-credit rule in `earnRules.modes`, with the receipt carrying
+  the stages cleared and no Boss ID anywhere.
+- **The multiplier lives in content,** keyed by the same Boss revision as the Quarterly table. It isn't hard-coded.
+- **Not built yet.** The win rates above (ladder 25%, Cases 45%) predate the Bosses lane's P6 retune, which targets
+  ladder 35-45% and Cases 30-40% across at least four teams. A fix sized today would be sized against the wrong rates.
+  When P6 lands, `scripts/measure/bosses-v3-economy.mjs` is re-run on P6's teams and seeds, and the one multiplier
+  that puts both the ladder and the Cases inside ±10% is picked and built. If no single multiplier fits both, the lead
+  hears the numbers first.
 
-No option reaches ±10% for both the ladder and the Cases at once, because their win rates differ (25% and 45%). The
-Bosses lane's retune will move both, so these should be re-measured after it lands, before the owner picks.
+For scale, on today's pre-retune rates the credit with a ×2.5 effort bonus measures "Your ladder" about 247 (−18%) and
+a Case about 314 (+5%). Raising only the effort bonus (×3.5) measures about 256 (−15%) and 337 (+12%).
+
+| Boss Blitz, per attempt | Today (V2) | V3, no change | V3 with the decided shape |
+|---|---|---|---|
+| "Your ladder" | 300 | 146 (−51%) | measured after P6, within ±10% |
+| A Case | 300 | 193 (−36%) | measured after P6, within ±10% |
 
 Tests: `tests/today/quarterly-pays-as.test.mjs` checks that the weekly receipt files Quick Duel with no Boss stage
 (watched, taken over, and today's review) and that the milestone table is chosen by revision.
