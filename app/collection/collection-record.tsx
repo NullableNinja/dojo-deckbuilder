@@ -56,7 +56,7 @@ export function CollectionRecord({ summary, state, earnOpen, onEarnToggle: setEa
         <h2>Clearance Level {summary.level}</h2>
         <LevelMeter state={state} underHeading />
       </div>
-      <div className="collection-wallet" aria-label="Booster Tickets and Ticket Stubs">
+      <div className="collection-wallet" role="group" aria-label="Booster Tickets and Ticket Stubs">
         <div className="collection-ticket"><b>{summary.tickets}</b><span>Booster {summary.tickets === 1 ? "Ticket" : "Tickets"}</span></div>
         <span className="collection-stubs" role="img" aria-label={`${summary.stubs} of ${summary.stubRate} stubs`}>{Array.from({ length: summary.stubRate }, (_, index) => <i key={index} className={index < summary.stubs ? "is-held" : ""} />)}<small>{summary.stubs}/{summary.stubRate} stubs</small></span>
         {summary.tickets > 0
