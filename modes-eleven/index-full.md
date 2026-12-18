@@ -1,0 +1,28 @@
+# Screenshots
+
+24 shots: #fundamentals; veteran and new save; phone-360 360x800, phone-390 390x844, phone-412 412x915, phone-landscape 844x390, tablet 820x1180, desktop 1440x900; light and dark; scale 2.
+
+- [fundamentals-veteran-phone-360-light.png](fundamentals-veteran-phone-360-light.png)
+- [fundamentals-veteran-phone-360-dark.png](fundamentals-veteran-phone-360-dark.png)
+- [fundamentals-veteran-phone-390-light.png](fundamentals-veteran-phone-390-light.png)
+- [fundamentals-veteran-phone-390-dark.png](fundamentals-veteran-phone-390-dark.png)
+- [fundamentals-veteran-phone-412-light.png](fundamentals-veteran-phone-412-light.png)
+- [fundamentals-veteran-phone-412-dark.png](fundamentals-veteran-phone-412-dark.png)
+- [fundamentals-veteran-phone-landscape-light.png](fundamentals-veteran-phone-landscape-light.png)
+- [fundamentals-veteran-phone-landscape-dark.png](fundamentals-veteran-phone-landscape-dark.png)
+- [fundamentals-veteran-tablet-light.png](fundamentals-veteran-tablet-light.png)
+- [fundamentals-veteran-tablet-dark.png](fundamentals-veteran-tablet-dark.png)
+- [fundamentals-veteran-desktop-light.png](fundamentals-veteran-desktop-light.png)
+- [fundamentals-veteran-desktop-dark.png](fundamentals-veteran-desktop-dark.png)
+- [fundamentals-new-phone-360-light.png](fundamentals-new-phone-360-light.png)
+- [fundamentals-new-phone-360-dark.png](fundamentals-new-phone-360-dark.png)
+- [fundamentals-new-phone-390-light.png](fundamentals-new-phone-390-light.png)
+- [fundamentals-new-phone-390-dark.png](fundamentals-new-phone-390-dark.png)
+- [fundamentals-new-phone-412-light.png](fundamentals-new-phone-412-light.png)
+- [fundamentals-new-phone-412-dark.png](fundamentals-new-phone-412-dark.png)
+- [fundamentals-new-phone-landscape-light.png](fundamentals-new-phone-landscape-light.png)
+- [fundamentals-new-phone-landscape-dark.png](fundamentals-new-phone-landscape-dark.png)
+- [fundamentals-new-tablet-light.png](fundamentals-new-tablet-light.png)
+- [fundamentals-new-tablet-dark.png](fundamentals-new-tablet-dark.png)
+- [fundamentals-new-desktop-light.png](fundamentals-new-desktop-light.png)
+- [fundamentals-new-desktop-dark.png](fundamentals-new-desktop-dark.png)
