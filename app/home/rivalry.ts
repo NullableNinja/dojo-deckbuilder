@@ -25,7 +25,7 @@ type ScoringRule = { id: string; on: string; add: { perEvent?: number }; cap?: {
 const KO_RULE = (scoringJson.rules as ScoringRule[]).find((rule) => rule.id === KO_RULE_ID)!;
 export const DAILY_CAP = KO_RULE.cap?.perDay ?? 5;
 /**
- * What one K.O. from a match Auto played counts for (the rule's `autoWeight`; owner, Dec 13: half value). A match counts
+ * What one K.O. from a match Auto played counts for (the rule's `autoWeight`; half: owner, Dec 13, kept by the lead Dec 18). A match counts
  * as Auto's when its player played fewer than half of their turns by hand.
  */
 export const AUTO_WEIGHT = Math.min(1, Math.max(0, KO_RULE.autoWeight ?? 1));

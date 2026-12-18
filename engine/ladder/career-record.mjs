@@ -2,7 +2,7 @@
 // updated after each one, plus Department references. Pure; the save itself is app/ladder/ladder-run.ts.
 import config from "../../content/field-test.json" with { type: "json" };
 import { secondPrintingKit } from "./kit.mjs";
-import { floorReached } from "./walk.mjs";
+import { FLOORS, floorReached } from "./walk.mjs";
 const emptyBest = () => ({ floors: 0, wins: 0, runsWon: 0, byFighter: {} });
 const blankFighter = () => ({ runs: 0, bestFloor: 0, passed: 0, wins: 0, handFloor: 0 });
 /** Records from before auto-continue are grandfathered: every floor they reached counts as reached by hand. */
@@ -11,6 +11,12 @@ const grandfathered = (byFighter) => Object.fromEntries(Object.entries(byFighter
 export const handShare = (run) => run.bouts.length ? run.bouts.filter((bout) => !bout.auto).length / run.bouts.length : 0;
 /** The furthest floor this fighter has reached by hand: auto-continue climbs no higher (content/field-test.json autoContinue). */
 export const handFloorOf = (best, fighterId) => best.byFighter[fighterId]?.handFloor ?? 0;
+/**
+ * The furthest floor auto-continue may climb for this fighter: every floor while content/field-test.json
+ * autoContinue.newGroundGate is off (owner, Dec 17: "allow it everywhere, including Floor 1 for a new fighter"), else
+ * the floors reached by hand (handFloorOf).
+ */
+export const autoContinueFloor = (best, fighterId) => config.autoContinue.newGroundGate === false ? FLOORS.length : handFloorOf(best, fighterId);
 /**
  * The Ladder record as storage held it (`saved`, already parsed; null or anything else when there is none), read back
  * as a run and a career record. Pure; the app's save reads storage and calls it.
