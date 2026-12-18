@@ -409,7 +409,8 @@
 .saga-chapter-state.is-planned { color: var(--pf-muted); }
 .saga-chapter.is-picked { background: var(--pf-surface-raised); border: 2px solid var(--pf-action); box-shadow: 3px 4px 0 var(--pf-action-deep); }
 .saga-sheet-actions.is-docked { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 10px var(--saga-gutter) calc(10px + env(safe-area-inset-bottom)); background: var(--pf-ink-panel); border-top: 3px solid var(--pf-action); }
-.saga-sheet-actions.is-docked .saga-return { color: var(--saga-on-ink); }
+/* Every quiet button in a dock sits on the ink panel, so it takes the on-ink colour (the sheets' ink is for paper). */
+.saga-sheet-actions.is-docked :is(.saga-return, .saga-ghost) { color: var(--saga-on-ink); }
 @media (min-width: 600px) { .saga-sheet-actions.is-docked { left: 50%; right: auto; width: 560px; translate: -50% 0; } }
 @media (min-width: 1100px) { .saga-sheet-actions.is-docked { position: static; width: auto; translate: none; } }
 
@@ -566,6 +567,12 @@
 
 /* ---------- Arc complete (S14) and the hand-off ---------- */
 .saga-arc-complete { display: grid; gap: 16px; max-width: 460px; margin: 0 auto; }
+/* The arc complete's next step is docked like the result's (RT-P5): "Meet …" full width, Forge and the Saga side by
+   side, so the dock fits the room the result screen leaves for it. */
+@media (max-width: 1099px) {
+  .saga-arc-complete .saga-sheet-actions.is-docked { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .saga-arc-complete .saga-sheet-actions.is-docked .saga-primary { grid-column: 1 / -1; }
+}
 .saga-arc-complete-paper { position: relative; display: grid; gap: 10px; padding: 18px 16px; background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-top: 6px solid var(--pf-brass); border-radius: var(--pf-radius-small); box-shadow: var(--pf-stack-sheets); }
 .saga-arc-complete h1 { margin: 0; font: 400 28px/1.05 var(--pf-display); outline: none; }
 .saga-arc-hero { position: relative; display: grid; place-items: center; margin: 0; padding: 8px; background: radial-gradient(ellipse at 50% 75%, var(--pf-stage-glow), var(--pf-stage) 70%); border-radius: var(--pf-radius-small); }

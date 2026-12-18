@@ -21,3 +21,16 @@ test("a phone's board strip gives the case title the room: the loan stamp stays 
 test("a locked cover shows its whole arc name in up to three lines", () => {
   assert.match(read("app/story/story.css"), /\.saga-cover\.is-locked b \{[^}]*-webkit-line-clamp: 3; line-clamp: 3;/);
 });
+
+test("a docked bar's quiet buttons take the on-ink colour (the result's \"Back to the chapters\" was ink on ink in light)", () => {
+  const css = read("app/story/story.css");
+  assert.match(css, /\.saga-sheet-actions\.is-docked :is\(\.saga-return, \.saga-ghost\) \{ color: var\(--saga-on-ink\); \}/);
+  assert.match(css, /\.saga-sheet-actions \.saga-ghost \{ color: var\(--pf-ink\); \}/, "paper sheets keep ink buttons");
+});
+
+test("RT-P5: the arc complete's next step is docked too, \"Meet …\" full width over Forge and the Saga", () => {
+  assert.match(read("app/story/story-arc-complete.tsx"), /<div className="saga-sheet-actions is-docked">/);
+  const css = read("app/story/story.css");
+  assert.match(css, /\.saga-arc-complete \.saga-sheet-actions\.is-docked \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
+  assert.match(css, /\.saga-arc-complete \.saga-sheet-actions\.is-docked \.saga-primary \{ grid-column: 1 \/ -1; \}/);
+});
