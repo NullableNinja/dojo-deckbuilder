@@ -187,7 +187,7 @@ export function createSupabaseCloud(config: CloudConfig, deps: Deps = browserDep
     const current = await session();
     if (!current) return null;
     const kept = (why: string) => {
-      (deps.warn ?? console.warn)(`Paper-Fu: kept the saved sign-in details; the account could not be read fresh (${why}). Entitlements and the sign-in photo update on a later load.`);
+      (deps.warn ?? console.warn)(`Dojo Deckbuilder: kept the saved sign-in details; the account could not be read fresh (${why}). Entitlements and the sign-in photo update on a later load.`);
       return { ...current, entitlements: [], verified: false };
     };
     let response: Response;

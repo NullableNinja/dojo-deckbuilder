@@ -9,8 +9,10 @@
 // With reduced motion the poses and numbers still change beat by beat, but nothing lunges, shakes or floats.
 // A host can start it at 2×, close it on its own after the finish, and carry a ticker (auto-continue's Watch view on
 // the Corporate Ladder; the floating reel of task #98 can host the same ticker).
+// `host="inline"` plays the same reel in the page instead of a pop-up (a <section>, not a modal <dialog>): nothing is
+// made inert, Escape works only while focus is inside it, and the finish button takes focus only from inside the reel.
 import { closeModal, openModal } from "../ui/modal-dialog";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { cardMotionDisabled } from "../cards/card-motion";
 import { playFoley } from "../ui/paper-foley";
 import { BEAT_MS, blockedRun, type ReelBeat, type ReelStatus } from "./bout-reel";
@@ -37,8 +39,10 @@ const REEL_SPEEDS = [0, 1, 2, 4] as const;
 type ReelSpeed = (typeof REEL_SPEEDS)[number];
 const SPEED_WORDS: Record<ReelSpeed, string> = { 0: "Step", 1: "1×", 2: "2×", 4: "4×" };
 
-export function BoutReelDialog({ beats, fighters, start, place, cardName, onClose, between, stamp, eyebrow, opening, closing, calls, finishLabel = "See the report", fastStart = false, closeAfterMs, ticker, startStatus, speed: initialSpeed, onSpeed, onSkip, onDismiss, dismissLabel = "Close the replay", onTakeOver, resumedAt, initialBeat = -1, onBeat }: {
+export function BoutReelDialog({ beats, fighters, start, place, cardName, onClose, between, stamp, eyebrow, opening, closing, calls, finishLabel = "See the report", fastStart = false, closeAfterMs, ticker, startStatus, speed: initialSpeed, onSpeed, onSkip, onDismiss, dismissLabel = "Close the replay", onTakeOver, resumedAt, initialBeat = -1, onBeat, host = "modal" }: {
   beats: ReelBeat[]; fighters: [Fighter, Fighter]; start: [number, number]; place: string; cardName: (id: string) => string; onClose: () => void;
+  /** "modal" (the default): a pop-up <dialog> over the page. "inline": the same reel in the page, beside what hosts it. */
+  host?: "modal" | "inline";
   /**
    * A watch-it-back reel (nothing waits on its result) can be left at any moment: a close button in the header and a
    * tap on the backdrop (mobile audit mat-2), and Escape (UX-21; Skip to the end stays its own button). Reels whose
@@ -81,7 +85,10 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   initialBeat?: number;
   onBeat?: (index: number) => void;
 }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const dialogRef = useRef<HTMLElement>(null);
+  const inline = host === "inline";
+  const inlineTitleId = useId();
+  const titleId = inline ? inlineTitleId : "bout-reel-title";
   const [still] = useState(() => cardMotionDisabled());
   const [fast, setFast] = useState(fastStart);
   const speeds = initialSpeed !== undefined;
@@ -99,10 +106,11 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   const poses = posesFor(beat, impact, hp, fighters);
 
   useEffect(() => {
-    const dialog = dialogRef.current;
+    if (inline) return;
+    const dialog = dialogRef.current as HTMLDialogElement | null;
     openModal(dialog);
     return () => closeModal(dialog);
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { onBeat?.(index); }, [index, onBeat]);
 
@@ -139,7 +147,8 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   const perRound = speeds && rate >= 2;
   const roundLine = perRound && beat && (finished || beats[index + 1]?.round !== beat.round) ? `Round ${beat.round}: ${fighters[0].name} ${hp[0]}, ${fighters[1].name} ${hp[1]} HP.` : "";
   const finishRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => { if (finished && !onBreak) finishRef.current?.focus(); }, [finished, onBreak]);
+  // Inline, the finish button takes focus only from inside the reel (or the page body): never from a control beside it.
+  useEffect(() => { if (finished && !onBreak && (!inline || focusIsWithin(dialogRef.current))) finishRef.current?.focus(); }, [finished, onBreak]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!finished || onBreak || closeAfterMs === undefined) return;
     const timer = window.setTimeout(onClose, closeAfterMs);
@@ -150,11 +159,18 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   const talk = index < 0 ? opening : finished && beat?.kind === "finish" ? closing : undefined;
   const called = index >= 0 ? calls?.[index] : undefined;
 
-  return <dialog ref={dialogRef} className={`bout-reel${still ? " is-still" : ""}${fast ? " is-fast" : ""}`} style={{ "--reel-speed": speeds ? rate || 2 : fast ? 2 : 1 } as CSSProperties} aria-labelledby="bout-reel-title" onCancel={(event) => { event.preventDefault(); if (onDismiss) onDismiss(); else if (onBreak) return; else if (finished) onClose(); else skip(); }}
-    onClick={onDismiss ? (event) => { if (event.target === event.currentTarget) onDismiss(); } : undefined}>
+  /** Escape: leave a watch-it-back reel; otherwise skip to the end, then close (nothing on a coaching break). */
+  const onEscape = () => { if (onDismiss) onDismiss(); else if (onBreak) return false; else if (finished) onClose(); else skip(); return true; };
+  const className = `bout-reel${inline ? " bout-reel--inline" : ""}${still ? " is-still" : ""}${fast ? " is-fast" : ""}`;
+  const style = { "--reel-speed": speeds ? rate || 2 : fast ? 2 : 1 } as CSSProperties;
+  const Host = inline ? "section" : "dialog";
+  const hostProps = inline
+    ? { onKeyDown: (event: KeyboardEvent) => { if (event.key === "Escape" && onEscape()) { event.preventDefault(); event.stopPropagation(); } } }
+    : { onCancel: (event: { preventDefault(): void }) => { event.preventDefault(); onEscape(); }, onClick: onDismiss ? (event: { target: unknown; currentTarget: unknown }) => { if (event.target === event.currentTarget) onDismiss(); } : undefined };
+  return <Host ref={dialogRef as never} className={className} style={style} aria-labelledby={titleId} {...hostProps}>
     <header className="bout-reel__head">
       <span className="eyebrow">{eyebrow ?? `Auto-battle · ${place}`}</span>
-      <h2 id="bout-reel-title">{fighters[0].name} <em>vs</em> {fighters[1].name}</h2>
+      <h2 id={titleId}>{fighters[0].name} <em>vs</em> {fighters[1].name}</h2>
       <span className="bout-reel__round">{beat ? `Round ${beat.round}` : `Round ${resumedAt ?? 1}`}</span>
       {onDismiss && <button type="button" className="bout-reel__close" aria-label={dismissLabel} onClick={onDismiss}><span aria-hidden="true">✕</span></button>}
     </header>
@@ -171,19 +187,33 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
       {called && <span className="sr-only">{called.map((line) => ` ${ANNOUNCERS[line.voice].name}: ${line.text}`).join("")}</span>}</p>
     <div className="bout-reel__progress" aria-hidden="true"><i style={{ width: `${((index + 1) / beats.length) * 100}%` }} /></div>
     {ticker && <div className="bout-reel__ticker">{ticker}</div>}
-    <footer className="bout-reel__controls">
-      {!finished && !speeds && <button type="button" className="button ghost" aria-pressed={fast} onClick={() => { setFast(!fast); onSpeed?.(fast ? 1 : 2); }}>{fast ? "Normal speed" : "2× speed"}</button>}
-      {!finished && speeds && <div className="bout-reel__speeds" role="radiogroup" aria-label="Playback speed" onKeyDown={radioArrowKeys}>
-        {REEL_SPEEDS.map((value) => <button key={value} type="button" role="radio" aria-checked={rate === value} tabIndex={rate === value ? 0 : -1} className="button ghost" onClick={() => pickRate(value)}>{SPEED_WORDS[value]}</button>)}
-      </div>}
-      {!finished && speeds && rate === 0 && <button type="button" className="button primary" onClick={stepOn}>Next beat</button>}
-      {!finished && onTakeOver && <button type="button" className={`button ${bigMoment ? "primary" : "ghost"} bout-reel__takeover`} onClick={takeOverAt}>Take over</button>}
-      {bigMoment && <p className="bout-reel__nudge">{bigMoment === "yours" ? `${fighters[0].name} is in trouble: take over?` : `${fighters[1].name} is nearly down: finish it yourself?`}</p>}
-      {!finished && <button type="button" className="button ghost bout-reel__skip" onClick={skip}>{beats[last]?.kind === "break" ? "Skip to coaching break" : "Skip to the end"}</button>}
-      {onBreak && between}
-      {finished && !onBreak && <button type="button" ref={finishRef} className="button primary" onClick={onClose}>{finishLabel} <span aria-hidden="true">→</span></button>}
-    </footer>
-  </dialog>;
+    <ReelControls finished={finished} onBreak={onBreak} between={between} finishRef={finishRef} finishLabel={finishLabel} onClose={onClose}
+      speeds={speeds} rate={rate} pickRate={pickRate} stepOn={stepOn} fast={fast} toggleFast={() => { setFast(!fast); onSpeed?.(fast ? 1 : 2); }}
+      onTakeOver={onTakeOver ? takeOverAt : undefined} bigMoment={bigMoment} fighters={fighters} skip={skip} skipLabel={beats[last]?.kind === "break" ? "Skip to coaching break" : "Skip to the end"} />
+  </Host>;
+}
+
+/** Whether focus is inside `element` (or nowhere in particular: on the page body). */
+const focusIsWithin = (element: HTMLElement | null) => !document.activeElement || document.activeElement === document.body || Boolean(element?.contains(document.activeElement));
+
+/** The reel's footer: the speed control, Take over and Skip while it plays; on a break the host's call; then the finish button. */
+function ReelControls({ finished, onBreak, between, finishRef, finishLabel, onClose, speeds, rate, pickRate, stepOn, fast, toggleFast, onTakeOver, bigMoment, fighters, skip, skipLabel }: {
+  finished: boolean; onBreak: boolean; between?: ReactNode; finishRef: { current: HTMLButtonElement | null }; finishLabel: string; onClose: () => void;
+  speeds: boolean; rate: ReelSpeed; pickRate: (next: ReelSpeed) => void; stepOn: () => void; fast: boolean; toggleFast: () => void;
+  onTakeOver?: () => void; bigMoment: "yours" | "theirs" | null; fighters: [Fighter, Fighter]; skip: () => void; skipLabel: string;
+}) {
+  return <footer className="bout-reel__controls">
+    {!finished && !speeds && <button type="button" className="button ghost" aria-pressed={fast} onClick={toggleFast}>{fast ? "Normal speed" : "2× speed"}</button>}
+    {!finished && speeds && <div className="bout-reel__speeds" role="radiogroup" aria-label="Playback speed" onKeyDown={radioArrowKeys}>
+      {REEL_SPEEDS.map((value) => <button key={value} type="button" role="radio" aria-checked={rate === value} tabIndex={rate === value ? 0 : -1} className="button ghost" onClick={() => pickRate(value)}>{SPEED_WORDS[value]}</button>)}
+    </div>}
+    {!finished && speeds && rate === 0 && <button type="button" className="button primary" onClick={stepOn}>Next beat</button>}
+    {!finished && onTakeOver && <button type="button" className={`button ${bigMoment ? "primary" : "ghost"} bout-reel__takeover`} onClick={onTakeOver}>Take over</button>}
+    {bigMoment && <p className="bout-reel__nudge">{bigMoment === "yours" ? `${fighters[0].name} is in trouble: take over?` : `${fighters[1].name} is nearly down: finish it yourself?`}</p>}
+    {!finished && <button type="button" className="button ghost bout-reel__skip" onClick={skip}>{skipLabel}</button>}
+    {onBreak && between}
+    {finished && !onBreak && <button type="button" ref={finishRef} className="button primary" onClick={onClose}>{finishLabel} <span aria-hidden="true">→</span></button>}
+  </footer>;
 }
 
 /**

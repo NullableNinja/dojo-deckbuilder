@@ -49,6 +49,16 @@ const h = React.createElement;
 
 // React keeps a fallback up for at least 300ms before it shows what loaded, so each step waits that out.
 const settle = () => new Promise((resolve) => setTimeout(resolve, 400));
+/** Runs `check` until it stops throwing (5s at most): a busy machine can take longer than one settle to commit. */
+async function eventually(check) {
+  const deadline = Date.now() + 5000;
+  for (;;) {
+    try { return check(); } catch (error) {
+      if (Date.now() > deadline) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+  }
+}
 const Page = () => h("h1", null, "The page");
 /** A load that fails while `failing()` says so, counting its calls. */
 const loader = (failing) => {
@@ -75,24 +85,23 @@ test("failed offline, then the window comes online: the page loads by itself, an
   online = false;
   const load = loader(() => !online);
   const { stage, unmount } = await mount(lazyWithRetry(load));
-  assert.match(shown(stage), /This file couldn't be loaded/);
+  await eventually(() => assert.match(shown(stage), /This file couldn't be loaded/));
   assert.ok(shown(stage).includes(OFFLINE_COPY), shown(stage));
-  assert.equal(dom.listeners("online"), 1, "the notice listens for the connection");
+  await eventually(() => assert.equal(dom.listeners("online"), 1, "the notice listens for the connection"));
   online = true;
   dom.window.dispatchEvent(new Event("online"));
-  await settle();
-  assert.match(shown(stage), /^The page$/);
-  assert.equal(dom.listeners("online"), 0, "the loaded page no longer listens");
+  await eventually(() => assert.match(shown(stage), /^The page$/));
+  await eventually(() => assert.equal(dom.listeners("online"), 0, "the loaded page no longer listens"));
   await unmount();
-  assert.equal(dom.listeners("online"), 0);
+  await eventually(() => assert.equal(dom.listeners("online"), 0));
 });
 
 test("the online event also leaves no listener when the notice is unmounted first", async () => {
   online = false;
   const { stage, unmount } = await mount(lazyWithRetry(loader(() => true)));
-  assert.match(shown(stage), /This file couldn't be loaded/);
+  await eventually(() => assert.match(shown(stage), /This file couldn't be loaded/));
   await unmount();
-  assert.equal(dom.listeners("online"), 0);
+  await eventually(() => assert.equal(dom.listeners("online"), 0));
   online = true;
 });
 
@@ -101,11 +110,10 @@ test("a retry that fails while online reloads the game when the shell is quiet",
   globalThis.__shellQuiet = true;
   const reloadsBefore = dom.window.reloads;
   const { stage, unmount } = await mount(lazyWithRetry(loader(() => true)));
-  assert.match(shown(stage), /The connection dropped while loading/);
+  await eventually(() => assert.match(shown(stage), /The connection dropped while loading/));
   assert.equal(dom.window.reloads, reloadsBefore, "the first failure only shows the notice");
   button(stage, "Try again").click();
-  await settle();
-  assert.equal(dom.window.reloads, reloadsBefore + 1, "trying in place failed while online, so the game reloads");
+  await eventually(() => assert.equal(dom.window.reloads, reloadsBefore + 1, "trying in place failed while online, so the game reloads"));
   await unmount();
 });
 
@@ -114,11 +122,10 @@ test("a retry that fails while online offers Reload the game when the shell is b
   globalThis.__shellQuiet = false;
   const reloadsBefore = dom.window.reloads;
   const { stage, unmount } = await mount(lazyWithRetry(loader(() => true)));
+  await eventually(() => assert.ok(button(stage, "Try again"), shown(stage)));
   button(stage, "Try again").click();
-  await settle();
+  const reload = await eventually(() => { const found = button(stage, "Reload the game"); assert.ok(found, shown(stage)); return found; });
   assert.equal(dom.window.reloads, reloadsBefore, "never reloads over a busy shell");
-  const reload = button(stage, "Reload the game");
-  assert.ok(reload, shown(stage));
   assert.ok(!button(stage, "Try again"), "trying in place again would fail the same way");
   reload.click();
   assert.equal(dom.window.reloads, reloadsBefore + 1, "the player chooses the reload");
@@ -130,13 +137,12 @@ test("a successful retry hands focus from the notice to the new page's heading",
   online = true;
   let failing = true;
   const { stage, unmount } = await mount(lazyWithRetry(loader(() => failing)));
-  const tryAgain = button(stage, "Try again");
+  const tryAgain = await eventually(() => { const found = button(stage, "Try again"); assert.ok(found, shown(stage)); return found; });
   tryAgain.focus();
   failing = false;
   tryAgain.click();
-  await settle();
+  await eventually(() => assert.equal(stage.querySelector("h1")?.textContent, "The page"));
   const heading = stage.querySelector("h1");
-  assert.equal(heading?.textContent, "The page");
   assert.ok(dom.document.activeElement === heading, `focus is on <${dom.document.activeElement.tagName.toLowerCase()}>, not the new heading`);
   assert.equal(heading.tabIndex, -1, "the heading takes focus without joining the Tab order");
   await unmount();
@@ -147,14 +153,13 @@ test("a second retry right after the first (the online event after a tap) keeps 
   let failing = true;
   const load = () => new Promise((resolve, reject) => setTimeout(() => (failing ? reject(new Error("fetch failed")) : resolve({ default: Page })), 50));
   const { stage, unmount } = await mount(lazyWithRetry(load));
-  const tryAgain = button(stage, "Try again");
+  const tryAgain = await eventually(() => { const found = button(stage, "Try again"); assert.ok(found, shown(stage)); return found; });
   tryAgain.focus();
   failing = false;
   tryAgain.click();
   dom.document.focused = null; // the browser drops focus from the notice it hides while the retry loads
   dom.window.dispatchEvent(new Event("online"));
-  await settle();
-  assert.equal(stage.querySelector("h1")?.textContent, "The page");
+  await eventually(() => assert.equal(stage.querySelector("h1")?.textContent, "The page"));
   assert.ok(dom.document.activeElement === stage.querySelector("h1"), `focus is on <${dom.document.activeElement.tagName.toLowerCase()}>`);
   await unmount();
 });
@@ -172,7 +177,7 @@ test("left while it loaded and failed later: the next visit tries again", async 
   await settle();
   const second = await mount(RetryingPage);
   assert.equal(load.calls, 2, "a new attempt, not the cached failure");
-  assert.match(shown(second.stage), /^The page$/);
+  await eventually(() => assert.match(shown(second.stage), /^The page$/));
   await second.unmount();
 });
 
@@ -180,8 +185,8 @@ test("a render waiting on a page that keeps failing offline shows the notice ins
   online = false;
   const load = loader(() => true);
   const { stage, unmount } = await mount(lazyWithRetry(load));
+  await eventually(() => assert.ok(shown(stage).includes(OFFLINE_COPY), shown(stage)));
   await settle();
-  assert.ok(shown(stage).includes(OFFLINE_COPY));
   assert.ok(load.calls <= 2, `${load.calls} loads`);
   await unmount();
   online = true;

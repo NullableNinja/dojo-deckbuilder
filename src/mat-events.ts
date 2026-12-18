@@ -1,3 +1,5 @@
+// Playtest events: the difference between two snapshots of the saved match (a strike, a hit or block, a K.O., a
+// promotion) as typed events, dispatched on the window for the effects layer to show.
 export type FighterSide = "player" | "ai";
 
 export type PlaytestCombatExchange = {

@@ -82,7 +82,7 @@ function BoxScore({ hl, fighters, you }: { hl: Highlights; fighters: readonly [P
 type ShareState = "idle" | "working" | "shared" | "saved" | "copied" | "failed";
 const SHARE_WORDS: Record<ShareState, string> = { idle: "", working: "Printing the poster…", shared: "Shared.", saved: "Poster saved as a picture.", copied: "Copied the headline to your clipboard.", failed: "Could not share the poster." };
 
-export function KoComic({ game, story, still, onDone, saved = null, human = 0, onWatch, mode = "Paper-Fu", auto = false }: KoComicProps) {
+export function KoComic({ game, story, still, onDone, saved = null, human = 0, onWatch, mode = "Dojo Deckbuilder", auto = false }: KoComicProps) {
   useShellHold("reveal");
   // The two fighters of the knockout, the player on the left when they are one of them (any seat count).
   const { seats, you, whole } = useMemo(() => posterSeats(game.players.length, story, human), [game.players.length, story, human]);
@@ -127,14 +127,14 @@ export function KoComic({ game, story, still, onDone, saved = null, human = 0, o
     setShare("working");
     const loserSide = model.winnerSide === "left" ? "right" : "left";
     const faces = (side: "left" | "right") => (side === "left" ? "right" : "left");
-    const text = `${model.headline}. ${model.deck} #PaperFu`;
+    const text = `${model.headline}. ${model.deck} #DojoDeckbuilder`;
     try {
       const blob = await renderPosterPng(model, { backdrop, winner: posterSprite(cards[model.winner], "victory", faces(model.winnerSide)), loser: posterSprite(cards[model.loser], "defeat", faces(loserSide)) }, poster.current);
-      const file = blob ? new File([blob], "paper-fu-ko.png", { type: "image/png" }) : null;
+      const file = blob ? new File([blob], "dojo-deckbuilder-ko.png", { type: "image/png" }) : null;
       if (file && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: model.headline, text }); setShare("shared"); return; }
       if (blob) {
         const url = URL.createObjectURL(blob);
-        const link = Object.assign(document.createElement("a"), { href: url, download: "paper-fu-ko.png" });
+        const link = Object.assign(document.createElement("a"), { href: url, download: "dojo-deckbuilder-ko.png" });
         link.click();
         // Released when the sheet closes (no timer: the sheet waits for the player).
         if (downloadUrl.current) URL.revokeObjectURL(downloadUrl.current);

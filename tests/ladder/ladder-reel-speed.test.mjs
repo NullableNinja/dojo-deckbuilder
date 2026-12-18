@@ -39,7 +39,7 @@ test("a watched Ladder reel files the same Clearance weight as before W1-10: no 
   const { watchedWeightAt } = await import("../../engine/economy/payroll.mjs");
   const { earnRules } = JSON.parse(read("content/packs.json"));
   const clearanceWeight = (source) => earnRules.clearance.weights[source] ?? 1;
-  const e = { clearanceRules: earnRules.clearance, clearanceWeight, timesheetRules: earnRules.timesheet };
+  const e = { earn: earnRules, clearanceRules: earnRules.clearance, clearanceWeight, timesheetRules: earnRules.timesheet };
   e.watchedWeightAt = (speed) => watchedWeightAt(e, speed);
   const weightOf = (speed) => watchedSourceWeight(e, "ladder-watched", speed) ?? clearanceWeight("ladder-watched");
   // Before: the watch started at 1x (fastest = 1). After: it hears the remembered speed, which defaults to 1x.

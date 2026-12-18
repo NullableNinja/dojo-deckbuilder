@@ -104,6 +104,7 @@ test("the Ladder's reel passes Skip, its speed and its beats on to the dialog, w
   assert.match(view, /<BoutReel [^>]*onClose=\{reelClosed\} onSkip=\{reelSkip\} onPace=\{reelPace\} onBeat=\{reelBeat\}/);
   const dialog = await readFile(new URL("../../app/mat/bout-reel-dialog.tsx", import.meta.url), "utf8");
   assert.match(dialog, /const skip = \(\) => \{ if \(index < last\) onSkip\?\.\(/, "Skip reports to onSkip");
-  assert.match(dialog, /onCancel=\{\(event\) => \{ event\.preventDefault\(\); if \(onDismiss\) onDismiss\(\); else if \(onBreak\) return; else if \(finished\) onClose\(\); else skip\(\); \}\}/, "Escape before the finish skips");
-  assert.match(dialog, /onClick=\{\(\) => \{ setFast\(!fast\); onSpeed\?\.\(fast \? 1 : 2\); \}\}/, "the 2x toggle reports its speed");
+  assert.match(dialog, /const onEscape = \(\) => \{ if \(onDismiss\) onDismiss\(\); else if \(onBreak\) return false; else if \(finished\) onClose\(\); else skip\(\); return true; \};/, "Escape before the finish skips");
+  assert.match(dialog, /onCancel: \(event[^=]*=> \{ event\.preventDefault\(\); onEscape\(\); \}/, "the pop-up's Escape goes through onEscape");
+  assert.match(dialog, /toggleFast=\{\(\) => \{ setFast\(!fast\); onSpeed\?\.\(fast \? 1 : 2\); \}\}/, "the 2x toggle reports its speed");
 });

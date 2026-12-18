@@ -1,6 +1,6 @@
 # Splitting engine/game-base.mjs and engine/game.mjs: a plan
 
-Status: **proposed, no code changed.** The clean-code lane wrote this for the lead. Nothing below happens until the lead approves it.
+Status: **approved by the lead (#250); PR 1 under way.** PRs 3–15 wait until the Bosses lane's V3 pre-live fixes have merged, and each one runs in a window announced to the lead (the line range and module), one move PR in flight at a time.
 
 ## Why, and what must not change
 
@@ -39,10 +39,10 @@ installMethods(Game, ReversalMethods, SeatMethods, KnockoutMethods /* ... */);
 
 Rules that keep this exactly equivalent:
 
-1. **No `super` in a method module.** In a bag, `super` would resolve against the bag, not the engine class. In `SecondPrintingGame`, the 56 overriding methods (those that call `super.x()`) stay in the class body in `game.mjs`. Only methods that do not override move. A grep for `super` in `engine/game/` and `engine/second-printing/` is part of every PR's checks.
+1. **No `super` in a method module.** In a bag, `super` would resolve against the bag, not the engine class. In `SecondPrintingGame`, the 56 overriding methods (those that call `super.x()`) stay in the class body in `game.mjs`. Only methods that do not override move. A grep for `super` in `engine/game/` is part of every PR's checks.
 2. **No state in a bag.** A bag has no constructor and no fields. Every `this.x` field is still created in `Game`'s or `SecondPrintingGame`'s constructor, so field order and object shape stay the same.
 3. **No import cycles.** A method module never imports `game-base.mjs` or `game.mjs`. Shared helpers move first, into their own modules (PR 1 and PR 2), and both sides import those. Health's circular-import count stays 0.
-4. **One owner per method.** A base method lives in `engine/game/`. A Second Printing method lives in `engine/second-printing/`. Overrides stay in the `SecondPrintingGame` class body.
+4. **One owner per method.** A base method lives in `engine/game/`. A Second Printing method lives in `engine/game/second-printing/`, so every class-method module sits under one roof. Overrides stay in the `SecondPrintingGame` class body.
 
 Rejected alternatives:
 - **A chain of subclasses** (`Game → StatusGame → ComboGame → …`) changes what `super` reaches and how deep the prototype chain is.
@@ -58,7 +58,7 @@ Every seam follows a section heading that is already in the code, so each PR rev
 | PR | New module | Lines today | What moves |
 |---|---|---|---|
 | 1 | `game/card-facts.mjs` | 15–213 | the module-level helpers and tables every section reads (`isAttack`, `printedZones`, `effectAction`, `CARD_FAMILIES`, the resolver tables, `combatLedger`, `resolveMode`); `cardFamily` and `HEADLESS_RESOLVER_ACTIONS` are re-exported from `game-base.mjs` |
-| 1 | `game/install-methods.mjs` | new | `installMethods`, with its own test (non-enumerable, throws on collision) |
+| 3 | `game/install-methods.mjs` | new | `installMethods`, with its own test (non-enumerable, throws on collision); it arrives with its first user, so it is never dead code |
 | 3 | `game/seats.mjs`, `game/knockouts.mjs` | 3330–3554 | seats, rosters, targets, tagging; the knockout procedure and mode victory |
 | 3 | `game/reversal.mjs` | 2327–2421 | the Reversal window, practice, Bad Habit |
 | 4 | `game/hands-and-market.mjs` | 2422–2730 | Hands and slots, equip replacement, purchase plans, discounts, `buy`, play restrictions and windows |
@@ -82,20 +82,20 @@ What stays in `game-base.mjs` (roughly 450 lines):
 - the decision loop: `getLegalActions`, `applyAction` / `applyActionInner`, `resolveChoice` / `resolveChoiceInner`, `advanceAutomaticEvents`, the default action and choice, `run`, `getState`, `checkInvariants`, `assertInvariants`;
 - the `installMethods` call and the `createGame`… exports.
 
-### engine/game.mjs (2,829 lines) → engine/second-printing/
+### engine/game.mjs (2,829 lines) → engine/game/second-printing/
 
 | PR | New module | Lines today | What moves |
 |---|---|---|---|
-| 2 | `second-printing/data.mjs` | 38–261 | `createSecondPrintingData`, `engineCard`, starters, `programReasons`, `editionAttackTags`, `timingWindows` and their tables, all re-exported from `game.mjs` (pure functions, no class change) |
-| 2 | `second-printing/wear.mjs` | 2773–2829 | the wear policies (`ITEM_WEAR`, `PERMANENT_ITEMS`) |
-| 12 | `second-printing/statuses.mjs` | 367–482 | the status service, restrictions |
-| 12 | `second-printing/strikes.mjs` | 483–1256 | strike procedures and the bounded repeat (minus overrides) |
-| 13 | `second-printing/market.mjs` | 1257–1418 | Market discounts, surcharges, costed and topdeck purchases |
-| 13 | `second-printing/locations.mjs` | 1419–1678 | Locations and Locations at strike time |
-| 14 | `second-printing/combos.mjs` | 1679–1904 | Learned Combos, Momentum, using a Combo, Combos after a Block |
-| 14 | `second-printing/combo-learning.mjs` | 1905–2183 | the Belt draft, Breakthrough, the standing offer, Combo Attacks |
-| 14 | `second-printing/combo-actions.mjs` | 2184–2365 | replays, opposing equipment, committed Defenses, the procurement swap |
-| 15 | `second-printing/programs.mjs` | 2366–2661 | effect programs and program choices (minus overrides) |
+| 2 | `game/second-printing/data.mjs` | 38–261 | `createSecondPrintingData`, `engineCard`, starters, `programReasons`, `editionAttackTags`, `timingWindows` and their tables, all re-exported from `game.mjs` (pure functions, no class change) |
+| 2 | `game/second-printing/wear.mjs` | 2773–2829 | the wear policies (`ITEM_WEAR`, `PERMANENT_ITEMS`) |
+| 12 | `game/second-printing/statuses.mjs` | 367–482 | the status service, restrictions |
+| 12 | `game/second-printing/strikes.mjs` | 483–1256 | strike procedures and the bounded repeat (minus overrides) |
+| 13 | `game/second-printing/market.mjs` | 1257–1418 | Market discounts, surcharges, costed and topdeck purchases |
+| 13 | `game/second-printing/locations.mjs` | 1419–1678 | Locations and Locations at strike time |
+| 14 | `game/second-printing/combos.mjs` | 1679–1904 | Learned Combos, Momentum, using a Combo, Combos after a Block |
+| 14 | `game/second-printing/combo-learning.mjs` | 1905–2183 | the Belt draft, Breakthrough, the standing offer, Combo Attacks |
+| 14 | `game/second-printing/combo-actions.mjs` | 2184–2365 | replays, opposing equipment, committed Defenses, the procurement swap |
+| 15 | `game/second-printing/programs.mjs` | 2366–2661 | effect programs and program choices (minus overrides) |
 
 What stays in `game.mjs`:
 - the header, the constructor and the 56 overriding methods;
@@ -136,15 +136,15 @@ Every PR runs all of the following before and after, from the same commit of mai
    - A grep must show no `super` in a method module.
 8. **The suites.** `npm test`, `npm run test:slow` and `npm run build`. Health may only go down, and is re-recorded only downward.
 
-Items 2–6 are one probe script, about 150 lines: `node engine-split-snapshot.mjs <root> <out.json>`. It runs on a checkout of main and on the branch, then `cmp` compares the two outputs. A run takes about 10 minutes, mostly the corpus.
+Items 2–6 are one committed probe, `scripts/measure/engine-split-snapshot.mjs --root <checkout> --out <file.json>`; a slow-tier test keeps its `--quick` run working, and the full run stays out of CI. Each split PR quotes both output digests, the `cmp` result and the `--color-moved=dimmed-zebra` evidence. It runs on a checkout of main and on the branch, then `cmp` compares the two outputs. A run takes about 10 minutes, mostly the corpus.
 
 ## Afterwards (not part of this plan's PRs)
 
 - **Long functions get split one per PR,** each with the same harness and the per-card simulation focused on the cards that reach it. These are `evaluateConditions` (247 lines), `applyStructuredEffect` (247), `resolveAttack` (167), `applyCardEffects` (101), `resolveChoiceInner` (101 in the base, 80 in Second Printing) and `resolveStrike` (85). Most become tables of small handlers, keyed by condition kind, effect action or choice kind (never by card), like the fight log's `EVENT_LINES` (#114).
 - **The `SecondPrintingGame` class body** (the overrides) can get under 500 lines once its long overrides are split, by grouping the hook-style overrides (`emit`, `startTurn`, `hide`, `draw`, `buy`) behind the table-rule and host seams the engine already has. That design needs its own short plan.
 
-## Questions for the lead
+## The lead's answers (#250)
 
-1. Should the snapshot probe be committed (as `scripts/measure/engine-split-snapshot.mjs`, with its two snapshots compared in each PR's checks), or stay a lane tool with its hashes quoted in each PR body? Committing it lets any reviewer re-run the proof.
-2. Are the directories `engine/game/` (base methods) and `engine/second-printing/` (Second Printing methods) acceptable, or should Second Printing go under `engine/game/second-printing/`?
-3. Can each move PR have a short announced window in which other lanes avoid the section being moved?
+1. The snapshot probe is committed as `scripts/measure/engine-split-snapshot.mjs`, with a short test on a tiny corpus; the full run is not wired into CI. The lead re-verifies a sample of the PRs independently (at least 1, 3, 9, 10 and 12).
+2. Base methods go in `engine/game/`, Second Printing methods in `engine/game/second-printing/`: one roof for every class-method module, and no hint of a per-edition engine.
+3. Each move PR gets a window announced to the lead (line range and module); the lead keeps other lanes off it and merges it as soon as it is green.

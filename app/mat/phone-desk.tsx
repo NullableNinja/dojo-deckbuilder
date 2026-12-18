@@ -1,6 +1,7 @@
 // The phone mat's Ascend desk: the Market and the Belt check as one sheet with tabs.
 
 import { useModalDialog } from "../ui/modal-dialog";
+import { useBackCloses } from "../shell/use-back-closes";
 import { useRef, type ReactNode } from "react";
 import type { EngineCard } from "./clash-engine.ts";
 import type { EngineAction } from "./engine-session.ts";
@@ -39,6 +40,7 @@ export function PhoneDesk({ view, stations, live, focus, market, belt, beltNote,
   const ref = useRef<HTMLDialogElement>(null);
   const wearOn = useWearTable() === "on";
   useModalDialog(ref, true);
+  useBackCloses("mat-desk", true, onClose);
   const inReach = market.filter((entry) => entry.buy).length;
   const notes: Record<DeskView, string> = { market: inReach ? `${inReach} in reach` : "none in reach", belt: beltNote };
   return <dialog ref={ref} className="pm-desk" aria-labelledby="pm-desk-title" onClose={onClose} onCancel={(event) => { event.preventDefault(); onClose(); }}>
@@ -62,7 +64,7 @@ export function PhoneDesk({ view, stations, live, focus, market, belt, beltNote,
     </div>
     {onFinish && <footer className="pm-desk-foot">
       {promote && view !== "belt" && <button type="button" className="pm-desk-promote" onClick={promote.open}>{promote.label}</button>}
-      <button type="button" className={`pm-desk-finish${promote ? " is-quiet" : ""}`} data-tour="desk-finish" onClick={onFinish}>{promote ? "Finish without promoting" : "Finish turn"}</button>
+      <button type="button" className={`pm-desk-finish${promote ? " is-quiet" : ""}`} data-tour="desk-finish" onClick={onFinish}>{promote ? "End turn without promoting" : "End turn"}</button>
     </footer>}
   </dialog>;
 }

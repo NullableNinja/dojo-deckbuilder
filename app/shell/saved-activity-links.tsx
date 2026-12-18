@@ -1,3 +1,4 @@
+// Links back to anything the player left in progress: a match on the mat, Story Mode or the Night Shift, a Ladder run.
 import { fieldTestStatus } from "../ladder/ladder-status";
 import { readHiringRecovery } from "../ladder/hiring/temp-contract-record";
 import { readSavedMatch } from "../mat/saved-match";

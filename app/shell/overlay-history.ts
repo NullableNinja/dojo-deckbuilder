@@ -2,6 +2,7 @@
 // gesture closes a sheet instead of changing the page behind it (mobile audit shell-1). Framework-free, so Node tests
 // every step against a stand-in history; app/shell/use-back-closes.ts is the React hook over it.
 import { OVERLAY_STATE_KEY } from "./routing.ts";
+import { beginRelease } from "./history-settle.ts";
 
 /** The overlays that hold a history entry right now. */
 const openOverlays = new Set<string>();
@@ -13,8 +14,18 @@ const openOverlays = new Set<string>();
  */
 let ownBacks = 0;
 let popIsOwn = false;
-if (typeof window !== "undefined") window.addEventListener("popstate", () => { popIsOwn = ownBacks > 0; if (popIsOwn) ownBacks -= 1; });
-const stepBack = () => { ownBacks += 1; window.history.back(); };
+/** What to run when each own step back lands (a release's end, so a replace waiting on it goes ahead). */
+const onOwnLanding: (() => void)[] = [];
+// Guarded for Node tests whose stand-in window has no event target.
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") window.addEventListener("popstate", () => {
+  popIsOwn = ownBacks > 0;
+  if (!popIsOwn) return;
+  ownBacks -= 1;
+  onOwnLanding.shift()?.();
+});
+const stepBack = (landed: () => void = () => {}) => { ownBacks += 1; onOwnLanding.push(landed); window.history.back(); };
+/** A step back that never lands (no entry to go back to) must not hold replaces forever. */
+const RELEASE_GIVE_UP_MS = 400;
 /** Each overlay's latest hold, so a close from an earlier hold (StrictMode's mount, cleanup, mount) changes nothing. */
 const holds = new Map<string, number>();
 
@@ -55,7 +66,12 @@ export function holdOverlayEntry(id: string, close: () => void): () => void {
     // Closed in place (not by Back, not by a navigation that pushed a new entry): drop the entry it pushed. A tick
     // later, and only if it has not been held again meanwhile.
     if (poppedByBack) return;
-    window.setTimeout(() => { if (holds.get(id) === hold && marked()) stepBack(); }, 0);
+    const end = beginRelease();
+    window.setTimeout(() => {
+      if (holds.get(id) !== hold || !marked()) { end(); return; }
+      stepBack(end);
+      window.setTimeout(end, RELEASE_GIVE_UP_MS);
+    }, 0);
   };
 }
 
