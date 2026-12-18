@@ -52,14 +52,14 @@ test("the ID card names no next unlock and has no sealed Packs button", () => {
 });
 
 test("Home, Play, the checklist and the tours leave closed modes out instead of teasing them", () => {
-  for (const file of ["app/home/mobile-dojo-home.tsx", "app/today/today-checklist.tsx", "app/home/home-card-of-the-day.tsx", "app/play/play-stepper.tsx", "app/learn/tour/guided-tours.tsx", "app/shell/companion-app.tsx"]) {
+  for (const file of ["app/home/home-work.tsx", "app/today/today-checklist.tsx", "app/home/home-card-of-the-day.tsx", "app/play/play-stepper.tsx", "app/learn/tour/guided-tours.tsx", "app/shell/companion-app.tsx"]) {
     const source = read(file);
     assert.ok(!source.includes("LockSeal"), `${file}: no seal`);
     assert.doesNotMatch(source, /Unlocks at (Clearance )?Level|Opens at Clearance Level/, `${file}: no "unlocks at" teaser`);
   }
   assert.ok(!read("app/play/mode-gate.tsx").includes("export function LockSeal"), "the seal itself is gone");
-  assert.match(read("app/home/mobile-dojo-home.tsx"), /\.mobile-dojo-today-card|shown\("daily"\) &&/);
-  assert.match(read("app/home/mobile-dojo-home.css"), /\.mobile-dojo-today-card:last-child:nth-child\(odd\) \{ grid-column: 1 \/ -1; \}/, "a lone card spans the row");
+  assert.match(read("app/home/home-work.tsx"), /\{shown\("daily"\) && <Medallion/);
+  assert.match(read("app/home/home-work.css"), /grid-auto-columns: minmax\(0, 1fr\);\s*grid-auto-flow: column;/, "the rail shares its width among the medallions there are: no gap where a closed mode would be");
   assert.match(read("app/forge/forge-showcase.tsx"), /return !forgeClosed && \(oriented || played || binder\.designs\.length > 0\);/, "Home's Forge Five (and its phone folder tab) waits for the Forge");
 });
 

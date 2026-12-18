@@ -222,8 +222,7 @@ function cardsPath(route: Extract<SiteRoute, { page: "cards" }>) {
   return card;
 }
 
-// The game page keeps its internal id ("playtest": data-app-route, styles, lazy chunk) but its public
-// address is #play.
+// The game page keeps its internal id ("playtest": data-app-route, styles, lazy chunk); its public address is #play.
 const PLAY_HASH_PAGE = "play";
 const LEGACY_PLAY_HASH_PAGE = "playtest";
 const LEGACY_PLAY_HASH = /^#\/*playtest(?:[/?].*)?$/i;
@@ -275,6 +274,7 @@ export function parseRoute(location: string): SiteRoute {
   if (page === PLAY_HASH_PAGE) return playRoute(parts);
   if (page === LEGACY_PLAY_HASH_PAGE) return { page: "playtest" };
   if (page === "cases" || page === "case-files") return CASES_ROUTE; // #case-files: the mode's own address before M5
+  if (page === "boss-blitz" || page === "bosses" || page === "boss-rush") return playRoute(["boss-blitz", ...parts]); // docs/bosses-v3.md §11
 
   // #wardrobe is the short address of the Wardrobe, the Collection's folder tab (the owner, Dec 12: "it's buried").
   if (page === "wardrobe") return { page: "collection", tab: "wardrobe" };
@@ -416,8 +416,8 @@ const LEGACY_MANUAL_HASH = /^#\/*(glossary|rulings|house-rules)(?:[/?].*)?$/i;
 const SHORT_HASH = /^#\/*wardrobe\/*$/i;
 /** The retired Classic boards' addresses and the retired Campaigns' fighter links: readRoute() writes Story Mode's board. */
 const RETIRED_STORY_HASH = /^#\/*campaigns\/+(?!story\/*(?:board|ledger)?\/*$)[^?]+$/i;
-/** Case Files' old pages (#cases, #case-files): readRoute() writes Boss Blitz's Cases tab (replace, so Back does not bounce). */
-const RETIRED_CASES_HASH = /^#\/*case(?:s|-files)(?:[/?].*)?$/i;
+/** Boss Blitz's old and short addresses (#cases, #case-files; #boss-blitz, #bosses, #boss-rush): readRoute() writes its page. */
+const RETIRED_BOSS_BLITZ_HASH = /^#\/*(?:case(?:s|-files)(?:[/?].*)?|boss(?:-blitz|es|-rush)(?:\/.*)?)$/i;
 /** Desks that moved inside a page (the Daily Bout, the Job Board, the Quarterly Review under Today; Fight a Friend under
  *  Play; Kata Problems under The Fundamentals): readRoute() writes the new address (#today/jobs, #play/friend, …). */
 const RETIRED_DESK_HASH = /^#\/*(?:daily|jobs|review|duel|kata)(?:[/?].*)?$/i;
@@ -428,7 +428,7 @@ export function readRoute(): SiteRoute {
     window.history.replaceState(window.history.state, "", serializeRoute({ page: "playtest" }));
   }
   const route = parseRoute(window.location.hash);
-  if (LEGACY_MANUAL_HASH.test(window.location.hash) || SHORT_HASH.test(window.location.hash) || RETIRED_STORY_HASH.test(window.location.hash) || RETIRED_CASES_HASH.test(window.location.hash) || RETIRED_DESK_HASH.test(window.location.hash)) window.history.replaceState(window.history.state, "", serializeRoute(route));
+  if (LEGACY_MANUAL_HASH.test(window.location.hash) || SHORT_HASH.test(window.location.hash) || RETIRED_STORY_HASH.test(window.location.hash) || RETIRED_BOSS_BLITZ_HASH.test(window.location.hash) || RETIRED_DESK_HASH.test(window.location.hash)) window.history.replaceState(window.history.state, "", serializeRoute(route));
   return route;
 }
 

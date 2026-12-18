@@ -24,7 +24,7 @@ setSaveBackend("visit", () => visit);
 const { EngineSession } = await import("../../app/mat/engine-session.ts");
 const { clashData } = await import("../../app/mat/clash-engine.ts");
 const { clearLaunch, peekLaunch, takeLaunch } = await import("../../app/play/launch-queue.ts");
-const { finishedResultLaunch, keepShownResult, reopenShownResult } = await import("../../app/result/result-return.ts");
+const { finishedResultLaunch, keepShownFor, keepShownResult, reopenShownResult, reopenShownResultSafely } = await import("../../app/result/result-return.ts");
 const { fileFinishedMatch, resultIdOf } = await import("../../app/result/match-filing.ts");
 const { openingSession } = await import("../../app/mat/use-match-session.ts");
 
@@ -152,10 +152,43 @@ test("a damaged record never stops the game from starting", () => {
   }
 });
 
-test("the wiring: the result keeps itself with its filing id, and boot reopens it inside a guard", () => {
+test("the result screen keeps what it shows: only a filed result that is not between friends, and forgets it when it goes", () => {
+  const SHOWN = saveKey("paper-fu-result-shown-v1");
+  reset();
+  const forget = keepShownFor({ saved, filed: { resultId }, friendly: false });
+  assert.equal(JSON.parse(visit.getItem(SHOWN)).resultId, resultId, "kept with the id it was filed under");
+  forget();
+  assert.equal(visit.getItem(SHOWN), null, "leaving the result forgets it");
+  for (const props of [{ saved, filed: null, friendly: false }, { saved, filed: { resultId }, friendly: true }, { saved: undefined, filed: { resultId }, friendly: false }]) {
+    assert.equal(keepShownFor(props), undefined);
+    assert.equal(visit.getItem(SHOWN), null, JSON.stringify({ filed: Boolean(props.filed), friendly: props.friendly, saved: Boolean(props.saved) }));
+  }
+});
+
+test("a result kept exactly 12 hours ago, or 'later' than now (the clock moved back), is dropped", () => {
+  const at = Date.parse("2026-12-18T09:00:00Z");
+  reset();
+  keepShownResult(saved, resultId, at);
+  assert.equal(reopenShownResult("#play/quick-duel", at + 12 * HOUR), false, "12 hours is no longer the same sitting");
+  reset();
+  keepShownResult(saved, resultId, at);
+  assert.equal(reopenShownResult("#play/quick-duel", at - 1), false, "a clock moved back cannot make a record look fresh");
+  assert.equal(peekLaunch(), null);
+});
+
+test("boot survives a reopen that throws: the failure is named and the game starts as usual", () => {
+  reset();
+  let reopened = false;
+  assert.doesNotThrow(() => { reopened = reopenShownResultSafely(() => { throw new Error("damaged"); }); });
+  assert.equal(reopened, false);
+  assert.equal(reopenShownResultSafely(() => true), true, "a reopen that works is reported");
+});
+
+test("the wiring: the result screen and boot call the tested functions", () => {
   const result = readFileSync(new URL("../../app/result/match-result.tsx", import.meta.url), "utf8");
-  assert.match(result, /keepShownResult\(props\.saved, props\.filed\.resultId\)/, "MatchResult keeps the result it shows, with what was filed");
+  assert.match(result, /^\s*useEffect\(\(\) => keepShownFor\(\{ saved: props\.saved, filed: props\.filed, friendly: props\.friendly \}\), \[props\.saved, props\.filed\?\.resultId, props\.friendly\]\);/m,
+    "MatchResult keeps what it shows, and again when its filing arrives after it mounts");
   const boot = readFileSync(new URL("../../src/main.tsx", import.meta.url), "utf8");
-  assert.match(boot, /reopenShownResult\(\)/, "boot reopens the kept result");
-  assert.ok(boot.indexOf("prepareSaves();") < boot.indexOf("reopenShownResult()"), "after the saves are prepared");
+  assert.match(boot, /^reopenShownResultSafely\(\);$/m, "boot reopens the kept result through the guard");
+  assert.ok(boot.indexOf("prepareSaves();") < boot.indexOf("reopenShownResultSafely();"), "after the saves are prepared");
 });

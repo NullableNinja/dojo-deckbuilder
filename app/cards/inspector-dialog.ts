@@ -54,8 +54,11 @@ function trapTab(event: KeyboardEvent, dialog: HTMLElement | null): void {
 }
 
 export function useInspectorDialog(onClose: () => void, paging: InspectorPaging = {}) {
+  // A modal hold covers the page, so toasts queue until the inspector closes (app/shell/shell-busy.ts).
   useShellHold("modal");
   const dialogRef = useRef<HTMLElement>(null);
+  // The latest callbacks are read through refs so the effect runs once per opening: re-running it on every page
+  // turn would re-lock the scroll and pull focus back to the first control.
   const onCloseRef = useRef(onClose);
   const pagingRef = useRef(paging);
   pagingRef.current = paging;
@@ -73,6 +76,7 @@ export function useInspectorDialog(onClose: () => void, paging: InspectorPaging 
         onCloseRef.current();
         return;
       }
+      // Modified arrows stay with the browser and the system (Alt+Left is Back, Ctrl or Cmd+Arrow jumps by word).
       if ((event.key === "ArrowLeft" || event.key === "ArrowRight") && !event.altKey && !event.ctrlKey && !event.metaKey) {
         pageWithArrows(event, pagingRef.current);
         return;
