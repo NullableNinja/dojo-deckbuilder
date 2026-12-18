@@ -162,7 +162,8 @@ An answer counts once per step. A step that's answered is crossed out on the mem
 ### 4.4 Phases
 
 Kept from V2: `phases[0]` starts the stage; later phases trigger on `hpFractionAtMost`, `partBroken`, `deadlineFired`
-or `round`, only at an announcement boundary, forward only. Rules for V3 phases:
+or `round`, only at an announcement boundary, forward only. New in V3: `{ anyOf: [2–3 of those] }` starts the phase on
+whichever comes first ("the deadline fires or 50% HP"). Rules for V3 phases:
 
 - A phase **changes the question**, not just the numbers. Each phase must add or swap at least one verb or answer.
 - `attackBonus` is limited to −1..+2 per phase (V2 allowed ±3 and used up to +6 through stacking).

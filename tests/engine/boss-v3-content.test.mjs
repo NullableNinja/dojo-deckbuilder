@@ -119,3 +119,28 @@ test("Master: +1 Composure and a quarter more HP, recorded in the setup and the 
   assert.equal(fight([cone], 4).result().boss.tier, "standard");
   assert.equal(fight([cone], 4).setup.bossTier, undefined);
 });
+
+/** Step a game by the engine's own defaults until `done` holds. */
+function stepUntil(game, done, limit = 4000) {
+  for (let at = 0; at < limit && game.winner === null && !done(); at += 1) {
+    game.advanceAutomaticEvents();
+    if (game.pendingChoice) game.resolveChoice(game.defaultChoice()); else game.applyAction(game.defaultAction(game.getLegalActions()));
+  }
+}
+const byId = (id) => V3_ENCOUNTERS.find((encounter) => encounter.id === id);
+
+test("Director Clipwell's Triplicate starts when the Filing Deadline fires, even above half HP (Codex #108)", () => {
+  const game = fight([byId("clipwell-mini-boss")], 3);
+  Object.assign(game.v3.clocks[0], { left: 1, postponesLeft: 0 });
+  stepUntil(game, () => game.events.some((event) => event.type === "boss-deadline-fired"));
+  assert.ok(game.boss.hp > game.boss.maxHp / 2, "the deadline fired above half HP");
+  assert.equal(game.v3Phase().id, "triplicate");
+});
+
+test("Chief Inspector Buffer's Buffing Cycle starts at half HP even with the sign standing (design §5: sign broken or 50%)", () => {
+  const game = fight([byId("buffer-mini-boss")], 3);
+  game.boss.hp = Math.floor(game.boss.maxHp / 2);
+  game.announce();
+  assert.equal(game.v3.parts[0].broken, false);
+  assert.equal(game.v3Phase().id, "buffing-cycle");
+});

@@ -244,7 +244,14 @@
           "id": "triplicate",
           "name": "Triplicate",
           "trigger": {
-            "hpFractionAtMost": 0.5
+            "anyOf": [
+              {
+                "deadlineFired": "filing-deadline"
+              },
+              {
+                "hpFractionAtMost": 0.5
+              }
+            ]
           },
           "start": [
             {
@@ -373,7 +380,14 @@
           "id": "buffing-cycle",
           "name": "Buffing Cycle",
           "trigger": {
-            "partBroken": "wet-floor-sign"
+            "anyOf": [
+              {
+                "partBroken": "wet-floor-sign"
+              },
+              {
+                "hpFractionAtMost": 0.5
+              }
+            ]
           },
           "turns": [
             [
