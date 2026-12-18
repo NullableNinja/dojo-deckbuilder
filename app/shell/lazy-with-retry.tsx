@@ -1,9 +1,10 @@
-import { lazy, type ComponentType } from "react";
+import { lazy, useEffect, useSyncExternalStore, type ComponentProps, type ComponentType, type LazyExoticComponent } from "react";
 import { navigate } from "./routing";
 import { shellQuiet } from "./shell-busy";
 import { buildCheckUrl, claimStaleBuildReload, servedBuildDiffers, sessionStoreOrNull } from "./stale-build.ts";
 import { softFailure } from "../platform/soft-failure.ts";
 import { SavedActivityLinks } from "./saved-activity-links";
+import { retryableImport, type RetryableImport } from "./retryable-import.ts";
 
 /** Reload once to pick up the newest deploy. Returns false when it already tried (or cannot track that safely). */
 export function reloadForNewVersion(): boolean {
@@ -39,32 +40,55 @@ function NewVersionNotice() {
   </section>;
 }
 
-function LoadFailedNotice() {
+/** The page could not be loaded: it tries again by itself when the connection comes back, or in place on "Try again". */
+function LoadFailedNotice({ onRetry }: { onRetry: () => void }) {
+  useEffect(() => {
+    window.addEventListener("online", onRetry);
+    return () => window.removeEventListener("online", onRetry);
+  }, [onRetry]);
   return <section className="mat-loading load-failure paper-stack" role="alert">
     <span className="eyebrow">Filing error</span>
     <h2>This file couldn't be loaded</h2>
-    <p>{navigator.onLine ? "The connection may have dropped." : "This page needs files that are not available offline yet."} {SAVE_IS_SAFE}</p>
+    <p>{navigator.onLine ? "The connection dropped while loading." : "This page needs the network the first time. It will open by itself when you're back online."} {SAVE_IS_SAFE}</p>
     <div className="load-failure-actions">
-      <button type="button" className="button primary" onClick={() => window.location.reload()}>Try again</button>
+      <button type="button" className="button primary" onClick={onRetry}>Try again</button>
       <SavedActivityLinks />
       <button type="button" className="button" onClick={() => navigate({ page: "home" })}>Back to Home</button>
     </div>
   </section>;
 }
 
+/** One attempt at the page: the page itself, the failure notice (retrying through `source`), or the new-version path. */
+async function loadPage<T extends ComponentType<any>>(source: RetryableImport<{ default: T }>): Promise<{ default: T }> {
+  try {
+    return await source.get();
+  } catch (error) {
+    console.warn("A page file could not be loaded.", error);
+    if (!(await newerBuildIsServed())) return { default: (() => <LoadFailedNotice onRetry={source.retry} />) as unknown as T };
+    if (reloadForNewVersion()) return new Promise<{ default: T }>(() => undefined); // the fallback stays up while the page reloads
+    return { default: NewVersionNotice as unknown as T };
+  }
+}
+
 /**
- * React.lazy that survives a deploy: when the build check confirms a newer version, a failed file load reloads the page
- * once, then explains. Any other failure says the file could not be loaded and offers a retry.
+ * React.lazy that survives a deploy and a dropped connection: when the build check confirms a newer version, a failed
+ * file load reloads the page once, then explains. Any other failure shows a notice that retries in place (by itself when
+ * the device comes back online), and the page opened again later loads afresh: React.lazy caches what it resolved, so
+ * each attempt gets its own lazy page (app/shell/retryable-import.ts).
  */
 export function lazyWithRetry<T extends ComponentType<any>>(load: () => Promise<{ default: T }>) {
-  return lazy(async () => {
-    try {
-      return await load();
-    } catch (error) {
-      console.warn("A page file could not be loaded.", error);
-      if (!(await newerBuildIsServed())) return { default: LoadFailedNotice as unknown as T };
-      if (reloadForNewVersion()) return new Promise<{ default: T }>(() => undefined); // the fallback stays up while the page reloads
-      return { default: NewVersionNotice as unknown as T };
-    }
-  });
+  const source = retryableImport(load);
+  const pages = new Map<number, LazyExoticComponent<T>>();
+  const pageFor = (version: number) => {
+    if (!pages.has(version)) pages.set(version, lazy(() => loadPage(source)));
+    return pages.get(version)!;
+  };
+  return function RetryingPage(props: ComponentProps<T>) {
+    // Left after a failure (Back to Home, another tab): the next visit loads afresh. A cleanup, so it runs only for a
+    // mount that was shown, never for a render that suspended while loading.
+    useEffect(() => () => source.freshAfterFailure(), []);
+    const version = useSyncExternalStore(source.subscribe, source.version, source.version);
+    const Page = pageFor(version) as unknown as ComponentType<ComponentProps<T>>;
+    return <Page {...props} />;
+  };
 }
