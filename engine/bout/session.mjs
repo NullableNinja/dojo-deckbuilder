@@ -46,9 +46,11 @@ export class BoutSession {
    * `createGame(setup)`: the engine game for the setup, ready for its first decision. `computer`: the policy for
    * computer seats without a spec. `styles`: the Auto styles file. `plans(id)`: a coaching plan's spec.
    * `styleId(id)`: the style an Auto controller plays (an unknown style plays the default). `autoAllowed(setup)`:
-   * whether the match lets an owned seat go on Auto. `watchSpeed()`: the speed Auto is being watched at.
+   * whether the match lets an owned seat go on Auto. `watchSpeed()`: the speed Auto is being watched at. `watching()`:
+   * whether anyone can see the bout now (a page on screen); an Auto decision made while nobody can is unwatched, however
+   * briefly the page was hidden (lead review of PR #106, M2). Headless runs are always watching.
    */
-  constructor(setup, { createGame, computer = defaultPolicy, styles, plans = null, styleId = (id) => id, autoAllowed = () => true, watchSpeed = () => 1 }) {
+  constructor(setup, { createGame, computer = defaultPolicy, styles, plans = null, styleId = (id) => id, autoAllowed = () => true, watchSpeed = () => 1, watching = () => true }) {
     this.setup = setup;
     this.decisions = [];
     /** Changes of hands, in order (engine/seat-control.mjs). Empty while every seat keeps its starting controller. */
@@ -58,6 +60,7 @@ export class BoutSession {
     /** Set when the engine offered a decision none of whose options it would accept (an engine bug). */
     this.stuck = null;
     this.watchSpeed = watchSpeed;
+    this.watching = watching;
     /** Called after every decision with (mark, index): the recorder (engine/bout/tape.mjs) listens here. */
     this.listeners = [];
     this.styleId = styleId;
@@ -289,7 +292,7 @@ export class BoutSession {
     // style, or the computer judgement a watched seat was handed back to or taken over from.
     const controller = this.controllerOf(seat);
     const auto = isAuto(controller) || (isComputer(controller) && this.isHuman(seat));
-    const unwatched = auto && (this.replaying ? this.replaying.unwatched : this.unwatched);
+    const unwatched = auto && (this.replaying ? this.replaying.unwatched : this.unwatched || !this.watching());
     const speed = auto && !unwatched ? (this.replaying ? this.replaying.speed : this.watchSpeed()) : 1;
     return { seat, own: !pending && game.activePlayer === seat, turn: game.turns ?? 0, window: pending?.kind ?? null, auto, ...(unwatched ? { unwatched: true } : {}), ...(speed > 1 ? { speed } : {}) };
   }

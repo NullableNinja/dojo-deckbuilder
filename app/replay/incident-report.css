@@ -187,7 +187,7 @@
     .replay-seat b { font-size: 16px; overflow-wrap: anywhere; }
     .replay-seat { gap: 4px; }
     .replay-portrait { width: min(45px, 100%); }
-    .replay-transport { position: sticky; bottom: calc(var(--pf-thumb-bar-space) + 4px); z-index: 3; column-gap: 4px; row-gap: 0; padding: 4px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); background: var(--pf-surface); }
+    .replay-transport { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 3; column-gap: 4px; row-gap: 0; padding: 4px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); background: var(--pf-surface); }
     .replay-transport .is-play, .replay-transport button:nth-of-type(4) { flex: 1; }
     .replay-scrub { flex: 1 0 75%; }
     .replay-count { padding-inline-end: 4px; }
@@ -236,4 +236,10 @@
 @layer components {
   /* The Instant Replay's header actions: the way back to the result it was opened from, and All replays. */
   .replay-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+}
+
+/* W2-13: the empty archive, its plain line and one orange way to make the first replay. */
+@layer components {
+  .replay-empty-state { display: grid; justify-items: start; gap: 12px; padding: 14px 16px; border: 1.5px dashed var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface-raised); }
+  .replay-empty-state .button { min-height: 44px; }
 }

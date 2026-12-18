@@ -37,9 +37,15 @@
   .qd-choice__art { display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 3px; background: var(--pf-surface-dim); }
   .qd-choice__art > img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
   .qd-choice__text { display: grid; gap: 2px; padding-right: 18px; }
-  .qd-choice__kind { color: var(--pf-action); font-family: var(--pf-mono); font-size: 8px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+  .qd-choice__kind { color: var(--pf-action-text); font-family: var(--pf-mono); font-size: 8px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
   .qd-choice__text b { font-size: 13px; line-height: 1.25; }
   .qd-choice__text small { display: -webkit-box; overflow: hidden; color: var(--pf-ink-soft); font-size: 10px; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+
+  /* Glyph tiles (W2-16): the amount big, what it does underneath. Gains in ink, costs in stamp red. */
+  .qd-choice__options button.is-glyph { justify-items: center; align-content: center; gap: 4px; min-height: 96px; padding: 12px 10px; text-align: center; }
+  .qd-choice__glyph { color: var(--pf-ink); font-family: var(--pf-display); font-size: clamp(26px, 4vw, 34px); font-weight: 400; line-height: 1; text-transform: uppercase; }
+  .qd-choice__options button.tone-cost .qd-choice__glyph { color: var(--pf-danger); }
+  .qd-choice__result { color: var(--pf-ink-soft); font-size: 12px; font-weight: 700; line-height: 1.35; }
 
   .qd-choice__zones button:hover, .qd-choice__options button:hover { border-color: var(--pf-ink); transform: translateY(-2px); box-shadow: 0 4px 0 var(--pf-line-strong); }
   .qd-choice__zones button:focus-visible, .qd-choice__options button:focus-visible, .qd-choice__secondary button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }

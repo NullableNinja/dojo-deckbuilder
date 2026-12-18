@@ -452,6 +452,7 @@
   gap: 4px;
   min-height: 21px;
 }
+.fighter-status-tray:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 .fighter-status-tray span {
   border: 1px solid rgba(55, 78, 65, .28);
   border-radius: 999px;

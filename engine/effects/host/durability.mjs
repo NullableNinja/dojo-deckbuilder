@@ -17,6 +17,8 @@ function ownEquipment(game) {
       const player = seat(run.actorId);
       const card = game.findInstance(player, run.sourceId);
       if (!card || !player.equipment.includes(card) || game.equipmentIsExhausted(player, card)) return false;
+      // Exhausting is a qualifying use: under the Durability house rule it wears the item
+      // (docs/durability-house-rule-plan.md); with the rule off markUse does nothing.
       game.setEquipmentReady(player, card, false); game.markUse(player, card);
       // "Exhaust this: ..." is the item paying its own cost.
       game.queueSceneEvent("equipmentExhaust", player, { eventCard: card, paidCost: true });
@@ -33,6 +35,7 @@ function ownEquipment(game) {
       return hands;
     },
     /** Exhausted, unbroken equipped items. */
+    // With the Durability house rule off no item is ever broken, so the unbroken filter only matters under it.
     exhaustedItems: (id, type) => (seat(id)?.equipment ?? []).filter((card) => game.equipmentIsExhausted(seat(id), card) && !game.wear.isBroken(game, card) && (!type || card.subtype === type || card.designType === type)),
     /** Ready an exhausted item: its condition and its use limits stay as they are. The scene hears an actual ready once
      * the action is over. */

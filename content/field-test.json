@@ -713,6 +713,8 @@
   "autoContinue": {
     "summary": "Auto-continue on Standing Orders (docs/proposals/progression-plan.md section 3.3; app/ladder/ladder-orders.ts). Every automatic choice is a pure function of the run and its orders, read from this data: never a card or fighter ID. A fighter auto-continues only through floors they have reached in a run they fought at least handShare of by hand (handFloor; records from before auto-continue are grandfathered at their best floor). Bouts pay at the auto-battle table's rate and are charged to the Timesheet's auto-continue source.",
     "handShare": 0.5,
+    "newGroundGate": false,
+    "newGroundGateSummary": "Owner, Dec 17: auto-continue is allowed everywhere, including Floor 1 for a new fighter. With newGroundGate on, a fighter auto-continues only through floors reached in a run fought at least handShare by hand (the record, handFloor, is still kept).",
     "hpLine": 0.4,
     "vendingAbove": 0.6,
     "rareWeight": 1,

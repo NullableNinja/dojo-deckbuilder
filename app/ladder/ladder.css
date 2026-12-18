@@ -116,7 +116,7 @@
     box-shadow: var(--pf-shadow-paper);
   }
   .field-bout-controls button { padding-inline: 5px; }
-  .field-page .pf-pinned-cta { position: sticky; bottom: calc(var(--pf-thumb-bar-space, 66px) + 12px); z-index: 5; }
+  .field-page .pf-pinned-cta { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 5; }
   .field-page .field-offer[aria-pressed="true"] { border-color: var(--pf-action); outline: 2px solid var(--pf-action); background: var(--pf-surface-raised); }
   .field-page .field-offer > span:not(.field-offer-mark) { display: block; overflow: visible; }
   .field-reward-accept, .field-rest .button { width: 100%; min-height: 48px; margin-top: 10px; box-shadow: var(--pf-shadow-paper); }
@@ -219,7 +219,7 @@
   /* A finished run: the report is the page; its buttons stay in reach. */
   .field-page--ended .ladder-map, .field-page--ended .field-kit-fold { display: none; }
   .field-page--ended .field-board { grid-template-areas: "stage"; }
-  .field-page--ended .field-end > .field-actions { position: sticky; bottom: calc(var(--pf-thumb-bar-space, 66px) + 8px); z-index: 5; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow-paper); }
+  .field-page--ended .field-end > .field-actions { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 5; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow-paper); }
   .field-page--ended .field-end > .field-actions > :first-child { grid-column: 1 / -1; }
   .field-page--ended .field-end > .field-actions > .button { width: 100%; }
 
