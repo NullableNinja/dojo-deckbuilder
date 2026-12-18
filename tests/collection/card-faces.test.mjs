@@ -161,9 +161,11 @@ test("a forged card's one-line effect comes from its own effects, not a catalog 
 test("why-chips are a fixed vocabulary of at most two words of at most eight letters", () => {
   const windows = ["Initiate", "Yell", "Ascend", "Defense"].map((window) => ({ kind: "timing", window }));
   const zones = ["High", "Mid", "Low"].map((incoming) => ({ kind: "zone", incoming }));
-  const reasons = [...WHY_NOT_KINDS.filter((kind) => !["zone", "timing"].includes(kind)).map((kind) => ({ kind })), ...zones, ...windows];
+  const staples = ["High", "Mid", "Low"].map((zone) => ({ kind: "stapled", zone }));
+  const bans = ["playAttack", "playKata"].map((action) => ({ kind: "restricted", action, source: "X", until: "thisTurnEnd" }));
+  const reasons = [...WHY_NOT_KINDS.filter((kind) => !["zone", "timing", "stapled"].includes(kind)).map((kind) => ({ kind })), ...staples, ...bans, ...zones, ...windows];
   const chips = reasons.map(whyChip);
-  assert.deepEqual(chips.slice(-7), ["NOT HIGH", "NOT MID", "NOT LOW", "IN INITIATE", "IN YELL", "IN ASCEND", "ON DEFENSE"]);
+  assert.deepEqual(chips.slice(-12), ["STAPLED HIGH", "STAPLED MID", "STAPLED LOW", "ATTACKS DONE", "NO KATAS", "NOT HIGH", "NOT MID", "NOT LOW", "IN INITIATE", "IN YELL", "IN ASCEND", "ON DEFENSE"]);
   assert.equal(new Set(chips).size, chips.length, "every reason has its own words");
   for (const chip of chips) {
     const words = chip.split(" ");
@@ -175,6 +177,17 @@ test("every reason the engine can give has words in content/why-chips.json", () 
   const words = JSON.parse(read("content/why-chips.json"));
   for (const kind of WHY_NOT_KINDS.filter((kind) => kind !== "timing")) assert.ok(words.reasons[kind]?.chip && words.reasons[kind]?.sentence, kind);
   for (const window of ["Initiate", "Yell", "Ascend", "Defense"]) assert.ok(words.timing[window]?.chip && words.timing[window]?.sentence, window);
+  for (const action of ["playAttack", "playKata"]) assert.ok(words.restrictedBy[action]?.chip && words.restrictedBy[action]?.sentence, action);
+});
+
+test("a lock says what holds it: the stapled zone, or the card that ended your Attacks and for how long (mat-clunky PR 3)", () => {
+  assert.equal(whySentence({ kind: "stapled", zone: "High" }, { designType: "Attack" }), "Can't play: you're Stapled to High. Attack High, or discard another card to pull the staple; you have none to discard.");
+  const ban = { kind: "restricted", action: "playAttack", source: "DDB-X", sourceName: "Weaponized Serenity", until: "thisTurnEnd" };
+  assert.equal(whyChip(ban), "ATTACKS DONE");
+  assert.equal(whySentence(ban, { designType: "Attack" }), "Can't play: Weaponized Serenity ended your Attacks this Yell.");
+  assert.equal(whySentence({ ...ban, until: "somethingNew" }, {}), "Can't play: Weaponized Serenity ended your Attacks for now.", "an end the words don't know reads 'for now'");
+  assert.equal(whyChip({ kind: "restricted" }), "LOCKED", "a restriction with no card behind it keeps the general words");
+  assert.equal(stateSpeech({ playable: false, why: { kind: "stapled", zone: "Low" } }), "Not playable now: stapled low.");
 });
 
 test("the lifted card says why as a sentence, in the card's own words", () => {

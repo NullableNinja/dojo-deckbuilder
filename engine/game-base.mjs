@@ -46,6 +46,7 @@ export class Game {
     this.round = 1; this.roundLimitReached = false; this.turns = 0; this.winner = null; this.reason = "";
     this.events = []; this.decisions = []; this.lastPresentedChoice = null; this.cardStats = new Map(); this.marketPurchasedThisRound = false;
     this.shuffleStats = Game.emptyShuffleStats();
+    this.reportOnlyEvents = 0;
     this.invariantFailure = null;
     this.phase = this.definition.turn.phases[0]; this.activePlayer = 0; this.turnOrder = Array.from({ length: this.playerCount }, (_, index) => index); this.turnOrderPosition = 0; this.pendingChoice = null; this.choiceQueue = []; this.declaredAttack = null; this.status = "active";
     this.telemetry = {
@@ -225,7 +226,11 @@ export class Game {
    * How many events the match record holds: the event log without shuffle reports. Anything that keys a decision on
    * the log's length (the bots' replay-safe randomness) reads this, so reporting shuffles never changes how anyone plays.
    */
-  recordedEventCount() { return this.events.length - this.shuffleStats.total; }
+  recordedEventCount() { return this.events.length - this.shuffleStats.total - this.reportOnlyEvents; }
+  /** The event log's length without report-only lines: what the boss memo keys on (engine/bots/boss-memo.mjs). */
+  decisionLogLength() { return this.events.length - this.reportOnlyEvents; }
+  /** Log a line that only explains (mat-clunky PR 3): like a shuffle report, it never moves the bots' log-keyed choices. */
+  report(event) { this.reportOnlyEvents += 1; return this.emit(event); }
 
   /**
    * The generic shuffle effect (core.shuffle; Second Printing programs: action "shuffleDeck"): a seat's deck, with its

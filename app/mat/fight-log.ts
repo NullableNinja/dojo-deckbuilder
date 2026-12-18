@@ -99,7 +99,9 @@ const EVENT_LINES: Record<string, (event: EngineEvent, w: LogWords) => string | 
   "equipment-discarded": (event, w) => `${w.Possessive(event.player)} ${w.cardName(event.card)} is knocked off and discarded.`,
   "reveal-replaced": (event, w) => event.kind === "market" ? `${w.name(event.player)} ${w.verb(event.player, "discard", "discards")} ${w.cardName(event.card)} from the Market; its slot refills.` : null,
   "purchase-surcharge": (event, w) => `${w.cardName(event.card)}: ${w.possessive(event.player)} next paid Market purchase this round costs ${event.amount} more Focus.`,
-  "fighter-restricted": (event, w) => restrictionLine(w.cardName(event.source), w.name(event.player), event.actions),
+  "fighter-restricted": (event, w) => restrictionLine(w.cardName(event.source), w.name(event.player), event.actions, event.expires),
+  // Stapled says where it pins the next Attack (mat-clunky PR 3): nothing else on the mat says why Attacks lock.
+  "status": (event, w) => event.kind === "applied" && event.status === "Stapled" && event.zone ? `${w.name(event.player)} ${w.verb(event.player, "are", "is")} Stapled to ${event.zone}: ${w.possessive(event.player)} next Attack must go ${event.zone}.` : null,
 };
 
 /** The fight log, newest first, as entries. */
@@ -139,10 +141,13 @@ export function shuffleLine(event: EngineEvent, who: string, whose: string, isYo
   return null;
 }
 
-/** What a restriction on one fighter stops, as the log says it (engine restrictFighter actions). */
-const RESTRICTED_ACTIONS: Record<string, string> = { normalReversal: "make a Reversal before the next Honor", voluntaryTag: "tag out at the next Initiate" };
-function restrictionLine(source: string, who: string, actions: unknown): string | null {
-  const stopped = (Array.isArray(actions) ? actions : []).map((action) => RESTRICTED_ACTIONS[String(action)]).filter(Boolean);
+/** What a restriction stops, as the log says it (engine restrictFighter and restrictActions actions). */
+const RESTRICTED_ACTIONS: Record<string, string> = { normalReversal: "make a Reversal before the next Honor", voluntaryTag: "tag out at the next Initiate", playAttack: "play more Attacks", playKata: "play Katas" };
+/** How long a played-card restriction lasts, as the log says it (the restriction's `expires`). */
+const RESTRICTION_UNTIL: Record<string, string> = { thisTurnEnd: " this turn", thisRound: " this round", nextOwnInitiate: " until their next Initiate" };
+const TIMED_ACTIONS = ["playAttack", "playKata"];
+function restrictionLine(source: string, who: string, actions: unknown, expires?: unknown): string | null {
+  const stopped = (Array.isArray(actions) ? actions : []).map((action) => RESTRICTED_ACTIONS[String(action)] && `${RESTRICTED_ACTIONS[String(action)]}${TIMED_ACTIONS.includes(String(action)) ? RESTRICTION_UNTIL[String(expires)] ?? "" : ""}`).filter(Boolean);
   return stopped.length ? `${source}: ${who} cannot ${stopped.join(" or ")}.` : null;
 }
 

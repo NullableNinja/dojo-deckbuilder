@@ -464,9 +464,11 @@ export class SecondPrintingGame extends Game {
 
   /** Is this player forbidden this action right now ("You cannot play Attacks for the rest of this turn")? A restriction
    * on one fighter ("that fighter cannot make a Reversal") binds only while that fighter is the active one. */
-  restricted(playerId, action) {
+  restricted(playerId, action) { return Boolean(this.restrictionOn(playerId, action)); }
+  /** The restriction entry that forbids this action now (its card `source` and when it `expires`), or undefined. */
+  restrictionOn(playerId, action) {
     const active = this.players[playerId]?.activeIndex ?? 0;
-    return (this.sp().restrictions ?? []).some((entry) => entry.player === playerId && entry.actions.includes(action) && (entry.fighterIndex === undefined || entry.fighterIndex === active));
+    return (this.sp().restrictions ?? []).find((entry) => entry.player === playerId && entry.actions.includes(action) && (entry.fighterIndex === undefined || entry.fighterIndex === active));
   }
   /** Forbid the active fighter of this seat an action for a while; the same card's restriction is refreshed, not doubled. */
   restrictFighter(playerId, { actions, expires, source }) {
@@ -2463,6 +2465,16 @@ export class SecondPrintingGame extends Game {
     if (blocked) return blocked;
     if (attackPower(card) > 0 && (this.restricted(player.id, "playAttack") || !this.stapleAllows(player.id, card.instanceId))) return "restricted";
     if (isKataCard(card) && this.restricted(player.id, "playKata")) return "restricted";
+    return null;
+  }
+
+  /** What a "restricted" card is held by, read-only, for the why-chips (engine/why-not.mjs): the restriction a card set
+   * (`source`, `until`, `action`), or the zone the fighter is Stapled to. Null for a block without a recorded cause. */
+  playRestrictionCause(player, card) {
+    const action = attackPower(card) > 0 ? "playAttack" : isKataCard(card) ? "playKata" : null;
+    const entry = action ? this.restrictionOn(player.id, action) : undefined;
+    if (entry) return { kind: "restricted", action, source: entry.source ?? null, until: entry.expires ?? null };
+    if (action === "playAttack" && !this.stapleAllows(player.id, card.instanceId)) return { kind: "stapled", zone: stapledZone(this.sp().ledger, player.id) };
     return null;
   }
 
