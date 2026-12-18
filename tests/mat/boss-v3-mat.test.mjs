@@ -161,3 +161,28 @@ test("accessibility: the Boss HP number sits on a paper chip, so it reads at AA 
   const css = readFileSync(new URL("../../app/mat/boss-v3.css", import.meta.url), "utf8");
   assert.match(css, /\.boss-v3-hp b \{[^}]*color: var\(--pf-ink\); background: var\(--pf-surface-raised\);/);
 });
+
+test("a hand Attack against a Boss with a part never opens the equip sheet, and the hit goes where the header aims (stack review P1)", async () => {
+  const { aimedAction, equipSheetVariants, setBossAim } = await import("../../app/mat/boss-telegraph-state.ts");
+  const session = new EngineSession(setup(11, [byId("warranty-void-final-boss")]));
+  const game = session.game;
+  let attack = null;
+  for (let decision = 0; decision < 400 && !attack; decision += 1) {
+    game.advanceAutomaticEvents();
+    const legal = game.pendingChoice ? [] : game.getLegalActions(0);
+    attack = game.activePlayer === 0 ? legal.find((action) => action.type === "play-attack" && !action.part && !action.replaceCardIds?.length) ?? null : null;
+    if (!attack) step(game);
+  }
+  assert.ok(attack, "a hand Attack comes up");
+  const legal = game.getLegalActions(0);
+  assert.ok(legal.some((action) => action.cardId === attack.cardId && action.part === "warranty-plating"), "the engine offers the part as a variant");
+  assert.deepEqual(equipSheetVariants(legal, attack), [attack], "one choice: no equip sheet");
+  setBossAim(game, "warranty-plating");
+  const sent = aimedAction(game, attack);
+  assert.equal(sent.part, "warranty-plating");
+  assert.ok(session.act(sent));
+  assert.equal(game.v3.aim?.part, "warranty-plating", "the hit is aimed at the part");
+  // A real equip choice (a Weapon swap) still asks, part variants or not.
+  const swap = { type: "play-card", cardId: "w", replaceCardIds: ["old"] };
+  assert.deepEqual(equipSheetVariants([{ type: "play-card", cardId: "w" }, swap, { ...swap, part: "plating" }], { type: "play-card", cardId: "w" }).length, 2);
+});

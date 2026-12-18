@@ -30,7 +30,7 @@ import { koStory } from "../replay/ko-story.ts";
 import { MatchResult } from "../result/match-result";
 import { meritSplitWords } from "../result/merit-split.ts";
 import { banterMode, useMatchCue } from "./banter-runtime";
-import { titleName, useEquipped } from "../collection/cosmetics";
+import { useWornTitle } from "./worn-title";
 import { careerStore, economy } from "../career/career";
 import { matchIdFor } from "../career/career";
 import { commentaryFor, type CommentaryLine } from "./commentary";
@@ -52,7 +52,7 @@ import { finishedFacts, reelable } from "./auto-finished-facts";
 import { AutoReelLayer } from "./auto-finished-card";
 import { EventContextStrip } from "./event-context-strip";
 import { playFoleyCues, setFoleySettings, useFoleySettings } from "../ui/paper-foley";
-import { aimedAction, BossTelegraphStrip } from "./boss-telegraph";
+import { aimedAction, BossTelegraphStrip, equipSheetVariants } from "./boss-telegraph";
 import { CharacterCard, type CharacterCardData } from "../cards/character-card";
 import { CardPicture, isDigitalCard, DockButton, OfferChip, type DeskView, TargetChips, dockButtons, dockExtras, PHASE_WORD, SeatContext, actionHint, answerHint, bossTitle, coachLine, dockLabel, handHeading, primaryAction, type MatCard } from "./mat-parts";
 import { PhoneMat, usePhoneMat, type PhoneMatProps } from "./phone-mat";
@@ -249,11 +249,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const layout = usePhoneMat();
   const phone = layout.phone;
   const sound = useFoleySettings();
-  const cosmetics = useEquipped();
-  // The title reads the career's level and the kata record from storage; a tap changes neither, so it is worked out
-  // again only when the career or the outfit does.
-  const careerState = careerStore.get().state;
-  const wornTitle = useMemo(() => titleName(cosmetics, economy.trackPosition(careerState)), [cosmetics, careerState]);
+  const wornTitle = useWornTitle();
   // The Face-off plays once, before the first bell of a new two-fighter match (not on a resumed save).
   // The K.O. Comic Strip plays once when a match ends on a knockout, before the result and payroll.
   const story = useMemo(() => game.winner !== null ? koStory(game) : null, [game.winner !== null]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -462,7 +458,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     if (handChoice) { choose(card.instanceId!); return; }
     const action = primaryAction(legal, card);
     if (!action) return;
-    const variants = legal.filter((candidate) => candidate.type === action.type && candidate.cardId === card.instanceId);
+    const variants = equipSheetVariants(legal, action);
     // Equipping over a full set of Hands discards Weapons; always ask first (owner decision 17).
     if (variants.length > 1 || variants.some((candidate) => candidate.replaceCardIds?.length)) { setEquipChoices(variants); return; }
     // An Any-zone Attack asks for its zone next; keep its per-zone preview for that dialog.
