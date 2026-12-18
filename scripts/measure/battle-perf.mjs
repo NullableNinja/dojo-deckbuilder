@@ -9,7 +9,8 @@
 //   node scripts/measure/battle-perf.mjs --think 10000          wait 10 s on Play's setup screen before tapping Start
 //   node scripts/measure/battle-perf.mjs --http1                 serve over HTTP/1.1 (the default is HTTP/2 + gzip, as Pages)
 //   node scripts/measure/battle-perf.mjs --ab base-dist,head-dist --profile phone --out ab.json
-//                                                                the tap check: 48 taps a side, base and head interleaved
+//                                                                the tap and frame checks: base and head interleaved,
+//                                                                48 taps and 8 sessions of 20 s of Auto bout a side
 //
 // What it measures, per profile:
 //   - load: first contentful paint, "ready" and time to interactive (ready, pushed past every long task until the main
@@ -26,7 +27,7 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { frameStats, round, tapStats, tapVerdict } from "../lib/battle-perf-stats.mjs";
+import { frameStats, frameVerdict, round, tapStats, tapVerdict } from "../lib/battle-perf-stats.mjs";
 import { serveDist } from "./perf-audit.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -53,6 +54,10 @@ const OPTIONS = {
   tapsPerSide: Number(flag("--taps", 48)),
   /** Calibration only: a busy-wait of this many ms in every head tap, to prove the check catches a slower build. */
   slowHeadMs: Number(flag("--slow-head-ms", 0)),
+  /** Calibration only: a busy-wait of this many ms in every head frame while frames are recorded. */
+  slowHeadFrameMs: Number(flag("--slow-head-frame-ms", 0)),
+  /** Ms of Auto bout each --ab session records frames for, after its taps. */
+  frameWindowMs: Number(flag("--frame-window", 20_000)),
 };
 
 // DevTools "Fast 3G" (562.5 ms RTT, 1.44 Mbit/s down) and CPU 4x: the same mid phone as scripts/measure/perf-audit.mjs.
@@ -93,9 +98,10 @@ function instruments({ seed, storage }) {
   requestAnimationFrame(tick);
 }
 
-async function openPage(browser, profile, storage = {}, { slowTapMs = 0 } = {}) {
+async function openPage(browser, profile, storage = {}, { slowTapMs = 0, slowFrameMs = 0 } = {}) {
   const context = await browser.newContext({ ...profile.context, serviceWorkers: "block", ignoreHTTPSErrors: true });
   await context.addInitScript(instruments, { seed: OPTIONS.seed, storage });
+  if (slowFrameMs) await context.addInitScript((ms) => { const loop = () => { if (window.__battlePerf?.recording) { const until = performance.now() + ms; while (performance.now() < until) { /* calibration: a slower build's frame */ } } requestAnimationFrame(loop); }; requestAnimationFrame(loop); }, slowFrameMs);
   if (slowTapMs) await context.addInitScript((ms) => addEventListener("pointerdown", () => { const until = performance.now() + ms; while (performance.now() < until) { /* calibration: a slower build's tap */ } }, true), slowTapMs);
   const page = await context.newPage();
   page.setDefaultTimeout(60_000);
@@ -286,15 +292,31 @@ async function measureProfile(browser, name) {
 /** Taps one tap-check session takes: a fresh mat, a few taps round the hand, closed (the next session is the other build). */
 const TAPS_PER_SESSION = 6;
 
-/** One session on a build: a new page, Start duel, the mat, TAPS_PER_SESSION taps. CPU as the profile; no network
- * throttle (a tap's frame never waits on the network, and loading the mat on Fast 3G would only make the job longer). */
-async function tapSession(browser, profile, base, slowTapMs) {
-  const { context, page } = await openPage(browser, { ...profile, network: null }, {}, { slowTapMs });
+/** Hands the seat to Auto and records every frame gap for `windowMs` (a scene reveal is acknowledged, as in a bout). */
+async function recordFrames(page, windowMs) {
+  await clearDialogs(page);
+  await page.getByRole("button", { name: /Auto battle/ }).click();
+  await page.getByRole("button", { name: "Start Auto" }).click();
+  await page.evaluate(() => { const perf = window.__battlePerf; perf.frames.length = 0; perf.recording = true; });
+  for (const until = Date.now() + windowMs; Date.now() < until;) {
+    const reveal = page.locator("dialog[open] .scene-reveal-dismiss:enabled");
+    if (await reveal.count()) await attempt(reveal.first().click({ timeout: 3000 }));
+    await page.waitForTimeout(1000);
+  }
+  return page.evaluate(() => { const perf = window.__battlePerf; perf.recording = false; return perf.frames; });
+}
+
+/** One session on a build: a new page, Start duel, the mat, TAPS_PER_SESSION taps, then frameWindowMs of Auto bout.
+ * CPU as the profile; no network throttle (a tap's frame never waits on the network, and loading the mat on Fast 3G
+ * would only make the job longer). */
+async function abSession(browser, profile, base, { slowTapMs = 0, slowFrameMs = 0 } = {}) {
+  const { context, page } = await openPage(browser, { ...profile, network: null }, {}, { slowTapMs, slowFrameMs });
   try {
     await startMatch(page, base);
     await enterMat(page);
     const input = await measureInput(page, { tapCount: TAPS_PER_SESSION, cycle: true });
-    return { taps: input.raw, response: input.rawResponse };
+    const frames = OPTIONS.frameWindowMs > 0 ? await recordFrames(page, OPTIONS.frameWindowMs) : [];
+    return { taps: input.raw, response: input.rawResponse, frames };
   } finally {
     await context.close();
   }
@@ -307,22 +329,25 @@ async function tapSession(browser, profile, base, slowTapMs) {
 async function measureAB(browser, [baseDist, headDist]) {
   const servers = await Promise.all([baseDist, headDist].map((dist) => serveDist(dist, { http2: OPTIONS.http2 })));
   const [base, head] = servers.map((server) => `${server.origin}${server.base}`);
-  const sides = { base: { taps: [], response: [] }, head: { taps: [], response: [] } };
+  const sides = { base: { taps: [], response: [], frames: [] }, head: { taps: [], response: [], frames: [] } };
   const profile = PROFILES[OPTIONS.profiles[0]];
   try {
     for (let round = 0; sides.base.taps.length < OPTIONS.tapsPerSide || sides.head.taps.length < OPTIONS.tapsPerSide; round += 1) {
       if (round > OPTIONS.tapsPerSide) throw new Error("the mat gave too few taps to reach the tap check's count");
       const order = round % 2 ? ["head", "base"] : ["base", "head"];
       for (const side of order) {
-        const session = await tapSession(browser, profile, side === "base" ? base : head, side === "head" ? OPTIONS.slowHeadMs : 0);
+        const slow = side === "head" ? { slowTapMs: OPTIONS.slowHeadMs, slowFrameMs: OPTIONS.slowHeadFrameMs } : {};
+        const session = await abSession(browser, profile, side === "base" ? base : head, slow);
         sides[side].taps.push(...session.taps);
         sides[side].response.push(...session.response);
+        sides[side].frames.push(session.frames);
       }
     }
   } finally {
     servers.forEach((server) => server.close());
   }
-  return { profile: OPTIONS.profiles[0], slowHeadMs: OPTIONS.slowHeadMs, ...sides, verdict: tapVerdict(sides.base.taps, sides.head.taps) };
+  const frames = OPTIONS.frameWindowMs > 0 ? frameVerdict(sides.base.frames, sides.head.frames) : null;
+  return { profile: OPTIONS.profiles[0], slowHeadMs: OPTIONS.slowHeadMs, slowHeadFrameMs: OPTIONS.slowHeadFrameMs, ...sides, verdict: tapVerdict(sides.base.taps, sides.head.taps), frames };
 }
 
 // ---------- Report ----------
@@ -349,7 +374,8 @@ if (OPTIONS.ab) {
     writeFileSync(OPTIONS.out, JSON.stringify({ measuredAt: new Date().toISOString(), seed: OPTIONS.seed, ab }, null, 2));
     const { verdict } = ab;
     console.log(`Tap to next frame, interleaved: base ${verdict.taps[0]} taps p50 ${verdict.was} ms, head ${verdict.taps[1]} taps p50 ${verdict.now} ms (${verdict.change}%), one-sided p ${verdict.p}.`);
-    console.log(`Raw taps: ${OPTIONS.out}`);
+    if (ab.frames) console.log(`Frames, interleaved: base ${ab.frames.sessions[0]} sessions p95 ${ab.frames.was} ms, head ${ab.frames.sessions[1]} sessions p95 ${ab.frames.now} ms (${ab.frames.change}%), Mann-Whitney over sessions p ${ab.frames.p}.`);
+    console.log(`Raw taps and frames: ${OPTIONS.out}`);
   } finally {
     await browser.close();
   }

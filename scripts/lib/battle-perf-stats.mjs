@@ -100,6 +100,25 @@ export function tapVerdict(base, head, { tolerance = 0.15, alpha = 0.01, minTaps
   return { key: "tap p50", was, now, change: round(change * 100), p: round(p, 4), taps: [base.length, head.length], enough, worse: enough && change > tolerance && p < alpha };
 }
 
+/**
+ * The frame check on interleaved sessions (battle-perf.mjs --ab): each side's frame gaps from every session. A single
+ * bout's p95 sits on a frame step (16.7 ms while under 5% of frames drop, 33.3 ms once a few more do), so one run's p95
+ * flips on noise. Here the p95 of each side's pooled frames must be more than `tolerance` worse AND the head's frames
+ * must be slower as a whole, beyond the job's noise: a one-sided Mann-Whitney test over sessions (each session's mean
+ * frame gap is one sample, the sessions being the independent runs), p < `alpha`. One unlucky session cannot fail it;
+ * a cost on every frame does.
+ */
+export function frameVerdict(baseSessions, headSessions, { tolerance = 0.15, alpha = 0.01, minSessions = 6 } = {}) {
+  const was = quantile(baseSessions.flat(), 0.95), now = quantile(headSessions.flat(), 0.95);
+  const sessions = [baseSessions.length, headSessions.length];
+  const enough = sessions.every((count) => count >= minSessions);
+  if (was == null || now == null) return { key: "p95 frame", was, now, change: null, p: null, sessions, enough, worse: false };
+  const meanGap = (frames) => frames.reduce((sum, gap) => sum + gap, 0) / Math.max(1, frames.length);
+  const p = slowerPValue(baseSessions.map(meanGap), headSessions.map(meanGap));
+  const change = was ? (now - was) / was : 0;
+  return { key: "p95 frame", was: round(was), now: round(now), change: round(change * 100), p: round(p, 4), sessions, enough, worse: enough && change > tolerance && p < alpha };
+}
+
 /** The numbers the CI perf check guards (the phone profile): the bout's p95 frame time, and the tap's p50 to the next frame and to the paint that answers it. */
 export const GUARDED = [
   { key: "p95 frame", read: (run) => run?.frames?.p95 },
