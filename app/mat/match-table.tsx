@@ -13,7 +13,7 @@ import { SceneReveal } from "../story/scene-reveal";
 import { useSheetTabTrap } from "./sheet-tab-trap";
 import { useCardMotion } from "../cards/use-card-motion";
 import type { EngineCard } from "./clash-engine.ts";
-import { tableCardName, type CardNameSource } from "./session-card-name.ts";
+import { sceneChangeOf, type CardNameSource } from "./session-card-name.ts";
 import { EngineSession, type TableOptions, type EngineAction, type EngineGame, type EnginePending, type EngineSeat, type SavedSession } from "./engine-session.ts";
 import { ASCEND_STATIONS, choicePrompt, choiceTitle, draftSheet, standingOfferSheet, fightLog, fightLogEntries, findInstance, incomingAttack, latestExchange, livePreviews, matPhase, type PreviewLine } from "./mat-view.ts";
 import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
@@ -234,7 +234,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   useSheetTabTrap(equipSheet, Boolean(equipChoices));
   // A quiet Breakthrough offer's sheet, opened from its chip (or at once, for a player who asked for that in Settings).
   const [offerOpen, setOfferOpen] = useState(false);
-  const [sceneReveal, setSceneReveal] = useState<{ key: number; card: MatCard; previous: string | null; round: number; showing: boolean } | null>(null);
+  const [sceneReveal, setSceneReveal] = useState<{ key: number; card: MatCard; opening: boolean; leaving: string | null; round: number; showing: boolean } | null>(null);
   const overlayHeld = useShellOverlay();
   const shellRef = useRef<HTMLElement>(null);
   /** When the moment on screen (a hit, a block, a K.O.) has played out; the computer waits for it before moving again. */
@@ -440,7 +440,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     // Unattended Auto keeps moving and logs its scenes. When the player is reading an open dialog, keep the
     // change queued for them and let the dialog finish before revealing it.
     if (autoOn && !shellOverlayHeld() && !domModalOpen(document)) return;
-    setSceneReveal({ key: Date.now(), card: location, previous: previous ? tableCardName(game as unknown as CardNameSource, previous) : null, round: game.round, showing: false });
+    setSceneReveal({ key: Date.now(), card: location, ...sceneChangeOf(game as unknown as CardNameSource, previous), round: game.round, showing: false });
   }, [tick, over]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The reveal holds the shell once it opens. Keep it mounted while that hold is active.
@@ -599,7 +599,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     {cue && !over && <MatchCue key={cue.id} said={cue} name={game.players.find((seat) => seat.character.catalogId === cue.speakerId)?.character.name ?? ""} side={game.players[HUMAN]?.character.catalogId === cue.speakerId ? "player" : "ai"} still={reducedMotion} />}
     {facingOff && <FaceOff left={human} right={computer} matchId={matchIdFor(session.setup)} mode={banterMode(session.setup.event)} still={reducedMotion} briefing={session.setup.event?.kind === "exam" ? session.setup.event.context : undefined} onDone={() => setFacingOff(false)} />}
     {packOpen && !facingOff && <CarePackageReveal game={game} seat={HUMAN} still={reducedMotion} onDone={() => setPackOpen(false)} />}
-    {sceneReveal?.showing && !over && <SceneReveal key={sceneReveal.key} card={sceneReveal.card} art={artistUrl(sceneReveal.card)} previousName={sceneReveal.previous} round={sceneReveal.round} opening={sceneReveal.previous === null} targetSelector=".phone-shell .pm-location, .playtest-shell--live .combat-stage-heading > button" reducedMotion={reducedMotion} onDone={() => setSceneReveal(null)} />}
+    {sceneReveal?.showing && !over && <SceneReveal key={sceneReveal.key} card={sceneReveal.card} art={artistUrl(sceneReveal.card)} previousName={sceneReveal.leaving} round={sceneReveal.round} opening={sceneReveal.opening} targetSelector=".phone-shell .pm-location, .playtest-shell--live .combat-stage-heading > button" reducedMotion={reducedMotion} onDone={() => setSceneReveal(null)} />}
     <FileSheet open={draftTrialComplete} title="Two-turn tryout complete" eyebrow="Card Forge" onClose={() => setPastDraftTrial(true)} doneLabel="Keep playing"
       foot={<button type="button" className="button primary" onClick={onExit}>Back to your draft</button>}>
       <p>Return to the builder to adjust or save your card, or keep playing this practice bout.</p>
