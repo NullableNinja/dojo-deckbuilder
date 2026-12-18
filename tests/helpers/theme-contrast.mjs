@@ -1,6 +1,6 @@
 // Theme token contrast for the CSS tests: reads the light and dark token blocks of app/ui/globals.css (never copied
 // values), resolves a token to a colour and gives the WCAG contrast ratio of two colours, so a token change that breaks
-// a pair fails the test that names it.
+// a pair fails the test that names it. Also reads which token a stylesheet rule uses, so a test checks the real pair.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
@@ -35,3 +35,29 @@ export function resolve(tokens, value, depth = 0) {
 
 const luminance = (rgb) => { const [r, g, b] = rgb.map((channel) => { const c = channel / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 export const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+
+/** A stylesheet of the app with its comments removed. */
+export const readCss = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+
+/** The body of the last rule with this exact selector text in a stylesheet, and where it starts. */
+export function ruleOf(file, selector) {
+  const css = readCss(file);
+  const at = css.lastIndexOf(`${selector} {`);
+  assert.ok(at >= 0, `${file} has ${selector}`);
+  return { body: css.slice(css.indexOf("{", at) + 1, css.indexOf("}", at)), at, css };
+}
+
+/** The var(--pf-*) token a property takes in the last rule with this exact selector text. */
+export function tokenOf(file, selector, property) {
+  const value = new RegExp(`(?:^|[;{\\s])${property}:\\s*var\\((--pf-[\\w-]+)`).exec(` ${ruleOf(file, selector).body}`);
+  assert.ok(value, `${selector} takes its ${property} from a --pf token`);
+  return value[1];
+}
+
+/** Non-text contrast (WCAG 1.4.11): every pair reaches 3:1 in light and in dark. */
+export function assertThreeToOne(pairs) {
+  for (const [label, foreground, background] of pairs) for (const [theme, tokens] of Object.entries(THEMES)) {
+    const ratio = contrast(resolve(tokens, `var(${foreground})`), resolve(tokens, `var(${background})`));
+    assert.ok(ratio >= 3, `${theme}: ${label}, ${foreground} on ${background}, is ${ratio.toFixed(2)}:1`);
+  }
+}

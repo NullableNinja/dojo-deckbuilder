@@ -147,7 +147,9 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
 .forge-gold-faces .pf-face { width: 100%; }
 .forge-gold-faces .forge-gold-arrow { rotate: none; }
 .forge-gold-actions { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; }
-.forge-gold-spend { gap: 10px; min-height: 52px; color: var(--pf-ink); background: var(--pf-brass-soft); border: 2px solid var(--pf-brass); box-shadow: 4px 5px 0 var(--pf-brass); font: 400 19px/1.1 var(--pf-display); text-transform: uppercase; }
+.forge-gold-spend { gap: 10px; min-height: 52px; font: 400 19px/1.1 var(--pf-display); text-transform: uppercase; }
+/* Live brass only while the spend is open: blocked, the shared disabled look (globals.css, utilities) shows instead. */
+.forge-gold-spend:not([aria-disabled="true"]) { color: var(--pf-ink); background: var(--pf-brass-soft); border: 2px solid var(--pf-brass); box-shadow: 4px 5px 0 var(--pf-brass); }
 .forge-gold-spend small { font: 800 11px/1.2 var(--pf-mono); }
 .forge-gold-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .forge-gold-picks button { display: grid; gap: 3px; width: 100%; min-height: 60px; padding: 8px 12px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-left: 4px solid var(--pf-brass); border-radius: var(--pf-radius-small); text-align: left; font: inherit; cursor: pointer; }

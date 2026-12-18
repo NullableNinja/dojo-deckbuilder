@@ -292,7 +292,6 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
   </TopLayer>;
 }
 
-/** The Instant Replay page, with a way back to this result (app/result/result-return.ts). */
 /** The HP the player ends on: the number, and a bar in its health tier's colour (app/ui/hp-words.ts). */
 function ResultHp({ hp, maxHp, won }: { hp: number; maxHp: number; won: boolean }) {
   const left = Math.max(0, hp);
@@ -304,6 +303,7 @@ function ResultHp({ hp, maxHp, won }: { hp: number; maxHp: number; won: boolean 
   </dl>;
 }
 
+/** The Instant Replay page, with a way back to this result (app/result/result-return.ts). */
 function watchOnReplayPage(code: string, saved: SavedSession, move = 0) {
   keepResultFor(code, saved, move);
   navigate({ page: "replay", code });

@@ -58,6 +58,10 @@
     /* Burning on the HP bar (flame tips, spark glow). Its own value, never an alias of the action colour, which the
        accent setting re-colours (teal under Guard): a status reads the same whatever the accent. */
     --pf-status-fire: #bf4630;
+    /* The other HP-bar statuses' hues (app/mat/hp-bar.css), and the ink every status layer is edged with: a theme's darkest
+       board ink, 3:1 or more on each health tier's fill in both themes, so a status shows on any tier. */
+    --pf-status-ink: var(--pf-board-charcoal);
+    --pf-status-frost: #d6ecf7; --pf-status-water: #2f86d6; --pf-status-heal: #f2a7c3; --pf-status-poison: #6b3fd0; --pf-status-shock: #e8b400;
     --pf-violet: #685582;
     --pf-danger: #b83c39;
     /* Text placed on always-ink surfaces (header, footer, ink cards, stamps). Never a fill. */
@@ -168,6 +172,7 @@
     --pf-brass-on-ink: #ecd59c; --pf-brass-text: #e8bd62; --pf-focus: var(--pf-brass); --pf-on-blue: #16181b; --pf-blue-fill: #2b5580; --pf-on-blue-fill: #fffaf0; --pf-scrim: rgba(8, 9, 11, .8);
     --pf-ink-panel: #2d3239;
     --pf-on-guard: #16181b; --pf-status-fire: #f3866c;
+    --pf-status-frost: #bfe3f7; --pf-status-water: #75b9ec; --pf-status-heal: #f4b6cb; --pf-status-poison: #a388f2; --pf-status-shock: #f2cd3c;
     --pf-auto-tape: #3b5674; --pf-auto-tape-ink: #f3f1ec; --pf-auto-tape-edge: var(--pf-brass-on-ink);
     --pf-tour-scrim: rgba(6, 7, 9, .68); --pf-tour-ring: var(--pf-brass); --pf-tour-ring-shadow: rgba(0, 0, 0, .7);
     --pf-auto-hand-filter: saturate(.4) brightness(.66);

@@ -2,11 +2,13 @@
 // phone, the table and the result), one disabled-button rule, the review meter in brass, no Tag Team green, and the scene
 // reveal's "Leaving" line in the stage cream token. After the lead's review: the non-text contrast of the Guarded glyph,
 // the review meter and the result's HP tiers (3:1, light and dark, from the token values), an accent-proof Burning
-// colour, and the Rushed and Creased looks kept. Every rule is read from the source, as the other CSS tests do.
+// colour, and the Rushed and Creased looks kept. After the second review: no local disabled opacity anywhere, the empty
+// review meter's edge, the boss HP in the health tiers. Every rule is read from the source, as the other CSS tests do.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { THEMES, contrast, resolve } from "../helpers/theme-contrast.mjs";
+import { execFileSync } from "node:child_process";
+import { THEMES, assertThreeToOne, ruleOf, tokenOf } from "../helpers/theme-contrast.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 
@@ -40,24 +42,6 @@ test("the scene reveal's Leaving line and the review meter use tokens", () => {
   assert.doesNotMatch(read("app/mat/mat.css").match(/\.scene-reveal-previous \{[^}]*\}/)[0], /rgba\(/);
   assert.match(read("app/today/quarterly-review.css"), /::-webkit-progress-value \{ background: var\(--pf-brass-text\)/);
 });
-
-/** The var(--pf-*) token a property takes in the last rule with this exact selector text. */
-function tokenOf(file, selector, property) {
-  const css = read(file);
-  const at = css.lastIndexOf(`${selector} {`);
-  assert.ok(at >= 0, `${file} has ${selector}`);
-  const value = new RegExp(`(?:^|[;{\\s])${property}:\\s*var\\((--pf-[\\w-]+)`).exec(css.slice(at, css.indexOf("}", at)));
-  assert.ok(value, `${selector} takes its ${property} from a --pf token`);
-  return value[1];
-}
-
-/** Non-text contrast (WCAG 1.4.11): every pair reaches 3:1 in light and in dark. */
-function assertThreeToOne(pairs) {
-  for (const [label, foreground, background] of pairs) for (const [theme, tokens] of Object.entries(THEMES)) {
-    const ratio = contrast(resolve(tokens, `var(${foreground})`), resolve(tokens, `var(${background})`));
-    assert.ok(ratio >= 3, `${theme}: ${label}, ${foreground} on ${background}, is ${ratio.toFixed(2)}:1`);
-  }
-}
 
 test("the Guarded shield's glyph reaches 3:1 on the guard colour in both themes", () => {
   const shield = "  .hp-shield";
@@ -96,4 +80,61 @@ test("Rushed and Creased keep a look on the table's HP bar, drawn in tokens over
 
 test("the phone HUD portrait casts the printed-object shadow", () => {
   assert.match(read("app/mat/hp-bar.css"), /\.hud-portrait \{[^}]*box-shadow: 2px 2px 0 var\(--pf-object-shadow\)/);
+});
+
+const tracked = (glob) => execFileSync("git", ["ls-files", glob], { cwd: new URL("../..", import.meta.url), encoding: "utf8" }).split("\n").filter(Boolean);
+
+/** Every class that shares a className with .button or .bout-fight somewhere in the app's markup. */
+function buttonClasses() {
+  const classes = new Set(["button", "bout-fight"]);
+  for (const file of tracked("app/**/*.tsx")) for (const match of readFileSync(new URL(`../../${file}`, import.meta.url), "utf8").matchAll(/className=\{?["`]([^"`]*)["`]/g)) {
+    const names = match[1].split(/[\s${}]+/).filter(Boolean);
+    if (names.includes("button") || names.includes("bout-fight")) names.forEach((name) => classes.add(name));
+  }
+  for (const modifier of ["primary", "ghost"]) classes.delete(modifier);
+  return classes;
+}
+
+test("no stylesheet dims a disabled button with its own opacity: the shared rule is the one disabled look", () => {
+  const classes = buttonClasses();
+  const offenders = [];
+  for (const file of tracked("app/**/*.css")) {
+    if (file === "app/ui/globals.css") continue;
+    for (const [, selector, body] of read(file).matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (!/:disabled|\[aria-disabled/.test(selector) || !/(?:^|[;\s])opacity\s*:/.test(body)) continue;
+      if ([...selector.matchAll(/\.([\w-]+)/g)].some(([, name]) => classes.has(name))) offenders.push(`${file}: ${selector.trim()}`);
+    }
+  }
+  assert.deepEqual(offenders, []);
+});
+
+test("the Field Test's reward button lifts only while it is live", () => {
+  const ladder = read("app/ladder/ladder.css");
+  assert.doesNotMatch(ladder, /\.field-reward-accept, \.field-rest \.button \{[^}]*box-shadow/, "an unlayered shadow beats the shared flat disabled look");
+  assert.match(ladder, /:is\(\.field-reward-accept, \.field-rest \.button\):not\(:disabled\) \{ box-shadow: var\(--pf-shadow-paper\); \}/);
+});
+
+test("the Forge's Gold Star spend takes the shared disabled look when it is blocked", () => {
+  assert.doesNotMatch(read("app/forge/card-forge.css"), /(^|\n)\.forge-gold-spend \{[^}]*(background|border|box-shadow):/, "its live brass is for the live button only");
+  assert.match(read("app/forge/card-forge.css"), /\.forge-gold-spend:not\(\[aria-disabled="true"\]\) \{[^}]*background: var\(--pf-brass-soft\)/);
+});
+
+test("the empty review meter shows its edge: the border reaches 3:1 on the scorecard in both themes", () => {
+  const file = "app/today/quarterly-review.css";
+  const border = /border: [\d.]+px solid var\((--pf-[\w-]+)\)/.exec(ruleOf(file, ".qr-next-reward progress").body);
+  assert.ok(border, "the meter has a token border");
+  assertThreeToOne([["the meter's border on its card", border[1], tokenOf(file, ".qr-scorecard", "background")]]);
+});
+
+test("the Boss HP bars take the health tiers on a dark track, 3:1 in both themes", () => {
+  for (const [file, block, markup] of [["app/mat/boss-v3.css", "boss-v3-hp", "app/mat/boss-v3-strip.tsx"], ["app/mat/boss-telegraph.css", "boss-v2-hp", "app/mat/boss-telegraph.tsx"]]) {
+    assert.doesNotMatch(read(file), new RegExp(`\\.${block}-fill \\{[^}]*--pf-action`), file);
+    assert.match(readFileSync(new URL(`../../${markup}`, import.meta.url), "utf8"), new RegExp(`className=\\{\`${block} hp-tier-\\$\\{healthTier\\(`), markup);
+    const track = tokenOf(file, `  .${block}`, "background");
+    assertThreeToOne(["healthy", "warning", "critical"].map((tier) => [`${block} ${tier}`, tokenOf(file, `  .${block}.hp-tier-${tier} .${block}-fill`, "background"), track]));
+  }
+});
+
+test("the Instant Replay note sits on its own function", () => {
+  assert.match(readFileSync(new URL("../../app/result/match-result.tsx", import.meta.url), "utf8"), /\/\*\* The Instant Replay page[^\n]*\*\/\nfunction watchOnReplayPage\(/);
 });

@@ -1,9 +1,8 @@
 /* The life bar on the engine mat's HUD: the fill takes its health tier's colour (--pf-health-*, the same tiers and
    breakpoints as the phone mat and the result, app/ui/hp-words.ts), with a gloss stripe, 5-HP notches, a manila chip
-   trail that drains after a Hit, a flash on heals, and a decoration layer per status (ink bubbles, fire, frost, water, a
-   guard outline and shield, bleeding drips, a haste glow, crease lines). Tokens only, so light and dark are the same
-   rules. The bar keeps its slanted paper-strip frame from playtest.css; only the fill changes here. Reduced motion keeps
-   every colour and drops the movement. */
+   trail that drains after a Hit, a heal flash, and a static layer per status, each edged in --pf-status-ink so it shows
+   on every tier in both themes. Tokens only, so light and dark are the same rules. The bar keeps its slanted
+   paper-strip frame from mat.css; only the fill changes here. Reduced motion keeps every layer and drops the movement. */
 @layer components {
   /* The tier in words under the HP number (Steady, Hurt, Critical): the colour bands are never the only signal. */
   .battle-hud-fighter .hp-tier-word { display: block; margin-top: 3px; color: var(--stage-gold, var(--mat-ink-soft)); font: 800 10px/1 var(--pf-label); letter-spacing: .1em; text-shadow: none; text-transform: uppercase; white-space: nowrap; }
@@ -19,27 +18,34 @@
   .playtest-shell.mat-v3 .battle-hud-fighter.hp-tier-healthy .hp-row > i > em.hp-fill { background: var(--pf-health-high) !important; }
   .playtest-shell.mat-v3 .battle-hud-fighter.hp-tier-warning .hp-row > i > em.hp-fill { background: var(--pf-health-warning) !important; }
   .playtest-shell.mat-v3 .battle-hud-fighter.hp-tier-critical .hp-row > i > em.hp-fill { background: var(--pf-health-critical) !important; }
-  /* Guarded is a guard semantic: the bar is outlined in the guard colour (and the shield sits on its end). */
-  .playtest-shell.mat-v3 .battle-hud-fighter.hp-guarded .hp-row > i { outline: 2px solid var(--pf-guard); outline-offset: 1px; }
-  /* Rushed and Creased have no decoration layer of their own, so their old looks become a layer over the tier fill:
-     Rushed amber haste streaks (ink-edged, so they show on the amber Hurt tier too) and an amber glow, Creased a steel
-     crumple with ink fold lines. ::before sits under the gloss. */
-  .playtest-shell.mat-v3 .battle-hud-fighter:is(.hp-rushed, .hp-creased) .hp-row > i > em.hp-fill::before { content: ""; position: absolute; inset: 0; pointer-events: none; }
-  .playtest-shell.mat-v3 .battle-hud-fighter.hp-rushed .hp-row > i > em.hp-fill::before { background: repeating-linear-gradient(115deg, transparent 0 8px, var(--pf-board-line-strong) 8px 9px, color-mix(in srgb, var(--pf-brass) 90%, transparent) 9px 12px, transparent 12px 16px), linear-gradient(180deg, transparent 45%, color-mix(in srgb, var(--pf-brass) 50%, transparent)); }
-  .playtest-shell.mat-v3 .battle-hud-fighter.hp-creased .hp-row > i > em.hp-fill::before { background: repeating-linear-gradient(115deg, var(--pf-board-line-strong) 0 2px, transparent 2px 14px), color-mix(in srgb, var(--pf-object-steel) 55%, transparent); }
+  /* Guarded is a guard semantic: the bar is outlined in the guard colour, on its ink border (and the shield sits on its end). */
+  .playtest-shell.mat-v3 .battle-hud-fighter.hp-guarded .hp-row > i { outline: 2px solid var(--pf-guard); outline-offset: 0; }
+  /* Every status has a static layer, drawn whatever the motion setting: the animations in the motion block only add
+     movement. Each layer is edged in --pf-status-ink, which reaches 3:1 on every tier fill in both themes
+     (tests/build/hp-status-layers.test.mjs). Statuses with no element of their own draw on the fill's ::before, under
+     the gloss: Rushed amber haste streaks and glow, Creased a steel crumple with fold lines, Shocked charged stripes,
+     Poisoned bubbles, Bleeding drops. */
+  .playtest-shell.mat-v3 .battle-hud-fighter:is(.hp-rushed, .hp-creased, .hp-shocked, .hp-poisoned, .hp-bleeding) .hp-row > i > em.hp-fill::before { content: ""; position: absolute; inset: 0; pointer-events: none; }
+  .playtest-shell.mat-v3 .battle-hud-fighter.hp-rushed .hp-row > i > em.hp-fill::before { background: repeating-linear-gradient(115deg, transparent 0 8px, var(--pf-status-ink) 8px 9px, color-mix(in srgb, var(--pf-brass) 90%, transparent) 9px 12px, transparent 12px 16px), linear-gradient(180deg, transparent 45%, color-mix(in srgb, var(--pf-brass) 50%, transparent)); }
+  .playtest-shell.mat-v3 .battle-hud-fighter.hp-creased .hp-row > i > em.hp-fill::before { background: repeating-linear-gradient(115deg, var(--pf-status-ink) 0 2px, transparent 2px 14px), color-mix(in srgb, var(--pf-object-steel) 55%, transparent); }
+  .playtest-shell.mat-v3 .battle-hud-fighter.hp-shocked .hp-row > i > em.hp-fill::before { background: repeating-linear-gradient(90deg, transparent 0 10px, var(--pf-status-ink) 10px 11px, var(--pf-status-shock) 11px 14px, var(--pf-status-ink) 14px 15px, transparent 15px 22px); }
+  .playtest-shell.mat-v3 .battle-hud-fighter.hp-poisoned .hp-row > i > em.hp-fill::before { background: radial-gradient(circle at 7px 65%, var(--pf-status-poison) 0 2.5px, var(--pf-status-ink) 2.5px 4px, transparent 4.5px) 0 0 / 15px 100% repeat-x; }
+  .playtest-shell.mat-v3 .battle-hud-fighter.hp-bleeding .hp-row > i > em.hp-fill::before { background: radial-gradient(3px 5px at 9px 100%, var(--pf-health-critical) 0 65%, var(--pf-status-ink) 65% 100%, transparent 100%) 0 0 / 22px 100% repeat-x; }
 
   .hp-gloss { position: absolute; left: 0; right: 0; top: 2px; height: 30%; border-radius: 2px; background: linear-gradient(180deg, var(--pf-gloss), transparent); }
   /* The shine is a 26px band on a full-width layer that moves by translate, so the compositor runs the loop alone (moving
      it by `left` restyled and re-laid-out the HUD every frame of a bout). */
   .hp-gloss::after { content: ""; position: absolute; top: -2px; bottom: -14px; left: 0; width: 100%; background: linear-gradient(90deg, transparent, var(--pf-gloss), transparent) 0 0 / 26px 100% no-repeat; transform: skewX(-20deg); translate: -40px 0; }
   .hp-notches { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--notches) - 2px), var(--pf-board-line-strong) calc(100% / var(--notches) - 2px) calc(100% / var(--notches))); }
-  .hp-heal { position: absolute; inset: 0; background: var(--pf-gloss); opacity: 0; pointer-events: none; }
+  /* The heal flash is a fade, not movement, so it runs in every motion setting. */
+  .hp-heal { position: absolute; inset: 0; background: var(--pf-status-heal); box-shadow: inset 0 0 0 2px var(--pf-status-ink); opacity: 0; pointer-events: none; animation: hp-heal .9s ease-out forwards; }
 
-  .hp-bubbles i { position: absolute; bottom: -6px; width: 6px; height: 6px; border: 1.5px solid var(--pf-on-ink); border-radius: 50%; background: color-mix(in srgb, var(--pf-violet) 50%, transparent); }
-  .hp-flames { position: absolute; left: 0; right: 0; top: -2px; height: 9px; background: radial-gradient(circle at 6px 9px, var(--pf-brass) 0 2px, var(--pf-status-fire) 2px 3px, transparent 4px) 0 0 / 12px 9px repeat-x; opacity: .95; }
-  .hp-frost { position: absolute; inset: 0; background: repeating-linear-gradient(60deg, transparent 0 9px, var(--pf-gloss) 9px 10px, transparent 10px 18px), repeating-linear-gradient(-60deg, transparent 0 11px, var(--pf-gloss) 11px 12px, transparent 12px 22px); }
-  .hp-wave { position: absolute; left: -20%; right: -20%; top: 0; height: 6px; background: radial-gradient(ellipse at 10px 0, var(--pf-gloss) 0 5px, transparent 6px) 0 0 / 20px 6px repeat-x; }
-  .hp-shield { position: absolute; top: 50%; z-index: 3; display: grid; place-items: center; width: 30px; height: 34px; margin-top: -17px; color: var(--pf-on-guard); border: 2px solid var(--stage-ink-deep, var(--pf-ink-panel)); border-radius: 50% 50% 46% 46% / 30% 30% 70% 70%; background: var(--pf-guard); box-shadow: 2px 3px 0 var(--stage-ink-deep, var(--pf-ink-panel)); font-size: 15px; line-height: 1; }
+  /* Rising bubbles are movement only (opacity 0 until hp-bubble runs); the fill layer is the static Poisoned look. */
+  .hp-bubbles i { position: absolute; bottom: -6px; width: 6px; height: 6px; border: 1.5px solid var(--pf-on-ink); border-radius: 50%; background: color-mix(in srgb, var(--pf-violet) 50%, transparent); opacity: 0; }
+  .hp-flames { position: absolute; left: 0; right: 0; top: -2px; height: 9px; background: radial-gradient(circle at 6px 9px, var(--pf-brass) 0 2px, var(--pf-status-fire) 2px 3px, var(--pf-status-ink) 3px 4px, transparent 4.5px) 0 0 / 12px 9px repeat-x; opacity: .95; }
+  .hp-frost { position: absolute; inset: 0; background: repeating-linear-gradient(60deg, transparent 0 8px, var(--pf-status-ink) 8px 9px, var(--pf-status-frost) 9px 11px, transparent 11px 18px), repeating-linear-gradient(-60deg, transparent 0 10px, var(--pf-status-ink) 10px 11px, var(--pf-status-frost) 11px 13px, transparent 13px 22px), color-mix(in srgb, var(--pf-status-frost) 35%, transparent); }
+  .hp-wave { position: absolute; left: -20%; right: -20%; top: 0; height: 6px; background: radial-gradient(ellipse at 10px 0, var(--pf-status-water) 0 4px, var(--pf-status-ink) 4px 5.5px, transparent 6px) 0 0 / 20px 6px repeat-x; }
+  .hp-shield { position: absolute; top: 50%; z-index: 3; display: grid; place-items: center; width: 30px; height: 34px; margin-top: -17px; color: var(--pf-on-guard); border: 2px solid var(--pf-status-ink); border-radius: 50% 50% 46% 46% / 30% 30% 70% 70%; background: var(--pf-guard); box-shadow: 2px 3px 0 var(--stage-ink-deep, var(--pf-ink-panel)); font-size: 15px; line-height: 1; }
   .battle-hud-fighter--player .hp-shield { left: -8px; }
   .battle-hud-fighter--ai .hp-shield { right: -8px; }
   .hp-drips { position: absolute; left: 20%; right: 20%; top: 100%; height: 0; pointer-events: none; }
@@ -52,8 +58,7 @@
   @media (prefers-reduced-motion: no-preference) {
     .playtest-shell:not(.motion-off):not(.motion-reduced) {
       & .hp-gloss::after { animation: hp-shine 3.6s ease-in-out infinite; }
-      & .battle-hud-fighter.hp-band-1 .hp-row > i > em.hp-fill { animation: hp-critical .8s steps(2) infinite !important; }
-      & .hp-heal { animation: hp-heal .9s ease-out forwards; }
+      & .battle-hud-fighter.hp-tier-critical .hp-row > i > em.hp-fill { animation: hp-critical .8s steps(2) infinite !important; }
       & .hp-bubbles i { animation: hp-bubble 2.1s ease-in infinite; }
       & .hp-flames { animation: hp-flicker .5s steps(3) infinite; }
       & .hp-frost { animation: hp-glint 2.4s steps(6) infinite; }

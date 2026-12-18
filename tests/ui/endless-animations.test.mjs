@@ -10,7 +10,7 @@ import test from "node:test";
 const COMPOSITED = new Set(["transform", "translate", "rotate", "scale", "opacity"]);
 const KNOWN = new Set([
   "ember-crawl", "foil-sweep", "hole-glow", "hp-buzz", "hp-critical", "hp-slosh", "lam-glare", "mat-momentum-ready",
-  "paper-lines-drift", "pf-face-foil-turn", "pf-hp-critical", "pf-lab-pulse", "pf-payroll-barber", "pf-skeleton",
+  "paper-lines-drift", "pf-face-foil-turn", "pf-lab-pulse", "pf-payroll-barber", "pf-skeleton",
   "pf-tag-ready", "pf-tease-breathe", "static-crawl",
 ]);
 
