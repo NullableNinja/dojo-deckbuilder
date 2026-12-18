@@ -115,6 +115,14 @@ export async function measureBands({ seeds = SEEDS, workers } = {}) {
   return summarise(grouped(jobs, await runOnWorkers(jobs, workers)), seeds);
 }
 
+/** Clear rates (%) for keyed fights on the worker pool: `fights` maps a key to its jobs ({ encounters, team, seed,
+ * judgement }); resolves to { key: rate }. For a measurement outside the bands, such as the flat-curve check. */
+export async function clearRates(fights, workers) {
+  const jobs = Object.entries(fights).flatMap(([row, list]) => list.map((job) => ({ row, column: "runs", job: { kind: "fight", ...job } })));
+  const rows = grouped(jobs, await runOnWorkers(jobs, workers));
+  return Object.fromEntries(Object.entries(rows).map(([row, columns]) => [row, percent(columns.runs)]));
+}
+
 const outside = (value, [low, high]) => value < low || value > high;
 
 /** Every band the measurement misses (empty when all hold), each as one readable line. */

@@ -1,64 +1,27 @@
-// Bosses V3 balance (docs/bosses-v3.md §8), measured on the seeded engine and the shipped content. Slow tier
-// (tests/slow-tests.json). The judgement the bands are for is Certified Auto (the answerMemo habit on); the control is
-// the same Auto with the habit off. Seeds are fixed, so every number here is the same on every run: a change to rules,
-// content or Auto that moves a fight out of its band fails here. The bands carry ±8 points for 32-seed sampling.
+// Bosses V3 balance (docs/bosses-v3.md §8, stack review P6: docs/decisions/bosses-v3-p6.md), measured on the seeded
+// engine and the shipped content by scripts/measure/boss-v3-bands.mjs. Slow tier (tests/slow-tests.json). The bands are
+// for Certified Auto, per fixed team and 96 seeds each, a fight's number being the median over the four teams; the
+// Student floor and the memo-off control read 96 seeds shared out over the teams; the Regional Manager is played for
+// every week of 2027 by every team, with the week's Equipment, as the review deals it. Seeds and teams are fixed, so
+// every number is the same on every run: a change to rules, content or Auto that moves a fight out of its band fails.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { loadSecondPrintingGameData } from "../../engine/rules-loader.mjs";
-import { createSecondPrintingModeGame } from "../../engine/game-factory.mjs";
-import { Rng } from "../../engine/rng.mjs";
-import { policyFor } from "../../engine/bout/policy.mjs";
-import { agendaEncounter, caseEncountersV3, drawLadderV3, V3_CASES, V3_ENCOUNTERS } from "../../engine/bosses/v3/content.mjs";
+import { V3_ENCOUNTERS } from "../../engine/bosses/v3/content.mjs";
+import { bandProblems, clearRates, measureBands, TEAMS } from "../../scripts/measure/boss-v3-bands.mjs";
 
-const data = await loadSecondPrintingGameData();
-const SEEDS = 32;
-const SAMPLING = 8;
-const BANDS = { rival: [75, 90], "mini-boss": [60, 75], "final-boss": [40, 55], ladder: [25, 40], case: [25, 45] };
-const AUTO = policyFor({ level: "certified" });
-const MEMO_OFF = policyFor({ level: "certified", habits: { answerMemo: 0 } });
+const report = await measureBands();
 
-function play(encounters, policy, seed, extra = {}) {
-  const game = createSecondPrintingModeGame(data, { seed, mode: "dojo-drama", bossRevision: 3, bossEncounters: encounters, ...extra });
-  const result = game.run({ policy, maxSteps: 150000 });
-  return { won: Boolean(result.boss.playersWon), damage: game.boss.maxHp - game.boss.hp };
-}
-/** Auto's clear rate (%) over seeds 1..SEEDS for the encounters a seed gives. */
-const clearRate = (encountersFor, policy = AUTO, extra = {}) => Math.round((100 * Array.from({ length: SEEDS }, (_, at) => play(encountersFor(at + 1), policy, at + 1, extra).won).filter(Boolean).length) / SEEDS);
-const inBand = (rate, [low, high]) => rate >= low - SAMPLING && rate <= high + SAMPLING;
-
-const rates = new Map(V3_ENCOUNTERS.map((encounter) => [encounter.id, clearRate(() => [encounter])]));
-
-test("every roster encounter is in its tier's band for Auto", () => {
-  const out = V3_ENCOUNTERS.filter((encounter) => !inBand(rates.get(encounter.id), BANDS[encounter.stage])).map((encounter) => `${encounter.id} ${rates.get(encounter.id)}% (band ${BANDS[encounter.stage].join("-")})`);
-  assert.deepEqual(out, []);
+test("every band holds: each tier for Auto and the Student floor, memo gain and the memo-off floor, the ladders, the Cases and the Regional Manager", () => {
+  assert.deepEqual(bandProblems(report), []);
 });
 
-test("a random ladder and each Case are in band for Auto", () => {
-  const ladder = clearRate((seed) => drawLadderV3(new Rng(seed)));
-  assert.ok(inBand(ladder, BANDS.ladder), `random ladder ${ladder}%`);
-  // A V3 Case is played with the player's own team (docs/decisions/bosses-v3-tuning.md), as here.
-  for (const entry of V3_CASES) {
-    const rate = clearRate(() => caseEncountersV3(entry.id));
-    assert.ok(inBand(rate, BANDS.case), `case ${entry.id} ${rate}%`);
-  }
-});
-
-test("counterplay matters: reading the memo is worth at least 10 points of clear rate, on average over the roster", () => {
-  const gains = V3_ENCOUNTERS.map((encounter) => rates.get(encounter.id) - clearRate(() => [encounter], MEMO_OFF));
-  const mean = gains.reduce((total, gain) => total + gain, 0) / gains.length;
-  assert.ok(mean >= 10, `mean gain ${mean.toFixed(1)} (per encounter: ${gains.join(", ")})`);
-});
-
-test("flat curves: 3 HP either way moves no encounter by more than 15 points (paired seeds)", () => {
+test("flat curves: 3 HP either way moves no encounter by more than 15 points (paired seeds, the first team)", async () => {
+  const seeds = Array.from({ length: 32 }, (_, at) => at + 1);
+  const fights = {};
+  for (const encounter of V3_ENCOUNTERS) for (const delta of [-3, 0, 3]) fights[`${encounter.id} ${delta}`] = seeds.map((seed) => ({ encounters: [{ ...encounter, hp: encounter.hp + delta }], team: TEAMS[0], seed, judgement: "auto" }));
+  const rates = await clearRates(fights);
   for (const encounter of V3_ENCOUNTERS) for (const delta of [-3, 3]) {
-    const moved = clearRate(() => [{ ...encounter, hp: encounter.hp + delta }]);
-    assert.ok(Math.abs(moved - rates.get(encounter.id)) <= 15, `${encounter.id} hp ${delta > 0 ? "+" : ""}${delta}: ${rates.get(encounter.id)}% -> ${moved}%`);
+    const [base, moved] = [rates[`${encounter.id} 0`], rates[`${encounter.id} ${delta}`]];
+    assert.ok(Math.abs(moved - base) <= 15, `${encounter.id} hp ${delta > 0 ? "+" : ""}${delta}: ${base}% -> ${moved}%`);
   }
-});
-
-test("the Regional Manager is a damage race: Auto's median damage is 60-90, and some weeks reach 120", () => {
-  const damage = Array.from({ length: 24 }, (_, at) => play([agendaEncounter(at + 1)], AUTO, at + 1).damage).sort((left, right) => left - right);
-  const median = damage[12];
-  assert.ok(median >= 60 && median <= 90, `median ${median}`);
-  assert.ok(damage.some((value) => value >= 120), `max ${damage.at(-1)}`);
 });
