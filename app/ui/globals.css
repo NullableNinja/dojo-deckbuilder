@@ -422,7 +422,7 @@
   .quick-footer-card h2 { max-width: 740px; }
 
   .rules-toolbar { display: flex; gap: 12px; align-items: end; margin-bottom: 22px; }
-  .search-box { min-height: 43px; display: flex; align-items: center; gap: 9px; border: 1px solid var(--pf-line-strong); border-radius: 3px; padding: 0 12px; color: var(--pf-blue); background: var(--pf-surface-raised); }
+  .search-box { min-height: 44px; display: flex; align-items: center; gap: 9px; border: 1px solid var(--pf-line-strong); border-radius: 3px; padding: 0 12px; color: var(--pf-blue); background: var(--pf-surface-raised); }
   .search-box.large { flex: 1; min-height: 52px; }
   .search-box input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--pf-ink); background: transparent; font-size: 12px; }
   /* The box has its own clear button where one is needed: the browser's second × is hidden (mobile audit reference-10). */

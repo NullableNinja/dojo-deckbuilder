@@ -40,7 +40,8 @@
 
   .today-status, .today-note, .today-filed { margin: 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.4; }
   .today-status b, .today-filed b { color: var(--pf-ink); }
-  .today-note a { color: var(--pf-action-text); font-weight: 700; }
+  /* A lone link in a note is still a control: 44px tall (it measured 252×19, mobile audit). */
+  .today-note a { display: inline-flex; align-items: center; min-height: 44px; color: var(--pf-action-text); font-weight: 700; }
   .today-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
   .today-actions .button { min-height: 44px; }
   .today-actions small { color: var(--pf-muted); font-size: 13px; }
