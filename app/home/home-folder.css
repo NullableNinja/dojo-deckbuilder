@@ -34,6 +34,8 @@
 @layer responsive {
   .home-folder-tabs .page-tabs { margin-bottom: 0; border-bottom-color: var(--pf-manila-deep); }
   .home-folder-tabs .page-tabpanel { gap: 8px; padding: 6px; background: var(--pf-manila); border: 1px solid var(--pf-manila-deep); border-top: 0; border-radius: 0 0 var(--pf-radius-small) var(--pf-radius-small); }
+  /* The Bulletin pager label sits straight on manila: manila ink, not the page ink (light ink on dark-theme manila was 2.8:1). */
+  .home-folder-tabs .bulletin-steps :is(span, strong) { color: var(--pf-manila-ink); }
 
   /* A new agent's Orientation Day band, tightened on phones so the folder still starts on the second screen. */
   @media (max-width: 600px) {
