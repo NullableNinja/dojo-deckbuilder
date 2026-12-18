@@ -12,8 +12,7 @@ import { gainXp, levelUpChoice } from "../../engine/story/growth.mjs";
 import { demoEnv, testEnv, testRaw } from "../helpers/story-fixtures.mjs";
 
 const DEMO = demoEnv();
-// On the board: a try that has already seen the cold open (it plays before the first roll on a first try).
-const PARRY_1 = { arcId: "arc-parry", chapterId: "parry-1", carry: { seenScenes: ["parry-1.open"] } };
+const PARRY_1 = { arcId: "arc-parry", chapterId: "parry-1", carry: { seenScenes: ["parry-1.open"] } }; // on the board: the cold open already seen
 const TEST = testEnv();
 const fresh = (seed = 7, env = TEST) => createChapterRun(env, { arcId: "arc-test", chapterId: "c1", seed });
 
