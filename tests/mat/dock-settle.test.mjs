@@ -16,12 +16,12 @@ test("a tap inside the settle window after a change is held; one after it lands"
 });
 
 test("the signature changes when a scene chip appears and is keyed on ids, not labels", () => {
-  const proceed = [{ id: "proceed-yell", label: "Proceed to Yell" }];
+  const proceed = [{ id: "proceed-yell", label: "Start attacking →" }];
   const before = dockSignature(proceed, []);
   assert.notEqual(dockSignature(proceed, [{ id: "scene-1", label: "Use the scene" }]), before);
-  assert.equal(dockSignature([{ id: "proceed-yell", label: "Proceed to Yell" }], []), before);
+  assert.equal(dockSignature([{ id: "proceed-yell", label: "Start attacking →" }], []), before);
   assert.equal(dockSignature([{ id: "proceed-yell", label: "Something else" }], []), before);
-  assert.notEqual(dockSignature([{ id: "proceed-ascend", label: "Proceed to Yell" }], []), before);
+  assert.notEqual(dockSignature([{ id: "proceed-ascend", label: "Start attacking →" }], []), before);
 });
 
 // The window opens only after a pointer tap on the dock itself changed the dock (review 2.1): a double tap on the same
