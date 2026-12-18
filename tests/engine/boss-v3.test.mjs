@@ -205,6 +205,11 @@ test("a called-off landing takes no due Power and no target: a deadline due at t
   assert.equal(landing.due, 0);
   assert.equal(landing.targetId, null);
   assert.equal(rest.find((entry) => entry.verb === "strike" && !entry.cancelled)?.due, 2, "the first live strike carries the due Power");
+  // The shown-only line has no card: a Block against the turn's live strikes still finds its own step.
+  const live = game.v3.plan.steps.find((entry) => entry.verb === "strike" && !entry.cancelled);
+  assert.doesNotThrow(() => game.onBossAttackBlocked(game.players[0], { defense: null }, live.card));
+  const result = game.run({ policy: baselinePolicy, maxSteps: 60000 });
+  assert.notEqual(result.winner, null, "the bout plays on to the end");
 });
 
 test("a deadline delayed by damage, a broken part and a broken Guard are answers", () => {

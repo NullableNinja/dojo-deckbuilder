@@ -286,7 +286,7 @@ export class SecondPrintingBossV3Game extends SecondPrintingBossGame {
 
   onBossAttackBlocked(defender, result, card = null) {
     super.onBossAttackBlocked(defender, result, card);
-    const entry = this.v3?.plan?.steps.find((step) => step.verb === "strike" && step.card.instanceId === card?.instanceId);
+    const entry = card && this.v3?.plan?.steps.find((step) => step.verb === "strike" && step.card?.instanceId === card.instanceId);
     // A Block answer needs a played Defense card as well as zero damage: Armor or DEF alone soaking a strike is not
     // reading the memo (docs/decisions/bosses-v3-engine.md). An answer counts once per step (docs/bosses-v3.md §4.3).
     if (!entry || !entry.answerable || entry.answered || !result?.defense) return;
