@@ -37,7 +37,9 @@ export function FighterPick({ best, onStart, compact }: RunStartProps) {
   useEffect(() => {
     const strip = rosterRef.current?.querySelector<HTMLElement>(".field-pick-roster");
     const card = strip?.querySelector<HTMLElement>("[aria-pressed='true']")?.closest("li");
-    if (strip && card) strip.scrollLeft = card.offsetLeft - strip.clientWidth / 2 + card.offsetWidth / 2;
+    if (!strip || !card) return;
+    const [box, at] = [strip.getBoundingClientRect(), card.getBoundingClientRect()];
+    strip.scrollLeft += at.left + at.width / 2 - (box.left + box.width / 2);
   }, [chosenId]);
   const finders = <>
     <p className="field-pick-hint" id="field-pick-hint">Any fighter can climb. Fighters you haven't collected are on loan for the run. {compact ? "Swipe the row or search to find one." : "Choose a fighter, then clock in."}</p>

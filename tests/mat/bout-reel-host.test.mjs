@@ -53,6 +53,10 @@ const { BoutReelDialog } = await loadReel();
 
 /** The reel opens on a 700ms face-off before its first beat; beats here are a few milliseconds each. */
 const PAST_OPENING = 900;
+/** Waits until `ready()` holds (React mounts and runs effects on its own schedule; a busy machine can be slow). */
+async function until(ready, ms = 3000) {
+  for (const start = Date.now(); !ready() && Date.now() - start < ms;) await new Promise((resolve) => setTimeout(resolve, 10));
+}
 const settle = (ms = 30) => new Promise((resolve) => setTimeout(resolve, ms));
 const fighters = [{ name: "Auntie Parry", maxHp: 28, card: {} }, { name: "Librarian Lin", maxHp: 9, card: {} }];
 const attack = (round, hp) => ({ kind: "attack", round, hp, attacker: 0, card: "x", damage: 2, blocked: false, at: round });
@@ -92,20 +96,21 @@ function cancelDialog(dialog) {
 
 test("by default the reel is the pop-up it always was: a modal <dialog>, opened and closed through modal-dialog", async () => {
   const view = mount({});
-  await settle();
+  await until(() => globalThis.__modal.length > 0);
   assert.equal(view.reel().tagName, "DIALOG");
   assert.equal(view.reel().getAttribute("aria-labelledby"), "bout-reel-title");
   assert.deepEqual(globalThis.__modal, [["open", "DIALOG"]]);
   await view.unmount();
+  await until(() => globalThis.__modal.length > 1);
   assert.deepEqual(globalThis.__modal, [["open", "DIALOG"], ["close", "DIALOG"]]);
 });
 
 test("the modal's Escape (its cancel) skips to the end mid-bout, then closes once finished; the finish button takes focus", async () => {
   const view = mount({ beats: [...Array(40)].map((_, index) => attack(index + 1, [28, 9])).concat(FOUGHT.at(-1)) });
-  await settle(5);
+  await until(() => Boolean(view.reel()));
   view.outside.focus();
   assert.equal(cancelDialog(view.reel()), true, "the browser's own close is held back");
-  await settle();
+  await until(() => dom.document.activeElement === view.button("See the report"));
   assert.equal(view.calls.skip, 1, "the first Escape skipped to the end");
   assert.equal(view.calls.close, 0);
   assert.equal(dom.document.activeElement, view.button("See the report"), "the pop-up's finish button takes focus");
@@ -116,7 +121,7 @@ test("the modal's Escape (its cancel) skips to the end mid-bout, then closes onc
 
 test("host=\"inline\" plays the same reel in the page: a <section>, never opened as a modal, with its own title id", async () => {
   const view = mount({ host: "inline" });
-  await settle();
+  await until(() => Boolean(view.reel()));
   const reel = view.reel();
   assert.equal(reel.tagName, "SECTION");
   assert.ok(reel.getAttribute("class").split(" ").includes("bout-reel--inline"));
@@ -128,10 +133,10 @@ test("host=\"inline\" plays the same reel in the page: a <section>, never opened
 
 test("inline, Escape from inside the reel skips mid-bout, then closes once finished", async () => {
   const view = mount({ host: "inline", beats: [...Array(40)].map((_, index) => attack(index + 1, [28, 9])).concat(FOUGHT.at(-1)) });
-  await settle(5);
+  await until(() => Boolean(view.button("Skip to the end")));
   const skip = view.button("Skip to the end");
   assert.equal(pressEscape(skip), true, "Escape is handled (and stops there)");
-  await settle();
+  await until(() => Boolean(view.button("See the report")));
   assert.equal(view.calls.skip, 1);
   assert.equal(view.calls.close, 0);
   pressEscape(view.button("See the report"));
