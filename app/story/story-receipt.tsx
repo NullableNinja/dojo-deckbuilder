@@ -45,7 +45,7 @@ export function SagaReceipt({ env, state, granted = null, shardFiled = null, onN
       <p className="saga-receipt-case">Case {receipt.caseLabel}</p>
     </div>
     {extra}
-    <div className="saga-sheet-actions">
+    <div className="saga-sheet-actions is-docked">
       <button type="button" className="saga-primary" onClick={onNext}>{nextLabel}</button>
       {onBoard && <button type="button" className="saga-ghost" onClick={onBoard}>Back to the chapters</button>}
     </div>
