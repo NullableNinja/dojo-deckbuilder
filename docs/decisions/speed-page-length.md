@@ -9,4 +9,4 @@ Same columns as docs/owner-decisions.md; the lead folds these rows into that log
 | P2 | Quickstart folds | Setup folds the starter-deck lesson; Combat folds the attack sequence and the worked example (the formula card stays open); Round folds the selected phase's step list. Setup's tick-list stays open: it is the tab's task, not reference. | Claude (speed lane) | Done |
 | P3 | Card Library list page | The list layout shows 12 rows a page (tiles stay 24), with "Show 12 more". Reason: a list row is one line, so 24 rows ran to 3.8 screens for a veteran; 12 keeps the reference page under 2.5. | Claude (speed lane) | Done |
 | P4 | Forge recipes | The Forge home folds its recipe list behind "See the recipes" on a phone; the recipes heading stays visible. | Claude (speed lane) | Done |
-| P5 | Budget kinds unchanged | Quickstart is measured as a hub (1.5 screens) although it teaches; I did not reclassify it, since that would raise its budget. Asked the owner instead (PR body). | Claude (speed lane) | Open |
+| P5 | Budget kinds unchanged | Quickstart stays a hub page (1.5 screens); decided by the lead (speed-budgets.md S6). | Lead | Decided |
