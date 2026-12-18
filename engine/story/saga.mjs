@@ -125,6 +125,24 @@ export function carryChapterWins(pkg, saga, wonNodes) {
 }
 
 /**
+ * Reads every saved arc against the package's current chapter list (on load): entries for chapters the arc no longer
+ * holds are dropped and `complete` is worked out again, so a package that retells an arc in fewer chapters (Act I's
+ * cases) never leaves a half-finished arc locking what comes after it. Returns the same save when nothing changes.
+ */
+export function alignArcs(pkg, saga) {
+  let arcs = saga.arcs;
+  for (const [arcId, arcSave] of Object.entries(saga.arcs)) {
+    const arc = pkg.arcs.get(arcId);
+    if (!arc) continue;
+    const chapters = Object.fromEntries(Object.entries(arcSave.chapters ?? {}).filter(([id]) => arc.chapters.includes(id)));
+    const complete = arc.chapters.every((id) => chapters[id]?.won);
+    if (Object.keys(chapters).length === Object.keys(arcSave.chapters ?? {}).length && complete === Boolean(arcSave.complete)) continue;
+    arcs = { ...arcs, [arcId]: { ...arcSave, chapters, complete } };
+  }
+  return arcs === saga.arcs ? saga : { ...saga, arcs };
+}
+
+/**
  * Carries a v1 save into the Saga (run once, on the first v2 load). `wonNodes` are the Living Dojo nodes won (v1's
  * chapter record); `campaigns` lists v1's campaigns as data ({ id, act, nodes }, from story-mode.json). Chapters won with the
  * same Living Dojo node are marked won (no Gold Stars retroactively: owner question Q3); acts and pages beyond the package

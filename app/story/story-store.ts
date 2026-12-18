@@ -4,7 +4,7 @@
 // sent to the mat is remembered by its key until its result is filed, so a reload mid-bout loses nothing.
 // Framework-free (Storage is passed in), so Node tests run it. No rules here: replay, results and grants are the engine's.
 import {
-  ARCHIVE_KEY, SAGA_KEY, V1_BACKUP_KEY, V1_KEY, applyRenames, carryChapterWins, carryFor, chooseKeepsake, emptyArchive, emptySaga, mergeArchive, migrateV1, parseSaga, pendingHandoff,
+  ARCHIVE_KEY, SAGA_KEY, V1_BACKUP_KEY, V1_KEY, alignArcs, applyRenames, carryChapterWins, carryFor, chooseKeepsake, emptyArchive, emptySaga, mergeArchive, migrateV1, parseSaga, pendingHandoff,
   reassignRun, recordChapterResult, takeHandoff,
 } from "../../engine/story/saga.mjs";
 import { createChapterRun, replay, runReceipt } from "../../engine/story/chapter-run.mjs";
@@ -268,10 +268,11 @@ export const pickKeepsake = (saga: Saga, arcId: string, pick: { keepsake: string
 
 /**
  * Brings a stored Saga in line with the package it is played with (SM2-244, SM2-252): renamed chapters move to their
- * new ids, and a run the package no longer replays closes with a "Case reassigned" receipt (grants already made stay).
+ * new ids, each saved arc is read against its current chapters (alignArcs), and a run the package no longer replays closes
+ * with a "Case reassigned" receipt (grants already made stay).
  */
 export function reconcileSaga(env: RunEnv, saga: Saga): Saga {
-  const renamed = applyRenames(env.pkg, saga) as Saga;
+  const renamed = alignArcs(env.pkg, applyRenames(env.pkg, saga)) as Saga;
   if (!renamed.run || runState(env, renamed.run)) return renamed;
   return reassignRun(renamed) as Saga;
 }

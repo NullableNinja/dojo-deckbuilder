@@ -34,3 +34,10 @@ test("Home's line reads the save alone (no scripts or boards) and links the run 
   assert.ok(running.inProgress);
   assert.equal(running.fighterId, PKG.arcs.get("arc-031").protagonistId);
 });
+
+test("Home's line reads an old save against the current arcs: a half-finished arc retold as a case is not 'caught up'", () => {
+  const old = { ...emptySaga(PKG), revision: 3, arcs: { "arc-parry": { chapters: { "parry-1": { won: true }, "parry-2": { won: true }, "parry-3": { won: true } }, complete: false, keepsake: null, card: null, flags: [] } } };
+  const line = docketFrom(JSON.stringify(old));
+  assert.doesNotMatch(line.line, /caught up/i);
+  assert.match(line.line, /^Next on the docket: /);
+});

@@ -12,7 +12,7 @@ import { gambleShares } from "../../engine/story/events.mjs";
 import { boutOdds, oddsKey, quickFileOpen } from "../../engine/story/odds.mjs";
 import { topologyReport } from "../../engine/story/package-check.mjs";
 import { indexPackage, livingDojoNodesOf } from "../../engine/story/package.mjs";
-import { ARCHIVE_KEY, SAGA_KEY, V1_KEY, arcHandoff, chapterStamp, emptySaga, parseSaga, pendingHandoff, recordChapterResult, sagaSpine, takeHandoff } from "../../engine/story/saga.mjs";
+import { ARCHIVE_KEY, SAGA_KEY, V1_KEY, arcHandoff, chapterStamp, emptySaga, nextOnDocket, parseSaga, pendingHandoff, recordChapterResult, sagaSpine, takeHandoff } from "../../engine/story/saga.mjs";
 import { autoAction } from "../../engine/story/sim.mjs";
 import { absorbV1, commitSaga, finishRun, holdsLog, pickKeepsake, readSaga, reconcileSaga, runState, startChapter, startHandoff, startRun, withActions } from "../../app/story/story-store.ts";
 import { boutPay, decisionOf, levelUpPreviews } from "../../app/story/story-view.ts";
@@ -313,4 +313,17 @@ test("the Saga's keys travel in the save bundle (export, import and sync use it)
 test("the hand-off scene is validated against the chapter it opens", () => {
   assert.ok(legalActions(ENV, createChapterRun(ENV, { arcId: "arc-bento", chapterId: "bento-1", seed: 1, carry: { introScene: "bento-1.crossed" } })).some((action) => action.type === "sceneDone"));
   assert.equal(describe(ENV, createChapterRun(ENV, { arcId: "arc-bento", chapterId: "bento-1", seed: 1 })).pending, null, "a replay from the arc screen starts on the board");
+});
+
+test("an old save that won Parry's first three chapters (not the fourth) opens the rest of Act I once Act I is told as cases", () => {
+  // The Classic-era shape (Codex review on #111): parry-1..3 won, parry-4 never, so the arc was saved as not complete.
+  const old = { ...emptySaga(ENV.pkg), revision: 3, arcs: { "arc-parry": { chapters: { "parry-1": { won: true, bestReceipt: null }, "parry-2": { won: true, bestReceipt: null }, "parry-3": { won: true, bestReceipt: null } }, complete: false, keepsake: null, card: null, flags: ["arc.parry-stands-back"] } } };
+  const loaded = reconcileSaga(ENV, old);
+  assert.deepEqual(Object.keys(loaded.arcs["arc-parry"].chapters), ["parry-1"], "chapters the arc no longer holds are dropped");
+  assert.equal(loaded.arcs["arc-parry"].complete, true, "completion is read against the arc's current chapters");
+  assert.deepEqual(loaded.arcs["arc-parry"].flags, ["arc.parry-stands-back"], "everything else the arc held is kept");
+  const open = new Map(sagaSpine(ENV.pkg, loaded).map((arc) => [arc.id, arc.open]));
+  assert.ok(open.get("arc-006") && open.get("arc-bento"), "Carl's and Bento's cases open");
+  assert.notEqual(nextOnDocket(ENV.pkg, loaded).kind, "caught-up");
+  assert.equal(reconcileSaga(ENV, loaded), loaded, "a save already in line is returned as it is");
 });
