@@ -107,17 +107,19 @@ art: until an asset arrives, the game shows a labelled placeholder.
 
 | ID | Request | Spec | Mark | Status |
 |---|---|---|---|---|
-| AR-ART-1 | **Signature Boss Attack art, 24 cards** (Bosses V3). One illustration per card; each card's art note gives the scene. | [../bosses-v3.md](../bosses-v3.md) §16.1. 5:4 landscape card window; the boss's existing portrait is the reference. | Ship | waiting (PR #78) |
-| AR-ART-2 | **Boss Blitz card art, 12 cards** (the trophy and Blitz cards). | [../bosses-v3.md](../bosses-v3.md) §16.2. Same window and style. | Ship | waiting (PR #78) |
-| AR-ART-3 | **Boss mat icons, 4:** Composure pip (filled and empty), FLUSTERED stamp, wind-up icon, interrupt-meter end-cap. | 96 × 96 transparent WebP; same line weight and paper texture as `app/assets/bosses/icon-*.webp`. | Ship | waiting (PR #78) |
-| AR-ART-4 | **Breakable boss parts, 2 × 3 states:** "Wet Floor Sign" (the Buffer) and "Cubicle Wall" (the Regional Manager), each intact, cracked and broken. | 256 × 256 transparent WebP, matching the existing Warranty plating set. | Ship | waiting (PR #78) |
+| AR-ART-1 | **Signature Boss Attack art, 24 cards** (Bosses V3). One illustration per card; each card's art note gives the scene. | [../bosses-v3.md](../bosses-v3.md) §16.1. 5:4 landscape card window; the boss's existing portrait is the reference. | Ship | ready |
+| AR-ART-2 | **Boss Blitz card art, 12 cards** (the trophy and Blitz cards). | [../bosses-v3.md](../bosses-v3.md) §16.2. Same window and style. | Ship | ready |
+| AR-ART-3 | **Boss mat icons, 4:** Composure pip (filled and empty), FLUSTERED stamp, wind-up icon, interrupt-meter end-cap. | 96 × 96 transparent WebP; same line weight and paper texture as `app/assets/bosses/icon-*.webp`. | Ship | ready |
+| AR-ART-4 | **Breakable boss parts, 2 × 3 states:** "Wet Floor Sign" (the Buffer) and "Cubicle Wall" (the Regional Manager), each intact, cracked and broken. | 256 × 256 transparent WebP, matching the existing Warranty plating set. | Ship | ready |
 
 ### SPRITES
 
 | ID | Request | Spec | Mark | Status |
 |---|---|---|---|---|
-| AR-SPR-1 | **Complete pose sets for the eight fighters who have none:** Belt Collector, Nerfhammer, Rebooter, Three Squirrels, Tia Three Gates, Venue Val, Wavey Davey and Whirlwind Wynn. | The 32-pose contract. The sprite lane's audit is writing the exact canvas, baseline, facing and pose list; this row links to it once it merges. | Ship | waiting (sprite audit PR) |
-| AR-SPR-2 | **Check the seven numbered-PNG sets against the 32-pose contract**, and list every pose that is missing, off-model or off-baseline. | As AR-SPR-1. Your Dec 15 fighter-art CSV is the right format for the answer. | Ship | waiting (sprite audit PR) |
+| AR-SPR-1 | **Complete 32-pose packs for the eight fighters who have none** (SPR-SET-034..041): Belt Collector, Nerfhammer, Rebooter, Three Squirrels in One Gi, Tia Three Gates, Venue Val, Wavey Davey, Whirlwind Wynn. 256 images. | [sprite-requests.md](sprite-requests.md) group A: each character's description, the 32 pose names, 1147×1372 transparent PNG facing right, feet on y = 1360. | Ship | ready |
+| AR-SPR-2 | **Fixes to six existing packs** (SPR-FIX-01..06): Custodian Kwon re-export; Trash Panda and Sentry Bobby baselines; Steve, Coupon Carl and Disco Dojo Dan off-scale poses. The sprites lane already converted the seven numbered-PNG sets, so the old "check the seven sets" request is replaced by these fixes. | [sprite-requests.md](sprite-requests.md) group B. | Nice | ready |
+| AR-SPR-3 | **Twelve dialogue poses (33-44) for 40 fighters** (SPR-DLG-01..12), 480 images. Start with Auntie Parry and Master Bento Blitz. | [sprite-requests.md](sprite-requests.md) group C; Steve's 33-44 are the reference. | Nice | ready |
+| AR-SPR-4 | **Six mat poses (45-50) for all 41 fighters** (SPR-MAT-45..50), 246 images. | [sprite-requests.md](sprite-requests.md) group D. Hold until Tommy has seen groups A and B. | Nice | waiting (owner sign-off) |
 
 ### SCENERY
 
@@ -130,7 +132,7 @@ art: until an asset arrives, the game shows a labelled placeholder.
 | ID | Request | Spec | Mark | Status |
 |---|---|---|---|---|
 | AR-CAN-1 | **Continuity review of the Story rebuild design, "The Casebook"** (44 boards: a prologue, 24 key cases, 17 side cases, a two-part Renewal Hearing and a coda). Is anything inconsistent with the Story Bible? | [../story/rebuild-2026-12.md](../story/rebuild-2026-12.md). Key each finding to a section or case, quote the line, and give a severity and a fix. | Ship | ready |
-| AR-CAN-2 | **Bosses V3 canon check.** Case 11-B's briefing swaps the unlicensed trolley for the Warranty Void, and five bosses leave Boss Blitz (not the universe): Lord Leasehold, Madam Misdemeanor, the Backlog Registrar, Deputy Return Address and the Cabinet's Acting Lock. | [../bosses-v3.md](../bosses-v3.md) §5 and §15. | Nice | waiting (PR #78) |
+| AR-CAN-2 | **Bosses V3 canon check.** Case 11-B's briefing swaps the unlicensed trolley for the Warranty Void, and five bosses leave Boss Blitz (not the universe): Lord Leasehold, Madam Misdemeanor, the Backlog Registrar, Deputy Return Address and the Cabinet's Acting Lock. | [../bosses-v3.md](../bosses-v3.md) §5 and §15. | Nice | ready |
 
 ### CARDS, BALANCE, LORE, ARCHITECTURE
 
