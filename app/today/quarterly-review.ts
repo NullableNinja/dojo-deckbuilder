@@ -133,7 +133,7 @@ function readCoachedAttempt(raw: unknown): CoachedAttemptSave | undefined {
   return { id, fighterId, edition, ...team, ...revision, beat, plans };
 }
 const blank = (week: string): ReviewRecord => ({ week, best: 0, bestFighter: null, attempts: {}, lastWeek: null });
-const reviewRecord = defineRecord<Partial<ReviewRecord>>({
+const reviewRecord = defineRecord<Partial<ReviewRecord>>({ label: "Quarterly Review record",
   key: saveKey("paper-fu-quarterly-review-v1"),
   version: 1,
   parse: asObject,

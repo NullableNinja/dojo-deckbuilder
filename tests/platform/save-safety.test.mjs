@@ -67,7 +67,7 @@ test("a page that keeps no career (storage blocked, or every card unlocked) says
     assert.equal(memory.getItem(KATA), "old kata", "every card unlocked: nothing was changed");
     careerStore.get = () => ({ status: "unavailable", state: null, restoredFromBackup: false });
     const blocked = { getItem: () => null, setItem: () => { throw new Error("SecurityError"); }, removeItem: () => { throw new Error("SecurityError"); } };
-    await assert.rejects(loadBundle(save, blocked), /not letting Paper-Fu store anything/);
+    await assert.rejects(loadBundle(save, blocked), /not letting Dojo Deckbuilder store anything/);
   } finally { careerStore.get = get; }
 });
 

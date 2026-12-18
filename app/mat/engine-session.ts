@@ -5,7 +5,9 @@ import { createSecondPrintingModeGame } from "../../engine/game-factory.mjs";
 import { clashData, type EngineCard } from "./clash-engine.ts";
 import { difficultyPolicy } from "../../engine/bots/difficulty.mjs";
 import { CANONICAL_STARTERS, createSecondPrintingData } from "../../engine/game.mjs";
-import secondPrintingPack from "../../content/editions/second-printing/runtime.json" with { type: "json" };
+// The play copy of the Second Printing runtime (scripts/lib/shell-slices.mjs): every card and program, without the design
+// notes no mat shows, so the mat downloads about a third less.
+import secondPrintingPack from "../data/second-printing-play.json" with { type: "json" };
 import secondPrintingStatuses from "../../content/editions/second-printing/statuses.json" with { type: "json" };
 import { applyPosition } from "../../engine/positions.mjs";
 import { collectionActive, tableCardPool } from "../career/career.ts";
@@ -26,7 +28,7 @@ import type { ArenaSeatState } from "./arena-moment.ts";
 type EngineOption = { id: string; label: string; cardId?: string; forgetId?: string };
 export type EnginePending = { kind: string; playerId: number; attackerId?: number; targetPlayerId?: number; cardId?: string; zone?: string; options: EngineOption[]; [key: string]: unknown };
 /** `forgetId` and `decline`: answering a standing Combo offer (Second Printing Breakthrough). */
-export type EngineAction = { type: string; playerId: number; cardId?: string; targetId?: number; zone?: string; fighterIndex?: number; replaceCardIds?: string[]; forgetId?: string; decline?: boolean };
+export type EngineAction = { type: string; playerId: number; cardId?: string; targetId?: number; zone?: string; part?: string; fighterIndex?: number; replaceCardIds?: string[]; forgetId?: string; decline?: boolean };
 export type EngineEvent = { type: string; [key: string]: unknown };
 export type EngineStatus = { id?: string; action: string; amount?: number; value?: unknown; duration?: string; sourceId?: string };
 export type EngineSeat = {

@@ -7,7 +7,7 @@ import { onSaveChange, saveKey, showLive } from "./save-store.ts";
 import { defineRecord } from "./save-record.ts";
 
 export const PICTURE_RECORD = "paper-fu-picture-v1";
-export const pictureRecord = defineRecord<AvatarPicture>({ key: saveKey(PICTURE_RECORD), version: 1, parse: parsePicture, empty: () => BUILT_IN });
+export const pictureRecord = defineRecord<AvatarPicture>({ label: "picture", key: saveKey(PICTURE_RECORD), version: 1, parse: parsePicture, empty: () => BUILT_IN });
 
 /** The kept choice, without anything it no longer needs: only the field its own source uses survives. */
 export function cleanPicture(picture: AvatarPicture): AvatarPicture {

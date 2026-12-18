@@ -85,7 +85,7 @@ test("the merchant prices in Petty Cash, disables what you cannot afford or is s
     { label: "First-aid kit", text: "Heal 10.", price: 2, affordable: true, sold: true },
   ] });
   assert.match(out, /<section class="lstop-shop" aria-labelledby=/);
-  assert.match(out, /<span class="lstop-cash" aria-label="5 Petty Cash">/);
+  assert.match(out, /<span class="lstop-cash"><span class="sr-only">5 Petty Cash<\/span>/);
   assert.match(out, /Buy · 3 Petty Cash/);
   assert.equal(out.match(/<button type="button" class="lstop-offer[^"]*" disabled="">/g).length, 2);
   assert.match(out, /Need 2 more Petty Cash/);
@@ -131,7 +131,10 @@ test("the choice panel is a labelled section of buttons, and a disabled choice i
 test("twist and Case chips name their kind; the cash chip reads as Petty Cash", () => {
   assert.match(html(ui.TwistChip, { kind: "twist", name: "The Union Rep", text: "+6 HP." }), /lstop-twist is-twist.*>Twist<.*The Union Rep/);
   assert.match(html(ui.TwistChip, { kind: "case", name: "The Missing Stapler", text: "+1 Focus." }), /lstop-twist is-case.*>Case</);
-  assert.match(html(ui.CashChip, { amount: 0 }), /aria-label="0 Petty Cash"/);
+  // Read as text: an aria-label on a plain span is ignored, and every visible part is hidden, so it said nothing (A11Y-D20).
+  const chip = html(ui.CashChip, { amount: 0 });
+  assert.match(chip, /<span class="sr-only">0 Petty Cash<\/span>/);
+  assert.doesNotMatch(chip, /aria-label/);
   assert.equal(ui.cashWords(4), "4 Petty Cash");
 });
 

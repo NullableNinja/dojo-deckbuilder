@@ -18,7 +18,7 @@ function parseSettings(value: unknown): FoleySettings | null {
   return { enabled: typeof parsed.enabled === "boolean" ? parsed.enabled : DEFAULT_SETTINGS.enabled, volume };
 }
 
-export const soundRecord = defineRecord<FoleySettings>({ key: saveKey("paper-fu-sound-v1"), version: 1, parse: parseSettings, empty: () => DEFAULT_SETTINGS });
+export const soundRecord = defineRecord<FoleySettings>({ label: "sound setting", key: saveKey("paper-fu-sound-v1"), version: 1, parse: parseSettings, empty: () => DEFAULT_SETTINGS });
 const readSettings = () => soundRecord.read();
 
 let settings: FoleySettings = typeof window === "undefined" ? DEFAULT_SETTINGS : readSettings();

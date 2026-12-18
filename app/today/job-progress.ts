@@ -101,7 +101,7 @@ export const completedOnDay = (progress: JobProgress, day: string) => new Set(pr
 
 // ---------- Store ----------
 /** The record as stored, JSON-parsed but not yet checked: the migration below reads older shapes from it. */
-const storedRecord = (key: string) => defineRecord<unknown>({ key, version: 3, parse: (value) => value, empty: () => null });
+const storedRecord = (key: string) => defineRecord<unknown>({ label: "Job Board record", key, version: 3, parse: (value) => value, empty: () => null });
 const progressRecord = storedRecord(KEY);
 const backupRecord = storedRecord(JOB_BOARD_BACKUP_KEY);
 

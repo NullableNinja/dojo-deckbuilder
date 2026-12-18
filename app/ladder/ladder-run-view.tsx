@@ -1,6 +1,7 @@
 // The Corporate Ladder's run view (app/ladder/ladder-page.tsx shows it while a run is on or just ended): the floor map,
 // the run's kit and the stage, where the stop's choice, a bout's reel and report, auto-continue and the Run Report
-// take turns. What an auto-battle files is app/ladder/ladder-auto-battle.ts.
+// take turns. While auto-continue runs the board stays live on screen and the stage becomes its split pane and control
+// bar (ladder-chain-split.tsx). What an auto-battle files is app/ladder/ladder-auto-battle.ts.
 import { Suspense, useEffect, useRef, useState } from "react";
 import { careerStore, type Payroll } from "../career/career";
 import type { AutoContinue } from "../mat/use-auto-continue";
@@ -11,7 +12,7 @@ import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { useAutoBattle } from "./ladder-auto-battle";
 import { useChainAfter } from "./ladder-chain-after";
 import { fightBoutByHand, ladderBoutPaused, resumeLadderBout } from "./ladder-launch";
-import { liveLine, OrdersLog, StopCard, ChainTicker } from "./ladder-orders-ui";
+import { liveLine, OrdersLog, StopCard } from "./ladder-orders-ui";
 import { directLadderChoice, cardName, chooseLane, currentStop, floorsCleared, forkFor, isFight, pettyCash, rerollsLeft, type FieldBest, type FieldRun } from "./ladder-run";
 import { CashChip, RouteCards } from "./ladder-stops-ui";
 import { RunKitPanel } from "./run-kit-panel";
@@ -20,7 +21,8 @@ import { FloorMap } from "./ladder-floor-map";
 import type { Report } from "./ladder-reports";
 import { LadderObjectiveAwards } from "./ladder-objective-preview";
 import { StopPanel, type BoutControls } from "./ladder-stop-panel";
-import { BoutReel, ChainReel } from "./ladder-reel-slot";
+import { BoutReel } from "./ladder-reel-slot";
+import { ChainSplit } from "./ladder-chain-split";
 import { floorCopy } from "./ladder-floor-copy";
 
 const loadReports = () => import("./ladder-reports");
@@ -129,7 +131,7 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
     ? () => { setCommendation(null); chain.runItBack(freshRun(run.fighterId)); }
     : null;
   const fightYourself = () => fightBoutByHand(run, TABLE(run));
-  const { reel, reelPlace, battling, autoError, auto, reelClosed, reelSkip, reelPace, reelBeat, takeOver } = useAutoBattle({ run, watch, after, save, setReport });
+  const { reel, reelPlace, battling, autoError, auto, reelClosed, reelSkip, reelPace, reelBeat, reelStamp, takeOver } = useAutoBattle({ run, watch, after, save, setReport });
   // The result UI can load while the player is already watching the bout.
   const watchingBout = reel !== null;
   useEffect(() => {
@@ -146,11 +148,12 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
   };
   const halted = chain.stop && chain.stop !== "run-over" && run.status === "active" && !report;
 
-  return <div className="field-board">
-    <FloorMap run={run} compact={compact} />
+  return <div className={`field-board${chain.running ? " is-chain-split" : ""}`}>
+    <FloorMap run={run} compact={compact} running={chain.running} />
     <FoldedKit run={run} compact={compact} />
     <section ref={stageRef} className="field-stage paper-stack" aria-live={chain.running ? "off" : "polite"}>
-      {chain.running && <ChainTicker entries={run.orderLog ?? []} view={chain.view} handBack={chain.handBack} onStop={chain.stopNow} onHandBack={chain.toggleHandBack} focusRef={chain.ticker} />}
+      {/* While Standing Orders play, the stage is the split's pane and control bar, under the board (ladder-chain-split.tsx). */}
+      {chain.running && <ChainSplit run={run} chain={chain} />}
       {/* While a Watch reel plays its bout, the bout's line waits for the reel to finish (no spoiler). */}
       <p className="sr-only" aria-live="polite">{chain.running && !chain.reel ? liveLine(run.orderLog?.at(-1)) : ""}</p>
       {halted && <StopCard reason={chain.stop!} headingRef={chain.stopHeading} onResume={chain.resume} onUnpaid={chain.keepGoingUnpaid} onDismiss={chain.dismiss}>
@@ -160,8 +163,7 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
       </StopCard>}
       {halted && <OrdersLog entries={run.orderLog ?? []} limit={5} label="Last steps on orders" />}
       {chain.failed && <p className="field-auto-error" role="alert">Auto-continue could not finish that step. Nothing more was filed: try again, or take it from here.</p>}
-      <ChainReel run={run} chain={chain} />
-      {reel && <BoutReel run={run} reel={reel} place={reelPlace} chain={chain} after={after} onClose={reelClosed} onSkip={reelSkip} onPace={reelPace} onBeat={reelBeat} onTakeOver={takeOver} />}
+      {reel && <BoutReel run={run} reel={reel} place={reelPlace} chain={chain} after={after} onClose={reelClosed} onSkip={reelSkip} onPace={reelPace} onBeat={reelBeat} onTakeOver={takeOver} merit={reelStamp} />}
       {report && !reel && run.status === "active" && !chain.running && <button type="button" className="button primary field-chain-from-report" onClick={() => { setReport(null); chain.beginWith(run); }}>Auto-continue from here <span aria-hidden="true">⇥</span></button>}
       {!reel && !chain.running && <LadderObjectiveAwards run={run} />}
       <Suspense fallback={<p className="mat-loading paper-stack" role="status">Opening the report…</p>}>

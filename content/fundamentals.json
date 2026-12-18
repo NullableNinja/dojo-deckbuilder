@@ -1,6 +1,14 @@
 {
   "$comment": "The Fundamentals (owner decision 158): the Dummy prologue, then Alice, Bob and Formless as examiners, from the Dojo Universe package (docs/universe/expansion.json training). Each exam is a Quick Duel against an exam-only fighter with plain stats and no powers (hp, stats, difficulty here), drawn with the Forge actor packs (actor). Exams open in order; Kata Problems are linked as recommended practice, never gates: kataIds names one list per printing, and the page shows the list for the printing the exam is dealt in (each printing's set is linked once in full). Exams pay as matches; passing all four earns the title Certified Recruit. No new card ownership.",
   "title": "The Fundamentals",
+  "newcomerTable": {
+    "$comment": "P1-06 basic table (improvement pass 2, Dec 18 2026): a new player's Quick Duels until they pass the first Fundamentals exam, at Clearance Level maxClearanceLevel or lower (so veterans who never took an exam keep the full table). The table switches are the ones Orientation and the exams already use, with Combo learning off; only engine-recognised table options go in `table`. The opening hand is dealt by picking the first seed (seed, seed + 1, ... up to seedTries) whose seat's hand holds a card of each kind in needsKinds; no engine change. Read by app/play/basic-table.ts and app/mat/opening-deal.ts.",
+    "untilExamsPassed": 1,
+    "maxClearanceLevel": 2,
+    "table": { "tempo": false, "locations": false, "learnedCombos": "off" },
+    "difficulty": "student",
+    "openingHand": { "seat": 0, "needsKinds": ["attack"], "seedTries": 8 }
+  },
   "examiners": [
     {
       "id": "training-dummy",

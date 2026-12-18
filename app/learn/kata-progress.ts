@@ -7,7 +7,7 @@ type KataEntry = { solvedAt: string; attempts: number; clean?: boolean };
 export type KataProgress = Record<string, KataEntry>;
 export type KataTally = { solved: number; clean: number };
 
-export const kataRecord = defineRecord<KataProgress>({
+export const kataRecord = defineRecord<KataProgress>({ label: "Kata progress record",
   key: saveKey("paper-fu-kata-v1"),
   version: 1,
   parse: (value) => value && typeof value === "object" ? value as KataProgress : null,

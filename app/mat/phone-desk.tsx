@@ -1,6 +1,7 @@
 // The phone mat's Ascend desk: the Market and the Belt check as one sheet with tabs.
 
 import { useModalDialog } from "../ui/modal-dialog";
+import { useBackCloses } from "../shell/use-back-closes";
 import { useRef, type ReactNode } from "react";
 import type { EngineCard } from "./clash-engine.ts";
 import type { EngineAction } from "./engine-session.ts";
@@ -39,12 +40,13 @@ export function PhoneDesk({ view, stations, live, focus, market, belt, beltNote,
   const ref = useRef<HTMLDialogElement>(null);
   const wearOn = useWearTable() === "on";
   useModalDialog(ref, true);
+  useBackCloses("mat-desk", true, onClose);
   const inReach = market.filter((entry) => entry.buy).length;
   const notes: Record<DeskView, string> = { market: inReach ? `${inReach} in reach` : "none in reach", belt: beltNote };
   return <dialog ref={ref} className="pm-desk" aria-labelledby="pm-desk-title" onClose={onClose} onCancel={(event) => { event.preventDefault(); onClose(); }}>
     <header className="pm-desk-head">
       <div><span className="eyebrow">{live ? "Ascend" : "Look only"}</span><h2 id="pm-desk-title">{DESK_TITLE[view]}</h2></div>
-      <b className="pm-desk-focus" aria-live="polite" aria-label={`${focus} Focus to spend`}><StatGlyph stat="FP" /><span>{focus}</span><small>FOCUS</small></b>
+      <b className="pm-desk-focus" role="status" aria-live="polite" aria-label={`${focus} Focus to spend`}><StatGlyph stat="FP" /><span>{focus}</span><small>FOCUS</small></b>
       <button type="button" className="pm-icon pm-desk-close" onClick={onClose} aria-label="Close the Ascend desk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
     </header>
     <nav className="pm-desk-tabs" aria-label="Ascend steps">{stations.map((station) => <button type="button" key={station} data-tour={`desk-tab-${station}`} aria-current={view === station ? "step" : undefined} onClick={() => onView(station)}><b>{DESK_TAB[station]}</b><small>{notes[station]}</small></button>)}</nav>
@@ -62,7 +64,7 @@ export function PhoneDesk({ view, stations, live, focus, market, belt, beltNote,
     </div>
     {onFinish && <footer className="pm-desk-foot">
       {promote && view !== "belt" && <button type="button" className="pm-desk-promote" onClick={promote.open}>{promote.label}</button>}
-      <button type="button" className={`pm-desk-finish${promote ? " is-quiet" : ""}`} data-tour="desk-finish" onClick={onFinish}>{promote ? "Finish without promoting" : "Finish turn"}</button>
+      <button type="button" className={`pm-desk-finish${promote ? " is-quiet" : ""}`} data-tour="desk-finish" onClick={onFinish}>{promote ? "End turn without promoting" : "End turn"}</button>
     </footer>}
   </dialog>;
 }

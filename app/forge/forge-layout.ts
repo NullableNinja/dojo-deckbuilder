@@ -4,7 +4,7 @@
 import { defineRecord } from "../platform/save-record.ts";
 import { saveKey } from "../platform/save-store.ts";
 
-const layoutRecord = defineRecord<boolean>({
+const layoutRecord = defineRecord<boolean>({ label: "Card Forge layout setting",
   key: saveKey("paper-fu-forge-layout-v1"),
   version: 1,
   deserialize: (text) => text,

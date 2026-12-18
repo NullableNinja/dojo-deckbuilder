@@ -8,6 +8,7 @@ import { setupMeritPreview, useCareerSummary } from "../career/career-ui";
 import { CharacterCard, type CharacterCardData } from "../cards/character-card";
 import { fighterPowers } from "../mat/fighter-abilities";
 import { useModalDialog } from "../ui/modal-dialog";
+import { useBackCloses } from "../shell/use-back-closes";
 import { useModeAccess } from "./mode-gate";
 import { fighterArt, type SetupFighter } from "./play-setup-parts";
 import { FighterFace, FighterSearch, type PhoneFighter } from "./play-phone-fighters";
@@ -72,6 +73,7 @@ export function PhoneSheet({ title, open, onClose, children }: { title: string; 
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useModalDialog(ref, open);
+  useBackCloses(`play-sheet:${titleId}`, open, onClose);
   return <dialog ref={ref} className="play-sheet" aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === ref.current) onClose(); }}>
     {open && <div className="play-sheet__paper">
       <header className="play-sheet__head"><h2 id={titleId}>{title}</h2><button type="button" className="play-sheet__done" onClick={onClose}>Done</button></header>

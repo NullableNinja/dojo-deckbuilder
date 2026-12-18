@@ -1,3 +1,4 @@
+// The Weekly Incident notice: this week's incident and its two fighters, shown on Home and on Today's schedule.
 import type { Ref } from "react";
 import { OFFERS_AUTO } from "../play/launch-queue.ts";
 import { withMatchTable } from "../result/match-tables";
