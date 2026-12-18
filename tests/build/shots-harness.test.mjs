@@ -1,4 +1,4 @@
-// The shared screenshot harness (scripts/probes/shots.mjs): the definition of done's six sizes, and how it reads its
+// The shared screenshot harness (scripts/probes/shots.mjs, shots-compare.mjs): the definition of done's six sizes, and how it reads its
 // options and names its files. The browser part is run by hand (npm run shots); these pin what lanes rely on.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -46,4 +46,37 @@ test("the harness files the reprint note as read under the app's own record", as
   const { reprintsSeenRecord } = await import("../../app/cards/reprinted-cards-gate.ts");
   assert.equal(REPRINT_NOTE_READ.key, reprintsSeenRecord.key);
   assert.deepEqual(reprintsSeenRecord.fromText(REPRINT_NOTE_READ.value), { seen: true });
+});
+
+test("by default the harness is steady: seeded, frozen clock, reduced motion", () => {
+  const opts = parseArgs(["--routes", "home"]);
+  assert.equal(opts.seed, 20261218);
+  assert.equal(opts.date, "2026-12-14T15:00:00Z");
+  assert.equal(new Date(opts.date).getUTCDay(), 1, "the frozen day is a Monday, when the Bulletin's week starts");
+  assert.equal(opts.motion, false);
+  assert.equal(opts.live, false);
+});
+
+test("seed, clock and motion can be changed or switched off", () => {
+  const opts = parseArgs(["--routes", "home", "--seed", "7", "--date", "2027-01-04T09:00:00Z", "--motion"]);
+  assert.deepEqual([opts.seed, opts.date, opts.motion], [7, "2027-01-04T09:00:00Z", true]);
+  assert.equal(parseArgs(["--routes", "home", "--live"]).live, true);
+  assert.throws(() => parseArgs(["--routes", "home", "--seed", "-1"]), /--seed must be a whole number/);
+  assert.throws(() => parseArgs(["--routes", "home", "--date", "tuesday"]), /--date is not a date: tuesday/);
+});
+
+test("the comparer takes two folders and a tolerance from 0 to 255", async () => {
+  const { parseArgs: compareArgs } = await import("../../scripts/probes/shots-compare.mjs");
+  assert.deepEqual(compareArgs(["before", "after"]), { folders: ["before", "after"], diff: null, tolerance: 0 });
+  assert.deepEqual(compareArgs(["a", "b", "--diff", "d", "--tolerance", "16"]), { folders: ["a", "b"], diff: "d", tolerance: 16 });
+  assert.throws(() => compareArgs(["only-one"]), /Name two folders/);
+  assert.throws(() => compareArgs(["a", "b", "--tolerance", "300"]), /0 to 255/);
+  assert.throws(() => compareArgs(["a", "b", "--fuzzy"]), /Unknown option --fuzzy/);
+});
+
+test("a step that never finishes is cut off with what it was doing, instead of hanging the run", async () => {
+  const { withLimit } = await import("../../scripts/probes/shots.mjs");
+  const step = { name: "waiting for the layout to stop moving" };
+  await assert.rejects(withLimit(new Promise(() => {}), 20, () => `stuck ${step.name} after 0.02 s`), /stuck waiting for the layout to stop moving/);
+  assert.equal(await withLimit(Promise.resolve("done"), 20, () => "never"), "done");
 });

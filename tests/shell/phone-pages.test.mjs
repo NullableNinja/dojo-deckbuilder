@@ -329,7 +329,7 @@ test("mobile audit batch 18: 44px word and permalink targets, folded study notes
 test("mobile-fix-19: selected tab and chip text holds its paper-on-ink pair whatever the cascade-layer order", () => {
   // Unlayered (at column 0, outside any @layer block) so reset's "button { color: inherit }" cannot win in production.
   assert.match(read("app/play/play-setup.css"), /\n\.play-tabs__list button\[aria-selected="true"\] \{ color: var\(--pf-canvas\); \}/, "selected Play settings tab: paper text on the ink fill");
-  assert.match(read("app/collection/ownership-look.css"), /\n\.ownership-filters button\[aria-pressed="true"\] \{ color: var\(--pf-on-blue\); \}/, "pressed ownership chip: on-blue text on the blue fill");
+  assert.match(read("app/collection/ownership-look.css"), /\n\.ownership-filters button\[aria-pressed="true"\] \{ color: var\(--pf-on-blue-fill\); \}/, "pressed ownership chip: cream text on the ink-blue fill (W1-16)");
   for (const file of ["app/play/play-setup.css", "app/collection/ownership-look.css"]) {
     const css = read(file); const tail = css.slice(css.lastIndexOf("\n}") + 2);
     assert.match(tail, /aria-(selected|pressed)="true"\] \{ color:/, `${file}: the override sits after the last layer block`);

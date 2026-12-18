@@ -2,6 +2,7 @@
 // state with the Paper-Fu mat, offers the human seat its legal actions and choices, and lets the
 // computer seat play through EngineSession. No rules live here.
 import { Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { turnExchange } from "./turn-exchange.ts";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { openMatchReference } from "../learn/reference-links";
 import { FileSheet } from "../ui/file-sheet";
@@ -84,7 +85,7 @@ import { CombatStage, SeatPanel, type MatSprites } from "./mat-arena";
 import { AscendDesk, BeltCheck } from "./mat-ascend-desk";
 import { ChoiceDialog } from "./mat-choice-dialog";
 import { matFilingDeps, useMatchSession, type QuickDuelStart } from "./use-match-session";
-import { useMatTimers } from "./use-mat-timers";
+import { matHeldAfterKnockout, useMatTimers } from "./use-mat-timers";
 import { MatSlotStrip } from "./mat-slot-strip";
 import { PhoneDesk, type PhoneDeskProps } from "./phone-desk";
 
@@ -294,7 +295,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const legal = autoOn ? [] : session.legalFor(HUMAN);
   const pass = legal.find((action) => action.type === "pass");
   const selected = selectedId ? human.hand.find((card) => card.instanceId === selectedId) ?? null : null;
-  const exchange = useMemo(() => latestExchange(game), [tick]); // eslint-disable-line react-hooks/exhaustive-deps
+  const exchange = useMemo(() => turnExchange(latestExchange(game), game), [tick]); // eslint-disable-line react-hooks/exhaustive-deps
   const log = useMemo(() => fightLog(game, HUMAN), [tick, HUMAN]); // eslint-disable-line react-hooks/exhaustive-deps
   const incoming = incomingAttack(game, HUMAN);
   const incomingAttacker = game.pendingChoice?.playerId === HUMAN ? game.pendingChoice.attackerId ?? null
@@ -594,7 +595,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     <MatSlotStrip area="actions" {...slotProps} layout="table" />
   </nav>;
 
-  return <SeatContext.Provider value={{ me: HUMAN, them: COMPUTER }}><WearTableContext.Provider value={wearTable}><main ref={shellRef} style={{ "--reel-speed": autoOn ? auto.speed : 1 } as CSSProperties} className={`playtest-shell playtest-shell--live playtest-shell--engine mat-v3 location-${locationTheme(currentLocation)} motion-${motion}${guided ? " playtest-shell--guided" : ""}${over ? " playtest-shell--finished" : ""}${vfx?.screen === "impact" ? ` ddb-vfx-screen-impact ddb-vfx-screen-v${vfx.id % 5}` : ""}${vfx?.screen === "scene" ? " ddb-vfx-scene" : ""}${phone ? " phone-shell" : " shell"}`}><ShellHold reason="match" />
+  return <SeatContext.Provider value={{ me: HUMAN, them: COMPUTER }}><WearTableContext.Provider value={wearTable}><main ref={shellRef} inert={matHeldAfterKnockout({ over, lastBeatDone, awayCard })} style={{ "--reel-speed": autoOn ? auto.speed : 1 } as CSSProperties} className={`playtest-shell playtest-shell--live playtest-shell--engine mat-v3 location-${locationTheme(currentLocation)} motion-${motion}${guided ? " playtest-shell--guided" : ""}${over ? " playtest-shell--finished" : ""}${vfx?.screen === "impact" ? ` ddb-vfx-screen-impact ddb-vfx-screen-v${vfx.id % 5}` : ""}${vfx?.screen === "scene" ? " ddb-vfx-scene" : ""}${phone ? " phone-shell" : " shell"}`}><ShellHold reason="match" />
     {cue && !over && <MatchCue key={cue.id} said={cue} name={game.players.find((seat) => seat.character.catalogId === cue.speakerId)?.character.name ?? ""} side={game.players[HUMAN]?.character.catalogId === cue.speakerId ? "player" : "ai"} still={reducedMotion} />}
     {facingOff && <FaceOff left={human} right={computer} matchId={matchIdFor(session.setup)} mode={banterMode(session.setup.event)} still={reducedMotion} briefing={session.setup.event?.kind === "exam" ? session.setup.event.context : undefined} onDone={() => setFacingOff(false)} />}
     {packOpen && !facingOff && <CarePackageReveal game={game} seat={HUMAN} still={reducedMotion} onDone={() => setPackOpen(false)} />}
@@ -668,10 +669,9 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
 
     {/* Mat utilities float as small chips beside the hand toggle (wide screens) or after the mat (phones). */}
     <footer className="qd-mat-utilities" aria-label="Quick Duel utilities">
-      <button type="button" onClick={() => setDeskView("market")}>Market</button><button type="button" onClick={requestLeave} aria-haspopup={onKeep && !over ? "dialog" : undefined}>Leave the mat</button>
-      {reference && <button type="button" onClick={reference}>Look up a rule or card</button>}
-      {/* The rest of the mat's tools fold into one menu, so the hand has room to breathe. */}
-      <details className="qd-mat-more" ref={moreMenu}><summary>More</summary><div className="qd-mat-more__menu"><button type="button" onClick={fromMoreMenu(() => setLogOpen(true))}>Fight log</button><button type="button" onClick={fromMoreMenu(() => setDeskView("belt"))}>Belt ledger</button>{layout.fits && <button type="button" onClick={fromMoreMenu(() => layout.setLayout("auto"))}>Back to phone mat</button>}</div></details>{!over && <AutoButton auto={auto} variant="desk" />}<button type="button" className="qd-sound-toggle" aria-pressed={sound.enabled} title={sound.enabled ? "Sound on (Paper Foley)" : "Sound off"} onClick={() => setFoleySettings({ enabled: !sound.enabled })}><span className="qd-sound-icon" aria-hidden="true">{sound.enabled ? "♪" : "×"}</span><span className="qd-sound-label">{sound.enabled ? "Sound on" : "Sound off"}</span></button>
+      {/* W1-04: one menu holds the mat's tools, so only More and Auto share the bar's column and nothing spills over the
+          phase word, the coach line, Loadout or Combos. Market is also on the Ascend dock, where it is used. */}
+      <details className="qd-mat-more" ref={moreMenu}><summary>More</summary><div className="qd-mat-more__menu"><button type="button" onClick={fromMoreMenu(() => setDeskView("market"))}>Market</button>{reference && <button type="button" onClick={fromMoreMenu(reference)}>Look up a rule or card</button>}<button type="button" onClick={fromMoreMenu(() => setLogOpen(true))}>Fight log</button><button type="button" onClick={fromMoreMenu(() => setDeskView("belt"))}>Belt ledger</button><button type="button" className="qd-sound-toggle" aria-pressed={sound.enabled} title={sound.enabled ? "Sound on (Paper Foley)" : "Sound off"} onClick={() => setFoleySettings({ enabled: !sound.enabled })}><span className="qd-sound-icon" aria-hidden="true">{sound.enabled ? "♪" : "×"}</span><span className="qd-sound-label">{sound.enabled ? "Sound on" : "Sound off"}</span></button>{layout.fits && <button type="button" onClick={fromMoreMenu(() => layout.setLayout("auto"))}>Back to phone mat</button>}<button type="button" onClick={fromMoreMenu(requestLeave)} aria-haspopup={onKeep && !over ? "dialog" : undefined}>Leave the mat</button></div></details>{!over && <AutoButton auto={auto} variant="desk" />}
       <span className="qd-mat-rules">Rules {game.definition.rulesVersion} · engine</span>
     </footer>
     </>}
