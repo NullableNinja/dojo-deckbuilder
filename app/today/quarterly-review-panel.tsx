@@ -3,7 +3,7 @@
 // bout reel, stopping every few rounds for your call (app/today/quarterly-coaching.ts), and is filed once the reel has
 // shown its end. Take over (plan §2.4) plays on from the beat on screen on the #play mat: the week's score then counts
 // as played by hand, coaching ends at the cut, and the mat files it through QuarterlyVerdict.
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import cardsJson from "../data/cards.json";
 import runtime from "../../content/editions/second-printing/runtime.json";
 import { CharacterCard } from "../cards/character-card";
@@ -27,7 +27,7 @@ import { matchTable, useMatchEdition } from "../result/match-edition";
 import { editionOf, type Edition } from "../play/editions";
 import type { SavedSession, TableOptions } from "../mat/engine-session";
 import { ENGINE_DUEL_STORAGE_KEY, NEEDS_THE_PLAYER, savedDuelEvent } from "../play/launch-queue";
-import { attemptsLeft, closeCoachedAttempt, fileDamage, readReview, REVIEW, REVIEW_MILESTONES, reviewFor, reviewSetup, saveCoachedAttempt, startCoachedAttempt, weekKey, type CoachedAttemptSave, type ReviewReportSave } from "./quarterly-review";
+import { attemptsLeft, closeCoachedAttempt, equipmentRule, fileDamage, nextPayWords, readReview, REVIEW, REVIEW_MILESTONES, rewardLabel, reviewFor, reviewSetup, saveCoachedAttempt, startCoachedAttempt, weekKey, type CoachedAttemptSave, type ReviewReportSave } from "./quarterly-review";
 import { navigate } from "../shell/routing";
 import "./quarterly-review.css";
 import { FoldPay, LeadOn } from "../result/result-primary";
@@ -52,7 +52,6 @@ const TABLE = (edition?: Edition) => matchTable("weekly", REVIEW_TABLE, undefine
 
 const PackCardDossier = lazyWithRetry(() => import("../collection/pack-card-dossier"));
 const weekDates = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
-const rewardLabel = (milestone: { merit?: number; "booster-ticket"?: number; "ticket-stub"?: number }) => [milestone.merit ? `${milestone.merit} Merit` : "", milestone["booster-ticket"] ? "a Booster Ticket" : "", milestone["ticket-stub"] ? "a Ticket Stub" : ""].filter(Boolean).join(" + ");
 const reached = (week: string, best: number, damage: number) => best >= damage || paidMilestone(week, damage);
 const nextMilestone = (week: string, best: number) => REVIEW_MILESTONES.find((milestone) => !reached(week, best, milestone.damage));
 
@@ -75,7 +74,7 @@ function Milestones({ week, best }: { week: string; best: number }) {
   const next = nextMilestone(week, best);
   return <>
     {next ? <label className="qr-next-reward">
-      <span>Next reward at {next.damage} damage · {rewardLabel(next)}</span>
+      <span>Progress to {next.damage} damage</span>
       <progress max={next.damage} value={Math.min(best, next.damage)} />
     </label> : <p>All weekly milestones reached.</p>}
     <details className="qr-details">
@@ -85,6 +84,16 @@ function Milestones({ week, best }: { week: string; best: number }) {
       </li>)}</ul>
     </details>
   </>;
+}
+
+/** The Manager's Equipment as a dossier chip (W2-08): art, name and first rule in one button that opens the card. */
+function EquipmentChip({ card, buttonRef, onOpen }: { card: { catalogId: string; name: string; rulesText?: string }; buttonRef: RefObject<HTMLButtonElement | null>; onOpen: () => void }) {
+  const art = artistUrl(card as ArtCard);
+  return <button type="button" className="qr-equipment" ref={buttonRef} aria-haspopup="dialog" onClick={onOpen}>
+    {art ? <img src={art} alt="" width={44} height={60} decoding="async" /> : <span className="qr-equipment-art" aria-hidden="true" />}
+    <span className="qr-equipment-text"><small>Manager's equipment</small><b>{card.name}</b><span>{equipmentRule(card.rulesText)}</span></span>
+    <span className="qr-equipment-open" aria-hidden="true">›</span>
+  </button>;
 }
 
 function FighterPicker({ roster, selected, onPick, onClose }: { roster: IndexedFighter[]; selected: string; onPick: (id: string) => void; onClose: () => void }) {
@@ -124,19 +133,16 @@ export function QuarterlyReview() {
   const bossArt = portrait(boss);
   return <section className="qr-panel" aria-labelledby="qr-title">
     <header className="qr-header">
-      <span className="eyebrow">Weekly boss challenge · {dateRange(week)}</span>
+      <span className="eyebrow">Filed weekly · {dateRange(week)}</span>
       <h1 id="review-title">{REVIEW.title}</h1>
     </header>
     <div className="qr-manager">
       <span className="eyebrow">{REVIEW.bossTitle}</span>
       <h2 id="qr-title">{shortName(boss)}</h2>
       <p className="qr-facts">{REVIEW.bossHp} HP · {REVIEW.difficulty} difficulty</p>
-      {equipment && <div className="qr-equipment">
-        <button type="button" className="button ghost" ref={equipmentButton} aria-haspopup="dialog" onClick={() => setEquipmentOpen(true)}>{equipment.name}</button>
-        <p>{equipment.rulesText?.replace(/^\d+ Hands?\.\s*/, "").split(". ")[0]?.replace(/\.?$/, ".")}</p>
-      </div>}
       <p className="qr-attempts">{left ? `${left} ${left === 1 ? "attempt" : "attempts"} left today` : "No attempts left today"}</p>
     </div>
+    {equipment && <EquipmentChip card={equipment} buttonRef={equipmentButton} onOpen={() => setEquipmentOpen(true)} />}
     {bossArt && <div className="qr-boss" aria-hidden="true"><img src={bossArt} alt="" decoding="async" {...facingProps(bossArt)} /></div>}
     <div className="qr-body">
       <div className="qr-actions">
@@ -145,7 +151,8 @@ export function QuarterlyReview() {
         </div>
         <p className="qr-rules">Coach every {COACHING.every} rounds · score = damage</p>
         {record.active && <p className="qr-rules qr-checkpoint" role="status">{record.active.handoff ? "Saved on the mat. Finish this review by hand." : `Review paused. ${record.active.plans.length} coaching ${record.active.plans.length === 1 ? "call" : "calls"} saved.`} Resuming uses no extra attempt.</p>}
-        {(record.active || left > 0) && <button type="button" className="button primary" aria-describedby={!record.active ? "qr-attempt-cost" : undefined} onClick={start} disabled={!record.active && !setup}>{record.active?.handoff ? "Resume on the mat" : record.active ? "Resume your review" : "Start the review"} <span aria-hidden="true">→</span></button>}
+        {(record.active || left > 0) && <button type="button" className="bout-fight qr-start" aria-describedby={!record.active ? "qr-attempt-cost" : undefined} onClick={start} disabled={!record.active && !setup}>{record.active?.handoff ? "Resume on the mat" : record.active ? "Resume your review" : "Start the review"} <span aria-hidden="true">→</span></button>}
+        {(record.active || left > 0) && <p className="qr-next-pay">{nextPayWords(nextMilestone(week, record.best))}</p>}
         {!record.active && <p className="qr-rules" id="qr-attempt-cost">{left ? "Uses one attempt." : nextReset()}</p>}
         {record.active && <button type="button" className="button ghost" onClick={abandon}>Abandon this attempt</button>}
       </div>

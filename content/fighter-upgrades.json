@@ -13,22 +13,30 @@
   },
   "fighterTrack": {
     "name": "Personnel Track",
-    "summary": "Each fighter's own ladder of permanent upgrades, bought with Gold Stars one level at a time and filed on their Personnel File (docs/design/gold-stars-fighter-track.md). A level needs the one before it, its price in Gold Stars and, where it names one, a Mastery seal the fighter has earned (app/career/personnel.ts sealsFor). Levels with an `effect` play in the player's own matches against the computer (the same rule as refinements); levels with a `cosmetic` change how the fighter looks and play no differently. A level with `choices` is filed once and its choice can be changed for free between matches; `upgrades` names the earlier level whose choice it doubles.",
+    "summary": "Each fighter's own ladder of permanent upgrades, bought with Gold Stars one level at a time and filed on their Personnel File (docs/design/gold-stars-fighter-track.md). A level needs the one before it, its price in Gold Stars and, where it names one, a Mastery seal the fighter has earned (app/career/personnel.ts sealsFor). Levels are grouped two by two into `ranks` (`level.rank`, docs/design/fighter-ranks-study.md): a fighter holds a rank once every level of it is filed, and before any is filed holds `unranked`; each rank asks for at most one seal. Levels with an `effect` play in the player's own matches against the computer (the same rule as refinements); levels with a `cosmetic` change how the fighter looks and play no differently. A level with `choices` is filed once and its choice can be changed for free between matches; `upgrades` names the earlier level whose choice it doubles.",
+    "unranked": { "title": "New Hire", "line": "No level filed yet." },
+    "ranks": [
+      { "id": "temp", "title": "Temp", "line": "On the books: Conditioning and a Specialty." },
+      { "id": "associate", "title": "Associate", "line": "Promoted, with a Signature Move and a Field Uniform." },
+      { "id": "specialist", "title": "Specialist", "line": "A Legend File and more Conditioning." },
+      { "id": "manager", "title": "Manager", "line": "A Brass Nameplate and a Signature Finisher." },
+      { "id": "partner", "title": "Partner", "line": "The top of the track: a Dress Uniform and the Black Folder." }
+    ],
     "levels": [
-      { "level": 1, "id": "conditioning", "label": "Conditioning", "price": 1, "line": "+1 max HP: they start every match one HP stronger.", "effect": {"kind": "maxHp", "amount": 1} },
-      { "level": 2, "id": "specialty", "label": "Specialty", "price": 1, "line": "Pick one, and change it for free between matches.", "choices": [
+      { "level": 1, "rank": "temp", "id": "conditioning", "label": "Conditioning", "price": 1, "line": "+1 max HP: they start every match one HP stronger.", "effect": {"kind": "maxHp", "amount": 1} },
+      { "level": 2, "rank": "temp", "id": "specialty", "label": "Specialty", "price": 1, "line": "Pick one, and change it for free between matches.", "choices": [
         { "id": "opening-strike", "label": "Opening Strike", "stat": "Attack", "line": "On their first turn of each match, their first Attack gets +1 Attack Power.", "effect": {"kind": "ability", "trigger": "startOfTurn", "condition": "always", "action": "thisTurnAttackPower", "amount": 1, "limit": {"per": "game", "count": 1}} },
         { "id": "opening-guard", "label": "Opening Guard", "stat": "Defense", "line": "Their first Defense each match gets +1 Guard.", "effect": {"kind": "ability", "trigger": "startOfAnyTurn", "condition": "nextDefenseUnguarded", "action": "nextDefenseGuard", "amount": 1, "limit": {"per": "game", "count": 1}} },
         { "id": "quick-start", "label": "Quick Start", "stat": "Speed", "line": "+1 Speed in the first round, so they are likelier to go first and hold Tempo.", "effect": {"kind": "openingSpeed", "amount": 1, "rounds": 1} }
       ] },
-      { "level": 3, "id": "promotion", "label": "Promotion", "price": 1, "needs": "bronze", "line": "A Signature Move: the first time they earn a Belt promotion in a match, their next Attack gets +1 Attack Power.", "effect": {"kind": "ability", "trigger": "promotion", "condition": "nextAttackUnboosted", "action": "nextAttackPower", "amount": 1, "limit": {"per": "game", "count": 1}} },
-      { "level": 4, "id": "field-uniform", "label": "Field Uniform", "price": 1, "needs": "bronze", "line": "A new uniform on their Personnel File and on the mat.", "cosmetic": { "slot": "uniform", "id": "field" } },
-      { "level": 5, "id": "legend-file", "label": "Legend File", "price": 2, "needs": "silver", "line": "A gold-leaf Personnel File, the title Legend, and their own victory pose on the K.O. poster.", "cosmetic": { "slot": "file", "id": "legend" } },
-      { "level": 6, "id": "conditioning-2", "label": "Conditioning II", "price": 1, "needs": "silver", "line": "+1 more max HP: two in all.", "effect": {"kind": "maxHp", "amount": 1} },
-      { "level": 7, "id": "brass-nameplate", "label": "Brass Nameplate", "price": 1, "needs": "silver", "line": "Their name in brass on their Character card at the table, so opponents know who they are facing.", "cosmetic": { "slot": "nameplate", "id": "brass" } },
-      { "level": 8, "id": "signature-finisher", "label": "Signature Finisher", "price": 2, "needs": "gold", "line": "When their Signature Move lands, the bout reel and the K.O. poster show their own finishing pose.", "cosmetic": { "slot": "pose", "id": "signature-finisher" } },
-      { "level": 9, "id": "dress-uniform", "label": "Dress Uniform", "price": 1, "needs": "gold", "line": "A gold-trimmed dress uniform on their Personnel File and on the mat.", "cosmetic": { "slot": "uniform", "id": "dress" } },
-      { "level": 10, "id": "black-folder", "label": "Black Folder", "price": 2, "needs": "gold", "line": "The top of the track: a brass plate on their Personnel File and the title Black Folder.", "cosmetic": { "slot": "file", "id": "black-folder" } }
+      { "level": 3, "rank": "associate", "id": "promotion", "label": "Promotion", "price": 1, "needs": "bronze", "line": "A Signature Move: the first time they earn a Belt promotion in a match, their next Attack gets +1 Attack Power.", "effect": {"kind": "ability", "trigger": "promotion", "condition": "nextAttackUnboosted", "action": "nextAttackPower", "amount": 1, "limit": {"per": "game", "count": 1}} },
+      { "level": 4, "rank": "associate", "id": "field-uniform", "label": "Field Uniform", "price": 1, "needs": "bronze", "line": "A new uniform on their Personnel File and on the mat.", "cosmetic": { "slot": "uniform", "id": "field" } },
+      { "level": 5, "rank": "specialist", "id": "legend-file", "label": "Legend File", "price": 2, "needs": "silver", "line": "A gold-leaf Personnel File, the title Legend, and their own victory pose on the K.O. poster.", "cosmetic": { "slot": "file", "id": "legend" } },
+      { "level": 6, "rank": "specialist", "id": "conditioning-2", "label": "Conditioning II", "price": 1, "needs": "silver", "line": "+1 more max HP: two in all.", "effect": {"kind": "maxHp", "amount": 1} },
+      { "level": 7, "rank": "manager", "id": "brass-nameplate", "label": "Brass Nameplate", "price": 1, "needs": "silver", "line": "Their name in brass on their Character card at the table, so opponents know who they are facing.", "cosmetic": { "slot": "nameplate", "id": "brass" } },
+      { "level": 8, "rank": "manager", "id": "signature-finisher", "label": "Signature Finisher", "price": 2, "needs": "silver", "line": "When their Signature Move lands, the bout reel and the K.O. poster show their own finishing pose.", "cosmetic": { "slot": "pose", "id": "signature-finisher" } },
+      { "level": 9, "rank": "partner", "id": "dress-uniform", "label": "Dress Uniform", "price": 1, "needs": "gold", "line": "A gold-trimmed dress uniform on their Personnel File and on the mat.", "cosmetic": { "slot": "uniform", "id": "dress" } },
+      { "level": 10, "rank": "partner", "id": "black-folder", "label": "Black Folder", "price": 2, "needs": "gold", "line": "The top of the track: a brass plate on their Personnel File and the title Black Folder.", "cosmetic": { "slot": "file", "id": "black-folder" } }
     ]
   },
   "cardRefinement": {

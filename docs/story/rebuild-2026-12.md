@@ -301,6 +301,12 @@ Every content PR: ChatGPT checks continuity (chronology, prior knowledge, fighte
 - **Gold Stars:** a case pays 8 on first clear plus its arc's 6 (14 a fighter; it was 15 for Parry and 12 for the cut arcs). The economy lane owns these numbers.
 - The twenty Act I chapters they were cut from are kept, readable, in `docs/story/archive/act-one/`.
 
+### 12.2 S2 as built (objective vocabulary)
+
+- `engine/story/objectives.mjs` holds one resolver per kind (collect, key, exact, deliver, escort, avoid, underRolls, hold). Each is called at a landing, a pass, a lap's end, a lost bout, the open gate and the end of every action. `engine/story/objective-check.mjs` holds `story:check`'s rules for each kind. Decisions S2-1 to S2-9 are in `docs/decisions/story-s2-objectives.md`.
+- Carl's case now uses `deliver` and Karen's uses `underRolls` (15 rolls). Parry's, Steve's and Bento's keep their kinds. The equivalence digests are unchanged.
+- The Story board chunk is 191.0 KB gzip (budget 240 KB). The new kinds cost about 1 KB, so no code moved out of the chunk.
+
 ## 13. Risks
 
 - **Lost content.** About three quarters of today's chapters retire. Mitigation: each act PR lists what was cut and why, and the text stays in git history.
