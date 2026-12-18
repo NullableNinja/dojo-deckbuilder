@@ -3,6 +3,7 @@
 // every card picture (docs/performance-audit.md); card-art.ts re-exports all of it.
 import facing from "../assets/fighters/facing.json";
 import { EXAMINER_ACTORS } from "./examiner-actors";
+import { presentationSlug } from "./slug.ts";
 
 export type ArtCard = { name: string; catalogId: string; image?: string | null; cardType?: string; edition?: string };
 
@@ -26,9 +27,7 @@ export function facingProps(url: string | undefined): { "data-faces"?: "left" } 
 /** A fighter's portrait by its folder name in app/assets/fighters (the Desk's tiles). */
 export const fighterPortraitUrl = (slug: string): string | undefined => FIGHTER_ILLUSTRATION_BY_SLUG[slug];
 
-export function presentationSlug(value: string) {
-  return value.toLocaleLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-}
+export { presentationSlug };
 
 // The Fundamentals' examiners are drawn with the Forge actor packs: their ready pose is their portrait.
 const actorReadyModules = import.meta.glob<string>("../assets/forge/actors-runtime/*/ready.webp", { eager: true, query: "?url", import: "default" });
