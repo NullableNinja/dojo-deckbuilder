@@ -15,6 +15,7 @@ import { currentStop, fieldRunIsCurrent, recordBout, type FieldRun } from "./lad
 import { shortName, TABLE } from "./ladder-fighters";
 import type { Report } from "./ladder-reports";
 import { reelWatch } from "./ladder-reel-watch";
+import { softFailure } from "../platform/soft-failure.ts";
 import { ladderFiling, reelMeritStamp, type ReelSeen } from "./ladder-merit-stamp";
 
 const NOT_WATCHED: ReelSeen = { watched: false, speed: 1 };
@@ -94,7 +95,8 @@ function useReelStamp(reel: Reel | null, inReel: () => { bout: AutoBout; rival: 
     if (!reel || index < reel.beats.length - 1 || !pending?.bout.receipt || pending.rival || worked.current === reel) return;
     worked.current = reel;
     const career = careerStore.get();
-    setStamp(reelMeritStamp(career.status === "career" ? career.state : null, pending.bout.receipt, verdict()));
+    // The stamp is a preview: if it cannot be worked out, the reel finishes with Won / Lost and still files on close.
+    try { setStamp(reelMeritStamp(career.status === "career" ? career.state : null, pending.bout.receipt, verdict())); } catch (error) { softFailure("ladder-reel-stamp", error); }
   };
   return { stamp, beat };
 }
