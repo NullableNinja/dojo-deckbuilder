@@ -28,8 +28,11 @@ test("folder tabs use the inline dot; Home's tiles that already say their state 
   assert.match(read("app/ui/page-tabs.tsx"), /<b>\{entry\.label\}\{entry\.tasks && <TaskDot tasks=\{entry\.tasks\} className="task-dot--inline" \/>\}<\/b>/, "beside the label, never a row of its own");
   const home = read("app/home/mobile-dojo-home.tsx");
   assert.doesNotMatch(home, /dot\("review"\)|dot\("jobs"\)/, "\"N attempts left\" and \"N of M open\" already say it");
-  const css = read("app/ui/globals.css");
-  const saved = css.match(/\.settings-saved i \{[^}]*\}/)[0];
-  assert.doesNotMatch(saved, /--pf-action/);
-  assert.match(saved, /--pf-brass-text/);
+  // The Settings hero owns its stylesheet (app/shell/settings-hero.css): the check is drawn in the notice's own brass.
+  const css = read("app/shell/settings-hero.css");
+  const notice = css.match(/\.settings-saved \{[^}]*\}/)[0];
+  const check = css.match(/\.settings-saved i \{[^}]*\}/)[0];
+  assert.match(notice, /color: var\(--pf-brass-on-ink\)/);
+  assert.match(check, /currentColor/);
+  for (const rule of [notice, check]) assert.doesNotMatch(rule, /--pf-action/);
 });

@@ -497,6 +497,11 @@ One reward door: `careerStore.fileResult`. No Merit outside it, no new currency,
   `#boss-blitz`, `#bosses` and `#boss-rush` all land on the right tab with `history.replaceState` (no extra Back step).
   `#play/boss-blitz/preview` (V2) lands on the Ladder tab.
 - Internal ids keep their names (`dojo-drama`, `boss-blitz`, `case`), so no data or save keys move.
+- *As built (step 5a):* V3 is behind one data switch, `content/bosses/v3/roster.json` `live` (off until the lead's review
+  of the whole stack). Off, Your ladder and the Cases deal the original rules; on, a seeded V3 ladder and each Case's own
+  three. The Preview tab deals V3 (Standard or Master) until the switch is on, then goes away and its links land on the
+  ladder. Mode labels say "Boss Blitz Cases"; "Case File" stays as the in-world object. See
+  `docs/decisions/bosses-v3-modes.md`.
 
 ---
 

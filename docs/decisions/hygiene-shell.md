@@ -1,0 +1,9 @@
+# Decisions: AGENTS.md hygiene sweep, shell area
+
+Folded into docs/owner-decisions.md by the lead at the end of the push.
+
+| # | Topic | Decision | Who | Status |
+| --- | --- | --- | --- | --- |
+| HY-1 | The hygiene sweep goes area by area, each proven with a computed-style snapshot | For each area: accidental green outside the guard meaning, raw hex/rgb where a token has the same value, dead selectors, and a component styled from several files or layers. A family moves into one stylesheet its component imports, verbatim first (the snapshot must be identical), then cleaned (the snapshot may differ only in colour serialisation or values on hidden elements). Reason: the lead's sweep brief; the method that proved #195. | Claude (Daily Bout lane) | Done |
+| HY-2 | Every Settings hero rule lives in app/shell/settings-hero.css | It was styled from globals.css (components and responsive), the SITE v4 poster lists shared with Quick Start, Search and the section header, app/shell/mobile-pages.css and app/shell/settings-record.css. Raw #fffaf0 becomes --pf-on-ink. Dead: the `.settings-hero-copy small` / `> div` colour (the hero has neither), and declarations always overridden. Snapshot: identical apart from colour serialisation. | Claude (Daily Bout lane) | Done |
+| HY-3 | Unlock-reveal's #fff7ea becomes --pf-on-ink | Lead's rule: a colour within a hair of an existing paper token takes the token when contrast still passes in both themes; a new semantic token only for a colour used in two or more places. #fff7ea is 0/3/6 away from --pf-on-ink (#fffaf0 in both themes); on every stage token the contrast rises slightly (lowest 8.99:1 to 9.19:1, on --pf-stage-glow). The other #fff7ea, in app/play/play-setup.css, goes with the play area. | Lead, applied by Claude (Daily Bout lane) | Done |

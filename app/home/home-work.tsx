@@ -1,0 +1,98 @@
+// Home's "Today's work" (design study W2-03): the day's modes as one rail of state medallions, chained in the order a
+// player works through them (Daily Bout → Job Board → Quarterly Review → Story Mode). Each medallion says its state in
+// words ("Back tomorrow · Bout #21", "2 jobs left") and a filed one carries a brass check. A closed mode has no medallion:
+// it arrives with the unlock reveal (app/mode-reveal.tsx), not as a teaser.
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import type { Docket } from "../story/story-docket";
+import { useOpenTasks } from "../today/use-open-tasks";
+import { TaskDot } from "../ui/task-dot";
+import { placeById } from "../shell/site-navigation";
+import { useDailyChallenge } from "../today/use-daily-challenge";
+import { localDayNumber } from "../today/local-day.ts";
+import { useDailyRecord } from "../today/daily-store";
+import { boardFor, completedOn } from "../today/job-postings";
+import { attemptsLeft, readReview, REVIEW, reviewFor } from "../today/quarterly-review";
+import { serializeRoute } from "../shell/routing";
+import { sagaRunLine, sagaStatus } from "../story/story-status";
+import { useModeAccess } from "../play/mode-gate";
+import { economy } from "../career/career";
+import { useCareerSummary } from "../career/career-ui";
+import { currentWorldFlags } from "../story/world-state.ts";
+import { softFailure } from "../platform/soft-failure.ts";
+import { FighterArt } from "./home-fighter-art";
+import { dailyState, jobsState, reviewState } from "./home-lobby-words";
+import "./home-work.css";
+
+/**
+ * The Saga's "Next on the docket" (app/story/story-docket.ts), loaded after Home has painted so Home's own bundle carries none
+ * of the story files; until then the medallion shows the line below.
+ */
+function useSagaDocket(): Docket | null {
+  const [docket, setDocket] = useState<Docket | null>(null);
+  useEffect(() => {
+    let live = true;
+    import("../story/story-docket").then((module) => { if (live) setDocket(module.sagaDocket()); }).catch((error) => softFailure("saga-docket-load", error));
+    return () => { live = false; };
+  }, []);
+  return docket;
+}
+
+/** Story Mode's line until the docket has loaded: the run in progress, else the way in. */
+function storyCaption(): string {
+  const { active } = sagaStatus();
+  return active ? sagaRunLine(active) : "Follow a fighter’s chapters";
+}
+
+function Medallion({ href, label, state, done = false, art, dot }: { href: string; label: string; state: string; done?: boolean; art: ReactNode; dot?: ReactNode }) {
+  return <li className="home-medallion" data-done={done || undefined}>
+    <a href={href}>
+      <span className="home-medallion-disc" aria-hidden="true">{art}{done && <i className="home-medallion-check">✓</i>}</span>
+      <strong>{label}</strong><small>{state}</small>
+      {dot}
+    </a>
+  </li>;
+}
+
+/** Below the level the day's work opens at, the heading carries a brass stamp naming that level (UX-06). */
+function OpensAtStamp() {
+  const access = useModeAccess();
+  const summary = useCareerSummary();
+  const dailyAccess = access.forPage("daily");
+  const opensAt = dailyAccess && !dailyAccess.open ? dailyAccess.level : null;
+  if (!opensAt) return null;
+  const openingLevel = economy.levels.find(({ level }) => level === opensAt);
+  const meritLeft = openingLevel && summary ? Math.max(0, openingLevel.meritTotal - summary.merit) : null;
+  return <small className="mobile-dojo-opens">Daily Bout at L{opensAt}{meritLeft !== null && <span>{meritLeft.toLocaleString()} Merit to go</span>}</small>;
+}
+
+export function TodaysWork({ storyUrl, storyFighterId }: { storyUrl: string; storyFighterId: string }) {
+  const docket = useSagaDocket();
+  const today = localDayNumber();
+  const bout = useDailyChallenge(today);
+  const filed = Boolean(useDailyRecord().results[today]);
+  const review = readReview();
+  const left = attemptsLeft(review);
+  const board = boardFor(undefined, currentWorldFlags());
+  const finished = completedOn();
+  const open = board.filter((contract) => !finished.has(contract.id));
+  const access = useModeAccess();
+  const shown = (page: string) => access.forPage(page)?.open !== false;
+  const reachable = useCallback((placeId: string) => { const page = placeById(placeId)?.page; return Boolean(page) && access.forPage(page!)?.open !== false; }, [access]);
+  const work = useOpenTasks(reachable);
+  const dot = (...places: string[]) => <TaskDot tasks={work.tasks.filter((task) => places.includes(task.place))} />;
+  const client = (open[0] ?? board[0])?.client;
+
+  return <section className="home-work" aria-labelledby="home-work-title">
+    <h2 id="home-work-title"><a href={serializeRoute({ page: "today" })}>Today’s work <span aria-hidden="true">→</span></a><OpensAtStamp /></h2>
+    <ol className="home-work-chain">
+      {shown("daily") && <Medallion href={serializeRoute({ page: "daily" })} label="Daily Bout" state={dailyState(today, filed)} done={filed}
+        art={bout && <FighterArt fighterId={bout.fighterId} />} dot={dot("daily", "today")} />}
+      {shown("jobs") && <Medallion href={serializeRoute({ page: "jobs" })} label="Job Board" state={jobsState(open.length)} done={!open.length}
+        art={client && <FighterArt fighterId={client} />} />}
+      {shown("review") && <Medallion href={serializeRoute({ page: "review" })} label={REVIEW.title} state={reviewState(left)} done={!left}
+        art={<FighterArt fighterId={reviewFor(review.week).bossId} />} />}
+      <Medallion href={docket ? serializeRoute(docket.route) : storyUrl} label="Story Mode" state={docket?.line ?? storyCaption()}
+        art={<FighterArt fighterId={docket?.fighterId ?? storyFighterId} />} dot={dot("campaigns")} />
+    </ol>
+  </section>;
+}
