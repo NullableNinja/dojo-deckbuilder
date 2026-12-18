@@ -295,7 +295,8 @@
      case, a Fundamentals exhibit's Take the exam). The Top button steps aside while one is on the page, so it never
      covers the action or takes its taps. */
   @media (max-width: 760px) {
-    .pf-pinned-cta { position: sticky; bottom: calc(82px + env(safe-area-inset-bottom, 0px) + var(--pf-dock-space)); z-index: 5; }
+    /* Its distance from the bottom is the shell's one rule, --pf-pinned-bottom (app/shell/shell.css, W1-07). */
+    .pf-pinned-cta { position: sticky; z-index: 5; }
     body:has(.pf-pinned-cta) .back-to-top { display: none; }
   }
   /* The Ladder pins its bout bar up to 860px, and the Job Board's contracts end in a button at the right edge: the Top

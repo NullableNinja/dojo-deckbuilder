@@ -21,19 +21,25 @@
     /* The names older page styles read (sticky tabs, pinned buttons, the Forge dock). */
     --pf-thumb-bar-height: var(--pf-shell-bar);
     --pf-thumb-bar-space: calc(var(--pf-shell-bar) + env(safe-area-inset-bottom, 0px));
+    /* How far the raised PLAY tab stands over the bar, and the one bottom every pinned button rides at: clear of the bar,
+       of PLAY's rise and of the auto-battle pop-up (design study W1-07). */
+    --pf-fab-rise: 12px;
+    --pf-pinned-bottom: calc(var(--pf-thumb-bar-space) + var(--pf-fab-rise) + 8px + var(--pf-dock-space, 0px));
     --pf-mobile-header-space: calc(var(--pf-shell-top) + env(safe-area-inset-top, 0px));
     scroll-padding-top: calc(var(--pf-mobile-header-space) + 8px);
     scroll-padding-bottom: calc(var(--pf-thumb-bar-space) + 8px);
   }
   /* A live match owns the whole screen: no bar, and the top bar folds to its pull tab. */
-  :root:has(.site-frame--match) { --pf-shell-bar: 0px; --pf-mobile-header-space: 0px; }
+  :root:has(.site-frame--match) { --pf-shell-bar: 0px; --pf-fab-rise: 0px; --pf-mobile-header-space: 0px; }
   /* A sticky folder strip (PageTabs `sticky`, app/ui/globals.css) sits under the top bar on phones: focus clears it too. */
   @media (max-width: 860px) { :root:has(.page-tabs-shell.is-sticky) { scroll-padding-top: calc(var(--pf-mobile-header-space) + 52px + 8px); } }
 
   /* The page's foot clears the bar and the auto-battle pop-up (--pf-dock-space, set by app/mat/live-bout-dock.tsx). */
   .site-frame { padding-bottom: calc(var(--pf-thumb-bar-space) + var(--pf-dock-space, 0px)); }
   .back-to-top { bottom: calc(var(--pf-thumb-bar-space) + 16px + var(--pf-dock-space, 0px)); }
-  .pf-pinned-cta, .play-ready { bottom: calc(var(--pf-thumb-bar-space) + 12px + var(--pf-dock-space, 0px)); }
+  .pf-pinned-cta, .play-ready { bottom: var(--pf-pinned-bottom); }
+  /* A pinned row (not a lone button) carries a canvas backing, so the page never shows through behind it. */
+  div.pf-pinned-cta { background: var(--pf-canvas); box-shadow: 0 0 0 8px var(--pf-canvas); }
 
   /* ---------- Top bar: brand or back · title · search · badge ---------- */
   .shell-top {
@@ -119,7 +125,7 @@
   .shell-tab[aria-current="page"]:focus-visible, .shell-tab[aria-expanded="true"]:focus-visible { outline-color: var(--pf-focus-on-stage); }
   /* PLAY: the only ember control in the chrome, a stamped tab raised above the bar. */
   .shell-tab--play {
-    height: calc(var(--pf-shell-bar) - 4px); transform: translateY(-12px);
+    height: calc(var(--pf-shell-bar) - 4px); transform: translateY(calc(-1 * var(--pf-fab-rise)));
     color: var(--pf-on-action); background: var(--pf-action); border-color: var(--pf-action-deep);
     clip-path: none; border-radius: 3px 14px 3px 3px; box-shadow: 3px 4px 0 var(--pf-action-deep);
   }
@@ -127,7 +133,7 @@
   .shell-tab--play:hover { color: var(--pf-on-action); }
   .shell-tab--play:is([aria-current="page"], [aria-current="true"]) { color: var(--pf-on-action); background: var(--pf-action); border-color: var(--pf-ink); box-shadow: 3px 4px 0 var(--pf-action-deep), inset 0 0 0 2px var(--pf-on-action); }
   .shell-tab--play[aria-current="page"]::before { top: -8px; }
-  .shell-tab--play:active { transform: translateY(-10px); box-shadow: 1px 2px 0 var(--pf-action-deep); }
+  .shell-tab--play:active { transform: translateY(calc(2px - var(--pf-fab-rise))); box-shadow: 1px 2px 0 var(--pf-action-deep); }
 
   /* ---------- The Desk: the one menu, on ledger-grid paper ---------- */
   .desk {
@@ -353,9 +359,8 @@
   /* ---------- Short landscape phones: a slimmer bar and top ---------- */
   @media (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
     /* 48px: the tabs keep a 44px target (2px above, 2px below), PLAY raised 4px; the page gains the difference. */
-    :root { --pf-shell-top: 48px; --pf-shell-bar: 48px; }
+    :root { --pf-shell-top: 48px; --pf-shell-bar: 48px; --pf-fab-rise: 4px; }
     .shell-tab { display: flex; gap: 8px; height: 44px; margin-bottom: 2px; }
-    .shell-tab--play { transform: translateY(-4px); }
     /* The phone badge, not the tablet one: its name line made the slim top bar 59px (mobile audit shell-6). */
     .agent-badge-name { display: none; }
   }
