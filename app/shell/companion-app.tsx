@@ -15,7 +15,7 @@ import { FIGHTER_CARDS, type IndexedFighter } from "../cards/card-index.ts";
 import { PAPER_FU_TOAST_EVENT, type PaperFuToastDetail } from "../platform/paper-fu-events";
 import { paperScrollBehavior, ToastContext, usePaperToast, type ToastInput, type ToastKind } from "../ui/paper-toast-context";
 import { LeadActions, MobileDojoHome } from "../home/mobile-dojo-home";
-import { homeLead, type OrientationOffer } from "../home/home-lead";
+import { homeLead, type GuestFighter, type OrientationOffer } from "../home/home-lead";
 import { ModeGate, packsLockedAt, useModeAccess } from "../play/mode-gate";
 import { awaitingReveal } from "../play/mode-reveal";
 import { ModeRevealMount, useRevealRecord } from "../play/mode-reveal-stage";
@@ -237,13 +237,17 @@ const fighterCutoutModules = import.meta.glob<string>(["../assets/fighters/*/por
 const FIGHTER_CUTOUTS: Record<string, string> = Object.fromEntries(Object.entries(fighterCutoutModules).map(([path, url]) => [path.split("/").at(-2) ?? path, url]));
 const fighterSlug = (name: string) => name.toLocaleLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 type HomeFighter = { card: IndexedFighter; art: string };
+/** What the stage needs to stand a fighter: a name, stats for the plate, and the cut-out. */
+type StageFighter = { card: Pick<IndexedFighter, "name" | "stats">; art: string };
 const HOME_FIGHTERS: HomeFighter[] = FIGHTER_CARDS
   .flatMap((card) => { const art = FIGHTER_CUTOUTS[fighterSlug(card.name)]; return art ? [{ card, art }] : []; });
 const HOME_ROSTER = HOME_FIGHTERS.map((fighter) => fighter.card.catalogId);
 const HOME_FIGHTER_BY_ID = new Map(HOME_FIGHTERS.map((fighter) => [fighter.card.catalogId, fighter]));
-const fighterStat = (card: IndexedFighter, key: string) => card.stats?.[key] ?? "—";
+const fighterStat = (card: StageFighter["card"], key: string) => card.stats?.[key] ?? "—";
+/** A fighter outside the catalog (Orientation's Dummy) on the stage: its own name and stats, its cut-out by picture folder. */
+const guestStandee = (guest: GuestFighter): StageFighter | undefined => FIGHTER_CUTOUTS[guest.cutout] ? { card: guest, art: FIGHTER_CUTOUTS[guest.cutout] } : undefined;
 
-function FighterStandee({ fighter, side }: { fighter: HomeFighter; side: "left" | "right" }) {
+function FighterStandee({ fighter, side }: { fighter: StageFighter; side: "left" | "right" }) {
   return <figure className={`standee standee--${side}`}>
     <div className="standee-art"><img {...facingProps(fighter.art)} src={fighter.art} alt={`${fighter.card.name}, Paper-Fu fighter`} decoding="async" /></div>
     <span className="standee-base" aria-hidden="true" />
@@ -292,7 +296,7 @@ function useOrientationCast(offered: boolean): OrientationOffer["cast"] | null {
   useEffect(() => {
     if (!offered) return;
     let live = true;
-    import("../learn/orientation").then((module) => { if (live) setCast(module.orientationCast(FIGHTER_CARDS)); }).catch((error) => softFailure("orientation-cast-load", error));
+    import("../learn/orientation").then((module) => { if (live) setCast(module.orientationCast()); }).catch((error) => softFailure("orientation-cast-load", error));
     return () => { live = false; };
   }, [offered]);
   return cast;
@@ -316,9 +320,9 @@ function HomeView({ goTo, displayName, avatar, pictureSrc, focusIncident }: { go
       action: { label: "Undo", onAct: () => { undoOrientationSkip(); setOriented(!needsOrientation()); } } });
   };
   // One lead at every width (W2-04): the phone card and the wide stage say and do the same thing.
-  const lead = homeLead(hero, fieldTestStatus(), oriented ? undefined : { onStart: launchOrientation, onSkip: dismissOrientation, cast: loadedCast ?? { fighterId: hero.faceOff.fighterId, opponentId: null } });
+  const lead = homeLead(hero, fieldTestStatus(), oriented ? undefined : { onStart: launchOrientation, onSkip: dismissOrientation, cast: loadedCast ?? { fighterId: hero.faceOff.fighterId } });
   const fighter = HOME_FIGHTER_BY_ID.get(lead.fighterId) ?? HOME_FIGHTER_BY_ID.get(hero.faceOff.fighterId)!;
-  const opponent = lead.opponentId ? HOME_FIGHTER_BY_ID.get(lead.opponentId) : undefined;
+  const opponent = lead.guest ? guestStandee(lead.guest) : lead.opponentId ? HOME_FIGHTER_BY_ID.get(lead.opponentId) : undefined;
   return <main className="home-v3">
     {/* 1. The player's own game: two paper standees (or one) on a cut-paper stage, and one action. */}
     {compact ? <MobileDojoHome hero={hero} lead={lead} /> : <section className="bout" aria-labelledby="bout-title">

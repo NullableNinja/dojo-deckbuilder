@@ -4,7 +4,7 @@ import { TaskDot } from "../ui/task-dot";
 import { placeById } from "../shell/site-navigation";
 import { useCallback, useEffect, useState } from "react";
 import type { Docket } from "../story/story-docket";
-import { facingProps, fighterIllustrationUrl } from "../mat/fighter-art";
+import { facingProps, fighterIllustrationUrl, fighterPortraitUrl } from "../mat/fighter-art";
 import { fighterById } from "../today/daily-roster";
 import { useDailyChallenge } from "../today/use-daily-challenge";
 import { dailyNumber } from "../today/daily-bout.ts";
@@ -39,15 +39,24 @@ export function LeadActions({ lead, actionClass, secondaryClass }: { lead: HomeL
   </div>;
 }
 
-/** A fighter's cut-out; a plain paper silhouette holds its place until the art arrives on a slow connection (W2-04). */
-function FighterArt({ fighterId, eager = false }: { fighterId: string; eager?: boolean }) {
+/** A cut-out picture; a plain paper silhouette holds its place until the art arrives on a slow connection (W2-04). */
+function CutoutArt({ image, eager = false }: { image: string | undefined; eager?: boolean }) {
   const [loaded, setLoaded] = useState(false);
-  const fighter = fighterById.get(fighterId);
-  const image = fighter && fighterIllustrationUrl(fighter);
   if (!image) return null;
   return <span className="home-fighter-art" data-loaded={loaded || undefined}>
     <img key={image} src={image} alt="" {...facingProps(image)} loading={eager ? "eager" : "lazy"} decoding="async" onLoad={() => setLoaded(true)} />
   </span>;
+}
+
+function FighterArt({ fighterId, eager = false }: { fighterId: string; eager?: boolean }) {
+  const fighter = fighterById.get(fighterId);
+  return <CutoutArt image={fighter && fighterIllustrationUrl(fighter)} eager={eager} />;
+}
+
+/** Who stands opposite on the lead card: a guest by its picture folder, else a catalog fighter, else nobody. */
+function LeadOpponent({ lead }: { lead: HomeLead }) {
+  if (lead.guest) return <CutoutArt image={fighterPortraitUrl(lead.guest.cutout)} eager />;
+  return lead.opponentId ? <FighterArt fighterId={lead.opponentId} eager /> : null;
 }
 
 /**
@@ -125,6 +134,7 @@ function Today({ storyUrl, storyFighterId }: { storyUrl: string; storyFighterId:
 }
 
 export function MobileDojoHome({ hero, lead }: { hero: HomeHero; lead: HomeLead }) {
+  const duel = Boolean(lead.guest || lead.opponentId);
   const ladder = fieldTestStatus();
   const access = useModeAccess();
   const shown = (page: string) => access.forPage(page)?.open !== false;
@@ -137,8 +147,8 @@ export function MobileDojoHome({ hero, lead }: { hero: HomeHero; lead: HomeLead 
       {lead.intro && <ShellHold reason="intro" />}
       <div className="mobile-dojo-feature-art" aria-hidden="true">
         <img className="mobile-dojo-venue" src={VENUE_ART[lead.venue]} alt="" fetchPriority="high" decoding="async" />
-        <div className={`mobile-dojo-feature-fighter${lead.opponentId ? " mobile-dojo-feature-fighter--duel" : ""}`}>
-          <FighterArt fighterId={lead.fighterId} eager />{lead.opponentId && <><b>VS</b><FighterArt fighterId={lead.opponentId} eager /></>}
+        <div className={`mobile-dojo-feature-fighter${duel ? " mobile-dojo-feature-fighter--duel" : ""}`}>
+          <FighterArt fighterId={lead.fighterId} eager />{duel && <><b>VS</b><LeadOpponent lead={lead} /></>}
         </div>
         {lead.stamp && <span className="mobile-dojo-feature-stamp">{lead.stamp}</span>}
       </div>

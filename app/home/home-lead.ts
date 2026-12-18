@@ -9,6 +9,9 @@ import { fighterName } from "../today/daily-roster.ts";
 /** The backdrop behind the lead; the drawing component maps it to its art. */
 export type LeadVenue = "mailroom" | "office" | "story";
 
+/** A fighter who is not in the catalog (Orientation's tutorial Dummy): its own name and stats, and its picture folder in app/assets/fighters/. */
+export type GuestFighter = { name: string; stats: Record<string, string>; cutout: string };
+
 export type HomeLead = {
   route: SiteRoute;
   title: string;
@@ -18,6 +21,8 @@ export type HomeLead = {
   fighterId: string;
   /** Who stands opposite: only a kept match and Orientation Day have a real opponent. */
   opponentId: string | null;
+  /** Stands opposite instead of a catalog fighter: the opponent Orientation Day's own content names. */
+  guest?: GuestFighter;
   /** The stamp on the art while something is in progress ("Run in progress", "Match on hold"). */
   stamp?: string;
   /** A lead that is an action, not a page (Orientation Day): its button runs this instead of following `route`. */
@@ -32,7 +37,7 @@ export type HomeLead = {
  * Orientation Day's invitation, when Home makes it (app/shell/companion-app.tsx decides, through needsOrientation), with the
  * fighters the guided fight puts on the mat (app/learn/orientation.ts, orientationCast).
  */
-export type OrientationOffer = { onStart: () => void; onSkip: () => void; cast: { fighterId: string; opponentId: string | null } };
+export type OrientationOffer = { onStart: () => void; onSkip: () => void; cast: { fighterId: string; guest?: GuestFighter } };
 
 type LadderStatus = Pick<ReturnType<typeof fieldTestStatus>, "active" | "floors">;
 
@@ -56,7 +61,7 @@ export function homeLead(hero: HomeHero, ladder: LadderStatus, orientation?: Ori
   // A new player's one first step (W1-06): the guided fight, in the thumb slot. The Ladder stays in "More ways to play".
   if (orientation && hero.kind === "play") return {
     route: { page: "learn" }, title: "Orientation Day", detail: "One guided fight with the Crash Test Dummy · 2 min",
-    action: "Fight the Dummy", venue: "office", ...orientation.cast, stamp: "New agent", onAct: orientation.onStart,
+    action: "Fight the Dummy", venue: "office", fighterId: orientation.cast.fighterId, opponentId: null, guest: orientation.cast.guest, stamp: "New agent", onAct: orientation.onStart,
     secondary: { label: "I know the drill", onAct: orientation.onSkip }, intro: true,
   };
   if (hero.kind === "story") return {
