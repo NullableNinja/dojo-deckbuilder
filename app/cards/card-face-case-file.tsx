@@ -37,7 +37,7 @@ export function CaseFileFace({ card, finish, print, look, label, size, className
   return <article className={`pf-face ${className}`} data-face="case-file" data-family={familyOf(card.designType)} data-finish={finish} data-size={size} data-layout={LAYOUT[print]} style={style} aria-label={label}>
     <div className="pf-face-sheet">
       <header className="pf-face-head">
-        <span className="pf-face-series">{card.series ?? "Paper-Fu"} · {card.designType}</span>
+        <span className="pf-face-series">{card.series ?? "Dojo Deckbuilder"} · {card.designType}</span>
         <h3 className="pf-face-name">{card.name}</h3>
         {price && <CostCoin price={price} />}
       </header>

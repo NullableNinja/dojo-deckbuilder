@@ -70,7 +70,7 @@ export const applyThemeToDocument = (theme: Theme) => {
 export const ACCENT_OPTIONS: Array<{ id: AccentKey; label: string; shortLabel: string; description: string }> = [
   { id: "ember", label: "Ember", shortLabel: "HIYAH! red", description: "The original action stamp. Warm, loud, and certified." },
   { id: "crimson", label: "Crimson", shortLabel: "Deep red", description: "A clear, cool red for action and emphasis." },
-  { id: "hot-pink", label: "Hot Pink", shortLabel: "Electric pink", description: "A bright, unapologetic pop of Paper-Fu energy." },
+  { id: "hot-pink", label: "Hot Pink", shortLabel: "Electric pink", description: "A bright, unapologetic pop of dojo energy." },
   { id: "cobalt", label: "Cobalt", shortLabel: "Ink blue", description: "A colder, official filing with extra authority." },
   { id: "brass", label: "Brass", shortLabel: "Victory gold", description: "For users who want every click to feel promoted." },
   { id: "plum", label: "Plum", shortLabel: "Rival purple", description: "A sly alternate palette for questionable technique." },

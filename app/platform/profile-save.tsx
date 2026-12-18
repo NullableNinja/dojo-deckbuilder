@@ -40,7 +40,7 @@ function downloadSave(onToast: (toast: ToastInput) => void) {
 async function shareSave(onToast: (toast: ToastInput) => void) {
   const file = saveFile();
   if (!navigator.canShare?.({ files: [file] })) { downloadSave(onToast); return; }
-  try { await navigator.share({ files: [file], title: "Paper-Fu save" }); } catch { /* the player closed the share sheet */ }
+  try { await navigator.share({ files: [file], title: "Dojo Deckbuilder save" }); } catch { /* the player closed the share sheet */ }
 }
 
 /** Drawn by React from the module grid: no markup from the library reaches the page. */
@@ -180,7 +180,7 @@ export function ProfileSave({ onToast, initialCode }: { onToast: (toast: ToastIn
         {task !== "restore" && code && <>
           {copyResult && <p id="save-copy-result" role="status">{copyResult === "copied" ? "Transfer code copied. Paste it on your other device." : "Automatic copying was unavailable. Select the code to copy it yourself."}</p>}
           <textarea readOnly value={code} rows={3} aria-label="Your transfer code" aria-describedby={copyResult ? "save-copy-result" : undefined} onFocus={(event) => event.currentTarget.select()} />
-          {saveLink(code).length <= QR_LIMIT ? <><QrCode text={saveLink(code)} /><small>Scan with your phone's camera: it opens Paper-Fu there with this save ready to load.</small></> : <div className="save-actions"><p>Copy the code above or use a save file. This code is too long for a QR code.</p><button className="button ghost" type="button" onClick={() => { setError(""); setSheet("file"); }}>Open save file tools</button></div>}
+          {saveLink(code).length <= QR_LIMIT ? <><QrCode text={saveLink(code)} /><small>Scan with your phone's camera: it opens Dojo Deckbuilder there with this save ready to load.</small></> : <div className="save-actions"><p>Copy the code above or use a save file. This code is too long for a QR code.</p><button className="button ghost" type="button" onClick={() => { setError(""); setSheet("file"); }}>Open save file tools</button></div>}
         </>}
         {task !== "backup" && <><label className="save-paste"><span>Paste a transfer code</span><textarea value={incoming} aria-describedby={error ? "save-error" : undefined} onChange={(event) => setIncoming(event.target.value)} rows={3} placeholder="PFP1.…" spellCheck={false} /></label>
           <div className="save-actions"><button ref={checkCode} type="button" className="button ghost" onClick={() => void inspectSave(() => decodeTransfer(incoming), "transfer code")} disabled={busy || !incoming.trim()}>Check this code</button></div></>}

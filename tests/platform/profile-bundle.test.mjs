@@ -26,8 +26,8 @@ test("a transfer code and a save file round-trip exactly; damaged input is refus
   assert.deepEqual(await decodeTransfer(code), bundle);
   assert.deepEqual(bundleFromFile(bundleToFile(bundle)), bundle);
   await assert.rejects(decodeTransfer(code.slice(0, -3) + "000"), /checksum|damaged/);
-  await assert.rejects(decodeTransfer("hello"), /not a Paper-Fu transfer code/);
-  assert.throws(() => bundleFromFile("{\"format\":\"other\"}"), /not a Paper-Fu save/);
+  await assert.rejects(decodeTransfer("hello"), /not a Dojo Deckbuilder transfer code/);
+  assert.throws(() => bundleFromFile("{\"format\":\"other\"}"), /not a Dojo Deckbuilder save/);
 });
 
 test("the import preview names changed records and marks this device's active runs for confirmation", () => {
@@ -134,7 +134,7 @@ test("junk is refused before anything is read in: wrong types, prototype tricks,
   assert.ok(!isBundle(JSON.parse('{"format":"paper-fu-profile","version":1,"savedAt":"x","keys":{"__proto__":"x"}}')), "a prototype key");
   assert.ok(!isBundle(bundle({ "Paper-Fu-Kata": "x" })), "upper case is not a record name");
   assert.ok(!isBundle(bundle({ "paper-fu:paper-fu-kata-v1": "x" })), "a full storage key is not a record name");
-  for (const text of ["", "{", "null", "[]", "{\"format\":\"paper-fu-profile\"}", "<html>"]) assert.throws(() => bundleFromFile(text), /not a Paper-Fu save/);
+  for (const text of ["", "{", "null", "[]", "{\"format\":\"paper-fu-profile\"}", "<html>"]) assert.throws(() => bundleFromFile(text), /not a Dojo Deckbuilder save/);
 });
 
 test("a loaded save can never plant sign-in tokens or bookkeeping on this device", async () => {

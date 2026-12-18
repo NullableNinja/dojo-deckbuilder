@@ -188,7 +188,7 @@ function PostcardSend({ id, code, to, final, orders, onDone }: { id: string; cod
   const share = async () => {
     if (typeof navigator.share !== "function") { await copy(); return; }
     try {
-      await navigator.share({ title: "A Paper-Fu postcard", text: final ? "The match is over. See how it ended:" : "Your move in our Paper-Fu duel:", url: link });
+      await navigator.share({ title: "A Dojo Deckbuilder postcard", text: final ? "The match is over. See how it ended:" : "Your move in our Dojo Deckbuilder duel:", url: link });
       delivered(); setStatus("Link shared.");
     } catch (error) {
       if ((error as Error)?.name !== "AbortError") await copy();
