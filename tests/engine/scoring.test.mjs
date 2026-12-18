@@ -135,3 +135,22 @@ test("judgeClause agrees with a real seeded match", () => {
   assert.equal(verdict.passed, true);
   assert.equal(judgeClause({ id: "c", label: "c", won: true, minHp: hp + 1 }, result, winner).passed, false);
 });
+
+// Lane 05 call: a 1v1 Quick Duel ends on its K.O. without a "knockout" log entry (engine/game-base.mjs checkWinner), so
+// the K.O. that wins the match was never filed. filedEvents() adds it from the result, once, for every K.O.'d seat the
+// log does not already name; nothing else in the log changes.
+test("filedEvents adds the closing K.O. a knockout win never logged, and only that", async () => {
+  const { filedEvents, scoreRule } = await import("../../engine/scoring.mjs");
+  const rule = { id: "ko", on: "knockout", add: { perEvent: 1 } };
+  const log = [{ type: "attack", attacker: 0, defender: 1, damage: 4, round: 6 }];
+  const duel = { events: log, winner: 0, reason: "knockout", round: 6, players: [{ id: 0, hp: 3 }, { id: 1, hp: 0 }] };
+  const filed = filedEvents(duel);
+  assert.deepEqual(filed.slice(0, 1), log, "the log itself is kept as it is");
+  assert.deepEqual(filed.at(-1), { type: "knockout", player: 1, by: 0, round: 6 });
+  assert.equal(scoreRule(rule, filed, { seat: 0 }).points, 1);
+  assert.equal(scoreRule(rule, filed, { seat: 1 }).points, 0);
+  const logged = { ...duel, events: [...log, { type: "knockout", player: 1, by: 0, round: 6 }] };
+  assert.equal(filedEvents(logged).length, 2, "a K.O. the log already names is not added again");
+  assert.equal(filedEvents({ ...duel, reason: "round-limit" }), duel.events, "a round-limit win adds nothing");
+  assert.equal(filedEvents({ ...duel, winner: null }), duel.events, "an unfinished match adds nothing");
+});

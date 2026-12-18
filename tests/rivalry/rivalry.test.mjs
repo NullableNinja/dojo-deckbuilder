@@ -98,3 +98,13 @@ test("the match filing hands a paid match's log to the rivalry once, and a puzzl
   fileFinishedMatch({ ...session, decisions: [1] }, deps, { pays: false });
   assert.equal(calls.length, 1);
 });
+
+// Lane 05 call: a 1v1 Quick Duel won by K.O. logs no "knockout" entry, so its winning K.O. went unfiled.
+test("a 1v1 knockout win files its closing K.O. even though the log never wrote one", () => {
+  const calls = [];
+  const game = { events: [{ type: "attack", attacker: 0, defender: 1, damage: 6, round: 4 }], winner: 0, reason: "knockout", round: 4, players: [{ hp: 5 }, { hp: 0 }] };
+  const session = { over: true, setup: { humanSeats: [0], fighters: ["a", "b"], mode: "quick-duel", seed: 2 }, decisions: [], game, turnSplit: () => ({ autoTurns: 0, turns: 1 }) };
+  fileFinishedMatch(session, { storage: null, recordResult: () => null, recordForge: () => undefined, recordPersonnel: () => {}, fileDaily: () => false, fileRivalry: (match) => calls.push(match) });
+  assert.equal(yourTotal(fileKnockouts(joined(), { ...calls[0], day: DAY })), 1);
+  assert.equal(game.events.length, 1, "the game's own log is untouched");
+});

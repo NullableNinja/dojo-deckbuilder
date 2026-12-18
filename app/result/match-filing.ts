@@ -15,6 +15,7 @@ import { saveStorage } from "../platform/save-store.ts";
 import { knockoutHp } from "../career/spare-uniform.ts";
 import { isPractice, noteRedoResult } from "./redo.ts";
 import { fileRivalryKnockouts } from "../home/rivalry-store.ts";
+import { filedEvents } from "../../engine/scoring.mjs";
 
 import { saveKey } from "../platform/save-manifest.ts";
 /** The calls these records need; app/platform/save-store.ts provides them in the browser, a test hands in its own. */
@@ -68,6 +69,12 @@ function remember(storage: Store | null, filed: FiledMatch) {
 }
 
 /** What was filed for this result, if it has been. */
+/** The match's log as it files: a 1v1 K.O. win gains the closing "knockout" entry its log never wrote (engine/scoring.mjs). */
+const closedLog = (game: EngineSession["game"]) => filedEvents({
+  events: game.events as object[], winner: game.winner, reason: (game as unknown as { reason?: string }).reason, round: game.round,
+  players: game.players.map((player, id) => ({ id, hp: player.hp ?? 0 })),
+}) as readonly object[];
+
 export function filedMatch(resultId: string, storage: Store | null = browserStorage()): FiledMatch | null {
   return filedNow.get(resultId) ?? readLedger(storage).find((entry) => entry.resultId === resultId) ?? null;
 }
@@ -123,7 +130,7 @@ export function fileFinishedMatch(session: EngineSession, deps: FilingDeps = bro
   if (!session.setup.position) deps.recordPersonnel(session, resultId);
   const daily = dailyResultOf(session.game, session.setup, seat, { assisted });
   const kind = session.setup.event?.kind;
-  if (pays) deps.fileRivalry?.({ events: session.game.events, seat, resultId });
+  if (pays) deps.fileRivalry?.({ events: closedLog(session.game), seat, resultId });
   const event = kind && (session.setup.event?.id || FILED_WITHOUT_ID.has(kind)) && deps.fileEvent ? deps.fileEvent(kind, finishedEvent(session, seat, resultId)) : undefined;
   const filed: FiledMatch = {
     resultId, payroll,
