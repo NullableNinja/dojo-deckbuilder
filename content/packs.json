@@ -312,7 +312,10 @@
       "oneRewardPerMatchId": true
     },
     "eventMeritMultipliers": {
-      "field-test": 1.5
+      "field-test": 1.5,
+      "story": 1.9,
+      "story-mode": 1.9,
+      "saga": 1.9
     },
     "storyReplay": {
       "summary": "Replaying a story chapter you have already finished (owner, Dec 12: \"maybe 1 replay for 50% and then subsequent replays gain no merit\"). The career counts each chapter's finishes (a won chapter bout in the Classic boards, a won boss in Story Mode v2); a bout's Merit is paid at meritShares[finishes so far], the last share for every finish beyond: the first finish in full, the first replay at half, every later replay at nothing. The chapter stays playable. Only Merit changes. events: the story chapters' event kinds.",
@@ -333,9 +336,10 @@
       "ticketsNeedFoughtShare": 0.5
     },
     "autoPlay": {
-      "summary": "A match whose player handed their seat to Auto for some turns (docs/auto-battle-plan.md §3.8). Every Merit line, bonuses included, is paid at allAutoMeritShare + (1 - allAutoMeritShare) x the share of turns played yourself: 100% for none on Auto, allAutoMeritShare for all of them, in a straight line between. Booster Tickets and Stubs need at least ticketsNeedSelfShare of the turns played yourself; below that the match pays Merit only. Turns Auto played while you watched are never capped; Auto turns finished unwatched (Skip to result, a hidden tab, a relaunch) are charged to the Timesheet. The Corporate Ladder's one-tap auto-battle keeps its own auto-battle table.",
+      "summary": "A match whose player handed their seat to Auto for some turns (docs/auto-battle-plan.md §3.8). Every Merit line, bonuses included, is paid at allAutoMeritShare + (1 - allAutoMeritShare) x the share of turns played yourself: 100% for none on Auto, allAutoMeritShare for all of them, in a straight line between. Booster Tickets and Stubs need at least ticketsNeedSelfShare of the turns played yourself; below that the match pays Merit only. Turns Auto played while you watched are never capped; Auto turns finished unwatched (Skip to result, a hidden tab, a relaunch) are charged to the Timesheet. The Corporate Ladder's one-tap auto-battle keeps its own auto-battle table. The effort bonus (effortMeritMultiplier, eventMeritMultipliers) pays for effort: an Auto turn finished unwatched earns unwatchedEffortShare of its part of it (owner, Dec 13: hand play out-earns Auto everywhere, Story Mode included).",
       "allAutoMeritShare": 0.75,
-      "ticketsNeedSelfShare": 0.5
+      "ticketsNeedSelfShare": 0.5,
+      "unwatchedEffortShare": 0
     },
     "timesheet": {
       "summary": "The Timesheet (docs/proposals/progression-plan.md section 3.4, engine/economy/timesheet.mjs): one daily Merit allowance for everything that plays without the player making the decisions. Today's allowance is spent first, then the bank; unused allowance banks for up to carryDays days. A source with dayShare may charge at most that share of one day's allowance per day. Hand play is never charged. Decision 209's 750 a day, now shared by every source.",
@@ -447,8 +451,8 @@
         },
         {
           "id": "quota",
-          "enabled": false,
-          "summary": "Hit Your Numbers (house rule Quota): pay per quota met, at most unitsPerDay a day. Zero until the idea's seeded sim sets it.",
+          "enabled": true,
+          "summary": "Hit Your Numbers (house rule Quota): pay per quota met, at most unitsPerDay a day. Owner (Dec 13): on, 20 Merit a quarter (scripts/measure/quota-measure.mjs: a Quota Quick Duel stays under the Ladder's Merit an hour).",
           "grants": {
             "merit": 20
           },
@@ -456,8 +460,8 @@
         },
         {
           "id": "pay-grades",
-          "enabled": false,
-          "summary": "Pay Grades: pay for the first clear of each grade, per fighter. Zero until the idea's seeded sim sets it.",
+          "enabled": true,
+          "summary": "Pay Grades: pay for the first clear of each grade, per fighter: grants x the grade cleared (Grade 3 pays 45 Merit), once per fighter and grade. Owner (Dec 13): on, 15 Merit a grade.",
           "grants": {
             "merit": 15
           }
@@ -480,8 +484,8 @@
         },
         {
           "id": "office-pool",
-          "enabled": false,
-          "summary": "Office Pool: pay for a perfect weekly bracket. Zero until the idea's seeded sim sets it.",
+          "enabled": true,
+          "summary": "Office Pool: pay for a perfect weekly bracket, once a week. Owner (Dec 13): on, 300 Merit.",
           "grants": {
             "merit": 300
           }
@@ -489,7 +493,7 @@
         {
           "id": "rivalry",
           "enabled": false,
-          "summary": "Department Rivalry: K.O.s filed count toward your side, at most unitsPerDay a day; the winning side's stamp is cosmetic only, so it pays no currency.",
+          "summary": "Department Rivalry: K.O.s filed count toward your side, at most unitsPerDay a day; the winning side's stamp is cosmetic only, so it pays no currency. A K.O. from a match Auto played (fewer than half its turns by hand) counts at half value (owner, Dec 13): content/scoring.json \"knockout-filed\" autoWeight.",
           "grants": {},
           "unitsPerDay": 5
         },
