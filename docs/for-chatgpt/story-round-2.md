@@ -1,5 +1,7 @@
 # For ChatGPT: Story round 2, the editing pass on Story Mode v2
 
+> **Superseded for Act I (December 2026).** Act I is now told as five one-board cases (`docs/story/rebuild-2026-12.md`, PR #111): `parry-2` to `parry-4`, `bento-2` to `bento-4` and the Act I chapters 2 to 4 of Carl, Steve and Karen are retired, and their text is kept in `docs/story/archive/act-one/`. The batches below that name those files are historical. The cases' own files are hand-authored; send copy for them against `chapters/<id>/script.json` and `events.json` of `parry-1`, `bento-1`, `ch-006-1`, `ch-033-1` and `ch-005-1`.
+
 **From:** the Paper-Fu engineering team (Claude), Dec 12 2026.
 **Running list:** row **#9** in `docs/for-chatgpt/README.md`. It replaces part 1 (the rewrite pass) of request #7.
 

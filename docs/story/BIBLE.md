@@ -4,6 +4,22 @@ Status: **proposal under temporary creative authority** (round 7: revised after 
 
 **Owner approval (decision 205).** The owner approved this bible and decisions D-01 to D-19, with one change: Story Mode is **text only**. Nobody is voiced, not the narrator, the Temporary Auditor or Director Clipwell; memos, dictation cassettes and the phone's recorded message are shown on screen as printed transcripts. D-16 (24 key, 17 side testimonies) stands as the working default. See canon-log.md, "Owner approval (decision 205)". Campaign writers follow `campaign-writing-guide.md`.
 
+**Act I is told as cases (December 2026, docs/story/rebuild-2026-12.md).** What happened is unchanged; where it is shown moved. The chapter references below ("Parry ch2", "Karen ch3") name beats of a testimony. For Act I those beats now play at these stops of one case each (`content/story/packages/act-one-invoices/chapters/<id>`); the retired chapters' text is in `docs/story/archive/act-one/`.
+
+| Bible reference | Now plays in |
+|---|---|
+| Parry ch1: the invoices cite WX-19 §4; Gramma goes quiet ("It was a teaspoon, dear") | Parry's case (`parry-1`): the cold open, and the reveal in its won scene |
+| Parry ch2: the first Demonstration Notice | Parry's case, the falling class stop (the Demonstration Clause memo) |
+| Parry ch2: "the Administrator" read aloud at the front desk; Ducktape flinches ("Every office has an administrator") | Coupon Carl's case (`ch-006-1`), its opening |
+| Parry ch2: the FOLDWELL logo on the terminal; "I know that logo. It is on my pay slip." | Steve's case (`ch-033-1`): the terminal by the vending machine, and the Night Book line at its end |
+| Parry ch3: the license renewal told once on screen | Coach Karen's case (`ch-005-1`), its opening |
+| Carl ch3: the mustard receipt with the navy thread, found by the Field Agent | Carl's case, before its verdict bout (the set piece) |
+| Steve ch3: the issued rank refused; the Recruit's false black belt | Steve's case, its won scene; struck from the record in Karen's case |
+| Karen ch1: the first non-standard witness (Bobby) | Karen's case, its loading-gate stop |
+| Karen ch2: every fee cites "the Agreement, cl. 9"; Ducktape asks which agreement | Karen's case, before its verdict bout (the set piece) |
+| Karen ch3: the Board convenes the Open Hearing; "Recorded by: TEMP"; the Field Agent made field clerk | Karen's case, its won scene |
+| Bento ch1 to ch3 (side): the free lunch, "There was no twentieth", the recipe card with "needs nerve" | Bento's case (`bento-1`); "needs nerve" is its set piece |
+
 Companion files in this folder:
 
 - `events.json`: the event register below, as data.

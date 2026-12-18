@@ -324,7 +324,7 @@ export function stageScene(env: RunEnv, state: RunState, sceneId: string) {
 type CrossedPath = { event: string; lead: string; arcTitle: string; arcNumber: number; chapterNumber: number; chapterTitle: string };
 
 /**
- * "Same event, other side": the other arcs' chapters that retell an event this chapter retells (`retells` on both), for
+ * "Same event, other side": the earlier arcs' chapters that retell an event this chapter retells (`retells` on both), for
  * the scene's margin note "You saw this from Parry's side in Arc 1, ch 2". Read from the package, never by name.
  */
 export function crossedPaths(env: RunEnv, chapterId: string): CrossedPath[] {
@@ -333,7 +333,8 @@ export function crossedPaths(env: RunEnv, chapterId: string): CrossedPath[] {
   const arcOf = (id: string) => arcs.find((arc: any) => arc.chapters.includes(id));
   const mine = arcOf(chapterId);
   return (chapter?.retells ?? []).flatMap((event: string) => [...env.pkg.chapters.values()]
-    .filter((other: any) => other.id !== chapterId && (other.retells ?? []).includes(event) && arcOf(other.id) && arcOf(other.id) !== mine)
+    // "You saw this from ... side" points back only: the other side is told by an arc earlier in the Saga.
+    .filter((other: any) => other.id !== chapterId && (other.retells ?? []).includes(event) && arcOf(other.id) && arcOf(other.id) !== mine && arcs.indexOf(arcOf(other.id)) < arcs.indexOf(mine))
     .map((other: any) => { const arc = arcOf(other.id); return { event, lead: arc.protagonistId, arcTitle: arc.title, arcNumber: arcs.indexOf(arc) + 1, chapterNumber: arc.chapters.indexOf(other.id) + 1, chapterTitle: other.title }; }));
 }
 

@@ -179,7 +179,9 @@ export default function SagaHome(props: SagaHomeProps) {
   const [env, setEnv] = useState<RunEnv | null>(() => { const needed = neededChapters(); return needed !== "all" && needed.every((id) => sagaChapterReady(id)) ? sagaEnv() : null; });
   const ensure = useCallback<Ensure>(async (chapterIds) => { const next = await loadSagaChapters(chapterIds); setEnv(next); return next; }, []);
   useEffect(() => { if (!env) loadSagaChapters(neededChapters()).then(setEnv).catch((error) => softFailure("saga-env-load", error)); }, [env]);
-  if (!env) return <div className="saga-page"><p className="saga-watch-loading" role="status">Opening Story Mode…</p></div>;
+  // One <main> per page: the picker, the Ledger and this loading state are the page's main region; the board, its receipt
+  // and the Night Shift desk render their own.
+  if (!env) return <main className="saga-page"><p className="saga-watch-loading" role="status">Opening Story Mode…</p></main>;
   return <SagaHomeReady {...props} env={env} ensure={ensure} />;
 }
 
@@ -310,20 +312,20 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
   }
 
   if (ledger) {
-    return <div className="saga-page">
+    return <main className="saga-page">
       <Suspense fallback={<p className="saga-watch-loading" role="status">Opening the Ledger…</p>}>
         <SagaLedger env={env} saga={saga} onBack={toChapters} linkedChapter={ledgerChapter} />
       </Suspense>
-    </div>;
+    </main>;
   }
 
-  return <div className="saga-page">
+  return <main className="saga-page">
     <Suspense fallback={null}><StoryHeroCard fresh={!saga.run && !sagaProgress(saga).won.length} /></Suspense>
     <Suspense fallback={<p className="saga-watch-loading" role="status">Opening the chapter picker…</p>}>
       <SagaArcPicker env={env} progress={sagaProgress(saga)} shelf={shelfOf(env, saga)} initialArc={(saga.run?.night ? saga.parkedRun : saga.run)?.arcId} onPlay={play} />
     </Suspense>
     <PickerFooter />
-  </div>;
+  </main>;
 }
 
 /**

@@ -21,14 +21,16 @@
       "id": "t02",
       "kind": "event",
       "x": 23.7,
-      "y": 91
+      "y": 91,
+      "label": "Falling Class sign-up"
     },
     {
       "id": "t03",
       "kind": "witness",
       "x": 12,
       "y": 89.5,
-      "objective": true
+      "objective": true,
+      "label": "Somebody the invoices name"
     },
     {
       "id": "t04",
@@ -93,7 +95,8 @@
       "id": "t12",
       "kind": "event",
       "x": 50,
-      "y": 9
+      "y": 9,
+      "label": "Falling Class sign-up"
     },
     {
       "id": "t13",
@@ -106,7 +109,8 @@
       "kind": "witness",
       "x": 76.3,
       "y": 9,
-      "objective": true
+      "objective": true,
+      "label": "Somebody the invoices name"
     },
     {
       "id": "t15",
@@ -143,7 +147,8 @@
       "id": "t19",
       "kind": "event",
       "x": 88,
-      "y": 63.2
+      "y": 63.2,
+      "label": "Falling Class sign-up"
     },
     {
       "id": "t20",
@@ -168,14 +173,16 @@
       "id": "t23",
       "kind": "event",
       "x": 63.2,
-      "y": 91
+      "y": 91,
+      "label": "Falling Class sign-up"
     },
     {
       "id": "a1",
       "kind": "event",
       "x": 25.2,
       "y": 44,
-      "wing": "dojo"
+      "wing": "dojo",
+      "label": "Falling Class sign-up"
     },
     {
       "id": "a2",
@@ -190,7 +197,8 @@
       "x": 49.1,
       "y": 41.5,
       "wing": "dojo",
-      "objective": true
+      "objective": true,
+      "label": "Somebody the invoices name"
     },
     {
       "id": "a4",

@@ -1,10 +1,14 @@
 {
   "id": "ch-005-1",
-  "title": "The Witness Who Can't Walk Away",
-  "source": "classic",
+  "title": "I Am the Manager Now",
   "livingDojoNode": "005-chapter-1",
+  "livingDojoNodes": [
+    "005-chapter-1",
+    "005-chapter-2",
+    "005-chapter-3"
+  ],
   "canonId": "ch-005-1",
-  "location": "no-parking-loading-dock",
+  "location": "night-shift-reception-kiosk",
   "titleCard": "campaigns/005/005-chapter-1",
   "board": {
     "topology": "ring-wings",
@@ -13,15 +17,15 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Collect three statements for the petition",
+    "label": "Collect three signed statements for the petition",
     "reward": [
       {
-        "kind": "maxHp",
-        "amount": 3
+        "kind": "hp",
+        "amount": "full"
       },
       {
-        "kind": "token.add",
-        "token": "reroll"
+        "kind": "deskItem.add",
+        "offer": 2
       }
     ]
   },
@@ -40,7 +44,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Unfiled notices cover the walkway",
+        "label": "The petition queue reaches the gate",
         "effects": [
           {
             "kind": "board.plant",
@@ -68,37 +72,42 @@
       "opensOnLap": 2
     }
   ],
+  "setPiece": {
+    "scene": "ch-005-1.pre-boss",
+    "label": "Three fees, one clause, one confession"
+  },
   "bouts": {
     "fights": {
       "count": 2,
       "opponents": [
-        "DDB-CHR-CORE-001",
-        "DDB-CHR-CORE-023"
+        "DDB-CHR-CORE-006",
+        "DDB-CHR-CORE-033"
       ],
       "difficulty": "student"
     },
     "elite": {
-      "opponentId": "DDB-CHR-CORE-006",
-      "difficultySteps": 1
+      "opponentId": "DDB-CHR-CORE-031",
+      "difficulty": "student"
     },
     "boss": {
-      "opponentId": "DDB-CHR-CORE-031",
+      "opponentId": "DDB-CHR-CORE-022",
       "difficulty": "student",
       "scene": "ch-005-1.vs",
       "onWin": "ch-005-1.won",
       "onLoss": "ch-005-1.lost"
     },
     "carbons": [
-      "DDB-CHR-CORE-001",
-      "DDB-CHR-CORE-023"
+      "DDB-CHR-CORE-006",
+      "DDB-CHR-CORE-033"
     ]
   },
   "events": {
+    "file": "events.json",
     "act": "I",
     "mix": {
-      "chapter": 0,
-      "act": 0.5,
-      "global": 0.5
+      "chapter": 1,
+      "act": 0,
+      "global": 0
     }
   },
   "rewards": {
@@ -106,14 +115,14 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 2,
+        "amount": 8,
         "for": "protagonist"
       }
     ]
   },
   "consolation": {
     "tornPage": {
-      "id": "torn-ch-005-1",
+      "id": "torn-ch-005-1-witness-box",
       "title": "The Witness Box",
       "text": "The form has a box marked PERSON. Bobby's name fills it and most of the margin."
     }
