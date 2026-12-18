@@ -1,0 +1,343 @@
+diff --git a/app/home/home-lead.ts b/app/home/home-lead.ts
+index a75d2fba..844f4704 100644
+--- a/app/home/home-lead.ts
++++ b/app/home/home-lead.ts
+@@ -46,7 +46,7 @@ export function homeLead(hero: HomeHero, ladder: LadderStatus, orientation?: Ori
+   if (hero.kind === "match") {
+     const { match, faceOff } = hero;
+     return {
+-      route: { page: "playtest" }, title: "Your match is waiting", detail: `${match.label} · ${match.fighterName ?? fighterName(match.fighterId)}${match.opponentId ? ` vs ${match.opponentName ?? fighterName(match.opponentId)}` : ""}`,
++      route: { page: "playtest", resume: true }, title: "Your match is waiting", detail: `${match.label} · ${match.fighterName ?? fighterName(match.fighterId)}${match.opponentId ? ` vs ${match.opponentName ?? fighterName(match.opponentId)}` : ""}`,
+       action: "Resume the match", venue: "office", fighterId: faceOff.fighterId, opponentId: faceOff.opponentId, stamp: "Match on hold",
+     };
+   }
+diff --git a/app/home/mobile-dojo-home.tsx b/app/home/mobile-dojo-home.tsx
+index 1af55bfe..3b75ad02 100644
+--- a/app/home/mobile-dojo-home.tsx
++++ b/app/home/mobile-dojo-home.tsx
+@@ -70,7 +70,7 @@ export function MobileDojoHome({ hero, lead }: { hero: HomeHero; lead: HomeLead
+     {/* Story Mode and the Job Board live in Today now; a lone last link spans the row (no orphan). */}
+     <nav className="mobile-dojo-files" aria-label="More ways to play">
+       {shown("cases") && <a href={serializeRoute({ page: "cases" })}>Boss Blitz Cases <span aria-hidden="true">→</span></a>}
+-      {lead.route.page !== "playtest" && <a href={serializeRoute({ page: "playtest" })}>Quick Duel <span aria-hidden="true">→</span></a>}
++      <a href={serializeRoute({ page: "playtest" })}>Quick Duel <span aria-hidden="true">→</span></a>
+       {lead.route.page !== "fieldtest" && !otherLadder && shown("fieldtest") && <a href={serializeRoute({ page: "fieldtest" })}>Corporate Ladder <span aria-hidden="true">→</span></a>}
+       {shown("duel") && <a href={serializeRoute({ page: "duel" })}>Fight a Friend <span aria-hidden="true">→</span></a>}
+     </nav>
+diff --git a/app/ladder/ladder-launch.ts b/app/ladder/ladder-launch.ts
+index 702ed32a..9935c5ca 100644
+--- a/app/ladder/ladder-launch.ts
++++ b/app/ladder/ladder-launch.ts
+@@ -19,7 +19,7 @@ export function ladderBoutPaused(run: FieldRun) {
+   return run.status === "active" && activityIsSaved(boutSetup(run).event);
+ }
+ 
+-export const resumeLadderBout = (run: FieldRun) => { if (ladderBoutPaused(run)) navigate({ page: "playtest" }); };
++export const resumeLadderBout = (run: FieldRun) => { if (ladderBoutPaused(run)) navigate({ page: "playtest", resume: true }); };
+ 
+ /** Take over a bout mid-reel: the mat opens on the cut save and files the result into the run like a bout fought by hand. */
+ export function takeOverOnMat(run: FieldRun, saved: SavedSession, table: TableOptions, onOpen: () => void) {
+diff --git a/app/learn/learn-page.tsx b/app/learn/learn-page.tsx
+index ee96342d..60780bd4 100644
+--- a/app/learn/learn-page.tsx
++++ b/app/learn/learn-page.tsx
+@@ -18,7 +18,7 @@ function ResumeLesson() {
+   if (!lesson) return null;
+   return <section className="learn-next paper-stack" aria-labelledby="learn-next-title">
+     <span className="eyebrow">Your next lesson</span>
+-    <h2 id="learn-next-title">Resume {lesson}</h2><p>Your fight is saved at the last move.</p><a className="button primary" href={serializeRoute({ page: "playtest", format: "quick-duel" })}>Return to the mat</a>
++    <h2 id="learn-next-title">Resume {lesson}</h2><p>Your fight is saved at the last move.</p><a className="button primary" href={serializeRoute({ page: "playtest", resume: true })}>Return to the mat</a>
+   </section>;
+ }
+ 
+diff --git a/app/learn/reference-links.tsx b/app/learn/reference-links.tsx
+index 2348d286..f60dcf5a 100644
+--- a/app/learn/reference-links.tsx
++++ b/app/learn/reference-links.tsx
+@@ -5,7 +5,7 @@ import { ENGINE_DUEL_STORAGE_KEY } from "../play/launch-queue";
+ import { defineRecord } from "../platform/save-record";
+ import { saveKey } from "../platform/save-manifest";
+ import { saveStorage, visitStorage } from "../platform/save-store";
+-import { navigate } from "../shell/routing";
++import { navigate, RESUME_MATCH_ROUTE } from "../shell/routing";
+ 
+ const lookup = defineRecord<string>({
+   key: saveKey("paper-fu-reference-match"), version: 1, empty: () => "",
+@@ -32,7 +32,7 @@ export function ReturnToMatch() {
+   if (!signature || signature !== savedMatSignature()) return null;
+   return <button type="button" className="button ghost" onClick={() => {
+     lookup.clear(visitStorage);
+-    navigate({ page: "playtest" });
++    navigate(RESUME_MATCH_ROUTE);
+   }}>Return to match</button>;
+ }
+ 
+diff --git a/app/learn/reference-pages.tsx b/app/learn/reference-pages.tsx
+index 39f8aa87..90c5d2d3 100644
+--- a/app/learn/reference-pages.tsx
++++ b/app/learn/reference-pages.tsx
+@@ -93,7 +93,7 @@ const QUICKSTART_MODES = [...CANONICAL_GAME_MODES].sort((left, right) => Number(
+  *  never their "first" fight (design study W1-06). */
+ function QuickstartHeroActions({ readBriefing }: { readBriefing: () => void }) {
+   const [orientationDue] = useState(needsOrientation);
+-  return <div className="quickstart-hero-actions">{storedDuelToResume() ? <a className="button primary" href={serializeRoute({ page: "playtest" })}>Return to your match</a> : <button type="button" className={`button ${orientationDue ? "primary" : "ghost"}`} onClick={launchOrientation}>{orientationDue ? "Play Orientation Day" : "Replay Orientation Day"}</button>}<button type="button" className={`button ${orientationDue ? "ghost" : "primary"} quickstart-briefing-link`} onClick={readBriefing}>Try your first turn</button><a className="button ghost quickstart-rules-link" href={serializeRoute({ page: "learn" })}>Training path</a></div>;
++  return <div className="quickstart-hero-actions">{storedDuelToResume() ? <a className="button primary" href={serializeRoute({ page: "playtest", resume: true })}>Return to your match</a> : <button type="button" className={`button ${orientationDue ? "primary" : "ghost"}`} onClick={launchOrientation}>{orientationDue ? "Play Orientation Day" : "Replay Orientation Day"}</button>}<button type="button" className={`button ${orientationDue ? "ghost" : "primary"} quickstart-briefing-link`} onClick={readBriefing}>Try your first turn</button><a className="button ghost quickstart-rules-link" href={serializeRoute({ page: "learn" })}>Training path</a></div>;
+ }
+ 
+ function QuickStartView({ goTo, topic }: { goTo: (view: ViewId) => void; topic?: QuickstartTopic }) {
+diff --git a/app/mat/live-bout-dock.tsx b/app/mat/live-bout-dock.tsx
+index f144861e..de13fa2f 100644
+--- a/app/mat/live-bout-dock.tsx
++++ b/app/mat/live-bout-dock.tsx
+@@ -226,7 +226,7 @@ export default function LiveBoutDock({ onPlay }: { onPlay: boolean }) {
+     if (!bout.release(mode, replacement)) return;
+     // Play already open on its setup is not remounted by a navigation: it opens the mat on the bout when told.
+     if (onPlay) window.dispatchEvent(new Event(LIVE_RETURN_EVENT));
+-    else navigate({ page: "playtest" });
++    else navigate({ page: "playtest", resume: true });
+   };
+ 
+   // The dock space (§3.5): the page leaves room for the chip or the pop-up at its foot, so neither covers the end of a
+diff --git a/app/platform/save-manifest.ts b/app/platform/save-manifest.ts
+index 7fb2654a..ae37e60e 100644
+--- a/app/platform/save-manifest.ts
++++ b/app/platform/save-manifest.ts
+@@ -182,6 +182,8 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
+     "coffee-visit-start",
+     // The Desk drawer the player had open (app/shell/desk.tsx), for the rest of the visit.
+     "desk-drawer",
++    // Play showed the mat when this tab last unloaded, so a reload reopens the kept match (app/play/play-opening.ts).
++    "play-mat-on-screen",
+     // The sign-in reminder has shown in this tab (it shows at most once per visit).
+     "signin-reminder-shown",
+     // A sign-in link merged this device with the account: the ID card opens on "Welcome back" after the reload, once.
+diff --git a/app/play/play-opening.ts b/app/play/play-opening.ts
+new file mode 100644
+index 00000000..dceba30c
+--- /dev/null
++++ b/app/play/play-opening.ts
+@@ -0,0 +1,39 @@
++// What #play opens on. PLAY always reaches the game choice (decision 120/124: Pick a game is step 1; owner, Dec 18:
++// "The play button automatically opens a battle now, it doesn't let me choose what type of game to play"). A match kept
++// on the mat reopens there only when the player asked for it (Resume the match, Pick up where you left off, the pop-up's
++// Take over: #play/resume) or when the mat was on screen in this tab a moment ago (a reload mid-bout, decision 256, AR-15).
++// playOpening is pure, for tests; the visit-scoped marker below is the only storage it touches.
++import { saveKey, tryRemove, tryWrite, visitStorage } from "../platform/save-store.ts";
++
++export type PlayOpening = "launch" | "hotseat" | "resume" | "setup";
++
++export type PlayOpeningFacts = {
++  /** A special match queued by another page (the Daily Bout, Orientation Day, a Story bout). */
++  launch: boolean;
++  /** A pass-and-play match to put back on the mat. */
++  hotseat: boolean;
++  /** The mat's own save holds a match it would resume (app/mat/saved-match.ts duelSaveToResume). */
++  kept: boolean;
++  /** The address asked for the kept match (#play/resume). */
++  resumeAsked: boolean;
++  /** The mat was on screen in this tab when the page last unloaded (a reload, not a trip through another page). */
++  matWasOnScreen: boolean;
++};
++
++export function playOpening(facts: PlayOpeningFacts): PlayOpening {
++  if (facts.launch) return "launch";
++  if (facts.hotseat) return "hotseat";
++  return facts.kept && (facts.resumeAsked || facts.matWasOnScreen) ? "resume" : "setup";
++}
++
++const MAT_ON_SCREEN = saveKey("play-mat-on-screen");
++
++/** Set while Play shows the mat, cleared when it shows the setup or Play unmounts. A reload skips the unmount, so it stays. */
++export function markMatOnScreen(onScreen: boolean): void {
++  // Storage blocked: nothing is kept, and a reload opens the setup.
++  if (onScreen) tryWrite(visitStorage, MAT_ON_SCREEN, "1"); else tryRemove(visitStorage, MAT_ON_SCREEN);
++}
++
++export function matWasOnScreen(): boolean {
++  return visitStorage.getItem(MAT_ON_SCREEN) === "1"; // the adapter reads a blocked store as empty: the setup opens
++}
+diff --git a/app/play/play-setup.tsx b/app/play/play-setup.tsx
+index 058ad1db..28732a09 100644
+--- a/app/play/play-setup.tsx
++++ b/app/play/play-setup.tsx
+@@ -12,6 +12,7 @@ import gameDefinitionJson from "../data/game-definition.json";
+ import { clearLaunch, LAUNCH_EVENT, peekLaunch, takeLaunch } from "./launch-queue";
+ import { resumedRematch } from "./rematch-start";
+ import { storedDuelToResume } from "../mat/saved-match";
++import { markMatOnScreen, matWasOnScreen, playOpening } from "./play-opening";
+ import { confirmSavedMatchReplacement } from "../today/event-handoff";
+ import { OneBoutGate } from "../mat/live-bout-gate";
+ import { LIVE_RETURN_EVENT } from "../mat/auto-finished";
+@@ -261,6 +262,8 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
+   </main>;
+ }
+ 
++const resumeAskedBy = (route: SiteRoute) => route.page === "playtest" && route.resume === true;
++
+ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" | "quickstart") => void }) {
+   // The edition policy decides the table's printing (app/result/match-edition.ts).
+   const edition = useMatchEdition("play");
+@@ -296,8 +299,10 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards"
+     if (launch) return { start: launch, key: Date.now() };
+     const friendly = resumeHotseatOnMat();
+     if (friendly) return { start: friendly, key: Date.now() };
+-    // A duel playing in the live bout pop-up stays there: Play opens its setup (docs/auto-battle-reel-plan.md §3.6).
+-    return storedDuelToResume() ? { start: "resume", key: 0 } : null;
++    // A kept match reopens only when asked for or reloaded on the mat; PLAY itself opens the game choice
++    // (app/play/play-opening.ts). A duel playing in the live bout pop-up stays there (docs/auto-battle-reel-plan.md §3.6).
++    const opening = playOpening({ launch: false, hotseat: false, kept: storedDuelToResume(), resumeAsked: resumeAskedBy(parseRoute(window.location.hash)), matWasOnScreen: matWasOnScreen() });
++    return opening === "resume" ? { start: "resume", key: 0 } : null;
+   });
+   // A launch queued while #play is already open (a "next bout" button on a result) starts at once.
+   useEffect(() => {
+@@ -312,6 +317,8 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards"
+   useEffect(() => {
+     if (!engineDuel || engineDuel.start === "resume" || engineDuel.start.friends?.kind !== "hotseat") leaveHotseatMat();
+   }, [engineDuel]);
++  useEffect(() => { markMatOnScreen(Boolean(engineDuel)); }, [engineDuel]);
++  useEffect(() => () => markMatOnScreen(false), []);
+   useEffect(() => {
+     try {
+       saveStorage.setItem(saveKey("ddb-field-settings"), JSON.stringify(settings));
+@@ -328,6 +335,8 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards"
+   useEffect(() => { if (parseRoute(window.location.hash).page === "playtest") replaceRoute(playRouteOf(mode, bossTab)); }, [mode, bossTab]);
+   useEffect(() => subscribeToRoute((route) => {
+     if (route.page !== "playtest") return;
++    // A resume link followed while Play's setup is open (the Desk's "Pick up where you left off").
++    if (route.resume) { if (storedDuelToResume()) setEngineDuel({ start: "resume", key: Date.now() }); replaceRoute(playRouteOf(modeRef.current, tabRef.current)); return; }
+     if (!route.format) { replaceRoute(playRouteOf(modeRef.current, tabRef.current)); return; }
+     if (CANONICAL_GAME_MODES.some((entry) => entry.id === route.format)) setMode(route.format as GameModeId);
+     setBossTab(playTabOf(route));
+diff --git a/app/shell/companion-app.tsx b/app/shell/companion-app.tsx
+index 4b641d9a..7ab31cb6 100644
+--- a/app/shell/companion-app.tsx
++++ b/app/shell/companion-app.tsx
+@@ -262,7 +262,7 @@ function FighterStandee({ fighter, side }: { fighter: StageFighter; side: "left"
+  */
+ function deskLiveStrip(): DeskLive {
+   const match = readSavedMatch();
+-  if (match) return { eyebrow: "Pick up where you left off", title: `${match.label} · your match is waiting`, artUrl: HOME_FIGHTER_BY_ID.get(match.fighterId)?.art, route: { page: "playtest" } };
++  if (match) return { eyebrow: "Pick up where you left off", title: `${match.label} · your match is waiting`, artUrl: HOME_FIGHTER_BY_ID.get(match.fighterId)?.art, route: { page: "playtest", resume: true } };
+   const story = sagaStatus().active;
+   if (story) return { eyebrow: "Pick up where you left off", title: `Story Mode · ${sagaRunLine(story)}`, artUrl: story.fighterId ? HOME_FIGHTER_BY_ID.get(story.fighterId)?.art : undefined, route: { page: "campaigns", story: { view: "board" } } };
+   if (needsOrientation()) return { eyebrow: "Start here", title: "Your first match", introductory: true, route: { page: "playtest" } };
+diff --git a/app/shell/routing.ts b/app/shell/routing.ts
+index 4c7fde26..6c134a17 100644
+--- a/app/shell/routing.ts
++++ b/app/shell/routing.ts
+@@ -93,7 +93,7 @@ export type SiteRoute =
+    * Play. `format` names the match format being set up (#play/tag-team), so the top bar can say which; `tab` is Boss
+    * Blitz's series tab (#play/boss-blitz/cases, where Case Files lives now).
+    */
+-  | { page: "playtest"; format?: PlayFormat; tab?: PlaySeriesTab }
++  | { page: "playtest"; format?: PlayFormat; tab?: PlaySeriesTab; resume?: true }
+   | { page: "learn"; examiner?: string; problem?: string }
+   | { page: "quickstart"; topic?: QuickstartTopic }
+   /** Story Mode, at #campaigns/story (the page id outlives the retired Campaigns home so every old link still lands). */
+@@ -228,6 +228,7 @@ const LEGACY_PLAY_HASH_PAGE = "playtest";
+ const LEGACY_PLAY_HASH = /^#\/*playtest(?:[/?].*)?$/i;
+ /** Case Files became Boss Blitz's Cases tab (M5): #cases lands there. */
+ const CASES_ROUTE = { page: "playtest", format: "boss-blitz", tab: "cases" } as const satisfies SiteRoute;
++/** #play/resume: back to the match kept on the mat. Plain #play opens the game choice. */ export const RESUME_MATCH_ROUTE = { page: "playtest", resume: true } as const satisfies SiteRoute;
+ 
+ /** The desks filed under Today, by their part of the address (#today/jobs). */
+ const TODAY_DESKS = ["daily", "jobs", "review"] as const;
+@@ -249,6 +250,7 @@ function kataRoute(parts: string[]): SiteRoute {
+ function playRoute(parts: string[]): SiteRoute {
+   if (nonEmpty(parts[0])?.toLocaleLowerCase() === "friend") { const code = nonEmpty(parts.slice(1).join("/")); return code ? { page: "duel", code } : { page: "duel" }; }
+   const format = nonEmpty(parts[0])?.toLocaleLowerCase();
++  if (format === "resume") return RESUME_MATCH_ROUTE;
+   if (!isPlayFormat(format)) return { page: "playtest" };
+   const tab = nonEmpty(parts[1])?.toLocaleLowerCase();
+   return format === "boss-blitz" && (tab === "cases" || tab === "preview") ? { page: "playtest", format, tab } : { page: "playtest", format };
+@@ -380,7 +382,7 @@ export function parseRoute(location: string): SiteRoute {
+ export function serializeRoute(route: SiteRoute): string {
+   switch (route.page) {
+     case "home": return route.notice ? `#home/${route.notice}` : "#home";
+-    case "playtest": return `#${PLAY_HASH_PAGE}${route.format ? `/${route.format}${route.format === "boss-blitz" && route.tab ? `/${route.tab}` : ""}` : ""}`;
++    case "playtest": return route.resume ? `#${PLAY_HASH_PAGE}/resume` : `#${PLAY_HASH_PAGE}${route.format ? `/${route.format}${route.format === "boss-blitz" && route.tab ? `/${route.tab}` : ""}` : ""}`;
+     case "learn": return `#learn${route.examiner ? `/${encodePart(route.examiner)}${route.problem ? `/${encodePart(route.problem)}` : ""}` : ""}`;
+     case "quickstart": return `#quickstart${route.topic ? `/${route.topic}` : ""}`;
+     case "story": return "#story";
+diff --git a/app/shell/saved-activity-links.tsx b/app/shell/saved-activity-links.tsx
+index 974c150a..e19da412 100644
+--- a/app/shell/saved-activity-links.tsx
++++ b/app/shell/saved-activity-links.tsx
+@@ -8,7 +8,7 @@ import { readRoute, replaceRoute, serializeRoute, type SiteRoute } from "./routi
+ export function SavedActivityLinks() {
+   const links: { route: SiteRoute; label: string }[] = [];
+   const match = readSavedMatch();
+-  if (match) links.push({ route: { page: "playtest" }, label: `Resume ${match.label}` });
++  if (match) links.push({ route: { page: "playtest", resume: true }, label: `Resume ${match.label}` });
+   const story = readStoryRecovery();
+   if (story.board) links.push({ route: { page: "campaigns", story: { view: "board" } }, label: story.board === "night" ? "Resume Night Shift" : "Resume Story Mode" });
+   if (story.parkedChapter || story.parkedShift) links.push({
+diff --git a/app/story/story-launch.ts b/app/story/story-launch.ts
+index f591b4ac..09a18ebb 100644
+--- a/app/story/story-launch.ts
++++ b/app/story/story-launch.ts
+@@ -93,4 +93,4 @@ export function boutOnMat(key: string): boolean {
+ }
+ 
+ /** Back to a bout the mat is holding: #play resumes its saved duel. */
+-export const resumeSagaBout = (key: string) => { if (boutOnMat(key)) navigate({ page: "playtest" }); };
++export const resumeSagaBout = (key: string) => { if (boutOnMat(key)) navigate({ page: "playtest", resume: true }); };
+diff --git a/app/today/event-handoff.ts b/app/today/event-handoff.ts
+index fdd1ae58..bc5e78d0 100644
+--- a/app/today/event-handoff.ts
++++ b/app/today/event-handoff.ts
+@@ -32,7 +32,7 @@ export function openActivityBout(request: LaunchRequest & { event: Event }, { re
+     if (!confirmSavedMatchReplacement(`Start ${name}${fighter}`)) return false;
+   }
+   if (beforeOpen?.() === false) return false;
+-  if (choice === "resume" && resumeSaved) navigate({ page: "playtest" });
++  if (choice === "resume" && resumeSaved) navigate({ page: "playtest", resume: true });
+   else launch(request);
+   return true;
+ }
+diff --git a/tests/play/play-opens-game-choice.test.mjs b/tests/play/play-opens-game-choice.test.mjs
+new file mode 100644
+index 00000000..246d9f64
+--- /dev/null
++++ b/tests/play/play-opens-game-choice.test.mjs
+@@ -0,0 +1,40 @@
++// PLAY always reaches the game choice (owner, Dec 18: "The play button automatically opens a battle now, it doesn't
++// let me choose what type of game to play"). A kept match reopens on the mat only from an explicit resume control
++// (#play/resume) or a reload of the mat; plain #play and every "Quick Duel" link open the setup.
++import test from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import { parseRoute, serializeRoute } from "../../app/shell/routing.ts";
++import { homeLead } from "../../app/home/home-lead.ts";
++
++const source = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
++
++test("Play does not open a kept match on every visit", () => {
++  assert.doesNotMatch(source("app/play/play-setup.tsx"), /return storedDuelToResume\(\) \? \{ start: "resume"/,
++    "a kept match must not replace Pick a game for PLAY, the Desk's Play now tile or a Quick Duel link");
++});
++
++test("what #play opens on: the setup unless the player asked for the kept match or reloaded the mat", async () => {
++  const { playOpening } = await import("../../app/play/play-opening.ts");
++  const none = { launch: false, hotseat: false, kept: false, resumeAsked: false, matWasOnScreen: false };
++  assert.equal(playOpening(none), "setup");
++  assert.equal(playOpening({ ...none, kept: true }), "setup", "PLAY with a kept match opens the game choice");
++  assert.equal(playOpening({ ...none, kept: true, resumeAsked: true }), "resume", "Resume the match reopens it");
++  assert.equal(playOpening({ ...none, kept: true, matWasOnScreen: true }), "resume", "a reload mid-bout reopens it");
++  assert.equal(playOpening({ ...none, resumeAsked: true }), "setup", "a stale resume link with nothing kept opens the setup");
++  assert.equal(playOpening({ ...none, kept: true, launch: true }), "launch", "a queued special match still starts first");
++  assert.equal(playOpening({ ...none, kept: true, hotseat: true }), "hotseat");
++});
++
++test("explicit resume controls carry #play/resume; PLAY and Quick Duel do not", () => {
++  assert.deepEqual(parseRoute("#play/resume"), { page: "playtest", resume: true });
++  assert.equal(serializeRoute({ page: "playtest", resume: true }), "#play/resume");
++  assert.deepEqual(parseRoute("#play"), { page: "playtest" });
++  const hero = { kind: "match", match: { fighterId: "a", opponentId: "b", label: "Quick Duel", moves: 0, fighterName: "A", opponentName: "B" }, faceOff: { fighterId: "a", opponentId: "b" } };
++  assert.equal(serializeRoute(homeLead(hero, { active: null, floors: 10 }).route), "#play/resume", "Home's Resume the match");
++  assert.match(source("app/shell/companion-app.tsx"), /Pick up where you left off".*route: \{ page: "playtest", resume: true \}/, "the Desk's Pick up where you left off");
++  assert.match(source("app/learn/reference-links.tsx"), /navigate\(RESUME_MATCH_ROUTE\)/, "Return to match after a lookup from the mat");
++  for (const path of ["app/shell/saved-activity-links.tsx", "app/learn/learn-page.tsx", "app/learn/reference-pages.tsx", "app/mat/live-bout-dock.tsx", "app/today/event-handoff.ts", "app/ladder/ladder-launch.ts", "app/story/story-launch.ts"])
++    assert.match(source(path), /page: "playtest", resume: true|RESUME_MATCH_ROUTE/, `${path}: its resume control carries #play/resume`);
++  assert.doesNotMatch(source("app/home/mobile-dojo-home.tsx"), /lead\.route\.page !== "playtest" && <a/, "the phone's Quick Duel link stays while a match waits");
++});
