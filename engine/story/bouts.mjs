@@ -6,6 +6,7 @@ import { applyEffects } from "./effects.mjs";
 import { gainXp } from "./growth.mjs";
 import { emptyBoutNext, enqueue, enqueueFirst, runDeck } from "./run-state.mjs";
 import { consolationFor } from "./consolation.mjs";
+import { objectiveBoutLost } from "./objectives.mjs";
 
 export const BOUT_KINDS = /* @__PURE__ */ Object.freeze(["fight", "elite", "boss", "carbon"]);
 /** How a bout was settled: on the mat by hand, watched, quick-filed (routine fights only), or by the simulator. */
@@ -184,6 +185,7 @@ export function fileBout(env, state, pending, { won, hpAfter: reported, how = "h
   if (won && pending.boutKind === "boss") { state.hp = Math.max(1, hpAfter); finishBoss(env, state, true, log, settle); return; }
   if (won) { payWin(env, state, pending.boutKind, how, hpBefore, hpAfter, log); return; }
   const half = Math.ceil(state.maxHp / 2);
+  if (pending.boutKind !== "boss") objectiveBoutLost(env, state, hpAfter, log);
   // A Carbon is optional (it never uses the docket): losing one costs half the HP the run had, never a Spare Uniform or the run.
   if (pending.boutKind === "carbon") { state.hp = Math.max(1, Math.floor(hpBefore / 2)); log.push({ kind: "carbonLost", hp: state.hp }); return; }
   if (pending.boutKind === "boss" && state.tokens.spareUniform > 0) {
