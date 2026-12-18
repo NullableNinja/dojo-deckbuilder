@@ -26,6 +26,7 @@ import { useMediaQuery } from "../ui/use-media-query";
 import { PhoneSheet } from "./play-phone";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { softFailure } from "../platform/soft-failure.ts";
+import { useDrawnOnce } from "../platform/use-drawn-once.ts";
 
 type Fighter = { catalogId: string; name: string; cardType: string; stats?: Record<string, string | number>; image?: string | null };
 const FIGHTERS = (cardsJson as unknown as { cards: Fighter[] }).cards.filter((card) => card.cardType === "Character").sort((a, b) => a.name.localeCompare(b.name));
@@ -202,12 +203,21 @@ function useInviteFor(memo: HouseMemo | null) {
   return state;
 }
 
+/** The desk's default fighters, drawn once it is on the page, never while it renders (app/platform/use-drawn-once.ts). */
+type DeskFighters = { p1: string; p2: string; mine: string };
+const drawDeskFighters = (): DeskFighters => { const p1 = randomFighter(); return { p1, p2: randomFighter(p1), mine: randomFighter() }; };
+
 function Desk({ memo }: { memo: HouseMemo | null }) {
+  const fighters = useDrawnOnce(drawDeskFighters);
+  return fighters ? <DeskWithFighters memo={memo} fighters={fighters} /> : null;
+}
+
+function DeskWithFighters({ memo, fighters }: { memo: HouseMemo | null; fighters: DeskFighters }) {
   const agent = readUserPreferences().displayName;
-  const [p1, setP1] = useState(() => randomFighter());
-  const [p2, setP2] = useState(() => randomFighter(p1));
+  const [p1, setP1] = useState(fighters.p1);
+  const [p2, setP2] = useState(fighters.p2);
   const [names, setNames] = useState<[string, string]>([agent, "Player 2"]);
-  const [mine, setMine] = useState(() => randomFighter());
+  const [mine, setMine] = useState(fighters.mine);
   const [myName, setMyName] = useState(agent);
   const [orders, setOrders] = useState<Orders>("auto");
   const [escalateHere, setEscalateHere] = useState(false);
@@ -293,7 +303,12 @@ function Desk({ memo }: { memo: HouseMemo | null }) {
 }
 
 function Challenge({ invite, code }: { invite: Invite; code: string }) {
-  const [mine, setMine] = useState(() => randomFighter(invite.host));
+  const fighter = useDrawnOnce(() => randomFighter(invite.host));
+  return fighter ? <ChallengeWithFighter invite={invite} code={code} fighter={fighter} /> : null;
+}
+
+function ChallengeWithFighter({ invite, code, fighter }: { invite: Invite; code: string; fighter: string }) {
+  const [mine, setMine] = useState(fighter);
   const [myName, setMyName] = useState(readUserPreferences().displayName);
   const [orders, setOrders] = useState<Orders>("auto");
   const host = byId.get(invite.host);
