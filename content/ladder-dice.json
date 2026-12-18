@@ -14,6 +14,69 @@
     "Kept {die}. Proceed to {stop}. The corridor has acknowledged the form.",
     "You kept {die}. You're headed to {stop}. The lift has accepted the paperwork."
   ],
+  "corridor": {
+    "summary": "Between floors (the last stop of every half floor, content/field-test.json halfFloorShape.tail): roll two seeded dice and keep one. Each face pays one outcome, only inside the run. Petty Cash is never Merit.",
+    "dice": 2,
+    "faces": 6,
+    "outcomes": [
+      {
+        "id": "heal",
+        "faces": [
+          1,
+          2
+        ],
+        "label": "First-aid cart",
+        "text": "Heal 3 HP.",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "id": "event",
+        "faces": [
+          3,
+          4
+        ],
+        "label": "Corridor event",
+        "text": "Draw a corridor event: a gamble you may walk away from.",
+        "draws": "gamble"
+      },
+      {
+        "id": "cash",
+        "faces": [
+          5,
+          6
+        ],
+        "label": "Petty Cash drawer",
+        "text": "Take 4 Petty Cash.",
+        "effects": [
+          {
+            "kind": "cash",
+            "amount": 4
+          }
+        ]
+      }
+    ]
+  },
+  "gamble": {
+    "summary": "A corridor event: one of the gamble stops below, dealt from the run seed (never one already met this run). Pay its cost up front, roll one die and win its payout on target or higher. Payouts stay in the run: Petty Cash, a heal, removeCurse or a reroll token. No Merit.",
+    "die": 6,
+    "targetRange": [
+      3,
+      5
+    ],
+    "maxCost": 6,
+    "payoutKinds": [
+      "cash",
+      "hp",
+      "removeCurse",
+      "rerolls"
+    ],
+    "costFirstCash": "Pay {costCash} Petty Cash."
+  },
   "gamblePrompts": [
     {
       "id": "locker-raffle",
@@ -25,7 +88,17 @@
       "oddsAndPayout": "Keep {target} or higher to win {payout}. Your chance is {odds}.",
       "rollLabel": "Roll the dice",
       "declineLabel": "Walk away",
-      "declineCostHp": 0
+      "declineCostHp": 0,
+      "target": 4,
+      "cost": {
+        "hp": 3
+      },
+      "payout": [
+        {
+          "kind": "cash",
+          "amount": 5
+        }
+      ]
     },
     {
       "id": "parcel-draw",
@@ -37,7 +110,17 @@
       "oddsAndPayout": "Keep {target} or higher to win {payout}. Your chance is {odds}.",
       "rollLabel": "Roll the dice",
       "declineLabel": "Walk away",
-      "declineCostHp": 0
+      "declineCostHp": 0,
+      "target": 5,
+      "cost": {
+        "hp": 2
+      },
+      "payout": [
+        {
+          "kind": "rerolls",
+          "amount": 1
+        }
+      ]
     },
     {
       "id": "copier-audit",
@@ -49,7 +132,20 @@
       "oddsAndPayout": "Keep {target} or higher to win {payout}. Your chance is {odds}.",
       "rollLabel": "Roll the dice",
       "declineLabel": "Walk away",
-      "declineCostHp": 0
+      "declineCostHp": 0,
+      "target": 3,
+      "cost": {
+        "hp": 4
+      },
+      "payout": [
+        {
+          "kind": "removeCurse"
+        },
+        {
+          "kind": "cash",
+          "amount": 2
+        }
+      ]
     },
     {
       "id": "canteen-ticket",
@@ -61,7 +157,17 @@
       "oddsAndPayout": "Keep {target} or higher to win {payout}. Your chance is {odds}.",
       "rollLabel": "Roll the dice",
       "declineLabel": "Walk away",
-      "declineCostHp": 0
+      "declineCostHp": 0,
+      "target": 4,
+      "cost": {
+        "cash": 3
+      },
+      "payout": [
+        {
+          "kind": "hp",
+          "amount": 8
+        }
+      ]
     },
     {
       "id": "supply-closet-seal",
@@ -73,7 +179,17 @@
       "oddsAndPayout": "Keep {target} or higher to win {payout}. Your chance is {odds}.",
       "rollLabel": "Roll the dice",
       "declineLabel": "Walk away",
-      "declineCostHp": 0
+      "declineCostHp": 0,
+      "target": 3,
+      "cost": {
+        "hp": 4
+      },
+      "payout": [
+        {
+          "kind": "cash",
+          "amount": 4
+        }
+      ]
     },
     {
       "id": "shift-swap",
@@ -85,7 +201,17 @@
       "oddsAndPayout": "Keep {target} or higher to win {payout}. Your chance is {odds}.",
       "rollLabel": "Roll the dice",
       "declineLabel": "Walk away",
-      "declineCostHp": 0
+      "declineCostHp": 0,
+      "target": 5,
+      "cost": {
+        "cash": 2
+      },
+      "payout": [
+        {
+          "kind": "rerolls",
+          "amount": 1
+        }
+      ]
     },
     {
       "id": "lift-express",
@@ -97,7 +223,20 @@
       "oddsAndPayout": "Keep {target} or higher to win {payout}. Your chance is {odds}.",
       "rollLabel": "Roll the dice",
       "declineLabel": "Walk away",
-      "declineCostHp": 0
+      "declineCostHp": 0,
+      "target": 4,
+      "cost": {
+        "hp": 5
+      },
+      "payout": [
+        {
+          "kind": "removeCurse"
+        },
+        {
+          "kind": "hp",
+          "amount": 4
+        }
+      ]
     },
     {
       "id": "expense-envelope",
@@ -109,7 +248,17 @@
       "oddsAndPayout": "Keep {target} or higher to win {payout}. Your chance is {odds}.",
       "rollLabel": "Roll the dice",
       "declineLabel": "Walk away",
-      "declineCostHp": 0
+      "declineCostHp": 0,
+      "target": 5,
+      "cost": {
+        "hp": 3
+      },
+      "payout": [
+        {
+          "kind": "cash",
+          "amount": 8
+        }
+      ]
     }
   ]
 }
