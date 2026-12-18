@@ -298,6 +298,8 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const selected = selectedId ? human.hand.find((card) => card.instanceId === selectedId) ?? null : null;
   const exchange = useMemo(() => turnExchange(latestExchange(game), game), [tick]); // eslint-disable-line react-hooks/exhaustive-deps
   const log = useMemo(() => fightLog(game, HUMAN), [tick, HUMAN]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The newest filing with its event type, so the phone mat can leave out what the arena already shows (a scene change).
+  const latest = useMemo(() => { const entry = fightLogEntries(game, HUMAN, 1)[0]; return entry ? { text: entry.line, kind: entry.kind } : null; }, [tick, HUMAN]); // eslint-disable-line react-hooks/exhaustive-deps
   const incoming = incomingAttack(game, HUMAN);
   const incomingAttacker = game.pendingChoice?.playerId === HUMAN ? game.pendingChoice.attackerId ?? null
     : declared && declared.playerId !== HUMAN && game.players[declared.playerId]?.targetId === HUMAN ? declared.playerId : null;
@@ -566,7 +568,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
         ownsDecision: yourTurn, pending: game.pendingChoice, selectedName: selectedUse?.name ?? null, damage: previews.takeTheHit }),
       manual: auto.allowed, buttons, extras, tags: legal.filter((action) => action.type === "tag"), tag: act,
     },
-    arena: { incoming, exchange, latest: log[0] ?? null, coach: guided ? coach : null, takeTheHit: previews.takeTheHit, thinking, vfx, location: currentLocation },
+    arena: { incoming, exchange, latest, coach: guided ? coach : null, takeTheHit: previews.takeTheHit, thinking, vfx, location: currentLocation },
     open: { inspect: setInspected, loadout: setLoadoutSeat, combos: setCombosSeat, desk: setDeskView, log: () => setLogOpen(true), exit: requestLeave, tableLayout: () => layout.setLayout("table"), reference },
     sound: { on: sound.enabled, toggle: () => setFoleySettings({ enabled: !sound.enabled }) },
     auto,

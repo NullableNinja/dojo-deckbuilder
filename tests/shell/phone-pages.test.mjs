@@ -189,13 +189,13 @@ test("mobile audit batch 6: compact notes on phones, the Building Notice says it
 
 test("mobile audit batch 7: the phone mat, reference pages and Collection keep real text at 12px and nothing cut", () => {
   const mat = read("app/mat/phone-mat.css");
-  for (const rule of [".phone-mat .pm-status", ".phone-mat .pm-focus small", ".phone-mat .pm-belt", ".phone-mat .pm-round small", ".phone-mat .pm-dock-status span", ".phone-mat .pm-incoming span"]) {
+  for (const rule of [".phone-mat .pm-status", ".phone-mat .pm-focus small", ".phone-mat .pm-belt", ".phone-mat .pm-round small", ".phone-mat .pm-incoming span"]) {
     const line = mat.split("\n").find((entry) => entry.startsWith(`${rule} {`));
     assert.ok(line, rule);
     assert.doesNotMatch(line, /\b(7|8|9|10|11)px/, `${rule} has no sub-12px type (mat-3)`);
   }
   // mat-4, under W1-01: the one-row strip shows the first effect and how many more; the Stats sheet lists every one whole.
-  assert.match(read("app/mat/phone-mat.tsx"), /\{statuses\.length > 1 && <span className="pm-status">\+\{statuses\.length - 1\}<\/span>\}/, "the strip says how many more effects");
+  assert.match(read("app/mat/phone-mat.tsx"), /\{statuses\.length > 1 && <button type="button" className="pm-status-more"[^>]*><span className="pm-status">\+\{statuses\.length - 1\}<\/span><\/button>\}/, "the strip says how many more effects (M1: a pill on the portrait that opens Stats)");
   assert.match(read("app/mat/phone-stat-glossary.tsx"), /\{statuses\.map\(\(status\) => <li key=\{status\}>\{status\}<\/li>\)\}/, "the sheet lists every effect, never cut");
   assert.match(read("app/learn/fundamentals.css"), /\.exam-file \.page-tabs button small \{ display: block; color: currentColor; opacity: \.8; font-size: 12px;/);
   assert.match(read("app/collection/cosmetics.css"), /\.wardrobe-item\.is-locked > :first-child \{ opacity: \.45; filter: grayscale\(1\); \}/);

@@ -113,6 +113,11 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-hud--ai .pm-hud-portrait img { transform: scaleX(-1); }
 .phone-mat .pm-belt { position: absolute; inset: auto 0 0; padding: 1px 0; color: var(--pm-dock-ink); background: color-mix(in srgb, var(--pf-ink-panel) 88%, transparent); font: 800 12px/1.1 var(--pf-mono); letter-spacing: 0; text-align: center; text-transform: uppercase; }
 .phone-mat .pm-hud-portrait { grid-area: portrait; }
+/* M1: the "+N" pill rides the portrait's top-right corner; its 44px tap area reaches over the start of the name. */
+.phone-mat .pm-status-more { z-index: 1; grid-area: portrait; align-self: start; display: grid; place-items: start; width: 44px; height: 44px; margin-top: -6px; padding: 0; translate: 22px 0; border: 0; background: none; cursor: pointer; }
+.phone-mat .pm-status-more .pm-status { border: 1px solid var(--pf-brass); }
+.phone-mat .pm-status-more:focus-visible { outline: 0; }
+.phone-mat .pm-status-more:focus-visible .pm-status { outline: 3px solid var(--pf-focus); outline-offset: 1px; }
 .phone-mat .pm-hud-main { display: contents; }
 .phone-mat .pm-hp { grid-area: hp; }
 .phone-mat .pm-hud .mat-momentum { grid-area: meter; min-width: 0; }
@@ -212,8 +217,9 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-clash.is-hit .pm-result strong { color: var(--pf-action); }
 .phone-mat .pm-clash.is-block .pm-result { border-color: var(--pf-brass); border-style: double; border-width: 4px; }
 .phone-mat .pm-result small { color: var(--pf-ink-soft); font: 800 12px/1.2 var(--pf-mono); }
-.phone-mat .pm-clash.is-quiet { top: 30%; width: min(62%, 240px); }
-.phone-mat .pm-latest { margin: 0; padding: 7px 10px; color: var(--pf-ink); background: var(--pf-surface-raised); border-left: 4px solid var(--pf-brass); box-shadow: 2px 3px 0 var(--pf-stage-edge); font-size: 12px; font-weight: 600; line-height: 1.35; text-align: left; }
+/* M1: the latest filing is a small chip on the floor, below the fighters' faces, at most two lines (the log has the rest). */
+.phone-mat .pm-clash.is-quiet { top: auto; bottom: 6px; width: min(64%, 260px); }
+.phone-mat .pm-latest { display: -webkit-box; overflow: hidden; margin: 0; padding: 3px 10px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: 10px; box-shadow: 2px 2px 0 var(--pf-stage-edge); font-size: 12px; font-weight: 600; line-height: 1.3; text-align: center; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; }
 .phone-mat .pm-thinking { display: inline-flex; align-items: center; gap: 3px; padding: 5px 9px; color: var(--pm-dock-ink); background: color-mix(in srgb, var(--pf-ink-panel) 86%, transparent); border-radius: 999px; font: 800 10px/1.2 var(--pf-mono); letter-spacing: .05em; }
 .phone-mat .pm-arena-rail .pm-thinking { grid-column: 2; grid-row: 1; justify-self: end; margin-top: 4px; }
 .phone-mat .pm-thinking i { width: 5px; height: 5px; background: currentColor; border-radius: 50%; animation: pm-dot 1s ease-in-out infinite; }
@@ -296,8 +302,6 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 
 /* ---------- Dock ---------- */
 .phone-mat .pm-dock { position: relative; z-index: 9; display: grid; gap: 6px; padding: 7px var(--pm-gutter) calc(8px + env(safe-area-inset-bottom)); color: var(--pm-dock-ink); background: var(--pf-ink-panel); border-top: 3px solid var(--pf-action); }
-.phone-mat .pm-dock-status { display: flex; align-items: baseline; gap: 8px; min-width: 0; margin: 0; overflow: hidden; font-size: 12px; font-weight: 700; white-space: nowrap; text-overflow: ellipsis; }
-.phone-mat .pm-dock-status span { color: var(--pf-brass-on-ink); font: 800 12px/1 var(--pf-mono); letter-spacing: .02em; }
 .phone-mat .pm-dock-buttons { display: flex; gap: 8px; }
 .phone-mat .pm-dock-buttons > button { min-width: 0; min-height: 48px; padding: 6px 12px; border-radius: var(--pf-radius-small); font: 800 14px/1.15 var(--pf-label); letter-spacing: .03em; text-transform: uppercase; cursor: pointer; }
 .phone-mat .pm-dock-primary { flex: 1 1 60%; display: grid; place-content: center; color: var(--pf-on-action) !important; background: var(--pf-action); border: 2px solid var(--pf-action); box-shadow: 3px 4px 0 var(--pf-action-deep); }
@@ -313,7 +317,6 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-chips button { display: grid; flex: 0 0 auto; min-height: 44px; padding: 4px 10px; text-align: left; color: var(--pm-dock-ink); background: color-mix(in srgb, var(--pm-dock-ink) 10%, transparent); border: 1.5px dashed color-mix(in srgb, var(--pf-brass-on-ink) 70%, transparent); border-radius: var(--pf-radius-small); cursor: pointer; }
 .phone-mat .pm-chips button span { color: var(--pf-brass-on-ink); font: 800 12px/1.2 var(--pf-mono); letter-spacing: .02em; text-transform: uppercase; }
 .phone-mat .pm-chips button b { font-size: 13px; }
-.phone-mat .pm-chips button.is-tag { border-style: solid; border-color: var(--pf-action); }
 /* The current Location's action: a double brass rule (shape, not colour alone, tells it from Equipment). */
 .phone-mat .pm-chips button.is-scene { border-style: double; border-width: 4px; border-color: var(--pf-brass-on-ink); }
 
@@ -364,6 +367,7 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
   .phone-mat .pm-side > .pm-hand { --pm-hand-fit: height; grid-column: 1; grid-row: 1 / -1; display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; padding-top: 18px; }
   .phone-mat .pm-side > .pm-dock { grid-row: 1; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; padding: 8px max(8px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) 8px; border-top: 0; border-inline-start: 3px solid var(--pf-action); }
   .phone-mat .pm-side > .pm-dock .pm-decision { margin-bottom: auto; }
+  .phone-mat .pm-side > .pm-dock .pm-decision p { -webkit-line-clamp: 2; line-clamp: 2; } /* the column has room for the whole coach line (M1) */
   .phone-mat .pm-side > .pm-dock .pm-dock-buttons { flex-direction: column; }
   .phone-mat .pm-side > .pm-dock .pm-dock-buttons > button { flex: none; } /* each answer as tall as its words, never cut */
   .phone-mat .pm-side > .pm-dock .pm-lineup { grid-template-columns: 1fr; }
@@ -381,7 +385,7 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
   .phone-mat .pm-ring .ffa-seat img { width: 28px; height: 28px; }
   .phone-mat .pm-top { padding-block: 0; }
   /* The round is in the top bar; the active fighter's status is in their strip, so the bench card drops it. */
-  .phone-mat :is(.pm-dock-status, .pm-decision-owner small, .pm-lineup li.is-active .pm-lineup-status) { display: none; }
+  .phone-mat :is(.pm-decision-owner small, .pm-lineup li.is-active .pm-lineup-status) { display: none; }
   /* The stood card is capped by the screen's height too: ~200px go to the top bar, its pager, its hint and a margin, so
      its top never runs above the top bar (it reached y −87 at 740×360). */
   .phone-mat .pm-stand { --pm-stand-w: min(20vw, 136px, calc((100dvh - 200px) / 1.4)); bottom: 6px; }
@@ -636,6 +640,8 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-hud-name { align-items: center; gap: 4px; }
 .phone-mat .pm-hud-name > .pm-status { flex: 0 1 auto; max-width: 45%; padding-block: 0; line-height: 1.35; }
 .phone-mat .pm-hud-name > small { flex: 0 99 auto; }
+/* M1: your own strip is your name alone ("You" is the strip's place; your rank is in your Stats sheet). */
+.phone-mat .pm-hud--player .pm-hud-name > small { display: none; }
 .phone-mat .pm-hud-side { align-self: center; }
 .phone-mat .pm-hud .mat-momentum { gap: 4px; margin: 0; }
 .phone-mat .pm-hud .mat-momentum .mat-momentum__track { height: 4px; }
@@ -645,12 +651,10 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-hud-name > .pm-status { min-width: 0; }
 
 /* W1-01: the arena's rail notes (the Scene's rule, who goes first and why) fold to one-line chips after 2s, so they stop
-   covering the fighters; the Scene chip still opens its rule, and the full "goes first" sentence stays in its name. The
-   quiet latest filing starts below the rail, so the two never stack (the arena is tall enough for that now). Folding is a
-   state change, not a flourish: under reduced motion it happens at the same moment, without the fade. */
+   covering the fighters; the Scene chip still opens its rule, and the full "goes first" sentence stays in its name.
+   Folding is a state change, not a flourish: under reduced motion it happens at the same moment, without the fade. */
 @keyframes pm-rail-fold { from { max-height: 3.6em; opacity: 1; } to { max-height: 0; opacity: 0; } }
 .phone-mat .pm-arena-rail .pm-location small, .phone-mat .pm-arena-rail .goes-first--phone > b { overflow: hidden; animation: pm-rail-fold .2s ease-out 2s both; }
-.phone-mat .pm-arena:has(.pm-arena-rail .pm-location, .goes-first--phone) .pm-clash.is-quiet { top: calc(var(--pm-rail-height) + 14px); }
 @media (prefers-reduced-motion: reduce) { .phone-mat .pm-arena-rail .pm-location small, .phone-mat .pm-arena-rail .goes-first--phone > b { animation-duration: 0s; } }
 
 /* W1-01: the dock keeps one height between turns, so the hand above it never jumps under the thumb. Sideways the hand
