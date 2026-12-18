@@ -17,6 +17,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { artistUrl, facingProps, fighterIllustrationUrl, presentationSlug } from "../cards/card-art";
 import type { EngineCard } from "./clash-engine.ts";
 import type { EngineAction, EngineGame, EnginePending, EngineSeat } from "./engine-session.ts";
+import { phoneSeatLabel } from "./seat-label";
 import { ComboChip, DockButton, MomentumMeter, OfferChip, OpponentRing, PHASE_WORD, StatGlyph, bossTitle, healthTier, hpValueText, useHpTrail, type DeskView, type MatButton, type MatCard, type MatExtras, type Vfx } from "./mat-parts";
 import { seatStats, statusLabels, type Exchange, type MatPhase, type PreviewLine } from "./mat-view.ts";
 import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
@@ -186,7 +187,7 @@ function PhoneHud({ game, seat, side, name, kicker, still, onStats, onLoadout, o
   const who = side === "player" ? "You" : seat.isBoss ? "Boss" : "Opponent";
   // A Boss's strip names the Boss; the stage ("Rival · stage 1 of 3") is its small line (mobile audit modes-13).
   const title = fighter.name;
-  const seatLabel = seat.isBoss ? bossTitle(game) : side === "player" ? `You${name !== title ? ` · ${name}` : kicker ? ` · ${kicker}` : ""}` : name === "Computer" ? "CPU" : name === title ? kicker ?? "Opponent" : name;
+  const seatLabel = seat.isBoss ? bossTitle(game) : phoneSeatLabel({ side, name, title, kicker });
   return <section data-tour={side === "player" ? "hud-self" : "hud-opponent"} className={`pm-hud pm-hud--${side} hp-tier-${healthTier(seat.hp, seat.maxHp)}${seat.isBoss ? " is-boss" : ""}`} aria-label={`${who}: ${fighter.name}, ${hpValueText(seat.hp, seat.maxHp)}, ${seat.focus} Focus, ${belt.name} Belt`}>
     <button type="button" className={`pm-hud-portrait${hurt ? " is-hurt" : ""}`} key={hurt} onClick={onLoadout} aria-haspopup="dialog" aria-label={`${fighter.name}: stats and loadout${statuses.length ? `, ${statuses.length} active effects` : ""}${game.comboRules ? ", Combos known" : ""}`}>
       <img src={portrait} alt="" decoding="async" {...facingProps(portrait)} />
