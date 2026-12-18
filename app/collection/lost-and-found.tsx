@@ -26,12 +26,11 @@ export function LostAndFound({ state, readOnly }: { state: CareerState; readOnly
   const trayRef = useRef<HTMLDivElement>(null);
   const day = localDay(new Date());
   const done = claimedToday(record, day);
-  // Taken on another install: this one has no tray to show, so the locker stays shut until tomorrow.
-  const takenElsewhere = !done && pickedInCareer(state.claimedGrants, day);
   const open = filedMatchToday(state.receipts, MATCH_MODES, day);
   // Re-derived while unclaimed: the same day, salt and collection always lay out the same tray.
   const pack = useMemo(() => (done || PICKS < 1 ? null : foundPack(opener, state, day, record.salt)), [done, state, day, record.salt]);
-  if (PICKS < 1 || readOnly || state.openDojo || takenElsewhere) return null;
+  // Taken on another install: this one has no tray to show, so the locker stays shut until tomorrow.
+  if (PICKS < 1 || readOnly || state.openDojo || (!done && pickedInCareer(state.claimedGrants, day))) return null;
   const tray = done ? record.claimed : pack;
   if (!tray) return null;
 

@@ -693,11 +693,7 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
     /** File one card outside a booster (Lost & Found's pick); a `grantId` makes it once per career. */
     claimCard(catalogId: string, options: { grantId?: string | null } = {}) {
       let result: { cards: string[]; error: string | null } = { cards: [], error: get().status === "career" ? null : "no-career" };
-      update((state) => {
-        const claimed = economy.claimCard(state, catalogId, options);
-        result = { cards: claimed.cards, error: claimed.error };
-        return claimed.error ? state : claimed.state;
-      });
+      update((state) => { const claimed = economy.claimCard(state, catalogId, options); result = { cards: claimed.cards, error: claimed.error }; return claimed.error ? state : claimed.state; });
       return result;
     },
     /**
