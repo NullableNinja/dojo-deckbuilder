@@ -1,0 +1,113 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs /home/user/w4b/shots/before shots/after
+
+✗ bulletin-veteran-desktop-dark.png: 1436 of 6278400 pixels differ, in 608x58 at 1450,2034
+✗ bulletin-veteran-desktop-light.png: 1245 of 6278400 pixels differ, in 608x58 at 1450,2034
+✗ bulletin-veteran-phone-360-dark.png: 1436 of 1152000 pixels differ, in 314x62 at 370,1456
+✗ bulletin-veteran-phone-360-light.png: 1245 of 1152000 pixels differ, in 314x62 at 370,1456
+✗ bulletin-veteran-phone-390-dark.png: 1436 of 1316640 pixels differ, in 338x62 at 400,1544
+✗ bulletin-veteran-phone-390-light.png: 1245 of 1316640 pixels differ, in 338x62 at 400,1544
+✗ bulletin-veteran-phone-412-dark.png: 1436 of 1507920 pixels differ, in 356x62 at 422,1686
+✗ bulletin-veteran-phone-412-light.png: 1245 of 1507920 pixels differ, in 356x62 at 422,1686
+✗ bulletin-veteran-phone-landscape-dark.png: 1436 of 3757488 pixels differ, in 608x58 at 854,2080
+✗ bulletin-veteran-phone-landscape-light.png: 1245 of 3757488 pixels differ, in 608x58 at 854,2080
+✗ bulletin-veteran-tablet-dark.png: 1436 of 3870400 pixels differ, in 608x58 at 830,2214
+✗ bulletin-veteran-tablet-light.png: 1245 of 3870400 pixels differ, in 608x58 at 830,2214
+✗ daily-new-desktop-dark.png: 12152 of 9434880 pixels differ, in 1851x3241 at 305,31
+✗ daily-new-desktop-light.png: 12146 of 9434880 pixels differ, in 1851x3241 at 305,31
+✗ daily-new-phone-360-dark.png: 8227 of 1368000 pixels differ, in 595x1871 at 113,25
+✗ daily-new-phone-360-light.png: 8225 of 1368000 pixels differ, in 595x1871 at 113,25
+✗ daily-new-phone-390-dark.png: 8515 of 1550640 pixels differ, in 655x1959 at 113,25
+✗ daily-new-phone-390-light.png: 8513 of 1550640 pixels differ, in 655x1959 at 113,25
+✗ daily-new-phone-412-dark.png: 8736 of 1755120 pixels differ, in 699x2101 at 113,25
+✗ daily-new-phone-412-light.png: 8731 of 1755120 pixels differ, in 699x2101 at 113,25
+✗ daily-new-phone-landscape-dark.png: 12151 of 2680544 pixels differ, in 1419x1555 at 141,29
+✗ daily-new-phone-landscape-light.png: 12145 of 2680544 pixels differ, in 1419x1555 at 141,29
+✗ daily-new-tablet-dark.png: 12152 of 4578880 pixels differ, in 1395x2759 at 141,29
+✗ daily-new-tablet-light.png: 12146 of 4578880 pixels differ, in 1395x2759 at 141,29
+✗ daily-veteran-desktop-dark.png: 13508 of 13288320 pixels differ, in 1851x4579 at 305,31
+✗ daily-veteran-desktop-light.png: 13311 of 13288320 pixels differ, in 1851x4579 at 305,31
+✗ daily-veteran-phone-360-dark.png: 9501 of 3634560 pixels differ, in 595x5019 at 113,25
+✗ daily-veteran-phone-360-light.png: 9308 of 3634560 pixels differ, in 595x5019 at 113,25
+✗ daily-veteran-phone-390-dark.png: 9789 of 3831360 pixels differ, in 655x4883 at 113,25
+✗ daily-veteran-phone-390-light.png: 9596 of 3831360 pixels differ, in 655x4883 at 113,25
+✗ daily-veteran-phone-412-dark.png: 10010 of 4078800 pixels differ, in 699x4921 at 113,25
+✗ daily-veteran-phone-412-light.png: 9814 of 4078800 pixels differ, in 699x4921 at 113,25
+✗ daily-veteran-phone-landscape-dark.png: 13507 of 7602752 pixels differ, in 1419x4471 at 141,29
+✗ daily-veteran-phone-landscape-light.png: 13310 of 7602752 pixels differ, in 1419x4471 at 141,29
+✗ daily-veteran-tablet-dark.png: 13508 of 7097920 pixels differ, in 1395x4295 at 141,29
+✗ daily-veteran-tablet-light.png: 13311 of 7097920 pixels differ, in 1395x4295 at 141,29
+✗ home-veteran-desktop-dark.png: 1436 of 19249920 pixels differ, in 608x58 at 1450,6538
+✗ home-veteran-desktop-light.png: 1245 of 19249920 pixels differ, in 608x58 at 1450,6538
+✗ home-veteran-phone-360-dark.png: 1436 of 2017440 pixels differ, in 314x62 at 370,2658
+✗ home-veteran-phone-360-light.png: 1245 of 2017440 pixels differ, in 314x62 at 370,2658
+✗ home-veteran-phone-390-dark.png: 1436 of 2157480 pixels differ, in 338x62 at 400,2622
+✗ home-veteran-phone-390-light.png: 1245 of 2157480 pixels differ, in 338x62 at 400,2622
+✗ home-veteran-phone-412-dark.png: 1436 of 2277536 pixels differ, in 356x62 at 422,2620
+✗ home-veteran-phone-412-light.png: 1245 of 2277536 pixels differ, in 356x62 at 422,2620
+✗ home-veteran-phone-landscape-dark.png: 1436 of 4962720 pixels differ, in 608x58 at 854,2794
+✗ home-veteran-phone-landscape-light.png: 1245 of 4962720 pixels differ, in 608x58 at 854,2794
+✗ home-veteran-tablet-dark.png: 1436 of 4821600 pixels differ, in 608x58 at 830,2794
+✗ home-veteran-tablet-light.png: 1245 of 4821600 pixels differ, in 608x58 at 830,2794
+✗ learn-new-desktop-dark.png: size 2880x4368 -> 2880x4664
+✗ learn-new-desktop-light.png: size 2880x4368 -> 2880x4664
+✗ learn-new-phone-360-dark.png: size 720x3678 -> 720x3890
+✗ learn-new-phone-360-light.png: size 720x3678 -> 720x3890
+✗ learn-new-phone-390-dark.png: size 780x3586 -> 780x3800
+✗ learn-new-phone-390-light.png: size 780x3586 -> 780x3800
+✗ learn-new-phone-412-dark.png: size 824x3560 -> 824x3774
+✗ learn-new-phone-412-light.png: size 824x3560 -> 824x3774
+✗ learn-new-phone-landscape-dark.png: size 1688x3162 -> 1688x3458
+✗ learn-new-phone-landscape-light.png: size 1688x3162 -> 1688x3458
+✗ learn-new-tablet-dark.png: size 1640x3232 -> 1640x3526
+✗ learn-new-tablet-light.png: size 1640x3232 -> 1640x3526
+✗ learn-veteran-desktop-dark.png: size 2880x4380 -> 2880x4676
+✗ learn-veteran-desktop-light.png: size 2880x4380 -> 2880x4676
+✗ learn-veteran-phone-360-dark.png: size 720x3812 -> 720x4024
+✗ learn-veteran-phone-360-light.png: size 720x3812 -> 720x4024
+✗ learn-veteran-phone-390-dark.png: size 780x3720 -> 780x3934
+✗ learn-veteran-phone-390-light.png: size 780x3720 -> 780x3934
+✗ learn-veteran-phone-412-dark.png: size 824x3694 -> 824x3908
+✗ learn-veteran-phone-412-light.png: size 824x3694 -> 824x3908
+✗ learn-veteran-phone-landscape-dark.png: size 1688x3174 -> 1688x3470
+✗ learn-veteran-phone-landscape-light.png: size 1688x3174 -> 1688x3470
+✗ learn-veteran-tablet-dark.png: size 1640x3244 -> 1640x3538
+✗ learn-veteran-tablet-light.png: size 1640x3244 -> 1640x3538
+✗ quickstart-veteran-desktop-dark.png: 1436 of 11767680 pixels differ, in 608x58 at 1450,3940
+✗ quickstart-veteran-desktop-light.png: 1245 of 11767680 pixels differ, in 608x58 at 1450,3940
+✗ quickstart-veteran-phone-360-dark.png: 1436 of 1961280 pixels differ, in 314x62 at 370,2580
+✗ quickstart-veteran-phone-360-light.png: 1235 of 1961280 pixels differ, in 314x62 at 370,2580
+✗ quickstart-veteran-phone-390-dark.png: 1436 of 2123160 pixels differ, in 338x62 at 400,2578
+✗ quickstart-veteran-phone-390-light.png: 1235 of 2123160 pixels differ, in 338x62 at 400,2578
+✗ quickstart-veteran-phone-412-dark.png: 1436 of 2173712 pixels differ, in 356x62 at 422,2494
+✗ quickstart-veteran-phone-412-light.png: 1235 of 2173712 pixels differ, in 356x62 at 422,2494
+✗ quickstart-veteran-phone-landscape-dark.png: 1436 of 4918832 pixels differ, in 608x58 at 854,2768
+✗ quickstart-veteran-phone-landscape-light.png: 1245 of 4918832 pixels differ, in 608x58 at 854,2768
+✗ quickstart-veteran-tablet-dark.png: 1436 of 5008560 pixels differ, in 608x58 at 830,2908
+✗ quickstart-veteran-tablet-light.png: 1245 of 5008560 pixels differ, in 608x58 at 830,2908
+✗ today-new-desktop-dark.png: 12152 of 9434880 pixels differ, in 1851x3241 at 305,31
+✗ today-new-desktop-light.png: 12146 of 9434880 pixels differ, in 1851x3241 at 305,31
+✗ today-new-phone-360-dark.png: 8227 of 1368000 pixels differ, in 595x1871 at 113,25
+✗ today-new-phone-360-light.png: 8225 of 1368000 pixels differ, in 595x1871 at 113,25
+✗ today-new-phone-390-dark.png: 8515 of 1550640 pixels differ, in 655x1959 at 113,25
+✗ today-new-phone-390-light.png: 8513 of 1550640 pixels differ, in 655x1959 at 113,25
+✗ today-new-phone-412-dark.png: 8736 of 1755120 pixels differ, in 699x2101 at 113,25
+✗ today-new-phone-412-light.png: 8731 of 1755120 pixels differ, in 699x2101 at 113,25
+✗ today-new-phone-landscape-dark.png: 12151 of 2680544 pixels differ, in 1419x1555 at 141,29
+✗ today-new-phone-landscape-light.png: 12145 of 2680544 pixels differ, in 1419x1555 at 141,29
+✗ today-new-tablet-dark.png: 12152 of 4578880 pixels differ, in 1395x2759 at 141,29
+✗ today-new-tablet-light.png: 12146 of 4578880 pixels differ, in 1395x2759 at 141,29
+✗ today-veteran-desktop-dark.png: 13508 of 9999360 pixels differ, in 1851x3437 at 305,31
+✗ today-veteran-desktop-light.png: 13311 of 9999360 pixels differ, in 1851x3437 at 305,31
+✗ today-veteran-phone-360-dark.png: 9501 of 1620000 pixels differ, in 595x2221 at 113,25
+✗ today-veteran-phone-360-light.png: 9308 of 1620000 pixels differ, in 595x2221 at 113,25
+✗ today-veteran-phone-390-dark.png: 9789 of 1730040 pixels differ, in 655x2189 at 113,25
+✗ today-veteran-phone-390-light.png: 9596 of 1730040 pixels differ, in 655x2189 at 113,25
+✗ today-veteran-phone-412-dark.png: 10010 of 1827632 pixels differ, in 699x2189 at 113,25
+✗ today-veteran-phone-412-light.png: 9814 of 1827632 pixels differ, in 699x2189 at 113,25
+✗ today-veteran-phone-landscape-dark.png: 13507 of 3747360 pixels differ, in 1419x2187 at 141,29
+✗ today-veteran-phone-landscape-light.png: 13310 of 3747360 pixels differ, in 1419x2187 at 141,29
+✗ today-veteran-tablet-dark.png: 13508 of 4578880 pixels differ, in 1395x2759 at 141,29
+✗ today-veteran-tablet-light.png: 13311 of 4578880 pixels differ, in 1395x2759 at 141,29
+36 identical, 108 different; diff images in /home/user/w6a/shots/after-diff

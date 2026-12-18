@@ -1,0 +1,29 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs /home/user/w4b/shots/before-desk shots/after-desk
+
+✗ home-new-desktop-dark.png: 769101 of 5184000 pixels differ, in 2768x1142 at 56,472
+✗ home-new-desktop-light.png: 769303 of 5184000 pixels differ, in 2768x1142 at 56,472
+✗ home-new-phone-360-dark.png: 1322 of 1152000 pixels differ, in 90x31 at 232,412
+✗ home-new-phone-360-light.png: 1328 of 1152000 pixels differ, in 90x31 at 232,412
+✗ home-new-phone-390-dark.png: 1336 of 1316640 pixels differ, in 89x31 at 255,412
+✗ home-new-phone-390-light.png: 1328 of 1316640 pixels differ, in 89x31 at 255,412
+✗ home-new-phone-412-dark.png: 1322 of 1507920 pixels differ, in 90x31 at 271,412
+✗ home-new-phone-412-light.png: 1328 of 1507920 pixels differ, in 90x31 at 271,412
+✗ home-new-phone-landscape-dark.png: 1322 of 1316640 pixels differ, in 90x31 at 601,284
+✗ home-new-phone-landscape-light.png: 1328 of 1316640 pixels differ, in 90x31 at 601,284
+✗ home-new-tablet-dark.png: 1322 of 3870400 pixels differ, in 90x31 at 583,316
+✗ home-new-tablet-light.png: 1328 of 3870400 pixels differ, in 90x31 at 583,316
+✗ home-veteran-desktop-dark.png: 313440 of 5184000 pixels differ, in 2768x1240 at 56,472
+✗ home-veteran-desktop-light.png: 313653 of 5184000 pixels differ, in 2768x1240 at 56,472
+✗ home-veteran-phone-360-dark.png: 248816 of 1152000 pixels differ, in 656x1218 at 32,300
+✗ home-veteran-phone-360-light.png: 248807 of 1152000 pixels differ, in 656x1218 at 32,300
+✗ home-veteran-phone-390-dark.png: 327450 of 1316640 pixels differ, in 716x1306 at 32,300
+✗ home-veteran-phone-390-light.png: 327441 of 1316640 pixels differ, in 716x1306 at 32,300
+✗ home-veteran-phone-412-dark.png: 364255 of 1507920 pixels differ, in 760x1448 at 32,300
+✗ home-veteran-phone-412-light.png: 364306 of 1507920 pixels differ, in 760x1448 at 32,300
+✗ home-veteran-phone-landscape-dark.png: 20056 of 1316640 pixels differ, in 1435x444 at 203,284
+✗ home-veteran-phone-landscape-light.png: 20039 of 1316640 pixels differ, in 1435x444 at 203,284
+✗ home-veteran-tablet-dark.png: 167560 of 3870400 pixels differ, in 1393x1956 at 197,316
+✗ home-veteran-tablet-light.png: 167543 of 3870400 pixels differ, in 1393x1956 at 197,316
+0 identical, 24 different; diff images in /home/user/w6a/shots/after-desk-diff
