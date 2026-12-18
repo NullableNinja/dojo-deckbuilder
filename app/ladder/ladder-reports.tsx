@@ -20,11 +20,11 @@ import { ReferencesNote } from "./ladder-references";
 import { shortName } from "./ladder-fighters";
 import { seedFromText } from "./run-seeds";
 import { RunBadge } from "./ladder-floor-ui";
-import { filedMeritStamp } from "./ladder-merit-stamp";
+import { filedMeritStamp, reelStampChanged } from "./ladder-merit-stamp";
 
 /** An auto-battled bout, filed: its finished session (the result page reads the match from it), pay and what comes next.
  *  A grudge match (Ladder v2, off the clock) keeps its own short result: who won, the rounds and the HP left. */
-export type Report = { session: EngineSession; watched: boolean; won: boolean; hpAfter: number; rounds: number; rival: boolean; opponentId: string; payroll: Payroll | null; forge: ForgeMatchRecord; outcome: "advanced" | "spare" | "over" | "lost" };
+export type Report = { session: EngineSession; watched: boolean; won: boolean; hpAfter: number; rounds: number; rival: boolean; opponentId: string; payroll: Payroll | null; forge: ForgeMatchRecord; outcome: "advanced" | "spare" | "over" | "lost"; /** The reel's "+N Merit" stamp, if it showed one. */ promised?: number | null };
 
 /** A grudge match's result (Ladder v2): off the clock, so no payroll and no result page; its heading takes focus. */
 function GrudgeReport({ report, onContinue }: { report: Report; onContinue: () => void }) {
@@ -50,9 +50,10 @@ function BoutReport({ report, onContinue }: { report: Report; onContinue: () => 
   const story = useMemo(() => koStory(session.game), [session]);
   const next = outcome === "spare" ? "Change into the Spare Uniform" : outcome === "over" || outcome === "lost" ? "See the run report" : "Back to the run";
   const merit = filedMeritStamp(report.payroll);
+  const changed = reelStampChanged(report.promised, merit);
   return <MatchResult game={session.game} session={session} human={0} saved={saved} filed={{ resultId: matchIdFor(session.setup), payroll: report.payroll, forge: report.forge }}
     story={story} matchId={matchIdFor(session.setup)} banterMode="match" personnelId="" reportable reviewable={false} autoPlayed
-    arrivedFinished={report.watched} still={cardMotionDisabled()} verdict={<>{merit !== null && <p className="ladder-merit-stamp"><b>+{merit.toLocaleString("en-US")}</b> Merit<span className="sr-only"> filed for this bout</span></p>}<LeadOn label={next} onPress={onContinue} /></>}
+    arrivedFinished={report.watched} still={cardMotionDisabled()} verdict={<>{merit !== null && <p className="ladder-merit-stamp"><b>+{merit.toLocaleString("en-US")}</b> Merit<span className="sr-only"> filed for this bout</span></p>}{changed && <p className="ladder-merit-changed">{changed}</p>}<LeadOn label={next} onPress={onContinue} /></>}
     onRematch={onContinue} onExit={onContinue} />;
 }
 
