@@ -4,7 +4,7 @@
 // same for everyone that week. The coached auto-battle and its scoring are unchanged.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { raidBench, weeklySetup } from "../../app/today/quarterly-raid.ts";
+import { handoffFighters, raidBench, weeklySetup } from "../../app/today/quarterly-raid.ts";
 import { REVIEW, reviewFor, reviewSetup } from "../../app/today/quarterly-review.ts";
 import { coach, playStretch, reviewDamage, reviewDone, startReview } from "../../app/today/quarterly-coaching.ts";
 import { agendaEncounter } from "../../engine/bosses/v3/content.mjs";
@@ -71,4 +71,11 @@ test("a raid attempt keeps its team, so a resumed attempt replays the same bout 
     const resumed = weeklySetup(WEEK, LEAD, [LEAD], "second-printing", true, readReview(WEEK).active.team);
     assert.deepEqual(resumed.rosters, [team], "the saved team, not today's collection");
   } finally { resetSaveBackends(); }
+});
+
+test("Take over opens a raid on the mat as the raid it is: its mode, its team, its own lead (lead review of the V3 stack)", () => {
+  const raid = weeklySetup(WEEK, LEAD, OWNED, "second-printing", true);
+  assert.deepEqual(handoffFighters({ mode: raid.mode, fighters: raid.fighters, rosters: raid.rosters }), { mode: "dojo-drama", fighterId: LEAD, opponentId: LEAD, team: raid.rosters[0] });
+  const quick = weeklySetup(WEEK, LEAD, OWNED, "second-printing", false);
+  assert.deepEqual(handoffFighters({ mode: quick.mode, fighters: quick.fighters }), { mode: "quick-duel", fighterId: LEAD, opponentId: quick.opponentId });
 });

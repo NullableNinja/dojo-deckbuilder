@@ -151,13 +151,9 @@ const MODE_IDS: Record<string, string> = {
   "Tag Team: Swap-Fu": "tag-team",
   "Dojo Drama: Boss Blitz": "boss-blitz",
 };
-const MODE_LABELS: Record<string, string> = {
-  "standard-clash": "Classic",
-  "quick-duel": "Fast",
-  "tag-team": "Recommended",
-  "boss-blitz": "Solo / Co-op",
-};
-const MODE_ORDER = ["tag-team", "standard-clash", "quick-duel", "boss-blitz"];
+// Every mode list puts Quick Duel first, then Tag Team, Free-for-All and Boss Blitz (decision 173: one order and one
+// set of names everywhere, with no mode singled out as the recommended one).
+const MODE_ORDER = ["quick-duel", "tag-team", "standard-clash", "boss-blitz"];
 
 export const GAME_MODES = modeTable.slice(1).map((row) => {
   const [title, players, fighters, win] = row.map(String);
@@ -166,7 +162,6 @@ export const GAME_MODES = modeTable.slice(1).map((row) => {
   const detail = paragraphs(canonicalSection?.content)[0] ?? "";
   return {
     id,
-    label: MODE_LABELS[id] ?? "Mode",
     title,
     // The rulebook's table mixes "1v1", ranges ("2–6") and phrases ("Solo or 2-player co-op").
     players: players === "1v1" ? "Exactly 2 players" : players.includes("player") ? players : `${players} players`,
