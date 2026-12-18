@@ -50,7 +50,7 @@ The **Decision** column says what happens to each item:
 | MF-18 | `app/collection/cosmetics.css:41-42` `.wardrobe-preview` | A dead selector: no component renders it. | **Removed here.** | This lane |
 | MF-19 | `app/platform/local-toggle.ts:32`; `app/platform/save-manifest.ts:102`; `app/shell/reminder-setting.tsx:1` | Comments point to `app/today/use-app-reminders.ts`, which does not exist. The file is `app-reminders.ts`. | **Fixed here.** | This lane |
 | MF-20 | `app/story/story-arc.tsx:135` "N of these chapters are still being written" | No player sees this today: all 168 chapters name a board. | **Finish (lane).** The Story rebuild keeps or drops it. | Story |
-| MF-21 | `app/shell/routing.ts` `#case-files` | Falls through to Home instead of Boss Blitz's Cases tab (survey: Screens and names). | **Finish (lane).** | Shell / routing |
+| MF-21 | `app/shell/routing.ts` `#case-files` | Fell through to Home instead of Boss Blitz's Cases tab (survey: Screens and names). | **Done on main** (#79). | Shell / routing |
 | MF-22 | `app/today/daily-card.ts:7`; `app/home/home-card-of-the-day.tsx:20` | Card of the Day cycles through only 16 distinct cards, and Boss pieces slip into its pool (survey). The Daily Bout redesign replaces it. | **Finish (lane).** | Daily Bout |
 | MF-23 | `app/ladder/ladder-stop-panel.tsx:138` "Skip grudge" | The owner decided grudge matches stay unskippable, but the skip button is still there. | **Finish (lane).** | Ladder (Auto / economy lane) |
 
@@ -65,7 +65,7 @@ Items in areas other lanes are rebuilding (do not touch here):
 - **Economy and Job Board:** MF-04, MF-05.
 - **Daily Bout:** MF-10, MF-22.
 - **Ladder dice:** MF-11.
-- **Shell and routing:** MF-13, MF-14, MF-21.
+- **Shell and routing:** MF-13, MF-14 (MF-21 is done on main in #79).
 - **Ladder / Auto:** MF-23.
 - **Security, then its own lane:** MF-03.
 
