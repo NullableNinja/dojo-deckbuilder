@@ -455,7 +455,7 @@ One reward door: `careerStore.fileResult`. No Merit outside it, no new currency,
 Each step is one focused PR, after this design PR. All of it lives behind `bossRevision: 3` until step 5 flips it.
 
 1. **Engine:** `engine/bosses/v3/` (encounter validation, Composure, `strike.notice`, signature Arsenal, fairness),
-   the `bossV3Encounter` procedure, the boss-memo condition/action family (section 16.3), tests first.
+   the `bossV3Encounter` procedure, the boss-memo condition and procedure family (section 16.3), tests first.
 2. **Content:** the 24 signature Boss Attacks and 9 Profile text revisions as canonical JSON, nine encounters, the
    agenda pool, the four Cases; `content:check`, `game:generate`, coverage.
 3. **Auto + sim:** `answerMemo` habit, `scripts/measure/boss-v3-sim.mjs`, tuning to band, slow-tier checks.
@@ -760,7 +760,7 @@ are ordinary collectible cards: they work in every mode, and their boss lines si
 **DDB-DEF-BBZ-001 · Lane Discipline** · Defense · Cost 3 · Mid · Guard 3 · Rare · trophy: Captain Cone
 Effect: *On Block: draw 1 card. If the opponent is a Boss, crack 1 of its Composure.*
 ```json
-[{"id":"shared-ability-1","trigger":"onBlock","action":"conditional","target":"self","then":[{"action":"draw","target":"self","amount":1},{"action":"conditional","target":"self","conditions":[{"kind":"targetIsBoss","operator":"==","value":true}],"then":[{"action":"crackComposure","target":"opponent","amount":1}]}]}]
+[{"id":"shared-ability-1","trigger":"onBlock","action":"conditional","target":"self","then":[{"action":"draw","target":"self","amount":1},{"action":"conditional","target":"self","conditions":[{"kind":"targetIsBoss","operator":"==","value":true}],"then":[{"action":"conditional","target":"self","options":{"procedure":"crackBossComposure","automatic":true,"descriptiveOnly":true,"amount":1}}]}]}]
 ```
 Flavor: *Stay in your lane. Defend it like it owes you money.*
 Art: A fighter in a wide, rooted stance with forearms crossed at the chest, two painted lane lines running straight
@@ -790,7 +790,7 @@ stamp's face is a blank ring.
 Effect: *As you play this: draw 1 card. If the opponent has a deadline running, it gets 1 more turn (one of its
 delays).*
 ```json
-[{"id":"shared-ability-1","trigger":"onPlay","action":"conditional","target":"self","then":[{"action":"draw","target":"self","amount":1},{"action":"conditional","target":"self","conditions":[{"kind":"bossMemoShows","what":["deadline"],"operator":"==","value":true}],"then":[{"action":"postponeDeadline","target":"opponent","amount":1}]}]}]
+[{"id":"shared-ability-1","trigger":"onPlay","action":"conditional","target":"self","then":[{"action":"draw","target":"self","amount":1},{"action":"conditional","target":"self","conditions":[{"kind":"bossMemoShows","what":["deadline"],"operator":"==","value":true}],"then":[{"action":"conditional","target":"self","options":{"procedure":"postponeBossDeadline","automatic":true,"descriptiveOnly":true,"turns":1}}]}]}]
 ```
 Flavor: *Granted, pending the approval of the extension's extension.*
 Art: A fighter calmly holds up a single form at arm's length; behind it a wall clock's minute hand is visibly bent
@@ -838,7 +838,7 @@ plaque (blank).
 **DDB-ATK-BBZ-001 · Cross-Referenced Strike** · Attack · Cost 5 · High · Power 3 · Rare · trophy: The Archive
 Effect: *On Hit: if the target is a Boss, crack 1 of its Composure; otherwise draw 1 card. Once per turn.*
 ```json
-[{"id":"shared-ability-1","trigger":"onHit","limit":{"per":"turn","count":1,"scope":"playerAndCatalog"},"action":"conditional","target":"self","conditions":[{"kind":"targetIsBoss","operator":"==","value":true}],"then":[{"action":"crackComposure","target":"opponent","amount":1}],"else":[{"action":"draw","target":"self","amount":1}]}]
+[{"id":"shared-ability-1","trigger":"onHit","limit":{"per":"turn","count":1,"scope":"playerAndCatalog"},"action":"conditional","target":"self","conditions":[{"kind":"targetIsBoss","operator":"==","value":true}],"then":[{"action":"conditional","target":"self","options":{"procedure":"crackBossComposure","automatic":true,"descriptiveOnly":true,"amount":1}}],"else":[{"action":"draw","target":"self","amount":1}]}]
 ```
 Flavor: *See also: the answer.*
 Art: A high knife-hand strike that trails a ribbon of index tabs, each tab connected to the next by a thin ink line, as
@@ -874,18 +874,19 @@ big swing; motion lines show the swing frozen.
 
 ### 16.3 The boss-memo family (one generic resolver group)
 
-New vocabulary, registered once in `engine/effects/effect-program.mjs`, generic over any boss and any card. Each reads
-the opposing Boss seat's stored plan or standing verbs; against a non-boss opponent every condition is false and every
-action does nothing.
+Four Boss conditions and two Boss host procedures, registered once in `engine/bosses/boss-conditions.mjs` and
+`engine/bosses/boss-procedures.mjs` (the same places as every other Boss fact and procedure), generic over any boss and
+any card. Any card may print them. Each reads the opposing revision 3 Boss's stored plan, standing verbs or Composure;
+outside a revision 3 Boss fight every condition is false and both procedures do nothing.
 
 | Kind | Shape | Meaning |
 |---|---|---|
-| condition `targetIsBoss` | `{ kind, operator: "==", value }` | The opponent (or the struck target) is a Boss seat. |
-| condition `bossMemoShows` | `{ kind, what: ["strike" \| "windup" \| "guard" \| "deadline" \| "part"], zone?, operator, value }` | The opponent Boss's next plan, or a standing verb, includes one of `what` (in `zone`, if given). |
-| condition `targetFlustered` | `{ kind, operator, value }` | The opponent Boss is Flustered. |
+| condition `targetIsBoss` | `{ kind, operator: "==", value }` | The card's controller is facing the Boss (the actor is a player seat in a Boss fight). |
+| condition `bossMemoShows` | `{ kind, what: ["strike" \| "windup" \| "guard" \| "deadline" \| "part" \| "status"], zone?, operator, value }` | The Boss's memo (rest of its plan) or a standing verb shows one of `what` (in `zone`, if given). |
+| condition `targetFlustered` | `{ kind, operator, value }` | The Boss is Flustered. |
 | condition `strikeAimedAtPart` | `{ kind, operator, value }` | This strike is aimed at an armor part. |
-| action `crackComposure` | `{ action, target: "opponent", amount: 1..2 }` | Removes Composure pips exactly as an answer does (same recovery rule). |
-| action `postponeDeadline` | `{ action, target: "opponent", amount: 1 }` | Adds turns to the running deadline; uses one of its `times`. Nothing if none remain. |
+| procedure `crackBossComposure` | `{ procedure, automatic: true, descriptiveOnly: true, amount: 1..2 }` | Removes Composure pips the way an answer does (same recovery rule), but counts as no answer. |
+| procedure `postponeBossDeadline` | `{ procedure, automatic: true, descriptiveOnly: true, turns: 1 }` | Adds a turn to the running deadline, using one of its delays. Nothing if none remain. |
 
 ### 16.4 Boss Profile text, revision 3
 
