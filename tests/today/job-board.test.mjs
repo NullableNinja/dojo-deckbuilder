@@ -189,17 +189,24 @@ test("with feeFollowsAuto on, the fee follows the bout's control: a mostly-Auto 
   assert.equal(auto.meritOnly, auto.merit - auto.counted, "the rest is the player's as Merit only");
 });
 
-test("the live fee is the contract's: paid and counted in full however the bout was played (owner, Dec 17)", () => {
+test("the live fee is the contract's: paid in full however the bout was played, counted toward the level by how it was played", () => {
   const packs = read("content/packs.json");
   assert.equal(packs.earnRules.jobBoard.feeFollowsAuto, false);
+  assert.equal(packs.earnRules.jobBoard.feeCountsByPlay, true);
   const economy = loadEconomy({ packs, stamps: null });
   const state = economy.newCareer({ profileId: "jobs", createdAt: "2026-12-05T09:00:00Z", rngSeed: 3 });
   const fee = packs.earnRules.jobBoard.fees.hazardous;
-  for (const control of [null, { turns: 10, autoTurns: 9, unwatchedTurns: 9 }, { turns: 10, autoTurns: 10, unwatchedTurns: 10 }]) {
-    const payroll = economy.applyJobBoard(state, { day: "2026-12-05", contractId: "job-10", tier: "hazardous", ...(control ? { control } : {}) }).payroll;
-    assert.deepEqual([payroll.merit, payroll.counted, payroll.stubs], [fee.merit, fee.merit, fee["ticket-stub"]], JSON.stringify(control));
+  const weights = packs.earnRules.clearance;
+  const pay = (control) => economy.applyJobBoard(state, { day: "2026-12-05", contractId: "job-10", tier: "hazardous", ...(control ? { control } : {}) }).payroll;
+  for (const control of [null, { turns: 10, autoTurns: 10 }, { turns: 10, autoTurns: 10, watchedSpeeds: { 2: 10 } }, { turns: 10, autoTurns: 10, unwatchedTurns: 10 }]) {
+    const payroll = pay(control);
+    assert.deepEqual([payroll.merit, payroll.stubs], [fee.merit, fee["ticket-stub"]], `paid in full: ${JSON.stringify(control)}`);
     assert.ok(!payroll.lines.some((line) => line.id === "timesheet"), "never charged to the Timesheet");
   }
+  assert.equal(pay(null).counted, fee.merit, "by hand: all of it counts");
+  assert.equal(pay({ turns: 10, autoTurns: 10 }).counted, Math.round(fee.merit * weights.watchedBySpeed["1"]), "watched at 1x counts like hand play");
+  assert.equal(pay({ turns: 10, autoTurns: 10, watchedSpeeds: { 2: 10 } }).counted, Math.round(fee.merit * weights.watchedBySpeed["2"]), "watched at 2x: by the minute");
+  assert.equal(pay({ turns: 10, autoTurns: 10, unwatchedTurns: 10 }).counted, Math.round(fee.merit * weights.weights.unwatched), "skipped: at the unwatched weight");
 });
 
 test("a filled punch card pays once", () => {

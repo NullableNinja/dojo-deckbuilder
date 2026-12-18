@@ -128,18 +128,20 @@ test("time away is fully paid as Merit but counts little toward the level", () =
   assert.deepEqual(meritOnlyReasons(withBonus.lines), [`the Paid Time Off bonus (${Math.round(rules.weights["paid-time-off"] * 100)}%)`]);
 });
 
-test("the measured table: 45 minutes a day reaches Level 30 in about 92 hours with time away, slower without, much slower all on Auto", () => {
+test("the measured table: 45 minutes a day reaches Level 30 in about 88 hours with time away, slower without, much slower all on Auto", () => {
   const at30 = (options) => typicalHoursToLevels(economy, options)[29].hours;
   const withAway = at30({ away: FIT_AWAY });
   const without = at30({});
   const allAuto = at30({ auto: "handoff", horizon: 400 });
   // About 100 hours before the owner's Dec 17 "STOP PENALIZING AUTO": watching Auto now counts by the minute, so the
-  // typical player (a quarter of turns watched at 2x) climbs a little faster. Refitting the curve is the owner's call.
-  assert.ok(withAway >= 88 && withAway <= 96, `with time away: ${withAway.toFixed(1)} h`);
+  // typical player (a quarter of turns watched at 2x) climbs a little faster, and the Job Board's fees in steps of 50
+  // (owner, Dec 17) faster again. Refitting the curve is the owner's call.
+  assert.ok(withAway >= 84 && withAway <= 92, `with time away: ${withAway.toFixed(1)} h`);
   assert.ok(without > withAway && without <= 115, `without time away: ${without.toFixed(1)} h`);
   // Hand play stays well ahead (owner, Dec 17: "Hand play should still earn more than Auto, but Auto should feel good"):
-  // handing every bout to Auto took about 267 h before the Timesheet's rooms, and about 166 h now.
-  assert.ok(allAuto > withAway * 1.5 && allAuto <= 185, `all on Auto, never away: ${allAuto?.toFixed(1)} h`);
+  // handing every bout to Auto took about 267 h before the Timesheet's rooms, and about 224 h now that the simulator files
+  // each contract fee with its bout's control, as the game does (scripts/measure/progression-measure.mjs).
+  assert.ok(allAuto > withAway * 1.5 && allAuto <= 235, `all on Auto, never away: ${allAuto?.toFixed(1)} h`);
 });
 
 function memoryStorage() {

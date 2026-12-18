@@ -113,12 +113,19 @@ test("keeping a drafted card files it through claimCard and saves the choice: on
   assert.equal(keepDraftedCard(contract, card, () => ({ error: "owned" })), "owned", "a refused claim saves nothing");
   assert.equal(readTempContracts().contract.kept, undefined);
   assert.equal(keepDraftedCard(contract, card, claim), null);
-  assert.deepEqual(claimed, [card]);
+  assert.deepEqual(claimed, [`SP:${card}`], "filed under its collection key, the printing the temp deck was drafted in");
   const saved = readTempContracts().contract;
   assert.equal(saved.kept, card);
   assert.equal(keepDraftedCard(saved, contract.draft.picks[2], claim), "not-allowed", "one card a contract");
   let oneHire = draftedContract();
   oneHire = [true, false, false].reduce((next, won, at) => fileTempBout(next, { at, won, opponentId: "x" }), oneHire);
   assert.equal(keepDraftedCard(oneHire, oneHire.draft.picks[0], claim), "not-allowed", "one hire keeps nothing");
-  assert.deepEqual(claimed, [card]);
+  assert.deepEqual(claimed, [`SP:${card}`]);
+});
+
+test("every card a contract can draft is a collectible card under its collection key", async () => {
+  const { economy } = await import("../../app/career/career.ts");
+  const { keptCardKey } = await import("../../app/ladder/hiring/temp-contract-store.ts");
+  const contract = draftedContract();
+  for (const id of contract.draft.picks) assert.ok(economy.isCollectible(keptCardKey(id)), `${id} can join a collection`);
 });

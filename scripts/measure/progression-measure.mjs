@@ -104,10 +104,12 @@ export function simulate(economy, { hours = 120, seed = 7, session = { ...SESSIO
   // Turns on Auto play at its speed; a match handed off at once finishes in the background (half a minute of taps), and
   // the turns Auto finished there are unwatched: their Merit is charged to the Timesheet, as the game does.
   const autoMinutes = (base) => (auto === "handoff" ? 0.5 : base * (1 - (autoTurns / turns) * (1 - 1 / session.autoSpeed)));
+  // Who played each bout, as the game files it with the match and with its contract fee (app/result/match-kind-filers.ts).
+  const boutControl = auto === "handoff" ? { turns, autoTurns: turns - 1, unwatchedTurns: turns - 1 } : control;
   const match = (day, extra = {}) => {
     serial += 1;
     const won = rng.next() < session.winRate;
-    const receipt = { matchId: `sim-${serial}`, mode: "quick-duel", table: "vs-bots", result: won ? "win" : "loss", rounds: 7, difficulty: "certified", promotions: session.promotions, opponents: 1, day, at: null, ...(control || auto === "handoff" ? { control: auto === "handoff" ? { turns, autoTurns: turns - 1, unwatchedTurns: turns - 1 } : control } : {}), ...extra };
+    const receipt = { matchId: `sim-${serial}`, mode: "quick-duel", table: "vs-bots", result: won ? "win" : "loss", rounds: 7, difficulty: "certified", promotions: session.promotions, opponents: 1, day, at: null, ...(boutControl ? { control: boutControl } : {}), ...extra };
     state = economy.applyMatchResult(state, receipt).state;
     return won;
   };
@@ -152,7 +154,7 @@ export function simulate(economy, { hours = 120, seed = 7, session = { ...SESSIO
     if (!only && open(state, "job-board")) {
       for (let index = 0; index < session.contractsPerDay; index += 1) {
         const won = match(today, { event: "contract" });
-        if (won) state = economy.applyJobBoard(state, { day: today, contractId: `c${index}`, tier: session.contractTiers[index % session.contractTiers.length] }).state;
+        if (won) state = economy.applyJobBoard(state, { day: today, contractId: `c${index}`, tier: session.contractTiers[index % session.contractTiers.length], ...(boutControl ? { control: boutControl } : {}) }).state;
         spend(autoMinutes(session.matchMinutes));
       }
     }

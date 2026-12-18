@@ -14,7 +14,7 @@ import { activityIsSaved } from "../../today/event-handoff";
 import {
   boutDifficulty, boutEvent, closeContract, contractFighters, contractOver, contractStatus, fightBout, fileFinishedBout, hirePay, hiresOf,
   opponentAt, readTempContracts, signContract, signedOn, signsAtFullPay, slipsOf, takePick, TEMP_CONTRACT_KEY, TEMP_PAY, tempData,
-  canKeepCard, keepDraftedCard, TEMP_KEEP, walkOut, type TempContract, type TempContractSave,
+  canKeepCard, keepDraftedCard, keptCardKey, TEMP_KEEP, walkOut, type TempContract, type TempContractSave,
 } from "./temp-contract-store";
 import { careerStore, economy } from "../../career/career";
 import { radioArrowKeys } from "../../ui/radio-keys";
@@ -222,7 +222,7 @@ function KeepOne({ contract, onKept }: { contract: TempContract; onKept: () => v
   const state = careerStore.get().state;
   const owned = state ? economy.ownedCards(state) : new Set<string>();
   const cards = [...new Set(contract.draft.picks)];
-  const keepable = (id: string) => !owned.has(id) && economy.isCollectible(id);
+  const keepable = (id: string) => !owned.has(keptCardKey(id)) && economy.isCollectible(keptCardKey(id));
   const [choice, setChoice] = useState<string | null>(null);
   const [issue, setIssue] = useState("");
   const name = (id: string) => byId.get(id)?.name ?? id;

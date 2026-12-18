@@ -377,6 +377,7 @@
           "additionalProperties": false,
           "properties": {
             "summary": { "type": "string" },
+            "feeCountsByPlay": { "type": "boolean", "description": "With feeFollowsAuto off: the fee, paid in full, counts toward the level by its bout's Clearance weights (by the minute) rather than in full." },
             "feeFollowsAuto": { "type": "boolean", "description": "True: the fee is a line of the bout's own pay, cut by its Auto share and counted by its Clearance weights. False: paid and counted in full." },
             "fees": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": false, "properties": { "merit": { "type": "integer", "minimum": 0 }, "booster-ticket": { "type": "integer", "minimum": 0 }, "ticket-stub": { "type": "integer", "minimum": 0 } } } },
             "punchCard": { "type": "object", "additionalProperties": false, "properties": { "label": { "type": "string" }, "merit": { "type": "integer", "minimum": 0 }, "booster-ticket": { "type": "integer", "minimum": 0 }, "ticket-stub": { "type": "integer", "minimum": 0 } } }

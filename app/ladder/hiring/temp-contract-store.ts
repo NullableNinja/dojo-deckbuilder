@@ -13,6 +13,7 @@ import { newRunSeed } from "../run-seeds.ts";
 import { withEdition } from "../../play/editions.ts";
 import { EDITION_POLICY, editionFor } from "../../play/edition-policy.ts";
 import { readTempContracts, writeTempContracts } from "./temp-contract-save.ts";
+import { collectionKey } from "../../collection/pack-reading.ts";
 import {
   abandonTempContract, canKeepCard, contractStatus, draftPick, fileTempBout, hireMerit, hireReceiptId, keepCard, keepRule, newTempContract,
   signedOn, signsAtFullPay, HIRING_ROUND_RULE, TEMP_CONTRACT_EVENT_KIND, tempBoutSetup, tempPayRule, withContract, withSigned,
@@ -54,6 +55,9 @@ export const takePick = (contract: TempContract, catalogId: string) => saveContr
 /** The keep rule: content/packs.json earnRules.ideas "hiring-round" keepCardAfterWins (owner, Dec 17). */
 export const TEMP_KEEP = keepRule(packsJson.earnRules);
 
+/** A drafted card's collection key: temp decks are drafted from the Second Printing ("SP:" + catalog ID). */
+export const keptCardKey = (catalogId: string) => collectionKey(catalogId, "second-printing");
+
 /**
  * Keep one drafted card from a finished contract with enough hires: the card is filed into the collection through the
  * outside-a-booster door (careerStore.claimCard, the Card of the Day's), then the choice is saved on the contract, so a
@@ -61,7 +65,7 @@ export const TEMP_KEEP = keepRule(packsJson.earnRules);
  */
 export function keepDraftedCard(contract: TempContract, catalogId: string, claim: (catalogId: string) => { error: string | null } = (id) => careerStore.claimCard(id), store: Store = saveStorage): string | null {
   if (!canKeepCard(contract, TEMP_KEEP) || keepCard(contract, catalogId) === contract) return "not-allowed";
-  const claimed = claim(catalogId);
+  const claimed = claim(keptCardKey(catalogId));
   if (claimed.error) return claimed.error;
   saveContract(keepCard(contract, catalogId), store);
   return null;

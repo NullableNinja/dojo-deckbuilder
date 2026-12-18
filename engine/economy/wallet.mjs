@@ -230,13 +230,18 @@ export function grantRewards(e, state, { receiptId, mode, rewards, at = null }) 
  * Job Board (earnRules.jobBoard): a won contract's fee, once per day as `contract:<day>:<contractId>`. With
  * `jobBoard.feeFollowsAuto` it is a line of the bout's pay: its `control` sets Auto share, tickets and Clearance count
  * (decision 268). Off (owner, Dec 17: "STOP PENALIZING AUTO"), the fee is the contract's, paid and counted in full
- * however the bout was played: three contracts a day bound it, so Auto cannot farm it. `dispatched`: an old save's crew.
+ * however the bout was played: three contracts a day bound it, so Auto cannot farm it; with `feeCountsByPlay` it counts
+ * toward the level by how the bout was played. `dispatched`: an old save's crew.
  */
 export function applyJobBoard(e, state, { day, contractId, tier, control = null, dispatched = false, at = null }) {
   const { autoPlayShare, controlShares, countLines, earn, grantOnce, noGrant } = e;
   const fee = earn.jobBoard?.fees?.[tier];
   if (!fee) return noGrant(state, "no-fee");
-  const autoShare = autoPlayShare(earn.jobBoard.feeFollowsAuto ? control : null), shares = controlShares(autoShare), cut = (count) => (autoShare.ticketsPaid ? count ?? 0 : 0);
+  // feeCountsByPlay: a fee paid in full still counts toward the level by how its bout was played (the Clearance weights,
+  // by the minute), so watching contracts on Auto at 2x never out-levels playing them (tests/career/clearance.test.mjs).
+  const autoShare = autoPlayShare(earn.jobBoard.feeFollowsAuto ? control : null);
+  const shares = controlShares(earn.jobBoard.feeFollowsAuto || !earn.jobBoard.feeCountsByPlay ? autoShare : autoPlayShare(control));
+  const cut = (count) => (autoShare.ticketsPaid ? count ?? 0 : 0);
   const line = grantLine("contract-fee", { merit: wholeMerit((fee.merit ?? 0) * autoShare.rate), [TICKET]: cut(fee[TICKET]), [STUB]: cut(fee[STUB]) }, { tier, ...(dispatched ? { dispatched } : {}) });
   countLines([line], [line.merit], unwatchedParts([line], shares), shares, "unwatched");
   return grantOnce(state, { receiptId: `contract:${day}:${contractId}`, mode: "job-board", line, at });
