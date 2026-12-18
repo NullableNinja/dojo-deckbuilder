@@ -2,8 +2,8 @@
 // every bout, lock the picks by playing the Quarterfinals, and watch each round's engine bouts in the shared bout reel.
 // The Final is printed as a K.O. poster. The floor's pool ranks the device's picks against seeded staff picks.
 // Loaded on demand (React.lazy), with the engine module behind it loaded only when a round is played or watched.
-// The perfect-bracket prize is filed through the reward door for idea pay (careerStore.fileIdeaPay, rule "office-pool",
-// receipt office-pool:<week>) when the Final settles a perfect bracket. The rule is off until the owner switches it on.
+// The week's prize is filed through the reward door for idea pay (careerStore.fileIdeaPay, receipt office-pool:<week>)
+// when the Final settles: rule "office-pool" for a perfect bracket, "office-pool-one-wrong" for one wrong pick.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FIGHTER_CARDS, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-index.ts";
 import type { ArtCard } from "../cards/card-art";
@@ -46,6 +46,7 @@ export default function OfficePoolSheet({ week, roster, table }: { week: number;
   const done = played === ROUND_NAMES.length;
   const prize = done ? careerStore.get().state?.receipts.find((receipt) => receipt.matchId === poolReceiptId(pool)) : undefined;
   const prizeOn = Boolean(ideaRule(economy.packs.earnRules, "office-pool"));
+  const nearMissMerit = (ideaRule(economy.packs.earnRules, "office-pool-one-wrong") as { grants?: { merit?: number } } | null)?.grants?.merit ?? 0;
   const complete = bracketComplete(entry.picks);
   const nextPick = entry.picks.findIndex((picks) => picks.some((pick) => !pick));
   const selected = entry.view ?? (locked ? Math.min(played, ROUND_NAMES.length - 1) : nextPick);
@@ -120,7 +121,7 @@ export default function OfficePoolSheet({ week, roster, table }: { week: number;
     {locked && <FloorPool board={standings(pool, entry.picks, entry.results)} score={poolScore(entry.picks, entry.results)} perfect={done && isPerfect(entry.picks, entry.results)} />}
     {done && <div className="office-pool-final">
       <span ref={champion} tabIndex={-1} className="office-pool-stamp">Champion: {shortName(entry.results[2][0])}</span>
-      {prize ? <RewardAmounts merit={prize.merit} counted={prize.counted} tickets={prize.tickets} stubs={prize.stubs} /> : <p className="office-pool-note">{prizeOn ? `The prize goes to a perfect ${MAX_POINTS}-point bracket.` : "The Office Pool awards bracket points this week."}</p>}
+      {prize ? <RewardAmounts merit={prize.merit} counted={prize.counted} tickets={prize.tickets} stubs={prize.stubs} /> : <p className="office-pool-note">{prizeOn ? `The prize goes to a perfect ${MAX_POINTS}-point bracket${nearMissMerit ? `; one wrong pick still pays ${nearMissMerit} Merit` : ""}.` : "The Office Pool awards bracket points this week."}</p>}
       {final && <FinalPoster bout={final} />}
     </div>}
     {reels.showing && <PoolReel key={reels.key} bout={reels.showing} more={reels.left > 1} onNext={reels.next} onLeave={reels.leave} />}

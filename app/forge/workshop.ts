@@ -26,14 +26,16 @@ export type PerkEffect = { kind: string; amount?: number; [key: string]: unknown
 export type SealId = "bronze" | "silver" | "gold";
 /** One pick of a level that offers a choice (a Specialty): its `stat` ties it to the matching pick a later level doubles. */
 export type TrackChoice = { id: string; label: string; stat: string; line: string; effect: PerkEffect };
-export type TrackLevel = { level: number; id: string; label: string; price: number; line: string; needs?: SealId; effect?: PerkEffect; choices?: TrackChoice[]; upgrades?: string; cosmetic?: { slot: string; id: string } };
+export type TrackLevel = { level: number; rank: string; id: string; label: string; price: number; line: string; needs?: SealId; effect?: PerkEffect; choices?: TrackChoice[]; upgrades?: string; cosmetic?: { slot: string; id: string } };
+/** A promotion rank: two track levels under one office title (docs/design/fighter-ranks-study.md). */
+export type TrackRank = { id: string; title: string; line: string };
 type RefinementOption = { id: string; subtype: string; stat: string; amount: number; line: string };
 /** A seeded probe result: win-rate points gained, its 95% margin, and the seeds it was measured on. */
 type Measurement = { seeds: number; change: number; margin: number };
 type UpgradeRules = {
   material: { id: string; name: string; plural: string; summary: string };
   sizeLimit: { winRatePoints: number; probe: string };
-  fighterTrack: { name: string; summary: string; levels: TrackLevel[] };
+  fighterTrack: { name: string; summary: string; unranked: { title: string; line: string }; ranks: TrackRank[]; levels: TrackLevel[] };
   cardRefinement: { name: string; price: number; perCard: number; maxPerMatch: number; printing: string; eligible: { decks: string; subtypes: string[] }; options: RefinementOption[]; openingRow: boolean };
   sources: { kind: string; note: string }[];
   measured: {
@@ -181,6 +183,30 @@ export function trackPerks(level: number, stat: string | null): PerkEffect[] {
     return effect ? [effect] : [];
   });
 }
+
+// ---------- Ranks: the track's levels two by two under office titles ----------
+
+/** The ranks in order, each with its levels (read from `level.rank`) and the level that completes it. */
+export function trackRanks() {
+  return UPGRADE_RULES.fighterTrack.ranks.map((rank) => {
+    const levels = trackLevels().filter((level) => level.rank === rank.id);
+    return { ...rank, levels, top: Math.max(...levels.map((level) => level.level)), seal: levels.find((level) => level.needs)?.needs ?? null };
+  });
+}
+export type RankInfo = ReturnType<typeof trackRanks>[number];
+/** The title before any rank: New Hire. */
+const UNRANKED = { id: "unranked", title: UPGRADE_RULES.fighterTrack.unranked.title, line: UPGRADE_RULES.fighterTrack.unranked.line };
+
+/** The rank a fighter at track `level` holds: the last rank whose levels are all filed, else New Hire. */
+export function rankAt(level: number): { id: string; title: string; line: string } {
+  return [...trackRanks()].reverse().find((rank) => rank.top <= level) ?? UNRANKED;
+}
+/** The rank a fighter at track `level` works toward, or null at the top. */
+export const nextRankAt = (level: number) => trackRanks().find((rank) => rank.top > level) ?? null;
+/** Whether filing track level `level` completes a rank (the rank-up moment). */
+export const completesRank = (level: number) => trackRanks().some((rank) => rank.top === level);
+/** A fighter's rank, from their filed levels. */
+export const rankOf = (workshop: Workshop, fighterId: string) => rankAt(trackLevel(workshop, fighterId));
 
 /** The cosmetics a fighter at `level` has earned (uniforms, files), latest last. */
 export const trackCosmetics = (level: number) => trackLevels().filter((entry) => entry.level <= level && entry.cosmetic).map((entry) => ({ level: entry.level, label: entry.label, ...entry.cosmetic! }));

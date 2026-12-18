@@ -15,9 +15,9 @@
     "file": "board.json"
   },
   "objective": {
-    "kind": "collect",
-    "count": 3,
-    "label": "Collect three signed statements for the petition",
+    "kind": "underRolls",
+    "count": 15,
+    "label": "Reach the Licensing Board before the postal queue closes",
     "reward": [
       {
         "kind": "hp",

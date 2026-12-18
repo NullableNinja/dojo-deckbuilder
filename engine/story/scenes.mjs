@@ -16,6 +16,7 @@ export function sceneTree(env, state, sceneId) {
   const tree = [];
   const visit = (id) => {
     const resolved = resolveScene(chapter, id, met);
+    // A `goto` may lead back to an earlier scene (§2.4 allows a cycle with a choice in it), so each plays once.
     if (!resolved || seen.has(resolved.id)) return;
     seen.add(resolved.id);
     tree.push(resolved);
@@ -35,11 +36,15 @@ export function sceneChoices(env, state, sceneId) {
 export function finishScene(env, state, sceneId, picks, log) {
   const tree = sceneTree(env, state, sceneId);
   const byId = new Map(tree.map((entry) => [entry.id, entry.scene]));
+  // Story stops are counted by the stop's own scene id (board.mjs, run-state.mjs), not the variant that played,
+  // so both ids are marked seen.
   const played = new Set([sceneId, tree[0]?.id].filter(Boolean));
   for (const pick of picks ?? []) {
     const beat = byId.get(pick.scene)?.beats?.find((entry) => entry.id === pick.beat && entry.kind === "choice");
     const option = beat?.options?.[pick.option];
     if (!option) throw new Error(`No choice ${pick.scene}/${pick.beat}#${pick.option} in this scene`);
+    // The engine, not the app, decides what was shown: a pick of a choice its `when` hides now is refused, so a replay
+    // cannot apply effects the player was never offered.
     if (!conditionMet(beat.when, runFacts(env, state))) throw new Error(`Choice ${pick.scene}/${pick.beat} is not shown now`);
     log.push({ kind: "storyChoice", scene: pick.scene, beat: pick.beat, option: pick.option });
     applyEffects(env, state, option.effects ?? [], log);

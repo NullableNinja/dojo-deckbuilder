@@ -1,0 +1,14 @@
+# Ladder W2-12 lane: decisions
+
+Rows to fold into docs/owner-decisions.md at the end of the push (branch ladder/w2-12-run-view, design study W2-12).
+
+| Decision | Reason | Who | Status |
+|---|---|---|---|
+| Ladder W2-12: the record strip sits above the run choices | On a phone before a run, "best floor · runs passed · Timesheet" is one line right under the hero, where it is read before choosing, instead of a closed fold at the page's foot. Wider screens keep the hero's Timesheet panel. | Claude (ladder/w2-12-run-view) | Done |
+| Ladder W2-12: both portraits get a caption | The opponent's portrait shows its HP and difficulty, as the study asks; yours shows your HP and "You", so the two sides read alike. A still-hurt opponent and an elite's Locker Keys keep a line of their own under the card. | Claude (ladder/w2-12-run-view) | Done |
+| Ladder W2-12: the coach note is the stop line plus flavor (decided, lead) | The stop line and the stop's flavor ("Floor 1 · Stop 4 of 7 · Bout / The internal post is late again…") lead the bout card on a phone, above the VS; wider screens already show them above it. The flavor keeps to two lines on a phone, with a 44px More/Less button when it runs longer. handFloorNote stays in its fold for W1-11's copy rewrite. | Lead (PR for W2-12) | Done |
+| Ladder W2-12: the "+N Merit" stamp is on the filed report, not the reel (decided, lead) | Both reels file their bout when they close, so the reel's finished frame has no filed amount yet, and the economy lane's #106/#126 is changing that path. The stamp sits on the auto-battled bout's report and reads the payroll that was filed (filedMeritStamp). No stamp when nothing was paid. | Lead (PR for W2-12) | Done |
+| Ladder W2-12 follow-up: the stamp on the reel's finished frame | After #126 merges: file the bout when the reel reaches its finish (Take over is already gone by then; the amount does not change), with an optional onFinished on BoutReelDialog for both reels, and show the filed "+N Merit" on the finish frame. | Lead (follow-up) | Open |
+| Ladder W2-12: the map key is a corner chip | The key is a 44px "(i) Key" chip in the path's top corner at every width (a frame holds the path and the chip), opening a paper card over the path; Escape closes it and returns focus to the chip. | Claude (ladder/w2-12-run-view) | Done |
+| Ladder W2-12: the floor strip is seven segments | The phone status strip's 13 thin cells (seven floors and six half floors) become seven full-width segments. A half floor counts as the floor above it, so that floor's segment is lit with the half floor's number ("1½") and a dashed edge. | Claude (ladder/w2-12-run-view) | Done |
+| Ladder W2-12: no pay chips yet | The pay chips under each bout button wait for the economy lane's #126 numbers. | Lead | Waiting on #126 |

@@ -22,7 +22,17 @@
   .pack-counter-bar i:last-child { border-radius: 2px 999px 999px 2px; }
   .pack-counter-next { margin: 0; color: rgba(255, 250, 240, .78); font: 700 12px/1.3 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; }
   .pack-counter-next b { color: #fffaf0; }
-  .pack-counter-wallet { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .pack-counter-wallet { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+  /* Wallet chips (W2-20): what you can spend, as two paper tokens on the stage. */
+  .pack-counter-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 2px 12px; border: 1.5px solid rgba(255, 250, 240, .55); border-radius: 999px; color: #fffaf0; background: rgba(255, 250, 240, .08); letter-spacing: .06em; }
+  .pack-counter-chip b { color: var(--pf-brass-on-ink); font-size: 15px; }
+  .pack-counter-chip.is-cash { border-color: var(--pf-brass-on-ink); }
+  /* ‹ 2 / 9 ›: phones only; wider screens choose from the row of bags under the counter. */
+  .pack-counter-step { display: none; }
+  .pack-counter-step button { display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; border: 1.5px solid rgba(255, 250, 240, .6); border-radius: 50%; color: #fffaf0; background: transparent; font-size: 24px; line-height: 1; cursor: pointer; }
+  .pack-counter-step button:disabled { opacity: .35; cursor: default; }
+  .pack-counter-step button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .pack-counter-step-count { min-width: 64px; color: #fffaf0; font: 700 15px/1 var(--pf-mono); text-align: center; }
   .pack-counter-next-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .pack-counter-next-actions .button, .pack-counter-missing a { min-height: 44px; }
   .pack-counter-missing { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
@@ -88,14 +98,27 @@
 }
 
 @layer responsive {
+  /* Phones (W2-20): the counter as a game screen. One column: the series, then the bag big and centred (a swipe on it
+     changes series), ‹ 2 / 9 ›, and the one button. */
+  @media (max-width: 700px) {
+    .pack-counter-hero { container-type: inline-size; grid-template-columns: minmax(0, 1fr); justify-items: stretch; padding: 18px 14px; gap: 12px; }
+    .pack-counter-bag { justify-self: center; padding: 6px 0 2px; touch-action: pan-y; transform: rotate(3deg); }
+    /* 70% of the screen, but never wider than the counter itself (a 360px phone's counter is narrower than 70vw + tilt). */
+    .pack-counter-bag .paper-bag { --bag-w: min(70vw, 260px, 78cqi); }
+    .pack-counter-step { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  }
+  /* Phones, upright or on their side: the one action rides pinned above the tab bar while the counter is on screen
+     (the shell's one pinned bottom, W1-07), so a 390×844 phone opens a pack without scrolling. */
+  @media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
+    .pack-counter-hero { overflow: clip; }
+    .pack-counter-open { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 3; }
+  }
   @media (max-width: 600px) {
-    .pack-counter-hero { grid-template-columns: minmax(0, 1fr) 118px; padding: 18px 14px; gap: 10px; }
-    .pack-counter-bag .paper-bag { --bag-w: 118px; }
     .series-binder { padding: 12px; }
     .series-binder-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  @media (max-width: 374px) {
-    .pack-counter-hero { grid-template-columns: minmax(0, 1fr) 96px; }
-    .pack-counter-bag .paper-bag { --bag-w: 96px; }
+  @media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="reduced"]) .pack-counter-bag .paper-bag { animation: pack-counter-bag-in .22s ease-out; }
   }
+  @keyframes pack-counter-bag-in { from { opacity: .4; transform: translateY(8px) scale(.96); } }
 }
