@@ -12,7 +12,8 @@ type ResultAction =
   | { id: "setup"; label: string }
   | { id: "return"; label: string; hash: string }
   | { id: "fundamentals"; label: string }
-  | { id: "cards"; label: string };
+  | { id: "cards"; label: string }
+  | { id: "first-pack"; label: string };
 /** What the receipt shows: the payroll, Orientation's filed certificate, a friendly's note, or nothing. */
 type ReceiptKind = "pay" | "orientation" | "friendly" | "none";
 
@@ -33,6 +34,8 @@ type ResultInput = {
   sensei?: boolean;
   /** The bout can be watched back (the bout reel or the Instant Replay). */
   replay?: boolean;
+  /** A new career's first pack is on offer (packs.json boosterRules.firstPack): Orientation Day leads to it. */
+  firstPack?: boolean;
   round: number;
   opponent: string;
   /** A short id for the case number ("0413"). */
@@ -92,7 +95,8 @@ export function resultView(input: ResultInput): ResultView {
 
   let primary: ResultAction;
   let secondary: ResultAction | null;
-  if (orientation) { primary = { id: "fundamentals", label: "The Fundamentals" }; secondary = { id: "cards", label: "Browse the cards" }; }
+  if (orientation && input.firstPack) { primary = { id: "first-pack", label: "Open your pack" }; secondary = { id: "fundamentals", label: "The Fundamentals" }; }
+  else if (orientation) { primary = { id: "fundamentals", label: "The Fundamentals" }; secondary = { id: "cards", label: "Browse the cards" }; }
   else if (input.returnTo) { primary = { id: "return", label: input.returnTo.label, hash: input.returnTo.hash }; secondary = null; }
   else if (ladder) { primary = { id: "return", label: "Back to the run", hash: "#fieldtest" }; secondary = null; }
   else { primary = { id: "rematch", label: "Rematch" }; secondary = { id: "setup", label: "Back to setup" }; }
