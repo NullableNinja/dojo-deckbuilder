@@ -188,8 +188,8 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
   const houseNames = QUICK_DUEL_HOUSE_RULES.filter((rule) => activeHouseRuleIds.includes(rule.id)).map((rule) => rule.name);
   const resetSettings = () => setSettings({ ...DEFAULT_SETTINGS, guided: settings.guided, motion: settings.motion });
   const formatBrief = clashMode ? <>A free-for-all for {opponents + 1} fighters: you and {opponents} computer opponents, each with one Character and the same starter deck. Attack anyone; they will attack you and each other. Win by being the last fighter standing or by certifying Black Belt.</> : bossMode ? <>Your three-fighter team climbs a Boss ladder. Bosses reveal Arsenal cards until they attack your active fighter. Techniques resolve immediately and Defenses become Boss Guard. Lose all three fighters and the ladder ends.{clearedBosses ? ` Bosses are drawn from the ${clearedBosses.size} Boss Profiles cleared in My Collection.` : ""}</> : tagMode ? <>Three fighters each, one on the mat at a time. Tag once during Initiate before equipping; Equipment and injuries stay with each fighter. A knockout sends in your next fighter; lose all three and the file closes. Reach Black Belt to win outright.</> : <>One fighter. One tactical opponent. A complete {starterDeckSize}-card curriculum, persistent Market, Locations, Reversals, Combos, and Belt progression.</>;
-  const launchLabel = clashMode ? "Open the Free-for-All mat" : tagMode ? (team.length === 3 ? (bossMode ? "Enter the Boss room" : "Open the Tag Team mat") : `Pick ${3 - team.length} more fighter${3 - team.length === 1 ? "" : "s"}`) : "Open the Quick Duel mat";
-  const startLabel = clashMode ? "Enter Free-for-All" : bossMode ? "Enter Boss room" : tagMode ? "Start tag match" : "Start duel";
+  // One name for the one action, on the phone ticket, the rules step and the ready bar (design study W1-08).
+  const startLabel = tagMode && team.length !== 3 ? `Pick ${3 - team.length} more fighter${3 - team.length === 1 ? "" : "s"}` : clashMode ? "Enter Free-for-All" : bossMode ? "Enter Boss room" : tagMode ? "Start tag match" : "Start duel";
   const launch = () => clashMode ? begin({ mode: "standard-clash", fighterId: selectedId, opponents }) : tagMode ? begin({ mode: bossMode ? "boss-blitz" : "tag-team", team }) : begin();
   const formats: FormatCard[] = CANONICAL_GAME_MODES.map((entry) => ({ id: entry.id, number: GAME_MODE_META[entry.id as GameModeId]?.number ?? "", title: entry.title, players: entry.players, fighters: entry.fighters, hook: GAME_MODE_META[entry.id as GameModeId]?.hook ?? "", tone: GAME_MODE_META[entry.id as GameModeId]?.tone }));
   const specials = usePlaySpecials();
@@ -213,7 +213,7 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
   const opponentCount = clashMode ? { value: opponents, onChange: setOpponents } : null;
   const settingsPanel = <RulesStep mode={mode} sessionMode={sessionMode} edition={edition} fighterId={selected.catalogId} format={selectedMode} about={formatBrief}
     settings={settings} onSettings={setSettings} onReset={resetSettings} onRules={() => goTo("rules")}
-    opponents={phone ? null : opponentCount} launchLabel={launchLabel} launchDisabled={tagMode && team.length !== 3} onLaunch={launch} />;
+    opponents={phone ? null : opponentCount} startLabel={startLabel} launchDisabled={tagMode && team.length !== 3} onLaunch={launch} />;
   const previewOpen = bossMode && bossTab === "preview";
   // Phones get one screen: the match as a ticket, each choice a sheet away (app/play/play-phone.tsx). Wider screens keep the desk.
   // Both ask a new player "First match?" once (app/learn/tour/guided-tours.tsx). Boss Blitz's Cases tab replaces the ticket.
@@ -242,7 +242,7 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
       <p className="play-step-settings__lede">Optional. Everything is set to the standard rules; change only what you want.</p>
       {settingsPanel}
     </SetupStep>}
-    {!bossSeries && <ReadyBar summary={readySummary} label={launchLabel} short="Fight" disabled={tagMode && team.length !== 3} onLaunch={launch} onReplays={() => navigate({ page: "replay" })} />}
+    {!bossSeries && <ReadyBar summary={readySummary} label={startLabel} disabled={tagMode && team.length !== 3} onLaunch={launch} onReplays={() => navigate({ page: "replay" })} />}
     <footer className="play-desk__foot"><span>Progress saves on this device.</span><button type="button" className="text-link" onClick={() => goTo("rules")}>Check the rules →</button></footer>
   </main>;
 }
