@@ -45,7 +45,7 @@ export function gateOpen(env, state) {
 }
 
 /** The laps the gate waits for: the `lapsDone` its condition asks (read from the data), or every lap but the last. */
-function lapsForGate(laps) {
+export function lapsForGate(laps) {
   const asked = (condition) => (condition ? Math.max(condition.lapsDone ?? 0, ...(condition.allOf ?? []).map(asked)) : 0);
   return asked(laps.gateOpens) || laps.max - 1;
 }

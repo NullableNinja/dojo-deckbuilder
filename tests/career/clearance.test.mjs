@@ -9,7 +9,7 @@ import { createShop } from "../../engine/economy/shop.mjs";
 import { CAREER_KEY, createCareerStore, crc32, economy, exportCode, normalizeState, parseCode } from "../../app/career/career.ts";
 import { clearanceGoalLabel, clearanceSplitWords, meritOnlyNote, meritOnlyReasons } from "../../app/career/clearance-words.ts";
 import { levelMeritOf, revealBeats, revealState } from "../../app/result/payroll-reveal.ts";
-import { FIT_AWAY, SESSION, simulate, typicalHoursToLevels } from "../../scripts/measure/progression-measure.mjs";
+import { FIT_AWAY, SESSION, simulate, TARGET_HOURS, typicalHoursToLevels } from "../../scripts/measure/progression-measure.mjs";
 import shopJson from "../../content/shop.json" with { type: "json" };
 
 const packs = economy.packs;
@@ -128,18 +128,20 @@ test("time away is fully paid as Merit but counts little toward the level", () =
   assert.deepEqual(meritOnlyReasons(withBonus.lines), [`the Paid Time Off bonus (${Math.round(rules.weights["paid-time-off"] * 100)}%)`]);
 });
 
-test("the measured table: 45 minutes a day reaches Level 30 in about 92 hours with time away, slower without, much slower all on Auto", () => {
+test("the measured table: 60 minutes a day reaches Level 30 near its target with time away, slower without, much slower all on Auto", () => {
+  // The capped curve (curve revision 4, lead's call delegated by the owner, Dec 18) at the decided 60-minute session:
+  // the same bounds the 100-hour curve was held to, around the new Level 30 target (TARGET_HOURS, 50 h).
+  const target = TARGET_HOURS[30];
   const at30 = (options) => typicalHoursToLevels(economy, options)[29].hours;
   const withAway = at30({ away: FIT_AWAY });
   const without = at30({});
   const allAuto = at30({ auto: "handoff", horizon: 400 });
-  // About 100 hours before the owner's Dec 17 "STOP PENALIZING AUTO": watching Auto now counts by the minute, so the
-  // typical player (a quarter of turns watched at 2x) climbs a little faster. Refitting the curve is the owner's call.
-  assert.ok(withAway >= 88 && withAway <= 96, `with time away: ${withAway.toFixed(1)} h`);
-  assert.ok(without > withAway && without <= 115, `without time away: ${without.toFixed(1)} h`);
-  // Hand play stays well ahead (owner, Dec 17: "Hand play should still earn more than Auto, but Auto should feel good"):
-  // handing every bout to Auto took about 267 h before the Timesheet's rooms, and about 166 h now.
-  assert.ok(allAuto > withAway * 1.5 && allAuto <= 185, `all on Auto, never away: ${allAuto?.toFixed(1)} h`);
+  assert.ok(withAway >= target * 0.95 && withAway <= target * 1.05, `with time away: ${withAway.toFixed(1)} h against ${target} h`);
+  assert.ok(without > withAway && without <= target * 1.15, `without time away: ${without.toFixed(1)} h`);
+  // Hand play stays well ahead (owner, Dec 17: "Hand play should still earn more than Auto, but Auto should feel good").
+  assert.ok(allAuto > withAway * 2, `all on Auto, never away: ${allAuto?.toFixed(1)} h`);
+  // ...but Auto still gets there: measured 155.1 h (lead review of #126, item 6; #106 held it at 185 on the old curve).
+  assert.ok(allAuto <= 170, `all on Auto reaches Level 30 within 170 h: ${allAuto?.toFixed(1)} h`);
 });
 
 function memoryStorage() {

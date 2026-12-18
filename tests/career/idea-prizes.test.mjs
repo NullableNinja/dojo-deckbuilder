@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { createCareerStore, economy } from "../../app/career/career.ts";
 import { PAY_GRADES_RULE, payFirstClear, payGradeReceiptId, recordPayGrade } from "../../app/career/personnel.ts";
-import { emptyBracket, filePoolPrize, pickWinner, poolFor } from "../../app/home/office-pool.ts";
+import { emptyBracket, filePoolPrize, pickWinner, poolFor, poolPrizeRule, wrongPicks } from "../../app/home/office-pool.ts";
 import { settleRound } from "../../app/home/office-pool-bouts.ts";
 import { FIGHTER_CARDS } from "../../app/cards/card-index.ts";
 
@@ -53,8 +53,6 @@ test("the Office Pool pays a perfect bracket once a week, the rule's 300 Merit, 
   const before = merit(store);
   const { pool, picks, results } = settledWeek(5);
   assert.equal(filePoolPrize(store, pool, { picks, results: [results[0], results[1], [null]] }), null, "not before the Final");
-  const near = pickWinner(picks, 2, 0, results[1].find((id) => id !== results[2][0]));
-  assert.equal(filePoolPrize(store, pool, { picks: near, results }), null, "a near miss files nothing");
   assert.equal(filePoolPrize(store, pool, { picks, results }).reason, null);
   assert.equal(merit(store) - before, 300);
   assert.equal(filePoolPrize(store, pool, { picks, results }).reason, "already-paid", "one prize per week");
@@ -80,4 +78,28 @@ test("recordPayGrade pays only a grade higher than the fighter had cleared", () 
   recordPayGrade("idea-prize-fighter", 1, door);
   recordPayGrade("idea-prize-fighter", 0, door);
   assert.deepEqual(calls, [[PAY_GRADES_RULE, "pay-grade:idea-prize-fighter:2", { units: 2 }]]);
+});
+
+test("one wrong pick pays the small prize (owner, Dec 17), two or more pay nothing, and a week pays one prize", () => {
+  const rule = packs.earnRules.ideas.rules.find((entry) => entry.id === "office-pool-one-wrong");
+  assert.ok(rule?.enabled && rule.grants.merit > 0 && rule.grants.merit < packs.earnRules.ideas.rules.find((entry) => entry.id === "office-pool").grants.merit, "smaller than the perfect prize");
+  const { pool, picks, results } = settledWeek(5);
+  // The Final picked wrong: one wrong pick out of seven.
+  const oneWrong = pickWinner(picks, 2, 0, results[1].find((id) => id !== results[2][0]));
+  assert.equal(wrongPicks(oneWrong, results), 1);
+  assert.equal(poolPrizeRule(oneWrong, results), "office-pool-one-wrong");
+  const store = storeWith(packs.earnRules);
+  const before = merit(store);
+  assert.equal(filePoolPrize(store, pool, { picks: oneWrong, results }).eligible, true);
+  assert.equal(merit(store) - before, rule.grants.merit);
+  assert.equal(filePoolPrize(store, pool, { picks, results }).reason, "already-paid", "the week's one receipt: never both prizes");
+  // A quarterfinal picked wrong whose fighter was also picked on: two wrong picks, no prize.
+  const loser = pool.field.find((id) => !results[0].includes(id));
+  const match = Math.floor(pool.field.indexOf(loser) / 2);
+  let twoWrong = pickWinner(picks, 0, match, loser);
+  twoWrong = pickWinner(twoWrong, 1, Math.floor(match / 2), loser);
+  assert.ok(wrongPicks(twoWrong, results) >= 2);
+  assert.equal(poolPrizeRule(twoWrong, results), null);
+  assert.equal(filePoolPrize(storeWith(packs.earnRules), pool, { picks: twoWrong, results }), null);
+  assert.equal(poolPrizeRule(picks, results), "office-pool", "a perfect bracket keeps the big prize");
 });

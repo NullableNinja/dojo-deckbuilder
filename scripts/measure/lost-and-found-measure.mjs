@@ -35,7 +35,8 @@ function runInstall(economy, { seed, days, ticketsPerDay, lostAndFound }) {
     if (lostAndFound) {
       const pack = foundPack(economy, state, dayLabel(day), record.salt);
       const slot = pack ? Math.floor(rng.next() * pack.cards.length) : 0;
-      const claim = claimSlot(record, pack, slot, { storage, picks: 1, file: (card) => { const filed = economy.claimCard(state, card); if (filed.error) return false; state = filed.state; return true; } });
+      // The simulated player files a match every day, so the pick is open (the gate is tested in lost-and-found.test).
+      const claim = claimSlot(record, pack, slot, { storage, picks: 1, matchFiledToday: true, file: (card) => { const filed = economy.claimCard(state, card); if (filed.error) return false; state = filed.state; return true; } });
       if (!claim.error) { record = claim.record; found += 1; }
     }
     if (firstComplete === null && economy.seriesStatus(state).some((series) => series.complete)) firstComplete = day + 1;
