@@ -51,6 +51,8 @@ export const DEFAULT_RULES = /* @__PURE__ */ Object.freeze({
   consolation: { xpShare: 0.25, xpMax: 24, retryAfterBoss: 1, shardsPerStar: 3, shardsPerChapter: 2 },
 });
 
+// A package overrides single numbers (story-package-guide: `rules (number overrides)`), so a nested group such as
+// `xp` keeps the defaults it does not name; arrays such as `levels` replace whole.
 /** Rules with the package's overrides merged one level deep. */
 export function mergeRules(overrides = {}) {
   const merged = { ...DEFAULT_RULES };
@@ -74,6 +76,7 @@ const byId = (list) => new Map((list ?? []).map((entry) => [entry.id, entry]));
 /** Every event in a package with the pool it belongs to ("chapter:<id>", "act:<n>" or "global"). */
 export function packageEvents(raw) {
   const pooled = [];
+  // These pool names must match the ones the draw builds (events.mjs poolsFor, event-sets.mjs setPool).
   for (const entry of raw.chapters ?? []) for (const event of entry.events ?? []) pooled.push({ pool: `chapter:${entry.chapter.id}`, event });
   for (const [act, events] of Object.entries(raw.events?.acts ?? {})) for (const event of events) pooled.push({ pool: `act:${act}`, event });
   for (const event of raw.events?.global ?? []) pooled.push({ pool: "global", event });
@@ -95,6 +98,7 @@ export function indexPackage(raw) {
   const events = new Map();
   const pools = new Map();
   for (const { pool, event } of packageEvents(raw)) {
+    // Events are saved as seen and chained (`event.next`) by id alone, so an id is unique across every pool.
     if (events.has(event.id)) throw new Error(`Duplicate event ${event.id}`);
     events.set(event.id, { ...event, pool });
     pools.set(pool, [...(pools.get(pool) ?? []), event.id]);
@@ -114,6 +118,7 @@ export function indexPackage(raw) {
   });
 }
 
+// Every run and replay reads this one package; freezing it makes a stray write throw instead of leaking between runs.
 function deepFreeze(value) {
   if (value instanceof Map) { for (const entry of value.values()) deepFreeze(entry); return Object.freeze(value); }
   if (value && typeof value === "object" && !Object.isFrozen(value)) { Object.freeze(value); for (const entry of Object.values(value)) deepFreeze(entry); }
@@ -127,6 +132,8 @@ export const resolveSpeaker = (pkg, speaker) => pkg.meta.aliases?.[speaker] ?? s
 export function resolveScene(chapter, sceneId, met) {
   let scene = chapter.script.scenes?.[sceneId];
   let id = sceneId;
+  // A variant may name a scene with variants of its own; the cap ends a variant loop, which story:check refuses
+  // (§2.4: no cycle without a choice in it), instead of hanging a run.
   for (let depth = 0; scene?.variants && depth < 8; depth += 1) {
     const variant = scene.variants.find((entry) => met(entry.when));
     if (!variant) return null;

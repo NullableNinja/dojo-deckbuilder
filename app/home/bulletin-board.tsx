@@ -61,7 +61,7 @@ export function BulletinBoard({ inFolder = false, focusIncident = false }: { inF
   }, [focusIncident]);
   const [pinned, setPinned] = useState(() => pinnedBulletins() as PinnedNotice[]);
   const read = (id: string) => { markBulletinRead(id); setPinned((now) => now.filter((entry) => entry.id !== id)); };
-  const [weeklyIncident, officePool, rivalrySeason] = bulletinActivities();
+  const [weeklyIncident, officePool, rivalrySeason] = bulletinActivities(Date.now(), (page) => access.forPage(page)?.open !== false);
   const head = <header className="bulletin-head"><span className="home-block-tab" aria-hidden="true" /><div><h2 id="bulletin-title">Department Bulletin</h2><p>Week of {dayLabel(board.startDay)}. New notices every Monday, the same for every agent.</p></div></header>;
   return <section className={inFolder ? "bulletin is-in-folder" : "shell bulletin"} aria-labelledby={inFolder ? undefined : "bulletin-title"} aria-label={inFolder ? `Department Bulletin, week of ${dayLabel(board.startDay)}` : undefined}>
     {!inFolder && head}
@@ -78,7 +78,9 @@ export function BulletinBoard({ inFolder = false, focusIncident = false }: { inF
   </section>;
 }
 
-function BulletinPreview({ activity, style }: { activity: Activity; style: string }) {
+/** An activity's notice; one the player cannot open yet is left off the cork, like every other notice. */
+export function BulletinPreview({ activity, style }: { activity: Activity; style: string }) {
+  if (activity.state === "gated") return null;
   return <article className={`bulletin-notice bulletin-notice--${style}`}>
     <i className="bulletin-pin" aria-hidden="true" />
     <span className="bulletin-kicker">{activity.group}{activity.state === "filed" ? " · Filed" : ""}</span>

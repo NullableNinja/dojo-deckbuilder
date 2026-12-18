@@ -17,13 +17,17 @@ const TESTS = {
   arcComplete: (facts, arcId) => facts.arcsComplete.has(arcId),
   chapterWon: (facts, chapterId) => facts.chaptersWon.has(chapterId),
   lapsDone: (facts, count) => facts.lapsDone >= count,
+  // `lap` names the lap being played (1-based) while `lapsDone` counts finished ones: lap 2 begins at lapsDone 1.
   lap: (facts, lap) => facts.lapsDone + 1 >= lap,
+  // "all" lets the default boss gate (§3.5: all story stops seen and two laps done) hold for any number of stops.
   storyStopsSeen: (facts, want) => want === "all" ? facts.storyStopsSeen >= facts.storyStopsTotal : facts.storyStopsSeen >= want,
   level: (facts, level) => facts.level >= level,
+  // Up to 1 the value is a share of max HP (0.5 is half), above it a flat HP count, so `1` means any HP, not 1 HP.
   hpAtMost: (facts, share) => facts.hp <= (share <= 1 ? share * facts.maxHp : share),
   receiptsAtLeast: (facts, amount) => facts.receipts >= amount,
   protagonistTag: (facts, tag) => facts.protagonistTags.has(tag),
   worldFlag: (facts, flag) => facts.worldFlags.has(flag),
+  // Compared both ways so content can also ask for an objective not yet done (`objectiveDone: false`).
   objectiveDone: (facts, want) => facts.objectiveDone === Boolean(want),
 };
 
@@ -32,6 +36,8 @@ export function conditionMet(condition, facts) {
   if (!condition) return true;
   return Object.entries(condition).every(([key, value]) => {
     const test = TESTS[key];
+    // An unknown key throws instead of reading as false, so a typo never silently hides a beat; story:check reports it
+    // before play (package-check.mjs, through unknownConditionKeys).
     if (!test) throw new Error(`Unknown condition "${key}"`);
     return test(facts, value);
   });
