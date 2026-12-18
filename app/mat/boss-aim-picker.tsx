@@ -20,7 +20,7 @@ export function AimPicker({ parts, aim, onAim }: { parts: AimPart[]; aim: string
     onAim(options[next].id);
     group.current?.querySelectorAll<HTMLButtonElement>("button")[next]?.focus();
   };
-  return <div className="boss-v2-aim" role="radiogroup" aria-label="Aim your Attacks at" ref={group} onKeyDown={move}>
+  return <div className="boss-aim" role="radiogroup" aria-label="Aim your Attacks at" ref={group} onKeyDown={move}>
     <span aria-hidden="true">Aim</span>
     {options.map((option) => <button type="button" role="radio" key={option.id ?? "core"} aria-checked={option.id === current} tabIndex={option.id === current ? 0 : -1} onClick={() => onAim(option.id)}>{option.label}</button>)}
   </div>;

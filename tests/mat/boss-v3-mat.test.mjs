@@ -82,9 +82,6 @@ test("a V3 session (a Case, at Master) saves and resumes exactly", () => {
 });
 
 test("any other match shows no V3 header", () => {
-  const v2 = new EngineSession({ ...setup(3, undefined), bossRevision: 2, bossEncounters: undefined, bossProfiles: ["DDB-BPR-CORE-002", "DDB-BPR-CORE-005", "DDB-BPR-CORE-010"] });
-  assert.equal(bossV3Header(v2.game), null);
-  assert.equal(showsBossV3(v2.game), false);
   const blitz = new EngineSession({ ...setup(3, undefined), bossRevision: undefined, bossEncounters: undefined, bossProfiles: ["DDB-BPR-CORE-002", "DDB-BPR-CORE-005", "DDB-BPR-CORE-010"] });
   assert.equal(showsBossV3(blitz.game), false, "a revision-1 Boss Blitz");
   const story = new EngineSession({ ...setup(3, undefined), bossRevision: undefined, bossEncounters: undefined, bossProfiles: ["DDB-BPR-CORE-002"], event: { kind: "story-mode", id: "act-i:encounter-2" } });
@@ -136,7 +133,7 @@ test("on a landscape phone phase, Composure, the wind-up and parts are one tap a
   assert.match(landscape, /\.boss-v3-more\.is-landscape-only \{ display: block; \}/, "which is there even with no other lines");
   const strip = read("app/mat/boss-v3-strip.tsx");
   assert.match(strip, /<div className="boss-v3-landscape-extras">\n\s*<p className="boss-v3-eyebrow">Phase [^\n]+\n\s*<Pips composure=\{header\.composure\} \/>\n\s*\{header\.windup && <WindupMeter windup=\{header\.windup\} \/>\}/);
-  assert.match(css, /^\.boss-v2-aim button\[aria-checked="true"\] \{ color: var\(--pf-on-blue\); \}$/m, "unlayered and unscoped, so revision 2 phones read it too");
+  assert.match(css, /^\.boss-aim button\[aria-checked="true"\] \{ color: var\(--pf-on-blue\); \}$/m, "unlayered, so the mat's own button styles can't win");
   const telegraph = read("app/mat/boss-telegraph.tsx");
   assert.match(telegraph, /if \(isBossV3Fight\(game\)\) return <><BossV3Announcer game=\{game\} \/>/, "the live region stays mounted between stages");
   assert.match(strip, /const \[said, setSaid\] = useState\(""\);/, "and starts empty, so the first plan is heard");

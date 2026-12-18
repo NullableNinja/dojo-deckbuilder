@@ -1,16 +1,16 @@
 /**
- * The Boss verbs of rules revision 3 (docs/bosses-v3.md §4.3). Revision 2's verbs stay (engine/bosses/boss-v2-verbs.mjs);
+ * The Boss verbs of rules revision 3 (docs/bosses-v3.md §4.3), built on the plan verbs (engine/bosses/v3/plan-verbs.mjs);
  * revision 3 changes two of them:
  *   strike   draws from the Boss's own signature Arsenal (`card`, else `zone`), may be a wind-up (`notice: 2` with an
  *            `interrupt` damage), and is answerable by a Block unless the step says `answer: "none"`
  *   guardUp  draws a Boss Defense from that Arsenal (`card`, else `zone`); breaking it is an answer
- * status, deadline and armorPart are revision 2's. Nothing here branches on a Boss's or a card's name or ID.
+ * status, deadline and armorPart are the plan verbs' own. Nothing here branches on a Boss's or a card's name or ID.
  *
  * `plan(game, step, planned)` may use the game's seeded RNG (it runs at an announcement); `execute(game, entry)` returns
  * true when the Boss Turn pauses for a defender to answer.
  */
 import { attackPower } from "../../bots/bots.mjs";
-import { VERBS as V2_VERBS, liveTarget, planTarget } from "../boss-v2-verbs.mjs";
+import { VERBS as PLAN_VERBS, liveTarget, planTarget } from "./plan-verbs.mjs";
 
 const ZONES = new Set(["High", "Mid", "Low"]);
 const TARGETS = new Set(["lowestHp", "highestHp"]);
@@ -35,8 +35,7 @@ export function reserveFromArsenal(game, subtype, step) {
   const named = (card) => card.subtype === subtype && card.catalogId === step.card;
   const zoned = (card) => card.subtype === subtype && (!step.zone || card.zone === step.zone);
   const any = (card) => card.subtype === subtype;
-  // Any card of the subtype is the last resort, so the step still happens; the memo then shows the card's real zone
-  // (docs/boss-encounter-v2.md, The five verbs).
+  // Any card of the subtype is the last resort, so the step still happens; the memo then shows the card's real zone.
   for (const fits of step.card ? [named, any] : [zoned, any]) {
     let at = boss.deck.findLastIndex(fits);
     if (at < 0 && boss.discard.some(fits)) {
@@ -118,7 +117,7 @@ const guardUp = {
   execute(game, entry) { game.replaceGuard(entry.card); game.v3.guardToBreak = entry.card.instanceId; return false; },
 };
 
-export const VERBS = Object.freeze({ strike, windup, guardUp, status: V2_VERBS.status, deadline: V2_VERBS.deadline, armorPart: V2_VERBS.armorPart });
+export const VERBS = Object.freeze({ strike, windup, guardUp, status: PLAN_VERBS.status, deadline: PLAN_VERBS.deadline, armorPart: PLAN_VERBS.armorPart });
 /** The verbs a Boss Turn's steps may use (a wind-up is a strike with notice; the others are standing verbs). */
 export const STEP_VERBS = new Set(["strike", "guardUp", "status"]);
 export const STANDING_VERBS = new Set(["armorPart", "deadline"]);

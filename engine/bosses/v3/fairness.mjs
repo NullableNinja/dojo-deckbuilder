@@ -10,12 +10,28 @@
  *      for at most MAX_FAIR_INTERRUPT damage.
  * (Every phase having an answerable step is part of validation: engine/bosses/v3/encounter.mjs.)
  */
-import { HIGH_PRESSURE } from "../boss-v2-fairness.mjs";
 import { attackPower } from "../../bots/bots.mjs";
 
-export { fairnessTable } from "../boss-v2-fairness.mjs";
+/** The share of a fighter's HP at which a single Boss Turn counts as high pressure. */
+const HIGH_PRESSURE = 0.4;
 export const MAX_FAIR_INTERRUPT = 8;
 const number = (value) => Number.parseInt(String(value ?? 0), 10) || 0;
+
+/** The table every fairness check reads from the dealt data. */
+export function fairnessTable(data) {
+  const mode = data.definition.modes.find((entry) => entry.id === "dojo-drama");
+  const stages = mode.boss.stages;
+  const fighters = data.cards.filter((card) => card.cardType === "Character");
+  const starterDefenses = data.cards.filter((card) => card.cardType === "Starter" && card.subtype === "Defense");
+  return {
+    stages: new Map(stages.map((stage) => [stage.id, stage])),
+    attacks: data.cards.filter((card) => card.subtype === "Boss Attack"),
+    profiles: data.byId,
+    fighterHp: mode.startingHp,
+    lowestDef: Math.min(...fighters.map((card) => number(card.stats?.DEF))),
+    blockable: new Set(starterDefenses.flatMap((card) => (card.zone === "Any" ? ["High", "Mid", "Low"] : [card.zone]))),
+  };
+}
 
 /** The printed Power a strike step can reach: its named card, else the strongest Arsenal Attack in its zone (or any). */
 function stepPower(table, encounter, step) {

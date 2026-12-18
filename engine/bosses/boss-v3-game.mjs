@@ -1,7 +1,7 @@
 /**
  * Boss Blitz with Boss rules revision 3 (docs/bosses-v3.md): questions, Composure and Flustered.
  *
- * Kept from revision 2: at each announcement boundary (stage start, the end of each Boss Turn) the Boss builds ONE
+ * The plan: at each announcement boundary (stage start, the end of each Boss Turn) the Boss builds ONE
  * stored plan for its next turn with the seeded RNG only, and the memo and the Boss Turn both read it; phases move
  * forward only; deadlines and armor parts stand while their phase runs.
  *
