@@ -1,7 +1,8 @@
 // A moment on the mat as a few sprite frames (app/mat/fighter-sprite.tsx plays them). Pure, so it is tested in Node.
-import type { PoseId, PoseMoment } from "./fighter-sprites";
-
-type PoseFrame = { pose: PoseId; ms: number };
+// The frames themselves are data: content/fighter-poses/acting.json, read by app/mat/pose-map.ts.
+import type { PoseId } from "./pose-ids.ts";
+import type { PoseMoment } from "./pose-map.ts";
+import { HEAVY_DAMAGE, sequenceFor, type PoseFrame } from "./pose-map.ts";
 
 /**
  * A moment as a few frames: a lead-in, the pose itself, and a follow-through. Lead-ins and follow-throughs are
@@ -9,17 +10,7 @@ type PoseFrame = { pose: PoseId; ms: number };
  * main pose. The whole sequence lasts about as long as the single pose did.
  */
 export function poseSequence(main: PoseId, moment: PoseMoment, drawn: (pose: PoseId) => boolean, hold = 1200): PoseFrame[] {
-  const big = (moment.damage ?? 0) >= 7;
-  const plan: { pose: PoseId; ms: number; optional?: boolean }[] =
-    main.startsWith("strike-") ? [{ pose: "attack-windup", ms: 420, optional: true }, { pose: big && drawn("critical-strike") ? "critical-strike" : main, ms: 480 }, { pose: "attack-recovery", ms: 300, optional: true }]
-    : main === "reversal" ? [{ pose: "reversal", ms: 820 }, { pose: "attack-recovery", ms: 360, optional: true }]
-    : main.startsWith("guard-") ? [{ pose: main, ms: 640 }, { pose: "block-impact", ms: 560, optional: true }]
-    : main === "heavy-hit" ? [{ pose: "heavy-hit", ms: 820 }, { pose: "get-up", ms: 420, optional: true }]
-    : main === "ko-flat" ? [{ pose: "knockdown", ms: 380, optional: true }, { pose: "ko-flat", ms: hold }]
-    : main === "belt-up-bow" ? [{ pose: "power-up", ms: 650, optional: true }, { pose: "belt-up-bow", ms: 1300 }]
-    : main === "combo-flourish" ? [{ pose: "advance-lunge", ms: 300, optional: true }, { pose: "combo-flourish", ms: 1200 }]
-    : [{ pose: main, ms: hold }];
-  return plan.filter((frame) => !frame.optional || drawn(frame.pose)).map(({ pose, ms }) => ({ pose, ms }));
+  return sequenceFor(main, moment.damage ?? 0, drawn, hold);
 }
 
 /** Engine events the mat tells as its own moment (a strike, a K.O., a promotion): the table reads them a render after a
@@ -60,7 +51,7 @@ export function beatLength(moment: BeatMoment, still = false): number {
   if (!kinds.length && !moment.cue) return 0;
   if (still) return kinds.includes("promotion") ? STILL_MS + 500 : STILL_MS;
   const all = () => true;
-  const main: Record<NonNullable<PoseMoment["vfx"]>, PoseId> = { attack: "strike-mid", hit: (moment.damage ?? 0) >= 7 ? "heavy-hit" : "hit-reel", block: "guard-mid", ko: "ko-flat", promotion: "belt-up-bow", certified: "belt-up-bow" };
+  const main: Record<NonNullable<PoseMoment["vfx"]>, PoseId> = { attack: "strike-mid", hit: (moment.damage ?? 0) >= HEAVY_DAMAGE ? "heavy-hit" : "hit-reel", block: "guard-mid", ko: "ko-flat", promotion: "belt-up-bow", certified: "belt-up-bow" };
   const hold: Partial<Record<PoseId, number>> = { "belt-up-bow": 1900 };
   const longest = Math.max(0, ...kinds.map((kind) => poseSequence(main[kind!], { vfx: kind, damage: moment.damage }, all, hold[main[kind!]] ?? 1200).reduce((sum, frame) => sum + frame.ms, 0)));
   return Math.max(READ_MS, longest);
