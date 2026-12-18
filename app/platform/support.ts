@@ -25,7 +25,7 @@ export function coffeeUrl(value: unknown): string | null {
 /** This build's support page, or null (every support link hidden). */
 export const SUPPORT_URL = coffeeUrl((support as { buyMeACoffeeUrl?: unknown }).buyMeACoffeeUrl);
 
-export const SUPPORT_WORDS = { line: "Paper-Fu is free. Buy the dojo a coffee", cup: "☕", slipTitle: "Coffee break?", slipBody: "Paper-Fu is free to play and always will be. If it made your day, you can buy the dojo a coffee.", link: "Buy the dojo a coffee" } as const;
+export const SUPPORT_WORDS = { line: "Dojo Deckbuilder is free. Buy the dojo a coffee", cup: "☕", slipTitle: "Coffee break?", slipBody: "Dojo Deckbuilder is free to play and always will be. If it made your day, you can buy the dojo a coffee.", link: "Buy the dojo a coffee" } as const;
 
 /** The slip's memory (save record paper-fu-coffee-v1): when this profile was first seen and when the slip last showed. */
 export type CoffeeRecord = { firstSeen: number; lastShown: number | null };

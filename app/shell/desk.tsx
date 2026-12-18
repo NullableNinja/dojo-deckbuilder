@@ -213,10 +213,10 @@ export function Desk({ route, focusSearch, live, summary, sealOf, onNavigate, on
           <small>{summary.progress.next !== null ? `${summary.progress.into.toLocaleString()} / ${summary.progress.span.toLocaleString()} Merit to ${goalOf(summary)}` : `${summary.merit.toLocaleString()} Merit`}</small>
         </span>
       </div>}
-      {/* Paper-Fu is free: a permanent, quiet way to support it (hidden while no support page is set). */}
+      {/* The game is free: a permanent, quiet way to support it (hidden while no support page is set). */}
       {!searching && <CoffeeLink variant="desk" />}
       {/* Below desktop width there is no site footer: its lines close the Desk instead. */}
-      {!searching && !wide && <p className="desk-colophon"><b>DOJO · Paper-Fu // Deckbuilder</b><span>{COLOPHON.motto}</span><small>{COLOPHON.filing}</small></p>}
+      {!searching && !wide && <p className="desk-colophon"><b>Dojo Deckbuilder</b><span>{COLOPHON.motto}</span><small>{COLOPHON.filing}</small></p>}
     </div>
   </div>;
 }

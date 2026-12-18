@@ -249,7 +249,7 @@ const guestStandee = (guest: GuestFighter): StageFighter | undefined => FIGHTER_
 
 function FighterStandee({ fighter, side }: { fighter: StageFighter; side: "left" | "right" }) {
   return <figure className={`standee standee--${side}`}>
-    <div className="standee-art"><img {...facingProps(fighter.art)} src={fighter.art} alt={`${fighter.card.name}, Paper-Fu fighter`} decoding="async" /></div>
+    <div className="standee-art"><img {...facingProps(fighter.art)} src={fighter.art} alt={`${fighter.card.name}, Dojo Deckbuilder fighter`} decoding="async" /></div>
     <span className="standee-base" aria-hidden="true" />
     <figcaption className="standee-plate">
       <b>{fighter.card.name}</b>
@@ -368,7 +368,7 @@ function HomeView({ goTo, displayName, avatar, pictureSrc, focusIncident }: { go
 
 /** How Settings files the picture, accent and avatar: each handler files its own field, then says so (decision 307). */
 const settingsFiling = (pushToast: (toast: ToastInput) => void): Pick<RouteShell["settings"], "onPictureChange" | "onAccentChange" | "onAvatarChange"> => ({
-  onPictureChange: (next: AvatarPicture) => { pictureStore.set(next); pushToast({ kind: "stamp", eyebrow: "Personal settings", title: next.source === "built-in" ? "Avatar filed" : "Picture filed", message: next.source === "built-in" ? "Back to your Paper-Fu avatar." : "Your ID card wears it now.", duration: 2800 }); },
+  onPictureChange: (next: AvatarPicture) => { pictureStore.set(next); pushToast({ kind: "stamp", eyebrow: "Personal settings", title: next.source === "built-in" ? "Avatar filed" : "Picture filed", message: next.source === "built-in" ? "Back to your fighter avatar." : "Your ID card wears it now.", duration: 2800 }); },
   onAccentChange: (next) => { updateUserPreferences({ accent: next }); pushToast({ kind: "stamp", eyebrow: "Personal settings", title: `${next.toLocaleUpperCase()} accent filed`, message: "The whole game has received the memo.", duration: 2800 }); },
   onAvatarChange: (next) => { updateUserPreferences({ avatar: next }); pushToast({ kind: "stamp", eyebrow: "Personal settings", title: "Avatar filed", message: "The new field agent has been cleared for the dojo.", duration: 2800 }); },
 });
@@ -690,7 +690,7 @@ export default function CompanionApp() {
     {desk && <Suspense fallback={null}><Desk route={route} focusSearch={desk.search} live={deskLive} summary={careerSummary} sealOf={sealOf} dots={openWork.at} onNavigate={goRoute} onClose={closeDesk} onSignIn={cloudEnabled && !framedPage() && !cloudSignedIn ? () => openCard("back") : undefined} /></Suspense>}
     <div key={routeKey} ref={stageRef} className="view-stage"><PageGuard onFault={route.page === "playtest" ? clearLaunch : undefined}><ModeGate route={route}>{routed?.page === "shell" ? <HomeView goTo={goTo} displayName={agent.displayName} avatar={avatar} pictureSrc={pictureSrc} focusIncident={route.page === "home" && route.notice === "weekly-incident"} /> : routed && <RoutedPage entry={routed} route={route} shell={pageShell} />}</ModeGate></PageGuard></div>
     {!shellMatch && <ShellBar route={route} deskOpen={deskOpen} dots={openWork.at} packs={{ tab: placeById("collection")?.owner ?? "", count: ticketsWaiting }} onNavigate={goRoute} onDesk={toggleDesk} sealed={(page) => hidden(modeAccessNow.forPage(page))} />}
-    {footer && <footer className="site-footer"><div className="shell footer-inner"><div className="brand footer-brand"><BrandMark /><span><b>DOJO</b><em>PAPER-FU // DECKBUILDER</em></span></div><p>{COLOPHON.motto}</p><span>{COLOPHON.filing}</span></div></footer>}
+    {footer && <footer className="site-footer"><div className="shell footer-inner"><div className="brand footer-brand"><BrandMark /><span><b>DOJO</b><em>DECKBUILDER</em></span></div><p>{COLOPHON.motto}</p><span>{COLOPHON.filing}</span></div></footer>}
     {scrollProgress > .2 && route.page !== "campaigns" && <button className="back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: paperScrollBehavior() })} aria-label="Back to top"><span aria-hidden="true">↑</span><b>Top</b></button>}
     <PaperToastStack toasts={toasts} home={view === "home"} onDismiss={dismissToast} />
     <SeriesCelebrationHost />

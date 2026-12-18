@@ -1,3 +1,5 @@
+// Pass-and-play saves (app/play/hotseat-save.ts): resumable only in the visit playing them, without touching the
+// ordinary duel slot.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { saveKey } from "../../app/platform/save-manifest.ts";
