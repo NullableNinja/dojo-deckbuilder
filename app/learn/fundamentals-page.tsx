@@ -22,6 +22,8 @@ import { navigate, serializeRoute, type FundamentalsStudy } from "../shell/routi
 import "./fundamentals.css";
 import { examFighterId, examRoster, launchExam, rememberExamFighter } from "./exam-launch";
 import { useMediaQuery } from "../ui/use-media-query";
+import { economy } from "../career/career";
+import { fundamentalsIntro } from "./fundamentals-intro";
 
 const FILE_ID = "fundamentals-file";
 // How long the just-passed exhibit shows its fresh stamp before the file turns to the next page.
@@ -177,6 +179,12 @@ function Certificate({ progress }: { progress: FundamentalsProgress }) {
   </article>;
 }
 
+/** The hero's intro: when exams pay Merit, and whether the Kata Problems are open yet (app/learn/fundamentals-intro.ts). */
+function IntroLine() {
+  const kata = useModeAccess().forMode("kata");
+  return <p className="page-hero-intro">{fundamentalsIntro({ rounds: economy.packs.earnRules.eligibility.minimumCompletedRounds, kataLevel: kata?.level ?? null, kataOpen: kata?.open ?? true })}</p>;
+}
+
 export default function FundamentalsPage({ study }: { study?: FundamentalsStudy }) {
   const progress = useMemo(readFundamentals, []);
   const exams = useMemo(examRoster, []);
@@ -201,7 +209,7 @@ export default function FundamentalsPage({ study }: { study?: FundamentalsStudy 
       <div>
         <span className="eyebrow">Train · the four introductory encounters</span>
         <h1 id="fundamentals-title">{FUNDAMENTALS.title}</h1>
-        <p className="page-hero-intro">Exams can earn Merit. Kata practice is optional.</p>
+        <IntroLine />
       </div>
       <div className="page-hero-tally"><b>{passedCount(progress)}</b><span>of {EXAMINERS.length} exams passed</span></div>
     </header>
