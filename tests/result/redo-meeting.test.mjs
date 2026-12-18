@@ -151,3 +151,15 @@ test("Your redos: a try is noted once, counted, marked with its result and remov
 test("the redo picker offers the start of every round once", () => {
   assert.deepEqual(roundStarts([1, 1, 2, 2, 2, 3]), [{ round: 1, at: 0 }, { round: 2, at: 2 }, { round: 3, at: 5 }]);
 });
+
+test("Redo the Meeting sits behind Kata Problems' gate (owner, Dec 13): Level 6, or Kata already played", async () => {
+  const { REDO_GATE_MODE } = await import("../../app/result/redo.ts");
+  const { modeAccess, modeById } = await import("../../app/play/mode-unlocks.ts");
+  assert.equal(REDO_GATE_MODE, "kata");
+  const kata = modeById(REDO_GATE_MODE);
+  const access = (level, used = []) => modeAccess(kata, { level, used: new Set(used), everything: false, unlockLevel: economy.modeUnlockLevel });
+  assert.equal(access(1).level, 6, "Kata opens at Level 6 (content/packs.json unlock-mode)");
+  assert.equal(access(5).open, false, "no redo before Level 6");
+  assert.equal(access(6).open, true);
+  assert.equal(access(2, [REDO_GATE_MODE]).open, true, "a player who has played Kata keeps it");
+});

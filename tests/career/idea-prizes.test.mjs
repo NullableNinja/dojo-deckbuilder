@@ -1,7 +1,7 @@
 // Idea prizes through the one door for idea pay (careerStore.fileIdeaPay, app/career/career.ts): the Office Pool's
 // perfect bracket (app/home/office-pool.ts filePoolPrize, receipt office-pool:<week>) and a Pay Grade's first clear
 // (app/career/personnel.ts payFirstClear, receipt pay-grade:<fighter>:<grade>, 15 Merit x grade). The amount is always
-// the rule's; each receipt pays once; both shipped rules are off, so nothing is paid until the owner switches them on.
+// the rule's; each receipt pays once; both rules ship switched on (owner, Dec 13), and a rule switched off pays nothing.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -13,6 +13,7 @@ import { FIGHTER_CARDS } from "../../app/cards/card-index.ts";
 
 const packs = JSON.parse(readFileSync(new URL("../../content/packs.json", import.meta.url), "utf8"));
 const memory = () => { const data = new Map(); return { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, String(value)), removeItem: (key) => data.delete(key) }; };
+const switchedOff = { ...packs.earnRules, ideas: { ...packs.earnRules.ideas, rules: packs.earnRules.ideas.rules.map((rule) => ({ ...rule, enabled: false })) } };
 const switchedOn = (id) => ({ ...packs.earnRules, ideas: { ...packs.earnRules.ideas, rules: packs.earnRules.ideas.rules.map((rule) => (rule.id === id ? { ...rule, enabled: true } : rule)) } });
 const storeWith = (earnRules) => createCareerStore({ storage: () => memory(), now: () => new Date("2026-12-13T10:00:00Z"), random: () => 0.5, earnRules });
 const merit = (store) => economy.lifetimeMerit(store.get().state);
@@ -27,9 +28,19 @@ function settledWeek(week) {
   return { pool, picks, results };
 }
 
-test("both idea prizes ship switched off: the shipped rules pay nothing", () => {
-  for (const id of ["office-pool", PAY_GRADES_RULE]) assert.equal(packs.earnRules.ideas.rules.find((rule) => rule.id === id)?.enabled, false, id);
+test("both idea prizes ship switched on (owner, Dec 13): the Office Pool's 300 Merit and 15 Merit a Pay Grade", () => {
+  for (const id of ["office-pool", PAY_GRADES_RULE]) assert.equal(packs.earnRules.ideas.rules.find((rule) => rule.id === id)?.enabled, true, id);
   const store = storeWith(packs.earnRules);
+  const before = merit(store);
+  const { pool, picks, results } = settledWeek(5);
+  assert.equal(filePoolPrize(store, pool, { picks, results }).eligible, true);
+  assert.equal(merit(store) - before, 300);
+  assert.equal(payFirstClear("F1", 3, store).eligible, true);
+  assert.equal(merit(store) - before, 300 + 45);
+});
+
+test("a prize rule switched off pays nothing", () => {
+  const store = storeWith(switchedOff);
   const before = merit(store);
   const { pool, picks, results } = settledWeek(5);
   assert.equal(filePoolPrize(store, pool, { picks, results }).reason, "rule-off");

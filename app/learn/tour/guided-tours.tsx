@@ -1,6 +1,7 @@
 // Where guided tours are offered (docs/spotlight-tutorial-plan.md §3.5 and §5.3): Settings → Play → Guided tours ("Show
 // me again", one row per tour file), the one-time "First match?" sheet on the Play page for a player who has never seen
-// the first-match tour and has not done Orientation Day, and a surface's own one-time offer (the Forge's first visit).
+// the first-match tour and has not done Orientation Day. The Forge has no first-visit sheet (the owner removed it on Dec 14;
+// its how-to starts from "Show me how" on the Forge's home).
 import { useEffect, useRef, useState } from "react";
 import { useModalDialog } from "../../ui/modal-dialog";
 import { useModeAccess } from "../../play/mode-gate";
@@ -11,7 +12,6 @@ import { fileTour, readTours, tourEntry, type TourEntry } from "./tour-progress.
 import { offerHeld, releaseOffer } from "./offer-hold.ts";
 import { TOUR_MODES, TOUR_STARTERS } from "./tour-starters.ts";
 import { FIRST_MATCH_TOUR, TOURS } from "./tours.ts";
-import type { Tour } from "./tour-script.ts";
 import "./guided-tours.css";
 
 const STATUS_WORDS: Record<TourEntry["status"] | "unseen", string> = {
@@ -91,16 +91,4 @@ export function FirstMatchOffer() {
   };
   const decline = () => { fileTour(FIRST_MATCH_TOUR.id, { status: "offered-declined", version: FIRST_MATCH_TOUR.version }); setOpen(false); };
   return <OfferSheet id="first-match-offer" words={words} onDecline={decline} onDismiss={() => setOpen(false)} onAccept={() => { setOpen(false); TOUR_STARTERS[FIRST_MATCH_TOUR.id]?.(); }} />;
-}
-
-/**
- * A surface's one-time offer for its own tour (the Forge's first visit), in the words of the tour file's `offer` block.
- * It shows while the tour is unseen on this device; `onAccept` starts the tour where the player is.
- */
-export function TourOffer({ tour, onAccept }: { tour: Tour; onAccept: () => void }) {
-  const words = tour.extra.offer as OfferWords | undefined;
-  const [open, setOpen] = useState(() => Boolean(words) && !tourEntry(tour.id));
-  if (!open || !words) return null;
-  const decline = () => { fileTour(tour.id, { status: "offered-declined", version: tour.version }); setOpen(false); };
-  return <OfferSheet id={`${tour.id}-offer`} words={words} onDecline={decline} onDismiss={() => setOpen(false)} onAccept={() => { setOpen(false); onAccept(); }} />;
 }
