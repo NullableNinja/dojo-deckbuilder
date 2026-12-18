@@ -12,7 +12,7 @@ import { replaceRoute, type SiteRoute } from "../shell/routing";
 import { keyedTab, NO_WHEEL_GESTURE, showsSteps, startsGesture, swipeDirection, turnPage, wheelPixels, wheelTurn } from "./pager-swipe";
 import { prefersReducedMotion } from "./paper-toast-context";
 import { useMediaQuery } from "./use-media-query";
-import { SAVE_PREFIX, visitStorage } from "../platform/save-store.ts";
+import { SAVE_PREFIX, tryWrite, visitStorage } from "../platform/save-store.ts";
 
 import { TaskDot } from "./task-dot";
 import type { OpenTask } from "../today/open-tasks.ts";
@@ -30,10 +30,11 @@ export function usePageTab<T extends string>(tabs: PageTab<T>[], storageName?: s
   const storageKey = storageName && (storageName.startsWith(SAVE_PREFIX) ? storageName : `${SAVE_PREFIX}${storageName}`);
   const [tab, setTab] = useState<T>(() => {
     if (initial) return initial;
-    try { const saved = storageKey ? visitStorage.getItem(storageKey) : null; if (tabs.some((entry) => entry.id === saved)) return saved as T; } catch { /* storage blocked */ }
+    const saved = storageKey ? visitStorage.getItem(storageKey) : null;
+    if (tabs.some((entry) => entry.id === saved)) return saved as T;
     return tabs[0].id;
   });
-  const choose = (next: T) => { setTab(next); try { if (storageKey) visitStorage.setItem(storageKey, next); } catch { /* storage blocked */ } };
+  const choose = (next: T) => { setTab(next); if (storageKey) tryWrite(visitStorage, storageKey, next); };
   useEffect(() => { if (initial && tabs.some((entry) => entry.id === initial)) choose(initial); }, [initial]); // eslint-disable-line react-hooks/exhaustive-deps
   return [tab, choose] as const;
 }
@@ -230,7 +231,7 @@ export function PageTabs<T extends string>({ id, label, tabs, value, onChange, c
   return <div className={`page-tabs-shell${pager ? " is-pager" : ""}${sticky ? " is-sticky" : ""}${className ? ` ${className}` : ""}`}>
     <div className="page-tabs-bar">
       <div ref={rowRef} className="page-tabs" role="tablist" aria-label={label} style={{ ["--tab-count" as string]: tabs.length }}>{tabs.map((entry, index) => <button key={entry.id} type="button" role="tab" id={`${id}-tab-${entry.id}`} aria-selected={value === entry.id} aria-controls={`${id}-panel`} tabIndex={value === entry.id ? 0 : -1} className={value === entry.id ? "is-on" : ""} onClick={() => turnTo(index, false)} onKeyDown={move}>
-        <b>{entry.label}</b>{entry.hint && <small>{entry.hint}</small>}{entry.tasks && <TaskDot tasks={entry.tasks} />}
+        <b>{entry.label}{entry.tasks && <TaskDot tasks={entry.tasks} className="task-dot--inline" />}</b>{entry.hint && <small>{entry.hint}</small>}
       </button>)}</div>
       {steps && <PagerSteps labels={labels} at={at} onStep={(index) => turnTo(index, true)} minPages={2} nameCurrent={nameCurrent} />}
     </div>

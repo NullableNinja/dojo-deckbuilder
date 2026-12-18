@@ -3,10 +3,10 @@
 // Always resolve the ENTIRE action before calling settleDurabilityUse.
 
 const MAX_CONDITION = 100;
-const QUALITY_WEAR = Object.freeze({ Flimsy: 20, OfficeGrade: 10, Reinforced: 5, Industrial: 2 });
-const QUANTILES = Object.freeze({ p10: 0.1, p25: 0.25, p50: 0.5, p75: 0.75, p90: 0.9, p95: 0.95, p99: 0.99 });
+const QUALITY_WEAR = /* @__PURE__ */ Object.freeze({ Flimsy: 20, OfficeGrade: 10, Reinforced: 5, Industrial: 2 });
+const QUANTILES = /* @__PURE__ */ Object.freeze({ p10: 0.1, p25: 0.25, p50: 0.5, p75: 0.75, p90: 0.9, p95: 0.95, p99: 0.99 });
 
-export const DURABILITY_RULES = Object.freeze({
+export const DURABILITY_RULES = /* @__PURE__ */ Object.freeze({
   schemaVersion: 1,
   maxCondition: MAX_CONDITION,
   initialCondition: MAX_CONDITION,
@@ -18,7 +18,7 @@ export const DURABILITY_RULES = Object.freeze({
   breakRule: "roll > remaining condition; condition 0 always breaks; even forced breaks consume one roll",
 });
 
-export const DURABILITY_API = Object.freeze({
+export const DURABILITY_API = /* @__PURE__ */ Object.freeze({
   version: 1,
   module: "engine/durability.mjs",
   exports: Object.freeze({

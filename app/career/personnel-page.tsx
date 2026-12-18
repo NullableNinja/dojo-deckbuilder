@@ -23,13 +23,14 @@ import { voiceLine } from "../mat/fighter-voices.ts";
 import { fighterPowers } from "../mat/fighter-abilities";
 import { clashCardByCatalogId } from "../mat/clash-engine.ts";
 import { OFFERS_AUTO } from "../play/launch-queue.ts";
+import { practiceDraw } from "../play/practice-opponent.ts";
 import { openActivityBout } from "../today/event-handoff.ts";
 import { matchTable } from "../result/match-edition";
 import { navigate, replaceRoute } from "../shell/routing";
 import { campaignDone, caseAccess, recordOpen, unlockHint, useLivingSave, type CaseFile, type Dossier, type Facts, type LivingSave } from "./living-dojo";
 import { livingEntry, useArchive, useDossier } from "./living-dojo-load";
 import { hasStoryArc, StoryPanel } from "./personnel-story";
-import { CommendationLine } from "../forge/workshop-commendation-line";
+import { PersonnelTrack } from "./personnel-track";
 import "./personnel.css";
 import { HeroIntro } from "../home/hero-intro";
 import { useShellHold } from "../shell/shell-busy-hooks";
@@ -56,10 +57,9 @@ const nameOf = (id: string) => byId.get(id)?.name ?? id;
 const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduced";
 
 function fightAs(fighter: Fighter) {
-  const others = FIGHTERS.filter((card) => card.catalogId !== fighter.catalogId);
-  const opponent = others[Math.floor(Math.random() * others.length)];
+  const { seed, opponentId } = practiceDraw(FIGHTERS.map((card) => card.catalogId), fighter.catalogId);
   // No card pool named, so the table uses your collection and pays like any match.
-  openActivityBout({ mode: "quick-duel", fighterId: fighter.catalogId, opponentId: opponent.catalogId, seed: Math.floor(Math.random() * 2 ** 31) || 1, table: matchTable("personnel", { tempo: true, locations: true, balancedMarket: true, houseRules: [] as string[] }), difficulty: "certified", event: { kind: "personnel", id: fighter.catalogId }, auto: OFFERS_AUTO }, { fighterName: fighter.name.split(",")[0] });
+  openActivityBout({ mode: "quick-duel", fighterId: fighter.catalogId, opponentId, seed, table: matchTable("personnel", { tempo: true, locations: true, balancedMarket: true, houseRules: [] as string[] }), difficulty: "certified", event: { kind: "personnel", id: fighter.catalogId }, auto: OFFERS_AUTO }, { fighterName: fighter.name.split(",")[0] });
 }
 
 const factsFor = (save: LivingSave, personnel: Personnel, jobs: JobProgress = readJobProgress()): Facts => ({
@@ -150,7 +150,7 @@ function RecordPanel({ fighter, record }: { fighter: Fighter; record: FighterRec
     <ol className="personnel-seal-list">{seals.map((seal) => <li key={seal.id} className={`is-${seal.id}${seal.earned ? " is-earned" : ""}`}><b>{seal.name}</b><span>{seal.need}</span><i role="meter" aria-label={`${seal.name} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(seal.progress * 100)}><em style={{ width: `${seal.progress * 100}%` }} /></i></li>)}</ol>
     {favourites.length > 0 && <><h3>Favourite filings</h3><ul className="personnel-favourites">{favourites.map(([key, count]) => { const played = playedCard(key); return played ? <li key={key}><button type="button" onClick={played.open}><img src={artistUrl(played.card)} alt="" /><span>{played.card.name}</span><small>played {count}×</small></button></li> : null; })}</ul></>}
     {powers.length > 0 && <><h3>Registered abilities</h3><ul className="personnel-powers">{powers.map((power, index) => <li key={index}><b>{power.belt ? `${power.belt} Belt${power.name ? ` · ${power.name}` : ""}` : "Always on"}</b> {power.text}</li>)}</ul></>}
-    <CommendationLine fighterId={fighter.catalogId} />
+    <PersonnelTrack fighter={fighter} seals={seals} />
   </div>;
 }
 

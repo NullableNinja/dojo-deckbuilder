@@ -1,3 +1,5 @@
+// The rules revision a campaign reel (a Ladder or Story bout) is saved under, and the repair for older reels that
+// stored a mode label there instead.
 import gameDefinition from "../data/game-definition.json" with { type: "json" };
 import type { SavedSession } from "./engine-session.ts";
 

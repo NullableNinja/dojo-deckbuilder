@@ -1,11 +1,11 @@
-// Forge v5 upgrade probe: how much does each upgrade a Gold Star buys move the win rate? Each shipped upgrade
+// Forge refinement probe: how much does a refined card a Gold Star buys move the win rate? Each shipped refinement
 // is dealt exactly as the game deals it, as the `seatUpgrades` table option (engine/seat-upgrades.mjs) checked against
-// content/fighter-upgrades.json; only the comparison rows that are not shipped (Second Wind healing 2, a cheaper card,
-// placement without a refinement) use a game subclass. Same method as scripts/probes/commendation-probe.mjs: each seed is one
+// content/fighter-upgrades.json; only the comparison rows that are not shipped (a cheaper card, placement without a
+// refinement) use a game subclass. The Personnel Track's perks have their own probe, scripts/probes/fighter-track-probe.mjs. Same method as scripts/probes/commendation-probe.mjs: each seed is one
 // Quick Duel between two fighters from the whole roster, the upgraded seat alternates by seed so the seat advantage
 // cancels, every seed is played once without an upgrade and once per upgrade with the same bot in both seats, and the
-// change is the paired difference on the same seeds with a 95% interval. Fast-tracked is measured only on seeds whose
-// upgraded fighter has a Belt-gated ability. The results feed content/fighter-upgrades.json `measured`.
+// change is the paired difference on the same seeds with a 95% interval. The results feed content/fighter-upgrades.json
+// `measured`.
 //   node scripts/probes/forge-upgrade-probe.mjs [matches=400] [printing=second] [difficulty=certified] [only=id,id]
 // Nothing here names a card or a fighter: refined cards are seeded picks from each printing's Common Market Attacks
 // and Defenses costing 3 or 4 Focus.
@@ -25,7 +25,6 @@ const FAVOURITE_STREAM = 0x7e51ab;
 const POWER = "Attack Power";
 const GUARD = "Guard";
 const only = process.argv[5] ? new Set(process.argv[5].split(",")) : null;
-const SECOND_WIND_THRESHOLD = 0.5;
 
 const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 
@@ -41,20 +40,20 @@ function favouritePool(data, subtype, stat) {
   return data.cards.filter((card) => marketDecks.includes(card.deck) && card.subtype === subtype && card.stats?.[stat] !== undefined && [3, 4].includes(Number(card.fpCost)) && (card.rarity ?? "Common") === "Common");
 }
 
-/** The commendation effect the rules file prints for an option (content/fighter-upgrades.json). */
-const optionEffect = (rules, id) => rules.fighterCommendation.options.find((option) => option.id === id).effect;
+/** The Personnel Track's first level's perk (Conditioning), for the stack row. */
+const firstLevelEffect = (rules) => [...rules.fighterTrack.levels].sort((left, right) => left.level - right.level)[0].effect;
 const refinementOf = (rules, stat) => rules.cardRefinement.options.find((option) => option.stat === stat);
 
 /**
  * The table option a seat's upgrade is delivered as (engine/seat-upgrades.mjs), so the probe measures exactly what the
- * game deals. Only the variants that are not shipped options (Second Wind healing 2, a cheaper card, placement without
- * a refinement) use a game subclass, for comparison.
+ * game deals. Only the variants that are not shipped options (a cheaper card, placement without a refinement) use a
+ * game subclass, for comparison.
  */
 function upgradeTable(rules, seat, character, upgrade) {
-  const commendations = upgrade.commendation ? [{ character: character.catalogId, effect: upgrade.commendation }] : [];
+  const track = upgrade.perk ? [{ character: character.catalogId, effects: [upgrade.perk] }] : [];
   const refinements = (upgrade.refinePower ?? []).map((catalogId) => ({ catalogId, stat: POWER, amount: refinementOf(rules, POWER).amount }))
     .concat((upgrade.refineGuard ?? []).map((catalogId) => ({ catalogId, stat: GUARD, amount: refinementOf(rules, GUARD).amount })));
-  return commendations.length || refinements.length ? { seatUpgrades: [{ seat, commendations, refinements }] } : {};
+  return track.length || refinements.length ? { seatUpgrades: [{ seat, track, refinements }] } : {};
 }
 
 /** A game class for the comparison variants that are not shipped options. */
@@ -66,13 +65,6 @@ function comparisonGame(Base, seat, upgrade) {
       return [...super.openingRowGuarantees(), ...placed.map((catalogId) => (card) => card.catalogId === catalogId)];
     }
 
-    startTurn(player) {
-      super.startTurn(player);
-      if (!upgrade.secondWind || player.id !== seat || this.secondWindUsed || player.hp > player.maxHp * SECOND_WIND_THRESHOLD) return;
-      this.secondWindUsed = true;
-      player.hp = Math.min(player.maxHp, player.hp + upgrade.secondWind);
-    }
-
     purchasePlan(player, card) {
       const plan = super.purchasePlan(player, card);
       return player.id === seat && cheaper.has(card?.catalogId) ? { ...plan, price: Math.max(0, plan.price - 1) } : plan;
@@ -81,15 +73,11 @@ function comparisonGame(Base, seat, upgrade) {
 }
 
 const ALL_UPGRADES = [
-  { id: "conditioning", label: "Conditioning: +1 max HP (shipped)", make: (rules) => ({ commendation: optionEffect(rules, "conditioning") }) },
-  { id: "second-wind-2", label: "Second Wind as proposed: once per game, heal 2 at half HP or less (comparison)", make: () => ({ secondWind: 2 }) },
-  { id: "second-wind", label: "Second Wind: once per game, heal 1 at half HP or less (shipped)", make: (rules) => ({ commendation: optionEffect(rules, "second-wind") }) },
-  { id: "fast-tracked", label: "Fast-tracked: Green Belt ability from the first turn (shipped; fighters with one only)", needsBelt: true, make: (rules) => ({ commendation: optionEffect(rules, "fast-tracked") }) },
   { id: "refine-price", label: "One Market Attack 1 Focus cheaper for its owner, not placed (comparison)", make: (_rules, picks) => ({ refinePrice: picks.attacks.slice(0, 1) }) },
   { id: "placed-only", label: "One Market Attack placed in the opening row, not refined (control)", make: (_rules, picks) => ({ placeOnly: picks.attacks.slice(0, 1) }) },
   { id: "power", label: "One refined Market Attack (+1 Attack Power), placed in the opening row (shipped)", make: (_rules, picks) => ({ refinePower: picks.attacks.slice(0, 1) }) },
   { id: "guard", label: "One refined Market Defense (+1 Guard), placed in the opening row (shipped)", make: (_rules, picks) => ({ refineGuard: picks.defenses.slice(0, 1) }) },
-  { id: "stacked", label: "Ceiling: Conditioning and the most refined Market Attacks one match carries (cardRefinement.maxPerMatch), placed", make: (rules, picks) => ({ commendation: optionEffect(rules, "conditioning"), refinePower: picks.attacks.slice(0, rules.cardRefinement.maxPerMatch) }) },
+  { id: "stacked", label: "Track level 1 (Conditioning) and the most refined Market Attacks one match carries (cardRefinement.maxPerMatch), placed", make: (rules, picks) => ({ perk: firstLevelEffect(rules), refinePower: picks.attacks.slice(0, rules.cardRefinement.maxPerMatch) }) },
 ];
 const UPGRADES = only ? ALL_UPGRADES.filter((upgrade) => only.has(upgrade.id)) : ALL_UPGRADES;
 
@@ -111,13 +99,6 @@ function summarise(label, outcomes) {
   return { upgrade: label, matches: both.length, baselineWinRate: rate("base"), upgradedWinRate: rate("variant"), change: mean, margin95: 1.96 * Math.sqrt(variance / deltas.length), flippedToWin: deltas.filter((d) => d > 0).length, flippedToLoss: deltas.filter((d) => d < 0).length };
 }
 
-/** Whether a fighter has a Belt-gated ability (an effect in the greenAbility resolver namespace), from its printed data. */
-function hasBeltAbility(data, fighter) {
-  const namespace = data.definition.progression.greenAbility?.resolverNamespace;
-  const effects = data.cardEffectById.get(fighter.catalogId)?.effects ?? [];
-  return Boolean(namespace) && effects.some((effect) => String(effect.resolver ?? "").startsWith(namespace));
-}
-
 async function probe(printing) {
   const { data, GameClass } = await printingTable();
   const rules = data.upgrades;
@@ -132,10 +113,9 @@ async function probe(printing) {
     const picks = { attacks: stream.shuffle([...pools.attacks]).map((card) => card.catalogId), defenses: stream.shuffle([...pools.defenses]).map((card) => card.catalogId) };
     const base = play(GameClass, data, config);
     for (const upgrade of UPGRADES) {
-      if (upgrade.needsBelt && !hasBeltAbility(data, characters[seat])) continue;
       const made = upgrade.make(rules, picks);
       const table = upgradeTable(rules, seat, characters[seat], made);
-      const Variant = made.secondWind || made.refinePrice || made.placeOnly ? comparisonGame(GameClass, seat, made) : GameClass;
+      const Variant = made.refinePrice || made.placeOnly ? comparisonGame(GameClass, seat, made) : GameClass;
       outcomes[upgrade.id].push({ seat, base, variant: play(Variant, data, { ...config, table }) });
     }
   }

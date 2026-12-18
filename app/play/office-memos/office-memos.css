@@ -46,7 +46,6 @@
     dialog.file-sheet.memo-builder-sheet { max-width: min(1180px, calc(100vw - 48px)); }
   }
 
-  .today-memo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-  .today-memo-actions .button { min-height: 44px; }
+  .friend-memo-write { min-height: 44px; margin-bottom: 14px; }
   .friend-memo { margin-bottom: 14px; }
 }

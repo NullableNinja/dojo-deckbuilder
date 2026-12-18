@@ -1,6 +1,7 @@
-// The Daily Bout: one seeded fight per local calendar day (app/today/local-day.ts), the same for everyone on that date. Same two fighters, same shuffle, same
-// Market, same opening Location, the full catalog and the default table. Only the decisions differ. Pure and
-// framework-free: the page, the mat and the tests share it.
+// The Daily Bout: one seeded fight per local calendar day (app/today/local-day.ts), the same for everyone on that date,
+// built around the day's card and its challenge (app/today/daily-challenge.ts, docs/design/daily-bout-v2.md). Same two
+// fighters, same shuffle, same Market, the full catalog and the default table. Only the decisions differ. This file
+// keeps the day numbers, results and streaks. Pure and framework-free: the page, the mat and the tests share it.
 
 
 export const DAY_MS = 86_400_000;
@@ -14,14 +15,6 @@ export const utcDay = (now = Date.now()) => Math.floor(now / DAY_MS);
 export const dailyNumber = (day: number) => day - DAILY_EPOCH_DAY + 1;
 export const dayLabel = (day: number) => new Date(day * DAY_MS).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
 
-/** Two different fighters from a list, picked by a seed. */
-export function boutPair(seed: number, total: number): [number, number] {
-  if (total < 2) return [0, 0];
-  const left = ((seed * 7919) % total + total) % total;
-  const right = (left + 1 + ((seed * 104_729) % (total - 1) + (total - 1)) % (total - 1)) % total;
-  return [left, right];
-}
-
 /** A positive 31-bit engine seed for a day. Mixed so neighbouring days do not get neighbouring shuffles. */
 export function daySeed(day: number) {
   let value = (day ^ 0x5f3759df) >>> 0;
@@ -29,14 +22,6 @@ export function daySeed(day: number) {
   value = Math.imul(value ^ (value >>> 16), 0x45d9f3b) >>> 0;
   value = (value ^ (value >>> 16)) >>> 0;
   return (value % 2_147_483_646) + 1;
-}
-
-export type DailyBout = { day: number; number: number; seed: number; fighterId: string; opponentId: string };
-
-/** Today's bout from the ordered list of fighters that have stage art. */
-export function dailyBout(day: number, fighterIds: string[]): DailyBout {
-  const [left, right] = boutPair(day, fighterIds.length);
-  return { day, number: dailyNumber(day), seed: daySeed(day), fighterId: fighterIds[left], opponentId: fighterIds[right] };
 }
 
 // ---------- Results ----------
@@ -117,6 +102,21 @@ export function streaks(record: DailyRecord, today: number) {
   const all = Object.values(record.results);
   return { played, wins, total: all.length, totalWins: all.filter((result) => result.won).length };
 }
+
+type Streak = ReturnType<typeof streaks>;
+
+/**
+ * The streak at stake, in words (design study W1-18): never "0-day". `stake` sits under the fight button while today is
+ * open ("Day 1 of a streak" for a new player); `chip` names a running streak beside the countdown.
+ */
+export function streakWords(streak: Streak, filedToday: boolean) {
+  const stake = filedToday ? null : streak.played ? `Day ${streak.played + 1} of your streak · the official result counts` : "Day 1 of a streak · the official result counts";
+  const chip = streak.played ? `Day ${streak.played} streak, keep it alive` : null;
+  return { stake, chip };
+}
+
+/** The streak's heading: its length, or an invitation when there is none yet. */
+export const streakHeading = (streak: Streak) => (streak.played ? `${streak.played}-day streak` : "Start your streak today");
 
 const MARK_EMOJI: Record<DailyMark, string> = { hit: "🟥", hurt: "🟦", even: "⬜", ko: "⭐", down: "📎" };
 

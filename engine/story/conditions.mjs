@@ -3,7 +3,7 @@
 // fighter, chapter or story in code (content names IDs, and they are compared as data).
 
 /** Every key a condition object may carry. */
-export const CONDITION_KEYS = Object.freeze([
+export const CONDITION_KEYS = /* @__PURE__ */ Object.freeze([
   "flag", "notFlag", "allOf", "anyOf", "not", "arcComplete", "chapterWon", "lapsDone", "lap", "storyStopsSeen",
   "level", "hpAtMost", "receiptsAtLeast", "protagonistTag", "worldFlag", "objectiveDone",
 ]);

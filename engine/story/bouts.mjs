@@ -7,9 +7,9 @@ import { gainXp } from "./growth.mjs";
 import { emptyBoutNext, enqueue, enqueueFirst, runDeck } from "./run-state.mjs";
 import { consolationFor } from "./consolation.mjs";
 
-export const BOUT_KINDS = Object.freeze(["fight", "elite", "boss", "carbon"]);
+export const BOUT_KINDS = /* @__PURE__ */ Object.freeze(["fight", "elite", "boss", "carbon"]);
 /** How a bout was settled: on the mat by hand, watched, quick-filed (routine fights only), or by the simulator. */
-const BOUT_HOW = Object.freeze(["hand", "watched", "quick", "sim"]);
+const BOUT_HOW = /* @__PURE__ */ Object.freeze(["hand", "watched", "quick", "sim"]);
 /** How many Desk Items an elite's reward offers, beside one rare perk (SM2-089). */
 const ELITE_DESK_ITEMS = 2;
 

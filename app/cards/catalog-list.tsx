@@ -1,3 +1,5 @@
+// The Card Library's List layout: the List / Cards choice (remembered on this device; phones start on List) and the
+// compact row that stands for one card in it.
 import { useState } from "react";
 import { defineRecord } from "../platform/save-record";
 import { saveKey } from "../platform/save-manifest";
@@ -14,11 +16,17 @@ const layoutRecord = defineRecord<Layout>({
   parse: (value) => value === "cards" || value === "list" ? value : null,
 });
 
+/** Cards per page: a page of tiles, or of list rows. A list row is one line, so a page of 12 is about a phone screen and a
+ * half, and the list stays within the reference page budget (scripts/measure/phone-budget.mjs), with "Show more". */
+export const PAGE_SIZE: Record<Layout, number> = { cards: 24, list: 12 };
+
+/** The Library's layout (the player's choice, else a list on a phone), how to change it, and its page size. */
 export function useCatalogLayout() {
   const mobile = useMediaQuery("(max-width: 600px)");
   const [chosen, setChosen] = useState(() => layoutRecord.peek());
   const chooseLayout = (layout: Layout) => { layoutRecord.write(layout); setChosen(layout); };
-  return { layout: chosen ?? (mobile ? "list" : "cards"), chooseLayout };
+  const layout = chosen ?? (mobile ? "list" : "cards");
+  return { layout, chooseLayout, page: PAGE_SIZE[layout] };
 }
 
 export function CatalogLayoutChoices({ layout, onChange }: { layout: Layout; onChange: (layout: Layout) => void }) {

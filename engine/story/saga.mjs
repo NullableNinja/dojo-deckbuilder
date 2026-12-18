@@ -8,6 +8,7 @@ import { betterReceipt } from "./types.mjs";
 import { nightsOf } from "./night-shift.mjs";
 import { conditionMet } from "./conditions.mjs";
 import { emptyWorld, fireWorldChanges, revealedBy, worldOf } from "./world.mjs";
+import { livingDojoNodesOf } from "./package.mjs";
 
 export const SAGA_KEY = "paper-fu:paper-fu-story-saga-v1";
 export const ARCHIVE_KEY = "paper-fu:paper-fu-story-archive-v1";
@@ -16,7 +17,7 @@ export const V1_KEY = "paper-fu:paper-fu-story-mode-v1";
 export const V1_BACKUP_KEY = "paper-fu:paper-fu-story-mode-v1-backup";
 export const SAGA_VERSION = 2;
 /** Career reward kinds a chapter or arc may grant, through the career reward pipeline (app/career/career.ts Reward). */
-export const REWARD_KINDS = Object.freeze(["forgeMaterial", "booster-ticket", "unlock-character", "unlock-boss", "unlock-edition"]);
+export const REWARD_KINDS = /* @__PURE__ */ Object.freeze(["forgeMaterial", "booster-ticket", "unlock-character", "unlock-boss", "unlock-edition"]);
 const RECEIPTS_KEPT = 20;
 
 export const emptyArchive = () => ({
@@ -102,7 +103,7 @@ function scenesFromLegacy(pkg, seenLegacy) {
 }
 
 /**
- * Marks won every chapter whose Living Dojo node is in `wonNodes` (a chapter won on the retired Classic boards, or in
+ * Marks won every chapter whose Living Dojo nodes are all in `wonNodes` (a chapter won on the retired Classic boards, or in
  * the Campaigns before them), keeping everything else the chapter holds. Idempotent: run on every load, it returns the
  * same save when there is nothing new. No Gold Stars retroactively (owner question Q3).
  */
@@ -111,8 +112,8 @@ export function carryChapterWins(pkg, saga, wonNodes) {
   let arcs = saga.arcs;
   for (const arc of pkg.arcs.values()) {
     const fresh = arc.chapters.filter((chapterId) => {
-      const node = pkg.chapters.get(chapterId)?.livingDojoNode;
-      return node && won.has(node) && !arcs[arc.id]?.chapters?.[chapterId]?.won;
+      const nodes = livingDojoNodesOf(pkg.chapters.get(chapterId));
+      return nodes.length && nodes.every((node) => won.has(node)) && !arcs[arc.id]?.chapters?.[chapterId]?.won;
     });
     if (!fresh.length) continue;
     const before = arcs[arc.id] ?? { chapters: {}, complete: false, keepsake: null, card: null, flags: [] };
@@ -120,7 +121,34 @@ export function carryChapterWins(pkg, saga, wonNodes) {
     for (const chapterId of fresh) chapters[chapterId] = { bestReceipt: null, ...chapters[chapterId], won: true, fromV1: true };
     arcs = { ...arcs, [arc.id]: { ...before, chapters, complete: before.complete || arc.chapters.every((id) => chapters[id]?.won) } };
   }
-  return arcs === saga.arcs ? saga : { ...saga, arcs };
+  return arcs === saga.arcs ? saga : withCarriedArcsBooked(pkg, { ...saga, arcs }, saga);
+}
+
+/**
+ * Reads every saved arc against the package's current chapter list (on load): entries for chapters the arc no longer
+ * holds are dropped and `complete` is worked out again, so a package that retells an arc in fewer chapters (Act I's
+ * cases) never leaves a half-finished arc locking what comes after it. Returns the same save when nothing changes.
+ */
+export function alignArcs(pkg, saga) {
+  let arcs = saga.arcs;
+  for (const [arcId, arcSave] of Object.entries(saga.arcs)) {
+    const arc = pkg.arcs.get(arcId);
+    if (!arc) continue;
+    const chapters = Object.fromEntries(Object.entries(arcSave.chapters ?? {}).filter(([id]) => arc.chapters.includes(id)));
+    const complete = arc.chapters.every((id) => chapters[id]?.won);
+    if (Object.keys(chapters).length === Object.keys(arcSave.chapters ?? {}).length && complete === Boolean(arcSave.complete)) continue;
+    arcs = { ...arcs, [arcId]: { ...arcSave, chapters, complete } };
+  }
+  return arcs === saga.arcs ? saga : withCarriedArcsBooked(pkg, { ...saga, arcs }, saga);
+}
+
+/**
+ * An arc completed by carrying wins over (v1, the Living Dojo, an older save read against fewer chapters) pays nothing
+ * (owner question Q3): its grant key is booked, so a later replay never pays the arc's bundle either.
+ */
+function withCarriedArcsBooked(pkg, next, before) {
+  const fresh = Object.entries(next.arcs).filter(([id, arcSave]) => arcSave.complete && !before.arcs?.[id]?.complete && pkg.arcs.has(id)).map(([id]) => arcGrantKey(pkg, id));
+  return fresh.length ? { ...next, grants: { ...next.grants, ...Object.fromEntries(fresh.map((key) => [key, true])) } } : next;
 }
 
 /**
@@ -140,12 +168,13 @@ export function migrateV1(pkg, v1, { wonNodes = [], campaigns = [] } = {}) {
   for (const arc of pkg.arcs.values()) {
     const chapters = {};
     for (const chapterId of arc.chapters) {
-      const node = pkg.chapters.get(chapterId)?.livingDojoNode;
-      if (node) covered.add(node);
-      if (node && won.has(node)) chapters[chapterId] = { won: true, fromV1: true, bestReceipt: null };
+      const nodes = livingDojoNodesOf(pkg.chapters.get(chapterId));
+      for (const node of nodes) covered.add(node);
+      if (nodes.length && nodes.every((node) => won.has(node))) chapters[chapterId] = { won: true, fromV1: true, bestReceipt: null };
     }
     if (Object.keys(chapters).length) saga.arcs[arc.id] = { chapters, complete: arc.chapters.every((id) => chapters[id]?.won), keepsake: null, card: null, flags: [] };
   }
+  saga.grants = withCarriedArcsBooked(pkg, saga, emptySaga(pkg)).grants;
   const shelf = new Map();
   const shelve = (act) => { if (!shelf.has(act)) shelf.set(act, { act, filed: false, pagesFiled: [], chaptersWon: [] }); return shelf.get(act); };
   for (const act of archive.actsFiled) shelve(act).filed = true;
@@ -167,15 +196,18 @@ const alreadyPaid = (chapterSave, consolation) => Boolean(consolation.run) && (c
 
 /**
  * Files a lost run's consolation: the next try's head start (kept on the chapter until it is won), a shard toward the
- * protagonist's next Forge material (one per lost run, at most `shardsPerChapter` from one chapter, and none once it is
- * cleared; every `shardsPerStar` shards pay one, once, through the grants ledger) and the chapter's Torn Page.
+ * protagonist's next Forge material (one per lost run, at most `shardsPerChapter` from one chapter or a star's worth from
+ * a case, and none once it is cleared; every `shardsPerStar` shards pay one, once, through the grants ledger) and the
+ * chapter's Torn Page.
  */
 function fileConsolation(pkg, saga, arc, chapterSave, consolation, grant) {
   const rules = pkg.rules.consolation;
   chapterSave.retry = retryFrom(consolation);
   if (consolation.tornPage && !saga.tornPages.includes(consolation.tornPage.id)) saga.tornPages.push(consolation.tornPage.id);
   const shard = consolation.shard;
-  if (!shard || chapterSave.won || (chapterSave.shards ?? 0) >= rules.shardsPerChapter || alreadyPaid(chapterSave, consolation)) return;
+  // A case is a fighter's whole testimony on one board, so its cap is one Gold Star's worth: its losses can still pay one.
+  const cap = arc.format === "case" ? rules.shardsPerStar : rules.shardsPerChapter;
+  if (!shard || chapterSave.won || (chapterSave.shards ?? 0) >= cap || alreadyPaid(chapterSave, consolation)) return;
   chapterSave.shards = (chapterSave.shards ?? 0) + shard.amount;
   if (consolation.run) chapterSave.shardRuns = [...(chapterSave.shardRuns ?? []), consolation.run];
   const key = `${arc.protagonistId}:${shard.material}`;
@@ -228,6 +260,10 @@ export function recordChapterResult(pkg, saga, { arcId, chapterId, won, receipt 
   // World Changes (framework §1.3): a first win, or a canon event a beat of this run revealed, fires them once.
   const world = fireWorldChanges(pkg, next, { chapterId, won, revealed: revealedBy(pkg, chapterId, carry.scenes ?? []) });
   next.world = world.saga.world;
+  // A world. flag set during the run can only come from authored story (a scene's choice: package-check refuses one on
+  // a random event). The first clear keeps it, so a later chapter can call back to the choice (rebuild doc §5.2); a
+  // replay adds none, so a different answer on a replay never leaves two contradictory callbacks.
+  if (won && !previous.won) next.world = { ...next.world, flags: union(next.world.flags, (carry.flags ?? []).filter((flag) => flag.startsWith("world."))) };
   for (const reward of world.rewards) grant(reward.key, reward.rewards);
   next.credits = [...(next.credits ?? []), ...grants];
   next.run = null;

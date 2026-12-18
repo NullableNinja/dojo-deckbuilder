@@ -16,7 +16,7 @@ import cardStamps from "../../content/card-stamps.json" with { type: "json" };
 import { CAREER_SCHEMA, createEconomy, economyCards } from "../../engine/economy/collection.mjs";
 import { readTimesheet } from "../../engine/economy/timesheet.mjs";
 import { readPaidTimeOff } from "../../engine/economy/paid-time-off.mjs";
-import { ideaPay } from "../../engine/economy/earn-rules.mjs";
+import { EVENT_CARD, ideaPay } from "../../engine/economy/earn-rules.mjs";
 import { saveStorage } from "../platform/save-store.ts";
 import { softFailure } from "../platform/soft-failure.ts";
 import { recordSaveOutcome } from "../platform/save-health.ts";
@@ -81,8 +81,8 @@ export type CareerState = {
   purchases?: Purchase[];
   /** Quarter milestones paid, as "<level>:<25|50|75>" (content/packs.json levelTrack quarters). */
   claimedQuarters?: string[];
-  /** The track revision this career's Merit is on (levelTrack.curveRevision); an older one moves once (engine migrateCurve). */
-  curveRevision?: number;
+  /** The track revision this career's Merit is on (levelTrack.curveRevision); an older one moves once (engine migrateCurve). */ curveRevision?: number;
+  /** Schema 4: milestone rewards on their own ledger sources; without it they move once (engine migrateMilestoneLedger). */ milestoneLedger?: boolean;
   /** The highest Clearance Level held: the level never drops below it (no demotion). */
   levelFloor?: number;
   /** Fighters and Bosses kept from an earlier track (a retuned table never takes one away). */
@@ -288,7 +288,7 @@ export async function exportCode(state: CareerState) {
     ...(state.foils?.length ? { f: state.foils } : {}), ...(state.usage && Object.keys(state.usage).length ? { u: state.usage } : {}),
     ...(state.claimedSeries?.length ? { cs: state.claimedSeries } : {}), ...(state.purchases?.length ? { pu: state.purchases } : {}),
     ...(state.claimedQuarters?.length ? { q: state.claimedQuarters } : {}), ...(state.curveRevision ? { cv: state.curveRevision } : {}),
-    ...(state.levelFloor ? { lf: state.levelFloor } : {}), ...(state.keptRoster?.length ? { kr: state.keptRoster } : {}), ...(state.modesUsed?.length ? { mu: state.modesUsed } : {}),
+    ...(state.milestoneLedger ? { ml: 1 } : {}), ...(state.levelFloor ? { lf: state.levelFloor } : {}), ...(state.keptRoster?.length ? { kr: state.keptRoster } : {}), ...(state.modesUsed?.length ? { mu: state.modesUsed } : {}),
     ...(state.collectionMigration ? { cm: state.collectionMigration } : {}),
     ...(state.ledger ? { lg: state.ledger } : {}), ...(state.claimedGrants?.length ? { cg: state.claimedGrants } : {}),
     ...(state.storyFinishes && Object.keys(state.storyFinishes).length ? { sf: state.storyFinishes } : {}), ...(state.timesheet ? { ts: state.timesheet } : {}), ...(state.pto ? { pt: state.pto } : {}),
@@ -371,7 +371,7 @@ export async function parseCode(code: string): Promise<CareerState> {
     starterKits: data.k, opened: decodeCardSet((data.o ?? {}) as { bits?: Record<string, string>; loose?: string[] }), wallet: data.w,
     merit: data.m, meritOnly: data.mo, claimedLevels: data.l, bonusRewards: data.b, streak: data.st, stats: data.x, foils: data.f, usage: data.u,
     claimedSeries: data.cs, purchases: data.pu,
-    claimedQuarters: data.q, curveRevision: data.cv, levelFloor: data.lf, keptRoster: data.kr, modesUsed: data.mu, collectionMigration: data.cm,
+    claimedQuarters: data.q, curveRevision: data.cv, milestoneLedger: data.ml === 1, levelFloor: data.lf, keptRoster: data.kr, modesUsed: data.mu, collectionMigration: data.cm,
     ledger: data.lg, claimedGrants: data.cg, storyFinishes: data.sf, timesheet: data.ts, pto: data.pt, latestDay: data.ld, paidIds: data.pi,
   });
 }
@@ -408,8 +408,8 @@ export function normalizeState(raw: Record<string, unknown>): CareerState {
     claimedSeries: [...new Set(asStrings(raw.claimedSeries))].sort(),
     purchases: asPurchases(raw.purchases),
     claimedQuarters: [...new Set(asStrings(raw.claimedQuarters).filter((key) => /^\d+:(25|50|75)$/.test(key)))],
-    // A record without a revision was saved before the track had one: revision 1, which moves once on load.
-    curveRevision: Math.max(1, Math.floor(asNumber(raw.curveRevision, 1))),
+    // No revision stays none: the engine reads it as this track's and marks held milestones claimed, unpaid (migrateCurve).
+    ...(raw.curveRevision === undefined || raw.curveRevision === null ? {} : { curveRevision: Math.max(1, Math.floor(asNumber(raw.curveRevision, economy.curveRevision))) }), ...(raw.milestoneLedger === true ? { milestoneLedger: true } : {}),
     levelFloor: Math.max(1, Math.floor(asNumber(raw.levelFloor, 1))),
     keptRoster: [...new Set(asStrings(raw.keptRoster))],
     modesUsed: [...new Set(asStrings(raw.modesUsed))],
@@ -458,7 +458,7 @@ type StoreOptions = { storage: () => StorageLike | null; now?: () => Date; rando
  * already paid today (the rule's unitsPerDay cap), `fullPaidToday` full-pay events already today (fullPayPerDay), and
  * `practice` (a Redo the Meeting bout: pays nothing).
  */
-export type IdeaUsage = { units?: number; unitsToday?: number; fullPaidToday?: number; practice?: boolean };
+export type IdeaUsage = { units?: number; unitsToday?: number; fullPaidToday?: number; practice?: boolean; /** The card the event names (a collection key), for a rule with `eventCard`: the Daily Bout's card. */ card?: string };
 
 /** The day a change is filed on: the clock's, never before the career's latest day filed (app/today/local-day.ts). */
 const filedDay = (state: CareerState, date: Date) => calendarDay(filedDate(date, state.latestDay));
@@ -515,7 +515,7 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
    * played stay open for good. Runs once, as the career moves to this track.
    */
   const withModeHistory = (state: CareerState): CareerState => {
-    if ((state.curveRevision ?? 1) >= economy.curveRevision) return state;
+    if ((state.curveRevision ?? economy.curveRevision) >= economy.curveRevision) return state;
     const hasRecord = (name: string) => orWhenStorageFails(() => storage()?.getItem(`${SAVE_PREFIX}${name}`) != null, false);
     const played = modesEvidenced(state, hasRecord);
     return { ...state, modesUsed: [...new Set([...(state.modesUsed ?? []), ...played])].sort() };
@@ -539,7 +539,7 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
    * career stored as schema 2 must read as newer to a pre-ledger build before it next changes).
    */
   function settleStored(stored: CareerState, olderSchema = false): CareerState {
-    const moved = (stored.curveRevision ?? 1) < economy.curveRevision;
+    const moved = stored.curveRevision === undefined || stored.curveRevision < economy.curveRevision;
     // One collection (cut-over M11): every owned First Printing card, foil and stamp moves onto its Second Printing
     // twin once. Versioned and idempotent; the save before it stays as the backup record (writeRecord).
     const migrated = economy.migrateToOneCollection(stored);
@@ -680,7 +680,7 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
      */
     fileIdeaPay(ruleId: string, receiptId: string, usage: IdeaUsage = {}): Payroll {
       const grants = ideaPay(earnRules, ruleId, usage) as Record<string, number>;
-      const rewards = Object.entries(grants).map(([kind, count]) => ({ kind, count }));
+      const rewards = Object.entries(grants).filter(([kind]) => kind !== EVENT_CARD || usage.card).map(([kind, count]) => (kind === EVENT_CARD ? { kind, count, catalogId: usage.card } : { kind, count }));
       return rewards.length ? grantEventRewards({ receiptId, mode: `idea:${ruleId}`, rewards }) : emptyPayroll("rule-off");
     },
     /** Note that the player has played a mode, so it stays open for them whatever the table says later. */
@@ -690,7 +690,7 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
         return fresh.length ? { ...state, modesUsed: [...(state.modesUsed ?? []), ...fresh].sort() } : state;
       });
     },
-    /** File one card outside a booster (the Card of the Day). */
+    /** File one card outside a booster (Lost & Found's pick). */
     claimCard(catalogId: string) {
       let result: { cards: string[]; error: string | null } = { cards: [], error: get().status === "career" ? null : "no-career" };
       update((state) => {

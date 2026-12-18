@@ -10,14 +10,14 @@ import { nextRng, pickWeighted, sampleWeighted } from "./streams.mjs";
 import { enqueue } from "./run-state.mjs";
 import { perkInSeason } from "./event-sets.mjs";
 
-export const PERK_RARITIES = Object.freeze(["common", "uncommon", "rare"]);
+export const PERK_RARITIES = /* @__PURE__ */ Object.freeze(["common", "uncommon", "rare"]);
 const RARITY_WEIGHT = { common: 6, uncommon: 3, rare: 1 };
 /** The level from which a level-up may offer rarer perks than common. */
 const COMMONS_UNTIL_LEVEL = 2;
 const OFFER_SIZE = 3;
 const BOUT_RELEVANT_MIN = 2;
 /** What a level-up offers when a small package has no perk left to show: never an empty choice. */
-const STEADY_PROGRESS = Object.freeze({ label: "Steady Progress", text: "+2 max HP.", effects: Object.freeze([{ kind: "maxHp", amount: 2 }]), board: false, tags: [] });
+const STEADY_PROGRESS = /* @__PURE__ */ Object.freeze({ label: "Steady Progress", text: "+2 max HP.", effects: Object.freeze([{ kind: "maxHp", amount: 2 }]), board: false, tags: [] });
 /** Picks of one tag after which offers lean toward that tag, and how hard. */
 const LEAN_AFTER_PICKS = 2;
 const LEAN_WEIGHT = 2;

@@ -3,6 +3,7 @@
 // one), then the recipes, the Forge Five slots (the cards that are in the player's matches) and the Gold Stars with
 // their two doors, Improve a card and Upgrade a fighter. Phones stack them in that order; wider screens put the
 // Forge Five and the Gold Stars in a second column.
+import { PhoneFold } from "../ui/phone-fold";
 import { useRef, type ReactNode } from "react";
 import { CardFace } from "../cards/card-face";
 import { costOf, faceFor, type ForgeDesign } from "./card-forge";
@@ -88,8 +89,25 @@ function GoldStarsPanel({ onImprove, onFighter }: Pick<HomeProps, "onImprove" | 
     </div>
     {started && <div className="forge-doors">
       <button type="button" className="forge-door" onClick={onImprove}><b>Improve a card</b><span>1 Gold Star · +1 Attack Power or Guard</span></button>
-      <button type="button" className="forge-door" onClick={onFighter}><b>Upgrade a fighter</b><span>1 Gold Star · One Field Commendation</span></button>
+      <button type="button" className="forge-door" onClick={onFighter}><b>Upgrade a fighter</b><span>Personnel Track · 10 levels per fighter</span></button>
     </div>}
+  </section>;
+}
+
+/**
+ * Phones and small tablets: Gold Stars to spend, right under the hero, so they are not at the bottom of a long page
+ * (design study W1-21). A component in reading order, not a reordered grid, so focus follows what the eye sees; wider
+ * screens hide it (card-forge.css) and keep the side panel.
+ */
+function ForgeGoldStarsBanner({ onImprove, onFighter }: Pick<HomeProps, "onImprove" | "onFighter">) {
+  const { wallet } = useGoldStars();
+  if (wallet.balance <= 0) return null;
+  return <section className="forge-gold-banner" aria-label="Gold Stars to spend">
+    <p><span aria-hidden="true">★ </span><b>{goldStars(wallet.balance)}</b> to spend</p>
+    <div className="forge-gold-banner__actions">
+      <button type="button" className="button ghost" onClick={onImprove}>Improve a card</button>
+      <button type="button" className="button ghost" onClick={onFighter}>Upgrade a fighter</button>
+    </div>
   </section>;
 }
 
@@ -107,6 +125,7 @@ export function ForgeHome(props: HomeProps) {
       <h1 id="forge-title" ref={title} tabIndex={-1}>Card Forge</h1>
       <p>Make your own card. Put it in your <ForgeTerm word="Market" /> and it shows up in your matches.</p>
     </header>
+    <ForgeGoldStarsBanner {...props} />
     <div className="forge-home-grid">
       <div className="forge-home-main">
         <section className="forge-panel forge-start paper-stack" aria-labelledby="forge-start-title">
@@ -126,8 +145,10 @@ export function ForgeHome(props: HomeProps) {
         <section className="forge-panel paper-stack" aria-labelledby="forge-recipes-title">
           <span className="eyebrow">Or start from a recipe</span>
           <h2 id="forge-recipes-title">{recipes.length} ready-made recipes</h2>
-          <p>Each one is a finished, fairly priced card. Change anything before you save.</p>
-          <ul className="forge-recipes is-compact" data-pager-ignore="">{recipes.map((recipe) => <RecipeRow key={recipe.id} recipe={recipe} pictures={pictures} onPick={onRecipe} />)}</ul>
+          <PhoneFold title="See the recipes" hint={`${recipes.length} cards`}>
+            <p>Each one is a finished, fairly priced card. Change anything before you save.</p>
+            <ul className="forge-recipes is-compact" data-pager-ignore="">{recipes.map((recipe) => <RecipeRow key={recipe.id} recipe={recipe} pictures={pictures} onPick={onRecipe} />)}</ul>
+          </PhoneFold>
         </section>
       </div>
       <div className="forge-home-side">

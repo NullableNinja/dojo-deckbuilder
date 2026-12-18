@@ -18,7 +18,7 @@ const fullyBlocked = (event) => event.damage === 0 && event.defense != null;
  * Every event kind a rule may score, as the engine log records it: which log entries are that kind, and which seat
  * the entry belongs to. "block" reads the same attack entry from the defender's side, when they put up a defense card.
  */
-export const EVENT_KINDS = Object.freeze({
+export const EVENT_KINDS = /* @__PURE__ */ Object.freeze({
   attack: { matches: isAttack, seatOf: (event) => event.attacker },
   block: { matches: (event) => isAttack(event) && event.defense != null, seatOf: (event) => event.defender },
   knockout: { matches: (event) => event.type === "knockout", seatOf: (event) => event.by },
@@ -110,6 +110,21 @@ export function scoreRule(rule, events, { seat, quarterRounds = DEFAULT_QUARTER_
 export function scoreEvents(rules, events, { seat, quarterRounds = DEFAULT_QUARTER_ROUNDS, earnedToday = {} }) {
   const scored = rules.map((rule) => scoreRule(rule, events, { seat, quarterRounds, earnedToday: earnedToday[rule.id] ?? 0 }));
   return { total: scored.reduce((sum, rule) => sum + rule.points, 0), rules: scored };
+}
+
+/**
+ * The log a finished match files: its events, plus a "knockout" entry for each knocked-out seat the log does not name
+ * when the match was won by knockout. A 1v1 Quick Duel ends on its K.O. without logging one (engine/game-base.mjs
+ * checkWinner keeps its certified log bit for bit), so the K.O. that wins the match is added here, at filing.
+ * @param {{ events: object[], winner?: number|null, reason?: string, round?: number, players?: { id: number, hp: number }[] }} record
+ */
+export function filedEvents(record) {
+  const events = record.events ?? [];
+  if (record.winner == null || record.reason !== "knockout") return events;
+  const named = new Set(events.filter((event) => event.type === "knockout").map((event) => event.player));
+  const missing = (record.players ?? []).filter((player) => player.id !== record.winner && player.hp <= 0 && !named.has(player.id));
+  if (!missing.length) return events;
+  return [...events, ...missing.map((player) => ({ type: "knockout", player: player.id, by: record.winner, round: record.round ?? lastRound(events) }))];
 }
 
 // ---- Clauses -------------------------------------------------------------------------------------------------------

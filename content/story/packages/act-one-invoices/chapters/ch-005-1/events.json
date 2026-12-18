@@ -1,0 +1,830 @@
+[
+  {
+    "id": "ch-005-1-c01-two-thousand-eleven",
+    "title": "Two Thousand and Eleven",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-005-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "Department postal queue: 2,011 disputed records. Estimated reply: after the license renewal."
+      }
+    ],
+    "options": [
+      {
+        "label": "Carry a stack to Karen",
+        "effects": [
+          {
+            "kind": "objective.progress",
+            "amount": 1
+          },
+          {
+            "kind": "hp",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Add your own complaint to the pile",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-005-1-c02-one-star",
+    "title": "One Star",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-005-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "COMPLAINT RECEIVED. RATING: ONE STAR. CHARGE FOR RATING: ONE STAR'S WORTH, ROUNDED UP."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pay in Receipts",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Rate the charge, in person",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-005-1-c03-second-best-pen",
+    "title": "The Second-Best Pen",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-005-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Entry. Coach Karen still has my second-best pen. I am not upset. I have written down that I am not upset."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask Karen for the pen back",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.asked-for-the-pen"
+          }
+        ]
+      },
+      {
+        "label": "Lend the night desk your own",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "token.add",
+            "token": "nudge",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-005-1-c04-form-e-e",
+    "title": "Form E-E",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-005-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "To escalate, complete Form E. To escalate Form E, complete Form E-E."
+      }
+    ],
+    "options": [
+      {
+        "label": "Complete both",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -2
+          },
+          {
+            "kind": "xp",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "label": "Go straight to the top of the pile",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 10
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-005-1-c05-ask-me",
+    "title": "Ask Me",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-005-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "Bobby, at the gate: “Ask me. That's the whole statement. Ask me first.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask him",
+        "effects": [
+          {
+            "kind": "objective.progress",
+            "amount": 1
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Read his equipment tag instead",
+        "effects": [
+          {
+            "kind": "curse.add",
+            "curse": "rude"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-005-1-c06-the-cups",
+    "title": "The Cups, Separately",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-005-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“And the cups?” “The cups are a separate page, Margo. I know exactly where it is.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Find the cup page",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.cup-page"
+          }
+        ]
+      },
+      {
+        "label": "Bring her a clean cup",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-005-1-c07-witness-line",
+    "title": "The Witness Line",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-005-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "WITNESS: ________ (A PERSON). IF YOU ARE EQUIPMENT, PLEASE SEE OVERLEAF."
+      }
+    ],
+    "options": [
+      {
+        "label": "Sign as a person",
+        "effects": [
+          {
+            "kind": "flag.set",
+            "flag": "run.signed-as-person"
+          },
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Turn it over",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "witness",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-005-1-c08-punch-rental",
+    "title": "Punch Rental",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-005-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "PUNCH RENTAL. 412 PUNCHES RECEIVED. BILLED TO: SENTRY BOBBY."
+      }
+    ],
+    "options": [
+      {
+        "label": "Contest it on the mat",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Carry it yourself, by hand",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-005-1-c09-which-tuesday",
+    "title": "Which Tuesday",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-005-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Hall booked for the Board. Chairs: twelve. Recording secretary: one. Date: Tuesday."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask which Tuesday",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.which-tuesday"
+          }
+        ]
+      },
+      {
+        "label": "Set out a thirteenth chair",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-005-1-c10-margo-and-margo",
+    "title": "Margo and Margo",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-005-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“If the other Margo turns up, she's on the earlier shift. I'm told I'm very punctual about it.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Fold the duplicate",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Save her a chair",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.saved-a-chair"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-005-1-c15-speak-to-the-manager",
+    "title": "The Manager",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-005-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“I'd like to speak to the manager.” “You are speaking to the manager, Karen.” “Then I'd like to speak to her boss.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Escalate with her",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Find out who her boss is",
+        "effects": [
+          {
+            "kind": "flag.set",
+            "flag": "run.karen-boss"
+          },
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-005-1-c16-stop-signal",
+    "title": "The Stop Signal",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-005-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Every demonstration bout must have a stop signal both parties can give. Equipment is not a party. (See amendment pending.)"
+      }
+    ],
+    "options": [
+      {
+        "label": "Give Bobby the signal",
+        "effects": [
+          {
+            "kind": "flag.set",
+            "flag": "run.bobby-has-the-signal"
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Practise the signal",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "you",
+            "hp": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-005-1-c11-the-ring",
+    "title": "The Ring on the Complaint",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-005-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Entry. Coach Karen's first complaint has a coffee ring. She says it's the one she's proud of. I've stopped asking about the cup."
+      }
+    ],
+    "options": [
+      {
+        "label": "Admire the ring",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Make her a coaster",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "token.add",
+            "token": "reroll",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-005-1-c12-recorded-by-temp",
+    "title": "Recorded by: TEMP",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-005-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes, page one. Recorded by: TEMP. The secretary's chair is still empty. Someone has dusted it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave the chair as it is",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Dust it again",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-005-1-c13-hinge",
+    "title": "The Complaint Box Hinge",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-005-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "The complaint box hinge is broken. Please file complaints about the hinge in the complaint box."
+      }
+    ],
+    "options": [
+      {
+        "label": "Fetch a screwdriver",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "shop",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "File the complaint",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "hp",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-005-1-c14-second-copy",
+    "title": "The Second Copy",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-005-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Why two copies, Coach?” “I thought two would get us heard sooner.” “Did they?” “They got us billed twice.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Shred the spare",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Keep it, to remember",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-005-1-c17-docket",
+    "title": "The Docket",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-005-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "Field clerk wanted. Duties: carry the docket, ask each speaker to check the record. Pay: the record is correct."
+      }
+    ],
+    "options": [
+      {
+        "label": "Take the docket",
+        "effects": [
+          {
+            "kind": "card.add",
+            "pool": "market",
+            "offer": 3
+          }
+        ]
+      },
+      {
+        "label": "Read the docket first",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 10
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-005-1-c18-bobby-asks",
+    "title": "Bobby Asks",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-005-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Coach. When it's over, can I keep the box that says PERSON? I'd like to have it somewhere I can see it.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Cut it out for him",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Frame the whole form",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  }
+]

@@ -12,11 +12,12 @@ import { QUIET_LANDINGS, packageEvents } from "./package.mjs";
 import { splitLine } from "./lines.mjs";
 import { OUTSIDE_KINDS, WORLD_EFFECT_KINDS } from "./world.mjs";
 import { setProblems } from "./event-sets.mjs";
+import { checkArcShape } from "./case-check.mjs";
 
-export const LIMITS = Object.freeze({ passingShare: 0.15, shortcuts: 1, topologies: 4, line: 140, arcChapters: [4, 6], boardTiles: [24, 40], chapterEvents: 12, replayOnly: 6, deliveryShare: 0.4, nonNumericShare: 0.5, gambleHp: -6, gambleReceipts: -5, junctionLook: 12, perks: 40 });
-export const BEAT_KINDS = Object.freeze(["caption", "line", "action", "choice", "cut", "illustration"]);
-export const VISUAL_CUES = Object.freeze(["impact", "reveal", "quiet"]);
-const BEAT_DELIVERIES = Object.freeze(["night_book", "minutes", "narrator_caption", "memo", "sticky_note", "overheard"]);
+export const LIMITS = /* @__PURE__ */ Object.freeze({ passingShare: 0.15, shortcuts: 1, topologies: 4, line: 140, arcChapters: [4, 6], boardTiles: [24, 40], chapterEvents: 12, replayOnly: 6, deliveryShare: 0.4, nonNumericShare: 0.5, gambleHp: -6, gambleReceipts: -5, junctionLook: 12, perks: 40 });
+export const BEAT_KINDS = /* @__PURE__ */ Object.freeze(["caption", "line", "action", "choice", "cut", "illustration"]);
+export const VISUAL_CUES = /* @__PURE__ */ Object.freeze(["impact", "reveal", "quiet"]);
+const BEAT_DELIVERIES = /* @__PURE__ */ Object.freeze(["night_book", "minutes", "narrator_caption", "memo", "sticky_note", "overheard"]);
 
 /** The closest of `options` to `word` (edit distance), for "Did you mean" suggestions. */
 export function closest(word, options) {
@@ -313,7 +314,7 @@ function checkBoard(report, context, file, board, chapter) {
 }
 
 /** Space kinds that act when the peg passes them (spaces.mjs PASSING, and the Front Desk's lap). */
-const PASSING_KINDS = Object.freeze(["start", "hazard", "witness"]);
+const PASSING_KINDS = /* @__PURE__ */ Object.freeze(["start", "hazard", "witness"]);
 
 /** The ways a board's objective can move: objective spaces, and exact landings that give objective progress. */
 const objectiveSources = (board) => (board.tiles ?? []).filter((tile) => tile.objective || (tile.exact?.effects ?? []).some((effect) => effect.kind === "objective.progress")).length;
@@ -431,8 +432,7 @@ function checkHandoff(report, context, file, path, next) {
 function checkArc(report, context, arc) {
   const file = `arcs/${arc.id}.json`;
   if (!context.refs.fighters.has(arc.protagonistId)) report.error(file, "protagonistId", `"${arc.protagonistId}" is not a fighter's Catalog ID.`);
-  const [low, high] = LIMITS.arcChapters;
-  if ((arc.chapters ?? []).length < low || arc.chapters.length > high) report.error(file, "chapters", `an arc has ${low} to ${high} chapters; this one lists ${(arc.chapters ?? []).length}.`);
+  checkArcShape(report, context, file, arc, LIMITS.arcChapters);
   for (const [index, id] of (arc.chapters ?? []).entries()) if (!context.chapters.has(id)) report.error(file, `chapters[${index}]`, `"${id}" has no chapters/${id}/chapter.json.`);
   for (const [index, next] of (arc.next ?? []).entries()) checkHandoff(report, context, file, `next[${index}]`, next);
   checkCondition(report, file, "opensAfter", arc.opensAfter);

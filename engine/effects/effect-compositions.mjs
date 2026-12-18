@@ -286,7 +286,7 @@ function zoneBeforeStatus(effects) {
  * Exact printed patterns with no resolver name, each read as plain operations: (op) => rewrite, or null when it is not
  * that pattern.
  */
-const PATTERNS = [
+const PRINTED_PATTERNS = [
   // "Your next Attack this turn gains Flow" (printed as a Flow with a next-Attack duration): a rider the next Attack takes.
   (op) => op.action === "grantFlow" && op.duration === "nextAttackThisTurn" && exactly(op.options, { consumeOn: "declaration", normalFlowLimit: true, drawAfterAttackResolve: true })
     ? { trigger: op.trigger, action: "choice", target: "self", options: { operation: "nextAttackRider", flow: true } } : null,
@@ -302,8 +302,6 @@ const PATTERNS = [
     ? { trigger: op.trigger, action: "choice", target: "self", ...(op.limit ? { limit: op.limit } : {}), options: { operation: "nextKataBonus", focus: op.amount } } : null,
 ];
 
-PATTERNS.push(...LOCATION_PATTERNS);
-
 /** The operations with every conditional on exactly `[condition]` replaced by the branch that holds (null if `[condition]`
  * is used any other way). */
 function settleCondition(ops, condition, holds) {
@@ -316,20 +314,24 @@ function settleCondition(ops, condition, holds) {
 
 // "You may discard 1 other card as a cost. ... If you paid that cost, ...": two labelled options, the paid one with the
 // discard as its cost; the "if you paid" conditional becomes the branch each option implies.
-PATTERNS.push((op) => {
+function optionalDiscardCost(op) {
   const o = op.options;
   if (op.action !== "choice" || !o || Array.isArray(o) || !exactly(o, { optionalCost: o.optionalCost, bind: o.bind }) || typeof o.bind !== "string") return null;
   const cost = o.optionalCost;
   if (!exactly(cost, { action: "discard", target: "self", amount: 1, excludeSource: true })) return null;
   const paid = { kind: "costPaid", value: o.bind };
   return choose(op, [{ label: "Discard 1 card first", costs: [discardFromHand(1)], effects: settleCondition(op.then, paid, true) }, { label: "Do not pay", effects: settleCondition(op.then, paid, false) }]);
-});
+}
+
 // "Choose one: ink; or deadline" printed as named modes that a following conditional reads.
-PATTERNS.push((op) => {
+function namedModes(op) {
   const o = op.options;
   if (op.action !== "choice" || !o || Array.isArray(o) || !exactly(o, { modes: o.modes }) || !Array.isArray(o.modes) || o.modes.length < 2 || !o.modes.every((mode) => typeof mode === "string")) return null;
   return choose(op, o.modes.map((mode) => ({ label: mode[0].toUpperCase() + mode.slice(1), effects: settleCondition(op.then, { kind: "chosenMode", value: mode }, true).flatMap((child) => child?.action === "conditional" && child.conditions?.[0]?.kind === "chosenMode" && child.conditions.length === 1 ? [].concat(child.else ?? []) : [child]) })));
-});
+}
+
+/** Every printed-text pattern, tried in order: the general ones, the Location ones, then the two above. */
+const PATTERNS = [...PRINTED_PATTERNS, ...LOCATION_PATTERNS, optionalDiscardCost, namedModes];
 
 /** Labelled options whose one cost is "remove one chosen status" become one option per status that can be removed. */
 function expandChosenStatusCost(option) {

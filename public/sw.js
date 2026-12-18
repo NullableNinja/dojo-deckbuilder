@@ -6,10 +6,13 @@ const ESSENTIAL = __SW_ESSENTIAL__;
 const PACKS = __SW_PACKS__;
 const FILE_BYTES = __SW_FILE_BYTES__;
 const CACHE_PREFIX = "paper-fu-companion-";
-const CACHE_NAME = `${CACHE_PREFIX}${BUILD}`;
-const ASSET_CACHE = `${CACHE_PREFIX}assets`;
 const NAVIGATION_WAIT_MS = 4000;
 const scopeUrl = new URL(self.registration.scope);
+// The origin can be shared with sibling sites (GitHub Pages serves every project of an account from one origin), so
+// this app's caches carry its own path, and it reads, replaces and deletes only those, never another site's.
+const APP_PREFIX = `${CACHE_PREFIX}${scopeUrl.pathname}:`;
+const CACHE_NAME = `${APP_PREFIX}${BUILD}`;
+const ASSET_CACHE = `${APP_PREFIX}assets`;
 const scoped = (path) => new URL(path, scopeUrl).toString();
 const SHELL = scoped("./");
 const MANIFEST = scoped("./.offline-build-manifest");
@@ -65,7 +68,9 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    const older = keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME && key !== ASSET_CACHE);
+    // Caches from before the names carried the path are this app's own leftovers: dropped once.
+    await Promise.all(keys.filter((key) => /^paper-fu-companion-(?:[0-9a-f]{16}|assets)$/.test(key)).map((key) => caches.delete(key)));
+    const older = keys.filter((key) => key.startsWith(APP_PREFIX) && key !== CACHE_NAME && key !== ASSET_CACHE);
     const previous = older.pop();
     await Promise.all(older.map((key) => caches.delete(key)));
     const assets = await caches.open(ASSET_CACHE);
@@ -85,6 +90,15 @@ self.addEventListener("message", (event) => {
   const request = event.data;
   if (request?.type === "ACTIVATE_UPDATE") {
     event.waitUntil(self.skipWaiting());
+    return;
+  }
+  if (request?.type === "KEEP_LOADED") {
+    // A first visit loads Home and its shared modules before this worker controls the page, so those requests never
+    // reach the fetch handler and later pages reuse them from memory: nothing would keep them, and an offline reload of
+    // a page the player already opened would fail. The page names what it loaded; only this build's files are kept.
+    const known = new Set(ASSETS);
+    const paths = Array.isArray(request.paths) ? request.paths.filter((path) => typeof path === "string" && known.has(path)) : [];
+    if (paths.length) event.waitUntil(caches.open(ASSET_CACHE).then((cache) => downloadFiles(cache, paths, "low")));
     return;
   }
   const result = event.ports[0];
@@ -129,7 +143,7 @@ async function navigation(request) {
     // Each worker keeps only its own page, so its offline page and files always match.
     if (response && response.status < 500) return response;
   } catch { /* offline: fall through to the kept page */ }
-  return (await caches.match(SHELL, { cacheName: CACHE_NAME })) ?? network;
+  return (await (await caches.open(CACHE_NAME)).match(SHELL)) ?? network;
 }
 
 self.addEventListener("fetch", (event) => {
@@ -145,7 +159,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(caches.open(ASSET_CACHE).then((cache) => cache.match(request, { ignoreSearch: true, ignoreVary: true })).then((kept) => kept ?? fromNetwork(request, ASSET_CACHE)));
     return;
   }
-  event.respondWith(caches.match(request).then((kept) => {
+  event.respondWith(caches.open(CACHE_NAME).then((cache) => cache.match(request)).then((kept) => {
     const fresh = fromNetwork(request);
     if (kept) { event.waitUntil(fresh.catch(() => undefined)); return kept; }
     return fresh;

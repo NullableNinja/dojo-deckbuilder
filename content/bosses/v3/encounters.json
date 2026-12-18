@@ -1,0 +1,914 @@
+{
+  "$comment": "Bosses V3 encounters (docs/bosses-v3.md \u00a75, engine/bosses/v3/encounter.mjs). Starting numbers; the V3 sim tunes them (build step 3).",
+  "revision": 3,
+  "encounters": [
+    {
+      "id": "cone-rival",
+      "profile": "DDB-BPR-CORE-002",
+      "stage": "rival",
+      "hp": 50,
+      "composure": 2,
+      "arsenal": [
+        "DDB-BAT-BBZ-001",
+        "DDB-BAT-BBZ-002",
+        "DDB-BDF-CORE-003",
+        "DDB-BDF-CORE-004"
+      ],
+      "phases": [
+        {
+          "id": "mandatory-reroute",
+          "name": "Mandatory Reroute",
+          "attackBonus": 2,
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-001",
+                "power": 3
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-002",
+                "power": 3
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-002",
+                "power": 3
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-001",
+                "power": 3
+              }
+            ]
+          ]
+        },
+        {
+          "id": "double-parked",
+          "name": "Double-Parked",
+          "trigger": {
+            "hpFractionAtMost": 0.5
+          },
+          "attackBonus": 2,
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-001",
+                "power": 3
+              },
+              {
+                "verb": "guardUp",
+                "card": "DDB-BDF-CORE-003"
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-002",
+                "power": 3
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-002",
+                "power": 3
+              },
+              {
+                "verb": "guardUp",
+                "card": "DDB-BDF-CORE-004"
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-001",
+                "power": 3
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "snack-fu-rival",
+      "profile": "DDB-BPR-CORE-009",
+      "stage": "rival",
+      "hp": 72,
+      "composure": 2,
+      "arsenal": [
+        "DDB-BAT-BBZ-003",
+        "DDB-BAT-BBZ-004"
+      ],
+      "phases": [
+        {
+          "id": "out-of-order",
+          "name": "Out of Order",
+          "attackBonus": 2,
+          "start": [
+            {
+              "verb": "deadline",
+              "id": "dispensing",
+              "turns": 2,
+              "postpone": {
+                "damage": 5,
+                "times": 1
+              },
+              "due": {
+                "nextStrikePower": 2
+              }
+            }
+          ],
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-003",
+                "power": 3
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-004",
+                "power": 3
+              }
+            ]
+          ]
+        },
+        {
+          "id": "jumbo-size",
+          "name": "Jumbo Size",
+          "trigger": {
+            "hpFractionAtMost": 0.5
+          },
+          "attackBonus": 2,
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-003",
+                "power": 3
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-004",
+                "power": 3
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-004",
+                "notice": 2,
+                "interrupt": 6,
+                "power": 3
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-003",
+                "power": 3
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custodian-rival",
+      "profile": "DDB-BPR-CORE-011",
+      "stage": "rival",
+      "hp": 45,
+      "composure": 2,
+      "arsenal": [
+        "DDB-BAT-BBZ-005",
+        "DDB-BAT-BBZ-006",
+        "DDB-BDF-CORE-001",
+        "DDB-BDF-CORE-003",
+        "DDB-BDF-CORE-004"
+      ],
+      "phases": [
+        {
+          "id": "pending-approval",
+          "name": "Pending Approval",
+          "attackBonus": 2,
+          "turns": [
+            [
+              {
+                "verb": "guardUp",
+                "card": "DDB-BDF-CORE-001"
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-005",
+                "power": 3
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-006",
+                "power": 3
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "card": "DDB-BDF-CORE-003"
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-005",
+                "power": 3
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-006",
+                "power": 3
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "card": "DDB-BDF-CORE-004"
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-005",
+                "power": 3
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-006",
+                "power": 3
+              }
+            ]
+          ]
+        },
+        {
+          "id": "approved-in-triplicate",
+          "name": "Approved in Triplicate",
+          "trigger": {
+            "hpFractionAtMost": 0.5
+          },
+          "attackBonus": 2,
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-006",
+                "power": 3
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-005",
+                "power": 3
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "card": "DDB-BDF-CORE-003"
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-006",
+                "power": 3
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-005",
+                "power": 3
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clipwell-mini-boss",
+      "profile": "DDB-BPR-CORE-005",
+      "stage": "mini-boss",
+      "hp": 66,
+      "composure": 3,
+      "arsenal": [
+        "DDB-BAT-BBZ-007",
+        "DDB-BAT-BBZ-008"
+      ],
+      "phases": [
+        {
+          "id": "form-11-b",
+          "name": "Form 11-B",
+          "start": [
+            {
+              "verb": "deadline",
+              "id": "filing-deadline",
+              "turns": 3,
+              "postpone": {
+                "damage": 6,
+                "times": 2
+              },
+              "due": {
+                "nextStrikePower": 2
+              }
+            }
+          ],
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-007",
+                "power": 4
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-008",
+                "power": 4
+              }
+            ]
+          ]
+        },
+        {
+          "id": "triplicate",
+          "name": "Triplicate",
+          "trigger": {
+            "anyOf": [
+              {
+                "deadlineFired": "filing-deadline"
+              },
+              {
+                "hpFractionAtMost": 0.5
+              }
+            ]
+          },
+          "start": [
+            {
+              "verb": "deadline",
+              "id": "filing-deadline",
+              "turns": 2,
+              "postpone": {
+                "damage": 6,
+                "times": 1
+              },
+              "due": {
+                "nextStrikePower": 2
+              },
+              "repeat": true
+            }
+          ],
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-008",
+                "power": 4
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-007",
+                "power": 4
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-007",
+                "power": 4
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-008",
+                "power": 4
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cinder-mini-boss",
+      "profile": "DDB-BPR-CORE-008",
+      "stage": "mini-boss",
+      "hp": 78,
+      "composure": 4,
+      "arsenal": [
+        "DDB-BAT-BBZ-009",
+        "DDB-BAT-BBZ-010",
+        "DDB-BDF-CORE-005"
+      ],
+      "phases": [
+        {
+          "id": "objection",
+          "name": "Objection",
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-009",
+                "power": 2
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-010",
+                "power": 2
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "card": "DDB-BDF-CORE-005"
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-009",
+                "power": 2
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-010",
+                "power": 2
+              }
+            ]
+          ]
+        },
+        {
+          "id": "closing-argument",
+          "name": "Closing Argument",
+          "trigger": {
+            "hpFractionAtMost": 0.5
+          },
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-009",
+                "power": 2
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-010",
+                "power": 2
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-010",
+                "notice": 2,
+                "interrupt": 6,
+                "power": 2
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "buffer-mini-boss",
+      "profile": "DDB-BPR-CORE-004",
+      "stage": "mini-boss",
+      "hp": 95,
+      "composure": 3,
+      "arsenal": [
+        "DDB-BAT-BBZ-011",
+        "DDB-BAT-BBZ-012"
+      ],
+      "phases": [
+        {
+          "id": "caution-sign",
+          "name": "Caution Sign",
+          "start": [
+            {
+              "verb": "armorPart",
+              "id": "wet-floor-sign",
+              "hp": 10,
+              "reduction": 2,
+              "zone": "Low"
+            }
+          ],
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-011",
+                "power": 3
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-012",
+                "power": 3
+              }
+            ]
+          ]
+        },
+        {
+          "id": "buffing-cycle",
+          "name": "Buffing Cycle",
+          "trigger": {
+            "anyOf": [
+              {
+                "partBroken": "wet-floor-sign"
+              },
+              {
+                "hpFractionAtMost": 0.5
+              }
+            ]
+          },
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-011",
+                "power": 3
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-012",
+                "power": 3
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-012",
+                "notice": 2,
+                "interrupt": 6,
+                "power": 3
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warranty-void-final-boss",
+      "profile": "DDB-BPR-CORE-010",
+      "stage": "final-boss",
+      "hp": 105,
+      "composure": 3,
+      "arsenal": [
+        "DDB-BAT-BBZ-013",
+        "DDB-BAT-BBZ-014",
+        "DDB-BAT-BBZ-015"
+      ],
+      "phases": [
+        {
+          "id": "out-of-the-box",
+          "name": "Out of the Box",
+          "start": [
+            {
+              "verb": "armorPart",
+              "id": "warranty-plating",
+              "hp": 10,
+              "reduction": 2
+            }
+          ],
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-013",
+                "power": 2
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-014",
+                "power": 2
+              }
+            ]
+          ]
+        },
+        {
+          "id": "self-repair",
+          "name": "Self-Repair",
+          "trigger": {
+            "partBroken": "warranty-plating"
+          },
+          "start": [
+            {
+              "verb": "deadline",
+              "id": "recall-notice",
+              "turns": 3,
+              "postpone": {
+                "damage": 6,
+                "times": 2
+              },
+              "due": {
+                "nextStrikePower": 3
+              }
+            }
+          ],
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-014",
+                "power": 2
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-013",
+                "power": 2
+              }
+            ]
+          ]
+        },
+        {
+          "id": "warranty-expired",
+          "name": "Warranty Expired",
+          "trigger": {
+            "hpFractionAtMost": 0.35
+          },
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-013",
+                "power": 2
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-014",
+                "power": 2
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-015",
+                "notice": 2,
+                "interrupt": 8,
+                "power": 2
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-013",
+                "power": 2
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "foldwell-final-boss",
+      "profile": "DDB-BPR-CORE-003",
+      "stage": "final-boss",
+      "hp": 77,
+      "composure": 3,
+      "arsenal": [
+        "DDB-BAT-BBZ-016",
+        "DDB-BAT-BBZ-017",
+        "DDB-BAT-BBZ-018",
+        "DDB-BDF-CORE-001",
+        "DDB-BDF-CORE-003",
+        "DDB-BDF-CORE-002"
+      ],
+      "phases": [
+        {
+          "id": "seating-chart",
+          "name": "Seating Chart",
+          "attackBonus": 1,
+          "turns": [
+            [
+              {
+                "verb": "guardUp",
+                "card": "DDB-BDF-CORE-001"
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-016",
+                "power": 2
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-017",
+                "power": 2
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "card": "DDB-BDF-CORE-003"
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-016",
+                "power": 2
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-017",
+                "power": 2
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "card": "DDB-BDF-CORE-002"
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-017",
+                "power": 2
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-016",
+                "power": 2
+              }
+            ]
+          ]
+        },
+        {
+          "id": "reassignment",
+          "name": "Reassignment",
+          "trigger": {
+            "hpFractionAtMost": 0.6
+          },
+          "attackBonus": 1,
+          "turns": [
+            [
+              {
+                "verb": "guardUp",
+                "card": "DDB-BDF-CORE-003"
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-016",
+                "power": 2
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-017",
+                "power": 2
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-018",
+                "notice": 2,
+                "interrupt": 7,
+                "power": 2
+              }
+            ]
+          ]
+        },
+        {
+          "id": "head-of-the-table",
+          "name": "Head of the Table",
+          "trigger": {
+            "hpFractionAtMost": 0.3
+          },
+          "attackBonus": 1,
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-017",
+                "power": 2
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-016",
+                "power": 2
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "archive-final-boss",
+      "profile": "DDB-BPR-CORE-001",
+      "stage": "final-boss",
+      "hp": 100,
+      "composure": 3,
+      "arsenal": [
+        "DDB-BAT-BBZ-019",
+        "DDB-BAT-BBZ-020",
+        "DDB-BAT-BBZ-021"
+      ],
+      "phases": [
+        {
+          "id": "locked-drawers",
+          "name": "Locked Drawers",
+          "start": [
+            {
+              "verb": "armorPart",
+              "id": "acting-lock",
+              "hp": 8,
+              "reduction": 3,
+              "zone": "Mid"
+            }
+          ],
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-019",
+                "power": 2
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-020",
+                "power": 2
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-020",
+                "power": 2
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-019",
+                "power": 2
+              }
+            ]
+          ]
+        },
+        {
+          "id": "cross-reference",
+          "name": "Cross-Reference",
+          "trigger": {
+            "partBroken": "acting-lock"
+          },
+          "start": [
+            {
+              "verb": "deadline",
+              "id": "overdue-notice",
+              "turns": 2,
+              "postpone": {
+                "damage": 6,
+                "times": 2
+              },
+              "due": {
+                "nextStrikePower": 2
+              },
+              "repeat": true
+            }
+          ],
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-020",
+                "power": 2
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-019",
+                "power": 2
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-019",
+                "power": 2
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-020",
+                "power": 2
+              }
+            ]
+          ]
+        },
+        {
+          "id": "the-sequel",
+          "name": "The Sequel",
+          "trigger": {
+            "hpFractionAtMost": 0.3
+          },
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-019",
+                "power": 2
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-020",
+                "power": 2
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-021",
+                "notice": 2,
+                "interrupt": 8,
+                "power": 2
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

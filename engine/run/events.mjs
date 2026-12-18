@@ -5,7 +5,7 @@
 import { conditionMet } from "../story/conditions.mjs";
 import { hashShare, pickByWeight } from "./seeds.mjs";
 
-const DEFAULT_RARITY_WEIGHTS = Object.freeze({ C: 3, U: 2, R: 1 });
+const DEFAULT_RARITY_WEIGHTS = /* @__PURE__ */ Object.freeze({ C: 3, U: 2, R: 1 });
 
 /** The run facts a `requires` reads: run flags and world flags. */
 const factsFrom = (flags, worldFlags) => ({ flags: new Set(flags ?? []), worldFlags: new Set(worldFlags ?? []) });

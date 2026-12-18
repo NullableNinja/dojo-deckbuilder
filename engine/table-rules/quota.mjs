@@ -45,7 +45,7 @@ export function quotaProblems(doc = scoringJson) {
   return problems;
 }
 
-const TABLES = quotaTables();
+const TABLES = /* @__PURE__ */ quotaTables();
 
 /** The target for a quarter (1-based): the quarter's entry, or the last one once the list runs out. */
 export const quarterTarget = (quarter, targets = TABLES.targets) => targets[Math.min(quarter, targets.length) - 1];

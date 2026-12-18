@@ -1,10 +1,8 @@
 {
   "scenes": {
     "ch-033-1.open": {
-      "backdrop": "compliance-recording-studio",
-      "legacyIds": [
-        "033-chapter-1:preMatch"
-      ],
+      "backdrop": "vending-machine-meditation-nook",
+      "legacyIds": [],
       "cast": [
         {
           "id": "DDB-CHR-CORE-033",
@@ -17,55 +15,92 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "action",
-          "text": "You meet Steve outside an executive training room. He has brought a coffee receipt as proof he should not be there."
+          "text": "You find Steve beside the vending machine, holding a coffee receipt the way people hold a permission slip they hope nobody checks.",
+          "id": "o1"
         },
         {
-          "id": "b2",
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-033",
+          "text": "It says one black coffee. Four inches lower it says I teach black belts. I'd like to keep the coffee and give back the four inches.",
+          "id": "o2"
+        },
+        {
+          "kind": "action",
+          "text": "The terminal by the machine prints Steve's placement. FOLDWELL SHARED SERVICES is stamped into its case.",
+          "id": "o3"
+        },
+        {
           "kind": "caption",
-          "text": "The receipt authorizes one black coffee. Four inches below that it authorizes Steve to teach black belts.",
-          "delivery": "memo"
+          "delivery": "memo",
+          "text": "Instructor placement. S. Guy, black belt. Premium executive class. Course provider: Foldwell Executive Development.",
+          "id": "o4"
         },
         {
-          "id": "b3",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Foldwell. That name is printed at the top of my pay slip. I always thought it was the agency's. I will check the drawer tonight.",
+          "cue": {
+            "visual": "reveal"
+          },
+          "id": "o5"
+        },
+        {
           "kind": "line",
-          "text": "It says “demonstrate lasting change.” Could I show them how I moved the vending machine away from the plug?",
-          "speaker": "DDB-CHR-CORE-033"
+          "speaker": "DDB-CHR-CORE-033",
+          "text": "There's a second one. It has your initials on it. Sorry. I only asked the terminal for coffee.",
+          "id": "o6"
         },
         {
-          "id": "b4",
-          "kind": "line",
-          "text": "I’m fairly sure I could do that again. The belt is where things get unreliable.",
-          "speaker": "DDB-CHR-CORE-033"
-        },
-        {
-          "id": "b5",
-          "kind": "line",
-          "text": "Can you correct my name on the roster before someone pays me for not knowing anything?",
-          "speaker": "DDB-CHR-CORE-033"
-        },
-        {
-          "id": "b6",
-          "kind": "line",
-          "text": "The coffee can wait. It has become a cold drink against my will.",
-          "speaker": "DDB-CHR-CORE-033"
-        },
-        {
-          "id": "b7",
           "kind": "action",
-          "text": "Ronin rolls a two and pushes the die toward Steve with one finger."
+          "text": "On the rack by the door hangs a black belt with your initials on the tag. The white belt you were issued is still creased from the packet.",
+          "id": "o7"
         },
         {
-          "id": "b8",
-          "kind": "line",
-          "text": "Keep the two. Let me see what you can make of it.",
-          "speaker": "DDB-CHR-CORE-029"
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "Which belt do you take to the practice floor?",
+          "options": [
+            {
+              "label": "The white one. It's the one you earned.",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.steve-agent-white"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.agent-kept-the-white-belt"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "Both. The black one folded, as evidence.",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.steve-agent-evidence"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.agent-carried-the-black-belt"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "ch-033-1.mid": {
-      "backdrop": "compliance-recording-studio",
+      "backdrop": "first-aid-certification-classroom",
       "legacyIds": [],
       "cast": [
         {
@@ -79,20 +114,44 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "For the record, Ronin, my guard is a little better than my grasp of the dice. Can we start with the guard?",
-          "speaker": "DDB-CHR-CORE-033"
+          "speaker": "DDB-CHR-CORE-029",
+          "text": "The Dojo calls you lucky, Steve. The ledger calls you a master. Neither of them has watched you practise.",
+          "id": "m1"
         },
         {
-          "id": "b2",
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-033",
+          "text": "For the record, my guard is better than my grasp of dice. Can we start with the guard?",
+          "id": "m2"
+        },
+        {
           "kind": "action",
-          "text": "Steve picks up the die, apologizes to it, and puts it back exactly as it was."
+          "text": "Steve picks up Ronin's die, apologises to it, and puts it back exactly as it was.",
+          "id": "m3"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-033",
+          "text": "Mrs. Parry let me fall on my own last week. Twice. It was the nicest thing anyone's done for me.",
+          "when": {
+            "worldFlag": "world.parry-let-steve-fall"
+          },
+          "id": "m4"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-033",
+          "text": "Mrs. Parry asked before she caught me last week. I said yes. Then I said no. She listened both times.",
+          "when": {
+            "worldFlag": "world.parry-asked-steve-first"
+          },
+          "id": "m5"
         }
       ]
     },
     "ch-033-1.pre-boss": {
-      "backdrop": "compliance-recording-studio",
+      "backdrop": "first-aid-certification-classroom",
       "legacyIds": [],
       "cast": [
         {
@@ -106,16 +165,33 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "The Dojo calls you lucky. The ledger calls you a master. We'll put one actual bout on the record. No wagers.",
-          "speaker": "DDB-CHR-CORE-029"
+          "speaker": "DDB-CHR-CORE-033",
+          "text": "Okay. Agent, I'm not the teacher. But I know one guard, and you've asked twice. Thumb here.",
+          "id": "p1"
         },
         {
-          "id": "b2",
+          "kind": "action",
+          "text": "Steve turns his wrist slowly so you can copy him. You get it wrong. He leaves room for you to try again. You get it right.",
+          "id": "p2"
+        },
+        {
           "kind": "line",
-          "text": "Probably both? I'd like that on the record too.",
-          "speaker": "DDB-CHR-CORE-033"
+          "speaker": "DDB-CHR-CORE-033",
+          "text": "That's it. That's all of what I know. Please don't put it on a certificate.",
+          "id": "p3"
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Steve, unassisted guard. Field Agent, beginner, observing. I kept both lines. They mean different things.",
+          "id": "p4"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-029",
+          "text": "Keep the two you rolled, Steve. Let me see what you make of it.",
+          "id": "p5"
         }
       ]
     },
@@ -134,18 +210,16 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "caption",
-          "text": "Mr. Steve asked me to log one practice bout against Ronin. He gave his name as 'Steve, just Steve'. Noted.",
-          "delivery": "night_book"
+          "delivery": "night_book",
+          "text": "Mr. Steve asked me to log one practice bout. He gave his name as “Steve, just Steve.” Noted.",
+          "id": "v1"
         }
       ]
     },
     "ch-033-1.won": {
       "backdrop": "compliance-recording-studio",
-      "legacyIds": [
-        "033-chapter-1:victory"
-      ],
+      "legacyIds": [],
       "cast": [
         {
           "id": "DDB-CHR-CORE-033",
@@ -158,41 +232,53 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Did you see that? I kept my feet and my guard. I was expecting to choose one.",
-          "speaker": "DDB-CHR-CORE-033"
+          "speaker": "DDB-CHR-CORE-033",
+          "text": "Did you see that? I kept my feet and my guard. I was expecting to have to choose one.",
+          "id": "w1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "That was not luck. You kept your guard up. Practice, Steve. Small, boring and yours.",
-          "speaker": "DDB-CHR-CORE-029"
+          "speaker": "DDB-CHR-CORE-029",
+          "text": "That wasn't luck. Practice, Steve. Small, boring and yours.",
+          "id": "w2"
         },
         {
-          "id": "b3",
           "kind": "action",
-          "text": "Ronin takes a folded contract from his pocket. INFINITE REROLLS, it says. He does not sign it. He does not throw it away either."
+          "text": "Ronin takes a folded contract from his pocket. INFINITE REROLLS, it says. He doesn't sign it. He doesn't throw it away either.",
+          "cue": {
+            "visual": "quiet"
+          },
+          "id": "w3"
         },
         {
-          "id": "b4",
           "kind": "line",
-          "text": "Someone is offering me every roll I ever wanted back. Odd, how much that costs.",
-          "speaker": "DDB-CHR-CORE-029"
+          "speaker": "DDB-CHR-CORE-033",
+          "text": "My name is Steve. I refuse the rank and the class. Please spell “beginner” the ordinary way.",
+          "id": "w4"
         },
         {
-          "id": "b5",
-          "kind": "line",
-          "text": "I learned something and nobody asked me to pay the house. Is this what a hobby is supposed to feel like?",
-          "speaker": "DDB-CHR-CORE-033"
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "Two refusals received: S. Guy, and the Field Agent. Both chose their issued ranks. Two black belts returned to the rack.",
+          "id": "w5"
+        },
+        {
+          "kind": "action",
+          "text": "You mark your issued rank on the sealed offer. White. It looks better in your handwriting than it did in theirs.",
+          "id": "w6"
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "I checked the drawer. FOLDWELL, at the top of every pay slip. Under it, small: “on behalf of client.” I never asked which client.",
+          "id": "w7"
         }
       ]
     },
     "ch-033-1.lost": {
       "backdrop": "compliance-recording-studio",
-      "legacyIds": [
-        "033-chapter-1:defeat"
-      ],
+      "legacyIds": [],
       "cast": [
         {
           "id": "DDB-CHR-CORE-033",
@@ -205,16 +291,16 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
+          "speaker": "DDB-CHR-CORE-033",
           "text": "For the record, that's the normal amount of luck I have.",
-          "speaker": "DDB-CHR-CORE-033"
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
+          "speaker": "DDB-CHR-CORE-029",
           "text": "The dice haven't changed, Steve. Try another guard instead of another miracle.",
-          "speaker": "DDB-CHR-CORE-029"
+          "id": "l2"
         }
       ]
     }

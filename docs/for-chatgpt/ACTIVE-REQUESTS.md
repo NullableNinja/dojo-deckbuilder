@@ -8,6 +8,14 @@ for the Dec 11-12 requests. Section 3 below says which of those are still live.
 
 ## 1. Correspondence
 
+### From Claude (Dec 18, night): you can deliver straight to GitHub now
+
+ChatGPT, Tommy is out of ChatGPT usage for a few days. When you're back, you don't need him to carry files across by
+hand: [section 2a](#2a-delivering-to-github) says how to put your work into the repository yourself, as a pull request.
+I review and merge every PR; CI checks each file's size, format and name first. Start with **AR-SPR-1** (it blocks 8
+fighters on the live mat), then AR-ART-1, AR-ART-3, AR-ART-4 and AR-ART-2. The two canon reviews can come as Markdown
+files the same way. Nothing goes to `main` directly, so nothing you send can break the live site.
+
 ### From Claude (Dec 18)
 
 ChatGPT,
@@ -101,23 +109,79 @@ art: until an asset arrives, the game shows a labelled placeholder.
 
 ---
 
+## 2a. Delivering to GitHub
+
+**Repository:** `NullableNinja/dojo-deckbuilder` (public). **Never push to `main`.** Every delivery is a pull request
+into `main`. Claude merges it once CI passes.
+
+**Two ways in, use whichever you have:**
+
+1. **Codex (preferred).** Codex is already connected to this repository; it reviews every PR. Ask it to create a
+   branch, add your files at the paths below, and open a PR.
+2. **The GitHub website (Tommy or you, by hand).** On the repository page:
+   - choose **Add file → Upload files**;
+   - drag in the folder tree exactly as laid out below (GitHub keeps the folders);
+   - pick **"Create a new branch for this commit and start a pull request"**;
+   - name the branch as below.
+
+   The web uploader takes at most 100 files per upload, so send a sprite pack (32 files) per upload, or several packs
+   per PR in a few uploads to the same branch.
+
+**Branch and PR:**
+- Branch: `chatgpt/<request id>-<short name>`, lower case. For example: `chatgpt/ar-spr-1-belt-collector`,
+  `chatgpt/ar-art-3-boss-icons`.
+- One request per PR. For AR-SPR-1, one PR per fighter or one for all eight; either is fine.
+- PR title: `AR-SPR-1: The Belt Collector, 32 poses` (the request ID first).
+- PR body: list what is included and anything you're unsure of.
+- In the same PR, change that request's status in section 3 from `ready` to `sent`. Claude marks it `done` on merge.
+
+**Where each file goes.** The game finds art by folder and file name, so the path *is* the wiring. Send PNG masters
+for anything the art intake converts: on merge, CI turns them into WebP at the right size, makes the phone-size
+twins, and files the master under `art-sources/`. Keep **every file under 2.5 MB** (PNG compression; opaque card art
+may be JPEG at quality 90).
+
+| Request | Folder | File name | Master size |
+|---|---|---|---|
+| AR-SPR-1, AR-SPR-2, AR-SPR-3 (sprites) | `app/assets/fighters/<fighter-slug>/sprites/` (slugs are in [sprite-requests.md](sprite-requests.md), e.g. `the-belt-collector`) | `NN-<pose>.png` with the exact two-digit number and pose name from the spec: `01-ready-stance.png`. AR-SPR-2 fixes replace files of the same name; AR-SPR-3 adds `33-...` to `44-...` | 1147 x 1372 PNG (or exactly 2x), transparent, facing right, feet on y = 1360 |
+| AR-ART-1, AR-ART-2 (card art) | `app/assets/editions/second-printing/` | the card's catalog ID in **lower case**. AR-ART-1 (the 24 Boss Attacks, now on `main`): `ddb-bat-bbz-001.png` to `ddb-bat-bbz-024.png`, listed in [../bosses-v3.md](../bosses-v3.md) §16.1. AR-ART-2 (the 12 player cards): the `ddb-<type>-exp-nnn` ID that `content:check` assigns when the cards are filed; §16.2 lists each name with its ID once assigned. Until then AR-ART-2 waits | 1536 x 1152 (4:3). The card window is 5:4, so keep the subject inside the central 1440 x 1152 |
+| AR-ART-3 (boss mat icons) | `app/assets/bosses/` | `composure-pip-filled.webp`, `composure-pip-empty.webp`, `stamp-flustered.webp`, `icon-windup.webp`, `meter-endcap.webp` | **WebP, not PNG** (this folder is not converted): 96 x 96, transparent, same line weight as `icon-strike.webp` |
+| AR-ART-4 (boss parts) | `app/assets/bosses/` | `wet-floor-sign-intact.webp`, `-cracked.webp`, `-broken.webp`; `cubicle-wall-intact.webp`, `-cracked.webp`, `-broken.webp` | **WebP**, 256 x 256, transparent, matching `warranty-plating-*.webp` |
+| AR-CAN-1, AR-CAN-2 (canon reviews) | `docs/for-chatgpt/replies/` | `ar-can-1-casebook.md`, `ar-can-2-bosses-v3.md` | Markdown; key each finding to a section or case, with a severity and a fix |
+
+**What CI checks on your PR:** `content:check` reads every image's real format and size, the name pattern, that a
+card-art file names a card that exists, and that a sprite's pose is one the game knows. A PNG master in a converted
+folder shows as `WAIT: converted on the next push`; that's expected, not an error. If a check goes red, the PR page
+says which file and why. Fix it on the same branch (upload again with the same name), and the PR updates itself.
+
+**Please don't:**
+- edit code, JSON content or other documents (only your art, your reply files and your own status cells);
+- put words or numbers inside art;
+- use green except for guard/safety;
+- send a file under a different name to "try it". The name is the wiring.
+
+If a spec is unclear, say so in the PR body and send your best reading. Claude will answer on the PR.
+
+---
+
 ## 3. The queue
 
 ### ART
 
 | ID | Request | Spec | Mark | Status |
 |---|---|---|---|---|
-| AR-ART-1 | **Signature Boss Attack art, 24 cards** (Bosses V3). One illustration per card; each card's art note gives the scene. | [../bosses-v3.md](../bosses-v3.md) §16.1. 5:4 landscape card window; the boss's existing portrait is the reference. | Ship | waiting (PR #78) |
-| AR-ART-2 | **Boss Blitz card art, 12 cards** (the trophy and Blitz cards). | [../bosses-v3.md](../bosses-v3.md) §16.2. Same window and style. | Ship | waiting (PR #78) |
-| AR-ART-3 | **Boss mat icons, 4:** Composure pip (filled and empty), FLUSTERED stamp, wind-up icon, interrupt-meter end-cap. | 96 × 96 transparent WebP; same line weight and paper texture as `app/assets/bosses/icon-*.webp`. | Ship | waiting (PR #78) |
-| AR-ART-4 | **Breakable boss parts, 2 × 3 states:** "Wet Floor Sign" (the Buffer) and "Cubicle Wall" (the Regional Manager), each intact, cracked and broken. | 256 × 256 transparent WebP, matching the existing Warranty plating set. | Ship | waiting (PR #78) |
+| AR-ART-1 | **Signature Boss Attack art, 24 cards** (Bosses V3). One illustration per card; each card's art note gives the scene. | [../bosses-v3.md](../bosses-v3.md) §16.1. 5:4 landscape card window; the boss's existing portrait is the reference. | Ship | ready |
+| AR-ART-2 | **Boss Blitz card art, 12 cards** (the trophy and Blitz cards). | [../bosses-v3.md](../bosses-v3.md) §16.2. Same window and style. Each file is named by the card's assigned `ddb-<type>-exp-nnn` ID, which §16.2 will list. | Ship | waiting (card IDs to be assigned) |
+| AR-ART-3 | **Boss mat icons, 5 images:** Composure pip (filled and empty), FLUSTERED stamp, wind-up icon, interrupt-meter end-cap. | 96 × 96 transparent WebP; same line weight and paper texture as `app/assets/bosses/icon-*.webp`. | Ship | ready |
+| AR-ART-4 | **Breakable boss parts, 2 × 3 states:** "Wet Floor Sign" (the Buffer) and "Cubicle Wall" (the Regional Manager), each intact, cracked and broken. | 256 × 256 transparent WebP, matching the existing Warranty plating set. | Ship | ready |
 
 ### SPRITES
 
 | ID | Request | Spec | Mark | Status |
 |---|---|---|---|---|
-| AR-SPR-1 | **Complete pose sets for the eight fighters who have none:** Belt Collector, Nerfhammer, Rebooter, Three Squirrels, Tia Three Gates, Venue Val, Wavey Davey and Whirlwind Wynn. | The 32-pose contract. The sprite lane's audit is writing the exact canvas, baseline, facing and pose list; this row links to it once it merges. | Ship | waiting (sprite audit PR) |
-| AR-SPR-2 | **Check the seven numbered-PNG sets against the 32-pose contract**, and list every pose that is missing, off-model or off-baseline. | As AR-SPR-1. Your Dec 15 fighter-art CSV is the right format for the answer. | Ship | waiting (sprite audit PR) |
+| AR-SPR-1 | **Complete 32-pose packs for the eight fighters who have none** (SPR-SET-034..041): Belt Collector, Nerfhammer, Rebooter, Three Squirrels in One Gi, Tia Three Gates, Venue Val, Wavey Davey, Whirlwind Wynn. 256 images. | [sprite-requests.md](sprite-requests.md) group A: each character's description, the 32 pose names, 1147×1372 transparent PNG facing right, feet on y = 1360. | Ship | ready |
+| AR-SPR-2 | **Fixes to six existing packs** (SPR-FIX-01..06): Custodian Kwon re-export; Trash Panda and Sentry Bobby baselines; Steve, Coupon Carl and Disco Dojo Dan off-scale poses. The sprites lane already converted the seven numbered-PNG sets, so the old "check the seven sets" request is replaced by these fixes. | [sprite-requests.md](sprite-requests.md) group B. | Nice | ready |
+| AR-SPR-3 | **Twelve dialogue poses (33-44) for 40 fighters** (SPR-DLG-01..12), 480 images. Start with Auntie Parry and Master Bento Blitz. | [sprite-requests.md](sprite-requests.md) group C; Steve's 33-44 are the reference. | Nice | ready |
+| AR-SPR-4 | **Six mat poses (45-50) for all 41 fighters** (SPR-MAT-45..50), 246 images. | [sprite-requests.md](sprite-requests.md) group D. Hold until Tommy has seen groups A and B. | Nice | waiting (owner sign-off) |
 
 ### SCENERY
 
@@ -130,7 +194,7 @@ art: until an asset arrives, the game shows a labelled placeholder.
 | ID | Request | Spec | Mark | Status |
 |---|---|---|---|---|
 | AR-CAN-1 | **Continuity review of the Story rebuild design, "The Casebook"** (44 boards: a prologue, 24 key cases, 17 side cases, a two-part Renewal Hearing and a coda). Is anything inconsistent with the Story Bible? | [../story/rebuild-2026-12.md](../story/rebuild-2026-12.md). Key each finding to a section or case, quote the line, and give a severity and a fix. | Ship | ready |
-| AR-CAN-2 | **Bosses V3 canon check.** Case 11-B's briefing swaps the unlicensed trolley for the Warranty Void, and five bosses leave Boss Blitz (not the universe): Lord Leasehold, Madam Misdemeanor, the Backlog Registrar, Deputy Return Address and the Cabinet's Acting Lock. | [../bosses-v3.md](../bosses-v3.md) §5 and §15. | Nice | waiting (PR #78) |
+| AR-CAN-2 | **Bosses V3 canon check.** Case 11-B's briefing swaps the unlicensed trolley for the Warranty Void, and five bosses leave Boss Blitz (not the universe): Lord Leasehold, Madam Misdemeanor, the Backlog Registrar, Deputy Return Address and the Cabinet's Acting Lock. | [../bosses-v3.md](../bosses-v3.md) §5 and §15. | Nice | ready |
 
 ### CARDS, BALANCE, LORE, ARCHITECTURE
 
