@@ -37,10 +37,10 @@ test("everything that left the strip is in the Stats sheet: every effect, ATK/DE
   assert.match(mat, /mine=\{statsSeat === me\.id\} onCombos=\{\(\) => props\.open\.combos\(me\.id\)\}/);
 });
 
-test("the rail's notes fold after 2s (instantly under reduced motion) and the quiet filing starts below them", () => {
+test("the rail's notes fold after 2s (instantly under reduced motion); the quiet filing sits on the floor, clear of them", () => {
   assert.match(css, /animation: pm-rail-fold \.2s ease-out 2s both;/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.phone-mat \.pm-arena-rail \.pm-location small, \.phone-mat \.pm-arena-rail \.goes-first--phone > b \{ animation-duration: 0s; \} \}/);
-  assert.match(css, /\.pm-clash\.is-quiet \{ top: calc\(var\(--pm-rail-height\) \+ 14px\); \}/);
+  assert.match(css, /\.pm-clash\.is-quiet \{ top: auto; bottom: 6px;/, "M1: a floor chip (tests/mat/phone-mat-faces.test.mjs)");
   assert.match(css, /\.phone-mat \.pm-dock \{ min-height: 120px; \}/);
 });
 

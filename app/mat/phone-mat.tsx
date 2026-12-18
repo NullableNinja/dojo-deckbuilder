@@ -99,7 +99,7 @@ export type PhoneMatProps = {
   crowd: { on: boolean; selected: number; attacker: number | null; target: (seat: number) => void };
   hand: PhoneHand;
   dock: { decision: PhoneDecision; manual: boolean; buttons: MatButton[]; extras: MatExtras; tags: EngineAction[]; tag: (action: EngineAction) => void };
-  arena: { incoming: EngineCard | null; exchange: Exchange | null; latest: string | null; coach: string | null; takeTheHit: PreviewLine | null; thinking: string | null; vfx: Vfx | null; location: MatCard | null };
+  arena: { incoming: EngineCard | null; exchange: Exchange | null; latest: { text: string; kind: string } | null; coach: string | null; takeTheHit: PreviewLine | null; thinking: string | null; vfx: Vfx | null; location: MatCard | null };
   open: { inspect: (card: MatCard) => void; loadout: (seat: number) => void; /** Known Combos (the strip's Combos chip). */ combos: (seat: number) => void; desk: (view: DeskView) => void; log: () => void; exit: () => void; tableLayout: () => void; reference?: () => void };
   sound: { on: boolean; toggle: () => void };
   over: boolean;

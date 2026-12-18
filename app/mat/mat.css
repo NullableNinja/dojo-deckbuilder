@@ -98,7 +98,8 @@
   background: radial-gradient(circle at 50% 36%, var(--location-tint), transparent 42%);
 }
 
-.playtest-shell--live > * { position: relative; z-index: 1; }
+/* Screen-reader-only children keep their own absolute position: relative put them in the flow, a 27px strip on phones. */
+.playtest-shell--live > :not(.sr-only) { position: relative; z-index: 1; }
 
 .playtest-shell--live .playtest-topbar,
 .playtest-shell--live .battle-versus-hud {
