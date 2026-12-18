@@ -167,8 +167,8 @@ jobs:
 
   # The app shell in a real browser (scripts/check/shell-check.mjs): aria-current on the bar, 44px controls, no sideways
   # scroll, the Desk and the Field Agent card's focus and Escape, PLAY never covered, at 320/390/820/1440 in light and
-  # dark. Its own job, beside verify. Not yet in deploy's needs: it becomes blocking once it has three green runs on
-  # main (the lead's call, Dec 18).
+  # dark. Its own job, beside verify. In deploy's needs since it had three green runs on main (the lead's call, Dec 18),
+  # so a shell regression stops the deploy like a health rise does.
   shell-check:
     needs: art-intake
     if: ${{ !cancelled() && (needs.art-intake.result == 'success' || needs.art-intake.result == 'skipped') && needs.art-intake.outputs.stopped != 'true' }}
@@ -246,7 +246,7 @@ jobs:
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [verify, accessibility]
+    needs: [verify, accessibility, shell-check]
     permissions:
       pages: write
       id-token: write

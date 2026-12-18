@@ -208,7 +208,6 @@ type Economy = {
   seriesStatus(state: CareerState): SeriesStatus[];
   unlockedRoster(state: CareerState): { characters: Set<string>; bosses: Set<string> };
   editionUnlockLevel(edition: string): number | null;
-  editionUnlocked(state: CareerState, edition: string): boolean;
   /** The Clearance Level each Forge Five slot opens at, in slot order ("forge-slot" rewards). */
   forgeSlotLevels: number[];
   forgeSlotsOpen(state: CareerState | null): number;
@@ -220,7 +219,8 @@ type Economy = {
   settle(state: CareerState): { state: CareerState; report: { series: { series: string; rewards: Reward[] }[] } };
   newCareer(seed: { profileId: string; createdAt: string; rngSeed: number }): CareerState;
   boosterBlocker(state: CareerState, seriesId: string): "unknown-series" | "locked" | "complete" | "no-ticket" | null;
-  openBooster(state: CareerState, seriesId: string, at?: string | null): { state: CareerState; cards: string[]; foils: string[]; error: string | null };
+  openBooster(state: CareerState, seriesId: string, at?: string | null, options?: { grantId?: string | null }): { state: CareerState; cards: string[]; foils: string[]; error: string | null };
+  firstPackOffer(state: CareerState | null | undefined): { seriesId: string; grantId: string } | null;
   foilRules: { chance: number; draw?: { currency: string; cost: number; weights: { base: number; owned: number; played: number } } } | null;
   /** The wallet currency a foil draw spends (Foil Sheets), or null without foil rules. */
   foilCurrency: string | null;
@@ -638,10 +638,10 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
     /** Drop the cached snapshot (another tab wrote the record) and tell subscribers. */
     reload() { snapshot = null; notify(); },
     setOpenDojo(on: boolean) { return update((state) => (state.openDojo === on ? state : { ...state, openDojo: on })); },
-    openBooster(seriesId: string) {
+    openBooster(seriesId: string, options: { grantId?: string | null } = {}) {
       let result: { cards: string[]; foils: string[]; error: string | null } = { cards: [], foils: [], error: get().status === "career" ? null : "no-career" };
       update((state) => {
-        const opened = economy.openBooster(state, seriesId, now().toISOString());
+        const opened = economy.openBooster(state, seriesId, now().toISOString(), options);
         result = { cards: opened.cards, foils: opened.foils ?? [], error: opened.error };
         return opened.error ? state : opened.state;
       });
