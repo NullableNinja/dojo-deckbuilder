@@ -23,6 +23,7 @@ This is opt-in. Only a session stamped `bossRevision: 2` deals it (`SecondPrinti
 | Boss copy (owner) | `content/bosses/boss-v2-copy.json` (from `docs/overhaul-v2/copy/boss-v2-copy.json` on `assets/overhaul-v2`) |
 | Mat UI | `app/mat/boss-telegraph.tsx`, `app/mat/boss-telegraph-state.ts`, `app/mat/boss-telegraph.css` |
 | The opt-in | Boss Blitz setup → **Preview** tab → "Try the new Bosses (preview)" (`app/play/boss-preview-panel.tsx`) |
+| "Your ladder" switch | `content/bosses/roster.json` `yourLadderV2` (default `false`), read by `app/play/boss-rules-flag.ts`: when `true`, a new Your ladder Boss Blitz is stamped revision 2 and draws its random ladder from the V2 roster. Saved matches keep their own stamp. |
 | Sim report | `node scripts/measure/boss-v2-sim.mjs [seeds]` |
 
 ## The five verbs
@@ -49,14 +50,42 @@ Standing verbs start when their phase begins:
 trigger holds. A phase may add `attackBonus`/`defenseBonus` (−3..3) and `start` standing steps; its `turns` repeat in
 order. The Boss Profile's own rule still runs as printed (Captain Cone's −2 for a repeated zone, for one).
 
-## Pilots
+## Roster
 
-- **002 Captain Cone** (Rival): rotates announced zones High → Mid → Low with a Guard on the lane it just used; at
-  half HP, Double-Parked (+1 ATK, Low → Mid → High, no Guard). Its −2 first-strike rule is the Profile's, unchanged.
-- **005 Director Clipwell** (Mini-Boss): a 2-Boss-turn filing deadline; 3 actual damage postpones it once; expiry gives
-  the next strike +2 Power and moves to Overdue (a Guard before every strike).
-- **010 The Warranty Void** (Final Boss): 8-HP warranty plating reduces core damage by up to 2 per strike; breaking it
-  starts phase 2 (Guard then strike); phase 3 at half core HP strikes twice a turn.
+Every Boss Profile on file has a V2 encounter on each stage its printed Stage Fit names (the roster's `stageFit` array
+agrees with the printed words; a test checks it). Each Profile's own rule still runs as printed.
+
+| Profile | Stages | Shape |
+|---|---|---|
+| 001 Archive of Practical Fighting Wisdom | Mini-Boss, Final Boss | Strikes with announced Barrier on itself (`status`, target boss); a Guard in later phases; the Final Boss's last phase strikes twice. |
+| 002 Captain Cone (pilot) | Rival | Rotates announced zones High → Mid → Low with a Guard on the lane it just used; at half HP, Double-Parked (+1 ATK, no Guard). |
+| 003 Chairman Foldwell | Final Boss | Guard-heavy (its rule pays off Guard replacements): a Guard before most strikes; phase 3 strikes twice. |
+| 004 Chief Inspector Buffer | Rival, Mini-Boss | Announced Wet Floor on the target; the Mini-Boss adds a Guard and a second Wet Floor turn at half HP. |
+| 005 Director Clipwell (pilot) | Rival, Mini-Boss | Filing deadline: Rival 3 Boss turns, due +1 Power; Mini-Boss 2 Boss turns, due +2 and phase 2 when it fires. 3 actual damage postpones it once. |
+| 006 Lord Leasehold | Mini-Boss | Plain strikes, then Rent Review at half HP (+1 ATK, Guards). |
+| 007 Madam Misdemeanor | Final Boss | Plain strikes, Guards from 60% HP, two strikes on some turns from 30%. |
+| 008 Sister Cinder | Mini-Boss | Plain strikes, then announced Scorch at half HP. |
+| 009 Snack-Fu 5000 | Rival | A Guard before every strike, in a rotating zone. |
+| 010 The Warranty Void (pilot) | Final Boss | 8-HP warranty plating (core strikes lose up to 2); breaking it starts phase 2; phase 3 at half core HP strikes twice. |
+| 011 The Stamp Custodian (new) | Rival | A Guard before every pair of strikes, in a rotating zone. |
+| 012 The Backlog Registrar (new) | Mini-Boss | Queue deadline: 2 Boss turns, postponed once by hits that cost it HP in two different zones; expiry gives +2 and starts The Backlog (Guards). |
+| 013 Deputy Return Address (new) | Mini-Boss | Two strikes a turn; from half HP, announced Paper Cut on the target. Its rule Paper-Cuts a repeated-zone second Attack. |
+| 014 The Cabinet's Acting Lock (new) | Final Boss | An 8-HP acting lock guards the core in Mid (up to 3 damage per Mid strike); break it for phase 2, phase 3 at 30% HP strikes twice. |
+
+The four new Profiles (DDB-BPR-CORE-011..014) are canonical cards marked `bossRevision: 2`: the original Boss Blitz
+never deals them (and refuses one named in a setup), the collection does not list them, and the V2 roster keeps them
+`rotation: false`, so only a named ladder (the Preview tab's "New Bosses") plays them until the owner signs them off.
+Two verb options came with them, both generic: an `armorPart` may guard one `zone`, and a `deadline` may be postponed by
+hits in `postpone.zones` different zones.
+
+## Tuning (Milestone B)
+
+Each encounter names its own `hp` (revision 2 only) and its phases carry an `attackBonus`, tuned against the shipped
+Auto judgement (Certified) toward a clear rate of **Rival 65–80%, Mini-Boss 50–65%, Final Boss 35–55%**, one stage
+from a full three-fighter team, solo, seeds 1..40. Rival and Mini-Boss turns strike twice: with one strike a turn no
+value of HP or ATK threatened a three-fighter team at all. Every value passes the fairness check. The curves are
+steep (a few HP move a Boss 10–25 points), so 40 seeds carry roughly ±8 points of noise; re-tune with
+`scripts/measure/boss-v2-sim.mjs` after any rules change.
 
 ## Fairness
 

@@ -2,12 +2,13 @@
  * Migrations: moving a career saved under an earlier level track, moving it to one collection (cut-over M10), and
  * merging two copies of a career. Part of createEconomy (collection.mjs); every function here reads the economy context `e`.
  */
+import { mergePaidIds } from "./paid-ids.mjs";
 import { mergeUsage } from "./card-stamps.mjs";
 import { mergePaidTimeOff } from "./paid-time-off.mjs";
 import { mergeTimesheets } from "./timesheet.mjs";
 import { addWallet, bookWallet, mergeCounts, mergeLedgers, openLedger, sortedUnique, walletOfLedger } from "./wallet.mjs";
 import { ownedFoils } from "./packs.mjs";
-import { COLLECTION_MIGRATION } from "./career-schema.mjs";
+import { COLLECTION_MIGRATION, firstWinBonusDay, streakWithWinDays } from "./career-schema.mjs";
 import { ledgerOf } from "./payroll.mjs";
 
 /**
@@ -78,6 +79,12 @@ export function mergePurchases(local = [], imported = []) {
   return [...byId.values()].sort((left, right) => String(left.at ?? "").localeCompare(String(right.at ?? "")) || String(left.id).localeCompare(String(right.id)));
 }
 
+/** `{ latestDay }`: the later "YYYY-MM-DD" day the two copies filed, or nothing when neither has one. */
+function latestDayOf(local, imported) {
+  const days = [local.latestDay, imported.latestDay].filter((day) => typeof day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(day)).sort();
+  return days.length ? { latestDay: days.at(-1) } : {};
+}
+
 export function mergeCareers(e, localState, importedState, { source = localState.ledgerSource } = {}) {
   const { migrateCurve, migrateToOneCollection, settle } = e;
   // Both copies move to this track first, so Merit is compared on one curve, each with its wallet booked first.
@@ -113,7 +120,12 @@ export function mergeCareers(e, localState, importedState, { source = localState
     modesUsed: [...new Set([...(local.modesUsed ?? []), ...(imported.modesUsed ?? [])])].sort(),
     ...(oneCollection ? { collectionMigration: [local.collectionMigration, imported.collectionMigration].filter(Boolean).sort((left, right) => right.version - left.version)[0] } : {}),
     bonusRewards: Math.max(local.bonusRewards, imported.bonusRewards),
-    streak: { current: Math.max(local.streak.current, imported.streak.current), best: Math.max(local.streak.best, imported.streak.best), lastWinDay: [local.streak.lastWinDay, imported.streak.lastWinDay].filter(Boolean).sort().pop() ?? null },
+    streak: streakWithWinDays(
+      Math.max(local.streak.current, imported.streak.current),
+      Math.max(local.streak.best, imported.streak.best),
+      [local.streak.lastWinDay, imported.streak.lastWinDay].filter(Boolean).sort().pop() ?? null,
+      [firstWinBonusDay(local.streak), firstWinBonusDay(imported.streak)].filter(Boolean).sort().pop() ?? null,
+    ),
     stats: { wins: Math.max(local.stats.wins, imported.stats.wins), losses: Math.max(local.stats.losses, imported.stats.losses), byMode: Object.fromEntries([...modes].map((mode) => [mode, maxStats(local.stats.byMode[mode], imported.stats.byMode[mode])])) },
     receipts,
     claimedGrants: sortedUnique([...(local.claimedGrants ?? []), ...(imported.claimedGrants ?? [])]),
@@ -124,6 +136,10 @@ export function mergeCareers(e, localState, importedState, { source = localState
     pto: mergePaidTimeOff(local.pto, imported.pto),
     // Story chapter finishes: the larger count per chapter (a replay on either device counts).
     storyFinishes: mergeCounts(local.storyFinishes, imported.storyFinishes),
+    // The latest day filed: the later of the two, so a merge never reopens a day either copy has filed.
+    ...latestDayOf(local, imported),
+    // Every receipt id either copy was paid for (engine/economy/paid-ids.mjs), so neither pays it again.
+    ...(local.paidIds === undefined && imported.paidIds === undefined ? {} : { paidIds: mergePaidIds(local.paidIds, imported.paidIds) }),
   };
   return settle(merged).state;
 }

@@ -200,7 +200,6 @@ type FinishProps = {
   onDest: (dest: Destination) => void;
   /** The cards in the Forge Five now (to swap one out). */
   five: BinderEntry[];
-  openSlots: number;
   onSwapOut: (uid: string) => void;
   /** Why the Market cannot take it (not ready, or a design that needs reforging for the Second Printing), or null. */
   blockedBy: string | null;
@@ -208,21 +207,26 @@ type FinishProps = {
   changes: string[] | null;
   note: string | null;
   onSaveCopy: (() => void) | null;
+  openSlots: number;
+  draftTrial: { start: () => void; blocked: string | null };
 };
 
-export function FinishStep({ design, plan, dest, onDest, five, openSlots, onSwapOut, blockedBy, changes, note, onSaveCopy }: FinishProps) {
-  const slotWords = openSlots === 1 ? "your one Forge Five slot" : `one of your ${openSlots} Forge Five slots`;
-  const marketLine = plan.kind === "swap" ? "It shows up in the Market of your own matches, starting with your next Quick Duel. Your slots are full, so pick one to swap. The computer can buy it too."
-    : `It shows up in the Market of your own matches, starting with your next Quick Duel. Uses ${slotWords}. The computer can buy it too.`;
+export function FinishStep({ design, plan, dest, onDest, five, openSlots, onSwapOut, blockedBy, changes, note, onSaveCopy, draftTrial }: FinishProps) {
+  const marketLine = plan.kind === "swap" ? "Pick a full slot to replace before it joins your Market."
+    : `Uses one Forge Five slot. You have ${openSlots} slots unlocked.`;
   return <div className="forge-step-body">
     <ul className="forge-checklist">{finishChecklist(design).map((line) => <li key={line}>{line}</li>)}</ul>
+    <div className="forge-draft-trial">
+      <button type="button" className="button ghost" onClick={draftTrial.start} disabled={Boolean(draftTrial.blocked)}>Try draft for two turns</button>
+      <p className="forge-hint">{draftTrial.blocked ?? "Play two turns with this card in your hand before choosing where to save it."}</p>
+    </div>
     {note && <p className="forge-heads-up">{note}</p>}
     {changes && <div className="forge-changes"><h3 className="forge-group-title">What changed</h3>{changes.length ? <ul>{changes.map((line) => <li key={line}>{line}</li>)}</ul> : <p className="forge-hint">Nothing yet: this is the card as saved.</p>}</div>}
     {plan.kind === "stays" ? <p className="forge-in-market"><span aria-hidden="true">★ </span>It stays in your Market: Forge Five slot {plan.slot}.</p>
       : <RadioSegment<Destination> label="Where it goes" options={["market", "binder"]} value={dest} onChange={onDest} className="forge-dests" tour="forge-dest"
         render={(option) => option === "market"
           ? <><span className="forge-dest-title"><span aria-hidden="true">★ </span>Save and add to my Market</span><span className="forge-tag">Recommended</span><span className="forge-dest-line">{blockedBy ?? marketLine}</span></>
-          : <><span className="forge-dest-title">Just save it to My cards</span><span className="forge-dest-line">Keep it for later. It won't be in any match until you add it to your Market.</span></>} />}
+          : <><span className="forge-dest-title">Just save it to My cards</span><span className="forge-dest-line">Keep it in your binder until you add it to your Market.</span></>} />}
     {plan.kind === "swap" && <fieldset className="forge-swap" data-tour="forge-swap">
       <legend className="forge-group-title">Your Market is full. Swap out:</legend>
       {five.map((entry) => <label key={entry.uid} className="forge-swap-option">

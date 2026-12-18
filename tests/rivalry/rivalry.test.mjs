@@ -51,7 +51,7 @@ test("a won season leaves a cosmetic stamp; a lost or unjoined one does not", ()
   for (let day = 0; day < SEASON_DAYS; day += 1) won = fileKnockouts(won, { events: knockouts(DAILY_CAP), seat: 0, resultId: `r${day}`, day: seasonStartDay(SEASON) + day });
   assert.equal(wonSeason(won), true);
   const next = rivalryFor(won, SEASON + 1);
-  assert.deepEqual(next.stamps, [{ season: SEASON, side: won.side }]);
+  assert.deepEqual(next.stamps, [{ season: SEASON, side: won.side, score: DAILY_CAP * SEASON_DAYS, rivalScore: rivalTotal(rivalSeason(SEASON), SEASON_DAYS - 1) }]);
   assert.equal(next.side, null);
   assert.deepEqual(rivalryFor(next, SEASON + 2).stamps, next.stamps, "stamps carry on");
   assert.deepEqual(rivalryFor(joined(), SEASON + 1).stamps, []);

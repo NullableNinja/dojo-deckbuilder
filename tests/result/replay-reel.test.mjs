@@ -3,8 +3,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { EngineSession } from "../../app/mat/engine-session.ts";
+import { reelBeats } from "../../app/mat/bout-reel.ts";
 import { withEdition } from "../../app/play/editions.ts";
 import { buildReel } from "../../app/replay/replay-reel.ts";
+import { buildFrames, replayBookmarks, replayPositions } from "../../app/replay/replay-frames.ts";
 
 function finishedMatch(seed) {
   const table = withEdition({ tempo: true, locations: false, balancedMarket: true, houseRules: [] }, "second-printing");
@@ -25,6 +27,46 @@ test("a finished match replays as a reel that ends on its result, the same every
   // (Its card lookup is a function over the replayed game, so the data is compared without it.)
   const data = ({ cardName: _cardName, ...rest }) => rest;
   assert.deepEqual(data(buildReel(saved)), data(reel), "deterministic");
+});
+
+test("Instant Replay preserves the target and order of the match's status moments", () => {
+  const session = finishedMatch(91);
+  const moments = session.game.events.flatMap((event, at) => event.type === "arena-effect" ? [[at, event.player, event.kind, event.effect]] : []);
+  assert.ok(moments.length > 0);
+  const { beats } = buildReel(session.save());
+  const statuses = beats.filter((beat) => beat.kind === "status");
+  assert.deepEqual(statuses.map((beat) => [beat.at, beat.player, beat.moment.kind, beat.moment.effect]), moments);
+});
+
+test("exchange bookmarks and cinematic beats select the same engine decisions", () => {
+  const saved = finishedMatch(91).save();
+  const { frames } = buildFrames(saved);
+  const { beats } = buildReel(saved);
+  const bookmarks = replayBookmarks(frames);
+  const positions = replayPositions(frames, beats);
+  assert.deepEqual(bookmarks[0], { at: 0, label: "Opening" });
+  assert.deepEqual(bookmarks.at(-1), { at: saved.decisions.length, label: "Finish" });
+  assert.equal(positions.beatAt(0), -1);
+  assert.equal(positions.moveAt(-1), 0);
+  assert.equal(positions.moveAt(beats.length - 1), saved.decisions.length);
+  assert.ok(bookmarks.length > 2);
+  for (const { at } of bookmarks.slice(1, -1)) {
+    assert.ok(frames[at].events.some((event) => event.type === "attack"));
+    assert.equal(positions.moveAt(positions.beatAt(at)), at);
+  }
+});
+
+test("a status beat only shows HP losses that have already happened within the replay checkpoint", () => {
+  const events = [
+    { type: "direct-hp-loss", player: 0, amount: 2 },
+    { type: "arena-effect", player: 0, kind: "tick", effect: "burn", effectName: "Scorch", amount: 2 },
+    { type: "direct-hp-loss", player: 1, amount: 1 },
+    { type: "arena-effect", player: 1, kind: "tick", effect: "poison", effectName: "Ink Blot", amount: 1 },
+    { type: "arena-effect", player: 1, kind: "tear", effect: "freeze", effectName: "Laminate" },
+    { type: "attack", attacker: 0, defender: 1, damage: 4 },
+  ];
+  const beats = reelBeats({ events, snapshots: [{ events: 6, hp: [18, 15] }], start: [20, 20], winner: null, reason: "" });
+  assert.deepEqual(beats.map((beat) => beat.hp), [[18, 20], [18, 19], [18, 19], [18, 15], [18, 15]]);
 });
 
 test("the fighters talk before and after, and the announcers call only some beats, never two in a row", () => {

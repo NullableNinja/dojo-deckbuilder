@@ -4,6 +4,7 @@
   .collection-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
   .collection-heading h1 { margin: 0; font: 400 clamp(30px, 6vw, 54px)/1 var(--pf-display); text-transform: uppercase; }
   .collection-heading > span { color: var(--pf-brass-text); font: 800 13px/1.3 var(--pf-label); letter-spacing: .07em; text-transform: uppercase; }
+  .collection-heading .term-word { min-height: 44px; }
   .collection-recent { display: grid; gap: 12px; padding: clamp(12px, 3vw, 22px); border: 1px solid var(--pf-line-strong); border-radius: 6px; background: var(--pf-surface-raised); }
   .collection-recent h2 { margin: 0; color: var(--pf-action-text); font: 400 clamp(20px, 4vw, 28px)/1.1 var(--pf-display); text-transform: uppercase; }
   .collection-recent p { margin: 0; color: var(--pf-ink-soft); }
@@ -174,6 +175,9 @@
   .collection-folder .wardrobe-row ul,
   .collection-folder .wardrobe-row[data-slot] ul { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 128px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding-bottom: 6px; }
   .collection-folder .wardrobe-row li { scroll-snap-align: start; }
+  .collection-folder .wardrobe-item .cosmetic-back { width: 52px; }
+  .collection-folder .wardrobe-item .cosmetic-back :is(b, small) { display: none; }
+  .collection-folder .page-tabs-count { display: none; }
   .collection-folder .wardrobe > header p { font-size: 14px; line-height: 1.45; }
 }
 

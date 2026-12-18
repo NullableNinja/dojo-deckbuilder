@@ -17,9 +17,11 @@ import { saveKey } from "../platform/save-manifest.ts";
 export type AutoLaunch = { offer?: boolean; start?: { style?: string } };
 
 /** What kind of special match this is. The mat and the payroll read it; the engine never does. */
-type MatchEvent = { kind: "daily"; day: number } | { kind: string; id?: string; day?: number; carbon?: boolean; context?: EventContext; chapter?: string; finishes?: boolean; finishedBefore?: number; practice?: true; from?: string };
+type MatchEvent = { kind: "daily"; day: number } | { kind: string; id?: string; attemptId?: string; day?: number; carbon?: boolean; context?: EventContext; chapter?: string; finishes?: boolean; finishedBefore?: number; practice?: true; from?: string };
 
 export type LaunchRequest = {
+  /** Open a completed bout's result without taking the active match slot. */
+  resultOnly?: true;
   mode?: SessionMode;
   fighterId: string;
   opponentId: string;
@@ -28,9 +30,6 @@ export type LaunchRequest = {
   seed: number;
   table: TableOptions;
   difficulty: string;
-  event: MatchEvent;
-  /** Continue this match (a postcard) instead of starting a new one. */
-  restore?: SavedSession;
   /** The seat this device plays (a postcard), or the first seat to show (pass-and-play). */
   viewSeat?: number;
   /** Boss Blitz: the Bosses to face, in ladder order (a Case File). */
@@ -42,13 +41,15 @@ export type LaunchRequest = {
   bossRevision?: SessionSetup["bossRevision"];
   /** A match between friends: pass-and-play or a postcard duel. */
   friends?: FriendMeta;
+  /** An explicitly approved prior same-phone save. Null means the slot was empty. */
+  hotseatExpectedId?: string | null;
   /** Start mid-run (a Field Test bout): the run's HP, deck changes, Focus and Equipment (engine/positions.mjs). */
   position?: SessionSetup["position"];
   /** Fighters not in the catalog (The Fundamentals' examiners), carried in the setup so saves rebuild them. */
   characterCards?: SessionSetup["characterCards"];
   /** Auto battle for this bout: offered (the default against the computer), hidden, or started on Auto. */
   auto?: AutoLaunch;
-};
+} & ({ event: MatchEvent; restore?: SavedSession } | { event?: undefined; restore: SavedSession });
 
 /** The launch option every mode that offers Auto battle sends (docs/auto-battle-plan.md §3.9). */
 export const OFFERS_AUTO: AutoLaunch = { offer: true };
@@ -60,7 +61,7 @@ const KEY = saveKey("paper-fu-launch-v1");
 export const ENGINE_DUEL_STORAGE_KEY = saveKey("ddb-engine-duel");
 
 /** The event of the engine duel the mat has saved mid-bout, if any (a mode offers "Back to the bout" for its own). */
-export function savedDuelEvent(): { kind?: string; id?: string } | null {
+export function savedDuelEvent(): SessionSetup["event"] | null {
   try { return (JSON.parse(saveStorage.getItem(ENGINE_DUEL_STORAGE_KEY) ?? "null") as SavedSession | null)?.setup?.event ?? null; } catch { /* storage blocked or the record unreadable: use the fallback */ return null; }
 }
 /** Fired after a launch is queued, so a #play page that is already open can take it at once. */
@@ -88,7 +89,12 @@ function knownFighters(value: Record<string, unknown>): (id: unknown) => boolean
  * damaged or hand-edited record, or one an older build queued, may not be).
  */
 function isLaunchRequest(value: unknown): value is LaunchRequest {
-  if (!isRecord(value) || !Number.isFinite(value.seed) || !isRecord(value.table) || !isRecord(value.event) || typeof value.event.kind !== "string") return false;
+  if (!isRecord(value) || !Number.isFinite(value.seed) || !isRecord(value.table)) return false;
+  const { event, restore } = value;
+  const hasEvent = isRecord(event) && typeof event.kind === "string";
+  // Ordinary bouts have no special event. An already recorded bout still has a full setup and tape to reopen.
+  const savedBout = event === undefined && isRecord(restore) && (restore.format === 1 || restore.format === 2) && isRecord(restore.setup) && Array.isArray(restore.decisions);
+  if (!hasEvent && !savedBout) return false;
   const known = knownFighters(value);
   const teams = [value.team, value.opponentTeam].filter((team) => team !== undefined);
   return known(value.fighterId) && known(value.opponentId) && teams.every((team) => Array.isArray(team) && team.every(known))

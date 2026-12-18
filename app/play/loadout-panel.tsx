@@ -5,10 +5,11 @@ import { artistUrl } from "../cards/card-art";
 import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
 import type { EngineCard } from "../mat/clash-engine.ts";
 import type { EngineGame, EngineSeat } from "../mat/engine-session.ts";
-import { comboChip, comboLimit, comboWindowText, knownCombos, loadoutLedger, type LedgerLine } from "../mat/mat-view.ts";
+import { comboChip, comboLimit, comboWindowText, knownCombos, loadoutLedger, statusLabels, type LedgerLine } from "../mat/mat-view.ts";
 import { commendationLoadout } from "../forge/workshop-table.ts";
 import { MomentumMeter } from "../mat/mat-parts";
 import "./loadout-panel.css";
+import arenaEffects from "../../content/experimental/status-effects.json";
 import { useShellHold } from "../shell/shell-busy-hooks";
 import { LAYER, TopLayer } from "../shell/top-layer";
 
@@ -82,6 +83,11 @@ export function LoadoutPanel({ game, seat, title, onInspect, onClose }: { game: 
   const closeRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLElement>(null);
   const ledger = loadoutLedger(game, seat, { equipmentEffects: true });
+  const effects = statusLabels(seat, game, Infinity);
+  const arenaRules = (seat.arena?.effects ?? []).flatMap((entry) => {
+    const effect = arenaEffects.effects.find((rule) => rule.id === entry.id);
+    return effect ? [effect] : [];
+  });
   const fighter = seat.character as EngineCard;
   // What the player's Gold Stars bought for this fighter, as the table recorded it (app/forge/workshop-table.ts).
   const commendation = commendationLoadout((game as { tableOptions?: Parameters<typeof commendationLoadout>[0] }).tableOptions, seat.id, fighter.catalogId, seat.maxHp);
@@ -92,6 +98,7 @@ export function LoadoutPanel({ game, seat, title, onInspect, onClose }: { game: 
         <div><span className="loadout__eyebrow">{title} · loadout and stats</span><h2 id="loadout-title">{fighter.name}</h2></div>
         <button type="button" ref={closeRef} className="loadout__close" onClick={onClose} aria-label="Close the loadout">×</button>
       </header>
+      <button type="button" className="button ghost loadout-fighter-card" onClick={() => onInspect(fighter)}>View fighter card</button>
       <div className="loadout__stats">
         <Ledger title="Attack (ATK)" line={ledger.atk} hint="Added to the Attack card's own Power on each Attack." />
         <Ledger title="Speed (SPD)" line={ledger.speed} hint="Read at Honor: the faster fighter goes first and holds Tempo for the round. A tie alternates the first seat." />
@@ -118,7 +125,8 @@ export function LoadoutPanel({ game, seat, title, onInspect, onClose }: { game: 
       <KnownCombos game={game} seat={seat} onInspect={onInspect} />
       <section className="loadout__effects" aria-label="Active effects">
         <h3>Active effects</h3>
-        {ledger.effects.length || commendation ? <ul>{commendation && <li>Field Commendation · {commendation.option.label}: {commendation.option.line}</li>}{ledger.effects.map((effect) => <li key={effect}>{effect}</li>)}</ul> : <p className="loadout__empty">No active effects.</p>}
+        {effects.length || commendation ? <ul>{commendation && <li>Field Commendation · {commendation.option.label}: {commendation.option.line}</li>}{effects.map((effect) => <li key={effect}>{effect}</li>)}</ul> : <p className="loadout__empty">No active effects.</p>}
+        {arenaRules.length > 0 && <dl className="loadout-effect-rules">{arenaRules.map((effect) => <div key={effect.id}><dt>{effect.name}</dt><dd>{effect.summary}</dd></div>)}</dl>}
       </section>
     </section>
   </div></TopLayer>;

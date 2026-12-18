@@ -3,12 +3,15 @@
 // every attempt that week starts from the same table. Your score is the damage dealt before you go down. The
 // Equipment is drawn from the cards the Second Printing deals (content `bossEquipment`).
 import config from "../../content/quarterly-review.json" with { type: "json" };
+import packs from "../../content/packs.json" with { type: "json" };
 import { seedFromText } from "../ladder/run-seeds.ts";
 import { FIGHTER_CARDS, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-index.ts";
 import { Rng } from "../../engine/rng.mjs";
-import type { Edition } from "../play/editions.ts";
-import { saveStorage } from "../platform/save-store.ts";
-
+import { isEdition, type Edition } from "../play/editions.ts";
+import type { SavedSession } from "../mat/engine-session.ts";
+import { asObject, defineRecord } from "../platform/save-record.ts";
+import { recordSaveOutcome } from "../career/career.ts";
+import { filedToday, localDay } from "./local-day.ts";
 import { saveKey } from "../platform/save-manifest.ts";
 /**
  * The Managers a week can draw: every fighter present that week. A fighter dropped in later (content/additions/fighters,
@@ -20,18 +23,24 @@ export const fightersIn = (week: string, roster: { catalogId: string; addedWeek?
 const EQUIPMENT = SECOND_PRINTING_RUNTIME_CARDS.filter((card) => config.bossEquipment.subtypes.includes(card.subtype)).map((card) => card.catalogId);
 const NAMES = new Map(SECOND_PRINTING_RUNTIME_CARDS.map((card) => [card.catalogId, card.name]));
 export const REVIEW = config;
+export const REVIEW_MILESTONES = packs.earnRules.weeklyBoss.milestones;
+export function reviewScoreGoal(best: number) {
+  const next = REVIEW_MILESTONES.find((entry) => entry.damage > best);
+  return next ? `Deal damage to set your weekly score. ${next.damage - best} more to the next milestone.` : "All weekly damage milestones reached.";
+}
 /** A dealt card's name (the Equipment's, on the review page), or null when the Second Printing does not deal it. */
 export const reviewCardName = (catalogId: string) => NAMES.get(catalogId) ?? null;
 
 /** The ISO week of a local date, as "2026-W49". */
-export function weekKey(date = new Date()) {
+export function weekKey(date = filedToday()) {
   const day = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
   const weekday = day.getUTCDay() || 7; // Monday 1 ... Sunday 7
   day.setUTCDate(day.getUTCDate() + 4 - weekday); // the week's Thursday decides its year
   const week = Math.ceil(((day.getTime() - Date.UTC(day.getUTCFullYear(), 0, 1)) / 86_400_000 + 1) / 7);
   return `${day.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
 }
-const dayKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+/** Today's attempts are counted on the filed day, so a clock set back never hands out a fresh day of attempts. */
+const dayKey = () => localDay();
 
 /** FNV-1a (app/ladder/run-seeds.ts): a stable seed from the week. */
 const seedOf = seedFromText;
@@ -62,33 +71,128 @@ export function reviewSetup(week: string, fighterId: string, edition: Edition = 
 }
 
 // ---------- Store ----------
-type ReviewRecord = { week: string; best: number; bestFighter: string | null; attempts: Record<string, number>; lastWeek: { week: string; best: number } | null };
-const KEY = saveKey("paper-fu-quarterly-review-v1");
+export type CoachedAttemptSave = {
+  id: string;
+  fighterId: string;
+  edition: Edition;
+  plans: string[];
+  beat: number;
+  handoff?: SavedSession;
+};
+
+type ReviewPaySave = { merit: number; counted: number; tickets: number; stubs: number };
+export type ReviewReportSave = { id: string; damage: number; rounds: number; match: ReviewPaySave | null; milestones: ReviewPaySave | null };
+type ReviewRecord = { week: string; best: number; bestFighter: string | null; attempts: Record<string, number>; lastWeek: { week: string; best: number } | null; active?: CoachedAttemptSave; reports?: ReviewReportSave[] };
+
+const nonnegative = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+function readPay(raw: unknown): ReviewPaySave | null {
+  const value = asObject(raw);
+  if (!value) return null;
+  const { merit, counted, tickets, stubs } = value;
+  return nonnegative(merit) && nonnegative(counted) && nonnegative(tickets) && nonnegative(stubs) ? { merit, counted, tickets, stubs } : null;
+}
+
+function readReports(raw: unknown): ReviewReportSave[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.slice(-5).flatMap((item) => {
+    const value = asObject(item);
+    if (!value || typeof value.id !== "string" || !nonnegative(value.damage) || !nonnegative(value.rounds)) return [];
+    return [{ id: value.id, damage: value.damage, rounds: value.rounds, match: readPay(value.match), milestones: readPay(value.milestones) }];
+  });
+}
+
+const planIds = new Set(config.coaching.plans.map((plan) => plan.id));
+function readCoachedAttempt(raw: unknown): CoachedAttemptSave | undefined {
+  const value = asObject(raw);
+  if (!value || typeof value.id !== "string" || typeof value.fighterId !== "string" || !isEdition(value.edition)) return;
+  const { id, fighterId, edition, beat, plans } = value;
+  if (typeof beat !== "number" || !Number.isSafeInteger(beat) || beat < -1 || !Array.isArray(plans) || plans.length > config.coaching.calls || !plans.every((plan) => planIds.has(plan))) return;
+  const handoff = asObject(value.handoff);
+  if (handoff?.setup && Array.isArray(handoff.decisions)) return { id, fighterId, edition, beat, plans, handoff: handoff as SavedSession };
+  return { id, fighterId, edition, beat, plans };
+}
 const blank = (week: string): ReviewRecord => ({ week, best: 0, bestFighter: null, attempts: {}, lastWeek: null });
+const reviewRecord = defineRecord<Partial<ReviewRecord>>({
+  key: saveKey("paper-fu-quarterly-review-v1"),
+  version: 1,
+  parse: asObject,
+  empty: () => ({}),
+});
 
 /** The record for `week`: a new week starts fresh and keeps the previous week's best as last week's. */
 export function readReview(week = weekKey()): ReviewRecord {
-  try {
-    const saved = JSON.parse(saveStorage.getItem(KEY) ?? "null") as ReviewRecord | null;
-    if (saved && saved.week === week) return { ...blank(week), ...saved };
-    if (saved && typeof saved.week === "string") return { ...blank(week), lastWeek: { week: saved.week, best: saved.best } };
-  } catch { /* unreadable: start the week fresh */ }
+  const saved = reviewRecord.read(); // unreadable: start the week fresh
+  const reports = readReports(saved.reports);
+  if (saved.week === week) {
+    const { active, reports: _unchecked, ...record } = saved;
+    const coached = readCoachedAttempt(active);
+    return { ...blank(week), ...record, ...(coached ? { active: coached } : {}), ...(reports.length ? { reports } : {}) };
+  }
+  if (typeof saved.week === "string") return { ...blank(week), lastWeek: { week: saved.week, best: saved.best as number }, ...(reports.length ? { reports } : {}) };
   return blank(week);
 }
-const writeReview = (record: ReviewRecord) => { try { saveStorage.setItem(KEY, JSON.stringify(record)); } catch { /* storage blocked: lasts this visit */ } return record; };
+/**
+ * Store a week's best, merged into the record as it is stored at that moment: newer attempts are kept, a better score
+ * already filed wins, and a record that has moved on to a later week is left alone. False when storage refused it.
+ */
+function storeBest(week: string, damage: number, fighterId: string): boolean {
+  if ((readReview(week).lastWeek?.week ?? "") > week) return true;
+  const current = readReview(week);
+  return damage <= current.best || reviewRecord.write({ ...current, best: damage, bestFighter: fighterId });
+}
+/** Store a score; a refused write is shown with a retry, which merges again at retry time (app/platform/save-health.ts). */
+function writeBest(week: string, damage: number, fighterId: string) {
+  const retry = (): boolean => recordSaveOutcome(storeBest(week, damage, fighterId), { area: "quarterly-review", label: "Your Quarterly Review score", retry });
+  retry();
+}
 
 export const attemptsLeft = (record: ReviewRecord, today = dayKey()) => Math.max(0, config.attemptsPerDay - (record.attempts[today] ?? 0));
 
-/** Spend one of today's attempts (when the bout starts, so leaving it halfway still counts). */
-export function spendAttempt(week = weekKey(), today = dayKey()) {
+/**
+ * Spend one of today's attempts (when the bout starts, so leaving it halfway still counts). Null when none is left, or
+ * when the spend could not be stored (storage full or blocked): an attempt that is not on record never starts, so a
+ * refused write can never make attempts unlimited. `unsavedSpend` tells the two apart.
+ */
+function storeAttempt(week: string, today: string, coach?: Pick<CoachedAttemptSave, "fighterId" | "edition">) {
   const record = readReview(week);
-  if (attemptsLeft(record, today) < 1) return null;
-  return writeReview({ ...record, attempts: { ...record.attempts, [today]: (record.attempts[today] ?? 0) + 1 } });
+  if ((record.lastWeek?.week ?? "") > week || record.active || attemptsLeft(record, today) < 1) return null;
+  const number = (record.attempts[today] ?? 0) + 1;
+  const active = coach && { ...coach, id: `${week}:${today}:${number}`, plans: [], beat: -1 };
+  const spent = { ...record, attempts: { ...record.attempts, [today]: number }, ...(active ? { active } : {}) };
+  return reviewRecord.write(spent) ? spent : null;
 }
+
+export function spendAttempt(week = weekKey(), today = dayKey()) {
+  return storeAttempt(week, today);
+}
+
+/** Count the attempt and store how to replay it in the same write. */
+export function startCoachedAttempt(week: string, fighterId: string, edition: Edition, today = dayKey()) {
+  return storeAttempt(week, today, { fighterId, edition })?.active ?? null;
+}
+
+/** Keep later checkpoint beats and refuse to overwrite a different plan or a handoff from another tab. */
+export function saveCoachedAttempt(week: string, previous: CoachedAttemptSave, next: CoachedAttemptSave) {
+  const record = readReview(week);
+  const active = record.active;
+  if (!active || active.id !== previous.id || next.id !== active.id || active.handoff || active.plans.join() !== previous.plans.join()) return false;
+  return reviewRecord.write({ ...record, active: { ...next, beat: Math.max(active.beat, next.beat) } });
+}
+
+export function closeCoachedAttempt(week: string, id: string, report?: ReviewReportSave) {
+  const record = readReview(week);
+  if (record.active?.id !== id) return true;
+  const { active: _closed, ...rest } = record;
+  const reports = report?.id === id ? [...(rest.reports ?? []).filter((entry) => entry.id !== id), report].slice(-5) : rest.reports;
+  return reviewRecord.write(reports ? { ...rest, reports } : rest);
+}
+/** Whether a refused spend (rather than a used-up day) is why spendAttempt returned null. */
+export const unsavedSpend = (week = weekKey(), today = dayKey()) => attemptsLeft(readReview(week), today) > 0;
 
 /** File an attempt's damage: it becomes the week's best when it beats it. */
 export function fileDamage(week: string, damage: number, fighterId: string) {
   const record = readReview(week);
   const improved = damage > record.best;
-  return { record: writeReview(improved ? { ...record, best: damage, bestFighter: fighterId } : record), improved, previous: record.best };
+  if (improved) writeBest(week, damage, fighterId);
+  return { record: improved ? { ...record, best: damage, bestFighter: fighterId } : record, improved, previous: record.best };
 }

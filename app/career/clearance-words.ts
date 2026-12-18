@@ -3,11 +3,15 @@
 // keep, but only playing yourself counts in full toward the level; the payroll slip, the level meter and the "While you
 // were out" sheet say how much counted and why the rest is Merit only. Tiny and framework-free, so tests can read it.
 import packsJson from "../../content/packs.json" with { type: "json" };
-import type { CareerState, Payroll, PayrollLine } from "./career.ts";
+import type { CareerProgress, CareerState, Payroll, PayrollLine } from "./career.ts";
 import { sourceLabel } from "./timesheet-words.ts";
 
 type ClearanceRules = { weights: Record<string, number>; watchedBySpeed?: Record<string, number>; handOffFullCreditShare?: number };
 const RULES = (packsJson.earnRules as { clearance?: ClearanceRules }).clearance ?? null;
+
+export function clearanceGoalLabel({ level, maxed }: Pick<CareerProgress, "level" | "maxed">, short = false) {
+  return maxed ? "the next bonus reward" : `${short ? "Level" : "Clearance Level"} ${level + 1}`;
+}
 
 /** The share of a source's Merit that counts toward the level, as a whole per cent (100 without rules). */
 const countsPercent = (source: string) => Math.round((RULES?.weights[source] ?? 1) * 100);

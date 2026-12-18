@@ -3,7 +3,7 @@
 // Kept apart from the board so the Wardrobe and the Personnel Files can read it without loading the contracts.
 // The reducer is pure; the store is localStorage (inside the game's prefix, so save files carry it).
 
-import { saveStorage } from "../platform/save-store.ts";
+import { defineRecord } from "../platform/save-record.ts";
 import { saveKey } from "../platform/save-manifest.ts";
 /** One completed contract. `dispatched`: done by a crew before Dispatch was retired (history only; never written now). */
 type Completion = { day: string; contractId: string; client: string; fighters: string[]; dispatched?: boolean; at: string };
@@ -11,10 +11,10 @@ type Completion = { day: string; contractId: string; client: string; fighters: s
  * Version 3 (Job Board Phase 1): Dispatch retired, so the record holds completions. Phase 2 adds `rerolls`, optional so
  * every earlier version 3 record still reads: the contract swapped out on each day it was used (`{ "2026-12-05": "job-07" }`).
  */
-export type JobProgress = { version: 3; completions: Completion[]; rerolls?: Rerolls };
+export type JobProgress = { version: 3; completions: Completion[]; rerolls?: Rerolls; losses?: Record<string, string[]> };
 export type Rerolls = Record<string, string>;
 /** A crew sent under version 2 whose win was never paid: settled once by app/today/job-settle.ts settleRetiredDispatches. */
-export type UnpaidDispatch = { day: string; contractId: string; crew: string[] };
+type UnpaidDispatch = { day: string; contractId: string; crew: string[] };
 export type JobTally = { won: number; punches: number; cardsFilled: number; ledger: number };
 
 /** Punches on a card, and jobs done for one client before they trust you with an annex. */
@@ -34,6 +34,15 @@ function parseRerolls(raw: unknown): Rerolls {
 }
 const withRerolls = (rerolls: Rerolls) => (Object.keys(rerolls).length ? { rerolls } : {});
 
+function parseLosses(raw: unknown): Record<string, string[]> {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  return Object.fromEntries(Object.entries(raw).flatMap(([key, ids]) => {
+    if (!Array.isArray(ids)) return [];
+    const results = [...new Set(ids.filter((id): id is string => typeof id === "string" && id.length > 0))];
+    return results.length ? [[key, results]] : [];
+  }));
+}
+
 const isCompletion = (entry: unknown): entry is Completion => Boolean(entry && typeof (entry as Completion).day === "string" && typeof (entry as Completion).contractId === "string");
 
 /**
@@ -43,7 +52,10 @@ const isCompletion = (entry: unknown): entry is Completion => Boolean(entry && t
 export function parseJobProgress(raw: unknown, clientOf: (contractId: string) => string = () => ""): JobProgress {
   if (!raw || typeof raw !== "object") return emptyJobProgress();
   const value = raw as { version?: unknown; completions?: unknown } & Record<string, unknown>;
-  if ((value.version === 2 || value.version === 3) && Array.isArray(value.completions)) return { version: 3, completions: value.completions.filter(isCompletion), ...withRerolls(parseRerolls(value.rerolls)) };
+  if ((value.version === 2 || value.version === 3) && Array.isArray(value.completions)) {
+    const losses = parseLosses(value.losses);
+    return { version: 3, completions: value.completions.filter(isCompletion), ...withRerolls(parseRerolls(value.rerolls)), ...(Object.keys(losses).length ? { losses } : {}) };
+  }
   const days = Object.entries(value).filter(([day, ids]) => DAY.test(day) && Array.isArray(ids));
   return { version: 3, completions: days.flatMap(([day, ids]) => (ids as string[]).map((contractId) => ({ day, contractId, client: clientOf(contractId), fighters: [], at: `${day}T00:00:00.000Z` }))) };
 }
@@ -88,21 +100,21 @@ export const trusts = (progress: JobProgress, fighterId: string) => jobsForClien
 export const completedOnDay = (progress: JobProgress, day: string) => new Set(progress.completions.filter((entry) => entry.day === day).map((entry) => entry.contractId));
 
 // ---------- Store ----------
-/** The record as stored, unparsed (null when there is none or storage is blocked). */
-export function readRawJobProgress(): unknown {
-  try { return JSON.parse(saveStorage.getItem(KEY) ?? "null"); } catch { /* storage blocked or the record unreadable: no record */ return null; }
-}
-function store(key: string, text: string) {
-  try { saveStorage.setItem(key, text); } catch { /* storage blocked: lasts this visit */ }
-}
+/** The record as stored, JSON-parsed but not yet checked: the migration below reads older shapes from it. */
+const storedRecord = (key: string) => defineRecord<unknown>({ key, version: 3, parse: (value) => value, empty: () => null });
+const progressRecord = storedRecord(KEY);
+const backupRecord = storedRecord(JOB_BOARD_BACKUP_KEY);
+
+/** The record as stored, unparsed (null when there is none, it is unreadable or storage is blocked). */
+export const readRawJobProgress = (): unknown => progressRecord.peek();
 /** Keep a copy of the record as stored before a migration rewrites it (once: an existing backup is never replaced). */
 export function backUpJobProgress() {
   const raw = readRawJobProgress();
-  if (raw !== null && saveStorage.getItem(JOB_BOARD_BACKUP_KEY) === null) store(JOB_BOARD_BACKUP_KEY, JSON.stringify(raw));
+  if (raw !== null && backupRecord.raw() === null) backupRecord.write(raw); // storage blocked: no backup this visit
 }
 export const readJobProgress = (clientOf?: (contractId: string) => string): JobProgress => parseJobProgress(readRawJobProgress(), clientOf);
 export function writeJobProgress(progress: JobProgress) {
-  store(KEY, JSON.stringify(progress));
+  progressRecord.write(progress); // storage blocked: lasts this visit
   return progress;
 }
 export const jobTally = () => tallyJobs(readJobProgress());

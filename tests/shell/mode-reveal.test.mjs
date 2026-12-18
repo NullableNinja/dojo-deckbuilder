@@ -128,7 +128,9 @@ test("the record is a listed, shipped progress record", () => {
 });
 
 test("the stage: a held, labelled modal; reduced motion draws the calm card; foley and haptics are guarded extras", () => {
-  const stage = read("app/play/mode-reveal-stage.tsx");
+  const mount = read("app/play/mode-reveal-stage.tsx");
+  assert.match(mount, /lazyWithRetry\(\(\) => import\("\.\/mode-reveal-animation"\)\)/);
+  const stage = read("app/play/mode-reveal-animation.tsx");
   assert.match(stage, /useShellHold\("reveal"\)/, "it holds the shell while it shows");
   assert.match(stage, /role="dialog" aria-modal="true" aria-labelledby="mode-reveal-title"/);
   assert.match(stage, /aria-live="polite"/);

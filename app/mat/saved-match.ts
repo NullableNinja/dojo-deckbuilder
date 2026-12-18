@@ -26,7 +26,7 @@ const MODE_LABELS: Record<string, string> = {
 /** What a match is called: the event's name (Daily Bout, Job Board...) or the mode's. */
 export const matchLabelOf = (kind: string | undefined, mode: unknown) => eventLabel(kind) ?? MODE_LABELS[String(mode)] ?? "Quick Duel";
 
-type StoredSession = { format?: unknown; unattended?: unknown; reel?: unknown; setup?: { fighters?: unknown; mode?: string; rulesVersion?: unknown; event?: { kind?: unknown } }; decisions?: unknown };
+type StoredSession = { format?: unknown; unattended?: unknown; reel?: unknown; setup?: { fighters?: unknown; mode?: string; rulesVersion?: unknown; event?: { kind?: unknown; id?: unknown } }; decisions?: unknown };
 
 /**
  * The kept match in a stored save, or null when there is none or the mat would not resume it: unreadable, or saved

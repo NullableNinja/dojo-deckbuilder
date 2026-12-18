@@ -106,3 +106,17 @@
   .sp-tile { border-radius: 8px; }
   .sp-tile-pending { max-width: 100%; margin-top: 6px; padding: 2px 5px; font-size: 12px; letter-spacing: .02em; text-align: center; white-space: normal; }
 }
+
+.sp-totals, .sp-result-toolbar, .sp-active-filters, .sp-more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.sp-totals { margin: 0 0 8px; }
+.sp-totals span { color: var(--pf-ink-soft); font-weight: 700; }
+.sp-result-toolbar { justify-content: space-between; margin-bottom: 8px; }
+.sp-result-toolbar .sp-count { margin: 0; }
+.sp-result-toolbar select { min-height: 44px; padding: 6px 8px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: inherit; }
+.sp-roomy-toggle { display: none !important; }
+.sp-active-filters { grid-column: 1 / -1; }
+.sp-two-prices .term-word { min-height: 44px; }
+@media (max-width: 760px) {
+  .sp-roomy-toggle { display: inline-flex !important; }
+  .sp-grid.is-roomy { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

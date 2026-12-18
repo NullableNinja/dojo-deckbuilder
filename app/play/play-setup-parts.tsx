@@ -12,7 +12,7 @@ import "./play-setup.css";
 
 export type SetupFighter = ArtCard & { id: string; rulesText?: string | null; stats: Record<string, string | number | null | undefined> };
 
-const stat = (fighter: SetupFighter, key: string) => Number.parseInt(String(fighter.stats[key] ?? 0), 10) || 0;
+export const fighterStat = (fighter: SetupFighter, key: string) => Number.parseInt(String(fighter.stats[key] ?? 0), 10) || 0;
 export const fighterArt = (fighter: SetupFighter) => fighterIllustrationUrl(fighter) ?? artistUrl(fighter) ?? cardPlaceholderUrl;
 
 /** The dice: a big, obvious way to let fate pick. Rolls for half a second unless motion is reduced. */
@@ -29,7 +29,7 @@ export function RandomButton({ label, hint, onRoll, motion }: { label: string; h
 export function FighterTile({ fighter, picked, order, locked, onPick }: { fighter: SetupFighter; picked: boolean; order?: number; locked?: boolean; onPick: () => void }) {
   const powers = fighterPowers(fighter.rulesText);
   return <button type="button" className={`play-fighter play-fighter--card${picked ? " is-picked" : ""}`} aria-pressed={picked} onClick={onPick} disabled={locked}
-    aria-label={`${fighter.name}: ${stat(fighter, "ATK")} Attack, ${stat(fighter, "DEF")} Defense, ${stat(fighter, "Speed")} Speed${powers.length > 1 ? `, ${powers.length} powers` : ""}`}>
+    aria-label={`${fighter.name}: ${fighterStat(fighter, "ATK")} Attack, ${fighterStat(fighter, "DEF")} Defense, ${fighterStat(fighter, "Speed")} Speed${powers.length > 1 ? `, ${powers.length} powers` : ""}`}>
     <CharacterCard fighter={fighter} decorative />
     {picked && <b className="play-fighter__mark" aria-hidden="true">{order ?? "✓"}</b>}
   </button>;
@@ -133,7 +133,7 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
 }
 
 /** Choice cards for the opponent's difficulty: the label, its eyebrow and what it means. */
-export function ChoiceCards<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { id: T; title: string; eyebrow: string; detail: string; badge?: string }[]; onChange: (value: T) => void }) {
+export function ChoiceCards<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { id: T; title: string; eyebrow: string; detail: string; estimate?: string; badge?: string }[]; onChange: (value: T) => void }) {
   const move = (event: KeyboardEvent<HTMLDivElement>) => {
     const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
     if (!step) return;
@@ -145,7 +145,7 @@ export function ChoiceCards<T extends string>({ label, value, options, onChange 
   };
   return <div className="play-choice-cards" role="radiogroup" aria-label={label} onKeyDown={move}>
     {options.map((option) => <button type="button" role="radio" aria-checked={option.id === value} tabIndex={option.id === value ? 0 : -1} data-id={option.id} key={option.id} onClick={() => onChange(option.id)}>
-      <span className="play-choice-cards__eyebrow">{option.eyebrow}</span><b>{option.title}</b><small>{option.detail}</small>{option.badge && <em>{option.badge}</em>}
+      <span className="play-choice-cards__eyebrow">{option.eyebrow}</span><b>{option.title}</b><small>{option.detail}</small>{option.estimate && <small className="play-choice-cards__estimate">{option.estimate}</small>}{option.badge && <em>{option.badge}</em>}
     </button>)}
   </div>;
 }

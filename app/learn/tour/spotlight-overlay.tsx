@@ -183,14 +183,16 @@ function SpotlightStep({ step, outro, title, guide, still, onNext, onPause, onSk
   const strip = geometry?.place.side === "strip-top" || geometry?.place.side === "strip-bottom";
   const folded = strip && !expanded;
   const id = step?.id ?? "outro";
+  const cue = step?.cue;
   const textId = `tour-text-${id}`;
   const titleId = `tour-title-${id}`;
-  // The view is rebuilt on every render of the surface; the effects below follow the step by its id.
+  // The view is rebuilt on every render of the surface; the effects follow the step and its current cue.
   const latest = useRef({ step, onPause });
   latest.current = { step, onPause };
 
   // Measure: the lit controls, the layer and the note, again on every resize, scroll, zoom or change on the page.
   useLayoutEffect(() => {
+    fullSize.current = null;
     let frame = 0;
     const measure = () => {
       frame = 0;
@@ -242,7 +244,7 @@ function SpotlightStep({ step, outro, title, guide, still, onNext, onPause, onSk
       window.visualViewport?.removeEventListener("resize", schedule);
       window.visualViewport?.removeEventListener("scroll", schedule);
     };
-  }, [id, expanded]);
+  }, [id, cue, expanded]);
 
   // A do step with nothing to light yet (the control is still on its way) leaves the page alone: the tour never traps.
   const blocking = !step || step.kind === "explain" || live.length > 0;
@@ -278,13 +280,14 @@ function SpotlightStep({ step, outro, title, guide, still, onNext, onPause, onSk
     }
   }, [geometry, live, still]);
 
-  // Each step is announced once: "Step 3 of 13. Your hand. Tap Basic Shin Kick once…".
+  // Announce each step and each change of instruction within a step.
   useEffect(() => {
     const current = latest.current.step;
-    const words = current ? `Step ${current.number} of ${current.total}. ${current.title}. ${current.text}` : outro ?? "";
+    const intro = current?.number === 1 ? `${guide.name} is your guide. ` : "";
+    const words = current ? `${intro}Step ${current.number} of ${current.total}. ${current.title}. ${current.text}` : outro ?? "";
     const timer = window.setTimeout(() => setAnnouncement(words), 60);
     return () => window.clearTimeout(timer);
-  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [id, cue]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Escape pauses (it never throws the tour away); the page's own Escape handlers do not see it.
   useEffect(() => {
@@ -312,7 +315,7 @@ function SpotlightStep({ step, outro, title, guide, still, onNext, onPause, onSk
         <b className="tour-guide-name">{guide.name}</b>
       </span>
       <div className="tour-note-copy">
-        <span className="tour-eyebrow">{title}{step ? ` · Step ${step.number} of ${step.total}` : ""}</span>
+        <span className="tour-eyebrow">{title}{step && <> · <span className="tour-count">Step {step.number} of {step.total}</span></>}</span>
         <h2 id={titleId} ref={headingRef} tabIndex={-1}>{step?.title ?? "All yours"}</h2>
         <p id={textId} className={folded ? "sr-only" : undefined}>{step?.text ?? outro}</p>
         {folded && step?.brief && <p className="tour-brief" aria-hidden="true">{step.brief}</p>}
@@ -321,9 +324,9 @@ function SpotlightStep({ step, outro, title, guide, still, onNext, onPause, onSk
           {!step && <button type="button" className="tour-next" onClick={onFinish}>Finish tour</button>}
           {step?.kind === "explain" && <button type="button" className="tour-next" onClick={onNext}>{step.nextLabel}</button>}
           {step?.kind === "do" && !(folded && step.brief) && <span className="tour-do-hint">{live.length ? "Use the lit control" : "Getting it ready…"}</span>}
-          {strip && <button type="button" className="tour-quiet" aria-expanded={expanded} aria-controls={textId} onClick={() => setExpanded((open) => !open)}>{expanded ? "Less" : "More"}</button>}
+          {strip && <button type="button" className="tour-quiet" aria-expanded={expanded} aria-controls={textId} onClick={() => setExpanded((open) => !open)}>{expanded ? "Hide instructions" : "Instructions"}</button>}
           {step && <button type="button" className="tour-quiet" onClick={onPause} aria-keyshortcuts="Escape">Pause</button>}
-          {step && <button type="button" className="tour-quiet" onClick={onSkip}>Skip tour</button>}
+          {step && <button type="button" className="tour-quiet tour-quit" onClick={onSkip}>Skip tour</button>}
         </div>
       </div>
       {place?.pointer != null && <span className={`tour-pointer tour-pointer--${place.side}`} style={{ left: place.pointer }} aria-hidden="true" />}

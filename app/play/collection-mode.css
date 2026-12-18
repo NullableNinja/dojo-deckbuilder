@@ -1,0 +1,5 @@
+.play-collection-mode { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; color: var(--pf-ink); }
+.play-collection-mode p { display: grid; gap: 2px; margin: 0; line-height: 1.3; }
+.play-collection-mode span { color: var(--pf-ink-soft); font-size: 12px; }
+.play-collection-mode a { display: grid; align-items: center; min-width: 44px; min-height: 44px; color: var(--pf-ink); font-size: 13px; font-weight: 700; text-decoration: underline; }
+.play-ticket-phone > .play-collection-mode { grid-column: 1 / -1; }

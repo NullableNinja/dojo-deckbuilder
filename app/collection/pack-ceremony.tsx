@@ -18,6 +18,7 @@
 // app/collection/pack-ceremony-parts.tsx.
 import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { RevealPlan } from "../career/career";
+import { plural } from "../career/career-labels";
 import type { UnlockSource } from "./collection";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { closeReading, readingNeighbours, readTarget, tapRevealCard } from "./pack-reading";
@@ -159,7 +160,7 @@ function ceremonyWords({ phase, slots, flipped, faceDown, career, daily, loan, s
       : `${slots.length} filed${progress ? ` · ${sourceName} ${progress.owned} / ${progress.total}` : ""}`;
   const turnedNames = slots.filter((_, index) => flipped.has(index)).map((slot) => `${slot.card.name}${slot.foil ? " (foil)" : ""}`);
   const announcement = phase === "sealed" ? `${sourceName}: a sealed pack. Tear it open to deal the cards face down.`
-    : phase === "dealt" ? (turnedNames.length ? `${turnedNames.join(", ")}.` : `${slots.length} cards face down.${slots.some((slot) => slot.teaser) ? " Something good is in there." : ""}`)
+    : phase === "dealt" ? (turnedNames.length ? `${turnedNames.join(", ")}.` : `${plural(slots.length, "card")} face down.${slots.some((slot) => slot.teaser) ? " Something good is in there." : ""}`)
       : `${summaryLine}.${completion ? ` ${completionAnnouncement(completion.seriesName, completion.rewards)}` : ""}`;
   const allUp = phase !== "sealed" && faceDown === 0;
   const footNote = phase === "summary" ? summaryLine : phase === "dealt" ? (allUp ? "" : `${faceDown} face down · tap a card or press Enter`) : career && !daily ? "Already filed: leaving early loses nothing" : "";

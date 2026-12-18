@@ -41,20 +41,17 @@ export const PLAIN: Record<string, { name: string; line: string; who: string; or
   "quick-duel": { name: "Quick Duel", line: "You against the computer, one fighter each. The best place to start.", who: "You vs. 1 computer", order: 0, badge: "Start here" },
   "tag-team": { name: "Tag Team", line: "Bring three fighters and swap between them mid-fight.", who: "Teams of 3", order: 1 },
   "standard-clash": { name: "Free-for-All", line: "Up to six fighters on one mat, everyone for themselves.", who: "You vs. 2 to 5 computers", order: 2 },
-  "boss-blitz": { name: "Boss Fight", line: "Your team of three climbs a ladder of Bosses: Rival, Mini-Boss, Final Boss.", who: "Your team vs. Bosses", order: 3 },
+  "boss-blitz": { name: "Boss Blitz", line: "Your team of three climbs a ladder of Bosses: Rival, Mini-Boss, Final Boss.", who: "Your team vs. Bosses", order: 3 },
 };
 export const plainModeName = (id: string, fallback: string) => PLAIN[id]?.name ?? fallback;
 
 /** Step 1: pick a game: the four match formats (Quick Duel marked "Start here"), and a row of links to the other ways to play. */
 export function ModeBoard({ formats, value, onChoose, specials }: { formats: FormatCard[]; value: string; onChoose: (id: string) => void; specials: SpecialCard[] }) {
-  // A format still closed by Clearance Level (Boss Fight) is not drawn at all: it arrives with the unlock reveal
-  // (app/mode-reveal.tsx). A choice remembered from before it closed falls back to Quick Duel.
+  // A format still closed by Clearance Level arrives with its unlock reveal.
   const access = useModeAccess();
   const closed = (id: string) => access.forPlayCard(id)?.open === false;
   const ordered = formats.filter((format) => !closed(format.id)).sort((a, b) => (PLAIN[a.id]?.order ?? 9) - (PLAIN[b.id]?.order ?? 9));
   const openSpecials = specials.filter((special) => !closed(special.id));
-  const chosenLocked = closed(value);
-  useEffect(() => { if (chosenLocked) onChoose("quick-duel"); }, [chosenLocked]); // eslint-disable-line react-hooks/exhaustive-deps
   return <div className="play-modes">
     <h3 className="play-modes__group-title" id="play-modes-match">Play a match</h3>
     <div className="play-modes__formats" role="radiogroup" aria-labelledby="play-modes-match">

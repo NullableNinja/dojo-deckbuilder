@@ -20,7 +20,7 @@ export const TOUR_STARTERS: Record<string, () => void> = {
   "forge-first-card": onPage("forge-first-card", () => navigate({ page: "forge" })),
 };
 
-/** The mode a tour runs in, so Settings offers it only once that mode is open (app/play/mode-unlocks.ts); none: always. */
+/** The mode a tour runs in, so Settings starts it only once that mode is open (app/play/mode-unlocks.ts); none: always. */
 export const TOUR_MODES: Record<string, string> = {
   "forge-first-card": "forge",
 };

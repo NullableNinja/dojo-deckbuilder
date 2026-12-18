@@ -3,21 +3,32 @@
    Layer 3: Moments (one-second prop scenes). Props move in stop-motion steps; light and heat move smoothly.
    Reduced motion: moments appear without travel, conditions and tabs are unchanged. */
 @layer components {
-  .fighter-panel.has-arena-fx { position: relative; overflow: visible !important; }
+  .fighter-panel.has-arena-fx { position: relative; }
   .arena-card-fx {
     --fx-burn: #e8541c; --fx-poison: #6b3fd0; --fx-freeze: #3d9bd8; --fx-stapled: #6b7f93; --fx-redtape: #d3342a; --fx-denied: #c8222b;
     --fx-papercut: #b10e27; --fx-wetfloor: #2f86d6; --fx-barrier: #2c5fd0; --fx-shock: #e8b400; --fx-haste: #e08a00; --fx-brittle: #7d828a; --fx-reimburse: #d1475f;
-    --fx-ink: #17263a;
+    --fx-ink: var(--pf-ink-panel);
+    --fx-paper: var(--pf-auto-tape-ink);
+    --fx-ink-blot: #2b1d63;
+    --fx-ink-drip: #3b2a80;
+    --fx-speed: var(--reel-speed, 1);
     position: absolute; inset: 0; z-index: 40; overflow: visible; pointer-events: none; border-radius: inherit;
   }
+  :root[data-theme="dark"] .arena-card-fx {
+    --fx-burn: #ff8a43; --fx-poison: #a388f2; --fx-freeze: #87c7ef; --fx-stapled: #aabed4;
+    --fx-wetfloor: #75b9ec; --fx-barrier: #7ca8f4; --fx-brittle: #bcb8ae;
+    --fx-ink-blot: #553aaa;
+    --fx-ink-drip: #7050cf;
+  }
   .card-fx { position: absolute; inset: 0; display: block; pointer-events: none; }
+  .fx-moment { position: absolute; inset: 0; border-radius: inherit; }
   .card-fx > svg:not([class]) { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 
   /* ================================================================ Layer 1: File Tabs */
   .fx-tabs { position: absolute; top: 58px; z-index: 5; display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
   .fx-inner-right .fx-tabs { left: calc(100% - 10px); }
   .fx-inner-left .fx-tabs { right: calc(100% - 10px); justify-items: end; }
-  .fx-tab { --c: var(--fx-ink); display: flex; align-items: center; gap: 5px; min-height: 28px; padding: 3px 9px 3px 7px; color: #fffaf0; border: 2px solid var(--fx-ink); background: var(--c); box-shadow: 3px 3px 0 rgba(23, 38, 58, .55); font: 400 12px/1 var(--pf-impact, Impact); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+  .fx-tab { display: flex; align-items: center; gap: 5px; min-height: 28px; padding: 3px 9px 3px 7px; color: var(--fx-paper); border: 2px solid var(--fx-ink); background: color-mix(in srgb, var(--c, var(--fx-ink)) 50%, var(--fx-ink)); box-shadow: 3px 3px 0 var(--pf-shadow-ink-color); font: 400 12px/1 var(--pf-impact, Impact); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
   .fx-inner-right .fx-tab { border-left-width: 0; border-radius: 0 8px 8px 0; padding-left: 9px; }
   .fx-inner-left .fx-tab { border-right-width: 0; border-radius: 8px 0 0 8px; flex-direction: row-reverse; padding-right: 9px; }
   .fx-tab svg { flex: 0 0 auto; width: 15px; height: 15px; }
@@ -26,10 +37,12 @@
   .fx-pips { display: inline-flex; gap: 2px; }
   .fx-pips i { width: 7px; height: 9px; border: 1.5px solid rgba(255, 250, 240, .9); }
   .fx-pips i.is-on { background: #fffaf0; }
-  .fx-tab[data-effect="burn"] { --c: var(--fx-burn); } .fx-tab[data-effect="poison"] { --c: var(--fx-poison); } .fx-tab[data-effect="freeze"] { --c: var(--fx-freeze); }
-  .fx-tab[data-effect="stapled"] { --c: var(--fx-stapled); } .fx-tab[data-effect="redtape"] { --c: var(--fx-redtape); } .fx-tab[data-effect="denied"] { --c: var(--fx-denied); }
-  .fx-tab[data-effect="papercut"] { --c: var(--fx-papercut); } .fx-tab[data-effect="wetfloor"] { --c: var(--fx-wetfloor); } .fx-tab[data-effect="barrier"] { --c: var(--fx-barrier); }
-  .fx-tab[data-effect="shock"] { --c: var(--fx-shock); color: var(--fx-ink); } .fx-tab[data-effect="haste"] { --c: var(--fx-haste); color: var(--fx-ink); } .fx-tab[data-effect="brittle"] { --c: var(--fx-brittle); } .fx-tab[data-effect="reimburse"] { --c: var(--fx-reimburse); }
+  .arena-card-fx [data-effect="burn"] { --c: var(--fx-burn); } .arena-card-fx [data-effect="poison"] { --c: var(--fx-poison); } .arena-card-fx [data-effect="freeze"] { --c: var(--fx-freeze); }
+  .arena-card-fx [data-effect="stapled"] { --c: var(--fx-stapled); } .arena-card-fx [data-effect="redtape"] { --c: var(--fx-redtape); } .arena-card-fx [data-effect="denied"] { --c: var(--fx-denied); }
+  .arena-card-fx [data-effect="papercut"] { --c: var(--fx-papercut); } .arena-card-fx [data-effect="wetfloor"] { --c: var(--fx-wetfloor); } .arena-card-fx [data-effect="barrier"] { --c: var(--fx-barrier); }
+  .arena-card-fx [data-effect="shock"] { --c: var(--fx-shock); } .arena-card-fx [data-effect="haste"] { --c: var(--fx-haste); }
+  .arena-card-fx [data-effect="brittle"] { --c: var(--fx-brittle); } .arena-card-fx [data-effect="reimburse"] { --c: var(--fx-reimburse); }
+  .fx-tab:is([data-effect="shock"], [data-effect="haste"]) { color: var(--fx-ink); background: var(--c); }
   .fx-tab[data-effect="shock"] .fx-pips i, .fx-tab[data-effect="haste"] .fx-pips i { border-color: var(--fx-ink); } .fx-tab[data-effect="shock"] .fx-pips i.is-on, .fx-tab[data-effect="haste"] .fx-pips i.is-on { background: var(--fx-ink); }
 
   /* ================================================================ Layer 2: Conditions */
@@ -47,14 +60,12 @@
 
   .ink-blot { position: absolute; aspect-ratio: 1; }
   .ink-blot svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  .ink-body { fill: #2b1d63; } :root[data-theme="dark"] .ink-body { fill: #4b34a8; }
+  .ink-body { fill: var(--fx-ink-blot); }
   .ink-gloss { fill: rgba(255, 255, 255, .55); }
-  .ink-drip { position: absolute; top: 60%; width: 7px; height: var(--len); border-radius: 0 0 5px 5px; background: linear-gradient(180deg, #2b1d63, #3b2a80); transform-origin: 50% 0; }
-  .ink-drip::after { content: ""; position: absolute; left: -2px; bottom: -6px; width: 11px; height: 11px; border-radius: 50%; background: #3b2a80; }
+  .ink-drip { position: absolute; top: 60%; width: 7px; height: var(--len); border-radius: 0 0 5px 5px; background: linear-gradient(180deg, var(--fx-ink-blot), var(--fx-ink-drip)); transform-origin: 50% 0; }
+  .ink-drip::after { content: ""; position: absolute; left: -2px; bottom: -6px; width: 11px; height: 11px; border-radius: 50%; background: var(--fx-ink-drip); }
   .ink-drip--thin { width: 4px; } .ink-drip--thin::after { left: -2.5px; width: 9px; height: 9px; }
   .ink-pool { position: absolute; left: 0; right: 0; top: 10%; height: 9%; background: linear-gradient(180deg, rgba(43, 29, 99, .85), rgba(43, 29, 99, 0)); }
-  .fighter-panel.fx-inked .fighter-stats span { filter: blur(.5px); }
-  .fighter-panel.fx-inked-3 .fighter-stats span, .fighter-panel.fx-inked-4 .fighter-stats span { filter: blur(1.3px); color: #3b2a80 !important; }
 
   .lam-plastic { position: absolute; inset: -9px; border: 6px solid rgba(255, 255, 255, .92); border-radius: 20px; background: linear-gradient(160deg, rgba(190, 228, 255, .38), rgba(255, 255, 255, .14) 38%, rgba(255, 255, 255, .05) 60%, rgba(180, 220, 255, .32)); box-shadow: 0 0 0 2px rgba(23, 38, 58, .6), inset 0 0 18px rgba(255, 255, 255, .55), 6px 8px 0 rgba(23, 38, 58, .35); }
   .lam-seal { position: absolute; inset: 2px; border: 2px dashed rgba(255, 255, 255, .85); border-radius: 12px; }
@@ -93,7 +104,6 @@
   .wet-sign { position: absolute; right: 4%; bottom: 3%; width: 40px; height: 64px; filter: drop-shadow(3px 4px 0 rgba(23, 38, 58, .5)); }
   .wet-sign svg { display: block; width: 100%; height: 100%; }
   .sign-board { fill: #ffd23f; stroke: var(--fx-ink); stroke-width: 2.5; } .sign-ink { fill: var(--fx-ink); } .sign-line { fill: none; stroke: var(--fx-ink); stroke-width: 3; stroke-linecap: round; } .sign-text { fill: var(--fx-ink); font: 400 9px/1 var(--pf-impact, Impact); }
-  .fighter-panel.fx-wet .fighter-panel-art img { rotate: -6deg; }
 
   .folder-flap { position: absolute; top: -6px; bottom: -6px; width: 12%; border: 3px solid var(--fx-ink); background: linear-gradient(90deg, #4f7fd8, #7aa6ff); box-shadow: 3px 4px 0 rgba(23, 38, 58, .45); }
   .folder-flap--l { left: -8px; border-radius: 8px 2px 2px 8px; } .folder-flap--r { right: -8px; border-radius: 2px 8px 8px 2px; }
@@ -115,7 +125,8 @@
   .ledger-slot { position: absolute; right: -6px; top: 24%; width: 10px; height: 54px; border: 2px solid var(--fx-ink); border-radius: 3px; background: #2a2f38; }
 
   /* ================================================================ Layer 3: Moments */
-  .mom-num { position: absolute; left: 50%; z-index: 6; color: var(--c, #fff); font: 400 34px/1 var(--pf-impact, Impact); letter-spacing: .02em; white-space: nowrap; -webkit-text-stroke: 2px var(--fx-ink); paint-order: stroke fill; text-shadow: 3px 3px 0 var(--fx-ink); transform: translateX(-50%); animation: mom-num-still 1.6s steps(1) forwards; }
+  .mom { border-radius: inherit; animation: moment-still calc(1.1s / var(--fx-speed)) steps(1) both; }
+  .mom-num { position: absolute; left: 50%; z-index: 6; color: var(--c, #fff); font: 400 34px/1 var(--pf-impact, Impact); letter-spacing: .02em; white-space: nowrap; -webkit-text-stroke: 2px var(--fx-ink); paint-order: stroke fill; text-shadow: 3px 3px 0 var(--fx-ink); transform: translateX(-50%); }
   .mom-num--ember { --c: #ff8a2a; } .mom-num--violet { --c: #b28cff; } .mom-num--blood { --c: #ff4057; } .mom-num--volt { --c: #ffe14a; } .mom-num--guard { --c: #8fb4ff; }
   .mom-num--paper { --c: #e8e2d4; } .mom-num--rush { --c: #ffc24a; } .mom-num--ice { --c: #c8ecff; } .mom-num--steel { --c: #dfe6ee; }
   .mom-flash { position: absolute; inset: 0; opacity: 0; }
@@ -134,34 +145,57 @@
   .tapegun { position: absolute; left: 0; top: calc(66% - 12px); width: 54px; height: 44px; border: 3px solid var(--fx-ink); border-radius: 10px 10px 4px 14px; background: #d3342a; box-shadow: 3px 4px 0 rgba(23, 38, 58, .5); opacity: 0; }
   .tapegun::after { content: ""; position: absolute; left: 8px; top: 6px; width: 24px; height: 24px; border: 3px solid var(--fx-ink); border-radius: 50%; background: radial-gradient(circle, #fff 0 25%, #c8a070 30%); }
   .stamp-handle { position: absolute; left: calc(50% - 26px); top: 18%; width: 52px; height: 90px; border: 3px solid var(--fx-ink); border-radius: 26px 26px 6px 6px; background: linear-gradient(90deg, #8a5b31, #b9824c 50%, #8a5b31); opacity: 0; }
-  .stamp-big { position: absolute; left: 50%; top: 40%; padding: 8px 18px; color: var(--fx-denied); border: 6px double var(--fx-denied); border-radius: 8px; background: rgba(255, 246, 240, .2); font: 400 48px/1 var(--pf-impact, Impact); letter-spacing: .06em; transform: translate(-50%, -50%) rotate(-14deg); opacity: 0; }
+  .stamp-big { position: absolute; left: 50%; top: 40%; width: max-content; max-width: 92%; padding: 8px 18px; color: var(--fx-denied); border: 6px double var(--fx-denied); border-radius: 8px; background: rgba(255, 246, 240, .86); font: 400 48px/1 var(--pf-impact, Impact); text-align: center; letter-spacing: .06em; transform: translate(-50%, -50%) rotate(-14deg); opacity: 0; }
   .void-stamp { position: absolute; left: 50%; top: 46%; padding: 6px 16px; color: var(--fx-denied); border: 5px solid var(--fx-denied); border-radius: 6px; font: 400 44px/1 var(--pf-impact, Impact); transform: translate(-50%, -50%) rotate(12deg); opacity: 0; }
   .slice-blade { position: absolute; left: 14%; top: 62%; width: 80%; height: 4px; border-radius: 2px; background: #fff; box-shadow: 0 0 10px 3px rgba(255, 255, 255, .9), 0 0 0 1px var(--fx-ink); transform: rotate(-24deg); transform-origin: 0 50%; opacity: 0; }
   .bucket { position: absolute; left: calc(50% - 28px); top: -8%; width: 56px; height: 46px; border: 3px solid var(--fx-ink); border-radius: 4px 4px 12px 12px; background: linear-gradient(180deg, #ffd23f, #e0a800); transform-origin: 90% 10%; opacity: 0; }
   .water-drop { position: absolute; top: 4%; width: 10px; height: 14px; border: 1.5px solid var(--fx-ink); border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: #6ab8ee; opacity: 0; }
+  .mom-bucket::after { content: ""; position: absolute; left: 21%; right: 17%; bottom: 3%; height: 13%; border: 3px solid #bce7ff; border-radius: 50%; box-shadow: 0 0 0 2px var(--fx-wetfloor); }
   .snap-line { position: absolute; top: 40%; width: 34px; height: 22px; border-top: 4px solid var(--fx-barrier); border-bottom: 4px solid var(--fx-barrier); opacity: 0; }
-  .snap-line--l { left: -40px; } .snap-line--r { right: -40px; }
+  .snap-line--l { left: 4%; } .snap-line--r { right: 4%; }
   .bolt { position: absolute; left: calc(50% - 30px); top: -14%; width: 60px; height: 78%; overflow: visible; opacity: 0; }
   .bolt path { fill: #ffe14a; stroke: var(--fx-ink); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
   .mom-invert { position: absolute; inset: 0; border-radius: inherit; backdrop-filter: invert(1) hue-rotate(180deg); opacity: 0; }
-  .whoosh-line { position: absolute; left: -10%; width: 50%; height: 5px; border-radius: 3px; background: linear-gradient(90deg, rgba(255, 255, 255, 0), #fff); opacity: 0; }
-  .crumple-flash { position: absolute; inset: 0; border-radius: inherit; background: repeating-linear-gradient(35deg, rgba(23, 38, 58, .22) 0 2px, transparent 2px 22px), repeating-linear-gradient(-50deg, rgba(255, 255, 255, .4) 0 2px, transparent 2px 28px); opacity: 0; }
-  .fat-drip { position: absolute; left: 20%; top: 30%; width: 14px; height: 20px; border: 2px solid var(--fx-ink); border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: #3b2a80; opacity: 0; }
+  .whoosh-line { position: absolute; left: -10%; width: 50%; height: 5px; border-radius: 3px; background: linear-gradient(90deg, transparent, #ffd670); opacity: 0; }
+  .mom-whoosh .rush-sticker { top: 22%; right: 12%; }
+  .crumple-flash {
+    position: absolute; inset: 5%; border-radius: inherit;
+    background: repeating-linear-gradient(25deg, transparent 0 17px, #574d46b3 18px 19px, #fff7e0e6 20px 21px, transparent 22px 27px),
+      repeating-linear-gradient(-57deg, transparent 0 25px, #827874c7 26px 27px, #fff7e0ab 27px 29px, transparent 30px 39px), #ded7c497;
+    clip-path: polygon(3% 5%, 25% 2%, 43% 5%, 77% 1%, 97% 4%, 99% 25%, 95% 55%, 100% 93%, 76% 99%, 54% 96%, 31% 100%, 3% 96%, 0 71%, 4% 41%);
+    opacity: 0;
+  }
+  .fat-drip { position: absolute; left: 20%; top: 30%; width: 14px; height: 20px; border: 2px solid var(--fx-ink); border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: var(--fx-ink-drip); opacity: 0; }
   .tear-half { position: absolute; inset: -9px; border: 5px solid rgba(255, 255, 255, .9); border-radius: 20px; background: rgba(210, 236, 255, .32); }
   .tear-half--l { clip-path: polygon(0 0, 52% 0, 46% 18%, 54% 34%, 45% 52%, 55% 70%, 47% 86%, 53% 100%, 0 100%); }
   .tear-half--r { clip-path: polygon(52% 0, 100% 0, 100% 100%, 53% 100%, 47% 86%, 55% 70%, 45% 52%, 54% 34%, 46% 18%); }
   .tear-scrap { position: absolute; left: 50%; width: 14px; height: 9px; background: rgba(230, 245, 255, .95); border: 1.5px solid var(--fx-ink); opacity: 0; }
   .sheet { position: absolute; left: calc(50% - 14px); top: 30%; width: 28px; height: 36px; border: 2px solid var(--fx-ink); background: #fffaf0; opacity: 0; }
-  .receipt { position: absolute; right: -2px; top: calc(24% + 6px); display: grid; justify-items: center; width: 90px; padding: 6px 4px 12px; color: var(--fx-ink); background: #fffaf0; border: 1.5px solid var(--fx-ink); clip-path: polygon(0 0, 100% 0, 100% 92%, 90% 100%, 80% 92%, 70% 100%, 60% 92%, 50% 100%, 40% 92%, 30% 100%, 20% 92%, 10% 100%, 0 92%); translate: 100% 0; opacity: 0; }
+  .receipt { position: absolute; right: 5%; top: calc(24% + 6px); display: grid; justify-items: center; width: 90px; padding: 6px 4px 12px; color: var(--fx-ink); background: var(--fx-paper); border: 1.5px solid var(--fx-ink); clip-path: polygon(0 0, 100% 0, 100% 92%, 90% 100%, 80% 92%, 70% 100%, 60% 92%, 50% 100%, 40% 92%, 30% 100%, 20% 92%, 10% 100%, 0 92%); opacity: 0; }
   .receipt b { font: 400 10px/1.2 var(--pf-impact, Impact); letter-spacing: .08em; } .receipt span { color: #b01e3a; font: 400 22px/1.1 var(--pf-impact, Impact); } .receipt small { font: 700 7px/1.3 var(--pf-mono, monospace); }
 
-  @keyframes mom-num-still { 0% { opacity: 1; } 99% { opacity: 1; } 100% { opacity: 0; } }
+  .ended-tab {
+    position: absolute; right: 4%; top: 24%; max-width: 92%; padding: 4px 12px 4px 8px;
+    color: var(--fx-paper); border: 2px solid var(--fx-ink); border-radius: 2px 5px 5px 2px; rotate: -8deg;
+    background: linear-gradient(120deg, color-mix(in srgb, var(--c, var(--fx-paper)) 45%, var(--fx-ink)) 0 90%, var(--fx-paper) 91% 100%);
+    box-shadow: 2px 3px 0 var(--pf-shadow-ink-color);
+    font: 400 13px/1.1 var(--pf-impact, Impact); text-transform: uppercase;
+  }
+
+  /* Show a stationary prop for one brief beat when motion is reduced. */
+  .mom .match-head::after,
+  .mom :is(.match-stick, .inkpot, .roller, .stapler--l, .tapegun, .stamp-big, .void-stamp, .slice-blade,
+    .bucket, .snap-line, .bolt, .crumple-flash, .fat-drip, .sheet:first-child, .receipt, .mom-flash--corner,
+    .water-drop:nth-child(2)) { opacity: 1; }
+  @keyframes moment-still { from { opacity: 1; } to { opacity: 0; } }
 
   @media (prefers-reduced-motion: no-preference) {
-    .playtest-shell:not(.motion-off):not(.motion-reduced) {
-      & .fx-tab { animation: tab-in .35s steps(4) both; }
-      & .fx-pips i.is-on { animation: pip-pop .3s steps(3) both; }
-      & .fx-tab.is-last em { animation: tab-last 1s steps(2) infinite; }
+    .fx-slip-0, .reel-standee:has(> .fx-slip-0) { --fx-slip: slip-left; }
+    .fx-slip-1, .reel-standee:has(> .fx-slip-1) { --fx-slip: slip-right; }
+    .has-arena-fx:not(:where(.motion-off *, .motion-reduced *, .is-still *, [data-motion="reduced"] *)) {
+      & .fx-tab[data-fresh] { animation: tab-in .35s steps(4) both; }
+      & .fx-tab[data-fresh] .fx-pips i.is-on:not(:has(+ .is-on)) { animation: pip-pop .3s steps(3) both; }
+      & .fx-tab.is-last em { animation: tab-last 1s steps(2) 2; }
       & .scorch-ember { animation: ember-crawl .9s steps(6) infinite; }
       & .scorch-glow { animation: ember-breathe 1.2s ease-in-out infinite alternate; }
       & .scorch-spark { animation: spark-rise 1.9s steps(10) infinite; }
@@ -175,48 +209,54 @@
       & .rush-line { animation: rush-streak .7s steps(5) infinite; }
       & .wet-ripple { animation: ripple 2.2s steps(7) infinite; }
       & .wet-ripple--2 { animation-delay: 1.1s; }
-      & .fighter-panel.fx-wet .fighter-panel-art img { animation: slip 1.8s steps(1, end) infinite !important; }
-      & .fighter-panel.fx-jolt-0 { animation: card-jolt-a .42s steps(5); }
-      & .fighter-panel.fx-jolt-1 { animation: card-jolt-b .42s steps(5); }
-      & .mom-num { animation: num-float 1.4s steps(10) forwards; }
-      & .mom-flash { animation: flash .9s steps(5) forwards; }
-      & .mom-match .mom-flash { animation-delay: .45s; }
-      & .match-stick { animation: match-strike .9s steps(8) forwards; }
-      & .match-head::after { animation: match-flame .9s steps(8) forwards; }
-      & .inkpot { animation: pot-tip 1s steps(8) forwards; }
-      & .ink-drop { animation: drop-fly .7s steps(6) forwards; }
-      & .roller { animation: roller-down .8s steps(8) forwards; }
-      & .roller-trail { animation: trail-down .8s steps(8) forwards; }
-      & .stapler { animation: stapler-slam .8s steps(8) forwards; }
-      & .stapler--r { animation-delay: .12s; }
-      & .tapegun { animation: tape-zip .8s steps(8) forwards; }
+      &:is(.fx-slip-0, .fx-slip-1) .fighter-panel-art,
+      &.pm-fighter:is(.fx-slip-0, .fx-slip-1) > button { animation: var(--fx-slip) .5s steps(5); }
+      &.fighter-panel.fx-jolt-0 { animation: card-jolt-a .42s steps(5); }
+      &.fighter-panel.fx-jolt-1 { animation: card-jolt-b .42s steps(5); }
+      & .mom { animation: none; }
+      & .mom-num { animation: num-float calc(.95s / var(--fx-speed)) steps(8) forwards; }
+      & .mom-flash { animation: flash calc(.65s / var(--fx-speed)) steps(5) both; }
+      & .mom-match .mom-flash { animation-delay: calc(.28s / var(--fx-speed)); }
+      & .match-stick { animation: match-strike calc(.9s / var(--fx-speed)) steps(8) both; }
+      & .match-head::after { animation: match-flame calc(.9s / var(--fx-speed)) steps(8) both; }
+      & .inkpot { animation: pot-tip calc(.9s / var(--fx-speed)) steps(8) both; }
+      & .ink-drop { animation: drop-fly calc(.62s / var(--fx-speed)) steps(6) calc(var(--fx-delay, 0ms) / var(--fx-speed)) forwards; }
+      & .roller { animation: roller-down calc(.8s / var(--fx-speed)) steps(8) both; }
+      & .roller-trail { animation: trail-down calc(.8s / var(--fx-speed)) steps(8) forwards; }
+      & .stapler { animation: stapler-slam calc(.8s / var(--fx-speed)) steps(8) both; }
+      & .stapler--r { animation-delay: calc(.12s / var(--fx-speed)); }
+      & .tapegun { animation: tape-zip calc(.8s / var(--fx-speed)) steps(8) both; }
       & .cond-tape .tape-band--h { animation: wrap-h .8s steps(8) both; }
       & .cond-tape .tape-band--v { animation: wrap-v .6s steps(6) .2s both; }
-      & .stamp-handle { animation: stamp-down .9s steps(7) forwards; }
-      & .stamp-big { animation: stamp-mark 1.3s steps(9) forwards; }
-      & .void-stamp { animation: stamp-mark 1.2s steps(8) forwards; }
-      & .slice-blade { animation: slice .6s steps(5) forwards; }
-      & .bucket { animation: bucket-tip 1s steps(8) forwards; }
-      & .water-drop { animation: water-fall .8s steps(7) forwards; }
-      & .snap-line { animation: snap .5s steps(3) forwards; }
+      & .stamp-handle { animation: stamp-down calc(.9s / var(--fx-speed)) steps(7) forwards; }
+      & .stamp-big, & .void-stamp { animation: stamp-mark calc(.92s / var(--fx-speed)) steps(8) both; }
+      & .slice-blade { animation: slice calc(.6s / var(--fx-speed)) steps(5) both; }
+      & .bucket { animation: bucket-tip calc(.9s / var(--fx-speed)) steps(8) both; }
+      & .water-drop { animation: water-fall calc(.54s / var(--fx-speed)) steps(7) calc(var(--fx-delay, 0ms) / var(--fx-speed)) both; }
+      & .mom-bucket::after { animation: splash-ring calc(.42s / var(--fx-speed)) steps(5) calc(.51s / var(--fx-speed)) both; }
+      & .snap-line { animation: snap calc(.5s / var(--fx-speed)) steps(3) both; }
       & .cond-folder .folder-flap--l { animation: flap-l .45s steps(4) both; }
       & .cond-folder .folder-flap--r { animation: flap-r .45s steps(4) both; }
-      & .bolt { animation: bolt .5s steps(4) forwards; }
-      & .mom-invert { animation: invert .3s steps(3) forwards; }
-      & .whoosh-line { animation: whoosh .5s steps(4) forwards; }
-      & .rush-sticker { animation: sticker-slap .45s steps(4) both; }
-      & .crumple-flash { animation: crumple .6s steps(4) forwards; }
-      & .fat-drip { animation: fat-drip .9s steps(6) forwards; }
-      & .tear-half--l { animation: tear-l 1s steps(8) forwards; }
-      & .tear-half--r { animation: tear-r 1s steps(8) forwards; }
-      & .tear-scrap { animation: tear-scrap 1s steps(8) forwards; }
-      & .sheet { animation: sheet-fly .9s steps(7) forwards; }
-      & .receipt { animation: receipt-print 2.2s steps(12) forwards; }
+      & .bolt { animation: bolt calc(.5s / var(--fx-speed)) steps(4) both; }
+      & .mom-invert { animation: invert calc(.3s / var(--fx-speed)) steps(3) forwards; }
+      & .whoosh-line { animation: whoosh calc(.5s / var(--fx-speed)) steps(4) calc(var(--fx-delay, 0ms) / var(--fx-speed)) forwards; }
+      & .mom-whoosh .rush-sticker { animation: rush-stamp calc(.9s / var(--fx-speed)) steps(8) both; }
+      & .crumple-flash { animation: crumple calc(.8s / var(--fx-speed)) steps(6) both; }
+      & .fat-drip { animation: fat-drip calc(.9s / var(--fx-speed)) steps(6) both; }
+      & .tear-half--l { animation: tear-l calc(.9s / var(--fx-speed)) steps(8) forwards; }
+      & .tear-half--r { animation: tear-r calc(.9s / var(--fx-speed)) steps(8) forwards; }
+      & .tear-scrap { animation: tear-scrap calc(.9s / var(--fx-speed)) steps(8) forwards; }
+      & .sheet { animation: sheet-fly calc(.7s / var(--fx-speed)) steps(7) calc(var(--fx-delay, 0ms) / var(--fx-speed)) both; }
+      & .receipt { animation: receipt-print calc(.95s / var(--fx-speed)) steps(9) both; }
+      & .ended-tab { animation: tab-off calc(.7s / var(--fx-speed)) steps(6) both; }
       & .cond-lam .lam-plastic, & .cond-lam .lam-seal { animation: lam-press .4s steps(4) .55s both; }
       & .staple { animation: staple-punch .3s steps(3) .25s both; }
       & .staple--r { animation-delay: .37s; }
       & .denied-mark { animation: mark-settle .4s steps(3) .9s both; }
       & .ink-blot { animation: ink-splat .45s steps(4) .45s both; }
+    }
+    .reel-standee:has(> :is(.fx-slip-0, .fx-slip-1)):not(:where(.is-still *, [data-motion="reduced"] *)) > img {
+      animation: var(--fx-slip) calc(.5s / var(--reel-speed, 1)) steps(5);
     }
   }
   @keyframes tab-in { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
@@ -234,7 +274,9 @@
   @keyframes static-spark { 0% { opacity: 1; scale: 1.2; } 34% { opacity: 0; } 100% { opacity: 0; } }
   @keyframes rush-streak { 0% { opacity: 0; translate: -40% 0; } 40% { opacity: .9; } 100% { opacity: 0; translate: 220% 0; } }
   @keyframes ripple { 0% { opacity: .9; scale: .3; } 100% { opacity: 0; scale: 1.3; } }
-  @keyframes slip { 0% { rotate: -9deg; translate: -8px 0; } 35% { rotate: -4deg; translate: -2px 0; } 70% { rotate: -11deg; translate: -10px 2px; } }
+  @keyframes splash-ring { 0% { opacity: 0; scale: .4 .65; } 26% { opacity: 1; scale: .76 1.1; } 100% { opacity: 0; scale: 1.2 .8; } }
+  @keyframes slip-left { 0%, 100% { rotate: 0deg; translate: 0; } 36% { rotate: -6deg; translate: -6px 1px; } 66% { rotate: 3deg; translate: 2px 0; } }
+  @keyframes slip-right { 0%, 100% { rotate: 0deg; translate: 0; } 36% { rotate: 6deg; translate: 6px 1px; } 66% { rotate: -3deg; translate: -2px 0; } }
   @keyframes card-jolt-a { 0% { translate: 0 0; } 20% { translate: 0 8px; } 45% { translate: -5px -3px; } 70% { translate: 4px 2px; } 100% { translate: 0 0; } }
   @keyframes card-jolt-b { 0% { translate: 0 0; } 20% { translate: 0 8px; } 45% { translate: 5px -3px; } 70% { translate: -4px 2px; } 100% { translate: 0 0; } }
   @keyframes num-float { 0% { opacity: 0; transform: translate(-50%, 14px) scale(.6); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.25); } 30% { transform: translate(-50%, -4px) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -46px); } }
@@ -253,28 +295,77 @@
   @keyframes stamp-mark { 0%, 30% { opacity: 0; scale: 1.4; } 40% { opacity: 1; scale: .94; } 50% { scale: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
   @keyframes slice { 0% { opacity: 1; clip-path: inset(0 100% 0 0); } 60% { opacity: 1; clip-path: inset(0 0 0 0); } 100% { opacity: 0; clip-path: inset(0 0 0 100%); } }
   @keyframes bucket-tip { 0% { opacity: 0; translate: 0 -30px; } 20% { opacity: 1; translate: 0 0; rotate: 0deg; } 50% { rotate: 130deg; } 85% { opacity: 1; rotate: 130deg; } 100% { opacity: 0; rotate: 130deg; translate: 0 -30px; } }
-  @keyframes water-fall { 0% { opacity: 1; translate: 0 0; } 90% { opacity: 1; translate: 0 340px; } 100% { opacity: 0; translate: 0 360px; } }
+  @keyframes water-fall { 0% { opacity: 0; top: 4%; } 16% { opacity: 1; } 90% { opacity: 1; top: 83%; } 100% { opacity: 0; top: 90%; } }
   @keyframes snap { 0% { opacity: 1; scale: .4; } 60% { opacity: 1; scale: 1.2; } 100% { opacity: 0; scale: 1.4; } }
   @keyframes flap-l { from { transform: translateX(-34px) rotate(-10deg); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes flap-r { from { transform: translateX(34px) rotate(10deg); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes bolt { 0% { opacity: 1; clip-path: inset(0 0 100% 0); } 40% { opacity: 1; clip-path: inset(0 0 0 0); } 70% { opacity: 1; } 100% { opacity: 0; } }
   @keyframes invert { 0% { opacity: 0; } 34% { opacity: 1; } 67% { opacity: 0; } 100% { opacity: 0; } }
   @keyframes whoosh { 0% { opacity: 0; translate: -60% 0; } 30% { opacity: 1; } 100% { opacity: 0; translate: 260% 0; } }
-  @keyframes sticker-slap { 0% { opacity: 0; scale: 2.2; rotate: -20deg; } 60% { opacity: 1; scale: .9; rotate: 12deg; } 100% { scale: 1; rotate: 9deg; } }
-  @keyframes crumple { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
-  @keyframes fat-drip { 0% { opacity: 1; translate: 0 0; } 85% { opacity: 1; translate: 0 180px; } 100% { opacity: 0; translate: 0 190px; } }
+  @keyframes rush-stamp { 0% { opacity: 0; scale: 1.7; rotate: -20deg; } 28% { opacity: 1; scale: .9; rotate: 12deg; } 45%, 76% { opacity: 1; scale: 1; rotate: 9deg; } 100% { opacity: 0; } }
+  @keyframes crumple { 0% { opacity: 0; scale: 1; } 30% { opacity: 1; scale: .78 .64; rotate: -5deg; } 50% { opacity: 1; scale: .92 .84; rotate: 3deg; } 72% { opacity: .85; scale: 1; rotate: 0deg; } 100% { opacity: 0; } }
+  @keyframes fat-drip { 0% { opacity: 1; top: 30%; } 85% { opacity: 1; top: 76%; } 100% { opacity: 0; top: 82%; } }
   @keyframes tear-l { to { transform: translate(-90px, 30px) rotate(-16deg); opacity: 0; } }
   @keyframes tear-r { to { transform: translate(90px, 30px) rotate(16deg); opacity: 0; } }
   @keyframes tear-scrap { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 70px)) rotate(var(--r)); } }
   @keyframes sheet-fly { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--dx), 80px) rotate(80deg); } }
-  @keyframes receipt-print { 0% { opacity: 1; clip-path: inset(0 0 100% 0); } 35% { clip-path: inset(0 0 0 0); translate: 100% 0; rotate: 0deg; opacity: 1; } 70% { translate: 100% 0; rotate: 0deg; opacity: 1; } 100% { translate: 160% 120px; rotate: 50deg; opacity: 0; } }
+  @keyframes receipt-print { 0% { opacity: 1; clip-path: inset(0 0 100% 0); } 35% { clip-path: inset(0 0 0 0); translate: 0; rotate: 0deg; opacity: 1; } 70% { translate: 0; rotate: 0deg; opacity: 1; } 100% { translate: 24% 90%; rotate: 20deg; opacity: 0; } }
+  @keyframes tab-off { 0% { opacity: 1; } 32% { opacity: 1; rotate: -16deg; } 100% { opacity: 0; translate: 55% -140%; rotate: -25deg; } }
   @keyframes lam-press { 0% { opacity: 0; } 100% { opacity: 1; } }
   @keyframes staple-punch { 0% { opacity: 0; translate: 0 -30px; } 70% { opacity: 1; translate: 0 2px; } 100% { translate: 0 0; } }
   @keyframes mark-settle { 0% { opacity: 0; scale: 2; } 100% { opacity: 1; scale: 1; } }
   @keyframes ink-splat { 0% { transform: scale(.2) rotate(-20deg); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
 
-  @media (prefers-reduced-motion: reduce) { .arena-card-fx *:not(.mom-num), .fighter-panel.has-arena-fx { animation: none !important; } }
-  .motion-off .arena-card-fx *:not(.mom-num), .motion-reduced .arena-card-fx *:not(.mom-num) { animation: none !important; }
+  .fx-no-tabs .fx-tabs { display: none; }
+
+  /* The live dossier's illustration has its own grid area between the heading and combat stats. */
+  .playtest-shell--live .fighter-panel > .arena-card-fx { grid-area: art; inset-block-start: 6px; overflow: clip; border-radius: 4px; }
+  .playtest-shell--live .fighter-panel .fx-tabs { top: 5px; gap: 3px; }
+  .playtest-shell--live .fighter-panel.fx-inner-right .fx-tabs { right: 5px; left: auto; justify-items: end; }
+  .playtest-shell--live .fighter-panel.fx-inner-left .fx-tabs { right: auto; left: 5px; justify-items: start; }
+  .playtest-shell--live .fighter-panel .fx-tab { min-height: 21px; padding: 2px 5px; border: 1px solid var(--fx-ink); border-radius: 3px; font-size: 11px; }
+  .playtest-shell--live .fighter-panel .fx-tab svg { width: 11px; height: 11px; }
+  .playtest-shell--live .fighter-panel .fx-pips i { width: 5px; height: 7px; }
+  .playtest-shell--live .fighter-panel :is(.lam-plastic, .lam-glare) { inset: 0; }
+  .playtest-shell--live .fighter-panel .lam-label { bottom: 7px; }
+  .playtest-shell--live .fighter-panel .ledger-slot { right: 0; }
+  .playtest-shell--live .fighter-panel.fx-inner-right .cond-rush .rush-sticker { right: auto; left: 4%; rotate: -16deg; }
+  .playtest-shell--live .fighter-panel .cond-rush .rush-sticker { top: 7%; }
+
+  .fx-compact .arena-card-fx { inset: 4% 6% 1%; z-index: 1; overflow: clip; border-radius: 10px; }
+  .fx-compact .fx-tabs { inset: auto 3px 3px; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+  .fx-compact.fx-no-tabs .fx-tabs { display: none; }
+  .fx-compact .fx-tab { flex-direction: row; gap: 3px; min-height: 17px; padding: 1px 4px; border: 1px solid var(--fx-ink); border-radius: 3px; font-size: 10px; box-shadow: 1px 1px 0 var(--pf-shadow-ink-color); }
+  .fx-compact .fx-tab svg { width: 10px; height: 10px; }
+  .fx-compact .fx-tab em { padding: 0 2px; font-size: 8px; }
+  .fx-compact .fx-pips { gap: 1px; }
+  .fx-compact .fx-pips i { width: 4px; height: 6px; border-width: 1px; }
+  .fx-compact :is(.lam-plastic, .lam-glare, .tear-half) { inset: 0; border-width: 3px; border-radius: inherit; }
+  .fx-compact .lam-label { bottom: 9%; padding: 3px 5px; font-size: 10px; }
+  .fx-compact .folder-flap { inset-block: 2px; border-width: 2px; box-shadow: 2px 2px 0 var(--pf-shadow-ink-color); }
+  .fx-compact .folder-flap--l { left: 0; } .fx-compact .folder-flap--r { right: 0; }
+  .fx-compact .wet-sign { width: clamp(21px, 7vw, 30px); height: auto; aspect-ratio: 5 / 8; }
+  .fx-compact .wet-water { height: 7%; }
+  .fx-compact .rush-sticker { padding: 3px 5px 2px; border-width: 1px; font-size: 12px; }
+  .fx-compact .rush-sticker small { font-size: 6px; }
+  .fx-compact .dog-ear { width: 27px; height: 27px; }
+  .fx-compact .staple { width: 32%; height: auto; }
+  .fx-compact .pin-tag { padding: 2px 5px; }
+  .fx-compact .pin-tag b { font-size: 10px; }
+  .fx-compact .pin-tag small { font-size: 7px; }
+  .fx-compact .denied-mark { font-size: 11px; }
+  .fx-compact .bleed-slit { height: 7px; }
+  .fx-compact .bleed-slit > i { inset-block: 2px; }
+  .fx-compact .mom-num { font-size: clamp(17px, 5vw, 25px); -webkit-text-stroke-width: 1.5px; }
+  .fx-compact .inkpot { width: 25px; height: 31px; }
+  .fx-compact .inkpot::before { left: 4px; width: 11px; }
+  .fx-compact .bucket { left: calc(50% - 19px); width: 38px; height: 30px; }
+  .fx-compact .water-drop { width: 7px; height: 10px; }
+  .fx-compact .roller { height: 13px; }
+  .fx-compact .stapler { width: 36%; height: 19px; }
+  .fx-compact .stamp-handle { left: calc(50% - 16px); width: 32px; height: 53px; }
+  .fx-compact :is(.stamp-big, .void-stamp) { padding: 3px 7px; border-width: 3px; font-size: clamp(17px, 5vw, 25px); }
+  .fx-compact .ended-tab { padding: 3px 8px 3px 5px; font-size: 10px; }
 }
 
 /* The mat's centre cue word takes the effect's colour (set by quick-duel-table's arena cues). */

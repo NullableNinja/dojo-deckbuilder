@@ -117,7 +117,7 @@ export function CombatStage({ game, phase, location, selected, incoming, exchang
       <p><strong>{exchange.attackCard?.name ?? "Attack"}</strong>{exchange.defenseCard ? <> met <strong>{exchange.defenseCard.name}</strong></> : <> met standing defense</>}</p>
       <div><b>{exchange.attack}<small>ATK</small></b><i>−</i><b>{exchange.block}<small>DEF</small></b><i>=</i><strong>{exchange.damage}<small>HP</small></strong></div>
       {exchange.notes.length ? <small>{exchange.notes.slice(0, 4).join(" · ")}</small> : null}
-    </blockquote> : <blockquote className="impact-readout"><span>Latest filing</span><p>{log[0] ?? "The bell is about to ring."}</p></blockquote>}
+    </blockquote> : <blockquote className="impact-readout"><span>Latest filing</span><p>{log[0] ?? "The mat is ready."}</p></blockquote>}
     {coach && <p className="contextual-coach-slip"><span>Decision Coach</span><b>{coach}</b></p>}
   </section>;
 }

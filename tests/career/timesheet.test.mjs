@@ -25,7 +25,7 @@ test("the rules are data: 750 a day, three days of carry, the named sources, off
   assert.deepEqual(validateTimesheetRules(rules), []);
   assert.equal(rules.dailyMerit, 750);
   assert.equal(rules.carryDays, 3);
-  assert.deepEqual(SOURCES.sort(), ["auto-continue", "ladder-auto", "offline", "unwatched"]);
+  assert.deepEqual(SOURCES.sort(), ["auto-continue", "ladder-auto", "offline", "quarterly-review", "unwatched"]);
   assert.equal(Math.floor(rules.dailyMerit * rules.sources.offline.dayShare), 250);
   for (const source of SOURCES) assert.ok(rules.sources[source].label, `${source} has a label for receipts`);
   assert.ok(!packs.earnRules.tables.some((table) => "dailyMeritCap" in table), "no table keeps its own cap any more");
@@ -141,6 +141,7 @@ test("Ladder auto-battles stop paying when the Timesheet is full, and yesterday'
     state = last.state; paid += last.payroll.merit;
   }
   assert.equal(paid, 750, "one day's allowance, exactly");
+  assert.equal(state.receipts.at(-1).counted, 0, "history knows the difference between zero Clearance and an older receipt that lacked the field");
   const full = last.payroll.lines.find((entry) => entry.id === "timesheet");
   assert.ok(full.short > 0);
   assert.match(timesheetLineWords(full), /^Timesheet full · Ladder auto-battle: \d+ Merit not paid/);
@@ -238,4 +239,11 @@ test("the meter's words", () => {
   assert.equal(meterWords({ used: 310, allowance: 750, carried: 1500, bankedDays: 2, full: false }).sentence, "Timesheet 310 / 750 today (+2 days banked)");
   assert.equal(meterWords({ used: 750, allowance: 750, carried: 0, bankedDays: 0, full: true }).sentence, "Timesheet 750 / 750 today. Full until tomorrow");
   assert.equal(meterWords({ used: 0, allowance: 750, carried: 140, bankedDays: 0, full: false }).bank, "+140 banked");
+});
+
+test("the Timesheet presents daily and bank spending as separate amounts", () => {
+  const banked = meterWords({ used: 863, allowance: 750, carried: 37, bankedDays: 0, full: false });
+  assert.equal(banked.sentence, "Timesheet 750 / 750 today · 113 spent from bank (+37 banked)");
+  const line = timesheetLineWords({ used: 863, allowance: 750, carried: 37, charged: 113, short: 0, source: "quarterly-review" });
+  assert.match(line, /Quarterly Review coaching.*750 \/ 750 today · 113 spent from bank · 37 banked/);
 });

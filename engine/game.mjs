@@ -97,8 +97,8 @@ function engineCard(card) {
     deck: cardDeck(card), fpCost: card.fpCost ?? 0, focusValue: card.focusValue ?? 0,
     // The price a house rule sets instead (a Weapon's or Armor's Wear price under Durability; engine/table-options.mjs).
     ...(card.fpCostByHouseRule ? { fpCostByHouseRule: { ...card.fpCostByHouseRule } } : {}),
-    // What an opening pack (the Care Package house rule) draws by: Common, Rare (engine/economy/opening-pack.mjs).
-    ...(card.rarity ? { rarity: card.rarity } : {}),
+    // What an opening pack (the Care Package house rule) draws by: Common, Rare (engine/economy/opening-pack.mjs); a Boss Profile's Boss rules revision (engine/bosses/boss-seat.mjs dealsProfile).
+    ...(card.rarity ? { rarity: card.rarity } : {}), ...(card.bossRevision ? { bossRevision: card.bossRevision } : {}),
     zone: zone || "Any", timing: card.timing, tags: [...(card.tags ?? [])], stats, rulesText: card.rulesText, flavorText: card.flavorText,
     quality: card.stats?.Quality ?? null, edition: "second-printing", ...(activation ? { comboWindow: activation } : {}),
     // Presentation only (the digital card face): no rule reads these.
@@ -310,6 +310,12 @@ export class SecondPrintingGame extends Game {
     const returning = benched[key(incoming)] ?? { tokens: {}, laminateLockedUntilHonor: 0 };
     delete benched[key(incoming)];
     Object.assign(seat, returning);
+  }
+
+  /** Visible statuses on a tagged-out fighter. Reading the rail never advances their timers. */
+  benchedStatusNames(player, index) {
+    const tokens = this.sp().benchedStatuses?.[`${player.id}:${index}`]?.tokens ?? {};
+    return Object.entries(tokens).map(([name, token]) => token.stacks > 1 ? `${name} ×${token.stacks}` : name);
   }
 
   processKnockouts() {

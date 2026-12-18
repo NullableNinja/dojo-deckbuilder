@@ -66,9 +66,12 @@ function statusOf(raw: unknown): ReelStatus {
 const reelFighter = (id: string, maxHp: number) => ({ card: sagaCard(id) as unknown as ArtCard, name: sagaNames.fighter(id), maxHp });
 
 /** A watched bout joins the device's archive as a replay code, so the Highlight Binder can keep it (SM2-159). */
-function archiveWatched(session: ReturnType<typeof sagaBoutSession>["session"], won: boolean) {
+function archiveWatched(session: ReturnType<typeof sagaBoutSession>["session"], won: boolean, place: string) {
   const saved = session.save();
-  void encodeReplay(saved).then((code) => {
+  const { event } = saved.setup;
+  const context = event?.context ?? (place ? { title: `Story Mode · ${place}`, facts: [] } : undefined);
+  const replay = event && context ? { ...saved, setup: { ...saved.setup, event: { ...event, context } } } : saved;
+  void encodeReplay(replay).then((code) => {
     if (!code) return;
     archiveMatch({ id: `${saved.setup.mode}:${saved.setup.seed}:${saved.setup.fighters.join("+")}`, at: new Date().toISOString(), mode: saved.setup.mode, fighters: saved.setup.fighters, human: 0, winner: won ? 0 : 1, rounds: session.game.round, code, event: "saga" });
   }).catch((error) => softFailure("saga-watch-archive", error));
@@ -93,5 +96,5 @@ export default function SagaWatch({ bout, boutKey, place, onDone, onTakeOver, fr
     startStatus={watched.startStatus} resumedAt={watched.handedBack?.round} speed={speed} onSpeed={(next) => { fastest.current = Math.max(fastest.current, next); writeSagaPrefs(withSpeed(readSagaPrefs(), bout.kind, next)); }}
     onSkip={(share) => { skipped.current = share; }}
     onTakeOver={onTakeOver ? (eventIndex) => { const save = watched.takeOver(eventIndex, fastest.current); if (save) onTakeOver(save); } : undefined}
-    onClose={() => { archiveWatched(watched.session, watched.outcome.won); onDone({ ...watched.outcome, receipt: watched.receipt({ speed: fastest.current, skippedShare: skipped.current }) }); }} />;
+    onClose={() => { archiveWatched(watched.session, watched.outcome.won, place); onDone({ ...watched.outcome, receipt: watched.receipt({ speed: fastest.current, skippedShare: skipped.current }) }); }} />;
 }

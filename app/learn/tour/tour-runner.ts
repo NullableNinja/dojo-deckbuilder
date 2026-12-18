@@ -1,7 +1,7 @@
 // One run of a spotlight tour (docs/spotlight-tutorial-plan.md §3.3): where it stands, what Next, Pause, Resume and Skip
 // do, and what is saved. Framework-free, so Node tests drive it with real match facts; app/learn/tour/use-tour.ts wraps it
 // for React. Saved progress goes through app/learn/tour/tour-progress.ts and is written only when it changes.
-import { afterNext, fillText, guideFor, isDoStep, litTargets, stepIndex, tourPosition, tourProgress, type Facts, type Tour, type TourGuide, type TourStep, type TourTarget } from "./tour-script.ts";
+import { afterNext, fillText, guideFor, holds, isDoStep, litTargets, stepIndex, tourPosition, tourProgress, type Facts, type Tour, type TourGuide, type TourStep, type TourTarget } from "./tour-script.ts";
 import { fileTour, tourEntry, type TourStatus } from "./tour-progress.ts";
 import type { StorageBackend } from "../../platform/save-store.ts";
 
@@ -11,6 +11,7 @@ type Store = Pick<StorageBackend, "getItem" | "setItem">;
 /** What the overlay shows for the step in hand. */
 export type StepView = {
   id: string;
+  cue: number;
   title: string;
   text: string;
   /** The action in one line, for a note folded to a strip; null when the step has none. */
@@ -117,8 +118,11 @@ export class TourRunner {
   private stepView(step: TourStep, index: number, facts: Facts, waiting: boolean): StepView {
     const reached = this.reached.includes(step.id) ? this.reached : [...this.reached, step.id];
     const { number, total } = tourProgress(this.tour, reached, index);
+    const cue = step.cues?.findIndex((entry) => holds(entry.when, facts)) ?? -1;
+    const copy = step.cues?.[cue];
+    const brief = copy?.brief ?? step.brief;
     return {
-      id: step.id, title: step.title, text: fillText(this.guide.say?.[step.id] ?? step.text, facts), nextLabel: step.nextLabel ?? "Next", brief: step.brief ? fillText(step.brief, facts) : null, kind: isDoStep(step) ? "do" : "explain", targets: litTargets(step, facts),
+      id: step.id, cue, title: fillText(copy?.title ?? step.title, facts), text: fillText(copy?.text ?? this.guide.say?.[step.id] ?? step.text, facts), nextLabel: step.nextLabel ?? "Next", brief: brief ? fillText(brief, facts) : null, kind: isDoStep(step) ? "do" : "explain", targets: litTargets(step, facts),
       number, total, waiting: waiting ? fillText(step.waitText ?? "", facts) : null,
     };
   }

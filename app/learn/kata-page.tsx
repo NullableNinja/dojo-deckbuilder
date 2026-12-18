@@ -5,7 +5,7 @@
 // position on the real engine with one goal, a difficulty and a stamp once solved on this device (CLEAN for a
 // first-try solve without the hint). "Your redos" lists the moments taken over again from finished matches (Redo the
 // Meeting, app/result/redo.ts): practice, paying nothing.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formNumeral, formOpen, kataSet, type KataForm, type KataSet } from "./kata-catalog.ts";
 import { readKataProgress, tallyFor, tallyKata, type KataProgress } from "./kata-progress.ts";
 import { KATA_REWARDS, SLOT_NAME, isUnlocked, requirementLabel } from "../collection/cosmetics";
@@ -32,7 +32,7 @@ function RewardLadder({ progress }: { progress: KataProgress }) {
   const tally = tallyKata(progress);
   const next = KATA_REWARDS.find(({ item }) => !isUnlocked(item, 0, tally));
   return <section className="kata-ladder" aria-labelledby="kata-ladder-title">
-    <header><span className="eyebrow">Unlockables</span><h2 id="kata-ladder-title">The reward ladder</h2><p>{next ? <>Next: <b>{next.item.name}</b> ({SLOT_NAME[next.slot].toLowerCase()}), {requirementLabel(next.item).replace(/^S/, "s")}.</> : "Every Kata reward is yours."} Wear what you earn from the Wardrobe.</p></header>
+    <header><span className="eyebrow">Unlockables</span><h2 id="kata-ladder-title">The reward ladder</h2><p>{next ? <>Next: <b>{next.item.name}</b> ({SLOT_NAME[next.slot].toLowerCase()}), {requirementLabel(next.item).replace(/^S/, "s")}.</> : "Every Kata reward is yours."} Wear what you earn from the Wardrobe.</p><p>Clean rewards count first-try solves without a hint. Other rewards count every solve.</p></header>
     <ol>{KATA_REWARDS.map(({ slot, item }) => {
       const earned = isUnlocked(item, 0, tally);
       const need = item.kata ?? item.clean ?? 0;
@@ -40,7 +40,7 @@ function RewardLadder({ progress }: { progress: KataProgress }) {
       return <li key={item.id} className={earned ? "is-earned" : ""}>
         <CosmeticSwatch slot={slot} item={item} />
         <span className="kata-ladder-copy"><small>{SLOT_NAME[slot]}</small><b>{item.name}</b><span>{earned ? "Earned" : `${requirementLabel(item)} · ${Math.min(have, need)}/${need}`}</span></span>
-        <i role="meter" aria-label={`${item.name} progress`} aria-valuemin={0} aria-valuemax={need} aria-valuenow={Math.min(have, need)}><em style={{ width: `${Math.min(1, have / need) * 100}%` }} /></i>
+        <i role="meter" aria-label={`${item.name}: ${item.kata !== undefined ? "problems solved" : "clean solves"}`} aria-valuemin={0} aria-valuemax={need} aria-valuenow={Math.min(have, need)}><em style={{ width: `${Math.min(1, have / need) * 100}%` }} /></i>
       </li>;
     })}</ol>
     <button type="button" className="button ghost kata-ladder-go" onClick={() => navigate({ page: "collection", tab: "wardrobe" })}>Open the Wardrobe <span aria-hidden="true">→</span></button>
@@ -48,12 +48,18 @@ function RewardLadder({ progress }: { progress: KataProgress }) {
 }
 
 /** One Form, as one folder tab: the next problem to solve first, then the Form's problems as short rows. */
-function FormPanel({ set, form, progress, onBack }: { set: KataSet; form: KataForm; progress: KataProgress; onBack: (form: number) => void }) {
+function FormPanel({ set, form, progress, onBack, routeProblem }: { set: KataSet; form: KataForm; progress: KataProgress; onBack: (form: number) => void; routeProblem?: string }) {
   const solved = solvedIn(progress);
   const open = formOpen(set, form, solved);
   const done = form.problems.filter((problem) => solved(problem.id)).length;
   const previous = set.forms.find((entry) => entry.number === form.number - 1);
   const titleId = `kata-${set.edition}-form-${form.number}`;
+  const returned = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!routeProblem) return;
+    const frame = window.requestAnimationFrame(() => returned.current?.focus());
+    return () => window.cancelAnimationFrame(frame);
+  }, [routeProblem]);
   // A sealed Form is one card: what opens it and how far along that is. Its problems are not listed.
   if (!open && previous) {
     const need = Math.min(set.opensAfter, previous.problems.length);
@@ -73,12 +79,12 @@ function FormPanel({ set, form, progress, onBack }: { set: KataSet; form: KataFo
       <span className="eyebrow">Up next · No. {next.number}</span>
       <h3 id={`${titleId}-next`}>{next.title}</h3>
       <p>{next.brief}</p>
-      <div className="kata-next-foot"><span aria-label={`Difficulty ${next.difficulty} of 3`}>{stars(next.difficulty)}</span><button type="button" className="button primary" onClick={() => launchKata(next)}>Solve it <span aria-hidden="true">→</span></button></div>
+      <div className="kata-next-foot"><span aria-label={`Difficulty ${next.difficulty} of 3`}>{stars(next.difficulty)}</span><button ref={next.id === routeProblem ? returned : undefined} type="button" className="button primary" onClick={() => launchKata(next)}>Solve it <span aria-hidden="true">→</span></button></div>
     </article>}
-    <ol className="kata-list kata-list--rows">{form.problems.map((problem) => {
+    <ol className="kata-list kata-list--rows" aria-label={next ? "Other problems in this form" : "Problems in this form"}>{form.problems.filter((problem) => problem !== next).map((problem) => {
       const entry = progress[problem.id];
       const clean = entry?.clean ?? entry?.attempts === 1;
-      return <li key={problem.id}><button type="button" onClick={() => launchKata(problem)} className={`${entry?.solvedAt ? "is-solved" : ""}${problem === next ? " is-next" : ""}`} aria-label={`No. ${problem.number}, ${problem.title}: ${entry?.solvedAt ? (clean ? "solved clean" : "solved") : problem === next ? "up next" : "open"}, difficulty ${problem.difficulty} of 3`}>
+      return <li key={problem.id}><button ref={problem.id === routeProblem ? returned : undefined} type="button" onClick={() => launchKata(problem)} className={entry?.solvedAt ? "is-solved" : undefined} aria-label={`No. ${problem.number}, ${problem.title}: ${entry?.solvedAt ? (clean ? "solved clean" : "solved") : "open"}, difficulty ${problem.difficulty} of 3`}>
         <span className="kata-list-number" aria-hidden="true">No. {problem.number}</span>
         <b aria-hidden="true">{problem.title}</b>
         <span className="kata-list-meta" aria-hidden="true">{stars(problem.difficulty)}{entry?.attempts ? ` · ${entry.attempts} ${entry.attempts === 1 ? "attempt" : "attempts"}` : ""}</span>
@@ -113,7 +119,7 @@ function RedoShelf() {
 type FolderTab = `form-${number}` | "rewards" | "redos";
 
 /** One printing's set as a folder: a tab per Form, then the reward ladder. Opens on the first Form with work left. */
-function SetFolder({ set, progress, routeTab }: { set: KataSet; progress: KataProgress; routeTab?: string }) {
+function SetFolder({ set, progress, routeTab, routeProblem }: { set: KataSet; progress: KataProgress; routeTab?: string; routeProblem?: string }) {
   const solved = solvedIn(progress);
   const tally = tallyKata(progress);
   const next = KATA_REWARDS.find(({ item }) => !isUnlocked(item, 0, tally));
@@ -131,18 +137,20 @@ function SetFolder({ set, progress, routeTab }: { set: KataSet; progress: KataPr
   const address = (next: FolderTab) => ({ page: "kata" as const, edition: set.edition, tab: next });
   const form = set.forms.find((entry) => `form-${entry.number}` === tab);
   return <PageTabs id={`kata-${set.edition}`} label="Kata Problems" tabs={tabs} value={tab} onChange={setTab} route={address} sticky className="kata-folder">
-    {form ? <FormPanel set={set} form={form} progress={progress} onBack={(number) => { setTab(`form-${number}`); replaceRoute(address(`form-${number}`)); }} /> : tab === "redos" ? <RedoShelf /> : <RewardLadder progress={progress} />}
+    {form ? <FormPanel set={set} form={form} progress={progress} routeProblem={routeProblem} onBack={(number) => { setTab(`form-${number}`); replaceRoute(address(`form-${number}`)); }} /> : tab === "redos" ? <RedoShelf /> : <RewardLadder progress={progress} />}
   </PageTabs>;
 }
 
 /** `edition` is the set the address names (older #kata/<printing> links); without one, the set new matches deal. */
-export default function KataPage({ edition, routeTab }: { edition?: Edition; routeTab?: string }) {
+export default function KataPage({ edition, routeTab, routeProblem }: { edition?: Edition; routeTab?: string; routeProblem?: string }) {
   const [progress] = useState(readKataProgress);
   const shown = kataSet(edition ?? defaultMatchEdition());
+  const retiredSet = edition && edition !== shown.edition;
   const tally = setTally(shown, progress);
   return <main className="page-shell shell kata-page" aria-labelledby="kata-title">
-    <header className="page-hero"><div><span className="eyebrow">Department of Competitive Safety · practice forms</span><h1 id="kata-title">Kata Problems</h1><HeroIntro>Short puzzles on the real engine. Each one drops you into the middle of a fight at the start of your Yell with one goal: the knockout, this turn. The defender's HP is exactly the most damage the position can deal, so only the best order wins. Solve on your first try without the hint for a clean stamp.</HeroIntro></div><div className="page-hero-tally"><b>{tally.solved}</b><span>of {shown.problems.length} solved · {tally.clean} clean</span></div></header>
+    <header className="page-hero"><div><span className="eyebrow">Practice forms · Second Printing</span><h1 id="kata-title">Kata Problems</h1><HeroIntro>Short puzzles on the real engine. Each one drops you into the middle of a fight at the start of your Yell with one goal: the knockout, this turn. The defender's HP is exactly the most damage the position can deal, so only the best order wins. Solve on your first try without the hint for a clean stamp.</HeroIntro></div><div className="page-hero-tally"><b>{tally.solved}</b><span>of {shown.problems.length} solved · {tally.clean} clean</span></div></header>
 
-    <SetFolder key={shown.edition} set={shown} progress={progress} routeTab={routeTab} />
+    {retiredSet && <p className="kata-printing-note">First Printing exercises have retired. These are the Second Printing puzzles. Earlier solves still count toward rewards.</p>}
+    <SetFolder key={shown.edition} set={shown} progress={progress} routeTab={routeTab} routeProblem={routeProblem} />
   </main>;
 }

@@ -28,20 +28,28 @@
 .qr-body { grid-area: body; min-width: 0; display: grid; gap: 13px; }
 .qr-scorecard { min-width: 0; padding: 12px 13px 4px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface); }
 .qr-scorecard h3 { margin: 0 0 8px; font: 400 19px/1.1 var(--pf-display); }
-.qr-milestones { position: relative; height: 10px; margin: 16px 12px 26px 0; padding: 0; list-style: none; background: var(--pf-line-strong); border-radius: 5px; }
-.qr-milestones-fill { position: absolute; inset: 0 auto 0 0; background: var(--pf-action); border-radius: 5px; }
-.qr-milestones li { position: absolute; top: 50%; display: grid; place-items: center; width: 26px; height: 26px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 2px solid var(--pf-brass); border-radius: 50%; transform: translate(-50%, -50%); }
-.qr-milestones li b { position: absolute; top: 28px; color: var(--pf-ink-soft); font: 800 11px/1 var(--pf-mono); }
-.qr-milestones li.is-reached { color: var(--pf-stage-edge); background: var(--pf-brass); }
-.qr-milestones li.is-reached::after { content: "✓"; font-size: 12px; font-weight: 800; }
+.qr-next-reward { display: grid; gap: 4px; margin-top: 9px; color: var(--pf-ink-soft); font-size: 14px; }
+.qr-next-reward progress { width: 100%; accent-color: var(--pf-brass); }
+.qr-rewards { display: grid; gap: 4px; margin: 0 0 10px; padding-left: 20px; }
+.qr-reward-gap { color: var(--pf-ink-soft); font-size: 14px; }
+.qr-equipment { display: grid; justify-items: start; gap: 4px; margin-top: 8px; }
+.qr-equipment .button { min-height: 44px; max-width: 100%; padding-inline: 8px; text-align: left; overflow-wrap: anywhere; }
+.qr-equipment p { margin: 0; color: var(--pf-ink-soft); font-size: 13px; line-height: 1.25; }
 .qr-stats { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; }
 .qr-stats dt { color: var(--pf-brass-text); font: 800 11px/1.3 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
 .qr-stats dd { margin: 2px 0 0; font: 400 22px/1.1 var(--pf-display); }
 .qr-stats dd small { color: var(--pf-ink-soft); font: 600 12px/1 var(--pf-sans); }
 .qr-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
 .qr-fighter { display: grid; flex: 1 1 10rem; gap: 4px; min-width: 0; color: var(--pf-brass-text); font: 800 12px/1.3 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
-.qr-fighter select { min-width: 0; width: 100%; min-height: 44px; padding: 0 10px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 2px solid var(--pf-brass); border-radius: var(--pf-radius-small); font: 600 15px/1 var(--pf-sans); text-transform: none; letter-spacing: 0; }
+.qr-fighter .button { text-align: left; }
+.qr-search { display: grid; gap: 4px; color: var(--pf-ink); }
+.qr-search input { min-height: 44px; padding: 6px 10px; color: var(--pf-ink); background: var(--pf-surface); border: 2px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font-size: 16px; }
+.qr-roster button { display: block; width: 100%; padding: 0; border: 2px solid transparent; background: transparent; border-radius: var(--pf-radius-small); cursor: pointer; }
+.qr-roster button[aria-pressed="true"] { border-color: var(--pf-brass); }
+.qr-roster button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 .qr-actions .button { min-height: 48px; box-shadow: 3px 4px 0 var(--pf-action-deep); }
+/* An attempt storage refused to record: an ember-edged note in both themes (tokens only); the Start button is the retry. */
+.qr-save-trouble { margin: 0; border-left: 4px solid var(--pf-action); padding: 8px 10px; color: var(--pf-ink); background: var(--pf-surface); font-size: 14px; line-height: 1.4; }
 .qr-details { color: var(--pf-ink-soft); font-size: 14px; }
 .qr-details summary { min-height: 44px; align-content: center; cursor: pointer; color: var(--pf-action-text); font-weight: 700; }
 .qr-details p { margin: 0 0 8px; max-width: 65ch; }
@@ -55,9 +63,6 @@
   .qr-header h1 { font-size: clamp(33px, 9vw, 56px); }
   .qr-boss { min-height: 0; padding: 6px 4px 4px; }
   .qr-boss img { height: clamp(112px, 38vw, 185px); }
-  .qr-milestones { margin-right: 10px; }
-  .qr-milestones li { width: 20px; height: 20px; }
-  .qr-milestones li b { top: 22px; }
   .qr-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
 }
 @media (min-width: 640px) and (max-width: 860px) and (orientation: landscape) and (max-height: 500px) {

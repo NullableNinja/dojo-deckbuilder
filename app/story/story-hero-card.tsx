@@ -1,15 +1,16 @@
 // Story's first-visit hero card (content/hero-cards.json, Overhaul v2), loaded lazily by the chapter picker
 // (app/story/story-home.tsx) so the copy stays out of the Story board's chunk.
 import heroCards from "../../content/hero-cards.json";
-import { HeroCard } from "../ui/hero-card";
 import { useFirstVisit } from "../ui/first-visit";
-import type { RunEnv } from "./story-view.ts";
+import "../ui/hero-card.css";
 
-/** Story's first-visit hero card (content/hero-cards.json): "Begin: The Dish" opens the first arc's first chapter. */
-export default function StoryHeroCard({ env, fresh, onPlay }: { env: RunEnv; fresh: boolean; onPlay: (arcId: string, chapterId: string) => void }) {
+/** The introductory note leaves chapter launch to the picker’s action dock. */
+export default function StoryHeroCard({ fresh }: { fresh: boolean }) {
   const [firstVisit, dismiss] = useFirstVisit("story-hero");
-  const arc = [...env.pkg.arcs.values()].find((entry) => !entry.opensAfter) as { id: string; chapters: string[] } | undefined;
-  if (!firstVisit || !fresh || !arc?.chapters.length) return null;
+  if (!firstVisit || !fresh) return null;
   const copy = heroCards.storyFirstVisit;
-  return <HeroCard id="story-hero" title={copy.title} body={copy.body} action={copy.button} onAction={() => { dismiss(); onPlay(arc.id, arc.chapters[0]); }} onDismiss={dismiss} />;
+  return <section className="hero-card" aria-labelledby="story-hero-title">
+    <h2 id="story-hero-title">{copy.title}</h2><p>{copy.body}</p>
+    <button type="button" className="button ghost" onClick={dismiss}>Dismiss introduction</button>
+  </section>;
 }

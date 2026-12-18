@@ -1,0 +1,22 @@
+/* The pop-up scene sits behind the shared stage. The result and all the beats keep the same paper floor. */
+.live-bout__scene {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+}
+
+.live-bout__scene img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .86;
+}
+
+:root[data-theme="dark"] .live-bout__scene img { opacity: .64; }
+
+.live-bout__stage:has(.live-bout__scene)::after {
+  border: 0;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--pf-stage-deep) 42%, transparent));
+}

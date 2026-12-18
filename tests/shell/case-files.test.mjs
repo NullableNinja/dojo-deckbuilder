@@ -15,7 +15,8 @@ test("each case deals its chosen Bosses as Rival, Mini-Boss and Final Boss", () 
 });
 
 test("all ten Bosses have a case", () => {
-  const bosses = secondPrinting.cards.filter((card) => card.subtype === "Boss Profile").map((card) => card.catalogId);
+  // A Profile written for Boss rules revision 2 is not dealt by Case Files (the original rules): the preview plays it.
+  const bosses = secondPrinting.cards.filter((card) => card.subtype === "Boss Profile" && !card.bossRevision).map((card) => card.catalogId);
   assert.equal(bosses.length, 10);
   const used = new Set(CASE_FILES.flatMap((file) => file.bosses));
   for (const boss of bosses) assert.ok(used.has(boss), boss);
@@ -59,4 +60,12 @@ test("#play names its format, and only Boss Blitz has a Cases tab", async () => 
   assert.deepEqual(parseRoute("#play/tag-team/cases"), { page: "playtest", format: "tag-team" });
   assert.deepEqual(parseRoute("#play/not-a-format"), { page: "playtest" });
   assert.equal(serializeRoute({ page: "playtest", format: "tag-team", tab: "cases" }), "#play/tag-team");
+});
+
+test("the Boss Preview tab has its own link", async () => {
+  const { parseRoute, serializeRoute } = await import("../../app/shell/routing.ts");
+  const preview = { page: "playtest", format: "boss-blitz", tab: "preview" };
+  assert.equal(serializeRoute(preview), "#play/boss-blitz/preview");
+  assert.deepEqual(parseRoute("#play/boss-blitz/preview"), preview);
+  assert.deepEqual(parseRoute("#play/tag-team/preview"), { page: "playtest", format: "tag-team" });
 });

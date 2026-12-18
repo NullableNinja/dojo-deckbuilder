@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "totals": {
-    "runs": 602,
+    "runs": 606,
     "blocked": 3,
     "unprogrammed": 0,
     "locked": 41
@@ -29,8 +29,8 @@
       "locked": 0
     },
     "Boss Profile": {
-      "total": 10,
-      "runs": 10,
+      "total": 14,
+      "runs": 14,
       "blocked": 0,
       "unprogrammed": 0,
       "locked": 0
@@ -17184,6 +17184,108 @@
           "Crumpled"
         ],
         "conditions": [],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BPR-CORE-011",
+      "name": "The Stamp Custodian",
+      "type": "Boss Profile",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "afterResolve"
+        ],
+        "actions": [
+          "conditional"
+        ],
+        "targets": [
+          "self"
+        ],
+        "statuses": [],
+        "conditions": [
+          "eventIsBossGuardReplacement",
+          "firstBossGuardReplacementThisRound"
+        ],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BPR-CORE-012",
+      "name": "The Backlog Registrar",
+      "type": "Boss Profile",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "onBlock"
+        ],
+        "actions": [
+          "conditional"
+        ],
+        "targets": [
+          "self"
+        ],
+        "statuses": [],
+        "conditions": [
+          "eventIsBossAttack",
+          "firstBossAttackBlockThisRound"
+        ],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BPR-CORE-013",
+      "name": "Deputy Return Address",
+      "type": "Boss Profile",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "afterResolve"
+        ],
+        "actions": [
+          "applyStatus",
+          "conditional"
+        ],
+        "targets": [
+          "opponent",
+          "self"
+        ],
+        "statuses": [
+          "Paper Cut"
+        ],
+        "conditions": [
+          "declaredZoneMatchesEventPlayerFirstAttack",
+          "eventIsPlayerAttackAgainstBoss",
+          "eventPlayerAttackOrdinalAgainstBossThisRound",
+          "recordedAttackerConscious"
+        ],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BPR-CORE-014",
+      "name": "The Cabinet's Acting Lock",
+      "type": "Boss Profile",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "onHit"
+        ],
+        "actions": [
+          "conditional"
+        ],
+        "targets": [
+          "self"
+        ],
+        "statuses": [],
+        "conditions": [
+          "actualStrikeHpLoss",
+          "eventTargetIsSourceBoss"
+        ],
         "resolvers": []
       }
     }

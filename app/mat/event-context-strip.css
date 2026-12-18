@@ -16,3 +16,10 @@
 .event-context-facts > div { display: flex; gap: 4px; align-items: baseline; }
 .event-context-facts dt { color: var(--pf-brass-on-ink); font: 800 9px/1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
 .event-context-facts dd { margin: 0; font: 800 12px/1.2 var(--pf-mono); }
+
+.event-context--redo { padding-block: 0; }
+.event-context--redo details { width: 100%; min-width: 0; }
+.event-context--redo summary { min-height: 44px; cursor: pointer; }
+.event-context--redo summary::after { content: "▸"; margin-inline-start: auto; color: var(--pf-brass-on-ink); }
+.event-context--redo details[open] summary::after { content: "▾"; }
+.event-context--redo details p { margin: 0; padding-block-end: 8px; }

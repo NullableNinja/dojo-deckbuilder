@@ -189,7 +189,7 @@
     {
       "id": "throw-card",
       "title": "Throw it",
-      "text": "Tap it again to throw it. The tag on the card shows the damage before you commit.",
+      "text": "Tap again to throw it. The printed Power is the card's contribution. The opponent's HP preview shows the result after ATK and DEF.",
       "brief": "Tap the standing card again to throw it.",
       "target": [
         {
@@ -243,20 +243,43 @@
     },
     {
       "id": "wild-swing",
-      "title": "Pick a zone",
-      "text": "Attacks strike High, Mid or Low, and a Defense only blocks its own zone. Wild Swing can go anywhere, and asks one more thing as you throw it: take the 1 Focus, then pick a zone.",
-      "brief": "Tap Wild Swing again, take the Focus, pick a zone.",
+      "title": "Select Wild Swing",
+      "text": "Tap Wild Swing in your hand. Unlike most Attacks, it can hit High, Mid or Low.",
+      "brief": "Tap Wild Swing once to select it.",
+      "cues": [
+        {
+          "when": { "fact": "pendingKind", "is": "sp-precommit" },
+          "title": "Choose Wild Swing’s bonus",
+          "text": "Choose Gain 1 Focus to keep the Dummy standing for the counterattack lesson. The other option hits harder now.",
+          "brief": "Choose Gain 1 Focus for the lesson."
+        },
+        {
+          "when": { "fact": "pendingKind", "is": "attack-zone" },
+          "title": "Pick Wild Swing’s zone",
+          "text": "Tap High, Mid or Low to attack. A Defense only protects its own zone. This Dummy has no Guard ready, so any zone works.",
+          "brief": "Tap High, Mid or Low. Any zone works here."
+        },
+        {
+          "when": { "fact": "standingCard", "is": "DDB-STA-CORE-011" },
+          "title": "Play Wild Swing",
+          "text": "Tap the standing card or the Play attack button. Then choose a bonus before you pick where it lands.",
+          "brief": "Tap Wild Swing again to play it."
+        }
+      ],
       "target": [
         {
           "tour": "hand-card",
-          "card": "DDB-STA-CORE-011"
+          "card": "DDB-STA-CORE-011",
+          "when": { "all": [{ "fact": "pendingKind", "is": null }, { "not": { "fact": "standingCard", "is": "DDB-STA-CORE-011" } }] }
         },
         {
           "tour": "standing-card",
-          "card": "DDB-STA-CORE-011"
+          "card": "DDB-STA-CORE-011",
+          "when": { "fact": "pendingKind", "is": null }
         },
         {
-          "tour": "dock-use"
+          "tour": "dock-use",
+          "when": { "all": [{ "fact": "pendingKind", "is": null }, { "fact": "standingCard", "is": "DDB-STA-CORE-011" }] }
         },
         {
           "tour": "choice-sp-precommit"
@@ -299,8 +322,16 @@
     {
       "id": "practice",
       "title": "Spare Defense? Practice it",
-      "text": "Once a turn you can Practice a Defense you won't need: it turns into Focus, the money you spend in Ascend. Tap Low Guard, then tap it again.",
-      "brief": "Tap Low Guard again to Practice it into Focus.",
+      "text": "Wild Swing dealt {lastAttack.damage} damage. The Dummy has {hp.them} HP left. Practice Low Guard for Focus to spend in Ascend.",
+      "brief": "{lastAttack.damage} damage. Select Low Guard to Practice it.",
+      "cues": [
+        {
+          "when": { "fact": "standingCard", "is": "DDB-STA-CORE-010" },
+          "title": "Turn Low Guard into Focus",
+          "text": "Tap the standing Low Guard or its Practice button. You gain 1 Focus and you can Practice one Defense per turn.",
+          "brief": "Tap Low Guard again to gain 1 Focus."
+        }
+      ],
       "target": [
         {
           "tour": "hand-card",
@@ -495,7 +526,7 @@
         "fact": "pendingKind",
         "is": "defense"
       },
-      "waitText": "The Dummy is taking its turn. Watch the mat…",
+      "waitText": "Dummy’s turn. You can act when your Defense lights up.",
       "advance": {
         "when": {
           "fact": "attacksTaken",

@@ -37,3 +37,9 @@
   50% { translate: var(--saga-shake, 3px) 0; }
   70% { translate: -1px 0; }
 }
+.saga-stage-cast-list { position: absolute; z-index: 3; inset: 60px var(--saga-gutter) auto auto; max-width: 180px; color: var(--pf-on-ink); background: var(--pf-ink-panel); border-radius: var(--pf-radius-small); }
+.saga-stage-cast-list summary { min-height: 44px; padding: 12px 8px; cursor: pointer; }
+.saga-stage-cast-list ul { margin: 0 8px 8px 20px; padding: 0; }
+.saga-stage-foot { flex-wrap: wrap; }
+.saga-stage-pace { min-height: 44px; color: var(--pf-ink); background: var(--pf-surface-raised); }
+.saga-beat.is-accent :is(.saga-bubble, .saga-caption) { border-color: var(--pf-brass); }

@@ -20,6 +20,7 @@ import { coachingPlanSpec } from "../today/quarterly-plans.ts";
 import { eventAllowsAuto } from "../result/match-events.ts";
 import { AUTO_SPEEDS, readAutoSpeed } from "./auto-battle-controls.ts";
 import { softFailure } from "../platform/soft-failure.ts";
+import type { ArenaSeatState } from "./arena-moment.ts";
 
 /** `cardId` and `forgetId`: the card an option uses (a Combo draft names the Combo learned and the one it replaces). */
 type EngineOption = { id: string; label: string; cardId?: string; forgetId?: string };
@@ -33,9 +34,10 @@ export type EngineSeat = {
   atk: number; def: number; speed: number; tempSpeed: number; eliminated?: boolean;
   hand: EngineCard[]; deck: EngineCard[]; discard: EngineCard[]; played: EngineCard[]; equipment: EngineCard[]; destroyed: EngineCard[];
   exhaustedEquipment: string[]; statuses: EngineStatus[]; learnedCombos: EngineCard[];
+  arena?: ArenaSeatState;
   comboAttemptedThisTurn?: boolean; practiceUsed?: boolean; badHabitFocusUsed?: boolean; attackCount?: number;
   completedTasks: number[]; trainingStripes?: unknown; purchases?: number; plays?: number;
-  roster?: { character: EngineCard; hp?: number; maxHp?: number; knockedOut: boolean }[] | null; activeIndex?: number; isBoss?: boolean;
+  roster?: { character: EngineCard; hp?: number; maxHp?: number; knockedOut: boolean; statuses?: EngineStatus[] }[] | null; activeIndex?: number; isBoss?: boolean;
   /** Free-for-All: the opponent this seat's untargeted effects name this turn (null: the engine's default). */
   targetId?: number | null;
 };
@@ -48,6 +50,7 @@ export type EngineGame = {
   defaultAction(legal: EngineAction[]): EngineAction; defaultChoice(): { optionId: string };
   legalTargets(player: EngineSeat): EngineSeat[]; purchaseCost(player: EngineSeat, card: EngineCard): number;
   canPromote(player: EngineSeat): boolean; statusValue(player: EngineSeat, action: string): number;
+  benchedStatusNames?(player: EngineSeat, index: number): string[];
   /** Second Printing Learned Combos (engine/combos/learned-combos.mjs): the Combos a player knows, their Momentum meter, a
    * known or offered Combo by instance, and the learning rules (null at a table without Combo learning). */
   knownCombos?(player: EngineSeat): EngineCard[]; momentum?(player: EngineSeat): number; comboCard?(instanceId: string): EngineCard | null;
@@ -108,7 +111,7 @@ export type SessionSetup = {
    * `context`: what the mode wants kept in view during the bout (a Story Mode run's strip), shown as plain text.
    */
   /** `chapter`: the story chapter a bout belongs to, and `finishes` when winning it finishes that chapter (earnRules.storyReplay). */
-  event?: { kind: string; id?: string; day?: number; carbon?: boolean; context?: EventContext; chapter?: string; finishes?: boolean; finishedBefore?: number; practice?: true; from?: string };
+  event?: { kind: string; id?: string; attemptId?: string; day?: number; carbon?: boolean; context?: EventContext; chapter?: string; finishes?: boolean; finishedBefore?: number; practice?: true; from?: string };
   /** A career table (it pays and records card stamps), decided when the table is set up. Older saves: a table with a card pool. */
   career?: boolean;
   /** The printing of the game (app/play/editions.ts). Stamped on every session; older saves are inferred from their table. */

@@ -15,7 +15,7 @@ type Table = { tempo: boolean; locations: boolean; balancedMarket: boolean; hous
 export type PoolBout = { ids: [string, string]; winner: string; beats: ReelBeat[]; start: [number, number]; maxHp: [number, number] };
 
 /** One bout of the pool, played to its end. `table`: the week's Incident table (app/home/bulletin.ts). */
-export function playPoolBout(pool: PoolWeek, round: number, match: number, ids: [string, string], table: Table): PoolBout {
+function playPoolBout(pool: PoolWeek, round: number, match: number, ids: [string, string], table: Table): PoolBout {
   const controllers = [computerController({ level: LEVEL }), computerController({ level: LEVEL })] as Controller[];
   const setup = { mode: "quick-duel", seed: boutSeed(pool, round, match), fighters: ids, humanSeats: [], controllers, rulesVersion: "office-pool", table: withEdition({ ...table, cardPool: null }, "second-printing"), difficulty: LEVEL, edition: "second-printing" } as unknown as SessionSetup;
   const session = new EngineSession(setup);

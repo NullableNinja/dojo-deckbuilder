@@ -126,7 +126,9 @@ const status = {
     const onBoss = step.target === "boss";
     const target = onBoss ? game.boss : planTarget(game);
     const cap = game.statusRules.caps[step.status];
-    return { verb: "status", status: step.status, stacks: Math.min(step.stacks ?? 1, cap), cap, duration: STATUS_DURATIONS[step.status] ?? UNTIL_HIDE, zone: step.zone ?? null, targetId: target?.id ?? null };
+    // A planned status lands in the Boss turn whatever the players do (`conditional: false`): the memo must not offer a
+    // way to avoid it. A Profile's printed trigger ("after your first Block…") is the conditional kind, and is not a step.
+    return { verb: "status", status: step.status, stacks: Math.min(step.stacks ?? 1, cap), cap, duration: STATUS_DURATIONS[step.status] ?? UNTIL_HIDE, zone: step.zone ?? null, targetId: target?.id ?? null, conditional: false };
   },
   execute(game, entry) {
     const target = entry.targetId === game.boss.id ? game.boss : liveTarget(game, entry.targetId);
@@ -137,25 +139,39 @@ const status = {
 
 // ---- Standing verbs ----------------------------------------------------------------------------------------
 
+/** One postponement, while any remain: +1 Boss Turn, and the count towards the next starts again. */
+function postponed(clock) {
+  if (clock.postponesLeft <= 0) return false;
+  Object.assign(clock, { postponesLeft: clock.postponesLeft - 1, left: clock.left + 1, damage: 0, zones: [] });
+  return true;
+}
+
 const deadline = {
   validate(step) {
     const errors = unknown(step, ["verb", "id", "turns", "postpone", "due", "repeat"]);
     if (typeof step.id !== "string" || !step.id) errors.push("id is required");
     if (!between(step.turns, 1, 6)) errors.push("turns must be 1 to 6");
-    if (!step.postpone || !between(step.postpone.damage, 1, 20) || !between(step.postpone.times, 1, 3) || Object.keys(step.postpone).length !== 2) errors.push("postpone must be { damage: 1-20, times: 1-3 }");
+    const postpone = step.postpone ?? {};
+    const by = (postpone.damage !== undefined) + (postpone.zones !== undefined);
+    if (by !== 1 || Object.keys(postpone).length !== 2 || !between(postpone.times, 1, 3) || (postpone.damage !== undefined && !between(postpone.damage, 1, 20)) || (postpone.zones !== undefined && !between(postpone.zones, 2, 3))) errors.push("postpone must be { damage: 1-20, times: 1-3 } or { zones: 2-3, times: 1-3 }");
     if (!step.due || !between(step.due.nextStrikePower, 1, 5) || Object.keys(step.due).length !== 1) errors.push("due must be { nextStrikePower: 1-5 }");
     if (step.repeat !== undefined && typeof step.repeat !== "boolean") errors.push("repeat must be true or false");
     return errors;
   },
-  /** A fresh clock: `left` Boss Turns until it fires; damage dealt since it started counts towards a postponement. */
-  start(step) { return { id: step.id, turns: step.turns, left: step.turns, damage: 0, postponeDamage: step.postpone.damage, postponesLeft: step.postpone.times, duePower: step.due.nextStrikePower, repeat: Boolean(step.repeat), fired: 0, done: false }; },
+  /** A fresh clock: `left` Boss Turns until it fires. What counts towards a postponement since it (re)started: actual
+   * damage to the Boss (`postpone.damage`), or the distinct zones of player strikes that dealt it (`postpone.zones`). */
+  start(step) { return { id: step.id, turns: step.turns, left: step.turns, damage: 0, postponeDamage: step.postpone.damage ?? null, postponeZones: step.postpone.zones ?? null, zones: [], postponesLeft: step.postpone.times, duePower: step.due.nextStrikePower, repeat: Boolean(step.repeat), fired: 0, done: false }; },
   /** Actual damage reached the Boss: a running clock may be postponed by one Boss Turn (while postponements remain). */
   damaged(clock, amount) {
-    if (clock.done || amount <= 0) return false;
+    if (clock.done || amount <= 0 || clock.postponeDamage === null) return false;
     clock.damage += amount;
-    if (clock.postponesLeft <= 0 || clock.damage < clock.postponeDamage) return false;
-    clock.postponesLeft -= 1; clock.left += 1; clock.damage = 0;
-    return true;
+    return clock.damage >= clock.postponeDamage && postponed(clock);
+  },
+  /** A player strike in `zone` dealt actual damage to the Boss: a zones clock may be postponed. */
+  hitInZone(clock, zone) {
+    if (clock.done || !zone || clock.postponeZones === null) return false;
+    if (!clock.zones.includes(zone)) clock.zones.push(zone);
+    return clock.zones.length >= clock.postponeZones && postponed(clock);
   },
   /** One Boss Turn passed: returns true when the clock fires now (it restarts when it repeats). */
   tick(clock) {
@@ -163,26 +179,28 @@ const deadline = {
     clock.left -= 1;
     if (clock.left > 0) return false;
     clock.fired += 1;
-    if (clock.repeat) Object.assign(clock, { left: clock.turns, damage: 0 }); else clock.done = true;
+    if (clock.repeat) Object.assign(clock, { left: clock.turns, damage: 0, zones: [] }); else clock.done = true;
     return true;
   },
 };
 
 const armorPart = {
   validate(step) {
-    const errors = unknown(step, ["verb", "id", "hp", "reduction"]);
+    const errors = unknown(step, ["verb", "id", "hp", "reduction", "zone"]);
+    if (step.zone !== undefined && !ZONES.has(step.zone)) errors.push("zone must be High, Mid or Low");
     if (typeof step.id !== "string" || !step.id) errors.push("id is required");
     if (!between(step.hp, 1, 40)) errors.push("hp must be 1 to 40");
     if (!between(step.reduction, 1, 5)) errors.push("reduction must be 1 to 5");
     return errors;
   },
-  start(step) { return { id: step.id, hp: step.hp, maxHp: step.hp, reduction: step.reduction, broken: false }; },
+  /** `zone`: the part protects the core only against strikes declared there (left out, against every strike). */
+  start(step) { return { id: step.id, hp: step.hp, maxHp: step.hp, reduction: step.reduction, zone: step.zone ?? null, broken: false }; },
   /**
    * A strike's damage meets the part. Aimed at the part: the part takes it, up to its HP (the excess is discarded) and
    * the core takes none. Aimed at the core: the part takes up to `reduction` of it. Returns { core, part, broke }.
    */
-  strike(part, damage, aimed) {
-    if (part.broken || damage <= 0) return { core: damage, part: 0, broke: false };
+  strike(part, damage, aimed, zone = null) {
+    if (part.broken || damage <= 0 || (!aimed && part.zone && zone !== part.zone)) return { core: damage, part: 0, broke: false };
     if (!aimed) { const absorbed = Math.min(part.reduction, damage); return { core: damage - absorbed, part: 0, absorbed, broke: false }; }
     const taken = Math.min(part.hp, damage);
     part.hp -= taken;

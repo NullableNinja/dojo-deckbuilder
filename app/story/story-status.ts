@@ -2,6 +2,8 @@
 // progress, read from the Saga save's small snapshot (app/story/story-store.ts snapshotOf). Pure `sagaStatusFrom` for tests.
 import { saveStorage } from "../platform/save-store.ts";
 import { softFailure } from "../platform/soft-failure.ts";
+import { asObject } from "../platform/save-record.ts";
+import { savedStoryRun } from "./story-run-save.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
 const SAGA_RECORD = saveKey("paper-fu-story-saga-v1");
@@ -32,6 +34,43 @@ export function sagaStatusFrom(raw: string | null): SagaStatus {
 
 /** This device's Story Mode status. */
 export const sagaStatus = (): SagaStatus => { try { return sagaStatusFrom(saveStorage.getItem(SAGA_RECORD)); } catch { /* storage blocked: no run to show */ return NONE; } };
+
+const shiftDate = (value: unknown) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
+
+/** Read only the save headers for the desk and recovery links, without loading the campaign. */
+function savedStoryState() {
+  let saved: Record<string, unknown> | null = null;
+  try { saved = asObject(JSON.parse(saveStorage.getItem(SAGA_RECORD) ?? "null")); }
+  catch (error) { softFailure("saga-status", error); }
+  const active = savedStoryRun(saved?.run);
+  const parked = savedStoryRun(saved?.parkedRun);
+  const activeNight = shiftDate(active?.night);
+  const archive = asObject(saved?.nights)?.archive;
+  const filed = new Set(Array.isArray(archive) ? archive.map((entry) => shiftDate(asObject(entry)?.day)) : []);
+  const resumable = new Set<string>();
+  for (const date of [activeNight, shiftDate(parked?.night)]) {
+    if (date && !filed.has(date)) resumable.add(date);
+  }
+  for (const [day, run] of Object.entries(asObject(saved?.parkedNights) ?? {})) {
+    const date = shiftDate(savedStoryRun(run)?.night);
+    if (date && date === day && !filed.has(date)) resumable.add(date);
+  }
+  return { active, parked, activeNight, filed, resumable };
+}
+
+export function readSavedNightStatus(day: string) {
+  const { filed, resumable } = savedStoryState();
+  return { filedToday: filed.has(day), resumable: resumable.size };
+}
+
+export function readStoryRecovery() {
+  const { active, parked, activeNight, resumable } = savedStoryState();
+  return {
+    board: active ? (activeNight ? "night" : "chapter") : null,
+    parkedChapter: Boolean(activeNight && parked && !parked.night),
+    parkedShift: resumable.size > (activeNight && resumable.has(activeNight) ? 1 : 0),
+  };
+}
 
 /** The run's short line ("Lap 2 · 31/37 HP"), for a card's caption. */
 export const sagaRunLine = (active: NonNullable<SagaStatus["active"]>) => `${active.night ? "Night Shift · " : ""}Lap ${active.lap} · ${active.hp}/${active.maxHp} HP`;

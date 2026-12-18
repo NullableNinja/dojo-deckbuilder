@@ -17,6 +17,40 @@ import type { Report } from "./ladder-reports";
 
 type AutoBattleDeps = { run: FieldRun; watch: boolean; after: ReturnType<typeof useChainAfter>; save: (next: FieldRun | null) => void; setReport: (report: Report | null) => void };
 
+/**
+ * File an auto-battled bout: the run moves on, the bout counts for the fighter, and the payroll lands with the story.
+ * Saves the run (`save`) and returns it with the bout's report, or null when the run refused the bout (already filed).
+ */
+function settleAutoBout(run: FieldRun, bout: AutoBout, watched: boolean, save: AutoBattleDeps["save"]): { next: FieldRun; report: Report } | null {
+  // A grudge match is off the clock: no Merit, never charged to the Timesheet, and no Forge ledger line.
+  const rival = currentStop(run)?.kind === "rival";
+  const next = recordBout(run, { stop: run.stop, won: bout.won, hpAfter: bout.hpAfter, opponentHpAfter: bout.opponentHpAfter, opponentId: bout.setup.opponentId, auto: true });
+  if (next === run) return null;
+  const finished = bout.session.save();
+  const game = bout.session.game;
+  recordPersonnel({ id: `${matchIdFor(bout.session.setup)}:${finished.decisions.length}`, saved: finished, events: game.events, winner: game.winner, rounds: game.round, seat: 0, at: new Date().toISOString() });
+  const payroll = !rival && bout.receipt && careerStore.get().status === "career" ? careerStore.fileResult(bout.receipt, "ladder-auto") : null;
+  // Your agent's use of the Forge Five counts in the Forge's ledger, as auto-battles.
+  const forge: ForgeMatchRecord = rival ? { lines: [], awarded: [] } : recordForgeMatch(bout.session, { auto: true });
+  save(next);
+  const outcome = next.status === "won" ? "over" : next.status === "lost" ? "lost" : bout.won ? "advanced" : "spare";
+  return { next, report: { session: bout.session, watched, won: bout.won, hpAfter: rival ? next.hp : bout.hpAfter, rounds: bout.rounds, rival, opponentId: bout.setup.opponentId, payroll, forge, outcome } };
+}
+
+/**
+ * The reel closed and filed its bout: the hand-back waits for the page to show the filed run, because each save names
+ * the run on screen (a second save in the same tick would be refused as stale). Returns the call that schedules it.
+ */
+function useHandBackAfterFiling(after: AutoBattleDeps["after"], run: FieldRun) {
+  const [handBackDue, setHandBackDue] = useState(false);
+  useEffect(() => {
+    if (!handBackDue) return;
+    setHandBackDue(false);
+    after.handBack();
+  }, [handBackDue, run]); // eslint-disable-line react-hooks/exhaustive-deps
+  return () => setHandBackDue(true);
+}
+
 export function useAutoBattle({ run, watch, after, save, setReport }: AutoBattleDeps) {
   const [reel, setReel] = useState<Reel | null>(null);
   const [battling, setBattling] = useState(false);
@@ -27,9 +61,7 @@ export function useAutoBattle({ run, watch, after, save, setReport }: AutoBattle
   useEffect(() => () => window.clearTimeout(timer.current), []);
   /** The bout in the reel, filed when the reel closes, or never if the player takes over from it. */
   const inReel = useRef<{ bout: AutoBout; file: () => void } | null>(null);
-  /** The reel closed and filed its bout: the hand-back waits for the page to show the filed run, because each save
-   * names the run on screen (a second save in the same tick would be refused as stale). */
-  const [handBackDue, setHandBackDue] = useState(false);
+  const handBackSoon = useHandBackAfterFiling(after, run);
   const stop = currentStop(run);
   const auto = () => {
     if (battling || timer.current !== undefined || !stop) return;
@@ -51,24 +83,14 @@ export function useAutoBattle({ run, watch, after, save, setReport }: AutoBattle
       finally { setBattling(false); }
     }, 60);
   };
-  /** File an auto-battled bout: the run moves on, the bout counts for the fighter, and the payroll lands with the story. */
+  /** File an auto-battled bout (settleAutoBout), then show its report and hand back once the page has the filed run. */
   const fileBout = (bout: AutoBout, watched: boolean) => {
     if (!fieldRunIsCurrent(run)) return;
-    // A grudge match is off the clock: no Merit, never charged to the Timesheet, and no Forge ledger line.
-    const rival = stop?.kind === "rival";
-    const next = recordBout(run, { stop: run.stop, won: bout.won, hpAfter: bout.hpAfter, opponentHpAfter: bout.opponentHpAfter, opponentId: bout.setup.opponentId, auto: true });
-    if (next === run) return;
-    const finished = bout.session.save();
-    const game = bout.session.game;
-    recordPersonnel({ id: `${matchIdFor(bout.session.setup)}:${finished.decisions.length}`, saved: finished, events: game.events, winner: game.winner, rounds: game.round, seat: 0, at: new Date().toISOString() });
-    const payroll = !rival && bout.receipt && careerStore.get().status === "career" ? careerStore.fileResult(bout.receipt, "ladder-auto") : null;
-    // Your agent's use of the Forge Five counts in the Forge's ledger, as auto-battles.
-    const forge: ForgeMatchRecord = rival ? { lines: [], awarded: [] } : recordForgeMatch(bout.session, { auto: true });
-    save(next);
-    const outcome = next.status === "won" ? "over" : next.status === "lost" ? "lost" : bout.won ? "advanced" : "spare";
-    after.filed(next, outcome);
-    setHandBackDue(true);
-    setReport({ session: bout.session, watched, won: bout.won, hpAfter: rival ? next.hp : bout.hpAfter, rounds: bout.rounds, rival, opponentId: bout.setup.opponentId, payroll, forge, outcome });
+    const filed = settleAutoBout(run, bout, watched, save);
+    if (!filed) return;
+    after.filed(filed.next, filed.report.outcome);
+    handBackSoon();
+    setReport(filed.report);
   };
   /** The reel closed (its finish, Skip or Escape): the bout files now and the run carries on. */
   const reelClosed = () => {
@@ -77,17 +99,11 @@ export function useAutoBattle({ run, watch, after, save, setReport }: AutoBattle
     try { pending?.file(); } catch (error) { console.error("Corporate Ladder auto-battle", error); setAutoError(true); }
     setReel(null);
   };
-  useEffect(() => {
-    if (!handBackDue) return;
-    setHandBackDue(false);
-    after.handBack();
-  }, [handBackDue, run]); // eslint-disable-line react-hooks/exhaustive-deps
   /** Take over from the beat on screen: nothing is filed here; the mat files the bout into the run when it ends. */
   const takeOver = (eventIndex: number) => {
     const pending = inReel.current;
     if (!pending || !fieldRunIsCurrent(run)) return;
-    inReel.current = null;
-    takeOverOnMat(run, takeOverSave(pending.bout, eventIndex), TABLE(run));
+    takeOverOnMat(run, takeOverSave(pending.bout, eventIndex), TABLE(run), () => { inReel.current = null; });
   };
   return { reel, reelPlace, battling, autoError, auto, reelClosed, takeOver };
 }

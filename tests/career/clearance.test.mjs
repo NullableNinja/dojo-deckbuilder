@@ -7,7 +7,7 @@ import { createEconomy, validateClearanceRules } from "../../engine/economy/coll
 import { turnSplit } from "../../engine/seat-control.mjs";
 import { createShop } from "../../engine/economy/shop.mjs";
 import { CAREER_KEY, createCareerStore, crc32, economy, exportCode, normalizeState, parseCode } from "../../app/career/career.ts";
-import { clearanceSplitWords, meritOnlyNote, meritOnlyReasons } from "../../app/career/clearance-words.ts";
+import { clearanceGoalLabel, clearanceSplitWords, meritOnlyNote, meritOnlyReasons } from "../../app/career/clearance-words.ts";
 import { levelMeritOf, revealBeats, revealState } from "../../app/result/payroll-reveal.ts";
 import { FIT_AWAY, SESSION, simulate, typicalHoursToLevels } from "../../scripts/measure/progression-measure.mjs";
 import shopJson from "../../content/shop.json" with { type: "json" };
@@ -19,6 +19,20 @@ const fresh = (seed = 7) => economy.newCareer({ profileId: `profile-${seed}`, cr
 const receipt = (overrides = {}) => ({ matchId: `m-${Math.random()}`, mode: "quick-duel", table: "vs-bots", result: "win", rounds: 7, difficulty: "certified", promotions: 2, opponents: 1, day: DAY, ...overrides });
 const pay = (state, overrides) => economy.applyMatchResult(state, receipt(overrides)).payroll;
 const lifetime = (state) => state.merit + (state.meritOnly ?? 0);
+
+test("the final Clearance Level leads to repeat bonus rewards rather than an extra level", () => {
+  const top = economy.levels.at(-1);
+  const interval = packs.levelTrack.afterFinalLevel.meritPerReward;
+  const eligible = economy.progressOf({ ...fresh(), merit: top.meritTotal + 900 });
+  assert.equal(eligible.level, top.level);
+  assert.equal(eligible.next, top.meritTotal + interval);
+  assert.equal(eligible.span - eligible.into, interval - 900);
+  assert.equal(clearanceGoalLabel(eligible), "the next bonus reward");
+  assert.equal(clearanceGoalLabel(eligible, true), "the next bonus reward");
+  const normal = economy.progressOf({ ...fresh(), merit: top.meritTotal - 1 });
+  assert.equal(clearanceGoalLabel(normal), `Clearance Level ${top.level}`);
+  assert.equal(clearanceGoalLabel(normal, true), `Level ${top.level}`);
+});
 
 test("the rules are data: every Timesheet source and the Paid Time Off bonus say how much counts, and less than playing yourself", () => {
   assert.deepEqual(validateClearanceRules(rules, packs.earnRules.timesheet), []);

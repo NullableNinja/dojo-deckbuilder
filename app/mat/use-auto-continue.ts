@@ -170,8 +170,7 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
       const pending = pendingStep.current;
       if (!pending?.bout || !isCurrent(pending.before)) return;
       const saved = takeOverSave(pending.bout.played, eventIndex);
-      halt(pending.before, "you");
-      takeOverOnMat(pending.before, saved, table(pending.before));
+      takeOverOnMat(pending.before, saved, table(pending.before), () => halt(pending.before, "you"));
     },
   };
 }

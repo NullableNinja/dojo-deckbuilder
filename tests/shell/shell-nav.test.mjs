@@ -85,8 +85,8 @@ test("page tabs are quiet: plain labels with an ink-blue underline, no folder ta
   assert.match(rule(globals, "  .page-tabs button.is-on"), /border-bottom-color: var\(--pf-blue\)/);
   assert.doesNotMatch(rule(globals, "  .page-tabs button.is-on"), /--pf-action/, "no ember edge on the open tab");
   const tabs = read("app/ui/page-tabs.tsx");
-  // The ‹ › steps: when the row overflows, and from five tabs only on the phone folder strip (tests/shell/pager-swipe.test.mjs).
-  assert.match(tabs, /const steps = pager && showsSteps\(tabs\.length, overflowing, sticky && phoneStrip\)/, "the ‹ › steps when the row overflows (or a sticky strip has five tabs)");
+  // An overflowing row pages anywhere. On phones, sticky and explicitly named strips also page from five topics.
+  assert.match(tabs, /const steps = pager && showsSteps\(tabs\.length, overflowing, \(sticky \|\| Boolean\(nameCurrent\)\) && phoneStrip\)/);
   assert.match(read("app/shell/shell.css"), /\.page-tabs--desk \.page-tabs \[role="tab"\]/, "only the Desk keeps the paper-tab look");
 });
 
@@ -173,4 +173,18 @@ test("the phone's Back closes the Desk and the ID card instead of changing the p
   assert.match(app, /useBackCloses\("desk", deskOpen, closeDesk\);/);
   assert.match(app, /useBackCloses\("agent-card", userMenuOpen, closeCard\);/);
   assert.match(app, /useEffect\(\(\) => skipStaleOverlayEntries\(\), \[\]\);/);
+});
+
+test("the shell only renders the ID card's lazy boundary when the badge is open", () => {
+  const app = read("app/shell/companion-app.tsx");
+  assert.match(app, /const AgentCard = .*=> props\.open \? <Suspense fallback=\{null\}><LazyAgentCard \{\.\.\.props\} \/><\/Suspense> : null;/);
+  assert.match(app, /<AgentCard open=\{userMenuOpen\}/);
+});
+
+test("automatic reprint and series notices stay quiet after a failed import", () => {
+  const app = read("app/shell/companion-app.tsx");
+  assert.match(app, /catch \(error\) \{\s*softFailure\(label, error\);\s*return \{ default: \(\) => null \};/);
+  assert.match(app, /lazyOptional\("reprinted-cards-load", async \(\) => \(await import\("\.\.\/cards\/reprinted-cards"\)\)/);
+  assert.match(app, /lazyOptional\("series-celebration-load", async \(\) => \(await import\("\.\.\/collection\/series-celebration-host"\)\)/);
+  assert.match(read("app/shell/routes.ts"), /id: "cards", loading: "page", page: lazyWithRetry\(/);
 });

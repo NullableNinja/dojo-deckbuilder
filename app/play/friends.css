@@ -8,6 +8,9 @@
   .friend-panel h2 { margin: 0; font: 400 clamp(26px, 3vw, 36px)/1 var(--pf-display); text-transform: uppercase; }
   .friend-panel > p { margin: 0; color: var(--pf-ink-soft); line-height: 1.5; }
   .friend-panel .bout-fight { justify-self: start; }
+  /* Asking before a postcard replaces the match on the mat: two full-size buttons that wrap on phones. */
+  .friend-resume { display: grid; justify-items: start; gap: 8px; }
+  .friend-replace h2:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
   /* Pass and play: one slip per player, its name field paired with its fighter (UX-02). */
   .friend-slips { display: grid; gap: 14px; min-inline-size: 0; }
   .friend-slip { display: grid; gap: 10px; min-inline-size: 0; }
@@ -74,6 +77,9 @@
 
 /* Overlays on the mat (outside layers so they sit above the mat's own rules). */
 .friend-handoff, .friend-postcard { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 16px; background: var(--pf-stage-deep); }
+.friend-mat-view:not([hidden]) { display: contents; }
+.friend-handoff { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; }
+.friend-handoff:not([open]) { display: none; }
 .friend-postcard { background: color-mix(in srgb, var(--pf-stage-deep) 88%, transparent); backdrop-filter: blur(6px); }
 .friend-handoff-card, .friend-postcard-card { position: relative; display: grid; gap: 14px; width: min(560px, 100%); padding: 28px; border: 3px solid var(--pf-stage-edge); border-radius: 6px; color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 8px 9px 0 var(--pf-action); }
 .friend-handoff-card .eyebrow, .friend-postcard-card .eyebrow { color: var(--pf-brass-text); }
@@ -105,3 +111,23 @@
 @media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
   .friend-columns { gap: 0; }
 }
+
+@layer components {
+  .friend-picker-current { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 6px; width: 100%; min-height: 52px; padding: 4px 8px; border: 1.5px solid var(--pf-line-strong); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface); text-align: start; cursor: pointer; }
+  .friend-picker-current img { width: 36px; height: 40px; object-fit: contain; }
+  .friend-picker-current span { color: var(--pf-action-text); font: 800 12px/1 var(--pf-label); }
+  .friend-duels summary { min-height: 44px; color: var(--pf-ink); cursor: pointer; }
+  @media (max-width: 760px) {
+    .friend-panel .friend-start { position: sticky; bottom: calc(var(--pf-thumb-bar-space, 66px) + 10px); z-index: 2; }
+    .play-sheet .friend-picker-grid { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); grid-auto-columns: auto; overflow: visible; }
+  }
+}
+
+.friend-duel-history { padding: 0 10px 8px; }
+.friend-duel-history summary { display: flex; align-items: center; min-height: 44px; color: var(--pf-action-text); font-weight: 750; cursor: pointer; }
+.friend-duel-history summary::before { content: "▸"; margin-inline-end: 6px; }
+.friend-duel-history[open] summary::before { content: "▾"; }
+.friend-duel-history ol { padding: 0 0 0 10px; border-inline-start: 2px solid var(--pf-line-strong); list-style: none; }
+.friend-duel-history li { display: grid; gap: 2px; margin-block-end: 6px; padding-inline-start: 8px; color: var(--pf-ink); }
+.friend-duel-history time, .friend-duel-history li small, .friend-duel-history p { color: var(--pf-ink-soft); font-size: 12px; }
+.friend-duel-history p { margin: 8px 0 0; }

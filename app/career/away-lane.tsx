@@ -11,13 +11,14 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactElement, type ReactNode, type RefObject } from "react";
 import { closeModal, openModal } from "../ui/modal-dialog";
 import { accrueNow, collectAwaySlip, drilledFighter, fileSheetReports, markHere, readAwayRecord, setDrill, sheetToPlay, AWAY_RULES, type AwaySlip } from "./away.ts";
-import { browserAwayDeps, awayActive } from "./away-browser";
+import { awayClock, browserAwayDeps, awayActive } from "./away-browser";
 import { summariseSheet } from "./away-summary.ts";
 import type { ReportFacts, ReportSpec } from "./away-sim.ts";
 import type { SavedSession } from "../mat/engine-session.ts";
 import { BEFORE_YOU_GO_EVENT } from "./away-events";
 import { careerStore, economy } from "./career";
 import { useCareer } from "./use-career";
+import { RewardAmounts } from "./reward-amounts";
 import { catalogCardName, fighterPortrait, fighterShortName, ownedFighters } from "../play/fighter-roster";
 import { reportSeed } from "../../engine/economy/away.mjs";
 import { TimesheetGauge } from "./timesheet-meter";
@@ -27,8 +28,10 @@ import { saveStorage } from "../platform/save-store.ts";
 import "../mat/auto-finished.css";
 import "./away-lane.css";
 import { softFailure } from "../platform/soft-failure.ts";
+import { readAutoStyle, writeAutoStyle } from "../mat/auto-battle-controls";
 
 const AutoReel = lazy(() => import("../mat/auto-reel"));
+const AutoStyleSheet = lazy(() => import("../mat/auto-battle-ui").then(({ AutoStyleSheet }) => ({ default: AutoStyleSheet })));
 
 const PRESENT_EVERY_MS = 60_000;
 const OFFLINE_SHARE = Math.floor((economy.timesheetRules?.dailyMerit ?? 0) * (economy.timesheetRules?.sources.offline?.dayShare ?? 0));
@@ -113,57 +116,87 @@ function Sheet({ open, onClose, labelledBy, className, children }: { open: boole
 /** "Before you go": who trains while you are away. */
 function BeforeYouGo({ open, onClose }: { open: boolean; onClose: () => void }) {
   const titleId = useId();
-  useCareer();
+  const player = useCareer().state?.profileId ?? "";
   const roster = useMemo(() => (open ? ownedFighters() : []), [open]);
   const [chosen, setChosen] = useState<string | null>(null);
-  useEffect(() => { if (open) setChosen(readAwayRecord(saveStorage).drill); }, [open]);
+  const [query, setQuery] = useState("");
+  const [style, setStyle] = useState(() => readAutoStyle(player));
+  const [styleOpen, setStyleOpen] = useState(false);
+  const styleButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    setChosen(readAwayRecord(saveStorage).drill);
+    setStyle(readAutoStyle(player));
+    setQuery("");
+  }, [open, player]);
   const pto = careerStore.paidTimeOff();
   // Who "Last fighter played" means right now, so the player knows who will train.
   const fallback = useMemo(() => (open ? drilledFighter({ ...readAwayRecord(saveStorage), drill: null }, browserAwayDeps()) : null), [open]);
+  const shown = roster.filter((id) => fighterShortName(id).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+  const closeStyles = () => { setStyleOpen(false); requestAnimationFrame(() => styleButton.current?.focus()); };
   const save = () => { setDrill(chosen, { storage: saveStorage }); onClose(); };
   return <Sheet open={open} onClose={onClose} labelledBy={titleId} className="away-sheet--drill">
     <span className="away-tape" aria-hidden="true">Training</span>
     <span className="eyebrow">Before you go</span>
-    <h2 id={titleId}>Who trains while you're out?</h2>
-    <p className="away-note">One sparring report for each hour away, up to {AWAY_RULES.maxReports} (a full day). Your fighter spars on Auto in your style. Reports pay from the Timesheet's offline share, at most {OFFLINE_SHARE} Merit a day, and never tickets or stamps. A drilled fighter is never locked: you can still play them.</p>
+    <h2 id={titleId} tabIndex={-1} data-autofocus="">Who trains while you're out?</h2>
+    <p className="away-note">One report per hour away, up to {AWAY_RULES.maxReports}. <b>Merit only.</b></p>
+    <details className="away-details"><summary>How reports pay</summary><p className="away-note">Reports pay up to {OFFLINE_SHARE} Merit per day from the Timesheet’s offline share. You can keep playing the fighter you send to train.</p></details>
+    <div className="away-style"><p className="away-note">Auto style <b>{style.name}</b></p><button type="button" className="auto-cancel" ref={styleButton} onClick={() => setStyleOpen(true)}>Change style</button></div>
     {pto && <p className="away-note away-note--pto">{paidTimeOffWords(pto)}</p>}
+    {roster.length > 3 && <label className="away-fighter-search">Find a fighter<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} /></label>}
+    {query && !shown.length && <p className="away-note" role="status">No fighters match this search.</p>}
     <ul className="away-drill" role="list">
-      <li><button type="button" aria-pressed={chosen === null} className={chosen === null ? "is-chosen" : undefined} onClick={() => setChosen(null)} data-autofocus={chosen === null ? "" : undefined}>
+      <li><button type="button" aria-pressed={chosen === null} className={chosen === null ? "is-chosen" : undefined} onClick={() => setChosen(null)}>
         <span className="away-drill__any" aria-hidden="true">↺</span><b>Last fighter played</b>{fallback && <small>{fighterShortName(fallback)}</small>}
       </button></li>
-      {roster.map((id) => <li key={id}><button type="button" aria-pressed={chosen === id} className={chosen === id ? "is-chosen" : undefined} onClick={() => setChosen(id)} data-autofocus={chosen === id ? "" : undefined}>
+      {shown.map((id) => <li key={id}><button type="button" aria-pressed={chosen === id} className={chosen === id ? "is-chosen" : undefined} onClick={() => setChosen(id)}>
         <img src={fighterPortrait(id)} alt="" loading="lazy" /><b>{fighterShortName(id)}</b>
       </button></li>)}
     </ul>
-    <div className="away-actions">
-      <button type="button" className="auto-start" onClick={save}>{chosen ? `Drill ${fighterShortName(chosen)}` : "Drill the last fighter played"}</button>
-      <button type="button" className="auto-cancel" onClick={onClose}>Cancel</button>
-    </div>
+    <footer className="away-drill-save">
+      <p className="away-note" role="status">Selected <b>{chosen ? fighterShortName(chosen) : "Last fighter played"}</b></p>
+      <div className="away-actions"><button type="button" className="auto-start" onClick={save}>Save sparring</button><button type="button" className="auto-cancel" onClick={onClose}>Cancel</button></div>
+    </footer>
+    {styleOpen && <Suspense fallback={null}><AutoStyleSheet open purpose="drill" initial={style.id} variant="phone" onClose={closeStyles} onStart={(id) => {
+      writeAutoStyle(player, id);
+      setStyle(readAutoStyle(player));
+      closeStyles();
+    }} /></Suspense>}
   </Sheet>;
 }
 
 /** The whole sheet: headline, totals, Timesheet and PTO, best moments, every report. */
 function WhileYouWereOut({ slip, open, onClose, onCollect, onDrill }: { slip: AwaySlip; open: boolean; onClose: () => void; onCollect: () => void; onDrill: () => void }) {
   const titleId = useId();
-  useCareer();
+  const { state } = useCareer();
+  const counted = state?.receipts.find((receipt) => receipt.matchId === `away:${slip.id}`)?.counted;
   const summary = useMemo(() => summariseSheet({ fighterName: fighterShortName(slip.fighterId), reports: slip.reports, merit: slip.merit, paid: slip.paid, names }), [slip]);
-  const [watching, setWatching] = useState<SavedSession | null>(null);
-  const [loading, setLoading] = useState<number | null>(null);
+  const [watching, setWatching] = useState<{ saved: SavedSession; decisive: boolean } | null>(null);
+  const [loading, setLoading] = useState<string | null>(null);
+  const [replayError, setReplayError] = useState(false);
   const watchedFrom = useRef<HTMLElement | null>(null);
   const closeReel = () => { setWatching(null); requestAnimationFrame(() => watchedFrom.current?.focus()); };
   const status = careerStore.timesheet();
   const pto = careerStore.paidTimeOff();
   const byN = new Map(slip.reports.map((report) => [report.n, report]));
-  const watch = (n: number) => {
+  const watch = (n: number, decisive: boolean) => {
     const report = byN.get(n);
     if (!report || loading !== null) return;
     watchedFrom.current = document.activeElement as HTMLElement | null;
-    setLoading(n);
-    void replayInWorker(specFromSlip(slip, report)).then((saved) => { setLoading(null); setWatching(saved); });
+    setReplayError(false);
+    setLoading(`${n}-${decisive}`);
+    void replayInWorker(specFromSlip(slip, report)).then((saved) => {
+      setLoading(null);
+      if (saved) setWatching({ saved, decisive });
+      else setReplayError(true);
+    });
   };
-  const watchButton = (n: number) => <button type="button" className="away-watch" onClick={() => watch(n)} aria-label={`Watch report ${n}`} aria-busy={loading === n} disabled={loading !== null && loading !== n}>
-    {loading === n ? "Loading…" : "Watch"}
-  </button>;
+  const watchButton = (n: number, decisive = false) => {
+    const busy = loading === `${n}-${decisive}`;
+    return <button type="button" className="away-watch" onClick={() => watch(n, decisive)} aria-label={decisive ? `Jump to decisive moment in report ${n}` : `Watch full replay of report ${n}`} aria-busy={busy} disabled={loading !== null}>
+      {busy ? "Loading…" : decisive ? "Decisive moment" : "Full replay"}
+    </button>;
+  };
   return <Sheet open={open} onClose={onClose} labelledBy={titleId} className="away-sheet--slip">
     <span className="away-tape" aria-hidden="true">Sparring</span>
     <span className="eyebrow">While you were out</span>
@@ -172,14 +205,17 @@ function WhileYouWereOut({ slip, open, onClose, onCollect, onDrill }: { slip: Aw
       <div><dt>Bouts</dt><dd>{summary.played}</dd></div>
       <div><dt>Won</dt><dd>{summary.wins}</dd></div>
       <div><dt>Lost</dt><dd>{summary.losses}</dd></div>
-      <div><dt>Merit filed</dt><dd>{summary.merit}</dd></div>
     </dl>
+    <div>
+      <RewardAmounts merit={summary.merit} counted={counted} />
+      <small className="away-note">Merit already credited.</small>
+    </div>
     <p className="away-note">{offlineShareWords({ share: OFFLINE_SHARE, short: slip.short })} {sourceShareWords("offline")}</p>
     {status && <TimesheetGauge status={status} />}
     {pto && <p className="away-note away-note--pto">{paidTimeOffWords(pto)}</p>}
     {summary.moments.length > 0 && <section className="away-moments" aria-labelledby={`${titleId}-best`}>
       <h3 id={`${titleId}-best`}>Best moments</h3>
-      <ol>{summary.moments.map((moment) => <li key={moment.n}><span><b>Report {moment.n}.</b> {moment.text}</span>{watchButton(moment.n)}</li>)}</ol>
+      <ol>{summary.moments.map((moment) => <li key={moment.n}><span><b>Report {moment.n}.</b> {moment.text}</span><div className="away-moment-actions">{watchButton(moment.n, true)}{watchButton(moment.n)}</div></li>)}</ol>
     </section>}
     <details className="away-reports">
       <summary>All {summary.played} reports</summary>
@@ -190,11 +226,12 @@ function WhileYouWereOut({ slip, open, onClose, onCollect, onDrill }: { slip: Aw
         {watchButton(line.n)}
       </li>)}</ol>
     </details>
+    {replayError && <p className="away-note" role="status">This report’s replay could not open.</p>}
     <div className="away-actions">
-      <button type="button" className="auto-start" onClick={onCollect}>Collect</button>
+      <button type="button" className="auto-start" onClick={onCollect}>File report</button>
       <button type="button" className="auto-cancel" onClick={onDrill}>Before you go…</button>
     </div>
-    {watching && <Suspense fallback={null}><AutoReel saved={watching} onClose={closeReel} /></Suspense>}
+    {watching && <Suspense fallback={null}><AutoReel saved={watching.saved} decisive={watching.decisive} finishLabel="Back to the report" onClose={closeReel} /></Suspense>}
   </Sheet>;
 }
 
@@ -222,7 +259,7 @@ function useAwayClock(back: () => void, openDrill: () => void, playing: RefObjec
     const handle = idle ? window.requestIdleCallback(back, { timeout: 1500 }) : window.setTimeout(back, 200);
     // Time on screen is never time away, whatever the career is doing (Open Dojo included), so switching back to My
     // Collection never turns hours spent here into reports.
-    const here = () => markHere({ storage: saveStorage, now: () => Date.now() });
+    const here = () => markHere({ storage: saveStorage, now: awayClock });
     const onVisibility = () => (document.visibilityState === "visible" ? back() : here());
     const timer = window.setInterval(() => { if (document.visibilityState === "visible") here(); }, PRESENT_EVERY_MS);
     document.addEventListener("visibilitychange", onVisibility);
@@ -256,12 +293,12 @@ function AwaySlipLane({ progress, slip, summary, onOpen, onCollect }: { progress
         </div>
       </> : summary && <>
         <h2 id={titleId}>{summary.headline}</h2>
-        <p className="away-slip__totals"><b>{summary.wins}</b> won · <b>{summary.losses}</b> lost · <b>{summary.merit}</b> Merit filed</p>
+        <p className="away-slip__totals"><b>{summary.wins}</b> won · <b>{summary.losses}</b> lost · <b>{summary.merit}</b> Merit already credited</p>
       </>}
       <p className="sr-only" role="status" aria-live="polite">{progress ? progressWords : summary ? `${summary.headline} ${summary.merit} Merit filed.` : ""}</p>
       {!progress && slip && <div className="auto-finished-actions">
         <button type="button" className="auto-start" onClick={onOpen}>Open the sheet</button>
-        <button type="button" className="auto-cancel" onClick={onCollect}>Collect</button>
+        <button type="button" className="auto-cancel" onClick={onCollect}>File report</button>
       </div>}
     </section>
   </div>;

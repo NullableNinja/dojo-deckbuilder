@@ -22,6 +22,7 @@ const DRAFT_MINUTES = 8 * (20 / 60);
 const PLAYER_LEVEL = "certified";
 
 const { EngineSession } = await import("../../app/mat/engine-session.ts");
+const { playOut } = await import("../../app/mat/play-out.ts");
 const store = await import("../../app/ladder/hiring/temp-contract-store.ts");
 EngineSession.cardPoolSource = () => null;
 EngineSession.careerSource = () => false;
@@ -41,8 +42,7 @@ function playContract(index) {
   }
   while (store.contractStatus(contract) === "fighting") {
     const launch = store.boutLaunch(contract);
-    const session = new EngineSession({ mode: launch.mode, seed: launch.seed, fighters: [launch.fighterId, launch.opponentId], humanSeats: [], controllers: [computerController({ level: PLAYER_LEVEL }), computerController({ level: launch.difficulty })], rulesVersion: "temp-contract-measure", table: launch.table, difficulty: launch.difficulty, position: launch.position, event: launch.event });
-    session.runToEnd(3000);
+    const session = playOut({ mode: launch.mode, seed: launch.seed, fighters: [launch.fighterId, launch.opponentId], humanSeats: [], controllers: [computerController({ level: PLAYER_LEVEL }), computerController({ level: launch.difficulty })], rulesVersion: "temp-contract-measure", table: launch.table, difficulty: launch.difficulty, position: launch.position, event: launch.event }, { limit: 3000 });
     contract = store.fileTempBout(contract, { at: contract.bouts.length, won: session.game.winner === 0, opponentId: launch.opponentId });
   }
   return contract;

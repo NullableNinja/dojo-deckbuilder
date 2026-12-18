@@ -22,6 +22,11 @@
   .pack-counter-bar i:last-child { border-radius: 2px 999px 999px 2px; }
   .pack-counter-next { margin: 0; color: rgba(255, 250, 240, .78); font: 700 12px/1.3 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; }
   .pack-counter-next b { color: #fffaf0; }
+  .pack-counter-wallet { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .pack-counter-next-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pack-counter-next-actions .button, .pack-counter-missing a { min-height: 44px; }
+  .pack-counter-missing { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+  .pack-counter-missing a { display: flex; align-items: center; color: var(--pf-ink); }
   /* UX-15: the counter's one button runs the panel's full width under the meter and the bag. */
   .pack-counter-open { grid-column: 1 / -1; display: grid !important; justify-items: start; gap: 4px; width: 100%; min-height: 60px; padding: 10px 18px; text-align: left; }
   .pack-counter-open.is-one-line { justify-items: center; padding-inline: 12px; text-align: center; }
@@ -31,6 +36,10 @@
   .pack-counter-open small { font: 700 12px/1.2 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; opacity: .9; }
   .pack-counter-open:disabled { opacity: .7; }
   .pack-counter-bag { transform: rotate(6deg); }
+  .pack-counter-series { display: grid; gap: 8px; }
+  .pack-counter-series > .button { justify-self: start; min-height: 44px; }
+  .pack-counter-picker.is-list { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: 1fr; }
+  .pack-counter-picker.is-list button { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; text-align: start; }
 
   /* The series row: small bags, a radio group. Swipe sideways on a phone. */
   .pack-counter-picker { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; scroll-snap-type: x proximity; overscroll-behavior-x: contain; }

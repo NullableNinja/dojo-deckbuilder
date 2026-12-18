@@ -5,6 +5,7 @@
 import { useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useModalDialog } from "../ui/modal-dialog";
 import { LIVE_WORDS, liveBout } from "./live-bout.ts";
+import { confirmSavedMatchReplacement } from "../today/event-handoff";
 import "./auto-battle.css";
 
 export function OneBoutGate({ asks, onTakeOver, onBack, children }: {
@@ -20,7 +21,13 @@ export function OneBoutGate({ asks, onTakeOver, onBack, children }: {
   const [asking, setAsking] = useState(() => asks && bout.playing);
   if (!asking) return <>{children}</>;
   const finishNow = () => { bout.skip(); setAsking(false); };
-  const takeItOver = () => { if (bout.release("take-over")) onTakeOver(); setAsking(false); };
+  const takeItOver = () => {
+    const replacement = bout.replacementSave;
+    if (bout.playing && replacement !== null && !confirmSavedMatchReplacement("Take over the Auto bout")) return;
+    if (bout.release("take-over", replacement)) onTakeOver();
+    else if (bout.playing) return;
+    setAsking(false);
+  };
   return <OneBoutSheet onFinish={finishNow} onTakeOver={takeItOver} onBack={onBack} />;
 }
 

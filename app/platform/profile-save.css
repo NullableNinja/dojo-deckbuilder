@@ -4,23 +4,29 @@
 .save-card h3 { margin: 0; font-family: var(--pf-display); font-size: 18px; }
 .save-card p, .save-card small { margin: 0; color: var(--pf-muted); line-height: 1.45; }
 .save-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.save-task-actions { margin-bottom: 12px; }
+.save-method-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; }
 .save-actions .button, .save-file-pick { min-height: 44px; }
 .save-file-pick { position: relative; display: inline-flex; align-items: center; cursor: pointer; }
 .save-file-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .save-file-pick:focus-within { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
-.save-card textarea { width: 100%; min-height: 72px; padding: 8px 10px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 12px/1.4 var(--pf-mono); resize: vertical; }
+.save-card textarea, .profile-save-sheet textarea { width: 100%; min-height: 72px; padding: 8px 10px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 12px/1.4 var(--pf-mono); resize: vertical; }
 .save-paste { display: grid; gap: 6px; font-size: 13px; font-weight: 700; }
 /* A QR code needs a white quiet zone to scan, in either theme. */
 .save-qr { width: min(220px, 100%); padding: 10px; background: #fff; border-radius: var(--pf-radius-small); justify-self: center; }
 .save-qr svg { display: block; width: 100%; height: auto; }
-.save-confirm { margin-top: 16px; padding: 16px 18px; background: color-mix(in srgb, var(--pf-brass) 14%, var(--pf-surface)); border-left: 5px solid var(--pf-action); border-radius: 0 var(--pf-radius-small) var(--pf-radius-small) 0; }
-.save-confirm h3 { margin: 0 0 6px; font-family: var(--pf-display); }
-.save-confirm p { margin: 0 0 12px; line-height: 1.5; }
-.profile-save :is(button, textarea):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.save-confirm { padding: 16px 18px; background: color-mix(in srgb, var(--pf-brass) 14%, var(--pf-surface)); border-left: 5px solid var(--pf-action); border-radius: 0 var(--pf-radius-small) var(--pf-radius-small) 0; }
+.save-confirm p { margin: 0; line-height: 1.5; }
+.save-change-list { display: grid; gap: 5px; margin: 0 0 10px; }
+.save-change-list div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; }
+.save-change-list dt { font-weight: 700; }
+.save-change-list dd { margin: 0; color: var(--pf-ink-soft); }
+.save-replace-confirm { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+:is(.profile-save, .profile-save-sheet) :is(button, textarea):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.save-confirm-title:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 
 /* Your saves: the account card (app/platform/cloud-account.tsx). */
 .save-grid--status { margin-bottom: 16px; }
-.save-confirm:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 
 /* Your saves with sign-in on offer (docs/design/nav-shell/plan.md, M6): the account card stamps where the file lives and
    opens the ID card; the save file and transfer code wait behind one small link. Tokens only, both themes. */

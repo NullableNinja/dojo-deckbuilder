@@ -37,7 +37,7 @@ export type RouteShell = {
   theme: "light" | "dark";
   toggleTheme: () => void;
   onToast: (toast: ToastInput) => void;
-  settings: Omit<ComponentProps<typeof SettingsPage>, "saveCode" | "openSaves" | "routeTab">;
+  settings: Omit<ComponentProps<typeof SettingsPage>, "saveCode" | "openSaves" | "routeTab" | "routeSetting">;
 };
 
 type RouteOf<Page extends SitePage> = Extract<SiteRoute, { page: Page }>;
@@ -66,29 +66,30 @@ type RowInput<Id extends SitePage, Also extends SitePage, Props> = Omit<RouteRow
 const row = <Id extends SitePage, Also extends SitePage = never, Props = object>(input: RowInput<Id, Also, Props>) => input as RouteRow;
 
 export const ROUTES: readonly RouteRow[] = [
-  row({ hash: "campaigns", id: "campaigns", loading: "mat", page: lazyWithRetry(() => import("../story/story-home")), props: (route) => ({ board: route.story.view === "board", ledger: route.story.view === "ledger" }) }),
-  row({ hash: "cards", id: "cards", loading: "page", page: lazyWithRetry(() => import("../cards/card-pages").then((module) => ({ default: module.CardsPage }))), props: (route) => ({ cardId: route.cardId, headerArt: headerCardsUrl }), preload: ["card", "printing"] }),
-  row({ hash: "collection", id: "collection", loading: "page", page: lazyWithRetry(() => import("../cards/card-pages").then((module) => ({ default: module.CollectionRoute }))), props: (route) => ({ routeTab: route.tab }) }),
+  row({ hash: "campaigns", id: "campaigns", loading: "mat", page: lazyWithRetry(() => import("../story/story-home")), props: (route) => ({ board: route.story.view === "board", ledger: route.story.view === "ledger", ledgerChapter: route.story.chapterId, nightShift: route.story.view === "night-shift" }) }),
+  row({ hash: "cards", id: "cards", loading: "page", page: lazyWithRetry(() => import("../cards/card-pages").then((module) => ({ default: module.CardsPage }))), props: (route) => ({ cardId: route.cardId, view: route.view, headerArt: headerCardsUrl }), preload: ["card", "printing"] }),
+  row({ hash: "collection", id: "collection", loading: "page", page: lazyWithRetry(() => import("../cards/card-pages").then((module) => ({ default: module.CollectionRoute }))), props: (route) => ({ routeTab: route.tab, seriesId: route.seriesId }) }),
   row({ hash: "daily", id: "daily", loading: "mat", page: lazyWithRetry(() => import("../today/daily-bout-ui")) }),
   row({ hash: "duel", id: "duel", loading: "mat", page: lazyWithRetry(() => import("../play/friends-page")), props: (route) => ({ code: route.code }) }),
   row({ hash: "forge", id: "forge", loading: "forge", page: lazyWithRetry(() => import("../forge/card-forge-page")), props: (route) => ({ route }) }),
-  row({ hash: "fundamentals", id: "fundamentals", loading: "mat", page: lazyWithRetry(() => import("../learn/fundamentals-page")) }),
+  row({ hash: "fundamentals", id: "fundamentals", loading: "mat", page: lazyWithRetry(() => import("../learn/fundamentals-page")), props: (route) => ({ study: route.study }) }),
   row({ hash: "home", id: "home", loading: "none", page: "shell", title: "Dojo Deckbuilder — Paper. Fists. Filing." }),
-  row({ hash: "jobs", id: "jobs", loading: "mat", page: lazyWithRetry(() => import("../today/job-board-page")) }),
-  row({ hash: "kata", id: "kata", loading: "mat", page: lazyWithRetry(() => import("../learn/kata-page")), props: (route) => ({ edition: route.edition, routeTab: route.tab }) }),
+  row({ hash: "jobs", id: "jobs", loading: "mat", page: lazyWithRetry(() => import("../today/job-board-page")), props: (route) => ({ focusPosting: route.posting }) }),
+  row({ hash: "kata", id: "kata", loading: "mat", page: lazyWithRetry(() => import("../learn/kata-page")), props: (route) => ({ edition: route.edition, routeTab: route.tab, routeProblem: route.problem }) }),
   row({ hash: "lab", id: "lab", loading: "none", gate: "dev", page: import.meta.env.DEV ? lazyWithRetry(() => import("../labs/design-lab")) : null, props: (_route, shell) => ({ theme: shell.theme, onToggleTheme: shell.toggleTheme, onToast: shell.onToast }) }),
-  row({ hash: "ladder", id: "fieldtest", loading: "mat", page: lazyWithRetry(() => import("../ladder/ladder-page")), preload: ["fieldtest"] }),
+  row({ hash: "ladder", id: "fieldtest", loading: "mat", page: lazyWithRetry(() => import("../ladder/ladder-page")), props: (route) => ({ view: route.view }), preload: ["fieldtest"] }),
+  row({ hash: "learn", id: "learn", loading: "page", page: lazyWithRetry(() => import("../learn/learn-page")), props: (route) => ({ examiner: route.examiner, problem: route.problem }) }),
   row({ hash: "manual", id: "manual", loading: "page", page: lazyWithRetry(() => import("../learn/field-manual-page")), props: (route) => ({ tab: route.tab, entry: route.entry }), preload: ["glossary", "rulings", "house-rules"] }),
   row({ hash: "personnel", id: "personnel", loading: "mat", page: lazyWithRetry(() => import("../career/personnel-page")), props: (route) => ({ fighterId: route.fighterId, routeTab: route.tab }) }),
   row({ hash: "play", id: "playtest", also: "cases", loading: "mat", page: lazyWithRetry(() => import("../play/play-setup")), props: (_route, shell) => ({ goTo: shell.goTo }), preload: ["playtest", "cases"] }),
-  row({ hash: "quickstart", id: "quickstart", loading: "page", page: lazyWithRetry(() => import("../learn/reference-pages").then((module) => ({ default: module.QuickStartView }))), props: (_route, shell) => ({ goTo: shell.goTo }) }),
+  row({ hash: "quickstart", id: "quickstart", loading: "page", page: lazyWithRetry(() => import("../learn/reference-pages").then((module) => ({ default: module.QuickStartView }))), props: (route, shell) => ({ goTo: shell.goTo, topic: route.topic }) }),
   row({ hash: "replay", id: "replay", loading: "mat", page: lazyWithRetry(() => import("../replay/replay-page")), props: (route) => ({ code: route.code }) }),
   row({ hash: "review", id: "review", loading: "mat", page: lazyWithRetry(() => import("../today/quarterly-review-page")) }),
   row({ hash: "rules", id: "rules", loading: "page", page: lazyWithRetry(() => import("../learn/rules-reader").then((module) => ({ default: module.RulesReader }))), props: (route) => ({ initialChapterId: route.chapterId ?? "", initialSectionId: route.sectionId ?? "", headerArt: headerRulesUrl }) }),
   row({ hash: "search", id: "search", loading: "page", page: lazyWithRetry(() => import("./search-page")), props: (route) => ({ query: route.query ?? "" }) }),
-  row({ hash: "settings", id: "settings", also: "save", loading: "page", page: lazyWithRetry(() => import("./settings-page")), props: (route, shell) => ({ ...shell.settings, saveCode: route.page === "save" ? route.code : undefined, routeTab: route.page === "settings" ? route.tab : undefined, openSaves: route.page === "save" }), preload: ["save"] }),
+  row({ hash: "settings", id: "settings", also: "save", loading: "page", page: lazyWithRetry(() => import("./settings-page")), props: (route, shell) => ({ ...shell.settings, saveCode: route.page === "save" ? route.code : undefined, routeTab: route.page === "settings" ? route.tab : undefined, routeSetting: route.page === "settings" ? route.setting : undefined, openSaves: route.page === "save" }), preload: ["save"] }),
   row({ hash: "story", id: "story", loading: "page", page: lazyWithRetry(() => import("../learn/reference-pages").then((module) => ({ default: module.BackstoryView }))), props: (_route, shell) => ({ goTo: shell.goTo }) }),
-  row({ hash: "today", id: "today", loading: "page", page: lazyWithRetry(() => import("../today/today-page")), title: "Today · Dojo Deckbuilder" }),
+  row({ hash: "today", id: "today", loading: "page", page: lazyWithRetry(() => import("../today/today-page")), props: (route) => ({ schedule: route.schedule }), title: "Today · Dojo Deckbuilder" }),
 ];
 
 const ROUTE_BY_PAGE = new Map<SitePage, RouteRow>(ROUTES.flatMap((entry) => (entry.also ? [[entry.id, entry], [entry.also, entry]] : [[entry.id, entry]])));

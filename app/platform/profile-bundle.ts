@@ -6,10 +6,11 @@
 // binder travels as text (store v3; an older bundle's v1 binder is migrated as it loads). Pictures uploaded to forged
 // cards stay on the device they were made on (IndexedDB), so a loaded binder shows their scenes instead.
 // No account and no server: cloud sync can later upload exactly this package.
-import { CAREER_BACKUP_KEY, CAREER_KEY, careerLevel, careerRecordText, careerStore, crc32, parseStoredRecord, type CareerState } from "../career/career.ts";
+import { CAREER_BACKUP_KEY, CAREER_KEY, careerLevel, careerRecordText, careerStore, crc32, parseStoredRecord, pipeBytes, type CareerState } from "../career/career.ts";
 import { exportableRecords, saveStorage } from "./save-store.ts";
-import { autoStyleRecord, isExported, legacyAutoStyleRecord, SAVE_PREFIX } from "./save-manifest.ts";
+import { autoStyleRecord, isExported, legacyAutoStyleRecord, recordSpec, SAVE_PREFIX } from "./save-manifest.ts";
 import { isNewerCareer } from "./cloud-sync.ts";
+import { asObject } from "./save-record.ts";
 
 export const PREFIX = SAVE_PREFIX;
 // What a bundle carries is decided by the record list (app/platform/save-manifest.ts): bookkeeping (the career's own backup,
@@ -51,6 +52,7 @@ export function collectBundle(storage: StorageLike, { light = false } = {}, now 
 export function isBundle(value: unknown): value is ProfileBundle {
   const bundle = value as ProfileBundle;
   if (!bundle || bundle.format !== "paper-fu-profile" || bundle.version !== 1 || !bundle.keys || typeof bundle.keys !== "object" || Array.isArray(bundle.keys)) return false;
+  if (typeof bundle.savedAt !== "string" || !Number.isFinite(Date.parse(bundle.savedAt))) return false;
   const entries = Object.entries(bundle.keys);
   if (entries.length > LIMITS.records) return false;
   let total = 0;
@@ -67,9 +69,55 @@ export function describeBundle(bundle: ProfileBundle) {
   return { savedAt: bundle.savedAt, items: Object.keys(bundle.keys).length, level: career ? careerLevel(career) : null, merit: career?.merit ?? null, wins: career?.stats.wins ?? null };
 }
 
+function changeGroup(name: string) {
+  if (name === CAREER) return "Career";
+  if (name.startsWith("paper-fu-story-") && recordSpec(name)?.policy !== "setting") return "Story Mode";
+  if (name === "paper-fu-field-test-v1") return "Corporate Ladder";
+  if (name.startsWith("paper-fu-forge-")) return "Card Forge";
+  if (name === "ddb-engine-duel" || name === "ddb-field-match") return "Saved matches";
+  if (name === "paper-fu-replays-v1" || name === "paper-fu-postcards-v1") return "Replays and postcards";
+  return recordSpec(name)?.policy === "setting" ? "Settings" : "Other progress";
+}
+
+function inProgress(name: string, raw: string) {
+  if (name === "ddb-engine-duel" || name === "ddb-field-match") return true;
+  try {
+    const record = asObject(JSON.parse(raw));
+    if (name === "paper-fu-story-saga-v1") return Boolean(record?.run || record?.parkedRun || Object.keys(asObject(record?.parkedNights) ?? {}).length);
+    if (name === "paper-fu-field-test-v1") return asObject(record?.run)?.status === "active";
+  } catch { return false; }
+  return false;
+}
+
+/** Show only records the import will add, merge or replace. Missing bundle records stay on this device. */
+export function previewBundle(bundle: ProfileBundle, storage: Pick<Storage, "getItem"> = saveStorage) {
+  const groups = new Map<string, { name: string; added: number; replaced: number; merged: number }>();
+  const protectedRuns = new Set<string>();
+  for (const [name, text] of Object.entries(bundle.keys)) {
+    if (!isExported(name)) continue;
+    if (name === CAREER && !parseStoredRecord(text)) continue;
+    const previous = storage.getItem(PREFIX + name);
+    if (previous === text) continue;
+    const group = changeGroup(name);
+    const count = groups.get(group) ?? { name: group, added: 0, replaced: 0, merged: 0 };
+    groups.set(group, count);
+    if (previous === null) count.added += 1;
+    else if (name === CAREER) count.merged += 1;
+    else {
+      count.replaced += 1;
+      if (inProgress(name, previous)) protectedRuns.add(group);
+    }
+  }
+  return { groups: [...groups.values()], protectedRuns: [...protectedRuns] };
+}
+
 // ---------- Save file ----------
 
-export const saveFileName = (now = new Date()) => `paper-fu-save-${now.toISOString().slice(0, 10)}.json`;
+export function saveFileName(now = new Date()) {
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `paper-fu-save-${now.getFullYear()}-${month}-${day}.json`;
+}
 export const bundleToFile = (bundle: ProfileBundle) => JSON.stringify(bundle);
 export function bundleFromFile(text: string): ProfileBundle {
   if (text.length > LIMITS.fileBytes) throw new Error("That save file is too large to be a Paper-Fu save.");
@@ -82,31 +130,13 @@ export function bundleFromFile(text: string): ProfileBundle {
 // ---------- Transfer code: PFP1.<z|j>.<base64url>.<crc32> ----------
 
 const canCompress = () => typeof CompressionStream === "function" && typeof DecompressionStream === "function";
-/** Run bytes through a (de)compression stream, refusing output past `limit` bytes (a code that inflates without end). */
-async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream, limit = Infinity) {
-  const output = new Blob([bytes as BlobPart]).stream().pipeThrough(stream as unknown as ReadableWritablePair<Uint8Array, Uint8Array>);
-  const reader = output.getReader();
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.length;
-    if (size > limit) { await reader.cancel(); throw new Error("too large"); }
-    chunks.push(value);
-  }
-  const joined = new Uint8Array(size);
-  let at = 0;
-  for (const chunk of chunks) { joined.set(chunk, at); at += chunk.length; }
-  return joined;
-}
 const toBase64Url = (bytes: Uint8Array) => { let text = ""; for (const byte of bytes) text += String.fromCharCode(byte); return btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
 const fromBase64Url = (code: string) => Uint8Array.from(atob(code.replace(/-/g, "+").replace(/_/g, "/")), (char) => char.charCodeAt(0));
 
 export async function encodeTransfer(bundle: ProfileBundle) {
   const payload = JSON.stringify(bundle);
   const bytes = new TextEncoder().encode(payload);
-  const [mode, body] = canCompress() ? ["z", await pipe(bytes, new CompressionStream("deflate-raw"))] : ["j", bytes];
+  const [mode, body] = canCompress() ? ["z", await pipeBytes(bytes, new CompressionStream("deflate-raw"), Infinity)] : ["j", bytes];
   return `PFP1.${mode}.${toBase64Url(body)}.${crc32(payload)}`;
 }
 export async function decodeTransfer(code: string): Promise<ProfileBundle> {
@@ -114,7 +144,7 @@ export async function decodeTransfer(code: string): Promise<ProfileBundle> {
   const [prefix, mode, body, checksum] = code.trim().replace(/\s+/g, "").split(".");
   if (prefix !== "PFP1" || !body || !checksum || !["z", "j"].includes(mode)) throw new Error("That is not a Paper-Fu transfer code.");
   let payload: string;
-  try { const bytes = fromBase64Url(body); payload = new TextDecoder().decode(mode === "z" ? await pipe(bytes, new DecompressionStream("deflate-raw"), LIMITS.payloadBytes) : bytes); }
+  try { const bytes = fromBase64Url(body); payload = new TextDecoder().decode(mode === "z" ? await pipeBytes(bytes, new DecompressionStream("deflate-raw"), LIMITS.payloadBytes) : bytes); }
   catch { throw new Error("The code is damaged. Copy it again in one piece."); }
   if (crc32(payload) !== checksum) throw new Error("The code failed its checksum. Copy it again in one piece.");
   return bundleFromFile(payload);

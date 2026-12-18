@@ -9,7 +9,7 @@
 import type { SiteRoute } from "../shell/routing";
 import { lostAndFoundRow } from "../collection/lost-and-found-row.ts";
 
-export type TodayRowStatus = { shown: boolean; done: boolean; label: string; note: string };
+type TodayRowStatus = { shown: boolean; done: boolean; label: string; note: string };
 export type TodayRow = { id: string; route: SiteRoute; status: (now: Date) => TodayRowStatus };
 
 export const TODAY_ROWS: readonly TodayRow[] = [

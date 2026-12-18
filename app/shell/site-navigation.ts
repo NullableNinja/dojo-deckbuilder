@@ -74,9 +74,10 @@ const LISTED: readonly PlaceEntry[] = [
   { id: "forge", page: "forge", label: "Card Forge", owner: "cards", drawer: "collect", mode: "forge", aliases: ["forge", "custom card", "make a card", "create a card", "forge five", "binder", "forged cards", "recipes", "gold stars", "improve a card", "upgrade a fighter"], art: "janitor-joe" },
   { id: "personnel", page: "personnel", label: "Personnel Files", owner: "story", drawer: "collect", mode: "personnel", aliases: ["fighters", "fighter files", "dossier", "roster", "personnel"], art: "auntie-parry" },
   { id: "replay", page: "replay", label: "Instant Replay", owner: "play", drawer: "collect", mode: "replays", aliases: ["replays", "your replays", "watch again"], art: "honorable-trash-panda" },
-  { id: "fundamentals", page: "fundamentals", label: "The Fundamentals", owner: "play", drawer: "learn", mode: "fundamentals", aliases: ["fundamentals", "exam", "exams", "examiners", "tutorial", "training"], art: "crash-test-dummy" },
+  { id: "learn", page: "learn", label: "Learn", note: "Find your next lesson, practice a move or look up a rule.", owner: "play", drawer: "learn", aliases: ["training", "tutorial", "lessons", "orientation"], art: "crash-test-dummy" },
+  { id: "fundamentals", page: "fundamentals", label: "The Fundamentals", owner: "play", parent: "learn", drawer: "learn", mode: "fundamentals", aliases: ["fundamentals", "exam", "exams", "examiners"], art: "crash-test-dummy" },
   { id: "kata", page: "kata", label: "Kata Problems", owner: "play", drawer: "learn", mode: "kata", aliases: ["puzzle", "puzzles", "kata"], art: "master-mimen" },
-  { id: "quickstart", page: "quickstart", label: "Quick Start", note: "Set up and play the first round.", owner: "desk", drawer: "learn", reference: true, aliases: ["setup", "first round", "learn to play"] },
+  { id: "quickstart", page: "quickstart", label: "Quick Start", note: "Set up and play the first round.", owner: "desk", parent: "learn", drawer: "learn", reference: true, aliases: ["setup", "first round", "learn to play"] },
   { id: "rules", page: "rules", label: "Full Rules", note: "Every official procedure.", owner: "desk", drawer: "learn", reference: true, aliases: ["rules", "rulebook"] },
   { id: "manual", page: "manual", label: "Field Manual", note: "Every word the game uses: terms, rewards, the mat, modes, house rules and rulings.", owner: "desk", drawer: "learn", reference: true, aliases: ["glossary", "terms", "rulings", "official rulings", "variants", "house rules", "manual", "field manual", "merit", "rewards"] },
   { id: "story", page: "story", label: "Backstory", note: "Why a filing cabinet became sacred.", owner: "story", drawer: "learn", reference: true, aliases: ["lore", "world", "history"] },
@@ -144,9 +145,9 @@ export function tabCurrent(tab: ShellTab, route: SiteRoute): "page" | "true" | u
 /** A bar tab as drawn for this player: its own, or the stand-in that holds its place while its mode is still closed. */
 type BarTab = { id: ShellTab; label: string; page?: PlacePage; icon: ShellTab | "learn" };
 /** What holds a closed tab's place. At Level 1 the Card Library is closed, so the Cards slot reads Learn and opens
- *  The Fundamentals (open from the start); the bar keeps its five tabs and never looks broken. The tab's own mode
+ *  the training hub; the bar keeps its five tabs. The tab's own mode
  *  then arrives with the unlock reveal (app/mode-reveal.tsx), which flies it into this slot. */
-export const STAND_IN = { label: "Learn", page: "fundamentals" as PlacePage, icon: "learn" as const };
+export const STAND_IN = { label: "Learn", page: "learn" as PlacePage, icon: "learn" as const };
 
 /** The five tabs for a player: a tab whose page is closed (sealed(page) true) shows the stand-in instead. */
 export function barTabs(sealed: (page: PlacePage) => boolean): BarTab[] {
@@ -158,6 +159,8 @@ export function barTabs(sealed: (page: PlacePage) => boolean): BarTab[] {
 export function barCurrent(tabs: readonly BarTab[], tab: ShellTab, route: SiteRoute): "page" | "true" | undefined {
   const own = tabs.find((entry) => entry.page === route.page);
   if (own) return own.id === tab ? "page" : undefined;
+  const learn = tabs.find((entry) => entry.icon === STAND_IN.icon);
+  if (learn && placeOfPage(route.page)?.parent === learn.page) return learn.id === tab ? "true" : undefined;
   const drawn = tabs.find((entry) => entry.id === tab);
   if (drawn?.icon === STAND_IN.icon) return undefined;
   return tabCurrent(tab, route);

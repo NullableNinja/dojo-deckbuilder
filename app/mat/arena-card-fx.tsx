@@ -5,30 +5,19 @@
 // Moments replay from the engine's `arena-effect` events (engine/game.mjs); nothing here decides a rule.
 import { momentLabel } from "./arena-moment-label";
 import type { CSSProperties, ReactNode } from "react";
+import type { ArenaMoment, ArenaSeatState } from "./arena-moment";
 import effectsJson from "../../content/experimental/status-effects.json";
+import secondPrintingStatuses from "../../content/editions/second-printing/statuses.json";
 import "./arena-card-fx.css";
 
-type ArenaEntry = { id: string; stacks: number; turns: number | null };
-export type ArenaSeatState = { effects: ArenaEntry[]; armed: { effect: string; stacks: number } | null; reimburse: boolean; lastZone: string | null };
-/** One arena event for this fighter, with its position in the game's event log (the replay key). */
-type ArenaMoment = { index: number; kind: string; effect?: string; amount?: number; stacks?: number; reason?: string };
-
-type ArenaEvent = { type: string; player?: number; kind?: unknown; effect?: unknown; amount?: unknown; stacks?: unknown; reason?: unknown };
-
-/** A fighter's status events (engine `arena-effect`), newest last, each with its log position so its moment plays once. */
-export function arenaMomentsFor(game: { events: ArenaEvent[] }, seatId: number): ArenaMoment[] {
-  const list: ArenaMoment[] = [];
-  game.events.forEach((event, index) => {
-    if (event.type !== "arena-effect" || event.player !== seatId) return;
-    list.push({ index, kind: String(event.kind), effect: event.effect ? String(event.effect) : undefined, amount: event.amount === undefined ? undefined : Number(event.amount), stacks: event.stacks === undefined ? undefined : Number(event.stacks), reason: event.reason ? String(event.reason) : undefined });
-  });
-  return list.slice(-6);
-}
+export type { ArenaMoment, ArenaSeatState } from "./arena-moment";
+type ArenaEntry = ArenaSeatState["effects"][number];
 
 type Rule = { id: string; name: string; alias?: string; maxStacks: number; durationUnit?: string; buff?: boolean };
 const RULES = effectsJson.effects as Rule[];
 const ORDER = RULES.map((entry) => entry.id);
 const rule = (id: string) => RULES.find((entry) => entry.id === id);
+const STACK_CAPS = new Map(Object.entries(secondPrintingStatuses.statuses).map(([name, status]) => [name, status.cap]));
 const pseudo = (seed: number) => { const value = Math.sin(seed * 12.9898) * 43758.5453; return value - Math.floor(value); };
 
 // ---- Icons (one per effect, used on the File Tabs) ---------------------------------------------------------------
@@ -48,16 +37,18 @@ const ICON: Record<string, ReactNode> = {
 };
 
 // ---- Layer 1: File Tabs ------------------------------------------------------------------------------------------
-function FileTabs({ effects, reimburse }: { effects: ArenaEntry[]; reimburse: boolean }) {
+function FileTabs({ effects, reimburse, moments }: { effects: ArenaEntry[]; reimburse: boolean; moments: ArenaMoment[] }) {
   const sorted = [...effects].sort((a, b) => Number(Boolean(rule(b.id)?.buff)) - Number(Boolean(rule(a.id)?.buff)) || ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
   return <ol className="fx-tabs">
     {sorted.map((entry) => {
       const meta = rule(entry.id);
       const unit = meta?.durationUnit === "ownTurns" ? "turn" : "rd";
-      return <li key={entry.id} className={`fx-tab${meta?.buff ? " is-buff" : ""}${entry.turns === 1 ? " is-last" : ""}`} data-effect={entry.id}>
+      const cap = (entry.name && STACK_CAPS.get(entry.name)) || meta?.maxStacks || entry.stacks;
+      const fresh = moments.filter((moment) => moment.effect === entry.id && (moment.kind === "applied" || moment.kind === "stacked")).at(-1);
+      return <li key={entry.id} className={`fx-tab${meta?.buff ? " is-buff" : ""}${entry.turns === 1 ? " is-last" : ""}`} data-effect={entry.id} data-fresh={fresh?.index}>
         <svg viewBox="0 0 24 24" aria-hidden="true">{ICON[entry.id]}</svg>
-        <b>{meta?.name ?? entry.id}</b>
-        {(meta?.maxStacks ?? 1) > 1 && <span className="fx-pips">{Array.from({ length: meta!.maxStacks }, (_, index) => <i key={`${index}-${index < entry.stacks}`} className={index < entry.stacks ? "is-on" : ""} />)}</span>}
+        <b>{entry.name ?? meta?.name ?? entry.id}</b>
+        {cap > 1 && <span className="fx-pips">{Array.from({ length: cap }, (_, index) => <i key={`${index}-${index < entry.stacks}`} className={index < entry.stacks ? "is-on" : ""} />)}</span>}
         {entry.turns !== null && <em>{entry.turns} {unit}</em>}
       </li>;
     })}
@@ -133,7 +124,7 @@ function Staple({ className }: { className: string }) {
 function Stapled({ zone }: { zone: string | null }) {
   return <span className="card-fx cond-staple">
     <Staple className="staple--l" /><Staple className="staple--r" />
-    <span className="pin-tag"><b>PINNED</b><small>{zone ? `${zone.toUpperCase()} ONLY` : "NEXT ZONE"}</small></span>
+    <span className="pin-tag"><b>PINNED</b>{zone && <small>{zone.toUpperCase()} ONLY</small>}</span>
   </span>;
 }
 
@@ -217,16 +208,16 @@ function Moment({ moment }: { moment: ArenaMoment }) {
   const { kind, effect, amount } = moment;
   const land = kind === "applied" || kind === "stacked";
   if (land && effect === "burn") return <span className="card-fx mom mom-match"><i className="match-stick"><i className="match-head" /></i><i className="mom-flash mom-flash--ember" /></span>;
-  if (land && effect === "poison") return <span className="card-fx mom mom-inkpot"><i className="inkpot" />{[0, 1, 2, 3, 4, 5].map((index) => <i key={index} className="ink-drop" style={{ "--dx": `${20 + index * 9}px`, "--dy": `${50 + (index % 3) * 22}px`, animationDelay: `${150 + index * 40}ms` } as CSSProperties} />)}</span>;
+  if (land && effect === "poison") return <span className="card-fx mom mom-inkpot"><i className="inkpot" />{[0, 1, 2, 3, 4, 5].map((index) => <i key={index} className="ink-drop" style={{ "--dx": `${20 + index * 9}px`, "--dy": `${50 + (index % 3) * 22}px`, "--fx-delay": `${150 + index * 40}ms` } as CSSProperties} />)}</span>;
   if (land && effect === "freeze") return <span className="card-fx mom mom-roller"><i className="roller-trail" /><i className="roller" /></span>;
   if (land && effect === "stapled") return <span className="card-fx mom mom-stapler"><i className="stapler stapler--l" /><i className="stapler stapler--r" /></span>;
   if (land && effect === "redtape") return <span className="card-fx mom mom-tapegun"><i className="tapegun" /></span>;
   if (land && effect === "denied") return <span className="card-fx mom mom-stamp"><i className="stamp-handle" /><b className="stamp-big">DENIED</b></span>;
   if (land && effect === "papercut") return <span className="card-fx mom mom-slice"><i className="slice-blade" /></span>;
-  if (land && effect === "wetfloor") return <span className="card-fx mom mom-bucket"><i className="bucket" />{[0, 1, 2, 3, 4, 5, 6].map((index) => <i key={index} className="water-drop" style={{ left: `${18 + index * 11}%`, animationDelay: `${180 + (index % 3) * 70}ms` }} />)}</span>;
+  if (land && effect === "wetfloor") return <span className="card-fx mom mom-bucket"><i className="bucket" />{[0, 1, 2, 3, 4, 5, 6].map((index) => <i key={index} className="water-drop" style={{ left: `${18 + index * 11}%`, "--fx-delay": `${180 + (index % 3) * 70}ms` } as CSSProperties} />)}</span>;
   if (land && effect === "barrier") return <span className="card-fx mom mom-snap"><i className="snap-line snap-line--l" /><i className="snap-line snap-line--r" /></span>;
   if (land && effect === "shock") return <span className="card-fx mom mom-bolt">{BOLT}<i className="mom-invert" /></span>;
-  if (land && effect === "haste") return <span className="card-fx mom mom-whoosh">{[0, 1, 2, 3, 4].map((index) => <i key={index} className="whoosh-line" style={{ top: `${18 + index * 14}%`, animationDelay: `${index * 50}ms` }} />)}</span>;
+  if (land && effect === "haste") return <span className="card-fx mom mom-whoosh">{[0, 1, 2, 3, 4].map((index) => <i key={index} className="whoosh-line" style={{ top: `${18 + index * 14}%`, "--fx-delay": `${index * 50}ms` } as CSSProperties} />)}<b className="rush-sticker">RUSH<small>ORDER</small></b></span>;
   if (land && effect === "brittle") return <span className="card-fx mom mom-crumple"><i className="crumple-flash" /></span>;
   if (kind === "tick" && effect === "burn") return <span className="card-fx mom mom-flare"><i className="mom-flash mom-flash--corner" /><Num text={momentLabel("−", amount)} tone="ember" at="62%" /></span>;
   if (kind === "tick" && effect === "poison") return <span className="card-fx mom mom-tick-ink"><i className="fat-drip" /><Num text={momentLabel("−", amount)} tone="violet" at="30%" /></span>;
@@ -235,23 +226,29 @@ function Moment({ moment }: { moment: ArenaMoment }) {
   if (kind === "zone-locked") return <span className="card-fx mom mom-strain"><Num text="PINNED!" tone="steel" at="14%" /></span>;
   if (kind === "cut") return <span className="card-fx mom mom-reopen"><i className="slice-blade" /><Num text={momentLabel("−", amount)} tone="blood" at="44%" /></span>;
   if (kind === "jolt") return <span className="card-fx mom mom-bolt">{BOLT}<i className="mom-invert" /><Num text={momentLabel("−", amount)} tone="volt" at="36%" /></span>;
-  if (kind === "absorbed") return <span className="card-fx mom mom-sheets">{Array.from({ length: Math.max(1, amount ?? 1) }, (_, index) => <i key={index} className="sheet" style={{ "--dx": `${(index % 2 ? 1 : -1) * (40 + index * 12)}px`, animationDelay: `${index * 80}ms` } as CSSProperties} />)}<Num text={momentLabel("", amount, "BLOCKED")} tone="guard" at="24%" /></span>;
+  if (kind === "absorbed") return <span className="card-fx mom mom-sheets">{Array.from({ length: Math.max(1, amount ?? 1) }, (_, index) => <i key={index} className="sheet" style={{ "--dx": `${(index % 2 ? 1 : -1) * (40 + index * 12)}px`, "--fx-delay": `${index * 80}ms` } as CSSProperties} />)}<Num text={momentLabel("", amount, "BLOCKED")} tone="guard" at="24%" /></span>;
+  if (kind === "prevented") return <span className="card-fx mom mom-snap"><i className="snap-line snap-line--l" /><i className="snap-line snap-line--r" /><Num text="SAVED" tone="guard" at="24%" /></span>;
   if (kind === "crease") return <span className="card-fx mom mom-crinkle"><i className="crumple-flash" /><Num text={momentLabel("+", amount)} tone="paper" at="40%" /></span>;
   if (kind === "reimburse") return <span className="card-fx mom mom-receipt"><span className="receipt"><b>REIMBURSED</b><span>{momentLabel("+", amount, "HP", "")}</span><small>APPROVED</small></span></span>;
   if (kind === "rush-draw") return <span className="card-fx mom mom-rushdraw"><Num text={momentLabel("+", amount, "CARD", "EXTRA CARD")} tone="rush" at="18%" /></span>;
   if (kind === "resisted") return <span className="card-fx mom mom-resist"><Num text="RESISTED" tone="steel" at="30%" /></span>;
+  if (kind === "ended" && effect === "brittle" && moment.reason === "flattened") return <span className="card-fx mom mom-crinkle"><i className="crumple-flash" /><Num text="CRUMPLE" tone="paper" at="40%" /></span>;
+  if (kind === "ended" && effect === "denied" && moment.reason === "denied") return <span className="card-fx mom mom-stamp"><i className="stamp-handle" /><b className="stamp-big">FOCUS REDUCED</b></span>;
+  if (kind === "ended" && effect) return <span className="card-fx mom mom-ended"><i className="ended-tab">{moment.effectName ?? rule(effect)?.name ?? effect}</i></span>;
   return null;
 }
 
 // ---- Putting it together -----------------------------------------------------------------------------------------
-/** The class and the layer for one fighter's card. `moments` are this fighter's recent arena events. */
-export function arenaCardDecor(arena: ArenaSeatState | undefined, moments: ArenaMoment[], inner: "left" | "right"): { className?: string; panel?: ReactNode } | null {
-  if (!arena) return null;
-  const has = (id: string) => arena.effects.find((entry) => entry.id === id);
+/** The class and the layer for one fighter's card. `moments` are the arena events in the current beat. */
+export function arenaCardDecor(arena: ArenaSeatState | undefined, moments: ArenaMoment[], inner: "left" | "right"): { className: string; panel: ReactNode } | null {
+  const effects = arena?.effects ?? [];
+  const reimburse = arena?.reimburse ?? false;
+  if (!effects.length && !reimburse && !moments.length) return null;
+  const has = (id: string) => effects.find((entry) => entry.id === id);
   const s = (id: string) => has(id)?.stacks ?? 0;
-  const latest = moments.at(-1);
-  const heavy = latest && (["tear", "jolt", "denied", "crease"].includes(latest.kind) || (["applied", "stacked"].includes(latest.kind) && ["stapled", "shock", "brittle", "denied"].includes(latest.effect ?? "")));
-  const classes = ["has-arena-fx", `fx-inner-${inner}`, has("freeze") && "fx-laminated", has("poison") && `fx-inked fx-inked-${s("poison")}`, has("wetfloor") && "fx-wet", has("brittle") && `fx-creased fx-creased-${s("brittle")}`, heavy && `fx-jolt fx-jolt-${latest!.index % 2}`].filter(Boolean).join(" ");
+  const heavy = moments.filter(({ kind, effect }) => ["tear", "jolt", "denied", "crease"].includes(kind) || (["applied", "stacked"].includes(kind) && ["stapled", "shock", "brittle", "denied"].includes(effect ?? ""))).at(-1);
+  const slip = moments.filter(({ kind, effect }) => effect === "wetfloor" && (kind === "applied" || kind === "stacked")).at(-1);
+  const classes = ["has-arena-fx", `fx-inner-${inner}`, has("freeze") && "fx-laminated", has("brittle") && `fx-creased fx-creased-${s("brittle")}`, heavy && `fx-jolt fx-jolt-${heavy.index % 2}`, slip && `fx-slip-${slip.index % 2}`].filter(Boolean).join(" ");
   return {
     className: classes,
     panel: <span className="arena-card-fx" aria-hidden="true">
@@ -262,14 +259,14 @@ export function arenaCardDecor(arena: ArenaSeatState | undefined, moments: Arena
       {has("poison") && <Ink stacks={s("poison")} />}
       {has("papercut") && <Bleed stacks={s("papercut")} />}
       {has("redtape") && <RedTape stacks={s("redtape")} />}
-      {has("stapled") && <Stapled zone={arena.lastZone} />}
+      {has("stapled") && <Stapled zone={arena?.lastZone ?? null} />}
       {has("barrier") && <Folder stacks={s("barrier")} />}
       {has("shock") && <Static />}
       {has("freeze") && <Laminate />}
       {has("denied") && <DeniedMark />}
-      {arena.reimburse && <Ledger />}
-      {moments.slice(-3).map((moment) => <Moment key={moment.index} moment={moment} />)}
-      <FileTabs effects={arena.effects} reimburse={arena.reimburse} />
+      {reimburse && <Ledger />}
+      {moments.map((moment) => <span key={moment.index} className="fx-moment" data-kind={moment.kind} data-effect={moment.effect}><Moment moment={moment} /></span>)}
+      {(effects.length > 0 || reimburse) && <FileTabs effects={effects} reimburse={reimburse} moments={moments} />}
     </span>,
   };
 }

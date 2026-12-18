@@ -10,15 +10,14 @@ import "./play-setup-steps.css";
 const CasesPanel = lazyWithRetry(() => import("./cases-page"));
 const BossPreviewPanel = lazyWithRetry(() => import("./boss-preview-panel"));
 
-/** "preview": Boss rules revision 2's pilot ladder (app/play/boss-preview-panel.tsx), a tab without an address of its own. */
-export type BossTab = "ladder" | PlaySeriesTab | "preview";
+export type BossTab = "ladder" | PlaySeriesTab;
 const TABS: { id: BossTab; label: string; hint: string }[] = [
-  { id: "ladder", label: "Your ladder", hint: "Pick a team; random Bosses" },
+  { id: "ladder", label: "Your ladder", hint: "Random Boss ladder" },
   { id: "cases", label: "Cases", hint: "Four set ladders to close" },
   { id: "preview", label: "Preview", hint: "Try the new Bosses" },
 ];
 
-/** The two tabs over their panel. `phone`: the tabs sit above the phone's match ticket (app/play/play-phone.tsx). */
+/** Boss Blitz’s tabs over their panel. `phone`: the tabs sit above the phone's match ticket (app/play/play-phone.tsx). */
 export function BossSeriesTabs({ tab, onTab, children, phone = false }: { tab: BossTab; onTab: (tab: BossTab) => void; children: ReactNode; phone?: boolean }) {
   const list = useRef<HTMLDivElement>(null);
   const move = (event: KeyboardEvent<HTMLDivElement>) => {

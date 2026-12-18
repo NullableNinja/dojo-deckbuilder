@@ -5,7 +5,10 @@
 import { eventReturn } from "../result/match-events.ts";
 import { EngineSession, type SavedSession } from "./engine-session.ts";
 import { fileFinishedMatch, type FiledMatch } from "../result/match-filing.ts";
-import { DUEL_SAVE_KEY, finishedFacts, keepFinishedAway, type FinishedAway } from "./auto-finished.ts";
+import { skipToResult } from "./auto-battle-controls.ts";
+import { keepFinishedAway, type FinishedAway } from "./auto-finished.ts";
+import { readDuelSave, updateDuelSave } from "./duel-save.ts";
+import { finishedFacts } from "./auto-finished-facts.ts";
 import definition from "../data/game-definition.json" with { type: "json" };
 import { saveStorage } from "../platform/save-store.ts";
 import { softFailure } from "../platform/soft-failure.ts";
@@ -41,7 +44,7 @@ export function finishedAwayOf(session: EngineSession, filed: FiledMatch | null)
 
 /** Play on to the end; an engine fault is a match that cannot finish, never a crash at launch or on return. */
 export function playsToEnd(session: EngineSession) {
-  try { return session.runToEnd(); } catch (error) { softFailure("auto-run-to-end", error); return false; }
+  try { return skipToResult(session); } catch (error) { softFailure("auto-run-to-end", error); return false; }
 }
 
 /** The device's save store (app/platform/save-store.ts): every record goes through the adapter and is listed in app/platform/save-manifest.ts. */
@@ -54,13 +57,14 @@ const browserStorage = (): Store | null => saveStorage;
  * it again finds no save, so a bout is never finished or filed twice.
  */
 export function finishSavedDuel(storage: Store | null = browserStorage(), file?: (session: EngineSession) => FiledMatch | null, { rulesVersion }: { rulesVersion?: string } = {}): FinishedAway | null {
+  const rawSave = readDuelSave(storage);
   let saved: SavedSession | null = null;
-  try { saved = JSON.parse(storage?.getItem(DUEL_SAVE_KEY) ?? "null"); } catch { return null; }
+  try { saved = JSON.parse(rawSave ?? "null"); } catch { return null; }
   if (!saved?.unattended) return null;
   if (rulesVersion !== undefined && saved.setup?.rulesVersion !== rulesVersion) return null;
   const finished = finishUnattended(saved, file);
   if (!finished) return null;
-  try { storage?.removeItem(DUEL_SAVE_KEY); } catch { /* storage blocked: the result was still filed, and filing is idempotent */ }
+  updateDuelSave(rawSave, null, storage);
   keepFinishedAway(finished, storage);
   return finished;
 }

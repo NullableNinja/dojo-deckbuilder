@@ -165,7 +165,7 @@ export function applyWeeklyBoss(e, state, { week, damage, at = null }) {
     ...state,
     ...creditMerit(state, totals),
     wallet: addWallet(addWallet(state.wallet, TICKET, tickets), STUB, stubs),
-    receipts: [...state.receipts, ...reached.map((milestone, index) => ({ matchId: receiptId(milestone), mode: "weekly-boss", result: "win", merit: lines[index].merit, tickets: lines[index].tickets, stubs: lines[index].stubs, at }))].slice(-100),
+    receipts: [...state.receipts, ...reached.map((milestone, index) => ({ matchId: receiptId(milestone), mode: "weekly-boss", result: "win", merit: lines[index].merit, counted: lines[index].merit, tickets: lines[index].tickets, stubs: lines[index].stubs, at }))].slice(-100),
     claimedGrants: withGrants(state, reached.map(receiptId)),
   });
   const after = unlockedRoster(settled.state);
@@ -197,7 +197,7 @@ export function grantOnce(e, state, { receiptId, mode, line, at = null }) {
     ...state,
     ...creditMerit(state, totals),
     wallet: addWallet(addWallet(state.wallet, TICKET, line.tickets), STUB, line.stubs),
-    receipts: [...state.receipts, { matchId: receiptId, mode, result: "win", merit: line.merit, tickets: line.tickets, stubs: line.stubs, at }].slice(-100),
+    receipts: [...state.receipts, { matchId: receiptId, mode, result: "win", merit: line.merit, counted: totals.counted, tickets: line.tickets, stubs: line.stubs, at }].slice(-100),
     claimedGrants: withGrants(state, [receiptId]),
   });
   const after = unlockedRoster(settled.state);

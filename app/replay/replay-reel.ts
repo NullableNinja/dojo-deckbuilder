@@ -27,21 +27,24 @@ export function buildReel(saved: SavedSession): Reel | null {
   const snapshots: HpSnapshot[] = tape.records.map((record) => ({ events: record.eventsAfter, hp: hp(record.hp) }));
   if (game.winner === null) return null;
   const events = game.events as unknown as ReelEvent[];
-  const beats = reelBeats({ events, snapshots, start, winner: game.winner, reason: String((game as unknown as { reason?: string }).reason ?? "knockout") });
+  const beats = reelBeats({ events, snapshots, start, winner: game.winner, reason: String((game as unknown as { reason?: string }).reason ?? "knockout"), includeBlocked: true });
   const ids = game.players.map((seat) => seat.character.catalogId ?? "") as [string, string];
   const fighters = game.players.map((seat) => ({ card: seat.character as unknown as ReelFighter["card"], name: seat.character.name.split(",")[0], maxHp: seat.maxHp })) as Reel["fighters"];
   const cardName = (catalogId: unknown) => typeof catalogId === "string" ? sessionCardName(game, catalogId) : "a card";
   const names = { fighter: (seat: unknown) => typeof seat === "number" ? game.players[seat]?.character.name ?? "A fighter" : "A fighter", card: cardName, hp: (seat: unknown) => typeof seat === "number" ? game.players[seat]?.hp ?? 0 : 0 };
   // Calls on the big moments only: heavy hits, reversals and promotions, spaced out; and the finish.
   const calls: Record<number, CommentaryLine[]> = {};
+  let exchange = -1;
   let lastCall = -CALL_GAP;
   beats.forEach((beat, index) => {
+    if (beat.kind !== "attack" && beat.kind !== "promotion") return;
+    exchange += 1;
     const big = beat.kind === "promotion" || (beat.kind === "attack" && (beat.damage >= 5 || beat.reversal));
-    if (beat.kind === "finish" || !big || index - lastCall < CALL_GAP) return;
+    if (!big || exchange - lastCall < CALL_GAP) return;
     const lines = commentaryFor(events.slice(beat.at, beat.at + 1) as EngineEvent[], beat.at, names).slice(0, 2);
-    if (lines.length) { calls[index] = lines; lastCall = index; }
+    if (lines.length) { calls[index] = lines; lastCall = exchange; }
   });
-  const lastAt = [...beats].reverse().find((beat) => beat.kind !== "finish" && beat.kind !== "break") as { at: number } | undefined;
+  const lastAt = [...beats].reverse().find((beat) => beat.kind === "attack" || beat.kind === "promotion");
   const ending = commentaryFor(events.slice((lastAt?.at ?? -1) + 1) as EngineEvent[], (lastAt?.at ?? -1) + 1, names).slice(0, 2);
   if (ending.length) calls[beats.length - 1] = ending;
   const words = faceOff(ids[0], ids[1], saved.setup.seed);

@@ -11,22 +11,35 @@ import heroCards from "../../content/hero-cards.json";
 import { HeroCard } from "../ui/hero-card";
 import { lastLadderFighter, rememberLadderFighter, useFirstVisit } from "../ui/first-visit";
 
+const ROSTER_FILTERS = ["All", "On loan", "Untried", "Passed"] as const;
+
 /** Choosing who climbs. A tap only selects (outside UX review, point 3: a stray tap used to start a run); the pinned
  * "Clock in as ..." button starts it. */
 export function FighterPick({ best, onStart, compact }: RunStartProps) {
   const owned = useMemo(() => new Set(ownedFighters()), []);
   const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState<(typeof ROSTER_FILTERS)[number]>("All");
   const [chosenId, setChosenId] = useState<string | null>(lastLadderFighter), clockIn = (fighterId: string) => { rememberLadderFighter(fighterId); onStart(fighterId); };
   const query = search.trim().toLowerCase();
-  const roster = FIGHTERS.filter((card) => card.name.toLowerCase().includes(query));
+  const roster = FIGHTERS.filter((card) => {
+    const record = best.byFighter[card.catalogId];
+    return card.name.toLowerCase().includes(query) && (filter === "All" || (filter === "On loan" && !owned.has(card.catalogId))
+      || (filter === "Untried" && !record?.runs) || (filter === "Passed" && Boolean(record?.passed)));
+  });
   const chosen = FIGHTERS.find((card) => card.catalogId === chosenId) ?? null;
+  const chosenRecord = chosen ? best.byFighter[chosen.catalogId] : null;
+  const hp = chosen?.stats?.["Starting HP"] ?? chosen?.stats?.HP;
   return <section className="field-pick" aria-labelledby="field-pick-title">
-    <LadderHeroCard fighterId={chosenId ?? FIGHTERS[0]?.catalogId} onClockIn={clockIn} />
+    {!chosen && <LadderHeroCard fighterId={FIGHTERS[0]?.catalogId} onClockIn={clockIn} />}
     <h2 id="field-pick-title">Choose your field agent</h2>
     <TodaysNotice />
     <p className="field-pick-hint" id="field-pick-hint">Any fighter can climb. Fighters you haven't collected are on loan for the run. {compact ? "Swipe the row or search to find one." : "Choose a fighter, then clock in."}</p>
-    <label className="field-pick-search">Find a fighter <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
-    {!roster.length && <p role="status">No fighters match that search.</p>}
+    <div className="field-pick-search"><label htmlFor="field-pick-search">Find a fighter</label>
+      <input id="field-pick-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+      {search && <button type="button" className="button ghost" onClick={() => setSearch("")}>Clear search</button>}
+    </div>
+    <div className="field-roster-filter" role="group" aria-label="Filter fighters">{ROSTER_FILTERS.map((choice) => <button type="button" key={choice} className="button ghost" aria-pressed={filter === choice} onClick={() => setFilter(choice)}>{choice}</button>)}</div>
+    <p className="field-roster-count" role="status">{roster.length} fighter{roster.length === 1 ? "" : "s"} found{roster.length === 0 && " · clear the search or try another filter"}</p>
     {/* The shared roster strip: one sideways row on a phone, a grid on wide screens (docs/cleanup/plan.md §2.1 #1). */}
     <RosterStrip label={`Fighters you can send up the Ladder: ${roster.length}`} items={roster} itemKey={(card) => card.catalogId} wrapWide className="field-pick-roster" renderItem={(card) => {
       const record = best.byFighter[card.catalogId];
@@ -42,6 +55,7 @@ export function FighterPick({ best, onStart, compact }: RunStartProps) {
     <ReferencesNote best={best} compact={compact} />
     {/* Pinned only once a fighter is chosen: before that the greyed bar would float over the references note (ladder-8). */}
     <div className={`field-clock-in${chosen ? " pf-pinned-cta" : ""}`}>
+      {chosen && <p className="field-chosen-note">{[owned.has(chosen.catalogId) ? "Owned" : "On loan", hp && `${hp} HP`, `${chosen.stats?.ATK ?? "—"} ATK`, `${chosen.stats?.DEF ?? "—"} DEF`, chosenRecord?.bestFloor ? `Best floor ${chosenRecord.bestFloor}` : "No runs yet"].filter(Boolean).join(" · ")}</p>}
       <button type="button" className="button primary" disabled={!chosen} onClick={() => chosen && clockIn(chosen.catalogId)}>{chosen ? <>Clock in as {shortName(chosen.catalogId)} <span aria-hidden="true">→</span></> : "Pick a fighter to clock in"}</button>
     </div>
   </section>;

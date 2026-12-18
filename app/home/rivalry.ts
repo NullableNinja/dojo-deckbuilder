@@ -17,10 +17,10 @@ import { seedFromText } from "../ladder/run-seeds.ts";
 import { agentNameFor, formatHandle } from "../platform/agent-name.ts";
 import { weekOf, weekStartDay } from "./bulletin.ts";
 
-export const SEASON_WEEKS = 2;
+const SEASON_WEEKS = 2;
 export const SEASON_DAYS = SEASON_WEEKS * 7;
 /** The scoring rule a contribution is counted by: one point a K.O., capped per day (content/scoring.json). */
-export const KO_RULE_ID = "knockout-filed";
+const KO_RULE_ID = "knockout-filed";
 type ScoringRule = { id: string; on: string; add: { perEvent?: number }; cap?: { perDay?: number }; autoWeight?: number };
 const KO_RULE = (scoringJson.rules as ScoringRule[]).find((rule) => rule.id === KO_RULE_ID)!;
 export const DAILY_CAP = KO_RULE.cap?.perDay ?? 5;
@@ -35,15 +35,15 @@ const STAFF_COUNT = 3;
 const FILED_KEEP = 60;
 
 /** The departments a season may pair. Presentation copy: no rule reads these names. */
-export const DEPARTMENTS = ["Accounts Payable", "Legal", "Facilities", "Human Resources", "Shipping & Receiving", "Internal Audit"] as const;
+const DEPARTMENTS = ["Accounts Payable", "Legal", "Facilities", "Human Resources", "Shipping & Receiving", "Internal Audit"] as const;
 
-export const seasonOfWeek = (week: number) => Math.floor(week / SEASON_WEEKS);
+const seasonOfWeek = (week: number) => Math.floor(week / SEASON_WEEKS);
 export const seasonOfDay = (day: number) => seasonOfWeek(weekOf(day));
 export const seasonStartDay = (season: number) => weekStartDay(season * SEASON_WEEKS);
 /** Which day of its season `day` is: 0 to SEASON_DAYS - 1. */
 export const seasonDayIndex = (season: number, day: number) => Math.min(SEASON_DAYS - 1, Math.max(0, day - seasonStartDay(season)));
 
-export type RivalSeason = { season: number; sides: [string, string]; pace: number[]; staff: string[]; filers: number[] };
+type RivalSeason = { season: number; sides: [string, string]; pace: number[]; staff: string[]; filers: number[] };
 
 /**
  * The season as the seed decides it: its two departments, the rival's K.O.s for each of its fourteen days (one to the
@@ -73,7 +73,7 @@ export function rivalPosts(rival: RivalSeason, dayIndex: number, count = 3) {
 
 // ---------- Your record ----------
 
-export type RivalryStamp = { season: number; side: string };
+export type RivalryStamp = { season: number; side: string; score?: number; rivalScore?: number };
 export type RivalryEntry = { season: number; side: string | null; kos: Record<string, number>; filed: string[]; stamps: RivalryStamp[] };
 
 export const freshRivalry = (season: number, stamps: RivalryStamp[] = []): RivalryEntry => ({ season, side: null, kos: {}, filed: [], stamps });
@@ -116,7 +116,7 @@ export function rivalryFor(stored: RivalryEntry | null, season: number): Rivalry
   if (stored?.season === season) return stored;
   if (!stored) return freshRivalry(season);
   const stamps = wonSeason(stored) && !stored.stamps.some((stamp) => stamp.season === stored.season)
-    ? [...stored.stamps, { season: stored.season, side: stored.side! }] : stored.stamps;
+    ? [...stored.stamps, { season: stored.season, side: stored.side!, score: yourTotal(stored), rivalScore: rivalTotal(rivalSeason(stored.season), SEASON_DAYS - 1) }] : stored.stamps;
   return freshRivalry(season, stamps);
 }
 

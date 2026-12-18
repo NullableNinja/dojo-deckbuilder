@@ -170,3 +170,86 @@ test("the result and setup carry the Boss rules revision (no new reward path)", 
   assert.equal(game.result().boss.revision, 2);
   assert.ok(result.events.length > 0);
 });
+
+test("the roster covers every Boss Profile on file, its stageFit agrees with the printed Stage Fit, and each fitted stage has an encounter", async () => {
+  const { BOSS_ROSTER } = await import("../../engine/bosses/boss-v2-content.mjs");
+  const { stageFits } = await import("../../engine/bosses/boss-seat.mjs");
+  const ladder = data.definition.modes.find((mode) => mode.id === "dojo-drama").boss.stages;
+  const profiles = data.cards.filter((card) => card.subtype === "Boss Profile");
+  assert.deepEqual(BOSS_ROSTER.map((entry) => entry.profile).sort(), profiles.map((card) => card.catalogId).sort());
+  for (const entry of BOSS_ROSTER) {
+    const printed = ladder.filter((stage) => stageFits(data.byId.get(entry.profile), stage)).map((stage) => stage.id);
+    assert.deepEqual(entry.stageFit, printed, entry.profile);
+    assert.deepEqual(Object.keys(entry.encounters).sort(), [...entry.stageFit].sort(), `${entry.profile} has an encounter on every stage it fits`);
+  }
+});
+
+test("every roster encounter plays its announced plan, in order (two seeds each)", () => {
+  for (const encounter of BOSS_ENCOUNTERS) for (const seed of [1, 2]) {
+    const game = createSecondPrintingModeGame(data, { seed, mode: "dojo-drama", bossRevision: 2, stagePlan: [encounter.stage], bossProfiles: [encounter.profile] });
+    const { events } = game.run({ policy: baselinePolicy, maxSteps: 60000 });
+    let plan = null; let at = 0;
+    for (const event of events) {
+      if (event.type === "boss-plan") { plan = event; at = 0; continue; }
+      if (event.type !== "boss-step") continue;
+      const announced = plan.steps[at]; at += 1;
+      assert.deepEqual([event.verb, event.card], [announced.verb, announced.cardId ?? null], `${encounter.id} seed ${seed}`);
+    }
+    assert.ok(events.some((event) => event.type === "boss-step"), `${encounter.id} took a Boss turn`);
+  }
+});
+
+test("an encounter's hp replaces the Stage card's for revision 2 (co-op scales it), and is validated", () => {
+  const encounter = BOSS_ENCOUNTERS.find((entry) => entry.hp);
+  if (!encounter) return; // nothing names its own HP
+  const solo = createSecondPrintingModeGame(data, { seed: 3, mode: "dojo-drama", bossRevision: 2, stagePlan: [encounter.stage], bossProfiles: [encounter.profile] });
+  assert.deepEqual([solo.boss.hp, solo.boss.maxHp], [encounter.hp, encounter.hp]);
+  assert.match(validateEncounterV2({ ...encounter, hp: 5 }, { statusRules: solo.statusRules }).join(" "), /hp must be 10 to 200/);
+});
+
+test("armorPart with a zone protects the core only against strikes declared there", () => {
+  const part = VERBS.armorPart.start({ verb: "armorPart", id: "lock", hp: 8, reduction: 3, zone: "Mid" });
+  assert.deepEqual(VERBS.armorPart.strike(part, 5, false, "Mid"), { core: 2, part: 0, absorbed: 3, broke: false });
+  assert.deepEqual(VERBS.armorPart.strike(part, 5, false, "High"), { core: 5, part: 0, broke: false }, "another zone goes around it");
+  assert.equal(VERBS.armorPart.strike(part, 9, true, "High").part, 8, "aimed at, it takes the strike whatever the zone");
+  assert.deepEqual(VERBS.armorPart.validate({ verb: "armorPart", id: "x", hp: 4, reduction: 1, zone: "Side" }), ["zone must be High, Mid or Low"]);
+});
+
+test("a zones deadline is postponed once by hits that cost the Boss HP in two different zones", () => {
+  const clock = VERBS.deadline.start({ verb: "deadline", id: "queue", turns: 2, postpone: { zones: 2, times: 1 }, due: { nextStrikePower: 2 } });
+  assert.equal(VERBS.deadline.damaged(clock, 9), false, "damage alone never postpones a zones clock");
+  assert.equal(VERBS.deadline.hitInZone(clock, "High"), false);
+  assert.equal(VERBS.deadline.hitInZone(clock, "High"), false, "the same zone again counts once");
+  assert.equal(VERBS.deadline.hitInZone(clock, "Low"), true);
+  assert.equal(clock.left, 3);
+  assert.equal(VERBS.deadline.hitInZone(clock, "Mid") || VERBS.deadline.hitInZone(clock, "High"), false, "only once");
+  assert.match(VERBS.deadline.validate({ verb: "deadline", id: "q", turns: 2, postpone: { zones: 2, damage: 3, times: 1 }, due: { nextStrikePower: 1 } }).join(), /postpone must be/);
+});
+
+test("a Profile written for revision 2 is never dealt by the original Boss Blitz, and V2 random ladders skip it while it is out of rotation", () => {
+  const later = data.cards.filter((card) => card.subtype === "Boss Profile" && card.bossRevision === 2).map((card) => card.catalogId);
+  assert.equal(later.length, 4);
+  for (let seed = 1; seed <= 25; seed += 1) {
+    const legacy = createSecondPrintingModeGame(data, { seed, mode: "dojo-drama" });
+    const v2 = createSecondPrintingModeGame(data, { seed, mode: "dojo-drama", bossRevision: 2 });
+    for (const game of [legacy, v2]) assert.ok(!game.bossProfiles.some((card) => later.includes(card.catalogId)), `seed ${seed}`);
+  }
+  assert.throws(() => createSecondPrintingModeGame(data, { seed: 1, mode: "dojo-drama", bossProfiles: [later[0], PILOT[1], PILOT[2]] }), /written for Boss rules revision 2/, "the original rules refuse it by name too");
+  const named = createSecondPrintingModeGame(data, { seed: 1, mode: "dojo-drama", bossRevision: 2, stagePlan: ["rival"], bossProfiles: [later[0]] });
+  assert.equal(named.boss.character.catalogId, later[0], "a named V2 ladder plays it");
+});
+
+test("every stage's log entry and boss-stage event carry the encounter's tuned HP (solo and co-op)", () => {
+  for (const players of [1, 2]) {
+    const game = createSecondPrintingModeGame(data, { seed: 9, mode: "dojo-drama", players, bossRevision: 2, bossProfiles: PILOT });
+    for (let index = 1; index < game.stages.length; index += 1) { game.boss.hp = 0; game.defeatBoss(); game.loadStage(index); }
+    const expected = game.stages.map((stage, index) => {
+      const encounter = BOSS_ENCOUNTERS.find((entry) => entry.profile === PILOT[index] && entry.stage === stage.id);
+      const rules = game.stageRuleList[index];
+      return players === 1 ? encounter.hp : encounter.coopHp ?? Math.round((encounter.hp * rules.coopHp) / rules.hp);
+    });
+    assert.deepEqual(game.stageLog.map((entry) => entry.hp), expected, `${players} player(s): the log`);
+    assert.deepEqual(game.events.filter((event) => event.type === "boss-stage").map((event) => event.hp), expected, `${players} player(s): the events`);
+    assert.equal(game.boss.maxHp, expected.at(-1));
+  }
+});

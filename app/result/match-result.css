@@ -232,3 +232,7 @@
   .mr-sheet-extra { display: grid; gap: 8px; }
   .mr-sheet-extra h3 { margin: 0; font: 700 13px/1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; color: var(--pf-ink); }
 }
+
+@layer components {
+  .mr-headline .mr-headline-takeaway { width: 100%; max-width: 620px; margin-top: 8px; text-align: start; }
+}

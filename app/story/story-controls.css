@@ -14,3 +14,9 @@
 .saga-dice-limit {
   padding-inline: 4px;
 }
+.saga-dice .saga-keep-to { grid-template-columns: minmax(0, 1fr); gap: 2px; text-align: start; }
+.saga-dice .saga-keep-to b { overflow-wrap: anywhere; white-space: normal; text-transform: none; }
+.saga-dice .saga-keep-to small { color: var(--pf-ink-soft); font-size: 11px; }
+.saga-die-guide { color: var(--saga-on-ink); font-size: 13px; }
+.saga-die-guide summary { min-height: 44px; padding-block: 12px; cursor: pointer; }
+.saga-die-guide ul { margin-block: 0 8px; }

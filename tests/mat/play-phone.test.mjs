@@ -9,8 +9,8 @@ const phone = read("app/play/play-phone.tsx");
 const css = read("app/play/play-phone.css");
 const setup = read("app/play/play-setup.tsx");
 
-test("phones get the one-screen ticket; wider screens keep the three-step desk", () => {
-  assert.match(setup, /useMediaQuery\("\(max-width: 760px\)"\)/);
+test("phones get the one-screen ticket; short touch landscape gets the same ticket and wide desktops keep the desk", () => {
+  assert.match(setup, /useMediaQuery\("\(max-width: 760px\), \(max-height: 520px\) and \(pointer: coarse\)"\)/);
   assert.match(setup, /if \(phone\) \{\n    const ticket = <PlayPhone /);
   assert.match(setup, /return <><FirstMatchOffer \/>\{bossMode \? <BossSeriesTabs tab=\{bossTab\} onTab=\{setBossTab\} phone>\{ticket\}<\/BossSeriesTabs> : ticket\}<\/>;/, "Boss Blitz's tabs head the phone ticket");
   assert.match(setup, /<SetupStep id="play-step-mode"/, "the desk is still there for tablets and desktops");
@@ -43,8 +43,9 @@ test("the fighter is the Character card (decision 283), and no printing is chose
   assert.match(setup, /const readySummary = `\$\{modeName\} · \$\{fighterSummary\}`;/, "the desk's ready bar no longer names the printing");
 });
 
-test("Fight's accessible name starts with its visible word, and a waiting team says what is missing", () => {
-  assert.match(phone, />Fight <span aria-hidden="true">→<\/span><span className="sr-only">/);
+test("the ticket has a format-specific match action and opens the picker for an incomplete team", () => {
+  assert.match(phone, /onClick=\{onLaunch\}>\{startLabel\} <span aria-hidden="true">/);
+  assert.match(phone, /is-waiting" aria-haspopup="dialog" onClick=\{\(\) => setSheet\("fighter"\)\}/);
   assert.match(phone, /Pick \$\{missing\} more fighter/);
 });
 

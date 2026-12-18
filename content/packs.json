@@ -347,6 +347,7 @@
       "carryDays": 3,
       "sources": {
         "ladder-auto": { "label": "Ladder auto-battle" },
+        "quarterly-review": { "label": "Quarterly Review coaching" },
         "auto-continue": { "label": "Auto-continue" },
         "offline": { "label": "Sparring reports", "dayShare": 0.334 },
         "unwatched": { "label": "Auto turns you skipped" }
@@ -364,6 +365,7 @@
         "watched": 0.6,
         "unwatched": 0.1,
         "ladder-auto": 0.1,
+        "quarterly-review": 0.1,
         "auto-continue": 0.1,
         "offline": 0.1,
         "paid-time-off": 0.1

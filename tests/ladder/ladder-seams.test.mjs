@@ -35,7 +35,7 @@ test("run starts: one registry, one entry per line, and the page shows them thro
   const ids = entries.map((line) => line.match(/id: "([^"]+)"/)[1]);
   assert.equal(ids[0], "fighter");
   assert.equal(new Set(ids).size, ids.length);
-  for (const line of entries) assert.match(line, /^\s+\{ id: "[a-z-]+", Panel: [A-Z]\w+ \},$/, "each run start is one line");
+  for (const line of entries) assert.match(line, /^\s+\{ id: "[a-z-]+", variant: "[a-z-]+", title: "[^"]+", requirement: "[^"]+", Panel: [A-Z]\w+ \},$/, "each run start and its chooser copy are on one line");
   assert.match(read("app/ladder/ladder-run-start.tsx"), /RUN_STARTS\.map\(/);
   assert.match(read("app/ladder/ladder-page.tsx"), /<RunStartPanel /);
 });
@@ -48,4 +48,17 @@ test("the Ladder page is split by role, and the reel has its own slot in the run
   assert.match(view, /from "\.\/ladder-floor-map"/);
   assert.match(view, /from "\.\/ladder-reel-slot"/);
   assert.doesNotMatch(view, /BoutReelDialog/, "reels are drawn by the reel slot only");
+});
+
+test("the climb loads other tab panels and reports separately from its first controls", () => {
+  const starts = read("app/ladder/run-starts.ts");
+  for (const panel of ["run-start-grade", "hiring/temp-contract-panel"]) {
+    assert.match(starts, new RegExp(`lazyWithRetry\\(\\(\\) => import\\("\\./${panel}"\\)`));
+  }
+  const page = read("app/ladder/ladder-page.tsx");
+  assert.match(page, /from "\.\/hiring\/temp-contract-save"/);
+  assert.doesNotMatch(page, /from "\.\/hiring\/temp-contract-store"/);
+  const view = read("app/ladder/ladder-run-view.tsx");
+  assert.match(view, /loadReports = \(\) => import\("\.\/ladder-reports"\)/);
+  assert.match(view, /import type \{ Report \} from "\.\/ladder-reports"/);
 });

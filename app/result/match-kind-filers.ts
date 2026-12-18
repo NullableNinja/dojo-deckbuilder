@@ -6,15 +6,15 @@
 // its next visit (app/result/finished-bouts.ts), so it needs nothing here.
 import { fileCaseResult } from "../play/case-files.ts";
 import { readFieldTest, recordBout, writeFieldTest } from "../ladder/ladder-run.ts";
-import { parseContractEvent } from "../today/job-board.ts";
-import { settleContract, unsettled, type BoutRecord, type Settled } from "../today/job-settle.ts";
+import { parseContractEvent } from "../today/job-bout.ts";
+import { recordContractLoss, settleContract, unsettled, type BoutRecord, type Settled } from "../today/job-settle.ts";
 import { careerStore, type MatchReceipt, type Payroll } from "../career/career.ts";
 type TurnControl = NonNullable<MatchReceipt["control"]>;
 import packsJson from "../../content/packs.json" with { type: "json" };
 
 /** What a kind's filer reads of a finished match. */
 export type FinishedEvent = {
-  id: string; won: boolean; hpAfter: number; opponentId: string;
+  id: string; resultId?: string; won: boolean; hpAfter: number; opponentId: string;
   /** The opponent's HP when the match ended (a Spare Uniform retry starts them there); absent from older filings. */
   opponentHpAfter?: number; fighterId: string; stagesCleared: number;
   /** The player fought it themselves (app/result/merit-split.ts foughtYourself); absent, they did (a verdict filing late). */
@@ -48,11 +48,15 @@ const fileCaseBout = ({ id, won, stagesCleared }: FinishedEvent): CaseFiling => 
 
 /**
  * A Job Board contract: on a win, the completion, the fee (once per contract per day, at the bout's own Auto share and
- * Clearance weights), its bonus clause, judged over the bout's log, and any punch card it fills.
+ * Clearance weights), its bonus clause, judged over the bout's log, and any punch card it fills. A loss unlocks retry support.
  */
-function fileContractBout({ id, won, fighterId, control, record, foughtYourself = true }: FinishedEvent): ContractFiling {
+function fileContractBout({ id, resultId, won, fighterId, control, record, foughtYourself = true }: FinishedEvent): ContractFiling {
   const parsed = parseContractEvent(id);
-  return parsed && won ? settleContract(parsed.day, parsed.contract, [fighterId], { control, record, byHand: foughtYourself }) : unsettled();
+  if (!parsed) return unsettled();
+  if (won) return settleContract(parsed.day, parsed.contract, [fighterId], { control, record, byHand: foughtYourself });
+  // An old in-progress bout uses the same key as the loss recovered from its legacy log entry.
+  const losses = recordContractLoss(parsed.day, parsed.contract, id.endsWith("/bout") ? resultId ?? id : id);
+  return { ...unsettled(), losses };
 }
 
 type OrientationRule = { receiptId: string; welcomeMerit: number };

@@ -5,6 +5,7 @@
 // a full Market, a Kata, a recipe, wandering off, pausing, skipping) all end too.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { parseRoute, serializeRoute } from "../../app/shell/routing.ts";
 import { readFileSync } from "node:fs";
 import { FORGE_KINDS, FORGE_MENU, cleanDesign } from "../../app/forge/card-forge.ts";
 import { ALL_AUTO, effectChoices, finishPlan, newDesign, recipeDesign, RECIPES, stepBeside, withChange } from "../../app/forge/forge-flow.ts";
@@ -353,4 +354,17 @@ test("Settings → Guided tours lists one first match and the Forge's how-to in 
   }
   assert.ok(toursUnder(withSwitch(true)).some((tour) => tour.extra.match?.edition === "second-printing"), "the switch deals the Second Printing Orientation tour");
   assert.equal(toursUnder(withSwitch(true)).find((tour) => tour.id === "forge-first-card"), TOUR, "the Forge's how-to has no printing of its own");
+});
+
+
+test("Quick Start links directly to Guided Tours and Forge's replay stays behind its mode access", () => {
+  const guidedTours = { page: "settings", tab: "play", setting: "guided-tours" };
+  assert.equal(serializeRoute(guidedTours), "#settings/play/guided-tours");
+  assert.deepEqual(parseRoute("#settings/play/guided-tours"), guidedTours);
+  assert.match(source("app/learn/reference-pages.tsx"), /setting: "guided-tours"[^\n]*Guided tours in Settings/);
+  assert.match(source("app/shell/settings-page.tsx"), /label="Guided tours"[^\n]*addressed=\{routeSetting === "guided-tours"\}/);
+  const settings = source("app/learn/tour/guided-tours.tsx");
+  assert.match(settings, /Requires Clearance Level \$\{access.level\}/);
+  assert.match(settings, /locked && modeId === "forge"[^\n]*serializeRoute\(\{ page: "forge" \}\)/);
+  assert.match(settings, /!locked && start && <button[^\n]*onClick=\{start\}/);
 });

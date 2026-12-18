@@ -16,6 +16,7 @@ import { withEdition } from "../../app/play/editions.ts";
 import { recordTape } from "../../engine/bout/tape.mjs";
 import { autoController, computerController } from "../../engine/seat-control.mjs";
 import { AUTO_STYLES } from "../../app/mat/auto-styles.ts";
+import { handToAuto } from "../../app/mat/auto-battle-controls.ts";
 
 EngineSession.cardPoolSource = () => null;
 EngineSession.careerSource = () => false;
@@ -70,6 +71,20 @@ test("take over and hand back: one contract, the seat goes back to the judgement
   back.session.runToEnd();
   assert.equal(back.session.game.winner, session.game.winner, "handed straight back, it ends as watching did");
   assert.deepEqual(back.session.decisions, session.decisions);
+});
+
+test("the mat's Auto button and Hand back are one call: handToAuto, with a style or without one", () => {
+  const watched = new EngineSession({ mode: "quick-duel", seed: 8, fighters: ["DDB-CHR-CORE-001", "DDB-CHR-CORE-006"], humanSeats: [0], controllers: [computerController({ level: "student" }), null], rulesVersion: "host-test", table: TABLE, difficulty: "student", career: false });
+  const tape = recordTape(watched);
+  watched.runToEnd();
+  const saved = takeOverAt(watched, { tape, eventIndex: Math.floor(watched.game.events.length / 2) });
+  const byHand = EngineSession.restore(saved);
+  assert.ok(handToAuto(byHand, 0), "with no style the seat goes back to the judgement it was watched with");
+  assert.deepEqual(byHand.controllerOf(0), handBackSaved(saved).controller);
+  const mat = new EngineSession({ mode: "quick-duel", seed: 8, fighters: ["DDB-CHR-CORE-001", "DDB-CHR-CORE-006"], humanSeats: [0], rulesVersion: "host-test", table: TABLE, difficulty: "student", career: false });
+  assert.equal(handToAuto(mat, 0), false, "a seat a person has always played has nothing to go back to");
+  assert.ok(handToAuto(mat, 0, AUTO_STYLES.default), "with a style, Auto plays the seat");
+  assert.equal(mat.controllerOf(0).kind, "auto");
 });
 
 test("fileAutoBout's receipt equals the Ladder's one-tap receipt", () => {

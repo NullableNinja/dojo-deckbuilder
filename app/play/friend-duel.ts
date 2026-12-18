@@ -60,14 +60,50 @@ export function standingAnswer(pending: EnginePending, absentSeat: number, order
   return best(pending);
 }
 
-export const encodeInvite = (invite: Invite) => encodeBlob(INVITE_PREFIX, invite);
-/** A friend's invite. Their name and house memo arrive from a link anyone can edit, so both are cleaned like typed ones. */
-export async function decodeInvite(code: string): Promise<Invite | null> {
-  const invite = await decodeBlob<Invite>(INVITE_PREFIX, code);
-  if (!invite) return null;
-  const { memo, ...rest } = invite;
+// ---- What a link may hold ----------------------------------------------------------------------------------------
+// Invites and postcards arrive from links anyone can edit: every field is checked before the page uses it, and one
+// that does not fit makes the whole link unreadable (null), which the page answers with "this postcard can't be opened".
+
+/** A duel id as newDuelId makes it: a short base36 word. */
+const DUEL_ID = /^[0-9a-z]{1,16}$/;
+/** A fighter's catalog ID or a rules revision: short plain text. */
+const PLAIN = /^[\w.:-]{1,64}$/;
+const LEGACY_RULES_LABEL = "v2.3 — Official Rules";
+const ORDERS: ReadonlySet<unknown> = new Set<Orders>(["auto", "ask"]);
+const FRIEND_KINDS: ReadonlySet<unknown> = new Set<FriendMeta["kind"]>(["hotseat", "postcard"]);
+const EDITIONS: ReadonlySet<unknown> = new Set<Edition>([LEGACY_EDITION, "second-printing"]);
+const isDuelId = (value: unknown): value is string => typeof value === "string" && DUEL_ID.test(value);
+const isPlain = (value: unknown): value is string => typeof value === "string" && PLAIN.test(value);
+const isOrders = (value: unknown): value is [Orders, Orders] => Array.isArray(value) && value.length === 2 && value.every((entry) => ORDERS.has(entry));
+
+/** An invite whose every field fits, its host's name cleaned like a typed one; null otherwise. */
+export function validInvite(value: unknown): Invite | null {
+  const invite = (value && typeof value === "object" ? value : {}) as Partial<Record<keyof Invite, unknown>>;
+  const validRevision = isPlain(invite.rulesVersion) || invite.rulesVersion === LEGACY_RULES_LABEL;
+  const fits = isDuelId(invite.id) && Number.isSafeInteger(invite.seed) && isPlain(invite.host) && ORDERS.has(invite.hostOrders) && validRevision
+    && (invite.edition === undefined || EDITIONS.has(invite.edition)) && (invite.escalate === undefined || invite.escalate === true);
+  if (!fits) return null;
+  // The house memo arrives from the same link: cleaned like a typed one, dropped when it does not clean.
+  const { memo, ...rest } = invite as Invite;
   const clean = memo === undefined ? null : cleanMemo(memo);
   return { ...rest, hostName: cleanName(invite.hostName, "A field agent"), ...(clean ? { memo: clean } : {}) };
+}
+
+/** A postcard's meta, seat and match agree with what a postcard can be: null when any of them does not fit. */
+function validPostcard(saved: SavedSession, extra: { m?: unknown; t?: unknown } | null): Postcard | null {
+  const meta = (extra?.m && typeof extra.m === "object" ? extra.m : {}) as Partial<Record<keyof FriendMeta, unknown>>;
+  const event = (saved.setup.event ?? {}) as { kind?: unknown; id?: unknown };
+  const fits = (extra?.t === 0 || extra?.t === 1) && FRIEND_KINDS.has(meta.kind) && isDuelId(meta.id) && isOrders(meta.orders)
+    && event.kind === meta.kind && (event.id === undefined || event.id === meta.id);
+  if (!fits) return null;
+  const names = Array.isArray(meta.names) ? meta.names : [];
+  return { saved, to: extra!.t as number, meta: { kind: meta.kind as FriendMeta["kind"], id: meta.id as string, orders: meta.orders as [Orders, Orders], names: [cleanName(names[0], "Player 1"), cleanName(names[1], "Player 2")] } };
+}
+
+export const encodeInvite = (invite: Invite) => encodeBlob(INVITE_PREFIX, invite);
+/** A friend's invite, or null when the link cannot be opened (cut short, too long, or a field that does not fit). */
+export async function decodeInvite(code: string): Promise<Invite | null> {
+  return validInvite(await decodeBlob<unknown>(INVITE_PREFIX, code));
 }
 /**
  * Whether an invite would deal a retired First Printing match (app/play/retired-match.ts): its printing travels with it, and
@@ -83,10 +119,7 @@ export async function decodePostcard(code: string): Promise<Postcard | null> {
 }
 /** A postcard, "retired" for a First Printing match (app/play/retired-match.ts), or null when it cannot be opened. */
 export async function decodePostcardOutcome(code: string): Promise<Postcard | "retired" | null> {
-  const decoded = await decodeMatchOutcome<{ m: FriendMeta; t: number }>(POSTCARD_PREFIX, code);
+  const decoded = await decodeMatchOutcome<{ m?: unknown; t?: unknown }>(POSTCARD_PREFIX, code);
   if (decoded === "retired") return decoded;
-  if (!decoded?.extra?.m) return null;
-  const names = Array.isArray(decoded.extra.m.names) ? decoded.extra.m.names : [];
-  const meta: FriendMeta = { ...decoded.extra.m, names: [cleanName(names[0], "Player 1"), cleanName(names[1], "Player 2")] };
-  return { saved: decoded.saved, meta, to: decoded.extra.t };
+  return decoded ? validPostcard(decoded.saved, decoded.extra) : null;
 }

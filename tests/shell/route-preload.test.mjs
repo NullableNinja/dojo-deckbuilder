@@ -30,15 +30,19 @@ test("every page's own address has a preload, except Home (the shell) and intern
 test("a route preloads its chunk's static closure, minus what the shell already loads", () => {
   const chunk = (fileName, extra) => ({ type: "chunk", fileName, imports: [], dynamicImports: [], moduleIds: [], viteMetadata: { importedCss: new Set() }, ...extra });
   const bundle = {
-    main: chunk("assets/main.js", { isEntry: true, name: "main", imports: ["assets/react.js"] }),
+    main: chunk("assets/main.js", { isEntry: true, name: "main", imports: ["assets/react.js"], dynamicImports: ["assets/unrelated.js"] }),
     react: chunk("assets/react.js"),
-    cards: chunk("assets/card-pages.js", { facadeModuleId: "/repo/app/cards/card-pages.tsx", imports: ["assets/react.js", "assets/cards-db.js"], viteMetadata: { importedCss: new Set(["assets/card-pages.css"]) } }),
+    cards: chunk("assets/card-pages.js", { facadeModuleId: "/repo/app/cards/card-pages.tsx", imports: ["assets/react.js", "assets/cards-db.js"], dynamicImports: ["assets/card-inspector.js"], viteMetadata: { importedCss: new Set(["assets/card-pages.css"]) } }),
     db: chunk("assets/cards-db.js"),
+    inspect: chunk("assets/card-inspector.js"),
+    unrelated: chunk("assets/unrelated.js"),
   };
   const map = routePreloads(bundle, "/repo");
   assert.deepEqual(map.cards, ["assets/card-pages.css", "assets/card-pages.js", "assets/cards-db.js"]);
   assert.deepEqual(map.collection, map.cards);
   assert.equal(map.forge, undefined);
+  const offline = routePreloads(bundle, "/repo", "main", { includeDeferred: true });
+  assert.deepEqual(offline.cards, ["assets/card-inspector.js", ...map.cards]);
   const compact = compactMap(map);
   assert.deepEqual(compact.r.cards.map((index) => compact.f[index]), map.cards);
 });

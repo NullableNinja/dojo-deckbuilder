@@ -67,6 +67,8 @@ export function withBossSeat(Base, printing) {
 
     // ---- Setup --------------------------------------------------------------------------
     stageFits(profile, stage) { return stageFits(profile, stage); }
+    /** These rules are Boss rules revision 1: they never deal a Profile written for a later one (`bossRevision`). */
+    dealsProfile(card) { return !card.bossRevision; } bossRulesRevision() { return 1; }
 
     /** The planned stages: ids from the dojo-drama definition, in ladder order, non-empty, no repeats. Default: all. */
     planStages(plan = null) {
@@ -83,7 +85,7 @@ export function withBossSeat(Base, printing) {
 
     chooseProfiles(requested = null) {
       // The card pool decides which Boss Profiles may be drawn (the union of the seated players' unlocks).
-      const profiles = this.data.cards.filter((card) => card.subtype === "Boss Profile" && this.inCardPool(card));
+      const profiles = this.data.cards.filter((card) => card.subtype === "Boss Profile" && this.inCardPool(card) && this.dealsProfile(card));
       const unfilled = this.bossRules.stages.find((stage) => !profiles.some((card) => this.stageFits(card, stage)));
       if (unfilled) throw new Error(`Card pool leaves no Boss Profile for ${unfilled.title}`);
       // Always draw the random ladder first so the seeded RNG stream is identical whether or not
@@ -94,6 +96,7 @@ export function withBossSeat(Base, printing) {
         chosen.forEach((card, index) => {
           const stage = this.stages[index]?.title ?? `planned stage ${index + 1}`;
           if (!card) throw new Error(`Boss Profile ${requested[index]} is not dealt in this printing (planned for ${stage})`);
+          if ((card.bossRevision ?? 1) > this.bossRulesRevision()) throw new Error(`Boss Profile ${card.catalogId} is written for Boss rules revision ${card.bossRevision} (planned for ${stage})`);
           if (!this.stages[index] || !this.stageFits(card, this.stages[index])) throw new Error(`Boss Profile ${card.catalogId} does not fit ${stage}`);
         });
         return chosen;
@@ -131,11 +134,11 @@ export function withBossSeat(Base, printing) {
 
     stage() { return this.stages[this.stageIndex]; }
     /** The current stage's numbers, as the printing reads them (its Stage card, or the ladder's definition). */
-    stageRules() { return this.stageRuleList[this.stageIndex]; }
+    stageRules() { return this.stageRuleList[this.stageIndex]; } stageHp(index, rules) { return this.coop ? rules.coopHp : rules.hp; } /* a stage's Boss HP (a ruleset may name its own) */
 
     loadStage(index) {
       const stage = this.stages[index]; const rules = this.stageRuleList[index]; const profile = this.bossProfiles[index]; const boss = this.boss;
-      const hp = this.coop ? rules.coopHp : rules.hp;
+      const hp = this.stageHp(index, rules);
       Object.assign(boss, { character: profile, hp, maxHp: hp, atk: number(profile.stats?.ATK) + number(rules.attackBonus), def: number(profile.stats?.DEF), speed: number(profile.stats?.Speed), tempSpeed: 0, statuses: [], nextAttackPower: 0, tempo: false, defeated: false, lastDamagedBy: null, guardCard: null });
       // A fresh, fully shuffled Arsenal at the start of every stage.
       const everyArsenalCard = [...boss.arsenal];

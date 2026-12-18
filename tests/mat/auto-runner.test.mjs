@@ -96,6 +96,20 @@ test("only a bout left to Auto is finished: a watched Auto bout resumes, a perso
   assert.equal(finishUnattended(markUnattended(watched.save())), null, "a person would have to act");
 });
 
+test("filing an unattended result preserves a match saved during filing", () => {
+  const storage = memoryStorage();
+  const session = handedToAuto(undefined, 98);
+  const parked = JSON.stringify(handedToAuto(undefined, 99).restart().save());
+  storage.setItem(DUEL_SAVE_KEY, JSON.stringify(markUnattended(session.save())));
+  const away = finishSavedDuel(storage, () => {
+    storage.setItem(DUEL_SAVE_KEY, parked);
+    return null;
+  });
+  assert.equal(away.saved.setup.seed, session.setup.seed);
+  assert.equal(readFinishedAway(storage)?.saved.setup.seed, session.setup.seed);
+  assert.equal(storage.getItem(DUEL_SAVE_KEY), parked);
+});
+
 test("a Story Mode bout finished away is noted for its board, and its card leads home", () => {
   const storage = memoryStorage();
   const session = handedToAuto({ kind: "story-mode", id: "act-i:encounter-2" }, 101);

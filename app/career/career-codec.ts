@@ -17,9 +17,29 @@ export function crc32(text: string) {
 export const toBase64Url = (bytes: Uint8Array) => btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join("")).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
 export const fromBase64Url = (text: string) => Uint8Array.from(atob(text.replaceAll("-", "+").replaceAll("_", "/")), (char) => char.charCodeAt(0));
 
-export async function pipeBytes(bytes: Uint8Array, stream: CompressionStream | DecompressionStream) {
-  const output = new Blob([bytes as BlobPart]).stream().pipeThrough(stream);
-  return new Uint8Array(await new Response(output).arrayBuffer());
+/**
+ * The most a code from a link or a paste may be (#replay, #duel invites and postcards, Dojo Record codes): its length in
+ * characters, and what its body may inflate to. A code past either is refused before it is read; real codes are far
+ * smaller. Save files and transfer codes have their own, larger limits (app/platform/profile-bundle.ts).
+ */
+export const LIMITS = { codeChars: 1_000_000, inflatedBytes: 4_000_000 } as const;
+
+/** Whether a code is short enough to read at all. */
+export const codeWithinLimit = (code: string) => code.length <= LIMITS.codeChars;
+
+/** Run bytes through a (de)compression stream, refusing output past `limit` bytes (a body that inflates without end). */
+export async function pipeBytes(bytes: Uint8Array, stream: CompressionStream | DecompressionStream, limit: number = LIMITS.inflatedBytes) {
+  const reader = new Blob([bytes as BlobPart]).stream().pipeThrough(stream as unknown as ReadableWritablePair<Uint8Array, Uint8Array>).getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (let read = await reader.read(); !read.done; read = await reader.read()) {
+    size += read.value.length;
+    if (size > limit) { await reader.cancel(); throw new Error("The code inflates past its limit."); }
+    chunks.push(read.value);
+  }
+  const joined = new Uint8Array(size);
+  chunks.reduce((at, chunk) => { joined.set(chunk, at); return at + chunk.length; }, 0);
+  return joined;
 }
 export const canCompress = () => typeof CompressionStream === "function" && typeof DecompressionStream === "function";
 

@@ -16,7 +16,7 @@
  * unchanged SecondPrintingBossGame. Nothing here branches on a Boss's or a card's name or ID.
  */
 import { SecondPrintingBossGame } from "./boss-game.mjs";
-import { BOSS_RULES_REVISION, encounterById, encounterFor, rosterFits } from "./boss-v2-content.mjs";
+import { BOSS_RULES_REVISION, encounterById, encounterFor, inRotation, rosterFits } from "./boss-v2-content.mjs";
 import { phaseIndexFor, turnScript, validateEncounterV2 } from "./boss-v2-encounter.mjs";
 import { VERBS } from "./boss-v2-verbs.mjs";
 
@@ -42,6 +42,9 @@ export class SecondPrintingBossV2Game extends SecondPrintingBossGame {
 
   /** Revision 2 reads the roster's stageFit array, not the printed "Stage Fit:" words. */
   stageFits(profile, stage) { return rosterFits(profile.catalogId, stage.id); }
+  /** A random revision 2 ladder draws from the roster's rotation (a Profile named by the setup is checked by stageFits). */
+  dealsProfile(card) { return inRotation(card.catalogId); }
+  bossRulesRevision() { return BOSS_RULES_REVISION; }
 
   startEncounter(index) {
     super.startEncounter(index);
@@ -58,6 +61,15 @@ export class SecondPrintingBossV2Game extends SecondPrintingBossGame {
     this.emit({ type: "boss-encounter", encounter: encounter.id, revision: BOSS_RULES_REVISION });
     this.enterV2Phase(0);
     this.announce();
+  }
+
+  /** An encounter that names its HP replaces the Stage card's (co-op: its coopHp, else hp at the Stage card's ratio).
+   * Read from the roster by the stage's planned Profile, so it holds from the first stage the seat loads (before this
+   * game's own fields exist) and is what the stage log and the boss-stage event record. */
+  stageHp(index, rules) {
+    const encounter = encounterFor(this.bossProfiles[index].catalogId, this.stages[index].id);
+    if (!encounter?.hp) return super.stageHp(index, rules);
+    return this.coop ? encounter.coopHp ?? Math.round((encounter.hp * rules.coopHp) / rules.hp) : encounter.hp;
   }
 
   enterV2Phase(index) {
@@ -145,9 +157,17 @@ export class SecondPrintingBossV2Game extends SecondPrintingBossGame {
   }
 
   resolveAttack(attacker, defender, card, options = {}) {
+    const before = this.boss.hp;
     const result = super.resolveAttack(attacker, defender, card, options);
-    if (defender === this.boss) this.noteBossDamage();
+    if (defender !== this.boss) return result;
+    if (this.v2 && attacker !== this.boss && this.boss.hp < before) this.noteZoneHit(options.zone ?? card?.zone ?? null);
+    this.noteBossDamage();
     return result;
+  }
+
+  /** A player strike that cost the Boss HP, in `zone`, counts towards each zones deadline's postponement. */
+  noteZoneHit(zone) {
+    for (const clock of this.v2.clocks) if (VERBS.deadline.hitInZone(clock, zone)) this.emit({ type: "boss-deadline-postponed", id: clock.id, left: clock.left });
   }
 
   /** A strike's damage to the Boss meets its intact parts: aimed at one, that part takes it; else each reduces it. */
@@ -159,7 +179,7 @@ export class SecondPrintingBossV2Game extends SecondPrintingBossGame {
     if (aim) return this.strikePart(aim, dealt);
     let core = dealt;
     for (const part of intact) {
-      const met = VERBS.armorPart.strike(part, core, false);
+      const met = VERBS.armorPart.strike(part, core, false, this.sp().attack?.zone ?? card?.zone ?? null);
       if (met.absorbed) this.emit({ type: "damage-reduced", player: this.boss.id, amount: met.absorbed, source: part.id });
       core = met.core;
     }

@@ -22,7 +22,8 @@ const payGradeWords = (cleared: number, seals: Seal[]) => cleared ? `Grade ${cle
 import { voiceLine } from "../mat/fighter-voices.ts";
 import { fighterPowers } from "../mat/fighter-abilities";
 import { clashCardByCatalogId } from "../mat/clash-engine.ts";
-import { OFFERS_AUTO, queueLaunch } from "../play/launch-queue.ts";
+import { OFFERS_AUTO } from "../play/launch-queue.ts";
+import { openActivityBout } from "../today/event-handoff.ts";
 import { matchTable } from "../result/match-edition";
 import { navigate, replaceRoute } from "../shell/routing";
 import { campaignDone, caseAccess, recordOpen, unlockHint, useLivingSave, type CaseFile, type Dossier, type Facts, type LivingSave } from "./living-dojo";
@@ -58,8 +59,7 @@ function fightAs(fighter: Fighter) {
   const others = FIGHTERS.filter((card) => card.catalogId !== fighter.catalogId);
   const opponent = others[Math.floor(Math.random() * others.length)];
   // No card pool named, so the table uses your collection and pays like any match.
-  queueLaunch({ mode: "quick-duel", fighterId: fighter.catalogId, opponentId: opponent.catalogId, seed: Math.floor(Math.random() * 2 ** 31) || 1, table: matchTable("personnel", { tempo: true, locations: true, balancedMarket: true, houseRules: [] as string[] }), difficulty: "certified", event: { kind: "personnel", id: fighter.catalogId }, auto: OFFERS_AUTO });
-  navigate({ page: "playtest" });
+  openActivityBout({ mode: "quick-duel", fighterId: fighter.catalogId, opponentId: opponent.catalogId, seed: Math.floor(Math.random() * 2 ** 31) || 1, table: matchTable("personnel", { tempo: true, locations: true, balancedMarket: true, houseRules: [] as string[] }), difficulty: "certified", event: { kind: "personnel", id: fighter.catalogId }, auto: OFFERS_AUTO }, { fighterName: fighter.name.split(",")[0] });
 }
 
 const factsFor = (save: LivingSave, personnel: Personnel, jobs: JobProgress = readJobProgress()): Facts => ({
@@ -488,7 +488,7 @@ export default function PersonnelPage({ fighterId, routeTab }: { fighterId?: str
     (from ? navigate : replaceRoute)({ page: "personnel", fighterId: id });
   };
   return <main className="page-shell shell personnel-page" aria-labelledby="personnel-title">
-    <header className="page-hero"><div><span className="eyebrow">Human resources · strictly confidential</span><h1 id="personnel-title">Personnel Files</h1><HeroIntro>Every fighter has a file: who they are, who they argue with, and three chapters of their own in Story Mode. Play them to build their record and earn Bronze, Silver and Gold seals; win all of their chapters to open the classified pages.</HeroIntro></div><div className="page-hero-tally"><b>{campaigns}</b><span>of {FIGHTERS.length} stories filed · {played.length} on file · {sealsEarned} seals</span></div></header>
+    <header className="page-hero"><div><span className="eyebrow">Human resources · strictly confidential</span><h1 id="personnel-title">Personnel Files</h1><HeroIntro>Every fighter has a file: who they are, who they argue with, and three chapters of their own in Story Mode. Play them to build their record and earn Bronze, Silver and Gold seals. Win all of their chapters to open the classified pages.</HeroIntro></div><dl className="page-hero-tally"><div><dt>Stories completed</dt><dd>{campaigns}/{FIGHTERS.length}</dd></div><div><dt>Fighters played</dt><dd>{played.length}</dd></div><div><dt>Seals earned</dt><dd>{sealsEarned}</dd></div></dl></header>
     {chosen && <FileModal key={origin ? `${origin.left}:${origin.top}` : "file"} fighter={chosen} origin={origin} onClose={() => { replaceRoute({ page: "personnel", tab }); setOrigin(null); window.requestAnimationFrame(() => returnTo.current?.focus({ preventScroll: true })); }}>{(close) =>
       <FileDetail key={chosen.catalogId} {...neighbours(chosen.catalogId)} fighter={chosen} record={personnel.fighters[chosen.catalogId]} save={save} facts={facts} onClose={close} onOpen={(id) => openFile(id)} onOpenCase={(id) => { close(); setCaseFocus(null); window.setTimeout(() => setCaseFocus(id), CLOSE_MS + 40); }} />}
     </FileModal>}

@@ -23,7 +23,7 @@ export type ReceiptLine = { id: string; label: string; text: string };
 type ReceiptLineRule = { id: string; read: (facts: ReceiptFacts) => Omit<ReceiptLine, "id"> | null };
 
 export const RECEIPT_LINES: readonly ReceiptLineRule[] = [
-  { id: "practice", read: ({ practice }) => (practice ? { label: "Practice", text: "A redo pays nothing and changes no record, stamp or run. Try the moment as often as you like." } : null) },
+  { id: "practice", read: ({ kind, practice }) => (practice ? { label: "Practice", text: kind === "daily" ? "Practice keeps your official Daily result and attendance as filed. There is no payout." : "A redo pays nothing and changes no record, stamp or run. Try the moment as often as you like." } : null) },
 ];
 
 /** The receipt lines this match shows, in registry order. */

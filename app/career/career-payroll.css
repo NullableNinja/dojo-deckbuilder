@@ -38,6 +38,11 @@
   .payroll-level-up.is-pending { opacity: 0; transform: translateY(8px) scale(.98); }
   .payroll-slip.is-filing .payroll-stamp:not(.is-stamped) { opacity: 0; }
   .payroll-skip { position: absolute; right: 14px; bottom: 12px; min-height: 44px; padding-inline: 16px; }
+  /* A payroll whose save failed: an ember-edged note (both themes read the tokens), its retry a full 44px button. */
+  .payroll-unsaved { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0 0; border-left: 4px solid var(--pf-action); padding: 8px 10px; color: var(--pf-ink); background: var(--pf-surface); }
+  .payroll-unsaved p, p.payroll-unsaved { margin: 0; padding-right: 0; flex: 1 1 240px; font-size: 14px; line-height: 1.4; }
+  .payroll-unsaved.is-saved { border-left-color: var(--pf-brass); }
+  .payroll-unsaved .button { min-height: 44px; }
   .payroll-slip.is-filing { padding-bottom: 64px; }
 
   .payroll-holdings { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
