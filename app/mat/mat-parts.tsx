@@ -3,11 +3,11 @@
 // ring). The table (app/mat/match-table.tsx) and the phone mat (app/mat/phone-mat.tsx) both draw from here. No rules
 // live here: everything reads the engine's state and legal actions.
 import { faceOfDealt } from "../forge/card-forge";
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, memo, useContext, useEffect, useRef, useState } from "react";
 import type { Impact } from "./hit-feedback";
 import { artistUrl, fighterIllustrationUrl } from "../cards/card-art";
 import { CardFace, type FaceCard } from "../cards/card-face";
-import type { PlayState } from "./why-chip.ts";
+import { samePlayState, type PlayState } from "./why-chip.ts";
 import { faceModel } from "../cards/card-face-model.ts";
 import "./mat-momentum.css";
 import type { EngineCard } from "./clash-engine.ts";
@@ -332,13 +332,17 @@ export const isDigitalCard = (card: EngineCard) => (card as { edition?: string }
  * A card as the mat shows it: the digital face for Second Printing, the printed card image for the First Printing.
  * `price` shows the buy price (a Market, the inspector); `state` says whether a hand card can be played now, and why not.
  */
-export function CardPicture({ card, lazy = true, price = false, state }: { card: EngineCard; lazy?: boolean; price?: boolean; state?: PlayState }) {
+/**
+ * A card's picture. Memoised: a tap that only picks or moves a card re-renders the hand around it, never the face, as
+ * long as the card (the engine's object, replaced when the game changes) and its flags are the same.
+ */
+export const CardPicture = memo(function CardPicture({ card, lazy = true, price = false, state }: { card: EngineCard; lazy?: boolean; price?: boolean; state?: PlayState }) {
   if (isDigitalCard(card)) return <CardFace card={card as unknown as FaceCard} size="sm" stampKey={`SP:${card.catalogId}`} price={price} state={state} />;
   // A forged card (the Card Forge's test bench) wears the same face it has in the Forge.
   if ((card as { custom?: boolean }).custom) return <CardFace card={faceOfDealt(card as never) as unknown as FaceCard} size="sm" price={price} state={state} />;
   const art = artistUrl(card as MatCard);
   return art ? <img src={art} alt="" loading={lazy ? "lazy" : undefined} decoding="async" draggable={false} /> : <NativeCardArt card={card as MatCard} />;
-}
+}, (before, after) => before.card === after.card && before.lazy === after.lazy && before.price === after.price && samePlayState(before.state, after.state));
 
 /**
  * Who goes first this round, and why ("Kixalot goes first · Speed 4 vs 3", "Speed tied: first seat alternates"). It
