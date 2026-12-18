@@ -149,7 +149,13 @@ export function bossV2Header(game: unknown): BossV2Header | null {
 /** The parts a player may aim an Attack at now (intact ones). */
 export const aimableParts = (header: BossV2Header | null) => header?.parts.filter((part) => !part.broken) ?? [];
 
-type ActionLike = { type: string; playerId?: number; cardId?: string; part?: string };
+type ActionLike = { type: string; playerId?: number; cardId?: string; part?: string; replaceCardIds?: string[] };
+
+/**
+ * A hand card's variants that need the equip sheet: the same action on the same card, Boss part variants aside. A part
+ * is aimed on the Boss header (aimedAction), so one variant per intact part is never a choice to ask about here.
+ */
+export const equipSheetVariants = <T extends ActionLike>(legal: T[], action: T) => legal.filter((candidate) => candidate.type === action.type && candidate.cardId === action.cardId && !candidate.part);
 /** Where the player aims their Attacks on each game's Boss header (the core when unset). Presentation state only. */
 const aims = new WeakMap<object, string | null>();
 export const bossAimOf = (game: unknown) => (game && typeof game === "object" ? aims.get(game) ?? null : null);

@@ -35,6 +35,7 @@ import { completionAnnouncement, SeriesCertificates } from "./series-certificate
 import "./foil.css";
 import "./pack-ceremony.css";
 import { useShellHold } from "../shell/shell-busy-hooks";
+import { useBackCloses } from "../shell/use-back-closes";
 import { LAYER, TopLayer } from "../shell/top-layer";
 import { closeLabel, eyebrowFor, PackCardRow, PackCeremonyFooter, slotsFor, useCeremonyModal, type Phase, type Slot } from "./pack-ceremony-parts";
 
@@ -58,6 +59,8 @@ type PackCeremonyProps = {
   /** Open another pack; without it (the first pack, a one-off) the ceremony offers no other. */
   onKeepGoing?: () => void;
   onDone: () => void;
+  /** The reveal reached its summary (each pack once): the Pack Counter marks the pack seen. */
+  onSeen?: () => void;
   /** Where focus goes on close when the opener is gone or disabled (the claim it opened swapped it out, say). */
   returnFocus?: () => HTMLElement | null;
   /** One special card from the Card of the Day: no ticket, no "open another". */
@@ -294,8 +297,9 @@ function useCeremonyFlow({ slots, ms, reduced, completion, dialogRef }: FlowInpu
   return { phase, reading, setReading, readingRef, dossierShown, stopReadingRef, timers: clock.timers, turns, tear, tapCard, stopReading, resetForPack };
 }
 
-export function PackCeremony({ source, cards, packNumber, remaining, mode, tickets = 0, imageUrlFor, faceFor, artFor, onKeepGoing, onDone, returnFocus, daily = false, foils = [], still = false, plan, completion = null, progress, cardKeyOf = catalogKey }: PackCeremonyProps) {
+export function PackCeremony({ source, cards, packNumber, remaining, mode, tickets = 0, imageUrlFor, faceFor, artFor, onKeepGoing, onDone, onSeen, returnFocus, daily = false, foils = [], still = false, plan, completion = null, progress, cardKeyOf = catalogKey }: PackCeremonyProps) {
   useShellHold("pack");
+  useBackCloses("pack-ceremony", true, onDone);
   const career = mode === "career";
   const loan = mode === "loan";
   const canKeepGoing = Boolean(onKeepGoing) && !daily && !loan && remaining > 0 && (!career || tickets > 0);
@@ -316,8 +320,10 @@ export function PackCeremony({ source, cards, packNumber, remaining, mode, ticke
   // its last beat has been shown here; closed earlier, the page-wide celebration plays it when the hold is released.
   useLayoutEffect(() => holdCelebrations(), []);
   useEffect(() => {
-    if (phase === "summary" && completion) markCelebrated([completion.seriesId]);
-  }, [phase, completion]);
+    if (phase !== "summary") return;
+    if (completion) markCelebrated([completion.seriesId]);
+    onSeen?.();
+  }, [phase, completion]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useCeremonyModal({ dialogRef, readingRef, dossierShown, stopReadingRef, onDoneRef, returnFocusRef, timers });
 

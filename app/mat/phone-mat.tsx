@@ -13,6 +13,7 @@
 // Designed from how phone card games handle a hand (docs/phone-mat.md): cards big enough to hit, the legal ones
 // raised and lit, a read step before a play so a card is never played by accident, and the clash in the middle.
 import { useModalDialog } from "../ui/modal-dialog";
+import { useBackCloses } from "../shell/use-back-closes";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { artistUrl, facingProps, fighterIllustrationUrl, presentationSlug } from "../cards/card-art";
 import type { EngineCard } from "./clash-engine.ts";
@@ -171,7 +172,7 @@ function PhoneTopBar({ round, phase, over, wear, assist, onMenu, onPhase, onLog,
     <div className="pm-brand"><img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="30" height="30" /><b>Dojo <span>Deckbuilder</span></b></div>
     <button type="button" className="pm-icon pm-menu-button" onClick={onMenu} aria-haspopup="dialog" aria-label="Mat menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg><small>Menu</small></button>
     <div className="pm-turn" aria-live="polite">
-      <b className="pm-round" aria-label={`Round ${round}`}><small>Round</small>{round}</b>
+      <b className="pm-round"><small>Round</small>{round}</b>
       {wear && <span className="pm-wear" role="note" aria-label="House rule: Durability is on" title="House rule: Durability is on"><WearGlyph /><small aria-hidden="true">Wear</small></span>}
       {assist && <span className="pm-assist" role="note" aria-label="Assist: Care Package used" title="Assist: Care Package used"><small aria-hidden="true">Care</small></span>}
       {over ? <span className="pm-turn-word">Match over</span>
@@ -329,6 +330,7 @@ function PhoneDock({ decision, manual, buttons, extras, tags, tag, seat, game, c
 function PhoneMenu({ open, explain, phase, onClose, desk, loadout, log, exit, tableLayout, reference, sound, wear, assist, meId, themId, canDesk }: { open: boolean; explain: boolean; phase: MatPhase; onClose: () => void; sound: PhoneMatProps["sound"]; wear: boolean; assist: boolean; meId: number; themId: number; canDesk: boolean } & PhoneMatProps["open"]) {
   const ref = useRef<HTMLDialogElement>(null);
   useModalDialog(ref, open);
+  useBackCloses("mat-menu", open, onClose);
   const then = (run: () => void) => () => { onClose(); run(); };
   return <dialog ref={ref} className="pm-menu" aria-labelledby="pm-menu-title" onClose={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <div className="pm-menu-sheet">

@@ -82,7 +82,7 @@ function ArcCard({ arc, opens, current }: { arc: LedgerArc; opens: ReadonlyMap<s
         <b>{arc.title}</b>
         <small>{arc.open ? sagaNames.fighter(arc.protagonistId) : "Locked"} · {won} of {plural(arc.chapters.length, "chapter")} won{arc.complete ? " · complete" : ""}</small>
       </span>
-      <span className="saga-ledger-stars" aria-label={`${arc.stars.paid} of ${arc.stars.possible} Gold Stars earned`}><b>{arc.stars.paid}</b>/{arc.stars.possible} ★<small>Stars earned</small></span>
+      <span className="saga-ledger-stars" role="img" aria-label={`${arc.stars.paid} of ${arc.stars.possible} Gold Stars earned`}><b>{arc.stars.paid}</b>/{arc.stars.possible} ★<small>Stars earned</small></span>
     </header>
     {/* A locked arc is its header alone: its chapters are listed once it opens. */}
     {arc.open && <ol className="saga-ledger-chapters">{arc.chapters.map((chapter) => <ChapterRow key={chapter.id} chapter={chapter} open={arc.open && (opens.get(chapter.id) ?? false)} current={chapter.id === current} />)}</ol>}
