@@ -16,7 +16,8 @@
 //   - frames: every requestAnimationFrame gap through a whole Auto bout (attacks, hit reactions, card play, shuffles):
 //     p50/p95/p99 frame time, frames over 33 ms (a dropped frame at 60 Hz or worse), frames over 50 ms (jank), and long
 //     tasks (count, total and the part over 50 ms);
-//   - input: tap to next paint on the hand (Event Timing: each interaction's longest event duration), p50/p95/max;
+//   - input: tap to next frame on the hand (pointerdown, then the next frame: the baseline's measure), and tap to the
+//     paint that shows the answer (Event Timing, as INP: each interaction's longest event duration), p50/p95/max;
 //   - memory: JS heap and DOM nodes after a forced GC, after each of N Auto matches at 4x (desktop by default).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -69,12 +70,14 @@ function instruments({ seed, storage }) {
   let state = seed >>> 0;
   Math.random = () => { state = (state * 1664525 + 1013904223) >>> 0; return state / 4294967296; };
   try { if (!sessionStorage.getItem("battle-perf-seeded")) { sessionStorage.setItem("battle-perf-seeded", "1"); for (const [key, value] of Object.entries(storage)) localStorage.setItem(key, value); } } catch (error) { console.warn("battle-perf: storage blocked, defaults used", error); }
-  const perf = { recording: false, frames: [], longtasks: [], loafs: [], taps: [] };
+  const perf = { recording: false, frames: [], longtasks: [], loafs: [], taps: [], interactions: new Map() };
   window.__battlePerf = perf;
   const observe = (type, options, keep) => { try { new PerformanceObserver((list) => { for (const entry of list.getEntries()) keep(entry); }).observe({ type, buffered: true, ...options }); } catch (error) { console.warn(`battle-perf: no ${type} entries in this browser`, error); } };
   observe("longtask", {}, (entry) => perf.longtasks.push({ start: entry.startTime, duration: entry.duration }));
   // Long animation frames: how much of a slow frame was script, and how much style, layout and paint.
   observe("long-animation-frame", {}, (entry) => { if (perf.recording) perf.loafs.push({ duration: entry.duration, blocking: entry.blockingDuration, script: entry.scripts.reduce((sum, script) => sum + script.duration, 0), render: entry.startTime + entry.duration - entry.renderStart, layout: entry.startTime + entry.duration - entry.styleAndLayoutStart }); });
+  // A tap's time to the paint that shows its answer, as INP counts it: the longest event of each interaction.
+  observe("event", { durationThreshold: 16 }, (entry) => { if (entry.interactionId) perf.interactions.set(entry.interactionId, Math.max(entry.duration, perf.interactions.get(entry.interactionId) ?? 0)); });
   // A tap's time to the frame that shows its answer: pointerdown, then the end of the next frame (rAF, then a task).
   addEventListener("pointerdown", (event) => { const down = event.timeStamp; requestAnimationFrame(() => setTimeout(() => perf.taps.push(performance.now() - down), 0)); }, true);
   let last = 0;
@@ -179,7 +182,7 @@ async function enterMat(page) {
 
 /** Taps the playable hand cards and times each tap to the frame that answers it. */
 async function measureInput(page) {
-  await page.evaluate(() => { window.__battlePerf.taps.length = 0; });
+  await page.evaluate(() => { window.__battlePerf.taps.length = 0; window.__battlePerf.interactions.clear(); });
   // The phone hand (.pm-card) and the desktop hand (.qd-hand-card-face); junk cards cannot be played, so they are skipped.
   const cards = page.locator(".pm-card:not(.pm-card--starter), .qd-hand-card-face");
   const count = Math.min(5, await cards.count());
@@ -191,7 +194,8 @@ async function measureInput(page) {
     await page.waitForTimeout(300);
   }
   await page.waitForTimeout(500);
-  return tapStats(await page.evaluate(() => window.__battlePerf.taps));
+  const { taps, interactions } = await page.evaluate(() => ({ taps: window.__battlePerf.taps, interactions: [...window.__battlePerf.interactions.values()] }));
+  return { ...tapStats(taps), response: tapStats(interactions) };
 }
 
 /**
@@ -277,6 +281,7 @@ function printReport(results) {
     console.log(`| mat (Start duel → Fight) | - | ${load.mat.readyMs} | ${load.mat.ttiMs} | +${load.mat.jsKB} | +${load.mat.cssKB} |`);
     console.log(`\nFrames over a ${frames.boutSeconds} s Auto bout: ${frames.frames} frames, p50 ${frames.p50} ms, p95 ${frames.p95} ms, p99 ${frames.p99} ms, max ${frames.max} ms; ${frames.over33} over 33 ms, ${frames.over50} over 50 ms, ${frames.droppedFrames} dropped; ${frames.longTasks} long tasks (${frames.longTaskMs} ms, ${frames.blockingMs} ms blocking); ${frames.longFrames} long animation frames (${frames.longFrameMs} ms: script ${frames.scriptMs}, style+layout+paint ${frames.layoutMs}).`);
     console.log(`Tap to next frame on the hand: ${input.taps} taps, p50 ${input.p50} ms, p95 ${input.p95} ms, max ${input.max} ms.`);
+    console.log(`Tap to the paint that answers it (Event Timing, as INP): ${input.response.taps} interactions, p50 ${input.response.p50} ms, p95 ${input.response.p95} ms.`);
     if (memory?.error) console.log(`Memory run stopped: ${memory.error}`);
     if (memory) console.log(`Memory over ${memory.samples.length} matches: heap ${memory.samples[0]?.heapMB} → ${memory.samples.at(-1)?.heapMB} MB (${memory.growthMB} MB), DOM nodes ${memory.samples[0]?.nodes} → ${memory.samples.at(-1)?.nodes}.`);
   }
