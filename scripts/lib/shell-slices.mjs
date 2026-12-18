@@ -5,9 +5,10 @@
 // the whole file rides in Home's first-paint JavaScript (scripts/check/check-bundle-budget.mjs), even though only the
 // lazy pages need the rest. Importing the slice instead keeps the big file in the lazy chunks that use it.
 //
-// Each slice names its source, the generated file, and the keys it copies (top-level keys, copied unchanged).
+// Each slice names its source, the generated file, and the keys it copies (top-level keys, copied unchanged). `fields`
+// narrows a copied key that holds a list of records to the named fields of each record, in the same order.
 
-/** @type {{ source: string, path: string, keys: string[], reader: string }[]} */
+/** @type {{ source: string, path: string, keys: string[], fields?: Record<string, string[]>, reader: string }[]} */
 export const SHELL_SLICES = [
   {
     // app/mat/saved-match.ts: a saved match resumes only on the rules revision it was played on.
@@ -23,7 +24,19 @@ export const SHELL_SLICES = [
     keys: ["plan", "floors", "halfFloors", "halfFloorShape"],
     reader: "app/ladder/ladder-status.ts",
   },
+  {
+    // app/today/job-postings.ts: which contracts the Job Board posts today, for Home's count and the Today checklist.
+    // The rotation needs each contract's id, tier, client and World Change, never its title, brief or twist.
+    source: "content/job-board.json",
+    path: "app/data/job-board-postings.json",
+    keys: ["board", "tiers", "contracts"],
+    fields: { contracts: ["id", "tier", "client", "requires"] },
+    reader: "app/today/job-postings.ts",
+  },
 ];
+
+/** `record` with only `fields`, in that order (a field the record lacks stays absent). */
+const pickFields = (record, fields) => Object.fromEntries(fields.filter((field) => field in record).map((field) => [field, record[field]]));
 
 /** The object at `source` ("file" or "file#key"), read with `readJson(path)`. */
 async function sourceValue(source, readJson) {
@@ -34,10 +47,11 @@ async function sourceValue(source, readJson) {
 
 /** Every slice with the value it should hold: [{ path, value }]. Throws if a source lacks a key. */
 export async function expectedShellSlices(readJson) {
-  return Promise.all(SHELL_SLICES.map(async ({ source, path, keys }) => {
+  return Promise.all(SHELL_SLICES.map(async ({ source, path, keys, fields = {} }) => {
     const doc = await sourceValue(source, readJson);
     const missing = keys.filter((key) => !(key in (doc ?? {})));
     if (missing.length) throw new Error(`${source} has no ${missing.join(", ")} for ${path}`);
-    return { path, value: Object.fromEntries(keys.map((key) => [key, doc[key]])) };
+    const copy = (key) => (fields[key] ? doc[key].map((record) => pickFields(record, fields[key])) : doc[key]);
+    return { path, value: Object.fromEntries(keys.map((key) => [key, copy(key)])) };
   }));
 }

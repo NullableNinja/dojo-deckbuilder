@@ -23,7 +23,7 @@ import { ClassicChapterVerdict } from "../story/classic-chapter-verdict";
  */
 type Finished = { game: EngineGame; setup: SessionSetup; human: number; resultId: string; id: string; held: boolean; assisted: boolean; filed: FiledMatch | null };
 const VERDICTS: Record<string, (match: Finished) => ReactNode> = {
-  daily: ({ game, setup, assisted, filed }) => <DailyReceipt game={game} setup={setup} assisted={assisted} official={filed?.daily?.official} />,
+  daily: ({ game, setup, assisted, filed }) => <DailyReceipt game={game} setup={setup} assisted={assisted} official={filed?.daily?.official} challenge={filed?.daily?.challenge} />,
   orientation: ({ game, human }) => <OrientationDiploma won={game.winner === human} />,
   case: ({ game, human, id, filed }) => <CaseVerdict game={game} caseId={id} won={game.winner === human} filed={filed?.event as CaseFiling | undefined} />,
   // A chapter of the retired Classic boards still on the mat: its win is filed. Their board bouts ("story-mode") had

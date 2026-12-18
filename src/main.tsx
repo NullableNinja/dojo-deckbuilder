@@ -12,6 +12,8 @@ import { visitStorage } from "../app/platform/save-store.ts";
 import { prepareSaves } from "../app/platform/save-startup.ts";
 
 import { saveKey } from "../app/platform/save-manifest.ts";
+import { loadedAssetPaths } from "../app/shell/loaded-assets.ts";
+import { softFailure } from "../app/platform/soft-failure.ts";
 if (import.meta.env.DEV && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     const scope = new URL(import.meta.env.BASE_URL, window.location.origin).toString();
@@ -31,10 +33,17 @@ if (import.meta.env.DEV && "serviceWorker" in navigator) {
 }
 
 if (import.meta.env.PROD && import.meta.env.MODE !== "offline" && "serviceWorker" in navigator) {
+  // Files a first visit loaded before the worker took control never passed through it: once the worker is active,
+  // name them so it keeps them (public/sw.js KEEP_LOADED). Files loaded after it takes control pass through it.
+  const keepLoaded = () => navigator.serviceWorker.ready.then((registration) => {
+    const paths = loadedAssetPaths(performance.getEntriesByType("resource").map((entry) => entry.name), new URL(import.meta.env.BASE_URL, window.location.href).href);
+    registration.active?.postMessage({ type: "KEEP_LOADED", paths });
+  }).catch((error: unknown) => softFailure("service-worker-keep-loaded", error));
   window.addEventListener("load", () => {
     navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { updateViaCache: "none" })
       .then((registration) => registration.update())
       .catch(() => undefined);
+    void keepLoaded();
   }, { once: true });
 }
 

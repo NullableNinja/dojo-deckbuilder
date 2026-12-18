@@ -37,11 +37,21 @@
   /* The Bulletin pager label sits straight on manila: manila ink, not the page ink (light ink on dark-theme manila was 2.8:1). */
   .home-folder-tabs .bulletin-steps :is(span, strong) { color: var(--pf-manila-ink); }
 
-  /* A new agent's Orientation Day band, tightened on phones so the folder still starts on the second screen. */
-  @media (max-width: 600px) {
+  /* A new agent's Orientation Day band, tightened on phones (and phones held sideways) so the folder still starts on
+     the second screen. */
+  @media (max-width: 600px), (max-height: 500px) and (orientation: landscape) {
     .orientation-band { gap: 10px; width: calc(100% - 28px); margin-block: 12px 0; padding: 12px 14px; border-left-width: 6px; }
     .orientation-band h2 { margin: 2px 0 4px; font-size: 22px; }
     .orientation-band p { font-size: 14px; line-height: 1.4; }
+  }
+  /* Sideways, the screen is short and wide: the copy and the pair sit side by side, the pair stacked, so the band is
+     about as tall as its copy and the Ladder card shows above the fold. */
+  @media (min-width: 601px) and (max-height: 500px) and (orientation: landscape) {
+    .orientation-band { grid-template-columns: minmax(0, 1fr) minmax(12rem, 16rem); align-items: center; }
+    /* Two columns, two children: the NEW AGENT stamp (hidden at ≤860px by globals.css) steps out here at every width. */
+    .orientation-band-stamp { display: none; }
+    .orientation-band-actions { flex-direction: column; }
+    .orientation-band-actions > .button { flex: 0 0 auto; }
   }
 }
 
