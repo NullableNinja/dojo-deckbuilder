@@ -226,7 +226,7 @@ export default function LiveBoutDock({ onPlay }: { onPlay: boolean }) {
     if (!bout.release(mode, replacement)) return;
     // Play already open on its setup is not remounted by a navigation: it opens the mat on the bout when told.
     if (onPlay) window.dispatchEvent(new Event(LIVE_RETURN_EVENT));
-    else navigate({ page: "playtest" });
+    else navigate({ page: "playtest", resume: true });
   };
 
   // The dock space (§3.5): the page leaves room for the chip or the pop-up at its foot, so neither covers the end of a
