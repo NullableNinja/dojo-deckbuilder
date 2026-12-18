@@ -1,8 +1,11 @@
 // Personnel Files: the parts of a file and the cabinet that need nothing else from the page (app/career/personnel-page.tsx):
-// the seal rings, one hanging folder, the file's previous/next strip, and the file dialog's keyboard handling.
-import { useEffect, type CSSProperties, type KeyboardEvent } from "react";
+// the seal rings, one hanging folder, the Files tab's link to the nearest seal, the file's previous/next strip, and the
+// file dialog's keyboard handling.
+import { useEffect, useMemo, type CSSProperties, type KeyboardEvent } from "react";
 import { fighterIllustrationUrl } from "../cards/card-art";
-import { sealsFor, type FighterRecord } from "./personnel.ts";
+import { replaceRoute } from "../shell/routing";
+import { prefersReducedMotion } from "../ui/paper-toast-context";
+import { closestToSeal, sealsFor, type FighterRecord, type Personnel } from "./personnel.ts";
 import { campaignDone, type LivingSave } from "./living-dojo";
 
 type Fighter = { catalogId: string; name: string };
@@ -23,9 +26,30 @@ export function PersonnelFolder({ fighter, slot, record, save, lifted, onOpen }:
     <span className="personnel-folder-sheet" aria-hidden="true"><i className="pf-clip" /><img src={fighterIllustrationUrl(fighter)} alt="" loading="lazy" decoding="async" /></span>
     <span className="personnel-folder-front" aria-hidden="true">
       <span className="personnel-folder-label">File {fighter.catalogId.slice(-3)}<span className="personnel-folder-record"> · {record?.matches ? `${record.wins}–${record.matches - record.wins}` : "no record"}</span></span>
-      <span className="personnel-folder-foot">{record?.matches ? <SealRow record={record} /> : null}<span className={`personnel-folder-chapters${done ? " is-done" : ""}`}>{done ? "Chapters ✓" : won ? `Chapters ${won}/3` : "No chapters filed"}</span></span>
+      <span className="personnel-folder-foot">{record?.matches ? <SealRow record={record} /> : null}<span className={`personnel-folder-chapters${done ? " is-done" : ""}`}>{done ? "Chapters ✓" : won ? `Chapters ${won}/3` : "No chapters filed"}</span><span className={`personnel-folder-pip${done ? " is-done" : won ? "" : " is-none"}`}>{done ? 3 : won}/3</span></span>
     </span>
   </button>;
+}
+
+/**
+ * The Files tab's way to the Seals tab's "Closest to the next seal" list (W2-21): the nearest seal, one tap from the
+ * drawer instead of a hunt through 41 folders. It turns to Seals, brings the list into view and focuses its heading.
+ * Nothing shows while no seal is in progress.
+ */
+export function ClosestSealLink({ fighters, personnel, onShow }: { fighters: readonly Fighter[]; personnel: Personnel; onShow: () => void }) {
+  const nearest = useMemo(() => closestToSeal(personnel, fighters.map((fighter) => fighter.catalogId), 1)[0], [fighters, personnel]);
+  if (!nearest) return null;
+  const name = fighters.find((fighter) => fighter.catalogId === nearest.id)?.name.split(",")[0];
+  const show = () => {
+    onShow();
+    replaceRoute({ page: "personnel", tab: "seals" });
+    window.requestAnimationFrame(() => {
+      const heading = document.getElementById("seals-next-title");
+      heading?.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+      heading?.focus({ preventScroll: true });
+    });
+  };
+  return <p className="personnel-seal-link"><button type="button" className="text-link" onClick={show}>Closest to a seal: {name} · {nearest.next.name}<span aria-hidden="true"> ›</span></button></p>;
 }
 
 /** Previous and next file in the drawer, the count and the close button. */

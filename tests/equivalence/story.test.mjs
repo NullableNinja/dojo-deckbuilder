@@ -7,6 +7,8 @@ import { EngineSession } from "../../app/mat/engine-session.ts";
 import { withEdition } from "../../app/play/editions.ts";
 import { simulateChapter } from "../../engine/story/sim.mjs";
 import { demoEnv } from "../helpers/story-fixtures.mjs";
+import test from "node:test";
+import assert from "node:assert/strict";
 import { SEEDS, TABLE_SETTINGS, digestRunner, freshCareer, payMatch, receiptDigest, sessionDigest, stableHash } from "./harness.mjs";
 
 const TABLE = withEdition(TABLE_SETTINGS, "second-printing");
@@ -76,3 +78,14 @@ digestRunner("story-chapter", "a whole Story chapter board run (parry-1) on the 
   const { state, actions, stats } = simulateChapter(ENV, { arcId: "arc-parry", chapterId: "parry-1", seed: seed * 7919 });
   return { status: state.status, hp: state.hp, bouts: state.bouts.length, actions: actions.length, actionHash: stableHash(actions), stateHash: stableHash(state), statsHash: stableHash(stats) };
 }));
+
+// The hand-back runner above must really exercise the hand-back: a case whose bout ends inside the two hand-played
+// turns records `handBack: null` and checks nothing about it (seed 5 does: a knockout in round 3). If the seeds or the
+// engine ever let most cases end early, the recorded digests would still match while the hand-back went untested.
+test("the hand-back is exercised in at least 5 of the 6 seeded cases", () => {
+  const reached = SEEDS.filter((seed) => {
+    const { save } = takeOverAt(seed);
+    return save && handBackToRingside(playTwoTurnsByHand(save).save()) !== null;
+  });
+  assert.ok(reached.length >= SEEDS.length - 1, `the hand-back is reached for seeds ${reached.join(", ") || "none"} of ${SEEDS.join(", ")}`);
+});

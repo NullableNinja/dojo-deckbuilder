@@ -155,7 +155,7 @@ test("Escape closes the Desk wherever focus is, but never under a sheet or dialo
 test("raised PLAY is never covered by the open Desk sheet (the bar stacks over it while the Desk is open)", () => {
   const css = read("app/shell/shell.css");
   assert.match(css, /:root:has\(\.desk\) \.shell-bar \{ z-index: calc\(var\(--pf-z-desk\) \+ 1\); \}/);
-  assert.match(css, /\.shell-tab--play \{\s*height: calc\(var\(--pf-shell-bar\) - 4px\); transform: translateY\(-12px\);/, "PLAY is the one raised tab");
+  assert.match(css, /\.shell-tab--play \{\s*height: calc\(var\(--pf-shell-bar\) - 4px\); transform: translateY\(calc\(-1 \* var\(--pf-fab-rise\)\)\);/, "PLAY is the one raised tab (its 12px rise is tests/shell/dock-rule.test.mjs')");
   assert.match(read("scripts/check/shell-check.mjs"), /PLAY covered at/, "the browser check samples PLAY's top edge at 360, 390 and 430");
 });
 

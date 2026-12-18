@@ -159,7 +159,7 @@
 }
 
 @layer components {
-  .play-phone-launch { position: sticky; z-index: 3; bottom: calc(var(--pf-thumb-bar-space, 0px) + 8px); background: var(--pf-canvas); }
+  .play-phone-launch { position: sticky; z-index: 3; bottom: var(--pf-pinned-bottom); background: var(--pf-canvas); box-shadow: 0 0 0 8px var(--pf-canvas); }
   .play-phone-launch .play-phone-fight { margin: 4px 0; }
   @media (min-width: 680px) and (max-height: 520px) and (pointer: coarse) {
     .play-phone { gap: 10px; padding-bottom: 12px; }
@@ -167,5 +167,16 @@
     .play-ticket-phone__rows { grid-column: 3; grid-row: 1 / span 2; }
     .play-ticket-phone__recent { grid-column: 1 / span 2; }
     .play-phone-launch .play-phone-fight { min-height: 48px; }
+  }
+}
+
+/* W2-11: a portrait tablet gets the phone ticket (app/play/play-setup.tsx), in a centred column of 560px plus the page's
+   16px gutters, so rows and the Fight button stay a thumb's width instead of stretching across the screen. The Cards row
+   is a link (it opens Settings), drawn like the other rows. */
+@layer components {
+  a.play-phone-row { color: var(--pf-ink); text-decoration: none; }
+  a.play-phone-row:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  @media (min-width: 600px) and (orientation: portrait) {
+    .play-phone { max-width: 592px; margin-inline: auto; }
   }
 }

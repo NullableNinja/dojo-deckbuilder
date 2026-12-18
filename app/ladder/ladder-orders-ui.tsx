@@ -32,7 +32,7 @@ export function OrdersSheet({ open, orders, view, run, fighterName, handFloor, o
   const [pickedView, setPickedView] = useState(view);
   useModalDialog(ref, open);
   useEffect(() => { if (open) { setDraft(orders); setPickedView(view); } }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
-  const status = open ? careerStore.timesheet() : null;
+  const status = open ? careerStore.timesheet("auto-continue") : null;
   const choose = (row: string, option: string) => setDraft((current) => ({ ...current, choices: { ...current.choices, [row]: option } }));
   const toggle = (row: string, on: boolean) => setDraft((current) => ({ ...current, stops: { ...current.stops, [row]: on } }));
   const manual = [...AUTO_CONTINUE.orders.filter((row) => draft.choices[row.id] === "ask").map((row) => row.label),

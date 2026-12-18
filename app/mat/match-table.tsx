@@ -2,6 +2,7 @@
 // state with the Paper-Fu mat, offers the human seat its legal actions and choices, and lets the
 // computer seat play through EngineSession. No rules live here.
 import { Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { turnExchange } from "./turn-exchange.ts";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { openMatchReference } from "../learn/reference-links";
 import { FileSheet } from "../ui/file-sheet";
@@ -42,7 +43,7 @@ import { skipOrientation } from "../learn/orientation-launch.ts";
 import { EventVerdict } from "../result/match-verdicts";
 import { PROGRAM_REVISION, PROGRAM_SOURCE, sessionProgramEntry, type ProgramSource } from "../cards/program-entry.ts";
 import { RetiredMatchNotice } from "../play/retired-match-notice";
-import { DUEL_SAVE_KEY, playsToEnd } from "./auto-runner";
+import { DUEL_SAVE_KEY } from "./auto-runner";
 import { liveBout, type ReleaseMode } from "./live-bout.ts";
 import { OneBoutGate } from "./live-bout-gate";
 import { fileFinishedMatch, type FiledMatch } from "../result/match-filing";
@@ -84,7 +85,7 @@ import { CombatStage, SeatPanel, type MatSprites } from "./mat-arena";
 import { AscendDesk, BeltCheck } from "./mat-ascend-desk";
 import { ChoiceDialog } from "./mat-choice-dialog";
 import { matFilingDeps, useMatchSession, type QuickDuelStart } from "./use-match-session";
-import { useMatTimers } from "./use-mat-timers";
+import { matHeldAfterKnockout, useMatTimers } from "./use-mat-timers";
 import { MatSlotStrip } from "./mat-slot-strip";
 import { PhoneDesk, type PhoneDeskProps } from "./phone-desk";
 
@@ -144,8 +145,6 @@ type TableProps = {
    */
   onHandOff?: () => void;
   onKeep?: () => void;
-  /** The match was finished on Auto while its player was away, before this mat opened: the card waits over the arena. */
-  finishedAway?: boolean;
   /** The bout was just started over (Take over from the start): focus goes to the mat's heading after the face-off. */
   restarted?: boolean;
   /** The bout came back from the pop-up (docs/auto-battle-reel-plan.md §3.4): the seat taken over, or Auto still playing. */
@@ -182,7 +181,7 @@ function QuickDuelMatBody({ start, startKey, rulesVersion, table, difficulty, on
   if (!session) return null;
   return <QuickDuelTable {...props} key={restarts} session={session} sessionKey={startKey + restarts} onSave={save} onExit={() => leave("abandon")}
     onRestartBout={restartBout} onUnattended={markUnattended} onHandOff={() => leave("hand-off")} onKeep={session.setup.event?.kind === "forge-draft" ? undefined : () => leave("keep")}
-    finishedAway={restarts === 0 && opening.finishedAway} restarted={restarts > 0} returned={restarts === 0 ? opening.returned : undefined} arrivedFinished={restarts === 0 && opening.arrivedFinished} />;
+    restarted={restarts > 0} returned={restarts === 0 ? opening.returned : undefined} arrivedFinished={restarts === 0 && opening.arrivedFinished} />;
 }
 
 /** How long the mat holds a promotion (the BELT UP! moment) before the Ascend desk returns. */
@@ -192,7 +191,7 @@ const PROMOTION_CEREMONY_MS = 1900;
 const matHeading = (setup: EngineSession["setup"], round: number) => `${matchLabel(setup.mode, setup.event?.kind)} mat, round ${round}`;
 
 /** The engine-driven game mat. Exported for the experimental status-effects feature, which hosts it with the arena rule variant. */
-export function QuickDuelTable({ session, sessionKey, agentName, guided, motion, onSave, onExit, onRematch, seatOverlay, seatDecor: hostDecor, nudge, sprites, viewSeat = 0, opponentTitle, friendly, autoChoice, resultless, logNote, briefing: hostBriefing, onRestartBout, onUnattended, onHandOff, onKeep, finishedAway, restarted, returned, arrivedFinished = false }: TableProps) {
+export function QuickDuelTable({ session, sessionKey, agentName, guided, motion, onSave, onExit, onRematch, seatOverlay, seatDecor: hostDecor, nudge, sprites, viewSeat = 0, opponentTitle, friendly, autoChoice, resultless, logNote, briefing: hostBriefing, onRestartBout, onUnattended, onHandOff, onKeep, restarted, returned, arrivedFinished = false }: TableProps) {
   usePreloadInspector();
   // A mode's run context (a Story Mode run strip) rides on the match's event, so it survives a reload mid-bout.
   const game = session.game;
@@ -255,7 +254,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   // The K.O. Comic Strip plays once when a match ends on a knockout, before the result and payroll.
   const story = useMemo(() => game.winner !== null ? koStory(game) : null, [game.winner !== null]); // eslint-disable-line react-hooks/exhaustive-deps
   // The match's last moment (the K.O. hit) plays out on the mat before the comic, result and payroll take over.
-  const [awayCard, setAwayCard] = useState(Boolean(finishedAway));
+  const [awayCard, setAwayCard] = useState(false);
   const [watching, setWatching] = useState<SavedSession | null>(null);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [pastDraftTrial, setPastDraftTrial] = useState(false);
@@ -296,7 +295,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const legal = autoOn ? [] : session.legalFor(HUMAN);
   const pass = legal.find((action) => action.type === "pass");
   const selected = selectedId ? human.hand.find((card) => card.instanceId === selectedId) ?? null : null;
-  const exchange = useMemo(() => latestExchange(game), [tick]); // eslint-disable-line react-hooks/exhaustive-deps
+  const exchange = useMemo(() => turnExchange(latestExchange(game), game), [tick]); // eslint-disable-line react-hooks/exhaustive-deps
   const log = useMemo(() => fightLog(game, HUMAN), [tick, HUMAN]); // eslint-disable-line react-hooks/exhaustive-deps
   const incoming = incomingAttack(game, HUMAN);
   const incomingAttacker = game.pendingChoice?.playerId === HUMAN ? game.pendingChoice.attackerId ?? null
@@ -306,7 +305,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const auto = useAutoSeat({
     session, seat: HUMAN, tick, paused: facingOff || packOpen || Boolean(sceneReveal), still: reducedMotion, player: careerStore.get().state?.profileId ?? "",
     beatLeft: () => beatUntil.current - performance.now(), gap: reducedMotion ? 0 : BEAT_GAP_MS, afterMove, root: shellRef,
-    restart: friendly ? undefined : onRestartBout, onUnattended, onHandOff, finishedAway, returned,
+    restart: friendly ? undefined : onRestartBout, onUnattended, onHandOff, returned,
     replay: () => EngineSession.restore({ ...session.save(), decisions: [] }),
   });
   // While a mat is on screen the live bout pop-up stands aside (docs/auto-battle-reel-plan.md §3.5).
@@ -316,12 +315,6 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     return () => bout.matShown(false);
   }, []);
   useEffect(() => { if (auto.finished) setAwayCard(true); }, [auto.finished]);
-  // A save left to Auto opens here finished: Auto plays it to its end at once and the card waits (§3.7).
-  useEffect(() => {
-    if (!finishedAway || session.over) return;
-    playsToEnd(session); // An engine fault leaves the bout open on Auto, and the player can take over.
-    afterMove();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Take over from the start: once the first bell's face-off is over, focus goes to the mat's heading (§3.11).
   // The opening scene's reveal hands focus back to its chip when it closes, so the heading waits for it too.
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -546,7 +539,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   useEffect(() => { if (tourStep?.targets.some((target) => target.tour === "hand-card")) setHandOpen(true); }, [tourStep?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const selectedUse = selected && handCardEnabled(selected) ? selected : null;
-  const dockState = { game, phase, human, legal, selected, selectedUse, handChoice, takeTheHit: previews.takeTheHit, act, choose, deskAct, commit: commitHandCard, deselect: () => setSelectedId(null), openDesk: (view: "market" | "belt") => setDeskView((current) => current ?? view), stripeHeal: () => stripeStatus(game, human, true).healHp, findCard: (id: string) => findInstance(game, id), openOffer: () => setOfferOpen(true) };
+  const dockState = { game, phase, human, legal, selected, selectedUse, handChoice, takeTheHit: previews.takeTheHit, act, choose, deskAct, commit: commitHandCard, select: (card: EngineCard) => setSelectedId(card.instanceId!), deselect: () => setSelectedId(null), openDesk: (view: "market" | "belt") => setDeskView((current) => current ?? view), stripeHeal: () => stripeStatus(game, human, true).healHp, findCard: (id: string) => findInstance(game, id), openOffer: () => setOfferOpen(true) };
   const buttons = dockButtons(dockState);
   const extras = dockExtras(dockState);
   /** The Ascend desk as the phone shows it; the Combo and Belt steps are the table's own stations. */
@@ -602,7 +595,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     <MatSlotStrip area="actions" {...slotProps} layout="table" />
   </nav>;
 
-  return <SeatContext.Provider value={{ me: HUMAN, them: COMPUTER }}><WearTableContext.Provider value={wearTable}><main ref={shellRef} style={{ "--reel-speed": autoOn ? auto.speed : 1 } as CSSProperties} className={`playtest-shell playtest-shell--live playtest-shell--engine mat-v3 location-${locationTheme(currentLocation)} motion-${motion}${guided ? " playtest-shell--guided" : ""}${over ? " playtest-shell--finished" : ""}${vfx?.screen === "impact" ? ` ddb-vfx-screen-impact ddb-vfx-screen-v${vfx.id % 5}` : ""}${vfx?.screen === "scene" ? " ddb-vfx-scene" : ""}${phone ? " phone-shell" : " shell"}`}><ShellHold reason="match" />
+  return <SeatContext.Provider value={{ me: HUMAN, them: COMPUTER }}><WearTableContext.Provider value={wearTable}><main ref={shellRef} inert={matHeldAfterKnockout({ over, lastBeatDone, awayCard })} style={{ "--reel-speed": autoOn ? auto.speed : 1 } as CSSProperties} className={`playtest-shell playtest-shell--live playtest-shell--engine mat-v3 location-${locationTheme(currentLocation)} motion-${motion}${guided ? " playtest-shell--guided" : ""}${over ? " playtest-shell--finished" : ""}${vfx?.screen === "impact" ? ` ddb-vfx-screen-impact ddb-vfx-screen-v${vfx.id % 5}` : ""}${vfx?.screen === "scene" ? " ddb-vfx-scene" : ""}${phone ? " phone-shell" : " shell"}`}><ShellHold reason="match" />
     {cue && !over && <MatchCue key={cue.id} said={cue} name={game.players.find((seat) => seat.character.catalogId === cue.speakerId)?.character.name ?? ""} side={game.players[HUMAN]?.character.catalogId === cue.speakerId ? "player" : "ai"} still={reducedMotion} />}
     {facingOff && <FaceOff left={human} right={computer} matchId={matchIdFor(session.setup)} mode={banterMode(session.setup.event)} still={reducedMotion} briefing={session.setup.event?.kind === "exam" ? session.setup.event.context : undefined} onDone={() => setFacingOff(false)} />}
     {packOpen && !facingOff && <CarePackageReveal game={game} seat={HUMAN} still={reducedMotion} onDone={() => setPackOpen(false)} />}
@@ -676,10 +669,9 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
 
     {/* Mat utilities float as small chips beside the hand toggle (wide screens) or after the mat (phones). */}
     <footer className="qd-mat-utilities" aria-label="Quick Duel utilities">
-      <button type="button" onClick={() => setDeskView("market")}>Market</button><button type="button" onClick={requestLeave} aria-haspopup={onKeep && !over ? "dialog" : undefined}>Leave the mat</button>
-      {reference && <button type="button" onClick={reference}>Look up a rule or card</button>}
-      {/* The rest of the mat's tools fold into one menu, so the hand has room to breathe. */}
-      <details className="qd-mat-more" ref={moreMenu}><summary>More</summary><div className="qd-mat-more__menu"><button type="button" onClick={fromMoreMenu(() => setLogOpen(true))}>Fight log</button><button type="button" onClick={fromMoreMenu(() => setDeskView("belt"))}>Belt ledger</button>{layout.fits && <button type="button" onClick={fromMoreMenu(() => layout.setLayout("auto"))}>Back to phone mat</button>}</div></details>{!over && <AutoButton auto={auto} variant="desk" />}<button type="button" className="qd-sound-toggle" aria-pressed={sound.enabled} title={sound.enabled ? "Sound on (Paper Foley)" : "Sound off"} onClick={() => setFoleySettings({ enabled: !sound.enabled })}><span className="qd-sound-icon" aria-hidden="true">{sound.enabled ? "♪" : "×"}</span><span className="qd-sound-label">{sound.enabled ? "Sound on" : "Sound off"}</span></button>
+      {/* W1-04: one menu holds the mat's tools, so only More and Auto share the bar's column and nothing spills over the
+          phase word, the coach line, Loadout or Combos. Market is also on the Ascend dock, where it is used. */}
+      <details className="qd-mat-more" ref={moreMenu}><summary>More</summary><div className="qd-mat-more__menu"><button type="button" onClick={fromMoreMenu(() => setDeskView("market"))}>Market</button>{reference && <button type="button" onClick={fromMoreMenu(reference)}>Look up a rule or card</button>}<button type="button" onClick={fromMoreMenu(() => setLogOpen(true))}>Fight log</button><button type="button" onClick={fromMoreMenu(() => setDeskView("belt"))}>Belt ledger</button><button type="button" className="qd-sound-toggle" aria-pressed={sound.enabled} title={sound.enabled ? "Sound on (Paper Foley)" : "Sound off"} onClick={() => setFoleySettings({ enabled: !sound.enabled })}><span className="qd-sound-icon" aria-hidden="true">{sound.enabled ? "♪" : "×"}</span><span className="qd-sound-label">{sound.enabled ? "Sound on" : "Sound off"}</span></button>{layout.fits && <button type="button" onClick={fromMoreMenu(() => layout.setLayout("auto"))}>Back to phone mat</button>}<button type="button" onClick={fromMoreMenu(requestLeave)} aria-haspopup={onKeep && !over ? "dialog" : undefined}>Leave the mat</button></div></details>{!over && <AutoButton auto={auto} variant="desk" />}
       <span className="qd-mat-rules">Rules {game.definition.rulesVersion} · engine</span>
     </footer>
     </>}
