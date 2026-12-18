@@ -91,7 +91,7 @@
       "declineCostHp": 0,
       "target": 4,
       "cost": {
-        "hp": 2
+        "cash": 2
       },
       "payout": [
         {
@@ -182,7 +182,7 @@
       "declineCostHp": 0,
       "target": 3,
       "cost": {
-        "hp": 3
+        "cash": 2
       },
       "payout": [
         {
@@ -251,7 +251,7 @@
       "declineCostHp": 0,
       "target": 5,
       "cost": {
-        "hp": 2
+        "cash": 2
       },
       "payout": [
         {
