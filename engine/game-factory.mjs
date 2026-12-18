@@ -1,6 +1,7 @@
 import { SecondPrintingGame } from "./game.mjs";
 import { bossReadiness, plannedFightReasons, SecondPrintingBossGame } from "./bosses/boss-game.mjs";
 import { SecondPrintingBossV2Game } from "./bosses/boss-v2-game.mjs";
+import { BOSS_RULES_REVISION_V3, SecondPrintingBossV3Game } from "./bosses/boss-v3-game.mjs";
 import { SECOND_PRINTING_ENGINE_MODES } from "./table-modes.mjs";
 
 /**
@@ -26,11 +27,12 @@ function secondPrintingEngine(mode) {
 
 /**
  * Build the Second Printing engine for a session mode (Quick Duel when the config names none): the Boss seat for
- * dojo-drama (revision 2 when the config is stamped `bossRevision: 2`), the plain Second Printing game otherwise. `data` comes from createSecondPrintingData.
+ * dojo-drama (revision 2 or 3 when the config is stamped `bossRevision: 2` or `3`), the plain Second Printing game otherwise. `data` comes from createSecondPrintingData.
  */
 export function createSecondPrintingModeGame(data, config = {}) {
   const { Game } = secondPrintingEngine(config.mode ?? "quick-duel");
   // A Boss fight stamped with a Boss rules revision plays that revision (docs/boss-encounter-v2.md); unstamped, the original.
+  if (Game === SecondPrintingBossGame && config.bossRevision === BOSS_RULES_REVISION_V3) return new SecondPrintingBossV3Game(data, config);
   if (Game === SecondPrintingBossGame && config.bossRevision !== undefined) return new SecondPrintingBossV2Game(data, config);
   return new Game(data, config);
 }

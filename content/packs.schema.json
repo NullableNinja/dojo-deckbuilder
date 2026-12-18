@@ -304,7 +304,8 @@
           "properties": {
             "summary": { "type": "string" },
             "allAutoMeritShare": { "type": "number", "minimum": 0, "maximum": 1 },
-            "ticketsNeedSelfShare": { "type": "number", "minimum": 0, "maximum": 1 }
+            "ticketsNeedSelfShare": { "type": "number", "minimum": 0, "maximum": 1 },
+            "unwatchedEffortShare": { "type": "number", "minimum": 0, "maximum": 1, "description": "The share of its part of the effort bonus an Auto turn finished unwatched earns (engine/economy/payroll.mjs effortAttendance)." }
           }
         },
         "timesheet": {

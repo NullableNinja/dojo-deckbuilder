@@ -40,7 +40,6 @@
     .orientation-band { gap: 10px; width: calc(100% - 28px); margin-block: 12px 0; padding: 12px 14px; border-left-width: 6px; }
     .orientation-band h2 { margin: 2px 0 4px; font-size: 22px; }
     .orientation-band p { font-size: 14px; line-height: 1.4; }
-    .orientation-band-actions { gap: 8px; }
   }
 }
 

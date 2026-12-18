@@ -14,6 +14,11 @@ import { softFailure } from "../platform/soft-failure.ts";
 import type { SavedSession, SessionSetup } from "../mat/engine-session.ts";
 
 export const REDO_EVENT = "redo";
+/**
+ * The mode whose Clearance Level gate Redo the Meeting sits behind (owner, Dec 13: Kata Problems, Level 6): its redos
+ * are listed there, so the result, Sensei's Review and Instant Replay offer a redo only once Kata is open.
+ */
+export const REDO_GATE_MODE = "kata";
 const KEY = saveKey("paper-fu-redos-v1");
 const KEEP = 12;
 

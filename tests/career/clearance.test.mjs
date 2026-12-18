@@ -285,3 +285,47 @@ test("revision 3: a career saved on the Dec 11 track keeps its level and share o
     assert.deepEqual(storeOn(storage).get().state.merit, loaded.merit);
   }
 });
+
+test("the effort bonus pays for effort: Auto turns finished unwatched earn none of it (earnRules.autoPlay.unwatchedEffortShare)", () => {
+  assert.equal(packs.earnRules.autoPlay.unwatchedEffortShare, 0);
+  const effort = (control) => pay(fresh(), { event: "saga", ...(control ? { control } : {}) }).lines.find((line) => line.id === "effort");
+  const hand = effort();
+  assert.equal(hand.merit, Math.round(100 * (packs.earnRules.eventMeritMultipliers.saga - 1)), "played by hand: the full bonus");
+  assert.equal(hand.rate, undefined);
+  const watched = effort({ turns: 8, autoTurns: 8 });
+  assert.ok(watched.merit > 0 && watched.rate === undefined, "Auto turns watched keep it (at the Auto share like every line)");
+  const skipped = effort({ turns: 8, autoTurns: 8, unwatchedTurns: 8 });
+  assert.equal(skipped.merit, 0);
+  assert.equal(skipped.rate, 0);
+  const half = effort({ turns: 8, autoTurns: 4, unwatchedTurns: 4 });
+  assert.equal(half.rate, 0.5);
+});
+
+test("Story Mode pays just under the Corporate Ladder an hour (owner, Dec 13), by hand and at the typical Auto mix", async () => {
+  const { modeRate } = await import("../../scripts/measure/progression-measure.mjs");
+  for (const auto of [null, "none"]) {
+    const story = modeRate(economy, "story", { auto });
+    const ladder = modeRate(economy, "ladder", { auto });
+    assert.ok(story < ladder, `${auto ?? "typical"}: Story ${story} vs Ladder ${ladder}`);
+    assert.ok(story >= ladder * 0.9, `${auto ?? "typical"}: Story ${story} is within 10% of the Ladder's ${ladder}`);
+  }
+});
+
+test("the effort bonus kept for attended turns is never charged to the Timesheet or weighted as unwatched (Codex, PR #62)", () => {
+  // A Certified Ladder win, 4 turns by hand and 4 Auto turns skipped: the bonus for the 4 attended turns.
+  const control = { turns: 8, autoTurns: 4, unwatchedTurns: 4 };
+  const bout = (index) => receipt({ matchId: `effort-${index}`, mode: "quick-duel", event: "field-test", control });
+  const effortOf = (payroll) => payroll.lines.find((line) => line.id === "effort");
+  const empty = economy.applyMatchResult(fresh(), bout(0)).payroll;
+  let state = fresh();
+  // Fill the day's Timesheet with Ladder auto-battles.
+  for (let index = 0; index < 200; index += 1) state = economy.applyMatchResult(state, receipt({ matchId: `fill-${index}`, table: "auto-battle", event: "field-test", timesheet: { source: "ladder-auto" } })).state;
+  const full = economy.applyMatchResult(state, bout(1)).payroll;
+  assert.ok(full.lines.some((line) => line.id === "timesheet" && line.short > 0), "the Timesheet is full");
+  assert.ok(effortOf(empty).merit > 0);
+  assert.equal(effortOf(full).merit, effortOf(empty).merit, "the same effort bonus whatever the Timesheet holds");
+  assert.ok(effortOf(full).counted >= effortOf(full).merit * rules.weights.watched, "counted as attended play, not as unwatched");
+  // Story: exempt from the Timesheet, and its kept bonus counts as attended play too.
+  const story = economy.applyMatchResult(fresh(), receipt({ matchId: "effort-story", event: "saga", control })).payroll;
+  assert.ok(effortOf(story).counted >= effortOf(story).merit * rules.weights.watched);
+});

@@ -11,3 +11,4 @@ area they probe changes. Each file's header says how to run it.
 - `route-smoke.mjs`: every main route of a built site on a phone, light and dark, with a veteran save (Home also wide).
   Home dismisses the reprint notice and needs a tappable Department Bulletin; Cards checks List view, an empty search,
   then Cards tiles. `--only home,cards` runs a subset.
+- `action-groups-check.mjs`: browser check that action groups pair or stack deliberately (no straggler, 44px, no split labels) from 320 to 1440, light and dark.

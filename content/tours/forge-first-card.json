@@ -43,13 +43,6 @@
       "outro": "You have the shape of it now. Show me how on the Forge's home runs this again any time."
     }
   ],
-  "offer": {
-    "eyebrow": "First time in the Forge?",
-    "title": "Take the 2-minute how-to",
-    "text": "A trainer from The Fundamentals lights up what to press, one step at a time. You finish with your own card in your Market.",
-    "accept": "Show me how",
-    "decline": "I'll look around"
-  },
   "outro": "You've got it from here. Show me how on the Forge's home runs this again any time.",
   "steps": [
     {
