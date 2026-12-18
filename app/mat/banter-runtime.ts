@@ -9,7 +9,7 @@ import { faceOff as legacyFaceOff, rivalryFor, voiceLine } from "./fighter-voice
 import { fileResult, parseBanterMemory, priorPairMatches, rememberPick, rivalryExchange, seededPick, selectInMatch, selectPostMatch, selectPreMatch, statement, pairKey, withWorldLines, type BanterContext, type BanterMemory, type Facts, type PreMatch, type Said, type Trigger, type Voice, type WorldLine } from "./banter.ts";
 import { campaignDone, readLivingSave } from "../career/living-dojo";
 import { readPersonnel, sealsFor } from "../career/personnel.ts";
-import { saveStorage } from "../platform/save-store.ts";
+import { saveStorage, tryWrite } from "../platform/save-store.ts";
 import { allowedByWorld, currentWorldFlags } from "../story/world-state.ts";
 import worldBanter from "../../content/world-banter.json";
 import banterDropIns from "#drop-ins/banter";
@@ -41,7 +41,7 @@ function readBanterMemory(): BanterMemory {
 }
 function writeBanterMemory(next: BanterMemory) {
   cached = next;
-  try { saveStorage.setItem(KEY, JSON.stringify(next)); } catch { /* storage blocked: banter still works this session */ }
+  tryWrite(saveStorage, KEY, JSON.stringify(next)); // storage blocked: banter still works this session
   return next;
 }
 

@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "edition": "second-printing",
   "source": "content/editions/second-printing/source/published-models.json",
-  "sha256": "c8e160915a63c3763cb94bbc3b4e0d81220fe178358ccebd734210b41af50e51",
+  "sha256": "aa0c9acaea50dbe7196c1160689cd2c1461e3a7c4c9a5da7375f50f45a3aa0da",
   "counts": {
-    "cards": 650,
-    "programs": 608,
+    "cards": 675,
+    "programs": 633,
     "customResolvers": 61
   },
   "vocabulary": {

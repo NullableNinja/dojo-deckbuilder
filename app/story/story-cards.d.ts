@@ -7,6 +7,12 @@ declare module "virtual:saga-cards" {
   export default index;
 }
 
+// The same cards' printed words by catalog ID (engine/story/catalog.mjs storyCardText), imported lazily.
+declare module "virtual:saga-card-text" {
+  const text: Record<string, { rulesText?: string | null; flavorText?: string | null }>;
+  export default text;
+}
+
 declare module "virtual:classic-act-headings" {
   const acts: Array<{ id: string; title: string }>;
   export default acts;

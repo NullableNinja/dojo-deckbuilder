@@ -133,7 +133,11 @@ try {
       const base = { route: hash, kind, width, height, theme, profile };
       if (!tabs.length) { rows.push({ ...base, tab: null, ...(await page.evaluate(measure)) }); continue; }
       for (let index = 0; index < tabs.length; index += 1) {
-        await page.locator(".view-stage .page-tabs-shell:not(.page-tabpanel *) > .page-tabs-bar [role=tab]").nth(index).click();
+        // A page that swaps its tab bar for a select on phones (the Field Manual's "Reference folder") hides the bar;
+        // its tabs still route, so press the hidden tab the way the select would turn the folder.
+        const tab = page.locator(".view-stage .page-tabs-shell:not(.page-tabpanel *) > .page-tabs-bar [role=tab]").nth(index);
+        if (await tab.isVisible()) await tab.click();
+        else await tab.evaluate((element) => element.click());
         await holdStill(page, 400);
         rows.push({ ...base, tab: tabs[index], ...(await page.evaluate(measure)) });
       }
