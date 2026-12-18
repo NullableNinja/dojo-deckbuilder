@@ -1,0 +1,7 @@
+# Decisions: test integrity, Story audit payout (push lane R1, PR #94 review)
+
+Folded into docs/owner-decisions.md by the lead at the end of the Dec 17 push.
+
+| ID | Decision | Why |
+| --- | --- | --- |
+| R1-4b | The Story audit reconciles each bout with its filing, and a completion without a saved receipt fails | Codex review on #94 (two P2s, the lead asked for both). (1) A receipt screen whose engine receipt was not saved passed with nothing compared; now it fails the run, and the light/dark comparison fails when either side has no saved receipt. (2) The receipt's Career Merit is built from the same filing it was checked against (story-play fileAuto -> payStoryAuto), so a bout that was never filed shrank both totals and still passed. scripts/story/audit-story-reconcile.mjs now walks the engine receipt's bouts in order: a bout paid with no reason must match the next Story filing (same opponent, whole id segment, same Merit); a bout with a reason (too short, already paid, ...) is listed as not filed; a bout with no pay is an unexplained missing filing; a filing no bout explains fails. Unit-tested in tests/story/audit-reconcile.test.mjs, which also caught a substring match ("B" inside "DDB") in the first draft. Shown red with the saved receipt dropped (engine/story/saga.mjs) and with the first bout's filing skipped (app/story/story-pay.ts), both reverted. | Claude (push lane R1) | Done |

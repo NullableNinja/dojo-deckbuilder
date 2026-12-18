@@ -3,7 +3,7 @@
 // is set. Plain links that open a new tab with no referrer; nothing loads from the coffee site until one is followed.
 import { useEffect, useState } from "react";
 import { COFFEE_RECORD, SUPPORT_URL, SUPPORT_WORDS, coffeeSlipDue, parseCoffeeRecord, type CoffeeRecord } from "./support";
-import { saveKey, saveStorage, visitStorage } from "./save-store";
+import { saveKey, saveStorage, tryWrite, visitStorage } from "./save-store";
 import { careerStore } from "../career/career";
 import "./support-links.css";
 
@@ -33,7 +33,7 @@ function visitStart(now: number) {
   return now;
 }
 const readCoffee = () => { try { return parseCoffeeRecord(saveStorage.getItem(KEY)); } catch { /* storage blocked or the record unreadable: use the fallback */ return null; } };
-const writeCoffee = (record: CoffeeRecord) => { try { saveStorage.setItem(KEY, JSON.stringify(record)); } catch { /* storage blocked */ } };
+const writeCoffee = (record: CoffeeRecord) => { tryWrite(saveStorage, KEY, JSON.stringify(record)); };
 
 /** Home's "Coffee break?" slip: never in the first visit, only after a few finished matches, at most once a fortnight. */
 export function CoffeeSlip() {

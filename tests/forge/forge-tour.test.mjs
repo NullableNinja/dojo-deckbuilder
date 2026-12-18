@@ -140,12 +140,13 @@ function play(model, { store = memoryStore(), detour = () => undefined, limit = 
   return { runner, seen, views, store };
 }
 
-test("the Forge's how-to validates, is registered for the forge surface and can be started from Settings", () => {
+test("the Forge's how-to validates, is registered for the forge surface and starts from Settings or Show me how", () => {
   assert.ok(TOUR, "content/tours/forge-first-card.json is in app/learn/tour/tours.ts");
   assert.equal(TOUR.surface, "forge");
   assert.equal(TOURS.filter((tour) => tour.surface === "forge").length, 1, "the Forge page runs the one Forge tour");
   assert.match(source("app/learn/tour/tour-starters.ts"), /"forge-first-card":/);
-  assert.ok(TOUR.extra.offer?.accept && TOUR.extra.offer?.decline, "the first-visit offer's words are in the tour file");
+  assert.match(source("app/forge/card-forge-page.tsx"), /data-tour="forge-show-me-how" onClick=\{howTo\.start\}/, "Show me how on the Forge's home starts it");
+  assert.ok(!("offer" in TOUR.extra), "no first-visit sheet: the owner removed it on Dec 14, so its words are gone too");
 });
 
 test("the guide is Alice, Bob, the Dummy or Formless, taking turns run by run, each with a portrait from The Fundamentals", () => {

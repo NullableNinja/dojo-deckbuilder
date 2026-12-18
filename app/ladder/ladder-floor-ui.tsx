@@ -1,5 +1,6 @@
 // The Ladder's floor copy on the page (app/ladder/ladder-floor-copy.ts): the run badges, the Floor 1 first-time
 // briefing, each floor's briefing line, the boss dossier and the floor-cleared note. Presentation only.
+import { useShellHold } from "../shell/shell-busy-hooks";
 import { useFirstVisit } from "../ui/first-visit";
 import { badgeArt, BADGE_WORDS, bossPortrait, floorCopy, type BadgeId } from "./ladder-floor-copy";
 import "./ladder-floor-ui.css";
@@ -14,6 +15,7 @@ export function RunBadge({ id, className = "" }: { id: BadgeId; className?: stri
 export function FloorRules({ floorIndex }: { floorIndex: number }) {
   const copy = floorCopy(floorIndex);
   const [firstTime, dismiss] = useFirstVisit("ladder-floor-1-briefing");
+  useShellHold("intro", Boolean(copy) && floorIndex === 0 && firstTime); // cosmetic news waits behind the briefing
   if (!copy) return null;
   if (floorIndex === 0 && firstTime) return <aside className="ladder-first-briefing" aria-labelledby="ladder-first-briefing-title">
     <RunBadge id="temporary-badge" />

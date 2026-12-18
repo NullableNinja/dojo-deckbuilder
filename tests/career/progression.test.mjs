@@ -131,8 +131,8 @@ test("the menu (lane 38): a veteran save re-seals nothing; every retired mode id
   const state = storeOn(storage).get().state;
   assert.deepEqual(state.modesUsed, ["boss-blitz", "job-board", "quarterly-review", "today"]);
   for (const id of [...Object.keys(retired), "job-board", "quarterly-review"]) assert.equal(accessFor(state)(id).open, true, `${id} stays open at Level ${economy.levelOf(state)}`);
-  assert.equal(MODES.filter((mode) => !mode.within).length, 13, "16 modes before the menu, 13 after (two of them now desks inside Today)");
-  assert.deepEqual(MODES.filter((mode) => mode.within).map((mode) => [mode.id, mode.within]), [["job-board", "today"], ["quarterly-review", "today"]]);
+  assert.equal(MODES.filter((mode) => !mode.within).length, 11, "16 modes before the menu, 13 after it, 11 after the modes merge (docs/design/enhancements-and-consolidation.md M1, M2)");
+  assert.deepEqual(MODES.filter((mode) => mode.within).map((mode) => [mode.id, mode.within]), [["job-board", "today"], ["quarterly-review", "today"], ["kata", "fundamentals"], ["friend-duels", "quick-duel"]]);
   for (const mode of MODES) assert.ok(mode.desk, `${mode.id} has a Desk line`);
 });
 

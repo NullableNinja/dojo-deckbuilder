@@ -89,7 +89,7 @@ export function bossReadiness(data, stagePlan = null) {
   if (!ladder) return ["the rules define no Boss ladder"];
   const planned = Array.isArray(stagePlan) ? ladder.stages.filter((stage) => stagePlan.includes(stage.id)) : ladder.stages;
   const profiles = data.cards.filter((card) => card.subtype === "Boss Profile" && !card.bossRevision);
-  const arsenal = data.cards.filter((card) => ladder.arsenal.subtypes.includes(card.subtype));
+  const arsenal = data.cards.filter((card) => ladder.arsenal.subtypes.includes(card.subtype) && !card.bossRevision);
   return [
     ...planned.flatMap((stage) => stageReasons(data, stage)),
     ...ladder.stages.filter((stage) => !profiles.some((card) => stageFits(card, stage))).map((stage) => `${stage.title}: no Boss Profile that runs fits this stage`),
@@ -171,6 +171,11 @@ const BOSS_FACTS = {
   actualFocusPaidForEventPurchase: (game, run) => heard(run).paid ?? 0,
   targetControllerHasFlag: (game, run, condition) => game.hasFlag(run.bindings?.fighters?.target, condition.flag),
   targetControllerHasLargeMarketPaymentFlag: (game, run) => BOSS_FACTS.targetControllerHasFlag(game, run, { flag: LARGE_MARKET_PAYMENT }),
+  // The boss-memo family: only a revision 3 game has a memo and Composure (engine/bosses/boss-v3-game.mjs).
+  targetIsBoss: (game, run) => Boolean(game.v3) && run.actorId !== game.boss.id,
+  bossMemoShows: (game, run, condition) => game.bossMemoShows?.(condition.what, condition.zone ?? null) ?? false,
+  targetFlustered: (game) => game.isFlustered?.() ?? false,
+  strikeAimedAtPart: (game, run) => game.strikeAimedAtPart?.(run.ctx.attackCard?.instanceId) ?? false,
 };
 for (const kind of BOSS_CONDITIONS) if (!BOSS_FACTS[kind]) throw new Error(`The Second Printing Boss host answers no Boss condition ${kind}`);
 
@@ -193,6 +198,9 @@ const PERFORMED = {
     for (const player of game.livingHumans()) game.placeMark(run, { kind: MARK.playerNextAttack, playerId: player.id, amount: options.powerDelta, threshold: options.threshold, expires: options.expires });
   },
   removeBarrierFromEachActivePlayerFighter: (game, run, options) => { for (const player of game.livingHumans().filter((fighter) => fighter.hp > 0)) game.takeStatus(player, "Barrier", options.amount); },
+  crackBossComposure: (game, run, options) => game.crackComposure?.(options.amount, run.catalogId),
+  bossV3Encounter: () => {},
+  postponeBossDeadline: (game, run, options) => game.postponeDeadline?.(options.turns),
   flagEventPlayerUntilHonor: (game, run, options) => {
     const playerId = run.ctx.eventSeats?.eventPlayer;
     if (playerId !== undefined) game.placeMark(run, { kind: MARK.playerFlag, playerId, flag: options.flag, amount: 0, expires: options.expires });
@@ -206,7 +214,8 @@ const SECOND_PRINTING_BOSS_RULES = /* @__PURE__ */ Object.freeze({
     if (reasons.length) throw new Error(`Second Printing Boss fight: ${reasons.join("; ")}`);
     return stageCardRules(game.data, stage);
   },
-  arsenal(game) { return game.data.cards.filter((card) => game.mode.boss.arsenal.subtypes.includes(card.subtype)).map((card) => game.cardInstance(card)); },
+  /** The shared Arsenal: every Boss card of its subtypes, except a later revision's signature cards (`bossRevision`). */
+  arsenal(game) { return game.data.cards.filter((card) => game.mode.boss.arsenal.subtypes.includes(card.subtype) && !card.bossRevision).map((card) => game.cardInstance(card)); },
   revealTechnique(game, card, target) { game.programEffects(game.boss, card, "onPlay", { opponent: target, attackCard: null }); },
   guardAgainst(game, card, zone) { return game.armBossGuard(card, zone); },
   profileEvent(game, type, event) { game.sourcesHearEvent(type, event); },

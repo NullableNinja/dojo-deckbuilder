@@ -1,0 +1,94 @@
+# Accessibility audit, December 2026
+
+The owner's Phase 3 ask: "run an accessibility review on the main screens and fix what it finds". Target: WCAG 2.2 AA,
+plus the house rules in AGENTS.md (44px touch targets, both themes co-equal, reduced motion honoured).
+
+## How it was checked
+
+- **axe-core 4.10.3** (`npm run a11y:check`, `scripts/probes/a11y-axe.mjs`): WCAG 2.0/2.1/2.2 A and AA rules over
+  Home, Play setup, Story board, Ladder, Today, Collection, Cards, Forge, Learn, Rules, Quick Start, Field Manual and
+  Settings, plus the Quick Duel mat at its three steps (face-off, opening scene card, the mat itself with hand, HUD and
+  Market) and the Field Agent menu. Each in light and dark, at 390 x 844 (phone, touch) and 1360 x 900 (desktop), with a
+  veteran career so every mode is open and reduced motion on. A notice that opens on arrival (for example "Your cards
+  were reprinted") is audited, then closed with Escape and the page under it audited too. The run fails on any serious
+  or critical violation.
+- **By hand, scripted** (`npm run a11y:manual`, `scripts/probes/a11y-manual.mjs`, report only): Tab 40 times through
+  every route on desktop and flag any control that looks the same focused and unfocused (outline, ring, border, fill,
+  text, pseudo-elements and a ring-carrying wrapper are compared, so a permanent paper shadow does not count as focus); count visible h1s and main landmarks;
+  list targets under 44px on a phone; reflow at 320px wide (WCAG 1.4.10); and on Home, open the Field Agent menu with
+  Enter, Tab 25 times, Escape, and check focus went in, stayed in, and came back to the trigger.
+- **By hand**: keyboard-only Quick Duel on desktop and phone (Start, FIGHT!, the scene card, the hand, the dock);
+  200% text (every computed font size doubled at 1280 wide); live regions in the mat source; reduced-motion handling in
+  the mat CSS; colour-only signals.
+
+## Result
+
+After the fixes below, axe reports **no violations of any impact** on every route and state, in both themes and both
+sizes, except two serious items in the mobile lane's file `app/mat/phone-mat.css` (S-1, S-2), which are handed to the lead. The mat deals a random fighter, scene and hand each run, so it was swept several times; S-2 and A11Y-6/7 only show in some deals. The scripted manual checks
+find no invisible focus, no phone target under 44px on the routes, no sideways scroll at 320px, exactly one h1 per
+route, and a correct Field Agent menu (focus in, trapped, Escape closes, focus restored). Story is the one route
+without a `main` landmark (M-1, Story lane).
+
+## Findings by severity
+
+### Serious
+
+| ID | Where | Finding | Status |
+|---|---|---|---|
+| A11Y-1 | Home, Bulletin tab (dark) | "Weekly Incident · 1 of 6" pager label was page ink on the manila folder: #f3f1ec on #a68d5a, 2.8:1 (2.1:1 for the count). | **Fixed**: manila ink (`--pf-manila-ink`) on manila, 7.7:1 light, 5.5:1 dark. `app/home/home-folder.css`. |
+| A11Y-2 | Rules, chapter index (desktop, light) | The open chapter's number was `--pf-action` on `--pf-surface-dim`, 3.7:1 at 10px. An older, dead rule in the same layer set it to `--pf-brass` (2.0:1). | **Fixed**: `--pf-action-text` (the token made for ember text); the dead rule removed. `app/ui/globals.css`. |
+| A11Y-3 | Mat, "Latest filing" label (desktop, light) | `--pf-brass` text on paper, 2.4:1. Set in three places, the winning one `!important`. | **Fixed**: `--pf-brass-text` in all three (6.7:1 light after A11Y-6, 7.0:1 dark). `app/mat/mat.css`. |
+| A11Y-4 | Mat, combat cue word (ATTACK, CERTIFIED, damage) | The big cue word used its frame colour as text: brass on paper, 2.6:1 at 22px. | **Fixed**: a `--vfx-text` shade per cue (`--pf-brass-text` for attack, certified, promotion and boost; `--pf-action-text` for damage); a cue with no text shade (block, debuff, the arena-effect accents) prints its word in `--pf-ink`. The frame keeps the bright colour. `app/mat/mat.css`, `app/mat/arena-card-fx.css`. |
+| A11Y-5 | Forge home (phone) | The five step chips are one sideways-scrolling row with a hidden scrollbar, and nothing in it can take focus, so a keyboard user cannot scroll it (axe `scrollable-region-focusable`). | **Fixed**: the list takes focus (`tabIndex={0}`, it already has an accessible name) and shows the focus ring. `app/forge/forge-home.tsx`, `card-forge.css`. |
+| A11Y-6 | Mat, lane toggle label (desktop, light) | `--pf-brass` on the board recess, 1.8:1 at 7px. Moving it to `--pf-brass-text` left 4.497:1. | **Fixed**: `--pf-brass-text` in both copies of the rule, and the light `--pf-brass-text` token darkened one step, #7a5610 to #76530f (4.7:1 on the recess, 5.1:1 on the dimmest paper; every other use only gains). `app/mat/mat.css`, `app/ui/globals.css`. |
+| A11Y-7 | Mat, lane toggle count (desktop, light) | `--pf-board-ink-soft` (#5b6163) on the board recess, 4.3:1 (3.8:1 on the board canvas). | **Fixed**: the light token darkened to #4d5355 (5.3:1 recess, 4.7:1 canvas). Dark unchanged. `app/ui/globals.css`. |
+| S-1 | Phone mat HUD (dark) | The HP label "25/25 HP" is `--pf-ink` (#f3f1ec) over `--pf-health-high` (#6db393): 2.2:1 without its halo, 4.4:1 with it (axe counts the text-shadow); needs 4.5:1 at 12px. Right-aligned, so it sits on the green fill at high HP and on the dark track at low HP, and one colour cannot serve both. | **Reported to the lead** (mobile lane owns `app/mat/phone-mat.css`). Fix note: give `.phone-mat .pm-hp strong` its own chip, e.g. `padding: 0 4px; background: var(--pf-surface-raised); border-radius: 2px;`, so the label is ink on surface in both themes whatever the fill. |
+| S-2 | Phone mat dock (light) | The damage preview under "Proceed" (`.pm-dock-buttons > button small`, `opacity: .92`) fades on-ember text to #faece1 on #bf4630: 4.4:1 at 12px (4.9:1 without the fade). | **Reported to the lead** (mobile lane, `app/mat/phone-mat.css:299`). Fix note: drop the `opacity: .92`. |
+
+### Moderate
+
+| ID | Where | Finding | Status |
+|---|---|---|---|
+| M-1 | Story board (`#campaigns/story`) | No `main` landmark: `app/story/story-home.tsx` renders `<main>` only on its receipt branch; the board itself has none, so "skip to main" and landmark navigation miss it. | **Reported to the lead** (Story lane is rebuilding it). Fix note: the board's outer element becomes `<main>`. |
+| M-2 | Desktop mat | Several labels are 5-6px (`.impact-readout > span`, `> small`, `> div small` in `app/mat/mat.css`). Not a WCAG failure on its own (zoom scales them), but hard to read at 100%. | Open. Left for the game-mat phase (AGENTS.md); resizing them reflows the impact readout. |
+| M-3 | Card faces at 200% text | A card's summary and tagline are clamped to the printed card, so doubled text is clipped on the face. The full text is in the card inspector one press away. | Accepted: the face is a fixed print layout; the inspector carries the text. |
+
+### Minor
+
+| ID | Where | Finding | Status |
+|---|---|---|---|
+| m-1 | Rules, chapter index | "Shred the record" button (shown once a chapter is certified) is 32px tall (WCAG 2.5.8 needs 24px; the house rule is 44px for touch). Desktop only. | Open, minor. |
+| m-2 | Desktop mat | Fighter name buttons (`.fighter-dossier-name`) are 24px tall: meets WCAG 2.5.8, under the 44px house rule, desktop pointer only. | Open, minor. |
+| m-3 | Desktop shell at 200% text | The sidebar wordmark "DECKBUILDER" is cut at the sidebar edge. | Reported to the lead (screens lane owns the sidebar). |
+
+### Checked and passing
+
+- **Keyboard play**: Start → FIGHT! → the scene card → the mat is reachable with Enter and Tab alone; each step moves
+  focus to its main button; the hand cards, Proceed, the menu, Auto, the log and both HUDs are in the Tab order with
+  visible focus. Decision sheets trap focus.
+- **Modals**: the Field Agent menu, the Play sheets, the first-match offer and the reprint notice open as modal
+  `<dialog>`s; the Field Agent menu traps Tab, closes on Escape and restores focus to its trigger.
+- **Semantics**: the shell search is a combobox with a listbox and `aria-activedescendant`; navigation marks the
+  current page with `aria-current`; the mat announces through polite live regions (the stage line, the turn, decisions,
+  the combat announcer, Auto's announcements, the boss telegraph).
+- **Reduced motion**: the mat's animations sit under `@media (prefers-reduced-motion: no-preference)` and the
+  in-game Motion setting; card motion checks both. (The mat's `motion-full` class reflects the in-game setting only;
+  the system preference is honoured separately in CSS and in `cardMotionDisabled`.)
+- **Colour is not the only signal**: health bars carry numbers, card types carry a printed type word and a badge
+  shape, the active tab and page carry `aria-current` / `aria-selected` and a shape change.
+- **Reflow**: no route scrolls sideways at 320px.
+
+### axe results that are not findings
+
+The fighter card's HP badge (`.cf-badge .cf-num`) and the standard face's cost badge (`.sf-badge .sf-num`) are
+painted by a CSS mask, which axe cannot see through, so it reports the text against the wrong colour (#9b9498 or the
+card back). The painted pixels are `--pf-type-*-on` on `--pf-type-*`: 6.8:1 (character, dark), 9.4:1 (character,
+light), 7.7:1 and 12.6:1 (item). The probe lists these two nodes in `MEASURED_BY_HAND` with this reason; nothing
+else is excluded.
+
+## Automated guard
+
+- `npm run a11y:check` (after `npm run build`): the axe run above; exits 1 on serious or critical.
+- `npm run a11y:manual`: the scripted manual checks, report only.
+- `tests/ui/a11y-contrast.test.mjs` (fast tier): each fixed pair is re-measured from the token values in
+  `app/ui/globals.css` in light and dark, so a later token change that breaks one fails `npm test`.

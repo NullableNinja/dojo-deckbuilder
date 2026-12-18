@@ -36,8 +36,26 @@ Light mode and dark mode are co-equal deliverables. Every route, component, toke
 - Keep touch targets at least 44px and verify desktop, tablet, and mobile layouts in both themes.
 - Use haptic feedback only as a guarded enhancement and never as the only feedback channel.
 
+## Clean code
+
+Use the `martin-clean-code` skill (`.claude/skills/clean-code-skill/`) when you write, refactor or review code.
+
+1. Names say what a thing is or does; no abbreviations a newcomer has to decode.
+2. A function does one thing at one level of abstraction; split it when it passes 60 lines.
+3. A module stays under 500 lines and owns one responsibility.
+4. Every module opens with a short header note saying what it does.
+5. Comments explain why, never what; delete a comment the code can say itself.
+6. No duplication: extract the shared rule or data once, then reuse it.
+7. No dead code: remove unused exports, files and commented-out code (git remembers).
+8. No silent catches: name the failure (`softFailure`) or let it throw.
+9. Rules live in canonical JSON plus generic engine resolvers; never branch on a card or fighter ID or name.
+10. Refactors preserve behaviour: equivalence digests stay byte-identical and tests stay green.
+11. Leave each file cleaner than you found it, and keep `npm run health` from rising (re-record it only downward).
+
 ## Verification
 
 - Run `npm run build` and `npm test` after presentation changes.
+- `npm run verify` is what CI runs. It includes `npm run health`, the code-health ratchet: numbers may fall, never rise. Don't run `npm run health -- --update` to get a pass.
 - Check light and dark modes separately, plus desktop and mobile widths.
+- Screenshots for a PR: `npm run build`, then `npm run shots -- --routes home,cards,#ladder --out shots/<lane>`. One command shoots every route you name at the definition-of-done sizes (360x800, 390x844, 412x915, 844x390 landscape phone, 820x1180 tablet, 1440x900 desktop) in light and dark, from the built site, with a Level 30 save (`--save new` or `--save both` for a fresh player), and writes `index.md` beside the PNGs. It fails when a page does not load, a theme does not apply or a page throws. Options are listed at the top of `scripts/probes/shots.mjs`; `shots/` is ignored by git.
 - Before handoff, check for accidental green styling, theme drift, dead selectors, overlapping cascade layers, and regressions in search, navigation, modals, toasts, and the live field test.

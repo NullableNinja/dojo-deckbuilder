@@ -44,7 +44,15 @@ export const BOSS_CONDITION_FIELDS = /* @__PURE__ */ Object.freeze({
   actualFocusPaidForEventPurchase: FACT,
   targetControllerHasFlag: ["flag", ...FACT],
   targetControllerHasLargeMarketPaymentFlag: FACT,
+  // The boss-memo family (docs/bosses-v3.md §16.3), for any card: the opposing Boss's memo and Composure (revision 3).
+  targetIsBoss: FACT,
+  bossMemoShows: ["what", "zone", ...FACT],
+  targetFlustered: FACT,
+  strikeAimedAtPart: FACT,
 });
+
+/** What a memo can show (`bossMemoShows` `what`). */
+export const MEMO_KINDS = /* @__PURE__ */ Object.freeze(["strike", "windup", "guard", "deadline", "part", "status"]);
 
 export const BOSS_CONDITIONS = /* @__PURE__ */ Object.freeze(Object.keys(BOSS_CONDITION_FIELDS));
 const KNOWN = new Set(BOSS_CONDITIONS);
@@ -53,5 +61,13 @@ export const isBossCondition = (kind) => KNOWN.has(kind);
 /** Why a Boss condition is printed in a shape the host cannot answer (its fields are checked with every condition's). */
 export function bossConditionReasons(condition) {
   if (condition.kind === "targetControllerHasFlag" && !(typeof condition.flag === "string" && condition.flag.trim())) return ["condition targetControllerHasFlag flag"];
+  if (condition.kind === "bossMemoShows") return memoReasons(condition);
   return [];
+}
+
+function memoReasons(condition) {
+  const reasons = [];
+  if (!Array.isArray(condition.what) || !condition.what.length || !condition.what.every((kind) => MEMO_KINDS.includes(kind))) reasons.push("condition bossMemoShows what");
+  if (condition.zone !== undefined && !["High", "Mid", "Low"].includes(condition.zone)) reasons.push("condition bossMemoShows zone");
+  return reasons;
 }

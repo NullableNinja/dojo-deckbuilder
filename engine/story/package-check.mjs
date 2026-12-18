@@ -38,7 +38,7 @@ const suggest = (word, options, noun) => `"${word}" is not ${noun}. Did you mean
 function checkPose(report, file, path, pose, context) {
   const poses = context.refs.poses;
   if (pose === undefined || !poses?.size || poses.has(pose)) return;
-  report.error(file, path, `"${pose}" is not a sprite pose. Did you mean "${closest(pose, poses)}"? (The poses are listed in app/mat/fighter-sprites.ts.)`);
+  report.error(file, path, `"${pose}" is not a sprite pose. Did you mean "${closest(pose, poses)}"? (The poses are listed in app/mat/pose-ids.ts.)`);
 }
 
 /** Where each outside-Story kind's content lives, and the list on the effect that names it (framework §1.3). */

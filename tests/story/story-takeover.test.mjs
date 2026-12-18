@@ -9,6 +9,7 @@ import { handBackToRingside, playOnTape, sagaBoutSession, storyReceipt, takeOver
 import { withEdition } from "../../app/play/editions.ts";
 import { EngineSession } from "../../app/mat/engine-session.ts";
 import { economy } from "../../app/career/career.ts";
+import { autoBoutReceipt } from "../../app/mat/auto-bout-filing.ts";
 import { matchReceipt } from "../../app/career/career-match.ts";
 
 const TABLE = withEdition({ tempo: true, locations: false, balancedMarket: true, houseRules: [] }, "second-printing");
@@ -119,6 +120,21 @@ test("a hand-back keeps the turns played by hand as the player's on the receipt"
   const receipt = storyReceipt(back.session);
   assert.equal(receipt.control.turns - receipt.control.autoTurns, hand.turns - hand.autoTurns);
   assert.equal(handBackToRingside({ ...save, decisions: [...save.decisions, { kind: "action", action: { type: "nonsense" } }] }), null, "a save that no longer replays hands nothing back");
+});
+
+test("a hand-back in the middle of the player's own turn keeps that turn as theirs on the receipt (owner, Dec 13: keep today's pay)", () => {
+  for (const share of [0.1, 0.25, 0.4]) {
+    const { session, tape, mid } = watched(share);
+    const onMat = playByHand(takeOverAtBeat(session, tape, mid));
+    assert.ok(onMat.game.winner === null && onMat.game.activePlayer === 0 && onMat.humanToAct(), `mid-turn at the hand-back (${share})`);
+    const hand = onMat.turnSplit(0);
+    const back = handBackToRingside(onMat.save());
+    playOnTape(back.session, back.game);
+    const receipt = storyReceipt(back.session);
+    const ledger = autoBoutReceipt(back.session, { source: "story", seat: 0 });
+    assert.equal(receipt.control.turns - receipt.control.autoTurns, hand.turns - hand.autoTurns, `the turn handed back in is the player's (${share})`);
+    assert.equal(ledger.control.autoTurns - receipt.control.autoTurns, 1, "the ledger alone would have given that turn to Auto");
+  }
 });
 
 test("taken over again after a hand-back, the turns played by hand the first time stay the player's", () => {

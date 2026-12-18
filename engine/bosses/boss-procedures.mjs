@@ -12,7 +12,10 @@
 //   returnRouteBossAttackPower              every Boss Attack's Power changes until the next Honor, if the Guard moved;
 //   markEachPlayerNextAttackAgainstBoss     each player's next Attack against the Boss is marked (a Power change);
 //   removeBarrierFromEachActivePlayerFighter  Barrier comes off each active player fighter;
-//   flagEventPlayerUntilHonor               the event's player carries a named flag until the next Honor.
+//   flagEventPlayerUntilHonor               the event's player carries a named flag until the next Honor;
+//   crackBossComposure                      the opposing revision 3 Boss loses N Composure (any card may print it);
+//   postponeBossDeadline                    its running deadline gets N more Boss Turns, using one of its delays;
+//   bossV3Encounter                         a revision 3 Profile's encounter, run by the V3 host (the card describes it).
 // "Until the next Honor", "replace the same card's marker" and "consumed by the next Boss Attack" are the host's marker
 // ledger (engine/bosses/boss-marks.mjs). The readers below give the host its numbers from the card's own program. Nothing here
 // knows a card's name or ID.
@@ -100,6 +103,11 @@ export const BOSS_PROCEDURES = /* @__PURE__ */ Object.freeze({
   twoSidedInspectionScreen: inspectionScreen,
   returnRouteBossAttackPower: returnRoute,
   flagEventPlayerUntilHonor: flagPlayer,
+  // The boss-memo family (docs/bosses-v3.md §16.3): any card may print these; outside a revision 3 Boss fight they do nothing.
+  crackBossComposure: exactly({ amount: (value) => isWhole(value, 1, 2) }),
+  // A revision 3 Profile: its encounter is the host's (engine/bosses/boss-v3-game.mjs); the card only describes it.
+  bossV3Encounter: (op) => op.trigger === "passive" && exactly({})(op),
+  postponeBossDeadline: exactly({ turns: 1 }),
 });
 
 /**

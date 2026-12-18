@@ -82,18 +82,20 @@ function payWithinCaps(points, cap, ledger, quarter) {
  * Score one rule for one seat over an event log.
  * @param {object} rule a scoring rule from content/scoring.json
  * @param {object[]} events the engine event log (game.events or result.events)
- * @param {{ seat: number, quarterRounds?: number, earnedToday?: number }} options earnedToday: what this rule already
- *   paid today in earlier matches, so the perDay cap holds across a whole day
+ * @param {{ seat: number, quarterRounds?: number, earnedToday?: number, auto?: boolean }} options earnedToday: what this
+ *   rule already paid today in earlier matches, so the perDay cap holds across a whole day; auto: the match was Auto's,
+ *   so each event is worth the rule's `autoWeight` share of its points (1 when the rule has none) before the caps
  * @returns {{ id: string, count: number, points: number, capped: number, quarters: Record<number, number> }}
  */
-export function scoreRule(rule, events, { seat, quarterRounds = DEFAULT_QUARTER_ROUNDS, earnedToday = 0 }) {
+export function scoreRule(rule, events, { seat, quarterRounds = DEFAULT_QUARTER_ROUNDS, earnedToday = 0, auto = false }) {
   const cap = rule.cap ?? {};
   const ledger = { quarters: new Map(), day: earnedToday };
   let points = 0;
   let capped = 0;
   const matched = matchingEvents(events, rule.on, rule.where, seat);
+  const weight = auto ? Math.min(1, Math.max(0, rule.autoWeight ?? 1)) : 1;
   for (const event of matched) {
-    const worth = eventPoints(rule.add, event);
+    const worth = eventPoints(rule.add, event) * weight;
     const paid = payWithinCaps(worth, cap, ledger, quarterOf(event.round, quarterRounds));
     points += paid;
     capped += worth - paid;

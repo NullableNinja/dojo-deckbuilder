@@ -1,4 +1,4 @@
-// The Friends desk (#duel, #duel/<code>): pass-and-play on one device, postcard duels by link (create an invite,
+// The Friends desk (#play/friend, #play/friend/<code>; older #duel links still land here): pass-and-play on one device, postcard duels by link (create an invite,
 // accept one, open a postcard), and the postcard duels in progress on this device. No server and no accounts:
 // every link carries everything the engine needs. Rules are the engine's; this page only sets matches up.
 import { matchEdition } from "../result/match-edition";
@@ -110,7 +110,7 @@ async function handOff(id: string, attempt: Promise<Handoff>, say: (message: str
 const duelRowId = (id: string) => `duel-row-${id}`;
 
 type FriendWay = "table" | "link" | "open";
-const FRIEND_WAYS: { id: FriendWay; label: string }[] = [{ id: "table", label: "Pass and play" }, { id: "link", label: "By link" }, { id: "open", label: "Open an invite" }];
+const FRIEND_WAYS: { id: FriendWay; label: string }[] = [{ id: "table", label: "Pass & play" }, { id: "link", label: "By link" }, { id: "open", label: "Open invite" }];
 const wayPanel = (phone: boolean, id: FriendWay) => (phone ? { role: "tabpanel", id: `friend-way-${id}`, "aria-labelledby": `friend-way-tab-${id}` } : {});
 
 /** Phones: the three ways to play a friend as tabs, one shown at a time (arrow keys move between them). */
@@ -216,7 +216,7 @@ function Desk({ memo }: { memo: HouseMemo | null }) {
   const pastedCode = readPastedCode(paste, "duel");
   const playableCode = pastedCode && (pastedCode.startsWith(`${INVITE_PREFIX}.`) || pastedCode.startsWith(`${POSTCARD_PREFIX}.`)) ? pastedCode : null;
   const pasteError = Boolean(paste.trim() && !playableCode);
-  // Phones show one way to play at a time under three tabs (owner call LP-8): Pass and play, By link, Open an invite.
+  // Phones show one way to play at a time under three tabs (owner call LP-8): Pass & play, By link, Open invite (short enough to share one row at 320px).
   const phone = useMediaQuery("(max-width: 760px), (max-height: 500px) and (orientation: landscape)");
   const [way, setWay] = useState<FriendWay>("table");
   const shows = (id: FriendWay) => !phone || way === id;
@@ -241,7 +241,7 @@ function Desk({ memo }: { memo: HouseMemo | null }) {
         </div>
         {p1 === p2 && <p className="friend-mirror" role="status">Mirror match · both players picked the same fighter.</p>}
         {!memo && <EscalateChoice checked={escalateHere} onChange={setEscalateHere} name="hotseat-escalate" />}
-        <button type="button" className="bout-fight friend-start" onClick={startHotseat}>Start the friendly <span aria-hidden="true">→</span></button>
+        <button type="button" className="bout-fight friend-start" onClick={startHotseat}>Start duel <span aria-hidden="true">→</span></button>
       </section>}
 
       {shows("link") && <section className="friend-panel" aria-labelledby="postcard-title" {...wayPanel(phone, "link")}>

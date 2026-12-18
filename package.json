@@ -34,7 +34,7 @@
     "test:all": "node scripts/check/run-tests.mjs all",
     "health": "node scripts/check/code-health.mjs",
     "digests:record": "node scripts/build/record-digests.mjs",
-    "verify": "npm run check:node && npm run game:generate && npm run game:check && npm run content:check && git diff --exit-code -- content/card-effects.json app/data && npm test && npm run test:slow && npm run workflow:check && npm run build",
+    "verify": "npm run check:node && npm run health && npm run game:generate && npm run game:check && npm run content:check && git diff --exit-code -- content/card-effects.json app/data && npm test && npm run test:slow && npm run workflow:check && npm run build",
     "simulate:modes": "node scripts/measure/simulate-modes.mjs",
     "engine:fingerprint": "node scripts/measure/engine-regression-fingerprint.mjs",
     "field-data": "node --experimental-strip-types scripts/measure/field-data.mjs 3000",
@@ -42,6 +42,9 @@
     "editions:build": "node scripts/build/build-cards.mjs && node scripts/build/build-card-index.mjs && node scripts/build/build-refinable-cards.mjs",
     "cards:trial": "node scripts/measure/card-trials.mjs",
     "story:check": "node scripts/story/check-story-mode.mjs",
+    "daily:build": "node --experimental-strip-types --no-warnings scripts/build/build-daily-rotation.mjs",
+    "daily:check": "node --experimental-strip-types --no-warnings scripts/build/build-daily-rotation.mjs --check",
+    "daily:rates": "node --experimental-strip-types --no-warnings scripts/build/build-daily-rotation.mjs --rates",
     "story:import": "node scripts/story/story-import.mjs",
     "story:schema": "node scripts/story/story-schema.mjs",
     "story:assets": "node scripts/story/story-asset-inventory.mjs --check",
@@ -50,6 +53,8 @@
     "measure:story": "node scripts/story/measure-story-mode.mjs",
     "auto:styles": "node --experimental-strip-types scripts/measure/auto-styles-report.mjs",
     "shell:check": "node scripts/check/shell-check.mjs",
+    "a11y:check": "node scripts/probes/a11y-axe.mjs",
+    "a11y:manual": "node scripts/probes/a11y-manual.mjs",
     "reminder:check": "node scripts/check/reminder-check.mjs",
     "audit:story": "node scripts/story/audit-story.mjs",
     "story:script": "node scripts/story/story-script.mjs",
@@ -67,6 +72,7 @@
     "check:story-budget": "node scripts/check/check-bundle-budget.mjs",
     "content:check": "node --experimental-strip-types --no-warnings scripts/check/content-check.mjs",
     "art:intake": "node scripts/build/art-intake.mjs",
+    "shots": "node scripts/probes/shots.mjs",
     "check:node": "node scripts/check/node-version.mjs"
   },
   "dependencies": {
@@ -79,6 +85,7 @@
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "6.0.2",
+    "axe-core": "4.10.3",
     "electron": "^44.13.2",
     "typescript": "5.9.3",
     "vite": "8.4.4"

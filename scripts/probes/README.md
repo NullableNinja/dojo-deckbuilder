@@ -1,6 +1,6 @@
 # Probes
 
-One-off measurement and browser-check scripts. No npm script, CI step or test runs them; run them by hand when the
+One-off measurement and browser-check scripts. No CI step or test runs them (the two `a11y:` npm scripts are shortcuts); run them by hand when the
 area they probe changes. Each file's header says how to run it.
 
 - `difficulty-benchmark.mjs`: pits the engine difficulty policies against each other and prints win rates.
@@ -8,6 +8,12 @@ area they probe changes. Each file's header says how to run it.
 - `measure-result.mjs`: screenshots and measures the match result page in a browser.
 - `play-phone-check.mjs`: browser walk of `#play` on phones (targets, overflow), light and dark.
 - `play-phone-shots.mjs`: screenshots of `#play` on phones, light and dark, new and veteran save.
+- `shots.mjs` (`npm run shots`): the shared PR screenshot harness. Every route you name at the six definition-of-done
+  sizes, light and dark, from the built site (AGENTS.md, Verification).
+- `shots-notes-check.mjs`: browser check that the harness closes stacked passing notes (two, and `--notes N`).
 - `route-smoke.mjs`: every main route of a built site on a phone, light and dark, with a veteran save (Home also wide).
   Home dismisses the reprint notice and needs a tappable Department Bulletin; Cards checks List view, an empty search,
   then Cards tiles. `--only home,cards` runs a subset.
+- `action-groups-check.mjs`: browser check that action groups pair or stack deliberately (no straggler, 44px, no split labels) from 320 to 1440, light and dark.
+- `a11y-axe.mjs` (`npm run a11y:check`): axe-core WCAG 2.2 AA over every main route, the mat and the Field Agent menu, light and dark, phone and desktop; exits 1 on serious or critical. See `docs/qa/accessibility-2026-12.md`.
+- `a11y-manual.mjs` (`npm run a11y:manual`): the checks axe cannot make (visible focus on Tab, h1 and landmarks, 44px targets, 320px reflow, the Field Agent menu by keyboard). Report only.
