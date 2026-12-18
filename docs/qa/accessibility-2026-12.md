@@ -185,3 +185,16 @@ and dark. Scripted keyboard pass, plus axe with the sheet closed and open.
 - **Found on the way (not #239's):**
   - The Fundamentals folder tabs' hint was `--pf-muted` on manila at widths over 600px: 3.9:1 in light, 1.4:1 in dark. Fixed (A11Y-D19).
   - At 390×844, the Duel's "Player 2" name field rests under the sticky Start dock, which axe counts as an obscured target. Focused by keyboard it is fully visible at 360, 390 and 412, so Focus Not Obscured passes. It does not show at 360 or 1440.
+
+
+## Sweep 10: more played states (Story mid-board, Ladder run end)
+
+The probe's played states (A11Y-D18) gain three more, from the lead's list:
+- `story-board`: the probe's Story chapter cut to half its actions, so the run is still on the board.
+- `ladder-run-passed`, `ladder-run-out`: a Corporate Ladder run played on the engine's default standing orders
+  (`engine/ladder/orders.mjs`) to a pass, or lost at its first bout until no Spare Uniform is left, so `#ladder` opens
+  on the run's report.
+
+**Found:** at 1440, both themes and both Ladder ends, the Petty Cash chip was a plain span with an `aria-label` over
+`aria-hidden` parts, so a screen reader announced nothing for it (axe aria-prohibited-attr, serious). Fixed (A11Y-D20).
+After the fix, all eight played states are clean at 360 and 1440 in light and dark.
