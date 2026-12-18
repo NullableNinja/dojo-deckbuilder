@@ -148,7 +148,7 @@ function PairPicker({ pairs, busy, dieName, dieText, onRoll }: { pairs: number[]
       })}</ul>
     </details>}
     <button type="button" className="saga-roll" disabled={busy || !pair} onClick={() => pair && onRoll(pair)}>
-      <PaperDie value={null} idle />Roll dice
+      <span className="saga-die is-idle" aria-hidden="true"><i>⚂</i></span>Roll dice
     </button>
   </>;
 }
