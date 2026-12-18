@@ -64,8 +64,6 @@ export default function KataMat({ problemId, from, guided, motion }: { problemId
   const opponent = session.game.players[1];
   const playerAttacked = session.game.events.some((event) => event.type === "attack" && event.attacker === 0);
   const objective = `Knock out ${opponent.character.name} before your Yell ends. ${opponent.hp} HP left.`;
-  // On the phone mat the goal is one row (title and stars as a toggle, then the actions), so the arena keeps its height;
-  // the objective opens under the toggle and is always in the panel's name for screen readers (app/learn/kata.css).
   const briefing = <aside className={`kata-goal${goalOpen ? " is-open" : ""}`} aria-label={`Kata Problem ${problem.number}: ${problem.title}. ${objective}`}>
       <span className="kata-goal-number">No. {problem.number}</span>
       <div><b className="kata-goal-title">{problem.title}</b><button type="button" className="kata-goal-toggle" aria-expanded={goalOpen} onClick={() => setGoalOpen((open) => !open)}><b>{problem.title}</b> <span aria-hidden="true">{stars(problem.difficulty)}</span><i aria-hidden="true">{goalOpen ? "▾" : "▸"}</i></button>
