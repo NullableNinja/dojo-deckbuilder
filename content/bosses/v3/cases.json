@@ -1,5 +1,5 @@
 {
-  "$comment": "Bosses V3 Cases (docs/bosses-v3.md \u00a75): each case's three encounters, Rival to Final Boss, played with the player's own team. Briefings and twists stay in content/case-files.json; build step 5 points the Cases tab here. hpScale (0.5-1.5) scales this Case's Boss HP: a Case is a three-stage gauntlet.",
+  "$comment": "Bosses V3 Cases (docs/bosses-v3.md \u00a75): each case's three encounters, Rival to Final Boss, played with the player's own team. Twists stay in content/case-files.json, and so do briefings, unless a V3 Case's lineup no longer fits its story: then `briefing` here is shown while the Case deals V3 (app/play/boss-rules.ts caseBriefing). hpScale (0.5-1.5) scales this Case's Boss HP: a Case is a three-stage gauntlet.",
   "revision": 3,
   "cases": [
     {
@@ -18,7 +18,8 @@
         "buffer-mini-boss",
         "warranty-void-final-boss"
       ],
-      "hpScale": 0.75
+      "hpScale": 0.75,
+      "briefing": "Cones are blocking the fire lane, the floor is wet on purpose, and a warranty has gone missing in a very literal, very armed way. Night court is in session and the lights are off."
     },
     {
       "id": "seating-chart",
@@ -27,7 +28,8 @@
         "clipwell-mini-boss",
         "foldwell-final-boss"
       ],
-      "hpScale": 0.75
+      "hpScale": 0.75,
+      "briefing": "Form 11-B has been filed in triplicate, the Stamp Custodian has approved nothing all week, and the Supreme Director of Seating has promoted a folding chair over your head."
     },
     {
       "id": "the-cabinet",
