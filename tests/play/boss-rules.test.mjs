@@ -82,13 +82,24 @@ test("Draw another ladder never deals the same three Bosses again (lead review o
   assert.equal(next, 999, "the first seed with a different ladder");
 });
 
-test("a Case's briefing tells the story of the Bosses it deals (stack review P7: no trolley or dragon in a V3 Case)", () => {
-  for (const id of ["traffic-court", "seating-chart", "refund-denial", "the-cabinet"]) {
-    const file = { id, briefing: "the original briefing" };
+test("a Case's briefing tells the story of the Bosses it deals: the real 11-A to 11-C briefings name no retired Boss once V3 is on (stack review P7, re-review T2)", async () => {
+  const { loadSecondPrintingGameData } = await import("../../engine/rules-loader.mjs");
+  const data = await loadSecondPrintingGameData();
+  const files = JSON.parse(readFileSync(new URL("../../content/case-files.json", import.meta.url), "utf8")).cases;
+  // The words that identify a retired Profile: its name's own words, less any a V3 Boss still uses (the Acting Lock is
+  // the Archive's part now).
+  const inV3 = roster.roster.map((entry) => entry.summary).join(" ").toLowerCase();
+  const RETIRED = ["DDB-BPR-CORE-006", "DDB-BPR-CORE-007", "DDB-BPR-CORE-012", "DDB-BPR-CORE-013", "DDB-BPR-CORE-014"];
+  const words = RETIRED.flatMap((id) => data.byId.get(id).name.replace(/'s\b/g, "").split(/[^A-Za-z-]+/)).map((word) => word.toLowerCase()).filter((word) => word.length >= 5 && !inV3.includes(word));
+  const named = (text) => words.filter((word) => new RegExp(`\\b${word}\\b`, "i").test(text));
+  for (const id of ["refund-denial", "traffic-court", "seating-chart"]) {
+    const file = files.find((entry) => entry.id === id);
     assert.equal(caseBriefing(file), file.briefing, `${id}, switch off: the original`);
-    const live = caseBriefing(file, true);
-    assert.doesNotMatch(live, /trolley|dragon/i, `${id}, switch on: no retired Boss`);
+    assert.deepEqual(named(caseBriefing(file, true)), [], `${id}, switch on: no retired Boss`);
   }
-  assert.notEqual(caseBriefing({ id: "traffic-court", briefing: "x" }, true), "x", "Traffic Court has its own V3 briefing");
-  assert.equal(caseBriefing({ id: "the-cabinet", briefing: "x" }, true), "x", "a Case whose story still fits keeps it");
+  // The check can fail: the original 11-B and 11-C stories are the retired Bosses'.
+  for (const id of ["traffic-court", "seating-chart"]) assert.ok(named(files.find((entry) => entry.id === id).briefing).length, `${id}'s original names a retired Boss`);
+  // The Cabinet (00-0) keeps its briefing: its filing cabinet is the Archive, a V3 Boss.
+  const cabinet = files.find((entry) => entry.id === "the-cabinet");
+  assert.equal(caseBriefing(cabinet, true), cabinet.briefing);
 });

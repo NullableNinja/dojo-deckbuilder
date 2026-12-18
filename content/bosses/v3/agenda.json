@@ -195,13 +195,19 @@
             "verb": "strike",
             "card": "DDB-BAT-BBZ-022",
             "power": 2,
-            "target": "highestHp"
-          },
+            "answer": "none"
+          }
+        ],
+        [
           {
             "verb": "strike",
             "card": "DDB-BAT-BBZ-023",
-            "power": 2,
-            "target": "highestHp"
+            "power": 2
+          },
+          {
+            "verb": "strike",
+            "card": "DDB-BAT-BBZ-022",
+            "power": 2
           }
         ]
       ]

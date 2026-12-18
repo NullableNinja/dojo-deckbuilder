@@ -36,7 +36,7 @@
       "stage": "mini-boss",
       "encounter": "cinder-mini-boss",
       "rotation": true,
-      "summary": "Composure 4. Two strikes a turn; her objections Scorch on a Hit, and every other turn she puts up a Guard first. From half HP she winds up a Closing Argument every third turn. Answer: Block the objection; interrupt the argument."
+      "summary": "Composure 4. Two strikes a turn; her objections Scorch on a Hit, and every other turn she puts up a Guard first. From half HP she drops her Guards and winds up a Closing Argument every third turn. Answer: Block the objection; interrupt the argument."
     },
     {
       "profile": "DDB-BPR-CORE-004",
@@ -64,7 +64,7 @@
       "stage": "final-boss",
       "encounter": "archive-final-boss",
       "rotation": true,
-      "summary": "Composure 3. Two strikes a turn. An Acting Lock (8 HP) takes 3 off your Mid strikes until broken. Then an Overdue Notice repeats (+2 Power; 6 damage delays it); below 30% it winds up the Final Index every third turn. Answer: break the lock; delay; interrupt."
+      "summary": "Composure 3. Two strikes a turn. An Acting Lock (8 HP) takes 3 off your Mid strikes until broken. Then an Overdue Notice repeats every 2 turns (+2 Power; 6 damage delays it); below 30% it winds up the Final Index every third turn. Answer: break the lock; delay; interrupt."
     }
   ]
 }

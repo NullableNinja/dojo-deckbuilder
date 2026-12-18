@@ -217,7 +217,7 @@ test("P5: fairness reads each strike's riders from its program and counts only t
 });
 
 // ---------- Stack review P7: what the player reads matches what the encounter deals ----------
-test("P7: every roster summary states its encounter's numbers: Composure, part HP and reduction, deadline Power and delay, phase triggers, wind-up names and pace, two strikes", () => {
+test("P7: every roster summary states its encounter phase by phase: Composure, each trigger in its own clause and in order, parts (name, HP, zone, reduction), deadlines (name, Power, delay, repeat pace), wind-ups (name, pace), Guard cadence, two strikes", () => {
   for (const entry of V3_ROSTER) {
     const encounter = V3_ENCOUNTERS.find((candidate) => candidate.id === entry.encounter);
     const said = entry.summary;
@@ -233,20 +233,59 @@ test("P7: every roster summary states its encounter's numbers: Composure, part H
     const twoStrikes = encounter.phases.some((phase) => phase.turns.some((turn) => turn.filter((step) => step.verb === "strike").length === 2));
     if (twoStrikes) assert.match(said, /[Tt]wo strikes/, `${entry.encounter}: posts two strikes a turn`);
     assert.doesNotMatch(said, /one strike a turn|strikes twice/, `${entry.encounter}: stale strike count`);
-    for (const part of standing.filter((step) => step.verb === "armorPart")) assert.ok(said.includes(`takes ${part.reduction} off`), `${entry.encounter}: ${part.id} takes ${part.reduction} off`);
-    for (const phase of encounter.phases.slice(1)) for (const branch of phase.trigger.anyOf ?? [phase.trigger]) assert.ok(TRIGGER_WORDS.some(([key, words]) => branch[key] !== undefined && words(branch[key]).test(said)), `${entry.encounter} ${phase.id}: says when it starts (${JSON.stringify(branch)})`);
-    for (const phase of encounter.phases.filter((candidate) => candidate.trigger?.anyOf)) assert.match(said, /, or /, `${entry.encounter} ${phase.id}: either trigger starts it`);
-    for (const phase of encounter.phases.filter((candidate) => candidate.turns.flat().some((step) => step.notice))) assert.ok(said.includes(`every ${PACE[phase.turns.length]} turn`), `${entry.encounter} ${phase.id}: winds up every ${PACE[phase.turns.length]} turn`);
+    phaseClauses(encounter, said).forEach((clause, index) => assert.deepEqual(clauseProblems(encounter, index, clause), [], `${entry.encounter} ${encounter.phases[index].id}: "${clause}"`));
   }
 });
 
 const PACE = { 1: "", 2: "other", 3: "third", 4: "fourth" };
-/** How a summary says a phase trigger: "half HP" or "N%", "breaks"/"broken" for a part, "fires" for a deadline. */
-const TRIGGER_WORDS = [
-  ["hpFractionAtMost", (fraction) => (fraction === 0.5 ? /half HP/ : new RegExp(`${Math.round(fraction * 100)}%`))],
-  ["partBroken", () => /breaks|broken/],
-  ["deadlineFired", () => /fires/],
-];
+/** How a summary says a phase trigger: "half HP" or "N%", "Once it breaks"/"Then" for a part, "fires" for a deadline. */
+const TRIGGER_WORDS = {
+  hpFractionAtMost: (fraction) => (fraction === 0.5 ? /half HP/ : new RegExp(`${Math.round(fraction * 100)}%`)),
+  partBroken: () => /Once it breaks|Then /,
+  deadlineFired: () => /Once it fires/,
+};
+const titled = (id) => id.split("-").map((word) => word[0].toUpperCase() + word.slice(1)).join(" ");
+const guardsOf = (phase) => phase.turns.map((turn) => turn.some((step) => step.verb === "guardUp"));
+
+/** The summary cut into one clause per phase: phase 0 up to the first trigger, then from each phase's trigger to the
+ * next (or "Answer:"). A phase whose trigger is missing, or found out of phase order, fails here. */
+function phaseClauses(encounter, said) {
+  const end = said.indexOf("Answer:") < 0 ? said.length : said.indexOf("Answer:");
+  const starts = encounter.phases.slice(1).map((phase) => Math.min(...(phase.trigger.anyOf ?? [phase.trigger]).map((branch) => {
+    const [key] = Object.keys(branch);
+    const at = said.slice(0, end).search(TRIGGER_WORDS[key](branch[key]));
+    assert.ok(at >= 0, `${encounter.id} ${phase.id}: says when it starts (${JSON.stringify(branch)})`);
+    return at;
+  })));
+  starts.forEach((at, index) => assert.ok(index === 0 || at > starts[index - 1], `${encounter.id}: ${encounter.phases[index + 1].id}'s trigger comes after the phase before it`));
+  const bounds = [0, ...starts, end];
+  return encounter.phases.map((_, index) => said.slice(bounds[index], bounds[index + 1]));
+}
+
+/** What a phase's own clause must say: every trigger branch, a wind-up's name and pace, a new part's name, HP and
+ * what it takes off, a new deadline's name or a repeating one's pace, and how its Guards change. */
+function clauseProblems(encounter, index, clause) {
+  const phase = encounter.phases[index]; const before = encounter.phases[index - 1];
+  const problems = [];
+  const need = (pattern, what) => { if (!(typeof pattern === "string" ? clause.includes(pattern) : pattern.test(clause))) problems.push(what); };
+  for (const branch of phase.trigger?.anyOf ?? (phase.trigger ? [phase.trigger] : [])) { const [key] = Object.keys(branch); need(TRIGGER_WORDS[key](branch[key]), `trigger ${key}`); }
+  if (phase.trigger?.anyOf) need(", or ", "either trigger");
+  for (const windup of phase.turns.flat().filter((step) => step.notice)) { need(data.byId.get(windup.card).name, `wind-up ${windup.card}`); need(`every ${PACE[phase.turns.length]} turn`, "wind-up pace"); }
+  for (const part of (phase.start ?? []).filter((step) => step.verb === "armorPart")) {
+    need(titled(part.id), `part ${part.id}`); need(`(${part.hp} HP)`, "part HP");
+    need(`takes ${part.reduction} off ${part.zone ? `your ${part.zone} strikes` : "every strike"}`, "what the part takes off");
+  }
+  for (const clock of (phase.start ?? []).filter((step) => step.verb === "deadline")) {
+    const again = before?.start?.some((step) => step.verb === "deadline" && step.id === clock.id);
+    if (!again) need(titled(clock.id).replace(/ Deadline$/, ""), `deadline ${clock.id}`);
+    if (clock.repeat) need(`repeats every ${clock.turns} turns`, "deadline repeat pace");
+  }
+  const guards = guardsOf(phase); const had = before ? guardsOf(before).some(Boolean) : false;
+  if (guards.every(Boolean) && !had) need(/a Guard/, "a Guard every turn");
+  else if (guards.some(Boolean) && !guards.every(Boolean) && phase.turns.length === 2) need("every other turn", "a Guard every other turn");
+  else if (!guards.some(Boolean) && had) need(/drops (its|her|his) Guards/, "drops its Guards");
+  return problems;
+}
 
 test("P5/P7: a status step's Crumpled counts toward the turn's worst case, and Mandatory Fun plays differently from Restructuring", () => {
   const table = fairnessTable(data);
@@ -282,17 +321,28 @@ test("F3: fairness spends Crumpled on the first strike past DEF, adds it only to
   assert.equal(worst([[wet, strike("DDB-BAT-BBZ-003"), strike("DDB-BAT-BBZ-001")]], ["DDB-BAT-BBZ-003", "DDB-BAT-BBZ-001"]), two + 2, "Wet Floor: DEF -1 on each strike");
 });
 
-test("F4: every agenda item has a mechanic of its own (deadline, wind-up, part, status, target, Guard) that no other item shares, and none is the opener again", () => {
-  const mechanics = (item) => new Set([
-    ...(item.start ?? []).map((step) => step.verb),
-    ...item.turns.flat().flatMap((step) => [step.notice ? "windup" : null, step.target ? `target:${step.target}` : null, step.verb === "strike" ? null : step.verb]).filter(Boolean),
-  ]);
-  const plan = (item) => JSON.stringify([item.start ?? [], item.turns]);
-  for (const item of V3_AGENDA.pool) {
-    const own = [...mechanics(item)].filter((mechanic) => V3_AGENDA.pool.every((other) => other === item || !mechanics(other).has(mechanic)));
-    assert.ok(own.length, `${item.id} has a mechanic no other item has (it has ${[...mechanics(item)].join(", ") || "none"})`);
-    assert.notEqual(plan(item), plan(V3_AGENDA.opener), `${item.id} is not the opener again`);
-  }
+test("R5: fairness caps Crumpled at its registered cap (2)", () => {
+  const table = fairnessTable(data);
+  assert.equal(table.crumpledCap, 2);
+  const cone = V3_ENCOUNTERS.find((encounter) => encounter.id === "cone-rival");
+  const worst = (stacks) => encounterWorstCasesV3(table, { ...turnsOf(cone, [[{ verb: "status", status: "Crumpled", stacks, target: "player" }, strike("DDB-BAT-BBZ-003")]]), arsenal: ["DDB-BAT-BBZ-003"] })[0].damage;
+  assert.equal(worst(3), worst(2), "a third stack adds nothing");
+  assert.equal(worst(2), worst(1) + 1);
+});
+
+test("F4: played solo, every agenda item posts plans unlike every other item's and unlike the opener's (re-review R2)", () => {
+  // What a solo player meets in an item's first four Boss Turns: its standing pieces and each step's verb, card,
+  // answer, wind-up and status. Power is left out, so a bonus alone never makes two items "different".
+  const shape = (phase) => {
+    const encounter = { ...agendaEncounter(0), id: `shape-${phase.id}`, phases: [{ ...structuredClone(phase), trigger: undefined }] };
+    const { events } = fight([encounter], 1).run({ policy: baselinePolicy, maxSteps: 60000 });
+    const standing = events.filter((event) => event.type === "boss-part" || event.type === "boss-deadline").map((event) => `standing:${event.type}`);
+    const plans = events.filter((event) => event.type === "boss-plan").slice(0, 4).map((event) => event.steps.map((entry) => [entry.verb, entry.cardId, entry.answerable, Boolean(entry.windup), entry.status ?? ""].join(":")).join(" + "));
+    return new Set([...standing, ...plans]);
+  };
+  const shapes = new Map([V3_AGENDA.opener, ...V3_AGENDA.pool].map((item) => [item.id, shape(item)]));
+  // An item plays like another when everything it does, the other does too (old Restructuring was one of the opener's turns).
+  for (const [id, plays] of shapes) for (const [other, theirs] of shapes) if (id !== other) assert.ok([...plays].some((turn) => !theirs.has(turn)), `${id} only does what ${other} does: ${[...plays].join(" | ")}`);
 });
 
 test("F6: the held-card check covers the rest of the wind-up's turn, and a one-turn script wrapping onto its wind-up is fine", () => {

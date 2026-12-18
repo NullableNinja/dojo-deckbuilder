@@ -221,6 +221,12 @@ spent, repeated zones) that can't be posted a turn ahead. Their cards stay in th
 Acting Lock's three-state lock art is reused as the Archive's lock part. The Backlog Registrar's queue deadline idea
 moves into Director Clipwell.
 
+*Superseded (stack review P5/P7):* the per-Boss tables below are the step 1 design. Their strike counts, HP and Guard
+cadence have moved since (every Boss now posts two strikes a turn, the Wet Floor Sign has 10 HP, Foldwell's Guard
+skips its wind-up turn). The numbers in play are `content/bosses/v3/encounters.json`. The text players read is each
+roster entry's `summary` in `content/bosses/v3/roster.json`, which a test checks phase by phase against the
+encounter.
+
 ### Rivals: one question each
 
 **Captain Cone, Prophet of the Double-Parked Path** (DDB-BPR-CORE-002) · ATK 2 · DEF 2 · Speed 5
@@ -317,7 +323,7 @@ order, from the other six. A new item starts at 80%, 60%, 40% and 20% HP.
 | Synergy Session | Wind-up All-Hands Slam (notice 2, interrupt 8). | Interrupt or Block. |
 | Open-Plan Office | Armor part "Cubicle Wall", 15 HP (core strikes lose 2). | Break the wall. |
 | Mandatory Fun | Crumpled 1 on the team, then one strike; then two strikes. | Block the strike that follows the Crumpled. |
-| Restructuring | Two strikes, both aimed at the fighter with the most HP. | Block both with the healthiest fighter. |
+| Restructuring | The announcement: one strike that no answer counts against (a Block still stops damage, but cracks no Composure). Then the usual two strikes. | Block to stop the damage; save your answers for the pair. |
 | Hostile Takeover | Guard every turn, alternating zones. | Break the Guards. |
 
 *As built (step 5b):* behind the `live` switch, in the Second Printing, `app/today/quarterly-raid.ts` deals the week's

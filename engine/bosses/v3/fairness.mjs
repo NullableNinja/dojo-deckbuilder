@@ -16,8 +16,9 @@
 import { fairnessTable as dealtTable, HIGH_PRESSURE } from "../boss-v2-fairness.mjs";
 import { attackPower } from "../../bots/bots.mjs";
 
-/** The table every V3 fairness check reads from the dealt data, with the card programs the riders come from. */
-export const fairnessTable = (data) => ({ ...dealtTable(data), programs: data.secondPrinting?.programs ?? new Map() });
+/** The table every V3 fairness check reads from the dealt data, with the card programs the riders come from and
+ * Crumpled's registered cap. */
+export const fairnessTable = (data) => ({ ...dealtTable(data), programs: data.secondPrinting?.programs ?? new Map(), crumpledCap: data.secondPrinting?.rules?.caps?.Crumpled ?? Infinity });
 export const MAX_FAIR_INTERRUPT = 8;
 const arsenalAttacks = (table, encounter) => encounter.arsenal.map((id) => table.profiles.get(id)).filter((card) => card?.subtype === "Boss Attack");
 const number = (value) => Number.parseInt(String(value ?? 0), 10) || 0;
@@ -84,7 +85,8 @@ function turnDamage(table, encounter, { atk, duePower }, phase, { strikes, holds
   const free = arsenalAttacks(table, encounter);
   if (holds) free.splice(free.indexOf(reserveWorst(table, free, holds)), 1);
   let damage = 0; const landed = [];
-  let crumpled = statuses.filter((step) => step.status === "Crumpled").reduce((total, step) => total + (step.stacks ?? 1), 0);
+  const cap = (stacks) => Math.min(stacks, table.crumpledCap ?? Infinity); // the registered status cap
+  let crumpled = cap(statuses.filter((step) => step.status === "Crumpled").reduce((total, step) => total + (step.stacks ?? 1), 0));
   let wetFloor = statuses.some((step) => step.status === "Wet Floor");
   for (const step of strikes) {
     const card = reserveWorst(table, free, step);
@@ -95,7 +97,7 @@ function turnDamage(table, encounter, { atk, duePower }, phase, { strikes, holds
     // As status-service.mjs strikeDamage: Crumpled adds only to a strike that gets past DEF, and that Hit spends it.
     const base = Math.max(0, power - Math.max(0, table.lowestDef - (wetFloor ? 1 : 0)));
     if (base > 0) { damage += base + crumpled; crumpled = 0; }
-    crumpled += riders.crumpled; wetFloor ||= riders.wetFloor;
+    crumpled = cap(crumpled + riders.crumpled); wetFloor ||= riders.wetFloor;
     landed.push(step);
   }
   return { damage, landed };
