@@ -1,4 +1,4 @@
-// Concept C, "The Paper-Fu Post": the Paper-Fu world reports the fight. A front page with a headline the match earned,
+// Concept C, "The Dojo Post": the Paper-Fu world reports the fight. A front page with a headline the match earned,
 // a press photo of the finishing blow on the fight's own Location, a pull quote in the winner's own voice, a short
 // report written from the match's moments and a box score (a real table). By day it is newsprint; by night it is the
 // late edition. Nothing moves on it but the photo developing once, so reduced motion loses nothing.
@@ -39,7 +39,7 @@ export function DojoPost({ match, still }: { match: LabMatch; still: boolean }) 
     <article className="dp-page">
       <header className="dp-mast">
         <span className="dp-mast-side">{match.mode} edition</span>
-        <b className="dp-mast-name">The Paper-Fu Post</b>
+        <b className="dp-mast-name">The Dojo Post</b>
         <span className="dp-mast-side dp-mast-side--end">Round {hl.rounds} · Final</span>
       </header>
       <p className={`dp-kicker${hl.winner === match.you ? " is-win" : ""}`}>{youWord(match)} · {match.location ?? "The dojo"}</p>

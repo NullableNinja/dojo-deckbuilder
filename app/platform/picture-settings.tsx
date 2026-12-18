@@ -9,7 +9,7 @@ import { playerMessage } from "../ui/player-message.ts";
 
 type Props = {
   picture: AvatarPicture;
-  /** The built-in avatar's image, shown for "Paper-Fu avatar" and under every other choice. */
+  /** The built-in avatar's image, shown for "Fighter avatar" and under every other choice. */
   avatarSrc: string;
   /** The session's sign-in photo, or null (signed out, or the provider gave none). */
   signInPhoto: string | null;
@@ -94,9 +94,9 @@ export function PictureSettings({ picture, avatarSrc, signInPhoto, onChange }: P
   };
 
   return <div className="picture-settings">
-    <p>The face on your ID card. Your Paper-Fu avatar always stays underneath: if a picture cannot load, it shows instead.</p>
+    <p>The face on your ID card. Your fighter avatar always stays underneath: if a picture cannot load, it shows instead.</p>
     <ul className="picture-choices">
-      {choice("built-in", "Paper-Fu avatar", null, "The fighter you chose above.", () => pick(BUILT_IN))}
+      {choice("built-in", "Fighter avatar", null, "The fighter you chose above.", () => pick(BUILT_IN))}
       {signInPhoto && choice("sign-in", "My sign-in photo", picture.source === "sign-in" ? signInPhoto : null, "The photo on the account you signed in with. It is only fetched once you choose it.", () => pick({ source: "sign-in" }))}
       {choice("gravatar", "Gravatar", picture.source === "gravatar" && picture.gravatar ? gravatarUrl(picture.gravatar) : null, "The picture your e-mail has on Gravatar.", null)}
       {choice("upload", "Your own picture", picture.source === "upload" ? picture.upload ?? null : null, "Any picture of yours, cropped square.", null)}

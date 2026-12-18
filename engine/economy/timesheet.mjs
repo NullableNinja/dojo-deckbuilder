@@ -183,3 +183,12 @@ export function mergeTimesheets(left, right) {
   const sources = new Set([...Object.keys(a.bySource), ...Object.keys(b.bySource)]);
   return { day: a.day, used: Math.max(a.used, b.used), carried: Math.min(a.carried, b.carried), bySource: Object.fromEntries([...sources].map((id) => [id, Math.max(a.bySource[id] ?? 0, b.bySource[id] ?? 0)])) };
 }
+
+/**
+ * A match receipt tagged with how it was played, as the reward door files it (app/career/career.ts fileResult): a bout
+ * played by hand carries no tag; any other source names itself, with "Keep going unpaid" and a watched reel's speed
+ * when they apply. A preview of the same filing (the Ladder reel's "+N Merit" stamp) tags it the same way.
+ */
+export function timesheetReceipt(receipt, source, { unpaid = false, speed = 1, watchedSeconds } = {}) {
+  return source === "hand" ? receipt : { ...receipt, timesheet: { source, ...(unpaid ? { unpaid: true } : {}), ...(speed > 1 ? { speed } : {}), ...(Number.isFinite(watchedSeconds) ? { watchedSeconds: Math.round(watchedSeconds * 10) / 10 } : {}) } };
+}

@@ -1,3 +1,4 @@
+// #search: one box over cards, rules, the Field Manual and places, with recent searches and results in groups.
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   SEARCH_GROUP_LABELS,
@@ -110,7 +111,7 @@ export default function SearchPage({ query = "" }: { query?: string }) {
       <div className="search-page-heading">
         <div>
           <span className="eyebrow">Dojo search desk</span>
-          <h1 id="dojo-search-title">Find it. File it. Fight about it.</h1>
+          <h1 id="dojo-search-title"><span className="sr-only">Search: </span>Find it. File it. Fight about it.</h1>
           <p>Search the whole dojo from one index: cards, canonical rules and the Field Manual: terms, rewards, rulings and house rules.</p>
         </div>
         <div className="search-page-paper-art" aria-hidden="true">

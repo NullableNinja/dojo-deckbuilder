@@ -198,9 +198,10 @@ export function RouteCards({ lanes, onChoose, chosen, label = "Choose a route", 
 
 /* ---------------------------------------------------------------- Petty Cash and the merchant */
 
-/** The run's Petty Cash, for the kit row and the merchant's counter. */
+/** The run's Petty Cash, for the kit row and the merchant's counter. Read as one phrase ("5 Petty Cash"): a label on a
+ *  plain span is ignored, so the words are hidden text and the coin, number and word are hidden from screen readers. */
 export function CashChip({ amount }: { amount: number }) {
-  return <span className="lstop-cash" aria-label={cashWords(amount)}>
+  return <span className="lstop-cash"><span className="sr-only">{cashWords(amount)}</span>
     <span className="lstop-cash__coin" aria-hidden="true">¢</span>
     <b aria-hidden="true">{amount}</b><span className="lstop-cash__word" aria-hidden="true">Petty Cash</span>
   </span>;

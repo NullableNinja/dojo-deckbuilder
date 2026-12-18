@@ -165,7 +165,7 @@ export function readCollection(view: CollectionView, career: CareerSnapshot): Co
     mode: "preview",
     label: career.status === "read-only" ? "My Collection · read only" : "New recruit preview",
     summary: career.status === "read-only"
-      ? "This record was saved by a newer version of Paper-Fu, so it is shown read-only and never overwritten. Export it from Settings. Packs opened here are a free preview."
+      ? "This record was saved by a newer version of Dojo Deckbuilder, so it is shown read-only and never overwritten. Export it from Settings. Packs opened here are a free preview."
       : `This browser is not keeping records, so this is a preview of a brand-new profile: the Starter Deck, the Orientation Kit, ${characters.starting.length} fighters and ${bosses.starting.length} Bosses. Packs opened here are free and nothing is saved.`,
     owns: ownership(state),
     foil: foilsOf(state),

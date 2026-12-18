@@ -101,7 +101,7 @@ export function PackCardRow({ slots, flipped, turning, spotlight, showNew, face,
       return <li key={slot.card.catalogId} className={classes} style={{ ["--i" as string]: index }}>
         <button type="button" className="pack-card-button" data-index={index} aria-label={cardLabel(slot, index)} onClick={() => tapCard(index)}>
           <span className="pack-card-inner">
-            <span className="pack-card-back" aria-hidden="true"><b>Paper-Fu</b><small>Department issue</small></span>
+            <span className="pack-card-back" aria-hidden="true"><b>Dojo</b><small>Department issue</small></span>
             {up && face(slot.card)}
             {up && artUrl && <img className="pack-card-front pack-card-art" src={artUrl} alt="" loading="lazy" decoding="async" />}
             {up && slot.foil && <span className="foil-sheen pack-card-foil" aria-hidden="true" />}

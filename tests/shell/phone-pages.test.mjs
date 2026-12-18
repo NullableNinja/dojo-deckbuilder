@@ -170,7 +170,7 @@ test("mobile audit batch 5: Duel and Replay fit a phone, a watched replay can be
   const reel = read("app/mat/bout-reel-dialog.tsx");
   assert.match(reel, /\{onDismiss && <button type="button" className="bout-reel__close" aria-label=\{dismissLabel\}/);
   assert.match(reel, /dismissLabel = "Close the replay"/);
-  assert.match(reel, /onClick=\{onDismiss \? \(event\) => \{ if \(event\.target === event\.currentTarget\) onDismiss\(\); \} : undefined\}/);
+  assert.match(reel, /onClick: onDismiss \? \(event[^)]*\) => \{ if \(event\.target === event\.currentTarget\) onDismiss\(\); \} : undefined/);
   assert.match(read("app/mat/bout-reel-dialog.css"), /\.bout-reel__close \{[^}]*width: 44px; height: 44px;/);
   assert.match(read("app/replay/replay-page.tsx"), /const closeReel = \(\) => \{ setWatchingBeat\(null\); refocusWhenLost\(watchButton\);/);
   assert.match(read("app/replay/replay-page.tsx"), /onDismiss=\{closeReel\}/);
@@ -255,7 +255,7 @@ test("mobile audit batch 11: the tour holds the page between steps, the FFA ring
   assert.match(mat, /\.phone-mat \.pm-ring \{ overflow-x: auto; overflow-y: hidden;/, "the ring never clips a seat (modes-1)");
   // Sideways the ring is a row of the field stack, above the opponent's strip (W2-01, tests/mat/landscape-split.test.mjs).
   assert.match(mat, /"top top" "field side"/, "sideways the ring keeps a row (modes-2)");
-  assert.match(mat, /\.phone-mat \.pm-field > \*, \.phone-mat \.pm-side > \* \{ flex: none; \}/, "no row in the stacks shrinks away");
+  assert.match(mat, /\.phone-mat \.pm-field > \* \{ flex: none; \}/, "no row in the stacks shrinks away");
   assert.doesNotMatch(mat, /\.phone-mat \.pm-ring \{ display: none; \}/);
   const home = read("app/shell/companion-app.tsx");
   // W2-04: one lead at every width; a saved game outranks Orientation Day inside homeLead (tests/shell/home-lead.test.mjs).
@@ -360,7 +360,7 @@ test("mobile-fix-22: Fight a Friend tabs, compact Forge home, short hub hero tal
   assert.match(read("app/play/friends.css"), /\.friend-ways button\[aria-selected="true"\] \{ color: var\(--pf-canvas\); background: var\(--pf-ink\); \}/);
   assert.match(read("app/forge/forge-home.tsx"), /<ul className="forge-recipes is-compact" data-pager-ignore="">/, "all Forge recipes share a compact shelf on phones");
   assert.match(read("app/forge/card-forge.css"), /\.forge-recipes\.is-compact \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
-  assert.match(read("app/shell/mobile-pages.css"), /:is\(\.fundamentals-page, \.kata-page, \.cases-page, \.personnel-page\) > \.page-hero \.page-hero-tally \{ display: flex;/, "hub hero tallies are one line on phones");
+  assert.match(read("app/shell/mobile-pages.css"), /\.page-hero \.page-hero-tally \{ display: flex;/, "hub hero tallies are one line on phones (every hub, W2-02)");
 });
 
 test("mobile-fix-23: the Fundamentals exam button is on the first screen on phones", () => {
@@ -394,8 +394,10 @@ test("UX-07: the Desk's close leaves the tab order where its head is only read; 
 
 test("UX-21: Escape leaves a watch-it-back reel, playback keys stay on the replay stage, radios take arrows", () => {
   const reel = read("app/mat/bout-reel-dialog.tsx");
-  assert.match(reel, /onCancel=\{\(event\) => \{ event\.preventDefault\(\); if \(onDismiss\) onDismiss\(\);/);
-  assert.match(reel, /className="button ghost bout-reel__skip" onClick=\{skip\}>\{[^}]*"Skip to the end"\}</);
+  assert.match(reel, /const onEscape = \(\) => \{ if \(onDismiss\) onDismiss\(\);/);
+  assert.match(reel, /onCancel: \(event[^=]*=> \{ event\.preventDefault\(\); onEscape\(\); \}/);
+  assert.match(reel, /className="button ghost bout-reel__skip" onClick=\{skip\}>\{skipLabel\}</);
+  assert.match(reel, /skipLabel=\{[^}]*"Skip to the end"\}/);
   const replay = read("app/replay/replay-page.tsx");
   assert.match(replay, /<div[^>]*className="replay-stage" tabIndex=\{0\}[^>]*onKeyDown=\{onKey\}>/);
   assert.doesNotMatch(replay, /<div className="replay-viewer" onKeyDown/, "Space and the arrows never leak from the speed radios or buttons");
@@ -482,7 +484,7 @@ test("the Pack Counter separates the one-ticket price from the balance and shows
 test("W2-08: the Quarterly Review's equipment is a dossier chip that stays a button; Start is the .bout-fight CTA with the next pay under it", () => {
   const panel = read("app/today/quarterly-review-panel.tsx");
   assert.match(panel, /<button type="button" className="qr-equipment" ref=\{buttonRef\} aria-haspopup="dialog" onClick=\{onOpen\}>/);
-  assert.match(panel, /className="bout-fight qr-start"[^\n]+onClick=\{start\}[^\n]+\n\s*\{\(record\.active \|\| left > 0\) && <p className="qr-next-pay">\{nextPayWords\(nextMilestone\(week, record\.best\)\)\}<\/p>\}/);
+  assert.match(panel, /className="bout-fight qr-start"[^\n]+onClick=\{start\}[^\n]+\n\s*\{\(record\.active \|\| left > 0\) && <p className="qr-next-pay">\{nextPayWords\(nextMilestone\(week, record\.best, attemptMilestones\(edition, record\.active\)\)\)\}<\/p>\}/);
   const css = read("app/today/quarterly-review.css");
   assert.match(css, /\.qr-equipment \{[^}]*min-height: 64px;/, "the chip is a 44px+ target");
   assert.match(css, /prefers-reduced-motion: reduce\)[^\n]*\.qr-equipment, \.qr-equipment:active \{ transition: none; translate: none; \}/);

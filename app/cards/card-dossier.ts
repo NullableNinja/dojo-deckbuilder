@@ -25,7 +25,7 @@ export function usePrograms(wanted: boolean) {
 export function dossierEntry(card: ProofCard, runs: boolean | null, series: string | undefined) {
   return {
     id: `sp-${card.catalogId}`, name: card.name, cardType: card.cardType ?? card.designType, subtype: card.subtype ?? card.designType, category: card.designType,
-    catalogId: card.catalogId, catalogOrder: 0, deck: "Paper-Fu", lineage: series ? `${series} series` : null,
+    catalogId: card.catalogId, catalogOrder: 0, deck: "Dojo Deckbuilder", lineage: series ? `${series} series` : null,
     availability: runs === null ? null : runs ? "Runs on the engine" : "Not in play yet",
     fpCost: hasTwoPrices(card) ? priceLine(card) : card.fpCost ?? null, focusValue: card.focusValue ?? null, zone: card.zone ?? null, timing: card.timing ?? null,
     rulesText: card.rulesText ?? null, flavorText: card.flavorText ?? null, tags: card.tags ?? [], buildPaths: card.archetypes ?? [],

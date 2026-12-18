@@ -1,3 +1,5 @@
+// Settings' offline controls: which parts of the game to keep for offline play, downloaded through the service
+// worker, with progress and a way to stop.
 import { useEffect, useRef, useState } from "react";
 
 const PACKS = [

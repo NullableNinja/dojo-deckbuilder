@@ -14,7 +14,7 @@ export function CloudAccount() {
   const account = badgeAccount({ configured: cloudEnabled, framed, state: status.state });
   const lines = {
     local: ["Saved on this device", "This build has no sign-in."],
-    framed: ["Open Paper-Fu in its own tab", "Sign-in and account buttons are switched off inside another site's frame."],
+    framed: ["Open Dojo Deckbuilder in its own tab", "Sign-in and account buttons are switched off inside another site's frame."],
     out: ["Keep your progress safe", "Your progress lives only in this browser. Sign in once and it follows you to every device."],
     in: ["On file", status.email ? `Signed in as ${status.email}. Your progress syncs after each change.` : "Your progress syncs after each change."],
     attention: ["On file · needs a look", status.message ?? "Your progress is safe here; syncing will try again."],

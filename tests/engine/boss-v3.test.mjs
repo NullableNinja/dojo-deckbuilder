@@ -173,6 +173,45 @@ test("a wind-up is announced a turn early; enough damage before it lands interru
   assert.equal(kinds(game, "boss-answered").at(-1).answer, "interrupt");
 });
 
+test("a new phase calls off a wind-up that has not landed: the memo shows it called off, beside at most two live strikes (lead review #299 F1)", () => {
+  const game = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => { const tried = fight(RIVAL, seed); stepUntil(tried, () => tried.v3.windup !== null); return tried; }).find((tried) => tried.v3.windup && tried.v3.phase === 0);
+  assert.ok(game, "some seed reaches the first phase's wind-up");
+  const held = game.v3.windup.entry.cardId;
+  const answers = game.v3Stats.answers;
+  // The next announcement boundary, reached below half HP without dealing damage (so nothing interrupts the wind-up).
+  game.boss.hp = 17; game.v3.lastHp = 17;
+  const from = game.events.length;
+  game.announce();
+  const plan = game.events.slice(from).find((event) => event.type === "boss-plan");
+  assert.equal(plan.phase, 1, "the next plan is the new phase's");
+  assert.deepEqual(game.events.slice(from).filter((event) => event.type === "boss-windup-cancelled").map((event) => [event.card, event.reason]), [[held, "new-phase"]]);
+  assert.ok(plan.steps.find((entry) => entry.windup)?.cancelled, "the landing is on the memo, called off");
+  assert.ok(plan.steps.filter((entry) => entry.verb === "strike" && !entry.cancelled).length <= 2);
+  assert.equal(game.v3.windup, null);
+  assert.equal(game.v3Stats.answers, answers, "a phase change is not the player's answer");
+  const arsenal = [...game.boss.deck, ...game.boss.discard, ...game.v3.plan.steps.map((entry) => entry.card).filter(Boolean)];
+  assert.ok(arsenal.some((card) => card.catalogId === held), "its card is back in the Arsenal at once, so the new phase may reserve it");
+});
+
+test("a called-off landing takes no due Power and no target: a deadline due at the boundary rides on the first live strike (lead re-review #299 R1)", () => {
+  const game = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => { const tried = fight(RIVAL, seed); stepUntil(tried, () => tried.v3.windup !== null); return tried; }).find((tried) => tried.v3.windup && tried.v3.phase === 0);
+  game.boss.hp = 17; game.v3.lastHp = 17;
+  game.v3.duePower = 2; // a deadline fired this turn
+  const from = game.events.length;
+  game.announce();
+  const plan = game.events.slice(from).find((event) => event.type === "boss-plan");
+  const [landing, ...rest] = plan.steps;
+  assert.ok(landing.windup && landing.cancelled);
+  assert.equal(landing.due, 0);
+  assert.equal(landing.targetId, null);
+  assert.equal(rest.find((entry) => entry.verb === "strike" && !entry.cancelled)?.due, 2, "the first live strike carries the due Power");
+  // The shown-only line has no card: a Block against the turn's live strikes still finds its own step.
+  const live = game.v3.plan.steps.find((entry) => entry.verb === "strike" && !entry.cancelled);
+  assert.doesNotThrow(() => game.onBossAttackBlocked(game.players[0], { defense: null }, live.card));
+  const result = game.run({ policy: baselinePolicy, maxSteps: 60000 });
+  assert.notEqual(result.winner, null, "the bout plays on to the end");
+});
+
 test("a deadline delayed by damage, a broken part and a broken Guard are answers", () => {
   const clock = fight(RIVAL, 5);
   clock.boss.hp = 18; clock.v3.lastHp = 18;

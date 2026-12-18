@@ -21,6 +21,7 @@ import { fileRivalryKnockouts } from "../home/rivalry-store.ts";
 import { filedEvents } from "../../engine/scoring.mjs";
 
 import { saveKey } from "../platform/save-manifest.ts";
+import { isJsonList, writeGuarded } from "../platform/unreadable-saves.ts";
 /** The calls these records need; app/platform/save-store.ts provides them in the browser, a test hands in its own. */
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
@@ -72,7 +73,7 @@ function readLedger(storage: Store | null): FiledMatch[] {
 function remember(storage: Store | null, filed: FiledMatch) {
   filedNow.set(filed.resultId, filed);
   const kept = readLedger(storage).filter((entry) => entry.resultId !== filed.resultId);
-  try { storage?.setItem(LEDGER_KEY, JSON.stringify([...kept, filed].slice(-KEEP))); } catch { /* storage blocked: memory keeps it this visit */ }
+  writeGuarded(storage, LEDGER_KEY, JSON.stringify([...kept, filed].slice(-KEEP)), "filed-matches list", isJsonList); // storage blocked: memory keeps it this visit
 }
 
 /** What was filed for this result, if it has been. */

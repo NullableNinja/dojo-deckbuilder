@@ -27,6 +27,9 @@
 .exam-file .page-tabs button:hover { background: var(--pf-manila); }
 .exam-file .page-tabs button.is-on { color: var(--pf-manila-ink); background: var(--pf-manila); border-top: 5px solid var(--pf-action); }
 .exam-file .page-tabs button:focus-visible { outline-color: var(--pf-manila-ink); }
+/* The hint under a tab's name is the folder's ink at every width: the shared tabs' --pf-muted is 3.9:1 on manila in light
+   and 1.4:1 in dark (a11y lane, A11Y-D19). */
+.exam-file .page-tabs button small { color: var(--pf-manila-ink); }
 .exam-file .page-tabpanel { padding: 24px 24px 30px; color: var(--pf-manila-ink); background: var(--pf-manila); border: 1.5px solid var(--file-edge); border-radius: 4px 10px 10px 10px; box-shadow: var(--pf-shadow-paper); }
 
 /* ---------- An exhibit: the examiner's sheet, photo taped on, a dog-eared corner ---------- */
@@ -59,7 +62,6 @@
 .exhibit-intro { margin: 0; padding: 8px 12px; border-left: 3px solid var(--pf-line-strong); color: var(--pf-ink); font: italic 15px/1.5 Georgia, serif; }
 .exhibit-action { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 0; border-block: 1px dashed var(--pf-line-strong); }
 .exhibit-action .button { min-height: 46px; }
-.exhibit-action .button:disabled { border-style: dashed; border-color: var(--pf-line-strong); color: var(--pf-muted); background: var(--pf-surface-dim); box-shadow: none; transform: none; cursor: not-allowed; }
 .exhibit-facts { margin: 0; color: var(--pf-muted); font: 700 12px/1.5 var(--pf-mono); letter-spacing: .04em; text-transform: uppercase; }
 .exhibit-practice ul, .exhibit-techniques ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .exhibit-practice button, .exhibit-techniques a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); color: var(--pf-ink); background: var(--pf-surface-raised); font: 600 14px/1.2 var(--pf-sans); cursor: pointer; }
