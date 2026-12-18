@@ -6,7 +6,7 @@
 // stakeMultiplier?, stakeCapMerit? }. `eventCard`: the rule also grants the card its event names (the Daily Bout's card),
 // as the grant EVENT_CARD. Pure: no clock, no storage, no randomness.
 
-const NOTHING = Object.freeze({});
+const NOTHING = /* @__PURE__ */ Object.freeze({});
 /** The grant of the card an event names: the card, or a foil of it when it is owned (engine/economy/wallet.mjs). */
 export const EVENT_CARD = "event-card";
 

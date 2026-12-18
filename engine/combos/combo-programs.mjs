@@ -48,7 +48,7 @@ const OWN_YELL_WINDOW = "Own Yell, between completely resolved actions";
  *   afterBlock  right after its player's played Defense Blocks (of a printed tag, where the card names one), before
  *               any after-Block Reaction and the Reversal window; the Combo is offered as a question then
  */
-const COMBO_WINDOWS = Object.freeze({
+const COMBO_WINDOWS = /* @__PURE__ */ Object.freeze({
   [OWN_YELL_WINDOW]: { kind: "ownYell" },
   "Reaction immediately after your played Defense Blocks": { kind: "afterBlock" },
   "Reaction immediately after your played Defense Blocks, before its normal Reversal window": { kind: "afterBlock" },
@@ -123,7 +123,7 @@ export const isBlockedAttackSelect = (options) => typeof options?.bind === "stri
 // ---------- Bound selections: your own cards and statuses a Combo chooses, and what it then does with them ----------
 
 /** The piles a Combo may choose your own cards from, by the name the cards print (the play area excludes Equipment). */
-export const SELECT_ZONES = Object.freeze({ hand: "hand", playArea: "played", personalDiscard: "discard", ownEquipped: "equipment" });
+export const SELECT_ZONES = /* @__PURE__ */ Object.freeze({ hand: "hand", playArea: "played", personalDiscard: "discard", ownEquipped: "equipment" });
 const CARD_TYPES = ["Attack", "Defense", "Kata", "Consumable", "Weapon", "Armor", "Gear", "Junk"];
 /** Yes/no facts a card select may print, each with the one value it may print. */
 // exactEnablingDefenseOfCurrentNormalReversal: the very Defense whose Block opened this Reversal window.
@@ -131,7 +131,7 @@ const CARD_TYPES = ["Attack", "Defense", "Kata", "Consumable", "Weapon", "Armor"
 // playedThisYell: an Attack its player played earlier this Yell (still in the play area). numericPrintedPower: a card
 // printing a number as its Attack Power. distinctFromSelectedAttack: never the Attack the Combo then plays (every pick
 // of a hand card already leaves that Attack possible; see comboActivationReady).
-const SELECT_FLAGS = Object.freeze({ movable: true, destroyable: true, permanent: true, ready: true, unbroken: true, ongoing: false, finalUseReserved: false, exactEnablingDefenseOfCurrentNormalReversal: true, paidOrdinaryMarketPurchaseThisAscend: true, playedThisYell: true, numericPrintedPower: true, distinctFromSelectedAttack: true });
+const SELECT_FLAGS = /* @__PURE__ */ Object.freeze({ movable: true, destroyable: true, permanent: true, ready: true, unbroken: true, ongoing: false, finalUseReserved: false, exactEnablingDefenseOfCurrentNormalReversal: true, paidOrdinaryMarketPurchaseThisAscend: true, playedThisYell: true, numericPrintedPower: true, distinctFromSelectedAttack: true });
 /** The printed piles of a select or a move ("hand", or "hand" and "playArea" together). */
 export const selectPiles = (from) => [].concat(from ?? []);
 const pilesKnown = (from) => {

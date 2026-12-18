@@ -16,15 +16,15 @@
 // The full grammar, with an example, is in docs/story/story-package-guide.md ("Scripts in Markdown").
 
 /** Caption deliveries and the label a writer types for each. */
-const CAPTION_LABELS = Object.freeze({
+const CAPTION_LABELS = /* @__PURE__ */ Object.freeze({
   night_book: "NIGHT BOOK", minutes: "MINUTES", narrator_caption: "NARRATOR", memo: "MEMO", sticky_note: "STICKY NOTE", overheard: "OVERHEARD",
 });
 /** Beat kinds written with a label of their own instead of a speaker. */
-const KIND_LABELS = Object.freeze({ action: "ACTION", cut: "CUT", illustration: "ILLUSTRATION", caption: "CAPTION" });
+const KIND_LABELS = /* @__PURE__ */ Object.freeze({ action: "ACTION", cut: "CUT", illustration: "ILLUSTRATION", caption: "CAPTION" });
 /** Run effects an option may write in short form (`xp +3`); anything else is written `effect { ...json }`. */
-const NUMERIC = Object.freeze(["xp", "receipts", "hp", "maxHp", "focus"]);
+const NUMERIC = /* @__PURE__ */ Object.freeze(["xp", "receipts", "hp", "maxHp", "focus"]);
 /** Scene fields with a line of their own; any other scene field is written `META <field>: <json>`. */
-const SCENE_LINES = Object.freeze(["backdrop", "cast", "legacyIds", "beats", "variants"]);
+const SCENE_LINES = /* @__PURE__ */ Object.freeze(["backdrop", "cast", "legacyIds", "beats", "variants"]);
 
 const DELIVERY_OF_LABEL = new Map(Object.entries(CAPTION_LABELS).map(([delivery, label]) => [label, delivery]));
 const KIND_OF_LABEL = new Map(Object.entries(KIND_LABELS).map(([kind, label]) => [label, kind]));

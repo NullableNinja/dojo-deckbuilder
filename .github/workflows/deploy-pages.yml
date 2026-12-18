@@ -133,9 +133,41 @@ jobs:
         with:
           path: dist
 
+  # Accessibility (docs/qa/accessibility-2026-12.md): axe-core WCAG 2.2 AA over every main route, the mat and the Field
+  # Agent menu, light and dark, phone and desktop. Fails on a serious or critical finding, so a contrast or keyboard
+  # regression stops the deploy like a health rise does. Its own job, beside verify, so neither waits on the other.
+  accessibility:
+    needs: art-intake
+    if: ${{ !cancelled() && (needs.art-intake.result == 'success' || needs.art-intake.result == 'skipped') && needs.art-intake.outputs.stopped != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.art-intake.outputs.sha || '' }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies, the probe's Playwright and Chromium
+        run: |
+          npm ci --no-audit --no-fund
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.66.0
+          npx --no-install playwright install --with-deps chromium
+
+      - name: Build the site
+        run: npx --no-install vite build
+
+      - name: Run the accessibility check
+        run: npm run a11y:check
+
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: verify
+    needs: [verify, accessibility]
     permissions:
       pages: write
       id-token: write

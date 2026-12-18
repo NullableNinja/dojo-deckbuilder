@@ -17,8 +17,8 @@
  * bonus (engine/game-base.mjs resolveAttack), so a Location's +1 turns Tempo +1 into +2 and Tempo +2 into +3.
  */
 
-const TEMPO_HOLDERS = Object.freeze(["acts-first", "faster"]);
-const TEMPO_TIE_BREAKS = Object.freeze(["alternate"]);
+const TEMPO_HOLDERS = /* @__PURE__ */ Object.freeze(["acts-first", "faster"]);
+const TEMPO_TIE_BREAKS = /* @__PURE__ */ Object.freeze(["alternate"]);
 
 const number = (value, fallback = 0) => (Number.isFinite(Number(value)) ? Number(value) : fallback);
 

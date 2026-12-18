@@ -17,8 +17,8 @@
 import { coachedPolicy } from "./bots/difficulty.mjs";
 import { policyFor, validSpec } from "./bout/policy.mjs";
 
-export const PERSON = Object.freeze({ kind: "person" });
-export const COMPUTER = Object.freeze({ kind: "computer" });
+export const PERSON = /* @__PURE__ */ Object.freeze({ kind: "person" });
+export const COMPUTER = /* @__PURE__ */ Object.freeze({ kind: "computer" });
 /** The computer on a named judgement (engine/bout/policy.mjs), or the match's own computer without a spec. */
 export const computerController = (spec) => (spec ? Object.freeze({ kind: "computer", spec }) : COMPUTER);
 /** An Auto style, optionally following a coaching call (`plan`: an id the caller's `plans` resolves). */
