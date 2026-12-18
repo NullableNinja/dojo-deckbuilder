@@ -62,6 +62,7 @@
     "check:story-budget": "node scripts/check/check-bundle-budget.mjs",
     "content:check": "node --experimental-strip-types --no-warnings scripts/check/content-check.mjs",
     "art:intake": "node scripts/build/art-intake.mjs",
+    "shots": "node scripts/probes/shots.mjs",
     "check:node": "node scripts/check/node-version.mjs"
   },
   "dependencies": {

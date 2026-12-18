@@ -8,4 +8,6 @@ area they probe changes. Each file's header says how to run it.
 - `measure-result.mjs`: screenshots and measures the match result page in a browser.
 - `play-phone-check.mjs`: browser walk of `#play` on phones (targets, overflow), light and dark.
 - `play-phone-shots.mjs`: screenshots of `#play` on phones, light and dark, new and veteran save.
+- `shots.mjs` (`npm run shots`): the shared PR screenshot harness. Every route you name at the six definition-of-done
+  sizes, light and dark, from the built site (AGENTS.md, Verification).
 - `route-smoke.mjs`: every main route of a built site on a phone, light and dark, with a veteran save.
