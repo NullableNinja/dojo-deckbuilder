@@ -284,7 +284,7 @@ function spoils(run, stop) {
  * Uniform, or ends the run. A grudge match is off the clock: a loss limps on at lossHpShare of Max HP (no Spare
  * Uniform spent, the run goes on).
  */
-export function recordBout(run, { stop, won, hpAfter, opponentId, auto, attempt: filedAttempt, opponentHpAfter }) {
+export function recordBout(run, { stop, won, hpAfter, opponentId, auto, watched = false, attempt: filedAttempt, opponentHpAfter }) {
     // A stop is filed once won; a lost attempt can be retried with a Spare Uniform.
     if (run.status !== "active" || stop !== run.stop || run.bouts.some((bout) => bout.stop === stop && bout.won))
         return run;
@@ -296,7 +296,8 @@ export function recordBout(run, { stop, won, hpAfter, opponentId, auto, attempt:
     if (filedAttempt !== undefined && filedAttempt !== attempt)
         return run;
     const kept = typeof opponentHpAfter === "number" && Number.isFinite(opponentHpAfter) ? { opponentHpAfter: Math.max(0, Math.round(opponentHpAfter)) } : {};
-    const bouts = [...run.bouts, { stop, opponentId, won, hpAfter, auto, attempt, ...kept }];
+    // `watched`: an auto-battle whose reel played on screen to its end (the run commendation counts it like one).
+    const bouts = [...run.bouts, { stop, opponentId, won, hpAfter, auto, attempt, ...kept, ...(auto && watched ? { watched: true } : {}) }];
     const cleared = (kit) => takeEdge(kit, { boss: here.kind === "boss" }).kit;
     if (here.kind === "rival" && !won) {
         const limp = Math.max(1, Math.min(run.hp, Math.ceil(run.maxHp * RIVAL.lossHpShare)));

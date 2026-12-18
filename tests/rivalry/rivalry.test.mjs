@@ -60,16 +60,21 @@ test("a won season leaves a cosmetic stamp; a lost or unjoined one does not", ()
   assert.equal(seasonOfDay(seasonStartDay(SEASON) + SEASON_DAYS), SEASON + 1);
 });
 
-test("a match Auto played counts its K.O.s in full (owner, Dec 17; half on Dec 13), within the same daily cap", () => {
-  // The weight is data (content/scoring.json knockout-filed autoWeight; the engine's scaling is in tests/engine/scoring.test.mjs).
-  assert.equal(AUTO_WEIGHT, 1, "STOP PENALIZING AUTO: the daily cap already bounds it");
+test("a match Auto played counts its K.O.s at half value (owner, Dec 13; kept by the lead Dec 18), within the same daily cap", () => {
+  assert.equal(AUTO_WEIGHT, 0.5, "content/scoring.json knockout-filed autoWeight");
   let entry = fileKnockouts(joined(), { events: knockouts(3), seat: 0, resultId: "auto-1", day: DAY, auto: true });
-  assert.equal(yourTotal(entry), 3);
+  assert.equal(yourTotal(entry), 1.5);
   entry = fileKnockouts(entry, { events: knockouts(2), seat: 0, resultId: "hand-1", day: DAY });
-  assert.equal(yourTotal(entry), 5, "a hand-played match counts the same");
+  assert.equal(yourTotal(entry), 3.5, "a hand-played match counts in full");
   entry = fileKnockouts(entry, { events: knockouts(5), seat: 0, resultId: "auto-2", day: DAY, auto: true });
   assert.equal(entry.kos[DAY], DAILY_CAP, "Auto K.O.s fill the day's cap at most");
-  assert.deepEqual(parseRivalry(JSON.parse(JSON.stringify(entry))), entry, "the day survives the save");
+  assert.deepEqual(parseRivalry(JSON.parse(JSON.stringify(entry))), entry, "a half-K.O. day survives the save");
+});
+
+test("a record saved with half K.O.s (Auto at half value, Dec 13-17) still parses back to itself", () => {
+  const saved = { ...joined(), kos: { [DAY]: 2.5 }, filed: ["auto-1", "hand-1"] };
+  assert.deepEqual(parseRivalry(JSON.parse(JSON.stringify(saved))), saved);
+  assert.equal(yourTotal(parseRivalry(saved)), 2.5);
 });
 
 test("a stored record parses back to itself, and a damaged one is cleaned or refused", () => {

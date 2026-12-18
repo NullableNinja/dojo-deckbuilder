@@ -102,8 +102,9 @@ function useCommendation(run: FieldRun, best: FieldBest, save: (next: FieldRun |
     commendedRun.current = run.id;
     const passed = run.status === "won";
     const firstPassWithFighter = passed && best.byFighter[run.fighterId]?.passed === 1;
-    const foughtShare = run.bouts.length ? run.bouts.filter((bout) => !bout.auto).length / run.bouts.length : 0;
-    setCommendation(careerStore.get().status === "career" ? careerStore.recordFieldTestRun({ runId: run.id, floorsCleared: floorsCleared(run), passed, firstPassWithFighter, foughtShare, timesheetSource: run.orders ? "auto-continue" : "ladder-auto" }) : null);
+    const share = (count: (bout: FieldRun["bouts"][number]) => boolean) => (run.bouts.length ? run.bouts.filter(count).length / run.bouts.length : 0);
+    const [foughtShare, watchedShare] = [share((bout) => !bout.auto), share((bout) => Boolean(bout.auto && bout.watched))];
+    setCommendation(careerStore.get().status === "career" ? careerStore.recordFieldTestRun({ runId: run.id, floorsCleared: floorsCleared(run), passed, firstPassWithFighter, foughtShare, watchedShare, timesheetSource: run.orders ? "auto-continue" : "ladder-auto" }) : null);
     save({ ...run, commended: true });
   }, [run.id, run.status]); // eslint-disable-line react-hooks/exhaustive-deps
   return [commendation, setCommendation] as const;
@@ -128,7 +129,7 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
     ? () => { setCommendation(null); chain.runItBack(freshRun(run.fighterId)); }
     : null;
   const fightYourself = () => fightBoutByHand(run, TABLE(run));
-  const { reel, reelPlace, battling, autoError, auto, reelClosed, reelSkip, takeOver } = useAutoBattle({ run, watch, after, save, setReport });
+  const { reel, reelPlace, battling, autoError, auto, reelClosed, reelSkip, reelPace, reelBeat, takeOver } = useAutoBattle({ run, watch, after, save, setReport });
   // The result UI can load while the player is already watching the bout.
   const watchingBout = reel !== null;
   useEffect(() => {
@@ -160,7 +161,7 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
       {halted && <OrdersLog entries={run.orderLog ?? []} limit={5} label="Last steps on orders" />}
       {chain.failed && <p className="field-auto-error" role="alert">Auto-continue could not finish that step. Nothing more was filed: try again, or take it from here.</p>}
       <ChainReel run={run} chain={chain} />
-      {reel && <BoutReel run={run} reel={reel} place={reelPlace} chain={chain} after={after} onClose={reelClosed} onSkip={reelSkip} onTakeOver={takeOver} />}
+      {reel && <BoutReel run={run} reel={reel} place={reelPlace} chain={chain} after={after} onClose={reelClosed} onSkip={reelSkip} onPace={reelPace} onBeat={reelBeat} onTakeOver={takeOver} />}
       {report && !reel && run.status === "active" && !chain.running && <button type="button" className="button primary field-chain-from-report" onClick={() => { setReport(null); chain.beginWith(run); }}>Auto-continue from here <span aria-hidden="true">⇥</span></button>}
       {!reel && !chain.running && <LadderObjectiveAwards run={run} />}
       <Suspense fallback={<p className="mat-loading paper-stack" role="status">Opening the report…</p>}>

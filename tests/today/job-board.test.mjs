@@ -189,17 +189,27 @@ test("with feeFollowsAuto on, the fee follows the bout's control: a mostly-Auto 
   assert.equal(auto.meritOnly, auto.merit - auto.counted, "the rest is the player's as Merit only");
 });
 
-test("the live fee is the contract's: paid and counted in full however the bout was played (owner, Dec 17)", () => {
+test("the live fee follows the bout's control: hand >= watched >= unwatched, and the unwatched part is charged to the Timesheet", () => {
   const packs = read("content/packs.json");
-  assert.equal(packs.earnRules.jobBoard.feeFollowsAuto, false);
+  assert.equal(packs.earnRules.jobBoard.feeFollowsAuto, true, "lead review of PR #106");
   const economy = loadEconomy({ packs, stamps: null });
   const state = economy.newCareer({ profileId: "jobs", createdAt: "2026-12-05T09:00:00Z", rngSeed: 3 });
-  const fee = packs.earnRules.jobBoard.fees.hazardous;
-  for (const control of [null, { turns: 10, autoTurns: 9, unwatchedTurns: 9 }, { turns: 10, autoTurns: 10, unwatchedTurns: 10 }]) {
-    const payroll = economy.applyJobBoard(state, { day: "2026-12-05", contractId: "job-10", tier: "hazardous", ...(control ? { control } : {}) }).payroll;
-    assert.deepEqual([payroll.merit, payroll.counted, payroll.stubs], [fee.merit, fee.merit, fee["ticket-stub"]], JSON.stringify(control));
-    assert.ok(!payroll.lines.some((line) => line.id === "timesheet"), "never charged to the Timesheet");
-  }
+  const pay = (control, from = state) => economy.applyJobBoard(from, { day: "2026-12-05", contractId: "job-10", tier: "hazardous", ...(control ? { control } : {}) });
+  const hand = pay(null).payroll, watched = pay({ turns: 10, autoTurns: 10 }).payroll, skipped = pay({ turns: 10, autoTurns: 10, unwatchedTurns: 10 });
+  assert.ok(hand.merit >= watched.merit && watched.merit >= skipped.payroll.merit, `paid ${hand.merit} >= ${watched.merit} >= ${skipped.payroll.merit}`);
+  assert.ok(hand.counted >= watched.counted && watched.counted > skipped.payroll.counted, `counted ${hand.counted} >= ${watched.counted} > ${skipped.payroll.counted}`);
+  assert.ok(hand.stubs > 0 && skipped.payroll.stubs === 0, "the Stub needs the turns played yourself");
+  const timesheet = skipped.payroll.lines.find((line) => line.id === "timesheet");
+  assert.deepEqual([timesheet?.source, timesheet?.charged], ["unwatched", skipped.payroll.merit], "the unwatched fee is charged to the Timesheet");
+  assert.equal(skipped.state.timesheet.bySource.unwatched, skipped.payroll.merit);
+  assert.ok(!watched.lines.some((line) => line.id === "timesheet"), "watched Auto is never charged");
+  // A full unwatched room pays the fee nothing; a second filing never charges the room again.
+  const room = economy.timesheet(state, "2026-12-05", "unwatched").allowance;
+  const full = { ...state, timesheet: { day: "2026-12-05", used: room, carried: 0, bySource: { unwatched: room } } };
+  assert.equal(pay({ turns: 10, autoTurns: 10, unwatchedTurns: 10 }, full).payroll.merit, 0);
+  const again = pay({ turns: 10, autoTurns: 10, unwatchedTurns: 10 }, skipped.state);
+  assert.equal(again.payroll.reason, "already-paid");
+  assert.equal(again.state.timesheet.bySource.unwatched, skipped.payroll.merit);
 });
 
 test("a filled punch card pays once", () => {
