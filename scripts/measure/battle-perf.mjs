@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Battle performance probe (docs/perf/battle-baseline-2026-12.md): how smooth and how quick the battle mat is, on a
 // mid-range phone profile (390x844 at DPR 3, touch, CPU 4x slower, DevTools "Fast 3G") and on a desktop. Seeded, so a
-// before/after pair plays the same bout. It serves the build (vite preview) unless --base is given.
+// before/after pair plays the same bout. It serves the build over HTTP/2 with gzip, as GitHub Pages does, unless --base is given.
 //
 //   node scripts/measure/battle-perf.mjs                         both profiles, one bout each, 10-match memory run on desktop
 //   node scripts/measure/battle-perf.mjs --profile phone --memory 0
 //   node scripts/measure/battle-perf.mjs --seed 7 --out reports/battle-perf.json
 //   node scripts/measure/battle-perf.mjs --think 10000          wait 10 s on Play's setup screen before tapping Start
+//   node scripts/measure/battle-perf.mjs --http1                 serve over HTTP/1.1 (the default is HTTP/2 + gzip, as Pages)
 //
 // What it measures, per profile:
 //   - load: first contentful paint, "ready" and time to interactive (ready, pushed past every long task until the main
@@ -17,14 +18,13 @@
 //     tasks (count, total and the part over 50 ms);
 //   - input: tap to next paint on the hand (Event Timing: each interaction's longest event duration), p50/p95/max;
 //   - memory: JS heap and DOM nodes after a forced GC, after each of N Auto matches at 4x (desktop by default).
-import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { createServer } from "node:net";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { frameStats, round, tapStats } from "../lib/battle-perf-stats.mjs";
+import { serveDist } from "./perf-audit.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const require = createRequire(import.meta.url);
@@ -41,6 +41,8 @@ const OPTIONS = {
   thinkMs: Number(flag("--think", 0)),
   dist: flag("--dist", join(ROOT, "dist")),
   base: flag("--base", null),
+  /** HTTP/2 over TLS with gzip, as GitHub Pages serves the site (scripts/measure/perf-audit.mjs); --http1 for HTTP/1.1. */
+  http2: !args.includes("--http1"),
   out: flag("--out", join(ROOT, "reports/battle-perf.json")),
 };
 
@@ -55,17 +57,10 @@ const QUIET_MS = 1000;
 const RESULT_TEXT = /Incident Report|K\.O\. Poster/;
 
 // ---------- Serving ----------
-const freePort = () => new Promise((resolve) => { const server = createServer(); server.listen(0, () => { const { port } = server.address(); server.close(() => resolve(port)); }); });
-
+/** The build, served the way GitHub Pages serves it: HTTP/2 multiplexes the mat's hundred small chunks on one connection. */
 async function serve() {
-  const port = await freePort();
-  const child = spawn(process.execPath, ["node_modules/vite/bin/vite.js", "preview", "--outDir", OPTIONS.dist, "--port", String(port), "--strictPort"], { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"] });
-  await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("vite preview did not start")), 20000);
-    child.stdout.on("data", (chunk) => { if (String(chunk).includes(String(port))) { clearTimeout(timer); resolve(); } });
-    child.on("exit", (code) => reject(new Error(`vite preview exited ${code}`)));
-  });
-  return { base: `http://localhost:${port}/dojo-deckbuilder/`, stop: () => child.kill() };
+  const server = await serveDist(OPTIONS.dist, { http2: OPTIONS.http2 });
+  return { base: `${server.origin}${server.base}`, stop: () => server.close() };
 }
 
 // ---------- In-page instruments (an init script: runs before the app in every document) ----------
@@ -88,7 +83,7 @@ function instruments({ seed, storage }) {
 }
 
 async function openPage(browser, profile, storage = {}) {
-  const context = await browser.newContext({ ...profile.context, serviceWorkers: "block" });
+  const context = await browser.newContext({ ...profile.context, serviceWorkers: "block", ignoreHTTPSErrors: true });
   await context.addInitScript(instruments, { seed: OPTIONS.seed, storage });
   const page = await context.newPage();
   page.setDefaultTimeout(60_000);

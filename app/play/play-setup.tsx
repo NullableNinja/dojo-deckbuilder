@@ -1,6 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
-import { softFailure } from "../platform/soft-failure.ts";
 import { MODE_META, type ModeMeta } from "./mode-card";
 import { ModeBoard, ReadyBar, SetupStep, plainModeName, type FormatCard } from "./play-stepper";
 import { navigate, parseRoute, replaceRoute, subscribeToRoute, type SiteRoute } from "../shell/routing";
@@ -8,29 +7,12 @@ import { saveStorage } from "../platform/save-store.ts";
 const QuickDuelMat = lazyWithRetry(() => import("../mat/match-table.tsx"));
 const FriendMat = lazyWithRetry(() => import("./friend-table.tsx"));
 const KataMat = lazyWithRetry(() => import("../learn/kata-mat.tsx"));
-// The one-bout-at-a-time gate only opens with a mat. It reads the live bout, which carries the rules runtime, so it loads
-// with the mat instead of with the setup screen (docs/perf/battle-baseline-2026-12.md, route bytes).
-const OneBoutGate = lazyWithRetry(() => import("../mat/live-bout-gate").then((module) => ({ default: module.OneBoutGate })));
-
-/**
- * Play is where a match starts, so once its setup screen is idle the mat's code is fetched: Start stays as quick as it
- * was while the mat rode in this page's first download, and the setup screen no longer waits for it. Offline and Data
- * Saver skip it; unlike the shell's prefetches it does run on 3G, where the mat is the slowest thing to wait for.
- */
-function warmTheMat() {
-  if (typeof window === "undefined") return;
-  const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
-  if (!navigator.onLine || connection?.saveData) return;
-  const fetchMat = () => Promise.all([import("../mat/match-table.tsx"), import("../mat/live-bout-gate")]).catch((error) => softFailure("mat-warm-up", error));
-  if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(fetchMat, { timeout: 3000 });
-  else window.setTimeout(fetchMat, 1500);
-}
-warmTheMat();
 import cardsJson from "../data/cards.json";
 import gameDefinitionJson from "../data/game-definition.json";
 import { clearLaunch, LAUNCH_EVENT, peekLaunch, takeLaunch } from "./launch-queue";
 import { storedDuelToResume } from "../mat/saved-match";
 import { confirmSavedMatchReplacement } from "../today/event-handoff";
+import { OneBoutGate } from "../mat/live-bout-gate";
 import { LIVE_RETURN_EVENT } from "../mat/auto-finished";
 import type { QuickDuelStart } from "../mat/match-table";
 import { QUICK_DUEL_HOUSE_RULES, houseRulesForEdition, sanitizeQuickDuelHouseRuleIds } from "./house-rules";
@@ -175,7 +157,7 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
     setMode(id as GameModeId);
     if ((id === "tag-team" || id === "boss-blitz") && !tagMode) setTeam((current) => current.length ? current : [selectedId]);
   };
-  const phone = useMediaQuery("(max-width: 760px), (max-height: 520px) and (pointer: coarse)");
+  const phone = useMediaQuery("(max-width: 760px), (max-height: 520px) and (pointer: coarse), (max-width: 1100px) and (orientation: portrait) and (pointer: coarse)");
   const isPicked = (id: string) => tagMode ? team.includes(id) : selectedId === id;
   const selectedMode = CANONICAL_GAME_MODES.find((entry) => entry.id === mode) ?? CANONICAL_GAME_MODES[0];
   const [step, setStep] = useState<1 | 2 | 3>(() => bossMode && bossTab !== "ladder" ? 2 : 1);
@@ -206,8 +188,8 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
   const houseNames = QUICK_DUEL_HOUSE_RULES.filter((rule) => activeHouseRuleIds.includes(rule.id)).map((rule) => rule.name);
   const resetSettings = () => setSettings({ ...DEFAULT_SETTINGS, guided: settings.guided, motion: settings.motion });
   const formatBrief = clashMode ? <>A free-for-all for {opponents + 1} fighters: you and {opponents} computer opponents, each with one Character and the same starter deck. Attack anyone; they will attack you and each other. Win by being the last fighter standing or by certifying Black Belt.</> : bossMode ? <>Your three-fighter team climbs a Boss ladder. Bosses reveal Arsenal cards until they attack your active fighter. Techniques resolve immediately and Defenses become Boss Guard. Lose all three fighters and the ladder ends.{clearedBosses ? ` Bosses are drawn from the ${clearedBosses.size} Boss Profiles cleared in My Collection.` : ""}</> : tagMode ? <>Three fighters each, one on the mat at a time. Tag once during Initiate before equipping; Equipment and injuries stay with each fighter. A knockout sends in your next fighter; lose all three and the file closes. Reach Black Belt to win outright.</> : <>One fighter. One tactical opponent. A complete {starterDeckSize}-card curriculum, persistent Market, Locations, Reversals, Combos, and Belt progression.</>;
-  const launchLabel = clashMode ? "Open the Free-for-All mat" : tagMode ? (team.length === 3 ? (bossMode ? "Enter the Boss room" : "Open the Tag Team mat") : `Pick ${3 - team.length} more fighter${3 - team.length === 1 ? "" : "s"}`) : "Open the Quick Duel mat";
-  const startLabel = clashMode ? "Enter Free-for-All" : bossMode ? "Enter Boss room" : tagMode ? "Start tag match" : "Start duel";
+  // One name for the one action, on the phone ticket, the rules step and the ready bar (design study W1-08).
+  const startLabel = tagMode && team.length !== 3 ? `Pick ${3 - team.length} more fighter${3 - team.length === 1 ? "" : "s"}` : clashMode ? "Enter Free-for-All" : bossMode ? "Enter Boss room" : tagMode ? "Start tag match" : "Start duel";
   const launch = () => clashMode ? begin({ mode: "standard-clash", fighterId: selectedId, opponents }) : tagMode ? begin({ mode: bossMode ? "boss-blitz" : "tag-team", team }) : begin();
   const formats: FormatCard[] = CANONICAL_GAME_MODES.map((entry) => ({ id: entry.id, number: GAME_MODE_META[entry.id as GameModeId]?.number ?? "", title: entry.title, players: entry.players, fighters: entry.fighters, hook: GAME_MODE_META[entry.id as GameModeId]?.hook ?? "", tone: GAME_MODE_META[entry.id as GameModeId]?.tone }));
   const specials = usePlaySpecials();
@@ -231,7 +213,7 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
   const opponentCount = clashMode ? { value: opponents, onChange: setOpponents } : null;
   const settingsPanel = <RulesStep mode={mode} sessionMode={sessionMode} edition={edition} fighterId={selected.catalogId} format={selectedMode} about={formatBrief}
     settings={settings} onSettings={setSettings} onReset={resetSettings} onRules={() => goTo("rules")}
-    opponents={phone ? null : opponentCount} launchLabel={launchLabel} launchDisabled={tagMode && team.length !== 3} onLaunch={launch} />;
+    opponents={phone ? null : opponentCount} startLabel={startLabel} launchDisabled={tagMode && team.length !== 3} onLaunch={launch} />;
   const previewOpen = bossMode && bossTab === "preview";
   // Phones get one screen: the match as a ticket, each choice a sheet away (app/play/play-phone.tsx). Wider screens keep the desk.
   // Both ask a new player "First match?" once (app/learn/tour/guided-tours.tsx). Boss Blitz's Cases tab replaces the ticket.
@@ -260,7 +242,7 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
       <p className="play-step-settings__lede">Optional. Everything is set to the standard rules; change only what you want.</p>
       {settingsPanel}
     </SetupStep>}
-    {!bossSeries && <ReadyBar summary={readySummary} label={launchLabel} short="Fight" disabled={tagMode && team.length !== 3} onLaunch={launch} onReplays={() => navigate({ page: "replay" })} />}
+    {!bossSeries && <ReadyBar summary={readySummary} label={startLabel} disabled={tagMode && team.length !== 3} onLaunch={launch} onReplays={() => navigate({ page: "replay" })} />}
     <footer className="play-desk__foot"><span>Progress saves on this device.</span><button type="button" className="text-link" onClick={() => goTo("rules")}>Check the rules →</button></footer>
   </main>;
 }
@@ -373,8 +355,8 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
       begin({ mode: start.mode === "dojo-drama" ? "boss-blitz" : start.mode ?? "quick-duel", fighterId: start.fighterId, team: start.team, opponents: start.opponents?.length });
     }
   };
-  if (engineDuel && engineDuel.start !== "resume" && engineDuel.start.event?.kind === "kata" && engineDuel.start.event.id) return <Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><OneBoutGate asks onTakeOver={resumeDuel} onBack={() => setEngineDuel(null)}><Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><KataMat key={engineDuel.key} problemId={engineDuel.start.event.id} from={engineDuel.start.event.from} guided={settings.guided} motion={matMotion} /></Suspense></OneBoutGate></Suspense>;
-  if (engineDuel && engineDuel.start !== "resume" && engineDuel.start.friends && engineDuel.start.restore) return <Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><OneBoutGate asks onTakeOver={resumeDuel} onBack={() => setEngineDuel(null)}><Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><FriendMat key={engineDuel.key} saved={engineDuel.start.restore} meta={engineDuel.start.friends} viewSeat={engineDuel.start.viewSeat ?? 0} hotseatExpectedId={engineDuel.start.hotseatExpectedId} startKey={engineDuel.key} guided={settings.guided} motion={matMotion} sprites={visualOn(loadExperimentSettings(), "fighter-sprites") ? {} : undefined} /></Suspense></OneBoutGate></Suspense>;
+  if (engineDuel && engineDuel.start !== "resume" && engineDuel.start.event?.kind === "kata" && engineDuel.start.event.id) return <OneBoutGate asks onTakeOver={resumeDuel} onBack={() => setEngineDuel(null)}><Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><KataMat key={engineDuel.key} problemId={engineDuel.start.event.id} from={engineDuel.start.event.from} guided={settings.guided} motion={matMotion} /></Suspense></OneBoutGate>;
+  if (engineDuel && engineDuel.start !== "resume" && engineDuel.start.friends && engineDuel.start.restore) return <OneBoutGate asks onTakeOver={resumeDuel} onBack={() => setEngineDuel(null)}><Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><FriendMat key={engineDuel.key} saved={engineDuel.start.restore} meta={engineDuel.start.friends} viewSeat={engineDuel.start.viewSeat ?? 0} hotseatExpectedId={engineDuel.start.hotseatExpectedId} startKey={engineDuel.key} guided={settings.guided} motion={matMotion} sprites={visualOn(loadExperimentSettings(), "fighter-sprites") ? {} : undefined} /></Suspense></OneBoutGate>;
   if (engineDuel) return <Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><QuickDuelMat key={engineDuel.key} start={engineDuel.start} startKey={engineDuel.key} rulesVersion={activeRulesRevision} difficulty={settings.difficulty} table={matTable(engineDuel.start)} agentName={agentName} guided={settings.guided} motion={matMotion} sprites={visualOn(loadExperimentSettings(), "fighter-sprites") ? {} : undefined} onExit={() => setEngineDuel(null)} onRematch={() => rematch(engineDuel.start)} /></Suspense>;
   return <SetupView selectedId={selectedId} setSelectedId={setSelectedId} settings={settings} setSettings={setSettings} begin={begin} mode={mode} setMode={setMode} bossTab={bossTab} setBossTab={setBossTab} goTo={goTo} />;
 }
