@@ -3805,7 +3805,7 @@ body:has(.playtest-shell--live .match-result) > .playtest-vfx-layer--runtime { d
 .scene-reveal-stamp { border: 3px solid var(--pf-action); border-radius: 4px; padding: 5px 12px 4px; color: var(--pf-on-action); background: var(--pf-action); font-family: var(--pf-impact); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; transform: rotate(-3deg); box-shadow: 4px 5px 0 rgba(5, 13, 23, .6); animation: pf-scene-stamp .4s cubic-bezier(.2, 1.6, .4, 1) .55s both; }
 .scene-reveal-copy h2 { display: grid; gap: 4px; margin: 0; font-family: var(--pf-display); font-size: clamp(36px, 5vw, 60px); font-weight: 400; line-height: .92; text-transform: uppercase; text-shadow: 4px 5px 0 var(--pf-stage-edge); }
 .scene-reveal-copy h2 small { color: #f0dca9; font-family: var(--pf-label); font-size: 15px; font-weight: 700; letter-spacing: .16em; text-shadow: none; }
-.scene-reveal-previous { margin: -4px 0 0; color: rgba(255, 250, 240, .75); font-family: var(--pf-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+.scene-reveal-previous { margin: -4px 0 0; color: color-mix(in srgb, var(--pf-on-ink) 75%, transparent); font-family: var(--pf-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
 .scene-reveal-previous s { text-decoration-color: var(--pf-action); text-decoration-thickness: 2px; }
 .scene-reveal-rule { width: 100%; border: 2px solid var(--pf-stage-edge); border-radius: 6px; padding: 14px 16px; color: #17263a; background: #fffaf0; box-shadow: 6px 7px 0 rgba(5, 13, 23, .6); transform: rotate(.6deg); }
 .scene-reveal-rule span { display: block; margin-bottom: 6px; color: #8e2f24; font-family: var(--pf-mono); font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }

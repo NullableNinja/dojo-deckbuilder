@@ -248,7 +248,6 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
 .forge-dock { display: grid; gap: 8px; padding: 12px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
 .forge-dock-buttons { display: grid; grid-template-columns: minmax(84px, auto) minmax(0, 1fr); gap: 10px; }
 .forge-dock-buttons .button { min-height: 54px; font: 400 20px/1 var(--pf-display); letter-spacing: .03em; text-transform: uppercase; }
-.forge-dock-buttons .button:disabled { opacity: .45; cursor: not-allowed; }
 .forge-dock-main { gap: 10px; }
 .forge-dock-main small { font: 800 11px/1 var(--pf-mono); letter-spacing: .1em; opacity: .85; }
 .forge-dock-main[aria-disabled="true"] { opacity: .6; box-shadow: none; cursor: not-allowed; }
@@ -432,7 +431,6 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
 .forge-art { display: grid; gap: 16px; min-width: 0; }
 .forge-art-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .forge-history { display: flex; gap: 6px; }
-.forge-history .button:disabled { opacity: .45; cursor: not-allowed; }
 .forge-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
 .forge-swatches button { display: grid; gap: 4px; justify-items: center; min-height: 44px; padding: 5px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line); border-radius: var(--pf-radius-small); font: 700 11px/1.2 var(--pf-sans); cursor: pointer; }
 .forge-swatches button[aria-checked="true"] { border: 2.5px solid var(--pf-action); }

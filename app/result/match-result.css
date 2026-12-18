@@ -35,7 +35,10 @@
   .mr-hp dd { margin: 0; font: 400 34px/1 var(--pf-display); font-variant-numeric: tabular-nums; color: var(--pf-ink); }
   .mr-hp dd small { font-size: 18px; color: var(--pf-ink-soft); }
   .mr-hp-bar { position: relative; height: 8px; overflow: hidden; border: 1.5px solid var(--pf-line-strong); background: var(--pf-surface-dim); }
-  .mr-hp .mr-hp-bar i { position: absolute; inset: 0 auto 0 0; background: var(--pf-chart-you); }
+  /* The HP left in its health tier's colour, as on the mat (app/ui/hp-words.ts). */
+  .mr-hp .mr-hp-bar i { position: absolute; inset: 0 auto 0 0; background: var(--pf-health-high); }
+  .mr-hp .mr-hp-bar.hp-tier-warning i { background: var(--pf-health-warning); }
+  .mr-hp .mr-hp-bar.hp-tier-critical i { background: var(--pf-health-critical); }
   .mr-vs { grid-row: 3; display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; line-height: 1.2; color: var(--pf-ink-soft); }
   .mr-vs img, .mr-vs-blank { flex: none; width: 34px; height: 34px; object-fit: cover; object-position: top; border: 1.5px solid var(--pf-line-strong); background: var(--pf-surface-dim); }
   .mr-vs b { display: block; font-weight: 700; color: var(--pf-ink); overflow-wrap: anywhere; }

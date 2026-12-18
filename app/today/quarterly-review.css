@@ -29,7 +29,11 @@
 .qr-scorecard { min-width: 0; padding: 12px 13px 4px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface); }
 .qr-scorecard h3 { margin: 0 0 8px; font: 400 19px/1.1 var(--pf-display); }
 .qr-next-reward { display: grid; gap: 4px; margin-top: 9px; color: var(--pf-ink-soft); font-size: 14px; }
-.qr-next-reward progress { width: 100%; accent-color: var(--pf-brass); }
+/* The review meter: native <progress> for its meaning, drawn as a paper track with a brass fill in both themes. */
+.qr-next-reward progress { width: 100%; height: 12px; appearance: none; border: 1.5px solid var(--pf-line-strong); border-radius: 2px; background: var(--pf-surface); color: var(--pf-brass); }
+.qr-next-reward progress::-webkit-progress-bar { background: var(--pf-surface); }
+.qr-next-reward progress::-webkit-progress-value { background: var(--pf-brass); }
+.qr-next-reward progress::-moz-progress-bar { background: var(--pf-brass); }
 .qr-rewards { display: grid; gap: 4px; margin: 0 0 10px; padding-left: 20px; }
 .qr-reward-gap { color: var(--pf-ink-soft); font-size: 14px; }
 /* W2-08: the Manager's Equipment as a dossier chip, one button (art, name, first rule, a chevron) that opens the card. */

@@ -1,7 +1,9 @@
-/* The life bar on the engine mat's HUD: five colour bands, a gloss stripe, 5-HP notches, a cream chip trail that
-   drains after a Hit, a rose flash on heals, and a look per status (ink bubbles, fire, frost, water, a blue guard,
-   bleeding drips). The bar keeps its slanted paper-strip frame from playtest.css; only the fill changes here.
-   Reduced motion keeps every colour and drops the movement. */
+/* The life bar on the engine mat's HUD: the fill takes its health tier's colour (--pf-health-*, the same tiers and
+   breakpoints as the phone mat and the result, app/ui/hp-words.ts), with a gloss stripe, 5-HP notches, a manila chip
+   trail that drains after a Hit, a flash on heals, and a decoration layer per status (ink bubbles, fire, frost, water, a
+   guard outline and shield, bleeding drips). Tokens only, so light and dark are the same rules. The bar keeps its
+   slanted paper-strip frame from playtest.css; only the fill changes here. Reduced motion keeps every colour and drops
+   the movement. */
 @layer components {
   /* The tier in words under the HP number (Steady, Hurt, Critical): the colour bands are never the only signal. */
   .battle-hud-fighter .hp-tier-word { display: block; margin-top: 3px; color: var(--stage-gold, var(--mat-ink-soft)); font: 800 10px/1 var(--pf-label); letter-spacing: .1em; text-shadow: none; text-transform: uppercase; white-space: nowrap; }
@@ -10,46 +12,35 @@
   .playtest-shell.mat-v3 .battle-hud-fighter .hp-row > i > em.hp-fill { position: absolute !important; top: 0; bottom: 0; left: 0; height: auto !important; margin: 0 !important; overflow: hidden; }
   .playtest-shell.mat-v3 .battle-hud-fighter--ai .hp-row > i > em.hp-trail,
   .playtest-shell.mat-v3 .battle-hud-fighter--ai .hp-row > i > em.hp-fill { left: auto; right: 0; }
-  .playtest-shell.mat-v3 .battle-hud-fighter .hp-row > i > em.hp-trail { background: linear-gradient(180deg, #fffaf0, #f3d9b5) !important; box-shadow: none; transition: width .7s cubic-bezier(.4, 0, .2, 1) !important; animation: none !important; }
+  .playtest-shell.mat-v3 .battle-hud-fighter .hp-row > i > em.hp-trail { background: var(--pf-manila) !important; box-shadow: none; transition: width .7s cubic-bezier(.4, 0, .2, 1) !important; animation: none !important; }
 
-  /* Five bands. */
-  .playtest-shell.mat-v3 .battle-hud-fighter.hp-band-5 .hp-row > i > em.hp-fill { background: linear-gradient(180deg, #fff3a6 0%, #ffd23f 45%, #f0a81c 100%) !important; }
-  .playtest-shell.mat-v3 .battle-hud-fighter.hp-band-4 .hp-row > i > em.hp-fill { background: linear-gradient(180deg, #ffe58a 0%, #ffbe2e 50%, #e8920f 100%) !important; }
-  .playtest-shell.mat-v3 .battle-hud-fighter.hp-band-3 .hp-row > i > em.hp-fill { background: linear-gradient(180deg, #ffcf8a 0%, #ff9b2f 50%, #e06d12 100%) !important; }
-  .playtest-shell.mat-v3 .battle-hud-fighter.hp-band-2 .hp-row > i > em.hp-fill { background: linear-gradient(180deg, #ffb08f 0%, #ff6a3d 50%, #d6401c 100%) !important; }
-  .playtest-shell.mat-v3 .battle-hud-fighter.hp-band-1 .hp-row > i > em.hp-fill { background: linear-gradient(180deg, #ff9aa8 0%, #ef2f4a 50%, #a8102a 100%) !important; }
+  /* The tier's colour. !important because the mat's own stylesheet (mat.css) is unlayered and paints every HUD bar's
+     <em>; a layered rule only wins over it this way. Statuses never repaint the fill: their layers below show them. */
+  .playtest-shell.mat-v3 .battle-hud-fighter.hp-tier-healthy .hp-row > i > em.hp-fill { background: var(--pf-health-high) !important; }
+  .playtest-shell.mat-v3 .battle-hud-fighter.hp-tier-warning .hp-row > i > em.hp-fill { background: var(--pf-health-warning) !important; }
+  .playtest-shell.mat-v3 .battle-hud-fighter.hp-tier-critical .hp-row > i > em.hp-fill { background: var(--pf-health-critical) !important; }
+  /* Guarded is a guard semantic: the bar is outlined in the guard colour (and the shield sits on its end). */
+  .playtest-shell.mat-v3 .battle-hud-fighter.hp-guarded .hp-row > i { outline: 2px solid var(--pf-guard); outline-offset: 1px; }
 
-  /* Status looks override the band colour (strongest first in the markup order). */
-  .playtest-shell.mat-v3 .battle-hud-fighter.hp-rushed .hp-row > i > em.hp-fill { background: linear-gradient(180deg, #fff0b0 0%, #ffc24a 50%, #d77f00 100%) !important; }
-  .playtest-shell.mat-v3 .battle-hud-fighter.hp-creased .hp-row > i > em.hp-fill { background: repeating-linear-gradient(115deg, rgba(23, 38, 58, .25) 0 2px, transparent 2px 14px), linear-gradient(180deg, #f2ede2 0%, #c8c2b4 50%, #8e897e 100%) !important; }
-  .playtest-shell.mat-v3 .battle-hud-fighter.hp-shocked .hp-row > i > em.hp-fill { background: repeating-linear-gradient(90deg, rgba(23, 38, 58, .35) 0 2px, transparent 2px 16px), linear-gradient(180deg, #fffbd0 0%, #ffe14a 50%, #d9a800 100%) !important; }
-  .playtest-shell.mat-v3 .battle-hud-fighter.hp-soaked .hp-row > i > em.hp-fill { background: linear-gradient(180deg, #c9ecff 0%, #6ab8ee 50%, #2f7fc4 100%) !important; }
-  .playtest-shell.mat-v3 .battle-hud-fighter.hp-bleeding .hp-row > i > em.hp-fill { background: linear-gradient(180deg, #ff8e9c 0%, #d81e3c 50%, #8e0a1f 100%) !important; }
-  .playtest-shell.mat-v3 .battle-hud-fighter.hp-guarded .hp-row > i > em.hp-fill { background: linear-gradient(180deg, #cfe3ff 0%, #5f8fe8 50%, #2c4fb0 100%) !important; }
-  .playtest-shell.mat-v3 .battle-hud-fighter.hp-burning .hp-row > i > em.hp-fill { background: linear-gradient(180deg, #ffe46b 0%, #ff7a1a 55%, #c22d0c 100%) !important; }
-  .playtest-shell.mat-v3 .battle-hud-fighter.hp-poisoned .hp-row > i > em.hp-fill { background: linear-gradient(180deg, #d6b8ff 0%, #8a4fe0 50%, #4a2496 100%) !important; }
-  .playtest-shell.mat-v3 .battle-hud-fighter.hp-frozen .hp-row > i > em.hp-fill { background: linear-gradient(180deg, #ffffff 0%, #bfe6ff 40%, #6fb4e6 100%) !important; }
-  .playtest-shell.mat-v3 .battle-hud-fighter.hp-guarded .hp-row > i { border-color: #2c4fb0 !important; box-shadow: 3px 4px 0 var(--stage-ink-deep), 0 0 0 2px #8fb4ff, 0 0 14px rgba(110, 160, 255, .7) !important; }
-
-  .hp-gloss { position: absolute; left: 0; right: 0; top: 2px; height: 30%; border-radius: 2px; background: linear-gradient(180deg, rgba(255, 255, 255, .75), rgba(255, 255, 255, .15)); }
+  .hp-gloss { position: absolute; left: 0; right: 0; top: 2px; height: 30%; border-radius: 2px; background: linear-gradient(180deg, var(--pf-gloss), transparent); }
   /* The shine is a 26px band on a full-width layer that moves by translate, so the compositor runs the loop alone (moving
      it by `left` restyled and re-laid-out the HUD every frame of a bout). */
-  .hp-gloss::after { content: ""; position: absolute; top: -2px; bottom: -14px; left: 0; width: 100%; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .8), rgba(255, 255, 255, 0)) 0 0 / 26px 100% no-repeat; transform: skewX(-20deg); translate: -40px 0; }
-  .hp-notches { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--notches) - 2px), rgba(23, 38, 58, .45) calc(100% / var(--notches) - 2px) calc(100% / var(--notches))); }
-  .hp-heal { position: absolute; inset: 0; background: rgba(255, 150, 190, .85); opacity: 0; pointer-events: none; }
+  .hp-gloss::after { content: ""; position: absolute; top: -2px; bottom: -14px; left: 0; width: 100%; background: linear-gradient(90deg, transparent, var(--pf-gloss), transparent) 0 0 / 26px 100% no-repeat; transform: skewX(-20deg); translate: -40px 0; }
+  .hp-notches { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--notches) - 2px), var(--pf-board-line-strong) calc(100% / var(--notches) - 2px) calc(100% / var(--notches))); }
+  .hp-heal { position: absolute; inset: 0; background: var(--pf-gloss); opacity: 0; pointer-events: none; }
 
-  .hp-bubbles i { position: absolute; bottom: -6px; width: 6px; height: 6px; border: 1.5px solid rgba(255, 255, 255, .85); border-radius: 50%; background: rgba(214, 184, 255, .5); }
-  .hp-flames { position: absolute; left: 0; right: 0; top: -2px; height: 9px; background: radial-gradient(circle at 6px 9px, #ffe46b 0 3px, transparent 4px) 0 0 / 12px 9px repeat-x; opacity: .95; }
-  .hp-frost { position: absolute; inset: 0; background: repeating-linear-gradient(60deg, rgba(255, 255, 255, 0) 0 9px, rgba(255, 255, 255, .7) 9px 10px, rgba(255, 255, 255, 0) 10px 18px), repeating-linear-gradient(-60deg, rgba(255, 255, 255, 0) 0 11px, rgba(255, 255, 255, .55) 11px 12px, rgba(255, 255, 255, 0) 12px 22px); }
-  .hp-wave { position: absolute; left: -20%; right: -20%; top: 0; height: 6px; background: radial-gradient(ellipse at 10px 0, rgba(255, 255, 255, .85) 0 5px, transparent 6px) 0 0 / 20px 6px repeat-x; }
-  .hp-shield { position: absolute; top: 50%; z-index: 3; display: grid; place-items: center; width: 30px; height: 34px; margin-top: -17px; color: #fff; border: 2px solid var(--stage-ink-deep, #17263a); border-radius: 50% 50% 46% 46% / 30% 30% 70% 70%; background: linear-gradient(180deg, #7aa6ff, #2c4fb0); box-shadow: 2px 3px 0 var(--stage-ink-deep, #17263a); font-size: 15px; line-height: 1; }
+  .hp-bubbles i { position: absolute; bottom: -6px; width: 6px; height: 6px; border: 1.5px solid var(--pf-on-ink); border-radius: 50%; background: color-mix(in srgb, var(--pf-violet) 50%, transparent); }
+  .hp-flames { position: absolute; left: 0; right: 0; top: -2px; height: 9px; background: radial-gradient(circle at 6px 9px, var(--pf-brass) 0 2px, var(--pf-action) 2px 3px, transparent 4px) 0 0 / 12px 9px repeat-x; opacity: .95; }
+  .hp-frost { position: absolute; inset: 0; background: repeating-linear-gradient(60deg, transparent 0 9px, var(--pf-gloss) 9px 10px, transparent 10px 18px), repeating-linear-gradient(-60deg, transparent 0 11px, var(--pf-gloss) 11px 12px, transparent 12px 22px); }
+  .hp-wave { position: absolute; left: -20%; right: -20%; top: 0; height: 6px; background: radial-gradient(ellipse at 10px 0, var(--pf-gloss) 0 5px, transparent 6px) 0 0 / 20px 6px repeat-x; }
+  .hp-shield { position: absolute; top: 50%; z-index: 3; display: grid; place-items: center; width: 30px; height: 34px; margin-top: -17px; color: var(--pf-on-ink); border: 2px solid var(--stage-ink-deep, var(--pf-ink-panel)); border-radius: 50% 50% 46% 46% / 30% 30% 70% 70%; background: var(--pf-guard); box-shadow: 2px 3px 0 var(--stage-ink-deep, var(--pf-ink-panel)); font-size: 15px; line-height: 1; }
   .battle-hud-fighter--player .hp-shield { left: -8px; }
   .battle-hud-fighter--ai .hp-shield { right: -8px; }
   .hp-drips { position: absolute; left: 20%; right: 20%; top: 100%; height: 0; pointer-events: none; }
-  .hp-drips i { position: absolute; top: -4px; width: 5px; height: 9px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: #c4102c; opacity: 0; }
+  .hp-drips i { position: absolute; top: -4px; width: 5px; height: 9px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: var(--pf-health-critical); opacity: 0; }
   .hp-drips i:nth-child(1) { left: 20%; } .hp-drips i:nth-child(2) { left: 55%; } .hp-drips i:nth-child(3) { left: 85%; }
   .hp-sparks { position: absolute; left: 10%; right: 10%; top: 0; height: 0; pointer-events: none; }
-  .hp-sparks i { position: absolute; top: 0; width: 4px; height: 4px; border-radius: 1px; background: #ffd25a; box-shadow: 0 0 6px #ff8a24; opacity: 0; }
+  .hp-sparks i { position: absolute; top: 0; width: 4px; height: 4px; border-radius: 1px; background: var(--pf-brass); box-shadow: 0 0 6px var(--pf-action); opacity: 0; }
   .hp-sparks i:nth-child(1) { left: 10%; } .hp-sparks i:nth-child(2) { left: 38%; } .hp-sparks i:nth-child(3) { left: 66%; } .hp-sparks i:nth-child(4) { left: 90%; }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -90,7 +81,7 @@
     .playtest-shell.mat-v3 .battle-hud-fighter > .hud-portrait {
       position: absolute; top: 50%; width: 38px; height: 38px; display: block; overflow: hidden;
       border: 2px solid var(--pf-manila); border-radius: 50%; background: var(--pf-stage-deep);
-      box-shadow: 2px 2px 0 rgba(0, 0, 0, .45); transform: translateY(-50%);
+      box-shadow: 2px 2px 0 var(--pf-board-line-strong); transform: translateY(-50%);
     }
     .playtest-shell.mat-v3 .battle-hud-fighter--player > .hud-portrait { left: 4px; }
     .playtest-shell.mat-v3 .battle-hud-fighter--ai > .hud-portrait { right: 4px; }

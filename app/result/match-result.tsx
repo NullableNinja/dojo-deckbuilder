@@ -17,6 +17,7 @@ import { plural } from "../career/career-labels";
 import { ClearanceEarned } from "../career/reward-amounts";
 import { CharacterCard, characterArt, type CharacterCardData } from "../cards/character-card";
 import { PayrollReceipt, PayrollSlip, refusalWords } from "../career/career-payroll";
+import { healthTier } from "../ui/hp-words.ts";
 import { deliveryNote, usePostMatchBanter } from "../mat/banter-runtime";
 import { oweCeremony } from "../collection/deferred-ceremony.ts";
 import { decidedItWords, incidentReport } from "../replay/incident-report.ts";
@@ -225,7 +226,7 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
                 <dl className="mr-hp">
                   <dt>{won ? "Your HP left" : "Your HP"}</dt>
                   <dd>{Math.max(0, me.hp)}<small> / {me.maxHp}</small></dd>
-                  <dd className="mr-hp-bar" aria-hidden="true"><i style={{ width: `${hpPct}%` }} /></dd>
+                  <dd className={`mr-hp-bar hp-tier-${healthTier(Math.max(0, me.hp), me.maxHp)}`} aria-hidden="true"><i style={{ width: `${hpPct}%` }} /></dd>
                 </dl>
                 <p className="mr-vs">
                   {themArt ? <img src={themArt} alt="" /> : <i className="mr-vs-blank" aria-hidden="true" />}
