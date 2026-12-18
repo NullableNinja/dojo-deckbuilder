@@ -22,6 +22,7 @@ import { art, byId, EscalateChoice, FighterPicker, launchFriends, OrdersChoice, 
 import { PassAndPlayPanel } from "./pass-and-play-panel";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { softFailure } from "../platform/soft-failure.ts";
+import { useDrawnOnce } from "../platform/use-drawn-once.ts";
 
 type Handoff = { sent: boolean; message: string };
 
@@ -144,9 +145,20 @@ function useInviteFor(memo: HouseMemo | null) {
   return state;
 }
 
+/**
+ * The desk's default postcard fighter, drawn once it is on the page, never while it renders (app/platform/use-drawn-once.ts).
+ * The pass-and-play slip draws its own two (app/play/pass-and-play-panel.tsx).
+ */
+const drawDeskFighter = () => randomFighter();
+
 function Desk({ memo }: { memo: HouseMemo | null }) {
+  const fighter = useDrawnOnce(drawDeskFighter);
+  return fighter ? <DeskWithFighter memo={memo} fighter={fighter} /> : null;
+}
+
+function DeskWithFighter({ memo, fighter }: { memo: HouseMemo | null; fighter: string }) {
   const agent = readUserPreferences().displayName;
-  const [mine, setMine] = useState(() => randomFighter());
+  const [mine, setMine] = useState(fighter);
   const [myName, setMyName] = useState(agent);
   const [orders, setOrders] = useState<Orders>("auto");
   const [escalateByLink, setEscalateByLink] = useState(false);
@@ -205,7 +217,12 @@ function Desk({ memo }: { memo: HouseMemo | null }) {
 }
 
 function Challenge({ invite, code }: { invite: Invite; code: string }) {
-  const [mine, setMine] = useState(() => randomFighter(invite.host));
+  const fighter = useDrawnOnce(() => randomFighter(invite.host));
+  return fighter ? <ChallengeWithFighter invite={invite} code={code} fighter={fighter} /> : null;
+}
+
+function ChallengeWithFighter({ invite, code, fighter }: { invite: Invite; code: string; fighter: string }) {
+  const [mine, setMine] = useState(fighter);
   const [myName, setMyName] = useState(readUserPreferences().displayName);
   const [orders, setOrders] = useState<Orders>("auto");
   const host = byId.get(invite.host);

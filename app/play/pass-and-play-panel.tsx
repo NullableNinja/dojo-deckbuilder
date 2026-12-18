@@ -8,6 +8,7 @@ import { cleanName, friendSetup, newDuelId } from "./friend-duel.ts";
 import { hotseatRecord } from "./hotseat-save.ts";
 import { newSeed } from "../mat/engine-session.ts";
 import { readUserPreferences } from "../platform/user-preferences";
+import { useDrawnOnce } from "../platform/use-drawn-once.ts";
 import { DefendingChoice, EscalateChoice, FighterPicker, launchFriends, randomFighter, RULES_VERSION } from "./friend-slip-parts";
 import { DEFAULT_DEFENDING, editSlip, hotseatOrders, passAndPlaySlipRecord, type PassAndPlaySlip } from "./pass-and-play-slip.ts";
 
@@ -28,8 +29,18 @@ function ResumeFriendly() {
   </div>;
 }
 
-export function PassAndPlayPanel({ memo, panel }: { memo: HouseMemo | null; panel: HTMLAttributes<HTMLElement> }) {
-  const [slip, setSlip] = useState(() => passAndPlaySlipRecord.read() ?? freshSlip());
+type PanelProps = { memo: HouseMemo | null; panel: HTMLAttributes<HTMLElement> };
+
+/** The stored slip, or a fresh one whose fighters are drawn once the panel is on the page, never while it renders. */
+const drawSlip = () => passAndPlaySlipRecord.read() ?? freshSlip();
+
+export function PassAndPlayPanel(props: PanelProps) {
+  const first = useDrawnOnce(drawSlip);
+  return first ? <SlipPanel {...props} first={first} /> : null;
+}
+
+function SlipPanel({ memo, panel, first }: PanelProps & { first: PassAndPlaySlip }) {
+  const [slip, setSlip] = useState(first);
   const { names, fighters: [p1, p2], escalate, defending } = slip;
   const change = (edit: Partial<PassAndPlaySlip>) => setSlip(editSlip(slip, edit));
   const startHotseat = () => {
