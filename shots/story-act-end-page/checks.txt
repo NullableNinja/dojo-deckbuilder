@@ -1,0 +1,5 @@
+act2-light: ACT PAGE: focus=saga-act-filed-title | stamp=saga-act-stamp 0.32s | Continue 708-758 of 844 | Tab -> CONTINUE | Enter -> arc complete "I Am the Manager Now" | axe: no violations
+act2-dark: ACT PAGE: focus=saga-act-filed-title | stamp=saga-act-stamp 0.32s | Continue 708-758 of 844 | Tab -> CONTINUE | Enter -> arc complete "I Am the Manager Now" | axe: no violations
+act-s360: ACT PAGE: focus=saga-act-filed-title | stamp=saga-act-stamp 0.32s | Continue 664-714 of 800 | Tab -> CONTINUE | Enter -> arc complete "I Am the Manager Now" | axe: no violations
+act-tablet: ACT PAGE: focus=saga-act-filed-title | stamp=saga-act-stamp 0.32s | Continue 1038-1088 of 1180 | Tab -> CONTINUE | Enter -> arc complete "I Am the Manager Now" | axe: no violations
+act-reduced: ACT PAGE: focus=saga-act-filed-title | stamp=none 1e-06s | Continue 708-758 of 844 | Tab -> CONTINUE | Enter -> arc complete "I Am the Manager Now" | axe: no violations
