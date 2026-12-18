@@ -140,6 +140,27 @@ function checkArt(root, report, refs) {
  * @param {{ root?: string, additionsDir?: string, storyPackagesDir?: string, artRoot?: string, assign?: boolean, art?: boolean, story?: boolean, now?: Date }} options (`now`: the date --assign records as a new fighter's addedWeek)
  * @returns {{ files: Map<string, { level: string, text: string, fix?: string }[]>, counts: Record<string, number> }}
  */
+/** Every drop-in kind's files, read and checked against its schema: broken JSON and schema problems are reported, and
+ * the entries that pass come back as `valid` for the cross-checks in checkContent. */
+function readDropInKinds(root, additionsDir, report) {
+  const kinds = {};
+  for (const kind of DROP_IN_KINDS) {
+    const { files: kindFiles, broken } = readKindFiles(kind.id, additionsDir);
+    for (const { path, error } of broken) report(path, "error", `is not valid JSON (${error}).`, "Check for a missing comma, a trailing comma or a comment; JSON allows none of them.");
+    const schemaPath = join(additionsDir, kind.id, `${kind.id}.schema.json`);
+    const schema = existsSync(schemaPath) ? readJson(schemaPath) : readJson(join(root, "content/additions", kind.id, `${kind.id}.schema.json`));
+    const valid = [];
+    for (const { path, index, entry } of dropInEntries(kindFiles)) {
+      const at = index === null ? "" : ` (entry ${index + 1})`;
+      const problems = schemaProblems(entry, schema);
+      for (const problem of problems) report(path, "error", `${problem.problem}${at}`, problem.fix);
+      if (!problems.length) valid.push({ path, entry, at });
+    }
+    kinds[kind.id] = { files: kindFiles, valid };
+  }
+  return kinds;
+}
+
 export async function checkContent({ root = REPO, additionsDir = defaultAdditionsDir(), storyPackagesDir = join(root, PACKAGES_DIR), artRoot = root, assign = false, art = true, story = true, now = new Date() } = {}) {
   const files = new Map();
   const report = (path, level, text, fix) => { if (!files.has(path)) files.set(path, []); files.get(path).push({ level, text, fix }); };
@@ -152,22 +173,7 @@ export async function checkContent({ root = REPO, additionsDir = defaultAddition
   const refs = { cardIds, poses: poseIds(root) };
   const fighterRef = (path, field, id) => { if (id !== undefined && !fighters.has(id)) report(path, "error", `"${field}" names ${JSON.stringify(id)}, which is no fighter.`, `Use a fighter's catalog ID (DDB-CHR-CORE-001 is ${fighters.get("DDB-CHR-CORE-001")}).`); };
 
-  const kinds = {};
-  for (const kind of DROP_IN_KINDS) {
-    const { files: kindFiles, broken } = readKindFiles(kind.id, additionsDir);
-    for (const { path, error } of broken) report(path, "error", `is not valid JSON (${error}).`, "Check for a missing comma, a trailing comma or a comment; JSON allows none of them.");
-    const schemaPath = join(additionsDir, kind.id, `${kind.id}.schema.json`);
-    const schema = existsSync(schemaPath) ? readJson(schemaPath) : readJson(join(root, "content/additions", kind.id, `${kind.id}.schema.json`));
-    const entries = dropInEntries(kindFiles);
-    const valid = [];
-    for (const { path, index, entry } of entries) {
-      const at = index === null ? "" : ` (entry ${index + 1})`;
-      const problems = schemaProblems(entry, schema);
-      for (const problem of problems) report(path, "error", `${problem.problem}${at}`, problem.fix);
-      if (!problems.length) valid.push({ path, entry, at });
-    }
-    kinds[kind.id] = { files: kindFiles, valid };
-  }
+  const kinds = readDropInKinds(root, additionsDir, report);
 
   // Ids: unique against the base file and the other drop-ins.
   const unique = (kindId, baseIds, label, idField = "id") => {
