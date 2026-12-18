@@ -1,4 +1,5 @@
-import { economy, forecastMatchPay, matchIdFor, type CareerState, type MatchReceipt } from "../career/career.ts";
+import { economy, matchIdFor, type CareerState, type MatchReceipt } from "../career/career.ts";
+import { forecastMatchPay } from "../career/pay-forecast.ts";
 import { isTestBench } from "../career/career-match.ts";
 import type { TableOptions } from "../mat/engine-session.ts";
 import { boutSetup } from "./ladder-run.ts";

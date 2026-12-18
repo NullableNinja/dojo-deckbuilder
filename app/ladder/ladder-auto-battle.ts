@@ -82,21 +82,24 @@ function useReelWatch(reel: Reel | null) {
 }
 
 /**
- * The "+N Merit" on the reel's finished frame (ladder-merit-stamp.ts): worked out once, when the reel reaches its last
- * beat and the watch verdict is final, for the bout the reel will file. A grudge match is off the clock: no stamp.
+ * The "+N Merit" on the reel's finished frame (ladder-merit-stamp.ts), for the bout the reel will file: worked out one
+ * beat early, so it is there as the finish frame lands, and again at the last beat, when the watch verdict is final. A
+ * grudge match is off the clock: no stamp.
  */
 function useReelStamp(reel: Reel | null, inReel: () => { bout: AutoBout; rival: boolean } | null, verdict: () => ReelSeen, onBeat: (index: number) => void) {
   const [stamp, setStamp] = useState<number | null>(null);
-  const worked = useRef<Reel | null>(null);
+  const worked = useRef<{ reel: Reel; final: boolean } | null>(null);
   useEffect(() => setStamp(null), [reel]);
   const beat = (index: number) => {
     onBeat(index);
     const pending = inReel();
-    if (!reel || index < reel.beats.length - 1 || !pending?.bout.receipt || pending.rival || worked.current === reel) return;
-    worked.current = reel;
-    const career = careerStore.get();
+    const last = reel ? reel.beats.length - 1 : -1;
+    if (!reel || index < last - 1 || !pending?.bout.receipt || pending.rival) return;
+    const final = index >= last;
+    if (worked.current?.reel === reel && (worked.current.final || !final)) return;
+    worked.current = { reel, final };
     // The stamp is a preview: if it cannot be worked out, the reel finishes with Won / Lost and still files on close.
-    try { setStamp(reelMeritStamp(career.status === "career" ? career.state : null, pending.bout.receipt, verdict())); } catch (error) { softFailure("ladder-reel-stamp", error); }
+    try { setStamp(reelMeritStamp(careerStore, pending.bout.receipt, verdict())); } catch (error) { softFailure("ladder-reel-stamp", error); }
   };
   return { stamp, beat };
 }
@@ -110,7 +113,7 @@ export function useAutoBattle({ run, watch, after, save, setReport }: AutoBattle
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   /** The bout in the reel, filed when the reel closes, or never if the player takes over from it. */
-  const inReel = useRef<{ bout: AutoBout; rival: boolean; file: (seen: ReelSeen) => void } | null>(null);
+  const inReel = useRef<{ bout: AutoBout; rival: boolean; file: (seen: ReelSeen, promised: number | null) => void } | null>(null);
   const { seen: reelSeen, verdict, skip: reelSkip, pace: reelPace, beat: watchBeat } = useReelWatch(reel);
   const { stamp: reelStamp, beat: reelBeat } = useReelStamp(reel, () => inReel.current, verdict, watchBeat);
   const handBackSoon = useHandBackAfterFiling(after, run);
@@ -129,26 +132,26 @@ export function useAutoBattle({ run, watch, after, save, setReport }: AutoBattle
         const watched = watch || stop.kind === "rival";
         setReelPlace(placeLine(run));
         // A watched bout is filed when its reel closes: until then the player may take it over (docs/auto-play.md §4).
-        if (watched) { reelSeen.current.start(pageIsHidden()); inReel.current = { bout, rival: stop.kind === "rival", file: (seen) => fileBout(bout, seen) }; setReel(bout.reel); } else fileBout(bout, NOT_WATCHED);
+        if (watched) { reelSeen.current.start(pageIsHidden()); inReel.current = { bout, rival: stop.kind === "rival", file: (seen, promised) => fileBout(bout, seen, promised) }; setReel(bout.reel); } else fileBout(bout, NOT_WATCHED);
         setAutoError(false);
       } catch (error) { console.error("Corporate Ladder auto-battle", error); setAutoError(true); }
       finally { setBattling(false); }
     }, 60);
   };
   /** File an auto-battled bout (settleAutoBout), then show its report and hand back once the page has the filed run. */
-  const fileBout = (bout: AutoBout, seen: ReelSeen) => {
+  const fileBout = (bout: AutoBout, seen: ReelSeen, promised: number | null = null) => {
     if (!fieldRunIsCurrent(run)) return;
     const filed = settleAutoBout(run, bout, seen, save);
     if (!filed) return;
     after.filed(filed.next, filed.report.outcome);
     handBackSoon();
-    setReport(filed.report);
+    setReport({ ...filed.report, promised });
   };
   /** The reel closed (its finish, or after Skip or Escape): the bout files now, as watched unless it was skipped or hidden, and the run carries on. */
   const reelClosed = () => {
     const pending = inReel.current;
     inReel.current = null;
-    try { pending?.file(verdict()); } catch (error) { console.error("Corporate Ladder auto-battle", error); setAutoError(true); }
+    try { pending?.file(verdict(), reelStamp); } catch (error) { console.error("Corporate Ladder auto-battle", error); setAutoError(true); }
     setReel(null);
   };
   /** Take over from the beat on screen: nothing is filed here; the mat files the bout into the run when it ends. */

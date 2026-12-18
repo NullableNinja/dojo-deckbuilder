@@ -5,7 +5,8 @@
 import { useEffect, useRef, useState } from "react";
 import cardsJson from "../data/cards.json";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
-import { careerStore, forecastContractPay } from "../career/career";
+import { careerStore } from "../career/career";
+import { forecastContractPay } from "../career/pay-forecast";
 import { levelMeritOf } from "../result/payroll-reveal";
 import { catalogCardName, fighterShortName, ownedFighters, pickerFighter } from "../play/fighter-roster";
 import { FighterPickerChip } from "../ui/fighter-picker-chip";

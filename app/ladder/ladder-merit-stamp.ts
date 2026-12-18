@@ -1,11 +1,10 @@
 // The "+N Merit" stamp (design study W2-12): on an auto-battled bout's report, and on the reel's finished frame. The
 // report reads the amount the payroll filed. The reel's finish comes before the bout is filed (it files when the reel
-// closes, so Take over stays open until then), so its stamp reads the payroll that filing would pay at that moment:
-// the same receipt, tagged the same way (ladderFiling, timesheetReceipt) and dated the same way (filedDay), through
-// the reward door's own economy. Nothing is written. A bout that pays nothing (no career, a grudge match off the
-// clock, Timesheet full, already paid) gets no stamp.
-import { filedDay, forecastMatchPay, type CareerState, type MatchReceipt, type Payroll, type ResultSource } from "../career/career.ts";
-import { timesheetReceipt } from "../../engine/economy/timesheet.mjs";
+// closes, so Take over stays open until then), so its stamp asks the reward door what filing would pay at that moment
+// (careerStore.forecastResult: the same gates and the same receipt tag as fileResult, nothing written). A bout that pays
+// nothing (no career, a grudge match off the clock, Timesheet full, already paid) gets no stamp. If another filing
+// changes the career between the stamp and the close, the report says so instead of contradicting it silently.
+import type { MatchReceipt, Payroll, ResultSource } from "../career/career.ts";
 
 /** What the player saw of an auto-battled bout: its reel watched to the end, and the fastest speed it ran at. */
 export type ReelSeen = { watched: boolean; speed: number };
@@ -18,10 +17,24 @@ export const ladderFiling = (seen: ReelSeen): { source: ResultSource; speed: num
 export const filedMeritStamp = (payroll: Pick<Payroll, "eligible" | "merit"> | null | undefined) =>
   payroll && payroll.eligible && payroll.merit > 0 ? payroll.merit : null;
 
-/** The Merit filing this bout's receipt would pay now, as fileResult would file it, or null when it would pay none. */
-export function reelMeritStamp(state: CareerState | null | undefined, receipt: Omit<MatchReceipt, "day" | "at">, seen: ReelSeen, date = new Date()) {
-  if (!state) return null;
+/** The door's read-only forecast (careerStore.forecastResult), as the stamp needs it. */
+type Forecaster = { forecastResult: (receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource, options: { speed?: number }) => Payroll };
+
+/** The Merit filing this bout's receipt would pay now, exactly as fileResult would file it, or null when it would pay none. */
+export function reelMeritStamp(door: Forecaster, receipt: Omit<MatchReceipt, "day" | "at">, seen: ReelSeen) {
   const { source, speed } = ladderFiling(seen);
-  const tagged = timesheetReceipt(receipt, source, { speed }) as Omit<MatchReceipt, "day" | "at">;
-  return filedMeritStamp(forecastMatchPay(state, { ...tagged, day: filedDay(state, date), at: date.toISOString() }));
+  return filedMeritStamp(door.forecastResult(receipt, source, { speed }));
+}
+
+/** The reel stamp's words for a screen reader: a forecast, since the bout is filed when the reel closes. */
+export const reelStampWords = (merit: number | null) => (merit ? `This bout pays ${merit.toLocaleString("en-US")} Merit when you close the reel.` : "");
+
+/**
+ * The report's line when the reel promised one amount and the filing paid another, because another filing landed while
+ * the reel was open (auto-continue in a second tab using the same Timesheet room, say). Empty when they agree, or when
+ * the reel showed no stamp.
+ */
+export function reelStampChanged(promised: number | null | undefined, filed: number | null) {
+  if (!promised || promised === filed) return "";
+  return `The reel showed +${promised.toLocaleString("en-US")} Merit; another filing landed while it was open, so this bout paid ${filed ? `+${filed.toLocaleString("en-US")}` : "none"}.`;
 }
