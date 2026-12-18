@@ -7,6 +7,7 @@ import type { ToastInput } from "../ui/paper-toast-context";
 import { navigate } from "../shell/routing";
 import { useCareer } from "./use-career";
 import { softFailure } from "../platform/soft-failure";
+import { playerMessage } from "../ui/player-message.ts";
 
 const STATUS_COPY = {
   unavailable: "This browser is not keeping records (storage is blocked or private), so there is no career to show. The Card Library and every table use Open Dojo.",
@@ -39,7 +40,7 @@ function useRecordCode(onToast: Toaster) {
       const gained = after && before ? economy.ownedCards(after).size - economy.ownedCards(before).size : 0;
       onToast({ kind: "stamp", eyebrow: "Dojo Record", title: "Record merged", message: `Nothing was lost. ${gained > 0 ? `${gained} new cards filed. ` : ""}Clearance Level ${economy.levelFor(after?.merit ?? 0)}.`, duration: 4200 });
     } catch (error) {
-      onToast({ kind: "warning", eyebrow: "Dojo Record", title: "Could not read that code", message: error instanceof Error ? error.message : "Copy it again in one piece.", duration: 4200 });
+      onToast({ kind: "warning", eyebrow: "Dojo Record", title: "Could not read that code", message: playerMessage(error, "Copy it again in one piece."), duration: 4200 });
     } finally { setBusy(false); }
   };
 

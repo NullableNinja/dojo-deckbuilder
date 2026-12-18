@@ -48,7 +48,7 @@ const isZoneCall = (choiceKind) => choiceKind === "incoming-zone" || choiceKind 
 const isDeferred = (choice) => typeof choice?.deferred === "string";
 const deferredDiscard = (player, effectId, amount) => ({ deferred: "discard", playerId: player.id, effectId, amount });
 // Where the cards named by a choice's options live, by choice kind (when the choice does not say).
-const CHOICE_CARD_ZONES = Object.freeze({ "cycle-discard-draw": ["hand"], "deck-look": ["deck"], "equipment-toggle": ["equipment"], reversal: ["hand"], reaction: ["hand"], defense: ["hand"] });
+const CHOICE_CARD_ZONES = /* @__PURE__ */ Object.freeze({ "cycle-discard-draw": ["hand"], "deck-look": ["deck"], "equipment-toggle": ["equipment"], reversal: ["hand"], reaction: ["hand"], defense: ["hand"] });
 const printedZones = (card) => { const printed = String(card?.zone ?? ""); return /any/i.test(printed) ? [...zones] : zones.filter((zone) => printed.split(",").map((entry) => entry.trim().toLowerCase()).includes(zone.toLowerCase())); };
 
 // Status durations (rules: Status Effects). A status is "standing" (it counts while it lasts) unless
@@ -63,13 +63,13 @@ const printedZones = (card) => { const printed = String(card?.zone ?? ""); retur
 //   nextAttack / nextDefense / nextIncomingAttack / nextKata / nextPurchase   consumed by that event
 // Any status may also carry `expires`: a second moment at which it ends unused.
 const DEFERRED_DURATIONS = new Set(["nextAttack", "nextDefense", "nextIncomingAttack", "nextKata", "nextPurchase", "nextInitiate", "nextRound", "duringNextTurn", "endOfTargetNextTurn"]);
-const DURATION_ALIASES = Object.freeze({ turn: "endOfTurn", round: "endOfRound" });
+const DURATION_ALIASES = /* @__PURE__ */ Object.freeze({ turn: "endOfTurn", round: "endOfRound" });
 
 // Resolvers whose printed text reads "your Reversal against that attacker gets +X Attack Power".
 // They arm a bonus that only a Reversal against the blocked attacker consumes (rules: Reversal,
 // "Specific card text may improve a Reversal only as written"). A fallback replaces the bonus
 // when the Reversal window for that attacker closes without a Reversal.
-const REVERSAL_BONUS_RESOLVERS = Object.freeze({
+const REVERSAL_BONUS_RESOLVERS = /* @__PURE__ */ Object.freeze({
   "defense.reversalBonus": {},
   "character.reversalAfterBlock": {},
   "reaction.reversalOrDefenseFollowup": { fallback: { action: "modifyDefense", duration: "nextHonor" } },
@@ -91,7 +91,7 @@ function combatLedger() {
   };
 }
 
-const CARD_FAMILIES = Object.freeze([
+const CARD_FAMILIES = /* @__PURE__ */ Object.freeze([
   "Attacks", "Defenses", "Consumables", "Katas", "Weapons", "Defense Equipment",
   "Gear", "Reaction Items", "Combos", "Other",
 ]);
@@ -122,7 +122,7 @@ const emptyFamilyTelemetry = () => Object.fromEntries([...cardTelemetryKeys, "wi
 
 // These are the contracts shared by the runtime and the coverage auditor.
 // Keep resolver names exact: a family prefix is not an implementation.
-export const HEADLESS_RESOLVER_ACTIONS = Object.freeze({
+export const HEADLESS_RESOLVER_ACTIONS = /* @__PURE__ */ Object.freeze({
   "attack.optionalDiscardDraw": "cycleDiscardDraw", "defense.optionalDiscardDraw": "cycleDiscardDraw", "defense.stepBackCycle": "cycleDiscardDraw",
   "attack.grantNextAttackFlow": "grantFlow", "character.green.linkedSpeedTempoFlow": "grantFlow", "character.secondKickNextKickFlow": "grantFlow",
   "consumable.nextAttackFlowUntilEndOfTurn": "grantFlow", "consumable.gainXp": "gainXP",
@@ -158,7 +158,7 @@ const HEADLESS_STRUCTURED_RESOLVERS = new Set([
   "combo.nextRoundSpeed", "combo.nextReactionPenalty",
 ]);
 
-const SEMANTIC_EFFECT_ACTIONS = Object.freeze({ "equipment.modifyDefenseContribution": "modifyDefenseContribution", "combat.modifyDefense": "modifyDefense", "combat.grantFlow": "grantFlow", "core.gainXP": "gainXP", "core.reveal": "reveal", "economy.modifyCost": "modifyCost", "economy.spendFocus": "spendFocus", "core.moveCard": "moveCard", "core.shuffle": "shuffleDeck" });
+const SEMANTIC_EFFECT_ACTIONS = /* @__PURE__ */ Object.freeze({ "equipment.modifyDefenseContribution": "modifyDefenseContribution", "combat.modifyDefense": "modifyDefense", "combat.grantFlow": "grantFlow", "core.gainXP": "gainXP", "core.reveal": "reveal", "economy.modifyCost": "modifyCost", "economy.spendFocus": "spendFocus", "core.moveCard": "moveCard", "core.shuffle": "shuffleDeck" });
 
 /** The engine action an effect resolves as: the dispatch key of `applyCardEffects`. */
 function effectAction(effect) {
@@ -687,8 +687,7 @@ export class Game {
       equipmentReadied: 0, equipmentExhausted: 0, learned: 0, activated: 0, winnerOwned: 0,
       heldTurns: 0, heldBeforePlay: 0, heldBeforeDiscard: 0, heldBeforeDestroy: 0,
     };
-    stats.family = family;
-    stats[key] = (stats[key] ?? 0) + amount;
+    stats.family = family; stats[key] = (stats[key] ?? 0) + amount;
     if (key === "drawn") card._heldSinceTurn = this.turns;
     if (player && ["played", "discarded", "destroyed"].includes(key)) {
       stats.heldTurns += Math.max(0, this.turns - Number(card._heldSinceTurn ?? this.turns));
@@ -698,6 +697,7 @@ export class Game {
     familyStats[key] = (familyStats[key] ?? 0) + amount;
     if (player) {
       (player._used ??= new Set()).add(card.catalogId);
+      if (key === "played") { const uses = player.cardUses ??= {}; uses[card.catalogId] = (uses[card.catalogId] ?? 0) + amount; } // plays per card for this seat (engine/daily/challenge.mjs)
       if (key === "played" && card.deck !== "Starter Deck" && player.firstNonStarterCardPlayedRound === null) player.firstNonStarterCardPlayedRound = this.round;
     }
     this.cardStats.set(card.catalogId, stats);
@@ -2265,7 +2265,7 @@ export class Game {
     // Character damage reduction ("when you would take 4 or more damage", "the first time each round you are Hit").
     const nativeDamage = unreduced > 0 ? Math.max(this.definition.combat.damageFloor, this.characterEvent(defender, "damageIncoming", { attacker, card, damage: unreduced }).damage) : unreduced;
     const damage = this.trainingDamage?.(attacker, defender, card, nativeDamage) ?? nativeDamage;
-    defender.hp = Math.max(0, defender.hp - damage); if (damage > 0) { defender.lastDamagedBy = attacker.id; defender.lastTurnWasHit = true; if (!reversal) attacker.turnStats.dealtCombatDamageThisTurn = true; }
+    defender.hp = Math.max(0, defender.hp - damage); if (damage > 0) { defender.lastDamagedBy = attacker.id; defender.lastTurnWasHit = true; if (!reversal) attacker.turnStats.dealtCombatDamageThisTurn = true; if (defender.hp === 0) defender.knockedOutBy = { player: attacker.id, card: card.catalogId }; }
     const breakdown = { attackParts: attackParts.list(), blockParts: blockParts.list(), prevented: Math.max(0, Math.min(prevention, attack - block)) + (unreduced - damage), piercing: piercedArmor };
     // A ruleset may follow this strike with another of the same Attack: its "after it resolves" effects wait for the last.
     const lastStrike = !this.anotherStrikeFollows?.(attacker, defender, card);

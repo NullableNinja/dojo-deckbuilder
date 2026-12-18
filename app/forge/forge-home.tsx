@@ -3,6 +3,7 @@
 // one), then the recipes, the Forge Five slots (the cards that are in the player's matches) and the Gold Stars with
 // their two doors, Improve a card and Upgrade a fighter. Phones stack them in that order; wider screens put the
 // Forge Five and the Gold Stars in a second column.
+import { PhoneFold } from "../ui/phone-fold";
 import { useRef, type ReactNode } from "react";
 import { CardFace } from "../cards/card-face";
 import { costOf, faceFor, type ForgeDesign } from "./card-forge";
@@ -114,7 +115,7 @@ export function ForgeHome(props: HomeProps) {
           <span className="eyebrow">{returning ? "Make a card" : "Your first card"}</span>
           <h2 id="forge-start-title">{returning ? "New card" : "Make a card that plays in your matches"}</h2>
           <p>{returning ? "Five steps. Start blank or from a recipe below." : "Five short steps, one choice each. The Forge keeps the price fair and writes the rules for you."}</p>
-          {!returning && <ol className="forge-step-chips" aria-label="The five steps">{FORGE_STEPS.map((step, index) => <li key={step}><b>{index + 1}</b>{STEP_TITLES[step]}</li>)}</ol>}
+          {!returning && <ol className="forge-step-chips" aria-label="The five steps" tabIndex={0}>{FORGE_STEPS.map((step, index) => <li key={step}><b>{index + 1}</b>{STEP_TITLES[step]}</li>)}</ol>}
           <div className="forge-start-actions">
             <button type="button" className="button primary forge-start-button" data-tour="forge-start" onClick={onNew}>{startLabel(returning)}</button>
             {returning && <button type="button" className="button ghost" onClick={onCards}>My cards ({binder.designs.length})</button>}
@@ -126,8 +127,10 @@ export function ForgeHome(props: HomeProps) {
         <section className="forge-panel paper-stack" aria-labelledby="forge-recipes-title">
           <span className="eyebrow">Or start from a recipe</span>
           <h2 id="forge-recipes-title">{recipes.length} ready-made recipes</h2>
-          <p>Each one is a finished, fairly priced card. Change anything before you save.</p>
-          <ul className="forge-recipes is-compact" data-pager-ignore="">{recipes.map((recipe) => <RecipeRow key={recipe.id} recipe={recipe} pictures={pictures} onPick={onRecipe} />)}</ul>
+          <PhoneFold title="See the recipes" hint={`${recipes.length} cards`}>
+            <p>Each one is a finished, fairly priced card. Change anything before you save.</p>
+            <ul className="forge-recipes is-compact" data-pager-ignore="">{recipes.map((recipe) => <RecipeRow key={recipe.id} recipe={recipe} pictures={pictures} onPick={onRecipe} />)}</ul>
+          </PhoneFold>
         </section>
       </div>
       <div className="forge-home-side">

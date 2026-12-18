@@ -10,7 +10,7 @@
 // Kinds (MARK): the next Boss Attack's Power or Piercing (taken by that Attack), every Boss Attack's Power, the Boss's
 // DEF, a player's next Attack against the Boss (taken by it), and a player's flag.
 
-export const MARK = Object.freeze({
+export const MARK = /* @__PURE__ */ Object.freeze({
   nextBossAttackPower: "nextBossAttackPower",
   nextBossAttackPiercing: "nextBossAttackPiercing",
   bossAttackPower: "bossAttackPower",

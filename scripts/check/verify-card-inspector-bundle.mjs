@@ -1,41 +1,38 @@
-// A build check: Play setup's lazy import of the Card Inspector must resolve to a chunk that really exports
-// CardInspector; a mismatch after a bundler change would crash Quick Duel the moment a card is opened.
-import { readFile, readdir } from "node:fs/promises";
+// The build's Card Inspector guard (run by `npm run build`): every chunk that loads the Card Inspector, lazily
+// (`import(...).then(m => ({ default: m.CardInspector }))`) or by a static named import, must point at a chunk of the
+// build that exports CardInspector. A mismatch crashes Quick Duel and the Card Library with React error #306. A build
+// where no chunk loads it at all fails too: the guard must never pass with nothing checked.
+//
+//   node scripts/check/verify-card-inspector-bundle.mjs [assets-dir]   (default dist/assets)
+import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const assetsDir = path.join(root, "dist", "assets");
-const assetNames = await readdir(assetsDir);
-// The bundler may also name a shared chunk after the playtest page (two playtest-*.js files): certify the one that
-// loads the Card Inspector, so the check never passes by reading the wrong file.
-const playtestNames = assetNames.filter((name) => /^play-setup-.*\.js$/.test(name));
+const LAZY = /import\(`\.\/([^`]+\.js)`\)\.then\(([$\w]+)=>\(\{default:\2\.CardInspector\}\)\)/g;
+const STATIC = /import\{[^}]*\bCardInspector\b[^}]*\}from"\.\/([^"]+\.js)"/g;
+const EXPORTS = /export\{[^}]*\bas CardInspector\b[^}]*\}/s;
 
-if (!playtestNames.length) {
-  throw new Error("Card Inspector bundle certification could not find the generated playtest chunk.");
-}
-
-const playtestChunks = await Promise.all(playtestNames.map(async (name) => ({ name, source: await readFile(path.join(assetsDir, name), "utf8") })));
-const { name: playtestName, source: playtestSource } = playtestChunks.find((chunk) => chunk.source.includes("CardInspector")) ?? playtestChunks[0];
-const lazyResolver = playtestSource.match(/import\(`\.\/([^`]+\.js)`\)\.then\(([$\w]+)=>\(\{default:\2\.CardInspector\}\)\)/);
-
-if (!lazyResolver) {
-  if (playtestSource.includes("CardInspector")) {
-    throw new Error("CardInspector still appears in the generated playtest chunk, but its lazy resolver shape changed. Inspect the production bundle before shipping.");
+/** Checks every Card Inspector loader in `chunks` ({ name, source }); returns "loader -> target" lines, or throws. */
+export function certifyCardInspector(chunks) {
+  const byName = new Map(chunks.map((chunk) => [chunk.name, chunk.source]));
+  const verified = [];
+  for (const { name, source } of chunks) {
+    if (!source.includes("CardInspector")) continue;
+    const targets = [...source.matchAll(LAZY), ...source.matchAll(STATIC)].map((match) => match[1]);
+    if (!targets.length && !EXPORTS.test(source)) throw new Error(`${name} mentions CardInspector but no loader the guard can read: inspect the production bundle before shipping.`);
+    for (const target of targets) {
+      if (!byName.has(target)) throw new Error(`${name} resolves CardInspector from ${target}, which is not in the build.`);
+      if (!EXPORTS.test(byName.get(target))) throw new Error(`${name} resolves CardInspector from ${target}, which does not export it. This would crash with React error #306.`);
+      verified.push(`${name} -> ${target}`);
+    }
   }
-  console.log("[card-inspector-bundle] CardInspector is no longer lazy-loaded by the playtest chunk; no export bridge is required.");
-  process.exit(0);
+  if (!verified.length) throw new Error("no chunk lazy-loads the Card Inspector: the guard checked nothing. Find where the build loads it now.");
+  return verified;
 }
 
-const targetName = lazyResolver[1];
-const targetPath = path.join(assetsDir, targetName);
-const targetSource = await readFile(targetPath, "utf8");
-const exportsCardInspector = /export\{[^}]*\bas CardInspector\b[^}]*\}/s.test(targetSource);
-
-if (!exportsCardInspector) {
-  throw new Error(
-    `Generated ${playtestName} resolves CardInspector from ${targetName}, but ${targetName} does not export CardInspector. This would crash Quick Duel with React error #306.`,
-  );
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+  const assetsDir = path.resolve(process.argv[2] ?? path.join(root, "dist", "assets"));
+  const chunks = readdirSync(assetsDir).filter((name) => name.endsWith(".js")).map((name) => ({ name, source: readFileSync(path.join(assetsDir, name), "utf8") }));
+  for (const line of certifyCardInspector(chunks)) console.log(`[card-inspector-bundle] verified ${line} exports CardInspector`);
 }
-
-console.log(`[card-inspector-bundle] verified ${playtestName} -> ${targetName} exports CardInspector`);

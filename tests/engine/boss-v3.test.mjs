@@ -330,3 +330,18 @@ test("hardening: every phase needs an answerable turn step, and targetIsBoss is 
   const host = legacy.host();
   assert.equal(host.bossFact({ host, actorId: legacy.players[0].id, ctx: {} }, "targetIsBoss", {}), false);
 });
+
+test("a phase may start on any of 2-3 triggers (anyOf); a lone, nested or decorated anyOf is refused", () => {
+  const spec = structuredClone(RIVAL);
+  spec.phases[1].trigger = { anyOf: [{ round: 3 }, { hpFractionAtMost: 0.5 }] };
+  assert.deepEqual(validateEncounterV3(spec, { statusRules }), []);
+  for (const [trigger, reason] of [
+    [{ anyOf: [{ round: 3 }] }, "anyOf needs 2 or 3 triggers"],
+    [{ anyOf: [{ round: 3 }, { anyOf: [{ round: 4 }, { round: 5 }] }] }, "anyOf cannot nest"],
+    [{ anyOf: [{ round: 3 }, { round: 4 }], round: 2 }, "nothing beside it"],
+    [{ anyOf: [{ round: 3 }, { partBroken: "nothing" }] }, "which no earlier phase starts"],
+  ]) {
+    spec.phases[1].trigger = trigger;
+    assert.ok(validateEncounterV3(spec, { statusRules }).some((error) => error.includes(reason)), reason);
+  }
+});

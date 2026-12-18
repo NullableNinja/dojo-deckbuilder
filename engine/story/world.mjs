@@ -5,11 +5,11 @@
 // effect kinds, never a World Change, event or flag by name. Pure: the Saga passed in is never changed.
 
 /** The effect kinds a World Change may carry (framework §1.3). The outside-Story kinds name content gated on a flag. */
-export const WORLD_EFFECT_KINDS = Object.freeze([
+export const WORLD_EFFECT_KINDS = /* @__PURE__ */ Object.freeze([
   "flag.set", "location.variant", "eventPool.add", "jobBoard.add", "ladder.eventAdd", "banter.add", "home.pin", "bulletin.post", "careerReward",
 ]);
 /** Kinds whose content lives in another mode's data, gated there by `requires: { worldFlag }`. */
-export const OUTSIDE_KINDS = Object.freeze(["location.variant", "jobBoard.add", "ladder.eventAdd", "banter.add", "home.pin"]);
+export const OUTSIDE_KINDS = /* @__PURE__ */ Object.freeze(["location.variant", "jobBoard.add", "ladder.eventAdd", "banter.add", "home.pin"]);
 
 export const emptyWorld = () => ({ revealed: [], applied: [], flags: [], variants: {}, bulletins: [], pinned: [] });
 

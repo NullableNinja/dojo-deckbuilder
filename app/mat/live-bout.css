@@ -5,7 +5,8 @@
 
 .live-dock {
   /* --live-dock-lift: the height of a page's own bar pinned to the floor (set by the dock), so the dock stands on it. */
-  position: fixed; z-index: 50; right: 22px; bottom: calc(22px + var(--live-dock-lift, 0px)); width: min(400px, calc(100vw - 32px));
+  /* The Thumb Tabs bar shows at every width (decision SN-10), so on desktop the dock stands above it too. */
+  position: fixed; z-index: 50; right: 22px; bottom: calc(var(--pf-thumb-bar-space, 0px) + 22px + var(--live-dock-lift, 0px)); width: min(400px, calc(100vw - 32px));
   display: grid; justify-items: end; pointer-events: none;
 }
 .live-dock > * { pointer-events: auto; }
@@ -93,7 +94,7 @@
 
 @keyframes live-dock-in { from { opacity: 0; transform: translateY(12px); } }
 
-/* ---------- Phones and tablets (where the shell's bottom bar shows, below 1100px): above the bar, never on it ---------- */
+/* ---------- Phones and tablets (below 1100px): the full width above the bar, never on it ---------- */
 @media (max-width: 1099px) {
   /* 20px above the bar: the shell's raised PLAY tab stands 12px over it (app/shell/shell.css). */
   .live-dock { right: 12px; left: 12px; bottom: calc(var(--pf-thumb-bar-space, 0px) + 20px + var(--live-dock-lift, 0px)); width: auto; }

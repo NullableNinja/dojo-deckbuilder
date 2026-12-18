@@ -5,11 +5,11 @@
 // plays the same bout: its seed, fighters, style and printing are fixed on the sheet (engine/economy/away.mjs), and nothing
 // here reads the clock, the career or browser storage. The one bout worker (app/mat/bout.worker.ts) plays a sheet off the main
 // thread; "Watch it back" plays one report again to get its decisions for the bout reel; Node tests call it directly.
-import type { BotPolicy, SavedSession, SessionSetup } from "../mat/engine-session.ts";
+import type { SavedSession, SessionSetup } from "../mat/engine-session.ts";
 import { playOut } from "../mat/play-out.ts";
 import { withEdition } from "../play/editions.ts";
 import { autoStyleById } from "../mat/auto-styles.ts";
-import { policyFor, seatedPolicy } from "../../engine/bout/policy.mjs";
+import { computerController } from "../../engine/seat-control.mjs";
 
 /** One report to play: the sheet's fighter, style and printing, and this report's number, seed and partner. */
 export type ReportSpec = { n: number; seed: number; fighterId: string; opponentId: string; style: string; edition: string; difficulty: string };
@@ -31,21 +31,23 @@ type GameView = { winner: number | null; round: number; players: { hp: number; m
  */
 export function sparringSetup(spec: ReportSpec): SessionSetup {
   const table = { ...withEdition({ tempo: true, locations: true, balancedMarket: true, houseRules: [] as string[] }, "second-printing"), cardPool: null };
-  return { mode: "quick-duel", seed: spec.seed, fighters: [spec.fighterId, spec.opponentId], humanSeats: [], rulesVersion: "sparring", difficulty: spec.difficulty, table, career: false };
+  return { mode: "quick-duel", seed: spec.seed, fighters: [spec.fighterId, spec.opponentId], humanSeats: [], rulesVersion: "sparring", difficulty: spec.difficulty, table, career: false, controllers: sparringControllers(spec) };
 }
 
 /**
  * Seat 0 plays the drilled fighter's style at the away difficulty; seat 1 is the sparring partner at that difficulty.
- * Handed in as the session's computer policy (not `setup.controllers`), so a report's stored save stays format 1.
+ * Both ride in the setup as computer controllers, so a report's save (format 2) names who played each seat.
  */
-function sparringPolicy(spec: Pick<ReportSpec, "style" | "difficulty">): BotPolicy {
-  const seats = [policyFor({ level: spec.difficulty, habits: autoStyleById(spec.style).habits, peeksAtHand: false }), policyFor({ level: spec.difficulty })];
-  return seatedPolicy((seat: number) => seats[seat === 0 ? 0 : 1]) as BotPolicy;
+function sparringControllers(spec: Pick<ReportSpec, "style" | "difficulty">) {
+  return [
+    computerController({ level: spec.difficulty, habits: autoStyleById(spec.style).habits, peeksAtHand: false }),
+    computerController({ level: spec.difficulty }),
+  ];
 }
 
 /** Play a report to its end on Auto. Throws only on an engine fault (the caller skips that report). */
 export function playReport(spec: ReportSpec): PlayedReport {
-  const session = playOut(sparringSetup(spec), { computer: sparringPolicy(spec) });
+  const session = playOut(sparringSetup(spec));
   return { facts: reportFacts(spec, session.game as unknown as GameView), saved: session.save() };
 }
 

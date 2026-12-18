@@ -20,7 +20,7 @@ import { STAKES_HOUSE_RULE } from "./stakes.mjs";
 export const MEMO_TITLE_MAX = 40;
 export const MEMO_LINE_MAX = 140;
 /** House rules a table rule plays (engine/table-options.mjs switches them on from `houseRules`). */
-const TABLE_RULE_HOUSE_RULES = Object.freeze([STAKES_HOUSE_RULE]);
+const TABLE_RULE_HOUSE_RULES = /* @__PURE__ */ Object.freeze([STAKES_HOUSE_RULE]);
 
 /** The boolean switches a memo may set: every boolean table option the rules declare, in their order. */
 export const memoSwitches = (definition) => (definition?.tableOptions ?? []).filter((option) => option.type === "boolean").map(({ id, label, default: fallback }) => ({ id, label, default: Boolean(fallback) }));
