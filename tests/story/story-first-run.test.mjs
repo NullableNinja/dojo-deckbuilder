@@ -1,0 +1,23 @@
+// The first Story hour on a phone (first-run pass, Dec 2026): the probe found the case result's next step below the
+// fold ("Try again", "Arc complete"), the board strip's case title cut to "The Last Clean Cass…" by the loan stamp,
+// and locked covers' arc names clipped. These hold the fixes in place.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+
+test("the case result's next step is docked above the bar on phones, and the paper scrolls clear of it", () => {
+  assert.match(read("app/story/story-receipt.tsx"), /<div className="saga-sheet-actions is-docked">\s*<button type="button" className="saga-primary" onClick=\{onNext\}>/);
+  assert.match(read("app/story/story.css"), /@media \(max-width: 1099px\) \{ \.saga-page\.is-board \.saga-screen\.is-receipt \{ padding-bottom: calc\(env\(safe-area-inset-bottom\) \+ 72px \+ 132px\); \} \}/);
+});
+
+test("a phone's board strip gives the case title the room: the loan stamp stays for screen readers only", () => {
+  const css = read("app/story/story.css");
+  assert.match(css, /@media \(max-width: 599px\) \{\s*\.saga-strip \.saga-loan \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\);/);
+  assert.match(read("app/story/story-strip.tsx"), /<span className="saga-loan" aria-label=\{`Story loan: \$\{loan\}`\}>/, "the loan is still named");
+});
+
+test("a locked cover shows its whole arc name in up to three lines", () => {
+  assert.match(read("app/story/story.css"), /\.saga-cover\.is-locked b \{[^}]*-webkit-line-clamp: 3; line-clamp: 3;/);
+});
