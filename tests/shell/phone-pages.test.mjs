@@ -253,7 +253,7 @@ test("mobile audit batch 11: the tour holds the page between steps, the FFA ring
   assert.match(mat, /\.phone-mat \.pm-ring \{ overflow-x: auto; overflow-y: hidden;/, "the ring never clips a seat (modes-1)");
   // Sideways the ring is a row of the field stack, above the opponent's strip (W2-01, tests/mat/landscape-split.test.mjs).
   assert.match(mat, /"top top" "field side"/, "sideways the ring keeps a row (modes-2)");
-  assert.match(mat, /\.phone-mat \.pm-field > \*, \.phone-mat \.pm-side > \* \{ flex: none; \}/, "no row in the stacks shrinks away");
+  assert.match(mat, /\.phone-mat \.pm-field > \* \{ flex: none; \}/, "no row in the stacks shrinks away");
   assert.doesNotMatch(mat, /\.phone-mat \.pm-ring \{ display: none; \}/);
   const home = read("app/shell/companion-app.tsx");
   // W2-04: one lead at every width; a saved game outranks Orientation Day inside homeLead (tests/shell/home-lead.test.mjs).

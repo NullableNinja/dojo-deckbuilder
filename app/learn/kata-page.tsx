@@ -79,7 +79,7 @@ function FormPanel({ set, form, progress, onBack, routeProblem }: { set: KataSet
       <span className="eyebrow">Up next · No. {next.number}</span>
       <h3 id={`${titleId}-next`}>{next.title}</h3>
       <p>{next.brief}</p>
-      <div className="kata-next-foot"><span aria-label={`Difficulty ${next.difficulty} of 3`}>{stars(next.difficulty)}</span><button ref={next.id === routeProblem ? returned : undefined} type="button" className="button primary" onClick={() => launchKata(next)}>Solve it <span aria-hidden="true">→</span></button></div>
+      <div className="kata-next-foot"><span role="img" aria-label={`Difficulty ${next.difficulty} of 3`}>{stars(next.difficulty)}</span><button ref={next.id === routeProblem ? returned : undefined} type="button" className="button primary" onClick={() => launchKata(next)}>Solve it <span aria-hidden="true">→</span></button></div>
     </article>}
     <ol className="kata-list kata-list--rows" aria-label={next ? "Other problems in this form" : "Problems in this form"}>{form.problems.filter((problem) => problem !== next).map((problem) => {
       const entry = progress[problem.id];

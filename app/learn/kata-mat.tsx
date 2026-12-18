@@ -90,7 +90,7 @@ function KataBriefing({ problem, opponent, hint, hinted, onToggleHint, goalOpen,
   return <aside className={`kata-goal${goalOpen ? " is-open" : ""}`} aria-label={`Kata Problem ${problem.number}: ${problem.title}. ${objective}`}>
       <span className="kata-goal-number">No. {problem.number}</span>
       <div><b className="kata-goal-title">{problem.title}</b><button type="button" className="kata-goal-toggle" aria-expanded={goalOpen} onClick={() => setGoalOpen((open) => !open)}><b>{problem.title}</b> <span aria-hidden="true">{stars(problem.difficulty)}</span><i aria-hidden="true">{goalOpen ? "▾" : "▸"}</i></button>
-        <span className="kata-goal-objective">{objective} <span aria-label={`Difficulty ${problem.difficulty} of 3`}>{stars(problem.difficulty)}</span><small className="kata-goal-assist"> A hint counts as an assisted solve.</small></span>{hint && <em>{problem.hint}</em>}</div>
+        <span className="kata-goal-objective">{objective} <span role="img" aria-label={`Difficulty ${problem.difficulty} of 3`}>{stars(problem.difficulty)}</span><small className="kata-goal-assist"> A hint counts as an assisted solve.</small></span>{hint && <em>{problem.hint}</em>}</div>
       <div className="kata-goal-actions"><button type="button" onClick={onToggleHint} aria-pressed={hint} aria-label={hinted ? "Hint already used" : "Show hint. This counts as an assisted solve."}>Hint <small>{hinted ? "Used" : "Assisted"}</small></button><button ref={resetButton} type="button" aria-label="Restart attempt" onClick={onReset}>Restart</button><button type="button" onClick={onExit} aria-label={exitLabel}>{exitShort}</button></div>
     </aside>;
 }

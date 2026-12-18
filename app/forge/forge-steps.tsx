@@ -126,7 +126,7 @@ export function EffectStep({ design, onToggle, onAmount, say }: { design: ForgeD
         data-tour="forge-effect" data-tour-value={effect.id} onClick={() => toggle(effect, Boolean(chosen))}>
         <span className="forge-effect-name"><b>{effect.label}</b><small className="forge-on" data-side={side}>On {side}</small></span>
         <span className="forge-effect-help">{effectHelp(effect)}</span>
-        <span className="forge-effect-price" aria-label={`adds ${adds} to the price`}>{priceStep(adds)} to price</span>
+        <span className="forge-effect-price">{priceStep(adds)} to price</span>
       </button>
       {chosen && effect.max > effect.min && <Amount effect={effect} value={chosen.amount} onAmount={(amount) => onAmount(effect.id, amount)} />}
       {blocked === effect.id && <p id="forge-limit-note" className="forge-limit-note">{LIMIT_NOTE}</p>}

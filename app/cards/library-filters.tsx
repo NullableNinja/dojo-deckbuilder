@@ -68,7 +68,7 @@ export function CatalogFilters(props: CatalogFiltersProps) {
         Filters{on ? <b className="sp-filter-count" aria-hidden="true">{on}</b> : null}
       </button>
       <FilterSheet {...props} open={sheet} onClose={() => setSheet(false)} />
-      {on > 0 && <div className="sp-active-filters" aria-label="Active filters">
+      {on > 0 && <div className="sp-active-filters" role="group" aria-label="Active filters">
         {props.family !== "all" && <button type="button" className="button ghost" onClick={() => props.setFamily("all")}>{FAMILIES.find(([id]) => id === props.family)?.[1]} ×</button>}
         {props.ownershipFilter !== "all" && <button type="button" className="button ghost" onClick={() => props.setOwnershipFilter("all")}>{OWNERSHIP_FILTERS.find(({ id }) => id === props.ownershipFilter)?.label} ×</button>}
         {props.playableOnly && <button type="button" className="button ghost" onClick={() => props.setPlayableOnly(false)}>Playable ×</button>}

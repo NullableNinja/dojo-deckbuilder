@@ -63,7 +63,7 @@ export function PayGradePick({ onStart }: RunStartProps) {
             ? <button type="button" aria-pressed={entry.grade === grade} onClick={() => setChosen(entry.grade)} aria-label={`Grade ${entry.grade}, ${entry.title}: ${entry.burden} ${state}.`}>
               <GradeRow grade={entry.grade} title={entry.title} burden={entry.burden} state={state} />
             </button>
-            : <div className="grade-pick-locked" aria-label={`Grade ${entry.grade}, ${entry.title}: ${entry.burden} Locked until Grade ${entry.grade - 1} is cleared.`}><GradeRow grade={entry.grade} title={entry.title} burden={entry.burden} state={state} /></div>}
+            : <div className="grade-pick-locked"><span className="sr-only">{`Grade ${entry.grade}, ${entry.title}: ${entry.burden} Locked until Grade ${entry.grade - 1} is cleared.`}</span><GradeRow grade={entry.grade} title={entry.title} burden={entry.burden} state={state} /></div>}
         </li>;
       })}
     </ol>

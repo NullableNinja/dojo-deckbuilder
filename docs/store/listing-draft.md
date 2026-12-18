@@ -11,7 +11,7 @@ Character counts are measured, spaces included, against each store's limit.
 
 ## Google Play
 
-**App name** (limit 30): `Paper-Fu: Dojo Deckbuilder` (26)
+**App name** (limit 30): `Dojo Deckbuilder` (16)
 
 **Short description** (limit 80):
 `Office martial arts in a deckbuilder. Build a deck, file your K.O., climb ranks.` (80)
@@ -20,7 +20,7 @@ Character counts are measured, spaces included, against each store's limit.
 
 > Welcome to the Department. Your desk is a dojo, your stapler is a weapon, and every fight is filed in triplicate.
 >
-> Paper-Fu is a card-battling deckbuilder about office martial arts. Pick one of 41 fighters, from a grandmother
+> Dojo Deckbuilder is a card-battling deckbuilder about office martial arts. Pick one of 41 fighters, from a grandmother
 > who parries with snacks to a Crash Test Dummy who considers every hit research, and fight with a deck you build
 > as you go: Attacks, Defenses, Techniques, Kata and Equipment, played across High, Mid and Low.
 >
@@ -33,7 +33,6 @@ Character counts are measured, spaces included, against each store's limit.
 > - **The Corporate Ladder**: seven floors of office trouble, from the Mailroom to the Executive Floor.
 > - **The Daily Bout**: one fight a day, the same for everyone.
 > - **The Job Board, the Quarterly Review and more**: daily contracts and a weekly boss.
-> - **Fight a friend** on the same device.
 >
 > **Collect, upgrade, show off.**
 > - 549 cards across 9 booster series, earned by playing. Open packs at the Pack Counter.
@@ -43,19 +42,19 @@ Character counts are measured, spaces included, against each store's limit.
 > - Design your own cards in the Card Forge.
 >
 > **Made for your phone.** Every screen is built for one thumb first, in light and dark. Watch a bout on Auto when
-> you'd rather sit back, and play offline once a mode is on your device.
+> you'd rather sit back.
 >
-> No ads. Everything in the game is earned by playing.
+> Everything in the game is earned by playing.
 
-*(about 1,600 characters; room to add, never needed)*
+*(1,569 characters measured, Markdown included; room to add, never needed)*
 
 ---
 
 ## App Store
 
-**Name** (limit 30): `Paper-Fu: Dojo Deckbuilder` (26)
+**Name** (limit 30): `Dojo Deckbuilder` (16)
 
-**Subtitle** (limit 30): `Office martial arts card duels` (30)
+**Subtitle** (limit 30): `Office martial arts card game` (29)
 
 **Promotional text** (limit 170):
 `Orientation Day starts now: one guided fight with the Crash Test Dummy, then 41 fighters, 549 cards and seven floors of office trouble.` (135)
@@ -63,20 +62,28 @@ Character counts are measured, spaces included, against each store's limit.
 **Description**: the Google Play full description above works as it is.
 
 **Keywords** (limit 100, comma-separated, no spaces after commas):
-`deckbuilder,card battle,martial arts,office,karate,dojo,roguelike,collectible,strategy,turn based` (97)
+`card battle,card game,martial arts,office,karate,roguelike,collectible,strategy,turn based,kung fu` (98)
+
+The name's own words ("dojo", "deckbuilder") are left out: the App Store already searches the name, so repeating
+them spends keyword room for nothing.
 
 ---
 
 ## Words to check before any of this is used
 
-- **"No ads. Everything in the game is earned by playing."** True today. It must change, or go, if the owner adds
-  any revenue line (study §3).
-- **"play offline once a mode is on your device"**: true for the installable web app (Settings → offline). A store
-  build's packaging may change how this works; recheck after packaging.
-- **"Fight a friend on the same device"**: friend duels open at Clearance Level 10.
-- **"roguelike"** in the keywords describes the Corporate Ladder's runs loosely; drop it if it oversells.
-- **Name.** The web app is called "Dojo Deckbuilder" (manifest) and the world "Paper-Fu". Which one leads the store
-  name is the owner's call; the draft puts Paper-Fu first.
+- **The name is always "Dojo Deckbuilder".** No other name, the world's name included, in the
+  name, subtitle, keywords or description (owner,
+  Dec 18, 2026).
+- **"Everything in the game is earned by playing."** True today. It must change, or go, if the owner adds any
+  revenue line (study §3).
+- **"roguelike"** in the keywords: the owner's call is that it's fine (Dec 18, 2026).
+
+### Left out on purpose (owner, Dec 18, 2026)
+
+- **No "No ads" claim.** Don't promise it anywhere in store copy.
+- **No offline-play claim.** Offline play for a store build would need a full up-front download, and that isn't built.
+- **No friend duels.** They're being refactored. "Quick Duel" (one fighter against the computer) stays: it is a mode
+  name, not a friend duel.
 
 ## Sources (checked Dec 18, 2026)
 
@@ -91,5 +98,4 @@ Character counts are measured, spaces included, against each store's limit.
 | Personnel Track: ten levels, Temp to Partner | `content/fighter-upgrades.json` (GS-13) |
 | Card Forge | `#forge` (opens at Clearance Level 7) |
 | Light and dark | AGENTS.md: co-equal themes |
-| Offline | Settings → offline modes (`app/shell/offline-settings.tsx`) |
-| No ads; earned by playing | No ad or payment code in the repository; `content/packs.json`: "nothing costs money" |
+| Earned by playing | No payment code in the repository; `content/packs.json`: "nothing costs money" |
