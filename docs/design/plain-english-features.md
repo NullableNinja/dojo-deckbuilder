@@ -10,7 +10,7 @@ For each one below there is one plain sentence on what it is, then the call: **k
 
 **Call: simplify.**
 - **Where it was:** the only way in was a "Create a custom match rule" button inside Today's Memo of the Day box. That box is about the Corporate Ladder, so the button read as if custom rules changed the Ladder. They never did.
-- **Where it is now:** the button lives on the Fight a Friend desk, where house rules play: **Write house rules**, or **Change house rules** while one is in use. The builder can still send a memo to a Quick Duel.
+- **Where it is now:** the button lives on the Fight a Friend desk (#play/friend, Quick Duel's play-a-friend choice since PR #110), where house rules play: **Write house rules**, or **Change house rules** while one is in use. The builder can still send a memo to a Quick Duel against the computer.
 - **The name:** players now see one name, **house rules**. The builder's heading is "Write your house rules" and the Friends card's eyebrow is "House rules for your friendlies". "Office Memos" stays as the code's name (app/play/office-memos).
 
 ## 2. Memo of the Day pay
@@ -23,11 +23,11 @@ For each one below there is one plain sentence on what it is, then the call: **k
 
 ## 3. Showing 12 or 13 modes
 
-**What it is:** content/modes.json lists 15 entries. 13 are modes you choose from; the Job Board and the Quarterly Review sit inside Today. An older plan said 12.
+**What it is:** the number of modes a player picks from. It was 13 (an older plan said 12). Since PR #110 it is **11**: Fight a Friend became Quick Duel's play-a-friend choice and Kata Problems became The Fundamentals' practice shelf, joining the Job Board and the Quarterly Review, which already sat inside Today.
 
-**Call: keep, and never show a count.**
+**Call: merge (done in PR #110), and never show a count.**
+- The answer is 11.
 - No screen shows players a mode count, and none should: the number changes whenever a mode merges or unlocks, and a count adds nothing to the choice in front of you.
-- The 12-vs-13 difference only exists in planning documents. Nothing on screen changes.
 
 ## 4. The weekend Daily Bout and Night Shift
 
@@ -54,5 +54,5 @@ For each one below there is one plain sentence on what it is, then the call: **k
 - **"Today's filing"** was the label over your Daily Bout result.
 
 **Call: simplify.**
-- The label now reads **Today's result**.
+- The label should name the result, not the paperwork: "Today's Daily Bout". The Daily Bout lane owns that screen while it rebuilds it, so the lead passed them the copy note; this PR leaves the string alone.
 - The phone pass needs no change; it's complete (decisions 371 and 397).

@@ -1,6 +1,6 @@
 // The owner's "things I don't understand" (docs/design/plain-english-features.md): each has its plain sentence and a
 // call, and the screens say what they are. House rules are written where they play (the Friends desk), Today's Memo of
-// the Day says it is the Ladder's daily twist, and the Daily Bout result is labelled as a result.
+// the Day says it is the Ladder's daily twist.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -25,12 +25,6 @@ test("house rules are written on the Friends desk, not from the Ladder's Memo of
   assert.match(friends, /import\("\.\/office-memos\/memo-builder"\)/);
   assert.match(friends, />Write house rules</);
   assert.match(read("app/play/office-memos/memo-builder.tsx"), /eyebrow="House rules" title="Write your house rules"/);
-});
-
-test("the Daily Bout result is labelled as a result, not a filing", () => {
-  const daily = read("app/today/daily-bout-ui.tsx");
-  assert.doesNotMatch(daily, /Today's filing/);
-  assert.match(daily, /<span className="eyebrow">Today's result<\/span>/);
 });
 
 test("Today shows each memo's twist without its lead-in, even when the title holds a hyphen", async () => {

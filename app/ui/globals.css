@@ -59,7 +59,7 @@
     --pf-on-ink: #fffaf0;
     --pf-brass-on-ink: #f0dca9;
     /* Brass for small text on paper. --pf-brass is a fill/accent and is too light for 8-10px type on cream. */
-    --pf-brass-text: #7a5610; /* 4.6:1 on the dimmest paper (was #8a6214, 3.8:1; mobile audit collection-13, story-11) */
+    --pf-brass-text: #76530f; /* 4.7:1 on the mat board recess, 5.1:1 on the dimmest paper (was #7a5610, 4.497:1 on the recess, a11y audit A11Y-6; before that #8a6214, mobile audit collection-13, story-11) */
     /* Keyboard focus ring. Ink-blue on paper by day (7:1 or better on every paper surface; brass was 1.9-2.6:1),
        brass at night. Surfaces that stay ink or stage in both themes switch to --pf-focus-on-stage (see @layer base). */
     --pf-focus: var(--pf-blue); --pf-focus-on-stage: var(--pf-brass-on-ink);
@@ -96,7 +96,7 @@
     --pf-board-raised: #f5f2e9;
     --pf-board-recess: #d4d5d1;
     --pf-board-ink: #222629;
-    --pf-board-ink-soft: #5b6163;
+    --pf-board-ink-soft: #4d5355; /* 4.7:1 on the board canvas, 5.3:1 on the recess (was #5b6163, 4.3:1; a11y audit A11Y-7) */
     --pf-board-line: rgba(34, 38, 41, .24);
     --pf-board-line-strong: rgba(34, 38, 41, .52);
     --pf-board-charcoal: #202529;
@@ -422,7 +422,7 @@
   .quick-footer-card h2 { max-width: 740px; }
 
   .rules-toolbar { display: flex; gap: 12px; align-items: end; margin-bottom: 22px; }
-  .search-box { min-height: 43px; display: flex; align-items: center; gap: 9px; border: 1px solid var(--pf-line-strong); border-radius: 3px; padding: 0 12px; color: var(--pf-blue); background: var(--pf-surface-raised); }
+  .search-box { min-height: 44px; display: flex; align-items: center; gap: 9px; border: 1px solid var(--pf-line-strong); border-radius: 3px; padding: 0 12px; color: var(--pf-blue); background: var(--pf-surface-raised); }
   .search-box.large { flex: 1; min-height: 52px; }
   .search-box input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--pf-ink); background: transparent; font-size: 12px; }
   /* The box has its own clear button where one is needed: the browser's second × is hidden (mobile audit reference-10). */
@@ -439,7 +439,6 @@
   .chapter-nav button { width: 100%; display: grid; grid-template-columns: 26px 1fr; gap: 8px; border: 0; border-bottom: 1px solid var(--pf-line); padding: 11px 12px; color: var(--pf-ink); background: transparent; text-align: left; cursor: pointer; }
   .chapter-nav button:hover, .chapter-nav button.active { color: var(--pf-on-blue); background: var(--pf-blue); }
   .chapter-nav button b { color: var(--pf-action-text); font-family: var(--pf-mono); font-size: 8px; }
-  .chapter-nav button.active b { color: var(--pf-brass); }
   .chapter-nav button span { font-size: 10px; line-height: 1.25; }
   .rule-article { max-width: 900px; padding: clamp(25px, 5vw, 56px); }
   .rule-article > header { margin-bottom: 25px; border-bottom: 5px solid var(--pf-action); padding-bottom: 22px; }
@@ -1117,7 +1116,7 @@
   .chapter-nav button { min-height: 44px; }
   .chapter-nav button span { font-size: 14px; }
   .chapter-nav button:hover, .chapter-nav button.active { color: var(--pf-ink); background: var(--pf-surface-dim); box-shadow: inset 3px 0 0 var(--pf-action); }
-  .chapter-nav button.active b { color: var(--pf-action); }
+  .chapter-nav button.active b { color: var(--pf-action-text); }
   .rule-article { max-width: none; }
   .rule-article p, .rule-bullets { font-size: 16px; line-height: 1.7; }
   .rule-article h2 { color: var(--pf-ink); line-height: 1.12; }

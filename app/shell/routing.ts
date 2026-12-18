@@ -174,18 +174,7 @@ const safeDecode = (value = "") => {
   }
 };
 
-/** Read a pasted share link or its raw code, without letting a bad escape break the form. */
-export function readPastedCode(paste: string, route: "duel" | "replay"): string | null {
-  const value = paste.trim();
-  const prefix = `#${route}/`;
-  const at = value.indexOf(prefix);
-  if (at < 0) return value || null;
-  try {
-    return decodeURIComponent(value.slice(at + prefix.length)).trim() || null;
-  } catch {
-    return null;
-  }
-}
+export { readPastedCode } from "./pasted-code.ts";
 
 const encodePart = (value: string) => encodeURIComponent(value);
 const nonEmpty = (value: string | undefined) => value?.trim() || undefined;
@@ -250,8 +239,15 @@ function todayRoute(part: string | undefined, activity: string | undefined, deta
   return desk ? { page: desk } : { page: "today" };
 }
 
-/** #play, #play/<format> and Boss Blitz's named tabs. An unknown format is plain #play. */
+/** Kata Problems, The Fundamentals' practice shelf (modes 13 -> 11): a printing, a tab, a problem, after #fundamentals/practice. */
+function kataRoute(parts: string[]): SiteRoute {
+  const tab = isEdition(parts[0]) ? nonEmpty(parts[1])?.toLocaleLowerCase() : undefined, problem = tab?.startsWith("form-") ? nonEmpty(parts[2]) : undefined;
+  return !isEdition(parts[0]) ? { page: "kata" } : problem ? { page: "kata", edition: parts[0], tab, problem } : tab ? { page: "kata", edition: parts[0], tab } : { page: "kata", edition: parts[0] };
+}
+
+/** #play, #play/<format>, Boss Blitz's named tabs, and Fight a Friend (Quick Duel's opponent choice: #play/friend[/<code>]). */
 function playRoute(parts: string[]): SiteRoute {
+  if (nonEmpty(parts[0])?.toLocaleLowerCase() === "friend") { const code = nonEmpty(parts.slice(1).join("/")); return code ? { page: "duel", code } : { page: "duel" }; }
   const format = nonEmpty(parts[0])?.toLocaleLowerCase();
   if (!isPlayFormat(format)) return { page: "playtest" };
   const tab = nonEmpty(parts[1])?.toLocaleLowerCase();
@@ -340,12 +336,7 @@ export function parseRoute(location: string): SiteRoute {
       return first ? { page: "personnel", fighterId: first } : { page: "personnel" };
     }
     case "campaigns": return { page: "campaigns", story: campaignsRoute(parts) };
-    case "kata": {
-      if (!isEdition(parts[0])) return { page: "kata" };
-      const tab = nonEmpty(parts[1])?.toLocaleLowerCase();
-      const problem = tab?.startsWith("form-") ? nonEmpty(parts[2]) : undefined;
-      return problem ? { page: "kata", edition: parts[0], tab, problem } : tab ? { page: "kata", edition: parts[0], tab } : { page: "kata", edition: parts[0] };
-    }
+    case "kata": return kataRoute(parts);
     case "fieldtest": return { page: "fieldtest" };
     case "forge": return forgeRoute(parts);
     case "save": { const code = nonEmpty(parts.join("/")); return code ? { page: "save", code } : { page: "save" }; }
@@ -357,6 +348,7 @@ export function parseRoute(location: string): SiteRoute {
     // (#daily, #jobs, #review) still land on them; readRoute() rewrites the bar.
     case "today": return todayRoute(parts[0], parts[1], parts[2]);
     case "fundamentals": {
+      if (nonEmpty(parts[0])?.toLocaleLowerCase() === "practice") return kataRoute(parts.slice(1));
       const examinerId = nonEmpty(parts[0]);
       const problemId = nonEmpty(parts[2]);
       return examinerId && parts[1] === "study" && problemId
@@ -400,11 +392,11 @@ export function serializeRoute(route: SiteRoute): string {
     case "cases": return serializeRoute(CASES_ROUTE);
     case "personnel": return `#personnel${route.fighterId ? `/${encodePart(route.fighterId)}` : route.tab ? `/${encodePart(route.tab)}` : ""}`;
     case "campaigns": return `#campaigns/story${storyPath(route.story)}`;
-    case "kata": return `#kata${route.edition ? `/${route.edition}${route.tab ? `/${encodePart(route.tab)}${route.problem ? `/${encodePart(route.problem)}` : ""}` : ""}` : ""}`;
+    case "kata": return `#fundamentals/practice${route.edition ? `/${route.edition}${route.tab ? `/${encodePart(route.tab)}${route.problem ? `/${encodePart(route.problem)}` : ""}` : ""}` : ""}`;
     case "fieldtest": return route.view ? `#ladder/${route.view}` : "#ladder";
     case "forge": return forgeHash(route);
     case "save": return `#save${route.code ? `/${encodePart(route.code)}` : ""}`;
-    case "duel": return `#duel${route.code ? `/${encodePart(route.code)}` : ""}`;
+    case "duel": return `#${PLAY_HASH_PAGE}/friend${route.code ? `/${encodePart(route.code)}` : ""}`;
     case "replay": return `#replay${route.code ? `/${encodePart(route.code)}` : ""}`;
     case "daily": return "#today/daily";
     case "jobs": return route.posting ? `#today/jobs/${route.posting.day}/${route.posting.contractId}` : "#today/jobs";
@@ -425,8 +417,9 @@ const SHORT_HASH = /^#\/*wardrobe\/*$/i;
 const RETIRED_STORY_HASH = /^#\/*campaigns\/+(?!story\/*(?:board|ledger)?\/*$)[^?]+$/i;
 /** Case Files' old pages (#cases, #case-files): readRoute() writes Boss Blitz's Cases tab (replace, so Back does not bounce). */
 const RETIRED_CASES_HASH = /^#\/*case(?:s|-files)(?:[/?].*)?$/i;
-/** The Daily Bout, the Job Board and the Quarterly Review moved under Today: readRoute() writes #today/<desk>. */
-const RETIRED_TODAY_HASH = /^#\/*(?:daily|jobs|review)(?:[/?].*)?$/i;
+/** Desks that moved inside a page (the Daily Bout, the Job Board, the Quarterly Review under Today; Fight a Friend under
+ *  Play; Kata Problems under The Fundamentals): readRoute() writes the new address (#today/jobs, #play/friend, …). */
+const RETIRED_DESK_HASH = /^#\/*(?:daily|jobs|review|duel|kata)(?:[/?].*)?$/i;
 
 export function readRoute(): SiteRoute {
   if (typeof window === "undefined") return fallbackRoute();
@@ -434,7 +427,7 @@ export function readRoute(): SiteRoute {
     window.history.replaceState(window.history.state, "", serializeRoute({ page: "playtest" }));
   }
   const route = parseRoute(window.location.hash);
-  if (LEGACY_MANUAL_HASH.test(window.location.hash) || SHORT_HASH.test(window.location.hash) || RETIRED_STORY_HASH.test(window.location.hash) || RETIRED_CASES_HASH.test(window.location.hash) || RETIRED_TODAY_HASH.test(window.location.hash)) window.history.replaceState(window.history.state, "", serializeRoute(route));
+  if (LEGACY_MANUAL_HASH.test(window.location.hash) || SHORT_HASH.test(window.location.hash) || RETIRED_STORY_HASH.test(window.location.hash) || RETIRED_CASES_HASH.test(window.location.hash) || RETIRED_DESK_HASH.test(window.location.hash)) window.history.replaceState(window.history.state, "", serializeRoute(route));
   return route;
 }
 

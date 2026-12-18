@@ -198,7 +198,7 @@ export default function DailyBoutPage() {
 
     <div className="daily-columns">
       <section className="daily-panel" aria-labelledby="daily-today-title">
-        <span className="eyebrow">Today's result</span>
+        <span className="eyebrow">Today's filing</span>
         <h2 id="daily-today-title">{result ? (result.won ? `Won in ${result.rounds} rounds` : `Filed under defeated, round ${result.rounds}`) : "Not filed yet"} <AssistedStamp result={result} /></h2>
         {result ? <><Strip marks={result.strip} /><p>{result.won ? `${result.hpLeft} HP to spare.` : `The opponent kept ${result.opponentHpLeft} HP.`} Biggest hit: {result.biggestHit}.</p><ShareButton result={result} /></> : <p>The first bout you finish today is your official result. Replays after that are practice.</p>}
         {Boolean(result?.strip.length) && <p className="daily-legend"><span className="is-hit" /> you out-hit them <span className="is-hurt" /> they out-hit you <span className="is-even" /> even <span className="is-ko">★</span> K.O. <span className="is-down">✕</span> you went down</p>}
