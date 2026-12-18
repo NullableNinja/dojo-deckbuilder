@@ -9,6 +9,7 @@ import { examsPassed } from "../learn/fundamentals-progress.ts";
 import { asObject, defineRecord } from "../platform/save-record.ts";
 import { seriesName, seriesTally, type SeriesTally } from "./series-progress.ts";
 import { entitlements, hasEntitlement } from "../platform/account-identity.ts";
+import { grantedCosmetics } from "./granted-cosmetics.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
 /**
@@ -16,7 +17,7 @@ import { saveKey } from "../platform/save-manifest.ts";
  * completed, a completed booster series (`series`), or every series of a printing (`printing`). A `retired` item can no
  * longer be earned (its series are no longer offered): careers that hold it keep it, nobody else sees it.
  */
-export type Cosmetic = { id: string; name: string; level?: number; kata?: number; clean?: number; contracts?: number; exams?: number; series?: string; printing?: string; entitlement?: string; blurb?: string; retired?: boolean };
+export type Cosmetic = { id: string; name: string; level?: number; kata?: number; clean?: number; contracts?: number; exams?: number; series?: string; printing?: string; entitlement?: string; grant?: string; blurb?: string; retired?: boolean };
 export type Slot = "cardBack" | "matFrame" | "boardToken" | "title";
 export type Equipped = Record<Slot, string>;
 /** Every cosmetic by slot, in the Wardrobe's order. A board token is the piece that hops along the roguelike boards. */
@@ -25,10 +26,13 @@ const SLOTS = Object.keys(COSMETICS) as Slot[];
 export const SLOT_TITLE: Record<Slot, string> = { cardBack: "Card backs", matFrame: "Mat frames", boardToken: "Board tokens", title: "Titles" };
 export const SLOT_NAME: Record<Slot, string> = { cardBack: "Card back", matFrame: "Mat frame", boardToken: "Board token", title: "Title" };
 export const DIPLOMAS = catalog.diplomas as { belt: string; level: number; color: string }[];
+/** Stamps for the ID card, each granted by an event (`grant`), never earned on a track (app/collection/granted-cosmetics.ts). */
+export const STAMPS = (catalog.stamps ?? []) as Cosmetic[];
 
-/** Whether the player has earned an item: their level, the Kata tally on this device, and their completed series. */
-export function isUnlocked(item: Cosmetic, level: number, tally: KataTally = kataTally(), jobs: Pick<JobTally, "ledger"> = jobTally(), series: SeriesTally = seriesTally()) {
+/** Whether the player has earned an item: their level, the Kata tally on this device, their completed series, or a grant. */
+export function isUnlocked(item: Cosmetic, level: number, tally: KataTally = kataTally(), jobs: Pick<JobTally, "ledger"> = jobTally(), series: SeriesTally = seriesTally(), granted: ReadonlySet<string> = grantedCosmetics()) {
   if (item.entitlement !== undefined) return hasEntitlement(item.entitlement);
+  if (item.grant !== undefined) return granted.has(item.id);
   if (item.series !== undefined) return series.complete.has(item.series);
   if (item.printing !== undefined) return series.printings.has(item.printing);
   if (item.contracts !== undefined) return jobs.ledger >= item.contracts;
@@ -38,9 +42,9 @@ export function isUnlocked(item: Cosmetic, level: number, tally: KataTally = kat
   return (item.level ?? Infinity) <= level;
 }
 
-/** Whether a player sees an item listed at all: an entitlement item (the Founder's) or a retired one only by a player
- * who holds it. */
-export const listedFor = (item: Cosmetic, level: number) => (item.entitlement === undefined && !item.retired) || isUnlocked(item, level);
+/** Whether a player sees an item listed at all: an entitlement item (the Founder's), a granted one (the Internal
+ * Audit's) or a retired one only by a player who holds it. */
+export const listedFor = (item: Cosmetic, level: number, granted: ReadonlySet<string> = grantedCosmetics()) => (item.entitlement === undefined && item.grant === undefined && !item.retired) || isUnlocked(item, level, undefined, undefined, undefined, granted);
 
 /** What still pays for a locked item, in the words the Wardrobe and the Kata ladder use. */
 export function requirementLabel(item: Cosmetic) {

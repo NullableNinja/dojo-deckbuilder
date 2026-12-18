@@ -24,6 +24,8 @@ import { ShellIcon } from "../shell/shell-icons";
 import type { ThemeChoice } from "./user-preferences";
 import type { RivalryStamp } from "../home/rivalry";
 import { useWonSeasons } from "./use-won-seasons.ts";
+import { STAMPS } from "../collection/cosmetics";
+import { grantedCosmetics } from "../collection/granted-cosmetics";
 import "./agent-card.css";
 
 type AgentCardProps = {
@@ -119,6 +121,7 @@ function FrontC(props: FrontProps) {
           {props.career && <LevelMeter state={props.career} simple />}
         </>}
         <WonSeasonStamp won={props.wonSeasons} />
+        <GrantedStamps />
       </div>
     </div>
     {props.nameForm && <details className="agent-card-rename"><summary>Change your name</summary>{props.nameForm}</details>}
@@ -136,6 +139,14 @@ function WonSeasonStamp({ won }: { won: readonly RivalryStamp[] }) {
   if (!newest) return null;
   const count = won.length > 1 ? ` · ${won.length} seasons` : "";
   return <p className="agent-card-rivalry"><span className="agent-card-rivalry-stamp" aria-hidden="true">Won</span><span>Department Rivalry won for <b>{newest.side}</b>{count}</span></p>;
+}
+
+/** Stamps an event granted (the Internal Audit's), named by the catalog; nothing until one is granted. */
+function GrantedStamps() {
+  const held = grantedCosmetics();
+  const stamps = STAMPS.filter((stamp) => held.has(stamp.id));
+  if (!stamps.length) return null;
+  return <p className="agent-card-rivalry">{stamps.map((stamp) => <span key={stamp.id} className="agent-card-rivalry-stamp">{stamp.name}</span>)}<span>Filed by the Internal Audit</span></p>;
 }
 
 /** Variants A and B render the same content; until the owner picks one of them, they show variant C. */
