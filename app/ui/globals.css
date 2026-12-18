@@ -904,19 +904,12 @@
   .button.ghost { box-shadow: 4px 5px 0 var(--pf-line-strong); }
   .button.ghost:hover { box-shadow: 6px 7px 0 var(--pf-line-strong); }
   .button.ghost:active { box-shadow: none; }
-  .story-tape { top: -10px; right: 12%; transform: rotate(7deg); }
-  .story-cta { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 28px; }
-  .story-cta h2 { margin: 0; color: var(--pf-ink); font: 700 30px/1.15 var(--pf-display); }
   .rule-section-picker { margin: 0 0 28px; border: 1px solid var(--pf-line); background: var(--pf-surface); }
   .rule-section-picker summary { min-height: 48px; padding: 14px; color: var(--pf-ink); font-weight: 700; cursor: pointer; }
   .rule-section-picker .rule-section-nav { margin: 0; border-top: 1px solid var(--pf-line); padding: 12px; }
 }
 @layer responsive {
-  @media (max-width: 860px) {
-    .story-cta { align-items: start; flex-direction: column; }
-  }
   @media (max-width: 600px) {
-    .story-cta .button { width: 100%; }
     .rules-page .table-scroll { overflow: visible; }
     .rules-page .rule-table { min-width: 0; }
     .rules-page .rule-table thead { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -1088,8 +1081,6 @@
   .combat-result h4 { margin: 0; color: var(--pf-ink); font-size: 16px; }
   .combat-result p, .combat-worked-note { margin: 6px 0 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.6; }
   .combat-worked-note { margin-top: 14px; }
-
-  .story-page .eyebrow::before { content: none; }
 }
 @layer responsive {
   @media (max-width: 860px) {
@@ -1664,19 +1655,18 @@
   @media (prefers-reduced-motion: reduce) { .bulletin-notice, .bulletin-notice:nth-child(n) { transform: none; } }
 }
 
-/* The page hero on phones (app/home/hero-intro.tsx): two lines of intro with a "How it works" toggle, and the tally as a
-   compact chip, so the hub's own content starts on the first screen. Larger screens show the whole intro. */
+/* The page hero on phones (app/home/hero-intro.tsx): one line of intro with a "How it works" toggle, so the hub's own
+   content starts on the first screen (its tally chip is app/shell/mobile-pages.css). Larger screens show the whole intro. */
 @layer responsive {
   .page-hero-more { display: none; }
   @media (max-width: 600px) {
-    .page-hero { gap: 10px 14px; padding: 16px 16px 14px; }
-    .page-hero h1 { font-size: clamp(30px, 9vw, 40px); }
-    .page-hero-intro:not(.is-open) { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    /* W2-02: the shell bar already titles the page, so a hero's own title is for screen readers only (the page keeps its
+       h1). Each hero's phone rules set only its title's type, never these. */
+    :is(.page-hero, .section-header, .manual-head, .settings-hero, .search-page-heading, .library-heading) h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    /* An intro with no "How it works" toggle stays whole (it is short), so nothing is cut that the player cannot open. */
+    .page-hero-intro:not(.is-open):has(+ .page-hero-more) { display: -webkit-box; -webkit-line-clamp: 1; line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
     .page-hero-intro { font-size: 14.5px; }
     .page-hero-more { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; color: var(--pf-action-text); background: none; font: 700 13px/1.2 var(--pf-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
     .page-hero-more:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
-    .page-hero-tally { grid-auto-flow: column; align-items: baseline; gap: 8px; padding: 6px 12px; }
-    .page-hero-tally b { font-size: 28px; }
-    dl.page-hero-tally dd { font-size: 24px; }
   }
 }

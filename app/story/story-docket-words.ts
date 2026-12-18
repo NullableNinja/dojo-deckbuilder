@@ -1,14 +1,27 @@
 // The words of "Next on the docket" (SM2-160): the engine's next step (engine/story/saga.mjs nextOnDocket) as Home's
 // line and the place it links to. Pure; app/story/story-docket.ts feeds it the package outline and this device's save.
-import { alignArcs, nextOnDocket, parseSaga } from "../../engine/story/saga.mjs";
+import { alignArcs, nextOnDocket, parseSaga, sagaSpine } from "../../engine/story/saga.mjs";
 import type { SiteRoute } from "../shell/routing";
 import { chapterLabel } from "./story-chapter-label.ts";
 
 export type Docket = { line: string; detail: string | null; route: SiteRoute; fighterId: string | null; inProgress: boolean };
 
+/**
+ * The act an arc opens for the player, when nothing in that act has been played yet and it is not the Saga's first act
+ * (RT-P4: Home says "Act II is open" the first time it points into a new act); otherwise null. Read from the spine.
+ */
+function actJustOpened(pkg: any, saga: any, arcId: string): string | null { // eslint-disable-line @typescript-eslint/no-explicit-any
+  const spine: { id: string; won: number; complete: boolean }[] = sagaSpine(pkg, saga);
+  const actOf = (id: string): string | undefined => pkg.arcs.get(id)?.act;
+  const act = actOf(arcId);
+  if (!act || act === actOf(spine[0]?.id)) return null;
+  return spine.some((arc) => actOf(arc.id) === act && (arc.won > 0 || arc.complete)) ? null : act;
+}
+
 /** The docket line for a Saga save (its stored JSON text). */
 export function docketFor(pkg: any, text: string | null): Docket { // eslint-disable-line @typescript-eslint/no-explicit-any
-  const next = nextOnDocket(pkg, alignArcs(pkg, parseSaga(text)));
+  const saga = alignArcs(pkg, parseSaga(text));
+  const next = nextOnDocket(pkg, saga);
   if (next.kind === "caught-up") return { line: "Every written chapter is filed", detail: "More are being written", route: { page: "campaigns", story: { view: "ledger" } }, fighterId: null, inProgress: false };
   const arc = pkg.arcs.get(next.arcId);
   const title = chapterLabel(arc?.chapters ?? [], next.chapterId, pkg.chapters.get(next.chapterId)?.title ?? next.chapterId);
@@ -16,6 +29,7 @@ export function docketFor(pkg: any, text: string | null): Docket { // eslint-dis
     const snap = next.snapshot;
     return { line: next.kind === "night" ? `Continue tonight's Night Shift: ${title}` : `Continue ${title}`, detail: snap ? `Lap ${snap.lap} · ${snap.hp}/${snap.maxHp} HP · level ${snap.level}` : null, route: { page: "campaigns", story: { view: "board" } }, fighterId: arc?.protagonistId ?? null, inProgress: true };
   }
-  return { line: `Next on the docket: ${title}`, detail: arc?.title ?? null, route: { page: "campaigns", story: {} }, fighterId: arc?.protagonistId ?? null, inProgress: false };
+  const opened = actJustOpened(pkg, saga, next.arcId);
+  return { line: opened ? `Act ${opened} is open: ${title}` : `Next on the docket: ${title}`, detail: arc?.title ?? null, route: { page: "campaigns", story: {} }, fighterId: arc?.protagonistId ?? null, inProgress: false };
 }
 

@@ -3,6 +3,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
 import { type EngineAction, type EngineGame, type EngineSeat } from "./engine-session.ts";
+import { hudKicker } from "./hud-kicker.ts";
 import { deliveryNote } from "./banter-runtime";
 import { memberState, portraitUrl, teamMembers, TeamSheet } from "./mat-team-sheet";
 import { MomentumMeter, useHpTrail, healthTier, healthTierWord, hpValueText, hpBand, hpMood, useSeats, type MatCard } from "./mat-parts";
@@ -16,7 +17,8 @@ export function HudFighter({ game, seat, side, title, kicker }: { game: EngineGa
   return <div data-tour={side === "player" ? "hud-self" : "hud-opponent"} className={`battle-hud-fighter battle-hud-fighter--${side} hp-tier-${healthTier(seat.hp, seat.maxHp)} hp-band-${hpBand(percent)}${moods.map((mood) => ` hp-${mood}`).join("")}`} style={{ "--hp-progress": `${percent}%` } as CSSProperties}>
     {/* Phones: the fighter columns scroll away during an exchange, so the HUD carries a small portrait token. */}
     {portrait && <picture key={hurt} className={`hud-portrait${hurt ? " is-hurt" : ""}`} aria-hidden="true"><img src={portrait} alt="" decoding="async" {...facingProps(portrait)} /></picture>}
-    <span><small>{side === "player" ? (kicker && kicker !== "Field Agent" ? `YOU · ${kicker}` : "YOU") : seat.isBoss ? "BOSS" : kicker ?? "COMPUTER"} · {seat.character.name}</small></span><b>{title}</b>
+    {/* W2-18: the fighter is the headline; who plays it (your handle, or the computer's title) is the small line above. */}
+    <span><small>{hudKicker(seat, side, title, kicker)}</small></span><b>{seat.character.name}</b>
     <div className="hp-row"><strong>{seat.hp}<small> HP</small><span className="hp-tier-word" aria-hidden="true">{healthTierWord(seat.hp, seat.maxHp)}</span></strong><i role="progressbar" aria-label={`${seat.character.name} health${moods.length ? `, ${moods.join(", ")}` : ""}`} aria-valuemin={0} aria-valuemax={seat.maxHp} aria-valuenow={seat.hp} aria-valuetext={hpValueText(seat.hp, seat.maxHp)}>
       <em className="hp-trail" style={{ width: `${Math.max(trail, percent)}%` }} />
       <em className="hp-fill" style={{ width: `${percent}%` }}>

@@ -89,6 +89,9 @@ else is excluded.
 ## Automated guard
 
 - `npm run a11y:check` (after `npm run build`): the axe run above; exits 1 on serious or critical.
+- The same run also audits the screens only play reaches (`scripts/probes/a11y-states.mjs`, A11Y-D18): a Story
+  case's receipt (won and lost), the arc-complete screen, a finished match's result and the pack ceremony's summary.
+  Each opens from a save built with the engine's own seeded players. `--only story-receipt,match-result` picks some.
 - `npm run a11y:manual`: the scripted manual checks, report only.
 - `tests/ui/a11y-contrast.test.mjs` (fast tier): each fixed pair is re-measured from the token values in
   `app/ui/globals.css` in light and dark, so a later token change that breaks one fails `npm test`.
@@ -145,3 +148,40 @@ The pack opening was run from the keyboard at 360 and 1440, in both themes:
   - The other 4 were the same fault: in Collection → Cards, the binder's uncollected cards showed no focus ring, because the dashed "not collected" outline replaced it. Fixed (A11Y-D15); the re-run is clean.
 - **#162 (the Ladder pre-run and run view):** axe at 360 and 1440 in both themes is clean. A keyboard-only Tab pass of `#ladder` (60–62 stops) shows a visible focus change at every stop, with nothing hidden or off-screen.
 - **#207 (the result's step bar and next reward):** a keyboard-only match played to its end with Auto, at 360 and 1440 in both themes. axe is clean on the finished result, every Tab stop shows a ring, and nothing animates under reduced motion. The new "+N" tag animation sits inside `@media (prefers-reduced-motion: no-preference)` and the Motion setting.
+
+## Sweep 8: the screens only play reaches (main 29f35441)
+
+**The gap.** #236 shipped Story's docked "Back to the chapters" as ink on the ink dock in light mode (1.03:1). The
+probe walked only routes and a few mat states, and the case receipt is a state reached by finishing a chapter, so CI
+passed. #257 fixed the button.
+
+**The fix.** The probe now opens five played states, each from a seeded save:
+- `story-receipt`, `story-receipt-lost`: a one-chapter arc (arc-006) played to a win or a loss by the engine's own
+  autoplayer, stored unfiled, so the Story page files it and shows the receipt.
+- `story-arc-complete`: the won receipt's "Arc complete".
+- `match-result`: a Quick Duel won by the engine's bot, queued as a finished save.
+- `pack-summary`: a pack opened and revealed at the Pack Counter.
+
+**The proof.**
+- On the build just before #257 (59565d59), the probe fails 4 times: `story-receipt` and `story-receipt-lost`, light
+  mode, at 360 and at 1440, each on `.saga-ghost` at 1.03:1. Dark passes, as it did in the incident.
+- On main (29f35441), all 20 audits of the five states are clean (360 and 1440, light and dark).
+- CI now runs the probe at 360×800 and 1440×900 (was 390×844 and 1360×900): the smallest and widest definition-of-done
+  sizes, with the same number of audits. On main, all 104 audits (every route, the mat's three steps, the Field Agent
+  menu and the five played states, in both themes) are clean.
+
+## Sweep 9: #239, the shared fighter picker (main b54421d4)
+
+The chip and its sheet on Fundamentals, the Job Board, the Quarterly Review and the friend Duel, at 360 and 1440, light
+and dark. Scripted keyboard pass, plus axe with the sheet closed and open.
+- **Passed on all four pages (16 runs):**
+  - axe is clean with the sheet open; the chip is 58px tall with a 3px ring.
+  - Enter opens the sheet on the chosen fighter (`aria-selected`).
+  - Left and Right step through the tiles, Up and Down move by a row, Home and End jump, and typing "sa" goes to Sensei Ducktape.
+  - Tab stays inside the sheet (option, Done, ✕, search).
+  - A search with no match says "No fighters match that search." once; a hit says "22 fighters shown."
+  - Down from the search box goes into the list, and Escape returns focus to the chip.
+  - Enter picks and closes, and the chip shows the new name with focus back on it. No target is under 44px.
+- **Found on the way (not #239's):**
+  - The Fundamentals folder tabs' hint was `--pf-muted` on manila at widths over 600px: 3.9:1 in light, 1.4:1 in dark. Fixed (A11Y-D19).
+  - At 390×844, the Duel's "Player 2" name field rests under the sticky Start dock, which axe counts as an obscured target. Focused by keyboard it is fully visible at 360, 390 and 412, so Focus Not Obscured passes. It does not show at 360 or 1440.

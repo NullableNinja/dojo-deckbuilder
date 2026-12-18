@@ -133,9 +133,10 @@ jobs:
         with:
           path: dist
 
-  # Accessibility (docs/qa/accessibility-2026-12.md): axe-core WCAG 2.2 AA over every main route, the mat and the Field
-  # Agent menu, light and dark, phone and desktop. Fails on a serious or critical finding, so a contrast or keyboard
-  # regression stops the deploy like a health rise does. Its own job, beside verify, so neither waits on the other.
+  # Accessibility (docs/qa/accessibility-2026-12.md): axe-core WCAG 2.2 AA over every main route, the mat, the Field
+  # Agent menu and the screens only play reaches (Story receipt, match result, pack summary), light and dark, at 360 and
+  # 1440. Fails on a serious or critical finding, so a contrast or keyboard regression stops the deploy like a health rise
+  # does. Its own job, beside verify, so neither waits on the other.
   accessibility:
     needs: art-intake
     if: ${{ !cancelled() && (needs.art-intake.result == 'success' || needs.art-intake.result == 'skipped') && needs.art-intake.outputs.stopped != 'true' }}
@@ -200,7 +201,9 @@ jobs:
 
   # Battle performance (scripts/measure/battle-perf.mjs): the pull request's base and head, built and measured on this one
   # runner with the same seed, so the two runs compare like for like where a stored number from another machine would
-  # not. Reports a phone bout p95 frame or tap p50 more than 15% worse (scripts/check/battle-perf-compare.mjs).
+  # not. Reports a phone bout p95 frame or tap response p50 more than 15% worse (scripts/check/battle-perf-compare.mjs).
+  # The tap's p50 to the next frame swings a third from run to run, so it is judged on 48 taps a side from base and
+  # head interleaved on this runner, failing only when the head is more than 15% slower and beyond this job's noise.
   # Non-blocking and not in deploy's needs until it has shown it is steady (the lead's call, Dec 18).
   battle-perf:
     needs: art-intake
@@ -241,8 +244,11 @@ jobs:
           node scripts/measure/battle-perf.mjs --dist "$RUNNER_TEMP/perf-base" --profile phone --memory 0 --out "$RUNNER_TEMP/perf-base.json"
           node scripts/measure/battle-perf.mjs --dist "$RUNNER_TEMP/perf-head" --profile phone --memory 0 --out "$RUNNER_TEMP/perf-head.json"
 
-      - name: Compare (fails over +15% on p95 frame or tap p50)
-        run: node scripts/check/battle-perf-compare.mjs "$RUNNER_TEMP/perf-base.json" "$RUNNER_TEMP/perf-head.json"
+      - name: Tap check (base and head interleaved, 48 taps a side)
+        run: node scripts/measure/battle-perf.mjs --ab "$RUNNER_TEMP/perf-base,$RUNNER_TEMP/perf-head" --profile phone --out "$RUNNER_TEMP/perf-taps.json"
+
+      - name: Compare (fails over +15% on p95 frame or tap response p50; the tap p50 also beyond the noise)
+        run: node scripts/check/battle-perf-compare.mjs "$RUNNER_TEMP/perf-base.json" "$RUNNER_TEMP/perf-head.json" --taps "$RUNNER_TEMP/perf-taps.json"
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
