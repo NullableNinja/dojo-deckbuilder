@@ -64,6 +64,11 @@
     .section-header :is(.section-header-foot, .section-header-art) { display: none; }
     .section-header .page-hero-more { color: var(--pf-brass-on-ink); }
   }
+  /* Any short sideways window, phones or wider (1280x480): a strip, not a banner. */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .section-header { display: block; }
+    .section-header .section-header-art { display: none; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .section-header { animation: none; }
   }

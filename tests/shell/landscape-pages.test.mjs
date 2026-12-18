@@ -17,8 +17,20 @@ test("the compact hero (W2-02) is the sideways hero too", () => {
   assert.match(globals, /:is\(\.daily-hero-heading, \.qr-header\) h1 \{ position: absolute;/, "Daily and Review titles step aside sideways only");
 });
 
-test("a page's one action is pinned on sideways phones as well as upright ones", () => {
-  assert.match(read("app/ui/globals.css"), new RegExp(`@media \\(max-width: 760px\\), ${SIDEWAYS.replace(/[()]/g, "\\$&")} \\{\\s*/\\*[^*]*\\*/\\s*\\.pf-pinned-cta \\{ position: sticky;`));
+test("a page's one action is pinned on sideways phones as well as upright ones, each with its own bar", () => {
+  const sideways = SIDEWAYS.replace(/[()]/g, "\\$&");
+  assert.match(read("app/ui/globals.css"), new RegExp(`@media ${sideways} \\{\\s*\\.pf-pinned-cta:not\\(\\.bout-fight\\) \\{ position: sticky;`), "Case Files and the Boss preview pin themselves (cases.css, up to 860)");
+  assert.match(read("app/learn/fundamentals.css"), new RegExp(`@media \\(max-width: 760px\\), ${sideways} \\{\\s*\\.exhibit-action\\.pf-pinned-cta \\{ padding`));
+  const daily = read("app/today/daily-bout.css");
+  const bar = daily.slice(daily.indexOf(`@media ${SIDEWAYS} {\n    .daily-hero-fight`));
+  assert.match(bar, /\.daily-hero-fight\.pf-pinned-cta \{[^}]*background: var\(--pf-surface\);/);
+  assert.match(bar, /\.daily-hero-fight :is\(\.daily-bout-status, \.daily-stake\) \{ position: absolute;/);
+  assert.match(bar, /\.daily-hero-fight \.bout-fight \{ min-height: 44px; font-size: 18px; white-space: nowrap; \}/);
+});
+
+test("short sideways windows of any width keep the section header a strip; one sideways query for .page-hero", () => {
+  assert.match(read("app/ui/section-header.css"), /@media \(orientation: landscape\) and \(max-height: 500px\) \{\s*\.section-header \{ display: block; \}\s*\.section-header \.section-header-art \{ display: none; \}/);
+  assert.match(read("app/shell/mobile-pages.css"), new RegExp(`@media \\(max-width: 860px\\), ${SIDEWAYS.replace(/[()]/g, "\\$&")} \\{\\s*\\.site-frame > \\.view-stage \\.page-shell`));
 });
 
 test("sideways, the Quarterly Review's actions take the portrait's column, so Start is on the first screen", () => {
