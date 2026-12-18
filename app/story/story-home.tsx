@@ -17,7 +17,7 @@ import type { ArcCompleteView } from "./story-arc-complete";
 import { fileCampaignWin } from "../career/campaign-rewards";
 import { WorldBulletins, type Bulletin } from "./story-world";
 import { sagaNames } from "./story-assets";
-import { SAGA_KEY, V1_KEY, arcGrantKey, arcHandoff, chapterStamp, nextOnDocket, sagaSpine } from "../../engine/story/saga.mjs";
+import { SAGA_KEY, V1_KEY, actsOpened, arcGrantKey, arcHandoff, chapterStamp, nextOnDocket, sagaSpine } from "../../engine/story/saga.mjs";
 import { usePaperToast } from "../ui/paper-toast-context";
 import { SagaChapterPlay, type BoutResult } from "./story-play";
 import { boutContext, boutOnMat, launchSagaBout, takeOverSagaBout, resumeSagaBout, sagaBoutResult, SAGA_EVENT, type SagaBout } from "./story-launch";
@@ -92,7 +92,7 @@ function finishIfOver(env: RunEnv, saga: Saga, state: RunState | null = saga.run
   const foil = won && !run.night ? fileLivingDojo(env, run) : null;
   const arcKey = arcGrantKey(env.pkg, run.arcId);
   const arcGrants = result.grants.filter((grant) => grant.key === arcKey);
-  const arcComplete = result.arcCompleted ? arcCompleteView(env, next ?? result.saga, run.arcId, forgeMaterialIn(arcGrants)) : null;
+  const arcComplete = result.arcCompleted ? arcCompleteView(env, saga, next ?? result.saga, run.arcId, forgeMaterialIn(arcGrants)) : null;
   const filed = next ?? result.saga;
   // The Gold Stars a chapter or arc paid go to the Workshop, earmarked for the case's fighter (each grant key once).
   fileStoryStars(result.grants, new Date().toISOString());
@@ -111,8 +111,8 @@ function fileLivingDojo(env: RunEnv, run: SagaRun): string | null {
   return foil ? sagaNames.fighter(foil) : null;
 }
 
-/** What the arc complete screen shows: the arc's Gold Stars granted now, the Keepsake retired, and the hand-off. */
-function arcCompleteView(env: RunEnv, saga: Saga, arcId: string, stars: number): ArcCompleteView {
+/** What the arc complete screen shows: the arc's Gold Stars granted now, the Keepsake retired, the acts it opened and the hand-off. */
+function arcCompleteView(env: RunEnv, before: Saga, saga: Saga, arcId: string, stars: number): ArcCompleteView {
   const arc = env.pkg.arcs.get(arcId);
   const handoff = arcHandoff(env.pkg, saga, arcId);
   const retired = (saga.arcs as Record<string, { retired?: string | null }>)[arcId]?.retired ?? null;
@@ -121,6 +121,7 @@ function arcCompleteView(env: RunEnv, saga: Saga, arcId: string, stars: number):
     stars,
     retired: retired ? env.pkg.deskItems.get(retired)?.name ?? retired : null,
     handoff: handoff ? { protagonistId: handoff.protagonistId, title: handoff.title, tease: handoff.tease, stamp: handoff.stamp } : null,
+    opened: actsOpened(env.pkg, before, saga),
   };
 }
 
