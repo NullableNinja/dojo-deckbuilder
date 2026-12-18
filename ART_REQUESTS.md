@@ -13,12 +13,12 @@ The full specs are in [docs/for-chatgpt/ACTIVE-REQUESTS.md](docs/for-chatgpt/ACT
 | Boss cards | Boss Blitz trophy and Blitz cards | 12 | **Ship** | [bosses-v3.md](docs/bosses-v3.md) §16.2 |
 | Boss mat | Composure pip (filled, empty), FLUSTERED stamp, wind-up icon, interrupt end-cap | 5 | **Ship** | [bosses-v3.md](docs/bosses-v3.md) §15 |
 | Boss parts | Wet Floor Sign and Cubicle Wall, 3 states each | 6 | **Ship** | [bosses-v3.md](docs/bosses-v3.md) §15 |
-| Fighter sprites | Fixes to 6 existing packs (re-export, baselines, off-scale poses) | about 45 | Nice | [sprite-requests.md](docs/for-chatgpt/sprite-requests.md) B |
+| Fighter sprites | Fixes to 9 existing packs (re-export, baselines, off-scale poses; SPR-FIX-07..09 added Dec 18) | about 48 | Nice | [sprite-requests.md](docs/for-chatgpt/sprite-requests.md) B |
 | Fighter sprites | 12 dialogue poses for 40 fighters | 480 | Nice | [sprite-requests.md](docs/for-chatgpt/sprite-requests.md) C |
 | Fighter sprites | 6 mat poses for 41 fighters (after Tommy signs off A and B) | 246 | Nice | [sprite-requests.md](docs/for-chatgpt/sprite-requests.md) D |
 | Story scenery | Backdrops for the Casebook's prologue and Act I | to come | **Ship** | the Story lane's Act I PR |
 
-**To ship: 303 images now, plus Story scenery when Act I lands. Nice to have: about 771.**
+**To ship: 303 images now, plus Story scenery when Act I lands. Nice to have: about 774.**
 
 ## Order to send them
 

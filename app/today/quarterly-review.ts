@@ -7,6 +7,8 @@ import packs from "../../content/packs.json" with { type: "json" };
 import { seedFromText } from "../ladder/run-seeds.ts";
 import { FIGHTER_CARDS, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-index.ts";
 import { Rng } from "../../engine/rng.mjs";
+import { weeklyMilestones } from "../../engine/economy/weekly-milestones.mjs";
+import { V3_LIVE } from "../play/boss-rules-switch.ts";
 import { isEdition, type Edition } from "../play/editions.ts";
 import type { SavedSession } from "../mat/engine-session.ts";
 import { asObject, defineRecord } from "../platform/save-record.ts";
@@ -23,7 +25,13 @@ export const fightersIn = (week: string, roster: { catalogId: string; addedWeek?
 const EQUIPMENT = SECOND_PRINTING_RUNTIME_CARDS.filter((card) => config.bossEquipment.subtypes.includes(card.subtype)).map((card) => card.catalogId);
 const NAMES = new Map(SECOND_PRINTING_RUNTIME_CARDS.map((card) => [card.catalogId, card.name]));
 export const REVIEW = config;
-export const REVIEW_MILESTONES = packs.earnRules.weeklyBoss.milestones;
+/** The Boss rules a review is dealt on: the V3 raid when the switch is on, in the Second Printing; else today's (null). */
+export const reviewBossRevision = (edition: Edition = "second-printing", live = V3_LIVE): 3 | null => (live && edition === "second-printing" ? 3 : null);
+/** The damage milestones an attempt on Boss rules `bossRevision` is paid on (V3's raid has its own table). */
+export const reviewMilestones = (bossRevision: number | null = reviewBossRevision()) => weeklyMilestones(packs.earnRules, bossRevision) as typeof packs.earnRules.weeklyBoss.milestones;
+/** This week's damage milestones, for the Boss rules a new attempt is dealt on now. A paused attempt shows its own
+ * revision's table: reviewMilestones(its revision). */
+export const REVIEW_MILESTONES = reviewMilestones();
 export type ReviewMilestone = (typeof REVIEW_MILESTONES)[number];
 /** What a milestone pays, in words: "60 Merit + a Ticket Stub". */
 export const rewardLabel = (milestone: Partial<ReviewMilestone>) => [milestone.merit ? `${milestone.merit} Merit` : "", milestone["booster-ticket"] ? "a Booster Ticket" : "", milestone["ticket-stub"] ? "a Ticket Stub" : ""].filter(Boolean).join(" + ");
@@ -84,6 +92,8 @@ export type CoachedAttemptSave = {
   edition: Edition;
   /** A Bosses V3 raid's team of three (app/today/quarterly-raid.ts), kept so a resumed attempt deals the same bout. */
   team?: string[];
+  /** The Boss rules revision the attempt was dealt (3: the V3 raid; none: today's Quick Duel), so a resume deals the same. */
+  bossRevision?: 3;
   plans: string[];
   beat: number;
   handoff?: SavedSession;
@@ -117,9 +127,10 @@ function readCoachedAttempt(raw: unknown): CoachedAttemptSave | undefined {
   const { id, fighterId, edition, beat, plans } = value;
   if (typeof beat !== "number" || !Number.isSafeInteger(beat) || beat < -1 || !Array.isArray(plans) || plans.length > config.coaching.calls || !plans.every((plan) => planIds.has(plan))) return;
   const team = Array.isArray(value.team) && value.team.length === 3 && value.team.every((member) => typeof member === "string") ? { team: value.team as string[] } : {};
+  const revision = value.bossRevision === 3 ? { bossRevision: 3 as const } : {};
   const handoff = asObject(value.handoff);
-  if (handoff?.setup && Array.isArray(handoff.decisions)) return { id, fighterId, edition, ...team, beat, plans, handoff: handoff as SavedSession };
-  return { id, fighterId, edition, ...team, beat, plans };
+  if (handoff?.setup && Array.isArray(handoff.decisions)) return { id, fighterId, edition, ...team, ...revision, beat, plans, handoff: handoff as SavedSession };
+  return { id, fighterId, edition, ...team, ...revision, beat, plans };
 }
 const blank = (week: string): ReviewRecord => ({ week, best: 0, bestFighter: null, attempts: {}, lastWeek: null });
 const reviewRecord = defineRecord<Partial<ReviewRecord>>({
@@ -163,7 +174,7 @@ export const attemptsLeft = (record: ReviewRecord, today = dayKey()) => Math.max
  * when the spend could not be stored (storage full or blocked): an attempt that is not on record never starts, so a
  * refused write can never make attempts unlimited. `unsavedSpend` tells the two apart.
  */
-function storeAttempt(week: string, today: string, coach?: Pick<CoachedAttemptSave, "fighterId" | "edition" | "team">) {
+function storeAttempt(week: string, today: string, coach?: Pick<CoachedAttemptSave, "fighterId" | "edition" | "team" | "bossRevision">) {
   const record = readReview(week);
   if ((record.lastWeek?.week ?? "") > week || record.active || attemptsLeft(record, today) < 1) return null;
   const number = (record.attempts[today] ?? 0) + 1;
@@ -176,9 +187,9 @@ export function spendAttempt(week = weekKey(), today = dayKey()) {
   return storeAttempt(week, today);
 }
 
-/** Count the attempt and store how to replay it in the same write. */
-export function startCoachedAttempt(week: string, fighterId: string, edition: Edition, today = dayKey(), team?: string[]) {
-  return storeAttempt(week, today, { fighterId, edition, ...(team ? { team } : {}) })?.active ?? null;
+/** Count the attempt and store how to replay it in the same write, with the Boss rules revision it was dealt. */
+export function startCoachedAttempt(week: string, fighterId: string, edition: Edition, today = dayKey(), team?: string[], bossRevision?: 3) {
+  return storeAttempt(week, today, { fighterId, edition, ...(team ? { team } : {}), ...(bossRevision ? { bossRevision } : {}) })?.active ?? null;
 }
 
 /** Keep later checkpoint beats and refuse to overwrite a different plan or a handoff from another tab. */

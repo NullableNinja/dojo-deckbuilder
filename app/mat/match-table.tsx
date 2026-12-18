@@ -43,7 +43,7 @@ import { FIRST_MATCH_TOUR } from "../learn/tour/tours.ts";
 import { skipOrientation } from "../learn/orientation-launch.ts";
 import { EventVerdict } from "../result/match-verdicts";
 import { PROGRAM_REVISION, PROGRAM_SOURCE, sessionProgramEntry, type ProgramSource } from "../cards/program-entry.ts";
-import { RetiredMatchNotice } from "../play/retired-match-notice";
+import { MatchNotice } from "../play/retired-match-notice";
 import { DUEL_SAVE_KEY } from "./auto-runner";
 import { liveBout, type ReleaseMode } from "./live-bout.ts";
 import { OneBoutGate } from "./live-bout-gate";
@@ -56,6 +56,7 @@ import { aimedAction, BossTelegraphStrip } from "./boss-telegraph";
 import { CharacterCard, type CharacterCardData } from "../cards/character-card";
 import { CardPicture, isDigitalCard, DockRow, OfferChip, type DeskView, TargetChips, dockButtons, dockExtras, PHASE_WORD, SeatContext, actionHint, answerHint, bossTitle, coachLine, dockLabel, handHeading, primaryAction, type MatCard } from "./mat-parts";
 import { PhoneMat, usePhoneMat, type PhoneMatProps } from "./phone-mat";
+import { useHandRaise } from "./use-hand-raise";
 import { phoneDecision } from "./phone-decisions.ts";
 import { brokenItems, durabilityOn, wearTableOf } from "./durability";
 import { DurabilityStamp, WearTableContext } from "./durability-parts";
@@ -114,7 +115,7 @@ type TableProps = {
   motion: "full" | "reduced" | "off";
   onSave: (session: EngineSession) => void;
   onExit: () => void;
-  onRematch: () => void;
+  onRematch: (saved: SavedSession) => void; // the finished save: a resumed bout rematches on its own setup (app/play/rematch-start.ts)
   /** Extra layers drawn over each fighter's art (lingering experimental effects). */
   seatOverlay?: (seat: EngineSeat) => ReactNode;
   /** Effects on a fighter's whole card: a class for the panel and a layer drawn over it (the experimental status-effects feature). */
@@ -172,11 +173,11 @@ export default function QuickDuelMat(props: QuickDuelMatProps) {
 
 /** Starts (or resumes) a Quick Duel session and keeps its save up to date (app/mat/use-match-session.ts). */
 function QuickDuelMatBody({ start, startKey, rulesVersion, table, difficulty, onExit, ...props }: QuickDuelMatProps) {
-  const { session, opening, restarts, save, restartBout, markUnattended, leave, removeRetiredSave } = useMatchSession(start, { rulesVersion, table, difficulty }, onExit);
-  if (!session && opening.retired) {
-    const { kept } = opening.retired;
+  const { session, opening, restarts, save, restartBout, markUnattended, leave, removeSavedMatch } = useMatchSession(start, { rulesVersion, table, difficulty }, onExit);
+  if (!session && opening.notice) {
+    const { kind, kept } = opening.notice, back = { label: "Back", onClick: onExit }, remove = { label: "Remove", onClick: removeSavedMatch, ariaLabel: "Remove this saved match" };
     return <main className="page-shell shell retired-match-page">
-      <RetiredMatchNotice action={kept ? { label: "Remove", onClick: removeRetiredSave, ariaLabel: "Remove this saved match" } : { label: "Back", onClick: onExit }} />
+      <MatchNotice kind={kind} actions={!kept ? [back] : kind === "retired" ? [remove] : [back, remove]} />
     </main>;
   }
   if (!session) return null;
@@ -491,10 +492,9 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const previews = useMemo(() => livePreviews(game, HUMAN, targetSeat >= 0 ? targetSeat : computer.id), [tick, HUMAN, targetSeat]); // eslint-disable-line react-hooks/exhaustive-deps
   const selectedPreview = selected?.instanceId ? previews.byCard[selected.instanceId] ?? null : null;
 
-  // The hand rests tucked low. A Defense or Reaction window raises it; so does a selected card.
-  const [handOpen, setHandOpen] = useState(false);
+  // The hand rests tucked low; an answer window raises it when a card can answer (app/mat/use-hand-raise.ts), and so does a selected card.
   const answering = Boolean(handChoice);
-  useEffect(() => setHandOpen(answering), [answering]);
+  const { handOpen, setHandOpen, hoverHand } = useHandRaise(answering && human.hand.some(handCardEnabled));
   const handRaised = !over && (handOpen || Boolean(selected));
   // Phones: the hand is a fixed tray over the page, so bring the clash, its preview and the readout into view above it
   // when a strike arrives or a card is picked. Instant under reduced motion.
@@ -502,14 +502,6 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     if (!(answering || selectedId) || !window.matchMedia("(max-width: 760px)").matches) return;
     shellRef.current?.querySelector(".combat-stage > .impact-readout")?.scrollIntoView({ block: "nearest", behavior: reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [answering, selectedId]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Resting a mouse over the hand raises it like "Show hand"; leaving tucks it again after a beat so the gaps between cards do not flicker.
-  const hoverTimer = useRef<number | undefined>(undefined);
-  const hoverHand = (inside: boolean) => {
-    window.clearTimeout(hoverTimer.current);
-    if (inside) setHandOpen(true);
-    else hoverTimer.current = window.setTimeout(() => setHandOpen(answering), 260);
-  };
-  useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
   const toggleHand = () => { if (handRaised) setSelectedId(null); setHandOpen(!handRaised); };
   const offerSheet = standingOfferSheet(game, legal);
   const offerSheetOpen = offerOpen && offerSheet !== null;
@@ -635,7 +627,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
       arrivedFinished={sawEnding} still={reducedMotion} motion={motion}
       verdict={<>{computer.isBoss && <LiveBossRun game={game} setup={session.setup} human={HUMAN} finished />}<EventVerdict game={game} setup={session.setup} human={HUMAN} decisions={finished?.decisions.length ?? 0} assisted={session.turnSplit(HUMAN).autoTurns > 0} filed={filed} /></>}
       notes={<>{durabilityOn(game.definition) && <p className="result-house-rule"><DurabilityStamp /><span>House rule on: Weapons and Armor wore out with use, could break, and cost their Wear price.</span></p>}{carePackageOn(game.definition) && <CarePackageNote won={game.winner === HUMAN} />}</>}
-      onWatch={finished && reelable(finished) ? () => setWatching(finished) : undefined} onRematch={onRematch} onExit={onExit} />}
+      onWatch={finished && reelable(finished) ? () => setWatching(finished) : undefined} onRematch={() => onRematch(session.save())} onExit={onExit} />}
     {loadoutSeat !== null && <LoadoutPanel game={game} seat={game.players[loadoutSeat]} title={loadoutSeat === HUMAN ? "You" : "Opponent"} onInspect={(card) => { setLoadoutSeat(null); setInspected(card as MatCard); }} onClose={() => setLoadoutSeat(null)} />}
     {combosSeat !== null && <KnownCombosSheet game={game} seat={game.players[combosSeat]} title={combosSeat === HUMAN ? "You" : "Opponent"} onInspect={(card) => { setCombosSeat(null); setInspected(card as MatCard); }} onClose={() => setCombosSeat(null)} />}
 
