@@ -9,7 +9,7 @@ import { FIGHTER_CARDS } from "../cards/card-index.ts";
 import type { SessionSetup } from "../mat/engine-session.ts";
 import { V3_LIVE } from "../play/boss-rules-switch.ts";
 import type { Edition } from "../play/editions.ts";
-import { reviewFor, reviewSetup } from "./quarterly-review.ts";
+import { reviewBossRevision, reviewFor, reviewSetup } from "./quarterly-review.ts";
 
 const TEAM_SIZE = 3;
 
@@ -26,7 +26,7 @@ type WeeklySetup = Pick<SessionSetup, "mode" | "seed" | "fighters" | "rosters" |
 /** `team`: a resumed attempt's saved team (else the lead and its bench from `owned`). */
 export function weeklySetup(week: string, lead: string, owned: string[], edition: Edition = "second-printing", live = V3_LIVE, team?: string[]): WeeklySetup {
   const quick = reviewSetup(week, lead, edition);
-  if (!live || edition !== "second-printing") return { ...quick, mode: "quick-duel", fighters: [quick.fighterId, quick.opponentId] };
+  if (reviewBossRevision(edition, live) === null) return { ...quick, mode: "quick-duel", fighters: [quick.fighterId, quick.opponentId] };
   const review = reviewFor(week, edition);
   return {
     edition, fighterId: lead, opponentId: review.bossId, mode: "dojo-drama", seed: review.seed, difficulty: quick.difficulty,

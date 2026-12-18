@@ -6,7 +6,8 @@
 //   npm run build && npx vite preview --port 4173
 //   node scripts/measure/first-session-measure.mjs --base http://localhost:4173/dojo-deckbuilder/ [--out DIR]
 //     [--viewport 390x844] [--theme light|dark] (a viewport wider than 600 px is shot as a desktop, not a phone)
-//     [--dismiss] (leave the result by The Fundamentals instead, then open the first pack from Home's pack chip)
+//     [--via result|home|gate] where to open the first pack: Orientation's result (default); or leave the result by
+//     The Fundamentals and open it from Home's pack chip, or from the Collection's early gate (#collection/packs)
 // Times are the probe's, on the machine it runs on, with no network or CPU throttling: they show the shape of the
 // session (screens, steps, waits), not how long a person takes to read. The study adds reading time separately.
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -20,7 +21,9 @@ const base = flag("--base");
 const out = flag("--out", null);
 const [width, height] = flag("--viewport", "390x844").split("x").map(Number);
 const theme = flag("--theme", "light");
-const dismiss = args.includes("--dismiss");
+const via = flag("--via", "result");
+if (!["result", "home", "gate"].includes(via)) throw new Error(`--via is result, home or gate, not ${via}`);
+const dismiss = via !== "result";
 const phone = width <= 600 || height <= 500;
 if (!base) throw new Error("Pass --base, the URL of a served build (see the header).");
 
@@ -120,7 +123,13 @@ await page.locator("main").first().waitFor({ timeout: 30000 });
 await page.waitForTimeout(1500);
 await mark("Home after the first win", "04-home-after");
 const homeAfter = await visibleLabels(page, "main button:visible, main a:visible");
-if (dismiss) firstPack = await openFirstPack(page, "home");
+if (via === "home") firstPack = await openFirstPack(page, "home");
+if (via === "gate") {
+  await page.goto(`${base}#collection/packs`);
+  await page.locator(".mode-gate-card").waitFor({ timeout: 30000 });
+  await mark("The Collection's early gate", "05-gate");
+  firstPack = await openFirstPack(page, "gate");
+}
 await browser.close();
 
 const report = {

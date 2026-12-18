@@ -204,10 +204,9 @@ test("every roster fighter has a sprite pack or a portrait to fall back on", () 
   const cards = JSON.parse(readFileSync(join(ROOT, "content/cards.json"), "utf8")).cards.filter((card) => /^DDB-CHR-CORE-\d+$/.test(card.catalogId));
   assert.equal(cards.length, 41);
   const slug = (name) => name.toLocaleLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  const aliases = { "coupon-carl-black-belt-in-fine-print": "coupon-carl" };
   const without = cards.filter((card) => {
     const folder = slug(card.name);
-    return !packs.includes(aliases[folder] ?? folder) && !existsSync(join(FIGHTERS, folder, "portrait.webp"));
+    return !packs.includes(folder) && !existsSync(join(FIGHTERS, folder, "portrait.webp"));
   });
   assert.deepEqual(without.map((card) => card.name), []);
 });

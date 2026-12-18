@@ -318,7 +318,7 @@ function fileAttempt(week: string, attempt: Attempt): Report {
   if (known) return known;
   const { review } = attempt;
   const damage = reviewDamage(review);
-  const filed = fileResult(week, damage, attempt.fighterId, attempt.resultId);
+  const filed = fileResult(week, damage, attempt.fighterId, attempt.resultId, review.session.setup.bossRevision);
   const receipt = matchReceipt(review.session, { auto: true });
   const matchPayroll = receipt ? careerStore.fileResult(receipt) : null;
   const report = { ...filed, damage, rounds: (review.session.game as unknown as { round: number }).round, calls: [...review.calls], matchPayroll };
@@ -372,18 +372,19 @@ function ReviewPay({ label, pay }: { label: string; pay: Payroll | null }) {
 type Filed = { improved: boolean; previous: number; best: number; payroll: Payroll | null };
 // Filed once per result, even when the result screen renders more than once.
 const filedResults = new Map<string, Filed>();
-function fileResult(week: string, damage: number, fighterId: string, resultId: string): Filed {
+/** `bossRevision`: the Boss rules the attempt was dealt on, which choose the week's milestone table. */
+function fileResult(week: string, damage: number, fighterId: string, resultId: string, bossRevision?: number | null): Filed {
   const known = filedResults.get(resultId);
   if (known) return known;
   const { record, improved, previous } = fileDamage(week, damage, fighterId);
-  const payroll = careerStore.get().status === "career" ? careerStore.recordWeeklyBoss({ week, damage }) : null;
+  const payroll = careerStore.get().status === "career" ? careerStore.recordWeeklyBoss({ week, damage, bossRevision }) : null;
   const filed = { improved, previous, best: record.best, payroll };
   filedResults.set(resultId, filed);
   return filed;
 }
 
-export function QuarterlyVerdict({ week, damage, fighterId, resultId, attemptId, rounds, matchPayroll }: { week: string; damage: number; fighterId: string; resultId: string; attemptId?: string; rounds: number; matchPayroll: Payroll | null }) {
-  const { improved, previous, best, payroll } = fileResult(week, damage, fighterId, resultId);
+export function QuarterlyVerdict({ week, damage, fighterId, resultId, attemptId, rounds, matchPayroll, bossRevision }: { week: string; damage: number; fighterId: string; resultId: string; attemptId?: string; rounds: number; matchPayroll: Payroll | null; bossRevision?: number | null }) {
+  const { improved, previous, best, payroll } = fileResult(week, damage, fighterId, resultId, bossRevision);
   useEffect(() => {
     if (attemptId && !careerStore.get().unsaved) closeCoachedAttempt(week, attemptId, savedReport(attemptId, damage, rounds, matchPayroll, payroll));
   }, [week, attemptId, damage, rounds, matchPayroll, payroll]);
