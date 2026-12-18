@@ -56,6 +56,8 @@ const OPTIONS = {
   slowHeadMs: Number(flag("--slow-head-ms", 0)),
   /** Calibration only: a busy-wait of this many ms in every head frame while frames are recorded. */
   slowHeadFrameMs: Number(flag("--slow-head-frame-ms", 0)),
+  /** Calibration only: the same on base, to start the head's cost from a base already on the 33.3 ms step. */
+  slowBaseFrameMs: Number(flag("--slow-base-frame-ms", 0)),
   /** Ms of Auto bout each --ab session records frames for, after its taps. */
   frameWindowMs: Number(flag("--frame-window", 20_000)),
 };
@@ -336,7 +338,7 @@ async function measureAB(browser, [baseDist, headDist]) {
       if (round > OPTIONS.tapsPerSide) throw new Error("the mat gave too few taps to reach the tap check's count");
       const order = round % 2 ? ["head", "base"] : ["base", "head"];
       for (const side of order) {
-        const slow = side === "head" ? { slowTapMs: OPTIONS.slowHeadMs, slowFrameMs: OPTIONS.slowHeadFrameMs } : {};
+        const slow = side === "head" ? { slowTapMs: OPTIONS.slowHeadMs, slowFrameMs: OPTIONS.slowHeadFrameMs } : { slowFrameMs: OPTIONS.slowBaseFrameMs };
         const session = await abSession(browser, profile, side === "base" ? base : head, slow);
         sides[side].taps.push(...session.taps);
         sides[side].response.push(...session.response);
@@ -374,7 +376,7 @@ if (OPTIONS.ab) {
     writeFileSync(OPTIONS.out, JSON.stringify({ measuredAt: new Date().toISOString(), seed: OPTIONS.seed, ab }, null, 2));
     const { verdict } = ab;
     console.log(`Tap to next frame, interleaved: base ${verdict.taps[0]} taps p50 ${verdict.was} ms, head ${verdict.taps[1]} taps p50 ${verdict.now} ms (${verdict.change}%), one-sided p ${verdict.p}.`);
-    if (ab.frames) console.log(`Frames, interleaved: base ${ab.frames.sessions[0]} sessions p95 ${ab.frames.was} ms, head ${ab.frames.sessions[1]} sessions p95 ${ab.frames.now} ms (${ab.frames.change}%), Mann-Whitney over sessions p ${ab.frames.p}.`);
+    if (ab.frames) console.log(`Frames, interleaved: base ${ab.frames.sessions[0]} sessions p95 ${ab.frames.was} ms (mean ${ab.frames.meanWas}), head ${ab.frames.sessions[1]} sessions p95 ${ab.frames.now} ms (mean ${ab.frames.meanNow}): ${ab.frames.change}%, mean ${ab.frames.meanChange}%, Mann-Whitney over sessions p ${ab.frames.p}.`);
     console.log(`Raw taps and frames: ${OPTIONS.out}`);
   } finally {
     await browser.close();

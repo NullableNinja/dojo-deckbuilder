@@ -8,7 +8,8 @@
 // the next frame is judged on those taps instead of each run's five: it fails only when the head is more than 15% slower
 // (the median shift over the base's median) AND slower beyond this job's own noise (one-sided Mann-Whitney p < 0.01;
 // scripts/lib/battle-perf-stats.mjs). When that file also holds each session's frames, the p95 frame is judged on
-// them the same way: the pooled p95 more than 15% worse AND the sessions slower (Mann-Whitney over their mean gaps).
+// them the same way: the sessions slower (Mann-Whitney over their mean gaps, p < 0.01) AND the pooled p95 more than 15%
+// worse or the pooled mean frame gap at least 10% slower.
 //
 //   node scripts/check/battle-perf-compare.mjs base.json head.json [--taps ab.json] [--profile phone] [--tolerance 0.15]
 import { readFileSync } from "node:fs";
@@ -37,6 +38,7 @@ if (taps) {
 if (frames) {
   const sign = frames.change > 0 ? "+" : "";
   const enough = frames.enough ? "" : `  (too few sessions to judge: ${frames.sessions.join(" and ")})`;
-  console.log(`  ${frames.key} (interleaved, ${frames.sessions[0]} and ${frames.sessions[1]} sessions): ${frames.was} → ${frames.now} ms (${sign}${frames.change}%), Mann-Whitney over sessions p ${frames.p}${frames.worse ? "  WORSE" : ""}${enough}`);
+  const meanSign = frames.meanChange > 0 ? "+" : "";
+  console.log(`  ${frames.key} (interleaved, ${frames.sessions[0]} and ${frames.sessions[1]} sessions): ${frames.was} → ${frames.now} ms (${sign}${frames.change}%), mean gap ${frames.meanWas} → ${frames.meanNow} ms (${meanSign}${frames.meanChange}%), Mann-Whitney over sessions p ${frames.p}${frames.worse ? "  WORSE" : ""}${enough}`);
 }
 if (rows.some((row) => row.worse) || taps?.worse || frames?.worse) process.exitCode = 1;

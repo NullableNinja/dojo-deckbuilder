@@ -1,6 +1,6 @@
 // The battle-perf frame check on interleaved sessions (scripts/lib/battle-perf-stats.mjs frameVerdict, battle-perf.mjs
-// --ab): the pooled p95 frame gap fails only when it is more than 15% worse AND the head's sessions are slower as a whole
-// (one-sided Mann-Whitney over the sessions' mean frame gaps, p < 0.01). One bout's p95 sits on a frame step and flipped 16.8 -> 33.2 ms between two runs of one build in 1 of 20
+// --ab): it fails only when the head's sessions are slower as a whole (one-sided Mann-Whitney over the sessions' mean
+// frame gaps, p < 0.01) AND the pooled p95 is more than 15% worse or the pooled mean gap at least 10% slower. One bout's p95 sits on a frame step and flipped 16.8 -> 33.2 ms between two runs of one build in 1 of 20
 // CI runs (#303's calibration).
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -12,20 +12,31 @@ const session = (rng, drops, count = 1200, cost = 0) => Array.from({ length: cou
 /** Eight sessions whose drop rates vary as a bout does: mostly 1 to 4%, one session in ten as bad as 9%. */
 const sessions = (rng, cost = 0) => Array.from({ length: 8 }, () => session(rng, rng.next() < 0.1 ? 0.09 : 0.01 + rng.next() * 0.03, 1200, cost));
 
-// A cost on every frame is missed only where the base's own pooled p95 already sits on the 33.3 ms step: the p95 then
-// cannot move however slow the head is (the evidence test still sees it). That is the kept threshold's blind spot.
-test("the same build almost never fails; a cost on every frame fails unless the base's p95 is already at 33.3 ms", () => {
+test("the same build almost never fails; a cost on every frame fails every time", () => {
   const rng = new Rng(20261218);
   let falseFailures = 0, caught = 0;
   const trials = 200;
   for (let trial = 0; trial < trials; trial += 1) {
     if (frameVerdict(sessions(rng), sessions(rng)).worse) falseFailures += 1;
-    const slowed = frameVerdict(sessions(rng), sessions(rng, 16.6));
-    if (slowed.worse) caught += 1;
-    else assert.ok(slowed.was === 33.3 && slowed.p < 0.01, `missed only on the frame step: ${JSON.stringify(slowed)}`);
+    if (frameVerdict(sessions(rng), sessions(rng, 16.6)).worse) caught += 1;
   }
   assert.ok(falseFailures / trials < 0.01, `same build failed ${falseFailures} of ${trials}`);
-  assert.ok(caught / trials > 0.97, `a cost on every frame was caught ${caught} of ${trials}`);
+  assert.equal(caught, trials, `a cost on every frame was caught ${caught} of ${trials}`);
+});
+
+// Where the base's p95 already sits on the 33.3 ms step, a slower head cannot raise it: the mean frame gap carries the
+// verdict then (the lead's call on #322), at least 10% slower and with the test's evidence.
+test("on a base already at a 33.3 ms p95, a mean frame gap 10% or more slower fails; a smaller shift does not", () => {
+  const rng = new Rng(11);
+  const atStep = (drops, cost = 0) => Array.from({ length: 8 }, () => session(rng, drops, 1200, cost));
+  const base = atStep(0.3);
+  const slower = frameVerdict(base, atStep(0.3, 4.5));
+  assert.equal(slower.was, 33.3, "the base is on the step");
+  assert.ok(slower.meanChange >= 10 && slower.p < 0.01, JSON.stringify(slower));
+  assert.equal(slower.worse, true, "the mean rose more than 10% with the evidence");
+  const slightly = frameVerdict(base, atStep(0.3, 1.5));
+  assert.ok(slightly.p < 0.01 && slightly.meanChange < 10, JSON.stringify(slightly));
+  assert.equal(slightly.worse, false, "a significant shift under 10% is within the floor");
 });
 
 test("one bad session cannot fail the check; the same drops in every session do", () => {

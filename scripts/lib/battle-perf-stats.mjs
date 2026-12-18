@@ -103,20 +103,26 @@ export function tapVerdict(base, head, { tolerance = 0.15, alpha = 0.01, minTaps
 /**
  * The frame check on interleaved sessions (battle-perf.mjs --ab): each side's frame gaps from every session. A single
  * bout's p95 sits on a frame step (16.7 ms while under 5% of frames drop, 33.3 ms once a few more do), so one run's p95
- * flips on noise. Here the p95 of each side's pooled frames must be more than `tolerance` worse AND the head's frames
- * must be slower as a whole, beyond the job's noise: a one-sided Mann-Whitney test over sessions (each session's mean
- * frame gap is one sample, the sessions being the independent runs), p < `alpha`. One unlucky session cannot fail it;
+ * flips on noise. It fails only when the head's frames are slower as a whole, beyond the job's noise (a one-sided
+ * Mann-Whitney test over sessions: each session's mean frame gap is one sample, the sessions being the independent
+ * runs; p < `alpha`), AND either the pooled p95 is more than `tolerance` worse or the pooled mean frame gap is at least
+ * `meanFloor` slower (the p95 cannot rise from a base already on the 33.3 ms step). One unlucky session cannot fail it;
  * a cost on every frame does.
  */
-export function frameVerdict(baseSessions, headSessions, { tolerance = 0.15, alpha = 0.01, minSessions = 6 } = {}) {
+export function frameVerdict(baseSessions, headSessions, { tolerance = 0.15, meanFloor = 0.1, alpha = 0.01, minSessions = 6 } = {}) {
   const was = quantile(baseSessions.flat(), 0.95), now = quantile(headSessions.flat(), 0.95);
   const sessions = [baseSessions.length, headSessions.length];
   const enough = sessions.every((count) => count >= minSessions);
-  if (was == null || now == null) return { key: "p95 frame", was, now, change: null, p: null, sessions, enough, worse: false };
+  if (was == null || now == null) return { key: "p95 frame", was, now, change: null, meanChange: null, p: null, sessions, enough, worse: false };
   const meanGap = (frames) => frames.reduce((sum, gap) => sum + gap, 0) / Math.max(1, frames.length);
   const p = slowerPValue(baseSessions.map(meanGap), headSessions.map(meanGap));
   const change = was ? (now - was) / was : 0;
-  return { key: "p95 frame", was: round(was), now: round(now), change: round(change * 100), p: round(p, 4), sessions, enough, worse: enough && change > tolerance && p < alpha };
+  const baseMean = meanGap(baseSessions.flat()), headMean = meanGap(headSessions.flat());
+  const meanChange = baseMean ? (headMean - baseMean) / baseMean : 0;
+  // Either the p95 rose past the tolerance or, where the p95 cannot move (a base already on the 33.3 ms step), the mean
+  // frame gap is at least `meanFloor` slower (the lead's call on #322): both only with the evidence of the test.
+  const worse = enough && p < alpha && (change > tolerance || meanChange >= meanFloor);
+  return { key: "p95 frame", was: round(was), now: round(now), change: round(change * 100), meanWas: round(baseMean), meanNow: round(headMean), meanChange: round(meanChange * 100), p: round(p, 4), sessions, enough, worse };
 }
 
 /** The numbers the CI perf check guards (the phone profile): the bout's p95 frame time, and the tap's p50 to the next frame and to the paint that answers it. */
