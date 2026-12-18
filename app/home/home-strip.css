@@ -1,0 +1,37 @@
+/* Home's resource strip (W2-03): the Clearance seal and Merit, then brass chips for packs and the Daily streak. Brass is
+   standing and reward, never the ember action colour, so the lead's button stays the one loud thing on screen. */
+@layer components {
+  .home-strip { display: flex; align-items: center; gap: 6px; min-width: 0; }
+
+  .home-strip a, .home-strip button { color: var(--pf-ink); text-decoration: none; }
+  .home-strip a:focus-visible, .home-strip button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  /* The first pack's chip opens it in place (content/packs.json boosterRules.firstPack): a button, drawn as the link chips. */
+  button.home-strip-chip { font: inherit; cursor: pointer; }
+
+  .home-strip-record { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-inline-end: auto; padding-inline: 2px 6px; }
+  .home-strip-seal { flex: none; width: 40px; height: 40px; display: grid; place-content: center; color: var(--pf-ink); background: color-mix(in srgb, var(--pf-brass) 22%, var(--pf-surface)); border: 2px solid var(--pf-brass); border-radius: 50%; font: 400 17px/1 var(--pf-display); text-align: center; transform: rotate(-6deg); }
+  .home-strip-seal small { display: block; color: var(--pf-ink-soft); font: 800 8px/1 var(--pf-mono); letter-spacing: .1em; }
+  .home-strip-merit { display: grid; line-height: 1; }
+  .home-strip-merit b { font: 400 18px/1 var(--pf-display); }
+  .home-strip-merit small { color: var(--pf-ink-soft); font: 800 11px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+
+  .home-strip-chip {
+    flex: none;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 3px 10px;
+    border: 2px solid var(--pf-brass);
+    border-radius: var(--pf-radius-small);
+    background: color-mix(in srgb, var(--pf-brass) 18%, var(--pf-surface-raised));
+    box-shadow: 2px 3px 0 var(--pf-shadow-ink-color);
+    line-height: 1;
+  }
+  .home-strip-chip b { font: 400 18px/1 var(--pf-display); }
+  .home-strip-chip small { color: var(--pf-ink-soft); font: 800 10px/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+  .home-strip-chip:hover { border-color: var(--pf-brass-text); }
+
+  @media (prefers-reduced-motion: reduce) { .home-strip-seal { transform: none; } }
+}

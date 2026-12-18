@@ -78,7 +78,7 @@ export function PhoneHandCard({ card, index, count, slot, playable, why, answeri
   const mark = badged ? null : rasterIndex(card);
   const zone = zoneMark(card);
   return <li className={`pm-slot${playable ? " is-playable" : " is-unplayable"}${answering && playable ? " is-answer" : ""}${selected ? " is-selected" : ""}${autoPick ? " is-auto-pick" : ""}${badged ? " is-digital" : ""}${slot.scale !== undefined && slot.scale < 1 ? " is-behind" : ""}`}
-    style={{ "--x": `${slot.x}px`, "--r": `${slot.rotate}deg`, "--drop": `${slot.drop}px`, "--s": slot.scale ?? 1, zIndex: autoPick ? count + 1 : slot.z ?? index + 1 } as CSSProperties}>
+    style={{ "--pm-slot-x": `${slot.x}px`, "--pm-slot-r": `${slot.rotate}deg`, "--pm-slot-drop": `${slot.drop}px`, "--pm-slot-s": slot.scale ?? 1, zIndex: autoPick ? count + 1 : slot.z ?? index + 1 } as CSSProperties}>
     <button type="button" className={`pm-card pm-card--${cardKind(card)}`} data-card-id={card.id} {...tourCard("hand-card", card)} aria-pressed={auto ? undefined : selected} aria-label={label} onClick={onPress}>
       {/* The hand is always on screen: lazy pictures inside its rotated, fixed fan were never painted on tablet widths. */}
       <CardPicture card={card} lazy={false} state={state} />

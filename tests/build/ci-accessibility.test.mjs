@@ -32,7 +32,9 @@ test("CI builds the site and runs the accessibility check", () => {
 });
 
 test("the Pages deploy waits for the accessibility check", () => {
-  assert.match(job("deploy"), /needs: \[verify, accessibility\]/);
+  const needs = job("deploy").match(/needs: \[([^\]]*)\]/)?.[1].split(",").map((name) => name.trim()) ?? [];
+  // The deploy waits for verify and the accessibility check (and any other gate, e.g. shell-check since #235).
+  assert.ok(needs.includes("verify") && needs.includes("accessibility"), `deploy needs: ${needs.join(", ")}`);
 });
 
 test("the probe runs at the house sizes on request, and CI keeps its two default sizes", () => {
