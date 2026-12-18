@@ -40,12 +40,22 @@ export function matSetup(start: MatLaunch, { rulesVersion, table, difficulty }: 
   };
 }
 
+// The seed each launch without one was dealt, by launch. The mat opens its session while it renders, and React may run
+// that render again (one it set aside, a development double render): the same launch must deal the same bout.
+const launchSeeds = new WeakMap<MatLaunch, number>();
+function launchSeed(start: MatLaunch): number {
+  const seed = launchSeeds.get(start) ?? newSeed();
+  launchSeeds.set(start, seed);
+  return seed;
+}
+
 /**
  * A new session for a launch. `auto.start` hands the player's seat to Auto before the first bell (Story Mode's "Watch"),
  * in its style or the player's last one; where Auto is not allowed, the bout simply starts with the player.
  */
 export function newMatSession(start: MatLaunch, defaults: MatDefaults, storage?: Storage | null): EngineSession {
-  const session = new EngineSession(dealtSetup(start, matSetup(checkedLaunch(start), defaults)));
+  const checked = checkedLaunch(start);
+  const session = new EngineSession(dealtSetup(start, matSetup(checked.seed === undefined ? { ...checked, seed: launchSeed(start) } : checked, defaults)));
   if (start.auto?.start) handToAuto(session, 0, start.auto.start.style ?? readAutoStyle(defaults.player, storage).id);
   return session;
 }

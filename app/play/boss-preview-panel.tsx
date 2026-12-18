@@ -12,6 +12,7 @@ import { previewBossRules, redrawPreviewSeed } from "./boss-rules.ts";
 import { OFFERS_AUTO } from "./launch-queue.ts";
 import { matchTable } from "../result/match-edition";
 import { newSeed } from "../mat/engine-session.ts";
+import { useDrawnOnce } from "../platform/use-drawn-once.ts";
 import { openActivityBout } from "../today/event-handoff.ts";
 import "./cases.css";
 
@@ -28,9 +29,15 @@ function launchPreview(seed: number, tier: Tier, team: string[]) {
   openActivityBout({ mode: "dojo-drama", fighterId: team[0], opponentId: team[0], team, table: matchTable("case", { tempo: true, locations: false, balancedMarket: true }, "dojo-drama"), difficulty: "certified", event: { kind: "boss-preview", id: `v3-${tier}` }, ...previewBossRules(seed, tier), seed, auto: OFFERS_AUTO });
 }
 
+/** The preview's first ladder is drawn once the panel is on the page, never while it renders (app/platform/use-drawn-once.ts). */
 export default function BossPreviewPanel() {
+  const firstSeed = useDrawnOnce(newSeed);
+  return firstSeed === null ? null : <PreviewLadder firstSeed={firstSeed} />;
+}
+
+function PreviewLadder({ firstSeed }: { firstSeed: number }) {
   const [team, setTeam] = useState<string[]>([...CASE_FILES[0].team]);
-  const [seed, setSeed] = useState(newSeed);
+  const [seed, setSeed] = useState(firstSeed);
   const [tier, setTier] = useState<Tier>("standard");
   const [drawn, setDrawn] = useState("");
   const profiles = profilesOf(seed);

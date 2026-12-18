@@ -5,6 +5,7 @@
 // discards the tab, comes back the same way, once: only for the player who is in, only while its filing is still in
 // that player's ledger (so reopening can only read it back, never file it again), and only within the visit's day.
 import type { SavedSession } from "../mat/engine-session.ts";
+import { launchFromSave } from "../play/launch-from-save.ts";
 import { queueLaunch, type LaunchRequest } from "../play/launch-queue.ts";
 import { saveStorage, tryRemove, tryWrite, visitStorage } from "../platform/save-store.ts";
 import { recordsOwner } from "../platform/slot-state.ts";
@@ -48,16 +49,16 @@ const readVisit = <T>(key: string, valid: (value: unknown) => value is T) => rea
 const isFiledHere = (resultId: string) =>
   (readRecord(saveStorage, FILED_LEDGER_KEY, Array.isArray) ?? []).some((entry) => isRecord(entry) && entry.resultId === resultId);
 
-/** The launch that opens a finished save's result on the mat: no K.O. beat, the payroll read from what was filed. */
+/**
+ * The launch that opens a finished save's result on the mat: no K.O. beat, the payroll read from what was filed. It
+ * names the whole bout (app/play/launch-from-save.ts), so an event's rematch deals the same rules.
+ */
 export function finishedResultLaunch(saved: SavedSession): LaunchRequest {
   const { setup } = saved;
   return {
     resultOnly: true,
-    mode: setup.mode, fighterId: setup.fighters[0], opponentId: setup.fighters[1] ?? setup.fighters[0],
-    ...(setup.rosters ? { team: setup.rosters[0], opponentTeam: setup.rosters[1] } : {}),
-    ...(setup.characterCards ? { characterCards: setup.characterCards } : {}),
+    ...launchFromSave(saved, 0),
     // An ordinary match has no event; its rematch then starts a new Quick Duel as usual.
-    seed: setup.seed, table: setup.table ?? {}, difficulty: setup.difficulty ?? "certified",
     ...(setup.event ? { event: setup.event, restore: saved } : { restore: saved }),
   };
 }
