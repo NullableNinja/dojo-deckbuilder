@@ -136,7 +136,7 @@ const PROGRESS = (key) => {
     const saga = JSON.parse(localStorage.getItem(key) ?? "null");
     const data = saga?.data ?? saga;
     return `${data?.run?.chapterId ?? "-"}:${data?.run?.actions?.length ?? 0}`;
-  } catch { return "unreadable"; }
+  } catch (error) { return `unreadable (${error.message})`; }
 };
 
 /** The Story bouts the career has filed (receipts with event "saga"): their match ids and Merit. */
@@ -144,7 +144,7 @@ const STORY_RECEIPTS = (key) => {
   try {
     const raw = JSON.parse(localStorage.getItem(key) ?? "null");
     return ((raw?.data ?? raw)?.receipts ?? []).filter((receipt) => receipt.event === "saga").map((receipt) => ({ id: receipt.matchId, merit: receipt.merit }));
-  } catch { return null; }
+  } catch (error) { console.error(`audit: the career record is unreadable: ${error.message}`); return null; }
 };
 
 const labelOf = async (element) => ((await element.getAttribute("aria-label")) ?? (await element.textContent()) ?? "").trim().replace(/\s+/g, " ").slice(0, 60);
@@ -269,7 +269,7 @@ const GAME_RECEIPT = (key) => {
   try {
     const saga = JSON.parse(localStorage.getItem(key) ?? "null");
     return (saga?.data ?? saga)?.receipts?.at(-1) ?? null;
-  } catch { return null; }
+  } catch (error) { console.error(`audit: the Story record is unreadable: ${error.message}`); return null; }
 };
 
 const sum = (receipts) => receipts.reduce((total, receipt) => total + receipt.merit, 0);
@@ -281,10 +281,12 @@ const sum = (receipts) => receipts.reduce((total, receipt) => total + receipt.me
 async function checkPayout(page, before) {
   const failures = [];
   const shown = await receiptMerit(page);
-  const filed = (await page.evaluate(STORY_RECEIPTS, CAREER_KEY)).slice(before.length);
+  const stored = await page.evaluate(STORY_RECEIPTS, CAREER_KEY);
+  if (!stored || !before) return { payout: null, failures: ["the career record could not be read, so the payout is unchecked"] };
+  const filed = stored.slice(before.length);
   await page.reload({ waitUntil: "networkidle" });
   await page.waitForTimeout(1500);
-  const reloaded = (await page.evaluate(STORY_RECEIPTS, CAREER_KEY)).slice(before.length);
+  const reloaded = (await page.evaluate(STORY_RECEIPTS, CAREER_KEY) ?? []).slice(before.length);
   const payout = { shown, bouts: filed.length, filed: sum(filed), reloadedBouts: reloaded.length, reloaded: sum(reloaded) };
   if (shown === null || Number.isNaN(shown)) failures.push("the receipt shows no Career Merit line");
   else if (payout.filed !== shown) failures.push(`the receipt says +${shown} Merit but the career filed ${payout.filed} for ${filed.length} Story bouts`);
