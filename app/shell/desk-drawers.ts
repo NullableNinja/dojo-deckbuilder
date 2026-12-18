@@ -24,7 +24,6 @@ export const visibleDrawers = (sealOf: SealOf) => DESK_DRAWERS.filter((drawer) =
 /** The short line under a drawer's tab: how many modes it holds. Never a level or a promise of what is coming. */
 export function drawerHint(drawer: DeskDrawer, content: DrawerContent): string {
   if (drawer === "learn") return "Rules & exams";
-  if (drawer === "today") return "Daily work";
   return `${content.open.length} open`;
 }
 

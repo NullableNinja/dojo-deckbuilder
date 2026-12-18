@@ -310,7 +310,7 @@ function HomeView({ goTo, displayName, avatar, pictureSrc }: { goTo: (view: View
   const dismissOrientation = () => {
     setOriented(true);
     skipOrientation();
-    notify({ group: "orientation", title: "Orientation skipped", message: "You can start Orientation again from Quick Start.", duration: 7000,
+    notify({ group: "orientation", title: "Orientation skipped", message: "You can start Orientation again from Learn.", duration: 7000,
       action: { label: "Undo", onAct: () => { undoOrientationSkip(); setOriented(!needsOrientation()); } } });
   };
   // One lead at every width (W2-04): the phone card and the wide stage say and do the same thing.
@@ -353,7 +353,7 @@ function HomeView({ goTo, displayName, avatar, pictureSrc }: { goTo: (view: View
 
     {/* Send them to the mat (wide screens: on a phone the hero, Today and the Thumb Tabs already do). */}
     {!compact && <section className="home-final" aria-labelledby="final-title">
-      <div className="shell home-final-inner"><h2 id="final-title">The mat is waiting.<em>The clipboard is not.</em></h2><div><button type="button" className="bout-fight" onClick={() => goTo("playtest")}>Play Quick Duel <span aria-hidden="true">→</span></button>{access.forPage("duel")?.open !== false && <button type="button" className="button ghost" onClick={() => navigate({ page: "duel" })}>Fight a friend</button>}<button type="button" className="button ghost" onClick={() => goTo("quickstart")}>Learn in 10 minutes</button><button type="button" className="button ghost" onClick={() => goTo("story")}>Read the backstory</button></div></div>
+      <div className="shell home-final-inner"><h2 id="final-title">The mat is waiting.<em>The clipboard is not.</em></h2><div><button type="button" className="bout-fight" onClick={() => goTo("playtest")}>Play Quick Duel <span aria-hidden="true">→</span></button>{access.forPage("duel")?.open !== false && <button type="button" className="button ghost" onClick={() => navigate({ page: "duel" })}>Fight a friend</button>}<button type="button" className="button ghost" onClick={() => goTo("learn")}>Learn in 10 minutes</button><button type="button" className="button ghost" onClick={() => goTo("story")}>Read the backstory</button></div></div>
     </section>}
   </main>;
 }

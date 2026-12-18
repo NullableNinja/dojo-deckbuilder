@@ -44,18 +44,20 @@ test("one name each: the names the audit found doubled are settled", () => {
 
 test("every Desk place has one drawer; Home, Settings and saves are not in the Desk", () => {
   const drawers = new Set(DESK_DRAWERS.map((drawer) => drawer.id));
-  assert.deepEqual([...drawers], ["play", "today", "collect", "learn"]);
+  assert.deepEqual([...drawers], ["play", "office", "collect", "learn"]);
   for (const place of PLACES) if (place.drawer) assert.ok(drawers.has(place.drawer), place.id);
   const inDesk = DESK_DRAWERS.flatMap((drawer) => drawerPlaces(drawer.id).map((place) => place.page));
   for (const page of ["home", "settings", "save", "search"]) assert.ok(!inDesk.includes(page), page);
 });
 
-test("the menu (plan §3): Play holds three, Today two, Collect six, Learn the exams and the reading", () => {
+test("the menu (plan §3): Play holds four with Today, the Office the Bulletin, Collect six, Learn the exams and the reading", () => {
   const ids = (drawer) => drawerPlaces(drawer).map((place) => place.id);
-  assert.deepEqual(ids("play"), ["playtest", "campaigns", "fieldtest"], "Play: 6 -> 4 -> 3 (Fight a Friend is Quick Duel's opponent choice)");
-  assert.deepEqual(ids("today"), ["today", "bulletin"], "Today: 3 -> 1, then the Bulletin moved in from Home (W2-03)");
+  assert.deepEqual(ids("play"), ["playtest", "campaigns", "fieldtest", "today"], "Play: 6 -> 4 -> 3 (Fight a Friend is Quick Duel's opponent choice), then Today moved under Play (Dec 18)");
+  assert.deepEqual(ids("office"), ["bulletin"], "the Desk keeps the Bulletin (W2-03)");
   assert.deepEqual(ids("collect"), ["cards", "collection", "wardrobe", "forge", "personnel", "replay"]);
-  assert.deepEqual(ids("learn").slice(0, 5), ["learn", "fundamentals", "quickstart", "rules", "manual"], "Kata Problems is The Fundamentals' practice shelf");
+  assert.deepEqual(ids("learn").slice(0, 4), ["learn", "fundamentals", "rules", "manual"], "Kata Problems is The Fundamentals' practice shelf; Quick Start is Learn's first step (Dec 18), no Desk entry");
+  assert.equal(placeOfPage("quickstart").drawer, undefined);
+  assert.equal(placeOfPage("quickstart").parent, "learn", "its back arrow goes to Learn");
   assert.equal(pageLabel("today"), "Today", "Today's header names it, not Home");
 });
 
@@ -67,16 +69,26 @@ test("Today's desks: found by search, filed under Today, back arrow to Today; ol
     assert.deepEqual(backRoute({ page }), { page: "today" });
     assert.ok(place.aliases?.length, `${page} is still found by search`);
   }
-  assert.deepEqual(backRoute({ page: "today" }), { page: "home" });
+  assert.deepEqual(backRoute({ page: "today" }), { page: "playtest" }, "Today is Play's (Dec 18)");
   const blitz = PLACES.find((place) => place.id === "boss-blitz");
   assert.equal(blitz.drawer, undefined, "Boss Blitz is a Play format, not a Desk tile");
   assert.ok(blitz.aliases.includes("case files"), "search finds the Case Files on Boss Blitz");
   assert.equal(PLACES.some((place) => place.page === "cases"), false, "no place for the retired #cases page");
 });
 
-test("aria-current on Today and its desks: the Desk tab is 'inside', Home is not lit", () => {
+test("aria-current on Today and its desks: the Play tab is 'inside' (Dec 18), the Desk and Home are not lit", () => {
   for (const page of ["today", "daily", "jobs", "review"]) {
-    assert.deepEqual(SHELL_TABS.map((tab) => [tab.id, tabCurrent(tab.id, parseRoute(`#${page}`))]).filter(([, value]) => value), [["desk", "true"]], page);
+    assert.deepEqual(SHELL_TABS.map((tab) => [tab.id, tabCurrent(tab.id, parseRoute(`#${page}`))]).filter(([, value]) => value), [["play", "true"]], page);
+  }
+  assert.deepEqual(SHELL_TABS.map((tab) => [tab.id, tabCurrent(tab.id, parseRoute("#bulletin"))]).filter(([, value]) => value), [["desk", "true"]], "the Bulletin stays the Desk's");
+});
+
+test("every old address of Today's desks and of Quick Start still lands (Dec 18 moves)", () => {
+  const lands = { "#today": "today", "#today/daily": "daily", "#today/jobs": "jobs", "#today/review": "review", "#daily": "daily", "#jobs": "jobs", "#review": "review", "#today/schedule": "today", "#today/schedule/weekly-incident": "today", "#quickstart": "quickstart", "#quickstart/combat": "quickstart", "#home/weekly-incident": "bulletin" };
+  for (const [hash, page] of Object.entries(lands)) {
+    const route = parseRoute(hash);
+    assert.equal(route.page, page, hash);
+    assert.ok(placeOfPage(route.page), `${hash} has a place, so it gets a name, a lit tab and a back arrow`);
   }
 });
 

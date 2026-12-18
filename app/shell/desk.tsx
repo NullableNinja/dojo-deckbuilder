@@ -159,7 +159,7 @@ export function Desk({ route, focusSearch, live, summary, sealOf, onNavigate, on
     return <>
       {content.open.length > 0 && <div className="desk-grid">{content.open.map((place) => tile(place, id === "play" && place.id === "playtest"))}</div>}
       {content.reference.length > 0 && <div className="desk-refs">{content.reference.map((place) => { const target = placeRoute(place); return <a key={place.id} className="desk-ref" href={serializeRoute(target)} aria-current={route.page === place.page ? "page" : undefined} onClick={(event) => routeClick(event, () => go(target))}><span><b>{place.label}</b><small>{place.note}</small></span><span className="desk-chev" aria-hidden="true">›</span></a>; })}</div>}
-      {id === "today" && <button type="button" className="desk-ref desk-ref--button" onClick={() => { onClose(false); openBeforeYouGo(); }}><span><b>Away sparring</b><small>Choose who trains and how</small></span><span className="desk-chev" aria-hidden="true">›</span></button>}
+      {id === "office" && <button type="button" className="desk-ref desk-ref--button" onClick={() => { onClose(false); openBeforeYouGo(); }}><span><b>Away sparring</b><small>Choose who trains and how</small></span><span className="desk-chev" aria-hidden="true">›</span></button>}
     </>;
   };
 
