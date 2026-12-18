@@ -106,7 +106,8 @@ function isLaunchRequest(value: unknown): value is LaunchRequest {
 
 /**
  * The queued request without taking it (safe in a React state initializer, which may run twice). A request this build
- * cannot read is dropped and cleared, so #play opens as usual and a reload does not meet it again.
+ * cannot read is dropped and cleared, so #play opens as usual and a reload does not meet it again; Play then tells the
+ * player once (`takeDroppedLaunch`).
  */
 export function peekLaunch(): LaunchRequest | null {
   let raw: string | null = null;
@@ -116,7 +117,16 @@ export function peekLaunch(): LaunchRequest | null {
   try { parsed = JSON.parse(raw); } catch { /* unreadable: dropped below */ }
   if (isLaunchRequest(parsed)) return parsed;
   clearLaunch();
+  dropped = true;
   return null;
+}
+
+let dropped = false;
+/** The toast for a queued match that couldn't be opened, once per drop (null when nothing was dropped). */
+export function takeDroppedLaunch(): { kind: "warning"; title: string; message: string } | null {
+  if (!dropped) return null;
+  dropped = false;
+  return { kind: "warning", title: "That match couldn't be opened", message: "Its details didn't read on this version. Nothing was played or paid; start it again from where you found it." };
 }
 
 /** Forget the queued request once it has started. */

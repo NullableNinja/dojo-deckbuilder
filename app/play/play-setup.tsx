@@ -9,7 +9,8 @@ const FriendMat = lazyWithRetry(() => import("./friend-table.tsx"));
 const KataMat = lazyWithRetry(() => import("../learn/kata-mat.tsx"));
 import cardsJson from "../data/cards.json";
 import gameDefinitionJson from "../data/game-definition.json";
-import { clearLaunch, LAUNCH_EVENT, peekLaunch, takeLaunch } from "./launch-queue";
+import { clearLaunch, LAUNCH_EVENT, peekLaunch, takeDroppedLaunch, takeLaunch } from "./launch-queue";
+import { usePaperToast } from "../ui/paper-toast-context";
 import { storedDuelToResume } from "../mat/saved-match";
 import { confirmSavedMatchReplacement } from "../today/event-handoff";
 import { OneBoutGate } from "../mat/live-bout-gate";
@@ -285,6 +286,7 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
   // The personal Reduce motion setting (Settings) caps the mat's own Combat motion: "full" plays as "reduced" (no idle
   // bobbing, HP shimmer or shake) while it is on; a mat set to "off" stays off.
   const matMotion: MotionMode = settings.motion === "full" && readUserPreferences().reducedMotion ? "reduced" : settings.motion;
+  const toast = usePaperToast();
   const [engineDuel, setEngineDuel] = useState<{ start: QuickDuelStart; key: number } | null>(() => {
     // A special match queued by another page (the Daily Bout, Orientation Day, a puzzle, a Case File) starts first.
     const launch = peekLaunch();
@@ -297,7 +299,9 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
   // A launch queued while #play is already open (a "next bout" button on a result) starts at once.
   useEffect(() => {
     clearLaunch(); // the initializer only peeked, so a second StrictMode run still found it
-    const onLaunch = () => { const launch = takeLaunch(); if (launch) setEngineDuel({ start: launch, key: Date.now() }); };
+    const dropped = takeDroppedLaunch();
+    if (dropped) toast(dropped);
+    const onLaunch = () => { const launch = takeLaunch(); if (launch) setEngineDuel({ start: launch, key: Date.now() }); else { const lost = takeDroppedLaunch(); if (lost) toast(lost); } };
     // The live bout pop-up handed its bout back while Play's setup was open (docs/auto-battle-reel-plan.md §3.4).
     const onReturn = () => { if (storedDuelToResume()) setEngineDuel({ start: "resume", key: Date.now() }); };
     window.addEventListener(LAUNCH_EVENT, onLaunch);

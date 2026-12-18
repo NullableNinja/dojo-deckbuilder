@@ -1,6 +1,7 @@
 // Postcard duels on this device: the latest postcard of each, whose move it is, and how it ended.
 import { useSyncExternalStore } from "react";
 import { saveStorage, tryWrite } from "../platform/save-store.ts";
+import { guardUnreadable, isJsonList } from "../platform/unreadable-saves.ts";
 import { watchRecord } from "../result/watched-record.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
@@ -23,6 +24,7 @@ export function duelEntries(): DuelEntry[] {
 /** Keep `entries` as this device's list and tell every reader. */
 function store(entries: DuelEntry[]) {
   cached = entries;
+  guardUnreadable(saveStorage, KEY, "your postcard duels", isJsonList);
   tryWrite(saveStorage, KEY, JSON.stringify(cached)); // storage blocked: kept for this visit
   for (const listener of listeners) listener();
 }

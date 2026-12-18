@@ -5,7 +5,7 @@ import { defineRecord } from "../platform/save-record.ts";
 import { saveKey } from "../platform/save-manifest.ts";
 /** `carePackage`: the player opened a Care Package (an assist house rule) for the match. */
 export type ArchivedMatch = { id: string; at: string; mode: string; fighters: string[]; human: number; winner: number | null; rounds: number; code: string; event?: string; carePackage?: true };
-export const replaysRecord = defineRecord<ArchivedMatch[]>({ key: saveKey("paper-fu-replays-v1"), version: 1, parse: (value) => Array.isArray(value) ? value : null, empty: () => [] });
+export const replaysRecord = defineRecord<ArchivedMatch[]>({ key: saveKey("paper-fu-replays-v1"), version: 1, label: "your Incident Archive", parse: (value) => Array.isArray(value) ? value : null, empty: () => [] });
 const LIMIT = 12;
 const listeners = new Set<() => void>();
 let cached: ArchivedMatch[] | null = null;

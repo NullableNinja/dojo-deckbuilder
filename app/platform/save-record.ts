@@ -8,11 +8,12 @@
 // hand-written stores did, so no save changes shape by moving onto this helper. Records go through `saveStorage`, so
 // they keep their change times and change notices.
 import { saveStorage, type StorageBackend } from "./save-store.ts";
+import { guardUnreadable } from "./unreadable-saves.ts";
 
 /** The part of a store a record needs. `saveStorage` by default; tests pass an in-memory map. */
 export type RecordStore = Pick<StorageBackend, "getItem" | "setItem" | "removeItem">;
 type ReadStore = Pick<StorageBackend, "getItem">;
-type WriteStore = Pick<StorageBackend, "setItem">;
+type WriteStore = Pick<StorageBackend, "setItem"> & Partial<Pick<StorageBackend, "getItem">>;
 
 type RecordSpec<T> = {
   /** The full storage key (`saveKey(name)`). Never renamed: map an old name at the save boundary instead. */
@@ -29,6 +30,8 @@ type RecordSpec<T> = {
   serialize?: (value: T) => string;
   /** The stored text as a value before `migrate`/`parse`. `JSON.parse` when omitted. */
   deserialize?: (text: string) => unknown;
+  /** What the record is, in the player's words ("your Pass-and-Play friendly"), for the notice when an unreadable copy is kept aside. */
+  label?: string;
 };
 
 export type SaveRecord<T> = {
@@ -63,11 +66,21 @@ export function defineRecord<T>(spec: RecordSpec<T>): SaveRecord<T> {
     if (text === null) return null;
     try { return parse(migrate(deserialize(text), version)); } catch { return null; /* unreadable: treated as missing */ }
   };
-  const peek = (store?: ReadStore | null) => fromText(raw(store));
+  // The last text this record read cleanly or wrote: a write over it needs no unreadable check.
+  let known: string | null = null;
+  const peek = (store?: ReadStore | null) => {
+    const text = raw(store);
+    const value = fromText(text);
+    if (value !== null) known = text;
+    return value;
+  };
   const read = (store?: ReadStore | null) => peek(store) ?? empty();
+  // Saved progress this build can't read is kept aside before it is written over (app/platform/unreadable-saves.ts).
   const write = (value: T, store: WriteStore | null = saveStorage) => {
     if (!store) return false;
-    try { store.setItem(key, serialize(value)); return true; } catch { return false; /* storage blocked or full */ }
+    if (store.getItem) guardUnreadable(store as Pick<StorageBackend, "getItem" | "setItem">, key, spec.label ?? "some saved progress", (text) => fromText(text) !== null, known);
+    const text = serialize(value);
+    try { store.setItem(key, text); known = text; return true; } catch { return false; /* storage blocked or full */ }
   };
   const update = (change: (current: T) => T, store: RecordStore | null = saveStorage) => {
     const next = change(read(store));

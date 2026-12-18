@@ -47,17 +47,18 @@ export type Opening = { session: EngineSession | null; returned?: ReleaseMode; a
 export function openingSession(start: QuickDuelStart, options: SessionOptions, rawSave = readDuelSave()): Opening {
   if (start !== "resume") {
     if (start.restore && isRetiredSave(start.restore)) return { session: null, notice: { kind: "retired", kept: false } };
-    if (start.resultOnly && !start.restore) return { session: null };
+    if (start.resultOnly && !start.restore) return { session: null, notice: { kind: "unreadable", kept: false } };
     const session = start.restore ? EngineSession.restore(start.restore) : newMatSession(start, { ...options, player: careerStore.get().state?.profileId ?? "" });
     if (start.restore && !session) return { session: null, notice: { kind: "unreadable", kept: false } };
-    if (start.resultOnly && !session?.over) return { session: null };
+    if (start.resultOnly && !session?.over) return { session: null, notice: { kind: "unreadable", kept: false } };
     // A finished save opened by "See the result" (the Auto pop-up's card): the player saw the ending already.
     return { session, arrivedFinished: Boolean(start.restore && session?.over) };
   }
   const raw = readSaved(rawSave);
-  if (!raw?.setup) return { session: null };
+  // A slot text that isn't a mat save, or a save from other rules, can't be resumed: say so and keep it (never delete it unasked).
+  if (!raw?.setup) return rawSave ? { session: null, notice: { kind: "unreadable", kept: true } } : { session: null };
   const saved = restoreCampaignReelRevision(raw, options.rulesVersion);
-  if (saved.setup.rulesVersion !== options.rulesVersion) return { session: null };
+  if (saved.setup.rulesVersion !== options.rulesVersion) return { session: null, notice: { kind: "unreadable", kept: true } };
   if (isRetiredSave(saved)) return { session: null, notice: { kind: "retired", kept: true } };
   const released = liveBout().peekReleased(saved);
   if (released) return { session: released.session, returned: released.mode };

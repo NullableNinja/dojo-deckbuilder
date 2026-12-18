@@ -12,6 +12,7 @@ import { saveStorage } from "../platform/save-store.ts";
 import { saveKey } from "../platform/save-manifest.ts";
 import { softFailure } from "../platform/soft-failure.ts";
 import type { SavedSession, SessionSetup } from "../mat/engine-session.ts";
+import { guardUnreadable, isJsonList } from "../platform/unreadable-saves.ts";
 
 export const REDO_EVENT = "redo";
 /**
@@ -76,6 +77,7 @@ function readLog(storage: Store | null): RedoEntry[] {
 
 function writeLog(storage: Store | null, entries: RedoEntry[]) {
   // Storage blocked or full: the redo still plays, it is only missing from the list.
+  guardUnreadable(storage ?? null, KEY, "your practice redos", isJsonList);
   try { storage?.setItem(KEY, JSON.stringify(entries.slice(-KEEP))); } catch (error) { softFailure("redo-list-write", error); }
 }
 

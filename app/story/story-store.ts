@@ -4,7 +4,7 @@
 // sent to the mat is remembered by its key until its result is filed, so a reload mid-bout loses nothing.
 // Framework-free (Storage is passed in), so Node tests run it. No rules here: replay, results and grants are the engine's.
 import {
-  ARCHIVE_KEY, SAGA_KEY, V1_BACKUP_KEY, V1_KEY, alignArcs, applyRenames, carryChapterWins, carryFor, chooseKeepsake, emptyArchive, emptySaga, mergeArchive, migrateV1, parseSaga, pendingHandoff,
+  ARCHIVE_KEY, SAGA_KEY, SAGA_VERSION, V1_BACKUP_KEY, V1_KEY, alignArcs, applyRenames, carryChapterWins, carryFor, chooseKeepsake, emptyArchive, emptySaga, mergeArchive, migrateV1, parseSaga, pendingHandoff,
   reassignRun, recordChapterResult, takeHandoff,
 } from "../../engine/story/saga.mjs";
 import { createChapterRun, replay, runReceipt } from "../../engine/story/chapter-run.mjs";
@@ -14,6 +14,7 @@ import { saveStorage } from "../platform/save-store.ts";
 import { activeEventSets } from "../../engine/story/event-sets.mjs";
 import { fileNight, nightShiftFor } from "../../engine/story/night-shift.mjs";
 import { softFailure } from "../platform/soft-failure.ts";
+import { guardUnreadable } from "../platform/unreadable-saves.ts";
 import type { BoutMerit } from "../result/finished-bouts.ts";
 import type { SceneCheckpoint } from "./scene-playback.ts";
 import { savedStoryRun } from "./story-run-save.ts";
@@ -54,6 +55,19 @@ function readRun(run: unknown): SagaRun | null {
   return { ...run, carry: run.carry ?? {}, snapshot: run.snapshot ?? null, bout };
 }
 
+/**
+ * Whether a stored Saga text reads whole on this build: it parses, its version is this build's, and its run and parked
+ * runs (when it has them) read too. A Saga that doesn't is kept aside before the next write (app/platform/unreadable-saves.ts).
+ */
+function sagaReadable(text: string): boolean {
+  try {
+    const saved = JSON.parse(text);
+    if (!saved || typeof saved !== "object" || saved.version !== SAGA_VERSION) return false;
+    const runs = [saved.run, saved.parkedRun, ...Object.values(saved.parkedNights ?? {})].filter((run) => run !== null && run !== undefined);
+    return runs.every((run) => readRun(run) !== null);
+  } catch (error) { softFailure("story-saga-unreadable", error); return false; }
+}
+
 /** The stored Saga (an empty one when there is none or it cannot be read); a run that cannot be read is dropped. */
 export function readSaga(store: SagaStore | null = saveStorage): Saga {
   let raw: string | null = null;
@@ -75,6 +89,7 @@ export function readSaga(store: SagaStore | null = saveStorage): Saga {
 export function commitSaga(change: (saga: Saga) => Saga, store: SagaStore | null = saveStorage): Saga | null {
   const stored = readSaga(store);
   const next = { ...change(stored), revision: stored.revision + 1 };
+  guardUnreadable(store, SAGA_KEY, "your Story Mode progress", sagaReadable);
   try { store?.setItem(SAGA_KEY, JSON.stringify(next)); return next; } catch { /* storage blocked or full: the next write tries again */ return null; }
 }
 
