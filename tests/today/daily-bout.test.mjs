@@ -43,7 +43,7 @@ test("streaks count back from today, or from yesterday while today is open", () 
 
 test("the share text carries the bout number, the result and the strip", () => {
   const text = shareText({ day: DAILY_EPOCH_DAY + 4, won: true, rounds: 6, hpLeft: 9, opponentHpLeft: 0, strip: ["hit", "hurt", "even", "ko"], biggestHit: 7, fighterId: "A", opponentId: "B" }, { fighter: "Auntie Parry", opponent: "Coach Karen" }, "https://example.test/#daily");
-  assert.match(text, /Paper-Fu Daily #5/);
+  assert.match(text, /Dojo Daily #5/);
   assert.match(text, /WON in 6 rounds/);
   assert.match(text, /🟥🟦⬜⭐/);
   assert.deepEqual(parseRecord({ version: 2 }), emptyRecord());

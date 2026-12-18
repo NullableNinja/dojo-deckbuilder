@@ -1,12 +1,12 @@
 {
   "version": "v2.3 — Official Rules",
-  "source": "Dojo Deckbuilder Paper-Fu field-test rules",
+  "source": "Dojo Deckbuilder field-test rules",
   "chapters": [
     {
       "id": "1-welcome-to-paper-fu",
       "number": 1,
-      "title": "Welcome to Paper-Fu",
-      "fullTitle": "1 Welcome to Paper-Fu",
+      "title": "Welcome to Dojo Deckbuilder",
+      "fullTitle": "1 Welcome to Dojo Deckbuilder",
       "intro": [
         {
           "kind": "paragraph",

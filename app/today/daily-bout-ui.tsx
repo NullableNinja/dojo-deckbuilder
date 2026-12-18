@@ -89,7 +89,7 @@ export function DailyReceipt({ game, setup, assisted = false, official: filedOff
   const shown = official && filed ? filed : result;
   const streak = streaks(record, localDayNumber());
   return <section className="daily-receipt" aria-labelledby="daily-receipt-title">
-    <header><span className="eyebrow">Paper-Fu Daily #{dailyNumber(result.day)} · {dayLabel(result.day)}</span><h3 id="daily-receipt-title">{official ? "Official result filed" : "Practice run"} <AssistedStamp result={shown} /></h3>
+    <header><span className="eyebrow">Dojo Daily #{dailyNumber(result.day)} · {dayLabel(result.day)}</span><h3 id="daily-receipt-title">{official ? "Official result filed" : "Practice run"} <AssistedStamp result={shown} /></h3>
       <p>{official ? "The first finished bout of the day is the one that counts for the streak. Everyone played this exact card, challenge and shuffle." : filed ? `This issue's official result: ${filed.won ? `a win in ${filed.rounds} rounds` : `a loss in round ${filed.rounds}`}. Practice leaves it as filed.` : "This is a practice result."}</p></header>
     {challenge && <ChallengeResult filing={challenge} card={todaysBout(result.day).card} />}
     <Strip marks={shown.strip} />
@@ -189,7 +189,7 @@ export default function DailyBoutPage() {
   return <main className="page-shell shell daily-page" aria-labelledby="daily-title">
     <section className="daily-hero" aria-labelledby="daily-title">
       <header className="daily-hero-heading">
-        <span className="daily-issue">Paper-Fu Daily #{bout.number}</span>
+        <span className="daily-issue">Dojo Daily #{bout.number}</span>
         <h1 id="daily-title">The Daily Bout</h1>
         <p className="daily-deckline">{bout.type.name} <span aria-hidden="true">·</span> {dayLabel(today)}</p>
       </header>

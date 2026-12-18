@@ -49,7 +49,7 @@ export function BadgeOffice(props: Props) {
 
   switch (step) {
     case "local": return <>{title("Saved on this device")}<p className="office-why">This copy of the game has no sign-in. Your progress lives in this browser; a save file is your backup.</p><div className="office-row"><button type="button" className="button primary" onClick={props.onSaves}>Your saves</button></div></>;
-    case "framed": return <>{title("Open Paper-Fu in its own tab")}<p className="office-why">Another site is showing this page in a frame, so sign-in and account buttons are switched off here. Open the game in its own tab to sign in.</p></>;
+    case "framed": return <>{title("Open Dojo Deckbuilder in its own tab")}<p className="office-why">Another site is showing this page in a frame, so sign-in and account buttons are switched off here. Open the game in its own tab to sign in.</p></>;
     case "pitch": return <Pitch {...props} title={title} busy={busy} error={error} run={run} />;
     case "sent": return <Sent {...props} title={title} busy={busy} error={error} run={run} />;
     case "senderror": return <>{title("The link didn't go out")}<div className="office-callout is-ember" role="alert"><b>{status.message ?? "No connection right now."}</b><span>Your progress is safe here. Try again in a moment.</span></div><div className="office-row"><button type="button" className="button primary" onClick={() => props.onAction(null)}>Try again</button></div></>;

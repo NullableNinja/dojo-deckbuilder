@@ -404,7 +404,7 @@ function DesignLab({ theme, onToggleTheme, onToast }: DesignLabProps) {
 
   return <main className={`page-shell shell lab-page${reducedMotion ? " lab-motion-reduced" : ""}${screenShake ? ` lab-screen-shake lab-screen-shake--${shakeKind}` : ""}`} data-density={density}>
     <header className="lab-hero paper-stack">
-      <div><span className="eyebrow">Paper-Fu / Interface Department</span><h1>Design Lab</h1><p>Try the paper primitives before they get bolted onto the full game mat. Every choice is local to this browser, because the Department is not ready for a committee yet.</p></div>
+      <div><span className="eyebrow">Dojo / Interface Department</span><h1>Design Lab</h1><p>Try the paper primitives before they get bolted onto the full game mat. Every choice is local to this browser, because the Department is not ready for a committee yet.</p></div>
       <div className="lab-hero-controls"><div className="lab-status-slip"><span>Current filing</span><strong>{lastAction}</strong></div><button className="button ghost" type="button" onClick={onToggleTheme}>{theme === "dark" ? "Test light mode" : "Test dark mode"}</button><button className="button ghost" type="button" onClick={resetLab}>Reset picks</button></div>
     </header>
 

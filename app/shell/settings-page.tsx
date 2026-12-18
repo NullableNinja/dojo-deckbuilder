@@ -29,7 +29,7 @@ import { AgentAvatar } from "../platform/agent-avatar";
 import type { AvatarPicture, PictureSource } from "../platform/avatar-picture";
 import { PictureSettings } from "../platform/picture-settings";
 
-const PICTURE_WORDS: Record<PictureSource, string> = { "built-in": "Paper-Fu avatar", "sign-in": "Sign-in photo", gravatar: "Gravatar", upload: "Your own picture" };
+const PICTURE_WORDS: Record<PictureSource, string> = { "built-in": "Fighter avatar", "sign-in": "Sign-in photo", gravatar: "Gravatar", upload: "Your own picture" };
 import { careerStore, economy, walletOf } from "../career/career";
 import { CareerRecord } from "../career/career-record";
 import { readPersonalRecord } from "../career/personal-record";
@@ -158,7 +158,7 @@ export default function SettingsPage({ theme, themeChoice, onThemeChoice, accent
       <SettingsRows label="Your agent">
         <SettingRow label="Avatar" value={AVATAR_OPTIONS.find((option) => option.id === avatar)?.label ?? ""} eyebrow="Agent identity">
           <p>The face on your ID card and beside your name.</p>
-          <div className="settings-avatar-grid" role="radiogroup" aria-label="Choose your Paper-Fu avatar">{AVATAR_OPTIONS.map((option) => <button key={option.id} type="button" className={`settings-avatar-choice${avatar === option.id ? " is-selected" : ""}`} role="radio" aria-checked={avatar === option.id} onClick={() => onAvatarChange(option.id)}><img src={AVATAR_IMAGES[option.id]} alt="" loading="lazy" /><span><strong>{option.label}</strong><small>{option.quip}</small></span>{avatar === option.id && <b aria-hidden="true">✓</b>}</button>)}</div>
+          <div className="settings-avatar-grid" role="radiogroup" aria-label="Choose your fighter avatar">{AVATAR_OPTIONS.map((option) => <button key={option.id} type="button" className={`settings-avatar-choice${avatar === option.id ? " is-selected" : ""}`} role="radio" aria-checked={avatar === option.id} onClick={() => onAvatarChange(option.id)}><img src={AVATAR_IMAGES[option.id]} alt="" loading="lazy" /><span><strong>{option.label}</strong><small>{option.quip}</small></span>{avatar === option.id && <b aria-hidden="true">✓</b>}</button>)}</div>
         </SettingRow>
         <SettingRow label="Picture" value={PICTURE_WORDS[picture.source]} eyebrow="Agent identity">
           <PictureSettings picture={picture} avatarSrc={AVATAR_IMAGES[avatar]} signInPhoto={signInPhoto} onChange={onPictureChange} />
@@ -190,7 +190,7 @@ export default function SettingsPage({ theme, themeChoice, onThemeChoice, accent
       </SettingRow>
       <SettingRow label="Lighting" value={THEME_CHOICE_LABEL[themeChoice]} eyebrow="Lighting department">
         <section className="settings-section paper-stack" aria-labelledby="lighting-title">
-        <div className="settings-section-heading"><div><span className="eyebrow">Lighting department</span><h2 id="lighting-title">Choose the dojo hour</h2><p>Light and dark are both first-class Paper-Fu tables. Pick the one that makes your paperwork look most dangerous.</p></div></div>
+        <div className="settings-section-heading"><div><span className="eyebrow">Lighting department</span><h2 id="lighting-title">Choose the dojo hour</h2><p>Light and dark are both first-class Dojo Deckbuilder tables. Pick the one that makes your paperwork look most dangerous.</p></div></div>
         <div className="settings-choice-grid settings-choice-grid--theme"><SettingChoice label="Match this device" detail={`Follows your device · ${theme === "dark" ? "after hours" : "daylight"} now`} selected={themeChoice === "system"} onClick={() => themeChoice !== "system" && onThemeChoice("system")} /><SettingChoice label="Daylight dojo" detail="Paper, pigment, open play" selected={themeChoice === "light"} onClick={() => themeChoice !== "light" && onThemeChoice("light")} /><SettingChoice label="After-hours dojo" detail="Ink, brass, quiet focus" selected={themeChoice === "dark"} onClick={() => themeChoice !== "dark" && onThemeChoice("dark")} /></div>
       </section>
       </SettingRow>
@@ -212,7 +212,7 @@ export default function SettingsPage({ theme, themeChoice, onThemeChoice, accent
           <label className="settings-control"><span>Paper density</span><select value={presentationPreferences.density} onChange={(event) => onPresentationPreferencesChange({ density: event.target.value as PresentationPreferences["density"] })}><option value="roomy">Roomy paper</option><option value="tight">Tight filing</option></select><small>How much breathing room the interface keeps between papers.</small></label>
           <label className="settings-control"><span>Notice duration</span><select value={presentationPreferences.toastDuration} onChange={(event) => onPresentationPreferencesChange({ toastDuration: event.target.value as PresentationPreferences["toastDuration"] })}><option value="1800">Quick · 1.8 seconds</option><option value="4200">Standard · 4.2 seconds</option><option value="9000">Long · 9 seconds</option></select><small>Tap a notice to pause or resume it. Hovering or focusing also pauses it.</small></label>
           <label className="settings-control"><span>Impact intensity</span><select value={presentationPreferences.effectIntensity} onChange={(event) => onPresentationPreferencesChange({ effectIntensity: event.target.value as PresentationPreferences["effectIntensity"] })}><option value="quiet">Quiet tap</option><option value="standard">Standard hit</option><option value="high">HIYAH! maximum</option></select><small>Controls the volume of shared interface motion.</small></label>
-          <label className="settings-control"><span>Display typeface</span><select value={presentationPreferences.displayFace} onChange={(event) => onPresentationPreferencesChange({ displayFace: event.target.value as PresentationPreferences["displayFace"] })}><option value="classic">Paper-Fu · Lilita One</option><option value="condensed">Condensed · Barlow</option></select><small>Compare the two heading styles across the public website.</small></label>
+          <label className="settings-control"><span>Display typeface</span><select value={presentationPreferences.displayFace} onChange={(event) => onPresentationPreferencesChange({ displayFace: event.target.value as PresentationPreferences["displayFace"] })}><option value="classic">Classic · Lilita One</option><option value="condensed">Condensed · Barlow</option></select><small>Compare the two heading styles across the public website.</small></label>
         </div>
       </section>
       </SettingRow>
