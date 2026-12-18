@@ -410,13 +410,8 @@
     },
     {"id": "title:audit-time-traveller", "name": "Time Zone Enthusiast", "grant": "internal-audit", "blurb": "Filed by the Internal Audit."},
     {"id": "title:audit-freelance-calendar", "name": "Freelance Scheduler", "grant": "internal-audit", "blurb": "Filed by the Internal Audit."},
-    {"id": "title:audit-self-appointed", "name": "Director of Bouts", "grant": "internal-audit", "blurb": "Filed by the Internal Audit."},
     {"id": "title:audit-headhunter", "name": "Tally Talent Scout", "grant": "internal-audit", "blurb": "Filed by the Internal Audit."},
-    {"id": "title:audit-night-shift", "name": "Night Shift Volunteer", "grant": "internal-audit", "blurb": "Filed by the Internal Audit."},
     {"id": "title:audit-clairvoyant", "name": "Office Clairvoyant", "grant": "internal-audit", "blurb": "Filed by the Internal Audit."}
-  ],
-  "stamps": [
-    {"id": "stamp:audit-self-certified", "name": "SELF-CERTIFIED", "grant": "internal-audit"}
   ],
   "cardFaces": [
     { "id": "card-face:standard", "name": "Standard Issue", "level": 1, "blurb": "The type is the badge: read any card from its corner, in the hand or across the table." },

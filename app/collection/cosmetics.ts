@@ -26,8 +26,6 @@ const SLOTS = Object.keys(COSMETICS) as Slot[];
 export const SLOT_TITLE: Record<Slot, string> = { cardBack: "Card backs", matFrame: "Mat frames", boardToken: "Board tokens", title: "Titles" };
 export const SLOT_NAME: Record<Slot, string> = { cardBack: "Card back", matFrame: "Mat frame", boardToken: "Board token", title: "Title" };
 export const DIPLOMAS = catalog.diplomas as { belt: string; level: number; color: string }[];
-/** Stamps for the ID card, each granted by an event (`grant`), never earned on a track (app/collection/granted-cosmetics.ts). */
-export const STAMPS = (catalog.stamps ?? []) as Cosmetic[];
 
 /** Whether the player has earned an item: their level, the Kata tally on this device, their completed series, or a grant. */
 export function isUnlocked(item: Cosmetic, level: number, tally: KataTally = kataTally(), jobs: Pick<JobTally, "ledger"> = jobTally(), series: SeriesTally = seriesTally(), granted: ReadonlySet<string> = grantedCosmetics()) {

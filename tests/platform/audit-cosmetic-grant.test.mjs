@@ -79,3 +79,52 @@ test("honest play never grants: only the audit bus files a notice, and the grant
   assert.doesNotMatch(granter, /^import .*(career|economy|wallet|payroll|engine)/m, "a grant imports nothing from the career or the economy");
   assert.doesNotMatch(read("app/platform/audit-notice.ts"), /"(title|stamp):audit-/, "no item id in code");
 });
+
+// ---- The lead's review of #166: a rule that grants must stay silent on honest play ------------------
+
+test("clock rollback: only this device's own clock, at least two calendar days back, is reported", async () => {
+  const { clockRolledBack } = await import("../../app/today/local-day.ts");
+  const at = (text) => new Date(text);
+  assert.equal(clockRolledBack(at("2026-12-18T09:00:00"), null), false, "a device with no day of its own yet");
+  assert.equal(clockRolledBack(at("2026-12-18T01:00:00"), "2026-12-18"), false, "a few minutes or hours of drift");
+  assert.equal(clockRolledBack(at("2026-12-17T22:00:00"), "2026-12-18"), false, "travel west across midnight: one day back");
+  assert.equal(clockRolledBack(at("2026-12-16T12:00:00"), "2026-12-18"), true, "two whole days back");
+  assert.equal(clockRolledBack(at("2026-11-01T12:00:00"), "2026-12-18"), true);
+  const source = read("app/today/local-day.ts");
+  assert.match(source, /clockRolledBack\(now, ownDay\(\)\)\) reportAudit\("audit-clock-rollback"\)/, "the report reads this device's own day, never the career's merged latest day");
+});
+
+test("granted cosmetics merge by union across devices: one device's grant never overwrites another's", async () => {
+  const { mergeSaves } = await import("../../app/platform/cloud-sync.ts");
+  const name = "paper-fu-granted-cosmetics-v1"; // the cloud save names records without the storage prefix
+  const save = (ids, at) => ({ format: "paper-fu-profile", version: 1, savedAt: at, keys: { [name]: JSON.stringify(ids) }, stamps: { [name]: at } });
+  const phone = save(["title:a"], "2026-12-18T09:00:00Z");
+  const laptop = save(["title:b"], "2026-12-18T10:00:00Z");
+  assert.deepEqual(JSON.parse(mergeSaves(phone, laptop).keys[name]), ["title:a", "title:b"]);
+  assert.deepEqual(JSON.parse(mergeSaves(laptop, phone).keys[name]), ["title:a", "title:b"]);
+});
+
+test("a grant whose write fails is not announced as granted", () => {
+  const blocked = { getItem: () => null, setItem: () => { throw new Error("blocked"); }, removeItem: () => undefined };
+  const rule = AUDIT_RULES.find((entry) => auditCosmetic(entry));
+  const toast = fileAuditNotice(rule, 0, blocked);
+  assert.doesNotMatch(toast.message, /Wardrobe/, "storage that refuses the write gets the plain notice, every visit");
+});
+
+/**
+ * The lead's rule: a rule may grant a cosmetic only if a test proves it stays silent on its known honest-play edge
+ * cases. Each granting rule names that proof here (file and test); a rule without one keeps its notice and grants nothing.
+ */
+const HONEST_EDGES = {
+  "audit-clock-rollback": ["tests/platform/audit-cosmetic-grant.test.mjs", "clock rollback: only this device's own clock"],
+  "audit-contract-calendar": ["tests/platform/internal-audit.test.mjs", "the Job Board reports only a day it never dealt"],
+  "audit-seed-rebind": ["tests/platform/internal-audit.test.mjs", "a refused launch reports its rule; another day's match does not"],
+  "audit-hiring-tally": ["tests/career/pay-guards.test.mjs", "a contract counts toward the day it was signed"],
+};
+
+test("only a rule proven silent on honest play grants a cosmetic, and each proof exists", () => {
+  const granting = AUDIT_RULES.filter((rule) => auditCosmetic(rule)).sort();
+  assert.deepEqual(granting, Object.keys(HONEST_EDGES).sort(), "a granting rule without a proof (or a proof for a rule that no longer grants)");
+  for (const [rule, [file, title]] of Object.entries(HONEST_EDGES)) assert.ok(read(file).includes(title), `${rule}: "${title}" is in ${file}`);
+  assert.equal((catalog.stamps ?? []).length, 0, "no stamp is granted until its rule is wired and proven (SR-23)");
+});

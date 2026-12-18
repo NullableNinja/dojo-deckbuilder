@@ -10,6 +10,7 @@ import { finishedBoutOf, noteFinishedBout } from "../../app/result/finished-bout
 import { eventAllowsAuto, eventPays, eventReturn } from "../../app/result/match-events.ts";
 import { readFileSync } from "node:fs";
 import { autoController } from "../../engine/seat-control.mjs";
+import { hireReceiptId } from "../../engine/ladder/temp-contract.mjs";
 import { boutLaunch, draftPick, fileFinishedBout, readTempContracts, saveContract, signContract, contractStatus, TEMP_TABLE, tempData } from "../../app/ladder/hiring/temp-contract-store.ts";
 
 import { setSaveBackend } from "../../app/platform/save-store.ts";
@@ -126,7 +127,7 @@ test("a bout started over and then won is hired and paid once, under its reshuff
   assert.ok(won, "some reshuffle is won");
   assert.notEqual(won.setup.seed, launch.seed);
   fileOnMat(won);
-  const hireId = `temp-contract:${contract.id}:0`;
+  const hireId = hireReceiptId(contract, 0);
   const filed = fileFinishedBout();
   assert.equal(filed.contract.bouts.length, 1);
   assert.equal(filed.contract.bouts[0].won, true);

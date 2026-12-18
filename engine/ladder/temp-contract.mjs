@@ -157,18 +157,29 @@ export const signsAtFullPay = (rule, contractsSignedToday) => contractsSignedTod
  */
 export const hireMerit = (earnRules, contract) => ideaPay(earnRules, HIRING_ROUND_RULE, { fullPaidToday: contract.fullPay ? 0 : Number.POSITIVE_INFINITY }).merit ?? 0;
 
-/** The receipt id of one hire's pay, so a hire is paid once however often it is filed. */
-export const hireReceiptId = (contract, at) => `temp-contract:${contract.id}:${at}`;
+/**
+ * The receipt id of one hire's pay, so a hire is paid once however often it is filed. It ends with the day the
+ * contract was signed (`@<day>`), so a contract signed before midnight counts toward that day's full-pay places even
+ * when its hires are filed after it.
+ */
+export const hireReceiptId = (contract, at) => `temp-contract:${contract.id}:${at}@${contract.day}`;
+
+/** The day a hire receipt's contract was signed: from its id, or (a receipt filed before ids kept it) the day it was filed. */
+const signingDayOf = (receipt, dayOf) => {
+  const kept = /@(-?\d+)$/.exec(receipt.matchId);
+  return kept ? Number(kept[1]) : dayOf(receipt.at);
+};
 
 /**
- * How many other contracts were already hired at full pay on `day`, counted from the career's own filed receipts (never
- * from the contract record, which a player can edit): the first contracts paid on a day, in filing order, are the
- * full-pay ones. A contract already paid today keeps its place. `dayOf(at)`: a receipt time's local day.
+ * How many other contracts signed on `day` were already hired at full pay, counted from the career's own filed
+ * receipts (never from the contract record, which a player can edit): the first contracts paid among a day's
+ * signings, in filing order, are the full-pay ones. A contract already paid keeps its place. `day`: the contract's
+ * signing day; `dayOf(at)`: a receipt time's day, in the same units, for receipts that do not name their signing day.
  */
 export function fullPaidContractsToday(receipts, contractId, day, dayOf) {
   const order = [];
   for (const receipt of receipts ?? []) {
-    if (receipt?.mode !== `idea:${HIRING_ROUND_RULE}` || typeof receipt.matchId !== "string" || dayOf(receipt.at) !== day) continue;
+    if (receipt?.mode !== `idea:${HIRING_ROUND_RULE}` || typeof receipt.matchId !== "string" || signingDayOf(receipt, dayOf) !== day) continue;
     const id = receipt.matchId.split(":")[1];
     if (!order.includes(id)) order.push(id);
   }

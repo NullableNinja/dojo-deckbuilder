@@ -43,6 +43,8 @@ type SaveRecordSpec = {
   family?: boolean;
   /** Belongs to the player rather than the device, whatever its policy: it moves with the account slot (below). */
   player?: boolean;
+  /** Copies merge by union instead of newest-wins (a list that only grows: the granted cosmetics). */
+  merge?: "union";
 };
 
 const local = (policy: SavePolicy, names: string[], extra: Partial<SaveRecordSpec> = {}): SaveRecordSpec[] =>
@@ -56,7 +58,7 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
     "paper-fu-field-test-v1", "paper-fu-cases-v1", "paper-fu-kata-v1", "paper-fu-daily-v1", "paper-fu-job-board-v1",
     "paper-fu-quarterly-review-v1", "paper-fu-fundamentals-v1", "paper-fu-story-mode-v1", "paper-fu-personnel-v1",
     "paper-fu-living-dojo-v1", "finished-bouts-v1", "paper-fu-banter-v1", "paper-fu-orientation-v1",
-    "paper-fu-cosmetics-v1", "paper-fu-granted-cosmetics-v1", "paper-fu-card-picks-v1", "dojo-binder-v1", "paper-fu-forge-v3", "paper-fu-forge-v1",
+    "paper-fu-cosmetics-v1", "paper-fu-card-picks-v1", "dojo-binder-v1", "paper-fu-forge-v3", "paper-fu-forge-v1",
     "paper-fu-forge-field-v1", "paper-fu-forge-workshop-v1", "paper-fu-rules-certified-v1", "ddb-saved-teams",
   ]),
   // Story Mode v2, the Saga (app/story/story-store.ts, engine/story/saga.mjs SAGA_KEY): won chapters, Gold Stars and the run in
@@ -109,6 +111,10 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   ...local("account", ["paper-fu-picture-v1"]),
   // The "Coffee break?" slip on Home (app/platform/support.ts): when this device first saw the profile, when the slip last showed.
   ...local("device", ["paper-fu-coffee-v1"]),
+  // The cosmetics an event granted (app/collection/granted-cosmetics.ts): a list that only grows, so two devices' copies union.
+  ...local("progress", ["paper-fu-granted-cosmetics-v1"], { merge: "union" }),
+  // The latest day this device's own clock reached (app/today/local-day.ts): the Internal Audit's clock check, never merged.
+  ...local("device", ["paper-fu-own-latest-day-v1"]),
   // The sign-in reminder's snooze (app/platform/signin-reminder.ts): how many times "Not now", until when, or "Don't ask again".
   ...local("setting", ["signin-reminder-v1"]),
   // The Card Forge builder's layout: the five steps one at a time, or all on one page (docs/card-forge-v6-plan.md).

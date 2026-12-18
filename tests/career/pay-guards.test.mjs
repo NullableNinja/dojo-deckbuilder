@@ -18,6 +18,22 @@ test("the full-pay cap counts today's filed hires by contract, in filing order",
   assert.equal(fullPaidContractsToday(null, "tc-new", "2026-12-12", dayOf), 0);
 });
 
+test("a contract counts toward the day it was signed, even when its hires are filed after midnight (lead's review of #166)", async () => {
+  const { hireReceiptId } = await import("../../engine/ladder/temp-contract.mjs");
+  const dayNumberOf = (at) => (at ? Math.floor(Date.parse(at) / 86_400_000) : null);
+  const D = Math.floor(Date.parse("2026-12-12T00:00:00Z") / 86_400_000);
+  const signed = (id, day) => ({ id, day });
+  const filed = (contract, at, time) => ({ matchId: hireReceiptId(contract, at), mode: `idea:${HIRING_ROUND_RULE}`, at: time });
+  // C1 is signed at 23:50 on day D; its hires are filed on D+1. C2 and C3 are signed and hired on D+1.
+  const c1 = signed("tc-1", D), c2 = signed("tc-2", D + 1), c3 = signed("tc-3", D + 1), c4 = signed("tc-4", D + 1);
+  const receipts = [filed(c1, 0, "2026-12-13T00:05:00Z"), filed(c1, 1, "2026-12-13T00:20:00Z"), filed(c2, 0, "2026-12-13T09:00:00Z"), filed(c3, 0, "2026-12-13T10:00:00Z")];
+  assert.equal(fullPaidContractsToday(receipts, c4.id, c4.day, dayNumberOf), 2, "C1 belongs to the day it was signed: C4 is third on D+1, under a cap of 3");
+  assert.equal(fullPaidContractsToday(receipts, c1.id, c1.day, dayNumberOf), 0, "C1 keeps its place on D");
+  // A receipt filed before signing days were kept falls back to the day it was filed.
+  const old = [{ matchId: "temp-contract:tc-old:0", mode: `idea:${HIRING_ROUND_RULE}`, at: "2026-12-13T08:00:00Z" }];
+  assert.equal(fullPaidContractsToday(old, c4.id, c4.day, dayNumberOf), 1);
+});
+
 test("a hire needs the career's own winning receipt for that bout", () => {
   const setup = { mode: "quick-duel", seed: 99, fighters: ["F1", "F2"] };
   const career = (receipts) => ({ status: "career", state: { receipts }, restoredFromBackup: false });

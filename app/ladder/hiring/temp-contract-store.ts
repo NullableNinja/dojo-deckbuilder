@@ -8,7 +8,7 @@ import { EngineSession } from "../../mat/engine-session.ts";
 import { OFFERS_AUTO, type LaunchRequest } from "../../play/launch-queue.ts";
 import { saveStorage } from "../../platform/save-store.ts";
 import { finishedBout } from "../../result/finished-bouts.ts";
-import { filedNow, localDay, localDayNumber } from "../../today/local-day.ts";
+import { filedNow, localDayNumber } from "../../today/local-day.ts";
 import { openActivityBout } from "../../today/event-handoff.ts";
 import { newRunSeed } from "../run-seeds.ts";
 import { withEdition } from "../../play/editions.ts";
@@ -66,7 +66,7 @@ export const hirePay = (contract: TempContract) => hireMerit(packsJson.earnRules
 export function payHire(contract: TempContract, at: number): Payroll {
   // The daily full-pay cap counts the career's filed hires today, not the contract record's own flag or counts.
   const receipts = careerStore.get().state?.receipts ?? [];
-  const fullPaidToday = fullPaidContractsToday(receipts, contract.id, localDay(), (time: string | null) => (time ? localDay(new Date(time)) : null));
+  const fullPaidToday = fullPaidContractsToday(receipts, contract.id, contract.day, (time: string | null) => (time ? localDayNumber(Date.parse(time)) : null));
   // The record said full pay where the filed hires say the day's full-pay places are gone: the receipts decide.
   const cap = TEMP_PAY.fullPayContractsPerDay;
   if (contract.fullPay && cap > 0 && fullPaidToday >= cap) reportAudit("audit-hiring-tally");
