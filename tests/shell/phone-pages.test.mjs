@@ -266,7 +266,7 @@ test("mobile audit batch 12: coach call fits, Boss named, slimmer landscape bars
 });
 
 test("mobile audit batch 13: polish (labels, brass, hover, sheets, tour ring, bulletin, inspector preload)", () => {
-  assert.match(read("app/ui/globals.css"), /--pf-brass-text: #7a5610;/, "light brass text clears 4.5:1 on the dimmest paper (collection-13)");
+  assert.match(read("app/ui/globals.css"), /--pf-brass-text: #76530f;/, "light brass text clears 4.5:1 on the dimmest paper (collection-13) and the mat board recess (a11y A11Y-6)");
   assert.match(read("app/shell/settings-record.css"), /\.settings-row span \{[^}]*-webkit-line-clamp: 2;/, "row subtitles wrap to two lines (shell-8)");
   assert.match(read("app/cards/printing-page.css"), /@media \(hover: hover\) \{ \.sp-tile:hover/, "no sticky hover lift on touch (collection-14)");
   assert.match(read("app/forge/forge-pose-sheet.tsx"), /if \(at > 0\) cell\?\.scrollIntoView\(\{ block: "nearest" \}\);/, "the pose sheet opens with its close button in view (collection-16)");
