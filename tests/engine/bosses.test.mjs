@@ -27,7 +27,8 @@ const LADDER = ladderOf(base.definition);
 const ARSENAL = new Set(LADDER.arsenal.subtypes);
 
 const real = createSecondPrintingData(base, pack);
-const running = real.cards.filter((card) => ARSENAL.has(card.subtype)).length;
+/** The shared Arsenal's dealt cards: a later Boss rules revision's signature cards (`bossRevision`) are never shared. */
+const running = real.cards.filter((card) => ARSENAL.has(card.subtype) && !card.bossRevision).length;
 /** The one real Boss Attack the fixture keeps: "a Defense card played against this strike gets -1 Guard". */
 const FAN = real.cards.find((card) => card.subtype === "Boss Attack" && pack.programs[card.catalogId].some((op) => op.trigger === "onDefenseDeclared")).catalogId;
 const fixture = withFixtureBoss(pack, { size: LADDER.arsenal.size, keep: [FAN] });

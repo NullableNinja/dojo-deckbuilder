@@ -8,7 +8,7 @@ import { readSavedNightStatus } from "../story/story-status.ts";
 import { currentWorldFlags } from "../story/world-state.ts";
 import { activityIsSaved } from "./event-handoff.ts";
 import { dayLabel, utcDay, type DailyRecord } from "./daily-bout.ts";
-import { boardFor, completedOn } from "./job-board.ts";
+import { boardFor, completedOn } from "./job-postings.ts";
 import { localDay, localDayNumber } from "./local-day.ts";
 import { attemptsLeft, readReview, reviewScoreGoal } from "./quarterly-review.ts";
 import { isNightShiftDay, nextNightShiftDate } from "./today-day.ts";
