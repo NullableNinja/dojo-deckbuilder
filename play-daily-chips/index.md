@@ -1,0 +1,28 @@
+# Screenshots
+
+24 shots: play, #today/daily; veteran save; phone-360 360x800, phone-390 390x844, phone-412 412x915, phone-landscape 844x390, tablet 820x1180, desktop 1440x900; light and dark; scale 2.
+
+- [play-veteran-phone-360-light.png](play-veteran-phone-360-light.png)
+- [play-veteran-phone-360-dark.png](play-veteran-phone-360-dark.png)
+- [play-veteran-phone-390-light.png](play-veteran-phone-390-light.png)
+- [play-veteran-phone-390-dark.png](play-veteran-phone-390-dark.png)
+- [play-veteran-phone-412-light.png](play-veteran-phone-412-light.png)
+- [play-veteran-phone-412-dark.png](play-veteran-phone-412-dark.png)
+- [play-veteran-phone-landscape-light.png](play-veteran-phone-landscape-light.png)
+- [play-veteran-phone-landscape-dark.png](play-veteran-phone-landscape-dark.png)
+- [play-veteran-tablet-light.png](play-veteran-tablet-light.png)
+- [play-veteran-tablet-dark.png](play-veteran-tablet-dark.png)
+- [play-veteran-desktop-light.png](play-veteran-desktop-light.png)
+- [play-veteran-desktop-dark.png](play-veteran-desktop-dark.png)
+- [today-daily-veteran-phone-360-light.png](today-daily-veteran-phone-360-light.png)
+- [today-daily-veteran-phone-360-dark.png](today-daily-veteran-phone-360-dark.png)
+- [today-daily-veteran-phone-390-light.png](today-daily-veteran-phone-390-light.png)
+- [today-daily-veteran-phone-390-dark.png](today-daily-veteran-phone-390-dark.png)
+- [today-daily-veteran-phone-412-light.png](today-daily-veteran-phone-412-light.png)
+- [today-daily-veteran-phone-412-dark.png](today-daily-veteran-phone-412-dark.png)
+- [today-daily-veteran-phone-landscape-light.png](today-daily-veteran-phone-landscape-light.png)
+- [today-daily-veteran-phone-landscape-dark.png](today-daily-veteran-phone-landscape-dark.png)
+- [today-daily-veteran-tablet-light.png](today-daily-veteran-tablet-light.png)
+- [today-daily-veteran-tablet-dark.png](today-daily-veteran-tablet-dark.png)
+- [today-daily-veteran-desktop-light.png](today-daily-veteran-desktop-light.png)
+- [today-daily-veteran-desktop-dark.png](today-daily-veteran-desktop-dark.png)
