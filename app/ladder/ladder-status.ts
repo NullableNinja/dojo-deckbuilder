@@ -1,6 +1,8 @@
 // What the rest of the site shows about the Field Test (the Home band, the Play card) without loading the run
 // bookkeeping: the active run's floor and HP, and the records. Reads the same saved record as app/ladder/ladder-run.ts.
-import config from "../../content/field-test.json" with { type: "json" };
+// The floor plan alone (a generated slice of content/field-test.json, scripts/lib/shell-slices.mjs): Home's first paint
+// reads this module, and the full Field Test config belongs to the lazy Ladder pages.
+import config from "../data/field-test-floor-plan.json" with { type: "json" };
 import { saveStorage } from "../platform/save-store.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
