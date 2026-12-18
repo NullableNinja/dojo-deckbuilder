@@ -7,7 +7,7 @@ import { mergeUsage } from "./card-stamps.mjs";
 import { mergePaidTimeOff } from "./paid-time-off.mjs";
 import { mergeTimesheets } from "./timesheet.mjs";
 import { STARTER_SOURCE, addWallet, bookWallet, mergeCounts, mergeLedgers, milestoneSource, openLedger, sortedUnique, walletOfLedger } from "./wallet.mjs";
-import { COLLECTION_MIGRATION, firstWinBonusDay, streakWithWinDays } from "./career-schema.mjs";
+import { COLLECTION_MIGRATION, mergeStreaks } from "./career-schema.mjs";
 import { ledgerOf } from "./payroll.mjs";
 
 /**
@@ -214,12 +214,7 @@ export function mergeCareers(e, localState, importedState, { source = localState
     modesUsed: [...new Set([...(local.modesUsed ?? []), ...(imported.modesUsed ?? [])])].sort(),
     ...(oneCollection ? { collectionMigration: [local.collectionMigration, imported.collectionMigration].filter(Boolean).sort((left, right) => right.version - left.version)[0] } : {}),
     bonusRewards: Math.max(local.bonusRewards, imported.bonusRewards),
-    streak: streakWithWinDays(
-      Math.max(local.streak.current, imported.streak.current),
-      Math.max(local.streak.best, imported.streak.best),
-      [local.streak.lastWinDay, imported.streak.lastWinDay].filter(Boolean).sort().pop() ?? null,
-      [firstWinBonusDay(local.streak), firstWinBonusDay(imported.streak)].filter(Boolean).sort().pop() ?? null,
-    ),
+    streak: mergeStreaks(local.streak, imported.streak),
     stats: { wins: Math.max(local.stats.wins, imported.stats.wins), losses: Math.max(local.stats.losses, imported.stats.losses), byMode: Object.fromEntries([...modes].map((mode) => [mode, maxStats(local.stats.byMode[mode], imported.stats.byMode[mode])])) },
     receipts,
     claimedGrants: sortedUnique([...(local.claimedGrants ?? []), ...(imported.claimedGrants ?? [])]),
