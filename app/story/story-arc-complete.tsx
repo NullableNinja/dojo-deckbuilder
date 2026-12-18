@@ -14,6 +14,8 @@ export type ArcCompleteView = {
   /** The Keepsake Desk Item retired with the arc (kept on the arc's record; it starts no later chapter), by name. */
   retired: string | null;
   handoff: { protagonistId: string; title: string; tease: string | null; stamp: string | null } | null;
+  /** The acts this completion opened (engine actsOpened), each with how many of its arcs are open now. */
+  opened: { act: string; arcs: number }[];
 };
 
 export function SagaArcComplete({ view, onMeet, onForge, onChapters }: { view: ArcCompleteView; onMeet: () => void; onForge: () => void; onChapters: () => void }) {
@@ -34,6 +36,7 @@ export function SagaArcComplete({ view, onMeet, onForge, onChapters }: { view: A
       {view.stars > 0 ? <p className="saga-receipt-stars"><b>+ {view.stars} Gold Stars</b> for {sagaNames.fighter(view.protagonistId)}, for the Forge (first time)</p>
         : <p className="saga-receipt-stars is-none">This arc's Gold Stars were paid when it was first completed.</p>}
       {view.retired && <p className="saga-note">Keepsake retired with the arc: {view.retired}</p>}
+      {view.opened.map(({ act, arcs }) => <p className="saga-act-opened" key={act}><b>Act {act} is open</b> {arcs} new {arcs === 1 ? "arc" : "arcs"} on the Saga.</p>)}
       {view.handoff && next && <div className="saga-handoff">
         {next.url ? <img src={next.url} alt="" decoding="async" /> : <span className="saga-silhouette" aria-hidden="true" />}
         <div>
