@@ -12,6 +12,7 @@ import { applyRecords, listRecords, noticeOutsideWrites, onSaveChange, readStamp
 import { noticeArrival } from "./sync-notice.ts";
 import type { ToastInput } from "../ui/paper-toast-context.ts";
 import { entitlements, KNOWN_ENTITLEMENTS, safePhotoUrl, type Entitlement } from "./account-identity.ts";
+import { playerMessage } from "../ui/player-message.ts";
 
 export type CloudState = "off" | "signed-out" | "working" | "synced" | "offline" | "attention";
 /** `photo`: the sign-in photo, for "Use my sign-in photo" (app/platform/account-identity.ts). `offerWaiting`: the account waits on
@@ -118,7 +119,7 @@ export function syncNow(): Promise<SyncResult | null> {
       }
       return result;
     } catch (error) {
-      if (epoch === sessionEpoch) setStatus({ state: "offline", message: error instanceof Error ? error.message : SYNC_MESSAGES.offline });
+      if (epoch === sessionEpoch) setStatus({ state: "offline", message: playerMessage(error, SYNC_MESSAGES.offline) });
       return null;
     } finally {
       running = null;
@@ -219,7 +220,7 @@ async function finishSignIn() {
   setStatus({ state: "working" });
   try {
     const api = await cloud();
-    const outcome = await api.completeSignIn(window.location.href).catch((error: unknown) => ({ next: window.location.href, session: null, error: error instanceof Error ? error.message : "The sign-in could not be completed." }));
+    const outcome = await api.completeSignIn(window.location.href).catch((error: unknown) => ({ next: window.location.href, session: null, error: playerMessage(error, "The sign-in could not be completed.") }));
     if (!outcome) { startVisit(); return; }
     window.history.replaceState(null, "", outcome.next);
     if (!outcome.session) {

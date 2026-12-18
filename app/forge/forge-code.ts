@@ -144,6 +144,7 @@ export function shortCode(design: ForgeDesign, prefix: string): ShortCode | null
 /** A shared design from a route code: a short code (`c/…`), or an old full code (`f1.…`, `f2.…`). */
 export function decodeShared(code: string): ForgeDesign | null {
   if (code.startsWith(SHORT_PREFIX)) {
+    if (code.length > LINK_BUDGET) return null;
     try { return unpackDesign(fromBase64Url(code.slice(SHORT_PREFIX.length))); } catch (error) { softFailure("forge: short share code", error); return null; }
   }
   return decodeDesign(code);
