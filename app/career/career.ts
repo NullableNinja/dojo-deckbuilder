@@ -462,6 +462,8 @@ export type IdeaUsage = { units?: number; unitsToday?: number; fullPaidToday?: n
 /** The day a change is filed on: the clock's, never before the career's latest day filed (app/today/local-day.ts). */
 const filedDay = (state: CareerState, date: Date) => calendarDay(filedDate(date, state.latestDay));
 
+type PaidChange = (state: CareerState, day: string, at: string) => { state: CareerState; payroll: Payroll };
+const notACareer = (status: CareerSnapshot["status"]) => emptyPayroll(status === "everything" ? "unlock-everything" : "no-career");
 export function createCareerStore({ storage, now = () => new Date(), random = Math.random, earnRules = packsJson.earnRules }: StoreOptions) {
   let snapshot: CareerSnapshot | null = null;
   const listeners = new Set<() => void>();
@@ -598,8 +600,6 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
   }
   const saveTrouble = { area: "career", label: "Your career", retry: retrySave };
 
-  type PaidChange = (state: CareerState, day: string, at: string) => { state: CareerState; payroll: Payroll };
-  const notACareer = (status: CareerSnapshot["status"]) => emptyPayroll(status === "everything" ? "unlock-everything" : "no-career");
   /** A paying change as the door settles it, unwritten: dated by the filing day, and paid once per receipt id, for good. */
   function settlePaid(state: CareerState, apply: PaidChange, date: Date): { state: CareerState; payroll: Payroll } {
     const paid = apply(state, filedDay(state, date), date.toISOString());
