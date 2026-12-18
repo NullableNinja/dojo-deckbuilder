@@ -170,7 +170,7 @@ export default function TodayPage({ schedule }: { schedule?: ScheduleActivity | 
       <h1 id="today-title">Today.</h1>
       {work.ready && <p>{remaining ? `${remaining} thing${remaining === 1 ? "" : "s"} still open today.` : "All caught up for today."}</p>}
       {nextTasks.length > 0 && <ul className="today-next-tasks" aria-label="Work still open">{nextTasks.map((task) => <li key={task.id}>
-        <button type="button" aria-label={task.label} onClick={() => { switchTab(task.tab); document.getElementById(`today-tab-${task.tab}`)?.focus(); }}>{taskSummary[task.id] ?? task.label}</button>
+        <button type="button" title={task.label} onClick={() => { switchTab(task.tab); document.getElementById(`today-tab-${task.tab}`)?.focus(); }}>{taskSummary[task.id] ?? task.label}</button>
       </li>)}</ul>}
       <a className="today-rewards-link" href={serializeRoute({ page: "today", schedule: "rewards" })}>Reward history <span aria-hidden="true">→</span></a>
     </header>

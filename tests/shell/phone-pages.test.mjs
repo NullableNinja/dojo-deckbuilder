@@ -316,7 +316,7 @@ test("mobile audit batch 18: 44px word and permalink targets, folded study notes
   const rules = read("app/learn/rules-reader.css");
   assert.match(rules, /\.section-permalink \{ flex: 0 0 auto; width: 44px; height: 44px;/, "the ¶ Copy link button is 44px");
   assert.match(rules, /\.gloss-term::after \{ content: ""; position: absolute; inset: -12px -4px; \}/, "glossary words get a 44px hit area without moving the line");
-  assert.match(read("app/ui/term.css"), /\.term-word::after \{ content: ""; position: absolute; inset: -14px -4px; \}/, "Clearance Level and Durability words clear 44px");
+  assert.match(read("app/ui/term.css"), /\.term-word::after \{ content: ""; position: absolute; top: 50%; left: 50%; width: max\(100% \+ 8px, 44px\); height: max\(100% \+ 28px, 44px\);/, "Clearance Level and Durability words clear 44px (a11y: at least 44 x 44, also on a 15px line)");
   assert.match(read("app/learn/fundamentals-page.tsx"), /<details className="exhibit-study"(?:\s[^>]*)?>/, "Fundamentals study notes fold on phones");
   assert.match(read("app/career/personnel-page.tsx"), /<details className="personnel-glance"><summary>At a glance<\/summary>\{glance\}<\/details>/, "Personnel At a glance folds on phones");
   assert.doesNotMatch(read("app/career/personnel.css"), /font:[^;]*\b(9\.5|10)px/, "personnel labels at the 12px floor");

@@ -164,7 +164,7 @@ export function MobileDojoHome({ hero }: { hero: HomeHero }) {
       </div>
       <div className="mobile-dojo-feature-copy">
         <h1 id="mobile-dojo-title">{lead.title}</h1>
-        <p>{lead.detail}{lead.stamp && <span className="sr-only">. {lead.stamp}.</span>}</p>
+        <p>{lead.detail}{lead.stamp && <span className="sr-only">{lead.detail ? ". " : ""}{lead.stamp}.</span>}</p>
         <a className="mobile-dojo-feature-action button primary" href={serializeRoute(lead.route)}>{lead.action}<span aria-hidden="true">→</span></a>
       </div>
     </section>
