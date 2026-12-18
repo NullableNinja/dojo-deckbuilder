@@ -2382,7 +2382,7 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
 .playtest-shell--live .impact-readout.is-hit { border-left-color: var(--pf-action); background: color-mix(in srgb, var(--pf-action) 9%, var(--pf-surface-raised)); }
 .playtest-shell--live .impact-readout.is-block { border-left-color: var(--pf-guard); background: color-mix(in srgb, var(--pf-guard) 10%, var(--pf-surface-raised)); }
 .playtest-shell--live .impact-readout > header span,
-.playtest-shell--live .impact-readout > span { color: var(--pf-brass); }
+.playtest-shell--live .impact-readout > span { color: var(--pf-brass-text); }
 .playtest-shell--live .impact-readout > div strong { background: var(--pf-action); }
 .playtest-shell--live .live-mat-play--stage .mat-lane { border-color: var(--pf-line); background: var(--pf-surface); }
 .playtest-shell--live .mat-lane-cards > p { color: var(--pf-muted); }
@@ -2429,10 +2429,10 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
 /* Impact layer: comic-book vocabulary with Paper-Fu materials. */
 .playtest-shell--live .playtest-vfx-layer { position: fixed; z-index: 80; inset: 0; pointer-events: none; overflow: hidden; }
 .playtest-shell--live .playtest-vfx-cue { border: 3px solid var(--vfx-ink, var(--pf-action)); border-radius: 5px 2px 6px 3px; color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 6px 7px 0 color-mix(in srgb, var(--vfx-ink, var(--pf-action)) 62%, transparent), var(--pf-shadow-lifted); text-shadow: none; }
-.playtest-shell--live .playtest-vfx-cue--damage { --vfx-ink: var(--pf-action); }
+.playtest-shell--live .playtest-vfx-cue--damage { --vfx-ink: var(--pf-action); --vfx-text: var(--pf-action-text); }
 .playtest-shell--live .playtest-vfx-cue--block { --vfx-ink: var(--pf-guard); }
-.playtest-shell--live .playtest-vfx-cue--attack { --vfx-ink: var(--pf-brass); }
-.playtest-shell--live .playtest-vfx-cue--certified { --vfx-ink: var(--pf-brass); }
+.playtest-shell--live .playtest-vfx-cue--attack { --vfx-ink: var(--pf-brass); --vfx-text: var(--pf-brass-text); }
+.playtest-shell--live .playtest-vfx-cue--certified { --vfx-ink: var(--pf-brass); --vfx-text: var(--pf-brass-text); }
 .playtest-shell--live .playtest-vfx-cue--summary { --vfx-ink: var(--pf-blue); }
 .playtest-shell--live .playtest-vfx-announcer { position: fixed; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .playtest-shell--live.ddb-vfx-scene::after { content: ""; position: fixed; z-index: 75; inset: 10px; border: 4px solid var(--pf-brass); box-shadow: inset 0 0 0 2px var(--pf-surface-raised), 0 0 0 7px color-mix(in srgb, var(--pf-brass) 26%, transparent); pointer-events: none; animation: ddb-scene-ring .78s ease-out both; }
@@ -2598,7 +2598,9 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
 
 /* Comic impact cue: readable as an event, not merely a flash. */
 .playtest-shell--live .playtest-vfx-cue--combat { min-width: min(280px, calc(100vw - 32px)); display: grid; gap: 4px; padding: 11px 14px 10px; }
-.playtest-shell--live .playtest-vfx-cue--combat strong { display: block; color: var(--vfx-ink, var(--pf-action)); font-family: var(--pf-display); font-size: clamp(22px, 3vw, 34px); letter-spacing: .08em; line-height: .9; }
+/* The cue word reads in the text shade of its colour (--vfx-text), or in ink when the colour has none; the frame keeps
+   the bright --vfx-ink (arena accents, promotion, boost and debuff included). */
+.playtest-shell--live .playtest-vfx-cue--combat strong { display: block; color: var(--vfx-text, var(--pf-ink)); font-family: var(--pf-display); font-size: clamp(22px, 3vw, 34px); letter-spacing: .08em; line-height: .9; }
 .playtest-shell--live .playtest-vfx-cue--combat small { display: block; color: var(--pf-ink-soft); font: 700 9px/1.3 var(--pf-mono); letter-spacing: .03em; }
 .playtest-shell--live.ddb-vfx-screen-v1 > :is(.playtest-topbar, .playtest-arena) { animation: ddb-vfx-screen-impact-wide 520ms ease-out; }
 .playtest-shell--live.ddb-vfx-screen-v2 > :is(.playtest-topbar, .playtest-arena) { animation: ddb-vfx-screen-impact-snap 520ms ease-out; }
@@ -2882,7 +2884,7 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
 .playtest-shell--live .impact-readout.is-hit { border-left-color: var(--pf-action) !important; background: color-mix(in srgb, var(--pf-action) 10%, var(--mat-raised)) !important; }
 .playtest-shell--live .impact-readout.is-block { border-left-color: var(--pf-guard) !important; background: color-mix(in srgb, var(--pf-guard) 10%, var(--mat-raised)) !important; }
 .playtest-shell--live .impact-readout > header span,
-.playtest-shell--live .impact-readout > span { color: var(--pf-brass) !important; }
+.playtest-shell--live .impact-readout > span { color: var(--pf-brass-text) !important; }
 
 /* The hand is a physical filing fan. The selected card stands upright while
    the rest orbit it, and the same rule survives touch layouts. */
@@ -3131,7 +3133,7 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
   background: var(--mat-dim) !important;
 }
 
-.playtest-shell--live .playtest-vfx-cue--promotion { --vfx-ink: var(--pf-brass); }
+.playtest-shell--live .playtest-vfx-cue--promotion { --vfx-ink: var(--pf-brass); --vfx-text: var(--pf-brass-text); }
 .playtest-shell--live .playtest-belt-promotion {
   position: fixed;
   left: 50%;
@@ -3323,7 +3325,7 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
   }
   .playtest-shell--live .live-mat-play--stage .mat-lane-toggle > span {
     overflow: hidden;
-    color: var(--pf-brass) !important;
+    color: var(--pf-brass-text) !important;
     font-size: 7px;
     font-weight: 950;
     letter-spacing: .08em;
@@ -3484,7 +3486,7 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
   }
   .playtest-shell--live .impact-readout > header span,
   .playtest-shell--live .impact-readout > span {
-    color: var(--pf-brass) !important;
+    color: var(--pf-brass-text) !important;
     font-size: 6px;
     line-height: 1;
     white-space: nowrap;
@@ -3552,7 +3554,7 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
   .playtest-shell--live .live-mat-play--stage .mat-lane-toggle > span {
     min-width: 0;
     overflow: hidden;
-    color: var(--pf-brass) !important;
+    color: var(--pf-brass-text) !important;
     font-size: 6px;
     font-weight: 950;
     letter-spacing: .06em;
