@@ -46,7 +46,7 @@ export function SeatPanel({ game, seat, label, enemy, vfx, vfxVariant, onInspect
       <div className="fighter-xp-meter"><span><b>{seat.xp} XP</b><small>{nextBelt ? `${nextBelt.xp} for ${nextBelt.name}` : "Final certification"}</small></span><i role="progressbar" aria-label={`${fighter.name} Belt progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(xpProgress)}><em style={{ width: `${xpProgress}%` }} /></i></div>
       <b className="fighter-focus-seal"><StatGlyph stat="FP" /><span>{seat.focus}</span><small>FOCUS</small></b>
     </div>
-    <div className="fighter-status-tray" aria-label={`${fighter.name} current statuses`}>{statuses.map((status) => <span key={status}>{status}</span>)}</div>
+    <div className="fighter-status-tray" role="group" tabIndex={0} aria-label={`${fighter.name} current statuses`}>{statuses.map((status) => <span key={status}>{status}</span>)}</div>
     <p className="fighter-ability"><b>Registered ability</b><span>{fighter.rulesText ?? "No additional ability."}</span>{perks.length > 0 && <span className="fighter-commendation"><b>Personnel Track</b> {perks.map((perk) => perk.label).join(" · ")}</span>}</p>
     <button type="button" className="fighter-loadout" onClick={onLoadout} aria-haspopup="dialog" aria-label={`${fighter.name} loadout: ${seat.equipment.length} Equipment${combos ? `, ${combos.known} Combos known` : ""}, see every stat source`}>
       <span className="fighter-loadout__label">Loadout</span>
