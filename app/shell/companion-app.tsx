@@ -1,5 +1,7 @@
 "use client";
 
+// The app shell: reads the address, shows the routed page inside a guard, and owns what sits around every page (the
+// bar, the Desk, search, toasts, the ID card and the notices that wait for a quiet moment).
 import { haptic } from "../ui/haptics.ts";
 import { CoffeeLink, CoffeeSlip } from "../platform/support-links";
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type ComponentType, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";

@@ -1,3 +1,5 @@
+// Home on a phone: one lead card for what to do next (a waiting match first), Today's tiles, other saved runs and
+// more ways to play.
 import { useOpenTasks } from "../today/use-open-tasks";
 import { TaskDot } from "../ui/task-dot";
 import { placeById } from "../shell/site-navigation";

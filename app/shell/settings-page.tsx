@@ -1,5 +1,6 @@
 "use client";
 
+// #settings, behind the Field Agent menu: the You, Look, Play and Save tabs.
 import { useFaceChoice } from "../cards/card-style";
 import { useMediaQuery } from "../ui/use-media-query";
 import { CareerStamp } from "../career/career-stamp";

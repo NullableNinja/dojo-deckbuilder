@@ -1,3 +1,5 @@
+// Pass-and-play saves (Fight a Friend on one device): the saved friendly match, and the visit marker that lets only
+// the tab playing it resume it on the mat.
 import type { SavedSession } from "../mat/engine-session.ts";
 import { asObject, defineRecord } from "../platform/save-record.ts";
 import { saveKey } from "../platform/save-manifest.ts";

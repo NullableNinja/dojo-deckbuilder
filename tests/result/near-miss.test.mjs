@@ -1,3 +1,4 @@
+// The near-miss line on a narrow loss (app/result/near-miss.ts).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { nearMissLine, NEAR_MISS_HP } from "../../app/result/near-miss.ts";

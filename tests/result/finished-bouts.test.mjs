@@ -1,3 +1,4 @@
+// The finished-bout note (app/result/finished-bouts.ts): which matches are noted, when, and what each keeps.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { finishedBout, finishedBoutOf, finishedSeats, noteFinishedBout, readFinishedBouts } from "../../app/result/finished-bouts.ts";

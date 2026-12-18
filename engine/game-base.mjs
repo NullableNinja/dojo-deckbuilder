@@ -1,3 +1,6 @@
+// The shared rules engine: the Game class, which engine/game.mjs extends for the Second Printing. It runs a match
+// from seeded data and table options: setup, the round's phases, the Market, attacks and defenses, equipment,
+// combos, knockouts and victory. Deterministic: every random choice comes from the game's own seeded Rng.
 import { attackPower, chooseAttack, chooseDefense, choosePractice, choosePurchase, cost, focus, guard } from "./bots/bots.mjs";
 import { comboTimingAllows, comboContext, comboEffects, evaluateCombo } from "./combos/combo-runtime.mjs";
 import { CHARACTER_ABILITIES, ZONE_GRANT_SPENT_ON_ELIGIBLE_ATTACK, characterZoneGrants } from "./effects/character-abilities.mjs";

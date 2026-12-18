@@ -1,3 +1,4 @@
+// Home's Dojo Record line: the career stamp (linking to the record in the Collection) and any waiting Booster Tickets.
 import { BoosterTicketNote, CareerStamp } from "../career/career-stamp";
 import "./home-folder.css";
 

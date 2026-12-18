@@ -1,3 +1,4 @@
+// The route table: one row per page the shell can show (the long note on ROUTES below says how to add one).
 import type { ComponentProps, ComponentType, LazyExoticComponent } from "react";
 import headerCardsUrl from "../assets/art/cards-archive-v3.webp";
 import headerRulesUrl from "../assets/art/full-rules-field-guide-v1.webp";

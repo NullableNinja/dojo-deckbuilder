@@ -1,5 +1,7 @@
 "use client";
 
+// #lab, the Design Lab: an internal page for comparing interaction primitives side by side, with five-way choices and
+// notes. Development builds only; never linked or shown to players (AGENTS.md).
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import "./design-lab.css";

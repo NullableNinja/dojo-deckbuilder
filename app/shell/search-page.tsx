@@ -1,3 +1,4 @@
+// #search: one box over cards, rules, the Field Manual and places, with recent searches and results in groups.
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   SEARCH_GROUP_LABELS,

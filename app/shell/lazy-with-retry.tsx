@@ -1,3 +1,5 @@
+// Lazy page loading that survives a new deploy: when a file fails to load and the build check confirms a newer
+// version, the page reloads once (only while nothing has the player's attention); any other failure offers a retry.
 import { lazy, type ComponentType } from "react";
 import { navigate } from "./routing";
 import { shellQuiet } from "./shell-busy";

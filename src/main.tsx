@@ -1,3 +1,6 @@
+// The browser entry: applies the saved theme and accent before the first paint, mounts the app shell (CompanionApp)
+// and the card-route keeper (app/mat/card-route-lifecycle.tsx), and in development removes any service worker left
+// from a production visit so a local build is never served from a stale cache.
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "../app/ui/globals.css";

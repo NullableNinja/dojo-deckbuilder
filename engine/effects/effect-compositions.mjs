@@ -1,3 +1,4 @@
+// Named compositions: published resolver shapes rewritten into the interpreter's plain operations.
 import { LOCATION_COMPOSITIONS, LOCATION_PATTERNS } from "./location-compositions.mjs";
 import { COMBO_COMPOSITIONS } from "../combos/combo-compositions.mjs";
 
