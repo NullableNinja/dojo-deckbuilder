@@ -1,5 +1,5 @@
-/* The Forge's Gold Star screens (#forge/improve, #forge/fighter) and the Fighter Upgrades screen (also in the Personnel File). Paper surfaces,
-   ink structure, brass certification for Gold Stars and commendations; never green. Tokens only, so light and dark are
+/* The Forge's Gold Star screens (#forge/improve, #forge/fighter) and a fighter's Personnel Track (also in the Personnel File). Paper surfaces,
+   ink structure, brass certification for Gold Stars and filed track levels; never green. Tokens only, so light and dark are
    designed together: brass on paper in light mode, brass on ink in dark mode. */
 .workshop { display: grid; gap: 18px; min-width: 0; }
 .workshop :is(h2, h3) { margin: 0; font-family: var(--pf-display); }
@@ -86,9 +86,37 @@
 }
 
 /* The Personnel File's Field Commendation line: a full-width row, 44 px or taller, brass once filed. */
-.workshop-commendation-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 12px; padding: 10px 12px; border: 1px dashed var(--pf-line-strong); border-radius: var(--pf-radius-small); }
-.workshop-commendation-line[data-filed] { border-style: solid; border-color: var(--pf-brass); }
-.workshop-commendation-line p { flex: 1 1 200px; margin: 0; font-size: 14px; }
-.workshop-commendation-line p span { color: var(--pf-muted); font-size: 13px; }
-.workshop-commendation-line .button { min-height: 44px; }
-.workshop-commendation-line :is(button):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+/* The Personnel Track: a ten-notch brass meter, then one row per level. Filed levels wear brass, the next level the ink
+   outline, levels still ahead stay muted paper. Tokens only: the same rules read in light and dark. */
+.track-meter { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 3px; height: 10px; }
+.track-meter i { display: block; background: var(--pf-surface-dim); border: 1px solid var(--pf-line); }
+.track-meter i[data-filed] { background: var(--pf-brass); border-color: var(--pf-brass); }
+.track-levels { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.track-level {
+  display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px 10px; min-width: 0;
+  background: var(--pf-surface); border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small);
+}
+.track-level[data-rung="filed"] { border-color: var(--pf-brass); background: color-mix(in srgb, var(--pf-brass-soft) 22%, var(--pf-surface)); }
+.track-level[data-rung="next"] { border-color: var(--pf-ink); box-shadow: 3px 3px 0 var(--pf-shadow-ink-color, var(--pf-line-strong)); }
+.track-level[data-rung="ahead"] { color: var(--pf-ink-soft); }
+.track-level__mark {
+  display: grid; place-items: center; width: 32px; height: 32px; font-family: var(--pf-mono); font-weight: 800; color: var(--pf-ink-soft);
+  border: 1px solid var(--pf-line-strong); clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+.track-level[data-rung="filed"] .track-level__mark { color: var(--pf-brass-text); border-color: var(--pf-brass); background: var(--pf-surface); }
+.track-level__body { display: grid; gap: 3px; min-width: 0; font-size: 14px; }
+.track-level__line { color: var(--pf-ink-soft); font-size: 13px; line-height: 1.4; }
+.track-level__tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.track-tag { padding: 1px 6px; font-family: var(--pf-mono); font-size: 11px; font-weight: 700; color: var(--pf-ink-soft); border: 1px solid var(--pf-line); border-radius: 999px; }
+.track-tag[data-kind="play"] { color: var(--pf-ink); border-color: var(--pf-line-strong); }
+.track-tag[data-kind="price"], .track-tag[data-kind="seal"] { color: var(--pf-brass-text); border-color: var(--pf-brass); }
+.track-tag[data-kind="locked"] { color: var(--pf-action-text); border-color: var(--pf-action); }
+.track-tag[data-kind="pending"] { border-style: dashed; }
+.personnel-track { display: grid; gap: 8px; margin-top: 14px; min-width: 0; }
+.personnel-track h3 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.personnel-track__wallet { font-family: var(--pf-mono); font-size: 12px; font-weight: 700; color: var(--pf-brass-text); }
+.personnel-track__notice { margin: 0; min-height: 1em; font-size: 13px; color: var(--pf-ink-soft); }
+.personnel-track__notice[data-kind="warning"] { color: var(--pf-action-text); }
+.track :is(button, input):focus-visible, .track .workshop-option:has(input:focus-visible) { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.track .workshop-actions .button { min-height: 44px; }
+.track .button[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }

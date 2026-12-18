@@ -6,7 +6,7 @@ import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
 import type { EngineCard } from "../mat/clash-engine.ts";
 import type { EngineGame, EngineSeat } from "../mat/engine-session.ts";
 import { comboChip, comboLimit, comboWindowText, knownCombos, loadoutLedger, statusLabels, type LedgerLine } from "../mat/mat-view.ts";
-import { commendationLoadout } from "../forge/workshop-table.ts";
+import { trackLoadout } from "../forge/workshop-table.ts";
 import { MomentumMeter } from "../mat/mat-parts";
 import "./loadout-panel.css";
 import arenaEffects from "../../content/experimental/status-effects.json";
@@ -90,7 +90,7 @@ export function LoadoutPanel({ game, seat, title, onInspect, onClose }: { game: 
   });
   const fighter = seat.character as EngineCard;
   // What the player's Gold Stars bought for this fighter, as the table recorded it (app/forge/workshop-table.ts).
-  const commendation = commendationLoadout((game as { tableOptions?: Parameters<typeof commendationLoadout>[0] }).tableOptions, seat.id, fighter.catalogId, seat.maxHp);
+  const track = trackLoadout((game as { tableOptions?: Parameters<typeof trackLoadout>[0] }).tableOptions, seat.id, fighter.catalogId, seat.maxHp);
   useSheetFocus(sheetRef, closeRef, onClose);
   return <TopLayer rank={LAYER.payroll}><div className="loadout" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <section ref={sheetRef} className="loadout__sheet" role="dialog" aria-modal="true" aria-labelledby="loadout-title">
@@ -102,7 +102,7 @@ export function LoadoutPanel({ game, seat, title, onInspect, onClose }: { game: 
       <div className="loadout__stats">
         <Ledger title="Attack (ATK)" line={ledger.atk} hint="Added to the Attack card's own Power on each Attack." />
         <Ledger title="Speed (SPD)" line={ledger.speed} hint="Read at Honor: the faster fighter goes first and holds Tempo for the round. A tie alternates the first seat." />
-        {commendation?.hp && <Ledger title="Max HP" line={commendation.hp} hint="A Field Commendation, bought with a Gold Star. It counts only in your own matches against the computer." />}
+        {track?.hp && <Ledger title="Max HP" line={track.hp} hint="Personnel Track levels, bought with Gold Stars. They count only in your own matches against the computer." />}
         <section className="loadout-ledger loadout-ledger--def" aria-label="Defense by zone">
           <header><b>Defense (DEF) by zone</b></header>
           <div className="loadout-def">{(["High", "Mid", "Low"] as const).map((zone) => <div key={zone}><span>{zone}</span><b>{ledger.def[zone].total}</b><small>{ledger.def[zone].parts.filter((part, index) => index > 0 && part.value).map((part) => `${part.label} ${signed(part.value)}`).join(" · ") || "Base"}</small></div>)}</div>
@@ -125,7 +125,7 @@ export function LoadoutPanel({ game, seat, title, onInspect, onClose }: { game: 
       <KnownCombos game={game} seat={seat} onInspect={onInspect} />
       <section className="loadout__effects" aria-label="Active effects">
         <h3>Active effects</h3>
-        {effects.length || commendation ? <ul>{commendation && <li>Field Commendation · {commendation.option.label}: {commendation.option.line}</li>}{effects.map((effect) => <li key={effect}>{effect}</li>)}</ul> : <p className="loadout__empty">No active effects.</p>}
+        {effects.length || track ? <ul>{track?.perks.map((perk) => <li key={perk.label}>Personnel Track · {perk.label}: {perk.line}</li>)}{effects.map((effect) => <li key={effect}>{effect}</li>)}</ul> : <p className="loadout__empty">No active effects.</p>}
         {arenaRules.length > 0 && <dl className="loadout-effect-rules">{arenaRules.map((effect) => <div key={effect.id}><dt>{effect.name}</dt><dd>{effect.summary}</dd></div>)}</dl>}
       </section>
     </section>

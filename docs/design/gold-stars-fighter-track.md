@@ -28,7 +28,7 @@ rides with the Auto pacing study's doc PR so it can be reviewed first.
   - The halfway marks of Levels 9, 14, 19 and 24 grant one each: 11 in total by Level 30.
   - Each completed booster series grants one (`secondPrinting.mirrorCompletionRewards`).
   - Story Mode v2 lists Gold Stars as chapter and arc rewards, but nothing credits them to the Workshop yet:
-    `grantStamps` has no caller outside tests. This is flagged for the Story lane.
+    `grantStamps` had no caller outside tests. This change credits them, earmarked per fighter (section 4).
 - **What they bought.**
   - **A Field Commendation** cost 1 Gold Star, one per fighter, with the option changeable for free. The choices
     were Conditioning (+1 max HP), Fast-tracked (Green Belt ability from turn 1, for fighters with a Belt-gated
@@ -179,13 +179,18 @@ favourite fighters to the top, or bring four or five fighters through Promotion.
 not a power spike. The Mastery seals pace it too: a fighter needs 3 matches for level 3, 5 wins for level 5, and 12
 wins (one inside 6 rounds) for level 8.
 
-The supply itself is the economy lane's and the owner's call (see "Questions for the owner"). Wiring Story Mode's Gold
-Star rewards into the Workshop would add more. That gap belongs to the Story lane.
+**Story Mode's Gold Stars are earmarked for the fighter whose case paid them** (decided by the lead, Dec 18). Story's
+case and arc rewards are `for` the case's fighter. When a Story result pays them, `app/forge/story-stars.ts` files each
+grant in the Workshop once, earmarked for that fighter, and only that fighter's track can spend it: you master the
+fighters you actually play. A fighter's track draws on their own Story Gold Stars first, then on the general ones (level
+track, series). With Story's Act I paying 8 Gold Stars a case plus 6 for the arc (PR #111), a fighter whose Story you
+finish can file levels 1 to 7 of their track from it, and the general Gold Stars go to the rest. Before this change
+Story's Gold Stars were shown but never credited.
 
 ## 5. Where it shows
 
 - **Personnel Files.** The Record tab replaces the old Field Commendation line with the full Personnel Track:
-  - the Gold Stars to spend;
+  - the Gold Stars to spend, and how many more this fighter has from their own Story case;
   - a ten-notch brass meter;
   - the Specialty radio group, once filed;
   - a "File level N: name · price" button, which says why when it can't;
@@ -244,12 +249,9 @@ Each fighter (41 today) needs these to fill the track's looks. Until the art exi
 
 The Brass Nameplate (level 7) needs no art; it is drawn with the brass tokens.
 
-## Questions for the owner
+## Decided (lead, Dec 18)
 
-1. **Gold Star supply.** 11 by Level 30 plus one per series means one or two fighters reach the top in a career.
-   Conservative default: unchanged. To make it a chase across more fighters, the economy lane could add a Gold Star at
-   every level-up from Level 7 (about 30 by Level 30), or wire Story Mode's grants in.
-2. **The power ceiling.** A full track is held to +12.5 points (measured +10.3 to +12.3). Conservative default:
-   +12.5. If the owner wants a
-   bigger felt bonus, the measured next steps are Second Wind back at level 8 (+2.3) or the Specialty working twice
-   (about +3 more), each at the cost of the 40-60% band.
+1. **Gold Star supply.** Story Mode's per-fighter grants feed that fighter's track (section 4); the level-up grants stay
+   as they are, with no Gold Star at every level-up. Revisit after the design study if players' main fighters still
+   cannot reach the top.
+2. **The power ceiling** stays at +12.5 points for the whole track (measured +10.3 to +12.3).
