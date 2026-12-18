@@ -471,11 +471,12 @@ export default function CompanionApp() {
   const [officeAction, setOfficeAction] = useState<OfficeAction>(null);
   const [officeStep, setOfficeStep] = useState<OfficeStep>("pitch");
   const cardFromReminder = useRef(false);
+  const [cardHoldsBack, setCardHoldsBack] = useState(true); // Not when a sign-in's arrival opened it: no tap, so an entry Chrome may skip.
   const closeUserMenu = useCallback(() => setUserMenuOpen(false), []);
   const openCard = useCallback((face: "front" | "back", action?: OfficeAction) => {
     setCardFace(face);
     setOfficeAction((last) => reopenedAction(last, action));
-    setUserMenuOpen(true);
+    setCardHoldsBack(!action); setUserMenuOpen(true);
   }, []);
   // Where focus goes when the Desk closes: set by closeDesk, taken by the effect below once the Desk has left the page
   // (the same commit, never a later frame, so no check or slow phone sees focus stranded on the page body).
@@ -636,7 +637,7 @@ export default function CompanionApp() {
     cardFromReminder.current = false;
     window.requestAnimationFrame(() => userMenuButtonRef.current?.focus({ preventScroll: true }));
   };
-  useBackCloses("agent-card", userMenuOpen, closeCard);
+  useBackCloses("agent-card", userMenuOpen && cardHoldsBack, closeCard);
   useEffect(() => {
     const open = (event: Event) => openCard((event as CustomEvent<OpenIdCardDetail>).detail?.face ?? "front");
     window.addEventListener(OPEN_ID_CARD_EVENT, open);
