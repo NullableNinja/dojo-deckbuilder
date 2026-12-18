@@ -323,7 +323,7 @@ test("pause, play on alone, resume: the tour catches up with the match instead o
   runner.settle(table.facts(), false);
   runner.pause();
   assert.equal(runner.view(table.facts(), false).status, "paused");
-  // The player carries on alone: Proceed to Yell, then both Attacks.
+  // The player carries on alone: Start attacking, then both Attacks.
   const { session, game } = table;
   session.act(session.legalFor(0).find((action) => action.type === "pass"));
   table.settle();

@@ -104,7 +104,7 @@ const UI = {
   /** The mat: the hand and the first moment the player can act. */
   matHand: ".pm-fan .pm-card",
   matDecision: ".pm-dock-buttons button",
-  matPhaseButton: /^Proceed to Yell/,
+  matPhaseButton: /^Start attacking/,
   /** A decision on the opponent's turn: the quickest answer, so the rigged bout reaches the player's own turn. */
   matReaction: /^(Take the hit|No reaction|Pass|Skip)/,
   matAttackCard: ".pm-slot.is-playable .pm-card.pm-card--attack:not([aria-label*=', Any,'])",

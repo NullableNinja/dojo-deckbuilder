@@ -14,9 +14,9 @@ export const DRILL_PHASES: { letter: string; name: DrillPhaseName }[] = [
 export type DrillStep = { phase: DrillPhaseName; action: string; instruction: string };
 
 export const FIRST_TURN: DrillStep[] = [
-  { phase: "Initiate", action: "Proceed to Yell", instruction: "Equip a card if you have one. If you're ready to fight, proceed to Yell." },
+  { phase: "Initiate", action: "Start attacking →", instruction: "Equip a card if you have one. If you're ready to fight, proceed to Yell." },
   { phase: "Yell", action: "Play Basic Jab", instruction: "Basic Jab attacks High. When you play it, you gain 1 Focus." },
-  { phase: "Ascend", action: "Proceed to Ascend", instruction: "When you’re done fighting, go to Ascend and spend any Focus you saved." },
+  { phase: "Ascend", action: "Done · Upgrade →", instruction: "When you’re done fighting, go to Ascend and spend any Focus you saved." },
 ];
 
 /** What the mat shows once `taken` actions are done: the lit phase, whether Basic Jab is on the mat, and the Focus. */

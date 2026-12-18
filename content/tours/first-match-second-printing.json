@@ -11,7 +11,7 @@
       "say": {
         "welcome": "That's you, Sensei Ducktape: {hp.me} HP. The Crash Test Dummy has {hp.them}. Take it to 0. I show each opening once; then you make your own.",
         "counter": "You blocked, so you may strike straight back once a round. That is an opening you made. Counter with Basic Shin Kick!",
-        "finish-it": "Your turn, and the Dummy has {hp.them} HP left. Don't admire it. Press Proceed to Yell, then throw any Attack."
+        "finish-it": "Your turn, and the Dummy has {hp.them} HP left. Don't admire it. Press Start attacking, then throw any Attack."
       },
       "outro": "Better. You make your own openings now. Finish the Dummy your way; the Certificate of Orientation is waiting."
     },
@@ -20,7 +20,7 @@
       "say": {
         "welcome": "That's you, Sensei Ducktape: {hp.me} HP. The Crash Test Dummy has {hp.them}. Knock it to 0 and you win. I have nowhere else to be until Thursday.",
         "counter": "You blocked, so you may strike straight back once a round. Best part of a good guard. Counter with Basic Shin Kick!",
-        "finish-it": "Your turn again, and the Dummy has {hp.them} HP left. Press Proceed to Yell, then throw any Attack. I'm not fussy."
+        "finish-it": "Your turn again, and the Dummy has {hp.them} HP left. Press Start attacking, then throw any Attack. I'm not fussy."
       },
       "outro": "There it is. Finish the Dummy your way. Your Certificate of Orientation is waiting, nicer than the one in my desk."
     },
@@ -29,7 +29,7 @@
       "say": {
         "welcome": "(The clipboard reads: \"You: Sensei Ducktape, {hp.me} HP. The Crash Test Dummy: {hp.them}. Knock it to 0 to win.\") Squeak.",
         "counter": "(Squeak of approval.) You blocked, so you may strike straight back once a round. Counter with Basic Shin Kick!",
-        "finish-it": "(The clipboard reads: \"Dummy: {hp.them} HP left. Press Proceed to Yell, then throw any Attack.\") Squeak."
+        "finish-it": "(The clipboard reads: \"Dummy: {hp.them} HP left. Press Start attacking, then throw any Attack.\") Squeak."
       },
       "outro": "(The clipboard reads: \"You've got it from here. Finish it your way; the Certificate of Orientation is waiting.\")"
     },
@@ -38,7 +38,7 @@
       "say": {
         "welcome": "That's you, Sensei Ducktape: {hp.me} HP. The Crash Test Dummy has {hp.them}. Bring it to 0. Each turn asks a question; I will show you how to answer.",
         "counter": "You blocked, and the question turned around. Once a round you may strike straight back: counter with Basic Shin Kick!",
-        "finish-it": "Your turn again. The Dummy has {hp.them} HP left. Press Proceed to Yell, then throw any Attack: the answer is yours."
+        "finish-it": "Your turn again. The Dummy has {hp.them} HP left. Press Start attacking, then throw any Attack: the answer is yours."
       },
       "outro": "You have the shape of it now. Finish the Dummy your way; the Certificate of Orientation is waiting."
     }
@@ -130,7 +130,7 @@
     {
       "id": "initiate",
       "title": "Start your turn",
-      "text": "Every turn starts with Initiate, where you get ready. Nothing to set up yet: press Proceed to Yell.",
+      "text": "Every turn starts with Initiate, where you get ready. Nothing to set up yet: press Start attacking (on to Yell).",
       "target": {
         "tour": "dock-to-yell"
       },
@@ -368,7 +368,7 @@
     {
       "id": "to-ascend",
       "title": "Done fighting",
-      "text": "That's the fighting part of your turn. Press Proceed to Ascend to go shopping.",
+      "text": "That's the fighting part of your turn. Press Done · Upgrade to go to Ascend and shop.",
       "target": {
         "tour": "dock-to-ascend"
       },
@@ -456,7 +456,7 @@
     {
       "id": "finish-turn",
       "title": "Finish your turn",
-      "text": "Press Finish turn. Hide puts your hand away and draws you a fresh seven for the next fight.",
+      "text": "Press End turn. Hide puts your hand away and draws you a fresh seven for the next fight.",
       "target": [
         {
           "tour": "desk-finish"
@@ -574,7 +574,7 @@
     {
       "id": "finish-it",
       "title": "Finish it",
-      "text": "Your turn again, and the Dummy has {hp.them} HP left. Press Proceed to Yell, then throw any Attack.",
+      "text": "Your turn again, and the Dummy has {hp.them} HP left. Press Start attacking, then throw any Attack.",
       "brief": "Tap an Attack again to throw it.",
       "target": [
         {

@@ -64,7 +64,7 @@ export function PhoneDesk({ view, stations, live, focus, market, belt, beltNote,
     </div>
     {onFinish && <footer className="pm-desk-foot">
       {promote && view !== "belt" && <button type="button" className="pm-desk-promote" onClick={promote.open}>{promote.label}</button>}
-      <button type="button" className={`pm-desk-finish${promote ? " is-quiet" : ""}`} data-tour="desk-finish" onClick={onFinish}>{promote ? "Finish without promoting" : "Finish turn"}</button>
+      <button type="button" className={`pm-desk-finish${promote ? " is-quiet" : ""}`} data-tour="desk-finish" onClick={onFinish}>{promote ? "End turn without promoting" : "End turn"}</button>
     </footer>}
   </dialog>;
 }
