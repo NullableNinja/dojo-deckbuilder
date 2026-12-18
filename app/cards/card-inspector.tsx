@@ -1,5 +1,8 @@
 "use client";
 
+// The Card Inspector: a modal dossier for one card. It shows the print or digital face with the Dojo Binder star, the
+// printed rules, the effect program's breakdown, field data and design notes, with previous / next paging through the
+// list it was opened from. Loaded lazily, so the dialog's code never weighs on a page that has not opened a card.
 import { Component, useEffect, useRef, useState, type ErrorInfo, type ReactNode } from "react";
 import type { Edition } from "../play/editions";
 import { FieldDataPanel } from "./field-data";
@@ -7,6 +10,7 @@ import { fieldEntry } from "./field-data-files.ts";
 import { PageTabs, type PageTab } from "../ui/page-tabs";
 import { useInspectorDialog } from "./inspector-dialog.ts";
 import { LAYER, TopLayer } from "../shell/top-layer";
+import { InspectorCardStage, useCopyCatalogId } from "./inspector-card-stage";
 
 type CardEntry = {
   id: string;
@@ -400,8 +404,7 @@ function CardInspectorContent({
   const dialogRef = useInspectorDialog(onClose, { onPrevious, onNext, previousDisabled, nextDisabled });
   const freshlyFiled = useFiledStamp(card.catalogId, saved);
   const section = useInspectorSection(fieldData && Boolean(fieldEntry(card.catalogId)));
-  const catalogCode = useRef<HTMLElement>(null);
-  const [copiedId, setCopiedId] = useState("");
+  const { catalogCode, copied, copyId } = useCopyCatalogId(card.catalogId);
   const jumpTo = (target: string) => {
     const element = dialogRef.current?.querySelector<HTMLElement>(target);
     element?.focus();
@@ -410,19 +413,6 @@ function CardInspectorContent({
   const jumpToSection = (target: InspectorSection) => {
     section.choose(target);
     window.requestAnimationFrame(() => jumpTo(".card-inspector-pages [role=tabpanel]"));
-  };
-  const copyId = async () => {
-    try { await navigator.clipboard.writeText(card.catalogId); setCopiedId(card.catalogId); }
-    catch {
-      const code = catalogCode.current;
-      if (!code) return;
-      code.focus();
-      const range = document.createRange();
-      range.selectNodeContents(code);
-      const selected = window.getSelection();
-      selected?.removeAllRanges();
-      selected?.addRange(range);
-    }
   };
 
   const hint = <p>Use the star to {saved ? "remove this card from" : "save this card to"} your Dojo Binder.</p>;
@@ -438,18 +428,7 @@ function CardInspectorContent({
       </nav>}
 
       <div className="card-inspector-layout">
-        <section className="card-inspector-card-stage" aria-label={`${card.name} card image`}>
-          <div className="card-inspector-card-wrap">
-            <span className={`card-inspector-print${reveal ? " is-revealing" : ""}`} key={reveal ? card.catalogId : undefined}>
-              {face ?? <img src={imageUrl} alt={card.name} decoding="async" />}
-              {saved && <span className={`card-inspector-filed${freshlyFiled ? " is-fresh" : ""}`} aria-hidden="true">Filed<small>Dojo Binder</small></span>}
-            </span>
-            {stageOverlay}
-            {!face && star}
-          </div>
-          {/* A digital face keeps its price tag and badge clear: its star sits beside the card, not on it. */}
-          {face ? <div className="card-inspector-save-row">{star}{hint}</div> : hint}
-        </section>
+        <InspectorCardStage card={card} imageUrl={imageUrl} face={face} stageOverlay={stageOverlay} reveal={reveal} saved={saved} freshlyFiled={freshlyFiled} hint={hint} star={star} />
 
         <section className="card-inspector-details">
           <header className="card-inspector-title-block">
@@ -460,7 +439,7 @@ function CardInspectorContent({
 
           <div className="card-inspector-source" tabIndex={-1}>
             <div className="card-inspector-badges"><span>{card.deck}</span>{card.lineage && <span>{card.lineage}</span>}{card.category && <span>{card.category}</span>}</div>
-            {reveal && <div className="card-inspector-id"><code ref={catalogCode} tabIndex={-1}>{card.catalogId}</code><button type="button" className="button ghost" onClick={copyId}>{copiedId === card.catalogId ? "Copied" : "Copy ID"}</button></div>}
+            {reveal && <div className="card-inspector-id"><code ref={catalogCode} tabIndex={-1}>{card.catalogId}</code><button type="button" className="button ghost" onClick={copyId}>{copied ? "Copied" : "Copy ID"}</button></div>}
             {provenance}
           </div>
           <RefinedNote card={card} />
