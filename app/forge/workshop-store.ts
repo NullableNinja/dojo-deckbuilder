@@ -11,7 +11,7 @@ import { NO_UPGRADES, type UpgradeProfile } from "./workshop-table.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
 import { softFailure } from "../platform/soft-failure.ts";
-import { writeGuarded } from "../platform/unreadable-saves.ts";
+import { writeDeclared } from "../platform/unreadable-saves.ts";
 export const WORKSHOP_KEY = saveKey("paper-fu-forge-workshop-v1");
 /** This visit: a Gold Star spent during it can be returned until the page is left (app/forge/workshop.ts returnSpend). */
 export const WORKSHOP_VISIT = `visit-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`;
@@ -43,11 +43,6 @@ function read(): Workshop {
   } catch { /* storage blocked or the record unreadable: use the fallback */ return emptyWorkshop(); }
 }
 
-/** A stored Workshop record this build can read: a JSON object of this build's version or older. */
-function workshopReadable(text: string): boolean {
-  try { const stored = JSON.parse(text); return Boolean(stored) && typeof stored === "object" && !(typeof stored.v === "number" && stored.v > REPRINTED); } catch (error) { softFailure("workshop-unreadable", error); return false; }
-}
-
 /** The workshop as it stands. */
 export function workshopNow(): Workshop {
   return cached ??= read();
@@ -57,7 +52,7 @@ export function workshopNow(): Workshop {
 export function commitWorkshop(next: Workshop): { ok: boolean } {
   try {
     const store = storage();
-    if (!store || !writeGuarded(store, WORKSHOP_KEY, JSON.stringify(forStorage(next)), "Workshop record", workshopReadable)) return { ok: false };
+    if (!store || !writeDeclared(store, WORKSHOP_KEY, JSON.stringify(forStorage(next)))) return { ok: false };
     cached = next;
     notify();
     return { ok: true };

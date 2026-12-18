@@ -9,6 +9,7 @@ import { recordName, recordSpec, saveKey } from "./save-manifest.ts";
 import { onBeforeReplace, saveStorage, type StorageBackend } from "./save-store.ts";
 import { softFailure } from "./soft-failure.ts";
 import { RECORD_MAX_CHARS } from "./record-limits.ts";
+import { declaredReader, fallbackReader, type RecordReader } from "./record-readers.ts";
 
 /** The stash family: one internal record per kept record, named after it. */
 export const UNREADABLE_PREFIX = "paper-fu-unreadable-v1.";
@@ -139,24 +140,27 @@ export function resetKeptNotices() { told.clear(); fresh = []; notify(); }
 /** Hear about each change to the list. Returns the unsubscribe function. */
 export function onKeptAside(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; }
 
-/** `readable` for a list record: the stored text is a JSON array. */
-export function isJsonList(text: string): boolean {
-  try { return Array.isArray(JSON.parse(text)); } catch (error) { softFailure("unreadable-saves-list", error); return false; }
-}
+export { isJsonList, isJsonObject } from "./record-readers.ts";
 
-/** `readable` for a plain-object record: the stored text is a JSON object (not an array). */
-export function isJsonObject(text: string): boolean {
-  try { const value = JSON.parse(text); return Boolean(value) && typeof value === "object" && !Array.isArray(value); } catch (error) { softFailure("unreadable-saves-object", error); return false; }
-}
-
-/** How each record that declared it (registerReadable) tells text this build can read, for writes that bypass the record. */
-const readers = new Map<string, { label: string; readable: (text: string) => boolean }>();
+/** Fuller readers modules register as they load (registerReadable); they take over from the static table. */
+const registered = new Map<string, RecordReader>();
 /** Declare how `key` is read, so a cloud merge or a loaded save replacing it keeps unreadable text aside first. */
-export function registerReadable(key: string, label: string, readable: (text: string) => boolean) { readers.set(key, { label, readable }); }
+export function registerReadable(key: string, label: string, readable: (text: string) => boolean) { registered.set(key, { label, readable }); }
+/** The reader for `key`: one its module registered, else the static table's, else (for progress) "is it JSON at all". */
+function readerFor(key: string): RecordReader | null {
+  const name = recordName(key) ?? "";
+  const policy = recordSpec(name)?.policy;
+  return registered.get(key) ?? declaredReader(name) ?? (policy === "career" || policy === "progress" ? fallbackReader : null);
+}
 /** Before a cloud merge or a loaded save replaces `key`: keep its stored text aside when its record can't read it. */
-export function keepAsideBeforeReplace(store: Store | null, key: string) {
-  const reader = readers.get(key);
-  if (reader) guardUnreadable(store, key, reader.label, reader.readable, null, "replaced");
+export function keepAsideBeforeReplace(store: Store | null, key: string): StashWrite {
+  const reader = readerFor(key);
+  return reader ? guardUnreadable(store, key, reader.label, reader.readable, null, "replaced") : null;
+}
+/** A hand-written record's guarded write, with the reader app/platform/record-readers.ts declares for it. */
+export function writeDeclared(store: Store | null, key: string, text: string, known?: string | null): boolean {
+  const reader = readerFor(key) ?? fallbackReader;
+  return writeGuarded(store, key, text, reader.label, reader.readable, known);
 }
 onBeforeReplace(keepAsideBeforeReplace);
 

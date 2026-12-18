@@ -5,7 +5,7 @@ import type { TableOptions } from "../mat/engine-session.ts";
 import { saveStorage } from "../platform/save-store.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
-import { isJsonObject, writeGuarded } from "../platform/unreadable-saves.ts";
+import { writeDeclared } from "../platform/unreadable-saves.ts";
 export type CaseFile = { id: string; number: string; title: string; bosses: [string, string, string]; briefing: string; twist: string; table: TableOptions; team: [string, string, string] };
 export const CASE_FILES = casesJson.cases as unknown as CaseFile[];
 
@@ -27,6 +27,6 @@ export function fileCaseResult(id: string, closed: boolean, stagesCleared: numbe
   const progress = readCaseProgress();
   const before = progress[id] ?? { closed: false, bestStage: 0, attempts: 0 };
   const next = { ...progress, [id]: { closed: before.closed || closed, bestStage: Math.max(before.bestStage, stagesCleared), attempts: before.attempts + 1 } };
-  writeGuarded(saveStorage, KEY, JSON.stringify(next), "Case Files record", isJsonObject); // storage blocked: the case still shows this visit
+  writeDeclared(saveStorage, KEY, JSON.stringify(next)); // storage blocked: the case still shows this visit
   return next;
 }

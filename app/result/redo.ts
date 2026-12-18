@@ -12,7 +12,7 @@ import { saveStorage } from "../platform/save-store.ts";
 import { saveKey } from "../platform/save-manifest.ts";
 import { softFailure } from "../platform/soft-failure.ts";
 import type { SavedSession, SessionSetup } from "../mat/engine-session.ts";
-import { isJsonList, writeGuarded } from "../platform/unreadable-saves.ts";
+import { writeDeclared } from "../platform/unreadable-saves.ts";
 
 export const REDO_EVENT = "redo";
 /**
@@ -77,7 +77,7 @@ function readLog(storage: Store | null): RedoEntry[] {
 
 function writeLog(storage: Store | null, entries: RedoEntry[]) {
   // Storage blocked or full: the redo still plays, it is only missing from the list.
-  if (!writeGuarded(storage ?? null, KEY, JSON.stringify(entries.slice(-KEEP)), "redo list", isJsonList)) softFailure("redo-list-write", new Error("not stored"));
+  if (!writeDeclared(storage ?? null, KEY, JSON.stringify(entries.slice(-KEEP)))) softFailure("redo-list-write", new Error("not stored"));
 }
 
 /** The redos on this device, the latest first. */
