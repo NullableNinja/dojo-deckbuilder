@@ -39,7 +39,7 @@ function homeLead(hero: HomeHero, ladder: ReturnType<typeof fieldTestStatus>): H
   if (hero.kind === "match") {
     const { match } = hero;
     return {
-      route: { page: "playtest" }, title: "Your match is waiting", detail: `${match.label} · ${fighterName(match.fighterId)}${match.opponentId ? ` vs ${fighterName(match.opponentId)}` : ""}`,
+      route: { page: "playtest" }, title: "Your match is waiting", detail: `${match.label} · ${match.fighterName ?? fighterName(match.fighterId)}${match.opponentId ? ` vs ${match.opponentName ?? fighterName(match.opponentId)}` : ""}`,
       action: "Resume the match", artwork: officeArt, fighterId: hero.faceOff.fighterId, stamp: "Match on hold",
     };
   }

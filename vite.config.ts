@@ -10,6 +10,7 @@ import { classicActHeadings, loadSecondPrintingData } from "./scripts/lib/story-
 import { storyCardIndex, storyCardText } from "./engine/story/catalog.mjs";
 import { layerOrderPlugin } from "./scripts/lib/layer-order.mjs";
 import { isContentJson, stripJsonComments } from "./scripts/lib/json-comments.mjs";
+import { fighterSpriteSizes } from "./scripts/build/fighter-sprite-sizes.mjs";
 
 /**
  * The board's card faces and run catalog come from the same Second Printing game data the bouts play. The cards'
@@ -106,7 +107,7 @@ export default defineConfig(({ mode }) => {
     // The Pages path follows the repository name (scripts/lib/pages-base.mjs); the service worker's scope, the manifest's
     // start_url and scope (relative), the route preloads and the sign-in redirect all follow the base.
     base: mode === "offline" ? "./" : pagesBase(),
-    plugins: [react(), jsonComments(), storyData(), layerOrderPlugin(), ...(mode === "offline" ? [] : [routePreload(), appShell(supabaseHost(env.VITE_SUPABASE_URL))])],
+    plugins: [react(), jsonComments(), storyData(), layerOrderPlugin(), fighterSpriteSizes(), ...(mode === "offline" ? [] : [routePreload(), appShell(supabaseHost(env.VITE_SUPABASE_URL))])],
     build: {
       outDir: "dist",
       emptyOutDir: true,
