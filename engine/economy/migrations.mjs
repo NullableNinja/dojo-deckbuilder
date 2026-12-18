@@ -6,7 +6,7 @@ import { mergePaidIds } from "./paid-ids.mjs";
 import { mergeUsage } from "./card-stamps.mjs";
 import { mergePaidTimeOff } from "./paid-time-off.mjs";
 import { mergeTimesheets } from "./timesheet.mjs";
-import { addWallet, bookWallet, mergeCounts, mergeLedgers, openLedger, sortedUnique, walletOfLedger } from "./wallet.mjs";
+import { STARTER_SOURCE, addWallet, bookWallet, mergeCounts, mergeLedgers, milestoneSource, openLedger, sortedUnique, walletOfLedger } from "./wallet.mjs";
 import { ownedFoils } from "./packs.mjs";
 import { COLLECTION_MIGRATION, firstWinBonusDay, streakWithWinDays } from "./career-schema.mjs";
 import { ledgerOf } from "./payroll.mjs";
@@ -69,6 +69,48 @@ export function migrateCurve(e, state) {
   return bookWallet({ ...base, merit: counted, meritOnly: total - counted, wallet, claimedLevels, claimedQuarters, levelFloor, keptRoster: [...new Set([...base.keptRoster, ...kept])].sort() }, `curve:${curveRevision}:${state.profileId}`);
 }
 
+// ---- Schema 4: each milestone on its own ledger source --------------------------------------
+/**
+ * A career a schema-3 build kept booked its milestone rewards (levels, quarters, series, bonuses) under its device's
+ * source. Once, on the way in, those rewards move to each milestone's own source (wallet.mjs milestoneSource), so a
+ * copy from each build merges to them once. It is a move, never an addition: what a milestone's source gains is
+ * taken from the career's other sources (not the shared starter grant), and only as far as they hold it, so the
+ * balance is unchanged. A career on an older track moves its milestones with the track instead (migrateCurve).
+ */
+export function migrateMilestoneLedger(e, state) {
+  const { curveRevision, finalLevel, milestones, packs, payRewards, seriesStatus } = e;
+  if (state.milestoneLedger) return state;
+  const marked = { ...state, milestoneLedger: true };
+  if ((Number(state.curveRevision) || curveRevision) < curveRevision || !state.ledger) return marked;
+  const claimedLevels = new Set((state.claimedLevels ?? []).map(Number));
+  const claimedQuarters = new Set(state.claimedQuarters ?? []);
+  const owed = milestones
+    .filter((entry) => (entry.quarter === null ? entry.level !== 1 && claimedLevels.has(entry.level) : claimedQuarters.has(entry.key)))
+    .map((entry) => [milestoneSource(entry.key), entry.rewards]);
+  const claimedSeries = new Set(state.claimedSeries ?? []);
+  for (const series of seriesStatus(state)) if (claimedSeries.has(series.id)) owed.push([milestoneSource(`series:${series.id}`), series.rewards]);
+  const after = packs.levelTrack.afterFinalLevel;
+  if (after?.meritPerReward && finalLevel) for (let bonus = 1; bonus <= (Number(state.bonusRewards) || 0); bonus += 1) owed.push([milestoneSource(`bonus:${bonus}`), after.rewards]);
+  const ledger = Object.fromEntries(Object.entries(state.ledger).map(([source, entry]) => [source, { earned: { ...(entry.earned ?? {}) }, spent: { ...(entry.spent ?? {}) } }]));
+  const donors = Object.keys(ledger).filter((source) => source !== STARTER_SOURCE && !source.startsWith("milestone:")).sort();
+  for (const [target, rewards] of owed) {
+    const due = payRewards({}, rewards);
+    for (const [currency, amount] of Object.entries(due)) {
+      let need = amount - (ledger[target]?.earned[currency] ?? 0);
+      for (const donor of donors) {
+        if (need <= 0) break;
+        const take = Math.min(need, ledger[donor].earned[currency] ?? 0);
+        if (!take) continue;
+        ledger[donor].earned[currency] -= take;
+        ledger[target] ??= { earned: {}, spent: {} };
+        ledger[target].earned[currency] = (ledger[target].earned[currency] ?? 0) + take;
+        need -= take;
+      }
+    }
+  }
+  return { ...marked, ledger: Object.fromEntries(Object.entries(ledger).sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))) };
+}
+
 // ---- Import -------------------------------------------------------------------------------
 /**
  * Merge an imported career into this one. Nothing is ever lost: opened cards and kits are
@@ -97,11 +139,11 @@ function lifetimeMeritOf(local, imported) {
 }
 
 export function mergeCareers(e, localState, importedState, { source = localState.ledgerSource } = {}) {
-  const { migrateCurve, migrateToOneCollection, settle } = e;
+  const { migrateCurve, migrateMilestoneLedger, migrateToOneCollection, settle } = e;
   // Both copies move to this track first, so Merit is compared on one curve, each with its wallet booked first.
   // Once either copy holds one collection, both do, so an older import never arrives half-moved.
   const oneCollection = [localState, importedState].some((state) => state.collectionMigration?.version >= COLLECTION_MIGRATION);
-  const ready = (state) => { const booked = bookWallet(state); return migrateCurve(oneCollection ? migrateToOneCollection(booked).state : booked); };
+  const ready = (state) => { const booked = migrateMilestoneLedger(bookWallet(state)); return migrateCurve(oneCollection ? migrateToOneCollection(booked).state : booked); };
   const local = ready(localState);
   const imported = ready(importedState);
   const ledger = mergeLedgers(local.ledger, imported.ledger);
@@ -205,4 +247,4 @@ export function migrateToOneCollection(e, state) {
 }
 
 /** The functions here that read the economy context, for createEconomy to bind. */
-export const migrationsOps = { ownedBeforeMigration, migrateCurve, mergeCareers, migrateToOneCollection };
+export const migrationsOps = { ownedBeforeMigration, migrateCurve, migrateMilestoneLedger, mergeCareers, migrateToOneCollection };

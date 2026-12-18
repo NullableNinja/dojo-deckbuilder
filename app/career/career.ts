@@ -83,6 +83,8 @@ export type CareerState = {
   claimedQuarters?: string[];
   /** The track revision this career's Merit is on (levelTrack.curveRevision); an older one moves once (engine migrateCurve). */
   curveRevision?: number;
+  /** Schema 4: milestone rewards are on their own ledger sources; a career without it moves them once (engine migrateMilestoneLedger). */
+  milestoneLedger?: boolean;
   /** The highest Clearance Level held: the level never drops below it (no demotion). */
   levelFloor?: number;
   /** Fighters and Bosses kept from an earlier track (a retuned table never takes one away). */
@@ -288,7 +290,7 @@ export async function exportCode(state: CareerState) {
     ...(state.foils?.length ? { f: state.foils } : {}), ...(state.usage && Object.keys(state.usage).length ? { u: state.usage } : {}),
     ...(state.claimedSeries?.length ? { cs: state.claimedSeries } : {}), ...(state.purchases?.length ? { pu: state.purchases } : {}),
     ...(state.claimedQuarters?.length ? { q: state.claimedQuarters } : {}), ...(state.curveRevision ? { cv: state.curveRevision } : {}),
-    ...(state.levelFloor ? { lf: state.levelFloor } : {}), ...(state.keptRoster?.length ? { kr: state.keptRoster } : {}), ...(state.modesUsed?.length ? { mu: state.modesUsed } : {}),
+    ...(state.milestoneLedger ? { ml: 1 } : {}), ...(state.levelFloor ? { lf: state.levelFloor } : {}), ...(state.keptRoster?.length ? { kr: state.keptRoster } : {}), ...(state.modesUsed?.length ? { mu: state.modesUsed } : {}),
     ...(state.collectionMigration ? { cm: state.collectionMigration } : {}),
     ...(state.ledger ? { lg: state.ledger } : {}), ...(state.claimedGrants?.length ? { cg: state.claimedGrants } : {}),
     ...(state.storyFinishes && Object.keys(state.storyFinishes).length ? { sf: state.storyFinishes } : {}), ...(state.timesheet ? { ts: state.timesheet } : {}), ...(state.pto ? { pt: state.pto } : {}),
@@ -371,7 +373,7 @@ export async function parseCode(code: string): Promise<CareerState> {
     starterKits: data.k, opened: decodeCardSet((data.o ?? {}) as { bits?: Record<string, string>; loose?: string[] }), wallet: data.w,
     merit: data.m, meritOnly: data.mo, claimedLevels: data.l, bonusRewards: data.b, streak: data.st, stats: data.x, foils: data.f, usage: data.u,
     claimedSeries: data.cs, purchases: data.pu,
-    claimedQuarters: data.q, curveRevision: data.cv, levelFloor: data.lf, keptRoster: data.kr, modesUsed: data.mu, collectionMigration: data.cm,
+    claimedQuarters: data.q, curveRevision: data.cv, milestoneLedger: data.ml === 1, levelFloor: data.lf, keptRoster: data.kr, modesUsed: data.mu, collectionMigration: data.cm,
     ledger: data.lg, claimedGrants: data.cg, storyFinishes: data.sf, timesheet: data.ts, pto: data.pt, latestDay: data.ld, paidIds: data.pi,
   });
 }
@@ -411,6 +413,7 @@ export function normalizeState(raw: Record<string, unknown>): CareerState {
     // A record without a revision is read as this track's: reading it as revision 1 moved a current career again on
     // load and re-levelled it on the first track's table (saves may break during the push; nothing older is kept).
     curveRevision: Math.max(1, Math.floor(asNumber(raw.curveRevision, economy.curveRevision))),
+    ...(raw.milestoneLedger === true ? { milestoneLedger: true } : {}),
     levelFloor: Math.max(1, Math.floor(asNumber(raw.levelFloor, 1))),
     keptRoster: [...new Set(asStrings(raw.keptRoster))],
     modesUsed: [...new Set(asStrings(raw.modesUsed))],

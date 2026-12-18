@@ -88,3 +88,47 @@ test("a merge keeps one copy's Merit and Merit only together, never more than ei
     assert.ok(economy.levelOf(merged) >= Math.max(economy.levelOf(a), economy.levelOf(b)), "never a lower level");
   }
 });
+
+/** The same career as a build before per-milestone sources booked it: every milestone's rewards under the device. */
+function asOldBuild(state) {
+  const device = state.ledgerSource;
+  const ledger = {};
+  for (const [source, entry] of Object.entries(state.ledger)) {
+    const into = source.startsWith("milestone:") ? device : source;
+    const target = ledger[into] ?? { earned: {}, spent: {} };
+    for (const side of ["earned", "spent"]) for (const [currency, amount] of Object.entries(entry[side] ?? {})) target[side][currency] = (target[side][currency] ?? 0) + amount;
+    ledger[into] = target;
+  }
+  const { milestoneLedger, ...rest } = state;
+  return { ...rest, schema: 3, ledger };
+}
+
+test("the per-milestone ledger is a new career schema, so a build before it cannot sync against it", async () => {
+  const { CAREER_SCHEMA } = await import("../../engine/economy/collection.mjs");
+  const { isNewerCareer } = await import("../../app/platform/cloud-sync.ts");
+  assert.equal(CAREER_SCHEMA, 4);
+  const data = { ...fresh(), schema: CAREER_SCHEMA };
+  const record = JSON.stringify({ checksum: crc32(JSON.stringify(data)), data });
+  assert.equal(isNewerCareer(record, 3), true, "a schema 3 build sees the record as newer and leaves it alone");
+});
+
+test("an old build's copy and a new build's copy of one career merge to each milestone's rewards once", () => {
+  const base = economy.settle({ ...fresh(17) }).state;
+  const reached = economy.settle({ ...base, ledgerSource: "phone", merit: meritFor(10) }).state;
+  const oldTab = asOldBuild(reached);
+  const newTab = reached;
+  assert.deepEqual(wallet(oldTab), wallet(newTab), "both tabs hold the same rewards");
+  for (const [left, right] of [[oldTab, newTab], [newTab, oldTab]]) {
+    assert.deepEqual(wallet(economy.mergeCareers(left, right)), wallet(newTab), "the milestones count once");
+  }
+});
+
+test("moving an old build's milestone rewards to their own sources never changes the balance, and runs once", () => {
+  const base = economy.settle({ ...fresh(19) }).state;
+  const reached = economy.settle({ ...base, ledgerSource: "phone", merit: meritFor(12) }).state;
+  const old = asOldBuild(economy.grantRewards(reached, { receiptId: "event-x", mode: "event", rewards: [{ kind: TICKET, count: 3 }] }).state);
+  const moved = economy.settle(old).state;
+  assert.deepEqual(wallet(moved), wallet(old), "a move, never an addition");
+  assert.ok(Object.keys(moved.ledger).some((source) => source.startsWith("milestone:")), "the milestones have their own sources");
+  assert.deepEqual(economy.settle(moved).state.ledger, moved.ledger, "a second settle moves nothing more");
+});

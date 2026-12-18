@@ -62,6 +62,12 @@ Three paths minted Merit, Petty Cash or wallet items. All three are fixed togeth
 | 8 | `normalizeState` (app/career/career.ts) | A career record missing `curveRevision` was read as revision 1, so a current career moved again on load: 6,250 Merit at Level 10 became 25,870 Merit at Level 18. | A missing revision reads as the current track (also in `migrateCurve` and the two mode-history checks). |
 | 9 | `mergeCareers`, `claimLevels`, `claimSeries` | Each copy of a career booked level, quarter, series and bonus rewards under its own device's ledger source, so a merge added them: two copies that each reached Level 10 merged to 39 tickets and 40 Foil Sheets instead of 20 and 20. Merit and Merit only merged by separate maximums, which can exceed either copy (10,000/0 with 5,000/8,000 gave 18,000). | Each milestone's rewards go to that milestone's own ledger source (`milestone:level:10`, `milestone:10:25`, `milestone:series:<id>`, `milestone:bonus:<n>`; Level 1 stays the starter grant), so a merge counts each claimed milestone once. Merit and Merit only travel together from the copy with the larger lifetime total. |
 
+Follow-up (Codex review on #123): a build from before this change and one after it, syncing one save, booked the same
+milestone under the device source and under `milestone:*`, so the merge still paid it twice (39 tickets and 40 Foil
+Sheets instead of 20 and 20). The career schema is now 4, so a schema-3 build's guard leaves a schema-4 career alone,
+and a schema-3 career moves its milestone rewards to their own sources once on the way in (`migrateMilestoneLedger`):
+a move out of its other sources, never an addition, marked by `milestoneLedger` so it runs once.
+
 Equivalence digests: only `career-reducer` (state hash and code length) and `save-round-trip` (landed hash) moved,
 because the ledger now has one source per claimed milestone. Every payroll, Merit, Merit only, wallet, level and
 claimed list in those scripts is identical to main's (compared seed by seed before re-recording).
