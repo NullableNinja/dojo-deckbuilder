@@ -75,7 +75,7 @@ export default function EscalatePanel({ session, game, seat, layout, tick, act }
   return <section className={`escalate-panel escalate-panel--${layout}`} aria-label="Escalate to HR" data-tick={tick}>
     <div className="escalate-panel__stake">
       <span className="escalate-panel__eyebrow">On the table</span>
-      <b aria-label={`Stake times ${stakes.stake}`}>×{stakes.stake}</b>
+      <b role="img" aria-label={`Stake times ${stakes.stake}`}>×{stakes.stake}</b>
     </div>
     <span className={`escalate-panel__memo${stakes.holder === null ? "" : stakes.holder === seat ? " is-mine" : " is-theirs"}`}>{memo}</span>
     {legal || asking
