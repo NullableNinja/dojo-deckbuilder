@@ -121,7 +121,7 @@ const PLACES: SearchPlace[] = [
   { title: "The Arc Ledger", detail: "Story Mode · every arc's chapters, Gold Stars and best runs", keywords: ["arc ledger", "ledger", "best runs", "highlight binder"], route: { page: "campaigns", story: { view: "ledger" } } },
   // Supporting the game (app/platform/support.ts): found by the words players use, it opens the Field Manual's About note, which
   // carries the link. Only while a support page is set.
-  ...(SUPPORT_URL ? [{ title: "Buy the dojo a coffee", detail: "Paper-Fu is free: support it on Buy Me a Coffee", keywords: ["coffee", "buy me a coffee", "support", "donate", "donation", "tip", "tip jar"], route: { page: "manual" } as SiteRoute }] : []),
+  ...(SUPPORT_URL ? [{ title: "Buy the dojo a coffee", detail: "Dojo Deckbuilder is free: support it on Buy Me a Coffee", keywords: ["coffee", "buy me a coffee", "support", "donate", "donation", "tip", "tip jar"], route: { page: "manual" } as SiteRoute }] : []),
 ];
 const placeResults = (term: string): SearchResult[] => PLACES
   .filter((place) => placeMatches(place, term))

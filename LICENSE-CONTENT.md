@@ -9,7 +9,7 @@ reproduced in full below. "Game content" means:
 - the design documents in `docs/`.
 
 You may share and adapt it for any purpose, including commercially, as long as you give credit:
-"Dojo Deckbuilder / Paper-Fu by NullableNinja and contributors, CC BY 4.0", with a link to the
+"Dojo Deckbuilder by NullableNinja and contributors, CC BY 4.0", with a link to the
 original repository, and say if you changed it.
 
 Exceptions keep their own licenses:
