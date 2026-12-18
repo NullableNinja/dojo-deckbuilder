@@ -24,6 +24,7 @@ function exportBinderFile(toast: Toast) {
 
 /** Read a binder file into My cards, saying what came in, or why nothing did. */
 async function importBinderFile(file: File, openSlots: number, persist: (next: Binder) => boolean, toast: Toast) {
+  // Checked on the file's size before reading it, so a file far too large is never read into memory.
   if (file.size > MAX_FILE_BYTES) { toast({ kind: "warning", title: "Not imported", message: "That file is too large to be a Forge binder.", duration: 4200 }); return; }
   try {
     const result = importBinder(binderNow(), await file.text(), { now: new Date().toISOString(), random: cryptoRandom, slots: openSlots });
@@ -56,6 +57,7 @@ function useFiveActions(binder: Binder, slots: Slots, persist: (next: Binder) =>
   };
   const moveStar = (uid: string, step: -1 | 1) => {
     const next = moveFive(binder, uid, step);
+    // moveFive hands back the same binder at either end of the Five: nothing to write or announce.
     if (next === binder || !persist(next)) return;
     const entry = binder.designs.find((other) => other.uid === uid);
     say(`${entry?.design.name ?? "Card"} moved to slot ${next.five.indexOf(uid) + 1}.`);
@@ -86,6 +88,7 @@ export function useBinderActions({ binder, slots, toast, say }: { binder: Binder
 
   /** Undo a removal: from My cards' strip or the toast's button. */
   const undo = (removed: Removal) => {
+    // Read the binder now, not this render's: the toast's Undo can be pressed after later changes.
     const restored = restoreDesign(binderNow(), removed, slots.open);
     const slotTaken = removed.fiveIndex >= 0 && !restored.five.includes(removed.entry.uid);
     if (!persist(restored)) return;
