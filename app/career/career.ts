@@ -364,7 +364,7 @@ export async function parseCode(code: string): Promise<CareerState> {
   }
   if (crc32(payload) !== checksum) throw new Error("The code failed its checksum. Copy it again in one piece.");
   const data = JSON.parse(payload) as Record<string, unknown>;
-  if (asNumber(data.v) > CAREER_SCHEMA) throw new Error("This code comes from a newer version of Paper-Fu.");
+  if (asNumber(data.v) > CAREER_SCHEMA) throw new Error("This code comes from a newer version of Dojo Deckbuilder.");
   return normalizeState({
     schema: CAREER_SCHEMA, profileId: data.id, createdAt: data.c, packsRevision: data.r, rngSeed: data.s, packSerial: data.n,
     starterKits: data.k, opened: decodeCardSet((data.o ?? {}) as { bits?: Record<string, string>; loose?: string[] }), wallet: data.w,

@@ -66,7 +66,7 @@ export function useForgeSharing(entry: BinderEntry | null, pictures: Record<stri
       const drawn = postcardFor(entry, url);
       // A postcard already drawn is used without an await, so share() still runs straight from the tap.
       const file = drawn.file !== undefined ? drawn.file : await drawn.drawing;
-      const data: ShareData = { title: entry.design.name, text: `${entry.design.name}: a card I forged in Paper-Fu.`, url, ...(file ? { files: [file] } : {}) };
+      const data: ShareData = { title: entry.design.name, text: `${entry.design.name}: a card I forged in Dojo Deckbuilder.`, url, ...(file ? { files: [file] } : {}) };
       if (typeof navigator.share === "function" && (!navigator.canShare || navigator.canShare(data))) {
         try { await navigator.share(data); say(`Shared ${entry.design.name}.`); return; }
         // AbortError is the player closing the share sheet: nothing to fall back to. Other failures save and copy.

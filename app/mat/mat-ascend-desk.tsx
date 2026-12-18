@@ -126,7 +126,7 @@ export function AscendDesk({ game, view, legal, onView, onAct, onInspect, onClos
           : <div className="ascend-guide-actions">
             {promote && view !== "belt" && <button type="button" className="button primary is-ready" onClick={() => onView("belt")}>Promote to {req.next?.name} →</button>}
             {following && <button type="button" className={promote ? "button ghost" : "button primary"} onClick={() => onView(following)}>Next: {STATION_NAME[following]} →</button>}
-            <button type="button" className={following || promote ? "button ghost" : "button primary"} data-tour="desk-finish" onClick={finish}>Finish turn → Hide</button>
+            <button type="button" className={following || promote ? "button ghost" : "button primary"} data-tour="desk-finish" onClick={finish}>End turn</button>
           </div>}
       </footer>}
     </section>

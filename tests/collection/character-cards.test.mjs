@@ -81,8 +81,8 @@ test("the ability is one line on small cards: the powers' names when it names th
 });
 
 test("fighters and examiners each say what they are, never a printing; the tagline is the fighter's own line", () => {
-  assert.equal(characterModel(FIRST[0]).series, "PAPER-FU · FIGHTER");
-  assert.equal(characterModel(SECOND[0]).series, "PAPER-FU · FIGHTER");
+  assert.equal(characterModel(FIRST[0]).series, "DOJO DECKBUILDER · FIGHTER");
+  assert.equal(characterModel(SECOND[0]).series, "DOJO DECKBUILDER · FIGHTER");
   assert.equal(characterModel(EXAMINERS[0]).series, "FUNDAMENTALS · EXAMINER");
   assert.equal(characterModel(FIRST[0]).tagline, FIRST[0].flavorText);
 });

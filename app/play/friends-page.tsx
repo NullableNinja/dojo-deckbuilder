@@ -34,12 +34,12 @@ async function copyLink(link: string): Promise<Handoff> {
 /** Share an invite link (the share sheet where there is one, else the clipboard). A cancelled share sends nothing. */
 async function shareLink(link: string, text: string): Promise<Handoff> {
   if (typeof navigator.share !== "function") return copyLink(link);
-  try { await navigator.share({ title: "Paper-Fu", text, url: link }); return { sent: true, message: "Sent." }; } catch (error) {
+  try { await navigator.share({ title: "Dojo Deckbuilder", text, url: link }); return { sent: true, message: "Sent." }; } catch (error) {
     return (error as Error)?.name === "AbortError" ? { sent: false, message: "" } : copyLink(link);
   }
 }
 
-const inviteText = (name: string) => `${cleanName(name, "A field agent")} challenges you to a Paper-Fu postcard duel.`;
+const inviteText = (name: string) => `${cleanName(name, "A field agent")} challenges you to a Dojo Deckbuilder postcard duel.`;
 
 /**
  * A draft becomes "Invite sent" only once its link really left this device (UX-18). A row's Share and Copy buttons go

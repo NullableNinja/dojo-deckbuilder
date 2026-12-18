@@ -85,7 +85,7 @@ const refinedSpeech = (card: Pick<FaceCard, "refined">) => card.refined ? ` Impr
 
 /** "Technique · Attack"; a type its design repeats is said once ("Location", not "Location · Location"). */
 export function seriesLine(cardType: string | undefined, designType: string): string {
-  const type = cardType ?? "Paper-Fu";
+  const type = cardType ?? "Dojo Deckbuilder";
   return type.toLowerCase() === designType.toLowerCase() ? type : `${type} · ${designType}`;
 }
 

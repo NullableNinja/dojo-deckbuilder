@@ -20,7 +20,7 @@ type SpotlightProps = {
   hold: boolean;
   /**
    * The moment held for is the match playing out between two steps (a hit landing), not something the player answers:
-   * while it plays, taps and keys on the page wait, so nothing (Proceed to Ascend) skips the next step (mobile audit mat-8).
+   * while it plays, taps and keys on the page wait, so nothing (Done · Upgrade) skips the next step (mobile audit mat-8).
    */
   shield?: boolean;
   /** Reduced motion: no glide, no breathing ring, no fade. */

@@ -125,7 +125,7 @@ export function shareText(result: DailyResult, names: { fighter: string; opponen
   const outcome = result.won ? `WON in ${result.rounds} rounds · ${result.hpLeft} HP to spare` : `FILED UNDER DEFEATED in round ${result.rounds} · opponent at ${result.opponentHpLeft} HP`;
   const headline = result.assisted ? `${outcome} · Assisted` : outcome;
   return [
-    `Paper-Fu Daily #${dailyNumber(result.day)} · ${names.fighter} vs ${names.opponent}`,
+    `Dojo Deckbuilder Daily #${dailyNumber(result.day)} · ${names.fighter} vs ${names.opponent}`,
     headline,
     result.strip.map((mark) => MARK_EMOJI[mark]).join(""),
     `Biggest hit: ${result.biggestHit}`,

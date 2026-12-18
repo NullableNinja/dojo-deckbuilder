@@ -104,7 +104,7 @@ const UI = {
   /** The mat: the hand and the first moment the player can act. */
   matHand: ".pm-fan .pm-card",
   matDecision: ".pm-dock-buttons button",
-  matPhaseButton: /^Proceed to Yell/,
+  matPhaseButton: /^Start attacking/,
   /** A decision on the opponent's turn: the quickest answer, so the rigged bout reaches the player's own turn. */
   matReaction: /^(Take the hit|No reaction|Pass|Skip)/,
   matAttackCard: ".pm-slot.is-playable .pm-card.pm-card--attack:not([aria-label*=', Any,'])",
@@ -427,7 +427,7 @@ async function fightBout(page, track, opts) {
     if (await reaction.count()) await track.tap(reaction, `mat: ${(await reaction.textContent()).trim()}`, "mat");
     else { const dialog = await dialogButton(page); if (dialog) await track.tap(dialog, `mat: ${(await dialog.textContent()).trim()}`, "mat"); else await page.waitForTimeout(200); }
   }
-  await track.tap(byText(page, UI.matPhaseButton).first(), "mat: proceed to Yell", "mat");
+  await track.tap(byText(page, UI.matPhaseButton).first(), "mat: start attacking (Yell)", "mat");
   await track.tap(page.locator(UI.matAttackCard).first(), "mat: pick an attack", "mat");
   const declare = byText(page, UI.matDeclare).first();
   await declare.waitFor({ state: "visible", timeout: STEP_TIMEOUT });

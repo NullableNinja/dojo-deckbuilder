@@ -1,3 +1,5 @@
+// Paces playtest events into presentation cues: which events get a cue of their own, which are folded into one
+// summary per fighter, and how long each cue holds.
 import type { FighterSide, PlaytestEvent } from "./mat-events";
 
 export type VfxPresentationCue =
