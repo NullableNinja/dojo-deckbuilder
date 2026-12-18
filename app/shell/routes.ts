@@ -1,5 +1,5 @@
 // The route table: one row per page the shell can show (the long note on ROUTES below says how to add one).
-import type { ComponentProps, ComponentType, LazyExoticComponent } from "react";
+import type { ComponentProps, ComponentType } from "react";
 import headerCardsUrl from "../assets/art/cards-archive-v3.webp";
 import headerRulesUrl from "../assets/art/full-rules-field-guide-v1.webp";
 import type { ToastInput } from "../ui/paper-toast-context";
@@ -42,7 +42,7 @@ export type RouteShell = {
 };
 
 type RouteOf<Page extends SitePage> = Extract<SiteRoute, { page: Page }>;
-type PageComponent<Props> = LazyExoticComponent<ComponentType<Props>>;
+type PageComponent<Props> = ComponentType<Props>;
 
 export type RouteRow = {
   hash: string;
