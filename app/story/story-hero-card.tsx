@@ -1,18 +1,11 @@
-// Story's first-visit hero card (content/hero-cards.json, Overhaul v2), loaded lazily by the chapter picker
-// (app/story/story-home.tsx) so the copy stays out of the Story board's chunk.
+// Story's first-visit hero card (content/hero-cards.json, Overhaul v2, W1-14), loaded lazily by the chapter picker
+// (app/story/story-arc.tsx) so the copy stays out of the Story board's chunk. It carries the page's one Play button
+// while it is up: the picker hides its dock until the card is played or put away.
 import heroCards from "../../content/hero-cards.json";
-import { useShellHold } from "../shell/shell-busy-hooks";
-import { useFirstVisit } from "../ui/first-visit";
+import { HeroCard } from "../ui/hero-card";
 import "../ui/hero-card.css";
 
-/** The introductory note leaves chapter launch to the picker’s action dock. */
-export default function StoryHeroCard({ fresh }: { fresh: boolean }) {
-  const [firstVisit, dismiss] = useFirstVisit("story-hero");
-  useShellHold("intro", firstVisit && fresh); // cosmetic news waits behind the introduction
-  if (!firstVisit || !fresh) return null;
+export default function StoryHeroCard({ onPlay, onDismiss }: { onPlay: () => void; onDismiss: () => void }) {
   const copy = heroCards.storyFirstVisit;
-  return <section className="hero-card" aria-labelledby="story-hero-title">
-    <h2 id="story-hero-title">{copy.title}</h2><p>{copy.body}</p>
-    <button type="button" className="button ghost" onClick={dismiss}>Dismiss introduction</button>
-  </section>;
+  return <HeroCard id="story-hero" title={copy.title} body={copy.body} action={copy.button} onAction={onPlay} onDismiss={onDismiss} />;
 }
