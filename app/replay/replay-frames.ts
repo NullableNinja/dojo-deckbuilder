@@ -22,6 +22,7 @@ export function buildFrames(saved: SavedSession): { frames: Frame[]; card: (cata
   let lastAttack: EngineEvent | null = null;
   const snap = ({ status, hp }: Pick<TableRecord, "status" | "hp">, firstIndex: number, lastIndex: number): Frame => {
     const events = game.events.slice(firstIndex, lastIndex);
+    // A move without a strike (a purchase, a pass) keeps the latest one, so the stage keeps the last exchange in view.
     lastAttack = [...events].reverse().find((event) => event.type === "attack") ?? lastAttack;
     const names = { fighter: (seat: unknown) => typeof seat === "number" ? game.players[seat]?.character.name ?? "A fighter" : "A fighter", card: cardName, hp: (seat: unknown) => typeof seat === "number" ? hp[seat] ?? 0 : 0 };
     return {
@@ -52,6 +53,7 @@ export function replayBookmarks(frames: Frame[]) {
   const finish = frames.length - 1;
   const bookmarks = new Map<number, string>([[0, "Opening"]]);
   for (const [at, label] of [[first, "First exchange"], [reversal, "First reversal"], [hardest.at, "Biggest hit"], [finish, "Finish"]] as const) {
+    // -1 is a moment the match never had; 0 is already the Opening.
     if (at > 0) bookmarks.set(at, label);
   }
   return [...bookmarks.entries()].sort(([a], [b]) => a - b).map(([at, label]) => ({ at, label }));
@@ -64,15 +66,18 @@ export function replayPositions(frames: Frame[], beats: ReelBeat[]) {
   const last = frames.length - 1;
   return {
     beatAt(move: number) {
+      // -1 is the reel's opening card, before its first beat (app/mat/bout-reel-dialog.tsx).
       if (move === 0) return -1;
       if (move >= last) return beats.length - 1;
       const start = frameEnds[move - 1];
+      // The reel leaves some strikes out (app/mat/bout-reel.ts), so a move maps to the first beat at or after it.
       const within = beats.findIndex((beat) => "at" in beat && beat.at >= start);
       return within < 0 ? beats.length - 1 : within;
     },
     moveAt(position: number) {
       const beat = beats[position];
       if (!beat) return 0;
+      // Only the finish and a break carry no event index; both belong to the last move.
       return "at" in beat ? frameEnds.findIndex((end) => end > beat.at) : last;
     },
   };

@@ -27,6 +27,7 @@ function store(entries: DuelEntry[]) {
   for (const listener of listeners) listener();
 }
 
+// A record from before `shared` existed: a non-draft invite had already been sent, so it counts as shared.
 function handoffStep(entry: DuelEntry): HandoffStep {
   return { at: entry.updatedAt, status: entry.status, moves: entry.moves, shared: entry.shared ?? (entry.status === "invited" && !entry.draft ? true : undefined) };
 }
@@ -38,6 +39,7 @@ export function duelHandoffs(entry: DuelEntry): HandoffStep[] {
 export function fileDuel(entry: DuelEntry) {
   const entries = duelEntries();
   const previous = entries.find((duel) => duel.id === entry.id);
+  // Opening a postcard files it again; an unchanged one adds no hand-off step and keeps its place on the list.
   if (previous?.code === entry.code && previous.status === entry.status && previous.draft === entry.draft) return;
   const history = [...(previous ? duelHandoffs(previous) : []), handoffStep(entry)].slice(-8);
   store([{ ...entry, history }, ...entries.filter((duel) => duel.id !== entry.id)].slice(0, 20));
@@ -75,6 +77,7 @@ export function removeDuel(id: string) {
   store(duelEntries().filter((duel) => duel.id !== id));
 }
 
+// useSyncExternalStore needs the same server snapshot each call; a fresh [] would re-render forever.
 const EMPTY: DuelEntry[] = [];
 export function useDuelEntries() {
   return useSyncExternalStore((listener) => { listeners.add(listener); return () => { listeners.delete(listener); }; }, duelEntries, () => EMPTY);
