@@ -403,13 +403,13 @@
       "cases": {
         "seed-1": {
           "codeRoundTrip": {
-            "backHash": "b66798b490070042",
+            "backHash": "b37150083193a8f8",
             "codeLength": 798
           },
-          "level": 1410,
-          "merit": 1302,
+          "level": 1450,
+          "merit": 1342,
           "meritOnly": 108,
-          "stateHash": "79bbf44c7037825c",
+          "stateHash": "74ba22b5ef222148",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -423,8 +423,8 @@
             },
             "job-board": {
               "eligible": true,
-              "merit": 110,
-              "payrollHash": "0efb1e9d065d9bd8"
+              "merit": 150,
+              "payrollHash": "abd549e6171fd0c5"
             },
             "ladder-run": {
               "eligible": true,
@@ -495,13 +495,13 @@
         },
         "seed-13": {
           "codeRoundTrip": {
-            "backHash": "95d6da67e7ff3c50",
+            "backHash": "846f07eff016e157",
             "codeLength": 782
           },
-          "level": 1320,
-          "merit": 1212,
+          "level": 1360,
+          "merit": 1252,
           "meritOnly": 108,
-          "stateHash": "2595d93f79411fc8",
+          "stateHash": "07f982e03072819d",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -515,8 +515,8 @@
             },
             "job-board": {
               "eligible": true,
-              "merit": 110,
-              "payrollHash": "695061d40d625461"
+              "merit": 150,
+              "payrollHash": "4ea933656fbd1305"
             },
             "ladder-run": {
               "eligible": true,
@@ -587,13 +587,13 @@
         },
         "seed-2": {
           "codeRoundTrip": {
-            "backHash": "d153c582fe3b750c",
+            "backHash": "4e809a825db13d98",
             "codeLength": 803
           },
-          "level": 1584,
-          "merit": 1508,
+          "level": 1624,
+          "merit": 1548,
           "meritOnly": 76,
-          "stateHash": "4e927bab0fb46d2b",
+          "stateHash": "a05e1275a598ec05",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -607,8 +607,8 @@
             },
             "job-board": {
               "eligible": true,
-              "merit": 110,
-              "payrollHash": "0f804058c4fec59c"
+              "merit": 150,
+              "payrollHash": "d6dfd5b740f18078"
             },
             "ladder-run": {
               "eligible": true,
@@ -679,13 +679,13 @@
         },
         "seed-3": {
           "codeRoundTrip": {
-            "backHash": "5057738b676c195c",
-            "codeLength": 784
+            "backHash": "e4a0d3e8a45323bc",
+            "codeLength": 786
           },
-          "level": 1159,
-          "merit": 1083,
+          "level": 1199,
+          "merit": 1123,
           "meritOnly": 76,
-          "stateHash": "6b5184e250937c41",
+          "stateHash": "93b674778958f008",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -699,8 +699,8 @@
             },
             "job-board": {
               "eligible": true,
-              "merit": 110,
-              "payrollHash": "1265605f2b18cc93"
+              "merit": 150,
+              "payrollHash": "011e9483ea07488b"
             },
             "ladder-run": {
               "eligible": true,
@@ -771,13 +771,13 @@
         },
         "seed-5": {
           "codeRoundTrip": {
-            "backHash": "886d3e164c5f8028",
+            "backHash": "084221e39e609362",
             "codeLength": 806
           },
-          "level": 1519,
-          "merit": 1443,
+          "level": 1559,
+          "merit": 1483,
           "meritOnly": 76,
-          "stateHash": "0c1cee21b6260422",
+          "stateHash": "0a3f932662c75676",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -791,8 +791,8 @@
             },
             "job-board": {
               "eligible": true,
-              "merit": 110,
-              "payrollHash": "9c5f46df280e1a2a"
+              "merit": 150,
+              "payrollHash": "3c9743ff8e4f2816"
             },
             "ladder-run": {
               "eligible": true,
@@ -863,13 +863,13 @@
         },
         "seed-8": {
           "codeRoundTrip": {
-            "backHash": "1bc9248f421845ac",
-            "codeLength": 783
+            "backHash": "459bb05e71fefe63",
+            "codeLength": 788
           },
-          "level": 1219,
-          "merit": 1143,
+          "level": 1259,
+          "merit": 1183,
           "meritOnly": 76,
-          "stateHash": "4414de6268f316c1",
+          "stateHash": "adf649d2a4f26bfb",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -883,8 +883,8 @@
             },
             "job-board": {
               "eligible": true,
-              "merit": 110,
-              "payrollHash": "00138138ec9f1446"
+              "merit": 150,
+              "payrollHash": "4ea933656fbd1305"
             },
             "ladder-run": {
               "eligible": true,
@@ -948,7 +948,7 @@
             }
           },
           "wallet": {
-            "booster-ticket": 10,
+            "booster-ticket": 12,
             "foil-sheet": 10,
             "ticket-stub": 2
           }
