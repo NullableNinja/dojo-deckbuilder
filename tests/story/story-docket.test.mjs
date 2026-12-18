@@ -41,3 +41,15 @@ test("Home's line reads an old save against the current arcs: a half-finished ar
   assert.doesNotMatch(line.line, /caught up/i);
   assert.match(line.line, /^Next on the docket: /);
 });
+
+test("RT-P4: the first time Home points into a new act it says the act is open; once that act is under way it says 'Next'", () => {
+  const arcOf = (chapterId) => [...PKG.arcs.values()].find((arc) => arc.chapters.includes(chapterId)).id;
+  const win = (saga, chapterId) => recordChapterResult(PKG, saga, { arcId: arcOf(chapterId), chapterId, won: true }).saga;
+  const actOne = ["parry-1", "bento-1", "ch-006-1", "ch-033-1", "ch-005-1"].reduce(win, emptySaga(PKG));
+  const opened = docketFrom(JSON.stringify(actOne));
+  const bobby = PKG.chapters.get(PKG.arcs.get("arc-031").chapters[0]).title;
+  assert.equal(opened.line, `Act II is open: Ch 1 · ${bobby}`);
+  assert.equal(opened.detail, PKG.arcs.get("arc-031").title);
+  assert.match(docketFrom(JSON.stringify(win(actOne, "ch-031-1"))).line, /^Next on the docket: /, "once Act II is under way the line is the plain docket");
+  assert.match(docketFrom(JSON.stringify(win(emptySaga(PKG), "parry-1"))).line, /^Next on the docket: /, "Act I is the first act: it never 'opens'");
+});
