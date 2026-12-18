@@ -38,7 +38,6 @@
   .office-pool-stamp { display: inline-block; padding: 6px 12px; border: 2px solid var(--pf-brass-text); color: var(--pf-brass-text); font: 700 14px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; transform: rotate(-2deg); }
   .office-pool-stamp:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
   .office-pool-poster { width: 100%; max-width: 760px; }
-  .bulletin-loading { margin: 12px 0 0; color: var(--pf-ink-soft); }
   @media (max-width: 430px) { .office-pool { padding: 12px; } .office-pool-actions .button { width: 100%; white-space: normal; } }
   @media (prefers-reduced-motion: reduce) { .office-pool-stamp { transform: none; } }
 }

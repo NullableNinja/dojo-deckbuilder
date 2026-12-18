@@ -155,7 +155,7 @@ function QuickStartView({ goTo, topic }: { goTo: (view: ViewId) => void; topic?:
 }
 
 function BackstoryView({ goTo }: { goTo: (view: ViewId) => void }) {
-  return <StoryPage art={headerBackstoryUrl} goldenRule={GOLDEN_RULE} onPlay={() => goTo("quickstart")} />;
+  return <StoryPage art={headerBackstoryUrl} onPlay={() => goTo("quickstart")} />;
 }
 
 export { BackstoryView, QuickStartView };
