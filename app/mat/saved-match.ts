@@ -7,6 +7,7 @@ import rulesRevisionSlice from "../data/rules-revision.json" with { type: "json"
 import { eventLabel } from "../result/match-events.ts";
 import { isRetiredSave } from "../play/retired-match.ts";
 import { saveKey, saveStorage } from "../platform/save-store.ts";
+import { isMatSave } from "../platform/record-readers.ts";
 import { softFailure } from "../platform/soft-failure.ts";
 import { isEmptyText } from "../platform/unreadable-saves.ts";
 
@@ -83,11 +84,6 @@ export function duelSaveToResume(raw: string | null): boolean {
     if ((saved?.format !== 1 && saved?.format !== 2) || typeof saved.setup !== "object" || saved.setup === null) return false;
     return !(saved.reel === true && saved.unattended !== true);
   } catch { return true; }
-}
-
-/** A stored slot text that is a mat save in shape (format 1 or 2, with a setup); the mat's full check is resumable-save.ts. */
-export function isMatSave(text: string): boolean {
-  try { const saved = JSON.parse(text); return (saved?.format === 1 || saved?.format === 2) && typeof saved.setup === "object" && saved.setup !== null; } catch (error) { softFailure("duel-save-not-json", error); return false; }
 }
 
 /**

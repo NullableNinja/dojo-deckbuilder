@@ -120,7 +120,7 @@ function asLivingSave(value: unknown): LivingSave {
   return { version: 1, campaigns, seenPostCredits: Array.isArray(parsed.seenPostCredits) ? parsed.seenPostCredits.filter((id: unknown) => typeof id === "string") : [] };
 }
 
-const livingRecord = defineRecord<LivingSave>({ label: "Living Dojo record", key: KEY, version: 1, parse: asLivingSave, empty: emptyLivingSave, readable: (text) => asObject(JSON.parse(text))?.version === 1 });
+const livingRecord = defineRecord<LivingSave>({ label: "Living Dojo record", key: KEY, version: 1, parse: asLivingSave, empty: emptyLivingSave, readable: (text) => { const stored = asObject(JSON.parse(text)); return stored?.version === 1 && asObject(stored.campaigns) !== null; } });
 
 /** Reads the save, tolerating old, partial or corrupted data (it falls back field by field). */
 export function parseLivingSave(raw: string | null): LivingSave {

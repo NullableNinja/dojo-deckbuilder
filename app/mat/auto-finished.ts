@@ -9,7 +9,7 @@ import type { SavedSession } from "./engine-session.ts";
 import { saveStorage, tryRemove } from "../platform/save-store.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
-import { writeGuarded } from "../platform/unreadable-saves.ts";
+import { writeDeclared } from "../platform/unreadable-saves.ts";
 /** The calls these records need; app/platform/save-store.ts provides them in the browser, a test hands in its own. */
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
@@ -41,7 +41,7 @@ export function readFinishedAway(storage: Store | null = browserStorage()): Fini
 
 /** Keep the card waiting, and tell the page on screen (a storage failure still leaves the result filed). */
 export function keepFinishedAway(finished: FinishedAway, storage: Store | null = browserStorage()) {
-  writeGuarded(storage, AWAY_KEY, JSON.stringify(finished), "finished-bout card", (text) => readFinishedAway({ getItem: () => text, setItem() {}, removeItem() {} }) !== null); // storage blocked: the result was still filed
+  writeDeclared(storage, AWAY_KEY, JSON.stringify(finished)); // storage blocked: the result was still filed
   try { if (typeof window !== "undefined") window.dispatchEvent(new Event(AUTO_FINISHED_EVENT)); } catch { /* no window events (Node) */ }
 }
 

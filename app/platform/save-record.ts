@@ -37,6 +37,8 @@ type RecordSpec<T> = {
    * unknown or newer version migrated to empty). Unreadable text is kept aside before a write (unreadable-saves.ts).
    */
   readable?: (text: string) => boolean;
+  /** A read-only view of a record another module writes and declares the reader for: this one registers none. */
+  view?: boolean;
 };
 
 export type SaveRecord<T> = {
@@ -91,7 +93,7 @@ export function defineRecord<T>(spec: RecordSpec<T>): SaveRecord<T> {
     return value;
   };
   const read = (store?: ReadStore | null) => peek(store) ?? empty();
-  registerReadable(key, spec.label, readable);
+  if (!spec.view) registerReadable(key, spec.label, readable);
   const write = (value: T, store: WriteStore | null = saveStorage) => {
     if (!store) return false;
     const text = serialize(value);

@@ -115,14 +115,15 @@ test("a save is untrusted: odd record names, oversized records and too many reco
 
 test("loading is staged: if the browser runs out of room part-way, every record is put back as it was", async () => {
   const storage = fakeStorage({ [`${PREFIX}paper-fu-kata-v1`]: "old kata" });
-  let writes = 0;
   const original = storage.setItem;
-  storage.setItem = (key, value) => { writes += 1; if (writes === 2) throw new Error("QuotaExceededError"); return original(key, value); };
+  // The forge record, written after the kata record: the load has replaced one record when it runs out of room.
+  storage.setItem = (key, value) => { if (key === `${PREFIX}paper-fu-forge-v1`) throw new Error("QuotaExceededError"); return original(key, value); };
   const bundle = { format: "paper-fu-profile", version: 1, savedAt: "2026-12-04T00:00:00Z", keys: { "paper-fu-kata-v1": "new kata", "paper-fu-forge-v1": "new forge" } };
   await assert.rejects(loadBundle(bundle, storage), /ran out of room/);
   storage.setItem = original;
   assert.equal(storage.getItem(`${PREFIX}paper-fu-kata-v1`), "old kata", "restored");
   assert.equal(storage.getItem(`${PREFIX}paper-fu-forge-v1`), null, "the half-written record is removed");
+  assert.equal(storage.getItem(`${PREFIX}paper-fu-unreadable-v1.paper-fu-kata-v1`), null, "nothing was replaced, so nothing stays kept aside");
 });
 
 test("junk is refused before anything is read in: wrong types, prototype tricks, nested values, broken JSON", () => {

@@ -3,7 +3,7 @@
 import { DUEL_SAVE_KEY } from "./auto-finished.ts";
 import { saveStorage } from "../platform/save-store.ts";
 import { writeGuarded } from "../platform/unreadable-saves.ts";
-import { isMatSave } from "./saved-match.ts";
+import { isMatSave } from "../platform/record-readers.ts";
 
 type DuelStore = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 /** The last slot text this device wrote itself: it needs no readability check before the next write. */

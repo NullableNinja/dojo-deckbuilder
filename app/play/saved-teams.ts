@@ -3,7 +3,7 @@
 
 import { saveStorage } from "../platform/save-store.ts";
 import { saveKey } from "../platform/save-manifest.ts";
-import { isJsonList, writeGuarded } from "../platform/unreadable-saves.ts";
+import { writeDeclared } from "../platform/unreadable-saves.ts";
 export type SavedTeam = { id: string; name: string; fighters: string[] };
 
 const SAVED_TEAMS_KEY = saveKey("ddb-saved-teams");
@@ -37,5 +37,5 @@ export function loadSavedTeams(): SavedTeam[] {
 }
 
 export function storeSavedTeams(list: SavedTeam[]) {
-  writeGuarded(saveStorage, SAVED_TEAMS_KEY, JSON.stringify(list), "saved teams list", isJsonList); // storage blocked: teams last for this visit
+  writeDeclared(saveStorage, SAVED_TEAMS_KEY, JSON.stringify(list)); // storage blocked: teams last for this visit
 }

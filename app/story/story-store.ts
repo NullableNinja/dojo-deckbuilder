@@ -14,7 +14,7 @@ import { saveStorage } from "../platform/save-store.ts";
 import { activeEventSets } from "../../engine/story/event-sets.mjs";
 import { fileNight, nightShiftFor } from "../../engine/story/night-shift.mjs";
 import { softFailure } from "../platform/soft-failure.ts";
-import { isJsonObject, registerReadable, writeGuarded } from "../platform/unreadable-saves.ts";
+import { registerReadable, writeDeclared, writeGuarded } from "../platform/unreadable-saves.ts";
 import type { BoutMerit } from "../result/finished-bouts.ts";
 import type { SceneCheckpoint } from "./scene-playback.ts";
 import { savedStoryRun } from "./story-run-save.ts";
@@ -315,7 +315,7 @@ export function absorbV1(env: RunEnv, saga: Saga, store: SagaStore | null = save
   // The first time, the v1 record is copied aside untouched before anything reads it into the Saga.
   try { if (!store?.getItem(V1_BACKUP_KEY)) store?.setItem(V1_BACKUP_KEY, store?.getItem(V1_KEY) ?? ""); } catch { /* storage blocked: copied next load */ }
   const archive = mergeArchive(readJson(store, ARCHIVE_KEY) ?? emptyArchive(), v1);
-  writeGuarded(store, ARCHIVE_KEY, JSON.stringify(archive), "Story archive", isJsonObject); // storage blocked: merged again next load
+  writeDeclared(store, ARCHIVE_KEY, JSON.stringify(archive)); // storage blocked: merged again next load
   if (saga.migratedFromV1 || saga.revision > 0) return carryChapterWins(env.pkg, saga, wonNodes) as Saga;
   const { saga: migrated } = migrateV1(env.pkg, v1, { wonNodes });
   return { ...(migrated as Saga), run: null };

@@ -70,8 +70,8 @@ test("reading a newer build's Workshop record never writes it back; only the nex
 
 test("the filed-matches ledger and the banter record write through the same guarded door", () => {
   const source = (path) => readFileSync(new URL(`../../app/${path}`, import.meta.url), "utf8");
-  assert.match(source("result/match-filing.ts"), /writeGuarded\(storage, LEDGER_KEY, /);
-  assert.match(source("mat/banter-runtime.ts"), /writeGuarded\(saveStorage, KEY, /);
+  assert.match(source("result/match-filing.ts"), /writeDeclared\(storage, LEDGER_KEY, /);
+  assert.match(source("mat/banter-runtime.ts"), /writeDeclared\(saveStorage, KEY, /);
   for (const path of ["result/match-filing.ts", "mat/banter-runtime.ts", "play/case-files.ts", "play/saved-teams.ts", "mat/auto-finished.ts", "collection/lost-and-found-pack.ts"]) {
     assert.doesNotMatch(source(path), /\.setItem\((KEY|LEDGER_KEY|AWAY_KEY|SAVED_TEAMS_KEY|LOST_AND_FOUND_KEY)\b|tryWrite\(/, `${path}: no unguarded write`);
   }

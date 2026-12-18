@@ -18,7 +18,7 @@ import { mergeById, withVoiceLines } from "../../engine/content/drop-ins.mjs";
 import { softFailure } from "../platform/soft-failure.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
-import { isJsonObject, writeGuarded } from "../platform/unreadable-saves.ts";
+import { writeDeclared } from "../platform/unreadable-saves.ts";
 const voiceFiles = import.meta.glob<{ default: Voice }>("../data/living-dojo/voices/*.json");
 const TRIGGERS = (index as unknown as { triggers: Trigger[] }).triggers ?? [];
 const JUNIOR = (index as unknown as { juniorFighterIds: string[] }).juniorFighterIds ?? [];
@@ -44,7 +44,7 @@ function readBanterMemory(): BanterMemory {
 }
 function writeBanterMemory(next: BanterMemory) {
   cached = next;
-  writeGuarded(saveStorage, KEY, JSON.stringify(next), "banter record", isJsonObject); // storage blocked: banter still works this session
+  writeDeclared(saveStorage, KEY, JSON.stringify(next)); // storage blocked: banter still works this session
   return next;
 }
 

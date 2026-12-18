@@ -8,7 +8,7 @@
 // No account and no server: cloud sync can later upload exactly this package.
 import { CAREER_BACKUP_KEY, CAREER_KEY, careerLevel, careerRecordText, careerStore, crc32, parseStoredRecord, pipeBytes, type CareerState } from "../career/career.ts";
 import { exportableRecords, saveStorage } from "./save-store.ts";
-import { keepAsideBeforeReplace } from "./unreadable-saves.ts";
+import { dismissKept, keepAsideBeforeReplace, undoKeep, type StashWrite } from "./unreadable-saves.ts";
 import { autoStyleRecord, isExported, legacyAutoStyleRecord, recordSpec, SAVE_PREFIX } from "./save-manifest.ts";
 import { isNewerCareer } from "./cloud-sync.ts";
 import { asObject } from "./save-record.ts";
@@ -181,11 +181,12 @@ function refusal(bundle: ProfileBundle, storage: Pick<Storage, "setItem" | "remo
 }
 type Writes = (readonly [string, string | null])[];
 
-/** Write each record (null removes it). */
-function writeAll(storage: Pick<Storage, "getItem" | "setItem" | "removeItem">, writes: Writes) {
+/** Write each record (null removes it), noting each unreadable record kept aside first so a rollback can undo it. */
+function writeAll(storage: Pick<Storage, "getItem" | "setItem" | "removeItem">, writes: Writes, kept: [string, StashWrite][] = []) {
   for (const [key, value] of writes) {
-    keepAsideBeforeReplace(storage, key);
-    if (value === null) storage.removeItem(key); else storage.setItem(key, value);
+    if (value === null) { storage.removeItem(key); continue; }
+    kept.push([key, keepAsideBeforeReplace(storage, key)]);
+    storage.setItem(key, value);
   }
 }
 
@@ -218,12 +219,15 @@ export async function loadBundle(bundle: ProfileBundle, storage: Pick<Storage, "
   // Staged: remember what each record held, and if any write fails (storage full) put every record back as it was.
   const records: Writes = Object.entries(withBinderV3(bundle.keys)).filter(([key]) => key !== CAREER && isExported(key)).map(([key, value]) => [PREFIX + key, value]);
   const previous: Writes = [...records.map(([key]) => key), CAREER_KEY, CAREER_BACKUP_KEY].map((key) => [key, storage.getItem(key)]);
+  const kept: [string, StashWrite][] = [];
   try {
-    writeAll(storage, records);
+    writeAll(storage, records, kept);
     // After the other records: an older career reads which modes the loaded records show it played.
-    if (incoming) writeAll(storage, careerWrites(incoming, bundle.keys[CAREER], storage));
+    if (incoming) writeAll(storage, careerWrites(incoming, bundle.keys[CAREER], storage), kept);
   } catch (error) {
     for (const write of previous) { try { writeAll(storage, [write]); } catch { /* best effort */ } }
+    // Nothing was replaced after all: the copies kept aside on the way, and their notes, go too.
+    for (const [key, stashed] of kept.filter(([, stashed]) => stashed)) { undoKeep(stashed, storage); dismissKept(key); }
     throw new Error("This browser ran out of room for that save. Nothing was changed.", { cause: error });
   }
   if (incoming) careerStore.adoptImport();

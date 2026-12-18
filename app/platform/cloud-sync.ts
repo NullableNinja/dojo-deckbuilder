@@ -19,6 +19,8 @@ import { CAREER_SCHEMA } from "../../engine/economy/collection.mjs";
 import { isHeavy, isSynced, recordName, recordSpec } from "./save-manifest.ts";
 import { stampOf, type SaveStamps } from "./save-store.ts";
 import { softFailure } from "./soft-failure.ts";
+// Installs the check applyRecords runs before a merge replaces a record, so it is in place for the startup merge.
+import "./unreadable-saves.ts";
 import { CLOUD_RECORD_NAME, CLOUD_SAVE_MAX_BYTES, cloudSaveProblem } from "./cloud-save-rules.ts";
 
 export type CloudSave = { format: "paper-fu-profile"; version: 1; savedAt: string; keys: Record<string, string>; stamps: SaveStamps };

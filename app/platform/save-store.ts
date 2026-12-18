@@ -378,9 +378,9 @@ export function applyRecords(records: Record<string, string | null>, stamps: Sav
   for (const [name, value] of Object.entries(records)) {
     if (movesWithPlayer(name) && switchedElsewhere(backend)) continue; // another tab switched accounts: see above
     try {
-      beforeReplace(backend, saveKey(name));
+      // A removal loses nothing (an account swap keeps the record in its slot); only a replacement is checked first.
       if (value === null) backend.removeItem(saveKey(name));
-      else backend.setItem(saveKey(name), value);
+      else { beforeReplace(backend, saveKey(name)); backend.setItem(saveKey(name), value); }
       written.push(name);
     } catch {
       /* storage full: keep going; the next sync tries again */

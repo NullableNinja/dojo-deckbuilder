@@ -21,13 +21,15 @@ export function readWatched(key: string): string | null {
 }
 
 /** Write the record through the adapter; when storage refuses, hold it for the visit and tell the watchers. */
-export function writeWatched(key: string, value: string) {
+export function writeWatched(key: string, value: string): boolean {
   try {
     saveStorage.setItem(key, value);
     held.delete(key);
+    return true;
   } catch { /* storage blocked or the record unreadable: use the fallback */
     held.set(key, value);
     tellHeld(key);
+    return false;
   }
 }
 
