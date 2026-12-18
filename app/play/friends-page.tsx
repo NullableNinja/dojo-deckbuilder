@@ -241,7 +241,7 @@ function Desk({ memo }: { memo: HouseMemo | null }) {
         </div>
         {p1 === p2 && <p className="friend-mirror" role="status">Mirror match · both players picked the same fighter.</p>}
         {!memo && <EscalateChoice checked={escalateHere} onChange={setEscalateHere} name="hotseat-escalate" />}
-        <button type="button" className="bout-fight friend-start" onClick={startHotseat}>Start the friendly <span aria-hidden="true">→</span></button>
+        <button type="button" className="bout-fight friend-start" onClick={startHotseat}>Start duel <span aria-hidden="true">→</span></button>
       </section>}
 
       {shows("link") && <section className="friend-panel" aria-labelledby="postcard-title" {...wayPanel(phone, "link")}>
