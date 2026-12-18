@@ -674,6 +674,30 @@ No row: the id is from another project. No `["founder"]`: run the grant above wi
 browser's console: a note starting "Paper-Fu: kept the saved sign-in details" says why the account could not be read
 fresh (an answer 401 or 403 means signing out and in again).
 
+## Migration 5: function lockdown and folded names (applied 2026-12-18)
+
+Applied directly to the live project through the Supabase connector on 2026-12-18; the SQL is
+`supabase/migrations/20261218010000_lock_down_functions_and_fold_names.sql`. Nothing to paste by hand.
+
+- No function in `public` is callable by `anon` or `PUBLIC`. `rls_auto_enable()` (the event-trigger function that turns
+  row-level security on for new tables) is not callable through the API at all; the event trigger still fires.
+- New functions in `public` start private (default privileges).
+- A player-chosen discriminator can no longer be 69, 420, 1488, 8008 or 6969.
+- Names are folded (accents, look-alike digits and symbols, separators) before the word-list check and before the
+  "same name, same number" check, so `Adm1n`, `a.d.m.i.n` and `Ádmin` are refused and `Auntie.Parry` cannot sit on
+  `AuntieParry`'s number. A unique index on the folded name and number (`agent_profiles_folded_handle_unique`,
+  `supabase/migrations/20261218011500_unique_folded_handle.sql`) makes the database refuse a racing duplicate too.
+
+The Security Advisor still lists five functions signed-in players can call as `SECURITY DEFINER`:
+`delete_my_account`, `file_ladder_ghost`, `file_pack_pulls`, `file_rivalry_kos` and `rivalry_standings`. That is
+intended: each one writes or reads a table players cannot touch directly, and each checks `auth.uid()`, refuses
+anonymous sessions, validates its inputs (the table CHECKs cover floor, fighter, deck and card id shapes), rate-limits
+under an advisory lock and pins `search_path = ''`. Turning them into `SECURITY INVOKER` would mean granting players
+direct writes to those tables, which removes the rate limits.
+
+Still a dashboard switch for the owner: **Authentication, Policies (or Providers > Email), Leaked password
+protection: on.**
+
 ## Security checklist (dashboard)
 
 - [ ] Two-factor authentication on the Supabase, GitHub, Google Cloud and Discord developer accounts.
