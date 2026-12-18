@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import { careerStore, economy, type Payroll } from "../career/career";
 import { clearanceGoalLabel } from "../career/clearance-words";
-import { plural } from "../career/career-labels";
+import { plural, rewardLabel } from "../career/career-labels";
 import { ClearanceEarned } from "../career/reward-amounts";
 import { CharacterCard, characterArt, type CharacterCardData } from "../cards/character-card";
 import { PayrollReceipt, PayrollSlip, refusalWords } from "../career/career-payroll";
@@ -31,7 +31,7 @@ import { eventReturn, matchLabel } from "./match-events";
 import type { EngineGame, EngineSession, SavedSession } from "../mat/engine-session";
 import type { FiledMatch } from "./match-filing";
 import { initialFlow, resultFlow, skipsBeat, type ResultSheet } from "./result-flow.ts";
-import { keepResultFor, keepShownResult, replayForPractice } from "./result-return.ts";
+import { keepResultFor, keepShownFor, replayForPractice } from "./result-return.ts";
 import { ResultPrimaryScope, type ClaimedPrimary, type FoldedPay } from "./result-primary";
 import { combinePayrolls } from "./payroll-combine.ts";
 import { CardPicture } from "../mat/mat-parts";
@@ -47,6 +47,7 @@ import { receiptLines, type ReceiptLine } from "./receipt-lines.ts";
 import { isPractice } from "./redo.ts";
 import { launchRedo, useRedosOpen } from "./redo-launch.ts";
 import { RedoPicker } from "./redo-picker";
+import { useFirstPack } from "../collection/first-pack";
 import "./match-result.css";
 
 const SENSEI_ART = fighterIllustrationUrl({ name: "Sensei Ducktape", catalogId: "" });
@@ -103,12 +104,25 @@ function Stamp({ stamp }: { stamp: ResultStamp }) {
   </span>;
 }
 
+/** A verdict's own pay (a Job Board fee, a Quarterly Review milestone) folded into the one receipt, by verdict id. */
+function useFoldedPays() {
+  const [folded, setFolded] = useState<Record<string, FoldedPay>>({});
+  const fold = useCallback((id: string, pay: FoldedPay | null) => setFolded((now) => {
+    if (pay ? now[id]?.payroll === pay.payroll : !now[id]) return now;
+    const next = { ...now };
+    if (pay) next[id] = pay; else delete next[id];
+    return next;
+  }), []);
+  return [folded, fold] as const;
+}
+
 export function MatchResult(props: MatchResultProps) {
   const { game, human, story, still, arrivedFinished } = props;
   const [flow, dispatch] = useReducer(resultFlow, undefined, initialFlow);
   useEffect(() => { dispatch({ type: "settled", skipBeat: skipsBeat({ reducedMotion: still, arrivedFinished }) || !story }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  // While the result is up, a reload or a discarded tab brings it back (result-return.ts); leaving it forgets it.
-  useEffect(() => props.saved && props.filed && !props.friendly ? keepShownResult(props.saved, props.filed.resultId) : undefined, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // While the result is up, a reload or a discarded tab brings it back (result-return.ts); leaving it forgets it. A filing
+  // that arrives after the result mounts keeps it then.
+  useEffect(() => keepShownFor({ saved: props.saved, filed: props.filed, friendly: props.friendly }), [props.saved, props.filed?.resultId, props.friendly]);
   // A level-up on this payroll is owed its ceremony, played after the player leaves the result.
   const paid = payroll(props.filed, props.session.setup.event?.kind);
   useEffect(() => { if (paid?.eligible) oweCeremony(paid); }, [paid]);
@@ -136,20 +150,14 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
   const banter = usePostMatchBanter({ matchId, mode: banterMode, game, humanSeat: human, personnelId });
   const returnTo = eventReturn(kind, kind === "forge" ? session.setup.event?.id : session.setup.event?.from);
   const label = matchLabel(session.setup.mode, kind);
+  const firstPack = useFirstPack(kind === "orientation", () => document.querySelector<HTMLElement>(".mr-dock .mr-btn-primary") ?? headingRef.current);
   const view = resultView({
-    kind, eventName: label, returnTo, won, friendly, allAuto,
+    kind, eventName: label, returnTo, won, friendly, allAuto, firstPack: firstPack.offered,
     // The K.O. Poster draws the knockout's two fighters at any seat count (app/replay/ko-poster-model.ts posterSeats).
     comic: Boolean(story), sensei: hasReview, replay: Boolean(onWatch || code), round: game.round, opponent: them.character.name, caseNo: caseNumber(matchId),
   });
   const [claimed, setClaimed] = useState<ClaimedPrimary | null>(null);
-  // A verdict's own pay (a Job Board fee, a Quarterly Review milestone), folded into the one receipt.
-  const [folded, setFolded] = useState<Record<string, FoldedPay>>({});
-  const fold = useCallback((id: string, pay: FoldedPay | null) => setFolded((now) => {
-    if (pay ? now[id]?.payroll === pay.payroll : !now[id]) return now;
-    const next = { ...now };
-    if (pay) next[id] = pay; else delete next[id];
-    return next;
-  }), []);
+  const [folded, fold] = useFoldedPays();
   const extras = Object.values(folded);
   const total = useMemo(() => combinePayrolls([payroll(filed, kind), ...extras.map((extra) => extra.payroll)]), [filed, kind, folded]); // eslint-disable-line react-hooks/exhaustive-deps
   const notesOnReceipt = receiptLines({ kind, won, practice, payroll: payroll(filed, kind), event: filed?.event });
@@ -172,6 +180,7 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
     if (id === "claimed") claimed?.onPress();
     else if (id === "rematch") onRematch();
     else if (id === "setup") onExit();
+    else if (id === "first-pack") firstPack.open();
     else if (id === "fundamentals") navigate({ page: "fundamentals" });
     else if (id === "cards") navigate({ page: "cards" });
     else if (id === "return" && view.primary.id === "return") window.location.hash = returnTo ? returnTo.hash : view.primary.hash;
@@ -262,8 +271,9 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
           </footer>
         </TermScope>
       </section>
-      <p className="sr-only" aria-live="polite">{announce}</p>
+      <p className="sr-only" aria-live="polite">{firstPack.filed === null ? announce : `Pack opened: ${firstPack.filed} ${firstPack.filed === 1 ? "card" : "cards"} filed. Next: ${actionLabel(actions.primary)}.`}</p>
     </div>
+    {firstPack.ceremony}
     {sheet === "pay" && <ResultSheet kind="pay" eyebrow="Department payroll · Form PF-1" title={view.receipt === "orientation" ? "Certificate of Orientation" : "How it adds up"} onClose={close}>
       {view.receipt === "orientation" ? <>
         <p className="mr-sheet-lede">Orientation Day pays a one-time welcome bonus. From your first real match on, every match pays <Term id="merit">Merit</Term> and tickets.</p>
@@ -364,24 +374,38 @@ function RedoIcon() {
 }
 
 /** The level meter after this match: brass up to before, this match's gain hatched; a level-up is one Promoted line. */
+/**
+ * The step bar under the payroll (design study W2-15): the level so far in brass, this match's filed gain as a striped
+ * brass segment with its "+N" tag (N is what the filed payroll counted toward the level, never worked out again), and a
+ * marker at the next reward: the first quarter milestone not yet paid, else the next level. The gain grows in and its
+ * tag lands after it; under reduced motion both are simply there.
+ */
 function LevelLine({ pay }: { pay: Payroll }) {
   const state = careerStore.get().state;
   if (!state) return null;
   if (pay.levelAfter > pay.levelBefore) return <p className="mr-promoted"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z" /></svg>Promoted: <Term id="clearance-level">Clearance Level</Term> {pay.levelAfter}</p>;
   const progress = economy.progressOf(state);
   if (progress.next === null || !progress.span) return null;
+  const gained = levelMeritOf(pay);
   const now = Math.max(state.merit, progress.floor);
-  const before = Math.max(progress.floor, now - levelMeritOf(pay));
+  const before = Math.max(progress.floor, now - gained);
   const was = ((before - progress.floor) / progress.span) * 100;
   const after = ((now - progress.floor) / progress.span) * 100;
+  const milestone = progress.maxed ? undefined : progress.quarters.find((mark) => !mark.claimed);
+  const next = milestone ? { at: milestone.quarter, words: milestone.rewards.map(rewardLabel).join(", ") } : { at: 100, words: clearanceGoalLabel(progress) };
   return <div className="mr-meter">
     <p className="mr-meter-label"><b><Term id="clearance-level">Clearance Level</Term> {progress.level}</b><span>{now.toLocaleString()} / {progress.next.toLocaleString()}</span></p>
     <p className="mr-receipt-note">{Math.max(0, progress.next - now).toLocaleString()} points to {clearanceGoalLabel(progress)}.</p>
-    <span className="mr-meter-bar" role="img" aria-label={`${Math.round(after)} per cent of the way to ${clearanceGoalLabel(progress, true)}`}>
-      <span className="was" style={{ width: `${was}%` }} />
-      <span className="gain" style={{ left: `${was}%`, width: `${Math.max(0, after - was)}%` }} />
-      {!progress.maxed && [25, 50, 75].map((tick) => <span key={tick} className="tick" style={{ left: `${tick}%` }} />)}
+    <span className="mr-meter-track">
+      {gained > 0 && <span className="mr-meter-gain-tag" style={{ left: `${Math.min(Math.max(after, 8), 92)}%` }} aria-hidden="true">+{gained.toLocaleString()}</span>}
+      <span className="mr-meter-bar" role="img" aria-label={`${Math.round(after)} per cent of the way to ${clearanceGoalLabel(progress, true)}${gained > 0 ? `, ${gained.toLocaleString()} points from this match` : ""}`}>
+        <span className="was" style={{ width: `${was}%` }} />
+        <span className="gain" style={{ left: `${was}%`, width: `${Math.max(0, after - was)}%` }} />
+        {!progress.maxed && [25, 50, 75].map((tick) => <span key={tick} className="tick" style={{ left: `${tick}%` }} />)}
+      </span>
+      <span className="mr-meter-next" style={{ left: `${next.at}%` }} aria-hidden="true" />
     </span>
+    <p className="mr-meter-next-label">Next reward{milestone ? ` at ${milestone.quarter}%` : ""}: <b>{next.words}</b></p>
   </div>;
 }
 

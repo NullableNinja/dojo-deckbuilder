@@ -2,7 +2,7 @@
    mask over the silhouette, then the tear, the name stamp and confetti. Motion lives behind
    prefers-reduced-motion and the game's motion setting (.is-still shows the revealed state at once). */
 @layer components {
-  .unlock-reveal { --ink-on-stage: #fff7ea; position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center; padding: 16px; overflow: hidden; background: radial-gradient(circle at 50% 42%, var(--pf-stage-glow), var(--pf-stage-deep) 70%); color: var(--ink-on-stage); }
+  .unlock-reveal { --ink-on-stage: var(--pf-on-ink); position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center; padding: 16px; overflow: hidden; background: radial-gradient(circle at 50% 42%, var(--pf-stage-glow), var(--pf-stage-deep) 70%); color: var(--ink-on-stage); }
   .unlock-reveal__rays { position: absolute; inset: -40%; background: repeating-conic-gradient(from 0deg, rgba(255, 247, 234, .06) 0 8deg, transparent 8deg 22deg); opacity: 0; transition: opacity .4s ease; }
   .unlock-reveal.is-reveal .unlock-reveal__rays { opacity: 1; }
   .unlock-reveal__stage { position: relative; z-index: 2; display: grid; justify-items: center; gap: 12px; width: min(460px, 100%); text-align: center; }

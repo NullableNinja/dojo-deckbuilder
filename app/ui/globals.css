@@ -525,21 +525,6 @@
   .paper-toast[data-paused="true"] .paper-toast-progress { animation-play-state: paused; }
 
   .settings-page { padding-block: 58px 112px; }
-  .settings-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(240px, .85fr); gap: 30px; align-items: center; min-height: 315px; border-top: 6px solid var(--pf-action); padding: clamp(27px, 5vw, 55px); overflow: hidden; }
-  .settings-hero-copy h1 { margin: 0; color: var(--pf-ink); font-family: var(--pf-display); font-size: clamp(54px, 8vw, 96px); line-height: .78; letter-spacing: 0; text-transform: uppercase; }
-  .settings-hero-copy h1 em { color: var(--pf-action); font-style: normal; }
-  .settings-hero-copy p { max-width: 650px; margin: 22px 0 0; color: var(--pf-muted); font-size: 14px; line-height: 1.65; }
-  .settings-saved { display: inline-flex; align-items: center; gap: 8px; margin-top: 21px; color: var(--pf-muted); font-family: var(--pf-mono); font-size: 12px; text-transform: uppercase; }
-  /* "Saved" is calm, settled state: a brass check, never the ember task dot (design study W1-26). */
-  .settings-saved i { width: 10px; height: 6px; margin-bottom: 3px; border-left: 2.5px solid var(--pf-brass-text); border-bottom: 2.5px solid var(--pf-brass-text); transform: rotate(-45deg); }
-  .settings-hero-art { position: relative; min-height: 220px; display: grid; place-items: center; border: 1px solid var(--pf-line-strong); color: #fffaf0; background: var(--pf-blue-deep); box-shadow: 10px 12px 0 var(--pf-canvas-deep); transform: rotate(2deg); }
-  .settings-hero-art::before, .settings-hero-art::after { content: ""; position: absolute; border: 1px solid rgba(247,240,223,.23); }
-  .settings-hero-art::before { inset: 12px; transform: rotate(-4deg); }
-  .settings-hero-art::after { inset: 20px -8px 8px 22px; background: var(--pf-action); opacity: .22; transform: rotate(4deg); }
-  .settings-form-number { position: absolute; top: 17px; left: 18px; z-index: 2; color: var(--pf-brass-on-ink); font-family: var(--pf-mono); font-size: 8px; letter-spacing: .14em; }
-  .settings-hero-art strong { position: relative; z-index: 2; color: #fffaf0; font-family: var(--pf-display); font-size: clamp(35px, 5vw, 61px); line-height: .78; text-align: center; transform: rotate(-6deg); }
-  .settings-hero-art b { position: absolute; right: 19px; bottom: 18px; z-index: 3; border: 2px solid var(--pf-action); padding: 8px; color: var(--pf-action); background: var(--pf-blue-deep); font-family: var(--pf-mono); font-size: 8px; letter-spacing: .1em; transform: rotate(-8deg); }
-  .settings-hero-art i { position: absolute; right: 27px; top: 26px; z-index: 2; width: 45px; height: 15px; background: var(--pf-brass); opacity: .85; transform: rotate(12deg); }
   .settings-section { margin-top: 22px; padding: clamp(22px, 4vw, 36px); }
   .settings-section-heading { display: flex; justify-content: space-between; gap: 24px; align-items: start; }
   .settings-section-heading h2 { margin: 5px 0 8px; color: var(--pf-ink); font-family: var(--pf-display); font-size: clamp(30px, 4vw, 48px); line-height: .88; text-transform: uppercase; }
@@ -602,7 +587,6 @@
   .page-tabs button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: -3px; }
   .page-tabpanel { display: grid; gap: 22px; min-width: 0; padding: 22px; background: var(--pf-surface-raised); border: 2px solid var(--pf-line-strong); border-radius: 8px; }
   /* The quiet tabs no longer tuck under a page's hero like folder tabs did: they start below its stacked sheets. */
-  .settings-hero + .settings-sections { margin-top: 20px; }
   .page-tabpanel > * { min-width: 0; }
   /* The pager (left/right between sections): swipe the panel (touch or trackpad), or the ‹ › counter, at every width.
      Wide screens: the counter sits at the end of the tab row, compact. Narrow screens: a row of its own, ‹ and › at
@@ -760,15 +744,11 @@
     .mobile-chapter-picker select { min-height: 44px; border: 1px solid var(--pf-line); border-radius: 3px; color: var(--pf-ink); background: var(--pf-surface-raised); }
     .search-result-list { grid-template-columns: repeat(2, 1fr); }
     .search-page-hero { grid-template-columns: 1fr; }
-    .settings-hero { grid-template-columns: 1fr; }
     .page-tabpanel { padding: 12px; border-radius: 8px; }
     /* Phones: the quiet tabs stay one row and their hints step aside; when they do not fit, the row scrolls sideways
        (the pager keeps the chosen tab in view), so a label never breaks mid-word. */
     .page-tabs button { padding: 8px 10px; }
     .page-tabs button small { display: none; }
-    .settings-hero-art { display: none; }
-    .settings-hero-copy h1 { font-size: clamp(40px, 12vw, 56px); }
-    .settings-hero-copy p { margin-top: 14px; }
     .settings-profile { grid-template-columns: 1fr; }
     .settings-profile-stats { justify-content: flex-start; }
     .settings-avatar-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -1496,7 +1476,6 @@
    ========================================================================== */
 @layer responsive {
   .quickstart-v2 .quickstart-hero,
-  .settings-hero,
   .search-page-hero {
     position: relative;
     isolation: isolate;
@@ -1513,7 +1492,6 @@
   }
   /* Burst rays, owned by the poster. */
   .quickstart-v2 .quickstart-hero::before,
-  .settings-hero::before,
   .search-page-hero::before {
     content: "";
     position: absolute;
@@ -1534,16 +1512,6 @@
   .quickstart-v2 .quickstart-hero p,
   .search-page-heading p { color: color-mix(in srgb, #fffaf0 76%, transparent); }
 
-  .settings-hero { overflow: hidden; }
-  .settings-hero .eyebrow { color: color-mix(in srgb, var(--pf-action) 62%, #fffaf0); }
-  .settings-hero-copy h1 { color: #fffaf0; text-shadow: 4px 4px 0 var(--pf-stage-edge); }
-  .settings-hero-copy h1 em { color: color-mix(in srgb, var(--pf-action) 78%, #fffaf0); }
-  .settings-hero-copy p { color: color-mix(in srgb, #fffaf0 76%, transparent); }
-  .settings-hero-copy small, .settings-hero-copy > div:not(:first-child) { color: color-mix(in srgb, #fffaf0 62%, transparent); }
-  .settings-hero-art { border: 3px solid var(--pf-stage-edge); background: var(--pf-action); box-shadow: 7px 9px 0 var(--pf-stage-edge); rotate: 1.5deg; }
-  /* On the action fill the lettering takes the on-action ink, so it reads in both themes. */
-  .settings-hero-art strong, .settings-hero-art .settings-form-number { color: var(--pf-on-action); }
-  .settings-hero-art b { color: var(--pf-brass-on-ink); border-color: var(--pf-brass); }
 
 
   @keyframes pf-poster-in {
@@ -1580,12 +1548,10 @@
   .footer-inner > span { color: #f0dca9; }
   @media (max-width: 600px) {
     .quickstart-v2 .quickstart-hero,
-    .settings-hero,
     .search-page-hero { border-radius: 12px 4px 14px 6px; box-shadow: 6px 7px 0 var(--pf-stage-edge); }
   }
   @media (prefers-reduced-motion: reduce) {
     .quickstart-v2 .quickstart-hero,
-    .settings-hero,
     .search-page-hero { animation: none; }
   }
 

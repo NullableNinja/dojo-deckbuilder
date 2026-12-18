@@ -4,7 +4,8 @@
 // linked Kata Problems are recommended practice, never gates, from the set of the printing the exam is dealt in.
 // Pure bookkeeping plus a small local store.
 import config from "../../content/fundamentals.json" with { type: "json" };
-import secondPrintingCollectible from "../../content/editions/second-printing/collectible.json" with { type: "json" };
+// The collectible list's names only (a generated slice, scripts/lib/shell-slices.mjs): this module rides with the mat.
+import secondPrintingCollectible from "../data/collectible-names.json" with { type: "json" };
 import type { EngineCard } from "../mat/clash-engine.ts";
 import { plainFighterCard } from "../mat/plain-fighter.ts";
 import type { Edition } from "../play/editions.ts";

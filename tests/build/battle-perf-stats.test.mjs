@@ -36,3 +36,16 @@ test("tap stats report how many taps and their p50, p95 and max", () => {
   assert.deepEqual(tapStats([100, 120, 80]), { taps: 3, p50: 100, p95: 120, max: 120 });
   assert.deepEqual(tapStats([]), { taps: 0, p50: null, p95: null, max: 0 });
 });
+
+test("compareRuns flags a guarded number that got more than 15% worse, and only that", async () => {
+  const { compareRuns } = await import("../../scripts/lib/battle-perf-stats.mjs");
+  const run = (p95, p50, response = 150) => ({ frames: { p95 }, input: { p50, response: { p50: response } } });
+  const steady = compareRuns(run(16.8, 95), run(16.8, 104));
+  assert.deepEqual(steady.map((row) => row.worse), [false, false, false], "a 9% slower tap is within the tolerance");
+  assert.equal(compareRuns(run(16.8, 95, 120), run(16.8, 95, 160))[2].worse, true, "a tap that paints its answer 33% later fails");
+  const regressed = compareRuns(run(16.8, 95), run(33.3, 95));
+  assert.equal(regressed[0].worse, true);
+  assert.equal(regressed[0].change, 98.2);
+  assert.equal(compareRuns(run(33.3, 100), run(16.8, 80)).some((row) => row.worse), false, "better never fails");
+  assert.equal(compareRuns(run(16.8, 95), { frames: {} })[0].worse, false, "a missing number is reported, not failed");
+});

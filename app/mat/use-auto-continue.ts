@@ -18,11 +18,16 @@ import { flushCloudSync } from "../platform/cloud-runtime";
 
 /** Milliseconds between steps: Watch leaves time to follow the token; Brief just files. */
 const STEP_MS: Record<OrdersView, number> = { watch: 700, brief: 160 };
+// In Watch, a bout is filed only when its reel closes: until then the player may take it over (docs/auto-play.md §4).
 type PreparedBout = { played: AutoBout; unpaid: boolean };
 type PreparedStep = { before: FieldRun; next: ReturnType<typeof chainStep>; bout: PreparedBout | null };
 
 export type AutoContinue = ReturnType<typeof useAutoContinue>;
 
+/**
+ * `isCurrent`: a scheduled step may write only while its run is still the saved one (ladder-run.ts fieldRunIsCurrent),
+ * so a step never files over a run the save has since replaced.
+ */
 export function useAutoContinue({ run, best, save, table, names, isCurrent = () => true }: {
   run: FieldRun | null; best: FieldBest; save: (next: FieldRun | null) => void;
   table: (run: FieldRun) => NonNullable<SessionTable>; names: (catalogId: string) => string;
