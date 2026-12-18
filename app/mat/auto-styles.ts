@@ -25,7 +25,7 @@ export const ladderHabitsOf = (style: AutoStyle): Record<string, unknown> => ({ 
  * Your agent's judgement wherever a bout plays itself for you (plan §2.4): the styles' base level on a game plan's
  * habits, as blind to the opponent's hand as the mat's Auto styles. Never a peek.
  */
-export const agentSpec = (habits: Record<string, unknown> = {}): PolicySpec => ({ level: AUTO_STYLES.base, habits, peeksAtHand: AUTO_STYLES.peeksAtHand });
+const agentSpec = (habits: Record<string, unknown> = {}): PolicySpec => ({ level: AUTO_STYLES.base, habits, peeksAtHand: AUTO_STYLES.peeksAtHand });
 
 const isSpec = (value: unknown): value is PolicySpec => Boolean(value) && typeof value === "object" && typeof (value as PolicySpec).level === "string";
 /**

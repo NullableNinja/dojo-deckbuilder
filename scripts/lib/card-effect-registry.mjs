@@ -1,3 +1,5 @@
+// Builds the card-effect aggregate from its family files and checks each record against the effect vocabulary; shared
+// by the generator (game:generate) and game:check.
 import { readFile, readdir } from "node:fs/promises";
 import { catalogWithFighters, characterEffectsWith } from "../../engine/content/fighter-import.mjs";
 import { fighterDrops } from "../drop-ins/fighter-drops.mjs";

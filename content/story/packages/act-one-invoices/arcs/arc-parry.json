@@ -8,14 +8,11 @@
   ],
   "act": "I",
   "cover": "covers/act-i",
-  "tease": "Mrs. Parry gets her dish back. It comes full of invoices, and every rescue has Steve’s name on it.",
+  "tease": "Mrs. Parry has come to collect her dish.",
   "opensAfter": null,
   "introducedIn": null,
   "chapters": [
-    "parry-1",
-    "parry-2",
-    "parry-3",
-    "parry-4"
+    "parry-1"
   ],
   "next": [
     {
@@ -26,7 +23,7 @@
       "chapterId": "bento-1",
       "scene": "bento-1.crossed",
       "stamp": "Crossed Paths",
-      "tease": "Same lunch rush. His side of it."
+      "tease": "Steve's tray, from the other side of the hatch."
     }
   ],
   "keepsake": {
@@ -41,5 +38,7 @@
         "for": "protagonist"
       }
     ]
-  }
+  },
+  "format": "case",
+  "path": "key"
 }

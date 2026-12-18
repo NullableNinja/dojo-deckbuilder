@@ -53,7 +53,7 @@ test("no name, id or e-mail grants anything in code; the session parser and the 
     assert.doesNotMatch(read(file), /nullable ?ninja|@[a-z0-9-]+\.(com|net|org)/i, `${file} names nobody`);
   }
   assert.match(read("app/platform/cloud-supabase.ts"), /photo: photoFromUser\(body\.user\), entitlements: entitlementsFromUser\(body\.user\)/);
-  assert.match(read("app/platform/cloud-runtime.ts"), /entitlements\.set\(KNOWN_ENTITLEMENTS\.filter\(\(name\) => \(session\.entitlements \?\? \[\]\)\.includes\(name\)\)\)/, "checked again on every sync");
+  assert.match(read("app/platform/cloud-runtime.ts"), /if \(freshRead\) entitlements\.set\(session\.verified \? KNOWN_ENTITLEMENTS\.filter\(\(name\) => \(session\.entitlements \?\? \[\]\)\.includes\(name\)\) : \[\]\)/, "set only from the service's fresh answer, checked again");
   assert.match(read("app/platform/cloud-runtime.ts"), /entitlements\.set\(\[\]\);\n\s+setStatus\(\{ state: "signed-out"/, "signing out takes it away");
 });
 

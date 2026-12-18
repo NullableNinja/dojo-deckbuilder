@@ -8,9 +8,9 @@ import { choicePrompt, choiceTitle, findInstance, type PreviewLine } from "./mat
 import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
 import { CardPicture, useSeats, type MatCard } from "./mat-parts";
 
-export const SECONDARY_OPTION = /^(pass|skip|cancel|decline|keep)$/i;
-export const SECONDARY_LABEL = /^(skip|keep|leave|decline|cancel|no\b)/i;
-export const ZONE_LETTER: Record<string, string> = { High: "H", Mid: "M", Low: "L" };
+const SECONDARY_OPTION = /^(pass|skip|cancel|decline|keep)$/i;
+const SECONDARY_LABEL = /^(skip|keep|leave|decline|cancel|no\b)/i;
+const ZONE_LETTER: Record<string, string> = { High: "H", Mid: "M", Low: "L" };
 
 /**
  * A decision the engine is waiting on: a centred sheet over the mat. Zones are three big buttons with their damage

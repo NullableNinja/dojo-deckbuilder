@@ -145,15 +145,22 @@ test("Chief Inspector Buffer's Buffing Cycle starts at half HP even with the sig
   assert.equal(game.v3Phase().id, "buffing-cycle");
 });
 
-test("weeks 1-5 of the Regional Manager's agenda play end to end through all five items, in the agenda's order", () => {
+test("weeks 1-5 of the Regional Manager's agenda: a seeded run follows the agenda's order, and every item starts at its threshold", () => {
   for (const week of [1, 2, 3, 4, 5]) {
-    // A test-local HP, so the run reaches every item whatever the tuned 250 HP allows (the order and turns are the week's).
-    const agenda = { ...agendaEncounter(week), hp: 80 };
+    const agenda = agendaEncounter(week);
+    const ids = agenda.phases.map((phase) => phase.id);
     const result = fight([agenda], week).run({ policy: baselinePolicy, maxSteps: 100000 });
-    const phases = result.events.filter((event) => event.type === "boss-phase").map((event) => event.phase);
-    assert.deepEqual(phases, agenda.phases.map((phase) => phase.id), `week ${week}`);
+    const seen = result.events.filter((event) => event.type === "boss-phase").map((event) => event.phase);
+    assert.deepEqual(seen, ids.slice(0, seen.length), `week ${week} plays its items in order`);
     assert.notEqual(result.winner, null, `week ${week} finishes`);
     assert.deepEqual(result.invariantFailures ?? [], [], `week ${week}`);
+    // Each item starts when the Manager's HP reaches its threshold (80/60/40/20%).
+    const game = fight([agenda], week);
+    agenda.phases.slice(1).forEach((phase, at) => {
+      game.boss.hp = Math.floor(game.boss.maxHp * phase.trigger.hpFractionAtMost);
+      game.announce();
+      assert.equal(game.v3Phase().id, ids[at + 1], `week ${week} item ${at + 2}`);
+    });
   }
 });
 

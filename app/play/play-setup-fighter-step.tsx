@@ -8,7 +8,7 @@ import "./play-setup-steps.css";
 
 type Mystery = { character: SetupFighter; hint: string };
 
-export type FighterStepProps = {
+type FighterStepProps = {
   formatTitle: string;
   tagMode: boolean;
   team: string[];

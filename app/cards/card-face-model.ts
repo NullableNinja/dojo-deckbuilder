@@ -83,6 +83,12 @@ export function refinedFace<T extends FaceCard>(card: T): T {
 /** ", improved with a Gold Star: +1 Attack Power" for a refined copy, else "". */
 const refinedSpeech = (card: Pick<FaceCard, "refined">) => card.refined ? ` Improved with a Gold Star: +${card.refined.amount} ${card.refined.stat}.` : "";
 
+/** "Technique · Attack"; a type its design repeats is said once ("Location", not "Location · Location"). */
+export function seriesLine(cardType: string | undefined, designType: string): string {
+  const type = cardType ?? "Paper-Fu";
+  return type.toLowerCase() === designType.toLowerCase() ? type : `${type} · ${designType}`;
+}
+
 export function faceModel(card: FaceCard, program?: readonly ProgramStep[] | null): FaceModel {
   const frame = frameOf(card.designType);
   return {
@@ -91,7 +97,7 @@ export function faceModel(card: FaceCard, program?: readonly ProgramStep[] | nul
     key: keyStatOf(card, frame),
     zone: zoneWordOf(card),
     focus: typeof card.focusValue === "number" ? card.focusValue : null,
-    series: (card.series ?? `${card.cardType ?? "Paper-Fu"} · ${card.designType}`).toUpperCase(),
+    series: (card.series ?? seriesLine(card.cardType, card.designType)).toUpperCase(),
     summary: summarize(card.program ?? program, frame.family),
     trigger: card.triggerLabel || null,
     limit: limitOf(card.limitLabel),

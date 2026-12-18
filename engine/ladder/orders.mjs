@@ -14,6 +14,7 @@ import autoStylesData from "../../content/auto-styles.json" with { type: "json" 
 import { autoStyle, validateAutoStyles } from "../seat-control.mjs";
 import { runPolicy } from "../run/policy.mjs";
 import { runCard, takeOfferInto } from "./kit.mjs";
+import { chooseCorridor, corridorFor, corridorStepWords } from "./corridor.mjs";
 import { afterBuying, BOONS, buyOffer, canAfford, chooseIncident, chooseInfirmary, chooseLane, currentStop, FLOORS, forkFor, incidentFor, infirmaryFor, isFight, leaveShop, offersFor, outcomesOf, passStop, recordBout, rerollOffers, rerollsLeft, resolverOf, shopFor, spendsCash, takeOffer } from "./run.mjs";
 // The Auto styles (content/auto-styles.json, validated at load by app/mat/auto-styles.ts): a style by id, or the default
 // for an id no longer on file, and the habits it plays by on the Ladder (its own, with its `ladderHabits` laid over).
@@ -188,14 +189,16 @@ function safeAboveLine(run, scored) {
     const safe = AUTO_CONTINUE.incidentRule === "safe-above-line" ? scored.filter((entry) => entry.worstHp >= line) : [];
     return safe.length ? best(safe, (entry) => entry.expected) : best(scored, (entry) => entry.worstHp, (entry) => entry.expected);
 }
-/** The incident choice the orders make: safe above the line, or (gambling above the line) the best expected value. */
-function pickIncident(run, orders) {
-    const incident = incidentFor(run);
-    if (!incident)
-        return null;
-    const scored = scoreChoices(run, orders, incident.choices);
+/** The choice the orders make among an incident's (or a corridor's): safe above the line, or (gambling above the line) the best expected value. */
+function pickChoice(run, orders, choices) {
+    const scored = scoreChoices(run, orders, choices);
     const gamble = orders.choices.incident === "gamble" && !belowLine(run);
     return (gamble ? best(scored, (entry) => entry.expected) : safeAboveLine(run, scored))?.index ?? null;
+}
+/** The incident choice the orders make. */
+function pickIncident(run, orders) {
+    const incident = incidentFor(run);
+    return incident ? pickChoice(run, orders, incident.choices) : null;
 }
 /** A route's worth with no tag to go on: the fewest risky stops, then the most stops that are not fights. */
 const laneWorth = (lane) => (lane.tags.includes("risk") ? -1 : 0) + lane.stops.filter((stop) => !isFight(stop.kind)).length;
@@ -286,6 +289,12 @@ export function decide(run, orders, context) {
             const index = pickIncident(run, orders);
             return index === null ? { kind: "stop", reason: "ask" } : { kind: "incident", index };
         }
+        case "keep-one": {
+            // The corridor: keep the die (and roll or walk away at its event) the incident order would choose.
+            const corridor = corridorFor(run);
+            const index = corridor ? pickChoice(run, orders, corridor.choices) : null;
+            return index === null ? { kind: "stop", reason: "ask" } : { kind: "corridor", index };
+        }
         case "offers": {
             if (spendsCash(stop.kind)) {
                 const index = pickPurchase(run, orders);
@@ -319,6 +328,7 @@ export function applyStep(run, step, bout) {
         case "buy": return buyOffer(run, step.index);
         case "leave": return leaveShop(run);
         case "infirmary": return chooseInfirmary(run, step.index);
+        case "corridor": return chooseCorridor(run, step.index);
         case "stop": return run;
     }
 }
@@ -381,6 +391,7 @@ export function stepWords(before, step) {
             return incident && choice ? `${incident.title}: ${choice.label}.` : "Answered an incident.";
         }
         case "reroll": return "Rerolled the offers.";
+        case "corridor": return corridorStepWords(before, step.index);
         case "fight": return `Bout on ${floorName(before)}.`;
         case "stop": return STOP_WORDS[step.reason].title;
     }

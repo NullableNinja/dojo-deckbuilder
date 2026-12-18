@@ -5,7 +5,7 @@
 /** The media query under which a chapter is read one section at a time. */
 export const PAGED_MEDIA = "(max-width: 760px), (max-height: 500px) and (orientation: landscape)";
 
-export type SectionView<Section> = {
+type SectionView<Section> = {
   /** Index of the section being read (the first one when the id is unknown). */
   at: number;
   /** The one section on screen when paged; undefined when the whole chapter shows. */
@@ -31,7 +31,7 @@ export function sectionView<Section extends { id: string }>(sections: Section[],
 }
 
 /** About how many words of a section-less chapter's intro fit one phone view. */
-export const INTRO_PART_WORDS = 160;
+const INTRO_PART_WORDS = 160;
 
 /**
  * A chapter with no sections (the Welcome chapter) is read in parts on a phone. Its intro is cut only between

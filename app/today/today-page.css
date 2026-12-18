@@ -40,6 +40,10 @@
   .today-status b, .today-filed b { color: var(--pf-ink); }
   /* A lone link in a note is still a control: 44px tall (it measured 252×19, mobile audit). */
   .today-note a { display: inline-flex; align-items: center; min-height: 44px; color: var(--pf-action-text); font-weight: 700; }
+  /* Today's one fight button (DailyContract), pinned above the thumb bar on phones by .pf-pinned-cta; paper-backed. */
+  .today-fight { display: grid; justify-items: start; gap: 4px; padding-block: 6px; background: var(--pf-surface-raised); }
+  .today-fight .button { min-height: 48px; }
+  @media (max-width: 760px) { .today-fight .button { width: 100%; justify-content: center; } }
   .today-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
   .today-actions .button { min-height: 44px; }
   .today-actions small { color: var(--pf-muted); font-size: 13px; }

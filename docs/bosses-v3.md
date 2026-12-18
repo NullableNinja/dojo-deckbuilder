@@ -141,6 +141,8 @@ never touches the RNG. A boss turn has **one or two steps** (three only in a Fin
 - When the Flustered turn has passed, Composure refills to full. The boss always acts on the turn after a Flustered
   one, so it can never be locked out (answers in that turn still count toward the next Flustered).
 - Entering a new phase refills Composure too.
+- *As built (step 3):* while Flustered the Boss's DEF is also **2 lower**, until its lost turn has passed. Tuning showed
+  that losing one turn alone was worth less than the answers cost; the open window makes Flustered a real prize.
 - Composure is never damaged by plain HP loss. Only answers count.
 
 ### 4.3 Verbs
@@ -167,7 +169,9 @@ whichever comes first ("the deadline fires or 50% HP"). Rules for V3 phases:
 
 - A phase **changes the question**, not just the numbers. Each phase must add or swap at least one verb or answer.
 - `attackBonus` is limited to −1..+2 per phase (V2 allowed ±3 and used up to +6 through stacking).
-- Two strikes a turn only in a Final Boss's last phase, and the Regional Manager's "Restructuring" agenda item.
+- ~~Two strikes a turn only in a Final Boss's last phase.~~ *As built (step 3):* two posted strikes a turn on every tier.
+  One strike a turn never threatened a three-fighter team at any Power the fairness check allows (V2 found the same).
+  A wind-up lands beside at most one other strike.
 - The phase card on the mat shows the phase name and its new question in one line.
 
 ### 4.5 What's removed
@@ -326,7 +330,9 @@ hand-written raid bosses.
 | 11-C | The Seating Chart | The Stamp Custodian → Director Clipwell → Chairman Foldwell | Market Scramble. |
 | 00-0 | The Cabinet Walks (finale) | Captain Cone → Director Clipwell → The Archive | Fast Belts. |
 
-Every V3 boss appears at least once. 11-B's briefing loses the trolley (Madam Misdemeanor leaves) and gains the robot:
+Every V3 boss appears at least once. *As built (step 3):* a V3 Case is played with the player's own team (picked
+in Boss Blitz), not a handed team; the handed V1 teams cleared 0–13% against the tuned Bosses. Each Case scales its
+Bosses' HP (`hpScale` in `content/bosses/v3/cases.json`) as a three-stage gauntlet. 11-B's briefing loses the trolley (Madam Misdemeanor leaves) and gains the robot:
 one sentence changes, listed under "For ChatGPT (art/canon)" for a continuity check. Teams are unchanged.
 
 ---
@@ -412,6 +418,19 @@ Checks that fail the build (in `npm run test:slow`):
 4. **Flat curves:** ±3 HP moves the clear rate by at most 12 points (V2: 10 to 25).
 5. **Fairness** (section 4.6) on every encounter and every agenda item.
 6. **Co-op:** two seats, co-op HP, each tier within 10 points of solo.
+
+*As built (step 3), `tests/engine/boss-v3-balance.test.mjs` (32 fixed seeds, so ±8 points of sampling on each band):*
+
+- **The bands are for Certified Auto**, not the engine's default play. Auto is a far stronger player than the default
+  action (75–83% against 33–50% on the same Rival), so "Auto within 10 points of the proxy" could only be met by making
+  Auto worse. Auto is the stand-in for a competent player, and the owner wants Auto to feel rewarding. The default
+  play's numbers are reported, not tested.
+- **Counterplay** compares the same player with and without the memo: Auto with `answerMemo` off. Reading the memo must
+  be worth at least **10 points on average over the nine encounters**. Not per tier: Blocking a posted strike is what
+  any good player does anyway, so the memo's edge is concentrated where parts, Guards and wind-ups are.
+- **Flat curves:** ±3 HP moves no encounter by more than **15** points (paired seeds).
+- **Fairness** stays in `tests/engine/boss-v3-content.test.mjs` (every encounter, 52 weeks of agenda).
+- **Co-op** is measured and reported in the PR, not yet tested: co-op tables open in step 5.
 
 ---
 

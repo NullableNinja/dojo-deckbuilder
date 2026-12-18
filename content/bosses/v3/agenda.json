@@ -24,11 +24,18 @@
   "opener": {
     "id": "performance-review",
     "name": "Performance Review",
+    "attackBonus": 1,
     "turns": [
       [
         {
           "verb": "strike",
-          "card": "DDB-BAT-BBZ-022"
+          "card": "DDB-BAT-BBZ-022",
+          "power": 2
+        },
+        {
+          "verb": "strike",
+          "card": "DDB-BAT-BBZ-023",
+          "power": 2
         }
       ],
       [
@@ -38,7 +45,13 @@
         },
         {
           "verb": "strike",
-          "card": "DDB-BAT-BBZ-022"
+          "card": "DDB-BAT-BBZ-022",
+          "power": 2
+        },
+        {
+          "verb": "strike",
+          "card": "DDB-BAT-BBZ-023",
+          "power": 2
         }
       ]
     ]
@@ -47,6 +60,7 @@
     {
       "id": "budget-cuts",
       "name": "Budget Cuts",
+      "attackBonus": 1,
       "start": [
         {
           "verb": "deadline",
@@ -66,7 +80,13 @@
         [
           {
             "verb": "strike",
-            "card": "DDB-BAT-BBZ-023"
+            "card": "DDB-BAT-BBZ-023",
+            "power": 2
+          },
+          {
+            "verb": "strike",
+            "card": "DDB-BAT-BBZ-022",
+            "power": 2
           }
         ]
       ]
@@ -74,11 +94,18 @@
     {
       "id": "synergy-session",
       "name": "Synergy Session",
+      "attackBonus": 1,
       "turns": [
         [
           {
             "verb": "strike",
-            "card": "DDB-BAT-BBZ-022"
+            "card": "DDB-BAT-BBZ-022",
+            "power": 2
+          },
+          {
+            "verb": "strike",
+            "card": "DDB-BAT-BBZ-023",
+            "power": 2
           }
         ],
         [
@@ -86,7 +113,15 @@
             "verb": "strike",
             "card": "DDB-BAT-BBZ-024",
             "notice": 2,
-            "interrupt": 8
+            "interrupt": 8,
+            "power": 2
+          }
+        ],
+        [
+          {
+            "verb": "strike",
+            "card": "DDB-BAT-BBZ-022",
+            "power": 2
           }
         ]
       ]
@@ -94,6 +129,7 @@
     {
       "id": "open-plan-office",
       "name": "Open-Plan Office",
+      "attackBonus": 1,
       "start": [
         {
           "verb": "armorPart",
@@ -106,7 +142,13 @@
         [
           {
             "verb": "strike",
-            "card": "DDB-BAT-BBZ-023"
+            "card": "DDB-BAT-BBZ-023",
+            "power": 2
+          },
+          {
+            "verb": "strike",
+            "card": "DDB-BAT-BBZ-022",
+            "power": 2
           }
         ]
       ]
@@ -114,11 +156,18 @@
     {
       "id": "mandatory-fun",
       "name": "Mandatory Fun",
+      "attackBonus": 1,
       "turns": [
         [
           {
             "verb": "strike",
-            "card": "DDB-BAT-BBZ-023"
+            "card": "DDB-BAT-BBZ-023",
+            "power": 2
+          },
+          {
+            "verb": "strike",
+            "card": "DDB-BAT-BBZ-022",
+            "power": 2
           }
         ]
       ]
@@ -126,15 +175,18 @@
     {
       "id": "restructuring",
       "name": "Restructuring",
+      "attackBonus": 1,
       "turns": [
         [
           {
             "verb": "strike",
-            "card": "DDB-BAT-BBZ-022"
+            "card": "DDB-BAT-BBZ-022",
+            "power": 2
           },
           {
             "verb": "strike",
-            "card": "DDB-BAT-BBZ-023"
+            "card": "DDB-BAT-BBZ-023",
+            "power": 2
           }
         ]
       ]
@@ -142,6 +194,7 @@
     {
       "id": "hostile-takeover",
       "name": "Hostile Takeover",
+      "attackBonus": 1,
       "turns": [
         [
           {
@@ -150,7 +203,13 @@
           },
           {
             "verb": "strike",
-            "card": "DDB-BAT-BBZ-023"
+            "card": "DDB-BAT-BBZ-023",
+            "power": 2
+          },
+          {
+            "verb": "strike",
+            "card": "DDB-BAT-BBZ-022",
+            "power": 2
           }
         ],
         [
@@ -160,7 +219,13 @@
           },
           {
             "verb": "strike",
-            "card": "DDB-BAT-BBZ-022"
+            "card": "DDB-BAT-BBZ-022",
+            "power": 2
+          },
+          {
+            "verb": "strike",
+            "card": "DDB-BAT-BBZ-023",
+            "power": 2
           }
         ]
       ]

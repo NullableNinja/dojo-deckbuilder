@@ -547,7 +547,8 @@
   .settings-hero-copy h1 em { color: var(--pf-action); font-style: normal; }
   .settings-hero-copy p { max-width: 650px; margin: 22px 0 0; color: var(--pf-muted); font-size: 14px; line-height: 1.65; }
   .settings-saved { display: inline-flex; align-items: center; gap: 8px; margin-top: 21px; color: var(--pf-muted); font-family: var(--pf-mono); font-size: 12px; text-transform: uppercase; }
-  .settings-saved i { width: 8px; height: 8px; border-radius: 50%; background: var(--pf-action); box-shadow: 0 0 0 4px color-mix(in srgb, var(--pf-action) 18%, transparent); }
+  /* "Saved" is calm, settled state: a brass check, never the ember task dot (design study W1-26). */
+  .settings-saved i { width: 10px; height: 6px; margin-bottom: 3px; border-left: 2.5px solid var(--pf-brass-text); border-bottom: 2.5px solid var(--pf-brass-text); transform: rotate(-45deg); }
   .settings-hero-art { position: relative; min-height: 220px; display: grid; place-items: center; border: 1px solid var(--pf-line-strong); color: #fffaf0; background: var(--pf-blue-deep); box-shadow: 10px 12px 0 var(--pf-canvas-deep); transform: rotate(2deg); }
   .settings-hero-art::before, .settings-hero-art::after { content: ""; position: absolute; border: 1px solid rgba(247,240,223,.23); }
   .settings-hero-art::before { inset: 12px; transform: rotate(-4deg); }
@@ -1411,8 +1412,14 @@
   .bout-vs { align-self: center; margin-bottom: 70px; }
   .bout-vs b { display: block; color: var(--pf-action); font-family: var(--pf-impact); font-size: clamp(64px, 10vw, 150px); font-weight: 400; line-height: .8; text-shadow: 5px 5px 0 var(--pf-surface-raised), 11px 11px 0 var(--pf-stage-edge); transform: rotate(-8deg); animation: pf-vs-slam .5s cubic-bezier(.2, 1.5, .4, 1) .25s both; }
   .bout-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; margin-top: 8px; }
-  .bout-fight { min-height: 56px; display: inline-flex; align-items: center; gap: 12px; border: 3px solid var(--pf-stage-edge); border-radius: 8px 4px 8px 5px; padding: 0 28px; color: var(--pf-on-action); background: var(--pf-action); box-shadow: 5px 6px 0 var(--pf-stage-edge); font-family: var(--pf-display); font-size: 24px; text-transform: uppercase; cursor: pointer; transform: rotate(-1.5deg); transition: transform .15s ease, box-shadow .15s ease; }
-  .bout-fight:hover { transform: translate(-2px, -3px) rotate(-2.5deg); box-shadow: 8px 10px 0 var(--pf-stage-edge); }
+  .bout-fight { min-height: 56px; display: inline-flex; align-items: center; gap: 12px; border: 3px solid var(--pf-stage-edge); border-radius: 8px 4px 8px 5px; padding: 0 28px; color: var(--pf-on-action); background: var(--pf-action); box-shadow: 5px 6px 0 var(--pf-stage-edge); font-family: var(--pf-display); font-size: 24px; text-transform: uppercase; cursor: pointer; transform: rotate(-1.5deg); transition: transform .15s ease, translate .15s ease, box-shadow .15s ease; }
+  /* Lift and press use the translate property, so they compose with each page's own tilt (design study W1-19). */
+  .bout-fight:hover { translate: -2px -3px; box-shadow: 8px 10px 0 var(--pf-stage-edge); }
+  .bout-fight:active { translate: 3px 4px; box-shadow: 1px 1px 0 var(--pf-stage-edge); transition-duration: 60ms; }
+  /* On touch a hover lift sticks after the tap: there the button only presses. */
+  @media (hover: none), (pointer: coarse) { .bout-fight:hover:not(:active) { translate: none; box-shadow: 5px 6px 0 var(--pf-stage-edge); } }
+  /* Reduced motion: the press still shows, by its shadow, without moving. */
+  @media (prefers-reduced-motion: reduce) { .bout-fight:hover, .bout-fight:active { translate: none; } }
   .bout-note { flex-basis: 100%; margin: 4px 0 0; color: #17263a; font-family: var(--pf-mono); font-size: 11px; letter-spacing: .06em; text-align: center; text-transform: uppercase; }
   /* Home: Orientation Day invitation for agents who have not done it. */
   .orientation-band { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 18px 24px; margin-block: 28px 8px; padding: 20px 24px; border: 2px solid var(--pf-line-strong); border-left: 8px solid var(--pf-brass); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-paper); }

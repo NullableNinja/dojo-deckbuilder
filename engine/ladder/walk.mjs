@@ -20,7 +20,7 @@ const STOP_KINDS = config.stopKinds;
 export const isFight = (kind) => kind === "bout" || kind === "elite" || kind === "boss" || kind === "rival";
 /** Stops that deal three offers (and can be rerolled). */
 export const dealsOffers = (kind) => kind === "boon" || kind === "supply" || kind === "vending";
-/** The resolver a stop kind uses (content/field-test.json stopKinds): fight, offers, route, choice or incident. */
+/** The resolver a stop kind uses (content/field-test.json stopKinds): fight, offers, route, choice, incident or keep-one (the corridor). */
 export const resolverOf = (kind) => STOP_KINDS[kind ?? ""]?.resolver ?? (isFight(kind) ? "fight" : dealsOffers(kind) ? "offers" : "pass");
 /** Whether a stop spends Petty Cash (the merchant). */
 export const spendsCash = (kind) => STOP_KINDS[kind ?? ""]?.currency === "cash";
@@ -70,7 +70,7 @@ export const advance = (moved, notice) => {
     const stops = stopsFor(moved);
     const next = nextStopIndex(stops, moved.stop, moved.lanes ?? {});
     const run = notice ? { ...moved, notice: { at: next, ...notice } } : moved;
-    const { beat: _beat, stall: _stall, ...rest } = run;
+    const { beat: _beat, stall: _stall, corridor: _corridor, ...rest } = run;
     if (next >= stops.length)
         return { ...rest, stop: next, status: "won" };
     const newFloor = config.newFloorFullHeal && stops[next].floor !== stops[run.stop]?.floor;

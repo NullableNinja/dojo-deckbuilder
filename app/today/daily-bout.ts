@@ -103,6 +103,21 @@ export function streaks(record: DailyRecord, today: number) {
   return { played, wins, total: all.length, totalWins: all.filter((result) => result.won).length };
 }
 
+type Streak = ReturnType<typeof streaks>;
+
+/**
+ * The streak at stake, in words (design study W1-18): never "0-day". `stake` sits under the fight button while today is
+ * open ("Day 1 of a streak" for a new player); `chip` names a running streak beside the countdown.
+ */
+export function streakWords(streak: Streak, filedToday: boolean) {
+  const stake = filedToday ? null : streak.played ? `Day ${streak.played + 1} of your streak · the official result counts` : "Day 1 of a streak · the official result counts";
+  const chip = streak.played ? `Day ${streak.played} streak, keep it alive` : null;
+  return { stake, chip };
+}
+
+/** The streak's heading: its length, or an invitation when there is none yet. */
+export const streakHeading = (streak: Streak) => (streak.played ? `${streak.played}-day streak` : "Start your streak today");
+
 const MARK_EMOJI: Record<DailyMark, string> = { hit: "🟥", hurt: "🟦", even: "⬜", ko: "⭐", down: "📎" };
 
 /** The shareable receipt: no names of real people, just the bout and the strip. */

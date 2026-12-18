@@ -34,6 +34,7 @@ export function v3ContentProblems() {
     else if (encounter.profile !== entry.profile || encounter.stage !== entry.stage) problems.push(`roster ${entry.profile}: encounter ${entry.encounter} is for ${encounter.profile} on ${encounter.stage}`);
   }
   for (const entry of V3_CASES) {
+    if (entry.hpScale !== undefined && !(typeof entry.hpScale === "number" && entry.hpScale >= 0.5 && entry.hpScale <= 1.5)) problems.push(`case ${entry.id}: hpScale must be 0.5 to 1.5`);
     const stages = entry.encounters.map((id) => ENCOUNTERS.get(id)?.stage ?? `missing ${id}`);
     if (stages.join() !== LADDER_STAGES.join()) problems.push(`case ${entry.id}: encounters must be Rival, Mini-Boss, Final Boss (got ${stages.join(", ")})`);
   }
@@ -47,10 +48,14 @@ export function drawLadderV3(rng) {
   return LADDER_STAGES.map((stage) => encounterByIdV3(rng.pick(V3_ROSTER.filter((entry) => entry.stage === stage && entry.rotation)).encounter));
 }
 
-/** A Case's three encounters, or null for an unknown case. */
+/** A Case's three encounters, or null for an unknown case. A Case may scale its Bosses' HP (`hpScale`, 0.5-1.5): a
+ * gauntlet played with the team the Case hands out, with no fresh team between stages. */
 export function caseEncountersV3(caseId) {
   const entry = V3_CASES.find((candidate) => candidate.id === caseId);
-  return entry ? entry.encounters.map(encounterByIdV3) : null;
+  if (!entry) return null;
+  const scale = entry.hpScale ?? 1;
+  const scaled = (hp) => (hp === undefined ? undefined : Math.round(hp * scale));
+  return entry.encounters.map(encounterByIdV3).map((encounter) => (scale === 1 ? encounter : { ...encounter, hp: scaled(encounter.hp), ...(encounter.coopHp === undefined ? {} : { coopHp: scaled(encounter.coopHp) }) }));
 }
 
 /** The Boss's revision 3 summary (the mat and the dossier show it), or null. */

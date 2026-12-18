@@ -13,8 +13,13 @@ const CARD_KINDS = /* @__PURE__ */ Object.freeze({ card: "market", equipment: "r
 const EDGE_KINDS = /* @__PURE__ */ Object.freeze({ "bout.next": "next", "bout.boss": "boss" });
 /** The seat fields a twist, a Case, a Notice or an edge may change: valid on both printings (engine/positions.mjs). */
 const SEAT_FIELDS = /* @__PURE__ */ Object.freeze(["hp", "focus", "equipment"]);
+/**
+ * `removeCurse`: lifts what is held against you on the waiting edges (the next bout's and the next floor boss's): an
+ * opponent's gains and your own losses go, what helps you stays. It takes no fields.
+ */
+const REMOVE_CURSE = "removeCurse";
 /** Every effect kind the run engine knows. */
-export const EFFECT_KINDS = /* @__PURE__ */ Object.freeze([...NUMERIC_KINDS, ...Object.keys(CARD_KINDS), "flag.set", "flag.clear", ...Object.keys(EDGE_KINDS), "gamble"]);
+export const EFFECT_KINDS = /* @__PURE__ */ Object.freeze([...NUMERIC_KINDS, ...Object.keys(CARD_KINDS), "flag.set", "flag.clear", ...Object.keys(EDGE_KINDS), REMOVE_CURSE, "gamble"]);
 
 /** The kit never drops below these: an incident can hurt but never knocks you out (engine/ladder/kit.mjs applyEffects). */
 const KIT_FLOORS = /* @__PURE__ */ Object.freeze({ hp: 1, maxHp: 10 });
@@ -41,6 +46,7 @@ function effectErrors(effect, path) {
   if (CARD_KINDS[kind]) return effect.from === CARD_KINDS[kind] ? [] : [`${path}: ${kind} deals from "${CARD_KINDS[kind]}"`];
   if (kind === "flag.set" || kind === "flag.clear") return typeof effect.flag === "string" && effect.flag ? [] : [`${path}: ${kind} needs a flag`];
   if (EDGE_KINDS[kind]) return twistErrors(effect, path);
+  if (kind === REMOVE_CURSE) return [];
   const chance = effect.chance;
   return [
     ...(Number.isFinite(chance) && chance >= 0 && chance <= 1 ? [] : [`${path}: gamble needs a chance between 0 and 1`]),
@@ -95,6 +101,7 @@ function describeOne(effect, names) {
     const words = describeTwist(effect);
     return words ? `${effect.kind === "bout.boss" ? "Next floor boss" : "Next bout"}: ${words}` : "";
   }
+  if (effect.kind === REMOVE_CURSE) return "Lift what the next bout holds against you";
   if (effect.kind === "gamble") return `${Math.round(effect.chance * 100)}% chance: ${describeEffects(effect.win, names)}. Otherwise: ${describeEffects(effect.lose, names)}`;
   throw new Error(`Unknown effect kind "${effect.kind}"`);
 }
@@ -210,6 +217,19 @@ export function settleGamble(effects, lucky, names) {
   return { effects: sumEffects([...rest, ...results]), outcome: `${lucky ? "It worked" : "It did not work"}: ${describeEffects(results, names)}.` };
 }
 
+/** A seat with only the fields where `keep(value)` holds. */
+const seatWhere = (seat, keep) => compactSeat(Object.fromEntries(Object.entries(seat ?? {}).filter(([, value]) => keep(value))));
+/** The waiting edges with every part against you lifted: your losses and the opponent's gains. */
+function liftCurses(edges) {
+  const lifted = {};
+  for (const [slot, twist] of Object.entries(edges ?? {})) {
+    const you = seatWhere(twist?.you, (value) => value > 0);
+    const them = seatWhere(twist?.them, (value) => value < 0);
+    if (you || them) lifted[slot] = { ...(you ? { you } : {}), ...(them ? { them } : {}) };
+  }
+  return lifted;
+}
+
 /**
  * The kit after a plain, dealt effect list (gambles already settled). Reads and writes only the kit's own fields:
  * hp, maxHp, focus, spares, rerolls, cash, added, equipment, removed, flags and edges ({ next, boss }).
@@ -232,6 +252,7 @@ export function applyRunEffects(kit, effects) {
     else if (kind === "shred") next = effect.cardId ? { ...next, removed: [...(next.removed ?? []), effect.cardId] } : next;
     else if (kind === "flag.set") next = { ...next, flags: [...new Set([...(next.flags ?? []), effect.flag])] };
     else if (kind === "flag.clear") next = { ...next, flags: (next.flags ?? []).filter((flag) => flag !== effect.flag) };
+    else if (kind === REMOVE_CURSE) next = { ...next, edges: liftCurses(next.edges) };
     else if (EDGE_KINDS[kind]) {
       const slot = EDGE_KINDS[kind];
       next = { ...next, edges: { ...(next.edges ?? {}), [slot]: mergeTwists(next.edges?.[slot], effect) } };
