@@ -24,9 +24,13 @@
 //   --keep-notes      leave passing notes (toasts) on screen
 //   --dist DIR        the built site to serve (default: dist)
 //   --base URL        an already running site instead (e.g. http://localhost:5173/dojo-deckbuilder/)
+//   --launch FILE     a launch request (JSON, app/play/launch-queue.ts) queued before the page loads, so #play opens
+//                     straight into that match (a Boss fight, a set position); use with --routes play
+//   --click SEL       click this selector once the page settles (repeatable, in order), e.g. a fight intro's button
+//   --wait-for SEL    then wait for this selector before the shot (e.g. .boss-v3)
 //
 // Exits 1 when a route fails to load, a theme does not apply or a page throws; sideways scroll is listed as a warning.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { loadPlaywright, serveDist, veteranSave } from "../measure/perf-audit.mjs";
 
@@ -50,7 +54,7 @@ const pick = (asked, known, what) => {
 };
 
 export function parseArgs(argv) {
-  const opts = { routes: [], out: "shots", saves: ["veteran"], sizes: SIZES, themes: THEMES, scale: 2, fullPage: false, reducedMotion: false, keepNotes: false, dist: "dist", base: null };
+  const opts = { routes: [], out: "shots", saves: ["veteran"], sizes: SIZES, themes: THEMES, scale: 2, fullPage: false, reducedMotion: false, keepNotes: false, dist: "dist", base: null, launch: null, clicks: [], waitFor: null };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     const value = () => { const next = argv[++index]; if (next === undefined) throw new Error(`${arg} needs a value`); return next; };
@@ -65,6 +69,9 @@ export function parseArgs(argv) {
     else if (arg === "--keep-notes") opts.keepNotes = true;
     else if (arg === "--dist") opts.dist = value();
     else if (arg === "--base") opts.base = value();
+    else if (arg === "--launch") opts.launch = JSON.parse(readFileSync(value(), "utf8"));
+    else if (arg === "--click") opts.clicks.push(value());
+    else if (arg === "--wait-for") opts.waitFor = value();
     else throw new Error(`Unknown option ${arg}`);
   }
   if (!opts.routes.length) throw new Error("Name at least one route: --routes home,cards,#ladder");
@@ -116,6 +123,8 @@ async function shoot(browser, origin, { route, size, theme, save, saved, opts })
   const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: opts.scale, isMobile: size.phone, hasTouch: size.phone, colorScheme: theme, reducedMotion: opts.reducedMotion ? "reduce" : "no-preference", serviceWorkers: "block" });
   const records = [REPRINT_NOTE_READ, ...(saved ? [saved] : [])];
   await context.addInitScript((entries) => { try { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); } catch (error) { console.warn("shots: storage blocked, the shot shows a new player", error); } }, records);
+  // The launch request is queued once per page (the queue clears it when #play takes it).
+  if (opts.launch) await context.addInitScript((request) => { try { if (!sessionStorage.getItem("shots:launched")) { sessionStorage.setItem("paper-fu:paper-fu-launch-v1", request); sessionStorage.setItem("shots:launched", "1"); } } catch (error) { console.warn("shots: storage blocked, no launch", error); } }, JSON.stringify(opts.launch));
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(`page error: ${error.message}`));
@@ -124,6 +133,9 @@ async function shoot(browser, origin, { route, size, theme, save, saved, opts })
   try {
     await page.goto(`${origin}${route.hash}`);
     await settle(page);
+    for (const selector of opts.clicks) await page.locator(selector).first().click({ timeout: 30_000 }).catch(() => { throw new Error(`could not click ${selector}`); });
+    if (opts.waitFor) await page.waitForSelector(opts.waitFor, { state: "visible", timeout: 30_000 }).catch(() => { throw new Error(`${opts.waitFor} did not appear in 30 s`); });
+    if (opts.clicks.length || opts.waitFor) await page.waitForTimeout(900);
     if (!opts.keepNotes) shot.closedNotes = await closePassingNotes(page);
     const applied = await page.evaluate(() => document.documentElement.dataset.theme);
     if (applied !== theme) shot.problems.push(`theme is ${applied}, expected ${theme}`);

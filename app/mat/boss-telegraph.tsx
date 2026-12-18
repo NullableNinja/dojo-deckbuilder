@@ -6,7 +6,9 @@
 // Boss rules revision 2 (docs/boss-encounter-v2.md) shows the Boss header instead: HP bar, phase pips, part HP and the
 // deadline clock, the Intent memo for the next Boss turn (rule first, joke after), and, while an armor part holds, a
 // radio group that aims the player's Attacks at the core or the part (keyboard: arrow keys; touch: 44px buttons).
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState } from "react";
+import { AimPicker } from "./boss-aim-picker";
+import { BossV3Strip, showsBossV3 } from "./boss-v3-strip";
 import { aimableParts, bossAimOf, bossTelegraph, bossV2Header, setBossAim, type BossV2Header, type MemoLine, type MemoVerb, type PartView } from "./boss-telegraph-state";
 import strikeIcon from "../assets/bosses/icon-strike.webp";
 import guardIcon from "../assets/bosses/icon-guard.webp";
@@ -70,6 +72,12 @@ function useBossAim(game: unknown): AimProps {
 }
 
 export function BossTelegraphStrip({ game, tick, still, compact = false }: { game: unknown; tick: number; still: boolean; compact?: boolean }) {
+  if (showsBossV3(game)) return <BossV3Strip game={game} tick={tick} still={still} compact={compact} />;
+  return <OlderBossStrip game={game} tick={tick} still={still} compact={compact} />;
+}
+
+/** Boss rules revisions 1 and 2: the intent strip, or the V2 header. */
+function OlderBossStrip({ game, tick, still, compact }: { game: unknown; tick: number; still: boolean; compact: boolean }) {
   const { aim, onAim } = useBossAim(game);
   const header = bossV2Header(game);
   const telegraph = header ? null : bossTelegraph(game);
@@ -132,26 +140,4 @@ function BossHeader({ header, still, compact, aim, onAim, card }: { header: Boss
     <AimPicker parts={aimableParts(header)} aim={aim} onAim={onAim} />
     {card && <PhaseCardView card={card} />}
   </section>;
-}
-
-/** Aim your Attacks: the core or an intact part. A radio group (arrow keys move and choose; Home/End). */
-function AimPicker({ parts, aim, onAim }: { parts: PartView[]; aim: string | null; onAim: (part: string | null) => void }) {
-  const group = useRef<HTMLDivElement>(null);
-  const options = [{ id: null, label: "Core" }, ...parts.map((part) => ({ id: part.id, label: `${part.name} · ${part.hp} HP` }))];
-  const current = options.some((option) => option.id === aim) ? aim : null;
-  useEffect(() => { if (aim !== current) onAim(current); }, [aim, current, onAim]);
-  if (options.length < 2) return null;
-  const move = (event: KeyboardEvent<HTMLDivElement>) => {
-    const index = options.findIndex((option) => option.id === current);
-    const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
-    if (!step && event.key !== "Home" && event.key !== "End") return;
-    event.preventDefault();
-    const next = event.key === "Home" ? 0 : event.key === "End" ? options.length - 1 : (index + step + options.length) % options.length;
-    onAim(options[next].id);
-    group.current?.querySelectorAll<HTMLButtonElement>("button")[next]?.focus();
-  };
-  return <div className="boss-v2-aim" role="radiogroup" aria-label="Aim your Attacks at" ref={group} onKeyDown={move}>
-    <span aria-hidden="true">Aim</span>
-    {options.map((option) => <button type="button" role="radio" key={option.id ?? "core"} aria-checked={option.id === current} tabIndex={option.id === current ? 0 : -1} onClick={() => onAim(option.id)}>{option.label}</button>)}
-  </div>;
 }
