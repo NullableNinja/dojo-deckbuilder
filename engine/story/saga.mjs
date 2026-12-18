@@ -470,7 +470,7 @@ export function reassignRun(saga) {
  */
 export function nextOnDocket(pkg, saga) {
   const run = saga?.run;
-  if (run?.arcId && run?.chapterId && pkg.chapters.has(run.chapterId) && (run.night || arcLive(pkg, run.arcId))) return { kind: run.night ? "night" : "run", arcId: run.arcId, chapterId: run.chapterId, snapshot: run.snapshot ?? null };
+  if (run?.arcId && run?.chapterId && pkg.chapters.has(run.chapterId) && arcLive(pkg, run.arcId)) return { kind: run.night ? "night" : "run", arcId: run.arcId, chapterId: run.chapterId, snapshot: run.snapshot ?? null };
   for (const arc of sagaSpine(pkg, saga)) {
     if (!arc.open || arc.complete) continue;
     const next = arc.chapters.find((chapter) => chapter.open && !chapter.won);

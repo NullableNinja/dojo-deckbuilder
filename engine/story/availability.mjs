@@ -29,3 +29,28 @@ export function nextComingSoonAct(pkg) {
 export function assertLive(pkg, arcId, chapterId) {
   if (!arcLive(pkg, arcId) || pkg.arcOfChapter.get(chapterId) !== arcId) throw new Error(`Story: ${arcId}/${chapterId} is not live (coming soon).`);
 }
+
+/** Whether a saved run is in an arc players may not play now. */
+const lockedRun = (pkg, run) => Boolean(run?.arcId) && !arcLive(pkg, run.arcId);
+
+/**
+ * Closes every saved run in a case now coming soon (the run on the board, the arc run parked behind a night, parked
+ * nights), each with a "case-reassigned" receipt marked `comingSoon`, so the Story home can say so once. Grants already
+ * made stay. The Saga unchanged when nothing is in a locked case.
+ */
+export function closeComingSoonRuns(pkg, saga) {
+  const nights = Object.entries(saga.parkedNights ?? {});
+  const closed = [saga.run, saga.parkedRun, ...nights.map(([, run]) => run)].filter((run) => lockedRun(pkg, run));
+  if (!closed.length) return saga;
+  const receipts = closed.map((run) => ({ kind: "case-reassigned", arcId: run.arcId, chapterId: run.chapterId, seed: run.seed, comingSoon: true, noticed: false }));
+  return {
+    ...saga, run: lockedRun(pkg, saga.run) ? null : saga.run, parkedRun: lockedRun(pkg, saga.parkedRun) ? null : saga.parkedRun,
+    parkedNights: Object.fromEntries(nights.filter(([, run]) => !lockedRun(pkg, run))), receipts: [...(saga.receipts ?? []), ...receipts],
+  };
+}
+
+/** The closed run the Story home has not told the player about yet (its arc), or null. */
+export const comingSoonNotice = (saga) => (saga.receipts ?? []).find((receipt) => receipt.comingSoon && !receipt.noticed) ?? null;
+
+/** Marks every coming-soon closure as told, so the notice shows once. */
+export const noticeShown = (saga) => ({ ...saga, receipts: (saga.receipts ?? []).map((receipt) => (receipt.comingSoon ? { ...receipt, noticed: true } : receipt)) });

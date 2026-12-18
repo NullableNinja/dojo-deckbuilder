@@ -3,7 +3,7 @@
 // with the Story loan badge, the Keepsake and kept card the next chapter starts with, and its chapters: won, now, open,
 // locked (the chapter before is not won yet) or planned, each with its boss and the Gold Stars a first clear pays.
 // What is open is the engine's (engine/story/saga.mjs sagaSpine); won and current come from the save.
-import { Suspense, useEffect, useId, useRef, useState } from "react";
+import { Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { useFirstVisit } from "../ui/first-visit";
 import { sagaChapterArt, sagaNames, sagaPortrait, sagaSprite } from "./story-assets";
@@ -50,7 +50,7 @@ type ChapterState = "won" | "now" | "open" | "locked" | "planned";
 const PLAYABLE: readonly ChapterState[] = ["won", "now", "open"];
 const STATE_WORDS: Record<ChapterState, string> = { won: "Won", now: "Now", open: "Open", locked: "Locked", planned: "Planned" };
 
-export function SagaArcPicker({ env, progress, shelf, onPlay, initialArc, fresh = false }: { env: RunEnv; progress: SagaProgress; shelf: SagaShelf; onPlay: (arcId: string, chapterId: string) => void; initialArc?: string; fresh?: boolean }) {
+export function SagaArcPicker({ env, progress, shelf, onPlay, initialArc, fresh = false, notice = null }: { env: RunEnv; progress: SagaProgress; shelf: SagaShelf; onPlay: (arcId: string, chapterId: string) => void; initialArc?: string; fresh?: boolean; notice?: ReactNode }) {
   const spine = shelf.spine;
   const lit = spine.find((entry) => entry.open && !entry.complete)?.id ?? spine.find((entry) => entry.open)?.id;
   const [arcId, setArcId] = useState(initialArc ?? lit ?? spine[0]?.id);
@@ -92,6 +92,7 @@ export function SagaArcPicker({ env, progress, shelf, onPlay, initialArc, fresh 
       </div>
       <ArcStrip env={env} spine={spine} arcId={arc.id} onPick={pickArc} />
     </header>
+    {notice}
     <ArcBanner env={env} spine={spine} arc={arc} locked={locked} comingSoon={comingSoon} kept={kept} titleId={`${listId}-title`} focus={comingSoon && arc.id === initialArc} />
     {!comingSoon && <ChapterList env={env} chapters={chapters} stateOf={stateOf} chosenId={chosen?.id} arcLocked={locked} shelf={shelf} onPick={setPicked} />}
     {intro && <Suspense fallback={null}><StoryHeroCard onPlay={() => { dismissIntro(); onPlay(arc.id, intro.id); }} onDismiss={dismissIntro} /></Suspense>}
@@ -101,7 +102,8 @@ export function SagaArcPicker({ env, progress, shelf, onPlay, initialArc, fresh 
       : `${unwritten ? `${unwritten} of these chapters ${unwritten === 1 ? "is" : "are"} still being written. ` : ""}Finishing the arc pays ${stars} Gold Stars for ${lead?.name}, once.`}</p>}
     {!intro && <div className="saga-sheet-actions is-docked">
       {savedArc && savedChapter && <button type="button" className={locked ? "saga-primary" : "saga-ghost saga-return"} onClick={() => onPlay(savedArc.id, savedChapter.id)}>Resume {savedChapter.title} · {env.pkg.arcs.get(savedArc.id)?.title}</button>}
-      {(!locked || !savedChapter) && <button type="button" className="saga-primary saga-chapter-go" disabled={!chosen || locked} onClick={() => chosen && onPlay(arc.id, chosen.id)}>{locked ? (comingSoon ? "Coming soon" : "Locked") : chosen ? `${chosen.current ? "Continue" : chosen.won ? "Replay" : "Play"} ${chapterLabel(arc.chapters, chosen.id, chosen.title)}` : "No chapter is playable yet"}</button>}
+      {comingSoon ? <button type="button" className="saga-ghost saga-chapter-go is-soon" disabled>Coming soon</button>
+        : (!locked || !savedChapter) && <button type="button" className="saga-primary saga-chapter-go" disabled={!chosen || locked} onClick={() => chosen && onPlay(arc.id, chosen.id)}>{locked ? "Locked" : chosen ? `${chosen.current ? "Continue" : chosen.won ? "Replay" : "Play"} ${chapterLabel(arc.chapters, chosen.id, chosen.title)}` : "No chapter is playable yet"}</button>}
       {chosen && !locked && progress.current && !chosen.current && <p className="saga-note is-on-ink">This starts a new run and closes the one in progress.</p>}
     </div>}
   </section>;

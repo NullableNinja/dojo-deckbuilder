@@ -3,13 +3,14 @@
 // never expires and a count of nights that never resets. No streak, nothing lost for a night missed. A night is played
 // in the run slot while the arc's run waits parked beside it, so it never overwrites the act run. Pure.
 import { stream } from "./streams.mjs";
+import { arcLive } from "./availability.mjs";
 
 /** Days are local calendar dates, "YYYY-MM-DD". */
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-/** The package's playable chapters in the Saga's order (the Night Shift's rota). */
+/** The package's playable chapters of live arcs, in the Saga's order (the Night Shift's rota; never a coming-soon case). */
 export function nightRota(pkg) {
-  const arcs = (pkg.meta.saga?.arcs ?? [...pkg.arcs.keys()]).map((id) => pkg.arcs.get(id)).filter(Boolean);
+  const arcs = (pkg.meta.saga?.arcs ?? [...pkg.arcs.keys()]).filter((id) => arcLive(pkg, id)).map((id) => pkg.arcs.get(id)).filter(Boolean);
   return arcs.flatMap((arc) => arc.chapters.filter((id) => pkg.chapters.get(id)?.playable).map((chapterId) => ({ arcId: arc.id, chapterId })));
 }
 

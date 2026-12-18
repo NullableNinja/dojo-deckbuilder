@@ -15,6 +15,7 @@ import { loadSagaChapters, sagaChapterReady, sagaEnv } from "./story-package";
 import type { SagaShelf, SpineArc } from "./story-arc";
 import type { ArcCompleteView } from "./story-arc-complete";
 import { actPageClosedBy } from "./story-act-page.ts";
+import { ClosedRunNotice } from "./story-closed-notice";
 import { fileCampaignWin } from "../career/campaign-rewards";
 import { WorldBulletins, type Bulletin } from "./story-world";
 import { sagaNames } from "./story-assets";
@@ -327,7 +328,7 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
 
   return <main className="saga-page">
     <Suspense fallback={<p className="saga-watch-loading" role="status">Opening the chapter picker…</p>}>
-      <SagaArcPicker env={env} progress={sagaProgress(saga)} shelf={shelfOf(env, saga)} initialArc={(saga.run?.night ? saga.parkedRun : saga.run)?.arcId} onPlay={play} fresh={!saga.run && !sagaProgress(saga).won.length} />
+      <SagaArcPicker env={env} progress={sagaProgress(saga)} shelf={shelfOf(env, saga)} initialArc={(saga.run?.night ? saga.parkedRun : saga.run)?.arcId} onPlay={play} fresh={!saga.run && !sagaProgress(saga).won.length} notice={<ClosedRunNotice env={env} saga={saga} />} />
     </Suspense>
     <PickerFooter />
   </main>;

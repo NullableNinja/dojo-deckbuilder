@@ -9,7 +9,7 @@ import {
 } from "../../engine/story/saga.mjs";
 import { createChapterRun, replay, runReceipt } from "../../engine/story/chapter-run.mjs";
 import { livingDojoNodesOf } from "../../engine/story/package.mjs";
-import { arcLive, assertLive } from "../../engine/story/availability.mjs";
+import { assertLive, closeComingSoonRuns } from "../../engine/story/availability.mjs";
 import type { RunAction, RunEnv, RunState } from "./story-view.ts";
 import { saveStorage } from "../platform/save-store.ts";
 import { activeEventSets } from "../../engine/story/event-sets.mjs";
@@ -135,6 +135,7 @@ export function startNight(env: RunEnv, saga: Saga, day: string): Saga {
   if (previous) return { ...saga, run: previous, parkedRun: parked, parkedNights };
   const night = nightShiftFor(env.pkg, day);
   if (!night) return saga;
+  assertLive(env.pkg, night.arcId, night.chapterId);
   const carry = { outcomeScenes: true, ...eventCarry(env, night.chapterId, day) };
   const state = createChapterRun(env, { arcId: night.arcId, chapterId: night.chapterId, seed: night.seed, carry });
   return { ...saga, parkedRun: parked, parkedNights, run: { arcId: night.arcId, chapterId: night.chapterId, seed: night.seed, actions: [], carry, snapshot: snapshotOf(state), bout: null, night: day } };
@@ -271,13 +272,13 @@ export const pickKeepsake = (saga: Saga, arcId: string, pick: { keepsake: string
 
 /**
  * Brings a stored Saga in line with the package it is played with (SM2-244, SM2-252): renamed chapters move to their
- * new ids, each saved arc is read against its current chapters (alignArcs), and a run the package no longer replays, or
- * one in a case now coming soon, closes with a "Case reassigned" receipt (grants already made stay).
+ * new ids, each saved arc is read against its current chapters (alignArcs), every run saved in a case now coming soon
+ * closes (availability.mjs closeComingSoonRuns), and a run the package no longer replays closes with a "Case
+ * reassigned" receipt (grants already made stay).
  */
 export function reconcileSaga(env: RunEnv, saga: Saga): Saga {
-  const renamed = alignArcs(env.pkg, applyRenames(env.pkg, saga)) as Saga;
-  const live = (run: SagaRun) => Boolean(run.night) || arcLive(env.pkg, run.arcId);
-  if (!renamed.run || (runState(env, renamed.run) && live(renamed.run))) return renamed;
+  const renamed = closeComingSoonRuns(env.pkg, alignArcs(env.pkg, applyRenames(env.pkg, saga))) as Saga;
+  if (!renamed.run || runState(env, renamed.run)) return renamed;
   return reassignRun(renamed) as Saga;
 }
 

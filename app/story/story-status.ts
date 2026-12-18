@@ -4,6 +4,7 @@ import { saveStorage } from "../platform/save-store.ts";
 import { softFailure } from "../platform/soft-failure.ts";
 import { asObject } from "../platform/save-record.ts";
 import { savedStoryRun } from "./story-run-save.ts";
+import { runArcLive } from "./story-live.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
 const SAGA_RECORD = saveKey("paper-fu-story-saga-v1");
@@ -16,11 +17,12 @@ export type SagaStatus = {
 const NONE: SagaStatus = { active: null };
 const count = (value: unknown) => (Number.isFinite(Number(value)) ? Number(value) : 0);
 
-/** Status from the Saga save's stored text. */
-export function sagaStatusFrom(raw: string | null): SagaStatus {
+/** Status from the Saga save's stored text; `live` says whether a run's arc is playable (story-live.ts by default). */
+export function sagaStatusFrom(raw: string | null, live: (arcId: unknown) => boolean = runArcLive): SagaStatus {
   try {
     const run = JSON.parse(raw ?? "null")?.run;
-    if (!run || typeof run.chapterId !== "string") return NONE;
+    // A run in a case now coming soon is closed when Story Mode opens: nothing offers to continue it.
+    if (!run || typeof run.chapterId !== "string" || !live(run.arcId)) return NONE;
     // A run saved before snapshots existed still reads as on the board: lap 1, level 1, no lead on file.
     const snap = run.snapshot ?? {};
     return { active: {
@@ -43,8 +45,10 @@ function savedStoryState() {
   let saved: Record<string, unknown> | null = null;
   try { saved = asObject(JSON.parse(saveStorage.getItem(SAGA_RECORD) ?? "null")); }
   catch (error) { softFailure("saga-status", error); }
-  const active = savedStoryRun(saved?.run);
-  const parked = savedStoryRun(saved?.parkedRun);
+  // Runs in a case now coming soon are left out: Story Mode closes them when it opens.
+  const live = (run: ReturnType<typeof savedStoryRun>) => (run && runArcLive((run as { arcId?: unknown }).arcId) ? run : null);
+  const active = live(savedStoryRun(saved?.run));
+  const parked = live(savedStoryRun(saved?.parkedRun));
   const activeNight = shiftDate(active?.night);
   const archive = asObject(saved?.nights)?.archive;
   const filed = new Set(Array.isArray(archive) ? archive.map((entry) => shiftDate(asObject(entry)?.day)) : []);
@@ -54,7 +58,7 @@ function savedStoryState() {
   }
   // As readSaga (story-store.ts) does, a parked night filed under another day's key is dropped; a filed night is done.
   for (const [day, run] of Object.entries(asObject(saved?.parkedNights) ?? {})) {
-    const date = shiftDate(savedStoryRun(run)?.night);
+    const date = shiftDate(live(savedStoryRun(run))?.night);
     if (date && date === day && !filed.has(date)) resumable.add(date);
   }
   return { active, parked, activeNight, filed, resumable };

@@ -5,14 +5,10 @@
 // boards stay on file here: they live in the Living Dojo save.
 import { campaignDone, type Dossier, type LivingSave, type Unlock } from "./living-dojo";
 import { navigate } from "../shell/routing";
-import { arcIsLive } from "../../engine/story/availability.mjs";
+import { LIVE_ARCS } from "../story/story-live";
 
-type ArcFile = { protagonistId?: string; act?: string; status?: string };
-const ARCS = import.meta.glob<ArcFile>("../../content/story/packages/*/arcs/*.json", { eager: true, import: "default" });
-const SAGAS = import.meta.glob<{ actStatus?: Record<string, string> }>("../../content/story/packages/*/package.json", { eager: true, import: "saga" });
-const packageOf = (path: string) => path.replace(/\/arcs\/[^/]+$/, "/package.json");
 // Only a live arc counts (engine/story/availability.mjs): a coming-soon fighter's chapters wait, and the page says so.
-const LEADS = new Set(Object.entries(ARCS).filter(([path, arc]) => arcIsLive(SAGAS[packageOf(path)], arc)).map(([, arc]) => arc.protagonistId).filter(Boolean));
+const LEADS = new Set(LIVE_ARCS.map((arc) => arc.protagonistId).filter(Boolean));
 
 /** Whether Story Mode deals this fighter's arc today (a live arc names them its lead). */
 export const hasStoryArc = (fighterId: string) => LEADS.has(fighterId);

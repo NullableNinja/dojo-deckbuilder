@@ -6,13 +6,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { demoEnv, demoRaw } from "../helpers/story-fixtures.mjs";
-import { arcIsLive, arcLive, nextComingSoonAct } from "../../engine/story/availability.mjs";
+import { arcIsLive, arcLive, comingSoonNotice, nextComingSoonAct, noticeShown } from "../../engine/story/availability.mjs";
+import { nightRota, nightShiftFor } from "../../engine/story/night-shift.mjs";
 import { liveAssetReport } from "../../engine/story/asset-check.mjs";
 import { arcHandoff, emptySaga, nextOnDocket, sagaSpine } from "../../engine/story/saga.mjs";
 import { step } from "../../engine/story/chapter-run.mjs";
 import { autoAction } from "../../engine/story/sim.mjs";
 import { loadRefs } from "../../scripts/lib/story-package-fs.mjs";
-import { finishRun, readSaga, runState, startChapter, startRun } from "../../app/story/story-store.ts";
+import { finishRun, readSaga, reconcileSaga, runState, startChapter, startNight, startRun } from "../../app/story/story-store.ts";
+import { sagaStatusFrom } from "../../app/story/story-status.ts";
 import { docketFor } from "../../app/story/story-docket-words.ts";
 
 const ENV = demoEnv();
@@ -64,7 +66,7 @@ test("a coming-soon case can't be launched: the store refuses it, the spine neve
   }
   const picker = read("app/story/story-arc.tsx");
   assert.match(picker, /\{!comingSoon && <ChapterList/, "a coming-soon arc lists no chapters to tap into");
-  assert.match(picker, /\{locked \? \(comingSoon \? "Coming soon" : "Locked"\)/, "its Play button reads Coming soon, disabled");
+  assert.match(picker, /comingSoon \? <button type="button" className="saga-ghost saga-chapter-go is-soon" disabled>Coming soon<\/button>/, "its dock button reads Coming soon: quiet and disabled, not an ember primary");
   assert.match(picker, /<b>Coming soon<\/b> This case is still being written\./);
 });
 
@@ -87,7 +89,8 @@ test("nothing points into a coming-soon case: the docket, hand-offs, the ledger,
   assert.match(read("app/story/story-ledger.tsx"), /arc\.comingSoon \? "Coming soon" : "Locked"/);
   assert.doesNotMatch(read("app/shell/search.ts"), /story: \{[^}]*chapterId/, "search never links into a chapter");
   // Personnel deals a fighter's Story tab only from a live arc, read through the same gate.
-  assert.match(read("app/career/personnel-story.tsx"), /arcIsLive\(SAGAS\[packageOf\(path\)\], arc\)/);
+  assert.match(read("app/career/personnel-story.tsx"), /const LEADS = new Set\(LIVE_ARCS\.map/);
+  assert.match(read("app/story/story-live.ts"), /arcIsLive\(SAGAS\[packageOf\(path\)\], arc\)/);
   const raw = demoRaw();
   const leads = raw.arcs.filter((arc) => arcIsLive(raw.package.saga, arc)).map((arc) => arc.protagonistId);
   assert.equal(new Set(leads).size, LIVE.length);
@@ -121,4 +124,35 @@ test("Act I plays start to finish, seeded: every live case from the docket, thro
   }
   assert.deepEqual([...played].sort(), [...LIVE].sort(), "each live case once");
   assert.equal(nextOnDocket(PKG, saga).comingSoon, "II");
+});
+
+test("the Night Shift deals only live cases: every day of a year, and startNight goes through the gate", () => {
+  assert.ok(nightRota(PKG).every((entry) => arcLive(PKG, entry.arcId)));
+  for (let day = new Date("2026-12-01T12:00:00Z"); day < new Date("2027-12-01T12:00:00Z"); day.setUTCDate(day.getUTCDate() + 1)) {
+    const night = nightShiftFor(PKG, day.toISOString().slice(0, 10));
+    assert.ok(arcLive(PKG, night.arcId), `${day.toISOString().slice(0, 10)} deals ${night.arcId}`);
+  }
+  const saga = startNight(ENV, emptySaga(PKG), "2026-12-19");
+  assert.ok(arcLive(PKG, saga.run.arcId), "Saturday Dec 19's night is a live case");
+});
+
+test("a save inside a coming-soon case is closed when Story opens, nothing offers to continue it, and the notice shows once", () => {
+  const act2 = (extra) => ({ arcId: "arc-031", chapterId: "ch-031-1", seed: 3, actions: [], carry: {}, snapshot: { lap: 2, hp: 18, maxHp: 25, level: 3 }, bout: null, ...extra });
+  const stored = { ...emptySaga(PKG), run: act2({ night: "2026-12-12" }), parkedRun: act2(), parkedNights: { "2026-12-05": act2({ night: "2026-12-05" }) } };
+  assert.equal(sagaStatusFrom(JSON.stringify(stored), (arcId) => arcLive(PKG, arcId)).active, null, "Home, Today and Play say nothing about continuing it");
+  assert.ok(sagaStatusFrom(JSON.stringify({ ...stored, run: { ...stored.run, arcId: "arc-006", chapterId: "ch-006-1" } }), (arcId) => arcLive(PKG, arcId)).active, "a live case's run still shows");
+  assert.match(read("app/story/story-status.ts"), /const active = live\(savedStoryRun\(saved\?\.run\)\);\s*const parked = live\(savedStoryRun\(saved\?\.parkedRun\)\);/, "the resume links skip them too");
+  const reconciled = reconcileSaga(ENV, stored);
+  assert.equal(reconciled.run, null);
+  assert.equal(reconciled.parkedRun, null, "the arc run parked behind a night is closed too");
+  assert.deepEqual(reconciled.parkedNights, {});
+  assert.ok(reconciled.receipts.every((receipt) => receipt.kind === "case-reassigned" && receipt.comingSoon));
+  const notice = comingSoonNotice(reconciled);
+  assert.equal(notice.arcId, "arc-031");
+  assert.equal(comingSoonNotice(noticeShown(reconciled)), null, "once shown, it is not shown again");
+  assert.equal(reconcileSaga(ENV, noticeShown(reconciled)).receipts.length, reconciled.receipts.length, "a second reconcile adds nothing");
+  const words = read("app/story/story-closed-notice.tsx");
+  assert.match(words, /<b>Act \{arc\?\.act \?\? ""\}: coming soon<\/b> Your saved run in \{arc\?\.title \?\? "that case"\} was closed; anything you earned is kept\./);
+  assert.match(words, />Replay a case<\/button>[\s\S]*>Corporate Ladder<\/button>/);
+  assert.match(read("app/story/story-home.tsx"), /notice=\{<ClosedRunNotice env=\{env\} saga=\{saga\} \/>\}/);
 });
