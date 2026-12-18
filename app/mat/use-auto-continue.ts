@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import { careerStore } from "../career/career";
 import { recordForgeMatch } from "../forge/forge-ledger-record";
-import { handFloorOf, type FieldBest, type FieldRun } from "../ladder/ladder-run";
+import { autoContinueFloor, type FieldBest, type FieldRun } from "../ladder/ladder-run";
 import { autoBattle, takeOverSave, type AutoBout, type Reel, type SessionTable } from "../ladder/ladder-bout";
 import { takeOverOnMat } from "../ladder/ladder-launch";
 import { chainStep, fileChainBout, nextIsFight, startChain, stopChain } from "./auto-continue";
@@ -47,7 +47,7 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
   /** The stop the player told the chain to carry on through (pressing Auto-continue there). */
   const ack = useRef<number | null>(null);
   const running = Boolean(run?.status === "active" && run.autoContinue?.on);
-  const handFloor = run ? handFloorOf(best, run.fighterId) : 0;
+  const handFloor = run ? autoContinueFloor(best, run.fighterId) : 0;
   const view = preference.view;
 
   useEffect(() => {
@@ -92,7 +92,7 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
     if (handBackWanted.current && nextIsFight(current)) { halt(current, "you"); return; }
     let bout: PreparedBout | null = null;
     const next = chainStep(current, { handFloor, unpaid: Boolean(current.autoContinue?.unpaid), ack: ack.current }, {
-      timesheetFull: () => careerStore.timesheet()?.full ?? false,
+      timesheetFull: () => careerStore.timesheet("auto-continue")?.full ?? false,
       fight: (battleRun, { style, unpaid }) => {
         const played = autoBattle(battleRun, { table: table(battleRun), style, names });
         bout = { played, unpaid };

@@ -67,7 +67,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   ticker?: ReactNode;
   /** The bout's status before the first beat: with it (and beats that carry theirs) a status strip runs under the stage. */
   startStatus?: ReelStatus;
-  /** Ringside speeds (Story Mode): start at this rate and offer Step, 1×, 2× and 4×; without it, the 2× toggle. */
+  /** Ringside speeds (Story Mode): start at this rate and offer Step, 1×, 2× and 4×; without it, the 2× toggle (which reports through onSpeed too). */
   speed?: ReelSpeed;
   /** The rate the player picked, for the host to remember. */
   onSpeed?: (speed: ReelSpeed) => void;
@@ -172,7 +172,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
     <div className="bout-reel__progress" aria-hidden="true"><i style={{ width: `${((index + 1) / beats.length) * 100}%` }} /></div>
     {ticker && <div className="bout-reel__ticker">{ticker}</div>}
     <footer className="bout-reel__controls">
-      {!finished && !speeds && <button type="button" className="button ghost" aria-pressed={fast} onClick={() => setFast((value) => !value)}>{fast ? "Normal speed" : "2× speed"}</button>}
+      {!finished && !speeds && <button type="button" className="button ghost" aria-pressed={fast} onClick={() => { setFast(!fast); onSpeed?.(fast ? 1 : 2); }}>{fast ? "Normal speed" : "2× speed"}</button>}
       {!finished && speeds && <div className="bout-reel__speeds" role="radiogroup" aria-label="Playback speed" onKeyDown={radioArrowKeys}>
         {REEL_SPEEDS.map((value) => <button key={value} type="button" role="radio" aria-checked={rate === value} tabIndex={rate === value ? 0 : -1} className="button ghost" onClick={() => pickRate(value)}>{SPEED_WORDS[value]}</button>)}
       </div>}

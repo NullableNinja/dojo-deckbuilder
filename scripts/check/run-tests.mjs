@@ -16,20 +16,22 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const SLOW_LIST = join(ROOT, "tests", "slow-tests.json");
 const TIERS = new Set(["fast", "slow", "all", "measure"]);
 
-/** Every test file, repo-relative: tests/*.test.mjs, then tests/<folder>/*.test.mjs (fixtures excluded). */
+/**
+ * Every test file, repo-relative, at any depth under tests/ (fixtures excluded), sorted. A file named like a test with
+ * another extension (`*.test.js`, `*.test.ts`) would never run, so it is refused instead of silently left out.
+ */
 export function allTestFiles(root = ROOT) {
-  const testsDir = join(root, "tests");
   const files = [];
-  for (const entry of readdirSync(testsDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-    if (entry.isFile() && entry.name.endsWith(".test.mjs")) files.push(`tests/${entry.name}`);
-  }
-  for (const entry of readdirSync(testsDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-    if (!entry.isDirectory() || entry.name === "fixtures") continue;
-    for (const name of readdirSync(join(testsDir, entry.name)).sort()) {
-      if (name.endsWith(".test.mjs")) files.push(`tests/${entry.name}/${name}`);
+  const walk = (dir, rel) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = `${rel}/${entry.name}`;
+      if (entry.isDirectory()) { if (path !== "tests/fixtures") walk(join(dir, entry.name), path); continue; }
+      if (entry.name.endsWith(".test.mjs")) files.push(path);
+      else if (/\.test\.[a-z]+$/.test(entry.name)) throw new Error(`${path} would never run: test files end in .test.mjs`);
     }
-  }
-  return files;
+  };
+  walk(join(root, "tests"), "tests");
+  return files.sort();
 }
 
 export function slowTestFiles(root = ROOT) {
