@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { REVIEW, fightersIn, reviewCardName, reviewFor, reviewSetup, weekKey } from "../../app/today/quarterly-review.ts";
+import { REVIEW, equipmentRule, fightersIn, nextPayWords, reviewCardName, reviewFor, reviewSetup, weekKey } from "../../app/today/quarterly-review.ts";
 import { FIGHTER_CARDS } from "../../app/cards/card-index.ts";
 import { EngineSession } from "../../app/mat/engine-session.ts";
 import { withEdition } from "../../app/play/editions.ts";
@@ -89,6 +89,19 @@ test("milestones pay once a week each: a better attempt pays only the milestones
   const better = economy.applyWeeklyBoss(state, { week: "2026-W49", damage: milestones[3].damage });
   assert.deepEqual(better.payroll.lines.map((line) => line.times), [milestones[2].damage, milestones[3].damage]);
   assert.equal(economy.applyWeeklyBoss(better.state, { week: "2026-W50", damage: milestones[0].damage }).payroll.lines.length, 1, "a new week pays again");
+});
+
+test("W2-08: the line under Start names the next milestone and what it pays", () => {
+  assert.equal(nextPayWords({ damage: 20, merit: 40 }), "Next: 20 damage → 40 Merit");
+  assert.equal(nextPayWords({ damage: 40, merit: 60, "ticket-stub": 1 }), "Next: 40 damage → 60 Merit + a Ticket Stub");
+  assert.equal(nextPayWords({ damage: 90, merit: 100, "booster-ticket": 1 }), "Next: 90 damage → 100 Merit + a Booster Ticket");
+  assert.equal(nextPayWords(undefined), "Every milestone paid this week");
+});
+
+test("W2-08: the equipment chip shows the card's first rule, without its Hands cost", () => {
+  assert.equal(equipmentRule("2 Hands. High / Mid Armor DEF 2 while equipped. Discard it when broken."), "High / Mid Armor DEF 2 while equipped.");
+  assert.equal(equipmentRule("1 Hand. Draw a card"), "Draw a card.");
+  assert.equal(equipmentRule(undefined), "");
 });
 
 // ---------- The coached auto-battle (owner decision 185) ----------

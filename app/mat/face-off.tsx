@@ -8,6 +8,7 @@ import { deliveryNote, useFaceOffBanter } from "./banter-runtime";
 import type { Said } from "./banter";
 import { playFoley } from "../ui/paper-foley";
 import { trapTab } from "../ui/focus-trap";
+import { useFighterRank } from "../forge/fighter-rank";
 import type { EngineSeat, EventContext } from "./engine-session.ts";
 import "./face-off.css";
 import { useShellHold } from "../shell/shell-busy-hooks";
@@ -18,6 +19,12 @@ const TURN_MS = 1900;
 function Bubble({ said }: { said: Said }) {
   const note = deliveryNote(said.delivery);
   return <blockquote className={`face-off-bubble${note ? ` is-${note}` : ""}`} key={`${said.id}:${said.text}`}>{note === "writes" ? <><small>writes</small> {said.text}</> : note === "captioned" ? <em>[{said.text}]</em> : `“${said.text}”`}</blockquote>;
+}
+
+/** A fighter's name; a ranked fighter of the player's wears the title over it (docs/design/fighter-ranks-study.md). */
+function Caption({ seat }: { seat: EngineSeat }) {
+  const rank = useFighterRank(seat.id, seat.character.catalogId ?? "");
+  return <figcaption>{rank && <small className="face-off-rank">{rank}</small>}{seat.character.name}</figcaption>;
 }
 
 export function FaceOff({ left, right, matchId, mode, still, briefing, onDone }: { left: EngineSeat; right: EngineSeat; matchId: string; mode: string; still: boolean; briefing?: EventContext; onDone: () => void }) {
@@ -69,13 +76,13 @@ export function FaceOff({ left, right, matchId, mode, still, briefing, onDone }:
       <figure className={`face-off-fighter face-off-fighter--left${current && current.speakerId !== leftId ? " is-listening" : ""}`}>
         {leftLine && <Bubble said={leftLine} />}
         <img src={art(left)} alt="" {...facingProps(art(left))} />
-        <figcaption>{left.character.name}</figcaption>
+        <Caption seat={left} />
       </figure>
       <b className="face-off-vs" aria-hidden="true">VS</b>
       <figure className={`face-off-fighter face-off-fighter--right${right.isBoss ? " is-boss" : ""}${current && current.speakerId !== rightId ? " is-listening" : ""}`}>
         {rightLine && <Bubble said={rightLine} />}
         <img src={art(right)} alt="" {...facingProps(art(right))} />
-        <figcaption>{right.character.name}</figcaption>
+        <Caption seat={right} />
       </figure>
     </div>
     <p className="sr-only" aria-live="polite">{current ? `${current.speakerId === leftId ? left.character.name : right.character.name}: ${current.text}` : [leftLine, rightLine].filter(Boolean).map((line) => `${line!.speakerId === leftId ? left.character.name : right.character.name}: ${line!.text}`).join(". ")}</p>

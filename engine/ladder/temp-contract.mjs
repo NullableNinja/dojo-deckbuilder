@@ -131,6 +131,24 @@ export function fileTempBout(contract, { at, won, opponentId, auto = false }) {
 /** Walking out of a contract counts as a warning slip and ends it (F3: abandon = strike). */
 export const abandonTempContract = (contract) => (contractOver(contract) ? contract : { ...contract, draft: abandonDraftRun(contract.draft) });
 
+// ---------- Keeping a drafted card ----------
+
+/**
+ * How many hires let the player keep one drafted card when the contract ends: content/packs.json earnRules.ideas
+ * "hiring-round" `keepCardAfterWins` (owner, Dec 17: "after 2 or more wins, keep one drafted card"). 0 keeps nothing.
+ */
+export function keepRule(earnRules) {
+  const rule = ideaRule(earnRules, HIRING_ROUND_RULE);
+  const afterWins = Number(rule?.keepCardAfterWins);
+  return { afterWins: Number.isInteger(afterWins) && afterWins > 0 ? afterWins : 0 };
+}
+
+/** Whether this finished contract may still keep a card: enough hires, and none kept yet. */
+export const canKeepCard = (contract, rule) => rule.afterWins > 0 && contractOver(contract) && hiresOf(contract) >= rule.afterWins && !contract.kept;
+
+/** The contract with `catalogId` kept: a card it drafted, once. Anything else returns the contract unchanged. */
+export const keepCard = (contract, catalogId) => (contract.kept || !contract.draft.picks.includes(catalogId) ? contract : { ...contract, kept: catalogId });
+
 // ---------- Pay ----------
 
 /** The idea's id in content/packs.json earnRules.ideas (lane 21, F5): the one earn-rule reader pays it. */
@@ -194,6 +212,7 @@ export function tempContractProblems(contract) {
   if (typeof contract.fighterId !== "string") problems.push("fighterId is not a Catalog ID");
   if (!Array.isArray(contract.bouts)) problems.push("bouts is not a list");
   problems.push(...draftRunProblems(contract.draft).map((problem) => `draft: ${problem}`));
+  if (contract.kept !== undefined && !(typeof contract.kept === "string" && contract.draft?.picks?.includes(contract.kept))) problems.push("kept is not a drafted card");
   return problems;
 }
 

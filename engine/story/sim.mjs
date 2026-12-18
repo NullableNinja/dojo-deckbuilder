@@ -2,7 +2,7 @@
 // Auto-steer will use: keep the die that reaches the objective, then a story stop, then a rest when HP is under half,
 // then an event, then treasure, then a fight. Bouts in the simulator are settled by a seeded stand-in model (the real
 // odds come from engine bouts in M2a, engine/story/odds.mjs); the board, events and growth are the real rules.
-import { aheadOf, kindOf, tileOf } from "./board.mjs";
+import { aheadOf, kindOf } from "./board.mjs";
 import { createChapterRun, legalActions, step } from "./chapter-run.mjs";
 import { boutSetup } from "./bouts.mjs";
 import { sceneChoices } from "./scenes.mjs";
@@ -10,6 +10,7 @@ import { stream } from "./streams.mjs";
 import { receiptCost } from "./effects.mjs";
 import { QUIET_EVENT, voiceMix } from "./events.mjs";
 import { companionsOf, dieOf } from "./dice.mjs";
+import { objectiveAim } from "./objectives.mjs";
 
 /** Simulator bands a demo chapter should land in (framework §2.7; events raised to 8-12 by the M1 review). */
 const SIM_BANDS = /* @__PURE__ */ Object.freeze({ rolls: [14, 20], laps: [2, 3], bouts: [3, 4], levelUps: [5, 7], events: [8, 12] });
@@ -20,8 +21,9 @@ const BOUT_BASE = { fight: 0.72, carbon: 0.7, elite: 0.55, boss: 0.5 };
 
 function landingScore(env, state, id) {
   const kind = kindOf(env, state, id);
-  const tile = tileOf(env, state, id);
-  if (tile.objective && !state.tiles[id]?.objectiveTaken) return 9;
+  const role = objectiveAim(env, state, id);
+  if (role === "avoid") return -1;
+  if (role) return 9;
   if (kind === "story") return 8;
   if (kind === "rest" && state.hp < state.maxHp / 2) return 7;
   if (kind === "bout" || kind === "elite") return state.hp > state.maxHp * 0.6 ? 6 : 1;
