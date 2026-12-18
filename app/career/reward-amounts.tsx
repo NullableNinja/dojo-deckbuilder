@@ -1,3 +1,4 @@
+// How a reward reads on receipts and results: Merit with any tickets and stubs, and the points toward Clearance.
 import { plural } from "./career-labels.ts";
 import "./reward-amounts.css";
 

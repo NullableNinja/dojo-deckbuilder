@@ -20,13 +20,13 @@ import {
 import { AWAY_GRACE_MS, AwayClock } from "./auto-runner";
 import "./auto-battle.css";
 import { softFailure } from "../platform/soft-failure.ts";
+import { haptic } from "../ui/haptics.ts";
 
 type AutoVariant = "phone" | "desk";
 
 /** A short buzz on a change of hands: a guarded extra, never the only signal, and never with reduced motion. */
 function buzz(still: boolean) {
-  if (still || typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return;
-  try { navigator.vibrate(12); } catch { /* some browsers refuse without a recent tap */ }
+  if (!still) haptic(12);
 }
 
 /** After taking the seat back, focus goes to what needs you: the open window's first option, else the dock's primary

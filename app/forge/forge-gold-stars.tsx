@@ -6,11 +6,12 @@
 import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { careerStore, economy } from "../career/career";
 import { useCareer } from "../career/use-career";
-import { cardRefinement, carryFirst, fighterCards, fighterCommendation, refinableCards, refineCard, refinementKey, returnable, returnSpend, stampLevels, stampWallet, UPGRADE_RULES, type RefinableCard, type Workshop, type WorkshopResult } from "./workshop";
+import { cardRefinement, carryFirst, fighterCards, refinableCards, refineCard, refinementKey, returnable, returnSpend, stampLevels, stampWallet, trackLevel, UPGRADE_RULES, type RefinableCard, type Workshop, type WorkshopResult } from "./workshop";
 import { commitWorkshop, useWorkshop, WORKSHOP_VISIT } from "./workshop-store";
 import { CardFace } from "../cards/card-face";
 import { useCollectionFaces } from "../collection/collection-shelf";
-import { FighterUpgrades } from "../career/fighter-upgrades-panel";
+import { FighterTrack } from "../career/fighter-track-panel";
+import { sealsFor, usePersonnel } from "../career/personnel";
 import { CharacterCard } from "../cards/character-card";
 import { BrassStamp } from "./workshop-stamp";
 import { readCollection } from "../collection/collection";
@@ -199,28 +200,30 @@ export function ForgeImproveScreen({ cardId, report, header }: { cardId?: string
   </div>;
 }
 
-/** Upgrade a fighter: any fighter's Field Commendation, opened with one Gold Star and changeable for free. */
+/** Upgrade a fighter: any fighter's Personnel Track, one level at a time for Gold Stars. */
 export function ForgeFighterScreen({ fighterId, report, header }: { fighterId?: string; report: (notice: GoldNotice) => void; header: Header }) {
   const { workshop, wallet } = useGoldStars();
   const keep = useKeep(report);
+  const personnel = usePersonnel();
   const fighters = useMemo(() => fighterCards().slice().sort((left, right) => left.name.localeCompare(right.name)), []);
-  const commended = fighters.filter((fighter) => fighterCommendation(workshop, fighter.catalogId));
-  const [chosen, setChosen] = useState(() => fighters.find((fighter) => fighter.catalogId === fighterId)?.catalogId ?? commended[0]?.catalogId ?? fighters[0].catalogId);
+  const upgraded = fighters.filter((fighter) => trackLevel(workshop, fighter.catalogId) > 0);
+  const [chosen, setChosen] = useState(() => fighters.find((fighter) => fighter.catalogId === fighterId)?.catalogId ?? upgraded[0]?.catalogId ?? fighters[0].catalogId);
   const fighter = fighters.find((entry) => entry.catalogId === chosen) ?? fighters[0];
+  const seals = new Set(sealsFor(personnel.fighters[fighter.catalogId]).filter((seal) => seal.earned).map((seal) => seal.id));
   return <div className="workshop forge-gold">
     {header("Upgrade a fighter", ["Fighter", "Upgrade"], 0)}
     <section className="workshop-section" aria-label="Pick a fighter">
-      <p className="workshop-line">One Field Commendation per fighter: about one HP's worth, measured in 2,000 seeded matches. Pick one upgrade; change it for free between matches.</p>
+      <p className="workshop-line">Each fighter has a {UPGRADE_RULES.fighterTrack.name} of {UPGRADE_RULES.fighterTrack.levels.length} levels: small, measured upgrades that play in your matches against the computer, and new looks. File them in order with Gold Stars.</p>
       <label className="workshop-field"><span>Fighter</span>
-        <select value={fighter.catalogId} onChange={(event) => setChosen(event.target.value)}>{fighters.map((entry) => <option key={entry.catalogId} value={entry.catalogId}>{entry.name}{fighterCommendation(workshop, entry.catalogId) ? " · upgraded" : ""}</option>)}</select>
+        <select value={fighter.catalogId} onChange={(event) => setChosen(event.target.value)}>{fighters.map((entry) => { const level = trackLevel(workshop, entry.catalogId); return <option key={entry.catalogId} value={entry.catalogId}>{entry.name}{level ? ` · level ${level}` : ""}</option>; })}</select>
       </label>
-      {commended.length > 0 && <div className="workshop-chips" role="group" aria-label="Upgraded fighters">
-        {commended.map((entry) => <button type="button" key={entry.catalogId} aria-pressed={entry.catalogId === fighter.catalogId} onClick={() => setChosen(entry.catalogId)}>{entry.name} <small>{fighterCommendation(workshop, entry.catalogId)?.label}</small></button>)}
+      {upgraded.length > 0 && <div className="workshop-chips" role="group" aria-label="Upgraded fighters">
+        {upgraded.map((entry) => <button type="button" key={entry.catalogId} aria-pressed={entry.catalogId === fighter.catalogId} onClick={() => setChosen(entry.catalogId)}>{entry.name} <small>level {trackLevel(workshop, entry.catalogId)}</small></button>)}
       </div>}
     </section>
     <div className="forge-fighter-pair">
       <CharacterCard fighter={fighter} className="forge-fighter-card" lazy={false} />
-      <FighterUpgrades key={fighter.catalogId} fighter={fighter} workshop={workshop} wallet={wallet} onChange={keep} />
+      <FighterTrack key={fighter.catalogId} fighter={fighter} workshop={workshop} wallet={wallet} seals={seals} onChange={keep} />
     </div>
     <p className="workshop-note">Upgrades never count in the Daily Bout, the Weekly Incident, the Quarterly Review, Case Files, Kata Problems, Orientation Day, Story Mode's board bouts, The Fundamentals, the Forge's practice mat, or friend and online duels, and the computer never carries one.</p>
   </div>;

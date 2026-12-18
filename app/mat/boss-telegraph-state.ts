@@ -52,7 +52,7 @@ const COPY = bossCopy as unknown as Record<string, ProfileCopy>;
 export type MemoLine = { verb: MemoVerb; rule: string; joke: string | null; hint: string | null; zone: string | null; done?: boolean; card?: { id: string; name: string; rules: string | null } };
 export type PartView = Part & { name: string; state: "intact" | "cracked" | "broken" };
 /** `toPostpone`: what still postpones it once, in words ("deal 2 more damage", "hit 1 more zone"), or null. */
-export type ClockView = { id: string; name: string; left: number; duePower: number; postponesLeft: number; toPostpone: string | null };
+type ClockView = { id: string; name: string; left: number; duePower: number; postponesLeft: number; toPostpone: string | null };
 
 /** What still postpones a clock, from its own data (damage dealt, or zones hit), or null when it can no longer move. */
 function toPostpone(clock: Clock): string | null {

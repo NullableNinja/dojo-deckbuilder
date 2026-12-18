@@ -20,7 +20,7 @@ test("a day deals one chapter and seed, the same every time and whatever the sav
   assert.ok(chapters.size >= 4, "the nights go round the rota");
   assert.throws(() => nightShiftFor(ENV.pkg, "tomorrow"));
   const a = startNight(ENV, emptySaga(ENV.pkg), "2026-12-12");
-  const b = startNight(ENV, startRun(ENV, emptySaga(ENV.pkg), "arc-parry", "parry-2", 5), "2026-12-12");
+  const b = startNight(ENV, startRun(ENV, emptySaga(ENV.pkg), "arc-bento", "bento-1", 5), "2026-12-12");
   assert.deepEqual([a.run.chapterId, a.run.seed, a.run.carry], [b.run.chapterId, b.run.seed, b.run.carry], "nothing from the save goes in");
 });
 
@@ -28,7 +28,7 @@ test("filing a night counts it once and keeps its first result; the record survi
   let saga = emptySaga(ENV.pkg);
   saga = fileNight(saga, { day: "2026-12-11", chapterId: "parry-1", won: true, rolls: 15, level: 6 });
   saga = fileNight(saga, { day: "2026-12-11", chapterId: "parry-1", won: false, rolls: 30, level: 2 });
-  saga = fileNight(saga, { day: "2026-12-09", chapterId: "bento-2", won: false, rolls: 19, level: 4 });
+  saga = fileNight(saga, { day: "2026-12-09", chapterId: "ch-031-2", won: false, rolls: 19, level: 4 });
   const nights = nightsOf(parseSaga(JSON.stringify(saga)));
   assert.equal(nights.worked, 2);
   assert.deepEqual(nights.archive.map((entry) => [entry.day, entry.won]), [["2026-12-09", false], ["2026-12-11", true]]);
@@ -98,7 +98,7 @@ test("leaving a Night Shift for the arc keeps the night parked: working it again
   const back = startNight(ENV, arc, "2026-12-13");
   assert.deepEqual(back.run, night, "the night comes back with its progress");
   assert.equal(back.parkedRun.chapterId, "parry-1", "and the arc run is parked again");
-  const other = playChapter(ENV, saga, "arc-parry", "parry-2", 7);
+  const other = playChapter(ENV, saga, "arc-bento", "bento-1", 7);
   assert.deepEqual(startNight(ENV, other, "2026-12-13").run, night, "a new arc run does not drop the night either");
 });
 

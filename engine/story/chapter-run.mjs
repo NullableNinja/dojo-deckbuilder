@@ -28,7 +28,7 @@ export const BRANCH_LOOK = 3;
  * longer deals it: a card kept in an older save), and `retry`: what a lost
  * try of this chapter left for the next one (an XP head start and extra Spare Uniforms, consolation.mjs). `introScene` is
  * a scene of this chapter that plays before the first roll: the perspective switch when an arc hands over to the next
- * lead (saga.mjs arcHandoff). `eventMix` snapshots a revised event mix for a new run without changing earlier logs.
+ * lead (saga.mjs arcHandoff); a story stop marked `atStart` plays then too. `eventMix` snapshots a revised event mix for a new run without changing earlier logs.
  */
 export function createChapterRun(env, { arcId, chapterId, seed, protagonistTags, carry = {}, replay = carry.eventReplay === true }) {
   const { pkg } = env;
@@ -56,6 +56,8 @@ export function createChapterRun(env, { arcId, chapterId, seed, protagonistTags,
   applyRetry(env, state, carry.retry);
   if (carry.keepsake && pkg.deskItems.has(carry.keepsake)) applyEffects(env, state, [{ kind: "deskItem.add", id: carry.keepsake }], []);
   if (carry.introScene && chapter.script?.scenes?.[carry.introScene]) enqueue(state, { kind: "scene", scene: carry.introScene, intro: true });
+  // A stop marked `atStart` (a case's cold open) plays before the first roll, so nothing is dealt before the story begins.
+  for (const stop of chapter.storyStops ?? []) if (stop.atStart && !state.seenScenes.includes(stop.scene)) enqueue(state, { kind: "scene", scene: stop.scene });
   return state;
 }
 

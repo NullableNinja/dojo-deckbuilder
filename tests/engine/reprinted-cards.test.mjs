@@ -120,7 +120,7 @@ test("the sheet is a labelled modal dialog with one primary Got it, and each row
   assert.match(sheet, /<FileSheet open=\{open\} onClose=\{onClose\} className="reprint-sheet"[^>]*title="Your cards were reprinted" doneLabel="Got it" donePrimary>/);
   assert.match(sheet, /Some of your cards have new names\. Same catalog number, same copies, stamps and foils\./);
   assert.match(sheet, /<span className="reprint-arrow" aria-hidden="true">→<\/span>\s*<span className="sr-only">, now <\/span>/);
-  assert.match(sheet, /Reprinted cards \(\{reprinted\.cards\.length\}\)/);
+  assert.match(sheet, /Your renamed cards \(\{reprinted\.cards\.length\}\)/);
   const fileSheet = read("app/ui/file-sheet.tsx");
   assert.match(fileSheet, /role="dialog" aria-modal=\{open \? "true" : undefined\} aria-labelledby=\{titleId\}/, "a modal dialog only while open");
   assert.match(fileSheet, /<h2 id=\{titleId\}>\{title\}<\/h2>/, "labelled by its title");

@@ -77,7 +77,6 @@
   .agent-badge[data-account="out"] .agent-badge-photo::after { border-style: dashed; }
   .agent-badge[data-account="attention"] .agent-badge-photo::after { border-color: var(--pf-action); }
   /* Booster Tickets waiting: an ember dot on the photo's corner, ringed in the bar's paper so it reads on any avatar. */
-  .agent-badge-dot { position: absolute; top: -6px; right: -6px; z-index: 1; width: 13px; height: 13px; background: var(--pf-action); border: 2px solid var(--pf-surface); border-radius: 50%; }
   .agent-badge-text { display: grid; gap: 1px; line-height: 1; }
   .agent-badge-text b { font: 400 17px/1 var(--pf-display); }
   .agent-badge-text small { color: var(--pf-brass-text); font: 700 12px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
@@ -105,6 +104,10 @@
     clip-path: var(--pf-shell-clip); font: inherit; text-decoration: none; cursor: pointer;
   }
   .shell-tab b { font: 700 13px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+  /* The icon owns the tab's marks (W1-26): the task dot and the pack count sit on its corner, at every width. */
+  .shell-tab-icon { position: relative; display: inline-grid; place-items: center; }
+  .shell-tab-icon .task-dot { inset-block-start: -4px; inset-inline-end: -7px; }
+  .shell-tab-count { position: absolute; inset-block-start: -7px; inset-inline-start: calc(100% - 6px); min-width: 18px; height: 18px; padding: 0 4px; display: grid; place-items: center; border: 1.5px solid var(--pf-surface); border-radius: 9px; color: var(--pf-manila-ink); background: var(--pf-brass); font: 700 11px/1 var(--pf-label); letter-spacing: 0; pointer-events: none; }
   .shell-tab:hover { color: var(--pf-ink); }
   .shell-tab:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: -3px; }
   /* Its own page: filled ink-blue with a brass tick. A deeper page it owns: outlined. */

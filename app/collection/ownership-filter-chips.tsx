@@ -1,3 +1,5 @@
+// The All / Filed / Unfiled / Foil filter as a row of pressed buttons, shared by the Card Library filters and the
+// series binder.
 import { OWNERSHIP_FILTERS, type OwnershipFilter } from "./collection-filter";
 import "./ownership-look.css";
 

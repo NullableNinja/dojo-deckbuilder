@@ -63,7 +63,7 @@ export function RecentCards({ opened, faces }: { opened: string[]; faces?: Map<s
   // `opened` is the order the career acquired cards in, including cards filed outside packs.
   const recent = [...new Set([...opened].reverse().filter((key) => CARDS.has(key)))].slice(0, 3);
   return <section className="collection-recent" aria-labelledby="collection-recent-title">
-    <h2 id="collection-recent-title">Recently filed</h2>
+    <h2 id="collection-recent-title">Recently collected</h2>
     {recent.length ? <ul>
       {recent.map((key) => <li key={key}><a href={serializeRoute(libraryRoute(key))}>
         <div className="collection-recent-card" aria-hidden="true"><CollectionCardArt cardKey={key} faces={faces} /></div>

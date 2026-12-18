@@ -6,7 +6,7 @@
 import type { Payroll } from "../career/career.ts";
 
 /** What a receipt line may read of the finished match. */
-export type ReceiptFacts = {
+type ReceiptFacts = {
   /** The match's event kind (app/result/match-events.ts), if it is a special match. */
   kind?: string;
   won: boolean;

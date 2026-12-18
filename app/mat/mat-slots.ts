@@ -24,7 +24,7 @@ export type MatSlotProps = {
 
 export type MatSlotArea = "hud" | "actions";
 
-export type MatSlot = { id: string; area: MatSlotArea; component: LazyExoticComponent<ComponentType<MatSlotProps>> };
+type MatSlot = { id: string; area: MatSlotArea; component: LazyExoticComponent<ComponentType<MatSlotProps>> };
 
 /** Lazily imports a slot module whose default export is the slot component. */
 export const slot = (id: string, area: MatSlotArea, load: () => Promise<{ default: ComponentType<MatSlotProps> }>): MatSlot => ({ id, area, component: lazy(load) });

@@ -1,5 +1,5 @@
 {
-  "$comment": "Bosses V3 Cases (docs/bosses-v3.md \u00a75): each case's three encounters, Rival to Final Boss. Briefings, twists, tables and teams stay in content/case-files.json; build step 5 points the Cases tab here.",
+  "$comment": "Bosses V3 Cases (docs/bosses-v3.md \u00a75): each case's three encounters, Rival to Final Boss, played with the player's own team. Briefings and twists stay in content/case-files.json; build step 5 points the Cases tab here. hpScale (0.5-1.5) scales this Case's Boss HP: a Case is a three-stage gauntlet.",
   "revision": 3,
   "cases": [
     {
@@ -8,7 +8,8 @@
         "snack-fu-rival",
         "cinder-mini-boss",
         "warranty-void-final-boss"
-      ]
+      ],
+      "hpScale": 0.85
     },
     {
       "id": "traffic-court",
@@ -16,7 +17,8 @@
         "cone-rival",
         "buffer-mini-boss",
         "warranty-void-final-boss"
-      ]
+      ],
+      "hpScale": 0.75
     },
     {
       "id": "seating-chart",
@@ -24,7 +26,8 @@
         "custodian-rival",
         "clipwell-mini-boss",
         "foldwell-final-boss"
-      ]
+      ],
+      "hpScale": 0.75
     },
     {
       "id": "the-cabinet",
@@ -32,7 +35,8 @@
         "cone-rival",
         "clipwell-mini-boss",
         "archive-final-boss"
-      ]
+      ],
+      "hpScale": 0.85
     }
   ]
 }

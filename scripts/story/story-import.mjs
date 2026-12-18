@@ -2,7 +2,7 @@
 // nothing is retyped (framework §2.1): the campaign scripts are cut into chapters of scenes (lines over 140 characters
 // split at sentence breaks), each chapter gets its board, and the act's v1 incidents and encounters become the act's
 // event pool. Files a writer or designer edits by hand (the chapters' events.json, the global pool, perks, Desk Items,
-// dice) are never overwritten.
+// dice, and every file of an authored case arc) are never overwritten.
 //   node scripts/story/story-import.mjs            writes the generated files
 //   node scripts/story/story-import.mjs --check    exits 1 when a generated file is out of date
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -331,6 +331,12 @@ function files() {
   ]));
   put("package.json", { ...DEMO.package, curses });
   for (const arc of DEMO.arcs) {
+    // A case (docs/story/rebuild-2026-12.md) is written by hand: its arc and chapter files are the writer's, never generated.
+    // Its board design stays for the board renderer (scripts/story/render-story-boards.py).
+    if (arc.authored) {
+      for (const chapterId of JSON.parse(readFileSync(join(OUT, "arcs", `${arc.id}.json`), "utf8")).chapters) designs.delete(chapterId);
+      continue;
+    }
     put(`arcs/${arc.id}.json`, { ...arc.file, ...storyCopy.arcs?.[arc.id] });
     for (const chapter of arc.chapters) {
       const copy = storyCopy.chapters?.[chapter.id];
@@ -353,7 +359,7 @@ function files() {
   }
   if (unplacedCopy.size) throw new Error(`Story copy names unknown playable chapters: ${[...unplacedCopy].join(", ")}`);
   if (designs.size) throw new Error(`Unused board designs: ${[...designs.keys()].join(", ")}`);
-  for (const act of DEMO.acts) put(`events/act-${act}.json`, [...actPool(act, DEMO.arcs.flatMap((arc) => arc.chapters)), ...writerEvents(`events/act-${act}.json`)]);
+  for (const act of DEMO.acts) put(`events/act-${act}.json`, [...actPool(act, DEMO.arcs.flatMap((arc) => arc.chapters ?? [])), ...writerEvents(`events/act-${act}.json`)]);
   return out;
 }
 

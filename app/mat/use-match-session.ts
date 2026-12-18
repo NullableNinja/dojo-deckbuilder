@@ -12,6 +12,8 @@ import { liveBout, type LiveOrigin, type ReleaseMode } from "./live-bout.ts";
 import { browserDeps, fileFinishedMatch } from "../result/match-filing";
 import { recordForgeMatch } from "../forge/forge-ledger-record";
 import { eventReturn } from "../result/match-events";
+import { isPractice } from "../result/redo.ts";
+import { matchReceipt } from "../career/career-match";
 import { navigate } from "../shell/routing";
 import { usePaperToast } from "../ui/paper-toast-context";
 import { AUTO_WORDS } from "./auto-battle-controls.ts";
@@ -79,6 +81,16 @@ export type MatchSession = {
   leave: (fate: "hand-off" | "keep" | "abandon") => void;
   removeRetiredSave: () => void;
 };
+
+/**
+ * Started over mid-match: the bout so far files as a forfeit (a loss, through the one reward door), and the new one is
+ * reshuffled from a seed derived from the old (engine-session.ts startOver).
+ */
+function forfeitAndStartOver(session: EngineSession, restarts: number) {
+  const forfeit = session.game.winner === null && !isPractice(session.setup) ? matchReceipt(session, { forfeit: true }) : null;
+  if (forfeit) careerStore.fileResult(forfeit);
+  return session.startOver(restarts);
+}
 
 /** Starts (or resumes) a Quick Duel session and keeps its save up to date. */
 export function useMatchSession(start: QuickDuelStart, options: SessionOptions, onExit: () => void): MatchSession {
@@ -151,12 +163,12 @@ export function useMatchSession(start: QuickDuelStart, options: SessionOptions, 
   }, [session]); // eslint-disable-line react-hooks/exhaustive-deps
   const restartBout = () => {
     if (!session) return;
-    const next = session.restart();
+    const next = forfeitAndStartOver(session, restarts + 1);
     unattended.current = false;
     save(next);
     setSession(next);
     setRestarts((count) => count + 1);
-    toast({ kind: "note", eyebrow: "Take over", title: AUTO_WORDS.restarted, message: "Same fighters, same shuffle, same Market. You have the seat.", duration: 3600 });
+    toast({ kind: "note", eyebrow: "Take over", title: AUTO_WORDS.restarted, message: "Same fighters, a fresh shuffle. The bout you left counts as a forfeit. You have the seat.", duration: 3600 });
   };
   const markUnattendedNow = (flag: boolean) => { unattended.current = flag; if (session) save(session); };
   const leave = (fate: "hand-off" | "keep" | "abandon") => {

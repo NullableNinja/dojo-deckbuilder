@@ -67,8 +67,9 @@ test("Building Notices: one plain sentence under 80 characters, seat-only twists
   assert.equal(config.buildingNotice.deck, "notice");
 });
 
-test("plan 3: half floors count as the floor above, owner decisions in data, today's fields stay", () => {
-  assert.equal(config.plan, 3);
+test("plan 4: half floors count as the floor above (plan 3) and end in a corridor (plan 4), owner decisions in data, today's fields stay", () => {
+  assert.equal(config.plan, 4, "plan 4 adds the corridor to every half floor, so plan-3 runs in progress are set aside");
+  assert.equal(config.halfFloorShape.tail.at(-1).kind, "corridor");
   assert.equal(config.halfFloors.length, 6);
   assert.deepEqual(config.halfFloors.map((half) => half.after), [0, 1, 2, 3, 4, 5]);
   assert.deepEqual(config.halfFloors.map((half) => half.number), ["1½", "2½", "3½", "4½", "5½", "6½"]);

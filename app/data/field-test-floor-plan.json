@@ -1,5 +1,5 @@
 {
-  "plan": 3,
+  "plan": 4,
   "floors": [
     {
       "id": "mailroom",
@@ -209,7 +209,7 @@
     }
   ],
   "halfFloorShape": {
-    "summary": "Every half floor: a landing, a fork into two routes of exactly two stops (one layout dealt per half floor per run, engine/run/ladder-path.mjs dealLayouts), then the merchant, a Coffee Break and the door. A stop with `payoffs` deals a due errand payoff (engine/run/events.mjs duePayoff) before its own deck. Each layout carries a trade id; a run never deals the same trade on two half floors in a row, nor one trade more than twice. Routes are read by their tags (fight, quiet, risk, ...), never by id. Both routes are always two stops: length never signals risk.",
+    "summary": "Every half floor: a landing, a fork into two routes of exactly two stops (one layout dealt per half floor per run, engine/run/ladder-path.mjs dealLayouts), then the merchant, a Coffee Break, the door and the corridor (roll two, keep one). A stop with `payoffs` deals a due errand payoff (engine/run/events.mjs duePayoff) before its own deck. Each layout carries a trade id; a run never deals the same trade on two half floors in a row, nor one trade more than twice. Routes are read by their tags (fight, quiet, risk, ...), never by id. Both routes are always two stops: length never signals risk.",
     "head": [
       {
         "kind": "event",
@@ -229,6 +229,9 @@
         "kind": "event",
         "deck": "door",
         "payoffs": "door"
+      },
+      {
+        "kind": "corridor"
       }
     ],
     "layouts": [

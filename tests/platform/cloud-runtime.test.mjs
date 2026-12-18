@@ -36,7 +36,7 @@ test("signing out takes the account-only picture off the device, so the next acc
 });
 
 test("only the signed-in account's own records meet its cloud save: the slot switch comes before any sync", () => {
-  const sync = runtime.slice(runtime.indexOf("export function syncNow"), runtime.indexOf("let timer"));
+  const sync = runtime.slice(runtime.indexOf("export function syncNow"), runtime.indexOf("const syncSchedule"));
   const entered = sync.indexOf("await enterSlot(session.userId)"), synced = sync.indexOf("await syncOnce(");
   assert.ok(entered > 0 && entered < synced, "the switch runs before the sync");
   assert.match(sync, /if \(entry === "offer"\) \{[^\n]*offerWaiting: true[^\n]*return null; \}/, "nothing syncs while the guest offer waits");
@@ -51,9 +51,9 @@ test("a sync the service refuses as signed out forgets the kept session instead 
 
 test("a sign-out during a running sync wins: the sync puts back no status, entitlement or last-synced record", () => {
   assert.match(runtime, /const epoch = sessionEpoch;/);
-  const sync = runtime.slice(runtime.indexOf("export function syncNow"), runtime.indexOf("let timer"));
-  const session = sync.indexOf("await api.identity();"), guard1 = sync.indexOf("if (epoch !== sessionEpoch) return null;", session);
-  const entitled = sync.indexOf("entitlements.set(KNOWN_ENTITLEMENTS");
+  const sync = runtime.slice(runtime.indexOf("export function syncNow"), runtime.indexOf("const syncSchedule"));
+  const session = sync.indexOf("await api.identity()"), guard1 = sync.indexOf("if (epoch !== sessionEpoch) return null;", session);
+  const entitled = sync.indexOf("entitlements.set(session.verified");
   assert.ok(session > 0 && guard1 > session && guard1 < entitled, "checked after the account read, before entitlements");
   const synced = sync.indexOf("await syncOnce("), guard2 = sync.indexOf("if (epoch !== sessionEpoch) return null;", synced);
   assert.ok(synced > 0 && guard2 > synced && guard2 < sync.indexOf("SYNC_RECORD"), "checked after the sync, before the last-synced record");

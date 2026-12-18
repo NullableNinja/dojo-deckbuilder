@@ -11,7 +11,7 @@ type SwitchDeclaration = { id: string; type: string; label: string; default?: bo
 const SWITCHES = (definitionJson as unknown as { tableOptions: SwitchDeclaration[] }).tableOptions.filter((option) => option.type === "boolean");
 
 /** The memo's clauses as short lines: each switch it changes, each house rule it adds. */
-export function memoClauseLines(memo: HouseMemo) {
+function memoClauseLines(memo: HouseMemo) {
   const lines: string[] = [];
   for (const option of SWITCHES) {
     const value = memo.table[option.id as keyof HouseMemo["table"]];
@@ -25,7 +25,7 @@ export function memoClauseLines(memo: HouseMemo) {
 }
 
 /** The goal's words, or "" without one. */
-export const memoGoalLabel = (memo: HouseMemo) => (memoGoal(memo) as { label?: string } | null)?.label ?? "";
+const memoGoalLabel = (memo: HouseMemo) => (memoGoal(memo) as { label?: string } | null)?.label ?? "";
 
 export function MemoCard({ memo, eyebrow = "House memo", action, className = "", headingLevel = 3 }: { memo: HouseMemo; eyebrow?: string; action?: ReactNode; className?: string; headingLevel?: 2 | 3 }) {
   const lines = memoClauseLines(memo);

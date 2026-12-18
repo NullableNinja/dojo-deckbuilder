@@ -1,6 +1,6 @@
 {
   "id": "ch-033-1-board",
-  "topology": "ring-wings",
+  "topology": "two-loops",
   "art": "boards/ch-033-1",
   "start": "t00",
   "bossGate": "t01",
@@ -8,47 +8,54 @@
     {
       "id": "t00",
       "kind": "start",
-      "x": 49.55,
-      "y": 91.06
+      "x": 49.73,
+      "y": 91.93,
+      "exact": {
+        "effects": [
+          {
+            "kind": "objective.progress"
+          }
+        ]
+      },
+      "label": "Front Desk (hand back the belt)"
     },
     {
       "id": "t01",
       "kind": "boss-gate",
-      "x": 32.91,
-      "y": 91.48
+      "x": 36.17,
+      "y": 92.35
     },
     {
       "id": "t02",
       "kind": "event",
-      "x": 16.38,
-      "y": 91.25
+      "x": 22.85,
+      "y": 92.71
     },
     {
       "id": "t03",
-      "kind": "witness",
-      "x": 11.55,
-      "y": 83.25,
-      "objective": true
+      "kind": "bout",
+      "x": 11.66,
+      "y": 88.64
     },
     {
       "id": "t04",
-      "kind": "bout",
-      "x": 11.29,
-      "y": 72.38
+      "kind": "story",
+      "x": 7.66,
+      "y": 80.54,
+      "scene": "ch-033-1.open"
     },
     {
       "id": "t05",
-      "kind": "story",
-      "x": 11.5,
-      "y": 61.47,
-      "scene": "ch-033-1.open"
+      "kind": "treasure",
+      "x": 7.52,
+      "y": 71.33
     },
     {
       "id": "t06",
       "kind": "event",
-      "x": 12.09,
-      "y": 50.5,
-      "label": "Witness noticeboard",
+      "x": 7.58,
+      "y": 62.18,
+      "label": "Faculty noticeboard",
       "passing": [
         {
           "kind": "event.draw"
@@ -57,70 +64,65 @@
     },
     {
       "id": "t07",
-      "kind": "crossroads",
-      "x": 12.64,
-      "y": 39.47
+      "kind": "hazard",
+      "x": 7.87,
+      "y": 53.11,
+      "label": "Spilled coffee"
     },
     {
       "id": "t08",
-      "kind": "treasure",
-      "x": 12.73,
-      "y": 28.38
+      "kind": "event",
+      "x": 8.22,
+      "y": 44.11
     },
     {
       "id": "t09",
-      "kind": "shortcut",
-      "x": 12.4,
-      "y": 17.25,
-      "exit": "t14",
-      "cost": 3,
-      "label": "Pneumatic tube"
+      "kind": "crossroads",
+      "x": 8.47,
+      "y": 35.19
     },
     {
       "id": "t10",
-      "kind": "hazard",
-      "x": 16.76,
-      "y": 9.25,
-      "label": "Wet floor"
+      "kind": "witness",
+      "x": 8.48,
+      "y": 26.35
     },
     {
       "id": "t11",
-      "kind": "bout",
-      "x": 33.58,
-      "y": 9.48
+      "kind": "rest",
+      "x": 8.31,
+      "y": 17.56
     },
     {
       "id": "t12",
-      "kind": "event",
-      "x": 50.33,
-      "y": 9.06
+      "kind": "bout",
+      "x": 12.19,
+      "y": 9.67
     },
     {
       "id": "t13",
-      "kind": "shop",
-      "x": 66.98,
-      "y": 8.57
+      "kind": "training",
+      "x": 23.24,
+      "y": 5.47
     },
     {
       "id": "t14",
-      "kind": "witness",
-      "x": 83.56,
-      "y": 8.72,
-      "objective": true
+      "kind": "shop",
+      "x": 36.58,
+      "y": 5.44
     },
     {
       "id": "t15",
-      "kind": "story",
-      "x": 88.4,
-      "y": 16.69,
-      "scene": "ch-033-1.mid"
+      "kind": "treasure",
+      "x": 50.16,
+      "y": 5.08
     },
     {
       "id": "t16",
       "kind": "event",
-      "x": 88.73,
-      "y": 27.53,
-      "label": "Witness noticeboard",
+      "x": 63.73,
+      "y": 4.88,
+      "label": "Faculty noticeboard",
       "passing": [
         {
           "kind": "event.draw"
@@ -129,88 +131,160 @@
     },
     {
       "id": "t17",
-      "kind": "rest",
-      "x": 88.64,
-      "y": 38.43
+      "kind": "witness",
+      "x": 77.06,
+      "y": 4.98
     },
     {
       "id": "t18",
-      "kind": "bout",
-      "x": 88.09,
-      "y": 49.39
+      "kind": "event",
+      "x": 88.02,
+      "y": 9.26
     },
     {
       "id": "t19",
-      "kind": "event",
-      "x": 87.5,
-      "y": 60.43
+      "kind": "rest",
+      "x": 92.31,
+      "y": 17.28
     },
     {
       "id": "t20",
       "kind": "treasure",
-      "x": 87.29,
-      "y": 71.53
+      "x": 92.48,
+      "y": 25.95
     },
     {
       "id": "t21",
       "kind": "story",
-      "x": 87.55,
-      "y": 82.69,
-      "scene": "ch-033-1.pre-boss"
+      "x": 92.47,
+      "y": 34.71,
+      "scene": "ch-033-1.mid"
     },
     {
       "id": "t22",
-      "kind": "rest",
-      "x": 83.18,
-      "y": 90.72
+      "kind": "crossroads",
+      "x": 92.22,
+      "y": 43.59
     },
     {
       "id": "t23",
+      "kind": "shortcut",
+      "x": 91.87,
+      "y": 52.58,
+      "exit": "t26",
+      "cost": 3,
+      "label": "Pneumatic tube"
+    },
+    {
+      "id": "t24",
+      "kind": "rest",
+      "x": 91.58,
+      "y": 61.7
+    },
+    {
+      "id": "t25",
       "kind": "event",
-      "x": 66.31,
-      "y": 90.57
+      "x": 91.52,
+      "y": 70.92
+    },
+    {
+      "id": "t26",
+      "kind": "bout",
+      "x": 91.66,
+      "y": 80.24
+    },
+    {
+      "id": "t27",
+      "kind": "story",
+      "x": 88.04,
+      "y": 88.22,
+      "scene": "ch-033-1.pre-boss"
+    },
+    {
+      "id": "t28",
+      "kind": "event",
+      "x": 76.67,
+      "y": 92.13
+    },
+    {
+      "id": "t29",
+      "kind": "witness",
+      "x": 63.36,
+      "y": 91.69
     },
     {
       "id": "a1",
       "kind": "event",
-      "x": 26.57,
-      "y": 47.28,
-      "wing": "side-office"
+      "x": 23.2,
+      "y": 34.45,
+      "wing": "back-room"
     },
     {
       "id": "a2",
-      "kind": "elite",
-      "x": 41.87,
-      "y": 51.04,
-      "wing": "side-office"
+      "kind": "witness",
+      "x": 37.7,
+      "y": 33.44,
+      "wing": "back-room"
     },
     {
       "id": "a3",
-      "kind": "witness",
-      "x": 49.82,
-      "y": 41.53,
-      "wing": "side-office",
-      "objective": true
+      "kind": "hazard",
+      "x": 51.88,
+      "y": 31.66,
+      "wing": "back-room",
+      "label": "Spilled coffee"
     },
     {
       "id": "a4",
-      "kind": "training",
-      "x": 46.83,
-      "y": 30.72,
-      "wing": "side-office"
+      "kind": "event",
+      "x": 65.7,
+      "y": 30.67,
+      "wing": "back-room"
     },
     {
       "id": "a5",
-      "kind": "treasure",
-      "x": 40.67,
-      "y": 20.22,
-      "wing": "side-office"
+      "kind": "rest",
+      "x": 79.2,
+      "y": 31.95,
+      "wing": "back-room"
+    },
+    {
+      "id": "b1",
+      "kind": "event",
+      "x": 79.67,
+      "y": 46.86,
+      "wing": "front-desk"
+    },
+    {
+      "id": "b2",
+      "kind": "elite",
+      "x": 69.43,
+      "y": 53.34,
+      "wing": "front-desk"
+    },
+    {
+      "id": "b3",
+      "kind": "training",
+      "x": 68.53,
+      "y": 63.63,
+      "wing": "front-desk"
+    },
+    {
+      "id": "b4",
+      "kind": "rest",
+      "x": 78.32,
+      "y": 72.83,
+      "wing": "front-desk"
     }
   ],
   "wings": {
-    "side-office": {
-      "theme": "side-office",
-      "label": "The side office"
+    "back-room": {
+      "theme": "back-room",
+      "label": "The vending machine corridor"
+    },
+    "front-desk": {
+      "theme": "front-desk",
+      "label": "Executive Composure"
     }
   },
   "edges": [
@@ -308,10 +382,34 @@
     ],
     [
       "t23",
+      "t24"
+    ],
+    [
+      "t24",
+      "t25"
+    ],
+    [
+      "t25",
+      "t26"
+    ],
+    [
+      "t26",
+      "t27"
+    ],
+    [
+      "t27",
+      "t28"
+    ],
+    [
+      "t28",
+      "t29"
+    ],
+    [
+      "t29",
       "t00"
     ],
     [
-      "t07",
+      "t09",
       "a1"
     ],
     [
@@ -332,7 +430,27 @@
     ],
     [
       "a5",
-      "t11"
+      "t21"
+    ],
+    [
+      "t22",
+      "b1"
+    ],
+    [
+      "b1",
+      "b2"
+    ],
+    [
+      "b2",
+      "b3"
+    ],
+    [
+      "b3",
+      "b4"
+    ],
+    [
+      "b4",
+      "t26"
     ]
   ]
 }

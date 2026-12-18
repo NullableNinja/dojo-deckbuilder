@@ -5,7 +5,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import assert from "node:assert/strict";
 import { demoEnv, demoRaw } from "../helpers/story-fixtures.mjs";
 import { checkPackage } from "../../engine/story/package-check.mjs";
-import { indexPackage } from "../../engine/story/package.mjs";
+import { indexPackage, livingDojoNodesOf } from "../../engine/story/package.mjs";
 import { LINE_LIMIT, withContinuations } from "../../engine/story/lines.mjs";
 import { carryFor, emptySaga, recordChapterResult } from "../../engine/story/saga.mjs";
 import { storyStopWaiting } from "../../engine/story/board.mjs";
@@ -135,16 +135,16 @@ test("every lap of every demo chapter deals something uncommon or better", () =>
 
 // SM2-155: a lost chapter keeps the story you saw: the retry's story stops already seen do not halt the peg again.
 test("a retry after a loss does not re-lock the story stops already seen, unless the stop asks a choice", () => {
-  const chapter = ENV.pkg.chapters.get("parry-2");
+  const chapter = ENV.pkg.chapters.get("ch-031-2");
   const stops = chapter.storyStops.map((stop) => stop.scene);
   const seen = stops.slice(0, 2);
   let saga = emptySaga(ENV.pkg);
-  saga = recordChapterResult(ENV.pkg, saga, { arcId: "arc-parry", chapterId: "parry-2", won: false, consolation: { run: "t1", xp: 3, spareUniforms: 1 }, carry: { scenes: seen } }).saga;
-  const carry = carryFor(ENV.pkg, saga, "arc-parry", [], "parry-2");
+  saga = recordChapterResult(ENV.pkg, saga, { arcId: "arc-031", chapterId: "ch-031-2", won: false, consolation: { run: "t1", xp: 3, spareUniforms: 1 }, carry: { scenes: seen } }).saga;
+  const carry = carryFor(ENV.pkg, saga, "arc-031", [], "ch-031-2");
   const asks = (scene) => (chapter.script.scenes[scene]?.beats ?? []).some((beat) => beat.kind === "choice");
   assert.deepEqual(carry.seenScenes ?? [], seen.filter((scene) => !asks(scene)));
   assert.ok(carry.seenScenes?.length, "at least one seen stop is kept");
-  const retry = createChapterRun(ENV, { arcId: "arc-parry", chapterId: "parry-2", seed: 4, carry });
+  const retry = createChapterRun(ENV, { arcId: "arc-031", chapterId: "ch-031-2", seed: 4, carry });
   const tiles = [...chapter.board.tiles.values()].filter((tile) => tile.kind === "story" && tile.scene);
   for (const tile of tiles) {
     const kept = (carry.seenScenes ?? []).includes(tile.scene);
@@ -152,7 +152,7 @@ test("a retry after a loss does not re-lock the story stops already seen, unless
     if (kept) assert.equal(storyStopWaiting(ENV, retry, tile.id), false, `${tile.scene} was seen`);
     else if (opens) assert.equal(storyStopWaiting(ENV, retry, tile.id), true, `${tile.scene} was not seen`);
   }
-  const fresh = carryFor(ENV.pkg, emptySaga(ENV.pkg), "arc-parry", [], "parry-2");
+  const fresh = carryFor(ENV.pkg, emptySaga(ENV.pkg), "arc-031", [], "ch-031-2");
   assert.equal(fresh.seenScenes, undefined, "a first try keeps nothing");
 });
 
@@ -182,7 +182,7 @@ test("winning an arc's chapters files the Living Dojo campaign and pays the lead
   const arc = ENV.pkg.arcs.get("arc-parry");
   const filed = new Map();
   const foils = new Set();
-  const nodesOf = () => arc.chapters.map((id) => ENV.pkg.chapters.get(id)?.livingDojoNode).filter(Boolean);
+  const nodesOf = () => arc.chapters.flatMap((id) => livingDojoNodesOf(ENV.pkg.chapters.get(id)));
   const done = (id) => (filed.get(id)?.size ?? 0) >= nodesOf().length;
   // The campaign filing as app/career/campaign-rewards.ts does it: the chapter, then the foil on the first completion.
   const deps = (id, node) => {
@@ -192,7 +192,7 @@ test("winning an arc's chapters files the Living Dojo campaign and pays the lead
     return { foil: first && (foils.has(id) ? false : (foils.add(id), true)) };
   };
   const results = arc.chapters.map((chapterId) => fileChapterWin(ENV, { arcId: arc.id, chapterId }, deps));
-  const withNode = arc.chapters.filter((id) => ENV.pkg.chapters.get(id)?.livingDojoNode);
+  const withNode = arc.chapters.filter((id) => livingDojoNodesOf(ENV.pkg.chapters.get(id)).length);
   assert.ok(withNode.length > 0);
   assert.equal(results.filter(Boolean).length, 1, "one foil for the campaign's first completion");
   assert.equal(results[arc.chapters.indexOf(withNode.at(-1))], arc.protagonistId);

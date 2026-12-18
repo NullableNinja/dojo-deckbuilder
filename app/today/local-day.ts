@@ -6,19 +6,25 @@ const DAY_MS = 86_400_000;
 
 // The pure filed-day rules live with the career, which keeps the latest day (app/career/filed-day.ts).
 import { calendarDay, dayStart, filedDate, laterDay } from "../career/career.ts";
+import { reportAudit } from "../platform/internal-audit.ts";
 
 export { dayStart, filedDate, laterDay };
 
 let floorSource: () => string | null | undefined = () => null;
 let sessionFloor: string | null = null;
+let visitFloor: string | null = null;
 /** Where the latest day filed is kept (the browser's career store registers itself; app/career/career.ts). */
-export function setDayFloor(source: () => string | null | undefined) { floorSource = source; }
+export function setDayFloor(source: () => string | null | undefined) { floorSource = source; visitFloor = laterDay(source(), null); }
+/** The latest day filed as this visit found it, before anything this visit filed or read (the away clock's floor). */
+export const visitStartFloor = () => visitFloor;
 /** The latest day filed: the career's or this visit's, whichever is later. */
 export const dayFloor = () => laterDay(sessionFloor, floorSource());
 
 /** Today as the daily gates read it: the clock, never earlier than the latest day filed. Remembered for this visit. */
 export function filedToday(): Date {
-  const date = filedDate(new Date(), dayFloor());
+  const now = new Date(), floor = dayFloor();
+  if (floor && now.getTime() < dayStart(floor)) reportAudit("audit-clock-rollback");
+  const date = filedDate(now, floor);
   sessionFloor = laterDay(sessionFloor, calendarDay(date));
   return date;
 }
