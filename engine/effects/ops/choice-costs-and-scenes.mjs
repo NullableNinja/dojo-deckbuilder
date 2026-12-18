@@ -23,6 +23,8 @@ function optionalCostedUse(run, task, op, kit) {
   }
   // "If you had none before paying": what the actor held when the use was committed, before any cost.
   run.bindings.beforePayment = { ...(run.bindings.beforePayment ?? {}), [run.actorId]: host.statusSnapshot(run.actorId), [opponentId(run)]: host.statusSnapshot(opponentId(run)) };
+  // The limit is queued last, so it is spent only once the costs are paid and the effect has run; HALT keeps the
+  // interpreter from spending it now.
   after([...costs.map((cost) => ({ t: "op", op: cost, checked: true, cost: true })), ...[].concat(op.then ?? []).map((child) => ({ t: "op", op: child })), ...(op.limit ? [{ t: "spend", op }] : [])]);
   return HALT;
 }
@@ -40,6 +42,7 @@ function registerFiniteEffect(run, task, op, kit) {
 function atomicDiscardCost(run, task, op, kit) {
   const { after, payable } = kit;
   const costs = op.options.costs.map((cost) => ({ ...cost, options: { ...cost.options, excludeSource: true } }));
+  // "Paid together": every discard is checked before any is paid, so the cost never stops half-paid.
   if (!costs.every((cost) => payable(run, cost))) return HALT;
   // Each discard runs the rest when it is paid: the last one carries the effects.
   const chain = costs.reduceRight((rest, cost) => [{ ...cost, then: rest }], [].concat(op.then ?? []));
@@ -57,6 +60,7 @@ function atomicTempoCost(run, task, op, kit) {
 function modes(run, task, op, kit) {
   const { host } = run;
   const { after, ask, describeOps, opponentId } = kit;
+  // A mode that acts on the opponent (requiresLivingOpponent) is not offered once they are KO'd: it would do nothing.
   const modes = op.options.modes.map((mode, index) => ({ index, mode })).filter(({ mode }) => !mode.requiresLivingOpponent || host.hp(opponentId(run)) > 0);
   if (!modes.length) return HALT;
   const picked = modes.length === 1 ? modes[0].index : ask(run, task, { kind: "option", actorId: run.actorId, prompt: "Choose one", options: modes.map(({ index, mode }) => ({ index, label: describeOps(mode.then) })) });
@@ -85,6 +89,7 @@ function sceneCount(run, task, op, kit) {
   const { host } = run;
   const amount = op.options.amountFrom === "eventJunkCount" ? Number(run.ctx.junkCount) || 0 : op.options.amount;
   // A count of each player's own for their current turn is kept apart per player and turn.
+  // ("After any player's third Attack card here in one Yell": one player's plays never count toward another's.)
   const key = op.options.perPlayerTurn ? `${op.options.key}|${run.actorId}|${host.periodKey("turn")}` : op.options.key;
   if (amount > 0) host.countSceneEvent(run, key, amount, op.options.threshold);
 }
@@ -118,6 +123,7 @@ function revealFromHand(run, task, op, kit) {
 // The follow-up is run once for each player, each as its own actor (the host visits them in turn order).
 function forEachPlayer(run, task, op, kit) {
   const { host } = run;
+  // HALT: the host runs the follow-up for every player, so the interpreter must not run it again for this actor.
   host.forEachPlayer(run, [].concat(op.then ?? [])); return HALT;
 }
 

@@ -85,7 +85,7 @@ function FormPanel({ set, form, progress, onBack, routeProblem }: { set: KataSet
       const entry = progress[problem.id];
       const clean = entry?.clean ?? entry?.attempts === 1;
       return <li key={problem.id}><button ref={problem.id === routeProblem ? returned : undefined} type="button" onClick={() => launchKata(problem)} className={entry?.solvedAt ? "is-solved" : undefined} aria-label={`No. ${problem.number}, ${problem.title}: ${entry?.solvedAt ? (clean ? "solved clean" : "solved") : "open"}, difficulty ${problem.difficulty} of 3`}>
-        <span className="kata-list-number" aria-hidden="true">No. {problem.number}</span>
+        <span className={`kata-list-glyph${entry?.solvedAt ? (clean ? " is-clean" : " is-solved") : ""}`} aria-hidden="true">{problem.number}</span>
         <b aria-hidden="true">{problem.title}</b>
         <span className="kata-list-meta" aria-hidden="true">{stars(problem.difficulty)}{entry?.attempts ? ` · ${entry.attempts} ${entry.attempts === 1 ? "attempt" : "attempts"}` : ""}</span>
         {entry?.solvedAt && <span className={`kata-list-stamp${clean ? " is-clean" : ""}`} aria-hidden="true">{clean ? "CLEAN" : "SOLVED"}</span>}
@@ -147,8 +147,10 @@ export default function KataPage({ edition, routeTab, routeProblem }: { edition?
   const shown = kataSet(edition ?? defaultMatchEdition());
   const retiredSet = edition && edition !== shown.edition;
   const tally = setTally(shown, progress);
+  // The tally says what the next solves earn (W2-22): the first reward on the ladder not yet unlocked.
+  const nextUnlock = KATA_REWARDS.find(({ item }) => !isUnlocked(item, 0, tallyKata(progress)));
   return <main className="page-shell shell kata-page" aria-labelledby="kata-title">
-    <header className="page-hero"><div><span className="eyebrow">Practice forms · Second Printing</span><h1 id="kata-title">Kata Problems</h1><HeroIntro>Short puzzles on the real engine. Each one drops you into the middle of a fight at the start of your Yell with one goal: the knockout, this turn. The defender's HP is exactly the most damage the position can deal, so only the best order wins. Solve on your first try without the hint for a clean stamp.</HeroIntro></div><div className="page-hero-tally"><b>{tally.solved}</b><span>of {shown.problems.length} solved · {tally.clean} clean</span></div></header>
+    <header className="page-hero"><div><span className="eyebrow">Practice forms</span><h1 id="kata-title">Kata Problems</h1><HeroIntro>Short puzzles on the real engine. Each one drops you into the middle of a fight at the start of your Yell with one goal: the knockout, this turn. The defender's HP is exactly the most damage the position can deal, so only the best order wins. Solve on your first try without the hint for a clean stamp.</HeroIntro></div><div className="page-hero-tally"><b>{tally.solved}</b><span>of {shown.problems.length} solved · {tally.clean} clean</span>{nextUnlock && <span className="kata-tally-next">Next unlock: <b>{nextUnlock.item.name}</b></span>}</div></header>
 
     {retiredSet && <p className="kata-printing-note">First Printing exercises have retired. These are the Second Printing puzzles. Earlier solves still count toward rewards.</p>}
     <SetFolder key={shown.edition} set={shown} progress={progress} routeTab={routeTab} routeProblem={routeProblem} />

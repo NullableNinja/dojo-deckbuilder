@@ -23,6 +23,7 @@ function returnWeaponForGuard(run, task, op, kit) {
   if (answer === PENDING) return PENDING;
   const weapon = weapons.find((card) => [].concat(answer).includes(card.instanceId));
   if (!weapon) return HALT;
+  // "+1 Guard per Hand it required, to a maximum of +2": a Defense-window effect, so the Guard lasts this strike only.
   const hands = host.returnWeaponToHand(run, weapon.instanceId);
   after([{ t: "op", op: { action: "modifyGuard", target: "source", amount: Math.min(op.options.cap, hands * op.options.guardPerHand), options: { duration: "currentStrike" } } }]);
 }
@@ -30,6 +31,7 @@ function returnWeaponForGuard(run, task, op, kit) {
 function topdeckFromDiscard(run, task, op, kit) {
   const { host } = run;
   const { ask } = kit;
+  // "Put 1 other card from your discard pile on top of your deck. If its printed Focus Value is 0, draw 1."
   const candidates = host.cards(run.actorId, "discard").filter((card) => card.instanceId !== run.sourceId);
   if (!candidates.length) return HALT;
   const answer = ask(run, task, { kind: "cards", actorId: run.actorId, prompt: "Put which card on top of your deck?", min: 1, max: 1, cards: candidates.map((card) => card.instanceId) });
@@ -48,12 +50,15 @@ function setHandCardAside(run, task, op, kit) {
   const answer = candidates.length === 1 ? [candidates[0].instanceId] : ask(run, task, { kind: "cards", actorId: run.actorId, prompt: "Set aside which card?", min: 1, max: 1, cards: candidates.map((card) => card.instanceId) });
   if (answer === PENDING) return PENDING;
   const picked = candidates.find((card) => [].concat(answer).includes(card.instanceId));
+  // bonusFocus: "If you play that Kata during that turn, gain 1 extra Focus."
   if (!picked || !host.setAside(run, picked.instanceId, op.options.release, op.options.bonusFocus)) return HALT;
 }
 
 function returnBlockedAttack(run, task, op, kit) {
   const { host } = run;
   const { ask } = kit;
+  // "Return 1 other Attack you played this Yell that was Blocked": the card names its own catalog ID here, so no copy
+  // of it comes back.
   const excluded = new Set(op.options.excludeCatalogIds);
   const candidates = host.blockedAttacksThisTurn(run.actorId).filter((card) => card.instanceId !== run.sourceId && !excluded.has(card.catalogId));
   if (!candidates.length) return HALT;
@@ -67,6 +72,7 @@ function returnBlockedAttack(run, task, op, kit) {
 function destroyRecordedBlockingDefense(run, task, op, kit) {
   const { host } = run;
   const { after, ask, recordedBlockers } = kit;
+  // "You may destroy that Defense": the one you played that Blocked this fighter since your last Hide.
   const candidates = recordedBlockers(run);
   if (!candidates.length) return HALT;
   const answer = candidates.length === 1 ? [candidates[0].instanceId] : ask(run, task, { kind: "cards", actorId: run.actorId, prompt: "Destroy which Defense?", min: 1, max: 1, cards: candidates.map((card) => card.instanceId) });
@@ -79,6 +85,7 @@ function destroyRecordedBlockingDefense(run, task, op, kit) {
 
 function registerMarketDiscount(run, task, op, kit) {
   const { host } = run;
+  // floor is the printed "minimum 1"; notStacking: "A second copy does not stack."
   host.registerDiscount(run, { amount: op.options.amount, equipmentAmount: op.options.equipmentAmount, floor: op.options.floor, notStacking: Boolean(op.options.notStacking), ...(op.options.topdeckOption ? { topdeckOption: true } : {}) });
 }
 
@@ -106,6 +113,8 @@ function returnEquipmentToHand(run, task, op, kit) {
   const { after, ask, isType } = kit;
   const items = host.equipment(run.actorId).filter((card) => isType(card, op.options.type));
   if (!items.length) return HALT;
+  // mandatory: chosen instead of paying a cost (discard cards, or return 1 equipped item of the type to hand), so once
+  // chosen it must happen.
   const mandatory = Boolean(op.options.mandatory);
   const answer = mandatory && items.length === 1 ? [items[0].instanceId] : ask(run, task, { kind: "cards", actorId: run.actorId, prompt: mandatory ? `Return which equipped ${op.options.type} to your hand?` : `Return an equipped ${op.options.type} to your hand?`, min: mandatory ? 1 : 0, max: 1, cards: items.map((card) => card.instanceId) });
   if (answer === PENDING) return PENDING;
@@ -141,6 +150,7 @@ function moveDiscardCard(run, task, op, kit) {
   if (answer === PENDING) return PENDING;
   const picked = candidates.find((card) => [].concat(answer).includes(card.instanceId));
   if (!picked) return HALT;
+  // Every Location card move reveals a card it takes from the discard pile (printed guarantee revealIfFromDiscard).
   host.revealCards(run, [picked.instanceId]);
   host.moveCard(run, run.actorId, picked.instanceId, "discard", op.options.to);
   after([].concat(op.then ?? []).map((child) => ({ t: "op", op: child })));

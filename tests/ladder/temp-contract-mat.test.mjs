@@ -15,6 +15,7 @@ import { boutLaunch, draftPick, fileFinishedBout, readTempContracts, saveContrac
 
 import { setSaveBackend } from "../../app/platform/save-store.ts";
 import { careerStore, matchIdFor } from "../../app/career/career.ts";
+import { watchAudit } from "../../app/platform/internal-audit.ts";
 import { matchReceipt } from "../../app/career/career-match.ts";
 
 // The browser's storage, in memory: the contract's record and the mat's finished-bout note live here.
@@ -24,8 +25,19 @@ setSaveBackend("local", () => local);
 EngineSession.cardPoolSource = () => null;
 EngineSession.careerSource = () => false;
 
-function draftedContract() {
-  let contract = signContract("DDB-CHR-CORE-001").contract;
+/**
+ * Math.random, seeded: a contract's seed comes from newRunSeed, so a test that signs one fixes the draw it makes. Unseeded,
+ * about one bout in fifty ended by K.O. before payroll's minimum rounds and filed nothing (lead, Dec 18).
+ */
+function withSeededRandom(seed, run) {
+  const real = Math.random;
+  let state = seed;
+  Math.random = () => (state = (state * 48271) % 2147483647) / 2147483647;
+  try { return run(); } finally { Math.random = real; }
+}
+
+function draftedContract(seed = 1) {
+  let contract = withSeededRandom(seed, () => signContract("DDB-CHR-CORE-001").contract);
   while (contractStatus(contract) === "drafting") contract = draftPick(contract, tempData(), contract.draft.offer[0]);
   saveContract(contract);
   return contract;
@@ -67,6 +79,27 @@ test("a bout on the real mat: drafted decks in both seats, played out on Auto, f
   assert.equal(filed.contract.bouts[0].won, session.game.winner === 0);
   assert.deepEqual(fileFinishedBout(), filed, "a second visit files nothing more");
   assert.deepEqual(readTempContracts(), filed);
+});
+
+test("a K.O. before payroll's minimum rounds is no contest: no hire, no slip, no audit, and the bout is fought again", () => {
+  const audits = [];
+  watchAudit((rule) => audits.push(rule));
+  saveContract(null);
+  // Seed 55 draws a contract whose first bout your agent wins by K.O. in round 2.
+  const contract = draftedContract(55);
+  const session = sessionFor(boutLaunch(contract, { onAuto: true }), [autoController("balanced"), null]);
+  session.runToEnd();
+  assert.equal(session.game.winner, 0);
+  assert.ok(session.game.round < 3, "the bout ended before the minimum rounds");
+  fileOnMat(session);
+  const filed = fileFinishedBout();
+  assert.equal(filed.contract.bouts.length, 0, "neither a hire nor a slip");
+  assert.equal(contractStatus(filed.contract), "fighting", "the same bout is fought again");
+  assert.deepEqual(audits, [], "an honest early K.O. is not an audit finding");
+  const forged = draftedContract(1);
+  noteFinishedBout({ kind: "temp-contract", id: `${forged.id}:0`, winner: 0, human: 0, seats: [], rounds: 7, matchId: "quick-duel:1:x+y" });
+  fileFinishedBout();
+  assert.deepEqual(audits, ["audit-unfiled-bout"], "a win long enough to pay that the career never filed still is");
 });
 
 test("Take over: the bout cut mid-way keeps its Temp contract event, so it files the same way", () => {

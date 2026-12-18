@@ -73,6 +73,9 @@ export function payHire(contract: TempContract, at: number): Payroll {
   return careerStore.fileIdeaPay(HIRING_ROUND_RULE, hireReceiptId(contract, at), { fullPaidToday });
 }
 
+/** Whether a noted bout ended before payroll's minimum rounds, so the career filed nothing for it (content/packs.json). */
+const tooShortToFile = (bout: { rounds?: number }) => (bout.rounds ?? Infinity) < packsJson.earnRules.eligibility.minimumCompletedRounds;
+
 /**
  * Files the open bout if the mat finished it (app/result/finished-bouts.ts notes every special match the moment it
  * ends): a win is a hire and is paid, a loss a warning slip. Returns the record, changed or not.
@@ -89,7 +92,12 @@ export function fileFinishedBout(store: Store = saveStorage): TempContractSave {
   // A win counts (and the hire pays) only when the career filed the bout as won, its receipt under the match the note
   // names: a restarted bout's reshuffled seed included. An unverified win leaves the contract where it is.
   const verified = !won || boutWinFiled(bout, { mode: "quick-duel", seed: setup.seed, fighters: [setup.fighterId, setup.opponentId] });
-  if (!verified) { reportAudit("audit-unfiled-bout"); return saved; }
+  if (!verified) {
+    // A K.O. before the minimum rounds is no contest: payroll files nothing for it, so it is neither a hire nor a
+    // slip and the bout is fought again. Only a win that should have been filed is an audit finding.
+    if (!tooShortToFile(bout)) reportAudit("audit-unfiled-bout");
+    return saved;
+  }
   const next = fileTempBout(contract, { at, won, opponentId: setup.opponentId });
   if (won) payHire(next, at);
   return writeTempContracts(withContract(saved, next), store);
