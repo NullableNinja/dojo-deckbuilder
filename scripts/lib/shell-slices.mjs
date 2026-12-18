@@ -6,9 +6,11 @@
 // lazy pages need the rest. Importing the slice instead keeps the big file in the lazy chunks that use it.
 //
 // Each slice names its source, the generated file, and the keys it copies (top-level keys, copied unchanged). `fields`
-// narrows a copied key that holds a list of records to the named fields of each record, in the same order.
+// narrows a copied key that holds a list of records to the named fields of each record, in the same order; `omit` keeps
+// each record whole but for the named fields. The same mechanism serves any lazy route that imports a big file for part
+// of it (the mat's play copy of the Second Printing runtime, below).
 
-/** @type {{ source: string, path: string, keys: string[], fields?: Record<string, string[]>, reader: string }[]} */
+/** @type {{ source: string, path: string, keys: string[], fields?: Record<string, string[]>, omit?: Record<string, string[]>, reader: string }[]} */
 export const SHELL_SLICES = [
   {
     // app/mat/saved-match.ts: a saved match resumes only on the rules revision it was played on.
@@ -34,6 +36,16 @@ export const SHELL_SLICES = [
     reader: "app/today/job-postings.ts",
   },
   {
+    // The mat plays the Second Printing runtime but never shows a card's design notes: app/mat/engine-session.ts, the run
+    // kit (engine/ladder/kit.mjs) and the Quarterly Review panel read this copy. The Card Library and the Dossier
+    // (app/cards/card-dossier.ts) read the notes from the full runtime, loaded with those pages.
+    source: "content/editions/second-printing/runtime.json",
+    path: "app/data/second-printing-play.json",
+    keys: ["schemaVersion", "edition", "source", "cards", "programs", "learnedCombos", "tempo"],
+    omit: { cards: ["decision", "weakness", "ruling", "example", "reminder", "archetypes"] },
+    reader: "app/mat/engine-session.ts",
+  },
+  {
     // app/learn/fundamentals.ts: an examiner's card is named from the Second Printing's collectible list. The exam's
     // verdict rides with the mat, so the names alone come with it, not the whole list.
     source: "content/editions/second-printing/collectible.json",
@@ -47,6 +59,9 @@ export const SHELL_SLICES = [
 /** `record` with only `fields`, in that order (a field the record lacks stays absent). */
 const pickFields = (record, fields) => Object.fromEntries(fields.filter((field) => field in record).map((field) => [field, record[field]]));
 
+/** `record` without `fields`. */
+const omitFields = (record, fields) => Object.fromEntries(Object.entries(record).filter(([field]) => !fields.includes(field)));
+
 /** The object at `source` ("file" or "file#key"), read with `readJson(path)`. */
 async function sourceValue(source, readJson) {
   const [file, key] = source.split("#");
@@ -56,11 +71,12 @@ async function sourceValue(source, readJson) {
 
 /** Every slice with the value it should hold: [{ path, value }]. Throws if a source lacks a key. */
 export async function expectedShellSlices(readJson) {
-  return Promise.all(SHELL_SLICES.map(async ({ source, path, keys, fields = {} }) => {
+  return Promise.all(SHELL_SLICES.map(async ({ source, path, keys, fields = {}, omit = {} }) => {
     const doc = await sourceValue(source, readJson);
     const missing = keys.filter((key) => !(key in (doc ?? {})));
     if (missing.length) throw new Error(`${source} has no ${missing.join(", ")} for ${path}`);
-    const copy = (key) => (fields[key] ? doc[key].map((record) => pickFields(record, fields[key])) : doc[key]);
+    const copy = (key) => (fields[key] ? doc[key].map((record) => pickFields(record, fields[key]))
+      : omit[key] ? doc[key].map((record) => omitFields(record, omit[key])) : doc[key]);
     return { path, value: Object.fromEntries(keys.map((key) => [key, copy(key)])) };
   }));
 }
