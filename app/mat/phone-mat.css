@@ -227,11 +227,17 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-piles > span > i { font-style: normal; }
 /* The fan reaches to 4 px from the screen edges, so each card's uncovered strip stays at least a badge wide. */
 .phone-mat .pm-fan { position: relative; height: calc(var(--pm-card-w) * 1.4 + 30px); margin: 0 calc(4px - var(--pm-gutter)); padding: 0; list-style: none; touch-action: pan-y; }
-.phone-mat .pm-slot { position: absolute; bottom: 0; left: 50%; width: var(--pm-card-w); transform: translateX(calc(-50% + var(--x))) translateY(calc(var(--drop) + 6px)) rotate(var(--r)); transform-origin: 50% 100%; transition: transform .22s cubic-bezier(.2, .9, .3, 1.1), opacity .2s ease, filter .2s ease; }
-.phone-mat .pm-slot.is-playable { transform: translateX(calc(-50% + var(--x))) translateY(calc(var(--drop) - 6px)) rotate(var(--r)); }
+/* A slot's place in the fan is read by the slot's own transform and by nothing inside the card. Registered as
+   non-inheriting, a tap that moves every slot restyles seven slots, not seven slots and every node of their card faces. */
+@property --pm-slot-x { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --pm-slot-r { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --pm-slot-drop { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --pm-slot-s { syntax: "<number>"; inherits: false; initial-value: 1; }
+.phone-mat .pm-slot { position: absolute; bottom: 0; left: 50%; width: var(--pm-card-w); transform: translateX(calc(-50% + var(--pm-slot-x))) translateY(calc(var(--pm-slot-drop) + 6px)) rotate(var(--pm-slot-r)); transform-origin: 50% 100%; transition: transform .22s cubic-bezier(.2, .9, .3, 1.1), opacity .2s ease, filter .2s ease; }
+.phone-mat .pm-slot.is-playable { transform: translateX(calc(-50% + var(--pm-slot-x))) translateY(calc(var(--pm-slot-drop) - 6px)) rotate(var(--pm-slot-r)); }
 /* A digital card you can't play drops 16 px and keeps its art: its why-chip says why (app/mat/why-chip.ts). A First
    Printing raster has no chip, so it keeps the dimmed look. */
-.phone-mat .pm-slot.is-digital.is-unplayable { transform: translateX(calc(-50% + var(--x))) translateY(calc(var(--drop) + 10px)) rotate(var(--r)); }
+.phone-mat .pm-slot.is-digital.is-unplayable { transform: translateX(calc(-50% + var(--pm-slot-x))) translateY(calc(var(--pm-slot-drop) + 10px)) rotate(var(--pm-slot-r)); }
 .phone-mat .pm-slot.is-unplayable:not(.is-digital) { filter: saturate(.35) brightness(.84); }
 :root[data-theme="dark"] .phone-mat .pm-slot.is-unplayable:not(.is-digital) { filter: saturate(.35) brightness(.62); }
 /* A focused card rises above its neighbours, so its focus ring is never covered. */
@@ -243,7 +249,7 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 /* Each card's why-chip hangs above its top edge; behind a lifted card only their tails showed ("NOW NOW NOW"). The
    lifted card says why for itself, so the chips behind it wait until it is put back. */
 .phone-mat.has-stand .pm-fan .sf-why { visibility: hidden; }
-.phone-mat.has-stand .pm-slot { transform: translateX(calc(-50% + var(--x) * 1.08)) translateY(calc(var(--drop) + 18px)) rotate(var(--r)); }
+.phone-mat.has-stand .pm-slot { transform: translateX(calc(-50% + var(--pm-slot-x) * 1.08)) translateY(calc(var(--pm-slot-drop) + 18px)) rotate(var(--pm-slot-r)); }
 /* A spotlight tour lights a card in the fan (app/learn/tour): it comes in front of its neighbours so all of it is in reach. */
 .phone-mat .pm-slot:has([data-tour-lit]) { z-index: 60 !important; }
 .phone-mat.has-stand .pm-slot.is-selected { opacity: 0; }
@@ -469,16 +475,16 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat.is-auto .pm-slot .pm-card { box-shadow: 0 1px 0 var(--pf-line-strong); }
 /* The card Auto picked stands up out of the fan for a moment before it is played (the Design Lab's upright card). It
    rises only within the hand's own band, so it never covers your strip (HP and Focus) above the fan. */
-.phone-mat.is-auto .pm-slot.is-auto-pick { filter: none; opacity: 1; transform: translateX(calc(-50% + var(--x))) translateY(-12px) rotate(0deg) scale(1.06); }
+.phone-mat.is-auto .pm-slot.is-auto-pick { filter: none; opacity: 1; transform: translateX(calc(-50% + var(--pm-slot-x))) translateY(-12px) rotate(0deg) scale(1.06); }
 .phone-mat.is-auto .pm-slot.is-auto-pick .pm-card { border-color: var(--pf-auto-pick); box-shadow: 0 0 0 3px var(--pf-auto-pick), 3px 5px 0 var(--pf-brass-text); }
 .phone-mat.is-auto .pm-slot.is-auto-pick::after {
   content: "Auto"; position: absolute; left: 50%; top: -4px; translate: -50% 0; z-index: 1; padding: 2px 7px;
   color: var(--pf-auto-tape-ink); background: var(--pf-auto-tape); border-radius: 2px; font: 800 10px/1.2 var(--pf-mono); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap;
 }
 /* Reduced motion: the picked card is highlighted where it lies instead of lifted. */
-.phone-mat.is-still.is-auto .pm-slot.is-auto-pick { transform: translateX(calc(-50% + var(--x))) translateY(calc(var(--drop) + 6px)) rotate(var(--r)); }
+.phone-mat.is-still.is-auto .pm-slot.is-auto-pick { transform: translateX(calc(-50% + var(--pm-slot-x))) translateY(calc(var(--pm-slot-drop) + 6px)) rotate(var(--pm-slot-r)); }
 @media (prefers-reduced-motion: reduce) {
-  .phone-mat.is-auto .pm-slot.is-auto-pick { transform: translateX(calc(-50% + var(--x))) translateY(calc(var(--drop) + 6px)) rotate(var(--r)); }
+  .phone-mat.is-auto .pm-slot.is-auto-pick { transform: translateX(calc(-50% + var(--pm-slot-x))) translateY(calc(var(--pm-slot-drop) + 6px)) rotate(var(--pm-slot-r)); }
 }
 /* The dock becomes the Take over bar: tape, Take over in the thumb zone, speed and Skip under it. */
 .phone-mat .pm-dock--auto { gap: 0; padding-top: 10px; }
@@ -501,17 +507,17 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-hand[data-hand="wide"] .pm-fan { height: calc(var(--pm-card-w) * 1.4 + 44px); }
 .phone-mat .pm-hand[data-hand="wide"] .pm-slot { transform-origin: 50% 210%; }
 .phone-mat .pm-hand[data-hand="wide"] .pm-slot,
-.phone-mat .pm-hand[data-hand="wide"] .pm-slot.is-digital.is-unplayable { transform: translateX(calc(-50% + var(--x))) translateY(calc(var(--drop) + 18px)) rotate(var(--r)); }
-.phone-mat .pm-hand[data-hand="wide"] .pm-slot.is-playable { transform: translateX(calc(-50% + var(--x))) translateY(calc(var(--drop) + 4px)) rotate(var(--r)); }
+.phone-mat .pm-hand[data-hand="wide"] .pm-slot.is-digital.is-unplayable { transform: translateX(calc(-50% + var(--pm-slot-x))) translateY(calc(var(--pm-slot-drop) + 18px)) rotate(var(--pm-slot-r)); }
+.phone-mat .pm-hand[data-hand="wide"] .pm-slot.is-playable { transform: translateX(calc(-50% + var(--pm-slot-x))) translateY(calc(var(--pm-slot-drop) + 4px)) rotate(var(--pm-slot-r)); }
 
 /* Spotlight: one card upright and full size in the hand; the rest small and fanned behind it, in hand order. */
 .phone-mat .pm-hand[data-hand="spotlight"] .pm-fan { height: calc(var(--pm-card-w) * 1.4 + 20px); }
 .phone-mat .pm-hand[data-hand="spotlight"] .pm-slot,
 .phone-mat .pm-hand[data-hand="spotlight"] .pm-slot.is-playable,
-.phone-mat .pm-hand[data-hand="spotlight"] .pm-slot.is-digital.is-unplayable { transform-origin: 50% 100%; transform: translateX(calc(-50% + var(--x))) translateY(calc(var(--drop) + 4px)) rotate(var(--r)) scale(var(--s)); }
+.phone-mat .pm-hand[data-hand="spotlight"] .pm-slot.is-digital.is-unplayable { transform-origin: 50% 100%; transform: translateX(calc(-50% + var(--pm-slot-x))) translateY(calc(var(--pm-slot-drop) + 4px)) rotate(var(--pm-slot-r)) scale(var(--pm-slot-s)); }
 /* The cards behind wait their turn: their why-chips and hints show when they stand up. */
 .phone-mat .pm-hand[data-hand="spotlight"] .pm-slot.is-behind :is(.sf-why, .pm-card-hint) { visibility: hidden; }
-.phone-mat.has-stand .pm-hand[data-hand="spotlight"] .pm-slot { transform: translateX(calc(-50% + var(--x))) translateY(calc(var(--drop) + 18px)) rotate(var(--r)) scale(var(--s)); }
+.phone-mat.has-stand .pm-hand[data-hand="spotlight"] .pm-slot { transform: translateX(calc(-50% + var(--pm-slot-x))) translateY(calc(var(--pm-slot-drop) + 18px)) rotate(var(--pm-slot-r)) scale(var(--pm-slot-s)); }
 
 /* Rail: no overlap; one row of full cards that scrolls sideways (snap), the whole face of each card in view. */
 .phone-mat .pm-hand[data-hand="rail"] .pm-fan { display: flex; gap: 8px; height: auto; margin: 0 calc(0px - var(--pm-gutter)); padding: 30px var(--pm-gutter) 8px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--pm-gutter); touch-action: pan-x pan-y; scrollbar-width: thin; }
