@@ -76,6 +76,7 @@ export function LostAndFound({ state, readOnly }: { state: CareerState; readOnly
     {ceremony && <PackCeremony source={{ id: "lost-and-found", kind: "booster", name: "Lost & Found", tagline: `Found in ${tray.owner}'s locker.`, catalogIds: [ceremony.card] }}
       cards={[entryFor(ceremony.card)]} packNumber={1} remaining={0} mode="career" daily plan={ceremony.plan} completion={ceremony.completion}
       imageUrlFor={(card) => imageFor(card.catalogId)}
+      artFor={(card) => imageFor(card.catalogId)}
       faceFor={(card) => faces ? <CollectionCardArt cardKey={card.catalogId} faces={faces} size="md" /> : null}
       onKeepGoing={() => undefined} onDone={() => setCeremony(null)}
       returnFocus={() => trayRef.current?.querySelector<HTMLElement>(".is-mine") ?? null} />}

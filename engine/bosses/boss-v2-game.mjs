@@ -25,6 +25,7 @@ const shownEntry = ({ card: _card, ...entry }) => entry;
 
 export class SecondPrintingBossV2Game extends SecondPrintingBossGame {
   constructor(data, config = {}) {
+    // Opt-in, so every other Boss fight, save and replay keeps its byte-identical digest (docs/boss-encounter-v2.md).
     if (config.bossRevision !== BOSS_RULES_REVISION) throw new Error(`Boss rules revision ${config.bossRevision} is not dealt by this game`);
     // Revision 2 encounters come from content/bosses; legacy encounter data never mixes in.
     const { encounters: _legacy, ...rest } = config;
@@ -48,6 +49,7 @@ export class SecondPrintingBossV2Game extends SecondPrintingBossGame {
 
   startEncounter(index) {
     super.startEncounter(index);
+    // The seat's constructor loads stage 0 before this class's fields exist; the constructor starts that stage itself.
     if (this.v2Encounters) this.startV2Stage(index);
   }
 
