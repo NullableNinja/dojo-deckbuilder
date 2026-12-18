@@ -29,12 +29,14 @@ test("exactly one bar tab is current: the stand-in on its own page, never Play b
   assert.deepEqual(on({ page: "fundamentals" }), [["cards", "true"]], "the case file is inside Learn");
   assert.deepEqual(on({ page: "quickstart", topic: "combat" }), [["cards", "true"]], "the briefing is inside Learn");
   assert.deepEqual(on({ page: "playtest" }), [["play", "page"]]);
-  assert.deepEqual(on({ page: "kata" }), [["play", "true"]], "a deeper Play page is still inside Play");
+  assert.deepEqual(on({ page: "kata" }), [["cards", "true"]], "the Kata shelf is inside The Fundamentals, so inside Learn (W2-10, decision SN-48)");
   assert.deepEqual(on({ page: "rules" }), [["desk", "true"]]);
   assert.deepEqual(on({ page: "cards" }), [], "a direct link to the closed Card Library lights no tab, not the stand-in");
   assert.deepEqual(on({ page: "collection" }), []);
   const open = barTabs(() => false);
-  assert.deepEqual(open.map((tab) => [tab.id, barCurrent(open, tab.id, { page: "fundamentals" })]).filter(([, current]) => current), [["play", "true"]], "with Cards open, The Fundamentals sits inside Play as before");
+  for (const page of ["learn", "fundamentals", "kata", "quickstart"]) {
+    assert.deepEqual(open.map((tab) => [tab.id, barCurrent(open, tab.id, { page })]).filter(([, current]) => current), [["play", "true"]], `with Cards open, ${page} sits inside Play with the rest of Learn`);
+  }
 });
 
 test("the bar draws no seal, no level and no 'sealed' label", () => {

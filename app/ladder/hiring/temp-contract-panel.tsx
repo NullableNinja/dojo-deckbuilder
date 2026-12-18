@@ -214,6 +214,7 @@ const KEEP_REFUSED: Record<string, string> = {
   owned: "You already own that card. Pick another.",
   "not-collectible": "That card can't join a collection. Pick another.",
   "no-career": "Nothing is filed without a career.",
+  claimed: "A card from this contract is already kept, on this device or another.",
 };
 
 /** After enough hires (packs.json hiring-round keepCardAfterWins), one drafted card the player picks joins the collection. */

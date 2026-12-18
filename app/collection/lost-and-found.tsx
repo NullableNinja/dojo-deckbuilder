@@ -16,6 +16,9 @@ const PICKS = picksPerDay(packsJson.earnRules);
 /** The engine's match modes (packs.json earnRules.modes): a receipt in one of them is a filed match. */
 export const MATCH_MODES = packsJson.earnRules.modes.map((entry) => entry.mode);
 const opener = economy as unknown as LostAndFoundEconomy<CareerState>;
+/** The pick refused because the career already took today's (perhaps on another device), or for any other reason. */
+const TAKEN_TOAST = { kind: "warning", eyebrow: "Lost & Found", title: "Already picked today", message: "Today's pick was taken, perhaps on another device. The locker opens again tomorrow.", duration: 3600 } as const;
+const STUCK_TOAST = { kind: "warning", eyebrow: "Lost & Found", title: "The locker sticks", message: "Nothing was filed. Try again in a moment.", duration: 3600 } as const;
 const seriesName = (id: string) => collectionSeriesName(economy.boosters.find((pack) => pack.id === id)?.name ?? "");
 
 export function LostAndFound({ state, readOnly }: { state: CareerState; readOnly: boolean }) {
@@ -39,7 +42,7 @@ export function LostAndFound({ state, readOnly }: { state: CareerState; readOnly
     const result = claimSlot(record, pack, slot, { storage: saveStorage, picks: PICKS, matchFiledToday: open, file: (card) => !careerStore.claimCard(card, { grantId: lostAndFoundGrant(day) }).error });
     const after = careerStore.get().state;
     if (result.error || !result.card || !after) {
-      toast({ kind: "warning", eyebrow: "Lost & Found", title: "The locker sticks", message: "Nothing was filed. Try again in a moment.", duration: 3600 });
+      toast(pickedInCareer(after?.claimedGrants, day) ? TAKEN_TOAST : STUCK_TOAST);
       return;
     }
     setRecord(result.record);

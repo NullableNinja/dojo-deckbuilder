@@ -1,5 +1,6 @@
 // The Field Manual page (#manual/<tab>/<entry>; docs/design/pages/pages-plan.md M4-M6). One reference folder with one
-// search box and six tabs: Terms · House rules · Rulings · Rewards · On the mat · Modes. Each tab opens on its one
+// search box and six folders: Terms · House rules · Rulings · Rewards · On the mat · Modes, as tabs on wide screens and
+// as one vertical accordion on phones (W2-22). Each tab opens on its one
 // thing (an index of chips, a pay table, the Two-Minute Table Judge), and every entry opens as a sheet with its own
 // address, so Back closes it. Entries whose wording waits for the owner carry a "draft" stamp. Every word and number
 // comes from app/learn/field-manual.ts; nothing here is copy of its own beyond the page's labels.
@@ -50,18 +51,10 @@ export default function FieldManualPage({ tab: routeTab, entry: routeEntry }: { 
       <div className="reference-lookup-actions"><SearchAllReferences query={query} /><ReturnToMatch /></div>
     </header>
     {query.trim() ? <SearchResults key={query.trim()} query={query} results={results} onOpen={open} />
-      : <>{compact && <label className="manual-folder-select">Reference folder <select value={tab} onChange={(event) => {
-        const next = event.target.value;
-        if (isManualTab(next)) navigate({ page: "manual", tab: next });
-      }}>{TABS.map((entry) => <option key={entry.id} value={entry.id}>{entry.label}</option>)}</select></label>}
-      <PageTabs id="manual" label="Field Manual tabs" tabs={TABS} value={tab} onChange={() => undefined} route={(next) => ({ page: "manual", tab: next })} pager={!compact} sticky={!compact} className="manual-folder">
-        <TermScope>{tab === "terms" ? <TermsTab onOpen={open} fold={compact} />
-          : tab === "house" ? <HouseTab onOpen={open} />
-          : tab === "rulings" ? <RulingsTab onOpen={open} />
-          : tab === "rewards" ? <RewardsTab onOpen={open} />
-          : tab === "mat" ? <MatTab onOpen={open} />
-          : <ModesTab onOpen={open} />}</TermScope>
-      </PageTabs></>}
+      : compact ? <ManualAccordion tab={tab} onOpen={open} />
+      : <PageTabs id="manual" label="Field Manual tabs" tabs={TABS} value={tab} onChange={() => undefined} route={(next) => ({ page: "manual", tab: next })} pager sticky className="manual-folder">
+        <FolderBody tab={tab} onOpen={open} fold={false} />
+      </PageTabs>}
     {SUPPORT_URL && <aside className="manual-about" aria-labelledby="manual-about-title" id="support">
       <h2 id="manual-about-title">About Paper-Fu</h2>
       <p>Paper-Fu is free to play, with no ads and no tracking. If it made your day, you can buy the dojo a coffee.</p>
@@ -72,6 +65,31 @@ export default function FieldManualPage({ tab: routeTab, entry: routeEntry }: { 
 }
 
 type Opens = { onOpen: (entry: ManualEntry) => void };
+
+/** One folder's contents: the same on a tab (wide screens) and inside an accordion fold (phones). */
+function FolderBody({ tab, onOpen, fold }: Opens & { tab: ManualTab; fold: boolean }) {
+  return <TermScope>{tab === "terms" ? <TermsTab onOpen={onOpen} fold={fold} />
+    : tab === "house" ? <HouseTab onOpen={onOpen} />
+    : tab === "rulings" ? <RulingsTab onOpen={onOpen} />
+    : tab === "rewards" ? <RewardsTab onOpen={onOpen} />
+    : tab === "mat" ? <MatTab onOpen={onOpen} />
+    : <ModesTab onOpen={onOpen} />}</TermScope>;
+}
+
+/**
+ * Phones (W2-22): the six folders as one vertical accordion under the page's one search. A fold is a native
+ * `details` in one named group, so opening one closes the others, and it is keyboard- and screen-reader-ready as is.
+ * The open fold is the address's tab (#manual/<tab>): opening another replaces the address, so Back leaves the page.
+ * Only the open folder renders its entries.
+ */
+function ManualAccordion({ tab, onOpen }: Opens & { tab: ManualTab }) {
+  return <div className="manual-accordion">{TABS.map((entry) => <details key={entry.id} name="manual-folders" className="manual-fold" open={entry.id === tab} onToggle={(event) => {
+    if (event.currentTarget.open && entry.id !== tab) replaceRoute({ page: "manual", tab: entry.id });
+  }}>
+    <summary><b>{entry.label}</b><small>{entry.hint}</small></summary>
+    {entry.id === tab && <FolderBody tab={entry.id} onOpen={onOpen} fold />}
+  </details>)}</div>;
+}
 
 function SearchResults({ query, results, onOpen }: Opens & { query: string; results: ManualEntry[] }) {
   const [limit, setLimit] = useState(SEARCH_PAGE_SIZE);

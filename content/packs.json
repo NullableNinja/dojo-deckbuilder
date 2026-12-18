@@ -486,8 +486,8 @@
         },
         {
           "id": "lost-and-found",
-          "enabled": true,
-          "summary": "Lost & Found: claiming the day's found pack costs `cost` (no new currency), or is free once a day after any filed match. Owner, Dec 17: on; the daily pick waits until the player has filed a match that day.",
+          "enabled": false,
+          "summary": "Lost & Found: claiming the day's found pack costs `cost` (no new currency), or is free once a day after any filed match; the daily pick waits until the player has filed a match that day. Owner, Dec 17: on. Held off (lead, Dec 18) until the wallet-ledger design (docs/design/wallet-ledger.md) can keep one card a day across two copies that each claimed offline.",
           "cost": {
             "ticket-stub": 1
           },

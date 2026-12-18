@@ -2,8 +2,8 @@
   "version": 1,
   "storyFirstVisit": {
     "title": "The Night Book",
-    "body": "You’re the Field Agent. The Night Receptionist records the case in the Night Book. In The Dish, you decide how to help Steve and fight as Auntie Parry.",
-    "button": "Play chapter 1"
+    "body": "You’re the Field Agent. Every case goes in the Night Book. In the first, you help Steve and fight as Auntie Parry.",
+    "button": "Open the first case"
   },
   "ladderFirstVisit": {
     "title": "Corporate Ladder",
