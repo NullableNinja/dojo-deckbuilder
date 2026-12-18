@@ -57,7 +57,7 @@ export default function FieldManualPage({ tab: routeTab, entry: routeEntry }: { 
       </PageTabs>}
     {SUPPORT_URL && <aside className="manual-about" aria-labelledby="manual-about-title" id="support">
       <h2 id="manual-about-title">About Dojo Deckbuilder</h2>
-      <p>Dojo Deckbuilder is free to play, with no ads and no tracking. If it made your day, you can buy the dojo a coffee.</p>
+      <p>Dojo Deckbuilder is free to play, with no tracking. If it made your day, you can buy the dojo a coffee.</p>
       <CoffeeLink variant="manual" />
     </aside>}
     <EntrySheet entry={named} onOpen={(entry) => replaceRoute({ page: "manual", tab: entry.tab, entry: entry.id })} onClose={close} />
