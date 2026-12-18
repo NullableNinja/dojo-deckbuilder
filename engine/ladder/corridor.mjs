@@ -153,7 +153,7 @@ export function chooseCorridor(run, index) {
   const won = rolled >= gamble.target;
   const paid = applyPlain(run, costEffects(gambleById(gamble.id)));
   const after = won ? applyPlain(paid, gambleById(gamble.id).payout) : paid;
-  return advance(after, { die: rolled, title: `${gamble.title}: rolled ${rolled}`, text: `${won ? `Won: ${gamble.payout}.` : `Needed ${gamble.target}. ${sentence(gamble.price.cash !== undefined ? `${gamble.price.cash} Petty Cash spent` : `${gamble.price.hp} HP spent`)}`} ${corridorLine(run, corridor.kept)}` });
+  return advance(after, { die: rolled, title: `${gamble.title}: rolled ${rolled}`, text: won ? `Won: ${gamble.payout}.` : `Needed ${gamble.target}. ${sentence(gamble.price.cash !== undefined ? `${gamble.price.cash} Petty Cash spent` : `${gamble.price.hp} HP spent`)}` });
 }
 
 /** The orders log's line for a corridor choice (engine/ladder/orders.mjs stepWords). */

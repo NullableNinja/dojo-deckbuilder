@@ -1,8 +1,8 @@
 // The corridor on the stage (engine/ladder/corridor.mjs): between a half floor and the floor above, roll two dice and
 // keep one, and at a corridor event take its gamble or walk away. Story's dice tray look (app/story/story-die.tsx, the
-// paper die) and its motion tiers (useFx): the dice tumble for a moment, and under reduced motion the faces show at
+// paper die, painted with Story's d6) and its motion tiers (useFx): the dice tumble for a moment, and under reduced motion the faces show at
 // once. Every face is the engine's seeded roll; this file only shows it and calls back. A gamble's die is never shown
-// before the roll is filed, so a reload cannot undo a loss. Loaded on its own (React.lazy) when a run reaches a corridor.
+// before the roll is filed, so a reload cannot undo a loss. Part of the Ladder's lazy route chunk, never Home's first paint.
 import { useEffect, useId, useRef, useState } from "react";
 import { PaperDie } from "../story/story-die";
 import { useFx } from "../ui/fx/use-fx";
@@ -10,6 +10,7 @@ import { chooseCorridor, corridorFor, directLadderChoice, pettyCash, type FieldR
 import { CORRIDOR } from "../../engine/ladder/corridor.mjs";
 import { cashWords } from "./ladder-stops-ui";
 import "./ladder-corridor.css";
+import paintedD6 from "../assets/story/pieces/die-d6.webp?url&no-inline";
 
 const TUMBLE_MS = 650;
 const faceRange = (faces: number[]) => (faces.length > 1 ? `${faces[0]}–${faces.at(-1)}` : String(faces[0]));
@@ -43,7 +44,7 @@ function KeepTray({ run, dice, choices, autopilot, save }: { run: FieldRun; dice
   useEffect(() => { if (rolled) keepRef.current?.focus({ preventScroll: true }); }, [rolled]);
   if (autopilot) return <p className="lcorridor-auto" role="status">Auto is rolling and keeping the best die…</p>;
   if (!rolled) return <div className="lcorridor-tray">
-    <div className="lcorridor-dice" aria-hidden="true">{dice.map((_, index) => <PaperDie key={index} value={null} idle={!tumbling} tumbling={tumbling} />)}</div>
+    <div className="lcorridor-dice" aria-hidden="true">{dice.map((_, index) => <PaperDie key={index} value={null} idle={!tumbling} tumbling={tumbling} image={tumbling ? paintedD6 : undefined} />)}</div>
     <button type="button" className="button primary lcorridor-roll" disabled={tumbling} onClick={() => tumble(() => setRolled(true))}>{tumbling ? "Rolling…" : "Roll two dice"}</button>
   </div>;
   return <div className="lcorridor-tray">
@@ -52,7 +53,7 @@ function KeepTray({ run, dice, choices, autopilot, save }: { run: FieldRun; dice
       {choices.map((choice, index) => <button key={index} ref={index === 0 ? keepRef : undefined} type="button" className="lcorridor-keep"
         aria-label={`Keep the ${choice.face}: ${choice.title}. ${choice.text}`}
         onClick={() => save(directLadderChoice(run, chooseCorridor(run, index)))}>
-        <PaperDie value={dice[index]} />
+        <PaperDie value={dice[index]} image={paintedD6} />
         <span><b>{choice.title}</b><small>{choice.text}</small></span>
       </button>)}
     </div>
@@ -69,7 +70,7 @@ function GambleTray({ run, corridor, autopilot, save }: { run: FieldRun; corrido
   return <div className="lcorridor-tray">
     <p className="lcorridor-cost"><b>{gamble.cost}</b> {gamble.odds}</p>
     {autopilot ? <p className="lcorridor-auto" role="status">Auto is deciding whether to roll…</p> : <>
-      <div className="lcorridor-dice" aria-hidden="true"><PaperDie value={null} idle={!tumbling} tumbling={tumbling} /></div>
+      <div className="lcorridor-dice" aria-hidden="true"><PaperDie value={null} idle={!tumbling} tumbling={tumbling} image={tumbling ? paintedD6 : undefined} /></div>
       <div className="lcorridor-actions">
         <button type="button" className="button primary lcorridor-roll" disabled={roll.disabled || tumbling} aria-describedby={short ? "lcorridor-short" : undefined} onClick={rollIt}>{tumbling ? "Rolling…" : roll.label}</button>
         <button type="button" className="button ghost" disabled={tumbling} onClick={() => save(directLadderChoice(run, chooseCorridor(run, 1)))}>{walk.label}</button>

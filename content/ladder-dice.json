@@ -91,7 +91,7 @@
       "declineCostHp": 0,
       "target": 4,
       "cost": {
-        "hp": 3
+        "hp": 2
       },
       "payout": [
         {
@@ -135,7 +135,7 @@
       "declineCostHp": 0,
       "target": 3,
       "cost": {
-        "hp": 4
+        "hp": 3
       },
       "payout": [
         {
@@ -182,7 +182,7 @@
       "declineCostHp": 0,
       "target": 3,
       "cost": {
-        "hp": 4
+        "hp": 3
       },
       "payout": [
         {
@@ -226,7 +226,7 @@
       "declineCostHp": 0,
       "target": 4,
       "cost": {
-        "hp": 5
+        "hp": 4
       },
       "payout": [
         {
@@ -251,7 +251,7 @@
       "declineCostHp": 0,
       "target": 5,
       "cost": {
-        "hp": 3
+        "hp": 2
       },
       "payout": [
         {

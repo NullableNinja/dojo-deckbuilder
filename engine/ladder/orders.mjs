@@ -129,7 +129,6 @@ function gainValue(before, after, styleId) {
         + value.maxHp * (after.maxHp - before.maxHp)
         + value.focus * (after.focus - before.focus)
         + (value.spare ?? 0) * ((after.spares ?? 0) - (before.spares ?? 0))
-        + (value.rerolls ?? 0) * ((after.rerolls ?? 0) - (before.rerolls ?? 0))
         + value.shred * fresh(after.removed, before.removed).length
         + value.card * fresh(after.added, before.added).reduce((sum, id) => sum + styleCardScore(id, styleId), 0)
         + value.equipment * fresh(after.equipment, before.equipment).reduce((sum, id) => sum + styleCardScore(id, styleId), 0);

@@ -1,7 +1,7 @@
 // The Corporate Ladder's stop panel, in the run view's stage (app/ladder/ladder-run-view.tsx): the stop the run is on,
 // with its header and its choice (a bout, an incident, finds, the Infirmary, a fork, the merchant or the corridor). Every stop is
 // drawn from what app/ladder/ladder-run.ts deals; nothing here reads a card, event or layout ID.
-import { lazy, Suspense, useId, useState, type ReactNode, type RefObject } from "react";
+import { useId, useState, type ReactNode, type RefObject } from "react";
 import { facingProps } from "../cards/card-art";
 import { economy } from "../career/career";
 import { opponentHpWords } from "../career/spare-uniform";
@@ -18,9 +18,8 @@ import type { useChainAfter } from "./ladder-chain-after";
 import { LadderObjectivePreview, LadderObjectiveProgress, useLadderPayPreview } from "./ladder-objective-preview";
 import { BY_ID, portrait, shortName } from "./ladder-fighters";
 import { PaperDie } from "../story/story-die";
-
-/** The corridor between floors (roll two, keep one): its own chunk, loaded when a run first reaches one. */
-const CorridorPanel = lazy(() => import("./ladder-corridor"));
+// The corridor rides in the Ladder's own lazy route chunk: a chunk of its own would add its name to Home's preload map.
+import CorridorPanel from "./ladder-corridor";
 
 const AUTO_TABLE = economy.packs.earnRules.tables.find((table) => table.id === "auto-battle");
 const AUTO_SHARE = AUTO_TABLE?.meritShare ?? 0;
@@ -208,7 +207,7 @@ export function StopPanel({ run, stop, compact, save, controls }: { run: FieldRu
     {stop.kind === "event" && <EventPanel run={run} stop={stop} save={save} />}
     {(stop.kind === "boon" || stop.kind === "supply" || stop.kind === "vending") && <FieldOffers key={`${run.id}:${run.stop}`} run={run} kind={stop.kind} compact={compact} onSave={save} />}
     {stop.kind === "infirmary" && <InfirmaryPanel run={run} save={save} />}
-    {resolverOf(stop.kind) === "keep-one" && <Suspense fallback={null}><CorridorPanel run={run} autopilot={controls.chain.running} save={save} /></Suspense>}
+    {resolverOf(stop.kind) === "keep-one" && <CorridorPanel run={run} autopilot={controls.chain.running} save={save} />}
     {stop.kind === "fork" && fork && <section className="field-fork" aria-labelledby="field-fork-title">
       <h2 id="field-fork-title">Choose a route</h2>
       <p className="field-flavor">Both routes meet again at the merchant.</p>
