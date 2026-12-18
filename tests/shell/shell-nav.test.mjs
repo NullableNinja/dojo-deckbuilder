@@ -82,7 +82,7 @@ test("page tabs are quiet: plain labels with an ink-blue underline, no folder ta
   assert.match(tab, /background: transparent/);
   assert.match(tab, /border-bottom: 3px solid transparent/);
   assert.doesNotMatch(tab, /border-radius: 8px 8px 0 0|--pf-action/);
-  assert.match(rule(globals, "  .page-tabs button.is-on"), /border-bottom-color: var\(--pf-blue\)/);
+  assert.match(rule(globals, "  .page-tabs button.is-on"), /border-bottom-color: var\(--pf-blue-line\)/, "the ink-blue rule, blue at night too (W2-24)");
   assert.doesNotMatch(rule(globals, "  .page-tabs button.is-on"), /--pf-action/, "no ember edge on the open tab");
   const tabs = read("app/ui/page-tabs.tsx");
   // An overflowing row pages anywhere. On phones, sticky and explicitly named strips also page from five topics.
