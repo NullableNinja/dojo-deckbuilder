@@ -48,7 +48,6 @@ function clearMatSave(raw: string) {
 import "./story.css";
 import { softFailure } from "../platform/soft-failure.ts";
 import { chapterLabel } from "./story-chapter-label";
-const StoryHeroCard = lazyWithRetry(() => import("./story-hero-card"));
 const SagaArcPicker = lazyWithRetry(() => import("./story-arc").then((module) => ({ default: module.SagaArcPicker })));
 const KeepsakePicker = lazyWithRetry(() => import("./story-keepsake").then((module) => ({ default: module.KeepsakePicker })));
 const SagaWatch = lazyWithRetry(() => import("./story-watch"));
@@ -321,9 +320,8 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
   }
 
   return <main className="saga-page">
-    <Suspense fallback={null}><StoryHeroCard fresh={!saga.run && !sagaProgress(saga).won.length} /></Suspense>
     <Suspense fallback={<p className="saga-watch-loading" role="status">Opening the chapter picker…</p>}>
-      <SagaArcPicker env={env} progress={sagaProgress(saga)} shelf={shelfOf(env, saga)} initialArc={(saga.run?.night ? saga.parkedRun : saga.run)?.arcId} onPlay={play} />
+      <SagaArcPicker env={env} progress={sagaProgress(saga)} shelf={shelfOf(env, saga)} initialArc={(saga.run?.night ? saga.parkedRun : saga.run)?.arcId} onPlay={play} fresh={!saga.run && !sagaProgress(saga).won.length} />
     </Suspense>
     <PickerFooter />
   </main>;
