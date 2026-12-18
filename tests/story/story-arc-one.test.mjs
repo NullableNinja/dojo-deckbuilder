@@ -13,7 +13,7 @@ import { boutOdds, oddsKey, quickFileOpen } from "../../engine/story/odds.mjs";
 import { checkPackage, topologyReport } from "../../engine/story/package-check.mjs";
 import { loadRefs } from "../../scripts/lib/story-package-fs.mjs";
 import { indexPackage, livingDojoNodesOf } from "../../engine/story/package.mjs";
-import { ARCHIVE_KEY, SAGA_KEY, V1_KEY, arcHandoff, chapterStamp, emptySaga, nextOnDocket, parseSaga, pendingHandoff, recordChapterResult, sagaSpine, takeHandoff } from "../../engine/story/saga.mjs";
+import { ARCHIVE_KEY, SAGA_KEY, V1_KEY, actsOpened, arcHandoff, chapterStamp, emptySaga, nextOnDocket, parseSaga, pendingHandoff, recordChapterResult, sagaSpine, takeHandoff } from "../../engine/story/saga.mjs";
 import { autoAction } from "../../engine/story/sim.mjs";
 import { absorbV1, commitSaga, finishRun, holdsLog, pickKeepsake, readSaga, reconcileSaga, runState, startChapter, startHandoff, startRun, withActions } from "../../app/story/story-store.ts";
 import { boutPay, decisionOf, levelUpPreviews } from "../../app/story/story-view.ts";
@@ -352,4 +352,26 @@ test("the text budget (S1-15): every Act I case's stop shows four boxes or fewer
   // Lines that answer world flags excluding each other count once: a run sees one of them.
   const steve = demoRaw().chapters.find((entry) => entry.chapter.id === "ch-033-1").script.scenes["ch-033-1.mid"].beats;
   assert.equal(steve.filter((beat) => beat.when).length, 2);
+});
+
+test("retention: every Act I case names the next lead when it completes, and the last one opens Act II", () => {
+  const PKG = demoEnv().pkg;
+  const arcOf = (chapterId) => [...PKG.arcs.values()].find((arc) => arc.chapters.includes(chapterId)).id;
+  const win = (saga, chapterId) => recordChapterResult(PKG, saga, { arcId: arcOf(chapterId), chapterId, won: true }).saga;
+  const line = [["parry-1", "arc-bento"], ["bento-1", "arc-006"], ["ch-006-1", "arc-033"], ["ch-033-1", "arc-005"], ["ch-005-1", "arc-031"]];
+  let saga = emptySaga(PKG);
+  for (const [chapterId, nextArc] of line) {
+    const before = saga;
+    saga = win(saga, chapterId);
+    assert.equal(arcHandoff(PKG, saga, arcOf(chapterId))?.arcId, nextArc, `${chapterId} hands off to ${nextArc}`);
+    assert.ok(arcHandoff(PKG, saga, arcOf(chapterId)).tease, "with a teaser (the next arc's own tease)");
+    const opened = actsOpened(PKG, before, saga);
+    if (chapterId === "ch-005-1") {
+      assert.equal(opened.length, 1);
+      assert.equal(opened[0].act, "II");
+      assert.ok(opened[0].arcs >= 5, "Act II opens with its arcs");
+    } else assert.deepEqual(opened, [], `${chapterId} opens no new act`);
+  }
+  const carlFirst = win(win(win(emptySaga(PKG), "parry-1"), "ch-006-1"), "bento-1");
+  assert.equal(arcHandoff(PKG, carlFirst, "arc-bento"), null, "Bento's hand-off to Carl is not offered once Carl's case is complete");
 });

@@ -15,7 +15,7 @@
   .paper-bag-mark { display: grid; place-items: center; width: 48%; aspect-ratio: 1; border: 3px solid var(--bag-ink); color: var(--bag-ink); font: 400 clamp(10px, calc(var(--bag-w) * .1), 20px)/.9 var(--pf-display); text-transform: uppercase; transform: rotate(-4deg); }
   /* "DECKBUILDER" fits its box down to a 96px bag: tighter tracking and a font that scales with the bag (W1-20). */
   .paper-bag-mark small { font: 700 clamp(5px, calc(var(--bag-w) * .045), 9px)/1 var(--pf-label); letter-spacing: .04em; white-space: nowrap; }
-  .paper-bag-label { max-width: 92%; padding: 5px 8px; background: #fffaf0; color: #3b2f17; box-shadow: 2px 2px 0 rgba(0, 0, 0, .25); font: 400 clamp(10px, calc(var(--bag-w) * .085), 18px)/1 var(--pf-display); text-transform: uppercase; transform: rotate(3deg); text-wrap: balance; }
+  .paper-bag-label { max-width: 92%; padding: 5px 8px; background: var(--pf-cutout-paper); color: #3b2f17; box-shadow: 2px 2px 0 rgba(0, 0, 0, .25); font: 400 clamp(10px, calc(var(--bag-w) * .085), 18px)/1 var(--pf-display); text-transform: uppercase; transform: rotate(3deg); text-wrap: balance; }
   .paper-bag-note { color: #3b2f17; font: 700 clamp(7px, calc(var(--bag-w) * .05), 11px)/1.2 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
   /* Small bags (the series picker) carry the mark only; the series name is printed under them. */
   .paper-bag--sm :is(.paper-bag-label, .paper-bag-note, .paper-bag-stamp) { display: none; }
