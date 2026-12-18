@@ -107,6 +107,12 @@
     .pack-counter-bag .paper-bag { --bag-w: min(70vw, 260px, 78cqi); }
     .pack-counter-step { display: flex; align-items: center; justify-content: center; gap: 10px; }
   }
+  /* Phones, upright or on their side: the one action rides pinned above the tab bar while the counter is on screen
+     (the shell's one pinned bottom, W1-07), so a 390×844 phone opens a pack without scrolling. */
+  @media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
+    .pack-counter-hero { overflow: clip; }
+    .pack-counter-open { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 3; }
+  }
   @media (max-width: 600px) {
     .series-binder { padding: 12px; }
     .series-binder-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
