@@ -29,7 +29,7 @@ import type { SavedSession, TableOptions } from "../mat/engine-session";
 import { ENGINE_DUEL_STORAGE_KEY, NEEDS_THE_PLAYER, savedDuelEvent } from "../play/launch-queue";
 import { attemptsLeft, closeCoachedAttempt, equipmentRule, fileDamage, nextPayWords, readReview, REVIEW, REVIEW_MILESTONES, rewardLabel, reviewFor, saveCoachedAttempt, startCoachedAttempt, weekKey, type CoachedAttemptSave, type ReviewReportSave } from "./quarterly-review";
 import { navigate } from "../shell/routing";
-import { weeklySetup } from "./quarterly-raid";
+import { handoffFighters, weeklySetup } from "./quarterly-raid";
 import "./quarterly-review.css";
 import { FoldPay, LeadOn } from "../result/result-primary";
 import { VerdictPanel } from "../ui/verdict-panel";
@@ -209,8 +209,7 @@ function useReviewAttempt(week: string, selectedFighter: string | undefined, own
 
   const handoffEvent = (id: string) => ({ kind: "weekly", id: week, attemptId: id, from: "#today/review", context: { title: REVIEW.title, facts: [] } });
   const openMat = (saved: SavedSession, id: string, allowReplace = false) => {
-    const [fighterId, opponentId = fighterId] = saved.setup.fighters; // a V3 raid names only your lead
-    openActivityBout({ mode: "quick-duel", fighterId, opponentId, seed: saved.setup.seed, table: saved.setup.table as TableOptions, difficulty: saved.setup.difficulty ?? REVIEW.difficulty, event: handoffEvent(id), restore: saved, auto: NEEDS_THE_PLAYER }, { replaceConfirmed: allowReplace });
+    openActivityBout({ ...handoffFighters(saved.setup), seed: saved.setup.seed, table: saved.setup.table as TableOptions, difficulty: saved.setup.difficulty ?? REVIEW.difficulty, event: handoffEvent(id), restore: saved, auto: NEEDS_THE_PLAYER }, { replaceConfirmed: allowReplace });
   };
   const start = () => {
     setIssue("");
