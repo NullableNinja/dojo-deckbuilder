@@ -57,7 +57,7 @@ export function createChapterRun(env, { arcId, chapterId, seed, protagonistTags,
   if (carry.keepsake && pkg.deskItems.has(carry.keepsake)) applyEffects(env, state, [{ kind: "deskItem.add", id: carry.keepsake }], []);
   if (carry.introScene && chapter.script?.scenes?.[carry.introScene]) enqueue(state, { kind: "scene", scene: carry.introScene, intro: true });
   // A stop marked `atStart` (a case's cold open) plays before the first roll, so nothing is dealt before the story begins.
-  for (const stop of chapter.storyStops ?? []) if (stop.atStart && !state.seenScenes.includes(stop.scene)) enqueue(state, { kind: "scene", scene: stop.scene, intro: true });
+  for (const stop of chapter.storyStops ?? []) if (stop.atStart && !state.seenScenes.includes(stop.scene)) enqueue(state, { kind: "scene", scene: stop.scene });
   return state;
 }
 
