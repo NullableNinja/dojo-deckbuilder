@@ -6,6 +6,7 @@
 // It is a non-modal dialog: the page behind it is inert, the bar stays live so the Desk tab closes it again. Escape
 // clears the search, then closes; focus goes back to whatever opened it.
 import { CoffeeLink } from "../platform/support-links";
+import { deskSearchStatus } from "./desk-search-status";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import type { CareerSummary } from "../career/career-summary";
 import { fighterPortraitUrl } from "../mat/fighter-art";
@@ -182,10 +183,10 @@ export function Desk({ route, focusSearch, live, summary, sealOf, onNavigate, on
           <span className="desk-live-copy"><small>{live.eyebrow}</small><b>{live.title}</b></span><span className="desk-chev" aria-hidden="true">›</span>
         </a>}
       </div>
-      <p className="sr-only" role="status">{query.trim().length >= 2 ? `${results.length} ${results.length === 1 ? "result" : "results"}` : ""}</p>
+      <p className="sr-only" role="status">{deskSearchStatus(query, Boolean(searchIndex), ordered.length)}</p>
       <div id={resultsId} className="desk-results" role="listbox" aria-label="Search results" hidden={!searching}>
         {searching && query.trim().length < 2 && <p className="desk-empty">Keep typing: a mode, a card or a rules word.</p>}
-        {searching && query.trim().length >= 2 && !searchIndex && <p className="desk-empty" role="status">Searching the cabinet…</p>}
+        {searching && query.trim().length >= 2 && !searchIndex && <p className="desk-empty">Searching the cabinet…</p>}
         {searching && query.trim().length >= 2 && searchIndex && !ordered.length && !(onSignIn && SIGN_IN_WORDS.test(query.trim())) && <p className="desk-empty">Nothing on file for “{query.trim()}”. Try a mode, a card or a rules word.</p>}
         {groups.map((group) => <div key={group.type} role="group" aria-labelledby={`${resultsId}-${group.type}`} className="desk-result-group">
           <h3 id={`${resultsId}-${group.type}`}>{SEARCH_GROUP_LABELS[group.type]}</h3>
