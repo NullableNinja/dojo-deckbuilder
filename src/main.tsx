@@ -13,6 +13,7 @@ import { prepareSaves } from "../app/platform/save-startup.ts";
 
 import { saveKey } from "../app/platform/save-manifest.ts";
 import { loadedAssetPaths } from "../app/shell/loaded-assets.ts";
+import { softFailure } from "../app/platform/soft-failure.ts";
 if (import.meta.env.DEV && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     const scope = new URL(import.meta.env.BASE_URL, window.location.origin).toString();
@@ -37,7 +38,7 @@ if (import.meta.env.PROD && import.meta.env.MODE !== "offline" && "serviceWorker
   const keepLoaded = () => navigator.serviceWorker.ready.then((registration) => {
     const paths = loadedAssetPaths(performance.getEntriesByType("resource").map((entry) => entry.name), new URL(import.meta.env.BASE_URL, window.location.href).href);
     registration.active?.postMessage({ type: "KEEP_LOADED", paths });
-  }).catch(() => undefined);
+  }).catch((error: unknown) => softFailure("service-worker-keep-loaded", error));
   window.addEventListener("load", () => {
     navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { updateViaCache: "none" })
       .then((registration) => registration.update())
