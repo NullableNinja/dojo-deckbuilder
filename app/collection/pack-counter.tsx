@@ -36,7 +36,7 @@ type CounterAction =
   | { kind: "none"; label: string; note: string };
 
 /** The series last chosen this visit, stored as its bare id (no JSON). Blocked storage: chosen for this page only. */
-const chosenSeriesRecord = defineRecord<string | null>({
+const chosenSeriesRecord = defineRecord<string | null>({ label: "Pack Counter setting",
   key: SERIES_KEY, version: 1, empty: () => null,
   deserialize: (text) => text, serialize: (id) => id ?? "", parse: (value) => typeof value === "string" ? value : null,
 });
@@ -195,7 +195,7 @@ export function PackCounter({ series, state, readOnly, seriesId }: { series: Ser
     <CounterHero chosen={chosen} action={action} tickets={tickets} cash={cash} onAct={act} steps={{ series, index: series.indexOf(chosen), onChoose: choose }} />
     <div className="pack-counter-next-actions">
       {remaining > 0 && <button type="button" className="button ghost" aria-haspopup="dialog" onClick={() => setReviewingMissing(true)}>{remaining} missing · View cards</button>}
-      <a className="button ghost" href={serializeRoute({ page: "manual", tab: "rewards", entry: "booster-ticket" })}>How to earn tickets</a>
+      <a className="button ghost" href={serializeRoute({ page: "manual", tab: "rewards" })}>How to earn tickets</a>
     </div>
     <FileSheet open={reviewingMissing} onClose={() => setReviewingMissing(false)} eyebrow={collectionSeriesName(chosen.name)} title="Missing from your collection">
       <p>{remaining ? `A pack contains up to ${plural(chosen.cardsPerPack, "new card")} from this list.` : "You have collected every card in this series."}</p>

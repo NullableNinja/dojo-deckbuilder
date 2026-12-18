@@ -103,7 +103,8 @@
   }
 
   /* Instant Replay page */
-  .replay-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; padding-block: 28px 56px; color: var(--pf-ink); }
+  /* align-content: start: on a tall screen the rows keep their own height instead of stretching to the page (W1-24). */
+  .replay-page { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 22px; padding-block: 28px 56px; color: var(--pf-ink); }
   .replay-error, .replay-quiet, .replay-empty { margin: 0; color: var(--pf-ink-soft); }
   .replay-error { border-left: 4px solid var(--pf-danger); padding: 8px 12px; background: var(--pf-surface-raised); color: var(--pf-ink); }
 
@@ -151,7 +152,7 @@
   :root[data-theme="dark"] .replay-desk b { color: var(--pf-brass); }
   .replay-transport, .replay-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .replay-actions .button, .replay-hero-actions .button { min-width: 44px; min-height: 44px; }
-  .replay-actions .button:disabled, .replay-transport button:disabled { cursor: not-allowed; opacity: .55; }
+  .replay-transport button:disabled { cursor: not-allowed; opacity: .55; }
   .replay-practice-note { font-size: 14px; color: var(--pf-ink-soft); }
   :is(.replay-transport, .replay-speed) button { min-width: 44px; min-height: 44px; padding: 0 10px; border: 2px solid var(--pf-line-strong); border-radius: 6px; color: var(--pf-ink); background: var(--pf-surface-raised); font: 700 14px/1 var(--pf-label); cursor: pointer; }
   .replay-transport button.is-play { color: var(--pf-on-action); border-color: var(--pf-stage-edge); background: var(--pf-action); }
@@ -187,6 +188,7 @@
     .replay-seat b { font-size: 16px; overflow-wrap: anywhere; }
     .replay-seat { gap: 4px; }
     .replay-portrait { width: min(45px, 100%); }
+    :root:has(.replay-transport) { --pf-pinned-dock-height: 64px; } /* focus lands clear of it (A11Y-K1) */
     .replay-transport { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 3; column-gap: 4px; row-gap: 0; padding: 4px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); background: var(--pf-surface); }
     .replay-transport .is-play, .replay-transport button:nth-of-type(4) { flex: 1; }
     .replay-scrub { flex: 1 0 75%; }

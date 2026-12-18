@@ -1,4 +1,4 @@
-// Packs the offline build into Paper-Fu-offline.zip: dist/, the local server and launchers for each platform
+// Packs the offline build into Dojo-Deckbuilder-offline.zip: dist/, the local server and launchers for each platform
 // (npm run package:offline).
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
@@ -11,7 +11,7 @@ import { modeSummary } from "../../engine/modes.mjs";
 const repo = resolve(process.cwd());
 const packageRoot = resolve(repo, "offline-package");
 const stage = resolve(packageRoot, "dojo-deckbuilder-offline");
-const zip = resolve(packageRoot, "Paper-Fu-offline.zip");
+const zip = resolve(packageRoot, "Dojo-Deckbuilder-offline.zip");
 const data = await loadGameData();
 const modes = modeSummary(data);
 const require = createRequire(import.meta.url);

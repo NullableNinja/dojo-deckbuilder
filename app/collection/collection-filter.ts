@@ -15,7 +15,7 @@ const KEY = saveKey("paper-fu-collection-filter");
 
 const isOwnershipFilter = (value: unknown): value is OwnershipFilter => OWNERSHIP_FILTERS.some((entry) => entry.id === value);
 /** The filter kept for this visit, stored as its bare id (no JSON). Blocked storage: the filter applies for this page. */
-const filterRecord = defineRecord<OwnershipFilter>({
+const filterRecord = defineRecord<OwnershipFilter>({ label: "collection filter setting",
   key: KEY, version: 1, empty: () => "all",
   deserialize: (text) => text, serialize: (filter) => filter, parse: (value) => isOwnershipFilter(value) ? value : null,
 });
