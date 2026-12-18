@@ -149,7 +149,7 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
   const banter = usePostMatchBanter({ matchId, mode: banterMode, game, humanSeat: human, personnelId });
   const returnTo = eventReturn(kind, kind === "forge" ? session.setup.event?.id : session.setup.event?.from);
   const label = matchLabel(session.setup.mode, kind);
-  const firstPack = useFirstPack(kind === "orientation", () => headingRef.current);
+  const firstPack = useFirstPack(kind === "orientation", () => document.querySelector<HTMLElement>(".mr-dock .mr-btn-primary") ?? headingRef.current);
   const view = resultView({
     kind, eventName: label, returnTo, won, friendly, allAuto, firstPack: firstPack.offered,
     // The K.O. Poster draws the knockout's two fighters at any seat count (app/replay/ko-poster-model.ts posterSeats).
@@ -270,7 +270,7 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
           </footer>
         </TermScope>
       </section>
-      <p className="sr-only" aria-live="polite">{announce}</p>
+      <p className="sr-only" aria-live="polite">{firstPack.filed === null ? announce : `Pack opened: ${firstPack.filed} ${firstPack.filed === 1 ? "card" : "cards"} filed. Next: ${actionLabel(actions.primary)}.`}</p>
     </div>
     {firstPack.ceremony}
     {sheet === "pay" && <ResultSheet kind="pay" eyebrow="Department payroll · Form PF-1" title={view.receipt === "orientation" ? "Certificate of Orientation" : "How it adds up"} onClose={close}>

@@ -134,7 +134,7 @@ type FooterProps = {
  *  head's close button, so the thumb zone never holds a full-width Close (design study W1-20). */
 export function PackCeremonyFooter({ phase, footNote, ticketsLeft, faceDown, canKeepGoing, loan, onTear, onRevealAll, onKeepGoing, onDone }: FooterProps) {
   return <footer className="pack-ceremony-actions">
-    <span>{footNote}{ticketsLeft !== null && phase === "summary" && <> · <b className="pack-ceremony-tickets">{ticketsLeft} {ticketsLeft === 1 ? "ticket" : "tickets"} left</b></>}</span>
+    <span>{footNote}{ticketsLeft !== null && phase === "summary" && <> · <b className="pack-ceremony-tickets">{ticketsLeft} {ticketsLeft === 1 ? "ticket" : "tickets"} {onKeepGoing ? "left" : "saved for the Pack Counter"}</b></>}</span>
     <div>
       {phase === "sealed" && <button type="button" className="button primary pack-tear" onClick={onTear}>Tear it open</button>}
       {phase === "dealt" && faceDown > 0 && <button type="button" className="button ghost" onClick={onRevealAll}>Reveal all</button>}

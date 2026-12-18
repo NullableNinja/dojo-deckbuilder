@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { loadEconomy } from "../../scripts/lib/economy-inputs.mjs";
+import { firstPackOfferFor } from "../../app/collection/first-pack-offer.ts";
 
 const packs = JSON.parse(readFileSync(new URL("../../content/packs.json", import.meta.url), "utf8"));
 const withFirstPack = (enabled) => ({ ...packs, boosterRules: { ...packs.boosterRules, firstPack: { ...packs.boosterRules.firstPack, enabled } } });
@@ -54,4 +55,14 @@ test("a merged career keeps the claim: a second device's copy cannot be offered 
   const opened = on.openBooster(state, offer.seriesId, null, { grantId: offer.grantId }).state;
   const merged = on.mergeCareers(fresh(on), opened);
   assert.equal(on.firstPackOffer(merged), null);
+});
+
+test("nothing is offered where nothing may be spent: Open Dojo, a read-only copy, or no career in use", () => {
+  const state = fresh(on);
+  assert.equal(on.firstPackOffer({ ...state, openDojo: true }), null, "the engine refuses under Open Dojo, like the Pack Counter");
+  const snapshot = (status, over = {}) => ({ status, state: { ...state, ...over }, restoredFromBackup: false });
+  assert.ok(firstPackOfferFor(snapshot("career"), on.firstPackOffer), "a career this device can write to");
+  assert.equal(firstPackOfferFor(snapshot("read-only"), on.firstPackOffer), null, "a copy from a newer version");
+  assert.equal(firstPackOfferFor(snapshot("career", { openDojo: true }), on.firstPackOffer), null, "Open Dojo");
+  assert.equal(firstPackOfferFor({ status: "everything", state: null, restoredFromBackup: false }, on.firstPackOffer), null, "everything unlocked");
 });

@@ -256,11 +256,11 @@ export function drawFoil(e, state, at = null) {
 /**
  * The first pack (packs.json boosterRules.firstPack): a career that has never opened a pack may open one with a ticket
  * it already holds, before the Pack Counter opens. Returns the series to open and the grant id that makes it once per
- * career, or null (switched off, already claimed, a pack already opened, or nothing it can open).
+ * career, or null (switched off, Open Dojo on, already claimed, a pack already opened, or nothing it can open).
  */
 export function firstPackOffer(e, state) {
   const { boosterBlocker, firstPackRules, seriesStatus } = e;
-  if (!firstPackRules?.enabled || !state || state.packHistory.length || alreadyPaid(state, firstPackRules.grantId)) return null;
+  if (!firstPackRules?.enabled || !state || state.openDojo || state.packHistory.length || alreadyPaid(state, firstPackRules.grantId)) return null;
   const series = seriesStatus(state).find((entry) => entry.unlocked && !entry.complete);
   return series && !boosterBlocker(state, series.id) ? { seriesId: series.id, grantId: firstPackRules.grantId } : null;
 }

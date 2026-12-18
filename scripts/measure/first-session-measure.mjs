@@ -74,9 +74,13 @@ async function openFirstPack(page) {
   const done = page.getByRole("button", { name: "Done" });
   await done.waitFor({ timeout: 15000 });
   const cards = await page.locator(".pack-ceremony [data-card], .pack-ceremony li").count();
+  const footer = (await page.locator(".pack-ceremony-actions").innerText()).replace(/\s+/g, " ").trim();
   await mark("The first pack's cards are revealed", "03b-first-pack");
   await done.click();
-  return { taps: 4, cardsShown: cards };
+  await page.waitForTimeout(400);
+  const focusAfter = await page.evaluate(() => document.activeElement?.textContent?.trim().replace(/\s+/g, " ") ?? null);
+  const announced = await page.locator("[aria-live='polite']").filter({ hasText: "Pack opened" }).allInnerTexts();
+  return { taps: 4, cardsShown: cards, footer, focusAfter, announced };
 }
 
 const visibleLabels = async (page, selector) => (await page.locator(selector).allInnerTexts()).map((text) => text.replace(/\s+/g, " ").trim()).filter(Boolean);
