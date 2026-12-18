@@ -15,7 +15,23 @@
   "chapters": [
     "ch-005-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-031",
+      "when": {
+        "allOf": [
+          {
+            "arcComplete": "arc-005"
+          },
+          {
+            "not": {
+              "arcComplete": "arc-031"
+            }
+          }
+        ]
+      }
+    }
+  ],
   "keepsake": {
     "offer": 3
   },

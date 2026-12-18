@@ -23,9 +23,11 @@ const MemoBuilder = lazyWithRetry(() => import("./office-memos/memo-builder"));
 import "../ui/paste-field.css";
 import { HeroIntro } from "../home/hero-intro";
 import { useMediaQuery } from "../ui/use-media-query";
-import { PhoneSheet } from "./play-phone";
+import { FighterPickerChip } from "../ui/fighter-picker-chip";
+import { pickerFighter } from "./fighter-roster";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { softFailure } from "../platform/soft-failure.ts";
+import { useDrawnOnce } from "../platform/use-drawn-once.ts";
 
 type Fighter = { catalogId: string; name: string; cardType: string; stats?: Record<string, string | number>; image?: string | null };
 const FIGHTERS = (cardsJson as unknown as { cards: Fighter[] }).cards.filter((card) => card.cardType === "Character").sort((a, b) => a.name.localeCompare(b.name));
@@ -34,31 +36,11 @@ const RULES_VERSION = gameDefinition.rulesRevision;
 const art = (card: Fighter) => fighterIllustrationUrl(card) ?? artistUrl(card);
 const randomFighter = (not?: string) => { const pool = FIGHTERS.filter((card) => card.catalogId !== not); return pool[Math.floor(Math.random() * pool.length)].catalogId; };
 
-function FighterPicker({ label, value, onChange, idPrefix }: { label: string; value: string; onChange: (id: string) => void; idPrefix: string }) {
-  const [query, setQuery] = useState("");
-  const [open, setOpen] = useState(false);
-  const compact = useMediaQuery("(max-width: 760px), (max-height: 500px) and (orientation: landscape)");
-  const shown = FIGHTERS.filter((card) => card.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
-  const chosen = byId.get(value);
-  const pick = (id: string) => { onChange(id); setOpen(false); };
-  const choices = <>
-    <div className="friend-picker-tools"><input type="search" aria-label={`Find a fighter for ${label}`} placeholder="Find a fighter" value={query} onChange={(event) => setQuery(event.target.value)} /><button type="button" className="button ghost" onClick={() => pick(randomFighter(value))}>Random</button></div>
-    {!shown.length && <p role="status">No fighters match your search.</p>}
-    <div className="friend-picker-grid" role="radiogroup" aria-label={label}>
-      {shown.map((card) => <button key={card.catalogId} id={`${idPrefix}-${card.catalogId}`} type="button" role="radio" aria-checked={card.catalogId === value} className={card.catalogId === value ? "is-chosen" : ""} onClick={() => pick(card.catalogId)}>
-        <img src={art(card)} alt="" loading="lazy" decoding="async" /><span>{card.name}</span>
-      </button>)}
-    </div>
-  </>;
-  return <fieldset className="friend-picker">
-    <legend>{label}</legend>
-    {compact ? <>
-      <button type="button" className="friend-picker-current" aria-haspopup="dialog" onClick={() => { setQuery(""); setOpen(true); }}>
-        {chosen && <img src={art(chosen)} alt="" />}<b>{chosen?.name ?? "Choose a fighter"}</b><span>Change</span>
-      </button>
-      <PhoneSheet title={label} open={open} onClose={() => setOpen(false)}>{choices}</PhoneSheet>
-    </> : choices}
-  </fieldset>;
+const PICKER_FIGHTERS = FIGHTERS.map((card) => pickerFighter(card));
+
+/** A friend's fighter: the shared portrait chip and picker sheet, with a Random pick beside the search. */
+function FighterPicker({ label, value, onChange }: { label: string; value: string; onChange: (id: string) => void }) {
+  return <FighterPickerChip className="friend-picker" label={label} eyebrow="Play a friend" fighters={PICKER_FIGHTERS} value={value} onChange={onChange} random={() => randomFighter(value)} />;
 }
 
 function OrdersChoice({ value, onChange, name }: { value: Orders; onChange: (orders: Orders) => void; name: string }) {
@@ -202,12 +184,21 @@ function useInviteFor(memo: HouseMemo | null) {
   return state;
 }
 
+/** The desk's default fighters, drawn once it is on the page, never while it renders (app/platform/use-drawn-once.ts). */
+type DeskFighters = { p1: string; p2: string; mine: string };
+const drawDeskFighters = (): DeskFighters => { const p1 = randomFighter(); return { p1, p2: randomFighter(p1), mine: randomFighter() }; };
+
 function Desk({ memo }: { memo: HouseMemo | null }) {
+  const fighters = useDrawnOnce(drawDeskFighters);
+  return fighters ? <DeskWithFighters memo={memo} fighters={fighters} /> : null;
+}
+
+function DeskWithFighters({ memo, fighters }: { memo: HouseMemo | null; fighters: DeskFighters }) {
   const agent = readUserPreferences().displayName;
-  const [p1, setP1] = useState(() => randomFighter());
-  const [p2, setP2] = useState(() => randomFighter(p1));
+  const [p1, setP1] = useState(fighters.p1);
+  const [p2, setP2] = useState(fighters.p2);
   const [names, setNames] = useState<[string, string]>([agent, "Player 2"]);
-  const [mine, setMine] = useState(() => randomFighter());
+  const [mine, setMine] = useState(fighters.mine);
   const [myName, setMyName] = useState(agent);
   const [orders, setOrders] = useState<Orders>("auto");
   const [escalateHere, setEscalateHere] = useState(false);
@@ -254,8 +245,8 @@ function Desk({ memo }: { memo: HouseMemo | null }) {
           }}>Resume Pass and Play</button>
         </div>}
         <div className="friend-slips">
-          <div className="friend-slip"><label className="friend-name">Player 1<input value={names[0]} maxLength={24} onChange={(event) => setNames([event.target.value, names[1]])} /></label><FighterPicker label="Player 1 fights as" value={p1} onChange={setP1} idPrefix="p1" /></div>
-          <div className="friend-slip"><label className="friend-name">Player 2<input value={names[1]} maxLength={24} onChange={(event) => setNames([names[0], event.target.value])} /></label><FighterPicker label="Player 2 fights as" value={p2} onChange={setP2} idPrefix="p2" /></div>
+          <div className="friend-slip"><label className="friend-name">Player 1<input value={names[0]} maxLength={24} onChange={(event) => setNames([event.target.value, names[1]])} /></label><FighterPicker label="Player 1 fights as" value={p1} onChange={setP1} /></div>
+          <div className="friend-slip"><label className="friend-name">Player 2<input value={names[1]} maxLength={24} onChange={(event) => setNames([names[0], event.target.value])} /></label><FighterPicker label="Player 2 fights as" value={p2} onChange={setP2} /></div>
         </div>
         {p1 === p2 && <p className="friend-mirror" role="status">Mirror match · both players picked the same fighter.</p>}
         {!memo && <EscalateChoice checked={escalateHere} onChange={setEscalateHere} name="hotseat-escalate" />}
@@ -268,7 +259,7 @@ function Desk({ memo }: { memo: HouseMemo | null }) {
         <p>Play by link, over minutes or days. Send an invite in any chat; after that, each move comes back as a postcard link that holds the whole match.</p>
         {!invite && <>
           <label className="friend-name">Your name on the postcard<input value={myName} maxLength={24} onChange={(event) => setMyName(event.target.value)} /></label>
-          <FighterPicker label="You fight as" value={mine} onChange={setMine} idPrefix="me" />
+          <FighterPicker label="You fight as" value={mine} onChange={setMine} />
           <OrdersChoice value={orders} onChange={setOrders} name="host-orders" />
           {!memo && <EscalateChoice checked={escalateByLink} onChange={setEscalateByLink} name="host-escalate" />}
         </>}
@@ -293,7 +284,12 @@ function Desk({ memo }: { memo: HouseMemo | null }) {
 }
 
 function Challenge({ invite, code }: { invite: Invite; code: string }) {
-  const [mine, setMine] = useState(() => randomFighter(invite.host));
+  const fighter = useDrawnOnce(() => randomFighter(invite.host));
+  return fighter ? <ChallengeWithFighter invite={invite} code={code} fighter={fighter} /> : null;
+}
+
+function ChallengeWithFighter({ invite, code, fighter }: { invite: Invite; code: string; fighter: string }) {
+  const [mine, setMine] = useState(fighter);
   const [myName, setMyName] = useState(readUserPreferences().displayName);
   const [orders, setOrders] = useState<Orders>("auto");
   const host = byId.get(invite.host);
@@ -310,7 +306,7 @@ function Challenge({ invite, code }: { invite: Invite; code: string }) {
     {host && <figure className="friend-host"><img src={art(host)} alt="" /><figcaption>They fight as <b>{host.name}</b></figcaption></figure>}
     <p>{invite.hostName} {invite.hostOrders === "auto" ? "uses standing orders to answer defenses while away." : "asks for a postcard for each defense."}</p>
     <label className="friend-name">Your name on the postcard<input value={myName} maxLength={24} onChange={(event) => setMyName(event.target.value)} /></label>
-    <FighterPicker label="You fight as" value={mine} onChange={setMine} idPrefix="guest" />
+    <FighterPicker label="You fight as" value={mine} onChange={setMine} />
     <OrdersChoice value={orders} onChange={setOrders} name="guest-orders" />
     {invite.memo && <MemoCard memo={invite.memo} eyebrow="Their house memo" className="friend-memo" />}
     {!invite.memo && invite.escalate === true && <p className="friend-house-rule"><b>House rule: Escalate to HR.</b> Either of you may double the stakes at the start of your turn; the other signs or settles.</p>}
