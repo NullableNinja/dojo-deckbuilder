@@ -72,10 +72,12 @@ test("Story pays in full even when the Timesheet is already full; Quick Duel and
   assert.equal(economy.timesheet(fresher, DAY).leftToday, rules.dailyMerit);
 });
 
-test("a Story bout watched on Auto, or played by hand, pays as before and adds no exempt line", () => {
+test("a Story bout watched on Auto, or played by hand, pays as before (plus Story's effort bonus) and adds no exempt line", () => {
   const watched = economy.applyMatchResult(fresh(), receipt({ event: "story-mode", control: ALL_AUTO_WATCHED })).payroll;
   const watchedQuick = economy.applyMatchResult(fresh(), receipt({ control: ALL_AUTO_WATCHED })).payroll;
-  assert.equal(watched.merit, watchedQuick.merit, "watched Auto is never charged, in Story or in Quick Duel");
+  const effort = watched.lines.find((line) => line.id === "effort");
+  assert.ok(effort?.merit > 0, "watched Auto keeps Story's effort bonus (owner, Dec 13)");
+  assert.equal(watched.merit - effort.merit, watchedQuick.merit, "watched Auto is never charged, in Story or in Quick Duel");
   assert.ok(!watched.lines.some((line) => line.id.startsWith("timesheet")));
   const hand = economy.applyMatchResult(fresh(), receipt({ event: "saga" })).payroll;
   assert.equal(hand.counted, hand.merit, "hand play counts in full");

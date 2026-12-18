@@ -154,3 +154,14 @@ test("filedEvents adds the closing K.O. a knockout win never logged, and only th
   assert.equal(filedEvents({ ...duel, reason: "round-limit" }), duel.events, "a round-limit win adds nothing");
   assert.equal(filedEvents({ ...duel, winner: null }), duel.events, "an unfinished match adds nothing");
 });
+
+test("a rule's autoWeight scales each event's points when the caller says the match was Auto's, inside the same caps", () => {
+  const rule = { id: "ko", on: "knockout", add: { perEvent: 1 }, cap: { perDay: 5 }, autoWeight: 0.5 };
+  const kos = (count) => Array.from({ length: count }, (_, index) => ({ type: "knockout", player: 1, by: 0, round: index + 1 }));
+  assert.equal(scoreRule(rule, kos(3), { seat: 0 }).points, 3, "by hand: in full");
+  assert.equal(scoreRule(rule, kos(3), { seat: 0, auto: true }).points, 1.5);
+  assert.equal(scoreRule(rule, kos(9), { seat: 0, auto: true, earnedToday: 3.5 }).points, 1.5, "the day's cap holds in weighted points");
+  const { autoWeight, ...plain } = rule;
+  assert.equal(autoWeight, 0.5);
+  assert.equal(scoreRule(plain, kos(3), { seat: 0, auto: true }).points, 3, "a rule without autoWeight counts Auto in full");
+});

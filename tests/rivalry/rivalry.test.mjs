@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  DAILY_CAP, SEASON_DAYS, fileKnockouts, freshRivalry, parseRivalry, pickSide, rivalPosts, rivalSeason, rivalTotal, rivalryFor,
+  AUTO_WEIGHT, DAILY_CAP, SEASON_DAYS, fileKnockouts, freshRivalry, parseRivalry, pickSide, rivalPosts, rivalSeason, rivalTotal, rivalryFor,
   seasonOfDay, seasonStartDay, wonSeason, yourTotal,
 } from "../../app/home/rivalry.ts";
 import { RIVALRY_RECORD } from "../../app/home/rivalry-store.ts";
@@ -60,6 +60,19 @@ test("a won season leaves a cosmetic stamp; a lost or unjoined one does not", ()
   assert.equal(seasonOfDay(seasonStartDay(SEASON) + SEASON_DAYS), SEASON + 1);
 });
 
+test("a match Auto played counts its K.O.s at half value (owner, Dec 13), within the same daily cap", () => {
+  assert.equal(AUTO_WEIGHT, 0.5, "content/scoring.json knockout-filed autoWeight");
+  let entry = fileKnockouts(joined(), { events: knockouts(3), seat: 0, resultId: "auto-1", day: DAY, auto: true });
+  assert.equal(yourTotal(entry), 1.5);
+  entry = fileKnockouts(entry, { events: knockouts(2), seat: 0, resultId: "hand-1", day: DAY });
+  assert.equal(yourTotal(entry), 3.5, "a hand-played match counts in full");
+  entry = fileKnockouts(entry, { events: knockouts(5), seat: 0, resultId: "auto-2", day: DAY, auto: true });
+  assert.equal(entry.kos[DAY], DAILY_CAP, "Auto K.O.s fill the day's cap at most");
+  assert.deepEqual(parseRivalry(JSON.parse(JSON.stringify(entry))), entry, "a half-K.O. day survives the save");
+  const half = fileKnockouts(joined(), { events: knockouts(1), seat: 0, resultId: "auto-3", day: DAY, auto: true });
+  assert.deepEqual(parseRivalry(JSON.parse(JSON.stringify(half))), half);
+});
+
 test("a stored record parses back to itself, and a damaged one is cleaned or refused", () => {
   const entry = fileKnockouts(joined(), { events: knockouts(2), seat: 0, resultId: "a", day: DAY });
   assert.deepEqual(parseRivalry(JSON.parse(JSON.stringify(entry))), entry);
@@ -95,6 +108,11 @@ test("the match filing hands a paid match's log to the rivalry once, and a puzzl
   assert.equal(calls.length, 1);
   assert.equal(calls[0].seat, 0);
   assert.equal(calls[0].events, session.game.events);
+  assert.equal(calls[0].auto, false, "played by hand");
+  const onAuto = { ...session, seed: 2, setup: { ...session.setup, seed: 2 }, turnSplit: () => ({ autoTurns: 3, turns: 4 }) };
+  fileFinishedMatch(onAuto, deps);
+  assert.equal(calls.at(-1).auto, true, "fewer than half the turns by hand: an Auto match");
+  calls.pop();
   fileFinishedMatch({ ...session, decisions: [1] }, deps, { pays: false });
   assert.equal(calls.length, 1);
 });
@@ -103,7 +121,7 @@ test("the match filing hands a paid match's log to the rivalry once, and a puzzl
 test("a 1v1 knockout win files its closing K.O. even though the log never wrote one", () => {
   const calls = [];
   const game = { events: [{ type: "attack", attacker: 0, defender: 1, damage: 6, round: 4 }], winner: 0, reason: "knockout", round: 4, players: [{ hp: 5 }, { hp: 0 }] };
-  const session = { over: true, setup: { humanSeats: [0], fighters: ["a", "b"], mode: "quick-duel", seed: 2 }, decisions: [], game, turnSplit: () => ({ autoTurns: 0, turns: 1 }) };
+  const session = { over: true, setup: { humanSeats: [0], fighters: ["a", "b"], mode: "quick-duel", seed: 1105 }, decisions: [], game, turnSplit: () => ({ autoTurns: 0, turns: 1 }) };
   fileFinishedMatch(session, { storage: null, recordResult: () => null, recordForge: () => undefined, recordPersonnel: () => {}, fileDaily: () => false, fileRivalry: (match) => calls.push(match) });
   assert.equal(yourTotal(fileKnockouts(joined(), { ...calls[0], day: DAY })), 1);
   assert.equal(game.events.length, 1, "the game's own log is untouched");

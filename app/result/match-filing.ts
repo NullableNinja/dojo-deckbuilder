@@ -42,7 +42,7 @@ type FilingDeps = {
   /** How a practice redo ended, for the Kata list (app/result/redo.ts); left out, not noted. */
   noteRedo?: (id: string, resultId: string, won: boolean) => void;
   /** Department Rivalry's K.O.s (app/home/rivalry-store.ts); left out, none (Node tests that do not exercise it). */
-  fileRivalry?: (match: { events: readonly object[]; seat: number; resultId: string }) => void;
+  fileRivalry?: (match: { events: readonly object[]; seat: number; resultId: string; auto: boolean }) => void;
 };
 
 const LEDGER_KEY = saveKey("filed-matches-v1");
@@ -130,7 +130,8 @@ export function fileFinishedMatch(session: EngineSession, deps: FilingDeps = bro
   if (!session.setup.position) deps.recordPersonnel(session, resultId);
   const daily = dailyResultOf(session.game, session.setup, seat, { assisted });
   const kind = session.setup.event?.kind;
-  if (pays) deps.fileRivalry?.({ events: closedLog(session.game), seat, resultId });
+  // A match Auto played (fewer than half its turns by hand) counts its K.O.s at the Rivalry's Auto weight.
+  if (pays) deps.fileRivalry?.({ events: closedLog(session.game), seat, resultId, auto: !foughtYourself(session.turnSplit(seat)) });
   const event = kind && (session.setup.event?.id || FILED_WITHOUT_ID.has(kind)) && deps.fileEvent ? deps.fileEvent(kind, finishedEvent(session, seat, resultId)) : undefined;
   const filed: FiledMatch = {
     resultId, payroll,

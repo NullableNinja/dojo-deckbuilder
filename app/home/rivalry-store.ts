@@ -23,8 +23,8 @@ export function chooseSide(side: string, day = utcDay()): RivalryEntry {
   return next;
 }
 
-/** File a finished match's K.O.s for your side (capped per day; once per result id). */
-export function fileRivalryKnockouts(match: { events: readonly object[]; seat: number; resultId: string }, day = utcDay()) {
+/** File a finished match's K.O.s for your side (capped per day; once per result id; a match Auto played at its weight). */
+export function fileRivalryKnockouts(match: { events: readonly object[]; seat: number; resultId: string; auto?: boolean }, day = utcDay()) {
   const before = readRivalry(day);
   const next = fileKnockouts(before, { ...match, day });
   if (next !== before) RIVALRY_RECORD.write(next);
