@@ -151,34 +151,40 @@ SP-1, SP-2 and SP-3 run as `todo` with their ids until fixed.
 ## Silent unreadable saves: a save, code or launch this build can't read is never dropped without a word
 
 The lead's sweep after #296. An agent listed every place where an unreadable record failed silently, and I checked
-each one. H means the save was deleted or overwritten silently, M a blank screen or silent bounce, L minor. Fixed in
-`fix/silent-unreadable-saves`.
+each one. H means the save was deleted or overwritten silently, M a blank screen or silent bounce, L minor. Part a+b
+(the shared keep-aside and the mat) is `fix/silent-unreadable-saves`; part c (Story, Kata, save files) follows in its
+own PR.
 
 | # | Where | Was | Now |
 |---|---|---|---|
 | 1 H | The mat's own slot, a save from other rules | Deleted, bounced to setup | "This match can't be read" with Back and Remove; the save is kept |
 | 2 H | The mat's own slot, text that isn't JSON | Deleted, bounced | Same notice, kept |
-| 3 H | The mat's slot, a record that isn't a mat save | The next bout overwrote it with no confirm | Kept aside before the write, and the player told |
+| 3 H | The mat's slot, a record that isn't a mat save | The next bout overwrote it with no confirm | The slot counts as occupied, so a new match asks first; if replaced, it is kept aside |
 | 4 H | The Story Saga, unreadable or another version | The next commit overwrote arcs, stars and run | Kept aside before the write, and the player told |
 | 5 H | A Story run or parked run that doesn't read | Dropped for good | The same keep-aside (the whole Saga) |
 | 6 H | The Ladder record, not JSON | The next write wiped bests and the career record | Kept aside before the write, and the player told |
 | 7 | An in-progress Ladder run on an old floor plan | Retired, bests kept | Unchanged: retired by design (`readSavedRecord`), not unreadable |
 | 8 H | The Pass-and-Play friendly, rejected by its parser | Overwritten by the next friendly | Kept aside (`defineRecord` guard) |
-| 9 M | A queued launch that fails `isLaunchRequest` | Play's setup, no word | Toast: "That match couldn't be opened" |
+| 9 M | A queued launch that fails `isLaunchRequest` | Play's setup, no word | The can't-be-read notice with Back |
 | 10 M | A result-only launch that can't be shown | Silent bounce | The can't-be-read notice with Back |
 | 11 M | A Forge tryout with no session | Bounce to the Forge | Unchanged: not reachable from a save since #296 |
-| 12 M | Story "Hand back" with a mat save that won't replay | Rewatched from the start, then deleted the mat save | The mat save is kept aside first, and the player told |
-| 13 M | Story Fight or Take over with no run state | Did nothing | The run closes with the existing "Case reassigned" receipt |
-| 14 M | A Story chapter log that throws on replay | Restarted at move 0 silently | The Saga is kept aside first, and the player told |
-| 15 L | A Kata link to an unknown problem | The first problem opened | Same, with a note saying so |
+| 12 M | Story "Hand back" with a mat save that won't replay | Rewatched from the start, then deleted the mat save | Part c |
+| 13 M | Story Fight or Take over with no run state | Did nothing | Part c |
+| 14 M | A Story chapter log that throws on replay | Restarted at move 0 silently | Part c |
+| 15 L | A Kata link to an unknown problem | The first problem opened | Part c |
 | 16 L | Postcard duels, Incident Archive, redos, finished bouts and Kata progress, unreadable | Emptied and overwritten | Kept aside before the write (`defineRecord` and the list stores) |
-| 17 L | A save file whose career can't be read | Career skipped, the rest loaded as a success | Refused whole, nothing written |
+| 17 L | A save file whose career can't be read | Career skipped, the rest loaded as a success | Part c |
 | 18 L | The Incident Report section for a save that won't replay | Missing | Unchanged: the replay view already says it can't be played back |
 
 **How:**
-- `app/platform/unreadable-saves.ts` keeps a stored text this build can't read under one internal record,
-  `paper-fu-unreadable-v1`, before any write replaces it. It keeps the newest copy per record and announces it once.
-- `defineRecord` does this for every record. The Saga, the Ladder, the duel slot and the list stores call the same
-  guard.
-- One "Kept aside" toast tells the player.
+- `app/platform/unreadable-saves.ts` keeps a stored text this build can't read in that record's own stash before any
+  write replaces it.
+  - The stash is `paper-fu-unreadable-v1.<record>`, holding the latest text only.
+  - It stays on this device only.
+  - It is capped at the size the save path allows one record (`app/platform/record-limits.ts`).
+- `defineRecord` does this for every record. The Saga, the Ladder, the duel slot, the list stores and the career's
+  write call the same guard.
+- **The career:** it was **not** already safe. A stored career that couldn't be read, with no readable backup, was
+  replaced by a new career unseen. Its write now keeps it aside too.
+- One "Kept aside" toast tells the player, once per record per visit. Its words live in that one module.
 - A save from other rules, which used to be deleted silently, now shows the mat's can't-be-read notice.
