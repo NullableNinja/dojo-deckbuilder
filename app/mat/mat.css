@@ -985,30 +985,6 @@
 .ascend-guide-actions > div { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
 .ascend-guide-actions small { font-size: 8px; opacity: .7; }
 
-.effect-choice-dialog {
-  position: relative;
-  width: min(660px, calc(100vw - 34px));
-  max-height: calc(100dvh - 34px);
-  overflow: auto;
-  border: 1px solid rgba(35, 58, 46, .3);
-  border-top: 8px solid var(--mat-gold);
-  border-radius: 11px 4px 13px 6px;
-  padding: 28px;
-  color: #24382e;
-  background: #fff6df;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, .43);
-}
-.effect-choice-dialog h2 { margin: 4px 0 16px; font-family: var(--display); font-size: clamp(31px, 4vw, 47px); line-height: 1; }
-
-.effect-choice-backdrop { z-index: 132; }
-.effect-choice-dialog > p { margin: 0 0 15px; line-height: 1.55; }
-.effect-choice-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.effect-choice-options > button { min-width: 0; display: grid; gap: 3px; border: 1px solid rgba(32, 55, 44, .28); padding: 10px 12px; color: #20372c; background: rgba(255, 255, 255, .4); text-align: left; cursor: pointer; }
-.effect-choice-options > button:hover { border-color: var(--mat-red); transform: translateY(-1px); }
-.effect-choice-options span { color: var(--mat-red); font-size: 7px; font-weight: 950; letter-spacing: .1em; }
-.effect-choice-options b { font-size: 13px; }
-.effect-choice-options small { opacity: .7; font-size: 8px; }
-.effect-choice-dialog footer { display: flex; justify-content: flex-end; margin-top: 14px; }
 
 .fight-log-dialog { overflow: auto; }
 
@@ -1086,8 +1062,6 @@
 :root[data-theme="dark"] .play-card-meta em,
 :root[data-theme="dark"] .play-card-meta small { color: #b8c9be; }
 :root[data-theme="dark"] .play-card-meta { color: #e5eee8; border-color: #52665a; background: #304438; }
-:root[data-theme="dark"] .effect-choice-dialog { color: #e8f0ea; border-color: #52685b; background: #203128; }
-:root[data-theme="dark"] .effect-choice-options > button { color: #e8f0ea; border-color: #53695c; background: #293d31; }
 
 /* The center stays fixed-size while complete fighter rails own their scroll (narrow desktops; tablets: app/mat/tablet-mat.css). */
 @media (min-width: 1101px) and (max-width: 1160px), (min-width: 1024px) and (max-width: 1160px) and (orientation: landscape) {
@@ -1113,10 +1087,6 @@
   .ascend-guide { grid-template-columns: 1fr; }
   .ascend-guide ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ascend-guide li:nth-child(2)::after { display: none; }
-}
-
-@media (max-width: 760px) {
-  .effect-choice-options { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 560px) {
@@ -2071,42 +2041,6 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
 :root[data-theme="dark"] .ascend-market-grid .play-card--defense { --market-type-accent: var(--pf-guard); }
 :root[data-theme="dark"] .ascend-market-grid .play-card--kata,
 :root[data-theme="dark"] .ascend-market-grid .play-card--combo { --market-type-accent: var(--pf-violet); }
-
-/* Printed-effect decisions should present as a compact, stable dialog. Keep
-   long option lists scrollable inside the list instead of making the entire
-   card grow a second horizontal/vertical scrollbar. */
-.effect-choice-dialog {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  overflow-x: hidden;
-  overflow-y: hidden;
-}
-.effect-choice-dialog > .eyebrow,
-.effect-choice-dialog > h2,
-.effect-choice-dialog > p,
-.effect-choice-dialog > footer { flex: 0 0 auto; min-width: 0; }
-.effect-choice-dialog > h2,
-.effect-choice-dialog > p,
-.effect-choice-dialog > footer { overflow-wrap: anywhere; }
-.effect-choice-options {
-  min-width: 0;
-  max-height: min(48dvh, 360px);
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 2px 4px 4px 0;
-}
-:root[data-theme="dark"] .effect-choice-dialog {
-  color: var(--ink);
-  border-color: var(--line);
-  background: var(--paper-light);
-}
-:root[data-theme="dark"] .effect-choice-options > button {
-  color: var(--ink);
-  border-color: rgba(121, 181, 140, .38);
-  background: rgba(121, 181, 140, .09);
-}
 
 /* Final Paper-Fu field palette --------------------------------------------
    This stylesheet is imported after globals, so this is the authoritative
