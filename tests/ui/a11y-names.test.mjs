@@ -23,3 +23,13 @@ test("a glossary word's invisible pad is at least 44 x 44px, centred on the word
   assert.match(pad, /transform: translate\(-50%, -50%\)/);
   assert.match(css, /\.term-word \{ position: relative; display: inline;/, "the word itself stays inline: no visual growth");
 });
+
+test("a fighter's status tray, a one-row strip that scrolls on the desktop mat, can be reached and scrolled by keyboard", () => {
+  const arena = read("app/mat/mat-arena.tsx");
+  assert.match(arena, /<div className="fighter-status-tray" role="group" tabIndex=\{0\} aria-label=\{`\$\{fighter\.name\} current statuses`\}>/);
+  assert.match(read("app/mat/mat.css"), /\.fighter-status-tray:focus-visible \{ outline: 3px solid var\(--pf-focus\); outline-offset: 2px; \}/);
+});
+
+test("the axe probe names the failing nodes of a serious or critical finding even without --all (CI logs)", () => {
+  assert.match(read("scripts/probes/a11y-axe.mjs"), /for \(const violation of opts\.all \? violations : bad\)/);
+});

@@ -139,7 +139,7 @@ function Elsewhere({ specials, onReplays, onAll, onChoose }: { specials: Special
   const open = specials.filter((special) => access.forPlayCard(special.id)?.open !== false);
   return <nav className={`play-phone-more${onAll ? "" : " is-list"}`} aria-label="Other ways to play">
     <header><h2 className="play-phone-label">More ways to play</h2>{onAll && <button type="button" className="text-link" onClick={onAll} aria-haspopup="dialog">All modes</button>}</header>
-    <div className="play-phone-more__rail"><ul>{open.map((special) => <li key={special.id}><button type="button" className="play-phone-chip" onClick={() => { onChoose?.(); special.onSelect(); }}>{special.title}{special.badge ? <i>{special.badge}</i> : null}</button></li>)}
+    <div className="play-phone-more__rail"><ul>{open.map((special) => <li key={special.id}><button type="button" className={`play-phone-chip${special.group === "today" ? " is-today" : ""}`} onClick={() => { onChoose?.(); special.onSelect(); }}><span className="play-phone-chip__title">{special.title}{special.badge ? <i>{special.badge}</i> : null}</span>{special.group === "today" && <small>{special.kicker}</small>}</button></li>)}
       <li><button type="button" className="play-phone-chip" onClick={() => { onChoose?.(); onReplays(); }}>Your replays</button></li></ul></div>
   </nav>;
 }
