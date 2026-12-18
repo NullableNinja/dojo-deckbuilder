@@ -7,27 +7,40 @@ import { fillServiceWorker, shellAssets, supabaseHost, withContentSecurityPolicy
 import { pagesBase } from "./scripts/lib/pages-base.mjs";
 import { routePreloads, withRoutePreload } from "./scripts/lib/route-preload.mjs";
 import { classicActHeadings, loadSecondPrintingData } from "./scripts/lib/story-package-fs.mjs";
-import { storyCardIndex } from "./engine/story/catalog.mjs";
+import { storyCardIndex, storyCardText } from "./engine/story/catalog.mjs";
 import { layerOrderPlugin } from "./scripts/lib/layer-order.mjs";
+import { isContentJson, stripJsonComments } from "./scripts/lib/json-comments.mjs";
 import { fighterSpriteSizes } from "./scripts/build/fighter-sprite-sizes.mjs";
 
 /**
- * The board's card faces and run catalog come from the same Second Printing game data the bouts play.
+ * The board's card faces and run catalog come from the same Second Printing game data the bouts play. The cards'
+ * printed words are their own module, which the board imports lazily once it has painted (app/story/story-assets.ts).
  * The Classic shelf only needs act headings. Build both projections so neither route imports unused game data.
  */
 function storyData(): Plugin {
   const cards = "virtual:saga-cards";
+  const text = "virtual:saga-card-text";
   const acts = "virtual:classic-act-headings";
   let root = ".";
   return {
     name: "paper-fu-story-data",
     configResolved(config) { root = config.root; },
-    resolveId: (source) => source === cards || source === acts ? `\0${source}` : null,
+    resolveId: (source) => [cards, text, acts].includes(source) ? `\0${source}` : null,
     load(resolved) {
       if (resolved === `\0${cards}`) return `export default ${JSON.stringify(storyCardIndex(loadSecondPrintingData(root)))};`;
+      if (resolved === `\0${text}`) return `export default ${JSON.stringify(storyCardText(loadSecondPrintingData(root)))};`;
       if (resolved === `\0${acts}`) return `export default ${JSON.stringify(classicActHeadings(root))};`;
       return null;
     },
+  };
+}
+
+/** Drops the "$comment" notes from every bundled content file (scripts/lib/json-comments.mjs): no screen reads them. */
+function jsonComments(): Plugin {
+  return {
+    name: "paper-fu-json-comments",
+    enforce: "pre",
+    transform: (code, id) => (isContentJson(id) ? stripJsonComments(code) : null),
   };
 }
 
@@ -94,7 +107,7 @@ export default defineConfig(({ mode }) => {
     // The Pages path follows the repository name (scripts/lib/pages-base.mjs); the service worker's scope, the manifest's
     // start_url and scope (relative), the route preloads and the sign-in redirect all follow the base.
     base: mode === "offline" ? "./" : pagesBase(),
-    plugins: [react(), storyData(), layerOrderPlugin(), fighterSpriteSizes(), ...(mode === "offline" ? [] : [routePreload(), appShell(supabaseHost(env.VITE_SUPABASE_URL))])],
+    plugins: [react(), jsonComments(), storyData(), layerOrderPlugin(), fighterSpriteSizes(), ...(mode === "offline" ? [] : [routePreload(), appShell(supabaseHost(env.VITE_SUPABASE_URL))])],
     build: {
       outDir: "dist",
       emptyOutDir: true,

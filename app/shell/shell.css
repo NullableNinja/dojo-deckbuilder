@@ -353,8 +353,9 @@
 
   /* ---------- Short landscape phones: a slimmer bar and top ---------- */
   @media (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
-    :root { --pf-shell-top: 48px; --pf-shell-bar: 52px; }
-    .shell-tab { display: flex; gap: 8px; }
+    /* 48px: the tabs keep a 44px target (2px above, 2px below), PLAY raised 4px; the page gains the difference. */
+    :root { --pf-shell-top: 48px; --pf-shell-bar: 48px; }
+    .shell-tab { display: flex; gap: 8px; height: 44px; margin-bottom: 2px; }
     .shell-tab--play { transform: translateY(-4px); }
     /* The phone badge, not the tablet one: its name line made the slim top bar 59px (mobile audit shell-6). */
     .agent-badge-name { display: none; }
