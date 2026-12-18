@@ -10,7 +10,7 @@ import "../app/shell/mobile-pages.css";
 import { applyThemeToDocument, readInitialTheme, readUserPreferences } from "../app/platform/user-preferences";
 import { visitStorage } from "../app/platform/save-store.ts";
 import { prepareSaves } from "../app/platform/save-startup.ts";
-import { reopenShownResult } from "../app/result/result-return.ts";
+import { reopenShownResultSafely } from "../app/result/result-return.ts";
 
 import { saveKey } from "../app/platform/save-manifest.ts";
 import { loadedAssetPaths } from "../app/shell/loaded-assets.ts";
@@ -52,7 +52,7 @@ if (import.meta.env.PROD && import.meta.env.MODE !== "offline" && "serviceWorker
 prepareSaves();
 // A result that was on screen when this tab reloaded (or the phone discarded it) opens again, once. It can never stop
 // the game from starting: anything wrong with the kept record is named and the tab opens as usual.
-try { reopenShownResult(); } catch (error) { softFailure("result-reopen", error); }
+reopenShownResultSafely();
 const initialPreferences = readUserPreferences();
 document.documentElement.dataset.accent = initialPreferences.accent;
 applyThemeToDocument(readInitialTheme());
