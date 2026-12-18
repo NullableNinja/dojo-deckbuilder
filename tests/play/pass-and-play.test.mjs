@@ -3,7 +3,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { handoffSeat, rematchSetup } from "../../app/play/friend-duel.ts";
-import { DEFAULT_DEFENDING, hotseatOrders, passAndPlaySlipRecord } from "../../app/play/pass-and-play-slip.ts";
+import { DEFAULT_DEFENDING, editSlip, hotseatOrders, passAndPlaySlipRecord } from "../../app/play/pass-and-play-slip.ts";
+import { movesWithPlayer } from "../../app/platform/save-manifest.ts";
 
 const human = () => true;
 const game = (pending, extra = {}) => ({ winner: null, phase: "Yell", activePlayer: 0, pendingChoice: pending, ...extra });
@@ -50,4 +51,21 @@ test("the pass-and-play slip round-trips and refuses unknown fighters and over-l
   assert.equal(passAndPlaySlipRecord.read(store), null);
   passAndPlaySlipRecord.write({ ...slip, defending: "steal" }, store);
   assert.equal(passAndPlaySlipRecord.read(store), null);
+});
+
+test("the slip is kept as the friends edit it, before Start duel (P2-07: type Bea, go Home, come back)", () => {
+  const data = new Map();
+  const store = { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, String(value)) };
+  const slip = { version: 1, names: ["Morgan", ""], fighters: ["DDB-CHR-CORE-001", "DDB-CHR-CORE-012"], escalate: false, defending: "auto" };
+  const typed = editSlip(slip, { names: ["Morgan", "Bea"] }, store);
+  assert.deepEqual(typed.names, ["Morgan", "Bea"]);
+  assert.deepEqual(passAndPlaySlipRecord.read(store), typed, "the name is stored as it is typed");
+  const handed = editSlip(typed, { defending: "ask" }, store);
+  assert.deepEqual(passAndPlaySlipRecord.read(store), { ...slip, names: ["Morgan", "Bea"], defending: "ask" }, "the Defending choice is stored with the name");
+  assert.equal(handed.defending, "ask");
+  assert.equal(slip.names[1], "", "the earlier slip is not changed");
+});
+
+test("the slip belongs to the player, so a friend's name never shows to the next account on the device", () => {
+  assert.equal(movesWithPlayer("paper-fu-pass-and-play-slip-v1"), true);
 });

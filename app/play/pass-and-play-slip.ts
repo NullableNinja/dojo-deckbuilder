@@ -1,6 +1,7 @@
-// The last pass-and-play slip on this device (P2-07): both names, both fighters, Escalate to HR and how defenses are
-// answered, so coming back to Fight a Friend (or Back to setup) finds the slip as the friends left it. A setting
-// record; every field is checked, and a slip that does not fit reads as none.
+// The last pass-and-play slip (P2-07): both names, both fighters, Escalate to HR and how defenses are answered, stored as
+// the friends edit it, so coming back to Fight a Friend (or Back to setup) finds the slip as they left it. A setting
+// record that belongs to the player (it moves with the account slot); every field is checked, and a slip that does not
+// fit reads as none.
 import cardsJson from "../data/cards.json" with { type: "json" };
 import { saveKey } from "../platform/save-manifest.ts";
 import { asObject, defineRecord } from "../platform/save-record.ts";
@@ -26,3 +27,10 @@ function parseSlip(raw: unknown): PassAndPlaySlip | null {
 }
 
 export const passAndPlaySlipRecord = defineRecord<PassAndPlaySlip | null>({ key: saveKey("paper-fu-pass-and-play-slip-v1"), version: 1, parse: parseSlip, empty: () => null });
+
+/** The slip with one edit applied, stored at once so leaving the page before Start duel keeps it. */
+export function editSlip(slip: PassAndPlaySlip, edit: Partial<PassAndPlaySlip>, store?: Parameters<typeof passAndPlaySlipRecord.write>[1]): PassAndPlaySlip {
+  const next = { ...slip, ...edit };
+  passAndPlaySlipRecord.write(next, store);
+  return next;
+}

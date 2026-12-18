@@ -1,6 +1,6 @@
 // Fight a Friend's Pass and play panel (one device): the saved friendly to resume, the slip (names, fighters, Escalate
-// to HR, how defenses are answered) and Start duel. The slip is remembered on this device (app/play/pass-and-play-slip.ts),
-// so Home and back, or Back to setup, finds it as the friends left it. Player 2's name starts empty, with a placeholder.
+// to HR, how defenses are answered) and Start duel. Each edit to the slip is stored as it is made
+// (app/play/pass-and-play-slip.ts), so Home and back, or Back to setup, finds it as the friends left it. Player 2's name starts empty, with a placeholder.
 import { useState, type HTMLAttributes } from "react";
 import { matchEdition } from "../result/match-edition";
 import type { HouseMemo } from "./office-memos/memo-store";
@@ -9,7 +9,7 @@ import { hotseatRecord } from "./hotseat-save.ts";
 import { newSeed } from "../mat/engine-session.ts";
 import { readUserPreferences } from "../platform/user-preferences";
 import { DefendingChoice, EscalateChoice, FighterPicker, launchFriends, randomFighter, RULES_VERSION } from "./friend-slip-parts";
-import { DEFAULT_DEFENDING, hotseatOrders, passAndPlaySlipRecord, type PassAndPlaySlip } from "./pass-and-play-slip.ts";
+import { DEFAULT_DEFENDING, editSlip, hotseatOrders, passAndPlaySlipRecord, type PassAndPlaySlip } from "./pass-and-play-slip.ts";
 
 function freshSlip(): PassAndPlaySlip {
   const first = randomFighter();
@@ -31,7 +31,7 @@ function ResumeFriendly() {
 export function PassAndPlayPanel({ memo, panel }: { memo: HouseMemo | null; panel: HTMLAttributes<HTMLElement> }) {
   const [slip, setSlip] = useState(() => passAndPlaySlipRecord.read() ?? freshSlip());
   const { names, fighters: [p1, p2], escalate, defending } = slip;
-  const change = (next: Partial<PassAndPlaySlip>) => setSlip({ ...slip, ...next });
+  const change = (edit: Partial<PassAndPlaySlip>) => setSlip(editSlip(slip, edit));
   const startHotseat = () => {
     const older = hotseatRecord.read();
     if (older && !window.confirm("Start a new friendly and replace the saved Pass and Play match? Cancel to keep it.")) return;
