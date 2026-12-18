@@ -93,5 +93,7 @@ test("the Pack Counter wires the strip, the seen marker and Back, and shows five
   assert.match(read("pack-ceremony.tsx"), /useBackCloses\("pack-ceremony", true, onDone\)/);
   assert.match(read("pack-ceremony.tsx"), /onSeen\?\.\(\)/);
   assert.match(read("pack-counter.tsx"), /<LastPackStrip /);
+  assert.match(read("career-pack-opening.tsx"), /noteOpening\(after\.profileId, after\.packSerial\)/, "every career opening starts the seen record");
+  assert.match(read("career-pack-opening.tsx"), /noteSeen\(state\.profileId, opened\.serial\)/, "every career ceremony that reaches its summary marks the pack seen (the first pack too)");
   assert.match(read("collection-shelf.tsx"), /const RECENT_CARDS = 5;/);
 });

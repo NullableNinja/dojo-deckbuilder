@@ -7,15 +7,23 @@ import { TimesheetGauge } from "../career/timesheet-meter";
 import { localDay } from "../today/local-day";
 import { boutSetup, type FieldRun } from "./ladder-run";
 import { TABLE } from "./ladder-fighters";
-import { ladderPayPreview } from "./ladder-pay-preview";
+import { ladderPayPreview, meritRange } from "./ladder-pay-preview";
 import "./ladder-objective-preview.css";
 
 const range = (left: number, right: number) => left === right ? String(left) : `${Math.min(left, right)}–${Math.max(left, right)}`;
 type Estimate = NonNullable<ReturnType<typeof ladderPayPreview>>["hand"];
 
-function PayLine({ id, label, estimate }: { id: string; label: string; estimate: Estimate }) {
+/**
+ * The Merit a way of playing the bout pays, as a chip under its button (design study W2-12). The range is the career's
+ * own forecast from content/packs.json earn rules (ladderPayPreview), never a figure written here.
+ */
+export function PayChip({ id, estimate }: { id: string; estimate: Estimate }) {
+  return <span className="field-pay-chip" id={id}>{meritRange(estimate)}</span>;
+}
+
+function PayLine({ label, estimate }: { label: string; estimate: Estimate }) {
   const { loss, win } = estimate;
-  return <p id={id}><b>{label}</b> <span>{range(loss.merit, win.merit)} Merit</span><span>{range(loss.clearance, win.clearance)} toward Clearance</span></p>;
+  return <p><b>{label}</b> <span>{range(loss.clearance, win.clearance)} toward Clearance</span></p>;
 }
 
 export function useLadderPayPreview(run: FieldRun) {
@@ -25,13 +33,14 @@ export function useLadderPayPreview(run: FieldRun) {
   return useMemo(() => state ? ladderPayPreview(state, boutSetup(run), TABLE(run), day) : null, [state, run, day]);
 }
 
-export function LadderObjectivePreview({ preview, activeId, autoId, showMeter }: { preview: NonNullable<ReturnType<typeof ladderPayPreview>>; activeId: string; autoId: string; showMeter: boolean }) {
+/** Under the bout buttons (whose chips carry the Merit): what each way counts toward Clearance, the Timesheet and the terms. */
+export function LadderObjectivePreview({ preview, showMeter }: { preview: NonNullable<ReturnType<typeof ladderPayPreview>>; showMeter: boolean }) {
   const sheet = careerStore.timesheet("ladder-auto");
   const minimum = economy.packs.earnRules.eligibility.minimumCompletedRounds;
   return <section className="ladder-objective-preview" aria-label="Estimated bout pay">
     <div className="ladder-objective-preview__entries">
-      <PayLine id={activeId} label="By hand" estimate={preview.hand} />
-      <PayLine id={autoId} label="Auto-battle" estimate={preview.auto} />
+      <PayLine label="By hand" estimate={preview.hand} />
+      <PayLine label="Auto-battle" estimate={preview.auto} />
     </div>
     {showMeter && sheet && <TimesheetGauge status={sheet} />}
     {sheet?.full && <p>The Timesheet is full. Auto-battle pays 0 Merit. By-hand pay and eligible route awards are separate.</p>}

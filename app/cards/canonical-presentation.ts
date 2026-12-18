@@ -56,12 +56,15 @@ const paragraphs = (blocks: RuleBlock[] | undefined) => (blocks ?? []).filter((b
 const bullets = (blocks: RuleBlock[] | undefined) => (blocks ?? []).filter((block): block is Extract<RuleBlock, { kind: "bullet" }> => block.kind === "bullet").map((block) => block.text);
 const tableRows = (blocks: RuleBlock[] | undefined) => (blocks ?? []).find((block): block is Extract<RuleBlock, { kind: "table" }> => block.kind === "table")?.rows ?? [];
 const allTableCells = (blocks: RuleBlock[] | undefined) => (blocks ?? []).flatMap((block) => block.kind === "table" ? block.rows.flat().map(String) : []);
+// Rulebook steps carry their own "1." in the text; the pages number them again as an ordered list.
 const stripStepNumber = (text: string) => text.replace(/^\s*\d+\.\s*/, "").trim();
+// Generated stats mix numbers, digit strings ("25") and "—" for no value, so read the first integer or 0.
 const numeric = (value: string | number | null | undefined) => {
   if (typeof value === "number") return value;
   const match = String(value ?? "").match(/-?\d+/);
   return match ? Number(match[0]) : 0;
 };
+// A rulebook callout is one table cell: a title line, then "1. … 2. …" run together in one paragraph.
 const numberedCallout = (text: string) => {
   const body = text.replace(/^[^\n]+\n/, "");
   return [...body.matchAll(/(?:^|\s)(\d+)\.\s*(.*?)(?=(?:\s\d+\.\s)|$)/g)].map((match) => match[2].trim());
@@ -90,6 +93,7 @@ const starterCard = (name: string) => {
     zone: card.zone ?? "—",
     timing: card.timing ?? "—",
     focus: numeric(card.focusValue),
+    // The stat's name depends on the card type: "Attack Power" on Attacks, "Guard" on Defenses.
     power: numeric(card.stats["Attack Power"] ?? card.stats.Guard ?? card.stats.Power ?? card.stats["Power / Guard"]),
   };
 };
@@ -128,29 +132,28 @@ export const PHASE_DETAILS = PHASES.map((phase) => {
   return {
     name: phase.name,
     when: phase.when,
+    // Honor is the round's one global phase; the other four are each player's own turn (rulebook chapter 6).
     who: phase.name === "Honor" ? "Everyone together" : "The active player",
     steps,
     quip: phaseQuips[phase.name] ?? "Filed, stamped, and probably understood.",
   };
 });
 
+// The chapter's first paragraph is the H.I.Y.A.H. flavor line; the second says how a round runs.
 export const ROUND_STRUCTURE_SUMMARY = paragraphs(phaseChapter?.intro)[1] ?? "";
 
 const modeChapter = chapter(3);
 const modeTable = tableRows(modeChapter?.intro);
+// The rulebook's mode titles mapped to its section ids, which Play setup also uses as the mode's id.
 const MODE_IDS: Record<string, string> = {
   "Standard Clash": "standard-clash",
   "Quick Duel": "quick-duel",
   "Tag Team: Swap-Fu": "tag-team",
   "Dojo Drama: Boss Blitz": "boss-blitz",
 };
-const MODE_LABELS: Record<string, string> = {
-  "standard-clash": "Classic",
-  "quick-duel": "Fast",
-  "tag-team": "Recommended",
-  "boss-blitz": "Solo / Co-op",
-};
-const MODE_ORDER = ["tag-team", "standard-clash", "quick-duel", "boss-blitz"];
+// Every mode list puts Quick Duel first, then Tag Team, Free-for-All and Boss Blitz (decision 173: one order and one
+// set of names everywhere, with no mode singled out as the recommended one).
+const MODE_ORDER = ["quick-duel", "tag-team", "standard-clash", "boss-blitz"];
 
 export const GAME_MODES = modeTable.slice(1).map((row) => {
   const [title, players, fighters, win] = row.map(String);
@@ -159,8 +162,8 @@ export const GAME_MODES = modeTable.slice(1).map((row) => {
   const detail = paragraphs(canonicalSection?.content)[0] ?? "";
   return {
     id,
-    label: MODE_LABELS[id] ?? "Mode",
     title,
+    // The rulebook's table mixes "1v1", ranges ("2–6") and phrases ("Solo or 2-player co-op").
     players: players === "1v1" ? "Exactly 2 players" : players.includes("player") ? players : `${players} players`,
     fighters: `${fighters} Character${fighters === "1" ? "" : "s"} each`,
     win,

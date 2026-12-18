@@ -59,6 +59,7 @@ const PAIRS = [
   ["app/mat/mat.css", "  .playtest-shell--live .live-mat-play--stage .mat-lane-toggle > span", "--pf-board-recess", 4.5, "A11Y-6: the mat's lane toggle label"],
   ["app/mat/mat.css", "  .playtest-shell--live .live-mat-play--stage .mat-lane-toggle > b", "--pf-board-recess", 4.5, "A11Y-7: the mat's lane toggle count (board soft ink)"],
   ["app/mat/choice-dialog.css", "  .qd-choice__kind", "--pf-surface", 4.5, "A11Y-8: the decision sheet's card-kind label"],
+  ["app/mat/boss-v3.css", '.boss-v2-aim button[aria-checked="true"]', "--pf-blue-fill", 4.5, "A11Y-10: a Boss header's selected aim (its blue fill's own ink)"],
 ];
 
 for (const [file, selector, surface, minimum, finding] of PAIRS) {
@@ -92,4 +93,15 @@ test("A11Y-5 / W1-21: the Forge's five steps wrap as plain text, so nothing need
   const css = read("app/forge/card-forge.css");
   assert.match(css, /\.forge-step-chips \{ display: flex; flex-wrap: wrap;/);
   assert.doesNotMatch(css, /\.forge-step-chips \{[^}]*(overflow-x|nowrap)/, "no sideways scroll at any width");
+});
+
+test("A11Y-9: a Personnel folder's name tab sits on front-panel manila, so its manila ink reaches 4.5:1 in light and dark", () => {
+  const css = read("app/career/personnel.css");
+  const tab = /\.personnel-folder-tab \{([^}]*)\}/.exec(css)?.[1] ?? "";
+  assert.match(tab, /background: var\(--pf-manila\);/, "not --pf-manila-deep (3.7:1 in dark)");
+  assert.doesNotMatch(tab, /(^|;)\s*color:/, "the tab inherits the folder's manila ink");
+  for (const [theme, tokens] of Object.entries(THEMES)) {
+    const ratio = contrast(resolve(tokens, "var(--pf-manila-ink)"), resolve(tokens, "var(--pf-manila)"));
+    assert.ok(ratio >= 4.5, `${theme}: manila ink on manila is ${ratio.toFixed(2)}:1`);
+  }
 });

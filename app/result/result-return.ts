@@ -8,6 +8,7 @@ import type { SavedSession } from "../mat/engine-session.ts";
 import { queueLaunch, type LaunchRequest } from "../play/launch-queue.ts";
 import { saveStorage, tryRemove, tryWrite, visitStorage } from "../platform/save-store.ts";
 import { recordsOwner } from "../platform/slot-state.ts";
+import { softFailure } from "../platform/soft-failure.ts";
 import { parseRoute } from "../shell/routing.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
@@ -16,7 +17,7 @@ const REPLAY_PRACTICE_KEY = saveKey("paper-fu-replay-practice-return-v1");
 const SHOWN_KEY = saveKey("paper-fu-result-shown-v1");
 /** The filing ledger app/result/match-filing.ts keeps per player (read here without loading the filing code at boot). */
 const FILED_LEDGER_KEY = saveKey("filed-matches-v1");
-/** A kept result older than this is from another sitting, not a reload: it is dropped. */
+/** A kept result this old or older is from another sitting, not a reload: it is dropped. */
 const SHOWN_MAX_AGE_MS = 12 * 60 * 60 * 1000;
 type Kept = { code: string; saved: SavedSession; move?: number };
 /** The result on screen: its finished save, the id it was filed under, whose records it was filed into, and when. */
@@ -69,6 +70,14 @@ export function keepShownResult(saved: SavedSession, resultId: string, now = Dat
 }
 
 /**
+ * What the result screen keeps while it is up: a result filed for this player (a match between friends files nothing).
+ * The returned call forgets it, when the result goes; nothing kept, nothing to forget.
+ */
+export function keepShownFor({ saved, filed, friendly }: { saved?: SavedSession | null; filed?: { resultId: string } | null; friendly?: boolean }) {
+  return saved && filed && !friendly ? keepShownResult(saved, filed.resultId) : undefined;
+}
+
+/**
  * At boot: the result that was on screen when the tab reloaded is queued to open again, once, if the tab came back to a
  * play address (another address drops it), the same player is in (a sign-out or an account switch reloads the tab),
  * its filing is still in their ledger and it was kept within the visit's day. True when it was queued.
@@ -78,9 +87,19 @@ export function reopenShownResult(hash = window.location.hash, now = Date.now())
   tryRemove(visitStorage, SHOWN_KEY);
   if (!shown || parseRoute(hash).page !== "playtest") return false;
   const age = now - shown.at;
-  if (shown.owner !== recordsOwner() || age < 0 || age > SHOWN_MAX_AGE_MS || !isFiledHere(shown.resultId)) return false;
+  if (shown.owner !== recordsOwner() || age < 0 || age >= SHOWN_MAX_AGE_MS || !isFiledHere(shown.resultId)) return false;
   queueLaunch(finishedResultLaunch(shown.saved));
   return true;
+}
+
+/** reopenShownResult for boot: a kept record can never stop the game from starting; a failure is named, not thrown. */
+export function reopenShownResultSafely(reopen: () => boolean = () => reopenShownResult()): boolean {
+  try {
+    return reopen();
+  } catch (error) {
+    softFailure("result-reopen", error);
+    return false;
+  }
 }
 
 /** Keep the result's finished save for its replay code, just before the replay page opens. */

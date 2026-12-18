@@ -43,6 +43,8 @@ type SaveRecordSpec = {
   family?: boolean;
   /** Belongs to the player rather than the device, whatever its policy: it moves with the account slot (below). */
   player?: boolean;
+  /** Copies merge by union instead of newest-wins (a list that only grows: the granted cosmetics). */
+  merge?: "union";
 };
 
 const local = (policy: SavePolicy, names: string[], extra: Partial<SaveRecordSpec> = {}): SaveRecordSpec[] =>
@@ -112,6 +114,11 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   // The last pack whose reveal reached its summary (app/collection/pack-seen.ts): a newer one waits as "Your last pack".
   // Its serial is one career's, so it moves with the account slot; it names the career, and stays on this device.
   ...local("device", ["paper-fu-pack-seen-v1"], { player: true }),
+  // The cosmetics an event granted (app/collection/granted-cosmetics.ts): a list that only grows, so two devices' copies union.
+  ...local("progress", ["paper-fu-granted-cosmetics-v1"], { merge: "union" }),
+  // The latest day this device's own clock reached (app/today/local-day.ts): the Internal Audit's clock check. Internal: never
+  // exported, synced or loaded from a save, so another device's clock never reads as this one rolling back.
+  ...local("internal", ["paper-fu-own-latest-day-v1"]),
   // The sign-in reminder's snooze (app/platform/signin-reminder.ts): how many times "Not now", until when, or "Don't ask again".
   ...local("setting", ["signin-reminder-v1"]),
   // The Card Forge builder's layout: the five steps one at a time, or all on one page (docs/card-forge-v6-plan.md).

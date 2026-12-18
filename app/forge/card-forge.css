@@ -100,7 +100,6 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
 .forge-recipe-price { display: grid; justify-items: center; gap: 1px; min-width: 58px; padding: 6px 8px; color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); border-radius: var(--pf-radius-small); }
 .forge-recipe-price small { font: 800 10px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
 .forge-recipe-price b { font: 400 26px/1 var(--pf-display); }
-.forge-more-link { justify-self: start; gap: 6px; font-size: 15px; }
 /* The Forge Five as a row of slots: brass when filled, an ember dash when open, ink dashes while a level keeps it shut. */
 .forge-five-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 4px 0; padding: 0; list-style: none; }
 .forge-five-strip li { display: grid; place-items: center; align-content: center; gap: 6px; min-height: 96px; padding: 6px 4px; color: var(--pf-muted); border: 1.5px dashed var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 800 11px/1.25 var(--pf-mono); letter-spacing: .06em; text-align: center; text-transform: uppercase; }

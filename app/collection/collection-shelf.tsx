@@ -36,15 +36,21 @@ export const seriesKeys = (seriesId: string) => BOOSTERS.get(seriesId)?.cards.ma
 /** Where a collection key opens in the Card Library. */
 export const libraryRoute = (key: string): SiteRoute => ({ page: "cards", cardId: cardId(key) });
 
+let facesLoad: Promise<Map<string, FaceCard>> | null = null;
+/** Start (once) loading the cards' digital faces; a screen about to open a pack calls it early (the first pack's offer). */
+export function loadCollectionFaces() {
+  facesLoad ??= import("../../content/editions/second-printing/cards.json").then(({ default: catalog }) => new Map((catalog.cards as FaceCard[]).map((card) => [card.catalogId, card])));
+  return facesLoad;
+}
+
 /** The cards' digital faces, loaded once the page needs them. */
 export function useCollectionFaces() {
   const [faces, setFaces] = useState<Map<string, FaceCard>>();
   useEffect(() => {
     if (faces) return;
     let live = true;
-    void import("../../content/editions/second-printing/cards.json").then(({ default: catalog }) => {
-      if (live) setFaces(new Map((catalog.cards as FaceCard[]).map((card) => [card.catalogId, card])));
-    }).catch((error) => { softFailure("collection-shelf-faces-load", error); /* The card's available illustration still identifies it. */ });
+    loadCollectionFaces().then((loaded) => { if (live) setFaces(loaded); })
+      .catch((error) => { facesLoad = null; softFailure("collection-shelf-faces-load", error); /* The card's available illustration still identifies it. */ });
     return () => { live = false; };
   }, [faces]);
   return faces;

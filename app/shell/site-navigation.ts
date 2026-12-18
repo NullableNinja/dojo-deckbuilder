@@ -62,7 +62,7 @@ const LISTED: readonly PlaceEntry[] = [
   { id: "duel", page: "duel", label: "Fight a Friend", owner: "play", parent: "playtest", mode: "friend-duels", aliases: ["friend", "friends", "friend duels", "pass and play", "postcard", "two player"], art: "coach-karen" },
   // Boss Blitz is a Play format (one ticket, one Fight), so it is not a Desk tile (the Play drawer is 6 -> 4, plan §3);
   // search still finds it, and the Case Files with it: they are its Cases tab now.
-  { id: "boss-blitz", page: "playtest", label: "Boss Blitz", owner: "play", mode: "boss-blitz", route: { page: "playtest", format: "boss-blitz" }, aliases: ["boss fight", "bosses", "blitz", "cases", "case files", "boss cases", "boss series"], art: "chairman-foldwell-supreme-director-of-seating" },
+  { id: "boss-blitz", page: "playtest", label: "Boss Blitz", owner: "play", mode: "boss-blitz", route: { page: "playtest", format: "boss-blitz" }, aliases: ["boss fight", "bosses", "boss rush", "blitz", "cases", "case files", "boss cases", "boss series"], art: "chairman-foldwell-supreme-director-of-seating" },
   // Today is one Desk drawer with one place (3 -> 1): the Daily Bout, the Job Board and the Quarterly Review are its desks
   // (#today/daily, #today/jobs, #today/review), found by search and reached from Today, not filed in the Desk. The Job
   // Board and the Quarterly Review keep their own Clearance Levels (modes.json `within`), so Today's tabs open as before.

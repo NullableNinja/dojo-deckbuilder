@@ -49,6 +49,7 @@ function trainingChoice(env) {
   return { kind: "choice", source: "space", space: "training", title: "Training", text: "Spar with the practice dummy.", options: [{ label: "Spar", effects: [{ kind: "hp", amount: -hpCost }, { kind: "xp", amount: xp }] }, walkAway()] };
 }
 
+// The docket is 2 fights and 1 elite (§3.6); a fight space past it spars as training instead (§3.2).
 function boutSpace(env, state, id, log, boutKind) {
   const bouts = chapterOf(env, state).bouts;
   const room = boutKind === "fight" ? state.docket.fights < (bouts.fights?.count ?? 0) : state.docket.elites < (bouts.elite ? 1 : 0);
@@ -104,6 +105,7 @@ function treasureChoice(env, state) {
   return { kind: "choice", source: "space", space: "treasure", title: "Supply Closet", text: "Take one.", options };
 }
 
+// Every rest option lifts curses: the event pool's design cleanses them in G34 and at every rest (Appendix A).
 function restChoice(env) {
   const { rules } = env.pkg;
   const cleanse = { kind: "curse.clear" };
@@ -114,6 +116,7 @@ function restChoice(env) {
   ] };
 }
 
+// No walk-away: a hazard is a small cost with a choice of which (§3.2); the free walk-away is an event rule (§4.1).
 function hazardChoice(env, tile) {
   const cost = { ...env.pkg.rules.hazard, ...tile.hazard };
   return { kind: "choice", source: "space", space: "hazard", title: tile.label ?? "Hazard", text: "It costs something either way.", options: [
@@ -146,6 +149,7 @@ const LANDING = {
   start: (env, state) => [{ kind: "hp", amount: env.pkg.rules.heal.start }],
   bout: (env, state, id, log) => boutSpace(env, state, id, log, "fight"),
   elite: (env, state, id, log) => boutSpace(env, state, id, log, "elite"),
+  // A closed gate costs nothing (§3.2); like other quiet landings it may deal an event instead (§4.2).
   "boss-gate": (env, state, id, log) => {
     if (!gateOpen(env, state)) { log.push({ kind: "gateClosed" }); return quietLanding(env, state, log, "gateClosed", [{ kind: "xp", amount: 1 }]); }
     objectiveAtGate(env, state, log);
@@ -311,6 +315,7 @@ export function spaceInfo(env, state, id) {
     id, kind, label: tile.label ?? null, wing: tile.wing ?? null,
     land: LANDING_INFO[kind]?.(env, state, id) ?? { does: "effects", effects: [] },
     extra: tile.effects ?? [],
+    // A noticeboard's `event.draw` is not a payout: it halts the peg and deals an event (§4.2), so it shows apart.
     pass: passing.filter((effect) => effect.kind !== "event.draw"),
     passDeals: passing.some((effect) => effect.kind === "event.draw"),
     exact: tile.exact?.effects ?? [],
@@ -321,4 +326,5 @@ export function spaceInfo(env, state, id) {
   };
 }
 
+// Filed in types.mjs rather than imported: the board and the effects reach these without an import cycle.
 fileSpaceResolvers({ landOn, passOver, enterStart, queueBout });
