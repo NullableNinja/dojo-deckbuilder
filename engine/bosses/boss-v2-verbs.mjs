@@ -45,6 +45,7 @@ export function planTarget(game, spec = "lowestHp", avoid = []) {
   const pool = candidates(game);
   if (!pool.length) return null;
   if (!game.coop) return pool[0];
+  // DDB-RUL-109: a turn's later strike goes to a different player's fighter if one exists; ties break randomly.
   const others = pool.filter((player) => !avoid.includes(player.id));
   const from = others.length ? others : pool;
   const pick = spec === "highestHp" ? Math.max(...from.map((player) => player.hp)) : Math.min(...from.map((player) => player.hp));
@@ -71,6 +72,8 @@ const strike = {
     return errors;
   },
   plan(game, step, planned) {
+    // Any zone is the last resort, so the strike still happens; the memo then shows the card's real zone
+    // (docs/boss-encounter-v2.md, The five verbs).
     const card = reserveCard(game, "Boss Attack", step.zone) ?? reserveCard(game, "Boss Attack", null);
     if (!card) return null;
     const struck = planned.filter((entry) => entry.verb === "strike").map((entry) => entry.targetId);

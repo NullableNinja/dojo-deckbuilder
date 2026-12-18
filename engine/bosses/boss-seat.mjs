@@ -38,6 +38,8 @@ const literal = (text) => String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Does a Boss Profile's printed Stage Fit ("Stage Fit: Rival or Mini-Boss.") name this stage? */
 export const stageFits = (profile, stage) => new RegExp(`Stage Fit:[^.]*\\b${literal(stage.stageFit)}\\b`, "i").test(profile.rulesText ?? "");
 
+// bossTarget below follows DDB-RUL-109: in co-op the first Attack of a Boss Turn goes to the lowest-HP fighter and
+// the second to a different player's fighter if one exists (ties break randomly).
 export function withBossSeat(Base, printing) {
   return class BossSeatGame extends Base {
     constructor(data, config = {}) {
