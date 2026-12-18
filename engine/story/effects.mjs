@@ -144,9 +144,14 @@ export function advanceObjective(env, state, amount, log) {
   if (!objective || state.objective.done) return;
   state.objective.progress += amount;
   log.push({ kind: "objective", progress: state.objective.progress, of: objective.count });
-  if (state.objective.progress < objective.count) return;
+  if (state.objective.progress >= objective.count) finishObjective(env, state, log);
+}
+
+/** Files the board objective as done (once) and applies its reward effects. */
+export function finishObjective(env, state, log) {
+  if (state.objective.done) return;
   state.objective.done = true;
-  applyEffects(env, state, objective.reward ?? [], log);
+  applyEffects(env, state, env.pkg.chapters.get(state.chapterId).objective.reward ?? [], log);
 }
 
 /** Applies a list of effects in order. */

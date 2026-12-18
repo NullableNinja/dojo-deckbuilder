@@ -148,7 +148,8 @@ export function deskItemView(env: RunEnv, id: string, names?: Names) {
 
 // ---------- A space's info sheet (the engine's spaceInfo, in words) ----------
 
-export type SpaceInfo = { id: string; kind: string; lap?: boolean; label: string | null; wing: string | null; land: any; extra: Effect[]; pass: Effect[]; passDeals: boolean; exact: Effect[]; objective: boolean; visited: number; passed: number; here: boolean };
+export type GoalRole = "goal" | "avoid" | "pickup" | "dropoff";
+export type SpaceInfo = { id: string; kind: string; lap?: boolean; label: string | null; wing: string | null; land: any; extra: Effect[]; pass: Effect[]; passDeals: boolean; exact: Effect[]; objective: GoalRole | null; visited: number; passed: number; here: boolean };
 type SpaceRow = { heading: string; lines: string[] };
 
 const BOUT_KIND_WORDS: Record<string, string> = { fight: "a fight", elite: "an elite fight", boss: "the boss fight" };
@@ -182,6 +183,17 @@ function landingLines(land: any, names?: Names): string[] {
 }
 
 /** The rows a space's info sheet prints: what it is, landing, passing, an exact landing, the goal, the record. */
+/** Goal kinds whose count is spaces landed on: only these print "2 of 3" (an underRolls count is a roll limit). */
+const COUNTED_GOALS = ["collect", "key", "exact"];
+
+/** What a space is to the board goal (engine objectiveRole), for its info sheet. */
+const GOAL_WORDS: Record<GoalRole, string> = {
+  goal: "Landing here counts toward the board goal.",
+  avoid: "Keep clear: the board goal is lost or set back here.",
+  pickup: "Pick up what the board goal asks you to carry.",
+  dropoff: "Bring what you carry here, landing or passing, to meet the board goal.",
+};
+
 export function spaceRows(info: SpaceInfo, names?: Names, wingLabel?: string | null): SpaceRow[] {
   const rows: SpaceRow[] = [];
   const kindLine = info.kind === "story" && info.land?.opensOnLap > 1 && info.land?.does !== "scene" && !info.land?.seen ? [`Opens on lap ${info.land.opensOnLap}.`] : [];
@@ -189,7 +201,7 @@ export function spaceRows(info: SpaceInfo, names?: Names, wingLabel?: string | n
   const passing = [...(info.lap ? ["starts a new lap and pays the lap bonus (twice on an exact landing)"] : []), ...listWords(info.pass, names), ...(info.passDeals ? ["deals an event card"] : [])];
   if (passing.length) rows.push({ heading: "Pass by", lines: [`${passing.join(", ").replace(/^./, (letter) => letter.toUpperCase())}.`] });
   if (info.exact.length) rows.push({ heading: "Exact landing", lines: [`${listWords(info.exact, names).join(", ")}.`] });
-  if (info.objective) rows.push({ heading: "Goal", lines: ["Landing here counts toward the board goal."] });
+  if (info.objective) rows.push({ heading: "Goal", lines: [GOAL_WORDS[info.objective]] });
   rows.push({ heading: "So far", lines: [info.here ? "The peg is here." : info.visited ? `Landed ${info.visited === 1 ? "once" : `${info.visited} times`}.` : info.passed ? `Passed ${info.passed === 1 ? "once" : `${info.passed} times`}.` : "Not reached yet."] });
   if (wingLabel) rows[0].lines.unshift(`In the ${wingLabel}.`);
   return rows;
@@ -385,7 +397,7 @@ export function receiptView(env: RunEnv, state: RunState, names: Names) {
     protagonist: names.fighter(receipt.protagonistId),
     goldStars: receipt.status === "won" ? goldStarsOf(chapter) : 0,
     /** The chapter's goal as the receipt files it: its label and how far the run got (null when it has none). */
-    goal: chapter?.objective ? { label: chapter.objective.label ?? "Goal", progress: receipt.objective.progress ?? 0, count: chapter.objective.count ?? null, done: Boolean(receipt.objective.done) } : null,
+    goal: chapter?.objective ? { label: chapter.objective.label ?? "Goal", progress: receipt.objective.progress ?? 0, count: COUNTED_GOALS.includes(chapter.objective.kind ?? "collect") ? chapter.objective.count ?? null : null, done: Boolean(receipt.objective.done) } : null,
     /** The case number as printed: the seed only (the package and chapter are on the receipt already). */
     caseLabel: `No. ${String(receipt.caseNumber).split("/").at(-1)}`,
     boutsLine: `${receipt.bouts.length} bout${receipt.bouts.length === 1 ? "" : "s"}${receipt.bouts.length ? ` (${ways})` : ""}`,

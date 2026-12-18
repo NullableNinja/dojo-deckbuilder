@@ -4,7 +4,7 @@
 // name what they are and how they stand (ahead, passed, landed). Every fact comes from the engine's describe(); the
 // board draws, it never decides.
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { boardEdges, boardSpaces, type RunEnv, type RunState } from "./story-view.ts";
+import { boardEdges, boardSpaces, type GoalRole, type RunEnv, type RunState } from "./story-view.ts";
 import { sagaBoardArt, sagaPeg, sagaPortrait, sagaStoryArt } from "./story-assets";
 
 export type BoardLight = { id: string; die: number | string; stop: string; focus: boolean };
@@ -54,6 +54,7 @@ type SagaBoardProps = {
   children?: ReactNode;
 };
 
+const GOAL_LABEL: Record<GoalRole, string> = { goal: ", goal space", avoid: ", keep clear for the goal", pickup: ", pick up here for the goal", dropoff: ", bring it here for the goal" };
 const MARK_WORDS = { here: "the peg is here", landed: "landed", passed: "passed", ahead: "not yet reached" } as const;
 const BoardLanding = lazy(() => import("./story-landing"));
 
@@ -153,11 +154,11 @@ export function SagaBoard({ id, env, described, state, pegAt, hopMs, lights, pro
     <ol className="saga-spaces" ref={list} onKeyDown={onKey} aria-label="Board spaces. Left and Right follow the road. Up and Down browse every space, including side paths. Home goes to the Front Desk and End goes to the boss gate.">
       {spaces.map((space) => {
         const light = lit.get(space.id);
-        const objective = board?.tiles?.get(space.id)?.objective;
+        const goal: GoalRole | null = space.goal ?? null;
         const stamp = stampFor(space, state);
         const stampArt = sagaStoryArt("stamps", stamp);
-        const label = `${space.name}${space.wing ? `, ${board?.wings?.[space.wing]?.label ?? space.wing}` : ""}${space.story ? ", story stop" : ""}${objective ? ", goal space" : ""}${space.fresh ? ", new this lap" : ""}: ${MARK_WORDS[space.mark as keyof typeof MARK_WORDS]}${stamp && stamp !== "seen" ? `, ${stamp}` : ""}${light ? `. A ${light.die} lands here${light.stop === "halt" ? " (the story stops the move here)" : ""}` : ""}`;
-        return <li key={space.id} className={`saga-space is-${space.kind} mark-${space.mark}${light ? " is-lit" : ""}${light?.focus ? " is-lit-focus" : ""}${objective ? " is-objective" : ""}${space.fresh ? " is-fresh" : ""}`} style={{ "--x": `${space.x}%`, "--y": `${space.y}%` } as CSSProperties}>
+        const label = `${space.name}${space.wing ? `, ${board?.wings?.[space.wing]?.label ?? space.wing}` : ""}${space.story ? ", story stop" : ""}${goal ? GOAL_LABEL[goal] : ""}${space.fresh ? ", new this lap" : ""}: ${MARK_WORDS[space.mark as keyof typeof MARK_WORDS]}${stamp && stamp !== "seen" ? `, ${stamp}` : ""}${light ? `. A ${light.die} lands here${light.stop === "halt" ? " (the story stops the move here)" : ""}` : ""}`;
+        return <li key={space.id} className={`saga-space is-${space.kind} mark-${space.mark}${light ? " is-lit" : ""}${light?.focus ? " is-lit-focus" : ""}${goal ? ` is-objective is-goal-${goal}` : ""}${space.fresh ? " is-fresh" : ""}`} style={{ "--x": `${space.x}%`, "--y": `${space.y}%` } as CSSProperties}>
           <button type="button" aria-label={label} onClick={() => onSpace?.(space.id)} data-space={space.id} tabIndex={space.id === roving ? 0 : -1} onFocus={() => setFocusId(space.id)}>
             <SpaceGlyph kind={space.kind} />
             {stampArt ? <img className="saga-board-stamp" data-board-piece={stamp} src={stampArt} alt="" width={400} height={400} />

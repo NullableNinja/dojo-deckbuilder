@@ -45,6 +45,7 @@
 .saga-goal { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0; font-size: 12px; line-height: 1.35; }
 .saga-goal b { margin-right: 4px; color: var(--pf-brass-on-ink); font: 800 12px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
 .saga-goal .is-done { text-decoration: line-through; text-decoration-thickness: 2px; }
+.saga-goal .is-missed { opacity: .7; }
 .saga-goal.is-open span:last-child { color: var(--pf-brass-on-ink); font-weight: 800; }
 .saga-slips { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
 .saga-slip { padding: 2px 7px; color: var(--pf-manila-ink); background: var(--pf-manila); border-radius: 2px; font: 700 11px/1.3 var(--pf-sans); transform: rotate(-1deg); }
@@ -116,6 +117,9 @@
 .saga-space.is-start button::before { background: var(--pf-ink-panel); }
 .saga-space.is-start .saga-glyph { stroke: var(--saga-on-ink); }
 .saga-space.is-objective button::after { content: ""; position: absolute; inset: 0; border: 2px dotted var(--pf-brass-text); border-radius: 50%; }
+/* A space the goal says to keep clear of: an ember dashed ring, never green (green is the mat's guard colour). */
+.saga-space.is-goal-avoid button::after { border: 2px dashed var(--pf-action); }
+.saga-space.is-goal-dropoff button::after { border-style: double; border-width: 3px; }
 /* The board is the record: a pencil tick on spaces passed, an ink stamp on spaces landed. */
 /* A die whose face you pick: a row of faces, each with the glyph of the space it lands on. */
 .saga-keep.is-faces { display: grid; gap: 6px; }

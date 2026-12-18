@@ -11,6 +11,7 @@ import { BOUT_KINDS } from "./bouts.mjs";
 import { QUIET_LANDINGS, packageEvents } from "./package.mjs";
 import { splitLine } from "./lines.mjs";
 import { OUTSIDE_KINDS, WORLD_EFFECT_KINDS } from "./world.mjs";
+import { checkObjective } from "./objective-check.mjs";
 import { setProblems } from "./event-sets.mjs";
 import { checkArcShape } from "./case-check.mjs";
 
@@ -305,7 +306,7 @@ function checkBoard(report, context, file, board, chapter) {
     const same = list.some((first, index) => list.slice(index + 1).some((other) => { const [a, b] = branchContents(exits, tiles, first, other); return a === b; }));
     if (same) report.error(file, `tiles.${id}`, "this junction's branches differ only by length or cost; give each branch a different wing theme or a different mix of spaces (§3.1).");
   }
-  if (chapter.objective && objectiveSources(board) < chapter.objective.count) report.error(file, "tiles", `the objective needs ${chapter.objective.count} ways to progress; the board marks ${objectiveSources(board)} (objective spaces, or exact landings that give objective.progress).`);
+  checkObjective(report, file, chapter, board, tiles);
   if (!TOPOLOGIES.includes(board.topology)) report.error(file, "topology", suggest(board.topology, TOPOLOGIES, "a board shape"));
   if ([...tiles.values()].filter((tile) => tile.kind === "shortcut").length < LIMITS.shortcuts) report.error(file, "tiles", "the board has no shortcut tube; every board needs at least one (a `shortcut` space with an `exit`).");
   const passing = [...tiles.values()].filter((tile) => tile.passing?.length || PASSING_KINDS.includes(tile.kind)).length;
@@ -315,9 +316,6 @@ function checkBoard(report, context, file, board, chapter) {
 
 /** Space kinds that act when the peg passes them (spaces.mjs PASSING, and the Front Desk's lap). */
 const PASSING_KINDS = /* @__PURE__ */ Object.freeze(["start", "hazard", "witness"]);
-
-/** The ways a board's objective can move: objective spaces, and exact landings that give objective progress. */
-const objectiveSources = (board) => (board.tiles ?? []).filter((tile) => tile.objective || (tile.exact?.effects ?? []).some((effect) => effect.kind === "objective.progress")).length;
 
 /** A bout pinned to a space by the writer (SM2-239): a fight, against a real opponent who is not the protagonist. */
 function checkPinnedBout(report, context, file, at, tile, chapter) {
