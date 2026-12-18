@@ -5,7 +5,7 @@
 // as played by hand, coaching ends at the cut, and the mat files it through QuarterlyVerdict.
 import { Suspense, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import cardsJson from "../data/cards.json";
-import runtime from "../../content/editions/second-printing/runtime.json";
+import runtime from "../data/second-printing-play.json"; // the mat's play copy of the runtime: this panel opens with the mat
 import { FIGHTER_CARDS, type IndexedFighter } from "../cards/card-index";
 import { characterStats } from "../cards/character-card-model.ts";
 import { FighterPickerChip } from "../ui/fighter-picker-chip";
@@ -26,9 +26,9 @@ import { matchTable, useMatchEdition } from "../result/match-edition";
 import { editionOf, type Edition } from "../play/editions";
 import type { SavedSession, TableOptions } from "../mat/engine-session";
 import { ENGINE_DUEL_STORAGE_KEY, savedDuelEvent } from "../play/launch-queue";
-import { attemptsLeft, closeCoachedAttempt, equipmentRule, fileDamage, nextPayWords, readReview, REVIEW, REVIEW_MILESTONES, rewardLabel, reviewFor, saveCoachedAttempt, startCoachedAttempt, weekKey, type CoachedAttemptSave, type ReviewReportSave } from "./quarterly-review";
+import { attemptsLeft, closeCoachedAttempt, equipmentRule, fileDamage, nextPayWords, readReview, REVIEW, rewardLabel, reviewFor, reviewMilestones, saveCoachedAttempt, startCoachedAttempt, weekKey, type CoachedAttemptSave, type ReviewReportSave } from "./quarterly-review";
 import { navigate } from "../shell/routing";
-import { attemptSetup, handoffLaunch } from "./quarterly-raid";
+import { attemptMilestones, attemptSetup, handoffLaunch } from "./quarterly-raid";
 import "./quarterly-review.css";
 import { FoldPay, LeadOn } from "../result/result-primary";
 import { VerdictPanel } from "../ui/verdict-panel";
@@ -53,7 +53,9 @@ const TABLE = (edition?: Edition) => matchTable("weekly", REVIEW_TABLE, undefine
 const PackCardDossier = lazyWithRetry(() => import("../collection/pack-card-dossier"));
 const weekDates = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
 const reached = (week: string, best: number, damage: number) => best >= damage || paidMilestone(week, damage);
-const nextMilestone = (week: string, best: number) => REVIEW_MILESTONES.find((milestone) => !reached(week, best, milestone.damage));
+type Milestone = ReturnType<typeof reviewMilestones>[number];
+/** The next milestone in `milestones`: the table of the Boss rules the attempt is dealt on (reviewMilestones). */
+const nextMilestone = (week: string, best: number, milestones: readonly Milestone[]) => milestones.find((milestone) => !reached(week, best, milestone.damage));
 
 function dateRange(week: string) {
   const [year, number] = week.split("-W").map(Number);
@@ -70,8 +72,8 @@ function nextReset() {
   return `Attempts reset at local midnight on ${weekDates.format(date)}.`;
 }
 
-function Milestones({ week, best }: { week: string; best: number }) {
-  const next = nextMilestone(week, best);
+function Milestones({ week, best, milestones }: { week: string; best: number; milestones: readonly Milestone[] }) {
+  const next = nextMilestone(week, best, milestones);
   return <>
     {next ? <label className="qr-next-reward">
       <span>Progress to {next.damage} damage</span>
@@ -79,7 +81,7 @@ function Milestones({ week, best }: { week: string; best: number }) {
     </label> : <p>All weekly milestones reached.</p>}
     <details className="qr-details">
       <summary>All damage milestones</summary>
-      <ul className="qr-rewards">{REVIEW_MILESTONES.map((milestone) => <li key={milestone.damage}>
+      <ul className="qr-rewards">{milestones.map((milestone) => <li key={milestone.damage}>
         {milestone.damage} damage · {rewardLabel(milestone)}{reached(week, best, milestone.damage) && " · Reached"}
       </li>)}</ul>
     </details>
@@ -99,8 +101,8 @@ function EquipmentChip({ card, buttonRef, onOpen }: { card: { catalogId: string;
 /** A fighter's HP and Defense as their card prints them, for the picker's note (the review is a damage race). */
 const statsNote = (card: IndexedFighter) => characterStats(card).filter(({ word }) => word === "HP" || word === "DEF").map(({ word, value }) => `${word} ${value}`).join(" · ") || undefined;
 
-function RewardGap({ week, best, paid }: { week: string; best: number; paid: boolean }) {
-  const next = nextMilestone(week, best);
+function RewardGap({ week, best, paid, milestones }: { week: string; best: number; paid: boolean; milestones: readonly Milestone[] }) {
+  const next = nextMilestone(week, best, milestones);
   return <p className="qr-reward-gap">{!paid && "No milestone reached this time. "}{next ? `Next milestone: ${next.damage - best} more damage for ${rewardLabel(next)}.` : "All weekly milestones reached."}</p>;
 }
 
@@ -152,7 +154,7 @@ export function QuarterlyReview() {
         <p className="qr-rules">Coach every {COACHING.every} rounds · score = damage</p>
         {record.active && <p className="qr-rules qr-checkpoint" role="status">{record.active.handoff ? "Saved on the mat. Finish this review by hand." : `Review paused. ${record.active.plans.length} coaching ${record.active.plans.length === 1 ? "call" : "calls"} saved.`} Resuming uses no extra attempt.</p>}
         {(record.active || left > 0) && <button type="button" className="bout-fight qr-start" aria-describedby={!record.active ? "qr-attempt-cost" : undefined} onClick={start} disabled={!record.active && !setup}>{record.active?.handoff ? "Resume on the mat" : record.active ? "Resume your review" : "Start the review"} <span aria-hidden="true">→</span></button>}
-        {(record.active || left > 0) && <p className="qr-next-pay">{nextPayWords(nextMilestone(week, record.best))}</p>}
+        {(record.active || left > 0) && <p className="qr-next-pay">{nextPayWords(nextMilestone(week, record.best, attemptMilestones(edition, record.active)))}</p>}
         {!record.active && <p className="qr-rules" id="qr-attempt-cost">{left ? "Uses one attempt." : nextReset()}</p>}
         {record.active && <button type="button" className="button ghost" onClick={abandon}>Abandon this attempt</button>}
       </div>
@@ -163,7 +165,7 @@ export function QuarterlyReview() {
           <div><dt>Your best</dt><dd>{record.best}{record.bestFighter ? <small> with {shortName(record.bestFighter)}</small> : null}</dd></div>
           {record.lastWeek && <div><dt>Last week</dt><dd>{record.lastWeek.best}</dd></div>}
         </dl>
-        <Milestones week={week} best={record.best} />
+        <Milestones week={week} best={record.best} milestones={attemptMilestones(edition, record.active)} />
       </div>
       {record.reports && record.reports.length > 0 && <details className="qr-details"><summary>Recent review receipts</summary><ol className="qr-rewards">
         {[...record.reports].reverse().map((entry) => <li key={entry.id}><b>{entry.damage} damage</b> · {entry.rounds} {entry.rounds === 1 ? "round" : "rounds"}
@@ -281,7 +283,7 @@ function useReviewAttempt(week: string, selectedFighter: string | undefined, own
 }
 
 type Attempt = { review: CoachedReview; fighterId: string; bossId: string; team?: string[]; beats: ReelBeat[]; start: [number, number]; maxHp: [number, number]; resultId: string; initialBeat: number };
-type Report = Filed & { damage: number; rounds: number; calls: string[]; matchPayroll: Payroll | null };
+type Report = Filed & { damage: number; rounds: number; calls: string[]; matchPayroll: Payroll | null; bossRevision: number | null };
 
 function savedReport(id: string, damage: number, rounds: number, match: Payroll | null, milestones: Payroll | null): ReviewReportSave {
   const compact = (pay: Payroll | null) => pay?.eligible ? { merit: pay.merit, counted: levelMeritOf(pay), tickets: pay.tickets, stubs: pay.stubs } : null;
@@ -324,7 +326,7 @@ function fileAttempt(week: string, attempt: Attempt): Report {
   const filed = fileResult(week, damage, attempt.fighterId, attempt.resultId, review.session.setup.bossRevision);
   const receipt = matchReceipt(review.session, { auto: true });
   const matchPayroll = receipt ? careerStore.fileResult(receipt) : null;
-  const report = { ...filed, damage, rounds: (review.session.game as unknown as { round: number }).round, calls: [...review.calls], matchPayroll };
+  const report = { ...filed, damage, rounds: (review.session.game as unknown as { round: number }).round, calls: [...review.calls], matchPayroll, bossRevision: review.session.setup.bossRevision ?? null };
   filedAttempts.set(attempt.resultId, report);
   return report;
 }
@@ -356,7 +358,7 @@ function ReviewReport({ report, week }: { report: Report; week: string }) {
     <span className="eyebrow">Review filed · {report.rounds} rounds</span>
     <p><b>{report.damage} damage</b> to the {REVIEW.bossTitle}. {report.improved ? (report.previous ? `A new best this week (up from ${report.previous}).` : "Your first score this week.") : `Your best this week is still ${report.best}.`}</p>
     <p className="qr-calls">Your calls: {report.calls.map((id) => planById(id).name).join(" → ")}</p>
-    <RewardGap week={week} best={report.best} paid={Boolean(report.payroll?.eligible)} />
+    <RewardGap week={week} best={report.best} paid={Boolean(report.payroll?.eligible)} milestones={reviewMilestones(report.bossRevision)} />
     <ReviewPay label="Coached bout pay" pay={report.matchPayroll} />
     {report.payroll?.eligible && <ReviewPay label="Weekly milestone rewards" pay={report.payroll} />}
   </section>;
@@ -393,7 +395,7 @@ export function QuarterlyVerdict({ week, damage, fighterId, resultId, attemptId,
   }, [week, attemptId, damage, rounds, matchPayroll, payroll]);
   return <VerdictPanel label={REVIEW.title} eyebrow={REVIEW.title} onward={<LeadOn label="Back to the review" onPress={() => navigate({ page: "review" })} />}>
     <p><b>{damage} damage</b> to the {REVIEW.bossTitle}. {improved ? (previous ? `A new best this week (up from ${previous}).` : "Your first score this week.") : `Your best this week is still ${best}.`}</p>
-    <RewardGap week={week} best={best} paid={Boolean(payroll?.eligible)} />
+    <RewardGap week={week} best={best} paid={Boolean(payroll?.eligible)} milestones={reviewMilestones(bossRevision ?? null)} />
     <FoldPay id="quarterly-milestone" label="Quarterly Review milestone" payroll={payroll}>{payroll?.eligible ? <PayrollReceipt payroll={payroll} startDelay={200} /> : null}</FoldPay>
   </VerdictPanel>;
 }
