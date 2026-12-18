@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { DESK_DRAWERS, PLACES, SHELL_TABS, backRoute, drawerPlaces, ownerOfPage, pageLabel, placeOfPage, tabCurrent } from "../../app/shell/site-navigation.ts";
-import { parseRoute } from "../../app/shell/routing.ts";
+import { parseRoute, readPastedCode, serializeRoute } from "../../app/shell/routing.ts";
 
 const routingSource = readFileSync(new URL("../../app/shell/routing.ts", import.meta.url), "utf8");
 const SITE_PAGES = [...routingSource.match(/export type SitePage =([\s\S]*?);/)[1].matchAll(/"(\w+)"/g)].map((match) => match[1]);
@@ -50,12 +50,12 @@ test("every Desk place has one drawer; Home, Settings and saves are not in the D
   for (const page of ["home", "settings", "save", "search"]) assert.ok(!inDesk.includes(page), page);
 });
 
-test("the menu (plan §3): Play holds four, Today one, Collect six, Learn the exams and the reading", () => {
+test("the menu (plan §3): Play holds three, Today one, Collect six, Learn the exams and the reading", () => {
   const ids = (drawer) => drawerPlaces(drawer).map((place) => place.id);
-  assert.deepEqual(ids("play"), ["playtest", "campaigns", "fieldtest", "duel"], "Play: 6 -> 4");
+  assert.deepEqual(ids("play"), ["playtest", "campaigns", "fieldtest"], "Play: 6 -> 4 -> 3 (Fight a Friend is Quick Duel's opponent choice)");
   assert.deepEqual(ids("today"), ["today"], "Today: 3 -> 1");
   assert.deepEqual(ids("collect"), ["cards", "collection", "wardrobe", "forge", "personnel", "replay"]);
-  assert.deepEqual(ids("learn").slice(0, 6), ["learn", "fundamentals", "kata", "quickstart", "rules", "manual"]);
+  assert.deepEqual(ids("learn").slice(0, 5), ["learn", "fundamentals", "quickstart", "rules", "manual"], "Kata Problems is The Fundamentals' practice shelf");
   assert.equal(pageLabel("today"), "Today", "Today's header names it, not Home");
 });
 
@@ -138,4 +138,29 @@ test("every sealable place names a real mode, and reference never seals", () => 
   const named = PLACES.filter((place) => place.mode && !tabs.includes(place) && !(place.parent && place.mode === parentMode(place))).map((place) => place.mode);
   assert.equal(new Set(named).size, named.length, "one place per mode");
   for (const id of ids) assert.ok(named.includes(id), `mode ${id} has a place`);
+});
+
+test("modes 13 -> 11: Fight a Friend lives in Quick Duel and Kata Problems in The Fundamentals; old links land there", () => {
+  const inside = { duel: ["playtest", "quick-duel", "#play/friend"], kata: ["fundamentals", "fundamentals", "#fundamentals/practice"] };
+  for (const [page, [parent, parentMode, address]] of Object.entries(inside)) {
+    const place = placeOfPage(page);
+    assert.equal(place.drawer, undefined, `${page} is not a Desk tile of its own`);
+    assert.equal(place.parent, parent);
+    assert.equal(modes().find((mode) => mode.id === place.mode)?.within, parentMode, `${page} keeps its own Clearance Level inside ${parentMode}`);
+    assert.deepEqual(backRoute({ page }), { page: parent });
+    assert.ok(place.aliases?.length, `${page} is still found by search`);
+    assert.equal(serializeRoute({ page }), address);
+    assert.deepEqual(parseRoute(address), { page });
+    assert.deepEqual(parseRoute(`#${page}`), { page }, `the old #${page} still opens it`);
+  }
+  // A friend's postcard link, old and new, opens the same duel; a pasted link of either form gives the code.
+  assert.deepEqual(parseRoute("#duel/abc%2Fdef"), { page: "duel", code: "abc/def" });
+  assert.deepEqual(parseRoute("#play/friend/abc%2Fdef"), { page: "duel", code: "abc/def" });
+  assert.equal(serializeRoute({ page: "duel", code: "abc/def" }), "#play/friend/abc%2Fdef");
+  assert.equal(readPastedCode("https://x.test/#duel/abc%2Fdef", "duel"), "abc/def");
+  assert.equal(readPastedCode("https://x.test/#play/friend/abc%2Fdef", "duel"), "abc/def");
+  assert.equal(readPastedCode("  abc  ", "duel"), "abc");
+  assert.equal(readPastedCode("https://x.test/#replay/r1", "replay"), "r1");
+  assert.deepEqual(parseRoute("#play/quick-duel"), { page: "playtest", format: "quick-duel" }, "a format is still a format");
+  assert.deepEqual(parseRoute("#kata/second-printing/form-2/p9"), { page: "kata", edition: "second-printing", tab: "form-2", problem: "p9" });
 });

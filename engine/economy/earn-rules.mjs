@@ -2,10 +2,13 @@
 // F5). Every idea's pay rule lives in that one block, off until its idea ships; this module is the only place that turns
 // a rule into grants, so the `practice` gate (a Redo the Meeting bout pays nothing) is enforced once.
 //
-// A rule: { id, enabled, summary, grants?, cost?, fullPayPerDay?, afterFullPayShare?, unitsPerDay?, stakeMultiplier?,
-// stakeCapMerit? }. Pure: no clock, no storage, no randomness.
+// A rule: { id, enabled, summary, grants?, eventCard?, cost?, fullPayPerDay?, afterFullPayShare?, unitsPerDay?,
+// stakeMultiplier?, stakeCapMerit? }. `eventCard`: the rule also grants the card its event names (the Daily Bout's card),
+// as the grant EVENT_CARD. Pure: no clock, no storage, no randomness.
 
 const NOTHING = Object.freeze({});
+/** The grant of the card an event names: the card, or a foil of it when it is owned (engine/economy/wallet.mjs). */
+export const EVENT_CARD = "event-card";
 
 /**
  * What a bout may change. A practice bout (`practice: true`, a redo cut from a saved match) changes nothing: no Merit,
@@ -36,7 +39,8 @@ export function ideaPay(earnRules, id, { units = 1, unitsToday = 0, fullPaidToda
   if (!rule || !earnGate({ practice }).pays) return NOTHING;
   const room = rule.unitsPerDay == null ? units : Math.max(0, Math.min(units, rule.unitsPerDay - unitsToday));
   const share = rule.fullPayPerDay != null && fullPaidToday >= rule.fullPayPerDay ? rule.afterFullPayShare ?? 0 : 1;
-  return scaled(rule.grants, room * share);
+  const grants = scaled(rule.grants, room * share);
+  return rule.eventCard && room * share > 0 ? { ...grants, [EVENT_CARD]: 1 } : grants;
 }
 
 /**
