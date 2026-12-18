@@ -22,11 +22,13 @@ const receipt = (overrides = {}) => ({ matchId: `m-${(ids += 1)}`, mode: "quick-
 const ALL_AUTO_UNWATCHED = { turns: 10, autoTurns: 10, unwatchedTurns: 10 };
 const ALL_AUTO_WATCHED = { turns: 10, autoTurns: 10 };
 const used = (state) => economy.timesheet(state, DAY).used;
-/** A career whose Timesheet is already full today. */
+/** A career whose Timesheet rooms are already full today: the Ladder's and the one for Auto turns skipped on the mat. */
 function fullTimesheet() {
   let state = fresh();
-  for (let index = 0; index < 60 && !economy.timesheet(state, DAY).full; index += 1) state = economy.applyMatchResult(state, receipt({ table: "auto-battle" })).state;
-  assert.ok(economy.timesheet(state, DAY).full);
+  const full = (source) => economy.timesheet(state, DAY, source).full;
+  for (let index = 0; index < 600 && !full("ladder-auto"); index += 1) state = economy.applyMatchResult(state, receipt({ table: "auto-battle" })).state;
+  for (let index = 0; index < 600 && !full("unwatched"); index += 1) state = economy.applyMatchResult(state, receipt({ control: ALL_AUTO_UNWATCHED })).state;
+  assert.ok(full("ladder-auto") && full("unwatched"));
   return state;
 }
 

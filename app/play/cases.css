@@ -119,7 +119,7 @@
   .case-disclosure .case-team { margin: 0 10px 10px; }
   .case-briefing .bout-fight {
     position: sticky;
-    bottom: calc(var(--pf-thumb-bar-space, 66px) + 12px);
+    bottom: var(--pf-pinned-bottom);
     z-index: 5;
     justify-self: stretch;
     min-height: 48px;

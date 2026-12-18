@@ -5,7 +5,7 @@ import { jobCardName } from "./job-cards";
 import { PayrollReceipt } from "../career/career-payroll";
 import { BACKUP_LOSSES, RETRY_FOCUS, boardDay, contractDeadline, tierOf } from "./job-board";
 import { parseContractEvent } from "./job-bout";
-import { BONUS_CLAUSE_PAY, grantWords, PUNCH_PRIZE } from "./job-pay";
+import { BONUS_CLAUSE_BY_HAND_ONLY, BONUS_CLAUSE_PAY, grantWords, PUNCH_PRIZE } from "./job-pay";
 import { PUNCHES_PER_CARD } from "./job-progress";
 import { unsettled, type BonusFiling, type Settled } from "./job-settle";
 import { navigate } from "../shell/routing";
@@ -19,7 +19,7 @@ const deadlineLabel = new Intl.DateTimeFormat(undefined, { weekday: "short", mon
 function bonusLine({ label, met, pay, byHand }: BonusFiling) {
   if (!met) return `Bonus clause missed: ${label}.`;
   if (pay?.eligible) return `Bonus clause met: ${label}. It pays ${grantWords(BONUS_CLAUSE_PAY, "a bonus")}.`;
-  if (!byHand) return `Bonus clause met: ${label}, but Auto played this bout, so it pays nothing.`;
+  if (!byHand && BONUS_CLAUSE_BY_HAND_ONLY) return `Bonus clause met: ${label}, but Auto played this bout, so it pays nothing.`;
   return `Bonus clause met: ${label}. It pays only with the contract's fee, once a day.`;
 }
 /** `filed`: what the mat filed when the match ended (app/result/match-kind-filers.ts); without it, nothing was paid. */

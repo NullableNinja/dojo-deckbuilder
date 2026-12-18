@@ -19,6 +19,7 @@ function targetSelect(run, task, op, kit) {
 function blockedAttackSelect(run, task, op, kit) {
   const { host } = run;
   const { queue, replayableAmong, selectCards } = kit;
+  // The operations still queued are passed so that only an Attack the later replay could legally play is offered.
   if (selectCards(run, task, op, replayableAmong(run, host.whollyBlockedAttacksThisTurn(run.actorId), op.options.bind, queue.filter((next) => next.t === "op").map((next) => next.op))) === PENDING) return PENDING;
 }
 
@@ -114,6 +115,8 @@ function revealAndReserve(run, task, op, kit) {
 
 function endAttacks(run, task, op, kit) {
   const { host } = run;
+  // "You cannot play more Attacks this Yell": Attacks are played in the Yell Phase (rules 2, Card Types), so a lock
+  // until the end of this turn ends with that Yell.
   host.restrictActions(run, { actions: ["playAttack"], expires: "thisTurnEnd" });
 }
 

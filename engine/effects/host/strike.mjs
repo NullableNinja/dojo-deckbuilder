@@ -57,6 +57,8 @@ function strikeAdjustments(game) {
       if (!ctx.attackCard || !target) return false;
       const printed = Number(target.character?.stats?.ATK ?? target.atk) || 0;
       const ownWeapons = Object.values(game.sp().strikeMods[ctx.attackCard.instanceId]?.weaponGiven ?? {}).reduce((total, amount) => total + amount, 0);
+      // "Replace your Character ATK with the target's printed Character ATK (maximum N); your Weapons add nothing":
+      // the attacker's own ATK and the Weapon ATK already given are taken back as the capped value is added.
       ctx.attackPowerModifier = (ctx.attackPowerModifier ?? 0) + Math.min(cap, printed) - attacker.atk - ownWeapons;
       return true;
     },
@@ -78,6 +80,7 @@ function strikeModifiers(game) {
     modifyAttackPower: (run, op, amount, scope) => {
       const ctx = strike(run);
       const player = seat(run.actorId);
+      // "Your next Attack this turn": turnBound lets the Hide take back a bonus no Attack used.
       if (scope === "nextAttackThisTurn") { player.nextAttackPower += amount; game.sp().turnBound[player.id] = (game.sp().turnBound[player.id] ?? 0) + amount; return; }
       // A Location's bonus for the event's Attack: held in that Attack's record until its strike.
       if (scope === "eventAttack") { const record = game.sceneAttack(ctx.attackCard?.instanceId ?? ctx.attackCardId); if (record && game.isCurrentScene(run)) record.power += amount; return; }
@@ -102,6 +105,7 @@ function strikeModifiers(game) {
       const ctx = strike(run);
       // A Location's Piercing for the event's Attack: held in that Attack's record until its strike.
       if (scope === "eventAttack") { const record = game.sceneAttack(ctx.attackCard?.instanceId ?? ctx.attackCardId); if (record && game.isCurrentScene(run)) record.piercing += amount; return; }
+      // Outside a strike, Piercing waits on the fighter as a status for their next Attack.
       if (ctx.attackCard) ctx.piercing = (ctx.piercing ?? 0) + amount; else game.addStatus(seat(run.actorId), { action: "piercing", amount, duration: "nextAttack", sourceId: run.sourceId }); },
     grantFlow: (run, scope) => {
       const ctx = strike(run);

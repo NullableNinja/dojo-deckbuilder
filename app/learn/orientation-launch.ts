@@ -5,6 +5,7 @@ import { NEEDS_THE_PLAYER } from "../play/launch-queue.ts";
 import { withMatchTable } from "../result/match-tables";
 import { defineRecord } from "../platform/save-record.ts";
 import { saveKey } from "../platform/save-manifest.ts";
+import { careerStore } from "../career/career.ts";
 
 type OrientationStatus = { completed: boolean; won: boolean; declined?: true };
 
@@ -19,6 +20,15 @@ const orientationRecord = defineRecord<OrientationStatus>({
 });
 
 export const orientationStatus = (): OrientationStatus => orientationRecord.read();
+
+/** A career that has filed any match or pay already knows the turn (a restored or imported save included). */
+export const careerHasFiled = () => { const state = careerStore.get().state; return (state?.merit ?? 0) > 0 || (state?.receipts?.length ?? 0) > 0; };
+
+/**
+ * Whether to invite this player to Orientation Day: never done it, and never filed a match. One question for Home, the
+ * Desk, Learn and Quick Start, so a Level 30 player never reads "First day at the Department?" (design study W1-06).
+ */
+export const needsOrientation = () => !orientationStatus().completed && !careerHasFiled();
 
 export function completeOrientation(won: boolean) {
   const before = orientationStatus();
