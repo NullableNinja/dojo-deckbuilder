@@ -21,6 +21,7 @@ import { additionsDir as defaultAdditionsDir, readKindFiles } from "../drop-ins/
 import { checkPackage } from "../../engine/story/package-check.mjs";
 import { loadPackageDir, loadRefs, PACKAGES_DIR, poseIds } from "../lib/story-package-fs.mjs";
 import { ladderCheck } from "./ladder-check.mjs";
+import { isDerivedFile } from "../build/art-derived.mjs";
 import { intakeRuleFor } from "../build/art-intake.mjs";
 import { checkOverhaulCopy } from "./overhaul-copy-check.mjs";
 
@@ -101,7 +102,8 @@ function checkArt(root, report, refs) {
     }
     for (const path of imageFiles(join(root, folder.dir))) {
       const rel = path.slice(root.length + 1).split("\\").join("/");
-      if (exceptions[rel]) continue;
+      // Derived files (half-size and AVIF twins) are made and checked by the art pipeline, not delivered: leave them to it.
+      if (exceptions[rel] || isDerivedFile(rel)) continue;
       checked += 1;
       const name = basename(path);
       const say = (level, text, fix) => report(rel, level, text, fix);

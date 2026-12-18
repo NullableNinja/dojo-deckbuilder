@@ -15,7 +15,7 @@ import { fighterIllustrationUrl, presentationSlug, type ArtCard } from "../cards
 import { poseFromFileName, type PoseId } from "./pose-ids.ts";
 import { ACTOR_POSES, EXAMINER_ACTORS } from "./examiner-actors";
 import { POSE_FALLBACKS } from "./pose-fallbacks.ts";
-import { currentSpriteScale, halfSpriteUrl } from "./sprite-size.ts";
+import { currentSpriteScale, halfSpriteUrl, twinFormat } from "./sprite-size.ts";
 
 export { POSES, type PoseId } from "./pose-ids.ts";
 type SpriteSource = "sprite" | "stand-in" | "portrait";
@@ -28,15 +28,18 @@ const spriteModules = import.meta.glob<string>(["../assets/fighters/*/sprites/*.
 
 type FighterSprites = { poses: Partial<Record<PoseId, string>>; unmatched: string[] };
 const SPRITES: Record<string, FighterSprites> = {};
-// Phones get the half-size twin of every pack sprite (the build serves it beside the full file).
-const sized = currentSpriteScale() === "half" ? halfSpriteUrl : (url: string) => url;
+// Phones get the half-size twin of every pack sprite (the build serves it beside the full file), as AVIF where the
+// browser decodes it. The twin is chosen when a pose is resolved, so the AVIF check has run by then.
+const twinned = new Set<string>();
+const halfSize = currentSpriteScale() === "half";
+const sized = (url: string) => (halfSize && twinned.has(url) ? halfSpriteUrl(url, twinFormat()) : url);
 for (const [path, url] of Object.entries(spriteModules)) {
   const [, fighter, file] = path.match(/\/fighters\/([^/]+)\/sprites\/([^/]+)$/) ?? [];
   if (!fighter || !file) continue;
   const entry = SPRITES[fighter] ??= { poses: {}, unmatched: [] };
   const pose = poseFromFileName(file, fighter);
   // One file per pose; a WebP wins over a PNG master the art intake has not converted yet.
-  if (pose && (!entry.poses[pose] || file.endsWith(".webp"))) entry.poses[pose] = sized(url);
+  if (pose && (!entry.poses[pose] || file.endsWith(".webp"))) { entry.poses[pose] = url; twinned.add(url); }
   else if (!pose) entry.unmatched.push(file);
 }
 // The Fundamentals' examiners use the Forge actor packs as their sprites (app/mat/examiner-actors.ts).
@@ -60,18 +63,18 @@ function spritesFor(card: ArtCard | null | undefined): FighterSprites {
 /** The image for a fighter in a pose: the drawn pose, else its closest drawn substitute, else the portrait. */
 export function resolveSprite(card: ArtCard, pose: PoseId): ResolvedSprite {
   const { poses } = spritesFor(card);
-  if (poses[pose]) return { url: poses[pose], source: "sprite", pose };
+  if (poses[pose]) return { url: sized(poses[pose]), source: "sprite", pose };
   const seen = new Set<PoseId>([pose]);
   const queue = [...(FALLBACK[pose] ?? [])];
   while (queue.length) {
     const next = queue.shift()!;
     if (seen.has(next)) continue;
     seen.add(next);
-    if (poses[next]) return { url: poses[next], source: "stand-in", pose: next };
+    if (poses[next]) return { url: sized(poses[next]), source: "stand-in", pose: next };
     queue.push(...(FALLBACK[next] ?? []));
   }
   const ready = poses["ready-stance"] ?? Object.values(poses)[0];
-  if (ready) return { url: ready, source: "stand-in", pose: poses["ready-stance"] ? "ready-stance" : (Object.keys(poses)[0] as PoseId) };
+  if (ready) return { url: sized(ready), source: "stand-in", pose: poses["ready-stance"] ? "ready-stance" : (Object.keys(poses)[0] as PoseId) };
   return { url: fighterIllustrationUrl(card), source: "portrait", pose: null };
 }
 

@@ -10,8 +10,9 @@ import { ALL_POSE_IDS, DIALOGUE_POSES, PACK_ORDER, poseFromFileName } from "../.
 import { POSE_FALLBACKS } from "../../app/mat/pose-fallbacks.ts";
 import { poseForMoment, REEL_POSES, restingPose, sequenceFor } from "../../app/mat/pose-map.ts";
 import { posesFor } from "../../app/mat/bout-reel.ts";
-import { halfSpriteUrl, spriteScaleFor } from "../../app/mat/sprite-size.ts";
-import { twinFileName, twinsFor } from "../../scripts/build/fighter-sprite-sizes.mjs";
+import { halfSpriteUrl, spriteScaleFor, twinFormat } from "../../app/mat/sprite-size.ts";
+import { derivedFileName, derivedFor } from "../../scripts/build/fighter-sprite-sizes.mjs";
+import { DERIVED } from "../../scripts/build/art-derived.mjs";
 
 const ROOT = new URL("../../", import.meta.url).pathname;
 const FIGHTERS = join(ROOT, "app/assets/fighters");
@@ -156,9 +157,11 @@ test("phones load the half-size twins; large screens the full sprites", () => {
   for (const [width, height, dpr] of full) assert.equal(spriteScaleFor({ width, height, dpr }), "full", `${width}x${height}@${dpr}`);
   assert.equal(halfSpriteUrl("/dojo-deckbuilder/assets/01-ready-stance-AbC12.webp"), "/dojo-deckbuilder/assets/01-ready-stance-AbC12.half.webp");
   assert.equal(halfSpriteUrl("/app/assets/fighters/boo-fu/sprites/02-strike-high.webp?v=1"), "/app/assets/fighters/boo-fu/sprites/02-strike-high.half.webp?v=1");
+  assert.equal(halfSpriteUrl("/dojo-deckbuilder/assets/01-ready-stance-AbC12.webp", "avif"), "/dojo-deckbuilder/assets/01-ready-stance-AbC12.half.avif", "the AVIF twin sits beside the WebP one");
+  assert.equal(twinFormat(), "webp", "without a browser that decodes AVIF, the WebP twin");
 });
 
-test("the build serves each sprite's twin beside it, or the full file when the twin is missing", () => {
+test("the build serves each sprite's twin and AVIF twin beside it, or the nearest file it has", () => {
   const bundle = {
     a: { type: "asset", fileName: "assets/01-ready-stance-AAA.webp", source: "full-a", originalFileNames: ["app/assets/fighters/boo-fu/sprites/01-ready-stance.webp"] },
     b: { type: "asset", fileName: "assets/02-strike-high-BBB.webp", source: "full-b", originalFileNames: ["content/additions/fighters/new-kid/sprites/02-strike-high.webp"] },
@@ -166,12 +169,18 @@ test("the build serves each sprite's twin beside it, or the full file when the t
     d: { type: "asset", fileName: "assets/ready-DDD.webp", source: "actor", originalFileNames: ["app/assets/forge/actors-runtime/alice/ready.webp"] },
     e: { type: "chunk", fileName: "assets/main.js", code: "" },
   };
-  const read = (path) => (path.endsWith("/boo-fu/sprites/half/01-ready-stance.webp") ? "half-a" : null);
-  assert.deepEqual(twinsFor(bundle, "/repo", read), [
+  const read = (path) => (path.endsWith("/boo-fu/sprites/half/01-ready-stance.webp") ? "half-a" : path.endsWith("/boo-fu/sprites/half/01-ready-stance.avif") ? "avif-a" : null);
+  assert.deepEqual(derivedFor(bundle, "/repo", read), [
     { fileName: "assets/01-ready-stance-AAA.half.webp", source: "half-a", missing: false },
+    { fileName: "assets/01-ready-stance-AAA.half.avif", source: "avif-a", missing: false },
     { fileName: "assets/02-strike-high-BBB.half.webp", source: "full-b", missing: true },
+    { fileName: "assets/02-strike-high-BBB.half.avif", source: "full-b", missing: true },
   ]);
-  assert.equal(twinFileName("assets/x-1.png"), "assets/x-1.half.webp");
+  // An AVIF twin not made yet ships the WebP twin's bytes when there is one.
+  const twinOnly = (path) => (path.endsWith("/half/01-ready-stance.webp") ? "half-a" : null);
+  assert.equal(derivedFor({ a: bundle.a }, "/repo", twinOnly)[1].source, "half-a");
+  const avif = DERIVED.find((kind) => kind.format === "avif");
+  assert.equal(derivedFileName("assets/x-1.png", avif), "assets/x-1.half.avif");
 });
 
 // ---------- The art on disk ----------

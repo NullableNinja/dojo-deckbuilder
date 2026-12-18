@@ -2,10 +2,11 @@
 // Mat image weight on a phone: every image the Quick Duel mat asks for, from tapping Start duel to the first playable
 // frame and through the first exchange, on a mid phone (390x844 at DPR 3, touch, CPU 4x slower, Lighthouse "slow 4G":
 // 150 ms RTT, 1.6 Mbit/s down). Per image: bytes on the wire, type, priority, when it was asked for and done, decode
-// time (from a Chrome trace), and whether it is on screen in the first playable frame. Seeded, served as GitHub Pages
+// time (from a Chrome trace), and whether it is on screen in the first playable frame; "looks complete" is when the
+// last of those on-screen images finished. Seeded, served as GitHub Pages
 // serves the build (HTTP/2, gzip), on a cold cache. Report only.
 //   node scripts/measure/mat-images.mjs                      writes reports/mat-images.json and prints a summary
-//   node scripts/measure/mat-images.mjs --out FILE --seed 7
+//   node scripts/measure/mat-images.mjs --out FILE --seed 7 --dist DIR   (another build, e.g. main's, for a before/after)
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -20,6 +21,7 @@ const args = process.argv.slice(2);
 const flag = (name, fallback) => { const index = args.indexOf(name); return index >= 0 ? args[index + 1] : fallback; };
 const OUT = flag("--out", join(ROOT, "reports/mat-images.json"));
 const SEED = Number(flag("--seed", 20261218));
+const DIST = flag("--dist", join(ROOT, "dist"));
 const SLOW_4G = { offline: false, latency: 150, downloadThroughput: 1.6 * 1000 * 1000 / 8, uploadThroughput: 750 * 1000 / 8 };
 const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true };
 const attempt = (promise) => promise.then(() => true, () => false);
@@ -171,7 +173,7 @@ function summarize(list, marks, exchangeEnd) {
   const byKind = {};
   for (const row of list) byKind[`${row.phase} · ${row.kind}`] = group((other) => other.phase === row.phase && other.kind === row.kind);
   return {
-    timesMs: { faceOff: round((marks.faceOff - marks.start) * 1000, 0), mat: round((marks.mat - marks.start) * 1000, 0), playable: round((marks.playable - marks.start) * 1000, 0), exchangeEnd: exchangeEnd ? round((exchangeEnd - marks.start) * 1000, 0) : null },
+    timesMs: { faceOff: round((marks.faceOff - marks.start) * 1000, 0), mat: round((marks.mat - marks.start) * 1000, 0), looksComplete: Math.max(...list.filter((row) => row.onScreenAtMat && row.doneMs !== null).map((row) => row.doneMs)), playable: round((marks.playable - marks.start) * 1000, 0), exchangeEnd: exchangeEnd ? round((exchangeEnd - marks.start) * 1000, 0) : null },
     toPlayable: group((row) => row.phase !== "first exchange" && row.phase !== "later"),
     offScreenBeforePlayable: group((row) => row.phase !== "first exchange" && row.phase !== "later" && !row.onScreenAtMat),
     firstExchange: group((row) => row.phase === "first exchange"),
@@ -181,7 +183,7 @@ function summarize(list, marks, exchangeEnd) {
 }
 
 async function main() {
-  const server = await serveDist(join(ROOT, "dist"), { http2: true });
+  const server = await serveDist(DIST, { http2: true });
   const base = `${server.origin}${server.base}`;
   const browser = await chromium.launch();
   try {

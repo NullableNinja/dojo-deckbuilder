@@ -1,7 +1,9 @@
 // Which size of a fighter sprite this screen needs. Every sprite ships at its full canvas (1147x1372) and as a
 // half-size twin (574x686, made by the art intake into sprites/half/). The build serves the twin next to the full file
 // as "<file>.half.webp" (the fighter-sprite-sizes plugin in vite.config.ts), so the choice costs no extra URL list.
-// Pure, so it is tested in Node. Measurements behind the numbers: docs/art/sprite-audit-2026-12.md.
+// Each twin also ships as AVIF (about 40% smaller, within 40.5 dB of the WebP twin; scripts/build/art-derived.mjs),
+// served as "<file>.half.avif"; a browser that decodes AVIF gets that one. Pure but for the one-off AVIF check, so it is
+// tested in Node. Measurements behind the numbers: docs/art/sprite-audit-2026-12.md, docs/perf/mat-images-2026-12.md.
 
 /** The half-size twin's height in pixels. */
 export const HALF_SPRITE_HEIGHT = 686;
@@ -30,5 +32,25 @@ export function currentSpriteScale(): SpriteScale {
   return spriteScaleFor({ width: window.innerWidth, height: window.innerHeight, dpr: window.devicePixelRatio || 1 });
 }
 
-/** The URL of a sprite's half-size twin: the same file name with ".half.webp" (the build and dev server both serve it). */
-export const halfSpriteUrl = (url: string) => url.replace(/\.(webp|png)(\?.*)?$/i, ".half.webp$2");
+export type TwinFormat = "webp" | "avif";
+
+/** The URL of a sprite's half-size twin: the same file name with ".half.webp" or ".half.avif" (the build and dev server serve both). */
+export const halfSpriteUrl = (url: string, format: TwinFormat = "webp") => url.replace(/\.(webp|png)(\?.*)?$/i, `.half.${format}$2`);
+
+// Whether this browser decodes AVIF: a one-pixel AVIF, tried once as soon as this module loads (well before a mat or
+// a Story board asks for a sprite). Unknown counts as no.
+const ONE_PIXEL_AVIF = "data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAKAAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAQAAAAEAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAMG1kYXQSAAoIGAAGiAhoNCAyGhlHh4Yhh5555oAAAJBAyRxhSytNj1FFTqSg";
+let avifDecodes: boolean | null = null;
+if (typeof Image !== "undefined") {
+  const probe = new Image();
+  probe.onload = () => { avifDecodes = probe.naturalWidth === 1; };
+  probe.onerror = () => { avifDecodes = false; };
+  probe.src = ONE_PIXEL_AVIF;
+}
+let chosenFormat: TwinFormat | null = null;
+
+/** The twin format for this session, fixed at its first use, so a pose is never fetched in both formats. */
+export function twinFormat(): TwinFormat {
+  chosenFormat ??= avifDecodes ? "avif" : "webp";
+  return chosenFormat;
+}

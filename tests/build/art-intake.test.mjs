@@ -44,6 +44,12 @@ alpha = image.getchannel("A").getextrema()[0] if image.mode == "RGBA" else 255
 print(json.dumps({"size": list(image.size), "format": image.format, "minAlpha": alpha}))`, { path: join(ROOT, rel) }));
 }
 
+/** Runs the derived-file step under root and returns the half-size sprite twins it made (repository paths). */
+async function spriteTwinsMade() {
+  const { makeDerived } = await import("../../scripts/build/art-derived.mjs");
+  return (root) => makeDerived(root).filter((file) => file.kind === "half-size sprite twin").map((file) => file.out);
+}
+
 async function intake() {
   process.env.ART_INTAKE_ROOT = ROOT;
   const { runIntake } = await import("../../scripts/build/art-intake.mjs");
@@ -92,11 +98,11 @@ test("a dropped card PNG becomes a 640x480 WebP and its master is archived", { s
 });
 
 test("a WebP sprite without a half-size twin gets one, and only once", { skip }, async () => {
-  const { halfSprites } = await import("../../scripts/build/art-intake.mjs");
+  const halfSprites = await spriteTwinsMade();
   png("app/assets/fighters/test-fighter/sprites/02-strike-high.png", [1147, 1372], true);
   python(`Image.open(args["src"]).save(args["dst"], "WEBP")`, { src: join(ROOT, "app/assets/fighters/test-fighter/sprites/02-strike-high.png"), dst: join(ROOT, "app/assets/fighters/test-fighter/sprites/02-strike-high.webp") });
   rmSync(join(ROOT, "app/assets/fighters/test-fighter/sprites/02-strike-high.png"));
-  assert.deepEqual(halfSprites(ROOT).map((record) => record.half), ["app/assets/fighters/test-fighter/sprites/half/02-strike-high.webp"]);
+  assert.deepEqual(halfSprites(ROOT), ["app/assets/fighters/test-fighter/sprites/half/02-strike-high.webp"]);
   assert.deepEqual(inspect("app/assets/fighters/test-fighter/sprites/half/02-strike-high.webp").size, [574, 686]);
   assert.deepEqual(halfSprites(ROOT), []);
 });
@@ -117,15 +123,15 @@ image.save(args["path"], "WEBP", lossless=True)`, { path: join(ROOT, rel), colou
 }
 
 test("a replaced sprite gets a fresh twin; a removed sprite loses its twin", { skip }, async () => {
-  const { halfSprites } = await import("../../scripts/build/art-intake.mjs");
+  const halfSprites = await spriteTwinsMade();
   const sprite = "app/assets/fighters/twin-fighter/sprites/03-strike-mid.webp";
   const twin = "app/assets/fighters/twin-fighter/sprites/half/03-strike-mid.webp";
   webpSprite(sprite, [200, 30, 30]);
-  assert.deepEqual(halfSprites(ROOT).map((record) => record.half), [twin]);
+  assert.deepEqual(halfSprites(ROOT), [twin]);
   assert.ok(looksLike(twin, [200, 30, 30]));
   // The WebP is replaced in place (an upload of a new WebP): the twin follows it.
   webpSprite(sprite, [30, 30, 200]);
-  assert.deepEqual(halfSprites(ROOT).map((record) => record.half), [twin]);
+  assert.deepEqual(halfSprites(ROOT), [twin]);
   assert.ok(looksLike(twin, [30, 30, 200]), "the twin shows the new art");
   assert.deepEqual(halfSprites(ROOT), [], "an unchanged sprite is left alone");
   // A new PNG master for the same pose: the intake converts it and the twin follows.
@@ -144,7 +150,7 @@ test("a run that only makes twins still writes the commit message the deploy com
   const run = spawnSync(process.execPath, ["scripts/build/art-intake.mjs", "--commit-message", message], { cwd: new URL("../../", import.meta.url).pathname, env: { ...process.env, ART_INTAKE_ROOT: ROOT }, encoding: "utf8" });
   assert.equal(run.status, 0, run.stderr);
   assert.ok(existsSync(message), "the deploy's git commit --file needs this file");
-  assert.match(readFileSync(message, "utf8"), /^Art intake: 0 images, 1 half-size sprite twin\n[\s\S]*twin-only\/sprites\/half\/01-ready-stance\.webp/);
+  assert.match(readFileSync(message, "utf8"), /^Art intake: 0 images, 2 derived files\n[\s\S]*twin-only\/sprites\/half\/01-ready-stance\.webp\n[\s\S]*twin-only\/sprites\/half\/01-ready-stance\.avif/);
 });
 
 test("a second run changes nothing", { skip }, async () => {
@@ -171,4 +177,28 @@ test("content:check and the intake agree on what is a waiting master", async () 
   assert.equal(intakeRuleFor("app/assets/fighters/auntie-parry/sprites/half/01-ready-stance.webp"), null);
   assert.equal(intakeRuleFor("app/assets/editions/second-printing/ddb-atk-core-001.webp"), null);
   assert.equal(intakeRuleFor("app/assets/forge/props-runtime/desk.png"), null);
+});
+
+test("a sprite also gets an AVIF twin: smaller than the WebP twin and the same picture", { skip }, async () => {
+  const { makeDerived } = await import("../../scripts/build/art-derived.mjs");
+  webpSprite("app/assets/fighters/avif-fighter/sprites/01-ready-stance.webp", [120, 60, 30]);
+  makeDerived(ROOT);
+  const twin = "app/assets/fighters/avif-fighter/sprites/half/01-ready-stance.webp";
+  const avif = "app/assets/fighters/avif-fighter/sprites/half/01-ready-stance.avif";
+  assert.equal(inspect(avif).format, "AVIF");
+  assert.deepEqual(inspect(avif).size, [574, 686]);
+  assert.ok(readFileSync(join(ROOT, avif)).length < readFileSync(join(ROOT, twin)).length, "smaller than the WebP twin");
+  assert.ok(looksLike(avif, [120, 60, 30]));
+  const sources = JSON.parse(readFileSync(join(ROOT, "app/assets/fighters/avif-fighter/sprites/half/sources.json"), "utf8"));
+  assert.deepEqual(Object.keys(sources), ["01-ready-stance.avif", "01-ready-stance.webp"], "each derived file records its source's hash");
+});
+
+test("the derived files are known by their place, so checks leave them to the pipeline", async () => {
+  const { isDerivedFile } = await import("../../scripts/build/art-derived.mjs");
+  assert.ok(isDerivedFile("app/assets/fighters/boo-fu/sprites/half/02-strike-high.webp"));
+  assert.ok(isDerivedFile("app/assets/fighters/boo-fu/sprites/half/02-strike-high.avif"));
+  assert.ok(isDerivedFile("content/additions/fighters/new-kid/sprites/half/01-ready-stance.avif"));
+  assert.ok(!isDerivedFile("app/assets/fighters/boo-fu/sprites/02-strike-high.webp"), "a sprite itself is art, not derived");
+  assert.ok(!isDerivedFile("app/assets/fighters/boo-fu/portrait.webp"));
+  assert.ok(!isDerivedFile("app/assets/editions/second-printing/half/ddb-atk-core-001.webp"), "no kind makes card-art halves");
 });
