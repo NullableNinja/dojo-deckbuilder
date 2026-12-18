@@ -161,3 +161,50 @@ test("accessibility: the Boss HP number sits on a paper chip, so it reads at AA 
   const css = readFileSync(new URL("../../app/mat/boss-v3.css", import.meta.url), "utf8");
   assert.match(css, /\.boss-v3-hp b \{[^}]*color: var\(--pf-ink\); background: var\(--pf-surface-raised\);/);
 });
+
+test("a hand Attack against a Boss with a part never opens the equip sheet, and the hit goes where the header aims (stack review P1)", async () => {
+  const { aimedAction, equipSheetVariants, setBossAim } = await import("../../app/mat/boss-telegraph-state.ts");
+  const { primaryAction } = await import("../../app/mat/hand-action.ts");
+  const session = new EngineSession(setup(11, [byId("warranty-void-final-boss")]));
+  const game = session.game;
+  let card = null;
+  for (let decision = 0; decision < 400 && !card; decision += 1) {
+    game.advanceAutomaticEvents();
+    const legal = game.pendingChoice || game.activePlayer !== 0 ? [] : game.getLegalActions(0);
+    const attack = legal.find((action) => action.type === "play-attack" && legal.some((other) => other.cardId === action.cardId && other.part));
+    card = attack ? { instanceId: attack.cardId } : null;
+    if (!card) step(game);
+  }
+  assert.ok(card, "a hand Attack with a part variant comes up");
+  const legal = game.getLegalActions(0);
+  const partsFirst = [...legal].sort((left, right) => Number(Boolean(right.part)) - Number(Boolean(left.part)));
+  assert.ok(partsFirst.find((action) => action.cardId === card.instanceId).part, "the reordered list offers the part variant first");
+  for (const order of [legal, partsFirst]) {
+    const action = primaryAction(order, card);
+    assert.equal(action.type, "play-attack");
+    assert.equal(action.part, undefined, "the pressed card plays its plain Attack, whatever the engine's order");
+    assert.deepEqual(equipSheetVariants(order, action), [action], "one choice: no equip sheet");
+  }
+  setBossAim(game, "warranty-plating");
+  const sent = aimedAction(game, primaryAction(partsFirst, card));
+  assert.equal(sent.part, "warranty-plating");
+  assert.ok(session.act(sent));
+  assert.equal(game.v3.aim?.part, "warranty-plating", "the hit is aimed at the part");
+  // A real equip choice (a Weapon swap) still asks, part variants or not.
+  const swap = { type: "play-card", cardId: "w", replaceCardIds: ["old"] };
+  assert.deepEqual(equipSheetVariants([{ type: "play-card", cardId: "w" }, swap, { ...swap, part: "plating" }], { type: "play-card", cardId: "w" }).length, 2);
+});
+
+test("a called-off wind-up reads \"Called off\" even when it was unanswerable, and the announcement leads with what will happen (re-review R4)", () => {
+  const strike = (extra) => ({ verb: "strike", cardId: "c", cardName: "Card", zone: "High", power: 6, targetId: 0, answerable: true, ...extra });
+  const view = {
+    encounter: "e", profile: "p", stage: "final-boss", hp: 50, maxHp: 100, defeated: false, composure: { max: 3, left: 3, flustered: false, recovering: false },
+    phase: { index: 1, count: 2, id: "two", name: "Two" }, parts: [], clocks: [], guard: null, windup: null,
+    plan: { turn: 0, cursor: 0, steps: [strike({ windup: true, cancelled: true, answerable: false, targetId: null }), strike({ zone: "Low" })] },
+  };
+  const game = { bossV3View: () => view, boss: { character: { name: "The Boss" } }, players: [{ id: 0, character: { name: "Ace" } }, { id: 1, isBoss: true }] };
+  const header = bossV3Header(game);
+  assert.equal(header.memo[0].state, "off");
+  assert.equal(header.memo[0].answer, "Called off");
+  assert.match(memoAnnouncement(header), /^The Boss, next turn: Low strike/);
+});

@@ -12,6 +12,7 @@ import { DEFAULT_RULES, QUIET_LANDINGS, packageEvents } from "./package.mjs";
 import { splitLine } from "./lines.mjs";
 import { OUTSIDE_KINDS, WORLD_EFFECT_KINDS } from "./world.mjs";
 import { checkObjective, checkProgressSources } from "./objective-check.mjs";
+import { checkPackageMeta } from "./package-meta-check.mjs";
 import { setProblems } from "./event-sets.mjs";
 import { checkArcShape } from "./case-check.mjs";
 
@@ -476,8 +477,7 @@ export function checkPackage(raw, refs) {
     speakerIds: new Set([...refs.fighters, ...refs.speakers, ...Object.keys(meta.aliases ?? {})]),
     handoffScenes: handoffScenes(arcs), worldIds: new Set(), rules: { ...DEFAULT_RULES, ...(meta.rules ?? {}) }, pools: Map.groupBy(events, ({ pool }) => pool),
   };
-  for (const id of meta.saga?.arcs ?? []) if (!arcs.has(id)) report.error("package.json", "saga.arcs", `"${id}" has no arcs/${id}.json.`);
-  for (const [alias, id] of Object.entries(meta.aliases ?? {})) if (!refs.fighters.has(id) && !refs.speakers.has(id)) report.error("package.json", `aliases.${alias}`, `"${id}" is not a fighter or a speaker.`);
+  checkPackageMeta(report, meta, arcs, refs, LIMITS.line);
   for (const arc of arcs.values()) checkArc(report, context, arc);
   for (const entry of chapters.values()) { checkChapter(report, context, entry); if (!arcOfChapter.has(entry.chapter.id)) report.warn(`chapters/${entry.chapter.id}/chapter.json`, "", "no arc lists this chapter."); }
   const fileOf = (pool) => (pool.startsWith("chapter:") ? `chapters/${pool.slice(8)}/events.json` : pool === "global" ? "events/global.json" : pool.startsWith("set:") ? `events/sets/${pool.slice(4)}.json` : `events/act-${pool.slice(4)}.json`);

@@ -129,13 +129,17 @@ export class SecondPrintingBossV3Game extends SecondPrintingBossGame {
 
   v3Facts() { return { hp: this.boss.hp, maxHp: this.boss.maxHp, round: this.round, brokenParts: this.v3.brokenParts, firedDeadlines: this.v3.firedDeadlines }; }
 
-  /** An announcement boundary: the phase the facts call for, then the next Boss Turn's plan (a wind-up lands first). */
+  /** An announcement boundary: the phase the facts call for, then the next Boss Turn's plan (a wind-up lands first).
+   * A new phase calls off a wind-up that has not landed: its landing stays on the memo as called off, so the player
+   * sees it drop, and the new phase's opening turn is never stacked on top of the old phase's big hit. */
   announce() {
     const v3 = this.v3;
     const next = phaseIndexFor(this.v3Encounter(), this.v3Facts(), v3.phase);
-    if (next > v3.phase) this.enterV3Phase(next);
+    const newPhase = next > v3.phase;
+    if (newPhase) this.enterV3Phase(next);
     const planned = [];
-    if (v3.windup && !v3.windup.landing) {
+    if (v3.windup && !v3.windup.landing && newPhase) planned.push(this.calledOffLanding());
+    else if (v3.windup && !v3.windup.landing) {
       // The landing keeps the wind-up's target spec and answer, so the strike posted a turn early is the one that lands
       // (Codex #87, tests/engine/boss-v3.test.mjs).
       const { card, bonus, target, answerable } = v3.windup.entry;
@@ -149,6 +153,16 @@ export class SecondPrintingBossV3Game extends SecondPrintingBossGame {
     }
     v3.plan = { phase: v3.phase, turn: v3.turns, steps: planned, cursor: 0 };
     this.emit({ type: "boss-plan", encounter: this.v3Encounter().id, phase: v3.phase, turn: v3.turns, steps: planned.map(shownEntry) });
+  }
+
+  /** A new phase calls the pending wind-up off before it lands: its card goes back to the Arsenal discard now (so the
+   * new phase may reserve it), and the memo shows the landing as called off. The shown line takes no due Power and no
+   * target, so the turn's live strikes plan exactly as if it were not there (lead re-review #299 R1, R3). */
+  calledOffLanding() {
+    const { entry } = this.v3.windup;
+    this.cancelWindup("new-phase");
+    const { card: _card, verb: _verb, interrupt: _interrupt, dealt: _dealt, target: _target, ...shown } = entry;
+    return { ...shown, verb: "strike", due: 0, targetId: null, windup: true, answered: false, cancelled: true };
   }
 
   takeDuePower() { const due = this.v3.duePower; this.v3.duePower = 0; return due; }
@@ -272,7 +286,7 @@ export class SecondPrintingBossV3Game extends SecondPrintingBossGame {
 
   onBossAttackBlocked(defender, result, card = null) {
     super.onBossAttackBlocked(defender, result, card);
-    const entry = this.v3?.plan?.steps.find((step) => step.verb === "strike" && step.card.instanceId === card?.instanceId);
+    const entry = card && this.v3?.plan?.steps.find((step) => step.verb === "strike" && step.card?.instanceId === card.instanceId);
     // A Block answer needs a played Defense card as well as zero damage: Armor or DEF alone soaking a strike is not
     // reading the memo (docs/decisions/bosses-v3-engine.md). An answer counts once per step (docs/bosses-v3.md §4.3).
     if (!entry || !entry.answerable || entry.answered || !result?.defense) return;

@@ -10,17 +10,19 @@ import { indexPackage } from "../../engine/story/package.mjs";
 import { createChapterRun, replay } from "../../engine/story/chapter-run.mjs";
 import { SAGA_KEY } from "../../engine/story/saga.mjs";
 import { EngineSession } from "../../app/mat/engine-session.ts";
+import { dailyChallenge } from "../../app/today/daily-challenge.ts";
+import { localDayNumber } from "../../app/today/local-day.ts";
 
 const state = (key) => PLAYED_STATES.find((entry) => entry.key === key) ?? assert.fail(`no ${key} state`);
 
-test("the probe audits the Story receipt (won and lost), the arc-complete screen, the match result and the pack summary", () => {
-  assert.deepEqual(PLAYED_STATES.map((entry) => entry.key), ["story-receipt", "story-receipt-lost", "story-arc-complete", "match-result", "pack-summary"]);
+test("the probe audits a Story chapter mid-board, its receipts and arc complete, a Ladder run's report, the match result and the pack summary", () => {
+  assert.deepEqual(PLAYED_STATES.map((entry) => entry.key), ["story-board", "story-receipt", "story-receipt-lost", "story-arc-complete", "ladder-run-passed", "ladder-run-out", "match-result", "daily-result", "review-coaching-call", "pack-summary"]);
   assert.match(readFileSync(new URL("../../scripts/probes/a11y-axe.mjs", import.meta.url), "utf8"), /\[\.\.\.A11Y_ROUTES, \.\.\.EXTRA_STATES, \.\.\.PLAYED_STATES\]/);
 });
 
-test("each Story state's save replays to a chapter that ended as its receipt says, not yet filed", () => {
+test("each Story state's save replays to where it says (mid-board, or an ended chapter not yet filed)", () => {
   const env = { pkg: indexPackage(loadPackage("act-one-invoices")), catalog: loadCatalog() };
-  for (const [key, outcome] of [["story-receipt", "won"], ["story-receipt-lost", "lost"], ["story-arc-complete", "won"]]) {
+  for (const [key, outcome] of [["story-board", "active"], ["story-receipt", "won"], ["story-receipt-lost", "lost"], ["story-arc-complete", "won"]]) {
     const saga = JSON.parse(state(key).local()[SAGA_KEY]);
     const { arcId, chapterId, seed, carry, actions } = saga.run;
     assert.equal(replay(env, createChapterRun(env, { arcId, chapterId, seed, carry }), actions).status, outcome, key);
@@ -29,9 +31,26 @@ test("each Story state's save replays to a chapter that ended as its receipt say
   assert.equal(env.pkg.arcs.get(JSON.parse(state("story-arc-complete").local()[SAGA_KEY]).run.arcId).chapters.length, 1, "a one-chapter arc, so the win completes it");
 });
 
+test("each Ladder state's save is a run that ended as its report says", () => {
+  for (const [key, outcome] of [["ladder-run-passed", "won"], ["ladder-run-out", "lost"]]) {
+    const { run } = JSON.parse(Object.values(state(key).local())[0]);
+    assert.equal(run.status, outcome, key);
+  }
+});
+
 test("the match result opens from a finished match on the launch queue, won by the player's seat", () => {
   const launch = JSON.parse(Object.values(state("match-result").session())[0]);
   const session = EngineSession.restore(launch.restore) ?? assert.fail("the saved match restores");
   assert.ok(session.over, "the match is over, so #play opens on its result");
   assert.equal(session.game.winner, 0);
 });
+
+test("the Daily Bout result opens from today's challenge, kept as a daily bout (its event, seed and position survive the launch guard)", () => {
+  const launch = JSON.parse(Object.values(state("daily-result").session())[0]);
+  const today = dailyChallenge(localDayNumber());
+  const session = EngineSession.restore(launch.restore) ?? assert.fail("the saved Daily Bout restores");
+  assert.ok(session.over, "the bout is over, so #play opens on its result");
+  assert.equal(launch.restore.setup.event?.kind, "daily", "the saved bout is still a daily bout, not an ordinary duel");
+  assert.equal(launch.restore.setup.seed, today.seed);
+});
+

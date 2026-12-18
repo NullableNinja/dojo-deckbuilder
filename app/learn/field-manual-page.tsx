@@ -221,7 +221,7 @@ function EntrySheet({ entry, onOpen, onClose }: Opens & { entry: ManualEntry | n
     try { await navigator.clipboard.writeText(url); toast({ kind: "success", eyebrow: "Field Manual", title: "Link copied", message: entry.term, duration: 2400 }); }
     catch (error) { softFailure("manual-copy-link", error); toast({ kind: "note", eyebrow: "Copy this link", title: entry.term, message: url, duration: 6000 }); }
   };
-  return <FileSheet open={Boolean(entry)} onClose={onClose} eyebrow={entry ? `Field Manual · ${tabLabel(entry.tab)} · ${entry.topic}` : ""} title={entry?.term ?? ""}
+  return <FileSheet open={Boolean(entry)} onClose={onClose} backCloses={false} eyebrow={entry ? `Field Manual · ${tabLabel(entry.tab)} · ${entry.topic}` : ""} title={entry?.term ?? ""}
     stamp={entry && isStamped(entry) ? <i className="manual-draft-stamp is-sheet" title="New wording, waiting for the owner's approval">Draft</i> : undefined}
     foot={<>{modePlace && <button type="button" className="button primary" onClick={() => navigate(placeRoute(modePlace))}>Go to {modePlace.label}</button>}<button type="button" className="button ghost" onClick={() => void copy()}>Copy link</button></>}>
     {entry && <TermScope>

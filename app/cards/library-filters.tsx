@@ -5,6 +5,7 @@ import { useId, useRef, useState, type Dispatch, type SetStateAction } from "rea
 import { OwnershipFilterChips } from "../collection/ownership-filter-chips";
 import { OWNERSHIP_FILTERS, type OwnershipFilter } from "../collection/collection-filter";
 import { useModalDialog } from "../ui/modal-dialog";
+import { useBackCloses } from "../shell/use-back-closes";
 import { useMediaQuery } from "../ui/use-media-query";
 
 export const STARTER_FILTER = "starter";
@@ -39,6 +40,7 @@ function FilterSheet({ open, onClose, ...props }: CatalogFiltersProps & { open: 
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useModalDialog(ref, open);
+  useBackCloses(`filter-sheet:${titleId}`, open, onClose);
   const on = activeFilters(props);
   return <dialog ref={ref} className="sp-filter-sheet" aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === ref.current) onClose(); }}>
     {open && <div className="sp-filter-sheet__paper">
@@ -66,7 +68,7 @@ export function CatalogFilters(props: CatalogFiltersProps) {
         Filters{on ? <b className="sp-filter-count" aria-hidden="true">{on}</b> : null}
       </button>
       <FilterSheet {...props} open={sheet} onClose={() => setSheet(false)} />
-      {on > 0 && <div className="sp-active-filters" aria-label="Active filters">
+      {on > 0 && <div className="sp-active-filters" role="group" aria-label="Active filters">
         {props.family !== "all" && <button type="button" className="button ghost" onClick={() => props.setFamily("all")}>{FAMILIES.find(([id]) => id === props.family)?.[1]} ×</button>}
         {props.ownershipFilter !== "all" && <button type="button" className="button ghost" onClick={() => props.setOwnershipFilter("all")}>{OWNERSHIP_FILTERS.find(({ id }) => id === props.ownershipFilter)?.label} ×</button>}
         {props.playableOnly && <button type="button" className="button ghost" onClick={() => props.setPlayableOnly(false)}>Playable ×</button>}
