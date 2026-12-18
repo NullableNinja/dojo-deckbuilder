@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CORRIDOR, GAMBLES, chooseCorridor, corridorDice, corridorFor, gambleDie, validateLadderDice } from "../../engine/ladder/corridor.mjs";
 import { FIGHTERS } from "../../engine/ladder/kit.mjs";
-import { newRun, passStop, stopsFor, currentStop, resolverOf } from "../../engine/ladder/run.mjs";
+import { newRun, passStop, readSavedRecord, stopsFor, currentStop, resolverOf } from "../../engine/ladder/run.mjs";
 import { applyStep, decide, defaultOrders, stepWords } from "../../engine/ladder/orders.mjs";
 import { applyRunEffects } from "../../engine/run/effects.mjs";
 
@@ -199,4 +199,17 @@ test("the corridor is only open on a corridor, and passing it is not a way round
   const at = atCorridor(3);
   assert.equal(currentStop(at).kind, "corridor");
   assert.equal(passStop(at), at);
+});
+
+test("a plan-3 run in progress is never resumed against the corridor walk (plan 4); its career record stays", () => {
+  const current = { ...newRun(fighter, 7, "2026-12-18T10:00:00.000Z"), stop: 18 };
+  assert.equal(current.plan, 4, "a new run records the plan with the corridor");
+  const best = { floors: 3, runsWon: 1 };
+  // Plan 3's stop 18 was Floor 2's lucky find; on the plan-4 walk it is a bout already fought. It must not resume.
+  const old = readSavedRecord({ run: { ...current, plan: 3 }, best });
+  assert.equal(old.run, null, "the plan-3 run in progress is set aside");
+  assert.equal(old.best.floors, 3, "the career record is kept");
+  assert.equal(old.best.runsWon, 1);
+  assert.equal(readSavedRecord({ run: { ...current, plan: 3, status: "won" }, best }).run?.status, "won", "a finished plan-3 run still reads back");
+  assert.equal(readSavedRecord({ run: current, best }).run?.stop, 18, "a plan-4 run resumes where it was");
 });

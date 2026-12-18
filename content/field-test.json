@@ -416,7 +416,7 @@
   "rerollsPerRun": 1,
   "rerollSummary": "At a lucky find or the Supply Closet, a reroll swaps all three offers for three new ones. Each run starts with rerollsPerRun free rerolls and can never hold or spend more than maxRerollsPerRun in total. To fund the reroll with a rewarded ad later, set rerollsPerRun to 0 and call grantReroll (app/ladder/ladder-run.ts) once the ad has played.",
   "maxRerollsPerRun": 1,
-  "plan": 3,
+  "plan": 4,
   "eliteHpBonus": 4,
   "vendingHpCost": 4,
   "events": [
