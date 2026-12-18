@@ -10,6 +10,8 @@ area they probe changes. Each file's header says how to run it.
 - `play-phone-shots.mjs`: screenshots of `#play` on phones, light and dark, new and veteran save.
 - `shots.mjs` (`npm run shots`): the shared PR screenshot harness. Every route you name at the six definition-of-done
   sizes, light and dark, from the built site (AGENTS.md, Verification).
+- `shots-compare.mjs` (`npm run shots:compare -- <before> <after>`): pixel-for-pixel comparison of two shots folders, with
+  diff images. A refactor must report 0 different (AGENTS.md, How to prove a UI change).
 - `shots-notes-check.mjs`: browser check that the harness closes stacked passing notes (two, and `--notes N`).
 - `route-smoke.mjs`: every main route of a built site on a phone, light and dark, with a veteran save (Home also wide).
   Home dismisses the reprint notice and needs a tappable Department Bulletin; Cards checks List view, an empty search,

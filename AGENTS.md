@@ -21,6 +21,20 @@ Light mode and dark mode are co-equal deliverables. Every route, component, toke
 - The repository is meant to be open and forkable. Keep the engine framework-free, deterministic (seeded RNG only) and readable.
 - Use the `martin-clean-code` skill (`.claude/skills/clean-code-skill/`) when refactoring or reviewing code.
 
+## How to prove a UI change
+
+A UI PR shows what changed and that nothing else moved. In order:
+
+1. **Before.** On the base branch (`git stash` or a worktree of `origin/main`): `npm run build && npm run shots -- --routes <every route you touch> --save both --full-page --out shots/before`.
+2. **After.** On your branch: `npm run build && npm run shots -- --routes <the same routes> --save both --full-page --out shots/after`.
+3. **Compare.** `npm run shots:compare -- shots/before shots/after`. Each changed shot is listed with how many pixels moved and where, and a diff image (changed pixels in red) goes to `shots/after-diff/`.
+   - A refactor or clean-up must report **0 different**. Any difference is a regression until you can explain it.
+   - A visual change must differ only in the shots and places you meant to change. Look at every diff image.
+4. **Attach.** Put the after shots (both themes, all six sizes) and the diff images that show the intended change in the PR, plus the compare output. Say which differences are intended.
+5. **Both themes, every size.** Light and dark are co-equal: never attach one theme alone. Don't trim the size set to the ones that look good.
+
+Use `--full-page` for the comparison: a first-screen shot can't see a change below the fold (a 4px gap on the desktop Card Library sits under it). Full-page runs are slower, so narrow `--sizes` while you iterate and run all six before you ask for review. Run both sides with the same options (seed, clock, saves). A comparison across different options proves nothing. If two runs of the *same* build differ, that's a harness bug: report it to the test-integrity lane; don't paper over it with `--tolerance`.
+
 ## Paper-Fu visual language
 
 - Use the authoritative token system in `app/ui/globals.css`.
@@ -42,4 +56,5 @@ Light mode and dark mode are co-equal deliverables. Every route, component, toke
 - `npm run verify` is what CI runs. It includes `npm run health`, the code-health ratchet: numbers may fall, never rise. Don't run `npm run health -- --update` to get a pass.
 - Check light and dark modes separately, plus desktop and mobile widths.
 - Screenshots for a PR: `npm run build`, then `npm run shots -- --routes home,cards,#ladder --out shots/<lane>`. One command shoots every route you name at the definition-of-done sizes (360x800, 390x844, 412x915, 844x390 landscape phone, 820x1180 tablet, 1440x900 desktop) in light and dark, from the built site, with a Level 30 save (`--save new` or `--save both` for a fresh player), and writes `index.md` beside the PNGs. It fails when a page does not load, a theme does not apply or a page throws. Options are listed at the top of `scripts/probes/shots.mjs`; `shots/` is ignored by git.
+- The harness is steady by default: random values are seeded, the clock is frozen on a Monday, motion is reduced and animations are stopped for the capture, so the same build gives the same pixels every run. `--motion`, `--seed`, `--date` and `--live` change that.
 - Before handoff, check for accidental green styling, theme drift, dead selectors, overlapping cascade layers, and regressions in search, navigation, modals, toasts, and the live field test.
