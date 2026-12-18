@@ -7,7 +7,6 @@ import { mergeUsage } from "./card-stamps.mjs";
 import { mergePaidTimeOff } from "./paid-time-off.mjs";
 import { mergeTimesheets } from "./timesheet.mjs";
 import { STARTER_SOURCE, addWallet, bookWallet, mergeCounts, mergeLedgers, milestoneSource, openLedger, sortedUnique, walletOfLedger } from "./wallet.mjs";
-import { ownedFoils } from "./packs.mjs";
 import { COLLECTION_MIGRATION, firstWinBonusDay, streakWithWinDays } from "./career-schema.mjs";
 import { ledgerOf } from "./payroll.mjs";
 
@@ -62,12 +61,12 @@ export function migrateCurve(e, state) {
   let merit;
   if (oldLevel >= totals.length) {
     const span = packs.levelTrack.afterFinalLevel?.meritPerReward ?? 0;
-    merit = finalLevel.meritTotal + Math.round(((state.merit - totals.at(-1)) * span) / Math.max(1, old.afterFinalMeritPerReward ?? span));
+    merit = finalLevel.meritTotal + Math.floor(((state.merit - totals.at(-1)) * span) / Math.max(1, old.afterFinalMeritPerReward ?? span));
   } else {
     const share = (state.merit - totals[oldLevel - 1]) / Math.max(1, totals[oldLevel] - totals[oldLevel - 1]);
     const low = levelByNumber.get(oldLevel)?.meritTotal ?? 0;
     const high = levelByNumber.get(oldLevel + 1)?.meritTotal ?? low;
-    merit = Math.round(low + share * (high - low));
+    merit = Math.floor(low + share * (high - low));
   }
   const kept = [
     ...(old.startingCharacters ?? []),
@@ -83,8 +82,31 @@ export function migrateCurve(e, state) {
   const counted = Math.max(0, Math.min(merit, total));
   const levelFloor = Math.max(Number(state.levelFloor) || 1, oldLevel);
   const moved = claimHeldMilestones(e, { ...base, merit: counted, meritOnly: total - counted, wallet, keptRoster: [...new Set([...base.keptRoster, ...kept])].sort() }, levelFloor, counted);
-  // The conversion is booked once per career and revision, so two copies of the same career moving merge to one.
-  return bookWallet(moved, `curve:${curveRevision}:${state.profileId}`);
+  // The conversion is booked once per career, whatever revision it moved to, so two copies of the same career that
+  // moved by different routes (one step or two) merge to one back pay.
+  return bookWallet(moved, curveBackPaySource(state.profileId));
+}
+
+/** The one ledger source a career's curve back pay is booked under. */
+export const curveBackPaySource = (profileId) => `curve-backpay:${profileId}`;
+const REVISION_SOURCE = /^curve:\d+:(.+)$/;
+
+/**
+ * An older build booked curve back pay under `curve:<revision>:<profile>`, one source per revision, so a copy that
+ * moved twice and a copy that moved once held it twice. Those sources fold into curveBackPaySource, the larger count
+ * of each currency kept: one move, paid once.
+ */
+export function foldCurveSources(state) {
+  const ledger = state.ledger ?? {};
+  const legacy = Object.keys(ledger).filter((source) => REVISION_SOURCE.test(source));
+  if (!legacy.length) return state;
+  const folded = Object.fromEntries(Object.entries(ledger).filter(([source]) => !REVISION_SOURCE.test(source)));
+  for (const source of legacy) {
+    const into = curveBackPaySource(source.match(REVISION_SOURCE)[1]);
+    const held = folded[into] ?? { earned: {}, spent: {} };
+    folded[into] = { earned: mergeCounts(held.earned, ledger[source].earned), spent: mergeCounts(held.spent, ledger[source].spent) };
+  }
+  return { ...state, ledger: folded, wallet: walletOfLedger(folded, state.wallet) };
 }
 
 // ---- Schema 4: each milestone on its own ledger source --------------------------------------
@@ -161,7 +183,7 @@ export function mergeCareers(e, localState, importedState, { source = localState
   // Both copies move to this track first, so Merit is compared on one curve, each with its wallet booked first.
   // Once either copy holds one collection, both do, so an older import never arrives half-moved.
   const oneCollection = [localState, importedState].some((state) => state.collectionMigration?.version >= COLLECTION_MIGRATION);
-  const ready = (state) => { const booked = migrateMilestoneLedger(bookWallet(state)); return migrateCurve(oneCollection ? migrateToOneCollection(booked).state : booked); };
+  const ready = (state) => { const booked = migrateMilestoneLedger(bookWallet(state)); return foldCurveSources(migrateCurve(oneCollection ? migrateToOneCollection(booked).state : booked)); };
   const local = ready(localState);
   const imported = ready(importedState);
   const ledger = mergeLedgers(local.ledger, imported.ledger);

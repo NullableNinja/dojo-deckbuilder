@@ -149,6 +149,11 @@
       "ticketConvertsToMerit": 50
     },
     "randomness": "seeded-per-profile",
+    "firstPack": {
+      "summary": "A new career's first pack, opened in its first session with a Booster Ticket it already holds, before the Pack Counter opens (docs/design/monetisation-readiness-2026-12.md, option A). Offered once per career: grantId joins claimedGrants. Turning it on is the enabled line.",
+      "enabled": false,
+      "grantId": "first-pack"
+    },
     "foil": {
       "chance": 0.02,
       "draw": {
@@ -297,9 +302,15 @@
       {
         "id": "auto-battle",
         "rewards": "merit-only",
-        "meritShare": 0.6,
+        "meritShare": 0.15,
         "bonuses": false,
         "timesheet": "ladder-auto"
+      },
+      {
+        "id": "sparring",
+        "rewards": "merit-only",
+        "meritShare": 0.6,
+        "summary": "Offline sparring reports (engine/economy/away.mjs): each report pays this share of a match's Merit, charged to the Timesheet's offline source. Kept at the auto-battle table's old 0.6 when that table moved to pay by the minute (owner, Dec 17), so time away pays as before."
       },
       {
         "id": "open-dojo",
@@ -336,21 +347,23 @@
       "ticketsNeedFoughtShare": 0.5
     },
     "autoPlay": {
-      "summary": "A match whose player handed their seat to Auto for some turns (docs/auto-battle-plan.md §3.8). Every Merit line, bonuses included, is paid at allAutoMeritShare + (1 - allAutoMeritShare) x the share of turns played yourself: 100% for none on Auto, allAutoMeritShare for all of them, in a straight line between. Booster Tickets and Stubs need at least ticketsNeedSelfShare of the turns played yourself; below that the match pays Merit only. Turns Auto played while you watched are never capped; Auto turns finished unwatched (Skip to result, a hidden tab, a relaunch) are charged to the Timesheet. The Corporate Ladder's one-tap auto-battle keeps its own auto-battle table. The effort bonus (effortMeritMultiplier, eventMeritMultipliers) pays for effort: an Auto turn finished unwatched earns unwatchedEffortShare of its part of it (owner, Dec 13: hand play out-earns Auto everywhere, Story Mode included).",
-      "allAutoMeritShare": 0.75,
+      "summary": "A match whose player handed their seat to Auto for some turns (docs/auto-battle-plan.md §3.8). Every Merit line, bonuses included, is paid at allAutoMeritShare + (1 - allAutoMeritShare) x the share of turns played yourself: 100% for none on Auto, allAutoMeritShare for all of them, in a straight line between. Booster Tickets and Stubs need at least ticketsNeedSelfShare of the turns played yourself; below that the match pays Merit only. Turns Auto played while you watched are never capped; Auto turns finished unwatched (Skip to result, a hidden tab, a relaunch) are charged to the Timesheet. The Corporate Ladder's one-tap auto-battle keeps its own auto-battle table. The effort bonus (effortMeritMultiplier, eventMeritMultipliers) pays for effort: an Auto turn finished unwatched earns unwatchedEffortShare of its part of it. Rethought for the owner's Dec 17 \"STOP PENALIZING AUTO\" and kept at 0: at 1, tapping one turn and skipping Story bouts (exempt from the Timesheet, effort x1.9) out-levels playing them by hand at 10 minutes a day (14.9 against 12.9 Merit a minute; tests/career/clearance.test.mjs). Watched Auto keeps the whole bonus.",
+      "allAutoMeritShare": 0.8,
       "ticketsNeedSelfShare": 0.5,
       "unwatchedEffortShare": 0
     },
     "timesheet": {
-      "summary": "The Timesheet (docs/proposals/progression-plan.md section 3.4, engine/economy/timesheet.mjs): one daily Merit allowance for everything that plays without the player making the decisions. Today's allowance is spent first, then the bank; unused allowance banks for up to carryDays days. A source with dayShare may charge at most that share of one day's allowance per day. Hand play is never charged. Decision 209's 750 a day, now shared by every source.",
-      "dailyMerit": 750,
-      "carryDays": 3,
+      "summary": "The Timesheet (docs/proposals/progression-plan.md section 3.4, engine/economy/timesheet.mjs): one daily Merit allowance for everything that plays without the player making the decisions. Today's allowance is spent first, then the bank; unused allowance banks for up to carryDays days. A source may charge at most its dayMerit (or dayShare of dailyMerit) a day, shared with the sources in its room; a free source is never charged. Hand play is never charged. See roomsSummary.",
+      "dailyMerit": 4200,
+      "carryDays": 0,
+      "roomsSummary": "Owner, Dec 17: \"Leveling on the Ladder with Auto must not take days.\" Each way to earn without the player has its own room a day (docs/design/auto-pacing-case-study.md, target B without the curve cap): the Ladder's auto-battle and auto-continue share 1,350 (they count 0.346 toward the level), Auto turns finished unwatched on the mat 1,850 (at 0.1, the same 185 counted a day the study's 3,200 at 0.058 gives, without moving Story's Quick-file), sparring keeps its 250 and Quarterly Review coaching its 750. A Ladder reel the player watched is free: never charged. Rooms reset each day (carryDays 0): each room alone is bigger than the whole old 750 allowance with its 3-day bank.",
       "sources": {
-        "ladder-auto": { "label": "Ladder auto-battle" },
-        "quarterly-review": { "label": "Quarterly Review coaching" },
-        "auto-continue": { "label": "Auto-continue" },
-        "offline": { "label": "Sparring reports", "dayShare": 0.334 },
-        "unwatched": { "label": "Auto turns you skipped" }
+        "ladder-auto": { "label": "Ladder auto-battle", "room": "ladder", "dayMerit": 1350 },
+        "ladder-watched": { "label": "Ladder auto-battle you watched", "free": true },
+        "quarterly-review": { "label": "Quarterly Review coaching", "dayMerit": 750 },
+        "auto-continue": { "label": "Auto-continue", "room": "ladder", "dayMerit": 1350 },
+        "offline": { "label": "Sparring reports", "dayMerit": 250 },
+        "unwatched": { "label": "Auto turns you skipped", "dayMerit": 1850 }
       },
       "exempt": {
         "summary": "Owner (Dec 12): Story Mode is finite chapter content, not farmable, so its bouts always pay their Merit however they were played (by hand, handed to Auto on the mat or in the pop-up, watched, quick-filed) and are never charged to or capped by the Timesheet. Listed by match event kind (app/result/match-events.ts). Clearance still weighs them by how they were played (earnRules.clearance).",
@@ -359,21 +372,22 @@
       }
     },
     "clearance": {
-      "summary": "What counts toward the Clearance Level (owner, Dec 12: \"Stretch the curve we want online playing to be prioritized for level increases\"; docs/progression.md, \"What counts toward your level\"). Every Merit paid is the player's to keep (lifetime Merit fills Petty Cash), but only `weights[source]` of it counts toward the level: hand-played turns in full, Auto turns you watched at `watchedBySpeed` by the speed you watched them at (1x is `watched`; faster counts less, so watching never out-levels playing per minute), and each way to earn without the player (the Timesheet's sources) and the Paid Time Off bonus at their own weight. The rest is filed as Merit only. A bout finished unwatched after fewer than handOffFullCreditShare of its turns were played by hand counts and charges those hand turns as unwatched.",
+      "summary": "What counts toward the Clearance Level (owner, Dec 12: \"Stretch the curve we want online playing to be prioritized for level increases\"; docs/progression.md, \"What counts toward your level\"). Every Merit paid is the player's to keep (lifetime Merit fills Petty Cash), but only `weights[source]` of it counts toward the level: hand-played turns in full, Auto turns you watched at `watchedBySpeed` by the speed you watched them at (1x is `watched`; faster counts less, so watching never out-levels playing per minute), and each way to earn without the player (the Timesheet's sources) and the Paid Time Off bonus at their own weight. The rest is filed as Merit only. A bout finished unwatched after fewer than handOffFullCreditShare of its turns were played by hand counts and charges those hand turns as unwatched. Owner, Dec 17 (\"STOP PENALIZING AUTO\"; docs/design/auto-pacing-case-study.md, target B): Auto you watch counts in full (1x; 2x and 4x by the minute), a watched Ladder reel (ladder-watched) counts in full, and the Ladder's unwatched Auto counts 0.346. The hand-off share stays: without it, one hand turn then Skip would count at the hand rate in seconds.",
       "weights": {
         "hand": 1,
-        "watched": 0.6,
+        "watched": 1,
         "unwatched": 0.1,
-        "ladder-auto": 0.1,
-        "quarterly-review": 0.1,
-        "auto-continue": 0.1,
+        "ladder-auto": 0.346,
+        "ladder-watched": 1,
+        "quarterly-review": 0.346,
+        "auto-continue": 0.346,
         "offline": 0.1,
         "paid-time-off": 0.1
       },
       "watchedBySpeed": {
-        "1": 0.6,
-        "2": 0.3,
-        "4": 0.15
+        "1": 1,
+        "2": 0.5,
+        "4": 0.25
       },
       "handOffFullCreditShare": 0.5
     },
@@ -384,16 +398,17 @@
       "bonus": 0.5
     },
     "jobBoard": {
-      "summary": "The Job Board: a contract you win pays its tier's fee once per contract per day, as one more line of the bout's own pay: the bout's autoPlay share, ticketsNeedSelfShare and Clearance weights apply to it (decision 268). Every ten contracts fill a punch card, which pays punchCard once. The bout itself is paid as a match on top.",
+      "summary": "The Job Board: a contract you win pays its tier's fee once per contract per day, in steps of 50 (owner, Dec 17: Routine raised from 35; Standard 70 and Hazardous 110 moved to 100 and 150). With feeFollowsAuto the fee is one more line of the bout's own pay (the bout's autoPlay share, ticketsNeedSelfShare and Clearance weights apply; decision 268). On (lead review of PR #106, Dec 18): the fee follows the bout's control like every other line, and its unwatched part is charged to the Timesheet's unwatched room, so hand >= watched >= unwatched holds for contracts too. Every ten contracts fill a punch card, which pays punchCard once. The bout itself is paid as a match on top.",
+      "feeFollowsAuto": true,
       "fees": {
         "routine": {
-          "merit": 35
+          "merit": 50
         },
         "standard": {
-          "merit": 70
+          "merit": 100
         },
         "hazardous": {
-          "merit": 110,
+          "merit": 150,
           "ticket-stub": 1
         }
       },
@@ -442,12 +457,13 @@
         {
           "id": "hiring-round",
           "enabled": true,
-          "summary": "Hiring Round: Merit per hire on top of the bouts' own match pay (measured: lifts a run to the Corporate Ladder's Merit per minute). The first fullPayPerDay runs of a day pay in full, later runs at afterFullPayShare, so it never out-earns Story.",
+          "summary": "Hiring Round: Merit per hire on top of the bouts' own match pay (measured: lifts a run to the Corporate Ladder's Merit per minute). The first fullPayPerDay runs of a day pay in full, later runs at afterFullPayShare, so it never out-earns Story. A contract that ends with at least keepCardAfterWins hires keeps one drafted card of the player's choice (owner, Dec 17), filed like the Card of the Day.",
           "grants": {
             "merit": 85
           },
           "fullPayPerDay": 3,
-          "afterFullPayShare": 0.5
+          "afterFullPayShare": 0.5,
+          "keepCardAfterWins": 2
         },
         {
           "id": "quota",
@@ -476,7 +492,7 @@
         {
           "id": "lost-and-found",
           "enabled": false,
-          "summary": "Lost & Found: claiming the day's found pack costs `cost` (no new currency), or is free once a day after any filed match.",
+          "summary": "Lost & Found: claiming the day's found pack costs `cost` (no new currency), or is free once a day after any filed match; the daily pick waits until the player has filed a match that day. Owner, Dec 17: on. Held off (lead, Dec 18) until the wallet-ledger design (docs/design/wallet-ledger.md) can keep one card a day across two copies that each claimed offline.",
           "cost": {
             "ticket-stub": 1
           },
@@ -491,18 +507,50 @@
           }
         },
         {
+          "id": "office-pool-one-wrong",
+          "enabled": true,
+          "summary": "Office Pool: a small prize for a weekly bracket with exactly one wrong pick (owner, Dec 17), a quarter of the perfect prize. Filed under the week's one receipt, so a week pays one prize.",
+          "grants": {
+            "merit": 75
+          }
+        },
+        {
           "id": "rivalry",
           "enabled": false,
-          "summary": "Department Rivalry: K.O.s filed count toward your side, at most unitsPerDay a day; the winning side's stamp is cosmetic only, so it pays no currency. A K.O. from a match Auto played (fewer than half its turns by hand) counts at half value (owner, Dec 13): content/scoring.json \"knockout-filed\" autoWeight.",
+          "summary": "Department Rivalry: K.O.s filed count toward your side, at most unitsPerDay a day; the winning side's stamp is cosmetic only, so it pays no currency. A K.O. from a match Auto played (fewer than half its turns by hand) counts at content/scoring.json \"knockout-filed\" autoWeight: half (owner, Dec 13; kept by the lead on Dec 18 after the owner's \"STOP PENALIZING AUTO\": cosmetic, and the Auto pacing study approved it).",
           "grants": {},
           "unitsPerDay": 5
         },
         {
+          "id": "directed-ladder-floor",
+          "enabled": true,
+          "summary": "The Corporate Ladder's directed objectives (a floor's first directed clear): engine/ladder/directed-progress.mjs works out the award's Merit from content/ladder-objectives.json; it is paid through the reward door as that many units of 1 Merit, once per award id.",
+          "grants": {
+            "merit": 1
+          }
+        },
+        {
+          "id": "directed-ladder-pass",
+          "enabled": true,
+          "summary": "The Corporate Ladder's directed objectives (the first directed pass): engine/ladder/directed-progress.mjs works out the award's Merit from content/ladder-objectives.json; it is paid through the reward door as that many units of 1 Merit, once per award id.",
+          "grants": {
+            "merit": 1
+          }
+        },
+        {
+          "id": "directed-ladder-repeat",
+          "enabled": true,
+          "summary": "The Corporate Ladder's directed objectives (a repeat objective, tapered): engine/ladder/directed-progress.mjs works out the award's Merit from content/ladder-objectives.json; it is paid through the reward door as that many units of 1 Merit, once per award id.",
+          "grants": {
+            "merit": 1
+          }
+        },
+        {
           "id": "job-board-full-board",
           "enabled": true,
-          "summary": "Job Board: finishing all three of a day's contracts pays a small bonus once: a Ticket Stub, no Merit, so the Job Board stays at or below the Ladder's Merit an hour (lane 34, scripts/measure/job-board-measure.mjs).",
+          "summary": "Job Board: finishing all three of a day's contracts pays a bonus once: a Booster Ticket, a whole pack to open that day (owner, Dec 17: three options weighed in the economy PR; a Merit bonus would push the Job Board further past the Ladder an hour, a streak needs new saved state). No Merit (lane 34, scripts/measure/job-board-measure.mjs).",
           "grants": {
-            "ticket-stub": 1
+            "booster-ticket": 1
           }
         },
         {
@@ -514,7 +562,8 @@
         {
           "id": "job-board-bonus-clause",
           "enabled": true,
-          "summary": "Job Board Phase 3: a contract's bonus clause (content/job-board.json, judged by engine/scoring.mjs) met on the bout that paid the fee, played by hand, pays this once per contract per posted day. A Ticket Stub, no Merit, so the Job Board stays at or below the Ladder's Merit an hour (scripts/measure/job-board-measure.mjs).",
+          "summary": "Job Board Phase 3: a contract's bonus clause (content/job-board.json, judged by engine/scoring.mjs) met on the bout that paid the fee pays this once per contract per posted day. A Ticket Stub, no Merit, so the Job Board stays at or below the Ladder's Merit an hour (scripts/measure/job-board-measure.mjs). byHandOnly: only a bout fought by hand earns it; owner, Dec 17 (\"STOP PENALIZING AUTO\"): off.",
+          "byHandOnly": false,
           "grants": {
             "ticket-stub": 1
           }
@@ -533,7 +582,7 @@
   "levelTrack": {
     "name": "Clearance Level",
     "currency": "merit",
-    "curveRevision": 3,
+    "curveRevision": 4,
     "summary": "Career progression across matches. Each level pays at 25%, 50% and 75% of the way to the next (a Foil Sheet, something decent, a collectible) and then the level-up itself: modes, fighters, Forge slots and Gold Stars. Diplomas borrow the Belt colors, but Belts stay an in-match rank. Plain-English table and measurements: docs/progression.md.",
     "diplomas": [
       {
@@ -1130,7 +1179,7 @@
       },
       {
         "level": 12,
-        "meritTotal": 9400,
+        "meritTotal": 9350,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1177,7 +1226,7 @@
       },
       {
         "level": 13,
-        "meritTotal": 11300,
+        "meritTotal": 11150,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1221,7 +1270,7 @@
       },
       {
         "level": 14,
-        "meritTotal": 13300,
+        "meritTotal": 12950,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1260,7 +1309,7 @@
       },
       {
         "level": 15,
-        "meritTotal": 15600,
+        "meritTotal": 14750,
         "rewards": [
           {
             "kind": "unlock-mode",
@@ -1302,7 +1351,7 @@
       },
       {
         "level": 16,
-        "meritTotal": 18400,
+        "meritTotal": 16550,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1346,7 +1395,7 @@
       },
       {
         "level": 17,
-        "meritTotal": 21200,
+        "meritTotal": 18350,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1397,7 +1446,7 @@
       },
       {
         "level": 18,
-        "meritTotal": 24200,
+        "meritTotal": 20150,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1436,7 +1485,7 @@
       },
       {
         "level": 19,
-        "meritTotal": 27400,
+        "meritTotal": 21950,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1480,7 +1529,7 @@
       },
       {
         "level": 20,
-        "meritTotal": 30600,
+        "meritTotal": 23750,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1523,7 +1572,7 @@
       },
       {
         "level": 21,
-        "meritTotal": 34700,
+        "meritTotal": 25550,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1562,7 +1611,7 @@
       },
       {
         "level": 22,
-        "meritTotal": 38900,
+        "meritTotal": 27350,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1609,7 +1658,7 @@
       },
       {
         "level": 23,
-        "meritTotal": 43200,
+        "meritTotal": 29150,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1648,7 +1697,7 @@
       },
       {
         "level": 24,
-        "meritTotal": 47900,
+        "meritTotal": 30950,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1696,7 +1745,7 @@
       },
       {
         "level": 25,
-        "meritTotal": 52800,
+        "meritTotal": 32750,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1734,7 +1783,7 @@
       },
       {
         "level": 26,
-        "meritTotal": 57700,
+        "meritTotal": 34550,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1773,7 +1822,7 @@
       },
       {
         "level": 27,
-        "meritTotal": 63000,
+        "meritTotal": 36350,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1820,7 +1869,7 @@
       },
       {
         "level": 28,
-        "meritTotal": 68400,
+        "meritTotal": 38150,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1859,7 +1908,7 @@
       },
       {
         "level": 29,
-        "meritTotal": 74300,
+        "meritTotal": 39950,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1898,7 +1947,7 @@
       },
       {
         "level": 30,
-        "meritTotal": 80400,
+        "meritTotal": 41750,
         "rewards": [
           {
             "kind": "booster-ticket",
@@ -1948,7 +1997,7 @@
       }
     ],
     "afterFinalLevel": {
-      "meritPerReward": 6500,
+      "meritPerReward": 1800,
       "rewards": [
         {
           "kind": "booster-ticket",
@@ -1961,6 +2010,12 @@
       ]
     },
     "previousRevisions": [
+      {
+        "revision": 3,
+        "note": "Dec 12 track (decision 268, refit as revision 3). Revision 4 (Dec 18, lead's call delegated by the owner; docs/design/auto-pacing-case-study.md target B) caps every level at 1,800 Merit, so a level-up fits an evening by hand or on Auto: Levels 1-10 unchanged, Level 30 at 41,750, a post-30 bonus every 1,800. The same rewards at every level, so a career moves at the same level and share of the way to the next.",
+        "meritTotals": [0,  150,  450,  900,  1400,  2150,  2900,  3700,  4850,  6000,  7550,  9400,  11300,  13300,  15600,  18400,  21200,  24200,  27400,  30600,  34700,  38900,  43200,  47900,  52800,  57700,  63000,  68400,  74300,  80400],
+        "afterFinalMeritPerReward": 6500
+      },
       {
         "revision": 2,
         "note": "Dec 11 track (decision 257), fitted without time away. Revision 3 (Dec 12, decision 268) is fitted with time away on and with watched Auto counting less toward the level by speed; the same rewards at every level, so a career moves at the same level and share of the way to the next, and Merit the new totals do not need is kept as Merit only.",

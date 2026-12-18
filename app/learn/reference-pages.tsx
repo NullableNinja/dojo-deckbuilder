@@ -14,6 +14,7 @@ import { paperScrollBehavior } from "../ui/paper-toast-context";
 import { editionFor } from "../play/edition-policy";
 import { DetailModal } from "../ui/detail-modal";
 import { QuickstartSetup } from "./quickstart-setup";
+import { FirstTurnDrill } from "./first-turn-drill";
 import { StoryPage } from "../story/backstory-page";
 import { launchOrientation, needsOrientation } from "./orientation-launch";
 import { ModeCard } from "../play/mode-card";
@@ -95,24 +96,6 @@ const QUICKSTART_STEPS: PageTab<QuickstartTopic>[] = [
 ];
 const QUICKSTART_MODES = [...CANONICAL_GAME_MODES].sort((left, right) => Number(right.id === "quick-duel") - Number(left.id === "quick-duel"));
 
-const FIRST_TURN = [
-  { phase: "Initiate", action: "Proceed to Yell", instruction: "Equip a card if you have one. If you're ready to fight, proceed to Yell." },
-  { phase: "Yell", action: "Play Basic Jab", instruction: "Basic Jab attacks High. When you play it, you gain 1 Focus." },
-  { phase: "Ascend", action: "Proceed to Ascend", instruction: "When you’re done fighting, go to Ascend and spend any Focus you saved." },
-];
-
-function FirstTurnPractice() {
-  const [action, setAction] = useState(0);
-  const current = FIRST_TURN[action];
-  return <section className="quickstart-first-turn paper-stack" aria-labelledby="first-turn-title">
-    <h2 id="first-turn-title">Your first turn</h2>
-    <div role="status">
-      {current ? <><span className="eyebrow">{current.phase} · {action + 1} of {FIRST_TURN.length}</span><p>{current.instruction}</p></> : <p>You’re in Ascend. In a real match, Finish turn takes you to Hide to draw a fresh hand before your opponent acts.</p>}
-    </div>
-    {current ? <button type="button" className="button primary" onClick={() => setAction(action + 1)}>{current.action}</button> : <button type="button" className="button ghost" onClick={() => setAction(0)}>Try the turn again</button>}
-  </section>;
-}
-
 /** Quick Start's hero actions. Orientation Day leads only for a player who still needs it; a veteran is offered a replay,
  *  never their "first" fight (design study W1-06). */
 function QuickstartHeroActions({ readBriefing }: { readBriefing: () => void }) {
@@ -144,7 +127,7 @@ function QuickStartView({ goTo, topic }: { goTo: (view: ViewId) => void; topic?:
     {/* The briefing as a stepper: one step a page, left/right (owner: an app moves sideways, not down). */}
     <section className="quickstart-stepper" id="quickstart-briefing" aria-label="The briefing, step by step">
       <PageTabs id="quickstart" label="Briefing topics" tabs={QUICKSTART_STEPS} value={step} onChange={turnTo} nameCurrent>
-        {step === "first-turn" && <FirstTurnPractice />}
+        {step === "first-turn" && <FirstTurnDrill jabArt={starterJabArtUrl} />}
         {step === "modes" && <>
         <section className="quickstart-mode-section" aria-labelledby="mode-picker-title">
           <div className="quickstart-section-intro"><div><span className="eyebrow">Choose your table</span><h2 id="mode-picker-title">Four ways to start the story.</h2></div><p>Every mode uses the same core language. Pick the amount of chaos your table can responsibly file today.</p></div>
@@ -172,7 +155,7 @@ function QuickStartView({ goTo, topic }: { goTo: (view: ViewId) => void; topic?:
 }
 
 function BackstoryView({ goTo }: { goTo: (view: ViewId) => void }) {
-  return <StoryPage art={headerBackstoryUrl} goldenRule={GOLDEN_RULE} onPlay={() => goTo("quickstart")} />;
+  return <StoryPage art={headerBackstoryUrl} onPlay={() => goTo("quickstart")} />;
 }
 
 export { BackstoryView, QuickStartView };

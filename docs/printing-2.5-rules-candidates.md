@@ -1,7 +1,7 @@
 # Printing 2.5: rules the owner may want to revisit
 
 Status: **candidates for the owner** (Dec 11). Nothing here is built or decided. Card faces and art stay as they are;
-Printing 2.5 is rules and errata only (`docs/roadmap.md`, "Printing 2.5").
+Printing 2.5 is rules and errata only (`docs/archive/roadmap.md`, "Printing 2.5").
 
 Owner (Dec 11): "I am already brainstorming a third printing, but mostly for game rules as I'm not 100% sold on some of
 these yet... maybe printing 2.5?" And: "Should we use the momentum at 100 to do an 'super attack' (REAL martial arts

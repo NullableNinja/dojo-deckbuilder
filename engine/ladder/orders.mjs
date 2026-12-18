@@ -46,6 +46,7 @@ export function validateAutoContinue(data = AUTO_CONTINUE) {
         share(data.infirmaryRestBelow, "infirmaryRestBelow");
     if (data.incidentRule !== undefined && !INCIDENT_RULES.includes(data.incidentRule))
         errors.push(`autoContinue.incidentRule "${data.incidentRule}" is not one of ${INCIDENT_RULES.join(", ")}`);
+    // decide() reads these rows by id; a missing one would leave that choice silently unanswered.
     const rows = new Set(data.orders.map((row) => row.id));
     for (const needed of ["find", "supply", "vending", "incident", "reroll", "fork", "shop", "infirmary"])
         if (!rows.has(needed))
@@ -156,6 +157,7 @@ function pickOffer(run, orders, kind) {
     if (kind === "vending") {
         if (orders.choices.vending === "never")
             return null;
+        // A vending machine charges HP (content/field-test.json vendingHpCost): never buy below vendingAbove of Max HP.
         valued = valued.filter((entry) => entry.hpAfter >= AUTO_CONTINUE.vendingAbove * run.maxHp);
     }
     const value = (entry) => entry.value;
@@ -248,6 +250,7 @@ const handBack = (reason) => ({ kind: "stop", reason });
 const FIGHT_RULES = Object.freeze([
     { when: { rival: true, asked: false, "stop:before-rival": true }, then: handBack("before-rival") },
     { when: { rival: true }, then: { kind: "fight" } },
+    // No `asked` here: a full Timesheet hands back every bout until the player chooses to keep going unpaid.
     { when: { timesheetFull: true, unpaid: false }, then: handBack("timesheet-full") },
     { when: { asked: false, "stop:hp-line": true, belowLine: true }, then: handBack("hp-line") },
     { when: { asked: false, "stop:before-boss": true, boss: true }, then: handBack("before-boss") },
@@ -265,8 +268,10 @@ export function decide(run, orders, context) {
     const stop = currentStop(run);
     if (run.status !== "active" || !stop)
         return { kind: "stop", reason: "run-over" };
+    // handFloor comes from career-record.mjs autoContinueFloor: every floor while newGroundGate is off (owner, Dec 17).
     if (stop.floor + 1 > context.handFloor)
         return { kind: "stop", reason: "new-ground" };
+    // Pressing Auto-continue on a stop acknowledges it, so an optional stop does not hand that same stop back again.
     const asked = context.ack === run.stop;
     switch (resolverOf(stop.kind)) {
         case "fight":

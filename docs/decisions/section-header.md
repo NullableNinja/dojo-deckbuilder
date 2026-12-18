@@ -1,0 +1,10 @@
+# Decisions: section-header consolidation (design study W2-26)
+
+Folded into docs/owner-decisions.md by the lead at the end of the push.
+
+| # | Topic | Decision | Who | Status |
+| --- | --- | --- | --- | --- |
+| SH-1 | Every section-header rule lives in app/ui/section-header.css | The rules were spread over six overlapping blocks (four in globals.css, the split hero shared with Quick Start, the SITE v4 poster block shared with Settings and Search, and app/shell/mobile-pages.css). They now sit in one file the component imports, in the same layers (layout in components; poster skin and screen sizes in responsive). Declarations that a later rule always overrode are gone. Proved with a computed-style snapshot of 1,116 element states (cards, rules, story, quickstart, search x 6 sizes x 2 themes): the verbatim move was identical, and the cleanup changes only what is listed here. Reason: design study W2-26 (DECO-1). | Claude (Daily Bout lane) | Done |
+| SH-2 | The tape belongs to the evidence photo (`.section-header-art::before`) | It was `.section-header::after`, placed against the whole header, so it floated apart from the photo and showed on landscape phones where the photo is hidden. Now it sits on the photo's top edge, tilts with it and hides with it. Reason: AGENTS.md, decorative layers are owned by and move with their component. | Claude (Daily Bout lane) | Done |
+| SH-3 | Raw hex in the header becomes on-ink tokens | #fffaf0 becomes `--pf-on-ink` (same value in both themes); #f0dca9 becomes `--pf-brass-on-ink` (same in light, the dark token's #ecd59c in dark); the photo's #f2ead9 paper becomes `--pf-on-ink`, matching its on-ink frame. Two dead greys (#d8d9d3, #aeb9ba) were always overridden and are removed. Reason: design study W2-26; semantic tokens over hardcoded colours. | Claude (Daily Bout lane) | Done |
+| SH-4 | The header's paperclip is removed | `.header-paperclip` was always `display: none` (SITE v4), so the element and the then-unused `.paperclip` rules were dead. Reason: no dead code. | Claude (Daily Bout lane) | Done |

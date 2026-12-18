@@ -14,7 +14,7 @@
   .agent-card-close { position: absolute; top: 26px; right: 10px; z-index: 3; width: 44px; height: 44px; display: grid; place-items: center; border: 1.5px solid var(--pf-line-strong); border-radius: 50%; color: var(--pf-ink); background: var(--pf-surface-raised); cursor: pointer; }
   .agent-card-face { position: relative; display: grid; gap: 12px; padding: 0 14px 16px; border: 1.5px solid var(--pf-ink); background: var(--pf-surface-raised); clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); box-shadow: 4px 5px 0 var(--pf-shadow-ink-color); }
   .agent-card-tape { position: absolute; top: -6px; left: 16px; width: 64px; height: 18px; background: color-mix(in srgb, var(--pf-manila) 78%, transparent); transform: rotate(-4deg); }
-  .agent-card-band { margin: 0 -14px; padding: 10px 60px 8px 14px; color: var(--pf-on-blue); background: var(--pf-blue); font: 700 11px/1.2 var(--pf-label); letter-spacing: .14em; text-transform: uppercase; }
+  .agent-card-band { margin: 0 -14px; padding: 10px 60px 8px 14px; color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); font: 700 11px/1.2 var(--pf-label); letter-spacing: .14em; text-transform: uppercase; }
   .agent-card-id { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: start; }
   .agent-card-photo { position: relative; width: 96px; height: 112px; border: 1.5px solid var(--pf-ink); background: var(--pf-manila); }
   .agent-card-photo img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
@@ -80,7 +80,7 @@
   .agent-card-lighting > span { font: 700 12px/1 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; color: var(--pf-muted); }
   .agent-card-lighting [role="radiogroup"] { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 2px; border: 1.5px solid var(--pf-line-strong); border-radius: 6px; background: var(--pf-surface); }
   .agent-card-lighting [role="radio"] { min-height: 44px; border: 0; border-radius: 4px; color: var(--pf-ink); background: transparent; font: 700 14px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
-  .agent-card-lighting [role="radio"][aria-checked="true"] { color: var(--pf-on-blue); background: var(--pf-blue); }
+  .agent-card-lighting [role="radio"][aria-checked="true"] { color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); }
   .agent-card-barcode { height: 22px; margin: 2px 0 0; background: repeating-linear-gradient(90deg, var(--pf-ink) 0 2px, transparent 2px 4px, var(--pf-ink) 4px 5px, transparent 5px 9px); opacity: .55; }
   .agent-card :is(button, [tabindex]):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
   /* The turn: the face in view arrives with a quarter flip (no motion when reduced motion is asked for). */
@@ -132,6 +132,35 @@
   .office-check { min-height: 44px; display: flex; align-items: center; gap: 10px; font-weight: 600; }
   .office-check input { width: 22px; height: 22px; }
   @media (min-width: 700px) { .agent-card { right: 16px; } }
+  /* The drag handle is the bottom sheet's (below); the card that drops from the badge has its steel clip instead. */
+  .agent-card-handle { display: none; }
+  /* W2-06: on a phone held upright the card rises from the bottom edge as a sheet, under the thumb. The handle on its top
+     edge closes it by a drag down or a tap (app/ui/sheet-drag.ts); Escape, the focus trap and the return to the badge are
+     the dialog's own, unchanged. The identity row is compact so Settings · Packs · Saves sit on the first screen. */
+  @media (max-width: 599px) {
+    .agent-card { inset: auto 0 0 0; width: 100%; max-height: min(90dvh, calc(100dvh - var(--pf-mobile-header-space) - 8px)); padding: 0; touch-action: pan-y; }
+    .agent-card-clip { display: none; }
+    .agent-card-handle {
+      position: absolute; top: 0; left: 50%; z-index: 3; width: 88px; height: 44px; display: grid; place-items: center; margin-left: -44px;
+      border: 0; background: transparent; cursor: grab; touch-action: none;
+    }
+    .agent-card-handle i { width: 44px; height: 5px; border-radius: 3px; background: var(--pf-on-blue-fill); opacity: .85; }
+    .agent-card-handle:active { cursor: grabbing; }
+    .agent-card-close { top: 6px; right: 6px; }
+    .agent-card-face { gap: 10px; border-bottom: 0; border-radius: 14px 14px 0 0; clip-path: none; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+    .agent-card-band { padding-top: 30px; border-radius: 13px 13px 0 0; }
+    .agent-card-tape { display: none; }
+    .agent-card-id { grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: center; }
+    .agent-card-photo { width: 64px; height: 76px; }
+    .agent-card-stamp { right: -6px; left: -6px; bottom: 6px; font-size: 9px; }
+    .agent-card-copy h2 { font-size: 21px; }
+    .agent-card-copy p.agent-card-rivalry { margin-top: 2px; }
+    .agent-card-backhead .agent-card-mini { display: none; }
+  }
+  @media (max-width: 599px) and (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="reduced"]) .agent-card[open] { animation: pf-sheet-rise .26s cubic-bezier(.2, 1, .4, 1); }
+  }
+  @keyframes pf-sheet-rise { from { transform: translateY(40%); opacity: .6; } }
   /* UX-12: a phone on its side has about 300px under the top bar, so the back's header is short (no mini badge, a
      tighter band and title) and the sign-in field and its 48px button land on the first screen. */
   @media (orientation: landscape) and (max-height: 500px) {

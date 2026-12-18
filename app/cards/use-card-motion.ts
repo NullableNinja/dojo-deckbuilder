@@ -4,7 +4,7 @@
 // See docs/paper-fu-card-motion-plan.md. Errors are swallowed: motion must never break play.
 
 import { useLayoutEffect, useRef, type RefObject } from "react";
-import { CARD_MOTION_DURATION, cardMotionDisabled, diffCardZones, type CardMotion, type ZoneSnapshot } from "./card-motion";
+import { CARD_MOTION_DURATION, cardMotionDisabled, diffCardZones, sameZones, type CardMotion, type ZoneSnapshot } from "./card-motion";
 import { softFailure } from "../platform/soft-failure.ts";
 
 type LastSeen = { left: number; top: number; width: number; height: number; src: string | null };
@@ -23,6 +23,10 @@ export function useCardMotion(containerRef: RefObject<HTMLElement | null>, snaps
   const lastSeen = useRef(new Map<string, LastSeen>());
 
   useLayoutEffect(() => {
+    // The match table renders many times a second (timers, banter, the HUD); its cards only move when a zone changes. An
+    // unchanged snapshot has no motion to play and no card in a new place, so skip the diff and, above all, the layout
+    // read below: measuring every card on every render forced a synchronous layout before each paint.
+    if (previous.current && snapshot && previousReset.current === resetKey && sameZones(previous.current, snapshot)) return;
     const container = containerRef.current;
     try {
       // A new duel (or no match) is a fresh start: remember the state, animate nothing.
@@ -56,6 +60,7 @@ function measure(container: HTMLElement) {
   for (const [id, elements] of cardElements(container)) {
     elements.forEach((element, copy) => {
       const rect = element.getBoundingClientRect();
+      // A card that is not laid out (display: none, say) has no place to replay a ghost from.
       if (!rect.width || !rect.height) return;
       seen.set(copyKey(id, copy), {
         left: rect.left - origin.left,
@@ -81,6 +86,7 @@ function play(container: HTMLElement, motions: CardMotion[], lastSeen: Map<strin
       if (!target) continue;
       target.style.setProperty("--card-motion-index", String(enterIndex++));
       target.dataset.cardMotion = motion.motion;
+      // The mark stays until the staggered CSS animation is over (40ms delay per entering card, app/mat/mat.css).
       window.setTimeout(() => {
         if (target.dataset.cardMotion === motion.motion) delete target.dataset.cardMotion;
         target.style.removeProperty("--card-motion-index");
@@ -92,6 +98,8 @@ function play(container: HTMLElement, motions: CardMotion[], lastSeen: Map<strin
   }
 }
 
+// Ghosts live in one absolutely positioned layer, never in the hand row, so a leaving card shifts no layout; a
+// ghost is a static copy of the art, not a card, so the layer is aria-hidden (docs/paper-fu-card-motion-plan.md).
 function ghost(container: HTMLElement, seen: LastSeen, motion: string, duration: number) {
   let layer = container.querySelector<HTMLElement>(":scope > .card-motion-ghost-layer");
   if (!layer) {

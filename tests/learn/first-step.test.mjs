@@ -20,17 +20,19 @@ test("every place that invited a 'first day' asks needsOrientation", () => {
   assert.match(shell, /if \(needsOrientation\(\)\) return \{ eyebrow: "Start here"/, "the Desk's strip");
   assert.match(shell, /useState\(\(\) => !needsOrientation\(\)\)/, "Home");
   assert.doesNotMatch(shell, /orientationStatus\(\)\.completed/);
-  assert.match(read("app/learn/learn-page.tsx"), /: orientationDue \? <><h2 id="learn-next-title">Orientation Day<\/h2>/, "Learn's next lesson");
+  assert.match(read("app/learn/learn-path.tsx"), /const \[orientationDone\] = useState\(\(\) => !needsOrientation\(\)\);/, "Learn's training path");
   const quick = read("app/learn/reference-pages.tsx");
   assert.match(quick, /const \[orientationDue\] = useState\(needsOrientation\);/);
   assert.match(quick, /\{orientationDue \? "Play Orientation Day" : "Replay Orientation Day"\}/, "Quick Start's hero");
 });
 
 test("on a phone the invitation is Home's lead: Fight the Dummy in the thumb slot, I know the drill beside it", () => {
+  const lead = read("app/home/home-lead.ts");
+  assert.match(lead, /if \(orientation && hero\.kind === "play"\) return \{\s*route: \{ page: "learn" \}, title: "Orientation Day", detail: "One guided fight with the Crash Test Dummy · 2 min",\s*action: "Fight the Dummy"/);
+  assert.match(lead, /secondary: \{ label: "I know the drill", onAct: orientation\.onSkip \}/);
   const home = read("app/home/mobile-dojo-home.tsx");
-  assert.match(home, /if \(orientation && hero\.kind === "play"\) return \{\s*route: \{ page: "learn" \}, title: "Orientation Day", detail: "One guided fight with the Crash Test Dummy · 2 min",\s*action: "Fight the Dummy"/);
-  assert.match(home, /secondary: \{ label: "I know the drill", onAct: orientation\.onSkip \}/);
-  assert.match(home, /lead\.onAct \? <button type="button" className="mobile-dojo-feature-action button primary" onClick=\{lead\.onAct\}>/);
+  assert.match(home, /lead\.onAct \? <button type="button" className=\{actionClass\} onClick=\{lead\.onAct\}>/);
+  assert.match(home, /<LeadActions lead=\{lead\} actionClass="mobile-dojo-feature-action button primary" secondaryClass="mobile-dojo-feature-secondary button ghost" \/>/);
   assert.match(home, /\{lead\.route\.page !== "fieldtest" && !otherLadder && shown\("fieldtest"\) && <a href=\{serializeRoute\(\{ page: "fieldtest" \}\)\}>Corporate Ladder/, "the Ladder stays in More ways to play");
   assert.match(read("app/home/mobile-dojo-home.css"), /\.mobile-dojo-feature-secondary\.button \{[^}]*min-height: 44px;/);
 });

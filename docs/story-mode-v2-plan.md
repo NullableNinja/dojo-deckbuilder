@@ -22,7 +22,7 @@ but the Implementation is kinda trash. I want you to rebuild story mode (use the
 rebuild the interface, make it something I WANT to play, make it fun, make it the penultimate mode, get that auto play
 with enhancements working for it, make me crave coming back for more, this is a full overhaul not just a tweak."
 
-Earlier wishes (docs/roadmap.md Phase 4, now brought forward): "at least 100% better in every possible way"; an improved
+Earlier wishes (docs/archive/roadmap.md Phase 4, now brought forward): "at least 100% better in every possible way"; an improved
 story that explains major events in the Paper-Fu universe; "a paper map where it stamps the levels that you complete and
 you hop over the ones that you go past. It would have a pop-up window that shows you the battle that you can then drill
 into and go into the battle and take over. Other events would also be in that same pop-up style window, hopefully fully

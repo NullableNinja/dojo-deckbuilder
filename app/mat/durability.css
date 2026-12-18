@@ -41,9 +41,6 @@
 .play-card-meta b.is-worn { color: var(--pf-action-text); }
 .play-card-meta b.is-worn .wear-glyph { width: 1em; height: 1.3em; }
 /* The result's fifth metric (items broken) when Durability was on. */
-@media (min-width: 761px) { .playtest-shell--live .match-report:has(> div:nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-.playtest-shell--live .match-report > div:nth-child(5) { --metric-accent: var(--pf-action-deep); }
-@media (max-width: 760px) { .playtest-shell--live .match-report > div:nth-child(5) { grid-column: 1 / -1; } }
 /* The Market's one-line reminder when it charges Wear prices. */
 .market-wear-note { font-weight: 700; }
 .pm-desk-wear { margin: 0 0 10px; color: var(--pf-action-text); padding: 8px 10px; background: var(--pf-surface-raised); border: 1px dashed var(--pf-line-strong); border-radius: var(--pf-radius-small); font-size: 13px; }

@@ -6,7 +6,7 @@
 import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { careerStore, economy } from "../career/career";
 import { useCareer } from "../career/use-career";
-import { cardRefinement, carryFirst, fighterCards, refinableCards, refineCard, refinementKey, returnable, returnSpend, stampLevels, stampWallet, trackLevel, UPGRADE_RULES, type RefinableCard, type Workshop, type WorkshopResult } from "./workshop";
+import { cardRefinement, carryFirst, fighterCards, refinableCards, refineCard, refinementKey, returnable, returnSpend, rankOf, stampLevels, stampWallet, trackLevel, UPGRADE_RULES, type RefinableCard, type Workshop, type WorkshopResult } from "./workshop";
 import { commitWorkshop, useWorkshop, WORKSHOP_VISIT } from "./workshop-store";
 import { CardFace } from "../cards/card-face";
 import { useCollectionFaces } from "../collection/collection-shelf";
@@ -206,7 +206,8 @@ export function ForgeFighterScreen({ fighterId, report, header }: { fighterId?: 
   const keep = useKeep(report);
   const personnel = usePersonnel();
   const fighters = useMemo(() => fighterCards().slice().sort((left, right) => left.name.localeCompare(right.name)), []);
-  const upgraded = fighters.filter((fighter) => trackLevel(workshop, fighter.catalogId) > 0);
+  // Upgraded fighters, highest rank first (fighter ranks study, "On a phone").
+  const upgraded = fighters.filter((fighter) => trackLevel(workshop, fighter.catalogId) > 0).sort((left, right) => trackLevel(workshop, right.catalogId) - trackLevel(workshop, left.catalogId));
   const [chosen, setChosen] = useState(() => fighters.find((fighter) => fighter.catalogId === fighterId)?.catalogId ?? upgraded[0]?.catalogId ?? fighters[0].catalogId);
   const fighter = fighters.find((entry) => entry.catalogId === chosen) ?? fighters[0];
   const seals = new Set(sealsFor(personnel.fighters[fighter.catalogId]).filter((seal) => seal.earned).map((seal) => seal.id));
@@ -215,16 +216,16 @@ export function ForgeFighterScreen({ fighterId, report, header }: { fighterId?: 
     <section className="workshop-section" aria-label="Pick a fighter">
       <p className="workshop-line">Each fighter has a {UPGRADE_RULES.fighterTrack.name} of {UPGRADE_RULES.fighterTrack.levels.length} levels: small, measured upgrades that play in your matches against the computer, and new looks. File them in order with Gold Stars.</p>
       <label className="workshop-field"><span>Fighter</span>
-        <select value={fighter.catalogId} onChange={(event) => setChosen(event.target.value)}>{fighters.map((entry) => { const level = trackLevel(workshop, entry.catalogId); return <option key={entry.catalogId} value={entry.catalogId}>{entry.name}{level ? ` · level ${level}` : ""}</option>; })}</select>
+        <select value={fighter.catalogId} onChange={(event) => setChosen(event.target.value)}>{fighters.map((entry) => { const level = trackLevel(workshop, entry.catalogId); return <option key={entry.catalogId} value={entry.catalogId}>{entry.name}{level ? ` · ${rankOf(workshop, entry.catalogId).title}, level ${level}` : ""}</option>; })}</select>
       </label>
       {upgraded.length > 0 && <div className="workshop-chips" role="group" aria-label="Upgraded fighters">
-        {upgraded.map((entry) => <button type="button" key={entry.catalogId} aria-pressed={entry.catalogId === fighter.catalogId} onClick={() => setChosen(entry.catalogId)}>{entry.name} <small>level {trackLevel(workshop, entry.catalogId)}</small></button>)}
+        {upgraded.map((entry) => <button type="button" key={entry.catalogId} aria-pressed={entry.catalogId === fighter.catalogId} onClick={() => setChosen(entry.catalogId)}>{entry.name} <small>{rankOf(workshop, entry.catalogId).title}</small></button>)}
       </div>}
     </section>
     <div className="forge-fighter-pair">
       <CharacterCard fighter={fighter} className="forge-fighter-card" lazy={false} />
       <FighterTrack key={fighter.catalogId} fighter={fighter} workshop={workshop} wallet={wallet} seals={seals} onChange={keep} />
     </div>
-    <p className="workshop-note">Upgrades never count in the Daily Bout, the Weekly Incident, the Quarterly Review, Case Files, Kata Problems, Orientation Day, Story Mode's board bouts, The Fundamentals, the Forge's practice mat, or friend and online duels, and the computer never carries one.</p>
+    <p className="workshop-note">Upgrades never count in the Daily Bout, the Weekly Incident, the Quarterly Review, Boss Blitz Cases, Kata Problems, Orientation Day, Story Mode's board bouts, The Fundamentals, the Forge's practice mat, or friend and online duels, and the computer never carries one.</p>
   </div>;
 }

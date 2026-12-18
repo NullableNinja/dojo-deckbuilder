@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // The app shell in a real browser (docs/design/nav-shell/plan.md, M3+). Serves the built site with `vite preview`
 // and drives Chromium at 320, 390, 820 and 1440 wide, in light and in dark, through the shell's pages:
+//   - the top bar's breadcrumb names the tab the bar lights (W2-10);
 //   - exactly one bar tab carries aria-current, "page" on a tab's own page and "true" on a deeper page it owns
 //     (Play on #play lights Play, never the Ladder);
 //   - every shell control is at least 44 x 44 px;
@@ -14,7 +15,8 @@
 //     Desk sheet (the owner, Dec 12: "it covers part of the play button"); the new player's one-time "First match?"
 //     sheet on #play must show, and is answered "Play normally" before PLAY is sampled (a modal covers PLAY by design);
 //   - the Field Agent ID card opens from the badge with focus on its title, keeps 30 Tabs inside, shows Settings
-//     without scrolling, and Escape closes it back to the badge.
+//     without scrolling, and Escape closes it back to the badge; on a phone held upright it is a bottom sheet whose
+//     handle (44px+) closes it by a tap or a drag down, focus back on the badge.
 //
 //   npm run build && npm run shell:check   (build and check with the same GITHUB_REPOSITORY, or neither)
 //   npm run shell:check -- --base http://localhost:4700/dojo-deckbuilder/   (an already running server)
@@ -37,7 +39,7 @@ const THEMES = ["light", "dark"];
 // and its desks (#daily, an old address of #today/daily) are filed in the Desk (the menu, lane 38).
 const PAGES = [
   ["#home", "Home", "page"], ["#play", "Play", "page"], ["#fieldtest", "Play", "true"], ["#campaigns", "Story", "page"],
-  ["#personnel", "Story", "true"], ["#learn", "Learn", "page"], ["#fundamentals", "Learn", "true"], ["#cards", null, null], ["#collection", null, null], ["#today", "Desk", "true"], ["#daily", "Desk", "true"],
+  ["#personnel", "Story", "true"], ["#learn", "Learn", "page"], ["#fundamentals", "Learn", "true"], ["#kata", "Learn", "true"], ["#quickstart", "Learn", "true"], ["#cards", null, null], ["#collection", null, null], ["#today", "Desk", "true"], ["#daily", "Desk", "true"],
   ["#rules", "Desk", "true"], ["#settings", null, null],
 ];
 
@@ -77,9 +79,12 @@ try {
           small: controls.filter((element) => { const box = element.getBoundingClientRect(); return Math.round(box.width) < 44 || Math.round(box.height) < 44; }).map((element) => `${element.className} ${Math.round(element.getBoundingClientRect().width)}x${Math.round(element.getBoundingClientRect().height)}`),
           current: [...document.querySelectorAll(".shell-bar .shell-tab[aria-current]")].map((element) => [element.querySelector("b")?.textContent.trim(), element.getAttribute("aria-current")]),
           sideways: document.documentElement.scrollWidth > window.innerWidth + 1,
+          crumb: document.querySelector(".shell-title small")?.textContent.trim() ?? null,
         };
       });
       const where = `${width} ${theme} ${hash}`;
+      // The breadcrumb names the tab the bar lights (design study W2-10), on every deeper page that lights one.
+      if (found.crumb !== null && found.current.length === 1 && found.crumb.toLowerCase() !== found.current[0][0].toLowerCase()) failures.push(`${where}: crumb "${found.crumb}" but the bar lights "${found.current[0][0]}"`);
       if (found.small.length) failures.push(`${where}: controls under 44px: ${found.small.join(", ")}`);
       if (found.sideways) failures.push(`${where}: scrolls sideways`);
       const expected = tab ? [[tab, current]] : [];
@@ -146,6 +151,24 @@ try {
     await page.waitForTimeout(200);
     const shut = await page.evaluate(() => ({ open: Boolean(document.querySelector("dialog.agent-card[open]")), badge: document.activeElement?.classList.contains("agent-badge") }));
     if (shut.open || !shut.badge) failures.push(`${width} ${theme} ID card: Escape left ${JSON.stringify(shut)}`);
+    // A phone held upright gets the card as a bottom sheet (W2-06): a tap on its handle closes it, and so does a drag down.
+    if (width < 600) for (const how of ["tap", "drag"]) {
+      await page.locator(".agent-badge").click();
+      await page.waitForSelector("dialog.agent-card[open]");
+      await page.waitForTimeout(300);
+      const handle = await page.locator(".agent-card-handle").boundingBox();
+      const sheet = await page.evaluate(() => Math.round(window.innerHeight - document.querySelector("dialog.agent-card").getBoundingClientRect().bottom));
+      if (!handle || handle.height < 44) failures.push(`${width} ${theme} ID sheet: handle ${handle ? `${Math.round(handle.width)}×${Math.round(handle.height)}` : "missing"}`);
+      if (sheet > 1) failures.push(`${width} ${theme} ID sheet: ${sheet}px above the bottom edge`);
+      if (!handle) break;
+      const x = handle.x + handle.width / 2, y = handle.y + handle.height / 2;
+      if (how === "tap") await page.locator(".agent-card-handle").click();
+      else { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + 60, { steps: 4 }); await page.mouse.move(x, y + 140, { steps: 4 }); await page.mouse.up(); }
+      await page.waitForTimeout(250);
+      const after = await page.evaluate(() => ({ open: Boolean(document.querySelector("dialog.agent-card[open]")), badge: document.activeElement?.classList.contains("agent-badge") }));
+      if (after.open || !after.badge) failures.push(`${width} ${theme} ID sheet: ${how} on the handle left ${JSON.stringify(after)}`);
+      if (after.open) { await page.keyboard.press("Escape"); await page.waitForTimeout(200); }
+    }
     await context.close();
   }
   // The phone folder strip (PageTabs `sticky`): at 360 and 390, whichever tab is open sits whole inside the strip,

@@ -50,6 +50,7 @@
   .boss-preview-lineup b { font: 400 20px/1.05 var(--pf-display); text-transform: uppercase; }
   .boss-preview-lineup span { color: var(--pf-ink-soft); font-size: 13px; line-height: 1.4; }
   @media (max-width: 640px) { .boss-preview-lineup { grid-template-columns: minmax(0, 1fr); } .boss-preview .case-team { grid-template-columns: minmax(0, 1fr); } }
+  .boss-preview-redraw { justify-self: start; min-height: 44px; }
   .boss-preview :is(button, select):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 }
 
@@ -119,7 +120,7 @@
   .case-disclosure .case-team { margin: 0 10px 10px; }
   .case-briefing .bout-fight {
     position: sticky;
-    bottom: calc(var(--pf-thumb-bar-space, 66px) + 12px);
+    bottom: var(--pf-pinned-bottom);
     z-index: 5;
     justify-self: stretch;
     min-height: 48px;

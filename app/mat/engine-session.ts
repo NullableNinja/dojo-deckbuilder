@@ -103,10 +103,14 @@ export type SessionSetup = {
   /** Boss Blitz: a personal encounter per planned stage (engine/bosses/boss-encounter.mjs), or null for the shared Arsenal. */
   encounters?: (Record<string, unknown> | null)[];
   /**
-   * Boss Blitz: the Boss rules revision this fight is dealt under (docs/boss-encounter-v2.md). 2 plays the readable Boss
-   * Turn (one announced plan, encounters from content/bosses/). Left out, the original rules: every save made before it.
+   * Boss Blitz: the Boss rules revision this fight is dealt under. 2 plays the readable Boss Turn
+   * (docs/boss-encounter-v2.md); 3 plays Bosses V3 (docs/bosses-v3.md) and needs `bossEncounters`. Left out, the
+   * original rules: every save made before it.
    */
-  bossRevision?: 2;
+  bossRevision?: 2 | 3;
+  /** Bosses V3: one encounter per planned stage (engine/bosses/v3/content.mjs builds them), and the setting it is played at. */
+  bossEncounters?: Record<string, unknown>[];
+  bossTier?: "standard" | "master";
   /** Start mid-fight (engine/positions.mjs): HP, hands, Equipment, Focus, XP, round, the opening scene. Applied before the first decision. */
   position?: SeatedPosition;
   /**
@@ -262,6 +266,8 @@ const bossConfig = (setup: SessionSetup) => ({
   ...(setup.bossStages ? { stagePlan: setup.bossStages } : {}),
   ...(setup.encounters ? { encounters: setup.encounters } : {}),
   ...(setup.bossRevision ? { bossRevision: setup.bossRevision } : {}),
+  ...(setup.bossEncounters ? { bossEncounters: setup.bossEncounters } : {}),
+  ...(setup.bossTier ? { bossTier: setup.bossTier } : {}),
 });
 
 /** The Second Printing game for a setup, in any mode its engine plays (engine/table-modes.mjs). */
@@ -324,6 +330,8 @@ export class EngineSession extends BoutSessionClass {
    * (app/mat/auto-battle-controls.ts), so it is read as each Auto decision is made. Replaceable for tests.
    */
   declare watchSpeed: () => number;
+  /** Whether anyone can see the bout now; Auto decisions made while nobody can are unwatched. Replaceable for tests. */
+  declare watching: () => boolean;
   /** Called after every decision with (mark, index): the recorder (engine/bout/tape.mjs) listens here. */
   declare readonly listeners: ((mark: DecisionMark, index: number) => void)[];
   declare readonly over: boolean;
@@ -384,6 +392,8 @@ export class EngineSession extends BoutSessionClass {
       styleId: (id: string) => autoStyleById(id).id,
       autoAllowed: (normalised: SessionSetup) => autoAllowedFor(normalised),
       watchSpeed: () => readAutoSpeed(),
+      // A hidden page shows nobody the bout: Auto's decisions there are unwatched, on the mat and in the pop-up alike.
+      watching: () => typeof document === "undefined" || document.visibilityState !== "hidden",
     });
     this.customPolicy = policy;
   }

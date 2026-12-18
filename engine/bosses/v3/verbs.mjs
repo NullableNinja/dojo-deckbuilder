@@ -35,6 +35,8 @@ export function reserveFromArsenal(game, subtype, step) {
   const named = (card) => card.subtype === subtype && card.catalogId === step.card;
   const zoned = (card) => card.subtype === subtype && (!step.zone || card.zone === step.zone);
   const any = (card) => card.subtype === subtype;
+  // Any card of the subtype is the last resort, so the step still happens; the memo then shows the card's real zone
+  // (docs/boss-encounter-v2.md, The five verbs).
   for (const fits of step.card ? [named, any] : [zoned, any]) {
     let at = boss.deck.findLastIndex(fits);
     if (at < 0 && boss.discard.some(fits)) {
@@ -65,6 +67,8 @@ const strike = {
     if (!card) return null;
     const bonus = step.power ?? 0;
     const answerable = step.answer !== "none";
+    // One wind-up at a time (a second is planned as a plain strike): one interrupt meter on the phone header, never
+    // two (docs/decisions/bosses-v3-engine.md).
     if (step.notice && !game.v3.windup) return { verb: "windup", ...shownCard(card), bonus, power: attackPower(card) + game.boss.atk + bonus, interrupt: step.interrupt, target: step.target, answerable, dealt: 0 };
     return strikeEntry(game, card, { bonus, target: step.target, answerable }, planned);
   },

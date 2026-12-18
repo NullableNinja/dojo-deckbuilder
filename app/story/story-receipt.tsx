@@ -21,7 +21,7 @@ export function SagaReceipt({ env, state, granted = null, shardFiled = null, onN
     ["Rolls", String(receipt.rolls)], ["Laps", String(receipt.laps)], ["Spaces", String(receipt.spacesVisited)],
     ["Bouts", receipt.boutsLine],
     ...(receipt.meritTotal === null ? [] : [["Career Merit", `+${receipt.meritTotal}`] as [string, string]]),
-    ...(receipt.goal ? [["Goal", `${receipt.goal.done ? "Done" : `${receipt.goal.progress}${receipt.goal.count ? ` of ${receipt.goal.count}` : ""}`} · ${receipt.goal.label}`] as [string, string]] : []),
+    ...(receipt.goal ? [["Goal", `${receipt.goal.done ? "Done" : receipt.goal.count ? `${receipt.goal.progress} of ${receipt.goal.count}` : "Not met"} · ${receipt.goal.label}`] as [string, string]] : []),
     ["Level", `${receipt.level} (${receipt.levelUps} level-up${receipt.levelUps === 1 ? "" : "s"})`],
     ["Perks", receipt.perkNames.join(", ") || "none"],
     ["Events", String(receipt.events.length)],
@@ -45,7 +45,7 @@ export function SagaReceipt({ env, state, granted = null, shardFiled = null, onN
       <p className="saga-receipt-case">Case {receipt.caseLabel}</p>
     </div>
     {extra}
-    <div className="saga-sheet-actions">
+    <div className="saga-sheet-actions is-docked">
       <button type="button" className="saga-primary" onClick={onNext}>{nextLabel}</button>
       {onBoard && <button type="button" className="saga-ghost" onClick={onBoard}>Back to the chapters</button>}
     </div>

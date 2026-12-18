@@ -29,12 +29,14 @@ test("exactly one bar tab is current: the stand-in on its own page, never Play b
   assert.deepEqual(on({ page: "fundamentals" }), [["cards", "true"]], "the case file is inside Learn");
   assert.deepEqual(on({ page: "quickstart", topic: "combat" }), [["cards", "true"]], "the briefing is inside Learn");
   assert.deepEqual(on({ page: "playtest" }), [["play", "page"]]);
-  assert.deepEqual(on({ page: "kata" }), [["play", "true"]], "a deeper Play page is still inside Play");
+  assert.deepEqual(on({ page: "kata" }), [["cards", "true"]], "the Kata shelf is inside The Fundamentals, so inside Learn (W2-10, decision SN-48)");
   assert.deepEqual(on({ page: "rules" }), [["desk", "true"]]);
   assert.deepEqual(on({ page: "cards" }), [], "a direct link to the closed Card Library lights no tab, not the stand-in");
   assert.deepEqual(on({ page: "collection" }), []);
   const open = barTabs(() => false);
-  assert.deepEqual(open.map((tab) => [tab.id, barCurrent(open, tab.id, { page: "fundamentals" })]).filter(([, current]) => current), [["play", "true"]], "with Cards open, The Fundamentals sits inside Play as before");
+  for (const page of ["learn", "fundamentals", "kata", "quickstart"]) {
+    assert.deepEqual(open.map((tab) => [tab.id, barCurrent(open, tab.id, { page })]).filter(([, current]) => current), [["play", "true"]], `with Cards open, ${page} sits inside Play with the rest of Learn`);
+  }
 });
 
 test("the bar draws no seal, no level and no 'sealed' label", () => {
@@ -50,14 +52,14 @@ test("the ID card names no next unlock and has no sealed Packs button", () => {
 });
 
 test("Home, Play, the checklist and the tours leave closed modes out instead of teasing them", () => {
-  for (const file of ["app/home/mobile-dojo-home.tsx", "app/today/today-checklist.tsx", "app/home/home-card-of-the-day.tsx", "app/play/play-stepper.tsx", "app/learn/tour/guided-tours.tsx", "app/shell/companion-app.tsx"]) {
+  for (const file of ["app/home/home-work.tsx", "app/today/today-checklist.tsx", "app/home/home-card-of-the-day.tsx", "app/play/play-stepper.tsx", "app/learn/tour/guided-tours.tsx", "app/shell/companion-app.tsx"]) {
     const source = read(file);
     assert.ok(!source.includes("LockSeal"), `${file}: no seal`);
     assert.doesNotMatch(source, /Unlocks at (Clearance )?Level|Opens at Clearance Level/, `${file}: no "unlocks at" teaser`);
   }
   assert.ok(!read("app/play/mode-gate.tsx").includes("export function LockSeal"), "the seal itself is gone");
-  assert.match(read("app/home/mobile-dojo-home.tsx"), /\.mobile-dojo-today-card|shown\("daily"\) &&/);
-  assert.match(read("app/home/mobile-dojo-home.css"), /\.mobile-dojo-today-card:last-child:nth-child\(odd\) \{ grid-column: 1 \/ -1; \}/, "a lone card spans the row");
+  assert.match(read("app/home/home-work.tsx"), /\{shown\("daily"\) && <Medallion/);
+  assert.match(read("app/home/home-work.css"), /grid-auto-columns: minmax\(0, 1fr\);\s*grid-auto-flow: column;/, "the rail shares its width among the medallions there are: no gap where a closed mode would be");
   assert.match(read("app/forge/forge-showcase.tsx"), /return !forgeClosed && \(oriented || played || binder\.designs\.length > 0\);/, "Home's Forge Five (and its phone folder tab) waits for the Forge");
 });
 
@@ -77,7 +79,10 @@ test("a direct link to a closed mode still opens a kind page, and a friend's inv
   const gate = read("app/play/mode-gate.tsx");
   assert.match(gate, /You found this one early/);
   assert.match(gate, /The mode appears on Home when it opens/);
-  assert.match(gate, /complete at least \{rounds\} rounds to earn full level credit for eligible match pay/);
+  // Three lines (design study W1-17): when it opens, one meter toward that level, and what to play; no second goal.
+  assert.match(gate, /<b>Opens at Level \{access\.level\}\.<\/b>/);
+  assert.match(gate, /Merit<\/Term> to Level \{access\.level\}/);
+  assert.doesNotMatch(gate, /<LevelMeter|eligible match pay|level credit/, "no second goal and no jargon on the gate");
   assert.ok(!gate.includes("also brings"), "it names nothing else the level brings");
   assert.match(read("app/play/mode-unlocks.ts"), /if \(mode\?\.invite && "code" in route && route\.code\) return null;/, "invite links skip the gate");
 });

@@ -29,6 +29,7 @@ function foleySettings() { return settings; }
 export function setFoleySettings(update: Partial<FoleySettings>) {
   settings = { ...settings, ...update, volume: Math.min(1, Math.max(0, update.volume ?? settings.volume)) };
   soundRecord.write(settings); // false when storage is blocked: the setting lasts this visit
+  // Glide to the new volume rather than jump, so moving the slider while a sound rings does not click.
   if (master && context) master.gain.setTargetAtTime(settings.volume, context.currentTime, 0.02);
   for (const listener of listeners) listener();
 }
@@ -50,10 +51,12 @@ let voices = 0;
 
 function audio() {
   if (typeof window === "undefined" || !settings.enabled || settings.volume <= 0) return null;
+  // Older Safari only has the prefixed constructor.
   const Context = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Context) return null;
   if (!context) {
     try { context = new Context(); } catch (error) { softFailure("foley-audio-context", error); return null; }
+    // Several cues can ring at once (playFoleyCues, up to MAX_VOICES), so a limiter keeps their sum from clipping.
     const limiter = context.createDynamicsCompressor();
     limiter.threshold.value = -10; limiter.ratio.value = 8; limiter.attack.value = 0.002; limiter.release.value = 0.12;
     master = context.createGain();
@@ -75,6 +78,7 @@ type Envelope = { at: number; attack?: number; hold?: number; decay: number; pea
 
 function envelope(ctx: AudioContext, { at, attack = 0.004, hold = 0, decay, peak }: Envelope) {
   const gain = ctx.createGain();
+  // An exponential ramp cannot end at zero (Web Audio throws) or rise from it (it stays there): silence is a tiny gain.
   gain.gain.setValueAtTime(0.0001, at);
   gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), at + attack);
   if (hold) gain.gain.setValueAtTime(Math.max(0.0002, peak), at + attack + hold);
@@ -88,6 +92,7 @@ type NoiseSpec = Envelope & { filter: BiquadFilterType; freq: number; freqEnd?: 
 function noiseBurst(ctx: AudioContext, spec: NoiseSpec) {
   const source = ctx.createBufferSource();
   source.buffer = noise;
+  // Every burst shares one noise buffer: a random rate and start offset keep repeats from sounding identical.
   source.playbackRate.value = 0.8 + Math.random() * 0.4;
   const filter = ctx.createBiquadFilter();
   filter.type = spec.filter;

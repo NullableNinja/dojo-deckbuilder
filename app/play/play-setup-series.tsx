@@ -1,10 +1,11 @@
 // Boss Blitz's tabs on the #play desk (decision M5): "Your ladder" (pick a team of three; random Bosses) and "Cases"
 // (Department Case Files, a series of set ladders; app/play/cases-page.tsx, loaded on first open). The Cases tab has its
-// own address, #play/boss-blitz/cases, and the old #cases lands on it. "Preview" (Try the new Bosses) opens the Boss
-// rules revision 2 pilot ladder (app/play/boss-preview-panel.tsx).
+// own address, #play/boss-blitz/cases, and the old #cases lands on it. "Preview" (Try the new Bosses) deals a Bosses V3
+// ladder (app/play/boss-preview-panel.tsx) until V3 is live (app/play/boss-rules-switch.ts); then the tab goes away.
 import { Suspense, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
 import type { PlaySeriesTab } from "./play-formats";
+import { V3_LIVE } from "./boss-rules-switch";
 import "./play-setup-steps.css";
 
 const CasesPanel = lazyWithRetry(() => import("./cases-page"));
@@ -14,7 +15,7 @@ export type BossTab = "ladder" | PlaySeriesTab;
 const TABS: { id: BossTab; label: string; hint: string }[] = [
   { id: "ladder", label: "Your ladder", hint: "Random Boss ladder" },
   { id: "cases", label: "Cases", hint: "Four set ladders to close" },
-  { id: "preview", label: "Preview", hint: "Try the new Bosses" },
+  ...(V3_LIVE ? [] : [{ id: "preview" as const, label: "Preview", hint: "Try the new Bosses" }]),
 ];
 
 /** Boss Blitz’s tabs over their panel. `phone`: the tabs sit above the phone's match ticket (app/play/play-phone.tsx). */

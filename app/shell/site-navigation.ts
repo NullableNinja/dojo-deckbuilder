@@ -31,6 +31,8 @@ export type Place = {
   id: string;
   page: PlacePage;
   label: string;
+  /** The same name, shorter, for the narrow top bar ("Fundamentals"). Never a different name. */
+  short?: string;
   /** One line under the name in the Desk and in search results. */
   note: string;
   owner: PlaceOwner;
@@ -60,7 +62,7 @@ const LISTED: readonly PlaceEntry[] = [
   { id: "duel", page: "duel", label: "Fight a Friend", owner: "play", parent: "playtest", mode: "friend-duels", aliases: ["friend", "friends", "friend duels", "pass and play", "postcard", "two player"], art: "coach-karen" },
   // Boss Blitz is a Play format (one ticket, one Fight), so it is not a Desk tile (the Play drawer is 6 -> 4, plan §3);
   // search still finds it, and the Case Files with it: they are its Cases tab now.
-  { id: "boss-blitz", page: "playtest", label: "Boss Blitz", owner: "play", mode: "boss-blitz", route: { page: "playtest", format: "boss-blitz" }, aliases: ["boss fight", "bosses", "blitz", "cases", "case files", "boss cases", "boss series"], art: "chairman-foldwell-supreme-director-of-seating" },
+  { id: "boss-blitz", page: "playtest", label: "Boss Blitz", owner: "play", mode: "boss-blitz", route: { page: "playtest", format: "boss-blitz" }, aliases: ["boss fight", "bosses", "boss rush", "blitz", "cases", "case files", "boss cases", "boss series"], art: "chairman-foldwell-supreme-director-of-seating" },
   // Today is one Desk drawer with one place (3 -> 1): the Daily Bout, the Job Board and the Quarterly Review are its desks
   // (#today/daily, #today/jobs, #today/review), found by search and reached from Today, not filed in the Desk. The Job
   // Board and the Quarterly Review keep their own Clearance Levels (modes.json `within`), so Today's tabs open as before.
@@ -77,10 +79,10 @@ const LISTED: readonly PlaceEntry[] = [
   { id: "personnel", page: "personnel", label: "Personnel Files", owner: "story", drawer: "collect", mode: "personnel", aliases: ["fighters", "fighter files", "dossier", "roster", "personnel"], art: "auntie-parry" },
   { id: "replay", page: "replay", label: "Instant Replay", owner: "play", drawer: "collect", mode: "replays", aliases: ["replays", "your replays", "watch again"], art: "honorable-trash-panda" },
   { id: "learn", page: "learn", label: "Learn", note: "Find your next lesson, practice a move or look up a rule.", owner: "play", drawer: "learn", aliases: ["training", "tutorial", "lessons", "orientation"], art: "crash-test-dummy" },
-  { id: "fundamentals", page: "fundamentals", label: "The Fundamentals", owner: "play", parent: "learn", drawer: "learn", mode: "fundamentals", aliases: ["fundamentals", "exam", "exams", "examiners"], art: "crash-test-dummy" },
+  { id: "fundamentals", page: "fundamentals", label: "The Fundamentals", short: "Fundamentals", owner: "play", parent: "learn", drawer: "learn", mode: "fundamentals", aliases: ["fundamentals", "exam", "exams", "examiners"], art: "crash-test-dummy" },
   // Kata Problems is The Fundamentals' practice shelf (#fundamentals/practice, M2): not a Desk tile, its own level kept.
   { id: "kata", page: "kata", label: "Kata Problems", owner: "play", parent: "fundamentals", mode: "kata", aliases: ["puzzle", "puzzles", "kata", "practice", "practice shelf"], art: "master-mimen" },
-  { id: "quickstart", page: "quickstart", label: "Quick Start", note: "Set up and play the first round.", owner: "desk", parent: "learn", drawer: "learn", reference: true, aliases: ["setup", "first round", "learn to play"] },
+  { id: "quickstart", page: "quickstart", label: "Quick Start", note: "Set up and play the first round.", owner: "play", parent: "learn", drawer: "learn", reference: true, aliases: ["setup", "first round", "learn to play"] },
   { id: "rules", page: "rules", label: "Full Rules", note: "Every official procedure.", owner: "desk", drawer: "learn", reference: true, aliases: ["rules", "rulebook"] },
   { id: "manual", page: "manual", label: "Field Manual", note: "Every word the game uses: terms, rewards, the mat, modes, house rules and rulings.", owner: "desk", drawer: "learn", reference: true, aliases: ["glossary", "terms", "rulings", "official rulings", "variants", "house rules", "manual", "field manual", "merit", "rewards"] },
   { id: "story", page: "story", label: "Backstory", note: "Why a filing cabinet became sacred.", owner: "story", drawer: "learn", reference: true, aliases: ["lore", "world", "history"] },
@@ -121,6 +123,8 @@ export const ownerOfPage = (page: SitePage): PlaceOwner => BY_PAGE.get(page)?.ow
 export const drawerPlaces = (drawer: DeskDrawer) => PLACES.filter((place) => place.drawer === drawer);
 /** A page's one name: its place's label. */
 export const pageLabel = (page: SitePage) => BY_PAGE.get(page)?.label ?? (page === "lab" ? "Design Lab" : "Home");
+/** The same name, shortened where the top bar is narrow ("Fundamentals" for The Fundamentals). */
+export const pageShortLabel = (page: SitePage) => BY_PAGE.get(page)?.short ?? pageLabel(page);
 export const placeRoute = (place: Place): SiteRoute => place.route ?? topLevelRoute(place.page);
 
 const tabOf = (route: SiteRoute) => ("tab" in route && typeof route.tab === "string" ? route.tab : undefined);
@@ -157,17 +161,36 @@ export function barTabs(sealed: (page: PlacePage) => boolean): BarTab[] {
   return SHELL_TABS.map((tab) => (tab.page && sealed(tab.page) ? { id: tab.id, ...STAND_IN } : { ...tab, icon: tab.id }));
 }
 
+/** A page's places above it, nearest first: the Kata shelf's are The Fundamentals, then Learn. */
+export function ancestorsOf(page: SitePage): PlacePage[] {
+  const chain: PlacePage[] = [];
+  for (let parent = BY_PAGE.get(page)?.parent; parent && !chain.includes(parent as PlacePage); parent = BY_ID.get(parent)?.parent) chain.push(BY_ID.get(parent)?.page ?? (parent as PlacePage));
+  return chain;
+}
+
 /** aria-current among the bar as drawn: the tab whose page this is wins alone; otherwise the owner tab is "inside".
+ *  The Learn stand-in is "inside" every page under Learn, however deep (the Kata shelf under The Fundamentals).
  *  A stand-in is never "inside" its closed tab's pages (a direct link to #cards at Level 1 lights no tab). */
 export function barCurrent(tabs: readonly BarTab[], tab: ShellTab, route: SiteRoute): "page" | "true" | undefined {
   const own = tabs.find((entry) => entry.page === route.page);
   if (own) return own.id === tab ? "page" : undefined;
   const learn = tabs.find((entry) => entry.icon === STAND_IN.icon);
-  if (learn && placeOfPage(route.page)?.parent === learn.page) return learn.id === tab ? "true" : undefined;
+  if (learn && ancestorsOf(route.page).includes(learn.page!)) return learn.id === tab ? "true" : undefined;
   const drawn = tabs.find((entry) => entry.id === tab);
   if (drawn?.icon === STAND_IN.icon) return undefined;
   return tabCurrent(tab, route);
 }
+
+/**
+ * The one route-to-section map (design study W2-10): the bar tab lit for a route, as the bar is drawn for this player,
+ * and the name the top bar's breadcrumb shows. The breadcrumb is always the lit tab's label, so the two never disagree;
+ * a page that lights no tab (a closed mode's direct link, the ID card's pages) names its owner instead.
+ */
+export function routeSection(tabs: readonly BarTab[], route: SiteRoute): { tab: ShellTab | null; label: string } {
+  const lit = tabs.find((tab) => barCurrent(tabs, tab.id, route));
+  return { tab: lit?.id ?? null, label: lit?.label ?? OWNER_LABEL[ownerOfPage(route.page)] };
+}
+const OWNER_LABEL: Record<PlaceOwner, string> = { home: "Home", story: "Story", play: "Play", cards: "Cards", desk: "Desk", agent: "Field Agent" };
 
 /** Where the top bar's back arrow goes: the place's parent (the Job Board goes to Today), else the owner tab's own page
  *  (the ID card's and the Desk's pages go Home). */

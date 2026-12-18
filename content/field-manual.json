@@ -272,7 +272,7 @@
       "tab": "rewards",
       "topic": "Earning",
       "gist": "Career points from every finished match",
-      "meaning": "Career experience. Every finished match pays it: a win {{winMerit}}, a loss {{lossMerit}}, and the first win of the day {{firstWinMerit}} more. Merit raises your Clearance Level. It is never the in-match XP. Merit earned without you playing (what Auto played while you were not watching, sparring reports, the Paid Time Off bonus) counts for less toward your level; the rest is filed as Merit only. Merit only is still yours (it fills Petty Cash); it just does not move your Clearance Level.",
+      "meaning": "Career experience. Every finished match pays it: a win {{winMerit}}, a loss {{lossMerit}}, and the first win of the day {{firstWinMerit}} more. Merit raises your Clearance Level. It is never the in-match XP. Merit earned without you playing (what Auto played while you were not watching, sparring reports, the Paid Time Off bonus) counts for less toward your level; the rest is filed as Merit only. Merit only is still yours (it fills Petty Cash); it just does not move your Clearance Level. A match pays once at least {{minimumRounds}} rounds are complete, and the turns you play by hand count most.",
       "alias": [
         "XP",
         "career points",
@@ -297,7 +297,7 @@
       "tab": "rewards",
       "topic": "Earning",
       "gist": "Your career rank, from the first level to {{levelCount}}",
-      "meaning": "Your career rank, from the first level to {{levelCount}}, raised by Merit. Each level pays something: a booster series, a Booster Ticket, a fighter, a mode, a Diploma. Merit you earn playing by hand counts in full toward it; Auto turns you watch at normal speed count {{watchedShare}}, and Merit earned without you counts {{withoutYouShare}}.",
+      "meaning": "Your career rank, from the first level to {{levelCount}}, raised by Merit. Each level pays something: a booster series, a Booster Ticket, a fighter, a mode, a Diploma. Merit you earn playing by hand counts in full toward it; Auto turns you watch at normal speed count {{watchedShare}}, and Merit earned without you counts up to {{withoutYouShare}}.",
       "alias": [
         "level",
         "CL",
@@ -321,7 +321,7 @@
       "tab": "rewards",
       "topic": "Earning",
       "gist": "Merit that is yours to keep but does not raise your level",
-      "meaning": "Every Merit a match pays is yours. Playing yourself counts in full toward your Clearance Level; Auto turns you watched count {{watchedShare}}, and play without you counts {{withoutYouShare}}. The rest is filed as Merit only: it fills Petty Cash and is still yours to spend, it just does not move your level.",
+      "meaning": "Every Merit a match pays is yours. Playing yourself counts in full toward your Clearance Level; Auto turns you watched at normal speed count {{watchedShare}}, and play without you counts up to {{withoutYouShare}}. The rest is filed as Merit only: it fills Petty Cash and is still yours to spend, it just does not move your level.",
       "alias": [
         "merit only",
         "toward your level",
@@ -344,7 +344,7 @@
       "tab": "rewards",
       "topic": "Earning",
       "gist": "How much unattended play pays each day",
-      "meaning": "Play that happens without you (the Ladder's auto battle, Auto left running, sparring reports) draws on one daily Timesheet of {{timesheetDaily}} Merit. Unused hours carry over for up to {{timesheetCarryDays}} days. Once it is full, that kind of play pays no more Merit until tomorrow; playing yourself is never charged.",
+      "meaning": "Play that happens without you draws on the Timesheet, a room a day for each kind: the Ladder's auto battle and auto-continue share {{timesheetLadder}} Merit, Auto turns you skip {{timesheetSkipped}}, sparring reports {{timesheetOffline}}. A Ladder reel you watch to the end is never charged. Once a room is full, that kind of play pays no more Merit until tomorrow; playing yourself is never charged.",
       "alias": [
         "timesheet",
         "daily limit",
@@ -683,7 +683,7 @@
       "tab": "mat",
       "topic": "Auto battle",
       "gist": "The bot plays your fighter",
-      "meaning": "Hand your seat to Auto for some turns or the whole match, in a style you pick. Every Merit line is paid between {{allAutoShare}} (all Auto) and in full (all yours); tickets and stubs need at least {{ticketsNeedSelf}} of the turns played yourself. The Corporate Ladder's one-tap auto battle pays {{ladderAutoShare}} of the Merit and draws on the Timesheet.",
+      "meaning": "Hand your seat to Auto for some turns or the whole match, in a style you pick. Every Merit line is paid between {{allAutoShare}} (all Auto) and in full (all yours); tickets and stubs need at least {{ticketsNeedSelf}} of the turns played yourself. The Corporate Ladder's one-tap auto battle is quick, so it pays {{ladderAutoShare}} of the Merit: watch its reel to the end and all of it counts toward your level; skipped, it draws on the Timesheet.",
       "alias": [
         "auto",
         "autoplay",

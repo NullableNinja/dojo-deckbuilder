@@ -3,7 +3,7 @@
 // floor boss waiting at the end. A half floor ("1½") sits between two floors as a half step on the ladder, and while you
 // stand on one the path turns into the half floor's vertical path with its fork (app/ladder/ladder-stops-ui.tsx).
 // Presentation only: it reads the run and the floor plan (app/ladder/ladder-run.ts).
-import { lazy, Suspense, useEffect, useRef, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { BoardToken, useTokenHop } from "../story/board-token";
 import { facingProps } from "../cards/card-art";
 import { bossTitle, FLOORS, forkFor, halfFloorFor, opponentFor, stopsFor, twistFor, type FieldRun, type Stop, type StopKind } from "./ladder-run";
@@ -152,7 +152,8 @@ export function LadderMap({ run, portrait }: { run: FieldRun; portrait: (catalog
         {/* At the run's very start the stage shows the full slip; from then on the floor header carries it. */}
         {run.buildingNotice && run.status === "active" && (run.stop > 0 || run.bouts.length > 0) && <NoticeSlip compact title={run.buildingNotice.title} line={run.buildingNotice.line} />}{!half && run.status === "active" && path[0]?.at === run.stop && <FloorClearedNote floorIndex={floorIndex} />}
       </header>
-      {onHalf && here ? <HalfFloorMap run={run} stops={stops} here={here} /> : <ol ref={pathRef} className="ladder-path" data-place={FLOORS[floorIndex].id} tabIndex={0} aria-label={`${FLOORS[floorIndex].name}: stops`}>
+      {/* The path and its key share one frame, so the key sits in the path's corner at every width (W2-12). */}
+      <div className="ladder-path-frame">{onHalf && here ? <HalfFloorMap run={run} stops={stops} here={here} /> : <ol ref={pathRef} className="ladder-path" data-place={FLOORS[floorIndex].id} tabIndex={0} aria-label={`${FLOORS[floorIndex].name}: stops`}>
         {path.map((stop, step) => {
           const state = done(stop.at) ? "done" : here && stop.at === run.stop ? "here" : "ahead";
           const boss = stop.kind === "boss" ? opponentFor({ ...run, stop: stop.at }) : null;
@@ -169,15 +170,23 @@ export function LadderMap({ run, portrait }: { run: FieldRun; portrait: (catalog
             <span className="sr-only">{state === "done" ? ", cleared" : state === "here" ? ", you are here" : ""}</span>
           </li>;
         })}
-      </ol>}<MapKey />
+      </ol>}<MapKey /></div>
     </div>
   </section>;
 }
 
-/** The map's key (content/hero-cards.json legend): what the bout, elite, rest and boss stops mean, folded under one line. */
+/**
+ * The map's key (content/hero-cards.json legend): a 44px "(i) Key" chip in the path's corner (design study W2-12) that
+ * opens what the bout, elite, rest and boss stops mean. Escape closes it and puts focus back on the chip.
+ */
 const LEGEND_ICON: Record<string, string> = { fight: "bout", elite: "elite", rest: "infirmary", boss: "boss" };
 function MapKey() {
-  return <details className="ladder-legend"><summary>Map key</summary>
+  const closeOnEscape = (event: KeyboardEvent<HTMLDetailsElement>) => {
+    if (event.key !== "Escape" || !event.currentTarget.open) return;
+    event.currentTarget.open = false;
+    event.currentTarget.querySelector("summary")?.focus();
+  };
+  return <details className="ladder-legend" onKeyDown={closeOnEscape}><summary aria-label="Map key"><span aria-hidden="true">i</span>Key</summary>
     <dl>{heroCards.mapLegendTooltips.map((entry) => <div key={entry.id}><dt><StopIcon kind={LEGEND_ICON[entry.id] ?? entry.id} />{entry.label}</dt><dd>{entry.tooltip}</dd></div>)}</dl>
   </details>;
 }

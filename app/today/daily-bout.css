@@ -40,7 +40,6 @@
   .daily-streak-chip { display: inline-flex; align-items: center; margin-left: 6px; padding: 2px 8px; border: 1.5px solid var(--pf-brass); border-radius: 999px; color: var(--pf-brass-text); background: color-mix(in srgb, var(--pf-brass) 12%, var(--pf-surface)); font: 800 11px/1.3 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
   .daily-hero-fight .bout-fight { min-height: 52px; width: 100%; justify-content: center; padding-inline: 12px; font-size: clamp(17px, 4.6vw, 27px); line-height: 1.12; transform: none; }
   .daily-countdown { color: var(--pf-ink-soft); font: 700 12px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
-  .daily-warning { margin: 0; border-left: 4px solid var(--pf-action); padding: 6px 10px; color: var(--pf-ink-soft); background: var(--pf-surface); font-size: 13px; }
   .daily-hero-details { width: 100%; color: var(--pf-ink-soft); font-size: 14px; }
   .daily-hero-details summary { min-height: 44px; align-content: center; margin-bottom: -4px; cursor: pointer; color: var(--pf-action-text); font-weight: 700; }
   .daily-hero-details p { margin: 8px 0 0; }
@@ -106,7 +105,7 @@
   .daily-strip { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
   .daily-strip li { display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--pf-ink); border-radius: 3px 6px 3px 5px; font: 400 16px/1 var(--pf-display); color: var(--pf-ink); background: var(--pf-surface-dim); }
   .daily-strip .is-hit { background: var(--pf-action); }
-  .daily-strip .is-hurt { background: var(--pf-blue); }
+  .daily-strip .is-hurt { background: var(--pf-blue-fill); }
   .daily-strip .is-even { background: var(--pf-surface); }
   .daily-strip .is-ko { color: var(--pf-ink); background: var(--pf-brass); }
   .daily-strip .is-down { color: var(--pf-on-blue); background: var(--pf-ink-soft); }
@@ -114,7 +113,7 @@
   .daily-legend span { display: inline-grid; place-items: center; width: 14px; height: 14px; border: 1.5px solid var(--pf-ink); border-radius: 2px; font-size: 10px; }
   /* Filled swatches draw their glyph in the fill's own on-colour, so it reads in both themes. */
   .daily-legend .is-hit { color: var(--pf-on-action); background: var(--pf-action); }
-  .daily-legend .is-hurt { color: var(--pf-on-blue); background: var(--pf-blue); }
+  .daily-legend .is-hurt { color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); }
   .daily-legend .is-even { background: var(--pf-surface); }
   .daily-legend .is-ko { color: var(--pf-manila-ink); background: var(--pf-brass); }
   .daily-legend .is-down { color: var(--pf-ink); background: var(--pf-surface-dim); }

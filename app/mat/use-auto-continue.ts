@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import { careerStore } from "../career/career";
 import { recordForgeMatch } from "../forge/forge-ledger-record";
-import { handFloorOf, type FieldBest, type FieldRun } from "../ladder/ladder-run";
+import { autoContinueFloor, type FieldBest, type FieldRun } from "../ladder/ladder-run";
 import { autoBattle, takeOverSave, type AutoBout, type Reel, type SessionTable } from "../ladder/ladder-bout";
 import { takeOverOnMat } from "../ladder/ladder-launch";
 import { chainStep, fileChainBout, nextIsFight, startChain, stopChain } from "./auto-continue";
@@ -18,11 +18,16 @@ import { flushCloudSync } from "../platform/cloud-runtime";
 
 /** Milliseconds between steps: Watch leaves time to follow the token; Brief just files. */
 const STEP_MS: Record<OrdersView, number> = { watch: 700, brief: 160 };
+// In Watch, a bout is filed only when its reel closes: until then the player may take it over (docs/auto-play.md §4).
 type PreparedBout = { played: AutoBout; unpaid: boolean };
 type PreparedStep = { before: FieldRun; next: ReturnType<typeof chainStep>; bout: PreparedBout | null };
 
 export type AutoContinue = ReturnType<typeof useAutoContinue>;
 
+/**
+ * `isCurrent`: a scheduled step may write only while its run is still the saved one (ladder-run.ts fieldRunIsCurrent),
+ * so a step never files over a run the save has since replaced.
+ */
 export function useAutoContinue({ run, best, save, table, names, isCurrent = () => true }: {
   run: FieldRun | null; best: FieldBest; save: (next: FieldRun | null) => void;
   table: (run: FieldRun) => NonNullable<SessionTable>; names: (catalogId: string) => string;
@@ -47,7 +52,7 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
   /** The stop the player told the chain to carry on through (pressing Auto-continue there). */
   const ack = useRef<number | null>(null);
   const running = Boolean(run?.status === "active" && run.autoContinue?.on);
-  const handFloor = run ? handFloorOf(best, run.fighterId) : 0;
+  const handFloor = run ? autoContinueFloor(best, run.fighterId) : 0;
   const view = preference.view;
 
   useEffect(() => {
@@ -92,7 +97,7 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
     if (handBackWanted.current && nextIsFight(current)) { halt(current, "you"); return; }
     let bout: PreparedBout | null = null;
     const next = chainStep(current, { handFloor, unpaid: Boolean(current.autoContinue?.unpaid), ack: ack.current }, {
-      timesheetFull: () => careerStore.timesheet()?.full ?? false,
+      timesheetFull: () => careerStore.timesheet("auto-continue")?.full ?? false,
       fight: (battleRun, { style, unpaid }) => {
         const played = autoBattle(battleRun, { table: table(battleRun), style, names });
         bout = { played, unpaid };

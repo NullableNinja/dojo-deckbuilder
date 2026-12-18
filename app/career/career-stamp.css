@@ -1,20 +1,14 @@
-/* The career stamp and the Booster Ticket note (app/career/career-stamp.tsx): one line each, paper with an offset shadow,
-   a brass seal for the level (brass is certification), a punched ticket edge for the note. Both themes from tokens. */
+/* The career stamp (app/career/career-stamp.tsx): one line, paper with an offset shadow and a brass seal for the level
+   (brass is certification). Both themes from tokens. */
 @layer components {
-  .career-stamp, .ticket-note { width: 100%; min-height: 56px; display: flex; align-items: center; gap: 12px; margin: 0; padding: 8px 12px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); box-shadow: 3px 3px 0 var(--pf-shadow-ink-color); text-align: left; font: inherit; }
-  button.career-stamp, button.ticket-note { cursor: pointer; }
-  :is(button.career-stamp, button.ticket-note):hover { border-color: var(--pf-action); }
-  :is(.career-stamp, .ticket-note):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .career-stamp { width: 100%; min-height: 56px; display: flex; align-items: center; gap: 12px; margin: 0; padding: 8px 12px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); box-shadow: 3px 3px 0 var(--pf-shadow-ink-color); text-align: left; font: inherit; }
+  button.career-stamp { cursor: pointer; }
+  button.career-stamp:hover { border-color: var(--pf-action); }
+  .career-stamp:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
   .career-stamp-seal { flex: none; width: 42px; height: 42px; display: grid; place-content: center; color: var(--pf-ink); background: color-mix(in srgb, var(--pf-brass) 22%, var(--pf-surface)); border: 2px solid var(--pf-brass); border-radius: 50%; font: 400 18px/1 var(--pf-display); text-align: center; transform: rotate(-6deg); }
   .career-stamp-seal small { display: block; color: var(--pf-ink-soft); font: 800 8px/1 var(--pf-mono); letter-spacing: .1em; }
-  :is(.career-stamp-text, .ticket-note-text) { display: grid; gap: 2px; min-width: 0; flex: 1 1 auto; }
-  :is(.career-stamp-text, .ticket-note-text) b { overflow: hidden; font: 700 14px/1.15 var(--pf-label); letter-spacing: .05em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
-  :is(.career-stamp-text, .ticket-note-text) small { overflow: hidden; color: var(--pf-ink-soft); font-size: 13px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
-  .career-stamp > i, .ticket-note em i { color: var(--pf-action-text); font: 400 24px/1 var(--pf-display); font-style: normal; }
-  .ticket-note { border-left: 6px solid var(--pf-action); }
-  .ticket-note.is-sealed { border-left-color: var(--pf-brass); box-shadow: none; }
-  .ticket-note.is-sealed small { white-space: normal; }
-  .ticket-note-punch { flex: none; width: 14px; height: 30px; border: 2px dashed var(--pf-line-strong); border-radius: 3px; }
-  .ticket-note em { flex: none; display: flex; align-items: center; gap: 4px; color: var(--pf-action-text); font: 700 13px/1 var(--pf-label); font-style: normal; letter-spacing: .05em; text-transform: uppercase; }
-  @media (max-width: 380px) { .ticket-note em { font-size: 0; } .ticket-note em i { font-size: 24px; } }
+  .career-stamp-text { display: grid; gap: 2px; min-width: 0; flex: 1 1 auto; }
+  .career-stamp-text b { overflow: hidden; font: 700 14px/1.15 var(--pf-label); letter-spacing: .05em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+  .career-stamp-text small { overflow: hidden; color: var(--pf-ink-soft); font-size: 13px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+  .career-stamp > i { color: var(--pf-action-text); font: 400 24px/1 var(--pf-display); font-style: normal; }
 }

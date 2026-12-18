@@ -10,7 +10,8 @@ import { boutPrizes, fileBout } from "../../engine/story/bouts.mjs";
 import { settleIous } from "../../engine/story/spaces.mjs";
 import { gambleShares } from "../../engine/story/events.mjs";
 import { boutOdds, oddsKey, quickFileOpen } from "../../engine/story/odds.mjs";
-import { topologyReport } from "../../engine/story/package-check.mjs";
+import { checkPackage, topologyReport } from "../../engine/story/package-check.mjs";
+import { loadRefs } from "../../scripts/lib/story-package-fs.mjs";
 import { indexPackage, livingDojoNodesOf } from "../../engine/story/package.mjs";
 import { ARCHIVE_KEY, SAGA_KEY, V1_KEY, arcHandoff, chapterStamp, emptySaga, nextOnDocket, parseSaga, pendingHandoff, recordChapterResult, sagaSpine, takeHandoff } from "../../engine/story/saga.mjs";
 import { autoAction } from "../../engine/story/sim.mjs";
@@ -337,4 +338,18 @@ test("a case's opening stop marked atStart plays before the first roll on a firs
   assert.equal(first.queue[0]?.scene, "parry-1.open", "nothing is dealt before the cold open");
   const retry = createChapterRun(ENV, { arcId: "arc-parry", chapterId: "parry-1", seed: 8, carry: { seenScenes: ["parry-1.open"] } });
   assert.equal(retry.queue.length, 0, "a retry that already saw it rolls straight away");
+});
+
+test("the text budget (S1-15): every Act I case's stop shows four boxes or fewer plus its choice, and story:check holds new ones to it", () => {
+  assert.deepEqual(checkPackage(demoRaw(), loadRefs(".")).errors.filter((line) => line.includes("storyStops.")), []);
+  const raw = demoRaw();
+  const carl = raw.chapters.find((entry) => entry.chapter.id === "ch-006-1");
+  const open = carl.script.scenes["ch-006-1.open"].beats;
+  open.splice(1, 0, { id: "x1", kind: "action", text: "A fifth box." });
+  const errors = checkPackage(raw, loadRefs(".")).errors.filter((line) => line.includes("storyStops."));
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /"ch-006-1\.open" shows 5/);
+  // Lines that answer world flags excluding each other count once: a run sees one of them.
+  const steve = demoRaw().chapters.find((entry) => entry.chapter.id === "ch-033-1").script.scenes["ch-033-1.mid"].beats;
+  assert.equal(steve.filter((beat) => beat.when).length, 2);
 });

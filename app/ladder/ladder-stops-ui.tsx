@@ -250,9 +250,9 @@ export const GRUDGE_STAKES = "No Merit. Off the clock. A loss costs HP, not the 
  * The grudge match's sheet: watch it as a reel (the default, and where focus lands), fight it by hand,
  * or skip it when the stop allows. The stakes line is always shown.
  */
-export function GrudgeSheet({ open, title, text, opponentName, stakes = GRUDGE_STAKES, onWatch, onFight, onSkip, onClose, returnFocus }: {
+export function GrudgeSheet({ open, title, text, opponentName, stakes = GRUDGE_STAKES, onWatch, onFight, onClose, returnFocus }: {
   open: boolean; title: string; text: string; opponentName: string; stakes?: string; returnFocus?: RefObject<HTMLElement | null>;
-  onWatch: () => void; onFight: () => void; onSkip?: () => void; onClose: () => void;
+  onWatch: () => void; onFight: () => void; onClose: () => void;
 }) {
   const titleId = useId();
   const watchRef = useRef<HTMLButtonElement>(null);
@@ -268,7 +268,6 @@ export function GrudgeSheet({ open, title, text, opponentName, stakes = GRUDGE_S
     <footer className="lstop-sheet__foot lstop-grudge__foot">
       <button ref={watchRef} type="button" className="button primary" onClick={onWatch}>Watch the reel</button>
       <button type="button" className="button ghost" onClick={onFight}>Fight it yourself</button>
-      {onSkip && <button type="button" className="button ghost lstop-grudge__skip" onClick={onSkip}>Skip it</button>}
     </footer>
   </Sheet>;
 }

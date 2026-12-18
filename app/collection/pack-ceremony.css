@@ -6,7 +6,11 @@
 @layer components {
   .pack-ceremony-backdrop { position: fixed; inset: 0; z-index: 14000; display: grid; place-items: center; padding: 16px; background: var(--pf-scrim); backdrop-filter: blur(8px); }
   .pack-ceremony { position: relative; width: min(980px, 100%); max-height: calc(100dvh - 32px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; border: 1px solid var(--pf-line-strong); border-top: 6px solid var(--pf-action); border-radius: 6px; color: var(--pf-ink); background: radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--pf-brass) 16%, transparent), transparent 62%), var(--pf-surface-raised); box-shadow: 10px 12px 0 var(--pf-stage-edge), var(--pf-shadow-lifted); }
-  .pack-ceremony-head { padding: 20px 26px 4px; text-align: center; }
+  .pack-ceremony-head { position: relative; padding: 20px 56px 4px; text-align: center; }
+  /* Leaving early: a 44px × in the head, out of the thumb zone (W1-20). Its label says the cards are already safe. */
+  .pack-ceremony-close { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; display: grid; place-items: center; border: 1.5px solid var(--pf-line-strong); border-radius: 50%; color: var(--pf-ink); background: var(--pf-surface); font: 400 26px/1 var(--pf-sans); cursor: pointer; }
+  .pack-ceremony-close:hover { border-color: var(--pf-action); }
+  .pack-ceremony-close:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
   .pack-ceremony-head .eyebrow { margin-bottom: 4px; }
   .pack-ceremony-head h2 { margin: 0; font: 400 clamp(28px, 4vw, 44px)/1 var(--pf-display); text-transform: uppercase; }
   .pack-ceremony-head p { margin: 6px 0 0; color: var(--pf-ink-soft); font-size: 15px; }
@@ -19,7 +23,6 @@
   .pack-bag-button:focus-visible { outline: none; }
   .pack-bag-button:focus-visible .paper-bag { outline: 4px solid var(--pf-focus); outline-offset: 8px; }
   .pack-sealed-hint { color: var(--pf-ink-soft); font: 700 12px/1.2 var(--pf-label); letter-spacing: .14em; text-transform: uppercase; }
-  .pack-sealed-hint::after { content: " ↓"; color: var(--pf-action); }
 
   /* Beat 2-4: the row of cards, face down, flipped one by one. */
   .pack-row { position: relative; z-index: 1; width: 100%; display: grid; grid-template-columns: repeat(var(--count, 5), minmax(0, 168px)); justify-content: center; gap: 14px; margin: 0; padding: 0; list-style: none; perspective: 1200px; }
@@ -31,6 +34,8 @@
   .pack-card-front { object-fit: contain; filter: drop-shadow(4px 6px 0 rgba(0, 0, 0, .22)); }
   .pack-card-face { display: block; }
   .pack-card-face .pf-face { width: 100%; height: 100%; }
+  /* The art alone, for the phone's square reveal strip (W2-20); everywhere else the whole card shows. */
+  .pack-card-art { display: none; }
   .pack-card-back { display: grid; place-items: center; align-content: center; gap: 6px; border: 3px solid #fffaf0; color: #ecd59c; background: repeating-linear-gradient(45deg, rgba(255, 250, 240, .06) 0 6px, transparent 6px 12px), #1d3a5f; box-shadow: 0 0 0 1px var(--pf-line-strong), 4px 6px 0 rgba(0, 0, 0, .22); }
   .pack-card.is-up .pack-card-back { transform: rotateY(180deg); }
   .pack-card-back b { font: 400 18px/1 var(--pf-display); letter-spacing: .06em; text-transform: uppercase; }
@@ -76,25 +81,43 @@
 @layer responsive {
   @media (max-width: 700px) {
     /* Clear of the notch and home bar in the installed app (mobile audit collection-7). */
-    .pack-ceremony-backdrop { padding: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
-    .pack-ceremony { max-height: calc(100dvh - 16px); }
-    .pack-ceremony-head { padding: 16px 16px 2px; }
-    .pack-ceremony-stage { padding: 12px 12px 14px; gap: 12px; }
+    /* A game screen (W2-20): the opening fills the phone on the stage, the bout's own floor, in both themes. The cards,
+       the bag and the action bar stay printed paper on it; the words on the stage are cream and brass, never green. */
+    .pack-ceremony-backdrop { padding: 0; background: var(--pf-stage-deep); }
+    .pack-ceremony { width: 100%; height: 100dvh; max-height: 100dvh; border: 0; border-top: 4px solid var(--pf-action); border-radius: 0; color: #fffaf0; box-shadow: none;
+      background: radial-gradient(ellipse at 50% 42%, var(--pf-stage-glow) 0%, var(--pf-stage) 55%, var(--pf-stage-deep) 100%); }
+    .pack-ceremony-head { padding: max(16px, env(safe-area-inset-top, 0px)) max(52px, env(safe-area-inset-right, 0px)) 2px max(52px, env(safe-area-inset-left, 0px)); }
+    .pack-ceremony-head .eyebrow { color: #f0dca9; }
+    .pack-ceremony-head h2 { color: #fffaf0; text-shadow: 3px 4px 0 var(--pf-stage-edge); }
+    .pack-ceremony-head p, .pack-sealed-hint, .pack-read-hint { color: #f0dca9; }
+    .pack-ceremony-close { top: max(8px, env(safe-area-inset-top, 0px)); border-color: rgba(255, 250, 240, .55); color: #fffaf0; background: var(--pf-stage-deep); }
+    .pack-bag-button { color: #fffaf0; }
+    .pack-ceremony-stage { padding: 12px max(12px, env(safe-area-inset-right, 0px)) 14px max(12px, env(safe-area-inset-left, 0px)); gap: 12px; }
     .pack-spotlight { display: grid; }
     .pack-row, .pack-ceremony.is-summary .pack-row { grid-template-columns: repeat(var(--count, 5), minmax(0, 60px)); gap: 6px; }
     /* Dealt and nothing turned yet: the face-down cards lie large, three and two, so the glow can be seen. Once a card
        turns it takes the spotlight and the rest collect in the strip below. */
-    .pack-ceremony:not(.pack-ceremony--daily) .pack-ceremony-stage:not(.has-spotlight) .pack-row { grid-template-columns: repeat(auto-fit, minmax(84px, 96px)); gap: 14px 10px; }
+    .pack-ceremony:not(.pack-ceremony--daily) .pack-ceremony-stage:not(.has-spotlight) .pack-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 12px; max-width: calc(3 * 112px + 2 * 12px); }
+    .pack-ceremony:not(.pack-ceremony--daily) .pack-ceremony-stage:not(.has-spotlight) .pack-card { flex: 0 0 min(112px, calc((100% - 24px) / 3)); }
     .pack-ceremony:not(.pack-ceremony--daily) .pack-ceremony-stage:not(.has-spotlight) .pack-card-back b { font-size: 14px; }
     .pack-ceremony--daily .pack-row { grid-template-columns: minmax(0, 200px); }
     .pack-ceremony--daily .pack-spotlight { display: none; }
     /* The tag hangs under its 60px card without widening it: two whole words, never broken mid-word. */
     .pack-row { padding-bottom: 26px; }
     .pack-card-tag { position: absolute; top: calc(100% + 4px); left: 50%; width: max-content; max-width: 74px; padding: 2px 3px; font-size: 8px; letter-spacing: .02em; line-height: 1.1; white-space: normal; text-align: center; transform: translateX(-50%); }
-    .pack-card-new, .pack-card-foil-badge { display: none; }
+    /* "New" is the whole pack, so it steps aside on a 60px card; a foil pull keeps its badge (W1-20). */
+    .pack-card-new { display: none; }
+    .pack-card-foil-badge { font-size: 9px; padding: 1px 4px; text-transform: uppercase; }
+    /* The reveal strip: each turned card is its art, cropped square, so five read at a glance under the spotlight.
+       A face-down card keeps its back in the same square; a foil pull wears its FOIL stamp across the thumb. */
+    .has-spotlight .pack-row.has-art .pack-card-inner { aspect-ratio: 1; }
+    .has-spotlight .pack-row.has-art .pack-card-inner > .pack-card-front:not(.pack-card-art) { display: none; }
+    .has-spotlight .pack-row.has-art .pack-card-art { display: block; object-fit: cover; object-position: 50% 35%; border: 2px solid #fffaf0; background: #fffaf0; }
+    .has-spotlight .pack-row.has-art .pack-card-back b { font-size: 8px; }
+    .has-spotlight .pack-card-foil-badge { position: absolute; top: calc(100% - 11px); left: 50%; z-index: 2; box-shadow: 2px 2px 0 var(--pf-stage-edge); transform: translateX(-50%) rotate(-6deg); }
     .pack-card-back b { font-size: 10px; }
     .pack-card-back small { display: none; }
-    .pack-ceremony-actions { padding: 12px 14px 14px; }
+    .pack-ceremony-actions { padding: 12px max(14px, env(safe-area-inset-right, 0px)) max(14px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); }
     .pack-ceremony-actions > div, .pack-ceremony-actions .button { flex: 1 1 auto; }
   }
   /* Phone landscape (collection-6): the sealed bag is sized by the height and its "Tap to tear" sits beside it, so neither
@@ -122,7 +145,6 @@
   :root:not([data-motion="reduced"]) .pack-ceremony:not(.is-still) .pack-card.is-foil .pack-card-foil,
   :root:not([data-motion="reduced"]) .pack-ceremony:not(.is-still) .pack-spotlight.is-foil .pack-card-foil { animation: pf-foil-shimmer .9s ease-out 1; }
   :root:not([data-motion="reduced"]) .pack-ceremony:not(.is-still) .pack-spotlight { animation: pf-spot-in .3s ease-out; }
-  :root:not([data-motion="reduced"]) .pack-ceremony:not(.is-still) .pack-sealed-hint::after { display: inline-block; animation: pf-pack-hint 1.2s ease-in-out infinite; }
 }
 @keyframes pf-ceremony-in { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes pf-bag-drop { from { opacity: 0; transform: translateY(-60px) rotate(-6deg); } 70% { transform: translateY(4px) rotate(1deg); } }
@@ -133,4 +155,3 @@
 @keyframes pf-foil-shimmer { from { filter: brightness(1.6) saturate(1.4); } to { filter: none; } }
 @keyframes pf-spot-in { from { opacity: 0; transform: scale(.92); } }
 @keyframes pf-pack-burst { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.2) rotate(0deg); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.1) rotate(40deg); } }
-@keyframes pf-pack-hint { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }

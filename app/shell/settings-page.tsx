@@ -40,6 +40,7 @@ import { useCareer } from "../career/use-career";
 import { useCareerSummary } from "../career/career-ui";
 import { WardrobeRow } from "../collection/wardrobe";
 import "./settings-record.css";
+import "./settings-hero.css";
 import { playFoley, setFoleySettings, useFoleySettings } from "../ui/paper-foley";
 import { comboOffersOpenAtOnce, commentaryEnabled } from "../platform/local-toggle";
 import { ACCENT_OPTIONS, AVATAR_OPTIONS, DEFAULT_USER_PREFERENCES, type AccentKey, type AvatarKey, type PresentationPreferences, type ThemeChoice } from "../platform/user-preferences";

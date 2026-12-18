@@ -12,7 +12,7 @@ import { BEAT_MS, type ReelBeat } from "./bout-reel.ts";
 import { EngineSession, type SavedSession } from "./engine-session.ts";
 import { popUpMode, summaryOf, type BoutMode } from "./auto-bout-host.ts";
 import { bystanders, chipLine, finishBeat, keyMoments, liveBeats, NOTHING_TOLD, resultMoment, stageFighter, stageHp, stagePair, type MomentsTold, type StageFighter, type StagePair } from "./live-reel.ts";
-import { fightLogEntries } from "./mat-view.ts";
+import { fightLogEntries } from "./fight-log.ts";
 import { browserDeps, fileFinishedMatch, type FiledMatch } from "../result/match-filing.ts";
 import { BEAT_GAP_MS } from "./pose-sequence.ts";
 import { matchLabelOf } from "./saved-match.ts";
@@ -176,9 +176,12 @@ export class AutoBoutHost {
     return true;
   }
 
-  /** A save the pop-up was playing when the page reloaded (marked `reel`, not unattended): pick it up on Auto. */
+  /**
+   * A save the pop-up was playing when the page reloaded or closed (marked `reel`): pick it up on Auto where it was, even
+   * one left unattended by a hidden page (owner, Dec 17). Its next save is attended again, so no turn counts as skipped.
+   */
   resumeSaved(saved: SavedSession, rawSave: string | null = null): boolean {
-    if (this.playing || !saved?.reel || saved.unattended) return false;
+    if (this.playing || !saved?.reel) return false;
     const session = EngineSession.restore(saved);
     return Boolean(session && readDuelSave(this.deps.storage) === rawSave && this.adopt(session, "boot", rawSave));
   }

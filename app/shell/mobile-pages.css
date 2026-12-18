@@ -27,9 +27,6 @@
   .reference-disclosure > summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: -3px; }
   .jobs-record-drawer { margin-block-start: 24px; }
   .jobs-record-drawer .jobs-records { margin: 0; padding: 14px; }
-  .settings-avatar-picker .settings-avatar-grid { margin: 0; padding: 12px; }
-  .settings-hero .settings-saved { color: var(--pf-brass-on-ink); }
-  .settings-hero .settings-saved i { border-color: currentColor; }
 
   .personnel-finder { display: flex; align-items: center; gap: 12px; margin-block: 18px 10px; }
   .personnel-finder > span { flex: none; color: var(--pf-ink-soft); font: 700 13px/1.25 var(--pf-label); text-transform: uppercase; }
@@ -42,14 +39,7 @@
     .page-hero { gap: 10px 14px; padding: 15px 16px; border: 1.5px solid var(--pf-line-strong); border-left: 5px solid var(--pf-action); border-radius: var(--pf-radius); }
     .page-hero h1 { font-size: clamp(28px, 7.5vw, 43px); overflow-wrap: anywhere; }
     .page-hero .page-hero-tally { max-width: 100%; color: var(--pf-ink); background: var(--pf-surface); }
-    .settings-hero { min-height: 0; margin-bottom: 8px; padding: 10px 13px; }
-    .settings-hero-copy { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 12px; }
-    .settings-hero-copy h1 { font-size: clamp(29px, 8vw, 44px); line-height: 1; }
-    .settings-hero-copy .eyebrow { display: none; }
-    .settings-hero + .settings-sections { margin-top: 8px; }
     .settings-sections.page-tabs-shell.is-sticky { --pf-strip-height: 44px; }
-    .settings-hero-copy p { margin-top: 8px; font-size: 14px; line-height: 1.45; }
-    .settings-hero .settings-saved { margin-top: 0; }
     .settings-sections .page-tabpanel > :first-child { margin-block-start: 0; }
     .settings-section { padding: 16px; }
     .settings-page :is(input:not([type="checkbox"]):not([type="range"]), select, textarea) { min-height: 44px; min-width: 0; font-size: 16px; }
@@ -77,25 +67,6 @@
 
   @media (max-width: 600px) {
     .site-frame > .view-stage .page-shell.shell { width: calc(100% - max(12px, env(safe-area-inset-left, 0px)) - max(12px, env(safe-area-inset-right, 0px))); }
-    .section-header {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) clamp(62px, 22vw, 110px);
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-      padding: 14px;
-      border-top-width: 4px;
-      border-radius: var(--pf-radius);
-      box-shadow: 3px 4px 0 var(--pf-stage-edge);
-    }
-    .section-header h1 { font-size: clamp(28px, 8vw, 40px); line-height: .98; overflow-wrap: anywhere; }
-    .section-header-copy > p { margin-top: 8px; font-size: 13.5px; line-height: 1.45; }
-    .section-header-foot { display: none; }
-    /* min-height 0 and centred: the desktop frame (min-height 210px, stretched) left the picture a strip over blank
-       paper (mobile audit story-9). */
-    .section-header .section-header-art { position: relative; inset: auto; display: block; width: 100%; height: auto; min-height: 0; align-self: center; margin: 0; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); box-shadow: 2px 3px 0 var(--pf-stage-edge); }
-    .section-header-art img { width: 100%; height: auto; min-height: 0; aspect-ratio: 4 / 5; object-fit: cover; }
-    .section-header-art :is(.section-header-art-label, .section-header-art-stamp), .section-header-art::before, .section-header-art::after { display: none; }
     /* The picture fills the tile above its label (the label band is 52px: globals.css pads the picture to clear it).
        Never cap the picture's own box: with that padding a small cap leaves no room to draw the fighter. */
     .settings-avatar-choice { min-height: 148px; }
@@ -109,8 +80,6 @@
 
   @media (orientation: landscape) and (max-height: 500px) {
     .site-frame > .view-stage .page-shell { padding-block-start: 12px; }
-    .section-header .section-header-art { display: none; }
-    .section-header { display: block; }
   }
 }
 

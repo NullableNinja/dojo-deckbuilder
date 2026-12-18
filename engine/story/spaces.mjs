@@ -2,7 +2,8 @@
 // knows space kinds and the package's numbers (`rules`); which spaces a board has, and what is pinned to them, is
 // content. Decisions are queued as choices in the one option shape ({ label, effects }), so the app shows them all
 // the same way.
-import { applyEffects, advanceObjective, receiptCost } from "./effects.mjs";
+import { applyEffects, receiptCost } from "./effects.mjs";
+import { objectiveAtGate, objectiveLanded, objectiveLapEnded, objectivePassed, objectiveRole } from "./objectives.mjs";
 import { dealEvent } from "./events.mjs";
 import { gateOpen, gateText, kindOf, storyStopAt, storyStopWaiting, tileOf } from "./board.mjs";
 import { cardPool, enqueue } from "./run-state.mjs";
@@ -48,6 +49,7 @@ function trainingChoice(env) {
   return { kind: "choice", source: "space", space: "training", title: "Training", text: "Spar with the practice dummy.", options: [{ label: "Spar", effects: [{ kind: "hp", amount: -hpCost }, { kind: "xp", amount: xp }] }, walkAway()] };
 }
 
+// The docket is 2 fights and 1 elite (§3.6); a fight space past it spars as training instead (§3.2).
 function boutSpace(env, state, id, log, boutKind) {
   const bouts = chapterOf(env, state).bouts;
   const room = boutKind === "fight" ? state.docket.fights < (bouts.fights?.count ?? 0) : state.docket.elites < (bouts.elite ? 1 : 0);
@@ -103,6 +105,7 @@ function treasureChoice(env, state) {
   return { kind: "choice", source: "space", space: "treasure", title: "Supply Closet", text: "Take one.", options };
 }
 
+// Every rest option lifts curses: the event pool's design cleanses them in G34 and at every rest (Appendix A).
 function restChoice(env) {
   const { rules } = env.pkg;
   const cleanse = { kind: "curse.clear" };
@@ -113,6 +116,7 @@ function restChoice(env) {
   ] };
 }
 
+// No walk-away: a hazard is a small cost with a choice of which (§3.2); the free walk-away is an event rule (§4.1).
 function hazardChoice(env, tile) {
   const cost = { ...env.pkg.rules.hazard, ...tile.hazard };
   return { kind: "choice", source: "space", space: "hazard", title: tile.label ?? "Hazard", text: "It costs something either way.", options: [
@@ -145,8 +149,10 @@ const LANDING = {
   start: (env, state) => [{ kind: "hp", amount: env.pkg.rules.heal.start }],
   bout: (env, state, id, log) => boutSpace(env, state, id, log, "fight"),
   elite: (env, state, id, log) => boutSpace(env, state, id, log, "elite"),
+  // A closed gate costs nothing (§3.2); like other quiet landings it may deal an event instead (§4.2).
   "boss-gate": (env, state, id, log) => {
     if (!gateOpen(env, state)) { log.push({ kind: "gateClosed" }); return quietLanding(env, state, log, "gateClosed", [{ kind: "xp", amount: 1 }]); }
+    objectiveAtGate(env, state, log);
     settleIous(env, state, "bossGate", log);
     const boss = chapterOf(env, state).bouts.boss;
     if (boss.scene) enqueue(state, { kind: "scene", scene: boss.scene, tile: id, vs: true });
@@ -186,7 +192,7 @@ export function landOn(env, state, id, log, { exact }) {
   log.push({ kind: "land", at: id, space: kind });
   if (exact && tile.exact) applyEffects(env, state, tile.exact.effects, log);
   if (tile.effects) applyEffects(env, state, tile.effects, log);
-  if (tile.objective && !state.tiles[id]?.objectiveTaken) { state.tiles[id] = { ...state.tiles[id], objectiveTaken: true }; advanceObjective(env, state, 1, log); }
+  objectiveLanded(env, state, id, log);
   const immediate = LANDING[kind](env, state, id, log);
   if (Array.isArray(immediate)) applyEffects(env, state, immediate, log);
 }
@@ -201,6 +207,7 @@ export function passOver(env, state, id, log) {
   const tile = tileOf(env, state, id);
   const effects = [...(PASSING[kindOf(env, state, id)]?.(env) ?? []), ...(tile.passing ?? [])];
   if (effects.length) { log.push({ kind: "pass", at: id }); applyEffects(env, state, effects, log); }
+  objectivePassed(env, state, id, log);
 }
 
 /** Log entries that changed a space (what a mutation is announced for). */
@@ -230,6 +237,7 @@ function mutateBoard(env, state, log) {
 
 /** Entering the Front Desk starts a lap: the lap bonus (twice on an exact landing), lap mutations and IOUs. */
 export function enterStart(env, state, log, { exact }) {
+  objectiveLapEnded(env, state, log);
   state.lapsDone += 1;
   state.lapEvents = { drawn: 0, rareSeen: false };
   log.push({ kind: "lap", lapsDone: state.lapsDone });
@@ -307,14 +315,16 @@ export function spaceInfo(env, state, id) {
     id, kind, label: tile.label ?? null, wing: tile.wing ?? null,
     land: LANDING_INFO[kind]?.(env, state, id) ?? { does: "effects", effects: [] },
     extra: tile.effects ?? [],
+    // A noticeboard's `event.draw` is not a payout: it halts the peg and deals an event (§4.2), so it shows apart.
     pass: passing.filter((effect) => effect.kind !== "event.draw"),
     passDeals: passing.some((effect) => effect.kind === "event.draw"),
     exact: tile.exact?.effects ?? [],
-    objective: Boolean(tile.objective) && !state.tiles[id]?.objectiveTaken,
+    objective: objectiveRole(env, state, id),
     visited: state.visited[id] ?? 0, passed: state.passed[id] ?? 0,
     here: state.peg === id,
     lap: kind === "start",
   };
 }
 
+// Filed in types.mjs rather than imported: the board and the effects reach these without an import cycle.
 fileSpaceResolvers({ landOn, passOver, enterStart, queueBout });

@@ -35,7 +35,7 @@ test("a special match is noteable the moment it ends, before any result panel, a
   for (let beat = 0; beat < 5000 && !session.over; beat += 1) session.stepBots();
   assert.ok(session.over);
   const bout = finishedBoutOf(session.setup.event, session.game, 0);
-  assert.deepEqual(bout, { kind: "story-mode", id: event.id, winner: session.game.winner, human: 0, seats: finishedSeats(session.game.players) });
+  assert.deepEqual(bout, { kind: "story-mode", id: event.id, winner: session.game.winner, human: 0, seats: finishedSeats(session.game.players), rounds: session.game.round }, "with its rounds, so a K.O. before payroll's minimum reads as no contest");
   const store = memory();
   noteFinishedBout(bout, store);
   assert.equal(finishedBout("story-mode", event.id, store).winner, session.game.winner, "the board can file it on its next visit");

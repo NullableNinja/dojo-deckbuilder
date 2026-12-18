@@ -68,8 +68,21 @@
     transform: rotate(-4deg);
   }
 
+  /* A fighter's place on the stage. Until the cut-out arrives (a slow connection), a plain paper standee silhouette holds
+     it, so the card never shows an empty stage (W2-04). It is a placeholder, not art. */
+  .home-fighter-art { position: relative; display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; }
+  .home-fighter-art:not([data-loaded])::before {
+    content: "";
+    position: absolute;
+    inset: 8% 24% 0;
+    background:
+      radial-gradient(circle at 50% 15%, var(--pf-cutout-paper) 0 12%, transparent 12.5%),
+      radial-gradient(ellipse 50% 66% at 50% 100%, var(--pf-cutout-paper) 0 99%, transparent 100%);
+    opacity: .3;
+  }
+
   .mobile-dojo-feature-fighter img,
-  .mobile-dojo-today-art img {
+  .home-medallion-disc img {
     display: block;
     width: 100%;
     height: 100%;
@@ -110,7 +123,6 @@
     justify-content: center;
     gap: .5em;
     min-height: 51px;
-    margin-top: 5px;
     border-radius: var(--pf-radius);
     font: 400 clamp(17px, 4.6vw, 25px)/1.1 var(--pf-display);
     text-align: center;
@@ -119,72 +131,17 @@
   }
 
   /* "I know the drill": a quiet second choice under the lead's action (W1-06), never a second ember button. */
-  .mobile-dojo-feature-secondary.button { width: 100%; min-height: 44px; margin-top: 8px; }
-
-  .mobile-dojo-today { display: grid; gap: 10px; }
+  .mobile-dojo-feature-copy .home-lead-actions { margin-top: 5px; }
+  .mobile-dojo-feature-secondary.button { min-height: 44px; }
 
   .mobile-dojo-return { display: grid; gap: 8px; }
   .mobile-dojo-return .button { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; min-height: 44px; text-align: start; }
   .mobile-dojo-return small { color: var(--pf-ink-soft); font-family: var(--pf-mono); }
 
-  .mobile-dojo-today h2 {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 0;
-    font: 400 clamp(21px, 5.4vw, 31px)/1.1 var(--pf-display);
-    text-transform: uppercase;
-  }
-
-  .mobile-dojo-today h2::after { content: ""; flex: 1; height: 2px; background: var(--pf-brass); }
-  /* The heading is the way into the whole Today page (#today); the cards below stay shortcuts. */
-  .mobile-dojo-today h2 a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; text-decoration: none; }
-  .mobile-dojo-today h2 a span { color: var(--pf-action-text); }
-  .mobile-dojo-today h2 a:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
-  /* The brass stamp names the first Daily activity and the remaining Clearance requirement. */
-  .mobile-dojo-opens { flex: none; order: 2; padding: 3px 8px; border: 2px solid var(--pf-brass-text); border-radius: 2px; color: var(--pf-brass-text); font: 800 12px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; transform: rotate(-3deg); }
-  .mobile-dojo-opens span { display: block; font-weight: 700; letter-spacing: normal; text-transform: none; }
-  @media (prefers-reduced-motion: reduce) { .mobile-dojo-opens { transform: none; } }
-  .mobile-dojo-today-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  /* Closed modes are not drawn, so an odd last card (Story Mode alone at Level 1) spans the row: no orphan. */
-  .mobile-dojo-today-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
-
-  .mobile-dojo-today-card {
-    position: relative;
-    display: grid;
-    grid-template-rows: clamp(60px, 17vw, 135px) 1fr;
-    min-width: 0;
-    color: var(--pf-ink);
-    background: var(--pf-surface-raised);
-    border: 2px solid var(--pf-line-strong);
-    border-radius: var(--pf-radius);
-    box-shadow: 3px 4px 0 var(--pf-shadow-ink-color);
-    text-align: center;
-    text-decoration: none;
-  }
-
-  .mobile-dojo-today-art {
-    display: grid;
-    place-items: end center;
-    min-width: 0;
-    min-height: 0;
-    padding: 6px 6px 0;
-    overflow: hidden;
-    border-radius: calc(var(--pf-radius) - 2px) calc(var(--pf-radius) - 2px) 0 0;
-    background: radial-gradient(ellipse at 50% 18%, var(--pf-stage-glow), var(--pf-stage) 70%);
-  }
-
-  .mobile-dojo-today-art--duel { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
-  .mobile-dojo-today-art--duel b { align-self: center; color: var(--pf-brass-on-ink); font: 400 clamp(12px, 3vw, 21px)/1 var(--pf-display); }
-  .mobile-dojo-today-art--duel img:nth-of-type(2) { transform: scaleX(-1); }
-  .mobile-dojo-today-art--review { background: linear-gradient(150deg, var(--pf-stage), var(--pf-stage-glow)); }
-  .mobile-dojo-today-art--story { position: relative; isolation: isolate; }
-  .mobile-dojo-today-art--story > .mobile-dojo-today-venue { position: absolute; z-index: -1; inset: 0; object-fit: cover; object-position: center 56%; filter: none; }
-  .mobile-dojo-today-art--jobs { background: linear-gradient(210deg, var(--pf-stage), var(--pf-stage-glow)); }
-
-  .mobile-dojo-today-caption { display: grid; align-content: center; gap: 3px; min-height: 48px; padding: 6px 5px; }
-  .mobile-dojo-today-caption strong { font: 400 clamp(15px, 4.1vw, 23px)/1.04 var(--pf-display); text-transform: uppercase; text-wrap: balance; }
-  .mobile-dojo-today-caption small { color: var(--pf-muted); font: 700 clamp(12px, 3vw, 16px)/1.15 var(--pf-label); }
+  /* Two real fighters on one lead (a kept match, Orientation Day): side by side, the right one turned to face the left. */
+  .mobile-dojo-feature-fighter--duel { inset-inline: 4%; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 4px; }
+  .mobile-dojo-feature-fighter--duel b { align-self: center; color: var(--pf-brass-on-ink); font: 400 clamp(20px, 6vw, 40px)/1 var(--pf-display); text-shadow: 3px 4px 0 var(--pf-stage-edge); }
+  .mobile-dojo-feature-fighter--duel .home-fighter-art:nth-of-type(2) img { transform: scaleX(-1); }
 
   .mobile-dojo-files {
     display: grid;
@@ -215,7 +172,6 @@
   .mobile-dojo-files a span { color: var(--pf-action-text); }
   .mobile-dojo-files a:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .mobile-dojo-home a:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
-  .mobile-dojo-today-card:hover,
   .mobile-dojo-files a:hover { border-color: var(--pf-action); }
 
   @media (min-width: 520px) and (orientation: landscape) and (max-height: 500px) {
