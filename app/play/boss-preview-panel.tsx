@@ -8,7 +8,7 @@ import runtime from "../../content/editions/second-printing/runtime.json";
 import { rosterSummaryV3 } from "../../engine/bosses/v3/content.mjs";
 import { CASE_FILES } from "./case-files.ts";
 import { BossRunBrief } from "./boss-run-brief";
-import { previewBossRules } from "./boss-rules.ts";
+import { previewBossRules, redrawPreviewSeed } from "./boss-rules.ts";
 import { OFFERS_AUTO } from "./launch-queue.ts";
 import { matchTable } from "../result/match-edition";
 import { newSeed } from "../mat/engine-session.ts";
@@ -32,7 +32,13 @@ export default function BossPreviewPanel() {
   const [team, setTeam] = useState<string[]>([...CASE_FILES[0].team]);
   const [seed, setSeed] = useState(newSeed);
   const [tier, setTier] = useState<Tier>("standard");
+  const [drawn, setDrawn] = useState("");
   const profiles = profilesOf(seed);
+  const redraw = () => {
+    const next = redrawPreviewSeed(seed);
+    setSeed(next);
+    setDrawn(`New ladder: ${profilesOf(next).map((id) => shortName(NAMES.get(id))).join(", ")}.`);
+  };
   return <section className="case-briefing boss-preview" aria-labelledby="boss-preview-title">
     <span className="case-stamp" aria-hidden="true">PREVIEW</span>
     <span className="eyebrow">Boss Blitz · Boss rules preview</span>
@@ -43,7 +49,8 @@ export default function BossPreviewPanel() {
     <ol className="boss-preview-lineup">
       {profiles.map((id, index) => <li key={`${index}:${id}`}><small>{STAGES[index]}</small><b>{shortName(NAMES.get(id))}</b><span>{rosterSummaryV3(id)}</span></li>)}
     </ol>
-    <button type="button" className="button ghost boss-preview-redraw" onClick={() => setSeed(newSeed())}>Draw another ladder</button>
+    <button type="button" className="button ghost boss-preview-redraw" onClick={redraw}>Draw another ladder</button>
+    <p className="sr-only" role="status" aria-live="polite">{drawn}</p>
     <fieldset className="case-team"><legend>Your team</legend>{team.map((id, index) => <label key={index}><span>Fighter {index + 1}</span><select value={id} onChange={(event) => setTeam(team.map((entry, at) => at === index ? event.target.value : entry))}>{FIGHTERS.map((fighter) => <option key={fighter.catalogId} value={fighter.catalogId} disabled={team.includes(fighter.catalogId) && fighter.catalogId !== id}>{fighter.name}</option>)}</select></label>)}</fieldset>
     <button type="button" className="bout-fight pf-pinned-cta" onClick={() => launchPreview(seed, tier, team)}>Try the new Bosses (preview) <span aria-hidden="true">→</span></button>
   </section>;

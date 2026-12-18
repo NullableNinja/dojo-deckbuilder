@@ -13,7 +13,7 @@ import { newSeed } from "../mat/engine-session.ts";
 import { openActivityBout } from "../today/event-handoff.ts";
 import { PageTabs, type PageTab } from "../ui/page-tabs";
 import { BossRunBrief } from "./boss-run-brief";
-import { caseBossRules, caseLineup } from "./boss-rules";
+import { caseBossRule, caseBossRules, caseLineup } from "./boss-rules";
 import "./cases.css";
 import { useMediaQuery } from "../ui/use-media-query";
 import { careerStore } from "../career/career";
@@ -62,7 +62,7 @@ function BossLineup({ file, compact }: { file: CaseFile; compact: boolean }) {
   if (!compact) return <ol className="case-ladder">{bosses.map((boss, index) => <li key={lineup[index]}><img src={artFor(boss)} alt="" /><small>{STAGES[index]}</small><b>{shortName(boss?.name)}</b></li>)}</ol>;
 
   const boss = bosses[stage];
-  const rule = boss?.rulesText?.replace(/^Stage Fit: [^.]+\.\s*/i, "");
+  const rule = caseBossRule(file.id, lineup[stage], boss?.rulesText);
   const art = artFor(boss);
   const scene = CASE_ART[file.id];
   return <section className="case-preview" aria-label="Boss lineup">

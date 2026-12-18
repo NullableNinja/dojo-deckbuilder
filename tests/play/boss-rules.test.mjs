@@ -5,11 +5,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { caseBossRules, caseLineup, ladderBossRules, previewBossRules, V3_LIVE } from "../../app/play/boss-rules.ts";
+import { caseBossRule, caseBossRules, caseLineup, ladderBossRules, previewBossRules, redrawPreviewSeed, V3_LIVE } from "../../app/play/boss-rules.ts";
 import { matSetup } from "../../app/mat/mat-session.ts";
 import { EngineSession } from "../../app/mat/engine-session.ts";
 import { clashData } from "../../app/mat/clash-engine.ts";
-import { caseEncountersV3 } from "../../engine/bosses/v3/content.mjs";
+import { caseEncountersV3, rosterSummaryV3 } from "../../engine/bosses/v3/content.mjs";
 
 EngineSession.cardPoolSource = () => null;
 EngineSession.careerSource = () => false;
@@ -60,4 +60,24 @@ test("a Case's briefing shows the Bosses it will deal", () => {
   const file = { id: "the-cabinet", bosses: ["old-1", "old-2", "old-3"] };
   assert.deepEqual(caseLineup(file), file.bosses, "off: the original lineup");
   assert.deepEqual(caseLineup(file, true), caseEncountersV3("the-cabinet").map((encounter) => encounter.profile));
+});
+
+test("a Case's briefing describes each Boss by the rules it will deal (lead review of #224)", () => {
+  const printed = "Stage Fit: Rival. Once per round, its printed trick.";
+  assert.equal(caseBossRule("the-cabinet", "DDB-BPR-CORE-009", printed), "Once per round, its printed trick.", "off: the printed rule, without its Stage Fit");
+  for (const profile of caseLineup({ id: "the-cabinet", bosses: [] }, true)) {
+    const summary = rosterSummaryV3(profile);
+    assert.ok(summary, `${profile} has a V3 summary`);
+    assert.equal(caseBossRule("the-cabinet", profile, printed, true), summary, "on: the revision 3 summary, as the Preview shows it");
+  }
+});
+
+test("Draw another ladder never deals the same three Bosses again (lead review of #224)", () => {
+  const ladder = (seed) => previewBossRules(seed).bossEncounters.map((encounter) => encounter.id).join("|");
+  const same = Array.from({ length: 200 }, (_, index) => index + 2).find((seed) => ladder(seed) === ladder(1));
+  assert.ok(same, "two seeds that deal the same ladder exist");
+  const offered = [same, same, 999, 1000];
+  const next = redrawPreviewSeed(1, () => offered.shift());
+  assert.notEqual(ladder(next), ladder(1));
+  assert.equal(next, 999, "the first seed with a different ladder");
 });

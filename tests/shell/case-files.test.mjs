@@ -79,6 +79,11 @@ test("#boss-blitz, #bosses and #boss-rush quietly land on Boss Blitz", async () 
   try {
     assert.deepEqual(readRoute(), blitz);
     assert.deepEqual(calls, ["#play/boss-blitz"], "the address bar is rewritten in place");
+    // A query after the name is no address this router reads: it is left alone, never rewritten to Home.
+    calls.length = 0;
+    location.hash = "#bosses?x=1";
+    readRoute();
+    assert.deepEqual(calls, []);
   } finally { delete globalThis.window; }
 });
 
