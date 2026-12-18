@@ -315,6 +315,7 @@
           "additionalProperties": false,
           "properties": {
             "summary": { "type": "string" },
+            "roomsSummary": { "type": "string", "description": "Why each source's daily room is the size it is (owner, Dec 17)." },
             "dailyMerit": { "type": "integer", "minimum": 0 },
             "carryDays": { "type": "integer", "minimum": 0 },
             "sources": {
@@ -325,7 +326,10 @@
                 "additionalProperties": false,
                 "properties": {
                   "label": { "type": "string", "minLength": 1 },
-                  "dayShare": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
+                  "dayShare": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+                  "dayMerit": { "type": "integer", "minimum": 0, "description": "The most this source (with its room) may charge in a day; give this or dayShare." },
+                  "room": { "type": "string", "pattern": "^[a-z][a-z-]*$", "description": "Sources naming the same room share one daily cap." },
+                  "free": { "type": "boolean", "description": "Never charged: named only for its Clearance weight (a Ladder reel the player watched)." }
                 }
               }
             },
@@ -373,6 +377,7 @@
           "additionalProperties": false,
           "properties": {
             "summary": { "type": "string" },
+            "feeFollowsAuto": { "type": "boolean", "description": "True: the fee is a line of the bout's own pay, cut by its Auto share and counted by its Clearance weights. False: paid and counted in full." },
             "fees": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": false, "properties": { "merit": { "type": "integer", "minimum": 0 }, "booster-ticket": { "type": "integer", "minimum": 0 }, "ticket-stub": { "type": "integer", "minimum": 0 } } } },
             "punchCard": { "type": "object", "additionalProperties": false, "properties": { "label": { "type": "string" }, "merit": { "type": "integer", "minimum": 0 }, "booster-ticket": { "type": "integer", "minimum": 0 }, "ticket-stub": { "type": "integer", "minimum": 0 } } }
           }
@@ -423,6 +428,7 @@
                   "afterFullPayShare": { "type": "number", "minimum": 0, "maximum": 1 },
                   "unitsPerDay": { "type": "integer", "minimum": 0 },
                   "freeClaimsPerDay": { "type": "integer", "minimum": 0 },
+                  "byHandOnly": { "type": "boolean" },
                   "stakeMultiplier": { "type": "number", "minimum": 1 },
                   "stakeCapMerit": { "type": "integer", "minimum": 0 }
                 }
@@ -447,7 +453,8 @@
             "required": ["id", "rewards"],
             "additionalProperties": false,
             "properties": {
-              "id": { "enum": ["vs-bots", "online-lockstep", "local-hot-seat", "auto-battle", "open-dojo"] },
+              "id": { "enum": ["vs-bots", "online-lockstep", "local-hot-seat", "auto-battle", "sparring", "open-dojo"] },
+              "summary": { "type": "string" },
               "rewards": { "enum": ["none", "merit-only", "full"] },
               "meritShare": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "The share of a match's Merit this table pays (auto-battled bouts pay part of it). Default 1." },
               "bonuses": { "type": "boolean", "description": "False: this table pays only the match result: no effort bonus, no extra-opponent Merit, no bonuses, and its wins do not count toward the win streak. Default true." },

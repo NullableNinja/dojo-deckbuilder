@@ -157,7 +157,7 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
     setMode(id as GameModeId);
     if ((id === "tag-team" || id === "boss-blitz") && !tagMode) setTeam((current) => current.length ? current : [selectedId]);
   };
-  const phone = useMediaQuery("(max-width: 760px), (max-height: 520px) and (pointer: coarse)");
+  const phone = useMediaQuery("(max-width: 760px), (max-height: 520px) and (pointer: coarse), (max-width: 1100px) and (orientation: portrait) and (pointer: coarse)");
   const isPicked = (id: string) => tagMode ? team.includes(id) : selectedId === id;
   const selectedMode = CANONICAL_GAME_MODES.find((entry) => entry.id === mode) ?? CANONICAL_GAME_MODES[0];
   const [step, setStep] = useState<1 | 2 | 3>(() => bossMode && bossTab !== "ladder" ? 2 : 1);

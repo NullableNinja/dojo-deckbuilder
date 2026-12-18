@@ -439,10 +439,8 @@
 /* ---------- On the site (app/story/story-home.tsx): between the site header and the phone's thumb bar ---------- */
 .saga-page { --saga-chrome-top: var(--pf-mobile-header-space, 0px); --saga-chrome-bottom: var(--pf-thumb-bar-space, 0px); }
 .saga-page .saga-arcs { min-height: 0; padding-top: 14px; padding-bottom: calc(var(--saga-chrome-bottom) + 96px); }
-.saga-page .saga-sheet-actions.is-docked { bottom: var(--saga-chrome-bottom); }
-/* The bar's PLAY tab rises 12px (app/shell/shell.css .shell-tab--play) into the dock: the dock's bottom padding takes
-   the rise, so its orange button never touches the orange tab (W1-14, W1-07). From 1100px the dock is in the page. */
-@media (max-width: 1099px) { .saga-page .saga-sheet-actions.is-docked { padding-bottom: calc(var(--saga-dock-pad, 10px) + 12px); } }
+/* The dock stands clear of the raised PLAY tab too (W1-07): the bar's height plus PLAY's rise. */
+.saga-page .saga-sheet-actions.is-docked { bottom: calc(var(--saga-chrome-bottom) + var(--pf-fab-rise, 0px)); }
 .saga-page.is-board .saga-screen { height: calc(100dvh - var(--saga-chrome-top) - var(--saga-chrome-bottom)); padding-top: 0; }
 /* The receipt ends with room for the site's Top button, so it never sits over the last button when scrolled down. */
 .saga-page.is-board .saga-screen.is-receipt { height: auto; min-height: calc(100dvh - var(--saga-chrome-top) - var(--saga-chrome-bottom)); padding-bottom: calc(env(safe-area-inset-bottom) + 72px); }
@@ -687,7 +685,7 @@
 
 /* Phone landscape: the docked "Play chapter" bar stays in reach but slim (mobile audit story-5). */
 @media (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
-  .saga-sheet-actions.is-docked { padding-block: 6px calc(6px + env(safe-area-inset-bottom)); border-top-width: 2px; --saga-dock-pad: 6px; }
+  .saga-sheet-actions.is-docked { padding-block: 6px calc(6px + env(safe-area-inset-bottom)); border-top-width: 2px; }
   .saga-sheet-actions.is-docked .saga-primary { min-height: 44px; }
   .saga-sheet-actions.is-docked:has(.saga-return) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .saga-sheet-actions.is-docked:has(.saga-return) > p { grid-column: 1 / -1; }

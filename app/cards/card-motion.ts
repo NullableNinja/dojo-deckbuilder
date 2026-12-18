@@ -40,6 +40,19 @@ export function motionFor(from: CardZone | null, to: CardZone | null): CardMotio
 }
 
 /**
+ * Whether two snapshots hold the same cards in the same order in every zone. When they do, nothing moved and no card sits
+ * anywhere new, so the motion hook can skip both the diff and its layout read (app/cards/use-card-motion.ts).
+ */
+export function sameZones(previous: ZoneSnapshot, next: ZoneSnapshot): boolean {
+  const zones = new Set([...Object.keys(previous), ...Object.keys(next)]) as Set<keyof ZoneSnapshot>;
+  for (const zone of zones) {
+    const before = previous[zone] ?? [], after = next[zone] ?? [];
+    if (before.length !== after.length || before.some((id, index) => id !== after[index])) return false;
+  }
+  return true;
+}
+
+/**
  * Compare two snapshots and list every card copy whose zone changed.
  * Copies keep their zone when possible, so a hand of [A, A] that discards one A reports a
  * single crumple, not two moves. Zones not present in a snapshot are treated as empty.

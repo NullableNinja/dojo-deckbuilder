@@ -21,7 +21,7 @@ const { settleContract } = await import("../../app/today/job-settle.ts");
 const { BOARD, boardFor, contractById, isEpilogue, shiftDay, TIERS } = await import("../../app/today/job-board.ts");
 const { postings } = await import("../../app/today/job-support.ts");
 const { bonusClauseOf } = await import("../../app/today/job-bout.ts");
-const { BONUS_CLAUSE_PAY, BONUS_CLAUSE_RULE } = await import("../../app/today/job-pay.ts");
+const { BONUS_CLAUSE_BY_HAND_ONLY, BONUS_CLAUSE_PAY, BONUS_CLAUSE_RULE } = await import("../../app/today/job-pay.ts");
 const { completeContract, emptyJobProgress } = await import("../../app/today/job-progress.ts");
 
 const read = (path) => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), "utf8"));
@@ -70,7 +70,7 @@ test("the bonus clause pays through the earn-rules reader, never Merit, once per
   assert.equal(packs.earnRules.jobBoard.bonusClause, undefined, "no second constants key");
 });
 
-test("a won bout that meets its clause pays the bonus with the fee; a rematch, Auto or a miss pays none", () => {
+test("a won bout that meets its clause pays the bonus with the fee, by hand or on Auto; a rematch or a miss pays none", () => {
   careerStore.get();
   assert.equal(careerStore.get().status, "career");
   const day = "2026-12-14";
@@ -93,8 +93,10 @@ test("a won bout that meets its clause pays the bonus with the fee; a rematch, A
 
   const other = BOARD.contracts.find((entry) => entry.tier === "standard" && entry.id !== contract.id && entry.bonus === undefined);
   const byAuto = settleContract(day, other, ["DDB-CHR-CORE-020"], { record: met, byHand: false });
-  assert.ok(byAuto.payroll?.eligible, "Auto's win still earns the fee at its share");
-  assert.equal(byAuto.bonus.pay, null, "but never the bonus");
+  assert.ok(byAuto.payroll?.eligible, "Auto's win earns the fee");
+  // Owner, Dec 17 ("STOP PENALIZING AUTO"): the rule's byHandOnly is off, so a clause Auto meets pays too.
+  assert.equal(BONUS_CLAUSE_BY_HAND_ONLY, false);
+  assert.ok(byAuto.bonus.pay?.eligible, "and the bonus, once, with the fee");
 
   const third = BOARD.contracts.find((entry) => entry.tier === "standard" && ![contract.id, other.id].includes(entry.id) && entry.bonus === undefined);
   const missed = settleContract(day, third, ["DDB-CHR-CORE-020"], { record: boutWhere(clause, false), byHand: true });
@@ -135,4 +137,14 @@ test("phone length: separate Job views keep today's list short and expanding ear
   assert.match(page, /setFocusId\(showAll \? "jobs-fold-filings" : titleIdOf\(earlier\)\);/, "unfolding moves focus to the first row it shows");
   assert.match(css, /\.jobs-fold \{[^}]*min-height: 44px;/, "a 44px touch target");
   assert.doesNotMatch(css, /green|#[0-9a-f]{3,6}\b/i, "tokens only, no green");
+});
+
+test("the clause's byHandOnly switch: on, only a bout fought by hand pays it; off, Auto's does too; never without the fee", async () => {
+  const { clausePays } = await import("../../app/today/job-settle.ts");
+  const base = { met: true, feePaid: true };
+  assert.equal(clausePays({ ...base, byHand: false, byHandOnly: true }), false, "byHandOnly: Auto's met clause pays nothing");
+  assert.equal(clausePays({ ...base, byHand: true, byHandOnly: true }), true);
+  assert.equal(clausePays({ ...base, byHand: false, byHandOnly: false }), true, "the shipped rule");
+  assert.equal(clausePays({ met: true, feePaid: false, byHand: true, byHandOnly: false }), false, "a rematch without the fee");
+  assert.equal(clausePays({ met: false, feePaid: true, byHand: true, byHandOnly: false }), false);
 });

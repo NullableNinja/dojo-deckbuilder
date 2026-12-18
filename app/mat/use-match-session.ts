@@ -33,33 +33,34 @@ function readSaved(raw: string | null): SavedSession | null {
 
 /** `retired`: the match asked for is a retired First Printing match (app/play/retired-match.ts), so the mat shows the one
  * message instead of a table; `kept` when it is the mat's own save, which the message's Remove clears. */
-export type Opening = { session: EngineSession | null; finishedAway: boolean; returned?: ReleaseMode; arrivedFinished?: boolean; retired?: { kept: boolean } };
+export type Opening = { session: EngineSession | null; returned?: ReleaseMode; arrivedFinished?: boolean; retired?: { kept: boolean } };
 
 /**
  * The session a mat opens with: a launch's new match, a finished save to show its result ("See the result" on the
  * card), or the saved duel. A bout handed back from the pop-up is the very session it was playing (no replay,
- * docs/auto-battle-reel-plan.md §3.1). A save left to Auto (unattended) is not resumed: the table plays it to its end at
- * once and opens on the "Your fighter finished the bout" card (docs/auto-battle-plan.md §3.7). It only reads, so it may
- * run twice; the mat lets go of the pop-up's session once it is mounted.
+ * docs/auto-battle-reel-plan.md §3.1). A save left to Auto (unattended: a reload or a closed app mid-bout) resumes where
+ * it was, with Auto on (owner, Dec 17). It only reads, so it may run twice; the mat lets go of the pop-up's session once
+ * it is mounted.
  */
 export function openingSession(start: QuickDuelStart, options: SessionOptions, rawSave = readDuelSave()): Opening {
   if (start !== "resume") {
-    if (start.restore && isRetiredSave(start.restore)) return { session: null, finishedAway: false, retired: { kept: false } };
-    if (start.resultOnly && !start.restore) return { session: null, finishedAway: false };
+    if (start.restore && isRetiredSave(start.restore)) return { session: null, retired: { kept: false } };
+    if (start.resultOnly && !start.restore) return { session: null };
     const session = start.restore ? EngineSession.restore(start.restore) : newMatSession(start, { ...options, player: careerStore.get().state?.profileId ?? "" });
-    if (start.resultOnly && !session?.over) return { session: null, finishedAway: false };
+    if (start.resultOnly && !session?.over) return { session: null };
     // A finished save opened by "See the result" (the Auto pop-up's card): the player saw the ending already.
-    return { session, finishedAway: false, arrivedFinished: Boolean(start.restore && session?.over) };
+    return { session, arrivedFinished: Boolean(start.restore && session?.over) };
   }
   const raw = readSaved(rawSave);
-  if (!raw?.setup) return { session: null, finishedAway: false };
+  if (!raw?.setup) return { session: null };
   const saved = restoreCampaignReelRevision(raw, options.rulesVersion);
-  if (saved.setup.rulesVersion !== options.rulesVersion) return { session: null, finishedAway: false };
-  if (isRetiredSave(saved)) return { session: null, finishedAway: false, retired: { kept: true } };
+  if (saved.setup.rulesVersion !== options.rulesVersion) return { session: null };
+  if (isRetiredSave(saved)) return { session: null, retired: { kept: true } };
   const released = liveBout().peekReleased(saved);
-  if (released) return { session: released.session, finishedAway: false, returned: released.mode };
-  const session = EngineSession.restore(saved);
-  return { session, finishedAway: Boolean(saved.unattended && session?.allOnAuto()) };
+  if (released) return { session: released.session, returned: released.mode };
+  // A save left to Auto (a reload, the app closed mid-bout) resumes where it was, Auto still on (owner, Dec 17): nothing
+  // was played while the page was gone, so no turn was skipped unwatched. The next save drops its `unattended` mark.
+  return { session: EngineSession.restore(saved) };
 }
 
 /** Where "Hand it to Auto and go" takes the player: the mode's home when it has one (Story Mode, the Ladder), else Home. */

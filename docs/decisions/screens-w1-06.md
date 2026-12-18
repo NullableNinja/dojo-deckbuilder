@@ -1,0 +1,10 @@
+# Decisions: screens/w1-06-first-step (design study W1-06)
+
+Folded into docs/owner-decisions.md by the lead at the end of the Dec 17 push.
+
+| ID | Decision | Why |
+| --- | --- | --- |
+| SN-40 | One question, `needsOrientation()` = Orientation never completed or skipped AND the career has never filed a match or pay (`careerHasFiled`, moved to app/learn/orientation-launch.ts), decides every Orientation invitation: Home, the Desk's "Start here" strip, Learn's next lesson, Quick Start's hero and the first-match tour offer. A restored career with Merit is therefore never invited; nothing is written on load. | A Level 30 player saw "First day at the Department?" on four screens. Reading the career instead of writing a flag on load keeps restore free of side effects. |
+| SN-41 | On a phone the invitation is Home's lead card: "Orientation Day · One guided fight with the Crash Test Dummy · 2 min", ember "Fight the Dummy" in the thumb slot and a ghost "I know the drill" (the same skip with its Undo toast). The separate `.orientation-band` is drawn only on wider screens. The Ladder moves to "More ways to play" for that player. The card shows Home's own fighter and venue art (the Orientation Dummy has no fighter art, and loading the tour data would cost Shell first paint). | A new player's first screen had three orange buttons, with the art pointing at the 7-floor Ladder. |
+| SN-42 | Quick Start's hero offers "Play Orientation Day" as its primary only while it is needed; afterwards it reads "Replay Orientation Day" as a ghost and "Try your first turn" is the primary. | No "first" fight for a veteran. |
+| SN-43 | The veteran test save (scripts/probes/perf-veteran-save.mjs) now carries an Orientation record (completed, won) and five consecutive past Daily Bout results with today left open; every probe that uses it (shots, a11y-axe, a11y-manual, route-smoke, perf-audit) writes all its records through `saveEntries()`. | The study's housekeeping item: "veteran" shots were really first-visit screens. |

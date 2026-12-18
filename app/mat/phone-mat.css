@@ -591,6 +591,9 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .pm-stat-glossary__paper dd small { display: block; font-size: 12px; }
 .pm-stat-glossary__paper ul { display: grid; gap: 4px; padding-inline-start: 0; margin: 4px 0 0; list-style: none; }
 .pm-stat-glossary[data-fallback] { display: block; }
+/* W1-02: while a strike is incoming it owns the rail; the Scene chip steps aside so the two never stack over the card's
+   name (it read "ody Kick"). The Scene is back the moment the strike resolves, and its rule is in the log meanwhile. */
+.phone-mat .pm-arena-rail:has(.pm-incoming) .pm-location { display: none; }
 
 /* W1-01: the strip's one row. The name gives way first (ellipsis, full name in its title and the strip's label); the first
    effect stays whole up to 45% of the line; Focus is a pip beside the bar; Momentum is a 4px track that says COMBO READY. */
@@ -624,3 +627,6 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .pm-stat-glossary__effects { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 0; padding: 0; list-style: none; }
 .pm-stat-glossary__effects li { padding: 2px 8px; color: var(--pf-ink); background: var(--pf-brass-soft); border-radius: 999px; font-size: 12px; font-weight: 800; }
 .pm-stat-glossary__combos { min-height: 44px; margin: 0 12px calc(12px + env(safe-area-inset-bottom)); }
+/* Sideways the dock is a ~390px column: two answers (Guard / Take the hit) share it equally, so the one with a cost line
+   reads in two or three lines instead of being squeezed to ~84px and cut (W1-02, 844×390). */
+@media (orientation: landscape) and (max-height: 520px) { .phone-mat .pm-dock-buttons > :is(.pm-dock-primary, .pm-dock-secondary) { flex: 1 1 0; } }
