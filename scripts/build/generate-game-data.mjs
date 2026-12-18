@@ -3,6 +3,7 @@ import { expectedCardEffectAggregate } from "../lib/card-effect-registry.mjs";
 import { catalogWithFighters } from "../../engine/content/fighter-import.mjs";
 import { fighterDrops } from "../drop-ins/fighter-drops.mjs";
 import { importFighters } from "./import-fighters.mjs";
+import { expectedShellSlices } from "../lib/shell-slices.mjs";
 
 const root = new URL("../../", import.meta.url);
 const readText = (path) => readFile(new URL(path, root), "utf8");
@@ -38,6 +39,8 @@ await Promise.all([
   writeJson("app/data/cards.json", cards),
   writeJson("app/data/card-effects.json", cardEffects),
 ]);
+const slices = await expectedShellSlices(readJson);
+await Promise.all(slices.map(({ path, value }) => writeJson(path, value)));
 
 const imported = importFighters(drops.fighters);
 if (imported.length) console.log(`Imported ${imported.length} dropped-in fighter${imported.length === 1 ? "" : "s"} into app/data/living-dojo: ${imported.join(", ")}.`);
@@ -46,4 +49,5 @@ console.log(`Validated content/effects.json (${Object.keys(effects.effects ?? {}
 console.log(`Generated app/data/game-definition.json from content/dojo-game.json (${source.rulesRevision}).`);
 console.log("Generated app/data/rules.json from content/rules.json.");
 console.log(`Generated app/data/cards.json from content/cards.json (${cards.total} cards).`);
+console.log(`Generated the shell slices: ${slices.map(({ path }) => path).join(", ")}.`);
 console.log(`Generated app/data/card-effects.json from the unified registry (${Object.keys(cardEffects.cards ?? {}).length} migrated cards).`);
