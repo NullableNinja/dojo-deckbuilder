@@ -37,3 +37,21 @@ test("the friend tabs keep labels short enough for one row and size columns to t
   assert.ok(labels.every((label) => label.length <= 11), "each tab label fits a third of a 320px phone");
   assert.match(read("app/play/friends.css"), /\.friend-ways \{ display: grid; grid-template-columns: repeat\(3, auto\);/);
 });
+
+test("Search's filter chips have one owner: no other stylesheet sets their flex or turns them into a scroller", () => {
+  const owner = read("app/shell/search-page.css");
+  assert.match(owner, /\.search-page \.search-dashboard-filters \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+  assert.match(owner, /\.search-page \.search-dashboard-filters > button:last-child:nth-child\(odd\) \{ grid-column: 1 \/ -1; \}/);
+  for (const path of ["app/ui/globals.css", "app/shell/mobile-pages.css"]) {
+    assert.doesNotMatch(read(path), /search-dashboard-filters > button \{[^}]*flex:/, `${path} must not size the chips`);
+    assert.doesNotMatch(read(path), /search-dashboard-filters \{[^}]*overflow-x: auto/, `${path} must not make the chips a scroller`);
+  }
+});
+
+test("every Search group type has a chip colour, and the Places disc stays visible at night", async () => {
+  const { SEARCH_GROUP_ORDER } = await import("../../app/shell/search-text.ts");
+  const css = read("app/ui/globals.css");
+  for (const type of SEARCH_GROUP_ORDER) assert.match(css, new RegExp(`\\.search-page \\.${type} \\{ --chip: var\\(--search-`), `${type} has a chip colour`);
+  assert.doesNotMatch(css, /\.search-page \.(glossary|ruling|house-rule) \{/, "no selectors for retired group types");
+  assert.match(css, /:root\[data-theme="dark"\] \.search-page \{ --search-place: color-mix\(in srgb, var\(--pf-blue\) 68%, var\(--pf-canvas\)\); \}/);
+});

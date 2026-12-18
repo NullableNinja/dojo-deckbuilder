@@ -39,5 +39,6 @@ Light mode and dark mode are co-equal deliverables. Every route, component, toke
 ## Verification
 
 - Run `npm run build` and `npm test` after presentation changes.
+- `npm run verify` is what CI runs. It includes `npm run health`, the code-health ratchet: numbers may fall, never rise. Don't run `npm run health -- --update` to get a pass.
 - Check light and dark modes separately, plus desktop and mobile widths.
 - Before handoff, check for accidental green styling, theme drift, dead selectors, overlapping cascade layers, and regressions in search, navigation, modals, toasts, and the live field test.
