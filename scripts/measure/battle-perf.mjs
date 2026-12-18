@@ -6,6 +6,7 @@
 //   node scripts/measure/battle-perf.mjs                         both profiles, one bout each, 10-match memory run on desktop
 //   node scripts/measure/battle-perf.mjs --profile phone --memory 0
 //   node scripts/measure/battle-perf.mjs --seed 7 --out reports/battle-perf.json
+//   node scripts/measure/battle-perf.mjs --think 10000          wait 10 s on Play's setup screen before tapping Start
 //
 // What it measures, per profile:
 //   - load: first contentful paint, "ready" and time to interactive (ready, pushed past every long task until the main
@@ -36,6 +37,8 @@ const OPTIONS = {
   seed: Number(flag("--seed", 20261218)),
   memoryMatches: Number(flag("--memory", 10)),
   memoryProfile: flag("--memory-profile", "desktop"),
+  /** Ms spent on the setup screen before tapping Start (a player choosing a fighter); 0 taps at once, as the baseline did. */
+  thinkMs: Number(flag("--think", 0)),
   dist: flag("--dist", join(ROOT, "dist")),
   base: flag("--base", null),
   out: flag("--out", join(ROOT, "reports/battle-perf.json")),
@@ -163,6 +166,7 @@ async function startMatch(page) {
   // Phones: "Start duel"; the desktop setup: "Open the Quick Duel mat".
   const start = page.getByRole("button", { name: /Start duel|Open the Quick Duel mat/ }).first();
   await start.waitFor({ state: "visible" });
+  if (OPTIONS.thinkMs) await page.waitForTimeout(OPTIONS.thinkMs);
   const tapped = await page.evaluate(() => performance.now());
   await start.click();
   await page.getByRole("button", { name: /Fight!/ }).waitFor({ state: "visible" });

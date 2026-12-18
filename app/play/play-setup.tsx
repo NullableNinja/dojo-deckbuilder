@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
+import { softFailure } from "../platform/soft-failure.ts";
 import { MODE_META, type ModeMeta } from "./mode-card";
 import { ModeBoard, ReadyBar, SetupStep, plainModeName, type FormatCard } from "./play-stepper";
 import { navigate, parseRoute, replaceRoute, subscribeToRoute, type SiteRoute } from "../shell/routing";
@@ -7,12 +8,29 @@ import { saveStorage } from "../platform/save-store.ts";
 const QuickDuelMat = lazyWithRetry(() => import("../mat/match-table.tsx"));
 const FriendMat = lazyWithRetry(() => import("./friend-table.tsx"));
 const KataMat = lazyWithRetry(() => import("../learn/kata-mat.tsx"));
+// The one-bout-at-a-time gate only opens with a mat. It reads the live bout, which carries the rules runtime, so it loads
+// with the mat instead of with the setup screen (docs/perf/battle-baseline-2026-12.md, route bytes).
+const OneBoutGate = lazyWithRetry(() => import("../mat/live-bout-gate").then((module) => ({ default: module.OneBoutGate })));
+
+/**
+ * Play is where a match starts, so once its setup screen is idle the mat's code is fetched: Start stays as quick as it
+ * was while the mat rode in this page's first download, and the setup screen no longer waits for it. Offline and Data
+ * Saver skip it; unlike the shell's prefetches it does run on 3G, where the mat is the slowest thing to wait for.
+ */
+function warmTheMat() {
+  if (typeof window === "undefined") return;
+  const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+  if (!navigator.onLine || connection?.saveData) return;
+  const fetchMat = () => Promise.all([import("../mat/match-table.tsx"), import("../mat/live-bout-gate")]).catch((error) => softFailure("mat-warm-up", error));
+  if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(fetchMat, { timeout: 3000 });
+  else window.setTimeout(fetchMat, 1500);
+}
+warmTheMat();
 import cardsJson from "../data/cards.json";
 import gameDefinitionJson from "../data/game-definition.json";
 import { clearLaunch, LAUNCH_EVENT, peekLaunch, takeLaunch } from "./launch-queue";
 import { storedDuelToResume } from "../mat/saved-match";
 import { confirmSavedMatchReplacement } from "../today/event-handoff";
-import { OneBoutGate } from "../mat/live-bout-gate";
 import { LIVE_RETURN_EVENT } from "../mat/auto-finished";
 import type { QuickDuelStart } from "../mat/match-table";
 import { QUICK_DUEL_HOUSE_RULES, houseRulesForEdition, sanitizeQuickDuelHouseRuleIds } from "./house-rules";
@@ -355,8 +373,8 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
       begin({ mode: start.mode === "dojo-drama" ? "boss-blitz" : start.mode ?? "quick-duel", fighterId: start.fighterId, team: start.team, opponents: start.opponents?.length });
     }
   };
-  if (engineDuel && engineDuel.start !== "resume" && engineDuel.start.event?.kind === "kata" && engineDuel.start.event.id) return <OneBoutGate asks onTakeOver={resumeDuel} onBack={() => setEngineDuel(null)}><Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><KataMat key={engineDuel.key} problemId={engineDuel.start.event.id} from={engineDuel.start.event.from} guided={settings.guided} motion={matMotion} /></Suspense></OneBoutGate>;
-  if (engineDuel && engineDuel.start !== "resume" && engineDuel.start.friends && engineDuel.start.restore) return <OneBoutGate asks onTakeOver={resumeDuel} onBack={() => setEngineDuel(null)}><Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><FriendMat key={engineDuel.key} saved={engineDuel.start.restore} meta={engineDuel.start.friends} viewSeat={engineDuel.start.viewSeat ?? 0} hotseatExpectedId={engineDuel.start.hotseatExpectedId} startKey={engineDuel.key} guided={settings.guided} motion={matMotion} sprites={visualOn(loadExperimentSettings(), "fighter-sprites") ? {} : undefined} /></Suspense></OneBoutGate>;
+  if (engineDuel && engineDuel.start !== "resume" && engineDuel.start.event?.kind === "kata" && engineDuel.start.event.id) return <Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><OneBoutGate asks onTakeOver={resumeDuel} onBack={() => setEngineDuel(null)}><Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><KataMat key={engineDuel.key} problemId={engineDuel.start.event.id} from={engineDuel.start.event.from} guided={settings.guided} motion={matMotion} /></Suspense></OneBoutGate></Suspense>;
+  if (engineDuel && engineDuel.start !== "resume" && engineDuel.start.friends && engineDuel.start.restore) return <Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><OneBoutGate asks onTakeOver={resumeDuel} onBack={() => setEngineDuel(null)}><Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><FriendMat key={engineDuel.key} saved={engineDuel.start.restore} meta={engineDuel.start.friends} viewSeat={engineDuel.start.viewSeat ?? 0} hotseatExpectedId={engineDuel.start.hotseatExpectedId} startKey={engineDuel.key} guided={settings.guided} motion={matMotion} sprites={visualOn(loadExperimentSettings(), "fighter-sprites") ? {} : undefined} /></Suspense></OneBoutGate></Suspense>;
   if (engineDuel) return <Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><QuickDuelMat key={engineDuel.key} start={engineDuel.start} startKey={engineDuel.key} rulesVersion={activeRulesRevision} difficulty={settings.difficulty} table={matTable(engineDuel.start)} agentName={agentName} guided={settings.guided} motion={matMotion} sprites={visualOn(loadExperimentSettings(), "fighter-sprites") ? {} : undefined} onExit={() => setEngineDuel(null)} onRematch={() => rematch(engineDuel.start)} /></Suspense>;
   return <SetupView selectedId={selectedId} setSelectedId={setSelectedId} settings={settings} setSettings={setSettings} begin={begin} mode={mode} setMode={setMode} bossTab={bossTab} setBossTab={setBossTab} goTo={goTo} />;
 }
