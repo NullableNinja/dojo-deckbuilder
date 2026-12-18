@@ -55,18 +55,13 @@
     .section-header { min-height: 0; grid-template-columns: minmax(0, 1fr) 170px; gap: 20px; margin-bottom: 26px; padding: 24px; }
     .section-header-art { width: 100%; height: 57%; inset: auto 0 0; }
   }
-  /* Phones: a compact card with the photo as a small portrait tile; its label, stamp and tape step aside. */
+  /* Phones (W2-02): a compact card. The shell bar titles the page (the h1 is for screen readers, app/ui/globals.css),
+     the intro is one line with "How it works", and the photo steps aside so the page starts on the first screen. */
   @media (max-width: 600px) {
-    .section-header { grid-template-columns: minmax(0, 1fr) clamp(62px, 22vw, 110px); gap: 10px; min-height: 0; margin-bottom: 14px; padding: 14px; border-top-width: 4px; border-radius: var(--pf-radius); box-shadow: 3px 4px 0 var(--pf-stage-edge); }
-    .section-header h1 { font-size: clamp(28px, 8vw, 40px); line-height: .98; overflow-wrap: anywhere; }
-    .card-library-page .section-header h1 { font-size: clamp(30px, 8vw, 38px); }
-    .section-header-copy > p { margin: 8px 0 0; font-size: 13.5px; line-height: 1.45; }
-    .section-header-foot { display: none; }
-    /* min-height 0 and centred: the desktop frame (min-height 210px, stretched) left the picture a strip over blank
-       paper (mobile audit story-9). */
-    .section-header .section-header-art { min-height: 0; align-self: center; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); box-shadow: 2px 3px 0 var(--pf-stage-edge); }
-    .section-header-art img { height: auto; min-height: 0; aspect-ratio: 4 / 5; object-fit: cover; }
-    .section-header-art :is(.section-header-art-label, .section-header-art-stamp), .section-header-art::before, .section-header-art::after { display: none; }
+    .section-header { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; margin-bottom: 14px; padding: 12px 14px 4px; border-top-width: 4px; border-radius: var(--pf-radius); box-shadow: 3px 4px 0 var(--pf-stage-edge); }
+    .section-header-copy > p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.45; }
+    .section-header :is(.section-header-foot, .section-header-art) { display: none; }
+    .section-header .page-hero-more { color: var(--pf-brass-on-ink); }
   }
   /* Phones held sideways: the header is a title strip, not a banner (the screen is ~340px tall). */
   @media (max-height: 500px) and (max-width: 1000px) {

@@ -6,7 +6,7 @@
 import { careerStore, collectionActive, economy, type CareerSnapshot } from "../career/career.ts";
 import { modeAccess, modeById } from "./mode-unlocks.ts";
 import { MATCH_EVENTS } from "../result/match-events.ts";
-import { daySeed } from "../today/daily-bout.ts";
+import { dailyChallenge } from "../today/daily-challenge.ts";
 import { localDayNumber } from "../today/local-day.ts";
 import { reviewFor, weekKey } from "../today/quarterly-review.ts";
 import type { AuditRule } from "../platform/internal-audit.ts";
@@ -30,7 +30,8 @@ const OTHER_KINDS = new Set(["hotseat", "postcard", "forge"]);
 type ClockRefusal = "not-today" | "wrong-seed" | null;
 /** Per clock-keyed paying kind: null when the request names today's match as this build deals it, else why not. */
 const CLOCK_KEYED: Record<string, (launch: Launch) => ClockRefusal> = {
-  daily: ({ seed, event }) => (event.day !== localDayNumber() ? "not-today" : seed === daySeed(event.day) ? null : "wrong-seed"),
+  // The seed the day's challenge deals (app/today/daily-launch.ts launches exactly this), not a bare day seed.
+  daily: ({ seed, event }) => (event.day !== localDayNumber() ? "not-today" : seed === dailyChallenge(event.day).seed ? null : "wrong-seed"),
   weekly: ({ seed, event }) => (event.id !== weekKey() ? "not-today" : seed === reviewFor(event.id).seed ? null : "wrong-seed"),
 };
 
