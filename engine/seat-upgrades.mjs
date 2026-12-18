@@ -1,24 +1,25 @@
 /**
- * Seat upgrades: what Gold Stars buy, delivered to a table as data (docs/card-forge-v5-plan.md part B).
- * The table option `seatUpgrades` lists, per seat, the Field Commendations that seat's fighters carry and the Market
- * cards it refined:
+ * Seat upgrades: what Gold Stars buy, delivered to a table as data (docs/design/gold-stars-fighter-track.md). The table
+ * option `seatUpgrades` lists, per seat, the Personnel Track perks that seat's fighters carry and the Market cards it
+ * refined:
  *
  *   [{ seat: 0,
- *      commendations: [{ character: "<catalog ID>", effect: { kind: "maxHp", amount: 1 } }],
+ *      track: [{ character: "<catalog ID>", effects: [{ kind: "maxHp", amount: 2 }, ...] }],
  *      refinements: [{ catalogId: "<catalog ID>", stat: "Attack Power", amount: 1 }] }]
  *
- * Every effect and refinement is checked against the upgrade rules (content/fighter-upgrades.json, passed in as
- * data.upgrades): an effect that is not one of the file's options, a refinement whose stat or amount no option
- * allows, or more refinements than `cardRefinement.maxPerMatch` are refused, never guessed. Which cards may be refined
- * is checked once the table's cards are known (seatUpgradeCardProblems). A commendation names its fighter by catalog
- * ID as data, exactly as `customCards` names its cards: nothing here knows a card or a fighter by ID or name.
+ * Every perk and refinement is checked against the upgrade rules (content/fighter-upgrades.json, passed in as
+ * data.upgrades): a perk no level of `fighterTrack` prints, a refinement whose stat or amount no option allows, or
+ * more refinements than `cardRefinement.maxPerMatch` are refused, never guessed. Which cards may be refined is checked
+ * once the table's cards are known (seatUpgradeCardProblems). A track names its fighter by catalog ID as data, exactly
+ * as `customCards` names its cards: nothing here knows a card or a fighter by ID or name.
  *
  * A table without the option deals exactly as before, and the option is recorded in the setup with the rest of the
  * table, so saves and replays rebuild the same match.
  */
 
 const MAX_SEATS = 8;
-const MAX_COMMENDATIONS = 64;
+const MAX_FIGHTERS = 64;
+const MAX_TRACK_EFFECTS = 16;
 const CATALOG_ID = /^[A-Za-z0-9:_-]{1,64}$/;
 
 /** A key that is the same for the same plain JSON value, whatever order its fields were written in. */
@@ -28,30 +29,36 @@ function canonical(value) {
   return JSON.stringify(value);
 }
 
-const commendationEffects = (rules) => (rules?.fighterCommendation?.options ?? []).map((option) => option.effect);
+/** Every perk effect a Personnel Track level prints, one level's choices included (cosmetic levels print none). */
+export const trackEffects = (rules) => (rules?.fighterTrack?.levels ?? []).flatMap((level) => [level, ...(level.choices ?? [])]).map((entry) => entry.effect).filter(Boolean);
 const refinementOptions = (rules) => rules?.cardRefinement?.options ?? [];
 const maxRefinements = (rules) => Number(rules?.cardRefinement?.maxPerMatch ?? 0);
 
-/** The effect as the rules file prints it, or null when no option prints it. */
-function knownEffect(rules, effect) {
+/** The effect as one of `effects` prints it, or null when none does. */
+function knownEffect(effects, effect) {
   const key = canonical(effect);
-  const match = commendationEffects(rules).find((candidate) => canonical(candidate) === key);
+  const match = effects.find((candidate) => canonical(candidate) === key);
   return match ? structuredClone(match) : null;
 }
 
-function normaliseCommendations(rules, requested) {
+function normaliseTrack(rules, requested) {
   if (requested === undefined) return [];
-  if (!Array.isArray(requested) || requested.length > MAX_COMMENDATIONS) throw new Error(`Table option seatUpgrades commendations must be an array of up to ${MAX_COMMENDATIONS}`);
+  if (!Array.isArray(requested) || requested.length > MAX_FIGHTERS) throw new Error(`Table option seatUpgrades track must be an array of up to ${MAX_FIGHTERS}`);
   const characters = new Set();
+  const offered = trackEffects(rules);
   return requested.map((entry) => {
     const character = String(entry?.character ?? "");
-    if (!CATALOG_ID.test(character)) throw new Error("Table option seatUpgrades commendation must name its fighter's catalog ID");
-    if (characters.has(character)) throw new Error(`Table option seatUpgrades files two commendations for ${character}`);
+    if (!CATALOG_ID.test(character)) throw new Error("Table option seatUpgrades track must name its fighter's catalog ID");
+    if (characters.has(character)) throw new Error(`Table option seatUpgrades files two tracks for ${character}`);
     characters.add(character);
-    const effect = knownEffect(rules, entry?.effect);
-    if (!effect) throw new Error(`Table option seatUpgrades commendation effect is not one the upgrade rules offer: ${canonical(entry?.effect)}`);
-    return { character, effect };
-  });
+    if (!Array.isArray(entry?.effects) || entry.effects.length > MAX_TRACK_EFFECTS) throw new Error(`Table option seatUpgrades track effects must be an array of up to ${MAX_TRACK_EFFECTS}`);
+    const effects = entry.effects.map((requestedEffect) => {
+      const effect = knownEffect(offered, requestedEffect);
+      if (!effect) throw new Error(`Table option seatUpgrades track effect is not one the upgrade rules offer: ${canonical(requestedEffect)}`);
+      return effect;
+    });
+    return { character, effects };
+  }).filter((entry) => entry.effects.length);
 }
 
 function normaliseRefinements(rules, requested) {
@@ -83,8 +90,8 @@ export function normaliseSeatUpgradesOption(requested, rules) {
     if (!Number.isInteger(seat) || seat < 0 || seat >= MAX_SEATS) throw new Error("Table option seatUpgrades entry must name its seat");
     if (seats.has(seat)) throw new Error(`Table option seatUpgrades lists seat ${seat} twice`);
     seats.add(seat);
-    return { seat, commendations: normaliseCommendations(rules, entry.commendations), refinements: normaliseRefinements(rules, entry.refinements) };
-  }).filter((entry) => entry.commendations.length || entry.refinements.length);
+    return { seat, track: normaliseTrack(rules, entry.track), refinements: normaliseRefinements(rules, entry.refinements) };
+  }).filter((entry) => entry.track.length || entry.refinements.length);
   return entries.length ? entries.sort((left, right) => left.seat - right.seat) : null;
 }
 
@@ -106,12 +113,12 @@ export function seatUpgradeCardProblems(data, upgrades) {
 
 // ---------- At the table ----------
 
-/** What one seat carries: its commendation for the fighter it plays (or null) and its refinements by catalog ID. */
+/** What one seat carries: the Personnel Track perks of the fighter it plays, and its refinements by catalog ID. */
 export function seatUpgradesFor(upgrades, seat, character) {
   const entry = (upgrades ?? []).find((candidate) => candidate.seat === seat);
-  if (!entry) return { commendation: null, refinements: new Map() };
-  const commendation = entry.commendations.find((candidate) => candidate.character === character?.catalogId)?.effect ?? null;
-  return { commendation, refinements: new Map(entry.refinements.map((refinement) => [refinement.catalogId, refinement])) };
+  if (!entry) return { perks: [], refinements: new Map() };
+  const perks = entry.track.find((candidate) => candidate.character === character?.catalogId)?.effects ?? [];
+  return { perks, refinements: new Map(entry.refinements.map((refinement) => [refinement.catalogId, refinement])) };
 }
 
 /** The catalog IDs a seat's refinements place once in the opening Market row (cardRefinement.openingRow). */
@@ -120,41 +127,77 @@ export function refinedOpeningRow(upgrades, rules) {
   return (upgrades ?? []).flatMap((entry) => entry.refinements.map((refinement) => refinement.catalogId));
 }
 
-/** Max HP a commendation adds (a `maxHp` effect), else 0. */
-export const commendationMaxHp = (effect) => (effect?.kind === "maxHp" ? Number(effect.amount) || 0 : 0);
+/** Max HP every perk a fighter carries adds together (its `maxHp` perks). */
+export const perksMaxHp = (perks) => perks.reduce((sum, effect) => sum + (effect?.kind === "maxHp" ? Number(effect.amount) || 0 : 0), 0);
 
-/** Whether a commendation registers the fighter's Belt-gated ability from the first turn. */
-export const commendationOpensBeltAbility = (effect) => effect?.kind === "beltAbilityFromStart";
+/** Speed an `openingSpeed` perk adds in `round` (it lasts its first `rounds` rounds), all perks together. */
+export const perksOpeningSpeed = (perks, round) => perks.reduce((sum, effect) => sum + (effect?.kind === "openingSpeed" && round <= Number(effect.rounds ?? 1) ? Number(effect.amount) || 0 : 0), 0);
 
 /**
- * A commendation ability's vocabulary: the moments it listens to, the conditions it checks and the actions it takes.
- * The rules file names them; an ability that names anything else does nothing rather than guess.
+ * A perk ability's vocabulary: the moments it listens to, the conditions it checks and the actions it takes. The rules
+ * file names them; an ability that names anything else does nothing rather than guess.
  */
+/** The source id a perk's statuses carry, so the conditions below can find them. */
+export const PERK_SOURCE = "perk";
+const waiting = (player, action) => player.statuses.some((status) => status.sourceId === PERK_SOURCE && status.action === action);
+
 const CONDITIONS = {
+  always: () => true,
   hpAtOrBelowHalfMax: (player) => player.hp > 0 && player.hp <= player.maxHp / 2,
+  // No perk bonus still waiting for the next Attack (or Defense), so a second use never stacks onto the first.
+  nextAttackUnboosted: (player) => !waiting(player, "modifyAttackPower"),
+  nextDefenseUnguarded: (player) => !waiting(player, "modifyGuard"),
 };
+/**
+ * The actions an ability may take. `table` is what the game lends them: `boostNextAttack` and `guardNextDefense`
+ * (player, amount), which add the same "next Attack +N" and "next Defense +N Guard" statuses the printed cards use, so
+ * the bonus waits for that Attack or Defense however many turns it takes.
+ */
 const ACTIONS = {
   heal: (player, amount) => {
     const before = player.hp;
     player.hp = Math.min(player.maxHp, player.hp + amount);
     return player.hp - before;
   },
+  // An Attack bonus for this turn only (the engine clears it at Hide): the first Attack played this turn takes it.
+  thisTurnAttackPower: (player, amount) => {
+    player.nextAttackPower += amount;
+    return amount;
+  },
+  nextAttackPower: (player, amount, table) => {
+    table.boostNextAttack(player, amount);
+    return amount;
+  },
+  nextDefenseGuard: (player, amount, table) => {
+    table.guardNextDefense(player, amount);
+    return amount;
+  },
 };
 
+/** What the game lends perk actions: statuses added with the perk's source, through the game's own `addStatus`. */
+export function perkTable(addStatus) {
+  const status = (action, duration) => (target, amount) => addStatus(target, { action, amount, duration, sourceId: PERK_SOURCE });
+  return { boostNextAttack: status("modifyAttackPower", "nextAttack"), guardNextDefense: status("modifyGuard", "nextDefense") };
+}
+
+/** The usage key a perk counts its uses under in the player's per-game record: the perk itself. */
+const usageKey = (effect) => `perk:${canonical(effect)}`;
+
 /**
- * Run a commendation ability at a moment (`startOfTurn`). `usage` is the player's per-game usage record (the same
- * effectUsage.game the printed abilities count in). Returns what happened, for the game's event log, or null.
+ * Run a perk ability at a moment (`startOfTurn`, `startOfAnyTurn`, `promotion`). `usage` is the player's per-game
+ * usage record (the same effectUsage.game the printed abilities count in). Returns what happened, for the game's event
+ * log, or null.
  */
-export function runCommendationAbility(effect, moment, player, usage) {
+export function runPerkAbility(effect, moment, player, usage, table = {}) {
   if (effect?.kind !== "ability" || effect.trigger !== moment) return null;
   const condition = CONDITIONS[effect.condition];
   const action = ACTIONS[effect.action];
   if (!condition || !action) return null;
-  const key = `commendation:${effect.action}`;
+  const key = usageKey(effect);
   const limit = effect.limit?.per === "game" ? Number(effect.limit.count ?? 1) : Infinity;
   if ((usage[key] ?? 0) >= limit || !condition(player)) return null;
   usage[key] = (usage[key] ?? 0) + 1;
-  return { action: effect.action, amount: action(player, Number(effect.amount) || 0) };
+  return { action: effect.action, amount: action(player, Number(effect.amount) || 0, table) };
 }
 
 /** A card bought by a seat that refined it: that copy carries the refinement (its stat raised, and marked). */

@@ -88,7 +88,7 @@ function GoldStarsPanel({ onImprove, onFighter }: Pick<HomeProps, "onImprove" | 
     </div>
     {started && <div className="forge-doors">
       <button type="button" className="forge-door" onClick={onImprove}><b>Improve a card</b><span>1 Gold Star · +1 Attack Power or Guard</span></button>
-      <button type="button" className="forge-door" onClick={onFighter}><b>Upgrade a fighter</b><span>1 Gold Star · One Field Commendation</span></button>
+      <button type="button" className="forge-door" onClick={onFighter}><b>Upgrade a fighter</b><span>Personnel Track · 10 levels per fighter</span></button>
     </div>}
   </section>;
 }

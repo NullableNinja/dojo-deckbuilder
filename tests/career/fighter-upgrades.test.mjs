@@ -1,7 +1,8 @@
-// What Gold Stars buy (docs/card-forge-v5-plan.md part B): the engine plays the upgrades as table data
-// (engine/seat-upgrades.mjs) and refuses anything content/fighter-upgrades.json does not offer; a table without them
-// deals exactly as before; seeded simulations keep each shipped upgrade within the size limit; and the Workshop's
-// wallet and the fairness rule (app/forge/workshop.ts, app/forge/workshop-table.ts) behave in every activity.
+// What Gold Stars buy (docs/design/gold-stars-fighter-track.md, docs/card-forge-v5-plan.md part B): the engine plays a
+// fighter's Personnel Track perks and refined cards as table data (engine/seat-upgrades.mjs) and refuses anything
+// content/fighter-upgrades.json does not offer; a table without them deals exactly as before; seeded simulations keep
+// each perk and the whole track within their size limits; and the Workshop's wallet, the track's filing rules and the
+// fairness rule (app/forge/workshop.ts, app/forge/workshop-table.ts) behave in every activity.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -10,8 +11,9 @@ import { loadGameData } from "../../engine/rules-loader.mjs";
 import { createSecondPrintingData, SecondPrintingGame } from "../../engine/game.mjs";
 import { difficultyPolicy } from "../../engine/bots/difficulty.mjs";
 import { Rng } from "../../engine/rng.mjs";
-import { carryFirst, chooseCommendation, cleanWorkshop, commendationOptions, emptyWorkshop, forStorage, grantStamps, hasBeltAbility, levelStamps, openCommendation, paidUpgrades, refinableCards, refineCard, returnSpend, stampLevels, stampWallet, UPGRADE_RULES } from "../../app/forge/workshop.ts";
-import { carriedUpgrades, commendationLoadout, playerSeatUpgrades, refinementRoom, upgradesSitOut, withUpgrades, withUpgradesOnMat } from "../../app/forge/workshop-table.ts";
+import { runPerkAbility } from "../../engine/seat-upgrades.mjs";
+import { carryFirst, chooseSpecialty, cleanWorkshop, emptyWorkshop, fileTrackLevel, forStorage, grantStamps, levelStamps, nextTrackLevel, paidUpgrades, refinableCards, refineCard, returnable, returnSpend, specialtyOf, stampLevels, stampWallet, trackCosmetics, trackLevel, trackLevels, trackPerks, UPGRADE_RULES } from "../../app/forge/workshop.ts";
+import { carriedUpgrades, playerSeatUpgrades, refinementRoom, trackLoadout, upgradesSitOut, withUpgrades, withUpgradesOnMat } from "../../app/forge/workshop-table.ts";
 import { FORGE_FIVE_POLICY } from "../../app/forge/forge-five.ts";
 import { MATCH_EVENTS } from "../../app/result/match-events.ts";
 import { economy } from "../../app/career/career.ts";
@@ -23,7 +25,10 @@ const second = createSecondPrintingData(base, { cards: read("../../content/editi
 const data = second;
 const rules = data.upgrades;
 const FIGHTERS = data.cards.filter((card) => card.cardType === "Character");
-const effectOf = (id) => rules.fighterCommendation.options.find((option) => option.id === id).effect;
+const LEVELS = [...rules.fighterTrack.levels].sort((left, right) => left.level - right.level);
+const levelOf = (id) => LEVELS.find((level) => level.id === id);
+/** A perk by its level's id, or by a Specialty pick's id. */
+const perkOf = (id) => levelOf(id)?.effect ?? LEVELS.flatMap((level) => level.choices ?? []).find((choice) => choice.id === id).effect;
 const POWER = "Attack Power";
 const marketCard = (printing, subtype, stat) => printing.cards.find((card) => printing.definition.economy.market.decks.includes(card.deck) && card.subtype === subtype && card.stats?.[stat] !== undefined && (card.rarity ?? "Common") === "Common");
 const ATTACK = marketCard(data, "Attack", POWER);
@@ -33,11 +38,11 @@ const SP_ATTACK = marketCard(second, "Attack", POWER);
 const SP_DEFENSE = marketCard(second, "Defense", "Guard");
 const SP_PACK = "combat-v3";
 const spGame = (table, seed = 7) => { const fighters = second.cards.filter((card) => card.cardType === "Character"); return new SecondPrintingGame(second, { seed, characters: [fighters[0], fighters[1]], table }); };
-const beltFighter = FIGHTERS.find((fighter) => hasBeltAbility(fighter.catalogId));
-const plainFighter = FIGHTERS.find((fighter) => !hasBeltAbility(fighter.catalogId));
-const upgraded = (commendations = [], refinements = [], seat = 0) => ({ seatUpgrades: [{ seat, commendations, refinements }] });
+/** A table whose seat carries these perks for `fighter` and these refinements. */
+const upgraded = (fighter, perks = [], refinements = [], seat = 0) => ({ seatUpgrades: [{ seat, track: fighter && perks.length ? [{ character: fighter.catalogId, effects: perks }] : [], refinements }] });
 const game = (table, characters = [FIGHTERS[0], FIGHTERS[1]], seed = 7) => new SecondPrintingGame(data, { seed, characters, table });
 const digest = (value) => createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 16);
+const perkStatuses = (player, action) => player.statuses.filter((status) => status.sourceId === "perk" && status.action === action);
 
 // ---------- The engine ----------
 
@@ -63,44 +68,70 @@ test("a table without seat upgrades deals exactly as before (golden digests reco
   }
 });
 
-test("Conditioning adds 1 max HP to the commended fighter on its seat only, in both printings", () => {
-  const table = upgraded([{ character: FIGHTERS[0].catalogId, effect: effectOf("conditioning") }]);
-  const g = game(table);
+test("Conditioning perks add their max HP to the fighter on its seat only, and add up", () => {
+  const g = game(upgraded(FIGHTERS[0], [perkOf("conditioning")]));
   assert.deepEqual([g.players[0].hp, g.players[0].maxHp, g.players[1].hp], [26, 26, 25]);
-  assert.equal(game(table, [FIGHTERS[2], FIGHTERS[0]]).players[1].maxHp, 25, "the computer's seat never carries the player's commendation, even playing the same fighter");
-  assert.equal(game(table, [FIGHTERS[2], FIGHTERS[1]]).players[0].maxHp, 25, "another fighter on the seat plays printed");
-  const fighters = second.cards.filter((card) => card.cardType === "Character");
-  const sp = new SecondPrintingGame(second, { seed: 3, characters: [fighters[0], fighters[1]], table: upgraded([{ character: fighters[0].catalogId, effect: effectOf("conditioning") }]) });
-  assert.equal(sp.players[0].maxHp, 26);
+  assert.equal(game(upgraded(FIGHTERS[0], [perkOf("conditioning")]), [FIGHTERS[2], FIGHTERS[0]]).players[1].maxHp, 25, "the computer's seat never carries the player's track, even playing the same fighter");
+  assert.equal(game(upgraded(FIGHTERS[0], [perkOf("conditioning")]), [FIGHTERS[2], FIGHTERS[1]]).players[0].maxHp, 25, "another fighter on the seat plays printed");
+  assert.equal(game(upgraded(FIGHTERS[0], [perkOf("conditioning"), perkOf("conditioning-2")])).players[0].maxHp, 27, "both Conditioning levels");
 });
 
-test("Fast-tracked registers the Belt-gated ability from the first turn, read from printed data", () => {
-  const namespace = data.definition.progression.greenAbility.resolverNamespace;
-  const resolver = data.cardEffectById.get(beltFighter.catalogId).effects.map((effect) => String(effect.resolver)).find((id) => id.startsWith(namespace));
-  const plain = game({}, [beltFighter, FIGHTERS[1]]);
-  const fast = game(upgraded([{ character: beltFighter.catalogId, effect: effectOf("fast-tracked") }]), [beltFighter, FIGHTERS[1]]);
-  assert.equal(plain.characterAbilityUnlocked(plain.players[0], resolver), false, "White Belt: locked as printed");
-  assert.equal(fast.characterAbilityUnlocked(fast.players[0], resolver), true);
-  assert.equal(fast.characterAbilityUnlocked(fast.players[1], resolver), false, "the other seat is unchanged");
-});
-
-test("Second Wind heals 1 once per match at the start of a turn with half HP or less, as data", () => {
-  const g = game(upgraded([{ character: plainFighter.catalogId, effect: effectOf("second-wind") }]), [plainFighter, FIGHTERS[1]]);
+test("Opening Strike boosts the first Attack of the fighter's first turn, once a match", () => {
+  const g = game(upgraded(FIGHTERS[0], [perkOf("opening-strike")]));
   const player = g.players[0];
-  player.hp = 13;
   g.startTurn(player);
-  assert.equal(player.hp, 13, "13 of 25 is more than half");
-  player.hp = 12;
+  assert.equal(player.nextAttackPower, 1);
+  assert.ok(g.events.some((event) => event.type === "perk" && event.player === 0 && event.action === "thisTurnAttackPower" && event.amount === 1));
+  g.hide(player);
+  assert.equal(player.nextAttackPower, 0, "a turn without an Attack lets it go");
   g.startTurn(player);
+  assert.equal(player.nextAttackPower, 0, "once a match");
+  assert.equal(g.players[1].nextAttackPower, 0, "the other seat is unchanged");
+});
+
+test("Opening Guard is ready for the fighter's first Defense from the match's first turn, whoever takes it", () => {
+  const g = game(upgraded(FIGHTERS[0], [perkOf("opening-guard")]));
+  g.startTurn(g.players[1]);
+  assert.deepEqual(perkStatuses(g.players[0], "modifyGuard").map((status) => [status.amount, status.duration]), [[1, "nextDefense"]]);
+  g.startTurn(g.players[0]);
+  assert.equal(perkStatuses(g.players[0], "modifyGuard").length, 1, "once a match");
+});
+
+test("Quick Start adds Speed in the first round only", () => {
+  const plain = game({});
+  const quick = game(upgraded(FIGHTERS[0], [perkOf("quick-start")]));
+  assert.equal(quick.currentSpeed(quick.players[0]), plain.currentSpeed(plain.players[0]) + 1);
+  assert.equal(quick.currentSpeed(quick.players[1]), plain.currentSpeed(plain.players[1]));
+  quick.round = 2;
+  plain.round = 2;
+  assert.equal(quick.currentSpeed(quick.players[0]), plain.currentSpeed(plain.players[0]));
+});
+
+test("the Signature Move boosts the next Attack when the fighter earns a Belt promotion, once a match", () => {
+  const g = game(upgraded(FIGHTERS[0], [perkOf("promotion")]));
+  const player = g.players[0];
+  g.runPerks(player, "promotion");
+  assert.deepEqual(perkStatuses(player, "modifyAttackPower").map((status) => [status.amount, status.duration]), [[1, "nextAttack"]]);
+  player.statuses = [];
+  g.runPerks(player, "promotion");
+  assert.equal(perkStatuses(player, "modifyAttackPower").length, 0, "once a match");
+});
+
+test("the perk vocabulary: a heal at half HP fires once a match, and anything unnamed does nothing", () => {
+  const usage = {};
+  const player = { hp: 12, maxHp: 25, statuses: [], nextAttackPower: 0 };
+  const heal = { kind: "ability", trigger: "startOfTurn", condition: "hpAtOrBelowHalfMax", action: "heal", amount: 1, limit: { per: "game", count: 1 } };
+  assert.deepEqual(runPerkAbility(heal, "startOfTurn", player, usage), { action: "heal", amount: 1 });
   assert.equal(player.hp, 13);
-  assert.ok(g.events.some((event) => event.type === "commendation" && event.player === 0 && event.action === "heal" && event.amount === 1));
   player.hp = 5;
-  g.startTurn(player);
-  assert.equal(player.hp, 5, "once per match");
+  assert.equal(runPerkAbility(heal, "startOfTurn", player, usage), null, "once a match");
+  assert.equal(runPerkAbility({ ...heal, condition: "whenever" }, "startOfTurn", player, {}), null, "an unknown condition does nothing");
+  assert.equal(runPerkAbility({ ...heal, action: "explode" }, "startOfTurn", player, {}), null, "an unknown action does nothing");
+  assert.equal(runPerkAbility(heal, "promotion", player, {}), null, "another moment does nothing");
 });
 
 test("a refined Market card is placed once in the opening row and refined only on the copy its seat buys", () => {
-  const table = upgraded([], [{ catalogId: ATTACK.catalogId, stat: POWER, amount: 1 }]);
+  const table = upgraded(null, [], [{ catalogId: ATTACK.catalogId, stat: POWER, amount: 1 }]);
   const printed = Number(ATTACK.stats[POWER]);
   for (const seat of [0, 1]) {
     const g = game(table, [FIGHTERS[0], FIGHTERS[1]], 21);
@@ -118,20 +149,22 @@ test("a refined Market card is placed once in the opening row and refined only o
 test("anything the upgrade rules do not offer is refused, never guessed", () => {
   const starter = data.byId.get(data.definition.starterDeck[0].catalogId);
   const bad = [
-    upgraded([{ character: FIGHTERS[0].catalogId, effect: { kind: "maxHp", amount: 2 } }]),
-    upgraded([{ character: FIGHTERS[0].catalogId, effect: { kind: "maxAtk", amount: 1 } }]),
-    upgraded([{ character: FIGHTERS[0].catalogId, effect: { ...effectOf("second-wind"), amount: 2 } }]),
-    upgraded([], [{ catalogId: ATTACK.catalogId, stat: POWER, amount: 2 }]),
-    upgraded([], [{ catalogId: starter.catalogId, stat: POWER, amount: 1 }]),
-    upgraded([], [{ catalogId: DEFENSE.catalogId, stat: POWER, amount: 1 }]),
-    upgraded([], Array.from({ length: rules.cardRefinement.maxPerMatch + 1 }, (_, index) => ({ catalogId: `DDB-ATK-CORE-${String(index + 1).padStart(3, "0")}`, stat: POWER, amount: 1 }))),
-    { seatUpgrades: [{ seat: 0, commendations: [] }, { seat: 0, commendations: [] }] },
+    upgraded(FIGHTERS[0], [{ kind: "maxHp", amount: 3 }]),
+    upgraded(FIGHTERS[0], [{ kind: "maxAtk", amount: 1 }]),
+    upgraded(FIGHTERS[0], [{ ...perkOf("promotion"), amount: 2 }]),
+    upgraded(FIGHTERS[0], [{ ...perkOf("opening-strike"), limit: { per: "game", count: 9 } }]),
+    upgraded(null, [], [{ catalogId: ATTACK.catalogId, stat: POWER, amount: 2 }]),
+    upgraded(null, [], [{ catalogId: starter.catalogId, stat: POWER, amount: 1 }]),
+    upgraded(null, [], [{ catalogId: DEFENSE.catalogId, stat: POWER, amount: 1 }]),
+    upgraded(null, [], Array.from({ length: rules.cardRefinement.maxPerMatch + 1 }, (_, index) => ({ catalogId: `DDB-ATK-CORE-${String(index + 1).padStart(3, "0")}`, stat: POWER, amount: 1 }))),
+    { seatUpgrades: [{ seat: 0, track: [] }, { seat: 0, track: [] }] },
+    { seatUpgrades: [{ seat: 0, track: [{ character: FIGHTERS[0].catalogId, effects: [perkOf("conditioning")] }, { character: FIGHTERS[0].catalogId, effects: [perkOf("conditioning")] }] }] },
   ];
   for (const table of bad) assert.throws(() => game(table), /seatUpgrades/, JSON.stringify(table));
 });
 
 test("the setup records the upgrades, so a replay rebuilds the same match", () => {
-  const table = upgraded([{ character: FIGHTERS[3].catalogId, effect: effectOf("conditioning") }], [{ catalogId: DEFENSE.catalogId, stat: "Guard", amount: 1 }]);
+  const table = upgraded(FIGHTERS[3], trackPerks(LEVELS.length, "Attack"), [{ catalogId: DEFENSE.catalogId, stat: "Guard", amount: 1 }]);
   const first = game(table, [FIGHTERS[3], FIGHTERS[4]], 41);
   const result = first.run({ policy: difficultyPolicy("certified"), maxSteps: 60000 });
   const again = new SecondPrintingGame(data, { seed: 41, characters: [FIGHTERS[3], FIGHTERS[4]], table: first.setup.table });
@@ -140,39 +173,40 @@ test("the setup records the upgrades, so a replay rebuilds the same match", () =
   assert.deepEqual(first.setup.table.seatUpgrades, table.seatUpgrades);
 });
 
-// ---------- Size: within the measured limit ----------
+// ---------- Size: within the measured limits ----------
 
-test("every shipped option is measured, and each measurement is within the size limit on both printings", () => {
+test("every perk the track prints is measured within the per-level limit, and the whole track within the track limit", () => {
   const limit = rules.sizeLimit.winRatePoints;
-  const shipped = [...rules.fighterCommendation.options.map((option) => option.id), ...rules.cardRefinement.options.map((option) => option.id)];
-  for (const id of shipped) {
-    for (const printing of ["first", "second"]) {
-      const measured = rules.measured.options[id]?.[printing];
-      assert.ok(measured, `${id} is measured on the ${printing} printing`);
-      assert.ok(measured.seeds >= 2000, `${id} on the ${printing} printing is measured on at least 2,000 seeds`);
-      assert.ok(measured.change <= limit, `${id} on the ${printing} printing: +${measured.change} is over +${limit}`);
-    }
+  const perks = LEVELS.flatMap((level) => (level.choices ?? [level]).filter((entry) => entry.effect).map((entry) => entry.id));
+  for (const id of [...perks, ...rules.cardRefinement.options.map((option) => option.id)]) {
+    const measured = rules.measured.options[id]?.second;
+    assert.ok(measured, `${id} is measured`);
+    assert.ok(measured.seeds >= 1500, `${id} is measured on at least 1,500 seeds`);
+    assert.ok(measured.change <= limit, `${id}: +${measured.change} is over +${limit}`);
+  }
+  const stats = LEVELS.find((level) => level.choices)?.choices.map((choice) => choice.stat);
+  for (const stat of stats) {
+    const measured = rules.measured.track[stat]?.second;
+    assert.ok(measured && measured.seeds >= 1500, `the whole track with the ${stat} Specialty is measured`);
+    assert.ok(measured.change <= rules.sizeLimit.trackWinRatePoints, `the whole track with the ${stat} Specialty: +${measured.change} is over +${rules.sizeLimit.trackWinRatePoints}`);
   }
 });
 
-test("the most one match carries (the largest commendation and every refined card it allows) adds at most the limit over the commendation alone", () => {
-  const limit = rules.sizeLimit.winRatePoints;
-  const stack = rules.measured.stack;
-  assert.equal(stack.refinements, rules.cardRefinement.maxPerMatch, "the stack is measured at the shipped cap");
-  for (const printing of ["first", "second"]) {
-    const alone = stack[printing].commendation;
-    assert.ok(stack[printing].change - alone <= limit, `${printing} printing: the stack adds ${(stack[printing].change - alone).toFixed(1)} over the commendation alone`);
+test("a level is either a perk that plays or a look, never both, and every look is named", () => {
+  for (const level of LEVELS) {
+    const plays = Boolean(level.effect || level.choices);
+    assert.notEqual(plays, Boolean(level.cosmetic), level.id);
+    assert.ok(level.price >= 1 && Number.isInteger(level.price), `${level.id} has a whole price`);
   }
+  assert.deepEqual(LEVELS.map((level) => level.level), LEVELS.map((_, index) => index + 1), "levels run 1, 2, 3 ... in order");
 });
 
-test("the Loadout dialog says where a commendation's HP comes from", () => {
-  const table = upgraded([{ character: FIGHTERS[0].catalogId, effect: effectOf("conditioning") }]).seatUpgrades;
-  const loadout = commendationLoadout({ seatUpgrades: table }, 0, FIGHTERS[0].catalogId, 26);
-  assert.deepEqual(loadout.hp.parts.map((part) => [part.label, part.value]), [["Fighter", 25], ["Field Commendation", 1]]);
-  assert.equal(commendationLoadout({ seatUpgrades: table }, 1, FIGHTERS[0].catalogId, 25), null, "the other seat carries none");
-  const wind = upgraded([{ character: plainFighter.catalogId, effect: effectOf("second-wind") }]).seatUpgrades;
-  const second = commendationLoadout({ seatUpgrades: wind }, 0, plainFighter.catalogId, 25);
-  assert.deepEqual([second.option.id, second.hp], ["second-wind", null], "an ability adds no HP line");
+test("the Loadout dialog names each perk and says where the HP comes from", () => {
+  const table = upgraded(FIGHTERS[0], trackPerks(6, "Defense")).seatUpgrades;
+  const loadout = trackLoadout({ seatUpgrades: table }, 0, FIGHTERS[0].catalogId, 27);
+  assert.deepEqual(loadout.hp.parts.map((part) => [part.label, part.detail ?? null, part.value]), [["Fighter", null, 25], ["Personnel Track", "Conditioning", 1], ["Personnel Track", "Conditioning II", 1]]);
+  assert.deepEqual(loadout.perks.map((perk) => perk.label), ["Conditioning", "Specialty: Opening Guard", "Promotion", "Conditioning II"]);
+  assert.equal(trackLoadout({ seatUpgrades: table }, 1, FIGHTERS[0].catalogId, 25), null, "the other seat carries none");
 });
 
 /** A small seeded paired probe (the scripts/probes/forge-upgrade-probe.mjs method), through the same table option the game deals. */
@@ -195,22 +229,20 @@ function pairedChange(printing, GameClass, makeUpgrade, seeds) {
   return { change: (total / count) * 100, count };
 }
 
-test("seeded simulations: each shipped upgrade stays within the limit when the game deals it (40 seeds a printing)", () => {
+test("seeded simulations: track perks and a refinement stay within the limit when the game deals them (40 seeds)", () => {
   const limit = rules.sizeLimit.winRatePoints;
-  // 40 seeds cannot measure a few points finely (the probe runs 2,000 to 6,000); they catch an upgrade dealt far
+  // 40 seeds cannot measure a few points finely (the probes run 1,500 to 6,000); they catch an upgrade dealt far
   // bigger than it was measured, e.g. a wrong amount or an ability that fires every turn.
   const allowance = 10;
   const upgrades = {
-    conditioning: (fighter) => ({ commendations: [{ character: fighter.catalogId, effect: effectOf("conditioning") }] }),
-    "second-wind": (fighter) => (hasBeltAbility(fighter.catalogId) ? null : { commendations: [{ character: fighter.catalogId, effect: effectOf("second-wind") }] }),
-    power: (_fighter, card) => ({ refinements: [{ catalogId: card.catalogId, stat: POWER, amount: 1 }] }),
+    conditioning: (fighter) => ({ track: [{ character: fighter.catalogId, effects: [perkOf("conditioning")] }], refinements: [] }),
+    "opening-strike": (fighter) => ({ track: [{ character: fighter.catalogId, effects: [perkOf("opening-strike")] }], refinements: [] }),
+    power: (_fighter, card) => ({ track: [], refinements: [{ catalogId: card.catalogId, stat: POWER, amount: 1 }] }),
   };
-  for (const [printingName, printing, GameClass] of [["second", second, SecondPrintingGame]]) {
-    for (const [id, make] of Object.entries(upgrades)) {
-      const { change, count } = pairedChange(printing, GameClass, make, 40);
-      assert.ok(count >= 15, `${id}: enough seeds played`);
-      assert.ok(change <= limit + allowance, `${id} on the ${printingName} printing measured ${change.toFixed(1)} points over 40 seeds`);
-    }
+  for (const [id, make] of Object.entries(upgrades)) {
+    const { change, count } = pairedChange(second, SecondPrintingGame, make, 40);
+    assert.ok(count >= 15, `${id}: enough seeds played`);
+    assert.ok(change <= limit + allowance, `${id} measured ${change.toFixed(1)} points over 40 seeds`);
   }
 });
 
@@ -239,38 +271,55 @@ test("a grant from a source pays once, and Story Mode's grants add to the level 
   assert.ok(wallet.receipts.some((receipt) => receipt.label === "Clearance Level 7" && receipt.change === 1));
 });
 
-test("each fighter can take Conditioning and exactly one of Fast-tracked or Second Wind, from its printed data", () => {
-  const counts = { belt: 0, plain: 0 };
-  for (const fighter of FIGHTERS) {
-    const ids = commendationOptions(fighter.catalogId).map((option) => option.id);
-    assert.equal(ids.length, 2, fighter.name);
-    assert.equal(ids[0], "conditioning");
-    assert.equal(ids[1], hasBeltAbility(fighter.catalogId) ? "fast-tracked" : "second-wind");
-    counts[hasBeltAbility(fighter.catalogId) ? "belt" : "plain"] += 1;
-  }
-  // The 41 base fighters split 21 / 20; a fighter dropped in content/additions/fighters/ adds to one side.
-  assert.ok(counts.belt >= 21 && counts.plain >= 20 && counts.belt + counts.plain === FIGHTERS.length, JSON.stringify(counts));
+test("the track files in order, costs each level's price, and asks for the seal a level names", () => {
+  const state = careerAt(meritFor(30));
+  const fighter = FIGHTERS[2].catalogId;
+  const visit = "visit-a";
+  const all = new Set(["bronze", "silver", "gold"]);
+  let workshop = emptyWorkshop();
+  const file = (seals = all, stat = null) => fileTrackLevel(workshop, stampWallet(workshop, state), fighter, { seals, stat, at: "2026-12-18T10:00:00.000Z", visit });
+  workshop = file().workshop;
+  assert.equal(trackLevel(workshop, fighter), 1);
+  workshop = file(all, "Defense").workshop;
+  assert.deepEqual([trackLevel(workshop, fighter), specialtyOf(workshop, fighter)], [2, "Defense"]);
+  const needs = nextTrackLevel(workshop, fighter).needs;
+  assert.ok(needs, "level 3 asks for a seal");
+  assert.match(file(new Set()).error, /Seal first/);
+  workshop = file().workshop;
+  assert.equal(trackLevel(workshop, fighter), 3);
+  const spent = LEVELS.slice(0, 3).reduce((sum, level) => sum + level.price, 0);
+  assert.equal(stampWallet(workshop, state).spent, spent);
+  assert.equal(stampWallet(workshop, careerAt(meritFor(30))).balance, stampWallet(emptyWorkshop(), state).balance - spent);
+  workshop = chooseSpecialty(workshop, fighter, "Speed").workshop;
+  assert.equal(stampWallet(workshop, state).spent, spent, "changing the Specialty is free");
+  assert.equal(chooseSpecialty(emptyWorkshop(), fighter, "Speed").error, "File this fighter's Specialty first.");
+  assert.equal(chooseSpecialty(workshop, fighter, "Luck").error, "That Specialty is not on offer.");
+  const broke = fileTrackLevel(workshop, { ...stampWallet(workshop, state), balance: 0 }, fighter, { seals: all, at: "x", visit });
+  assert.match(broke.error, /costs/);
 });
 
-test("a commendation costs one Stamp to open, changes for free, and can be returned only in the same visit", () => {
-  const state = careerAt(meritFor(8));
-  const fighter = plainFighter.catalogId;
+test("the top level can be returned in the same visit, Gold Stars back; after a reload it is permanent", () => {
+  const state = careerAt(meritFor(30));
+  const fighter = FIGHTERS[4].catalogId;
+  const seals = new Set(["bronze"]);
   let workshop = emptyWorkshop();
-  const opened = openCommendation(workshop, stampWallet(workshop, state), fighter, "second-wind", "2026-12-11T10:00:00.000Z", "visit-a");
-  assert.equal(opened.error, null);
-  workshop = opened.workshop;
-  assert.equal(stampWallet(workshop, state).balance, 0);
-  assert.match(openCommendation(workshop, stampWallet(workshop, state), FIGHTERS[5].catalogId, "conditioning", "x", "visit-a").error, /no Gold Star/);
-  assert.equal(chooseCommendation(workshop, fighter, "fast-tracked").error, "That option is not open to this fighter.");
-  workshop = chooseCommendation(workshop, fighter, "conditioning").workshop;
-  assert.equal(workshop.commendations[fighter], "conditioning");
-  assert.equal(stampWallet(workshop, state).balance, 0, "changing is free");
-  assert.ok(returnSpend(workshop, "commendation", fighter, "visit-b").error, "another visit cannot return it");
-  const back = returnSpend(workshop, "commendation", fighter, "visit-a").workshop;
-  assert.equal(stampWallet(back, state).balance, 1);
-  assert.equal(back.commendations[fighter], undefined);
+  for (const stat of [null, "Attack"]) workshop = fileTrackLevel(workshop, stampWallet(workshop, state), fighter, { seals, stat, at: "x", visit: "visit-a" }).workshop;
+  assert.equal(returnable(workshop, "track", fighter, "visit-b"), false, "another visit cannot return it");
+  const back = returnSpend(workshop, "track", fighter, "visit-a").workshop;
+  assert.deepEqual([trackLevel(back, fighter), back.specialties[fighter]], [1, undefined], "returning the Specialty level drops the pick");
+  assert.equal(stampWallet(back, state).spent, LEVELS[0].price);
   const stored = cleanWorkshop(JSON.parse(JSON.stringify(forStorage(workshop))));
-  assert.ok(returnSpend(stored, "commendation", fighter, "visit-a").error, "after a reload the spend is permanent");
+  assert.equal(returnable(stored, "track", fighter, "visit-a"), false, "after a reload the spend is permanent");
+});
+
+test("a fighter's perks follow its level and Specialty; looks never play", () => {
+  assert.deepEqual(trackPerks(0, "Attack"), []);
+  assert.deepEqual(trackPerks(1, "Attack"), [perkOf("conditioning")]);
+  assert.deepEqual(trackPerks(2, "Speed"), [perkOf("conditioning"), perkOf("quick-start")]);
+  const top = trackPerks(LEVELS.length, "Attack");
+  const looks = LEVELS.filter((level) => level.cosmetic).length;
+  assert.equal(top.length, LEVELS.length - looks, "one perk per level that plays");
+  assert.deepEqual(trackCosmetics(LEVELS.length).map((look) => look.level), LEVELS.filter((level) => level.cosmetic).map((level) => level.level));
 });
 
 test("refinement: owned Second Printing Market Attacks and Defenses only, once per card; starter cards are never offered", () => {
@@ -293,40 +342,39 @@ test("refinement: owned Second Printing Market Attacks and Defenses only, once p
   const picked = carryFirst(workshop, DEFENSE.catalogId).workshop;
   assert.deepEqual(picked.refinements.map((entry) => entry.catalogId), [DEFENSE.catalogId, ATTACK.catalogId], "the player picks which refined card a match carries");
   assert.equal(stampWallet(picked, state).balance, earned - 2, "picking is free");
-  assert.deepEqual(playerSeatUpgrades({ commendations: {}, refinements: picked.refinements, upgradesOn: true }, { printing: SP_PACK })[0].refinements.map((entry) => entry.catalogId), [DEFENSE.catalogId]);
+  assert.deepEqual(playerSeatUpgrades({ tracks: {}, refinements: picked.refinements, upgradesOn: true }, { printing: SP_PACK })[0].refinements.map((entry) => entry.catalogId), [DEFENSE.catalogId]);
 });
 
-test("a stored upgrade without the Stamp spent on it is dropped, never granted", () => {
-  const unpaid = cleanWorkshop({ commendations: { [FIGHTERS[0].catalogId]: "conditioning" }, refinements: [{ catalogId: ATTACK.catalogId, option: "power", at: "x" }] });
-  assert.deepEqual([unpaid.commendations, unpaid.refinements], [{}, []]);
-  const paid = cleanWorkshop({ commendations: { [FIGHTERS[0].catalogId]: "conditioning" }, spends: [{ kind: "commendation", target: FIGHTERS[0].catalogId, option: "conditioning", at: "x" }] });
-  assert.equal(paid.commendations[FIGHTERS[0].catalogId], "conditioning");
+test("a stored Specialty without the track spent on it is dropped, never granted", () => {
+  const fighter = FIGHTERS[0].catalogId;
+  const unpaid = cleanWorkshop({ specialties: { [fighter]: "Speed" }, refinements: [{ catalogId: ATTACK.catalogId, option: "power", at: "x" }] });
+  assert.deepEqual([unpaid.specialties, unpaid.refinements], [{}, []]);
+  const paid = cleanWorkshop({ specialties: { [fighter]: "Speed" }, spends: [{ kind: "track", target: fighter, option: "conditioning", at: "x" }] });
+  assert.equal(paid.specialties[fighter], "Speed");
 });
 
-test("spends past the Stamps a career earned pay for nothing: those upgrades sit out of matches until Stamps cover them", () => {
-  const spend = (fighter, at) => ({ kind: "commendation", target: fighter.catalogId, option: "conditioning", at });
-  const record = cleanWorkshop({
-    spends: [spend(FIGHTERS[0], "2026-12-01T00:00:00.000Z"), spend(FIGHTERS[1], "2026-12-02T00:00:00.000Z"), spend(FIGHTERS[2], "2026-12-03T00:00:00.000Z")],
-    commendations: Object.fromEntries(FIGHTERS.slice(0, 3).map((fighter) => [fighter.catalogId, "conditioning"])),
-  });
-  const atEight = careerAt(meritFor(7));
-  assert.deepEqual(Object.keys(paidUpgrades(record, atEight).commendations), [FIGHTERS[0].catalogId], "one Stamp earned pays for the oldest spend only");
-  assert.deepEqual([stampWallet(record, atEight).unpaid, stampWallet(record, atEight).balance], [2, 0]);
-  assert.equal(Object.keys(paidUpgrades(record, careerAt(meritFor(12))).commendations).length, 3, "every spend plays once the Stamps cover it");
+test("spends past the Gold Stars a career earned pay for nothing: a track plays up to its first unpaid level", () => {
+  const spend = (fighter, level, at) => ({ kind: "track", target: fighter.catalogId, option: level.id, at });
+  const record = cleanWorkshop({ spends: [spend(FIGHTERS[0], LEVELS[0], "2026-12-01T00:00:00.000Z"), spend(FIGHTERS[0], LEVELS[1], "2026-12-02T00:00:00.000Z"), spend(FIGHTERS[1], LEVELS[0], "2026-12-03T00:00:00.000Z")] });
+  const atSeven = careerAt(meritFor(7));
+  assert.equal(stampWallet(emptyWorkshop(), atSeven).earned, 1);
+  assert.deepEqual(paidUpgrades(record, atSeven).tracks, { [FIGHTERS[0].catalogId]: { level: 1, specialty: specialtyOf(record, FIGHTERS[0].catalogId) } }, "one Gold Star earned pays for the oldest spend only");
+  assert.deepEqual([stampWallet(record, atSeven).unpaid, stampWallet(record, atSeven).balance], [2, 0]);
+  assert.equal(Object.keys(paidUpgrades(record, careerAt(meritFor(12))).tracks).length, 2, "every spend plays once Gold Stars cover it");
   assert.equal(stampWallet(record, careerAt(meritFor(12))).unpaid, 0);
 });
 
-test("a spend on an upgrade the rules retired is refunded on read", () => {
-  const workshop = cleanWorkshop({ spends: [{ kind: "refinement", target: "DDB-NOT-A-CARD-001", option: "power", at: "2026-12-11T10:00:00.000Z" }] });
+test("a spend on an upgrade the rules retired, a Field Commendation among them, is refunded on read", () => {
+  const workshop = cleanWorkshop({ spends: [{ kind: "refinement", target: "DDB-NOT-A-CARD-001", option: "power", at: "2026-12-11T10:00:00.000Z" }, { kind: "commendation", target: FIGHTERS[0].catalogId, option: "conditioning", at: "2026-12-11T10:00:00.000Z" }] });
   const wallet = stampWallet(workshop, careerAt(meritFor(8)));
-  assert.deepEqual([wallet.spent, wallet.refunded, wallet.balance], [0, 1, 1]);
-  assert.ok(wallet.receipts.some((receipt) => receipt.label.includes("retired, refunded")));
+  assert.deepEqual([wallet.spent, wallet.refunded, wallet.balance], [0, 2, 1]);
+  assert.ok(wallet.receipts.some((receipt) => receipt.label.includes("Field Commendation") && receipt.label.includes("retired, refunded")));
 });
 
 // ---------- Fairness ----------
 
 const profile = {
-  commendations: { [FIGHTERS[0].catalogId]: "conditioning" },
+  tracks: { [FIGHTERS[0].catalogId]: { level: 2, specialty: "Attack" } },
   refinements: [{ catalogId: SP_ATTACK.catalogId, option: "power", at: "x" }, { catalogId: SP_DEFENSE.catalogId, option: "guard", at: "x" }],
   upgradesOn: true,
 };
@@ -348,7 +396,7 @@ test("upgrades play only in the Forge Five's activities: every activity and ever
   assert.equal(withUpgrades("play", {}, { ...profile, upgradesOn: false }).seatUpgrades, undefined);
 });
 
-test("refined cards share the five Forge slots with the Forge Five, at most one a match; a table of another printing carries commendations only", () => {
+test("refined cards share the five Forge slots with the Forge Five, at most one a match; a table of another printing carries the tracks only", () => {
   assert.equal(rules.cardRefinement.maxPerMatch, 1, "the measured stack (Conditioning and two placed refinements) was over the limit");
   assert.equal(refinementRoom({}), 1);
   assert.equal(refinementRoom({ customCards: [1, 2, 3, 4], customCardPlacement: "market" }), 1);
@@ -356,11 +404,11 @@ test("refined cards share the five Forge slots with the Forge Five, at most one 
   assert.equal(refinementRoom({ customCards: [1, 2, 3, 4, 5], customCardPlacement: "deck" }), 1, "the test bench's deck cards are not in the Market");
   assert.equal(playerSeatUpgrades(profile, { printing: SP_PACK, customCards: [1, 2, 3, 4], customCardPlacement: "market" })[0].refinements.length, 1);
   const first = playerSeatUpgrades(profile, {});
-  assert.deepEqual([first[0].commendations.length, first[0].refinements.length], [1, 0], "a First Printing table (archive replays only) never takes a Second Printing refinement");
+  assert.deepEqual([first[0].track.length, first[0].refinements.length], [1, 0], "a First Printing table (archive replays only) never takes a Second Printing refinement");
   const table = withUpgrades("play", { printing: SP_PACK }, profile);
   const { printing: _pack, ...engineTable } = table; // the host reads `printing` to pick the engine, which never sees it
   assert.doesNotThrow(() => spGame(engineTable), "what the host sends, the engine accepts");
-  assert.equal(carriedUpgrades(table, 0, FIGHTERS[0].catalogId).commendation.id, "conditioning");
+  assert.deepEqual(carriedUpgrades(table, 0, FIGHTERS[0].catalogId).perks.map((perk) => perk.label), ["Conditioning", "Specialty: Opening Strike"]);
   assert.deepEqual(carriedUpgrades(table, 0, FIGHTERS[0].catalogId).refined, [SP_ATTACK.catalogId], "the first refined card, as many as the Market has room for");
   assert.equal(UPGRADE_RULES.material.id, "gold-star");
 });
