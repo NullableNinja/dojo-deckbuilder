@@ -323,6 +323,13 @@
    stamp, slightly turned, reading the filed amount. Static, so reduced motion needs no twin. Tokens only. */
 .ladder-merit-stamp { display: inline-flex; align-items: baseline; gap: 6px; margin: 0 0 10px; padding: 6px 12px; color: var(--pf-brass-text); border: 2px solid var(--pf-brass); border-radius: var(--pf-radius-small); font: 800 13px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; rotate: -2deg; }
 .ladder-merit-stamp b { color: var(--pf-ink); font: 400 24px/1 var(--pf-display); letter-spacing: 0; }
+/* The reel promised one amount and another filing landed before it closed: said in one plain line under the stamp. */
+.ladder-merit-changed { margin: 0 0 10px; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.4; }
+/* The reel's finish stamp when it reads "+N Merit" (app/ladder/ladder-reel-slot.tsx marks its wrapper .is-merit):
+   one line on a phone, and brass, the certification colour, for a win or a loss alike (Won / Lost keep their own). The
+   reel's stylesheet is app/mat's, so the Ladder owns this rule; it outranks .bout-reel__stamp.is-won / .is-lost. */
+.ladder-reel { display: contents; }
+.ladder-reel.is-merit dialog.bout-reel .bout-reel__stamp:is(.is-won, .is-lost) { color: var(--pf-brass-text); white-space: nowrap; }
 
 /* The bout card's lead on a phone (W2-12): where you are and the stop's flavor, above the VS. The flavor keeps to two
    lines; More (44px, a quiet text button) opens the rest. */

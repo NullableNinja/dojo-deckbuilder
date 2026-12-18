@@ -6,7 +6,19 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const css = readFileSync(new URL("../../app/result/match-result.css", import.meta.url), "utf8");
-const px = (rule, property) => Number(rule.match(new RegExp(`${property}: (-?\\d+)px`))?.[1]);
+// The tab's height is one custom property; a length written against it (`calc(var(--mr-folder-tab-h) + 10px)`,
+// `calc(-1 * var(--mr-folder-tab-h))`) is resolved to pixels here.
+const tabHeight = Number(css.match(/--mr-folder-tab-h: (\d+)px/)[1]);
+const lengthOf = (value) => {
+  const literal = value.match(/^(-?\d+)px$/);
+  if (literal) return Number(literal[1]);
+  const sum = value.match(/^calc\(var\(--mr-folder-tab-h\) \+ (\d+)px\)$/);
+  if (sum) return tabHeight + Number(sum[1]);
+  if (/^calc\(-1 \* var\(--mr-folder-tab-h\)\)$/.test(value)) return -tabHeight;
+  if (value === "var(--mr-folder-tab-h)") return tabHeight;
+  return Number.NaN;
+};
+const px = (rule, property) => lengthOf(rule.match(new RegExp(`(?:^|[ ;{])${property}: ([^;]+);`))?.[1].trim() ?? "");
 
 test("from 900px up, the takeaway folder leaves the 24px tab room above it, plus air", () => {
   const tab = css.match(/\.mr-folder-tab \{[^}]*\}/)[0];

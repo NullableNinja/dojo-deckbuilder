@@ -4,12 +4,12 @@
 // engine position (engine/positions.mjs) that carries HP, Max HP, Focus, Equipment and added or shredded cards into
 // a normal Quick Duel. Pure and seeded (engine/run/seeds.mjs); no rule lives here, and no card is named in code.
 //
-// The Second Printing runtime pack is imported statically. That costs the Ladder nothing: every chunk that loads this
-// module (field-test-page, quick-duel-table) already loads it through app/mat/engine-session.ts (checked in the build
-// output, Dec 6).
+// The Second Printing runtime is imported statically, as its play copy (app/data/second-printing-play.json: every card
+// and program without the design notes, scripts/lib/shell-slices.mjs), the same file app/mat/engine-session.ts loads, so
+// a chunk that loads both downloads it once.
 import cardsJson from "../../app/data/cards.json" with { type: "json" };
 import gameDefinition from "../../app/data/game-definition.json" with { type: "json" };
-import secondPrintingPack from "../../content/editions/second-printing/runtime.json" with { type: "json" };
+import secondPrintingPack from "../../app/data/second-printing-play.json" with { type: "json" };
 import { keyedRng, stepRng } from "../run/seeds.mjs";
 export { keyedRng, seedFromText, stepRng } from "../run/seeds.mjs";
 // Every run deals the Second Printing (cut-over M12): its finds, Locker Keys, offers and names come from the Second

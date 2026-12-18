@@ -14,7 +14,7 @@ import packsJson from "../../content/packs.json" with { type: "json" };
 import { FIGHTER_CARDS, SECOND_PRINTING_COLLECTIBLE, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-index.ts";
 import cardStamps from "../../content/card-stamps.json" with { type: "json" };
 import { CAREER_SCHEMA, createEconomy, economyCards } from "../../engine/economy/collection.mjs";
-import { readTimesheet } from "../../engine/economy/timesheet.mjs";
+import { readTimesheet, timesheetReceipt } from "../../engine/economy/timesheet.mjs";
 import { readPaidTimeOff } from "../../engine/economy/paid-time-off.mjs";
 import { EVENT_CARD, ideaPay } from "../../engine/economy/earn-rules.mjs";
 import { saveStorage } from "../platform/save-store.ts";
@@ -27,10 +27,9 @@ import { calendarDay, filedDate, laterDay } from "./filed-day.ts";
 export { calendarDay, dayStart, filedDate, laterDay } from "./filed-day.ts";
 import { idWasPaid, readPaidIds, withPaidIds, writePaidIds } from "../../engine/economy/paid-ids.mjs";
 import { canCompress, codeWithinLimit, crc32, decodeCardSet, encodeCardSet, fromBase64Url, LIMITS, pipeBytes, toBase64Url } from "./career-codec.ts";
-import { SAVE_PREFIX } from "../platform/save-manifest.ts";
 import { modesEvidenced } from "../play/mode-unlocks.ts";
 import { eventOffClock } from "../result/match-events.ts";
-import { saveKey } from "../platform/save-manifest.ts";
+import { SAVE_PREFIX, saveKey } from "../platform/save-manifest.ts";
 import secondPrintingSeries from "../../content/editions/second-printing/series.json" with { type: "json" };
 import collectionMigration from "../../content/editions/second-printing/migration.json" with { type: "json" };
 import reprints from "../../content/editions/second-printing/reprints.json" with { type: "json" };
@@ -464,6 +463,8 @@ export type IdeaUsage = { units?: number; unitsToday?: number; fullPaidToday?: n
 /** The day a change is filed on: the clock's, never before the career's latest day filed (app/today/local-day.ts). */
 const filedDay = (state: CareerState, date: Date) => calendarDay(filedDate(date, state.latestDay));
 
+type PaidChange = (state: CareerState, day: string, at: string) => { state: CareerState; payroll: Payroll };
+const notACareer = (status: CareerSnapshot["status"]) => emptyPayroll(status === "everything" ? "unlock-everything" : "no-career");
 export function createCareerStore({ storage, now = () => new Date(), random = Math.random, earnRules = packsJson.earnRules }: StoreOptions) {
   let snapshot: CareerSnapshot | null = null;
   const listeners = new Set<() => void>();
@@ -599,32 +600,27 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
   }
   const saveTrouble = { area: "career", label: "Your career", retry: retrySave };
 
-  /**
-   * Apply a paying change to a working career and return its payroll: the one path every payer below goes through. No
-   * career (or everything unlocked) files nothing; a payroll whose write failed is marked `unsaved`, never shown as saved.
-   */
-  function filePaid(apply: (state: CareerState, day: string, at: string) => { state: CareerState; payroll: Payroll }): Payroll {
-    const current = get();
-    if (current.status !== "career" || !current.state) return emptyPayroll(current.status === "everything" ? "unlock-everything" : "no-career");
-    const date = now();
+  /** A paying change as the door settles it, unwritten: dated by the filing day, and paid once per receipt id, for good. */
+  function settlePaid(state: CareerState, apply: PaidChange, date: Date): { state: CareerState; payroll: Payroll } {
+    const paid = apply(state, filedDay(state, date), date.toISOString());
+    const listed = new Set(state.receipts.map((entry) => entry.matchId));
+    const fresh = paid.state.receipts.map((entry) => entry.matchId).filter((id) => !listed.has(id));
+    if (fresh.some((id) => idWasPaid({ receipts: [], paidIds: state.paidIds }, id))) return { state, payroll: emptyPayroll("already-paid") };
+    return { state: fresh.length ? { ...paid.state, paidIds: withPaidIds(state, fresh) } : paid.state, payroll: paid.payroll };
+  }
+  /** The one path every payer below goes through. No career (or everything unlocked) files nothing; a payroll whose write failed is marked `unsaved`. */
+  function filePaid(apply: PaidChange): Payroll {
+    const current = get(), date = now();
+    if (current.status !== "career" || !current.state) return notACareer(current.status);
     let payroll = emptyPayroll("no-career");
-    update((state) => {
-      const paid = apply(state, filedDay(state, date), date.toISOString());
-      // One reward per receipt id, for good: an id the lasting record already holds is never paid again.
-      const listed = new Set(state.receipts.map((entry) => entry.matchId));
-      const fresh = paid.state.receipts.map((entry) => entry.matchId).filter((id) => !listed.has(id));
-      if (fresh.some((id) => idWasPaid({ receipts: [], paidIds: state.paidIds }, id))) { payroll = emptyPayroll("already-paid"); return state; }
-      payroll = paid.payroll;
-      return fresh.length ? { ...paid.state, paidIds: withPaidIds(state, fresh) } : paid.state;
-    });
+    update((state) => { const paid = settlePaid(state, apply, date); payroll = paid.payroll; return paid.state; });
     return snapshot?.unsaved && payroll.eligible ? { ...payroll, unsaved: true } : payroll;
   }
-
+  /** A match receipt as the door pays it. Off the clock (a Ladder grudge match): no Merit, never charged to the Timesheet. */
+  const matchPay = (receipt: Omit<MatchReceipt, "day" | "at">): PaidChange => (state, day, at) =>
+    eventOffClock(receipt.event) ? { state, payroll: emptyPayroll("off-the-clock") } : economy.applyMatchResult(state, { ...receipt, day, at });
   /** File a match receipt as it is (fileResult and the deprecated recordMatch both come here). */
-  function fileReceipt(receipt: Omit<MatchReceipt, "day" | "at">): Payroll {
-    // Off the clock (a Ladder grudge match): no Merit, never charged to the Timesheet, nothing filed.
-    return filePaid((state, day, at) => eventOffClock(receipt.event) ? { state, payroll: emptyPayroll("off-the-clock") } : economy.applyMatchResult(state, { ...receipt, day, at }));
-  }
+  const fileReceipt = (receipt: Omit<MatchReceipt, "day" | "at">): Payroll => filePaid(matchPay(receipt));
 
   /** An event's rewards, paid once per receipt id: the one grant path behind grantRewards and fileIdeaPay. */
   function grantEventRewards(grant: { receiptId: string; mode: string; rewards: Reward[] }): Payroll {
@@ -704,7 +700,12 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
      * Off) and the Merit split (what counts toward the Clearance Level and what is Merit only, credited by the economy).
      */
     fileResult(receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource = "hand", { unpaid = false, speed = 1 }: { unpaid?: boolean; speed?: number } = {}): Payroll {
-      return fileReceipt(source === "hand" ? receipt : { ...receipt, timesheet: { source, ...(unpaid ? { unpaid: true } : {}), ...(speed > 1 ? { speed } : {}) } });
+      return fileReceipt(timesheetReceipt(receipt, source, { unpaid, speed }));
+    },
+    /** What fileResult would pay now, through the same gates (career, off the clock, already paid, filing day), writing nothing. */
+    forecastResult(receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource = "hand", options: { unpaid?: boolean; speed?: number } = {}): Payroll {
+      const current = get();
+      return current.status !== "career" || !current.state ? notACareer(current.status) : settlePaid(current.state, matchPay(timesheetReceipt(receipt, source, options)), now()).payroll;
     },
     /** @deprecated The reward door is `fileResult`; this stays until lanes 16, 18 and 23 switch their callers. */
     recordMatch(receipt: Omit<MatchReceipt, "day" | "at">): Payroll {
@@ -795,11 +796,10 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
 
 export type CareerStore = ReturnType<typeof createCareerStore>;
 
-/** Whether a payroll was filed in a career: false when there was none to file in (no career, or everything unlocked). */
-/** Forecasts by the reward door's own economy, never written (the Ladder's and the Job Board's pay previews): not grants. */
+/** Pay previews by the reward door's own economy (the Ladder's pay chips, the Job Board's fees): never written, not grants. */
 export const forecastMatchPay = (state: CareerState, receipt: MatchReceipt): Payroll => economy.applyMatchResult(state, receipt).payroll;
 export const forecastContractPay = (state: CareerState, request: Parameters<Economy["applyJobBoard"]>[1]): Payroll => economy.applyJobBoard(state, request).payroll;
-
+/** Whether a payroll was filed in a career: false when there was none to file in (no career, or everything unlocked). */
 export const filedInCareer = (payroll: Payroll) => payroll.reason !== "no-career" && payroll.reason !== "unlock-everything";
 
 function emptyPayroll(reason: Payroll["reason"]): Payroll {
