@@ -23,6 +23,7 @@ import { voiceLine } from "../mat/fighter-voices.ts";
 import { fighterPowers } from "../mat/fighter-abilities";
 import { clashCardByCatalogId } from "../mat/clash-engine.ts";
 import { OFFERS_AUTO } from "../play/launch-queue.ts";
+import { practiceDraw } from "../play/practice-opponent.ts";
 import { openActivityBout } from "../today/event-handoff.ts";
 import { matchTable } from "../result/match-edition";
 import { navigate, replaceRoute } from "../shell/routing";
@@ -56,10 +57,9 @@ const nameOf = (id: string) => byId.get(id)?.name ?? id;
 const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduced";
 
 function fightAs(fighter: Fighter) {
-  const others = FIGHTERS.filter((card) => card.catalogId !== fighter.catalogId);
-  const opponent = others[Math.floor(Math.random() * others.length)];
+  const { seed, opponentId } = practiceDraw(FIGHTERS.map((card) => card.catalogId), fighter.catalogId);
   // No card pool named, so the table uses your collection and pays like any match.
-  openActivityBout({ mode: "quick-duel", fighterId: fighter.catalogId, opponentId: opponent.catalogId, seed: Math.floor(Math.random() * 2 ** 31) || 1, table: matchTable("personnel", { tempo: true, locations: true, balancedMarket: true, houseRules: [] as string[] }), difficulty: "certified", event: { kind: "personnel", id: fighter.catalogId }, auto: OFFERS_AUTO }, { fighterName: fighter.name.split(",")[0] });
+  openActivityBout({ mode: "quick-duel", fighterId: fighter.catalogId, opponentId, seed, table: matchTable("personnel", { tempo: true, locations: true, balancedMarket: true, houseRules: [] as string[] }), difficulty: "certified", event: { kind: "personnel", id: fighter.catalogId }, auto: OFFERS_AUTO }, { fighterName: fighter.name.split(",")[0] });
 }
 
 const factsFor = (save: LivingSave, personnel: Personnel, jobs: JobProgress = readJobProgress()): Facts => ({

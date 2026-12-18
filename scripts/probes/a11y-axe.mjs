@@ -159,7 +159,7 @@ async function auditOnce(browser, origin, save, size, theme, route) {
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   const server = await serveDist(opts.dist);
-  const origin = `${server.origin}/dojo-deckbuilder/`;
+  const origin = `${server.origin}${server.base}`;
   const { chromium } = loadPlaywright();
   const browser = await chromium.launch();
   const save = veteranSave();

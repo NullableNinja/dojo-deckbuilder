@@ -3,8 +3,8 @@
 import cardsJson from "../data/cards.json";
 import { specOf, type ForgeDesign } from "./card-forge";
 import { matchTable } from "../result/match-edition";
-import { newSeed } from "../mat/engine-session";
 import { launch } from "../play/launch";
+import { practiceDraw } from "../play/practice-opponent";
 import { openActivityBout } from "../today/event-handoff";
 import { defineRecord } from "../platform/save-record";
 import { saveKey } from "../platform/save-manifest";
@@ -29,10 +29,9 @@ const forgeTestTable = (specs: ReturnType<typeof specOf>[]) => matchTable("forge
 /** A practice match on the mat: your fighter (picked or random) against a random opponent, the forged cards shuffled in. */
 export function launchForgeMatch(designs: ForgeDesign[], copies: number, fighterId: string, { previousOpponent, cardUid }: { previousOpponent?: string; cardUid?: string } = {}) {
   const specs = designs.map((design, index) => specOf(design, index + 1));
-  const opponents = FIGHTERS.filter((card) => card.catalogId !== fighterId);
-  const opponentId = (opponents.find((fighter) => fighter.catalogId === previousOpponent) ?? opponents[Math.floor(Math.random() * opponents.length)]).catalogId;
+  const { seed, opponentId } = practiceDraw(FIGHTERS.map((fighter) => fighter.catalogId), fighterId, previousOpponent);
   openActivityBout({
-    mode: "quick-duel", fighterId, opponentId, seed: newSeed(), difficulty: "certified",
+    mode: "quick-duel", fighterId, opponentId, seed, difficulty: "certified",
     // Dealt in the printing the edition policy names for the Forge (the Second Printing) with the forged cards on the
     // table, each played as its effect program (engine/custom-cards.mjs); they go into your deck and the opening hand is
     // redealt.

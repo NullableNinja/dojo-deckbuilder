@@ -41,6 +41,7 @@ export default function KataMat({ problemId, from, guided, motion }: { problemId
     if (attempt > 0) resetButton.current?.focus({ preventScroll: true });
   }, [attempt]);
   const [hint, setHint] = useState(false);
+  const [goalOpen, setGoalOpen] = useState(false);
   // Once the hint has been shown for this problem, a solve is no longer clean (even after hiding it again).
   const [hinted, setHinted] = useState(false);
   const [cleanSolve, setCleanSolve] = useState(false);
@@ -67,6 +68,7 @@ export default function KataMat({ problemId, from, guided, motion }: { problemId
   const playerAttacked = session.game.events.some((event) => event.type === "attack" && event.attacker === 0);
   const toggleHint = () => { setHint((value) => !value); setHinted(true); };
   const briefing = <KataBriefing problem={problem} opponent={opponent} hint={hint} hinted={hinted} onToggleHint={toggleHint}
+    goalOpen={goalOpen} onToggleGoal={() => setGoalOpen((open) => !open)}
     resetButton={resetButton} onReset={reset} onExit={exitPractice} exitLabel={exitLabel} exitShort={study ? "Notes" : "Problems"} />;
   return <>
     <QuickDuelTable key={attempt} session={session} sessionKey={attempt} agentName="You" guided={guided} motion={motion} resultless briefing={briefing}
@@ -80,13 +82,15 @@ export default function KataMat({ problemId, from, guided, motion }: { problemId
 }
 
 /** The goal strip over the mat: the problem, the opponent's HP, the hint, Restart and the way out. */
-function KataBriefing({ problem, opponent, hint, hinted, onToggleHint, resetButton, onReset, onExit, exitLabel, exitShort }: {
-  problem: KataProblem; opponent: KataOpponent; hint: boolean; hinted: boolean; onToggleHint: () => void;
+function KataBriefing({ problem, opponent, hint, hinted, onToggleHint, goalOpen, onToggleGoal, resetButton, onReset, onExit, exitLabel, exitShort }: {
+  problem: KataProblem; opponent: KataOpponent; hint: boolean; hinted: boolean; onToggleHint: () => void; goalOpen: boolean; onToggleGoal: () => void;
   resetButton: RefObject<HTMLButtonElement | null>; onReset: () => void; onExit: () => void; exitLabel: string; exitShort: string;
 }) {
-  return <aside className="kata-goal" aria-label={`Kata Problem ${problem.number}: ${problem.title}`}>
+  const objective = `Knock out ${opponent.character.name} before your Yell ends. ${opponent.hp} HP left.`;
+  return <aside className={`kata-goal${goalOpen ? " is-open" : ""}`} aria-label={`Kata Problem ${problem.number}: ${problem.title}. ${objective}`}>
       <span className="kata-goal-number">No. {problem.number}</span>
-      <div><b>{problem.title}</b><span>Knock out {opponent.character.name} before your Yell ends. {opponent.hp} HP left. <span aria-label={`Difficulty ${problem.difficulty} of 3`}>{stars(problem.difficulty)}</span></span>{hint && <em>{problem.hint}</em>}</div>
+      <div><b className="kata-goal-title">{problem.title}</b><button type="button" className="kata-goal-toggle" aria-expanded={goalOpen} onClick={onToggleGoal}><b>{problem.title}</b> <span aria-hidden="true">{stars(problem.difficulty)}</span><i aria-hidden="true">{goalOpen ? "▾" : "▸"}</i></button>
+        <span className="kata-goal-objective">{objective} <span aria-label={`Difficulty ${problem.difficulty} of 3`}>{stars(problem.difficulty)}</span><small className="kata-goal-assist"> A hint counts as an assisted solve.</small></span>{hint && <em>{problem.hint}</em>}</div>
       <div className="kata-goal-actions"><button type="button" onClick={onToggleHint} aria-pressed={hint} aria-label={hinted ? "Hint already used" : "Show hint. This counts as an assisted solve."}>Hint <small>{hinted ? "Used" : "Assisted"}</small></button><button ref={resetButton} type="button" aria-label="Restart attempt" onClick={onReset}>Restart</button><button type="button" onClick={onExit} aria-label={exitLabel}>{exitShort}</button></div>
     </aside>;
 }
