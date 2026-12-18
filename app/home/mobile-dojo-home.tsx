@@ -137,7 +137,9 @@ export function MobileDojoHome({ hero, lead }: { hero: HomeHero; lead: HomeLead 
       {lead.intro && <ShellHold reason="intro" />}
       <div className="mobile-dojo-feature-art" aria-hidden="true">
         <img className="mobile-dojo-venue" src={VENUE_ART[lead.venue]} alt="" fetchPriority="high" decoding="async" />
-        <div className="mobile-dojo-feature-fighter"><FighterArt fighterId={lead.fighterId} eager /></div>
+        <div className={`mobile-dojo-feature-fighter${lead.opponentId ? " mobile-dojo-feature-fighter--duel" : ""}`}>
+          <FighterArt fighterId={lead.fighterId} eager />{lead.opponentId && <><b>VS</b><FighterArt fighterId={lead.opponentId} eager /></>}
+        </div>
         {lead.stamp && <span className="mobile-dojo-feature-stamp">{lead.stamp}</span>}
       </div>
       <div className="mobile-dojo-feature-copy">

@@ -8,9 +8,9 @@ import { homeLead } from "../../app/home/home-lead.ts";
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const NO_LADDER = { active: null, floors: 7 };
 const play = { kind: "play", faceOff: { fighterId: "F1", opponentId: "F2" }, lastPlayed: true };
-const offer = { onStart: () => "start", onSkip: () => "skip" };
+const offer = { onStart: () => "start", onSkip: () => "skip", cast: { fighterId: "SENSEI", opponentId: "DUMMY" } };
 
-test("a kept match leads, with its opponent opposite; nothing else stands opposite", () => {
+test("a kept match leads, with its opponent opposite; a page lead stands alone", () => {
   const match = { label: "Quick Duel", fighterId: "F1", opponentId: "F2", fighterName: "Ann", opponentName: "Bo", moves: 3 };
   const lead = homeLead({ kind: "match", match, faceOff: { fighterId: "F1", opponentId: "F2" } }, NO_LADDER, offer);
   assert.equal(lead.action, "Resume the match");
@@ -31,6 +31,17 @@ test("a new player's lead is Orientation Day: an action, a quiet skip, and an in
   assert.deepEqual([lead.title, lead.action, lead.secondary.label, lead.intro], ["Orientation Day", "Fight the Dummy", "I know the drill", true]);
   assert.equal(lead.onAct(), "start");
   assert.equal(lead.secondary.onAct(), "skip");
+  assert.deepEqual([lead.fighterId, lead.opponentId], ["SENSEI", "DUMMY"], "the guided fight's own two fighters face off");
+});
+
+test("Orientation's cast for pictures: its fighter, and the catalog namesake of its tutorial Dummy", async () => {
+  const { orientationCast } = await import("../../app/learn/orientation.ts");
+  const match = { fighterId: "SENSEI", opponent: { catalogId: "TUTORIAL-ONLY", name: "Crash Test Dummy" } };
+  assert.deepEqual(orientationCast([{ catalogId: "A", name: "Auntie" }, { catalogId: "D7", name: "Crash Test Dummy" }], match), { fighterId: "SENSEI", opponentId: "D7" });
+  assert.deepEqual(orientationCast([{ catalogId: "A", name: "Auntie" }], match), { fighterId: "SENSEI", opponentId: null }, "no namesake: the fighter stands alone");
+  const shell = read("app/shell/companion-app.tsx");
+  assert.match(shell, /import\("\.\.\/learn\/orientation"\)\.then\(\(module\) => \{ if \(live\) setCast\(module\.orientationCast\(FIGHTER_CARDS\)\); \}\)/, "loaded lazily: it carries the card catalog");
+  assert.doesNotMatch(shell, /^import .*from "\.\.\/learn\/orientation";/m);
 });
 
 test("otherwise the Corporate Ladder is the lead, the same words at every width", () => {
@@ -40,7 +51,7 @@ test("otherwise the Corporate Ladder is the lead, the same words at every width"
 
 test("the wide stage draws homeLead too: no second band, no copy of its own", () => {
   const shell = read("app/shell/companion-app.tsx");
-  assert.match(shell, /const lead = homeLead\(hero, fieldTestStatus\(\), oriented \? undefined : \{ onStart: launchOrientation, onSkip: dismissOrientation \}\);/);
+  assert.match(shell, /const lead = homeLead\(hero, fieldTestStatus\(\), oriented \? undefined : \{ onStart: launchOrientation, onSkip: dismissOrientation, cast: loadedCast \?\? \{ fighterId: hero\.faceOff\.fighterId, opponentId: null \} \}\);/);
   assert.match(shell, /\{compact \? <MobileDojoHome hero=\{hero\} lead=\{lead\} \/> :/);
   assert.match(shell, /<h1 id="bout-title">\{lead\.title\}<em>\{lead\.detail\}<\/em><\/h1>/);
   assert.match(shell, /<LeadActions lead=\{lead\} actionClass="bout-fight" secondaryClass="button ghost" \/>/);

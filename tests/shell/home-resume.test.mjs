@@ -32,7 +32,7 @@ test("Home's lead (wide and phone) prefers the carried name over the catalog's f
 
 test("a waiting match is Home's one next action: Orientation Day steps aside until it is filed", async () => {
   const { homeLead } = await import("../../app/home/home-lead.ts");
-  const lead = homeLead(keptMatch({}), NO_LADDER, { onStart() {}, onSkip() {} });
+  const lead = homeLead(keptMatch({}), NO_LADDER, { onStart() {}, onSkip() {}, cast: { fighterId: "S", opponentId: "D" } });
   assert.equal(lead.action, "Resume the match");
   assert.equal(lead.secondary, undefined);
   assert.equal(lead.intro, undefined);

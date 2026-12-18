@@ -15,7 +15,7 @@ import { FIGHTER_CARDS, type IndexedFighter } from "../cards/card-index.ts";
 import { PAPER_FU_TOAST_EVENT, type PaperFuToastDetail } from "../platform/paper-fu-events";
 import { paperScrollBehavior, ToastContext, usePaperToast, type ToastInput, type ToastKind } from "../ui/paper-toast-context";
 import { LeadActions, MobileDojoHome } from "../home/mobile-dojo-home";
-import { homeLead } from "../home/home-lead";
+import { homeLead, type OrientationOffer } from "../home/home-lead";
 import { ModeGate, packsLockedAt, useModeAccess } from "../play/mode-gate";
 import { awaitingReveal } from "../play/mode-reveal";
 import { ModeRevealMount, useRevealRecord } from "../play/mode-reveal-stage";
@@ -283,6 +283,21 @@ function useLiveBoutChanges() {
   return changes;
 }
 
+/**
+ * Orientation Day's two fighters for Home's lead, loaded only while it is offered: the guided fight's data carries the card
+ * catalog, which Home's first paint must not (scripts/check/check-bundle-budget.mjs). Until then the lead stands alone.
+ */
+function useOrientationCast(offered: boolean): OrientationOffer["cast"] | null {
+  const [cast, setCast] = useState<OrientationOffer["cast"] | null>(null);
+  useEffect(() => {
+    if (!offered) return;
+    let live = true;
+    import("../learn/orientation").then((module) => { if (live) setCast(module.orientationCast(FIGHTER_CARDS)); }).catch((error) => softFailure("orientation-cast-load", error));
+    return () => { live = false; };
+  }, [offered]);
+  return cast;
+}
+
 function HomeView({ goTo, displayName, avatar, pictureSrc, focusIncident }: { goTo: (view: ViewId) => void; displayName: string; avatar: AvatarKey; pictureSrc: string | null; focusIncident: boolean }) {
   const notify = usePaperToast();
   const careerSummary = useCareerSummary();
@@ -291,6 +306,7 @@ function HomeView({ goTo, displayName, avatar, pictureSrc, focusIncident }: { go
   const compact = useMediaQuery("(max-width: 860px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape)");
   const [oriented, setOriented] = useState(() => !needsOrientation());
   const liveBoutChanges = useLiveBoutChanges();
+  const loadedCast = useOrientationCast(!oriented);
   const hero = useMemo(() => HOME_ROSTER.length ? homeHero(sagaStatus(), personnel.fighters, HOME_ROSTER, readSavedMatch()) : null, [personnel, liveBoutChanges]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!hero) return null;
   const dismissOrientation = () => {
@@ -300,7 +316,7 @@ function HomeView({ goTo, displayName, avatar, pictureSrc, focusIncident }: { go
       action: { label: "Undo", onAct: () => { undoOrientationSkip(); setOriented(!needsOrientation()); } } });
   };
   // One lead at every width (W2-04): the phone card and the wide stage say and do the same thing.
-  const lead = homeLead(hero, fieldTestStatus(), oriented ? undefined : { onStart: launchOrientation, onSkip: dismissOrientation });
+  const lead = homeLead(hero, fieldTestStatus(), oriented ? undefined : { onStart: launchOrientation, onSkip: dismissOrientation, cast: loadedCast ?? { fighterId: hero.faceOff.fighterId, opponentId: null } });
   const fighter = HOME_FIGHTER_BY_ID.get(lead.fighterId) ?? HOME_FIGHTER_BY_ID.get(hero.faceOff.fighterId)!;
   const opponent = lead.opponentId ? HOME_FIGHTER_BY_ID.get(lead.opponentId) : undefined;
   return <main className="home-v3">

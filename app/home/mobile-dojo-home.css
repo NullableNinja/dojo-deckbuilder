@@ -187,6 +187,10 @@
     background: radial-gradient(ellipse at 50% 18%, var(--pf-stage-glow), var(--pf-stage) 70%);
   }
 
+  /* Two real fighters on one lead (a kept match, Orientation Day): side by side, the right one turned to face the left. */
+  .mobile-dojo-feature-fighter--duel { inset-inline: 4%; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 4px; }
+  .mobile-dojo-feature-fighter--duel b { align-self: center; color: var(--pf-brass-on-ink); font: 400 clamp(20px, 6vw, 40px)/1 var(--pf-display); text-shadow: 3px 4px 0 var(--pf-stage-edge); }
+  .mobile-dojo-feature-fighter--duel .home-fighter-art:nth-of-type(2) img { transform: scaleX(-1); }
   .mobile-dojo-today-art--duel { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
   .mobile-dojo-today-art--duel b { align-self: center; color: var(--pf-brass-on-ink); font: 400 clamp(12px, 3vw, 21px)/1 var(--pf-display); }
   .mobile-dojo-today-art--duel .home-fighter-art:nth-of-type(2) img { transform: scaleX(-1); }

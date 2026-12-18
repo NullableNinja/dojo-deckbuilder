@@ -14,3 +14,12 @@ export const ORIENTATION = {
 
 /** The parts of the setup that make the tutorial table: the plain Dummy (not in the catalog) and the stacked draws. */
 export const orientationSetup = (match: FirstMatch = FIRST_MATCH) => ({ characterCards: [orientationDummy(match)], position: firstMatchPosition(match) });
+
+/**
+ * Orientation Day's two fighters as catalog fighters, for pictures (Home's lead): the Dummy's tutorial model is not in the
+ * catalog, so its catalog namesake stands in. `opponentId` is null when the catalog has no such name.
+ */
+export const orientationCast = (catalog: readonly { catalogId: string; name: string }[], match: FirstMatch = FIRST_MATCH) => ({
+  fighterId: match.fighterId,
+  opponentId: catalog.find((fighter) => fighter.name === match.opponent.name)?.catalogId ?? null,
+});
