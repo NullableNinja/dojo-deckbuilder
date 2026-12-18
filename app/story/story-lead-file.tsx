@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { CharacterCard } from "../cards/character-card";
-import { sagaCard, sagaCardFacts } from "./story-assets";
+import { sagaCard, sagaCardFacts, useSagaCardText } from "./story-assets";
 import { SagaCardInspect, SagaCardPicture, SagaCardText } from "./story-card";
 
 /**
@@ -9,6 +9,7 @@ import { SagaCardInspect, SagaCardPicture, SagaCardText } from "./story-card";
  */
 export function LeadFile({ leadId, starterDeck, rows, stamps }: { leadId: string; starterDeck: string[]; rows: (deck: string[]) => { cardId: string; copies: number }[]; /** "Story loan": the lead is lent for the arc. */ stamps?: string[] }) {
   const [inspect, setInspect] = useState<string | null>(null);
+  useSagaCardText();
   const facts = sagaCardFacts(leadId);
   const lead = sagaCard(leadId);
   return <details className="saga-lead-file">

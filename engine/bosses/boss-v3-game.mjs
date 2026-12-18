@@ -17,7 +17,7 @@
  */
 import { SecondPrintingBossGame } from "./boss-game.mjs";
 import { VERBS, strikeEntry } from "./v3/verbs.mjs";
-import { arsenalErrors, encounterHp, phaseIndexFor, turnScript, validateEncounterV3 } from "./v3/encounter.mjs";
+import { arsenalErrors, encounterAtTier, encounterHp, phaseIndexFor, turnScript, validateEncounterV3 } from "./v3/encounter.mjs";
 import { actedTurnPassed, crack, createComposure, flusteredTurnPassed, refill } from "./v3/composure.mjs";
 
 export const BOSS_RULES_REVISION_V3 = 3;
@@ -38,12 +38,16 @@ function requireEncounters(config) {
 
 export class SecondPrintingBossV3Game extends SecondPrintingBossGame {
   constructor(data, config = {}) {
-    const encounters = requireEncounters(config);
-    const { encounters: _legacy, bossEncounters: _v3, ...rest } = config;
+    const written = requireEncounters(config);
+    const tier = config.bossTier ?? "standard";
+    const encounters = written.map((encounter) => encounterAtTier(encounter, tier));
+    const { encounters: _legacy, bossEncounters: _v3, bossTier: _tier, ...rest } = config;
     building.push(encounters);
     try { super(data, { ...rest, stagePlan: rest.stagePlan ?? encounters.map((entry) => entry.stage), bossProfiles: encounters.map((entry) => entry.profile) }); } finally { building.pop(); }
     this.v3Encounters = structuredClone(encounters);
-    Object.assign(this.setup, { bossRevision: BOSS_RULES_REVISION_V3, bossEncounters: structuredClone(encounters) });
+    this.bossTier = tier;
+    // The setup keeps the encounters as written and the tier, so a replay applies the tier again.
+    Object.assign(this.setup, { bossRevision: BOSS_RULES_REVISION_V3, bossEncounters: structuredClone(written), ...(tier === "standard" ? {} : { bossTier: tier }) });
     this.v3Encounters.forEach((encounter, index) => this.checkEncounter(encounter, index));
     this.v3Stats = { answers: 0, flustered: 0, phasesReached: [] };
     this.startV3Stage(this.stageIndex);
@@ -370,7 +374,7 @@ export class SecondPrintingBossV3Game extends SecondPrintingBossGame {
   result() {
     const base = super.result();
     const cleared = base.boss.stagesCleared;
-    return { ...base, boss: { ...base.boss, revision: BOSS_RULES_REVISION_V3, answers: this.v3Stats.answers, flustered: this.v3Stats.flustered, phasesReached: [...this.v3Stats.phasesReached], defeated: base.boss.profiles.slice(0, cleared) } };
+    return { ...base, boss: { ...base.boss, revision: BOSS_RULES_REVISION_V3, tier: this.bossTier, answers: this.v3Stats.answers, flustered: this.v3Stats.flustered, phasesReached: [...this.v3Stats.phasesReached], defeated: base.boss.profiles.slice(0, cleared) } };
   }
 
   bossV3View() {

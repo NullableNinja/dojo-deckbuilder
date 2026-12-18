@@ -3,17 +3,42 @@
 // Cards are the Second Printing's, the printing Story Mode deals (app/story/story-package.ts sagaCatalog): it reuses catalog
 // IDs for different cards, so a card is always looked up in that printing's game data, never in app/data/cards.json.
 // Fighters are the same in both.
+import { useSyncExternalStore } from "react";
 import sagaCardIndex from "virtual:saga-cards";
 import { artistUrl, fighterIllustrationUrl, presentationSlug, type ArtCard } from "../cards/card-art";
 import { resolveSprite, type PoseId, type ResolvedSprite } from "../mat/fighter-sprites";
 import type { Names } from "./story-view.ts";
 import landmarkLabels from "../assets/story/boards/landmark-labels.json" with { type: "json" };
+import { softFailure } from "../platform/soft-failure.ts";
 
 type CatalogCard = ArtCard & { cardType?: string; subtype?: string | null; fpCost?: number | null; focusValue?: number | null; zone?: string | null; timing?: string | null; rulesText?: string | null; flavorText?: string | null; stats?: Record<string, unknown> | null };
 /** Story Mode's cards by catalog ID: the faces of the Second Printing game data its bouts are dealt from (fighters
  * included), built at build time (vite.config.ts) so the board does not download the rules runtime. */
 let byId: Map<string, CatalogCard> | null = null;
-const cards = () => (byId ??= new Map((sagaCardIndex.cards as CatalogCard[]).map((card) => [card.catalogId, card])));
+const cards = () => (byId ??= new Map((sagaCardIndex.cards as CatalogCard[]).map((card) => [card.catalogId, { ...card, ...cardText?.[card.catalogId] }])));
+
+// The cards' printed words (rules text, flavour) are half the index, and the board paints without them: they load as
+// their own file as soon as this module runs, so they are in long before a player opens a card. Until then a card
+// shows its face without its words; a screen that prints them re-renders when they arrive (useSagaCardText).
+type CardText = Record<string, { rulesText?: string | null; flavorText?: string | null }>;
+let cardText: CardText | null = null;
+let textLoad: Promise<void> | null = null;
+const textListeners = new Set<() => void>();
+function loadCardText() {
+  textLoad ??= import("virtual:saga-card-text").then(
+    (module) => { cardText = module.default; byId = null; for (const listener of textListeners) listener(); },
+    (error) => { textLoad = null; softFailure("story-card-text", error); },
+  );
+  return textLoad;
+}
+loadCardText();
+function watchCardText(listener: () => void) {
+  textListeners.add(listener);
+  if (!cardText) void loadCardText(); // a failed load (offline, a stale build) is tried again by the next screen that needs it
+  return () => { textListeners.delete(listener); };
+}
+/** Whether the cards' words have loaded. A screen that prints a card's rules or flavour calls it to re-render when they do. */
+export const useSagaCardText = () => useSyncExternalStore(watchCardText, () => cardText !== null, () => false);
 const BACKDROPS = import.meta.glob<string>("../assets/locations/backdrops/*.webp", { eager: true, query: "?url&no-inline", import: "default" });
 // Every Story picture by its path under app/assets/story (docs/content/README.md, the Story art drop-in folders):
 // chapter title art (campaigns/NNN/…), covers, boards, event art, vignettes, stamps, pegs and story backdrops. Only

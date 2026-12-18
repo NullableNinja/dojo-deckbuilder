@@ -28,7 +28,7 @@ import { DeckRiffle } from "./deck-shuffle";
 import { AutoButton, AutoTakeOverBar, type AutoSeat } from "./auto-battle-ui";
 import { handReasons } from "./why-chip.ts";
 import "./phone-mat.css";
-import { saveStorage } from "../platform/save-store.ts";
+import { saveStorage, tryWrite } from "../platform/save-store.ts";
 import { saveKey } from "../platform/save-manifest.ts";
 import { MatSlotStrip } from "./mat-slot-strip";
 import type { MatSlotProps } from "./mat-slots";
@@ -62,7 +62,7 @@ export function usePhoneMat() {
     return () => query.removeEventListener("change", update);
   }, []);
   const setLayout = (next: MatLayout) => {
-    try { saveStorage.setItem(LAYOUT_KEY, next); } catch { /* storage blocked: the choice lasts this visit */ }
+    tryWrite(saveStorage, LAYOUT_KEY, next); // storage blocked: the choice lasts this visit
     setLayoutState(next);
   };
   return { phone: fits && layout === "auto", fits, setLayout };

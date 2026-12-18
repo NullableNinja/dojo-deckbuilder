@@ -9,7 +9,7 @@ import { softFailure } from "../platform/soft-failure.ts";
 import { sagaStatus } from "../story/story-status.ts";
 import { currentWorldFlags } from "../story/world-state.ts";
 import { readDailyRecord } from "./daily-store.ts";
-import { boardFor, completedOn } from "./job-board";
+import { boardFor, completedOn } from "./job-postings";
 import { localDay, localDayNumber } from "./local-day.ts";
 import { attemptsLeft, readReview } from "./quarterly-review";
 import { isNightShiftDay } from "./today-day.ts";

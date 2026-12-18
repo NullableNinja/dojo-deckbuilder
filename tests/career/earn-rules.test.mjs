@@ -10,8 +10,8 @@ import { measureEarnRules } from "../../scripts/measure/earn-rules-measure.mjs";
 const packs = JSON.parse(readFileSync(new URL("../../content/packs.json", import.meta.url), "utf8"));
 const earn = packs.earnRules;
 const ids = earn.ideas.rules.map((rule) => rule.id);
-/** Rules whose idea has shipped, switched on by its lane (lane 24: Job Board Phase 2; lane 34: its bonus clauses; lane 28: the Hiring Round; lane 31: Escalate to HR) or by the owner (Dec 13: Quota, Pay Grades, the Office Pool). */
-const SHIPPED = new Set(["job-board-full-board", "job-board-punch-card", "job-board-bonus-clause", "hiring-round", "escalate", "quota", "pay-grades", "office-pool"]);
+/** Rules whose idea has shipped, switched on by its lane (lane 24: Job Board Phase 2; lane 34: its bonus clauses; lane 28: the Hiring Round; lane 31: Escalate to HR; Daily Bout v2: its card) or by the owner (Dec 13: Quota, Pay Grades, the Office Pool). */
+const SHIPPED = new Set(["job-board-full-board", "job-board-punch-card", "job-board-bonus-clause", "hiring-round", "escalate", "quota", "pay-grades", "office-pool", "daily-bout"]);
 /** The same rules with every idea switched on. */
 const switchedOn = { ...earn, ideas: { ...earn.ideas, rules: earn.ideas.rules.map((rule) => ({ ...rule, enabled: true })) } };
 

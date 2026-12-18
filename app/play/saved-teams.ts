@@ -1,7 +1,7 @@
 // Saved fighter teams for the team formats (Tag Team, Boss Blitz), remembered on this device.
 // Pure list helpers plus guarded storage; a team is always three distinct Character ids.
 
-import { saveStorage } from "../platform/save-store.ts";
+import { saveStorage, tryWrite } from "../platform/save-store.ts";
 import { saveKey } from "../platform/save-manifest.ts";
 export type SavedTeam = { id: string; name: string; fighters: string[] };
 
@@ -36,5 +36,5 @@ export function loadSavedTeams(): SavedTeam[] {
 }
 
 export function storeSavedTeams(list: SavedTeam[]) {
-  try { saveStorage.setItem(SAVED_TEAMS_KEY, JSON.stringify(list)); } catch { /* storage blocked: teams last for this visit */ }
+  tryWrite(saveStorage, SAVED_TEAMS_KEY, JSON.stringify(list)); // storage blocked: teams last for this visit
 }
