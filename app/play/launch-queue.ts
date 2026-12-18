@@ -3,7 +3,7 @@
 // to #play; the play page takes it once on arrival. Kept in sessionStorage so a refresh does not relaunch it.
 import type { EventContext, SavedSession, SessionMode, SessionSetup, TableOptions } from "../mat/engine-session.ts";
 import type { FriendMeta } from "./friend-duel.ts";
-import { saveStorage, visitStorage } from "../platform/save-store.ts";
+import { saveStorage, tryRemove, tryWrite, visitStorage } from "../platform/save-store.ts";
 import { FIGHTER_CARDS } from "../cards/card-index.ts";
 import { DIFFICULTIES } from "../../engine/bots/difficulty-levels.mjs";
 
@@ -70,7 +70,7 @@ let memory: LaunchRequest | null = null;
 
 export function queueLaunch(request: LaunchRequest) {
   memory = request;
-  try { visitStorage.setItem(KEY, JSON.stringify(request)); } catch { /* storage blocked: the in-memory copy is enough */ }
+  tryWrite(visitStorage, KEY, JSON.stringify(request)); // storage blocked: the in-memory copy is enough
   window.dispatchEvent(new Event(LAUNCH_EVENT));
 }
 
@@ -119,7 +119,7 @@ export function peekLaunch(): LaunchRequest | null {
 /** Forget the queued request once it has started. */
 export function clearLaunch() {
   memory = null;
-  try { visitStorage.removeItem(KEY); } catch { /* storage blocked */ }
+  tryRemove(visitStorage, KEY);
 }
 
 /** Takes the queued request (once). */

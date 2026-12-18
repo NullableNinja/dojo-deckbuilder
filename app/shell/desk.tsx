@@ -21,7 +21,7 @@ import type { OpenTask } from "../today/open-tasks.ts";
 import { SEARCH_GROUP_LABELS, groupSearchResults, type SearchResult } from "./search-text";
 import { COLOPHON, DESK_DRAWERS, SHELL_DESKTOP_QUERY, placeIsHere, placeRoute, type DeskDrawer, type Place } from "./site-navigation";
 import { serializeRoute, type SiteRoute } from "./routing";
-import { visitStorage } from "../platform/save-store.ts";
+import { tryWrite, visitStorage } from "../platform/save-store.ts";
 import { softFailure } from "../platform/soft-failure.ts";
 import { openBeforeYouGo } from "../career/away-events";
 
@@ -71,7 +71,7 @@ export function Desk({ route, focusSearch, live, summary, sealOf, onNavigate, on
 
   const chooseDrawer = (next: DeskDrawer) => {
     setDrawer(next);
-    try { visitStorage.setItem(DRAWER_KEY, next); } catch { /* storage blocked */ }
+    tryWrite(visitStorage, DRAWER_KEY, next);
   };
 
   // Behind the Desk: inert, and the page does not scroll under it.
