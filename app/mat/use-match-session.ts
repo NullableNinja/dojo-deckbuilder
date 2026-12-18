@@ -18,6 +18,7 @@ import { navigate } from "../shell/routing";
 import { usePaperToast } from "../ui/paper-toast-context";
 import { AUTO_WORDS } from "./auto-battle-controls.ts";
 import { restoreCampaignReelRevision } from "./campaign-reel-save.ts";
+import type { MatchNoticeKind } from "../play/retired-match-notice";
 
 /** The mat's filing deps: the browser's stores, with the Forge ledger (already loaded here) recorded at once for the receipt. */
 export const matFilingDeps = () => browserDeps({ recordForge: (session) => recordForgeMatch(session) });
@@ -31,9 +32,10 @@ function readSaved(raw: string | null): SavedSession | null {
   try { return JSON.parse(raw ?? "null") as SavedSession | null; } catch { return null; }
 }
 
-/** `retired`: the match asked for is a retired First Printing match (app/play/retired-match.ts), so the mat shows the one
- * message instead of a table; `kept` when it is the mat's own save, which the message's Remove clears. */
-export type Opening = { session: EngineSession | null; returned?: ReleaseMode; arrivedFinished?: boolean; retired?: { kept: boolean } };
+/** `notice`: the match asked for can't open, so the mat shows one message instead of a table: a retired First Printing
+ * match (app/play/retired-match.ts), or a save this build can't read. `kept` when it is the mat's own save, which the
+ * message's Remove clears (the save is never deleted without the player asking). */
+export type Opening = { session: EngineSession | null; returned?: ReleaseMode; arrivedFinished?: boolean; notice?: { kind: MatchNoticeKind; kept: boolean } };
 
 /**
  * The session a mat opens with: a launch's new match, a finished save to show its result ("See the result" on the
@@ -44,9 +46,10 @@ export type Opening = { session: EngineSession | null; returned?: ReleaseMode; a
  */
 export function openingSession(start: QuickDuelStart, options: SessionOptions, rawSave = readDuelSave()): Opening {
   if (start !== "resume") {
-    if (start.restore && isRetiredSave(start.restore)) return { session: null, retired: { kept: false } };
+    if (start.restore && isRetiredSave(start.restore)) return { session: null, notice: { kind: "retired", kept: false } };
     if (start.resultOnly && !start.restore) return { session: null };
     const session = start.restore ? EngineSession.restore(start.restore) : newMatSession(start, { ...options, player: careerStore.get().state?.profileId ?? "" });
+    if (start.restore && !session) return { session: null, notice: { kind: "unreadable", kept: false } };
     if (start.resultOnly && !session?.over) return { session: null };
     // A finished save opened by "See the result" (the Auto pop-up's card): the player saw the ending already.
     return { session, arrivedFinished: Boolean(start.restore && session?.over) };
@@ -55,12 +58,13 @@ export function openingSession(start: QuickDuelStart, options: SessionOptions, r
   if (!raw?.setup) return { session: null };
   const saved = restoreCampaignReelRevision(raw, options.rulesVersion);
   if (saved.setup.rulesVersion !== options.rulesVersion) return { session: null };
-  if (isRetiredSave(saved)) return { session: null, retired: { kept: true } };
+  if (isRetiredSave(saved)) return { session: null, notice: { kind: "retired", kept: true } };
   const released = liveBout().peekReleased(saved);
   if (released) return { session: released.session, returned: released.mode };
   // A save left to Auto (a reload, the app closed mid-bout) resumes where it was, Auto still on (owner, Dec 17): nothing
   // was played while the page was gone, so no turn was skipped unwatched. The next save drops its `unattended` mark.
-  return { session: EngineSession.restore(saved) };
+  const session = EngineSession.restore(saved);
+  return session ? { session } : { session: null, notice: { kind: "unreadable", kept: true } };
 }
 
 /** Where "Hand it to Auto and go" takes the player: the mode's home when it has one (Story Mode, the Ladder), else Home. */
@@ -79,7 +83,7 @@ export type MatchSession = {
   restartBout: () => void;
   markUnattended: (flag: boolean) => void;
   leave: (fate: "hand-off" | "keep" | "abandon") => void;
-  removeRetiredSave: () => void;
+  removeSavedMatch: () => void;
 };
 
 /**
@@ -150,7 +154,7 @@ export function useMatchSession(start: QuickDuelStart, options: SessionOptions, 
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!session && opening.retired) return;
+    if (!session && opening.notice) return;
     if (!session && start !== "resume" && start.event?.kind === "forge-draft") { goToModeHome("forge-draft"); return; }
     if (!session) {
       if (start === "resume") replaceSaved(null);
@@ -194,9 +198,9 @@ export function useMatchSession(start: QuickDuelStart, options: SessionOptions, 
     if (event?.kind === "forge") { goToModeHome(event.kind, event.id); return; }
     onExit();
   };
-  const removeRetiredSave = () => {
+  const removeSavedMatch = () => {
     replaceSaved(null);
     onExit();
   };
-  return { session, opening, restarts, save, restartBout, markUnattended: markUnattendedNow, leave, removeRetiredSave };
+  return { session, opening, restarts, save, restartBout, markUnattended: markUnattendedNow, leave, removeSavedMatch };
 }

@@ -1,13 +1,14 @@
 // Mode unlocks on screen (app/play/mode-unlocks.ts has the rules): the friendly page a closed mode shows to a direct link
 // instead of a dead end, and the route wrapper that notes each mode the
 // player opens so it stays open for them. Presentation only.
-import { useEffect, useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { careerStore, collectionActive, economy, type CareerSnapshot } from "../career/career";
 import { useCareer } from "../career/use-career";
 import "../career/level-meter.css";
 import { Term } from "../ui/term-lazy";
 import { modeAccess, modeById, modeOfPlayCard, modeOfRoute, type ModeAccess, type ModeInfo } from "./mode-unlocks";
 import { navigate, type SiteRoute } from "../shell/routing";
+import { useFirstPackEntry } from "../collection/first-pack-entry";
 import "./mode-gate.css";
 
 /** Access to every mode for a career snapshot; with no career in use, every mode is open. */
@@ -58,11 +59,18 @@ export function ModeGate({ route, children }: { route: SiteRoute; children: Reac
 function LockedMode({ access }: { access: ModeAccess }) {
   const career = useCareer();
   const state = career.state;
+  // The Pack Counter's own gate also opens a new career's first pack (content/packs.json boosterRules.firstPack), at
+  // every width; once it is opened, focus goes to the gate's main button.
+  const card = useRef<HTMLElement>(null);
+  // Only the Pack Counter's gate asks, so no other gate (Kata, the Ladder…) prefetches the opener.
+  const packCounterGate = access.mode.id === modeOfRoute({ page: "collection", tab: "packs" })?.id;
+  const firstPack = useFirstPackEntry(() => card.current?.querySelector<HTMLElement>(".mode-gate-actions .button.primary") ?? null, { enabled: packCounterGate });
+  const packGate = firstPack.offered;
   const target = economy.levels.find((entry) => entry.level === access.level)?.meritTotal ?? 0;
   const merit = Math.min(state?.merit ?? 0, target);
   const pct = target > 0 ? Math.round((merit / target) * 100) : 100;
   return <main className="page-shell shell mode-gate" aria-labelledby="mode-gate-title">
-    <section className="mode-gate-card">
+    <section className="mode-gate-card" ref={card}>
       <span className="mode-gate-stamp" aria-hidden="true">Early</span>
       <span className="eyebrow">You found this one early</span>
       <h1 id="mode-gate-title">{access.mode.name}</h1>
@@ -73,12 +81,15 @@ function LockedMode({ access }: { access: ModeAccess }) {
         <div className="level-meter-head"><span>{merit.toLocaleString()} / {target.toLocaleString()} <Term id="merit">Merit</Term> to Level {access.level}</span></div>
         <div className="level-meter-bar" role="progressbar" aria-label={`Merit toward Level ${access.level}`} aria-valuemin={0} aria-valuemax={target} aria-valuenow={merit} aria-valuetext={`${pct} per cent of the way to Level ${access.level}`}><i className="level-meter-fill" style={{ width: `${pct}%` }} /></div>
       </div>}
+      {packGate && <p className="mode-gate-where"><b>Your first pack is ready.</b> Open it now; the rest of the counter opens at Level {access.level}.</p>}
       <div className="mode-gate-actions">
-        <button type="button" className="button primary" onClick={() => navigate({ page: "playtest" })}>Play Quick Duel <span aria-hidden="true">→</span></button>
+        {packGate && <button type="button" className="button primary" onClick={firstPack.open}>Open your pack <span aria-hidden="true">→</span></button>}
+        <button type="button" className={`button ${packGate ? "ghost" : "primary"}`} onClick={() => navigate({ page: "playtest" })}>Play Quick Duel <span aria-hidden="true">→</span></button>
         {access.mode.id === "kata" && <button type="button" className="button ghost" onClick={() => navigate({ page: "fundamentals" })}>Train in The Fundamentals</button>}
         <button type="button" className="button ghost" onClick={() => navigate({ page: "campaigns", story: {} })}>Story Mode</button>
         <button type="button" className="button ghost" onClick={() => navigate({ page: "fieldtest" })}>The Corporate Ladder</button>
       </div>
     </section>
+    {firstPack.opener}
   </main>;
 }
