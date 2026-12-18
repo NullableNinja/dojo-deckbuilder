@@ -1,4 +1,4 @@
-// Story Mode v2 M2a (framework §11): Parry's arc of four chapters on four board shapes, the hand-off to Bento's Crossed
+// Story Mode v2 M2a (framework §11), retold as cases (docs/story/rebuild-2026-12.md): Act I's arcs of one board each, the hand-off to Bento's Crossed
 // Paths chapter, the arc's Gold Stars once, the Keepsake carried between chapters, elites' rewards, Quick-file at the
 // package's odds for half XP, the crossroads look-ahead, gambles drawn as a wheel of the engine's own odds, the boss-odds
 // previews behind a level-up, the pay printed on each way into a bout, and the save's reconciling and carry-over.
@@ -11,8 +11,8 @@ import { settleIous } from "../../engine/story/spaces.mjs";
 import { gambleShares } from "../../engine/story/events.mjs";
 import { boutOdds, oddsKey, quickFileOpen } from "../../engine/story/odds.mjs";
 import { topologyReport } from "../../engine/story/package-check.mjs";
-import { indexPackage } from "../../engine/story/package.mjs";
-import { ARCHIVE_KEY, SAGA_KEY, V1_KEY, arcHandoff, chapterStamp, emptySaga, parseSaga, pendingHandoff, recordChapterResult, sagaSpine, takeHandoff } from "../../engine/story/saga.mjs";
+import { indexPackage, livingDojoNodesOf } from "../../engine/story/package.mjs";
+import { ARCHIVE_KEY, SAGA_KEY, V1_KEY, arcHandoff, chapterStamp, emptySaga, nextOnDocket, parseSaga, pendingHandoff, recordChapterResult, sagaSpine, takeHandoff } from "../../engine/story/saga.mjs";
 import { autoAction } from "../../engine/story/sim.mjs";
 import { absorbV1, commitSaga, finishRun, holdsLog, pickKeepsake, readSaga, reconcileSaga, runState, startChapter, startHandoff, startRun, withActions } from "../../app/story/story-store.ts";
 import { boutPay, decisionOf, levelUpPreviews } from "../../app/story/story-view.ts";
@@ -48,15 +48,21 @@ function sagaWithArcWon(env, arc, saga = emptySaga(env.pkg)) {
   return { saga: next, grants };
 }
 
-test("Arc 1 is four playable chapters on at least four board shapes, each naming its boss, with a tube, a crossroads and spaces that act when passed", () => {
-  assert.equal(PARRY.chapters.length, 4);
+test("Act I is told as cases: each arc is one playable board naming its boss, with a tube, a crossroads and spaces that act when passed", () => {
+  const actOne = [...ENV.pkg.arcs.values()].filter((arc) => arc.act === "I");
+  assert.deepEqual(actOne.map((arc) => arc.id).sort(), ["arc-005", "arc-006", "arc-033", "arc-bento", "arc-parry"]);
   const shapes = topologyReport(demoRaw());
   assert.ok(Object.keys(shapes).length >= 4, JSON.stringify(shapes));
-  assert.ok(shapes.hand?.length >= 1, "one board is hand-authored");
-  for (const chapterId of PARRY.chapters) {
+  assert.ok(shapes.hand?.includes("parry-1"), "Parry's board is hand-authored");
+  assert.ok(new Set(actOne.map((arc) => ENV.pkg.chapters.get(arc.chapters[0]).board.topology)).size >= 4, "Act I's cases use four board shapes");
+  for (const arc of actOne) {
+    assert.equal(arc.format, "case", arc.id);
+    assert.equal(arc.chapters.length, 1, arc.id);
+    const chapterId = arc.chapters[0];
     const chapter = ENV.pkg.chapters.get(chapterId);
     assert.ok(chapter.board, `${chapterId} has a board`);
     assert.ok(chapter.bouts.boss.opponentId, `${chapterId} names its boss`);
+    assert.ok(chapter.storyStops.some((stop) => stop.scene === chapter.setPiece.scene), `${chapterId}'s set piece is a story stop`);
     const tiles = [...chapter.board.tiles.values()];
     assert.ok(tiles.some((tile) => tile.kind === "shortcut" && tile.exit), `${chapterId} has a shortcut tube`);
     assert.ok(tiles.some((tile) => tile.kind === "crossroads"), `${chapterId} has a crossroads`);
@@ -64,6 +70,9 @@ test("Arc 1 is four playable chapters on at least four board shapes, each naming
     assert.ok(passing / tiles.length >= 0.15, `${chapterId}: ${passing} of ${tiles.length} act when passed`);
     assert.ok(chapter.objective?.label, `${chapterId} has a board goal`);
   }
+  const keyPath = (ENV.pkg.meta.saga.arcs).map((id) => ENV.pkg.arcs.get(id)).filter((arc) => arc?.act === "I" && arc.path === "key");
+  const kinds = keyPath.map((arc) => ENV.pkg.chapters.get(arc.chapters[0]).objective.kind);
+  assert.ok(kinds.every((kind, index) => !index || kind !== kinds[index - 1]), `no two key cases in a row share a goal kind: ${kinds}`);
 });
 
 test("a crossroads shows the next three spaces down each branch", () => {
@@ -147,7 +156,7 @@ test("a gamble's wheel is the engine's odds, and the log names the segment drawn
   assert.deepEqual(gambleShares(gamble).map((entry) => entry.share), [0.75, 0.25]);
   const events = [...ENV.pkg.events.values()].filter((event) => event.options.some((option) => option.gamble));
   assert.ok(events.length >= 1, "the demo has gambles");
-  let state = createChapterRun(ENV, { arcId: "arc-parry", chapterId: "parry-1", seed: 3 });
+  let state = createChapterRun(ENV, { arcId: "arc-parry", chapterId: "parry-1", seed: 3, carry: { seenScenes: ["parry-1.open"] } });
   const event = events[0];
   const index = event.options.findIndex((option) => option.gamble);
   state = structuredClone(state);
@@ -176,13 +185,13 @@ test("Arc 1 complete pays its Gold Stars once and hands off to Bento's Crossed P
   const before = sagaSpine(ENV.pkg, emptySaga(ENV.pkg));
   assert.deepEqual(before.slice(0, 2).map((arc) => [arc.id, arc.open]), [["arc-parry", true], ["arc-bento", false]]);
   assert.deepEqual(before.filter((arc) => arc.open).map((arc) => arc.id), ["arc-parry"], "Parry's arc is the way in");
-  assert.deepEqual(before[0].chapters.map((chapter) => chapter.open), [true, false, false, false], "each chapter opens when the one before is won");
+  assert.deepEqual(before[0].chapters.map((chapter) => chapter.open), [true], "a case is one chapter, open from the start");
   assert.equal(arcHandoff(ENV.pkg, emptySaga(ENV.pkg), "arc-parry"), null);
   const { saga, grants } = sagaWithArcWon(ENV, PARRY);
   const arcGrants = grants.filter((grant) => grant.key.startsWith("saga:arc:"));
   assert.equal(arcGrants.length, 1);
   assert.deepEqual(arcGrants[0].rewards, [{ kind: "forgeMaterial", id: "gold-star", amount: 6, for: PARRY.protagonistId }]);
-  const again = recordChapterResult(ENV.pkg, saga, { arcId: "arc-parry", chapterId: "parry-4", won: true });
+  const again = recordChapterResult(ENV.pkg, saga, { arcId: "arc-parry", chapterId: "parry-1", won: true });
   assert.deepEqual(again.grants, [], "a replay pays nothing");
   const spine = sagaSpine(ENV.pkg, saga);
   assert.equal(spine[0].complete, true);
@@ -243,9 +252,9 @@ test("a stale tab's log never overwrites the run another tab moved on (SM2-254)"
   const stale = commitSaga((saga) => withActions(saga, [staleAction], step(ENV, start, staleAction).state), store);
   assert.equal(holdsLog(stale, [staleAction]), false, "the stale tab's write is refused");
   assert.deepEqual(readSaga(store).run.actions, actions, "the newer log survives");
-  commitSaga((saga) => startRun(ENV, saga, "arc-parry", "parry-2", 5), store);
+  commitSaga((saga) => startRun(ENV, saga, "arc-bento", "bento-1", 5), store);
   const other = commitSaga((saga) => withActions(saga, actions, state), store);
-  assert.equal(other.run.chapterId, "parry-2");
+  assert.equal(other.run.chapterId, "bento-1");
   assert.deepEqual(other.run.actions, [], "a log from another chapter is never written onto this one");
 });
 
@@ -263,19 +272,20 @@ test("Gold Stars pay once across a package that renames its chapters", () => {
 });
 
 test("a won chapter offers a Keepsake and a card to carry, and the arc's next chapter starts with them", () => {
+  // An arc of several chapters (Act II is not yet told as cases): Bobby's first two.
   const store = memoryStorage();
-  let saga = startRun(ENV, readSaga(store), "arc-parry", "parry-1", 9);
+  let saga = startRun(ENV, readSaga(store), "arc-031", "ch-031-1", 9);
   const state = playUntil(ENV, runState(ENV, saga.run), () => false, 2000);
-  assert.equal(state.status, "won", "the sim wins parry-1 with every bout won");
+  assert.equal(state.status, "won", "the sim wins ch-031-1 with every bout won");
   const finished = finishRun(ENV, { ...saga, run: { ...saga.run } }, state);
-  const offer = finished.saga.arcs["arc-parry"].offer;
+  const offer = finished.saga.arcs["arc-031"].offer;
   assert.ok(offer.deskItems.length + offer.cards.length > 0, JSON.stringify(offer));
-  saga = pickKeepsake(finished.saga, "arc-parry", { keepsake: offer.deskItems[0] ?? null, card: offer.cards[0] ?? null });
-  const next = startRun(ENV, saga, "arc-parry", "parry-2", 4);
+  saga = pickKeepsake(finished.saga, "arc-031", { keepsake: offer.deskItems[0] ?? null, card: offer.cards[0] ?? null });
+  const next = startRun(ENV, saga, "arc-031", "ch-031-2", 4);
   const run = runState(ENV, next.run);
   if (offer.deskItems[0]) assert.ok(run.deskItems.includes(offer.deskItems[0]), "the Keepsake is on the desk");
   if (offer.cards[0]) assert.ok(run.deck.added.includes(offer.cards[0]), "the kept card is in the deck");
-  assert.equal(pickKeepsake(finished.saga, "arc-parry", { keepsake: "not-offered", card: null }).arcs["arc-parry"].keepsake, null, "only what was offered");
+  assert.equal(pickKeepsake(finished.saga, "arc-031", { keepsake: "not-offered", card: null }).arcs["arc-031"].keepsake, null, "only what was offered");
 });
 
 test("a run the package no longer replays closes as Case reassigned; a v1 save's finds are merged into the archive", () => {
@@ -286,7 +296,7 @@ test("a run the package no longer replays closes as Case reassigned; a v1 save's
   assert.equal(reassigned.receipts.at(-1).kind, "case-reassigned");
   assert.equal(reconcileSaga(ENV, saga), saga, "a run that replays is left alone");
   const v1 = { story: { corkboard: ["pin-1"], nightBook: { flags: [], seenScenes: [], outtakes: [], tally: {} } } };
-  const living = { version: 1, campaigns: { "DDB-CHR-CORE-001": { nodes: [ENV.pkg.chapters.get("parry-1").livingDojoNode] } }, seenPostCredits: [] };
+  const living = { version: 1, campaigns: { "DDB-CHR-CORE-001": { nodes: livingDojoNodesOf(ENV.pkg.chapters.get("parry-1")) } }, seenPostCredits: [] };
   const store = memoryStorage({ [V1_KEY]: JSON.stringify(v1), "paper-fu:paper-fu-living-dojo-v1": JSON.stringify(living), [ARCHIVE_KEY]: JSON.stringify({ corkboard: ["pin-v2"] }) });
   const migrated = absorbV1(ENV, readSaga(store), store);
   assert.equal(migrated.arcs["arc-parry"].chapters["parry-1"].won, true, "v1's chapter won carries over");
@@ -303,4 +313,28 @@ test("the Saga's keys travel in the save bundle (export, import and sync use it)
 test("the hand-off scene is validated against the chapter it opens", () => {
   assert.ok(legalActions(ENV, createChapterRun(ENV, { arcId: "arc-bento", chapterId: "bento-1", seed: 1, carry: { introScene: "bento-1.crossed" } })).some((action) => action.type === "sceneDone"));
   assert.equal(describe(ENV, createChapterRun(ENV, { arcId: "arc-bento", chapterId: "bento-1", seed: 1 })).pending, null, "a replay from the arc screen starts on the board");
+});
+
+test("an old save that won Parry's first three chapters (not the fourth) opens the rest of Act I once Act I is told as cases", () => {
+  // The Classic-era shape (Codex review on #111): parry-1..3 won, parry-4 never, so the arc was saved as not complete.
+  const old = { ...emptySaga(ENV.pkg), revision: 3, arcs: { "arc-parry": { chapters: { "parry-1": { won: true, bestReceipt: null }, "parry-2": { won: true, bestReceipt: null }, "parry-3": { won: true, bestReceipt: null } }, complete: false, keepsake: null, card: null, flags: ["arc.parry-stands-back"] } } };
+  const loaded = reconcileSaga(ENV, old);
+  assert.deepEqual(Object.keys(loaded.arcs["arc-parry"].chapters), ["parry-1"], "chapters the arc no longer holds are dropped");
+  assert.equal(loaded.arcs["arc-parry"].complete, true, "completion is read against the arc's current chapters");
+  assert.deepEqual(loaded.arcs["arc-parry"].flags, ["arc.parry-stands-back"], "everything else the arc held is kept");
+  const open = new Map(sagaSpine(ENV.pkg, loaded).map((arc) => [arc.id, arc.open]));
+  assert.ok(open.get("arc-006") && open.get("arc-bento"), "Carl's and Bento's cases open");
+  assert.notEqual(nextOnDocket(ENV.pkg, loaded).kind, "caught-up");
+  assert.equal(reconcileSaga(ENV, loaded), loaded, "a save already in line is returned as it is");
+});
+
+test("a case's opening stop marked atStart plays before the first roll on a first try, and a retry that saw it starts on the board", () => {
+  const chapter = ENV.pkg.chapters.get("parry-1");
+  const opening = chapter.storyStops.find((stop) => stop.atStart);
+  assert.equal(opening?.scene, "parry-1.open", "the cold open is Parry's opening stop");
+  const first = createChapterRun(ENV, { arcId: "arc-parry", chapterId: "parry-1", seed: 7 });
+  assert.equal(first.queue[0]?.kind, "scene");
+  assert.equal(first.queue[0]?.scene, "parry-1.open", "nothing is dealt before the cold open");
+  const retry = createChapterRun(ENV, { arcId: "arc-parry", chapterId: "parry-1", seed: 8, carry: { seenScenes: ["parry-1.open"] } });
+  assert.equal(retry.queue.length, 0, "a retry that already saw it rolls straight away");
 });

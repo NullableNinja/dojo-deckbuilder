@@ -1,27 +1,28 @@
 {
   "id": "ch-033-1",
-  "title": "A One in Steve Chance",
-  "source": "classic",
+  "title": "Some Guy Saves the Day",
   "livingDojoNode": "033-chapter-1",
+  "livingDojoNodes": [
+    "033-chapter-1",
+    "033-chapter-2",
+    "033-chapter-3"
+  ],
   "canonId": "ch-033-1",
-  "location": "compliance-recording-studio",
-  "titleCard": "campaigns/033/033-chapter-1",
+  "location": "vending-machine-meditation-nook",
+  "titleCard": "campaigns/033/033-chapter-3",
   "board": {
-    "topology": "ring-wings",
+    "topology": "two-loops",
     "file": "board.json"
   },
   "objective": {
-    "kind": "collect",
-    "count": 3,
-    "label": "Collect three statements on the issued rank",
+    "kind": "exact",
+    "count": 1,
+    "label": "Land exactly on the Front Desk to hand back the black belt",
     "reward": [
       {
-        "kind": "maxHp",
-        "amount": 3
-      },
-      {
-        "kind": "token.add",
-        "token": "reroll"
+        "kind": "card.add",
+        "pool": "market",
+        "offer": 3
       }
     ]
   },
@@ -40,14 +41,14 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "The studio fills with loose cables",
+        "label": "The mats are rolled out again",
         "effects": [
           {
             "kind": "board.plant",
-            "tileKind": "hazard",
+            "tileKind": "training",
             "ahead": [
               2,
-              7
+              6
             ]
           }
         ]
@@ -68,18 +69,22 @@
       "opensOnLap": 2
     }
   ],
+  "setPiece": {
+    "scene": "ch-033-1.pre-boss",
+    "label": "Steve teaches you one guard"
+  },
   "bouts": {
     "fights": {
       "count": 2,
       "opponents": [
-        "DDB-CHR-CORE-001",
+        "DDB-CHR-CORE-012",
         "DDB-CHR-CORE-023"
       ],
       "difficulty": "student"
     },
     "elite": {
       "opponentId": "DDB-CHR-CORE-006",
-      "difficultySteps": 1
+      "difficulty": "student"
     },
     "boss": {
       "opponentId": "DDB-CHR-CORE-029",
@@ -89,16 +94,17 @@
       "onLoss": "ch-033-1.lost"
     },
     "carbons": [
-      "DDB-CHR-CORE-001",
+      "DDB-CHR-CORE-012",
       "DDB-CHR-CORE-023"
     ]
   },
   "events": {
+    "file": "events.json",
     "act": "I",
     "mix": {
-      "chapter": 0,
-      "act": 0.5,
-      "global": 0.5
+      "chapter": 1,
+      "act": 0,
+      "global": 0
     }
   },
   "rewards": {
@@ -106,18 +112,49 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 2,
+        "amount": 8,
         "for": "protagonist"
       }
     ]
   },
   "consolation": {
     "tornPage": {
-      "id": "torn-ch-033-1",
-      "title": "A Roll of Two",
-      "text": "A practice notice with a die drawn in the margin. Two dots, circled once. The box for rerolls is blank."
+      "id": "torn-ch-033-1-beginner",
+      "title": "The Beginner's Line",
+      "text": "On the bout notice the instructor field is crossed through. Below it, printed with unusual care: BEGINNER."
     }
   },
-  "worldChanges": [],
+  "worldChanges": [
+    {
+      "id": "wc-falling-class-audit",
+      "when": "win",
+      "bulletin": {
+        "headline": "Falling Class is now audited.",
+        "body": "Two black belts went back on the rack. Someone has asked who issued them. The Corporate Ladder has a new stop about it."
+      },
+      "effects": [
+        {
+          "kind": "flag.set",
+          "flag": "world.falling-class-audit"
+        },
+        {
+          "kind": "ladder.eventAdd",
+          "events": [
+            "world-falling-class-audit"
+          ],
+          "flag": "world.falling-class-audit"
+        },
+        {
+          "kind": "banter.add",
+          "lines": [
+            "world-audit-gramma-1",
+            "world-audit-parry-1",
+            "world-audit-steve-1"
+          ],
+          "flag": "world.falling-class-audit"
+        }
+      ]
+    }
+  ],
   "retells": []
 }

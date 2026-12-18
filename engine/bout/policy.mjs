@@ -9,6 +9,10 @@
  * so one policy object can serve every session that asks for the same spec. Framework-free and deterministic.
  */
 import { coachedPolicy, difficultyPolicy } from "../bots/difficulty.mjs";
+import { withAnswerMemo } from "../bots/boss-memo.mjs";
+
+/** How often each level answers a revision 3 Boss's memo (engine/bots/boss-memo.mjs); a spec's `answerMemo` habit overrides it. */
+const ANSWER_MEMO = { student: 0.5, certified: 1, master: 1 };
 
 const cache = new Map();
 
@@ -26,18 +30,21 @@ export const validSpec = (spec) => Boolean(spec) && typeof spec === "object" && 
   && (spec.peeksAtHand === undefined || typeof spec.peeksAtHand === "boolean");
 
 /**
- * The policy for a spec, built once. A bare level is exactly `difficultyPolicy(level)`; habits or a peeking rule make
- * it `coachedPolicy(level, habits, { peeksAtHand })`. A string is read as `{ level }`.
+ * The policy for a spec, built once. A bare level is `difficultyPolicy(level)`; habits or a peeking rule make it
+ * `coachedPolicy(level, habits, { peeksAtHand })`. Either way it answers a revision 3 Boss's memo (the `answerMemo`
+ * habit, 0..1, defaulting by level), which changes nothing outside such a fight. A string is read as `{ level }`.
  */
 export function policyFor(spec) {
   const resolved = typeof spec === "string" ? { level: spec } : spec;
   if (!validSpec(resolved)) throw new Error(`Not a policy spec: ${JSON.stringify(spec)}`);
   const key = specKey(resolved);
   if (!cache.has(key)) {
-    const plain = resolved.habits === undefined && resolved.peeksAtHand === undefined;
-    cache.set(key, plain
+    const { answerMemo, ...habits } = resolved.habits ?? {};
+    const plain = !Object.keys(habits).length && resolved.peeksAtHand === undefined;
+    const policy = plain
       ? difficultyPolicy(resolved.level)
-      : coachedPolicy(resolved.level, resolved.habits ?? {}, resolved.peeksAtHand === undefined ? {} : { peeksAtHand: resolved.peeksAtHand }));
+      : coachedPolicy(resolved.level, habits, resolved.peeksAtHand === undefined ? {} : { peeksAtHand: resolved.peeksAtHand });
+    cache.set(key, withAnswerMemo(policy, answerMemo ?? ANSWER_MEMO[resolved.level] ?? 1));
   }
   return cache.get(key);
 }

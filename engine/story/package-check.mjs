@@ -12,6 +12,7 @@ import { QUIET_LANDINGS, packageEvents } from "./package.mjs";
 import { splitLine } from "./lines.mjs";
 import { OUTSIDE_KINDS, WORLD_EFFECT_KINDS } from "./world.mjs";
 import { setProblems } from "./event-sets.mjs";
+import { checkArcShape } from "./case-check.mjs";
 
 export const LIMITS = /* @__PURE__ */ Object.freeze({ passingShare: 0.15, shortcuts: 1, topologies: 4, line: 140, arcChapters: [4, 6], boardTiles: [24, 40], chapterEvents: 12, replayOnly: 6, deliveryShare: 0.4, nonNumericShare: 0.5, gambleHp: -6, gambleReceipts: -5, junctionLook: 12, perks: 40 });
 export const BEAT_KINDS = /* @__PURE__ */ Object.freeze(["caption", "line", "action", "choice", "cut", "illustration"]);
@@ -431,8 +432,7 @@ function checkHandoff(report, context, file, path, next) {
 function checkArc(report, context, arc) {
   const file = `arcs/${arc.id}.json`;
   if (!context.refs.fighters.has(arc.protagonistId)) report.error(file, "protagonistId", `"${arc.protagonistId}" is not a fighter's Catalog ID.`);
-  const [low, high] = LIMITS.arcChapters;
-  if ((arc.chapters ?? []).length < low || arc.chapters.length > high) report.error(file, "chapters", `an arc has ${low} to ${high} chapters; this one lists ${(arc.chapters ?? []).length}.`);
+  checkArcShape(report, context, file, arc, LIMITS.arcChapters);
   for (const [index, id] of (arc.chapters ?? []).entries()) if (!context.chapters.has(id)) report.error(file, `chapters[${index}]`, `"${id}" has no chapters/${id}/chapter.json.`);
   for (const [index, next] of (arc.next ?? []).entries()) checkHandoff(report, context, file, `next[${index}]`, next);
   checkCondition(report, file, "opensAfter", arc.opensAfter);

@@ -2,14 +2,18 @@
  * The career's schema and its level track: the Clearance Levels and their milestones, settling a career after any
  * change, and a brand-new career. Part of createEconomy (collection.mjs); every function here reads the economy context `e`.
  */
-import { STARTER_SOURCE, STUB, TICKET, addWallet, bookWallet, creditMerit, openLedger } from "./wallet.mjs";
+import { STARTER_SOURCE, STUB, TICKET, addWallet, bookWallet, creditMerit, milestoneSource, openLedger } from "./wallet.mjs";
 
 /**
  * The career's schema. 3: the wallet ledger. A build from before it (schema 2) reads a ledger career as newer, so its
  * guard stops it from storing or syncing a copy without the ledger. A schema-2 career opens its ledger on the way in
  * (what it holds is the baseline), so nothing about reading older careers changes.
+ * 4: each milestone's rewards on their own ledger source (wallet.mjs milestoneSource). A schema-3 build books them
+ * under the device, so a copy from each merged would pay every milestone twice: the schema-3 guard stops that build
+ * from syncing a schema-4 career, and a schema-3 career moves its milestone rewards once on the way in
+ * (migrations.mjs migrateMilestoneLedger), never adding to the balance.
  */
-export const CAREER_SCHEMA = 3;
+export const CAREER_SCHEMA = 4;
 /** The version of the one-collection migration (cut-over M10), kept on the career as `collectionMigration.version`. */
 export const COLLECTION_MIGRATION = 1;
 const QUARTERS = [25, 50, 75];
@@ -147,17 +151,18 @@ export function payRewards(e, wallet, rewards) {
  */
 export function claimLevels(e, state) {
   const { finalLevel, levelFor, levels, milestones, packs, payRewards } = e;
-  let next = state;
+  // The device's own changes are booked to it first; each milestone's rewards then go to that milestone's source.
+  let next = bookWallet(state);
   const claimed = [];
   for (const milestone of milestones) {
     if (milestone.merit > next.merit) break;
     if (milestone.quarter === null) {
       if (next.claimedLevels.includes(milestone.level)) continue;
-      next = { ...next, wallet: payRewards(next.wallet, milestone.rewards), claimedLevels: [...next.claimedLevels, milestone.level].sort((left, right) => left - right) };
+      next = bookWallet({ ...next, wallet: payRewards(next.wallet, milestone.rewards), claimedLevels: [...next.claimedLevels, milestone.level].sort((left, right) => left - right) }, milestoneSource(milestone.key));
       claimed.push({ level: milestone.level, rewards: milestone.rewards });
     } else {
       if ((next.claimedQuarters ?? []).includes(milestone.key)) continue;
-      next = { ...next, wallet: payRewards(next.wallet, milestone.rewards), claimedQuarters: [...(next.claimedQuarters ?? []), milestone.key] };
+      next = bookWallet({ ...next, wallet: payRewards(next.wallet, milestone.rewards), claimedQuarters: [...(next.claimedQuarters ?? []), milestone.key] }, milestoneSource(milestone.key));
       claimed.push({ level: milestone.level, quarter: milestone.quarter, rewards: milestone.rewards });
     }
   }
@@ -165,7 +170,7 @@ export function claimLevels(e, state) {
   if (after?.meritPerReward && next.merit >= finalLevel.meritTotal) {
     const earned = Math.floor((next.merit - finalLevel.meritTotal) / after.meritPerReward);
     for (let bonus = next.bonusRewards; bonus < earned; bonus += 1) {
-      next = { ...next, wallet: payRewards(next.wallet, after.rewards), bonusRewards: bonus + 1 };
+      next = bookWallet({ ...next, wallet: payRewards(next.wallet, after.rewards), bonusRewards: bonus + 1 }, milestoneSource(`bonus:${bonus + 1}`));
       claimed.push({ level: finalLevel.level, bonus: bonus + 1, rewards: after.rewards });
     }
   }
@@ -179,8 +184,8 @@ export function claimLevels(e, state) {
  * whole collection is owned every ticket turns into Merit (which can reach a level, and so on).
  */
 export function settle(e, state) {
-  const { claimLevels, claimSeries, migrateCurve, nothingLeftToCollect, packs, stubRate, unlockEverything } = e;
-  let next = migrateCurve(openLedger(state));
+  const { claimLevels, claimSeries, migrateCurve, migrateMilestoneLedger, nothingLeftToCollect, packs, stubRate, unlockEverything } = e;
+  let next = migrateCurve(migrateMilestoneLedger(openLedger(state)));
   const report = { stubsExchanged: 0, ticketsConverted: 0, meritFromTickets: 0, levels: [], series: [] };
   for (let guard = 0; guard < 1000; guard += 1) {
     if (!unlockEverything) { const paid = claimSeries(next); next = paid.state; report.series.push(...paid.claimed); }
@@ -202,7 +207,7 @@ export function settle(e, state) {
 export function newCareer(e, { profileId, createdAt, rngSeed }) {
   const { curveRevision, levels, packs, settle } = e;
   const blank = {
-    ledger: {}, ledgerSource: STARTER_SOURCE,
+    ledger: {}, ledgerSource: STARTER_SOURCE, milestoneLedger: true,
     schema: CAREER_SCHEMA, profileId, createdAt, packsRevision: packs.packsRevision, rngSeed: Number(rngSeed) >>> 0 || 1,
     packSerial: 0, starterKits: [], opened: [], packHistory: [], wallet: { [TICKET]: 0, [STUB]: 0 }, merit: 0, meritOnly: 0,
     claimedLevels: [], claimedQuarters: [], curveRevision, levelFloor: levels[0].level, keptRoster: [], modesUsed: [], claimedSeries: [], purchases: [], bonusRewards: 0, streak: { current: 0, best: 0, lastWinDay: null },

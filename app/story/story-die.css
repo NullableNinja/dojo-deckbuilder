@@ -1,0 +1,20 @@
+/* Story's paper die (moved out of story.css so the Corporate Ladder's corridor shares it: app/story/story-die.tsx).
+   Paper, ink numbers, a clipped shadow; a painted die when the art is there. Tumbles for a moment; under reduced motion
+   (the system setting or the player's Motion setting) it shows its face at once. Same look in light and dark: every
+   colour is a Paper-Fu token. */
+.saga-die { display: grid; flex: none; place-items: center; width: 44px; height: 44px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 2px solid var(--pf-ink); border-radius: 8px; box-shadow: 2px 3px 0 var(--pf-line-strong); }
+.saga-die i { font: 400 26px/1 var(--pf-display); font-style: normal; }
+.saga-die.is-painted { position: relative; border: 0; background: none; box-shadow: none; color: var(--pf-manila-ink); }
+.saga-die.is-painted img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.saga-die.is-painted :is(i, small) { position: relative; transform: translateY(-2px); }
+.saga-die.is-painted i { font-size: 22px; }
+.saga-die.is-painted.is-small i { font-size: 15px; }
+.saga-die small { padding: 0 2px; font: 800 9px/1.1 var(--pf-label); text-align: center; text-transform: uppercase; }
+.saga-die.is-idle { width: 36px; height: 36px; background: var(--pf-surface-raised); }
+.saga-die.is-idle i { font-size: 24px; }
+.saga-die.is-tumbling { animation: saga-tumble .26s cubic-bezier(.3, .7, .4, 1) infinite; }
+.saga-die.is-small { width: 30px; height: 30px; border-radius: 6px; box-shadow: 1px 2px 0 var(--pf-line-strong); }
+.saga-die.is-small i { font-size: 18px; }
+@keyframes saga-tumble { 0% { rotate: 0deg; translate: 0 0; } 35% { rotate: 120deg; translate: 0 -8px; } 70% { rotate: 250deg; translate: 0 -3px; } 100% { rotate: 360deg; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .saga-die.is-tumbling { animation: none; } }
+:root[data-motion="reduced"] .saga-die.is-tumbling { animation: none; }

@@ -2,73 +2,121 @@
   "scenes": {
     "ch-006-1.open": {
       "backdrop": "night-shift-reception-kiosk",
-      "legacyIds": [
-        "006-chapter-1:preMatch"
-      ],
+      "legacyIds": [],
       "cast": [
         {
           "id": "DDB-CHR-CORE-006",
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-005",
+          "id": "DDB-CHR-CORE-001",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "action",
-          "text": "You put Steve’s pink bill beside a blue coupon. The same little box has a tick in it. Only the names and amounts differ."
-        },
-        {
-          "id": "b2",
           "kind": "caption",
-          "text": "I marked the minute the new bill came out. I used pencil. The one in pen was still warm when the next one arrived.",
-          "delivery": "night_book"
+          "delivery": "night_book",
+          "text": "Entry. Wednesday. Mr. Carl came to the desk with a coupon book under one arm and a plastic sleeve on his belt. He asked for a dry square.",
+          "id": "o1"
         },
         {
-          "id": "b3",
+          "kind": "action",
+          "text": "You clear one. Carl lays a blue coupon beside Steve's pink invoice. The same little box is ticked on both.",
+          "id": "o2"
+        },
+        {
           "kind": "line",
-          "text": "I sold memberships for four cents to anyone who couldn’t afford a lesson. See that fold? It used to hide what people paid.",
           "speaker": "DDB-CHR-CORE-006",
+          "text": "I sold memberships for four cents to anyone who couldn't afford a lesson. One lesson, one stop, no renewal.",
           "cue": {
             "visual": "reveal"
-          }
+          },
+          "id": "o3"
         },
         {
-          "id": "b4",
           "kind": "line",
-          "text": "A pupil could put their hand on the counter and I’d slide the slip under it. Nobody else needed to see.",
-          "speaker": "DDB-CHR-CORE-006"
+          "speaker": "DDB-CHR-CORE-006",
+          "text": "I folded the price under, so nobody else had to see it. Now every copy renews itself. Look.",
+          "id": "o4"
         },
         {
-          "id": "b5",
-          "kind": "line",
-          "text": "Now it prints their names on a list where everyone can see who owes what. Agent, start with the ones who stopped coming.",
-          "speaker": "DDB-CHR-CORE-006"
-        },
-        {
-          "id": "b6",
-          "kind": "action",
-          "text": "A paper clip scratches the PRICELESS sleeve on Carl’s belt. He polishes the scratch with a cuff before he looks up."
-        },
-        {
-          "id": "b7",
-          "kind": "line",
-          "text": "The original’s in here. For this first pass you can use the copies. I want to keep one piece of paper where I can see it.",
-          "speaker": "DDB-CHR-CORE-006"
-        },
-        {
-          "id": "b8",
           "kind": "caption",
-          "text": "Coach Karen put the whole book in a binder. We listened to the copier make a bill for having put it away.",
-          "delivery": "night_book"
+          "delivery": "memo",
+          "text": "Renewal: automatic, at the discretion of the Administrator.",
+          "id": "o5"
+        },
+        {
+          "kind": "action",
+          "text": "In the doorway, Sensei Ducktape puts his mug down very carefully on a shelf that isn't there. He catches it.",
+          "cue": {
+            "visual": "quiet"
+          },
+          "id": "o6"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-030",
+          "text": "Every office has an administrator, Carl. The landlord's people, probably. Carry on.",
+          "id": "o7"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-006",
+          "text": "The original is in here. It's the only paper that says what they actually agreed to. I'm not ready to take it out.",
+          "id": "o8"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-001",
+          "text": "Then don't, dear. Find me the pupils first. We'll know who they are before we ask the paper.",
+          "id": "o9"
+        },
+        {
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "Whose refund do you start with?",
+          "options": [
+            {
+              "label": "The pupils who stopped coming.",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.carl-lapsed-first"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.carl-found-the-lapsed"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "The pupils who still come.",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.carl-regulars-first"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.carl-kept-the-regulars"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "ch-006-1.mid": {
-      "backdrop": "office-cubicle-maze",
+      "backdrop": "wellness-produce-counter",
       "legacyIds": [],
       "cast": [
         {
@@ -76,26 +124,38 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-005",
+          "id": "DDB-CHR-CORE-001",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Thirty-eight since breakfast. One student brought coins in a lunch bag. Agent, mark which slips they actually agreed to.",
-          "speaker": "DDB-CHR-CORE-005"
+          "speaker": "DDB-CHR-CORE-006",
+          "text": "Thirty-eight since breakfast. One pupil paid in coins from a lunch bag. Agent, mark which slips they actually signed.",
+          "id": "m1"
         },
         {
-          "id": "director-after-1",
           "kind": "action",
-          "text": "You raise one copy to the light. A second “renew” is printed across the space where the student would have signed."
+          "text": "You raise a copy to the light. A second “renew” is printed across the space where the pupil would have signed.",
+          "id": "m2"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-006",
+          "text": "That fold used to hide what they paid. Now it hides what they owe.",
+          "id": "m3"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-001",
+          "text": "The refund drawer has a lock on it, sweetheart. Whoever has the key gets to decide who's owed.",
+          "id": "m4"
         }
       ]
     },
     "ch-006-1.pre-boss": {
-      "backdrop": "office-cubicle-maze",
+      "backdrop": "hearing-exhibit-table",
       "legacyIds": [],
       "cast": [
         {
@@ -103,27 +163,61 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-005",
+          "id": "DDB-CHR-CORE-001",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "line",
-          "text": "I’ll demonstrate the lesson the first coupon bought. Keep the machine off and count how many lessons I actually teach.",
-          "speaker": "DDB-CHR-CORE-006"
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Mr. Carl asked me to hold the sleeve by its edge. I kept the opening facing him.",
+          "id": "p1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "Agreed. The Agent will keep both copies on the table. The student’s refund stays open either way.",
-          "speaker": "DDB-CHR-CORE-005"
+          "speaker": "DDB-CHR-CORE-006",
+          "text": "The first pupil paid me four cents out of their bus fare. I walked them to the stop. I can still tell you which pocket.",
+          "id": "p2"
+        },
+        {
+          "kind": "action",
+          "text": "Carl takes out the four-cent receipt himself. Your thumb, on the sleeve's back pocket, finds a smaller paper folded round a navy thread.",
+          "cue": {
+            "visual": "reveal"
+          },
+          "id": "p3"
+        },
+        {
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "Clearance counter. One jar of mustard, sharp. Morning of the nineteenth Family Wellness Exhibition. No exchanges, even opened.",
+          "id": "p4"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-006",
+          "text": "You found that one, not me. I sold that jar. Best markdown I ever made. I never said who bought it, and I'm not starting tonight.",
+          "id": "p5"
+        },
+        {
+          "kind": "action",
+          "text": "Parry holds out a hand. You wait. She puts it back in her apron without touching the thread.",
+          "cue": {
+            "visual": "quiet"
+          },
+          "id": "p6"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-001",
+          "text": "Navy. Hm. One round, Carl. Then I'd like a minute.",
+          "id": "p7"
         }
       ]
     },
     "ch-006-1.vs": {
-      "backdrop": "office-cubicle-maze",
+      "backdrop": "hearing-exhibit-table",
       "legacyIds": [],
       "cast": [
         {
@@ -131,102 +225,100 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-005",
+          "id": "DDB-CHR-CORE-001",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "caption",
-          "text": "Filed for demonstration: one lesson offered, one lesson accepted. Agent to record any further lesson separately.",
-          "delivery": "minutes"
-        },
-        {
-          "id": "b2",
-          "kind": "caption",
-          "text": "Coach Karen requested that I write the words “further lesson” in exactly that order, with room around them.",
-          "delivery": "night_book"
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-006",
+          "text": "One lesson, one stop, no renewal. That's the only coupon I ever printed. Agent, you may hold the sleeve.",
+          "id": "v1"
         }
       ]
     },
     "ch-006-1.won": {
-      "backdrop": "office-cubicle-maze",
-      "legacyIds": [
-        "006-chapter-1:victory"
-      ],
+      "backdrop": "hearing-exhibit-table",
+      "legacyIds": [],
       "cast": [
         {
           "id": "DDB-CHR-CORE-006",
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-005",
+          "id": "DDB-CHR-CORE-001",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "One start. One stop. At four cents a lesson, Agent, what’s the bill?",
-          "speaker": "DDB-CHR-CORE-006"
+          "speaker": "DDB-CHR-CORE-006",
+          "text": "One start. One stop. At four cents a lesson, Agent, what's the bill?",
+          "id": "w1"
         },
         {
-          "id": "b2",
           "kind": "action",
-          "text": "You place a four-cent receipt on the empty mat. Carl deals out fresh copies. Each has a term the previous one didn’t.",
-          "cue": {
-            "visual": "reveal"
-          }
+          "text": "You lay the original over the copies. The original has room for one lesson. The copies have room for ever.",
+          "id": "w2"
         },
         {
-          "id": "b3",
-          "kind": "line",
-          "text": "That one bills for a fall that hasn’t happened. My offer was a place to get back up.",
-          "speaker": "DDB-CHR-CORE-006"
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "Copied memberships void. Fees paid under them to be returned. Original enclosed, at the owner's request, in its sleeve.",
+          "id": "w3"
         },
         {
-          "id": "b4",
           "kind": "line",
-          "text": "Send the first agreed terms and a copy of the new charge. Somebody has to say who accepted the second one.",
-          "speaker": "DDB-CHR-CORE-005"
+          "speaker": "DDB-CHR-CORE-006",
+          "text": "Help me hand back the actual coins. I know who walked three stops to save the fare.",
+          "id": "w4"
         },
         {
-          "id": "b5",
+          "kind": "action",
+          "text": "You count four cents into a pupil's palm. They put one straight into the gap where the latch on their bag used to be.",
+          "id": "w5"
+        },
+        {
           "kind": "line",
-          "text": "You can file those copies. I’ll bring the sleeve when I can put it down without thinking it will walk off.",
-          "speaker": "DDB-CHR-CORE-006"
+          "speaker": "DDB-CHR-CORE-006",
+          "text": "I never wanted anybody to owe me. I wanted them to come back.",
+          "id": "w6"
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Mrs. Parry asked me to leave a line blank. She would tell me later what she wanted on it. I left two, in case.",
+          "id": "w7"
         }
       ]
     },
     "ch-006-1.lost": {
-      "backdrop": "office-cubicle-maze",
-      "legacyIds": [
-        "006-chapter-1:defeat"
-      ],
+      "backdrop": "hearing-exhibit-table",
+      "legacyIds": [],
       "cast": [
         {
           "id": "DDB-CHR-CORE-006",
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-005",
+          "id": "DDB-CHR-CORE-001",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "I’m down. The pupil’s still owed an honest bill. Don’t write my score across their complaint.",
-          "speaker": "DDB-CHR-CORE-006"
+          "speaker": "DDB-CHR-CORE-006",
+          "text": "I'm down. The pupil is still owed an honest bill. Don't write my score across their complaint.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "I won’t. Agent, put it in two columns. Carl, take a minute before you offer me the next demonstration.",
-          "speaker": "DDB-CHR-CORE-005"
+          "speaker": "DDB-CHR-CORE-001",
+          "text": "I won't, dear. Take your minute. The sleeve can stay shut.",
+          "id": "l2"
         }
       ]
     }

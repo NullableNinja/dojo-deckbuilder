@@ -403,13 +403,13 @@
       "cases": {
         "seed-1": {
           "codeRoundTrip": {
-            "backHash": "ab0cd61ff90c9dac",
-            "codeLength": 796
+            "backHash": "2b872835b2945124",
+            "codeLength": 918
           },
-          "level": 1450,
-          "merit": 1342,
+          "level": 1410,
+          "merit": 1302,
           "meritOnly": 108,
-          "stateHash": "f6f24d7001ea504c",
+          "stateHash": "94cd58ef4d8ff6ef",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -423,8 +423,8 @@
             },
             "job-board": {
               "eligible": true,
-              "merit": 150,
-              "payrollHash": "abd549e6171fd0c5"
+              "merit": 110,
+              "payrollHash": "0efb1e9d065d9bd8"
             },
             "ladder-run": {
               "eligible": true,
@@ -495,13 +495,13 @@
         },
         "seed-13": {
           "codeRoundTrip": {
-            "backHash": "cbb58d86e8caa2ef",
-            "codeLength": 782
+            "backHash": "491988c07c0f2f31",
+            "codeLength": 903
           },
-          "level": 1360,
-          "merit": 1252,
+          "level": 1320,
+          "merit": 1212,
           "meritOnly": 108,
-          "stateHash": "d9afe55c5daa685b",
+          "stateHash": "227ada132582ad80",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -515,8 +515,8 @@
             },
             "job-board": {
               "eligible": true,
-              "merit": 150,
-              "payrollHash": "4ea933656fbd1305"
+              "merit": 110,
+              "payrollHash": "695061d40d625461"
             },
             "ladder-run": {
               "eligible": true,
@@ -587,13 +587,13 @@
         },
         "seed-2": {
           "codeRoundTrip": {
-            "backHash": "c96f17e1b5c9b4aa",
-            "codeLength": 803
+            "backHash": "9f69a215d7eec547",
+            "codeLength": 930
           },
-          "level": 1624,
-          "merit": 1548,
+          "level": 1584,
+          "merit": 1508,
           "meritOnly": 76,
-          "stateHash": "d8c04fe75e0afa36",
+          "stateHash": "aeb8e60d2536fb50",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -607,8 +607,8 @@
             },
             "job-board": {
               "eligible": true,
-              "merit": 150,
-              "payrollHash": "d6dfd5b740f18078"
+              "merit": 110,
+              "payrollHash": "0f804058c4fec59c"
             },
             "ladder-run": {
               "eligible": true,
@@ -679,13 +679,13 @@
         },
         "seed-3": {
           "codeRoundTrip": {
-            "backHash": "94ead1797a8fb26c",
-            "codeLength": 786
+            "backHash": "fa12282c661b0344",
+            "codeLength": 894
           },
-          "level": 1199,
-          "merit": 1123,
+          "level": 1159,
+          "merit": 1083,
           "meritOnly": 76,
-          "stateHash": "be09d5b97fa97f0e",
+          "stateHash": "c79558a733002b26",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -699,8 +699,8 @@
             },
             "job-board": {
               "eligible": true,
-              "merit": 150,
-              "payrollHash": "011e9483ea07488b"
+              "merit": 110,
+              "payrollHash": "1265605f2b18cc93"
             },
             "ladder-run": {
               "eligible": true,
@@ -771,13 +771,13 @@
         },
         "seed-5": {
           "codeRoundTrip": {
-            "backHash": "498a12f4be5016b3",
-            "codeLength": 808
+            "backHash": "142c4d5e8f29f5e2",
+            "codeLength": 935
           },
-          "level": 1559,
-          "merit": 1483,
+          "level": 1519,
+          "merit": 1443,
           "meritOnly": 76,
-          "stateHash": "4dd7c29a1ad3d195",
+          "stateHash": "67d0099e280f38c3",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -791,8 +791,8 @@
             },
             "job-board": {
               "eligible": true,
-              "merit": 150,
-              "payrollHash": "3c9743ff8e4f2816"
+              "merit": 110,
+              "payrollHash": "9c5f46df280e1a2a"
             },
             "ladder-run": {
               "eligible": true,
@@ -863,13 +863,13 @@
         },
         "seed-8": {
           "codeRoundTrip": {
-            "backHash": "46a80a907b92763b",
-            "codeLength": 788
+            "backHash": "0035e621f69bab21",
+            "codeLength": 895
           },
-          "level": 1259,
-          "merit": 1183,
+          "level": 1219,
+          "merit": 1143,
           "meritOnly": 76,
-          "stateHash": "b082c4a51de80a31",
+          "stateHash": "129e8cd7b5ebedd3",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -883,8 +883,8 @@
             },
             "job-board": {
               "eligible": true,
-              "merit": 150,
-              "payrollHash": "4ea933656fbd1305"
+              "merit": 110,
+              "payrollHash": "00138138ec9f1446"
             },
             "ladder-run": {
               "eligible": true,
@@ -948,7 +948,7 @@
             }
           },
           "wallet": {
-            "booster-ticket": 12,
+            "booster-ticket": 10,
             "foil-sheet": 10,
             "ticket-stub": 2
           }
@@ -1299,170 +1299,170 @@
     "ladder-auto-styles": {
       "cases": {
         "balanced/seed-1": {
-          "boutHash": "8b2cecdaeac847b3",
-          "hp": 0,
-          "merit": 124,
-          "orderLogHash": "ab11de21e2f753f3",
-          "receiptsHash": "1dd0c5f0e293fd71",
-          "status": "lost",
-          "stop": 92,
-          "stopReason": "run-over",
-          "tally": {
-            "bouts": 25,
-            "choices": 65,
-            "merit": 347,
-            "unpaid": 0,
-            "won": 22
-          }
-        },
-        "balanced/seed-2": {
-          "boutHash": "01e631d86e2c2b11",
-          "hp": 64,
-          "merit": 132,
-          "orderLogHash": "f6d1b54ea704de5e",
-          "receiptsHash": "ec70fc03dac83cbc",
-          "status": "won",
-          "stop": 111,
-          "stopReason": "run-over",
-          "tally": {
-            "bouts": 30,
-            "choices": 79,
-            "merit": 366,
-            "unpaid": 0,
-            "won": 29
-          }
-        },
-        "combo-hunter/seed-1": {
-          "boutHash": "ef207b70bf2326df",
+          "boutHash": "8811117e957ae04c",
           "hp": 0,
           "merit": 96,
-          "orderLogHash": "d1d9ed98de60659d",
-          "receiptsHash": "e981ae531d299558",
+          "orderLogHash": "e604cbc5e4ed2903",
+          "receiptsHash": "0bf6fb05646eb83d",
           "status": "lost",
-          "stop": 75,
+          "stop": 79,
           "stopReason": "run-over",
           "tally": {
             "bouts": 21,
-            "choices": 53,
+            "choices": 59,
             "merit": 271,
             "unpaid": 0,
             "won": 19
           }
         },
-        "combo-hunter/seed-2": {
-          "boutHash": "f3a8e243fc7d4ede",
-          "hp": 65,
-          "merit": 146,
-          "orderLogHash": "c0b010fc7947be16",
-          "receiptsHash": "6f3f7d426878db11",
+        "balanced/seed-2": {
+          "boutHash": "74a2a7a38b0a95de",
+          "hp": 67,
+          "merit": 131,
+          "orderLogHash": "88d8e2483bc23be1",
+          "receiptsHash": "75502749d1a4781d",
           "status": "won",
-          "stop": 111,
+          "stop": 117,
           "stopReason": "run-over",
           "tally": {
-            "bouts": 30,
-            "choices": 78,
-            "merit": 404,
+            "bouts": 29,
+            "choices": 89,
+            "merit": 362,
+            "unpaid": 0,
+            "won": 29
+          }
+        },
+        "combo-hunter/seed-1": {
+          "boutHash": "835e79c6c842d8ce",
+          "hp": 73,
+          "merit": 153,
+          "orderLogHash": "cc58750ad6c8ae3f",
+          "receiptsHash": "f8d0fb9183e65fb6",
+          "status": "won",
+          "stop": 117,
+          "stopReason": "run-over",
+          "tally": {
+            "bouts": 28,
+            "choices": 90,
+            "merit": 426,
+            "unpaid": 0,
+            "won": 28
+          }
+        },
+        "combo-hunter/seed-2": {
+          "boutHash": "72f3a41d3c84e639",
+          "hp": 50,
+          "merit": 129,
+          "orderLogHash": "d1749209bd1835c6",
+          "receiptsHash": "dfb392c02df132fa",
+          "status": "won",
+          "stop": 117,
+          "stopReason": "run-over",
+          "tally": {
+            "bouts": 29,
+            "choices": 87,
+            "merit": 358,
             "unpaid": 0,
             "won": 29
           }
         },
         "defensive/seed-1": {
-          "boutHash": "fd76561ef8b75f55",
-          "hp": 70,
-          "merit": 157,
-          "orderLogHash": "05e2ede3fe9fd638",
-          "receiptsHash": "3c520efb309b6238",
-          "status": "won",
-          "stop": 111,
+          "boutHash": "adac68a4c49f852e",
+          "hp": 0,
+          "merit": 100,
+          "orderLogHash": "35ec49134fc4f783",
+          "receiptsHash": "9bfbfe35b43a59c6",
+          "status": "lost",
+          "stop": 79,
           "stopReason": "run-over",
           "tally": {
-            "bouts": 28,
-            "choices": 79,
-            "merit": 437,
+            "bouts": 21,
+            "choices": 59,
+            "merit": 282,
             "unpaid": 0,
-            "won": 28
+            "won": 19
           }
         },
         "defensive/seed-2": {
-          "boutHash": "184b29017691c919",
-          "hp": 56,
-          "merit": 153,
-          "orderLogHash": "45f33cdef5707579",
-          "receiptsHash": "4fc9cd020fbbd54f",
+          "boutHash": "fee3f8133482af53",
+          "hp": 65,
+          "merit": 140,
+          "orderLogHash": "0887e129c67db0a7",
+          "receiptsHash": "641cd4021f32cc50",
           "status": "won",
-          "stop": 111,
+          "stop": 117,
           "stopReason": "run-over",
           "tally": {
-            "bouts": 29,
-            "choices": 79,
-            "merit": 426,
+            "bouts": 31,
+            "choices": 88,
+            "merit": 389,
             "unpaid": 0,
             "won": 29
           }
         },
         "offensive/seed-1": {
-          "boutHash": "646d9b6519e36c28",
+          "boutHash": "ecfd4d146387db33",
           "hp": 0,
           "merit": 96,
-          "orderLogHash": "7f9e591d5afdb831",
+          "orderLogHash": "48ad57ff29e0fe81",
           "receiptsHash": "e981ae531d299558",
           "status": "lost",
-          "stop": 75,
+          "stop": 79,
           "stopReason": "run-over",
           "tally": {
             "bouts": 21,
-            "choices": 53,
+            "choices": 59,
             "merit": 271,
             "unpaid": 0,
             "won": 19
           }
         },
         "offensive/seed-2": {
-          "boutHash": "63cdac7278faad91",
+          "boutHash": "d45b2540164ea2a3",
           "hp": 0,
-          "merit": 121,
-          "orderLogHash": "9275ec23c2078d4c",
-          "receiptsHash": "f7c14eadb4025220",
+          "merit": 57,
+          "orderLogHash": "d87fd9ecfe6eadca",
+          "receiptsHash": "a466cfb700cf4348",
           "status": "lost",
-          "stop": 92,
+          "stop": 58,
           "stopReason": "run-over",
           "tally": {
-            "bouts": 27,
-            "choices": 65,
-            "merit": 337,
+            "bouts": 16,
+            "choices": 43,
+            "merit": 162,
             "unpaid": 0,
-            "won": 23
+            "won": 14
           }
         },
         "tempo/seed-1": {
-          "boutHash": "484e26e9f32a3091",
+          "boutHash": "ebeb7cd9daf1018d",
           "hp": 0,
           "merit": 67,
-          "orderLogHash": "0aa819d1b20ad82a",
+          "orderLogHash": "7d64329b54c7f991",
           "receiptsHash": "b2639bc355ae92bc",
           "status": "lost",
-          "stop": 55,
+          "stop": 58,
           "stopReason": "run-over",
           "tally": {
             "bouts": 15,
-            "choices": 40,
+            "choices": 45,
             "merit": 191,
             "unpaid": 0,
             "won": 13
           }
         },
         "tempo/seed-2": {
-          "boutHash": "3d2a9d64b09c6c2a",
+          "boutHash": "359f3fa7f152da07",
           "hp": 0,
           "merit": 63,
-          "orderLogHash": "415b32c616412c1c",
+          "orderLogHash": "0af22f0a9ba53b87",
           "receiptsHash": "b67978dcc91bcfa8",
           "status": "lost",
-          "stop": 55,
+          "stop": 58,
           "stopReason": "run-over",
           "tally": {
             "bouts": 16,
-            "choices": 39,
+            "choices": 43,
             "merit": 180,
             "unpaid": 0,
             "won": 14
@@ -1757,8 +1757,8 @@
     "save-round-trip": {
       "cases": {
         "full": {
-          "bundleHash": "75281273ac3ae238",
-          "landedHash": "ad23d0a954b97c1f",
+          "bundleHash": "63b42796a33829f1",
+          "landedHash": "1722b1c3b37e6350",
           "landedKeys": [
             "paper-fu:auto-finished-v1",
             "paper-fu:auto-speed",
@@ -1840,8 +1840,8 @@
           "transferIsLossless": true
         },
         "light": {
-          "bundleHash": "4c0f44361f3a8756",
-          "landedHash": "c18346b4db6c1f96",
+          "bundleHash": "d64b9f39ef490282",
+          "landedHash": "7a2eef00cac38e72",
           "landedKeys": [
             "paper-fu:auto-speed",
             "paper-fu:auto-style.c985fe8bbc61c3537c78a92e3be4d320",
@@ -1915,57 +1915,57 @@
     "story-chapter": {
       "cases": {
         "seed-1": {
-          "actionHash": "540b1d38244fc84e",
-          "actions": 65,
-          "bouts": 4,
-          "hp": 26,
-          "stateHash": "2601f10bb4671de9",
-          "statsHash": "a05e95b449476b68",
+          "actionHash": "427ee2723dade9b0",
+          "actions": 70,
+          "bouts": 3,
+          "hp": 21,
+          "stateHash": "58e38bbd6ee9360e",
+          "statsHash": "77ba30655334f8a7",
           "status": "won"
         },
         "seed-13": {
-          "actionHash": "ae69b4e60e77f94a",
-          "actions": 71,
-          "bouts": 4,
-          "hp": 11,
-          "stateHash": "0579bd9dcf2863e2",
-          "statsHash": "a1c67a2499ba0a04",
-          "status": "won"
+          "actionHash": "0d7d5f0e1620f8ab",
+          "actions": 65,
+          "bouts": 3,
+          "hp": 31,
+          "stateHash": "0c49215e4f703f0c",
+          "statsHash": "8cc2b255e4af297c",
+          "status": "lost"
         },
         "seed-2": {
-          "actionHash": "981814d38eeaeca3",
-          "actions": 57,
+          "actionHash": "6355dfa1b12cb745",
+          "actions": 58,
           "bouts": 3,
-          "hp": 29,
-          "stateHash": "a3bd898f109f7ede",
-          "statsHash": "ed6056aba862efe9",
+          "hp": 27,
+          "stateHash": "8fcd13df7aab75af",
+          "statsHash": "9cabdfa6b080e793",
           "status": "won"
         },
         "seed-3": {
-          "actionHash": "b66f5eb9818e7f52",
-          "actions": 79,
+          "actionHash": "ff99db5463fe922f",
+          "actions": 77,
           "bouts": 4,
-          "hp": 21,
-          "stateHash": "007ce647e7812f94",
-          "statsHash": "ce02575277c36c96",
+          "hp": 18,
+          "stateHash": "9774ff083ce5846b",
+          "statsHash": "26985a721e7d1362",
           "status": "lost"
         },
         "seed-5": {
-          "actionHash": "eea3b3cb8cf067b4",
-          "actions": 70,
+          "actionHash": "aa5f4c4d9b5d0dda",
+          "actions": 71,
           "bouts": 4,
-          "hp": 11,
-          "stateHash": "db115f5176816230",
-          "statsHash": "f841b4127b09a298",
+          "hp": 10,
+          "stateHash": "374d32e4bc397abe",
+          "statsHash": "1ef16738f5df6b40",
           "status": "won"
         },
         "seed-8": {
-          "actionHash": "1088afd13eb4fc56",
-          "actions": 67,
+          "actionHash": "06506cd7d6fb8bf0",
+          "actions": 57,
           "bouts": 4,
-          "hp": 20,
-          "stateHash": "1302f49dbc8c7ebf",
-          "statsHash": "b47aca937d5950cc",
+          "hp": 19,
+          "stateHash": "92b579d5d4cde1eb",
+          "statsHash": "97b1c597b51d2e13",
           "status": "won"
         }
       },

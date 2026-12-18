@@ -178,6 +178,22 @@ export const hireMerit = (earnRules, contract) => ideaPay(earnRules, HIRING_ROUN
 /** The receipt id of one hire's pay, so a hire is paid once however often it is filed. */
 export const hireReceiptId = (contract, at) => `temp-contract:${contract.id}:${at}`;
 
+/**
+ * How many other contracts were already hired at full pay on `day`, counted from the career's own filed receipts (never
+ * from the contract record, which a player can edit): the first contracts paid on a day, in filing order, are the
+ * full-pay ones. A contract already paid today keeps its place. `dayOf(at)`: a receipt time's local day.
+ */
+export function fullPaidContractsToday(receipts, contractId, day, dayOf) {
+  const order = [];
+  for (const receipt of receipts ?? []) {
+    if (receipt?.mode !== `idea:${HIRING_ROUND_RULE}` || typeof receipt.matchId !== "string" || dayOf(receipt.at) !== day) continue;
+    const id = receipt.matchId.split(":")[1];
+    if (!order.includes(id)) order.push(id);
+  }
+  const place = order.indexOf(String(contractId));
+  return place >= 0 ? place : order.length;
+}
+
 // ---------- The saved record ----------
 
 /**

@@ -179,13 +179,14 @@ test("save codes and stored records carry Merit only; a damaged value reads as n
   assert.equal(normalizeState({ ...state, meritOnly: -5 }).meritOnly, 0);
 });
 
-test("merge rules: two devices keep the larger counted Merit and the larger Merit only, never more than either earned, and never a lower level", () => {
+test("merge rules: two devices keep the copy with the larger lifetime Merit (counted and Merit only together), never more than either earned, and never a lower level", () => {
   const base = fresh(21);
   const phone = economy.applySparringSheet(economy.applyMatchResult(base, receipt({ matchId: "p1" })).state, { sheetId: "phone", reports: [{ won: true }, { won: true }], day: DAY }).state;
   const laptop = economy.applyMatchResult(economy.applyMatchResult(base, receipt({ matchId: "l1" })).state, receipt({ matchId: "l2", result: "loss" })).state;
   const merged = economy.mergeCareers(phone, laptop);
-  assert.equal(merged.merit, Math.max(phone.merit, laptop.merit));
-  assert.equal(merged.meritOnly, Math.max(phone.meritOnly, laptop.meritOnly));
+  const richer = lifetime(phone) >= lifetime(laptop) ? phone : laptop;
+  assert.equal(lifetime(merged), Math.max(lifetime(phone), lifetime(laptop)), "never more than either copy earned, never less than the larger");
+  assert.deepEqual([merged.merit, merged.meritOnly], [richer.merit, richer.meritOnly], "the pair travels together");
   assert.ok(economy.levelOf(merged) >= Math.max(economy.levelOf(phone), economy.levelOf(laptop)));
   const swapped = economy.mergeCareers(laptop, phone);
   assert.equal(swapped.merit, merged.merit);

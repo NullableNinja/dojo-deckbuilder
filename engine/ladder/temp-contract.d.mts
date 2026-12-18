@@ -45,6 +45,7 @@ export declare function signsAtFullPay(rule: TempPayRule, contractsSignedToday: 
 export declare const HIRING_ROUND_RULE: "hiring-round";
 export declare function hireMerit(earnRules: unknown, contract: Pick<TempContract, "fullPay">): number;
 export declare function hireReceiptId(contract: TempContract, at: number): string;
+export declare function fullPaidContractsToday(receipts: readonly { matchId?: unknown; mode?: unknown; at?: string | null }[] | null | undefined, contractId: string, day: string, dayOf: (at: string | null) => string | null): number;
 export declare const EMPTY_TEMP_SAVE: Readonly<TempContractSave>;
 export declare function tempContractProblems(contract: unknown): string[];
 export declare function readTempSave(saved: unknown): TempContractSave;

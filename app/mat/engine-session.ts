@@ -417,6 +417,14 @@ export class EngineSession extends BoutSessionClass {
   restart(): EngineSession {
     return new EngineSession(this.setup, this.customPolicy);
   }
+
+  /**
+   * "Start over" mid-match: the same fighters and table, reshuffled. The new seed is derived from the old one and how
+   * many times this bout was started over (seeded, never random), so starting over is never a way to replay a known deal.
+   */
+  startOver(restarts: number): EngineSession {
+    return new EngineSession({ ...this.setup, seed: restartSeed(this.setup.seed, restarts) }, this.customPolicy);
+  }
 }
 
 /** A requested setup made ready to play: its printing, revision, card pool, assists and career decided once. */
@@ -430,4 +438,11 @@ function normaliseSetup(requested: SessionSetup): SessionSetup {
   const { definition } = clashData();
   const assisted = withAllowedAssists(withCardPool(revised, EngineSession.cardPoolSource), assistHouseRules(definition), openingPackSeats(definition));
   return { ...assisted, edition: editionOf(setup), tableRevision, career: setup.career ?? (setup.table && "cardPool" in setup.table ? Boolean(setup.table.cardPool) : EngineSession.careerSource()) };
+}
+
+/** The seed of a bout started over for the `restarts`th time: FNV-1a of the old seed and the count, never 0. */
+export function restartSeed(seed: number, restarts: number): number {
+  let hash = 0x811c9dc5;
+  for (const char of `${seed}:start-over:${restarts}`) hash = Math.imul(hash ^ char.charCodeAt(0), 0x01000193) >>> 0;
+  return (hash & 0x7fffffff) || 1;
 }

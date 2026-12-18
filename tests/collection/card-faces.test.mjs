@@ -5,7 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { BADGE_PATHS, FRAMES, ICON_PATHS, familyOf, frameOf, spineWord } from "../../app/cards/card-frame.ts";
-import { faceModel, faceSpeech, keyStatOf, limitOf, zoneWordOf } from "../../app/cards/card-face-model.ts";
+import { faceModel, faceSpeech, keyStatOf, limitOf, seriesLine, zoneWordOf } from "../../app/cards/card-face-model.ts";
 import { phraseStep, summarize } from "../../app/cards/card-summary.ts";
 import { NOT_NOW, handReasons, marketWhy, stateSpeech, whyChip, whySentence } from "../../app/mat/why-chip.ts";
 import { WHY_NOT_KINDS } from "../../engine/why-not.mjs";
@@ -305,4 +305,10 @@ test("the Forge's unofficial mark keeps clear of the badge word and the 10 px fl
 test("the inspector beside the card keeps the 10 px floor, and a lifted card hides the fan's why-chips", () => {
   assert.doesNotMatch(read("app/cards/card-inspector.css"), /font-size: [6-9](\.\d+)?px/);
   assert.match(read("app/mat/phone-mat.css"), /\.phone-mat\.has-stand \.pm-fan \.sf-why \{ visibility: hidden; \}/);
+});
+
+test("the series line says a type once when the design repeats it (Location cards)", () => {
+  assert.equal(seriesLine("Location", "Location"), "Location");
+  assert.equal(seriesLine("Technique", "Attack"), "Technique · Attack");
+  assert.equal(seriesLine(undefined, "Attack"), "Paper-Fu · Attack");
 });

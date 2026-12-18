@@ -49,7 +49,6 @@
   .play-format-card__facts i { font-style: normal; font-weight: 500; text-transform: none; font-family: var(--pf-sans); }
   .play-desk__lede { margin: 6px 0 0; color: var(--pf-ink-soft); font-size: 15px; }
   .play-step-settings__lede { margin: 0 0 12px; color: var(--pf-ink-soft); font-size: 14px; }
-  .play-ready__short { display: none; }
 
   /* Step 2 keeps the roster grid; its Next button sits under the fight card. */
   .play-step-next { width: 100%; min-height: 52px; margin-top: 10px; }
@@ -87,8 +86,6 @@
     /* Phones: the ready bar spans the screen just above the bottom navigation, with a short label. */
     .play-ready { left: 12px; right: 12px; bottom: 84px; width: auto; grid-template-columns: minmax(0, 1fr) auto; padding: 8px 8px 8px 14px; transform: none; }
     .play-ready__replays { display: none; }
-    .play-ready__long { display: none; }
-    .play-ready__short { display: inline; }
     .play-ready__go { min-width: 104px; }
     .play-ready__summary b { display: -webkit-box; white-space: normal; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 14px; }
     .play-desk--steps { padding-bottom: 170px; }
