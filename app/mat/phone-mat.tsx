@@ -194,9 +194,8 @@ function PhoneHud({ game, seat, side, name, kicker, still, onStats, onLoadout, o
       <small className="pm-portrait-label" aria-hidden="true">Kit</small>
       <b className="pm-belt" data-belt={presentationSlug(belt.name)}>{belt.name}</b>
     </button>
-    <p className="pm-hud-name" title={title}><b>{title}</b>{seatLabel && <small>{seatLabel}</small>}
-      <button type="button" className="pm-stat-glossary-trigger" onClick={onStats} aria-haspopup="dialog" aria-label={`Stats for ${fighter.name}: Attack ${stats.atk}, Defense ${stats.def}, Speed ${stats.speed}`}>Stats</button>
-    </p>
+    <p className="pm-hud-name" title={title}><b>{title}</b>{seatLabel && <small>{seatLabel}</small>}</p>
+    <button type="button" className="pm-stat-glossary-trigger" onClick={onStats} aria-haspopup="dialog" aria-label={`Stats for ${fighter.name}: Attack ${stats.atk}, Defense ${stats.def}, Speed ${stats.speed}`}>Stats</button>
     <div className="pm-hud-main">
       <div className="pm-hp" role="progressbar" aria-label={`${fighter.name} health`} aria-valuemin={0} aria-valuemax={seat.maxHp} aria-valuenow={seat.hp} aria-valuetext={hpValueText(seat.hp, seat.maxHp)}>
         <i className="pm-hp-trail" style={{ width: `${trail}%` }} />
@@ -209,6 +208,8 @@ function PhoneHud({ game, seat, side, name, kicker, still, onStats, onLoadout, o
         {seat.equipment.length > 0 && <span className="pm-stat pm-stat--gear" title="Equipment">⚙<b>{seat.equipment.length}</b></span>}
         {statuses.slice(0, 2).map((status) => <span className="pm-status" key={status}>{status}</span>)}
         {statuses.length > 2 && <span className="pm-status">{statuses.length} effects</span>}
+        {side === "ai" ? <span className="pm-their-hand" aria-label={`${seat.hand.length} cards in hand`}><b>{seat.hand.length} cards</b><DeckRiffle events={game.events} seat={seat.id} size="small" still={Boolean(still)} /></span>
+          : onCombos && <ComboChip game={game} seat={seat} onOpen={onCombos} className="pm-combos" />}
       </div>
       <MomentumMeter game={game} seat={seat} compact />
       {side === "ai" && seat.roster && <ol className="pm-roster" aria-label="Team">{seat.roster.map((entry, index) => {
@@ -224,8 +225,6 @@ function PhoneHud({ game, seat, side, name, kicker, still, onStats, onLoadout, o
     </div>
     <div className="pm-hud-side">
       <b className="pm-focus" aria-hidden="true"><StatGlyph stat="FP" /><span>{seat.focus}</span><small>FOCUS</small></b>
-      {side === "ai" ? <span className="pm-their-hand" aria-label={`${seat.hand.length} cards in hand`}><b>{seat.hand.length} cards</b><DeckRiffle events={game.events} seat={seat.id} size="small" still={Boolean(still)} /></span>
-        : onCombos && <ComboChip game={game} seat={seat} onOpen={onCombos} className="pm-combos" />}
     </div>
   </section>;
 }
