@@ -71,8 +71,8 @@ export const ART_FOLDERS = Object.freeze([
   { dir: "app/assets/story/campaigns", what: "chapter illustration", formats: ["webp"], min: [1280, 720], ratio: [1.6, 1.9], name: /^[0-9]{3}-chapter-[0-9]+\.webp$/, nameHint: "NNN/NNN-chapter-K.webp" },
   { dir: "app/assets/story/covers", what: "arc cover", formats: ["webp"], min: [720, 1080], ratio: [0.6, 0.72], name: SLUG_WEBP, nameHint: "the arc id: arc-parry.webp" },
   { dir: "app/assets/story/boards", what: "board sheet", formats: ["webp"], min: [1080, 1920], compact: [540, 960], maxBytes: 120_000, ratio: [0.5, 0.62], name: SLUG_WEBP, nameHint: "the board or chapter id: bento-1.webp, or its compact sheet bento-1-540.webp" },
-  { dir: "app/assets/story/backdrops", what: "Story backdrop", formats: ["webp"], min: [1080, 1920], ratio: [0.5, 0.62], name: /^[a-z0-9]+(-[a-z0-9]+)*(--[a-z0-9-]+)?\.webp$/, nameHint: "the location slug: front-desk.webp, a variant front-desk--invoices-taped.webp" },
-  { dir: "app/assets/story/events", what: "event art", formats: ["webp"], min: [1080, 720], ratio: [1.4, 1.6], name: SLUG_WEBP, nameHint: "the event id: g01-laminator-warm.webp" },
+  { dir: "app/assets/story/backdrops", awaitingArt: true, what: "Story backdrop", formats: ["webp"], min: [1080, 1920], ratio: [0.5, 0.62], name: /^[a-z0-9]+(-[a-z0-9]+)*(--[a-z0-9-]+)?\.webp$/, nameHint: "the location slug: front-desk.webp, a variant front-desk--invoices-taped.webp" },
+  { dir: "app/assets/story/events", awaitingArt: true, what: "event art", formats: ["webp"], min: [1080, 720], ratio: [1.4, 1.6], name: SLUG_WEBP, nameHint: "the event id: g01-laminator-warm.webp" },
   { dir: "app/assets/story/vignettes", what: "space vignette", formats: ["webp"], min: [1080, 720], ratio: [1.4, 1.6], name: SLUG_WEBP, nameHint: "the space kind: treasure.webp" },
   { dir: "app/assets/story/stamps", what: "outcome stamp", formats: ["webp"], min: [400, 400], ratio: [0.9, 1.1], name: SLUG_WEBP, nameHint: "the stamp: won.webp" },
   { dir: "app/assets/story/pegs", what: "board peg", formats: ["webp"], min: [320, 440], ratio: [0.65, 0.8], name: SLUG_WEBP, nameHint: "the fighter slug: auntie-parry.webp" },
@@ -92,6 +92,13 @@ function checkArt(root, report, refs) {
   const exceptions = existsSync(exceptionsPath) ? readJson(exceptionsPath).files ?? {} : {};
   let checked = 0;
   for (const folder of ART_FOLDERS) {
+    // A renamed or misspelled folder would yield no files and pass: name it instead. A drop folder whose art has not
+    // been delivered yet (`awaitingArt`; git keeps no empty folder) is reported as waiting, so it still shows.
+    if (!existsSync(join(root, folder.dir))) {
+      if (folder.awaitingArt) report(folder.dir, "waiting", `has no ${folder.what} files yet: the art has not been delivered.`, "Nothing to fix until the art arrives; then drop it here.");
+      else report(folder.dir, "error", `is missing, so no ${folder.what} files are checked.`, "Restore the folder, or update ART_FOLDERS in scripts/check/content-check.mjs.");
+      continue;
+    }
     for (const path of imageFiles(join(root, folder.dir))) {
       const rel = path.slice(root.length + 1).split("\\").join("/");
       if (exceptions[rel]) continue;
@@ -362,6 +369,7 @@ export async function checkContent({ root = REPO, additionsDir = defaultAddition
   }
 
   // Story packages: the full Story check (schema, references, voice mix, Walk away, boards).
+  if (story && !existsSync(storyPackagesDir)) report(PACKAGES_DIR, "error", "is missing, so no Story package is checked.", "Restore the Story packages folder.");
   if (story && existsSync(storyPackagesDir)) {
     const storyRefs = loadRefs(root);
     for (const id of readdirSync(storyPackagesDir, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort()) {
