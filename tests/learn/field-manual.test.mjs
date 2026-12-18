@@ -72,7 +72,10 @@ test("no number is typed into the Manual: every one is a {{fact}} read from cont
   assert.equal(FACTS.winMerit, String(earn.matchResults.win.merit));
   assert.equal(FACTS.lossMerit, String(earn.matchResults.loss.merit));
   assert.equal(FACTS.stubsPerTicket, String(earn.currencies.find((currency) => currency.id === "ticket-stub").exchangeRate));
-  assert.equal(FACTS.timesheetDaily, String(earn.timesheet.dailyMerit));
+  assert.equal(FACTS.timesheetLadder, earn.timesheet.sources["ladder-auto"].dayMerit.toLocaleString("en-US"));
+  assert.equal(FACTS.timesheetSkipped, earn.timesheet.sources.unwatched.dayMerit.toLocaleString("en-US"));
+  assert.equal(FACTS.timesheetOffline, earn.timesheet.sources.offline.dayMerit.toLocaleString("en-US"));
+  assert.equal(FACTS.withoutYouShare, "35%", "a watched Ladder reel (a free source) is not play without you");
   assert.equal(FACTS.watchedShare, `${Math.round(earn.clearance.weights.watched * 100)}%`);
   assert.equal(FACTS.levelCount, String(packs.levelTrack.levels.at(-1).level));
   assert.match(manualEntry("merit").meaning, new RegExp(`a win ${earn.matchResults.win.merit}, a loss ${earn.matchResults.loss.merit}`));
