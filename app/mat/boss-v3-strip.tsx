@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { bossAimOf, setBossAim } from "./boss-telegraph-state";
 import { bossV3Header, memoAnnouncement, memoAnnouncementKey, type BossV3Header, type V3Line, type V3LineKind } from "./boss-v3-header";
 import { AimPicker } from "./boss-aim-picker";
+import { healthTier } from "../ui/hp-words.ts";
 import "./boss-v3.css";
 
 /** Every image in app/assets/bosses/, by file name without its extension. */
@@ -87,7 +88,7 @@ export function BossV3Strip({ game, still, compact }: { game: unknown; tick: num
         <span className="boss-v3-eyebrow">Phase {header.phase.index + 1}/{header.phase.count} · {header.phase.name}</span>
         <strong>{header.name}</strong>
       </div>
-      <div className="boss-v3-hp" role="meter" aria-label="Boss HP" aria-valuemin={0} aria-valuemax={header.maxHp} aria-valuenow={header.hp}>
+      <div className={`boss-v3-hp hp-tier-${healthTier(header.hp, header.maxHp)}`} role="meter" aria-label="Boss HP" aria-valuemin={0} aria-valuemax={header.maxHp} aria-valuenow={header.hp}>
         <span className="boss-v3-hp-fill" style={{ width: `${hpShare}%` }} />
         <b>{header.hp} / {header.maxHp}</b>
       </div>

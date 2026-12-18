@@ -667,3 +667,9 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 @media (orientation: portrait) { .phone-mat .pm-stand { bottom: 8px; } .phone-mat .pm-stand-why { display: block; } }
 @media (orientation: portrait) and (prefers-reduced-motion: no-preference) { :root:not([data-motion="reduced"]) .phone-mat .pm-hp-ghost { animation: pm-ghost-breathe 1.2s ease-in-out infinite; } }
 @keyframes pm-ghost-breathe { 50% { opacity: .55; } }
+
+/* The dock's settle window (app/mat/dock-settle.ts): for a moment after its actions change the dock holds taps, and the
+   new buttons and chips fade in so they visibly arrive. Opacity only; the reduced-motion and still rules above remove
+   the fade, and the tap guard applies either way. */
+.phone-mat .pm-dock[data-settling] :is(.pm-dock-primary, .pm-dock-secondary, .pm-chips button) { animation: pm-dock-arrive 450ms ease-out both; }
+@keyframes pm-dock-arrive { from { opacity: .55; } }
