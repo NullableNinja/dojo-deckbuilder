@@ -9,6 +9,8 @@ export type RetryableImport<T> = {
   version(): number;
   /** Try again: a new version, and every subscriber is told. */
   retry(): void;
+  /** Whether this version was started by retry() (its failure means trying in place did not help). */
+  startedByRetry(version: number): boolean;
   subscribe(listener: () => void): () => void;
   /** A page that failed is being left: leave its failed version behind, so the next visit loads afresh (no one is told). */
   freshAfterFailure(): void;
@@ -17,9 +19,19 @@ export type RetryableImport<T> = {
 export function retryableImport<T>(load: () => Promise<T>): RetryableImport<T> {
   let version = 0;
   let failed = -1;
+  let retryVersion = -1;
+  // The version an unwatched failure moved to. If that one fails unwatched too, it is kept: a render still waiting on the
+  // page (it never subscribed, because a suspended render never commits) shows that failure instead of loading forever.
+  let movedUnwatched = -1;
   let current: Promise<T> | null = null;
   const listeners = new Set<() => void>();
   const move = () => { version += 1; current = null; };
+  /** No one was subscribed when this attempt failed: the player may have left while it loaded, so the next visit loads afresh. */
+  const leaveUnwatchedFailure = (attempt: number) => {
+    if (listeners.size > 0 || attempt !== version || attempt === movedUnwatched) return;
+    move();
+    movedUnwatched = version;
+  };
   return {
     get() {
       if (current) return current;
@@ -27,14 +39,20 @@ export function retryableImport<T>(load: () => Promise<T>): RetryableImport<T> {
       const loading = load().catch((error: unknown) => {
         if (current === loading) current = null;
         failed = attempt;
+        leaveUnwatchedFailure(attempt);
         throw error;
       });
       current = loading;
       return loading;
     },
     version: () => version,
-    retry() { move(); listeners.forEach((listener) => listener()); },
-    subscribe(listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
+    retry() { move(); retryVersion = version; listeners.forEach((listener) => listener()); },
+    startedByRetry: (attempt) => attempt === retryVersion,
+    subscribe(listener) {
+      listeners.add(listener);
+      movedUnwatched = -1;
+      return () => { listeners.delete(listener); };
+    },
     freshAfterFailure() { if (failed === version) move(); },
   };
 }
