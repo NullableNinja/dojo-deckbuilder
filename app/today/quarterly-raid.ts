@@ -6,8 +6,10 @@
 // the V3 encounters load with the review page only, never with Today or Home. Pure: no React, no storage.
 import { agendaEncounter } from "../../engine/bosses/v3/content.mjs";
 import { FIGHTER_CARDS } from "../cards/card-index.ts";
-import type { SessionSetup } from "../mat/engine-session.ts";
+import type { SavedSession, SessionSetup } from "../mat/engine-session.ts";
 import { V3_LIVE } from "../play/boss-rules-switch.ts";
+import { launchFromSave } from "../play/launch-from-save.ts";
+import { NEEDS_THE_PLAYER, type LaunchRequest } from "../play/launch-queue.ts";
 import type { Edition } from "../play/editions.ts";
 import { reviewFor, reviewSetup } from "./quarterly-review.ts";
 
@@ -40,3 +42,19 @@ export function weeklySetup(week: string, lead: string, owned: string[], edition
  * never changes the rules of an attempt in progress; a new attempt by the switch.
  */
 export const attemptLive = (active: { bossRevision?: number } | undefined, live = V3_LIVE) => (active ? active.bossRevision === 3 : live);
+
+/**
+ * An attempt's setup: a saved attempt (`saved`) on the rules, printing and team it was dealt, a new one on the switch
+ * (`live`) and today's collection. The Quarterly Review panel deals both its preview and its bout from this.
+ */
+export function attemptSetup(week: string, lead: string, owned: string[], edition: Edition, saved?: { bossRevision?: number; edition?: Edition; team?: string[] }, live = V3_LIVE) {
+  return weeklySetup(week, lead, owned, saved?.edition ?? edition, attemptLive(saved, live), saved?.team);
+}
+
+/**
+ * The launch that opens a saved attempt on the mat (Take over): the attempt's own save, so the bout and its rematch keep
+ * its rules (app/play/launch-from-save.ts), played by hand.
+ */
+export function handoffLaunch(saved: SavedSession, event: LaunchRequest["event"] & object, difficulty: string): LaunchRequest & { event: object } {
+  return { ...launchFromSave(saved), difficulty: saved.setup.difficulty ?? difficulty, event, restore: saved, auto: NEEDS_THE_PLAYER };
+}
