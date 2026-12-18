@@ -403,13 +403,13 @@
       "cases": {
         "seed-1": {
           "codeRoundTrip": {
-            "backHash": "b37150083193a8f8",
-            "codeLength": 798
+            "backHash": "ab0cd61ff90c9dac",
+            "codeLength": 796
           },
           "level": 1450,
           "merit": 1342,
           "meritOnly": 108,
-          "stateHash": "74ba22b5ef222148",
+          "stateHash": "f6f24d7001ea504c",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -495,13 +495,13 @@
         },
         "seed-13": {
           "codeRoundTrip": {
-            "backHash": "846f07eff016e157",
+            "backHash": "cbb58d86e8caa2ef",
             "codeLength": 782
           },
           "level": 1360,
           "merit": 1252,
           "meritOnly": 108,
-          "stateHash": "07f982e03072819d",
+          "stateHash": "d9afe55c5daa685b",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -587,13 +587,13 @@
         },
         "seed-2": {
           "codeRoundTrip": {
-            "backHash": "4e809a825db13d98",
+            "backHash": "c96f17e1b5c9b4aa",
             "codeLength": 803
           },
           "level": 1624,
           "merit": 1548,
           "meritOnly": 76,
-          "stateHash": "a05e1275a598ec05",
+          "stateHash": "d8c04fe75e0afa36",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -679,13 +679,13 @@
         },
         "seed-3": {
           "codeRoundTrip": {
-            "backHash": "e4a0d3e8a45323bc",
+            "backHash": "94ead1797a8fb26c",
             "codeLength": 786
           },
           "level": 1199,
           "merit": 1123,
           "meritOnly": 76,
-          "stateHash": "93b674778958f008",
+          "stateHash": "be09d5b97fa97f0e",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -771,13 +771,13 @@
         },
         "seed-5": {
           "codeRoundTrip": {
-            "backHash": "084221e39e609362",
-            "codeLength": 806
+            "backHash": "498a12f4be5016b3",
+            "codeLength": 808
           },
           "level": 1559,
           "merit": 1483,
           "meritOnly": 76,
-          "stateHash": "0a3f932662c75676",
+          "stateHash": "4dd7c29a1ad3d195",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -863,13 +863,13 @@
         },
         "seed-8": {
           "codeRoundTrip": {
-            "backHash": "459bb05e71fefe63",
+            "backHash": "46a80a907b92763b",
             "codeLength": 788
           },
           "level": 1259,
           "merit": 1183,
           "meritOnly": 76,
-          "stateHash": "adf649d2a4f26bfb",
+          "stateHash": "b082c4a51de80a31",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -1757,8 +1757,8 @@
     "save-round-trip": {
       "cases": {
         "full": {
-          "bundleHash": "433257d901fb92a1",
-          "landedHash": "6403e3f3674aa122",
+          "bundleHash": "75281273ac3ae238",
+          "landedHash": "ad23d0a954b97c1f",
           "landedKeys": [
             "paper-fu:auto-finished-v1",
             "paper-fu:auto-speed",
@@ -1840,8 +1840,8 @@
           "transferIsLossless": true
         },
         "light": {
-          "bundleHash": "72300ff974bf0cb3",
-          "landedHash": "8b1585219f404c00",
+          "bundleHash": "4c0f44361f3a8756",
+          "landedHash": "c18346b4db6c1f96",
           "landedKeys": [
             "paper-fu:auto-speed",
             "paper-fu:auto-style.c985fe8bbc61c3537c78a92e3be4d320",
