@@ -127,17 +127,21 @@ export function PhoneMat(props: PhoneMatProps) {
   const stand = selected ? { name: selected.name, read: () => props.open.inspect(selected as MatCard), back: () => { const index = hand.cards.indexOf(selected); hand.select(null); focusHandCard(index); } } : undefined;
   return <div className={`phone-mat phase-${phase}${selected ? " has-stand" : ""}${hand.answering && !autoOn ? ` is-answering is-answering--${hand.answering}` : ""}${over ? " is-over" : ""}${still ? " is-still" : ""}${autoOn ? " is-auto" : ""}`}>
     <PhoneTopBar round={game.round} phase={phase} over={over} wear={wearOn} assist={carePackageOn(game.definition)} onMenu={() => setMenu("menu")} onPhase={() => setMenu("phase")} onLog={props.open.log} auto={auto && !over ? <AutoButton auto={auto} variant="phone" /> : null} />
-    {props.briefing && <div className="pm-briefing">{props.briefing}</div>}
-    {props.crowd.on && <PhoneOpponentRail game={game} seat={me.id} {...props.crowd} />}
-    {props.slots && <MatSlotStrip area="hud" {...props.slots} />}
-    {props.telegraph}
-    <PhoneHud game={game} seat={them} side="ai" ghost={hpGhost(selectedPreview, "ai", them.maxHp)} name={props.names.them} kicker={props.names.themKicker} onStats={() => setStatsSeat(them.id)} onLoadout={() => props.open.loadout(them.id)} />
-    <PhoneArena {...props.arena} game={game} me={me} them={them} selected={selected} selectedPreview={selectedPreview} still={still} onInspect={props.open.inspect} onLoadout={props.open.loadout} onLog={props.open.log} />
-    <PhoneHud game={game} seat={me} side="player" ghost={hpGhost(selectedPreview, "player", me.maxHp)} name={props.names.me} kicker={props.names.meKicker} onStats={() => setStatsSeat(me.id)} onLoadout={() => props.open.loadout(me.id)} />
-    {!over && <PhoneHandFan hand={hand} why={why} onList={() => setListOpen(true)} still={still} deck={me.deck.length} discard={me.discard.length} riffle={<DeckRiffle events={game.events} seat={me.id} still={still} />} onInspect={props.open.inspect} auto={autoOn ? { pickId: auto!.pickId } : null} />}
-    {!over && !autoOn && props.slots && <MatSlotStrip area="actions" {...props.slots} />}
-    {!over && (autoOn ? <footer className="pm-dock pm-dock--auto" aria-label="Auto is playing your seat"><AutoTakeOverBar auto={auto!} variant="phone" checkpoint={`Round ${game.round} · ${nextAutoCard ? `Next: ${nextAutoCard.name}` : props.autoCheckpoint}`} merit={props.autoMerit} showEstimate={props.autoPays} /></footer>
-      : <PhoneDock {...props.dock} seat={me} game={game} commit={selected ? hand.hint(selected) ?? "Play selected card" : undefined} inspectHint={selected && props.arena.coach ? `Read ${selected.name} for its full rule.` : undefined} stand={stand} />)}
+    <div className="pm-field">
+      {props.briefing && <div className="pm-briefing">{props.briefing}</div>}
+      {props.crowd.on && <PhoneOpponentRail game={game} seat={me.id} {...props.crowd} />}
+      {props.slots && <MatSlotStrip area="hud" {...props.slots} />}
+      {props.telegraph}
+      <PhoneHud game={game} seat={them} side="ai" ghost={hpGhost(selectedPreview, "ai", them.maxHp)} name={props.names.them} kicker={props.names.themKicker} onStats={() => setStatsSeat(them.id)} onLoadout={() => props.open.loadout(them.id)} />
+      <PhoneArena {...props.arena} game={game} me={me} them={them} selected={selected} selectedPreview={selectedPreview} still={still} onInspect={props.open.inspect} onLoadout={props.open.loadout} onLog={props.open.log} />
+      <PhoneHud game={game} seat={me} side="player" ghost={hpGhost(selectedPreview, "player", me.maxHp)} name={props.names.me} kicker={props.names.meKicker} onStats={() => setStatsSeat(me.id)} onLoadout={() => props.open.loadout(me.id)} />
+    </div>
+    <div className="pm-side">
+      {!over && <PhoneHandFan hand={hand} why={why} onList={() => setListOpen(true)} still={still} deck={me.deck.length} discard={me.discard.length} riffle={<DeckRiffle events={game.events} seat={me.id} still={still} />} onInspect={props.open.inspect} auto={autoOn ? { pickId: auto!.pickId } : null} />}
+      {!over && !autoOn && props.slots && <MatSlotStrip area="actions" {...props.slots} />}
+      {!over && (autoOn ? <footer className="pm-dock pm-dock--auto" aria-label="Auto is playing your seat"><AutoTakeOverBar auto={auto!} variant="phone" checkpoint={`Round ${game.round} · ${nextAutoCard ? `Next: ${nextAutoCard.name}` : props.autoCheckpoint}`} merit={props.autoMerit} showEstimate={props.autoPays} /></footer>
+        : <PhoneDock {...props.dock} seat={me} game={game} commit={selected ? hand.hint(selected) ?? "Play selected card" : undefined} inspectHint={selected && props.arena.coach ? `Read ${selected.name} for its full rule.` : undefined} stand={stand} />)}
+    </div>
     <PhoneStatGlossary game={game} seat={statsSeat === null ? null : game.players[statsSeat] ?? null} mine={statsSeat === me.id} onCombos={() => props.open.combos(me.id)} onClose={() => setStatsSeat(null)} />
     <PhoneHandList hand={hand} why={why} open={listOpen && !over} onClose={() => setListOpen(false)} readOnly={autoOn} />
     <PhoneMenu open={menu !== null} explain={menu === "phase"} phase={phase} onClose={() => setMenu(null)} {...props.open} sound={props.sound} wear={wearOn} assist={carePackageOn(game.definition)} meId={me.id} themId={them.id} canDesk={phase === "player-ascend"} />
