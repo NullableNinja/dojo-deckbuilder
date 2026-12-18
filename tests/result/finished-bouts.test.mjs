@@ -52,7 +52,7 @@ test("the mat notes a special match's result as it ends, not under the result pa
     "filed in the effect that runs when the match has a winner (the same moment the duel's save is cleared)");
   const filing = read("result/match-filing.ts");
   assert.match(filing, /const bout = finishedBoutOf\(session\.setup\.event, session\.game, seat\);\s*if \(bout\) \{[\s\S]*?noteFinishedBout\(\{\s*\.\.\.bout,[^\n]*\}, deps\.storage\);\s*\}/, "the filing notes the finished bout with its available payoff details");
-  assert.doesNotMatch(read("result/match-verdicts.tsx"), /noteFinishedBout/, "the verdict no longer writes a second, later note");
+  for (const verdicts of ["result/match-verdicts.tsx", "result/verdicts-by-kind.tsx"]) assert.doesNotMatch(read(verdicts), /noteFinishedBout/, "the verdict no longer writes a second, later note");
 });
 
 test("a Story Mode bout's result screen leads back to the board, not to a rematch or the Play setup", async () => {
