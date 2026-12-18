@@ -169,3 +169,16 @@ test("a write that went nowhere (signed out) does not hold up the next one", asy
   assert.deepEqual(await community.filePackPulls([fighter]), { ok: true, value: 1 });
   assert.equal(calls.length, 1);
 });
+
+test("two writes of one kind at once send one request: the slot is taken before the first is sent", async () => {
+  let release;
+  const gate = new Promise((resolve) => { release = resolve; });
+  const { calls, fetch } = recordingFetch(async () => { await gate; return new Response("1", { status: 200 }); });
+  const community = createCommunityCloud(config, { fetch, accessToken: async () => "token", now: () => 7 });
+  const first = community.filePackPulls([fighter]);
+  const second = community.filePackPulls([fighter]);
+  release();
+  assert.deepEqual(await second, { ok: false, reason: "rate-limited" });
+  assert.deepEqual(await first, { ok: true, value: 1 });
+  assert.equal(calls.length, 1);
+});

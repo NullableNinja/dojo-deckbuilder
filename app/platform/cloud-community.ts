@@ -170,14 +170,20 @@ export const CLIENT_WRITE_SPACING_MS = Object.freeze({
 });
 type WriteKind = keyof typeof CLIENT_WRITE_SPACING_MS;
 
-/** Spaces writes of each kind; a write that went nowhere (sign-in off, signed out) does not count. */
+/**
+ * Spaces writes of each kind. The slot is taken before the request goes out, so a second write made while the first is
+ * still on its way is held too; a write that went nowhere (sign-in off, signed out) gives its slot back.
+ */
 function writeSpacing(now: () => number) {
   const lastSent = new Map<WriteKind, number>();
   return async <T>(kind: WriteKind, send: () => Promise<CommunityResult<T>>): Promise<CommunityResult<T>> => {
     const last = lastSent.get(kind);
     if (last !== undefined && now() - last < CLIENT_WRITE_SPACING_MS[kind]) return { ok: false, reason: "rate-limited" };
+    lastSent.set(kind, now());
     const result = await send();
-    if (result.ok || (result.reason !== "off" && result.reason !== "signed-out")) lastSent.set(kind, now());
+    if (!result.ok && (result.reason === "off" || result.reason === "signed-out")) {
+      if (last === undefined) lastSent.delete(kind); else lastSent.set(kind, last);
+    }
     return result;
   };
 }
