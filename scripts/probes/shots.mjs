@@ -89,14 +89,22 @@ async function settle(page) {
   await page.waitForTimeout(700);
 }
 
+/** More notes than this on one screen means the × is not closing them. */
+const MAX_NOTES = 10;
+
 /** Closes the passing notes on screen with their own × (never a save-trouble note); returns their titles. */
-async function closePassingNotes(page) {
+export async function closePassingNotes(page) {
   const closed = [];
+  // Only notes on screen: a note the stack is holding back (or one leaving) draws its × at 0 x 0, and can't be tapped.
+  const buttons = page.locator(".paper-toast-stack .paper-toast-close[aria-label^='Dismiss ']:not([aria-label$=\"isn't saved yet\"])").filter({ visible: true });
   for (let round = 0; round < 2; round += 1) {
-    const buttons = page.locator(".paper-toast-stack .paper-toast-close[aria-label^='Dismiss ']:not([aria-label$=\"isn't saved yet\"])");
-    for (const button of await buttons.all()) {
-      closed.push((await button.getAttribute("aria-label")).replace(/^Dismiss /, ""));
-      await button.click();
+    // Always the first one, re-queried: closing a note shifts the rest up the list.
+    while (await buttons.count()) {
+      if (closed.length >= MAX_NOTES) throw new Error(`more than ${MAX_NOTES} notes would not close`);
+      const first = buttons.first();
+      closed.push((await first.getAttribute("aria-label")).replace(/^Dismiss /, ""));
+      await first.click();
+      await page.waitForTimeout(100);
     }
     // A note can arrive a moment after the page settles (its module loads first): look once more.
     await page.waitForTimeout(400);
