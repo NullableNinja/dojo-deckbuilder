@@ -1,0 +1,13 @@
+✗ play-friend-veteran-desktop-dark.png: size 2880x4024 -> 2880x4374
+✗ play-friend-veteran-desktop-light.png: size 2880x4024 -> 2880x4374
+✗ play-friend-veteran-phone-360-dark.png: size 720x2536 -> 720x3006
+✗ play-friend-veteran-phone-360-light.png: size 720x2536 -> 720x3006
+✗ play-friend-veteran-phone-390-dark.png: size 780x2488 -> 780x2918
+✗ play-friend-veteran-phone-390-light.png: size 780x2488 -> 780x2918
+✗ play-friend-veteran-phone-412-dark.png: size 824x2488 -> 824x2918
+✗ play-friend-veteran-phone-412-light.png: size 824x2488 -> 824x2918
+✗ play-friend-veteran-phone-landscape-dark.png: size 1688x3964 -> 1688x4322
+✗ play-friend-veteran-phone-landscape-light.png: size 1688x3964 -> 1688x4322
+✗ play-friend-veteran-tablet-dark.png: size 1640x4108 -> 1640x4466
+✗ play-friend-veteran-tablet-light.png: size 1640x4108 -> 1640x4466
+12 identical, 12 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/p2/xs/after-friend-diff

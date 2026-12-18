@@ -1,0 +1,3 @@
+# improve/p2-pass-and-play: shots
+- after/: `npm run shots -- --routes #play/friend --save both --full-page` on the merged branch. compare.txt: 12 identical (new save: Fight a Friend is not open yet), 12 different: every veteran shot is taller by the new Defending fieldset (Quick defense / Hand it over). Intended. Size changes have no diff image.
+- probe/: slip-defending-* (390/360, both themes), pr6-defending-360-* (the slip after Home and back keeps Bea and Hand it over), pr6-picker-360-* (main's fighter chip on the slip), result-rematch / rematch-mat (Rematch goes straight to the friend mat).

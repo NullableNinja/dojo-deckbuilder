@@ -1,0 +1,7 @@
+✗ play-new-desktop-dark.png: 6109 of 8916480 pixels differ, in 534x28 at 792,2122
+✗ play-new-desktop-light.png: 6138 of 8916480 pixels differ, in 534x28 at 792,2122
+✗ play-new-phone-landscape-dark.png: 9126 of 4270640 pixels differ, in 490x67 at 309,835
+✗ play-new-phone-landscape-light.png: 9077 of 4270640 pixels differ, in 490x67 at 309,835
+✗ play-new-tablet-dark.png: 6155 of 4441120 pixels differ, in 534x28 at 209,2128
+✗ play-new-tablet-light.png: 6176 of 4441120 pixels differ, in 534x28 at 209,2128
+18 identical, 6 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/p2/xs/after-basic-diff

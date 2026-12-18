@@ -1,0 +1,37 @@
+✗ fundamentals-new-desktop-dark.png: size 2880x4404 -> 2880x4454
+✗ fundamentals-new-desktop-light.png: size 2880x4404 -> 2880x4454
+✗ fundamentals-new-phone-360-dark.png: size 720x3310 -> 720x3354
+✗ fundamentals-new-phone-360-light.png: size 720x3310 -> 720x3354
+✗ fundamentals-new-phone-390-dark.png: size 780x3240 -> 780x3284
+✗ fundamentals-new-phone-390-light.png: size 780x3240 -> 780x3284
+✗ fundamentals-new-phone-412-dark.png: size 824x3242 -> 824x3288
+✗ fundamentals-new-phone-412-light.png: size 824x3242 -> 824x3288
+✗ fundamentals-new-phone-landscape-dark.png: size 1688x3824 -> 1688x3874
+✗ fundamentals-new-phone-landscape-light.png: size 1688x3824 -> 1688x3874
+✗ fundamentals-new-tablet-dark.png: size 1640x3966 -> 1640x4016
+✗ fundamentals-new-tablet-light.png: size 1640x3966 -> 1640x4016
+✗ fundamentals-veteran-desktop-dark.png: size 2880x4462 -> 2880x4512
+✗ fundamentals-veteran-desktop-light.png: size 2880x4462 -> 2880x4512
+✗ fundamentals-veteran-phone-360-dark.png: size 720x3366 -> 720x3412
+✗ fundamentals-veteran-phone-360-light.png: size 720x3366 -> 720x3412
+✗ fundamentals-veteran-phone-390-dark.png: size 780x3296 -> 780x3342
+✗ fundamentals-veteran-phone-390-light.png: size 780x3296 -> 780x3342
+✗ fundamentals-veteran-phone-412-dark.png: size 824x3300 -> 824x3344
+✗ fundamentals-veteran-phone-412-light.png: size 824x3300 -> 824x3344
+✗ fundamentals-veteran-phone-landscape-dark.png: size 1688x3880 -> 1688x3930
+✗ fundamentals-veteran-phone-landscape-light.png: size 1688x3880 -> 1688x3930
+✗ fundamentals-veteran-tablet-dark.png: size 1640x4024 -> 1640x4074
+✗ fundamentals-veteran-tablet-light.png: size 1640x4024 -> 1640x4074
+✗ search-clearance-20level-veteran-desktop-dark.png: size 2880x3276 -> 2880x3832
+✗ search-clearance-20level-veteran-desktop-light.png: size 2880x3276 -> 2880x3832
+✗ search-clearance-20level-veteran-phone-360-dark.png: 444876 of 1368000 pixels differ, in 720x828 at 0,421
+✗ search-clearance-20level-veteran-phone-360-light.png: 430153 of 1368000 pixels differ, in 720x815 at 0,421
+✗ search-clearance-20level-veteran-phone-390-dark.png: 470764 of 1550640 pixels differ, in 780x790 at 0,421
+✗ search-clearance-20level-veteran-phone-390-light.png: 453188 of 1550640 pixels differ, in 780x777 at 0,421
+✗ search-clearance-20level-veteran-phone-412-dark.png: 496857 of 1755120 pixels differ, in 824x790 at 0,421
+✗ search-clearance-20level-veteran-phone-412-light.png: 478703 of 1755120 pixels differ, in 824x777 at 0,421
+✗ search-clearance-20level-veteran-phone-landscape-dark.png: size 1688x2016 -> 1688x2628
+✗ search-clearance-20level-veteran-phone-landscape-light.png: size 1688x2016 -> 1688x2628
+✗ search-clearance-20level-veteran-tablet-dark.png: 738583 of 4578880 pixels differ, in 1426x1086 at 107,1075
+✗ search-clearance-20level-veteran-tablet-light.png: 696024 of 4578880 pixels differ, in 1400x1073 at 120,1075
+60 identical, 36 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/p2/xs/after-search-diff
