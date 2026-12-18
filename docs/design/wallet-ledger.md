@@ -1,280 +1,276 @@
-# Wallet ledger v3: frozen receipts that never mint (design, December 2026)
+# Wallet ledger v4: frozen receipts that can only under-count (design, December 2026)
 
-Status: **v3, for the lead's check of C1–C12.** v2's split into B, C, D, E and K was approved with changes. v3
-applies those changes (C1 to C12, each marked where it lands) and the revised test list. Do not build until the lead
-confirms that C1 to C12 hold. Supersedes #158 (closed) and v2.
+Status: **v4, for the lead's check of B1–B5 and M1–M3.** v3 was re-checked: C1, C6, C7, C8 and C9 are closed; four
+mint paths remained. v4 applies the lead's simplification and B2–B5, M1–M3 and the minor fixes, each marked where it
+lands. Do not build until the lead confirms them. Supersedes #158 (closed), v2 and v3.
 
-Owner rules that bind it: saves can break, but nothing may mint; seeded and deterministic (no `Date` in the engine);
-one reward door.
+Owner rules that bind it: saves can break and no effort goes into save migration, but nothing may mint; seeded and
+deterministic (no `Date` in the engine); one reward door.
 
 ## 1. Principles
 
-1. **Every receipt earning is frozen when it is filed.** Nothing is re-derived on read, and a retune changes only
-   future filings. Named once-per-career grants keep their own keyed sources, as on main (C1).
-2. **Every merge is per entry, commutative and idempotent,** with fixed tie-breaks. A merge never keeps "local first",
-   and never lets "the later copy" win.
-3. **When a merge can't know, it under-counts.** It never over-counts.
-4. **A spend that consumes a specific thing is keyed by the content it consumed** (SP-1, C2).
+1. **Every receipt earning is frozen when it is filed.** Named once-per-career grants keep their own identity-keyed
+   sources.
+2. **Every merge is per entry, commutative and idempotent,** with fixed tie-breaks. A merge never keeps "local first"
+   and never mixes two filings.
+3. **Anything a merge can't know becomes an under-count, and is named as a residual (section 9).** v4 trades
+   rollout exactness for rules that can only under-count (the lead's simplification).
+4. **A spend that consumes a specific thing is keyed by the content it consumed** (SP-1).
 
 ## 2. The parts
 
 | Part | Holds | Stored as | Merge |
 |---|---|---|---|
-| **B. Live receipts** | Each receipt's tickets, stubs and Foil Sheets, frozen at filing | Inside `paidIds`: `h:day:t-s-f` (C11) | Per hash (section 3) |
-| **C. Folded baseline** | Receipts folded out of B | `{ t, s, f, foldedThrough }` | Per-currency max; `foldedThrough` by max (C3) |
-| **D. Keyed and legacy sources** | Named once-per-career grants (`milestone:<key>`, `bonus:<n>`, `series:<id>`, `starter`, `curve-backpay:<profile>`) under their own sources, as main books them; the frozen pre-schema-5 device sources; any future spend with no identity (none today) | `{ earned, spent }` per source, as today | Larger total per source, sources summed (C1) |
-| **E. Keyed spends** | Packs opened and Foil draws that carry a frozen `cost` | `packHistory` entries, keyed by content (C2) | Union by key, fixed tie-break |
+| **B. Live receipts** | Each receipt's tickets, stubs and Foil Sheets, frozen at filing, inside the window | In `paidIds`: `h:d:t-s-f` | Per hash: per-currency minimum, earliest day (B3) |
+| **T. Tombstones** | B entries older than the window | In `paidIds`: `h~d~t-s-f`, or `h~d` for a zero filing | The same per-hash rule; a tombstone beats a live entry |
+| **S. Seen hashes** | Every receipt id paid before schema 5 | In `paidIds`: bare `h`, with no amount | Union. Never counted, never evicted |
+| **C. Folded total** | Derived, not stored: the tombstones in the merged record plus `evictedBase` (B2) | `evictedBase {t, s, f}` and `evictedThrough` (a day) | `evictedThrough` by max; `evictedBase` is one copy's whole vector (section 4) |
+| **D. Identity-keyed sources** | `opening:<careerId>` (the whole pre-v5 wallet) and the named once-per-career grants (`milestone:<key>`, `bonus:<n>`, `series:<id>`, `starter`, `curve-backpay:<profile>`) | `{ earned, spent }` per source, as today | Larger total per source per side, sources summed |
+| **E. Keyed spends** | Packs opened and Foil draws that carry a frozen `cost` | `packHistory` entries, keyed by content | Union by key, fixed tie-break |
 | **K. Conversions** | Booster Tickets turned into Merit once nothing is left to collect | `ticketsConvertedThrough` | Max |
-| **X. Rollout doubles** | Amounts of folded receipts that an old build also filed | `doubles`: a set of `h~t-s-f` | Union by hash (C4) |
 
-**Balance** of a currency = B + C + D.earned − D.spent − E − X − (tickets only) K, never below zero. A debt is kept
-and paid off first, as today. D keeps `countedEntries`' rule: `starter` is not counted when a `legacy:` source is
-present (C1).
+**Balance** of a currency = B + C + D.earned − D.spent − E − (tickets only) K, never below zero (a debt is kept and
+paid off first). `starter` is not counted when an `opening:` source is present, the rule `countedEntries` applies to
+`legacy:` today.
+
+There are no device sources in schema 5: every earning is a receipt or a named grant, and every spend is keyed or a
+conversion. So there is no source rotation, no `walletLedger` flag and no doubles set (the lead's simplification).
 
 ### Receipts (B)
 
 | Receipt | Id |
 |---|---|
-| A finished match, including its streak bonus (C8) | `match:<id>` (the existing match ids) |
+| A finished match, including its streak bonus | `match:<id>` (the existing match ids; the Daily Bout shares one per day) |
 | The first win of the day | `first-win:<day>` |
 | A Job Board contract, a punch card, a Story grant, a Ladder run, a weekly boss | their existing receipt ids |
+| Once-per-career receipt ids (`pay-grade:<f>:<g>`, `orientation-welcome`, directed-ladder floor and first-pass ids) | their existing ids, which are also written to `claimedGrants` (B4) |
 | A Supply Cabinet purchase (the item is an earning) | `purchase:<receipt id>` |
 
-- **Named once-per-career grants are not receipts (C1).** `claimLevels`, `claimSeries`, bonuses, `starter` and curve
-  back pay keep booking to their own D sources, exactly as main does. Their keys are identities, so two copies
-  merge them to one by the per-source max. They never enter B, so they can't be paid in both.
-- **Zero-amount filings are stored live, as `h:day:0-0-0`, never bare (C7).** A Merit-only receipt is one of these.
-  A bare hash is never written by schema 5 (section 3 says what bare means).
-- The streak bonus (every third consecutive win, `payroll.mjs`) stays inside its match's receipt, so each streak
-  pays with the match that earned it (C8). There is no `streak:<n>` receipt.
+- Zero-amount filings are stored dated, never bare (C7).
+- **B4.** Every once-per-career receipt id must also go into `claimedGrants`, which is never trimmed. The build checks
+  every door that files one; a test lists them.
 
-## 3. The `paidIds` record and merging B
+## 3. The `paidIds` record and the per-hash merge
 
-Three entry forms, all in the one existing record, with `.` still separating entries and never used inside one (C11):
+**Grammar (C11).** The record is entries joined by `.`; nothing inside an entry uses `.`.
 
-| Form | Meaning | Counts in |
-|---|---|---|
-| `h` (legacy bare) | Paid before schema 5, or by an old build | D (that build's device source); treated as day 0 |
-| `h:day:t-s-f` (live) | Filed under schema 5, inside the window | B |
-| `h~day~t-s-f` (tombstone) | Filed under schema 5, then folded | C |
+```
+record    := entry ( "." entry )*
+entry     := hash | hash ":" day ":" amounts | hash "~" day [ "~" amounts ]
+hash      := [0-9a-z]{1,7}          the receipt id's 32-bit FNV-1a hash, base36 (as today)
+day       := [0-9a-z]{1,3}          days since 1970-01-01, base36
+amounts   := count "-" count "-" count      tickets, stubs, Foil Sheets
+count     := [0-9a-z]{1,4}          base36
+```
 
-`RECORD`, `readPaidIds`, `writePaidIds` and `normalizeState` (`career.ts`, where `paidIds` is rewritten) change in the
-same commit. An old-format record (bare hashes only) still reads (C11).
+`h~d` is accepted from the first schema-5 build. These change in the same commit: `RECORD`, `readPaidIds`,
+`writePaidIds`, `idWasPaid`, `withPaidIds`, `mergePaidIds`, the receipt hashing at filing in `career.ts`,
+`normalizeState` and the save code's `pi`. The record is parsed once per merge. An old-format record (bare hashes
+only) still reads, as seen hashes.
 
-**Merging one hash:**
-- **A tombstone beats a live entry.** Its amount is already in C.
-- **A legacy bare hash beats a live entry.** Its amount is in an old build's D source. This includes a hash an old
-  build filed during the rollout.
-- **Legacy bare against tombstone (C4).** Suppose the copy holding the bare hash has no `walletLedger` flag (an old
-  build filed it), and the other copy folded the same receipt. Then the amount is in both that old build's D source
-  and C. The tombstone's amount goes into `doubles` (X) and is subtracted, and the tombstone is kept. A
-  pre-migration bare hash never meets a tombstone of itself, because schema 5 refuses to pay an id that is already
-  paid.
-- **Live against live:** `day` is the earlier day. The amounts are one whole filing: the greatest (t, s, f) in
-  lexicographic order. They are never a per-currency max, so the merge never pays a mix of two filings. A paying
-  filing beats a zero filing of the same id (C7).
-- **Tombstone against tombstone:** the same rule, with the earlier day and the greater whole filing.
-- **A live entry that the other copy lacks** is dropped (an under-count) when its day is earlier than the other
-  copy's `foldedThrough`. The other copy may have folded that entry and later evicted its tombstone, so keeping it
-  could count it twice (C3).
+**Merging, applied in this order:**
+1. **Seen beats dated.** A dated entry (live or tombstone) whose hash is in the merged seen set is dropped. Under the
+   lead's simplification that amount is inside `opening:` (section 7).
+2. **An evicted once-per-career id beats a dated entry (B4).** A dated entry on one copy is dropped when the other
+   copy holds its id in `claimedGrants` but holds no dated entry for it. Filing always writes a dated entry, so that
+   copy evicted its entry, and the amount is in its `evictedBase`.
+3. **An evicted day beats a dated entry (M1).** A dated entry is dropped when its day is at or before the
+   `evictedThrough` of the copy whose `evictedBase` the merge keeps (section 4), and that copy lacks it. The entry may
+   be inside that copy's `evictedBase`.
+4. **One entry per hash (B3).** If either copy folded it, the result is a tombstone. The day is the earliest. Each
+   currency takes the **minimum** over the copies' filings, so the result never exceeds any filing. The same id
+   filed on two copies before a sync pays the per-currency minimum, and a zero filing wins: that is an under-count
+   (section 9). A single device refuses the second filing of a match id, so a shared Daily Bout id can never pay the
+   larger of two filings through a merge.
 
-**The cap (C3).** Past `PAID_ID_CAP` (8192) the record evicts by (day, hash) ascending, and removes only tombstones and
-legacy bare hashes (day 0 first). It never removes a live entry. Eviction depends only on the merged set, so both
-merge orders produce the identical record. An evicted tombstone's receipt is older than its copy's `foldedThrough`,
-so a live copy of it filed on its own day is dropped by the rule above. Under v2, a stale copy merged at the cap
-could keep the wrong half of the record. That can't happen here.
+**The cap.** Seen hashes are fixed at migration (at most 8,192) and are never evicted. Dated entries are capped at
+`PAID_ID_CAP` (8,192). Past it, the copy evicts tombstones by (day, hash) ascending, adds each one's amount to its
+`evictedBase`, and raises `evictedThrough` to the day of the last one evicted. A live entry is never evicted.
 
-**Residual (documented in code):** the same id filed again on another copy on a day later than that cutoff, after
-more than 8,192 newer filings evicted the tombstone, would count twice. Receipt ids are per match, per day or per
-event, so this needs an event id refiled about four months late at a heavy 50 filings a day. The cap test pins the
-margin.
+## 4. The folded total (C), derived (B2)
 
-## 4. Folding B into C (the window)
-
-- **Cutoff (C5):** `min(latestDay, uploadedThrough) − 21` days. `uploadedThrough` is the `latestDay` this copy held
-  at its last successful cloud upload. The app passes it into `settle` as a parameter, so the engine stays pure and
-  never reads a clock. On a device that is not signed in to cloud sync, it is the copy's own `latestDay`.
-  - A fast clock elsewhere can raise `latestDay` through a merge, but a copy folds only up to what it has already
-    uploaded. Entries neither copy has uploaded stay live until both are counted.
-- **What folds:** every live entry with `day <` the cutoff becomes a tombstone with the same day and amount, and its
-  amount is added to C. `foldedThrough` becomes the cutoff.
-- **Merging C:** per-currency max, and `foldedThrough` by max. Each copy's C sums entries that are tombstones in the
-  merged record, so they can't count again. The max of two sums is at most the sum of their union. So C under-counts
-  only when two copies folded different entries, which needs copies more than 21 days apart.
-- **The stale tablet that settles at load** folds only its own live entries, up to its own upload watermark. Entries
-  it never saw stay live in the merge.
-- Fold-inside-merge is associative and commutative for copies less than 21 days apart. Beyond that it can
-  under-count, and the property test checks it never over-counts.
+- **C = the sum of the tombstone amounts in the merged record + `evictedBase`.** Nothing is maxed per currency.
+- **Merging `evictedBase`:** the merge keeps one copy's whole vector, the one from the copy with the greater
+  `evictedThrough`. On a tie it keeps the smaller vector in lexicographic order. It never takes a per-currency max,
+  so it never mixes two copies' evictions. `evictedThrough` merges by max.
+- **Why it can't over-count:** every entry inside the kept `evictedBase` has a day at or before its copy's
+  `evictedThrough` and is absent from that copy, so rule 3 drops any other copy's dated entry for it. Every tombstone
+  counts once, as one entry per hash. The other copy's discarded `evictedBase` can only under-count.
+- **Fold cutoff:** `latestDay − 21` on every copy. There is no upload watermark (B2 replaces it). A live entry before
+  the cutoff becomes a tombstone with the same day and amount, which doesn't change C plus B. So a fast clock that
+  folds early changes nothing. A fast clock at the cap can evict early (a residual).
+- **Example:** two copies fold different filings of one id. Rule 4 keeps one tombstone holding the per-currency
+  minimum, so the merge never takes tickets from one filing and stubs from the other.
 
 ## 5. Ticket Stubs
 
 - `tickets += floor(netStubs / rate)` and `stubs = netStubs mod rate`, recomputed at read.
-- `netStubs` = the stubs in B, C and X (X subtracted), plus D's net stubs (which already include every past
-  exchange), minus non-exchange stub spends (none enabled).
-- **The rate is fixed for schema 5 (C6).** A data test pins `exchangeRate`. Changing it needs per-rate stub buckets
-  and a design of its own. There is no rate in C.
-- Every copy computes exchanges from the same merged inputs, so the same stubs can't be exchanged twice (SP-2, #158).
-  Legacy leftover stubs join the count.
+- `netStubs` = the stubs in B and C, plus D's net stubs (which hold every pre-v5 exchange), minus non-exchange stub
+  spends (none enabled).
+- **The rate is fixed for schema 5 (C6).** A test asserts the rate `settle` resolves. Under schema 5, `settle`'s
+  stub-exchange step stops booking to D.
 
-## 6. Spends
+## 6. Spends and conversions
 
-- **E, keyed by content (C2).** A `packHistory` entry's key is `(serial, series, kind, sorted cards)`. The same key
-  replaces `(serial, series)` in `mergeCareers`' union. When two entries share a key, the one with the smaller `at`
-  wins (then the smaller full JSON). It never depends on which copy is local.
-  - An entry counts in E if and only if it carries a frozen `cost`.
-  - When the same key holds a cost-less entry (legacy, charged in D) and a costed one, the cost-less one wins, so the
-    spend is charged once, in D.
-  - Two identical seeded packs on two copies are one key and one charge (SP-1). Two copies at the same serial and
-    series with different owned sets drew different cards, so they hold two keys, two charges and both packs' cards.
-    A booster and a Foil draw at the same serial and series differ by `kind`, so both are charged.
-  - There is no `keyedFromSerial`.
-- **Shop buys are earnings** (`purchase:<id>` in B). The shop's Merit balance stays on the `purchases` list, merged
-  by id.
-- **D's device source rotates** at migration and on every backup restore, so one writer owns each source.
-- **K.** `ticketsConvertedThrough` counts the tickets converted to Merit so far, merged by max. A ticket converted on
-  two copies is converted once, and the ticket balance carries no debt. The Merit side can still be lost through the
-  lifetime-pair max, as on main (C12).
+- **E, keyed by content (C2).** A `packHistory` entry's key is `(serial, series, kind, sorted cards)`, and it replaces
+  `(serial, series)` in `mergeCareers`' union.
+  - When two entries share a key, the smaller `at` wins (`at: null` sorts first), then the smaller full JSON.
+  - An entry counts in E only if it carries a frozen `cost`, written as `{ currency: n }`. A cost-less entry with the
+    same key wins over a costed one: its spend is already inside `opening:`.
+- **Shop buys are earnings** (`purchase:<id>` in B). The shop's Merit balance stays on `purchases`, merged by id.
+- **K:** `ticketsConvertedThrough`, merged by max. The ticket balance carries no debt. The Merit side can still be lost
+  through the lifetime-pair max, as on main.
 
-## 7. Gold Stars (SP-3): a union merge for the Workshop record
+## 7. Migration to schema 5 (the lead's simplification)
 
-**Decision:** keep the Workshop record (`paper-fu-forge-workshop-v1`) outside the career, and give it its own merge
-(a `merge: "workshop"` record spec, the same opt-in as #166's `merge: "union"`).
-
-- **Earned:** Gold Stars earned are re-derived from the career's levels and the upgrade data by design, and are not
-  frozen (C12). Only `grants` and `spends` are records.
-- **Merge (C10):**
-  - `spends`: union by `(kind, target, option, at)`.
-  - `returned`: a permanent set of `(key, at)` tombstones, merged by union. A spend whose key is in `returned` doesn't
-    count, so a return made after a sync never brings the spend back. A re-buy after a return has a new `at`, so a
-    new key, and it stands.
-  - `grants`: union by `source`. When two copies hold the same source with different counts, the smaller count wins,
-    in both orders.
-  - `refinements`: they follow the surviving refinement spends. The carry order, `specialties` and `upgradesOn` come
-    from the newer copy, where "newer" is the record stamp `mergeSaves` already keeps.
-- **Over-spend is safe:** a union can hold more spends than Gold Stars. `settleSpends` lets unpaid spends sit out until
-  enough is earned.
-- **Mixed-build residual:** an old build's `cleanWorkshop` drops `returned`, so a copy written by an old build can
-  bring back a returned spend. The player keeps an upgrade they returned; it never mints Gold Stars. This lasts as
-  long as the old build does.
-
-## 8. Migration 4 → 5 and the rollout
-
-Once, on the way in, flagged `walletLedger: 5` (a persisted flag, not the schema field):
-
+Once, on the way in:
 1. Run `foldCurveSources`.
-2. Keep every D source as it is: the named grant sources, `starter`, `legacy:` and the device sources. `walletOf` is
-   identical before and after.
-3. Every existing `paidIds` hash stays legacy bare. B and C start empty, with `foldedThrough` set to day 0.
-4. Rotate the device source.
+2. The whole pre-v5 wallet becomes **one D source, `opening:<careerId>`**, with every pre-v5 source summed into it per
+   side. Two copies that migrate on their own merge `opening:` by max per side, like today's `legacy:` sources. The
+   named grant sources start fresh under their own identities for any grant filed after the migration.
+3. Every pre-v5 `paidIds` hash becomes a seen hash. B and the tombstones start empty, `evictedBase` is zero and
+   `evictedThrough` is day 0.
 
-`CAREER_SCHEMA` goes to 5, and `writeRecord` refuses to overwrite a newer stored schema.
+`CAREER_SCHEMA` goes to 5, and `writeRecord` refuses to overwrite a newer stored schema. An old build can't sync once
+the cloud is on schema 5 (cloud sync reports "outdated").
 
-**What the rollout closes:**
-- A receipt filed by both an old tab and a schema-5 copy is paid once. Live: the legacy bare hash beats the live
-  entry. Folded: X subtracts the double (C4).
-- That holds with a gap over 21 days, which is ordinary, because an old build stops syncing ("outdated") once the
-  cloud is schema 5.
-- A pack opened by an old tab is a cost-less entry, so it is charged once, in D (C2).
-- A named grant filed on both builds is one D source (C1).
+## 8. The save code (B5)
 
-**Residuals (C12), each bounded to the rollout and each never minting:**
-- An old build's `retrySave` overwrite (`career.ts`) can write a schema-4 record over a schema-5 one on that device.
-  The next schema-5 load migrates it again and merges the cloud copy, so nothing is minted or dropped (tested).
-- First-win double: an old build pays first-win inside a match, and schema 5 pays `first-win:<day>`. If both
-  builds file the same day's first win, it pays twice, which is the same as main today. It is bounded to the
-  rollout.
+`exportCode` and `parseCode` change in the same commit:
+- The code carries `packHistory` as `ph`, each entry `(serial, series, kind, cards, cost, at)`.
+- It also carries `evictedBase`, `evictedThrough`, `ticketsConvertedThrough`, and `paidIds` in the new grammar
+  (`pi`).
+- `parseCode` passes all of these through.
+- **Sized against `LIMITS.codeChars` (1,000,000 characters, `career-codec.ts`):** `paidIds` at the cap is about
+  210 KB worst case (section 11). At about 60 bytes an entry, `ph` is about 120 KB for 2,000 packs. Both together sit
+  well inside the limit, and the veteran fixture measures it.
+- Without `ph`, a restored career would hold E = 0, so this is required, not optional.
 
-## 9. Tests the build PR must carry
+## 9. Residuals (every one an under-count, none can mint)
+
+- **Rollout:**
+  - An id filed on a new build after an old copy had already filed it pays once, inside the opening balance.
+  - A stale old-build copy's filings that never synced are lost: it can't sync against a schema-5 cloud.
+  - An old build's `retrySave` (`career.ts`) can write over schema-5 filings that were never uploaded, on that device.
+  - First-win: an old build pays first-win inside a match, and schema 5 pays `first-win:<day>`. If both file the
+    same day's first win, it pays twice. That equals main today and is bounded to the rollout.
+- **The same id on two copies before a sync** (match, day and week ids) pays the per-currency minimum, and a zero
+  filing wins (B3). Once-per-career ids are covered exactly by B4.
+- **Streak fork:** two copies that each extend a streak before syncing can each pay a streak bonus. That equals main.
+- **Guest bring:** two careers that share an id collapse it to one entry when a guest's career is brought in.
+- **Cap:**
+  - A copy far ahead on `evictedThrough` drops the other copy's old dated entries that it lacks.
+  - A fast-clock copy at the cap can evict early.
+  - The discarded `evictedBase` of a tied copy under-counts.
+- **Workshop:** an old build replaces the whole Workshop record by stamp and drops `returnedSpends`.
+
+## 10. Gold Stars (SP-3): a merge for the Workshop record
+
+The Workshop record (`paper-fu-forge-workshop-v1`) stays outside the career and gets a `merge: "workshop"` record
+spec. Gold Stars earned are re-derived from the career's levels and the upgrade data by design.
+
+- `spends`: union by `(kind, target, option, at)`.
+- **M2. A spend charges only when it is the earliest-`at` standing, unreturned spend for its (kind, target, option).**
+  `settleSpends` changes to match, because `trackLevel` already counts a set. The same level bought on two copies is
+  charged once.
+- `returnedSpends` (renamed from `returned`): permanent `(key, at)` tombstones, merged by union. A returned spend and
+  its tombstone are kept or dropped together under `MAX_ENTRIES`. A re-buy after a return has a new `at` and stands.
+- `grants`: union by `source`. One source with two filings keeps one whole filing by a total order: the smaller
+  `count`, then `at` with null first, then `fighter`.
+- `refinements` follow the surviving refinement spends. The carry order, `specialties` and `upgradesOn` come from the
+  newer copy by the `mergeSaves` record stamp.
+- Over-spend is safe: unpaid spends sit out until enough Gold Stars are earned.
+
+## 11. Size and performance
+
+- A dated entry is about 17 to 18 bytes with a base36 day. At the cap that is about 143 to 151 KB, plus at most about
+  61 KB of seen hashes: about 210 KB worst case.
+- The veteran fixture (paidIds at the cap, a long `packHistory`) is about 435 to 500 KB, inside the 1,000,000-byte
+  cloud row cap.
+- **Performance:** the budget is a baseline measured on main at the cap (about 150 ms per merge). The new merge must
+  not be slower than that baseline on the same fixture, with `paidIds` parsed once per merge.
+
+## 12. Tests the build PR must carry
 
 **From #178 and #205:** the six RS-1 doors, SP-1, SP-2 and SP-3 become real tests.
 
-**B and the record**
-- The same hash with different filings merges to one whole filing, in both orders.
-- A zero filing and a paying filing of the same id keep the paying one.
-- Encoding: `readPaidIds` and `normalizeState` round-trip a record that mixes live entries, tombstones and legacy bare
-  hashes. An old-format record still reads.
-- Cap: a stale copy merged at `PAID_ID_CAP`, in both orders, gives an identical record. It never evicts a live entry
-  and never re-counts a folded one; the balance is at most the single-device total.
+**The record**
+- The same hash with two different filings gives the per-currency minimum and the earliest day, in both orders.
+  A zero filing and a paying filing of the same id keep the zero filing (B3; this flips v3's C7 test).
+- Seen beats dated.
+- An evicted once-per-career id (pay-grade) on one copy and a live filing of it on the other pays once (B4).
+- The encoding round-trips through `readPaidIds`, `normalizeState` and the save code. The record mixes live entries,
+  tombstones, `h~d` and seen hashes. An old-format record still reads.
+- The cap: 0–19,999 on one copy against a tablet at 0–10,999, in both orders. The records are identical, no live entry
+  is evicted, and the balance is at most the single-device total. The veteran fixture carries `paidIds` at the cap.
 
-**Folding**
+**Folding and eviction**
 - Folded on X on day 10 and live on Y on day 12 counts once.
-- Equal cutoffs with different C commute.
-- A stale copy that folds later never erases live entries it didn't see.
-- A merge right after the migration.
-- Folding is pure: no `Date`, and the upload watermark is a parameter.
-- Fast clock: one copy raises `latestDay`, two copies with unsynced entries pull it, and after their uploads both
-  entries are counted (C5).
+- Two copies that fold different filings of one id never mix them (B2).
+- A fast-clock copy folds early and the balance doesn't move.
+- A tablet offline for 30 days that comes back with filings it never uploaded keeps them, unless the other copy
+  evicted past their day (M1).
+- Folding is pure (no `Date`).
 
 **Migration and rollout**
-- `walletOf` is identical across the migration for a rev-1 career at 8,000 Merit, a pre-ledger Level 10 save spent to
-  0, a pre-ledger wallet of 5 (the starter grant not doubled), past stub exchanges and `curve:<rev>` sources.
-- A schema-4 copy and a schema-5 copy both file `c`, and it is paid once. A schema-4 tab writing after the migration
-  adds no double.
-- Rollout with a gap over 21 days: a schema-5 copy folds `c`, a stale schema-4 copy files `c`, and the merge pays `c`
-  once.
-- Re-migrating a schema-5 copy that an old tab's `retrySave` overwrote neither mints nor drops cloud entries.
+- An old-build copy loads on the new build, migrates, writes and syncs, and pays once.
+- A stale old-build copy merges and pays at most once.
+- `walletOf` is identical across the migration for the fixtures on `feat/wallet-ledger`:
+  - a revision-1 career at 8,000 Merit;
+  - a pre-ledger Level 10 save spent to 0;
+  - a pre-ledger wallet of 5, whose starter is not doubled;
+  - past stub exchanges;
+  - `curve:<rev>` sources.
+- `retrySave`: the test at `career.ts`'s retry path asserts that an overwrite under-counts and never mints.
 
-**Named grants (C1)**
+**Named grants**
 - A schema-4 Level-N milestone merged with a schema-5 Level-N claim pays once.
-- A fresh schema-5 device signing in to a legacy cloud career gets no second starter.
-- A curve back pay on a stale copy is not doubled.
+- A fresh schema-5 device on a legacy cloud career gets no second starter.
 
-**Spends (C2)**
+**Spends**
 - Two copies at the same (serial, series) with different owned sets: two charges and both packs' cards.
 - A booster and a Foil draw at the same serial and series: both charged.
 - Two identical seeded packs: one charge.
-- A cost-less legacy entry and a costed entry with the same key: charged once.
-- A schema-4 pack spend during the rollout is not counted twice.
+- A cost-less entry and a costed entry with the same key: charged once.
+- `at: null` sorts first.
 - Every case holds in both merge orders.
 
-**Stubs (C6)**
+**Save code**
+- Export, then import into a blank career: `walletOf` is equal, and so are E, `evictedBase`, `evictedThrough` and K
+  (B5).
+- The veteran fixture's code fits `LIMITS.codeChars`.
+
+**Stubs**
 - #158's cases, plus copies with differing counts.
-- A data test pins `exchangeRate`.
-- Legacy leftovers join the count.
+- The rate `settle` resolves is pinned.
 - Earn 2, spend 1 (a synthetic non-exchange stub spend), earn 1: no exchange.
+- Under schema 5, `settle` books no exchange to D.
 
 **Pay rules**
 - A retune changes no past balance.
 - First-win pays once across devices.
-- Two separate 3-win streaks each pay (C8).
+- Two separate 3-win streaks each pay.
 - A shop ticket survives a reload and a merge, once.
 - A conversion leaves no ticket debt.
 
-**Workshop (C10)**
+**Workshop**
+- The same level bought on two copies is charged once, in both orders (M2).
 - A return after a sync doesn't bring the spend back.
 - A re-buy after a return is kept.
 - Grants with the same source and different counts merge the same in both orders.
 
-**D**
-- A backup restore and a spend are both counted.
-- A legacy source and a new source never collapse into one.
-
-**Property test** over random filings, spends, folds, uploads and merges on 2 or 3 devices:
-- gaps under 21 days reach the single-device total exactly, including associativity for 3 devices;
-- fast-clock and cap-pressure modes stay at most the single-device total;
+**Property test** (`tests/fixtures/device-fleet.mjs`): the single-device total is every distinct receipt id filed
+once, at the amount of its first filing. Over random filings, spends, folds and merges on 2 or 3 devices:
+- with no shared ids and gaps under 21 days, the result is exact, including associativity for 3 devices;
+- with shared ids, a fast clock, cap pressure or 30-day gaps, it is at most the single-device total;
 - every mode is idempotent and commutative.
 
-**Other**
-- A save code round trip keeps B, C (`foldedThrough` too), D, E's costs, X, `ticketsConvertedThrough` and the flag.
-- A perf budget for a full sync cycle (about 5 merges) on a heavy fixture: 8,192 hashes, of which 1,050 are live and
-  the rest tombstones carrying a day and amount, plus 2,000 pack entries. The proposed budget is 50 ms total in this
-  container.
+**Performance:** a full sync cycle (about 5 merges) on the veteran fixture is no slower than main's measured baseline
+at the cap.
 
-## 10. Size
+## 13. Out of scope
 
-- A live entry is about 17 bytes: about 18 KB at a heavy 50 receipts a day for 21 days, about 5 KB at 15 a day.
-- A tombstone now carries its day and amount (C3, C4), at about 17 bytes, against 7 bytes for a bare hash. A full
-  record at the cap is about 140 KB in the worst case, against about 58 KB today.
-  - Legacy bare hashes are evicted first, so the record reaches this size only after about 8,000 schema-5 filings.
-  - If the record runs heavy, a later change can drop a zero-amount tombstone's amounts (`h~day`).
-- X holds only rollout doubles: a handful.
-- C is 4 numbers and K is 1. D is one entry per named grant (as today), plus one per legacy or rotated device source.
-- E adds a `cost` to each new `packHistory` entry. `packHistory` already grows with every pack.
-
-## 11. Out of scope
-
-- **Lost & Found (C9)** stays `enabled: false`. It needs its own design: a per-day `{ day: catalogId }` map, merged by
-  the lowest hash, with ownership derived from that map rather than from `opened`. Its stub cost would then be a
-  non-exchange stub spend in section 5.
-- **A stub rate change (C6)** needs per-rate buckets.
-- **The window length** stays at 21 days.
+- **Lost & Found** stays `enabled: false`. Its future design is a per-day `{ day: catalogId }` map, merged by the
+  lowest hash, with ownership derived from that map. The build points `packs.json`'s lost-and-found summary at that
+  design.
+- **A stub rate change** needs per-rate buckets.
