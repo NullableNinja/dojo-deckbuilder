@@ -219,6 +219,7 @@
   /* A finished run: the report is the page; its buttons stay in reach. */
   .field-page--ended .ladder-map, .field-page--ended .field-kit-fold { display: none; }
   .field-page--ended .field-board { grid-template-areas: "stage"; }
+  :root:has(.field-page--ended .field-end > .field-actions) { --pf-pinned-dock-height: 120px; } /* two rows (A11Y-K1) */
   .field-page--ended .field-end > .field-actions { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 5; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow-paper); }
   .field-page--ended .field-end > .field-actions > :first-child { grid-column: 1 / -1; }
   .field-page--ended .field-end > .field-actions > .button { width: 100%; }
