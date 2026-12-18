@@ -11,7 +11,7 @@
  */
 
 /** What a shop may sell, by item kind. Everything else (Merit, levels, Gold Stars, fighters, match strength) never is. */
-const SELLABLE_KINDS = Object.freeze(["booster-ticket", "foil-sheet"]);
+const SELLABLE_KINDS = /* @__PURE__ */ Object.freeze(["booster-ticket", "foil-sheet"]);
 /** Words that would make the shop a pressure machine. A shop file that uses one as a key is refused. */
 const PRESSURE_KEYS = ["expires", "until", "timer", "countdown", "rotation", "daily", "weekly", "limited", "discount", "bundle", "streak", "login"];
 

@@ -10,7 +10,7 @@ import { SECOND_PRINTING_ENGINE_MODES } from "./table-modes.mjs";
  * ladder to run (bossReadiness) and for every fight content plans by catalog ID (`bossFights`: Story Mode elites, Case
  * Files) to be dealable (plannedFightReasons); Quick Duel, Tag Team and Free-for-All wait for nothing.
  */
-const SECOND_PRINTING_ENGINES = Object.freeze({
+const SECOND_PRINTING_ENGINES = /* @__PURE__ */ Object.freeze({
   "quick-duel": { Game: SecondPrintingGame, readiness: () => [] },
   "dojo-drama": { Game: SecondPrintingBossGame, readiness: (data, { bossFights = [] }) => [...bossReadiness(data), ...bossFights.flatMap((fight) => plannedFightReasons(data, fight))] },
   // The plain game seats the mode's players, rosters and teams; nothing beyond Quick Duel's cards is needed.

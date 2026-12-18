@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
-import { blankDesign, cleanDesign, effectsFor, encodeDesign, FORGE_KINDS, FORGE_MENU, randomName } from "../../app/forge/card-forge.ts";
+import { blankDesign, cleanDesign, DESIGN_CODE_LIMIT, effectsFor, encodeDesign, FORGE_KINDS, FORGE_MENU, randomName } from "../../app/forge/card-forge.ts";
 import { decodeShared, LINK_BUDGET, shortCode, SHORT_PREFIX } from "../../app/forge/forge-code.ts";
 import { parseRoute, serializeRoute } from "../../app/shell/routing.ts";
 
@@ -99,4 +99,11 @@ test("routes: every Forge screen has an address, #forge/c/<code> is a short link
   assert.deepEqual(parseRoute("#forge/c/AQID-_x"), { page: "forge", code: "c/AQID-_x" });
   assert.equal(serializeRoute({ page: "forge", code: "c/AQID-_x" }), "#forge/c/AQID-_x");
   assert.deepEqual(parseRoute("#forge/f2.abc"), { page: "forge", code: "f2.abc" });
+});
+
+test("an oversized share code is refused unread", () => {
+  assert.equal(decodeShared(`${SHORT_PREFIX}${"A".repeat(LINK_BUDGET)}`), null, "a short code past the link budget");
+  const design = encodeDesign(blankDesign());
+  assert.ok(decodeShared(design), "a real full code still opens");
+  assert.equal(decodeShared(`${design}${"A".repeat(DESIGN_CODE_LIMIT)}`), null, "a full code past the limit");
 });

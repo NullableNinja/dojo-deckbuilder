@@ -12,7 +12,7 @@
  * `window` (where the card is used) for "timing". The words for each live in content/why-chips.json.
  */
 
-export const WHY_NOT_KINDS = Object.freeze([
+export const WHY_NOT_KINDS = /* @__PURE__ */ Object.freeze([
   "their-turn", // another seat's turn
   "waiting", // your turn, but another seat is answering a choice
   "answer-first", // an open choice of yours must be answered first
@@ -29,7 +29,7 @@ export const WHY_NOT_KINDS = Object.freeze([
 ]);
 
 /** The pending choices a seat answers with a card from hand. */
-export const HAND_WINDOWS = Object.freeze(["defense", "reaction", "reversal"]);
+export const HAND_WINDOWS = /* @__PURE__ */ Object.freeze(["defense", "reaction", "reversal"]);
 
 /** The phases of a turn in which a card from hand is played, in turn order. */
 const TURN_WINDOWS = ["Initiate", "Yell", "Ascend"];

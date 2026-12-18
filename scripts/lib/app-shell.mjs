@@ -31,11 +31,15 @@ export function inlineScriptHashes(html) {
  *  app/platform/account-identity.ts PHOTO_HOSTS) and Gravatar, once the player has chosen it (app/platform/avatar-picture.ts). */
 export const PICTURE_HOSTS = ["lh3.googleusercontent.com", "lh4.googleusercontent.com", "lh5.googleusercontent.com", "lh6.googleusercontent.com", "cdn.discordapp.com", "www.gravatar.com"];
 
-/** The policy. Inline styles stay allowed because React sets style attributes (custom properties) everywhere. */
+/**
+ * The policy. A meta tag cannot carry frame-ancestors, report-to or sandbox, and GitHub Pages sets no custom headers
+ * (docs/security/review-2026-12.md lists what that leaves out). Inline styles stay allowed because React sets style attributes (custom properties) everywhere. */
 export function contentSecurityPolicy({ scriptHashes = [], connectHost = null } = {}) {
   return [
     "default-src 'self'",
     `script-src 'self'${scriptHashes.map((hash) => ` ${hash}`).join("")}`,
+    // No inline event handlers (onclick="..."): React never writes them, so an injected one would be the only kind.
+    "script-src-attr 'none'",
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob:${PICTURE_HOSTS.map((host) => ` https://${host}`).join("")}`,
     "font-src 'self' data:",
@@ -47,6 +51,7 @@ export function contentSecurityPolicy({ scriptHashes = [], connectHost = null } 
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
+    "upgrade-insecure-requests",
   ].join("; ");
 }
 

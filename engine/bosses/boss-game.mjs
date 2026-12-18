@@ -207,7 +207,7 @@ const PERFORMED = {
   },
 };
 
-const SECOND_PRINTING_BOSS_RULES = Object.freeze({
+const SECOND_PRINTING_BOSS_RULES = /* @__PURE__ */ Object.freeze({
   /** The stage's numbers from its Stage card; the game refuses to start on a missing or disagreeing card. */
   stageRules(game, stage) {
     const reasons = stageReasons(game.data, stage);

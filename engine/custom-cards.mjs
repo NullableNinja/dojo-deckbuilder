@@ -212,7 +212,7 @@ function withProgramCards(data, specs) {
 }
 
 /** Where a table's custom cards go: "deck" (a seat's deck, by position: the Forge's test bench) or "market". */
-const CUSTOM_CARD_PLACEMENTS = Object.freeze(["deck", "market"]);
+const CUSTOM_CARD_PLACEMENTS = /* @__PURE__ */ Object.freeze(["deck", "market"]);
 /** The menu's Market numbers (content/card-forge.json `market`), with the plan's defaults for an older menu. */
 export const marketRules = (menu) => ({ copiesEach: 1, openingRow: 1, maxCards: 5, ...(menu?.market ?? {}) });
 
