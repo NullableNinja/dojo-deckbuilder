@@ -190,7 +190,9 @@ test("mobile audit batch 7: the phone mat, reference pages and Collection keep r
     assert.ok(line, rule);
     assert.doesNotMatch(line, /\b(7|8|9|10|11)px/, `${rule} has no sub-12px type (mat-3)`);
   }
-  assert.match(mat, /\.phone-mat \.pm-hud-row \{ display: flex; flex-wrap: wrap;/, "status chips wrap, never cut (mat-4)");
+  // mat-4, under W1-01: the one-row strip shows the first effect and how many more; the Stats sheet lists every one whole.
+  assert.match(read("app/mat/phone-mat.tsx"), /\{statuses\.length > 1 && <span className="pm-status">\+\{statuses\.length - 1\}<\/span>\}/, "the strip says how many more effects");
+  assert.match(read("app/mat/phone-stat-glossary.tsx"), /\{statuses\.map\(\(status\) => <li key=\{status\}>\{status\}<\/li>\)\}/, "the sheet lists every effect, never cut");
   assert.match(read("app/learn/fundamentals.css"), /\.exam-file \.page-tabs button small \{ display: block; color: currentColor; opacity: \.8; font-size: 12px;/);
   assert.match(read("app/collection/cosmetics.css"), /\.wardrobe-item\.is-locked > :first-child \{ opacity: \.45; filter: grayscale\(1\); \}/);
   assert.doesNotMatch(read("app/collection/cosmetics.css"), /\.wardrobe-item\.is-locked \{[^}]*opacity/, "locked text keeps full contrast (collection-9)");
@@ -290,7 +292,7 @@ test("mobile audit batch 14: ledger stamps match the picker, binder sheet says i
 test("mobile audit batch 16: owner calls LP-2, LP-3 and LP-5 (compact Library, folded Collection, mini Forge card, paged Rules)", () => {
   assert.match(read("app/cards/printing-page.css"), /@media \(max-width: 430px\) \{\n  \.sp-grid \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/, "three compact Library tiles under 430px (LP-2)");
   const collection = read("app/collection/collection-page.tsx");
-  assert.match(collection, /<details className="collection-more"><summary>More <small>Recently filed<\/small><\/summary><RecentCards/, "recent cards fold behind one More row on phones (LP-3)");
+  assert.match(collection, /<details className="collection-more"><summary>More <small>Recently collected<\/small><\/summary><RecentCards/, "recent cards fold behind one More row on phones (LP-3)");
   assert.ok(collection.indexOf('useMediaQuery("(max-width: 760px)")') < collection.indexOf("if (!summary || !state)"), "the media hook runs before the early return");
   const builder = read("app/forge/forge-builder.tsx");
   assert.match(builder, /mini=\{!onePage && FORGE_STEPS\.indexOf\(step\) < 3\}/, "a mini card on Forge steps 1-3 (LP-3)");
@@ -362,13 +364,13 @@ test("mobile-fix-23: the Fundamentals exam button is on the first screen on phon
 
 test("UX-17: the phone mat's strip gives the name its own row, HP one value, and cosmetic news waits out a match", () => {
   const css = read("app/mat/phone-mat.css");
-  assert.match(css, /grid-template-areas: "portrait name name" "portrait hp side" "row row row" "meter meter meter" "roster roster roster";/);
+  // Mobile-28 / W1-01: one row; the name sits outside the squeezed column, Stats is its own 44px cell, HP reads as one value.
+  assert.match(css, /grid-template-areas: "portrait name side stats" "portrait hp side stats" "meter meter meter meter" "roster roster roster roster";/);
   const mat = read("app/mat/phone-mat.tsx");
   assert.match(mat, /<strong>\{seat\.hp\}\/\{seat\.maxHp\} HP<\/strong>/);
-  const nameRow = mat.match(/<p className="pm-hud-name" title=\{title\}>([\s\S]*?)<\/p>\s*<div className="pm-hud-main">/);
-  assert.ok(nameRow, "the name sits outside the squeezed column");
+  const nameRow = mat.match(/<p className="pm-hud-name" title=\{title\}>([\s\S]*?)<\/p>\s*<button type="button" className="pm-stat-glossary-trigger"[^>]*aria-haspopup="dialog"/);
+  assert.ok(nameRow, "the name sits outside the squeezed column, with Stats in its own cell after it");
   assert.match(nameRow[1], /<b>\{title\}<\/b>/);
-  assert.match(nameRow[1], /<button[^>]*className="pm-stat-glossary-trigger"[^>]*aria-haspopup="dialog"/);
   const shell = read("app/shell/companion-app.tsx");
   assert.match(read("app/shell/shell-busy.ts"), /Boolean\(toast\.cosmetic\) && \(!now\.home \|\| now\.match \|\| now\.cosmeticHeld\)/);
   assert.match(shell, /pushToast\(\{ kind: "note", cosmetic: true, eyebrow: "Card faces", title: "New card faces"/);
@@ -466,6 +468,6 @@ test("the Pack Counter separates the one-ticket price from the balance and shows
   const counter = read("app/collection/pack-counter.tsx");
   assert.match(counter, /label: "Open for 1 ticket", note: `\$\{plural\(tickets, "Booster Ticket"\)\} available`/);
   assert.match(counter, /Math\.min\(chosen\.cardsPerPack, chosen\.total - chosen\.owned\)/);
-  assert.match(counter, /reward\.kind === "unlock-character" \? `File all \$\{series\.total\} to unlock fighter \$\{name\}` : `File all \$\{series\.total\} to unlock \$\{name\}`/);
+  assert.match(counter, /reward\.kind === "unlock-character" \? `Collect all \$\{series\.total\} to unlock fighter \$\{name\}` : `Collect all \$\{series\.total\} to unlock \$\{name\}`/);
   assert.match(read("app/collection/pack-counter.css"), /\.pack-counter-open \{ grid-column: 1 \/ -1;[^}]*width: 100%;/);
 });
