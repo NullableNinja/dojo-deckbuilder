@@ -1,5 +1,8 @@
 # For ChatGPT: the running list
 
+> **Dec 18:** the live queue is now [ACTIVE-REQUESTS.md](ACTIVE-REQUESTS.md). This file is the archive of the Dec 11-12
+> requests; ACTIVE-REQUESTS.md §4 says which are still live.
+
 This is the owner's running list of requests for ChatGPT, the card writer, story writer and artist. Claude keeps it
 current. ChatGPT is free to work now, so the owner sends requests in the priority order below rather than in weekly
 batches. The message to paste into ChatGPT is [PROMPT-round-2.md](PROMPT-round-2.md).
