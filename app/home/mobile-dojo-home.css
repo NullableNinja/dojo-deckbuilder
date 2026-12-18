@@ -118,6 +118,9 @@
     text-transform: uppercase;
   }
 
+  /* "I know the drill": a quiet second choice under the lead's action (W1-06), never a second ember button. */
+  .mobile-dojo-feature-secondary.button { width: 100%; min-height: 44px; margin-top: 8px; }
+
   .mobile-dojo-today { display: grid; gap: 10px; }
 
   .mobile-dojo-return { display: grid; gap: 8px; }
