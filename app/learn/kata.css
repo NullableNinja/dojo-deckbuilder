@@ -5,16 +5,13 @@
 .kata-list button:hover { border-color: var(--pf-action); }
 .kata-list button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
 .kata-list button.is-solved { border-top-color: var(--pf-brass); }
-.kata-list-number { color: var(--pf-brass-text); font: 700 11px/1 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
-:root[data-theme="dark"] .kata-list-number { color: var(--pf-brass); }
 .kata-list b { font: 400 24px/1 var(--pf-display); text-transform: uppercase; }
-.kata-list-brief { color: var(--pf-ink-soft); font-size: 14px; line-height: 1.45; }
 .kata-list-meta { margin-top: auto; color: var(--pf-action); font: 600 13px/1 var(--pf-sans); letter-spacing: .1em; }
 .kata-list-stamp { position: absolute; top: 14px; right: 12px; padding: 4px 8px; border: 3px solid var(--pf-action); color: var(--pf-action); font: 400 16px/1 var(--pf-display); transform: rotate(10deg); }
 
 /* The goal strip floats over the top of the puzzle mat, under the HUD on phones. */
 .kata-goal { position: fixed; top: 124px; left: 50%; z-index: 52; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: min(760px, calc(100vw - 32px)); padding: 10px 12px; border: 3px solid var(--pf-stage-edge); border-left: 8px solid var(--pf-brass); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 4px 5px 0 var(--pf-stage-edge); transform: translateX(-50%); }
-.kata-goal-number { padding: 6px 8px; color: #fffaf0; background: var(--pf-stage); font: 400 18px/1 var(--pf-display); }
+.kata-goal-number { padding: 6px 8px; color: var(--pf-on-ink); background: var(--pf-stage); font: 400 18px/1 var(--pf-display); }
 .kata-goal b { display: block; font: 400 20px/1.05 var(--pf-display); text-transform: uppercase; }
 .kata-goal div > span { display: block; color: var(--pf-ink-soft); font-size: 13px; line-height: 1.35; }
 .kata-goal em { display: block; margin-top: 4px; color: var(--pf-ink); font-size: 13px; }
@@ -149,18 +146,6 @@
 /* Phones: the problems come first; the reward ladder follows them (mobile audit). */
 @media (max-width: 600px) { .kata-page > .kata-ladder { order: 10; } }
 
-/* Sets: one tab per printing (app/learn/kata-page.tsx). The panel opens with the printing's name, what the set is, and its
-   own tally; the reward ladder above counts both sets. */
-.kata-set { display: grid; gap: 22px; padding-top: 18px; }
-.kata-set-intro { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 14px; margin: 0; padding: 12px 14px; border: 1.5px solid var(--pf-line-strong); border-left: 6px solid var(--pf-blue); border-radius: 4px; color: var(--pf-ink-soft); background: var(--pf-surface); line-height: 1.45; }
-.kata-set-printing { padding: 6px 10px; color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); font: 400 16px/1 var(--pf-display); text-transform: uppercase; clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%); }
-.kata-set-intro b { color: var(--pf-ink); font: 700 13px/1.2 var(--pf-mono); letter-spacing: .04em; white-space: nowrap; }
-@media (max-width: 720px) {
-  .kata-set-intro { grid-template-columns: minmax(0, 1fr); justify-items: start; }
-  .kata-set-intro b { white-space: normal; }
-}
-/* The goal strip's printing tag ("1st", "2nd"): the full name is read to screen readers. */
-
 /* Kata Problems as a folder (docs/design/pages/pages-plan.md, M8): a tab per Form,
    the next problem first, the Form's problems as short rows, and a sealed Form as one card. */
 .kata-next { display: grid; gap: 6px; padding: 14px 16px; border: 1.5px solid var(--pf-line-strong); border-left: 6px solid var(--pf-action); border-radius: 4px; background: var(--pf-surface); }
@@ -174,7 +159,6 @@
 .kata-list--rows button { min-height: 56px; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "number title" "number meta"; align-items: center; gap: 2px 12px; padding: 8px 92px 8px 12px; border-top-width: 1.5px; border-left: 5px solid var(--pf-blue); box-shadow: none; }
 .kata-list--rows button.is-solved { border-left-color: var(--pf-brass); }
 .kata-list--rows button.is-next { border-left-color: var(--pf-action); }
-.kata-list--rows .kata-list-number { grid-area: number; }
 .kata-list--rows b { grid-area: title; font-size: 18px; }
 .kata-list--rows .kata-list-meta { grid-area: meta; margin: 0; font-size: 12px; }
 .kata-list--rows .kata-list-stamp { top: 50%; right: 10px; padding: 3px 6px; border-width: 2px; font-size: 13px; translate: 0 -50%; transform: rotate(6deg); }
