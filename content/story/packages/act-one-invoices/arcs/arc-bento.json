@@ -19,7 +19,23 @@
   "chapters": [
     "bento-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-006",
+      "when": {
+        "allOf": [
+          {
+            "arcComplete": "arc-bento"
+          },
+          {
+            "not": {
+              "arcComplete": "arc-006"
+            }
+          }
+        ]
+      }
+    }
+  ],
   "keepsake": {
     "offer": 3
   },
