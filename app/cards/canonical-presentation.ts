@@ -1,3 +1,6 @@
+// The rules facts pages quote (hand size, setup steps, the starter deck, phases, game modes, the combat sequence and
+// formula), read once from the generated rules, cards and game definition in app/data. Pages import these instead of
+// restating a rule in code, so an edit to the canonical JSON reaches every page that shows it.
 import cardsJson from "../data/cards.json";
 import rulesJson from "../data/rules.json";
 import gameDefinitionJson from "../data/game-definition.json";

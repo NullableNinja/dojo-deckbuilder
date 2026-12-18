@@ -34,7 +34,8 @@
       "kind": "witness",
       "x": 11.74,
       "y": 71.36,
-      "objective": true
+      "objective": true,
+      "label": "Somebody waiting to eat"
     },
     {
       "id": "t05",
@@ -75,7 +76,11 @@
       "id": "t10",
       "kind": "bout",
       "x": 17.16,
-      "y": 8.82
+      "y": 8.82,
+      "bout": {
+        "opponentId": "DDB-CHR-CORE-014"
+      },
+      "label": "Gramma inspects the soup"
     },
     {
       "id": "t11",
@@ -176,7 +181,8 @@
       "x": 29.01,
       "y": 51.78,
       "wing": "kitchen",
-      "objective": true
+      "objective": true,
+      "label": "Somebody waiting to eat"
     },
     {
       "id": "a2",
@@ -219,7 +225,8 @@
       "x": 59.23,
       "y": 43.48,
       "wing": "front-desk",
-      "objective": true
+      "objective": true,
+      "label": "Somebody waiting to eat"
     },
     {
       "id": "b4",

@@ -1,0 +1,7 @@
+# Decisions: test integrity, content checks that could pass silently (push lane R1)
+
+Folded into docs/owner-decisions.md by the lead at the end of the Dec 17 push.
+
+| ID | Decision | Why |
+| --- | --- | --- |
+| R1-9 | content:check names what it could not check, instead of passing | Found by the lane's can't-fail audit. (1) scripts/check/overhaul-copy-check.mjs skipped a missing copy file (`continue`), and three rules held for empty data: Daily Climb only tested that `JSON.stringify` gave text, an empty item-plain-words `{}` passed, and Ladder dice with no gamble prompts passed. A missing file is now an error; Daily Climb needs a name, a description, all seven weekday lines and Building Notice headlines with ids; plain words needs at least one entry; Ladder dice needs gamble prompts (it has 8). (2) scripts/check/content-check.mjs skipped a missing art folder or Story packages folder as zero files. A missing folder is now an error, except the two drop folders whose art has not been delivered (app/assets/story/backdrops and events, marked `awaitingArt`; git keeps no empty folder), which show as "waiting" so they are counted, not hidden. (3) tests/build/art-intake.test.mjs skipped all six tests when Pillow was missing; on CI a new test now fails instead. Tests: tests/build/overhaul-copy-check.test.mjs (new, on a scratch copy of content/), one new case in tests/engine/content-drop-ins.test.mjs. | Claude (push lane R1) | Done |

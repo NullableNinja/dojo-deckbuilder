@@ -31,7 +31,7 @@
   :root[data-motion="reduced"] .deck-riffle-cards { display: none; }
   :root[data-motion="reduced"] .deck-riffle .deck-riffle-stamp { animation: none; }
   /* The piles that host a riffle. */
-  .pm-piles > span, .pm-their-hand, .qd-hand-counters > div:first-child { position: relative; }
+  .pm-piles > span, .qd-hand-counters > div:first-child { position: relative; }
   /* The desktop table shows no opponent pile: their riffle hangs from the score bar, under their HUD. */
   .battle-hud-deck { position: absolute; z-index: 4; top: calc(100% + 78px); width: 64px; height: 0; pointer-events: none; }
   .battle-hud-deck--ai { right: 64px; }

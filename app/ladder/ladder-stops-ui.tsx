@@ -23,6 +23,7 @@ export const HALF_FLOOR_ICONS: Record<string, ReactNode> = {
   errand: <path {...stroke} d="M7 4h10v17H7zM10 4V2h4v2M10 10h4M10 14h4M10 18h2" />,
   wager: <><circle {...stroke} cx="12" cy="12" r="8" /><path {...stroke} d="M12 7v10M9.5 9.5c0-1 1-1.5 2.5-1.5s2.5.6 2.5 1.6c0 2.4-5 1.4-5 3.8 0 1 1 1.6 2.5 1.6s2.5-.5 2.5-1.5" /></>,
   infirmary: <path {...stroke} d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z" />,
+  corridor: <><rect {...stroke} x="3" y="9" width="10" height="10" rx="2" /><path {...stroke} d="M11 5.5 15.5 3l5.5 5.5-2.5 4.5" /><circle cx="8" cy="14" r="1.2" fill="currentColor" /><circle cx="16.5" cy="7.5" r="1.1" fill="currentColor" /></>,
   boon: <path {...stroke} d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18" />,
   event: <><path {...stroke} d="M9.2 9a3 3 0 1 1 4.3 2.7c-.9.5-1.5 1.2-1.5 2.3M12 18h.01" /><circle {...stroke} cx="12" cy="12" r="9" /></>,
 };

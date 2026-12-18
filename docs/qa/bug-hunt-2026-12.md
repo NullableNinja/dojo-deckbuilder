@@ -50,3 +50,40 @@ reason. Saves used were disposable local profiles only (a fresh guest and the Le
 | Field Manual › Terms, 360px | 2.63 screens against a 2.5 budget (visible only now that bug 2 lets `#manual` be measured). | Mobile layout lane; sent to the lead. |
 | Kata mat, phones | The problem banner's "Problems" button is clipped at the right edge at 390px, and the "You go first" card covers the commentary line ("The mat is re…"). | Mobile layout lane; sent to the lead. |
 | Home, Orientation band | A Level 30 save with no Orientation record (a synthetic save, or a career-only transfer code on a new device) is still offered "First day at the Department?". | Low impact: it can be dismissed with "I know the drill", and saves may break during the push. |
+
+## Economy: nothing may mint (the lead's Petty Cash investigation)
+
+Three paths minted Merit, Petty Cash or wallet items. All three are fixed together, each with a failing test first
+(tests/career/economy-no-mint.test.mjs). The owner's live save may have been touched by any of them.
+
+| # | Where | What was wrong | Fix |
+|---|---|---|---|
+| 7 | `migrateCurve` (engine/economy/migrations.mjs) | Moving a revision 1 career to the costlier revision 3 track raised its Merit to keep the share of the way, and never took that rise from Merit only: Level 14 went from 3,900 to 13,300 lifetime Merit (+9,400 Petty Cash), Level 30 from 22,000 to 104,775. It also paid the new track's Foil Sheets for levels already held, and every quarter milestone below the kept Merit: +13 tickets and +28 Foil Sheets at Level 14. | Lifetime Merit (Merit + Merit only) stays the same: the rise comes out of Merit only as far as it goes, and the level floor holds the level. No back pay; every level and quarter below the level held counts as claimed. The foil-order conversion (progress the career earned) is kept. |
+| 8 | `normalizeState` (app/career/career.ts) | A career record missing `curveRevision` was read as revision 1, so a current career moved again on load: 6,250 Merit at Level 10 became 25,870 Merit at Level 18. | A missing revision reads as the current track (also in `migrateCurve` and the two mode-history checks). |
+| 9 | `mergeCareers`, `claimLevels`, `claimSeries` | Each copy of a career booked level, quarter, series and bonus rewards under its own device's ledger source, so a merge added them: two copies that each reached Level 10 merged to 39 tickets and 40 Foil Sheets instead of 20 and 20. Merit and Merit only merged by separate maximums, which can exceed either copy (10,000/0 with 5,000/8,000 gave 18,000). | Each milestone's rewards go to that milestone's own ledger source (`milestone:level:10`, `milestone:10:25`, `milestone:series:<id>`, `milestone:bonus:<n>`; Level 1 stays the starter grant), so a merge counts each claimed milestone once. Merit and Merit only travel together from the copy with the larger lifetime total. |
+
+Follow-up (Codex review on #123): a build from before this change and one after it, syncing one save, booked the same
+milestone under the device source and under `milestone:*`, so the merge still paid it twice (39 tickets and 40 Foil
+Sheets instead of 20 and 20). The career schema is now 4, so a schema-3 build's guard leaves a schema-4 career alone,
+and a schema-3 career moves its milestone rewards to their own sources once on the way in (`migrateMilestoneLedger`):
+a move out of its other sources, never an addition, marked by `milestoneLedger` so it runs once.
+
+Equivalence digests: only `career-reducer` (state hash and code length) and `save-round-trip` (landed hash) moved,
+because the ledger now has one source per claimed milestone. Every payroll, Merit, Merit only, wallet, level and
+claimed list in those scripts is identical to main's (compared seed by seed before re-recording).
+
+Second follow-up (the lead's independent review of #123):
+- A save with no track revision that predates quarters (revision 1 era) would have been paid every quarter its Merit
+  already passed (+8 tickets and +7 Foil Sheets at 3,900 Merit). A record with no revision now stays without one into
+  the engine, which reads it as this track's and marks every milestone it already holds (by its Merit, its floor and
+  the levels it claimed) as claimed, unpaid; the revision move uses the same marking (`claimHeldMilestones`).
+- New direct tests for the bonus rewards after the last level and for series completion rewards (each fails when
+  its booking goes back to the device source), and an engine-level test for a career with no revision.
+- `previousRevisions[].backPay` is gone from content/packs.json and its schema; docs/progression.md says the move
+  pays nothing.
+
+### Follow-up, not fixed here (older than #123, the lead's call)
+| Where | What | Why not here |
+|---|---|---|
+| Ticket Stub exchange on merge | Two devices that each merge the other's copy exchange the same Ticket Stubs twice (the exchange is booked to each device's own source). Reproduced by the lead; also on main before #123. | Logged as a follow-up by the lead's ruling; it needs its own design (the exchange is a device action, not a milestone). |
+

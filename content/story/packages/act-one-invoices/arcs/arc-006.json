@@ -7,16 +7,13 @@
   ],
   "act": "I",
   "cover": "covers/arc-006",
-  "tease": "A coupon renewed itself twice while I was writing this sentence.",
+  "tease": "Carl's four-cent coupons are renewing themselves.",
   "opensAfter": {
     "arcComplete": "arc-parry"
   },
   "introducedIn": null,
   "chapters": [
-    "ch-006-1",
-    "ch-006-2",
-    "ch-006-3",
-    "ch-006-4"
+    "ch-006-1"
   ],
   "next": [],
   "keepsake": {
@@ -32,5 +29,6 @@
       }
     ]
   },
-  "path": "key"
+  "path": "key",
+  "format": "case"
 }

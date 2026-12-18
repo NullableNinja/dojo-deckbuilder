@@ -47,11 +47,15 @@ test("the Ledger lists every act in order, each arc's chapters with stars paid a
   const first = parry.chapters[0];
   assert.ok(first.won && first.stars.paid === first.stars.possible && first.stars.paid > 0);
   assert.equal(first.best.rolls, 15);
-  assert.equal(parry.chapters[1].stars.paid, 0);
-  assert.equal(ledger.totals.starsPaid, first.stars.paid);
+  assert.equal(parry.chapters.length, 1, "a case is one chapter");
+  const bento = ledger.acts[0].arcs.find((arc) => arc.id === "arc-bento");
+  assert.equal(bento.chapters[0].stars.paid, 0);
+  // Winning a case completes its arc, so the arc's bundle is paid with it.
+  const arcBundle = PKG.arcs.get("arc-parry").rewards.onComplete.reduce((sum, reward) => sum + reward.amount, 0);
+  assert.equal(ledger.totals.starsPaid, first.stars.paid + arcBundle);
   assert.equal(ledger.totals.chaptersWon, 1);
   // A second win pays nothing more.
-  assert.equal(arcLedger(PKG, win(saga, "parry-1", 12), { acts: ACTS }).totals.starsPaid, first.stars.paid);
+  assert.equal(arcLedger(PKG, win(saga, "parry-1", 12), { acts: ACTS }).totals.starsPaid, first.stars.paid + arcBundle);
 });
 
 test("a chapter carried over from v1 is won without stars, and an unwritten act shows its Archive shelf", () => {

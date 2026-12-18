@@ -4,6 +4,12 @@
 // deskItems, dice, curses }. Framework-free; names no story ID.
 import { scriptWithContinuations } from "./lines.mjs";
 
+/**
+ * The Living Dojo nodes a chapter files when won: a case (one board for a fighter's whole testimony) lists every node of
+ * the fighter's campaign in `livingDojoNodes`; any other chapter files its one `livingDojoNode`, or none.
+ */
+export const livingDojoNodesOf = (chapter) => chapter?.livingDojoNodes ?? (chapter?.livingDojoNode ? [chapter.livingDojoNode] : []);
+
 /** Landings that may deal an event instead of a small flat payout, so no space is dull (spaces.mjs). */
 export const QUIET_LANDINGS = /* @__PURE__ */ Object.freeze(["storySeen", "storyLocked", "gateClosed", "witness", "door"]);
 

@@ -10,7 +10,7 @@ import { useMediaQuery } from "../ui/use-media-query";
 export const STARTER_FILTER = "starter";
 export const FAMILIES: [string, string][] = [["all", "All"], [STARTER_FILTER, "Starter deck"], ["attack", "Attacks"], ["defense", "Defenses"], ["kata", "Katas"], ["consumable", "Consumables"], ["weapon", "Weapons"], ["armor", "Armor"], ["gear", "Gear"], ["reaction", "Reactions"], ["combo", "Combos"], ["location", "Locations"], ["boss", "Bosses"]];
 
-export type CatalogFiltersProps = {
+type CatalogFiltersProps = {
   query: string; setQuery: (query: string) => void;
   family: string; setFamily: (family: string) => void;
   playableOnly: boolean; setPlayableOnly: Dispatch<SetStateAction<boolean>>; canFilterPlayable: boolean;

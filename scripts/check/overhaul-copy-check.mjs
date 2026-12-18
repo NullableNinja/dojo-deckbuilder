@@ -8,6 +8,8 @@ const read = (root, rel) => JSON.parse(readFileSync(join(root, rel), "utf8"));
 const isText = (value) => typeof value === "string" && value.trim().length > 0;
 const placeholders = (text) => [...String(text).matchAll(/\{(\w+)\}/g)].map((match) => match[1]);
 
+const WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+
 /** The checks, one per file: each returns a list of problems (empty when the file is right). */
 const FILE_CHECKS = {
   "content/reminders.json": (data, { taskIds }) => {
@@ -31,6 +33,7 @@ const FILE_CHECKS = {
   "content/ladder-dice.json": (data) => {
     const problems = [];
     if (!(data.corridorOutcomeLines ?? []).length) problems.push("has no corridor outcome lines.");
+    if (!(data.gamblePrompts ?? []).length) problems.push("has no gamble prompts.");
     for (const line of data.corridorOutcomeLines ?? []) if (!placeholders(line).includes("die") || !placeholders(line).includes("stop")) problems.push(`the corridor line "${line}" needs {die} and {stop}.`);
     for (const gamble of data.gamblePrompts ?? []) {
       if (!(gamble.costHpMin >= 1 && gamble.costHpMax <= 6 && gamble.costHpMin <= gamble.costHpMax)) problems.push(`the gamble "${gamble.id}" must cost 1 to 6 HP.`);
@@ -50,11 +53,20 @@ const FILE_CHECKS = {
     for (const entry of data.mapLegendTooltips ?? []) if (!isText(entry.id) || !isText(entry.label) || !isText(entry.tooltip)) problems.push("every map legend entry needs an id, a label and a tooltip.");
     return problems;
   },
-  "content/item-plain-words.json": (data, { itemIds }) => Object.entries(data).flatMap(([id, text]) => [
+  "content/item-plain-words.json": (data, { itemIds }) => (Object.keys(data).length ? Object.entries(data).flatMap(([id, text]) => [
     ...(isText(text) ? [] : [`"${id}" has no wording.`]),
     ...(itemIds.has(id) ? [] : [`"${id}" is no Desk Item, Liability, curse or Ladder boon.`]),
-  ]),
-  "content/daily-climb.json": (data) => (isText(JSON.stringify(data)) && Object.keys(data).length ? [] : ["is empty."]),
+  ]) : ["has no wording at all."]),
+  "content/daily-climb.json": (data) => {
+    const problems = [];
+    if (!isText(data.name) || !isText(data.description)) problems.push("needs a name and a description.");
+    const missing = WEEKDAYS.filter((day) => !isText(data.weekdayFlavour?.[day]));
+    if (missing.length) problems.push(`has no weekday line for ${missing.join(", ")}.`);
+    const notices = data.buildingNoticeHeadlines ?? [];
+    if (!notices.length) problems.push("has no Building Notice headlines.");
+    else if (notices.some((notice) => !isText(notice.id) || !isText(notice.headline))) problems.push("every Building Notice needs an id and a headline.");
+    return problems;
+  },
 };
 
 /** The live ids the plain-words file may name: Saga Desk Items and Liabilities, Story curses, Ladder boons. */
@@ -76,7 +88,8 @@ export function checkOverhaulCopy(root, report) {
   };
   let checked = 0;
   for (const [path, check] of Object.entries(FILE_CHECKS)) {
-    if (!existsSync(join(root, path))) continue;
+    // A missing copy file is an error: skipping it would let the check pass with nothing checked.
+    if (!existsSync(join(root, path))) { report(path, "error", "is missing.", "Restore it, or take it out of FILE_CHECKS if it was retired on purpose."); continue; }
     checked += 1;
     let problems;
     try { problems = check(read(root, path), context); } catch (error) { problems = [`could not be read (${error.message}).`]; }

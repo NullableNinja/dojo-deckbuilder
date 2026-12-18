@@ -74,7 +74,7 @@ test("5. the photo and entitlements are checked again whenever a session is read
   assert.match(client, /if \(session\.photo != null && safePhotoUrl\(session\.photo\) === null\) return false;/);
   assert.match(client, /session\.entitlements\.every\(\(name\) => \(KNOWN_ENTITLEMENTS as readonly string\[\]\)\.includes\(name\)\)/);
   const runtime = read("app/platform/cloud-runtime.ts");
-  assert.match(runtime, /entitlements\.set\(KNOWN_ENTITLEMENTS\.filter\(/);
+  assert.match(runtime, /entitlements\.set\(session\.verified \? KNOWN_ENTITLEMENTS\.filter\(/);
   assert.match(runtime, /photo: safePhotoUrl\(session\.photo\)/);
 });
 

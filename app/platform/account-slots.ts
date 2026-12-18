@@ -31,7 +31,7 @@ const CAREER = saveKey("paper-fu-career-v1");
 export const slotKey = (player: string) => saveKey(`paper-fu-slot-v1.${player}`);
 
 /** `owner`: the account whose records are in use (null: the guest's). `pending`: an account waiting on the guest offer. */
-export type SlotState = { owner: string | null; guestOffered: boolean; pending: string | null };
+type SlotState = { owner: string | null; guestOffered: boolean; pending: string | null };
 type Stash = { records: Record<string, string>; stamps: SaveStamps };
 /** What signing in found: the account's records are in use ("ready"), were just brought in ("switched": reload the
     page), or the guest offer waits for the player's answer ("offer": nothing syncs until then). */
@@ -118,7 +118,7 @@ function lastAccountNoted(): { account: string | null } | null {
 }
 
 /** True when the guest has played: a career with Merit, a result or a pack. A new visitor's career is not progress. */
-export function guestHasProgress(): boolean {
+function guestHasProgress(): boolean {
   try {
     const data = (JSON.parse(saveStorage.getItem(CAREER) ?? "null") as { data?: { merit?: unknown; receipts?: unknown[]; packHistory?: unknown[] } } | null)?.data;
     return Boolean(data) && (Number(data!.merit) > 0 || Boolean(data!.receipts?.length) || Boolean(data!.packHistory?.length));

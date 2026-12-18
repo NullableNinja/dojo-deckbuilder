@@ -1,3 +1,4 @@
+// The backdrop art behind an auto-battle reel, chosen from the bout's seed.
 const SCENES = [
   "brass-bell-calibration-bay",
   "noodle-license-night-market",

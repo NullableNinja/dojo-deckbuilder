@@ -1,3 +1,5 @@
+// The simple card-scoring bot: reads a card's attack, guard, focus and cost and weights them by strategy (balanced,
+// aggression, economy, fortress).
 const number = (value) => Number.parseInt(String(value ?? 0), 10) || 0;
 export const STRATEGIES = ["balanced", "aggression", "economy", "fortress"];
 export const attackPower = (card) => number(card?.stats?.["Attack Power"]);

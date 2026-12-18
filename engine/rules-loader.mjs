@@ -1,3 +1,5 @@
+// Loads the generated game data (definition, cards, rules, card effects) from app/data for Node scripts and tests,
+// including the Second Printing set-up.
 import { readFile } from "node:fs/promises";
 import { tempoRuleProblems } from "./tempo.mjs";
 
