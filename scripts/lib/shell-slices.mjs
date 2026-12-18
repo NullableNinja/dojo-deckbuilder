@@ -33,6 +33,15 @@ export const SHELL_SLICES = [
     fields: { contracts: ["id", "tier", "client", "requires"] },
     reader: "app/today/job-postings.ts",
   },
+  {
+    // app/learn/fundamentals.ts: an examiner's card is named from the Second Printing's collectible list. The exam's
+    // verdict rides with the mat, so the names alone come with it, not the whole list.
+    source: "content/editions/second-printing/collectible.json",
+    path: "app/data/collectible-names.json",
+    keys: ["cards"],
+    fields: { cards: ["sourceCatalogId", "name"] },
+    reader: "app/learn/fundamentals.ts",
+  },
 ];
 
 /** `record` with only `fields`, in that order (a field the record lacks stays absent). */
