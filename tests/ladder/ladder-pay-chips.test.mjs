@@ -8,8 +8,9 @@ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "
 
 test("each bout button has its pay chip, describing it, from the forecast", async () => {
   const panel = read("app/ladder/ladder-stop-panel.tsx");
-  assert.match(panel, /aria-describedby=\{payEstimate \? autoPayId : undefined\}>[\s\S]*?<PayChip id=\{autoPayId\} estimate=\{payEstimate\.auto\} \/>/);
-  assert.match(panel, /aria-describedby=\{payEstimate \? handPayId : undefined\}>Fight it yourself<\/button>\s*\{payEstimate && <PayChip id=\{handPayId\} estimate=\{payEstimate\.hand\} \/>\}/);
+  assert.match(panel, /chips=\{payEstimate \? \{ auto: <PayChip id=\{autoPayId\} estimate=\{payEstimate\.auto\} \/>, hand: <PayChip id=\{handPayId\} estimate=\{payEstimate\.hand\} \/> \} : undefined\}/);
+  assert.match(panel, /autoPayId=\{payEstimate \? autoPayId : undefined\} handPayId=\{payEstimate \? handPayId : undefined\}/, "each chip describes its button");
+  assert.match(panel, /<span key=\{key\} className="field-bout-choice">\{button\}\{chip\}<\/span>/, "the chip sits under its button");
   const preview = read("app/ladder/ladder-objective-preview.tsx");
   assert.match(preview, /<span className="field-pay-chip" id=\{id\}>\{meritRange\(estimate\)\}<\/span>/);
   const chip = preview.slice(preview.indexOf("export function PayChip"), preview.indexOf("function PayLine"));

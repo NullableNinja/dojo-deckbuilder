@@ -120,6 +120,19 @@ function BoutNotes({ run, rival, handFloor }: { run: FieldRun; rival: boolean; h
   </>;
 }
 
+/**
+ * Hand play pays the most Merit, so on a paid bout it leads as the primary button (design study W1-11).
+ * A grudge match pays nothing, so there the reel keeps the lead (owner, Dec 17).
+ */
+export function BoutChoices({ handFirst, battling, onAuto, onFightYourself, autoLabel, autoPayId, handPayId, chips }: { handFirst: boolean; battling: boolean; onAuto: () => void; onFightYourself: () => void; autoLabel: string; autoPayId?: string; handPayId?: string; chips?: { auto: ReactNode; hand: ReactNode } }) {
+  const kind = (lead: boolean) => `button ${lead ? "primary" : "ghost"}`;
+  // W2-12: with pay chips, each button stands over the Merit its way pays (the chip is its description).
+  const withChip = (key: string, button: ReactNode, chip: ReactNode) => chips ? <span key={key} className="field-bout-choice">{button}{chip}</span> : button;
+  const auto = withChip("auto", <button key="auto" type="button" className={kind(!handFirst)} onClick={onAuto} disabled={battling} aria-describedby={autoPayId}>{battling ? "Battling…" : autoLabel}</button>, chips?.auto);
+  const hand = withChip("hand", <button key="hand" type="button" className={kind(handFirst)} onClick={onFightYourself} disabled={battling} aria-describedby={handPayId}>Fight it yourself</button>, chips?.hand);
+  return <>{handFirst ? [hand, auto] : [auto, hand]}</>;
+}
+
 /** A bout, an elite, a boss or a grudge match: who you face, its twist and stakes, and how to play it. */
 function BoutPanel({ run, stop, compact, controls, lead, briefing }: { run: FieldRun; stop: Stop; compact: boolean; controls: BoutControls; lead?: ReactNode; briefing?: ReactNode }) {
   const { chain, after, battling, autoError, watch, onWatch, onAuto, onFightYourself, onResume, boutHeading, grudgeOpen, onGrudgeClosed } = controls;
@@ -138,15 +151,8 @@ function BoutPanel({ run, stop, compact, controls, lead, briefing }: { run: Fiel
   const actions = <>
     <div className="field-bout-controls pf-pinned-cta">
       {onResume ? <button type="button" className="button primary" onClick={onResume}>Resume the bout</button> : <>
-        {/* W2-12: each way's Merit as a chip under its button, from the career's own forecast (content/packs.json). */}
-        <span className="field-bout-choice">
-          <button type="button" className="button primary" onClick={onAuto} disabled={battling} aria-describedby={payEstimate ? autoPayId : undefined}>{battling ? "Battling…" : rival ? "Watch the reel" : "Auto-battle"}</button>
-          {payEstimate && <PayChip id={autoPayId} estimate={payEstimate.auto} />}
-        </span>
-        <span className="field-bout-choice">
-          <button type="button" className="button ghost" onClick={onFightYourself} disabled={battling} aria-describedby={payEstimate ? handPayId : undefined}>Fight it yourself</button>
-          {payEstimate && <PayChip id={handPayId} estimate={payEstimate.hand} />}
-        </span>
+        <BoutChoices handFirst={!rival} battling={battling} onAuto={onAuto} onFightYourself={onFightYourself} autoLabel={rival ? "Watch the reel" : "Auto-battle"} autoPayId={payEstimate ? autoPayId : undefined} handPayId={payEstimate ? handPayId : undefined}
+          chips={payEstimate ? { auto: <PayChip id={autoPayId} estimate={payEstimate.auto} />, hand: <PayChip id={handPayId} estimate={payEstimate.hand} /> } : undefined} />
         <button type="button" className="button ghost field-chain-start" onClick={battling ? after.toggle : chain.press} aria-pressed={battling ? after.on : undefined} disabled={chain.handFloor < stop.floor + 1} aria-describedby="field-chain-note">{battling && after.on ? "Starts after this bout" : <>Auto-continue <span aria-hidden="true">⇥</span></>}</button>
       </>}
     </div>

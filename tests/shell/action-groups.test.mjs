@@ -15,7 +15,7 @@ test("the action-pair primitive pairs equal-width peers or gives each a full row
 });
 
 test("Orientation Day, tour offers and first-visit cards use the primitive with the primary first", () => {
-  assert.match(read("app/shell/companion-app.tsx"), /<div className="orientation-band-actions action-pair"><button type="button" className="button primary"/);
+  assert.match(read("app/home/mobile-dojo-home.tsx"), /<div className="home-lead-actions action-pair">\s*\{lead\.onAct \? <button type="button" className=\{actionClass\}/);
   assert.match(read("app/learn/tour/guided-tours.tsx"), /<div className="tour-offer__actions action-pair">\s*<button ref=\{accept\} type="button" className="button primary"/);
   assert.match(read("app/ui/hero-card.tsx"), /<div className="hero-card__actions action-pair">\s*<button type="button" className="button primary"/);
   // Their old one-off flex rules are gone, so the primitive is the only layout.

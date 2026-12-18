@@ -3,7 +3,7 @@
 How close is Story Mode to what the owner asked for, as one number we can measure again after the v2 overhaul?
 Owner, Dec 7: "rebuild story mode (use the data and story we already have) but rebuild the interface, make it
 something I WANT to play, make it fun, make it the penultimate mode, get that auto play with enhancements working for
-it, make me crave coming back for more, this is a full overhaul not just a tweak." Earlier wishes (docs/roadmap.md
+it, make me crave coming back for more, this is a full overhaul not just a tweak." Earlier wishes (docs/archive/roadmap.md
 Phase 4): "at least 100% better in every possible way"; a paper map that stamps finished levels and hops over the ones
 you pass; a pop-up window for every battle and event that you can drill into and take over, "hopefully fully
 animated"; deeper roguelike elements; inspect the full card you could draw; auto-battle built on the Corporate

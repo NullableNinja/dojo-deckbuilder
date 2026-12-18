@@ -79,7 +79,10 @@ test("a direct link to a closed mode still opens a kind page, and a friend's inv
   const gate = read("app/play/mode-gate.tsx");
   assert.match(gate, /You found this one early/);
   assert.match(gate, /The mode appears on Home when it opens/);
-  assert.match(gate, /complete at least \{rounds\} rounds to earn full level credit for eligible match pay/);
+  // Three lines (design study W1-17): when it opens, one meter toward that level, and what to play; no second goal.
+  assert.match(gate, /<b>Opens at Level \{access\.level\}\.<\/b>/);
+  assert.match(gate, /Merit<\/Term> to Level \{access\.level\}/);
+  assert.doesNotMatch(gate, /<LevelMeter|eligible match pay|level credit/, "no second goal and no jargon on the gate");
   assert.ok(!gate.includes("also brings"), "it names nothing else the level brings");
   assert.match(read("app/play/mode-unlocks.ts"), /if \(mode\?\.invite && "code" in route && route\.code\) return null;/, "invite links skip the gate");
 });

@@ -14,7 +14,8 @@ export type FirstMatch = {
   seed: number;
   difficulty: string;
   table: TableOptions & { houseRules: string[] };
-  opponent: { catalogId: string; name: string; flavor: string; hp: number; stats: Record<string, string> };
+  /** `cutout` names the opponent's picture folder in app/assets/fighters/, for screens that show who Orientation fights (Home's lead). */
+  opponent: { catalogId: string; name: string; cutout: string; flavor: string; hp: number; stats: Record<string, string> };
   position: NonNullable<SessionSetup["position"]>;
   /** The numbers the tour's copy promises; tests/learn/first-match-tour.test.mjs plays the match and checks each one. */
   expect: { firstHit: number; wildSwing: number; firstAscendFocus: number; takeTheHit: number; blocked: number };
