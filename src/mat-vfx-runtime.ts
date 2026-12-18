@@ -1,3 +1,6 @@
+// The mat's combat effects layer (loaded by index.html): watches the saved match record change, turns each change
+// into playtest events (src/mat-events.ts), and plays them as paced cues and announcements on the fighters, honouring
+// the player's effects setting (full, reduced or off).
 import { derivePlaytestEvents, dispatchPlaytestEvent, PLAYTEST_EVENT_NAME, type FighterSide, type PlaytestEvent, type PlaytestMatchSnapshot } from "./mat-events";
 import { buildVfxPresentationCues, type VfxPresentationCue } from "./mat-vfx-presentation";
 

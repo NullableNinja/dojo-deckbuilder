@@ -1,3 +1,4 @@
+// #play: the Play page's setup and the routing to the shared-engine mats (the long note below says which).
 import { Suspense, useEffect, useRef, useState } from "react";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { MODE_META, type ModeMeta } from "./mode-card";
