@@ -54,6 +54,18 @@ function useHandBackAfterFiling(after: AutoBattleDeps["after"], run: FieldRun) {
   return () => setHandBackDue(true);
 }
 
+/** Whether the reel on screen is being watched: Skip, Escape or the page hidden while it plays file it as not watched. */
+function useReelWatch(reel: Reel | null) {
+  const seen = useRef(reelWatch());
+  useEffect(() => {
+    if (!reel || typeof document === "undefined") return;
+    const onVisibility = () => { if (document.visibilityState === "hidden") seen.current.pageHidden(); };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [reel]);
+  return seen;
+}
+
 export function useAutoBattle({ run, watch, after, save, setReport }: AutoBattleDeps) {
   const [reel, setReel] = useState<Reel | null>(null);
   const [battling, setBattling] = useState(false);
@@ -64,14 +76,7 @@ export function useAutoBattle({ run, watch, after, save, setReport }: AutoBattle
   useEffect(() => () => window.clearTimeout(timer.current), []);
   /** The bout in the reel, filed when the reel closes, or never if the player takes over from it. */
   const inReel = useRef<{ bout: AutoBout; file: (watched: boolean) => void } | null>(null);
-  /** Whether the reel on screen is being watched: Skip, Escape or the page hidden while it plays file it as not watched. */
-  const reelSeen = useRef(reelWatch());
-  useEffect(() => {
-    if (!reel || typeof document === "undefined") return;
-    const onVisibility = () => { if (document.visibilityState === "hidden") reelSeen.current.pageHidden(); };
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => document.removeEventListener("visibilitychange", onVisibility);
-  }, [reel]);
+  const reelSeen = useReelWatch(reel);
   const handBackSoon = useHandBackAfterFiling(after, run);
   const stop = currentStop(run);
   const auto = () => {
