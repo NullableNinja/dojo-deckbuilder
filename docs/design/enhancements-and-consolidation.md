@@ -94,8 +94,10 @@ Each fits the existing engine and the one reward door. None adds a currency.
 
 Everything else above is a proposal for the owner or a hand-off to the owning lane.
 
-## Questions for the owner (batched)
+## Decided (lead, Dec 18; owner may veto)
 
-1. **Modes down to 11?** Approve M1 (Fight a Friend into Quick Duel) and M2 (Kata into The Fundamentals)? The default is to keep 13 until you say yes.
-2. **Community ghosts (N3):** finish wiring real players' Ladder ghosts after the security review, or remove the unused client? The default is to keep the code dormant and finish it after Phase 4.
-3. **Daily Climb (N4):** build it after the Daily Bout redesign, or retire the copy? The default is to keep the copy file and decide after the Daily Bout lane.
+1. **Modes 13 → 11: approved.** M1 (Fight a Friend becomes an opponent choice in Quick Duel) and M2 (Kata Problems becomes The Fundamentals' practice shelf) are built in a follow-up PR. Old addresses (`#duel`, `#kata`) redirect quietly, as Case Files did. The count is agreed with the Screens lane's explainer.
+2. **Community ghosts (N3 / MF-03): stay dormant.** Revisit in the production week, after the security scan. Do not delete them.
+3. **Daily Climb (N4 / MF-10):** decide after the Daily Bout lane ships. Leave the copy file alone.
+
+Decision rows: `docs/decisions/missing-functionality.md`.
