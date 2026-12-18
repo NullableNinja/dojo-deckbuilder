@@ -152,10 +152,17 @@ export function matFiles(shell, assets, readAsset) {
   return play && routeFiles(MAT_ROUTE.entry, assets, readAsset, [...shellLoaded, ...play.js, ...play.css]);
 }
 
-/** The mat against its recorded size (`baseline`, gzip bytes): breaches as sentences, and whether it shrank. */
+/**
+ * A chunk's text with every hashed asset name it mentions (`card-face-B7zTvycu.js`, `replay-frames-YejCHCNv.css`) given
+ * one fixed placeholder hash. Vite's content hashes are random-looking text, and gzip compresses each one differently:
+ * a change to one file renames it, and every chunk that names it measured a few bytes more or less with nothing added.
+ */
+export const withoutHashes = (text) => text.replace(/-[\w-]{8}(\.(?:js|css|webp|png|jpe?g|svg|avif|gif|woff2?|json|mp3|ogg|wav))/g, "-hashhash$1");
+
+/** The mat against its recorded size (`baseline`, gzip bytes, hashed names normalised): breaches as sentences, and whether it shrank. */
 export function checkMat(files, baseline, readAsset) {
   if (!files) return { jsGzip: 0, cssGzip: 0, problems: [`${MAT_ROUTE.name}: no ${MAT_ROUTE.entry} or ${MAT_ROUTE.after} chunk in the build; update MAT_ROUTE.`], improved: false };
-  const gzip = (file) => gzipSync(readAsset(file), { level: 9 }).length;
+  const gzip = (file) => gzipSync(withoutHashes(readAsset(file)), { level: 9 }).length;
   const jsGzip = files.js.reduce((sum, file) => sum + gzip(file), 0);
   const cssGzip = files.css.reduce((sum, file) => sum + gzip(file), 0);
   const problems = [];
