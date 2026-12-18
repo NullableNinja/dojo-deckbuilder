@@ -72,7 +72,7 @@ test("both widths hold the shell's notes while Orientation Day is the lead, and 
 });
 
 test("slow fighter art shows a paper silhouette until it loads", () => {
-  assert.match(read("app/home/mobile-dojo-home.tsx"), /<span className="home-fighter-art" data-loaded=\{loaded \|\| undefined\}>/);
+  assert.match(read("app/home/home-fighter-art.tsx"), /<span className="home-fighter-art" data-loaded=\{loaded \|\| undefined\}>/);
   const css = read("app/home/mobile-dojo-home.css");
   assert.match(css, /\.home-fighter-art:not\(\[data-loaded\]\)::before \{[^}]*var\(--pf-cutout-paper\)/);
   assert.match(css, /\.mobile-dojo-home \{[^}]*max-width: 650px;/, "a tablet keeps the phone column, capped");
