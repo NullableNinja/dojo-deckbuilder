@@ -26,7 +26,7 @@ import type { ArenaSeatState } from "./arena-moment.ts";
 type EngineOption = { id: string; label: string; cardId?: string; forgetId?: string };
 export type EnginePending = { kind: string; playerId: number; attackerId?: number; targetPlayerId?: number; cardId?: string; zone?: string; options: EngineOption[]; [key: string]: unknown };
 /** `forgetId` and `decline`: answering a standing Combo offer (Second Printing Breakthrough). */
-export type EngineAction = { type: string; playerId: number; cardId?: string; targetId?: number; zone?: string; fighterIndex?: number; replaceCardIds?: string[]; forgetId?: string; decline?: boolean };
+export type EngineAction = { type: string; playerId: number; cardId?: string; targetId?: number; zone?: string; part?: string; fighterIndex?: number; replaceCardIds?: string[]; forgetId?: string; decline?: boolean };
 export type EngineEvent = { type: string; [key: string]: unknown };
 export type EngineStatus = { id?: string; action: string; amount?: number; value?: unknown; duration?: string; sourceId?: string };
 export type EngineSeat = {

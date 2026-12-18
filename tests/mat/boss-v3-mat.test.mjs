@@ -164,21 +164,29 @@ test("accessibility: the Boss HP number sits on a paper chip, so it reads at AA 
 
 test("a hand Attack against a Boss with a part never opens the equip sheet, and the hit goes where the header aims (stack review P1)", async () => {
   const { aimedAction, equipSheetVariants, setBossAim } = await import("../../app/mat/boss-telegraph-state.ts");
+  const { primaryAction } = await import("../../app/mat/hand-action.ts");
   const session = new EngineSession(setup(11, [byId("warranty-void-final-boss")]));
   const game = session.game;
-  let attack = null;
-  for (let decision = 0; decision < 400 && !attack; decision += 1) {
+  let card = null;
+  for (let decision = 0; decision < 400 && !card; decision += 1) {
     game.advanceAutomaticEvents();
-    const legal = game.pendingChoice ? [] : game.getLegalActions(0);
-    attack = game.activePlayer === 0 ? legal.find((action) => action.type === "play-attack" && !action.part && !action.replaceCardIds?.length) ?? null : null;
-    if (!attack) step(game);
+    const legal = game.pendingChoice || game.activePlayer !== 0 ? [] : game.getLegalActions(0);
+    const attack = legal.find((action) => action.type === "play-attack" && legal.some((other) => other.cardId === action.cardId && other.part));
+    card = attack ? { instanceId: attack.cardId } : null;
+    if (!card) step(game);
   }
-  assert.ok(attack, "a hand Attack comes up");
+  assert.ok(card, "a hand Attack with a part variant comes up");
   const legal = game.getLegalActions(0);
-  assert.ok(legal.some((action) => action.cardId === attack.cardId && action.part === "warranty-plating"), "the engine offers the part as a variant");
-  assert.deepEqual(equipSheetVariants(legal, attack), [attack], "one choice: no equip sheet");
+  const partsFirst = [...legal].sort((left, right) => Number(Boolean(right.part)) - Number(Boolean(left.part)));
+  assert.ok(partsFirst.find((action) => action.cardId === card.instanceId).part, "the reordered list offers the part variant first");
+  for (const order of [legal, partsFirst]) {
+    const action = primaryAction(order, card);
+    assert.equal(action.type, "play-attack");
+    assert.equal(action.part, undefined, "the pressed card plays its plain Attack, whatever the engine's order");
+    assert.deepEqual(equipSheetVariants(order, action), [action], "one choice: no equip sheet");
+  }
   setBossAim(game, "warranty-plating");
-  const sent = aimedAction(game, attack);
+  const sent = aimedAction(game, primaryAction(partsFirst, card));
   assert.equal(sent.part, "warranty-plating");
   assert.ok(session.act(sent));
   assert.equal(game.v3.aim?.part, "warranty-plating", "the hit is aimed at the part");
