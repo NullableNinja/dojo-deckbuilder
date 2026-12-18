@@ -56,6 +56,7 @@ import { aimedAction, BossTelegraphStrip } from "./boss-telegraph";
 import { CharacterCard, type CharacterCardData } from "../cards/character-card";
 import { CardPicture, isDigitalCard, DockButton, OfferChip, type DeskView, TargetChips, dockButtons, dockExtras, PHASE_WORD, SeatContext, actionHint, answerHint, bossTitle, coachLine, dockLabel, handHeading, primaryAction, type MatCard } from "./mat-parts";
 import { PhoneMat, usePhoneMat, type PhoneMatProps } from "./phone-mat";
+import { useHandRaise } from "./use-hand-raise";
 import { phoneDecision } from "./phone-decisions.ts";
 import { brokenItems, durabilityOn, wearTableOf } from "./durability";
 import { DurabilityStamp, WearTableContext } from "./durability-parts";
@@ -491,10 +492,9 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const previews = useMemo(() => livePreviews(game, HUMAN, targetSeat >= 0 ? targetSeat : computer.id), [tick, HUMAN, targetSeat]); // eslint-disable-line react-hooks/exhaustive-deps
   const selectedPreview = selected?.instanceId ? previews.byCard[selected.instanceId] ?? null : null;
 
-  // The hand rests tucked low. A Defense or Reaction window raises it; so does a selected card.
-  const [handOpen, setHandOpen] = useState(false);
+  // The hand rests tucked low; an answer window raises it when a card can answer (app/mat/use-hand-raise.ts), and so does a selected card.
   const answering = Boolean(handChoice);
-  useEffect(() => setHandOpen(answering), [answering]);
+  const { handOpen, setHandOpen, hoverHand } = useHandRaise(answering && human.hand.some(handCardEnabled));
   const handRaised = !over && (handOpen || Boolean(selected));
   // Phones: the hand is a fixed tray over the page, so bring the clash, its preview and the readout into view above it
   // when a strike arrives or a card is picked. Instant under reduced motion.
@@ -502,14 +502,6 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     if (!(answering || selectedId) || !window.matchMedia("(max-width: 760px)").matches) return;
     shellRef.current?.querySelector(".combat-stage > .impact-readout")?.scrollIntoView({ block: "nearest", behavior: reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [answering, selectedId]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Resting a mouse over the hand raises it like "Show hand"; leaving tucks it again after a beat so the gaps between cards do not flicker.
-  const hoverTimer = useRef<number | undefined>(undefined);
-  const hoverHand = (inside: boolean) => {
-    window.clearTimeout(hoverTimer.current);
-    if (inside) setHandOpen(true);
-    else hoverTimer.current = window.setTimeout(() => setHandOpen(answering), 260);
-  };
-  useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
   const toggleHand = () => { if (handRaised) setSelectedId(null); setHandOpen(!handRaised); };
   const offerSheet = standingOfferSheet(game, legal);
   const offerSheetOpen = offerOpen && offerSheet !== null;
