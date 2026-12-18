@@ -56,6 +56,7 @@ test("a dropped card PNG becomes a 640x480 WebP and its master is archived", { s
   const records = await intake();
   assert.deepEqual(records.map((record) => record.webp).sort(), [
     "app/assets/editions/second-printing/ddb-atk-core-001.webp",
+    "app/assets/fighters/test-fighter/sprites/01-ready-stance.webp",
     "app/assets/fighters/test-fighter/sprites/ready-stance.webp",
     "app/assets/story/campaigns/001/001-chapter-1.webp",
     "content/additions/fighters/test-fighter/portrait.webp",
@@ -73,11 +74,72 @@ test("a dropped card PNG becomes a 640x480 WebP and its master is archived", { s
   assert.equal(inspect("content/additions/fighters/test-fighter/portrait.webp").minAlpha, 0);
   assert.deepEqual(inspect("app/assets/story/campaigns/001/001-chapter-1.webp").size, [1920, 1080]);
 
-  // The numbered V2 sprite pack stays PNG (app/mat/fighter-sprites.ts loads NN-<pose>.png as V2 on purpose).
-  assert.ok(existsSync(join(ROOT, "app/assets/fighters/test-fighter/sprites/01-ready-stance.png")));
-  assert.ok(!existsSync(join(ROOT, "app/assets/fighters/test-fighter/sprites/01-ready-stance.webp")));
+  // A numbered sprite pack converts like any other sprite: the loader reads the pose from the name, not the format.
+  assert.ok(!existsSync(join(ROOT, "app/assets/fighters/test-fighter/sprites/01-ready-stance.png")));
+  assert.deepEqual(inspect("app/assets/fighters/test-fighter/sprites/01-ready-stance.webp").size, [1147, 1372]);
+  // Every sprite gets a half-size twin for phones (app/mat/sprite-size.ts), transparent like the full one.
+  const half = inspect("app/assets/fighters/test-fighter/sprites/half/01-ready-stance.webp");
+  assert.deepEqual(half.size, [574, 686]);
+  assert.equal(half.minAlpha, 0);
+  assert.deepEqual(inspect("app/assets/fighters/test-fighter/sprites/half/ready-stance.webp").size, [574, 686]);
   // A WebP with no master is never touched.
   assert.equal(readFileSync(join(ROOT, "app/assets/editions/second-printing/ddb-atk-core-002.webp"), "utf8"), "not a master's output");
+});
+
+test("a WebP sprite without a half-size twin gets one, and only once", { skip }, async () => {
+  const { halfSprites } = await import("../../scripts/build/art-intake.mjs");
+  png("app/assets/fighters/test-fighter/sprites/02-strike-high.png", [1147, 1372], true);
+  python(`Image.open(args["src"]).save(args["dst"], "WEBP")`, { src: join(ROOT, "app/assets/fighters/test-fighter/sprites/02-strike-high.png"), dst: join(ROOT, "app/assets/fighters/test-fighter/sprites/02-strike-high.webp") });
+  rmSync(join(ROOT, "app/assets/fighters/test-fighter/sprites/02-strike-high.png"));
+  assert.deepEqual(halfSprites(ROOT).map((record) => record.half), ["app/assets/fighters/test-fighter/sprites/half/02-strike-high.webp"]);
+  assert.deepEqual(inspect("app/assets/fighters/test-fighter/sprites/half/02-strike-high.webp").size, [574, 686]);
+  assert.deepEqual(halfSprites(ROOT), []);
+});
+
+/** The colour of a twin's centre pixel (the sprites drawn here are one block, so it tells the art apart). */
+const centre = (rel) => JSON.parse(python(`image = Image.open(args["path"]).convert("RGBA")
+print(json.dumps(list(image.getpixel((image.width * 3 // 8, image.height * 3 // 8)))))`, { path: join(ROOT, rel) }));
+
+/** Whether a twin's centre is about `colour` (the twin is lossy WebP, so a channel may be off by a few). */
+const looksLike = (rel, colour) => centre(rel).slice(0, 3).every((channel, index) => Math.abs(channel - colour[index]) <= 6);
+
+/** Writes a WebP sprite at rel: a solid block of `colour` on a clear 1147x1372 canvas. */
+function webpSprite(rel, colour) {
+  mkdirSync(dirname(join(ROOT, rel)), { recursive: true });
+  python(`image = Image.new("RGBA", (1147, 1372), (0, 0, 0, 0))
+image.paste(tuple(args["colour"]) + (255,), (286, 343, 573, 686))
+image.save(args["path"], "WEBP", lossless=True)`, { path: join(ROOT, rel), colour });
+}
+
+test("a replaced sprite gets a fresh twin; a removed sprite loses its twin", { skip }, async () => {
+  const { halfSprites } = await import("../../scripts/build/art-intake.mjs");
+  const sprite = "app/assets/fighters/twin-fighter/sprites/03-strike-mid.webp";
+  const twin = "app/assets/fighters/twin-fighter/sprites/half/03-strike-mid.webp";
+  webpSprite(sprite, [200, 30, 30]);
+  assert.deepEqual(halfSprites(ROOT).map((record) => record.half), [twin]);
+  assert.ok(looksLike(twin, [200, 30, 30]));
+  // The WebP is replaced in place (an upload of a new WebP): the twin follows it.
+  webpSprite(sprite, [30, 30, 200]);
+  assert.deepEqual(halfSprites(ROOT).map((record) => record.half), [twin]);
+  assert.ok(looksLike(twin, [30, 30, 200]), "the twin shows the new art");
+  assert.deepEqual(halfSprites(ROOT), [], "an unchanged sprite is left alone");
+  // A new PNG master for the same pose: the intake converts it and the twin follows.
+  png("app/assets/fighters/twin-fighter/sprites/03-strike-mid.png", [1147, 1372], true);
+  await intake();
+  assert.ok(looksLike(twin, [40, 50, 90]), "the twin shows the new master");
+  // The sprite is deleted: its twin goes too, so the build never serves art the pack no longer has.
+  rmSync(join(ROOT, sprite));
+  halfSprites(ROOT);
+  assert.ok(!existsSync(join(ROOT, twin)));
+});
+
+test("a run that only makes twins still writes the commit message the deploy commits with", { skip }, () => {
+  webpSprite("app/assets/fighters/twin-only/sprites/01-ready-stance.webp", [90, 160, 60]);
+  const message = join(ROOT, "intake-message.txt");
+  const run = spawnSync(process.execPath, ["scripts/build/art-intake.mjs", "--commit-message", message], { cwd: new URL("../../", import.meta.url).pathname, env: { ...process.env, ART_INTAKE_ROOT: ROOT }, encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr);
+  assert.ok(existsSync(message), "the deploy's git commit --file needs this file");
+  assert.match(readFileSync(message, "utf8"), /^Art intake: 0 images, 1 half-size sprite twin\n[\s\S]*twin-only\/sprites\/half\/01-ready-stance\.webp/);
 });
 
 test("a second run changes nothing", { skip }, async () => {
@@ -100,7 +162,8 @@ test("content:check and the intake agree on what is a waiting master", async () 
   assert.equal(intakeRuleFor("app/assets/editions/second-printing/ddb-atk-core-001.png").kind, "card art");
   assert.equal(intakeRuleFor("app/assets/story/stamps/won.png").alpha, true);
   assert.equal(intakeRuleFor("app/assets/locations/backdrops/copy-room.jpg").kind, "location backdrop");
-  assert.equal(intakeRuleFor("app/assets/fighters/auntie-parry/sprites/01-ready-stance.png"), null);
+  assert.equal(intakeRuleFor("app/assets/fighters/auntie-parry/sprites/01-ready-stance.png").kind, "fighter sprite");
+  assert.equal(intakeRuleFor("app/assets/fighters/auntie-parry/sprites/half/01-ready-stance.webp"), null);
   assert.equal(intakeRuleFor("app/assets/editions/second-printing/ddb-atk-core-001.webp"), null);
   assert.equal(intakeRuleFor("app/assets/forge/props-runtime/desk.png"), null);
 });

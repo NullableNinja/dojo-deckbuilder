@@ -18,6 +18,14 @@
   font: 400 16px/1.25 var(--pf-sans);
 }
 .field-pick-search .button, .field-roster-filter .button { min-height: 44px; }
-.field-roster-filter { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+.field-roster-filter { margin-top: 7px; }
 .field-roster-filter .button[aria-pressed="true"] { border-color: var(--pf-action); color: var(--pf-action-text); }
 .field-roster-count, .field-chosen-note { margin: 4px 0; color: var(--pf-ink-soft); font-size: 13px; line-height: 1.2; }
+
+/* The four roster filters are one segmented row: four equal cells when every label fits, a balanced 2×2 when it
+   doesn't (never three and a straggler). Labels stay whole; the cells trim their inline padding instead. */
+.field-roster-filter { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; max-width: 30rem; }
+.field-roster-filter .button { padding-inline: 6px; }
+@media (max-width: 335px) { .field-roster-filter { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* The search label always heads its field, so the field lines up with the filters below at every phone width. */
+.field-pick-search label { flex-basis: 100%; }
