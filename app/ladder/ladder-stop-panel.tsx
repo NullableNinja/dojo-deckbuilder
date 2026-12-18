@@ -15,7 +15,7 @@ import { ChoicePanel, GrudgeSheet, MerchantPanel, NoticeSlip, RouteCards, TwistC
 import { IncidentChoices, OfferCard } from "./run-offers";
 import { handFloorNote } from "./ladder-orders-ui";
 import type { useChainAfter } from "./ladder-chain-after";
-import { LadderObjectivePreview, LadderObjectiveProgress, useLadderPayPreview } from "./ladder-objective-preview";
+import { LadderObjectivePreview, LadderObjectiveProgress, PayChip, useLadderPayPreview } from "./ladder-objective-preview";
 import { BY_ID, portrait, shortName } from "./ladder-fighters";
 import { PaperDie } from "../story/story-die";
 // The corridor rides in the Ladder's own lazy route chunk: a chunk of its own would add its name to Home's preload map.
@@ -124,10 +124,12 @@ function BoutNotes({ run, rival, handFloor }: { run: FieldRun; rival: boolean; h
  * Hand play pays the most Merit, so on a paid bout it leads as the primary button (design study W1-11).
  * A grudge match pays nothing, so there the reel keeps the lead (owner, Dec 17).
  */
-export function BoutChoices({ handFirst, battling, onAuto, onFightYourself, autoLabel, autoPayId, handPayId }: { handFirst: boolean; battling: boolean; onAuto: () => void; onFightYourself: () => void; autoLabel: string; autoPayId?: string; handPayId?: string }) {
+export function BoutChoices({ handFirst, battling, onAuto, onFightYourself, autoLabel, autoPayId, handPayId, chips }: { handFirst: boolean; battling: boolean; onAuto: () => void; onFightYourself: () => void; autoLabel: string; autoPayId?: string; handPayId?: string; chips?: { auto: ReactNode; hand: ReactNode } }) {
   const kind = (lead: boolean) => `button ${lead ? "primary" : "ghost"}`;
-  const auto = <button key="auto" type="button" className={kind(!handFirst)} onClick={onAuto} disabled={battling} aria-describedby={autoPayId}>{battling ? "Battling…" : autoLabel}</button>;
-  const hand = <button key="hand" type="button" className={kind(handFirst)} onClick={onFightYourself} disabled={battling} aria-describedby={handPayId}>Fight it yourself</button>;
+  // W2-12: with pay chips, each button stands over the Merit its way pays (the chip is its description).
+  const withChip = (key: string, button: ReactNode, chip: ReactNode) => chips ? <span key={key} className="field-bout-choice">{button}{chip}</span> : button;
+  const auto = withChip("auto", <button key="auto" type="button" className={kind(!handFirst)} onClick={onAuto} disabled={battling} aria-describedby={autoPayId}>{battling ? "Battling…" : autoLabel}</button>, chips?.auto);
+  const hand = withChip("hand", <button key="hand" type="button" className={kind(handFirst)} onClick={onFightYourself} disabled={battling} aria-describedby={handPayId}>Fight it yourself</button>, chips?.hand);
   return <>{handFirst ? [hand, auto] : [auto, hand]}</>;
 }
 
@@ -149,11 +151,12 @@ function BoutPanel({ run, stop, compact, controls, lead, briefing }: { run: Fiel
   const actions = <>
     <div className="field-bout-controls pf-pinned-cta">
       {onResume ? <button type="button" className="button primary" onClick={onResume}>Resume the bout</button> : <>
-        <BoutChoices handFirst={!rival} battling={battling} onAuto={onAuto} onFightYourself={onFightYourself} autoLabel={rival ? "Watch the reel" : "Auto-battle"} autoPayId={payEstimate ? autoPayId : undefined} handPayId={payEstimate ? handPayId : undefined} />
+        <BoutChoices handFirst={!rival} battling={battling} onAuto={onAuto} onFightYourself={onFightYourself} autoLabel={rival ? "Watch the reel" : "Auto-battle"} autoPayId={payEstimate ? autoPayId : undefined} handPayId={payEstimate ? handPayId : undefined}
+          chips={payEstimate ? { auto: <PayChip id={autoPayId} estimate={payEstimate.auto} />, hand: <PayChip id={handPayId} estimate={payEstimate.hand} /> } : undefined} />
         <button type="button" className="button ghost field-chain-start" onClick={battling ? after.toggle : chain.press} aria-pressed={battling ? after.on : undefined} disabled={chain.handFloor < stop.floor + 1} aria-describedby="field-chain-note">{battling && after.on ? "Starts after this bout" : <>Auto-continue <span aria-hidden="true">⇥</span></>}</button>
       </>}
     </div>
-    {!onResume && payEstimate && <LadderObjectivePreview preview={payEstimate} activeId={handPayId} autoId={autoPayId} showMeter={compact} />}
+    {!onResume && payEstimate && <LadderObjectivePreview preview={payEstimate} showMeter={compact} />}
   </>;
   return <div className={`field-bout${rival ? " field-bout--grudge" : ""}`}>
     {lead && <div className="field-bout-lead">{lead}</div>}

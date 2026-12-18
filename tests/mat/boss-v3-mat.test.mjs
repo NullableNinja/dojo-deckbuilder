@@ -2,6 +2,7 @@
 // enough for a phone, with an answer on every answerable line; Composure, Flustered, wind-ups and parts; and a stamped
 // session that saves and replays exactly.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { EngineSession } from "../../app/mat/engine-session.ts";
 import { clashData } from "../../app/mat/clash-engine.ts";
@@ -128,7 +129,7 @@ test("a launch carries a V3 encounter and its tier onto the mat (matSetup) and t
 });
 
 test("on a landscape phone phase, Composure, the wind-up and parts are one tap away; the selected aim is readable in every revision", async () => {
-  const { readFileSync } = await import("node:fs");
+
   const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
   const css = read("app/mat/boss-v3.css");
   const landscape = css.slice(css.indexOf("@media (orientation: landscape) and (max-height: 520px)"));
@@ -136,8 +137,27 @@ test("on a landscape phone phase, Composure, the wind-up and parts are one tap a
   assert.match(landscape, /\.boss-v3-more\.is-landscape-only \{ display: block; \}/, "which is there even with no other lines");
   const strip = read("app/mat/boss-v3-strip.tsx");
   assert.match(strip, /<div className="boss-v3-landscape-extras">\n\s*<p className="boss-v3-eyebrow">Phase [^\n]+\n\s*<Pips composure=\{header\.composure\} \/>\n\s*\{header\.windup && <WindupMeter windup=\{header\.windup\} \/>\}/);
-  assert.match(css, /^\.boss-v2-aim button\[aria-checked="true"\] \{ color: var\(--pf-on-blue\); \}$/m, "unlayered and unscoped, so revision 2 phones read it too");
+  assert.match(css, /^\.boss-v2-aim button\[aria-checked="true"\] \{ color: var\(--pf-on-blue-fill\); \}$/m, "unlayered and unscoped, so revision 2 phones read it too");
   const telegraph = read("app/mat/boss-telegraph.tsx");
   assert.match(telegraph, /if \(isBossV3Fight\(game\)\) return <><BossV3Announcer game=\{game\} \/>/, "the live region stays mounted between stages");
   assert.match(strip, /const \[said, setSaid\] = useState\(""\);/, "and starts empty, so the first plan is heard");
+});
+
+test("accessibility: the Composure pips are one image (no list items inside), the +N toggle is 44px wide, and the memo reads without a space before its commas", () => {
+  const strip = readFileSync(new URL("../../app/mat/boss-v3-strip.tsx", import.meta.url), "utf8");
+  const pips = /function Pips[\s\S]*?\n}\n/.exec(strip)?.[0] ?? "";
+  assert.match(pips, /<span className="boss-v3-pips" role="img"/);
+  assert.doesNotMatch(pips, /<li|<ol|<ul/, "a list inside role=img breaks list semantics (axe listitem, serious)");
+  assert.match(readFileSync(new URL("../../app/mat/boss-v3.css", import.meta.url), "utf8"), /\.boss-v3-more summary \{ display: flex; align-items: center; min-width: 44px; min-height: 44px;/);
+  for (const encounter of V3_ENCOUNTERS.slice(0, 8)) {
+    const session = new EngineSession(setup(5, [encounter]));
+    const header = bossV3Header(session.game);
+    if (!header) continue;
+    assert.doesNotMatch(memoAnnouncement(header), / ,/, `no space before a comma: ${memoAnnouncement(header)}`);
+  }
+});
+
+test("accessibility: the Boss HP number sits on a paper chip, so it reads at AA over any fill in both themes", () => {
+  const css = readFileSync(new URL("../../app/mat/boss-v3.css", import.meta.url), "utf8");
+  assert.match(css, /\.boss-v3-hp b \{[^}]*color: var\(--pf-ink\); background: var\(--pf-surface-raised\);/);
 });

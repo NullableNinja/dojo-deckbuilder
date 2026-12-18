@@ -29,6 +29,7 @@ function pump() {
     if (event.data.error) job.reject(new Error(event.data.error)); else job.resolve(event.data.result as never);
     pump();
   };
+  // A crashed worker is replaced so the queue keeps moving; the job it held fails, so its card says the odds failed.
   worker.onerror = () => { const job = busy; busy = null; worker?.terminate(); worker = null; job?.reject(new Error("The odds worker stopped.")); pump(); };
   worker.postMessage({ job: busy.type === "odds" ? "story-odds" : "story-play", id: busy.id, setup: busy.setup, table: busy.table });
 }
@@ -55,6 +56,7 @@ export const quickFileBout = (setup: BoutToPlay, table: TableOptions) => ask<Bou
 export function useOddsList(setups: (BoutToPlay | null)[], table: TableOptions): { odds: (Odds | null)[]; failed: boolean } {
   const key = setups.map((setup) => (setup ? keyOf(setup, table) : "-")).join("\n");
   const [state, setState] = useState<{ key: string; odds: (Odds | null)[]; failed: boolean }>(() => ({ key, odds: setups.map((setup) => cachedOdds(setup, table)), failed: false }));
+  // Keyed on `key`, the setups and table by content: callers pass a new array and table object on every render.
   useEffect(() => {
     let live = true;
     setState({ key, odds: setups.map((setup) => cachedOdds(setup, table)), failed: false });
