@@ -51,6 +51,7 @@ export const A11Y_ROUTES = [
   { key: "fundamentals", hash: "#fundamentals", ready: "h1, h2" },
   { key: "jobs", hash: "#jobs", ready: "h1, h2" },
   { key: "review", hash: "#review", ready: "h1, h2" },
+  { key: "duel", hash: "#duel", ready: "h1, h2" },
   { key: "rules", hash: "#rules", ready: "h1, h2" },
   { key: "quickstart", hash: "#quickstart", ready: "h1, h2" },
   { key: "manual", hash: "#manual", ready: "h1, h2" },
