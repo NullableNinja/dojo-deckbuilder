@@ -12,7 +12,7 @@ import { QUICK_DUEL_HOUSE_RULES, houseRuleFitsEdition, houseRulesForEdition } fr
 import { ChoiceCards, Segmented, SettingsTabs, Switch } from "./play-setup-parts";
 import { DIFFICULTIES, type Difficulty, type HouseSettings, type MotionMode } from "./play-setup-settings";
 import type { Edition } from "./editions";
-import { basicTableApplies, basicTableDifficulty, newcomerProgress, newcomerQualifies } from "./basic-table";
+import { basicTableApplies, basicTableSettings, newcomerProgress, newcomerQualifies, pickDifficulty } from "./basic-table";
 
 const tableOptions = (gameDefinitionJson as unknown as { tableOptions?: { id: string; description: string }[] }).tableOptions ?? [];
 const tableDescription = (id: string) => tableOptions.find((option) => option.id === id)?.description.replace(/ Off:.*$/, "") ?? "";
@@ -49,13 +49,16 @@ export type RulesStepProps = {
 };
 
 /** The Table tab: the table switches, the Forge Five and upgrades rows, and the per-device play settings. */
-function TableRulesPanel({ settings, onSettings, edition, sessionMode, fighterId }: Pick<RulesStepProps, "settings" | "onSettings" | "edition" | "sessionMode" | "fighterId">) {
+function TableRulesPanel({ settings, onSettings, edition, sessionMode, fighterId, basicOn }: Pick<RulesStepProps, "settings" | "onSettings" | "edition" | "sessionMode" | "fighterId"> & { basicOn: boolean }) {
+  // While the basic table applies, Tempo and Locations show what it deals (off) and wait for the Basic table switch.
+  const shown = basicTableSettings(settings, basicOn);
+  const presetDescription = (id: "tempo" | "locations") => basicOn ? "Off at the basic table. Untick Basic table to choose." : tableDescription(id);
   return <>
           <h3 className="play-panel-title">Table rules</h3>
           <div className="play-switch-list">
             {sessionMode === "quick-duel" && newcomerQualifies(newcomerProgress()) && <Switch label="Basic table until my first Fundamentals exam" description="No scenes, Tempo or Combos yet, against a Student opponent. Untick for the full rules." checked={settings.basicTable !== false} onChange={(value) => onSettings({ ...settings, basicTable: value })} />}
-            <Switch label="Tempo" description={tableDescription("tempo")} checked={settings.tempo} onChange={(value) => onSettings({ ...settings, tempo: value })} />
-            <Switch label="Locations" description={tableDescription("locations")} checked={settings.locations} onChange={(value) => onSettings({ ...settings, locations: value })} />
+            <Switch label="Tempo" description={presetDescription("tempo")} checked={shown.tempo} disabled={basicOn} onChange={(value) => onSettings({ ...settings, tempo: value })} />
+            <Switch label="Locations" description={presetDescription("locations")} checked={shown.locations} disabled={basicOn} onChange={(value) => onSettings({ ...settings, locations: value })} />
             <Switch label="Balanced opening Market" description={tableDescription("balancedMarket")} checked={settings.balancedMarket} onChange={(value) => onSettings({ ...settings, balancedMarket: value })} />
           </div>
           <ForgeFiveRow edition={edition} mode={sessionMode} />
@@ -72,6 +75,8 @@ function TableRulesPanel({ settings, onSettings, edition, sessionMode, fighterId
 export function RulesStep({ mode, sessionMode, edition, fighterId, format: selectedMode, about, settings, onSettings, onReset, onRules, opponents, startLabel, launchDisabled, onLaunch }: RulesStepProps) {
   const bossMode = mode === "boss-blitz";
   const summary = useCareerSummary();
+  const basicOn = basicTableApplies({ mode: sessionMode, settings, progress: newcomerProgress() });
+  const shown = basicTableSettings(settings, basicOn);
   const difficultyOptions = (Object.entries(DIFFICULTIES) as [Difficulty, (typeof DIFFICULTIES)[Difficulty]][]).map(([id, option]) => {
     const { winMerit, lossMerit } = setupMeritPreview(mode, id);
     const estimate = summary?.openDojo ? "No Merit in Open Dojo" : `${lossMerit} Merit on a loss · ${winMerit} on a win`;
@@ -87,9 +92,9 @@ export function RulesStep({ mode, sessionMode, edition, fighterId, format: selec
         <SettingsTabs key={mode} tabs={[
         ...(!bossMode ? [{ id: "opponent", label: "Opponent", content: <>
           <h3 className="play-panel-title">Who sits across the mat</h3>
-          <ChoiceCards label="Opponent difficulty" value={settings.difficulty} onChange={(value) => onSettings({ ...settings, difficulty: value as Difficulty })} options={difficultyOptions} />
+          <ChoiceCards label="Opponent difficulty" value={shown.difficulty} onChange={(value) => onSettings({ ...settings, ...pickDifficulty(value as Difficulty) })} options={difficultyOptions} />
         </> }] : []),
-        { id: "table", label: "Table", content: <TableRulesPanel settings={settings} onSettings={onSettings} edition={edition} sessionMode={sessionMode} fighterId={fighterId} /> },
+        { id: "table", label: "Table", content: <TableRulesPanel settings={settings} onSettings={onSettings} edition={edition} sessionMode={sessionMode} fighterId={fighterId} basicOn={basicOn} /> },
         { id: "house", label: "House rules", badge: activeHouseRuleIds.length, content: <>
           <h3 className="play-panel-title">Optional house rules</h3>
           <p className="play-field-hint">Only variants the engine can enforce for every fighter appear here. Each one in full, in the Field Manual: <Term id="durability">Durability</Term>, <Term id="care-package">Care Package</Term> or <button type="button" className="text-link" onClick={() => navigate({ page: "manual", tab: "house" })}>every house rule</button>.</p>
@@ -109,7 +114,7 @@ export function RulesStep({ mode, sessionMode, edition, fighterId, format: selec
           <div className="play-format__facts"><span><b>{selectedMode.title}</b></span><span>{selectedMode.players}</span><span>{selectedMode.win}</span></div>
           {opponents && <label className="play-inline-select"><span>Opponents</span><select value={opponents.value} onChange={(event) => opponents.onChange(Number(event.target.value))}>{[2, 3, 4, 5].map((count) => <option value={count} key={count}>{count} opponents · {count + 1} fighters</option>)}</select></label>}
         </div>
-        <SetupPayroll mode={mode} difficulty={basicTableDifficulty(settings, basicTableApplies({ mode: sessionMode, settings, progress: newcomerProgress() }))} />
+        <SetupPayroll mode={mode} difficulty={shown.difficulty} />
         <button type="button" className="button ghost" onClick={onReset}>Reset match rules</button>
         <small className="play-field-hint">Resets opponent difficulty, table rules, and house rules.</small>
         <button type="button" className="button primary field-test-launch play-launch" disabled={launchDisabled} onClick={onLaunch}>{startLabel} <span aria-hidden="true">→</span></button>

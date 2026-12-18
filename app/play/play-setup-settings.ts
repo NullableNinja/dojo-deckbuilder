@@ -3,7 +3,7 @@
 
 export type Difficulty = "student" | "certified" | "master";
 export type MotionMode = "full" | "reduced" | "off";
-export type HouseSettings = { tempo: boolean; locations: boolean; guided: boolean; balancedMarket: boolean; difficulty: Difficulty; motion: MotionMode; houseRuleIds: string[]; basicTable?: boolean };
+export type HouseSettings = { tempo: boolean; locations: boolean; guided: boolean; balancedMarket: boolean; difficulty: Difficulty; motion: MotionMode; houseRuleIds: string[]; basicTable?: boolean; difficultyPicked?: boolean };
 
 export const DEFAULT_SETTINGS: HouseSettings = { tempo: true, locations: true, guided: true, balancedMarket: true, difficulty: "certified", motion: "full", houseRuleIds: [], basicTable: true };
 

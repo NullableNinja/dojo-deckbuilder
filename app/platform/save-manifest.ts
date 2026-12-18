@@ -91,9 +91,12 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   ...local("setting", ["paper-fu-office-memos-v1"]),
   ...local("setting", [
     "paper-fu-theme", "paper-fu-sound-v1", "paper-fu-edition-v1", "ddb-experiments", "paper-fu-library-layout-v1",
-    "paper-fu-card-layout-v1", "paper-fu-card-face-v1", "paper-fu-commentary-v1", "paper-fu-field-test-watch", "ddb-field-settings", "paper-fu-full-table-note-v1",
+    "paper-fu-card-layout-v1", "paper-fu-card-face-v1", "paper-fu-commentary-v1", "paper-fu-field-test-watch", "ddb-field-settings",
     "ddb-vfx-mode", "ddb-selected-game-mode",
   ]),
+  // The basic table's once-only "full table" note (app/play/basic-table.ts): whether this player was dealt a basic table and
+  // has seen the note. It is the player's, so it moves with the account slot and a veteran never inherits a guest's note.
+  ...local("setting", ["paper-fu-full-table-note-v1"], { player: true }),
   // The agent profile (app/platform/user-preferences.ts): the agent's name, avatar, title and accent, with the presentation
   // choices filed beside them. A setting by policy, but it says who the player is, so it moves with the account slot.
   ...local("setting", ["paper-fu-user-profile-v1"], { player: true }),

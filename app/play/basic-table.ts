@@ -33,8 +33,12 @@ export const newcomerQualifies = ({ examsPassed: passed, clearanceLevel }: Newco
   passed < NEWCOMER_TABLE.untilExamsPassed && clearanceLevel <= NEWCOMER_TABLE.maxClearanceLevel;
 
 const TABLE_SWITCHES = ["tempo", "locations", "balancedMarket"] as const;
+/** The switches the basic table deals for itself (Tempo and Locations): while it is on they show its values, and turning
+ * them is not the player choosing their own table, so it neither ends the basic table nor makes the deal harder. */
+const PRESET_SWITCHES = TABLE_SWITCHES.filter((key): key is "tempo" | "locations" => key in NEWCOMER_TABLE.table);
+const isPresetSwitch = (key: (typeof TABLE_SWITCHES)[number]) => (PRESET_SWITCHES as readonly string[]).includes(key);
 const standardTable = (settings: HouseSettings) =>
-  TABLE_SWITCHES.every((key) => settings[key] === DEFAULT_SETTINGS[key]) && settings.houseRuleIds.length === 0;
+  TABLE_SWITCHES.every((key) => isPresetSwitch(key) || settings[key] === DEFAULT_SETTINGS[key]) && settings.houseRuleIds.length === 0;
 
 type BasicTableQuestion = { mode: string; settings: HouseSettings; progress: NewcomerProgress };
 /** A Quick Duel on the standard table, with "Basic table" left on, for a player who is still new. */
@@ -42,9 +46,19 @@ export function basicTableApplies({ mode, settings, progress }: BasicTableQuesti
   return mode === "quick-duel" && settings.basicTable !== false && standardTable(settings) && newcomerQualifies(progress);
 }
 
-/** The opponent a Quick Duel deals: the basic table's, unless the player picked a difficulty of their own. */
+/** The opponent a Quick Duel deals: the basic table's, unless the player picked a difficulty of their own (even the default). */
 export const basicTableDifficulty = (settings: HouseSettings, basicOn: boolean): Difficulty =>
-  basicOn && settings.difficulty === DEFAULT_SETTINGS.difficulty ? NEWCOMER_TABLE.difficulty : settings.difficulty;
+  basicOn && !settings.difficultyPicked && settings.difficulty === DEFAULT_SETTINGS.difficulty ? NEWCOMER_TABLE.difficulty : settings.difficulty;
+
+/** A difficulty the player picked on the Opponent tab: kept over the basic table's opponent. */
+export const pickDifficulty = (difficulty: Difficulty): Pick<HouseSettings, "difficulty" | "difficultyPicked"> => ({ difficulty, difficultyPicked: true });
+
+/** The settings as the Rules step shows them: while the basic table applies, its Tempo, Locations and opponent. */
+export function basicTableSettings(settings: HouseSettings, basicOn: boolean): HouseSettings {
+  if (!basicOn) return settings;
+  const preset = Object.fromEntries(PRESET_SWITCHES.map((key) => [key, NEWCOMER_TABLE.table[key]]));
+  return { ...settings, ...preset, difficulty: basicTableDifficulty(settings, true) };
+}
 
 /** What a new Quick Duel's launch adds for the basic table: the flag (read by withBasicTable and the mat) and the opponent. */
 export function basicTableLaunch(mode: string, settings: HouseSettings, progress: NewcomerProgress = newcomerProgress()): { basicTable?: true; difficulty?: Difficulty } {

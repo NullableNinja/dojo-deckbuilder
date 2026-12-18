@@ -198,7 +198,7 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
   const fighterSummary = tagMode ? (team.length ? `${team.map((id) => cardFor(id)?.name ?? "").join(", ")}${team.length < 3 ? ` (${team.length} of 3)` : ""}` : "Pick three") : selected.name;
   // Newcomers never need Step 3: until something changes it reads "Standard rules", and then names only what changed.
   const basicOn = basicTableApplies({ mode, settings, progress: newcomerProgress() }), changed = [
-    basicOn && "Basic table", !settings.tempo && "Tempo off", !settings.locations && "Locations off", !settings.balancedMarket && "Random Market",
+    basicOn && "Basic table", !basicOn && !settings.tempo && "Tempo off", !basicOn && !settings.locations && "Locations off", !settings.balancedMarket && "Random Market",
     ...houseNames, !settings.guided && "Coach off", settings.motion !== "full" && (settings.motion === "reduced" ? "Reduced motion" : "Motion off"),
   ].filter(Boolean) as string[];
   const difficulty = bossMode ? null : DIFFICULTIES[basicTableDifficulty(settings, basicOn)].label;
@@ -272,7 +272,7 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
       const saved = JSON.parse(saveStorage.getItem(saveKey("ddb-field-settings")) ?? "null") as Partial<HouseSettings> | null;
       const storedMotion = saveStorage.getItem(saveKey("ddb-vfx-mode"));
       const motion = saved?.motion ?? (storedMotion === "reduced" || storedMotion === "off" ? storedMotion : "full");
-      return { tempo: saved?.tempo ?? true, locations: saved?.locations ?? true, guided: saved?.guided ?? true, balancedMarket: saved?.balancedMarket ?? true, difficulty: saved?.difficulty && DIFFICULTIES[saved.difficulty] ? saved.difficulty : "certified", motion, houseRuleIds: sanitizeQuickDuelHouseRuleIds(saved?.houseRuleIds), basicTable: saved?.basicTable ?? true };
+      return { tempo: saved?.tempo ?? true, locations: saved?.locations ?? true, guided: saved?.guided ?? true, balancedMarket: saved?.balancedMarket ?? true, difficulty: saved?.difficulty && DIFFICULTIES[saved.difficulty] ? saved.difficulty : "certified", motion, houseRuleIds: sanitizeQuickDuelHouseRuleIds(saved?.houseRuleIds), basicTable: saved?.basicTable ?? true, difficultyPicked: saved?.difficultyPicked === true };
     } catch { return DEFAULT_SETTINGS; }
   });
   // The personal Reduce motion setting (Settings) caps the mat's own Combat motion: "full" plays as "reduced" (no idle
