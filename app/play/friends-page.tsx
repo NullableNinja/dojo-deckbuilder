@@ -184,11 +184,12 @@ function MemoDesk() {
   const [memo, setMemo] = useState<HouseMemo | null>(() => friendMemo());
   const [writing, setWriting] = useState(false);
   const clearMemo = () => { setFriendMemo(null); setMemo(null); };
-  const closeBuilder = () => { setWriting(false); setMemo(friendMemo()); };
+  // Only a memo that really changed replaces this one: the desk drops a written invite when its rules change.
+  const closeBuilder = () => { setWriting(false); const next = friendMemo(); if (JSON.stringify(next) !== JSON.stringify(memo)) setMemo(next); };
   return <>
     {memo ? <MemoCard memo={memo} eyebrow="House rules for your friendlies" className="friend-memo" action={<><button type="button" className="button ghost" aria-haspopup="dialog" onClick={() => setWriting(true)}>Change house rules</button><button type="button" className="button ghost" onClick={clearMemo}>Use the standard table</button></>} />
       : <button type="button" className="button ghost friend-memo-write" aria-haspopup="dialog" onClick={() => setWriting(true)}>Write house rules</button>}
-    {writing && <Suspense fallback={<p role="status">Opening house rules…</p>}><MemoBuilder open={writing} onClose={closeBuilder} /></Suspense>}
+    {writing && <Suspense fallback={<p role="status">Opening house rules…</p>}><MemoBuilder open={writing} onClose={closeBuilder} initial={memo ?? undefined} /></Suspense>}
     <Desk memo={memo} />
   </>;
 }
@@ -204,6 +205,8 @@ function Desk({ memo }: { memo: HouseMemo | null }) {
   const [escalateHere, setEscalateHere] = useState(false);
   const [escalateByLink, setEscalateByLink] = useState(false);
   const [invite, setInvite] = useState<{ id: string; code: string } | null>(null);
+  // An invite carries the rules it was written under: new house rules mean a new invite, never the old link.
+  useEffect(() => { setInvite(null); }, [memo]);
   const [status, setStatus] = useState("");
   const [paste, setPaste] = useState("");
   const duels = useDuelEntries();

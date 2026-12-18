@@ -40,3 +40,13 @@ test("Today shows each memo's twist without its lead-in, even when the title hol
   for (const memo of MEMOS) assert.doesNotMatch(memoTwist(memo.line ?? memo.text), /^Today:/, memo.id);
   assert.equal(memoTwist("Today: All-Hands Meeting - you start every bout with +1 Focus."), "you start every bout with +1 Focus.");
 });
+
+// Codex review on PR #96: changing house rules on the Friends desk must not leave an invite written under the old
+// rules on screen, and "Change house rules" opens the rules in use, not the first preset.
+test("changing house rules drops the written invite and opens the builder on the rules in use", () => {
+  const friends = read("app/play/friends-page.tsx");
+  assert.match(friends, /useEffect\(\(\) => \{ setInvite\(null\); \}, \[memo\]\);/, "the desk drops its invite when the memo changes");
+  assert.match(friends, /if \(JSON\.stringify\(next\) !== JSON\.stringify\(memo\)\) setMemo\(next\);/, "closing without a change keeps the invite");
+  assert.match(friends, /<MemoBuilder open=\{writing\} onClose=\{closeBuilder\} initial=\{memo \?\? undefined\} \/>/);
+  assert.match(read("app/play/office-memos/memo-builder.tsx"), /useState<HouseMemo>\(\(\) => \(initial \? editable\(initial\) : presets\[0\]\)\)/);
+});
