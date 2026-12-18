@@ -25,7 +25,7 @@ in small PRs per area, skipping files with open PRs. Main at the time of the sca
 | `app/ladder/ladder-pitch.ts` | `export const fieldTestSummary` | No use anywhere, in or out of the file. | Small PR (Ladder). |
 | `engine/ladder/ghost-staffing.mjs` (+ `.d.mts`) | `export const staffAt` | Declared and typed, used nowhere. | Small PR (Ladder). |
 | `engine/run/draft.mjs` | `export` on `DEFAULT_DRAFT_RULES` | Used inside the file only; nothing imports it. | Drop `export` (Ladder PR). |
-| `app/play/experiment-settings.ts` | `export function saveExperimentSettings` | No caller: the experiment switches are read, never saved by the UI. | **Ask first:** either the save button is missing (a bug) or the function is dead. |
+| `app/play/experiment-settings.ts` | `export function saveExperimentSettings` | No caller. The v1.7 modules are standard features now, and no screen offers the one remaining visual switch (fighter sprites, on by default), so nothing writes the record. | Small PR (Play). |
 
 ### CSS rules no code uses (static class names, so the check is reliable)
 
