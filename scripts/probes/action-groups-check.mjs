@@ -19,7 +19,7 @@ const HEIGHTS = { 740: 360, 820: 1180, 1024: 768, 1280: 800, 1440: 900 };
 /** Each group: where it lives, which save shows it, the selector of the row whose children are the controls, and
  *  (for controls that stack an icon, a name and a count) the element holding the name. */
 const GROUPS = [
-  { name: "Home · Orientation Day", hash: "home", profile: "fresh", row: ".orientation-band-actions" },
+  { name: "Home · Orientation Day", hash: "home", profile: "fresh", row: ".home-lead-actions" },
   { name: "Play · first-match offer", hash: "play", profile: "fresh", row: ".tour-offer__actions" },
   { name: "Ladder · first-visit card", hash: "ladder", profile: "fresh", row: ".hero-card__actions" },
   { name: "Ladder · roster filters", hash: "ladder", profile: "fresh", row: ".field-roster-filter" },
@@ -34,11 +34,17 @@ function measureRow({ selector, label }) {
   const row = document.querySelector(selector);
   if (!row) return null;
   const controls = [...row.children].filter((child) => child.getBoundingClientRect().width > 0);
+  // Measure the layout, not the decoration: a tilted stamp button (.bout-fight) would read as uneven rows.
+  const tilts = controls.map((control) => [control, control.style.transform]);
+  for (const [control] of tilts) control.style.transform = "none";
   const rowBox = row.getBoundingClientRect();
   const style = getComputedStyle(row);
   const inner = rowBox.width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - parseFloat(style.borderLeftWidth) - parseFloat(style.borderRightWidth);
-  const lineCount = (element) => { const range = document.createRange(); range.selectNodeContents(element); return new Set([...range.getClientRects()].filter((rect) => rect.width > 0).map((rect) => Math.round(rect.top))).size; };
-  return { inner, controls: controls.map((control) => { const box = control.getBoundingClientRect(); return { label: control.textContent.trim().slice(0, 32), top: Math.round(box.top), left: Math.round(box.left), width: box.width, height: box.height, lines: lineCount(label ? control.querySelector(label) ?? control : control) }; }) };
+  // A new line starts below the previous one's bottom; boxes that overlap vertically (an arrow beside its words) share a line.
+  const lineCount = (element) => { const range = document.createRange(); range.selectNodeContents(element); let lines = 0; let bottom = -Infinity; for (const rect of [...range.getClientRects()].filter((box) => box.width > 0).sort((a, b) => a.top - b.top)) { if (rect.top >= bottom - 1) lines += 1; bottom = Math.max(bottom, rect.bottom); } return lines; };
+  const measured = { inner, controls: controls.map((control) => { const box = control.getBoundingClientRect(); return { label: control.textContent.trim().slice(0, 32), top: Math.round(box.top), left: Math.round(box.left), width: box.width, height: box.height, lines: lineCount(label ? control.querySelector(label) ?? control : control) }; }) };
+  for (const [control, transform] of tilts) control.style.transform = transform;
+  return measured;
 }
 
 /** The problems with one measured row ([] when it is fine). */

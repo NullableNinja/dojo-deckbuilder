@@ -11,10 +11,11 @@ import { AgentAvatar } from "../platform/agent-avatar";
 import { pictureUrl, type AvatarPicture } from "../platform/avatar-picture";
 import { pictureStore, usePicture } from "../platform/picture-store";
 import { AVATAR_IMAGES } from "../platform/avatar-catalog";
-import { FIGHTER_CARDS, SECOND_PRINTING_RUNTIME_CARDS, type IndexedFighter } from "../cards/card-index.ts";
+import { FIGHTER_CARDS, type IndexedFighter } from "../cards/card-index.ts";
 import { PAPER_FU_TOAST_EVENT, type PaperFuToastDetail } from "../platform/paper-fu-events";
 import { paperScrollBehavior, ToastContext, usePaperToast, type ToastInput, type ToastKind } from "../ui/paper-toast-context";
-import { MobileDojoHome } from "../home/mobile-dojo-home";
+import { LeadActions, MobileDojoHome } from "../home/mobile-dojo-home";
+import { homeLead } from "../home/home-lead";
 import { ModeGate, packsLockedAt, useModeAccess } from "../play/mode-gate";
 import { awaitingReveal } from "../play/mode-reveal";
 import { ModeRevealMount, useRevealRecord } from "../play/mode-reveal-stage";
@@ -27,7 +28,7 @@ import "./shell.css";
 import { AgentNameForm } from "../platform/agent-name-form";
 import { generatedIdentity, renamedIdentity, type AgentIdentity } from "../platform/agent-identity.ts";
 import { newAgentSeed } from "../platform/agent-name.ts";
-import { homeHero, type HomeHero } from "../home/home-hero";
+import { homeHero } from "../home/home-hero";
 import { usePersonnel } from "../career/personnel";
 import { sagaRunLine, sagaStatus } from "../story/story-status";
 import { fieldTestStatus } from "../ladder/ladder-status";
@@ -240,8 +241,6 @@ const HOME_FIGHTERS: HomeFighter[] = FIGHTER_CARDS
   .flatMap((card) => { const art = FIGHTER_CUTOUTS[fighterSlug(card.name)]; return art ? [{ card, art }] : []; });
 const HOME_ROSTER = HOME_FIGHTERS.map((fighter) => fighter.card.catalogId);
 const HOME_FIGHTER_BY_ID = new Map(HOME_FIGHTERS.map((fighter) => [fighter.card.catalogId, fighter]));
-// A fighter's name, or a Boss Profile's (the Second Printing's, a Boss Mode match's opponent).
-const homeFighterName = (id: string) => HOME_FIGHTER_BY_ID.get(id)?.card.name ?? [...FIGHTER_CARDS, ...SECOND_PRINTING_RUNTIME_CARDS].find((card) => card.catalogId === id)?.name ?? "a fighter";
 const fighterStat = (card: IndexedFighter, key: string) => card.stats?.[key] ?? "—";
 
 function FighterStandee({ fighter, side }: { fighter: HomeFighter; side: "left" | "right" }) {
@@ -255,12 +254,6 @@ function FighterStandee({ fighter, side }: { fighter: HomeFighter; side: "left" 
   </figure>;
 }
 
-/** The hero's words and its one action, for what it leads with (app/home/home-hero.ts). */
-type HeroCopy = { status: string; title: string; subtitle: string; action: string; note: string; go: () => void };
-
-/** How far a kept match got, for Home's note under Resume. */
-const movesFiled = (moves: number) => moves === 0 ? "not started yet" : `${moves} ${moves === 1 ? "move" : "moves"} filed`;
-
 /**
  * The Desk's "pick up where you left off" strip: a match kept on the mat, else a Story Mode run, else (before the first
  * match) the way in. Nothing otherwise: the drawers start with Quick Duel anyway.
@@ -272,25 +265,6 @@ function deskLiveStrip(): DeskLive {
   if (story) return { eyebrow: "Pick up where you left off", title: `Story Mode · ${sagaRunLine(story)}`, artUrl: story.fighterId ? HOME_FIGHTER_BY_ID.get(story.fighterId)?.art : undefined, route: { page: "campaigns", story: { view: "board" } } };
   if (needsOrientation()) return { eyebrow: "Start here", title: "Your first match", introductory: true, route: { page: "playtest" } };
   return null;
-}
-
-function heroCopy(hero: HomeHero, goTo: (view: ViewId) => void): HeroCopy {
-  const onFile = `${HOME_FIGHTERS.length} fighters on file · 4 formats · one very tired clipboard`;
-  if (hero.kind === "match") return {
-    status: "Match on hold", title: "Your match is waiting.", subtitle: `${hero.match.label} · ${hero.match.fighterName ?? homeFighterName(hero.match.fighterId)}${hero.match.opponentId ? ` vs ${hero.match.opponentName ?? homeFighterName(hero.match.opponentId)}` : ""}`,
-    action: "Resume the match", note: `Kept on this device · ${movesFiled(hero.match.moves)}`,
-    go: () => goTo("playtest"),
-  };
-  if (hero.kind === "story") return {
-    status: "Story Mode in progress", title: "Back to the board.", subtitle: `${homeFighterName(hero.faceOff.fighterId)} · ${sagaRunLine(hero.run)}`,
-    action: "Continue Story Mode", note: `Level ${hero.run.level} · saved after every move`,
-    go: () => navigate({ page: "campaigns", story: { view: "board" } }),
-  };
-  return {
-    status: hero.lastPlayed ? "Your last fighter" : "Ready when you are", title: "Pick your fight.", subtitle: "File the paperwork later.",
-    action: "Play", note: hero.lastPlayed ? `Last on the mat: ${homeFighterName(hero.faceOff.fighterId)} · ${HOME_FIGHTERS.length} fighters on file` : onFile,
-    go: () => goTo("playtest"),
-  };
 }
 
 /**
@@ -319,42 +293,31 @@ function HomeView({ goTo, displayName, avatar, pictureSrc, focusIncident }: { go
   const liveBoutChanges = useLiveBoutChanges();
   const hero = useMemo(() => HOME_ROSTER.length ? homeHero(sagaStatus(), personnel.fighters, HOME_ROSTER, readSavedMatch()) : null, [personnel, liveBoutChanges]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!hero) return null;
-  const copy = heroCopy(hero, goTo);
-  const fighter = HOME_FIGHTER_BY_ID.get(hero.faceOff.fighterId)!;
-  const opponent = hero.faceOff.opponentId ? HOME_FIGHTER_BY_ID.get(hero.faceOff.opponentId) : undefined;
-  const resumeFirst = compact && (hero.kind !== "play" || Boolean(fieldTestStatus().active));
   const dismissOrientation = () => {
     setOriented(true);
     skipOrientation();
     notify({ group: "orientation", title: "Orientation skipped", message: "You can start Orientation again from Quick Start.", duration: 7000,
       action: { label: "Undo", onAct: () => { undoOrientationSkip(); setOriented(!needsOrientation()); } } });
   };
-  // A first visit leads with Orientation (Home's introduction), unless a match waits; on a phone it is the lead card itself (W1-06), so the band is wide-only.
-  const orientationBand = !oriented && !compact && hero.kind !== "match" && <section className="shell orientation-band" aria-labelledby="orientation-band-title">
-      <ShellHold reason="intro" /><span className="orientation-band-stamp" aria-hidden="true">NEW<br />AGENT</span>
-      <div><span className="eyebrow">First day at the Department?</span><h2 id="orientation-band-title">Orientation Day</h2><p>Learn the turn in one guided fight with the Crash Test Dummy. About two minutes.</p></div>
-      <div className="orientation-band-actions action-pair"><button type="button" className="button primary" onClick={launchOrientation}>Start Orientation Day</button><button type="button" className="button ghost" onClick={dismissOrientation}>I know the drill</button></div>
-    </section>;
+  // One lead at every width (W2-04): the phone card and the wide stage say and do the same thing.
+  const lead = homeLead(hero, fieldTestStatus(), oriented ? undefined : { onStart: launchOrientation, onSkip: dismissOrientation });
+  const fighter = HOME_FIGHTER_BY_ID.get(lead.fighterId) ?? HOME_FIGHTER_BY_ID.get(hero.faceOff.fighterId)!;
+  const opponent = lead.opponentId ? HOME_FIGHTER_BY_ID.get(lead.opponentId) : undefined;
   return <main className="home-v3">
-    {!resumeFirst && orientationBand}
     {/* 1. The player's own game: two paper standees (or one) on a cut-paper stage, and one action. */}
-    {compact ? <MobileDojoHome hero={hero} orientation={!oriented && hero.kind !== "match" ? { onStart: launchOrientation, onSkip: dismissOrientation } : undefined} /> : <section className="bout" aria-labelledby="bout-title">
+    {compact ? <MobileDojoHome hero={hero} lead={lead} /> : <section className="bout" aria-labelledby="bout-title">
+      {lead.intro && <ShellHold reason="intro" />}
       <div className="bout-stage" aria-hidden="true"><span className="bout-burst" /><span className="bout-curtain bout-curtain--left" /><span className="bout-curtain bout-curtain--right" /><span className="bout-floor" /></div>
       <div className="bout-copy shell">
-        <span className="bout-eyebrow"><AgentAvatar fallback={AVATAR_IMAGES[avatar]} picture={pictureSrc} />Welcome back, {displayName} · {copy.status}</span>
-        <h1 id="bout-title">{copy.title}<em>{copy.subtitle}</em></h1>
+        <span className="bout-eyebrow"><AgentAvatar fallback={AVATAR_IMAGES[avatar]} picture={pictureSrc} />Welcome back, {displayName} · {lead.stamp ?? "Ready when you are"}</span>
+        <h1 id="bout-title">{lead.title}<em>{lead.detail}</em></h1>
       </div>
       <div className={`bout-ring shell${opponent ? "" : " bout-ring--solo"}`}>
         <FighterStandee fighter={fighter} side="left" />
         {opponent && <><div className="bout-vs"><b aria-hidden="true">VS</b><span className="sr-only">versus</span></div><FighterStandee fighter={opponent} side="right" /></>}
       </div>
-      <div className="bout-actions shell">
-        <button type="button" className="bout-fight" onClick={copy.go}>{copy.action} <span aria-hidden="true">→</span></button>
-        <p className="bout-note">{copy.note}</p>
-      </div>
+      <div className="bout-actions shell"><LeadActions lead={lead} actionClass="bout-fight" secondaryClass="button ghost" /></div>
     </section>}
-
-    {resumeFirst && orientationBand}
 
     {/* Phones: the Dojo Record said once as one line, then one small folder (docs/design/pages/pages-plan.md, M9). */}
     {compact ? <>
