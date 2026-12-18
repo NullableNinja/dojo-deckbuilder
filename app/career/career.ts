@@ -800,18 +800,9 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
 export type CareerStore = ReturnType<typeof createCareerStore>;
 
 /** Whether a payroll was filed in a career: false when there was none to file in (no career, or everything unlocked). */
-/**
- * What a match receipt would pay this career, worked out by the reward door's own economy and never written: the
- * Ladder's pay preview. A forecast, not a grant; the one way to pay a match is careerStore.fileResult.
- */
-export function forecastMatchPay(state: CareerState, receipt: MatchReceipt): Payroll {
-  return economy.applyMatchResult(state, receipt).payroll;
-}
-
-/** What a won contract's fee would pay this career (the Job Board's forecast), never written; it pays through recordContract. */
-export function forecastContractPay(state: CareerState, request: Parameters<Economy["applyJobBoard"]>[1]): Payroll {
-  return economy.applyJobBoard(state, request).payroll;
-}
+/** Forecasts by the reward door's own economy, never written (the Ladder's and the Job Board's pay previews): not grants. */
+export const forecastMatchPay = (state: CareerState, receipt: MatchReceipt): Payroll => economy.applyMatchResult(state, receipt).payroll;
+export const forecastContractPay = (state: CareerState, request: Parameters<Economy["applyJobBoard"]>[1]): Payroll => economy.applyJobBoard(state, request).payroll;
 
 export const filedInCareer = (payroll: Payroll) => payroll.reason !== "no-career" && payroll.reason !== "unlock-everything";
 
