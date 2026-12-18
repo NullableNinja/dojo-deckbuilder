@@ -7,6 +7,9 @@
 // MIN_POSE_MS, so nothing flashes. A fresh pose arrives with a paper turn (edge-on, swap, open again); the frames of a
 // moment in progress snap on with a pop. With reduced motion poses simply change. Missing poses fall back as
 // app/mat/fighter-sprites.ts describes, so a fighter without sprites shows its portrait as before.
+// Once a fighter is on the mat, the poses a fight uses most (FIGHT_POSES) are fetched and decoded one after another,
+// so the first strike is neither a download nor a decode; on a slow phone that starts after the first frame
+// (docs/perf/mat-images-2026-12.md).
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { hasPoseDrawn, resolveSprite, type PoseId, type ResolvedSprite } from "./fighter-sprites";
 import { poseForMoment, restingPose, type PoseMoment } from "./pose-map.ts";
