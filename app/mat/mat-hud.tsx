@@ -38,7 +38,7 @@ export function HudFighter({ game, seat, side, title, kicker }: { game: EngineGa
 }
 
 /**
- * Tag Team / Boss Blitz roster: who is active, who is benched, who is down, and the tag buttons. On a tablet the rail
+ * Tag Team / Boss Blitz roster: who is active, who is benched, who is down, and the tag buttons. On a tablet or desktop the rail
  * shows portraits and HP only (tablet-mat.css) and its "Team" button opens the full team sheet (app/mat/mat-team-sheet.tsx).
  */
 export function EngineRosterRail({ seat, tags, onTag }: { seat: EngineSeat; tags: EngineAction[]; onTag?: (action: EngineAction) => void }) {
