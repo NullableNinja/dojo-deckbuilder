@@ -21,8 +21,32 @@ const QUARTERS = [25, 50, 75];
 /** Older saves used the date of any win to track the daily bonus. */
 export const firstWinBonusDay = (streak) => streak.lastFirstWinBonusDay === undefined ? streak.lastWinDay : streak.lastFirstWinBonusDay;
 
-export function streakWithWinDays(current, best, lastWinDay, lastFirstWinBonusDay) {
-  return { current, best, lastWinDay, ...(lastFirstWinBonusDay !== lastWinDay ? { lastFirstWinBonusDay } : {}) };
+export function streakWithWinDays(current, best, lastWinDay, lastFirstWinBonusDay, lastResult) {
+  return { current, best, lastWinDay, ...(lastFirstWinBonusDay !== lastWinDay ? { lastFirstWinBonusDay } : {}), ...(typeof lastResult === "string" ? { lastResult } : {}) };
+}
+
+/**
+ * The stamp of the paid result that last set a streak: `<receipt at>|<match id>`. Written by applyMatchResult (the reward
+ * door, careerStore.fileResult) and nowhere else; it orders two copies' streaks so a merge keeps the later one.
+ */
+export const streakStamp = (receipt) => `${receipt.at ?? ""}|${receipt.matchId}`;
+
+/**
+ * Two copies' streaks, merged. The streak (`current`, `lastWinDay`) comes from the copy whose last paid result is later,
+ * so a sync never forgives the losses the copy that is behind has not seen; on the same result, the smaller streak. A copy
+ * without `lastResult` (saved before it existed) merges as before, by the larger streak. `best` and the first-win bonus
+ * day merge by maximum. The streak is never longer than the larger of the two, so a merge never pays more than before.
+ */
+export function mergeStreaks(left, right) {
+  const best = Math.max(left.best, right.best);
+  const bonusDay = [firstWinBonusDay(left), firstWinBonusDay(right)].filter(Boolean).sort().pop() ?? null;
+  const stamps = [left.lastResult, right.lastResult].filter((stamp) => typeof stamp === "string");
+  if (stamps.length < 2) {
+    const lastWinDay = [left.lastWinDay, right.lastWinDay].filter(Boolean).sort().pop() ?? null;
+    return streakWithWinDays(Math.max(left.current, right.current), best, lastWinDay, bonusDay, stamps.sort().pop());
+  }
+  const later = left.lastResult === right.lastResult ? (left.current <= right.current ? left : right) : left.lastResult > right.lastResult ? left : right;
+  return streakWithWinDays(later.current, best, later.lastWinDay ?? null, bonusDay, later.lastResult);
 }
 
 // ---- Levels -------------------------------------------------------------------------------

@@ -89,7 +89,7 @@ export type CareerState = {
   /** Modes this career has played: they stay open whatever the table says (content/modes.json, app/play/mode-unlocks.ts). */
   modesUsed?: string[];
   bonusRewards: number;
-  streak: { current: number; best: number; lastWinDay: string | null; lastFirstWinBonusDay?: string | null };
+  streak: { current: number; best: number; lastWinDay: string | null; lastFirstWinBonusDay?: string | null; lastResult?: string };
   stats: { wins: number; losses: number; byMode: Record<string, { wins: number; losses: number }> };
   /** `source`: the Timesheet source the receipt was charged to (engine/economy/timesheet.mjs), when any of it was. */
   /** Paid-once grant ids (Quarterly Review milestones, Orientation, contracts, events): kept after the receipts move on. */
@@ -415,6 +415,8 @@ export function normalizeState(raw: Record<string, unknown>): CareerState {
     bonusRewards: Math.max(0, Math.floor(asNumber(raw.bonusRewards))),
     streak: { current: Math.max(0, asNumber(streak.current)), best: Math.max(0, asNumber(streak.best)), lastWinDay: typeof streak.lastWinDay === "string" ? streak.lastWinDay : null,
       ...(typeof streak.lastFirstWinBonusDay === "string" || streak.lastFirstWinBonusDay === null ? { lastFirstWinBonusDay: streak.lastFirstWinBonusDay } : {}),
+      // The paid result that last set the streak, so a sync keeps the later copy's streak (engine mergeStreaks).
+      ...(typeof streak.lastResult === "string" ? { lastResult: streak.lastResult } : {}),
     },
     stats: { wins: Math.max(0, asNumber(stats.wins)), losses: Math.max(0, asNumber(stats.losses)), byMode: Object.fromEntries(Object.entries(byMode).map(([mode, entry]) => [mode, { wins: asNumber(entry?.wins), losses: asNumber(entry?.losses) }])) },
     receipts: Array.isArray(raw.receipts) ? (raw.receipts as CareerState["receipts"]) : [],
