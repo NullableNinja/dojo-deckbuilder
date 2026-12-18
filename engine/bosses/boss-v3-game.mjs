@@ -16,6 +16,7 @@
  * Nothing here branches on a Boss's or a card's name or ID.
  */
 import { SecondPrintingBossGame } from "./boss-game.mjs";
+import { discardBossPlay } from "./boss-seat.mjs";
 import { VERBS, strikeEntry } from "./v3/verbs.mjs";
 import { arsenalErrors, encounterAtTier, encounterHp, phaseIndexFor, turnScript, validateEncounterV3 } from "./v3/encounter.mjs";
 import { actedTurnPassed, crack, createComposure, flusteredTurnPassed, refill } from "./v3/composure.mjs";
@@ -202,7 +203,7 @@ export class SecondPrintingBossV3Game extends SecondPrintingBossGame {
   closeV3Turn() {
     const v3 = this.v3; const lost = Boolean(this.bossTurn?.flustered);
     // The cards this turn played go back first, so the next plan can reserve them (a one-Attack Arsenal strikes every turn).
-    this.boss.discard.push(...this.boss.played.splice(0));
+    discardBossPlay(this.boss);
     this.noteBossDamage();
     // A lost turn ticks no deadline (the Boss is not acting), yet its turn script still moves on so the plan order
     // stays predictable (docs/decisions/bosses-v3-engine.md).
