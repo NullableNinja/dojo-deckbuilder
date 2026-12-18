@@ -18,10 +18,13 @@ import { cloneGame } from "./game-clone.mjs";
 
 const ZONES = ["High", "Mid", "Low"];
 const WINDOW_KINDS = new Set(["reaction", "defense"]);
+// A bound on the questions settle() answers, so a choice that keeps asking cannot hang a preview.
 const MAX_SETTLE_STEPS = 16;
 
 const toZones = (card) => {
   const printed = String(card.zone ?? "").split(",").map((zone) => zone.trim()).filter(Boolean);
+  // Every zone the Attack could be declared in is tried (an Any Attack chooses one: rules glossary: Zone);
+  // `undefined` leaves the zone to the engine for a card with one printed zone.
   if (!printed.length || printed.includes("Any")) return card.zone === "Any" ? ZONES : [undefined];
   return printed.length > 1 ? printed : [undefined];
 };
@@ -30,6 +33,7 @@ const toZones = (card) => {
 function settle(sim) {
   for (let step = 0; step < MAX_SETTLE_STEPS && sim.pendingChoice && sim.winner === null; step += 1) {
     const pending = sim.pendingChoice;
+    // Passing every window is what "if nothing else changes" means: the opponent plays no Defense or Reaction.
     const passes = WINDOW_KINDS.has(pending.kind) && pending.options.some((option) => option.id === "pass");
     if (!(passes ? sim.resolveChoice({ optionId: "pass" }) : sim.resolveChoice(sim.defaultChoice()))) return;
   }
@@ -73,6 +77,7 @@ export function previewAttack(game, seat, cardInstanceId, { targetId, zone } = {
       const strike = readStrike(event, { targetHp: hpOf(game, target), attackerHp: hpOf(game, seat) }, { targetHpAfter: hpOf(sim, target), attackerHpAfter: hpOf(sim, seat) });
       results.push({ ...strike, zone: event?.zone ?? candidate ?? card.zone ?? null, lethal: strike.resolved && hpOf(sim, target) <= 0 });
     } catch {
+      // A zone the engine refuses to resolve is left out of the preview.
       continue;
     }
   }
@@ -94,6 +99,7 @@ export function previewDefense(game, seat) {
       settle(sim);
       const event = strikeEvent(sim, (entry) => entry.defender === seat);
       const strike = readStrike(event, { hp: hpOf(game, seat), attackerHp: hpOf(game, pending.attackerId) }, { hpAfter: hpOf(sim, seat), attackerHpAfter: hpOf(sim, pending.attackerId) });
+      // No strike event means the option stopped the Attack before it struck.
       options.push({ optionId: option.id, label: option.label, via, ...strike, avoided: !strike.resolved, lethal: hpOf(sim, seat) <= 0 });
     } catch {
       /* an option the engine will not resolve is simply left out */

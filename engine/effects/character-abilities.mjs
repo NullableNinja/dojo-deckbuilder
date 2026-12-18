@@ -50,6 +50,7 @@ export const CHARACTER_ABILITIES = /* @__PURE__ */ Object.freeze({
   "character.speedChangeNextAttackZone": {
     on: "speedChanged", limit: "round",
     resolve: ({ game, player }) => {
+      // "Your next Attack this turn": a Speed change outside your own Yell has no Attack left to change.
       if (!game.isActive(player) || game.phase !== "Yell") return false;
       player.anyZoneGrant = "character.speedChangeNextAttackZone";
       return true;
@@ -59,12 +60,14 @@ export const CHARACTER_ABILITIES = /* @__PURE__ */ Object.freeze({
     on: "hit", limit: "turn",
     resolve: ({ game, player, amount }) => {
       const source = game.combat?.zoneChangedBy;
+      // "An Attack changed this way": the change must come from this fighter's own White ability, not another's.
       if (!["character.speedChangeNextAttackZone", "character.discardToChangeDeclaredZone"].includes(source) || !game.characterHasResolver(player, source)) return false;
       game.gainFocusFor(player, amount);
       return true;
     },
   },
   "character.green.linkedZoneChangePower": {
+    // No limit of its own: it rides on the once-per-round zone change it follows.
     on: "attackDeclared", limit: null,
     resolve: ({ game, event, amount }) => {
       if (game.combat?.zoneChangedBy !== "character.declaredAttackZoneChange") return false;
@@ -95,6 +98,7 @@ export const CHARACTER_ABILITIES = /* @__PURE__ */ Object.freeze({
   "character.reduceLargeAttackModifier": {
     on: "incomingAttack", limit: "round",
     resolve: ({ game, player, event, amount }) => {
+      // Printed: "when an opponent's card gets +2 or more Attack Power from modifiers".
       if (event.modifierBonus < 2) return false;
       event.context.attackPowerAdjustment = (event.context.attackPowerAdjustment ?? 0) - amount;
       flag(player, "round:reducedBonusFrom", event.attacker.id);
@@ -105,6 +109,7 @@ export const CHARACTER_ABILITIES = /* @__PURE__ */ Object.freeze({
     on: "incomingAttack", limit: "round",
     resolve: ({ game, player, event, amount }) => {
       if (marked(player, "round:reducedBonusFrom") !== event.attacker.id) return false;
+      // "Your next Attack against that fighter this round": aimed at the attacker and gone at the end of the round.
       nextAttackBonus(game, player, amount, { targetId: event.attacker.id, expires: "endOfRound" });
       return true;
     },
@@ -112,6 +117,7 @@ export const CHARACTER_ABILITIES = /* @__PURE__ */ Object.freeze({
   "character.damageThreshold": {
     on: "damageIncoming", limit: "round",
     resolve: ({ player, event, amount }) => {
+      // Printed: "when you would take 4 or more damage from one Attack".
       if (event.damage < 4) return false;
       event.damage -= amount;
       flag(player, "round:reducedDamage");
@@ -129,6 +135,7 @@ export const CHARACTER_ABILITIES = /* @__PURE__ */ Object.freeze({
   "character.firstHitDamagePrevention": {
     on: "damageIncoming", limit: "round",
     resolve: ({ player, event, amount }) => {
+      // "The first time each round you are Hit": a strike that deals no damage is no Hit, so the limit waits for one.
       if (event.damage <= 0) return false;
       event.damage = Math.max(0, event.damage - amount);
       flag(player, "round:preventedHitFrom", event.attacker.id);
@@ -148,6 +155,8 @@ export const CHARACTER_ABILITIES = /* @__PURE__ */ Object.freeze({
   "character.firstAttackAfterConsumable": {
     on: "attackDeclared", limit: "turn",
     resolve: ({ game, player, event, amount }) => {
+      // A Reversal happens outside your turn (rules: Reversal), so it is never "your first Attack each turn". The
+      // engine counts the Attack before this event, so a count of 1 means this one is the first.
       if (event.context.isReversal || player.attackCount !== 1 || !player.turnStats.usedConsumableThisTurn) return false;
       event.context.attackPowerModifier = (event.context.attackPowerModifier ?? 0) + amount;
       markStrike(game, "consumableAttack");
@@ -170,6 +179,7 @@ export const CHARACTER_ABILITIES = /* @__PURE__ */ Object.freeze({
       const previousZone = player.turnStats.previousZone;
       // "Your first Kick each turn": a later Kick never qualifies, even if the first one did not.
       if (player.turnStats.kickCount > 1) return "spent";
+      // Any truthy return spends the limit, so "spent" uses up the first Kick's chance without granting a bonus.
       if (!previousZone || previousZone === event.zone) return "spent";
       event.context.attackPowerModifier = (event.context.attackPowerModifier ?? 0) + amount;
       markStrike(game, "kickBonus");
@@ -258,6 +268,7 @@ export const CHARACTER_ABILITIES = /* @__PURE__ */ Object.freeze({
   "character.noNumericEffectNextAttack": {
     on: "cardPlayed", limit: "round",
     resolve: ({ game, player, event, amount }) => {
+      // "No printed numeric effect in its rules text" is read from the text itself: any digit there disqualifies it.
       if (/\d/.test(String(event.card?.rulesText ?? ""))) return false;
       nextAttackBonus(game, player, amount, { mark: "noNumericAttack" });
       return true;
@@ -385,6 +396,8 @@ export const CHARACTER_ABILITIES = /* @__PURE__ */ Object.freeze({
     choose: ({ game, player, selected }) => {
       const card = player.equipment.find((candidate) => candidate.instanceId === selected);
       if (!card) return true;
+      // Printed: "exhaust one Equipment you control, then immediately ready it": both steps run, so the event log
+      // records an exhaust and a ready.
       game.setEquipmentReady(player, card, false); game.setEquipmentReady(player, card, true);
       player.turnStats.rebootedEquipment = true;
       game.characterEvent(player, "reboot", {});
@@ -449,6 +462,7 @@ export function characterZoneGrants(game, player, card) {
   if (available("character.firstSpinAttackRound") && hasTag(card, "Spin")) grants.push({ resolver: "character.firstSpinAttackRound", zones: ZONES });
   if (available("character.firstHighAttackToMid") && String(card.zone ?? "").includes("High")) grants.push({ resolver: "character.firstHighAttackToMid", zones: ["Mid"] });
   if (available("character.declaredAttackZoneChange")) grants.push({ resolver: "character.declaredAttackZoneChange", zones: ZONES });
+  // The Attack being declared is still in hand and cannot pay its own discard, so another card must be there.
   if (available("character.discardToChangeDeclaredZone") && player.hand.length > 1) grants.push({ resolver: "character.discardToChangeDeclaredZone", zones: ZONES, cost: "discard" });
   return grants;
 }

@@ -131,6 +131,7 @@ function afterThisStrike(run, task, op, kit) {
 
 function powerFromPriorZones(run, task, op, kit) {
   const { host } = run;
+  // "+1 Attack Power per different zone used by your other Attack plays earlier this Yell, maximum +3."
   const zones = new Set(host.attackFacts(run.actorId).map((fact) => fact.zone)).size;
   const bonus = Math.min(op.options.max, zones);
   if (bonus > 0) host.modifyAttackPower(run, { target: "source" }, bonus, "strike");
@@ -138,6 +139,7 @@ function powerFromPriorZones(run, task, op, kit) {
 
 function powerFromPaidWeapon(run, task, op, kit) {
   const { host } = run;
+  // "Add its printed Attack Bonus, maximum +2, to this strike": the Weapon paid for it, remembered by name.
   const [weapon] = run.bindings?.paid?.[op.options.binding] ?? [];
   const bonus = Math.min(op.options.cap, Math.max(0, weapon ? host.printedWeaponBonus(weapon.catalogId) : 0));
   if (bonus > 0) host.modifyAttackPower(run, { target: "source" }, bonus, "strike");
@@ -165,6 +167,7 @@ function reserveBoundCards(run, task, op, kit) {
 function routeBoundCards(run, task, op, kit) {
   const { host } = run;
   const { ask, boundCards } = kit;
+  // "Choose up to 3 Attacks from your discard. Reserve 1 to add after this Hide draw; bottom the others."
   const routed = boundCards(run, op.options.bind);
   if (!routed.length) return HALT;
   const kept = routed.length === 1 ? routed : ask(run, task, { kind: "cards", actorId: run.actorId, prompt: "Keep which one until after your Hide draw? (the others go to the bottom of your deck)", min: 1, max: 1, cards: routed });
@@ -177,6 +180,7 @@ function routeBoundCards(run, task, op, kit) {
 function spendTempoForGuard(run, task, op, kit) {
   const { host } = run;
   const { after } = kit;
+  // "You may spend your unused Tempo for +2 Guard instead of its normal benefit, even if you are not faster."
   const extra = host.spendTempoForGuard(run, op.options.guard);
   if (extra > 0) after([{ t: "op", op: { action: "modifyGuard", target: "source", amount: extra, options: { duration: "currentStrike" } } }]);
 }
@@ -188,6 +192,7 @@ function spendReversal(run, task, op, kit) {
 
 function guardStamp(run, task, op, kit) {
   const { host } = run;
+  // "Mark this zone. Your next Defense against the marked zone before your next Initiate gets +2 Guard."
   if (!run.ctx.zone) return HALT; host.guardStamp(run, run.ctx.zone, op.options.guard);
 }
 
@@ -221,6 +226,8 @@ function deferToStrike(run, task, op, kit) {
 function directDamageFromAttackPower(run, task, op, kit) {
   const { host } = run;
   const { opponentId } = kit;
+  // "Deal direct damage to the attacker equal to the Attack card's printed Power, to a maximum of 3": a non-numeric
+  // printed Power deals none (numericPrintedPowerOnly).
   const power = Number(run.ctx.attackCard?.stats?.["Attack Power"]);
   if (Number.isFinite(power) && power > 0) host.loseHP(run, opponentId(run), Math.min(op.options.cap, power));
 }
@@ -228,12 +235,16 @@ function directDamageFromAttackPower(run, task, op, kit) {
 function reflectStrikeLoss(run, task, op, kit) {
   const { host } = run;
   const { opponentId } = kit;
+  // "If this strike deals exactly 1 or 2 damage to your fighter, deal the same amount of direct damage to the attacker"
+  // (only as the defender: it is your fighter that must have been struck).
   const lost = Number(run.ctx.damage) || 0;
   if (run.ctx.role === "defender" && op.options.values.includes(lost)) host.loseHP(run, opponentId(run), lost);
 }
 
 function preventExactStrikeDamage(run, task, op, kit) {
   const { host } = run;
+  // "If this strike would deal exactly 1 HP damage to you after all other prevention, prevent it": recorded now (as the
+  // Defense is declared) and read where the strike's damage is final.
   host.preventExactStrikeDamage(run, op.options.exact);
 }
 
@@ -243,6 +254,8 @@ function revealTopCostForGuard(run, task, op, kit) {
   const [top] = host.lookAtTop(run.actorId, 1);
   if (!top) return; // an empty deck reveals nothing and is not reshuffled
   host.revealCards(run, [top.instanceId]);
+  // "If its Focus Cost is at least the Attack's printed Power, this gets +2 Guard": a non-numeric cost or Power fails
+  // the test (numericCostAndPowerOnly, unpricedFails).
   const price = Number(top.fpCost), power = Number(run.ctx.attackCard?.stats?.["Attack Power"]);
   host.settleLook(run.actorId, [top.instanceId], [], "deckBottom");
   if (Number.isFinite(price) && Number.isFinite(power) && price >= power) after([{ t: "op", op: { action: "modifyGuard", target: "source", amount: op.options.guard, options: { duration: "currentStrike" } } }]);
@@ -253,6 +266,8 @@ function resolveTopPrintedFocus(run, task, op, kit) {
   const [top] = host.lookAtTop(run.actorId, 1);
   if (!top) return;
   host.revealCards(run, [top.instanceId]);
+  // "If its numeric printed Focus is 0, put it into your hand; otherwise bottom it and gain its Focus (maximum 2; a
+  // missing or non-numeric value gives 0)." That Focus is an explicit gain, not printed Focus.
   const value = Number(top.focusValue);
   if (Number.isFinite(value) && value === 0) { host.settleLook(run.actorId, [top.instanceId], [top.instanceId], "deckTop"); return; }
   host.settleLook(run.actorId, [top.instanceId], [], "deckBottom");

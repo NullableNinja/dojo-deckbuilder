@@ -71,8 +71,12 @@ export function quartersFiled(events, seat) {
  * held to its own per-quarter cap.
  */
 export function quarterScore(events, seat, quarter, tables = TABLES) {
+  // A Perk is stamped with the quarter that closed before it was taken, so it scores from the next quarter on and never
+  // retroactively in the quarter it closed.
   const held = new Set(perksTaken(events, seat).filter((taken) => taken.quarter < quarter).map((taken) => taken.perk));
   const rules = [...tables.rules, ...tables.perks.filter((perk) => held.has(perk.id)).map((perk) => perk.scoring)];
+  // Each rule's own per-quarter cap (in content/scoring.json) is what stops a Perk like Overhead being farmed
+  // (docs/cleanup/pages-combo-ideas.md idea 3).
   const lines = rules.map((rule) => ({ id: rule.id, label: rule.label ?? rule.id, points: scoreRule(rule, events, { seat, quarterRounds: tables.quarterRounds }).quarters[quarter] ?? 0 }));
   return { quarter, target: quarterTarget(quarter, tables.targets), points: lines.reduce((sum, line) => sum + line.points, 0), lines };
 }
@@ -109,6 +113,8 @@ function closeQuarter(game, quarter, round, tables = TABLES) {
     const score = quarterScore(game.events, seat, quarter, tables);
     game.emit({ type: FILED, player: seat, quarter, round, points: score.points, target: score.target, met: score.points >= score.target });
   }
+  // The closing quarter is still filed when the bout ends on its last round, so the receipt counts it; a Perk for a
+  // quarter that will never be played is not offered.
   if (game.winner !== null && game.winner !== undefined) return;
   for (const seat of quotaSeats(game)) {
     if (game.players[seat]?.eliminated) continue;
@@ -135,6 +141,7 @@ export const quotaRule = {
     [PERK_CHOICE]: {
       resolve(game, pending, selected) {
         game.emit({ type: PERK_TAKEN, player: pending.playerId, perk: selected, quarter: pending.quarter });
+        // Each seat's offer queues behind the first (offerChoice never overwrites), so answering one shows the next.
         game.presentQueuedChoice();
         return true;
       },
