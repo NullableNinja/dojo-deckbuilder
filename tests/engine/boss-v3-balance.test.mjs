@@ -17,13 +17,13 @@ const BANDS = { rival: [75, 90], "mini-boss": [60, 75], "final-boss": [40, 55], 
 const AUTO = policyFor({ level: "certified" });
 const MEMO_OFF = policyFor({ level: "certified", habits: { answerMemo: 0 } });
 
-function play(encounters, policy, seed) {
-  const game = createSecondPrintingModeGame(data, { seed, mode: "dojo-drama", bossRevision: 3, bossEncounters: encounters });
+function play(encounters, policy, seed, extra = {}) {
+  const game = createSecondPrintingModeGame(data, { seed, mode: "dojo-drama", bossRevision: 3, bossEncounters: encounters, ...extra });
   const result = game.run({ policy, maxSteps: 150000 });
   return { won: Boolean(result.boss.playersWon), damage: game.boss.maxHp - game.boss.hp };
 }
 /** Auto's clear rate (%) over seeds 1..SEEDS for the encounters a seed gives. */
-const clearRate = (encountersFor, policy = AUTO) => Math.round((100 * Array.from({ length: SEEDS }, (_, at) => play(encountersFor(at + 1), policy, at + 1).won).filter(Boolean).length) / SEEDS);
+const clearRate = (encountersFor, policy = AUTO, extra = {}) => Math.round((100 * Array.from({ length: SEEDS }, (_, at) => play(encountersFor(at + 1), policy, at + 1, extra).won).filter(Boolean).length) / SEEDS);
 const inBand = (rate, [low, high]) => rate >= low - SAMPLING && rate <= high + SAMPLING;
 
 const rates = new Map(V3_ENCOUNTERS.map((encounter) => [encounter.id, clearRate(() => [encounter])]));
@@ -36,6 +36,7 @@ test("every roster encounter is in its tier's band for Auto", () => {
 test("a random ladder and each Case are in band for Auto", () => {
   const ladder = clearRate((seed) => drawLadderV3(new Rng(seed)));
   assert.ok(inBand(ladder, BANDS.ladder), `random ladder ${ladder}%`);
+  // A V3 Case is played with the player's own team (docs/decisions/bosses-v3-tuning.md), as here.
   for (const entry of V3_CASES) {
     const rate = clearRate(() => caseEncountersV3(entry.id));
     assert.ok(inBand(rate, BANDS.case), `case ${entry.id} ${rate}%`);
