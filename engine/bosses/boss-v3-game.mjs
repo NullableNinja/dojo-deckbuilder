@@ -122,7 +122,10 @@ export class SecondPrintingBossV3Game extends SecondPrintingBossGame {
     const next = phaseIndexFor(this.v3Encounter(), this.v3Facts(), v3.phase);
     if (next > v3.phase) this.enterV3Phase(next);
     const planned = [];
-    if (v3.windup && !v3.windup.landing) planned.push(v3.windup.landing = strikeEntry(this, v3.windup.entry.card, { bonus: v3.windup.entry.bonus, windup: true }, planned));
+    if (v3.windup && !v3.windup.landing) {
+      const { card, bonus, target, answerable } = v3.windup.entry;
+      planned.push(v3.windup.landing = strikeEntry(this, card, { bonus, target, answerable, windup: true }, planned));
+    }
     for (const step of turnScript(this.v3Phase(), v3.turns)) {
       const entry = VERBS[step.verb].plan(this, step, planned);
       if (!entry) continue;
@@ -174,6 +177,8 @@ export class SecondPrintingBossV3Game extends SecondPrintingBossGame {
   /** The Boss Turn is over: clocks tick (not on a lost turn), Composure moves on, then the next announcement. */
   closeV3Turn() {
     const v3 = this.v3; const lost = Boolean(this.bossTurn?.flustered);
+    // The cards this turn played go back first, so the next plan can reserve them (a one-Attack Arsenal strikes every turn).
+    this.boss.discard.push(...this.boss.played.splice(0));
     this.noteBossDamage();
     if (!lost) this.tickClocks();
     if (lost) flusteredTurnPassed(v3.composure);

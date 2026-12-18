@@ -257,3 +257,33 @@ test("fairness: the fixtures are fair; a full-HP K.O. and an unanswerable high-p
   assert.match(problems, /K\.O\. a fighter from full HP/);
   assert.match(problems, /without a timely answer/);
 });
+
+test("a one-Attack Arsenal strikes every scripted turn: played cards return before the next plan (Codex #87)", () => {
+  const lone = { id: "fixture-lone", profile: "DDB-BPR-CORE-002", stage: "rival", hp: 36, composure: 2, arsenal: ["DDB-BAT-CORE-002"], phases: [{ id: "one", name: "One", turns: [[{ verb: "strike" }]] }] };
+  const game = fight(lone, 3);
+  game.run({ policy: baselinePolicy, maxSteps: 60000 });
+  const plans = kinds(game, "boss-plan");
+  assert.ok(plans.length > 2);
+  assert.deepEqual(plans.filter((plan) => !plan.steps.some((entry) => entry.verb === "strike")).map((plan) => plan.turn), [], "no plan comes up empty");
+});
+
+test("a wind-up keeps answer \"none\" and its target spec through landing (Codex #87)", () => {
+  const spec = structuredClone(RIVAL);
+  spec.phases[0].turns = [[{ verb: "strike", zone: "Low", notice: 2, interrupt: 12, answer: "none", target: "highestHp" }], [{ verb: "strike", zone: "High" }]];
+  const game = fight(spec, 3, { players: 2 });
+  const [low, high] = game.livingHumans();
+  low.hp = 5;
+  stepUntil(game, () => Boolean(game.v3.windup?.landing));
+  const landing = game.v3.windup.landing;
+  assert.equal(landing.answerable, false, "a pressure wind-up stays unanswerable by a Block");
+  assert.equal(landing.targetId, high.id, "highestHp aims at the healthier fighter");
+});
+
+test("fairness models one pending wind-up: a second wind-up strikes at once, alongside the landing (Codex #87)", () => {
+  const table = fairnessTable(data);
+  const stacked = structuredClone(PLATED);
+  const heavy = { verb: "strike", zone: "High", power: 5, notice: 2, interrupt: 8 };
+  stacked.phases[1].attackBonus = 2;
+  stacked.phases[1].turns = [[{ ...heavy }], [{ ...heavy }]];
+  assert.match(fairnessProblemsV3(table, stacked).join(" | "), /K\.O\. a fighter from full HP/);
+});

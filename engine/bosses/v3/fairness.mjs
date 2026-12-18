@@ -27,11 +27,25 @@ function stepPower(table, encounter, step) {
 
 const zoneOf = (table, encounter, step) => step.zone ?? table.profiles.get(step.card)?.zone ?? "any";
 
-/** The strikes that land in each turn of a phase: its own (wind-ups excluded) plus the wind-up from the turn before. */
-function landingStrikes(phase) {
-  const turns = phase.turns.map((steps) => steps.filter((step) => step.verb === "strike" && !step.notice));
-  phase.turns.forEach((steps, at) => { for (const step of steps.filter((entry) => entry.verb === "strike" && entry.notice)) turns[(at + 1) % turns.length].unshift(step); });
-  return turns;
+/**
+ * The strikes that land in each turn of a phase, as the runtime plays them (engine/bosses/v3/verbs.mjs): a pending
+ * wind-up lands first; a wind-up step becomes the pending one only when none is pending, otherwise it strikes at once.
+ * The phase's script is walked twice from the wind-up carried in (`pending`), so every turn is seen both with and
+ * without a landing. Returns { turns: [[case, ...], ...], pending } (each case a list of strikes; the wind-up carried out).
+ */
+function landingStrikes(phase, pending = null) {
+  const turns = phase.turns.map(() => []);
+  for (let pass = 0; pass < 2; pass += 1) phase.turns.forEach((steps, at) => {
+    const lands = pending ? [pending] : [];
+    let next = null;
+    for (const step of steps.filter((entry) => entry.verb === "strike")) {
+      if (step.notice && !pending && !next) next = step;
+      else lands.push(step.notice ? { ...step, notice: undefined, interrupt: undefined } : step); // struck at once: Block only
+    }
+    pending = next;
+    turns[at].push(lands);
+  });
+  return { turns, pending };
 }
 
 function turnWorstCase(table, encounter, { atk, duePower }, phase, strikes, turn) {
@@ -46,10 +60,12 @@ function turnWorstCase(table, encounter, { atk, duePower }, phase, strikes, turn
 /** Every turn of an encounter, worst case first. */
 export function encounterWorstCasesV3(table, encounter) {
   const atk = number(table.profiles.get(encounter.profile)?.stats?.ATK);
-  let duePower = 0;
+  let duePower = 0; let pending = null;
   const turns = encounter.phases.flatMap((phase) => {
     for (const step of phase.start ?? []) if (step.verb === "deadline") duePower += step.due.nextStrikePower;
-    return landingStrikes(phase).map((strikes, turn) => turnWorstCase(table, encounter, { atk, duePower }, phase, strikes, turn));
+    const landing = landingStrikes(phase, pending);
+    pending = landing.pending;
+    return landing.turns.map((cases, turn) => cases.map((strikes) => turnWorstCase(table, encounter, { atk, duePower }, phase, strikes, turn)).reduce((worst, next) => (next.damage > worst.damage ? next : worst)));
   });
   return turns.sort((left, right) => right.damage - left.damage);
 }

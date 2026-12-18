@@ -64,8 +64,9 @@ const strike = {
     const card = reserveFromArsenal(game, "Boss Attack", step);
     if (!card) return null;
     const bonus = step.power ?? 0;
-    if (step.notice && !game.v3.windup) return { verb: "windup", ...shownCard(card), bonus, power: attackPower(card) + game.boss.atk + bonus, interrupt: step.interrupt, dealt: 0 };
-    return strikeEntry(game, card, { bonus, target: step.target, answerable: step.answer !== "none" }, planned);
+    const answerable = step.answer !== "none";
+    if (step.notice && !game.v3.windup) return { verb: "windup", ...shownCard(card), bonus, power: attackPower(card) + game.boss.atk + bonus, interrupt: step.interrupt, target: step.target, answerable, dealt: 0 };
+    return strikeEntry(game, card, { bonus, target: step.target, answerable }, planned);
   },
   execute(game, entry) {
     if (entry.cancelled) { game.boss.discard.push(entry.card); return false; }
