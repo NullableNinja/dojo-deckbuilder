@@ -10,6 +10,7 @@ import { deletePicture } from "./forge-pictures";
 import { discardLater } from "./forge-removals";
 import { slotsLine, type ForgeSlots } from "./forge-five";
 import { cryptoRandom, download, NOT_KEPT, UNDO_MS, type ForgeToast } from "./forge-page-tools";
+import { playerMessage } from "../ui/player-message.ts";
 
 type Slots = ForgeSlots;
 type Toast = (input: ForgeToast) => void;
@@ -27,7 +28,7 @@ async function importBinderFile(file: File, openSlots: number, persist: (next: B
   try {
     const result = importBinder(binderNow(), await file.text(), { now: new Date().toISOString(), random: cryptoRandom, slots: openSlots });
     if (persist(result.binder)) toast({ kind: "stamp", title: "Cards imported", message: importMessage(result), duration: 5200 });
-  } catch (error) { toast({ kind: "warning", title: "Not imported", message: error instanceof Error ? error.message : "That file is not a Forge binder.", duration: 4200 }); }
+  } catch (error) { toast({ kind: "warning", title: "Not imported", message: playerMessage(error, "That file is not a Forge binder."), duration: 4200 }); }
 }
 
 /** The card removed from My cards goes for good: its stored picture and its ledger record. */

@@ -6,7 +6,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadSecondPrintingGameData } from "../../engine/rules-loader.mjs";
 import { draftPool, marketDraftFilter } from "../../engine/run/draft.mjs";
-import { communityFailureOf, createCommunityCloud, FALLBACK_HANDLE, lastCommunityProblem, ghostsFromCloud, hiddenGhosts, mixCloudGhosts, pullsFromCloud, standingsFromCloud } from "../../app/platform/cloud-community.ts";
+import { CLIENT_WRITE_SPACING_MS, communityFailureOf, createCommunityCloud, FALLBACK_HANDLE, lastCommunityProblem, ghostsFromCloud, hiddenGhosts, mixCloudGhosts, pullsFromCloud, standingsFromCloud } from "../../app/platform/cloud-community.ts";
 import { isSynced, recordSpec } from "../../app/platform/save-manifest.ts";
 import { resetSaveBackends, saveKey, setSaveBackend } from "../../app/platform/save-store.ts";
 import { memoryStorage } from "../fixtures/veteran-device.mjs";
@@ -144,4 +144,28 @@ test("before the owner runs Migration 3: missing tables and functions read as em
   assert.deepEqual(await community.fileRivalryKos("day-shift", 1), { ok: false, reason: "refused" });
   assert.deepEqual(mixCloudGhosts(["local"], await community.ghosts(4, pool)), ["local"], "the local game, unchanged");
   assert.equal(quiet.reduce((sum, spy) => sum + spy.mock.callCount(), 0), 0, "nothing in the console");
+});
+
+test("writes of one kind are spaced on this device: a second write too soon sends nothing", async () => {
+  let clock = 1_000_000;
+  const { calls, fetch } = recordingFetch((url) => new Response(url.includes("file_ladder_ghost") ? JSON.stringify(ID(3)) : "1", { status: 200 }));
+  const community = createCommunityCloud(config, { fetch, accessToken: async () => "token", now: () => clock });
+  const ghost = { handle: "x", fighter, deck, floor: 4, seed: 1 };
+  assert.equal((await community.fileGhost(ghost)).ok, true);
+  assert.deepEqual(await community.fileGhost(ghost), { ok: false, reason: "rate-limited" });
+  assert.equal((await community.filePackPulls([fighter])).ok, true, "another kind is not held up");
+  assert.equal(calls.length, 2);
+  clock += CLIENT_WRITE_SPACING_MS.ghost;
+  assert.equal((await community.fileGhost(ghost)).ok, true, "after the spacing a ghost files again");
+  assert.equal(calls.length, 3);
+});
+
+test("a write that went nowhere (signed out) does not hold up the next one", async () => {
+  let token = null;
+  const { calls, fetch } = recordingFetch(() => new Response("1", { status: 200 }));
+  const community = createCommunityCloud(config, { fetch, accessToken: async () => token, now: () => 5 });
+  assert.deepEqual(await community.filePackPulls([fighter]), { ok: false, reason: "signed-out" });
+  token = "token";
+  assert.deepEqual(await community.filePackPulls([fighter]), { ok: true, value: 1 });
+  assert.equal(calls.length, 1);
 });

@@ -157,7 +157,30 @@ type Deps = {
   fetch: typeof fetch;
   /** The signed-in player's fresh access token, or null when signed out. */
   accessToken: () => Promise<string | null>;
+  /** The clock for the client-side write spacing (tests pass their own). */
+  now?: () => number;
 };
+
+/**
+ * The least time between two writes of one kind from this device. The database enforces its own caps; this keeps a
+ * stuck loop or a double tap from sending requests the database would refuse anyway.
+ */
+export const CLIENT_WRITE_SPACING_MS = Object.freeze({
+  ghost: COMMUNITY_LIMITS.ghostEverySeconds * 1000, pulls: 2_000, rivalry: 2_000,
+});
+type WriteKind = keyof typeof CLIENT_WRITE_SPACING_MS;
+
+/** Spaces writes of each kind; a write that went nowhere (sign-in off, signed out) does not count. */
+function writeSpacing(now: () => number) {
+  const lastSent = new Map<WriteKind, number>();
+  return async <T>(kind: WriteKind, send: () => Promise<CommunityResult<T>>): Promise<CommunityResult<T>> => {
+    const last = lastSent.get(kind);
+    if (last !== undefined && now() - last < CLIENT_WRITE_SPACING_MS[kind]) return { ok: false, reason: "rate-limited" };
+    const result = await send();
+    if (result.ok || (result.reason !== "off" && result.reason !== "signed-out")) lastSent.set(kind, now());
+    return result;
+  };
+}
 
 /** What a refused write means, from the database's error names (docs/supabase-setup.md, step 2c). */
 export function communityFailureOf(status: number, text: string): CommunityFailure {
@@ -203,6 +226,7 @@ function transport(config: CloudConfig | null, deps: Deps) {
  */
 export function createCommunityCloud(config: CloudConfig | null, deps: Deps) {
   const { read, write } = transport(config, deps);
+  const spaced = writeSpacing(deps.now ?? Date.now);
   return {
     /** Real players' legal, unreported ghosts for a floor (newest first), or none. */
     async ghosts(floor: number, pool: GhostPool, limit = 20): Promise<CommunityGhost[]> {
@@ -212,8 +236,8 @@ export function createCommunityCloud(config: CloudConfig | null, deps: Deps) {
     },
     /** File this player's ghost (a legal ghost from engine/run/ghosts.mjs fileGhost). The nameplate is their profile's. */
     fileGhost(ghost: Ghost): Promise<CommunityResult<string>> {
-      return write("/rest/v1/rpc/file_ladder_ghost", { ghost_floor: ghost.floor, ghost_fighter: ghost.fighter, ghost_deck: ghost.deck, ghost_seed: ghost.seed },
-        (answer) => (typeof answer === "string" && ID_PATTERN.test(answer) ? answer : null));
+      return spaced("ghost", () => write("/rest/v1/rpc/file_ladder_ghost", { ghost_floor: ghost.floor, ghost_fighter: ghost.fighter, ghost_deck: ghost.deck, ghost_seed: ghost.seed },
+        (answer) => (typeof answer === "string" && ID_PATTERN.test(answer) ? answer : null)));
     },
     /** What real players pulled in the last seven days, per day and card, or none. */
     async packPulls(knownCards: ReadonlySet<string>): Promise<PackPull[]> {
@@ -223,16 +247,16 @@ export function createCommunityCloud(config: CloudConfig | null, deps: Deps) {
     filePackPulls(catalogIds: readonly string[]): Promise<CommunityResult<number>> {
       const cards = catalogIds.filter((id) => CATALOG_PATTERN.test(id)).slice(0, COMMUNITY_LIMITS.pullsPerCall);
       if (!cards.length) return Promise.resolve({ ok: false, reason: "refused" });
-      return write("/rest/v1/rpc/file_pack_pulls", { pulled: cards }, (answer) => (typeof answer === "number" ? answer : null));
+      return spaced("pulls", () => write("/rest/v1/rpc/file_pack_pulls", { pulled: cards }, (answer) => (typeof answer === "number" ? answer : null)));
     },
     /** Add K.O.s to this season's side (the database counts at most COMMUNITY_LIMITS.rivalryKosPerDay a day). */
     fileRivalryKos(side: string, kos: number): Promise<CommunityResult<RivalryFiling>> {
       if (!SIDE_PATTERN.test(side) || !Number.isInteger(kos) || kos < 1) return Promise.resolve({ ok: false, reason: "refused" });
-      return write("/rest/v1/rpc/file_rivalry_kos", { chosen_side: side, filed_kos: Math.min(kos, 1000) }, (answer) => {
+      return spaced("rivalry", () => write("/rest/v1/rpc/file_rivalry_kos", { chosen_side: side, filed_kos: Math.min(kos, 1000) }, (answer) => {
         if (!isRecord(answer)) return null;
         const filing = { season: Number(answer.season), side: String(answer.side), kos: Number(answer.kos), kosToday: Number(answer.kosToday), counted: Number(answer.counted) };
         return [filing.season, filing.kos, filing.kosToday, filing.counted].every(Number.isSafeInteger) ? filing : null;
-      });
+      }));
     },
     /** This season's totals per side (sides this build knows), or none. */
     async rivalryStandings(knownSides: ReadonlySet<string>): Promise<RivalryStanding[]> {

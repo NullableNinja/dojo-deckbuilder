@@ -37,6 +37,8 @@ test("the policy allows only the site, plus the one Supabase project when sign-i
   assert.match(off, /script-src 'self';/);
   assert.match(off, /object-src 'none'/);
   assert.doesNotMatch(off, /unsafe-eval/);
+  assert.match(off, /script-src-attr 'none'/, "no inline event handlers");
+  assert.match(off, /upgrade-insecure-requests/);
   assert.match(contentSecurityPolicy({ connectHost: "abc.supabase.co" }), /connect-src 'self' https:\/\/abc\.supabase\.co;/);
   assert.equal(supabaseHost("https://abc.supabase.co"), "abc.supabase.co");
   assert.equal(supabaseHost("http://abc.supabase.co"), null);
