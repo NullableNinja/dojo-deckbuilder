@@ -310,5 +310,5 @@ test("the inspector beside the card keeps the 10 px floor, and a lifted card hid
 test("the series line says a type once when the design repeats it (Location cards)", () => {
   assert.equal(seriesLine("Location", "Location"), "Location");
   assert.equal(seriesLine("Technique", "Attack"), "Technique · Attack");
-  assert.equal(seriesLine(undefined, "Attack"), "Paper-Fu · Attack");
+  assert.equal(seriesLine(undefined, "Attack"), "Dojo Deckbuilder · Attack");
 });

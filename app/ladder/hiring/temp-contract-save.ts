@@ -4,7 +4,7 @@ import { EMPTY_TEMP_SAVE, readTempSave, TEMP_CONTRACT_VERSION, type TempContract
 import { defineRecord } from "../../platform/save-record.ts";
 import { heldTempContract, holdTempContract, TEMP_CONTRACT_KEY } from "./temp-contract-record.ts";
 
-const record = defineRecord<TempContractSave>({
+const record = defineRecord<TempContractSave>({ label: "Temp contract",
   key: TEMP_CONTRACT_KEY, version: TEMP_CONTRACT_VERSION, parse: readTempSave, empty: () => EMPTY_TEMP_SAVE,
 });
 

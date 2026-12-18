@@ -15,7 +15,7 @@ export const OWN_HANDLE = "Former Employee";
 export type FormerEmployees = { files: Ghost[] };
 
 /** The file: only legal ghosts are kept (an edited or outdated save drops the bad ones), newest last, capped. */
-export const formerEmployeesRecord = defineRecord<FormerEmployees>({
+export const formerEmployeesRecord = defineRecord<FormerEmployees>({ label: "Former Employees record",
   key: saveKey("paper-fu-former-employees-v1"),
   version: 1,
   parse: (value) => (value && typeof value === "object" ? { files: legalGhosts((value as { files?: unknown }).files).slice(-FILE_CAP) } : null),

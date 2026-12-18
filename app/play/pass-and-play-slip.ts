@@ -26,7 +26,7 @@ function parseSlip(raw: unknown): PassAndPlaySlip | null {
   return slip as unknown as PassAndPlaySlip;
 }
 
-export const passAndPlaySlipRecord = defineRecord<PassAndPlaySlip | null>({ key: saveKey("paper-fu-pass-and-play-slip-v1"), version: 1, parse: parseSlip, empty: () => null });
+export const passAndPlaySlipRecord = defineRecord<PassAndPlaySlip | null>({ label: "Pass-and-Play slip", key: saveKey("paper-fu-pass-and-play-slip-v1"), version: 1, parse: parseSlip, empty: () => null });
 
 /** The slip with one edit applied, stored at once so leaving the page before Start duel keeps it. */
 export function editSlip(slip: PassAndPlaySlip, edit: Partial<PassAndPlaySlip>, store?: Parameters<typeof passAndPlaySlipRecord.write>[1]): PassAndPlaySlip {

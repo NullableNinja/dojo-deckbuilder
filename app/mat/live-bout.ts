@@ -7,6 +7,7 @@
 import { autoStyleOf, autoWait, personToAct, readAutoSpeed, skipToResult, speedWords, stepPaced, takeSeatBack, writeAutoSpeed, type AutoSpeed, type AutoStyle } from "./auto-battle-controls.ts";
 import { clearFinishedAway, keepFinishedAway, LIVE_BOUT_EVENT, type FinishedAway } from "./auto-finished.ts";
 import { readDuelSave, updateDuelSave } from "./duel-save.ts";
+import { resumableSave } from "./resumable-save.ts";
 import { AWAY_GRACE_MS, AwayClock, finishedAwayOf, markUnattended, playsToEnd } from "./auto-runner.ts";
 import { BEAT_MS, type ReelBeat } from "./bout-reel.ts";
 import { EngineSession, type SavedSession } from "./engine-session.ts";
@@ -404,7 +405,7 @@ export class AutoBoutHost {
     if (!session || session.over) return;
     const saved: SavedSession = { ...session.save(), ...(reel ? { reel: true as const } : {}) };
     const next = JSON.stringify(unattended ? markUnattended(saved) : saved);
-    if (updateDuelSave(this.lastSaved, next, this.deps.storage)) this.lastSaved = next;
+    if (updateDuelSave(this.lastSaved, next, this.deps.storage, resumableSave)) this.lastSaved = next;
   }
 
   private setView(view: LiveView) {

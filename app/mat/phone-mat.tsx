@@ -289,7 +289,7 @@ function DockRow({ shown, waiting, stand }: { shown: MatButton[]; waiting: boole
 function PhoneDock({ decision, manual, buttons, extras, tags, tag, seat, game, commit, inspectHint, stand }: PhoneMatProps["dock"] & { seat: EngineSeat; game: EngineGame; commit?: string; inspectHint?: string; stand?: StandActions }) {
   const chips = [...extras.answers, ...extras.exhausts];
   const shown = buttons.filter((button) => button.tone !== "cancel").map((button) => {
-    if (button.id === "finish") return { ...button, label: "Finish turn", ariaLabel: "Finish turn. Move to Hide and end your turn." };
+    if (button.id === "finish") return { ...button, ariaLabel: "End turn. Move to Hide and end your turn." };
     if (button.id === "use" && commit) return { ...button, label: commit === "Attack" ? "Declare attack" : commit, ariaLabel: button.ariaLabel ?? button.label };
     return button;
   });

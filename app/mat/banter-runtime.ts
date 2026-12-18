@@ -9,7 +9,7 @@ import { faceOff as legacyFaceOff, rivalryFor, voiceLine } from "./fighter-voice
 import { fileResult, parseBanterMemory, priorPairMatches, rememberPick, rivalryExchange, seededPick, selectInMatch, selectPostMatch, selectPreMatch, statement, pairKey, withWorldLines, type BanterContext, type BanterMemory, type Facts, type PreMatch, type Said, type Trigger, type Voice, type WorldLine } from "./banter.ts";
 import { campaignDone, readLivingSave } from "../career/living-dojo";
 import { readPersonnel, sealsFor } from "../career/personnel.ts";
-import { saveStorage, tryWrite } from "../platform/save-store.ts";
+import { saveStorage } from "../platform/save-store.ts";
 import { allowedByWorld, currentWorldFlags } from "../story/world-state.ts";
 import worldBanter from "../../content/world-banter.json";
 import banterDropIns from "#drop-ins/banter";
@@ -18,6 +18,7 @@ import { mergeById, withVoiceLines } from "../../engine/content/drop-ins.mjs";
 import { softFailure } from "../platform/soft-failure.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
+import { isJsonObject, writeGuarded } from "../platform/unreadable-saves.ts";
 const voiceFiles = import.meta.glob<{ default: Voice }>("../data/living-dojo/voices/*.json");
 const TRIGGERS = (index as unknown as { triggers: Trigger[] }).triggers ?? [];
 const JUNIOR = (index as unknown as { juniorFighterIds: string[] }).juniorFighterIds ?? [];
@@ -43,7 +44,7 @@ function readBanterMemory(): BanterMemory {
 }
 function writeBanterMemory(next: BanterMemory) {
   cached = next;
-  tryWrite(saveStorage, KEY, JSON.stringify(next)); // storage blocked: banter still works this session
+  writeGuarded(saveStorage, KEY, JSON.stringify(next), "banter record", isJsonObject); // storage blocked: banter still works this session
   return next;
 }
 

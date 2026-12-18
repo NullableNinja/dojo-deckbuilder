@@ -1,3 +1,4 @@
+// Card motion (app/cards/card-motion.ts): which zone change gives which motion, per card instance.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";

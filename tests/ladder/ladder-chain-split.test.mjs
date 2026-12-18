@@ -71,7 +71,7 @@ test("the control bar is one group holding the ticker ref, with Stop, the hand-b
   const split = read("app/ladder/ladder-chain-split.tsx");
   assert.match(split, /<div className="chain-split__bar" role="group" aria-label="Auto-continue controls" ref=\{chain\.ticker\} tabIndex=\{-1\}>/);
   assert.match(split, /onClick=\{chain\.stopNow\}>Stop</);
-  assert.match(split, /aria-pressed=\{chain\.handBack\} onClick=\{chain\.toggleHandBack\}>Fight the next bout myself</);
+  assert.match(split, /aria-pressed=\{chain\.handBack\} onClick=\{chain\.toggleHandBack\}>[\s\S]{0,300}Fight the next bout myself</);
   assert.match(split, /<LogDrawer entries=\{chain\.reel \? logBeforeReel\(log\) : log\} \/>/, "the log never tells a bout before its reel does");
   assert.match(split, /aria-disabled="true">Take over</, "between bouts Take over keeps its slot, unavailable");
   assert.doesNotMatch(split, /aria-label=\{`/, "no aria-label on a non-interactive wrapper");
@@ -87,4 +87,16 @@ test("the split's motion runs only outside reduced motion; tokens only, no green
   assert.match(css, /\.chain-split__bar \.button \{ min-height: 48px; \}/);
   assert.match(css, /\.chain-split__log > summary \{[^}]*min-height: 48px/);
   assert.match(read("app/ladder/ladder-map.tsx"), /behavior: live && !prefersReducedMotion\(\) \? "smooth" : "auto"/, "the path follows instantly under reduced motion");
+});
+
+test("short portrait phones: one 44px bar row with a short 'Me next' label; the button's name stays the whole phrase", () => {
+  const split = read("app/ladder/ladder-chain-split.tsx");
+  assert.match(split, /<span className="chain-split__long">Fight the next bout myself<\/span><span className="chain-split__short" aria-hidden="true">Me next<\/span>/);
+  const css = strip(read("app/ladder/ladder-chain-split.css"));
+  const short = css.slice(css.indexOf("@media (max-width: 440px) and (max-height: 660px) and (orientation: portrait)"));
+  assert.match(short, /\.is-chain-split \.chain-split__long \{ display: none; \}/);
+  assert.match(short, /\.is-chain-split \.chain-split__short \{ display: inline; \}/);
+  assert.match(short, /\.is-chain-split \.chain-split__bar \.button, \.is-chain-split \.chain-split__log > summary \{ min-height: 44px; \}/);
+  assert.match(short, /\.is-chain-split \.chain-split__pane \.bout-reel--inline > \.bout-reel__caption \{ position: absolute;[^}]*clip-path: inset\(50%\)/, "the caption is hidden on screen, still read aloud");
+  assert.match(css, /^\.chain-split__short \{ display: none; \}/m, "elsewhere the full label shows");
 });

@@ -4,7 +4,7 @@ import { saveKey } from "../../platform/save-manifest.ts";
 
 export const TEMP_CONTRACT_KEY = saveKey("paper-fu-temp-contract-v1");
 
-const header = defineRecord({ key: TEMP_CONTRACT_KEY, version: 1, parse: asObject, empty: () => null });
+const header = defineRecord({ label: "Temp contract", key: TEMP_CONTRACT_KEY, version: 1, parse: asObject, empty: () => null });
 
 // A blocked or full store keeps the draft and bout filing for the current tab's lifetime.
 export let heldTempContract: TempContractSave | null = null;

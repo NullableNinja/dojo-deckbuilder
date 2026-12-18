@@ -179,8 +179,8 @@ export function clearNotice(binder: Binder, uid: string): Binder {
 
 /** The binder on this device: the v3 record, else the old v1 list migrated, else an empty binder. Never throws. */
 /** The v3 binder record; `readBinderFrom` falls back to the v1 list (another key) when it is missing. */
-export const binderRecord = defineRecord<Binder>({ key: STORAGE_PREFIX + BINDER_KEY, version: 3, deserialize: (text) => text, parse: (text) => parseBinder(text as string), empty: emptyBinder });
-const binderV1Record = defineRecord<Binder>({ key: STORAGE_PREFIX + BINDER_V1_KEY, version: 1, parse: migrateV1, empty: emptyBinder });
+export const binderRecord = defineRecord<Binder>({ label: "Card Forge binder", key: STORAGE_PREFIX + BINDER_KEY, version: 3, deserialize: (text) => text, parse: (text) => parseBinder(text as string), empty: emptyBinder });
+const binderV1Record = defineRecord<Binder>({ label: "older Card Forge binder", key: STORAGE_PREFIX + BINDER_V1_KEY, version: 1, parse: migrateV1, empty: emptyBinder });
 
 export function readBinderFrom(storage: StorageLike | null): Binder {
   return binderRecord.peek(storage) ?? binderV1Record.read(storage);
@@ -329,7 +329,7 @@ export function arrangeBinder(binder: Binder, filter: BinderFilter, sort: Binder
 
 // ---------- Export and import ----------
 
-export const binderFileName = (now: Date) => `paper-fu-forge-binder-${now.toISOString().slice(0, 10)}.json`;
+export const binderFileName = (now: Date) => `dojo-deckbuilder-forge-binder-${now.toISOString().slice(0, 10)}.json`;
 
 /** The binder as a file: every design and the Forge Five, without pictures (they stay on this device). */
 export function exportBinder(binder: Binder, now: string): BinderFile {

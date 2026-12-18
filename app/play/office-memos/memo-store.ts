@@ -33,7 +33,7 @@ export function cleanMemo(value: unknown): HouseMemo | null {
 
 const emptyBook = (): MemoBook => ({ memos: [], friendMemo: null });
 
-export const memoBookRecord = defineRecord<MemoBook>({
+export const memoBookRecord = defineRecord<MemoBook>({ label: "Office Memos record",
   key: saveKey("paper-fu-office-memos-v1"),
   version: 1,
   empty: emptyBook,
@@ -86,7 +86,7 @@ export function settingsWithMemo(settings: HouseSettings, memo: HouseMemo): Hous
 }
 
 /** Play's own settings record (app/play/play-setup.tsx reads it when Play opens), read and written as it stores it. */
-const fieldSettingsRecord = defineRecord<Record<string, unknown>>({ key: saveKey("ddb-field-settings"), version: 1, parse: asObject, empty: () => ({}) });
+const fieldSettingsRecord = defineRecord<Record<string, unknown>>({ label: "field settings", key: saveKey("ddb-field-settings"), version: 1, parse: asObject, empty: () => ({}) });
 
 /** Set the Quick Duel table to a memo; every other setting stays. False when storage is blocked. */
 export function applyMemoToQuickDuel(memo: HouseMemo, store: RecordStore | null = saveStorage) {

@@ -19,7 +19,7 @@ function parseEntry(value: unknown): TourEntry | null {
   return { status: status as TourStatus, version: version as number, ...(typeof step === "string" && step ? { step } : {}), ...(Number.isInteger(runs) && (runs as number) > 0 ? { runs: runs as number } : {}) };
 }
 
-export const toursRecord = defineRecord<ToursRecord>({
+export const toursRecord = defineRecord<ToursRecord>({ label: "tour progress record",
   key: saveKey("paper-fu-tours-v1"),
   version: 1,
   parse: (value) => {

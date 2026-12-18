@@ -85,7 +85,7 @@ export function cosmeticLabel(id: string) {
   return found ? `${SLOT_NAME[found.slot]}: ${found.item.name}` : id;
 }
 
-export const cosmeticsRecord = defineRecord<Record<string, unknown>>({ key: saveKey("paper-fu-cosmetics-v1"), version: 1, parse: asObject, empty: () => ({}) });
+export const cosmeticsRecord = defineRecord<Record<string, unknown>>({ label: "Wardrobe record", key: saveKey("paper-fu-cosmetics-v1"), version: 1, parse: asObject, empty: () => ({}) });
 /** The record's list of entitlements whose items were put on once already (see wearNewEntitlements). */
 const WORN_GRANTS = "wornGrants";
 const listeners = new Set<() => void>();

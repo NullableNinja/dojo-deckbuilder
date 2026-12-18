@@ -39,7 +39,7 @@ export function FightCard({ match, still }: { match: LabMatch; still: boolean })
           {callouts(match).map((stat) => <div key={stat.word}><dt>{stat.word}</dt><dd><b>{stat.big}</b><span>{stat.note}</span></dd></div>)}
       </dl>
       <div className="fc-card" aria-hidden="true"><span className="fc-tape" /><CharacterCard fighter={fighters[w].card as unknown as CharacterCardData} stamps={["Winner"]} decorative lazy={false} /></div>
-      <footer className="fc-foot"><span>Paper-Fu</span><span>{fighters[0].short} vs {fighters[1].short}</span></footer>
+      <footer className="fc-foot"><span>Dojo Deckbuilder</span><span>{fighters[0].short} vs {fighters[1].short}</span></footer>
     </article>
     <SheetActions match={match} shareLabel="Share the poster" />
   </section>;

@@ -11,7 +11,7 @@ import "./catalog-list.css";
 
 type Layout = "cards" | "list";
 
-const layoutRecord = defineRecord<Layout>({
+const layoutRecord = defineRecord<Layout>({ label: "Card Library layout setting",
   key: saveKey("paper-fu-library-layout-v1"), version: 1, empty: () => "cards",
   parse: (value) => value === "cards" || value === "list" ? value : null,
 });
