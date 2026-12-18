@@ -335,7 +335,7 @@ function HomeView({ goTo, displayName, avatar, pictureSrc, focusIncident }: { go
   const orientationBand = !oriented && <section className="shell orientation-band" aria-labelledby="orientation-band-title">
       <span className="orientation-band-stamp" aria-hidden="true">NEW<br />AGENT</span>
       <div><span className="eyebrow">First day at the Department?</span><h2 id="orientation-band-title">Orientation Day</h2><p>Learn the turn in one guided fight with the Crash Test Dummy. About two minutes.</p></div>
-      <div className="orientation-band-actions"><button type="button" className="button primary" onClick={launchOrientation}>Start Orientation Day</button><button type="button" className="button ghost" onClick={dismissOrientation}>I know the drill</button></div>
+      <div className="orientation-band-actions action-pair"><button type="button" className="button primary" onClick={launchOrientation}>Start Orientation Day</button><button type="button" className="button ghost" onClick={dismissOrientation}>I know the drill</button></div>
     </section>;
   return <main className="home-v3">
     {!resumeFirst && orientationBand}

@@ -14,5 +14,4 @@
 .tour-offer__sheet::before { content: ""; position: absolute; top: -10px; left: 50%; width: 82px; height: 18px; margin-left: -41px; background: color-mix(in srgb, var(--pf-brass) 50%, transparent); transform: rotate(-3deg); }
 .tour-offer h2 { margin: 0; font: 400 26px/1.05 var(--pf-display); text-transform: uppercase; }
 .tour-offer p { margin: 0; color: var(--pf-ink-soft); line-height: 1.45; }
-.tour-offer__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
-.tour-offer__actions .button { min-height: 44px; }
+.tour-offer__actions { margin-top: 4px; }
