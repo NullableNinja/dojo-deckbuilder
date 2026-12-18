@@ -73,3 +73,11 @@ test("the first pack rewards the first fight: nothing is offered before the play
   assert.equal(firstPackOfferFor(snapshot, { oriented: false, offerOf: on.firstPackOffer }), null, "before Orientation (not fought, not skipped)");
   assert.ok(firstPackOfferFor(snapshot, { oriented: true, offerOf: on.firstPackOffer }), "after it was fought, or skipped with I know the drill");
 });
+
+test("only the Pack Counter's early gate asks about the first pack, so no other gate prefetches its opener", () => {
+  const gate = readFileSync(new URL("../../app/play/mode-gate.tsx", import.meta.url), "utf8");
+  assert.match(gate, /const packCounterGate = access\.mode\.id === modeOfRoute\(\{ page: "collection", tab: "packs" \}\)\?\.id;/);
+  assert.match(gate, /useFirstPackEntry\([^\n]*\{ enabled: packCounterGate \}\)/);
+  const entry = readFileSync(new URL("../../app/collection/first-pack-entry.tsx", import.meta.url), "utf8");
+  assert.match(entry, /const offered = enabled && /, "a disabled entry neither checks the offer nor prefetches");
+});

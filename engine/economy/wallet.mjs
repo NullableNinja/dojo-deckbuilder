@@ -4,6 +4,7 @@
  * (collection.mjs): a function that takes `e` reads the economy context the facade built; the rest are pure.
  */
 import { EVENT_CARD } from "./earn-rules.mjs";
+import { weeklyMilestones } from "./weekly-milestones.mjs";
 
 export const TICKET = "booster-ticket";
 export const STUB = "ticket-stub";
@@ -160,12 +161,12 @@ export function withGrants(state, ids) {
  * Each milestone is its own receipt, `weekly:<week>:<damage>`, so a second attempt pays only milestones it newly
  * reaches.
  */
-export function applyWeeklyBoss(e, state, { week, damage, at = null }) {
+export function applyWeeklyBoss(e, state, { week, damage, bossRevision = null, at = null }) {
   const { earn, levelOf, settle, unlockEverything, unlockedRoster } = e;
   const level = levelOf(state);
   const none = (reason) => ({ state, payroll: { eligible: false, reason, lines: [], merit: 0, counted: 0, meritOnly: 0, tickets: 0, stubs: 0, levelBefore: level, levelAfter: level, levels: [], stubsExchanged: 0, ticketsConverted: 0, meritFromTickets: 0, unlocked: { characters: [], bosses: [] } } });
   if (unlockEverything) return none("unlock-everything");
-  const milestones = earn.weeklyBoss?.milestones ?? [];
+  const milestones = weeklyMilestones(earn, bossRevision);
   const receiptId = (milestone) => `weekly:${week}:${milestone.damage}`;
   const reached = milestones.filter((milestone) => Number(damage) >= milestone.damage && !alreadyPaid(state, receiptId(milestone)));
   if (!reached.length) return none("already-paid");
