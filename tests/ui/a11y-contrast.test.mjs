@@ -59,6 +59,7 @@ const PAIRS = [
   ["app/mat/mat.css", "  .playtest-shell--live .live-mat-play--stage .mat-lane-toggle > span", "--pf-board-recess", 4.5, "A11Y-6: the mat's lane toggle label"],
   ["app/mat/mat.css", "  .playtest-shell--live .live-mat-play--stage .mat-lane-toggle > b", "--pf-board-recess", 4.5, "A11Y-7: the mat's lane toggle count (board soft ink)"],
   ["app/mat/choice-dialog.css", "  .qd-choice__kind", "--pf-surface", 4.5, "A11Y-8: the decision sheet's card-kind label"],
+  ["app/mat/boss-v3.css", '.boss-v2-aim button[aria-checked="true"]', "--pf-blue-fill", 4.5, "A11Y-10: a Boss header's selected aim (its blue fill's own ink)"],
 ];
 
 for (const [file, selector, surface, minimum, finding] of PAIRS) {
