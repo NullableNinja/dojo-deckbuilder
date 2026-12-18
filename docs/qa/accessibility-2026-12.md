@@ -198,3 +198,17 @@ The probe's played states (A11Y-D18) gain three more, from the lead's list:
 **Found:** at 1440, both themes and both Ladder ends, the Petty Cash chip was a plain span with an `aria-label` over
 `aria-hidden` parts, so a screen reader announced nothing for it (axe aria-prohibited-attr, serious). Fixed (A11Y-D20).
 After the fix, all eight played states are clean at 360 and 1440 in light and dark.
+
+## Sweep 11: names screen readers drop (app-wide)
+
+A label on an element whose role cannot carry one is dropped: an `aria-label` on a plain span, div, p, b or i with no
+role. The Ladder's Petty Cash chip (A11Y-D20) was one; the lead asked for the rest. A TypeScript AST scan of every
+`app/**/*.tsx` found 30 more in 13 files. All are fixed (A11Y-D21), and `tests/ui/aria-label-roles.test.mjs` runs the
+same scan and fails on a new one.
+- Silent before: a locked Ladder Pay Grade ("Grade 3, …: Locked until Grade 2 is cleared."), and the Story strip's
+  loaned fighter ("Story loan: Coupon Carl").
+- Read wrongly before: the personnel ●● intensity and the kata ★ difficulty were read as glyphs; "×2" stake, the
+  Incident Report's "R3", the Gold Star compare and the run HP lost their words.
+- Containers named for their contents (active filters, the wallets, the mat's action extras, stats and combat zones)
+  now carry `role="group"`, so their names are read.
+- Labels that only repeated visible text are dropped. The mat's HP bar (a progressbar with no name) gets the fighter's name.

@@ -14,7 +14,21 @@ const caseArc = (id, protagonistId) => ({ id, authored: true, file: { protagonis
 export const DEMO = {
   package: {
     id: "act-one-invoices", title: "Every Fighter's Testimony", version: "0.1.0", schemaVersion: 1,
-    saga: { acts: ["I"], arcs: ["arc-parry", "arc-bento", "arc-006", "arc-033", "arc-005"] },
+    saga: {
+      acts: ["I"], arcs: ["arc-parry", "arc-bento", "arc-006", "arc-033", "arc-005"],
+      // The Night Book page that closes an act (RT-P3): Ida's entry, at most four lines, each from the act's own cases.
+      actPages: {
+        I: {
+          title: "Act I filed",
+          lines: [
+            "Entry. Four cases closed. Every invoice in them cites the same Agreement, and nobody can show it to me.",
+            "The Licensing Board will sit at the Dojo, in person. They have made me acting recording secretary.",
+            "Kept for the Minutes: a mustard receipt with a navy thread, and a pay slip that says Foldwell.",
+            "Upstairs, the sentry at the door has asked to be counted. I will start there.",
+          ],
+        },
+      },
+    },
     credits: "Cut from the Act I campaign scripts (content/story/campaigns). Events, perks and Desk Items: first drafts for the owner.",
     aliases: { PARRY: "DDB-CHR-CORE-001", GRAMMA: "DDB-CHR-CORE-014", BENTO: "DDB-CHR-CORE-023", STEVE: "DDB-CHR-CORE-033" },
     renamed: {},
