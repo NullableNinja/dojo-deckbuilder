@@ -27,6 +27,17 @@ export function handCardWidth(layout: HandLayout, width: number, count: number):
   return count >= 8 ? 112 : 124;
 }
 
+/** What each layout's fan adds below and above a card's 5:7 face (app/mat/phone-mat.css, `.pm-fan` heights). */
+const FAN_EXTRA: Record<HandLayout, number> = { spotlight: 20, wide: 44, fan: 30, rail: 38 };
+const SMALLEST_FIT = 72;
+
+/** A card no taller than the hand has room for: sideways the hand's height is fixed by the screen, not its cards (W2-01).
+ *  `room` is null when the hand grows to fit its cards, which is every upright layout. */
+export function fitCardWidth(layout: HandLayout, cardWidth: number, room: number | null): number {
+  if (room === null) return cardWidth;
+  return Math.max(SMALLEST_FIT, Math.min(cardWidth, Math.floor((room - FAN_EXTRA[layout]) / 1.4)));
+}
+
 /** The overlapping fan: more overlap as the hand grows, on a shallow arc. */
 export function fanSlots(count: number, width: number, cardWidth: number): HandSlot[] {
   const middle = (count - 1) / 2;
