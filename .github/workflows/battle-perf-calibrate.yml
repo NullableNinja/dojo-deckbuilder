@@ -1,0 +1,46 @@
+# TEMPORARY calibration for the battle-perf frame check (not part of the PR): main against itself, 10 times, and against
+# a head whose every frame busy-waits 20 ms while frames are recorded, 10 times. Each job runs the battle-perf job's steps.
+name: battle-perf frame calibration
+on:
+  push:
+    branches: [push/r1-battle-perf-calibrate-frames]
+permissions:
+  contents: read
+jobs:
+  calibrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [same, slow]
+        run: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install dependencies, the probe's Playwright and Chromium
+        run: |
+          npm ci --no-audit --no-fund
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.66.0
+          npx --no-install playwright install --with-deps chromium
+      - name: Build (base and head are the same build)
+        run: npx --no-install vite build --outDir "$RUNNER_TEMP/perf-head"
+      - name: Measure both (phone profile, same seed)
+        run: |
+          node scripts/measure/battle-perf.mjs --dist "$RUNNER_TEMP/perf-head" --profile phone --memory 0 --out "$RUNNER_TEMP/perf-base.json"
+          node scripts/measure/battle-perf.mjs --dist "$RUNNER_TEMP/perf-head" --profile phone --memory 0 --out "$RUNNER_TEMP/perf-head.json"
+      - name: Tap and frame check
+        run: node scripts/measure/battle-perf.mjs --ab "$RUNNER_TEMP/perf-head,$RUNNER_TEMP/perf-head" --profile phone --out "$RUNNER_TEMP/perf-taps.json" ${{ matrix.mode == 'slow' && '--slow-head-frame-ms 20' || '' }}
+      - name: The old checks (one run each), for comparison only
+        continue-on-error: true
+        run: node scripts/check/battle-perf-compare.mjs "$RUNNER_TEMP/perf-base.json" "$RUNNER_TEMP/perf-head.json"
+      - name: The new check
+        run: node scripts/check/battle-perf-compare.mjs "$RUNNER_TEMP/perf-base.json" "$RUNNER_TEMP/perf-head.json" --taps "$RUNNER_TEMP/perf-taps.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: calibrate-${{ matrix.mode }}-${{ matrix.run }}
+          path: ${{ runner.temp }}/perf-*.json
