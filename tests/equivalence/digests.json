@@ -1757,8 +1757,8 @@
     "save-round-trip": {
       "cases": {
         "full": {
-          "bundleHash": "2774d5bb889a35f1",
-          "landedHash": "ef52f3d58a0e8e24",
+          "bundleHash": "41d5358377ec59b9",
+          "landedHash": "8f51c2be50d62590",
           "landedKeys": [
             "paper-fu:auto-finished-v1",
             "paper-fu:auto-speed",
@@ -1798,6 +1798,7 @@
             "paper-fu:paper-fu-forge-v1",
             "paper-fu:paper-fu-forge-v3",
             "paper-fu:paper-fu-forge-workshop-v1",
+            "paper-fu:paper-fu-full-table-note-v1",
             "paper-fu:paper-fu-fundamentals-v1",
             "paper-fu:paper-fu-granted-cosmetics-v1",
             "paper-fu:paper-fu-highlight-binder-v1",
@@ -1838,12 +1839,12 @@
             "paper-fu:save-stamps",
             "paper-fu:signin-reminder-v1"
           ],
-          "records": 76,
+          "records": 77,
           "transferIsLossless": true
         },
         "light": {
-          "bundleHash": "c59b470162636033",
-          "landedHash": "651b98aecbf792aa",
+          "bundleHash": "b87d1a8f8acc40dd",
+          "landedHash": "cf30d2b30070dc1c",
           "landedKeys": [
             "paper-fu:auto-speed",
             "paper-fu:auto-style.c985fe8bbc61c3537c78a92e3be4d320",
@@ -1877,6 +1878,7 @@
             "paper-fu:paper-fu-forge-v1",
             "paper-fu:paper-fu-forge-v3",
             "paper-fu:paper-fu-forge-workshop-v1",
+            "paper-fu:paper-fu-full-table-note-v1",
             "paper-fu:paper-fu-fundamentals-v1",
             "paper-fu:paper-fu-granted-cosmetics-v1",
             "paper-fu:paper-fu-job-board-v1",
@@ -1910,7 +1912,7 @@
             "paper-fu:reminders-v1",
             "paper-fu:signin-reminder-v1"
           ],
-          "records": 64,
+          "records": 65,
           "transferIsLossless": true
         }
       },

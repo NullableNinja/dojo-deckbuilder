@@ -168,7 +168,7 @@ test("mobile audit batch 5: Duel and Replay fit a phone, a watched replay can be
   const reel = read("app/mat/bout-reel-dialog.tsx");
   assert.match(reel, /\{onDismiss && <button type="button" className="bout-reel__close" aria-label=\{dismissLabel\}/);
   assert.match(reel, /dismissLabel = "Close the replay"/);
-  assert.match(reel, /onClick=\{onDismiss \? \(event\) => \{ if \(event\.target === event\.currentTarget\) onDismiss\(\); \} : undefined\}/);
+  assert.match(reel, /onClick: onDismiss \? \(event[^)]*\) => \{ if \(event\.target === event\.currentTarget\) onDismiss\(\); \} : undefined/);
   assert.match(read("app/mat/bout-reel-dialog.css"), /\.bout-reel__close \{[^}]*width: 44px; height: 44px;/);
   assert.match(read("app/replay/replay-page.tsx"), /const closeReel = \(\) => \{ setWatchingBeat\(null\); refocusWhenLost\(watchButton\);/);
   assert.match(read("app/replay/replay-page.tsx"), /onDismiss=\{closeReel\}/);
@@ -392,8 +392,10 @@ test("UX-07: the Desk's close leaves the tab order where its head is only read; 
 
 test("UX-21: Escape leaves a watch-it-back reel, playback keys stay on the replay stage, radios take arrows", () => {
   const reel = read("app/mat/bout-reel-dialog.tsx");
-  assert.match(reel, /onCancel=\{\(event\) => \{ event\.preventDefault\(\); if \(onDismiss\) onDismiss\(\);/);
-  assert.match(reel, /className="button ghost bout-reel__skip" onClick=\{skip\}>\{[^}]*"Skip to the end"\}</);
+  assert.match(reel, /const onEscape = \(\) => \{ if \(onDismiss\) onDismiss\(\);/);
+  assert.match(reel, /onCancel: \(event[^=]*=> \{ event\.preventDefault\(\); onEscape\(\); \}/);
+  assert.match(reel, /className="button ghost bout-reel__skip" onClick=\{skip\}>\{skipLabel\}</);
+  assert.match(reel, /skipLabel=\{[^}]*"Skip to the end"\}/);
   const replay = read("app/replay/replay-page.tsx");
   assert.match(replay, /<div[^>]*className="replay-stage" tabIndex=\{0\}[^>]*onKeyDown=\{onKey\}>/);
   assert.doesNotMatch(replay, /<div className="replay-viewer" onKeyDown/, "Space and the arrows never leak from the speed radios or buttons");
