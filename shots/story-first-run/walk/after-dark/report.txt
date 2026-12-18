@@ -1,0 +1,97 @@
+#1 picker "The Casserole Dish Comes Due" next: [Open the first case] on screen
+#2 scene "The Last Clean Casserole Dish" next: [NEXT ▶] on screen
+#3 scene "The Last Clean Casserole Dish" next: [NEXT ▶] on screen
+#4 scene "AUNTIE PARRY · OFFSTAGE Forty-one. Rescue of one Steve from " next: [NEXT ▶] on screen
+#5 scene "The Last Clean Casserole Dish" next: [DONE ▶] on screen
+#6 board "The Last Clean Casserole Dish" next: [⚂ ROLL DICE] on screen
+   cut off: span.saga-loan: "STORY LOAN"
+   turned on Auto-path
+#7 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: span.saga-loan: "STORY LOAN"
+#8 dialog saga-sheet.tone-paper "The Empty Party Hall" next: (no primary)
+#9 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: span.saga-loan: "STORY LOAN"
+#10 dialog saga-sheet.tone-paper "The Tinsel Extinguisher" next: (no primary)
+#11 dialog saga-sheet.tone-paper "Which way?" next: (no primary)
+   picked the first option [Lost Property Lost Property LOST PROPERT]
+#12 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: span.saga-loan: "STORY LOAN"
+   picked the first option []
+#13 dialog saga-sheet.tone-bout "Auntie Parry vs Ronin Reroll" next: [FIGHT IT MYSELF Full Merit rate · +10 XP · +4 Rece] on screen
+   chose Watch in Ringside
+   chose Watch in Ringside
+#15 dialog bout-reel "Auntie Parry vs Ronin Reroll" next: (no primary)
+   reel: clicked [Skip to the end] (reel buttons: Step | 1× | 2× | 4× | Take over | Skip to the end | ■ STOP AUTOPILOT)
+#16 dialog bout-reel "Auntie Parry vs Ronin Reroll" next: [See the report →] on screen
+   reel: clicked [See the report →] (reel buttons: See the report → | ■ STOP AUTOPILOT)
+#17 dialog saga-sheet.tone-certify "Level 1 · pick one" next: [TAKE TRASH TALK] on screen
+#18 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: span.saga-loan: "STORY LOAN"
+#19 dialog saga-sheet.tone-paper "The Knitting Bag" next: (no primary)
+#20 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: span.saga-loan: "STORY LOAN"
+#21 scene "The Last Clean Casserole Dish" next: [NEXT ▶] on screen
+#22 scene "GRAMMA UPPERCUT Stand in the square, dear. Steve asked to le" next: [NEXT ▶] on screen
+#23 scene "The Last Clean Casserole Dish" next: [NEXT ▶] on screen
+#24 scene "AUNTIE PARRY Then we demonstrate. Agent, read each invoice b" next: [NEXT ▶] on screen
+#25 scene "Where does Parry stand while Steve tries his first fall?" next: (no primary)
+   picked the first option [At the edge of the chalk. Let him try.]
+#26 dialog saga-sheet.tone-certify "Level 2 · pick one" next: [TAKE ICE PACK] on screen
+#27 dialog saga-sheet.tone-paper "The Invoice Printer Warms Up" next: (no primary)
+#28 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: span.saga-loan: "STORY LOAN"
+   picked the first option []
+#29 dialog saga-sheet.saga-card-inspect.tone-paper "The Last Clean Casserole Dish" next: [TAKE] on screen
+   picked the first option [TAKE]
+#30 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: span.saga-loan: "STORY LOAN"
+#31 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: span.saga-loan: "STORY LOAN"
+#32 dialog saga-sheet.tone-paper "Minutes on the Missing Lid" next: (no primary)
+#33 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: span.saga-loan: "STORY LOAN"
+#34 dialog saga-sheet.tone-paper "An Invoice in the Napkins" next: (no primary)
+#35 dialog saga-sheet.tone-paper "Which way?" next: (no primary)
+   picked the first option [Lost Property Lost Property LOST PROPERT]
+#36 dialog saga-sheet.tone-paper "Lost Property" next: [TAKE] on screen
+   picked the first option []
+#37 dialog saga-sheet.saga-card-inspect.tone-paper "The Last Clean Casserole Dish" next: [TAKE] on screen
+   picked the first option [TAKE]
+#38 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: span.saga-loan: "STORY LOAN"
+#39 dialog saga-sheet.tone-paper "Training" next: (no primary)
+#40 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: span.saga-loan: "STORY LOAN"
+#41 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: span.saga-loan: "STORY LOAN"
+#43 dialog saga-sheet.tone-paper "The Organiser's Mug" next: (no primary)
+#44 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: span.saga-loan: "STORY LOAN"
+#45 dialog saga-sheet.tone-certify "Level 3 · pick one" next: [TAKE IRON LUNCHBOX] on screen
+#46 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: span.saga-loan: "STORY LOAN"
+#47 scene "TEMP AUDITOR Just reconciling! Sorry. Each catch is a lesson" next: [NEXT ▶] on screen
+#48 scene "MASTER BENTO BLITZ · OFFSTAGE Steve can have my tray. It's p" next: [NEXT ▶] on screen
+#49 scene "The Last Clean Casserole Dish" next: [NEXT ▶] on screen
+#50 scene "AUNTIE PARRY That lid was under your elbow the night you put" next: [DONE ▶] on screen
+#51 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: span.saga-loan: "STORY LOAN"
+#52 dialog saga-sheet.tone-paper "Lap bonus" next: (no primary)
+#53 scene "GRAMMA UPPERCUT One clean bout. The Agent marks where your f" next: [DONE ▶] on screen
+#54 dialog saga-sheet.tone-bout "Auntie Parry vs Gramma Uppercut" next: [FIGHT IT MYSELF Full Merit rate · wins the chapter] on screen
+   chose Watch in Ringside
+#55 dialog bout-reel "Auntie Parry vs Gramma Uppercut" next: (no primary)
+   cut off: b.: "Gramma Uppercut"
+   reel: clicked [Skip to the end] (reel buttons: Step | 1× | 2× | 4× | Take over | Skip to the end | ■ STOP AUTOPILOT)
+#56 dialog bout-reel "Auntie Parry vs Gramma Uppercut" next: [See the report →] on screen
+   reel: clicked [See the report →] (reel buttons: See the report → | ■ STOP AUTOPILOT)
+#57 scene "AUNTIE PARRY I hit the mat. The mat sent no bill. Agent, rea" next: [NEXT ▶] on screen
+#58 scene "The Last Clean Casserole Dish" next: [NEXT ▶] on screen
+#59 scene "AUNTIE PARRY The night a folding chair went through our roof" next: [NEXT ▶] on screen
+#60 scene "The Last Clean Casserole Dish" next: [NEXT ▶] on screen
+#61 scene "GRAMMA UPPERCUT It was a teaspoon, dear." next: [NEXT ▶] on screen
+#62 scene "The Last Clean Casserole Dish" next: [NEXT ▶] on screen
+#63 scene "AUNTIE PARRY Steve, that invoice goes in the bin. I'm not ca" next: [NEXT ▶] on screen
+#64 scene "The Last Clean Casserole Dish" next: [DONE ▶] on screen
+#65 receipt "The Last Clean Casserole Dish" next: [ARC COMPLETE] on screen
+reached the receipt

@@ -1,0 +1,111 @@
+#1 picker "The Casserole Dish Comes Due" next: [Open the first case] on screen
+   cut off: b.: "BUY ONE, GET YOUR SOUL BACK"
+#2 scene "The Last Clean Casserole Dish" next: [NEXT ▶] on screen
+#3 scene "The Last Clean Casserole Dish" next: [NEXT ▶] on screen
+#4 scene "AUNTIE PARRY · OFFSTAGE Forty-one. Rescue of one Steve from " next: [NEXT ▶] on screen
+#5 scene "The Last Clean Casserole Dish" next: [DONE ▶] on screen
+#6 board "The Last Clean Casserole Dish" next: [⚂ ROLL DICE] on screen
+   cut off: b.: "The Last Clean Casserole Dish"
+   turned on Auto-path
+#7 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: b.: "The Last Clean Casserole Dish"
+#8 dialog saga-sheet.tone-paper "Minutes on the Missing Lid" next: (no primary)
+#9 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: b.: "The Last Clean Casserole Dish"
+#10 dialog saga-sheet.tone-paper "Steve Trips" next: (no primary)
+#11 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: b.: "The Last Clean Casserole Dish"
+#12 dialog saga-sheet.tone-paper "The Drying Fee" next: (no primary)
+#13 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: b.: "The Last Clean Casserole Dish"
+#14 dialog saga-sheet.tone-paper "The Lid Sign-Out Sheet" next: (no primary)
+#15 dialog saga-sheet.tone-paper "Which way?" next: (no primary)
+   picked the first option [Lost Property Lost Property LOST PROPERT]
+#16 dialog saga-sheet.tone-paper "Lost Property" next: [TAKE] on screen
+   picked the first option []
+#17 dialog saga-sheet.saga-card-inspect.tone-paper "The Last Clean Casserole Dish" next: [TAKE] on screen
+   picked the first option [TAKE]
+#18 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: b.: "The Last Clean Casserole Dish"
+#19 dialog saga-sheet.tone-bout "Auntie Parry vs Ronin Reroll" next: [FIGHT IT MYSELF Full Merit rate · +10 XP · +4 Rece] on screen
+   chose Watch in Ringside
+#20 dialog saga-sheet.tone-bout "Auntie Parry vs Ronin Reroll" next: [FIGHT IT MYSELF Full Merit rate · +10 XP · +4 Rece] on screen
+   reel: clicked [Skip to the end] (reel buttons: Step | 1× | 2× | 4× | Take over | Skip to the end | ■ STOP AUTOPILOT)
+#21 dialog bout-reel "Auntie Parry vs Ronin Reroll" next: [See the report →] on screen
+   reel: clicked [See the report →] (reel buttons: See the report → | ■ STOP AUTOPILOT)
+#22 dialog saga-sheet.tone-certify "Level 1 · pick one" next: [TAKE LUCKY DRAW] on screen
+#23 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: b.: "The Last Clean Casserole Dish"
+#24 dialog saga-sheet.tone-paper "Steve Asks a Favour" next: (no primary)
+#25 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: b.: "The Last Clean Casserole Dish"
+#26 scene "The Last Clean Casserole Dish" next: [NEXT ▶] on screen
+#27 scene "GRAMMA UPPERCUT Stand in the square, dear. Steve asked to le" next: [NEXT ▶] on screen
+#28 scene "The Last Clean Casserole Dish" next: [NEXT ▶] on screen
+#29 scene "AUNTIE PARRY Then we demonstrate. Agent, read each invoice b" next: [NEXT ▶] on screen
+#30 scene "Where does Parry stand while Steve tries his first fall?" next: (no primary)
+   picked the first option [At the edge of the chalk. Let him try.]
+#31 dialog saga-sheet.tone-certify "Level 2 · pick one" next: [TAKE THICK SKIN] on screen
+#32 dialog saga-sheet.tone-paper "The Tinsel Extinguisher" next: (no primary)
+#33 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: b.: "The Last Clean Casserole Dish"
+#35 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: b.: "The Last Clean Casserole Dish"
+#37 dialog saga-sheet.tone-paper "Lap bonus" next: (no primary)
+#38 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: b.: "The Last Clean Casserole Dish"
+   picked the first option [Unplug it Opens a door +2 XP]
+#39 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: b.: "The Last Clean Casserole Dish"
+#40 dialog saga-sheet.tone-paper "Lost Property" next: [TAKE] on screen
+   picked the first option []
+#41 dialog saga-sheet.saga-card-inspect.tone-paper "The Last Clean Casserole Dish" next: [TAKE] on screen
+   picked the first option [TAKE]
+#42 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: b.: "The Last Clean Casserole Dish"
+#43 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: b.: "The Last Clean Casserole Dish"
+#44 dialog saga-sheet.tone-paper "Which way?" next: (no primary)
+   picked the first option [Lost Property Lost Property LOST PROPERT]
+#45 dialog saga-sheet.tone-paper "Lost Property" next: [TAKE] on screen
+   picked the first option []
+#46 dialog saga-sheet.saga-card-inspect.tone-paper "The Last Clean Casserole Dish" next: [TAKE] on screen
+   picked the first option [TAKE]
+#47 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: b.: "The Last Clean Casserole Dish"
+#48 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: b.: "The Last Clean Casserole Dish"
+#50 dialog saga-sheet.tone-paper "The Cheerful Auditor" next: (no primary)
+#51 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: b.: "The Last Clean Casserole Dish"
+#52 dialog saga-sheet.tone-paper "The Return Counter" next: (no primary)
+#53 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: b.: "The Last Clean Casserole Dish"
+#54 scene "TEMP AUDITOR Just reconciling! Sorry. Each catch is a lesson" next: [NEXT ▶] on screen
+#55 scene "MASTER BENTO BLITZ · OFFSTAGE Steve can have my tray. It's p" next: [NEXT ▶] on screen
+#56 scene "The Last Clean Casserole Dish" next: [NEXT ▶] on screen
+#57 scene "AUNTIE PARRY That lid was under your elbow the night you put" next: [DONE ▶] on screen
+#58 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: b.: "The Last Clean Casserole Dish"
+#59 dialog saga-sheet.tone-paper "The Jar for Rescue Invoices" next: (no primary)
+#60 board "The Last Clean Casserole Dish" next: (no primary)
+   cut off: b.: "The Last Clean Casserole Dish"
+#61 dialog saga-sheet.tone-paper "Lap bonus" next: (no primary)
+#62 scene "GRAMMA UPPERCUT One clean bout. The Agent marks where your f" next: [DONE ▶] on screen
+#63 dialog saga-sheet.tone-bout "Auntie Parry vs Gramma Uppercut" next: [FIGHT IT MYSELF Full Merit rate · wins the chapter] on screen
+   chose Watch in Ringside
+#64 dialog bout-reel "Auntie Parry vs Gramma Uppercut" next: (no primary)
+   cut off: b.: "Gramma Uppercut"
+   reel: clicked [Skip to the end] (reel buttons: Step | 1× | 2× | 4× | Take over | Skip to the end | ■ STOP AUTOPILOT)
+#65 dialog bout-reel "Auntie Parry vs Gramma Uppercut" next: [See the report →] on screen
+   reel: clicked [See the report →] (reel buttons: See the report → | ■ STOP AUTOPILOT)
+#66 scene "AUNTIE PARRY I hit the mat. The mat sent no bill. Agent, rea" next: [NEXT ▶] on screen
+#67 scene "The Last Clean Casserole Dish" next: [NEXT ▶] on screen
+#68 scene "AUNTIE PARRY The night a folding chair went through our roof" next: [NEXT ▶] on screen
+#69 scene "The Last Clean Casserole Dish" next: [NEXT ▶] on screen
+#70 scene "GRAMMA UPPERCUT It was a teaspoon, dear." next: [NEXT ▶] on screen
+#71 scene "The Last Clean Casserole Dish" next: [NEXT ▶] on screen
+#72 scene "AUNTIE PARRY Steve, that invoice goes in the bin. I'm not ca" next: [NEXT ▶] on screen
+#73 scene "The Last Clean Casserole Dish" next: [DONE ▶] on screen
+#74 receipt "The Last Clean Casserole Dish" next: [ARC COMPLETE] off screen (top 1078, fold 780)  <-- SCROLL
+reached the receipt
