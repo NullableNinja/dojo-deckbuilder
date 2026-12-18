@@ -24,7 +24,7 @@ function posesNamed() {
   for (const [pose, substitutes] of Object.entries(map.fallbacks)) [pose, ...substitutes].forEach((id) => named.add(id));
   for (const sequence of map.sequences) for (const frame of sequence.frames) [frame.pose, frame.heavy].filter((id) => id && id !== "$main").forEach((id) => named.add(id));
   const { reel } = map;
-  [...Object.values(map.moments), ...Object.values(map.idle), reel.opening, reel.evade, reel.heavyStrike, ...Object.values(reel.break), ...Object.values(reel.status)].forEach((id) => named.add(id));
+  [...Object.values(map.moments), ...Object.values(map.idle), reel.opening, reel.evade, reel.heavyStrike, reel.boost, ...Object.values(reel.break), ...Object.values(reel.status)].forEach((id) => named.add(id));
   return [...named].sort();
 }
 
@@ -67,6 +67,15 @@ test("every pose, dialogue poses included, finds a drawn stand-in on a 32-pose p
   // Steve has them drawn, so he shows his own.
   const steve = new Set([...PACK_ORDER, ...DIALOGUE_POSES]);
   for (const pose of DIALOGUE_POSES) assert.equal(standIn(pose, steve), pose);
+});
+
+test("on the mat a status that helps powers up; one that hurts afflicts", () => {
+  const gained = { hp: 0, focus: 0, equipment: 0, statuses: 1, kata: 0, items: 0 };
+  const lands = (effect, player = 1) => ({ type: "arena-effect", kind: "applied", player, effect });
+  assert.equal(poseForMoment(1, { gained, events: [lands("haste")] }), "power-up");
+  assert.equal(poseForMoment(1, { gained, events: [lands("poison")] }), "status-afflicted");
+  assert.equal(poseForMoment(1, { gained, events: [lands("barrier"), lands("burn")] }), "status-afflicted", "any harm wins");
+  assert.equal(poseForMoment(1, { gained, events: [] }), "status-afflicted", "an unknown status stays afflicted");
 });
 
 test("an unblocked strike that does no damage is a Dodge on the mat, not a flinch", () => {
@@ -116,7 +125,11 @@ test("a round break has the leader Taunt and the trailer Retreat", () => {
 
 test("status beats in the reel get their reaction", () => {
   const status = (kind, player = 1) => ({ kind: "status", round: 2, player, moment: { kind }, hp: [30, 30], at: 0 });
-  assert.deepEqual(posesFor(status("applied"), false, [30, 30], named), ["ready-stance", "status-afflicted"]);
+  const lands = (kind, effect, player = 1) => ({ ...status(kind, player), moment: { kind, effect } });
+  assert.deepEqual(posesFor(lands("applied", "burn"), false, [30, 30], named), ["ready-stance", "status-afflicted"]);
+  // A status that helps its wearer (status-effects.json "buff": Rush Order, Barrier) powers up instead of flinching.
+  assert.deepEqual(posesFor(lands("applied", "haste", 0), false, [30, 30], named), ["power-up", "ready-stance"]);
+  assert.deepEqual(posesFor(lands("stacked", "barrier"), false, [30, 30], named), ["ready-stance", "power-up"]);
   assert.deepEqual(posesFor(status("tick", 0), false, [30, 30], named), ["hit-reel", "ready-stance"]);
   assert.deepEqual(posesFor(status("reimburse"), false, [30, 30], named), ["ready-stance", "recovering"]);
   assert.deepEqual(posesFor(status("prevented"), false, [30, 30], named), ["ready-stance", "dodge"]);

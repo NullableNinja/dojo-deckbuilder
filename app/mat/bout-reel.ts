@@ -4,7 +4,7 @@
 // promotion keeps `at`, its index in the events it was built from, so callers can attach commentary to a beat.
 
 import type { PoseId } from "./pose-ids.ts";
-import { HEAVY_DAMAGE, REEL_POSES } from "./pose-map.ts";
+import { HEAVY_DAMAGE, onlyBoosts, REEL_POSES } from "./pose-map.ts";
 import { arenaMomentAt, type ArenaMoment, type ArenaSeatState } from "./arena-moment.ts";
 
 export type ReelEvent = { type: string; round?: number; attacker?: number; defender?: number; damage?: number; card?: string; defense?: string | null; zone?: string | null; reversal?: unknown; player?: number; belt?: string; kind?: string; status?: string; left?: number; amount?: number };
@@ -152,7 +152,7 @@ const winded = (hp: number, maxHp: number) => hp <= Math.max(1, Math.floor(maxHp
  * Each fighter's pose for the beat on show, before and after its impact. Which pose answers a beat is data
  * (content/fighter-poses/acting.json, "reel"): the opening face-off is an Entrance, an unblocked strike that does no damage is
  * a Dodge, a 7+ strike is a Critical Strike, a round break has the leader Taunt and the trailer Retreat, and a status
- * beat gets its reaction. A fighter without a pose falls back as app/mat/fighter-sprites.ts describes.
+ * beat gets its reaction (a status that helps its wearer is a Power-Up). A fighter without a pose falls back as app/mat/fighter-sprites.ts describes.
  */
 export function posesFor(beat: ReelBeat | null, impact: boolean, hp: [number, number], fighters: readonly [ReelNamed, ReelNamed]): [PoseId, PoseId] {
   const resting = (side: ReelSideIndex): PoseId => winded(hp[side], fighters[side].maxHp) ? "winded" : "ready-stance";
@@ -166,7 +166,9 @@ export function posesFor(beat: ReelBeat | null, impact: boolean, hp: [number, nu
   } else if (beat.kind === "promotion") {
     poses[beat.player] = "belt-up-bow";
   } else if (beat.kind === "status") {
-    poses[beat.player] = REEL_POSES.status[beat.moment.kind] ?? poses[beat.player];
+    const { kind } = beat.moment;
+    const boost = (kind === "applied" || kind === "stacked") && onlyBoosts([beat.moment]);
+    poses[beat.player] = boost ? REEL_POSES.boost : REEL_POSES.status[kind] ?? poses[beat.player];
   } else if (beat.kind === "break") {
     const [left, right] = beat.hp;
     if (left !== right) {

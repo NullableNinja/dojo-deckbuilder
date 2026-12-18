@@ -10,7 +10,8 @@
     { "main": "combo-flourish", "frames": [{ "pose": "advance-lunge", "ms": 300, "optional": true }, { "pose": "combo-flourish", "ms": 1200 }] }
   ],
   "moments": {
-    "evade": "dodge"
+    "evade": "dodge",
+    "boost": "power-up"
   },
   "idle": {
     "choosing": "thinking",
@@ -20,6 +21,7 @@
     "opening": "entrance",
     "evade": "dodge",
     "heavyStrike": "critical-strike",
+    "boost": "power-up",
     "break": { "ahead": "taunt", "behind": "retreat", "level": "ready-stance" },
     "status": {
       "applied": "status-afflicted",

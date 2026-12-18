@@ -2,11 +2,13 @@
 // with data, never with a branch on a fighter. Pure (no images, no DOM), so it is tested in Node. Presentation only.
 // The JSON: sequences turn a mat moment into frames ($main is the
 // moment's own pose, optional frames play only when drawn, heavy replaces a frame on a 7+ moment when drawn, $hold is
-// the caller's hold); moments are mat reactions the engine has no pose for; idle poses show only when drawn; reel is the
+// the caller's hold); moments are mat reactions the engine has no pose for (boost: a status that helps, by the status
+// data's "buff", never by name); idle poses show only when drawn; reel is the
 // bout reel's opening, round breaks, heavy strikes, evasions and status beats. Never key anything by fighter.
 // Audit and the art behind it: docs/art/sprite-audit-2026-12.md.
 import map from "../../content/fighter-poses/acting.json" with { type: "json" };
 import type { PoseId } from "./pose-ids.ts";
+import { statusPolarity } from "./status-cues.ts";
 
 type FrameSpec = { pose: string; ms: number | "$hold"; optional?: boolean; heavy?: string };
 type SequenceSpec = { main: string; frames: FrameSpec[] };
@@ -15,17 +17,22 @@ export type PoseFrame = { pose: PoseId; ms: number };
 /** A hit of this much damage or more is a heavy one (Heavy Hit, the Critical Strike frame). */
 export const HEAVY_DAMAGE = 7;
 
-/** Mat reactions the engine has no pose for: an unblocked strike that does no damage is evaded. */
-export const MOMENT_POSES = map.moments as { evade: PoseId };
+/** Mat reactions the engine has no pose for: an unblocked strike that does no damage is evaded; a status that helps boosts. */
+export const MOMENT_POSES = map.moments as { evade: PoseId; boost: PoseId };
 
 /** Resting poses shown only when drawn: your own Market phase, and waiting while the other fighter shops. */
 export const IDLE_POSES = map.idle as { choosing: PoseId; waiting: PoseId };
 
-type ReelMap = { opening: PoseId; evade: PoseId; heavyStrike: PoseId; break: { ahead: PoseId; behind: PoseId; level: PoseId }; status: Record<string, PoseId> };
+type ReelMap = { opening: PoseId; evade: PoseId; heavyStrike: PoseId; boost: PoseId; break: { ahead: PoseId; behind: PoseId; level: PoseId }; status: Record<string, PoseId> };
 /** The bout reel's poses for its opening, its round breaks, heavy strikes, evasions and status beats. */
 export const REEL_POSES = map.reel as ReelMap;
 
 const SEQUENCES = map.sequences as SequenceSpec[];
+
+/** Whether every status landing among `events` helps its wearer (content/experimental/status-effects.json "buff"). */
+export function onlyBoosts(landings: readonly { [key: string]: unknown }[]): boolean {
+  return landings.length > 0 && landings.every((landing) => statusPolarity(String(landing.effect ?? "")) === "positive");
+}
 const matches = (pattern: string, pose: string) => pattern.endsWith("*") ? pose.startsWith(pattern.slice(0, -1)) : pattern === pose;
 
 /**
@@ -70,7 +77,10 @@ export function poseForMoment(seatId: number, moment: PoseMoment): PoseId | null
   if (mine.some((event) => event.type === "tag")) return "tag-swap";
   const gained = moment.gained;
   if (gained && gained.hp > 0) return "recovering";
-  if (gained && gained.statuses > 0) return "status-afflicted";
+  if (gained && gained.statuses > 0) {
+    const landings = mine.filter((event) => event.type === "arena-effect" && (event.kind === "applied" || event.kind === "stacked"));
+    return onlyBoosts(landings) ? MOMENT_POSES.boost : "status-afflicted";
+  }
   if (gained && gained.equipment > 0) return "gearing-up";
   if (gained && (gained.items ?? 0) > 0) return "use-item";
   if (mine.some((event) => event.type === "purchase")) return "shopping";
