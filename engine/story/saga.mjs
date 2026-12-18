@@ -346,11 +346,6 @@ export function sagaSpine(pkg, saga) {
 }
 
 /**
- * Where a complete arc hands the player next: the first `next` entry whose `when` holds and whose arc is open, with the
- * chapter it starts on (the entry's `chapterId`, or the arc's first playable chapter), the tease, and the perspective
- * switch (`scene`, played before that chapter's first roll, and the `stamp` it is filed under). Null when none is open.
- */
-/**
  * The acts a Saga change opened: an act with no open arc before and some after, with how many of its arcs are open now
  * (the arc complete screen's "Act II is open"). Read from the spine, so the act gates stay the data's.
  */
@@ -362,6 +357,11 @@ export function actsOpened(pkg, before, after) {
   return [...opened].map(([act, arcs]) => ({ act, arcs }));
 }
 
+/**
+ * Where a complete arc hands the player next: the first `next` entry whose `when` holds and whose arc is open, with the
+ * chapter it starts on (the entry's `chapterId`, or the arc's first playable chapter), the tease, and the perspective
+ * switch (`scene`, played before that chapter's first roll, and the `stamp` it is filed under). Null when none is open.
+ */
 export function arcHandoff(pkg, saga, arcId) {
   const facts = sagaFacts(saga);
   for (const next of pkg.arcs.get(arcId)?.next ?? []) {
