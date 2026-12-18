@@ -7,9 +7,10 @@ import test from "node:test";
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
 test("the mat works out the worn title only when the career or the outfit changes", () => {
-  const table = read("app/mat/match-table.tsx");
-  assert.match(table, /useMemo\(\(\) => titleName\([^)]*\)[^\n]*\[cosmetics, careerState\]\)/);
-  assert.doesNotMatch(table.replace(/useMemo\(\(\) => titleName/g, ""), /titleName\(/, "no titleName call outside the memo");
+  const hook = read("app/mat/worn-title.ts");
+  assert.match(hook, /useMemo\(\(\) => titleName\([^)]*\)[^\n]*\[cosmetics, careerState\]\)/);
+  assert.equal(hook.match(/titleName\(/g)?.length, 1, "titleName is called once, inside the memo");
+  assert.doesNotMatch(read("app/mat/match-table.tsx"), /titleName\(/, "the mat reads the title through useWornTitle");
 });
 
 test("a fighter's rank walks the paid upgrades only when the workshop, the career or the fighter changes", () => {
