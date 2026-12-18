@@ -144,3 +144,39 @@ test("Chief Inspector Buffer's Buffing Cycle starts at half HP even with the sig
   assert.equal(game.v3.parts[0].broken, false);
   assert.equal(game.v3Phase().id, "buffing-cycle");
 });
+
+test("weeks 1-5 of the Regional Manager's agenda play end to end through all five items, in the agenda's order", () => {
+  for (const week of [1, 2, 3, 4, 5]) {
+    // A test-local HP, so the run reaches every item whatever the tuned 250 HP allows (the order and turns are the week's).
+    const agenda = { ...agendaEncounter(week), hp: 80 };
+    const result = fight([agenda], week).run({ policy: baselinePolicy, maxSteps: 100000 });
+    const phases = result.events.filter((event) => event.type === "boss-phase").map((event) => event.phase);
+    assert.deepEqual(phases, agenda.phases.map((phase) => phase.id), `week ${week}`);
+    assert.notEqual(result.winner, null, `week ${week} finishes`);
+    assert.deepEqual(result.invariantFailures ?? [], [], `week ${week}`);
+  }
+});
+
+test("every agenda item plays, and the Regional Manager strikes with each of its three signature cards", () => {
+  const played = new Set();
+  for (const item of V3_AGENDA.pool) for (const seed of [1, 2]) {
+    const encounter = { ...agendaEncounter(1), id: `agenda-${item.id}`, hp: 60, phases: [structuredClone(V3_AGENDA.opener), { ...structuredClone(item), trigger: { round: 2 } }] };
+    const result = fight([encounter], seed).run({ policy: baselinePolicy, maxSteps: 100000 });
+    assert.ok(result.events.some((event) => event.type === "boss-phase" && event.phase === item.id), `${item.id} seed ${seed} starts`);
+    for (const event of result.events) if (event.type === "boss-step" && event.card) played.add(event.card);
+  }
+  for (const id of V3_AGENDA.arsenal.filter((entry) => entry.includes("-BBZ-"))) assert.ok(played.has(id), `${id} is played`);
+});
+
+test("each Case plays end to end: its Bosses in ladder order, a clean finish, and a replay that matches", () => {
+  for (const entry of V3_CASES) {
+    const encounters = caseEncountersV3(entry.id);
+    const result = fight(encounters, 11).run({ policy: baselinePolicy, maxSteps: 150000 });
+    const met = result.events.filter((event) => event.type === "boss-stage").map((event) => event.profile);
+    assert.ok(met.length >= 1, `${entry.id} seats its Rival`);
+    assert.deepEqual(met, encounters.slice(0, met.length).map((encounter) => encounter.profile), `${entry.id} in ladder order`);
+    assert.notEqual(result.winner, null, `${entry.id} finishes`);
+    assert.deepEqual(result.invariantFailures ?? [], [], entry.id);
+    assert.ok(replayMatches(result, replayGame(data, result)), `${entry.id} replays`);
+  }
+});
