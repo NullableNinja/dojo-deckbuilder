@@ -55,6 +55,7 @@ const PROFILES = {
 };
 const BOUT_TIMEOUT_MS = 6 * 60_000;
 const QUIET_MS = 1000;
+const TAP_ROUNDS = 3;
 const RESULT_TEXT = /Incident Report|K\.O\. Poster/;
 
 // ---------- Serving ----------
@@ -187,8 +188,9 @@ async function measureInput(page) {
   const cards = page.locator(".pm-card:not(.pm-card--starter), .qd-hand-card-face");
   const count = Math.min(5, await cards.count());
   // A tap selects a card (or opens its choice); Escape puts it back, so the hand is as it was for the next tap and the bout.
-  for (let index = 0; index < count; index += 1) {
-    await cards.nth(index).click({ force: true });
+  // Three rounds over the hand: Event Timing rounds to 8 ms, so a median of five taps cannot see a change under ~10%.
+  for (let index = 0; index < count * TAP_ROUNDS; index += 1) {
+    await cards.nth(index % count).click({ force: true });
     await page.waitForTimeout(400);
     await page.keyboard.press("Escape");
     await page.waitForTimeout(300);
