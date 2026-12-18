@@ -13,7 +13,7 @@ import { designRulesHash } from "./forge-ledger";
 
 export const FIGHTERS = (cardsJson as unknown as { cards: { catalogId: string; name: string; cardType: string }[] }).cards.filter((card) => card.cardType === "Character");
 
-const practiceOpponent = defineRecord<string>({
+const practiceOpponent = defineRecord<string>({ label: "Forge practice setting",
   key: saveKey("paper-fu-forge-practice-opponent"), version: 1, empty: () => "",
   parse: (value) => typeof value === "string" ? value : null,
 });

@@ -13,6 +13,7 @@ export type AccentKey = "ember" | "crimson" | "hot-pink" | "cobalt" | "brass" | 
 import type { Theme } from "./theme-choice.ts";
 import { HAND_LAYOUTS, type HandLayout } from "../mat/hand-layouts.ts";
 import { saveKey } from "./save-manifest.ts";
+import { guardUnreadable, isJsonObject } from "./unreadable-saves.ts";
 export type { Theme } from "./theme-choice.ts";
 export type PreferenceDensity = "roomy" | "tight";
 export type ToastDuration = "1800" | "4200" | "9000";
@@ -152,7 +153,9 @@ export const watchUserProfile = (listener: () => void) => watchRecord(USER_PREFE
 export const writeUserPreferences = (preferences: UserPreferences) => {
   if (typeof window === "undefined") return;
   const text = JSON.stringify(preferences);
-  if (readWatched(USER_PREFERENCES_STORAGE_KEY) !== text) writeWatched(USER_PREFERENCES_STORAGE_KEY, text);
+  if (readWatched(USER_PREFERENCES_STORAGE_KEY) === text) return;
+  guardUnreadable(saveStorage, USER_PREFERENCES_STORAGE_KEY, "preferences", isJsonObject); // a setting: kept quietly, not announced
+  writeWatched(USER_PREFERENCES_STORAGE_KEY, text);
 };
 
 /**

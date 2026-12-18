@@ -147,3 +147,48 @@ Never mints; it loses an upgrade. A likely fix is a union merge of the record's 
 target and option), like the #166 `merge: "union"` record; that is outside the career ledger design.
 
 SP-1, SP-2 and SP-3 run as `todo` with their ids until fixed.
+
+## Silent unreadable saves: a save, code or launch this build can't read is never dropped without a word
+
+The lead's sweep after #296. An agent listed every place where an unreadable record failed silently, and I checked
+each one. H means the save was deleted or overwritten silently, M a blank screen or silent bounce, L minor. Part a+b
+(the shared keep-aside and the mat) is `fix/silent-unreadable-saves`; part c (Story, Kata, save files) follows in its
+own PR.
+
+| # | Where | Was | Now |
+|---|---|---|---|
+| 1 H | The mat's own slot, a save from other rules | Deleted, bounced to setup | "This match can't be read" with Back and Remove; the save is kept |
+| 2 H | The mat's own slot, text that isn't JSON | Deleted, bounced | Same notice, kept |
+| 3 H | The mat's slot, a record that isn't a mat save | The next bout overwrote it with no confirm | The slot counts as occupied, so a new match asks first; if replaced, it is kept aside |
+| 4 H | The Story Saga, unreadable or another version | The next commit overwrote arcs, stars and run | Kept aside before the write, and the player told |
+| 5 H | A Story run or parked run that doesn't read | Dropped for good | The same keep-aside (the whole Saga) |
+| 6 H | The Ladder record, not JSON | The next write wiped bests and the career record | Kept aside before the write, and the player told |
+| 7 | An in-progress Ladder run on an old floor plan | Retired, bests kept | Unchanged: retired by design (`readSavedRecord`), not unreadable |
+| 8 H | The Pass-and-Play friendly, rejected by its parser | Overwritten by the next friendly | Kept aside (`defineRecord` guard) |
+| 9 M | A queued launch that fails `isLaunchRequest` | Play's setup, no word | The can't-be-read notice with Back |
+| 10 M | A result-only launch that can't be shown | Silent bounce | The can't-be-read notice with Back |
+| 11 M | A Forge tryout with no session | Bounce to the Forge | Unchanged: not reachable from a save since #296 |
+| 12 M | Story "Hand back" with a mat save that won't replay | Rewatched from the start, then deleted the mat save | Part c |
+| 13 M | Story Fight or Take over with no run state | Did nothing | Part c |
+| 14 M | A Story chapter log that throws on replay | Restarted at move 0 silently | Part c |
+| 15 L | A Kata link to an unknown problem | The first problem opened | Part c |
+| 16 L | Postcard duels, Incident Archive, redos, finished bouts, Kata progress, Case Files, the Workshop, saved teams, banter memory, Lost & Found and the filed-matches ledger, unreadable or from a newer build | Emptied and overwritten | Kept aside before the write (`writeGuarded`) |
+| 17 L | A save file whose career can't be read | Career skipped, the rest loaded as a success | Part c |
+| 18 L | The Incident Report section for a save that won't replay | Missing | Unchanged: the replay view already says it can't be played back |
+
+**How:**
+- `app/platform/unreadable-saves.ts` keeps a stored text this build can't read in that record's own stash before any
+  write replaces it.
+  - The stash is `paper-fu-unreadable-v1.<record>`, holding the latest text only.
+  - It stays on this device only: never synced, merged, exported, coded or moved with an account slot.
+  - It is capped per record (`app/platform/record-limits.ts`) and for every stash together (1,000,000 characters).
+  - A stash that would stop the real write is undone.
+- One guarded write, `writeGuarded`, used by `defineRecord` and every store with its own writer. Cloud merges and loaded
+  save files go through the same check.
+- A parser that reads an unknown or newer version as empty no longer hides it: a higher `version` counts as unreadable.
+- **The career:** it was **not** already safe. A stored career that couldn't be read, with no readable backup, was
+  replaced by a new career unseen. Its write now keeps it aside too, and the note says whether the last good copy was
+  restored.
+- One note per record tells the player, again only when the result or the text changes. It waits out a live match and
+  an overlay. Its words live in that one module.
+- A save from other rules, which used to be deleted silently, now shows the mat's can't-be-read notice.

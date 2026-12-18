@@ -4,7 +4,7 @@
 // fighters' campaigns is complete and the full report once all are. These gates are progression, not security.
 // The reducer is pure; the store is localStorage. No cloud, no other players' progress.
 import { useSyncExternalStore } from "react";
-import { defineRecord } from "../platform/save-record.ts";
+import { asObject, defineRecord } from "../platform/save-record.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
 // ---------- Content shapes (scripts/probes/project-living-dojo.mjs writes them from roster.json) ----------
@@ -120,7 +120,7 @@ function asLivingSave(value: unknown): LivingSave {
   return { version: 1, campaigns, seenPostCredits: Array.isArray(parsed.seenPostCredits) ? parsed.seenPostCredits.filter((id: unknown) => typeof id === "string") : [] };
 }
 
-const livingRecord = defineRecord<LivingSave>({ key: KEY, version: 1, parse: asLivingSave, empty: emptyLivingSave });
+const livingRecord = defineRecord<LivingSave>({ label: "Living Dojo record", key: KEY, version: 1, parse: asLivingSave, empty: emptyLivingSave, readable: (text) => asObject(JSON.parse(text))?.version === 1 });
 
 /** Reads the save, tolerating old, partial or corrupted data (it falls back field by field). */
 export function parseLivingSave(raw: string | null): LivingSave {
