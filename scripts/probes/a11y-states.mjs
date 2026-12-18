@@ -16,8 +16,6 @@ import { handToAuto, skipToResult } from "../../app/mat/auto-battle-controls.ts"
 import { challengeStart, challengeTable, dailyChallenge } from "../../app/today/daily-challenge.ts";
 import { DAILY_DIFFICULTY } from "../../app/today/daily-bout.ts";
 import { localDayNumber } from "../../app/today/local-day.ts";
-import { resetSaveBackends, setSaveBackend } from "../../app/platform/save-store.ts";
-import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 import gameDefinition from "../../app/data/game-definition.json" with { type: "json" };
 
 /** Where #play takes a queued launch from (app/play/launch-queue.ts). */
@@ -63,19 +61,11 @@ function finishedMatchLaunch() {
   throw new Error(`no seed under ${MAX_SEED} wins the probe's Quick Duel`);
 }
 
-/** Runs `build` with the app's device storage holding the veteran save the probe audits with, so the launch guard
- *  (app/play/launch-guard.ts) reads that career: with no career every paying mode is sealed and its event is dropped. */
-function asVeteran(build) {
-  const records = new Map(saveEntries(veteranSave()).map(({ key, value }) => [key, value]));
-  setSaveBackend("local", () => ({ get length() { return records.size; }, key: (index) => [...records.keys()][index] ?? null, getItem: (key) => records.get(key) ?? null, setItem: (key, value) => { records.set(key, String(value)); }, removeItem: (key) => { records.delete(key); } }));
-  try { return build(); } finally { resetSaveBackends(); }
-}
-
 /** Today's Daily Bout (app/today/daily-launch.ts), played to its end by the engine's bot, queued to open on its result.
  *  The day is the probe's own, so the page reads it as today's official bout. */
 function finishedDailyLaunch() {
   const bout = dailyChallenge(localDayNumber());
-  const launch = asVeteran(() => finishedLaunch({ mode: "quick-duel", fighterId: bout.fighterId, opponentId: bout.opponentId, seed: bout.seed, table: challengeTable(bout), position: challengeStart(bout), difficulty: DAILY_DIFFICULTY, event: { kind: "daily", day: bout.day, from: "#today/daily" } }, { wonOnly: false }));
+  const launch = finishedLaunch({ mode: "quick-duel", fighterId: bout.fighterId, opponentId: bout.opponentId, seed: bout.seed, table: challengeTable(bout), position: challengeStart(bout), difficulty: DAILY_DIFFICULTY, event: { kind: "daily", day: bout.day, from: "#today/daily" } }, { wonOnly: false });
   if (!launch) throw new Error(`the probe's Daily Bout for day ${bout.day} did not finish`);
   return launch;
 }
