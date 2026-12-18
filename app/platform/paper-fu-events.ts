@@ -1,3 +1,4 @@
+// The app-wide toast event: its name and the detail a page sends to show a paper toast.
 export const PAPER_FU_TOAST_EVENT = "paper-fu-toast";
 
 export type PaperFuToastDetail = {

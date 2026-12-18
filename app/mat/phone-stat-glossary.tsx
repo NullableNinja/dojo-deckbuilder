@@ -1,3 +1,4 @@
+// The phone mat's stat sheet: each fighter stat with the cards and effects that add up to it (the Loadout ledger).
 import { useId, useRef } from "react";
 import { useModalDialog } from "../ui/modal-dialog";
 import type { EngineGame, EngineSeat } from "./engine-session";

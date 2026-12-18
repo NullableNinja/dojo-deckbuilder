@@ -1,3 +1,5 @@
+// #learn, "Learn the mat": the next lesson (resume a saved Orientation or exam, or the first exam not yet passed) and
+// the training path of Orientation Day, the Fundamentals exams and the optional Kata problems.
 import { useEffect, useRef, useState } from "react";
 import { storedDuelToResume } from "../mat/saved-match";
 import { CollectionMode } from "../play/collection-mode";

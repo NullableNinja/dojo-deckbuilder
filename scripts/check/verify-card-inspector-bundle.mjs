@@ -1,3 +1,5 @@
+// A build check: Play setup's lazy import of the Card Inspector must resolve to a chunk that really exports
+// CardInspector; a mismatch after a bundler change would crash Quick Duel the moment a card is opened.
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

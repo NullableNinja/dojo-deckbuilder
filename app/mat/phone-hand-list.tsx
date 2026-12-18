@@ -1,3 +1,5 @@
+// The phone mat's hand as a plain list sheet: every card, whether it can be played now (with a preview of what it
+// would do) or why not, for players who would rather read than fan the cards.
 import { useId, useRef } from "react";
 import { useModalDialog } from "../ui/modal-dialog";
 import { hpText } from "./mat-parts";

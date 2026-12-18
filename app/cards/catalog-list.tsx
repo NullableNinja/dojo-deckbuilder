@@ -1,3 +1,5 @@
+// The Card Library's List layout: the List / Cards choice (remembered on this device; phones start on List) and the
+// compact row that stands for one card in it.
 import { useState } from "react";
 import { defineRecord } from "../platform/save-record";
 import { saveKey } from "../platform/save-manifest";
