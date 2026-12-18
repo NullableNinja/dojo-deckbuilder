@@ -456,6 +456,13 @@
                 "interrupt": 6,
                 "power": 2
               }
+            ],
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-009",
+                "power": 2
+              }
             ]
           ]
         }
@@ -531,6 +538,13 @@
                 "card": "DDB-BAT-BBZ-012",
                 "notice": 2,
                 "interrupt": 6,
+                "power": 3
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-011",
                 "power": 3
               }
             ]
@@ -752,6 +766,17 @@
                 "interrupt": 7,
                 "power": 2
               }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "card": "DDB-BDF-CORE-003"
+              },
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-016",
+                "power": 2
+              }
             ]
           ]
         },
@@ -903,6 +928,13 @@
                 "card": "DDB-BAT-BBZ-021",
                 "notice": 2,
                 "interrupt": 8,
+                "power": 2
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "card": "DDB-BAT-BBZ-019",
                 "power": 2
               }
             ]

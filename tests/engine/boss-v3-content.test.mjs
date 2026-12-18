@@ -8,7 +8,7 @@ import { createSecondPrintingModeGame } from "../../engine/game-factory.mjs";
 import { Rng } from "../../engine/rng.mjs";
 import { agendaEncounter, caseEncountersV3, drawLadderV3, LADDER_STAGES, rosterSummaryV3, V3_AGENDA, V3_CASES, V3_ENCOUNTERS, V3_ROSTER, v3ContentProblems } from "../../engine/bosses/v3/content.mjs";
 import { arsenalErrors, encounterAtTier, validateEncounterV3 } from "../../engine/bosses/v3/encounter.mjs";
-import { fairnessProblemsV3, fairnessTable } from "../../engine/bosses/v3/fairness.mjs";
+import { encounterWorstCasesV3, fairnessProblemsV3, fairnessTable, strikeRiders } from "../../engine/bosses/v3/fairness.mjs";
 import { replayGame, replayMatches } from "../../engine/replay.mjs";
 import { baselinePolicy } from "../../engine/bots/policies.mjs";
 
@@ -19,7 +19,7 @@ const statusRules = fight([V3_ENCOUNTERS[0]]).statusRules;
 const WEEKS = Array.from({ length: 52 }, (_, at) => at + 1);
 
 test("the V3 content holds together: every encounter and 52 weeks of agenda validate, deal their Arsenal and are fair", () => {
-  assert.deepEqual(v3ContentProblems(), []);
+  assert.deepEqual(v3ContentProblems(data), []);
   const table = fairnessTable(data);
   for (const encounter of [...V3_ENCOUNTERS, ...WEEKS.map(agendaEncounter)]) {
     assert.deepEqual(validateEncounterV3(encounter, { statusRules }), [], encounter.id);
@@ -186,4 +186,62 @@ test("each Case plays end to end: its Bosses in ladder order, a clean finish, an
     assert.deepEqual(result.invariantFailures ?? [], [], entry.id);
     assert.ok(replayMatches(result, replayGame(data, result)), `${entry.id} replays`);
   }
+});
+
+// ---------- Stack review P5: wind-up turns, riders, what the Arsenal can reserve ----------
+const turnsOf = (encounter, turns) => ({ ...structuredClone(encounter), phases: [{ ...structuredClone(encounter.phases[0]), trigger: undefined, start: [], turns }] });
+const strike = (card, extra = {}) => ({ verb: "strike", card, power: 0, ...extra });
+
+test("P5: the turn after a wind-up posts at most one strike, and never with the card the wind-up holds", () => {
+  const archive = V3_ENCOUNTERS.find((encounter) => encounter.id === "archive-final-boss");
+  const windup = strike("DDB-BAT-BBZ-021", { notice: 2, interrupt: 8 });
+  const crowded = turnsOf(archive, [[strike("DDB-BAT-BBZ-019"), strike("DDB-BAT-BBZ-020")], [windup]]);
+  assert.ok(validateEncounterV3(crowded, { statusRules }).some((error) => /after a wind-up/.test(error)), "the wind-up would land beside two strikes");
+  const held = turnsOf(archive, [[windup], [strike("DDB-BAT-BBZ-021")]]);
+  assert.ok(validateEncounterV3(held, { statusRules }).some((error) => /wind-up holds/.test(error)), "a step naming the held card is silently dropped at runtime");
+  assert.deepEqual(validateEncounterV3(turnsOf(archive, [[strike("DDB-BAT-BBZ-019"), strike("DDB-BAT-BBZ-020")], [windup], [strike("DDB-BAT-BBZ-019")]]), { statusRules }), []);
+});
+
+test("P5: fairness reads each strike's riders from its program and counts only the strikes the Arsenal can reserve", () => {
+  const table = fairnessTable(data);
+  assert.deepEqual(strikeRiders(table, "DDB-BAT-BBZ-002"), { power: 1, crumpled: 0, wetFloor: false }, "+1 when no Defense is played");
+  assert.deepEqual(strikeRiders(table, "DDB-BAT-BBZ-013"), { power: 1, crumpled: 0, wetFloor: false }, "Piercing 1");
+  assert.deepEqual(strikeRiders(table, "DDB-BAT-BBZ-004"), { power: 0, crumpled: 1, wetFloor: false });
+  assert.deepEqual(strikeRiders(table, "DDB-BAT-BBZ-011"), { power: 0, crumpled: 0, wetFloor: true });
+  const cone = V3_ENCOUNTERS.find((encounter) => encounter.id === "cone-rival");
+  const worst = (turns, arsenal) => encounterWorstCasesV3(table, { ...turnsOf(cone, turns), arsenal })[0].damage;
+  const solo = worst([[strike("DDB-BAT-BBZ-004")]], ["DDB-BAT-BBZ-004"]);
+  assert.equal(worst([[strike("DDB-BAT-BBZ-004"), strike("DDB-BAT-BBZ-004")]], ["DDB-BAT-BBZ-004"]), solo, "one card in the Arsenal: the second strike cannot be reserved");
+  const other = worst([[strike("DDB-BAT-BBZ-003")]], ["DDB-BAT-BBZ-003"]);
+  assert.equal(worst([[strike("DDB-BAT-BBZ-004"), strike("DDB-BAT-BBZ-003")]], ["DDB-BAT-BBZ-004", "DDB-BAT-BBZ-003"]), solo + other + 1, "the first strike's Crumpled adds 1 to the second");
+});
+
+// ---------- Stack review P7: what the player reads matches what the encounter deals ----------
+test("P7: every roster summary states its encounter's numbers: Composure, part HP, deadline Power and delay, wind-up names, two strikes", () => {
+  for (const entry of V3_ROSTER) {
+    const encounter = V3_ENCOUNTERS.find((candidate) => candidate.id === entry.encounter);
+    const said = entry.summary;
+    const standing = encounter.phases.flatMap((phase) => phase.start ?? []);
+    const steps = encounter.phases.flatMap((phase) => phase.turns.flat());
+    assert.match(said, new RegExp(`^Composure ${encounter.composure}\\.`), `${entry.encounter}: Composure ${encounter.composure}`);
+    for (const part of standing.filter((step) => step.verb === "armorPart")) assert.ok(said.includes(`(${part.hp} HP)`), `${entry.encounter}: ${part.id} has ${part.hp} HP`);
+    for (const clock of standing.filter((step) => step.verb === "deadline")) {
+      assert.ok(said.includes(`+${clock.due.nextStrikePower} Power`), `${entry.encounter}: ${clock.id} adds +${clock.due.nextStrikePower}`);
+      assert.ok(said.includes(`${clock.postpone.damage} damage delays it`), `${entry.encounter}: ${clock.id} is delayed by ${clock.postpone.damage}`);
+    }
+    for (const windup of steps.filter((step) => step.verb === "strike" && step.notice)) assert.ok(said.includes(data.byId.get(windup.card).name), `${entry.encounter}: names its wind-up ${data.byId.get(windup.card).name}`);
+    const twoStrikes = encounter.phases.some((phase) => phase.turns.some((turn) => turn.filter((step) => step.verb === "strike").length === 2));
+    if (twoStrikes) assert.match(said, /[Tt]wo strikes/, `${entry.encounter}: posts two strikes a turn`);
+    assert.doesNotMatch(said, /one strike a turn|strikes twice/, `${entry.encounter}: stale strike count`);
+  }
+});
+
+test("P5/P7: a status step's Crumpled counts toward the turn's worst case, and Mandatory Fun plays differently from Restructuring", () => {
+  const table = fairnessTable(data);
+  const cone = V3_ENCOUNTERS.find((encounter) => encounter.id === "cone-rival");
+  const worst = (turns) => encounterWorstCasesV3(table, { ...turnsOf(cone, turns), arsenal: ["DDB-BAT-BBZ-003"] })[0].damage;
+  const plain = worst([[strike("DDB-BAT-BBZ-003")]]);
+  assert.equal(worst([[{ verb: "status", status: "Crumpled", stacks: 1, target: "player" }, strike("DDB-BAT-BBZ-003")]]), plain + 1);
+  const verbs = (id) => V3_AGENDA.pool.find((item) => item.id === id).turns.flat().map((step) => step.verb).sort().join(",");
+  assert.notEqual(verbs("mandatory-fun"), verbs("restructuring"));
 });

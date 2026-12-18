@@ -84,8 +84,27 @@ function phaseErrors(phase, index, encounter, named, context) {
   for (const step of phase?.start ?? []) (step.verb === "armorPart" ? named.parts : named.deadlines).add(step.id);
   if (!Array.isArray(phase?.turns) || !phase.turns.length) return [...errors, `${label}: at least one turn is required`];
   phase.turns.forEach((turn, at) => errors.push(...turnErrors(turn, `${label}.turns[${at}]`, context)));
+  errors.push(...windupTurnErrors(phase, label));
   if (!answerable(phase)) errors.push(`${label}: needs at least one answerable step`);
   return errors;
+}
+
+/**
+ * A wind-up lands at the start of the next Boss Turn, beside that turn's own strikes, and holds its card until then.
+ * So the turn after it may post at most one strike (two strikes in all, as every turn), and none naming the held card:
+ * the runtime could not reserve it and would quietly drop the step (stack review P5).
+ */
+function windupTurnErrors(phase, label) {
+  return phase.turns.flatMap((turn, at) => {
+    const windup = Array.isArray(turn) ? turn.find((step) => step?.verb === "strike" && step.notice) : null;
+    if (!windup) return [];
+    const nextAt = (at + 1) % phase.turns.length;
+    const strikes = (phase.turns[nextAt] ?? []).filter((step) => step?.verb === "strike");
+    const errors = [];
+    if (strikes.length > 1) errors.push(`${label}.turns[${nextAt}]: the turn after a wind-up posts at most one strike (it posts ${strikes.length})`);
+    if (windup.card && strikes.some((step) => step.card === windup.card)) errors.push(`${label}.turns[${nextAt}]: names ${windup.card}, the card the wind-up holds`);
+    return errors;
+  });
 }
 
 /** Every reason a V3 encounter cannot run (empty when it can). `context`: { statusRules } for the status verb. */

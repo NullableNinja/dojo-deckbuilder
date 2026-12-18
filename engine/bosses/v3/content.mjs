@@ -8,7 +8,8 @@ import rosterFile from "../../../content/bosses/v3/roster.json" with { type: "js
 import encounterFile from "../../../content/bosses/v3/encounters.json" with { type: "json" };
 import agendaFile from "../../../content/bosses/v3/agenda.json" with { type: "json" };
 import caseFile from "../../../content/bosses/v3/cases.json" with { type: "json" };
-import { validateEncounterV3 } from "./encounter.mjs";
+import { arsenalErrors, validateEncounterV3 } from "./encounter.mjs";
+import { fairnessProblemsV3, fairnessTable } from "./fairness.mjs";
 
 export const V3_REVISION = 3;
 /** The ladder order of a Boss Blitz run. */
@@ -24,23 +25,45 @@ export const V3_AGENDA = Object.freeze(agendaFile);
 const ENCOUNTERS = new Map(V3_ENCOUNTERS.map((encounter) => [encounter.id, encounter]));
 export const encounterByIdV3 = (id) => ENCOUNTERS.get(id) ?? null;
 
-/** Every reason the V3 content does not hold together (empty when it does). Card-level checks need the dealt data
- * (engine/bosses/v3/encounter.mjs arsenalErrors), so they live in the tests and the sim. */
-export function v3ContentProblems() {
-  const problems = V3_ENCOUNTERS.flatMap((encounter) => validateEncounterV3(encounter));
-  for (const entry of V3_ROSTER) {
+/** Every reason the V3 content does not hold together (empty when it does), read against the dealt game data
+ * (loadSecondPrintingGameData): each encounter and every agenda item the Regional Manager can draw validates with the
+ * registered statuses, deals its Arsenal and is fair; the roster and the Cases point at the right encounters. */
+export function v3ContentProblems(data) {
+  const encounters = [...V3_ENCOUNTERS, ...agendaItemEncounters()];
+  const table = fairnessTable(data);
+  const problems = encounters.flatMap((encounter) => [
+    ...validateEncounterV3(encounter, { statusRules: data.secondPrinting.rules }),
+    ...arsenalErrors(encounter, data.byId),
+    ...fairnessProblemsV3(table, encounter),
+  ]);
+  problems.push(...rosterProblems(), ...caseProblems());
+  if (agendaEncounter(0).phases.length !== V3_AGENDA.draw + 1) problems.push("agenda: the week's encounter has the wrong number of items");
+  return problems;
+}
+
+/** One encounter per agenda pool item (the opener, then that item at the first threshold), so every item any week can
+ * draw is checked, not only the items one seed happens to deal. */
+function agendaItemEncounters() {
+  const week = agendaEncounter(0);
+  return V3_AGENDA.pool.map((item) => ({ ...week, id: `regional-manager-${item.id}`, phases: [week.phases[0], { ...structuredClone(item), trigger: { hpFractionAtMost: V3_AGENDA.triggers[0] } }] }));
+}
+
+function rosterProblems() {
+  return V3_ROSTER.flatMap((entry) => {
     const encounter = ENCOUNTERS.get(entry.encounter);
-    if (!encounter) problems.push(`roster ${entry.profile}: no encounter ${entry.encounter}`);
-    else if (encounter.profile !== entry.profile || encounter.stage !== entry.stage) problems.push(`roster ${entry.profile}: encounter ${entry.encounter} is for ${encounter.profile} on ${encounter.stage}`);
-  }
-  for (const entry of V3_CASES) {
+    if (!encounter) return [`roster ${entry.profile}: no encounter ${entry.encounter}`];
+    return encounter.profile !== entry.profile || encounter.stage !== entry.stage ? [`roster ${entry.profile}: encounter ${entry.encounter} is for ${encounter.profile} on ${encounter.stage}`] : [];
+  });
+}
+
+function caseProblems() {
+  return V3_CASES.flatMap((entry) => {
+    const problems = [];
     if (entry.hpScale !== undefined && !(typeof entry.hpScale === "number" && entry.hpScale >= 0.5 && entry.hpScale <= 1.5)) problems.push(`case ${entry.id}: hpScale must be 0.5 to 1.5`);
     const stages = entry.encounters.map((id) => ENCOUNTERS.get(id)?.stage ?? `missing ${id}`);
     if (stages.join() !== LADDER_STAGES.join()) problems.push(`case ${entry.id}: encounters must be Rival, Mini-Boss, Final Boss (got ${stages.join(", ")})`);
-  }
-  problems.push(...agendaEncounter(0).phases.length === V3_AGENDA.draw + 1 ? [] : ["agenda: the week's encounter has the wrong number of items"]);
-  problems.push(...validateEncounterV3(agendaEncounter(0)).map((problem) => `agenda: ${problem}`));
-  return problems;
+    return problems;
+  });
 }
 
 /** A random Boss Blitz ladder: one rotation encounter per stage, drawn with the caller's seeded RNG. */

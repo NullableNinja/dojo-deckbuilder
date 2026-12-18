@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { caseBossRule, caseBossRules, caseLineup, ladderBossRules, previewBossRules, redrawPreviewSeed, V3_LIVE } from "../../app/play/boss-rules.ts";
+import { caseBossRule, caseBossRules, caseBriefing, caseLineup, ladderBossRules, previewBossRules, redrawPreviewSeed, V3_LIVE } from "../../app/play/boss-rules.ts";
 import { matSetup } from "../../app/mat/mat-session.ts";
 import { EngineSession } from "../../app/mat/engine-session.ts";
 import { clashData } from "../../app/mat/clash-engine.ts";
@@ -80,4 +80,15 @@ test("Draw another ladder never deals the same three Bosses again (lead review o
   const next = redrawPreviewSeed(1, () => offered.shift());
   assert.notEqual(ladder(next), ladder(1));
   assert.equal(next, 999, "the first seed with a different ladder");
+});
+
+test("a Case's briefing tells the story of the Bosses it deals (stack review P7: no trolley or dragon in a V3 Case)", () => {
+  for (const id of ["traffic-court", "seating-chart", "refund-denial", "the-cabinet"]) {
+    const file = { id, briefing: "the original briefing" };
+    assert.equal(caseBriefing(file), file.briefing, `${id}, switch off: the original`);
+    const live = caseBriefing(file, true);
+    assert.doesNotMatch(live, /trolley|dragon/i, `${id}, switch on: no retired Boss`);
+  }
+  assert.notEqual(caseBriefing({ id: "traffic-court", briefing: "x" }, true), "x", "Traffic Court has its own V3 briefing");
+  assert.equal(caseBriefing({ id: "the-cabinet", briefing: "x" }, true), "x", "a Case whose story still fits keeps it");
 });

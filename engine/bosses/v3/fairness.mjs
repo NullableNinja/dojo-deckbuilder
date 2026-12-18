@@ -2,27 +2,54 @@
  * Boss fairness for rules revision 3 (docs/bosses-v3.md §4.6), read from the encounter data alone:
  *
  *   1. No Boss Turn takes a fighter from full HP to K.O. in the unblocked worst case: every strike of the turn (and a
- *      wind-up landing from the turn before) on one fighter, each with the strongest Attack it can reserve from the
- *      encounter's own Arsenal, the Profile's ATK, the phase's bonus, the step's Power and, on the first strike, every
- *      deadline's due Power, against the lowest printed DEF and the fighters' starting HP.
+ *      wind-up landing from the turn before) on one fighter, each with the strongest Attack it can still reserve from
+ *      the encounter's own Arsenal (a strike with nothing left to reserve never lands), that card's riders as if they
+ *      apply (strikeRiders), the Profile's ATK, the phase's bonus, the step's Power and, on the first strike, every
+ *      deadline's due Power, against the lowest printed DEF and the fighters' starting HP; a Hit's Crumpled and Wet
+ *      Floor carry to the turn's later strikes.
  *   2. A high-pressure turn (worst case at least HIGH_PRESSURE of that HP) has a timely answer: every plan is announced
  *      a whole round ahead, and each strike zone can be Blocked by a starter Defense, or the wind-up can be interrupted
  *      for at most MAX_FAIR_INTERRUPT damage.
  * (Every phase having an answerable step is part of validation: engine/bosses/v3/encounter.mjs.)
  */
-import { HIGH_PRESSURE } from "../boss-v2-fairness.mjs";
+import { fairnessTable as dealtTable, HIGH_PRESSURE } from "../boss-v2-fairness.mjs";
 import { attackPower } from "../../bots/bots.mjs";
 
-export { fairnessTable } from "../boss-v2-fairness.mjs";
+/** The table every V3 fairness check reads from the dealt data, with the card programs the riders come from. */
+export const fairnessTable = (data) => ({ ...dealtTable(data), programs: data.secondPrinting?.programs ?? new Map() });
 export const MAX_FAIR_INTERRUPT = 8;
+const arsenalAttacks = (table, encounter) => encounter.arsenal.map((id) => table.profiles.get(id)).filter((card) => card?.subtype === "Boss Attack");
 const number = (value) => Number.parseInt(String(value ?? 0), 10) || 0;
 
-/** The printed Power a strike step can reach: its named card, else the strongest Arsenal Attack in its zone (or any). */
-function stepPower(table, encounter, step) {
-  const attacks = encounter.arsenal.map((id) => table.profiles.get(id)).filter((card) => card?.subtype === "Boss Attack");
-  const named = attacks.find((card) => card.catalogId === step.card);
-  const pool = named ? [named] : attacks.filter((card) => !step.zone || card.zone === step.zone);
-  return Math.max(0, ...(pool.length ? pool : attacks).map(attackPower));
+/**
+ * What a Boss Attack's own program adds in the worst case, read from the dealt programs (never from its name):
+ * `power`, a conditional +N Power or Piercing N on its strike, counted as if it applies; `crumpled` and `wetFloor`,
+ * the statuses its Hit leaves on the target for the turn's later strikes (Crumpled +1 damage a stack, Wet Floor DEF −1).
+ */
+export function strikeRiders(table, catalogId) {
+  const riders = { power: 0, crumpled: 0, wetFloor: false };
+  const walk = (effects, trigger) => {
+    for (const effect of effects ?? []) {
+      const on = effect.trigger ?? trigger;
+      if ((effect.action === "modifyAttackPower" || effect.action === "piercing") && effect.amount > 0) riders.power += effect.amount;
+      if (effect.action === "applyStatus" && on === "onHit" && effect.target === "opponent") {
+        if (effect.status === "Crumpled") riders.crumpled += effect.amount ?? 1;
+        if (effect.status === "Wet Floor") riders.wetFloor = true;
+      }
+      walk(effect.then, on); walk(effect.else, on);
+    }
+  };
+  walk(table.programs.get(catalogId), null);
+  return riders;
+}
+
+/** The card a strike reserves from what is left of the Arsenal, as the runtime picks it (verbs.mjs: the named card,
+ * else its zone, else any), taking the worst for the player among equals; null when nothing is left to reserve. */
+function reserveWorst(table, free, step) {
+  const named = free.filter((card) => card.catalogId === step.card);
+  const zoned = free.filter((card) => !step.zone || card.zone === step.zone);
+  const pool = named.length ? named : zoned.length ? zoned : free;
+  return pool.reduce((worst, card) => (!worst || attackPower(card) + strikeRiders(table, card.catalogId).power > attackPower(worst) + strikeRiders(table, worst.catalogId).power ? card : worst), null);
 }
 
 const zoneOf = (table, encounter, step) => step.zone ?? table.profiles.get(step.card)?.zone ?? "any";
@@ -43,13 +70,35 @@ function landingStrikes(phase, pending = null) {
       else lands.push(step.notice ? { ...step, notice: undefined, interrupt: undefined } : step); // struck at once: Block only
     }
     pending = next;
-    turns[at].push(lands);
+    // A wind-up announced this turn holds its card through it; a planned status lands on the fighter before the strikes.
+    turns[at].push({ strikes: lands, holds: next, statuses: steps.filter((entry) => entry.verb === "status" && entry.target !== "boss") });
   });
   return { turns, pending };
 }
 
-function turnWorstCase(table, encounter, { atk, duePower }, phase, strikes, turn) {
-  const damage = strikes.reduce((total, step, index) => total + Math.max(0, stepPower(table, encounter, step) + atk + (phase.attackBonus ?? 0) + (step.power ?? 0) + (index === 0 ? duePower : 0) - table.lowestDef), 0);
+/** One turn's strikes on one fighter, in order, each with the card the Arsenal can still reserve (a strike with none
+ * left never lands); a Hit's Crumpled and Wet Floor carry to the strikes after it. */
+function turnDamage(table, encounter, { atk, duePower }, phase, { strikes, holds, statuses }) {
+  const free = arsenalAttacks(table, encounter);
+  if (holds) free.splice(free.indexOf(reserveWorst(table, free, holds)), 1);
+  let damage = 0; const landed = [];
+  let crumpled = statuses.filter((step) => step.status === "Crumpled").reduce((total, step) => total + (step.stacks ?? 1), 0);
+  let wetFloor = statuses.some((step) => step.status === "Wet Floor");
+  for (const step of strikes) {
+    const card = reserveWorst(table, free, step);
+    if (!card) continue;
+    free.splice(free.indexOf(card), 1);
+    const riders = strikeRiders(table, card.catalogId);
+    const power = attackPower(card) + riders.power + atk + (phase.attackBonus ?? 0) + (step.power ?? 0) + (landed.length ? 0 : duePower);
+    damage += Math.max(0, power - Math.max(0, table.lowestDef - (wetFloor ? 1 : 0))) + crumpled;
+    crumpled += riders.crumpled; wetFloor ||= riders.wetFloor;
+    landed.push(step);
+  }
+  return { damage, landed };
+}
+
+function turnWorstCase(table, encounter, facts, phase, landing, turn) {
+  const { damage, landed: strikes } = turnDamage(table, encounter, facts, phase, landing);
   const zones = strikes.map((step) => zoneOf(table, encounter, step));
   const highPressure = damage >= Math.ceil(table.fighterHp * HIGH_PRESSURE);
   const blockable = (zone) => (zone === "any" ? table.blockable.size === 3 : table.blockable.has(zone));
