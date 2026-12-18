@@ -43,6 +43,16 @@ export function sourceOf(state) {
  * under the same source, so a merge (the larger total of each source) counts each claimed milestone once, the way
  * the merged career's claimed lists union. Level 1's reward is the starter grant, which keeps its shared source.
  */
+/**
+ * The source the `index`-th Ticket Stub exchange of a career is booked to (1 for the first). Every copy that makes
+ * its first exchange books the same stubs spent and ticket earned under the same source, so a merge (the larger total
+ * of each source) counts it once; stubs a merge leaves over are exchanged on the next settle.
+ */
+export const stubExchangeSource = (index) => `stub-exchange:${index}`;
+
+/** How many Ticket Stub exchanges a ledger holds (the next one is this plus one). */
+export const stubExchangesIn = (ledger) => Object.keys(ledger ?? {}).filter((source) => source.startsWith("stub-exchange:")).length;
+
 export function milestoneSource(key) {
   return key === "level:1" ? STARTER_SOURCE : `milestone:${key}`;
 }

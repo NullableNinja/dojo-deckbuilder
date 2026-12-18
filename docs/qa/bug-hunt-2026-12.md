@@ -82,8 +82,12 @@ Second follow-up (the lead's independent review of #123):
 - `previousRevisions[].backPay` is gone from content/packs.json and its schema; docs/progression.md says the move
   pays nothing.
 
-### Follow-up, not fixed here (older than #123, the lead's call)
-| Where | What | Why not here |
-|---|---|---|
-| Ticket Stub exchange on merge | Two devices that each merge the other's copy exchange the same Ticket Stubs twice (the exchange is booked to each device's own source). Reproduced by the lead; also on main before #123. | Logged as a follow-up by the lead's ruling; it needs its own design (the exchange is a device action, not a milestone). |
+### Ticket Stubs exchanged twice on a two-way merge (fixed: fix/stub-double-exchange)
+Two devices holding the same Ticket Stubs each earned one more and each exchanged three for a ticket under its own
+ledger source, so a merge counted both exchanges: 3 tickets and no stubs from 4 stubs, where one exchange leaves 2
+tickets (with the starter) and 1 stub. It was older than #123 (also on main). Each exchange is now booked to its own
+source by its order in the career (`stub-exchange:1`, `:2`, …), so copies that make the same exchange merge to it
+once; stubs a merge leaves over are exchanged on the next settle. Test: tests/career/stub-exchange.test.mjs (failed
+first with 3 tickets / 0 stubs). Digests: only `career-reducer`'s state hash and code length moved (new ledger
+sources); every payroll, wallet and level is unchanged from main.
 
