@@ -3,7 +3,7 @@
 import { usageKey } from "../../engine/economy/card-stamps.mjs";
 import { careerStore, matchIdFor, type CareerStore, type MatchReceipt, type Payroll } from "./career.ts";
 import { playsSecondPrinting, type EngineSession } from "../mat/engine-session.ts";
-import { eventPays } from "../result/match-events.ts";
+import { eventPays, eventPaysAs } from "../result/match-events.ts";
 import { forgedCardIds, marketForged } from "../forge/forge-five.ts";
 import { CARE_PACKAGE, carePackageUsed, loanedInstanceIds } from "../play/care-package.ts";
 import { QUOTA_RULE_ID, quotaReceipt } from "../../engine/table-rules/quota.mjs";
@@ -74,9 +74,11 @@ export function matchReceipt(session: EngineSession, { auto = false, forfeit = f
   const boss = game as unknown as BossFacts;
   const control = auto ? null : autoControl(session);
   const quota = auto ? null : quotaFiled(session, humans[0] ?? 0);
+  const paysAs = eventPaysAs(setup.event?.kind);
   return {
     matchId: matchIdFor(setup),
-    mode: setup.mode,
+    // An event that pays as another mode (the Quarterly Review: as a Quick Duel) files that mode and no Boss stage.
+    mode: paysAs ?? setup.mode,
     // A table with a card pool is a career table; without one it is Open Dojo (earns nothing).
     // The Daily Bout and Orientation Day use the full catalog (the same table for everyone) and still pay.
     // The Card Forge's test bench (forged cards dealt into a deck) never pays: it files as Open Dojo. The Forge Five in
@@ -96,7 +98,7 @@ export function matchReceipt(session: EngineSession, { auto = false, forfeit = f
     difficulty: setup.difficulty,
     promotions: game.events.filter((event) => event.type === "promotion" && humans.includes(Number(event.player))).length,
     opponents: seats.filter((seat) => !humans.includes(seat.id)).length,
-    bossStage: (boss.stages ?? boss.bossRules?.stages)?.[boss.stageIndex ?? -1]?.id,
+    ...(paysAs ? {} : { bossStage: (boss.stages ?? boss.bossRules?.stages)?.[boss.stageIndex ?? -1]?.id }),
     ...raisedStake(game),
   };
 }

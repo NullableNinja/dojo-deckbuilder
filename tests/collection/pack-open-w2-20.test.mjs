@@ -35,7 +35,7 @@ test("the reveal strip shows each card's art cropped square, from the caller's a
   assert.match(phone, /\.has-spotlight \.pack-row\.has-art \.pack-card-inner \{ aspect-ratio: 1; \}/);
   assert.match(phone, /\.has-spotlight \.pack-row\.has-art \.pack-card-art \{[^}]*display: block; object-fit: cover;/);
   assert.match(phone, /\.has-spotlight \.pack-row\.has-art \.pack-card-inner > \.pack-card-front:not\(\.pack-card-art\) \{ display: none; \}/);
-  for (const caller of ["app/collection/career-pack-opening.tsx", "app/collection/lost-and-found.tsx"]) {
+  for (const caller of ["app/collection/career-pack-ceremony.tsx", "app/collection/lost-and-found.tsx"]) {
     assert.match(read(caller), /artFor=\{\(card\) => imageFor\(card\.catalogId\)\}/, caller);
   }
 });

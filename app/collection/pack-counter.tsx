@@ -10,7 +10,8 @@ import { economy, TICKET, type CareerState, type SeriesStatus } from "../career/
 import { plural } from "../career/career-labels";
 import { cardName, collectionSeriesName, libraryRoute, seriesKeys } from "./collection-shelf";
 import { LostAndFound } from "./lost-and-found";
-import { CareerPackCeremony, usePackOpening } from "./career-pack-opening";
+import { CareerPackCeremony } from "./career-pack-ceremony";
+import { usePackOpening } from "./career-pack-opening";
 import { noteSeen, packSeenRecord, seenSerial, unrevealedPack } from "./pack-seen";
 import { LastPackStrip } from "./last-pack-strip";
 import { PaperBag } from "./paper-bag";
