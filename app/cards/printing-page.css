@@ -110,6 +110,7 @@
 .sp-totals, .sp-result-toolbar, .sp-active-filters, .sp-more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .sp-totals { margin: 0 0 8px; }
 .sp-totals span { color: var(--pf-ink-soft); font-weight: 700; }
+.sp-collected-note { max-width: 60ch; margin: 0 0 10px; color: var(--pf-ink-soft); font-size: 13px; line-height: 1.45; }
 .sp-result-toolbar { justify-content: space-between; margin-bottom: 8px; }
 .sp-result-toolbar .sp-count { margin: 0; }
 .sp-result-toolbar select { min-height: 44px; padding: 6px 8px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: inherit; }
