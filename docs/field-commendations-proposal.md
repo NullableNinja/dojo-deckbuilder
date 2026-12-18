@@ -5,7 +5,7 @@ completing the campaign? Maybe the characters get a new permanent ability after 
 increase their stats a little bit, or something."
 
 This is a proposal to choose from. Nothing here is built. The roadmap entry is "Fighter progression, design proposal
-first" (docs/roadmap.md, Phase 1).
+first" (docs/archive/roadmap.md, Phase 1).
 
 ## In plain English
 
@@ -78,7 +78,7 @@ Illustrations only (each would be written, priced and measured one at a time):
 ### Shape 3: A Gold Star, spent at the Forge
 
 Finishing the chapters awards a **Gold Star** tied to that fighter: the same rare material as the parked
-"Refinement Stamp" idea (docs/roadmap.md, Parked ideas). You take it to the Card Forge's workshop and spend it on the
+"Refinement Stamp" idea (docs/archive/roadmap.md, Parked ideas). You take it to the Card Forge's workshop and spend it on the
 fighter, choosing from the Shape 1 menu. Later, when the Forge learns to refine cards, Refinement Stamps from Clearance
 Levels and Story Mode v2 use the same rules and the same price table, so fighters and cards level up the same way.
 
