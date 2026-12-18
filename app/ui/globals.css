@@ -306,6 +306,7 @@
   @media (max-width: 760px) {
     /* Its distance from the bottom is the shell's one rule, --pf-pinned-bottom (app/shell/shell.css, W1-07). */
     .pf-pinned-cta { position: sticky; z-index: 5; }
+    :root:has(.pf-pinned-cta) { --pf-pinned-dock-height: 96px; } /* the tallest: a two-line button on its paper bar */
     body:has(.pf-pinned-cta) .back-to-top { display: none; }
   }
   /* The Ladder pins its bout bar up to 860px, and the Job Board's contracts end in a button at the right edge: the Top

@@ -48,11 +48,12 @@ import { useNearViewport } from "../ui/use-near-viewport";
 import { skipStaleOverlayEntries, useBackCloses } from "./use-back-closes";
 import { saveStorage } from "../platform/save-store.ts";
 import { SaveTroubleNotices } from "../platform/save-trouble";
+import { KeptAsideNotices } from "../platform/unreadable-notice";
 import { readSavedMatch } from "../mat/saved-match.ts";
 import { AUTO_FINISHED_EVENT, LIVE_BOUT_EVENT } from "../mat/auto-finished.ts";
 import { startCloud } from "../platform/cloud-runtime.ts";
 import { promptInstall, useInstallOffer } from "./install-app.ts";
-import { keepNewestToasts, ShellHold, toastWaits, useShellCosmeticHeld, useShellHold, useShellMatch, useShellOverlay } from "./shell-busy-hooks";
+import { KEPT_ASIDE_NOTE, keepNewestToasts, ShellHold, toastWaits, useShellCosmeticHeld, useShellHold, useShellMatch, useShellOverlay } from "./shell-busy-hooks";
 import { focusNewPage } from "./route-focus";
 import { ShellBar } from "./shell-bar";
 import { ShellTop } from "./shell-top";
@@ -227,8 +228,9 @@ function PaperToastItem({ toast, onDismiss }: { toast: PaperToast; onDismiss: (i
     waits for a quiet Home (no live match (UX-17), tour or first-visit introduction), then shows with its full time. */
 function PaperToastStack({ toasts, home, onDismiss }: { toasts: PaperToast[]; home: boolean; onDismiss: (id: number) => void }) {
   const overlay = useShellOverlay(), match = useShellMatch(), cosmeticHeld = useShellCosmeticHeld();
-  const shown = toasts.filter((toast) => !toastWaits(toast, { overlay, match, cosmeticHeld, home }));
-  return <aside className="paper-toast-stack" aria-label="Dojo notifications" aria-live="polite" data-held={shown.length < toasts.length ? "true" : undefined}><SaveTroubleNotices />{shown.map((toast) => <PaperToastItem key={toast.id} toast={toast} onDismiss={onDismiss} />)}</aside>;
+  const now = { overlay, match, cosmeticHeld, home }, shown = toasts.filter((toast) => !toastWaits(toast, now)), keptHeld = toastWaits(KEPT_ASIDE_NOTE, now);
+  // Kept-aside notes come last: the phone stack shows only the newest two, so they are never the ones hidden.
+  return <aside className="paper-toast-stack" aria-label="Dojo notifications" aria-live="polite" data-held={shown.length < toasts.length || keptHeld ? "true" : undefined}><SaveTroubleNotices />{shown.map((toast) => <PaperToastItem key={toast.id} toast={toast} onDismiss={onDismiss} />)}<KeptAsideNotices held={keptHeld} /></aside>;
 }
 
 const fighterCutoutModules = import.meta.glob<string>(["../assets/fighters/*/portrait.webp", "../../content/additions/fighters/*/portrait.webp"], { eager: true, query: "?url", import: "default" });
@@ -247,7 +249,7 @@ const guestStandee = (guest: GuestFighter): StageFighter | undefined => FIGHTER_
 
 function FighterStandee({ fighter, side }: { fighter: StageFighter; side: "left" | "right" }) {
   return <figure className={`standee standee--${side}`}>
-    <div className="standee-art"><img {...facingProps(fighter.art)} src={fighter.art} alt={`${fighter.card.name}, Paper-Fu fighter`} decoding="async" /></div>
+    <div className="standee-art"><img {...facingProps(fighter.art)} src={fighter.art} alt={`${fighter.card.name}, Dojo Deckbuilder fighter`} decoding="async" /></div>
     <span className="standee-base" aria-hidden="true" />
     <figcaption className="standee-plate">
       <b>{fighter.card.name}</b>
@@ -366,8 +368,8 @@ function HomeView({ goTo, displayName, avatar, pictureSrc, focusIncident }: { go
 
 /** How Settings files the picture, accent and avatar: each handler files its own field, then says so (decision 307). */
 const settingsFiling = (pushToast: (toast: ToastInput) => void): Pick<RouteShell["settings"], "onPictureChange" | "onAccentChange" | "onAvatarChange"> => ({
-  onPictureChange: (next: AvatarPicture) => { pictureStore.set(next); pushToast({ kind: "stamp", eyebrow: "Personal settings", title: next.source === "built-in" ? "Avatar filed" : "Picture filed", message: next.source === "built-in" ? "Back to your Paper-Fu avatar." : "Your ID card wears it now.", duration: 2800 }); },
-  onAccentChange: (next) => { updateUserPreferences({ accent: next }); pushToast({ kind: "stamp", eyebrow: "Personal settings", title: `${next.toLocaleUpperCase()} accent filed`, message: "The whole website has received the memo.", duration: 2800 }); },
+  onPictureChange: (next: AvatarPicture) => { pictureStore.set(next); pushToast({ kind: "stamp", eyebrow: "Personal settings", title: next.source === "built-in" ? "Avatar filed" : "Picture filed", message: next.source === "built-in" ? "Back to your fighter avatar." : "Your ID card wears it now.", duration: 2800 }); },
+  onAccentChange: (next) => { updateUserPreferences({ accent: next }); pushToast({ kind: "stamp", eyebrow: "Personal settings", title: `${next.toLocaleUpperCase()} accent filed`, message: "The whole game has received the memo.", duration: 2800 }); },
   onAvatarChange: (next) => { updateUserPreferences({ avatar: next }); pushToast({ kind: "stamp", eyebrow: "Personal settings", title: "Avatar filed", message: "The new field agent has been cleared for the dojo.", duration: 2800 }); },
 });
 
@@ -688,7 +690,7 @@ export default function CompanionApp() {
     {desk && <Suspense fallback={null}><Desk route={route} focusSearch={desk.search} live={deskLive} summary={careerSummary} sealOf={sealOf} dots={openWork.at} onNavigate={goRoute} onClose={closeDesk} onSignIn={cloudEnabled && !framedPage() && !cloudSignedIn ? () => openCard("back") : undefined} /></Suspense>}
     <div key={routeKey} ref={stageRef} className="view-stage"><PageGuard onFault={route.page === "playtest" ? clearLaunch : undefined}><ModeGate route={route}>{routed?.page === "shell" ? <HomeView goTo={goTo} displayName={agent.displayName} avatar={avatar} pictureSrc={pictureSrc} focusIncident={route.page === "home" && route.notice === "weekly-incident"} /> : routed && <RoutedPage entry={routed} route={route} shell={pageShell} />}</ModeGate></PageGuard></div>
     {!shellMatch && <ShellBar route={route} deskOpen={deskOpen} dots={openWork.at} packs={{ tab: placeById("collection")?.owner ?? "", count: ticketsWaiting }} onNavigate={goRoute} onDesk={toggleDesk} sealed={(page) => hidden(modeAccessNow.forPage(page))} />}
-    {footer && <footer className="site-footer"><div className="shell footer-inner"><div className="brand footer-brand"><BrandMark /><span><b>DOJO</b><em>PAPER-FU // DECKBUILDER</em></span></div><p>{COLOPHON.motto}</p><span>{COLOPHON.filing}</span></div></footer>}
+    {footer && <footer className="site-footer"><div className="shell footer-inner"><div className="brand footer-brand"><BrandMark /><span><b>DOJO</b><em>DECKBUILDER</em></span></div><p>{COLOPHON.motto}</p><span>{COLOPHON.filing}</span></div></footer>}
     {scrollProgress > .2 && route.page !== "campaigns" && <button className="back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: paperScrollBehavior() })} aria-label="Back to top"><span aria-hidden="true">↑</span><b>Top</b></button>}
     <PaperToastStack toasts={toasts} home={view === "home"} onDismiss={dismissToast} />
     <SeriesCelebrationHost />

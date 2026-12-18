@@ -76,7 +76,7 @@ export function posterModel(input: PosterInput): PosterModel {
     quote: quote ? { text: quote, by: fighters[winner].short } : null,
     hp: [0, 1].map((seat) => ({ name: fighters[seat].short, hp: Math.max(0, hl.finish.hp[seat]), maxHp: fighters[seat].maxHp, you: you === seat })) as PosterModel["hp"],
     stats: posterStats(input),
-    footer: ["Paper-Fu", `${fighters[0].short} vs ${fighters[1].short}`],
+    footer: ["Dojo Deckbuilder", `${fighters[0].short} vs ${fighters[1].short}`],
     summary,
   };
 }

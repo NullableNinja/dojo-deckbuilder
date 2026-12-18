@@ -14,6 +14,8 @@ import type { EngineCard } from "./clash-engine.ts";
 import { cardKind, isAttackCard, isDefenseCard, num } from "./card-kind.ts";
 import type { EngineAction, EngineGame, EnginePending, EngineSeat } from "./engine-session.ts";
 import { legalGuards } from "./guard-choice.ts";
+import { dockSignature } from "./dock-settle.ts";
+import { useDockSettle } from "./dock-settle-hook.ts";
 import { primaryAction } from "./hand-action.ts";
 export { primaryAction } from "./hand-action.ts";
 import { comboChip, goesFirst, isTempoChip, momentumMeter, standingOfferSheet, statusLabels, windowAnswers, type MatPhase, type PreviewLine, type PreviewTone } from "./mat-view.ts";
@@ -94,7 +96,7 @@ export function handHeading(game: EngineGame, phase: MatPhase, handChoice: Engin
   if (handChoice?.kind === "reaction") return handChoice.window === "after-block" ? "Blocked! Play an after-Block Reaction or pass" : "Play a Reaction or pass";
   if (handChoice?.kind === "reversal") return "Return the favor immediately";
   if (game.pendingChoice) return "Waiting on a decision";
-  if (phase === "player-initiate") return human.hand.some((card) => ["Weapon", "Gear", "Defense Equipment"].includes(card.subtype ?? "")) ? "Equip before the yelling starts" : "No Equipment in hand. Proceed to Yell.";
+  if (phase === "player-initiate") return human.hand.some((card) => ["Weapon", "Gear", "Defense Equipment"].includes(card.subtype ?? "")) ? "Equip before the yelling starts" : "No Equipment in hand · Start attacking →";
   if (phase === "player-yell") return "Choose your next card";
   if (phase === "player-ascend") return "Spend Focus at the Ascend desk";
   return "The opponent's turn";
@@ -104,9 +106,9 @@ export function coachLine(game: EngineGame, phase: MatPhase, legal: EngineAction
   if (game.winner !== null) return "The field test is over. A rematch is one click away.";
   if (handChoice?.kind === "defense") return handChoice.options.length > 1 ? `A ${handChoice.zone} Attack is incoming. Glowing cards cover that zone; play one or take the hit.` : "No Defense in hand covers that zone. Base DEF still applies.";
   if (handChoice?.kind === "reversal") return "You blocked with a Defense. Choose an Attack for a counter, or decline.";
-  if (phase === "player-initiate") return legal.some((action) => action.type === "play-card") ? "Equip any Equipment you want before Yell. Each Equip generates its printed Focus." : "Nothing to equip. Proceed to Yell.";
-  if (phase === "player-yell") return selected ? `Declare ${selected.name}, or pick another card.` : legal.some((action) => action.type === "play-attack") ? "Pick an Attack, practice a Defense for Focus, or play a Kata or Consumable." : "No legal Attacks. Play support cards or proceed to Ascend.";
-  if (phase === "player-ascend") return "Buy from the Market and promote if your Belt is ready. Then finish the turn.";
+  if (phase === "player-initiate") return legal.some((action) => action.type === "play-card") ? "Equip any Equipment you want before Yell. Each Equip generates its printed Focus." : "Nothing to equip · Start attacking →";
+  if (phase === "player-yell") return selected ? `Declare ${selected.name}, or pick another card.` : legal.some((action) => action.type === "play-attack") ? "Pick an Attack, practice a Defense for Focus, or play a Kata or Consumable." : "No legal Attacks. Play support cards, or Done · Upgrade →";
+  if (phase === "player-ascend") return "Buy from the Market and promote if your Belt is ready. Then End turn.";
   return waiting;
 }
 
@@ -213,13 +215,13 @@ export function dockButtons(state: DockState): MatButton[] {
   const lead = (taken: boolean): MatButton["tone"] => taken ? "secondary" : "primary";
   const buttons: MatButton[] = [];
   if (selectedUse) buttons.push({ id: "use", label: playLabel(selectedUse, handChoice, primaryAction(legal, selectedUse)), tone: "primary", run: () => commit(selectedUse) });
-  if (phase === "player-initiate" && pass) buttons.push({ id: "to-yell", label: "Proceed to Yell →", tone: lead(Boolean(selectedUse)), run: () => act(pass) });
-  if (phase === "player-yell" && pass) buttons.push({ id: "to-ascend", label: selectedUse ? "Skip · Ascend" : "Proceed to Ascend →", tone: lead(Boolean(selectedUse)), run: () => act(pass) });
+  if (phase === "player-initiate" && pass) buttons.push({ id: "to-yell", label: "Start attacking →", tone: lead(Boolean(selectedUse)), run: () => act(pass) });
+  if (phase === "player-yell" && pass) buttons.push({ id: "to-ascend", label: "Done · Upgrade →", tone: lead(Boolean(selectedUse)), run: () => act(pass) });
   if (phase === "player-ascend") {
     if (recover && !promote) buttons.push({ id: "stripe", label: `Spend Stripe · +${stripeHeal()} HP`, tone: "secondary", className: "is-stripe", run: () => act(recover) });
     if (promote) buttons.push({ id: "promote", label: `Promote to ${game.definition.progression.belts[human.beltIndex + 1]?.name} Belt →`, tone: "primary", className: "is-promote", run: () => deskAct(promote) });
     buttons.push({ id: "desk", label: "Ascend desk", tone: "secondary", run: () => openDesk(promote ? "belt" : "market") });
-    if (pass) buttons.push({ id: "finish", label: "Finish turn → Hide", tone: lead(Boolean(selectedUse || promote)), run: () => act(pass) });
+    if (pass) buttons.push({ id: "finish", label: "End turn", tone: lead(Boolean(selectedUse || promote)), run: () => act(pass) });
   }
   if (handChoice) {
     const guards = selectedUse ? [] : legalGuards(handChoice, human.hand);
@@ -303,6 +305,12 @@ export function DockButton({ button, prefix }: { button: MatButton; prefix: stri
     {button.label}
     {preview && <small className={previewClass(preview)}><i aria-hidden="true">{PREVIEW_ICON[preview.tone]}</i>{preview.headline}{preview.hpAfter !== null ? ` → HP ${preview.hpAfter}` : ""}</small>}
   </button>;
+}
+
+/** A row of dock buttons that holds taps for a moment after its actions change (app/mat/dock-settle.ts). */
+export function DockRow({ className, buttons, prefix }: { className: string; buttons: MatButton[]; prefix: string }) {
+  const settle = useDockSettle(dockSignature(buttons, []));
+  return <div className={className} {...settle}>{buttons.map((button) => <DockButton key={button.id} button={button} prefix={prefix} />)}</div>;
 }
 
 export type VfxKind = "attack" | "hit" | "block" | "ko" | "certified" | "promotion";

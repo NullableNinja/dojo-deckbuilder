@@ -40,6 +40,8 @@ import { focusHandCard, PhoneHandFan } from "./phone-hand-fan";
 import { ghostValueWords, hpBarWords, hpGhost, type HpGhost } from "./hp-ghost";
 import { PhoneHandList } from "./phone-hand-list";
 import { PhoneStatGlossary } from "./phone-stat-glossary";
+import { dockSignature } from "./dock-settle.ts";
+import { useDockSettle } from "./dock-settle-hook.ts";
 
 // ---------- Which layout ----------
 
@@ -285,7 +287,7 @@ function DockRow({ shown, waiting, stand }: { shown: MatButton[]; waiting: boole
 function PhoneDock({ decision, manual, buttons, extras, tags, tag, seat, game, commit, inspectHint, stand }: PhoneMatProps["dock"] & { seat: EngineSeat; game: EngineGame; commit?: string; inspectHint?: string; stand?: StandActions }) {
   const chips = [...extras.answers, ...extras.exhausts];
   const shown = buttons.filter((button) => button.tone !== "cancel").map((button) => {
-    if (button.id === "finish") return { ...button, label: "Finish turn", ariaLabel: "Finish turn. Move to Hide and end your turn." };
+    if (button.id === "finish") return { ...button, ariaLabel: "End turn. Move to Hide and end your turn." };
     if (button.id === "use" && commit) return { ...button, label: commit === "Attack" ? "Declare attack" : commit, ariaLabel: button.ariaLabel ?? button.label };
     return button;
   });
@@ -306,7 +308,8 @@ function PhoneDock({ decision, manual, buttons, extras, tags, tag, seat, game, c
     observer.observe(rail);
     return () => observer.disconnect();
   }, [chipCount]);
-  return <footer className="pm-dock" aria-label="Next legal action">
+  const settle = useDockSettle(dockSignature(shown, [...extras.offers, ...extras.combos, ...chips, ...extras.scene]));
+  return <footer className="pm-dock" aria-label="Next legal action" {...settle}>
     <div className={`pm-decision is-${decision.priority}`} role="status" aria-live="polite">
       <span className="pm-decision-owner">{decision.owner} <small>· Round {game.round}{manual ? " · Manual" : ""}</small></span>
       <b>{decision.title}</b>

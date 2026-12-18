@@ -77,7 +77,7 @@ export function withBasicTable<T extends TableOptions>(table: T, start: QuickDue
 export type FullTableNoteStage = "none" | "basic" | "shown";
 const NOTE_STAGES: FullTableNoteStage[] = ["none", "basic", "shown"];
 export const fullTableNoteRecord = defineRecord<FullTableNoteStage>({
-  key: saveKey("paper-fu-full-table-note-v1"), version: 1, serialize: String, deserialize: String,
+  label: "table note", key: saveKey("paper-fu-full-table-note-v1"), version: 1, serialize: String, deserialize: String,
   parse: (stage) => NOTE_STAGES.includes(stage as FullTableNoteStage) ? stage as FullTableNoteStage : "none", empty: () => "none",
 });
 

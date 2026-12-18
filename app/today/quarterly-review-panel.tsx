@@ -35,7 +35,7 @@ import { VerdictPanel } from "../ui/verdict-panel";
 import { softFailure } from "../platform/soft-failure";
 import { openActivityBout } from "./event-handoff";
 import { activityHandoff } from "../result/match-events.ts";
-import { readSavedMatch, storedDuelToResume } from "../mat/saved-match";
+import { duelSlotOccupied, readSavedMatch } from "../mat/saved-match";
 import { saveStorage } from "../platform/save-store.ts";
 
 type Card = { catalogId: string; name: string; cardType: string };
@@ -262,7 +262,7 @@ function useReviewAttempt(week: string, selectedFighter: string | undefined, own
   const abandon = () => {
     const saved = readReview(week).active;
     if (!saved || !window.confirm("Abandon this review? The attempt you used will stay spent.")) return;
-    if (saved.handoff && activityHandoff(handoffEvent(saved.id), savedDuelEvent(), storedDuelToResume()) === "resume") {
+    if (saved.handoff && activityHandoff(handoffEvent(saved.id), savedDuelEvent(), duelSlotOccupied()) === "resume") {
       try { saveStorage.removeItem(ENGINE_DUEL_STORAGE_KEY); }
       catch { setIssue("This browser couldn't remove the review saved on the mat. Try again."); return; }
     }
@@ -272,7 +272,7 @@ function useReviewAttempt(week: string, selectedFighter: string | undefined, own
   const takeOver = (eventIndex: number | null) => {
     const previous = checkpoint.current;
     if (!attempt || !previous) return;
-    const replacing = activityHandoff(handoffEvent(previous.id), savedDuelEvent(), storedDuelToResume()) === "replace";
+    const replacing = activityHandoff(handoffEvent(previous.id), savedDuelEvent(), duelSlotOccupied()) === "replace";
     if (replacing && !window.confirm(`Taking over replaces the ${readSavedMatch()?.label ?? "other"} match saved on the mat. Keep going?`)) return;
     const saved = takeOverReview(attempt.review, eventIndex, week, previous.id);
     if (!save({ ...previous, handoff: saved })) return;

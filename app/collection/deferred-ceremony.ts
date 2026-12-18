@@ -29,7 +29,7 @@ export function mergeCeremonies(owed: PendingCeremony | null, next: PendingCerem
 }
 
 type Storage = { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem(key: string): void };
-export const owedRecord = defineRecord<PendingCeremony | null>({
+export const owedRecord = defineRecord<PendingCeremony | null>({ label: "ceremony record",
   key: saveKey("paper-fu-ceremony-owed-v1"),
   version: 1,
   parse: (raw) => {
@@ -39,7 +39,7 @@ export const owedRecord = defineRecord<PendingCeremony | null>({
   empty: () => null,
 });
 /** The highest level whose ceremony was already owed, so a result shown twice (a remount) never queues it twice. */
-export const owedLevelRecord = defineRecord<number>({ key: saveKey("paper-fu-ceremony-level-v1"), version: 1, deserialize: Number, serialize: String, parse: (level) => Number(level) || 0, empty: () => 0 });
+export const owedLevelRecord = defineRecord<number>({ label: "ceremony level record", key: saveKey("paper-fu-ceremony-level-v1"), version: 1, deserialize: Number, serialize: String, parse: (level) => Number(level) || 0, empty: () => 0 });
 
 const session = (): Storage | null => { try { return globalThis.sessionStorage ?? null; } catch { /* storage blocked or the record unreadable: use the fallback */ return null; } };
 let memory: PendingCeremony | null = null;

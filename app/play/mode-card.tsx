@@ -8,12 +8,12 @@ type ModeSummary = { id: string; title: string; players: string; fighters: strin
 
 export const MODE_META: Record<string, ModeMeta> = {
   "tag-team": { number: "02", status: "Teams of three · Live", tone: "brass", hook: "Trade places, share the paperwork, and discover that teamwork is mostly a louder kind of arguing.", live: true },
-  "standard-clash": { number: "03", status: "Up to six · Live", tone: "blue", hook: "The classic Paper-Fu appointment: up to six fighters, three zones, and no excuse for losing the receipt.", live: true },
+  "standard-clash": { number: "03", status: "Up to six · Live", tone: "blue", hook: "The classic Dojo Deckbuilder appointment: up to six fighters, three zones, and no excuse for losing the receipt.", live: true },
   "quick-duel": { number: "01", status: "Start here · Live", tone: "action", hook: "A brisk, complete fight for proving the deck, the stance, and the exact volume of your HIYAH.", live: true },
   "boss-blitz": { number: "04", status: "Boss room · Live", tone: "violet", hook: "One oversized problem. A team of certified nuisances. The filing cabinet has requested backup.", live: true },
 };
 
-const FALLBACK_META: ModeMeta = { number: "00", status: "Filed", tone: "blue", hook: "A certified Paper-Fu format awaiting its next stamp.", live: false };
+const FALLBACK_META: ModeMeta = { number: "00", status: "Filed", tone: "blue", hook: "A certified Dojo Deckbuilder format awaiting its next stamp.", live: false };
 
 const modeMetaFor = (id: string): ModeMeta => MODE_META[id] ?? FALLBACK_META;
 

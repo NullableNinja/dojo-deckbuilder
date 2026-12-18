@@ -1,7 +1,7 @@
 // The session a mat plays: which match it opens on (a launch, a save, a bout handed back from the pop-up), keeping
 // its save up to date, starting it over, and what happens to it when the player leaves. No rules live here.
 import { useEffect, useRef, useState } from "react";
-import { EngineSession, type SavedSession, type TableOptions } from "./engine-session.ts";
+import { EngineSession, type TableOptions } from "./engine-session.ts";
 import { newMatSession, type MatLaunch } from "./mat-session.ts";
 import { careerStore } from "../career/career";
 import { isRetiredSave } from "../play/retired-match.ts";
@@ -17,7 +17,8 @@ import { matchReceipt } from "../career/career-match";
 import { navigate } from "../shell/routing";
 import { usePaperToast } from "../ui/paper-toast-context";
 import { AUTO_WORDS } from "./auto-battle-controls.ts";
-import { restoreCampaignReelRevision } from "./campaign-reel-save.ts";
+import { checkResumable, resumableSave } from "./resumable-save.ts";
+import { isEmptyText } from "../platform/unreadable-saves.ts";
 import type { MatchNoticeKind } from "../play/retired-match-notice";
 
 /** The mat's filing deps: the browser's stores, with the Forge ledger (already loaded here) recorded at once for the receipt. */
@@ -27,10 +28,6 @@ export const matFilingDeps = () => browserDeps({ recordForge: (session) => recor
 export type QuickDuelStart = MatLaunch | "resume";
 
 type SessionOptions = { rulesVersion: string; table: TableOptions; difficulty: string };
-
-function readSaved(raw: string | null): SavedSession | null {
-  try { return JSON.parse(raw ?? "null") as SavedSession | null; } catch { return null; }
-}
 
 /** `notice`: the match asked for can't open, so the mat shows one message instead of a table: a retired First Printing
  * match (app/play/retired-match.ts), or a save this build can't read. `kept` when it is the mat's own save, which the
@@ -47,24 +44,22 @@ export type Opening = { session: EngineSession | null; returned?: ReleaseMode; a
 export function openingSession(start: QuickDuelStart, options: SessionOptions, rawSave = readDuelSave()): Opening {
   if (start !== "resume") {
     if (start.restore && isRetiredSave(start.restore)) return { session: null, notice: { kind: "retired", kept: false } };
-    if (start.resultOnly && !start.restore) return { session: null };
+    if (start.resultOnly && !start.restore) return { session: null, notice: { kind: "unreadable", kept: false } };
     const session = start.restore ? EngineSession.restore(start.restore) : newMatSession(start, { ...options, player: careerStore.get().state?.profileId ?? "" });
     if (start.restore && !session) return { session: null, notice: { kind: "unreadable", kept: false } };
-    if (start.resultOnly && !session?.over) return { session: null };
+    if (start.resultOnly && !session?.over) return { session: null, notice: { kind: "unreadable", kept: false } };
     // A finished save opened by "See the result" (the Auto pop-up's card): the player saw the ending already.
     return { session, arrivedFinished: Boolean(start.restore && session?.over) };
   }
-  const raw = readSaved(rawSave);
-  if (!raw?.setup) return { session: null };
-  const saved = restoreCampaignReelRevision(raw, options.rulesVersion);
-  if (saved.setup.rulesVersion !== options.rulesVersion) return { session: null };
-  if (isRetiredSave(saved)) return { session: null, notice: { kind: "retired", kept: true } };
-  const released = liveBout().peekReleased(saved);
+  if (isEmptyText(rawSave)) return { session: null };
+  // The one resume check (app/mat/resumable-save.ts): a slot this build can't resume says so and is kept, never deleted unasked.
+  const checked = checkResumable(rawSave!, options.rulesVersion);
+  if ("refused" in checked) return { session: null, notice: { kind: checked.refused, kept: true } };
+  const released = liveBout().peekReleased(checked.save);
   if (released) return { session: released.session, returned: released.mode };
   // A save left to Auto (a reload, the app closed mid-bout) resumes where it was, Auto still on (owner, Dec 17): nothing
   // was played while the page was gone, so no turn was skipped unwatched. The next save drops its `unattended` mark.
-  const session = EngineSession.restore(saved);
-  return session ? { session } : { session: null, notice: { kind: "unreadable", kept: true } };
+  return { session: checked.session };
 }
 
 /** Where "Hand it to Auto and go" takes the player: the mode's home when it has one (Story Mode, the Ladder), else Home. */
@@ -115,7 +110,7 @@ export function useMatchSession(start: QuickDuelStart, options: SessionOptions, 
   // How the bout reaches the pop-up when the mat goes: by the Leave sheet, or any other way out (Back, another page).
   const leaving = useRef<LiveOrigin>("back");
   const replaceSaved = (next: string | null) => {
-    if (!updateDuelSave(lastSaved.current, next)) return false;
+    if (!updateDuelSave(lastSaved.current, next, undefined, resumableSave)) return false;
     lastSaved.current = next;
     return true;
   };

@@ -7,7 +7,7 @@ import { saveKey } from "../platform/save-manifest.ts";
 
 const asIds = (value: unknown): string[] | null => (Array.isArray(value) ? [...new Set(value.filter((id): id is string => typeof id === "string"))].sort() : null);
 
-export const grantedCosmeticsRecord = defineRecord<string[]>({ key: saveKey("paper-fu-granted-cosmetics-v1"), version: 1, parse: asIds, empty: () => [] });
+export const grantedCosmeticsRecord = defineRecord<string[]>({ label: "granted cosmetics list", key: saveKey("paper-fu-granted-cosmetics-v1"), version: 1, parse: asIds, empty: () => [] });
 
 /** The ids of every cosmetic granted on this device. `store`: the save store (tests pass an in-memory one). */
 export const grantedCosmetics = (store?: RecordStore | null): ReadonlySet<string> => new Set(grantedCosmeticsRecord.read(store));
