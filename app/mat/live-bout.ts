@@ -12,7 +12,7 @@ import { BEAT_MS, type ReelBeat } from "./bout-reel.ts";
 import { EngineSession, type SavedSession } from "./engine-session.ts";
 import { popUpMode, summaryOf, type BoutMode } from "./auto-bout-host.ts";
 import { bystanders, chipLine, finishBeat, keyMoments, liveBeats, NOTHING_TOLD, resultMoment, stageFighter, stageHp, stagePair, type MomentsTold, type StageFighter, type StagePair } from "./live-reel.ts";
-import { fightLogEntries } from "./mat-view.ts";
+import { fightLogEntries } from "./fight-log.ts";
 import { browserDeps, fileFinishedMatch, type FiledMatch } from "../result/match-filing.ts";
 import { BEAT_GAP_MS } from "./pose-sequence.ts";
 import { matchLabelOf } from "./saved-match.ts";

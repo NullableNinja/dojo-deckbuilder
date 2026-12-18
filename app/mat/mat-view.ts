@@ -3,7 +3,7 @@
 import type { EngineCard } from "./clash-engine.ts";
 import { sessionCard, type CardNameSource } from "./session-card-name.ts";
 import arenaEffectsJson from "../../content/experimental/status-effects.json" with { type: "json" };
-import type { EngineAction, EngineEvent, EngineGame, EnginePending, EngineSeat, EngineStatus } from "./engine-session.ts";
+import type { EngineAction, EngineGame, EnginePending, EngineSeat, EngineStatus } from "./engine-session.ts";
 import { previewAttack, previewDefense } from "../../engine/preview.mjs";
 import { cloneGame } from "../../engine/game-clone.mjs";
 import { softFailure } from "../platform/soft-failure.ts";
@@ -21,7 +21,6 @@ export type Exchange = {
 
 /** A card by catalog ID, in the printing the game deals (app/mat/session-card-name.ts). */
 const cardIn = (game: EngineGame, catalogId: unknown) => sessionCard(game as unknown as CardNameSource, catalogId);
-const cardNameIn = (game: EngineGame, catalogId: unknown) => cardIn(game, catalogId)?.name ?? (typeof catalogId === "string" ? catalogId : "a card");
 
 /** The mat's phase vocabulary (its CSS keys) for the human seat. */
 export function matPhase(game: EngineGame, human: number): MatPhase {
@@ -221,140 +220,6 @@ export function latestExchange(game: EngineGame): Exchange | null {
     };
   }
   return null;
-}
-
-export function fightLog(game: EngineGame, human: number, limit = 32): string[] {
-  return fightLogEntries(game, human, limit).map((entry) => entry.line);
-}
-
-/**
- * One fight-log line with where it sits in the engine's event log (`at`) and whose choices it records (`seats`: the
- * striker of an attack and a defender who played a Defense; the player of anything else; none for the table's own
- * events), so the mat can mark the plays Auto made for you (app/mat/auto-battle-controls.ts).
- */
-export type FightLogEntry = { at: number; line: string; seats: number[] };
-
-/** The fight log, newest first, as entries. */
-export function fightLogEntries(game: EngineGame, human: number, limit = 32): FightLogEntry[] {
-  const name = (id: unknown) => typeof id === "number" && game.players[id] ? (id === human ? "You" : game.players[id].character.name) : "Someone";
-  const possessive = (id: unknown) => id === human ? "your" : `${name(id)}'s`;
-  const verb = (id: unknown, you: string, other: string) => id === human ? you : other;
-  const cardName = (catalogId: unknown) => cardNameIn(game, catalogId);
-  // A Second Printing Location shares its catalog ID with a First Printing one, so its events carry its own name.
-  const placeName = (event: EngineEvent) => typeof event.name === "string" ? event.name : cardName(event.location);
-  const entries: FightLogEntry[] = [];
-  const from = Math.max(0, game.events.length - 160);
-  game.events.slice(from).forEach((event, index) => {
-    const line = describe(event);
-    if (line) entries.push({ at: from + index, line, seats: choosersOf(event) });
-  });
-  return entries.slice(-limit).reverse();
-
-  function describe(event: EngineEvent): string | null {
-    switch (event.type) {
-      case "attack": return Number(event.damage) > 0
-        ? `${name(event.attacker)} ${verb(event.attacker, "hit", "hits")} ${name(event.defender)} with ${cardName(event.card)} for ${event.damage}. Attack ${event.attack} vs Defense ${event.block}.`
-        : `${name(event.defender)} ${verb(event.defender, "block", "blocks")} ${possessive(event.attacker)} ${cardName(event.card)}${event.defense ? ` with ${cardName(event.defense)}` : ""}. Attack ${event.attack} vs Defense ${event.block}.`;
-      case "knockout": return `K.O.! ${name(event.player)} ${verb(event.player, "are", "is")} down.`;
-      // Tag Team and Free-for-All: who comes in, who is out, and whom a player names as their target.
-      case "tag": return `${name(event.player)} ${verb(event.player, "tag", "tags")} in ${cardName(event.character)}.`;
-      case "replacement": return `${cardName(event.character)} ${verb(event.player, "steps in for you", "steps in")}.`;
-      case "elimination": return `${name(event.player)} ${verb(event.player, "are", "is")} out of the match.`;
-      case "target": return `${name(event.player)} ${verb(event.player, "target", "targets")} ${name(event.target)}.`;
-      case "promotion": return `${name(event.player)} ${verb(event.player, "promote", "promotes")} to ${event.belt} Belt.`;
-      case "belt-exam": return `${name(event.player)} ${verb(event.player, "complete", "completes")} a Belt Exam.`;
-      case "scene-change": return `Scene Change: ${placeName(event)}.`;
-      case "location-used": return `${name(event.player)} ${verb(event.player, "use", "uses")} the scene: ${placeName(event)}.`;
-      case "scene-exit-requested": return "The scene is wrapping up: it changes once this action is done.";
-      case "scene-state": return sceneStateLine(placeName(event), event.value, event.key);
-      // A choice each player made for the scene, revealed together ("each player secretly chooses a zone").
-      case "scene-choices": return sceneChoicesLine(placeName(event), event.values, name);
-      case "scene-collected": return Array.isArray(event.values) ? `${placeName(event)}: Hits so far in ${event.values.join(", ")}.` : null;
-      case "purchase": return `${name(event.player)} ${verb(event.player, "buy", "buys")} ${cardName(event.card)} for ${event.cost} Focus.`;
-      // What Gold Stars bought (engine/seat-upgrades.mjs): a commendation ability firing, a refined copy bought.
-      case "commendation": return event.action === "heal" ? `Field Commendation: ${name(event.player)} ${verb(event.player, "heal", "heals")} ${event.amount}.` : null;
-      case "refined": return `${possessive(event.player).replace(/^./, (letter) => letter.toUpperCase())} ${cardName(event.card)} is refined: +${event.amount} ${event.stat}.`;
-      case "combo-learned": return `${name(event.player)} ${verb(event.player, "learn", "learns")} ${cardName(event.combo)}.`;
-      // A quiet Breakthrough: the offer waits as a chip beside the mat; an unanswered one lapses.
-      case "combo-breakthrough": return event.standing ? `Breakthrough! ${name(event.player)} ${verb(event.player, "find", "finds")} ${cardName((event.offers as string[])[0])}${event.player === human ? ": open the chip to learn it" : ""}.` : null;
-      case "combo-offer-lapsed": return `${possessive(event.player).replace(/^./, (letter) => letter.toUpperCase())} Breakthrough offer for ${cardName(event.combo)} lapses.`;
-      case "combo-completed": return `Combo! ${possessive(event.player).replace(/^./, (letter) => letter.toUpperCase())} ${cardName(event.combo)} fires.`;
-      case "defense-practice": return `${name(event.player)} ${verb(event.player, "practice", "practices")} ${cardName(event.card)} for ${event.focus} Focus.`;
-      case "bad-habit-focus": return `${name(event.player)} ${verb(event.player, "cash", "cashes")} in a Bad Habit for ${event.focus} Focus.`;
-      case "equipment-broke": return `Snap! ${possessive(event.player).replace(/^./, (letter) => letter.toUpperCase())} ${cardName(event.card)} breaks and goes to Scrap.`;
-      case "card-destroyed": return `${possessive(event.player).replace(/^./, (letter) => letter.toUpperCase())} ${cardName(event.card)} is destroyed.`;
-      case "training-stripe-awarded": return `${name(event.player)} ${verb(event.player, "earn", "earns")} a Training Stripe.`;
-      case "training-stripe-spent": return `${name(event.player)} ${verb(event.player, "spend", "spends")} a Training Stripe to heal.`;
-      case "victory": return `${name(event.player)} ${verb(event.player, "win", "wins")}.`;
-      // A deck shuffle (docs/deck-shuffle.md): the opening deal stays quiet; a refill or an effect gets a line.
-      case "shuffle": return shuffleLine(event, name(event.player), possessive(event.player), event.player === human);
-      case "card-boxed": return `${possessive(event.player).replace(/^./, (letter) => letter.toUpperCase())} ${cardName(event.card)} is used up and returns to the box.`;
-      case "reaction": return `${name(event.player)} ${verb(event.player, "react", "reacts")} with ${cardName(event.card)}.`;
-      case "attack-spent": return `${possessive(event.attacker).replace(/^./, (letter) => letter.toUpperCase())} ${cardName(event.card)} finds nobody there: ${name(event.defender)} ${verb(event.defender, "are", "is")} untargetable.`;
-      case "unsupported-effect": return `${cardName(event.card)}: part of this effect is not automated yet.`;
-      case "cards-revealed": return `${cardName(event.source)}: ${name(event.player)} ${verb(event.player, "reveal", "reveals")} ${revealedList((Array.isArray(event.cards) ? event.cards : []).map(cardName))}.`;
-      case "scene-discount": return `${placeName(event)}: ${possessive(event.player)} ${cardName(event.card)} costs ${event.amount} less Focus.`;
-      case "equipment-returned": return `${name(event.player)} ${verb(event.player, "take", "takes")} ${cardName(event.card)} back to hand.`;
-      // A Learned Combo that replays an Attack or commits a Defense, and Armor a Combo's Hit knocks off a fighter.
-      case "combo-replay": return `${cardName(event.combo)}: ${name(event.player)} ${verb(event.player, "replay", "replays")} ${cardName(event.card)} against ${name(event.target)}.`;
-      // A bounded repeat's next strike, a bet marked and a Kata skipped at a Location (card unlocks wave 6).
-      case "repeat-strike": return `${possessive(event.player).replace(/^./, (letter) => letter.toUpperCase())} ${cardName(event.card)} strikes again (strike ${event.strike}).`;
-      case "scene-bet": return `${placeName(event)}: ${name(event.player)} ${verb(event.player, "bet", "bets")} on ${cardName(event.card)}.`;
-      case "scene-kata-skipped": return `${placeName(event)}: ${name(event.player)} ${verb(event.player, "skip", "skips")} the effect of ${cardName(event.card)} for bonus Focus.`;
-      // A scene mark on a fighter, and an Attack's printed Focus traded for Flow: the mat says so (nothing else shows them).
-      case "scene-defense-mark": return `${placeName(event)}: ${possessive(event.player)} fighter is marked; the next Defense they play gains +${event.guard} Guard.`;
-      case "scene-focus-replaced": return `${placeName(event)}: ${possessive(event.player)} ${cardName(event.card)} makes no printed Focus; it gains Flow instead.`;
-      case "combo-defense": return `${cardName(event.combo)}: ${name(event.player)} ${verb(event.player, "defend", "defends")} with ${cardName(event.card)}.`;
-      case "equipment-discarded": return `${possessive(event.player).replace(/^./, (letter) => letter.toUpperCase())} ${cardName(event.card)} is knocked off and discarded.`;
-      case "reveal-replaced": return event.kind === "market" ? `${name(event.player)} ${verb(event.player, "discard", "discards")} ${cardName(event.card)} from the Market; its slot refills.` : null;
-      case "purchase-surcharge": return `${cardName(event.card)}: ${possessive(event.player)} next paid Market purchase this round costs ${event.amount} more Focus.`;
-      case "fighter-restricted": return restrictionLine(cardName(event.source), name(event.player), event.actions);
-      default: return null;
-    }
-  }
-}
-
-/** The seats whose choices a logged event records: an attack's striker, and its defender when they played a Defense. */
-function choosersOf(event: EngineEvent): number[] {
-  // A shuffle is something the table does to a deck, never a choice Auto made.
-  if (event.type === "shuffle") return [];
-  const seats = event.type === "attack" ? [event.attacker, event.defense ? event.defender : null] : [event.player];
-  return seats.filter((seat): seat is number => typeof seat === "number");
-}
-
-/** A deck shuffle as the log says it: "Parry shuffles the discard pile back into the deck (18 cards)." */
-export function shuffleLine(event: EngineEvent, who: string, whose: string, isYou: boolean): string | null {
-  const count = Number(event.cards) || 0;
-  const cards = `${count} card${count === 1 ? "" : "s"}`;
-  if (event.reason === "refill") return isYou ? `You shuffle your discard pile back into your deck (${cards}).` : `${who} shuffles the discard pile back into the deck (${cards}).`;
-  if (event.reason === "effect") return `${whose.replace(/^./, (letter) => letter.toUpperCase())} deck is shuffled (${cards}).`;
-  return null;
-}
-
-/** What a restriction on one fighter stops, as the log says it (engine restrictFighter actions). */
-const RESTRICTED_ACTIONS: Record<string, string> = { normalReversal: "make a Reversal before the next Honor", voluntaryTag: "tag out at the next Initiate" };
-function restrictionLine(source: string, who: string, actions: unknown): string | null {
-  const stopped = (Array.isArray(actions) ? actions : []).map((action) => RESTRICTED_ACTIONS[String(action)]).filter(Boolean);
-  return stopped.length ? `${source}: ${who} cannot ${stopped.join(" or ")}.` : null;
-}
-
-/** Each player's revealed scene choice, in seat order ("you chose Low; Kenji chose High"). */
-function sceneChoicesLine(place: string, values: unknown, name: (seat: unknown) => string): string | null {
-  if (!values || typeof values !== "object") return null;
-  const picks = Object.entries(values as Record<string, unknown>).map(([seat, value]) => `${name(Number(seat))} chose ${String(value)}`);
-  return picks.length ? `${place}: ${picks.join("; ")}.` : null;
-}
-
-/** Revealed cards by name ("Center Guard, Basic Jab"), or an empty hand. */
-function revealedList(names: string[]): string { return names.length ? names.join(", ") : "an empty hand"; }
-
-/** A Location's scene value as the log reads it: a marked zone ("Mark Mid"), the zone markers still here, or how many of
- * its counters are left ("the puddle"). */
-function sceneStateLine(place: string, value: unknown, key?: unknown): string | null {
-  if (typeof value === "string") return `${place}: the mark is on ${value}.`;
-  if (typeof value === "number") return `${place}: ${value ? `${value} ${String(key ?? "counter")} here` : `the ${String(key ?? "counter")} is used up`}.`;
-  if (!Array.isArray(value)) return null;
-  return value.length ? `${place}: markers still here: ${value.join(", ")}.` : `${place}: the last marker is taken.`;
 }
 
 /** The card an opponent has declared against you while you decide how to respond. */

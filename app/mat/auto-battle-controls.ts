@@ -10,7 +10,7 @@ import { controllerPolicies } from "../../engine/seat-control.mjs";
 import { cloneGame } from "../../engine/game-clone.mjs";
 import { handBack } from "../../engine/bout/control.mjs";
 import type { EngineAction, EngineEvent, EngineGame, EnginePending } from "./engine-session.ts";
-import type { FightLogEntry } from "./mat-view.ts";
+import type { FightLogEntry } from "./fight-log.ts";
 import type { TurnSplit } from "../result/merit-split.ts";
 import { saveKey, saveStorage } from "../platform/save-store.ts";
 import { autoStyleRecord, legacyAutoStyleRecord } from "../platform/save-manifest.ts";

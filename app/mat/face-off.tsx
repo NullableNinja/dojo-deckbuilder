@@ -20,12 +20,39 @@ function Bubble({ said }: { said: Said }) {
   return <blockquote className={`face-off-bubble${note ? ` is-${note}` : ""}`} key={`${said.id}:${said.text}`}>{note === "writes" ? <><small>writes</small> {said.text}</> : note === "captioned" ? <em>[{said.text}]</em> : `“${said.text}”`}</blockquote>;
 }
 
+const fighterArtOf = (seat: EngineSeat) => fighterIllustrationUrl(seat.character) ?? artistUrl(seat.character);
+
+/** One side of the ring: the fighter's art and name, with the last line they said; a Boss on the right is marked. */
+function FaceOffFighter({ seat, side, line, listening }: { seat: EngineSeat; side: "left" | "right"; line: Said | null; listening: boolean }) {
+  const art = fighterArtOf(seat);
+  return <figure className={`face-off-fighter face-off-fighter--${side}${side === "right" && seat.isBoss ? " is-boss" : ""}${listening ? " is-listening" : ""}`}>
+        {line && <Bubble said={line} />}
+        <img src={art} alt="" {...facingProps(art)} />
+        <figcaption>{seat.character.name}</figcaption>
+      </figure>;
+}
+
+/** How many conversation turns are showing. A conversation reveals one turn at a time; the bell waits until the last
+ *  line has been read, then rings by itself (longer when motion is still). */
+function useConversationPacing(talk: unknown, turnCount: number, still: boolean, done: { current: () => void }) {
+  const [shown, setShown] = useState(1);
+  useEffect(() => {
+    if (turnCount > 1 && shown < turnCount) { const timer = window.setTimeout(() => setShown((value) => value + 1), still ? TURN_MS + 600 : TURN_MS); return () => window.clearTimeout(timer); }
+  }, [turnCount, shown, still]);
+  useEffect(() => {
+    if (!talk) return;
+    const hold = Math.max(HOLD_MS, turnCount * TURN_MS + 2400) + (still ? 1500 : 0);
+    const timer = window.setTimeout(() => done.current(), hold);
+    return () => window.clearTimeout(timer);
+  }, [talk, still]); // eslint-disable-line react-hooks/exhaustive-deps
+  return shown;
+}
+
 export function FaceOff({ left, right, matchId, mode, still, briefing, onDone }: { left: EngineSeat; right: EngineSeat; matchId: string; mode: string; still: boolean; briefing?: EventContext; onDone: () => void }) {
   useShellHold("reveal");
   const leftId = left.character.catalogId ?? "", rightId = right.character.catalogId ?? "";
   const talk = useFaceOffBanter({ matchId, mode, left: leftId, right: rightId, rightIsBoss: Boolean(right.isBoss) });
   const turns = talk?.kind === "conversation" ? talk.turns : [];
-  const [shown, setShown] = useState(1);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const done = useRef(onDone);
@@ -38,16 +65,7 @@ export function FaceOff({ left, right, matchId, mode, still, briefing, onDone }:
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-  // A conversation reveals one turn at a time; the bell waits until the last line has been read.
-  useEffect(() => {
-    if (turns.length > 1 && shown < turns.length) { const timer = window.setTimeout(() => setShown((value) => value + 1), still ? TURN_MS + 600 : TURN_MS); return () => window.clearTimeout(timer); }
-  }, [turns.length, shown, still]);
-  useEffect(() => {
-    if (!talk) return;
-    const hold = Math.max(HOLD_MS, turns.length * TURN_MS + 2400) + (still ? 1500 : 0);
-    const timer = window.setTimeout(() => done.current(), hold);
-    return () => window.clearTimeout(timer);
-  }, [talk, still]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shown = useConversationPacing(talk, turns.length, still, done);
   // Each side shows the latest line its own speaker has said, so speakers keep their identity whichever seat they sit in.
   const latest = (side: "left" | "right"): Said | null => {
     if (!talk || talk.kind === "silence") return null;
@@ -56,7 +74,6 @@ export function FaceOff({ left, right, matchId, mode, still, briefing, onDone }:
     return [...turns.slice(0, shown)].reverse().find((turn) => turn.speakerId === id) ?? null;
   };
   const current = turns[Math.min(shown, turns.length) - 1];
-  const art = (seat: EngineSeat) => fighterIllustrationUrl(seat.character) ?? artistUrl(seat.character);
   const rivalry = talk && talk.kind !== "silence" ? talk.rivalry ?? null : null;
   const leftLine = latest("left"), rightLine = latest("right");
   return <div className={`face-off${still ? " is-still" : ""}${talk?.kind === "conversation" ? " is-conversation" : ""}`} role="dialog" aria-modal="true" aria-labelledby="face-off-title" ref={dialogRef}>
@@ -66,17 +83,9 @@ export function FaceOff({ left, right, matchId, mode, still, briefing, onDone }:
     {!briefing && rivalry && <p className="face-off-rivalry"><span>Rivalry on file</span><b>{rivalry}</b></p>}
     {talk?.kind === "conversation" && !rivalry && !briefing && <p className="face-off-rivalry is-banter"><span>Overheard at the mat</span><b>{turns.length > 1 ? `${Math.min(shown, turns.length)} of ${turns.length}` : "Banter"}</b></p>}
     <div className="face-off-ring">
-      <figure className={`face-off-fighter face-off-fighter--left${current && current.speakerId !== leftId ? " is-listening" : ""}`}>
-        {leftLine && <Bubble said={leftLine} />}
-        <img src={art(left)} alt="" {...facingProps(art(left))} />
-        <figcaption>{left.character.name}</figcaption>
-      </figure>
+      <FaceOffFighter seat={left} side="left" line={leftLine} listening={Boolean(current && current.speakerId !== leftId)} />
       <b className="face-off-vs" aria-hidden="true">VS</b>
-      <figure className={`face-off-fighter face-off-fighter--right${right.isBoss ? " is-boss" : ""}${current && current.speakerId !== rightId ? " is-listening" : ""}`}>
-        {rightLine && <Bubble said={rightLine} />}
-        <img src={art(right)} alt="" {...facingProps(art(right))} />
-        <figcaption>{right.character.name}</figcaption>
-      </figure>
+      <FaceOffFighter seat={right} side="right" line={rightLine} listening={Boolean(current && current.speakerId !== rightId)} />
     </div>
     <p className="sr-only" aria-live="polite">{current ? `${current.speakerId === leftId ? left.character.name : right.character.name}: ${current.text}` : [leftLine, rightLine].filter(Boolean).map((line) => `${line!.speakerId === leftId ? left.character.name : right.character.name}: ${line!.text}`).join(". ")}</p>
     <button type="button" ref={buttonRef} className="bout-fight face-off-go" onClick={() => { playFoley("bell"); onDone(); }}>Fight! <span aria-hidden="true">→</span></button>
