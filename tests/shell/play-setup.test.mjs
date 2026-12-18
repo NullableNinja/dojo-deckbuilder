@@ -69,6 +69,6 @@ test("combat names are shared across formats, with named events taking precedenc
   assert.equal(matchLabel("standard-clash"), "Free-for-All");
   assert.equal(matchLabel("tag-team"), "Tag Team");
   assert.equal(matchLabel("dojo-drama"), "Boss Blitz");
-  assert.equal(matchLabel("dojo-drama", "case"), "Case Files");
+  assert.equal(matchLabel("dojo-drama", "case"), "Boss Blitz Cases", "the mode is Boss Blitz everywhere (docs/bosses-v3.md §11)");
   assert.equal(matchLabel("dojo-drama", "boss-preview"), "Boss preview");
 });

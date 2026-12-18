@@ -144,3 +144,4 @@ The pack opening was run from the keyboard at 360 and 1440, in both themes:
   - 44 passes were clean.
   - The other 4 were the same fault: in Collection → Cards, the binder's uncollected cards showed no focus ring, because the dashed "not collected" outline replaced it. Fixed (A11Y-D15); the re-run is clean.
 - **#162 (the Ladder pre-run and run view):** axe at 360 and 1440 in both themes is clean. A keyboard-only Tab pass of `#ladder` (60–62 stops) shows a visible focus change at every stop, with nothing hidden or off-screen.
+- **#207 (the result's step bar and next reward):** a keyboard-only match played to its end with Auto, at 360 and 1440 in both themes. axe is clean on the finished result, every Tab stop shows a ring, and nothing animates under reduced motion. The new "+N" tag animation sits inside `@media (prefers-reduced-motion: no-preference)` and the Motion setting.
