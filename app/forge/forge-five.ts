@@ -18,7 +18,7 @@ type ForgePolicy = { activities: string[]; excluded: string[] };
 export const FORGE_FIVE_POLICY = (menuJson as unknown as { forgeFive: ForgePolicy }).forgeFive;
 export const FORGE_MARKET = marketRules(menuJson) as { copiesEach: number; openingRow: number; maxCards: number };
 
-export type ForgeSpec = ReturnType<typeof entrySpec>;
+type ForgeSpec = ReturnType<typeof entrySpec>;
 /** What a match may bring: the specs of the Forge Five in their open slots, and the player's Play switch. */
 export type ForgeFiveHand = { specs: ForgeSpec[]; on: boolean };
 const NO_FORGE_FIVE: ForgeFiveHand = { specs: [], on: false };

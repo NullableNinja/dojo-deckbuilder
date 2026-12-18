@@ -1,3 +1,5 @@
+// A hook that reports when an element comes near the viewport, so optional content loads only as it is about to be
+// seen.
 import { useEffect, useRef, useState } from "react";
 
 /** Load optional content as it approaches view. A direct link can reveal it immediately. */

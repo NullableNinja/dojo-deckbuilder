@@ -42,7 +42,7 @@ export type RulesStepProps = {
   onRules: () => void;
   /** The Free-for-All's opponent count; null for the other formats. */
   opponents: { value: number; onChange: (count: number) => void } | null;
-  launchLabel: string;
+  startLabel: string;
   launchDisabled: boolean;
   onLaunch: () => void;
 };
@@ -67,7 +67,7 @@ function TableRulesPanel({ settings, onSettings, edition, sessionMode, fighterId
         </>;
 }
 
-export function RulesStep({ mode, sessionMode, edition, fighterId, format: selectedMode, about, settings, onSettings, onReset, onRules, opponents, launchLabel, launchDisabled, onLaunch }: RulesStepProps) {
+export function RulesStep({ mode, sessionMode, edition, fighterId, format: selectedMode, about, settings, onSettings, onReset, onRules, opponents, startLabel, launchDisabled, onLaunch }: RulesStepProps) {
   const bossMode = mode === "boss-blitz";
   const summary = useCareerSummary();
   const difficultyOptions = (Object.entries(DIFFICULTIES) as [Difficulty, (typeof DIFFICULTIES)[Difficulty]][]).map(([id, option]) => {
@@ -110,7 +110,7 @@ export function RulesStep({ mode, sessionMode, edition, fighterId, format: selec
         <SetupPayroll mode={mode} difficulty={settings.difficulty} />
         <button type="button" className="button ghost" onClick={onReset}>Reset match rules</button>
         <small className="play-field-hint">Resets opponent difficulty, table rules, and house rules.</small>
-        <button type="button" className="button primary field-test-launch play-launch" disabled={launchDisabled} onClick={onLaunch}>{launchLabel} <span aria-hidden="true">→</span></button>
+        <button type="button" className="button primary field-test-launch play-launch" disabled={launchDisabled} onClick={onLaunch}>{startLabel} <span aria-hidden="true">→</span></button>
       </aside>
     </div>
   </>;

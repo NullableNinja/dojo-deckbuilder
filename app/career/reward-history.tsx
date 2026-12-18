@@ -1,3 +1,4 @@
+// The reward history on Today: recent receipts, each titled by where the reward came from.
 import { useState } from "react";
 import { eventLabel, matchLabel } from "../result/match-events.ts";
 import { economy, type CareerState } from "./career.ts";

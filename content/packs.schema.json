@@ -555,7 +555,6 @@
               "startingCharacters": { "type": "array", "items": { "$ref": "#/$defs/catalogId" } },
               "characterLevels": { "type": "object", "additionalProperties": { "$ref": "#/$defs/positiveInteger" } },
               "bossLevels": { "type": "object", "additionalProperties": { "$ref": "#/$defs/positiveInteger" } },
-              "backPay": { "type": "array", "description": "Reward kinds this track added: paid once for the levels a moved career already held.", "items": { "$ref": "#/$defs/id" } },
               "foilOrderConversion": {
                 "type": "object",
                 "description": "Foil-order progress under the old rules (a card stamped to the cheap order price, in a completed series, not yet foil) becomes Foil Sheets: one per cardsPerSheet such cards, rounded up.",

@@ -179,11 +179,22 @@ const BY_ID = new Map(MANUAL_ENTRIES.map((entry) => [entry.id, entry]));
 const BY_NAME = new Map(MANUAL_ENTRIES.map((entry) => [slugOf(entry.term), entry]));
 /** An entry by its id, or by its name as an old link wrote it (#glossary/Focus Cost, #rulings/house/Steal the Belt). */
 export const manualEntry = (id: string | undefined) => (id ? BY_ID.get(slugOf(id)) ?? BY_NAME.get(slugOf(id)) ?? null : null);
-export const tabEntries = (tab: ManualTab) => MANUAL_ENTRIES.filter((entry) => entry.tab === tab);
+/**
+ * Draft entries (new wording that waits for the owner's approval) are listed only in development builds: production
+ * holds them back from the index, the searches and "See also" (design study W1-25). A direct link and a term slip still
+ * open one, unstamped. Under Node (the tests) `import.meta.env` is undefined, so drafts are held back there too.
+ */
+export const SHOW_DRAFTS: boolean = Boolean((import.meta.env ?? {}).DEV);
+type Listing = { drafts?: boolean };
+/** Whether an entry is listed (index, search, "See also") in this build. */
+export const isListed = (entry: ManualEntry, { drafts = SHOW_DRAFTS }: Listing = {}) => drafts || !entry.draft;
+/** Whether an entry shows its draft stamp: only where drafts are listed, so players never see the approval workflow. */
+export const isStamped = (entry: ManualEntry, { drafts = SHOW_DRAFTS }: Listing = {}) => drafts && entry.draft;
+export const tabEntries = (tab: ManualTab, listing: Listing = {}) => MANUAL_ENTRIES.filter((entry) => entry.tab === tab && isListed(entry, listing));
 export const draftEntries = () => MANUAL_ENTRIES.filter((entry) => entry.draft);
 
 /** One of the four jobs the modes do (docs/cleanup/story-ladder-overlap.md §4): its label, its line, its modes' entries. */
-export type ModeJob = { id: string; label: string; line: string; entries: ManualEntry[] };
+type ModeJob = { id: string; label: string; line: string; entries: ManualEntry[] };
 export const MODE_JOBS: readonly ModeJob[] = (manualJson.modes.jobs as { id: string; label: string; line: string; modes: string[] }[]).map((job) => ({
   id: job.id, label: job.label, line: job.line,
   entries: job.modes.map((id) => {
@@ -194,8 +205,8 @@ export const MODE_JOBS: readonly ModeJob[] = (manualJson.modes.jobs as { id: str
 }));
 
 /** A tab's entries in its topics, in the filed order (Terms by its five topics, Rulings by topic, A-Z inside each). */
-export function tabTopics(tab: ManualTab): { topic: string; entries: ManualEntry[] }[] {
-  const entries = tabEntries(tab);
+export function tabTopics(tab: ManualTab, listing: Listing = {}): { topic: string; entries: ManualEntry[] }[] {
+  const entries = tabEntries(tab, listing);
   const filed = tab === "modes" ? manualJson.modes.groups.map((group) => group.label) : ((manualJson.topics as Record<string, string[]>)[tab] ?? []);
   const order = [...filed, ...[...new Set(entries.map((entry) => entry.topic))].filter((topic) => !filed.includes(topic)).sort()];
   const sorted = (list: ManualEntry[]) => (tab === "modes" ? list : [...list].sort((a, b) => a.term.localeCompare(b.term)));
@@ -211,7 +222,7 @@ const matches = (haystack: string, needle: string) => ` ${normal(haystack)} `.in
  * The Manual's own search, over every tab: a name or alias that starts with the words ranks first, then a gist, then
  * the full meaning. "XP" finds Merit (an alias) and the rules word XP; "tickets" finds Booster Ticket.
  */
-export function searchManual(query: string): ManualEntry[] {
+export function searchManual(query: string, listing: Listing = {}): ManualEntry[] {
   const needle = normal(query);
   if (!needle) return [];
   const rank = (entry: ManualEntry) => {
@@ -222,7 +233,7 @@ export function searchManual(query: string): ManualEntry[] {
     if (matches(`${entry.meaning} ${entry.note ?? ""} ${entry.topic}`, needle)) return 3;
     return -1;
   };
-  return MANUAL_ENTRIES.map((entry) => ({ entry, score: rank(entry) }))
+  return MANUAL_ENTRIES.filter((entry) => isListed(entry, listing)).map((entry) => ({ entry, score: rank(entry) }))
     .filter((hit) => hit.score >= 0)
     .sort((a, b) => a.score - b.score || a.entry.term.localeCompare(b.entry.term))
     .map((hit) => hit.entry);

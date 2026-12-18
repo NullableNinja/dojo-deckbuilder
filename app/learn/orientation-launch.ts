@@ -8,7 +8,7 @@ import { saveKey } from "../platform/save-manifest.ts";
 
 type OrientationStatus = { completed: boolean; won: boolean; declined?: true };
 
-export const orientationRecord = defineRecord<OrientationStatus>({
+const orientationRecord = defineRecord<OrientationStatus>({
   key: saveKey("paper-fu-orientation-v1"),
   version: 1,
   parse: (value) => {

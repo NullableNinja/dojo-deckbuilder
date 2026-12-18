@@ -34,8 +34,6 @@ export const LADDER_ONLY = Object.freeze([
 
 /** Reviewed uses that are not the other mode's word. Each names the file and the exact text it allows. */
 export const EXCEPTIONS = Object.freeze([
-  { file: "content/story/packages/act-one-invoices/chapters/parry-4/events.json", word: "fork", text: "Forks on the left. Knives on the right.", why: "table cutlery, not a route fork" },
-  { file: "content/story/packages/act-one-invoices/chapters/parry-4/board.json", word: "grudge match", text: "Grudge match at the hatch", pending: "renamed in Story round 2 (docs/for-chatgpt/story-round-2.md, Batch 2)" },
   { file: "content/field-test.json", word: "Desk Item", text: "win for a Desk Item.", pending: "Performance Bonus copy is the owner's one-at-a-time pass (docs/ladder-balance.md §5)" },
 ]);
 
@@ -48,18 +46,18 @@ function* stringsOf(value, path) {
   }
 }
 
-const exceptionFor = (file, word, text) => EXCEPTIONS.find((entry) => entry.file === file && entry.word === word && text.includes(entry.text));
+const exceptionFor = (file, word, text, exceptions) => exceptions.find((entry) => entry.file === file && entry.word === word && text.includes(entry.text));
 
 /**
  * The reserved words a piece of data uses, one line each: `file: path uses "word", a <owner> word`. `words` is
  * STORY_ONLY or LADDER_ONLY; `owner` names the mode that owns them. Hits with a pending exception are `warnings`.
  */
-export function reservedWordProblems(file, data, words, owner) {
+export function reservedWordProblems(file, data, words, owner, exceptions = EXCEPTIONS) {
   const errors = [], warnings = [];
   for (const { path, text } of stringsOf(data, "")) {
     for (const { word, pattern } of words) {
       if (!pattern.test(text)) continue;
-      const exception = exceptionFor(file, word, text);
+      const exception = exceptionFor(file, word, text, exceptions);
       const line = `${file}: ${path || "(root)"} uses "${word}", a ${owner} word (docs/cleanup/story-ladder-overlap.md §4)`;
       if (!exception) errors.push(line);
       else if (exception.pending) warnings.push(`${line}; pending: ${exception.pending}`);

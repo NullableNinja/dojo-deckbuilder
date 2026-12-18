@@ -15,7 +15,7 @@ import heroCards from "../../content/hero-cards.json";
 import { FloorClearedNote } from "./ladder-floor-ui";
 import "./ladder-map.css";
 
-const STOP_LABEL: Record<StopKind, string> = { bout: "Bout", elite: "Elite", boss: "Floor boss", boon: "Lucky find", supply: "Supply Closet", vending: "Vending", event: "Incident", infirmary: "Infirmary", rival: "Grudge match", shop: "Merchant", fork: "Fork" };
+const STOP_LABEL: Record<StopKind, string> = { bout: "Bout", elite: "Elite", boss: "Floor boss", boon: "Lucky find", supply: "Supply Closet", vending: "Vending", event: "Incident", infirmary: "Infirmary", rival: "Grudge match", shop: "Merchant", fork: "Fork", corridor: "Corridor" };
 /** What an event stop is called by the deck it deals from (a half floor's landing, door, Coffee Break, ...). */
 export const DECK_LABEL: Record<string, string> = { office: "Incident", landing: "Landing", door: "The door", "coffee-break": "Coffee Break", wager: "Office Pool", errand: "Errand", payoff: "Errand" };
 /** A stop's name on the map and the stage: its deck's name for an event stop, else its kind's. */
@@ -41,6 +41,7 @@ const LADDER_ICONS: Record<string, ReactNode> = {
   vending: <><rect {...stroke} x="5" y="3" width="14" height="18" rx="2" /><path {...stroke} d="M8 7h5M8 11h5M8 15h5M16 7v8" /></>,
   event: <><path {...stroke} d="M9.2 9a3 3 0 1 1 4.3 2.7c-.9.5-1.5 1.2-1.5 2.3M12 18h.01" /><circle {...stroke} cx="12" cy="12" r="9" /></>,
   infirmary: <><path {...stroke} d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z" /></>,
+  corridor: HALF_FLOOR_ICONS.corridor,
 };
 
 /**

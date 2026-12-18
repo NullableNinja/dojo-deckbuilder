@@ -56,7 +56,7 @@ export const CLOUD_SAVE_VERSION = 1;
  * the sync stops as "outdated" until the page is reloaded onto the newer build. An unreadable row of this version or
  * an older one may still be replaced.
  */
-export function isNewerCloudSave(value: unknown): boolean {
+function isNewerCloudSave(value: unknown): boolean {
   const save = value as { format?: unknown; version?: unknown } | null;
   return Boolean(save) && typeof save === "object" && save!.format === "paper-fu-profile" && typeof save!.version === "number" && save!.version > CLOUD_SAVE_VERSION;
 }

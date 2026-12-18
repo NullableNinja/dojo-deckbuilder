@@ -2,7 +2,7 @@
 // through positions (engine/positions.mjs), and a run that ends on a loss or after the last boss.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { boutSetup, chooseIncident, chooseLane, currentStop, eliteReward, incidentFor, isFight, canAfford, endingFor, floorsCleared, FLOORS, flavorFor, newRun as dealRun, nextBest, offersFor, rerollOffers, rerollsLeft, grantReroll, opponentFor, passStop, recordBout, references, runForgeFive, shreddable, STOPS, takeOffer } from "../../app/ladder/ladder-run.ts";
+import { boutSetup, chooseCorridor, chooseIncident, corridorFor, chooseLane, currentStop, eliteReward, incidentFor, isFight, canAfford, endingFor, floorsCleared, FLOORS, flavorFor, newRun as dealRun, nextBest, offersFor, rerollOffers, rerollsLeft, grantReroll, opponentFor, passStop, recordBout, references, runForgeFive, shreddable, STOPS, takeOffer } from "../../app/ladder/ladder-run.ts";
 import { boutStory } from "../../app/ladder/ladder-bout-lines.ts";
 import { reelBeats } from "../../app/mat/bout-reel.ts";
 import { EngineSession } from "../../app/mat/engine-session.ts";
@@ -17,6 +17,7 @@ const newRun = (...args) => { const { buildingNotice: _notice, ...run } = dealRu
 const clearStop = (run) => {
   const kind = currentStop(run).kind;
   if (kind === "fork") return chooseLane(run, "a");
+  if (kind === "corridor") { const corridor = corridorFor(run); return chooseCorridor(run, corridor.choices.findLastIndex((choice) => !choice.disabled)); }
   if (kind === "event") { const incident = incidentFor(run); if (!incident) return passStop(run); const index = incident.choices.findLastIndex((choice) => !choice.disabled); return chooseIncident(run, index); }
   const offer = offersFor(run).find((entry) => canAfford(run, entry));
   return offer ? takeOffer(run, offer) : passStop(run);

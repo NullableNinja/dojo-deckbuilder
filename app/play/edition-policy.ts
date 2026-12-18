@@ -30,7 +30,7 @@ export type EditionPolicy = {
 };
 export type Activity = keyof typeof policyJson.activities;
 /** The player, as older callers still pass them: no longer read, since the printing pick is retired (cut-over M12). */
-export type PlayerPrinting = { pick?: Edition | null; firstPrintingCleared?: boolean };
+type PlayerPrinting = { pick?: Edition | null; firstPrintingCleared?: boolean };
 
 export const EDITION_POLICY: EditionPolicy = { ...(policyJson as EditionPolicy), secondPrintingWaits: modesJson.waitsFor };
 export const ACTIVITIES = Object.keys(policyJson.activities) as Activity[];
