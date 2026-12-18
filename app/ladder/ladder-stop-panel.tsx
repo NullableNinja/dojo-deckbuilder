@@ -1,7 +1,7 @@
 // The Corporate Ladder's stop panel, in the run view's stage (app/ladder/ladder-run-view.tsx): the stop the run is on,
 // with its header and its choice (a bout, an incident, finds, the Infirmary, a fork, the merchant or the corridor). Every stop is
 // drawn from what app/ladder/ladder-run.ts deals; nothing here reads a card, event or layout ID.
-import { useId, useState, type ReactNode, type RefObject } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { facingProps } from "../cards/card-art";
 import { economy } from "../career/career";
 import { opponentHpWords } from "../career/spare-uniform";
@@ -119,7 +119,7 @@ function BoutNotes({ run, rival, handFloor }: { run: FieldRun; rival: boolean; h
 }
 
 /** A bout, an elite, a boss or a grudge match: who you face, its twist and stakes, and how to play it. */
-function BoutPanel({ run, stop, compact, controls, onSkip, briefing }: { run: FieldRun; stop: Stop; compact: boolean; controls: BoutControls; onSkip: () => void; briefing?: ReactNode }) {
+function BoutPanel({ run, stop, compact, controls, onSkip, lead, briefing }: { run: FieldRun; stop: Stop; compact: boolean; controls: BoutControls; onSkip: () => void; lead?: ReactNode; briefing?: ReactNode }) {
   const { chain, after, battling, autoError, watch, onWatch, onAuto, onFightYourself, onResume, boutHeading, grudgeOpen, onGrudgeClosed } = controls;
   const setup = boutSetup(run);
   const opponent = BY_ID.get(setup.opponentId);
@@ -145,6 +145,7 @@ function BoutPanel({ run, stop, compact, controls, onSkip, briefing }: { run: Fi
     {!onResume && payEstimate && <LadderObjectivePreview preview={payEstimate} activeId={handPayId} autoId={autoPayId} showMeter={compact} />}
   </>;
   return <div className={`field-bout${rival ? " field-bout--grudge" : ""}`}>
+    {lead && <div className="field-bout-lead">{lead}</div>}
     {/* W2-12: each side's HP under its portrait, and the opponent's difficulty, where the eye already is. */}
     <div className="field-versus">
       <figure><img src={portrait(run.fighterId)} alt="" {...facingProps(portrait(run.fighterId))} /><figcaption><b>{run.hp}/{run.maxHp} HP</b><span>You</span></figcaption></figure>
@@ -196,21 +197,46 @@ function InfirmaryPanel({ run, save }: { run: FieldRun; save: (next: FieldRun) =
   return <ChoicePanel eyebrow="Infirmary" title={infirmary.title} text={infirmary.text} choices={infirmary.choices} onChoose={(index) => save(directLadderChoice(run, chooseInfirmary(run, index)))} />;
 }
 
+/**
+ * A stop's flavor line. On a phone it keeps to two lines (W2-12); when the text runs longer, a More button opens the rest
+ * (and Less folds it again), so nothing is cut without a way to read it.
+ */
+function FlavorLine({ text, clamp }: { text: string; clamp: boolean }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const [long, setLong] = useState(false);
+  useLayoutEffect(() => {
+    const line = ref.current;
+    if (line && clamp && !open) setLong(line.scrollHeight > line.clientHeight + 1);
+  }, [text, clamp, open]);
+  const folded = clamp && !open;
+  return <div className="field-flavor-line">
+    <p ref={ref} id={id} className={`field-flavor${folded ? " is-clamped" : ""}`}>{text}</p>
+    {clamp && (long || open) && <button type="button" className="field-flavor-more" aria-expanded={open} aria-controls={id} onClick={() => setOpen((value) => !value)}>{open ? "Less" : "More"}</button>}
+  </div>;
+}
+
 /** The stop the run is on: its header, place line, notice and flavour, then its own choice. */
 export function StopPanel({ run, stop, compact, save, controls }: { run: FieldRun; stop: Stop; compact: boolean; save: (next: FieldRun) => void; controls: BoutControls }) {
   const fork = stop.kind === "fork" ? forkFor(run) : null;
   const shop = stop.kind === "shop" ? shopFor(run) : null;
   const fight = isFight(stop.kind);
+  // W2-12: where you are and the stop's flavor are the fight's context, so on a phone they lead the bout card, above the
+  // VS (a wider screen already shows them above it). The rest of the briefing stays under the bout's buttons.
+  const stopLine = <span className="field-stop-label">{placeWords(run)} · {stopLabel(stop)}</span>;
+  const flavor = stop.kind !== "event" && flavorFor(run) ? <FlavorLine text={flavorFor(run)} clamp={compact} /> : null;
+  const leads = compact && fight;
   const briefing = <>
-    {run.stop === 0 && run.bouts.length === 0 && run.buildingNotice && !(compact && fight) && <NoticeSlip title={run.buildingNotice.title} line={run.buildingNotice.line} />}
+    {run.stop === 0 && run.bouts.length === 0 && run.buildingNotice && !leads && <NoticeSlip title={run.buildingNotice.title} line={run.buildingNotice.line} />}
     <StopHeader run={run} stop={stop} compact={compact} />
-    <span className="field-stop-label">{placeWords(run)} · {stopLabel(stop)}</span>
+    {!leads && stopLine}
     {run.notice?.at === run.stop && <p className="field-notice" role="status">{run.notice.die !== undefined && <PaperDie value={run.notice.die} small />}<b>{run.notice.title}.</b> {run.notice.text}</p>}
-    {stop.kind !== "event" && flavorFor(run) && <p className="field-flavor">{flavorFor(run)}</p>}
+    {!leads && flavor}
   </>;
   return <>
-    {!(compact && fight) && briefing}
-    {fight && <BoutPanel run={run} stop={stop} compact={compact} controls={controls} onSkip={() => save(passStop(run))} briefing={compact ? briefing : undefined} />}
+    {!leads && briefing}
+    {fight && <BoutPanel run={run} stop={stop} compact={compact} controls={controls} onSkip={() => save(passStop(run))} lead={leads ? <>{stopLine}{flavor}</> : undefined} briefing={compact ? briefing : undefined} />}
     {stop.kind === "event" && <EventPanel run={run} stop={stop} save={save} />}
     {(stop.kind === "boon" || stop.kind === "supply" || stop.kind === "vending") && <FieldOffers key={`${run.id}:${run.stop}`} run={run} kind={stop.kind} compact={compact} onSave={save} />}
     {stop.kind === "infirmary" && <InfirmaryPanel run={run} save={save} />}

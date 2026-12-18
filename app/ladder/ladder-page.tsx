@@ -13,11 +13,11 @@
 // live beside it: the run-start panel (ladder-run-start.tsx, fed by the run-starts.ts registry), the run view
 // (ladder-run-view.tsx) with its floor map (ladder-floor-map.tsx), stop panel, reports and reel slot, and the
 // Timesheet panel (ladder-timesheet-panel.tsx).
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { FIELD_TEST_KEY } from "./ladder-status";
 import { watchRecord } from "../result/watched-record";
 import { currentForgeFive } from "../forge/forge-five";
-import { careerFacts, fieldRunIsCurrent, newRun, readFieldTest, references, writeFieldTest, type FieldRun } from "./ladder-run";
+import { careerFacts, fieldRunIsCurrent, newRun, readFieldTest, references, writeFieldTest, type FieldBest, type FieldRun } from "./ladder-run";
 import { newRunSeed } from "./run-seeds";
 import { withStaff } from "./former-employees.ts";
 import "./ladder.css";
@@ -35,6 +35,18 @@ import { readTempContracts } from "./hiring/temp-contract-save";
 import { replaceRoute } from "../shell/routing";
 import { fileDirectedLadderPay } from "./ladder-objective-pay";
 import { RunView } from "./ladder-run-view";
+
+/** The page's hero: its title (where focus lands after a run starts), the intro and, on wide screens, the Timesheet. */
+function LadderHero({ title, intro, timesheet, best }: { title: RefObject<HTMLHeadingElement | null>; intro: boolean; timesheet: boolean; best: FieldBest }) {
+  return <header className="page-hero">
+    <div>
+      <span className="eyebrow">Department of Competitive Safety · probation exercise</span>
+      <h1 ref={title} id="field-title" tabIndex={-1}>The Corporate Ladder</h1>
+      {intro && <HeroIntro>Climb seven floors of office trouble. Fight or send your agent, upgrade your kit, and decide how much risk to take on the half floors. Your HP and deck carry between bouts. Clear floors to earn a commendation.</HeroIntro>}
+    </div>
+    {timesheet && <TimesheetPanel best={best} />}
+  </header>;
+}
 
 export function FieldTestPage({ view = "climb" }: { view?: LadderVariant }) {
   const compact = useMediaQuery("(max-width: 860px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape)");
@@ -78,14 +90,7 @@ export function FieldTestPage({ view = "climb" }: { view?: LadderVariant }) {
   const heroParts = !(compact && active);
 
   return <main className={`page-shell shell field-page${active ? " field-page--run" : showRun ? " field-page--ended" : ""}`} aria-labelledby="field-title">
-    <header className="page-hero">
-      <div>
-        <span className="eyebrow">Department of Competitive Safety · probation exercise</span>
-        <h1 ref={title} id="field-title" tabIndex={-1}>The Corporate Ladder</h1>
-        {heroParts && <HeroIntro>Climb seven floors of office trouble. Fight or send your agent, upgrade your kit, and decide how much risk to take on the half floors. Your HP and deck carry between bouts. Clear floors to earn a commendation.</HeroIntro>}
-      </div>
-      {!compact && <TimesheetPanel best={saved.best} />}
-    </header>
+    <LadderHero title={title} intro={heroParts} timesheet={!compact} best={saved.best} />
 
     {!run && compact && <RecordStrip best={saved.best} />}
     {!showRun && <RunStartPanel best={saved.best} onStart={start} compact={compact} variant={view} hiring={hiring} run={run} />}
