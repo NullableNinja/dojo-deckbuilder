@@ -20,9 +20,6 @@ const ICON: Record<V3LineKind, string[]> = {
   strike: ["icon-strike"], windup: ["icon-windup", "icon-strike"], guard: ["icon-guard"], status: ["icon-status"],
   deadline: ["icon-deadline"], part: ["icon-part"], flustered: ["stamp-flustered"],
 };
-/** A part's art by its id: the art queue's `<id>-<state>`, or the shipped plating and lock sets for their parts. */
-const PART_FALLBACK: Record<string, string> = { "warranty-plating": "warranty-plating", "acting-lock": "acting-lock" };
-
 function Icon({ kind }: { kind: V3LineKind }) {
   const src = ICON[kind].map(art).find(Boolean);
   return src ? <img className="boss-v3-icon" src={src} alt="" width={28} height={28} /> : <span className={`boss-v3-icon boss-v3-placeholder is-${kind}`} aria-hidden="true">{kind === "flustered" ? "!" : kind[0].toUpperCase()}</span>;
@@ -62,7 +59,7 @@ function WindupMeter({ windup }: { windup: NonNullable<BossV3Header["windup"]> }
 }
 
 function PartChip({ part }: { part: BossV3Header["parts"][number] }) {
-  const src = art(`${part.id}-${part.state}`) ?? art(`${PART_FALLBACK[part.id] ?? ""}-${part.state}`);
+  const src = art(`${part.id}-${part.state}`); // the art queue names part art `<part id>-<intact|cracked|broken>`
   return <span className={`boss-v3-part is-${part.state}`}>
     {src ? <img src={src} alt="" width={36} height={36} /> : <i className="boss-v3-placeholder is-part" aria-hidden="true">{part.name.split(" ").map((word) => word[0]).join("")}</i>}
     <span><b>{part.name}</b> {part.broken ? "Broken" : `${part.hp} / ${part.maxHp}`}</span>
