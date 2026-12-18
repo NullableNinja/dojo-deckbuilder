@@ -8,6 +8,8 @@
 //   node scripts/measure/battle-perf.mjs --seed 7 --out reports/battle-perf.json
 //   node scripts/measure/battle-perf.mjs --think 10000          wait 10 s on Play's setup screen before tapping Start
 //   node scripts/measure/battle-perf.mjs --http1                 serve over HTTP/1.1 (the default is HTTP/2 + gzip, as Pages)
+//   node scripts/measure/battle-perf.mjs --ab base-dist,head-dist --profile phone --out ab.json
+//                                                                the tap check: 48 taps a side, base and head interleaved
 //
 // What it measures, per profile:
 //   - load: first contentful paint, "ready" and time to interactive (ready, pushed past every long task until the main
@@ -24,7 +26,7 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { frameStats, round, tapStats } from "../lib/battle-perf-stats.mjs";
+import { frameStats, round, tapStats, tapVerdict } from "../lib/battle-perf-stats.mjs";
 import { serveDist } from "./perf-audit.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -45,6 +47,12 @@ const OPTIONS = {
   /** HTTP/2 over TLS with gzip, as GitHub Pages serves the site (scripts/measure/perf-audit.mjs); --http1 for HTTP/1.1. */
   http2: !args.includes("--http1"),
   out: flag("--out", join(ROOT, "reports/battle-perf.json")),
+  /** "base-dist,head-dist": the tap check's interleaved taps instead of the full probe (see measureAB). */
+  ab: flag("--ab", null)?.split(","),
+  /** Taps each side takes in --ab mode, over sessions of TAPS_PER_SESSION. */
+  tapsPerSide: Number(flag("--taps", 48)),
+  /** Calibration only: a busy-wait of this many ms in every head tap, to prove the check catches a slower build. */
+  slowHeadMs: Number(flag("--slow-head-ms", 0)),
 };
 
 // DevTools "Fast 3G" (562.5 ms RTT, 1.44 Mbit/s down) and CPU 4x: the same mid phone as scripts/measure/perf-audit.mjs.
@@ -55,7 +63,6 @@ const PROFILES = {
 };
 const BOUT_TIMEOUT_MS = 6 * 60_000;
 const QUIET_MS = 1000;
-const TAP_ROUNDS = 3;
 const RESULT_TEXT = /Incident Report|K\.O\. Poster/;
 
 // ---------- Serving ----------
@@ -86,9 +93,10 @@ function instruments({ seed, storage }) {
   requestAnimationFrame(tick);
 }
 
-async function openPage(browser, profile, storage = {}) {
+async function openPage(browser, profile, storage = {}, { slowTapMs = 0 } = {}) {
   const context = await browser.newContext({ ...profile.context, serviceWorkers: "block", ignoreHTTPSErrors: true });
   await context.addInitScript(instruments, { seed: OPTIONS.seed, storage });
+  if (slowTapMs) await context.addInitScript((ms) => addEventListener("pointerdown", () => { const until = performance.now() + ms; while (performance.now() < until) { /* calibration: a slower build's tap */ } }, true), slowTapMs);
   const page = await context.newPage();
   page.setDefaultTimeout(60_000);
   const cdp = await context.newCDPSession(page);
@@ -157,8 +165,8 @@ async function clearDialogs(page, maxMs = 15000) {
 }
 
 /** From #play to the mat's face-off: returns the ms from tapping Start duel to the Fight button showing, then quiet. */
-async function startMatch(page) {
-  await page.goto(`${BASE}#play`);
+async function startMatch(page, base = BASE) {
+  await page.goto(`${base}#play`);
   const normally = page.getByRole("button", { name: "Play normally" });
   // The first-match offer (app/learn/tour/guided-tours.tsx) opens on a fresh profile: decline it, as most players do.
   if (await attempt(normally.waitFor({ state: "visible", timeout: 8000 }))) await normally.click();
@@ -182,14 +190,15 @@ async function enterMat(page) {
 }
 
 /** Taps the playable hand cards and times each tap to the frame that answers it. */
-async function measureInput(page) {
+async function measureInput(page, { tapCount = 5, cycle = false } = {}) {
   await page.evaluate(() => { window.__battlePerf.taps.length = 0; window.__battlePerf.interactions.clear(); });
   // The phone hand (.pm-card) and the desktop hand (.qd-hand-card-face); junk cards cannot be played, so they are skipped.
   const cards = page.locator(".pm-card:not(.pm-card--starter), .qd-hand-card-face");
-  const count = Math.min(5, await cards.count());
+  const count = await cards.count();
+  // The probe taps each card once (up to 5); the tap check (--ab) goes round the hand until it has its taps.
+  const tapsToTake = cycle ? tapCount : Math.min(tapCount, count);
   // A tap selects a card (or opens its choice); Escape puts it back, so the hand is as it was for the next tap and the bout.
-  // Three rounds over the hand: Event Timing rounds to 8 ms, so a median of five taps cannot see a change under ~10%.
-  for (let index = 0; index < count * TAP_ROUNDS; index += 1) {
+  for (let index = 0; index < tapsToTake; index += 1) {
     await cards.nth(index % count).click({ force: true });
     await page.waitForTimeout(400);
     await page.keyboard.press("Escape");
@@ -197,7 +206,7 @@ async function measureInput(page) {
   }
   await page.waitForTimeout(500);
   const { taps, interactions } = await page.evaluate(() => ({ taps: window.__battlePerf.taps, interactions: [...window.__battlePerf.interactions.values()] }));
-  return { ...tapStats(taps), response: tapStats(interactions) };
+  return { ...tapStats(taps), response: tapStats(interactions), raw: taps, rawResponse: interactions };
 }
 
 /**
@@ -273,6 +282,49 @@ async function measureProfile(browser, name) {
   return { load, input, frames, memory };
 }
 
+// ---------- The tap check's interleaved taps (--ab) ----------
+/** Taps one tap-check session takes: a fresh mat, a few taps round the hand, closed (the next session is the other build). */
+const TAPS_PER_SESSION = 6;
+
+/** One session on a build: a new page, Start duel, the mat, TAPS_PER_SESSION taps. CPU as the profile; no network
+ * throttle (a tap's frame never waits on the network, and loading the mat on Fast 3G would only make the job longer). */
+async function tapSession(browser, profile, base, slowTapMs) {
+  const { context, page } = await openPage(browser, { ...profile, network: null }, {}, { slowTapMs });
+  try {
+    await startMatch(page, base);
+    await enterMat(page);
+    const input = await measureInput(page, { tapCount: TAPS_PER_SESSION, cycle: true });
+    return { taps: input.raw, response: input.rawResponse };
+  } finally {
+    await context.close();
+  }
+}
+
+/**
+ * Base and head served side by side and tapped in alternating sessions (base-head, then head-base, ...), so the runner's
+ * drift over the job falls on both alike, until each side has `tapsPerSide` taps. Same seed, same bout.
+ */
+async function measureAB(browser, [baseDist, headDist]) {
+  const servers = await Promise.all([baseDist, headDist].map((dist) => serveDist(dist, { http2: OPTIONS.http2 })));
+  const [base, head] = servers.map((server) => `${server.origin}${server.base}`);
+  const sides = { base: { taps: [], response: [] }, head: { taps: [], response: [] } };
+  const profile = PROFILES[OPTIONS.profiles[0]];
+  try {
+    for (let round = 0; sides.base.taps.length < OPTIONS.tapsPerSide || sides.head.taps.length < OPTIONS.tapsPerSide; round += 1) {
+      if (round > OPTIONS.tapsPerSide) throw new Error("the mat gave too few taps to reach the tap check's count");
+      const order = round % 2 ? ["head", "base"] : ["base", "head"];
+      for (const side of order) {
+        const session = await tapSession(browser, profile, side === "base" ? base : head, side === "head" ? OPTIONS.slowHeadMs : 0);
+        sides[side].taps.push(...session.taps);
+        sides[side].response.push(...session.response);
+      }
+    }
+  } finally {
+    servers.forEach((server) => server.close());
+  }
+  return { profile: OPTIONS.profiles[0], slowHeadMs: OPTIONS.slowHeadMs, ...sides, verdict: tapVerdict(sides.base.taps, sides.head.taps) };
+}
+
 // ---------- Report ----------
 function printReport(results) {
   for (const [name, result] of Object.entries(results)) {
@@ -287,6 +339,21 @@ function printReport(results) {
     if (memory?.error) console.log(`Memory run stopped: ${memory.error}`);
     if (memory) console.log(`Memory over ${memory.samples.length} matches: heap ${memory.samples[0]?.heapMB} → ${memory.samples.at(-1)?.heapMB} MB (${memory.growthMB} MB), DOM nodes ${memory.samples[0]?.nodes} → ${memory.samples.at(-1)?.nodes}.`);
   }
+}
+
+if (OPTIONS.ab) {
+  const browser = await chromium.launch();
+  try {
+    const ab = await measureAB(browser, OPTIONS.ab);
+    mkdirSync(dirname(OPTIONS.out), { recursive: true });
+    writeFileSync(OPTIONS.out, JSON.stringify({ measuredAt: new Date().toISOString(), seed: OPTIONS.seed, ab }, null, 2));
+    const { verdict } = ab;
+    console.log(`Tap to next frame, interleaved: base ${verdict.taps[0]} taps p50 ${verdict.was} ms, head ${verdict.taps[1]} taps p50 ${verdict.now} ms (${verdict.change}%), one-sided p ${verdict.p}.`);
+    console.log(`Raw taps: ${OPTIONS.out}`);
+  } finally {
+    await browser.close();
+  }
+  process.exit(0);
 }
 
 const server = OPTIONS.base ? { base: OPTIONS.base, stop: () => {} } : await serve();
