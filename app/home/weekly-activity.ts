@@ -1,3 +1,5 @@
+// This week's Weekly Incident as Home and Today show it: the Bulletin's incident (app/home/bulletin.ts) with its two
+// fighters drawn from the illustrated roster, the same for every player in the same week.
 import { bulletinFor } from "./bulletin.ts";
 import { utcDay } from "../today/daily-bout.ts";
 import { FIGHTER_CARDS } from "../cards/card-index.ts";

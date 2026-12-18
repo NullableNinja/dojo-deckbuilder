@@ -1,5 +1,6 @@
 "use client";
 
+// #settings, behind the Field Agent menu: the You, Look, Play and Save tabs.
 import { useFaceChoice } from "../cards/card-style";
 import { useMediaQuery } from "../ui/use-media-query";
 import { CareerStamp } from "../career/career-stamp";
@@ -29,7 +30,7 @@ import { AgentAvatar } from "../platform/agent-avatar";
 import type { AvatarPicture, PictureSource } from "../platform/avatar-picture";
 import { PictureSettings } from "../platform/picture-settings";
 
-const PICTURE_WORDS: Record<PictureSource, string> = { "built-in": "Paper-Fu avatar", "sign-in": "Sign-in photo", gravatar: "Gravatar", upload: "Your own picture" };
+const PICTURE_WORDS: Record<PictureSource, string> = { "built-in": "Fighter avatar", "sign-in": "Sign-in photo", gravatar: "Gravatar", upload: "Your own picture" };
 import { careerStore, economy, walletOf } from "../career/career";
 import { CareerRecord } from "../career/career-record";
 import { readPersonalRecord } from "../career/personal-record";
@@ -158,7 +159,7 @@ export default function SettingsPage({ theme, themeChoice, onThemeChoice, accent
       <SettingsRows label="Your agent">
         <SettingRow label="Avatar" value={AVATAR_OPTIONS.find((option) => option.id === avatar)?.label ?? ""} eyebrow="Agent identity">
           <p>The face on your ID card and beside your name.</p>
-          <div className="settings-avatar-grid" role="radiogroup" aria-label="Choose your Paper-Fu avatar">{AVATAR_OPTIONS.map((option) => <button key={option.id} type="button" className={`settings-avatar-choice${avatar === option.id ? " is-selected" : ""}`} role="radio" aria-checked={avatar === option.id} onClick={() => onAvatarChange(option.id)}><img src={AVATAR_IMAGES[option.id]} alt="" loading="lazy" /><span><strong>{option.label}</strong><small>{option.quip}</small></span>{avatar === option.id && <b aria-hidden="true">✓</b>}</button>)}</div>
+          <div className="settings-avatar-grid" role="radiogroup" aria-label="Choose your fighter avatar">{AVATAR_OPTIONS.map((option) => <button key={option.id} type="button" className={`settings-avatar-choice${avatar === option.id ? " is-selected" : ""}`} role="radio" aria-checked={avatar === option.id} onClick={() => onAvatarChange(option.id)}><img src={AVATAR_IMAGES[option.id]} alt="" loading="lazy" /><span><strong>{option.label}</strong><small>{option.quip}</small></span>{avatar === option.id && <b aria-hidden="true">✓</b>}</button>)}</div>
         </SettingRow>
         <SettingRow label="Picture" value={PICTURE_WORDS[picture.source]} eyebrow="Agent identity">
           <PictureSettings picture={picture} avatarSrc={AVATAR_IMAGES[avatar]} signInPhoto={signInPhoto} onChange={onPictureChange} />
@@ -182,15 +183,15 @@ export default function SettingsPage({ theme, themeChoice, onThemeChoice, accent
       <SettingRow label="Accent" value={selectedAccent.label} eyebrow="House colors">
       <section className="settings-section paper-stack" aria-labelledby="accent-title">
         <div className="settings-section-heading"><div><span className="eyebrow">House colors</span><h2 id="accent-title">Pick your accent</h2><p>The accent travels through buttons, stamps, route transitions, progress marks, and the little moments that say “this is yours.” Severity colors still keep their meaning where the interface needs them to.</p></div><div className="settings-current-swatch" style={{ "--settings-swatch": ACCENT_HEX[accent] } as CSSProperties}><i aria-hidden="true" /><span>Current filing<strong>{selectedAccent.label}</strong></span></div></div>
-        <div className="accent-grid" role="radiogroup" aria-label="Website accent color">
+        <div className="accent-grid" role="radiogroup" aria-label="Accent color">
           {ACCENT_OPTIONS.map((option) => <button key={option.id} type="button" className={`accent-choice accent-choice--${option.id}${accent === option.id ? " is-selected" : ""}`} role="radio" aria-checked={accent === option.id} onClick={() => chooseAccent(option.id)}><span className="accent-choice-swatch" aria-hidden="true" /><span className="accent-choice-copy"><strong>{option.label}</strong><small>{option.shortLabel}</small><em>{option.description}</em></span>{accent === option.id && <b className="accent-choice-mark" aria-hidden="true">✓</b>}</button>)}
         </div>
-        <div className="settings-accent-preview"><div><span className="settings-preview-label">Live preview</span><strong>Stamp your own filing</strong><p>The selected accent shows up here immediately, in both lighting conditions.</p></div><div className="settings-preview-actions"><button type="button" className="button primary" onClick={() => onToast({ kind: "stamp", eyebrow: "Accent preview", title: `${selectedAccent.label} is on the case`, message: "The color has been authorized across the website.", duration: 3200 })}>Test accent</button><span className="settings-preview-stamp">{selectedAccent.shortLabel}</span></div></div>
+        <div className="settings-accent-preview"><div><span className="settings-preview-label">Live preview</span><strong>Stamp your own filing</strong><p>The selected accent shows up here immediately, in both lighting conditions.</p></div><div className="settings-preview-actions"><button type="button" className="button primary" onClick={() => onToast({ kind: "stamp", eyebrow: "Accent preview", title: `${selectedAccent.label} is on the case`, message: "The color has been authorized across the game.", duration: 3200 })}>Test accent</button><span className="settings-preview-stamp">{selectedAccent.shortLabel}</span></div></div>
       </section>
       </SettingRow>
       <SettingRow label="Lighting" value={THEME_CHOICE_LABEL[themeChoice]} eyebrow="Lighting department">
         <section className="settings-section paper-stack" aria-labelledby="lighting-title">
-        <div className="settings-section-heading"><div><span className="eyebrow">Lighting department</span><h2 id="lighting-title">Choose the dojo hour</h2><p>Light and dark are both first-class Paper-Fu tables. Pick the one that makes your paperwork look most dangerous.</p></div></div>
+        <div className="settings-section-heading"><div><span className="eyebrow">Lighting department</span><h2 id="lighting-title">Choose the dojo hour</h2><p>Light and dark are both first-class Dojo Deckbuilder tables. Pick the one that makes your paperwork look most dangerous.</p></div></div>
         <div className="settings-choice-grid settings-choice-grid--theme"><SettingChoice label="Match this device" detail={`Follows your device · ${theme === "dark" ? "after hours" : "daylight"} now`} selected={themeChoice === "system"} onClick={() => themeChoice !== "system" && onThemeChoice("system")} /><SettingChoice label="Daylight dojo" detail="Paper, pigment, open play" selected={themeChoice === "light"} onClick={() => themeChoice !== "light" && onThemeChoice("light")} /><SettingChoice label="After-hours dojo" detail="Ink, brass, quiet focus" selected={themeChoice === "dark"} onClick={() => themeChoice !== "dark" && onThemeChoice("dark")} /></div>
       </section>
       </SettingRow>
@@ -207,12 +208,12 @@ export default function SettingsPage({ theme, themeChoice, onThemeChoice, accent
       <SettingRow label="Sound and commentary" value={`${sound.enabled ? `${Math.round(sound.volume * 100)}% volume` : "Sound off"} · ${commentary ? "Commentary on" : "Commentary off"}`} eyebrow="Sound department" addressed={routeSetting === "audio"} onCloseAddress={closePlaySetting}><SoundSettings /></SettingRow>
       <SettingRow label="Interface density and feedback" value={`${presentationPreferences.density === "tight" ? "Compact" : "Roomy"} · ${Number(presentationPreferences.toastDuration) / 1000}s notices`} eyebrow="Interface layout">
       <section className="settings-section paper-stack" aria-labelledby="rhythm-title">
-        <div className="settings-section-heading"><div><h2 id="rhythm-title">Interface density and feedback</h2><p>These preferences travel with your profile so the website keeps the same rhythm wherever you go.</p></div></div>
+        <div className="settings-section-heading"><div><h2 id="rhythm-title">Interface density and feedback</h2><p>Saved with your agent profile, so your save file and cloud save keep them too.</p></div></div>
         <div className="settings-control-grid">
           <label className="settings-control"><span>Paper density</span><select value={presentationPreferences.density} onChange={(event) => onPresentationPreferencesChange({ density: event.target.value as PresentationPreferences["density"] })}><option value="roomy">Roomy paper</option><option value="tight">Tight filing</option></select><small>How much breathing room the interface keeps between papers.</small></label>
           <label className="settings-control"><span>Notice duration</span><select value={presentationPreferences.toastDuration} onChange={(event) => onPresentationPreferencesChange({ toastDuration: event.target.value as PresentationPreferences["toastDuration"] })}><option value="1800">Quick · 1.8 seconds</option><option value="4200">Standard · 4.2 seconds</option><option value="9000">Long · 9 seconds</option></select><small>Tap a notice to pause or resume it. Hovering or focusing also pauses it.</small></label>
           <label className="settings-control"><span>Impact intensity</span><select value={presentationPreferences.effectIntensity} onChange={(event) => onPresentationPreferencesChange({ effectIntensity: event.target.value as PresentationPreferences["effectIntensity"] })}><option value="quiet">Quiet tap</option><option value="standard">Standard hit</option><option value="high">HIYAH! maximum</option></select><small>Controls the volume of shared interface motion.</small></label>
-          <label className="settings-control"><span>Display typeface</span><select value={presentationPreferences.displayFace} onChange={(event) => onPresentationPreferencesChange({ displayFace: event.target.value as PresentationPreferences["displayFace"] })}><option value="classic">Paper-Fu · Lilita One</option><option value="condensed">Condensed · Barlow</option></select><small>Compare the two heading styles across the public website.</small></label>
+          <label className="settings-control"><span>Display typeface</span><select value={presentationPreferences.displayFace} onChange={(event) => onPresentationPreferencesChange({ displayFace: event.target.value as PresentationPreferences["displayFace"] })}><option value="classic">Classic · Lilita One</option><option value="condensed">Condensed · Barlow</option></select><small>The lettering for headings across the game.</small></label>
         </div>
       </section>
       </SettingRow>

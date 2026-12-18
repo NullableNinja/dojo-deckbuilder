@@ -1,3 +1,5 @@
+// `$comment` keys in content JSON (scripts/lib/json-comments.mjs): stripped at every depth, and only from the project's
+// own JSON files.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isContentJson, stripJsonComments, withoutComments } from "../../scripts/lib/json-comments.mjs";

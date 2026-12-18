@@ -163,14 +163,14 @@ test("the phone's Back closes the Desk and the ID card instead of changing the p
   // The steps themselves run against a stand-in history in tests/shell/overlay-history.test.mjs.
   const hook = read("app/shell/overlay-history.ts");
   assert.match(hook, /const state = \{ \.\.\.\(window\.history\.state \?\? \{\}\), \[OVERLAY_STATE_KEY\]: id \};/, "an open overlay owns one entry at the same address");
-  assert.match(hook, /if \(holds\.get\(id\) === hold && marked\(\)\) stepBack\(\)/, "closing in place drops that entry, StrictMode-safe");
+  assert.match(hook, /if \(holds\.get\(id\) !== hold \|\| !marked\(\)\) \{ end\(\); return; \}\s*stepBack\(end\);/, "closing in place drops that entry, StrictMode-safe");
   assert.match(hook, /if \(popIsOwn\) \{ mark\(\); return; \}/, "a late step back from the last close never closes an overlay opened since");
   assert.match(hook, /openOverlays\.size === 0\) stepBack\(\)/, "an entry left behind is stepped over");
   assert.match(read("app/shell/use-back-closes.ts"), /return holdOverlayEntry\(id, \(\) => closeRef\.current\(\)\);/);
   assert.match(read("app/shell/routing.ts"), /const \{ \[OVERLAY_STATE_KEY\]: _overlay, \.\.\.kept \}/, "a page reached from an open sheet does not inherit its mark");
   const app = read("app/shell/companion-app.tsx");
   assert.match(app, /useBackCloses\("desk", deskOpen, closeDesk\);/);
-  assert.match(app, /useBackCloses\("agent-card", userMenuOpen, closeCard\);/);
+  assert.match(app, /useBackCloses\("agent-card", userMenuOpen && cardHoldsBack, closeCard\);/, "held unless a sign-in's arrival opened it (tests/shell/back-closes-sheets.test.mjs)");
   assert.match(app, /useEffect\(\(\) => skipStaleOverlayEntries\(\), \[\]\);/);
 });
 
@@ -202,4 +202,13 @@ test("desktop keeps the phone's shell: the Thumb Tabs bar at every width, no rai
   const mat = read("app/mat/tablet-mat.css");
   const sheet = mat.slice(mat.indexOf(".roster-sheet-open { display: none; }"));
   assert.match(sheet, /^\.roster-sheet-open \{ display: none; \}\n@media \(min-width: 761px\) \{/, "the Team button shows from tablet width up, desktop included");
+});
+
+test("A11Y-K1: focus clears a pinned dock through one token each dock sets, never a repeated number", () => {
+  assert.match(read("app/shell/shell.css"), /scroll-padding-bottom: calc\(var\(--pf-thumb-bar-space\) \+ 8px \+ var\(--pf-pinned-dock-height, 0px\) \+ min\(var\(--pf-pinned-dock-height, 0px\) \* 1000, var\(--pf-pinned-bottom\) - var\(--pf-thumb-bar-space\)\)\);/);
+  for (const [file, dock] of [["app/ui/globals.css", ".pf-pinned-cta"], ["app/play/friends.css", ".friend-panel .friend-start-dock"], ["app/play/play-phone.css", ".play-phone-launch"], ["app/forge/card-forge.css", ".forge-gold-actions"], ["app/replay/incident-report.css", ".replay-transport"]]) {
+    assert.ok(read(file).includes(`:root:has(${dock}) { --pf-pinned-dock-height:`), `${dock} sets the token`);
+  }
+  assert.doesNotMatch(read("app/play/friends.css"), /scroll-margin-bottom: calc\(var\(--pf-pinned-bottom\)/, "no per-field workaround");
+  assert.match(read("scripts/check/shell-check.mjs"), /dockControls = await checkPinnedDocks\(browser, server\.base, failures\);/);
 });

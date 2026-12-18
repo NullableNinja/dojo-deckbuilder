@@ -9,6 +9,7 @@ import type { SiteRoute } from "./routing";
 import { PLACES as SITE_PLACES, placeRoute } from "./site-navigation";
 import { isStamped, MANUAL_TABS, searchManual } from "../learn/field-manual";
 import { normalizeSearchQuery, SEARCH_GROUP_ORDER, type SearchResult } from "./search-text";
+import { placeMatches, SEARCH_SHORTCUTS, type SearchPlace } from "./search-shortcuts";
 import { chapterNumber, RULE_CHAPTERS, type RuleBlock, type RuleChapter } from "../learn/rule-chapters";
 
 // The light half (normalising a query, result groups) lives in app/shell/search-text.ts, so the shell can use it without
@@ -105,25 +106,25 @@ const ruleResults = (term: string): SearchResult[] => RULE_CHAPTERS.flatMap((cha
   return results;
 });
 
-/** Places a search finds by what people call them: a room of the dojo and the words that lead to it. */
-type Place = { title: string; detail: string; keywords: string[]; route: SiteRoute };
 /* Every page in the Index (app/shell/site-navigation.ts) is a place, found by its name and these extra words, including the
    names players knew before a page was renamed or retired. Personal settings stay behind the Field Agent menu and the
    Design Lab is internal (AGENTS.md), so neither is ever a place. */
-const PLACES: Place[] = [
+const PLACES: SearchPlace[] = [
   ...SITE_PLACES.filter((place) => place.page !== "home" && place.page !== "search").map((place) => ({
     title: place.label,
     detail: place.note,
     keywords: [place.label, ...(place.aliases ?? [])],
     route: placeRoute(place),
   })),
+  // The progression loop's own words (Clearance Level, tickets, the timesheet, sound, dark mode): app/shell/search-shortcuts.ts.
+  ...SEARCH_SHORTCUTS,
   { title: "The Arc Ledger", detail: "Story Mode · every arc's chapters, Gold Stars and best runs", keywords: ["arc ledger", "ledger", "best runs", "highlight binder"], route: { page: "campaigns", story: { view: "ledger" } } },
   // Supporting the game (app/platform/support.ts): found by the words players use, it opens the Field Manual's About note, which
   // carries the link. Only while a support page is set.
-  ...(SUPPORT_URL ? [{ title: "Buy the dojo a coffee", detail: "Paper-Fu is free: support it on Buy Me a Coffee", keywords: ["coffee", "buy me a coffee", "support", "donate", "donation", "tip", "tip jar"], route: { page: "manual" } as SiteRoute }] : []),
+  ...(SUPPORT_URL ? [{ title: "Buy the dojo a coffee", detail: "Dojo Deckbuilder is free: support it on Buy Me a Coffee", keywords: ["coffee", "buy me a coffee", "support", "donate", "donation", "tip", "tip jar"], route: { page: "manual" } as SiteRoute }] : []),
 ];
 const placeResults = (term: string): SearchResult[] => PLACES
-  .filter((place) => normalizeSearchQuery(`${place.title} ${place.keywords.join(" ")}`).includes(term))
+  .filter((place) => placeMatches(place, term))
   .map((place) => ({ type: "place", title: place.title, detail: place.detail, body: place.keywords.join(" "), identifier: place.title, route: place.route }));
 
 

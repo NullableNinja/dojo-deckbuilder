@@ -18,7 +18,7 @@ const concept = (["card", "reel", "post"].includes(params.get("concept") ?? "") 
 const matchId = (SCENARIO_IDS.includes(params.get("match") as ScenarioId) ? params.get("match") : "win") as ScenarioId;
 const still = params.get("still") === "1" || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const chrome = params.get("chrome") !== "0";
-const TITLES = { card: "Fight Card", reel: "Highlight Reel", post: "The Paper-Fu Post" };
+const TITLES = { card: "Fight Card", reel: "Highlight Reel", post: "The Dojo Post" };
 
 function link(next: Record<string, string>) {
   const query = new URLSearchParams(location.search);

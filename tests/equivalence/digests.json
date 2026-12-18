@@ -1757,8 +1757,8 @@
     "save-round-trip": {
       "cases": {
         "full": {
-          "bundleHash": "a7368e6ce45e3b1b",
-          "landedHash": "6fe9f890eef1a0e6",
+          "bundleHash": "b7c28ce7c3673427",
+          "landedHash": "553aebf0902d81a6",
           "landedKeys": [
             "paper-fu:auto-finished-v1",
             "paper-fu:auto-speed",
@@ -1798,6 +1798,7 @@
             "paper-fu:paper-fu-forge-v1",
             "paper-fu:paper-fu-forge-v3",
             "paper-fu:paper-fu-forge-workshop-v1",
+            "paper-fu:paper-fu-full-table-note-v1",
             "paper-fu:paper-fu-fundamentals-v1",
             "paper-fu:paper-fu-granted-cosmetics-v1",
             "paper-fu:paper-fu-highlight-binder-v1",
@@ -1813,6 +1814,8 @@
             "paper-fu:paper-fu-office-memos-v1",
             "paper-fu:paper-fu-office-pool-v1",
             "paper-fu:paper-fu-orientation-v1",
+            "paper-fu:paper-fu-pack-seen-v1",
+            "paper-fu:paper-fu-pass-and-play-slip-v1",
             "paper-fu:paper-fu-personnel-v1",
             "paper-fu:paper-fu-postcards-v1",
             "paper-fu:paper-fu-quarterly-review-v1",
@@ -1837,12 +1840,12 @@
             "paper-fu:save-stamps",
             "paper-fu:signin-reminder-v1"
           ],
-          "records": 75,
+          "records": 78,
           "transferIsLossless": true
         },
         "light": {
-          "bundleHash": "7a40475d72149c58",
-          "landedHash": "08eb7ee150e275a3",
+          "bundleHash": "52c304c68f661c23",
+          "landedHash": "ef77df0c5fbb237f",
           "landedKeys": [
             "paper-fu:auto-speed",
             "paper-fu:auto-style.c985fe8bbc61c3537c78a92e3be4d320",
@@ -1876,6 +1879,7 @@
             "paper-fu:paper-fu-forge-v1",
             "paper-fu:paper-fu-forge-v3",
             "paper-fu:paper-fu-forge-workshop-v1",
+            "paper-fu:paper-fu-full-table-note-v1",
             "paper-fu:paper-fu-fundamentals-v1",
             "paper-fu:paper-fu-granted-cosmetics-v1",
             "paper-fu:paper-fu-job-board-v1",
@@ -1888,6 +1892,8 @@
             "paper-fu:paper-fu-office-memos-v1",
             "paper-fu:paper-fu-office-pool-v1",
             "paper-fu:paper-fu-orientation-v1",
+            "paper-fu:paper-fu-pack-seen-v1",
+            "paper-fu:paper-fu-pass-and-play-slip-v1",
             "paper-fu:paper-fu-personnel-v1",
             "paper-fu:paper-fu-quarterly-review-v1",
             "paper-fu:paper-fu-recent-searches-v1",
@@ -1908,7 +1914,7 @@
             "paper-fu:reminders-v1",
             "paper-fu:signin-reminder-v1"
           ],
-          "records": 63,
+          "records": 66,
           "transferIsLossless": true
         }
       },

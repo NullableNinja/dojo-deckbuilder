@@ -4,8 +4,9 @@
 // app/mat/auto-finished-card.tsx, so the app shell can show it without the mat. One set of parts for the phone, tablet and desktop mats; each mat places them
 // (app/mat/phone-mat.tsx, app/mat/match-table.tsx). `useAutoSeat` holds the mat's Auto state and paces Auto's play; the
 // session is reached only through app/mat/auto-battle-controls.ts.
-import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from "react";
+import { memo, useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from "react";
 import { useModalDialog } from "../ui/modal-dialog";
+import { useBackCloses } from "../shell/use-back-closes";
 import { careerStore, economy } from "../career/career";
 import { isTestBench } from "../career/career-match";
 import type { SessionSetup } from "./engine-session";
@@ -278,7 +279,8 @@ export function AutoButton({ auto, variant }: { auto: AutoSeat; variant: AutoVar
 const GAUGES = [["attack", "Attack"], ["guard", "Guard"], ["focus", "Focus use"]] as const;
 const GAUGE_LEVELS = ["Low", "Medium", "High"];
 
-function StyleGauges({ gauges }: { gauges: AutoStyle["gauges"] }) {
+// The gauges read only the style's data (app/mat/auto-styles.ts), so the sheet's three rows skip every mat re-render.
+const StyleGauges = memo(function StyleGauges({ gauges }: { gauges: AutoStyle["gauges"] }) {
   return <span className="auto-gauges">
     {GAUGES.map(([key, label]) => <span className="auto-gauge" key={key}>
       <small aria-hidden="true">{label} · {GAUGE_LEVELS[gauges[key] - 1]}</small>
@@ -286,7 +288,7 @@ function StyleGauges({ gauges }: { gauges: AutoStyle["gauges"] }) {
       <span className="sr-only">{label} {gauges[key]} of 3.</span>
     </span>)}
   </span>;
-}
+});
 
 export function AutoStyleSheet({ open, purpose = "play", initial, variant, setup, onStart, onClose }: { open: boolean; purpose?: SheetPurpose | "drill"; initial: string; variant: AutoVariant; setup?: SessionSetup; onStart: (styleId: string) => void; onClose: () => void }) {
   const leaving = purpose === "leave";
@@ -298,6 +300,7 @@ export function AutoStyleSheet({ open, purpose = "play", initial, variant, setup
   const [picked, setPicked] = useState(initial);
   const onBrowserClose = useBrowserClose(open, onClose);
   useModalDialog(ref, open);
+  useBackCloses("mat-auto", open, onClose);
   useEffect(() => {
     if (!open) return;
     setPicked(initial);
@@ -418,6 +421,7 @@ export function LeaveMatSheet({ open, variant, auto, onKeep, onAbandon, onClose 
   const titleId = useId();
   const onBrowserClose = useBrowserClose(open, onClose);
   useModalDialog(ref, open);
+  useBackCloses("mat-leave", open, onClose);
   const handOff = auto.handOff;
   return <dialog ref={ref} className={`auto-sheet auto-sheet--${variant} auto-leave-sheet`} aria-labelledby={titleId} onClose={onBrowserClose} onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <div className="auto-sheet-paper">

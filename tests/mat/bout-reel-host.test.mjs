@@ -1,0 +1,187 @@
+// BoutReelDialog's host (app/mat/bout-reel-dialog.tsx), mounted with the real react-dom/client on the small fake document
+// (tests/helpers/fake-dom.mjs). The default stays the pop-up every reel uses today: a modal <dialog>, Escape skips then
+// closes, the finish button takes focus. host="inline" (the Ladder's auto-continue split, built next) plays the same
+// reel in the page: no modal, Escape only from inside it (skip, close, nothing on a coaching break), the finish button
+// never takes focus from a control beside the reel, and closeAfterMs closes it once.
+import assert from "node:assert/strict";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import test from "node:test";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { createRequire } from "node:module";
+import ts from "typescript";
+import { installFakeDom } from "../helpers/fake-dom.mjs";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
+const stub = (source) => `data:text/javascript,${encodeURIComponent(source)}`;
+const REACT = pathToFileURL(createRequire(import.meta.url).resolve("react")).href;
+// The reel's neighbours, cut down to what the host behaviour needs: beats a few milliseconds long, a stage that shows
+// the finish stamp, and a modal door that records what it was asked to do.
+const STUBS = {
+  "../ui/modal-dialog": stub("export const openModal = (dialog) => globalThis.__modal.push(['open', dialog?.tagName]); export const closeModal = (dialog) => globalThis.__modal.push(['close', dialog?.tagName]);"),
+  "../cards/card-motion": stub("export const cardMotionDisabled = () => false;"),
+  "../ui/paper-foley": stub("export const playFoley = () => {};"),
+  "./bout-reel": stub("export const BEAT_MS = new Proxy({}, { get: () => 4 });"),
+  "./bout-reel-stage": stub(`import { createElement as h } from '${REACT}'; export const posesFor = () => []; export const captionFor = () => 'caption'; export const BoutReel = ({ stamp, children }) => h('div', { className: 'stage' }, stamp, children);`),
+  "./commentary": stub("export const ANNOUNCERS = {};"),
+  "../platform/avatar-catalog": stub("export const AVATAR_IMAGES = {};"),
+  "../ui/radio-keys": stub("export const radioArrowKeys = () => {};"),
+};
+
+async function loadReel() {
+  const source = readFileSync(join(root, "app/mat/bout-reel-dialog.tsx"), "utf8");
+  const { outputText } = ts.transpileModule(source, { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
+  const js = outputText
+    .replace(/^import\s+["']\.\/bout-reel-dialog\.css["'];?$/m, "")
+    .replace(/from\s+["'](\.{1,2}\/[^"']+)["']/g, (whole, specifier) => {
+      if (!STUBS[specifier]) throw new Error(`bout-reel-host test: unstubbed import ${specifier}`);
+      return `from "${STUBS[specifier]}"`;
+    });
+  const dir = join(root, "node_modules/.cache/bout-reel-host-test");
+  mkdirSync(dir, { recursive: true });
+  const file = join(dir, "bout-reel-dialog.mjs");
+  writeFileSync(file, js);
+  return import(pathToFileURL(file).href);
+}
+
+const dom = installFakeDom();
+Object.assign(dom.window, { setTimeout, clearTimeout, requestAnimationFrame: (callback) => setTimeout(callback, 0), cancelAnimationFrame: clearTimeout });
+globalThis.IS_REACT_ACT_ENVIRONMENT = false;
+const { createElement: h } = await import("react");
+const { createRoot } = await import("react-dom/client");
+const { BoutReelDialog } = await loadReel();
+
+/** The reel opens on a 700ms face-off before its first beat; beats here are a few milliseconds each. */
+const PAST_OPENING = 900;
+const settle = (ms = 30) => new Promise((resolve) => setTimeout(resolve, ms));
+const fighters = [{ name: "Auntie Parry", maxHp: 28, card: {} }, { name: "Librarian Lin", maxHp: 9, card: {} }];
+const attack = (round, hp) => ({ kind: "attack", round, hp, attacker: 0, card: "x", damage: 2, blocked: false, at: round });
+const FOUGHT = [attack(1, [28, 7]), attack(2, [28, 5]), attack(3, [28, 3]), attack(4, [28, 1]), { kind: "finish", round: 4, winner: 0, reason: "knockout", hp: [28, 0] }];
+const COACHED = [attack(1, [28, 7]), { kind: "break", round: 2, hp: [28, 7] }];
+
+/** Mounts a reel (and an outside button, standing in for a control beside an inline reel) and returns handles. */
+function mount(props) {
+  globalThis.__modal = [];
+  const container = dom.document.body.appendChild(dom.document.createElement("div"));
+  const outside = dom.document.body.appendChild(dom.document.createElement("button"));
+  const calls = { close: 0, skip: 0 };
+  const root = createRoot(container);
+  root.render(h(BoutReelDialog, { beats: FOUGHT, fighters, start: [28, 9], place: "The Mailroom", cardName: (id) => id, onClose: () => { calls.close += 1; }, onSkip: () => { calls.skip += 1; }, ...props }));
+  const reel = () => container.findAll((node) => (node.attributes.class ?? "").split(" ").includes("bout-reel"))[0];
+  const button = (text) => container.findAll((node) => node.tagName === "BUTTON" && node.textContent.includes(text))[0];
+  const unmount = async () => { root.unmount(); await settle(5); container.parentNode?.removeChild(container); outside.parentNode?.removeChild(outside); };
+  return { container, outside, calls, reel, button, unmount };
+}
+
+/** Escape pressed on `target`, bubbling to React's root listener; returns whether something prevented its default. */
+function pressEscape(target) {
+  const event = new Event("keydown", { bubbles: true, cancelable: true });
+  Object.defineProperty(event, "key", { value: "Escape" });
+  Object.defineProperty(event, "target", { value: target });
+  for (let node = target; node; node = node.parentNode) node.dispatchEvent(event);
+  return event.defaultPrevented;
+}
+
+/** The modal dialog's own cancel (what the browser fires on Escape). */
+function cancelDialog(dialog) {
+  const event = new Event("cancel", { cancelable: true });
+  Object.defineProperty(event, "target", { value: dialog });
+  dialog.dispatchEvent(event);
+  return event.defaultPrevented;
+}
+
+test("by default the reel is the pop-up it always was: a modal <dialog>, opened and closed through modal-dialog", async () => {
+  const view = mount({});
+  await settle();
+  assert.equal(view.reel().tagName, "DIALOG");
+  assert.equal(view.reel().getAttribute("aria-labelledby"), "bout-reel-title");
+  assert.deepEqual(globalThis.__modal, [["open", "DIALOG"]]);
+  await view.unmount();
+  assert.deepEqual(globalThis.__modal, [["open", "DIALOG"], ["close", "DIALOG"]]);
+});
+
+test("the modal's Escape (its cancel) skips to the end mid-bout, then closes once finished; the finish button takes focus", async () => {
+  const view = mount({ beats: [...Array(40)].map((_, index) => attack(index + 1, [28, 9])).concat(FOUGHT.at(-1)) });
+  await settle(5);
+  view.outside.focus();
+  assert.equal(cancelDialog(view.reel()), true, "the browser's own close is held back");
+  await settle();
+  assert.equal(view.calls.skip, 1, "the first Escape skipped to the end");
+  assert.equal(view.calls.close, 0);
+  assert.equal(dom.document.activeElement, view.button("See the report"), "the pop-up's finish button takes focus");
+  cancelDialog(view.reel());
+  assert.equal(view.calls.close, 1, "the second Escape closed it");
+  await view.unmount();
+});
+
+test("host=\"inline\" plays the same reel in the page: a <section>, never opened as a modal, with its own title id", async () => {
+  const view = mount({ host: "inline" });
+  await settle();
+  const reel = view.reel();
+  assert.equal(reel.tagName, "SECTION");
+  assert.ok(reel.getAttribute("class").split(" ").includes("bout-reel--inline"));
+  assert.notEqual(reel.getAttribute("aria-labelledby"), "bout-reel-title", "an inline reel never clashes with a pop-up's title id");
+  assert.ok(reel.findAll((node) => node.tagName === "H2" && node.getAttribute("id") === reel.getAttribute("aria-labelledby")).length === 1);
+  await view.unmount();
+  assert.deepEqual(globalThis.__modal, [], "modal-dialog is never asked to open or close it");
+});
+
+test("inline, Escape from inside the reel skips mid-bout, then closes once finished", async () => {
+  const view = mount({ host: "inline", beats: [...Array(40)].map((_, index) => attack(index + 1, [28, 9])).concat(FOUGHT.at(-1)) });
+  await settle(5);
+  const skip = view.button("Skip to the end");
+  assert.equal(pressEscape(skip), true, "Escape is handled (and stops there)");
+  await settle();
+  assert.equal(view.calls.skip, 1);
+  assert.equal(view.calls.close, 0);
+  pressEscape(view.button("See the report"));
+  assert.equal(view.calls.close, 1);
+  await view.unmount();
+});
+
+test("inline, Escape on a coaching break does nothing and is left to the page", async () => {
+  const view = mount({ host: "inline", beats: COACHED, between: h("p", null, "Make your call") });
+  await settle(PAST_OPENING);
+  const call = view.container.findAll((node) => node.tagName === "P" && node.textContent === "Make your call")[0];
+  assert.ok(call, "the break shows the host's call");
+  assert.equal(pressEscape(call), false, "nothing handled it");
+  assert.equal(view.calls.close, 0);
+  assert.equal(view.calls.skip, 0);
+  await view.unmount();
+});
+
+test("inline, the finish button never takes focus from a control beside the reel", async () => {
+  const view = mount({ host: "inline" });
+  view.outside.focus();
+  await settle(PAST_OPENING);
+  assert.ok(view.button("See the report"), "the reel finished");
+  assert.equal(dom.document.activeElement, view.outside, "focus stays on the control beside the reel");
+  await view.unmount();
+});
+
+test("inline, the finish button takes focus when focus was inside the reel, or nowhere (the page body)", async () => {
+  const inside = mount({ host: "inline", beats: [...Array(30)].map((_, index) => attack(index + 1, [28, 9])).concat(FOUGHT.at(-1)) });
+  await settle(5);
+  inside.button("Skip to the end").focus();
+  await settle(PAST_OPENING);
+  assert.equal(dom.document.activeElement, inside.button("See the report"));
+  await inside.unmount();
+  dom.document.focused = null;
+  const nowhere = mount({ host: "inline" });
+  await settle(PAST_OPENING);
+  assert.equal(dom.document.activeElement, nowhere.button("See the report"));
+  await nowhere.unmount();
+});
+
+test("inline, closeAfterMs closes the finished reel once, on its own", async () => {
+  const view = mount({ host: "inline", closeAfterMs: 20 });
+  await settle(PAST_OPENING + 200);
+  assert.equal(view.calls.close, 1);
+  await view.unmount();
+});
+
+test("the stylesheet sets the inline reel in the page (no scrim, no margin) and keeps the reel rules on both hosts", () => {
+  const css = readFileSync(join(root, "app/mat/bout-reel-dialog.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.match(css, /\.bout-reel--inline \{ width: 100%; max-height: none; margin: 0; box-shadow: none; \}/);
+  assert.doesNotMatch(css, /(^|[\s,}])dialog\.bout-reel\b/m, "no reel rule is left that only the pop-up gets");
+});

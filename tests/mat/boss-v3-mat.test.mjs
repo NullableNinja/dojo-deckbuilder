@@ -194,3 +194,17 @@ test("a hand Attack against a Boss with a part never opens the equip sheet, and 
   const swap = { type: "play-card", cardId: "w", replaceCardIds: ["old"] };
   assert.deepEqual(equipSheetVariants([{ type: "play-card", cardId: "w" }, swap, { ...swap, part: "plating" }], { type: "play-card", cardId: "w" }).length, 2);
 });
+
+test("a called-off wind-up reads \"Called off\" even when it was unanswerable, and the announcement leads with what will happen (re-review R4)", () => {
+  const strike = (extra) => ({ verb: "strike", cardId: "c", cardName: "Card", zone: "High", power: 6, targetId: 0, answerable: true, ...extra });
+  const view = {
+    encounter: "e", profile: "p", stage: "final-boss", hp: 50, maxHp: 100, defeated: false, composure: { max: 3, left: 3, flustered: false, recovering: false },
+    phase: { index: 1, count: 2, id: "two", name: "Two" }, parts: [], clocks: [], guard: null, windup: null,
+    plan: { turn: 0, cursor: 0, steps: [strike({ windup: true, cancelled: true, answerable: false, targetId: null }), strike({ zone: "Low" })] },
+  };
+  const game = { bossV3View: () => view, boss: { character: { name: "The Boss" } }, players: [{ id: 0, character: { name: "Ace" } }, { id: 1, isBoss: true }] };
+  const header = bossV3Header(game);
+  assert.equal(header.memo[0].state, "off");
+  assert.equal(header.memo[0].answer, "Called off");
+  assert.match(memoAnnouncement(header), /^The Boss, next turn: Low strike/);
+});

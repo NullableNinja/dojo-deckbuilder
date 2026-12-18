@@ -73,7 +73,7 @@ const strike = {
     return strikeEntry(game, card, { bonus, target: step.target, answerable }, planned);
   },
   execute(game, entry) {
-    if (entry.cancelled) { game.boss.discard.push(entry.card); return false; }
+    if (entry.cancelled) { if (entry.card) game.boss.discard.push(entry.card); return false; } // a called-off landing's card is already back
     if (entry.windup) game.windupLands(entry);
     const boss = game.boss;
     const target = liveTarget(game, entry.targetId);
@@ -95,7 +95,8 @@ const strike = {
  * strike announced after it fired.
  */
 export function strikeEntry(game, card, { bonus = 0, target, answerable = true, windup = false }, planned) {
-  const struck = planned.filter((entry) => entry.verb === "strike").map((entry) => entry.targetId);
+  // A called-off line is only shown: it takes no due Power and no fighter is avoided for it.
+  const struck = planned.filter((entry) => entry.verb === "strike" && !entry.cancelled).map((entry) => entry.targetId);
   const chosen = planTarget(game, target, struck);
   const due = struck.length ? 0 : game.takeDuePower();
   const total = bonus + due;
