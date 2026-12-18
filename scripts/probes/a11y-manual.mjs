@@ -5,7 +5,7 @@
 // main landmarks; and open the Field Agent menu by keyboard to check Escape closes it and focus comes back. Report only.
 //
 //   npm run build && node scripts/probes/a11y-manual.mjs [--dist dist] [--only home,play]
-import { serveDist, loadPlaywright, veteranSave } from "../measure/perf-audit.mjs";
+import { serveDist, loadPlaywright, saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 import { A11Y_ROUTES } from "./a11y-axe.mjs";
 
 const TABS = 40;
@@ -22,7 +22,7 @@ function parseArgs(argv) {
 
 async function open(browser, origin, save, hash, theme, viewport, mobile) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: 1, isMobile: mobile, hasTouch: mobile, colorScheme: theme, reducedMotion: "reduce", serviceWorkers: "block" });
-  await context.addInitScript(({ key, value }) => { if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, save);
+  await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(save));
   const page = await context.newPage();
   await page.goto(`${origin}${hash}`);
   await page.waitForFunction(() => { const stage = document.querySelector(".view-stage"); return stage && (stage.textContent ?? "").trim().length > 40; }, null, { timeout: 30_000 });

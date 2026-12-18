@@ -14,7 +14,7 @@ import cardsJson from "../data/cards.json";
 import secondPrintingPack from "../../content/editions/second-printing/runtime.json";
 import { artistUrl, fighterIllustrationUrl } from "../cards/card-art";
 import { CharacterCard } from "../cards/character-card";
-import { favouriteCards, sealsFor, sealTitle, usePersonnel, type FighterRecord, type Personnel, type Seal } from "./personnel.ts";
+import { closestToSeal, favouriteCards, sealsFor, sealTitle, usePersonnel, type FighterRecord, type Personnel, type Seal } from "./personnel.ts";
 import { TOP_GRADE, UNLOCK_SEAL } from "../../engine/ladder/pay-grades.mjs";
 
 /** The record sheet's Pay grade row: the highest grade cleared, Grade 1 waiting once the seal is earned, else what opens it. */
@@ -35,7 +35,7 @@ import "./personnel.css";
 import { HeroIntro } from "../home/hero-intro";
 import { useShellHold } from "../shell/shell-busy-hooks";
 import { LAYER, TopLayer } from "../shell/top-layer";
-import { FileNav, PersonnelFolder, SealRow, trapTab, useEscapeUnlessScene } from "./personnel-file-parts";
+import { ClosestSealLink, FileNav, PersonnelFolder, SealRow, trapTab, useEscapeUnlessScene } from "./personnel-file-parts";
 
 type Fighter = { catalogId: string; name: string; cardType: string; flavorText?: string | null; rulesText?: string | null; image?: string | null; stats?: Record<string, string | number> };
 const FIGHTERS = (cardsJson as unknown as { cards: Fighter[] }).cards.filter((card) => card.cardType === "Character").sort((a, b) => a.name.localeCompare(b.name));
@@ -420,11 +420,7 @@ const SEAL_KEY = sealsFor(undefined);
 
 /** How seals work, said once (not on every folder), then the files closest to their next seal. */
 function SealsGuide({ personnel, onOpen }: { personnel: Personnel; onOpen: (id: string, from: HTMLElement) => void }) {
-  const closest = FIGHTERS.flatMap((fighter) => {
-    const record = personnel.fighters[fighter.catalogId];
-    const next = record?.matches ? sealsFor(record).find((seal) => !seal.earned) : undefined;
-    return next ? [{ fighter, next }] : [];
-  }).sort((a, b) => b.next.progress - a.next.progress).slice(0, 8);
+  const closest = closestToSeal(personnel, FIGHTERS.map((fighter) => fighter.catalogId)).map(({ id, next }) => ({ fighter: byId.get(id)!, next }));
   return <div className="personnel-seals-guide">
     <section aria-labelledby="seals-key-title">
       <h2 id="seals-key-title">How seals work</h2>
@@ -432,7 +428,7 @@ function SealsGuide({ personnel, onOpen }: { personnel: Personnel; onOpen: (id: 
       <p>Each file shows its three seals as rings on the folder; a filled ring is earned. The highest seal gives the fighter a title.</p>
     </section>
     <section aria-labelledby="seals-next-title">
-      <h2 id="seals-next-title">Closest to the next seal</h2>
+      <h2 id="seals-next-title" tabIndex={-1}>Closest to the next seal</h2>
       {closest.length ? <ul className="personnel-seal-next">{closest.map(({ fighter, next }) => <li key={fighter.catalogId}>
         <button type="button" onClick={(event) => onOpen(fighter.catalogId, event.currentTarget)} aria-haspopup="dialog">
           <img src={fighterIllustrationUrl(fighter)} alt="" loading="lazy" decoding="async" />
@@ -498,6 +494,7 @@ export default function PersonnelPage({ fighterId, routeTab }: { fighterId?: str
           <label className="search-box large"><span aria-hidden="true">⌕</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a fighter" aria-label="Find a fighter by name or file number" />{query && <button type="button" onClick={() => setQuery("")} aria-label="Clear fighter search">×</button>}</label>
           <span role="status">{visibleFighters.length} {visibleFighters.length === 1 ? "file" : "files"}</span>
         </div>
+        {!searchTerm && <ClosestSealLink fighters={FIGHTERS} personnel={personnel} onShow={() => setTab("seals")} />}
         {visibleFighters.length === 0 && <div className="empty-state"><strong>No matching files</strong><p>Try a fighter’s name or file number.</p></div>}
         {visibleFighters.length > 0 && <RosterStrip label={searchTerm ? `Files matching “${query.trim()}”` : `All ${FIGHTERS.length} files`} items={visibleFighters} itemKey={(fighter) => fighter.catalogId} wrapWide className="personnel-cabinet" renderItem={(fighter, index) => <PersonnelFolder fighter={fighter} slot={index % 3} record={personnel.fighters[fighter.catalogId]} save={save} lifted={open === fighter.catalogId} onOpen={openFile} />} />}
       </>}
