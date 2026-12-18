@@ -27,3 +27,16 @@ test("seals: bronze at 3 matches, silver at 5 wins, gold at 12 wins with a fast 
   for (let i = 0; i < 12; i += 1) p = fileMatch(p, match(`w${i}`, 0, i === 3 ? 6 : 9));
   assert.deepEqual(sealsFor(p.fighters.F1).map((seal) => seal.earned), [true, true, true]);
 });
+
+test("the files closest to their next seal lead the Seals list; unplayed and fully sealed files are left out", async () => {
+  const { closestToSeal } = await import("../../app/career/personnel.ts");
+  const record = (matches, wins) => ({ matches, wins, damage: 0, biggest: 0, fastestWin: null, cards: {}, lastPlayed: "", payGrade: 0 });
+  const p = { version: 2, filed: [], fighters: { A: record(1, 0), B: record(4, 2), C: record(400, 300) } };
+  const order = ["A", "B", "C", "D"];
+  const closest = closestToSeal(p, order);
+  assert.ok(closest.every(({ id }) => id !== "D"), "a file never played has nothing in progress");
+  assert.ok(closest.length >= 1);
+  for (let at = 1; at < closest.length; at++) assert.ok(closest[at - 1].next.progress >= closest[at].next.progress, "nearest first");
+  for (const { id, next } of closest) assert.equal(next.earned, false, id);
+  assert.equal(closestToSeal(p, order, 1).length, 1, "the limit is kept");
+});

@@ -9,7 +9,7 @@
 // --all prints every violation with its first nodes; the default prints one line per rule and page.
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { serveDist, loadPlaywright, veteranSave } from "../measure/perf-audit.mjs";
+import { serveDist, loadPlaywright, saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 
 const require = createRequire(import.meta.url);
 const AXE_SOURCE = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
@@ -138,7 +138,7 @@ const EXTRA_STATES = [
 /** Audits one route at one size and theme in a fresh context. Returns { violations } or { error }. */
 async function auditOnce(browser, origin, save, size, theme, route) {
   const context = await browser.newContext({ viewport: size.viewport, deviceScaleFactor: 1, isMobile: size.isMobile, hasTouch: size.hasTouch, colorScheme: theme, reducedMotion: "reduce", serviceWorkers: "block" });
-  await context.addInitScript(({ key, value }) => { if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, save);
+  await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(save));
   const page = await context.newPage();
   try {
     await page.goto(`${origin}${route.hash}`);
@@ -184,7 +184,8 @@ async function main() {
           failing += bad.length;
           report.push({ page: route.key, size: size.key, theme, violations });
           console.log(`${bad.length ? "✗" : "✓"} ${label}: ${violations.length ? violations.map((v) => `${v.id}[${v.impact}]×${v.nodes.length}`).join(", ") : "clean"}`);
-          if (opts.all) for (const violation of violations) for (const node of violation.nodes.slice(0, 6)) console.log(`    ${violation.id}: ${node.target} — ${node.summary}`);
+          // Serious and critical findings always name their nodes, so a CI log says which element failed; --all adds the rest.
+          for (const violation of opts.all ? violations : bad) for (const node of violation.nodes.slice(0, 6)) console.log(`    ${violation.id}: ${node.target} — ${node.summary}`);
         }
       }
     }
