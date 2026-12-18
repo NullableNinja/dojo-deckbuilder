@@ -9,6 +9,7 @@
     --fx-papercut: #b10e27; --fx-wetfloor: #2f86d6; --fx-barrier: #2c5fd0; --fx-shock: #e8b400; --fx-haste: #e08a00; --fx-brittle: #7d828a; --fx-reimburse: #d1475f;
     --fx-ink: var(--pf-ink-panel);
     --fx-paper: var(--pf-auto-tape-ink);
+    --fx-tab-tint: 50%;
     --fx-ink-blot: #2b1d63;
     --fx-ink-drip: #3b2a80;
     --fx-speed: var(--reel-speed, 1);
@@ -17,6 +18,8 @@
   :root[data-theme="dark"] .arena-card-fx {
     --fx-burn: #ff8a43; --fx-poison: #a388f2; --fx-freeze: #87c7ef; --fx-stapled: #aabed4;
     --fx-wetfloor: #75b9ec; --fx-barrier: #7ca8f4; --fx-brittle: #bcb8ae;
+    /* Night colours are pale, so a tab takes less of them: at 50% freeze, stapled, wet floor and brittle fell under 4.5:1. */
+    --fx-tab-tint: 40%;
     --fx-ink-blot: #553aaa;
     --fx-ink-drip: #7050cf;
   }
@@ -28,7 +31,7 @@
   .fx-tabs { position: absolute; top: 58px; z-index: 5; display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
   .fx-inner-right .fx-tabs { left: calc(100% - 10px); }
   .fx-inner-left .fx-tabs { right: calc(100% - 10px); justify-items: end; }
-  .fx-tab { display: flex; align-items: center; gap: 5px; min-height: 28px; padding: 3px 9px 3px 7px; color: var(--fx-paper); border: 2px solid var(--fx-ink); background: color-mix(in srgb, var(--c, var(--fx-ink)) 50%, var(--fx-ink)); box-shadow: 3px 3px 0 var(--pf-shadow-ink-color); font: 400 12px/1 var(--pf-impact, Impact); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+  .fx-tab { display: flex; align-items: center; gap: 5px; min-height: 28px; padding: 3px 9px 3px 7px; color: var(--fx-paper); border: 2px solid var(--fx-ink); background: color-mix(in srgb, var(--c, var(--fx-ink)) var(--fx-tab-tint), var(--fx-ink)); box-shadow: 3px 3px 0 var(--pf-shadow-ink-color); font: 400 12px/1 var(--pf-impact, Impact); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
   .fx-inner-right .fx-tab { border-left-width: 0; border-radius: 0 8px 8px 0; padding-left: 9px; }
   .fx-inner-left .fx-tab { border-right-width: 0; border-radius: 8px 0 0 8px; flex-direction: row-reverse; padding-right: 9px; }
   .fx-tab svg { flex: 0 0 auto; width: 15px; height: 15px; }

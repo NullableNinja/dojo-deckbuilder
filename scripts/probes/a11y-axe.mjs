@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // Accessibility probe (docs/qa/accessibility-2026-12.md): runs axe-core (WCAG 2.0/2.1/2.2 A and AA rules) over every
-// main route of a built site, in light and in dark, at a phone (390 x 844) and a desktop (1360 x 900) size, with a
-// veteran's career so every mode is open. It also opens a Quick Duel mat and the Field Agent menu. Exits 1 when any
-// page has a serious or critical violation; moderate and minor ones are printed but do not fail the run.
+// main route of a built site, in light and in dark, at a 360 x 800 phone and a 1440 x 900 desktop (the smallest and
+// widest definition-of-done sizes), with a veteran's career so every mode is open. It also opens a Quick Duel mat, the
+// Field Agent menu and the screens only play reaches (a Story receipt, the arc-complete screen, a match result, the pack
+// summary: scripts/probes/a11y-states.mjs).
+// Exits 1 when any page has a serious or critical violation; moderate and minor ones are printed but do not fail the run.
 //
 //   npm run build && node scripts/probes/a11y-axe.mjs [--dist dist] [--json FILE] [--only home,play] [--all] [--sizes phone-360,desktop-1440]
 //
@@ -10,6 +12,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { serveDist, loadPlaywright, saveEntries, veteranSave } from "../measure/perf-audit.mjs";
+import { PLAYED_STATES } from "./a11y-states.mjs";
 
 const require = createRequire(import.meta.url);
 const AXE_SOURCE = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
@@ -62,7 +65,7 @@ const SIZES = {
   desktop: { viewport: { width: 1360, height: 900 }, isMobile: false, hasTouch: false },
   "desktop-1440": { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false },
 };
-const DEFAULT_SIZES = ["phone", "desktop"];
+const DEFAULT_SIZES = ["phone-360", "desktop-1440"];
 
 function parseArgs(argv) {
   const opts = { dist: "dist", json: null, only: null, all: false, sizes: DEFAULT_SIZES };
@@ -152,6 +155,13 @@ const EXTRA_STATES = [
 async function auditOnce(browser, origin, save, size, theme, route) {
   const context = await browser.newContext({ viewport: size.viewport, deviceScaleFactor: 1, isMobile: size.isMobile, hasTouch: size.hasTouch, colorScheme: theme, reducedMotion: "reduce", serviceWorkers: "block" });
   await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(save));
+  // A played state's own save goes in once, on the first load, so what the page then files is not put back.
+  if (route.local || route.session) await context.addInitScript(({ local, session }) => {
+    if (sessionStorage.getItem("a11y:seeded")) return;
+    sessionStorage.setItem("a11y:seeded", "1");
+    for (const [key, value] of Object.entries(local)) localStorage.setItem(key, value);
+    for (const [key, value] of Object.entries(session)) sessionStorage.setItem(key, value);
+  }, { local: route.local?.() ?? {}, session: route.session?.() ?? {} });
   const page = await context.newPage();
   try {
     await page.goto(`${origin}${route.hash}`);
@@ -184,7 +194,7 @@ async function main() {
   try {
     for (const size of viewports) {
       for (const theme of ["light", "dark"]) {
-        for (const route of [...A11Y_ROUTES, ...EXTRA_STATES]) {
+        for (const route of [...A11Y_ROUTES, ...EXTRA_STATES, ...PLAYED_STATES]) {
           if (opts.only && !opts.only.has(route.key)) continue;
           const label = `${route.key} ${size.key} ${theme}`;
           let result = await auditOnce(browser, origin, save, size, theme, route);
