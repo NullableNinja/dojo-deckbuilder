@@ -170,7 +170,7 @@ test("the phone's Back closes the Desk and the ID card instead of changing the p
   assert.match(read("app/shell/routing.ts"), /const \{ \[OVERLAY_STATE_KEY\]: _overlay, \.\.\.kept \}/, "a page reached from an open sheet does not inherit its mark");
   const app = read("app/shell/companion-app.tsx");
   assert.match(app, /useBackCloses\("desk", deskOpen, closeDesk\);/);
-  assert.match(app, /useBackCloses\("agent-card", userMenuOpen, closeCard\);/);
+  assert.match(app, /useBackCloses\("agent-card", userMenuOpen && cardHoldsBack, closeCard\);/, "held unless a sign-in's arrival opened it (tests/shell/back-closes-sheets.test.mjs)");
   assert.match(app, /useEffect\(\(\) => skipStaleOverlayEntries\(\), \[\]\);/);
 });
 

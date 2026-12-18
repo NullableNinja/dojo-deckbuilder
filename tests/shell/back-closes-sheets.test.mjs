@@ -28,6 +28,22 @@ test("sheets whose open state is the address do not hold a second entry", () => 
   assert.match(read("app/learn/field-manual-page.tsx"), /<FileSheet open=\{Boolean\(entry\)\}[^>]*backCloses=\{false\}/);
 });
 
+// A sheet that opens with no tap (a timer, the game's state, a scanned link, a sign-in's arrival) holds no entry:
+// Chrome on Android may skip an entry pushed without user activation, and Back would then leave the page.
+const OPENS_ITSELF = [
+  ["app/cards/reprinted-cards.tsx", /<ReprintedCardsSheet open=\{open\} cards=\{reprinted\.cards\} onClose=\{close\} backCloses=\{false\} \/>/, "the reprint notice on a quiet Home"],
+  ["app/mat/match-table.tsx", /<FileSheet open=\{draftTrialComplete\} backCloses=\{false\}/, "the Forge's two-turn tryout complete"],
+  ["app/platform/profile-save.tsx", /backCloses=\{savesSheetHoldsBack\(initialCode\)\}/, "Your saves opened by a #save/<code> link"],
+  ["app/shell/companion-app.tsx", /useBackCloses\("agent-card", userMenuOpen && cardHoldsBack, closeCard\)/, "the ID card opened by a sign-in's arrival"],
+  ["app/shell/companion-app.tsx", /setCardHoldsBack\(!action\)/, "the ID card holds no entry when an arrival's action opened it"],
+  ["app/shell/companion-app.tsx", /onCloudArrival\(\(arrival\) => openCard\("back", arrival\)\)/, "only an arrival passes an action"],
+];
+
+test("sheets that open by themselves hold no Back entry", () => {
+  for (const [path, call, sheet] of OPENS_ITSELF) assert.match(read(path), call, `${sheet} (${path})`);
+  assert.doesNotMatch(read("app/shell/companion-app.tsx"), /openCard\("(front|back)", (?!arrival\))/, "no tap passes an action to openCard");
+});
+
 test("the Filters button names its count without a stray comma", () => {
   assert.match(read("app/cards/library-filters.tsx"), /aria-label=\{`Filters, \$\{on \|\| "none"\} on`\}/);
 });
