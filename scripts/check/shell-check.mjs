@@ -30,11 +30,12 @@ const flag = (name) => { const index = args.indexOf(name); return index >= 0 ? a
 const SIZES = [[320, 700], [390, 844], [820, 1180], [1440, 900]];
 const THEMES = ["light", "dark"];
 // [hash, the tab that must be current, its aria-current]. The check runs as a new player (Level 1): the Card Library
-// is closed, so the Cards slot reads Learn (The Fundamentals), and a direct link to #cards lights no tab at all. Today
+// is closed, so the Cards slot reads Learn (the training hub, #learn), and a direct link to #cards lights no tab at all.
+// The Fundamentals is a page inside Learn, so Learn is "true" there, not "page" (barCurrent, app/shell/site-navigation.ts). Today
 // and its desks (#daily, an old address of #today/daily) are filed in the Desk (the menu, lane 38).
 const PAGES = [
   ["#home", "Home", "page"], ["#play", "Play", "page"], ["#fieldtest", "Play", "true"], ["#campaigns", "Story", "page"],
-  ["#personnel", "Story", "true"], ["#fundamentals", "Learn", "page"], ["#cards", null, null], ["#collection", null, null], ["#today", "Desk", "true"], ["#daily", "Desk", "true"],
+  ["#personnel", "Story", "true"], ["#learn", "Learn", "page"], ["#fundamentals", "Learn", "true"], ["#cards", null, null], ["#collection", null, null], ["#today", "Desk", "true"], ["#daily", "Desk", "true"],
   ["#rules", "Desk", "true"], ["#settings", null, null],
 ];
 

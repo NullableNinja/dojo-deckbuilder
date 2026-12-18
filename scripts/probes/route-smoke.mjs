@@ -9,11 +9,13 @@ import { join } from "node:path";
 import { ROUTES, serveDist, loadPlaywright, veteranSave } from "../measure/perf-audit.mjs";
 
 /** What each route must show once its data is in: a selector and how many of it at least. */
+// A phone draws the compact Home, whose board is "Around the dojo" (the wide Home's is the Department Bulletin), and opens
+// the Card Library in its List view (rows, not tiles).
 const EXPECT = {
-  home: { text: /Department Bulletin/ },
+  home: { text: /Department Bulletin|Around the dojo/ },
   story: { selector: ".saga-arcs, .saga-screen, .story-mode" },
   play: { text: /Quick Duel|Play/ },
-  cards: { selector: ".sp-tile", count: 6 },
+  cards: { selector: ".sp-tile, .catalog-list-row", count: 6 },
   collection: { text: /Collection|collection/ },
   forge: { text: /Forge/ },
   ladder: { text: /Ladder/ },
