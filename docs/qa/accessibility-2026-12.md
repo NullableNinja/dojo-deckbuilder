@@ -170,3 +170,15 @@ passed. #257 fixed the button.
   sizes, with the same number of audits. On main, all 104 audits (every route, the mat's three steps, the Field Agent
   menu and the five played states, in both themes) are clean.
 
+
+## Sweep 10: more played states (Story mid-board, Ladder run end)
+
+The probe's played states (A11Y-D18) gain three more, from the lead's list:
+- `story-board`: the probe's Story chapter cut to half its actions, so the run is still on the board.
+- `ladder-run-passed`, `ladder-run-out`: a Corporate Ladder run played on the engine's default standing orders
+  (`engine/ladder/orders.mjs`) to a pass, or lost at its first bout until no Spare Uniform is left, so `#ladder` opens
+  on the run's report.
+
+**Found:** at 1440, both themes and both Ladder ends, the Petty Cash chip was a plain span with an `aria-label` over
+`aria-hidden` parts, so a screen reader announced nothing for it (axe aria-prohibited-attr, serious). Fixed (A11Y-D20).
+After the fix, all eight played states are clean at 360 and 1440 in light and dark.
