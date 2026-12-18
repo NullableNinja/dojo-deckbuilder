@@ -2,6 +2,7 @@ import type { Edition } from "../play/editions.ts";
 import { slugOf } from "../platform/slug.ts";
 import { isPlayFormat, type PlayFormat, type PlaySeriesTab } from "../play/play-formats.ts";
 import { softFailure } from "../platform/soft-failure.ts";
+import { afterRelease } from "./history-settle.ts";
 export type SitePage =
   | "home"
   | "playtest"
@@ -492,13 +493,10 @@ const writeRoute = (route: SiteRoute, replace: boolean) => {
   notify();
 };
 
-export function navigate(route: SiteRoute) {
-  writeRoute(route, false);
-}
+export const navigate = (route: SiteRoute) => writeRoute(route, false);
 
-export function replaceRoute(route: SiteRoute) {
-  writeRoute(route, true);
-}
+/** Waits for a sheet letting go of its entry, so the replace rewrites the page's own entry (app/shell/history-settle.ts). */
+export const replaceRoute = (route: SiteRoute) => afterRelease(() => writeRoute(route, true));
 
 export const topLevelRoute = (page: SitePage): SiteRoute => {
   switch (page) {

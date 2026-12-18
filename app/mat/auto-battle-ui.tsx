@@ -6,6 +6,7 @@
 // session is reached only through app/mat/auto-battle-controls.ts.
 import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from "react";
 import { useModalDialog } from "../ui/modal-dialog";
+import { useBackCloses } from "../shell/use-back-closes";
 import { careerStore, economy } from "../career/career";
 import { isTestBench } from "../career/career-match";
 import type { SessionSetup } from "./engine-session";
@@ -298,6 +299,7 @@ export function AutoStyleSheet({ open, purpose = "play", initial, variant, setup
   const [picked, setPicked] = useState(initial);
   const onBrowserClose = useBrowserClose(open, onClose);
   useModalDialog(ref, open);
+  useBackCloses("mat-auto", open, onClose);
   useEffect(() => {
     if (!open) return;
     setPicked(initial);
@@ -418,6 +420,7 @@ export function LeaveMatSheet({ open, variant, auto, onKeep, onAbandon, onClose 
   const titleId = useId();
   const onBrowserClose = useBrowserClose(open, onClose);
   useModalDialog(ref, open);
+  useBackCloses("mat-leave", open, onClose);
   const handOff = auto.handOff;
   return <dialog ref={ref} className={`auto-sheet auto-sheet--${variant} auto-leave-sheet`} aria-labelledby={titleId} onClose={onBrowserClose} onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <div className="auto-sheet-paper">

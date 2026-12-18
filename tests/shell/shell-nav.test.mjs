@@ -163,7 +163,7 @@ test("the phone's Back closes the Desk and the ID card instead of changing the p
   // The steps themselves run against a stand-in history in tests/shell/overlay-history.test.mjs.
   const hook = read("app/shell/overlay-history.ts");
   assert.match(hook, /const state = \{ \.\.\.\(window\.history\.state \?\? \{\}\), \[OVERLAY_STATE_KEY\]: id \};/, "an open overlay owns one entry at the same address");
-  assert.match(hook, /if \(holds\.get\(id\) === hold && marked\(\)\) stepBack\(\)/, "closing in place drops that entry, StrictMode-safe");
+  assert.match(hook, /if \(holds\.get\(id\) !== hold \|\| !marked\(\)\) \{ end\(\); return; \}\s*stepBack\(end\);/, "closing in place drops that entry, StrictMode-safe");
   assert.match(hook, /if \(popIsOwn\) \{ mark\(\); return; \}/, "a late step back from the last close never closes an overlay opened since");
   assert.match(hook, /openOverlays\.size === 0\) stepBack\(\)/, "an entry left behind is stepped over");
   assert.match(read("app/shell/use-back-closes.ts"), /return holdOverlayEntry\(id, \(\) => closeRef\.current\(\)\);/);

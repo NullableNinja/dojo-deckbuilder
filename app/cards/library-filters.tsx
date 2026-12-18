@@ -5,6 +5,7 @@ import { useId, useRef, useState, type Dispatch, type SetStateAction } from "rea
 import { OwnershipFilterChips } from "../collection/ownership-filter-chips";
 import { OWNERSHIP_FILTERS, type OwnershipFilter } from "../collection/collection-filter";
 import { useModalDialog } from "../ui/modal-dialog";
+import { useBackCloses } from "../shell/use-back-closes";
 import { useMediaQuery } from "../ui/use-media-query";
 
 export const STARTER_FILTER = "starter";
@@ -39,6 +40,7 @@ function FilterSheet({ open, onClose, ...props }: CatalogFiltersProps & { open: 
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useModalDialog(ref, open);
+  useBackCloses(`filter-sheet:${titleId}`, open, onClose);
   const on = activeFilters(props);
   return <dialog ref={ref} className="sp-filter-sheet" aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === ref.current) onClose(); }}>
     {open && <div className="sp-filter-sheet__paper">
@@ -62,8 +64,8 @@ export function CatalogFilters(props: CatalogFiltersProps) {
   return <div className="sp-filters">
     <label className="sp-search"><span>Search the cards</span><input id="catalog-search" type="search" value={props.query} onChange={(event) => props.setQuery(event.target.value)} placeholder="Name, ID, rules or tag" /></label>
     {phone ? <>
-      <button type="button" className={`sp-filters-open${on ? " is-active" : ""}`} aria-haspopup="dialog" onClick={() => setSheet(true)}>
-        Filters{on ? <b className="sp-filter-count" aria-hidden="true">{on}</b> : null}<span className="sr-only">{on ? `, ${on} on` : ", none on"}</span>
+      <button type="button" className={`sp-filters-open${on ? " is-active" : ""}`} aria-haspopup="dialog" aria-label={`Filters, ${on ? `${on} on` : "none on"}`} onClick={() => setSheet(true)}>
+        Filters{on ? <b className="sp-filter-count" aria-hidden="true">{on}</b> : null}
       </button>
       <FilterSheet {...props} open={sheet} onClose={() => setSheet(false)} />
       {on > 0 && <div className="sp-active-filters" aria-label="Active filters">
