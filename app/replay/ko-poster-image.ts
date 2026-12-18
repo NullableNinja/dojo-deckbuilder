@@ -34,6 +34,7 @@ const IMPACT = '"Dela Gothic One", "Lilita One", Impact, sans-serif';
 const LABEL = '"Barlow Condensed", "Arial Narrow", sans-serif';
 const SANS = '"Segoe UI", system-ui, sans-serif';
 
+/** An image, or null when it will not load: the poster is drawn without it (no backdrop: a plain floor). */
 function loadImage(url: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const image = new Image();
@@ -81,7 +82,10 @@ function cover(ctx: CanvasRenderingContext2D, image: HTMLImageElement, x: number
   ctx.drawImage(image, (image.naturalWidth - sw) / 2, (image.naturalHeight - sh) / 2, sw, sh, x, y, w, h);
 }
 
-/** A sprite with the paper cut-out edge (paper, then a thin ink line), bottom-centred in its box. */
+/**
+ * A sprite with the paper cut-out edge (paper, then a thin ink line), bottom-centred in its box. `folded`: a fighter with
+ * no drawn fall lies flat like a knocked-over standee instead of being spun on its side (app/replay/ko-poster.tsx).
+ */
 function cutout(ctx: CanvasRenderingContext2D, image: HTMLImageElement, box: { x: number; y: number; w: number; h: number }, mirror: boolean, colours: { paper: string; ink: string }, folded = false) {
   const scale = Math.min(box.w / image.naturalWidth, box.h / image.naturalHeight);
   const w = image.naturalWidth * scale, h = image.naturalHeight * scale;
@@ -99,6 +103,7 @@ function cutout(ctx: CanvasRenderingContext2D, image: HTMLImageElement, box: { x
   ctx.translate(box.x + box.w / 2, box.y + box.h);
   if (folded) { ctx.scale(1, 0.32); ctx.globalAlpha = 0.9; }
   if (mirror) ctx.scale(-1, 1);
+  // Canvas cannot stroke the outline of an image's shape, so the edge is the tinted silhouette stamped in a ring.
   const ink = tint(colours.ink), paper = tint(colours.paper);
   for (let angle = 0; angle < 360; angle += 30) {
     const dx = Math.cos((angle * Math.PI) / 180), dy = Math.sin((angle * Math.PI) / 180);
@@ -117,7 +122,10 @@ function clipped(ctx: CanvasRenderingContext2D, w: number, h: number, corner: nu
   ctx.moveTo(0, 0); ctx.lineTo(w - corner, 0); ctx.lineTo(w, corner); ctx.lineTo(w, h); ctx.lineTo(corner, h); ctx.lineTo(0, h - corner); ctx.closePath();
 }
 
-/** Draws the poster and returns it as a PNG. `themed` is any element inside the themed page (for the tokens). */
+/**
+ * Draws the poster and returns it as a PNG. `themed` is any element inside the themed page (for the tokens). The
+ * poster's fonts are loaded first: canvas text does not wait for web fonts and would fall back to a system face.
+ */
 export async function renderPosterPng(model: PosterModel, art: PosterArt, themed: Element): Promise<Blob | null> {
   const { width: W, height: H } = POSTER_SIZE;
   const c = palette(themed);
