@@ -8,4 +8,6 @@ area they probe changes. Each file's header says how to run it.
 - `measure-result.mjs`: screenshots and measures the match result page in a browser.
 - `play-phone-check.mjs`: browser walk of `#play` on phones (targets, overflow), light and dark.
 - `play-phone-shots.mjs`: screenshots of `#play` on phones, light and dark, new and veteran save.
-- `route-smoke.mjs`: every main route of a built site on a phone, light and dark, with a veteran save.
+- `route-smoke.mjs`: every main route of a built site on a phone, light and dark, with a veteran save (Home also wide).
+  Home dismisses the reprint notice and needs a tappable Department Bulletin; Cards checks List view, an empty search,
+  then Cards tiles. `--only home,cards` runs a subset.
