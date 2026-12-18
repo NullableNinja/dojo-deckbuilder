@@ -103,11 +103,10 @@ export type SessionSetup = {
   /** Boss Blitz: a personal encounter per planned stage (engine/bosses/boss-encounter.mjs), or null for the shared Arsenal. */
   encounters?: (Record<string, unknown> | null)[];
   /**
-   * Boss Blitz: the Boss rules revision this fight is dealt under. 2 plays the readable Boss Turn
-   * (docs/boss-encounter-v2.md); 3 plays Bosses V3 (docs/bosses-v3.md) and needs `bossEncounters`. Left out, the
-   * original rules: every save made before it.
+   * Boss Blitz: 3 plays Bosses V3 (docs/bosses-v3.md) and needs `bossEncounters`. Left out, the original rules: every
+   * save made before it.
    */
-  bossRevision?: 2 | 3;
+  bossRevision?: 3;
   /** Bosses V3: one encounter per planned stage (engine/bosses/v3/content.mjs builds them), and the setting it is played at. */
   bossEncounters?: Record<string, unknown>[];
   bossTier?: "standard" | "master";

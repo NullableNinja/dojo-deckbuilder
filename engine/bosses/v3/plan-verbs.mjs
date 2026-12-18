@@ -1,22 +1,15 @@
 /**
- * The five Boss verbs of encounter revision 2 (docs/boss-encounter-v2.md). Each is generic: it reads its step's data
- * and the seat, and never branches on a Boss's or a card's name or ID.
- *
- * Turn verbs are planned at an announcement boundary and executed in the Boss Turn that follows:
- *   strike   reserve a legal Arsenal Attack (its card, zone, Power and target are announced), then play it
- *   guardUp  reserve a Boss Defense, then place it as the Boss Guard (the normal Guard path)
- *   status   give a registered status (stacks up to its cap, its own duration) to a fighter or the Boss
- * Standing verbs start when their phase begins and stay on the mat:
- *   deadline   a named clock: when it runs out, its due action happens; dealing actual damage postpones it (limited)
- *   armorPart  a targetable part with HP: while it holds, each strike on the core loses up to N damage
+ * The Boss plan verbs revision 3 keeps as they are (engine/bosses/v3/verbs.mjs adds its own strike, windup and
+ * guardUp), and the target helpers its strikes use. Each verb is generic: it reads its step's data and the seat, and
+ * never branches on a Boss's or a card's name or ID.
+ *   status     a Boss Turn step: give a registered status (stacks up to its cap, its own duration) to a fighter or the Boss
+ *   deadline   a standing verb: a named clock; when it runs out, its due action happens; actual damage postpones it (limited)
+ *   armorPart  a standing verb: a targetable part with HP; while it holds, each strike on the core loses up to N damage
  *
  * `plan(game, step, planned)` may use the game's seeded RNG (it runs at an announcement, never in a preview) and
  * returns a plain entry; `execute(game, entry)` returns true when the Boss Turn pauses for a defender to answer.
  */
-import { attackPower } from "../bots/bots.mjs";
-
 const ZONES = new Set(["High", "Mid", "Low"]);
-const TARGETS = new Set(["lowestHp", "highestHp"]);
 /** When a registered status ends (engine/effects/status-service.mjs), in the memo's words. */
 const STATUS_DURATIONS = { "Ink Blot": "ticks at each Honor", Scorch: "ticks at the next two Honors" };
 const UNTIL_HIDE = "until that fighter's next Hide";
@@ -26,16 +19,6 @@ const between = (value, low, high) => isInt(value) && value >= low && value <= h
 const unknown = (step, keys) => Object.keys(step).filter((key) => !keys.includes(key)).map((key) => `unknown field "${key}"`);
 
 // ---- Shared seat helpers -----------------------------------------------------------------------------
-
-/** Set aside the next Arsenal card of `subtype` in `zone` (deck end first); the discard is shuffled in if needed. */
-export function reserveCard(game, subtype, zone) {
-  const boss = game.boss;
-  const fits = (card) => card.subtype === subtype && (!zone || card.zone === zone);
-  const find = () => boss.deck.findLastIndex(fits);
-  let at = find();
-  if (at < 0 && boss.discard.some(fits)) { boss.deck = game.rng.shuffle([...boss.deck, ...boss.discard.splice(0)]); game.reportShuffle(boss.id, "refill", boss.deck.length); at = find(); }
-  return at < 0 ? null : boss.deck.splice(at, 1)[0];
-}
 
 /** The fighters the Boss may aim at now. */
 const candidates = (game) => game.livingHumans().filter((player) => player.hp > 0 && !game.hasStatus(player, "untargetable"));
@@ -62,58 +45,6 @@ export function liveTarget(game, targetId) {
 }
 
 // ---- Turn verbs ----------------------------------------------------------------------------------------
-
-const strike = {
-  validate(step) {
-    const errors = unknown(step, ["verb", "zone", "power", "target"]);
-    if (step.zone !== undefined && !ZONES.has(step.zone)) errors.push("zone must be High, Mid or Low");
-    if (step.power !== undefined && !between(step.power, 0, 5)) errors.push("power must be 0 to 5");
-    if (step.target !== undefined && !TARGETS.has(step.target)) errors.push("target must be lowestHp or highestHp");
-    return errors;
-  },
-  plan(game, step, planned) {
-    // Any zone is the last resort, so the strike still happens; the memo then shows the card's real zone
-    // (docs/boss-encounter-v2.md, The five verbs).
-    const card = reserveCard(game, "Boss Attack", step.zone) ?? reserveCard(game, "Boss Attack", null);
-    if (!card) return null;
-    const struck = planned.filter((entry) => entry.verb === "strike").map((entry) => entry.targetId);
-    const target = planTarget(game, step.target, struck);
-    // A deadline's due Power rides on the first strike announced after it fired.
-    const due = struck.length ? 0 : game.takeDuePower();
-    const bonus = (step.power ?? 0) + due;
-    // `power` is the Boss's base for this strike (printed + ATK + announced bonuses). The card's own riders ("+2 if the
-    // target holds 6 cards") and the defender's answers are decided as it is played, so the memo shows the card's rules.
-    return { verb: "strike", card, cardId: card.catalogId, cardName: card.name, rulesText: card.rulesText ?? null, zone: card.zone, bonus, due, power: attackPower(card) + game.boss.atk + bonus, targetId: target?.id ?? null };
-  },
-  execute(game, entry) {
-    const boss = game.boss;
-    const target = liveTarget(game, entry.targetId);
-    if (!target) { boss.discard.push(entry.card); return false; }
-    if (target.id !== entry.targetId) game.emit({ type: "boss-retarget", card: entry.cardId, from: entry.targetId, to: target.id });
-    if (entry.bonus) game.addStatus(boss, { action: "modifyAttackPower", amount: entry.bonus, duration: "nextAttack", sourceId: "plan" });
-    if (game.bossTurn.attacks === 0) game.bossTurn.firstTargetId = target.id;
-    game.bossTurn.attacks += 1;
-    boss.hand.push(entry.card);
-    if (game.beginAttack(boss.id, entry.card, { targetId: target.id, zone: entry.zone })) return true; // the defender answers
-    boss.hand.splice(boss.hand.indexOf(entry.card), 1); boss.discard.push(entry.card);
-    return false;
-  },
-};
-
-const guardUp = {
-  validate(step) {
-    const errors = unknown(step, ["verb", "zone"]);
-    if (step.zone !== undefined && !ZONES.has(step.zone)) errors.push("zone must be High, Mid or Low");
-    return errors;
-  },
-  plan(game, step) {
-    const card = reserveCard(game, "Boss Defense", step.zone) ?? reserveCard(game, "Boss Defense", null);
-    if (!card) return null;
-    const rule = game.guardRule(card);
-    return { verb: "guardUp", card, cardId: card.catalogId, cardName: card.name, rulesText: card.rulesText ?? null, zone: rule?.zone ?? card.zone, reduction: rule?.reduction ?? 0 };
-  },
-  execute(game, entry) { game.replaceGuard(entry.card); return false; },
-};
 
 const status = {
   validate(step, context = {}) {
@@ -212,6 +143,4 @@ const armorPart = {
   },
 };
 
-export const VERBS = /* @__PURE__ */ Object.freeze({ strike, guardUp, status, deadline, armorPart });
-/** The verbs a Boss Turn's steps may use (the others are standing verbs a phase starts). */
-export const STEP_VERBS = new Set(["strike", "guardUp", "status"]);
+export const VERBS = /* @__PURE__ */ Object.freeze({ status, deadline, armorPart });

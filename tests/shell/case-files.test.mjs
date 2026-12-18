@@ -15,7 +15,7 @@ test("each case deals its chosen Bosses as Rival, Mini-Boss and Final Boss", () 
 });
 
 test("all ten Bosses have a case", () => {
-  // A Profile written for Boss rules revision 2 is not dealt by Case Files (the original rules): the preview plays it.
+  // A Profile written for a later Boss rules revision is not dealt by the original-rules Cases.
   const bosses = secondPrinting.cards.filter((card) => card.subtype === "Boss Profile" && !card.bossRevision).map((card) => card.catalogId);
   assert.equal(bosses.length, 10);
   const used = new Set(CASE_FILES.flatMap((file) => file.bosses));

@@ -121,6 +121,9 @@ The Quarterly Review keeps its name: it's a Today desk, not a Boss Blitz tab. It
 Story Mode's act elites and finale stay on the V1 encounter contract (`docs/boss-encounter-contract.md`) because Story is
 another lane's. The V3 host accepts only V3 encounters; Story can move to V3 encounters whenever its lane wants.
 V2 (`boss-v2-*`, `content/bosses/encounters.json`, the Preview tab) is deleted once V3 lands. Saves can break.
+*As built (step 5c):* V2 is deleted. The plan verbs V3 keeps (status, deadline, armorPart and the target helpers) live in
+`engine/bosses/v3/plan-verbs.mjs`; the trigger and fairness-table helpers moved into `v3/encounter.mjs` and
+`v3/fairness.mjs`. A setup stamped with any revision but 3 is refused rather than replayed on other rules.
 
 ---
 
@@ -147,7 +150,7 @@ never touches the RNG. A boss turn has **one or two steps** (three only in a Fin
 
 ### 4.3 Verbs
 
-The five V2 verbs stay (`engine/bosses/boss-v2-verbs.mjs` moves to `engine/bosses/v3/verbs.mjs`). Each gets a default
+The five V2 verbs stay (as built: `engine/bosses/v3/verbs.mjs` and `v3/plan-verbs.mjs`). Each gets a default
 answer; a step may override it with `answer`. One verb option is new: `strike.notice` (a wind-up).
 
 | Verb | Memo (phone) | Default answer | What the answer does |

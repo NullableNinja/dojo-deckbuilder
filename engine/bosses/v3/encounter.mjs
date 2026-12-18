@@ -7,16 +7,28 @@
  *   composure    the Boss's pips (§4.2)
  *   arsenal      the Boss's own signature cards: Boss Attacks (at least one) and the Boss Defenses its Guards use
  *   phase        { id, name, trigger?, attackBonus?, defenseBonus?, start?: [standing step], turns: [[step, ...], ...] }
- *                trigger as revision 2 (engine/bosses/boss-v2-encounter.mjs), or { anyOf: [2-3 such triggers] } (the
- *                first that holds starts the phase: "the deadline fires or 50% HP"); bonuses -1..2; each turn 1-3 steps with
- *                at most 2 strikes; every phase has at least one answerable step
+ *                trigger: exactly one of hpAtMost, hpFractionAtMost (0..1), partBroken, deadlineFired or round;
+ *                or { anyOf: [2-3 such triggers] } (the first that holds starts the phase: "the deadline fires or
+ *                50% HP"); bonuses -1..2; each turn 1-3 steps with at most 2 strikes; every phase has at least one
+ *                answerable step
  * `validateEncounterV3(encounter, context)` reads the data alone; `arsenalErrors(encounter, byId)` checks the Arsenal
  * against the dealt cards.
  */
-import { triggerHolds as singleTriggerHolds, turnScript } from "../boss-v2-encounter.mjs";
 import { STANDING_VERBS, STEP_VERBS, VERBS } from "./verbs.mjs";
 
-export { turnScript };
+/** The steps of a phase's `count`-th Boss Turn (its turns repeat in order). */
+export const turnScript = (phase, count) => phase.turns[count % phase.turns.length];
+
+/** Does one trigger hold? `facts`: { hp, maxHp, round, brokenParts: [ids], firedDeadlines: [ids] }. */
+function singleTriggerHolds(trigger, facts) {
+  if (!trigger) return true;
+  if (trigger.hpAtMost !== undefined) return facts.hp <= trigger.hpAtMost;
+  if (trigger.hpFractionAtMost !== undefined) return facts.hp <= Math.floor(facts.maxHp * trigger.hpFractionAtMost);
+  if (trigger.partBroken !== undefined) return facts.brokenParts.includes(trigger.partBroken);
+  if (trigger.deadlineFired !== undefined) return facts.firedDeadlines.includes(trigger.deadlineFired);
+  if (trigger.round !== undefined) return facts.round >= trigger.round;
+  return false;
+}
 
 const ENCOUNTER_KEYS = new Set(["id", "profile", "stage", "hp", "coopHp", "composure", "arsenal", "phases"]);
 const PHASE_KEYS = new Set(["id", "name", "trigger", "attackBonus", "defenseBonus", "start", "turns"]);
@@ -133,7 +145,7 @@ export function encounterAtTier(encounter, tier = "standard") {
   return { ...encounter, composure: Math.min(5, encounter.composure + MASTER.composure), hp: scaled(encounter.hp), ...(encounter.coopHp === undefined ? {} : { coopHp: scaled(encounter.coopHp) }) };
 }
 
-/** Does a phase's trigger hold? A single trigger as revision 2's, or `anyOf` when any of its triggers holds. */
+/** Does a phase's trigger hold? A single trigger, or `anyOf` when any of its triggers holds. */
 export function triggerHolds(trigger, facts) {
   return trigger?.anyOf ? trigger.anyOf.some((alternative) => singleTriggerHolds(alternative, facts)) : singleTriggerHolds(trigger, facts);
 }

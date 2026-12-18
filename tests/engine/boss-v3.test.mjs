@@ -203,9 +203,8 @@ test("setup + decisions replays a V3 fight move for move, and reading the memo n
   assert.equal(rngState(game), before);
 });
 
-test("replayGame rebuilds a revision-stamped Boss fight on its own revision (2 and 3)", () => {
-  const v2 = createSecondPrintingModeGame(data, { seed: 4, mode: "dojo-drama", bossRevision: 2, stagePlan: ["rival"], bossProfiles: ["DDB-BPR-CORE-002"] }).run({ policy: baselinePolicy, maxSteps: 60000 });
-  assert.ok(replayMatches(v2, replayGame(data, v2)), "revision 2");
+test("replayGame rebuilds a revision 3 Boss fight on revision 3; the retired revision 2 is refused, never replayed on other rules", () => {
+  assert.throws(() => createSecondPrintingModeGame(data, { seed: 4, mode: "dojo-drama", bossRevision: 2, stagePlan: ["rival"], bossProfiles: ["DDB-BPR-CORE-002"] }), /revision 2 is retired/);
   const v3 = fight(PLATED, 4).run({ policy: baselinePolicy, maxSteps: 60000 });
   assert.ok(replayMatches(v3, replayGame(data, v3)), "revision 3");
 });
