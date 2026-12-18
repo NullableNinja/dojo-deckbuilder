@@ -1,0 +1,102 @@
+// Match filing (app/result/match-filing.ts), the paths a mutation sweep found untested: a match that pays nothing still
+// files, the filed ledger is read back after a reload, Auto's control and the Daily's "assisted" mark appear only when
+// Auto played a turn, and only a Story bout is marked "watched".
+import "../equivalence/base-roster-pin.mjs";
+import test from "node:test";
+import assert from "node:assert/strict";
+import { EngineSession } from "../../app/mat/engine-session.ts";
+import { withEdition } from "../../app/play/editions.ts";
+import { fileFinishedMatch, filedMatch } from "../../app/result/match-filing.ts";
+import { readFinishedBouts } from "../../app/result/finished-bouts.ts";
+
+EngineSession.cardPoolSource = () => null;
+EngineSession.careerSource = () => true;
+
+function memoryStorage() {
+  const map = new Map();
+  return { map, getItem: (key) => (map.has(key) ? map.get(key) : null), setItem: (key, value) => map.set(key, String(value)), removeItem: (key) => map.delete(key) };
+}
+
+/** A finished match with seat 0 as the player's: played by hand (the engine's default moves) or handed to Auto. */
+function finished(seed, { event, auto = false } = {}) {
+  const table = withEdition({ tempo: true, locations: false, balancedMarket: true, houseRules: [] }, "second-printing");
+  const session = new EngineSession({ mode: "quick-duel", seed, fighters: ["DDB-CHR-CORE-001", "DDB-CHR-CORE-011"], humanSeats: [0], rulesVersion: "test", table, difficulty: "certified", ...(event ? { event } : {}) });
+  if (auto) session.steer(0, { kind: "computer" });
+  for (let guard = 0; guard < 5000 && session.game.winner === null; guard += 1) {
+    if (!session.humanToAct()) { session.stepBots(1); continue; }
+    const pending = session.game.pendingChoice;
+    if (pending && pending.playerId === 0) session.choose(session.game.defaultChoice().optionId);
+    else session.act(session.game.defaultAction(session.legalFor(0)));
+  }
+  assert.notEqual(session.game.winner, null, "the match finishes");
+  return session;
+}
+
+function recordingDeps(storage) {
+  const calls = { result: 0, events: [] };
+  return {
+    calls,
+    deps: {
+      storage,
+      recordResult: () => { calls.result += 1; return null; },
+      recordForge: () => ({ lines: [] }),
+      recordPersonnel: () => {},
+      fileDaily: () => true,
+      fileEvent: (kind, event) => { calls.events.push({ kind, event }); return {}; },
+    },
+  };
+}
+
+test("a match filed without pay (pays: false) files, with no payroll and no Forge stamps", () => {
+  const { deps, calls } = recordingDeps(memoryStorage());
+  const filed = fileFinishedMatch(finished(3), deps, { pays: false });
+  assert.ok(filed, "it files");
+  assert.equal(filed.payroll, null);
+  assert.equal(filed.forge, undefined);
+  assert.equal(calls.result, 0, "no payroll is asked for");
+});
+
+test("a filed match is found in the stored ledger after a reload, so it is never filed twice", async () => {
+  const storage = memoryStorage();
+  const { deps, calls } = recordingDeps(storage);
+  const session = finished(5);
+  const filed = fileFinishedMatch(session, deps);
+  // A reload: a fresh copy of the module, whose in-memory list is empty, reading the same storage.
+  const reloaded = await import(`../../app/result/match-filing.ts?reload=${Date.now()}`);
+  assert.equal(reloaded.filedMatch(filed.resultId, storage)?.resultId, filed.resultId, "the ledger read back has the match");
+  reloaded.fileFinishedMatch(session, deps);
+  assert.equal(calls.result, 1, "the reloaded page does not pay it again");
+  assert.equal(filedMatch("no-such-result", storage), null);
+});
+
+test("a special match's filing carries Auto's control only when Auto played a turn", () => {
+  const event = { kind: "jobs", id: "contract-test" };
+  const hand = recordingDeps(memoryStorage());
+  fileFinishedMatch(finished(8, { event }), hand.deps);
+  assert.equal(hand.calls.events.length, 1);
+  assert.equal(hand.calls.events[0].event.control, undefined, "played by hand: no control");
+  assert.equal(hand.calls.events[0].event.foughtYourself, true);
+  const auto = recordingDeps(memoryStorage());
+  fileFinishedMatch(finished(8, { event, auto: true }), auto.deps);
+  assert.ok(auto.calls.events[0].event.control?.autoTurns > 0, "handed to Auto: its control is filed");
+});
+
+test("the Daily Bout is marked assisted only when Auto played a turn", () => {
+  const event = { kind: "daily", id: "daily-test", day: 20270302 };
+  const hand = fileFinishedMatch(finished(13, { event }), recordingDeps(memoryStorage()).deps);
+  assert.equal(hand.daily?.assisted, false, "played by hand: not assisted");
+  const auto = fileFinishedMatch(finished(13, { event, auto: true }), recordingDeps(memoryStorage()).deps);
+  assert.equal(auto.daily?.assisted, true, "handed to Auto: assisted");
+});
+
+test("only a Story bout the player did not fight is noted as watched", () => {
+  const watchedStory = memoryStorage();
+  fileFinishedMatch(finished(2, { event: { kind: "saga", id: "parry-1:test", chapter: "parry-1" }, auto: true }), recordingDeps(watchedStory).deps);
+  assert.equal(readFinishedBouts(watchedStory).at(-1)?.how, "watched");
+  const foughtStory = memoryStorage();
+  fileFinishedMatch(finished(2, { event: { kind: "saga", id: "parry-1:test", chapter: "parry-1" } }), recordingDeps(foughtStory).deps);
+  assert.equal(readFinishedBouts(foughtStory).at(-1)?.how, undefined, "fought by hand: not watched");
+  const autoContract = memoryStorage();
+  fileFinishedMatch(finished(2, { event: { kind: "jobs", id: "contract-test" }, auto: true }), recordingDeps(autoContract).deps);
+  assert.equal(readFinishedBouts(autoContract).at(-1)?.how, undefined, "an Auto bout outside Story is not marked watched");
+});

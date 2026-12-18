@@ -29,7 +29,8 @@ import { SavedTeams } from "./play-setup-parts";
 import { FighterStep } from "./play-setup-fighter-step";
 import { RulesStep } from "./play-setup-rules-step";
 import { BossSeriesTabs, type BossTab } from "./play-setup-series";
-import { yourLadderBossRules } from "./boss-rules-flag";
+import { V3_LIVE } from "./boss-rules-switch";
+import { launchLoadFailed } from "../result/match-tables";
 import { usePlaySpecials } from "./play-setup-specials";
 import { CollectionMode } from "./collection-mode";
 import { DEFAULT_SETTINGS, DIFFICULTIES, type HouseSettings, type MotionMode } from "./play-setup-settings";
@@ -104,7 +105,15 @@ function shuffle<T>(items: T[]) {
 function cardFor(id: string) { return byId.get(id); }
 
 /** Boss Blitz's tab an address names: the Cases tab, or the player's own ladder. */
-const playTabOf = (route: SiteRoute): BossTab => route.page === "playtest" ? route.tab ?? "ladder" : "ladder";
+type LadderStart = { mode: "dojo-drama" | "tag-team" | "quick-duel"; fighterId: string; opponentId: string; team: string[]; opponentTeam: string[] };
+/** Deals a start: a Boss Blitz ladder takes Bosses V3 when the switch is on, loading its rules (app/play/boss-rules.ts) only then. */
+function withBossRules(start: LadderStart, deal: (start: LadderStart) => void) {
+  if (start.mode !== "dojo-drama" || !V3_LIVE) { deal(start); return; }
+  void import("./boss-rules").then(({ ladderBossRules }) => deal({ ...start, ...ladderBossRules() }), launchLoadFailed);
+}
+
+/** The Boss Blitz tab a route names; the Preview tab is gone once Bosses V3 is live, so its old links land on the ladder. */
+const playTabOf = (route: SiteRoute): BossTab => route.page === "playtest" && route.tab && !(route.tab === "preview" && V3_LIVE) ? route.tab : "ladder";
 /** Play's address for a format and Boss Blitz tab (#play/boss-blitz/cases). */
 const playRouteOf = (mode: string, tab: BossTab): SiteRoute => isPlayFormat(mode) ? { page: "playtest", format: mode, ...(mode === "boss-blitz" && tab !== "ladder" ? { tab } : {}) } : { page: "playtest" };
 
@@ -237,7 +246,7 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
     <SetupStep id="play-step-mode" number={1} title="Pick a game" summary={modeName} open={step === 1} onOpen={() => setStep(1)}>
       <ModeBoard formats={formats} value={mode} onChoose={(id) => { chooseMode(id); setStep(2); }} specials={specials} />
     </SetupStep>
-    <SetupStep id="play-step-fighter" number={2} title={previewOpen ? "Try the new Bosses" : bossSeries ? "Pick a case" : tagMode ? "Pick your team" : "Pick your fighter"} summary={previewOpen ? "Boss preview" : bossSeries ? "Case Files" : fighterSummary} open={step === 2} onOpen={() => setStep(2)}>
+    <SetupStep id="play-step-fighter" number={2} title={previewOpen ? "Try the new Bosses" : bossSeries ? "Pick a case" : tagMode ? "Pick your team" : "Pick your fighter"} summary={previewOpen ? "Boss preview" : bossSeries ? "Cases" : fighterSummary} open={step === 2} onOpen={() => setStep(2)}>
       {bossMode ? <BossSeriesTabs tab={bossTab} onTab={setBossTab}>{fighterStep}</BossSeriesTabs> : fighterStep}
     </SetupStep>
     {!bossSeries && <SetupStep id="play-step-settings" number={3} title="Rules & difficulty" optional summary={settingsSummary} open={step === 3} onOpen={() => setStep(3)}>
@@ -334,7 +343,7 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
     // The Free-for-All (2 to 5 computer opponents) plays on the full mat, with a ring of opponents and a target picker.
     if (options.mode === "standard-clash") { setEngineDuel({ start: { mode: "standard-clash", fighterId: team[0], opponentId: opponents[0], opponents: opponents.slice(0, Math.max(2, Math.min(5, options.opponents ?? 3))) }, key }); return; }
     const engineMode = options.mode === "tag-team" ? "tag-team" : options.mode === "boss-blitz" ? "dojo-drama" : "quick-duel";
-    setEngineDuel({ start: { mode: engineMode, fighterId: team[0], opponentId: opponents[0], team, opponentTeam: opponents.slice(0, 3), ...(engineMode === "dojo-drama" ? yourLadderBossRules() : {}), ...newcomerLaunch(engineMode, settings) }, key }); // the V2 flag: app/play/boss-rules-flag.ts
+    withBossRules({ mode: engineMode, fighterId: team[0], opponentId: opponents[0], team, opponentTeam: opponents.slice(0, 3), ...newcomerLaunch(engineMode, settings) }, (start) => setEngineDuel({ start, key }));
   };
 
   const duelTable = (printing: Edition) => withEdition({ tempo: settings.tempo, locations: settings.locations, balancedMarket: settings.balancedMarket, houseRules: houseRulesForEdition(settings.houseRuleIds, printing) }, printing);

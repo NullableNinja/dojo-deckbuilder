@@ -94,9 +94,6 @@ export function formerEmployeeStaffing({ run, stop }) {
   return { opponentId: ghost.fighter, seat: { deck: [...ghost.deck] }, source: entry.source === STAFF_SOURCES.own ? STAFF_SOURCES.own : STAFF_SOURCES.temp, handle: ghost.handle.trim(), floor: ghost.floor };
 }
 
-/** The staff entry at this run's current stop (for the stop panel), or null. */
-export const staffAt = (run, stopIndex = run.stop) => (Array.isArray(run.staff) ? run.staff : []).find((entry) => entry?.stop === stopIndex) ?? null;
-
 /**
  * The files a save closes: your own former employees whose stop the new save records a won bout at, and the previous
  * save did not. Returns their keys.

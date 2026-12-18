@@ -165,6 +165,17 @@
           "properties": { "ticketConvertsToMerit": { "$ref": "#/$defs/nonNegativeInteger" } }
         },
         "randomness": { "enum": ["seeded-per-profile"] },
+        "firstPack": {
+          "type": "object",
+          "description": "A new career's first pack, opened in its first session with a Booster Ticket it already holds, before the Pack Counter opens (engine/economy/packs.mjs firstPackOffer). Once per career: grantId joins claimedGrants.",
+          "required": ["enabled", "grantId"],
+          "additionalProperties": false,
+          "properties": {
+            "summary": { "type": "string" },
+            "enabled": { "type": "boolean" },
+            "grantId": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+          }
+        },
         "reveal": {
           "type": "object",
           "description": "How an opened pack is revealed (engine/economy/collection.mjs revealPlan): cards land face down; cards a teaser matches glow before they are flipped, at most maxTeased of them, in the teasers' order.",

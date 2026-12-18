@@ -60,6 +60,7 @@ function measure(container: HTMLElement) {
   for (const [id, elements] of cardElements(container)) {
     elements.forEach((element, copy) => {
       const rect = element.getBoundingClientRect();
+      // A card that is not laid out (display: none, say) has no place to replay a ghost from.
       if (!rect.width || !rect.height) return;
       seen.set(copyKey(id, copy), {
         left: rect.left - origin.left,
@@ -85,6 +86,7 @@ function play(container: HTMLElement, motions: CardMotion[], lastSeen: Map<strin
       if (!target) continue;
       target.style.setProperty("--card-motion-index", String(enterIndex++));
       target.dataset.cardMotion = motion.motion;
+      // The mark stays until the staggered CSS animation is over (40ms delay per entering card, app/mat/mat.css).
       window.setTimeout(() => {
         if (target.dataset.cardMotion === motion.motion) delete target.dataset.cardMotion;
         target.style.removeProperty("--card-motion-index");
@@ -96,6 +98,8 @@ function play(container: HTMLElement, motions: CardMotion[], lastSeen: Map<strin
   }
 }
 
+// Ghosts live in one absolutely positioned layer, never in the hand row, so a leaving card shifts no layout; a
+// ghost is a static copy of the art, not a card, so the layer is aria-hidden (docs/paper-fu-card-motion-plan.md).
 function ghost(container: HTMLElement, seen: LastSeen, motion: string, duration: number) {
   let layer = container.querySelector<HTMLElement>(":scope > .card-motion-ghost-layer");
   if (!layer) {

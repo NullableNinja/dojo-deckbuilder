@@ -19,6 +19,7 @@ import { StoryPage } from "../story/backstory-page";
 import { launchOrientation, needsOrientation } from "./orientation-launch";
 import { ModeCard } from "../play/mode-card";
 import { storedDuelToResume } from "../mat/saved-match";
+import "./quickstart-hero.css";
 import { replaceRoute, serializeRoute, type QuickstartTopic, type SitePage } from "../shell/routing";
 
 type ViewId = Exclude<SitePage, "search">;
@@ -155,7 +156,7 @@ function QuickStartView({ goTo, topic }: { goTo: (view: ViewId) => void; topic?:
 }
 
 function BackstoryView({ goTo }: { goTo: (view: ViewId) => void }) {
-  return <StoryPage art={headerBackstoryUrl} goldenRule={GOLDEN_RULE} onPlay={() => goTo("quickstart")} />;
+  return <StoryPage art={headerBackstoryUrl} onPlay={() => goTo("quickstart")} />;
 }
 
 export { BackstoryView, QuickStartView };

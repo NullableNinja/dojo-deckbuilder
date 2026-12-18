@@ -36,7 +36,7 @@ export function FiveMatches() {
     <p className="forge-heads-up"><b>Heads up:</b> the computer can buy your card from the Market too.</p>
     <details className="forge-which">
       <summary>Which matches?</summary>
-      <p>Your Forge Five join the Market in {matches}. Either side may buy them at the Forge's price, and those matches pay as usual. Shared tables (the Daily Bout, Case Files, friend duels, Kata Problems, Orientation Day) never deal them, and neither do Story Mode runs yet. A switch on the Play setup leaves them out of a match.</p>
+      <p>Your Forge Five join the Market in {matches}. Either side may buy them at the Forge's price, and those matches pay as usual. Shared tables (the Daily Bout, Boss Blitz Cases, friend duels, Kata Problems, Orientation Day) never deal them, and neither do Story Mode runs yet. A switch on the Play setup leaves them out of a match.</p>
     </details>
   </div>;
 }
