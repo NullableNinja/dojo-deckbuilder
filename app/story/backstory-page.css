@@ -42,3 +42,18 @@
     .story-next { justify-self: stretch; }
   }
 }
+
+/* The closing call to action under the last chapter. */
+@layer components {
+  .story-cta { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 28px; }
+  .story-cta h2 { margin: 0; color: var(--pf-ink); font: 700 30px/1.15 var(--pf-display); }
+  .story-page .eyebrow::before { content: none; }
+}
+@layer responsive {
+  @media (max-width: 860px) {
+    .story-cta { align-items: start; flex-direction: column; }
+  }
+  @media (max-width: 600px) {
+    .story-cta .button { width: 100%; }
+  }
+}
