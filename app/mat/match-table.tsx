@@ -52,7 +52,7 @@ import { finishedFacts, reelable } from "./auto-finished-facts";
 import { AutoReelLayer } from "./auto-finished-card";
 import { EventContextStrip } from "./event-context-strip";
 import { playFoleyCues, setFoleySettings, useFoleySettings } from "../ui/paper-foley";
-import { aimedAction, BossTelegraphStrip } from "./boss-telegraph";
+import { aimedAction, BossTelegraphStrip, equipSheetVariants } from "./boss-telegraph";
 import { CharacterCard, type CharacterCardData } from "../cards/character-card";
 import { CardPicture, isDigitalCard, DockButton, OfferChip, type DeskView, TargetChips, dockButtons, dockExtras, PHASE_WORD, SeatContext, actionHint, answerHint, bossTitle, coachLine, dockLabel, handHeading, primaryAction, type MatCard } from "./mat-parts";
 import { PhoneMat, usePhoneMat, type PhoneMatProps } from "./phone-mat";
@@ -459,7 +459,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     if (handChoice) { choose(card.instanceId!); return; }
     const action = primaryAction(legal, card);
     if (!action) return;
-    const variants = legal.filter((candidate) => candidate.type === action.type && candidate.cardId === card.instanceId);
+    const variants = equipSheetVariants(legal, action);
     // Equipping over a full set of Hands discards Weapons; always ask first (owner decision 17).
     if (variants.length > 1 || variants.some((candidate) => candidate.replaceCardIds?.length)) { setEquipChoices(variants); return; }
     // An Any-zone Attack asks for its zone next; keep its per-zone preview for that dialog.

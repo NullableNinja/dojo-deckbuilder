@@ -13,6 +13,8 @@ import "./mat-momentum.css";
 import type { EngineCard } from "./clash-engine.ts";
 import type { EngineAction, EngineGame, EnginePending, EngineSeat } from "./engine-session.ts";
 import { legalGuards } from "./guard-choice.ts";
+import { primaryAction } from "./hand-action.ts";
+export { primaryAction } from "./hand-action.ts";
 import { comboChip, goesFirst, isTempoChip, momentumMeter, standingOfferSheet, statusLabels, windowAnswers, type MatPhase, type PreviewLine, type PreviewTone } from "./mat-view.ts";
 import type { ArenaMoment } from "./arena-moment";
 import "../play/goes-first.css";
@@ -25,7 +27,6 @@ export type MatCard = EngineCard & { timing?: string | null; flavorText?: string
 export const SeatContext = createContext({ me: 0, them: 1 });
 export const useSeats = () => useContext(SeatContext);
 export const PHASE_WORD: Record<MatPhase, string> = { "player-initiate": "INITIATE", "player-yell": "YELL", "player-ascend": "ASCEND", "defense-window": "REACTION", "reversal-window": "REVERSAL", "ai-ready": "OPPONENT" };
-export const HAND_PRIORITY = ["play-attack", "play-card", "practice", "bad-habit-focus"];
 export const num = (value: unknown) => Number.parseInt(String(value ?? 0), 10) || 0;
 export const isAttackCard = (card: EngineCard) => num(card.stats?.["Attack Power"]) > 0;
 export const isDefenseCard = (card: EngineCard) => num(card.stats?.Guard) > 0 && (card.subtype === "Defense" || (card as MatCard).details?.Type === "Defense");
@@ -45,11 +46,6 @@ export function bossTitle(game: EngineGame) {
   const count = boss.stages?.length ?? 3;
   // A one-stage plan (a Story Mode act elite) is a single fight, not a ladder.
   return stage ? count > 1 ? `${stage.title} · stage ${(boss.stageIndex ?? 0) + 1} of ${count}` : stage.title : "Boss";
-}
-
-export function primaryAction(legal: EngineAction[], card: EngineCard) {
-  const actions = legal.filter((action) => action.cardId === card.instanceId);
-  return HAND_PRIORITY.map((type) => actions.find((action) => action.type === type)).find(Boolean) ?? actions[0] ?? null;
 }
 
 export function actionHint(action: EngineAction | null) {
