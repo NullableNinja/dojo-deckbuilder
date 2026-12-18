@@ -6,36 +6,24 @@
 // Printing problems and cards (#cards/second-printing/<id>). Passed exhibits are stamped and stay open to review; the
 // next ones are sealed, not hidden. Which page opens, and the turn after a pass: app/learn/fundamentals-file.ts.
 import { useEffect, useMemo, useRef, useState } from "react";
-import cardsJson from "../data/cards.json";
 import { fighterIllustrationUrl } from "../cards/card-art";
 import { CharacterCard } from "../cards/character-card";
 import { examinerCharacter } from "../cards/character-card-model.ts";
-import { careerStore } from "../career/career";
-import { readCollection } from "../collection/collection";
 import { matchEdition } from "../result/match-edition";
-import { withEdition, type Edition } from "../play/editions";
-import { newSeed } from "../mat/engine-session";
-import { EXAMINERS, examSetup, FUNDAMENTALS, passedCount, practiceFor, readFundamentals, techniquesFor, type Examiner, type FundamentalsProgress } from "./fundamentals";
+import type { Edition } from "../play/editions";
+import { EXAMINERS, FUNDAMENTALS, passedCount, practiceFor, readFundamentals, techniquesFor, type Examiner, type FundamentalsProgress } from "./fundamentals";
 import { CERTIFICATE_PAGE, exhibitLetter, exhibitState, FILE_PAGES, fileShift, openingPage, readSeenPassed, rememberSeenPassed, sealedUntil, shiftAnnouncement, type ExhibitState, type FileShift } from "./fundamentals-file";
 import { useModeAccess } from "../play/mode-gate";
 import { launchKata } from "./kata-launch";
 import { readKataProgress } from "./kata-progress";
-import { NEEDS_THE_PLAYER } from "../play/launch-queue";
-import { openActivityBout } from "../today/event-handoff.ts";
 import { PageTabs, type PageAdvance, type PageTab } from "../ui/page-tabs";
 import { paperScrollBehavior, prefersReducedMotion } from "../ui/paper-toast-context";
 import { navigate, serializeRoute, type FundamentalsStudy } from "../shell/routing";
-import { saveKey } from "../platform/save-manifest";
-import { tryWrite, visitStorage } from "../platform/save-store";
 import "./fundamentals.css";
+import { examFighterId, examRoster, launchExam, rememberExamFighter } from "./exam-launch";
 import { useMediaQuery } from "../ui/use-media-query";
 
-type Card = { catalogId: string; name: string; cardType: string; stats?: { DEF?: string; Speed?: string } };
-const CARDS = (cardsJson as unknown as { cards: Card[] }).cards;
-// Exams are dealt with Locations off (a plain table for learning), in the printing the edition policy names.
-const EXAM_TABLE = { tempo: true, locations: false, balancedMarket: true, houseRules: [] as string[] };
 const FILE_ID = "fundamentals-file";
-const FIGHTER_KEY = saveKey("fundamentals-exam-fighter");
 // How long the just-passed exhibit shows its fresh stamp before the file turns to the next page.
 const SHIFT_DELAY_MS = 1100;
 
@@ -94,11 +82,6 @@ function useShiftAfterPass(shift: FileShift | null) {
 }
 
 type ExhibitProps = { examiner: Examiner; index: number; progress: FundamentalsProgress; fighterId: string; edition: Edition; justPassed: boolean; studyProblem?: string };
-
-function launchExam(examiner: Examiner, fighterId: string, edition: Edition) {
-  const setup = examSetup(examiner, fighterId, newSeed());
-  openActivityBout({ ...setup, table: withEdition(EXAM_TABLE, edition), auto: NEEDS_THE_PLAYER });
-}
 
 function Exhibit({ examiner, index, progress, fighterId, edition, justPassed, studyProblem }: ExhibitProps) {
   const state = exhibitState(progress, index);
@@ -196,17 +179,10 @@ function Certificate({ progress }: { progress: FundamentalsProgress }) {
 
 export default function FundamentalsPage({ study }: { study?: FundamentalsStudy }) {
   const progress = useMemo(readFundamentals, []);
-  const owns = useMemo(() => readCollection("career", careerStore.get()).owns, []);
-  const roster = CARDS.filter((card) => card.cardType === "Character" && owns(card.catalogId));
-  const recommended = [...roster].sort((left, right) => (Number(right.stats?.DEF) || 0) - (Number(left.stats?.DEF) || 0))[0];
-  const [fighterId, setFighterId] = useState(() => {
-    const saved = visitStorage.getItem(FIGHTER_KEY);
-    return roster.find((card) => card.catalogId === saved)?.catalogId ?? recommended?.catalogId ?? "";
-  });
-  const chooseFighter = (id: string) => {
-    setFighterId(id);
-    tryWrite(visitStorage, FIGHTER_KEY, id); // The exhibit remains playable with storage blocked.
-  };
+  const exams = useMemo(examRoster, []);
+  const { roster, recommended } = exams;
+  const [fighterId, setFighterId] = useState(() => examFighterId(exams));
+  const chooseFighter = (id: string) => { setFighterId(id); rememberExamFighter(id); };
   // The printing the exams are dealt in decides which Kata set and Card Library tab the examiners point to.
   const edition = matchEdition("exam");
   // A pass since the file was last open turns it from that exhibit to the next page; otherwise it opens on the next exam.
