@@ -12,7 +12,7 @@ import { reportAudit } from "../platform/internal-audit.ts";
 export type MatLaunch = {
   mode?: SessionMode; fighterId: string; opponentId: string; team?: string[]; opponentTeam?: string[]; seed?: number; table?: TableOptions; difficulty?: string;
   event?: SessionSetup["event"]; restore?: SavedSession; resultOnly?: true; viewSeat?: number; friends?: FriendMeta; bossProfiles?: string[]; bossStages?: SessionSetup["bossStages"];
-  encounters?: SessionSetup["encounters"]; bossRevision?: SessionSetup["bossRevision"]; position?: SessionSetup["position"]; opponents?: string[]; characterCards?: SessionSetup["characterCards"];
+  encounters?: SessionSetup["encounters"]; bossRevision?: SessionSetup["bossRevision"]; bossEncounters?: SessionSetup["bossEncounters"]; bossTier?: SessionSetup["bossTier"]; position?: SessionSetup["position"]; opponents?: string[]; characterCards?: SessionSetup["characterCards"];
   /** Auto battle for this bout: offered (the default against the computer), hidden (`offer: false`), or started on Auto. */
   auto?: AutoLaunch;
   hotseatExpectedId?: string | null;
@@ -29,7 +29,7 @@ export function matSetup(start: MatLaunch, { rulesVersion, table, difficulty }: 
   return {
     mode, seed: start.seed ?? newSeed(), fighters, ...(rosters ? { rosters } : {}), humanSeats: [0], rulesVersion, table: start.table ?? table, difficulty: start.difficulty ?? difficulty,
     ...(start.event ? { event: start.event } : {}), ...(start.bossProfiles ? { bossProfiles: start.bossProfiles } : {}), ...(start.bossStages ? { bossStages: start.bossStages } : {}),
-    ...(start.encounters ? { encounters: start.encounters } : {}), ...(start.bossRevision ? { bossRevision: start.bossRevision } : {}), ...(start.position ? { position: start.position } : {}), ...(start.characterCards ? { characterCards: start.characterCards } : {}),
+    ...(start.encounters ? { encounters: start.encounters } : {}), ...(start.bossRevision ? { bossRevision: start.bossRevision } : {}), ...(start.bossEncounters ? { bossEncounters: start.bossEncounters } : {}), ...(start.bossTier ? { bossTier: start.bossTier } : {}), ...(start.position ? { position: start.position } : {}), ...(start.characterCards ? { characterCards: start.characterCards } : {}),
     ...(start.auto?.offer === false ? { auto: { allowed: false } } : {}),
   };
 }

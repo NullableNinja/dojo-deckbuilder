@@ -345,7 +345,7 @@ export function collectionScore(e, state) {
 // ---- Tables -------------------------------------------------------------------------------
 /** What one profile brings to a table: its owned collectible cards and unlocked Boss Profiles. */
 export function manifest(e, state) {
-  const { cards, ownedCards, unlockedRoster } = e;
+  const { ownedCards, unlockedRoster } = e;
   const owned = ownedCards(state);
   return { cards: [...owned].sort(), bosses: [...unlockedRoster(state, owned).bosses].sort() };
 }

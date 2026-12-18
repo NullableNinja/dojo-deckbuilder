@@ -40,7 +40,6 @@
   .daily-streak-chip { display: inline-flex; align-items: center; margin-left: 6px; padding: 2px 8px; border: 1.5px solid var(--pf-brass); border-radius: 999px; color: var(--pf-brass-text); background: color-mix(in srgb, var(--pf-brass) 12%, var(--pf-surface)); font: 800 11px/1.3 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
   .daily-hero-fight .bout-fight { min-height: 52px; width: 100%; justify-content: center; padding-inline: 12px; font-size: clamp(17px, 4.6vw, 27px); line-height: 1.12; transform: none; }
   .daily-countdown { color: var(--pf-ink-soft); font: 700 12px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
-  .daily-warning { margin: 0; border-left: 4px solid var(--pf-action); padding: 6px 10px; color: var(--pf-ink-soft); background: var(--pf-surface); font-size: 13px; }
   .daily-hero-details { width: 100%; color: var(--pf-ink-soft); font-size: 14px; }
   .daily-hero-details summary { min-height: 44px; align-content: center; margin-bottom: -4px; cursor: pointer; color: var(--pf-action-text); font-weight: 700; }
   .daily-hero-details p { margin: 8px 0 0; }

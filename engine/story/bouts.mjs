@@ -185,9 +185,11 @@ export function fileBout(env, state, pending, { won, hpAfter: reported, how = "h
   if (won && pending.boutKind === "boss") { state.hp = Math.max(1, hpAfter); finishBoss(env, state, true, log, settle); return; }
   if (won) { payWin(env, state, pending.boutKind, how, hpBefore, hpAfter, log); return; }
   const half = Math.ceil(state.maxHp / 2);
-  if (pending.boutKind !== "boss") objectiveBoutLost(env, state, hpAfter, log);
+  // A lost Carbon halves the run's HP instead of taking the mat's; the goal is judged on what the run is left with.
+  const carbonHp = Math.max(1, Math.floor(hpBefore / 2));
+  if (pending.boutKind !== "boss") objectiveBoutLost(env, state, pending.boutKind === "carbon" ? carbonHp : hpAfter, log);
   // A Carbon is optional (it never uses the docket): losing one costs half the HP the run had, never a Spare Uniform or the run.
-  if (pending.boutKind === "carbon") { state.hp = Math.max(1, Math.floor(hpBefore / 2)); log.push({ kind: "carbonLost", hp: state.hp }); return; }
+  if (pending.boutKind === "carbon") { state.hp = carbonHp; log.push({ kind: "carbonLost", hp: state.hp }); return; }
   if (pending.boutKind === "boss" && state.tokens.spareUniform > 0) {
     const carried = opponentHpAfter === undefined ? {} : { opponentHp: Math.max(1, opponentHpAfter) };
     const still = opponentHpAfter === undefined ? "" : ", and the boss keeps the damage";
