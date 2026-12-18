@@ -12,7 +12,7 @@ export function HeroCard({ id, title, body, action, onAction, onDismiss, childre
     <h2 id={`${id}-title`}>{title}</h2>
     <p>{body}</p>
     {children}
-    <div className="hero-card__actions">
+    <div className="hero-card__actions action-pair">
       <button type="button" className="button primary" onClick={onAction}>{action}</button>
       <button type="button" className="button ghost" onClick={onDismiss}>Not now</button>
     </div>
