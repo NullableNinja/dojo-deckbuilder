@@ -23,6 +23,7 @@ export type RevealInput = {
 /** The Merit of a payroll that moved the level: what counted toward it, plus Merit from converted tickets. */
 export const levelMeritOf = (payroll: Pick<Payroll, "merit" | "counted" | "meritFromTickets">) => (payroll.counted ?? payroll.merit) + payroll.meritFromTickets;
 
+// A span of 0 means the final level with no rewards after it (engine levelProgress), so the meter shows full.
 const pct = (into: number, span: number) => (span ? Math.max(0, Math.min(100, Math.round((into / span) * 100))) : 100);
 const BEAT_MS = { line: 760, exchange: 900, collection: 900, meter: 1100, levelUp: 1000, stamp: 600 };
 
@@ -36,6 +37,7 @@ export function revealBeats({ payroll, meritAfter, before, after }: RevealInput)
   if (levelled) {
     beats.push({ kind: "meter", frame: { pct: 100, level: before.level }, merit: meritBefore + (before.span - before.into), ms: BEAT_MS.meter });
     beats.push({ kind: "level-up", level: after.level, ms: BEAT_MS.levelUp });
+    // A brief frame drawn without a transition (career-payroll.css .is-reset): the bar snaps empty, never drains back.
     beats.push({ kind: "meter", frame: { pct: 0, level: after.level, reset: true }, merit: meritAfter, ms: 80 });
   }
   beats.push({ kind: "meter", frame: { pct: pct(after.into, after.span), level: after.level }, merit: meritAfter, ms: BEAT_MS.meter });

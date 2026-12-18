@@ -206,7 +206,9 @@
       & .static-line { animation: static-crawl .35s steps(2) infinite; }
       & .static-glow { animation: static-flick .5s steps(2) infinite; }
       & .static-spark { animation: static-spark 1.3s steps(3) infinite; }
-      & .rush-line { animation: rush-streak .7s steps(5) infinite; }
+      /* Rush streaks run twice as the condition lands, then the stamp alone says "rushed": an endless streak kept the
+         compositor drawing the arena every frame of the bout (docs/perf/battle-baseline-2026-12.md). */
+      & .rush-line { animation: rush-streak .7s steps(5) 2; }
       & .wet-ripple { animation: ripple 2.2s steps(7) infinite; }
       & .wet-ripple--2 { animation-delay: 1.1s; }
       &:is(.fx-slip-0, .fx-slip-1) .fighter-panel-art,

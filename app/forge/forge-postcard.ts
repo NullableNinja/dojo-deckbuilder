@@ -17,6 +17,7 @@ function palette(): Palette {
   return Object.fromEntries(TOKENS.map((token) => [token, style.getPropertyValue(token).trim()])) as Palette;
 }
 
+/** An image, or null when it will not load: a missing layer is left out rather than costing the whole postcard. */
 function loadImage(url: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const image = new Image();
@@ -165,6 +166,7 @@ export async function drawPostcard(design: ForgeDesign, { pictureUrl = null, ser
   context.lineWidth = 3;
   context.stroke();
   await drawArt(context, design, colors, pictureUrl);
+  // Canvas text does not wait for web fonts: drawn before they load, it falls back to a system face.
   await document.fonts.ready;
   drawText(context, design, colors, serial, link.split("#")[0].replace(/^https?:\/\//, "").replace(/\/$/, ""));
   return new Promise((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("no image")), "image/png"));
