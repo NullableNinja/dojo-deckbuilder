@@ -48,7 +48,7 @@ export function SagaArcComplete({ view, onMeet, onForge, onChapters }: { view: A
         </div>
       </div>}
     </div>
-    <div className="saga-sheet-actions">
+    <div className="saga-sheet-actions is-docked">
       {view.handoff && next ? <button type="button" className="saga-primary" onClick={onMeet}>Meet {next.name}</button>
         : <button type="button" className="saga-primary" onClick={onChapters}>Back to the Saga</button>}
       <button type="button" className="saga-ghost" onClick={onForge}>Forge</button>
