@@ -4,7 +4,7 @@
 import { useEffect, useRef } from "react";
 import { useShellHold } from "../shell/shell-busy-hooks";
 
-export type InspectorPaging = { onPrevious?: () => void; onNext?: () => void; previousDisabled?: boolean; nextDisabled?: boolean };
+type InspectorPaging = { onPrevious?: () => void; onNext?: () => void; previousDisabled?: boolean; nextDisabled?: boolean };
 
 const FIRST_CONTROL = "button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
 const TAB_STOPS = "button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";

@@ -1,6 +1,7 @@
 // The unmasking: when a Clearance Level unlocks a fighter or a Boss, it is revealed on its own stage instead of as a
 // line item. The silhouette waits under a spotlight, shakes, the paper mask tears away, the name is stamped and
 // confetti falls. One unlock at a time; Next moves on. With reduced motion it shows the revealed state at once.
+import { haptic } from "../ui/haptics.ts";
 import { useEffect, useRef, useState } from "react";
 import { artistUrl, fighterIllustrationUrl } from "../cards/card-art";
 import { clashCardByCatalogId, type EngineCard } from "../mat/clash-engine.ts";
@@ -43,7 +44,7 @@ export function UnlockReveal({ unlocks, level, motion, onDone }: { unlocks: Unlo
   useEffect(() => {
     buttonRef.current?.focus();
     if (stage !== "reveal") return;
-    if (!still && typeof navigator.vibrate === "function") navigator.vibrate([18, 50, 30]);
+    if (!still) haptic([18, 50, 30]);
   }, [stage, still]);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

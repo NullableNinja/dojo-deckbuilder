@@ -222,19 +222,7 @@
 .saga-keep-to em { grid-column: 1 / -1; color: var(--pf-action-text); font: 700 11px/1.2 var(--pf-sans); font-style: normal; }
 .saga-nudges { display: flex; gap: 6px; }
 .saga-nudges button { flex: 1; min-height: 44px; color: var(--saga-on-ink); background: transparent; border: 1.5px dashed color-mix(in srgb, var(--pf-brass-on-ink) 75%, transparent); border-radius: var(--pf-radius-small); font: 900 14px/1 var(--pf-mono); }
-/* A die: paper, ink pips as a number; it tumbles for a moment, and under reduced motion shows its face at once. */
-.saga-die { display: grid; flex: none; place-items: center; width: 44px; height: 44px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 2px solid var(--pf-ink); border-radius: 8px; box-shadow: 2px 3px 0 var(--pf-line-strong); }
-.saga-die i { font: 400 26px/1 var(--pf-display); font-style: normal; }
-.saga-die.is-painted { position: relative; border: 0; background: none; box-shadow: none; color: var(--pf-manila-ink); }
-.saga-die.is-painted img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.saga-die.is-painted :is(i, small) { position: relative; transform: translateY(-2px); }
-.saga-die.is-painted i { font-size: 22px; }
-.saga-die.is-painted.is-small i { font-size: 15px; }
 .saga-faces-name:has(img) { display: flex; align-items: center; gap: 4px; }
-.saga-die small { padding: 0 2px; font: 800 9px/1.1 var(--pf-label); text-align: center; text-transform: uppercase; }
-.saga-die.is-idle { width: 36px; height: 36px; background: var(--pf-surface-raised); }
-.saga-die.is-idle i { font-size: 24px; }
-.saga-die.is-tumbling { animation: saga-tumble .26s cubic-bezier(.3, .7, .4, 1) infinite; }
 
 /* ---------- Bottom sheets ---------- */
 .saga-sheet { width: 100%; max-width: 560px; max-height: 80dvh; margin: auto auto 0; padding: 0; color: var(--pf-ink); background: transparent; border: 0; overflow: visible; }
@@ -438,7 +426,6 @@
 }
 
 /* ---------- Motion, and its still twin ---------- */
-@keyframes saga-tumble { 0% { rotate: 0deg; translate: 0 0; } 35% { rotate: 120deg; translate: 0 -8px; } 70% { rotate: 250deg; translate: 0 -3px; } 100% { rotate: 360deg; translate: 0 0; } }
 @keyframes saga-sheet-in { from { transform: translateY(26px); opacity: .5; } }
 @keyframes saga-beat-in { from { transform: translateY(6px); opacity: 0; } }
 :is(.saga-screen, .saga-sheet, .saga-stage).is-still *, .saga-stage.is-still *::after { animation: none !important; transition: none !important; }
@@ -468,8 +455,6 @@
 
 /* The pocketed die on the Roll row shows its value. */
 .saga-pocketed { display: inline-flex; align-items: center; gap: 8px; }
-.saga-die.is-small { width: 30px; height: 30px; border-radius: 6px; box-shadow: 1px 2px 0 var(--pf-line-strong); }
-.saga-die.is-small i { font-size: 18px; }
 
 /* The bout card's scene card: where the bout opens (a small backdrop, or the paper placeholder with the place's name). */
 .saga-vs-scene { position: relative; display: grid; margin: 8px 0 0; overflow: hidden; height: 64px; background: var(--pf-manila); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }

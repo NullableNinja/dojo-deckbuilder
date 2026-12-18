@@ -2,9 +2,9 @@
 // preferences. Reduced motion always wins and gives the static twin; autopilot (Story auto-roll, the Ladder's
 // auto-continue) plays the quiet tier; otherwise the player's Impact intensity setting decides. Fast mode halves the time.
 export type EffectIntensity = "quiet" | "standard" | "high";
-export type FxTier = "static" | "quiet" | "standard" | "high";
+type FxTier = "static" | "quiet" | "standard" | "high";
 
-export type FxInputs = { reduced: boolean; intensity: EffectIntensity; autopilot?: boolean; fast?: boolean };
+type FxInputs = { reduced: boolean; intensity: EffectIntensity; autopilot?: boolean; fast?: boolean };
 export type Fx = { tier: FxTier; animate: boolean; ms: (base: number) => number; pieces: number };
 
 const PIECES: Record<FxTier, number> = { static: 6, quiet: 8, standard: 18, high: 30 };

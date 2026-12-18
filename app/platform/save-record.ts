@@ -14,7 +14,7 @@ export type RecordStore = Pick<StorageBackend, "getItem" | "setItem" | "removeIt
 type ReadStore = Pick<StorageBackend, "getItem">;
 type WriteStore = Pick<StorageBackend, "setItem">;
 
-export type RecordSpec<T> = {
+type RecordSpec<T> = {
   /** The full storage key (`saveKey(name)`). Never renamed: map an old name at the save boundary instead. */
   key: string;
   /** The shape version this module writes. Passed to `migrate` with the stored value. */

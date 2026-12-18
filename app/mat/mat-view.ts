@@ -1,5 +1,6 @@
 // Turns canonical engine state into what the mat shows: phase labels, status chips, the latest
 // combat receipt, fight-log lines and decision prompts. Presentation only: no rules live here.
+import { perkLine, sceneChoicesLine } from "./fight-log-lines.ts";
 import type { EngineCard } from "./clash-engine.ts";
 import { sessionCard, type CardNameSource } from "./session-card-name.ts";
 import arenaEffectsJson from "../../content/experimental/status-effects.json" with { type: "json" };
@@ -271,8 +272,8 @@ export function fightLogEntries(game: EngineGame, human: number, limit = 32): Fi
       case "scene-choices": return sceneChoicesLine(placeName(event), event.values, name);
       case "scene-collected": return Array.isArray(event.values) ? `${placeName(event)}: Hits so far in ${event.values.join(", ")}.` : null;
       case "purchase": return `${name(event.player)} ${verb(event.player, "buy", "buys")} ${cardName(event.card)} for ${event.cost} Focus.`;
-      // What Gold Stars bought (engine/seat-upgrades.mjs): a commendation ability firing, a refined copy bought.
-      case "commendation": return event.action === "heal" ? `Field Commendation: ${name(event.player)} ${verb(event.player, "heal", "heals")} ${event.amount}.` : null;
+      // What Gold Stars bought (engine/seat-upgrades.mjs): a Personnel Track perk firing, a refined copy bought.
+      case "perk": return perkLine(event, name, possessive, verb);
       case "refined": return `${possessive(event.player).replace(/^./, (letter) => letter.toUpperCase())} ${cardName(event.card)} is refined: +${event.amount} ${event.stat}.`;
       case "combo-learned": return `${name(event.player)} ${verb(event.player, "learn", "learns")} ${cardName(event.combo)}.`;
       // A quiet Breakthrough: the offer waits as a chip beside the mat; an unanswered one lapses.
@@ -339,11 +340,6 @@ function restrictionLine(source: string, who: string, actions: unknown): string 
 }
 
 /** Each player's revealed scene choice, in seat order ("you chose Low; Kenji chose High"). */
-function sceneChoicesLine(place: string, values: unknown, name: (seat: unknown) => string): string | null {
-  if (!values || typeof values !== "object") return null;
-  const picks = Object.entries(values as Record<string, unknown>).map(([seat, value]) => `${name(Number(seat))} chose ${String(value)}`);
-  return picks.length ? `${place}: ${picks.join("; ")}.` : null;
-}
 
 /** Revealed cards by name ("Center Guard, Basic Jab"), or an empty hand. */
 function revealedList(names: string[]): string { return names.length ? names.join(", ") : "an empty hand"; }

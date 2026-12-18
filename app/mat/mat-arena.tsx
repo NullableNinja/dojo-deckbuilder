@@ -27,7 +27,7 @@ export function SeatPanel({ game, seat, label, enemy, vfx, vfxVariant, onInspect
   const stats = seatStats(game, seat);
   const statuses = statusLabels(seat, game);
   // What the player's Gold Stars bought for this seat's fighter (app/forge/workshop-table.ts), as the table recorded it.
-  const commendation = carriedUpgrades((game as unknown as { tableOptions?: Parameters<typeof carriedUpgrades>[0] }).tableOptions, seat.id, fighter.catalogId).commendation;
+  const perks = carriedUpgrades((game as unknown as { tableOptions?: Parameters<typeof carriedUpgrades>[0] }).tableOptions, seat.id, fighter.catalogId).perks;
   // The Combos a fighter knows are looked up in their loadout, and in Known Combos from the Combos chip.
   const combos = comboChip(game, seat);
   const pose = useFighterPose({ game, seat, vfx: vfx === "attack" || vfx === "hit" || vfx === "block" || vfx === "ko" || vfx === "promotion" ? vfx : undefined, vfxId: moment?.id, zone: moment?.zone, damage: moment?.damage, reversal: moment?.reversal, pinned: sprites?.pinned?.[seat.id] ?? null, still });
@@ -47,7 +47,7 @@ export function SeatPanel({ game, seat, label, enemy, vfx, vfxVariant, onInspect
       <b className="fighter-focus-seal"><StatGlyph stat="FP" /><span>{seat.focus}</span><small>FOCUS</small></b>
     </div>
     <div className="fighter-status-tray" aria-label={`${fighter.name} current statuses`}>{statuses.map((status) => <span key={status}>{status}</span>)}</div>
-    <p className="fighter-ability"><b>Registered ability</b><span>{fighter.rulesText ?? "No additional ability."}</span>{commendation && <span className="fighter-commendation"><b>Field Commendation: {commendation.label}</b> {commendation.line}</span>}</p>
+    <p className="fighter-ability"><b>Registered ability</b><span>{fighter.rulesText ?? "No additional ability."}</span>{perks.length > 0 && <span className="fighter-commendation"><b>Personnel Track</b> {perks.map((perk) => perk.label).join(" · ")}</span>}</p>
     <button type="button" className="fighter-loadout" onClick={onLoadout} aria-haspopup="dialog" aria-label={`${fighter.name} loadout: ${seat.equipment.length} Equipment${combos ? `, ${combos.known} Combos known` : ""}, see every stat source`}>
       <span className="fighter-loadout__label">Loadout</span>
       <span className="fighter-loadout__gear" aria-hidden="true">{seat.equipment.slice(0, 4).map((item) => <i key={item.instanceId} className={seat.exhaustedEquipment.includes(item.instanceId ?? "") ? "is-exhausted" : ""}>{(item.subtype ?? "E").slice(0, 1)}</i>)}{seat.equipment.length > 4 && <i>+{seat.equipment.length - 4}</i>}</span>
@@ -58,7 +58,7 @@ export function SeatPanel({ game, seat, label, enemy, vfx, vfxVariant, onInspect
   </section>;
 }
 
-export function StageSlot({ card, side, label, tour, onInspect }: { card: MatCard | null; side: "player" | "ai"; label: string; tour?: string; onInspect: (card: MatCard) => void }) {
+function StageSlot({ card, side, label, tour, onInspect }: { card: MatCard | null; side: "player" | "ai"; label: string; tour?: string; onInspect: (card: MatCard) => void }) {
   return <div className={`clash-card-slot clash-card-slot--${side} ${card ? "is-occupied" : ""}`} data-tour={tour}>
     <span>{label}</span>
     {card ? <button type="button" onClick={() => onInspect(card)} aria-label={`Inspect ${card.name}`} key={card.instanceId ?? card.id}>

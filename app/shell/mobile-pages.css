@@ -29,6 +29,7 @@
   .jobs-record-drawer .jobs-records { margin: 0; padding: 14px; }
   .settings-avatar-picker .settings-avatar-grid { margin: 0; padding: 12px; }
   .settings-hero .settings-saved { color: var(--pf-brass-on-ink); }
+  .settings-hero .settings-saved i { border-color: currentColor; }
 
   .personnel-finder { display: flex; align-items: center; gap: 12px; margin-block: 18px 10px; }
   .personnel-finder > span { flex: none; color: var(--pf-ink-soft); font: 700 13px/1.25 var(--pf-label); text-transform: uppercase; }
