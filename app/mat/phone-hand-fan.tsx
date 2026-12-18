@@ -7,7 +7,7 @@ import { type PreviewLine } from "./mat-view.ts";
 import { carePackageCardWords } from "../play/care-package";
 import { CarePackageMark } from "../play/care-package-parts";
 import { RefinedMark, refinedCardWords } from "../cards/refined-mark";
-import { fanSlots, handCardWidth, pressMoved, spotlightSlots, uprightIndex, wideSlots } from "./hand-layouts";
+import { fanSlots, fitCardWidth, handCardWidth, pressMoved, spotlightSlots, uprightIndex, wideSlots } from "./hand-layouts";
 import { useHandLayout } from "./hand-layout-setting";
 import { liftedWhy, PhoneHandCard, playStateOf, useBadgedFace, useHandCardSpeech } from "./phone-hand-card";
 import { type HandWhy, type WhyReason } from "./why-chip.ts";
@@ -21,20 +21,28 @@ function buzz(still: boolean, pattern: number | number[] = 8) {
 
 // ---------- Hand ----------
 
-/** Measures an element's width and keeps it current. */
-function useWidth<T extends HTMLElement>() {
+/** The fan's width, and the height left for it when its hand is height-bound (the mat's CSS sets `--pm-hand-fit` there;
+ *  upright the hand grows to fit its cards, so there is no room to measure). */
+function useFanBox<T extends HTMLElement>() {
   const ref = useRef<T>(null);
-  const [width, setWidth] = useState(360);
+  const [box, setBox] = useState<{ width: number; room: number | null }>({ width: 360, room: null });
   useLayoutEffect(() => {
     const element = ref.current;
-    if (!element) return;
-    setWidth(element.clientWidth);
+    const hand = element?.parentElement;
+    if (!element || !hand) return;
+    const measure = () => {
+      const bound = getComputedStyle(hand).getPropertyValue("--pm-hand-fit").trim() === "height";
+      const room = bound ? hand.clientHeight - element.offsetTop : null;
+      setBox((last) => last.width === element.clientWidth && last.room === room ? last : { width: element.clientWidth, room });
+    };
+    measure();
     if (typeof ResizeObserver !== "function") return;
-    const observer = new ResizeObserver(() => setWidth(element.clientWidth));
+    const observer = new ResizeObserver(measure);
     observer.observe(element);
+    observer.observe(hand);
     return () => observer.disconnect();
   }, []);
-  return [ref, width] as const;
+  return [ref, box] as const;
 }
 
 const SWIPE_PLAY = 72;
@@ -48,9 +56,9 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
   const selectedId = auto ? null : hand.selectedId;
   const select = auto ? () => undefined : hand.select;
   const enabled = auto ? () => false : hand.enabled;
-  const [fanRef, width] = useWidth<HTMLOListElement>();
+  const [fanRef, { width, room }] = useFanBox<HTMLOListElement>();
   const layout = useHandLayout();
-  const cardWidth = handCardWidth(layout, width, cards.length);
+  const cardWidth = fitCardWidth(layout, handCardWidth(layout, width, cards.length), room);
   const selectedIndex = cards.findIndex((card) => card.instanceId === selectedId);
   const selected = selectedIndex >= 0 ? cards[selectedIndex] : null;
   // The spotlight's upright card: the picked one, Auto's next play, the one last brought up, else the first playable.
