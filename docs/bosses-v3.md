@@ -316,6 +316,11 @@ order, from the other six. A new item starts at 80%, 60%, 40% and 20% HP.
 | Restructuring | Two strikes a turn. | Block both. |
 | Hostile Takeover | Guard every turn, alternating zones. | Break the Guards. |
 
+*As built (step 5b):* behind the `live` switch, in the Second Printing, `app/today/quarterly-raid.ts` deals the week's
+agenda and Equipment to a team of three: your picked fighter leads, the first two fighters you own after it back it up
+(the page says so), and the attempt saves that team. Coaching calls at each new agenda item are not built yet (the
+calls cap is 4). Co-op tuning is a separate step: two teams clear every V3 stage at any co-op HP the data allows.
+
 The same week gives everyone the same Manager, agenda, Equipment and shuffle. Coaching calls stay (every 2 rounds
 from round 3, at most 4), and a call also comes at each new agenda item. The raid WIP on `quarterly/v2-raid` already
 built the weekly seeding, the phase calls and an `aimAtParts` habit; V3 reuses those pieces and drops its four
