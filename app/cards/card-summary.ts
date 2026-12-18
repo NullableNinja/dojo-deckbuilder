@@ -31,6 +31,7 @@ function phraseChoice(step: ProgramStep): string | null {
   }
   const options = (step.options ?? {}) as HandlerOptions;
   const handler = options.handler ?? "";
+  // Handler ids are namespaced ("paperfu.weaponContribution"), so match on the name's end.
   if (handler.endsWith("weaponContribution")) return `Attacks +${options.amount} Power`;
   if (handler.endsWith("armorContribution")) {
     const zones = options.zones ?? [];
@@ -99,6 +100,7 @@ function phraseAbility(ability: ProgramStep, family: string): string | null {
   let conditions = (ability.conditions ?? []).map(phraseCondition).filter((text): text is string => Boolean(text));
   const zone = conditions[0]?.startsWith("if ") ? conditions[0].slice(3) : "";
   if (when === "Hit" && ZONES.has(zone)) { when = `${zone} hit`; conditions = conditions.slice(1); }
+  // Only the first condition is printed, to keep the face's one-line grammar (docs/card-faces-plan.md, section 2.7).
   const text = `${when ? `${when}: ` : ""}${conditions[0] ? `${conditions[0]}: ` : ""}${body}`;
   const limit = ability.limit?.per === "turn" ? " · 1/turn" : "";
   return `${text[0].toUpperCase()}${text.slice(1)}${limit}`;

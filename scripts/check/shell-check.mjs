@@ -15,7 +15,8 @@
 //     Desk sheet (the owner, Dec 12: "it covers part of the play button"); the new player's one-time "First match?"
 //     sheet on #play must show, and is answered "Play normally" before PLAY is sampled (a modal covers PLAY by design);
 //   - the Field Agent ID card opens from the badge with focus on its title, keeps 30 Tabs inside, shows Settings
-//     without scrolling, and Escape closes it back to the badge.
+//     without scrolling, and Escape closes it back to the badge; on a phone held upright it is a bottom sheet whose
+//     handle (44px+) closes it by a tap or a drag down, focus back on the badge.
 //
 //   npm run build && npm run shell:check   (build and check with the same GITHUB_REPOSITORY, or neither)
 //   npm run shell:check -- --base http://localhost:4700/dojo-deckbuilder/   (an already running server)
@@ -150,6 +151,24 @@ try {
     await page.waitForTimeout(200);
     const shut = await page.evaluate(() => ({ open: Boolean(document.querySelector("dialog.agent-card[open]")), badge: document.activeElement?.classList.contains("agent-badge") }));
     if (shut.open || !shut.badge) failures.push(`${width} ${theme} ID card: Escape left ${JSON.stringify(shut)}`);
+    // A phone held upright gets the card as a bottom sheet (W2-06): a tap on its handle closes it, and so does a drag down.
+    if (width < 600) for (const how of ["tap", "drag"]) {
+      await page.locator(".agent-badge").click();
+      await page.waitForSelector("dialog.agent-card[open]");
+      await page.waitForTimeout(300);
+      const handle = await page.locator(".agent-card-handle").boundingBox();
+      const sheet = await page.evaluate(() => Math.round(window.innerHeight - document.querySelector("dialog.agent-card").getBoundingClientRect().bottom));
+      if (!handle || handle.height < 44) failures.push(`${width} ${theme} ID sheet: handle ${handle ? `${Math.round(handle.width)}×${Math.round(handle.height)}` : "missing"}`);
+      if (sheet > 1) failures.push(`${width} ${theme} ID sheet: ${sheet}px above the bottom edge`);
+      if (!handle) break;
+      const x = handle.x + handle.width / 2, y = handle.y + handle.height / 2;
+      if (how === "tap") await page.locator(".agent-card-handle").click();
+      else { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + 60, { steps: 4 }); await page.mouse.move(x, y + 140, { steps: 4 }); await page.mouse.up(); }
+      await page.waitForTimeout(250);
+      const after = await page.evaluate(() => ({ open: Boolean(document.querySelector("dialog.agent-card[open]")), badge: document.activeElement?.classList.contains("agent-badge") }));
+      if (after.open || !after.badge) failures.push(`${width} ${theme} ID sheet: ${how} on the handle left ${JSON.stringify(after)}`);
+      if (after.open) { await page.keyboard.press("Escape"); await page.waitForTimeout(200); }
+    }
     await context.close();
   }
   // The phone folder strip (PageTabs `sticky`): at 360 and 390, whichever tab is open sits whole inside the strip,

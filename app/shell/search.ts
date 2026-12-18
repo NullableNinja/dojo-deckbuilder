@@ -1,3 +1,5 @@
+// Site search: one ranked list of places, booster series, cards and fighters, rulebook sections and Field Manual
+// entries for a query, each result carrying the route it opens.
 import { FIGHTER_CARDS as FIGHTERS } from "../cards/card-index.ts";
 import { SUPPORT_URL } from "../platform/support";
 import { searchSecondPrinting, searchSecondPrintingSeries, secondPrintingSeriesOf, seriesShortName } from "./search-cards.ts";
@@ -60,6 +62,8 @@ type SearchRulesData = {
 };
 
 const rulesData = CANONICAL_RULES as unknown as SearchRulesData;
+// The sixteen numbered chapters, as the rulebook pages show them (app/learn/rule-chapters.ts); House Rules and the
+// Glossary (chapters 17 and 18) are found as Field Manual entries instead.
 const ruleChapters = rulesData.chapters.filter((chapter) => chapter.number >= 1 && chapter.number <= 16);
 
 export const ALL_GLOSSARY_ENTRIES = Array.from(
@@ -134,6 +138,7 @@ const placeResults = (term: string): SearchResult[] => PLACES
 
 export function searchDojo(query: string): SearchResult[] {
   const term = normalizeSearchQuery(query);
+  // A single character matches nearly every entry, so search starts at two.
   if (term.length < 2) return [];
 
   // The Card Library shows one set of cards (cut-over M12); fighters open their Personnel file.

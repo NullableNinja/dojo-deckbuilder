@@ -7,10 +7,10 @@ import { tableMatSource, phoneMatSource } from "../helpers/mat-source.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
-test("Home on a phone says the Dojo Record once, as one line, and files Bulletin · Card of the day · Forge Five in one folder", () => {
+test("Home on a phone says its standing once, in the lobby strip, and files Bulletin · Card of the day · Forge Five in one folder", () => {
   const shell = read("app/shell/companion-app.tsx");
   const home = shell.slice(shell.indexOf("function HomeView"), shell.indexOf("const QUICKSTART_STEPS"));
-  assert.match(home, /compact \? <>\s*<HomeRecord \/>\s*<HomeLowerFolder/);
+  assert.match(home, /compact \? <>\s*<HomeLowerFolder/, "the strip above the lead (W2-03) replaces the record rows below Today");
   // Wide screens keep the stacked Home, and only they repeat the hero's call to play.
   assert.match(home, /: <>\s*<TodayChecklist \/>\s*<BulletinBoard focusIncident=\{focusIncident\} \/>/);
   assert.match(home, /\{!compact && <section className="home-final"/);
@@ -21,9 +21,11 @@ test("Home on a phone says the Dojo Record once, as one line, and files Bulletin
   assert.match(folder, /<BulletinBoard inFolder focusIncident=\{focusIncident\} \/>/);
   assert.match(folder, /<HomeCardOfTheDay onBrowse=\{onBrowse\} inFolder \/>/);
   assert.match(folder, /<HomeForgeFive oriented=\{oriented\} inFolder \/>/);
-  // The shared career stamp links to the one Dojo Record, the Collection's Record tab; the ticket note shows only while tickets wait.
-  const record = read("app/home/home-record.tsx");
-  assert.match(record, /<BoosterTicketNote \/>\s*<CareerStamp \/>/);
+  // The strip's seal links to the one Dojo Record, the Collection's Record tab; the packs chip shows only while tickets wait.
+  const strip = read("app/home/home-strip.tsx");
+  assert.match(strip, /<a className="home-strip-record" href=\{serializeRoute\(DOJO_RECORD_ROUTE\)\}>/);
+  assert.match(strip, /[{:]\s*packs && <StatChip href=\{serializeRoute\(\{ page: "collection", tab: "packs" \}\)\}/);
+  assert.match(strip, /\{firstPack\.offered\s*\? <button type="button" className="home-strip-chip" onClick=\{firstPack\.open\}/, "a new career's first pack, when on offer, opens from the same chip (content/packs.json boosterRules.firstPack)");
   assert.match(shell, /useNearViewport<HTMLDivElement>\("240px 0px", focused \|\| props.focusIncident\)/);
   assert.match(read("app/career/career-stamp.tsx"), /DOJO_RECORD_ROUTE: SiteRoute = \{ page: "collection", tab: "record" \}/);
 });
@@ -133,8 +135,9 @@ test("each folder tab has its own address, and the old addresses still open the 
   assert.deepEqual(parseRoute("#fundamentals/practice/second-printing/rewards"), { page: "kata", edition: "second-printing", tab: "rewards" });
   assert.deepEqual(parseRoute("#kata/second-printing"), { page: "kata", edition: "second-printing" });
   assert.deepEqual(parseRoute("#kata"), { page: "kata" });
-  // The shared career stamp goes to the one Dojo Record: the Collection's Record tab.
-  assert.match(read("app/career/career-stamp.tsx"), /navigate\(\{ page: "collection", tab: "packs" \}\)/);
+  // Home's packs chip opens the Pack Counter by its own address.
+  assert.equal(serializeRoute({ page: "collection", tab: "packs" }), "#collection/packs");
+  assert.match(read("app/home/home-strip.tsx"), /href=\{serializeRoute\(\{ page: "collection", tab: "packs" \}\)\}/);
 });
 
 test("the phone folders keep their tabs in the address and the strip in view", () => {
@@ -248,7 +251,9 @@ test("mobile audit batch 11: the tour holds the page between steps, the FFA ring
   assert.match(tableMatSource(), /shield=\{Boolean\(vfx\) && !facingOff && !packOpen && !sceneReveal && !over\}/, "only a hit playing out is shielded, never a moment the player answers");
   const mat = read("app/mat/phone-mat.css");
   assert.match(mat, /\.phone-mat \.pm-ring \{ overflow-x: auto; overflow-y: hidden;/, "the ring never clips a seat (modes-1)");
-  assert.match(mat, /"top top" "briefing ring" "them hand"/, "sideways the ring keeps a row (modes-2)");
+  // Sideways the ring is a row of the field stack, above the opponent's strip (W2-01, tests/mat/landscape-split.test.mjs).
+  assert.match(mat, /"top top" "field side"/, "sideways the ring keeps a row (modes-2)");
+  assert.match(mat, /\.phone-mat \.pm-field > \*, \.phone-mat \.pm-side > \* \{ flex: none; \}/, "no row in the stacks shrinks away");
   assert.doesNotMatch(mat, /\.phone-mat \.pm-ring \{ display: none; \}/);
   const home = read("app/shell/companion-app.tsx");
   // W2-04: one lead at every width; a saved game outranks Orientation Day inside homeLead (tests/shell/home-lead.test.mjs).
@@ -304,7 +309,7 @@ test("mobile audit batch 16: owner calls LP-2, LP-3 and LP-5 (compact Library, f
   assert.match(rules, /const view = sectionView\(selected\.sections, activeSectionId, paged, mark\?\.scope === INTRO_KEY\);/, "the reader pages with the tested rule (LP-5)");
   assert.match(rules, /const openedAt = chapterOpenedAt\.current\.at;/, "reading time counts from opening the chapter");
   assert.match(read("app/learn/reference-pages.tsx"), /Try one turn or play a guided fight against the Crash Test Dummy/, "Quick Start has a short mobile-first introduction");
-  assert.match(read("app/shell/mobile-pages.css"), /\.quickstart-v2 \.quickstart-hero-visual, \.quickstart-v2 \.quickstart-hero-more, \.quickstart-v2 \.quickstart-rules-link/);
+  assert.match(read("app/learn/quickstart-hero.css"), /\.quickstart-v2 \.quickstart-hero-visual, \.quickstart-v2 \.quickstart-rules-link, \.quickstart-v2 \.quickstart-hero h1 br \{ display: none; \}/, "on phones the hero drops its picture and the Training path link (LP-5)");
 });
 
 test("mobile audit batch 17: notes wait behind any open aria-modal sheet, not only registry holds", () => {
@@ -367,7 +372,7 @@ test("UX-17: the phone mat's strip gives the name its own row, HP one value, and
   // Mobile-28 / W1-01: one row; the name sits outside the squeezed column, Stats is its own 44px cell, HP reads as one value.
   assert.match(css, /grid-template-areas: "portrait name side stats" "portrait hp side stats" "meter meter meter meter" "roster roster roster roster";/);
   const mat = read("app/mat/phone-mat.tsx");
-  assert.match(mat, /<strong>\{seat\.hp\}\/\{seat\.maxHp\} HP<\/strong>/);
+  assert.match(mat, /<strong>\{hpBarWords\(seat\.hp, seat\.maxHp, ghost\)\}<\/strong>/, "HP one value (a stood card's projection reads 25 → 24 while it stands, W2-14)");
   const nameRow = mat.match(/<p className="pm-hud-name" title=\{title\}>([\s\S]*?)<\/p>\s*<button type="button" className="pm-stat-glossary-trigger"[^>]*aria-haspopup="dialog"/);
   assert.ok(nameRow, "the name sits outside the squeezed column, with Stats in its own cell after it");
   assert.match(nameRow[1], /<b>\{title\}<\/b>/);
@@ -458,10 +463,10 @@ test("UX-06: Today's named tabs fit a phone, the shift action sits under the Nig
   assert.match(shift, /const open = canStart && isNightShiftDay\(now\)/, "new shifts stay on the weekend schedule");
   assert.match(shift, /night-shift-saved-title">Saved shifts<\/h3>/, "the dedicated desk exposes unfinished dates separately");
   assert.match(today, /view: "night-shift" \}\s*\}\)\}>Night Shift schedule and saved runs<\/a>/);
-  const home = read("app/home/mobile-dojo-home.tsx");
+  const home = read("app/home/home-work.tsx");
   assert.match(home, /const opensAt = dailyAccess && !dailyAccess\.open \? dailyAccess\.level : null;/);
   assert.match(home, /<small className="mobile-dojo-opens">Daily Bout at L\{opensAt\}/);
-  assert.match(read("app/home/mobile-dojo-home.css"), /\.mobile-dojo-opens \{[^}]*color: var\(--pf-brass-text\);/);
+  assert.match(read("app/home/home-work.css"), /\.mobile-dojo-opens \{[^}]*color: var\(--pf-brass-text\);/);
 });
 
 test("the Pack Counter separates the one-ticket price from the balance and shows the series goal", () => {

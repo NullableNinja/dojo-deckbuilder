@@ -196,7 +196,7 @@ function stepsBody({ design, step, onePage, steps }: BuilderProps, heading: RefO
       {steps[entry]}
     </section>; })
     : <section className="forge-step" aria-labelledby="forge-question">
-      <h2 id="forge-question" ref={heading} tabIndex={-1}>{copy.question}</h2>
+      <h2 id="forge-question" ref={heading} tabIndex={-1} aria-describedby="forge-step-status">{copy.question}</h2>
       {copy.lead && <p className="forge-step-lead">{copy.lead}</p>}
       {steps[step]}
     </section>;
@@ -225,7 +225,7 @@ export function ForgeBuilder(props: BuilderProps) {
     <header className="forge-builder-head">
       <button type="button" className="forge-close" onClick={onClose} aria-label="Close the builder. Your draft is kept.">×</button>
       <div className="forge-builder-title">
-        <span className="eyebrow">{onePage ? "All steps" : `Step ${stepNumber(step)} of ${FORGE_STEPS.length}`}</span>
+        <span className="eyebrow" id="forge-step-status">{onePage ? "All steps" : `Step ${stepNumber(step)} of ${FORGE_STEPS.length}`}</span>
         <h1 id="forge-builder-title" ref={onePage ? heading : undefined} tabIndex={-1}>{onePage ? title : STEP_TITLES[step]}</h1>
       </div>
       <button type="button" className="button ghost forge-mode" aria-pressed={onePage} onClick={() => onOnePage(!onePage)}><span aria-hidden="true" className={onePage ? "forge-icon-steps" : "forge-icon-page"} />{onePage ? "Steps" : "One page"}</button>

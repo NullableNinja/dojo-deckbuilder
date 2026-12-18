@@ -27,9 +27,6 @@
   .reference-disclosure > summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: -3px; }
   .jobs-record-drawer { margin-block-start: 24px; }
   .jobs-record-drawer .jobs-records { margin: 0; padding: 14px; }
-  .settings-avatar-picker .settings-avatar-grid { margin: 0; padding: 12px; }
-  .settings-hero .settings-saved { color: var(--pf-brass-on-ink); }
-  .settings-hero .settings-saved i { border-color: currentColor; }
 
   .personnel-finder { display: flex; align-items: center; gap: 12px; margin-block: 18px 10px; }
   .personnel-finder > span { flex: none; color: var(--pf-ink-soft); font: 700 13px/1.25 var(--pf-label); text-transform: uppercase; }
@@ -42,14 +39,7 @@
     .page-hero { gap: 10px 14px; padding: 15px 16px; border: 1.5px solid var(--pf-line-strong); border-left: 5px solid var(--pf-action); border-radius: var(--pf-radius); }
     .page-hero h1 { font-size: clamp(28px, 7.5vw, 43px); overflow-wrap: anywhere; }
     .page-hero .page-hero-tally { max-width: 100%; color: var(--pf-ink); background: var(--pf-surface); }
-    .settings-hero { min-height: 0; margin-bottom: 8px; padding: 10px 13px; }
-    .settings-hero-copy { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 12px; }
-    .settings-hero-copy h1 { font-size: clamp(29px, 8vw, 44px); line-height: 1; }
-    .settings-hero-copy .eyebrow { display: none; }
-    .settings-hero + .settings-sections { margin-top: 8px; }
     .settings-sections.page-tabs-shell.is-sticky { --pf-strip-height: 44px; }
-    .settings-hero-copy p { margin-top: 8px; font-size: 14px; line-height: 1.45; }
-    .settings-hero .settings-saved { margin-top: 0; }
     .settings-sections .page-tabpanel > :first-child { margin-block-start: 0; }
     .settings-section { padding: 16px; }
     .settings-page :is(input:not([type="checkbox"]):not([type="range"]), select, textarea) { min-height: 44px; min-width: 0; font-size: 16px; }
@@ -83,28 +73,11 @@
     .settings-avatar-choice span small { display: none; }
     .settings-sections .page-tabs button { padding-inline: 8px; }
     .settings-sections .page-tabs button b { font-size: clamp(14px, 4.2vw, 16px); }
-    .quickstart-v2 .quickstart-hero-actions { display: grid; grid-template-columns: 1fr; }
-    .quickstart-v2 .quickstart-hero-actions .button { width: 100%; }
     .search-page .search-dashboard-total strong { font-size: 36px; }
   }
 
   @media (orientation: landscape) and (max-height: 500px) {
     .site-frame > .view-stage .page-shell { padding-block-start: 12px; }
-  }
-}
-
-/* Quick Start on phones: a one-line hero (the first sentence, the title on one line, Play, and the briefing as a link)
-   so the briefing's tabs are on the first screen (owner call LP-5, mobile audit reference-5). */
-@layer responsive {
-  @media (max-width: 600px), (max-height: 500px) and (orientation: landscape) {
-    .quickstart-v2 .quickstart-hero { grid-template-columns: minmax(0, 1fr); gap: 0; margin-bottom: 20px; padding: 18px 16px 14px; }
-    .quickstart-v2 .quickstart-hero-visual, .quickstart-v2 .quickstart-hero-more, .quickstart-v2 .quickstart-rules-link, .quickstart-v2 .quickstart-hero h1 br { display: none; }
-    .quickstart-v2 .quickstart-hero h1 { font-size: clamp(28px, 8.4vw, 40px); line-height: 1; }
-    .quickstart-v2 .quickstart-hero h1 em::before { content: " "; }
-    .quickstart-v2 .quickstart-hero-lede { margin: 8px 0 12px; }
-    .quickstart-v2 .quickstart-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
-    .quickstart-v2 .quickstart-hero-actions .button.primary { width: auto; flex: 1 1 auto; }
-    .quickstart-v2 .quickstart-hero .quickstart-briefing-link { width: auto; min-height: 44px; padding-inline: 4px; border: 0; background: none; box-shadow: none; text-decoration: underline; text-underline-offset: 3px; }
   }
 }
 
