@@ -1,0 +1,14 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs /tmp/claude-0/s/567888848672/scratchpad/wl-before /tmp/claude-0/s/567888848672/scratchpad/wl-after
+
+✗ kata-veteran-phone-landscape-dark.png: size 1688x2860 -> 1688x2792
+✗ kata-veteran-phone-landscape-light.png: size 1688x2860 -> 1688x2792
+✗ ladder-veteran-phone-landscape-light.png: 9448 of 5286816 pixels differ, in 996x45 at 245,1398
+✗ personnel-veteran-phone-landscape-dark.png: size 1688x7946 -> 1688x7900
+✗ personnel-veteran-phone-landscape-light.png: size 1688x7946 -> 1688x7900
+✗ search-veteran-phone-landscape-dark.png: size 1688x2160 -> 1688x2118
+✗ search-veteran-phone-landscape-light.png: size 1688x2160 -> 1688x2118
+✗ today-daily-veteran-phone-landscape-dark.png: size 1688x4504 -> 1688x4256
+✗ today-daily-veteran-phone-landscape-light.png: size 1688x4504 -> 1688x4256
+123 identical, 9 different; diff images in /tmp/claude-0/s/567888848672/scratchpad/wl-after-diff

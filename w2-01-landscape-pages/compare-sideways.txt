@@ -1,0 +1,25 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs /tmp/claude-0/s/567888848672/scratchpad/wlf-before /tmp/claude-0/s/567888848672/scratchpad/wlf-after
+
+✗ cards-veteran-phone-landscape-dark.png: 38809 of 1316640 pixels differ, in 1318x98 at 192,134
+✗ cards-veteran-phone-landscape-light.png: 38809 of 1316640 pixels differ, in 1318x98 at 192,134
+✗ fundamentals-veteran-phone-landscape-dark.png: 415528 of 1316640 pixels differ, in 1415x491 at 135,193
+✗ fundamentals-veteran-phone-landscape-light.png: 407298 of 1316640 pixels differ, in 1383x526 at 152,158
+✗ kata-veteran-phone-landscape-dark.png: 305134 of 1316640 pixels differ, in 1276x459 at 206,225
+✗ kata-veteran-phone-landscape-light.png: 305662 of 1316640 pixels differ, in 1276x459 at 206,225
+✗ ladder-veteran-phone-landscape-dark.png: 319694 of 1316640 pixels differ, in 1442x526 at 123,158
+✗ ladder-veteran-phone-landscape-light.png: 281687 of 1316640 pixels differ, in 1410x526 at 139,158
+✗ personnel-veteran-phone-landscape-dark.png: 307165 of 1316640 pixels differ, in 1276x491 at 206,193
+✗ personnel-veteran-phone-landscape-light.png: 307575 of 1316640 pixels differ, in 1276x491 at 206,193
+✗ review-veteran-phone-landscape-dark.png: 343831 of 1316640 pixels differ, in 1220x474 at 244,210
+✗ review-veteran-phone-landscape-light.png: 341125 of 1316640 pixels differ, in 1220x474 at 244,210
+✗ rules-veteran-phone-landscape-dark.png: 565908 of 1316640 pixels differ, in 1296x526 at 206,158
+✗ rules-veteran-phone-landscape-light.png: 566029 of 1316640 pixels differ, in 1296x526 at 206,158
+✗ search-veteran-phone-landscape-dark.png: 723338 of 1316640 pixels differ, in 1688x588 at 0,96
+✗ search-veteran-phone-landscape-light.png: 716146 of 1316640 pixels differ, in 1688x588 at 0,96
+✗ story-veteran-phone-landscape-dark.png: 620559 of 1316640 pixels differ, in 1418x526 at 135,158
+✗ story-veteran-phone-landscape-light.png: 605433 of 1316640 pixels differ, in 1392x526 at 149,158
+✗ today-daily-veteran-phone-landscape-dark.png: 231854 of 1316640 pixels differ, in 626x431 at 220,253
+✗ today-daily-veteran-phone-landscape-light.png: 224443 of 1316640 pixels differ, in 626x431 at 220,253
+2 identical, 20 different; diff images in /tmp/claude-0/s/567888848672/scratchpad/wlf-after-diff
