@@ -9,13 +9,13 @@ import { spaceResolvers } from "./types.mjs";
 import { dealEvent } from "./events.mjs";
 
 /** Effect kinds whose amount is a number (negative = a cost, shown first). */
-export const NUMERIC_KINDS = Object.freeze(["xp", "receipts", "hp", "maxHp", "focus"]);
+export const NUMERIC_KINDS = /* @__PURE__ */ Object.freeze(["xp", "receipts", "hp", "maxHp", "focus"]);
 /** Where a card added or chosen may go: the run deck, or the next bout's opening hand, deck top or Equipment. */
-export const CARD_DESTINATIONS = Object.freeze(["deck", "hand", "deckTop", "equipment"]);
-export const TOKENS = Object.freeze(["nudge", "reroll", "pocket", "spareUniform", "offerRerolls"]);
-export const MODIFIERS = Object.freeze(["xpBonus", "receiptBonus", "healOnWin", "shopDiscount", "nextMovePips", "lapBonus", "boutFocus", "opponentHp"]);
-export const IOU_DUE = Object.freeze(["nextBout", "lapStart", "bossGate", "chapterEnd"]);
-export const FLAG_PREFIXES = Object.freeze(["run.", "arc.", "world."]);
+export const CARD_DESTINATIONS = /* @__PURE__ */ Object.freeze(["deck", "hand", "deckTop", "equipment"]);
+export const TOKENS = /* @__PURE__ */ Object.freeze(["nudge", "reroll", "pocket", "spareUniform", "offerRerolls"]);
+export const MODIFIERS = /* @__PURE__ */ Object.freeze(["xpBonus", "receiptBonus", "healOnWin", "shopDiscount", "nextMovePips", "lapBonus", "boutFocus", "opponentHp"]);
+export const IOU_DUE = /* @__PURE__ */ Object.freeze(["nextBout", "lapStart", "bossGate", "chapterEnd"]);
+export const FLAG_PREFIXES = /* @__PURE__ */ Object.freeze(["run.", "arc.", "world."]);
 
 const destination = (effect) => effect.to ?? "deck";
 
@@ -130,7 +130,7 @@ const HANDLERS = {
 };
 
 /** Every effect kind the applier knows. */
-export const EFFECT_KINDS = Object.freeze(Object.keys(HANDLERS));
+export const EFFECT_KINDS = /* @__PURE__ */ Object.freeze(Object.keys(HANDLERS));
 
 /** Puts an event into the deck for later: after `delay` (spaces moved, rolls or laps), when `if` holds then. */
 export function scheduleEvent(state, { event, delay = {}, if: condition }, log) {

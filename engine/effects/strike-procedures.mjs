@@ -32,7 +32,7 @@ export const fillsSlot = (card, selector) => String(card?.stats?.Slot ?? "") ===
 const amount = (value) => isWhole(value, 1, 5);
 
 /** The procedures and the exact shape each is printed in. */
-export const STRIKE_PROCEDURES = Object.freeze({
+export const STRIKE_PROCEDURES = /* @__PURE__ */ Object.freeze({
   exhaustRecordedTargetEquipmentSlot: exactly(
     // Exhausting does not end an item's passive contribution and is not a use (it never wears the item).
     { slot: (value) => slotSelector(value) !== null, maximum: 1, ifPresent: true },

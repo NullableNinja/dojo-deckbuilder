@@ -10,7 +10,7 @@ export const sameJson = (left, right) => JSON.stringify(left) === JSON.stringify
 export const hasExactly = (object, keys) => Boolean(object) && typeof object === "object" && sameJson(Object.keys(object).sort(), [...keys].sort());
 
 /** Fields every host procedure prints: it happens on its own, and the program only describes it. */
-export const DESCRIPTIVE = Object.freeze({ automatic: true, descriptiveOnly: true });
+export const DESCRIPTIVE = /* @__PURE__ */ Object.freeze({ automatic: true, descriptiveOnly: true });
 export const describes = (options) => options.automatic === DESCRIPTIVE.automatic && options.descriptiveOnly === DESCRIPTIVE.descriptiveOnly;
 
 /**
