@@ -22,3 +22,8 @@ test("search and picker share one named row; the helper line is read, not drawn;
   assert.match(css, /scroll-margin-top: calc\(var\(--pf-mobile-header-space\) \+ var\(--rules-tools-h\) \+ 8px\);/);
   assert.doesNotMatch(css, /\+ 145px\)/);
 });
+
+test("on a phone the Rules page drops the Top button: the pinned strip already gets you around", () => {
+  const css = read("app/ui/globals.css");
+  assert.match(css, /@media \(max-width: 600px\) \{\n    :root\[data-app-route="rules"\] \.back-to-top \{ display: none; \}\n  \}/);
+});

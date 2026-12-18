@@ -168,12 +168,12 @@ own PR.
 | 9 M | A queued launch that fails `isLaunchRequest` | Play's setup, no word | The can't-be-read notice with Back |
 | 10 M | A result-only launch that can't be shown | Silent bounce | The can't-be-read notice with Back |
 | 11 M | A Forge tryout with no session | Bounce to the Forge | Unchanged: not reachable from a save since #296 |
-| 12 M | Story "Hand back" with a mat save that won't replay | Rewatched from the start, then deleted the mat save | Part c |
-| 13 M | Story Fight or Take over with no run state | Did nothing | Part c |
-| 14 M | A Story chapter log that throws on replay | Restarted at move 0 silently | Part c |
-| 15 L | A Kata link to an unknown problem | The first problem opened | Part c |
+| 12 M | Story "Hand back" with a mat save that won't replay | Rewatched from the start, then deleted the mat save | Part c: the mat save is kept aside first, and the player told |
+| 13 M | Story Fight or Take over with no run state | Did nothing | Part c: the run closes with the existing "Case reassigned" receipt |
+| 14 M | A Story chapter log that throws on replay | Restarted at move 0 silently | Part c: the Saga is kept aside first, and the player told |
+| 15 L | A Kata link to an unknown problem | The first problem opened | Deferred: the toast lane holds notes during a bout, so the note needs an inline line on the Kata mat (a design touch) |
 | 16 L | Postcard duels, Incident Archive, redos, finished bouts, Kata progress, Case Files, the Workshop, saved teams, banter memory, Lost & Found and the filed-matches ledger, unreadable or from a newer build | Emptied and overwritten | Kept aside before the write (`writeGuarded`) |
-| 17 L | A save file whose career can't be read | Career skipped, the rest loaded as a success | Part c |
+| 17 L | A save file whose career can't be read | Career skipped, the rest loaded as a success | Part c: refused whole, nothing written |
 | 18 L | The Incident Report section for a save that won't replay | Missing | Unchanged: the replay view already says it can't be played back |
 
 **How:**

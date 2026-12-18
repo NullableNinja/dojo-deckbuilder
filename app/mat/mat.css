@@ -1901,7 +1901,7 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
 .playtest-shell--live .battle-hud-fighter--ai > div > i { grid-column: 1; grid-row: 1; }
 .playtest-shell--live .battle-hud-fighter strong { color: #fff; font-size: 18px; line-height: 1; }
 .playtest-shell--live .battle-hud-fighter strong small { color: #c7d3ca; font-size: 7px; white-space: nowrap; }
-.playtest-shell--live .battle-hud-fighter i { width: 100%; min-width: 0; height: 10px; overflow: hidden; border: 1px solid rgba(10, 20, 15, .9); border-radius: 999px; background: #6c2b27; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .56), 0 1px 0 rgba(255, 243, 207, .12); }
+.playtest-shell--live .battle-hud-fighter > div > i { width: 100%; min-width: 0; height: 10px; overflow: hidden; border: 1px solid rgba(10, 20, 15, .9); border-radius: 999px; background: #6c2b27; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .56), 0 1px 0 rgba(255, 243, 207, .12); }
 .playtest-shell--live .battle-hud-fighter i em { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #64cb7c, #b4df79); }
 .playtest-shell--live .battle-hud-fighter--ai i em { margin-left: auto; background: linear-gradient(270deg, #64cb7c, #b4df79); }
 .playtest-shell--live .versus-center { width: 68px; height: 60px; align-self: center; justify-self: center; }
@@ -2785,7 +2785,7 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
 .playtest-shell--live .battle-hud-fighter > span { color: var(--pf-brass) !important; }
 .playtest-shell--live .battle-hud-fighter strong { color: var(--mat-ink) !important; }
 .playtest-shell--live .battle-hud-fighter strong small { color: var(--mat-ink-soft) !important; }
-.playtest-shell--live .battle-hud-fighter i,
+.playtest-shell--live .battle-hud-fighter > div > i,
 .playtest-shell--live .fighter-hp-track {
   border-color: var(--mat-line-strong) !important;
   background: var(--mat-charcoal-deep) !important;
@@ -3054,7 +3054,7 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
 }
 .playtest-shell--live .battle-hud-fighter--ai strong { text-align: left; }
 .playtest-shell--live .battle-hud-fighter strong small { color: var(--mat-ink-soft) !important; font: 900 7px/1 var(--pf-mono); }
-.playtest-shell--live .battle-hud-fighter i {
+.playtest-shell--live .battle-hud-fighter > div > i {
   position: absolute;
   right: 9px;
   bottom: 3px;
