@@ -22,7 +22,7 @@
   .pocket-card h3 { margin: 0; color: var(--pf-ink); font: 400 19px/1.05 var(--pf-display); text-transform: uppercase; }
   .pocket-card ol, .pocket-card ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.4; }
   .pocket-card--phases li { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: baseline; }
-  .pocket-card--phases li b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 3px; color: var(--pf-on-blue); background: var(--pf-blue); font: 400 14px/1 var(--pf-impact); }
+  .pocket-card--phases li b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 3px; color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); font: 400 14px/1 var(--pf-impact); }
   .pocket-card--phases li strong { color: var(--pf-ink); }
   .pocket-card--formula li { border-left: 3px solid var(--pf-action); padding-left: 9px; color: var(--pf-ink); font-weight: 650; }
   .pocket-numbered { counter-reset: pocket; }

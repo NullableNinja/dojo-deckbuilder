@@ -630,3 +630,7 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 /* Sideways the dock is a ~390px column: two answers (Guard / Take the hit) share it equally, so the one with a cost line
    reads in two or three lines instead of being squeezed to ~84px and cut (W1-02, 844×390). */
 @media (orientation: landscape) and (max-height: 520px) { .phone-mat .pm-dock-buttons > :is(.pm-dock-primary, .pm-dock-secondary) { flex: 1 1 0; } }
+/* The lifted card's preview shares a row with its "‹ 1 of 7 ›" pager instead of standing on top of it: ~45px lower, so
+   on an 800–844px phone it no longer climbs over the turn pill ("Your reaction"), and the card keeps its full size and face. */
+.phone-mat .pm-stand:has(> .pm-stand-preview) { grid-template-columns: auto auto; align-items: center; column-gap: 8px; }
+.phone-mat .pm-stand:has(> .pm-stand-preview) > .pm-stand-row { grid-column: 1 / -1; }

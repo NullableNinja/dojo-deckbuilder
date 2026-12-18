@@ -47,3 +47,26 @@ test("the pre-paint theme colours match the tokens", () => {
   assert.match(html, new RegExp(`theme === "dark" \\? "${darkCanvas}" : "${lightHeader}"`));
   assert.match(html, /paper-fu-theme/);
 });
+
+// Design study W1-16: active tabs, chips, bands and badges fill with ink-blue in both themes. In dark --pf-blue is pale
+// grey (for lines and text), so fills read a pair of their own: deep ink-blue with cream on it, readable and focusable.
+test("the ink-blue fill pair is ink-blue in both themes, with readable cream and a visible focus ring", () => {
+  const lum = (hex) => { const [r, g, b] = [0, 2, 4].map((at) => parseInt(hex.slice(1 + at, 3 + at), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+  const dark = globals.slice(globals.indexOf(':root[data-theme="dark"] {'));
+  const value = (css, name) => css.match(new RegExp(`${name}: (#[0-9a-f]{6})`))[1];
+  const light = { fill: value(globals, "--pf-blue-fill"), on: value(globals, "--pf-on-blue-fill"), focus: value(globals, "--pf-brass-on-ink") };
+  const night = { fill: value(dark, "--pf-blue-fill"), on: value(dark, "--pf-on-blue-fill"), focus: value(dark, "--pf-brass") };
+  for (const [name, theme] of [["light", light], ["dark", night]]) {
+    assert.ok(ratio(theme.fill, theme.on) >= 4.5, `${name}: cream on the fill ${ratio(theme.fill, theme.on).toFixed(2)}:1`);
+    assert.ok(ratio(theme.fill, theme.focus) >= 3, `${name}: the focus ring on the fill ${ratio(theme.fill, theme.focus).toFixed(2)}:1`);
+  }
+  const [r, g, b] = [0, 2, 4].map((at) => parseInt(night.fill.slice(1 + at, 3 + at), 16));
+  assert.ok(b > r + 40 && b > g, "dark's fill is ink-blue, not grey");
+  const fills = cssFiles.filter((path) => !path.startsWith("app/labs/")).flatMap((path) => read(path).split("\n").filter((line) => /background: var\(--pf-blue\)[;\s]/.test(line) && /color: var\(--pf-on-blue\)/.test(line)).map((line) => `${path}: ${line.trim().slice(0, 80)}`));
+  assert.deepEqual(fills, [], "no active fill pairs the pale --pf-blue with --pf-on-blue");
+  const shell = read("app/shell/shell.css");
+  assert.match(shell, /\.shell-tab\[aria-current="page"\] \{ color: var\(--pf-on-blue-fill\); background: var\(--pf-blue-fill\); \}/);
+  assert.match(shell, /\.shell-tab:is\(\[aria-current="page"\], \[aria-current="true"\]\)::before \{[^}]*background: var\(--pf-brass\);/, "the sub-route tab gets the brass tick too");
+  assert.match(shell, /\.shell-tab\[aria-current="true"\] \{ color: var\(--pf-ink\); border: 2px solid var\(--pf-blue\); \}/);
+});
