@@ -7,11 +7,12 @@
 import type { MatchReceipt, Payroll, ResultSource } from "../career/career.ts";
 
 /** What the player saw of an auto-battled bout: its reel watched to the end, and the fastest speed it ran at. */
-export type ReelSeen = { watched: boolean; speed: number };
+/** `seconds`: how long the reel was on screen, start to last beat (its credit is keyed to it). */
+export type ReelSeen = { watched: boolean; speed: number; seconds?: number };
 
 /** How a Ladder auto-battle files: a reel watched to its end as `ladder-watched` at its speed, otherwise `ladder-auto`. */
-export const ladderFiling = (seen: ReelSeen): { source: ResultSource; speed: number } =>
-  seen.watched ? { source: "ladder-watched", speed: seen.speed } : { source: "ladder-auto", speed: 1 };
+export const ladderFiling = (seen: ReelSeen): { source: ResultSource; speed: number; watchedSeconds?: number } =>
+  seen.watched ? { source: "ladder-watched", speed: seen.speed, ...(seen.seconds !== undefined ? { watchedSeconds: seen.seconds } : {}) } : { source: "ladder-auto", speed: 1 };
 
 /** The Merit the filed payroll paid for this bout, or null when it paid none. */
 export const filedMeritStamp = (payroll: Pick<Payroll, "eligible" | "merit"> | null | undefined) =>
