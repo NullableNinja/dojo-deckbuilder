@@ -145,14 +145,14 @@
 .bout-reel__speeds .button[aria-checked="true"] { color: var(--pf-on-action); background: var(--pf-action); border-color: var(--pf-action); }
 /* Take over (Story Mode, SM2-133/139): the nudge at a big moment is a plain line beside the button, never a focus grab. */
 .bout-reel__nudge { flex: 1 1 100%; margin: 0; color: var(--pf-action-text); font-weight: 700; font-size: 14px; }
-/* Phones held sideways (W1-10): two columns at the screen's height, no scrolling inside the reel. The stage (both
+/* Phones held sideways (W1-10), in the pop-up and in the page: two columns at the screen's height, no scrolling inside the reel. The stage (both
    standees under their HP plates) fills the left; the title and round, the status strip, the caption, the progress and
    the controls stack on the right, so nothing the reel says ever scrolls out of view. */
 @media (orientation: landscape) and (max-height: 500px) {
-  dialog.bout-reel[open] { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(240px, 1fr); grid-template-rows: repeat(8, auto) minmax(0, 1fr); width: calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)); height: calc(100dvh - 16px); max-height: none; overflow: hidden; }
-  dialog.bout-reel > :not(.bout-reel__stage) { grid-column: 2; min-width: 0; }
-  dialog.bout-reel > .bout-reel__stage { grid-column: 1; grid-row: 1 / -1; align-self: stretch; min-height: 0; padding: 10px 10px 0; }
-  dialog.bout-reel .reel-standee img { height: clamp(110px, calc(100dvh - 150px), 250px); }
+  .bout-reel:is([open], .bout-reel--inline) { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(240px, 1fr); grid-template-rows: repeat(8, auto) minmax(0, 1fr); height: calc(100dvh - 16px); max-height: none; overflow: hidden; }
+  .bout-reel > :not(.bout-reel__stage) { grid-column: 2; min-width: 0; }
+  .bout-reel > .bout-reel__stage { grid-column: 1; grid-row: 1 / -1; align-self: stretch; min-height: 0; padding: 10px 10px 0; }
+  .bout-reel .reel-standee img { height: clamp(110px, calc(100dvh - 150px), 250px); }
   .bout-reel__head { padding: 10px 12px 6px; }
   .bout-reel__head h2 { font-size: clamp(17px, 2.4vw, 22px); }
   .bout-reel__caption { min-height: 0; padding: 8px 12px 4px; font-size: 14px; }

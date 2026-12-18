@@ -29,9 +29,9 @@ test("a reel that starts at a remembered 2x is watched at 2x, even if the player
 
 test("sideways the reel is two columns at the screen's height and never scrolls inside", () => {
   const css = read("app/mat/bout-reel-dialog.css");
-  const sideways = css.slice(css.indexOf("@media (orientation: landscape) and (max-height: 500px) {\n  dialog.bout-reel[open]"));
-  assert.match(sideways, /dialog\.bout-reel\[open\] \{ display: grid; grid-template-columns: minmax\(0, 1\.1fr\) minmax\(240px, 1fr\);[^}]*height: calc\(100dvh - 16px\); max-height: none; overflow: hidden; \}/);
-  assert.match(sideways, /dialog\.bout-reel > \.bout-reel__stage \{ grid-column: 1; grid-row: 1 \/ -1;/);
+  const sideways = css.slice(css.indexOf("@media (orientation: landscape) and (max-height: 500px) {\n  .bout-reel:is([open], .bout-reel--inline)"));
+  assert.match(sideways, /\.bout-reel:is\(\[open\], \.bout-reel--inline\) \{ display: grid; grid-template-columns: minmax\(0, 1\.1fr\) minmax\(240px, 1fr\);[^}]*height: calc\(100dvh - 16px\); max-height: none; overflow: hidden; \}/);
+  assert.match(sideways, /\.bout-reel > \.bout-reel__stage \{ grid-column: 1; grid-row: 1 \/ -1;/);
 });
 
 test("a watched Ladder reel files the same Clearance weight as before W1-10: no saved speed, the full ladder-watched weight", async () => {
