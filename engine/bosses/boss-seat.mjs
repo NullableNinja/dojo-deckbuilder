@@ -20,6 +20,9 @@
  */
 import { encounterArsenal, intentAt, phaseFor, validateEncounter } from "./boss-encounter.mjs";
 
+/** The original Boss rules, dealt to a Boss fight that is unstamped or stamped revision 1. */
+export const BOSS_RULES_REVISION_V1 = 1;
+
 const number = (value) => Number.parseInt(String(value ?? 0), 10) || 0;
 
 /** What a Profile's Boss Rule can hear (`printing.profileEvent`). Each printing answers the ones its rules read. */
@@ -70,7 +73,7 @@ export function withBossSeat(Base, printing) {
     // ---- Setup --------------------------------------------------------------------------
     stageFits(profile, stage) { return stageFits(profile, stage); }
     /** These rules are Boss rules revision 1: they never deal a Profile written for a later one (`bossRevision`). */
-    dealsProfile(card) { return !card.bossRevision; } bossRulesRevision() { return 1; }
+    dealsProfile(card) { return !card.bossRevision; } bossRulesRevision() { return BOSS_RULES_REVISION_V1; }
 
     /** The planned stages: ids from the dojo-drama definition, in ladder order, non-empty, no repeats. Default: all. */
     planStages(plan = null) {
