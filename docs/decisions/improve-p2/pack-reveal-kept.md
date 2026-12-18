@@ -1,4 +1,4 @@
-# Decisions: improvement process, pass 2 (December 2026)
+# Decisions: improvement process, pass 2 (December 2026): improve/p2-pack-reveal-kept
 
 Same columns as docs/owner-decisions.md; the lead folds these rows into the main log.
 
