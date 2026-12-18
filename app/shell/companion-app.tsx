@@ -279,7 +279,7 @@ function deskLiveStrip(): DeskLive {
 function heroCopy(hero: HomeHero, goTo: (view: ViewId) => void): HeroCopy {
   const onFile = `${HOME_FIGHTERS.length} fighters on file · 4 formats · one very tired clipboard`;
   if (hero.kind === "match") return {
-    status: "Match on hold", title: "Your match is waiting.", subtitle: `${hero.match.label} · ${homeFighterName(hero.match.fighterId)}${hero.match.opponentId ? ` vs ${homeFighterName(hero.match.opponentId)}` : ""}`,
+    status: "Match on hold", title: "Your match is waiting.", subtitle: `${hero.match.label} · ${hero.match.fighterName ?? homeFighterName(hero.match.fighterId)}${hero.match.opponentId ? ` vs ${hero.match.opponentName ?? homeFighterName(hero.match.opponentId)}` : ""}`,
     action: "Resume the match", note: `Kept on this device · ${movesFiled(hero.match.moves)}`,
     go: () => goTo("playtest"),
   };
@@ -331,8 +331,8 @@ function HomeView({ goTo, displayName, avatar, pictureSrc, focusIncident }: { go
     notify({ group: "orientation", title: "Orientation skipped", message: "You can start Orientation again from Quick Start.", duration: 7000,
       action: { label: "Undo", onAct: () => { undoOrientationSkip(); setOriented(orientationStatus().completed); } } });
   };
-  // A first visit leads with Orientation. On a phone with saved play, the active game gets the first screen.
-  const orientationBand = !oriented && <section className="shell orientation-band" aria-labelledby="orientation-band-title">
+  // A first visit leads with Orientation, unless a match waits: then Resume is the one next action. On a phone with saved play, the active game gets the first screen.
+  const orientationBand = !oriented && hero.kind !== "match" && <section className="shell orientation-band" aria-labelledby="orientation-band-title">
       <span className="orientation-band-stamp" aria-hidden="true">NEW<br />AGENT</span>
       <div><span className="eyebrow">First day at the Department?</span><h2 id="orientation-band-title">Orientation Day</h2><p>Learn the turn in one guided fight with the Crash Test Dummy. About two minutes.</p></div>
       <div className="orientation-band-actions action-pair"><button type="button" className="button primary" onClick={launchOrientation}>Start Orientation Day</button><button type="button" className="button ghost" onClick={dismissOrientation}>I know the drill</button></div>

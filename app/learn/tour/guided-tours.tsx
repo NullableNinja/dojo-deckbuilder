@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useModalDialog } from "../../ui/modal-dialog";
 import { useModeAccess } from "../../play/mode-gate";
 import { serializeRoute } from "../../shell/routing";
+import { careerStore } from "../../career/career.ts";
 import { orientationStatus } from "../orientation-launch.ts";
 import { fileTour, readTours, tourEntry, type TourEntry } from "./tour-progress.ts";
 import { offerHeld, releaseOffer } from "./offer-hold.ts";
@@ -43,8 +44,13 @@ export function GuidedToursSettings() {
   </section>;
 }
 
-/** Whether the Play page should ask "First match?": the tour was never offered and Orientation Day is not done. */
-export const firstMatchOfferDue = () => !tourEntry(FIRST_MATCH_TOUR.id) && !orientationStatus().completed;
+/** A career with any Merit or filed result is past its first match, whatever Orientation's record says (a restored or
+ *  carried-over save): it is never asked "First match?" on its way to Boss Blitz or Cases (U2). */
+const careerHasFiled = () => { const state = careerStore.get().state; return (state?.merit ?? 0) > 0 || (state?.receipts?.length ?? 0) > 0; };
+
+/** Whether the Play page should ask "First match?": the tour was never offered, Orientation Day is not done, and the
+ *  career has filed nothing yet. */
+export const firstMatchOfferDue = () => !tourEntry(FIRST_MATCH_TOUR.id) && !orientationStatus().completed && !careerHasFiled();
 
 /** A one-time offer's words. */
 type OfferWords = { eyebrow: string; title: string; text: string; accept: string; decline: string };
