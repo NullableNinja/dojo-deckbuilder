@@ -46,7 +46,7 @@ export const SESSION = {
   reviewDamage: 90,
   reviewMinutes: 7,
   // A typical day of play, and how the rest of it is split between the three open-from-the-start modes.
-  minutesPerDay: 45,
+  minutesPerDay: 60,
   mix: { "quick-duel": 0.35, story: 0.35, ladder: 0.3 },
   // Story Mode is finite chapter content (owner, Dec 12): about 320 bouts on a first play-through (Classic's 123 chapter
   // bouts and about 200 board bouts, and Story v2's chapters). Its bouts are never charged to the Timesheet, so once
@@ -284,7 +284,7 @@ async function main() {
   console.log(`\nTypical player with time away, average of ${SEEDS.length} (${SESSION.minutesPerDay} min a day; mix ${JSON.stringify(SESSION.mix)}; dailies once open):`);
   marks.forEach((hours, index) => console.log(`  after ${hours} h: ${merits[index]} Merit toward the level (${Math.round(merits[index] / hours)} an hour)`));
   if (process.argv.includes("--away")) {
-    // The same 45-minute player with no time away, Paid Time Off only, sparring only, both (as fitted); and a player who
+    // The same 60-minute player with no time away, Paid Time Off only, sparring only, both (as fitted); and a player who
     // never leaves the app and hands every bout to Auto at once.
     const columns = [
       ["No time away", null, null], ["Paid Time Off", { pto: true }, null], ["Sparring", { offline: true }, null],

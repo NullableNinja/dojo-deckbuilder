@@ -356,7 +356,7 @@ test("event rewards (Story Mode, the Ladder) grant Foil Sheets through data, onc
 // ---- The curve ---------------------------------------------------------------------------
 
 test("the curve: typical play with time away reaches each anchor level near the owner's targets and never slower", () => {
-  // Dec 12: the targets hold for the 45-minutes-a-day player with Paid Time Off and sparring reports on.
+  // The targets hold for the 60-minutes-a-day player (the decided session, Dec 18) with Paid Time Off and sparring reports on.
   const hours = typicalHoursToLevels(economy, { away: FIT_AWAY });
   for (const level of [2, 5, 10, 20, 30]) {
     const reached = hours.find((entry) => entry.level === level).hours;
