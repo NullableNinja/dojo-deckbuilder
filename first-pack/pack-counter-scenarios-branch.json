@@ -1,0 +1,83 @@
+[
+  {
+    "scenario": "open, then open another",
+    "summaries": [
+      "5 COLLECTED · IRON WALL 5 / 62 · 2 TICKETS LEFT Open another for 1 ticket → Done · foils shown: 0",
+      "5 COLLECTED · IRON WALL 10 / 62 · 1 TICKET LEFT Open another for 1 ticket → Done · foils shown: 0"
+    ],
+    "ceremonyOpen": false,
+    "focusAfter": "button.button.primary.pack-counter-open.pf-pinned-cta.is-one-line \"Open for 1 ticket →\"",
+    "counter": [
+      "10 / 62 COLLECTED",
+      "1 BOOSTER TICKET 41,750 PETTY CASH"
+    ],
+    "completeStamp": false,
+    "errors": []
+  },
+  {
+    "scenario": "buy and open with no ticket",
+    "summaries": [
+      "5 COLLECTED · IRON WALL 5 / 62 · 0 TICKETS LEFT Done · foils shown: 0"
+    ],
+    "ceremonyOpen": false,
+    "focusAfter": "button.button.primary.pack-counter-open.pf-pinned-cta \"Buy a pack · 300 Petty Cash →Opened stra\"",
+    "counter": [
+      "5 / 62 COLLECTED",
+      "0 BOOSTER TICKETS 41,450 PETTY CASH"
+    ],
+    "completeStamp": false,
+    "errors": []
+  },
+  {
+    "scenario": "a pack that completes the series",
+    "summaries": [
+      "3 COLLECTED · IRON WALL 62 / 62 · 1 TICKET LEFT Done · foils shown: 0"
+    ],
+    "ceremonyOpen": false,
+    "focusAfter": "button.is-complete \"DojoDeckbuilderIron WallLoad-bearingIron\"",
+    "counter": [
+      "62 / 62 COLLECTED",
+      "1 BOOSTER TICKET 41,750 PETTY CASH"
+    ],
+    "completeStamp": false,
+    "errors": []
+  },
+  {
+    "scenario": "a pack with a foil",
+    "summaries": [
+      "5 COLLECTED · IRON WALL 5 / 62 · 0 TICKETS LEFT Done · foils shown: 1"
+    ],
+    "ceremonyOpen": false,
+    "focusAfter": "button.button.primary.pack-counter-open.pf-pinned-cta \"Buy a pack · 300 Petty Cash →Opened stra\"",
+    "counter": [
+      "5 / 62 COLLECTED · 1 FOIL",
+      "0 BOOSTER TICKETS 41,750 PETTY CASH"
+    ],
+    "completeStamp": false,
+    "errors": []
+  },
+  {
+    "scenario": "Escape before the summary",
+    "summaries": [],
+    "ceremonyOpen": false,
+    "focusAfter": "button.button.primary.pack-counter-open.pf-pinned-cta \"Buy a pack · 300 Petty Cash →Opened stra\"",
+    "counter": [
+      "5 / 62 COLLECTED",
+      "0 BOOSTER TICKETS 41,750 PETTY CASH"
+    ],
+    "completeStamp": false,
+    "errors": []
+  },
+  {
+    "scenario": "the × before the summary",
+    "summaries": [],
+    "ceremonyOpen": false,
+    "focusAfter": "button.button.primary.pack-counter-open.pf-pinned-cta \"Buy a pack · 300 Petty Cash →Opened stra\"",
+    "counter": [
+      "5 / 62 COLLECTED",
+      "0 BOOSTER TICKETS 41,750 PETTY CASH"
+    ],
+    "completeStamp": false,
+    "errors": []
+  }
+]
