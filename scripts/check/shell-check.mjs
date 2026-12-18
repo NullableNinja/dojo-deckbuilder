@@ -30,8 +30,9 @@ const flag = (name) => { const index = args.indexOf(name); return index >= 0 ? a
 const SIZES = [[320, 700], [390, 844], [820, 1180], [1440, 900]];
 const THEMES = ["light", "dark"];
 // [hash, the tab that must be current, its aria-current]. The check runs as a new player (Level 1): the Card Library
-// is closed, so the Cards slot reads Learn (the training hub, #learn), and a direct link to #cards lights no tab at all.
-// The Fundamentals is a page inside Learn, so Learn is "true" there, not "page" (barCurrent, app/shell/site-navigation.ts). Today
+// is closed, so the Cards slot reads Learn. #learn is that tab's own page ("page"); The Fundamentals is a child of
+// Learn, so the same tab is "true" there (app/shell/site-navigation.ts barCurrent: a screen reader hears "current
+// page" on the hub and "current" inside it). A direct link to #cards lights no tab at all. Today
 // and its desks (#daily, an old address of #today/daily) are filed in the Desk (the menu, lane 38).
 const PAGES = [
   ["#home", "Home", "page"], ["#play", "Play", "page"], ["#fieldtest", "Play", "true"], ["#campaigns", "Story", "page"],
@@ -81,6 +82,7 @@ try {
       if (found.small.length) failures.push(`${where}: controls under 44px: ${found.small.join(", ")}`);
       if (found.sideways) failures.push(`${where}: scrolls sideways`);
       const expected = tab ? [[tab, current]] : [];
+      if (found.current.length > 1) failures.push(`${where}: ${found.current.length} bar tabs carry aria-current, expected at most one`);
       if (JSON.stringify(found.current) !== JSON.stringify(expected)) failures.push(`${where}: aria-current ${JSON.stringify(found.current)}, expected ${JSON.stringify(expected)}`);
     }
     await page.goto(server.base + "#home");
