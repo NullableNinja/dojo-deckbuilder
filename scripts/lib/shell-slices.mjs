@@ -1,0 +1,43 @@
+// Shell slices: the few fields of a large content file that Home's first paint reads, written as their own small
+// generated file in app/data/ (npm run game:generate) and checked for drift (npm run game:check).
+//
+// Why: a JSON module is bundled whole, into one chunk. When a shell module imports a big file for one or two fields,
+// the whole file rides in Home's first-paint JavaScript (scripts/check/check-bundle-budget.mjs), even though only the
+// lazy pages need the rest. Importing the slice instead keeps the big file in the lazy chunks that use it.
+//
+// Each slice names its source, the generated file, and the keys it copies (top-level keys, copied unchanged).
+
+/** @type {{ source: string, path: string, keys: string[], reader: string }[]} */
+export const SHELL_SLICES = [
+  {
+    // app/mat/saved-match.ts: a saved match resumes only on the rules revision it was played on.
+    source: "content/dojo-game.json#definition",
+    path: "app/data/rules-revision.json",
+    keys: ["rulesRevision"],
+    reader: "app/mat/saved-match.ts",
+  },
+  {
+    // app/ladder/ladder-status.ts: the active run's floor, counted from the floor plan, for the Home band.
+    source: "content/field-test.json",
+    path: "app/data/field-test-floor-plan.json",
+    keys: ["plan", "floors", "halfFloors", "halfFloorShape"],
+    reader: "app/ladder/ladder-status.ts",
+  },
+];
+
+/** The object at `source` ("file" or "file#key"), read with `readJson(path)`. */
+async function sourceValue(source, readJson) {
+  const [file, key] = source.split("#");
+  const doc = await readJson(file);
+  return key ? doc[key] : doc;
+}
+
+/** Every slice with the value it should hold: [{ path, value }]. Throws if a source lacks a key. */
+export async function expectedShellSlices(readJson) {
+  return Promise.all(SHELL_SLICES.map(async ({ source, path, keys }) => {
+    const doc = await sourceValue(source, readJson);
+    const missing = keys.filter((key) => !(key in (doc ?? {})));
+    if (missing.length) throw new Error(`${source} has no ${missing.join(", ")} for ${path}`);
+    return { path, value: Object.fromEntries(keys.map((key) => [key, doc[key]])) };
+  }));
+}
