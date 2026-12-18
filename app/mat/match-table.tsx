@@ -492,10 +492,12 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const previews = useMemo(() => livePreviews(game, HUMAN, targetSeat >= 0 ? targetSeat : computer.id), [tick, HUMAN, targetSeat]); // eslint-disable-line react-hooks/exhaustive-deps
   const selectedPreview = selected?.instanceId ? previews.byCard[selected.instanceId] ?? null : null;
 
-  // The hand rests tucked low. A Defense or Reaction window raises it; so does a selected card.
+  // The hand rests tucked low. A Defense or Reaction window raises it when a card in it can answer (W2-18: a window with
+  // nothing playable leaves it tucked, so the table stays in view); so does a selected card.
   const [handOpen, setHandOpen] = useState(false);
   const answering = Boolean(handChoice);
-  useEffect(() => setHandOpen(answering), [answering]);
+  const answerInHand = answering && human.hand.some(handCardEnabled);
+  useEffect(() => setHandOpen(answerInHand), [answerInHand]);
   const handRaised = !over && (handOpen || Boolean(selected));
   // Phones: the hand is a fixed tray over the page, so bring the clash, its preview and the readout into view above it
   // when a strike arrives or a card is picked. Instant under reduced motion.
@@ -508,7 +510,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const hoverHand = (inside: boolean) => {
     window.clearTimeout(hoverTimer.current);
     if (inside) setHandOpen(true);
-    else hoverTimer.current = window.setTimeout(() => setHandOpen(answering), 260);
+    else hoverTimer.current = window.setTimeout(() => setHandOpen(answerInHand), 260);
   };
   useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
   const toggleHand = () => { if (handRaised) setSelectedId(null); setHandOpen(!handRaised); };

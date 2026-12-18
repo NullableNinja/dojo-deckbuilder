@@ -1,0 +1,11 @@
+# Decisions: screens/w2-18-desktop-mat (design study W2-18)
+
+Folded into docs/owner-decisions.md by the lead at the end of the Dec 17 push.
+
+| ID | Decision | Why |
+| --- | --- | --- |
+| SN-84 | The tablet and desktop HUD's headline is the fighter ("Auntie Parry"); who plays it is the small line above ("YOU · Eternal Inbox", "COMPUTER", "OPPONENT · Dana", "BOSS"), never repeating the fighter's name (`hudKicker`, app/mat/hud-kicker.ts). Phones keep their own mat (PhoneMat), unchanged. | The study: fighter names as HUD headlines. The big type named the player's handle and the word "COMPUTER" while the fighters, what the match is about, were in 12px caps. |
+| SN-85 | A Defense or Reaction window raises the hand only when a card in it can answer (`answering && hand.some(handCardEnabled)`); a window with nothing playable leaves it tucked so the table stays in view. Show hand, a hover and a selected card still raise it, and leaving the hand tucks it back to the same rule. The tuck itself stays (the study's refuted list: it is a deliberate hover pattern). Tablet and desktop only (the phone tray is PhoneMat's). | The study: auto-raise only when a card is playable. |
+| SN-86 | On a desktop table 1000px or taller, the announcers' calls get a 54px lane across the top of the combat column, under the HUD rail: both calls side by side in one row, up to two lines each, the lane kept free between calls so nothing jumps. The full line is still read by the live region and kept in the Fight log. No will-change, no new animation (the speed lane's rules for app/mat). | The calls sat on the clash cards and the scene plaque. |
+| SN-87 | Shorter desktops (1440×900, 1366×768, 1280×800) keep the floating bubbles for now. Their stage has no free row: reserving the lane collapses the scene plaque's row onto the clash, and shrinking the clash cards (tried) still overlapped by about 24px at 1440×900, because the stage's rows come from several layered `!important` templates the mobile and speed lanes are also editing. Making room there is a stage-layout change, left for the owner or a mat-layout PR. | Don't squeeze the plaque onto the clash to ship a lane. |
+| SN-88 | The transient exchange stamp ("BLOCK!", from the HUD centre) can sit over the middle of the lane for its beat; it was already drawn over the stage top. | Out of this PR's scope; noted. |
