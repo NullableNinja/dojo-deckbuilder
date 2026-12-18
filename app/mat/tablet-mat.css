@@ -213,12 +213,12 @@
   .auto-bar--desk .auto-skip { flex: 0 1 auto; }
 }
 
-/* ---------- Tag Team / Boss Blitz team rail on a tablet (long-pages decision 7) ----------
+/* ---------- Tag Team / Boss Blitz team rail on a tablet and on desktop (long-pages decision 7, decision SN-10) ----------
    The rail shows portraits and HP only, in one row, so it never takes width from the mat; its "Team" button opens the
-   team sheet (app/mat/mat-team-sheet.tsx) with names, HP numbers and the Tag in buttons. Off a tablet the button is
-   hidden and the rail is the full one. */
+   team sheet (app/mat/mat-team-sheet.tsx) with names, HP numbers and the Tag in buttons. Desktop gets the tablet's
+   sheet too (owner, Dec 17). On a phone the button is hidden and the rail is the full one. */
 .playtest-shell.mat-v3 .roster-sheet-open { display: none; }
-@media (min-width: 761px) and (max-width: 1023px), (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) {
+@media (min-width: 761px) {
   .playtest-shell.mat-v3 .roster-rail > header { align-items: center; }
   .playtest-shell.mat-v3 .roster-rail > header b { display: none; }
   .playtest-shell.mat-v3 .roster-sheet-open {

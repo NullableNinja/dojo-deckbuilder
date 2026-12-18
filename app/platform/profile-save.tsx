@@ -13,31 +13,40 @@ import { RestoreChanges, SaveMethodChoices, type SaveMethod, type SaveTask } fro
 import { saveKey } from "./save-manifest";
 import { defineRecord } from "./save-record";
 import { navigate } from "../shell/routing";
+import { qrPath } from "./qr-path.ts";
+import { playerMessage } from "../ui/player-message.ts";
 
 const QR_LIMIT = 2800;
 /** A link that opens this site with the code ready to load (what the QR carries). */
 const saveLink = (code: string) => `${window.location.origin}${window.location.pathname}#save/${code}`;
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
-const messageOf = (error: unknown) => error instanceof Error ? error.message : "Try again.";
+const messageOf = (error: unknown) => playerMessage(error, "Try again.");
 type SaveSheet = SaveMethod | SaveTask;
 const IMPORT_NOTICE = defineRecord<string>({
   key: saveKey("paper-fu-save-imported"), version: 1, empty: () => "",
   parse: (value) => typeof value === "string" ? value : null,
 });
 
+/** Drawn by React from the module grid: no markup from the library reaches the page. */
 function QrCode({ text }: { text: string }) {
-  const [svg, setSvg] = useState("");
+  const [grid, setGrid] = useState<{ size: number; path: string } | null>(null);
   useEffect(() => {
     let live = true;
     import("qrcode-generator").then(({ default: qrcode }) => {
       const qr = qrcode(0, "L");
       qr.addData(text, "Byte");
       qr.make();
-      if (live) setSvg(qr.createSvgTag({ cellSize: 3, margin: 2, scalable: true }));
+      const size = qr.getModuleCount();
+      if (live) setGrid({ size, path: qrPath(size, (row, column) => qr.isDark(row, column)) });
     });
     return () => { live = false; };
   }, [text]);
-  return <div className="save-qr" role="img" aria-label="QR code of your transfer code" dangerouslySetInnerHTML={{ __html: svg }} />;
+  const side = grid ? grid.size + 4 : 0;
+  return <div className="save-qr" role="img" aria-label="QR code of your transfer code">
+    {grid && <svg viewBox={`0 0 ${side} ${side}`} shapeRendering="crispEdges" aria-hidden="true" focusable="false">
+      <rect width={side} height={side} fill="#fff" /><path d={grid.path} fill="#000" />
+    </svg>}
+  </div>;
 }
 
 /** `initialCode`: a transfer code from a #save/<code> link (a scanned QR): checked at once, ready to load. */

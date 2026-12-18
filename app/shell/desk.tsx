@@ -1,4 +1,4 @@
-// The Desk (docs/design/nav-shell/plan.md, M4): the one full-screen menu, opened by the Desk tab (or the rail, the
+// The Desk (docs/design/nav-shell/plan.md, M4): the one full-screen menu, opened by the Desk tab (or the
 // top bar's search, "/" and Ctrl/Cmd+K). Search first; then "pick up where you left off"; then four drawers (Play,
 // Today, Collect, Learn) of art tiles from the one place list; then the Clearance strip. On phones and tablets the
 // drawers are tabs you swipe between; on desktop all four sit side by side.
@@ -19,7 +19,7 @@ import type { OpenTask } from "../today/open-tasks.ts";
 // The search index (cards, rules, places) loads the first time someone types; the shell keeps only the light half
 // (docs/performance-audit.md).
 import { SEARCH_GROUP_LABELS, groupSearchResults, type SearchResult } from "./search-text";
-import { COLOPHON, DESK_DRAWERS, SHELL_RAIL_QUERY, placeIsHere, placeRoute, type DeskDrawer, type Place } from "./site-navigation";
+import { COLOPHON, DESK_DRAWERS, SHELL_DESKTOP_QUERY, placeIsHere, placeRoute, type DeskDrawer, type Place } from "./site-navigation";
 import { serializeRoute, type SiteRoute } from "./routing";
 import { tryWrite, visitStorage } from "../platform/save-store.ts";
 import { softFailure } from "../platform/soft-failure.ts";
@@ -56,7 +56,7 @@ const SIGN_IN_WORDS = /^(sign|log)[ -]?in|account|sync|on file|login/i;
 const BEHIND = ".view-stage, .site-footer, .back-to-top, .live-dock";
 
 export function Desk({ route, focusSearch, live, summary, sealOf, onNavigate, onClose, onSignIn, dots = () => [] }: Props) {
-  const wide = useMediaQuery(SHELL_RAIL_QUERY);
+  const wide = useMediaQuery(SHELL_DESKTOP_QUERY);
   const [drawer, setDrawer] = useState<DeskDrawer>(readDrawer);
   const [query, setQuery] = useState("");
   const [selection, setSelection] = useState(-1);
@@ -212,7 +212,7 @@ export function Desk({ route, focusSearch, live, summary, sealOf, onNavigate, on
       </div>}
       {/* Paper-Fu is free: a permanent, quiet way to support it (hidden while no support page is set). */}
       {!searching && <CoffeeLink variant="desk" />}
-      {/* Below the rail there is no site footer: its lines close the Desk instead. */}
+      {/* Below desktop width there is no site footer: its lines close the Desk instead. */}
       {!searching && !wide && <p className="desk-colophon"><b>DOJO · Paper-Fu // Deckbuilder</b><span>{COLOPHON.motto}</span><small>{COLOPHON.filing}</small></p>}
     </div>
   </div>;

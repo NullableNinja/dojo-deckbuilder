@@ -11,4 +11,4 @@ import { STRIKE_OPS } from "./strike.mjs";
 export { HALT, PENDING } from "./outcomes.mjs";
 
 /** action -> handler(run, task, op, kit) */
-export const OP_HANDLERS = Object.freeze({ ...FLOW_OPS, ...CHOICE_OPS, ...STATUS_OPS, ...FIGHTER_OPS, ...STRIKE_OPS, ...CARDS_OPS });
+export const OP_HANDLERS = /* @__PURE__ */ Object.freeze({ ...FLOW_OPS, ...CHOICE_OPS, ...STATUS_OPS, ...FIGHTER_OPS, ...STRIKE_OPS, ...CARDS_OPS });

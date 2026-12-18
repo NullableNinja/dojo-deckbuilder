@@ -16,12 +16,12 @@ import { PERSON, autoController, controllerAt, controllerPolicies, isAuto, isCom
 
 /** Events worth stopping on, so a watcher sees each one. */
 const VISIBLE_BEATS = new Set(["attack", "knockout", "elimination", "promotion", "victory", "scene-change", "combo-completed", "purchase"]);
-export const defaultPolicy = Object.freeze({ chooseAction: (game, legal) => game.defaultAction(legal), chooseChoice: (game) => game.defaultChoice() });
+export const defaultPolicy = /* @__PURE__ */ Object.freeze({ chooseAction: (game, legal) => game.defaultAction(legal), chooseChoice: (game) => game.defaultChoice() });
 
 /** The save format this session writes when its save needs it (setup controllers or a computer hand-back). */
 export const SAVE_FORMAT = 2;
 /** Every save format a session can read. Format 1 is read forever: replay codes and the Highlight Binder hold them. */
-export const READABLE_FORMATS = Object.freeze([1, 2]);
+export const READABLE_FORMATS = /* @__PURE__ */ Object.freeze([1, 2]);
 
 /** A setup's starting controllers, kept only where well formed (a save is data from storage). */
 export function setupControllers(setup) {

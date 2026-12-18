@@ -1,26 +1,15 @@
 // The Daily Bout: the same bout for everyone on a UTC day, a fair round strip, one official result per day, streaks.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { boutPair, dailyBout, dailyNumber, daySeed, DAILY_EPOCH_DAY, roundStrip, streaks, withResult, emptyRecord, shareText, parseRecord } from "../../app/today/daily-bout.ts";
+import { dailyNumber, daySeed, DAILY_EPOCH_DAY, roundStrip, streaks, withResult, emptyRecord, shareText, parseRecord } from "../../app/today/daily-bout.ts";
 import { matchReceipt } from "../../app/career/career-match.ts";
 
-const ids = Array.from({ length: 30 }, (_, index) => `F${index}`);
-
-test("a day always gives the same two different fighters and the same seed", () => {
-  for (let day = DAILY_EPOCH_DAY; day < DAILY_EPOCH_DAY + 400; day += 1) {
-    const a = dailyBout(day, ids); const b = dailyBout(day, ids);
-    assert.deepEqual(a, b);
-    assert.notEqual(a.fighterId, a.opponentId);
-    assert.ok(a.seed > 0 && a.seed < 2 ** 31);
-  }
+test("day numbers start at Daily Bout #1 and each day has its own engine seed", () => {
   assert.equal(dailyNumber(DAILY_EPOCH_DAY), 1);
-  assert.notEqual(daySeed(DAILY_EPOCH_DAY), daySeed(DAILY_EPOCH_DAY + 1));
-});
-
-test("Home's pairing and the Daily Bout's pairing are the same function", () => {
-  const day = DAILY_EPOCH_DAY + 17;
-  const [left, right] = boutPair(day, ids.length);
-  assert.deepEqual([ids[left], ids[right]], [dailyBout(day, ids).fighterId, dailyBout(day, ids).opponentId]);
+  for (let day = DAILY_EPOCH_DAY; day < DAILY_EPOCH_DAY + 400; day += 1) {
+    assert.ok(daySeed(day) > 0 && daySeed(day) < 2 ** 31);
+    assert.notEqual(daySeed(day), daySeed(day + 1));
+  }
 });
 
 test("the strip marks who out-hit whom each round and ends on the knockout", () => {

@@ -6,13 +6,13 @@ import { nextRng, pickWeighted } from "./streams.mjs";
 import { enqueue, runFacts } from "./run-state.mjs";
 import { layerSets } from "./event-sets.mjs";
 
-export const RARITIES = Object.freeze(["common", "uncommon", "rare", "legendary"]);
+export const RARITIES = /* @__PURE__ */ Object.freeze(["common", "uncommon", "rare", "legendary"]);
 /** The voices an event's setup is delivered in (§4.1); a receipt is the till slip or invoice itself, read off the paper. */
-export const DELIVERIES = Object.freeze(["night_book", "memo", "sticky_note", "overheard", "cast", "minutes", "bulletin", "narrator_caption", "receipt"]);
-export const EVENT_KINDS = Object.freeze(["choice", "gamble", "trade", "rest", "shop", "cameo", "challenge", "curse", "cleanse", "board", "bout", "multi"]);
+export const DELIVERIES = /* @__PURE__ */ Object.freeze(["night_book", "memo", "sticky_note", "overheard", "cast", "minutes", "bulletin", "narrator_caption", "receipt"]);
+export const EVENT_KINDS = /* @__PURE__ */ Object.freeze(["choice", "gamble", "trade", "rest", "shop", "cameo", "challenge", "curse", "cleanse", "board", "bout", "multi"]);
 
 /** The event a quiet space deals when every pool is spent (never a soft-lock). */
-export const QUIET_EVENT = Object.freeze({ id: "quiet-corridor", title: "A Quiet Corridor", delivery: "night_book", text: [{ delivery: "night_book", text: "Nothing happened here. Noted." }], options: [{ label: "Walk on", effects: [{ kind: "xp", amount: 2 }] }] });
+export const QUIET_EVENT = /* @__PURE__ */ Object.freeze({ id: "quiet-corridor", title: "A Quiet Corridor", delivery: "night_book", text: [{ delivery: "night_book", text: "Nothing happened here. Noted." }], options: [{ label: "Walk on", effects: [{ kind: "xp", amount: 2 }] }] });
 
 const chapterOf = (env, state) => env.pkg.chapters.get(state.chapterId);
 

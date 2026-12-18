@@ -45,8 +45,27 @@
 .phone-mat .kata-goal b { font-size: 14px; }
 .phone-mat .kata-goal div > span { font-size: 12px; }
 .phone-mat .kata-goal em { max-block-size: 3.9em; overflow: auto; font-size: 12px; }
-.phone-mat .kata-goal-actions { gap: 3px; }
-.phone-mat .kata-goal-actions button { max-width: 60px; padding: 0 4px; font-size: 11px; }
+/* The phone mat's goal is one row: the title and stars as a toggle, then Hint · Restart · Problems with whole labels at
+   12px. The objective opens under the row on a tap (it was always shown and took 81–97px, leaving the arena 21px at
+   360×800; Mobile-24). Desktop keeps the full panel: there the toggle steps aside for the plain title. */
+.kata-goal-toggle, .kata-goal-assist { display: none; }
+.phone-mat .kata-goal { grid-template-columns: minmax(0, 1fr) auto; align-items: center; margin-block: 2px; padding-block: 1px; }
+/* With the goal row in, the arena is short: the quiet commentary starts in the left column beside the "goes first" note
+   (right column) instead of centred under it, so neither covers the other. */
+.phone-mat:has(.kata-goal) .pm-arena:has(.goes-first--phone) .pm-clash.is-quiet { left: 8px; width: calc(55% - 18px); translate: none; justify-items: start; }
+.phone-mat .kata-goal-title { display: none; }
+.phone-mat .kata-goal-toggle { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; padding: 0; border: 0; color: var(--pf-ink); background: none; text-align: start; cursor: pointer; }
+.phone-mat .kata-goal-toggle b { min-width: 0; font: 400 14px/1.1 var(--pf-display); text-transform: uppercase; }
+.phone-mat .kata-goal-toggle span { flex: none; color: var(--pf-brass-text); font-size: 12px; }
+.phone-mat .kata-goal-toggle i { flex: none; color: var(--pf-action-text); font-style: normal; }
+.phone-mat .kata-goal-toggle:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.phone-mat .kata-goal-objective { display: none; }
+.phone-mat .kata-goal.is-open .kata-goal-objective { display: block; padding-bottom: 4px; }
+.phone-mat .kata-goal-assist { display: inline; }
+.phone-mat .kata-goal-actions { gap: 4px; }
+.phone-mat .kata-goal-actions button { padding: 0 8px; white-space: nowrap; font-size: 12px; }
+.phone-mat .kata-goal-actions button small { display: none; } /* "Assisted" is said under the opened goal instead */
+.phone-mat .kata-goal em { grid-column: 1 / -1; }
 .kata-printing-note { margin: 0; color: var(--pf-ink-soft); }
 
 .kata-sheet { --kata-scrim: color-mix(in srgb, var(--pf-stage-deep) 80%, transparent); position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 16px; border: 0; color: inherit; background: transparent; }

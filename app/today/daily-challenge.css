@@ -1,0 +1,20 @@
+/* The Daily Bout's card challenge (app/today/daily-challenge-ui.tsx): a brass-ruled slip beside the pinned card, owned
+   by the component so Home, Today and the Daily Bout desk all print it alike. Paper-Fu tokens only, so light and dark
+   share it. Ink marks a goal met and ember a goal missed; no green, which stays the guard colour. */
+@layer components {
+  .daily-challenge { display: grid; align-content: start; gap: 8px; min-width: 0; }
+  .daily-challenge-kind { color: var(--pf-brass-text); font: 800 12px/1.1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
+  .daily-challenge-title { margin: 0; color: var(--pf-ink); font: 400 clamp(22px, 5vw, 32px)/1 var(--pf-display); text-transform: uppercase; overflow-wrap: anywhere; }
+  .daily-challenge-title small { color: var(--pf-action-text); font-size: .6em; }
+  .daily-challenge p, .daily-challenge-result p { margin: 0; color: var(--pf-ink-soft); line-height: 1.45; }
+  .daily-goals { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+  .daily-goals li { padding: 2px 0 2px 10px; border-left: 3px solid var(--pf-line-strong); color: var(--pf-ink); font-weight: 600; overflow-wrap: anywhere; }
+  .daily-goals li.is-done { border-left-color: var(--pf-ink); }
+  .daily-goals li.is-missed { border-left-color: var(--pf-action); color: var(--pf-ink-soft); }
+  .daily-challenge-reward { padding: 8px 12px; border-left: 4px solid var(--pf-brass); background: color-mix(in srgb, var(--pf-brass) 10%, var(--pf-surface)); }
+  .daily-challenge-reward b { color: var(--pf-ink); }
+  .daily-challenge-reward.is-earned { border-left-color: var(--pf-ink); }
+  .daily-challenge-result { display: grid; gap: 8px; padding: 12px 14px; border: 2px solid var(--pf-line-strong); border-left: 6px solid var(--pf-action); border-radius: var(--pf-radius-small); background: var(--pf-surface); }
+  .daily-challenge-result.is-met { border-left-color: var(--pf-brass); }
+  .daily-challenge-result strong { font: 400 clamp(20px, 4.4vw, 26px)/1 var(--pf-display); text-transform: uppercase; }
+}

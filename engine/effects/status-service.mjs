@@ -12,7 +12,7 @@
 //   - Laminate cannot be reapplied until the Honor after it was removed.
 // The service never reads a card's name or ID, and it never rolls dice.
 
-export const STATUS_NAMES = Object.freeze(["Ink Blot", "Scorch", "Laminate", "Stapled", "Denied", "Paper Cut", "Wet Floor", "Barrier", "Rush Order", "Crumpled"]);
+export const STATUS_NAMES = /* @__PURE__ */ Object.freeze(["Ink Blot", "Scorch", "Laminate", "Stapled", "Denied", "Paper Cut", "Wet Floor", "Barrier", "Rush Order", "Crumpled"]);
 const TICKING = new Set(["Ink Blot", "Scorch"]);
 const SCORCH_TICKS = 2;
 const ZONES = ["High", "Mid", "Low"];
