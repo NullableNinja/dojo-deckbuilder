@@ -6,7 +6,9 @@
 import { lazy, Suspense, useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { BoardToken, useTokenHop } from "../story/board-token";
 import { facingProps } from "../cards/card-art";
-import { bossTitle, FLOORS, forkFor, halfFloorFor, opponentFor, stopsFor, twistFor, type FieldRun, type Stop, type StopKind } from "./ladder-run";
+import { bossTitle, FLOORS, forkFor, halfFloorFor, isFight, opponentFor, stopsFor, twistFor, type FieldRun, type Stop, type StopKind } from "./ladder-run";
+import { chainStamps, stampWords, type NodeStamp } from "./ladder-chain-stamps";
+import { prefersReducedMotion } from "../ui/paper-toast-context";
 import { rungStates } from "./ladder-rungs";
 import { HALF_FLOOR_ICONS, HalfFloorPath, HalfStep, NoticeSlip, type MapState, type PathLane, type PathStop } from "./ladder-stops-ui";
 import { useFx, useLandingKey } from "../ui/fx/use-fx";
@@ -126,7 +128,11 @@ function HalfFloorMap({ run, stops, here }: { run: FieldRun; stops: readonly Ind
   </div>;
 }
 
-export function LadderMap({ run, portrait }: { run: FieldRun; portrait: (catalogId: string) => string | undefined }) {
+/**
+ * `live` (auto-continue running): the stop in play gets a brass ring, and each cleared bout node carries its pay stamp
+ * (ladder-chain-stamps.ts); the path follows the token smoothly unless motion is reduced.
+ */
+export function LadderMap({ run, portrait, live = false }: { run: FieldRun; portrait: (catalogId: string) => string | undefined; live?: boolean }) {
   const stops: Indexed[] = stopsFor(run).map((stop, at) => ({ ...stop, at }));
   const here = run.status === "active" ? stops[run.stop] ?? null : null;
   const floorIndex = here?.floor ?? (run.status === "won" ? FLOORS.length - 1 : stops[Math.min(run.stop, stops.length - 1)]?.floor ?? 0);
@@ -138,8 +144,9 @@ export function LadderMap({ run, portrait }: { run: FieldRun; portrait: (catalog
   useEffect(() => {
     const path = pathRef.current;
     const current = path?.querySelector<HTMLElement>("[aria-current='step']");
-    if (path && current) path.scrollLeft = current.offsetLeft - path.clientWidth / 2 + current.offsetWidth / 2;
-  }, [run.stop]);
+    if (path && current) path.scrollTo({ left: current.offsetLeft - path.clientWidth / 2 + current.offsetWidth / 2, behavior: live && !prefersReducedMotion() ? "smooth" : "auto" });
+  }, [run.stop]); // eslint-disable-line react-hooks/exhaustive-deps
+  const stamps = live ? chainStamps(run) : {};
   useTokenHop(pathRef, `floor-${floorIndex}`, `${run.status}:${run.stop}`);
   const half = onHalf ? halfFloorFor(run) : null, fx = useFx({ autopilot: Boolean(run.autoContinue?.on) }), landed = useLandingKey(run.stop), floorCleared = useLandingKey(floorIndex);
   return <section className="ladder-map" aria-label="The Corporate Ladder">
@@ -159,20 +166,30 @@ export function LadderMap({ run, portrait }: { run: FieldRun; portrait: (catalog
           const boss = stop.kind === "boss" ? opponentFor({ ...run, stop: stop.at }) : null;
           const twist = state !== "done" ? twistFor(run, stop.at) : null;
           const label = stop.kind === "boss" ? bossTitle(stop.floor) ?? STOP_LABEL.boss : tileName(stop.floor, stop.kind) ?? stopLabel(stop);
-          return <li key={stop.at} className={`ladder-stop is-${state} is-${stop.kind}${step % 2 ? " is-low" : ""}`} aria-current={state === "here" ? "step" : undefined}>
+          const stamp = stamps[stop.at];
+          const inPlay = live && state === "here" && isFight(stop.kind);
+          return <li key={stop.at} className={`ladder-stop is-${state} is-${stop.kind}${step % 2 ? " is-low" : ""}${inPlay ? " is-live" : ""}`} aria-current={state === "here" ? "step" : undefined}>
             {state === "here" && <BoardToken className="ladder-token" />}
+            {inPlay && <span className="ladder-live-ring" aria-hidden="true" />}
             <span className="ladder-node">{state === "here" && landed && <Suspense fallback={null}><LandingSlam key={landed} fx={fx} seed={run.stop} /></Suspense>}
               {boss && state !== "done" ? <img className="ladder-boss" src={portrait(boss)} alt="" {...facingProps(portrait(boss))} /> : <StopIcon kind={iconKind(stop)} />}
               {state === "done" && <span className="ladder-check" aria-hidden="true">✓</span>}
+              {stamp && <NodeStampMark stamp={stamp} />}
             </span>
             <span className="ladder-label">{label}</span>
             {twist && <span className={`ladder-twist is-${twist.kind}`} title={twist.text}><span className="sr-only">{twist.kind === "case" ? "Case" : "Twist"}: </span>{twist.name}</span>}
-            <span className="sr-only">{state === "done" ? ", cleared" : state === "here" ? ", you are here" : ""}</span>
+            <span className="sr-only">{state === "done" ? `, cleared${stampWords(stamp)}` : state === "here" ? `, you are here${inPlay ? ", in play" : ""}${stampWords(stamp)}` : ""}</span>
           </li>;
         })}
       </ol>}<MapKey /></div>
     </div>
   </section>;
+}
+
+/** A cleared bout's pay stamp, inside its node so it moves with it: the newest at full size, older ones as a small seal. */
+function NodeStampMark({ stamp }: { stamp: NodeStamp }) {
+  const words = stamp.kind === "paid" ? `+${stamp.merit}` : stamp.kind === "lost" ? "Lost" : stamp.kind === "unpaid" ? "Unpaid" : "Spare used";
+  return <span className={`ladder-stamp is-${stamp.kind}${stamp.recent ? " is-recent" : ""}${stamp.spare && stamp.kind !== "spare" ? " is-spare" : ""}`} aria-hidden="true">{words}</span>;
 }
 
 /**

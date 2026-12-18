@@ -20,6 +20,8 @@ import { payrollSplitWords } from "../result/merit-split";
 import { paidTimeOffLineWords, timesheetExemptWords, timesheetLineWords } from "./timesheet-words";
 import { plural, rewardLabel, surpriseLabels, ticketActionLabel, titleCase } from "./career-labels";
 import { cardMotionDisabled } from "../cards/card-motion";
+import { REFUSALS } from "./payroll-refusals.ts";
+export { refusalWords } from "./payroll-refusals.ts";
 import { levelMeritOf, revealBeats, revealState, type RevealInput } from "../result/payroll-reveal";
 import { clearanceSplitWords } from "./clearance-words";
 import { playFoley } from "../ui/paper-foley";
@@ -70,21 +72,6 @@ const stakeWords = ({ stake = 2, forfeited }: { stake?: number; forfeited?: numb
 function lineValue(line: PayrollLine) {
   const merit = !line.merit ? "" : line.counted !== undefined && line.counted < line.merit ? `+${line.merit} Merit (${line.counted} toward level)` : `+${line.merit} Merit`;
   return [merit, line.tickets ? `+${plural(line.tickets, "ticket")}` : "", line.stubs ? `+${plural(line.stubs, "stub")}` : ""].filter(Boolean).join(" · ");
-}
-
-const REFUSALS: Record<string, { stamp: string; text: () => string }> = {
-  "open-dojo": { stamp: "Open Dojo", text: () => "Played with the full catalog, so no payroll is filed. Switch to My Collection in the Card Library to earn Merit and Booster Tickets." },
-  "too-short": { stamp: "Not filed", text: () => `Payroll needs at least ${economy.packs.earnRules.eligibility.minimumCompletedRounds} rounds. Play a longer match to earn Merit and tickets.` },
-  "no-career": { stamp: "No record", text: () => "This browser is not keeping records, so nothing could be paid." },
-  "already-paid": { stamp: "Paid", text: () => "This match has already been paid." },
-  "practice": { stamp: "Practice", text: () => "A redo is practice: it pays nothing and changes no record, stamp or run." },
-  "forge": { stamp: "Test bench", text: () => "Forged cards were on the table, so this match is a test: no Merit, tickets or card stamps." },
-};
-
-/** Why a match paid nothing, as its stamp word and one sentence (the result's receipt says the same). */
-export function refusalWords(reason: Payroll["reason"]) {
-  const refusal = REFUSALS[reason ?? "no-career"] ?? REFUSALS["no-career"];
-  return { stamp: refusal.stamp, text: refusal.text() };
 }
 
 /** A number that counts toward its target (rAF); jumps straight there when motion is off. */
