@@ -3,7 +3,8 @@
 // while the bout ran, so it shows exactly what happened. Pure and deterministic; presentation only. Each strike and
 // promotion keeps `at`, its index in the events it was built from, so callers can attach commentary to a beat.
 
-import type { PoseId } from "./fighter-sprites.ts";
+import type { PoseId } from "./pose-ids.ts";
+import { HEAVY_DAMAGE, REEL_POSES } from "./pose-map.ts";
 import { arenaMomentAt, type ArenaMoment, type ArenaSeatState } from "./arena-moment.ts";
 
 export type ReelEvent = { type: string; round?: number; attacker?: number; defender?: number; damage?: number; card?: string; defense?: string | null; zone?: string | null; reversal?: unknown; player?: number; belt?: string; kind?: string; status?: string; left?: number; amount?: number };
@@ -147,17 +148,32 @@ function statusCaption(who: string, { kind, effectName, amount, stacks, reason }
 /** At or under a quarter of full HP a fighter stands winded. */
 const winded = (hp: number, maxHp: number) => hp <= Math.max(1, Math.floor(maxHp * 0.25));
 
-/** Each fighter's pose for the beat on show, before and after its impact. */
+/**
+ * Each fighter's pose for the beat on show, before and after its impact. Which pose answers a beat is data
+ * (content/fighter-poses/acting.json, "reel"): the opening face-off is an Entrance, an unblocked strike that does no damage is
+ * a Dodge, a 7+ strike is a Critical Strike, a round break has the leader Taunt and the trailer Retreat, and a status
+ * beat gets its reaction. A fighter without a pose falls back as app/mat/fighter-sprites.ts describes.
+ */
 export function posesFor(beat: ReelBeat | null, impact: boolean, hp: [number, number], fighters: readonly [ReelNamed, ReelNamed]): [PoseId, PoseId] {
   const resting = (side: ReelSideIndex): PoseId => winded(hp[side], fighters[side].maxHp) ? "winded" : "ready-stance";
   const poses: [PoseId, PoseId] = [resting(0), resting(1)];
-  if (!beat) return poses;
+  if (!beat) return [REEL_POSES.opening, REEL_POSES.opening];
   if (beat.kind === "attack") {
     const defender = (1 - beat.attacker) as ReelSideIndex;
-    poses[beat.attacker] = impact ? strikePose(beat.zone, beat.reversal) : "attack-windup";
-    if (impact) poses[defender] = beat.blocked ? guardPose(beat.zone) : beat.damage >= 7 ? "heavy-hit" : beat.damage > 0 ? "hit-reel" : resting(defender);
+    const strike = !beat.reversal && beat.damage >= HEAVY_DAMAGE ? REEL_POSES.heavyStrike : strikePose(beat.zone, beat.reversal);
+    poses[beat.attacker] = impact ? strike : "attack-windup";
+    if (impact) poses[defender] = beat.blocked ? guardPose(beat.zone) : beat.damage >= HEAVY_DAMAGE ? "heavy-hit" : beat.damage > 0 ? "hit-reel" : REEL_POSES.evade;
   } else if (beat.kind === "promotion") {
     poses[beat.player] = "belt-up-bow";
+  } else if (beat.kind === "status") {
+    poses[beat.player] = REEL_POSES.status[beat.moment.kind] ?? poses[beat.player];
+  } else if (beat.kind === "break") {
+    const [left, right] = beat.hp;
+    if (left !== right) {
+      const ahead: ReelSideIndex = left > right ? 0 : 1;
+      poses[ahead] = REEL_POSES.break.ahead;
+      poses[(1 - ahead) as ReelSideIndex] = REEL_POSES.break.behind;
+    } else poses[0] = poses[1] = REEL_POSES.break.level;
   } else if (beat.kind === "finish" && beat.winner !== null) {
     const loser = (1 - beat.winner) as ReelSideIndex;
     poses[beat.winner] = "victory";

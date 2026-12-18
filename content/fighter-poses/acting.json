@@ -1,0 +1,40 @@
+{
+  "sequences": [
+    { "main": "strike-*", "frames": [{ "pose": "attack-windup", "ms": 420, "optional": true }, { "pose": "$main", "ms": 480, "heavy": "critical-strike" }, { "pose": "attack-recovery", "ms": 300, "optional": true }] },
+    { "main": "reversal", "frames": [{ "pose": "reversal", "ms": 820 }, { "pose": "attack-recovery", "ms": 360, "optional": true }] },
+    { "main": "guard-*", "frames": [{ "pose": "$main", "ms": 640 }, { "pose": "block-impact", "ms": 560, "optional": true }] },
+    { "main": "heavy-hit", "frames": [{ "pose": "heavy-hit", "ms": 820 }, { "pose": "get-up", "ms": 420, "optional": true }] },
+    { "main": "dodge", "frames": [{ "pose": "dodge", "ms": 760 }, { "pose": "retreat", "ms": 440, "optional": true }] },
+    { "main": "ko-flat", "frames": [{ "pose": "knockdown", "ms": 380, "optional": true }, { "pose": "ko-flat", "ms": "$hold" }] },
+    { "main": "belt-up-bow", "frames": [{ "pose": "power-up", "ms": 650, "optional": true }, { "pose": "belt-up-bow", "ms": 1300 }] },
+    { "main": "combo-flourish", "frames": [{ "pose": "advance-lunge", "ms": 300, "optional": true }, { "pose": "combo-flourish", "ms": 1200 }] }
+  ],
+  "moments": {
+    "evade": "dodge"
+  },
+  "idle": {
+    "choosing": "thinking",
+    "waiting": "arms-crossed"
+  },
+  "reel": {
+    "opening": "entrance",
+    "evade": "dodge",
+    "heavyStrike": "critical-strike",
+    "break": { "ahead": "taunt", "behind": "retreat", "level": "ready-stance" },
+    "status": {
+      "applied": "status-afflicted",
+      "stacked": "status-afflicted",
+      "zone-locked": "status-afflicted",
+      "denied": "status-afflicted",
+      "tick": "hit-reel",
+      "cut": "hit-reel",
+      "jolt": "hit-reel",
+      "tear": "hit-reel",
+      "crease": "hit-reel",
+      "absorbed": "block-impact",
+      "prevented": "dodge",
+      "reimburse": "recovering",
+      "resisted": "power-up"
+    }
+  }
+}
