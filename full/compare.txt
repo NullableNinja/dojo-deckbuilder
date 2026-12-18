@@ -1,0 +1,53 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs /tmp/claude-0/s/947897609214/scratchpad/w07/before /tmp/claude-0/s/947897609214/scratchpad/w07/after
+
+✗ duel-veteran-desktop-dark.png: size 2880x4586 -> 2880x4024
+✗ duel-veteran-desktop-light.png: size 2880x4586 -> 2880x4024
+✗ duel-veteran-phone-360-dark.png: size 720x2566 -> 720x2590
+✗ duel-veteran-phone-360-light.png: size 720x2566 -> 720x2590
+✗ duel-veteran-phone-390-dark.png: size 780x2518 -> 780x2542
+✗ duel-veteran-phone-390-light.png: size 780x2518 -> 780x2542
+✗ duel-veteran-phone-412-dark.png: size 824x2518 -> 824x2542
+✗ duel-veteran-phone-412-light.png: size 824x2518 -> 824x2542
+✗ duel-veteran-phone-landscape-dark.png: size 1688x4818 -> 1688x3964
+✗ duel-veteran-phone-landscape-light.png: size 1688x4818 -> 1688x3964
+✗ duel-veteran-tablet-dark.png: size 1640x4960 -> 1640x4108
+✗ duel-veteran-tablet-light.png: size 1640x4960 -> 1640x4108
+✗ fundamentals-veteran-desktop-dark.png: size 2880x4430 -> 2880x4462
+✗ fundamentals-veteran-desktop-light.png: size 2880x4430 -> 2880x4462
+✗ fundamentals-veteran-phone-360-dark.png: size 720x3404 -> 720x3436
+✗ fundamentals-veteran-phone-360-light.png: size 720x3404 -> 720x3436
+✗ fundamentals-veteran-phone-390-dark.png: size 780x3336 -> 780x3368
+✗ fundamentals-veteran-phone-390-light.png: size 780x3336 -> 780x3368
+✗ fundamentals-veteran-phone-412-dark.png: size 824x3342 -> 824x3374
+✗ fundamentals-veteran-phone-412-light.png: size 824x3342 -> 824x3374
+✗ fundamentals-veteran-phone-landscape-dark.png: size 1688x3848 -> 1688x3880
+✗ fundamentals-veteran-phone-landscape-light.png: size 1688x3848 -> 1688x3880
+✗ fundamentals-veteran-tablet-dark.png: size 1640x3992 -> 1640x4024
+✗ fundamentals-veteran-tablet-light.png: size 1640x3992 -> 1640x4024
+✗ jobs-veteran-desktop-dark.png: size 2880x3950 -> 2880x3978
+✗ jobs-veteran-desktop-light.png: size 2880x3950 -> 2880x3978
+✗ jobs-veteran-phone-360-dark.png: size 720x3110 -> 720x3180
+✗ jobs-veteran-phone-360-light.png: size 720x3110 -> 720x3180
+✗ jobs-veteran-phone-390-dark.png: size 780x2898 -> 780x2966
+✗ jobs-veteran-phone-390-light.png: size 780x2898 -> 780x2966
+✗ jobs-veteran-phone-412-dark.png: size 824x2862 -> 824x2930
+✗ jobs-veteran-phone-412-light.png: size 824x2862 -> 824x2930
+✗ jobs-veteran-phone-landscape-dark.png: size 1688x2816 -> 1688x2844
+✗ jobs-veteran-phone-landscape-light.png: size 1688x2816 -> 1688x2844
+✗ jobs-veteran-tablet-dark.png: size 1640x2958 -> 1640x2986
+✗ jobs-veteran-tablet-light.png: size 1640x2958 -> 1640x2986
+✗ review-veteran-desktop-dark.png: size 2880x3858 -> 2880x3880
+✗ review-veteran-desktop-light.png: size 2880x3858 -> 2880x3880
+✗ review-veteran-phone-360-dark.png: size 720x2492 -> 720x2514
+✗ review-veteran-phone-360-light.png: size 720x2492 -> 720x2514
+✗ review-veteran-phone-390-dark.png: size 780x2488 -> 780x2510
+✗ review-veteran-phone-390-light.png: size 780x2488 -> 780x2510
+✗ review-veteran-phone-412-dark.png: size 824x2514 -> 824x2534
+✗ review-veteran-phone-412-light.png: size 824x2514 -> 824x2534
+✗ review-veteran-phone-landscape-dark.png: size 1688x2634 -> 1688x2656
+✗ review-veteran-phone-landscape-light.png: size 1688x2634 -> 1688x2656
+✗ review-veteran-tablet-dark.png: size 1640x2792 -> 1640x2798
+✗ review-veteran-tablet-light.png: size 1640x2792 -> 1640x2798
+0 identical, 48 different; diff images in /tmp/claude-0/s/947897609214/scratchpad/w07/after-diff
