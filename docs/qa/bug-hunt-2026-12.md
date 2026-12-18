@@ -71,3 +71,19 @@ a move out of its other sources, never an addition, marked by `milestoneLedger` 
 Equivalence digests: only `career-reducer` (state hash and code length) and `save-round-trip` (landed hash) moved,
 because the ledger now has one source per claimed milestone. Every payroll, Merit, Merit only, wallet, level and
 claimed list in those scripts is identical to main's (compared seed by seed before re-recording).
+
+Second follow-up (the lead's independent review of #123):
+- A save with no track revision that predates quarters (revision 1 era) would have been paid every quarter its Merit
+  already passed (+8 tickets and +7 Foil Sheets at 3,900 Merit). A record with no revision now stays without one into
+  the engine, which reads it as this track's and marks every milestone it already holds (by its Merit, its floor and
+  the levels it claimed) as claimed, unpaid; the revision move uses the same marking (`claimHeldMilestones`).
+- New direct tests for the bonus rewards after the last level and for series completion rewards (each fails when
+  its booking goes back to the device source), and an engine-level test for a career with no revision.
+- `previousRevisions[].backPay` is gone from content/packs.json and its schema; docs/progression.md says the move
+  pays nothing.
+
+### Follow-up, not fixed here (older than #123, the lead's call)
+| Where | What | Why not here |
+|---|---|---|
+| Ticket Stub exchange on merge | Two devices that each merge the other's copy exchange the same Ticket Stubs twice (the exchange is booked to each device's own source). Reproduced by the lead; also on main before #123. | Logged as a follow-up by the lead's ruling; it needs its own design (the exchange is a device action, not a milestone). |
+

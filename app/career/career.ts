@@ -81,10 +81,8 @@ export type CareerState = {
   purchases?: Purchase[];
   /** Quarter milestones paid, as "<level>:<25|50|75>" (content/packs.json levelTrack quarters). */
   claimedQuarters?: string[];
-  /** The track revision this career's Merit is on (levelTrack.curveRevision); an older one moves once (engine migrateCurve). */
-  curveRevision?: number;
-  /** Schema 4: milestone rewards are on their own ledger sources; a career without it moves them once (engine migrateMilestoneLedger). */
-  milestoneLedger?: boolean;
+  /** The track revision this career's Merit is on (levelTrack.curveRevision); an older one moves once (engine migrateCurve). */ curveRevision?: number;
+  /** Schema 4: milestone rewards on their own ledger sources; without it they move once (engine migrateMilestoneLedger). */ milestoneLedger?: boolean;
   /** The highest Clearance Level held: the level never drops below it (no demotion). */
   levelFloor?: number;
   /** Fighters and Bosses kept from an earlier track (a retuned table never takes one away). */
@@ -410,10 +408,8 @@ export function normalizeState(raw: Record<string, unknown>): CareerState {
     claimedSeries: [...new Set(asStrings(raw.claimedSeries))].sort(),
     purchases: asPurchases(raw.purchases),
     claimedQuarters: [...new Set(asStrings(raw.claimedQuarters).filter((key) => /^\d+:(25|50|75)$/.test(key)))],
-    // A record without a revision is read as this track's: reading it as revision 1 moved a current career again on
-    // load and re-levelled it on the first track's table (saves may break during the push; nothing older is kept).
-    curveRevision: Math.max(1, Math.floor(asNumber(raw.curveRevision, economy.curveRevision))),
-    ...(raw.milestoneLedger === true ? { milestoneLedger: true } : {}),
+    // No revision stays none: the engine reads it as this track's and marks held milestones claimed, unpaid (migrateCurve).
+    ...(raw.curveRevision === undefined || raw.curveRevision === null ? {} : { curveRevision: Math.max(1, Math.floor(asNumber(raw.curveRevision, economy.curveRevision))) }), ...(raw.milestoneLedger === true ? { milestoneLedger: true } : {}),
     levelFloor: Math.max(1, Math.floor(asNumber(raw.levelFloor, 1))),
     keptRoster: [...new Set(asStrings(raw.keptRoster))],
     modesUsed: [...new Set(asStrings(raw.modesUsed))],
@@ -543,7 +539,7 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
    * career stored as schema 2 must read as newer to a pre-ledger build before it next changes).
    */
   function settleStored(stored: CareerState, olderSchema = false): CareerState {
-    const moved = (stored.curveRevision ?? economy.curveRevision) < economy.curveRevision;
+    const moved = stored.curveRevision === undefined || stored.curveRevision < economy.curveRevision;
     // One collection (cut-over M11): every owned First Printing card, foil and stamp moves onto its Second Printing
     // twin once. Versioned and idempotent; the save before it stays as the backup record (writeRecord).
     const migrated = economy.migrateToOneCollection(stored);

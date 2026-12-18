@@ -22,15 +22,36 @@ export function ownedBeforeMigration(e, state) {
 
 // ---- A retuned track: move a career saved under an earlier one --------------------------------
 /**
+ * Every milestone a career already holds counts as claimed, with nothing paid: each level up to `levelFloor`, each
+ * quarter of a level below it or whose threshold `merit` already passes, and each bonus after the last level that
+ * `merit` already reaches. A career arriving from another track (or from before the track had a revision) never
+ * collects, as new, rewards for ground it had already covered.
+ */
+function claimHeldMilestones(e, state, levelFloor, merit) {
+  const { finalLevel, levels, milestones, packs } = e;
+  const claimedQuarters = sortedUnique([...(state.claimedQuarters ?? []), ...milestones.filter((entry) => entry.quarter !== null && (entry.level < levelFloor || entry.merit <= merit)).map((entry) => entry.key)]);
+  const claimedLevels = sortedUnique([...(state.claimedLevels ?? []), ...levels.filter((entry) => entry.level <= levelFloor).map((entry) => entry.level)].map(Number)).sort((left, right) => left - right);
+  const span = packs.levelTrack.afterFinalLevel?.meritPerReward ?? 0;
+  const reachedBonuses = span && merit >= finalLevel.meritTotal ? Math.floor((merit - finalLevel.meritTotal) / span) : 0;
+  return { ...state, claimedLevels, claimedQuarters, levelFloor, bonusRewards: Math.max(Number(state.bonusRewards) || 0, reachedBonuses) };
+}
+
+/**
  * A career saved under an earlier revision of the track (content/packs.json levelTrack.previousRevisions) moves to
  * this one once: the same level (held by `levelFloor`, so nobody is demoted), every fighter and Boss it had unlocked
  * kept, and its foil-order progress (cards stamped to the cheap order price, in completed series, not yet foil)
  * converted into Foil Sheets. The move never mints anything: lifetime Merit (Merit plus Merit only, which fills Petty
- * Cash) stays the same, and no reward is paid for a level or quarter the career already held. A record with no
- * revision is read as this track's. A revision the data does not describe keeps its Merit as it is.
+ * Cash) stays the same, and no reward is paid for a level or quarter the career already held.
+ * A record with no revision is read as this track's, with no move; it may come from before the track had quarters,
+ * so the milestones it already holds (by its Merit, its floor and the levels it claimed) are marked claimed unpaid.
+ * A revision the data does not describe keeps its Merit as it is.
  */
 export function migrateCurve(e, state) {
-  const { curveRevision, finalLevel, foilDraw, foilOrderSheets, ladder, levelByNumber, levels, milestones, packs, previousRevisions } = e;
+  const { curveRevision, finalLevel, foilDraw, foilOrderSheets, ladder, levelByNumber, levelFor, packs, previousRevisions } = e;
+  if (state.curveRevision === undefined || state.curveRevision === null) {
+    const levelFloor = Math.max(Number(state.levelFloor) || 1, levelFor(Math.max(0, Number(state.merit) || 0)), ...(state.claimedLevels ?? []).map(Number).filter(Number.isFinite));
+    return claimHeldMilestones(e, { ...state, curveRevision, keptRoster: state.keptRoster ?? [] }, levelFloor, Math.max(0, Number(state.merit) || 0));
+  }
   const from = Number(state.curveRevision) || curveRevision;
   if (from >= curveRevision) return state.claimedQuarters ? state : { ...state, claimedQuarters: [] };
   const old = previousRevisions.get(from);
@@ -61,12 +82,9 @@ export function migrateCurve(e, state) {
   const total = Math.max(0, state.merit) + (Number(state.meritOnly) || 0);
   const counted = Math.max(0, Math.min(merit, total));
   const levelFloor = Math.max(Number(state.levelFloor) || 1, oldLevel);
-  // Every milestone below the level held, and every quarter the kept Merit already passes, counts as claimed, so the
-  // move pays nothing the career did not earn on its own track.
-  const claimedQuarters = sortedUnique([...base.claimedQuarters, ...milestones.filter((entry) => entry.quarter !== null && (entry.level < levelFloor || entry.merit <= counted)).map((entry) => entry.key)]);
-  const claimedLevels = sortedUnique([...(state.claimedLevels ?? []), ...levels.filter((entry) => entry.level <= levelFloor).map((entry) => entry.level)].map(Number)).sort((left, right) => left - right);
+  const moved = claimHeldMilestones(e, { ...base, merit: counted, meritOnly: total - counted, wallet, keptRoster: [...new Set([...base.keptRoster, ...kept])].sort() }, levelFloor, counted);
   // The conversion is booked once per career and revision, so two copies of the same career moving merge to one.
-  return bookWallet({ ...base, merit: counted, meritOnly: total - counted, wallet, claimedLevels, claimedQuarters, levelFloor, keptRoster: [...new Set([...base.keptRoster, ...kept])].sort() }, `curve:${curveRevision}:${state.profileId}`);
+  return bookWallet(moved, `curve:${curveRevision}:${state.profileId}`);
 }
 
 // ---- Schema 4: each milestone on its own ledger source --------------------------------------

@@ -132,3 +132,58 @@ test("moving an old build's milestone rewards to their own sources never changes
   assert.ok(Object.keys(moved.ledger).some((source) => source.startsWith("milestone:")), "the milestones have their own sources");
   assert.deepEqual(economy.settle(moved).state.ledger, moved.ledger, "a second settle moves nothing more");
 });
+
+// ---- The lead's review of #123 -----------------------------------------------------------------
+
+/** A save from before the track had a revision: the first track's levels, no quarters, no floor, no revision. */
+function unrevisionedOldSave(merit) {
+  const { curveRevision, ...rest } = revisionOneCareer(merit);
+  return rest;
+}
+const saveOn = (storage, data) => storage.setItem(CAREER_KEY, JSON.stringify({ checksum: crc32(JSON.stringify(data)), data }));
+
+test("an old save with no track revision, loaded through the store, is paid nothing for milestones it already passed", () => {
+  for (const merit of [3900, 8000]) {
+    const saved = unrevisionedOldSave(merit);
+    const storage = memoryStorage();
+    saveOn(storage, saved);
+    const loaded = storeOn(storage).get().state;
+    assert.equal(lifetime(loaded), lifetime(saved), "no Merit or Petty Cash");
+    assert.deepEqual(wallet(loaded), wallet(saved), "no tickets or Foil Sheets for quarters it had passed");
+    const again = storeOn(storage).get().state;
+    assert.deepEqual(wallet(again), wallet(saved), "a reload pays nothing either");
+    assert.deepEqual(wallet(economy.settle(again).state), wallet(saved), "nor does the next settle");
+  }
+});
+
+test("the engine reads a career with no track revision as the current track: no move, nothing paid", () => {
+  const current = economy.settle({ ...fresh(23), merit: meritFor(12) }).state;
+  const { curveRevision, ...withoutRevision } = current;
+  const settled = economy.settle(withoutRevision).state;
+  assert.equal(settled.curveRevision, economy.curveRevision);
+  assert.equal(settled.merit, current.merit, "not moved as if it were on the first track");
+  assert.equal(economy.levelOf(settled), economy.levelOf(current));
+  assert.deepEqual(wallet(settled), wallet(current));
+});
+
+test("bonus rewards after the last level, reached on two copies, merge to each bonus once", () => {
+  const finalTotal = economy.levels.at(-1).meritTotal;
+  const span = packs.levelTrack.afterFinalLevel.meritPerReward;
+  const base = economy.settle({ ...fresh(29), merit: finalTotal }).state;
+  const reach = (source) => economy.settle({ ...base, ledgerSource: source, merit: finalTotal + 2 * span }).state;
+  const phone = reach("phone");
+  const laptop = reach("laptop");
+  assert.equal(phone.bonusRewards, 2);
+  assert.deepEqual(wallet(economy.mergeCareers(phone, laptop)), wallet(phone), "each bonus counts once");
+});
+
+test("a series finished on two copies merges to its completion rewards once", () => {
+  const base = economy.settle({ ...fresh(31) }).state;
+  const series = economy.boosters[0];
+  const finish = (source) => economy.settle({ ...base, ledgerSource: source, opened: [...new Set([...base.opened, ...series.cards.map((card) => card.catalogId)])] }).state;
+  const phone = finish("phone");
+  const laptop = finish("laptop");
+  assert.ok(phone.claimedSeries.includes(series.id), "the series is claimed");
+  assert.ok(wallet(phone).tickets + wallet(phone).sheets > wallet(base).tickets + wallet(base).sheets, "and it paid something");
+  assert.deepEqual(wallet(economy.mergeCareers(phone, laptop)), wallet(phone), "the series counts once");
+});
