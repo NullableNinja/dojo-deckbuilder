@@ -1,0 +1,28 @@
+# Screenshots
+
+24 shots: #manual, #manual/rewards, #manual/mat; veteran and new save; phone-360 360x800, desktop 1440x900; light and dark; scale 2; seed 20261218, clock 2026-12-14T15:00:00Z, reduced motion.
+
+- [manual-veteran-phone-360-light.png](manual-veteran-phone-360-light.png)
+- [manual-veteran-phone-360-dark.png](manual-veteran-phone-360-dark.png)
+- [manual-veteran-desktop-light.png](manual-veteran-desktop-light.png)
+- [manual-veteran-desktop-dark.png](manual-veteran-desktop-dark.png)
+- [manual-new-phone-360-light.png](manual-new-phone-360-light.png)
+- [manual-new-phone-360-dark.png](manual-new-phone-360-dark.png)
+- [manual-new-desktop-light.png](manual-new-desktop-light.png)
+- [manual-new-desktop-dark.png](manual-new-desktop-dark.png)
+- [manual-rewards-veteran-phone-360-light.png](manual-rewards-veteran-phone-360-light.png)
+- [manual-rewards-veteran-phone-360-dark.png](manual-rewards-veteran-phone-360-dark.png)
+- [manual-rewards-veteran-desktop-light.png](manual-rewards-veteran-desktop-light.png)
+- [manual-rewards-veteran-desktop-dark.png](manual-rewards-veteran-desktop-dark.png)
+- [manual-rewards-new-phone-360-light.png](manual-rewards-new-phone-360-light.png)
+- [manual-rewards-new-phone-360-dark.png](manual-rewards-new-phone-360-dark.png)
+- [manual-rewards-new-desktop-light.png](manual-rewards-new-desktop-light.png)
+- [manual-rewards-new-desktop-dark.png](manual-rewards-new-desktop-dark.png)
+- [manual-mat-veteran-phone-360-light.png](manual-mat-veteran-phone-360-light.png)
+- [manual-mat-veteran-phone-360-dark.png](manual-mat-veteran-phone-360-dark.png)
+- [manual-mat-veteran-desktop-light.png](manual-mat-veteran-desktop-light.png)
+- [manual-mat-veteran-desktop-dark.png](manual-mat-veteran-desktop-dark.png)
+- [manual-mat-new-phone-360-light.png](manual-mat-new-phone-360-light.png)
+- [manual-mat-new-phone-360-dark.png](manual-mat-new-phone-360-dark.png)
+- [manual-mat-new-desktop-light.png](manual-mat-new-desktop-light.png)
+- [manual-mat-new-desktop-dark.png](manual-mat-new-desktop-dark.png)
