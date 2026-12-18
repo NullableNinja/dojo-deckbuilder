@@ -3,7 +3,7 @@
 .qr-panel {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(200px, 31vw, 355px);
-  grid-template-areas: "heading portrait" "manager portrait" "body portrait";
+  grid-template-areas: "heading portrait" "manager portrait" "equipment portrait" "body portrait";
   align-items: start;
   gap: clamp(14px, 3vw, 24px) clamp(16px, 4vw, 36px);
   padding: clamp(14px, 3.5vw, 34px);
@@ -32,9 +32,20 @@
 .qr-next-reward progress { width: 100%; accent-color: var(--pf-brass); }
 .qr-rewards { display: grid; gap: 4px; margin: 0 0 10px; padding-left: 20px; }
 .qr-reward-gap { color: var(--pf-ink-soft); font-size: 14px; }
-.qr-equipment { display: grid; justify-items: start; gap: 4px; margin-top: 8px; }
-.qr-equipment .button { min-height: 44px; max-width: 100%; padding-inline: 8px; text-align: left; overflow-wrap: anywhere; }
-.qr-equipment p { margin: 0; color: var(--pf-ink-soft); font-size: 13px; line-height: 1.25; }
+/* W2-08: the Manager's Equipment as a dossier chip, one button (art, name, first rule, a chevron) that opens the card. */
+.qr-equipment { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; grid-area: equipment; width: 100%; max-width: 30rem; min-height: 64px; padding: 6px 10px 6px 6px; text-align: left; color: var(--pf-ink); background: var(--pf-surface); border: 2px solid var(--pf-line-strong); border-left: 6px solid var(--pf-manila-deep); border-radius: 4px 10px 6px 4px; box-shadow: 3px 4px 0 var(--pf-line-strong); font: inherit; cursor: pointer; transition: translate .12s ease, box-shadow .12s ease; }
+.qr-equipment img, .qr-equipment-art { display: block; width: 44px; height: 60px; object-fit: cover; border: 1.5px solid var(--pf-line-strong); border-radius: 3px; background: var(--pf-manila); }
+.qr-equipment-text { display: grid; gap: 2px; min-width: 0; }
+.qr-equipment-text small { color: var(--pf-brass-text); font: 800 11px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+.qr-equipment-text b { font: 400 18px/1.1 var(--pf-display); overflow-wrap: anywhere; }
+.qr-equipment-text span { color: var(--pf-ink-soft); font-size: 13px; line-height: 1.25; }
+.qr-equipment-open { color: var(--pf-action-text); font: 800 26px/1 var(--pf-label); }
+.qr-equipment:active { translate: 2px 3px; box-shadow: 1px 1px 0 var(--pf-line-strong); }
+@media (hover: hover) and (pointer: fine) { .qr-equipment:hover { border-color: var(--pf-action); } }
+/* The Start button is the shared .bout-fight CTA, sized down so "Start the review" fits a 360px phone on one line. */
+.qr-actions .qr-start { justify-content: center; padding-inline: 18px; font-size: clamp(20px, 6vw, 24px); }
+.qr-start:disabled { opacity: .55; cursor: not-allowed; }
+.qr-next-pay { flex-basis: 100%; margin: 4px 0 0; color: var(--pf-brass-text); font: 800 14px/1.3 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; }
 .qr-stats { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; }
 .qr-stats dt { color: var(--pf-brass-text); font: 800 11px/1.3 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
 .qr-stats dd { margin: 2px 0 0; font: 400 22px/1.1 var(--pf-display); }
@@ -59,14 +70,14 @@
 .qr-verdict p { margin: 4px 0 10px; }
 .qr-verdict .button { min-height: 44px; margin-top: 8px; }
 @media (max-width: 860px) {
-  .qr-panel { grid-template-columns: minmax(0, 1fr) clamp(104px, 35vw, 186px); grid-template-areas: "heading heading" "manager portrait" "body body"; padding: 13px; gap: 14px 10px; }
+  .qr-panel { grid-template-columns: minmax(0, 1fr) clamp(104px, 35vw, 186px); grid-template-areas: "heading heading" "manager portrait" "equipment equipment" "body body"; padding: 13px; gap: 14px 10px; }
   .qr-header h1 { font-size: clamp(33px, 9vw, 56px); }
   .qr-boss { min-height: 0; padding: 6px 4px 4px; }
   .qr-boss img { height: clamp(112px, 38vw, 185px); }
   .qr-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
 }
 @media (min-width: 640px) and (max-width: 860px) and (orientation: landscape) and (max-height: 500px) {
-  .qr-panel { grid-template-areas: "heading portrait" "manager portrait" "body portrait"; row-gap: 8px; padding-block: 11px; }
+  .qr-panel { grid-template-areas: "heading portrait" "manager portrait" "equipment portrait" "body portrait"; row-gap: 8px; padding-block: 11px; }
   .qr-header .eyebrow { margin-bottom: 3px; }
   .qr-header h1 { font-size: clamp(27px, 4.2vw, 35px); }
   .qr-manager h2 { font-size: clamp(24px, 3.5vw, 30px); }
@@ -107,7 +118,7 @@
   .qr-call-plans { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .qr-plan { padding: 8px 10px; }
 }
-@media (prefers-reduced-motion: reduce) { .qr-plan:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .qr-plan:hover { transform: none; } .qr-equipment, .qr-equipment:active { transition: none; translate: none; } }
 
 /* Take over at a coaching call (lane 18): a quiet row under the plans, the button kept at a 44px target. */
 .qr-call-takeover { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0 0; }

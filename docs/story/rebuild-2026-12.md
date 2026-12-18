@@ -183,6 +183,8 @@ The key line in canon order (BIBLE §4.4). Objective kinds alternate. "Exhibit" 
 
 **Side cases (17, optional).** Each is one board unlocked in its act after the key case before it, to the same quality bar except the exhibit rule (a side case adds an annex line to the act's ruling instead, and never gates a reveal). Each pays a **Witness** (the fighter can step into your corner for one bout on later boards) and opens the fighter's **Personnel File classified record**. Act I: Bento. Act II: Bobby, the Squirrels, Broski, Knuckleton, Karatesaurus. Act III: Dan, Wynn, Glitterpunch, Mimen. Act IV: Kixalot, the Nerfhammer, El Pollo Rojo, Ronin. Act V: Paper Crane, Margo. Act VI: Kwon.
 
+**Callbacks owed to Act II.** Karen's case asks how to file Sentry Bobby's statement and sets one of two world flags: `world.bobby-filed-in-his-words` or `world.bobby-filed-typed`. Bobby's side case answers it in its cold open, one line for each flag. In his own words, Bobby has read his statement back and kept the tag showing. Typed clean, his statement is on file but does not sound like him, and he asks to say it again. His case is still the generated `ch-031-1`, which `story:import` would overwrite, so the lines arrive with his hand-written case (decision S1-22).
+
 **What happens to the 168 chapters.** Each case is cut from its arc's four chapters: the strongest scenes and events are kept and sharpened, the rest retire with their chapter files when the act's PR lands. Each case keeps its arc's first chapter ID (for example `parry-1`; see 12.1), and the other three chapter IDs retire, so old saves holding `parry-2` to `parry-4` lose those entries (allowed). The retired chapters' text stays in git history for writers to quote.
 
 ## 7. Cast use

@@ -4,7 +4,8 @@
 import { useEffect, useMemo, type ReactNode } from "react";
 import { careerStore, collectionActive, economy, type CareerSnapshot } from "../career/career";
 import { useCareer } from "../career/use-career";
-import { LevelMeter } from "../career/level-meter";
+import "../career/level-meter.css";
+import { Term } from "../ui/term-lazy";
 import { modeAccess, modeById, modeOfPlayCard, modeOfRoute, type ModeAccess, type ModeInfo } from "./mode-unlocks";
 import { navigate, type SiteRoute } from "../shell/routing";
 import "./mode-gate.css";
@@ -51,14 +52,15 @@ export function ModeGate({ route, children }: { route: SiteRoute; children: Reac
 }
 
 /** The gate page. Closed modes are never browsed to (the Desk, the bar, search and Home leave them out), so this only
- *  opens from a direct link: a bookmark or an old link. It says so kindly: you found it early, it is on its way, and
- *  when it opens it will be revealed on Home. It names the level, but nothing else that level brings. */
+ *  opens from a direct link: a bookmark or an old link. It says so kindly in three lines (design study W1-17): when it
+ *  opens, one meter toward that level, and what to play meanwhile. The rules of what counts live in the Merit term
+ *  slip. It names the level, but nothing else that level brings, and the mode appears on Home when it opens. */
 function LockedMode({ access }: { access: ModeAccess }) {
   const career = useCareer();
   const state = career.state;
-  const target = economy.levels.find((entry) => entry.level === access.level);
-  const left = target && state ? Math.max(0, target.meritTotal - state.merit) : null;
-  const rounds = economy.packs.earnRules.eligibility.minimumCompletedRounds;
+  const target = economy.levels.find((entry) => entry.level === access.level)?.meritTotal ?? 0;
+  const merit = Math.min(state?.merit ?? 0, target);
+  const pct = target > 0 ? Math.round((merit / target) * 100) : 100;
   return <main className="page-shell shell mode-gate" aria-labelledby="mode-gate-title">
     <section className="mode-gate-card">
       <span className="mode-gate-stamp" aria-hidden="true">Early</span>
@@ -66,11 +68,14 @@ function LockedMode({ access }: { access: ModeAccess }) {
       <h1 id="mode-gate-title">{access.mode.name}</h1>
       <p className="mode-gate-pitch">{access.mode.pitch}</p>
       {access.mode.id === "kata" && <p>One-turn sample: Steve has 6 HP and guards High and Low. Which zone lets both of your attacks get through?</p>}
-      <p className="mode-gate-where">It opens at Clearance Level {access.level}{left !== null && left > 0 ? `, ${left.toLocaleString()} more Merit toward your level` : ""}. Play a Quick Duel by hand in My Collection and complete at least {rounds} rounds to earn full level credit for eligible match pay. The mode appears on Home when it opens.</p>
-      {state && <LevelMeter state={state} meritHelp="row" />}
+      <p className="mode-gate-where"><b>Opens at Level {access.level}.</b> The mode appears on Home when it opens.</p>
+      {state && target > 0 && <div className="level-meter is-compact">
+        <div className="level-meter-head"><span>{merit.toLocaleString()} / {target.toLocaleString()} <Term id="merit">Merit</Term> to Level {access.level}</span></div>
+        <div className="level-meter-bar" role="progressbar" aria-label={`Merit toward Level ${access.level}`} aria-valuemin={0} aria-valuemax={target} aria-valuenow={merit} aria-valuetext={`${pct} per cent of the way to Level ${access.level}`}><i className="level-meter-fill" style={{ width: `${pct}%` }} /></div>
+      </div>}
       <div className="mode-gate-actions">
-        {access.mode.id === "kata" && <button type="button" className="button ghost" onClick={() => navigate({ page: "fundamentals" })}>Train in The Fundamentals</button>}
         <button type="button" className="button primary" onClick={() => navigate({ page: "playtest" })}>Play Quick Duel <span aria-hidden="true">→</span></button>
+        {access.mode.id === "kata" && <button type="button" className="button ghost" onClick={() => navigate({ page: "fundamentals" })}>Train in The Fundamentals</button>}
         <button type="button" className="button ghost" onClick={() => navigate({ page: "campaigns", story: {} })}>Story Mode</button>
         <button type="button" className="button ghost" onClick={() => navigate({ page: "fieldtest" })}>The Corporate Ladder</button>
       </div>

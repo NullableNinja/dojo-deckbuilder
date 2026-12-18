@@ -395,7 +395,7 @@ function checkChapter(report, context, entry) {
   if (arc && [chapter.bouts?.boss?.opponentId, chapter.bouts?.elite?.opponentId, ...(chapter.bouts?.fights?.opponents ?? [])].includes(arc.protagonistId)) report.error(file, "bouts", "the protagonist cannot fight themselves; pick another opponent.");
   checkCondition(report, file, "laps.gateOpens", chapter.laps?.gateOpens);
   for (const [index, mutation] of (chapter.laps?.mutations ?? []).entries()) checkEffects(report, context, file, `laps.mutations[${index}].effects`, mutation.effects);
-  if (chapter.objective) { checkEffects(report, context, file, "objective.reward", chapter.objective.reward); checkProgressSources(report, file, entry); }
+  if (chapter.objective) { checkEffects(report, context, file, "objective.reward", chapter.objective.reward); checkProgressSources(report, file, entry, arc, context); }
   checkRewards(report, file, "rewards.firstClear", chapter.rewards?.firstClear);
   const page = chapter.consolation?.tornPage;
   if (page && (!page.id || !page.text)) report.error(file, "consolation.tornPage", "a Torn Page needs an id and its text.");
@@ -474,7 +474,7 @@ export function checkPackage(raw, refs) {
     deskItems: new Set((raw.deskItems ?? []).map((item) => item.id)), dice: new Set((raw.dice ?? []).map((die) => die.id)), curses: new Set(Object.keys(meta.curses ?? {})),
     // A script may name a speaker by Catalog ID, by speakers.json id, or by one of the package's aliases (e.g. "LEAD").
     speakerIds: new Set([...refs.fighters, ...refs.speakers, ...Object.keys(meta.aliases ?? {})]),
-    handoffScenes: handoffScenes(arcs), worldIds: new Set(), rules: { ...DEFAULT_RULES, ...(meta.rules ?? {}) },
+    handoffScenes: handoffScenes(arcs), worldIds: new Set(), rules: { ...DEFAULT_RULES, ...(meta.rules ?? {}) }, pools: Map.groupBy(events, ({ pool }) => pool),
   };
   for (const id of meta.saga?.arcs ?? []) if (!arcs.has(id)) report.error("package.json", "saga.arcs", `"${id}" has no arcs/${id}.json.`);
   for (const [alias, id] of Object.entries(meta.aliases ?? {})) if (!refs.fighters.has(id) && !refs.speakers.has(id)) report.error("package.json", `aliases.${alias}`, `"${id}" is not a fighter or a speaker.`);

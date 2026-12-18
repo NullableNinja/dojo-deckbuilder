@@ -34,7 +34,6 @@
 }
 
 /* The fighters' last words on the result certificate (paper in both themes, like the certificate). */
-.victory-retort { margin: 0 0 8px !important; color: #3b4a42 !important; font-style: italic; }
 
 /* LD-02: a conversation plays turn by turn; whoever is not speaking steps back a little. Written notes and captioned
    noises (silent or wordless fighters) are styled as what they are. */
@@ -75,3 +74,5 @@
   .phone-shell .face-off-fighter img { max-height: 28dvh; }
   .phone-shell .face-off-fighter figcaption { font-size: 16px; }
 }
+/* A ranked fighter of the player's: the title over the name, in the caption's own ink (its paper is light in both themes). */
+.face-off-rank { display: block; margin-bottom: 2px; color: var(--pf-stage-edge); opacity: .8; font: 700 11px/1 var(--pf-mono); letter-spacing: .08em; }

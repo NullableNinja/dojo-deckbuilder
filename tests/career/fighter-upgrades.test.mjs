@@ -12,7 +12,7 @@ import { createSecondPrintingData, SecondPrintingGame } from "../../engine/game.
 import { difficultyPolicy } from "../../engine/bots/difficulty.mjs";
 import { Rng } from "../../engine/rng.mjs";
 import { runPerkAbility } from "../../engine/seat-upgrades.mjs";
-import { availableFor, carryFirst, chooseSpecialty, cleanWorkshop, emptyWorkshop, fileTrackLevel, forStorage, grantStamps, levelStamps, nextTrackLevel, paidUpgrades, refinableCards, refineCard, returnable, returnSpend, specialtyOf, stampLevels, stampWallet, trackCosmetics, trackLevel, trackLevels, trackPerks, UPGRADE_RULES } from "../../app/forge/workshop.ts";
+import { availableFor, carryFirst, chooseSpecialty, completesRank, nextRankAt, rankAt, rankOf, cleanWorkshop, emptyWorkshop, fileTrackLevel, forStorage, grantStamps, levelStamps, nextTrackLevel, paidUpgrades, refinableCards, refineCard, returnable, returnSpend, specialtyOf, stampLevels, stampWallet, trackCosmetics, trackLevel, trackLevels, trackPerks, UPGRADE_RULES } from "../../app/forge/workshop.ts";
 import { carriedUpgrades, playerSeatUpgrades, refinementRoom, trackLoadout, upgradesSitOut, withUpgrades, withUpgradesOnMat } from "../../app/forge/workshop-table.ts";
 import { FORGE_FIVE_POLICY } from "../../app/forge/forge-five.ts";
 import { fileStoryStars } from "../../app/forge/story-stars.ts";
@@ -322,6 +322,37 @@ test("a Story result's Gold Stars are filed in the Workshop once per grant, earm
   const workshop = cleanWorkshop(JSON.parse(map.get("paper-fu:paper-fu-forge-workshop-v1")));
   const wallet = stampWallet(workshop, careerAt(0));
   assert.deepEqual([wallet.earned, wallet.balance, wallet.earmarked[fighter]], [15, 1, 14], "14 for the case's fighter, 1 for anything");
+});
+
+test("ranks: every level belongs to a rank, ranks run two levels each, and each rank asks for at most one seal", () => {
+  const ranks = rules.fighterTrack.ranks;
+  assert.deepEqual(ranks.map((rank) => rank.title), ["Temp", "Associate", "Specialist", "Manager", "Partner"]);
+  for (const rank of ranks) {
+    const levels = LEVELS.filter((level) => level.rank === rank.id);
+    assert.equal(levels.length, 2, `${rank.id} has two levels`);
+    assert.ok(new Set(levels.map((level) => level.needs).filter(Boolean)).size <= 1, `${rank.id} asks for one seal at most`);
+  }
+  assert.ok(LEVELS.every((level) => ranks.some((rank) => rank.id === level.rank)), "every level names a rank");
+  assert.equal(levelOf("signature-finisher").needs, "silver", "level 8 gates on Silver (fighter ranks study, Option B)");
+});
+
+test("a fighter's rank is the last rank whose levels are all filed; New Hire before that", () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 7, 8, 10].map((level) => rankAt(level).title), ["New Hire", "New Hire", "Temp", "Temp", "Associate", "Specialist", "Manager", "Partner"]);
+  assert.equal(nextRankAt(0).title, "Temp");
+  assert.equal(nextRankAt(8).title, "Partner");
+  assert.equal(nextRankAt(10), null, "Partner is the top");
+  assert.ok(completesRank(2) && completesRank(10) && !completesRank(3), "filing a rank's last level is a rank-up");
+  const state = careerAt(meritFor(30));
+  const fighter = FIGHTERS[6].catalogId;
+  let workshop = emptyWorkshop();
+  const seals = new Set(["bronze", "silver"]);
+  for (let index = 0; index < 8; index += 1) {
+    const result = fileTrackLevel(workshop, stampWallet(workshop, state), fighter, { seals, stat: index === 1 ? "Defense" : null, at: "x", visit: "v" });
+    assert.equal(result.error, null, `level ${index + 1} files with Bronze and Silver alone`);
+    workshop = result.workshop;
+  }
+  assert.equal(rankOf(workshop, fighter).title, "Manager", "Manager needs no Gold Seal");
+  assert.match(fileTrackLevel(workshop, stampWallet(workshop, state), fighter, { seals, at: "x", visit: "v" }).error, /Gold Seal/, "Partner does");
 });
 
 test("the track files in order, costs each level's price, and asks for the seal a level names", () => {

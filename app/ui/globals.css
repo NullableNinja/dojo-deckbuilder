@@ -1307,8 +1307,8 @@
   .bout-copy { text-align: center; }
   .bout-eyebrow { display: inline-flex; align-items: center; gap: 8px; border: 1px solid rgba(240, 220, 169, .5); border-radius: 999px; padding: 4px 12px 4px 4px; color: #f0dca9; background: rgba(5, 13, 23, .4); font-family: var(--pf-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
   .bout-eyebrow img { width: 26px; height: 26px; border-radius: 50%; background: #fffaf0; object-fit: contain; }
-  .bout h1 { display: grid; justify-items: center; margin: 14px 0 0; color: #fffaf0; font-family: var(--pf-display); font-size: clamp(48px, 8.4vw, 118px); font-weight: 400; line-height: .86; text-transform: uppercase; text-shadow: 5px 6px 0 var(--pf-stage-edge); }
-  .bout h1 em { margin-top: 10px; color: #f0dca9; font-size: .3em; font-style: normal; letter-spacing: .04em; text-shadow: 2px 3px 0 var(--pf-stage-edge); }
+  .bout h1 { display: grid; justify-items: center; margin: 14px 0 0; color: #fffaf0; font-family: var(--pf-display); font-size: clamp(40px, 5.6vw, 84px); text-wrap: balance; font-weight: 400; line-height: .86; text-transform: uppercase; text-shadow: 5px 6px 0 var(--pf-stage-edge); }
+  .bout h1 em { margin-top: 10px; color: #f0dca9; font-size: .36em; font-style: normal; letter-spacing: .04em; text-shadow: 2px 3px 0 var(--pf-stage-edge); }
   .bout-ring { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 0 clamp(4px, 2vw, 30px); min-height: clamp(300px, 46vh, 480px); }
   /* One standee: the run fighter in Story Mode, the player's fighter at the Renewal Hearing. */
   .bout-ring.bout-ring--solo { grid-template-columns: minmax(0, 1fr); justify-items: center; }
@@ -1329,7 +1329,7 @@
   .bout-vs { align-self: center; margin-bottom: 70px; }
   .bout-vs b { display: block; color: var(--pf-action); font-family: var(--pf-impact); font-size: clamp(64px, 10vw, 150px); font-weight: 400; line-height: .8; text-shadow: 5px 5px 0 var(--pf-surface-raised), 11px 11px 0 var(--pf-stage-edge); transform: rotate(-8deg); animation: pf-vs-slam .5s cubic-bezier(.2, 1.5, .4, 1) .25s both; }
   .bout-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; margin-top: 8px; }
-  .bout-fight { min-height: 56px; display: inline-flex; align-items: center; gap: 12px; border: 3px solid var(--pf-stage-edge); border-radius: 8px 4px 8px 5px; padding: 0 28px; color: var(--pf-on-action); background: var(--pf-action); box-shadow: 5px 6px 0 var(--pf-stage-edge); font-family: var(--pf-display); font-size: 24px; text-transform: uppercase; cursor: pointer; transform: rotate(-1.5deg); transition: transform .15s ease, translate .15s ease, box-shadow .15s ease; }
+  .bout-fight { min-height: 56px; display: inline-flex; align-items: center; gap: 12px; border: 3px solid var(--pf-stage-edge); border-radius: 8px 4px 8px 5px; padding: 0 28px; color: var(--pf-on-action); background: var(--pf-action); box-shadow: 5px 6px 0 var(--pf-stage-edge); font-family: var(--pf-display); font-size: 24px; text-decoration: none; text-transform: uppercase; cursor: pointer; transform: rotate(-1.5deg); transition: transform .15s ease, translate .15s ease, box-shadow .15s ease; }
   /* Lift and press use the translate property, so they compose with each page's own tilt (design study W1-19). */
   .bout-fight:hover { translate: -2px -3px; box-shadow: 8px 10px 0 var(--pf-stage-edge); }
   .bout-fight:active { translate: 3px 4px; box-shadow: 1px 1px 0 var(--pf-stage-edge); transition-duration: 60ms; }
@@ -1338,15 +1338,6 @@
   /* Reduced motion: the press still shows, by its shadow, without moving. */
   @media (prefers-reduced-motion: reduce) { .bout-fight:hover, .bout-fight:active { translate: none; } }
   .bout-note { flex-basis: 100%; margin: 4px 0 0; color: #17263a; font-family: var(--pf-mono); font-size: 11px; letter-spacing: .06em; text-align: center; text-transform: uppercase; }
-  /* Home: Orientation Day invitation for agents who have not done it. */
-  .orientation-band { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 18px 24px; margin-block: 28px 8px; padding: 20px 24px; border: 2px solid var(--pf-line-strong); border-left: 8px solid var(--pf-brass); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-paper); }
-  .orientation-band .eyebrow { color: var(--pf-brass-text); }
-  .orientation-band h2 { margin: 4px 0 6px; font: 400 clamp(24px, 3vw, 34px)/1 var(--pf-display); text-transform: uppercase; }
-  .orientation-band p { margin: 0; max-width: 62ch; color: var(--pf-ink-soft); }
-  .orientation-band-stamp { display: grid; place-items: center; width: 84px; height: 84px; border: 3px solid var(--pf-action); border-radius: 50%; color: var(--pf-action); font: 400 15px/1 var(--pf-display); text-align: center; transform: rotate(-10deg); }
-  /* Stacked under the copy (tablet and phone), the pair stops at a comfortable reach instead of spanning the band. */
-  .orientation-band-actions { max-width: 30rem; }
-  @media (max-width: 860px) { .orientation-band { grid-template-columns: 1fr; } .orientation-band-stamp { display: none; } }
   /* Home: the Field Test, with the run in progress when there is one. */
   /* Desk pages (Replays, Friends, Kata Problems): the shared paper hero with an ink spine. */
   /* The page header shared by every page without header art: eyebrow, title, intro, and an optional tally box

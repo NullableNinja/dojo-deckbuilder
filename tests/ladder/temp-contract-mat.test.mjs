@@ -10,7 +10,7 @@ import { finishedBoutOf, noteFinishedBout } from "../../app/result/finished-bout
 import { eventAllowsAuto, eventPays, eventReturn } from "../../app/result/match-events.ts";
 import { readFileSync } from "node:fs";
 import { autoController } from "../../engine/seat-control.mjs";
-import { boutLaunch, draftPick, fileFinishedBout, readTempContracts, saveContract, signContract, contractStatus, TEMP_TABLE, tempData } from "../../app/ladder/hiring/temp-contract-store.ts";
+import { boutLaunch, draftPick, fileFinishedBout, fileTempBout, keepDraftedCard, readTempContracts, saveContract, signContract, contractStatus, TEMP_TABLE, tempData } from "../../app/ladder/hiring/temp-contract-store.ts";
 
 import { setSaveBackend } from "../../app/platform/save-store.ts";
 import { careerStore, matchIdFor } from "../../app/career/career.ts";
@@ -142,6 +142,38 @@ test("with storage refused, the contract is held for the visit: the trip to the 
   // Storage works again: the next write lands and the held copy is dropped.
   saveContract(null);
   assert.equal(readTempContracts().contract, null);
+});
+
+test("keeping a drafted card files it through claimCard and saves the choice: once, and only after two hires", () => {
+  let contract = draftedContract();
+  contract = [true, false, true, false].reduce((next, won, at) => fileTempBout(next, { at, won, opponentId: "x" }), contract);
+  saveContract(contract);
+  const claimed = [];
+  const grants = [];
+  const claim = (id, grantId) => { claimed.push(id); grants.push(grantId); return { error: null }; };
+  const card = contract.draft.picks[1];
+  assert.equal(keepDraftedCard(contract, "not-drafted", claim), "not-allowed");
+  assert.equal(keepDraftedCard(contract, card, () => ({ error: "owned" })), "owned", "a refused claim saves nothing");
+  assert.equal(readTempContracts().contract.kept, undefined);
+  assert.equal(keepDraftedCard(contract, card, claim), null);
+  assert.deepEqual(claimed, [`SP:${card}`], "filed under its collection key, the printing the temp deck was drafted in");
+  assert.deepEqual(grants, [`temp-keep:${contract.id}`], "once per career, across installs");
+  const saved = readTempContracts().contract;
+  assert.equal(saved.kept, card);
+  assert.equal(keepDraftedCard(saved, contract.draft.picks[2], claim), "not-allowed", "one card a contract");
+  assert.equal(keepDraftedCard(contract, contract.draft.picks[2], claim), "not-allowed", "a stale copy of the contract (from before the keep) keeps nothing more");
+  let oneHire = draftedContract();
+  oneHire = [true, false, false].reduce((next, won, at) => fileTempBout(next, { at, won, opponentId: "x" }), oneHire);
+  saveContract(oneHire);
+  assert.equal(keepDraftedCard(oneHire, oneHire.draft.picks[0], claim), "not-allowed", "one hire keeps nothing");
+  assert.deepEqual(claimed, [`SP:${card}`]);
+});
+
+test("every card a contract can draft is a collectible card under its collection key", async () => {
+  const { economy } = await import("../../app/career/career.ts");
+  const { keptCardKey } = await import("../../app/ladder/hiring/temp-contract-store.ts");
+  const contract = draftedContract();
+  for (const id of contract.draft.picks) assert.ok(economy.isCollectible(keptCardKey(id)), `${id} can join a collection`);
 });
 
 test("a bout started over and then won is hired and paid once, under its reshuffled match", () => {
