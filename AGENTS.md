@@ -41,4 +41,5 @@ Light mode and dark mode are co-equal deliverables. Every route, component, toke
 - Run `npm run build` and `npm test` after presentation changes.
 - `npm run verify` is what CI runs. It includes `npm run health`, the code-health ratchet: numbers may fall, never rise. Don't run `npm run health -- --update` to get a pass.
 - Check light and dark modes separately, plus desktop and mobile widths.
+- Screenshots for a PR: `npm run build`, then `npm run shots -- --routes home,cards,#ladder --out shots/<lane>`. One command shoots every route you name at the definition-of-done sizes (360x800, 390x844, 412x915, 844x390 landscape phone, 820x1180 tablet, 1440x900 desktop) in light and dark, from the built site, with a Level 30 save (`--save new` or `--save both` for a fresh player), and writes `index.md` beside the PNGs. It fails when a page does not load, a theme does not apply or a page throws. Options are listed at the top of `scripts/probes/shots.mjs`; `shots/` is ignored by git.
 - Before handoff, check for accidental green styling, theme drift, dead selectors, overlapping cascade layers, and regressions in search, navigation, modals, toasts, and the live field test.
