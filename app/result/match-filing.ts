@@ -6,6 +6,9 @@ import { matchIdFor, type Payroll } from "../career/career.ts";
 import { recordSessionResult } from "../career/career-match.ts";
 import { dailyResultOf } from "../today/daily-bout.ts";
 import { fileDailyResult } from "../today/daily-store.ts";
+import { fileDailyChallenge, type DailyChallengeFiling, type FinishedGame } from "../today/daily-reward.ts";
+import { browserRewardCareer } from "../today/daily-reward-career.ts";
+import { localDayNumber } from "../today/local-day.ts";
 import type { EngineSession } from "../mat/engine-session.ts";
 import { boutMerit, finishedBoutOf, noteFinishedBout } from "./finished-bouts.ts";
 import { FILED_WITHOUT_ID, KIND_FILERS, type FinishedEvent } from "./match-kind-filers.ts";
@@ -27,7 +30,9 @@ type FiledForge = { lines: unknown[]; awarded: unknown[] };
  * What filing a match did: its payroll (null without a career or for a match that does not pay), the Forge Five's
  * record, for the Daily Bout whether it was official, and the special match's own filing (app/result/match-kind-filers.ts).
  */
-export type FiledMatch = { resultId: string; payroll: Payroll | null; forge?: FiledForge; daily?: { official: boolean; assisted: boolean }; event?: unknown; practice?: true };
+export type FiledMatch = { resultId: string; payroll: Payroll | null; forge?: FiledForge; daily?: FiledDaily; event?: unknown; practice?: true };
+/** A Daily Bout's filing: whether it was the day's official result, Auto's share, and how it did against the challenge. */
+export type FiledDaily = { official: boolean; assisted: boolean; challenge?: DailyChallengeFiling | null };
 
 /** The stores a filing writes to. The browser's are the defaults; Node tests hand in their own. */
 type FilingDeps = {
@@ -36,6 +41,8 @@ type FilingDeps = {
   recordForge: (session: EngineSession) => FiledForge | void;
   recordPersonnel: (session: EngineSession, resultId: string) => void;
   fileDaily: (result: NonNullable<ReturnType<typeof dailyResultOf>>) => boolean;
+  /** The Daily Bout's challenge and its card (app/today/daily-reward.ts); left out, not checked (Node tests that do not exercise it). */
+  fileChallenge?: (session: EngineSession, seat: number) => DailyChallengeFiling | null;
   /** A special match's own filing by kind; left out, none (Node tests that do not exercise it). */
   fileEvent?: (kind: string, event: FinishedEvent) => unknown;
   /** How a practice redo ended, for the Kata list (app/result/redo.ts); left out, not noted. */
@@ -128,7 +135,7 @@ export function fileFinishedMatch(session: EngineSession, deps: FilingDeps = bro
   const filed: FiledMatch = {
     resultId, payroll,
     ...(forge && forge.lines.length ? { forge } : {}),
-    ...(daily ? { daily: { official: deps.fileDaily(daily), assisted } } : {}),
+    ...(daily ? { daily: { official: deps.fileDaily(daily), assisted, challenge: deps.fileChallenge?.(session, seat) ?? null } } : {}),
     ...(event !== undefined ? { event } : {}),
   };
   remember(deps.storage, filed);
@@ -137,12 +144,14 @@ export function fileFinishedMatch(session: EngineSession, deps: FilingDeps = bro
 
 /**
  * A practice redo (the earn gate, engine/economy/earn-rules.mjs): no payroll, Forge stamps, noted bout, Personnel, Daily
- * score or mode filing. Only the Kata list hears how the try went.
+ * score or mode filing. Only the Kata list hears how the try went, and a Daily Bout retry that meets the day's challenge
+ * still earns the day's card (app/today/daily-reward.ts).
  */
 function filePractice(session: EngineSession, resultId: string, seat: number, deps: FilingDeps): FiledMatch {
   const kind = session.setup.event?.kind;
   if (kind === "redo") deps.noteRedo?.(session.setup.event?.id ?? "", resultId, session.game.winner === seat);
-  const daily = kind === "daily" ? { official: false, assisted: ownSeat(session).assisted } : undefined;
+  // A practice retry of the Daily Bout never changes the official result, but meeting the challenge still earns the day's card.
+  const daily = kind === "daily" ? { official: false, assisted: ownSeat(session).assisted, challenge: deps.fileChallenge?.(session, seat) ?? null } : undefined;
   const filed: FiledMatch = { resultId, payroll: null, practice: true, ...(daily ? { daily } : {}) };
   remember(deps.storage, filed);
   return filed;
@@ -163,6 +172,7 @@ export function browserDeps(overrides: Partial<FilingDeps> = {}): FilingDeps {
     recordForge: (session) => { void import("../forge/forge-ledger-record").then(({ recordForgeMatch }) => recordForgeMatch(session)); },
     recordPersonnel: (session, resultId) => recordPersonnel({ id: resultId, saved: session.save(), events: session.game.events, winner: session.game.winner, rounds: session.game.round, seat: session.setup.humanSeats[0] ?? 0, at: new Date().toISOString() }),
     fileDaily: fileDailyResult,
+    fileChallenge: (session, seat) => fileDailyChallenge(session.game as unknown as FinishedGame, session.setup, seat, localDayNumber(), browserRewardCareer()),
     fileEvent: (kind, event) => KIND_FILERS[kind]?.(event),
     noteRedo: (id, resultId, won) => noteRedoResult(id, resultId, won),
     fileRivalry: fileRivalryKnockouts,

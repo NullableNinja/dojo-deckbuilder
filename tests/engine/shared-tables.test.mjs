@@ -7,7 +7,8 @@ import { EngineSession } from "../../app/mat/engine-session.ts";
 import { withEdition } from "../../app/play/editions.ts";
 import { editionFor, withSwitch } from "../../app/play/edition-policy.ts";
 import { INCIDENTS } from "../../app/home/bulletin.ts";
-import { DAILY_DIFFICULTY, DAILY_TABLE, dailyBout, DAILY_EPOCH_DAY } from "../../app/today/daily-bout.ts";
+import { DAILY_DIFFICULTY, DAILY_TABLE, DAILY_EPOCH_DAY } from "../../app/today/daily-bout.ts";
+import { dailyChallenge } from "../../app/today/daily-challenge.ts";
 import { clashData } from "../../app/mat/clash-engine.ts";
 import game from "../../content/dojo-game.json" with { type: "json" };
 
@@ -88,7 +89,7 @@ test("Open Market: the opening row is the top of the deck, not the balanced row"
 
 test("a week of Daily Bouts plays to a finish on a balanced Second Printing row", () => {
   for (let day = DAILY_EPOCH_DAY + 14; day < DAILY_EPOCH_DAY + 21; day += 1) {
-    const bout = dailyBout(day, fighters);
+    const bout = dailyChallenge(day);
     const session = table("daily", DAILY_TABLE, bout.seed, [bout.fighterId, bout.opponentId]);
     const row = session.game.market;
     for (const kind of ["Attack", "Defense", "Kata"]) assert.ok(row.some((card) => isKind(card, kind)), `day ${day}: the row holds a ${kind}`);

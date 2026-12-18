@@ -1,6 +1,6 @@
 // Today (#today; docs/cleanup/plan.md §2.6-§2.7, overlap M4): about ten minutes of daily work in one place. The Memo of
-// the Day on top (engine/run/memo.mjs), then three tabs: the Contract of the Day (the Daily Bout on weekdays, keeping
-// `paper-fu-daily-v1` and its streak; the Night Shift on weekends), today's contracts (the Job Board) and the week's
+// the Day on top (engine/run/memo.mjs), then three tabs: the Contract of the Day (the Daily Bout and its card challenge on
+// weekdays, keeping `paper-fu-daily-v1` and its streak; the Night Shift on weekends, with the bout below it), today's contracts (the Job Board) and the week's
 // Quarterly Review. Rows other pages register in app/today/today-rows.ts follow the tabs. Every record is read where it
 // already lives; nothing here files a result or decides a rule. Each tab keeps its record behind a "Your record"
 // disclosure (LP-8), so the page stays inside the phone budget.
@@ -27,7 +27,8 @@ import { useOpenTasks } from "./use-open-tasks";
 import { placeById } from "../shell/site-navigation";
 import { activitySchedule } from "./activity-schedule";
 import { TodayActivity, TodaySchedule } from "./today-schedule";
-import { dailyFormat, isQuotaContract, QUOTA_FORMAT_LABEL, QUOTA_LABEL, QUOTA_TERMS, quotaWeekdayName } from "./quota-contract.ts";
+import { isQuotaContract, QUOTA_LABEL } from "./quota-contract.ts";
+import { ChallengeBrief, ChallengeCardFace } from "./daily-challenge-ui";
 import "./daily-bout.css";
 import "./today-page.css";
 
@@ -62,23 +63,28 @@ function MemoOfTheDay({ now, tables }: { now: Date; tables: { quickDuel: boolean
   </aside>;
 }
 
-/** The Daily Bout as the Contract of the Day; `streakOnly` on weekends, when the Night Shift leads and the bout keeps the streak. */
+/**
+ * The Daily Bout as the Contract of the Day: the day's card and its challenge (app/today/daily-challenge.ts). `streakOnly`
+ * on weekends, when the Night Shift leads and the bout keeps the streak: the challenge stays, the card face and the
+ * record fold away.
+ */
 function DailyContract({ now, streakOnly = false }: { now: number; streakOnly?: boolean }) {
   const today = localDayNumber(now);
   const bout = todaysBout(today);
-  const format = dailyFormat(today);
-  const quotaDay = quotaWeekdayName(today);
   const record = useDailyRecord();
   const result = record.results[today];
   const streak = streaks(record, today);
   const status = result ? `${result.won ? "Won" : "Lost"} in ${result.rounds} ${result.rounds === 1 ? "round" : "rounds"}` : "Not filed yet";
   return <section className={`today-contract${streakOnly ? " is-streak" : ""}`} aria-labelledby="today-daily-title">
-    <span className="eyebrow">{streakOnly ? "Keep your streak" : "Contract of the Day"} · Daily #{dailyNumber(today)}{format.id === "quota" ? ` · ${format.label}` : ""}</span>
+    <span className="eyebrow">{streakOnly ? "Keep your streak" : "Contract of the Day"} · Daily #{dailyNumber(today)}</span>
     <h2 id="today-daily-title" className="today-bout">
       <Face catalogId={bout.fighterId} /><span>{fighterName(bout.fighterId)} <small>vs</small> {fighterName(bout.opponentId)}</span><Face catalogId={bout.opponentId} />
     </h2>
+    <div className={`today-challenge${streakOnly ? " is-compact" : ""}`}>
+      {!streakOnly && <div className="today-challenge-card"><ChallengeCardFace catalogId={bout.card.catalogId} /></div>}
+      <ChallengeBrief challenge={bout} />
+    </div>
     <p className="today-status"><b>{status}</b> <AssistedStamp result={result} />{streak.played > 0 && <span> · {streak.played}-day streak</span>}</p>
-    {format.id === "quota" && !streakOnly && <p className="today-note">{format.label}: {QUOTA_TERMS}</p>}
     {result && !streakOnly && <Strip marks={result.strip} />}
     <div className="today-actions">
       <button type="button" className={`button ${result ? "ghost" : "primary"}`} onClick={() => launchDailyBout(bout, Boolean(result), "#today")}>{dailyBoutAction(bout, Boolean(result))} <span aria-hidden="true">→</span></button>
@@ -88,7 +94,7 @@ function DailyContract({ now, streakOnly = false }: { now: number; streakOnly?: 
     {!streakOnly && <details className="reference-disclosure today-record">
       <summary>Your record · {streak.played}-day streak</summary>
       <AttendanceRecord record={record} today={today} />
-      <p className="today-note">The first bout you finish each day is your official result. Everyone plays the same shuffle.{quotaDay ? ` This week's ${QUOTA_FORMAT_LABEL} day is ${quotaDay}.` : ""}</p>
+      <p className="today-note">The first bout you finish each day is your official result. Everyone plays the same card, challenge and shuffle. Practice retries the same day can still earn the card.</p>
     </details>}
   </section>;
 }
