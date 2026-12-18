@@ -19,8 +19,8 @@ const fresh = () => economy.newCareer({ profileId: "auto-pay", createdAt: "2026-
 const receipt = (control) => ({ matchId: `quick-duel:9:A+B:${JSON.stringify(control ?? null)}`, mode: "quick-duel", table: "vs-bots", result: "win", rounds: 6, difficulty: "certified", promotions: 1, opponents: 1, day: "2026-12-11", at: "2026-12-11T10:00:00Z", ...(control ? { control } : {}) });
 const pay = (control) => economy.applyMatchResult(fresh(), receipt(control));
 
-test("the rule is data: all Auto pays 75%, tickets need half the turns yours", () => {
-  assert.equal(rule.allAutoMeritShare, 0.75);
+test("the rule is data: all Auto pays 80% (owner, Dec 17; it was 75%), tickets need half the turns yours", () => {
+  assert.equal(rule.allAutoMeritShare, 0.8);
   assert.equal(rule.ticketsNeedSelfShare, 0.5);
 });
 
@@ -28,7 +28,10 @@ test("Merit is split by the share of turns played yourself, every line and bonus
   const full = pay(null).payroll;
   assert.ok(full.lines.some((line) => line.id === "first-win-of-day"), "the sample match earns a bonus too");
   assert.ok(!full.lines.some((line) => line.id === "auto-share"), "a match played yourself has no Auto line");
-  for (const [autoTurns, rate] of [[0, 1], [2, 0.9375], [4, 0.875], [6, 0.8125], [8, 0.75]]) {
+  // The straight line from 100% (none on Auto) to allAutoMeritShare (all of them): 80% here.
+  const line = (autoTurns) => rule.allAutoMeritShare + (1 - rule.allAutoMeritShare) * ((8 - autoTurns) / 8);
+  assert.deepEqual([0, 2, 4, 6, 8].map((turns) => Math.round(line(turns) * 1000) / 1000), [1, 0.95, 0.9, 0.85, 0.8]);
+  for (const [autoTurns, rate] of [0, 2, 4, 6, 8].map((turns) => [turns, turns ? line(turns) : 1])) {
     const { payroll, state } = pay(autoTurns ? { turns: 8, autoTurns } : null);
     for (const line of full.lines) {
       const scaled = payroll.lines.find((entry) => entry.id === line.id);

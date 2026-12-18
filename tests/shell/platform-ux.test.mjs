@@ -39,7 +39,7 @@ test("Home never offers to resume a retired (First Printing) match; Play still o
   }
   assert.ok(savedMatchFrom(saved(), REVISION), "a Second Printing match is still offered");
   const mat = tableMatSource();
-  assert.match(mat, /if \(isRetiredSave\(saved\)\) return \{ session: null, finishedAway: false, retired: \{ kept: true \} \}/, "the mat shows a kept retired match's notice");
+  assert.match(mat, /if \(isRetiredSave\(saved\)\) return \{ session: null, retired: \{ kept: true \} \}/, "the mat shows a kept retired match's notice");
 });
 
 test("Play never opens the mat on a record that is not a mat save (the M11 smoke's veteran fixture crashed #play)", () => {
@@ -51,8 +51,8 @@ test("Play never opens the mat on a record that is not a mat save (the M11 smoke
   assert.equal(duelSaveToResume(JSON.stringify({ format: 1, setup: null })), false);
   assert.equal(duelSaveToResume("null"), false);
   const mat = tableMatSource();
-  assert.match(mat, /const raw = readSaved\(rawSave\);\s*if \(!raw\?\.setup\) return \{ session: null, finishedAway: false \};\s*const saved = restoreCampaignReelRevision\(raw, options\.rulesVersion\);/, "the mat's own resume checks for a setup before handling a legacy reel save");
-  assert.match(mat, /if \(saved\.setup\.rulesVersion !== options\.rulesVersion\) return \{ session: null, finishedAway: false \};/, "the mat rejects a save with a rules revision it cannot play");
+  assert.match(mat, /const raw = readSaved\(rawSave\);\s*if \(!raw\?\.setup\) return \{ session: null \};\s*const saved = restoreCampaignReelRevision\(raw, options\.rulesVersion\);/, "the mat's own resume checks for a setup before handling a legacy reel save");
+  assert.match(mat, /if \(saved\.setup\.rulesVersion !== options\.rulesVersion\) return \{ session: null \};/, "the mat rejects a save with a rules revision it cannot play");
 });
 
 const ROSTER = ["F1", "F2", "F3"];

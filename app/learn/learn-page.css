@@ -7,14 +7,48 @@
 .learn-next, .learn-preferences { display: grid; justify-items: start; gap: 7px; padding: clamp(12px, 4vw, 24px); }
 .learn-next { border-inline-start: 5px solid var(--pf-action); }
 .learn-page .button { min-height: 44px; margin-block-start: 5px; }
-.learn-lessons, .learn-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
-.learn-lessons > li { min-width: 0; padding: 13px; scroll-margin-block-start: 90px; }
-.learn-lessons summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--pf-ink); text-decoration: underline; }
-.learn-lessons summary::before { content: "▸"; margin-inline-end: 7px; }
-.learn-lessons details[open] summary::before { content: "▾"; }
-.learn-lessons details ul { display: grid; gap: 5px; padding-inline-start: 22px; }
+.learn-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
 .learn-links .button { width: 100%; }
-.learn-lessons :focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+
+/* The training path (app/learn/learn-path.tsx, design study W1-13): one rail, one step per row. Each step's node is its
+   examiner's portrait; its state is drawn by tokens in both themes: passed, a brass stamp; open, an ember ring and the
+   step's own button; sealed, a dashed rail, a lock and muted text. */
+.learn-path { display: grid; gap: 12px; }
+.learn-path-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+.learn-path-meter { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--pf-ink-soft); font: 700 13px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+.learn-path-meter b { color: var(--pf-ink); font: 400 22px/1 var(--pf-display); }
+.learn-path-meter > span { display: inline-flex; gap: 3px; margin-inline-start: 4px; }
+.learn-path-meter i { width: 16px; height: 6px; border: 1px solid var(--pf-line-strong); background: var(--pf-surface); }
+.learn-path-meter i.is-done { border-color: var(--pf-brass-text); background: var(--pf-brass); }
+.learn-steps { position: relative; display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.learn-step { --node: 56px; position: relative; display: grid; grid-template-columns: var(--node) minmax(0, 1fr); gap: 14px; padding-block: 10px 18px; scroll-margin-block-start: 90px; }
+/* The rail: from this node down to the next, solid ink once passed, dashed while the step ahead is still sealed. */
+.learn-step::before { content: ""; position: absolute; top: calc(10px + var(--node)); bottom: 0; left: calc(var(--node) / 2 - 1.5px); border-inline-start: 3px solid var(--pf-blue); }
+.learn-step:last-child::before { display: none; }
+.learn-step.is-sealed::before, .learn-step:has(+ .is-sealed)::before { border-inline-start-style: dashed; border-inline-start-color: var(--pf-line-strong); }
+.learn-step-node { position: relative; display: grid; place-items: center; width: var(--node); height: var(--node); overflow: visible; border: 3px solid var(--pf-line-strong); border-radius: 50%; background: var(--pf-surface-raised); }
+.learn-step-node img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center 15%; }
+.learn-step-node > b { color: var(--pf-brass-text); font: 400 24px/1 var(--pf-display); }
+.learn-step.is-passed .learn-step-node { border-color: var(--pf-brass-text); }
+.learn-step.is-open .learn-step-node { border-color: var(--pf-blue); }
+.learn-step.is-next .learn-step-node { border-color: var(--pf-action); box-shadow: 0 0 0 4px color-mix(in srgb, var(--pf-action) 28%, transparent); }
+.learn-step.is-sealed .learn-step-node { border-style: dashed; }
+.learn-step.is-sealed .learn-step-node img { filter: grayscale(1); opacity: .45; }
+/* A lock on a sealed step: a shackle and a body, drawn in ink, on the node's corner. */
+.learn-step-lock { position: absolute; right: -4px; bottom: -4px; width: 20px; height: 16px; border-radius: 3px; background: var(--pf-ink-soft); box-shadow: 0 0 0 2px var(--pf-surface-raised); }
+.learn-step-lock::before { content: ""; position: absolute; left: 4px; top: -8px; width: 12px; height: 10px; border: 2.5px solid var(--pf-ink-soft); border-bottom: 0; border-radius: 7px 7px 0 0; box-sizing: border-box; }
+.learn-step-copy { display: grid; justify-items: start; gap: 2px; min-width: 0; }
+.learn-step-state { color: var(--pf-ink-soft); font: 700 11px/1.4 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
+.learn-step.is-next .learn-step-state { color: var(--pf-action-text); }
+.learn-step-stamp { display: inline-block; padding: 1px 7px; border: 2px solid var(--pf-brass-text); border-radius: 3px; color: var(--pf-brass-text); font-style: normal; transform: rotate(-3deg); }
+.learn-step.is-sealed :is(h3, p) { color: var(--pf-muted); }
+.learn-step-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.learn-step summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--pf-ink); text-decoration: underline; }
+.learn-step summary::before { content: "▸"; margin-inline-end: 7px; }
+.learn-step details[open] summary::before { content: "▾"; }
+.learn-step details ul { display: grid; gap: 5px; margin: 0; padding-inline-start: 22px; }
+.learn-step :focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+@media (max-width: 420px) { .learn-step { --node: 46px; gap: 10px; } }
 /* The preferences panel's rows span the panel like the Practice list above it: its shortcuts (Motion, Audio, Hand layout)
    were short left-aligned slabs of three different widths (mobile audit). */
 .learn-preferences > :is(.learn-links, .play-collection-mode) { justify-self: stretch; }
