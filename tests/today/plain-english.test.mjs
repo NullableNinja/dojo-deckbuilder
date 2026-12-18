@@ -45,7 +45,8 @@ test("Today shows each memo's twist without its lead-in, even when the title hol
 // rules on screen, and "Change house rules" opens the rules in use, not the first preset.
 test("changing house rules drops the written invite and opens the builder on the rules in use", () => {
   const friends = read("app/play/friends-page.tsx");
-  assert.match(friends, /useEffect\(\(\) => \{ setInvite\(null\); \}, \[memo\]\);/, "the desk drops its invite when the memo changes");
+  assert.match(friends, /useEffect\(\(\) => \{ drop\(null\); \}, \[memo, drop\]\);/, "the desk drops its invite when the memo changes");
+  assert.match(friends, /const \[invite, setInvite\] = useInviteFor\(memo\);/);
   assert.match(friends, /if \(JSON\.stringify\(next\) !== JSON\.stringify\(memo\)\) setMemo\(next\);/, "closing without a change keeps the invite");
   assert.match(friends, /<MemoBuilder open=\{writing\} onClose=\{closeBuilder\} initial=\{memo \?\? undefined\} \/>/);
   assert.match(read("app/play/office-memos/memo-builder.tsx"), /useState<HouseMemo>\(\(\) => \(initial \? editable\(initial\) : presets\[0\]\)\)/);

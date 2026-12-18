@@ -194,6 +194,14 @@ function MemoDesk() {
   </>;
 }
 
+/** The invite written on the desk. It carries the rules it was written under: new house rules drop it, never the old link. */
+function useInviteFor(memo: HouseMemo | null) {
+  const state = useState<{ id: string; code: string } | null>(null);
+  const drop = state[1];
+  useEffect(() => { drop(null); }, [memo, drop]);
+  return state;
+}
+
 function Desk({ memo }: { memo: HouseMemo | null }) {
   const agent = readUserPreferences().displayName;
   const [p1, setP1] = useState(() => randomFighter());
@@ -204,9 +212,7 @@ function Desk({ memo }: { memo: HouseMemo | null }) {
   const [orders, setOrders] = useState<Orders>("auto");
   const [escalateHere, setEscalateHere] = useState(false);
   const [escalateByLink, setEscalateByLink] = useState(false);
-  const [invite, setInvite] = useState<{ id: string; code: string } | null>(null);
-  // An invite carries the rules it was written under: new house rules mean a new invite, never the old link.
-  useEffect(() => { setInvite(null); }, [memo]);
+  const [invite, setInvite] = useInviteFor(memo);
   const [status, setStatus] = useState("");
   const [paste, setPaste] = useState("");
   const duels = useDuelEntries();
