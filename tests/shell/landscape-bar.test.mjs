@@ -16,12 +16,8 @@ test("sideways, the bar is 48px and every tab keeps a 44px target", () => {
   assert.ok(tabHeight >= 44, `tab height ${tabHeight}px`);
 });
 
-test("sideways, Orientation Day sets its copy beside a stacked pair", () => {
-  const css = read("app/home/home-folder.css");
-  assert.match(css, /@media \(max-width: 600px\), \(max-height: 500px\) and \(orientation: landscape\) \{\s*\.orientation-band \{/);
-  assert.match(css, /@media \(min-width: 601px\) and \(max-height: 500px\) and \(orientation: landscape\) \{\s*\.orientation-band \{ grid-template-columns: minmax\(0, 1fr\) minmax\(12rem, 16rem\);/);
-  assert.match(css, /\.orientation-band-actions \{ flex-direction: column; \}/);
-  // Above 860px (915×412) globals.css still shows the stamp; two columns must hold exactly two children.
-  const block = css.slice(css.indexOf("@media (min-width: 601px) and (max-height: 500px) and (orientation: landscape) {"));
-  assert.match(block.slice(0, block.indexOf("\n  }")), /\.orientation-band-stamp \{ display: none; \}/);
+test("sideways, Orientation Day is Home's lead card, not a band above it (W2-04)", () => {
+  assert.doesNotMatch(read("app/home/home-folder.css"), /\.orientation-band/);
+  // The lead's pair is the action-pair primitive: side by side when both fit, a full row each when not.
+  assert.match(read("app/home/mobile-dojo-home.tsx"), /<div className="home-lead-actions action-pair">/);
 });

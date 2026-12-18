@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { EngineSession } from "../../app/mat/engine-session.ts";
 import { clashData } from "../../app/mat/clash-engine.ts";
-import { fightLogEntries } from "../../app/mat/mat-view.ts";
+import { fightLogEntries } from "../../app/mat/fight-log.ts";
 import {
   AUTO_BEAT_MS, autoAllowed, autoFightLog, autoNextCard, autoStyleOf, autoWait, eventCounts, handToAuto, holderAt,
   meritRate, meritSplitWords, percentWords, personToAct, readAutoSpeed, readAutoStyle, skipToResult, stepPaced, switchNow, switchesFromControl,

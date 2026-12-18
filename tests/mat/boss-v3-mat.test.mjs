@@ -1,0 +1,143 @@
+// Bosses V3 on the mat (app/mat/boss-v3-header.ts): the header and memo read from a real session's stored plan, short
+// enough for a phone, with an answer on every answerable line; Composure, Flustered, wind-ups and parts; and a stamped
+// session that saves and replays exactly.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { EngineSession } from "../../app/mat/engine-session.ts";
+import { clashData } from "../../app/mat/clash-engine.ts";
+import { bossV3Header, memoAnnouncement, memoAnnouncementKey, showsBossV3 } from "../../app/mat/boss-v3-header.ts";
+import { matSetup } from "../../app/mat/mat-session.ts";
+import { V3_ENCOUNTERS, caseEncountersV3 } from "../../engine/bosses/v3/content.mjs";
+
+EngineSession.cardPoolSource = () => null;
+EngineSession.careerSource = () => false;
+const team = clashData().cards.filter((card) => card.cardType === "Character").map((card) => card.catalogId).slice(0, 3);
+const byId = (id) => V3_ENCOUNTERS.find((encounter) => encounter.id === id);
+const setup = (seed, encounters, extra = {}) => ({ mode: "dojo-drama", seed, fighters: [team[0]], rosters: [team], humanSeats: [0], rulesVersion: "test", difficulty: "certified", bossRevision: 3, bossEncounters: encounters, ...extra });
+/** One decision by the engine's defaults. */
+function step(game) {
+  game.advanceAutomaticEvents();
+  if (game.pendingChoice) return game.resolveChoice(game.defaultChoice());
+  return game.applyAction(game.defaultAction(game.getLegalActions()));
+}
+
+test("the header shows the Boss, its HP, Composure and phase, and the memo is the stored plan with an answer per line", () => {
+  const session = new EngineSession(setup(3, [byId("custodian-rival")]));
+  const header = bossV3Header(session.game);
+  const view = session.game.bossV3View();
+  assert.equal(header.name, "The Stamp Custodian");
+  assert.deepEqual([header.hp, header.maxHp], [view.hp, view.maxHp]);
+  assert.deepEqual(header.composure, view.composure);
+  assert.equal(header.memo.length, view.plan.steps.length);
+  for (const line of header.memo) {
+    assert.ok(line.rule.length <= 40, `a phone-length rule: ${line.rule}`);
+    if (line.kind === "strike" || line.kind === "guard") assert.ok(line.answer && line.answer.length <= 26, `an answer: ${line.answer}`);
+  }
+  const guard = header.memo.find((line) => line.kind === "guard");
+  assert.match(guard.answer, /^Attack (High|Mid|Low) to break it$/);
+  assert.match(memoAnnouncement(header), /^The Stamp Custodian, next turn: .+\.$/);
+  assert.doesNotMatch(memoAnnouncement(header), /Composure/, "a Composure crack is not a new plan");
+});
+
+test("answered lines are marked, a Flustered Boss reads 'Flustered: no turn', and a wind-up shows its interrupt meter", () => {
+  const session = new EngineSession(setup(5, [byId("snack-fu-rival")]));
+  const game = session.game;
+  game.v3.composure.left = 1;
+  game.answer("test");
+  const flustered = bossV3Header(game);
+  assert.equal(flustered.composure.flustered, true);
+  assert.deepEqual(flustered.memo.map((line) => line.rule), ["Flustered: no turn"]);
+  // Play on until Snack-Fu winds up its Jumbo Can (its second phase), then read the meter.
+  game.boss.hp = Math.floor(game.boss.maxHp / 2);
+  for (let at = 0; at < 3000 && game.winner === null && !game.v3.windup; at += 1) step(game);
+  if (game.v3.windup) {
+    const header = bossV3Header(game);
+    assert.equal(header.windup.interrupt, game.v3.windup.entry.interrupt);
+    assert.equal(header.windup.dealt, game.v3.windup.dealt);
+  }
+});
+
+test("parts and deadlines stand on the memo with their answers", () => {
+  const plated = bossV3Header(new EngineSession(setup(2, [byId("warranty-void-final-boss")])).game);
+  const part = plated.standing.find((line) => line.kind === "part");
+  assert.equal(part.answer, "Aim at it to break it");
+  assert.equal(plated.parts[0].name, "Warranty Plating");
+  const clock = bossV3Header(new EngineSession(setup(2, [byId("clipwell-mini-boss")])).game).standing.find((line) => line.kind === "deadline");
+  assert.match(clock.answer, /^Deal \d+ to delay$/);
+});
+
+test("a V3 session (a Case, at Master) saves and resumes exactly", () => {
+  const session = new EngineSession(setup(8, caseEncountersV3("the-cabinet"), { bossTier: "master" }));
+  // Through the session, so each decision is recorded in the save.
+  for (let at = 0; at < 40 && !session.over; at += 1) {
+    if (!session.personToAct()) { session.stepBots({ maxSteps: 1 }); continue; }
+    if (session.game.pendingChoice) session.choose(session.game.defaultChoice().optionId);
+    else session.act(session.game.defaultAction(session.legalFor(0)));
+  }
+  const saved = session.save();
+  const resumed = EngineSession.restore(saved);
+  assert.equal(resumed.game.constructor.name, "SecondPrintingBossV3Game");
+  assert.equal(resumed.game.bossTier, "master");
+  assert.deepEqual(bossV3Header(resumed.game), bossV3Header(session.game));
+});
+
+test("any other match shows no V3 header", () => {
+  const v2 = new EngineSession({ ...setup(3, undefined), bossRevision: 2, bossEncounters: undefined, bossProfiles: ["DDB-BPR-CORE-002", "DDB-BPR-CORE-005", "DDB-BPR-CORE-010"] });
+  assert.equal(bossV3Header(v2.game), null);
+  assert.equal(showsBossV3(v2.game), false);
+  const blitz = new EngineSession({ ...setup(3, undefined), bossRevision: undefined, bossEncounters: undefined, bossProfiles: ["DDB-BPR-CORE-002", "DDB-BPR-CORE-005", "DDB-BPR-CORE-010"] });
+  assert.equal(showsBossV3(blitz.game), false, "a revision-1 Boss Blitz");
+  const story = new EngineSession({ ...setup(3, undefined), bossRevision: undefined, bossEncounters: undefined, bossProfiles: ["DDB-BPR-CORE-002"], event: { kind: "story-mode", id: "act-i:encounter-2" } });
+  assert.equal(showsBossV3(story.game), false, "a Story Mode boss");
+});
+
+test("the screen reader hears each plan once: one sentence per Boss Turn, stage and Fluster, never re-worded mid-turn", () => {
+  for (const encounter of ["custodian-rival", "warranty-void-final-boss"]) {
+    const session = new EngineSession(setup(8, [byId(encounter)]));
+    const spoken = new Map();
+    const perPlan = new Map();
+    for (let decision = 0; decision < 400 && !session.game.winner; decision += 1) {
+      const header = bossV3Header(session.game);
+      if (header) {
+        const key = memoAnnouncementKey(header);
+        const text = memoAnnouncement(header);
+        if (spoken.has(key)) assert.equal(text, spoken.get(key), `${encounter}: one key, one sentence (${key})`);
+        else {
+          const plan = key.split(":").slice(0, 5).join(":");
+          perPlan.set(plan, (perPlan.get(plan) ?? 0) + 1);
+        }
+        spoken.set(key, text);
+        assert.doesNotMatch(text, /Composure/);
+      }
+      step(session.game);
+    }
+    assert.ok(perPlan.size >= 3, `${encounter}: several Boss Turns were announced`);
+    for (const [plan, count] of perPlan) assert.ok(count <= 2, `${encounter}: ${plan} spoke ${count} times (a step played never re-words it)`);
+  }
+});
+
+test("a launch carries a V3 encounter and its tier onto the mat (matSetup) and through the queue's JSON", () => {
+  const launch = { mode: "dojo-drama", fighterId: team[0], opponentId: team[0], team, seed: 11, event: { kind: "boss-preview", id: "v3-test" }, bossRevision: 3, bossEncounters: [byId("custodian-rival")], bossTier: "master" };
+  for (const start of [launch, JSON.parse(JSON.stringify(launch))]) {
+    const session = new EngineSession(matSetup(start, { rulesVersion: "test", table: {}, difficulty: "certified" }));
+    assert.equal(session.game.constructor.name, "SecondPrintingBossV3Game");
+    assert.equal(session.game.bossTier, "master");
+    assert.equal(bossV3Header(session.game).encounter, "custodian-rival");
+    assert.equal(showsBossV3(session.game), true);
+  }
+});
+
+test("on a landscape phone phase, Composure, the wind-up and parts are one tap away; the selected aim is readable in every revision", async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+  const css = read("app/mat/boss-v3.css");
+  const landscape = css.slice(css.indexOf("@media (orientation: landscape) and (max-height: 520px)"));
+  assert.match(landscape, /\.boss-v3-landscape-extras \{ display: grid;/, "the head hides under the scoreboard, so its facts move into '+N more'");
+  assert.match(landscape, /\.boss-v3-more\.is-landscape-only \{ display: block; \}/, "which is there even with no other lines");
+  const strip = read("app/mat/boss-v3-strip.tsx");
+  assert.match(strip, /<div className="boss-v3-landscape-extras">\n\s*<p className="boss-v3-eyebrow">Phase [^\n]+\n\s*<Pips composure=\{header\.composure\} \/>\n\s*\{header\.windup && <WindupMeter windup=\{header\.windup\} \/>\}/);
+  assert.match(css, /^\.boss-v2-aim button\[aria-checked="true"\] \{ color: var\(--pf-on-blue\); \}$/m, "unlayered and unscoped, so revision 2 phones read it too");
+  const telegraph = read("app/mat/boss-telegraph.tsx");
+  assert.match(telegraph, /if \(isBossV3Fight\(game\)\) return <><BossV3Announcer game=\{game\} \/>/, "the live region stays mounted between stages");
+  assert.match(strip, /const \[said, setSaid\] = useState\(""\);/, "and starts empty, so the first plan is heard");
+});

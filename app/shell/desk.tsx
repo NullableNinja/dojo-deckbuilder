@@ -8,6 +8,8 @@
 import { CoffeeLink } from "../platform/support-links";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import type { CareerSummary } from "../career/career-summary";
+/** Where the Clearance bar leads, in the words its fill measures: the next level, or past the last one the next bonus (never "Level 31"). */
+const goalOf = (summary: CareerSummary) => (summary.progress.maxed ? "the next bonus" : `Level ${summary.level + 1}`);
 import { fighterPortraitUrl } from "../mat/fighter-art";
 import { drawerContent, drawerHint, sealedResult, visibleDrawers, type DrawerContent, type SealOf } from "./desk-drawers";
 import { useMediaQuery } from "../ui/use-media-query";
@@ -206,8 +208,8 @@ export function Desk({ route, focusSearch, live, summary, sealOf, onNavigate, on
         <span className="shell-level-seal" aria-hidden="true">{summary.level}</span>
         <span className="desk-clearance-copy">
           <b>Clearance Level {summary.level}</b>
-          {summary.progress.next !== null && <span className="shell-meter" role="img" aria-label={`${Math.round(summary.fraction * 100)}% of the way to Level ${summary.level + 1}`}><i style={{ width: `${Math.round(summary.fraction * 100)}%` }} /></span>}
-          <small>{summary.merit.toLocaleString()} Merit{summary.progress.next !== null ? ` · ${Math.max(0, summary.progress.next - summary.merit).toLocaleString()} to Level ${summary.level + 1}` : ""}</small>
+          {summary.progress.next !== null && <span className="shell-meter" role="img" aria-label={`${Math.round(summary.fraction * 100)}% of the way to ${goalOf(summary)}`}><i style={{ width: `${Math.round(summary.fraction * 100)}%` }} /></span>}
+          <small>{summary.progress.next !== null ? `${summary.progress.into.toLocaleString()} / ${summary.progress.span.toLocaleString()} Merit to ${goalOf(summary)}` : `${summary.merit.toLocaleString()} Merit`}</small>
         </span>
       </div>}
       {/* Paper-Fu is free: a permanent, quiet way to support it (hidden while no support page is set). */}

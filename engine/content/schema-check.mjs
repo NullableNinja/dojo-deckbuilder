@@ -5,6 +5,7 @@
 
 const typeOf = (value) => (value === null ? "null" : Array.isArray(value) ? "array" : Number.isInteger(value) ? "integer" : typeof value);
 const WORDS = { string: "text in quotes", number: "a number", integer: "a whole number", boolean: "true or false", object: "an object { }", array: "a list [ ]", null: "null" };
+// As in JSON Schema, a whole number also satisfies "number".
 const typeMatches = (value, type) => typeOf(value) === type || (type === "number" && typeOf(value) === "integer");
 const shown = (value) => (typeof value === "string" ? `"${value.length > 40 ? `${value.slice(0, 40)}…` : value}"` : JSON.stringify(value)?.slice(0, 40));
 const fieldName = (path) => (path ? `"${path}"` : "the file");
@@ -23,6 +24,7 @@ export function schemaProblems(value, schema, path = "") {
   const types = [].concat(schema.type ?? []);
   if (types.length && !types.some((type) => typeMatches(value, type))) {
     add(`should be ${types.map((type) => WORDS[type] ?? type).join(" or ")}, but it is ${WORDS[typeOf(value)] ?? typeOf(value)}${value === undefined ? "" : ` (${shown(value)})`}.`, `Write ${WORDS[types[0]] ?? types[0]} here${hint(schema)}.`);
+    // A value of the wrong type gets one problem, not a second one from const or enum as well.
     return problems;
   }
   if (schema.const !== undefined && value !== schema.const) add(`must be ${shown(schema.const)}, not ${shown(value)}.`, `Write ${shown(schema.const)}.`);
@@ -50,6 +52,7 @@ export function schemaProblems(value, schema, path = "") {
       const childPath = path ? `${path}.${key}` : key;
       const childSchema = schema.properties?.[key];
       if (childSchema) problems.push(...schemaProblems(child, childSchema, childPath));
+      // JSON allows no comments, so a drop-in file keeps notes in "$" keys such as "$comment"; they are never unknown.
       else if (schema.additionalProperties === false && !key.startsWith("$")) {
         problems.push({ field: childPath, problem: `${fieldName(childPath)} is not a field this kind of file has.`, fix: `Remove it, or check the spelling against: ${Object.keys(schema.properties ?? {}).join(", ")}.` });
       } else if (schema.additionalProperties && typeof schema.additionalProperties === "object") problems.push(...schemaProblems(child, schema.additionalProperties, childPath));

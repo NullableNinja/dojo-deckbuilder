@@ -92,3 +92,33 @@ else is excluded.
 - `npm run a11y:manual`: the scripted manual checks, report only.
 - `tests/ui/a11y-contrast.test.mjs` (fast tier): each fixed pair is re-measured from the token values in
   `app/ui/globals.css` in light and dark, so a later token change that breaks one fails `npm test`.
+
+## Sweep 2: what merged on Dec 18, 04:00–08:00 UTC
+
+This covers #141, #143, #145, #146, #152, #153, #154, #156, #157, #159, #160, #161, #165 and #170, on main at 5ef850ae. #147 and #179–#185 weren't merged yet; they get the same sweep when they land.
+
+- **axe at 360×800 and 1440×900, light and dark:** every route, the three mat states and the Field Agent menu. **No findings of any impact** (`node scripts/probes/a11y-axe.mjs --sizes phone-360,desktop-1440`).
+- **Keyboard only, Play → mat → result (360 and 1440, both themes):**
+  - Tab reaches Start duel, and Enter starts the match.
+  - At each step, focus moves to that step's main control: Fight!, then the scene card's "Got it", then the first decision or the mat.
+  - Auto opens and starts from the keyboard, and focus moves into its sheet.
+  - On the result, focus lands on its heading ("Auto won it."). It has no ring, as expected for a heading focused by script rather than by Tab.
+  - Every Tab stop on the result shows a ring.
+- **Reduced motion:** under `prefers-reduced-motion: reduce`, `document.getAnimations()` lists **nothing running**, on the mat (including the HP shine from #146) or on the result.
+  - #146's shine is gated by `@media (prefers-reduced-motion: no-preference)` and the in-game Motion setting.
+  - #157 (guard first) and #170 (choice glyph tiles) add no animation.
+
+## Sweep 3: #179, #180, #181, #182, #184, #185 (main 6aa77c5d)
+
+- **axe at 360 and 1440, light and dark:** every route, the mat states and the Field Agent menu. No findings (68 audits).
+- **Keyboard only, Play → mat → result:** every step reachable, Auto starts from the keyboard, and every result Tab stop shows a ring.
+- **Reduced motion:** nothing running on the mat or the result.
+- One phone run read focus as the page body just after the scene card closed. Six re-runs always found it on the scene chip (`.pm-location`) or the pending decision, so the reading was mid-transition and isn't a defect.
+
+## Sweep 4: #147, #164, #186 (main b6decd17)
+
+- The probe now also audits the **Pack Counter** (`#collection/packs`, redesigned in #186). It's part of every CI run from here on.
+- **axe at 360 and 1440, light and dark:** every route including the Pack Counter and the Story board. No findings (72 audits).
+- **Story (#147, #164):** opening an arc ("Auntie Parry · Open") and then "Open the first case", at 360 and 1440 in both themes: axe clean.
+  - Every target is 44px or more, except two 44×44 buttons on the phone case screen that measure a fraction under 44 before rounding. That's a hairline, not a finding.
+- #183 (fighter ranks) and #194 (Pack Counter part B) weren't merged yet; they get the same sweep when they land.

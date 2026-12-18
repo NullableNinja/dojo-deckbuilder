@@ -60,6 +60,7 @@ type Grants = Record<string, number | undefined>;
 const earn = packsJson.earnRules as unknown as {
   currencies: { id: string; exchangeRate?: number }[];
   matchResults: Record<"win" | "loss", Grants>;
+  eligibility: { minimumCompletedRounds: number };
   bonuses: { id: string; grants: Grants }[];
   modes: { mode: string; effortMeritMultiplier?: number }[];
   tables: { id: string; meritShare?: number }[];
@@ -88,6 +89,7 @@ const tempoMaxLead = turn.tempo?.perSpeedLead ? Math.ceil(tempoMax / turn.tempo.
 
 export const FACTS: Readonly<Record<string, string>> = {
   winMerit: String(earn.matchResults.win.merit ?? 0),
+  minimumRounds: String(earn.eligibility.minimumCompletedRounds),
   winTickets: String(earn.matchResults.win["booster-ticket"] ?? 0),
   lossMerit: String(earn.matchResults.loss.merit ?? 0),
   lossStubs: String(earn.matchResults.loss["ticket-stub"] ?? 0),

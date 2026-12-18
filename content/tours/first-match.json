@@ -21,6 +21,7 @@
     "opponent": {
       "catalogId": "ORIENTATION-DUMMY",
       "name": "Crash Test Dummy",
+      "cutout": "crash-test-dummy",
       "flavor": "The Orientation model: rated for one round of new agents, then recycled into a filing cabinet.",
       "hp": 8,
       "stats": { "ATK": "4", "DEF": "1", "Speed": "1" }

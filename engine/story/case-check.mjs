@@ -4,8 +4,14 @@
 // reports through the validator's collector. Pure.
 
 /** A case's own events: what a first run can meet and what only a replay deals (the package guide's targets). */
-export const CASE_BAR = Object.freeze({ firstRun: 12, replayOnly: 6 });
+export const CASE_BAR = Object.freeze({ firstRun: 12, replayOnly: 6, stopBoxes: 4 });
 export const DIFFICULTY_ORDER = Object.freeze(["student", "certified", "master"]);
+
+/**
+ * The boxes a story stop shows a reader: every unconditional beat but its choice, plus one for its conditional lines
+ * (they answer world flags that exclude each other, so a run sees one of them).
+ */
+const boxesShown = (beats) => beats.filter((beat) => beat.kind !== "choice" && !beat.when).length + (beats.some((beat) => beat.kind !== "choice" && beat.when) ? 1 : 0);
 
 /** The rank of a bout's difficulty (student, certified, master), or -1 when it names none. */
 const difficultyRank = (bout) => DIFFICULTY_ORDER.indexOf(bout?.difficulty);
@@ -14,7 +20,7 @@ const difficultyRank = (bout) => DIFFICULTY_ORDER.indexOf(bout?.difficulty);
  * A case's bar (rebuild doc §5.2): its own first-run and replay events, no shared decks on a run, a set piece that is
  * one of its placed story stops, and a verdict bout never easier than the fights.
  */
-export function checkCase(report, file, chapter, events) {
+export function checkCase(report, file, chapter, events, script) {
   const firstRun = events.filter((event) => !event.replayOnly && !event.chainOnly).length;
   const replays = events.filter((event) => event.replayOnly).length;
   if (firstRun < CASE_BAR.firstRun) report.error(file, "events", `a case needs at least ${CASE_BAR.firstRun} events of its own a first run can meet; it has ${firstRun}.`);
@@ -24,6 +30,8 @@ export function checkCase(report, file, chapter, events) {
   const stops = new Set((chapter.storyStops ?? []).map((stop) => stop.scene));
   if (!chapter.setPiece?.scene) report.error(file, "setPiece", "a case names its set piece: { \"scene\": \"<one of its story stops>\", \"label\": \"...\" }.");
   else if (!stops.has(chapter.setPiece.scene)) report.error(file, "setPiece.scene", `"${chapter.setPiece.scene}" is not one of this case's story stops (${[...stops].join(", ")}).`);
+  // The text budget (S1-15): a phone reads a stop in four boxes or fewer, plus its choice.
+  for (const stop of stops) if (boxesShown(script?.scenes?.[stop]?.beats ?? []) > CASE_BAR.stopBoxes) report.error(file, `storyStops.${stop}`, `a case's story stop shows at most ${CASE_BAR.stopBoxes} boxes plus its choice; "${stop}" shows ${boxesShown(script.scenes[stop].beats)}.`);
   const bouts = chapter.bouts ?? {};
   const boss = difficultyRank(bouts.boss);
   if (boss < 0) report.error(file, "bouts.boss.difficulty", `a case sets its verdict bout's difficulty: one of ${DIFFICULTY_ORDER.join(", ")}.`);
@@ -49,6 +57,6 @@ export function checkArcShape(report, context, file, arc, [low, high]) {
   if (count !== 1) report.error(file, "chapters", `a case is one chapter; this one lists ${count}.`);
   for (const id of arc.chapters ?? []) {
     const entry = context.chapters.get(id);
-    if (entry?.chapter && entry.chapter.status !== "planned") checkCase(report, `chapters/${id}/chapter.json`, entry.chapter, entry.events ?? []);
+    if (entry?.chapter && entry.chapter.status !== "planned") checkCase(report, `chapters/${id}/chapter.json`, entry.chapter, entry.events ?? [], entry.script);
   }
 }

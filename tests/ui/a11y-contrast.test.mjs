@@ -93,3 +93,14 @@ test("A11Y-5 / W1-21: the Forge's five steps wrap as plain text, so nothing need
   assert.match(css, /\.forge-step-chips \{ display: flex; flex-wrap: wrap;/);
   assert.doesNotMatch(css, /\.forge-step-chips \{[^}]*(overflow-x|nowrap)/, "no sideways scroll at any width");
 });
+
+test("A11Y-9: a Personnel folder's name tab sits on front-panel manila, so its manila ink reaches 4.5:1 in light and dark", () => {
+  const css = read("app/career/personnel.css");
+  const tab = /\.personnel-folder-tab \{([^}]*)\}/.exec(css)?.[1] ?? "";
+  assert.match(tab, /background: var\(--pf-manila\);/, "not --pf-manila-deep (3.7:1 in dark)");
+  assert.doesNotMatch(tab, /(^|;)\s*color:/, "the tab inherits the folder's manila ink");
+  for (const [theme, tokens] of Object.entries(THEMES)) {
+    const ratio = contrast(resolve(tokens, "var(--pf-manila-ink)"), resolve(tokens, "var(--pf-manila)"));
+    assert.ok(ratio >= 4.5, `${theme}: manila ink on manila is ${ratio.toFixed(2)}:1`);
+  }
+});
