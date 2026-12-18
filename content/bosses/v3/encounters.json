@@ -6,7 +6,7 @@
       "id": "cone-rival",
       "profile": "DDB-BPR-CORE-002",
       "stage": "rival",
-      "hp": 45,
+      "hp": 50,
       "composure": 2,
       "arsenal": [
         "DDB-BAT-BBZ-001",
@@ -94,7 +94,7 @@
       "id": "snack-fu-rival",
       "profile": "DDB-BPR-CORE-009",
       "stage": "rival",
-      "hp": 45,
+      "hp": 72,
       "composure": 2,
       "arsenal": [
         "DDB-BAT-BBZ-003",
@@ -104,7 +104,7 @@
         {
           "id": "out-of-order",
           "name": "Out of Order",
-          "attackBonus": 1,
+          "attackBonus": 2,
           "start": [
             {
               "verb": "deadline",
@@ -140,7 +140,7 @@
           "trigger": {
             "hpFractionAtMost": 0.5
           },
-          "attackBonus": 1,
+          "attackBonus": 2,
           "turns": [
             [
               {
@@ -287,7 +287,7 @@
       "id": "clipwell-mini-boss",
       "profile": "DDB-BPR-CORE-005",
       "stage": "mini-boss",
-      "hp": 54,
+      "hp": 66,
       "composure": 3,
       "arsenal": [
         "DDB-BAT-BBZ-007",
@@ -387,7 +387,7 @@
       "id": "cinder-mini-boss",
       "profile": "DDB-BPR-CORE-008",
       "stage": "mini-boss",
-      "hp": 68,
+      "hp": 78,
       "composure": 4,
       "arsenal": [
         "DDB-BAT-BBZ-009",
@@ -465,7 +465,7 @@
       "id": "buffer-mini-boss",
       "profile": "DDB-BPR-CORE-004",
       "stage": "mini-boss",
-      "hp": 81,
+      "hp": 110,
       "composure": 3,
       "arsenal": [
         "DDB-BAT-BBZ-011",
@@ -542,7 +542,7 @@
       "id": "warranty-void-final-boss",
       "profile": "DDB-BPR-CORE-010",
       "stage": "final-boss",
-      "hp": 94,
+      "hp": 105,
       "composure": 3,
       "arsenal": [
         "DDB-BAT-BBZ-013",
@@ -654,7 +654,7 @@
       "id": "foldwell-final-boss",
       "profile": "DDB-BPR-CORE-003",
       "stage": "final-boss",
-      "hp": 94,
+      "hp": 80,
       "composure": 3,
       "arsenal": [
         "DDB-BAT-BBZ-016",
