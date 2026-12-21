@@ -6,6 +6,16 @@ import { loadCatalog, loadPackage } from "../../scripts/lib/story-package-fs.mjs
 export const CATALOG = loadCatalog(".");
 export const demoRaw = () => loadPackage("act-one-invoices", ".");
 export const demoEnv = () => ({ pkg: indexPackage(demoRaw()), catalog: CATALOG });
+/**
+ * The package with its staging taken off (engine/story/availability.mjs): every act and arc live, for tests of what later
+ * acts do once they ship (hand-offs between acts, the hearing). What players can play today is tested on demoEnv.
+ */
+export function unstagedRaw() {
+  const raw = demoRaw();
+  const { actStatus, ...saga } = raw.package.saga; // eslint-disable-line no-unused-vars
+  return { ...raw, package: { ...raw.package, saga } };
+}
+export const unstagedEnv = () => ({ pkg: indexPackage(unstagedRaw()), catalog: CATALOG });
 
 const RING = ["start", "boss-gate", "event", "story", "bout", "shop", "rest", "treasure", "hazard", "witness", "training", "crossroads", "elite", "key", "event", "shortcut", "witness", "event", "story", "rest", "event", "treasure", "bout", "event"];
 const WING = ["door", "witness", "event", "treasure"];

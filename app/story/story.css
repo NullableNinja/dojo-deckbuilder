@@ -817,3 +817,10 @@ details.saga-ledger-act { border-bottom: 2px solid var(--pf-line-strong); paddin
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-dock:has(> .saga-autopilot.is-running) .saga-autopilot-note { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
   .saga-stopbar { inset: var(--pf-mobile-header-space, 0px) max(260px, 42%) auto 0; width: auto; translate: none; border-width: 0 3px 3px 0; border-style: solid; border-color: var(--pf-action); border-radius: 0; box-shadow: none; }
 }
+/* A run closed because its case is coming soon (story-closed-notice.tsx): the act-opened paper, with two quiet ways on. */
+.saga-closed-notice { display: grid; gap: 8px; }
+.saga-closed-notice p { margin: 0; }
+.saga-closed-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.saga-closed-actions .saga-ghost { color: var(--pf-ink); }
+/* A coming-soon case's dock button: quiet and disabled, never an ember primary. */
+.saga-ghost.saga-chapter-go.is-soon { width: 100%; min-height: 50px; opacity: .75; cursor: not-allowed; }

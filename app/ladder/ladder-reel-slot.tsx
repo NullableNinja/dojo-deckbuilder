@@ -1,6 +1,7 @@
 // The run view's reel slot (app/ladder/ladder-run-view.tsx): where a bout plays out as a reel, either the bout the
 // player just auto-battled from its stop or a bout auto-continue played. The slot owns how a reel is shown; the run
 // view only says which reel is playing and what happens when it closes. Lane 23 (the reel) works here.
+import { useEffect } from "react";
 import { BoutReelDialog } from "../mat/bout-reel-dialog";
 import type { AutoContinue } from "../mat/use-auto-continue";
 import type { Reel } from "./ladder-bout";
@@ -20,8 +21,10 @@ export type ReelRate = 0 | 1 | 2 | 4;
  */
 export function ChainReel({ chain, speed, onSpeed }: { chain: AutoContinue; speed: ReelRate; onSpeed: (rate: ReelRate) => void }) {
   const reel = chain.reel;
+  // The reel starts at the session's rate: its watch verdict counts the fastest rate it ran at (Step counts as 1x).
+  useEffect(() => { if (reel) chain.reelPace(speed); }, [reel, speed]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!reel) return null;
-  return <BoutReelDialog host="inline" beats={reel.beats} start={reel.start} place={reel.place} cardName={cardName} fighters={[reelFighter(reel, 0), reelFighter(reel, 1)]} eyebrow={`Auto-continue · ${reel.place}`} finishLabel="Carry on" speed={speed} onSpeed={onSpeed} closeAfterMs={1400} onClose={chain.reelDone} onTakeOver={chain.takeOver} />;
+  return <BoutReelDialog host="inline" beats={reel.beats} start={reel.start} place={reel.place} cardName={cardName} fighters={[reelFighter(reel, 0), reelFighter(reel, 1)]} eyebrow={`Auto-continue · ${reel.place}`} finishLabel="Carry on" speed={speed} onSpeed={onSpeed} closeAfterMs={1400} onSkip={chain.reelSkip} onBeat={chain.reelBeat} onClose={chain.reelDone} onTakeOver={chain.takeOver} />;
 }
 
 /** The bout the player auto-battled from its stop, told as a reel, with the switch that carries on into auto-continue and

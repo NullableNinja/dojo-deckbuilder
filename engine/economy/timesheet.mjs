@@ -187,8 +187,12 @@ export function mergeTimesheets(left, right) {
 /**
  * A match receipt tagged with how it was played, as the reward door files it (app/career/career.ts fileResult): a bout
  * played by hand carries no tag; any other source names itself, with "Keep going unpaid" and a watched reel's speed
- * when they apply. A preview of the same filing (the Ladder reel's "+N Merit" stamp) tags it the same way.
+ * when they apply, and a watched reel's seconds on screen and beats. A preview of the same filing (the Ladder reel's
+ * "+N Merit" stamp) tags it the same way.
  */
-export function timesheetReceipt(receipt, source, { unpaid = false, speed = 1, watchedSeconds } = {}) {
-  return source === "hand" ? receipt : { ...receipt, timesheet: { source, ...(unpaid ? { unpaid: true } : {}), ...(speed > 1 ? { speed } : {}), ...(Number.isFinite(watchedSeconds) ? { watchedSeconds: Math.round(watchedSeconds * 10) / 10 } : {}) } };
+export function timesheetReceipt(receipt, source, { unpaid = false, speed = 1, watchedSeconds, reelBeats } = {}) {
+  if (source === "hand") return receipt;
+  const seconds = Number.isFinite(watchedSeconds) ? { watchedSeconds: Math.round(watchedSeconds * 10) / 10 } : {};
+  const beats = Number.isInteger(reelBeats) && reelBeats > 0 ? { reelBeats } : {};
+  return { ...receipt, timesheet: { source, ...(unpaid ? { unpaid: true } : {}), ...(speed > 1 ? { speed } : {}), ...seconds, ...beats } };
 }

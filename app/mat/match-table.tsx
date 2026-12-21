@@ -54,7 +54,7 @@ import { EventContextStrip } from "./event-context-strip";
 import { playFoleyCues, setFoleySettings, useFoleySettings } from "../ui/paper-foley";
 import { aimedAction, BossTelegraphStrip, equipSheetVariants } from "./boss-telegraph";
 import { CharacterCard, type CharacterCardData } from "../cards/character-card";
-import { CardPicture, isDigitalCard, DockRow, OfferChip, type DeskView, TargetChips, dockButtons, dockExtras, PHASE_WORD, SeatContext, actionHint, answerHint, bossTitle, coachLine, dockLabel, handHeading, primaryAction, type MatCard } from "./mat-parts";
+import { CardPicture, isDigitalCard, DockRow, OfferChip, type DeskView, TargetChips, dockButtons, dockExtras, phaseWord, SeatContext, actionHint, answerHint, bossTitle, coachLine, dockLabel, handHeading, primaryAction, type MatCard } from "./mat-parts";
 import { PhoneMat, usePhoneMat, type PhoneMatProps } from "./phone-mat";
 import { useHandRaise } from "./use-hand-raise";
 import { phoneDecision } from "./phone-decisions.ts";
@@ -298,6 +298,8 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const selected = selectedId ? human.hand.find((card) => card.instanceId === selectedId) ?? null : null;
   const exchange = useMemo(() => turnExchange(latestExchange(game), game), [tick]); // eslint-disable-line react-hooks/exhaustive-deps
   const log = useMemo(() => fightLog(game, HUMAN), [tick, HUMAN]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The newest filing with its event type, so the phone mat can leave out what the arena already shows (a scene change).
+  const latest = useMemo(() => { const entry = fightLogEntries(game, HUMAN, 1)[0]; return entry ? { text: entry.line, kind: entry.kind } : null; }, [tick, HUMAN]); // eslint-disable-line react-hooks/exhaustive-deps
   const incoming = incomingAttack(game, HUMAN);
   const incomingAttacker = game.pendingChoice?.playerId === HUMAN ? game.pendingChoice.attackerId ?? null
     : declared && declared.playerId !== HUMAN && game.players[declared.playerId]?.targetId === HUMAN ? declared.playerId : null;
@@ -566,7 +568,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
         ownsDecision: yourTurn, pending: game.pendingChoice, selectedName: selectedUse?.name ?? null, damage: previews.takeTheHit }),
       manual: auto.allowed, buttons, extras, tags: legal.filter((action) => action.type === "tag"), tag: act,
     },
-    arena: { incoming, exchange, latest: log[0] ?? null, coach: guided ? coach : null, takeTheHit: previews.takeTheHit, thinking, vfx, location: currentLocation },
+    arena: { incoming, exchange, latest, coach: guided ? coach : null, takeTheHit: previews.takeTheHit, thinking, vfx, location: currentLocation },
     open: { inspect: setInspected, loadout: setLoadoutSeat, combos: setCombosSeat, desk: setDeskView, log: () => setLogOpen(true), exit: requestLeave, tableLayout: () => layout.setLayout("table"), reference },
     sound: { on: sound.enabled, toggle: () => setFoleySettings({ enabled: !sound.enabled }) },
     auto,
@@ -577,7 +579,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   };
   const pill = !over && <nav className={`qd-action-pill pill-${phase}`} aria-label="Next legal action">
     <dl className="qd-hand-counters" aria-label="Hand counters"><div><dt>Deck</dt><dd>{human.deck.length}</dd><DeckRiffle events={game.events} seat={HUMAN} still={reducedMotion} /></div><div><dt>Discard</dt><dd>{human.discard.length}</dd></div><div><dt>Attacks</dt><dd>{human.attackCount ?? 0}</dd></div><div><dt>Practice</dt><dd>{human.practiceUsed ? "Used" : "Ready"}</dd></div><div className="is-focus"><dt>Focus</dt><dd>{human.focus}</dd></div></dl>
-    <p className="qd-action-pill-status"><span>{PHASE_WORD[phase]}</span><b>{dockLabel(game, phase, selected, handChoice, HUMAN)}</b></p>
+    <p className="qd-action-pill-status"><span>{phaseWord(game, phase)}</span><b>{dockLabel(game, phase, selected, handChoice, HUMAN)}</b></p>
     <DockRow className="qd-action-pill-buttons" buttons={buttons} prefix="qd-pill" />
     {extras.answers.length > 0 && <div className="qd-action-pill-extras" role="group" aria-label="Equipment and Combos you can use now">{extras.answers.map((extra) => <button type="button" onClick={extra.run} key={extra.id} title={extra.title}><span>{extra.kicker}</span><b>{extra.label}</b></button>)}</div>}
     {extras.exhausts.length > 0 && <div className="qd-action-pill-extras" role="group" aria-label="Available Equipment actions">{extras.exhausts.map((extra) => <button type="button" onClick={extra.run} key={extra.id} title={extra.title}><span>{extra.kicker}</span><b>{extra.label}</b></button>)}</div>}
@@ -600,7 +602,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
 
     <h1 ref={headingRef} className="sr-only" tabIndex={-1}>{matHeading(session.setup, game.round)}</h1>
     <ShuffleAnnouncer events={game.events} human={HUMAN} name={(seat) => game.players[seat]?.character.name ?? "The opponent"} />
-    <AutoSeatLayer auto={auto} setup={session.setup} variant={phone ? "phone" : "desk"} position={{ round: game.round, fighter: human.character.name, hp: `${human.hp}/${human.maxHp}`, prompt: phase === "ai-ready" ? "The opponent moves before your next choice." : PHASE_WORD[phase] }} />
+    <AutoSeatLayer auto={auto} setup={session.setup} variant={phone ? "phone" : "desk"} position={{ round: game.round, fighter: human.character.name, hp: `${human.hp}/${human.maxHp}`, prompt: phase === "ai-ready" ? "The opponent moves before your next choice." : phaseWord(game, phase) }} />
     {onKeep && <LeaveMatSheet open={leaveOpen} variant={phone ? "phone" : "desk"} auto={auto} onKeep={() => { setLeaveOpen(false); onKeep(); }} onAbandon={() => { setLeaveOpen(false); onExit(); }} onClose={() => setLeaveOpen(false)} />}
     {awayCard && auto.finished && over && <AutoFinishedCard facts={finishedFacts(game, HUMAN, filed?.payroll)} placement="mat" onSee={() => { setSawEnding(true); setAwayCard(false); auto.dismissFinished(); }}
       onWatch={finished && reelable(finished) ? () => setWatching(finished) : undefined} />}

@@ -235,7 +235,9 @@ test("an old Ladder record is grandfathered: its best floor counts as reached by
 /** A receipt for a bout played on orders, as the page files it. */
 const receiptFor = (run, n) => ({ matchId: `orders-${run.id}-${n}`, mode: "quick-duel", table: "auto-battle", result: "win", rounds: 6, difficulty: "master", promotions: 0, opponents: 1, played: {} });
 
-test("the Timesheet is never exceeded: orders runs on one day pay at most the allowance, then stop or keep going unpaid", () => {
+// Brief view (and any bout whose reel was not watched to its end) files as auto-continue, charged to the Timesheet; a
+// Watch-view reel played to its end files as ladder-watched instead (tests/ladder/ladder-chain-split-filing.test.mjs).
+test("Brief view: the Timesheet is never exceeded: orders runs on one day pay at most the allowance, then stop or keep going unpaid", () => {
   let state = economy.newCareer({ profileId: "orders", createdAt: `${DAY}T09:00:00Z`, rngSeed: 3 });
   // Auto-continue's room, shared with the Ladder's auto-battle (owner, Dec 17).
   const allowance = economy.timesheet(state, DAY, "auto-continue").allowance;
@@ -268,7 +270,7 @@ test("the Timesheet is never exceeded: orders runs on one day pay at most the al
   assert.ok(tally.bouts > 0 && tally.unpaid === tally.bouts && tally.merit === 0);
 });
 
-test("a bout played unpaid pays 0 Merit and earns 0 Seniority (no Personnel filing); a paid one files both", () => {
+test("Brief view: a bout played unpaid pays 0 Merit and earns 0 Seniority (no Personnel filing); a paid one files both", () => {
   const run = newRun(FIGHTER, 12, AT);
   const bout = autoBattle(run, { table: TABLE, style: "balanced", names: String });
   for (const unpaid of [true, false]) {
