@@ -68,6 +68,7 @@ export function poseForMoment(seatId: number, moment: PoseMoment): PoseId | null
   const zone = moment.zone ?? "";
   if (moment.vfx === "ko") return "ko-flat";
   if (moment.vfx === "promotion") return "belt-up-bow";
+  if (moment.vfx === "attack" && (moment.events ?? []).some((event) => event.type === "perk-landed" && event.action === "signatureMove" && event.player === seatId)) return "signature-attack";
   if (moment.vfx === "attack") return moment.reversal ? "reversal" : zone === "High" ? "strike-high" : zone === "Low" ? "strike-low" : "strike-mid";
   // An unblocked strike that does no damage (a Barrier, a prevention) reads as an evasion, not a flinch.
   if (moment.vfx === "hit") return moment.damage === 0 ? MOMENT_POSES.evade : (moment.damage ?? 0) >= HEAVY_DAMAGE ? "heavy-hit" : "hit-reel";
