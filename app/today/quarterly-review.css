@@ -28,15 +28,27 @@
 .qr-body { grid-area: body; min-width: 0; display: grid; gap: 13px; }
 .qr-scorecard { min-width: 0; padding: 12px 13px 4px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface); }
 .qr-scorecard h3 { margin: 0 0 8px; font: 400 19px/1.1 var(--pf-display); }
-.qr-next-reward { display: grid; gap: 4px; margin-top: 9px; color: var(--pf-ink-soft); font-size: 14px; }
-/* The review meter: native <progress> for its meaning, drawn as a paper track with a brass fill in both themes. The fill
-   is the text brass: the fill brass is 2.2:1 on paper by day, under the 3:1 a meter's fill needs against its track. */
-.qr-next-reward progress { width: 100%; height: 14px; appearance: none; border: 1.5px solid var(--pf-muted); border-radius: 2px; background: var(--pf-surface); color: var(--pf-brass-text); }
-.qr-next-reward progress::-webkit-progress-bar { background: var(--pf-surface); }
-.qr-next-reward progress::-webkit-progress-value { background: var(--pf-brass-text); }
-.qr-next-reward progress::-moz-progress-bar { background: var(--pf-brass-text); }
+/* The damage meter (app/today/quarterly-coaching-fan.tsx): native <progress> for its meaning, drawn as a paper track with a
+   brass fill in both themes, and a notch per milestone of the attempt's table drawn on it ahead of time. The fill is the
+   text brass: the fill brass is 2.2:1 on paper by day, under the 3:1 a meter's fill needs against its track. Each notch
+   wears a ring of the card's paper, so it reads on the fill and on the empty track alike. */
+.qr-meter { display: grid; gap: 4px; margin-top: 9px; color: var(--pf-ink-soft); font-size: 14px; }
+.qr-meter-next { margin: 0; color: var(--pf-ink); font-weight: 700; }
+.qr-meter-bar { position: relative; padding-bottom: 20px; }
+.qr-meter progress { display: block; width: 100%; height: 14px; appearance: none; border: 1.5px solid var(--pf-muted); border-radius: 2px; background: var(--pf-surface); color: var(--pf-brass-text); }
+.qr-meter progress::-webkit-progress-bar { background: var(--pf-surface); }
+.qr-meter progress::-webkit-progress-value { background: var(--pf-brass-text); }
+.qr-meter progress::-moz-progress-bar { background: var(--pf-brass-text); }
+.qr-meter-notches { position: absolute; inset: 0 0 auto; height: 14px; margin: 0; padding: 0; list-style: none; }
+.qr-meter-notches li { position: absolute; top: -3px; left: var(--notch-at); width: 2px; height: 20px; translate: -1px 0; background: var(--pf-muted); box-shadow: 0 0 0 1.5px var(--pf-surface); }
+.qr-meter-notches li:last-child { translate: -2px 0; }
+.qr-meter-notches span { position: absolute; top: 22px; left: 50%; translate: -50% 0; color: var(--pf-muted); font: 700 11px/1 var(--pf-mono); white-space: nowrap; }
+.qr-meter-notches li:last-child span { left: auto; right: 0; translate: none; }
+.qr-meter-notches .is-reached { background: var(--pf-ink); }
+.qr-meter-notches .is-reached span { color: var(--pf-ink-soft); }
+.qr-meter-notches .is-next { top: -5px; width: 4px; height: 24px; background: var(--pf-action); }
+.qr-meter-notches .is-next span { top: 26px; color: var(--pf-action-text); font-weight: 800; }
 .qr-rewards { display: grid; gap: 4px; margin: 0 0 10px; padding-left: 20px; }
-.qr-reward-gap { color: var(--pf-ink-soft); font-size: 14px; }
 /* W2-08: the Manager's Equipment as a dossier chip, one button (art, name, first rule, a chevron) that opens the card. */
 .qr-equipment { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; grid-area: equipment; width: 100%; max-width: 30rem; min-height: 64px; padding: 6px 10px 6px 6px; text-align: left; color: var(--pf-ink); background: var(--pf-surface); border: 2px solid var(--pf-line-strong); border-left: 6px solid var(--pf-manila-deep); border-radius: 4px 10px 6px 4px; box-shadow: 3px 4px 0 var(--pf-line-strong); font: inherit; cursor: pointer; transition: translate .12s ease, box-shadow .12s ease; }
 .qr-equipment img, .qr-equipment-art { display: block; width: 44px; height: 60px; object-fit: cover; border: 1.5px solid var(--pf-line-strong); border-radius: 3px; background: var(--pf-manila); }
@@ -99,27 +111,30 @@
 .qr-call-score dt { overflow: hidden; color: var(--pf-ink-soft); font: 800 12px/1.2 var(--pf-label); letter-spacing: .06em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
 .qr-call-score dd { flex: none; margin: 0 0 0 auto; font: 800 15px/1.2 var(--pf-mono); }
 .qr-rules { flex-basis: 100%; margin: 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.35; }
-.qr-call-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.qr-plan { display: grid; align-content: start; gap: 4px; min-height: 44px; padding: 10px 12px; text-align: left; border: 2px solid var(--pf-line-strong); border-radius: 4px 10px 6px 4px; color: var(--pf-ink); background: var(--pf-surface); box-shadow: 3px 3px 0 var(--pf-line-strong); cursor: pointer; }
+/* The plans fan up as three cards (x-factor proposal 12): side by side at every size, so each call reads, on the mat's
+   classic fan arc (--fan-r, --fan-drop from app/mat/hand-layouts.ts fanSlots) turning about a point below the row. */
+.qr-fan { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 4px 6px 0; list-style: none; }
+.qr-fan-slot { display: grid; transform: translateY(var(--fan-drop)) rotate(var(--fan-r)); transform-origin: 50% 100%; }
+.qr-fan-slot:has(.is-current) { z-index: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) .qr-fan-slot { animation: qr-fan-up .32s cubic-bezier(.2, .9, .3, 1.1) both; animation-delay: calc(var(--fan-i) * 60ms); }
+}
+@keyframes qr-fan-up { from { opacity: 0; transform: translateY(28px) rotate(0deg); } }
+.qr-plan { display: grid; align-content: start; gap: 4px; min-height: 44px; height: 100%; padding: 10px 12px; text-align: left; border: 2px solid var(--pf-line-strong); border-radius: 4px 10px 6px 4px; color: var(--pf-ink); background: var(--pf-surface); box-shadow: 3px 3px 0 var(--pf-line-strong); cursor: pointer; }
 .qr-plan b { font: 400 17px/1.05 var(--pf-display); text-transform: uppercase; }
-.qr-plan b small { color: var(--pf-brass-text); font: 700 10px/1 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; }
-:root[data-theme="dark"] .qr-plan b small { color: var(--pf-brass); }
+.qr-plan-tag { justify-self: start; padding: 2px 4px; white-space: nowrap; border: 1.5px solid var(--pf-brass); border-radius: 2px; color: var(--pf-brass-text); font: 800 10px/1.2 var(--pf-label); letter-spacing: .03em; text-transform: uppercase; }
 .qr-plan span { color: var(--pf-ink-soft); font-size: 13px; line-height: 1.35; }
-.qr-plan.is-current { border-color: var(--pf-brass); }
+.qr-plan.is-current { border-color: var(--pf-brass); box-shadow: 3px 3px 0 var(--pf-brass); }
 .qr-plan:hover { border-color: var(--pf-action); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--pf-line-strong); }
 .qr-plan:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 .qr-calls { color: var(--pf-ink-soft); font-size: 13.5px; }
-@media (max-width: 720px) { .qr-call-plans { grid-template-columns: minmax(0, 1fr); } .qr-plan { padding: 8px 10px; } }
-/* While the coach's call is open on a short phone the fight picture gives up its height, so all three plans are on screen
-   without scrolling inside the pop-up (mobile audit ladder-5). */
-@media (max-height: 760px) {
+/* A portrait phone: three cards to a row in thumb reach at the foot of the reel, the type a step smaller. */
+@media (max-width: 720px) { .qr-plan { padding: 8px 7px; } .qr-plan b { font-size: 15px; } .qr-plan span { font-size: 12.5px; } }
+/* While the coach's call is open on a short phone, or any portrait phone, the fight picture gives up its height, so the
+   meter and the fanned plans sit on screen in thumb reach without scrolling inside the pop-up (mobile audit ladder-5). */
+@media (max-height: 760px), (max-width: 720px) and (orientation: portrait) {
   .bout-reel:has(.qr-call) .bout-reel__stage { min-height: 0; }
   .bout-reel:has(.qr-call) .reel-standee img { height: clamp(80px, 13vh, 120px); }
-}
-/* A phone held sideways (667x375): the three plans sit side by side, so the last one is not cut by the pop-up's edge. */
-@media (max-height: 500px) and (orientation: landscape) {
-  .qr-call-plans { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .qr-plan { padding: 8px 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .qr-plan:hover { transform: none; } .qr-equipment, .qr-equipment:active { transition: none; translate: none; } }
 

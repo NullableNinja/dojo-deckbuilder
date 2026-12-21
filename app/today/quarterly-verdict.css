@@ -1,0 +1,3 @@
+/* The line naming the next Quarterly Review milestone (app/today/quarterly-verdict.tsx), on the review page and on the
+   mat's result alike. */
+.qr-reward-gap { color: var(--pf-ink-soft); font-size: 14px; }

@@ -56,8 +56,8 @@ test("the Guarded shield's glyph reaches 3:1 on the guard colour in both themes"
 
 test("the review meter's fill reaches 3:1 on its track in both themes", () => {
   const file = "app/today/quarterly-review.css";
-  const track = tokenOf(file, ".qr-next-reward progress::-webkit-progress-bar", "background");
-  assertThreeToOne(["::-webkit-progress-value", "::-moz-progress-bar"].map((part) => [part, tokenOf(file, `.qr-next-reward progress${part}`, "background"), track]));
+  const track = tokenOf(file, ".qr-meter progress::-webkit-progress-bar", "background");
+  assertThreeToOne(["::-webkit-progress-value", "::-moz-progress-bar"].map((part) => [part, tokenOf(file, `.qr-meter progress${part}`, "background"), track]));
 });
 
 test("every tier of the result's HP bar reaches 3:1 on its track in both themes", () => {
@@ -127,7 +127,7 @@ test("the Forge's Gold Star spend takes the shared disabled look when it is bloc
 
 test("the empty review meter shows its edge: the border reaches 3:1 on the scorecard in both themes", () => {
   const file = "app/today/quarterly-review.css";
-  const border = /border: [\d.]+px solid var\((--pf-[\w-]+)\)/.exec(ruleOf(file, ".qr-next-reward progress").body);
+  const border = /border: [\d.]+px solid var\((--pf-[\w-]+)\)/.exec(ruleOf(file, ".qr-meter progress").body);
   assert.ok(border, "the meter has a token border");
   assertThreeToOne([["the meter's border on its card", border[1], tokenOf(file, ".qr-scorecard", "background")]]);
 });
