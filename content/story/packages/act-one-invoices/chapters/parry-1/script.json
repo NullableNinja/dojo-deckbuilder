@@ -17,33 +17,40 @@
       ],
       "beats": [
         {
-          "kind": "action",
-          "text": "You put a thumb on the reception bell. Before you can ring it, the printer under an orange casserole dish starts to rattle.",
-          "cue": {
-            "visual": "impact"
-          },
+          "kind": "caption",
+          "text": "Entry. I'm Ida, the Dojo's night receptionist. Whatever happens here after dark, I write in this book: the Night Book.",
           "onstage": [],
-          "id": "v03-field-agent"
+          "id": "v03-field-agent",
+          "delivery": "night_book"
         },
         {
           "kind": "caption",
           "delivery": "night_book",
-          "text": "Entry. Tuesday. Eleven fifty-two p.m. A casserole dish full of invoices has been delivered to the front desk. Noted.",
-          "id": "b2"
+          "text": "11:52 p.m. A casserole dish full of invoices, left on my desk. Auntie Parry, who runs our kitchen, opens it with you, our new Field Agent.",
+          "id": "b2",
+          "onstage": [
+            "DDB-CHR-CORE-001"
+          ]
         },
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-001",
-          "text": "Forty-one. Rescue of one Steve from a drill, a vending machine and both of his shoelaces. They've billed the boy for being caught.",
+          "text": "Forty-one bills, all to Steve, our clumsiest pupil: one for every time somebody caught him. They've billed the boy for being caught.",
           "id": "b3",
           "cue": {
             "visual": "reveal"
-          }
+          },
+          "onstage": [
+            "DDB-CHR-CORE-001"
+          ]
         },
         {
           "kind": "action",
-          "text": "Under the last invoice, a note in round handwriting. “Lid at falling class. Bring the person who keeps catching Steve. G.”",
-          "id": "b4"
+          "text": "Every bill comes off the Auditor's new terminal: each catch counts as a lesson. Under them, a note: “Bring the catcher to falling class. G.”",
+          "id": "b4",
+          "onstage": [
+            "DDB-CHR-CORE-001"
+          ]
         }
       ]
     },
@@ -63,25 +70,25 @@
       "beats": [
         {
           "kind": "action",
-          "text": "The next evening you carry the dish to falling class. Gramma has chalked a square on the mat just wide enough for one person.",
+          "text": "Next evening, falling class. Gramma Uppercut, who has taught this Dojo how to fall for forty years, chalks a square on the mat.",
           "id": "m1"
         },
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-014",
-          "text": "Stand in the square, dear. Steve asked to learn the fall. The machine thinks he asked for a rescue. We can ask him which.",
+          "text": "Steve asked to learn to fall. The terminal says every catch was a lesson he bought. Let's ask him which it was.",
           "id": "m2"
         },
         {
           "kind": "caption",
           "delivery": "memo",
-          "text": "Any registered party may contest a record by a witnessed demonstration bout. Send the Department a paper copy. Do not send the soup.",
+          "text": "Dojo rule: any bill can be challenged with a witnessed bout. Win the bout, and the bill is void.",
           "id": "m3"
         },
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-001",
-          "text": "Then we demonstrate. Agent, read each invoice back to the person it names. If they want Steve to pay, they can say so to his face.",
+          "text": "Then we fight it. Agent, read each bill to the person it names. If they want Steve to pay, they can say so to his face.",
           "id": "m4"
         },
         {
@@ -144,24 +151,24 @@
         {
           "kind": "line",
           "speaker": "NPC-TEMP-AUDITOR",
-          "text": "Just reconciling! Sorry. Each catch is a lesson, and a lesson is billable. I'll put it on Steve's tray.",
+          "text": "Just reconciling! I'm the Temporary Auditor, sent down by the office upstairs. A catch is a lesson, and lessons are billable. Sorry!",
           "id": "p1"
         },
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-023",
-          "text": "Steve can have my tray. It's paid for. By me. In dumplings. Write that down, please.",
+          "text": "I'm Bento, I cook here. Steve can have my tray: it's paid for, by me. Write that down, please.",
           "id": "p2"
         },
         {
           "kind": "action",
-          "text": "You move Gramma's knitting bag out of the landing square. Orange plastic shows through the wool.",
+          "text": "Parry and Gramma have shared Thursday dinner for thirty years, bar the year Gramma put mustard in Parry's potato salad. It still comes up.",
           "id": "p3"
         },
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-001",
-          "text": "That lid was under your elbow the night you put mustard in my potato salad. One clean bout, and you can keep it till Thursday.",
+          "text": "You've had my dish lid since the night of the mustard, Gramma. One clean bout, and you can keep it till Thursday.",
           "id": "p4"
         }
       ]
@@ -183,7 +190,7 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-014",
-          "text": "One clean bout. The Agent marks where your feet began. And Parry, ask for a hand when you want one. I'll be right here.",
+          "text": "One clean bout. Agent, you take Parry's place on the mat. And Parry: ask before you catch. I'll be right here.",
           "id": "v1"
         }
       ]
@@ -207,12 +214,12 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-001",
-          "text": "I hit the mat. The mat sent no bill. Agent, read me the small print on the first one.",
+          "text": "I hit the mat, and the mat sent no bill. Agent, read me the small print on the first one.",
           "id": "w1"
         },
         {
           "kind": "action",
-          "text": "You hold the first invoice flat. “Instructional, per Incident Report WX-19, section 4. Family Wellness Exhibition.”",
+          "text": "The bill cites one old report: “Family Wellness Exhibition. All help given that night counts as instruction.”",
           "id": "w2",
           "cue": {
             "visual": "reveal"
@@ -221,12 +228,12 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-001",
-          "text": "The night a folding chair went through our roof. That report was about a roof. How does catching a boy turn into roof damage?",
+          "text": "The Wellness show? That's the night a folding chair went through the roof. What has that got to do with catching a boy?",
           "id": "w3"
         },
         {
           "kind": "action",
-          "text": "At WX-19, Gramma's needles stop. The orange lid hangs between her hands.",
+          "text": "Gramma's knitting needles stop.",
           "id": "b5",
           "cue": {
             "visual": "quiet"
@@ -235,7 +242,7 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-014",
-          "text": "It was a teaspoon, dear.",
+          "text": "Everything, dear. That fight began with my teaspoon of mustard in your salad. The office upstairs wrote it up. Now all kindness is a bill.",
           "id": "b6"
         },
         {
@@ -309,7 +316,7 @@
         {
           "kind": "caption",
           "delivery": "night_book",
-          "text": "Eleven forty. Mrs. Parry asked to use the desk phone. She said “the part about the spoon” and then listened for a long time.",
+          "text": "11:40. One bill torn up, forty to go. Every one leads back to that report, and to the office upstairs. Tomorrow, the rest of the Dojo.",
           "id": "w5"
         }
       ]

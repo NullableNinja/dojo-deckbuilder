@@ -17,13 +17,13 @@
         {
           "kind": "caption",
           "delivery": "night_book",
-          "text": "Entry. Wednesday. Mr. Carl laid a blue coupon beside Steve's pink invoice. The same little box is ticked on both.",
+          "text": "Entry. Wednesday. Coupon Carl, who sold four-cent lessons to pupils who couldn't pay more, brings a coupon. Same tick box as Steve's bills.",
           "id": "o1"
         },
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-006",
-          "text": "I sold memberships for four cents to anyone who couldn't afford a lesson. I folded the price under. Now every copy renews itself.",
+          "text": "I folded the price under so nobody felt cheap. Now the terminal renews every copy, forever, and bills each renewal as a lesson.",
           "cue": {
             "visual": "reveal"
           },
@@ -32,7 +32,7 @@
         {
           "kind": "caption",
           "delivery": "memo",
-          "text": "Renewal: automatic, at the discretion of the Administrator.",
+          "text": "New small print, added last month: “Renews automatically. Each renewal is a billable lesson.”",
           "id": "o5"
         },
         {
@@ -139,7 +139,7 @@
       "beats": [
         {
           "kind": "action",
-          "text": "Carl takes out the four-cent receipt himself. Your thumb, on the sleeve's back pocket, finds a smaller paper folded round a navy thread.",
+          "text": "Carl takes out the four-cent receipt himself. In the sleeve's back pocket, you find a smaller slip.",
           "cue": {
             "visual": "reveal"
           },
@@ -148,19 +148,19 @@
         {
           "kind": "caption",
           "delivery": "minutes",
-          "text": "Clearance counter. One jar of mustard, sharp. Morning of the nineteenth Family Wellness Exhibition. No exchanges, even opened.",
+          "text": "Clearance counter. One jar of mustard, sharp. Sold the morning of the Family Wellness Exhibition.",
           "id": "p4"
         },
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-006",
-          "text": "You found that one, not me. I sold that jar. Best markdown I ever made. I never said who bought it, and I'm not starting tonight.",
+          "text": "I sold that jar. Best markdown I ever made. I never asked who bought it.",
           "id": "p5"
         },
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-001",
-          "text": "Navy. Hm. One round, Carl. Then I'd like a minute.",
+          "text": "I know who, Carl. One round. Then I'd like a minute.",
           "id": "p7"
         }
       ]
@@ -238,7 +238,7 @@
         {
           "kind": "caption",
           "delivery": "night_book",
-          "text": "Mrs. Parry asked me to leave a line blank. She would tell me later what she wanted on it. I left two, in case.",
+          "text": "Mrs. Parry asked me to keep the mustard receipt with the Night Book. Evidence, she said, for whoever asks.",
           "id": "w7"
         }
       ]

@@ -16,7 +16,7 @@
       "beats": [
         {
           "kind": "action",
-          "text": "The hatch bell and the terminal beep at the same time. Bento takes the bell down.",
+          "text": "The lunch hatch. Master Bento Blitz, the Dojo's cook, has fed anyone hungry for free for years. Today his terminal beeps.",
           "id": "o1"
         },
         {
@@ -88,7 +88,7 @@
       "beats": [
         {
           "kind": "action",
-          "text": "Bento opens the recipe box. The oldest card is potato salad, Parry's name on the back, dated a year before the first meal charge.",
+          "text": "Bento opens the recipe box. The oldest card is free lunch for the whole class, dated years before the first meal bill.",
           "cue": {
             "visual": "reveal"
           },
@@ -96,7 +96,7 @@
         },
         {
           "kind": "action",
-          "text": "“Needs nerve,” someone has written in the margin. Parry covers it with her thumb before she passes the card to you.",
+          "text": "Behind it, Parry's potato salad, the one from the mustard night. “Gramma's version” is written on the back. Parry covers it with her thumb.",
           "cue": {
             "visual": "quiet"
           },
@@ -105,7 +105,7 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-001",
-          "text": "That's not my handwriting, dear. Copy the date. Leave the margin.",
+          "text": "Copy the date, dear. Leave the mustard out of it.",
           "id": "p4"
         },
         {

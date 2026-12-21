@@ -17,7 +17,7 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-033",
-          "text": "It says one black coffee. Four inches lower it says I teach black belts. I'd like to keep the coffee and give back the four inches.",
+          "text": "I'm Steve. I fall over a lot. This bill says I teach black belts now, at a premium. I'd like to keep the coffee and give back the belt.",
           "id": "o2"
         },
         {
@@ -29,7 +29,7 @@
         {
           "kind": "caption",
           "delivery": "night_book",
-          "text": "Foldwell. That name is printed at the top of my pay slip. I always thought it was the agency's. I will check the drawer tonight.",
+          "text": "Foldwell. That's the company that runs the office upstairs, the one that sent the Auditor. Their name is on my pay slip too.",
           "cue": {
             "visual": "reveal"
           },
@@ -37,7 +37,7 @@
         },
         {
           "kind": "action",
-          "text": "On the rack by the door hangs a black belt with your initials on the tag. The white belt you were issued is still creased from the packet.",
+          "text": "On the rack by the door: a black belt with your initials. The terminal promoted you too, so it can bill your lessons.",
           "id": "o7"
         },
         {
@@ -100,7 +100,7 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-029",
-          "text": "The Dojo calls you lucky, Steve. The ledger calls you a master. Neither of them has watched you practise.",
+          "text": "I'm Ronin. I trust dice, not belts. The Dojo calls you lucky, Steve, and the bill calls you a master. Neither has watched you practise.",
           "id": "m1"
         },
         {
@@ -249,7 +249,7 @@
         {
           "kind": "caption",
           "delivery": "night_book",
-          "text": "I checked the drawer. FOLDWELL, at the top of every pay slip. Under it, small: “on behalf of client.” I never asked which client.",
+          "text": "I checked my pay slips. Every one says FOLDWELL, “on behalf of client”. Someone upstairs is paying for all of this. I'd like to know who.",
           "id": "w7"
         }
       ]

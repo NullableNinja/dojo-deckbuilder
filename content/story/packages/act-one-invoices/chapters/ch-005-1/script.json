@@ -16,13 +16,13 @@
       "beats": [
         {
           "kind": "action",
-          "text": "Coach Karen opens her binder to the first complaint. Someone has sent the complaint a bill.",
+          "text": "Coach Karen, who files every complaint this Dojo has ever had, opens her binder. Someone has sent her first complaint a bill.",
           "id": "o1"
         },
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-005",
-          "text": "The Department's postal queue is two thousand and eleven items long. I want the Board here, in person, hearing people.",
+          "text": "Appeals go by post, and the queue is two thousand items long. I want the Licensing Board here, in person, hearing people.",
           "id": "o3"
         },
         {
@@ -67,7 +67,7 @@
       "beats": [
         {
           "kind": "action",
-          "text": "Sentry Bobby stands by the loading gate. His statement is taped where the equipment tag covers the line for his name.",
+          "text": "Sentry Bobby, who guards the Dojo's door, stands by the loading gate. His statement is taped where an equipment tag covers his name.",
           "id": "m1"
         },
         {
@@ -147,7 +147,7 @@
         {
           "kind": "caption",
           "delivery": "minutes",
-          "text": "Three slips: the appeal, the fee for filing it, the fee for disagreeing. All three cite the same four words. The Agreement, clause 9.",
+          "text": "Three slips: the appeal, the fee for filing it, the fee for disagreeing. All cite the Dojo's old deal with the office upstairs: clause 9.",
           "cue": {
             "visual": "reveal"
           },
@@ -156,7 +156,7 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-022",
-          "text": "Two complaints with the same crease. Each one says the other is the copy. They've billed two Margos and two coaches.",
+          "text": "I'm Margo. I file everything twice. Two complaints with the same crease: they've billed two Margos and two coaches.",
           "id": "p3"
         },
         {
@@ -212,31 +212,31 @@
         {
           "kind": "caption",
           "delivery": "minutes",
-          "text": "The Licensing Board accepts the joint petition. It will sit at the Dojo, in person. Open Hearing approved.",
+          "text": "The Licensing Board accepts the joint petition. It will come to the Dojo and hear every case in person: the Hearing.",
           "id": "w1"
         },
         {
           "kind": "caption",
           "delivery": "night_book",
-          "text": "Six fifty. A recording secretary booked the hall at my desk. Her slip said Tuesday, but no date.",
+          "text": "The Hearing needs a record of everything that happened. The Board asked for mine.",
           "id": "w2"
         },
         {
           "kind": "caption",
           "delivery": "night_book",
-          "text": "At seven the bell rang. Her chair was empty. It has stayed empty.",
+          "text": "So that is why I write all this down, Agent: the Night Book goes to the Board, case by case.",
           "id": "w3"
         },
         {
           "kind": "caption",
           "delivery": "minutes",
-          "text": "In her absence, the Board appoints the night receptionist acting recording secretary. The first Minutes are entered from her Night Book.",
+          "text": "The Board appoints the night receptionist, me, its recording secretary. Ida, of the front desk.",
           "id": "w4"
         },
         {
           "kind": "caption",
           "delivery": "night_book",
-          "text": "Recorded by: TEMP. I asked what happens to the old minutes. Nobody would look at me.",
+          "text": "First on the record: every bill in Act I traces to one old report and one clause, and both lead upstairs.",
           "id": "w5"
         },
         {
