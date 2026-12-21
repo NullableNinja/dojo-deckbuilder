@@ -241,7 +241,7 @@ export type MatExtras = { answers: MatExtra[]; exhausts: MatExtra[]; scene: MatE
 /** What can act now besides your hand: an Equipment answer to the open window, an Exhaust on your own turn, the
  * current Location's action, a known Learned Combo the meter can pay for, or a quiet Breakthrough offer waiting to be
  * opened (Second Printing). */
-export function dockExtras({ game, legal, handChoice, act, choose, findCard, openOffer }: Pick<DockState, "game" | "legal" | "handChoice" | "act" | "choose" | "findCard" | "openOffer">): MatExtras {
+export function dockExtras({ game, legal, handChoice, act, choose, findCard, openOffer, selected = null }: Pick<DockState, "game" | "legal" | "handChoice" | "act" | "choose" | "findCard" | "openOffer"> & { selected?: EngineCard | null }): MatExtras {
   // An Equipment's activation, or a Learned Combo that makes the Reversal: answers the hand cannot show.
   const answers = windowAnswers(game, handChoice).map((answer) => ({ ...answer, run: () => choose(answer.id) }));
   const exhausts = legal.filter((action) => action.type === "activate-equipment").map((action) => { const item = findCard(action.cardId!); return { id: action.cardId!, kicker: "Exhaust", label: item?.name ?? "Equipment", title: item?.rulesText ?? undefined, run: () => act(action) }; });
@@ -254,11 +254,14 @@ export function dockExtras({ game, legal, handChoice, act, choose, findCard, ope
   });
   const offer = openOffer ? standingOfferSheet(game, legal)?.offers[0] : undefined;
   const offers = offer && openOffer ? [{ id: offer.instanceId!, kicker: "Breakthrough!", label: offer.name, title: offer.rulesText ?? undefined, run: openOffer }] : [];
-  // Any Bad Habit copy cashes for Focus: one chip, one press, no stand. Never automatic: keeping Junk in hand can
-  // matter (a Junk-bottoming Guard).
-  const habit = handChoice ? undefined : legal.find((action) => action.type === "bad-habit-focus");
+  // Any Bad Habit copy cashes for Focus: one chip, one press, no stand (the standing copy when one stands). Never
+  // automatic: keeping Junk in hand can matter (a Junk-bottoming Guard). Its numbers are the rule's.
+  const cashes = handChoice ? [] : legal.filter((action) => action.type === "bad-habit-focus");
+  const habit = cashes.find((action) => action.cardId === selected?.instanceId) ?? cashes[0];
+  const rule = (game.definition as { economy?: { badHabitFocus?: { focusGain?: number; usesPerTurn?: number } } } | undefined)?.economy?.badHabitFocus;
+  const gain = Number(rule?.focusGain) || 0, uses = Number(rule?.usesPerTurn) || 0;
   const habitName = habit ? findCard(habit.cardId!)?.name ?? "card" : "";
-  const habits = habit ? [{ id: "bad-habit", kicker: `Discard a ${habitName}`, label: "+1 Focus", title: `Discard any one ${habitName} for 1 Focus, once a turn.`, run: () => act(habit) }] : [];
+  const habits = habit ? [{ id: "bad-habit", kicker: `Discard a ${habitName}`, label: `+${gain} Focus`, title: `Discard any one ${habitName} for ${gain} Focus, ${uses === 1 ? "once" : `${uses} times`} a turn.`, run: () => act(habit) }] : [];
   return { answers, exhausts, scene, habits, combos, offers };
 }
 

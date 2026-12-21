@@ -97,7 +97,8 @@ test("Bad Habit: a replay that names no copy cashes the first; the first copy ke
   const legal = game.getLegalActions(me.id);
   const habits = legal.map((action, at) => ({ action, at })).filter(({ action }) => action.type === "bad-habit-focus");
   const pass = legal.findIndex((action) => action.type === "pass");
-  assert.ok(habits[0].at < pass && habits.slice(1).every(({ at }) => at > pass), "a code written before every copy was offered still reads the same moves");
+  assert.ok(habits[0].at < pass, "the first copy keeps its old place");
+  assert.deepEqual(habits.slice(1).map(({ at }) => at), habits.slice(1).map((_, nth) => legal.length - habits.length + 1 + nth), "the other copies come last, so a code written before every copy was offered still reads the same moves");
   assert.deepEqual(game.distinctActions(legal).filter((action) => action.type === "bad-habit-focus"), [habits[0].action], "a bot sees the copies as one choice");
   assert.ok(game.applyAction({ type: "bad-habit-focus", playerId: me.id }), "an old replay's action, with no cardId");
   assert.ok(me.discard.includes(first) && !me.hand.includes(first));
@@ -632,4 +633,30 @@ test("wave 3: Shell Company reserves up to 2 Defenses from the discard after a B
   assert.ok(game.resolveChoice({ optionId: keep.options[1].id }));
   assert.ok(defender.hand.includes(shelved[1]), "the kept one is in hand");
   assert.ok(defender.discard.includes(shelved[0]), "the other is discarded");
+});
+
+test("Bad Habit copies never move an older move's index: Locations on, 60 seeded matches, every Yell with 2+ copies", () => {
+  let checked = 0, withLocation = 0;
+  for (let seed = 1; seed <= 60; seed += 1) {
+    const game = new SecondPrintingGame(data, { seed, characters: [fighters[seed % fighters.length], fighters[(seed + 3) % fighters.length]], table: { locations: true, tempo: true } });
+    let pick = seed;
+    for (let step = 0; step < 400 && game.winner === null; step += 1) {
+      if (game.pendingChoice) { game.resolveChoice(game.defaultChoice()); continue; }
+      const legal = game.getLegalActions();
+      if (!legal.length) break;
+      const habits = legal.filter((action) => action.type === "bad-habit-focus");
+      if (habits.length >= 2) {
+        // The list a build before every copy was offered made: the first copy in place, nothing after the rest.
+        const older = legal.filter((action) => action.type !== "bad-habit-focus" || action === habits[0]);
+        assert.deepEqual(legal.slice(0, older.length), older, `seed ${seed}: every older move keeps its index`);
+        assert.deepEqual(legal.slice(older.length), habits.slice(1), `seed ${seed}: only the extra copies follow`);
+        checked += 1;
+        if (older.some((action) => action.type === "use-location")) withLocation += 1;
+      }
+      pick = (pick * 1103515245 + 12345) >>> 0;
+      assert.ok(game.applyAction(legal[pick % legal.length]), `seed ${seed}: a legal move applies`);
+    }
+  }
+  assert.ok(checked >= 20, `enough Yells with 2+ copies (${checked})`);
+  assert.ok(withLocation >= 1, `a Location action among them (${withLocation}), the path that broke`);
 });

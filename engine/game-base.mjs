@@ -2660,16 +2660,32 @@ export class Game {
     return selected === "skip";
   }
 
-  getLegalActions(playerId = this.activePlayer) {
+  /**
+   * Every legal action. `habitCopies`: the Bad Habit copies after the first come last, after every other action a
+   * subclass adds (its Locations, Combos, Pass and table rules), so a replay code (moves stored as indices into this
+   * list, app/replay/replay-code.ts) written before every copy was offered still reads the same moves. A subclass that
+   * builds on this list passes `habitCopies: false` and adds them at the end of its own.
+   */
+  getLegalActions(playerId = this.activePlayer, { habitCopies = true } = {}) {
+    const legal = this.coreLegalActions(playerId);
+    return habitCopies ? this.withHabitCopies(playerId, legal) : legal;
+  }
+
+  /** `legal` with every other Bad Habit copy appended after it, when its first copy is offered. */
+  withHabitCopies(playerId, legal) {
+    const first = legal.find((action) => action.type === "bad-habit-focus");
+    if (!first || playerId !== this.activePlayer) return legal;
+    return [...legal, ...this.badHabitActions(this.players[playerId]).filter((action) => action.cardId !== first.cardId)];
+  }
+
+  coreLegalActions(playerId) {
     if (this.winner !== null || this.status !== "active") return [];
     if (this.pendingChoice) return [{ type: "resolve-choice", playerId: this.pendingChoice.playerId, choiceId: this.pendingChoice.kind, options: this.pendingChoice.options }];
     if (playerId !== this.activePlayer) return [];
     const player = this.players[playerId];
     if (this.phase === "Honor") return [{ type: "pass", playerId }];
     if (this.phase === "Initiate") return [{ type: "pass", playerId }, ...this.tagActions(player), ...this.equipActions(player), ...player.equipment.filter((card) => !this.equipmentIsExhausted(player, card) && this.equipmentHasManualActivation(card)).map((card) => ({ type: "activate-equipment", playerId, cardId: card.instanceId }))];
-    // The first Bad Habit copy keeps its old place and the others follow Pass, so a replay code (moves stored as indices
-    // into this list, app/replay/replay-code.ts) written before every copy was offered still reads the same moves.
-    if (this.phase === "Yell") return [...(this.hasStatus(player, "restrictAttack") || !this.legalTargets(player).length ? [] : player.hand.filter((card) => isAttack(card) && this.canPlayCard(player, card)).map((card) => ({ type: "play-attack", playerId, cardId: card.instanceId }))), ...player.hand.filter((card) => this.canPlayYellCard(card) && this.canPlayCard(player, card)).map((card) => ({ type: "play-card", playerId, cardId: card.instanceId })), ...(this.definition.economy.defensePractice.usesPerTurn > 0 && !player.practiceUsed ? player.hand.filter(isDefense).map((card) => ({ type: "practice", playerId, cardId: card.instanceId })) : []), ...this.badHabitActions(player).slice(0, 1), { type: "pass", playerId }, ...this.badHabitActions(player).slice(1)];
+    if (this.phase === "Yell") return [...(this.hasStatus(player, "restrictAttack") || !this.legalTargets(player).length ? [] : player.hand.filter((card) => isAttack(card) && this.canPlayCard(player, card)).map((card) => ({ type: "play-attack", playerId, cardId: card.instanceId }))), ...player.hand.filter((card) => this.canPlayYellCard(card) && this.canPlayCard(player, card)).map((card) => ({ type: "play-card", playerId, cardId: card.instanceId })), ...(this.definition.economy.defensePractice.usesPerTurn > 0 && !player.practiceUsed ? player.hand.filter(isDefense).map((card) => ({ type: "practice", playerId, cardId: card.instanceId })) : []), ...this.badHabitActions(player).slice(0, 1), { type: "pass", playerId }];
     if (this.phase === "Ascend") return [
       ...(this.canPromote(player) ? [{ type: "promote", playerId }] : []),
       ...(this.canRecoverTrainingStripe(player) ? [{ type: "recover-training-stripe", playerId }] : []),

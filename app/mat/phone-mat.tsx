@@ -80,8 +80,6 @@ export type PhoneHand = {
   selectedId: string | null;
   select: (instanceId: string | null) => void;
   enabled: (card: EngineCard) => boolean;
-  /** The card's primary action type, so the upright default ranks an Attack before a Bad Habit. */
-  action: (card: EngineCard) => string | null;
   hint: (card: EngineCard) => string | undefined;
   preview: (card: EngineCard) => PreviewLine | null;
   play: (card: EngineCard) => void;

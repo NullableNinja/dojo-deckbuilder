@@ -1,6 +1,5 @@
 // Bad Habit on the mat (mat-clunky PR 2): any copy cashes for +1 Focus from a one-press brass dock chip, a standing copy
-// commits with "Discard for +1 Focus", the decision line never asks to check a preview that isn't there, and the
-// upright card prefers an Attack or a play over a Bad Habit.
+// commits with "Discard for +1 Focus", and the decision line never asks to check a preview that isn't there.
 import "../helpers/tsx-hooks.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -8,7 +7,6 @@ import { readFileSync } from "node:fs";
 
 const { actionHint, dockButtons, dockExtras } = await import("../../app/mat/mat-parts.tsx");
 const { phoneDecision } = await import("../../app/mat/phone-decisions.ts");
-const { uprightIndex } = await import("../../app/mat/hand-layouts.ts");
 
 const habitCard = (id) => ({ instanceId: id, catalogId: "habit", name: "Bad Habit" });
 const yell = (legal, selected = null) => {
@@ -21,13 +19,18 @@ const HABITS = [{ type: "bad-habit-focus", playerId: 0, cardId: "h1" }, { type: 
 
 test("the dock offers one brass chip that cashes a Bad Habit in one press, named from the card", () => {
   const acted = [];
-  const extras = (legal, handChoice = null) => dockExtras({ game: {}, legal, handChoice, act: (action) => acted.push(action), choose() {}, findCard: (id) => habitCard(id), openOffer: undefined });
+  const game = { definition: { economy: { badHabitFocus: { catalogId: "habit", focusGain: 1, usesPerTurn: 1 } } } };
+  const extras = (legal, selected = null) => dockExtras({ game, legal, handChoice: null, act: (action) => acted.push(action), choose() {}, findCard: (id) => habitCard(id), openOffer: undefined, selected });
   const [chip, ...more] = extras(HABITS).habits;
-  assert.deepEqual([chip.kicker, chip.label], ["Discard a Bad Habit", "+1 Focus"]);
+  assert.deepEqual([chip.kicker, chip.label, chip.title], ["Discard a Bad Habit", "+1 Focus", "Discard any one Bad Habit for 1 Focus, once a turn."], "its numbers are the rule's");
+  const doubled = dockExtras({ game: { definition: { economy: { badHabitFocus: { focusGain: 2, usesPerTurn: 2 } } } }, legal: HABITS, handChoice: null, act() {}, choose() {}, findCard: (id) => habitCard(id), selected: null }).habits[0];
+  assert.deepEqual([doubled.label, doubled.title], ["+2 Focus", "Discard any one Bad Habit for 2 Focus, 2 times a turn."]);
   assert.equal(more.length, 0, "one chip however many copies");
   chip.run();
   assert.deepEqual(acted, [HABITS[0]], "one press, no stand");
   assert.deepEqual(extras([{ type: "pass", playerId: 0 }]).habits, [], "none once it is spent or with no copy");
+  extras(HABITS, habitCard("h2")).habits[0].run();
+  assert.deepEqual(acted.at(-1), HABITS[2], "the standing copy when one stands");
   assert.equal(yell(HABITS).buttons.some((button) => /Bad Habit/.test(button.label)), false, "a chip beside the dock's buttons, not one of them");
   const parts = readFileSync(new URL("../../app/mat/mat-parts.tsx", import.meta.url), "utf8");
   assert.match(parts, /className="is-habit" data-tour="dock-bad-habit"[^>]*aria-label=\{`\$\{chip\.kicker\} for \$\{chip\.label\}`\}/, "a real button: Enter and Space work, and it reads as one sentence");
@@ -42,17 +45,6 @@ test("a standing Bad Habit commits with Discard for +1 Focus, and the decision l
   assert.deepEqual(phoneDecision({ ...base, selectedName: "Bad Habit", selectedAction: "bad-habit-focus" }).title, "Discard for +1 Focus");
   assert.equal(phoneDecision({ ...base, selectedName: "Basic Jab", selectedAction: "play-attack", selectedPreview: true }).detail, "Check the preview before playing.");
   assert.equal(phoneDecision({ ...base, selectedName: "Breathing Drill", selectedAction: "play-card", selectedPreview: false }).detail, null, "no preview, no prompt to check one");
-});
-
-test("the upright card ranks by action: an Attack or a play before a Bad Habit, Junk only when nothing else is playable", () => {
-  const card = (id, action, junk = false) => ({ id, playable: Boolean(action), junk, action });
-  assert.equal(uprightIndex([card("habit", "bad-habit-focus", true), card("jab", "play-attack"), card("drill", "play-card")]), 1);
-  assert.equal(uprightIndex([card("habit", "bad-habit-focus", true), card("drill", "play-card")]), 1);
-  assert.equal(uprightIndex([card("drill", "play-card"), card("jab", "play-attack")]), 1, "an Attack first");
-  assert.equal(uprightIndex([card("habit", "bad-habit-focus", true), card("guard", null)]), 0, "the Bad Habit when it is the only play");
-  assert.equal(uprightIndex([card("a", "play-attack"), card("b", "play-attack")]), 0, "the leftmost among equals");
-  const fan = readFileSync(new URL("../../app/mat/phone-hand-fan.tsx", import.meta.url), "utf8");
-  assert.match(fan, /action: hand\.action\(card\) \}\)\)/, "the phone fan passes each card's action");
 });
 
 test("the chip's brass look on both mats, and no ember or green", () => {
