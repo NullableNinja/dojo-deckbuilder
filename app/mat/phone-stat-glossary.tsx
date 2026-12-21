@@ -34,7 +34,7 @@ export function PhoneStatGlossary({ game, seat, mine = false, onCombos, onClose 
         <div><dt>Defense (DEF)</dt><dd>Armor can protect different lanes. A Defense card adds its own Guard.
           <ul>{(["High", "Mid", "Low"] as const).map((zone) => <li key={zone}><b>{zone} {ledger.def[zone].total}</b><small>{statSources(ledger.def[zone])}</small></li>)}</ul>
         </dd></div>
-        <div><dt>Speed (SPD) <b>{ledger.speed.total}</b></dt><dd>Honor uses Speed to choose who goes first.<small>{statSources(ledger.speed)}</small></dd></div>
+        <div><dt>Speed (SPD) <b>{ledger.speed.total}</b></dt><dd>At the start of each round (Honor), the higher Speed goes first.<small>{statSources(ledger.speed)}</small></dd></div>
         <div><dt>Equipment <b>{seat.equipment.length}</b></dt><dd>{seat.equipment.length ? seat.equipment.map((card) => card.name).join(", ") : "Nothing equipped."}</dd></div>
         {rank && <div><dt>Rank <b>{rank}</b></dt><dd>Your fighter's rank from the Personnel Track.</dd></div>}
         {!mine && <div><dt>Cards in hand <b>{seat.hand.length}</b></dt><dd>How many cards they hold right now.</dd></div>}
