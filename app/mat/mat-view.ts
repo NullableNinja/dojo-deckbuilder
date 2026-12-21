@@ -33,6 +33,14 @@ export function matPhase(game: EngineGame, human: number): MatPhase {
   return "ai-ready";
 }
 
+/** Open choices that answer the other seat's move. Every other kind is a decision your own card asked for. */
+const REACTION_KINDS = new Set(["defense", "reaction", "reversal", "incoming-attack-choice"]);
+/** Whether the open choice is one your own card asked for (Wild Swing's pick), not a reaction to the other seat. */
+export function isOwnChoice(game: EngineGame): boolean {
+  const kind = game.pendingChoice?.kind;
+  return Boolean(kind) && !REACTION_KINDS.has(String(kind));
+}
+
 /** The numbers on the fighter panel: the totals from the loadout ledger, so ATK includes Weapons and SPD every modifier. */
 export function seatStats(game: EngineGame, seat: EngineSeat) {
   const ledger = loadoutLedger(game, seat);
