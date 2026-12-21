@@ -20,7 +20,7 @@ test("every place that invited a 'first day' asks needsOrientation", () => {
   assert.match(shell, /if \(needsOrientation\(\)\) return \{ eyebrow: "Start here"/, "the Desk's strip");
   assert.match(shell, /useState\(\(\) => !needsOrientation\(\)\)/, "Home");
   assert.doesNotMatch(shell, /orientationStatus\(\)\.completed/);
-  assert.match(read("app/learn/learn-path.tsx"), /const \[orientationDone\] = useState\(\(\) => !needsOrientation\(\)\);/, "Learn's training path");
+  assert.match(read("app/learn/learn-path.tsx"), /useState\(\(\) => orientationStatus\(\)\.declined \? "skipped" : needsOrientation\(\) \? "open" : "passed"\);/, "Learn's training path");
   const quick = read("app/learn/reference-pages.tsx");
   assert.match(quick, /const \[orientationDue\] = useState\(needsOrientation\);/);
   assert.match(quick, /\{orientationDue \? "Play Orientation Day" : "Replay Orientation Day"\}/, "Quick Start's hero");

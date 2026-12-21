@@ -1,3 +1,4 @@
+// #play: the Play page's setup and the routing to the shared-engine mats (the long note below says which).
 import { Suspense, useEffect, useRef, useState } from "react";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { MODE_META, type ModeMeta } from "./mode-card";
@@ -9,9 +10,12 @@ const FriendMat = lazyWithRetry(() => import("./friend-table.tsx"));
 const KataMat = lazyWithRetry(() => import("../learn/kata-mat.tsx"));
 import cardsJson from "../data/cards.json";
 import gameDefinitionJson from "../data/game-definition.json";
-import { clearLaunch, LAUNCH_EVENT, peekLaunch, takeLaunch } from "./launch-queue";
+import { clearLaunch, LAUNCH_EVENT, peekLaunch, takeDroppedLaunch, takeLaunch } from "./launch-queue";
 import { resumedRematch } from "./rematch-start";
-import { storedDuelToResume } from "../mat/saved-match";
+import { duelSlotOccupied, storedDuelToResume } from "../mat/saved-match";
+import { MatchNotice } from "./retired-match-notice";
+import { markMatOnScreen, matWasOnScreen, playOpening } from "./play-opening";
+import { SavedMatchRow } from "./saved-match-row";
 import { confirmSavedMatchReplacement } from "../today/event-handoff";
 import { OneBoutGate } from "../mat/live-bout-gate";
 import { LIVE_RETURN_EVENT } from "../mat/auto-finished";
@@ -45,6 +49,8 @@ import { currentForgeFive, withForgeFiveOnMat } from "../forge/forge-five";
 import { withUpgradesOnMat } from "../forge/workshop-table";
 import { currentUpgrades } from "../forge/workshop-store";
 import { leaveHotseatMat, resumeHotseatOnMat } from "./hotseat-save.ts";
+import { basicTableApplies, basicTableDifficulty, newcomerLaunch, newcomerProgress, withBasicTable } from "./basic-table.ts";
+import { tableNote } from "./basic-table-note.tsx";
 import { rematchLaunch } from "../mat/rematch-launch.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
@@ -207,12 +213,12 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
   const specials = usePlaySpecials();
   const fighterSummary = tagMode ? (team.length ? `${team.map((id) => cardFor(id)?.name ?? "").join(", ")}${team.length < 3 ? ` (${team.length} of 3)` : ""}` : "Pick three") : selected.name;
   // Newcomers never need Step 3: until something changes it reads "Standard rules", and then names only what changed.
-  const changed = [
-    !settings.tempo && "Tempo off", !settings.locations && "Locations off", !settings.balancedMarket && "Random Market",
+  const basicOn = basicTableApplies({ mode, settings, progress: newcomerProgress() }), changed = [
+    basicOn && "Basic table", !basicOn && !settings.tempo && "Tempo off", !basicOn && !settings.locations && "Locations off", !settings.balancedMarket && "Random Market",
     ...houseNames, !settings.guided && "Coach off", settings.motion !== "full" && (settings.motion === "reduced" ? "Reduced motion" : "Motion off"),
   ].filter(Boolean) as string[];
-  const difficulty = bossMode ? null : DIFFICULTIES[settings.difficulty].label;
-  const desktopChanges = !difficulty || settings.difficulty === "certified" ? changed : [`${difficulty} opponent`, ...changed];
+  const difficulty = bossMode ? null : DIFFICULTIES[basicTableDifficulty(settings, basicOn)].label;
+  const desktopChanges = !difficulty || basicTableDifficulty(settings, basicOn) === "certified" ? changed : [`${difficulty} opponent`, ...changed];
   const settingsSummary = desktopChanges.length ? `Custom: ${desktopChanges.join(" · ")}` : "Standard rules · Coach on";
   const modeName = plainModeName(mode, selectedMode.title);
   // The printing is never named here: there is only one to deal.
@@ -234,12 +240,13 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
       fighters={filteredCharacters as never} roster={roster as never} mysteryCount={mystery.length} nextUnlock={mystery[0]?.hint.replace(/^Unlocks at /, "") ?? null} selected={selected as never} tagMode={tagMode} team={team} isPicked={isPicked} onPick={chooseCharacter} onRoll={roll} onMove={moveTeamMember}
       fighterById={(id) => cardFor(id) as never} query={query} onQuery={setQuery} savedTeams={savedTeams} notes={null}
       matchBrief={bossMode ? <BossRunBrief style="random" /> : undefined}
-      rulesChanged={changed} difficulty={bossMode ? null : settings.difficulty}
+      rulesChanged={changed} difficulty={bossMode ? null : basicTableDifficulty(settings, basicOn)}
       opponents={opponentCount} settingsPanel={settingsPanel} startLabel={startLabel} disabled={tagMode && team.length !== 3} onLaunch={launch} onReplays={() => navigate({ page: "replay" })} motion={settings.motion} />;
-    return <><FirstMatchOffer />{bossMode ? <BossSeriesTabs tab={bossTab} onTab={setBossTab} phone>{ticket}</BossSeriesTabs> : ticket}</>;
+    return <><FirstMatchOffer /><SavedMatchRow />{bossMode ? <BossSeriesTabs tab={bossTab} onTab={setBossTab} phone>{ticket}</BossSeriesTabs> : ticket}</>;
   }
   return <main className="playtest-shell playtest-shell--setup shell play-desk play-desk--steps">
     <FirstMatchOffer />
+    <SavedMatchRow />
     <header className="play-desk__bar">
       <div className="play-desk__title"><span className="play-label">Play · {characters.length} fighters on file</span><h1>Choose your fight</h1><p className="play-desk__lede">Pick a game, pick a fighter, and go. The rules are already set.</p></div>
       {!bossSeries && <CollectionMode />}
@@ -258,6 +265,8 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
     <footer className="play-desk__foot"><span>Progress saves on this device.</span><button type="button" className="text-link" onClick={() => goTo("rules")}>Check the rules →</button></footer>
   </main>;
 }
+
+const resumeAskedBy = (route: SiteRoute) => route.page === "playtest" && route.resume === true;
 
 export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" | "quickstart") => void }) {
   // The edition policy decides the table's printing (app/result/match-edition.ts).
@@ -282,25 +291,29 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
       const saved = JSON.parse(saveStorage.getItem(saveKey("ddb-field-settings")) ?? "null") as Partial<HouseSettings> | null;
       const storedMotion = saveStorage.getItem(saveKey("ddb-vfx-mode"));
       const motion = saved?.motion ?? (storedMotion === "reduced" || storedMotion === "off" ? storedMotion : "full");
-      return { tempo: saved?.tempo ?? true, locations: saved?.locations ?? true, guided: saved?.guided ?? true, balancedMarket: saved?.balancedMarket ?? true, difficulty: saved?.difficulty && DIFFICULTIES[saved.difficulty] ? saved.difficulty : "certified", motion, houseRuleIds: sanitizeQuickDuelHouseRuleIds(saved?.houseRuleIds) };
+      return { tempo: saved?.tempo ?? true, locations: saved?.locations ?? true, guided: saved?.guided ?? true, balancedMarket: saved?.balancedMarket ?? true, difficulty: saved?.difficulty && DIFFICULTIES[saved.difficulty] ? saved.difficulty : "certified", motion, houseRuleIds: sanitizeQuickDuelHouseRuleIds(saved?.houseRuleIds), basicTable: saved?.basicTable ?? true, difficultyPicked: saved?.difficultyPicked === true };
     } catch { return DEFAULT_SETTINGS; }
   });
   // The personal Reduce motion setting (Settings) caps the mat's own Combat motion: "full" plays as "reduced" (no idle
   // bobbing, HP shimmer or shake) while it is on; a mat set to "off" stays off.
   const matMotion: MotionMode = settings.motion === "full" && readUserPreferences().reducedMotion ? "reduced" : settings.motion;
+  const [droppedLaunch, setDroppedLaunch] = useState(false);
   const [engineDuel, setEngineDuel] = useState<{ start: QuickDuelStart; key: number } | null>(() => {
     // A special match queued by another page (the Daily Bout, Orientation Day, a puzzle, a Case File) starts first.
     const launch = peekLaunch();
     if (launch) return { start: launch, key: Date.now() };
     const friendly = resumeHotseatOnMat();
     if (friendly) return { start: friendly, key: Date.now() };
-    // A duel playing in the live bout pop-up stays there: Play opens its setup (docs/auto-battle-reel-plan.md §3.6).
-    return storedDuelToResume() ? { start: "resume", key: 0 } : null;
+    // A kept match reopens only when asked for or reloaded on the mat; PLAY itself opens the game choice
+    // (app/play/play-opening.ts). A duel playing in the live bout pop-up stays there (docs/auto-battle-reel-plan.md §3.6).
+    const opening = playOpening({ launch: false, hotseat: false, kept: storedDuelToResume(), resumeAsked: resumeAskedBy(parseRoute(window.location.hash)), matWasOnScreen: matWasOnScreen() });
+    return opening === "resume" ? { start: "resume", key: 0 } : null;
   });
   // A launch queued while #play is already open (a "next bout" button on a result) starts at once.
   useEffect(() => {
     clearLaunch(); // the initializer only peeked, so a second StrictMode run still found it
-    const onLaunch = () => { const launch = takeLaunch(); if (launch) setEngineDuel({ start: launch, key: Date.now() }); };
+    if (takeDroppedLaunch()) setDroppedLaunch(true);
+    const onLaunch = () => { const launch = takeLaunch(); if (launch) setEngineDuel({ start: launch, key: Date.now() }); else if (takeDroppedLaunch()) setDroppedLaunch(true); };
     // The live bout pop-up handed its bout back while Play's setup was open (docs/auto-battle-reel-plan.md §3.4).
     const onReturn = () => { if (storedDuelToResume()) setEngineDuel({ start: "resume", key: Date.now() }); };
     window.addEventListener(LAUNCH_EVENT, onLaunch);
@@ -310,6 +323,8 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
   useEffect(() => {
     if (!engineDuel || engineDuel.start === "resume" || engineDuel.start.friends?.kind !== "hotseat") leaveHotseatMat();
   }, [engineDuel]);
+  useEffect(() => { markMatOnScreen(Boolean(engineDuel)); }, [engineDuel]);
+  useEffect(() => () => markMatOnScreen(false), []);
   useEffect(() => {
     try {
       saveStorage.setItem(saveKey("ddb-field-settings"), JSON.stringify(settings));
@@ -326,6 +341,8 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
   useEffect(() => { if (parseRoute(window.location.hash).page === "playtest") replaceRoute(playRouteOf(mode, bossTab)); }, [mode, bossTab]);
   useEffect(() => subscribeToRoute((route) => {
     if (route.page !== "playtest") return;
+    // A resume link followed while Play's setup is open (the Desk's "Pick up where you left off").
+    if (route.resume) { if (storedDuelToResume()) setEngineDuel({ start: "resume", key: Date.now() }); replaceRoute(playRouteOf(modeRef.current, tabRef.current)); return; }
     if (!route.format) { replaceRoute(playRouteOf(modeRef.current, tabRef.current)); return; }
     if (CANONICAL_GAME_MODES.some((entry) => entry.id === route.format)) setMode(route.format as GameModeId);
     setBossTab(playTabOf(route));
@@ -334,7 +351,7 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
   const tabRef = useRef(bossTab); tabRef.current = bossTab;
 
   const duelSerial = useRef(0);
-  const canStartNewMatch = () => !storedDuelToResume() || confirmSavedMatchReplacement("Start a new bout");
+  const canStartNewMatch = () => !duelSlotOccupied() || confirmSavedMatchReplacement("Start a new bout");
   const begin = (options: { fighterId?: string; mode?: GameModeId; team?: string[]; opponents?: number } = {}) => {
     if (!canStartNewMatch()) return;
     const key = ++duelSerial.current;
@@ -344,7 +361,7 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
     // The Free-for-All (2 to 5 computer opponents) plays on the full mat, with a ring of opponents and a target picker.
     if (options.mode === "standard-clash") { setEngineDuel({ start: { mode: "standard-clash", fighterId: team[0], opponentId: opponents[0], opponents: opponents.slice(0, Math.max(2, Math.min(5, options.opponents ?? 3))) }, key }); return; }
     const engineMode = options.mode === "tag-team" ? "tag-team" : options.mode === "boss-blitz" ? "dojo-drama" : "quick-duel";
-    withBossRules({ mode: engineMode, fighterId: team[0], opponentId: opponents[0], team, opponentTeam: opponents.slice(0, 3) }, (start) => setEngineDuel({ start, key }));
+    withBossRules({ mode: engineMode, fighterId: team[0], opponentId: opponents[0], team, opponentTeam: opponents.slice(0, 3), ...newcomerLaunch(engineMode, settings) }, (start) => setEngineDuel({ start, key }));
   };
 
   const duelTable = (printing: Edition) => withEdition({ tempo: settings.tempo, locations: settings.locations, balancedMarket: settings.balancedMarket, houseRules: houseRulesForEdition(settings.houseRuleIds, printing) }, printing);
@@ -354,7 +371,7 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
   const matTable = (start: QuickDuelStart) => {
     const mode = start === "resume" ? "quick-duel" : start.mode ?? "quick-duel";
     const table = duelTable(editionForMode(edition, mode));
-    return withUpgradesOnMat(withForgeFiveOnMat(table, start, currentForgeFive()), start, currentUpgrades());
+    return withBasicTable(withUpgradesOnMat(withForgeFiveOnMat(table, start, currentForgeFive()), start, currentUpgrades()), start);
   };
   /** One bout at a time: the bout taken over from the pop-up opens on the mat instead (app/mat/live-bout-gate.tsx). */
   const resumeDuel = () => setEngineDuel({ start: "resume", key: Date.now() });
@@ -368,6 +385,8 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
   };
   if (engineDuel && engineDuel.start !== "resume" && engineDuel.start.event?.kind === "kata" && engineDuel.start.event.id) return <OneBoutGate asks onTakeOver={resumeDuel} onBack={() => setEngineDuel(null)}><Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><KataMat key={engineDuel.key} problemId={engineDuel.start.event.id} from={engineDuel.start.event.from} guided={settings.guided} motion={matMotion} /></Suspense></OneBoutGate>;
   if (engineDuel && engineDuel.start !== "resume" && engineDuel.start.friends && engineDuel.start.restore) return <OneBoutGate asks onTakeOver={resumeDuel} onBack={() => setEngineDuel(null)}><Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><FriendMat key={engineDuel.key} saved={engineDuel.start.restore} meta={engineDuel.start.friends} viewSeat={engineDuel.start.viewSeat ?? 0} hotseatExpectedId={engineDuel.start.hotseatExpectedId} startKey={engineDuel.key} guided={settings.guided} motion={matMotion} sprites={visualOn(loadExperimentSettings(), "fighter-sprites") ? {} : undefined} /></Suspense></OneBoutGate>;
-  if (engineDuel) return <Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><QuickDuelMat key={engineDuel.key} start={engineDuel.start} startKey={engineDuel.key} rulesVersion={activeRulesRevision} difficulty={settings.difficulty} table={matTable(engineDuel.start)} agentName={agentName} guided={settings.guided} motion={matMotion} sprites={visualOn(loadExperimentSettings(), "fighter-sprites") ? {} : undefined} onExit={() => setEngineDuel(null)} onRematch={(saved) => rematch(engineDuel.start, saved)} /></Suspense>;
+  // A queued match this build couldn't read: the can't-be-read notice, with Back to setup (never a silent setup screen).
+  if (droppedLaunch) return <main className="page-shell shell retired-match-page"><MatchNotice kind="unreadable" actions={[{ label: "Back", onClick: () => setDroppedLaunch(false) }]} /></main>;
+  if (engineDuel) return <Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><QuickDuelMat key={engineDuel.key} start={engineDuel.start} startKey={engineDuel.key} rulesVersion={activeRulesRevision} difficulty={settings.difficulty} table={matTable(engineDuel.start)} agentName={agentName} guided={settings.guided} motion={matMotion} sprites={visualOn(loadExperimentSettings(), "fighter-sprites") ? {} : undefined} onExit={() => setEngineDuel(null)} onRematch={(saved) => rematch(engineDuel.start, saved)} briefing={tableNote(engineDuel.start)} /></Suspense>;
   return <SetupView selectedId={selectedId} setSelectedId={setSelectedId} settings={settings} setSettings={setSettings} begin={begin} mode={mode} setMode={setMode} bossTab={bossTab} setBossTab={setBossTab} goTo={goTo} />;
 }

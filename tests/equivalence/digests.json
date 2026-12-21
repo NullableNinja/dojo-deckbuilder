@@ -403,13 +403,13 @@
       "cases": {
         "seed-1": {
           "codeRoundTrip": {
-            "backHash": "4075417b1380b9d3",
-            "codeLength": 915
+            "backHash": "9daa47751ec84575",
+            "codeLength": 952
           },
           "level": 1450,
           "merit": 1342,
           "meritOnly": 108,
-          "stateHash": "270bc046bbfa2354",
+          "stateHash": "478978fc2bbc2b39",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -495,13 +495,13 @@
         },
         "seed-13": {
           "codeRoundTrip": {
-            "backHash": "ae2c74383c81d079",
-            "codeLength": 900
+            "backHash": "4d14474280104e9a",
+            "codeLength": 938
           },
           "level": 1360,
           "merit": 1252,
           "meritOnly": 108,
-          "stateHash": "1fc063c6528ee000",
+          "stateHash": "b951828c935c470d",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -587,13 +587,13 @@
         },
         "seed-2": {
           "codeRoundTrip": {
-            "backHash": "f7fa4a6d5d578dd2",
-            "codeLength": 930
+            "backHash": "4338c48b91506458",
+            "codeLength": 966
           },
           "level": 1624,
           "merit": 1548,
           "meritOnly": 76,
-          "stateHash": "bbbc55c9d2518a8e",
+          "stateHash": "b2e007d4dc4c6ed4",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -679,13 +679,13 @@
         },
         "seed-3": {
           "codeRoundTrip": {
-            "backHash": "08579463264c516e",
-            "codeLength": 894
+            "backHash": "92d0e2769f4edce9",
+            "codeLength": 931
           },
           "level": 1199,
           "merit": 1123,
           "meritOnly": 76,
-          "stateHash": "ae97b902fbb7c7e3",
+          "stateHash": "ecfe13fff0ec5ad9",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -771,13 +771,13 @@
         },
         "seed-5": {
           "codeRoundTrip": {
-            "backHash": "a8b3b3d1f65ed8e2",
-            "codeLength": 934
+            "backHash": "ef6e44609c906c86",
+            "codeLength": 971
           },
           "level": 1559,
           "merit": 1483,
           "meritOnly": 76,
-          "stateHash": "c4cce0c794746895",
+          "stateHash": "8dd79450023ceac5",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -863,13 +863,13 @@
         },
         "seed-8": {
           "codeRoundTrip": {
-            "backHash": "7499f70066cc00e5",
-            "codeLength": 908
+            "backHash": "69d1d52f3e7fb4be",
+            "codeLength": 946
           },
           "level": 1259,
           "merit": 1183,
           "meritOnly": 76,
-          "stateHash": "060ea013fbbb39bb",
+          "stateHash": "359c6cb89880f705",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -1757,8 +1757,8 @@
     "save-round-trip": {
       "cases": {
         "full": {
-          "bundleHash": "a7368e6ce45e3b1b",
-          "landedHash": "6fe9f890eef1a0e6",
+          "bundleHash": "36676a864e88708a",
+          "landedHash": "1ffb4b65f734c2ae",
           "landedKeys": [
             "paper-fu:auto-finished-v1",
             "paper-fu:auto-speed",
@@ -1798,6 +1798,7 @@
             "paper-fu:paper-fu-forge-v1",
             "paper-fu:paper-fu-forge-v3",
             "paper-fu:paper-fu-forge-workshop-v1",
+            "paper-fu:paper-fu-full-table-note-v1",
             "paper-fu:paper-fu-fundamentals-v1",
             "paper-fu:paper-fu-granted-cosmetics-v1",
             "paper-fu:paper-fu-highlight-binder-v1",
@@ -1813,6 +1814,8 @@
             "paper-fu:paper-fu-office-memos-v1",
             "paper-fu:paper-fu-office-pool-v1",
             "paper-fu:paper-fu-orientation-v1",
+            "paper-fu:paper-fu-pack-seen-v1",
+            "paper-fu:paper-fu-pass-and-play-slip-v1",
             "paper-fu:paper-fu-personnel-v1",
             "paper-fu:paper-fu-postcards-v1",
             "paper-fu:paper-fu-quarterly-review-v1",
@@ -1837,12 +1840,12 @@
             "paper-fu:save-stamps",
             "paper-fu:signin-reminder-v1"
           ],
-          "records": 75,
+          "records": 78,
           "transferIsLossless": true
         },
         "light": {
-          "bundleHash": "7a40475d72149c58",
-          "landedHash": "08eb7ee150e275a3",
+          "bundleHash": "d098209e0ba4bb64",
+          "landedHash": "608ce4e7bd0e1b9c",
           "landedKeys": [
             "paper-fu:auto-speed",
             "paper-fu:auto-style.c985fe8bbc61c3537c78a92e3be4d320",
@@ -1876,6 +1879,7 @@
             "paper-fu:paper-fu-forge-v1",
             "paper-fu:paper-fu-forge-v3",
             "paper-fu:paper-fu-forge-workshop-v1",
+            "paper-fu:paper-fu-full-table-note-v1",
             "paper-fu:paper-fu-fundamentals-v1",
             "paper-fu:paper-fu-granted-cosmetics-v1",
             "paper-fu:paper-fu-job-board-v1",
@@ -1888,6 +1892,8 @@
             "paper-fu:paper-fu-office-memos-v1",
             "paper-fu:paper-fu-office-pool-v1",
             "paper-fu:paper-fu-orientation-v1",
+            "paper-fu:paper-fu-pack-seen-v1",
+            "paper-fu:paper-fu-pass-and-play-slip-v1",
             "paper-fu:paper-fu-personnel-v1",
             "paper-fu:paper-fu-quarterly-review-v1",
             "paper-fu:paper-fu-recent-searches-v1",
@@ -1908,7 +1914,7 @@
             "paper-fu:reminders-v1",
             "paper-fu:signin-reminder-v1"
           ],
-          "records": 63,
+          "records": 66,
           "transferIsLossless": true
         }
       },

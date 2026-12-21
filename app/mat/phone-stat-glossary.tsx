@@ -1,5 +1,6 @@
 // The phone mat's stat sheet: each fighter stat with the cards and effects that add up to it (the Loadout ledger).
 import { useId, useRef } from "react";
+import { useFighterRank } from "../forge/fighter-rank";
 import { useModalDialog } from "../ui/modal-dialog";
 import type { EngineGame, EngineSeat } from "./engine-session";
 import { loadoutLedger, statusLabels, type LedgerLine } from "./mat-view";
@@ -13,7 +14,7 @@ function statSources(line: LedgerLine) {
 
 /**
  * The strip's detail sheet (W1-01): the strip shows name, HP, Focus and the first effect; this holds the rest one tap away:
- * every effect, ATK/DEF/SPD with their sources, equipment, the opponent's hand count and (yours) the Combos list.
+ * every effect, ATK/DEF/SPD with their sources, equipment, the opponent's hand count and (yours) the rank and Combos list.
  */
 export function PhoneStatGlossary({ game, seat, mine = false, onCombos, onClose }: { game: EngineGame; seat: EngineSeat | null; mine?: boolean; onCombos?: () => void; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -21,6 +22,8 @@ export function PhoneStatGlossary({ game, seat, mine = false, onCombos, onClose 
   useModalDialog(dialog, Boolean(seat));
   const ledger = seat ? loadoutLedger(game, seat, { equipmentEffects: true }) : null;
   const statuses = seat ? statusLabels(seat, game, Infinity) : [];
+  // Your strip shows only your name (M1), so your fighter's rank title is read here.
+  const rank = useFighterRank(seat?.id ?? -1, seat?.character.catalogId);
   return <dialog ref={dialog} className="pm-stat-glossary" aria-labelledby={titleId} onClose={onClose}
     onClick={(event) => { if (event.target === dialog.current) onClose(); }}>
     {seat && ledger && <div className="pm-stat-glossary__paper">
@@ -33,6 +36,7 @@ export function PhoneStatGlossary({ game, seat, mine = false, onCombos, onClose 
         </dd></div>
         <div><dt>Speed (SPD) <b>{ledger.speed.total}</b></dt><dd>Honor uses Speed to choose who goes first.<small>{statSources(ledger.speed)}</small></dd></div>
         <div><dt>Equipment <b>{seat.equipment.length}</b></dt><dd>{seat.equipment.length ? seat.equipment.map((card) => card.name).join(", ") : "Nothing equipped."}</dd></div>
+        {rank && <div><dt>Rank <b>{rank}</b></dt><dd>Your fighter's rank from the Personnel Track.</dd></div>}
         {!mine && <div><dt>Cards in hand <b>{seat.hand.length}</b></dt><dd>How many cards they hold right now.</dd></div>}
       </dl>
       {mine && onCombos && <button type="button" className="button ghost pm-stat-glossary__combos" onClick={() => { onClose(); onCombos(); }}>Combos you know</button>}

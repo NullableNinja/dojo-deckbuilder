@@ -1,21 +1,30 @@
 // The run view's reel slot (app/ladder/ladder-run-view.tsx): where a bout plays out as a reel, either the bout the
 // player just auto-battled from its stop or a bout auto-continue played. The slot owns how a reel is shown; the run
 // view only says which reel is playing and what happens when it closes. Lane 23 (the reel) works here.
+import { useEffect } from "react";
 import { BoutReelDialog } from "../mat/bout-reel-dialog";
 import type { AutoContinue } from "../mat/use-auto-continue";
 import type { Reel } from "./ladder-bout";
 import { ChainAfterSwitch, type useChainAfter } from "./ladder-chain-after";
-import { ChainTicker, handFloorNote } from "./ladder-orders-ui";
+import { handFloorNote } from "./ladder-orders-ui";
 import { cardName, currentStop, type FieldRun } from "./ladder-run";
 import { reelFighter, shortName } from "./ladder-fighters";
 import { reelStampWords } from "./ladder-merit-stamp";
 
-/** A bout auto-continue played, told as a reel with the chain's ticker under it. */
-export function ChainReel({ run, chain }: { run: FieldRun; chain: AutoContinue }) {
+/** A reel's playback rate (Ringside's Step, 1×, 2×, 4×), as BoutReelDialog's speed control takes it. */
+export type ReelRate = 0 | 1 | 2 | 4;
+
+/**
+ * A bout auto-continue played, told as a reel inline in the split stage, under the board (ladder-chain-split.tsx). The
+ * split's control bar carries Stop and the log; the reel's own footer keeps Speed, Take over and Skip. `speed` is the
+ * session's rate, carried from bout to bout. It files when it closes (chain.reelDone), as before.
+ */
+export function ChainReel({ chain, speed, onSpeed }: { chain: AutoContinue; speed: ReelRate; onSpeed: (rate: ReelRate) => void }) {
   const reel = chain.reel;
+  // The reel starts at the session's rate: its watch verdict counts the fastest rate it ran at (Step counts as 1x).
+  useEffect(() => { if (reel) chain.reelPace(speed); }, [reel, speed]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!reel) return null;
-  return <BoutReelDialog beats={reel.beats} start={reel.start} place={reel.place} cardName={cardName} fighters={[reelFighter(reel, 0), reelFighter(reel, 1)]} eyebrow={`Auto-continue · ${reel.place}`} finishLabel="Carry on" fastStart closeAfterMs={1400} onClose={chain.reelDone} onTakeOver={chain.takeOver}
-    ticker={<ChainTicker compact entries={run.orderLog ?? []} view={chain.view} handBack={chain.handBack} onStop={chain.stopNow} onHandBack={chain.toggleHandBack} />} />;
+  return <BoutReelDialog host="inline" beats={reel.beats} start={reel.start} place={reel.place} cardName={cardName} fighters={[reelFighter(reel, 0), reelFighter(reel, 1)]} eyebrow={`Auto-continue · ${reel.place}`} finishLabel="Carry on" speed={speed} onSpeed={onSpeed} closeAfterMs={1400} onSkip={chain.reelSkip} onBeat={chain.reelBeat} onClose={chain.reelDone} onTakeOver={chain.takeOver} />;
 }
 
 /** The bout the player auto-battled from its stop, told as a reel, with the switch that carries on into auto-continue and

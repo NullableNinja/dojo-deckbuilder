@@ -4,7 +4,7 @@ import { defineRecord } from "../platform/save-record.ts";
 import { saveKey } from "../platform/save-manifest.ts";
 import { entryFor, freshEntry, parseEntry, type PoolEntry } from "./office-pool.ts";
 
-export const POOL_RECORD = defineRecord<PoolEntry | null>({
+export const POOL_RECORD = defineRecord<PoolEntry | null>({ label: "Office Pool record",
   key: saveKey("paper-fu-office-pool-v1"),
   version: 1,
   parse: parseEntry,

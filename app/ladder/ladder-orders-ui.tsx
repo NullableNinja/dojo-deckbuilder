@@ -111,27 +111,6 @@ export function OrdersLog({ entries, limit = 8, label = "Auto-continue log" }: {
 /** What is said to a screen reader as each step lands (polite: it never interrupts). */
 export const liveLine = (entry: OrderLogEntry | undefined) => entry ? `${logStopLabel(entry)}: ${entry.text}${entry.kind === "fight" && entry.unpaid ? " Unpaid." : entry.kind === "fight" && typeof entry.merit === "number" ? ` ${entry.merit} Merit.` : ""}` : "";
 
-/**
- * The ticker: the chain's latest lines and its two controls. The page shows it while the chain runs; the bout reel
- * carries it in Watch view (and, later, the floating reel of task #98).
- */
-export function ChainTicker({ entries, view, handBack, onStop, onHandBack, compact = false, focusRef }: {
-  entries: readonly OrderLogEntry[]; view: OrdersView; handBack: boolean; onStop: () => void; onHandBack: () => void; compact?: boolean;
-  /** Where the host puts focus when a reel over it closes (the page's ticker). */
-  focusRef?: RefObject<HTMLDivElement | null>;
-}) {
-  return <div className={`chain-ticker${compact ? " chain-ticker--compact" : ""}`} ref={focusRef} tabIndex={focusRef ? -1 : undefined} role={focusRef ? "group" : undefined} aria-label={focusRef ? "Auto-continue" : undefined}>
-    <CampaignControlStatus className="chain-ticker__head" owner="orders" next={handBack ? "You take the next bout." : view === "watch" ? "Watch view." : "Brief view."} />
-    {/* The controls come before the log: the log grows a line a step, and controls below it would slide down the
-        screen (and under the bottom bar) while auto-play runs. Here they stay where the thumb found them. */}
-    <div className="chain-ticker__controls">
-      <button type="button" className="button primary" onClick={onStop}>Stop</button>
-      <button type="button" className="button ghost" aria-pressed={handBack} onClick={onHandBack}>Fight the next bout myself</button>
-    </div>
-    <OrdersLog entries={entries} limit={compact ? 3 : 8} />
-  </div>;
-}
-
 /** Stop reasons that wait for a choice made by hand (auto-continue picks up again once it is made): no Auto-continue button. */
 const ASKS: ReadonlySet<StopReason> = new Set<StopReason>(["run-over", "new-ground", "timesheet-full", "ask", "fork"]);
 
@@ -157,13 +136,23 @@ export function StopCard({ reason, headingRef, onResume, onUnpaid, onDismiss, ch
   </section>;
 }
 
-/** The orders' part of the Run Report: what auto-continue played, what it filed, and every line. */
+/** The run's Merit from orders as one total, so a single bout's small number never reads as the whole story. */
+export function runMeritLine(run: FieldRun) {
+  const tally = chainTally(run);
+  const autoBouts = run.bouts.filter((bout) => bout.auto);
+  // A reel watched to its end counts all its Merit toward the level; a bout on Brief counts a share (the Timesheet's rate).
+  const allWatched = autoBouts.length > 0 && autoBouts.every((bout) => bout.watched);
+  const unpaid = tally.unpaid ? ` ${tally.unpaid} bout${tally.unpaid === 1 ? "" : "s"} played unpaid.` : "";
+  return `+${tally.merit.toLocaleString("en-US")} Merit this run${allWatched ? ", all toward your level" : ""}.${unpaid}`;
+}
+
+/** The orders' part of the Run Report: what auto-continue played, the run's Merit as one total, and every line. */
 export function OrdersTally({ run }: { run: FieldRun }) {
   const tally = chainTally(run);
   if (!run.orderLog?.length) return null;
   return <section className="orders-tally" aria-labelledby="orders-tally-title">
     <h3 id="orders-tally-title">On Standing Orders</h3>
-    <p>{tally.bouts} bout{tally.bouts === 1 ? "" : "s"} on Auto ({tally.won} won) and {tally.choices} choice{tally.choices === 1 ? "" : "s"}. {tally.merit} Merit charged to the Timesheet as auto-continue{tally.unpaid ? `; ${tally.unpaid} bout${tally.unpaid === 1 ? "" : "s"} played unpaid` : ""}.</p>
+    <p>{tally.bouts} bout{tally.bouts === 1 ? "" : "s"} on Auto ({tally.won} won) and {tally.choices} choice{tally.choices === 1 ? "" : "s"}. <b>{runMeritLine(run)}</b></p>
     <details><summary>Every step on orders</summary><OrdersLog entries={run.orderLog} limit={run.orderLog.length} label="Every step on orders" /></details>
   </section>;
 }

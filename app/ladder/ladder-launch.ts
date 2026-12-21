@@ -19,7 +19,7 @@ export function ladderBoutPaused(run: FieldRun) {
   return run.status === "active" && activityIsSaved(boutSetup(run).event);
 }
 
-export const resumeLadderBout = (run: FieldRun) => { if (ladderBoutPaused(run)) navigate({ page: "playtest" }); };
+export const resumeLadderBout = (run: FieldRun) => { if (ladderBoutPaused(run)) navigate({ page: "playtest", resume: true }); };
 
 /** Take over a bout mid-reel: the mat opens on the cut save and files the result into the run like a bout fought by hand. */
 export function takeOverOnMat(run: FieldRun, saved: SavedSession, table: TableOptions, onOpen: () => void) {

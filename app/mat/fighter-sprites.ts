@@ -1,7 +1,8 @@
 // Fighter sprites: named poses let a fighter on the mat change with the fight (Paper-Fu
 // standee style) instead of always showing one image. Presentation only.
 //
-// Files live in app/assets/fighters/<fighter-slug>/sprites/ (see app/assets/fighters/README.md). File names are matched loosely:
+// Files live in app/assets/fighters/<fighter-slug>/sprites/, beside the fighter's portrait; the folder is the card name's
+// slug (presentationSlug), with no aliases (see app/assets/fighters/README.md). File names are matched loosely:
 // "ready-stance.webp", "01 Ready Stance.png" and "sensei-ducktape_strike-high.png" all work, and a bare number
 // ("07.png") is read as the pose's place in the list below.
 //

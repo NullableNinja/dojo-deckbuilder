@@ -1,0 +1,14 @@
+/* "Your last pack" (app/collection/last-pack-strip.tsx): a slim paper slip with a brass edge above the Pack Counter, one
+   row on a phone so the counter's Open button moves as little as possible. Tokens only; the same rules in both themes. */
+@layer components {
+  .last-pack-strip {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 6px 8px 6px 12px;
+    color: var(--pf-ink); background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-left: 6px solid var(--pf-brass);
+    box-shadow: 3px 3px 0 var(--pf-line);
+  }
+  .last-pack-strip__copy { display: grid; gap: 2px; min-width: 0; margin: 0; }
+  .last-pack-strip__copy .eyebrow { margin: 0; color: var(--pf-brass-text); }
+  .last-pack-strip__copy b { font: 700 15px/1.2 var(--pf-sans); }
+  .last-pack-strip__actions { display: flex; gap: 8px; }
+  .last-pack-strip__actions .button { min-height: 44px; padding-inline: 12px; }
+}

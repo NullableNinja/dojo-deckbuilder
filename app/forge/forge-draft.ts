@@ -68,10 +68,10 @@ export function parseDraft(text: string | null): DraftRecord | null {
 const draftRecords = new Map<string, SaveRecord<DraftRecord | null>>();
 const draftRecordAt = (key: string) => {
   let record = draftRecords.get(key);
-  if (!record) draftRecords.set(key, record = defineRecord<DraftRecord | null>({ key: STORAGE_PREFIX + key, version: 2, deserialize: (text) => text, parse: (text) => parseDraft(text as string), empty: () => null }));
+  if (!record) draftRecords.set(key, record = defineRecord<DraftRecord | null>({ label: "Card Forge draft", key: STORAGE_PREFIX + key, version: 2, deserialize: (text) => text, parse: (text) => parseDraft(text as string), empty: () => null }));
   return record;
 };
-const legacyVisitRecord = defineRecord<DraftRecord | null>({
+const legacyVisitRecord = defineRecord<DraftRecord | null>({ label: "older Card Forge draft",
   key: STORAGE_PREFIX + LEGACY_VISIT_KEY,
   version: 1,
   parse: (raw) => { const desk = cleanDesk(raw as Partial<Desk> | null); return desk ? { v: 2, savedAt: "", desk, picture: false } : null; },

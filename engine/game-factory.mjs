@@ -1,3 +1,4 @@
+// Builds the Second Printing game for a table mode, and says what (if anything) still keeps a mode from being dealt.
 import { SecondPrintingGame } from "./game.mjs";
 import { bossReadiness, plannedFightReasons, SecondPrintingBossGame } from "./bosses/boss-game.mjs";
 import { BOSS_RULES_REVISION_V1 } from "./bosses/boss-seat.mjs";

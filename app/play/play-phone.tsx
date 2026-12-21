@@ -8,6 +8,7 @@ import { setupMeritPreview, useCareerSummary } from "../career/career-ui";
 import { CharacterCard, type CharacterCardData } from "../cards/character-card";
 import { fighterPowers } from "../mat/fighter-abilities";
 import { useModalDialog } from "../ui/modal-dialog";
+import { useBackCloses } from "../shell/use-back-closes";
 import { useModeAccess } from "./mode-gate";
 import { fighterArt, type SetupFighter } from "./play-setup-parts";
 import { FighterFace, FighterSearch, type PhoneFighter } from "./play-phone-fighters";
@@ -16,6 +17,8 @@ import { DIFFICULTIES, type Difficulty } from "./play-setup-settings";
 import { PLAIN, type FormatCard, type SpecialCard } from "./play-stepper";
 import { useArchivedMatches } from "../replay/replay-archive";
 import { CollectionRow } from "./collection-mode";
+import { TaskDot } from "../ui/task-dot";
+import { useTaskDots } from "../today/use-open-tasks";
 import "./play-phone.css";
 
 type Fighter = PhoneFighter;
@@ -70,6 +73,7 @@ export function PhoneSheet({ title, open, onClose, children }: { title: string; 
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useModalDialog(ref, open);
+  useBackCloses(`play-sheet:${titleId}`, open, onClose);
   return <dialog ref={ref} className="play-sheet" aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === ref.current) onClose(); }}>
     {open && <div className="play-sheet__paper">
       <header className="play-sheet__head"><h2 id={titleId}>{title}</h2><button type="button" className="play-sheet__done" onClick={onClose}>Done</button></header>
@@ -135,11 +139,11 @@ function TeamSlots({ team, fighterById, onMove }: Props) {
 
 /** Other modes and replays, in a scrollable row or a list inside the All modes sheet. */
 function Elsewhere({ specials, onReplays, onAll, onChoose }: { specials: SpecialCard[]; onReplays: () => void; onAll?: () => void; onChoose?: () => void }) {
-  const access = useModeAccess();
+  const access = useModeAccess(), dots = useTaskDots();
   const open = specials.filter((special) => access.forPlayCard(special.id)?.open !== false);
   return <nav className={`play-phone-more${onAll ? "" : " is-list"}`} aria-label="Other ways to play">
     <header><h2 className="play-phone-label">More ways to play</h2>{onAll && <button type="button" className="text-link" onClick={onAll} aria-haspopup="dialog">All modes</button>}</header>
-    <div className="play-phone-more__rail"><ul>{open.map((special) => <li key={special.id}><button type="button" className={`play-phone-chip${special.group === "today" ? " is-today" : ""}`} onClick={() => { onChoose?.(); special.onSelect(); }}><span className="play-phone-chip__title">{special.title}{special.badge ? <i>{special.badge}</i> : null}</span>{special.group === "today" && <small>{special.kicker}</small>}</button></li>)}
+    <div className="play-phone-more__rail"><ul>{open.map((special) => <li key={special.id}><button type="button" className={`play-phone-chip${special.group === "today" ? " is-today" : ""}`} onClick={() => { onChoose?.(); special.onSelect(); }}><span className="play-phone-chip__title">{special.title}{special.badge ? <i>{special.badge}</i> : null}</span>{special.group === "today" && <small>{special.kicker}</small>}{special.place && <TaskDot tasks={dots(special.place)} />}</button></li>)}
       <li><button type="button" className="play-phone-chip" onClick={() => { onChoose?.(); onReplays(); }}>Your replays</button></li></ul></div>
   </nav>;
 }

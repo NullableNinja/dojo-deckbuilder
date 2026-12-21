@@ -8,6 +8,8 @@
     box-shadow: 0 0 0 2px var(--pf-surface-raised), 0 0 0 3px color-mix(in srgb, var(--pf-action-deep) 60%, transparent);
     animation: task-dot-pulse 2.4s ease-in-out 3;
   }
+  /* On an ember surface (the PLAY tab) an ember dot reads as a hollow ring: there it is on-action paper ringed in deep ember. */
+  .task-dot--on-action .task-dot-mark { background: var(--pf-on-action); box-shadow: 0 0 0 2px var(--pf-action-deep); }
   .task-dot--inline { position: static; margin-inline-start: 6px; vertical-align: middle; }
   @keyframes task-dot-pulse { 50% { transform: scale(1.25); } }
   @media (prefers-reduced-motion: reduce) { .task-dot-mark { animation: none; } }

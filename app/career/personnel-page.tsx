@@ -29,7 +29,7 @@ import { matchTable } from "../result/match-edition";
 import { navigate, replaceRoute } from "../shell/routing";
 import { campaignDone, caseAccess, recordOpen, unlockHint, useLivingSave, type CaseFile, type Dossier, type Facts, type LivingSave } from "./living-dojo";
 import { livingEntry, useArchive, useDossier } from "./living-dojo-load";
-import { hasStoryArc, StoryPanel } from "./personnel-story";
+import { hasStoryArc, storySoon, StoryPanel } from "./personnel-story";
 import { PersonnelTrack } from "./personnel-track";
 import "./personnel.css";
 import { HeroIntro } from "../home/hero-intro";
@@ -70,7 +70,7 @@ const factsFor = (save: LivingSave, personnel: Personnel, jobs: JobProgress = re
 
 /** The file's Story button: where the fighter's chapters are played now. */
 function storyButtonLabel(fighterId: string, done: boolean) {
-  return `Story Mode${hasStoryArc(fighterId) ? "" : ": later arc"}${done ? " ✓" : ""}`;
+  return `Story Mode${hasStoryArc(fighterId) ? "" : ": coming soon"}${done ? " ✓" : ""}`;
 }
 
 // ---------- Tabs ----------
@@ -165,7 +165,7 @@ function RelationshipsPanel({ dossier, onOpen }: { dossier: Dossier; onOpen: (id
     return <li key={relation.id} className={`is-${relation.type}`}>
       {other && <img src={fighterIllustrationUrl(other)} alt="" loading="lazy" decoding="async" />}
       <div>
-        <span className="personnel-relation-type">{RELATION_WORD[relation.type] ?? relation.type}<i aria-label={`Intensity ${relation.intensity} of 3`}>{"●".repeat(Math.max(1, Math.min(3, relation.intensity)))}</i></span>
+        <span className="personnel-relation-type">{RELATION_WORD[relation.type] ?? relation.type}<i role="img" aria-label={`Intensity ${relation.intensity} of 3`}>{"●".repeat(Math.max(1, Math.min(3, relation.intensity)))}</i></span>
         <h4><button type="button" className="text-link" onClick={() => onOpen(relation.targetId)}>{relation.targetName}</button> · {relation.title}</h4>
         <p>{relation.sharedHistory}</p>
         {talk && <button type="button" className="personnel-overheard-toggle" aria-expanded={heard === relation.id} onClick={() => setHeard(heard === relation.id ? null : relation.id)}>{heard === relation.id ? "Hide the exchange" : "Overheard in the hallway"}</button>}
@@ -186,7 +186,7 @@ function ClassifiedPanel({ dossier, facts }: { dossier: Dossier; facts: Facts })
     return <li key={record.id} className={`is-${record.classification}${open ? " is-open" : " is-sealed"}`}>
       <span className="personnel-classified-stamp">{CLASS_LABEL[record.classification] ?? record.classification}</span>
       {/* A sealed record keeps its text off the page entirely. */}
-      {open ? <p>{record.text}</p> : <p className="personnel-redacted"><span aria-hidden="true">████████ ██████ ███ ██████████ ████</span><span className="sr-only">Sealed.</span> <b>{unlockHint(record.unlock, nameOf)}{record.classification === "confidential" ? `, or do ${TRUST_JOBS} Job Board jobs for ${nameOf(dossier.id)} (${Math.min(jobs, TRUST_JOBS)} of ${TRUST_JOBS})` : ""}.</b></p>}
+      {open ? <p>{record.text}</p> : <p className="personnel-redacted"><span aria-hidden="true">████████ ██████ ███ ██████████ ████</span><span className="sr-only">Sealed.</span> <b>{unlockHint(record.unlock, nameOf)}{storySoon(record.unlock) ? " (their Story Mode arc is coming soon)" : ""}{record.classification === "confidential" ? `, or do ${TRUST_JOBS} Job Board jobs for ${nameOf(dossier.id)} (${Math.min(jobs, TRUST_JOBS)} of ${TRUST_JOBS})` : ""}.</b></p>}
     </li>;
   })}</ul>;
 }
@@ -484,7 +484,7 @@ export default function PersonnelPage({ fighterId, routeTab }: { fighterId?: str
     (from ? navigate : replaceRoute)({ page: "personnel", fighterId: id });
   };
   return <main className="page-shell shell personnel-page" aria-labelledby="personnel-title">
-    <header className="page-hero"><div><span className="eyebrow">Human resources · strictly confidential</span><h1 id="personnel-title">Personnel Files</h1><HeroIntro>Every fighter has a file: who they are, who they argue with, and three chapters of their own in Story Mode. Play them to build their record and earn Bronze, Silver and Gold seals. Win all of their chapters to open the classified pages.</HeroIntro></div><dl className="page-hero-tally"><div><dt>Stories completed</dt><dd>{campaigns}/{FIGHTERS.length}</dd></div><div><dt>Fighters played</dt><dd>{played.length}</dd></div><div><dt>Seals earned</dt><dd>{sealsEarned}</dd></div></dl></header>
+    <header className="page-hero personnel-hero"><div><span className="eyebrow"><span className="personnel-eyebrow-full">Human resources · strictly confidential</span><span className="personnel-eyebrow-short">Human resources</span></span><h1 id="personnel-title">Personnel Files</h1><HeroIntro>Every fighter has a file: who they are, who they argue with, and three chapters of their own in Story Mode. Play them to build their record and earn Bronze, Silver and Gold seals. Win all of their chapters to open the classified pages.</HeroIntro></div><dl className="page-hero-tally"><div><dt>Stories completed</dt><dd>{campaigns}/{FIGHTERS.length}</dd></div><div><dt>Fighters played</dt><dd>{played.length}</dd></div><div><dt>Seals earned</dt><dd>{sealsEarned}</dd></div></dl></header>
     {chosen && <FileModal key={origin ? `${origin.left}:${origin.top}` : "file"} fighter={chosen} origin={origin} onClose={() => { replaceRoute({ page: "personnel", tab }); setOrigin(null); window.requestAnimationFrame(() => returnTo.current?.focus({ preventScroll: true })); }}>{(close) =>
       <FileDetail key={chosen.catalogId} {...neighbours(chosen.catalogId)} fighter={chosen} record={personnel.fighters[chosen.catalogId]} save={save} facts={facts} onClose={close} onOpen={(id) => openFile(id)} onOpenCase={(id) => { close(); setCaseFocus(null); window.setTimeout(() => setCaseFocus(id), CLOSE_MS + 40); }} />}
     </FileModal>}

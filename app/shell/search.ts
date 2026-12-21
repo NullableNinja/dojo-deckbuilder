@@ -7,8 +7,10 @@ import { searchSecondPrinting, searchSecondPrintingSeries, secondPrintingSeriesO
 import CANONICAL_RULES from "../data/rules.json";
 import type { SiteRoute } from "./routing";
 import { PLACES as SITE_PLACES, placeRoute } from "./site-navigation";
-import { isStamped, MANUAL_TABS, searchManual } from "../learn/field-manual";
+import { MANUAL_TABS, searchManual } from "../learn/field-manual";
 import { normalizeSearchQuery, SEARCH_GROUP_ORDER, type SearchResult } from "./search-text";
+import { placeMatches, SEARCH_SHORTCUTS, type SearchPlace } from "./search-shortcuts";
+import { chapterNumber, RULE_CHAPTERS, type RuleBlock, type RuleChapter } from "../learn/rule-chapters";
 
 // The light half (normalising a query, result groups) lives in app/shell/search-text.ts, so the shell can use it without
 // this module's card and rule data.
@@ -44,12 +46,6 @@ export type CardEntry = {
   details: Record<string, string | number>;
 };
 
-type RuleBlock =
-  | { kind: "paragraph"; text: string }
-  | { kind: "bullet"; text: string }
-  | { kind: "table"; rows: (string | number)[][] };
-type RuleSection = { id: string; title: string; content: RuleBlock[] };
-type RuleChapter = { id: string; number: number; title: string; fullTitle?: string; intro: RuleBlock[]; sections: RuleSection[] };
 type OfficialRuling = { id: string; filed: string; tag: string; title: string; ruling: string };
 type GlossaryEntry = { term: string; meaning: string };
 type HouseRule = { id?: string; name: string; rule: string; category?: string; summary?: string; notes?: string };
@@ -62,9 +58,6 @@ type SearchRulesData = {
 };
 
 const rulesData = CANONICAL_RULES as unknown as SearchRulesData;
-// The sixteen numbered chapters, as the rulebook pages show them (app/learn/rule-chapters.ts); House Rules and the
-// Glossary (chapters 17 and 18) are found as Field Manual entries instead.
-const ruleChapters = rulesData.chapters.filter((chapter) => chapter.number >= 1 && chapter.number <= 16);
 
 export const ALL_GLOSSARY_ENTRIES = Array.from(
   new Map(rulesData.glossary.map((entry) => [normalizeSearchQuery(entry.term), entry])).values(),
@@ -72,7 +65,6 @@ export const ALL_GLOSSARY_ENTRIES = Array.from(
 
 
 const ruleBlockText = (blocks: RuleBlock[]) => blocks.flatMap((block) => block.kind === "table" ? block.rows.flat().map(String) : [block.text]).join(" ");
-const displayRuleNumber = (chapter: RuleChapter) => String(ruleChapters.findIndex((entry) => entry.id === chapter.id) + 1).padStart(2, "0");
 
 const resultRank = (result: SearchResult, normalizedTerm: string) => {
   const title = normalizeSearchQuery(result.title);
@@ -89,14 +81,14 @@ const resultRank = (result: SearchResult, normalizedTerm: string) => {
   return body.includes(normalizedTerm) ? 6 : 7;
 };
 
-const ruleResults = (term: string): SearchResult[] => ruleChapters.flatMap((chapter) => {
+const ruleResults = (term: string): SearchResult[] => RULE_CHAPTERS.flatMap((chapter) => {
   const chapterIntro = ruleBlockText(chapter.intro);
   const chapterHaystack = normalizeSearchQuery(`${chapter.id} ${chapter.title} ${chapter.fullTitle ?? ""} ${chapterIntro}`);
   const matchingSections = chapter.sections.filter((section) => normalizeSearchQuery(`${section.id} ${section.title} ${ruleBlockText(section.content)}`).includes(term));
   const results: SearchResult[] = matchingSections.map((section) => ({
     type: "rule",
     title: section.title,
-    detail: `Chapter ${displayRuleNumber(chapter)} · ${chapter.title}`,
+    detail: `Chapter ${chapterNumber(chapter)} · ${chapter.title}`,
     body: ruleBlockText(section.content),
     identifier: `${chapter.id}/${section.id}`,
     route: { page: "rules", chapterId: chapter.id, sectionId: section.id },
@@ -105,7 +97,7 @@ const ruleResults = (term: string): SearchResult[] => ruleChapters.flatMap((chap
     results.push({
       type: "rule",
       title: chapter.title,
-      detail: `Chapter ${displayRuleNumber(chapter)} · overview`,
+      detail: `Chapter ${chapterNumber(chapter)} · overview`,
       body: chapterIntro,
       identifier: chapter.id,
       route: { page: "rules", chapterId: chapter.id },
@@ -114,25 +106,25 @@ const ruleResults = (term: string): SearchResult[] => ruleChapters.flatMap((chap
   return results;
 });
 
-/** Places a search finds by what people call them: a room of the dojo and the words that lead to it. */
-type Place = { title: string; detail: string; keywords: string[]; route: SiteRoute };
 /* Every page in the Index (app/shell/site-navigation.ts) is a place, found by its name and these extra words, including the
    names players knew before a page was renamed or retired. Personal settings stay behind the Field Agent menu and the
    Design Lab is internal (AGENTS.md), so neither is ever a place. */
-const PLACES: Place[] = [
+const PLACES: SearchPlace[] = [
   ...SITE_PLACES.filter((place) => place.page !== "home" && place.page !== "search").map((place) => ({
     title: place.label,
     detail: place.note,
     keywords: [place.label, ...(place.aliases ?? [])],
     route: placeRoute(place),
   })),
+  // The progression loop's own words (Clearance Level, tickets, the timesheet, sound, dark mode): app/shell/search-shortcuts.ts.
+  ...SEARCH_SHORTCUTS,
   { title: "The Arc Ledger", detail: "Story Mode · every arc's chapters, Gold Stars and best runs", keywords: ["arc ledger", "ledger", "best runs", "highlight binder"], route: { page: "campaigns", story: { view: "ledger" } } },
   // Supporting the game (app/platform/support.ts): found by the words players use, it opens the Field Manual's About note, which
   // carries the link. Only while a support page is set.
-  ...(SUPPORT_URL ? [{ title: "Buy the dojo a coffee", detail: "Paper-Fu is free: support it on Buy Me a Coffee", keywords: ["coffee", "buy me a coffee", "support", "donate", "donation", "tip", "tip jar"], route: { page: "manual" } as SiteRoute }] : []),
+  ...(SUPPORT_URL ? [{ title: "Buy the dojo a coffee", detail: "Dojo Deckbuilder is free: support it on Buy Me a Coffee", keywords: ["coffee", "buy me a coffee", "support", "donate", "donation", "tip", "tip jar"], route: { page: "manual" } as SiteRoute }] : []),
 ];
 const placeResults = (term: string): SearchResult[] => PLACES
-  .filter((place) => normalizeSearchQuery(`${place.title} ${place.keywords.join(" ")}`).includes(term))
+  .filter((place) => placeMatches(place, term))
   .map((place) => ({ type: "place", title: place.title, detail: place.detail, body: place.keywords.join(" "), identifier: place.title, route: place.route }));
 
 
@@ -168,7 +160,7 @@ export function searchDojo(query: string): SearchResult[] {
   const manual: SearchResult[] = searchManual(query).map((entry) => ({
     type: "manual",
     title: entry.term,
-    detail: `${MANUAL_TABS.find((tab) => tab.id === entry.tab)?.label} · ${entry.topic}${isStamped(entry) ? " · draft" : ""}`,
+    detail: `${MANUAL_TABS.find((tab) => tab.id === entry.tab)?.label} · ${entry.topic}`,
     body: entry.gist,
     identifier: entry.id,
     route: { page: "manual", tab: entry.tab, entry: entry.id },

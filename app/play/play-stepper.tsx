@@ -3,6 +3,8 @@
 // the choices are complete. Presentation only: SetupView (playtest.tsx) owns the choices and starts the match.
 import { useEffect, useRef, type ReactNode } from "react";
 import { useModeAccess } from "./mode-gate";
+import { TaskDot } from "../ui/task-dot";
+import { useTaskDots } from "../today/use-open-tasks";
 import "./play-stepper.css";
 
 /** One step of the desk: a header that names the step and what was chosen, and its body when open. */
@@ -31,7 +33,7 @@ export function SetupStep({ number, title, summary, open, onOpen, children, id, 
 }
 
 export type FormatCard = { id: string; number: string; title: string; players: string; fighters: string; hook: string; art?: string };
-export type SpecialCard = { id: string; title: string; kicker: string; hook: string; action: string; onSelect: () => void; badge?: string; group?: "today" | "practice" };
+export type SpecialCard = { id: string; title: string; kicker: string; hook: string; action: string; onSelect: () => void; badge?: string; group?: "today" | "practice"; place?: string };
 
 /**
  * The four formats in plain words for someone who has never played: what you do, who is on the mat, and the
@@ -51,7 +53,7 @@ export function ModeBoard({ formats, value, onChoose, specials }: { formats: For
   const access = useModeAccess();
   const closed = (id: string) => access.forPlayCard(id)?.open === false;
   const ordered = formats.filter((format) => !closed(format.id)).sort((a, b) => (PLAIN[a.id]?.order ?? 9) - (PLAIN[b.id]?.order ?? 9));
-  const openSpecials = specials.filter((special) => !closed(special.id));
+  const openSpecials = specials.filter((special) => !closed(special.id)), dots = useTaskDots();
   return <div className="play-modes">
     <h3 className="play-modes__group-title" id="play-modes-match">Play a match</h3>
     <div className="play-modes__formats" role="radiogroup" aria-labelledby="play-modes-match">
@@ -71,7 +73,7 @@ export function ModeBoard({ formats, value, onChoose, specials }: { formats: For
     {/* Everything else lives on its own page: one quiet row of links, so this step is four choices, not eleven. */}
     {openSpecials.length > 0 && <nav className="play-modes__elsewhere" aria-label="Other ways to play">
       <span>Or jump to</span>
-      <ul>{openSpecials.map((special) => <li key={special.id}><button type="button" className="text-link" onClick={special.onSelect}>{special.title}{special.badge ? ` · ${special.badge}` : ""}</button></li>)}</ul>
+      <ul>{openSpecials.map((special) => <li key={special.id}><button type="button" className="text-link" onClick={special.onSelect}>{special.title}{special.badge ? ` · ${special.badge}` : ""}{special.place && <TaskDot className="task-dot--inline" tasks={dots(special.place)} />}</button></li>)}</ul>
     </nav>}
   </div>;
 }

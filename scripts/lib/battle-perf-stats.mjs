@@ -34,6 +34,72 @@ export function tapStats(taps) {
   return { taps: taps.length, p50: round(quantile(taps, 0.5)), p95: round(quantile(taps, 0.95)), max: round(Math.max(0, ...taps)) };
 }
 
+// ---------- Interleaved taps (battle-perf.mjs --ab) ----------
+// The median of 5 taps from one run swings by a third from run to run on the same build (#279: 73.4 vs 52.7 ms), more
+// than the 15% the check allows. The tap check therefore takes many taps from base and head interleaved on one runner,
+// and fails only when the head is both more than the tolerance slower (by the median shift) and slower beyond this
+// job's own noise (Mann-Whitney).
+
+/** The standard normal's upper tail, P(Z > z) (Abramowitz and Stegun 7.1.26: error under 1.5e-7). */
+export function normalUpperTail(z) {
+  const x = Math.abs(z) / Math.SQRT2;
+  const t = 1 / (1 + 0.3275911 * x);
+  const erf = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+  return z >= 0 ? (1 - erf) / 2 : (1 + erf) / 2;
+}
+
+/**
+ * Mann-Whitney U, one-sided: the chance of `head` looking at least this much slower than `base` if both came from the
+ * same build. Normal approximation with the tie correction and a continuity correction (sound from about 20 a side).
+ */
+export function slowerPValue(base, head) {
+  const pooled = [...base.map((value) => ({ value, head: false })), ...head.map((value) => ({ value, head: true }))].sort((a, b) => a.value - b.value);
+  let headRanks = 0, ties = 0;
+  for (let start = 0; start < pooled.length;) {
+    let end = start;
+    while (end + 1 < pooled.length && pooled[end + 1].value === pooled[start].value) end += 1;
+    const rank = (start + end) / 2 + 1, size = end - start + 1;
+    for (let index = start; index <= end; index += 1) if (pooled[index].head) headRanks += rank;
+    ties += size ** 3 - size;
+    start = end + 1;
+  }
+  const n1 = base.length, n2 = head.length, total = n1 + n2;
+  const u = headRanks - (n2 * (n2 + 1)) / 2;
+  const variance = ((n1 * n2) / 12) * (total + 1 - ties / (total * (total - 1)));
+  if (!(variance > 0)) return 1;
+  return normalUpperTail((u - (n1 * n2) / 2 - 0.5) / Math.sqrt(variance));
+}
+
+/** The middle value, averaging the two middle ones for an even count; null for none. */
+export function median(values) {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b), middle = sorted.length / 2;
+  return sorted.length % 2 ? sorted[Math.floor(middle)] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+/**
+ * How much slower `head` is than `base`, as Mann-Whitney's own estimate (Hodges-Lehmann): the median of every
+ * head-minus-base difference. Far steadier than the difference of the two medians on taps that land on frame steps.
+ */
+export const medianShift = (base, head) => median(base.flatMap((was) => head.map((now) => now - was)));
+
+/** The tap check's least taps a side: fewer, and the test cannot tell a slower build from a noisy run. */
+export const MIN_TAPS_A_SIDE = 30;
+
+/**
+ * Base and head taps (ms, interleaved on one runner) into the tap check's verdict: each side's median, the change (the
+ * median shift over the base's median), the one-sided p-value, and `worse` when the head is more than `tolerance`
+ * slower AND p < `alpha`. Too few taps on a side is reported, never failed.
+ */
+export function tapVerdict(base, head, { tolerance = 0.15, alpha = 0.01, minTaps = MIN_TAPS_A_SIDE } = {}) {
+  const was = round(median(base)), now = round(median(head));
+  const enough = base.length >= minTaps && head.length >= minTaps;
+  if (was == null || now == null) return { key: "tap p50", was, now, change: null, p: null, taps: [base.length, head.length], enough, worse: false };
+  const change = median(base) ? medianShift(base, head) / median(base) : 0;
+  const p = slowerPValue(base, head);
+  return { key: "tap p50", was, now, change: round(change * 100), p: round(p, 4), taps: [base.length, head.length], enough, worse: enough && change > tolerance && p < alpha };
+}
+
 /** The numbers the CI perf check guards (the phone profile): the bout's p95 frame time, and the tap's p50 to the next frame and to the paint that answers it. */
 export const GUARDED = [
   { key: "p95 frame", read: (run) => run?.frames?.p95 },
@@ -44,9 +110,10 @@ export const GUARDED = [
 /**
  * Compares two probe runs of the same profile (`before` the base, `after` the change): each guarded number, its change,
  * and whether it got worse by more than `tolerance` (0.15 = 15%). A number either run lacks is reported, never failed.
+ * `skip`: keys judged elsewhere (the tap p50, by tapVerdict on interleaved taps).
  */
-export function compareRuns(before, after, tolerance = 0.15) {
-  return GUARDED.map(({ key, read }) => {
+export function compareRuns(before, after, tolerance = 0.15, { skip = [] } = {}) {
+  return GUARDED.filter(({ key }) => !skip.includes(key)).map(({ key, read }) => {
     const was = read(before), now = read(after);
     if (was == null || now == null) return { key, was, now, change: null, worse: false };
     const change = was ? (now - was) / was : 0;
