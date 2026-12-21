@@ -55,3 +55,10 @@ test("the row tops both setups and keeps to tokens, 44px and the blue selected l
   assert.doesNotMatch(block, /#[0-9a-f]{3,6}\b|green|--pf-action|--pf-guard/i);
   assert.match(css, /\.play-resume-row__go:focus-visible \{ outline: 3px solid var\(--pf-focus\)/);
 });
+
+test("the row follows the slot while the setup is open: a finished or handed-back Auto bout, another tab, any save", () => {
+  const source = readFileSync(new URL("../../app/play/saved-match-row.tsx", import.meta.url), "utf8");
+  assert.match(source, /\[AUTO_FINISHED_EVENT, LIVE_BOUT_EVENT, LIVE_RETURN_EVENT, "storage"\]/);
+  assert.match(source, /onSaveChange\(listener\)/);
+  assert.match(source, /useSyncExternalStore\(subscribe, keptLabel, keptLabel\)/);
+});
