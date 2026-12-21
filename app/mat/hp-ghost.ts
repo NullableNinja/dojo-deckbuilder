@@ -17,10 +17,11 @@ export function hpGhost(line: PreviewLine | null, side: "player" | "ai", maxHp: 
   return { from: round(after * scale), width: round((line.hpBefore - after) * scale), after, lethal: after === 0 };
 }
 
-/** The bar's own words: one value while no card stands, the projection while one does, and K.O. when it would end it. */
+/** The bar's own words: one value while no card stands, the projection while one does, and K.O. when it would end it.
+ *  No " HP": the label sits beside the bar on a narrow strip, and the bar's value text says HP for a screen reader. */
 export function hpBarWords(hp: number, maxHp: number, ghost: HpGhost | null) {
-  if (!ghost) return `${hp}/${maxHp} HP`;
-  return ghost.lethal ? `${hp} → K.O.` : `${hp} → ${ghost.after} HP`;
+  if (!ghost) return `${hp}/${maxHp}`;
+  return ghost.lethal ? `${hp} → K.O.` : `${hp} → ${ghost.after}`;
 }
 
 /** What the bar's value text adds for a screen reader while a card stands. */

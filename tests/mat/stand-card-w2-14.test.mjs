@@ -26,18 +26,18 @@ test("the ghost is the chunk the card would take off, on the bar of the fighter 
 });
 
 test("the HP bar draws the ghost and says the projection in words; a K.O. is louder", () => {
-  assert.equal(hpBarWords(25, 25, null), "25/25 HP", "one value while no card stands");
-  assert.equal(hpBarWords(25, 25, { from: 92, width: 8, after: 23, lethal: false }), "25 → 23 HP");
+  assert.equal(hpBarWords(25, 25, null), "25/25", "one value while no card stands");
+  assert.equal(hpBarWords(25, 25, { from: 92, width: 8, after: 23, lethal: false }), "25 → 23");
   assert.equal(hpBarWords(5, 30, { from: 0, width: 16.67, after: 0, lethal: true }), "5 → K.O.");
   assert.equal(ghostValueWords(null), "");
   assert.equal(ghostValueWords({ from: 92, width: 8, after: 23, lethal: false }), ", would drop to 23");
   assert.equal(ghostValueWords({ from: 0, width: 16.67, after: 0, lethal: true }), ", would drop to 0, K.O.");
   assert.match(mat, /\{ghost && <i className=\{`pm-hp-ghost\$\{ghost\.lethal \? " is-lethal" : ""\}`\} style=\{\{ left: `\$\{ghost\.from\}%`, width: `\$\{ghost\.width\}%` \}\} \/>\}/);
-  assert.match(mat, /<strong>\{hpBarWords\(seat\.hp, seat\.maxHp, ghost\)\}<\/strong>/);
+  assert.match(mat, /<strong className="pm-hp-value" aria-hidden="true">\{hpBarWords\(seat\.hp, seat\.maxHp, ghost\)\}<\/strong>/);
   assert.match(mat, /aria-valuetext=\{`\$\{hpValueText\(seat\.hp, seat\.maxHp\)\}\$\{ghostValueWords\(ghost\)\}`\}/);
   assert.match(css, /\.phone-mat \.pm-hp-ghost \{[^}]*repeating-linear-gradient/);
   assert.match(css, /\.phone-mat \.pm-hp-ghost\.is-lethal \{[^}]*background: var\(--pf-danger\);/, "a K.O. is solid danger, not stripes");
-  assert.match(css, /\.phone-mat \.pm-hp:has\(> \.pm-hp-ghost\.is-lethal\) strong \{[^}]*color: var\(--pf-on-action\); background: var\(--pf-danger\);/, "the bar's words turn to the K.O. tag");
+  assert.match(css, /\.phone-mat \.pm-hp:has\(> \.pm-hp-ghost\.is-lethal\) \+ \.pm-hp-value \{[^}]*color: var\(--pf-on-action\); background: var\(--pf-danger\);/, "the bar's words turn to the K.O. tag");
 });
 
 test("the floating preview chip is gone; its numbers ride in the hint", () => {

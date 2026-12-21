@@ -104,7 +104,7 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
    slim Momentum track. ATK/DEF/SPD, every effect, equipment, the hand count and Combos are one tap away under Stats.
    Was 145px a strip; the arena got the difference in every mode. UX-17 still holds: HP reads as one value. The stats and any status change share the
    strip's full width under the portrait, Focus and Combos, so nothing squeezes the name, the bar or a status. */
-.phone-mat .pm-hud { position: relative; z-index: 4; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 44px; grid-template-areas: "portrait name side stats" "portrait hp side stats" "meter meter meter meter" "roster roster roster roster"; align-items: center; gap: 2px 8px; padding: 5px 7px; margin-inline: 6px; background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
+.phone-mat .pm-hud { position: relative; z-index: 4; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto 44px; grid-template-areas: "portrait name name side stats" "portrait hp hp-value side stats" "meter meter meter meter meter" "roster roster roster roster roster"; align-items: center; gap: 2px 8px; padding: 5px 7px; margin-inline: 6px; background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
 .phone-mat .pm-hud--ai { box-shadow: 0 2px 0 var(--pf-stage-edge); }
 .phone-mat .pm-hud--player { box-shadow: 0 -2px 0 var(--pf-stage-edge); }
 .phone-mat .pm-hud-portrait { position: relative; width: 44px; height: 44px; padding: 0; overflow: hidden; background: var(--pf-stage); border: 2px solid var(--pf-ink); border-radius: 4px 14px 4px 4px; cursor: pointer; }
@@ -127,9 +127,10 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .hp-tier-warning .pm-hp-fill { background: var(--pf-health-warning); }
 .phone-mat .hp-tier-critical .pm-hp-fill { background: var(--pf-health-critical); }
 .phone-mat .pm-hp-heal { inset: 0 !important; background: var(--pf-brass); animation: pm-heal .7s ease-out both; }
-.phone-mat .pm-hp strong { position: absolute; inset: 1px 3px 1px auto; display: flex; align-items: center; padding: 0 4px; white-space: nowrap; color: var(--pf-ink); background: var(--pf-surface-raised); border-radius: 2px; font: 900 12px/1 var(--pf-mono); }
-/* The HP numbers sit on their own paper chip: right-aligned, they cross the health fill at high HP (ink on the night
-   green was 2.2:1) and the dark track at low HP, and a halo alone reached only 4.4:1 (WCAG 1.4.3 needs 4.5 at 12px). */
+/* The HP numbers sit beside the bar, on the strip's paper (mat-clunky PR 4). Inside the bar they crossed the fill (ink
+   on the night green was 2.2:1), and the paper chip that fixed that read as an empty track, so a full bar looked hurt.
+   5ch keeps "8/25" and "25/25" the same width, so the bar does not jump as HP changes digits. */
+.phone-mat .pm-hp-value { grid-area: hp-value; display: flex; align-items: center; justify-content: flex-end; min-width: calc(5ch + 8px); height: 16px; padding: 0 4px; white-space: nowrap; color: var(--pf-ink); background: transparent; border-radius: 2px; font: 900 12px/1 var(--pf-mono); }
 .phone-mat .pm-status { max-width: 100%; overflow: hidden; text-overflow: ellipsis; padding: 1px 6px; color: var(--pf-ink); background: var(--pf-brass-soft); border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; }
 .phone-mat .pm-roster { display: flex; gap: 4px; margin: 1px 0 0; padding: 0; list-style: none; }
 .phone-mat .pm-roster li { position: relative; width: 20px; height: 20px; overflow: hidden; border: 1.5px solid var(--pf-line-strong); border-radius: 50%; }
@@ -284,7 +285,7 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 /* The stood card's damage as a ghost chunk on the HP bar it hits (W2-14): striped danger over the part it would take. */
 .phone-mat .pm-hp-ghost { background: repeating-linear-gradient(135deg, var(--pf-danger) 0 4px, color-mix(in srgb, var(--pf-danger) 40%, var(--pf-surface-raised)) 4px 8px); box-shadow: inset 1px 0 0 var(--pf-ink); }
 .phone-mat .pm-hp-ghost.is-lethal { background: var(--pf-danger); }
-.phone-mat .pm-hp:has(> .pm-hp-ghost.is-lethal) strong { color: var(--pf-on-action); background: var(--pf-danger); }
+.phone-mat .pm-hp:has(> .pm-hp-ghost.is-lethal) + .pm-hp-value { color: var(--pf-on-action); background: var(--pf-danger); }
 /* Read and To hand ride in the dock row, either side of the next actions, in thumb reach (W2-14). */
 .phone-mat .pm-dock-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; }
 .phone-mat .pm-dock-stand { display: grid; place-items: center; align-content: center; gap: 2px; min-width: 52px; min-height: 52px; padding: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 2px solid var(--pf-surface-raised); border-radius: var(--pf-radius-small); box-shadow: 2px 3px 0 var(--pf-stage-edge); font: 800 10px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }

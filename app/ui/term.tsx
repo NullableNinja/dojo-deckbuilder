@@ -11,7 +11,7 @@
 //   T6  The slip places itself below the word, or above it, and never under the top bar or the bottom bar.
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { isStamped, manualEntry, MANUAL_TABS } from "../learn/field-manual";
+import { manualEntry, MANUAL_TABS } from "../learn/field-manual";
 import { navigate } from "../shell/routing";
 import { placeSlip, type SlipPlace as Place } from "./term-place.ts";
 import "./term.css";
@@ -101,7 +101,7 @@ export function Term({ id, children }: { id: string; children: ReactNode }) {
     {open && host && createPortal(<div ref={slip} id={slipId} className={`term-slip${place?.above ? " is-above" : ""}`} role="dialog" aria-modal="false" aria-label={`${entry.term}: Field Manual`}
       style={place ? { left: place.left, top: place.top, width: place.width } : { visibility: "hidden", left: 0, top: 0 }}
       onPointerEnter={() => window.clearTimeout(hoverTimer.current)}>
-      <span className="term-slip-where">Field Manual · {tab}{isStamped(entry) && <i className="manual-draft-stamp">Draft</i>}</span>
+      <span className="term-slip-where">Field Manual · {tab}</span>
       <b>{entry.term}</b>
       <span className="term-slip-gist">{entry.gist}</span>
       <button type="button" className="term-slip-open" onClick={() => { setOpen(false); navigate({ page: "manual", tab: entry.tab, entry: entry.id }); }}>Open <span aria-hidden="true">›</span></button>

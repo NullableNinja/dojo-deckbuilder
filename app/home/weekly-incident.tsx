@@ -9,7 +9,7 @@ import { Term } from "../ui/term";
 
 type IncidentProps = {
   details: ReturnType<typeof weeklyActivity>;
-  origin: "#home/weekly-incident" | "#today/schedule/weekly-incident";
+  origin: "#bulletin/weekly-incident" | "#today/schedule/weekly-incident";
   articleRef?: Ref<HTMLElement>;
   headingRef?: Ref<HTMLHeadingElement>;
 };
