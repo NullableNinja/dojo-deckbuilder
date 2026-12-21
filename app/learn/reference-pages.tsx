@@ -93,7 +93,7 @@ const QUICKSTART_MODES = [...CANONICAL_GAME_MODES].sort((left, right) => Number(
  *  never their "first" fight (design study W1-06). */
 function QuickstartHeroActions({ readBriefing }: { readBriefing: () => void }) {
   const [orientationDue] = useState(needsOrientation);
-  return <div className="quickstart-hero-actions">{storedDuelToResume() ? <a className="button primary" href={serializeRoute({ page: "playtest" })}>Return to your match</a> : <button type="button" className={`button ${orientationDue ? "primary" : "ghost"}`} onClick={launchOrientation}>{orientationDue ? "Play Orientation Day" : "Replay Orientation Day"}</button>}<button type="button" className={`button ${orientationDue ? "ghost" : "primary"} quickstart-briefing-link`} onClick={readBriefing}>Try your first turn</button><a className="button ghost quickstart-rules-link" href={serializeRoute({ page: "learn" })}>Training path</a></div>;
+  return <div className="quickstart-hero-actions">{storedDuelToResume() ? <a className="button primary" href={serializeRoute({ page: "playtest", resume: true })}>Return to your match</a> : <button type="button" className={`button ${orientationDue ? "primary" : "ghost"}`} onClick={launchOrientation}>{orientationDue ? "Play Orientation Day" : "Replay Orientation Day"}</button>}<button type="button" className={`button ${orientationDue ? "ghost" : "primary"} quickstart-briefing-link`} onClick={readBriefing}>Try your first turn</button><a className="button ghost quickstart-rules-link" href={serializeRoute({ page: "learn" })}>Training path</a></div>;
 }
 
 function QuickStartView({ goTo, topic }: { goTo: (view: ViewId) => void; topic?: QuickstartTopic }) {

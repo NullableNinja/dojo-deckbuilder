@@ -189,6 +189,8 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
     "coffee-visit-start",
     // The Desk drawer the player had open (app/shell/desk.tsx), for the rest of the visit.
     "desk-drawer",
+    // Play showed the mat when this tab last unloaded, so a reload reopens the kept match (app/play/play-opening.ts).
+    "play-mat-on-screen",
     // The sign-in reminder has shown in this tab (it shows at most once per visit).
     "signin-reminder-shown",
     // A sign-in link merged this device with the account: the ID card opens on "Welcome back" after the reload, once.

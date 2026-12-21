@@ -9,12 +9,16 @@ import { recordForgeMatch } from "../forge/forge-ledger-record";
 import { autoContinueFloor, type FieldBest, type FieldRun } from "../ladder/ladder-run";
 import { autoBattle, takeOverSave, type AutoBout, type Reel, type SessionTable } from "../ladder/ladder-bout";
 import { takeOverOnMat } from "../ladder/ladder-launch";
-import { chainStep, fileChainBout, nextIsFight, startChain, stopChain } from "./auto-continue";
+import { chainStep, fileChainBout, markBoutWatched, nextIsFight, startChain, stopChain } from "./auto-continue";
+import { reelWatch } from "../ladder/ladder-reel-watch";
+import type { ReelSeen } from "../ladder/ladder-merit-stamp";
 import { afterHandBack, readOrdersPreference, writeOrdersPreference, ORDERS_KEY, type OrdersView, type StandingOrders, type StopReason } from "../ladder/ladder-orders";
 import { recordPersonnel } from "../career/personnel";
 import { saveStorage } from "../platform/save-store.ts";
 // A chain that stops hands back: it sends what it filed to the cloud now, not after the sync debounce (sync-schedule.ts).
 import { flushCloudSync } from "../platform/cloud-runtime";
+
+const pageHidden = () => typeof document !== "undefined" && document.visibilityState === "hidden";
 
 /** Milliseconds between steps: Watch leaves time to follow the token; Brief just files. */
 const STEP_MS: Record<OrdersView, number> = { watch: 700, brief: 160 };
@@ -26,12 +30,13 @@ export type AutoContinue = ReturnType<typeof useAutoContinue>;
 
 /**
  * `isCurrent`: a scheduled step may write only while its run is still the saved one (ladder-run.ts fieldRunIsCurrent),
- * so a step never files over a run the save has since replaced.
+ * so a step never files over a run the save has since replaced. `now`: the clock a Watch reel's seconds are measured
+ * by, in milliseconds (the page's; a test passes its own).
  */
-export function useAutoContinue({ run, best, save, table, names, isCurrent = () => true }: {
+export function useAutoContinue({ run, best, save, table, names, isCurrent = () => true, now = () => Date.now() }: {
   run: FieldRun | null; best: FieldBest; save: (next: FieldRun | null) => void;
   table: (run: FieldRun) => NonNullable<SessionTable>; names: (catalogId: string) => string;
-  isCurrent?: (run: FieldRun) => boolean;
+  isCurrent?: (run: FieldRun) => boolean; now?: () => number;
 }) {
   const [preference, setPreference] = useState(() => readOrdersPreference(saveStorage));
   const [hasOrders, setHasOrders] = useState(() => { try { return saveStorage.getItem(ORDERS_KEY) !== null; } catch { /* storage blocked or the record unreadable: use the fallback */ return false; } });
@@ -42,6 +47,8 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
   const [failed, setFailed] = useState(false);
   const [visible, setVisible] = useState(() => typeof document === "undefined" || document.visibilityState !== "hidden");
   const pendingStep = useRef<PreparedStep | null>(null);
+  /** Whether the Watch view's reel is being watched: Skip or the page hidden while it plays file it as auto-continue. */
+  const seen = useRef(reelWatch(now));
   const timer = useRef<number | undefined>(undefined);
   const handBackWanted = useRef(false);
   const stopHeading = useRef<HTMLHeadingElement>(null);
@@ -56,7 +63,7 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
   const view = preference.view;
 
   useEffect(() => {
-    const onVisibility = () => setVisible(document.visibilityState !== "hidden");
+    const onVisibility = () => { setVisible(document.visibilityState !== "hidden"); if (document.visibilityState === "hidden") seen.current.pageHidden(); };
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
@@ -76,17 +83,24 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
     save(stopChain(current)); setStop(reason); resetHandBack(); clearReel(); flushCloudSync();
   };
 
-  function fileStep({ before, next, bout }: PreparedStep) {
+  /** `watch`: what the player saw of the bout's reel in the Watch view (none in Brief: it files as auto-continue). */
+  function fileStep({ before, next, bout }: PreparedStep, watch?: ReelSeen) {
     if (!isCurrent(before)) { clearReel(); return; }
     let finished = next.run;
     if (bout) {
-      const { played, unpaid } = bout;
+      const { played } = bout;
+      // A bout watched to its end is paid, whatever the Ladder's room says: it files as ladder-watched, never charged.
+      const unpaid = bout.unpaid && !watch?.watched;
       const merit = fileChainBout(played, unpaid, {
         fileResult: (receipt, source, options) => (careerStore.get().status === "career" ? careerStore.fileResult(receipt, source, options) : null),
         recordPersonnel,
-      }, new Date().toISOString());
+      }, new Date().toISOString(), watch);
+      if (watch?.watched) finished = markBoutWatched(finished, before.stop);
       if (!unpaid) recordForgeMatch(played.session, { auto: true });
-      if (next.entry) finished = { ...finished, orderLog: [...(finished.orderLog ?? []).slice(0, -1), { ...next.entry, merit }] };
+      if (next.entry) {
+        const { unpaid: _wasUnpaid, ...entry } = next.entry;
+        finished = { ...finished, orderLog: [...(finished.orderLog ?? []).slice(0, -1), { ...entry, merit, ...(unpaid ? { unpaid: true } : {}) }] };
+      }
     }
     if (next.step.kind !== "stop") ack.current = null;
     if (next.stop) halt(finished, next.stop); else save(finished);
@@ -97,7 +111,9 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
     if (handBackWanted.current && nextIsFight(current)) { halt(current, "you"); return; }
     let bout: PreparedBout | null = null;
     const next = chainStep(current, { handFloor, unpaid: Boolean(current.autoContinue?.unpaid), ack: ack.current }, {
-      timesheetFull: () => careerStore.timesheet("auto-continue")?.full ?? false,
+      // Only a bout that files as auto-continue (Brief view) is charged to the Ladder's room, so only Brief stops when it
+      // is full; a Watch-view chain keeps going paid (a bout skipped there is charged, and pays what the room has left).
+      timesheetFull: () => view === "brief" && (careerStore.timesheet("auto-continue")?.full ?? false),
       fight: (battleRun, { style, unpaid }) => {
         const played = autoBattle(battleRun, { table: table(battleRun), style, names });
         bout = { played, unpaid };
@@ -108,6 +124,7 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
     const prepared: PreparedStep = { before: current, next, bout };
     if (prepared.bout && view === "watch") {
       pendingStep.current = prepared;
+      seen.current.start(pageHidden());
       setReel(prepared.bout.played.reel);
     } else fileStep(prepared);
   }
@@ -166,12 +183,21 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
     /** A Watch reel closed: if focus fell to the page body with it, put it on the ticker. */
     reelDone() {
       const pending = pendingStep.current;
+      const beats = reel?.beats.length;
       clearReel();
       if (pending) {
-        try { fileStep(pending); } catch (error) { console.error("Corporate Ladder auto-continue", error); setFailed(true); halt(pending.before, "you"); }
+        // Watched: on screen to its last beat, never skipped or hidden (closing it early is not watching it).
+        const watch: ReelSeen = { watched: seen.current.watched() && seen.current.finished(), speed: seen.current.speed(), seconds: seen.current.seconds(), beats };
+        try { fileStep(pending, watch); } catch (error) { console.error("Corporate Ladder auto-continue", error); setFailed(true); halt(pending.before, "you"); }
       }
       window.requestAnimationFrame(() => { if (!document.activeElement || document.activeElement === document.body) ticker.current?.focus({ preventScroll: true }); });
     },
+    /** The Watch reel's Skip: it files as auto-continue. */
+    reelSkip() { seen.current.skip(); },
+    /** The Watch reel's speed (its rate control); the fastest it ran at sets its credit. */
+    reelPace(speed: number) { seen.current.pace(speed); },
+    /** The Watch reel showed beat `index`: its last beat makes the watch verdict final. */
+    reelBeat(index: number) { if (reel && index >= reel.beats.length - 1) seen.current.finish(); },
     /** A watched bout is still provisional. Resume its exact board state on the mat and stop Standing Orders. */
     takeOver(eventIndex: number) {
       const pending = pendingStep.current;
