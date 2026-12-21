@@ -218,10 +218,6 @@ export function dockButtons(state: DockState): MatButton[] {
   if (selectedUse) buttons.push({ id: "use", label: playLabel(selectedUse, handChoice, primaryAction(legal, selectedUse)), tone: "primary", run: () => commit(selectedUse) });
   if (phase === "player-initiate" && pass) buttons.push({ id: "to-yell", label: "Start attacking →", tone: lead(Boolean(selectedUse)), run: () => act(pass) });
   if (phase === "player-yell" && pass) buttons.push({ id: "to-ascend", label: "Done · Upgrade →", tone: lead(Boolean(selectedUse)), run: () => act(pass) });
-  // Any Bad Habit copy cashes for Focus: one press, no stand (a card that stands has its own commit). Never automatic:
-  // keeping Junk in hand can matter (a Junk-bottoming Guard).
-  const habit = phase === "player-yell" && !selected ? legal.find((action) => action.type === "bad-habit-focus") : undefined;
-  if (habit) buttons.push({ id: "bad-habit", label: `Discard a ${human.hand.find((card) => card.instanceId === habit.cardId)?.name ?? "card"} · +1 Focus`, tone: "secondary", className: "is-habit", run: () => act(habit) });
   if (phase === "player-ascend") {
     if (recover && !promote) buttons.push({ id: "stripe", label: `Spend Stripe · +${stripeHeal()} HP`, tone: "secondary", className: "is-stripe", run: () => act(recover) });
     if (promote) buttons.push({ id: "promote", label: `Promote to ${game.definition.progression.belts[human.beltIndex + 1]?.name} Belt →`, tone: "primary", className: "is-promote", run: () => deskAct(promote) });
@@ -240,7 +236,7 @@ export function dockButtons(state: DockState): MatButton[] {
   return buttons;
 }
 
-export type MatExtras = { answers: MatExtra[]; exhausts: MatExtra[]; scene: MatExtra[]; combos: MatExtra[]; offers: MatExtra[] };
+export type MatExtras = { answers: MatExtra[]; exhausts: MatExtra[]; scene: MatExtra[]; habits: MatExtra[]; combos: MatExtra[]; offers: MatExtra[] };
 
 /** What can act now besides your hand: an Equipment answer to the open window, an Exhaust on your own turn, the
  * current Location's action, a known Learned Combo the meter can pay for, or a quiet Breakthrough offer waiting to be
@@ -258,7 +254,17 @@ export function dockExtras({ game, legal, handChoice, act, choose, findCard, ope
   });
   const offer = openOffer ? standingOfferSheet(game, legal)?.offers[0] : undefined;
   const offers = offer && openOffer ? [{ id: offer.instanceId!, kicker: "Breakthrough!", label: offer.name, title: offer.rulesText ?? undefined, run: openOffer }] : [];
-  return { answers, exhausts, scene, combos, offers };
+  // Any Bad Habit copy cashes for Focus: one chip, one press, no stand. Never automatic: keeping Junk in hand can
+  // matter (a Junk-bottoming Guard).
+  const habit = handChoice ? undefined : legal.find((action) => action.type === "bad-habit-focus");
+  const habitName = habit ? findCard(habit.cardId!)?.name ?? "card" : "";
+  const habits = habit ? [{ id: "bad-habit", kicker: `Discard a ${habitName}`, label: "+1 Focus", title: `Discard any one ${habitName} for 1 Focus, once a turn.`, run: () => act(habit) }] : [];
+  return { answers, exhausts, scene, habits, combos, offers };
+}
+
+/** The Bad Habit chip: discard any one copy for Focus in one press (brass, a side action beside the ember lead). */
+export function HabitChip({ chip }: { chip: MatExtra }) {
+  return <button type="button" className="is-habit" data-tour="dock-bad-habit" onClick={chip.run} title={chip.title} aria-label={`${chip.kicker} for ${chip.label}`}><span>{chip.kicker}</span><b>{chip.label}</b></button>;
 }
 
 /** A quiet Breakthrough offer: opens its sheet (learn it, decline it, or leave it for later). */
