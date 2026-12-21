@@ -7,18 +7,18 @@ import { tableMatSource, phoneMatSource } from "../helpers/mat-source.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
-test("Home on a phone says its standing once, in the lobby strip, and files Bulletin · Card of the day · Forge Five in one folder", () => {
+test("Home on a phone says its standing once, in the lobby strip, and files Card of the day · Forge Five in one folder", () => {
   const shell = read("app/shell/companion-app.tsx");
   const home = shell.slice(shell.indexOf("function HomeView"), shell.indexOf("const QUICKSTART_STEPS"));
   assert.match(home, /compact \? <>\s*<HomeLowerFolder/, "the strip above the lead (W2-03) replaces the record rows below Today");
   // Wide screens keep the stacked Home, and only they repeat the hero's call to play.
-  assert.match(home, /: <>\s*<TodayChecklist \/>\s*<BulletinBoard focusIncident=\{focusIncident\} \/>/);
+  assert.match(home, /: <>\s*<TodayChecklist \/>\s*\{careerSummary && <CareerBand/, "the Bulletin moved into the Desk (#bulletin, W2-03) at every width");
+  assert.doesNotMatch(home, /BulletinBoard/);
   assert.match(home, /\{!compact && <section className="home-final"/);
   const folder = read("app/home/home-folder.tsx");
-  assert.match(folder, /\{ id: "bulletin", label: "Bulletin"/);
+  assert.doesNotMatch(folder, /BulletinBoard|id: "bulletin"/, "the Bulletin is a Desk page now");
   assert.match(folder, /\{ id: "card", label: "Card of the day"/);
   assert.match(folder, /forgeShown \? \[\{ id: "forge" as const, label: "Forge Five"/);
-  assert.match(folder, /<BulletinBoard inFolder focusIncident=\{focusIncident\} \/>/);
   assert.match(folder, /<HomeCardOfTheDay onBrowse=\{onBrowse\} inFolder \/>/);
   assert.match(folder, /<HomeForgeFive oriented=\{oriented\} inFolder \/>/);
   // The strip's seal links to the one Dojo Record, the Collection's Record tab; the packs chip shows only while tickets wait.
@@ -26,14 +26,16 @@ test("Home on a phone says its standing once, in the lobby strip, and files Bull
   assert.match(strip, /<a className="home-strip-record" href=\{serializeRoute\(DOJO_RECORD_ROUTE\)\}>/);
   assert.match(strip, /[{:]\s*packs && <StatChip href=\{serializeRoute\(\{ page: "collection", tab: "packs" \}\)\}/);
   assert.match(strip, /\{firstPack\.offered\s*\? <button type="button" className="home-strip-chip" onClick=\{firstPack\.open\}/, "a new career's first pack, when on offer, opens from the same chip (content/packs.json boosterRules.firstPack)");
-  assert.match(shell, /useNearViewport<HTMLDivElement>\("240px 0px", focused \|\| props.focusIncident\)/);
+  assert.match(shell, /useNearViewport<HTMLDivElement>\("240px 0px", focused\)/);
   assert.match(read("app/career/career-stamp.tsx"), /DOJO_RECORD_ROUTE: SiteRoute = \{ page: "collection", tab: "record" \}/);
 });
 
-test("the Bulletin's sideways cork keeps its swipes inside Home's folder", () => {
+test("the Bulletin is its own page in the Desk, with its own heading and this week's notices", () => {
   const board = read("app/home/bulletin-board.tsx");
-  assert.match(board, /className="bulletin-cork" data-pager-ignore=\{inFolder \? "" : undefined\}/);
-  assert.match(board, /\{!inFolder && head\}/);
+  assert.match(board, /return <main className="shell bulletin" aria-labelledby="bulletin-title">\s*\{head\}/);
+  assert.match(board, /<h1 id="bulletin-title">Department Bulletin<\/h1>/);
+  assert.match(board, /origin="#bulletin\/weekly-incident"/);
+  assert.match(read("app/shell/routes.ts"), /row\(\{ hash: "bulletin", id: "bulletin", loading: "page"/);
 });
 
 test("a folder sheet on Home keeps the light and dark tokens (no hard-coded colours, no green)", () => {
@@ -370,9 +372,9 @@ test("mobile-fix-23: the Fundamentals exam button is on the first screen on phon
 test("UX-17: the phone mat's strip gives the name its own row, HP one value, and cosmetic news waits out a match", () => {
   const css = read("app/mat/phone-mat.css");
   // Mobile-28 / W1-01: one row; the name sits outside the squeezed column, Stats is its own 44px cell, HP reads as one value.
-  assert.match(css, /grid-template-areas: "portrait name side stats" "portrait hp side stats" "meter meter meter meter" "roster roster roster roster";/);
+  assert.match(css, /grid-template-areas: "portrait name name side stats" "portrait hp hp-value side stats" "meter meter meter meter meter" "roster roster roster roster roster";/);
   const mat = read("app/mat/phone-mat.tsx");
-  assert.match(mat, /<strong>\{hpBarWords\(seat\.hp, seat\.maxHp, ghost\)\}<\/strong>/, "HP one value (a stood card's projection reads 25 → 24 while it stands, W2-14)");
+  assert.match(mat, /<strong className="pm-hp-value" aria-hidden="true">\{hpBarWords\(seat\.hp, seat\.maxHp, ghost\)\}<\/strong>/, "HP one value (a stood card's projection reads 25 → 24 while it stands, W2-14)");
   const nameRow = mat.match(/<p className="pm-hud-name" title=\{title\}>([\s\S]*?)<\/p>\s*<button type="button" className="pm-stat-glossary-trigger"[^>]*aria-haspopup="dialog"/);
   assert.ok(nameRow, "the name sits outside the squeezed column, with Stats in its own cell after it");
   assert.match(nameRow[1], /<b>\{title\}<\/b>/);

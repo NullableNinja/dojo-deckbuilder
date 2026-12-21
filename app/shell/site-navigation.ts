@@ -4,7 +4,7 @@
 //
 //   owner   the bar tab the page belongs to: exactly one per page. The tab is "here" on that page and "inside" on
 //           a deeper page it owns, so Play never lights up the Ladder (and the reverse).
-//   drawer  the Desk drawer the place is filed in (Play, Today, Collect, Learn); places without one (Home, Settings)
+//   drawer  the Desk drawer the place is filed in (Play, Office, Collect, Learn); places without one (Home, Settings)
 //           are reached from the bar or the ID card instead.
 //   mode    the mode id in content/modes.json, for places the Clearance Level can seal. The level itself is NOT here:
 //           it lives on the level track (content/packs.json) and app/play/mode-unlocks.ts reads it, so nothing is copied.
@@ -23,7 +23,7 @@ export const COLOPHON = { motto: "Build your deck. Earn your belt. File the inci
 
 type ShellTab = "home" | "story" | "play" | "cards" | "desk";
 export type PlaceOwner = ShellTab | "agent";
-export type DeskDrawer = "play" | "today" | "collect" | "learn";
+export type DeskDrawer = "play" | "office" | "collect" | "learn";
 export type PlacePage = Exclude<SitePage, "lab">;
 
 export type Place = {
@@ -63,13 +63,16 @@ const LISTED: readonly PlaceEntry[] = [
   // Boss Blitz is a Play format (one ticket, one Fight), so it is not a Desk tile (the Play drawer is 6 -> 4, plan §3);
   // search still finds it, and the Case Files with it: they are its Cases tab now.
   { id: "boss-blitz", page: "playtest", label: "Boss Blitz", owner: "play", mode: "boss-blitz", route: { page: "playtest", format: "boss-blitz" }, aliases: ["boss fight", "bosses", "boss rush", "blitz", "cases", "case files", "boss cases", "boss series"], art: "chairman-foldwell-supreme-director-of-seating" },
-  // Today is one Desk drawer with one place (3 -> 1): the Daily Bout, the Job Board and the Quarterly Review are its desks
-  // (#today/daily, #today/jobs, #today/review), found by search and reached from Today, not filed in the Desk. The Job
+  // Today is Play's (the lead's call for the owner, Dec 18): the Daily Bout, the Job Board and the Quarterly Review are
+  // fights, and a phone player looks for a fight under PLAY. Today is one place in the Play drawer; its desks
+  // (#today/daily, #today/jobs, #today/review) are found by search and reached from Today, not filed in the Desk. The Job
   // Board and the Quarterly Review keep their own Clearance Levels (modes.json `within`), so Today's tabs open as before.
-  { id: "today", page: "today", label: "Today", owner: "desk", drawer: "today", mode: "today", aliases: ["today's work", "daily work", "contract of the day", "memo of the day", "night shift"], art: "karatesaurus" },
-  { id: "daily", page: "daily", label: "Daily Bout", note: "Today's Contract of the Day: one seeded fight, the same for everyone, with a streak.", owner: "desk", parent: "today", mode: "today", aliases: ["daily", "bout of the day", "streak"] },
-  { id: "jobs", page: "jobs", label: "Job Board", owner: "desk", parent: "today", mode: "job-board", aliases: ["the job board", "contracts", "job", "jobs"] },
-  { id: "review", page: "review", label: "Quarterly Review", owner: "desk", parent: "today", mode: "quarterly-review", aliases: ["the quarterly review", "weekly boss", "quarterly", "review"] },
+  { id: "today", page: "today", label: "Today", owner: "play", drawer: "play", mode: "today", aliases: ["today's work", "daily work", "contract of the day", "memo of the day", "night shift"], art: "karatesaurus" },
+  // The Department Bulletin moved off Home into the Desk (design study W2-03); it is the Office drawer's, this week's notices.
+  { id: "bulletin", page: "bulletin", label: "Department Bulletin", short: "Bulletin", note: "This week's notices: the Incident, the Office Pool, the Rivalry and more.", owner: "desk", drawer: "office", aliases: ["bulletin", "notices", "notice board", "cork board", "weekly incident", "incident", "office pool"], art: "mr-clip" },
+  { id: "daily", page: "daily", label: "Daily Bout", note: "Today's Contract of the Day: one seeded fight, the same for everyone, with a streak.", owner: "play", parent: "today", mode: "today", aliases: ["daily", "bout of the day", "streak"] },
+  { id: "jobs", page: "jobs", label: "Job Board", owner: "play", parent: "today", mode: "job-board", aliases: ["the job board", "contracts", "job", "jobs"] },
+  { id: "review", page: "review", label: "Quarterly Review", owner: "play", parent: "today", mode: "quarterly-review", aliases: ["the quarterly review", "weekly boss", "quarterly", "review"] },
   { id: "cards", page: "cards", label: "Card Library", owner: "cards", drawer: "collect", mode: "card-library", aliases: ["library", "cards", "catalog", "boosters"], art: "librarian-lin" },
   { id: "collection", page: "collection", label: "Collection", owner: "cards", drawer: "collect", mode: "collection", aliases: ["my cards", "packs", "booster", "series", "foils"], art: "the-belt-collector" },
   // The Wardrobe is the Collection's folder tab, and a place of its own so the Desk and search find it (the owner,
@@ -82,7 +85,9 @@ const LISTED: readonly PlaceEntry[] = [
   { id: "fundamentals", page: "fundamentals", label: "The Fundamentals", short: "Fundamentals", owner: "play", parent: "learn", drawer: "learn", mode: "fundamentals", aliases: ["fundamentals", "exam", "exams", "examiners"], art: "crash-test-dummy" },
   // Kata Problems is The Fundamentals' practice shelf (#fundamentals/practice, M2): not a Desk tile, its own level kept.
   { id: "kata", page: "kata", label: "Kata Problems", owner: "play", parent: "fundamentals", mode: "kata", aliases: ["puzzle", "puzzles", "kata", "practice", "practice shelf"], art: "master-mimen" },
-  { id: "quickstart", page: "quickstart", label: "Quick Start", note: "Set up and play the first round.", owner: "play", parent: "learn", drawer: "learn", reference: true, aliases: ["setup", "first round", "learn to play"] },
+  // Quick Start is Learn's first step (the lead's call for the owner, Dec 18): no Desk entry of its own; search and
+  // #quickstart still reach it.
+  { id: "quickstart", page: "quickstart", label: "Quick Start", note: "Set up and play the first round.", owner: "play", parent: "learn", reference: true, aliases: ["setup", "first round", "learn to play"] },
   { id: "rules", page: "rules", label: "Full Rules", note: "Every official procedure.", owner: "desk", drawer: "learn", reference: true, aliases: ["rules", "rulebook"] },
   { id: "manual", page: "manual", label: "Field Manual", note: "Every word the game uses: terms, rewards, the mat, modes, house rules and rulings.", owner: "desk", drawer: "learn", reference: true, aliases: ["glossary", "terms", "rulings", "official rulings", "variants", "house rules", "manual", "field manual", "merit", "rewards"] },
   { id: "story", page: "story", label: "Backstory", note: "Why a filing cabinet became sacred.", owner: "story", drawer: "learn", reference: true, aliases: ["lore", "world", "history"] },
@@ -105,7 +110,7 @@ export const SHELL_TABS: readonly { id: ShellTab; label: string; page?: PlacePag
 
 export const DESK_DRAWERS: readonly { id: DeskDrawer; label: string }[] = [
   { id: "play", label: "Play" },
-  { id: "today", label: "Today" },
+  { id: "office", label: "Office" },
   { id: "collect", label: "Collect" },
   { id: "learn", label: "Learn" },
 ];
@@ -201,5 +206,17 @@ export function backRoute(route: SiteRoute): SiteRoute {
   return topLevelRoute(page);
 }
 
+/** What a back arrow to `page` is called: a tab's root takes the tab's name ("Back to Play", not the page under it). */
+export const backLabel = (page: SitePage) => SHELL_TABS.find((tab) => tab.page === page)?.label ?? pageLabel(page);
+
 /** A tab's own page shows the brand in the top bar; anything deeper shows the way back. */
 export const isTabRoot = (route: SiteRoute) => SHELL_TABS.some((tab) => tab.page === route.page);
+
+/** The keys a place's tasks also count under: its parent place, its Thumb Tab (`tab:<owner>`) and its Desk drawer. */
+export function placeKeys(placeId: string): string[] {
+  const place = placeById(placeId);
+  if (!place) return [];
+  const parent = place.parent ? placeById(place.parent) : null;
+  const drawer = place.drawer ?? parent?.drawer;
+  return [...(parent ? [parent.id] : []), `tab:${place.owner}`, ...(drawer ? [`drawer:${drawer}`] : [])];
+}

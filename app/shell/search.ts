@@ -7,7 +7,7 @@ import { searchSecondPrinting, searchSecondPrintingSeries, secondPrintingSeriesO
 import CANONICAL_RULES from "../data/rules.json";
 import type { SiteRoute } from "./routing";
 import { PLACES as SITE_PLACES, placeRoute } from "./site-navigation";
-import { isStamped, MANUAL_TABS, searchManual } from "../learn/field-manual";
+import { MANUAL_TABS, searchManual } from "../learn/field-manual";
 import { normalizeSearchQuery, SEARCH_GROUP_ORDER, type SearchResult } from "./search-text";
 import { placeMatches, SEARCH_SHORTCUTS, type SearchPlace } from "./search-shortcuts";
 import { chapterNumber, RULE_CHAPTERS, type RuleBlock, type RuleChapter } from "../learn/rule-chapters";
@@ -160,7 +160,7 @@ export function searchDojo(query: string): SearchResult[] {
   const manual: SearchResult[] = searchManual(query).map((entry) => ({
     type: "manual",
     title: entry.term,
-    detail: `${MANUAL_TABS.find((tab) => tab.id === entry.tab)?.label} · ${entry.topic}${isStamped(entry) ? " · draft" : ""}`,
+    detail: `${MANUAL_TABS.find((tab) => tab.id === entry.tab)?.label} · ${entry.topic}`,
     body: entry.gist,
     identifier: entry.id,
     route: { page: "manual", tab: entry.tab, entry: entry.id },

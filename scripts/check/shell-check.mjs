@@ -16,7 +16,8 @@
 //     sheet on #play must show, and is answered "Play normally" before PLAY is sampled (a modal covers PLAY by design);
 //   - the Field Agent ID card opens from the badge with focus on its title, keeps 30 Tabs inside, shows Settings
 //     without scrolling, and Escape closes it back to the badge; on a phone held upright it is a bottom sheet whose
-//     handle (44px+) closes it by a tap or a drag down, focus back on the badge.
+//     handle (44px+, a pointer target outside the tab and reading order: the × is the keyboard's) closes it by a tap
+//     or a drag down, focus back on the badge.
 //
 //   npm run build && npm run shell:check   (build and check with the same GITHUB_REPOSITORY, or neither)
 //   npm run shell:check -- --base http://localhost:4700/dojo-deckbuilder/   (an already running server)
@@ -36,11 +37,12 @@ const THEMES = ["light", "dark"];
 // [hash, the tab that must be current, its aria-current]. The check runs as a new player (Level 1): the Card Library
 // is closed, so the Cards slot reads Learn. #learn is that tab's own page ("page"); The Fundamentals is a child of
 // Learn, so the same tab is "true" there (app/shell/site-navigation.ts barCurrent: a screen reader hears "current
-// page" on the hub and "current" inside it). A direct link to #cards lights no tab at all. Today
-// and its desks (#daily, an old address of #today/daily) are filed in the Desk (the menu, lane 38).
+// page" on the hub and "current" inside it). A direct link to #cards lights no tab at all. Today and its desks (#daily,
+// an old address of #today/daily) are Play's (the lead's call, Dec 18); the Bulletin and the reference pages are the Desk's.
 const PAGES = [
   ["#home", "Home", "page"], ["#play", "Play", "page"], ["#fieldtest", "Play", "true"], ["#campaigns", "Story", "page"],
-  ["#personnel", "Story", "true"], ["#learn", "Learn", "page"], ["#fundamentals", "Learn", "true"], ["#kata", "Learn", "true"], ["#quickstart", "Learn", "true"], ["#cards", null, null], ["#collection", null, null], ["#today", "Desk", "true"], ["#daily", "Desk", "true"],
+  ["#personnel", "Story", "true"], ["#learn", "Learn", "page"], ["#fundamentals", "Learn", "true"], ["#kata", "Learn", "true"], ["#quickstart", "Learn", "true"], ["#cards", null, null], ["#collection", null, null], ["#today", "Play", "true"], ["#daily", "Play", "true"],
+  ["#jobs", "Play", "true"], ["#review", "Play", "true"], ["#bulletin", "Desk", "true"],
   ["#rules", "Desk", "true"], ["#settings", null, null],
 ];
 
@@ -162,6 +164,8 @@ try {
       const sheet = await page.evaluate(() => Math.round(window.innerHeight - document.querySelector("dialog.agent-card").getBoundingClientRect().bottom));
       if (!handle || handle.height < 44) failures.push(`${width} ${theme} ID sheet: handle ${handle ? `${Math.round(handle.width)}×${Math.round(handle.height)}` : "missing"}`);
       if (sheet > 1) failures.push(`${width} ${theme} ID sheet: ${sheet}px above the bottom edge`);
+      const handleOut = await page.evaluate(() => { const handle = document.querySelector(".agent-card-handle"); return handle?.tabIndex === -1 && handle.getAttribute("aria-hidden") === "true"; });
+      if (!handleOut) failures.push(`${width} ${theme} ID sheet: the handle is in the tab or reading order (the × is the keyboard's close)`);
       if (!handle) break;
       const x = handle.x + handle.width / 2, y = handle.y + handle.height / 2;
       if (how === "tap") await page.locator(".agent-card-handle").click();
