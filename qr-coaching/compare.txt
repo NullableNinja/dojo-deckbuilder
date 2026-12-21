@@ -1,0 +1,66 @@
+== page
+✗ review-veteran-desktop-dark.png: size 2880x3880 -> 2880x3920
+✗ review-veteran-desktop-light.png: size 2880x3880 -> 2880x3920
+✗ review-veteran-phone-360-dark.png: size 720x2514 -> 720x2554
+✗ review-veteran-phone-360-light.png: size 720x2514 -> 720x2554
+✗ review-veteran-phone-390-dark.png: size 780x2510 -> 780x2550
+✗ review-veteran-phone-390-light.png: size 780x2510 -> 780x2550
+✗ review-veteran-phone-412-dark.png: size 824x2534 -> 824x2574
+✗ review-veteran-phone-412-light.png: size 824x2534 -> 824x2574
+✗ review-veteran-phone-landscape-dark.png: size 1688x2656 -> 1688x2696
+✗ review-veteran-phone-landscape-light.png: size 1688x2656 -> 1688x2696
+✗ review-veteran-tablet-dark.png: size 1640x2798 -> 1640x2838
+✗ review-veteran-tablet-light.png: size 1640x2798 -> 1640x2838
+12 identical, 12 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/shots/after/page-diff
+== pause
+✗ review-veteran-desktop-dark.png: 2175648 of 5184000 pixels differ, in 1670x1763 at 605,37
+✗ review-veteran-desktop-light.png: 2145901 of 5184000 pixels differ, in 1644x1750 at 618,50
+✗ review-veteran-phone-360-dark.png: 493392 of 1152000 pixels differ, in 636x1284 at 42,288
+✗ review-veteran-phone-360-light.png: 493082 of 1152000 pixels differ, in 636x1284 at 42,288
+✗ review-veteran-phone-390-dark.png: 573964 of 1316640 pixels differ, in 696x1414 at 42,246
+✗ review-veteran-phone-390-light.png: 573683 of 1316640 pixels differ, in 696x1414 at 42,246
+✗ review-veteran-phone-412-dark.png: 768378 of 1507920 pixels differ, in 824x1830 at 0,0
+✗ review-veteran-phone-412-light.png: 777124 of 1507920 pixels differ, in 824x1830 at 0,0
+✗ review-veteran-phone-landscape-dark.png: 747606 of 1316640 pixels differ, in 1512x724 at 88,28
+✗ review-veteran-phone-landscape-light.png: 746524 of 1316640 pixels differ, in 1512x724 at 88,28
+✗ review-veteran-tablet-dark.png: 2274897 of 3870400 pixels differ, in 1640x1889 at 0,319
+✗ review-veteran-tablet-light.png: 2233987 of 3870400 pixels differ, in 1640x1876 at 0,332
+0 identical, 12 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/shots/after/pause-diff
+== probe
+✗ qr-call-last-desktop-dark.png: 2157574 of 5184000 pixels differ, in 1670x1763 at 605,37
+✗ qr-call-last-desktop-light.png: 2128264 of 5184000 pixels differ, in 1644x1750 at 618,50
+✗ qr-call-last-phone-360-dark.png: 490722 of 1152000 pixels differ, in 636x1284 at 42,288
+✗ qr-call-last-phone-360-light.png: 489828 of 1152000 pixels differ, in 636x1284 at 42,288
+✗ qr-call-last-phone-390-dark.png: 569033 of 1316640 pixels differ, in 696x1414 at 42,246
+✗ qr-call-last-phone-390-light.png: 569443 of 1316640 pixels differ, in 696x1414 at 42,246
+✗ qr-call-last-phone-412-dark.png: 759727 of 1507920 pixels differ, in 824x1830 at 0,0
+✗ qr-call-last-phone-412-light.png: 767467 of 1507920 pixels differ, in 824x1830 at 0,0
+✗ qr-call-last-phone-landscape-dark.png: 749365 of 1316640 pixels differ, in 1512x724 at 88,28
+✗ qr-call-last-phone-landscape-light.png: 748215 of 1316640 pixels differ, in 1512x724 at 88,28
+✗ qr-call-last-tablet-dark.png: 2256427 of 3870400 pixels differ, in 1640x1889 at 0,319
+✗ qr-call-last-tablet-light.png: 2215970 of 3870400 pixels differ, in 1640x1876 at 0,332
+✗ qr-call-r3-desktop-dark.png: 2174325 of 5184000 pixels differ, in 1670x1763 at 605,37
+✗ qr-call-r3-desktop-light.png: 2144585 of 5184000 pixels differ, in 1644x1750 at 618,50
+✗ qr-call-r3-phone-360-dark.png: 492955 of 1152000 pixels differ, in 636x1284 at 42,288
+✗ qr-call-r3-phone-360-light.png: 492648 of 1152000 pixels differ, in 636x1284 at 42,288
+✗ qr-call-r3-phone-390-dark.png: 573495 of 1316640 pixels differ, in 696x1414 at 42,246
+✗ qr-call-r3-phone-390-light.png: 573215 of 1316640 pixels differ, in 696x1414 at 42,246
+✗ qr-call-r3-phone-412-dark.png: 767826 of 1507920 pixels differ, in 824x1830 at 0,0
+✗ qr-call-r3-phone-412-light.png: 776574 of 1507920 pixels differ, in 824x1830 at 0,0
+✗ qr-call-r3-phone-landscape-dark.png: 747270 of 1316640 pixels differ, in 1512x724 at 88,28
+✗ qr-call-r3-phone-landscape-light.png: 746197 of 1316640 pixels differ, in 1512x724 at 88,28
+✗ qr-call-r3-tablet-dark.png: 2273573 of 3870400 pixels differ, in 1640x1889 at 0,319
+✗ qr-call-r3-tablet-light.png: 2232670 of 3870400 pixels differ, in 1640x1876 at 0,332
+✗ qr-filed-desktop-dark.png: size 2880x3692 -> 2880x3732
+✗ qr-filed-desktop-light.png: size 2880x3692 -> 2880x3732
+✗ qr-filed-phone-360-dark.png: size 720x3332 -> 720x3372
+✗ qr-filed-phone-360-light.png: size 720x3332 -> 720x3372
+✗ qr-filed-phone-390-dark.png: size 780x3252 -> 780x3292
+✗ qr-filed-phone-390-light.png: size 780x3252 -> 780x3292
+✗ qr-filed-phone-412-dark.png: size 824x3236 -> 824x3276
+✗ qr-filed-phone-412-light.png: size 824x3236 -> 824x3276
+✗ qr-filed-phone-landscape-dark.png: size 1688x2440 -> 1688x2480
+✗ qr-filed-phone-landscape-light.png: size 1688x2440 -> 1688x2480
+✗ qr-filed-tablet-dark.png: size 1640x3306 -> 1640x3346
+✗ qr-filed-tablet-light.png: size 1640x3306 -> 1640x3346
+0 identical, 36 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/shots/after/probe-diff
