@@ -1,8 +1,8 @@
 // The Collection: the Pack Counter (the one place packs are opened), the Supply Cabinet, your card series as binder
 // pages, your Clearance Level and its track, the fighters and Bosses still locked, and how Merit is
 // earned (docs/collection-packs-plan.md). Presentation only: every number comes from the career store and the data.
-// The page owns the folder and its tabs; the Dojo Record is app/collection/collection-record.tsx and the Unlocks tab
-// app/collection/collection-unlocks.tsx.
+// The page owns the folder and its tabs; the Dojo Record is app/collection/collection-record.tsx (the renamed-cards
+// list opens from that tab) and the Unlocks tab app/collection/collection-unlocks.tsx.
 import { useMemo, useState, type CSSProperties } from "react";
 import { useCareerSummary } from "../career/career-ui";
 import { rewardLabel } from "../career/career-labels";
@@ -74,10 +74,7 @@ function CollectionHeading({ level, score, onShowEarning }: { level: number; sco
   return <header className="collection-heading">
     <h1 id="collection-title">Collection</h1>
     <span><Term id="clearance-level">Clearance Level</Term> {level} · <CollectorScore score={score} /></span>
-    <div className="collection-head-links">
-      <button type="button" className="text-link collection-earn-link" onClick={onShowEarning}>How Merit is earned <span aria-hidden="true">›</span></button>
-      <ReprintedCardsLink className="collection-earn-link" />
-    </div>
+    <button type="button" className="text-link collection-earn-link" onClick={onShowEarning}><span className="collection-earn-long">How </span>Merit<span className="collection-earn-long"> is earned</span> <span aria-hidden="true">›</span></button>
   </header>;
 }
 
@@ -151,6 +148,7 @@ export default function CollectionPage({ routeTab, seriesId }: { routeTab?: stri
       </>}
       {tab === "record" && <>
         <CollectionRecord summary={summary} state={state} earnOpen={earnOpen} onEarnToggle={setEarnOpen} onPackCounter={() => chooseTab("packs")} />
+        <ReprintedCardsLink className="collection-earn-link" />
         <LevelTrack summary={summary} showAllLevels={showAllLevels} onShowAll={setShowAllLevels} />
       </>}
       {tab === "unlocks" && <>
