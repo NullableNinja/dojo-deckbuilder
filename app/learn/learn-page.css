@@ -49,6 +49,16 @@
 .learn-step details ul { display: grid; gap: 5px; margin: 0; padding-inline-start: 22px; }
 .learn-step :focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 @media (max-width: 420px) { .learn-step { --node: 46px; gap: 10px; } }
+/* A landscape phone (review V3): the reading leaves the rail for one link in the path's header and the rail tightens, so
+   Learn's ember next step stays on screen 1. Elsewhere the header link is hidden: one Quick Start link at a time. */
+.learn-path-read { display: none; }
+@media (max-height: 500px) {
+  .learn-path { gap: 6px; }
+  .learn-path-read { display: inline-flex; align-items: center; min-height: 44px; margin-block: -8px; } /* a 44px target that does not grow the header */
+  .learn-step { padding-block: 4px 10px; }
+  .learn-step.is-reading { display: none; }
+}
+.learn-step.is-reading .learn-step-node { color: var(--pf-brass-text); }
 /* The preferences panel's rows span the panel like the Practice list above it: its shortcuts (Motion, Audio, Hand layout)
    were short left-aligned slabs of three different widths (mobile audit). */
 .learn-preferences > :is(.learn-links, .play-collection-mode) { justify-self: stretch; }

@@ -1,17 +1,7 @@
-/* Home's lower half on a phone (app/home/home-folder.tsx): the career stamp (app/career/career-stamp.css), then one small folder of
-   Bulletin · Card of the day · Forge Five on the shell's quiet page tabs. Light and dark come from the same tokens. */
+/* Home's lower half on a phone (app/home/home-folder.tsx): one small folder of Card of the day · Forge Five on the shell's
+   quiet page tabs. Light and dark come from the same tokens. */
 @layer components {
-  .home-record { display: grid; gap: 8px; width: calc(100% - 28px); max-width: 650px; margin: 12px auto 0; }
-
   .home-folder { width: calc(100% - 28px); max-width: 650px; margin-block: 4px 8px; }
-
-  /* Bulletin: the cork strip at every width, its notices one at a time. */
-  .bulletin.is-in-folder { margin: 0; }
-  .bulletin.is-in-folder .bulletin-cork { display: flex; gap: 10px; padding: 10px; border-width: 4px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: thin; }
-  .bulletin.is-in-folder .bulletin-notice { flex: 0 0 min(84%, 320px); gap: 5px; padding: 14px 12px 10px; scroll-snap-align: center; }
-  .bulletin.is-in-folder .bulletin-notice h3 { font-size: 19px; }
-  .bulletin.is-in-folder .bulletin-notice p { font-size: 13.5px; line-height: 1.4; }
-  .bulletin.is-in-folder .bulletin-notice img { max-height: 84px; }
 
   /* Card of the day: the card prints small beside its words. */
   .cotd.is-in-folder { display: grid; grid-template-columns: minmax(96px, 34%) minmax(0, 1fr); align-items: start; gap: 12px; padding: 10px; background: var(--pf-surface-raised); border-radius: var(--pf-radius-small); }
@@ -34,8 +24,6 @@
 @layer responsive {
   .home-folder-tabs .page-tabs { margin-bottom: 0; border-bottom-color: var(--pf-manila-deep); }
   .home-folder-tabs .page-tabpanel { gap: 8px; padding: 6px; background: var(--pf-manila); border: 1px solid var(--pf-manila-deep); border-top: 0; border-radius: 0 0 var(--pf-radius-small) var(--pf-radius-small); }
-  /* The Bulletin pager label sits straight on manila: manila ink, not the page ink (light ink on dark-theme manila was 2.8:1). */
-  .home-folder-tabs .bulletin-steps :is(span, strong) { color: var(--pf-manila-ink); }
 }
 
 /* Forge Five: a short fan above its words. Outside the layers, like app/forge/forge-showcase.css it adjusts. */

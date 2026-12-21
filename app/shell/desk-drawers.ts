@@ -21,11 +21,12 @@ export function drawerContent(drawer: DeskDrawer, sealOf: SealOf): DrawerContent
 /** The drawers with something in them, in Desk order. */
 export const visibleDrawers = (sealOf: SealOf) => DESK_DRAWERS.filter((drawer) => { const content = drawerContent(drawer.id, sealOf); return content.open.length + content.reference.length > 0; });
 
+/** Drawers that hold pages rather than modes say what kind of pages instead of a count. */
+const FIXED_HINTS: Partial<Record<DeskDrawer, string>> = { learn: "Rules & exams", office: "Notices" };
+
 /** The short line under a drawer's tab: how many modes it holds. Never a level or a promise of what is coming. */
 export function drawerHint(drawer: DeskDrawer, content: DrawerContent): string {
-  if (drawer === "learn") return "Rules & exams";
-  if (drawer === "today") return "Daily work";
-  return `${content.open.length} open`;
+  return FIXED_HINTS[drawer] ?? `${content.open.length} open`;
 }
 
 /** Just what sealedResult reads of a search result (app/shell/search.ts SearchResult). */

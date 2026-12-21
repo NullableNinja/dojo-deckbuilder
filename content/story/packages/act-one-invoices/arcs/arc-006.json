@@ -46,5 +46,6 @@
     ]
   },
   "path": "key",
-  "format": "case"
+  "format": "case",
+  "status": "live"
 }

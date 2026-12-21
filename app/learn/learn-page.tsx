@@ -38,7 +38,6 @@ export default function LearnPage({ examiner, problem }: { examiner?: string; pr
     <section className="learn-reference" aria-labelledby="learn-reference-title">
       <h2 id="learn-reference-title">Practice and reference</h2>
       <ul className="learn-links">
-        <li><a className="button ghost" href={serializeRoute({ page: "quickstart" })}>Quick Start · your first turn</a></li>
         <li><a className="button ghost" href={serializeRoute({ page: "manual" })}>Field Manual</a></li>
         {kata?.open !== false && <li><a className="button ghost" href={serializeRoute({ page: "kata" })}>Practice shelf · Kata Problems</a></li>}
       </ul>

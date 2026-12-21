@@ -37,18 +37,23 @@ test("every open place is a tile and every closed one is left out, at every leve
 
 test("a drawer with nothing open is left out; Learn (reference) is always there; Level 15 shows every drawer", () => {
   const atOne = visibleDrawers(sealsAt(1)).map((drawer) => drawer.id);
-  assert.ok(!atOne.includes("today"), "Today has nothing open at Level 1 (it opens at 4, the Daily Bout's level)");
+  // The Department Bulletin (W2-03) is open from day one, as it was on Home: it is the Office drawer's place.
+  assert.deepEqual(drawerContent("office", sealsAt(1)).open.map((place) => place.id), ["bulletin"]);
+  // Today moved under Play (Dec 18): it joins the Play drawer when it opens, at 4 (the Daily Bout's level).
+  assert.ok(!drawerContent("play", sealsAt(1)).open.some((place) => place.id === "today"), "Today is not shown before it opens");
+  assert.ok(drawerContent("play", sealsAt(15)).open.some((place) => place.id === "today"));
   assert.ok(!atOne.includes("collect"), "Collect has nothing open at Level 1 (the Card Library opens at 2)");
-  assert.deepEqual(atOne, ["play", "learn"]);
+  assert.deepEqual(atOne, ["play", "office", "learn"]);
   assert.deepEqual(visibleDrawers(sealsAt(15)).map((drawer) => drawer.id), DESK_DRAWERS.map((drawer) => drawer.id));
   const learn = drawerContent("learn", () => ({ level: 99 }));
-  assert.ok(learn.reference.length >= 4, "reference never seals");
+  assert.deepEqual(learn.reference.map((place) => place.id), ["rules", "manual", "story"], "reference never seals; Quick Start is Learn's first step now (Dec 18), not a Desk row");
 });
 
 test("drawer hints count what is open, and never name a level", () => {
   assert.equal(drawerHint("play", drawerContent("play", sealsAt(1))), "3 open");
   assert.equal(drawerHint("collect", drawerContent("collect", sealsAt(2))), "3 open", "the Card Library, the Collection and the Wardrobe");
   assert.equal(drawerHint("learn", drawerContent("learn", sealsAt(15))), "Rules & exams");
+  assert.equal(drawerHint("office", drawerContent("office", sealsAt(15))), "Notices", "the Bulletin is a notice board, not a mode");
 });
 
 test("Desk search and the search page never list a closed place", () => {

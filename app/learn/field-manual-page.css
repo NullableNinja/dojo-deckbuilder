@@ -12,7 +12,6 @@
 
   .manual-folder > .page-tabpanel { gap: 14px; }
   .manual-lede { margin: 0; color: var(--pf-ink-soft); font-size: 15px; line-height: 1.45; }
-  .manual-key { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: 4px; color: var(--pf-muted); font-size: 13px; }
   .manual-section-label { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 6px; color: var(--pf-ink); font: 700 14px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
   .manual-section-label small { color: var(--pf-muted); font: 700 12px/1 var(--pf-mono); letter-spacing: .04em; }
   .manual-topic { display: grid; }
@@ -25,15 +24,11 @@
   .manual-topic.is-fold > summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
   .manual-topic.is-fold[open] > :not(summary) { margin-top: 6px; }
 
-  /* Chips: the index. Every chip is a 44px target; a draft entry's chip has a dashed edge (and says so to readers). */
+  /* Chips: the index. Every chip is a 44px target. */
   .manual-chips { display: flex; flex-wrap: wrap; gap: 5px; }
   .manual-chip { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 4px 10px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); box-shadow: 2px 2px 0 var(--pf-shadow-ink-color); font: 600 14px/1.2 var(--pf-sans); text-align: left; cursor: pointer; }
   .manual-chip:hover { border-color: var(--pf-action); }
   .manual-chip:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
-  .manual-chip.is-draft { border-style: dashed; border-color: var(--pf-action-text); }
-  /* Development builds only (drafts are held back in production, W1-25): the tilted stamp keeps clear of the word. */
-  .manual-chip .manual-draft-stamp, .manual-row b + .manual-draft-stamp { margin-left: 6px; }
-  .manual-chip.is-key { min-height: 0; padding: 2px 8px; font-size: 12px; font-style: normal; box-shadow: none; cursor: default; }
 
   /* Rows: a ruled list on one sheet of paper. */
   .manual-rows { display: grid; background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
@@ -78,7 +73,6 @@
   .manual-links { display: grid; gap: 6px; }
   .manual-links > span { color: var(--pf-muted); font: 700 11px/1.2 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
   .manual-links > div { display: flex; flex-wrap: wrap; gap: 6px; }
-  .manual-draft-stamp.is-sheet { align-self: center; }
   .manual-ruling { border-bottom: 1px solid var(--pf-line); }
   .manual-ruling > summary { min-height: 48px; display: grid; gap: 2px; padding: 8px 0; cursor: pointer; list-style: none; }
   .manual-ruling > summary::-webkit-details-marker { display: none; }
