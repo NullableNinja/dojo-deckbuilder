@@ -75,6 +75,7 @@
     "art:intake": "node scripts/build/art-intake.mjs",
     "shots": "node scripts/probes/shots.mjs",
     "shots:compare": "node scripts/probes/shots-compare.mjs",
+    "shots:landscape-check": "node scripts/probes/shots-landscape-check.mjs",
     "shots:deal-check": "node scripts/probes/shots-deal-check.mjs",
     "check:node": "node scripts/check/node-version.mjs"
   },
