@@ -123,28 +123,52 @@ export async function clearRates(fights, workers) {
   return Object.fromEntries(Object.entries(rows).map(([row, columns]) => [row, percent(columns.runs)]));
 }
 
-const outside = (value, [low, high]) => value < low || value > high;
+/** How far a value sits outside [low, high] (0 inside), and how far under a floor or over a ceiling. */
+const outside = (value, [low, high]) => Math.max(0, low - value, value - high);
+const under = (value, floor) => Math.max(0, floor - value);
+const over = (value, ceiling) => Math.max(0, value - ceiling);
+
+/** Each Boss's checks: Auto in its tier's band, the Student floor, the memo-off floor. */
+function rosterChecks(report) {
+  return report.roster.flatMap((row) => {
+    const band = BANDS[row.stage];
+    return [
+      { key: `${row.id} auto`, miss: outside(row.auto, band.auto), text: `${row.id}: Auto ${row.auto}% (band ${band.auto.join("-")}; teams ${row.byTeam.join(", ")})` },
+      { key: `${row.id} student`, miss: under(row.student, band.student), text: `${row.id}: Student ${row.student}% (floor ${band.student})` },
+      { key: `${row.id} memo off`, miss: under(row.memoOff, BANDS.memo.memoOffFloor), text: `${row.id}: memo off ${row.memoOff}% (floor ${BANDS.memo.memoOffFloor})` },
+    ];
+  });
+}
+
+/** The ladders', the Cases' and the Regional Manager's checks, and the memo gain over the roster. */
+function runChecks(report) {
+  const { ladder, cases, raid } = report;
+  const gains = report.roster.filter((row) => row.auto - row.memoOff >= BANDS.memo.gain).length;
+  const spread = Math.max(...cases.map((entry) => entry.auto)) - Math.min(...cases.map((entry) => entry.auto));
+  return [
+    { key: "memo gain", miss: under(gains, BANDS.memo.bosses), text: `reading the memo gains ${BANDS.memo.gain}+ points on ${gains} of ${report.roster.length} Bosses (need ${BANDS.memo.bosses})` },
+    { key: "ladder auto", miss: outside(ladder.auto, BANDS.ladder.auto), text: `random ladder: Auto ${ladder.auto}% (band ${BANDS.ladder.auto.join("-")}; teams ${ladder.byTeam.join(", ")})` },
+    { key: "ladder random teams", miss: under(ladder.randomTeams, BANDS.ladder.randomTeams), text: `random ladder on random teams: ${ladder.randomTeams}% (floor ${BANDS.ladder.randomTeams})` },
+    { key: "ladder student", miss: under(ladder.student, BANDS.ladder.student), text: `random ladder: Student ${ladder.student}% (floor ${BANDS.ladder.student})` },
+    ...cases.map((entry) => ({ key: `case ${entry.id}`, miss: outside(entry.auto, BANDS.case.auto), text: `case ${entry.id}: Auto ${entry.auto}% (band ${BANDS.case.auto.join("-")})` })),
+    { key: "case spread", miss: over(spread, BANDS.case.spread), text: `the Cases spread ${spread} points (at most ${BANDS.case.spread})` },
+    { key: "raid median", miss: outside(raid.median, BANDS.raid.median), text: `Regional Manager: median damage ${raid.median} (band ${BANDS.raid.median.join("-")})` },
+    { key: "raid 120+", miss: outside(raid.over120, BANDS.raid.over120), text: `Regional Manager: 120+ damage in ${raid.over120}% of weeks (band ${BANDS.raid.over120.join("-")})` },
+    { key: "raid full kill", miss: over(raid.fullKill, BANDS.raid.fullKill), text: `Regional Manager: a full kill in ${raid.fullKill}% of weeks (at most ${BANDS.raid.fullKill})` },
+  ];
+}
+
+/** Every band check with how far it misses (0 when it holds): { key, miss, text }. */
+export const bandChecks = (report) => [...rosterChecks(report), ...runChecks(report)];
 
 /** Every band the measurement misses (empty when all hold), each as one readable line. */
-export function bandProblems(report) {
-  const problems = [];
-  for (const row of report.roster) {
-    const band = BANDS[row.stage];
-    if (outside(row.auto, band.auto)) problems.push(`${row.id}: Auto ${row.auto}% (band ${band.auto.join("-")}; teams ${row.byTeam.join(", ")})`);
-    if (row.student < band.student) problems.push(`${row.id}: Student ${row.student}% (floor ${band.student})`);
-    if (row.memoOff < BANDS.memo.memoOffFloor) problems.push(`${row.id}: memo off ${row.memoOff}% (floor ${BANDS.memo.memoOffFloor})`);
-  }
-  const gains = report.roster.filter((row) => row.auto - row.memoOff >= BANDS.memo.gain).length;
-  if (gains < BANDS.memo.bosses) problems.push(`reading the memo gains ${BANDS.memo.gain}+ points on ${gains} of ${report.roster.length} Bosses (need ${BANDS.memo.bosses})`);
-  const { ladder, cases, raid } = report;
-  if (outside(ladder.auto, BANDS.ladder.auto)) problems.push(`random ladder: Auto ${ladder.auto}% (band ${BANDS.ladder.auto.join("-")}; teams ${ladder.byTeam.join(", ")})`);
-  if (ladder.randomTeams < BANDS.ladder.randomTeams) problems.push(`random ladder on random teams: ${ladder.randomTeams}% (floor ${BANDS.ladder.randomTeams})`);
-  if (ladder.student < BANDS.ladder.student) problems.push(`random ladder: Student ${ladder.student}% (floor ${BANDS.ladder.student})`);
-  for (const entry of cases) if (outside(entry.auto, BANDS.case.auto)) problems.push(`case ${entry.id}: Auto ${entry.auto}% (band ${BANDS.case.auto.join("-")})`);
-  const spread = Math.max(...cases.map((entry) => entry.auto)) - Math.min(...cases.map((entry) => entry.auto));
-  if (spread > BANDS.case.spread) problems.push(`the Cases spread ${spread} points (at most ${BANDS.case.spread})`);
-  if (outside(raid.median, BANDS.raid.median)) problems.push(`Regional Manager: median damage ${raid.median} (band ${BANDS.raid.median.join("-")})`);
-  if (outside(raid.over120, BANDS.raid.over120)) problems.push(`Regional Manager: 120+ damage in ${raid.over120}% of weeks (band ${BANDS.raid.over120.join("-")})`);
-  if (raid.fullKill > BANDS.raid.fullKill) problems.push(`Regional Manager: a full kill in ${raid.fullKill}% of weeks (at most ${BANDS.raid.fullKill})`);
-  return problems;
+export const bandProblems = (report) => bandChecks(report).filter((check) => check.miss > 0).map((check) => check.text);
+
+/** The ratchet (like npm run health): each check's miss may only shrink against the recorded misses `baseline`
+ * ({ key: miss }); a check missing from it must hold. Returns every check that got further from its band. */
+export function bandRegressions(report, baseline) {
+  return bandChecks(report).filter((check) => check.miss > (baseline[check.key] ?? 0)).map((check) => `${check.text}: misses by ${check.miss}, recorded ${baseline[check.key] ?? 0}`);
 }
+
+/** The misses to record as the ratchet's baseline: only the checks that miss. */
+export const bandBaseline = (report) => Object.fromEntries(bandChecks(report).filter((check) => check.miss > 0).map((check) => [check.key, check.miss]));

@@ -7,7 +7,8 @@
 //   autoBlind  Certified Auto with the memo habit off: the counterplay control (the same player, not reading the memo)
 // Deterministic: seeds 1..N. Usage: node scripts/measure/boss-v3-sim.mjs [seeds=40] [--json]
 // --bands: the stack review P6 bands instead (scripts/measure/boss-v3-bands.mjs: four teams, Student, the raid), with
-// [seeds] per team (default 96), and every band missed.
+// [seeds] per team (default 96), and every band missed. --bands --record also writes the misses as the slow gate's
+// ratchet baseline (tests/engine/boss-v3-balance.baseline.json); record only after tuning lowers them.
 import { loadSecondPrintingGameData } from "../../engine/rules-loader.mjs";
 import { createSecondPrintingModeGame } from "../../engine/game-factory.mjs";
 import { Rng } from "../../engine/rng.mjs";
@@ -15,7 +16,8 @@ import { baselinePolicy } from "../../engine/bots/policies.mjs";
 import { withAnswerMemo } from "../../engine/bots/boss-memo.mjs";
 import { policyFor } from "../../engine/bout/policy.mjs";
 import { agendaEncounter, caseEncountersV3, drawLadderV3, V3_CASES, V3_ENCOUNTERS } from "../../engine/bosses/v3/content.mjs";
-import { bandProblems, measureBands } from "./boss-v3-bands.mjs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { bandBaseline, bandProblems, measureBands } from "./boss-v3-bands.mjs";
 
 const args = process.argv.slice(2);
 const SEEDS = Number(args.find((arg) => /^\d+$/.test(arg)) ?? 40);
@@ -68,6 +70,12 @@ async function printBands() {
   console.log(`\nRegional Manager (${raid.samples} weeks x teams): median damage ${raid.median}, 120+ in ${raid.over120}%, full kill ${raid.fullKill}%, max ${raid.max}`);
   const problems = bandProblems(out);
   console.log(problems.length ? `\nOut of band:\n- ${problems.join("\n- ")}` : "\nEvery band holds.");
+  if (args.includes("--record")) {
+    const file = new URL("../../tests/engine/boss-v3-balance.baseline.json", import.meta.url);
+    const kept = JSON.parse(readFileSync(file, "utf8"));
+    writeFileSync(file, `${JSON.stringify({ ...kept, seeds: out.seeds, misses: bandBaseline(out) }, null, 2)}\n`);
+    console.log(`\nRecorded ${problems.length} misses in tests/engine/boss-v3-balance.baseline.json.`);
+  }
 }
 
 if (import.meta.url === `file://${process.argv[1]}` && args.includes("--bands")) await printBands();

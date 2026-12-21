@@ -4,7 +4,7 @@
   "live": false,
   "betweenStages": {
     "$comment": "Boss Blitz ladders and Cases (owner decision Dec 21): when a Boss falls before the last stage, every living fighter heals this much (engine/bosses/boss-v3-game.mjs healAfterStage), in place of the printed Stage heal. The mat shows it as a between-stage beat and a fight-log line.",
-    "heal": 10
+    "heal": 25
   },
   "roster": [
     {
