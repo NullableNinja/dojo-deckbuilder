@@ -13,7 +13,7 @@ const sheet = read("app/mat/phone-stat-glossary.tsx");
 const hud = mat.slice(mat.indexOf("function PhoneHud("), mat.indexOf("function PhoneOpponentRail("));
 
 test("a strip is one 44px row and a Momentum track, in portrait and sideways alike", () => {
-  assert.match(css, /\.phone-mat \.pm-hud \{[^}]*grid-template-columns: 44px minmax\(0, 1fr\) auto 44px; grid-template-areas: "portrait name side stats" "portrait hp side stats" "meter meter meter meter" "roster roster roster roster";/);
+  assert.match(css, /\.phone-mat \.pm-hud \{[^}]*grid-template-columns: 44px minmax\(0, 1fr\) auto auto 44px; grid-template-areas: "portrait name name side stats" "portrait hp hp-value side stats" "meter meter meter meter meter" "roster roster roster roster roster";/);
   assert.doesNotMatch(css, /"row row/, "no second row of chips");
   assert.match(css, /\.phone-mat \.pm-stat-glossary-trigger \{ grid-area: stats;[^}]*min-width: 44px; min-height: 44px;/);
   assert.match(css, /\.phone-mat \.pm-hud \.mat-momentum \.mat-momentum__track \{ height: 4px; \}/);
@@ -21,7 +21,7 @@ test("a strip is one 44px row and a Momentum track, in portrait and sideways ali
 });
 
 test("the strip keeps HP, Focus, the first effect (and how many more) and the name; Stats names what it holds", () => {
-  assert.match(hud, /<strong>\{hpBarWords\(seat\.hp, seat\.maxHp, ghost\)\}<\/strong>/, "one HP value; a stood card's projection (W2-14) replaces it only while the card stands");
+  assert.match(hud, /<strong className="pm-hp-value" aria-hidden="true">\{hpBarWords\(seat\.hp, seat\.maxHp, ghost\)\}<\/strong>/, "one HP value; a stood card's projection (W2-14) replaces it only while the card stands");
   assert.match(hud, /className="pm-focus" aria-hidden="true" title=\{`\$\{seat\.focus\} Focus`\}><StatGlyph stat="FP" \/><span>\{seat\.focus\}<\/span><small>FOCUS<\/small>/);
   assert.match(hud, /<b>\{title\}<\/b>\{statuses\[0\] && <span className="pm-status">\{statuses\[0\]\}<\/span>\}/, "the first effect is named in the name row");
   assert.match(hud, /\{statuses\.length > 1 && <button type="button" className="pm-status-more" onClick=\{onStats\}[^>]*><span className="pm-status">\+\{statuses\.length - 1\}<\/span><\/button>\}/, "how many more, as a pill that opens Stats (M1)");
