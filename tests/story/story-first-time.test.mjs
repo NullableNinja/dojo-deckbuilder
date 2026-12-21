@@ -40,3 +40,10 @@ test("Merit and Petty Cash say what they do", () => {
   assert.match(manualEntry("merit").gist, /raise your Clearance Level and fill your Petty Cash/);
   assert.match(manualEntry("petty-cash").meaning, /so it can read more than the Merit on your level bar/);
 });
+
+test("closing the closed-run notice hands focus to the arc's heading, never to <body> (Accessibility lane)", () => {
+  const notice = read("app/story/story-closed-notice.tsx");
+  assert.match(notice, /const replay = \(\) => \{ ref\.current\?\.closest\("\.saga-arcs"\)\?\.querySelector<HTMLElement>\("h1"\)\?\.focus\(\); setOpen\(false\); \};/);
+  assert.match(notice, /onClick=\{replay\}>Replay a case<\/button>/);
+  assert.match(read("app/story/story-arc.tsx"), /<h1 id=\{titleId\} ref=\{headingRef\} tabIndex=\{-1\}>/, "the heading takes focus");
+});
