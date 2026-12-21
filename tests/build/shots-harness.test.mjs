@@ -102,3 +102,18 @@ test("--full-page and --mark-landscape are read", () => {
   assert.equal(opts.markLandscape, true);
   assert.equal(parseArgs(["--routes", "home"]).markLandscape, false);
 });
+
+test("a phone shot drawn without the touch pointer, a mouse screen drawn with it, or media that changed during the capture is a problem", async () => {
+  const { windowProblems } = await import("../../scripts/probes/shots-capture.mjs");
+  const landscape = SIZES.find((size) => size.name === "phone-landscape");
+  const desktop = SIZES.find((size) => size.name === "desktop");
+  const phoneAsSeen = { width: 844, height: 390, landscapePhone: true, coarsePointer: true, noHover: true, flips: [] };
+  assert.deepEqual(windowProblems(landscape, phoneAsSeen), []);
+  assert.deepEqual(windowProblems(desktop, { width: 1440, height: 900, landscapePhone: false, coarsePointer: false, noHover: false, flips: [] }), []);
+  // What Playwright's fullPage capture did on a phone: the touch pointer gone while it drew.
+  const fullPage = windowProblems(landscape, { ...phoneAsSeen, coarsePointer: false, noHover: false, flips: ["coarsePointer became false", "noHover became false"] });
+  assert.equal(fullPage.length, 3);
+  assert.match(fullPage[0], /\(pointer: coarse\) was false on a touch phone/);
+  assert.match(fullPage[2], /media changed while the shot was taken: coarsePointer became false/);
+  assert.match(windowProblems(desktop, { width: 1440, height: 900, landscapePhone: false, coarsePointer: true, noHover: false, flips: [] })[0], /\(pointer: coarse\) was true on a mouse screen/);
+});
