@@ -32,6 +32,8 @@ import { sagaCuesFor, sagaHaptic, stampsSpace, type CueTiming } from "./story-fo
 import { playFoleyCues } from "../ui/paper-foley";
 import "./story.css";
 import { softFailure } from "../platform/soft-failure.ts";
+import { keepStoredAside } from "../platform/unreadable-saves.ts";
+import { SAGA_KEY } from "../../engine/story/saga.mjs";
 import { chapterLabel } from "./story-chapter-label";
 
 const SagaStage = lazyWithRetry(() => import("./story-stage"));
@@ -107,11 +109,18 @@ function useBoardClipping(active: boolean) {
   return { frameRef, clipped };
 }
 
+/** The chapter's saved log replayed. A log that no longer replays starts over, the Saga holding it kept aside first (the player is told). */
+function replayedRun(env: SagaPlayProps["env"], start: RunState, savedActions: RunAction[]): { state: RunState; actions: RunAction[] } {
+  try { return { state: replay(env, start, savedActions), actions: [...savedActions] }; } catch (error) {
+    softFailure("saga-chapter-start", error);
+    keepStoredAside(SAGA_KEY, "Story Mode run");
+    return { state: start, actions: [] };
+  }
+}
+
 export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedActions = [], carry, still, onChange, canFileBout, sceneCheckpoint, onSceneCheckpoint, onBout, onExit, onNext, nextLabel, granted = null, shardFiled = null, receiptExtra, stamp = null, boutOnMat = false, onResumeBout }: SagaPlayProps) {
   const start = useMemo(() => createChapterRun(env, { arcId, chapterId, seed, carry }), [env, arcId, chapterId, seed]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [run, setRun] = useState<{ state: RunState; actions: RunAction[] }>(() => {
-    try { return { state: replay(env, start, savedActions), actions: [...savedActions] }; } catch (error) { softFailure("saga-chapter-start", error); return { state: start, actions: [] }; }
-  });
+  const [run, setRun] = useState<{ state: RunState; actions: RunAction[] }>(() => replayedRun(env, start, savedActions));
   const [prefs, setPrefs] = useState<SagaPrefs>(readSagaPrefs);
   const { anim, animate, after } = useBoardAnimation(still, prefs.fast);
   const [notes, setNotes] = useState<string[]>(() => {

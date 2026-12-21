@@ -46,7 +46,7 @@ const HEARING = hearingArc(STORY, {
 const ARCS = [...HAND_PLAN.arcs, ...CLASSIC, ...(HEARING ? [HEARING] : [])];
 const DEMO = {
   ...HAND_PLAN,
-  package: { ...HAND_PLAN.package, saga: { acts: STORY.acts.map((act) => act.id), arcs: ARCS.map((arc) => arc.id) } },
+  package: { ...HAND_PLAN.package, saga: { ...HAND_PLAN.package.saga, acts: STORY.acts.map((act) => act.id), arcs: ARCS.map((arc) => arc.id), actStatus: Object.fromEntries(STORY.acts.map((act) => [act.id, HAND_PLAN.package.saga.actStatus?.[act.id] ?? "coming-soon"])) } },
   acts: STORY.acts.map((act) => act.id),
   arcs: ARCS,
 };

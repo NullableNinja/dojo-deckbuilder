@@ -15,7 +15,7 @@ const STORY_EVENTS: readonly string[] = ["saga", "story", "story-mode"];
 const isHighlight = (entry: unknown): entry is Highlight => Boolean(entry) && typeof (entry as Highlight).id === "string" && typeof (entry as Highlight).code === "string";
 
 /** The binder's record: a list of highlights, newest first; anything unreadable is an empty binder. */
-const binderRecord = defineRecord<Highlight[]>({
+const binderRecord = defineRecord<Highlight[]>({ label: "Story binder",
   key: BINDER_KEY,
   version: 1,
   parse: (value) => (Array.isArray(value) ? value.filter(isHighlight) : []),

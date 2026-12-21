@@ -55,10 +55,28 @@ export function seatToMove(game: EngineGame): number | null {
   return game.activePlayer;
 }
 
+/** Whether standing orders answer this window for the absent friend: their defense, reaction or reversal, under "auto". */
+export const answersByStandingOrders = (pending: EnginePending, absentSeat: number, orders: [Orders, Orders]) =>
+  pending.playerId === absentSeat && orders[absentSeat] === "auto" && WINDOW_KINDS.has(pending.kind);
+
 /** A standing order's answer for an absent friend's defense window, or null when they must decide themselves. */
 export function standingAnswer(pending: EnginePending, absentSeat: number, orders: [Orders, Orders], best: (pending: EnginePending) => string): string | null {
-  if (pending.playerId !== absentSeat || orders[absentSeat] !== "auto" || !WINDOW_KINDS.has(pending.kind)) return null;
-  return best(pending);
+  return answersByStandingOrders(pending, absentSeat, orders) ? best(pending) : null;
+}
+
+/**
+ * Pass and play: the seat the device goes to after a move, or null when it stays (the holder moves next, the engine
+ * moves on its own, or the other seat's window is a defense their standing orders answer).
+ */
+export function handoffSeat(game: EngineGame, viewSeat: number, isHuman: (seat: number) => boolean, orders: [Orders, Orders]): number | null {
+  const seat = seatToMove(game);
+  if (seat === null || seat === viewSeat || !isHuman(seat)) return null;
+  return game.pendingChoice && answersByStandingOrders(game.pendingChoice, seat, orders) ? null : seat;
+}
+
+/** A rematch of a finished friendly: the same fighters, names, table and printing, with a new deal and match id. */
+export function rematchSetup(setup: SessionSetup, seed: number, id: string): SessionSetup {
+  return { ...setup, seed, event: { ...setup.event, kind: setup.event?.kind ?? "hotseat", id } };
 }
 
 // ---- What a link may hold ----------------------------------------------------------------------------------------
@@ -75,7 +93,7 @@ const FRIEND_KINDS: ReadonlySet<unknown> = new Set<FriendMeta["kind"]>(["hotseat
 const EDITIONS: ReadonlySet<unknown> = new Set<Edition>([LEGACY_EDITION, "second-printing"]);
 const isDuelId = (value: unknown): value is string => typeof value === "string" && DUEL_ID.test(value);
 const isPlain = (value: unknown): value is string => typeof value === "string" && PLAIN.test(value);
-const isOrders = (value: unknown): value is [Orders, Orders] => Array.isArray(value) && value.length === 2 && value.every((entry) => ORDERS.has(entry));
+export const isOrders = (value: unknown): value is [Orders, Orders] => Array.isArray(value) && value.length === 2 && value.every((entry) => ORDERS.has(entry));
 
 /** An invite whose every field fits, its host's name cleaned like a typed one; null otherwise. */
 export function validInvite(value: unknown): Invite | null {

@@ -10,7 +10,7 @@ import { comboChip, seatStats, statusLabels, type Exchange, type MatPhase, type 
 import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
 import { HitFeedback, type Impact } from "./hit-feedback";
 import { FighterSprite, useFighterPose } from "./fighter-sprite";
-import { CardPicture, ComboChip, GoesFirstNote, type VfxKind, PHASE_WORD, PREVIEW_ICON, StatGlyph, healthTier, hpText, previewClass, previewSentence, useSeats, zoneText, type MatCard } from "./mat-parts";
+import { CardPicture, ComboChip, GoesFirstNote, type VfxKind, phaseWord, PREVIEW_ICON, StatGlyph, healthTier, hpText, previewClass, previewSentence, useSeats, zoneText, type MatCard } from "./mat-parts";
 import type { LivePose } from "./fighter-sprite";
 import type { PoseId } from "./fighter-sprites";
 
@@ -36,12 +36,12 @@ export function SeatPanel({ game, seat, label, enemy, vfx, vfxVariant, onInspect
   return <section className={`fighter-panel fighter-dossier living-fighter-card paper-stack hp-tier-${healthTier(seat.hp, seat.maxHp)} ${enemy ? "is-enemy" : ""}${seat.isBoss ? " is-boss" : ""}${decor?.className ? ` ${decor.className}` : ""}${vfx ? ` ddb-vfx-${vfx} ddb-vfx-v${vfxVariant ?? 0}` : ""}`} data-side={enemy ? "ai" : "player"} data-fighter={presentationSlug(fighter.name)}>
     <i className="fighter-paperclip" aria-hidden="true" />
     <header className="fighter-card-heading"><div><span>{label}</span><button className="fighter-dossier-name" onClick={() => onInspect(fighter)}>{fighter.name}</button>{rank && <small className="fighter-rank">{rank}</small>}</div><b className="fighter-belt-badge" data-belt={presentationSlug(belt.name)}>{belt.name}<small>BELT</small></b></header>
-    <div className="fighter-vitality" aria-label={`${fighter.name} has ${seat.hp} of ${seat.maxHp} HP`}>
+    <div className="fighter-vitality">
       <div><StatGlyph stat="HP" /><b>{seat.hp}</b><span>/ {seat.maxHp} HP</span></div>
-      <span className="fighter-hp-track" role="progressbar" aria-valuemin={0} aria-valuemax={seat.maxHp} aria-valuenow={seat.hp}><i style={{ width: `${hpProgress}%` }} /></span>
+      <span className="fighter-hp-track" role="progressbar" aria-label={`${fighter.name} HP`} aria-valuemin={0} aria-valuemax={seat.maxHp} aria-valuenow={seat.hp}><i style={{ width: `${hpProgress}%` }} /></span>
     </div>
     <button type="button" className="fighter-panel-art fighter-card-illustration" onClick={() => onInspect(fighter)} aria-label={`Inspect ${fighter.name}`}><span className="fighter-art-halo" aria-hidden="true" />{sprites ? <FighterSprite card={fighter} pose={pose} alt={fighter.name} still={still} fallback={art} onPose={(live) => sprites.onPose?.(seat.id, live)} /> : <img src={art} alt={fighter.name} decoding="async" />}{overlay}<HitFeedback hp={seat.hp} impact={impact} impactKey={impactKey} still={still} /><span>Inspect fighter</span></button>
-    <div className="fighter-stats fighter-stats--combat" aria-label={`${fighter.name} combat statistics`}>
+    <div className="fighter-stats fighter-stats--combat" role="group" aria-label={`${fighter.name} combat statistics`}>
       {([["ATK", stats.atk], ["DEF", stats.def], ["SPD", stats.speed]] as const).map(([stat, value]) => <b key={stat}><StatGlyph stat={stat} /><small>{stat}</small><span>{value}</span></b>)}
     </div>
     <div className="fighter-resource-strip">
@@ -88,12 +88,12 @@ export function CombatStage({ game, phase, location, selected, incoming, exchang
         {location && <i className="combat-scene-plaque-rule">Read rule</i>}
         <small><i>SCENE RULE</i>{location?.rulesText ?? "Locations are switched off for this table. No scene rules apply."}</small>
       </button>
-      <div><span>ROUND</span><b>{game.round}</b><small>{PHASE_WORD[phase]}</small></div>
+      <div><span>ROUND</span><b>{game.round}</b><small>{phaseWord(game, phase)}</small></div>
       <GoesFirstNote game={game} me={HUMAN} them={COMPUTER} variant="desk" />
     </header>
-    <div className="clash-field" onDragOver={(event) => event.preventDefault()} onDrop={handleDrop} aria-label="Combat stage. Drag a playable card here or use its button.">
+    <div className="clash-field" onDragOver={(event) => event.preventDefault()} onDrop={handleDrop} role="group" aria-label="Combat stage. Drag a playable card here or use its button.">
       <StageSlot card={humanCard as MatCard | null} side="player" label={incoming ? "Your response" : "Your declaration"} onInspect={onInspect} />
-      <div className="clash-seal" aria-label={`${hotZone ?? "No"} combat zone`}><span>{settled ? (exchange.damage > 0 ? "HIT" : "BLOCK") : PHASE_WORD[phase]}</span><b>{(hotZone ?? "—").slice(0, 1)}</b><small>{hotZone ?? "Choose a card"}</small></div>
+      <div className="clash-seal" role="group" aria-label={`${hotZone ?? "No"} combat zone`}><span>{settled ? (exchange.damage > 0 ? "HIT" : "BLOCK") : phaseWord(game, phase)}</span><b>{(hotZone ?? "—").slice(0, 1)}</b><small>{hotZone ?? "Choose a card"}</small></div>
       <StageSlot card={computerCard as MatCard | null} side="ai" label={incoming ? "Incoming strike" : "Opponent filing"} tour={incoming ? "incoming" : undefined} onInspect={onInspect} />
       {stageLine && <div className={`clash-preview ${previewClass(stageLine)}`} aria-hidden="true">
         <span>{selected && preview ? `Preview · ${selected.name}` : "If you take the hit"}</span>
@@ -105,7 +105,7 @@ export function CombatStage({ game, phase, location, selected, incoming, exchang
     {/* Always mounted, so screen readers hear each new preview. */}
     <p className="sr-only" role="status" aria-live="polite">{stageLine ? `${selected && preview ? selected.name : "Taking the hit"}. ${previewSentence(stageLine)}` : ""}</p>
     {/* The zone strip shows only while a zone is in play; the empty filing lanes stay out of the way. */}
-    <div className={`combat-zone-board${hotZone ? "" : " is-idle"}`} aria-label="Combat zones" aria-hidden={!hotZone}>{["High", "Mid", "Low"].map((zone) => <span className={hotZone?.includes(zone) ? "is-hot" : ""} key={zone}><b>{zone.slice(0, 1)}</b>{zone}</span>)}</div>
+    <div className={`combat-zone-board${hotZone ? "" : " is-idle"}`} role="group" aria-label="Combat zones" aria-hidden={!hotZone}>{["High", "Mid", "Low"].map((zone) => <span className={hotZone?.includes(zone) ? "is-hot" : ""} key={zone}><b>{zone.slice(0, 1)}</b>{zone}</span>)}</div>
     {(() => {
       const mine = human.played.filter((card) => !human.equipment.includes(card));
       const theirs = computer.played.filter((card) => !computer.equipment.includes(card));

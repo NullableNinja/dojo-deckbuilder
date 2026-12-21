@@ -43,7 +43,7 @@ export function callouts(match: LabMatch): { big: string; word: string; note: st
 export function SheetActions({ match, shareLabel = "Share" }: { match: LabMatch; shareLabel?: string }) {
   const [shared, setShared] = useState<string | null>(null);
   const share = async () => {
-    const text = `${match.hl.headline}. ${match.hl.deck} #PaperFu`;
+    const text = `${match.hl.headline}. ${match.hl.deck} #DojoDeckbuilder`;
     try {
       if (navigator.share) { await navigator.share({ title: match.hl.headline, text }); setShared("Shared"); return; }
       await navigator.clipboard?.writeText(text);

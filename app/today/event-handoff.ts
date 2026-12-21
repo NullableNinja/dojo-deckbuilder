@@ -1,5 +1,5 @@
 import type { SessionSetup } from "../mat/engine-session.ts";
-import { readSavedMatch, storedDuelToResume } from "../mat/saved-match.ts";
+import { duelSlotOccupied, readSavedMatch, storedDuelToResume } from "../mat/saved-match.ts";
 import { launch } from "../play/launch.ts";
 import { savedDuelEvent, type LaunchRequest } from "../play/launch-queue.ts";
 import { navigate } from "../shell/routing.ts";
@@ -25,14 +25,14 @@ export function confirmSavedMatchReplacement(action: string): boolean {
 
 /** Cancel keeps the old match and leaves the event brief open. This reads the slot at the time the launch is queued. */
 export function openActivityBout(request: LaunchRequest & { event: Event }, { replaceConfirmed, fighterName, resumeSaved = true, beforeOpen }: ActivityHandoffOptions = {}) {
-  const choice = activityHandoff(request.event, savedDuelEvent(), storedDuelToResume());
+  const choice = activityHandoff(request.event, savedDuelEvent(), duelSlotOccupied());
   if (choice === "replace" && !replaceConfirmed) {
     const name = request.event.context?.title ?? eventLabel(request.event.kind) ?? "this event";
     const fighter = fighterName ? ` as ${fighterName}` : "";
     if (!confirmSavedMatchReplacement(`Start ${name}${fighter}`)) return false;
   }
   if (beforeOpen?.() === false) return false;
-  if (choice === "resume" && resumeSaved) navigate({ page: "playtest" });
+  if (choice === "resume" && resumeSaved) navigate({ page: "playtest", resume: true });
   else launch(request);
   return true;
 }

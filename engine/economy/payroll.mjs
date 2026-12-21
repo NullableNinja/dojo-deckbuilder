@@ -4,7 +4,7 @@
  */
 import { chargeTimesheet, readTimesheet, timesheetExempt, timesheetStatus } from "./timesheet.mjs";
 import { creditPaidTimeOff, readPaidTimeOff, spendPaidTimeOff } from "./paid-time-off.mjs";
-import { firstWinBonusDay, streakWithWinDays } from "./career-schema.mjs";
+import { firstWinBonusDay, streakStamp, streakWithWinDays } from "./career-schema.mjs";
 import { earnGate, ideaPay, ideaRule, stakeBonus } from "./earn-rules.mjs";
 import { effortAttendance, effortParts } from "./effort.mjs";
 import { watchedSourceWeight } from "./watched-source.mjs";
@@ -353,7 +353,7 @@ export function applyMatchResult(e, state, receipt) {
   // what was earned without the player still counts toward the level at its source's weight (countLines).
   const exempt = timesheetExempt(timesheetRules, receipt.event);
   const charged = exempt ? exemptLine(parts, source) : chargeLines(state, lines, parts, { day, source, unpaid: Boolean(unattended && receipt.timesheet?.unpaid) });
-  countLines(lines, before, parts, shares, source, watchedSourceWeight(e, unattended, receipt.timesheet?.speed));
+  countLines(lines, before, parts, shares, source, watchedSourceWeight(e, unattended, receipt.timesheet?.speed, receipt.timesheet?.watchedSeconds, receipt.timesheet?.reelBeats));
   // Paid Time Off (engine/economy/paid-time-off.mjs): a match played by hand draws its bonus from the bank, scaled by the
   // share of turns played by hand. A match played wholly without its player never touches it.
   const pto = unattended ? null : paidTimeOffLine(state, lines, autoShare);
@@ -372,7 +372,7 @@ export function applyMatchResult(e, state, receipt) {
     ...state,
     ...creditMerit(state, totals),
     wallet: addWallet(addWallet(state.wallet, TICKET, tickets), STUB, stubs),
-    streak: streakWithWinDays(streakCurrent, Math.max(state.streak.best, streakCurrent), winDay, bonusDay),
+    streak: streakWithWinDays(streakCurrent, Math.max(state.streak.best, streakCurrent), winDay, bonusDay, extras ? streakStamp(receipt, state.streak.lastResult) : state.streak.lastResult),
     stats: { wins: state.stats.wins + (won ? 1 : 0), losses: state.stats.losses + (won ? 0 : 1), byMode: { ...state.stats.byMode, [receipt.mode]: { wins: byMode.wins + (won ? 1 : 0), losses: byMode.losses + (won ? 0 : 1) } } },
     receipts: [...state.receipts, { matchId: receipt.matchId, mode: receipt.mode, result: receipt.result, merit, counted: totals.counted, tickets, stubs, at: receipt.at ?? null, ...(receipt.event ? { event: receipt.event } : {}), ...(autoShare.line ? { control: receiptControl(autoShare.line) } : {}), ...(charged.line ? { source: charged.line.source } : {}), ...(quota ? { day: receipt.day ?? null, quotaPaid: quota.times } : {}) }].slice(-100),
     ...charged.fields,

@@ -5,7 +5,9 @@
 import { useEffect, useRef } from "react";
 import { seedFromText } from "../../engine/run/seeds.mjs";
 import { CampaignCelebration } from "../ui/campaign-celebration";
+import { navigate } from "../shell/routing";
 import { sagaNames, sagaSprite } from "./story-assets";
+import type { ActPageView } from "./story-act-page.ts";
 
 export type ArcCompleteView = {
   arcId: string; title: string; protagonistId: string;
@@ -14,14 +16,18 @@ export type ArcCompleteView = {
   /** The Keepsake Desk Item retired with the arc (kept on the arc's record; it starts no later chapter), by name. */
   retired: string | null;
   handoff: { protagonistId: string; title: string; tease: string | null; stamp: string | null } | null;
-  /** The acts this completion opened (engine actsOpened), each with how many of its arcs are open now. */
-  opened: { act: string; arcs: number }[];
+  /** The acts this completion opened (engine actsOpened), each with how many of its arcs are open now, or coming soon. */
+  opened: { act: string; arcs: number; comingSoon?: boolean }[];
+  /** The Night Book page of the act this completion closed (package `saga.actPages`), shown first; null otherwise. */
+  filed: ActPageView | null;
 };
 
 export function SagaArcComplete({ view, onMeet, onForge, onChapters }: { view: ArcCompleteView; onMeet: () => void; onForge: () => void; onChapters: () => void }) {
   const hero = sagaSprite(view.protagonistId, "victory");
   const next = view.handoff ? sagaSprite(view.handoff.protagonistId, "ready-stance") : null;
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // The next act is not playable yet: point at what is (the Saga's filed cases to replay, the Ladder), never into it.
+  const waiting = view.opened.some((act) => act.comingSoon);
   // The paper reads from its top: the page scrolls there and focus moves to the heading.
   useEffect(() => { window.scrollTo(0, 0); headingRef.current?.focus({ preventScroll: true }); }, []);
   return <section className="saga-arc-complete" aria-labelledby="saga-arc-complete-title">
@@ -36,7 +42,9 @@ export function SagaArcComplete({ view, onMeet, onForge, onChapters }: { view: A
       {view.stars > 0 ? <p className="saga-receipt-stars"><b>+ {view.stars} Gold Stars</b> for {sagaNames.fighter(view.protagonistId)}, for the Forge (first time)</p>
         : <p className="saga-receipt-stars is-none">This arc's Gold Stars were paid when it was first completed.</p>}
       {view.retired && <p className="saga-note">Keepsake retired with the arc: {view.retired}</p>}
-      {view.opened.map(({ act, arcs }) => <p className="saga-act-opened" key={act}><b>Act {act} is open</b> {arcs} new {arcs === 1 ? "arc" : "arcs"} on the Saga.</p>)}
+      {view.opened.map(({ act, arcs, comingSoon }) => <p className="saga-act-opened" key={act}>{comingSoon
+        ? <><b>Act {act}: coming soon</b> Replay a filed case, or climb the Corporate Ladder while it is written.</>
+        : <><b>Act {act} is open</b> {arcs} new {arcs === 1 ? "arc" : "arcs"} on the Saga.</>}</p>)}
       {view.handoff && next && <div className="saga-handoff">
         {next.url ? <img src={next.url} alt="" decoding="async" /> : <span className="saga-silhouette" aria-hidden="true" />}
         <div>
@@ -50,7 +58,8 @@ export function SagaArcComplete({ view, onMeet, onForge, onChapters }: { view: A
     </div>
     <div className="saga-sheet-actions is-docked">
       {view.handoff && next ? <button type="button" className="saga-primary" onClick={onMeet}>Meet {next.name}</button>
-        : <button type="button" className="saga-primary" onClick={onChapters}>Back to the Saga</button>}
+        : <button type="button" className="saga-primary" onClick={onChapters}>{waiting ? "Replay a case" : "Back to the Saga"}</button>}
+      {!view.handoff && waiting && <button type="button" className="saga-ghost" onClick={() => navigate({ page: "fieldtest" })}>Corporate Ladder</button>}
       <button type="button" className="saga-ghost" onClick={onForge}>Forge</button>
       {view.handoff && <button type="button" className="saga-ghost" onClick={onChapters}>Back to the Saga</button>}
     </div>

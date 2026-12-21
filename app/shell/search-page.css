@@ -20,13 +20,15 @@
 }
 
 @layer responsive {
+  /* Upright and sideways phones: no poster art or intro around the search box (W2-01 adds sideways). */
+  @media (max-width: 600px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
+    .search-page-hero .search-page-paper-art, .search-page-hero .search-page-heading p { display: none; }
+  }
   @media (max-width: 600px) {
     .search-chip-row > span { min-width: 100%; }
-    /* The search box first (mobile audit shell-2): no poster art, a one-line title, and once there is a query only
+    /* The search box first (mobile audit shell-2; the title is the shell bar's, W2-02), and once there is a query only
        the box, so the first results are on the first screen even with the keyboard up. */
     .search-page-hero { gap: 10px; }
-    .search-page-hero .search-page-paper-art, .search-page-hero .search-page-heading p { display: none; }
-    .search-page-hero .search-page-heading h1 { font-size: clamp(24px, 7vw, 30px); }
     .search-page-hero.is-searching { margin-bottom: 10px; padding: 8px 10px; }
     .search-page-hero.is-searching .search-page-heading { display: none; }
     .search-page-input > div { min-height: 50px; padding-inline: 10px; }

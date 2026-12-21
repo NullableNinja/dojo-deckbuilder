@@ -18,6 +18,14 @@ type WhyKind = WhyReason["kind"];
 /** A card's state in a match: playable, or not and why. Outside a match a face has no state. */
 export type PlayState = { playable: true } | { playable: false; why: WhyReason };
 
+/** Whether two play states say the same thing (they are rebuilt on every render, so identity says nothing). */
+export function samePlayState(a: PlayState | undefined, b: PlayState | undefined): boolean {
+  if (!a || !b) return a === b;
+  if (a.playable || b.playable) return a.playable === b.playable;
+  const [x, y] = [a.why, b.why] as Record<string, unknown>[];
+  return x.kind === y.kind && x.incoming === y.incoming && x.window === y.window;
+}
+
 export const NOT_NOW: WhyReason = { kind: "not-now" };
 
 type Words = { chip: string; sentence: string };

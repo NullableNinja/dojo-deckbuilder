@@ -31,7 +31,7 @@ type AutoBattleDeps = { run: FieldRun; watch: boolean; after: ReturnType<typeof 
  */
 export function settleAutoBout(run: FieldRun, bout: AutoBout, seen: ReelSeen, save: AutoBattleDeps["save"]): { next: FieldRun; report: Report } | null {
   const { watched } = seen;
-  const { source, speed } = ladderFiling(seen);
+  const { source, ...filing } = ladderFiling(seen);
   // A grudge match is off the clock: no Merit, never charged to the Timesheet, and no Forge ledger line.
   const rival = currentStop(run)?.kind === "rival";
   const next = recordBout(run, { stop: run.stop, won: bout.won, hpAfter: bout.hpAfter, opponentHpAfter: bout.opponentHpAfter, opponentId: bout.setup.opponentId, auto: true, watched });
@@ -39,7 +39,7 @@ export function settleAutoBout(run: FieldRun, bout: AutoBout, seen: ReelSeen, sa
   const finished = bout.session.save();
   const game = bout.session.game;
   recordPersonnel({ id: `${matchIdFor(bout.session.setup)}:${finished.decisions.length}`, saved: finished, events: game.events, winner: game.winner, rounds: game.round, seat: 0, at: new Date().toISOString() });
-  const payroll = !rival && bout.receipt && careerStore.get().status === "career" ? careerStore.fileResult(bout.receipt, source, { speed }) : null;
+  const payroll = !rival && bout.receipt && careerStore.get().status === "career" ? careerStore.fileResult(bout.receipt, source, filing) : null;
   // Your agent's use of the Forge Five counts in the Forge's ledger, as auto-battles.
   const forge: ForgeMatchRecord = rival ? { lines: [], awarded: [] } : recordForgeMatch(bout.session, { auto: true });
   save(next);
@@ -77,7 +77,7 @@ function useReelWatch(reel: Reel | null) {
   }, [reel]);
   /** The reel showed beat `index`: its last beat makes the verdict final (hiding the page after it changes nothing). */
   const beat = (index: number) => { if (reel && index >= reel.beats.length - 1) seen.current.finish(); };
-  const verdict = (): ReelSeen => ({ watched: seen.current.watched(), speed: seen.current.speed() });
+  const verdict = (): ReelSeen => ({ watched: seen.current.watched(), speed: seen.current.speed(), seconds: seen.current.seconds(), beats: reel?.beats.length });
   return { seen, verdict, skip: () => seen.current.skip(), pace: (speed: number) => seen.current.pace(speed), beat };
 }
 

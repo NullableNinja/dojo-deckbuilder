@@ -21,6 +21,7 @@ test("on the phone mat the goal is one row with whole labels at 12px, and the ob
   assert.doesNotMatch(css, /max-width: 60px/, "no squeezed buttons");
 });
 
-test("the quiet commentary sits beside the goes-first note on the Kata mat, not under it", () => {
-  assert.match(read("app/learn/kata.css"), /\.phone-mat:has\(\.kata-goal\) \.pm-arena:has\(\.goes-first--phone\) \.pm-clash\.is-quiet \{ left: 8px;/);
+test("the quiet commentary never sits under the goes-first note on the Kata mat: it is a chip on the floor (M1)", () => {
+  assert.doesNotMatch(read("app/learn/kata.css"), /pm-clash\.is-quiet/, "no Kata override");
+  assert.match(read("app/mat/phone-mat.css"), /\.phone-mat \.pm-clash\.is-quiet \{ top: auto; bottom: 6px;/);
 });

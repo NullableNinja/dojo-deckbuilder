@@ -17,7 +17,7 @@ export function ReferencesNote({ best, compact = false }: { best: FieldBest; com
 }
 
 /** The day's Building Notice on the Ladder's home: the same for everyone today, and copied onto the run you start. */
-export function TodaysNotice() {
+export function TodaysNotice({ compact = false }: { compact?: boolean } = {}) {
   const notice = useMemo(() => todaysNotice(new Date()), []);
-  return <NoticeSlip title={notice.title} line={notice.line} />;
+  return <NoticeSlip title={notice.title} line={notice.line} compact={compact} />;
 }

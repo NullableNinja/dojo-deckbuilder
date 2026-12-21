@@ -161,10 +161,12 @@ test("the menu (lane 38): every old hash lands on its new home, rewritten with r
   assert.deepEqual(parseRoute("#today/nonsense"), { page: "today" });
 });
 
-test("the Weekly Incident result returns to its own Home notice", async () => {
+test("the Weekly Incident result returns to its own notice, on the Bulletin in the Desk (W2-03)", async () => {
   const { eventReturn } = await import("../../app/result/match-events.ts");
-  const notice = { page: "home", notice: "weekly-incident" };
+  const notice = { page: "bulletin", notice: "weekly-incident" };
   assert.deepEqual(parseRoute(eventReturn("incident").hash), notice);
-  assert.equal(serializeRoute(notice), "#home/weekly-incident");
+  assert.equal(serializeRoute(notice), "#bulletin/weekly-incident");
+  assert.deepEqual(parseRoute("#home/weekly-incident"), notice, "the old address lands on the Incident in its new home");
+  assert.deepEqual(parseRoute("#bulletin"), { page: "bulletin" });
   assert.deepEqual(topLevelRoute("home"), { page: "home" });
 });

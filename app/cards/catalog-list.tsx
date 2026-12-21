@@ -1,17 +1,17 @@
-// The Card Library's List layout: the List / Cards choice (remembered on this device; phones start on List) and the
+// The Card Library's List layout: the List / Cards choice (remembered on this device; every width starts on the card
+// faces, W1-22) and the
 // compact row that stands for one card in it.
 import { useState } from "react";
 import { defineRecord } from "../platform/save-record";
 import { saveKey } from "../platform/save-manifest";
-import { useMediaQuery } from "../ui/use-media-query";
 import type { OwnershipLook } from "../collection/collection";
 import { faceModel, type FaceCard } from "./card-face-model";
 import type { ProgramStep } from "./card-summary";
 import "./catalog-list.css";
 
-type Layout = "cards" | "list";
+export type Layout = "cards" | "list";
 
-const layoutRecord = defineRecord<Layout>({
+const layoutRecord = defineRecord<Layout>({ label: "Card Library layout setting",
   key: saveKey("paper-fu-library-layout-v1"), version: 1, empty: () => "cards",
   parse: (value) => value === "cards" || value === "list" ? value : null,
 });
@@ -20,12 +20,12 @@ const layoutRecord = defineRecord<Layout>({
  * half, and the list stays within the reference page budget (scripts/measure/phone-budget.mjs), with "Show more". */
 export const PAGE_SIZE: Record<Layout, number> = { cards: 24, list: 12 };
 
-/** The Library's layout (the player's choice, else a list on a phone), how to change it, and its page size. */
+/** The Library's layout (the player's choice, else the card faces: the game's best asset, W1-22), how to change it, and
+ *  its page size. */
 export function useCatalogLayout() {
-  const mobile = useMediaQuery("(max-width: 600px)");
   const [chosen, setChosen] = useState(() => layoutRecord.peek());
   const chooseLayout = (layout: Layout) => { layoutRecord.write(layout); setChosen(layout); };
-  const layout = chosen ?? (mobile ? "list" : "cards");
+  const layout = chosen ?? "cards";
   return { layout, chooseLayout, page: PAGE_SIZE[layout] };
 }
 

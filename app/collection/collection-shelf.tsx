@@ -65,9 +65,12 @@ export function CollectionCardArt({ cardKey, faces, size = "sm", refined }: { ca
   return face ? <CardFace card={refined ? { ...face, refined } : face} size={size} stampKey={cardKey} /> : <img className="collection-binder-art" src={imageFor(cardKey)} alt="" loading="lazy" decoding="async" />;
 }
 
+/** How many recently collected cards the shelf names: a whole pack's worth. */
+const RECENT_CARDS = 5;
+
 export function RecentCards({ opened, faces }: { opened: string[]; faces?: Map<string, FaceCard> }) {
   // `opened` is the order the career acquired cards in, including cards filed outside packs.
-  const recent = [...new Set([...opened].reverse().filter((key) => CARDS.has(key)))].slice(0, 3);
+  const recent = [...new Set([...opened].reverse().filter((key) => CARDS.has(key)))].slice(0, RECENT_CARDS);
   return <section className="collection-recent" aria-labelledby="collection-recent-title">
     <h2 id="collection-recent-title">Recently collected</h2>
     {recent.length ? <ul>

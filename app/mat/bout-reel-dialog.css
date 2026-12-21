@@ -2,6 +2,8 @@
    dark are both designed; every motion here is dropped with reduced motion (.is-still and the media query). */
 .bout-reel { width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; overflow: auto; color: var(--pf-ink); background: var(--pf-surface-raised); border: 2px solid var(--pf-line-strong); border-radius: var(--pf-radius); box-shadow: 10px 12px 0 var(--pf-stage-edge), var(--pf-shadow-paper); }
 .bout-reel::backdrop { background: var(--pf-scrim); }
+/* host="inline": the same reel set in the page (no pop-up, no scrim), filling the box its host gives it. */
+.bout-reel--inline { width: 100%; max-height: none; margin: 0; box-shadow: none; }
 .bout-reel__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 2px 12px; padding: 14px 18px 10px; }
 .bout-reel__head .eyebrow { grid-column: 1 / -1; }
 .bout-reel__head:has(.bout-reel__close) { grid-template-columns: minmax(0, 1fr) auto 44px; }
@@ -20,10 +22,10 @@
 .reel-hp b { min-width: 0; overflow: hidden; font: 400 15px/1.1 var(--pf-display); text-overflow: ellipsis; white-space: nowrap; }
 .reel-hp span { font: 800 13px/1 var(--pf-mono); }
 /* In the reel a long name ("Flaming Monk Dude Broski") wraps to a second line rather than being cut; only a third line
-   would be clipped. The live mat's dock (a section, live-bout.css) keeps its one line. */
-dialog.bout-reel .reel-hp { align-items: center; }
-dialog.bout-reel .reel-hp b { display: -webkit-box; overflow-wrap: anywhere; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
-dialog.bout-reel .reel-hp span { flex: none; }
+   would be clipped. The live mat's dock (section.live-bout, live-bout.css) keeps its one line; an inline reel (.bout-reel--inline) wraps like the dialog. */
+.bout-reel:is(dialog, .bout-reel--inline) .reel-hp { align-items: center; }
+.bout-reel:is(dialog, .bout-reel--inline) .reel-hp b { display: -webkit-box; overflow-wrap: anywhere; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.bout-reel:is(dialog, .bout-reel--inline) .reel-hp span { flex: none; }
 .reel-hp i { position: absolute; inset: auto auto 0 0; width: calc(var(--hp) * 100%); height: 5px; background: var(--pf-health-high); transition: width .35s ease, background-color .35s ease; }
 .reel-hp i.is-mid { background: var(--pf-health-warning); }
 .reel-hp i.is-low { background: var(--pf-health-critical); }
@@ -98,14 +100,14 @@ dialog.bout-reel .reel-hp span { flex: none; }
 .bout-reel__stage:has(.reel-say) .bout-reel__stamp { top: 74%; }
 @media (max-width: 560px) { .reel-say { padding: 5px 8px; font-size: 11.5px; } }
 
-@media (max-width: 380px) { dialog.bout-reel .reel-hp b { font-size: 12px; } }
+@media (max-width: 380px) { .bout-reel:is(dialog, .bout-reel--inline) .reel-hp b { font-size: 12px; } }
 @media (max-width: 560px) {
   .bout-reel__stage { padding: 10px 10px 0; gap: 6px; }
   .reel-hp { padding: 5px 7px 9px; }
   .reel-hp b { font-size: 13px; }
   /* Both reel plates keep room for a two-line name, so the standees under them stay level; the narrowest phones step
      the name down once more so the longest one fits in two lines. */
-  dialog.bout-reel .reel-hp { min-height: 44px; }
+  .bout-reel:is(dialog, .bout-reel--inline) .reel-hp { min-height: 44px; }
   .reel-pop { font-size: 21px; }
   .reel-pop.is-heavy { font-size: 26px; }
   .bout-reel__stamp { font-size: 30px; }
