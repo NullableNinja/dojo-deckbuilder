@@ -75,15 +75,15 @@
     },
     "levels": {
       "1": {"seeds": 600, "winRate": 0.578, "change": 12.0, "margin": 2.7, "rounds": 5.8, "signatureLanded": 0.0, "secondWindFired": 0.0},
-      "2": {"seeds": 600, "winRate": 0.655, "change": 19.7, "margin": 3.9, "rounds": 5.7, "signatureLanded": 0.0, "secondWindFired": 0.0},
-      "3": {"seeds": 600, "winRate": 0.725, "change": 26.7, "margin": 4.2, "rounds": 5.5, "signatureLanded": 0.993, "secondWindFired": 0.0},
-      "4": {"seeds": 600, "winRate": 0.773, "change": 31.5, "margin": 4.1, "rounds": 5.6, "signatureLanded": 0.998, "secondWindFired": 0.53},
-      "5": {"seeds": 600, "winRate": 0.788, "change": 33.0, "margin": 4.4, "rounds": 5.6, "signatureLanded": 0.997, "secondWindFired": 0.502},
-      "6": {"seeds": 600, "winRate": 0.84, "change": 38.2, "margin": 4.4, "rounds": 5.7, "signatureLanded": 1.0, "secondWindFired": 0.402},
-      "7": {"seeds": 600, "winRate": 0.84, "change": 38.2, "margin": 4.4, "rounds": 5.7, "signatureLanded": 1.0, "secondWindFired": 0.402},
-      "8": {"seeds": 600, "winRate": 0.867, "change": 40.8, "margin": 4.3, "rounds": 5.5, "signatureLanded": 1.0, "secondWindFired": 0.362},
-      "9": {"seeds": 600, "winRate": 0.867, "change": 40.8, "margin": 4.3, "rounds": 5.5, "signatureLanded": 1.0, "secondWindFired": 0.362},
-      "10": {"seeds": 600, "winRate": 0.867, "change": 40.8, "margin": 4.3, "rounds": 5.5, "signatureLanded": 1.0, "secondWindFired": 0.362}
+      "2": {"seeds": 600, "winRate": 0.643, "change": 18.5, "margin": 3.8, "rounds": 5.7, "signatureLanded": 0.0, "secondWindFired": 0.0},
+      "3": {"seeds": 600, "winRate": 0.713, "change": 25.5, "margin": 4.1, "rounds": 5.5, "signatureLanded": 0.993, "secondWindFired": 0.0},
+      "4": {"seeds": 600, "winRate": 0.767, "change": 30.8, "margin": 4.1, "rounds": 5.6, "signatureLanded": 0.998, "secondWindFired": 0.535},
+      "5": {"seeds": 600, "winRate": 0.785, "change": 32.7, "margin": 4.4, "rounds": 5.6, "signatureLanded": 0.997, "secondWindFired": 0.51},
+      "6": {"seeds": 600, "winRate": 0.84, "change": 38.2, "margin": 4.3, "rounds": 5.7, "signatureLanded": 1.0, "secondWindFired": 0.408},
+      "7": {"seeds": 600, "winRate": 0.84, "change": 38.2, "margin": 4.3, "rounds": 5.7, "signatureLanded": 1.0, "secondWindFired": 0.408},
+      "8": {"seeds": 600, "winRate": 0.867, "change": 40.8, "margin": 4.3, "rounds": 5.5, "signatureLanded": 1.0, "secondWindFired": 0.37},
+      "9": {"seeds": 600, "winRate": 0.867, "change": 40.8, "margin": 4.3, "rounds": 5.5, "signatureLanded": 1.0, "secondWindFired": 0.37},
+      "10": {"seeds": 600, "winRate": 0.867, "change": 40.8, "margin": 4.3, "rounds": 5.5, "signatureLanded": 1.0, "secondWindFired": 0.37}
     }
   }
 }
