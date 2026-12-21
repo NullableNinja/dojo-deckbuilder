@@ -20,6 +20,12 @@ test("the table's HP bar uses the health tiers and no literal colours", () => {
   assert.match(css, /hp-guarded[^{]*\{ outline: 2px solid var\(--pf-guard\)/);
 });
 
+test("the desktop HUD's HP track is a token, not a literal red-brown \"damage\" colour", () => {
+  const { body } = ruleOf("app/mat/mat.css", ".playtest-shell.mat-v3 .battle-hud-fighter > div > i", "background");
+  assert.doesNotMatch(body, /#[0-9a-f]{3,8}\b|rgba?\(/i);
+  assert.match(body, /background: var\(--pf-board-charcoal\)/, "the neutral track the result screen uses");
+});
+
 test("the result's HP bar takes its tier's health colour", () => {
   assert.match(read("app/result/match-result.css"), /\.mr-hp-bar\.hp-tier-critical i \{ background: var\(--pf-health-critical\)/);
   assert.match(read("app/result/match-result.tsx"), /className=\{`mr-hp-bar hp-tier-\$\{healthTier\(/);

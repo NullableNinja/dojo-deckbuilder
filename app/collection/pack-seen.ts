@@ -19,7 +19,7 @@ function parseSeen(raw: unknown): PackSeen | null {
   if (!seen || typeof seen.profileId !== "string" || !seen.profileId) return null;
   return Number.isInteger(seen.serial) && (seen.serial as number) >= 0 ? { profileId: seen.profileId, serial: seen.serial as number } : null;
 }
-export const packSeenRecord = defineRecord<PackSeen | null>({ key: saveKey("paper-fu-pack-seen-v1"), version: 1, parse: parseSeen, empty: () => null });
+export const packSeenRecord = defineRecord<PackSeen | null>({ label: "pack reveal record", key: saveKey("paper-fu-pack-seen-v1"), version: 1, parse: parseSeen, empty: () => null });
 type SeenStore = Parameters<typeof packSeenRecord.read>[0] & Parameters<typeof packSeenRecord.write>[1];
 
 /** The serial this career has seen up to; a record of another career (or none) cannot say, so every pack counts as seen. */

@@ -57,8 +57,12 @@
 .field-pick li > button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 /* Once a fighter is selected, Clock in stays in reach above the phone's thumb bar. */
 .field-clock-in { display: flex; justify-content: center; margin-top: 16px; padding: 10px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-lifted); }
-.field-clock-in.pf-pinned-cta { position: sticky; bottom: 16px; z-index: 5; }
-.field-clock-in .button { min-height: 48px; width: min(100%, 420px); justify-content: center; }
+/* Its distance from the bottom is the shell's (--pf-pinned-bottom, app/shell/shell.css). It sits outside the pick's
+   section (ladder-fighter-pick.tsx), so it stays pinned on a landscape phone as the roster scrolls (mobile re-score LD1). */
+.field-clock-in.pf-pinned-cta { position: sticky; z-index: 5; }
+.field-clock-in .button { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; width: min(100%, 420px); justify-content: center; }
+/* The chosen fighter's face beside the name, so the bar says who clocks in at a glance. */
+.field-clock-in__face { flex: none; width: 34px; height: 34px; margin-block: -4px; object-fit: cover; object-position: top; background: var(--pf-surface); border: 2px solid var(--pf-on-action); border-radius: 50%; }
 .field-pick-record { margin-top: 2px; padding: 2px 8px; color: var(--pf-muted); border: 1px dashed var(--pf-line-strong); border-radius: 999px; font: 800 12px/1.4 var(--pf-label); letter-spacing: .03em; text-transform: uppercase; }
 .field-pick li > button.is-passed .field-pick-record { color: var(--pf-brass-text); border-style: solid; border-color: var(--pf-brass); }
 
@@ -219,6 +223,7 @@
   /* A finished run: the report is the page; its buttons stay in reach. */
   .field-page--ended .ladder-map, .field-page--ended .field-kit-fold { display: none; }
   .field-page--ended .field-board { grid-template-areas: "stage"; }
+  :root:has(.field-page--ended .field-end > .field-actions) { --pf-pinned-dock-height: 120px; } /* two rows (A11Y-K1) */
   .field-page--ended .field-end > .field-actions { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 5; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow-paper); }
   .field-page--ended .field-end > .field-actions > :first-child { grid-column: 1 / -1; }
   .field-page--ended .field-end > .field-actions > .button { width: 100%; }
@@ -237,7 +242,16 @@
    full. Wraps rather than scrolling at 360px. Tokens only, so light and dark come from the same rule. */
 .field-record-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; margin: 0 0 10px; padding: 7px 12px; list-style: none; color: var(--pf-ink-soft); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-left: 4px solid var(--pf-brass); border-radius: var(--pf-radius-small); font: 700 13px/1.35 var(--pf-label); }
 .field-record-strip li { white-space: nowrap; }
-.field-record-strip li + li::before { content: "·"; margin: 0 8px; color: var(--pf-brass); font-weight: 900; }
+/* On a phone the pick's Building Notice is one compact chip, its stamp beside the line, so the roster comes up sooner. */
+@media (max-width: 860px) {
+  .field-pick .lstop-notice--compact { grid-template-columns: auto minmax(0, 1fr); margin-block: 8px 10px; }
+  .field-pick .lstop-notice--compact .lstop-notice__line { font-size: 13px; line-height: 1.3; }
+  /* The chosen card snaps to the middle of the strip (ladder-fighter-pick.tsx scrolls it there), not back to an edge. */
+  .field-pick-roster > li:has([aria-pressed="true"]) { scroll-snap-align: center; }
+}
+/* The dots part the record visually; a screen reader hears the three facts without "dot" between them. */
+/* Safari before 17.4 drops a content with alt text entirely: the plain dot first, so the dots stay there. */
+.field-record-strip li + li::before { content: "·"; content: "·" / ""; margin: 0 8px; color: var(--pf-brass); font-weight: 900; }
 .field-record-strip b { color: var(--pf-ink); font: 800 14px/1 var(--pf-mono); }
 .field-record-strip .is-full b { color: var(--pf-action-text); }
 .field-page--run .field-map-fold .ladder-map:not(:has(.ladder-path)) { display: grid; row-gap: 0; }
@@ -285,8 +299,10 @@
   .field-page--run .field-offers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .field-page--run .field-offer { grid-template-columns: minmax(0, 1fr); }
   .field-page--run .field-offer img, .field-page--run .field-offer-mark { grid-row: auto; height: 40px; }
-  /* The fighter pick keeps its title and the Building Notice above the roster. */
+  /* The fighter pick opens on its record strip and the Building Notice: the title is the shell bar's (W2-01), so the
+     hero is no longer a box of its own, only the strip inside it. */
   .field-page:not(.field-page--run, .field-page--ended) > .page-hero :is(.page-hero-intro, .page-hero-more) { display: none; }
+  .field-page:not(.field-page--run, .field-page--ended) > .page-hero { padding: 0; border: 0; background: none; box-shadow: none; }
 }
 
 @media (max-width: 1099px) and (max-height: 410px) and (orientation: landscape) {

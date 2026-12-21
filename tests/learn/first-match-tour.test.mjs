@@ -266,7 +266,7 @@ test("off-script: taking the hit costs what the copy says, and step 14 finishes 
   assert.equal(runner.outcome, "completed");
 });
 
-test("finish it lights Proceed in Initiate and only Attacks once Yell starts, never a card that cannot be played yet", () => {
+test("finish it lights Start attacking in Initiate and only Attacks once Yell starts, never a card that cannot be played yet", () => {
   const table = tutorialTable();
   const step = FIRST_MATCH_TOUR.steps.find((entry) => entry.id === "finish-it");
   const lit = (facts) => litTargets(step, facts).map((target) => target.tour);
@@ -323,7 +323,7 @@ test("pause, play on alone, resume: the tour catches up with the match instead o
   runner.settle(table.facts(), false);
   runner.pause();
   assert.equal(runner.view(table.facts(), false).status, "paused");
-  // The player carries on alone: Proceed to Yell, then both Attacks.
+  // The player carries on alone: Start attacking (on to Yell), then both Attacks.
   const { session, game } = table;
   session.act(session.legalFor(0).find((action) => action.type === "pass"));
   table.settle();

@@ -43,5 +43,5 @@ test("the event schedule and exact Job posting keep their routes through a resul
   assert.equal(eventReturn("daily", "#today")?.hash, "#today");
   assert.equal(eventReturn("daily", "#home")?.hash, "#today/daily");
   assert.equal(eventReturn("incident", incident)?.hash, incident);
-  assert.equal(eventReturn("incident")?.hash, "#home/weekly-incident");
+  assert.equal(eventReturn("incident")?.hash, "#bulletin/weekly-incident");
 });

@@ -5,7 +5,7 @@ import type { MouseEvent as ReactMouseEvent, ReactNode } from "react";
 import { serializeRoute, type SiteRoute } from "./routing";
 import { DESK_ID, routeClick } from "./shell-bar";
 import { ShellIcon } from "./shell-icons";
-import { backRoute, barTabs, isTabRoot, pageLabel, pageShortLabel, routeSection, type PlacePage } from "./site-navigation";
+import { backLabel, backRoute, barTabs, isTabRoot, pageLabel, pageShortLabel, routeSection, type PlacePage } from "./site-navigation";
 import { formatTitle } from "../play/play-formats";
 
 
@@ -36,7 +36,7 @@ export function ShellTop({ route, match, deskOpen, brand, badge, onNavigate, onD
   return <header className="shell-top">
     {root
       ? <a className="shell-brand" href={serializeRoute({ page: "home" })} aria-label="Dojo Deckbuilder, Home" onClick={(event) => routeClick(event, () => onNavigate({ page: "home" }))}>{brand}</a>
-      : <a className="shell-back" href={serializeRoute(back)} aria-label={`Back to ${pageLabel(back.page)}`} onClick={(event) => routeClick(event, () => onNavigate(back))}><ShellIcon name="back" /></a>}
+      : <a className="shell-back" href={serializeRoute(back)} aria-label={`Back to ${backLabel(back.page)}`} onClick={(event) => routeClick(event, () => onNavigate(back))}><ShellIcon name="back" /></a>}
     <div className="shell-title">
       {!root && <small>{section.label}</small>}
       <b data-long={phoneTitle.length > 10 || undefined}>{phoneTitle}</b>

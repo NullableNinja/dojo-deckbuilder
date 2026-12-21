@@ -222,7 +222,7 @@ export const SYNC_MESSAGES: Record<StoreFailure, string> = {
   "too-large": "Your save is larger than the cloud allows. Use a save file for now.",
   "signed-out": "You were signed out. Sign in again to keep syncing.",
   refused: "The save service refused this save. Your progress is safe on this device.",
-  outdated: "Your save was made by a newer version of Paper-Fu. Reload this page to keep syncing. Your progress is safe.",
+  outdated: "Your save was made by a newer version of Dojo Deckbuilder. Reload this page to keep syncing. Your progress is safe.",
 };
 
 /** The Badge Office's words for a failed sync: the general line, with the reason when the site knows it. */

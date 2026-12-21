@@ -216,8 +216,8 @@ function PhoneHud({ game, seat, side, ghost, name, kicker, onStats, onLoadout }:
         <i className="pm-hp-fill" style={{ width: `${percent}%` }} />
         {ghost && <i className={`pm-hp-ghost${ghost.lethal ? " is-lethal" : ""}`} style={{ left: `${ghost.from}%`, width: `${ghost.width}%` }} />}
         {healed > 0 && <i key={healed} className="pm-hp-heal" />}
-        <strong>{hpBarWords(seat.hp, seat.maxHp, ghost)}</strong>
       </div>
+      <strong className="pm-hp-value" aria-hidden="true">{hpBarWords(seat.hp, seat.maxHp, ghost)}</strong>
       <MomentumMeter game={game} seat={seat} compact />
       {side === "ai" && seat.roster && <ol className="pm-roster" aria-label="Team">{seat.roster.map((entry, index) => {
         const active = index === seat.activeIndex;
@@ -287,7 +287,7 @@ function DockRow({ shown, waiting, stand }: { shown: MatButton[]; waiting: boole
 function PhoneDock({ decision, manual, buttons, extras, tags, tag, seat, game, commit, inspectHint, stand }: PhoneMatProps["dock"] & { seat: EngineSeat; game: EngineGame; commit?: string; inspectHint?: string; stand?: StandActions }) {
   const chips = [...extras.answers, ...extras.exhausts];
   const shown = buttons.filter((button) => button.tone !== "cancel").map((button) => {
-    if (button.id === "finish") return { ...button, label: "Finish turn", ariaLabel: "Finish turn. Move to Hide and end your turn." };
+    if (button.id === "finish") return { ...button, ariaLabel: "End turn. Move to Hide and end your turn." };
     if (button.id === "use" && commit) return { ...button, label: commit === "Attack" ? "Declare attack" : commit, ariaLabel: button.ariaLabel ?? button.label };
     return button;
   });

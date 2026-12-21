@@ -7,7 +7,7 @@ import { saveKey } from "../platform/save-manifest";
 import { saveStorage, visitStorage } from "../platform/save-store";
 import { navigate } from "../shell/routing";
 
-const lookup = defineRecord<string>({
+const lookup = defineRecord<string>({ label: "reference setting",
   key: saveKey("paper-fu-reference-match"), version: 1, empty: () => "",
   parse: (value) => typeof value === "string" ? value : null,
 });

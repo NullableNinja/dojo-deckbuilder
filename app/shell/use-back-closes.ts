@@ -1,3 +1,4 @@
+// A hook so the phone's Back gesture closes an open sheet instead of leaving the page behind it.
 import { useEffect, useRef } from "react";
 import { holdOverlayEntry } from "./overlay-history.ts";
 

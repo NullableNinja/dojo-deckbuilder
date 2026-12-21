@@ -1,6 +1,6 @@
 // The Desk (docs/design/nav-shell/plan.md, M4): the one full-screen menu, opened by the Desk tab (or the
 // top bar's search, "/" and Ctrl/Cmd+K). Search first; then "pick up where you left off"; then four drawers (Play,
-// Today, Collect, Learn) of art tiles from the one place list; then the Clearance strip. On phones and tablets the
+// Office, Collect, Learn) of art tiles from the one place list; then the Clearance strip. On phones and tablets the
 // drawers are tabs you swipe between; on desktop all four sit side by side.
 //
 // It is a non-modal dialog: the page behind it is inert, the bar stays live so the Desk tab closes it again. Escape
@@ -159,7 +159,7 @@ export function Desk({ route, focusSearch, live, summary, sealOf, onNavigate, on
     return <>
       {content.open.length > 0 && <div className="desk-grid">{content.open.map((place) => tile(place, id === "play" && place.id === "playtest"))}</div>}
       {content.reference.length > 0 && <div className="desk-refs">{content.reference.map((place) => { const target = placeRoute(place); return <a key={place.id} className="desk-ref" href={serializeRoute(target)} aria-current={route.page === place.page ? "page" : undefined} onClick={(event) => routeClick(event, () => go(target))}><span><b>{place.label}</b><small>{place.note}</small></span><span className="desk-chev" aria-hidden="true">›</span></a>; })}</div>}
-      {id === "today" && <button type="button" className="desk-ref desk-ref--button" onClick={() => { onClose(false); openBeforeYouGo(); }}><span><b>Away sparring</b><small>Choose who trains and how</small></span><span className="desk-chev" aria-hidden="true">›</span></button>}
+      {id === "office" && <button type="button" className="desk-ref desk-ref--button" onClick={() => { onClose(false); openBeforeYouGo(); }}><span><b>Away sparring</b><small>Choose who trains and how</small></span><span className="desk-chev" aria-hidden="true">›</span></button>}
     </>;
   };
 
@@ -213,10 +213,10 @@ export function Desk({ route, focusSearch, live, summary, sealOf, onNavigate, on
           <small>{summary.progress.next !== null ? `${summary.progress.into.toLocaleString()} / ${summary.progress.span.toLocaleString()} Merit to ${goalOf(summary)}` : `${summary.merit.toLocaleString()} Merit`}</small>
         </span>
       </div>}
-      {/* Paper-Fu is free: a permanent, quiet way to support it (hidden while no support page is set). */}
+      {/* The game is free: a permanent, quiet way to support it (hidden while no support page is set). */}
       {!searching && <CoffeeLink variant="desk" />}
       {/* Below desktop width there is no site footer: its lines close the Desk instead. */}
-      {!searching && !wide && <p className="desk-colophon"><b>DOJO · Paper-Fu // Deckbuilder</b><span>{COLOPHON.motto}</span><small>{COLOPHON.filing}</small></p>}
+      {!searching && !wide && <p className="desk-colophon"><b>Dojo Deckbuilder</b><span>{COLOPHON.motto}</span><small>{COLOPHON.filing}</small></p>}
     </div>
   </div>;
 }

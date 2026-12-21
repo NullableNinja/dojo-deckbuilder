@@ -83,7 +83,10 @@ export function ChainSplit({ run, chain }: { run: FieldRun; chain: AutoContinue 
     <div className="chain-split__bar" role="group" aria-label="Auto-continue controls" ref={chain.ticker} tabIndex={-1}>
       <CampaignControlStatus className="chain-split__tape" owner="orders" next={chain.handBack ? "You take the next bout." : brief ? "Brief view." : "Watch view."} />
       <button type="button" className="button primary chain-split__stop" onClick={chain.stopNow}>Stop</button>
-      <button type="button" className="button ghost" aria-pressed={chain.handBack} onClick={chain.toggleHandBack}>Fight the next bout myself</button>
+      <button type="button" className="button ghost chain-split__hand-back" aria-pressed={chain.handBack} onClick={chain.toggleHandBack}>
+        {/* A short screen shows "Me next"; the button's name stays the whole phrase. */}
+        <span className="chain-split__long">Fight the next bout myself</span><span className="chain-split__short" aria-hidden="true">Me next</span>
+      </button>
       <LogDrawer entries={chain.reel ? logBeforeReel(log) : log} />
     </div>
   </>;

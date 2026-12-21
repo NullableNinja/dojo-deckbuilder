@@ -1,3 +1,5 @@
+// The CSS cascade layer order: declared once in app/ui/globals.css, inline first in index.html, and first in every
+// built stylesheet, so no chunk can reorder the layers.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

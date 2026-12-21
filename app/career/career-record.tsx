@@ -11,7 +11,7 @@ import { playerMessage } from "../ui/player-message.ts";
 
 const STATUS_COPY = {
   unavailable: "This browser is not keeping records (storage is blocked or private), so there is no career to show. The Card Library and every table use Open Dojo.",
-  everything: "This build of Paper-Fu unlocks everything, so there are no levels, tickets or packs.",
+  everything: "This build of Dojo Deckbuilder unlocks everything, so there are no levels, tickets or packs.",
 } as const;
 
 type Toaster = (toast: ToastInput) => void;
@@ -86,7 +86,7 @@ export function CareerRecord({ onToast }: { onToast: Toaster }) {
   return <section className="settings-section paper-stack career-record" aria-labelledby="career-record-title">
     <div className="settings-section-heading"><div><span className="eyebrow">06 / Dojo Record</span><h2 id="career-record-title">Career on file</h2><p>Merit from every match raises your Clearance Level, which opens booster series and clears new fighters and Bosses. It lives in this browser; copy the code below to keep a backup or move it.</p></div><div className="career-record-diploma" aria-hidden="true"><span>{diploma.name}</span><b>{progress.level}</b><small>Clearance</small></div></div>
     {career.restoredFromBackup && <p className="career-record-note">The last save was damaged, so your career was restored from its backup.</p>}
-    {readOnly && <p className="career-record-note">This record was saved by a newer version of Paper-Fu. It is shown read-only and never overwritten; you can still export it.</p>}
+    {readOnly && <p className="career-record-note">This record was saved by a newer version of Dojo Deckbuilder. It is shown read-only and never overwritten; you can still export it.</p>}
     <div className="career-record-level">
       <div><strong>Clearance Level {progress.level}</strong><span>{state.merit.toLocaleString()} Merit{progress.next !== null ? ` · ${(progress.span - progress.into).toLocaleString()} to ${clearanceGoalLabel(progress, true)}` : ""}</span></div>
       <span className="career-record-meter" role="meter" aria-label={`Merit toward ${clearanceGoalLabel(progress)}`} aria-valuemin={0} aria-valuemax={progress.span || 1} aria-valuenow={progress.span ? progress.into : 1}><i style={{ width: `${percent}%` }} /></span>
