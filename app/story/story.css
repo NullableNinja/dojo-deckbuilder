@@ -822,3 +822,6 @@ details.saga-ledger-act { border-bottom: 2px solid var(--pf-line-strong); paddin
 .saga-closed-actions .saga-ghost { color: var(--pf-ink); }
 /* A coming-soon case's dock button: quiet and disabled, never an ember primary. */
 .saga-ghost.saga-chapter-go.is-soon { width: 100%; min-height: 50px; opacity: .75; cursor: not-allowed; }
+/* The first board's one-time note on its counters (story-strip.tsx): on the ink strip, two quiet buttons under it. */
+.saga-first-note { display: grid; gap: 6px; margin: 0; padding: 6px 8px; color: var(--saga-on-ink); border: 1.5px dashed color-mix(in srgb, var(--saga-on-ink) 45%, transparent); border-radius: var(--pf-radius-small); font-size: 13px; line-height: 1.35; }
+.saga-first-note span { display: flex; flex-wrap: wrap; gap: 8px; }
