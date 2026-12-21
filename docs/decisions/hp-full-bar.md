@@ -1,0 +1,16 @@
+# Decisions: a full HP bar reads as full (mat-clunky PR 4, December 2026)
+
+Same columns as docs/owner-decisions.md; the lead folds these rows into the main log. Owner report: on the phone, a
+25/25 HP bar looked damaged. Ratios are WCAG contrast computed from the theme tokens (tests/ui/hp-full.test.mjs) and
+checked against computed colours in the browser.
+
+| # | Topic | Decision | Who | Status |
+|---|---|---|---|---|
+| HPF-1 | Where the phone HP label sits | The label leaves the bar for its own grid cell on the bar's row (`hp-value`, between the bar and Focus). The HUD grid gains one `auto` column; the name row spans it, so the name loses nothing. The brief's fallback (overflow and a negative inset on the bar) was not needed. | Claude (L15) | Done |
+| HPF-2 | The label's look | Transparent background, `--pf-ink`, 12px mono 900, right-aligned. It sits on the strip's paper (`--pf-surface-raised`): 14.7:1 by day, 10.3:1 at night. No chip, so nothing inside the bar can read as an empty track. | Claude (L15) | Done |
+| HPF-3 | Dropping " HP" | The visible words are `25/25`, `25 → 23` and `1 → K.O.`. The bar's `aria-valuetext` still says "25 of 25 HP, Steady" (plus "would drop to ..." while a card stands), and the strip's label says it too, so the label itself is `aria-hidden` to avoid reading the number twice. | Claude (L15) | Done |
+| HPF-4 | A steady bar width | The label cell is at least `5ch` plus its padding, so `8/25` and `25/25` take the same width and the bar does not move when HP drops a digit. While a card stands, the projection (`25 → 23`, `1 → K.O.`) is wider, and the bar gives up about 21px at 390. The ghost is drawn in percent of the bar, so it stays correct. Holding 8ch at rest instead would have cost every match that width; we took the narrower rest. | Claude (L15) | Done; revisit with M1 if the stand's bar jump reads badly |
+| HPF-5 | Lethal ghost | Kept as it was: the K.O. tag is `--pf-on-action` on `--pf-danger` (5.4:1 by day, 6.6:1 at night), now on the label cell beside the bar instead of inside it. | Claude (L15) | Done |
+| HPF-6 | Desktop HUD track | W2-24 (#343) landed `.battle-hud-fighter > div > i { background: var(--pf-board-charcoal) !important }` while this PR was in flight; this branch made the identical edit and the merge kept main's line, so this PR carries no mat.css change. `!important` stays: an earlier `.playtest-shell--live .battle-hud-fighter > div > i` rule sets its own background with `!important`, and a plain declaration would lose to it. | Claude (L15, after W2-24) | Done on main; tests added here |
+| HPF-7 | Tests for the track | `state-colour-tokens.test.mjs` checks the desktop HUD track rule has no hex or rgb literal and takes `--pf-board-charcoal`; `hp-full.test.mjs` checks the phone and desktop tracks resolve to none of the `--pf-health-*` or `--pf-danger` values in either theme. Both failed on e935c3f1 (the main this started from). They pass on 9cb889f8 because W2-24 fixed the line; they stay as the guard. | Claude (L15) | Done |
+| HPF-8 | `tokenOf` and `ruleOf` | The theme-contrast helper now finds the last rule for a selector that declares the asked property. Before, a later breakpoint rule that only resizes the element (mat.css's 14px HUD bar) hid the rule that colours it. Every existing caller gets the same rule as before. | Claude (L15) | Done |

@@ -63,10 +63,13 @@ export const shellCosmeticHeld = (): boolean => [...holds.values()].some((reason
  * (it covered the head of the Ladder, Forge, Story and the Manual), a live match, a tour or a first-visit introduction.
  * It then shows with its full time.
  */
-export function toastWaits(toast: { kind?: string; cosmetic?: boolean }, now: { overlay: boolean; match: boolean; cosmeticHeld: boolean; home: boolean }): boolean {
+export function toastWaits(toast: { kind?: string; cosmetic?: boolean; waitsOutMatch?: boolean }, now: { overlay: boolean; match: boolean; cosmeticHeld: boolean; home: boolean }): boolean {
   if (toast.kind === "warning" || toast.kind === "critical") return false;
-  return now.overlay || (Boolean(toast.cosmetic) && (!now.home || now.match || now.cosmeticHeld));
+  return now.overlay || (Boolean(toast.waitsOutMatch) && now.match) || (Boolean(toast.cosmetic) && (!now.home || now.match || now.cosmeticHeld));
 }
+
+/** The kept-aside note (app/platform/unreadable-notice.tsx): a note that waits out a live match as well as an overlay. */
+export const KEPT_ASIDE_NOTE = { kind: "note", waitsOutMatch: true } as const;
 
 /** The toasts to keep: the newest four that are not cosmetic, plus every cosmetic one. Cosmetic news can wait a long
  *  time for a quiet Home and is told only once, so newer results never push it out of the queue. Order is kept. */

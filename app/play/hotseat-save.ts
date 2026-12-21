@@ -10,7 +10,7 @@ import type { LaunchRequest } from "./launch-queue.ts";
 export type HotseatMatch = { saved: SavedSession; meta: FriendMeta; viewSeat: number };
 
 export const hotseatRecord = defineRecord<HotseatMatch | null>({
-  key: saveKey("paper-fu-hotseat-v1"), version: 1, empty: () => null,
+  key: saveKey("paper-fu-hotseat-v1"), version: 1, empty: () => null, label: "Pass-and-Play friendly",
   parse(value) {
     const match = asObject(value), meta = asObject(match?.meta), saved = asObject(match?.saved);
     const setup = asObject(saved?.setup), event = asObject(setup?.event);

@@ -36,7 +36,7 @@ type CounterAction =
   | { kind: "none"; label: string; note: string };
 
 /** The series last chosen this visit, stored as its bare id (no JSON). Blocked storage: chosen for this page only. */
-const chosenSeriesRecord = defineRecord<string | null>({
+const chosenSeriesRecord = defineRecord<string | null>({ label: "Pack Counter setting",
   key: SERIES_KEY, version: 1, empty: () => null,
   deserialize: (text) => text, serialize: (id) => id ?? "", parse: (value) => typeof value === "string" ? value : null,
 });

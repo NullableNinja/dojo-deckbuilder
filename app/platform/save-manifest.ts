@@ -162,6 +162,10 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   ...local("device", ["paper-fu-job-board-v1-backup"], { heavy: true, player: true }),
   // The career's previous good record (app/career/career.ts restores a damaged career from it): the player's, like the career.
   ...local("internal", ["paper-fu-career-v1-backup"], { player: true }),
+  // Saved progress this build could not read, kept aside before it was written over (app/platform/unreadable-saves.ts):
+  // one stash per record (`paper-fu-unreadable-v1.<record>`, the latest text only). On this device only: never synced,
+  // never in a save file or code.
+  ...local("internal", ["paper-fu-unreadable-v1."], { family: true }),
   // Account slots (app/platform/account-slots.ts): which account the records in use belong to and whether the guest's progress
   // was offered, and one stash per account (`paper-fu-slot-v1.<account id>`) and for the guest (`paper-fu-slot-v1.guest`).
   // Device bookkeeping: never exported or synced.

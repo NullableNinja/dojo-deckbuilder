@@ -8,9 +8,11 @@
 // No account and no server: cloud sync can later upload exactly this package.
 import { CAREER_BACKUP_KEY, CAREER_KEY, careerLevel, careerRecordText, careerStore, crc32, parseStoredRecord, pipeBytes, type CareerState } from "../career/career.ts";
 import { exportableRecords, saveStorage } from "./save-store.ts";
+import { keepAsideBeforeReplace } from "./unreadable-saves.ts";
 import { autoStyleRecord, isExported, legacyAutoStyleRecord, recordSpec, SAVE_PREFIX } from "./save-manifest.ts";
 import { isNewerCareer } from "./cloud-sync.ts";
 import { asObject } from "./save-record.ts";
+import { RECORD_MAX_CHARS } from "./record-limits.ts";
 
 export const PREFIX = SAVE_PREFIX;
 // What a bundle carries is decided by the record list (app/platform/save-manifest.ts): bookkeeping (the career's own backup,
@@ -23,7 +25,7 @@ export type ProfileBundle = { format: "paper-fu-profile"; version: 1; savedAt: s
 // ---------- Limits ----------
 // A save is untrusted input (a file or a pasted code from anywhere), so its shape and size are checked before anything
 // is read into memory or written. Generous for real saves (a long replay archive is well under 1 MB).
-export const LIMITS = { fileBytes: 8_000_000, codeChars: 4_000_000, payloadBytes: 8_000_000, records: 200, recordBytes: 4_000_000 };
+export const LIMITS = { fileBytes: 8_000_000, codeChars: 4_000_000, payloadBytes: 8_000_000, records: 200, recordBytes: RECORD_MAX_CHARS };
 /** A record name as the site writes them ("paper-fu-career-v1", "ddb-field-match"). */
 const KEY_PATTERN = /^[a-z0-9][a-z0-9._-]{0,79}$/;
 type StorageLike = Pick<Storage, "getItem" | "setItem" | "length" | "key">;
@@ -180,8 +182,11 @@ function refusal(bundle: ProfileBundle, storage: Pick<Storage, "setItem" | "remo
 type Writes = (readonly [string, string | null])[];
 
 /** Write each record (null removes it). */
-function writeAll(storage: Pick<Storage, "setItem" | "removeItem">, writes: Writes) {
-  for (const [key, value] of writes) { if (value === null) storage.removeItem(key); else storage.setItem(key, value); }
+function writeAll(storage: Pick<Storage, "getItem" | "setItem" | "removeItem">, writes: Writes) {
+  for (const [key, value] of writes) {
+    keepAsideBeforeReplace(storage, key);
+    if (value === null) storage.removeItem(key); else storage.setItem(key, value);
+  }
 }
 
 /**
@@ -205,6 +210,8 @@ export async function loadBundle(bundle: ProfileBundle, storage: Pick<Storage, "
   const refused = refusal(bundle, storage);
   if (refused) throw new Error(refused);
   const incoming = parseStoredRecord(bundle.keys[CAREER]);
+  // A save whose career this version can't read is refused whole: loading the rest would look like a load that worked.
+  if (bundle.keys[CAREER] !== undefined && !incoming) throw new Error("The career in that save can't be read on this version, so nothing was loaded. Your progress here is unchanged.");
   // The Forge binder's reader (it carries the Forge's rules) loads only when a save is loaded, never with the shell
   // (docs/performance-audit.md).
   const { withBinderV3 } = await import("../forge/forge-binder.ts");

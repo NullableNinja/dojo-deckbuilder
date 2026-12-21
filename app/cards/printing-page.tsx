@@ -21,7 +21,7 @@ import { useRefinedCards, goldStarStatus, type RefinedCards } from "./use-refine
 import { useWorkshop } from "../forge/workshop-store";
 import "./printing-page.css";
 import { Term } from "../ui/term";
-import { CatalogLayoutChoices, CatalogListRow, useCatalogLayout } from "./catalog-list";
+import { CatalogLayoutChoices, CatalogListRow, useCatalogLayout, type Layout } from "./catalog-list";
 
 /** The Dojo Binder, shared with the First Printing tab; Second Printing cards are saved under `SP:<id>`. */
 export type Binder = { savedIds: Set<string>; toggle: (key: string) => void };
@@ -122,13 +122,13 @@ function CatalogHead({ cards, running, collected, embedded }: CatalogHeadProps) 
     <span className="eyebrow">Card Library</span>
     <Title id="sp-title">The catalog</Title>
     {cards ? <div className="sp-totals"><span>{cards.length} cards</span>{collected !== null && <span>{collected} collected</span>}</div> : <p>Loading the cards…</p>}
-    {cards && collected !== null && <p className="sp-collected-note">Starter-deck cards count as collected. A series page counts only the cards you collect from its packs.</p>}
-    {cards && <details className="sp-two-prices"><summary>Card symbols and availability</summary>
+    {/* One fold for everything about the cards, so the first faces come up the page (W1-22; it was three blocks). */}
+    {cards && <details className="sp-two-prices sp-about"><summary><span aria-hidden="true">ⓘ</span> About<span className="sp-about-more"> these cards</span></summary>
+      {collected !== null && <p>Starter-deck cards count as collected. A series page counts only the cards you collect from its packs.</p>}
       <p><b>Power</b> is attack strength. <b>Focus</b> is the resource a card provides when spent. <b>Cost</b> is the Focus needed to buy it. <b>Zone</b> is where the attack lands or the defense blocks.</p>
       <p>{running && `${cards.filter((card) => running.has(card.catalogId)).length} are playable. `}{finished} have finished illustrations. Preview cards are marked separately. {WHERE_IT_PLAYS}</p>
+      <p><WearGlyph />Weapons and Armor print two prices: the coin is the normal price, for an item that lasts the whole match; the small <b>Wear</b> tag is the cheaper price it costs with the <Term id="durability">Durability</Term> house rule, when it can break. Open a card to see both explained.</p>
     </details>}
-    {/* Folded on every width: on a phone the paragraph pushed the search and the first cards below the fold (mobile audit collection-3). */}
-    <details className="sp-two-prices"><summary>Why Weapons and Armor show two prices</summary><p><WearGlyph />Weapons and Armor print two prices: the coin is the normal price, for an item that lasts the whole match; the small <b>Wear</b> tag is the cheaper price it costs with the <Term id="durability">Durability</Term> house rule, when it can break. Open a card to see both explained.</p></details>
   </header>;
 }
 
@@ -166,15 +166,19 @@ function sortCards(matches: ProofCard[], sort: string, owned: Set<string> | null
   return matches;
 }
 
-/** The count of matching cards, the sort order and, in the card layout, the "Larger cards" toggle. */
-function CatalogToolbar({ shown, matches, binder, sort, onSort, roomyToggle, roomy, onRoomy }: {
-  shown: number; matches: number; binder: boolean; sort: string; onSort: (sort: string) => void; roomyToggle: boolean; roomy: boolean; onRoomy: (roomy: boolean) => void;
+/** The view row (W1-22): List / Cards, the sort order and, in the card layout, "Larger cards", on one 44px row; the count
+ *  of matching cards on its own line under it. */
+function CatalogToolbar({ shown, matches, binder, layout, onLayout, sort, onSort, roomy, onRoomy }: {
+  shown: number; matches: number; binder: boolean; layout: Layout; onLayout: (layout: Layout) => void; sort: string; onSort: (sort: string) => void; roomy: boolean; onRoomy: (roomy: boolean) => void;
 }) {
-  return <div className="sp-result-toolbar">
-      <p className="sp-count" aria-live="polite">{matches > shown ? `${shown} of ` : ""}{matches} {binder ? "saved " : ""}{matches === 1 ? "card" : "cards"}</p>
-      <label>Sort <select value={sort} onChange={(event) => onSort(event.target.value)}><option value="catalog">Catalog order</option><option value="name">Name</option><option value="cost">Buy cost</option><option value="collected">Collected first</option></select></label>
-      {roomyToggle && <button type="button" className="button ghost sp-roomy-toggle" aria-pressed={roomy} onClick={() => onRoomy(!roomy)}>Larger cards</button>}
-    </div>;
+  return <>
+    <div className="sp-result-toolbar">
+      <CatalogLayoutChoices layout={layout} onChange={onLayout} />
+      <label><span className="sp-sort-word">Sort</span> <select aria-label="Sort the cards" value={sort} onChange={(event) => onSort(event.target.value)}><option value="catalog">Catalog</option><option value="name">Name</option><option value="cost">Cost</option><option value="collected">Collected</option></select></label>
+      {layout === "cards" && <button type="button" className="button ghost sp-roomy-toggle" aria-pressed={roomy} onClick={() => onRoomy(!roomy)}><svg className="sp-roomy-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg><span className="sp-roomy-word">Larger cards</span></button>}
+    </div>
+    <p className="sp-count" aria-live="polite">{matches > shown ? `${shown} of ` : ""}{matches} {binder ? "saved " : ""}{matches === 1 ? "card" : "cards"}</p>
+  </>;
 }
 
 function CardCatalogPage({ embedded = false, cardId, view, binder }: { embedded?: boolean; cardId?: string; view?: "binder"; binder?: Binder }) {
@@ -213,8 +217,8 @@ function CardCatalogPage({ embedded = false, cardId, view, binder }: { embedded?
   return <section className={`sp-page${embedded ? " is-embedded" : ""}`} aria-labelledby="sp-title">
     {view === "binder" ? <header className="sp-head"><h2 id="sp-title">Dojo Binder</h2><p>Cards you star in a dossier appear here, whether you have collected them or not.</p></header> : <CatalogHead cards={cards} running={running} collected={collected} embedded={embedded} />}
     <CatalogFilters {...filters} />
-    <CatalogLayoutChoices layout={layout} onChange={chooseLayout} />
-    {cards && <CatalogToolbar shown={shown} matches={filtered.length} binder={view === "binder"} sort={sort} onSort={setSort} roomyToggle={layout === "cards"} roomy={roomy} onRoomy={setRoomy} />}
+    {cards ? <CatalogToolbar shown={shown} matches={filtered.length} binder={view === "binder"} layout={layout} onLayout={chooseLayout} sort={sort} onSort={setSort} roomy={roomy} onRoomy={setRoomy} />
+      : <CatalogLayoutChoices layout={layout} onChange={chooseLayout} />}
     <ul className={layout === "list" ? "catalog-list" : `sp-grid${roomy ? " is-roomy" : ""}`}>
       {filtered.slice(0, shown).map((card) => <li key={card.catalogId}>
         {layout === "list" ? <CatalogListRow card={card} look={collection.look(KEY(card.catalogId))} rules={listPrograms?.[card.catalogId]} playable={runs(card)} saved={Boolean(savedIds?.has(KEY(card.catalogId)))} onOpen={() => setOpen(card)} />
