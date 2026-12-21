@@ -65,7 +65,10 @@ async function step(page) {
   const choice = page.locator(".qd-choice__zones button:enabled, .qd-choice__options button:enabled").first();
   if (await choice.count()) return (await tap(page, choice, "choice")) && "choice";
   const sheet = page.locator("dialog[open] button:enabled").last();
-  if (await sheet.count()) return (await tap(page, sheet, "sheet")) && "sheet";
+  if (await sheet.count()) {
+    const kind = (await page.locator("dialog[open]").last().getAttribute("class"))?.split(" ")[0] ?? "dialog";
+    return (await tap(page, sheet, `sheet: ${kind}`)) && `sheet ${kind}`;
+  }
   if (await page.locator(".pm-decision.is-wait").count()) return null;
   const stand = page.locator(".pm-stand.is-playable .pm-stand-card");
   if (await stand.count()) return (await tap(page, stand.first(), "play card")) && "play";

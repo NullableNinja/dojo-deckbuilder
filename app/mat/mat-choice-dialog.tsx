@@ -1,6 +1,7 @@
 // A decision the engine asks the mat's human seat to answer in a dialog.
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type MouseEvent as ReactMouseEvent } from "react";
+import { pressThenRun } from "./press-then-run.ts";
 import { artistUrl } from "../cards/card-art";
 import { useSheetTabTrap } from "./sheet-tab-trap";
 import { type EngineGame, type EnginePending } from "./engine-session.ts";
@@ -45,6 +46,7 @@ export function ChoiceDialog({ game, pending, zones, onChoose }: { game: EngineG
     return () => window.removeEventListener("keydown", onKey);
   }, [pending]); // eslint-disable-line react-hooks/exhaustive-deps
   useSheetTabTrap(sheetRef);
+  const tap = (optionId: string) => (event: ReactMouseEvent<HTMLButtonElement>) => pressThenRun(event.currentTarget, () => onChoose(optionId));
   const key = (option: EnginePending["options"][number]) => [...primary, ...secondary].indexOf(option) + 1;
   return <div className="qd-choice" role="presentation">
     <section ref={sheetRef} className={`qd-choice__sheet tone-${tone}`} data-tour={`choice-${pending.kind}`} role="dialog" aria-modal="true" aria-labelledby="qd-choice-title" aria-describedby="qd-choice-prompt">
@@ -52,17 +54,17 @@ export function ChoiceDialog({ game, pending, zones, onChoose }: { game: EngineG
         {source && <span className="qd-choice__source"><img src={artistUrl(source as MatCard) ?? cardPlaceholderUrl} alt="" /></span>}
         <div>{source && !playEffect && <span className="qd-choice__eyebrow">{source.name}</span>}<h2 id="qd-choice-title">{title}</h2><p id="qd-choice-prompt">{prompt}</p></div>
       </header>
-      {zoneChoice ? <div className="qd-choice__zones">{primary.map((option) => { const damage = zones?.find((entry) => entry.zone.toLowerCase() === option.id.toLowerCase()); return <button type="button" key={option.id} className={option.id === best ? "is-best" : ""} onClick={() => onChoose(option.id)} aria-keyshortcuts={String(key(option))}>
+      {zoneChoice ? <div className="qd-choice__zones">{primary.map((option) => { const damage = zones?.find((entry) => entry.zone.toLowerCase() === option.id.toLowerCase()); return <button type="button" key={option.id} className={option.id === best ? "is-best" : ""} onClick={tap(option.id)} aria-keyshortcuts={String(key(option))}>
         <b aria-hidden="true">{ZONE_LETTER[option.id] ?? option.label[0]}</b><span>{option.label}</span>{damage && <small>{damage.amount} damage if unblocked</small>}{option.id === best && <em>Best zone</em>}<kbd aria-hidden="true">{key(option)}</kbd>
       </button>; })}</div>
-        : <div className={`qd-choice__options${primary.some((option) => cardFor(option)) ? " has-cards" : ""}`}>{primary.map((option) => { const card = cardFor(option); const glyph = card ? null : optionGlyph(option.label, game.players[HUMAN] ?? null); if (glyph) return <button type="button" key={option.id} className={`is-glyph tone-${glyph.tone}`} onClick={() => onChoose(option.id)} aria-keyshortcuts={String(key(option))} aria-label={`${option.label}.${glyph.result ? ` ${glyph.result.replace(/ → /g, " to ").replace(/ · /g, ". ")}.` : ""}`}>
+        : <div className={`qd-choice__options${primary.some((option) => cardFor(option)) ? " has-cards" : ""}`}>{primary.map((option) => { const card = cardFor(option); const glyph = card ? null : optionGlyph(option.label, game.players[HUMAN] ?? null); if (glyph) return <button type="button" key={option.id} className={`is-glyph tone-${glyph.tone}`} onClick={tap(option.id)} aria-keyshortcuts={String(key(option))} aria-label={`${option.label}.${glyph.result ? ` ${glyph.result.replace(/ → /g, " to ").replace(/ · /g, ". ")}.` : ""}`}>
           <b className="qd-choice__glyph" aria-hidden="true">{glyph.glyph}</b>{glyph.result && <small className="qd-choice__result" aria-hidden="true">{glyph.result}</small>}<kbd aria-hidden="true">{key(option)}</kbd>
-        </button>; return <button type="button" key={option.id} className={card ? "is-card" : "is-text"} onClick={() => onChoose(option.id)} aria-keyshortcuts={String(key(option))}>
+        </button>; return <button type="button" key={option.id} className={card ? "is-card" : "is-text"} onClick={tap(option.id)} aria-keyshortcuts={String(key(option))}>
           {card && <span className="qd-choice__art"><CardPicture card={card} /></span>}
           <span className="qd-choice__text">{card && <span className="qd-choice__kind">{card.subtype || card.cardType}</span>}<b>{option.label}</b>{card?.rulesText && <small>{card.rulesText}</small>}</span>
           <kbd aria-hidden="true">{key(option)}</kbd>
         </button>; })}</div>}
-      {secondary.length > 0 && <footer className="qd-choice__secondary">{secondary.map((option) => <button type="button" key={option.id} onClick={() => onChoose(option.id)} aria-keyshortcuts={String(key(option))}>{option.label}<kbd aria-hidden="true">{key(option)}</kbd></button>)}</footer>}
+      {secondary.length > 0 && <footer className="qd-choice__secondary">{secondary.map((option) => <button type="button" key={option.id} onClick={tap(option.id)} aria-keyshortcuts={String(key(option))}>{option.label}<kbd aria-hidden="true">{key(option)}</kbd></button>)}</footer>}
     </section>
   </div>;
 }

@@ -223,6 +223,8 @@
 }
 .qd-action-pill .qd-pill-primary:hover { color: #fffaf0; background: var(--pf-action-deep); }
 .qd-action-pill .qd-pill-secondary { flex: 1 1 auto; }
+/* Pressed while its move runs after the paint (app/mat/press-then-run.ts): a still pose, settled into its shadow. */
+.qd-action-pill button[data-pressing] { translate: 2px 3px; box-shadow: 1px 1px 0 var(--stage-ink-deep); border-color: var(--pf-action); }
 .qd-action-pill .qd-pill-secondary:hover, .qd-action-pill-extras button:hover { border-color: var(--pf-action); }
 /* "Take the hit" carries what taking it costs, as a second line of the button (and of its name). */
 .qd-action-pill button.has-preview { display: grid; justify-items: center; align-content: center; gap: 1px; padding-block: 4px; line-height: 1.05; }

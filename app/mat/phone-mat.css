@@ -310,6 +310,8 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-dock-primary { flex: 1 1 60%; display: grid; place-content: center; color: var(--pf-on-action) !important; background: var(--pf-action); border: 2px solid var(--pf-action); box-shadow: 3px 4px 0 var(--pf-action-deep); }
 .phone-mat .pm-dock-primary.is-promote { color: var(--pf-ink-panel) !important; background: var(--pf-brass-on-ink); border-color: var(--pf-brass); box-shadow: 3px 4px 0 var(--pf-brass-text); }
 .phone-mat .pm-dock-secondary { flex: 1 1 0; color: var(--pm-dock-ink); background: transparent; border: 2px solid color-mix(in srgb, var(--pm-dock-ink) 55%, transparent); }
+/* Pressed while its move runs after the paint (app/mat/press-then-run.ts): a still pose, settled into its shadow. */
+.phone-mat .pm-dock-buttons > button[data-pressing] { translate: 2px 3px; box-shadow: 1px 1px 0 var(--pf-action-deep); border-color: var(--pf-action); }
 .phone-mat .pm-dock-buttons > button small { display: block; margin-top: 2px; font: 800 12px/1.2 var(--pf-mono); letter-spacing: 0; text-transform: none; } /* full strength: faded, the damage preview fell to 4.4:1 on ember */
 .phone-mat .pm-dock-buttons > button small i { margin-right: 3px; font-style: normal; }
 .phone-mat .pm-dock-buttons.is-waiting { justify-content: center; min-height: 48px; align-items: center; }
@@ -451,6 +453,8 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .pm-desk-promote { color: var(--pf-ink-panel); background: var(--pf-brass-on-ink); border: 2px solid var(--pf-brass); box-shadow: 3px 4px 0 var(--pf-brass-text); }
 .pm-desk-finish { color: var(--pf-on-action); background: var(--pf-action); border: 2px solid var(--pf-action); box-shadow: 3px 4px 0 var(--pf-action-deep); }
 .pm-desk-finish.is-quiet { color: #fffaf0; background: transparent; border-color: color-mix(in srgb, #fffaf0 55%, transparent); box-shadow: none; }
+/* Pressed while its move runs after the paint (app/mat/press-then-run.ts): a still pose, settled into its shadow. */
+.pm-desk :is(.pm-desk-finish, .pm-desk-buy)[data-pressing] { translate: 2px 3px; box-shadow: none; border-color: var(--pf-action); }
 .pm-desk :is(button):focus-visible { outline: 3px solid var(--pf-action); outline-offset: 2px; }
 @media (max-width: 360px) { .pm-desk-market { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* Phone landscape (mobile audit mat-7, mat-13): the Market fills the left of the screen four cards a row, with the title,

@@ -16,6 +16,7 @@ import type { EngineAction, EngineGame, EnginePending, EngineSeat } from "./engi
 import { legalGuards } from "./guard-choice.ts";
 import { dockSignature } from "./dock-settle.ts";
 import { useDockSettle } from "./dock-settle-hook.ts";
+import { pressThenRun } from "./press-then-run.ts";
 import { primaryAction } from "./hand-action.ts";
 export { primaryAction } from "./hand-action.ts";
 import { comboChip, goesFirst, isOwnChoice, isTempoChip, momentumMeter, standingOfferSheet, statusLabels, windowAnswers, type MatPhase, type PreviewLine, type PreviewTone } from "./mat-view.ts";
@@ -305,7 +306,7 @@ export const tourCard = (role: string, card: EngineCard) => ({ "data-tour": role
 /** A dock button; `prefix` names its classes (`qd-pill-primary` on the table, `pm-dock-primary` on the phone). */
 export function DockButton({ button, prefix }: { button: MatButton; prefix: string }) {
   const { preview } = button;
-  return <button type="button" className={`${prefix}-${button.tone}${button.className ? ` ${button.className}` : ""}`} data-tour={`dock-${button.id}`} onClick={button.run} aria-label={button.ariaLabel} title={button.title}>
+  return <button type="button" className={`${prefix}-${button.tone}${button.className ? ` ${button.className}` : ""}`} data-tour={`dock-${button.id}`} onClick={(event) => pressThenRun(event.currentTarget, button.run)} aria-label={button.ariaLabel} title={button.title}>
     {button.label}
     {preview && <small className={previewClass(preview)}><i aria-hidden="true">{PREVIEW_ICON[preview.tone]}</i>{preview.headline}{preview.hpAfter !== null ? ` → HP ${preview.hpAfter}` : ""}</small>}
   </button>;
