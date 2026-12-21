@@ -9,11 +9,12 @@ export function fightLog(game: EngineGame, human: number, limit = 32): string[] 
 }
 
 /**
- * One fight-log line with where it sits in the engine's event log (`at`) and whose choices it records (`seats`: the
- * striker of an attack and a defender who played a Defense; the player of anything else; none for the table's own
- * events), so the mat can mark the plays Auto made for you (app/mat/auto-battle-controls.ts).
+ * One fight-log line with where it sits in the engine's event log (`at`), the event type it came from (`kind`), and
+ * whose choices it records (`seats`: the striker of an attack and a defender who played a Defense; the player of
+ * anything else; none for the table's own events), so the mat can mark the plays Auto made for you
+ * (app/mat/auto-battle-controls.ts).
  */
-export type FightLogEntry = { at: number; line: string; seats: number[] };
+export type FightLogEntry = { at: number; line: string; kind: string; seats: number[] };
 
 /** The words a log line is built from, seen from the human seat ("You hit" / "Kenji hits"). */
 type LogWords = {
@@ -64,6 +65,8 @@ const EVENT_LINES: Record<string, (event: EngineEvent, w: LogWords) => string | 
   "purchase": (event, w) => `${w.name(event.player)} ${w.verb(event.player, "buy", "buys")} ${w.cardName(event.card)} for ${event.cost} Focus.`,
   // What Gold Stars bought (engine/seat-upgrades.mjs): a Personnel Track perk firing, a refined copy bought.
   "perk": (event, w) => perkLine(event, w),
+  // A Signature Move landing: the Attack that spent the bonus (engine game-base takeStatuses, a status's `announce`).
+  "perk-landed": (event, w) => event.action === "signatureMove" ? `Signature Move! ${w.Possessive(event.player)} Attack lands with +${event.amount} Attack Power.` : null,
   "refined": (event, w) => `${w.Possessive(event.player)} ${w.cardName(event.card)} is refined: +${event.amount} ${event.stat}.`,
   "combo-learned": (event, w) => `${w.name(event.player)} ${w.verb(event.player, "learn", "learns")} ${w.cardName(event.combo)}.`,
   // A quiet Breakthrough: the offer waits as a chip beside the mat; an unanswered one lapses.
@@ -109,7 +112,7 @@ export function fightLogEntries(game: EngineGame, human: number, limit = 32): Fi
   const from = Math.max(0, game.events.length - 160);
   game.events.slice(from).forEach((event, index) => {
     const line = Object.hasOwn(EVENT_LINES, event.type) ? EVENT_LINES[event.type](event, words) : null;
-    if (line) entries.push({ at: from + index, line, seats: choosersOf(event) });
+    if (line) entries.push({ at: from + index, line, kind: event.type, seats: choosersOf(event) });
   });
   return entries.slice(-limit).reverse();
 }
@@ -124,9 +127,10 @@ function choosersOf(event: EngineEvent): number[] {
 
 /** A Personnel Track perk firing (engine/seat-upgrades.mjs runPerkAbility), in the fight log's words. */
 function perkLine(event: EngineEvent, w: LogWords): string | null {
-  if (event.action === "heal") return `Personnel Track: ${w.name(event.player)} ${w.verb(event.player, "heal", "heals")} ${event.amount}.`;
+  if (event.action === "heal") return `Second Wind: ${w.name(event.player)} ${w.verb(event.player, "heal", "heals")} ${event.amount}.`;
   if (event.action === "nextAttackPower") return `Personnel Track: ${w.Possessive(event.player)} next Attack gets +${event.amount} Attack Power.`;
   if (event.action === "nextDefenseGuard") return `Personnel Track: ${w.Possessive(event.player)} next Defense gets +${event.amount} Guard.`;
+  if (event.action === "signatureMove") return `Personnel Track: ${w.Possessive(event.player)} Signature Move is ready. Their next Attack gets +${event.amount} Attack Power.`;
   return null;
 }
 
