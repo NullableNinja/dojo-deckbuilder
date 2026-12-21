@@ -1,0 +1,20 @@
+✗ collection-veteran-desktop-light.png: 252460 of 11790720 pixels differ, in 2104x120 at 388,2292
+✗ collection-veteran-phone-360-light.png: 59500 of 2616480 pixels differ, in 496x120 at 112,2092
+✗ collection-veteran-phone-390-light.png: 66700 of 2829840 pixels differ, in 556x120 at 112,2086
+✗ collection-veteran-phone-412-light.png: 71980 of 3032320 pixels differ, in 600x120 at 112,2138
+✗ collection-veteran-phone-landscape-light.png: 136300 of 5013360 pixels differ, in 1136x120 at 276,1436
+✗ collection-veteran-tablet-light.png: 136301 of 5097120 pixels differ, in 1136x120 at 252,1540
+✗ daily-veteran-desktop-light.png: 11862 of 12153600 pixels differ, in 171x107 at 1818,1399
+✗ daily-veteran-phone-360-light.png: 2314 of 3150720 pixels differ, in 75x47 at 319,674
+✗ daily-veteran-phone-390-light.png: 2314 of 3378960 pixels differ, in 75x47 at 349,702
+✗ daily-veteran-phone-412-light.png: 2314 of 3559680 pixels differ, in 75x47 at 371,722
+✗ daily-veteran-phone-landscape-light.png: 6593 of 6097056 pixels differ, in 127x79 at 776,828
+✗ daily-veteran-tablet-light.png: 6216 of 6156560 pixels differ, in 124x77 at 754,850
+✗ home-new-desktop-light.png: 98368 of 16260480 pixels differ, in 826x4143 at 819,912
+✗ home-new-phone-360-light.png: 7394 of 1844640 pixels differ, in 154x59 at 512,457
+✗ home-new-phone-390-light.png: 7404 of 1967160 pixels differ, in 154x60 at 572,482
+✗ home-new-phone-412-light.png: 7480 of 2074832 pixels differ, in 156x58 at 614,501
+✗ home-new-phone-landscape-light.png: 10784 of 4584608 pixels differ, in 192x71 at 1276,783
+✗ home-new-tablet-light.png: 10783 of 4450960 pixels differ, in 192x71 at 1252,783
+✗ home-veteran-desktop-light.png: 55766 of 19249920 pixels differ, in 554x115 at 687,5978
+125 identical, 19 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/ember/shots/after-diff

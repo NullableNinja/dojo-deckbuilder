@@ -1,0 +1,25 @@
+✗ boss-faceoff-desktop-light.png: 63512 of 5184000 pixels differ, in 326x898 at 1277,852
+✗ boss-faceoff-phone-360-light.png: 71440 of 1152000 pixels differ, in 646x852 at 37,703
+✗ boss-faceoff-phone-390-light.png: 77644 of 1316640 pixels differ, in 706x900 at 37,743
+✗ boss-faceoff-phone-412-light.png: 82067 of 1507920 pixels differ, in 750x975 at 37,811
+✗ boss-faceoff-phone-landscape-light.png: 178168 of 1316640 pixels differ, in 1614x505 at 37,266
+✗ boss-faceoff-tablet-light.png: 172488 of 3870400 pixels differ, in 1566x1164 at 37,1163
+✗ ladder-faceoff-desktop-light.png: 63512 of 5184000 pixels differ, in 326x898 at 1277,852
+✗ ladder-faceoff-phone-360-light.png: 73954 of 1152000 pixels differ, in 646x873 at 37,682
+✗ ladder-faceoff-phone-390-light.png: 80021 of 1316640 pixels differ, in 706x917 at 37,726
+✗ ladder-faceoff-phone-412-light.png: 84496 of 1507920 pixels differ, in 750x988 at 37,798
+✗ ladder-faceoff-phone-landscape-light.png: 178168 of 1316640 pixels differ, in 1614x505 at 37,266
+✗ ladder-faceoff-tablet-light.png: 172488 of 3870400 pixels differ, in 1566x1164 at 37,1163
+✗ story-dock-desktop-light.png: 68693 of 5184000 pixels differ, in 1068x236 at 906,1424
+✗ story-dock-phone-360-light.png: 83678 of 1152000 pixels differ, in 672x254 at 24,1198
+✗ story-dock-phone-390-light.png: 91916 of 1316640 pixels differ, in 732x254 at 24,1286
+✗ story-dock-phone-412-light.png: 98078 of 1507920 pixels differ, in 776x330 at 24,1352
+✗ story-dock-phone-landscape-light.png: 68126 of 1316640 pixels differ, in 654x182 at 1010,408
+✗ story-dock-tablet-light.png: 210142 of 3870400 pixels differ, in 1592x300 at 24,1900
+✗ story-stage-desktop-light.png: 23980 of 5184000 pixels differ, in 240x100 at 2616,1676
+✗ story-stage-phone-360-light.png: 23980 of 1152000 pixels differ, in 240x100 at 456,1476
+✗ story-stage-phone-390-light.png: 23980 of 1316640 pixels differ, in 240x100 at 516,1564
+✗ story-stage-phone-412-light.png: 23980 of 1507920 pixels differ, in 240x100 at 560,1706
+✗ story-stage-phone-landscape-light.png: 23980 of 1316640 pixels differ, in 240x100 at 1424,656
+✗ story-stage-tablet-light.png: 23980 of 3870400 pixels differ, in 240x100 at 1376,2236
+24 identical, 24 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/ember/states/after-diff
