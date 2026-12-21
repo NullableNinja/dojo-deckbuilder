@@ -26,6 +26,8 @@ import { ShellIcon } from "../shell/shell-icons";
 import type { ThemeChoice } from "./user-preferences";
 import type { RivalryStamp } from "../home/rivalry";
 import { useWonSeasons } from "./use-won-seasons.ts";
+import { payStubOn } from "../career/pay-stub.ts";
+import { PayStubFold } from "./pay-stub-fold";
 import "./agent-card.css";
 
 type AgentCardProps = {
@@ -127,6 +129,8 @@ function FrontC(props: FrontProps) {
     <QuickRow {...props} />
     {/* The simple meter: "265 / 450 Merit to Level 3", the bar, the next reward. Merit only is in the Merit slip. */}
     {summary && props.career && <LevelMeter state={props.career} simple />}
+    {/* Case study proposal 10: what you hold and what each is for, one line each (off until the owner approves the names). */}
+    {payStubOn() && props.career && <PayStubFold career={props.career} />}
     <AccountStripButton {...props} />
     {props.nameForm && <details className="agent-card-rename"><summary>Change your name</summary>{props.nameForm}</details>}
     {props.extras && <div className="agent-card-extras">{props.extras}</div>}

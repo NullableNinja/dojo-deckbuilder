@@ -1,0 +1,15 @@
+{
+  "$comment": "The Pay stub (case study proposal 10; docs/decisions/pay-stub-names.md): one sheet, in the Field Agent card, of each currency a career holds and what it is for, one line each. A line names a Field Manual term (content/field-manual.json): the sheet prints that term's name and its one-line gist, so a rename is one edit there. `holds` says where the amount is read: `merit` (Merit that counted toward your level), `merit-only`, `petty-cash` (the Supply Cabinet balance), `wallet` (the career wallet, by the term's id) or null (no amount on the stub). `enabled` false keeps the sheet hidden until the owner approves the names.",
+  "enabled": false,
+  "title": "Pay stub",
+  "lede": "What you hold, and what each one is for.",
+  "lines": [
+    { "term": "merit", "holds": "merit" },
+    { "term": "merit-only", "holds": "merit-only" },
+    { "term": "petty-cash", "holds": "petty-cash" },
+    { "term": "booster-ticket", "holds": "wallet" },
+    { "term": "ticket-stub", "holds": "wallet" },
+    { "term": "foil-sheet", "holds": "wallet" },
+    { "term": "gold-star", "holds": null }
+  ]
+}
