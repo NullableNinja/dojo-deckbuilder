@@ -39,3 +39,25 @@ test("the tours, the drill and the Story Mode measure say the dock's words", () 
   assert.deepEqual(FIRST_TURN.map((step) => step.action), ["Start attacking →", "Play Basic Jab", "Done · Upgrade →"], "the drill's buttons are the dock's");
   assert.match(read("scripts/story/measure-story-mode.mjs"), /matPhaseButton: \/\^Start attacking\//);
 });
+
+test("End turn reads the same on the phone dock and the desk; the phone dock no longer renames it", async () => {
+  const parts = read("app/mat/mat-parts.tsx");
+  assert.match(parts, /END_TURN_WORDS = "End turn: Hide puts your hand away and draws a fresh one"/);
+  assert.match(parts, /id: "finish", label: "End turn", ariaLabel: END_TURN_WORDS/);
+  assert.match(read("app/mat/mat-ascend-desk.tsx"), /aria-label=\{END_TURN_WORDS\} onClick=\{finish\}>End turn</);
+  assert.doesNotMatch(read("app/mat/phone-mat.tsx"), /button\.id === "finish"/);
+  assert.match(read("app/mat/phone-decisions.ts"), /"Upgrade or end the turn"/);
+});
+
+test("a choice your own card asks for reads CHOICE, not REACTION; matPhase is unchanged", async () => {
+  const { isOwnChoice } = await import("../../app/mat/mat-view.ts");
+  const game = (kind) => ({ pendingChoice: kind ? { kind, playerId: 0 } : null });
+  for (const kind of ["choice", "structured", "zone-choice", "hit-choice", "deck-look", "card-movement"]) assert.equal(isOwnChoice(game(kind)), true, kind);
+  for (const kind of ["defense", "reaction", "reversal", "incoming-attack-choice"]) assert.equal(isOwnChoice(game(kind)), false, kind);
+  assert.equal(isOwnChoice(game(null)), false);
+  assert.match(read("app/mat/mat-parts.tsx"), /export const phaseWord = .*isOwnChoice\(game\) \? "CHOICE"/);
+  const phone = read("app/mat/phone-mat.tsx");
+  assert.match(phone, /word=\{phaseWord\(game, phase\)\}/);
+  assert.match(phone, /`Your \$\{word\.toLowerCase\(\)\}`/);
+  for (const path of ["app/mat/match-table.tsx", "app/mat/mat-arena.tsx"]) assert.doesNotMatch(read(path), /PHASE_WORD\[phase\]/, path);
+});

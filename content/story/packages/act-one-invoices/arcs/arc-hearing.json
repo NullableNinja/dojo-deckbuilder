@@ -8,6 +8,7 @@
   "tease": "The Board is sitting. The license is up for renewal.",
   "introducedIn": null,
   "next": [],
+  "status": "coming-soon",
   "opensAfter": {
     "allOf": [
       {

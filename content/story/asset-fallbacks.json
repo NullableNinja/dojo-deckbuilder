@@ -1,0 +1,10 @@
+{
+  "$comment": "What a live Story case shows when a picture it names has not been delivered yet (owner, Dec 18: 'technically playable even if I need resources from Chat'). One fallback per kind of picture, each drawn by the screen named here, so a missing file never breaks play. story:check (engine/story/asset-check.mjs) fails a live case that names a picture with no file and no fallback for its kind, and lists every fallback in use so the art requests can replace them.",
+  "fallbacks": {
+    "cover": "The arc's lead in their ready stance, or a paper silhouette (app/story/story-arc.tsx ArcBanner).",
+    "titleCard": "The chapter's number on plain paper (app/story/story-arc.tsx ChapterList).",
+    "board": "A plain paper board: the spaces and paths drawn without a picture under them (app/story/story-board.tsx).",
+    "backdrop": "The paper placeholder, captioned with the place's name (app/story/story-stage.tsx).",
+    "portrait": "A paper silhouette beside the speaker's name (app/story/story-stage.tsx)."
+  }
+}

@@ -17,7 +17,7 @@ type DecisionState = {
 const TURN: Record<"player-initiate" | "player-yell" | "player-ascend", { title: string; detail: string }> = {
   "player-initiate": { title: "Prepare your fighter", detail: "Equip a card, or Start attacking." },
   "player-yell": { title: "Make your play", detail: "Play an available card, or Done · Upgrade." },
-  "player-ascend": { title: "Upgrade or finish the turn", detail: "Spend Focus in the Market or check your Belt." },
+  "player-ascend": { title: "Upgrade or end the turn", detail: "Spend Focus in the Market or check your Belt." },
 };
 
 export function phoneDecision({ game, phase, viewer, actor, ownsDecision, pending, selectedName, damage }: DecisionState): PhoneDecision {
