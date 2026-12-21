@@ -10,7 +10,7 @@ import { comboChip, seatStats, statusLabels, type Exchange, type MatPhase, type 
 import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
 import { HitFeedback, type Impact } from "./hit-feedback";
 import { FighterSprite, useFighterPose } from "./fighter-sprite";
-import { CardPicture, ComboChip, GoesFirstNote, type VfxKind, PHASE_WORD, PREVIEW_ICON, StatGlyph, healthTier, hpText, previewClass, previewSentence, useSeats, zoneText, type MatCard } from "./mat-parts";
+import { CardPicture, ComboChip, GoesFirstNote, type VfxKind, phaseWord, PREVIEW_ICON, StatGlyph, healthTier, hpText, previewClass, previewSentence, useSeats, zoneText, type MatCard } from "./mat-parts";
 import type { LivePose } from "./fighter-sprite";
 import type { PoseId } from "./fighter-sprites";
 
@@ -88,12 +88,12 @@ export function CombatStage({ game, phase, location, selected, incoming, exchang
         {location && <i className="combat-scene-plaque-rule">Read rule</i>}
         <small><i>SCENE RULE</i>{location?.rulesText ?? "Locations are switched off for this table. No scene rules apply."}</small>
       </button>
-      <div><span>ROUND</span><b>{game.round}</b><small>{PHASE_WORD[phase]}</small></div>
+      <div><span>ROUND</span><b>{game.round}</b><small>{phaseWord(game, phase)}</small></div>
       <GoesFirstNote game={game} me={HUMAN} them={COMPUTER} variant="desk" />
     </header>
     <div className="clash-field" onDragOver={(event) => event.preventDefault()} onDrop={handleDrop} role="group" aria-label="Combat stage. Drag a playable card here or use its button.">
       <StageSlot card={humanCard as MatCard | null} side="player" label={incoming ? "Your response" : "Your declaration"} onInspect={onInspect} />
-      <div className="clash-seal" role="group" aria-label={`${hotZone ?? "No"} combat zone`}><span>{settled ? (exchange.damage > 0 ? "HIT" : "BLOCK") : PHASE_WORD[phase]}</span><b>{(hotZone ?? "—").slice(0, 1)}</b><small>{hotZone ?? "Choose a card"}</small></div>
+      <div className="clash-seal" role="group" aria-label={`${hotZone ?? "No"} combat zone`}><span>{settled ? (exchange.damage > 0 ? "HIT" : "BLOCK") : phaseWord(game, phase)}</span><b>{(hotZone ?? "—").slice(0, 1)}</b><small>{hotZone ?? "Choose a card"}</small></div>
       <StageSlot card={computerCard as MatCard | null} side="ai" label={incoming ? "Incoming strike" : "Opponent filing"} tour={incoming ? "incoming" : undefined} onInspect={onInspect} />
       {stageLine && <div className={`clash-preview ${previewClass(stageLine)}`} aria-hidden="true">
         <span>{selected && preview ? `Preview · ${selected.name}` : "If you take the hit"}</span>

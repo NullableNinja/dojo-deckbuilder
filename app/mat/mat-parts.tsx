@@ -18,7 +18,7 @@ import { dockSignature } from "./dock-settle.ts";
 import { useDockSettle } from "./dock-settle-hook.ts";
 import { primaryAction } from "./hand-action.ts";
 export { primaryAction } from "./hand-action.ts";
-import { comboChip, goesFirst, isTempoChip, momentumMeter, standingOfferSheet, statusLabels, windowAnswers, type MatPhase, type PreviewLine, type PreviewTone } from "./mat-view.ts";
+import { comboChip, goesFirst, isOwnChoice, isTempoChip, momentumMeter, standingOfferSheet, statusLabels, windowAnswers, type MatPhase, type PreviewLine, type PreviewTone } from "./mat-view.ts";
 import type { ArenaMoment } from "./arena-moment";
 import "../play/goes-first.css";
 
@@ -30,6 +30,10 @@ export type MatCard = EngineCard & { timing?: string | null; flavorText?: string
 export const SeatContext = createContext({ me: 0, them: 1 });
 export const useSeats = () => useContext(SeatContext);
 export const PHASE_WORD: Record<MatPhase, string> = { "player-initiate": "INITIATE", "player-yell": "YELL", "player-ascend": "ASCEND", "defense-window": "REACTION", "reversal-window": "REVERSAL", "ai-ready": "OPPONENT" };
+/** The phase word to show: a choice your own card asks for (Wild Swing's pick) reads CHOICE, not REACTION. */
+export const phaseWord = (game: EngineGame, phase: MatPhase) => phase === "defense-window" && isOwnChoice(game) ? "CHOICE" : PHASE_WORD[phase];
+/** Desk and phone say the same thing to a screen reader about End turn. */
+export const END_TURN_WORDS = "End turn: Hide puts your hand away and draws a fresh one";
 export { cardKind, isAttackCard, isDefenseCard, num } from "./card-kind.ts";
 const HP_BANDS = [80, 60, 40, 20]; // above 80% band 5 … below 20% band 1
 export const hpBand = (percent: number) => 5 - HP_BANDS.filter((edge) => percent <= edge).length;
@@ -221,7 +225,7 @@ export function dockButtons(state: DockState): MatButton[] {
     if (recover && !promote) buttons.push({ id: "stripe", label: `Spend Stripe · +${stripeHeal()} HP`, tone: "secondary", className: "is-stripe", run: () => act(recover) });
     if (promote) buttons.push({ id: "promote", label: `Promote to ${game.definition.progression.belts[human.beltIndex + 1]?.name} Belt →`, tone: "primary", className: "is-promote", run: () => deskAct(promote) });
     buttons.push({ id: "desk", label: "Ascend desk", tone: "secondary", run: () => openDesk(promote ? "belt" : "market") });
-    if (pass) buttons.push({ id: "finish", label: "End turn", tone: lead(Boolean(selectedUse || promote)), run: () => act(pass) });
+    if (pass) buttons.push({ id: "finish", label: "End turn", ariaLabel: END_TURN_WORDS, tone: lead(Boolean(selectedUse || promote)), run: () => act(pass) });
   }
   if (handChoice) {
     const guards = selectedUse ? [] : legalGuards(handChoice, human.hand);
