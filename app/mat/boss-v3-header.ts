@@ -112,6 +112,15 @@ export function memoAnnouncement(header: BossV3Header) {
   return `${header.name}${when}: ${line.rule.replace(/\s*·\s*/g, ", ").replace("→", "at")}.${line.answer ? ` Answer: ${line.answer}.` : ""}`;
 }
 
+/** The latest between-stage heal of a Boss Blitz fight (engine event boss-stage-heal), for the mat's beat: its place
+ * in the event log (a key, so each heal shows once) and the line it reads as; null before the first. */
+export function stageHealBeat(game: unknown): { key: number; line: string } | null {
+  const events = (game as { events?: { type: string; amount?: unknown }[] }).events ?? [];
+  let at = events.length - 1;
+  while (at >= 0 && events[at].type !== "boss-stage-heal") at -= 1;
+  return at < 0 ? null : { key: at, line: `Between stages: everyone heals ${Number(events[at].amount) || 0}` };
+}
+
 /** Whether this game shows the V3 header (so the older strips stay out of its way). */
 export const showsBossV3 = (game: unknown) => bossV3Header(game) !== null;
 

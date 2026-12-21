@@ -4,9 +4,9 @@
 // sentence per new plan. Art comes from app/assets/bosses/ by the file names the ChatGPT art queue uses; until a file
 // exists, a labelled placeholder drawn in CSS stands in, so a dropped-in file shows with no code change. With reduced
 // motion the stamp appears without its press.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { bossAimOf, setBossAim } from "./boss-telegraph-state";
-import { bossV3Header, memoAnnouncement, memoAnnouncementKey, type BossV3Header, type V3Line, type V3LineKind } from "./boss-v3-header";
+import { bossV3Header, memoAnnouncement, memoAnnouncementKey, stageHealBeat, type BossV3Header, type V3Line, type V3LineKind } from "./boss-v3-header";
 import { AimPicker } from "./boss-aim-picker";
 import { healthTier } from "../ui/hp-words.ts";
 import "./boss-v3.css";
@@ -68,6 +68,23 @@ function PartChip({ part }: { part: BossV3Header["parts"][number] }) {
   </span>;
 }
 
+const BEAT_MS = 2600;
+/** The between-stage heal as a card over the header, for its moment: each heal once, and none replayed when a saved
+ * fight opens (the heal already in the log when the strip mounts counts as seen). */
+function StageHealCard({ game }: { game: unknown }) {
+  const beat = stageHealBeat(game);
+  const seen = useRef(beat?.key ?? null);
+  const [shown, setShown] = useState<{ key: number; line: string } | null>(null);
+  useEffect(() => {
+    if (!beat || beat.key === seen.current) return;
+    seen.current = beat.key;
+    setShown(beat);
+    const timer = window.setTimeout(() => setShown((current) => (current?.key === beat.key ? null : current)), BEAT_MS);
+    return () => window.clearTimeout(timer);
+  }, [beat?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  return shown ? <p className="boss-v3-heal-card" key={shown.key} role="status">{shown.line}</p> : null;
+}
+
 /** The lines that matter most now (two, or one on a compact phone header): open plan lines first, then standing ones. */
 const visibleLines = (header: BossV3Header, count: number) => [...header.memo.filter((line) => line.state === "open"), ...header.standing].slice(0, count);
 
@@ -83,6 +100,7 @@ export function BossV3Strip({ game, still, compact }: { game: unknown; tick: num
   const more = rest.length > 0 || cards.length > 0;
   const onAim = (part: string | null) => { setBossAim(game, part); setAim(part); };
   return <section className={`boss-telegraph boss-v3${still ? " is-still" : ""}${compact ? " is-compact" : ""}`} aria-label={`Boss: ${header.fullName}`}>
+    <StageHealCard game={game} />
     <header className="boss-v3-head">
       <div className="boss-v3-title">
         <span className="boss-v3-eyebrow">Phase {header.phase.index + 1}/{header.phase.count} · {header.phase.name}</span>

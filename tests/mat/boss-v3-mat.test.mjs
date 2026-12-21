@@ -208,3 +208,20 @@ test("a called-off wind-up reads \"Called off\" even when it was unanswerable, a
   assert.equal(header.memo[0].answer, "Called off");
   assert.match(memoAnnouncement(header), /^The Boss, next turn: Low strike/);
 });
+
+test("between Boss Blitz stages the mat shows the team's heal as a beat and a fight-log line (owner decision Dec 21)", async () => {
+  const { stageHealBeat } = await import("../../app/mat/boss-v3-header.ts");
+  const { fightLog } = await import("../../app/mat/fight-log.ts");
+  const { V3_STAGE_HEAL } = await import("../../engine/bosses/v3/content.mjs");
+  const session = new EngineSession(setup(1, caseEncountersV3("refund-denial")));
+  const game = session.game;
+  assert.equal(stageHealBeat(game), null, "no beat before the first Boss falls");
+  game.boss.hp = 1; game.v3.lastHp = 1;
+  for (let decision = 0; decision < 2000 && !stageHealBeat(game) && game.winner === null; decision += 1) step(game);
+  const beat = stageHealBeat(game);
+  assert.equal(beat?.line, `Between stages: everyone heals ${V3_STAGE_HEAL}`);
+  assert.ok(fightLog(game, 0).includes(`Between stages: everyone heals ${V3_STAGE_HEAL}.`), "the fight log says it too");
+  const css = readFileSync(new URL("../../app/mat/boss-v3.css", import.meta.url), "utf8");
+  assert.match(css, /prefers-reduced-motion: reduce\) \{ \.boss-v3-heal-card \{ animation-name: boss-phase-fade; \}/, "reduced motion: a fade, no movement");
+  assert.doesNotMatch(css.match(/\.boss-v3-heal-card \{[^}]*\}/)[0], /guard|#[0-9a-f]{3,6}/i, "tokens only, and no guard green");
+});
