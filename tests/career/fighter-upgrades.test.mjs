@@ -101,7 +101,7 @@ test("a refined Market card is placed once in the opening row and refined only o
 test("anything the upgrade rules do not offer is refused, never guessed", () => {
   const starter = data.byId.get(data.definition.starterDeck[0].catalogId);
   const bad = [
-    upgraded(FIGHTERS[0], [{ kind: "maxHp", amount: 3 }]),
+    upgraded(FIGHTERS[0], [{ kind: "maxHp", amount: 4 }]),
     upgraded(FIGHTERS[0], [{ kind: "maxAtk", amount: 1 }]),
     upgraded(FIGHTERS[0], [{ ...perkOf("promotion"), amount: 9 }]),
     upgraded(FIGHTERS[0], [{ ...perkOf("promotion"), limit: { per: "game", count: 9 } }]),
@@ -117,10 +117,10 @@ test("anything the upgrade rules do not offer is refused, never guessed", () => 
 
 test("a track can only carry what its levels print, each level once: no repeated perk, one Specialty pick", () => {
   const conditioning = perkOf("conditioning");
-  assert.equal(game(upgraded(FIGHTERS[0], [conditioning, conditioning])).players[0].maxHp, 35, "the two Conditioning levels print the same perk, so two copies are legal");
+  assert.equal(game(upgraded(FIGHTERS[0], [conditioning, perkOf("conditioning-ii")])).players[0].maxHp, 32, "the two Conditioning levels, each once");
   const impossible = [
     Array.from({ length: 16 }, () => conditioning),
-    [conditioning, conditioning, conditioning],
+    [conditioning, conditioning],
     Array.from({ length: 16 }, () => perkOf("speed-training")),
     [perkOf("attack-training"), perkOf("defense-training")],
     [perkOf("promotion"), perkOf("promotion")],
@@ -148,7 +148,8 @@ test("the track is measured level by level: every playing level is felt, level 5
   for (const level of LEVELS) {
     const row = measured[level.level];
     assert.ok(row && row.seeds >= 600, `level ${level.level} is measured on at least 600 paired seeds`);
-    if (level.effect || level.choices) assert.ok(row.change - previous >= size.perPlayingLevelMinPoints, `level ${level.level} (${level.id}) adds ${(row.change - previous).toFixed(1)} points: not felt`);
+    // A level that only shows the player something (Read the Room) is felt at the table, not in a bot-versus-bot win rate.
+    if ((level.effect || level.choices) && !level.informationOnly) assert.ok(row.change - previous >= size.perPlayingLevelMinPoints, `level ${level.level} (${level.id}) adds ${(row.change - previous).toFixed(1)} points: not felt`);
     else assert.equal(row.change, previous, `level ${level.level} is a look and plays no differently`);
     assert.ok(row.rounds >= size.matchRounds[0] && row.rounds <= size.matchRounds[1], `level ${level.level}: ${row.rounds} rounds`);
     previous = row.change;
@@ -174,9 +175,9 @@ test("every level plays, looks or both, and every look is named", () => {
 
 test("the Loadout dialog names each perk and says where the HP comes from", () => {
   const table = upgraded(FIGHTERS[0], trackPerks(6, "Defense")).seatUpgrades;
-  const loadout = trackLoadout({ seatUpgrades: table }, 0, FIGHTERS[0].catalogId, 35);
-  assert.deepEqual(loadout.hp.parts.map((part) => [part.label, part.detail ?? null, part.value]), [["Fighter", null, 25], ["Personnel Track", "Conditioning", 5], ["Personnel Track", "Conditioning II", 5]]);
-  assert.deepEqual(loadout.perks.map((perk) => perk.label), ["Conditioning", "Specialty: Defense Training", "Signature Move", "Second Wind", "Mastery", "Conditioning II"]);
+  const loadout = trackLoadout({ seatUpgrades: table }, 0, FIGHTERS[0].catalogId, 30);
+  assert.deepEqual(loadout.hp.parts.map((part) => [part.label, part.detail ?? null, part.value]), [["Fighter", null, 25], ["Personnel Track", "Conditioning", 5]]);
+  assert.deepEqual(loadout.perks.map((perk) => perk.label), ["Conditioning", "Specialty: Defense Training", "Signature Move", "Second Wind", "Mastery", "Field Prep"]);
   assert.equal(trackLoadout({ seatUpgrades: table }, 1, FIGHTERS[0].catalogId, 25), null, "the other seat carries none");
 });
 

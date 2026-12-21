@@ -160,6 +160,8 @@ const CONDITIONS = {
   // No perk bonus still waiting for the next Attack (or Defense), so a second use never stacks onto the first.
   nextAttackUnboosted: (player) => !waiting(player, "modifyAttackPower"),
   nextDefenseUnguarded: (player) => !waiting(player, "modifyGuard"),
+  // The other seat is about to act (Read the Room reads their hand at the start of their turn).
+  opponentToAct: (player, table) => Boolean(table.isOpponentTurn?.(player)),
 };
 /**
  * The actions an ability may take. `table` is what the game lends them: `boostNextAttack` and `guardNextDefense`
@@ -194,19 +196,48 @@ const ACTIONS = {
     table.signatureNextAttack(player, amount);
     return amount;
   },
+  // The Signature Finisher: the same, and it cannot be blocked while the defender is at a third of their HP or less.
+  signatureFinisher: (player, amount, table) => {
+    table.signatureFinisherNextAttack(player, amount);
+    return amount;
+  },
+  // Field Prep: up to `amount` cards of the hand go to the bottom of the deck, one at a time, each replaced by a draw.
+  openingRedraw: (player, amount, table) => {
+    table.offerRedraw(player, amount);
+    return amount;
+  },
+  // Last Stand: the hit that would knock the fighter out leaves them at 1 HP instead.
+  surviveAtOne: (player, amount, table) => {
+    table.survive(player);
+    return 1;
+  },
+  // Read the Room: the opponent's likeliest opening Attack is shown to the fighter's side (information only).
+  readTheRoom: (player, amount, table) => {
+    table.readTheRoom(player);
+    return 0;
+  },
 };
 
 /** What the game lends perk actions: statuses added with the perk's source, through the game's own `addStatus`. */
-export function perkTable(addStatus) {
+export function perkTable(addStatus, hooks = {}) {
   const status = (action, duration, extra = {}) => (target, amount) => addStatus(target, { action, amount, duration, sourceId: PERK_SOURCE, ...extra });
-  return { boostNextAttack: status("modifyAttackPower", "nextAttack"), guardNextDefense: status("modifyGuard", "nextDefense"), signatureNextAttack: status("modifyAttackPower", "nextAttack", { announce: "signatureMove" }) };
+  return {
+    ...hooks,
+    boostNextAttack: status("modifyAttackPower", "nextAttack"),
+    guardNextDefense: status("modifyGuard", "nextDefense"),
+    signatureNextAttack: status("modifyAttackPower", "nextAttack", { announce: "signatureMove" }),
+    signatureFinisherNextAttack: status("modifyAttackPower", "nextAttack", { announce: "signatureMove", mark: UNBLOCKABLE_BELOW_THIRD }),
+  };
 }
+
+/** The strike mark a Signature Finisher carries: the defender's block counts for nothing at a third of their HP or less. */
+export const UNBLOCKABLE_BELOW_THIRD = "unblockable-below-third";
 
 /** The usage key a perk counts its uses under in the player's per-game record: the perk itself. */
 const usageKey = (effect) => `perk:${canonical(effect)}`;
 
 /**
- * Run a perk ability at a moment (`startOfTurn`, `startOfAnyTurn`, `promotion`, `afterDamage`: the fighter was hit and still stands). `usage` is the player's per-game
+ * Run a perk ability at a moment (`startOfTurn`, `startOfAnyTurn`, `promotion`, `afterDamage`: the fighter was hit and still stands, `wouldBeKnockedOut`: a hit is about to take their last HP). `usage` is the player's per-game
  * usage record (the same effectUsage.game the printed abilities count in). Returns what happened, for the game's event
  * log, or null.
  */
@@ -217,7 +248,7 @@ export function runPerkAbility(effect, moment, player, usage, table = {}) {
   if (!condition || !action) return null;
   const key = usageKey(effect);
   const limit = effect.limit?.per === "game" ? Number(effect.limit.count ?? 1) : Infinity;
-  if ((usage[key] ?? 0) >= limit || !condition(player)) return null;
+  if ((usage[key] ?? 0) >= limit || !condition(player, table)) return null;
   usage[key] = (usage[key] ?? 0) + 1;
   return { action: effect.action, amount: action(player, Number(effect.amount) || 0, table) };
 }

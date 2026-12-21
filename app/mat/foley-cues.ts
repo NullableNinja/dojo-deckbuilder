@@ -45,7 +45,7 @@ export function foleyCuesFor(events: CueEvent[], listener: number): FoleyCue[] {
       case "promotion": push("fanfare", 1, 600); break;
       // The Personnel Track's powers: a Signature Move landing is a stapled flourish; Second Wind a soft chime.
       case "perk-landed": if (event.action === "signatureMove") push("stapler", 1.3, 220); break;
-      case "perk": if (event.action === "heal") push("chime", 1, 200); break;
+      case "perk": if (event.action === "heal") push("chime", 1, 200); else if (event.action === "surviveAtOne") push("bell", 1.2, 260); break;
       case "combo-completed": push("stapler", 1, 260); break;
       case "combo-learned": push("stamp", 0.7, 140); break;
       case "scene-change": push("slide", 1, 260); break;

@@ -65,6 +65,9 @@ const EVENT_LINES: Record<string, (event: EngineEvent, w: LogWords) => string | 
   // What Gold Stars bought (engine/seat-upgrades.mjs): a Personnel Track perk firing, a refined copy bought.
   "perk": (event, w) => perkLine(event, w),
   // A Signature Move landing: the Attack that spent the bonus (engine game-base takeStatuses, a status's `announce`).
+  // Field Prep (a card under the deck for a fresh draw) and Read the Room (the opponent's likeliest opening Attack).
+  "field-prep": (event, w) => `Field Prep: ${w.name(event.player)} ${w.verb(event.player, "redraw", "redraws")} a card.`,
+  "perk-read": (event, w) => event.card ? `Read the Room: ${w.name(event.opponent)} will likely open with ${w.cardName(event.card)}${event.zone ? ` (${event.zone})` : ""}.` : `Read the Room: ${w.name(event.opponent)} has no Attack in hand.`,
   "perk-landed": (event, w) => event.action === "signatureMove" ? `Signature Move! ${w.Possessive(event.player)} Attack lands with +${event.amount} Attack Power.` : null,
   "refined": (event, w) => `${w.Possessive(event.player)} ${w.cardName(event.card)} is refined: +${event.amount} ${event.stat}.`,
   "combo-learned": (event, w) => `${w.name(event.player)} ${w.verb(event.player, "learn", "learns")} ${w.cardName(event.combo)}.`,
@@ -126,6 +129,7 @@ function choosersOf(event: EngineEvent): number[] {
 
 /** A Personnel Track perk firing (engine/seat-upgrades.mjs runPerkAbility), in the fight log's words. */
 function perkLine(event: EngineEvent, w: LogWords): string | null {
+  if (event.action === "surviveAtOne") return `Last Stand! ${w.name(event.player)} ${w.verb(event.player, "stay", "stays")} up at 1 HP.`;
   if (event.action === "heal") return `Second Wind: ${w.name(event.player)} ${w.verb(event.player, "heal", "heals")} ${event.amount}.`;
   if (event.action === "nextAttackPower") return `Personnel Track: ${w.Possessive(event.player)} next Attack gets +${event.amount} Attack Power.`;
   if (event.action === "nextDefenseGuard") return `Personnel Track: ${w.Possessive(event.player)} next Defense gets +${event.amount} Guard.`;

@@ -34,11 +34,11 @@ function play(data, config) {
     const game = new SecondPrintingGame(data, config);
     const result = game.run({ policy, maxSteps: MAX_STEPS });
     const seat = config.upgradedSeat;
-    const fired = (type, action) => game.events.some((event) => event.type === type && event.player === seat && event.action === action);
-    return { winner: result.winner === 0 || result.winner === 1 ? result.winner : null, rounds: game.round, signature: fired("perk-landed", "signatureMove"), secondWind: fired("perk", "heal") };
+    const fired = (type, action) => game.events.some((event) => event.type === type && event.player === seat && (action === null || event.action === action));
+    return { winner: result.winner === 0 || result.winner === 1 ? result.winner : null, rounds: game.round, signature: fired("perk-landed", "signatureMove"), secondWind: fired("perk", "heal"), fieldPrep: fired("field-prep", null), lastStand: fired("perk", "surviveAtOne"), readTheRoom: fired("perk-read", null) };
   } catch (error) {
     if (process.env.PROBE_DEBUG) console.error(error);
-    return { winner: null, rounds: 0, signature: false, secondWind: false };
+    return { winner: null, rounds: 0, signature: false, secondWind: false, fieldPrep: false, lastStand: false, readTheRoom: false };
   }
 }
 
@@ -54,7 +54,8 @@ async function main() {
   const levels = rules.fighterTrack.levels;
   const stats = levels.find((level) => level.choices?.length).choices.map((choice) => choice.stat);
   const fighters = data.cards.filter((card) => card.cardType === "Character");
-  const rows = levels.map((level) => ({ level, outcomes: [], rounds: [], signature: 0, secondWind: 0 }));
+  const POWERS = ["signature", "secondWind", "fieldPrep", "lastStand", "readTheRoom"];
+  const rows = levels.map((level) => ({ level, outcomes: [], rounds: [], fires: Object.fromEntries(POWERS.map((power) => [power, 0])) }));
   const baseRounds = [];
   for (let seed = 1; seed <= matches; seed += 1) {
     const characters = [fighters[seed % fighters.length], fighters[(seed * 7 + 3) % fighters.length]];
@@ -68,19 +69,18 @@ async function main() {
       const variant = play(data, { ...config, table: { seatUpgrades: [{ seat, track: [{ character: characters[seat].catalogId, effects }] }] } });
       row.outcomes.push({ seat, base: baseline.winner, variant: variant.winner });
       row.rounds.push(variant.rounds);
-      row.signature += variant.signature ? 1 : 0;
-      row.secondWind += variant.secondWind ? 1 : 0;
+      for (const power of POWERS) row.fires[power] += variant[power] ? 1 : 0;
     }
   }
   console.log(`Second Printing, ${matches} paired seeds, Certified bot both seats, Specialty rotating ${stats.join("/")}`);
   console.log(`No level filed: 50% by construction; average match ${mean(baseRounds).toFixed(1)} rounds`);
-  console.log("| Level | What it adds | Win rate | Change vs no levels (points) | ±95% | Change vs the level before | Avg rounds | Signature Move landed | Second Wind fired |");
-  console.log("|---|---|---|---|---|---|---|---|---|");
+  console.log("| Level | What it adds | Win rate | Change vs no levels (points) | ±95% | Change vs the level before | Avg rounds | Signature Move landed | Second Wind fired | Field Prep used | Last Stand saved | Read the Room shown |");
+  console.log("|---|---|---|---|---|---|---|---|---|---|---|---|");
   let previous = 0;
   for (const row of rows) {
     const s = summarise(row.level.label, row.outcomes);
     const plays = Boolean(row.level.effect || row.level.choices);
-    console.log(`| ${row.level.level} | ${row.level.label}${plays ? "" : " (looks only)"} | ${percent(s.upgraded)} | ${points(s.change)} | ${(s.margin * 100).toFixed(1)} | ${points(s.change - previous)} | ${mean(row.rounds).toFixed(1)} | ${percent(row.signature / matches)} | ${percent(row.secondWind / matches)} |`);
+    console.log(`| ${row.level.level} | ${row.level.label}${plays ? "" : " (looks only)"} | ${percent(s.upgraded)} | ${points(s.change)} | ${(s.margin * 100).toFixed(1)} | ${points(s.change - previous)} | ${mean(row.rounds).toFixed(1)} | ${POWERS.map((power) => percent(row.fires[power] / matches)).join(" | ")} |`);
     previous = s.change;
   }
 }

@@ -5,7 +5,7 @@ import { applyHouseRuleCosts, effectiveDefinition, pooledDecks, resolveTableOpti
 import { guaranteePriceCap } from "./economy/market-guarantees.mjs";
 import { applyCustomCards, marketRules } from "./custom-cards.mjs";
 import { openingPacks } from "./economy/opening-pack.mjs";
-import { perksMaxHp, perksStats, perkTable, perksOpeningSpeed, refineInstance, refinedOpeningRow, runPerkAbility, seatUpgradeCardProblems, seatUpgradesFor } from "./seat-upgrades.mjs";
+import { perksMaxHp, perksStats, perkTable, perksOpeningSpeed, refineInstance, refinedOpeningRow, runPerkAbility, seatUpgradeCardProblems, seatUpgradesFor, UNBLOCKABLE_BELOW_THIRD } from "./seat-upgrades.mjs";
 
 import { Rng } from "./rng.mjs";
 import { actsBefore, tempoBonus, tempoRule } from "./tempo.mjs";
@@ -350,8 +350,50 @@ export class Game {
 
   /** Run the perk abilities that listen to this moment (Opening Strike at the start of a turn, a Signature Move at promotion). */
   runPerks(player, moment) {
-    const table = perkTable((target, status) => this.addStatus(target, status));
+    const table = perkTable((target, status) => this.addStatus(target, status), {
+      offerRedraw: (seat, amount) => this.offerFieldPrep(seat, amount),
+      survive: (seat) => { seat.lastStandReady = true; },
+      readTheRoom: (seat) => this.readTheRoom(seat),
+      isOpponentTurn: (seat) => this.activePlayer !== seat.id,
+    });
     for (const done of this.perksOf(player).map((perk) => runPerkAbility(perk, moment, player, player.effectUsage.game, table)).filter(Boolean)) this.emit({ type: "perk", player: player.id, moment, ...done });
+  }
+
+  /** Last Stand (the Personnel Track): a hit that would take the fighter's last HP leaves them at 1 instead, once. */
+  lastStand(defender, damage) {
+    if (damage <= 0 || damage < defender.hp) return damage;
+    this.runPerks(defender, "wouldBeKnockedOut");
+    if (!defender.lastStandReady) return damage;
+    delete defender.lastStandReady;
+    return defender.hp - 1;
+  }
+
+  /** Field Prep: offer the hand, one card at a time, to go under the deck for a fresh draw ("done" keeps the rest). */
+  offerFieldPrep(player, remaining) {
+    if (!player.hand.length || remaining <= 0) return;
+    this.offerChoice({ kind: "field-prep", playerId: player.id, remaining, options: [{ id: "done", label: "Keep this hand" }, ...player.hand.map((card) => ({ id: card.instanceId, label: card.name }))] });
+  }
+
+  resolveFieldPrep(pending, selected) {
+    const player = this.players[pending.playerId];
+    this.pendingChoice = null;
+    if (selected === "done") return true;
+    const card = player.hand.find((candidate) => candidate.instanceId === selected);
+    if (!card) return false;
+    remove(player.hand, card);
+    player.deck.unshift(card);
+    this.draw(player, 1);
+    this.emit({ type: "field-prep", player: player.id, card: card.catalogId });
+    this.offerFieldPrep(player, pending.remaining - 1);
+    return true;
+  }
+
+  /** Read the Room: the acting opponent's likeliest opening Attack (their strongest Attack in hand), shown to `player`. */
+  readTheRoom(player) {
+    const opponent = this.players[this.activePlayer];
+    const attacks = (opponent?.hand ?? []).filter((card) => card.subtype === "Attack");
+    const likeliest = attacks.reduce((best, card) => (!best || attackPower(card) > attackPower(best) ? card : best), null);
+    this.emit({ type: "perk-read", player: player.id, opponent: opponent?.id ?? null, card: likeliest?.catalogId ?? null, zone: likeliest?.zone ?? null });
   }
 
   /** A seat that refined a card gets the refinement on the copy it buys. */
@@ -2076,11 +2118,13 @@ export class Game {
     const piercing = (context.piercing ?? 0) + this.statusValue(attacker, "piercing");
     const piercedArmor = Math.max(0, Math.min(piercing, armor));
     const prevention = (defenseContext.damagePrevention ?? 0) + this.statusValue(defender, "preventDamage") + reactionPrevention;
-    const block = Math.max(0, unpiercedBlock - piercedArmor);
+    // A Signature Finisher (the Personnel Track) cannot be blocked while the defender is at a third of their HP or less.
+    const unblockable = Boolean(this.combat?.marks?.includes(`mark:${UNBLOCKABLE_BELOW_THIRD}`)) && defender.hp <= defender.maxHp / 3;
+    const block = unblockable ? 0 : Math.max(0, unpiercedBlock - piercedArmor);
     const unreduced = Math.max(this.definition.combat.damageFloor, attack - block - prevention);
     // Character damage reduction ("when you would take 4 or more damage", "the first time each round you are Hit").
     const nativeDamage = unreduced > 0 ? Math.max(this.definition.combat.damageFloor, this.characterEvent(defender, "damageIncoming", { attacker, card, damage: unreduced }).damage) : unreduced;
-    const damage = this.trainingDamage?.(attacker, defender, card, nativeDamage) ?? nativeDamage;
+    const damage = this.lastStand(defender, this.trainingDamage?.(attacker, defender, card, nativeDamage) ?? nativeDamage);
     defender.hp = Math.max(0, defender.hp - damage); if (damage > 0) { defender.lastDamagedBy = attacker.id; defender.lastTurnWasHit = true; if (!reversal) attacker.turnStats.dealtCombatDamageThisTurn = true; if (defender.hp === 0) defender.knockedOutBy = { player: attacker.id, card: card.catalogId }; }
     const breakdown = { attackParts: attackParts.list(), blockParts: blockParts.list(), prevented: Math.max(0, Math.min(prevention, attack - block)) + (unreduced - damage), piercing: piercedArmor };
     // A ruleset may follow this strike with another of the same Attack: its "after it resolves" effects wait for the last.
@@ -3006,6 +3050,7 @@ export class Game {
       if (selected === "destroy") { this.destroyCard(player, card); this.characterEvent(player, "junkDestroyed", { card }); }
       return true;
     }
+    if (pending.kind === "field-prep") return this.resolveFieldPrep(pending, selected);
     if (pending.kind === "cycle-discard-draw") {
       const player = this.players[pending.playerId];
       if (selected !== "skip") {
@@ -3097,6 +3142,7 @@ export class Game {
   }
 
   defaultChoice() {
+    if (this.pendingChoice?.kind === "field-prep") return { optionId: "done" };
     if (["attack-zone", "card-movement", "cycle-discard-draw", "deck-look", "zone-choice", "hit-choice", "incoming-attack-choice", "equipment-toggle", "discard-or-destroy"].includes(this.pendingChoice?.kind)) return { optionId: this.pendingChoice.options[0].id };
     if (this.pendingChoice?.kind === "reaction") return { optionId: "pass" };
     if (this.pendingChoice?.kind === "structured") return { optionId: this.pendingChoice.options[0].id };
