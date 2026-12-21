@@ -1,0 +1,25 @@
+✗ collection-record-veteran-desktop-dark.png: size 2880x4206 -> 2880x4338
+✗ collection-record-veteran-desktop-light.png: size 2880x4206 -> 2880x4338
+✗ collection-record-veteran-phone-360-dark.png: size 720x3904 -> 720x3836
+✗ collection-record-veteran-phone-360-light.png: size 720x3904 -> 720x3836
+✗ collection-record-veteran-phone-390-dark.png: size 780x3818 -> 780x3750
+✗ collection-record-veteran-phone-390-light.png: size 780x3818 -> 780x3750
+✗ collection-record-veteran-phone-412-dark.png: size 824x3746 -> 824x3678
+✗ collection-record-veteran-phone-412-light.png: size 824x3746 -> 824x3678
+✗ collection-record-veteran-phone-landscape-dark.png: size 1688x3580 -> 1688x3712
+✗ collection-record-veteran-phone-landscape-light.png: size 1688x3580 -> 1688x3712
+✗ collection-record-veteran-tablet-dark.png: size 1640x3700 -> 1640x3832
+✗ collection-record-veteran-tablet-light.png: size 1640x3700 -> 1640x3832
+✗ collection-veteran-desktop-dark.png: 19005 of 11790720 pixels differ, in 2033x1877 at 549,327
+✗ collection-veteran-desktop-light.png: 19035 of 11790720 pixels differ, in 2033x1877 at 549,327
+✗ collection-veteran-phone-360-dark.png: size 720x3634 -> 720x3208
+✗ collection-veteran-phone-360-light.png: size 720x3634 -> 720x3208
+✗ collection-veteran-phone-390-dark.png: size 780x3628 -> 780x3288
+✗ collection-veteran-phone-390-light.png: size 780x3628 -> 780x3288
+✗ collection-veteran-phone-412-dark.png: size 824x3680 -> 824x3426
+✗ collection-veteran-phone-412-light.png: size 824x3680 -> 824x3426
+✗ collection-veteran-phone-landscape-dark.png: 7285 of 5013360 pixels differ, in 601x917 at 269,447
+✗ collection-veteran-phone-landscape-light.png: 7305 of 5013360 pixels differ, in 601x917 at 269,447
+✗ collection-veteran-tablet-dark.png: 7285 of 5097120 pixels differ, in 601x989 at 245,477
+✗ collection-veteran-tablet-light.png: 7305 of 5097120 pixels differ, in 601x989 at 245,477
+24 identical, 24 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/g1-shots/after-all-diff
