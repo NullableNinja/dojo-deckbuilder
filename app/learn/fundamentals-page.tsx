@@ -14,6 +14,7 @@ import type { Edition } from "../play/editions";
 import { EXAMINERS, FUNDAMENTALS, passedCount, practiceFor, readFundamentals, techniquesFor, type Examiner, type FundamentalsProgress } from "./fundamentals";
 import { CERTIFICATE_PAGE, exhibitLetter, exhibitState, FILE_PAGES, fileShift, openingPage, readSeenPassed, rememberSeenPassed, sealedUntil, shiftAnnouncement, type ExhibitState, type FileShift } from "./fundamentals-file";
 import { useModeAccess } from "../play/mode-gate";
+import { LockedEntry, useOpensAt } from "../play/mode-link";
 import { launchKata } from "./kata-launch";
 import { readKataProgress } from "./kata-progress";
 import { PageTabs, type PageAdvance, type PageTab } from "../ui/page-tabs";
@@ -159,6 +160,8 @@ function StudyNotes({ examiner, edition, studyProblem }: { examiner: Examiner; e
 
 /** The last page: sealed until all four exams are passed, then the certification and where the binder points next. */
 function Certificate({ progress }: { progress: FundamentalsProgress }) {
+  // The Card Library opens at a Clearance Level of its own: a new recruit can pass the exams before it does.
+  const libraryOpensAt = useOpensAt({ page: "cards" });
   const state = exhibitState(progress, CERTIFICATE_PAGE);
   const { finale } = FUNDAMENTALS;
   return <article className={`exhibit-certificate paper-stack is-${state}`} aria-labelledby="fundamentals-certificate-title">
@@ -171,7 +174,7 @@ function Certificate({ progress }: { progress: FundamentalsProgress }) {
       <p><b>{finale.certification}</b> {finale.next}</p>
       <div className="certificate-next">
         <button type="button" className="button primary" onClick={() => navigate({ page: "campaigns", story: {} })}>Begin Story Mode <span aria-hidden="true">→</span></button>
-        <button type="button" className="button ghost" onClick={() => navigate({ page: "cards" })}>Visit the Library</button>
+        {libraryOpensAt === null ? <button type="button" className="button ghost" onClick={() => navigate({ page: "cards" })}>Visit the Library</button> : <LockedEntry level={libraryOpensAt}>The Library</LockedEntry>}
       </div>
     </> : <p>Pass all four exhibits and the Department files this certificate with the title Certified Recruit. The exams are recommended, never required.</p>}
     <ol className="certificate-index" aria-label="The exhibits">{EXAMINERS.map((examiner, index) => {
