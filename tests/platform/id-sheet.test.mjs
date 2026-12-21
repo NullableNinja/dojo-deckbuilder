@@ -16,9 +16,10 @@ test("letting go of the handle: a tap closes, a long drag closes, a short drag s
   assert.equal(SHEET_CLOSE_DISTANCE, 90);
 });
 
-test("the handle is a labelled button inside the dialog, so the keyboard and screen readers have the same way out", () => {
+test("the handle is a pointer target only; the × is the one labelled close for the keyboard and screen readers", () => {
   const card = read("app/platform/agent-card.tsx");
-  assert.match(card, /<button type="button" className="agent-card-handle" aria-label="Close your ID card" \{\.\.\.handle\}>/);
+  assert.match(card, /<button type="button" className="agent-card-handle" tabIndex=\{-1\} aria-hidden="true" \{\.\.\.handle\}>/);
+  assert.equal(card.match(/aria-label="Close your ID card"/g)?.length, 1, "one control named Close: the ×");
   assert.match(card, /const handle = useSheetDrag\(ref, props\.onClose\);/);
   assert.match(card, /useModalDialog\(ref, props\.open\);/, "Escape and the return to the badge are kept");
   assert.match(card, /onKeyDown=\{\(event\) => trapTab\(event, ref\.current\)\}/, "the focus trap is kept");

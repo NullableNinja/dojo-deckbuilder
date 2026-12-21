@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { DESK_DRAWERS, PLACES, SHELL_TABS, backRoute, drawerPlaces, ownerOfPage, pageLabel, placeOfPage, tabCurrent } from "../../app/shell/site-navigation.ts";
+import { DESK_DRAWERS, PLACES, SHELL_TABS, backLabel, backRoute, drawerPlaces, ownerOfPage, placeKeys, pageLabel, placeOfPage, tabCurrent } from "../../app/shell/site-navigation.ts";
 import { parseRoute, readPastedCode, serializeRoute } from "../../app/shell/routing.ts";
 
 const routingSource = readFileSync(new URL("../../app/shell/routing.ts", import.meta.url), "utf8");
@@ -44,18 +44,20 @@ test("one name each: the names the audit found doubled are settled", () => {
 
 test("every Desk place has one drawer; Home, Settings and saves are not in the Desk", () => {
   const drawers = new Set(DESK_DRAWERS.map((drawer) => drawer.id));
-  assert.deepEqual([...drawers], ["play", "today", "collect", "learn"]);
+  assert.deepEqual([...drawers], ["play", "office", "collect", "learn"]);
   for (const place of PLACES) if (place.drawer) assert.ok(drawers.has(place.drawer), place.id);
   const inDesk = DESK_DRAWERS.flatMap((drawer) => drawerPlaces(drawer.id).map((place) => place.page));
   for (const page of ["home", "settings", "save", "search"]) assert.ok(!inDesk.includes(page), page);
 });
 
-test("the menu (plan §3): Play holds three, Today one, Collect six, Learn the exams and the reading", () => {
+test("the menu (plan §3): Play holds four with Today, the Office the Bulletin, Collect six, Learn the exams and the reading", () => {
   const ids = (drawer) => drawerPlaces(drawer).map((place) => place.id);
-  assert.deepEqual(ids("play"), ["playtest", "campaigns", "fieldtest"], "Play: 6 -> 4 -> 3 (Fight a Friend is Quick Duel's opponent choice)");
-  assert.deepEqual(ids("today"), ["today"], "Today: 3 -> 1");
+  assert.deepEqual(ids("play"), ["playtest", "campaigns", "fieldtest", "today"], "Play: 6 -> 4 -> 3 (Fight a Friend is Quick Duel's opponent choice), then Today moved under Play (Dec 18)");
+  assert.deepEqual(ids("office"), ["bulletin"], "the Desk keeps the Bulletin (W2-03)");
   assert.deepEqual(ids("collect"), ["cards", "collection", "wardrobe", "forge", "personnel", "replay"]);
-  assert.deepEqual(ids("learn").slice(0, 5), ["learn", "fundamentals", "quickstart", "rules", "manual"], "Kata Problems is The Fundamentals' practice shelf");
+  assert.deepEqual(ids("learn").slice(0, 4), ["learn", "fundamentals", "rules", "manual"], "Kata Problems is The Fundamentals' practice shelf; Quick Start is Learn's first step (Dec 18), no Desk entry");
+  assert.equal(placeOfPage("quickstart").drawer, undefined);
+  assert.equal(placeOfPage("quickstart").parent, "learn", "its back arrow goes to Learn");
   assert.equal(pageLabel("today"), "Today", "Today's header names it, not Home");
 });
 
@@ -67,16 +69,27 @@ test("Today's desks: found by search, filed under Today, back arrow to Today; ol
     assert.deepEqual(backRoute({ page }), { page: "today" });
     assert.ok(place.aliases?.length, `${page} is still found by search`);
   }
-  assert.deepEqual(backRoute({ page: "today" }), { page: "home" });
+  assert.deepEqual(backRoute({ page: "today" }), { page: "playtest" }, "Today is Play's (Dec 18)");
   const blitz = PLACES.find((place) => place.id === "boss-blitz");
   assert.equal(blitz.drawer, undefined, "Boss Blitz is a Play format, not a Desk tile");
   assert.ok(blitz.aliases.includes("case files"), "search finds the Case Files on Boss Blitz");
   assert.equal(PLACES.some((place) => place.page === "cases"), false, "no place for the retired #cases page");
 });
 
-test("aria-current on Today and its desks: the Desk tab is 'inside', Home is not lit", () => {
+test("aria-current on Today and its desks: the Play tab is 'inside' (Dec 18), the Desk and Home are not lit", () => {
   for (const page of ["today", "daily", "jobs", "review"]) {
-    assert.deepEqual(SHELL_TABS.map((tab) => [tab.id, tabCurrent(tab.id, parseRoute(`#${page}`))]).filter(([, value]) => value), [["desk", "true"]], page);
+    assert.deepEqual(SHELL_TABS.map((tab) => [tab.id, tabCurrent(tab.id, parseRoute(`#${page}`))]).filter(([, value]) => value), [["play", "true"]], page);
+  }
+  assert.deepEqual(SHELL_TABS.map((tab) => [tab.id, tabCurrent(tab.id, parseRoute("#bulletin"))]).filter(([, value]) => value), [["desk", "true"]], "the Bulletin stays the Desk's");
+});
+
+test("every old address of Today's desks and of Quick Start still lands (Dec 18 moves)", () => {
+  const lands = { "#today": "today", "#today/daily": "daily", "#today/jobs": "jobs", "#today/review": "review", "#daily": "daily", "#jobs": "jobs", "#review": "review", "#today/schedule": "today", "#today/schedule/weekly-incident": "today", "#quickstart": "quickstart", "#quickstart/combat": "quickstart", "#home/weekly-incident": "bulletin" };
+  for (const [hash, page] of Object.entries(lands)) {
+    const route = parseRoute(hash);
+    assert.equal(route.page, page, hash);
+    assert.ok(placeOfPage(route.page), `${hash} has a place, so it gets a name, a lit tab and a back arrow`);
+    assert.deepEqual(parseRoute(serializeRoute(route)), route, `${hash} round-trips through its canonical address ${serializeRoute(route)}`);
   }
 });
 
@@ -163,4 +176,18 @@ test("modes 13 -> 11: Fight a Friend lives in Quick Duel and Kata Problems in Th
   assert.equal(readPastedCode("https://x.test/#replay/r1", "replay"), "r1");
   assert.deepEqual(parseRoute("#play/quick-duel"), { page: "playtest", format: "quick-duel" }, "a format is still a format");
   assert.deepEqual(parseRoute("#kata/second-printing/form-2/p9"), { page: "kata", edition: "second-printing", tab: "form-2", problem: "p9" });
+});
+
+test("Today's work counts under Today, the PLAY tab and the Desk's Play drawer, never the Desk or the Office (review NAV-2)", () => {
+  for (const id of ["daily", "jobs", "review"]) assert.deepEqual(placeKeys(id), ["today", "tab:play", "drawer:play"], id);
+  const all = ["daily", "jobs", "review", "today"].flatMap(placeKeys);
+  assert.ok(!all.includes("tab:desk") && !all.includes("drawer:office"));
+  assert.deepEqual(placeKeys("nowhere"), []);
+});
+
+test("a back arrow to a tab's root names the tab: Today goes Back to Play, not Back to Quick Duel (review NAV-6)", () => {
+  assert.equal(backLabel(backRoute(parseRoute("#today")).page), "Play");
+  assert.equal(backLabel(backRoute(parseRoute("#daily")).page), "Today", "a desk's arrow still names Today");
+  assert.equal(backLabel("home"), "Home");
+  assert.match(readFileSync("app/shell/shell-top.tsx", "utf8"), /aria-label=\{`Back to \$\{backLabel\(back\.page\)\}`\}/);
 });

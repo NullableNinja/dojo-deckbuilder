@@ -15,6 +15,7 @@ import { FIGHTER_CARDS, SECOND_PRINTING_COLLECTIBLE, SECOND_PRINTING_RUNTIME_CAR
 import cardStamps from "../../content/card-stamps.json" with { type: "json" };
 import { CAREER_SCHEMA, createEconomy, economyCards } from "../../engine/economy/collection.mjs";
 import { readTimesheet, timesheetReceipt } from "../../engine/economy/timesheet.mjs";
+import { STREAK_BASELINE as economyStreakBaseline } from "../../engine/economy/career-schema.mjs";
 import { readPaidTimeOff } from "../../engine/economy/paid-time-off.mjs";
 import { EVENT_CARD, ideaPay } from "../../engine/economy/earn-rules.mjs";
 import { saveStorage } from "../platform/save-store.ts";
@@ -90,7 +91,7 @@ export type CareerState = {
   /** Modes this career has played: they stay open whatever the table says (content/modes.json, app/play/mode-unlocks.ts). */
   modesUsed?: string[];
   bonusRewards: number;
-  streak: { current: number; best: number; lastWinDay: string | null; lastFirstWinBonusDay?: string | null };
+  streak: { current: number; best: number; lastWinDay: string | null; lastFirstWinBonusDay?: string | null; lastResult: string };
   stats: { wins: number; losses: number; byMode: Record<string, { wins: number; losses: number }> };
   /** `source`: the Timesheet source the receipt was charged to (engine/economy/timesheet.mjs), when any of it was. */
   /** Paid-once grant ids (Quarterly Review milestones, Orientation, contracts, events): kept after the receipts move on. */
@@ -160,7 +161,9 @@ export type Payroll = {
  * without its player (auto-continue, a sparring report): all its Merit is charged to `source`, and `unpaid` ("Keep
  * going unpaid") files it for no Merit at all. A table with its own source (the Ladder's auto-battle) needs neither.
  */
-export type MatchReceipt = { matchId: string; mode: string; table: string; result: "win" | "loss"; rounds: number; difficulty?: string; promotions: number; opponents: number; bossStage?: string; day: string; at: string; played?: Record<string, number>; event?: string; chapter?: string; finishes?: boolean; finishedBefore?: number; assist?: string; control?: TurnControl; timesheet?: { source: TimesheetSource; unpaid?: boolean; speed?: number; watchedSeconds?: number } };
+/** How a match was played, as the reward door files it: unpaid, a watched reel's speed, seconds on screen and beats. */
+export type FilingOptions = { unpaid?: boolean; speed?: number; watchedSeconds?: number; reelBeats?: number };
+export type MatchReceipt = { matchId: string; mode: string; table: string; result: "win" | "loss"; rounds: number; difficulty?: string; promotions: number; opponents: number; bossStage?: string; day: string; at: string; played?: Record<string, number>; event?: string; chapter?: string; finishes?: boolean; finishedBefore?: number; assist?: string; control?: TurnControl; timesheet?: { source: TimesheetSource; unpaid?: boolean; speed?: number; watchedSeconds?: number; reelBeats?: number } };
 /** `retired`: a First Printing booster no longer opened (migration data), listed for the careers that completed it before the switch. */
 export type SeriesStatus = { id: string; name: string; edition: string; retired?: boolean; /** A retired booster's: the series it became. */ successor?: string; unlockLevel: number | null; unlocked: boolean; owned: number; total: number; complete: boolean; rewards: Reward[]; completionReward: Reward | null; foils: number; gilded: boolean; cardsPerPack: number; look: SeriesLook | null };
 /** A series' bag colours (content/editions/second-printing/series.json `look`): a printed object, the same in both themes. */
@@ -416,6 +419,9 @@ export function normalizeState(raw: Record<string, unknown>): CareerState {
     bonusRewards: Math.max(0, Math.floor(asNumber(raw.bonusRewards))),
     streak: { current: Math.max(0, asNumber(streak.current)), best: Math.max(0, asNumber(streak.best)), lastWinDay: typeof streak.lastWinDay === "string" ? streak.lastWinDay : null,
       ...(typeof streak.lastFirstWinBonusDay === "string" || streak.lastFirstWinBonusDay === null ? { lastFirstWinBonusDay: streak.lastFirstWinBonusDay } : {}),
+      // The paid result that last set the streak, so a sync keeps the later copy's streak (engine mergeStreaks).
+      // A record saved before stamps existed reads as the baseline (sequence 0): it loses to any stamped result.
+      lastResult: typeof streak.lastResult === "string" ? streak.lastResult : economyStreakBaseline,
     },
     stats: { wins: Math.max(0, asNumber(stats.wins)), losses: Math.max(0, asNumber(stats.losses)), byMode: Object.fromEntries(Object.entries(byMode).map(([mode, entry]) => [mode, { wins: asNumber(entry?.wins), losses: asNumber(entry?.losses) }])) },
     receipts: Array.isArray(raw.receipts) ? (raw.receipts as CareerState["receipts"]) : [],
@@ -698,11 +704,11 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
      * Timesheet source, and `unpaid`, "Keep going unpaid", files it for no Merit; one played by hand may draw Paid Time
      * Off) and the Merit split (what counts toward the Clearance Level and what is Merit only, credited by the economy).
      */
-    fileResult(receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource = "hand", { unpaid = false, speed = 1, watchedSeconds }: { unpaid?: boolean; speed?: number; watchedSeconds?: number } = {}): Payroll {
-      return fileReceipt(timesheetReceipt(receipt, source, { unpaid, speed, watchedSeconds }));
+    fileResult(receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource = "hand", { unpaid = false, speed = 1, watchedSeconds, reelBeats }: FilingOptions = {}): Payroll {
+      return fileReceipt(timesheetReceipt(receipt, source, { unpaid, speed, watchedSeconds, reelBeats }));
     },
     /** What fileResult would pay now, through the same gates (career, off the clock, already paid, filing day), writing nothing. */
-    forecastResult(receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource = "hand", options: { unpaid?: boolean; speed?: number; watchedSeconds?: number } = {}): Payroll {
+    forecastResult(receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource = "hand", options: FilingOptions = {}): Payroll {
       const current = get();
       return current.status !== "career" || !current.state ? notACareer(current.status) : settlePaid(current.state, matchPay(timesheetReceipt(receipt, source, options)), now()).payroll;
     },

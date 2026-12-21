@@ -166,7 +166,7 @@
 .sf-flavor { display: none; margin: 0; color: var(--pf-ink-soft); font: italic max(11px, 3.4cqw)/1.3 Georgia, serif; }
 .sf-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-left: calc(-1 * var(--spine) - 2px); position: relative; z-index: 2; }
 .sf-foot:not(:has(.sf-focus)) { display: none; }
-.sf-id { display: none; color: var(--pf-muted); font-family: var(--pf-mono); font-size: 10px; }
+.sf-id { display: none; color: var(--pf-ink-soft); font-family: var(--pf-mono); font-size: 10px; }
 
 /* Focus: a labelled brass pill, never a bare number. Stacked at pip so it fits the strip the fan leaves. */
 .sf-focus {

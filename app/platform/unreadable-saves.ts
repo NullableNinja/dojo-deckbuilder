@@ -159,3 +159,13 @@ export function keepAsideBeforeReplace(store: Store | null, key: string) {
   if (reader) guardUnreadable(store, key, reader.label, reader.readable, null, "replaced");
 }
 onBeforeReplace(keepAsideBeforeReplace);
+
+/**
+ * Keep the stored text of `key` aside as it is now: for a store about to replace text that parses but no longer plays
+ * (a Story chapter log that no longer replays), which a readability check can't see.
+ */
+export function keepStoredAside(key: string, label: string, store: Store | null = saveStorage) {
+  let stored: string | null = null;
+  try { stored = store?.getItem(key) ?? null; } catch (error) { softFailure("unreadable-saves-keep", error); }
+  if (stored) keepAside(key, stored, label, store);
+}
