@@ -30,15 +30,19 @@ type Props = {
   packs?: { tab: string; count: number };
 };
 
+/** The tab drawn in ember (`.shell-tab--play`, shell.css): its dot takes the on-action treatment so it still shows. */
+const EMBER_TAB = "play";
+
 export function ShellBar({ route, deskOpen, onNavigate, onDesk, sealed = () => false, dots = () => [], packs }: Props) {
   const tabs = barTabs(sealed);
   return <nav className="shell-bar" aria-label="Main">
     <div className="shell-tabs">
       {tabs.map((tab) => {
         // A stand-in (a closed tab's slot) carries no dot: the work it would count is behind the closed tab.
-        // The dot sits on the icon, never on the label, so it reads as the tab's at every width (design study W1-26).
+        // The dot sits in the tab's own top corner (one rule for every tab, portrait and sideways), clear of the icon and the
+        // label; its words stay inside the tab, so its accessible name still counts the work (design study W1-26, Dec 18).
         const count = packs && packs.count > 0 && tab.icon === tab.id && tab.id === packs.tab ? packs.count : 0;
-        const inner = <><span className="shell-tab-icon"><ShellIcon name={tab.icon} />{tab.icon === tab.id && <TaskDot tasks={dots(`tab:${tab.id}`)} />}{count > 0 && <PackCount count={count} />}</span><b>{tab.label}</b></>;
+        const inner = <><span className="shell-tab-icon"><ShellIcon name={tab.icon} />{count > 0 && <PackCount count={count} />}</span><b>{tab.label}</b>{tab.icon === tab.id && <TaskDot tasks={dots(`tab:${tab.id}`)} className={tab.id === EMBER_TAB ? "task-dot--on-action" : undefined} />}</>;
         if (!tab.page) {
           const current = barCurrent(tabs, tab.id, route);
           return <button type="button" key={tab.id} className={`shell-tab shell-tab--${tab.id}`} onClick={onDesk} aria-haspopup="dialog" aria-expanded={deskOpen} aria-controls={DESK_ID} aria-current={deskOpen ? undefined : current}>{inner}</button>;

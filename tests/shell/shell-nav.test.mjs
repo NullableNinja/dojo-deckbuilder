@@ -30,7 +30,7 @@ test("the back arrow goes to the tab that owns the page; a tab's own page shows 
   assert.equal(back({ page: "collection" }).page, "cards");
   assert.equal(back({ page: "personnel" }).page, "campaigns");
   assert.equal(back({ page: "daily" }).page, "today", "Today's desks go back to Today");
-  assert.equal(back({ page: "today" }).page, "home");
+  assert.equal(back({ page: "today" }).page, "playtest", "Today is Play's (Dec 18): its back arrow goes to Play");
   assert.equal(back({ page: "rules" }).page, "home", "the Desk's pages go Home");
   assert.equal(back({ page: "settings" }).page, "home", "the ID card's pages go Home");
   for (const page of ["home", "campaigns", "playtest", "cards"]) assert.ok(root({ page }), page);
@@ -82,7 +82,7 @@ test("page tabs are quiet: plain labels with an ink-blue underline, no folder ta
   assert.match(tab, /background: transparent/);
   assert.match(tab, /border-bottom: 3px solid transparent/);
   assert.doesNotMatch(tab, /border-radius: 8px 8px 0 0|--pf-action/);
-  assert.match(rule(globals, "  .page-tabs button.is-on"), /border-bottom-color: var\(--pf-blue\)/);
+  assert.match(rule(globals, "  .page-tabs button.is-on"), /border-bottom-color: var\(--pf-blue-line\)/, "the ink-blue rule, blue at night too (W2-24)");
   assert.doesNotMatch(rule(globals, "  .page-tabs button.is-on"), /--pf-action/, "no ember edge on the open tab");
   const tabs = read("app/ui/page-tabs.tsx");
   // An overflowing row pages anywhere. On phones, sticky and explicitly named strips also page from five topics.

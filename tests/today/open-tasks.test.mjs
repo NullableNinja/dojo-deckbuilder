@@ -21,10 +21,10 @@ test("work in a place the player cannot reach is not counted", () => {
 
 test("tasks roll up to every key of their place, once each", () => {
   const tasks = openTasks({ ...NONE, dailyUnplayed: true, jobsOpen: 1, storyRunParked: true });
-  const keys = { daily: ["today", "tab:desk"], jobs: ["today", "tab:desk"], campaigns: ["tab:story", "tab:story"] };
+  const keys = { daily: ["today", "tab:play"], jobs: ["today", "tab:play"], campaigns: ["tab:story", "tab:story"] };
   const byKey = tasksByKey(tasks, (place) => keys[place] ?? []);
   assert.equal(byKey.get("today").length, 2);
-  assert.equal(byKey.get("tab:desk").length, 2);
+  assert.equal(byKey.get("tab:play").length, 2);
   assert.equal(byKey.get("tab:story").length, 1);
   assert.match(dotLabel(byKey.get("today")), /^2 things to do: /);
 });
