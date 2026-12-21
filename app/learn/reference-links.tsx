@@ -5,7 +5,7 @@ import { ENGINE_DUEL_STORAGE_KEY } from "../play/launch-queue";
 import { defineRecord } from "../platform/save-record";
 import { saveKey } from "../platform/save-manifest";
 import { saveStorage, visitStorage } from "../platform/save-store";
-import { navigate } from "../shell/routing";
+import { navigate, RESUME_MATCH_ROUTE } from "../shell/routing";
 
 const lookup = defineRecord<string>({ label: "reference setting",
   key: saveKey("paper-fu-reference-match"), version: 1, empty: () => "",
@@ -32,7 +32,7 @@ export function ReturnToMatch() {
   if (!signature || signature !== savedMatSignature()) return null;
   return <button type="button" className="button ghost" onClick={() => {
     lookup.clear(visitStorage);
-    navigate({ page: "playtest" });
+    navigate(RESUME_MATCH_ROUTE);
   }}>Return to match</button>;
 }
 
