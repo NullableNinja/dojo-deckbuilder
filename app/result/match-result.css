@@ -92,6 +92,9 @@
   .mr-receipt::before { content: ""; position: absolute; top: 6px; left: 22px; width: 34px; height: 5px; border: 1.5px solid var(--pf-faint); border-radius: 1px; }
   .mr-receipt p { margin: 0; }
   .mr-receipt-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; padding-right: 64px; }
+  /* A row with a term (Orientation's "+100 Merit") sits over the Clearance Level term: each term's tap area is 44px
+     tall, so the row keeps 24px clear below it and the two areas never overlap (new-player pass, row 15). */
+  .mr-receipt-row:has(.term-word) { margin-block-end: 24px; }
   .mr-receipt-label { font: 700 12px/1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; color: var(--pf-ink-soft); }
   .mr-receipt-merit { font: 400 28px/1 var(--pf-display); font-variant-numeric: tabular-nums; color: var(--pf-ink); }
   .mr-receipt-merit small { margin-left: 3px; font-size: 16px; color: var(--pf-brass-text); }

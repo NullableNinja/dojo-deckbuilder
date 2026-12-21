@@ -186,7 +186,7 @@ function QuickDuelMatBody({ start, startKey, rulesVersion, table, difficulty, on
     restarted={restarts > 0} returned={restarts === 0 ? opening.returned : undefined} arrivedFinished={restarts === 0 && opening.arrivedFinished} />;
 }
 
-/** How long the mat holds a promotion (the BELT UP! moment) before the Ascend desk returns. */
+/** How long the mat holds a promotion (the BELT UP! moment) before the Upgrade desk returns. */
 const PROMOTION_CEREMONY_MS = 1900;
 
 /** The mat's heading for screen readers (focus lands here after a bout is started over). */
@@ -385,7 +385,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     if (offerOpenAtOnce) setOfferOpen(true);
   }, [standingOfferId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // A Kata attempt ends before it can use the Ascend desk.
+  // A Kata attempt ends before it can use the Upgrade desk.
   useEffect(() => {
     if (!resultless && phase === "player-ascend" && game.phase === "Ascend" && !autoOn) setDeskView((current) => current ?? "market");
     if (phase !== "player-ascend" || autoOn) setDeskView(null);
@@ -536,7 +536,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const dockState = { game, phase, human, legal, selected, selectedUse, handChoice, takeTheHit: previews.takeTheHit, act, choose, deskAct, commit: commitHandCard, select: (card: EngineCard) => setSelectedId(card.instanceId!), deselect: () => setSelectedId(null), openDesk: (view: "market" | "belt") => setDeskView((current) => current ?? view), stripeHeal: () => stripeStatus(game, human, true).healHp, findCard: (id: string) => findInstance(game, id), openOffer: () => setOfferOpen(true) };
   const buttons = dockButtons(dockState);
   const extras = dockExtras(dockState);
-  /** The Ascend desk as the phone shows it; the Combo and Belt steps are the table's own stations. */
+  /** The Upgrade desk as the phone shows it; the Combo and Belt steps are the table's own stations. */
   const phoneDeskProps = (view: DeskView): PhoneDeskProps => {
     const promote = phase === "player-ascend" ? legal.find((action) => action.type === "promote") : undefined;
     const recover = phase === "player-ascend" ? legal.find((action) => action.type === "recover-training-stripe") : undefined;
@@ -566,7 +566,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     dock: {
       decision: phoneDecision({ game, phase, viewer: HUMAN, actor: yourTurn ? "Your fighter" : actor,
         ownsDecision: yourTurn, pending: game.pendingChoice, selectedName: selectedUse?.name ?? null, damage: previews.takeTheHit }),
-      manual: auto.allowed, buttons, extras, tags: legal.filter((action) => action.type === "tag"), tag: act,
+      buttons, extras, tags: legal.filter((action) => action.type === "tag"), tag: act,
     },
     arena: { incoming, exchange, latest, coach: guided ? coach : null, takeTheHit: previews.takeTheHit, thinking, vfx, location: currentLocation },
     open: { inspect: setInspected, loadout: setLoadoutSeat, combos: setCombosSeat, desk: setDeskView, log: () => setLogOpen(true), exit: requestLeave, tableLayout: () => layout.setLayout("table"), reference },
