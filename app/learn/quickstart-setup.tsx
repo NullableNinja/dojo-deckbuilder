@@ -8,7 +8,7 @@ import { defineRecord } from "../platform/save-record.ts";
 import { saveKey } from "../platform/save-manifest.ts";
 
 // Setup is for tonight's game, so ticks last for this browser session only (visit storage).
-const setupTicksRecord = defineRecord<number[]>({
+const setupTicksRecord = defineRecord<number[]>({ label: "Quick Start setting",
   key: saveKey("paper-fu-quickstart-setup"),
   version: 1,
   parse: (value) => Array.isArray(value) ? value.filter((entry): entry is number => Number.isInteger(entry)) : null,

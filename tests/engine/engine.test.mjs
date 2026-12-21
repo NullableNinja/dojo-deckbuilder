@@ -1,3 +1,5 @@
+// The shared engine's basics on the Second Printing: canonical data loads, seeded games are deterministic and end
+// legally, and core rules (Defense Practice, consumed Defenses) hold.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { loadSecondPrintingGameData } from "../../engine/rules-loader.mjs";

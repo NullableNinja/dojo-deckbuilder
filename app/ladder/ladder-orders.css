@@ -44,15 +44,7 @@
 .orders-log__pay { color: var(--pf-brass-text); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 560px) { .orders-log__line { grid-template-columns: 1fr auto; } .orders-log__stop { grid-column: 1 / -1; } }
 
-/* ---------- The ticker (on the stage, and inside the bout reel in Watch view) ---------- */
-.chain-ticker { display: grid; gap: 10px; margin: 0 0 14px; padding: 12px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-top: 4px solid var(--pf-auto-tape); border-radius: var(--pf-radius-small); box-shadow: var(--pf-shadow-paper); }
-.chain-ticker__head { margin: 0; color: var(--pf-ink-soft); font-size: 13px; }
-.chain-ticker__head b { display: inline-block; padding: 3px 8px; color: var(--pf-auto-tape-ink); background: var(--pf-auto-tape); border: 1px solid var(--pf-auto-tape-edge); font: 800 12px/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
-.chain-ticker__controls { display: flex; flex-wrap: wrap; gap: 8px; }
-.chain-ticker__controls .button { min-height: 44px; flex: 1 1 140px; }
-.chain-ticker:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
-.chain-ticker--compact { margin: 0; padding: 10px; }
-.chain-ticker--compact .orders-log { font-size: 13px; }
+/* The chain's control bar and log while it plays are the split stage's (ladder-chain-split.css). */
 
 /* ---------- The stop card ---------- */
 .chain-stop { position: relative; display: grid; gap: 8px; margin: 0 0 14px; padding: 16px 16px 14px; background: var(--pf-manila); color: var(--pf-manila-ink); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); box-shadow: var(--pf-shadow-paper); }
@@ -85,41 +77,3 @@
 
 /* Ladder v2: a stop card that holds its choice (the fork's route cards). */
 .chain-stop__choice { margin: 10px 0 4px; }
-
-/* Auto-continue in a Watch reel: the caption above the ticker grows from one line to two as the beats change, which
-   moved Stop and "Fight the next bout myself" up and down every second. Its room is held at two lines (three on the
-   narrowest phones), so the controls stay put while the reel plays (owner: Story's auto toggles flashed). */
-.bout-reel:has(> .bout-reel__ticker .chain-ticker) > .bout-reel__caption { min-height: calc(18px + 2lh); }
-@media (max-width: 379px) { .bout-reel:has(> .bout-reel__ticker .chain-ticker) > .bout-reel__caption { min-height: calc(18px + 3lh); } }
-
-/* Auto-continue's Watch reel on a phone (owner: the auto toggles must not move). The reel is a fixed-height column
-   anchored to the top of the screen; the stage takes whatever room is left, so the caption, the ticker (Stop, "Fight the
-   next bout myself" and a log with its room reserved) and the speed / skip buttons sit at the same place from the bottom
-   in every bout, and never below the fold. Only when the reel hosts the ticker: other reels are unchanged. */
-@media (max-width: 860px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
-  .bout-reel[open]:has(> .bout-reel__ticker .chain-ticker) { display: flex; flex-direction: column; height: calc(100dvh - 24px); margin-block: 12px auto; overflow: hidden; }
-  .bout-reel:has(> .bout-reel__ticker .chain-ticker) > * { flex: none; }
-  .bout-reel:has(> .bout-reel__ticker .chain-ticker) > .bout-reel__stage { flex: 1 1 auto; min-height: 0; }
-  .bout-reel:has(> .bout-reel__ticker .chain-ticker) > .bout-reel__head { padding-block: 10px 6px; }
-  .bout-reel__ticker .chain-ticker--compact { grid-template-rows: auto auto 76px; gap: 8px; }
-  .bout-reel__ticker .chain-ticker--compact .orders-log { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-  .bout-reel:has(> .bout-reel__ticker .chain-ticker) > .bout-reel__controls { flex-wrap: nowrap; padding-block: 8px 10px; }
-}
-/* Phone landscape: 360px of height. The log steps aside in the reel (the page's ticker keeps it) and the caption keeps
-   one line, so the stage still has room. */
-@media (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
-  .bout-reel__ticker .chain-ticker--compact { grid-template-rows: auto; }
-  .bout-reel__ticker .chain-ticker--compact > :not(.chain-ticker__controls) { display: none; }
-  .bout-reel:has(> .bout-reel__ticker .chain-ticker) > .bout-reel__caption { min-height: calc(18px + 1lh); padding-block: 6px 4px; }
-  .bout-reel:has(> .bout-reel__ticker .chain-ticker) > .bout-reel__head { grid-template-columns: minmax(0, 1fr) auto; padding-block: 6px 4px; }
-  .bout-reel:has(> .bout-reel__ticker .chain-ticker) > .bout-reel__head .eyebrow { display: none; }
-}
-/* Phone landscape: the ticker's two buttons and the speed / skip buttons share one row, so the stage keeps its fighters. */
-@media (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
-  .bout-reel[open]:has(> .bout-reel__ticker .chain-ticker) { display: grid; grid-template-columns: minmax(0, 1fr) 290px; grid-template-rows: auto minmax(0, 1fr) auto auto auto; }
-  .bout-reel:has(> .bout-reel__ticker .chain-ticker) > :not(.bout-reel__ticker, .bout-reel__controls) { grid-column: 1 / -1; }
-  .bout-reel:has(> .bout-reel__ticker .chain-ticker) > .bout-reel__ticker { grid-column: 1; padding: 6px 0 8px 12px; }
-  /* A fixed column: "Normal speed" + "Skip to the end" during a bout, "Carry on" after it, and the toggle beside it never slides. */
-  .bout-reel:has(> .bout-reel__ticker .chain-ticker) > .bout-reel__controls { grid-column: 2; align-self: end; justify-content: flex-end; min-width: 0; padding: 6px 12px 8px 8px; }
-  .bout-reel__ticker .chain-ticker--compact { padding: 6px; }
-}

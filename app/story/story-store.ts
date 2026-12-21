@@ -4,16 +4,18 @@
 // sent to the mat is remembered by its key until its result is filed, so a reload mid-bout loses nothing.
 // Framework-free (Storage is passed in), so Node tests run it. No rules here: replay, results and grants are the engine's.
 import {
-  ARCHIVE_KEY, SAGA_KEY, V1_BACKUP_KEY, V1_KEY, alignArcs, applyRenames, carryChapterWins, carryFor, chooseKeepsake, emptyArchive, emptySaga, mergeArchive, migrateV1, parseSaga, pendingHandoff,
+  ARCHIVE_KEY, SAGA_KEY, SAGA_VERSION, V1_BACKUP_KEY, V1_KEY, alignArcs, applyRenames, carryChapterWins, carryFor, chooseKeepsake, emptyArchive, emptySaga, mergeArchive, migrateV1, parseSaga, pendingHandoff,
   reassignRun, recordChapterResult, takeHandoff,
 } from "../../engine/story/saga.mjs";
 import { createChapterRun, replay, runReceipt } from "../../engine/story/chapter-run.mjs";
 import { livingDojoNodesOf } from "../../engine/story/package.mjs";
+import { assertLive, closeComingSoonRuns } from "../../engine/story/availability.mjs";
 import type { RunAction, RunEnv, RunState } from "./story-view.ts";
 import { saveStorage } from "../platform/save-store.ts";
 import { activeEventSets } from "../../engine/story/event-sets.mjs";
 import { fileNight, nightShiftFor } from "../../engine/story/night-shift.mjs";
 import { softFailure } from "../platform/soft-failure.ts";
+import { isJsonObject, registerReadable, writeGuarded } from "../platform/unreadable-saves.ts";
 import type { BoutMerit } from "../result/finished-bouts.ts";
 import type { SceneCheckpoint } from "./scene-playback.ts";
 import { savedStoryRun } from "./story-run-save.ts";
@@ -54,6 +56,22 @@ function readRun(run: unknown): SagaRun | null {
   return { ...run, carry: run.carry ?? {}, snapshot: run.snapshot ?? null, bout };
 }
 
+/**
+ * Whether a stored Saga text reads whole on this build: it parses, its version is this build's, and its run and parked
+ * runs (when it has them) read too. A Saga that doesn't is kept aside before the next write (app/platform/unreadable-saves.ts).
+ */
+function sagaReadable(text: string): boolean {
+  try {
+    const saved = JSON.parse(text);
+    if (!saved || typeof saved !== "object" || saved.version !== SAGA_VERSION) return false;
+    const runs = [saved.run, saved.parkedRun].filter((run) => run !== null && run !== undefined);
+    // A parked night reads only as the night it was parked on (readSaga drops any other).
+    const nights = Object.entries(saved.parkedNights ?? {}).every(([day, night]) => readRun(night)?.night === day);
+    return nights && runs.every((run) => readRun(run) !== null);
+  } catch (error) { softFailure("story-saga-unreadable", error); return false; }
+}
+registerReadable(SAGA_KEY, "Story Mode save", sagaReadable);
+
 /** The stored Saga (an empty one when there is none or it cannot be read); a run that cannot be read is dropped. */
 export function readSaga(store: SagaStore | null = saveStorage): Saga {
   let raw: string | null = null;
@@ -75,7 +93,8 @@ export function readSaga(store: SagaStore | null = saveStorage): Saga {
 export function commitSaga(change: (saga: Saga) => Saga, store: SagaStore | null = saveStorage): Saga | null {
   const stored = readSaga(store);
   const next = { ...change(stored), revision: stored.revision + 1 };
-  try { store?.setItem(SAGA_KEY, JSON.stringify(next)); return next; } catch { /* storage blocked or full: the next write tries again */ return null; }
+  // Storage blocked or full: null, and the next write tries again.
+  return writeGuarded(store, SAGA_KEY, JSON.stringify(next), "Story Mode save", sagaReadable) ? next : null;
 }
 
 const snapshotOf = (state: RunState): RunSnapshot => ({ lap: state.lapsDone + 1, hp: state.hp, maxHp: state.maxHp, level: state.level, peg: state.peg, fighterId: state.protagonistId });
@@ -91,6 +110,8 @@ function eventCarry(env: RunEnv, chapterId: string, day: string) {
  * perspective switch a hand-off opens the chapter with (it plays before the first roll).
  */
 export function startRun(env: RunEnv, saga: Saga, arcId: string, chapterId: string, seed: number, introScene: string | null = null, now: Date = new Date()): Saga {
+  // The one way into a board: a coming-soon case never starts, whatever button or link asked (availability.mjs).
+  assertLive(env.pkg, arcId, chapterId);
   const parked = arcRunParked(saga);
   // A night in play is parked, never dropped: working that night again carries on where it stood.
   const night = saga.run?.night ? saga.run : nightParked(saga);
@@ -132,6 +153,7 @@ export function startNight(env: RunEnv, saga: Saga, day: string): Saga {
   if (previous) return { ...saga, run: previous, parkedRun: parked, parkedNights };
   const night = nightShiftFor(env.pkg, day);
   if (!night) return saga;
+  assertLive(env.pkg, night.arcId, night.chapterId);
   const carry = { outcomeScenes: true, ...eventCarry(env, night.chapterId, day) };
   const state = createChapterRun(env, { arcId: night.arcId, chapterId: night.chapterId, seed: night.seed, carry });
   return { ...saga, parkedRun: parked, parkedNights, run: { arcId: night.arcId, chapterId: night.chapterId, seed: night.seed, actions: [], carry, snapshot: snapshotOf(state), bout: null, night: day } };
@@ -268,11 +290,12 @@ export const pickKeepsake = (saga: Saga, arcId: string, pick: { keepsake: string
 
 /**
  * Brings a stored Saga in line with the package it is played with (SM2-244, SM2-252): renamed chapters move to their
- * new ids, each saved arc is read against its current chapters (alignArcs), and a run the package no longer replays closes
- * with a "Case reassigned" receipt (grants already made stay).
+ * new ids, each saved arc is read against its current chapters (alignArcs), every run saved in a case now coming soon
+ * closes (availability.mjs closeComingSoonRuns), and a run the package no longer replays closes with a "Case
+ * reassigned" receipt (grants already made stay).
  */
 export function reconcileSaga(env: RunEnv, saga: Saga): Saga {
-  const renamed = alignArcs(env.pkg, applyRenames(env.pkg, saga)) as Saga;
+  const renamed = closeComingSoonRuns(env.pkg, alignArcs(env.pkg, applyRenames(env.pkg, saga))) as Saga;
   if (!renamed.run || runState(env, renamed.run)) return renamed;
   return reassignRun(renamed) as Saga;
 }
@@ -297,7 +320,7 @@ export function absorbV1(env: RunEnv, saga: Saga, store: SagaStore | null = save
   // The first time, the v1 record is copied aside untouched before anything reads it into the Saga.
   try { if (!store?.getItem(V1_BACKUP_KEY)) store?.setItem(V1_BACKUP_KEY, store?.getItem(V1_KEY) ?? ""); } catch { /* storage blocked: copied next load */ }
   const archive = mergeArchive(readJson(store, ARCHIVE_KEY) ?? emptyArchive(), v1);
-  try { store?.setItem(ARCHIVE_KEY, JSON.stringify(archive)); } catch { /* storage blocked: merged again next load */ }
+  writeGuarded(store, ARCHIVE_KEY, JSON.stringify(archive), "Story archive", isJsonObject); // storage blocked: merged again next load
   if (saga.migratedFromV1 || saga.revision > 0) return carryChapterWins(env.pkg, saga, wonNodes) as Saga;
   const { saga: migrated } = migrateV1(env.pkg, v1, { wonNodes });
   return { ...(migrated as Saga), run: null };

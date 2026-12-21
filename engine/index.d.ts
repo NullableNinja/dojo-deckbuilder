@@ -731,13 +731,15 @@ export declare function mergeArchive(archive: unknown, v1: unknown): {
 /**
  * "Next on the docket" (framework §6.5, SM2-160): what the Saga would have the player do next, the same line wherever it
  * is shown (Home, the receipt). The run in progress (with its snapshot, so nothing is replayed); else the first open
- * chapter not yet won, in the Saga's order; else, with every written chapter won, `caught-up`.
+ * chapter not yet won, in the Saga's order; else, with every live chapter won, `caught-up`, with the first act still
+ * coming soon (`comingSoon`, or null).
  */
 export declare function nextOnDocket(pkg: unknown, saga: unknown): {
     kind: string;
     arcId: any;
     chapterId: any;
     snapshot: any;
+    comingSoon?: string | null;
 };
 /** Reads a Saga save, field by field; anything unreadable becomes empty. A different version gives an empty save. */
 export declare function parseSaga(raw: unknown): any; // shape: engine/story/saga.mjs
@@ -779,7 +781,7 @@ export declare function recordChapterResult(pkg: unknown, saga: unknown, { arcId
  * The Saga's arcs in order, as the spine and the arc screen show them: whether each is open (its `opensAfter` holds) and
  * complete, and its chapters: won, playable (written, with a board) and open (playable, and the chapter before it won).
  */
-export declare function sagaSpine(pkg: unknown, saga: unknown): any;
+export declare function sagaSpine(pkg: unknown, saga: unknown, options?: { staged?: boolean }): any;
 /**
  * Takes the hand-off a complete arc offers (S14, SM2-097, SM2-218): files it once on the Saga (with its stamp, if any) and returns the run
  * to start (the next lead's arc and chapter) with the perspective-switch scene as the run's intro. Null when the arc

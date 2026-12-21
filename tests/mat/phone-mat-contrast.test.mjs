@@ -1,5 +1,5 @@
 // Two text contrast fixes on the phone mat, from the Accessibility lane (WCAG 1.4.3, 4.5:1 for 12px text):
-// the HP numbers sit on a paper chip instead of a halo over the health fill, and the Proceed button's damage preview
+// the HP numbers sit beside the bar on the strip's paper instead of a halo over the health fill, and the Proceed button's damage preview
 // is no longer faded. The ratios are computed from the theme tokens, so a token change that breaks them fails here.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -23,14 +23,15 @@ const luminance = (hex) => {
 };
 const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
 
-test("the HP numbers sit on their own paper chip, readable over the fill and the track in both themes", () => {
-  const rule = mat.match(/\.phone-mat \.pm-hp strong \{[^}]*\}/)[0];
+test("the HP numbers sit beside the bar on the strip's paper, readable in both themes", () => {
+  const rule = mat.match(/\.phone-mat \.pm-hp-value \{[^}]*\}/)[0];
   assert.match(rule, /color: var\(--pf-ink\)/);
-  assert.match(rule, /background: var\(--pf-surface-raised\)/);
+  assert.match(rule, /background: transparent/, "no chip: a paper box inside the bar read as an empty track");
+  assert.match(mat, /\n\.phone-mat \.pm-hud \{[^}]*background: var\(--pf-surface-raised\)/, "the strip's paper is behind the numbers");
   assert.doesNotMatch(rule, /text-shadow/, "a halo is not a background");
   for (const theme of ["light", "dark"]) {
     const ratio = contrast(token("--pf-ink", theme), token("--pf-surface-raised", theme));
-    assert.ok(ratio >= 4.5, `${theme}: ink on the chip is ${ratio.toFixed(2)}:1`);
+    assert.ok(ratio >= 4.5, `${theme}: ink on the strip is ${ratio.toFixed(2)}:1`);
   }
 });
 

@@ -82,8 +82,9 @@ export function AgentCard(props: AgentCardProps) {
     onClose={props.onClose} onCancel={(event) => { event.preventDefault(); props.onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) props.onClose(); }} onKeyDown={(event) => trapTab(event, ref.current)}>
     {props.open && <>
       <span className="agent-card-clip" aria-hidden="true" />
-      {/* On a phone the card is a bottom sheet (W2-06): drag its handle down, or tap it, to close. */}
-      <button type="button" className="agent-card-handle" aria-label="Close your ID card" {...handle}><i aria-hidden="true" /></button>
+      {/* On a phone the card is a bottom sheet (W2-06): drag its handle down, or tap it, to close. The × is the same action for
+          the keyboard and screen readers, so the handle is a pointer target only (out of the tab order and the reading order). */}
+      <button type="button" className="agent-card-handle" tabIndex={-1} aria-hidden="true" {...handle}><i /></button>
       <button type="button" className="agent-card-close" onClick={props.onClose} aria-label="Close your ID card"><ShellIcon name="close" size={18} /></button>
       {props.face === "front"
         ? <section key="front" className="agent-card-face is-front"><Front {...props} titleRef={titleRef} wonSeasons={wonSeasons} /></section>

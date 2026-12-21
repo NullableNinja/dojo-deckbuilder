@@ -2,7 +2,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { domModalOpen, holdShell, shellBusyVersion, shellCosmeticHeld, shellHolds, shellOverlayHeld, subscribeShellBusy, type ShellHoldReason } from "./shell-busy";
 // The toast queue's pure rules, beside the hooks that feed them (the shell imports both from here).
-export { keepNewestToasts, toastWaits } from "./shell-busy";
+export { KEPT_ASIDE_NOTE, keepNewestToasts, toastWaits } from "./shell-busy";
 
 /** Hold the shell with `reason` while `active` is true (and the component is mounted). */
 export function useShellHold(reason: ShellHoldReason, active = true) {

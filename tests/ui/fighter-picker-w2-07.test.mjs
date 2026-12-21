@@ -10,7 +10,10 @@ import { fighterByPrefix, fightersMatching, matchWords, optionAfterKey, portrait
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const chip = read("app/ui/fighter-picker-chip.tsx");
 const css = read("app/ui/fighter-picker-chip.css");
-const PAGES = ["app/learn/fundamentals-page.tsx", "app/today/job-board-page.tsx", "app/today/quarterly-review-panel.tsx", "app/play/friends-page.tsx"];
+const PAGES = ["app/learn/fundamentals-page.tsx", "app/today/job-board-page.tsx", "app/today/quarterly-review-panel.tsx", "app/play/friend-slip-parts.tsx"];
+// The friend Duel's picker lives with the rest of its slip (app/play/friend-slip-parts.tsx); the desk and the
+// pass-and-play panel render it from there.
+const FRIEND_SLIP_USERS = ["app/play/friends-page.tsx", "app/play/pass-and-play-panel.tsx"];
 const fighters = [{ id: "a", name: "Ink Fist" }, { id: "b", name: "Auntie Parry" }, { id: "c", name: "Fax Machine Monk" }];
 
 test("search keeps the roster's order and matches any part of a name, ignoring case", () => {
@@ -119,7 +122,13 @@ test("Fundamentals, the Job Board, the Quarterly Review and the friend Duel all 
     assert.equal(selects.length, teamPicks, `${path} has no native fighter select (the Job Board keeps only its backup-team picks)`);
   }
   assert.match(read("app/today/job-board-page.tsx"), /className="job-team-picks"[\s\S]{0,400}<select/, "the one select left is the backup team's");
-  assert.doesNotMatch(read("app/play/friends-page.tsx"), /PhoneSheet|role="radiogroup" aria-label=\{label\}/, "the Duel's own picker is gone");
+  for (const path of FRIEND_SLIP_USERS) {
+    const page = read(path);
+    assert.match(page, /import \{[^}]*\bFighterPicker\b[^}]*\} from "\.\/friend-slip-parts"/, `${path} takes the friend Duel's picker from its slip parts`);
+    assert.equal((page.match(/<select/g) ?? []).length, 0, `${path} has no native fighter select`);
+    assert.doesNotMatch(page, /PhoneSheet|role="radiogroup" aria-label=\{label\}/, `${path} has no picker of its own`);
+  }
+  assert.doesNotMatch(read("app/play/friend-slip-parts.tsx"), /PhoneSheet|role="radiogroup" aria-label=\{label\}/, "the Duel's own picker is gone");
   assert.doesNotMatch(read("app/today/quarterly-review-panel.tsx"), /function FighterPicker/, "the Review's own picker is gone");
 });
 

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { type EngineAction, type EngineGame, type EngineSeat } from "./engine-session.ts";
 import { ASCEND_STATIONS, promotionComboReward } from "./mat-view.ts";
 import { beltRequirements, beltRoad, promotionThisTurn, stripeStatus, type BeltRequirements, type BeltStop, type StripeStatus } from "../career/belt-progress.ts";
-import { type DeskView, useSeats, type MatCard } from "./mat-parts";
+import { END_TURN_WORDS, type DeskView, useSeats, type MatCard } from "./mat-parts";
 import { durabilityOn } from "./durability";
 import { WearGlyph } from "./durability-parts";
 import { useBackCloses } from "../shell/use-back-closes";
@@ -126,7 +126,7 @@ export function AscendDesk({ game, view, legal, onView, onAct, onInspect, onClos
           : <div className="ascend-guide-actions">
             {promote && view !== "belt" && <button type="button" className="button primary is-ready" onClick={() => onView("belt")}>Promote to {req.next?.name} →</button>}
             {following && <button type="button" className={promote ? "button ghost" : "button primary"} onClick={() => onView(following)}>Next: {STATION_NAME[following]} →</button>}
-            <button type="button" className={following || promote ? "button ghost" : "button primary"} data-tour="desk-finish" onClick={finish}>Finish turn → Hide</button>
+            <button type="button" className={following || promote ? "button ghost" : "button primary"} data-tour="desk-finish" aria-label={END_TURN_WORDS} onClick={finish}>End turn</button>
           </div>}
       </footer>}
     </section>

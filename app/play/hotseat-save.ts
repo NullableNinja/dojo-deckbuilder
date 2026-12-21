@@ -1,20 +1,22 @@
+// Pass-and-play saves (Fight a Friend on one device): the saved friendly match, and the visit marker that lets only
+// the tab playing it resume it on the mat.
 import type { SavedSession } from "../mat/engine-session.ts";
 import { asObject, defineRecord } from "../platform/save-record.ts";
 import { saveKey } from "../platform/save-manifest.ts";
 import { tryRemove, tryWrite, visitStorage } from "../platform/save-store.ts";
-import type { FriendMeta } from "./friend-duel.ts";
+import { isOrders, type FriendMeta } from "./friend-duel.ts";
 import type { LaunchRequest } from "./launch-queue.ts";
 
 export type HotseatMatch = { saved: SavedSession; meta: FriendMeta; viewSeat: number };
 
 export const hotseatRecord = defineRecord<HotseatMatch | null>({
-  key: saveKey("paper-fu-hotseat-v1"), version: 1, empty: () => null,
+  key: saveKey("paper-fu-hotseat-v1"), version: 1, empty: () => null, label: "Pass-and-Play friendly",
   parse(value) {
     const match = asObject(value), meta = asObject(match?.meta), saved = asObject(match?.saved);
     const setup = asObject(saved?.setup), event = asObject(setup?.event);
     if (!meta || meta.kind !== "hotseat" || typeof meta.id !== "string" || !meta.id
       || !Array.isArray(meta.names) || meta.names.length !== 2 || !meta.names.every((name) => typeof name === "string")
-      || !Array.isArray(meta.orders) || meta.orders.length !== 2 || !meta.orders.every((order) => order === "ask")) return null;
+      || !isOrders(meta.orders)) return null;
     if (!saved || (saved.format !== 1 && saved.format !== 2) || !Array.isArray(saved.decisions)
       || !setup || setup.mode !== "quick-duel" || !Number.isInteger(setup.seed) || typeof setup.rulesVersion !== "string"
       || !Array.isArray(setup.fighters) || setup.fighters.length !== 2 || !setup.fighters.every((fighter) => typeof fighter === "string")

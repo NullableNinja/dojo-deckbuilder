@@ -17,7 +17,7 @@ import { serializeRoute } from "../shell/routing";
 /** A small picture of a cosmetic: the card back itself, a mat in its frame, the board token, or the title plate. */
 export function CosmeticSwatch({ slot, item }: { slot: Slot; item: Cosmetic }) {
   const key = item.id.split(":")[1];
-  if (slot === "cardBack") return <span className={`cosmetic-back cosmetic-back--${key}`} aria-hidden="true"><b>Paper-Fu</b><small>Department issue</small></span>;
+  if (slot === "cardBack") return <span className={`cosmetic-back cosmetic-back--${key}`} aria-hidden="true"><b>Dojo</b><small>Department issue</small></span>;
   if (slot === "matFrame") return <span className={`wardrobe-frame wardrobe-frame--${key}`} aria-hidden="true"><i /></span>;
   if (slot === "boardToken") return <span className="wardrobe-token" aria-hidden="true"><BoardTokenArt id={item.id} /></span>;
   return <span className={`wardrobe-title${item.entitlement ? ` wardrobe-title--${key}` : ""}`} aria-hidden="true">{item.name}</span>;

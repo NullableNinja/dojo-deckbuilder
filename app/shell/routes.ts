@@ -1,3 +1,4 @@
+// The route table: one row per page the shell can show (the long note on ROUTES below says how to add one).
 import type { ComponentProps, ComponentType } from "react";
 import headerCardsUrl from "../assets/art/cards-archive-v3.webp";
 import headerRulesUrl from "../assets/art/full-rules-field-guide-v1.webp";
@@ -66,6 +67,7 @@ type RowInput<Id extends SitePage, Also extends SitePage, Props> = Omit<RouteRow
 const row = <Id extends SitePage, Also extends SitePage = never, Props = object>(input: RowInput<Id, Also, Props>) => input as RouteRow;
 
 export const ROUTES: readonly RouteRow[] = [
+  row({ hash: "bulletin", id: "bulletin", loading: "page", page: lazyWithRetry(() => import("../home/bulletin-board")), props: (route) => ({ focusIncident: route.notice === "weekly-incident" }), title: "Department Bulletin · Dojo Deckbuilder" }),
   row({ hash: "campaigns", id: "campaigns", loading: "mat", page: lazyWithRetry(() => import("../story/story-home")), props: (route) => ({ board: route.story.view === "board", ledger: route.story.view === "ledger", ledgerChapter: route.story.chapterId, nightShift: route.story.view === "night-shift" }) }),
   row({ hash: "cards", id: "cards", loading: "page", page: lazyWithRetry(() => import("../cards/card-pages").then((module) => ({ default: module.CardsPage }))), props: (route) => ({ cardId: route.cardId, view: route.view, headerArt: headerCardsUrl }), preload: ["card", "printing"] }),
   row({ hash: "collection", id: "collection", loading: "page", page: lazyWithRetry(() => import("../cards/card-pages").then((module) => ({ default: module.CollectionRoute }))), props: (route) => ({ routeTab: route.tab, seriesId: route.seriesId }) }),

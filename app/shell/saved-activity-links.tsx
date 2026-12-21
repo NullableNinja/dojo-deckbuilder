@@ -1,3 +1,4 @@
+// Links back to anything the player left in progress: a match on the mat, Story Mode or the Night Shift, a Ladder run.
 import { fieldTestStatus } from "../ladder/ladder-status";
 import { readHiringRecovery } from "../ladder/hiring/temp-contract-record";
 import { readSavedMatch } from "../mat/saved-match";
@@ -8,7 +9,7 @@ import { readRoute, replaceRoute, serializeRoute, type SiteRoute } from "./routi
 export function SavedActivityLinks() {
   const links: { route: SiteRoute; label: string }[] = [];
   const match = readSavedMatch();
-  if (match) links.push({ route: { page: "playtest" }, label: `Resume ${match.label}` });
+  if (match) links.push({ route: { page: "playtest", resume: true }, label: `Resume ${match.label}` });
   const story = readStoryRecovery();
   if (story.board) links.push({ route: { page: "campaigns", story: { view: "board" } }, label: story.board === "night" ? "Resume Night Shift" : "Resume Story Mode" });
   if (story.parkedChapter || story.parkedShift) links.push({

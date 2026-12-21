@@ -97,3 +97,25 @@ test("the Guarded outline sits on the bar's ink border, 3:1 against it in both t
     assert.ok(ratio >= 3, `${theme}: the guard outline on the stage edge is ${ratio.toFixed(2)}:1`);
   }
 });
+
+test("each status is one colour on the card and on the bar: the card's tabs alias the HP bar's status hues (FV-6)", () => {
+  const fx = readCss("app/mat/arena-card-fx.css");
+  const light = fx.slice(fx.indexOf("  .arena-card-fx {"), fx.indexOf("\n  }", fx.indexOf("  .arena-card-fx {")));
+  const dark = fx.slice(fx.indexOf(':root[data-theme="dark"] .arena-card-fx {'), fx.indexOf("\n  }", fx.indexOf(':root[data-theme="dark"] .arena-card-fx {')));
+  for (const [card, status] of [["--fx-burn", "--pf-status-fire"], ["--fx-poison", "--pf-status-poison"], ["--fx-wetfloor", "--pf-status-water"], ["--fx-shock", "--pf-status-shock"]]) {
+    assert.match(light, new RegExp(`${card}: var\\(${status}\\);`), `${card} is ${status}`);
+    assert.doesNotMatch(dark, new RegExp(`${card}:`), `${card} has no night value of its own: ${status} carries it`);
+  }
+});
+
+test("the table HUD's track is the board charcoal, not a hardcoded wine (FV-8)", () => {
+  const mat = readCss("app/mat/mat.css");
+  assert.match(mat, /\.playtest-shell\.mat-v3 \.battle-hud-fighter > div > i \{[^}]*background: var\(--pf-board-charcoal\) !important;/);
+  assert.doesNotMatch(mat, /#3a1a1a/i);
+});
+
+test("the rising Poisoned bubbles stay round: no HUD track rule reaches every i in the fighter's HUD", () => {
+  const mat = readCss("app/mat/mat.css");
+  assert.doesNotMatch(mat, /\.battle-hud-fighter(?:--ai)? i\s*[,{]/, "a track rule names the track (> div > i), not every i");
+  assert.match(readCss(FILE), /\.hp-bubbles i \{[^}]*width: 6px; height: 6px;[^}]*border-radius: 50%;/);
+});

@@ -7,7 +7,7 @@ import { searchSecondPrinting, searchSecondPrintingSeries, secondPrintingSeriesO
 import CANONICAL_RULES from "../data/rules.json";
 import type { SiteRoute } from "./routing";
 import { PLACES as SITE_PLACES, placeRoute } from "./site-navigation";
-import { isStamped, MANUAL_TABS, searchManual } from "../learn/field-manual";
+import { MANUAL_TABS, searchManual } from "../learn/field-manual";
 import { normalizeSearchQuery, SEARCH_GROUP_ORDER, type SearchResult } from "./search-text";
 import { placeMatches, SEARCH_SHORTCUTS, type SearchPlace } from "./search-shortcuts";
 import { chapterNumber, RULE_CHAPTERS, type RuleBlock, type RuleChapter } from "../learn/rule-chapters";
@@ -121,7 +121,7 @@ const PLACES: SearchPlace[] = [
   { title: "The Arc Ledger", detail: "Story Mode · every arc's chapters, Gold Stars and best runs", keywords: ["arc ledger", "ledger", "best runs", "highlight binder"], route: { page: "campaigns", story: { view: "ledger" } } },
   // Supporting the game (app/platform/support.ts): found by the words players use, it opens the Field Manual's About note, which
   // carries the link. Only while a support page is set.
-  ...(SUPPORT_URL ? [{ title: "Buy the dojo a coffee", detail: "Paper-Fu is free: support it on Buy Me a Coffee", keywords: ["coffee", "buy me a coffee", "support", "donate", "donation", "tip", "tip jar"], route: { page: "manual" } as SiteRoute }] : []),
+  ...(SUPPORT_URL ? [{ title: "Buy the dojo a coffee", detail: "Dojo Deckbuilder is free: support it on Buy Me a Coffee", keywords: ["coffee", "buy me a coffee", "support", "donate", "donation", "tip", "tip jar"], route: { page: "manual" } as SiteRoute }] : []),
 ];
 const placeResults = (term: string): SearchResult[] => PLACES
   .filter((place) => placeMatches(place, term))
@@ -160,7 +160,7 @@ export function searchDojo(query: string): SearchResult[] {
   const manual: SearchResult[] = searchManual(query).map((entry) => ({
     type: "manual",
     title: entry.term,
-    detail: `${MANUAL_TABS.find((tab) => tab.id === entry.tab)?.label} · ${entry.topic}${isStamped(entry) ? " · draft" : ""}`,
+    detail: `${MANUAL_TABS.find((tab) => tab.id === entry.tab)?.label} · ${entry.topic}`,
     body: entry.gist,
     identifier: entry.id,
     route: { page: "manual", tab: entry.tab, entry: entry.id },

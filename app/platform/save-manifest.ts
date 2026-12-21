@@ -91,6 +91,9 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   ...local("progress", ["paper-fu-temp-contract-v1"]),
   // Office Memos (app/play/office-memos/memo-store.ts): the house memos saved here and the memo the next friendly plays under.
   ...local("setting", ["paper-fu-office-memos-v1"]),
+  // The last pass-and-play slip (app/play/pass-and-play-slip.ts): names, fighters, Escalate and how defenses are answered.
+  // The friends' names are this player's, so the slip moves with the account slot and never shows to the next player.
+  ...local("setting", ["paper-fu-pass-and-play-slip-v1"], { player: true }),
   ...local("setting", [
     "paper-fu-theme", "paper-fu-sound-v1", "paper-fu-edition-v1", "ddb-experiments", "paper-fu-library-layout-v1",
     "paper-fu-card-layout-v1", "paper-fu-card-face-v1", "paper-fu-commentary-v1", "paper-fu-field-test-watch", "ddb-field-settings",
@@ -157,6 +160,10 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   ...local("device", ["paper-fu-job-board-v1-backup"], { heavy: true, player: true }),
   // The career's previous good record (app/career/career.ts restores a damaged career from it): the player's, like the career.
   ...local("internal", ["paper-fu-career-v1-backup"], { player: true }),
+  // Saved progress this build could not read, kept aside before it was written over (app/platform/unreadable-saves.ts):
+  // one stash per record (`paper-fu-unreadable-v1.<record>`, the latest text only). On this device only: never synced,
+  // never in a save file or code.
+  ...local("internal", ["paper-fu-unreadable-v1."], { family: true }),
   // Account slots (app/platform/account-slots.ts): which account the records in use belong to and whether the guest's progress
   // was offered, and one stash per account (`paper-fu-slot-v1.<account id>`) and for the guest (`paper-fu-slot-v1.guest`).
   // Device bookkeeping: never exported or synced.
@@ -182,6 +189,8 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
     "coffee-visit-start",
     // The Desk drawer the player had open (app/shell/desk.tsx), for the rest of the visit.
     "desk-drawer",
+    // Play showed the mat when this tab last unloaded, so a reload reopens the kept match (app/play/play-opening.ts).
+    "play-mat-on-screen",
     // The sign-in reminder has shown in this tab (it shows at most once per visit).
     "signin-reminder-shown",
     // A sign-in link merged this device with the account: the ID card opens on "Welcome back" after the reload, once.

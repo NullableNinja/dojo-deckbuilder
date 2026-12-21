@@ -2,7 +2,7 @@
 // in progress (linking to its board), else the next open chapter, else caught up.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { demoEnv } from "../helpers/story-fixtures.mjs";
+import { demoEnv, unstagedEnv } from "../helpers/story-fixtures.mjs";
 const PKG = demoEnv().pkg;
 import { emptySaga, nextOnDocket, recordChapterResult } from "../../engine/story/saga.mjs";
 import { docketFor } from "../../app/story/story-docket-words.ts";
@@ -26,13 +26,15 @@ test("Home's line reads the save alone (no scripts or boards) and links the run 
   const fresh = docketFrom(null);
   assert.equal(fresh.line, `Next on the docket: ${PKG.chapters.get("parry-1").title}`, "a one-chapter case is named by its title alone");
   assert.deepEqual(fresh.route, { page: "campaigns", story: {} });
-  const saga = { ...emptySaga(PKG), run: { arcId: "arc-031", chapterId: "ch-031-2", seed: 3, actions: [], carry: {}, snapshot: { lap: 2, hp: 18, maxHp: 25, level: 3, peg: "t04" }, bout: null } };
+  const saga = { ...emptySaga(PKG), run: { arcId: "arc-006", chapterId: "ch-006-1", seed: 3, actions: [], carry: {}, snapshot: { lap: 2, hp: 18, maxHp: 25, level: 3, peg: "t04" }, bout: null } };
   const running = docketFrom(JSON.stringify(saga));
-  assert.match(running.line, /^Continue Ch 2 · /);
+  assert.equal(running.line, `Continue ${PKG.chapters.get("ch-006-1").title}`);
   assert.equal(running.detail, "Lap 2 · 18/25 HP · level 3");
   assert.deepEqual(running.route, { page: "campaigns", story: { view: "board" } });
   assert.ok(running.inProgress);
-  assert.equal(running.fighterId, PKG.arcs.get("arc-031").protagonistId);
+  assert.equal(running.fighterId, PKG.arcs.get("arc-006").protagonistId);
+  const locked = { ...saga, run: { ...saga.run, arcId: "arc-031", chapterId: "ch-031-2" } };
+  assert.doesNotMatch(docketFrom(JSON.stringify(locked)).line, /^Continue/, "a run left in a case now coming soon is never offered");
 });
 
 test("Home's line reads an old save against the current arcs: a half-finished arc retold as a case is not 'caught up'", () => {
@@ -42,14 +44,20 @@ test("Home's line reads an old save against the current arcs: a half-finished ar
   assert.match(line.line, /^Next on the docket: /);
 });
 
-test("RT-P4: the first time Home points into a new act it says the act is open; once that act is under way it says 'Next'", () => {
+test("RT-P4: with Act I filed, Home names Act II as coming soon and points at the cases to replay; once it ships, 'Act II is open'", () => {
   const arcOf = (chapterId) => [...PKG.arcs.values()].find((arc) => arc.chapters.includes(chapterId)).id;
   const win = (saga, chapterId) => recordChapterResult(PKG, saga, { arcId: arcOf(chapterId), chapterId, won: true }).saga;
   const actOne = ["parry-1", "bento-1", "ch-006-1", "ch-033-1", "ch-005-1"].reduce(win, emptySaga(PKG));
-  const opened = docketFrom(JSON.stringify(actOne));
-  const bobby = PKG.chapters.get(PKG.arcs.get("arc-031").chapters[0]).title;
+  const waiting = docketFrom(JSON.stringify(actOne));
+  assert.equal(waiting.line, "Act II: coming soon");
+  assert.equal(waiting.detail, "Replay a filed case while it is written");
+  assert.deepEqual(waiting.route, { page: "campaigns", story: {} }, "to the Saga, where the filed cases replay");
+  // Once Act II ships (staging off here), the first line into it says the act is open.
+  const LATER = unstagedEnv().pkg;
+  const opened = docketFor(LATER, JSON.stringify(actOne));
+  const bobby = LATER.chapters.get(LATER.arcs.get("arc-031").chapters[0]).title;
   assert.equal(opened.line, `Act II is open: Ch 1 · ${bobby}`);
-  assert.equal(opened.detail, PKG.arcs.get("arc-031").title);
-  assert.match(docketFrom(JSON.stringify(win(actOne, "ch-031-1"))).line, /^Next on the docket: /, "once Act II is under way the line is the plain docket");
+  assert.equal(opened.detail, LATER.arcs.get("arc-031").title);
+  assert.match(docketFor(LATER, JSON.stringify(recordChapterResult(LATER, actOne, { arcId: "arc-031", chapterId: "ch-031-1", won: true }).saga)).line, /^Next on the docket: /, "once Act II is under way the line is the plain docket");
   assert.match(docketFrom(JSON.stringify(win(emptySaga(PKG), "parry-1"))).line, /^Next on the docket: /, "Act I is the first act: it never 'opens'");
 });

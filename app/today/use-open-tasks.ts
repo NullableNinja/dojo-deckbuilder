@@ -1,20 +1,16 @@
 // The shell's view of what is open today (app/today/open-tasks.ts): read after first paint, again whenever the app
 // comes back to the foreground or the address changes, and once a minute (midnight deals a new day).
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { placeById, type Place } from "../shell/site-navigation";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { placeById, placeKeys, type Place } from "../shell/site-navigation";
 import { openTasks, tasksByKey, type OpenTask, type TaskFacts } from "./open-tasks.ts";
 import { onSaveChange } from "../platform/save-store.ts";
 import { softFailure } from "../platform/soft-failure.ts";
 import { untilLocalMidnight } from "./local-day.ts";
 
-/** The keys a place's tasks also count under: its parent place, its Thumb Tab (`tab:<owner>`) and its Desk drawer. */
-function placeKeys(placeId: string): string[] {
-  const place = placeById(placeId);
-  if (!place) return [];
-  const parent = place.parent ? placeById(place.parent) : null;
-  const drawer = place.drawer ?? parent?.drawer;
-  return [...(parent ? [parent.id] : []), `tab:${place.owner}`, ...(drawer ? [`drawer:${drawer}`] : [])];
-}
+const NO_TASKS: readonly OpenTask[] = [];
+/** The shell's dots handed to pages, so a page's own link to a place shows the dot that led there (review V2). */
+export const TaskDotsContext = createContext<(key: string) => readonly OpenTask[]>(() => NO_TASKS);
+export const useTaskDots = () => useContext(TaskDotsContext);
 
 /** `ready` once the facts are read, so an empty list means "nothing open" rather than "not read yet". */
 type OpenTaskView = { tasks: OpenTask[]; ready: boolean; at: (key: string) => OpenTask[] };
