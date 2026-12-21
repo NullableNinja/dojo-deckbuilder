@@ -4,8 +4,9 @@
 // stops when the player leaves; the run is saved after every step, so the loop resumes from the saved run.
 import { applyStep, decide, stepWords, type OrderContext, type OrderLogEntry, type OrderStep, type StandingOrders, type StopReason } from "../ladder/ladder-orders.ts";
 import { currentStop, isFight, offTheClock, placeWords, walkPlace, type FieldRun } from "../ladder/ladder-run.ts";
-import { matchIdFor, type MatchReceipt } from "../career/career.ts";
+import { matchIdFor, type FilingOptions, type MatchReceipt, type ResultSource } from "../career/career.ts";
 import type { AutoBout } from "../ladder/ladder-bout.ts";
+import { ladderFiling, type ReelSeen } from "../ladder/ladder-merit-stamp.ts";
 
 /** A bout auto-continue played and filed: its result, the log line, and what it paid (null without a career). */
 type FiledBout = { won: boolean; hpAfter: number; opponentHpAfter?: number; opponentId: string; text: string; merit: number | null; unpaid: boolean };
@@ -86,24 +87,41 @@ export function chainTally(run: FieldRun) {
 
 /** Where a bout played on orders is filed: the career's payroll and the fighter's Personnel File. */
 type BoutFilers = {
-  /** The career's one reward door (careerStore.fileResult): the receipt, its Timesheet source, and Keep going unpaid. */
-  fileResult(receipt: Omit<MatchReceipt, "day" | "at">, source: "auto-continue", options: { unpaid: boolean }): { merit: number; eligible?: boolean } | null;
+  /** The career's one reward door (careerStore.fileResult): the receipt, its source, Keep going unpaid and the reel watched. */
+  fileResult(receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource, options: FilingOptions): { merit: number; eligible?: boolean } | null;
   recordPersonnel(entry: { id: string; saved: ReturnType<AutoBout["session"]["save"]>; events: AutoBout["session"]["game"]["events"]; winner: number | null; rounds: number; seat: number; at: string }): void;
 };
 
+const NOT_WATCHED: ReelSeen = { watched: false, speed: 1 };
+
 /**
- * File a bout played on orders (a grudge match files nothing: it is off the clock): paid as an auto-battle charged to the Timesheet's auto-continue source. A bout played
- * unpaid (Keep going unpaid) pays no Merit and goes in no Personnel File, so it earns no Seniority either; the run
- * still moves on. Returns the Merit paid (null without a career).
+ * File a bout played on orders (a grudge match files nothing: it is off the clock). A bout whose reel played on screen
+ * to its end in the Watch view (`seen`) files as `ladder-watched`, like the Ladder's own watched reel: credit keyed to
+ * its seconds and beats, never charged to the Timesheet. Any other bout (the Brief view, a reel skipped or played while
+ * the page was hidden) files as an auto-battle charged to the Timesheet's auto-continue source. A bout played unpaid
+ * (Keep going unpaid) pays no Merit and goes in no Personnel File, so it earns no Seniority either; the run still
+ * moves on. Returns the Merit paid (null without a career).
  */
-export function fileChainBout(bout: Pick<AutoBout, "receipt" | "session">, unpaid: boolean, filers: BoutFilers, at: string): number | null {
+export function fileChainBout(bout: Pick<AutoBout, "receipt" | "session">, unpaid: boolean, filers: BoutFilers, at: string, seen: ReelSeen = NOT_WATCHED): number | null {
   // A grudge match is off the clock: it pays 0 Merit and is never charged to the Timesheet.
   if (offTheClock({ kind: bout.receipt?.event })) return 0;
-  const payroll = bout.receipt ? filers.fileResult(bout.receipt, "auto-continue", { unpaid }) : null;
+  const { source, ...filing } = ladderFiling(seen, "auto-continue");
+  const payroll = bout.receipt ? filers.fileResult(bout.receipt, source, { unpaid, ...filing }) : null;
   if (!unpaid) {
     const saved = bout.session.save();
     const game = bout.session.game;
     filers.recordPersonnel({ id: `${matchIdFor(bout.session.setup)}:${saved.decisions.length}`, saved, events: game.events, winner: game.winner, rounds: game.round, seat: 0, at });
   }
   return payroll && payroll.eligible !== false ? payroll.merit : payroll ? 0 : null;
+}
+
+/**
+ * The run with the bout at `stop` marked as watched (its reel played on screen to its end), so the run's commendation
+ * counts it like a watched reel (engine/ladder/run.mjs recordBout's `watched`). The run is unchanged when no auto
+ * bout was filed at that stop.
+ */
+export function markBoutWatched(run: FieldRun, stop: number): FieldRun {
+  const index = run.bouts.map((bout) => bout.stop === stop && bout.auto).lastIndexOf(true);
+  if (index < 0) return run;
+  return { ...run, bouts: run.bouts.map((bout, at) => (at === index ? { ...bout, watched: true } : bout)) };
 }

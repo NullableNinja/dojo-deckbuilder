@@ -30,15 +30,20 @@ test("Conditioning perks add their max HP to the fighter on its seat only, and a
   assert.equal(game(upgraded(FIGHTERS[0], [perkOf("conditioning"), perkOf("conditioning-ii")])).players[0].maxHp, 32, "both Conditioning levels");
 });
 
-test("a Specialty pick is an opening edge: +1 on the first Attack of the first turn or the first Defense of the match, or +1 Speed in the first round", () => {
+test("a Specialty pick is an opening edge: +1 on the first Attack, or a Guard on the first Defense, of the first turn, or +1 Speed in the first round", () => {
   const g = game(upgraded(FIGHTERS[0], [perkOf("attack-training")]));
   const player = g.players[0];
   for (const turn of [1]) { g.startTurn(player); assert.equal(player.nextAttackPower, 1, `turn ${turn}`); g.hide(player); }
   g.startTurn(player);
   assert.equal(player.nextAttackPower, 0, "once a match");
   const guard = game(upgraded(FIGHTERS[0], [perkOf("defense-training")]));
+  const defender = guard.players[0];
   guard.startTurn(guard.players[1]);
-  assert.deepEqual(perkStatuses(guard.players[0], "modifyGuard").map((status) => [status.amount, status.duration]), [[1, "nextDefense"]]);
+  assert.deepEqual(perkStatuses(defender, "modifyGuard").map((status) => [status.amount, status.duration, status.expires]), [[1, "nextDefense", "endOfTurn"]], "a Guard for this turn's first Defense");
+  guard.expireStatuses(defender, "endOfTurn");
+  assert.equal(perkStatuses(defender, "modifyGuard").length, 0, "unused, it ends with the turn");
+  guard.startTurn(guard.players[1]);
+  assert.equal(perkStatuses(defender, "modifyGuard").length, 0, "one turn a match");
   const plain = game({});
   const quick = game(upgraded(FIGHTERS[0], [perkOf("speed-training")]));
   for (const round of [1]) { quick.round = round; plain.round = round; assert.equal(quick.currentSpeed(quick.players[0]), plain.currentSpeed(plain.players[0]) + 1, `round ${round}`); }
@@ -69,7 +74,7 @@ test("the Signature Finisher replaces the Signature Move: +3, once a match, and 
   assert.equal(perkStatuses(player, "modifyAttackPower").length, 0, "once a match");
 });
 
-test("Second Wind heals 3 the first time a hit leaves the fighter at a third of their HP or less, once a match", () => {
+test("Second Wind heals 2 the first time a hit leaves the fighter at a third of their HP or less, once a match", () => {
   const g = game(upgraded(FIGHTERS[0], [perkOf("second-wind")]));
   const player = g.players[0];
   player.hp = Math.floor(player.maxHp / 2);
@@ -77,19 +82,19 @@ test("Second Wind heals 3 the first time a hit leaves the fighter at a third of 
   assert.equal(player.hp, Math.floor(player.maxHp / 2), "not while above a third");
   player.hp = Math.floor(player.maxHp / 3);
   g.runPerks(player, "afterDamage");
-  assert.equal(player.hp, Math.floor(player.maxHp / 3) + 3);
-  assert.ok(g.events.some((event) => event.type === "perk" && event.player === 0 && event.action === "heal" && event.amount === 3));
+  assert.equal(player.hp, Math.floor(player.maxHp / 3) + 2);
+  assert.ok(g.events.some((event) => event.type === "perk" && event.player === 0 && event.action === "heal" && event.amount === 2));
   player.hp = 3;
   g.runPerks(player, "afterDamage");
   assert.equal(player.hp, 3, "once a match");
 });
 
-test("Mastery: +1 Focus at the start of each of the fighter's first two turns, and the title Legend as a stamp", () => {
+test("Mastery: +1 Focus at the start of the fighter's first turn, and the title Legend as a stamp", () => {
   const g = game(upgraded(FIGHTERS[0], [perkOf("mastery")]));
   const player = g.players[0];
   const before = player.focus;
-  for (const _ of [1, 2, 3]) g.runPerks(player, "startOfTurn");
-  assert.equal(player.focus, before + 2, "the first two turns");
+  for (const _ of [1, 2]) g.runPerks(player, "startOfTurn");
+  assert.equal(player.focus, before + 1, "the first turn only");
   assert.deepEqual(levelOf("mastery").cosmetic, { slot: "title", id: "legend", label: "Legend", stamp: true });
 });
 

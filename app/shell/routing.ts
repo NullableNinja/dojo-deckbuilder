@@ -96,7 +96,7 @@ export type SiteRoute =
    * Play. `format` names the match format being set up (#play/tag-team), so the top bar can say which; `tab` is Boss
    * Blitz's series tab (#play/boss-blitz/cases, where Case Files lives now).
    */
-  | { page: "playtest"; format?: PlayFormat; tab?: PlaySeriesTab }
+  | { page: "playtest"; format?: PlayFormat; tab?: PlaySeriesTab; resume?: true }
   | { page: "learn"; examiner?: string; problem?: string }
   | { page: "quickstart"; topic?: QuickstartTopic }
   /** Story Mode, at #campaigns/story (the page id outlives the retired Campaigns home so every old link still lands). */
@@ -208,6 +208,7 @@ const LEGACY_PLAY_HASH_PAGE = "playtest";
 const LEGACY_PLAY_HASH = /^#\/*playtest(?:[/?].*)?$/i;
 /** Case Files became Boss Blitz's Cases tab (M5): #cases lands there. */
 const CASES_ROUTE = { page: "playtest", format: "boss-blitz", tab: "cases" } as const satisfies SiteRoute;
+/** #play/resume: back to the match kept on the mat. Plain #play opens the game choice. */ export const RESUME_MATCH_ROUTE = { page: "playtest", resume: true } as const satisfies SiteRoute;
 
 /** The desks filed under Today, by their part of the address (#today/jobs). */
 const TODAY_DESKS = ["daily", "jobs", "review"] as const;
@@ -229,6 +230,7 @@ function kataRoute(parts: string[]): SiteRoute {
 function playRoute(parts: string[]): SiteRoute {
   if (nonEmpty(parts[0])?.toLocaleLowerCase() === "friend") { const code = nonEmpty(parts.slice(1).join("/")); return code ? { page: "duel", code } : { page: "duel" }; }
   const format = nonEmpty(parts[0])?.toLocaleLowerCase();
+  if (format === "resume") return RESUME_MATCH_ROUTE;
   if (!isPlayFormat(format)) return { page: "playtest" };
   const tab = nonEmpty(parts[1])?.toLocaleLowerCase();
   return format === "boss-blitz" && (tab === "cases" || tab === "preview") ? { page: "playtest", format, tab } : { page: "playtest", format };
@@ -363,7 +365,7 @@ export function serializeRoute(route: SiteRoute): string {
   switch (route.page) {
     case "home": return "#home";
     case "bulletin": return route.notice ? `#bulletin/${route.notice}` : "#bulletin";
-    case "playtest": return `#${PLAY_HASH_PAGE}${route.format ? `/${route.format}${route.format === "boss-blitz" && route.tab ? `/${route.tab}` : ""}` : ""}`;
+    case "playtest": return route.resume ? `#${PLAY_HASH_PAGE}/resume` : `#${PLAY_HASH_PAGE}${route.format ? `/${route.format}${route.format === "boss-blitz" && route.tab ? `/${route.tab}` : ""}` : ""}`;
     case "learn": return `#learn${route.examiner ? `/${encodePart(route.examiner)}${route.problem ? `/${encodePart(route.problem)}` : ""}` : ""}`;
     case "quickstart": return `#quickstart${route.topic ? `/${route.topic}` : ""}`;
     case "story": return "#story";

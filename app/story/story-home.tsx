@@ -15,6 +15,7 @@ import { loadSagaChapters, sagaChapterReady, sagaEnv } from "./story-package";
 import type { SagaShelf, SpineArc } from "./story-arc";
 import type { ArcCompleteView } from "./story-arc-complete";
 import { actPageClosedBy } from "./story-act-page.ts";
+import { ClosedRunNotice } from "./story-closed-notice";
 import { fileCampaignWin } from "../career/campaign-rewards";
 import { WorldBulletins, type Bulletin } from "./story-world";
 import { sagaNames } from "./story-assets";
@@ -158,7 +159,7 @@ function afterReceipt(env: RunEnv, run: SagaRun, won: boolean): { label: string;
 function DocketNote({ env, saga }: { env: RunEnv; saga: Saga }) {
   const next = nextOnDocket(env.pkg, saga);
   const arc = next.arcId ? env.pkg.arcs.get(next.arcId) : null;
-  const words = next.kind === "caught-up" ? "Every written chapter is filed. More are being written."
+  const words = next.kind === "caught-up" ? (next.comingSoon ? `Act ${next.comingSoon}: coming soon. Replay a filed case while it is written.` : "Every written chapter is filed. More are being written.")
     : `${chapterLabel(arc?.chapters ?? [], next.chapterId, env.pkg.chapters.get(next.chapterId)?.title ?? next.chapterId)}${arc ? `, ${sagaNames.fighter(arc.protagonistId)}'s arc` : ""}`;
   return <p className="saga-note saga-docket-note"><b>Next on the docket</b> {words}</p>;
 }
@@ -331,7 +332,7 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
 
   return <main className="saga-page">
     <Suspense fallback={<p className="saga-watch-loading" role="status">Opening the chapter picker…</p>}>
-      <SagaArcPicker env={env} progress={sagaProgress(saga)} shelf={shelfOf(env, saga)} initialArc={(saga.run?.night ? saga.parkedRun : saga.run)?.arcId} onPlay={play} fresh={!saga.run && !sagaProgress(saga).won.length} />
+      <SagaArcPicker env={env} progress={sagaProgress(saga)} shelf={shelfOf(env, saga)} initialArc={(saga.run?.night ? saga.parkedRun : saga.run)?.arcId} onPlay={play} fresh={!saga.run && !sagaProgress(saga).won.length} notice={<ClosedRunNotice env={env} saga={saga} />} />
     </Suspense>
     <PickerFooter />
   </main>;
