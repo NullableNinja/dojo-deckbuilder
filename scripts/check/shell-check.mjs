@@ -64,7 +64,7 @@ async function serve() {
 const server = flag("--base") ? { base: flag("--base"), stop: () => {} } : await serve();
 const failures = [];
 const browser = await chromium.launch();
-let dockControls = 0;
+let dockControls = { checked: 0, tooTall: [] };
 try {
   for (const [width, height] of SIZES) for (const theme of THEMES) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, serviceWorkers: "block" });
@@ -251,4 +251,5 @@ try {
   server.stop();
 }
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
-console.log(`shell check: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, all clear`);
+console.log(`shell check: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls.checked} controls clear of pinned docks, all clear`);
+if (dockControls.tooTall.length) console.log(`pinned docks: ${dockControls.tooTall.length} focused controls are taller than the room between the top bar and a dock (reported, not failed):\n  ${dockControls.tooTall.join("\n  ")}`);

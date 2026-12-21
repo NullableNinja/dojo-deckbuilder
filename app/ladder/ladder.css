@@ -58,6 +58,7 @@
 /* Once a fighter is selected, Clock in stays in reach above the phone's thumb bar. */
 .field-clock-in { display: flex; justify-content: center; margin-top: 16px; padding: 10px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-lifted); }
 .field-clock-in.pf-pinned-cta { position: sticky; bottom: 16px; z-index: 5; }
+:root:has(.field-clock-in.pf-pinned-cta) { --pf-pinned-dock-height: 72px; } /* pinned at every width: focus lands clear of it (A11Y-K1) */
 .field-clock-in .button { min-height: 48px; width: min(100%, 420px); justify-content: center; }
 .field-pick-record { margin-top: 2px; padding: 2px 8px; color: var(--pf-muted); border: 1px dashed var(--pf-line-strong); border-radius: 999px; font: 800 12px/1.4 var(--pf-label); letter-spacing: .03em; text-transform: uppercase; }
 .field-pick li > button.is-passed .field-pick-record { color: var(--pf-brass-text); border-style: solid; border-color: var(--pf-brass); }
@@ -116,6 +117,7 @@
   }
   .field-bout-controls button { padding-inline: 5px; }
   .field-page .pf-pinned-cta { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 5; }
+  :root:has(.field-page .pf-pinned-cta) { --pf-pinned-dock-height: 96px; } /* pinned up to 860px, not only 760 (A11Y-K1) */
   .field-page .field-offer[aria-pressed="true"] { border-color: var(--pf-action); outline: 2px solid var(--pf-action); background: var(--pf-surface-raised); }
   .field-page .field-offer > span:not(.field-offer-mark) { display: block; overflow: visible; }
   .field-reward-accept, .field-rest .button { width: 100%; min-height: 48px; margin-top: 10px; }

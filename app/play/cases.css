@@ -118,6 +118,7 @@
   .case-disclosure summary { min-height: 44px; padding: 10px; color: var(--pf-ink); font: 800 16px/1.4 var(--pf-label); cursor: pointer; }
   .case-disclosure > p { margin: 0 10px 10px; }
   .case-disclosure .case-team { margin: 0 10px 10px; }
+  :root:has(.case-briefing .bout-fight) { --pf-pinned-dock-height: 56px; } /* pinned up to 860px (A11Y-K1) */
   .case-briefing .bout-fight {
     position: sticky;
     bottom: var(--pf-pinned-bottom);

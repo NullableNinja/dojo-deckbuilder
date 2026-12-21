@@ -111,6 +111,7 @@
   @media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
     .pack-counter-hero { overflow: clip; }
     .pack-counter-open { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 3; }
+    :root:has(.pack-counter-open) { --pf-pinned-dock-height: 72px; } /* sideways too, where 760px is passed (A11Y-K1) */
   }
   @media (max-width: 600px) {
     .series-binder { padding: 12px; }
