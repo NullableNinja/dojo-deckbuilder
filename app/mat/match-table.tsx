@@ -14,6 +14,7 @@ import { useSheetTabTrap } from "./sheet-tab-trap";
 import { useCardMotion } from "../cards/use-card-motion";
 import type { EngineCard } from "./clash-engine.ts";
 import { sceneChangeOf, type CardNameSource } from "./session-card-name.ts";
+import { useSceneRevealQueue, type QueuedReveal } from "./scene-reveal-queue.ts";
 import { EngineSession, type TableOptions, type EngineAction, type EngineGame, type EnginePending, type EngineSeat, type SavedSession } from "./engine-session.ts";
 import { ASCEND_STATIONS, choicePrompt, choiceTitle, draftSheet, standingOfferSheet, findInstance, incomingAttack, latestExchange, livePreviews, matPhase, type PreviewLine } from "./mat-view.ts";
 import { fightLog, fightLogEntries } from "./fight-log.ts";
@@ -236,13 +237,13 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   useSheetTabTrap(equipSheet, Boolean(equipChoices));
   // A quiet Breakthrough offer's sheet, opened from its chip (or at once, for a player who asked for that in Settings).
   const [offerOpen, setOfferOpen] = useState(false);
-  const [sceneReveal, setSceneReveal] = useState<{ key: number; card: MatCard; opening: boolean; leaving: string | null; round: number; showing: boolean } | null>(null);
+  const sceneRevealState = useState<QueuedReveal<MatCard> | null>(null);
+  const [sceneReveal, setSceneReveal] = sceneRevealState;
   const overlayHeld = useShellOverlay();
   const shellRef = useRef<HTMLElement>(null);
   /** When the moment on screen (a hit, a block, a K.O.) has played out; the computer waits for it before moving again. */
   const beatUntil = useRef(0);
   const seenEvents = useRef(game.events.length);
-  const seenLocation = useRef<string | null>(null);
   const reducedMotion = cardMotionDisabled(motion);
   const toast = usePaperToast();
   // Durability (a house rule): which price the Market charges, the mat stamp, and break notices.
@@ -432,23 +433,11 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   // The fight log with Auto's plays marked, once the seat has changed hands.
   const autoLog = useMemo(() => logOpen && auto.switches.length ? autoFightLog(fightLogEntries(game, HUMAN), auto.switches, HUMAN) : null, [logOpen, tick, auto.switches, HUMAN]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The opening Location and every scene change take the stage once.
-  useEffect(() => {
-    const location = game.currentLocation as MatCard | null;
-    if (!location || over || seenLocation.current === location.catalogId) return;
-    const previous = seenLocation.current;
-    seenLocation.current = location.catalogId;
-    // Unattended Auto keeps moving and logs its scenes. When the player is reading an open dialog, keep the
-    // change queued for them and let the dialog finish before revealing it.
-    if (autoOn && !shellOverlayHeld() && !domModalOpen(document)) return;
-    setSceneReveal({ key: Date.now(), card: location, ...sceneChangeOf(game as unknown as CardNameSource, previous), round: game.round, showing: false });
-  }, [tick, over]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // The reveal holds the shell once it opens. Keep it mounted while that hold is active.
-  useEffect(() => {
-    if (!sceneReveal || sceneReveal.showing || over || facingOff || packOpen || overlayHeld || shellOverlayHeld() || domModalOpen(document)) return;
-    setSceneReveal({ ...sceneReveal, showing: true });
-  }, [sceneReveal, over, facingOff, packOpen, overlayHeld]);
+  // The opening Location and every scene change take the stage once, never over Auto (scene-reveal-queue.ts).
+  useSceneRevealQueue(sceneRevealState, {
+    location: game.currentLocation as MatCard | null, round: game.round, tick, over, autoOn, held: facingOff || packOpen || overlayHeld,
+    screenBusy: () => shellOverlayHeld() || domModalOpen(document), sceneChange: (previous) => sceneChangeOf(game as unknown as CardNameSource, previous),
+  });
 
   useCardMotion(shellRef, { deck: ids(human.deck), hand: ids(human.hand), discard: ids(human.discard), playArea: ids(human.played), market: ids(game.market) }, motion, sessionKey);
 
