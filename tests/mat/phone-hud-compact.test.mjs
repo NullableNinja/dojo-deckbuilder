@@ -23,7 +23,8 @@ test("a strip is one 44px row and a Momentum track, in portrait and sideways ali
 test("the strip keeps HP, Focus, the first effect (and how many more) and the name; Stats names what it holds", () => {
   assert.match(hud, /<strong className="pm-hp-value" aria-hidden="true">\{hpBarWords\(seat\.hp, seat\.maxHp, ghost\)\}<\/strong>/, "one HP value; a stood card's projection (W2-14) replaces it only while the card stands");
   assert.match(hud, /className="pm-focus" aria-hidden="true" title=\{`\$\{seat\.focus\} Focus`\}><StatGlyph stat="FP" \/><span>\{seat\.focus\}<\/span><small>FOCUS<\/small>/);
-  assert.match(hud, /\{statuses\[0\] && <span className="pm-status">\{statuses\[0\]\}<\/span>\}\{statuses\.length > 1 && <span className="pm-status">\+\{statuses\.length - 1\}<\/span>\}/);
+  assert.match(hud, /<b>\{title\}<\/b>\{statuses\[0\] && <span className="pm-status">\{statuses\[0\]\}<\/span>\}/, "the first effect is named in the name row");
+  assert.match(hud, /\{statuses\.length > 1 && <button type="button" className="pm-status-more" onClick=\{onStats\}[^>]*><span className="pm-status">\+\{statuses\.length - 1\}<\/span><\/button>\}/, "how many more, as a pill that opens Stats (M1)");
   assert.match(hud, /aria-label=\{`Stats for \$\{fighter\.name\}: Attack \$\{stats\.atk\}, Defense \$\{stats\.def\}, Speed \$\{stats\.speed\}/);
   assert.match(hud, /<MomentumMeter game=\{game\} seat=\{seat\} compact \/>/);
 });
@@ -37,10 +38,10 @@ test("everything that left the strip is in the Stats sheet: every effect, ATK/DE
   assert.match(mat, /mine=\{statsSeat === me\.id\} onCombos=\{\(\) => props\.open\.combos\(me\.id\)\}/);
 });
 
-test("the rail's notes fold after 2s (instantly under reduced motion) and the quiet filing starts below them", () => {
+test("the rail's notes fold after 2s (instantly under reduced motion); the quiet filing sits on the floor, clear of them", () => {
   assert.match(css, /animation: pm-rail-fold \.2s ease-out 2s both;/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.phone-mat \.pm-arena-rail \.pm-location small, \.phone-mat \.pm-arena-rail \.goes-first--phone > b \{ animation-duration: 0s; \} \}/);
-  assert.match(css, /\.pm-clash\.is-quiet \{ top: calc\(var\(--pm-rail-height\) \+ 14px\); \}/);
+  assert.match(css, /\.pm-clash\.is-quiet \{ top: auto; bottom: 6px;/, "M1: a floor chip (tests/mat/phone-mat-faces.test.mjs)");
   assert.match(css, /\.phone-mat \.pm-dock \{ min-height: 120px; \}/);
 });
 
