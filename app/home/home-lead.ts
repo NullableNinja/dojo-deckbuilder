@@ -46,7 +46,7 @@ export function homeLead(hero: HomeHero, ladder: LadderStatus, orientation?: Ori
   if (hero.kind === "match") {
     const { match, faceOff } = hero;
     return {
-      route: { page: "playtest" }, title: "Your match is waiting", detail: `${match.label} · ${match.fighterName ?? fighterName(match.fighterId)}${match.opponentId ? ` vs ${match.opponentName ?? fighterName(match.opponentId)}` : ""}`,
+      route: { page: "playtest", resume: true }, title: "Your match is waiting", detail: `${match.label} · ${match.fighterName ?? fighterName(match.fighterId)}${match.opponentId ? ` vs ${match.opponentName ?? fighterName(match.opponentId)}` : ""}`,
       action: "Resume the match", venue: "office", fighterId: faceOff.fighterId, opponentId: faceOff.opponentId, stamp: "Match on hold",
     };
   }
