@@ -1,8 +1,8 @@
 // The lock notice (mat-clunky PR 3): when the player's own play locks cards that were playable (Stapled after a Block,
 // a Combo that ends their Attacks), one line says why, through the shell's paper toast (a polite live region). It
 // compares the hand's reasons each time the player can act on their own turn (the opponent's Defense in between is
-// part of that turn); the opponent's own turn resets it, and it
-// stays quiet while Auto plays, a dialog is open or the match is over. Read-only: it never touches the game.
+// part of that turn); the opponent's turn, the match's end or Auto taking the seat resets it, and it stays quiet
+// while a dialog is open. Read-only: it never touches the game.
 import { useEffect, useRef } from "react";
 import { usePaperToast } from "../ui/paper-toast-context.ts";
 import { isPlayLock, lockNotice, type HandWhy, type WhyReason } from "./why-chip.ts";
@@ -19,20 +19,30 @@ export function newLockLine(before: HandSnapshot, after: HandSnapshot): string |
   return lockNotice(cause, same.length);
 }
 
-type Watch = { hand: readonly { instanceId?: string }[]; why: HandWhy; ownTurn: boolean; acting: boolean; quiet: boolean; tick: unknown };
+/** What the watcher sees at each render: the hand and its reasons, whose turn it is and whether the player can act. */
+export type LockWatch = { hand: readonly { instanceId?: string }[]; why: HandWhy; ownTurn: boolean; acting: boolean; quiet: boolean };
 
-/** Posts the lock line after a play that locks cards. `ownTurn`: it is the player's turn; `acting`: they can act now. */
-export function useLockNotice({ hand, why, ownTurn, acting, quiet, tick }: Watch): void {
+/**
+ * One look at the hand. The "before" hand is kept through any choice inside the player's own turn (the opponent's
+ * Defense, a Combo's own choices): a lock that lands there still posts. It is forgotten only when the turn is not
+ * the player's: the opponent's turn, the match over, or Auto playing the seat. Pure, so tests can step a session.
+ */
+export function watchStep(last: HandSnapshot | null, { hand, why, ownTurn, acting, quiet }: LockWatch): { last: HandSnapshot | null; line: string | null } {
+  if (!ownTurn) return { last: null, line: null };
+  if (quiet || !acting) return { last, line: null };
+  const now: HandSnapshot = new Map(hand.flatMap((card) => card.instanceId ? [[card.instanceId, playableOrWhy(why(card.instanceId))] as const] : []));
+  return { last: now, line: last ? newLockLine(last, now) : null };
+}
+
+/** Posts the lock line after a play that locks cards (one toast group: a new lock replaces the last line). */
+export function useLockNotice({ tick, ...watch }: LockWatch & { tick: unknown }): void {
   const toast = usePaperToast();
   const last = useRef<HandSnapshot | null>(null);
   useEffect(() => {
-    if (!ownTurn) { last.current = null; return; }
-    if (quiet || !acting) return;
-    const now: HandSnapshot = new Map(hand.flatMap((card) => card.instanceId ? [[card.instanceId, playableOrWhy(why(card.instanceId))] as const] : []));
-    const line = last.current ? newLockLine(last.current, now) : null;
-    last.current = now;
-    if (line) toast({ kind: "note", group: "mat-lock", title: line, duration: 5000 });
-  }, [tick, ownTurn, acting, quiet]); // eslint-disable-line react-hooks/exhaustive-deps
+    const step = watchStep(last.current, watch);
+    last.current = step.last;
+    if (step.line) toast({ kind: "note", group: "mat-lock", title: step.line, duration: 5000 });
+  }, [tick, watch.ownTurn, watch.acting, watch.quiet]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 /** handReasons says NOT NOW for a playable card; a lock is never that, so NOT NOW reads as "not locked". */

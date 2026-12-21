@@ -11,11 +11,12 @@ import { baseRosterData } from "../fixtures/base-roster.mjs";
 
 // Recorded Dec 12 on sp-retire (from sp-switch 87896e89). Re-recorded Dec 18 (mat-clunky PR 3) for logging only: a
 // card's "no more Attacks" restriction now logs fighter-restricted and Stapled's status event names its zone. With
-// those two lines switched off the Dec 12 digests come back byte-identical, so no move or outcome changed.
+// those two lines switched off the Dec 12 digests come back byte-identical, so no move or outcome changed. The
+// report-only line skips the lifecycle telemetry too (Dec 21), as a shuffle report does.
 const GOLDEN = {
-  "quick-duel": "e270c8cb602602faabb64697",
-  "tag-team": "56583798fa69d751a4b164fc",
-  "standard-clash": "66d82a762f41c377e499e3ba",
+  "quick-duel": "ed22a37f5253e3defeef5074",
+  "tag-team": "cea32d6605203cf0c6dcaa74",
+  "standard-clash": "583ecdb4d2ab67d54bf77269",
   "dojo-drama": "ff32023e9481b3c25148718a",
 };
 

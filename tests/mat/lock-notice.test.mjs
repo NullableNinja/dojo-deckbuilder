@@ -1,6 +1,6 @@
 // The lock notice (app/mat/use-lock-notice.ts, mat-clunky PR 3): a play that locks cards that were playable gets one
 // line naming the cause; a lock already there, a hand with nothing newly locked, or the first look at a hand gets none.
-// The hook is wired so the opponent's turn, open dialogs and Auto stay silent (app/mat/match-table.tsx).
+// How the watcher steps through a real session (choices, Auto) is tested in tests/mat/lock-positions.test.mjs.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -25,12 +25,10 @@ test("no line for a lock that was already there, a general lock with no card beh
   assert.equal(newLockLine(hand([]), hand([["a", ban]])), null, "a hand seen for the first time");
 });
 
-test("the mat watches only while the player can act on their own turn, and never under Auto, a dialog or a reveal", () => {
+test("the mat passes the watcher its turn, Auto and dialogs (the behaviour is stepped in tests/mat/lock-positions.test.mjs)", () => {
   const table = readFileSync("app/mat/match-table.tsx", "utf8");
-  assert.match(table, /useLockNotice\(\{ hand: human\.hand, why: handWhy, ownTurn: !over && game\.activePlayer === HUMAN, acting: !autoOn && !game\.pendingChoice, quiet: facingOff \|\| Boolean\(sceneReveal\) \|\| domModalOpen\(document\), tick \}\);/);
-  const hook = readFileSync("app/mat/use-lock-notice.ts", "utf8");
-  assert.match(hook, /if \(!ownTurn\) \{ last\.current = null; return; \}\n    if \(quiet \|\| !acting\) return;/, "the opponent's turn resets the comparison; their Defense inside your turn does not (the Staple lands there)");
-  assert.match(hook, /toast\(\{ kind: "note", group: "mat-lock", title: line, duration: 5000 \}\)/, "one toast group: a new lock replaces the last line");
+  assert.match(table, /useLockNotice\(\{ hand: human\.hand, why: handWhy, ownTurn: !over && !autoOn && game\.activePlayer === HUMAN, acting: !game\.pendingChoice, quiet: facingOff \|\| Boolean\(sceneReveal\) \|\| domModalOpen\(document\), tick \}\);/);
+  assert.match(readFileSync("app/mat/use-lock-notice.ts", "utf8"), /toast\(\{ kind: "note", group: "mat-lock", title: step\.line, duration: 5000 \}\)/, "one toast group: a new lock replaces the last line");
 });
 
 test("with nothing left to play, the action bar says what holds the hand and to move to Ascend", async () => {

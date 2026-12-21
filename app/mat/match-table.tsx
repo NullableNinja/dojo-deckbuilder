@@ -300,7 +300,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const exchange = useMemo(() => turnExchange(latestExchange(game), game), [tick]); // eslint-disable-line react-hooks/exhaustive-deps
   const log = useMemo(() => fightLog(game, HUMAN), [tick, HUMAN]); // eslint-disable-line react-hooks/exhaustive-deps
   const handWhy = handReasons(game, HUMAN); // the why-chips, and the lock notice when a play locks cards (mat-clunky PR 3)
-  useLockNotice({ hand: human.hand, why: handWhy, ownTurn: !over && game.activePlayer === HUMAN, acting: !autoOn && !game.pendingChoice, quiet: facingOff || Boolean(sceneReveal) || domModalOpen(document), tick });
+  useLockNotice({ hand: human.hand, why: handWhy, ownTurn: !over && !autoOn && game.activePlayer === HUMAN, acting: !game.pendingChoice, quiet: facingOff || Boolean(sceneReveal) || domModalOpen(document), tick });
   const incoming = incomingAttack(game, HUMAN);
   const incomingAttacker = game.pendingChoice?.playerId === HUMAN ? game.pendingChoice.attackerId ?? null
     : declared && declared.playerId !== HUMAN && game.players[declared.playerId]?.targetId === HUMAN ? declared.playerId : null;

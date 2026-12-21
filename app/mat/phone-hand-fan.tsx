@@ -139,7 +139,7 @@ function LockTab({ reasons, onList }: { reasons: WhyReason[]; onList: () => void
   const cause = whyChip(locks[0]);
   const count = locks.filter((reason) => whyChip(reason) === cause).length;
   return <button type="button" className="pm-lock-tab" aria-haspopup="dialog" onClick={onList} aria-label={`${count} card${count === 1 ? "" : "s"} locked: ${cause.toLowerCase()}. Open the hand list to see why.`}>
-    <b>{count} LOCKED</b><span aria-hidden="true"> · </span>{cause}
+    <b>{count} LOCKED</b><span className="pm-lock-dot" aria-hidden="true"> · </span>{cause}
   </button>;
 }
 

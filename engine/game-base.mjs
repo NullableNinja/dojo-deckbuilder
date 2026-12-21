@@ -229,8 +229,9 @@ export class Game {
   recordedEventCount() { return this.events.length - this.shuffleStats.total - this.reportOnlyEvents; }
   /** The event log's length without report-only lines: what the boss memo keys on (engine/bots/boss-memo.mjs). */
   decisionLogLength() { return this.events.length - this.reportOnlyEvents; }
-  /** Log a line that only explains (mat-clunky PR 3): like a shuffle report, it never moves the bots' log-keyed choices. */
-  report(event) { this.reportOnlyEvents += 1; return this.emit(event); }
+  /** Log a line that only explains (mat-clunky PR 3): like a shuffle report it goes straight to the log, so it never
+   * moves the bots' log-keyed choices or the lifecycle telemetry. */
+  report(event) { this.reportOnlyEvents += 1; this.events.push({ ...event, round: event.round ?? this.round }); }
 
   /**
    * The generic shuffle effect (core.shuffle; Second Printing programs: action "shuffleDeck"): a seat's deck, with its
