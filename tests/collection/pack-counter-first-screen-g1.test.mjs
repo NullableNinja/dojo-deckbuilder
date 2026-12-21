@@ -31,7 +31,7 @@ test("on phones the Pack Counter eyebrow is for screen readers only", () => {
 test("on phones the wallet chips stay on one line, short, with the long word kept for screen readers", () => {
   assert.match(counterPhone, /\.pack-counter-wallet \{ flex-wrap: nowrap; \}/);
   assert.match(counterPhone, /\.pack-counter-chip \{ white-space: nowrap; \}/);
-  assert.match(counter, /<span className="pack-counter-chip-long">Booster <\/span>\{tickets === 1 \? "Ticket" : "Tickets"\}/);
+  assert.match(counter, /<span><span className="pack-counter-chip-long">Booster <\/span>\{tickets === 1 \? "Ticket" : "Tickets"\}<\/span>/);
   assert.match(counterPhone, /\.pack-counter-chip-long \{[^}]*position: absolute/);
 });
 

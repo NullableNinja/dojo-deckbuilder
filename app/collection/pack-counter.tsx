@@ -142,7 +142,7 @@ function CounterHero({ chosen, action, tickets, cash, onAct, steps }: { chosen: 
       <SegmentedBar owned={chosen.owned} total={chosen.total} label={`${name}: ${chosen.owned} of ${chosen.total} collected`} />
       {goal ? <p className="pack-counter-next pack-counter-goal">{goal}</p> : unlock && <p className="pack-counter-next">{chosen.complete ? "Paid" : "Next unlock"} · <b>{unlock}</b></p>}
       <p className="pack-counter-next pack-counter-wallet" role="group" aria-label="Collection wallet" id="pack-counter-ticket-balance">
-        <span className="pack-counter-chip is-ticket"><b>{tickets}</b> <span className="pack-counter-chip-long">Booster </span>{tickets === 1 ? "Ticket" : "Tickets"}</span><span className="pack-counter-chip is-cash">{cashLabel(cash)}</span>
+        <span className="pack-counter-chip is-ticket"><b>{tickets}</b> <span><span className="pack-counter-chip-long">Booster </span>{tickets === 1 ? "Ticket" : "Tickets"}</span></span><span className="pack-counter-chip is-cash">{cashLabel(cash)}</span>
       </p>
     </div>
     <div className="pack-counter-bag" data-pager-ignore="" {...swipe}><PaperBag key={chosen.id} name={name} note={packSize ? `${plural(packSize, "card")} you do not own` : "Every card collected"} look={chosen.look} /></div>
