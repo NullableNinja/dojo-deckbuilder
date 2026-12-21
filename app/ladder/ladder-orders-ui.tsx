@@ -136,13 +136,23 @@ export function StopCard({ reason, headingRef, onResume, onUnpaid, onDismiss, ch
   </section>;
 }
 
-/** The orders' part of the Run Report: what auto-continue played, what it filed, and every line. */
+/** The run's Merit from orders as one total, so a single bout's small number never reads as the whole story. */
+export function runMeritLine(run: FieldRun) {
+  const tally = chainTally(run);
+  const autoBouts = run.bouts.filter((bout) => bout.auto);
+  // A reel watched to its end counts all its Merit toward the level; a bout on Brief counts a share (the Timesheet's rate).
+  const allWatched = autoBouts.length > 0 && autoBouts.every((bout) => bout.watched);
+  const unpaid = tally.unpaid ? ` ${tally.unpaid} bout${tally.unpaid === 1 ? "" : "s"} played unpaid.` : "";
+  return `+${tally.merit.toLocaleString("en-US")} Merit this run${allWatched ? ", all toward your level" : ""}.${unpaid}`;
+}
+
+/** The orders' part of the Run Report: what auto-continue played, the run's Merit as one total, and every line. */
 export function OrdersTally({ run }: { run: FieldRun }) {
   const tally = chainTally(run);
   if (!run.orderLog?.length) return null;
   return <section className="orders-tally" aria-labelledby="orders-tally-title">
     <h3 id="orders-tally-title">On Standing Orders</h3>
-    <p>{tally.bouts} bout{tally.bouts === 1 ? "" : "s"} on Auto ({tally.won} won) and {tally.choices} choice{tally.choices === 1 ? "" : "s"}. {tally.merit} Merit charged to the Timesheet as auto-continue{tally.unpaid ? `; ${tally.unpaid} bout${tally.unpaid === 1 ? "" : "s"} played unpaid` : ""}.</p>
+    <p>{tally.bouts} bout{tally.bouts === 1 ? "" : "s"} on Auto ({tally.won} won) and {tally.choices} choice{tally.choices === 1 ? "" : "s"}. <b>{runMeritLine(run)}</b></p>
     <details><summary>Every step on orders</summary><OrdersLog entries={run.orderLog} limit={run.orderLog.length} label="Every step on orders" /></details>
   </section>;
 }
