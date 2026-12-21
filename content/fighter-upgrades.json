@@ -13,7 +13,8 @@
     "matchRounds": [5.0, 6.0],
     "refinementWinRatePoints": 3.5,
     "probe": "scripts/probes/fighter-track-levels.mjs",
-    "note": "Owner, Dec 18, 2026: \"I don't want them OP, but it should change the curve a bit and make it more fun.\" Every playing level is felt, level 5 lands near 75% against the same Certified computer, the top stays at or under 87% (the lead's hard ceiling; PR B aims for 85%), and matches stay near 5.5 rounds. The +12.5-point cap (GS-3, GS-10) is revoked (docs/decisions/gold-stars/personnel-track-v2.md)."
+    "note": "Owner, Dec 18, 2026: \"I don't want them OP, but it should change the curve a bit and make it more fun.\" Every playing level is felt, level 5 lands near 75% against the same Certified computer, the top stays at or under 87% (the lead's hard ceiling; PR B aims for 85%), and matches stay near 5.5 rounds. The +12.5-point cap (GS-3, GS-10) is revoked (docs/decisions/gold-stars/personnel-track-v2.md).",
+    "trackTargetWinRate": 0.85
   },
   "fighterTrack": {
     "name": "Personnel Track",
@@ -74,16 +75,16 @@
       "guard": {"first": {"seeds": 6000, "change": 1.8, "margin": 1.4}, "second": {"seeds": 6000, "change": 1.0, "margin": 1.3}}
     },
     "levels": {
-      "1": {"seeds": 600, "winRate": 0.578, "change": 12.0, "margin": 2.7, "rounds": 5.8, "signatureLanded": 0.0, "secondWindFired": 0.0},
-      "2": {"seeds": 600, "winRate": 0.655, "change": 19.7, "margin": 3.9, "rounds": 5.7, "signatureLanded": 0.0, "secondWindFired": 0.0},
-      "3": {"seeds": 600, "winRate": 0.725, "change": 26.7, "margin": 4.2, "rounds": 5.5, "signatureLanded": 0.993, "secondWindFired": 0.0},
-      "4": {"seeds": 600, "winRate": 0.773, "change": 31.5, "margin": 4.1, "rounds": 5.6, "signatureLanded": 0.998, "secondWindFired": 0.53},
-      "5": {"seeds": 600, "winRate": 0.788, "change": 33.0, "margin": 4.4, "rounds": 5.6, "signatureLanded": 0.997, "secondWindFired": 0.502},
-      "6": {"seeds": 600, "winRate": 0.84, "change": 38.2, "margin": 4.4, "rounds": 5.7, "signatureLanded": 1.0, "secondWindFired": 0.402},
-      "7": {"seeds": 600, "winRate": 0.84, "change": 38.2, "margin": 4.4, "rounds": 5.7, "signatureLanded": 1.0, "secondWindFired": 0.402},
-      "8": {"seeds": 600, "winRate": 0.867, "change": 40.8, "margin": 4.3, "rounds": 5.5, "signatureLanded": 1.0, "secondWindFired": 0.362},
-      "9": {"seeds": 600, "winRate": 0.867, "change": 40.8, "margin": 4.3, "rounds": 5.5, "signatureLanded": 1.0, "secondWindFired": 0.362},
-      "10": {"seeds": 600, "winRate": 0.867, "change": 40.8, "margin": 4.3, "rounds": 5.5, "signatureLanded": 1.0, "secondWindFired": 0.362}
+      "1": {"seeds": 600, "winRate": 0.578, "change": 12.0, "margin": 2.7, "rounds": 5.8, "signatureLanded": 0.0, "secondWindFired": 0.0, "fieldPrepUsed": 0.0, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
+      "2": {"seeds": 600, "winRate": 0.61, "change": 15.2, "margin": 3.4, "rounds": 5.7, "signatureLanded": 0.0, "secondWindFired": 0.0, "fieldPrepUsed": 0.0, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
+      "3": {"seeds": 600, "winRate": 0.688, "change": 23.0, "margin": 3.9, "rounds": 5.5, "signatureLanded": 0.992, "secondWindFired": 0.0, "fieldPrepUsed": 0.0, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
+      "4": {"seeds": 600, "winRate": 0.73, "change": 27.2, "margin": 3.9, "rounds": 5.6, "signatureLanded": 0.997, "secondWindFired": 0.548, "fieldPrepUsed": 0.0, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
+      "5": {"seeds": 600, "winRate": 0.767, "change": 30.8, "margin": 4.2, "rounds": 5.5, "signatureLanded": 0.998, "secondWindFired": 0.5, "fieldPrepUsed": 0.0, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
+      "6": {"seeds": 600, "winRate": 0.78, "change": 32.2, "margin": 4.4, "rounds": 5.5, "signatureLanded": 0.995, "secondWindFired": 0.477, "fieldPrepUsed": 0.97, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
+      "7": {"seeds": 600, "winRate": 0.805, "change": 34.7, "margin": 4.3, "rounds": 5.5, "signatureLanded": 0.997, "secondWindFired": 0.413, "fieldPrepUsed": 0.97, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
+      "8": {"seeds": 600, "winRate": 0.827, "change": 36.8, "margin": 4.2, "rounds": 5.4, "signatureLanded": 0.997, "secondWindFired": 0.383, "fieldPrepUsed": 0.97, "lastStandSaved": 0.0, "readTheRoomShown": 0.0},
+      "9": {"seeds": 600, "winRate": 0.827, "change": 36.8, "margin": 4.2, "rounds": 5.4, "signatureLanded": 0.997, "secondWindFired": 0.383, "fieldPrepUsed": 0.97, "lastStandSaved": 0.0, "readTheRoomShown": 1.0},
+      "10": {"seeds": 600, "winRate": 0.845, "change": 38.7, "margin": 4.2, "rounds": 5.4, "signatureLanded": 1.0, "secondWindFired": 0.383, "fieldPrepUsed": 0.97, "lastStandSaved": 0.163, "readTheRoomShown": 1.0}
     }
   }
 }
