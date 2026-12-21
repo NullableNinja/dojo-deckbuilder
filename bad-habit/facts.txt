@@ -1,0 +1,25 @@
+three-phone-390-light: yell=1 habits=3 chip=DISCARD A BAD HABIT
++1 Focus
+three-phone-390-light: second copy standing, commit="none"
+three-phone-390-light: chip 163x46
+three-phone-390-light: after cash habits=2 chip=0
+three-phone-390-dark: yell=1 habits=3 chip=DISCARD A BAD HABIT
++1 Focus
+three-phone-390-dark: second copy standing, commit="none"
+three-phone-390-dark: chip 163x46
+three-phone-390-dark: after cash habits=2 chip=0
+three-desktop-light: yell=1 habits=3 chip=DISCARD A BAD HABIT
++1 Focus
+three-desktop-light: second copy standing, commit="DISCARD FOR +1 FOCUS"
+three-desktop-light: chip 124x44
+three-desktop-light: after cash habits=2 chip=0
+three-desktop-dark: yell=1 habits=3 chip=DISCARD A BAD HABIT
++1 Focus
+three-desktop-dark: second copy standing, commit="DISCARD FOR +1 FOCUS"
+three-desktop-dark: chip 124x44
+three-desktop-dark: after cash habits=2 chip=0
+three-phone-360-dark: yell=1 habits=3 chip=DISCARD A BAD HABIT
++1 Focus
+three-phone-360-dark: second copy standing, commit="none"
+three-phone-360-dark: chip 163x46
+three-phone-360-dark: after cash habits=2 chip=0
