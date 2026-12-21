@@ -69,7 +69,7 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
   // The spotlight's upright card: the picked one, Auto's next play, the one last brought up, else the first playable.
   const [peekId, setPeekId] = useState<string | null>(null);
   const [handTip, setHandTip] = useState(true);
-  const peekIndex = layout !== "spotlight" ? -1 : uprightIndex(cards.map((card) => ({ id: card.instanceId!, playable: enabled(card), junk: card.subtype === "Junk" })), { picked: selectedId, autoPick: auto?.pickId ?? null, peek: peekId });
+  const peekIndex = layout !== "spotlight" ? -1 : uprightIndex(cards.map((card) => ({ id: card.instanceId!, playable: enabled(card), junk: card.subtype === "Junk", action: hand.action(card) })), { picked: selectedId, autoPick: auto?.pickId ?? null, peek: peekId });
   const slots = layout === "wide" ? wideSlots(cards.length, width, cardWidth) : layout === "spotlight" ? spotlightSlots(cards.length, peekIndex, width, cardWidth) : fanSlots(cards.length, width, cardWidth);
   const pickAt = (index: number) => {
     if (auto) return;

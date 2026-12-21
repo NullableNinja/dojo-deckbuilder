@@ -2211,16 +2211,24 @@ export class Game {
     remove(player.hand, card); player.played.push(card); player.focus += focus(card); this.telemetry.focusGenerated += focus(card); this.telemetry.defensePractice += 1; player.practiceUsed = true; this.track(card, "played", player); this.emit({ type: "defense-practice", player: player.id, card: card.catalogId, focus: focus(card) }); return true;
   }
 
+  /** `legal` with one action per decision: the Bad Habit copies are one choice for a bot (the first, as before every copy was offered). */
+  distinctActions(legal) {
+    const firstHabit = legal.find((action) => action.type === "bad-habit-focus");
+    return legal.filter((action) => action.type !== "bad-habit-focus" || action === firstHabit);
+  }
+
+  /** One action per Bad Habit copy in hand (definition.economy.badHabitFocus): the rule lets the player discard any one. */
   badHabitActions(player) {
     const rule = this.definition.economy.badHabitFocus;
     if (!rule || rule.usesPerTurn < 1 || player.badHabitFocusUsed) return [];
-    const card = player.hand.find((candidate) => candidate?.catalogId === rule.catalogId);
-    return card ? [{ type: "bad-habit-focus", playerId: player.id, cardId: card.instanceId }] : [];
+    return player.hand.filter((card) => card?.catalogId === rule.catalogId).map((card) => ({ type: "bad-habit-focus", playerId: player.id, cardId: card.instanceId }));
   }
 
-  cashBadHabit(player) {
+  /** Discard the named Bad Habit copy for Focus; with no cardId (a replay from before copies were named), the first copy. */
+  cashBadHabit(player, cardId) {
     const rule = this.definition.economy.badHabitFocus; if (!rule || rule.usesPerTurn < 1 || player.badHabitFocusUsed) return false;
-    const card = player.hand.find((candidate) => candidate?.catalogId === rule.catalogId); if (!card) return false; remove(player.hand, card); player.discard.push(card); player.focus += Number(rule.focusGain) || 0; this.telemetry.focusGenerated += Number(rule.focusGain) || 0; player.badHabitFocusUsed = true; this.emit({ type: "bad-habit-focus", player: player.id, card: card.catalogId, focus: Number(rule.focusGain) || 0 }); return true;
+    const copies = player.hand.filter((candidate) => candidate?.catalogId === rule.catalogId);
+    const card = cardId === undefined ? copies[0] : copies.find((candidate) => candidate.instanceId === cardId); if (!card) return false; remove(player.hand, card); player.discard.push(card); player.focus += Number(rule.focusGain) || 0; this.telemetry.focusGenerated += Number(rule.focusGain) || 0; player.badHabitFocusUsed = true; this.emit({ type: "bad-habit-focus", player: player.id, card: card.catalogId, focus: Number(rule.focusGain) || 0 }); return true;
   }
 
   // ---- Hands (rules Ch. 9 Weapons, glossary: Slot; definition.equipment.weaponHands) ---------------
@@ -2659,7 +2667,9 @@ export class Game {
     const player = this.players[playerId];
     if (this.phase === "Honor") return [{ type: "pass", playerId }];
     if (this.phase === "Initiate") return [{ type: "pass", playerId }, ...this.tagActions(player), ...this.equipActions(player), ...player.equipment.filter((card) => !this.equipmentIsExhausted(player, card) && this.equipmentHasManualActivation(card)).map((card) => ({ type: "activate-equipment", playerId, cardId: card.instanceId }))];
-    if (this.phase === "Yell") return [...(this.hasStatus(player, "restrictAttack") || !this.legalTargets(player).length ? [] : player.hand.filter((card) => isAttack(card) && this.canPlayCard(player, card)).map((card) => ({ type: "play-attack", playerId, cardId: card.instanceId }))), ...player.hand.filter((card) => this.canPlayYellCard(card) && this.canPlayCard(player, card)).map((card) => ({ type: "play-card", playerId, cardId: card.instanceId })), ...(this.definition.economy.defensePractice.usesPerTurn > 0 && !player.practiceUsed ? player.hand.filter(isDefense).map((card) => ({ type: "practice", playerId, cardId: card.instanceId })) : []), ...this.badHabitActions(player), { type: "pass", playerId }];
+    // The first Bad Habit copy keeps its old place and the others follow Pass, so a replay code (moves stored as indices
+    // into this list, app/replay/replay-code.ts) written before every copy was offered still reads the same moves.
+    if (this.phase === "Yell") return [...(this.hasStatus(player, "restrictAttack") || !this.legalTargets(player).length ? [] : player.hand.filter((card) => isAttack(card) && this.canPlayCard(player, card)).map((card) => ({ type: "play-attack", playerId, cardId: card.instanceId }))), ...player.hand.filter((card) => this.canPlayYellCard(card) && this.canPlayCard(player, card)).map((card) => ({ type: "play-card", playerId, cardId: card.instanceId })), ...(this.definition.economy.defensePractice.usesPerTurn > 0 && !player.practiceUsed ? player.hand.filter(isDefense).map((card) => ({ type: "practice", playerId, cardId: card.instanceId })) : []), ...this.badHabitActions(player).slice(0, 1), { type: "pass", playerId }, ...this.badHabitActions(player).slice(1)];
     if (this.phase === "Ascend") return [
       ...(this.canPromote(player) ? [{ type: "promote", playerId }] : []),
       ...(this.canRecoverTrainingStripe(player) ? [{ type: "recover-training-stripe", playerId }] : []),
@@ -3044,7 +3054,7 @@ export class Game {
     if (action.type === "pass") { if (this.phase === "Honor") this.phase = "Initiate"; else if (this.phase === "Initiate") { this.beginComboTurn(player); for (const card of player.equipment) this.applyCardEffects(player, card, "onInitiate", { opponent: this.opponentOf(player) }); this.phase = "Yell"; this.characterEvent(player, "initiate", {}); } else if (this.phase === "Yell") { this.beginAscend(player); this.phase = "Ascend"; } else if (this.phase === "Ascend") { if (player.marketPurchasesThisAscend === 0) this.recordMarketDecision(player); player.trainingStripes.provisional = false; for (const card of player.equipment) this.applyCardEffects(player, card, "passive", { opponent: this.opponentOf(player), sourceCard: card, ascendCompleted: true }); this.phase = "Hide"; } else if (this.phase === "Hide") { this.hide(player); this.finishTurn(); } return true; }
     if (action.type === "hide" && this.phase === "Hide") { this.hide(player); this.finishTurn(); return true; }
     if (action.type === "tag" && this.phase === "Initiate") return this.tag(player, action.fighterIndex);
-    if (action.type === "bad-habit-focus" && this.phase === "Yell") return this.cashBadHabit(player);
+    if (action.type === "bad-habit-focus" && this.phase === "Yell") return this.cashBadHabit(player, action.cardId);
     if (action.type === "practice" && this.phase === "Yell") return this.practice(player, player.hand.find((card) => card.instanceId === action.cardId));
     if (action.type === "activate-equipment" && this.phase === "Initiate") return this.activateEquipment(player, player.equipment.find((card) => card.instanceId === action.cardId));
     if (action.type === "play-card" && this.phase === "Ascend") { const card = player.hand.find((candidate) => candidate.instanceId === action.cardId); return this.consumablePlayableIn(card, "Ascend") && this.playCard(player, card); }

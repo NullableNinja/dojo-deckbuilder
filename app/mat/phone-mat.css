@@ -303,6 +303,8 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-dock-primary { flex: 1 1 60%; display: grid; place-content: center; color: var(--pf-on-action) !important; background: var(--pf-action); border: 2px solid var(--pf-action); box-shadow: 3px 4px 0 var(--pf-action-deep); }
 .phone-mat .pm-dock-primary.is-promote { color: var(--pf-ink-panel) !important; background: var(--pf-brass-on-ink); border-color: var(--pf-brass); box-shadow: 3px 4px 0 var(--pf-brass-text); }
 .phone-mat .pm-dock-secondary { flex: 1 1 0; color: var(--pm-dock-ink); background: transparent; border: 2px solid color-mix(in srgb, var(--pm-dock-ink) 55%, transparent); }
+/* Cashing a Bad Habit for Focus: brass on the dock's ink, a side action beside the ember lead. */
+.phone-mat .pm-dock-secondary.is-habit { color: var(--pf-brass-on-ink); border-color: var(--pf-brass-on-ink); }
 .phone-mat .pm-dock-buttons > button small { display: block; margin-top: 2px; font: 800 12px/1.2 var(--pf-mono); letter-spacing: 0; text-transform: none; } /* full strength: faded, the damage preview fell to 4.4:1 on ember */
 .phone-mat .pm-dock-buttons > button small i { margin-right: 3px; font-style: normal; }
 .phone-mat .pm-dock-buttons.is-waiting { justify-content: center; min-height: 48px; align-items: center; }

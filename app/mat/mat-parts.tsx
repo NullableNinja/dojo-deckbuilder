@@ -52,7 +52,7 @@ export function bossTitle(game: EngineGame) {
 export function actionHint(action: EngineAction | null) {
   if (!action) return undefined;
   if (action.replaceCardIds?.length) return "Swap Weapon";
-  return ({ "play-attack": "Attack", "play-card": "Play", practice: "Practice", "bad-habit-focus": "+1 Focus" } as Record<string, string>)[action.type];
+  return ({ "play-attack": "Attack", "play-card": "Play", practice: "Practice", "bad-habit-focus": "Discard for +1 Focus" } as Record<string, string>)[action.type];
 }
 
 export function answerHint(choice: EnginePending) {
@@ -77,6 +77,7 @@ function playLabel(card: EngineCard, handChoice: EnginePending | null, action: E
   }
   if (handChoice) return `${answerHint(handChoice)} · ${card.name}`;
   if (action?.type === "play-attack") return "Declare Attack →";
+  if (action?.type === "bad-habit-focus") return actionHint(action)!;
   return `${actionHint(action) ?? "Play"} · ${card.name}`;
 }
 
@@ -217,6 +218,10 @@ export function dockButtons(state: DockState): MatButton[] {
   if (selectedUse) buttons.push({ id: "use", label: playLabel(selectedUse, handChoice, primaryAction(legal, selectedUse)), tone: "primary", run: () => commit(selectedUse) });
   if (phase === "player-initiate" && pass) buttons.push({ id: "to-yell", label: "Start attacking →", tone: lead(Boolean(selectedUse)), run: () => act(pass) });
   if (phase === "player-yell" && pass) buttons.push({ id: "to-ascend", label: "Done · Upgrade →", tone: lead(Boolean(selectedUse)), run: () => act(pass) });
+  // Any Bad Habit copy cashes for Focus: one press, no stand (a card that stands has its own commit). Never automatic:
+  // keeping Junk in hand can matter (a Junk-bottoming Guard).
+  const habit = phase === "player-yell" && !selected ? legal.find((action) => action.type === "bad-habit-focus") : undefined;
+  if (habit) buttons.push({ id: "bad-habit", label: `Discard a ${human.hand.find((card) => card.instanceId === habit.cardId)?.name ?? "card"} · +1 Focus`, tone: "secondary", className: "is-habit", run: () => act(habit) });
   if (phase === "player-ascend") {
     if (recover && !promote) buttons.push({ id: "stripe", label: `Spend Stripe · +${stripeHeal()} HP`, tone: "secondary", className: "is-stripe", run: () => act(recover) });
     if (promote) buttons.push({ id: "promote", label: `Promote to ${game.definition.progression.belts[human.beltIndex + 1]?.name} Belt →`, tone: "primary", className: "is-promote", run: () => deskAct(promote) });

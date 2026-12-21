@@ -4,6 +4,7 @@
 // Swiping along the hand or pressing ← → brings another card upright; a tap picks a card as before. The other layouts
 // are the player's to choose in Settings › Play (owner: "maybe those are optional settings ... so that users can
 // choose what works for them"): the wide fan, the rail and the classic fan.
+import { HAND_PRIORITY } from "./hand-action.ts";
 export type HandLayout = "spotlight" | "wide" | "rail" | "fan";
 /** `behind`: which side of the upright card a spotlight card sits on (its name strip runs down that outer edge). */
 export type HandSlot = { x: number; rotate: number; drop: number; scale?: number; z?: number; behind?: -1 | 1 };
@@ -87,17 +88,21 @@ export function spotlightSlots(count: number, at: number, width: number, cardWid
 }
 
 /** What the spotlight needs to know about each card to choose the one that stands up. */
-type UprightCard = { id: string; playable: boolean; junk: boolean };
+/** A hand card for the upright pick; `action` is its primary action's type (app/mat/hand-action.ts primaryAction). */
+type UprightCard = { id: string; playable: boolean; junk: boolean; action?: string | null };
+/** A playable card's rank: its action's place in HAND_PRIORITY (an Attack before a Bad Habit's +1 Focus). */
+const actionRank = (card: UprightCard) => { const at = card.action ? HAND_PRIORITY.indexOf(card.action) : -1; return at < 0 ? HAND_PRIORITY.length : at; };
 
 /**
  * Which card stands upright: the one picked, else the one Auto is about to play, else the one last brought up, else
- * the first playable card, else the first that is not Junk, else the middle of the hand.
+ * the playable card whose action ranks first (HAND_PRIORITY; the leftmost among equals), else the first that is not
+ * Junk, else the middle of the hand.
  */
 export function uprightIndex(cards: UprightCard[], { picked = null, autoPick = null, peek = null }: { picked?: string | null; autoPick?: string | null; peek?: string | null } = {}): number {
   if (!cards.length) return -1;
   for (const id of [picked, autoPick, peek]) { const at = id ? cards.findIndex((card) => card.id === id) : -1; if (at >= 0) return at; }
-  const playable = cards.findIndex((card) => card.playable);
-  if (playable >= 0) return playable;
+  const playable = cards.map((card, at) => ({ card, at })).filter(({ card }) => card.playable);
+  if (playable.length) return playable.reduce((best, next) => actionRank(next.card) < actionRank(best.card) ? next : best).at;
   const notJunk = cards.findIndex((card) => !card.junk);
   return notJunk >= 0 ? notJunk : Math.floor((cards.length - 1) / 2);
 }
