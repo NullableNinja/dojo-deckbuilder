@@ -20,6 +20,8 @@ const AWAY_KEY = saveKey("auto-finished-v1");
 export const AUTO_FINISHED_EVENT = "paper-fu-auto-finished";
 /** Fired on the window when a bout moves into the pop-up (app/mat/live-bout.ts), so the shell loads the pop-up at once. */
 export const LIVE_BOUT_EVENT = "paper-fu-live-bout";
+/** Fired on the window when a finished bout's card is put away (Done), so a page holding back for it carries on. */
+export const FINISHED_PUT_AWAY_EVENT = "paper-fu-auto-finished-put-away";
 /** Fired on the window when the pop-up hands its bout back to the mat, so a Play page already open opens the mat on it. */
 export const LIVE_RETURN_EVENT = "paper-fu-live-bout-return";
 
@@ -47,6 +49,7 @@ export function keepFinishedAway(finished: FinishedAway, storage: Store | null =
 
 export function clearFinishedAway(storage: Store | null = browserStorage()) {
   tryRemove(storage, AWAY_KEY); // storage blocked: nothing kept
+  try { if (typeof window !== "undefined") window.dispatchEvent(new Event(FINISHED_PUT_AWAY_EVENT)); } catch { /* no window events (Node) */ }
 }
 
 /** The mat's saved duel, or null (unreadable, blocked or none). */

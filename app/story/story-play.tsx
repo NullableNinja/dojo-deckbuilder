@@ -22,6 +22,7 @@ import { GambleWheel, type WheelDraw } from "./story-wheel";
 import { quickFileBout, useOddsList } from "./story-odds";
 import { oddsChange } from "../../engine/story/odds.mjs";
 import { sagaTable } from "./story-launch";
+import type { PopUpHold } from "./story-bout-return";
 import { meritNote, payStoryAuto } from "./story-pay";
 import { boutMerit, type BoutMerit } from "../result/finished-bouts.ts";
 import { wholeOpponentHp } from "./story-store";
@@ -71,6 +72,8 @@ type SagaPlayProps = {
   /** The bout waiting now is still on the mat, mid-fight: the bout card offers to go back to it. */
   boutOnMat?: boolean;
   onResumeBout?: () => void;
+  /** The live bout pop-up holds a Story bout (playing it, or its result until Done): the board's sheets wait for it. */
+  popUpHold?: PopUpHold;
 };
 
 type Anim = { from: string; path: string[]; at: number; tumbling: boolean } | null;
@@ -79,6 +82,12 @@ const AUTO_PAUSE_MS = 600;
 const WAIT_FOR_DECISION: Partial<Record<Decision["kind"], string>> = {
   keep: "Choose a die to keep.", branch: "Choose the next route.", scene: "Finish the scene to continue.",
   bout: "Choose how to play the bout.", choice: "Make the event choice.", levelUp: "Choose your level-up perk.",
+};
+
+/** What the dock says while the live bout pop-up holds the run's bout. */
+const POP_UP_WORDS: Record<NonNullable<PopUpHold>, string> = {
+  playing: "Playing in the pop-up. The board carries on when Auto finishes the bout.",
+  result: "Bout filed. Press Done in the pop-up to carry on.",
 };
 
 function useBoardClipping(active: boolean) {
@@ -107,7 +116,7 @@ function useBoardClipping(active: boolean) {
   return { frameRef, clipped };
 }
 
-export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedActions = [], carry, still, onChange, canFileBout, sceneCheckpoint, onSceneCheckpoint, onBout, onExit, onNext, nextLabel, granted = null, shardFiled = null, receiptExtra, stamp = null, boutOnMat = false, onResumeBout }: SagaPlayProps) {
+export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedActions = [], carry, still, onChange, canFileBout, sceneCheckpoint, onSceneCheckpoint, onBout, onExit, onNext, nextLabel, granted = null, shardFiled = null, receiptExtra, stamp = null, boutOnMat = false, onResumeBout, popUpHold = null }: SagaPlayProps) {
   const start = useMemo(() => createChapterRun(env, { arcId, chapterId, seed, carry }), [env, arcId, chapterId, seed]); // eslint-disable-line react-hooks/exhaustive-deps
   const [run, setRun] = useState<{ state: RunState; actions: RunAction[] }>(() => {
     try { return { state: replay(env, start, savedActions), actions: [...savedActions] }; } catch (error) { softFailure("saga-chapter-start", error); return { state: start, actions: [] }; }
@@ -196,7 +205,7 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
       .catch((error) => { softFailure("saga-quick-file", error); return setNotes(["Quick-file could not run here: fight it or watch it"]); })
       .finally(() => setQuickBusy(false));
   };
-  const sheetsOpen = !busy && !menu && !wheel;
+  const sheetsOpen = !busy && !menu && !wheel && !popUpHold;
   // Auto-play (framework §7): the engine says what it may do; anything it returns null for waits for the player.
   const autoNext = prefs.autoRoll && sheetsOpen && !peek && !autoHeld && !mapExpanded && (decision.kind === "roll" || decision.kind === "keep") ? autoPlayStep(env, run.state, { steer: prefs.autoSteer }) : null;
   useEffect(() => {
@@ -238,10 +247,11 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
     </div>{/* Pinned Stop bar while Autopilot runs (saga-stopbar.tsx). */}<StopAutopilot on={prefs.autoRoll} busy={busy} onStop={() => savePrefs({ ...prefs, autoRoll: false, autoSteer: false })} />
     <footer className="saga-dock">
       {/* Always mounted while the run is on the board: rolls, hops and sheets never take it away (owner, Dec 12). */}
-      <Autopilot mode={autopilotMode({ roll: prefs.autoRoll, steer: prefs.autoSteer })} running={Boolean(autoNext) || (prefs.autoRoll && busy)} waitsFor={WAIT_FOR_DECISION[decision.kind]}
+      <Autopilot mode={autopilotMode({ roll: prefs.autoRoll, steer: prefs.autoSteer })} running={Boolean(autoNext) || (prefs.autoRoll && busy)} waitsFor={popUpHold ? POP_UP_WORDS[popUpHold] : WAIT_FOR_DECISION[decision.kind]}
         onHold={(held) => { if (held) window.clearTimeout(autoTimer.current); setAutoHeld(held); }}
         onChange={(mode) => { const next = autopilotPrefs(mode); savePrefs({ ...prefs, autoRoll: next.roll, autoSteer: next.steer }); }} />
-      {(decision.kind === "roll" || decision.kind === "keep") ? <SagaDice decision={decision} pocket={described.strip.pocket} pocketNames={run.state.pocket.map((entry: { die: string }) => dieName(entry.die))} dieName={dieName} trayName={trayName} trayText={trayText} space={spaceOf} tumbling={Boolean(anim?.tumbling)} busy={busy && !anim?.tumbling} onAct={act} onFocusKeep={setFocusKeep}
+      {popUpHold ? <p className="saga-dock-wait" role="status">{POP_UP_WORDS[popUpHold]}</p>
+        : (decision.kind === "roll" || decision.kind === "keep") ? <SagaDice decision={decision} pocket={described.strip.pocket} pocketNames={run.state.pocket.map((entry: { die: string }) => dieName(entry.die))} dieName={dieName} trayName={trayName} trayText={trayText} space={spaceOf} tumbling={Boolean(anim?.tumbling)} busy={busy && !anim?.tumbling} onAct={act} onFocusKeep={setFocusKeep}
           auto={{ steer: prefs.autoSteer, running: Boolean(autoNext) }} />
         : <p className="saga-dock-wait">{busy ? "Moving…" : decision.kind === "bout" ? "A bout is waiting." : "Your decision is open."}</p>}
     </footer>
