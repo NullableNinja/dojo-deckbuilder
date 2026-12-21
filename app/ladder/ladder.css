@@ -299,8 +299,10 @@
   .field-page--run .field-offers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .field-page--run .field-offer { grid-template-columns: minmax(0, 1fr); }
   .field-page--run .field-offer img, .field-page--run .field-offer-mark { grid-row: auto; height: 40px; }
-  /* The fighter pick keeps its title and the Building Notice above the roster. */
+  /* The fighter pick opens on its record strip and the Building Notice: the title is the shell bar's (W2-01), so the
+     hero is no longer a box of its own, only the strip inside it. */
   .field-page:not(.field-page--run, .field-page--ended) > .page-hero :is(.page-hero-intro, .page-hero-more) { display: none; }
+  .field-page:not(.field-page--run, .field-page--ended) > .page-hero { padding: 0; border: 0; background: none; box-shadow: none; }
 }
 
 @media (max-width: 1099px) and (max-height: 410px) and (orientation: landscape) {

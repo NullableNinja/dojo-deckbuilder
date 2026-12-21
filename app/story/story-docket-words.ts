@@ -22,6 +22,8 @@ function actJustOpened(pkg: any, saga: any, arcId: string): string | null { // e
 export function docketFor(pkg: any, text: string | null): Docket { // eslint-disable-line @typescript-eslint/no-explicit-any
   const saga = alignArcs(pkg, parseSaga(text));
   const next = nextOnDocket(pkg, saga);
+  // Every live case filed: name the act still being written and point at the cases to replay, never into it.
+  if (next.kind === "caught-up" && next.comingSoon) return { line: `Act ${next.comingSoon}: coming soon`, detail: "Replay a filed case while it is written", route: { page: "campaigns", story: {} }, fighterId: null, inProgress: false };
   if (next.kind === "caught-up") return { line: "Every written chapter is filed", detail: "More are being written", route: { page: "campaigns", story: { view: "ledger" } }, fighterId: null, inProgress: false };
   const arc = pkg.arcs.get(next.arcId);
   const title = chapterLabel(arc?.chapters ?? [], next.chapterId, pkg.chapters.get(next.chapterId)?.title ?? next.chapterId);

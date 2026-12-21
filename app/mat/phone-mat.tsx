@@ -216,8 +216,8 @@ function PhoneHud({ game, seat, side, ghost, name, kicker, onStats, onLoadout }:
         <i className="pm-hp-fill" style={{ width: `${percent}%` }} />
         {ghost && <i className={`pm-hp-ghost${ghost.lethal ? " is-lethal" : ""}`} style={{ left: `${ghost.from}%`, width: `${ghost.width}%` }} />}
         {healed > 0 && <i key={healed} className="pm-hp-heal" />}
-        <strong>{hpBarWords(seat.hp, seat.maxHp, ghost)}</strong>
       </div>
+      <strong className="pm-hp-value" aria-hidden="true">{hpBarWords(seat.hp, seat.maxHp, ghost)}</strong>
       <MomentumMeter game={game} seat={seat} compact />
       {side === "ai" && seat.roster && <ol className="pm-roster" aria-label="Team">{seat.roster.map((entry, index) => {
         const active = index === seat.activeIndex;

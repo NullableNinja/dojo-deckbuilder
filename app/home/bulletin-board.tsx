@@ -1,4 +1,4 @@
-// The Department Bulletin on Home: a cork board with this week's notices pinned to it. The Incident launches
+// The Department Bulletin, its own page in the Desk (#bulletin, design study W2-03): a cork board with this week's notices pinned to it. The Incident launches
 // a match with that week's table; the other notices lead to the Office Pool, the Department Rivalry season meter, a
 // puzzle, a fighter's file and a grievance on file.
 import { FIGHTER_CARDS } from "../cards/card-index.ts";
@@ -28,17 +28,8 @@ function thisWeek() {
   return { rivalries, ...weeklyActivity(utcDay(), { problems: KATA_POOL.length, rivalries: rivalries.length }) };
 }
 
-/** The Bulletin's folder-tab note on a phone's Home: a pinned World Change first, else the week it covers. */
-export function bulletinHint() {
-  const pinned = pinnedBulletins().length;
-  return pinned ? `${pinned} pinned ${pinned === 1 ? "notice" : "notices"}` : `Week of ${dayLabel(thisWeek().board.startDay)}`;
-}
-
-/**
- * `inFolder`: inside Home's lower folder on a phone (app/home/home-folder.tsx), where the folder tab names it, so the board
- * drops its own heading and its sideways cork strip keeps swipes from turning the folder.
- */
-export function BulletinBoard({ inFolder = false, focusIncident = false }: { inFolder?: boolean; focusIncident?: boolean }) {
+/** `focusIncident` opens this week's Incident on the board and brings it into view (#bulletin/weekly-incident). */
+export function BulletinBoard({ focusIncident = false }: { focusIncident?: boolean }) {
   const details = thisWeek();
   const { rivalries, board } = details;
   const featured = FIGHTERS[(board.fighterIndex + board.problemIndex + 7) % FIGHTERS.length];
@@ -62,20 +53,20 @@ export function BulletinBoard({ inFolder = false, focusIncident = false }: { inF
   const [pinned, setPinned] = useState(() => pinnedBulletins() as PinnedNotice[]);
   const read = (id: string) => { markBulletinRead(id); setPinned((now) => now.filter((entry) => entry.id !== id)); };
   const [weeklyIncident, officePool, rivalrySeason] = bulletinActivities(Date.now(), (page) => access.forPage(page)?.open !== false);
-  const head = <header className="bulletin-head"><span className="home-block-tab" aria-hidden="true" /><div><h2 id="bulletin-title">Department Bulletin</h2><p>Week of {dayLabel(board.startDay)}. New notices every Monday, the same for every agent.</p></div></header>;
-  return <section className={inFolder ? "bulletin is-in-folder" : "shell bulletin"} aria-labelledby={inFolder ? undefined : "bulletin-title"} aria-label={inFolder ? `Department Bulletin, week of ${dayLabel(board.startDay)}` : undefined}>
-    {!inFolder && head}
+  const head = <header className="bulletin-head"><div><h1 id="bulletin-title">Department Bulletin</h1><p>Week of {dayLabel(board.startDay)}. New notices every Monday, the same for every agent.</p></div></header>;
+  return <main className="shell bulletin" aria-labelledby="bulletin-title">
+    {head}
     <BulletinSteps cork={cork} />
-    <div ref={cork} className="bulletin-cork" data-pager-ignore={inFolder ? "" : undefined}>
+    <div ref={cork} className="bulletin-cork">
       {pinned.map((notice) => <WorldNotice key={notice.id} notice={notice} onRead={() => read(notice.id)} />)}
-      {focusIncident ? <WeeklyIncident details={details} origin="#home/weekly-incident" articleRef={incident} headingRef={incidentHeading} /> : <BulletinPreview activity={weeklyIncident} style="incident" />}
+      {focusIncident ? <WeeklyIncident details={details} origin="#bulletin/weekly-incident" articleRef={incident} headingRef={incidentHeading} /> : <BulletinPreview activity={weeklyIncident} style="incident" />}
       <BulletinPreview activity={officePool} style="pool" />
       <BulletinPreview activity={rivalrySeason} style="season" />
       {problem && <KataNotice problem={problem} />}
       {featured && <FighterNotice fighter={featured} filesOpen={filesOpen} />}
       {rivalry && <GrievanceNotice rivalry={rivalry} />}
     </div>
-  </section>;
+  </main>;
 }
 
 /** An activity's notice; one the player cannot open yet is left off the cork, like every other notice. */
@@ -179,3 +170,6 @@ function BulletinSteps({ cork }: { cork: React.RefObject<HTMLDivElement | null> 
     <button type="button" onClick={() => go(at + 1)} disabled={at >= labels.length - 1} aria-label={at < labels.length - 1 ? `Next notice: ${labels[at + 1]}` : "Next notice"}>›</button>
   </div>;
 }
+
+/** The Bulletin page (app/shell/routes.ts draws it at #bulletin). */
+export default BulletinBoard;

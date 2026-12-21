@@ -56,6 +56,14 @@
       "arc-030",
       "arc-hearing"
     ],
+    "actStatus": {
+      "I": "live",
+      "II": "coming-soon",
+      "III": "coming-soon",
+      "IV": "coming-soon",
+      "V": "coming-soon",
+      "VI": "coming-soon"
+    },
     "actPages": {
       "I": {
         "title": "Act I filed",
