@@ -30,12 +30,13 @@ export type AutoContinue = ReturnType<typeof useAutoContinue>;
 
 /**
  * `isCurrent`: a scheduled step may write only while its run is still the saved one (ladder-run.ts fieldRunIsCurrent),
- * so a step never files over a run the save has since replaced.
+ * so a step never files over a run the save has since replaced. `now`: the clock a Watch reel's seconds are measured
+ * by, in milliseconds (the page's; a test passes its own).
  */
-export function useAutoContinue({ run, best, save, table, names, isCurrent = () => true }: {
+export function useAutoContinue({ run, best, save, table, names, isCurrent = () => true, now = () => Date.now() }: {
   run: FieldRun | null; best: FieldBest; save: (next: FieldRun | null) => void;
   table: (run: FieldRun) => NonNullable<SessionTable>; names: (catalogId: string) => string;
-  isCurrent?: (run: FieldRun) => boolean;
+  isCurrent?: (run: FieldRun) => boolean; now?: () => number;
 }) {
   const [preference, setPreference] = useState(() => readOrdersPreference(saveStorage));
   const [hasOrders, setHasOrders] = useState(() => { try { return saveStorage.getItem(ORDERS_KEY) !== null; } catch { /* storage blocked or the record unreadable: use the fallback */ return false; } });
@@ -47,7 +48,7 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
   const [visible, setVisible] = useState(() => typeof document === "undefined" || document.visibilityState !== "hidden");
   const pendingStep = useRef<PreparedStep | null>(null);
   /** Whether the Watch view's reel is being watched: Skip or the page hidden while it plays file it as auto-continue. */
-  const seen = useRef(reelWatch());
+  const seen = useRef(reelWatch(now));
   const timer = useRef<number | undefined>(undefined);
   const handBackWanted = useRef(false);
   const stopHeading = useRef<HTMLHeadingElement>(null);
@@ -87,14 +88,19 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
     if (!isCurrent(before)) { clearReel(); return; }
     let finished = next.run;
     if (bout) {
-      const { played, unpaid } = bout;
+      const { played } = bout;
+      // A bout watched to its end is paid, whatever the Ladder's room says: it files as ladder-watched, never charged.
+      const unpaid = bout.unpaid && !watch?.watched;
       const merit = fileChainBout(played, unpaid, {
         fileResult: (receipt, source, options) => (careerStore.get().status === "career" ? careerStore.fileResult(receipt, source, options) : null),
         recordPersonnel,
       }, new Date().toISOString(), watch);
       if (watch?.watched) finished = markBoutWatched(finished, before.stop);
       if (!unpaid) recordForgeMatch(played.session, { auto: true });
-      if (next.entry) finished = { ...finished, orderLog: [...(finished.orderLog ?? []).slice(0, -1), { ...next.entry, merit }] };
+      if (next.entry) {
+        const { unpaid: _wasUnpaid, ...entry } = next.entry;
+        finished = { ...finished, orderLog: [...(finished.orderLog ?? []).slice(0, -1), { ...entry, merit, ...(unpaid ? { unpaid: true } : {}) }] };
+      }
     }
     if (next.step.kind !== "stop") ack.current = null;
     if (next.stop) halt(finished, next.stop); else save(finished);
@@ -105,7 +111,9 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
     if (handBackWanted.current && nextIsFight(current)) { halt(current, "you"); return; }
     let bout: PreparedBout | null = null;
     const next = chainStep(current, { handFloor, unpaid: Boolean(current.autoContinue?.unpaid), ack: ack.current }, {
-      timesheetFull: () => careerStore.timesheet("auto-continue")?.full ?? false,
+      // Only a bout that files as auto-continue (Brief view) is charged to the Ladder's room, so only Brief stops when it
+      // is full; a Watch-view chain keeps going paid (a bout skipped there is charged, and pays what the room has left).
+      timesheetFull: () => view === "brief" && (careerStore.timesheet("auto-continue")?.full ?? false),
       fight: (battleRun, { style, unpaid }) => {
         const played = autoBattle(battleRun, { table: table(battleRun), style, names });
         bout = { played, unpaid };

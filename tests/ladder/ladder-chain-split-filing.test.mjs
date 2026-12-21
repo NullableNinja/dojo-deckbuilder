@@ -21,10 +21,12 @@ const { TABLE } = await import("../../app/ladder/ladder-fighters.ts");
 const FIGHTER = "DDB-CHR-CORE-001";
 const BEST = { floors: 0, wins: 0, runsWon: 0, byFighter: { [FIGHTER]: { runs: 0, bestFloor: 0, passed: 0, wins: 0, handFloor: FLOORS.length } } };
 const filed = [];
+let storage = new Map();
 
 test.beforeEach(() => {
   filed.length = 0;
   const data = new Map();
+  storage = data;
   setSaveBackend("local", () => ({ get length() { return data.size; }, key: (index) => [...data.keys()][index] ?? null, getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, String(value)), removeItem: (key) => data.delete(key) }));
   careerStore.get = () => ({ status: "career", state: { profileId: "split" } });
   careerStore.timesheet = () => ({ full: false });
@@ -33,14 +35,14 @@ test.beforeEach(() => {
 test.afterEach(() => { resetSaveBackends(); delete globalThis.window; delete globalThis.document; });
 
 /** A seeded run on orders in front of its first plain bout. */
-function inFrontOfABout() {
-  const fresh = newRun(FIGHTER, 77, "2026-12-11T08:00:00Z");
+function inFrontOfABout(seed = 77) {
+  const fresh = newRun(FIGHTER, seed, "2026-12-11T08:00:00Z");
   const stop = STOPS.findIndex((_, index) => { const kind = currentStop({ ...fresh, stop: index })?.kind; return isFight(kind) && kind !== "rival"; });
   return startChain({ ...fresh, stop }, defaultOrders());
 }
 
 /** Hosts the loop on `run` with held timers; `fire` runs the pending step and renders what it saved and set. */
-function hosted(run, view) {
+function hosted(run, view, clock = { now: 0 }) {
   writeOrdersPreference(saveStorage, { orders: defaultOrders(), view });
   const timers = fakeTimers();
   globalThis.window = timers;
@@ -49,7 +51,7 @@ function hosted(run, view) {
   const world = { run, timers };
   /** The page is hidden (another tab, the phone locked) and shown again. */
   world.hideAndShow = () => { globalThis.document.visibilityState = "hidden"; listeners.forEach((listener) => listener()); globalThis.document.visibilityState = "visible"; listeners.forEach((listener) => listener()); };
-  world.host = hostHook(() => useAutoContinue({ run: world.run, best: BEST, names: (id) => id, save: (next) => { world.run = next; }, table: TABLE }));
+  world.host = hostHook(() => useAutoContinue({ run: world.run, best: BEST, names: (id) => id, save: (next) => { world.run = next; }, table: TABLE, now: () => clock.now }));
   world.fire = () => { timers.fire(); world.host.rerender(); };
   return world;
 }
@@ -138,3 +140,80 @@ test("the run's Merit reads as one total; 'all toward your level' only when ever
   assert.equal(runMeritLine(run(true)), "+400 Merit this run, all toward your level.");
   assert.equal(runMeritLine(run(false)), "+400 Merit this run.", "a bout on Brief counts a share: the line says only the total");
 });
+
+test("Watch: the reel's seconds are measured on the hook's clock, exactly, at 1x and at 2x", () => {
+  for (const [rate, seconds] of [[1, 34], [2, 17]]) {
+    filed.length = 0;
+    const clock = { now: 1_000 };
+    const world = hosted(inFrontOfABout(), "watch", clock);
+    world.fire();
+    world.host.current.reelPace(rate);
+    clock.now += seconds * 1000;
+    playToEnd(world);
+    clock.now += 5_000; // after the last beat: the finish frame's wait does not count
+    world.host.current.reelDone();
+    world.host.rerender();
+    assert.equal(filed[0].options.watchedSeconds, seconds, `${rate}x`);
+    assert.equal(filed[0].options.speed, rate, `${rate}x`);
+    delete globalThis.window; delete globalThis.document;
+  }
+});
+
+test("Watch: hiding the page after the last beat keeps the bout watched", () => {
+  const world = hosted(inFrontOfABout(), "watch");
+  world.fire();
+  playToEnd(world);
+  world.hideAndShow();
+  world.host.current.reelDone();
+  world.host.rerender();
+  assert.equal(filed[0].source, "ladder-watched");
+});
+
+const { readPersonnel } = await import("../../app/career/personnel.ts");
+/** How many matches the Personnel File has filed (it files each match id once, so the count moves by one per bout). */
+const personnelFiles = () => readPersonnel().filed.length;
+
+test("Keep going unpaid: a Watch-view bout watched to its end is paid (Personnel, log, tally); a Brief one files 0", () => {
+  // The Ladder's room is full and the player chose Keep going unpaid.
+  careerStore.timesheet = () => ({ full: true });
+  careerStore.fileResult = (receipt, source, options) => { filed.push({ id: receipt.matchId, source, options }); return options.unpaid ? { merit: 0, eligible: false } : { merit: 7, eligible: true }; };
+  // Seeds of their own: the Personnel File files each match once, and earlier tests filed seed 77's bout.
+  const unpaidChain = (seed) => ({ ...inFrontOfABout(seed), autoContinue: { on: true, unpaid: true } });
+
+  const filedBefore = personnelFiles();
+  const watched = hosted(unpaidChain(501), "watch");
+  watched.fire();
+  assert.ok(watched.host.current.reel, "a full room does not stop the Watch view");
+  playToEnd(watched);
+  watched.host.current.reelDone();
+  watched.host.rerender();
+  assert.equal(filed[0].source, "ladder-watched");
+  assert.ok(!filed[0].options.unpaid, "filed paid");
+  assert.equal(fights(watched.run)[0].unpaid, undefined, "the log line is a paid bout");
+  assert.equal(fights(watched.run)[0].merit, 7);
+  assert.equal(personnelFiles(), filedBefore + 1, "it goes in the Personnel File (Seniority)");
+  delete globalThis.window; delete globalThis.document;
+
+  filed.length = 0;
+  const briefBefore = personnelFiles();
+  const brief = hosted(unpaidChain(502), "brief");
+  brief.fire();
+  assert.equal(filed[0].source, "auto-continue");
+  assert.equal(filed[0].options.unpaid, true, "Brief plays it unpaid");
+  assert.equal(fights(brief.run)[0].unpaid, true);
+  assert.equal(fights(brief.run)[0].merit, 0);
+  assert.equal(personnelFiles(), briefBefore, "no Personnel filing for an unpaid bout");
+});
+
+test("a full Ladder room stops the Brief view only; the Watch view keeps going", () => {
+  careerStore.timesheet = () => ({ full: true });
+  const brief = hosted(inFrontOfABout(), "brief");
+  brief.fire();
+  assert.equal(filed.length, 0, "Brief stops before the bout");
+  assert.equal(brief.host.current.stop, "timesheet-full");
+  delete globalThis.window; delete globalThis.document;
+  const watch = hosted(inFrontOfABout(), "watch");
+  watch.fire();
+  assert.ok(watch.host.current.reel, "Watch plays the bout");
+});
+
