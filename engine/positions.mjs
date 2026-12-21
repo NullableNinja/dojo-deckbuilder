@@ -4,7 +4,7 @@
 // It never changes a rule and never names a card in code: cards come from the position's own Catalog IDs.
 
 /**
- * @typedef {{ hp?: number, maxHp?: number, hpBonus?: number, focus?: number, xp?: number, hand?: string[], addHand?: string[], equipment?: string[], deckTop?: string[], discard?: string[], deck?: string[], remove?: string[], redeal?: boolean, combos?: string[] }} SeatPosition
+ * @typedef {{ hp?: number, maxHp?: number, hpBonus?: number, focus?: number, xp?: number, hand?: string[], addHand?: string[], equipment?: string[], deckTop?: string[], discard?: string[], deck?: string[], remove?: string[], redeal?: boolean, combos?: string[], momentum?: number }} SeatPosition
  * @typedef {{ round?: number, scene?: string[], seats?: SeatPosition[] }} Position
  */
 
@@ -55,6 +55,8 @@ export function applyPosition(game, position = {}) {
       if (!card) throw new Error(`Position seat ${index} combos: unknown card ${catalogId}`);
       game.slotLearnedCombo?.(index, card);
     }
+    // momentum: the Combo meter's starting fill, within its cap (a printing without Combos ignores it).
+    if (Number.isFinite(seat.momentum) && seat.momentum > 0) game.gainMomentum?.(player, seat.momentum, "position");
   });
   return game;
 }

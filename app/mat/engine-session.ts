@@ -71,7 +71,7 @@ export type SessionMode = "quick-duel" | "standard-clash" | "tag-team" | "dojo-d
 export type EventContext = { title: string; badge?: string; facts: { label: string; value: string }[] };
 
 /** engine/positions.mjs's Position: where a game starts (a Kata Problem, a Field Test bout, a Daily Bout challenge). */
-export type SeatPosition = { hp?: number; maxHp?: number; hpBonus?: number; focus?: number; xp?: number; hand?: string[]; addHand?: string[]; equipment?: string[]; deckTop?: string[]; discard?: string[]; deck?: string[]; remove?: string[]; redeal?: boolean; combos?: string[] };
+export type SeatPosition = { hp?: number; maxHp?: number; hpBonus?: number; focus?: number; xp?: number; hand?: string[]; addHand?: string[]; equipment?: string[]; deckTop?: string[]; discard?: string[]; deck?: string[]; remove?: string[]; redeal?: boolean; combos?: string[]; momentum?: number };
 export type SeatedPosition = { round?: number; scene?: string[]; seats?: SeatPosition[] };
 
 export type SessionSetup = {

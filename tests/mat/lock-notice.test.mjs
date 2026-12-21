@@ -27,9 +27,9 @@ test("no line for a lock that was already there, a general lock with no card beh
 
 test("the mat watches only while the player can act on their own turn, and never under Auto, a dialog or a reveal", () => {
   const table = readFileSync("app/mat/match-table.tsx", "utf8");
-  assert.match(table, /useLockNotice\(\{ hand: human\.hand, why: handWhy, acting: !over && !autoOn && game\.activePlayer === HUMAN && !game\.pendingChoice, quiet: facingOff \|\| Boolean\(sceneReveal\) \|\| domModalOpen\(document\), tick \}\);/);
+  assert.match(table, /useLockNotice\(\{ hand: human\.hand, why: handWhy, ownTurn: !over && game\.activePlayer === HUMAN, acting: !autoOn && !game\.pendingChoice, quiet: facingOff \|\| Boolean\(sceneReveal\) \|\| domModalOpen\(document\), tick \}\);/);
   const hook = readFileSync("app/mat/use-lock-notice.ts", "utf8");
-  assert.match(hook, /if \(quiet \|\| !acting\) \{ if \(!acting\) last\.current = null; return; \}/, "the opponent's turn resets the comparison");
+  assert.match(hook, /if \(!ownTurn\) \{ last\.current = null; return; \}\n    if \(quiet \|\| !acting\) return;/, "the opponent's turn resets the comparison; their Defense inside your turn does not (the Staple lands there)");
   assert.match(hook, /toast\(\{ kind: "note", group: "mat-lock", title: line, duration: 5000 \}\)/, "one toast group: a new lock replaces the last line");
 });
 
