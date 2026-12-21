@@ -2,8 +2,8 @@
 // chosen series (its name, "18 / 43 filed" on a segmented bar, the next unlock, the paper-bag booster and one button),
 // and a row of small bags to choose another series (a radio group: arrow keys on a keyboard, a swipe on a phone). On a
 // phone the hero is a game screen (W2-20): the bag big and centred, a swipe on it or ‹ 2 / 9 › steps to the next series,
-// and the wallet as chips. The
-// pack is filed before the opening plays (app/career/career.ts), so the ceremony can never lose it.
+// and the wallet as chips; the bag and its button share the first screen (G1, pack-counter.css). The pack is filed
+// before the opening plays (app/career/career.ts), so the ceremony can never lose it.
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { swipeDirection, turnPage } from "../ui/pager-swipe";
 import { economy, TICKET, type CareerState, type SeriesStatus } from "../career/career";
@@ -142,7 +142,7 @@ function CounterHero({ chosen, action, tickets, cash, onAct, steps }: { chosen: 
       <SegmentedBar owned={chosen.owned} total={chosen.total} label={`${name}: ${chosen.owned} of ${chosen.total} collected`} />
       {goal ? <p className="pack-counter-next pack-counter-goal">{goal}</p> : unlock && <p className="pack-counter-next">{chosen.complete ? "Paid" : "Next unlock"} · <b>{unlock}</b></p>}
       <p className="pack-counter-next pack-counter-wallet" role="group" aria-label="Collection wallet" id="pack-counter-ticket-balance">
-        <span className="pack-counter-chip is-ticket"><b>{tickets}</b> {tickets === 1 ? "Booster Ticket" : "Booster Tickets"}</span><span className="pack-counter-chip is-cash">{cashLabel(cash)}</span>
+        <span className="pack-counter-chip is-ticket"><b>{tickets}</b> <span className="pack-counter-chip-long">Booster </span>{tickets === 1 ? "Ticket" : "Tickets"}</span><span className="pack-counter-chip is-cash">{cashLabel(cash)}</span>
       </p>
     </div>
     <div className="pack-counter-bag" data-pager-ignore="" {...swipe}><PaperBag key={chosen.id} name={name} note={packSize ? `${plural(packSize, "card")} you do not own` : "Every card collected"} look={chosen.look} /></div>

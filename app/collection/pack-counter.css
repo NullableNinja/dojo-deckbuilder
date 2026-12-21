@@ -103,8 +103,15 @@
     .pack-counter-hero { container-type: inline-size; grid-template-columns: minmax(0, 1fr); justify-items: stretch; padding: 18px 14px; gap: 12px; }
     .pack-counter-bag { justify-self: center; padding: 6px 0 2px; touch-action: pan-y; transform: rotate(3deg); }
     /* 70% of the screen, but never wider than the counter itself (a 360px phone's counter is narrower than 70vw + tilt). */
-    .pack-counter-bag .paper-bag { --bag-w: min(70vw, 260px, 78cqi); }
+    .pack-counter-bag .paper-bag { --bag-w: min(70vw, 260px, 78cqi, max(150px, (100dvh - 572px) * .68)); }
     .pack-counter-step { display: flex; align-items: center; justify-content: center; gap: 10px; }
+    /* G1: the bag and its button share the first screen. The bag also shrinks with a short screen (the 572px is what
+       sits above and below it: the bars, the page head, the tabs, the series lines and the button); the "Pack Counter"
+       eyebrow is said only to screen readers (the bar and the tab already name the page); the wallet is one line of
+       short chips ("3 Tickets"; "Booster" stays in the accessible text). */
+    .pack-counter-copy .eyebrow, .pack-counter-chip-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .pack-counter-wallet { flex-wrap: nowrap; }
+    .pack-counter-chip { white-space: nowrap; }
   }
   /* Phones, upright or on their side: the one action rides pinned above the tab bar while the counter is on screen
      (the shell's one pinned bottom, W1-07), so a 390×844 phone opens a pack without scrolling. */
