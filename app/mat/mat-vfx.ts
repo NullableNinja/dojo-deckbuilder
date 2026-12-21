@@ -45,6 +45,7 @@ export function vfxFor(events: { type: string; [key: string]: unknown }[], game:
     const word = tier.words[game.events.length % tier.words.length];
     const attacker = side(attack.attacker); const defender = side(attack.defender);
     const signature = events.some((event) => event.type === "perk-landed" && event.action === "signatureMove" && event.player === attack.attacker);
+    const secondWind = events.find((event) => event.type === "perk" && event.action === "heal" && event.player === attack.defender);
     const kinds: Partial<Record<"human" | "computer", VfxKind>> = { [attacker]: "attack", [defender]: knockout ? "ko" : blocked ? "block" : "hit" };
     return {
       ...kinds, impact: impactOf(attack, defender, Boolean(knockout)), screen: blocked ? undefined : "impact", cue: knockout ? "K.O.!" : blocked ? "BLOCK!" : word, cueScale: knockout ? 1.7 : blocked ? 1.1 : tier.scale,
@@ -53,6 +54,8 @@ export function vfxFor(events: { type: string; [key: string]: unknown }[], game:
       ...(!knockout && arena && statusTakesOverAttack(arena, defender) ? statusMomentVfx(arena) : {}),
       // A Signature Move (the Personnel Track) takes the banner: the strike is the fighter's own finishing move.
       ...(signature && !knockout ? { cue: "SIGNATURE MOVE!", cueScale: 1.55, announcement: `Signature Move. ${damage} damage certified.` } : {}),
+      // Second Wind (the Personnel Track) answers the hit: the cue says so, so it is seen with the sound off.
+      ...(secondWind && !knockout ? { cue: `SECOND WIND +${Number(secondWind.amount) || 0}`, cueScale: 1.3, tone: "promotion", announcement: `${damage} damage certified. Second Wind: healed ${Number(secondWind.amount) || 0}.` } : {}),
     };
   }
   if (promotion) {

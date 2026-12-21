@@ -5,7 +5,7 @@ import { applyHouseRuleCosts, effectiveDefinition, pooledDecks, resolveTableOpti
 import { guaranteePriceCap } from "./economy/market-guarantees.mjs";
 import { applyCustomCards, marketRules } from "./custom-cards.mjs";
 import { openingPacks } from "./economy/opening-pack.mjs";
-import { perksMaxHp, perksStats, perkTable, perksOpeningSpeed, refineInstance, refinedOpeningRow, runPerkAbility, seatUpgradeCardProblems, seatUpgradesFor } from "./seat-upgrades.mjs";
+import { perksMaxHp, perkTable, perksOpeningSpeed, refineInstance, refinedOpeningRow, runPerkAbility, seatUpgradeCardProblems, seatUpgradesFor } from "./seat-upgrades.mjs";
 
 import { Rng } from "./rng.mjs";
 import { actsBefore, tempoBonus, tempoRule } from "./tempo.mjs";
@@ -178,7 +178,6 @@ export class Game {
     this.reportShuffle(id, "setup", deck.length);
     const startingHp = this.seatStartingHp(id, character);
     const player = { id, name: `Player ${id + 1}`, character, strategy, hp: startingHp, maxHp: startingHp, atk: num(character?.stats?.ATK), def: num(character?.stats?.DEF), speed: num(character?.stats?.Speed), deck, hand: [], discard: [], destroyed: [], box: [], played: [], equipment: [], exhaustedEquipment: [], statuses: [], revealed: [], learnedCombos: [], comboTriggeredTurn: [], comboTriggeredRound: [], comboTriggeredThisGame: false, comboFacts: this.emptyComboFacts(), examProgress: { zones: [], purchasedTypes: [], koWhileBrown: false }, honorStats: { attacked: false, blocked: false }, completedTasks: [], trainingStripes: { held: 0, awarded: 0, provisional: false, spentTurnKey: null, spendsThisTurn: 0 }, beltCheckActionUsed: false, effectUsage: { turn: {}, round: {}, game: {} }, lastTurnWasHit: false, lastTurnWasBlocked: false, lastTurnAttacked: false, dealtCombatDamageLastTurn: true, characterMarks: {}, anyZoneGrant: null, focus: 0, xp: 0, beltIndex: 0, tempo: true, purchases: 0, plays: 0, openingPurchase: false, firstMarketPurchaseRound: null, firstNonStarterCardPlayedRound: null, marketPurchasesThisAscend: 0, badHabitFocusUsed: false, practiceUsed: false, attackCount: 0, nextAttackPower: 0, nextAttackFlow: false, tempSpeed: 0, turnStats: { zones: new Set(), attacked: false, hit: false, blocked: false, damageTaken: 0, hitCount: 0, incomingAttackCount: 0, kataCount: 0, focusGenerated: 0, playedDefenseSinceLastTurn: false, previousAttackHit: false, previousAttackBlocked: false, previousCardType: null, previousZone: null, flowDrawUsed: false, boughtCardThisTurn: false, boughtCardThisAscend: false, usedConsumableThisRound: false, consumableCount: 0, completedBeltExamThisRound: false, playsThisTurn: 0, attacksThisTurn: 0, beltCheckActionUsed: false } };
-    this.raisePerkStats(player);
     this.draw(player, this.definition.turn.handSize);
     player.promotionHistory = [];
     player.reversalUsedThisRound = false;
@@ -341,12 +340,6 @@ export class Game {
 
   /** A seat's starting HP for a fighter: the mode's, plus what its Conditioning perks add. */
   seatStartingHp(seat, character) { return this.mode.startingHp + perksMaxHp(seatUpgradesFor(this.tableOptions.seatUpgrades, seat, character).perks); }
-
-  /** A seat's `stat` perks (a Specialty pick) raise the fighter's printed ATK, DEF and Speed for the whole match. */
-  raisePerkStats(player) {
-    const raised = perksStats(seatUpgradesFor(this.tableOptions.seatUpgrades, player.id, player.character).perks);
-    player.atk += raised.ATK; player.def += raised.DEF; player.speed += raised.Speed;
-  }
 
   /** Run the perk abilities that listen to this moment (Opening Strike at the start of a turn, a Signature Move at promotion). */
   runPerks(player, moment) {

@@ -34,7 +34,7 @@ type RefinementOption = { id: string; subtype: string; stat: string; amount: num
 type Measurement = { seeds: number; change: number; margin: number };
 type UpgradeRules = {
   material: { id: string; name: string; plural: string; summary: string };
-  sizeLimit: { winRatePoints: number; probe: string };
+  sizeLimit: { refinementWinRatePoints: number; trackCeilingWinRate: number; probe: string };
   fighterTrack: { name: string; summary: string; unranked: { title: string; line: string }; ranks: TrackRank[]; levels: TrackLevel[]; renamed?: Record<string, string> };
   cardRefinement: { name: string; price: number; perCard: number; maxPerMatch: number; printing: string; eligible: { decks: string; subtypes: string[] }; options: RefinementOption[]; openingRow: boolean };
   sources: { kind: string; note: string }[];

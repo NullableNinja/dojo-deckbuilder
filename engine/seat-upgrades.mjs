@@ -135,13 +135,6 @@ export function refinedOpeningRow(upgrades, rules) {
 /** Max HP every perk a fighter carries adds together (its `maxHp` perks). */
 export const perksMaxHp = (perks) => perks.reduce((sum, effect) => sum + (effect?.kind === "maxHp" ? Number(effect.amount) || 0 : 0), 0);
 
-/** The printed stats a fighter's `stat` perks raise for the whole match (a Specialty pick), as { ATK, DEF, Speed }. */
-export function perksStats(perks) {
-  const raised = { ATK: 0, DEF: 0, Speed: 0 };
-  for (const effect of perks) if (effect?.kind === "stat" && effect.stat in raised) raised[effect.stat] += Number(effect.amount) || 0;
-  return raised;
-}
-
 /** Speed an `openingSpeed` perk adds in `round` (it lasts its first `rounds` rounds), all perks together. */
 export const perksOpeningSpeed = (perks, round) => perks.reduce((sum, effect) => sum + (effect?.kind === "openingSpeed" && round <= Number(effect.rounds ?? 1) ? Number(effect.amount) || 0 : 0), 0);
 
@@ -185,6 +178,11 @@ const ACTIONS = {
     table.guardNextDefense(player, amount);
     return amount;
   },
+  // A Guard bonus for this turn only (it expires at the turn's end): the first Defense played this turn takes it.
+  thisTurnGuard: (player, amount, table) => {
+    table.guardThisTurn(player, amount);
+    return amount;
+  },
   gainFocus: (player, amount) => {
     player.focus += amount;
     return amount;
@@ -199,7 +197,7 @@ const ACTIONS = {
 /** What the game lends perk actions: statuses added with the perk's source, through the game's own `addStatus`. */
 export function perkTable(addStatus) {
   const status = (action, duration, extra = {}) => (target, amount) => addStatus(target, { action, amount, duration, sourceId: PERK_SOURCE, ...extra });
-  return { boostNextAttack: status("modifyAttackPower", "nextAttack"), guardNextDefense: status("modifyGuard", "nextDefense"), signatureNextAttack: status("modifyAttackPower", "nextAttack", { announce: "signatureMove" }) };
+  return { boostNextAttack: status("modifyAttackPower", "nextAttack"), guardNextDefense: status("modifyGuard", "nextDefense"), guardThisTurn: status("modifyGuard", "nextDefense", { expires: "endOfTurn" }), signatureNextAttack: status("modifyAttackPower", "nextAttack", { announce: "signatureMove" }) };
 }
 
 /** The usage key a perk counts its uses under in the player's per-game record: the perk itself. */

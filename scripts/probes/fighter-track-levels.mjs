@@ -4,29 +4,21 @@
 // from the whole roster, the upgraded seat alternates by seed so the seat advantage cancels, the Certified bot plays
 // both seats, and every seed is played once with no level filed and once at each level, so a level's change is the
 // paired difference with a 95% interval. The Specialty pick rotates by seed (Attack, Defense, Speed), as players pick.
-// A level's perks are dealt as app/forge/workshop.ts trackPerks deals them: every filed level's effect, a level with
-// choices by the pick, and a level a later filed level `upgrades` dropped. Nothing here names a card or a fighter.
+// A level's perks come from app/forge/workshop.ts trackPerks itself, so the probe plays what the app deals. Nothing here
+// names a card or a fighter.
 //   node scripts/probes/fighter-track-levels.mjs [matches=600] [difficulty=certified]
 import { readFileSync } from "node:fs";
 import { loadGameData } from "../../engine/rules-loader.mjs";
 import { createSecondPrintingData, SecondPrintingGame } from "../../engine/game.mjs";
 import { difficultyPolicy } from "../../engine/bots/difficulty.mjs";
 import { summarise } from "./fighter-track-probe.mjs";
+// The perks a fighter at a level carries with a Specialty, exactly as the app deals them to the table.
+import { specialtyStats, trackPerks } from "../../app/forge/workshop.ts";
 
 const matches = Math.max(1, Number.parseInt(process.argv[2] ?? "600", 10) || 600);
 const policy = difficultyPolicy(process.argv[3] ?? "certified");
 const MAX_STEPS = 60000;
 const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
-
-/** The perks a fighter at `level` carries with this Specialty, as the app deals them. */
-export function perksAt(rules, level, stat) {
-  const filed = (rules.fighterTrack?.levels ?? []).filter((entry) => entry.level <= level);
-  const replaced = new Set(filed.flatMap((entry) => (entry.upgrades ? [entry.upgrades] : [])));
-  return filed.filter((entry) => !replaced.has(entry.id)).flatMap((entry) => {
-    const effect = entry.choices ? (entry.choices.find((choice) => choice.stat === stat) ?? entry.choices[0]).effect : entry.effect;
-    return effect ? [effect] : [];
-  });
-}
 
 /** One match: who won, how many rounds it ran, and how often the upgraded seat's track powers fired. */
 function play(data, config) {
@@ -52,7 +44,7 @@ async function main() {
   const data = createSecondPrintingData(base, pack);
   const rules = data.upgrades;
   const levels = rules.fighterTrack.levels;
-  const stats = levels.find((level) => level.choices?.length).choices.map((choice) => choice.stat);
+  const stats = specialtyStats();
   const fighters = data.cards.filter((card) => card.cardType === "Character");
   const rows = levels.map((level) => ({ level, outcomes: [], rounds: [], signature: 0, secondWind: 0 }));
   const baseRounds = [];
@@ -64,7 +56,7 @@ async function main() {
     const baseline = play(data, config);
     baseRounds.push(baseline.rounds);
     for (const row of rows) {
-      const effects = perksAt(rules, row.level.level, stat);
+      const effects = trackPerks(row.level.level, stat);
       const variant = play(data, { ...config, table: { seatUpgrades: [{ seat, track: [{ character: characters[seat].catalogId, effects }] }] } });
       row.outcomes.push({ seat, base: baseline.winner, variant: variant.winner });
       row.rounds.push(variant.rounds);

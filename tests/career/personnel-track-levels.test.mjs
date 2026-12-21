@@ -37,8 +37,16 @@ test("a Specialty pick is an opening edge: +1 on the first Attack or the first D
   g.startTurn(player);
   assert.equal(player.nextAttackPower, 0, "two turns a match");
   const guard = game(upgraded(FIGHTERS[0], [perkOf("defense-training")]));
+  const defender = guard.players[0];
   guard.startTurn(guard.players[1]);
-  assert.deepEqual(perkStatuses(guard.players[0], "modifyGuard").map((status) => [status.amount, status.duration]), [[1, "nextDefense"]]);
+  assert.deepEqual(perkStatuses(defender, "modifyGuard").map((status) => [status.amount, status.duration, status.expires]), [[1, "nextDefense", "endOfTurn"]], "a Guard for this turn's first Defense");
+  guard.expireStatuses(defender, "endOfTurn");
+  assert.equal(perkStatuses(defender, "modifyGuard").length, 0, "unused, it ends with the turn");
+  guard.startTurn(guard.players[1]);
+  assert.equal(perkStatuses(defender, "modifyGuard").length, 1, "the second turn has its own");
+  guard.expireStatuses(defender, "endOfTurn");
+  guard.startTurn(guard.players[1]);
+  assert.equal(perkStatuses(defender, "modifyGuard").length, 0, "two turns a match");
   const plain = game({});
   const quick = game(upgraded(FIGHTERS[0], [perkOf("speed-training")]));
   for (const round of [1, 2]) { quick.round = round; plain.round = round; assert.equal(quick.currentSpeed(quick.players[0]), plain.currentSpeed(plain.players[0]) + 1, `round ${round}`); }
