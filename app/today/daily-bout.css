@@ -64,7 +64,7 @@
     background: repeating-conic-gradient(from 8deg at 50% 76%, color-mix(in srgb, var(--pf-stage-glow) 36%, transparent) 0deg 15deg, transparent 15deg 30deg), radial-gradient(ellipse at 50% 72%, var(--pf-stage-glow), var(--pf-stage-deep) 85%);
   }
 
-  .daily-vs { align-self: center; color: var(--pf-action); font: 400 clamp(32px, 6.5vw, 74px)/1 var(--pf-display); text-shadow: 4px 4px 0 var(--pf-stage-edge); transform: rotate(-6deg); }
+  .daily-vs { align-self: center; color: var(--pf-action-on-stage); font: 400 clamp(32px, 6.5vw, 74px)/1 var(--pf-display); text-shadow: 4px 4px 0 var(--pf-stage-edge); transform: rotate(-6deg); }
   .daily-standee { display: grid; min-width: 0; justify-items: center; gap: 6px; margin: 0; }
   .daily-standee img { width: 100%; max-width: 230px; aspect-ratio: 3 / 4; object-fit: contain; object-position: bottom; filter: var(--pf-cutout) drop-shadow(5px 6px 0 var(--pf-shadow-ink-color)); }
   .daily-standee--right img { transform: scaleX(-1); }

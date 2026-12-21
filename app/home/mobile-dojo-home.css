@@ -59,8 +59,8 @@
     padding: 6px 9px;
     border: 1px solid var(--pf-action-deep);
     border-radius: var(--pf-radius-small);
-    color: var(--pf-on-action);
-    background: var(--pf-action);
+    color: var(--pf-on-action-on-stage);
+    background: var(--pf-action-on-stage);
     box-shadow: 3px 4px 0 var(--pf-shadow-ink-color);
     font: 800 clamp(12px, 3vw, 16px)/1 var(--pf-label);
     letter-spacing: .06em;
