@@ -36,7 +36,7 @@ test("with nothing left to play, the action bar says what holds the hand and to 
   const base = { game: {}, phase: "player-yell", viewer: 0, actor: "Your fighter", ownsDecision: true, pending: null, selectedName: null, damage: null };
   assert.deepEqual(phoneDecision({ ...base, lock: ban }), { owner: "Your move", title: "Nothing left to play", detail: "Press Done · Upgrade to move to Ascend.", priority: "action" });
   assert.equal(phoneDecision({ ...base, lock: null }).title, "Make your play", "no lock: the usual line");
-  assert.equal(phoneDecision({ ...base, phase: "player-ascend", lock: ban }).title, "Upgrade or finish the turn", "only the Yell says it");
+  assert.equal(phoneDecision({ ...base, phase: "player-ascend", lock: ban }).title, "Upgrade or end the turn", "only the Yell says it");
   const { firstPlayLock } = await import("../../app/mat/why-chip.ts");
   const why = (id) => (id === "b" ? ban : { kind: "not-now" });
   assert.deepEqual(firstPlayLock([{ instanceId: "a" }, { instanceId: "b" }], why), ban);
