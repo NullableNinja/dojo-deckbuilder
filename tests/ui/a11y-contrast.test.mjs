@@ -4,38 +4,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { THEMES, contrast, resolve } from "../helpers/theme-contrast.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
-const GLOBALS = read("app/ui/globals.css");
-
-/** The custom properties declared in one top-level block of the tokens layer, e.g. `:root {` or `:root[data-theme="dark"] {`. */
-function block(opener) {
-  const start = GLOBALS.indexOf(`  ${opener} {`);
-  assert.ok(start >= 0, `globals.css has ${opener}`);
-  const end = GLOBALS.indexOf("\n  }", start);
-  const tokens = {};
-  for (const match of GLOBALS.slice(start, end).matchAll(/(--pf-[\w-]+):\s*([^;]+);/g)) tokens[match[1]] = match[2].trim();
-  return tokens;
-}
-
-const LIGHT = block(":root");
-const THEMES = { light: LIGHT, dark: { ...LIGHT, ...block(':root[data-theme="dark"]') } };
-
-const hex = (value) => { const short = value.replace("#", ""); const digits = short.length === 3 ? [...short].map((digit) => digit + digit).join("") : short; return [0, 2, 4].map((at) => parseInt(digits.slice(at, at + 2), 16)); };
-
-/** Resolves a token to [r, g, b]: hex values, var() aliases and the one color-mix shape the tokens use. */
-function resolve(tokens, value, depth = 0) {
-  assert.ok(depth < 8, `token loop at ${value}`);
-  const alias = /^var\((--pf-[\w-]+)(?:,\s*[^)]+)?\)$/.exec(value);
-  if (alias) return resolve(tokens, tokens[alias[1]] ?? assert.fail(`no ${alias[1]}`), depth + 1);
-  const mix = /^color-mix\(in srgb, (.+) (\d+)%, (#[0-9a-f]{3}|#[0-9a-f]{6})\)$/i.exec(value);
-  if (mix) { const a = resolve(tokens, mix[1], depth + 1); const b = hex(mix[3]); const weight = Number(mix[2]) / 100; return a.map((channel, index) => Math.round(channel * weight + b[index] * (1 - weight))); }
-  assert.match(value, /^#[0-9a-f]{6}$/i, `a plain colour: ${value}`);
-  return hex(value);
-}
-
-const luminance = (rgb) => { const [r, g, b] = rgb.map((channel) => { const c = channel / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
 
 /** The live mat's board aliases (app/mat/mat.css, .playtest-shell--live) for the --pf board tokens. */
 const MAT_ALIASES = { "--mat-ink-soft": "--pf-board-ink-soft", "--mat-dim": "--pf-board-recess" };
@@ -53,7 +24,7 @@ function textToken(file, selector) {
 
 // [file, selector, surface token under it, minimum ratio (4.5 normal text, 3 large text), audit finding]
 const PAIRS = [
-  ["app/home/home-folder.css", "  .home-folder-tabs .bulletin-steps :is(span, strong)", "--pf-manila", 4.5, "A11Y-1: the Bulletin pager label on the manila folder"],
+  ["app/ui/globals.css", "  .bulletin-steps span", "--pf-canvas", 4.5, "A11Y-1: the Bulletin pager label on its page (the Desk's #bulletin, W2-03)"],
   ["app/ui/globals.css", "  .chapter-nav button.active b", "--pf-surface-dim", 4.5, "A11Y-2: the open chapter's number in the Rules index"],
   ["app/mat/mat.css", ".playtest-shell--live .impact-readout > header span,\n.playtest-shell--live .impact-readout > span", "--pf-surface-raised", 4.5, "A11Y-3: the mat's Latest filing label"],
   ["app/mat/mat.css", "  .playtest-shell--live .live-mat-play--stage .mat-lane-toggle > span", "--pf-board-recess", 4.5, "A11Y-6: the mat's lane toggle label"],

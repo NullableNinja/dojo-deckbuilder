@@ -5,12 +5,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { demoEnv } from "../helpers/story-fixtures.mjs";
+import { unstagedEnv } from "../helpers/story-fixtures.mjs";
 import { emptySaga, recordChapterResult, sagaSpine } from "../../engine/story/saga.mjs";
 import { livingDojoNodesOf } from "../../engine/story/package.mjs";
 
 const STORY = JSON.parse(readFileSync("content/story/story-mode.json", "utf8"));
-const ENV = demoEnv();
+// Later acts once they ship: the package with its staging off (what players can play today: story-availability.test.mjs).
+const ENV = unstagedEnv();
 const PKG = ENV.pkg;
 const arcOf = (fighterId) => [...PKG.arcs.values()].find((arc) => arc.protagonistId === fighterId);
 

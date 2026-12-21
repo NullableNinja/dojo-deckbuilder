@@ -79,7 +79,7 @@
   .play-phone-more.is-list ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; padding: 6px 0; }
 
   /* Scoped to the rail's buttons so it outranks the Play buttons' font reset without !important. */
-  .play-phone-more li > button.play-phone-chip { display: inline-flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; min-height: 44px; padding: 4px 14px; border: 2px solid var(--pf-line-strong); border-radius: 999px; color: var(--pf-ink); background: var(--pf-surface); font-weight: 700; font-size: 13px; white-space: nowrap; }
+  .play-phone-more li > button.play-phone-chip { position: relative; display: inline-flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; min-height: 44px; padding: 4px 14px; border: 2px solid var(--pf-line-strong); border-radius: 999px; color: var(--pf-ink); background: var(--pf-surface); font-weight: 700; font-size: 13px; white-space: nowrap; }
   .play-phone-chip__title { display: inline-flex; align-items: center; gap: 6px; }
   /* Today's work (Daily, Jobs, Review) carries its live status as a second line (design study W1-27): a square paper
      card with an ink offset shadow. Nothing in this sheet is clipped, so the ticket's tape and shadows stay whole. */
@@ -159,6 +159,7 @@
 }
 
 @layer components {
+  :root:has(.play-phone-launch) { --pf-pinned-dock-height: 88px; } /* focus lands clear of it (A11Y-K1) */
   .play-phone-launch { position: sticky; z-index: 3; bottom: var(--pf-pinned-bottom); background: var(--pf-canvas); box-shadow: 0 0 0 8px var(--pf-canvas); }
   .play-phone-launch .play-phone-fight { margin: 4px 0; }
   @media (min-width: 680px) and (max-height: 520px) and (pointer: coarse) {

@@ -13,13 +13,14 @@
 // Designed from how phone card games handle a hand (docs/phone-mat.md): cards big enough to hit, the legal ones
 // raised and lit, a read step before a play so a card is never played by accident, and the clash in the middle.
 import { useModalDialog } from "../ui/modal-dialog";
+import { useBackCloses } from "../shell/use-back-closes";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { artistUrl, facingProps, fighterIllustrationUrl, presentationSlug } from "../cards/card-art";
 import type { EngineCard } from "./clash-engine.ts";
 import type { EngineAction, EngineGame, EnginePending, EngineSeat } from "./engine-session.ts";
 import { phoneSeatLabel } from "./seat-label";
 import { useFighterRank } from "../forge/fighter-rank";
-import { DockButton, MomentumMeter, OfferChip, OpponentRing, PHASE_WORD, StatGlyph, bossTitle, healthTier, hpValueText, useHpTrail, type DeskView, type MatButton, type MatCard, type MatExtras, type Vfx } from "./mat-parts";
+import { DockButton, MomentumMeter, OfferChip, OpponentRing, PHASE_WORD, StatGlyph, phaseWord, bossTitle, healthTier, hpValueText, useHpTrail, type DeskView, type MatButton, type MatCard, type MatExtras, type Vfx } from "./mat-parts";
 import { seatStats, statusLabels, type Exchange, type MatPhase, type PreviewLine } from "./mat-view.ts";
 import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
 import { DurabilityStamp, useWearTable, WearGlyph } from "./durability-parts";
@@ -39,6 +40,8 @@ import { focusHandCard, PhoneHandFan } from "./phone-hand-fan";
 import { ghostValueWords, hpBarWords, hpGhost, type HpGhost } from "./hp-ghost";
 import { PhoneHandList } from "./phone-hand-list";
 import { PhoneStatGlossary } from "./phone-stat-glossary";
+import { dockSignature } from "./dock-settle.ts";
+import { useDockSettle } from "./dock-settle-hook.ts";
 
 // ---------- Which layout ----------
 
@@ -96,7 +99,7 @@ export type PhoneMatProps = {
   crowd: { on: boolean; selected: number; attacker: number | null; target: (seat: number) => void };
   hand: PhoneHand;
   dock: { decision: PhoneDecision; manual: boolean; buttons: MatButton[]; extras: MatExtras; tags: EngineAction[]; tag: (action: EngineAction) => void };
-  arena: { incoming: EngineCard | null; exchange: Exchange | null; latest: string | null; coach: string | null; takeTheHit: PreviewLine | null; thinking: string | null; vfx: Vfx | null; location: MatCard | null };
+  arena: { incoming: EngineCard | null; exchange: Exchange | null; latest: { text: string; kind: string } | null; coach: string | null; takeTheHit: PreviewLine | null; thinking: string | null; vfx: Vfx | null; location: MatCard | null };
   open: { inspect: (card: MatCard) => void; loadout: (seat: number) => void; /** Known Combos (the strip's Combos chip). */ combos: (seat: number) => void; desk: (view: DeskView) => void; log: () => void; exit: () => void; tableLayout: () => void; reference?: () => void };
   sound: { on: boolean; toggle: () => void };
   over: boolean;
@@ -126,7 +129,7 @@ export function PhoneMat(props: PhoneMatProps) {
   // The stood card's Read and To hand, in the dock row (design study W2-14).
   const stand = selected ? { name: selected.name, read: () => props.open.inspect(selected as MatCard), back: () => { const index = hand.cards.indexOf(selected); hand.select(null); focusHandCard(index); } } : undefined;
   return <div className={`phone-mat phase-${phase}${selected ? " has-stand" : ""}${hand.answering && !autoOn ? ` is-answering is-answering--${hand.answering}` : ""}${over ? " is-over" : ""}${still ? " is-still" : ""}${autoOn ? " is-auto" : ""}`}>
-    <PhoneTopBar round={game.round} phase={phase} over={over} wear={wearOn} assist={carePackageOn(game.definition)} onMenu={() => setMenu("menu")} onPhase={() => setMenu("phase")} onLog={props.open.log} auto={auto && !over ? <AutoButton auto={auto} variant="phone" /> : null} />
+    <PhoneTopBar round={game.round} phase={phase} word={phaseWord(game, phase)} over={over} wear={wearOn} assist={carePackageOn(game.definition)} onMenu={() => setMenu("menu")} onPhase={() => setMenu("phase")} onLog={props.open.log} auto={auto && !over ? <AutoButton auto={auto} variant="phone" /> : null} />
     <div className="pm-field">
       {props.briefing && <div className="pm-briefing">{props.briefing}</div>}
       {props.crowd.on && <PhoneOpponentRail game={game} seat={me.id} {...props.crowd} />}
@@ -164,7 +167,7 @@ const PHASE_HELP: Record<MatPhase, string> = {
   "ai-ready": "The other seat is playing. You can inspect your hand while it goes.",
 };
 
-function PhoneTopBar({ round, phase, over, wear, assist, onMenu, onPhase, onLog, auto }: { round: number; phase: MatPhase; over: boolean; wear: boolean; assist: boolean; onMenu: () => void; onPhase: () => void; onLog: () => void; auto?: ReactNode }) {
+function PhoneTopBar({ round, phase, word, over, wear, assist, onMenu, onPhase, onLog, auto }: { round: number; phase: MatPhase; word: string; over: boolean; wear: boolean; assist: boolean; onMenu: () => void; onPhase: () => void; onLog: () => void; auto?: ReactNode }) {
   const yourTurn = STEPS.some((step) => step.phase === phase);
   const reacting = phase === "defense-window" || phase === "reversal-window";
   return <header className={`pm-top${auto ? " has-auto" : ""}`}>
@@ -176,7 +179,7 @@ function PhoneTopBar({ round, phase, over, wear, assist, onMenu, onPhase, onLog,
       {assist && <span className="pm-assist" role="note" aria-label="Assist: Care Package used" title="Assist: Care Package used"><small aria-hidden="true">Care</small></span>}
       {over ? <span className="pm-turn-word">Match over</span>
         : yourTurn ? <ol className="pm-steps" aria-label="Your turn">{STEPS.map((step) => <li key={step.phase} aria-current={step.phase === phase ? "step" : undefined}>{step.phase === phase ? <button type="button" aria-label={`Explain ${step.label}`} aria-haspopup="dialog" onClick={onPhase}>{step.short}</button> : step.short}</li>)}</ol>
-        : <span className={`pm-turn-word${reacting ? " is-window" : ""}`}>{reacting ? `Your ${PHASE_WORD[phase].toLowerCase()}` : "Opponent's turn"}</span>}
+        : <span className={`pm-turn-word${reacting ? " is-window" : ""}`}>{reacting ? `Your ${word.toLowerCase()}` : "Opponent's turn"}</span>}
     </div>
     {auto && <div className="pm-auto">{auto}</div>}
     <button type="button" className="pm-icon pm-log-button" onClick={onLog} aria-label="Fight log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z M9 8h6M9 12h6M9 16h3" /></svg><small>Log</small></button>
@@ -197,15 +200,16 @@ function PhoneHud({ game, seat, side, ghost, name, kicker, onStats, onLoadout }:
   // A Boss's strip names the Boss; the stage ("Rival · stage 1 of 3") is its small line (mobile audit modes-13).
   const title = fighter.name;
   const rank = useFighterRank(seat.id, fighter.catalogId);
-  const seatLabel = seat.isBoss ? bossTitle(game) : phoneSeatLabel({ side, name, title, kicker, rank });
+  const seatLabel = seat.isBoss ? bossTitle(game) : phoneSeatLabel({ side, name, title, kicker });
   return <section data-tour={side === "player" ? "hud-self" : "hud-opponent"} className={`pm-hud pm-hud--${side} hp-tier-${healthTier(seat.hp, seat.maxHp)}${seat.isBoss ? " is-boss" : ""}`} aria-label={`${who}: ${fighter.name}${rank ? `, ${rank}` : ""}, ${hpValueText(seat.hp, seat.maxHp)}, ${seat.focus} Focus, ${belt.name} Belt`}>
-    <button type="button" className={`pm-hud-portrait${hurt ? " is-hurt" : ""}`} key={hurt} onClick={onLoadout} aria-haspopup="dialog" aria-label={`${fighter.name}: stats and loadout${statuses.length ? `, ${statuses.length} active effects` : ""}${game.comboRules ? ", Combos known" : ""}`}>
+    <button type="button" className={`pm-hud-portrait${hurt ? " is-hurt" : ""}`} key={hurt} onClick={onLoadout} aria-haspopup="dialog" aria-label={`${fighter.name}: stats and loadout${statuses.length ? `, effects: ${statuses.join(", ")}` : ""}${game.comboRules ? ", Combos known" : ""}`}>
       <img src={portrait} alt="" decoding="async" {...facingProps(portrait)} />
       <small className="pm-portrait-label" aria-hidden="true">Kit</small>
       <b className="pm-belt" data-belt={presentationSlug(belt.name)}>{belt.name}</b>
     </button>
-    {/* One row (W1-01): the name with the first effect, HP and Focus; the rest is behind Stats, one tap away. */}
-    <p className="pm-hud-name" title={title}><b>{title}</b>{statuses[0] && <span className="pm-status">{statuses[0]}</span>}{statuses.length > 1 && <span className="pm-status">+{statuses.length - 1}</span>}{seatLabel && <small>{seatLabel}</small>}</p>
+    {/* One row (W1-01): the name with the first effect, HP and Focus; the rest is behind Stats, one tap away. More effects
+        than the first are a "+N" pill after it (M1), a 44px button that opens Stats, clear of the portrait's button. */}
+    <p className="pm-hud-name" title={title}><b>{title}</b>{statuses[0] && <span className="pm-status">{statuses[0]}</span>}{statuses.length > 1 && <button type="button" className="pm-status-more" onClick={onStats} aria-haspopup="dialog" aria-label={`${statuses.length - 1} more ${statuses.length === 2 ? "effect" : "effects"}: ${statuses.slice(1).join(", ")}. Open Stats`}><span className="pm-status">+{statuses.length - 1}</span></button>}{seatLabel && <small>{seatLabel}</small>}</p>
     <button type="button" className="pm-stat-glossary-trigger" onClick={onStats} aria-haspopup="dialog" aria-label={`Stats for ${fighter.name}: Attack ${stats.atk}, Defense ${stats.def}, Speed ${stats.speed}${statuses.length ? `, ${statuses.length} ${statuses.length === 1 ? "effect" : "effects"}` : ""}${side === "ai" ? `, ${seat.hand.length} cards in hand` : ", Combos"}`}>Stats</button>
     <div className="pm-hud-main">
       <div className="pm-hp" role="progressbar" aria-label={`${fighter.name} health`} aria-valuemin={0} aria-valuemax={seat.maxHp} aria-valuenow={seat.hp} aria-valuetext={`${hpValueText(seat.hp, seat.maxHp)}${ghostValueWords(ghost)}`}>
@@ -213,8 +217,8 @@ function PhoneHud({ game, seat, side, ghost, name, kicker, onStats, onLoadout }:
         <i className="pm-hp-fill" style={{ width: `${percent}%` }} />
         {ghost && <i className={`pm-hp-ghost${ghost.lethal ? " is-lethal" : ""}`} style={{ left: `${ghost.from}%`, width: `${ghost.width}%` }} />}
         {healed > 0 && <i key={healed} className="pm-hp-heal" />}
-        <strong>{hpBarWords(seat.hp, seat.maxHp, ghost)}</strong>
       </div>
+      <strong className="pm-hp-value" aria-hidden="true">{hpBarWords(seat.hp, seat.maxHp, ghost)}</strong>
       <MomentumMeter game={game} seat={seat} compact />
       {side === "ai" && seat.roster && <ol className="pm-roster" aria-label="Team">{seat.roster.map((entry, index) => {
         const active = index === seat.activeIndex;
@@ -284,7 +288,6 @@ function DockRow({ shown, waiting, stand }: { shown: MatButton[]; waiting: boole
 function PhoneDock({ decision, manual, buttons, extras, tags, tag, seat, game, commit, inspectHint, stand }: PhoneMatProps["dock"] & { seat: EngineSeat; game: EngineGame; commit?: string; inspectHint?: string; stand?: StandActions }) {
   const chips = [...extras.answers, ...extras.exhausts];
   const shown = buttons.filter((button) => button.tone !== "cancel").map((button) => {
-    if (button.id === "finish") return { ...button, label: "Finish turn", ariaLabel: "Finish turn. Move to Hide and end your turn." };
     if (button.id === "use" && commit) return { ...button, label: commit === "Attack" ? "Declare attack" : commit, ariaLabel: button.ariaLabel ?? button.label };
     return button;
   });
@@ -305,7 +308,8 @@ function PhoneDock({ decision, manual, buttons, extras, tags, tag, seat, game, c
     observer.observe(rail);
     return () => observer.disconnect();
   }, [chipCount]);
-  return <footer className="pm-dock" aria-label="Next legal action">
+  const settle = useDockSettle(dockSignature(shown, [...extras.offers, ...extras.combos, ...chips, ...extras.scene]));
+  return <footer className="pm-dock" aria-label="Next legal action" {...settle}>
     <div className={`pm-decision is-${decision.priority}`} role="status" aria-live="polite">
       <span className="pm-decision-owner">{decision.owner} <small>· Round {game.round}{manual ? " · Manual" : ""}</small></span>
       <b>{decision.title}</b>
@@ -329,6 +333,7 @@ function PhoneDock({ decision, manual, buttons, extras, tags, tag, seat, game, c
 function PhoneMenu({ open, explain, phase, onClose, desk, loadout, log, exit, tableLayout, reference, sound, wear, assist, meId, themId, canDesk }: { open: boolean; explain: boolean; phase: MatPhase; onClose: () => void; sound: PhoneMatProps["sound"]; wear: boolean; assist: boolean; meId: number; themId: number; canDesk: boolean } & PhoneMatProps["open"]) {
   const ref = useRef<HTMLDialogElement>(null);
   useModalDialog(ref, open);
+  useBackCloses("mat-menu", open, onClose);
   const then = (run: () => void) => () => { onClose(); run(); };
   return <dialog ref={ref} className="pm-menu" aria-labelledby="pm-menu-title" onClose={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <div className="pm-menu-sheet">

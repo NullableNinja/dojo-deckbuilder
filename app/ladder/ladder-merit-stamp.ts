@@ -6,24 +6,36 @@
 // changes the career between the stamp and the close, the report says so instead of contradicting it silently.
 import type { MatchReceipt, Payroll, ResultSource } from "../career/career.ts";
 
-/** What the player saw of an auto-battled bout: its reel watched to the end, and the fastest speed it ran at. */
-export type ReelSeen = { watched: boolean; speed: number };
+/**
+ * What the player saw of an auto-battled bout: its reel watched to the end, and the fastest speed it ran at.
+ * `seconds`: how long the reel was on screen, start to last beat; `beats`: how many beats the reel has (its credit is
+ * keyed to both: engine/economy/watched-source.mjs).
+ */
+export type ReelSeen = { watched: boolean; speed: number; seconds?: number; beats?: number };
 
-/** How a Ladder auto-battle files: a reel watched to its end as `ladder-watched` at its speed, otherwise `ladder-auto`. */
-export const ladderFiling = (seen: ReelSeen): { source: ResultSource; speed: number } =>
-  seen.watched ? { source: "ladder-watched", speed: seen.speed } : { source: "ladder-auto", speed: 1 };
+/** A filing's source and options: what careerStore.fileResult and forecastResult take. */
+export type LadderFiling = { source: ResultSource; speed: number; watchedSeconds?: number; reelBeats?: number };
+
+/**
+ * How an auto-battled bout files: a reel watched to its end as `ladder-watched` at its speed, with its seconds and
+ * beats; otherwise as `unwatched`: `ladder-auto` for the Ladder's own auto-battle, `auto-continue` for a bout on orders.
+ */
+export function ladderFiling(seen: ReelSeen, unwatched: ResultSource = "ladder-auto"): LadderFiling {
+  if (!seen.watched) return { source: unwatched, speed: 1 };
+  return { source: "ladder-watched", speed: seen.speed, ...(seen.seconds !== undefined ? { watchedSeconds: seen.seconds } : {}), ...(seen.beats ? { reelBeats: seen.beats } : {}) };
+}
 
 /** The Merit the filed payroll paid for this bout, or null when it paid none. */
 export const filedMeritStamp = (payroll: Pick<Payroll, "eligible" | "merit"> | null | undefined) =>
   payroll && payroll.eligible && payroll.merit > 0 ? payroll.merit : null;
 
 /** The door's read-only forecast (careerStore.forecastResult), as the stamp needs it. */
-type Forecaster = { forecastResult: (receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource, options: { speed?: number }) => Payroll };
+type Forecaster = { forecastResult: (receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource, options: Omit<LadderFiling, "source">) => Payroll };
 
 /** The Merit filing this bout's receipt would pay now, exactly as fileResult would file it, or null when it would pay none. */
 export function reelMeritStamp(door: Forecaster, receipt: Omit<MatchReceipt, "day" | "at">, seen: ReelSeen) {
-  const { source, speed } = ladderFiling(seen);
-  return filedMeritStamp(door.forecastResult(receipt, source, { speed }));
+  const { source, ...options } = ladderFiling(seen);
+  return filedMeritStamp(door.forecastResult(receipt, source, options));
 }
 
 /** The reel stamp's words for a screen reader: a forecast, since the bout is filed when the reel closes. */

@@ -5,7 +5,7 @@ import { defineRecord } from "../platform/save-record.ts";
 import { watchRecord } from "../result/watched-record.ts";
 import { saveKey } from "../platform/save-manifest.ts";
 
-const dailyRecord = defineRecord<DailyRecord>({ key: saveKey("paper-fu-daily-v1"), version: 1, parse: parseRecord, empty: emptyRecord });
+const dailyRecord = defineRecord<DailyRecord>({ label: "Daily Bout record", key: saveKey("paper-fu-daily-v1"), version: 1, parse: parseRecord, empty: emptyRecord });
 const listeners = new Set<() => void>();
 let cached: DailyRecord | null = null;
 // A cloud merge, a loaded save or another tab may replace the record: read it again, never file over a stale copy.

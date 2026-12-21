@@ -26,7 +26,7 @@ export const dayFloor = () => laterDay(sessionFloor, floorSource());
  * The latest calendar day this device's own clock has reached: a device-only record, so a later day merged in from
  * another device (whose clock may run ahead) never counts as this device's.
  */
-const ownDayRecord = defineRecord<string | null>({ key: saveKey("paper-fu-own-latest-day-v1"), version: 1, parse: (value) => (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null), empty: () => null });
+const ownDayRecord = defineRecord<string | null>({ label: "device day record", key: saveKey("paper-fu-own-latest-day-v1"), version: 1, parse: (value) => (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null), empty: () => null });
 let ownDayCache: string | null | undefined;
 const ownDay = () => (ownDayCache === undefined ? (ownDayCache = ownDayRecord.read()) : ownDayCache);
 function noteOwnDay(day: string) {

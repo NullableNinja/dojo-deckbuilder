@@ -14,6 +14,8 @@ import { newRunSeed } from "../ladder/run-seeds";
 import { loadSagaChapters, sagaChapterReady, sagaEnv } from "./story-package";
 import type { SagaShelf, SpineArc } from "./story-arc";
 import type { ArcCompleteView } from "./story-arc-complete";
+import { actPageClosedBy } from "./story-act-page.ts";
+import { ClosedRunNotice } from "./story-closed-notice";
 import { fileCampaignWin } from "../career/campaign-rewards";
 import { WorldBulletins, type Bulletin } from "./story-world";
 import { sagaNames } from "./story-assets";
@@ -55,7 +57,7 @@ const SagaWatch = lazyWithRetry(() => import("./story-watch"));
 const SagaLedger = lazyWithRetry(() => import("./story-ledger"));
 const NightShiftDesk = lazyWithRetry(() => import("../today/today-night-shift").then((module) => ({ default: module.NightShiftDesk })));
 // The arc's finale screen shows once an arc is won: it loads then, so the board's first paint stays in its budget.
-const SagaArcComplete = lazyWithRetry(() => import("./story-arc-complete").then((module) => ({ default: module.SagaArcComplete })));
+const SagaFinale = lazyWithRetry(() => import("./story-finale").then((module) => ({ default: module.SagaFinale })));
 
 /** A run that has just ended, kept on screen for its receipt after the Saga has filed it; `arcComplete` when it won the arc. */
 type Finished = { run: SagaRun; granted: number; won: boolean; arcComplete: ArcCompleteView | null; shardFiled: boolean; foil: string | null; worldChanges: WorldBulletinRecord[] };
@@ -122,6 +124,7 @@ function arcCompleteView(env: RunEnv, before: Saga, saga: Saga, arcId: string, s
     retired: retired ? env.pkg.deskItems.get(retired)?.name ?? retired : null,
     handoff: handoff ? { protagonistId: handoff.protagonistId, title: handoff.title, tease: handoff.tease, stamp: handoff.stamp } : null,
     opened: actsOpened(env.pkg, before, saga),
+    filed: actPageClosedBy(env.pkg, before, saga),
   };
 }
 
@@ -156,7 +159,7 @@ function afterReceipt(env: RunEnv, run: SagaRun, won: boolean): { label: string;
 function DocketNote({ env, saga }: { env: RunEnv; saga: Saga }) {
   const next = nextOnDocket(env.pkg, saga);
   const arc = next.arcId ? env.pkg.arcs.get(next.arcId) : null;
-  const words = next.kind === "caught-up" ? "Every written chapter is filed. More are being written."
+  const words = next.kind === "caught-up" ? (next.comingSoon ? `Act ${next.comingSoon}: coming soon. Replay a filed case while it is written.` : "Every written chapter is filed. More are being written.")
     : `${chapterLabel(arc?.chapters ?? [], next.chapterId, env.pkg.chapters.get(next.chapterId)?.title ?? next.chapterId)}${arc ? `, ${sagaNames.fighter(arc.protagonistId)}'s arc` : ""}`;
   return <p className="saga-note saga-docket-note"><b>Next on the docket</b> {words}</p>;
 }
@@ -224,6 +227,9 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
     setState(finishIfOver(env, next, state));
   };
 
+  /** A run whose state can't be built any more (its log no longer replays): close it with the "Case reassigned" receipt. */
+  const closeUnreadableRun = () => { const next = commitSaga((stored) => reconcileSaga(env, stored)); if (next) setState({ saga: next, finished: null }); };
+
   const markBoutOut = (key: string) => {
     if (saveStorage.available && !atRunStep(readSaga(), key)) { void takeStored(); return false; }
     commitSaga((stored) => withBoutOut(stored, "hand", key));
@@ -244,12 +250,13 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
     }
     const state = runState(env, saga.run);
     if (state) launchSagaBout(bout, key, boutContext(env, state, bout), { resumeSaved: how !== "restart", beforeOpen: () => markBoutOut(key) });
+    else closeUnreadableRun();
   };
 
   /** Take over (SM2-133, SM2-176): the watched bout goes to the mat at the beat on screen, a short haptic marking it. */
   const takeOver = (watched: Watching, save: SavedSession) => {
     const state = saga.run ? runState(env, saga.run) : null;
-    if (!state) return;
+    if (!state) { closeUnreadableRun(); return; }
     takeOverSagaBout(watched.bout, watched.key, boutContext(env, state, watched.bout), save, {
       resumeSaved: !watched.from || !isSameMatSave(watched.from.raw),
       beforeOpen: () => {
@@ -279,7 +286,7 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
   if (celebrating) {
     return <div className="saga-page is-board">
       <main className={`saga-screen is-receipt${still ? " is-still" : ""}`}>
-        <Suspense fallback={<p className="saga-note" role="status">Filing the arc…</p>}><SagaArcComplete view={celebrating} onMeet={() => meetNext(celebrating.arcId)} onForge={() => navigate({ page: "forge" })} onChapters={toChapters} /></Suspense>
+        <Suspense fallback={<p className="saga-note" role="status">Filing the arc…</p>}><SagaFinale key={celebrating.arcId} view={celebrating} onMeet={() => meetNext(celebrating.arcId)} onForge={() => navigate({ page: "forge" })} onChapters={toChapters} /></Suspense>
         <FoilNote foil={finished?.foil} />
       </main>
     </div>;
@@ -325,7 +332,7 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
 
   return <main className="saga-page">
     <Suspense fallback={<p className="saga-watch-loading" role="status">Opening the chapter picker…</p>}>
-      <SagaArcPicker env={env} progress={sagaProgress(saga)} shelf={shelfOf(env, saga)} initialArc={(saga.run?.night ? saga.parkedRun : saga.run)?.arcId} onPlay={play} fresh={!saga.run && !sagaProgress(saga).won.length} />
+      <SagaArcPicker env={env} progress={sagaProgress(saga)} shelf={shelfOf(env, saga)} initialArc={(saga.run?.night ? saga.parkedRun : saga.run)?.arcId} onPlay={play} fresh={!saga.run && !sagaProgress(saga).won.length} notice={<ClosedRunNotice env={env} saga={saga} />} />
     </Suspense>
     <PickerFooter />
   </main>;

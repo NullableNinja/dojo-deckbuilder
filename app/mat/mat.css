@@ -98,7 +98,8 @@
   background: radial-gradient(circle at 50% 36%, var(--location-tint), transparent 42%);
 }
 
-.playtest-shell--live > * { position: relative; z-index: 1; }
+/* Screen-reader-only children keep their own absolute position: relative put them in the flow, a 27px strip on phones. */
+.playtest-shell--live > :not(.sr-only) { position: relative; z-index: 1; }
 
 .playtest-shell--live .playtest-topbar,
 .playtest-shell--live .battle-versus-hud {
@@ -984,30 +985,6 @@
 .ascend-guide-actions > div { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
 .ascend-guide-actions small { font-size: 8px; opacity: .7; }
 
-.effect-choice-dialog {
-  position: relative;
-  width: min(660px, calc(100vw - 34px));
-  max-height: calc(100dvh - 34px);
-  overflow: auto;
-  border: 1px solid rgba(35, 58, 46, .3);
-  border-top: 8px solid var(--mat-gold);
-  border-radius: 11px 4px 13px 6px;
-  padding: 28px;
-  color: #24382e;
-  background: #fff6df;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, .43);
-}
-.effect-choice-dialog h2 { margin: 4px 0 16px; font-family: var(--display); font-size: clamp(31px, 4vw, 47px); line-height: 1; }
-
-.effect-choice-backdrop { z-index: 132; }
-.effect-choice-dialog > p { margin: 0 0 15px; line-height: 1.55; }
-.effect-choice-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.effect-choice-options > button { min-width: 0; display: grid; gap: 3px; border: 1px solid rgba(32, 55, 44, .28); padding: 10px 12px; color: #20372c; background: rgba(255, 255, 255, .4); text-align: left; cursor: pointer; }
-.effect-choice-options > button:hover { border-color: var(--mat-red); transform: translateY(-1px); }
-.effect-choice-options span { color: var(--mat-red); font-size: 7px; font-weight: 950; letter-spacing: .1em; }
-.effect-choice-options b { font-size: 13px; }
-.effect-choice-options small { opacity: .7; font-size: 8px; }
-.effect-choice-dialog footer { display: flex; justify-content: flex-end; margin-top: 14px; }
 
 .fight-log-dialog { overflow: auto; }
 
@@ -1085,8 +1062,6 @@
 :root[data-theme="dark"] .play-card-meta em,
 :root[data-theme="dark"] .play-card-meta small { color: #b8c9be; }
 :root[data-theme="dark"] .play-card-meta { color: #e5eee8; border-color: #52665a; background: #304438; }
-:root[data-theme="dark"] .effect-choice-dialog { color: #e8f0ea; border-color: #52685b; background: #203128; }
-:root[data-theme="dark"] .effect-choice-options > button { color: #e8f0ea; border-color: #53695c; background: #293d31; }
 
 /* The center stays fixed-size while complete fighter rails own their scroll (narrow desktops; tablets: app/mat/tablet-mat.css). */
 @media (min-width: 1101px) and (max-width: 1160px), (min-width: 1024px) and (max-width: 1160px) and (orientation: landscape) {
@@ -1112,10 +1087,6 @@
   .ascend-guide { grid-template-columns: 1fr; }
   .ascend-guide ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ascend-guide li:nth-child(2)::after { display: none; }
-}
-
-@media (max-width: 760px) {
-  .effect-choice-options { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 560px) {
@@ -1901,7 +1872,7 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
 .playtest-shell--live .battle-hud-fighter--ai > div > i { grid-column: 1; grid-row: 1; }
 .playtest-shell--live .battle-hud-fighter strong { color: #fff; font-size: 18px; line-height: 1; }
 .playtest-shell--live .battle-hud-fighter strong small { color: #c7d3ca; font-size: 7px; white-space: nowrap; }
-.playtest-shell--live .battle-hud-fighter i { width: 100%; min-width: 0; height: 10px; overflow: hidden; border: 1px solid rgba(10, 20, 15, .9); border-radius: 999px; background: #6c2b27; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .56), 0 1px 0 rgba(255, 243, 207, .12); }
+.playtest-shell--live .battle-hud-fighter > div > i { width: 100%; min-width: 0; height: 10px; overflow: hidden; border: 1px solid rgba(10, 20, 15, .9); border-radius: 999px; background: #6c2b27; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .56), 0 1px 0 rgba(255, 243, 207, .12); }
 .playtest-shell--live .battle-hud-fighter i em { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #64cb7c, #b4df79); }
 .playtest-shell--live .battle-hud-fighter--ai i em { margin-left: auto; background: linear-gradient(270deg, #64cb7c, #b4df79); }
 .playtest-shell--live .versus-center { width: 68px; height: 60px; align-self: center; justify-self: center; }
@@ -2070,42 +2041,6 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
 :root[data-theme="dark"] .ascend-market-grid .play-card--defense { --market-type-accent: var(--pf-guard); }
 :root[data-theme="dark"] .ascend-market-grid .play-card--kata,
 :root[data-theme="dark"] .ascend-market-grid .play-card--combo { --market-type-accent: var(--pf-violet); }
-
-/* Printed-effect decisions should present as a compact, stable dialog. Keep
-   long option lists scrollable inside the list instead of making the entire
-   card grow a second horizontal/vertical scrollbar. */
-.effect-choice-dialog {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  overflow-x: hidden;
-  overflow-y: hidden;
-}
-.effect-choice-dialog > .eyebrow,
-.effect-choice-dialog > h2,
-.effect-choice-dialog > p,
-.effect-choice-dialog > footer { flex: 0 0 auto; min-width: 0; }
-.effect-choice-dialog > h2,
-.effect-choice-dialog > p,
-.effect-choice-dialog > footer { overflow-wrap: anywhere; }
-.effect-choice-options {
-  min-width: 0;
-  max-height: min(48dvh, 360px);
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 2px 4px 4px 0;
-}
-:root[data-theme="dark"] .effect-choice-dialog {
-  color: var(--ink);
-  border-color: var(--line);
-  background: var(--paper-light);
-}
-:root[data-theme="dark"] .effect-choice-options > button {
-  color: var(--ink);
-  border-color: rgba(121, 181, 140, .38);
-  background: rgba(121, 181, 140, .09);
-}
 
 /* Final Paper-Fu field palette --------------------------------------------
    This stylesheet is imported after globals, so this is the authoritative
@@ -2785,7 +2720,7 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
 .playtest-shell--live .battle-hud-fighter > span { color: var(--pf-brass) !important; }
 .playtest-shell--live .battle-hud-fighter strong { color: var(--mat-ink) !important; }
 .playtest-shell--live .battle-hud-fighter strong small { color: var(--mat-ink-soft) !important; }
-.playtest-shell--live .battle-hud-fighter i,
+.playtest-shell--live .battle-hud-fighter > div > i,
 .playtest-shell--live .fighter-hp-track {
   border-color: var(--mat-line-strong) !important;
   background: var(--mat-charcoal-deep) !important;
@@ -3054,7 +2989,7 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
 }
 .playtest-shell--live .battle-hud-fighter--ai strong { text-align: left; }
 .playtest-shell--live .battle-hud-fighter strong small { color: var(--mat-ink-soft) !important; font: 900 7px/1 var(--pf-mono); }
-.playtest-shell--live .battle-hud-fighter i {
+.playtest-shell--live .battle-hud-fighter > div > i {
   position: absolute;
   right: 9px;
   bottom: 3px;
@@ -3791,7 +3726,7 @@ body:has(.playtest-shell--live .match-result) > .playtest-vfx-layer--runtime { d
 .scene-reveal-stamp { border: 3px solid var(--pf-action); border-radius: 4px; padding: 5px 12px 4px; color: var(--pf-on-action); background: var(--pf-action); font-family: var(--pf-impact); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; transform: rotate(-3deg); box-shadow: 4px 5px 0 rgba(5, 13, 23, .6); animation: pf-scene-stamp .4s cubic-bezier(.2, 1.6, .4, 1) .55s both; }
 .scene-reveal-copy h2 { display: grid; gap: 4px; margin: 0; font-family: var(--pf-display); font-size: clamp(36px, 5vw, 60px); font-weight: 400; line-height: .92; text-transform: uppercase; text-shadow: 4px 5px 0 var(--pf-stage-edge); }
 .scene-reveal-copy h2 small { color: #f0dca9; font-family: var(--pf-label); font-size: 15px; font-weight: 700; letter-spacing: .16em; text-shadow: none; }
-.scene-reveal-previous { margin: -4px 0 0; color: rgba(255, 250, 240, .75); font-family: var(--pf-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+.scene-reveal-previous { margin: -4px 0 0; color: color-mix(in srgb, var(--pf-on-ink) 75%, transparent); font-family: var(--pf-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
 .scene-reveal-previous s { text-decoration-color: var(--pf-action); text-decoration-thickness: 2px; }
 .scene-reveal-rule { width: 100%; border: 2px solid var(--pf-stage-edge); border-radius: 6px; padding: 14px 16px; color: #17263a; background: #fffaf0; box-shadow: 6px 7px 0 rgba(5, 13, 23, .6); transform: rotate(.6deg); }
 .scene-reveal-rule span { display: block; margin-bottom: 6px; color: #8e2f24; font-family: var(--pf-mono); font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
@@ -3881,21 +3816,18 @@ body:has(> .scene-reveal) .playtest-shell--live > .playtest-vfx-layer { display:
 /* The life bar: a thick slanted paper strip. */
 .playtest-shell.mat-v3 .battle-hud-fighter > div > i {
   position: relative !important; display: block !important; height: 22px !important; overflow: hidden !important; border: 3px solid var(--stage-ink-deep) !important; border-radius: 3px !important;
-  background: #3a1a1a !important; box-shadow: 3px 4px 0 var(--stage-ink-deep) !important; transform: skewX(-14deg);
+  background: var(--pf-board-charcoal) !important; box-shadow: 3px 4px 0 var(--stage-ink-deep) !important; transform: skewX(-14deg);
 }
 .playtest-shell.mat-v3 .battle-hud-fighter > div > i > em {
-  display: block !important; height: 100% !important; background: linear-gradient(180deg, #ffe08a, #f0b43a 55%, #d88f1c) !important; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .15);
+  display: block !important; height: 100% !important; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .15);
   transition: width .5s cubic-bezier(.2, .9, .3, 1) !important;
 }
-.playtest-shell.mat-v3 .battle-hud-fighter.hp-tier-warning > div > i > em { background: linear-gradient(180deg, #ffc27a, #ef8a3a) !important; }
-.playtest-shell.mat-v3 .battle-hud-fighter.hp-tier-critical > div > i > em { background: linear-gradient(180deg, #ff8a7a, #d9452f) !important; animation: pf-hp-critical 1s ease-in-out infinite; }
 .playtest-shell.mat-v3 .battle-hud-fighter--ai > b { justify-self: end; }
 .playtest-shell.mat-v3 .battle-hud-fighter--ai > span { text-align: right; }
 .playtest-shell.mat-v3 .battle-hud-fighter--ai > div > strong { order: 0; }
 .playtest-shell.mat-v3 .battle-hud-fighter--ai > div { grid-template-columns: auto minmax(0, 1fr) !important; }
 .playtest-shell.mat-v3 .battle-hud-fighter--ai > div > i { transform: skewX(14deg); }
 .playtest-shell.mat-v3 .battle-hud-fighter--ai > div > i > em { margin-left: auto; }
-@keyframes pf-hp-critical { 50% { filter: brightness(1.35); } }
 
 /* Round badge + H.I.Y.A.H. ribbon */
 .playtest-shell.mat-v3 .versus-center { position: relative !important; display: grid !important; justify-items: center !important; gap: 2px !important; min-width: 150px; margin: 0 16px !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }

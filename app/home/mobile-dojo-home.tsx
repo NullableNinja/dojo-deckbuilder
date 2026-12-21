@@ -70,7 +70,7 @@ export function MobileDojoHome({ hero, lead }: { hero: HomeHero; lead: HomeLead 
     {/* Story Mode and the Job Board live in Today now; a lone last link spans the row (no orphan). */}
     <nav className="mobile-dojo-files" aria-label="More ways to play">
       {shown("cases") && <a href={serializeRoute({ page: "cases" })}>Boss Blitz Cases <span aria-hidden="true">→</span></a>}
-      {lead.route.page !== "playtest" && <a href={serializeRoute({ page: "playtest" })}>Quick Duel <span aria-hidden="true">→</span></a>}
+      <a href={serializeRoute({ page: "playtest" })}>Quick Duel <span aria-hidden="true">→</span></a>
       {lead.route.page !== "fieldtest" && !otherLadder && shown("fieldtest") && <a href={serializeRoute({ page: "fieldtest" })}>Corporate Ladder <span aria-hidden="true">→</span></a>}
       {shown("duel") && <a href={serializeRoute({ page: "duel" })}>Fight a Friend <span aria-hidden="true">→</span></a>}
     </nav>

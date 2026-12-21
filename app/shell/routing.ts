@@ -2,6 +2,7 @@ import type { Edition } from "../play/editions.ts";
 import { slugOf } from "../platform/slug.ts";
 import { isPlayFormat, type PlayFormat, type PlaySeriesTab } from "../play/play-formats.ts";
 import { softFailure } from "../platform/soft-failure.ts";
+import { afterRelease } from "./history-settle.ts";
 export type SitePage =
   | "home"
   | "playtest"
@@ -23,6 +24,7 @@ export type SitePage =
   | "save"
   | "duel"
   | "replay"
+  | "bulletin"
   | "search"
   | "daily"
   | "jobs"
@@ -87,12 +89,14 @@ export const SCHEDULE_ACTIVITIES = ["weekly-incident", "office-pool", "rivalry",
 export type ScheduleActivity = (typeof SCHEDULE_ACTIVITIES)[number];
 
 export type SiteRoute =
-  | { page: "home"; notice?: "weekly-incident" }
+  | { page: "home" }
+  /** The Department Bulletin, in the Desk (W2-03); `notice` opens this week's Incident on the board. */
+  | { page: "bulletin"; notice?: "weekly-incident" }
   /**
    * Play. `format` names the match format being set up (#play/tag-team), so the top bar can say which; `tab` is Boss
    * Blitz's series tab (#play/boss-blitz/cases, where Case Files lives now).
    */
-  | { page: "playtest"; format?: PlayFormat; tab?: PlaySeriesTab }
+  | { page: "playtest"; format?: PlayFormat; tab?: PlaySeriesTab; resume?: true }
   | { page: "learn"; examiner?: string; problem?: string }
   | { page: "quickstart"; topic?: QuickstartTopic }
   /** Story Mode, at #campaigns/story (the page id outlives the retired Campaigns home so every old link still lands). */
@@ -134,32 +138,9 @@ export type SiteRoute =
   | { page: "review" };
 
 const SITE_PAGES = new Set<SitePage>([
-  "home",
-  "playtest",
-  "learn",
-  "quickstart",
-  "campaigns",
-  "story",
-  "rules",
-  "cards",
-  "manual",
-  "lab",
-  "settings",
-  "collection",
-  "cases",
-  "personnel",
-  "kata",
-  "fieldtest",
-  "forge",
-  "save",
-  "duel",
-  "replay",
-  "search",
-  "daily",
-  "jobs",
-  "today",
-  "fundamentals",
-  "review",
+  "home", "playtest", "learn", "quickstart", "campaigns", "story", "rules", "cards", "manual", "lab", "settings",
+  "collection", "cases", "personnel", "kata", "fieldtest", "forge", "save", "duel", "replay", "bulletin", "search",
+  "daily", "jobs", "today", "fundamentals", "review",
 ]);
 
 const listeners = new Set<(route: SiteRoute) => void>();
@@ -227,6 +208,7 @@ const LEGACY_PLAY_HASH_PAGE = "playtest";
 const LEGACY_PLAY_HASH = /^#\/*playtest(?:[/?].*)?$/i;
 /** Case Files became Boss Blitz's Cases tab (M5): #cases lands there. */
 const CASES_ROUTE = { page: "playtest", format: "boss-blitz", tab: "cases" } as const satisfies SiteRoute;
+/** #play/resume: back to the match kept on the mat. Plain #play opens the game choice. */ export const RESUME_MATCH_ROUTE = { page: "playtest", resume: true } as const satisfies SiteRoute;
 
 /** The desks filed under Today, by their part of the address (#today/jobs). */
 const TODAY_DESKS = ["daily", "jobs", "review"] as const;
@@ -248,6 +230,7 @@ function kataRoute(parts: string[]): SiteRoute {
 function playRoute(parts: string[]): SiteRoute {
   if (nonEmpty(parts[0])?.toLocaleLowerCase() === "friend") { const code = nonEmpty(parts.slice(1).join("/")); return code ? { page: "duel", code } : { page: "duel" }; }
   const format = nonEmpty(parts[0])?.toLocaleLowerCase();
+  if (format === "resume") return RESUME_MATCH_ROUTE;
   if (!isPlayFormat(format)) return { page: "playtest" };
   const tab = nonEmpty(parts[1])?.toLocaleLowerCase();
   return format === "boss-blitz" && (tab === "cases" || tab === "preview") ? { page: "playtest", format, tab } : { page: "playtest", format };
@@ -360,7 +343,9 @@ export function parseRoute(location: string): SiteRoute {
       const query = nonEmpty(parts.join("/"));
       return query ? { page: "search", query } : { page: "search" };
     }
-    case "home": return parts[0] === "weekly-incident" ? { page: "home", notice: "weekly-incident" } : { page: "home" };
+    // #home/weekly-incident is where the Incident lived before the Bulletin moved into the Desk; old links still land on it.
+    case "home": return parts[0] === "weekly-incident" ? { page: "bulletin", notice: "weekly-incident" } : { page: "home" };
+    case "bulletin": return parts[0] === "weekly-incident" ? { page: "bulletin", notice: "weekly-incident" } : { page: "bulletin" };
     case "playtest": return { page: "playtest" };
     case "cases": return CASES_ROUTE;
     case "learn": {
@@ -378,8 +363,9 @@ export function parseRoute(location: string): SiteRoute {
 
 export function serializeRoute(route: SiteRoute): string {
   switch (route.page) {
-    case "home": return route.notice ? `#home/${route.notice}` : "#home";
-    case "playtest": return `#${PLAY_HASH_PAGE}${route.format ? `/${route.format}${route.format === "boss-blitz" && route.tab ? `/${route.tab}` : ""}` : ""}`;
+    case "home": return "#home";
+    case "bulletin": return route.notice ? `#bulletin/${route.notice}` : "#bulletin";
+    case "playtest": return route.resume ? `#${PLAY_HASH_PAGE}/resume` : `#${PLAY_HASH_PAGE}${route.format ? `/${route.format}${route.format === "boss-blitz" && route.tab ? `/${route.tab}` : ""}` : ""}`;
     case "learn": return `#learn${route.examiner ? `/${encodePart(route.examiner)}${route.problem ? `/${encodePart(route.problem)}` : ""}` : ""}`;
     case "quickstart": return `#quickstart${route.topic ? `/${route.topic}` : ""}`;
     case "story": return "#story";
@@ -492,13 +478,10 @@ const writeRoute = (route: SiteRoute, replace: boolean) => {
   notify();
 };
 
-export function navigate(route: SiteRoute) {
-  writeRoute(route, false);
-}
+export const navigate = (route: SiteRoute) => writeRoute(route, false);
 
-export function replaceRoute(route: SiteRoute) {
-  writeRoute(route, true);
-}
+/** Waits for a sheet letting go of its entry, so the replace rewrites the page's own entry (app/shell/history-settle.ts). */
+export const replaceRoute = (route: SiteRoute) => afterRelease(() => writeRoute(route, true));
 
 export const topLevelRoute = (page: SitePage): SiteRoute => {
   switch (page) {
@@ -522,6 +505,7 @@ export const topLevelRoute = (page: SitePage): SiteRoute => {
     case "save": return { page: "save" };
     case "duel": return { page: "duel" };
     case "replay": return { page: "replay" };
+    case "bulletin": return { page: "bulletin" };
     case "daily": return { page: "daily" };
     case "jobs": return { page: "jobs" };
     case "today": return { page: "today" };

@@ -1,0 +1,24 @@
+// The Night Book page that closes an act (RT-P3, docs/decisions/story-retention.md): Ida's entry for the act just
+// filed, its words from the package (package.json `saga.actPages`), stamped Filed, with one docked step on to the arc
+// complete screen. Loaded lazily by app/story/story-home.tsx only when a completion opens a new act.
+import { useEffect, useRef } from "react";
+
+import type { ActPageView } from "./story-act-page.ts";
+
+export function SagaActFiled({ page, onContinue }: { page: ActPageView; onContinue: () => void }) {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  // The page reads from its top: the screen scrolls there and focus moves to the heading.
+  useEffect(() => { window.scrollTo(0, 0); headingRef.current?.focus({ preventScroll: true }); }, []);
+  return <section className="saga-act-filed" aria-labelledby="saga-act-filed-title">
+    <div className="saga-act-filed-paper">
+      <span className="saga-eyebrow">Night Book · Act {page.act}</span>
+      <h1 id="saga-act-filed-title" ref={headingRef} tabIndex={-1}>{page.title}</h1>
+      {page.lines.map((line) => <p key={line}>{line}</p>)}
+      <b className="saga-act-filed-stamp" aria-hidden="true">Filed</b>
+    </div>
+    <div className="saga-sheet-actions is-docked">
+      {page.comingSoon && <p className="saga-note is-on-ink">Act {page.comingSoon}: coming soon.</p>}
+      <button type="button" className="saga-primary" onClick={onContinue}>Continue</button>
+    </div>
+  </section>;
+}

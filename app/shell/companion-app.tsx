@@ -39,7 +39,7 @@ import { launchOrientation, needsOrientation, skipOrientation, undoOrientationSk
 import { CareerBand, useCareerSummary } from "../career/career-ui";
 import { navigate, readRoute, replaceRoute, subscribeToRoute, topLevelRoute, type SitePage, type SiteRoute } from "./routing";
 import { COLOPHON, placeById, SHELL_DESKTOP_QUERY, type Place } from "./site-navigation";
-import { useShellOpenTasks } from "../today/use-open-tasks";
+import { TaskDotsContext, useShellOpenTasks } from "../today/use-open-tasks";
 import { documentTitle, routeOf, samePage, type RouteLoading, type RouteRow, type RouteShell } from "./routes";
 import type { DeskLive } from "./desk";
 import { applyThemeToDocument, presentationOf, readUserPreferences, readUserProfileText, resolveTheme, saveThemeChoice, storedThemeChoice, updateUserPreferences, watchThemeChoice, watchUserProfile, type AccentKey, type AvatarKey, type PresentationPreferences, type ThemeChoice } from "../platform/user-preferences";
@@ -48,11 +48,12 @@ import { useNearViewport } from "../ui/use-near-viewport";
 import { skipStaleOverlayEntries, useBackCloses } from "./use-back-closes";
 import { saveStorage } from "../platform/save-store.ts";
 import { SaveTroubleNotices } from "../platform/save-trouble";
+import { KeptAsideNotices } from "../platform/unreadable-notice";
 import { readSavedMatch } from "../mat/saved-match.ts";
 import { AUTO_FINISHED_EVENT, LIVE_BOUT_EVENT } from "../mat/auto-finished.ts";
 import { startCloud } from "../platform/cloud-runtime.ts";
 import { promptInstall, useInstallOffer } from "./install-app.ts";
-import { keepNewestToasts, ShellHold, toastWaits, useShellCosmeticHeld, useShellHold, useShellMatch, useShellOverlay } from "./shell-busy-hooks";
+import { KEPT_ASIDE_NOTE, keepNewestToasts, ShellHold, toastWaits, useShellCosmeticHeld, useShellHold, useShellMatch, useShellOverlay } from "./shell-busy-hooks";
 import { focusNewPage } from "./route-focus";
 import { ShellBar } from "./shell-bar";
 import { ShellTop } from "./shell-top";
@@ -112,13 +113,13 @@ const prefetchShellMenus = () => {
   if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(run, { timeout: 4000 });
   else window.setTimeout(run, 2000);
 };
-// Home's lower half on a phone (the Dojo Record line and the Bulletin · Card of the day · Forge Five folder) draws card
+// Home's lower half on a phone (the Card of the day · Forge Five folder) draws card
 // faces and reads the Forge: one chunk of its own, like the stacked Home's card panels (docs/performance-audit.md).
 const loadHomeFolder = () => import("../home/home-folder");
 const LazyHomeLowerFolder = lazyWithRetry(() => loadHomeFolder().then((module) => ({ default: module.HomeLowerFolder })));
-function HomeLowerFolder(props: { oriented: boolean; onBrowse: () => void; focusIncident?: boolean }) {
+function HomeLowerFolder(props: { oriented: boolean; onBrowse: () => void }) {
   const [focused, setFocused] = useState(false);
-  const [ref, near] = useNearViewport<HTMLDivElement>("240px 0px", focused || props.focusIncident);
+  const [ref, near] = useNearViewport<HTMLDivElement>("240px 0px", focused);
   return <div ref={ref} role="group" aria-label="Around the dojo" tabIndex={near ? undefined : 0} onFocus={() => setFocused(true)}>
     {near && <Suspense fallback={null}><LazyHomeLowerFolder {...props} /></Suspense>}
   </div>;
@@ -132,10 +133,6 @@ const BadgeOffice = (props: ComponentProps<typeof LazyBadgeOffice>) => <Suspense
 // after first paint.
 const LazySeriesCelebrationHost = lazyOptional("series-celebration-load", async () => (await import("../collection/series-celebration-host")).SeriesCelebrationHost);
 const SeriesCelebrationHost = () => <Suspense fallback={null}><LazySeriesCelebrationHost /></Suspense>;
-// The stacked Home's Department Bulletin (wide screens) carries the Kata Problem sets and the fighters' rivalries for its
-// notices: its own chunk, below the fold, like the card panels beside it.
-const LazyBulletinBoard = lazyWithRetry(() => import("../home/bulletin-board").then((module) => ({ default: module.BulletinBoard })));
-const BulletinBoard = (props: { focusIncident?: boolean }) => <Suspense fallback={null}><LazyBulletinBoard {...props} /></Suspense>;
 // "Your cards were reprinted" waits for a quiet Home. Once it can open, keep it mounted as the route changes so
 // a note that appeared can record that it was seen when the player leaves.
 const LazyReprintedCardsMount = lazyOptional("reprinted-cards-load", async () => (await import("../cards/reprinted-cards")).ReprintedCardsMount);
@@ -227,8 +224,9 @@ function PaperToastItem({ toast, onDismiss }: { toast: PaperToast; onDismiss: (i
     waits for a quiet Home (no live match (UX-17), tour or first-visit introduction), then shows with its full time. */
 function PaperToastStack({ toasts, home, onDismiss }: { toasts: PaperToast[]; home: boolean; onDismiss: (id: number) => void }) {
   const overlay = useShellOverlay(), match = useShellMatch(), cosmeticHeld = useShellCosmeticHeld();
-  const shown = toasts.filter((toast) => !toastWaits(toast, { overlay, match, cosmeticHeld, home }));
-  return <aside className="paper-toast-stack" aria-label="Dojo notifications" aria-live="polite" data-held={shown.length < toasts.length ? "true" : undefined}><SaveTroubleNotices />{shown.map((toast) => <PaperToastItem key={toast.id} toast={toast} onDismiss={onDismiss} />)}</aside>;
+  const now = { overlay, match, cosmeticHeld, home }, shown = toasts.filter((toast) => !toastWaits(toast, now)), keptHeld = toastWaits(KEPT_ASIDE_NOTE, now);
+  // Kept-aside notes come last: the phone stack shows only the newest two, so they are never the ones hidden.
+  return <aside className="paper-toast-stack" aria-label="Dojo notifications" aria-live="polite" data-held={shown.length < toasts.length || keptHeld ? "true" : undefined}><SaveTroubleNotices />{shown.map((toast) => <PaperToastItem key={toast.id} toast={toast} onDismiss={onDismiss} />)}<KeptAsideNotices held={keptHeld} /></aside>;
 }
 
 const fighterCutoutModules = import.meta.glob<string>(["../assets/fighters/*/portrait.webp", "../../content/additions/fighters/*/portrait.webp"], { eager: true, query: "?url", import: "default" });
@@ -247,7 +245,7 @@ const guestStandee = (guest: GuestFighter): StageFighter | undefined => FIGHTER_
 
 function FighterStandee({ fighter, side }: { fighter: StageFighter; side: "left" | "right" }) {
   return <figure className={`standee standee--${side}`}>
-    <div className="standee-art"><img {...facingProps(fighter.art)} src={fighter.art} alt={`${fighter.card.name}, Paper-Fu fighter`} decoding="async" /></div>
+    <div className="standee-art"><img {...facingProps(fighter.art)} src={fighter.art} alt={`${fighter.card.name}, Dojo Deckbuilder fighter`} decoding="async" /></div>
     <span className="standee-base" aria-hidden="true" />
     <figcaption className="standee-plate">
       <b>{fighter.card.name}</b>
@@ -262,7 +260,7 @@ function FighterStandee({ fighter, side }: { fighter: StageFighter; side: "left"
  */
 function deskLiveStrip(): DeskLive {
   const match = readSavedMatch();
-  if (match) return { eyebrow: "Pick up where you left off", title: `${match.label} · your match is waiting`, artUrl: HOME_FIGHTER_BY_ID.get(match.fighterId)?.art, route: { page: "playtest" } };
+  if (match) return { eyebrow: "Pick up where you left off", title: `${match.label} · your match is waiting`, artUrl: HOME_FIGHTER_BY_ID.get(match.fighterId)?.art, route: { page: "playtest", resume: true } };
   const story = sagaStatus().active;
   if (story) return { eyebrow: "Pick up where you left off", title: `Story Mode · ${sagaRunLine(story)}`, artUrl: story.fighterId ? HOME_FIGHTER_BY_ID.get(story.fighterId)?.art : undefined, route: { page: "campaigns", story: { view: "board" } } };
   if (needsOrientation()) return { eyebrow: "Start here", title: "Your first match", introductory: true, route: { page: "playtest" } };
@@ -300,7 +298,7 @@ function useOrientationCast(offered: boolean): OrientationOffer["cast"] | null {
   return cast;
 }
 
-function HomeView({ goTo, displayName, avatar, pictureSrc, focusIncident }: { goTo: (view: ViewId) => void; displayName: string; avatar: AvatarKey; pictureSrc: string | null; focusIncident: boolean }) {
+function HomeView({ goTo, displayName, avatar, pictureSrc }: { goTo: (view: ViewId) => void; displayName: string; avatar: AvatarKey; pictureSrc: string | null }) {
   const notify = usePaperToast();
   const careerSummary = useCareerSummary();
   const access = useModeAccess();
@@ -314,7 +312,7 @@ function HomeView({ goTo, displayName, avatar, pictureSrc, focusIncident }: { go
   const dismissOrientation = () => {
     setOriented(true);
     skipOrientation();
-    notify({ group: "orientation", title: "Orientation skipped", message: "You can start Orientation again from Quick Start.", duration: 7000,
+    notify({ group: "orientation", title: "Orientation skipped", message: "You can start Orientation again from Learn.", duration: 7000,
       action: { label: "Undo", onAct: () => { undoOrientationSkip(); setOriented(!needsOrientation()); } } });
   };
   // One lead at every width (W2-04): the phone card and the wide stage say and do the same thing.
@@ -339,11 +337,9 @@ function HomeView({ goTo, displayName, avatar, pictureSrc, focusIncident }: { go
 
     {/* Phones: the standing is the lobby's strip above the lead (W2-03), then one small folder (docs/design/pages/pages-plan.md, M9). */}
     {compact ? <>
-      <HomeLowerFolder oriented={oriented} onBrowse={() => goTo("cards")} focusIncident={focusIncident} />
+      <HomeLowerFolder oriented={oriented} onBrowse={() => goTo("cards")} />
     </> : <>
       <TodayChecklist />
-
-      <BulletinBoard focusIncident={focusIncident} />
 
       {careerSummary && <CareerBand summary={careerSummary} onGo={(page) => goTo(page)} />}
 
@@ -359,15 +355,15 @@ function HomeView({ goTo, displayName, avatar, pictureSrc, focusIncident }: { go
 
     {/* Send them to the mat (wide screens: on a phone the hero, Today and the Thumb Tabs already do). */}
     {!compact && <section className="home-final" aria-labelledby="final-title">
-      <div className="shell home-final-inner"><h2 id="final-title">The mat is waiting.<em>The clipboard is not.</em></h2><div><button type="button" className="bout-fight" onClick={() => goTo("playtest")}>Play Quick Duel <span aria-hidden="true">→</span></button>{access.forPage("duel")?.open !== false && <button type="button" className="button ghost" onClick={() => navigate({ page: "duel" })}>Fight a friend</button>}<button type="button" className="button ghost" onClick={() => goTo("quickstart")}>Learn in 10 minutes</button><button type="button" className="button ghost" onClick={() => goTo("story")}>Read the backstory</button></div></div>
+      <div className="shell home-final-inner"><h2 id="final-title">The mat is waiting.<em>The clipboard is not.</em></h2><div><button type="button" className="bout-fight" onClick={() => goTo("playtest")}>Play Quick Duel <span aria-hidden="true">→</span></button>{access.forPage("duel")?.open !== false && <button type="button" className="button ghost" onClick={() => navigate({ page: "duel" })}>Fight a friend</button>}<button type="button" className="button ghost" onClick={() => goTo("learn")}>Learn in 10 minutes</button><button type="button" className="button ghost" onClick={() => goTo("story")}>Read the backstory</button></div></div>
     </section>}
   </main>;
 }
 
 /** How Settings files the picture, accent and avatar: each handler files its own field, then says so (decision 307). */
 const settingsFiling = (pushToast: (toast: ToastInput) => void): Pick<RouteShell["settings"], "onPictureChange" | "onAccentChange" | "onAvatarChange"> => ({
-  onPictureChange: (next: AvatarPicture) => { pictureStore.set(next); pushToast({ kind: "stamp", eyebrow: "Personal settings", title: next.source === "built-in" ? "Avatar filed" : "Picture filed", message: next.source === "built-in" ? "Back to your Paper-Fu avatar." : "Your ID card wears it now.", duration: 2800 }); },
-  onAccentChange: (next) => { updateUserPreferences({ accent: next }); pushToast({ kind: "stamp", eyebrow: "Personal settings", title: `${next.toLocaleUpperCase()} accent filed`, message: "The whole website has received the memo.", duration: 2800 }); },
+  onPictureChange: (next: AvatarPicture) => { pictureStore.set(next); pushToast({ kind: "stamp", eyebrow: "Personal settings", title: next.source === "built-in" ? "Avatar filed" : "Picture filed", message: next.source === "built-in" ? "Back to your fighter avatar." : "Your ID card wears it now.", duration: 2800 }); },
+  onAccentChange: (next) => { updateUserPreferences({ accent: next }); pushToast({ kind: "stamp", eyebrow: "Personal settings", title: `${next.toLocaleUpperCase()} accent filed`, message: "The whole game has received the memo.", duration: 2800 }); },
   onAvatarChange: (next) => { updateUserPreferences({ avatar: next }); pushToast({ kind: "stamp", eyebrow: "Personal settings", title: "Avatar filed", message: "The new field agent has been cleared for the dojo.", duration: 2800 }); },
 });
 
@@ -471,11 +467,12 @@ export default function CompanionApp() {
   const [officeAction, setOfficeAction] = useState<OfficeAction>(null);
   const [officeStep, setOfficeStep] = useState<OfficeStep>("pitch");
   const cardFromReminder = useRef(false);
+  const [cardHoldsBack, setCardHoldsBack] = useState(true); // Not when a sign-in's arrival opened it: no tap, so an entry Chrome may skip.
   const closeUserMenu = useCallback(() => setUserMenuOpen(false), []);
   const openCard = useCallback((face: "front" | "back", action?: OfficeAction) => {
     setCardFace(face);
     setOfficeAction((last) => reopenedAction(last, action));
-    setUserMenuOpen(true);
+    setCardHoldsBack(!action); setUserMenuOpen(true);
   }, []);
   // Where focus goes when the Desk closes: set by closeDesk, taken by the effect below once the Desk has left the page
   // (the same commit, never a later frame, so no check or slow phone sees focus stranded on the page body).
@@ -636,7 +633,7 @@ export default function CompanionApp() {
     cardFromReminder.current = false;
     window.requestAnimationFrame(() => userMenuButtonRef.current?.focus({ preventScroll: true }));
   };
-  useBackCloses("agent-card", userMenuOpen, closeCard);
+  useBackCloses("agent-card", userMenuOpen && cardHoldsBack, closeCard);
   useEffect(() => {
     const open = (event: Event) => openCard((event as CustomEvent<OpenIdCardDetail>).detail?.face ?? "front");
     window.addEventListener(OPEN_ID_CARD_EVENT, open);
@@ -685,9 +682,9 @@ export default function CompanionApp() {
     {/* Sparring reports played while you were out, and the sheet that picks who trains (docs/offline-play.md). */}
     <Suspense fallback={null}><AwayLane quiet={route.page === "playtest"} /></Suspense>
     {desk && <Suspense fallback={null}><Desk route={route} focusSearch={desk.search} live={deskLive} summary={careerSummary} sealOf={sealOf} dots={openWork.at} onNavigate={goRoute} onClose={closeDesk} onSignIn={cloudEnabled && !framedPage() && !cloudSignedIn ? () => openCard("back") : undefined} /></Suspense>}
-    <div key={routeKey} ref={stageRef} className="view-stage"><PageGuard onFault={route.page === "playtest" ? clearLaunch : undefined}><ModeGate route={route}>{routed?.page === "shell" ? <HomeView goTo={goTo} displayName={agent.displayName} avatar={avatar} pictureSrc={pictureSrc} focusIncident={route.page === "home" && route.notice === "weekly-incident"} /> : routed && <RoutedPage entry={routed} route={route} shell={pageShell} />}</ModeGate></PageGuard></div>
+    <TaskDotsContext.Provider value={openWork.at}><div key={routeKey} ref={stageRef} className="view-stage"><PageGuard onFault={route.page === "playtest" ? clearLaunch : undefined}><ModeGate route={route}>{routed?.page === "shell" ? <HomeView goTo={goTo} displayName={agent.displayName} avatar={avatar} pictureSrc={pictureSrc} /> : routed && <RoutedPage entry={routed} route={route} shell={pageShell} />}</ModeGate></PageGuard></div></TaskDotsContext.Provider>
     {!shellMatch && <ShellBar route={route} deskOpen={deskOpen} dots={openWork.at} packs={{ tab: placeById("collection")?.owner ?? "", count: ticketsWaiting }} onNavigate={goRoute} onDesk={toggleDesk} sealed={(page) => hidden(modeAccessNow.forPage(page))} />}
-    {footer && <footer className="site-footer"><div className="shell footer-inner"><div className="brand footer-brand"><BrandMark /><span><b>DOJO</b><em>PAPER-FU // DECKBUILDER</em></span></div><p>{COLOPHON.motto}</p><span>{COLOPHON.filing}</span></div></footer>}
+    {footer && <footer className="site-footer"><div className="shell footer-inner"><div className="brand footer-brand"><BrandMark /><span><b>DOJO</b><em>DECKBUILDER</em></span></div><p>{COLOPHON.motto}</p><span>{COLOPHON.filing}</span></div></footer>}
     {scrollProgress > .2 && route.page !== "campaigns" && <button className="back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: paperScrollBehavior() })} aria-label="Back to top"><span aria-hidden="true">↑</span><b>Top</b></button>}
     <PaperToastStack toasts={toasts} home={view === "home"} onDismiss={dismissToast} />
     <SeriesCelebrationHost />

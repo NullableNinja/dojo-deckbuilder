@@ -1333,6 +1333,13 @@
             "case"
           ]
         },
+        "status": {
+          "enum": [
+            "live",
+            "coming-soon"
+          ],
+          "description": "Whether players may play the arc (engine/story/availability.mjs); unsaid is coming soon."
+        },
         "chapters": {
           "type": "array",
           "items": {
@@ -1402,7 +1409,41 @@
           "const": 1
         },
         "saga": {
-          "type": "object"
+          "type": "object",
+          "properties": {
+            "actStatus": {
+              "type": "object",
+              "additionalProperties": {
+                "enum": [
+                  "live",
+                  "coming-soon"
+                ]
+              },
+              "description": "Each act's status; an act not listed is coming soon (engine/story/availability.mjs)."
+            },
+            "actPages": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "required": [
+                  "title",
+                  "lines"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "lines": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 140
+                    }
+                  }
+                }
+              }
+            }
+          }
         },
         "credits": {
           "type": "string"

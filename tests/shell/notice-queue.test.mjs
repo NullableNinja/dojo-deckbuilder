@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test, { beforeEach } from "node:test";
-import { holdShell, isOverlayReason, keepNewestToasts, resetShellBusyForTests, shellCosmeticHeld, toastWaits } from "../../app/shell/shell-busy.ts";
+import { holdShell, isOverlayReason, KEPT_ASIDE_NOTE, keepNewestToasts, resetShellBusyForTests, shellCosmeticHeld, toastWaits } from "../../app/shell/shell-busy.ts";
 
 beforeEach(() => resetShellBusyForTests());
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
@@ -34,13 +34,21 @@ test("which toasts wait: cosmetic news for a quiet Home; others only behind over
   assert.equal(toastWaits(warning, { ...quiet, overlay: true, match: true, cosmeticHeld: true }), false);
 });
 
+test("the kept-aside note waits out a live match and an overlay, and shows anywhere else", () => {
+  assert.equal(toastWaits(KEPT_ASIDE_NOTE, { ...quiet, match: true }), true);
+  assert.equal(toastWaits(KEPT_ASIDE_NOTE, { ...quiet, overlay: true }), true);
+  assert.equal(toastWaits(KEPT_ASIDE_NOTE, { ...quiet, home: false }), false);
+  const stack = readFileSync(new URL("../../app/shell/companion-app.tsx", import.meta.url), "utf8");
+  assert.match(stack, /\{shown\.map\([^\n]*\)\}<KeptAsideNotices held=\{keptHeld\} \/><\/aside>/, "ordered last, so the phone stack's newest-two cap never hides it");
+});
+
 test("every first-visit introduction holds the shell while it is on screen", () => {
   assert.match(read("app/ui/hero-card.tsx"), /useShellHold\("intro"\)/);
   assert.match(read("app/story/story-hero-card.tsx"), /<HeroCard id="story-hero"/, "Story's card is the shared HeroCard, which holds the shell");
   assert.match(read("app/ladder/ladder-floor-ui.tsx"), /useShellHold\("intro", /);
   assert.match(read("app/shell/companion-app.tsx"), /\{lead\.intro && <ShellHold reason="intro" \/>\}/, "Orientation Day as Home's lead, on the wide stage");
   assert.match(read("app/home/mobile-dojo-home.tsx"), /\{lead\.intro && <ShellHold reason="intro" \/>\}/, "and on the phone card");
-  assert.match(read("app/shell/companion-app.tsx"), /toastWaits\(toast, \{ overlay, match, cosmeticHeld, home \}\)/);
+  assert.match(read("app/shell/companion-app.tsx"), /const now = \{ overlay, match, cosmeticHeld, home \}, shown = toasts\.filter\(\(toast\) => !toastWaits\(toast, now\)\)/);
   assert.match(read("app/shell/companion-app.tsx"), /<PaperToastStack toasts=\{toasts\} home=\{view === "home"\}/);
 });
 

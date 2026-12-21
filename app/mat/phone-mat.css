@@ -104,7 +104,7 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
    slim Momentum track. ATK/DEF/SPD, every effect, equipment, the hand count and Combos are one tap away under Stats.
    Was 145px a strip; the arena got the difference in every mode. UX-17 still holds: HP reads as one value. The stats and any status change share the
    strip's full width under the portrait, Focus and Combos, so nothing squeezes the name, the bar or a status. */
-.phone-mat .pm-hud { position: relative; z-index: 4; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 44px; grid-template-areas: "portrait name side stats" "portrait hp side stats" "meter meter meter meter" "roster roster roster roster"; align-items: center; gap: 2px 8px; padding: 5px 7px; margin-inline: 6px; background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
+.phone-mat .pm-hud { position: relative; z-index: 4; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto 44px; grid-template-areas: "portrait name name side stats" "portrait hp hp-value side stats" "meter meter meter meter meter" "roster roster roster roster roster"; align-items: center; gap: 2px 8px; padding: 5px 7px; margin-inline: 6px; background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
 .phone-mat .pm-hud--ai { box-shadow: 0 2px 0 var(--pf-stage-edge); }
 .phone-mat .pm-hud--player { box-shadow: 0 -2px 0 var(--pf-stage-edge); }
 .phone-mat .pm-hud-portrait { position: relative; width: 44px; height: 44px; padding: 0; overflow: hidden; background: var(--pf-stage); border: 2px solid var(--pf-ink); border-radius: 4px 14px 4px 4px; cursor: pointer; }
@@ -113,6 +113,13 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-hud--ai .pm-hud-portrait img { transform: scaleX(-1); }
 .phone-mat .pm-belt { position: absolute; inset: auto 0 0; padding: 1px 0; color: var(--pm-dock-ink); background: color-mix(in srgb, var(--pf-ink-panel) 88%, transparent); font: 800 12px/1.1 var(--pf-mono); letter-spacing: 0; text-align: center; text-transform: uppercase; }
 .phone-mat .pm-hud-portrait { grid-area: portrait; }
+/* M1: the "+N" pill sits after the first effect. Its 44px tap area hangs down over the HP bar and reaches 8px over the
+   text either side (none of them controls), so it meets neither the portrait's button nor Stats, and the row keeps its
+   height and its width for the name and the effect. */
+.phone-mat .pm-status-more { z-index: 1; flex: none; align-self: flex-start; display: grid; place-items: start center; min-width: 44px; height: 44px; margin: 0 -8px -24px; padding: 0; border: 0; background: none; cursor: pointer; }
+.phone-mat .pm-status-more .pm-status { border: 1px solid var(--pf-brass); }
+.phone-mat .pm-status-more:focus-visible { outline: 0; }
+.phone-mat .pm-status-more:focus-visible .pm-status { outline: 3px solid var(--pf-focus); outline-offset: 1px; }
 .phone-mat .pm-hud-main { display: contents; }
 .phone-mat .pm-hp { grid-area: hp; }
 .phone-mat .pm-hud .mat-momentum { grid-area: meter; min-width: 0; }
@@ -127,9 +134,10 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .hp-tier-warning .pm-hp-fill { background: var(--pf-health-warning); }
 .phone-mat .hp-tier-critical .pm-hp-fill { background: var(--pf-health-critical); }
 .phone-mat .pm-hp-heal { inset: 0 !important; background: var(--pf-brass); animation: pm-heal .7s ease-out both; }
-.phone-mat .pm-hp strong { position: absolute; inset: 1px 3px 1px auto; display: flex; align-items: center; padding: 0 4px; white-space: nowrap; color: var(--pf-ink); background: var(--pf-surface-raised); border-radius: 2px; font: 900 12px/1 var(--pf-mono); }
-/* The HP numbers sit on their own paper chip: right-aligned, they cross the health fill at high HP (ink on the night
-   green was 2.2:1) and the dark track at low HP, and a halo alone reached only 4.4:1 (WCAG 1.4.3 needs 4.5 at 12px). */
+/* The HP numbers sit beside the bar, on the strip's paper (mat-clunky PR 4). Inside the bar they crossed the fill (ink
+   on the night green was 2.2:1), and the paper chip that fixed that read as an empty track, so a full bar looked hurt.
+   5ch keeps "8/25" and "25/25" the same width, so the bar does not jump as HP changes digits. */
+.phone-mat .pm-hp-value { grid-area: hp-value; display: flex; align-items: center; justify-content: flex-end; min-width: calc(5ch + 8px); height: 16px; padding: 0 4px; white-space: nowrap; color: var(--pf-ink); background: transparent; border-radius: 2px; font: 900 12px/1 var(--pf-mono); }
 .phone-mat .pm-status { max-width: 100%; overflow: hidden; text-overflow: ellipsis; padding: 1px 6px; color: var(--pf-ink); background: var(--pf-brass-soft); border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; }
 .phone-mat .pm-roster { display: flex; gap: 4px; margin: 1px 0 0; padding: 0; list-style: none; }
 .phone-mat .pm-roster li { position: relative; width: 20px; height: 20px; overflow: hidden; border: 1.5px solid var(--pf-line-strong); border-radius: 50%; }
@@ -212,8 +220,9 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-clash.is-hit .pm-result strong { color: var(--pf-action); }
 .phone-mat .pm-clash.is-block .pm-result { border-color: var(--pf-brass); border-style: double; border-width: 4px; }
 .phone-mat .pm-result small { color: var(--pf-ink-soft); font: 800 12px/1.2 var(--pf-mono); }
-.phone-mat .pm-clash.is-quiet { top: 30%; width: min(62%, 240px); }
-.phone-mat .pm-latest { margin: 0; padding: 7px 10px; color: var(--pf-ink); background: var(--pf-surface-raised); border-left: 4px solid var(--pf-brass); box-shadow: 2px 3px 0 var(--pf-stage-edge); font-size: 12px; font-weight: 600; line-height: 1.35; text-align: left; }
+/* M1: the latest filing is a small chip on the floor, below the fighters' faces, at most two lines (the log has the rest). */
+.phone-mat .pm-clash.is-quiet { top: auto; bottom: 6px; width: min(64%, 260px); }
+.phone-mat .pm-latest { display: -webkit-box; overflow: hidden; margin: 0; padding: 3px 10px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: 10px; box-shadow: 2px 2px 0 var(--pf-stage-edge); font-size: 12px; font-weight: 600; line-height: 1.3; text-align: center; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; }
 .phone-mat .pm-thinking { display: inline-flex; align-items: center; gap: 3px; padding: 5px 9px; color: var(--pm-dock-ink); background: color-mix(in srgb, var(--pf-ink-panel) 86%, transparent); border-radius: 999px; font: 800 10px/1.2 var(--pf-mono); letter-spacing: .05em; }
 .phone-mat .pm-arena-rail .pm-thinking { grid-column: 2; grid-row: 1; justify-self: end; margin-top: 4px; }
 .phone-mat .pm-thinking i { width: 5px; height: 5px; background: currentColor; border-radius: 50%; animation: pm-dot 1s ease-in-out infinite; }
@@ -284,7 +293,7 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 /* The stood card's damage as a ghost chunk on the HP bar it hits (W2-14): striped danger over the part it would take. */
 .phone-mat .pm-hp-ghost { background: repeating-linear-gradient(135deg, var(--pf-danger) 0 4px, color-mix(in srgb, var(--pf-danger) 40%, var(--pf-surface-raised)) 4px 8px); box-shadow: inset 1px 0 0 var(--pf-ink); }
 .phone-mat .pm-hp-ghost.is-lethal { background: var(--pf-danger); }
-.phone-mat .pm-hp:has(> .pm-hp-ghost.is-lethal) strong { color: var(--pf-on-action); background: var(--pf-danger); }
+.phone-mat .pm-hp:has(> .pm-hp-ghost.is-lethal) + .pm-hp-value { color: var(--pf-on-action); background: var(--pf-danger); }
 /* Read and To hand ride in the dock row, either side of the next actions, in thumb reach (W2-14). */
 .phone-mat .pm-dock-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; }
 .phone-mat .pm-dock-stand { display: grid; place-items: center; align-content: center; gap: 2px; min-width: 52px; min-height: 52px; padding: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 2px solid var(--pf-surface-raised); border-radius: var(--pf-radius-small); box-shadow: 2px 3px 0 var(--pf-stage-edge); font: 800 10px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
@@ -296,8 +305,6 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 
 /* ---------- Dock ---------- */
 .phone-mat .pm-dock { position: relative; z-index: 9; display: grid; gap: 6px; padding: 7px var(--pm-gutter) calc(8px + env(safe-area-inset-bottom)); color: var(--pm-dock-ink); background: var(--pf-ink-panel); border-top: 3px solid var(--pf-action); }
-.phone-mat .pm-dock-status { display: flex; align-items: baseline; gap: 8px; min-width: 0; margin: 0; overflow: hidden; font-size: 12px; font-weight: 700; white-space: nowrap; text-overflow: ellipsis; }
-.phone-mat .pm-dock-status span { color: var(--pf-brass-on-ink); font: 800 12px/1 var(--pf-mono); letter-spacing: .02em; }
 .phone-mat .pm-dock-buttons { display: flex; gap: 8px; }
 .phone-mat .pm-dock-buttons > button { min-width: 0; min-height: 48px; padding: 6px 12px; border-radius: var(--pf-radius-small); font: 800 14px/1.15 var(--pf-label); letter-spacing: .03em; text-transform: uppercase; cursor: pointer; }
 .phone-mat .pm-dock-primary { flex: 1 1 60%; display: grid; place-content: center; color: var(--pf-on-action) !important; background: var(--pf-action); border: 2px solid var(--pf-action); box-shadow: 3px 4px 0 var(--pf-action-deep); }
@@ -313,7 +320,6 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-chips button { display: grid; flex: 0 0 auto; min-height: 44px; padding: 4px 10px; text-align: left; color: var(--pm-dock-ink); background: color-mix(in srgb, var(--pm-dock-ink) 10%, transparent); border: 1.5px dashed color-mix(in srgb, var(--pf-brass-on-ink) 70%, transparent); border-radius: var(--pf-radius-small); cursor: pointer; }
 .phone-mat .pm-chips button span { color: var(--pf-brass-on-ink); font: 800 12px/1.2 var(--pf-mono); letter-spacing: .02em; text-transform: uppercase; }
 .phone-mat .pm-chips button b { font-size: 13px; }
-.phone-mat .pm-chips button.is-tag { border-style: solid; border-color: var(--pf-action); }
 /* The current Location's action: a double brass rule (shape, not colour alone, tells it from Equipment). */
 .phone-mat .pm-chips button.is-scene { border-style: double; border-width: 4px; border-color: var(--pf-brass-on-ink); }
 
@@ -364,6 +370,7 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
   .phone-mat .pm-side > .pm-hand { --pm-hand-fit: height; grid-column: 1; grid-row: 1 / -1; display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; padding-top: 18px; }
   .phone-mat .pm-side > .pm-dock { grid-row: 1; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; padding: 8px max(8px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) 8px; border-top: 0; border-inline-start: 3px solid var(--pf-action); }
   .phone-mat .pm-side > .pm-dock .pm-decision { margin-bottom: auto; }
+  .phone-mat .pm-side > .pm-dock .pm-decision p { -webkit-line-clamp: 2; line-clamp: 2; } /* the column has room for the whole coach line (M1) */
   .phone-mat .pm-side > .pm-dock .pm-dock-buttons { flex-direction: column; }
   .phone-mat .pm-side > .pm-dock .pm-dock-buttons > button { flex: none; } /* each answer as tall as its words, never cut */
   .phone-mat .pm-side > .pm-dock .pm-lineup { grid-template-columns: 1fr; }
@@ -381,7 +388,7 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
   .phone-mat .pm-ring .ffa-seat img { width: 28px; height: 28px; }
   .phone-mat .pm-top { padding-block: 0; }
   /* The round is in the top bar; the active fighter's status is in their strip, so the bench card drops it. */
-  .phone-mat :is(.pm-dock-status, .pm-decision-owner small, .pm-lineup li.is-active .pm-lineup-status) { display: none; }
+  .phone-mat :is(.pm-decision-owner small, .pm-lineup li.is-active .pm-lineup-status) { display: none; }
   /* The stood card is capped by the screen's height too: ~200px go to the top bar, its pager, its hint and a margin, so
      its top never runs above the top bar (it reached y −87 at 740×360). */
   .phone-mat .pm-stand { --pm-stand-w: min(20vw, 136px, calc((100dvh - 200px) / 1.4)); bottom: 6px; }
@@ -645,12 +652,10 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-hud-name > .pm-status { min-width: 0; }
 
 /* W1-01: the arena's rail notes (the Scene's rule, who goes first and why) fold to one-line chips after 2s, so they stop
-   covering the fighters; the Scene chip still opens its rule, and the full "goes first" sentence stays in its name. The
-   quiet latest filing starts below the rail, so the two never stack (the arena is tall enough for that now). Folding is a
-   state change, not a flourish: under reduced motion it happens at the same moment, without the fade. */
+   covering the fighters; the Scene chip still opens its rule, and the full "goes first" sentence stays in its name.
+   Folding is a state change, not a flourish: under reduced motion it happens at the same moment, without the fade. */
 @keyframes pm-rail-fold { from { max-height: 3.6em; opacity: 1; } to { max-height: 0; opacity: 0; } }
 .phone-mat .pm-arena-rail .pm-location small, .phone-mat .pm-arena-rail .goes-first--phone > b { overflow: hidden; animation: pm-rail-fold .2s ease-out 2s both; }
-.phone-mat .pm-arena:has(.pm-arena-rail .pm-location, .goes-first--phone) .pm-clash.is-quiet { top: calc(var(--pm-rail-height) + 14px); }
 @media (prefers-reduced-motion: reduce) { .phone-mat .pm-arena-rail .pm-location small, .phone-mat .pm-arena-rail .goes-first--phone > b { animation-duration: 0s; } }
 
 /* W1-01: the dock keeps one height between turns, so the hand above it never jumps under the thumb. Sideways the hand
@@ -667,3 +672,9 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 @media (orientation: portrait) { .phone-mat .pm-stand { bottom: 8px; } .phone-mat .pm-stand-why { display: block; } }
 @media (orientation: portrait) and (prefers-reduced-motion: no-preference) { :root:not([data-motion="reduced"]) .phone-mat .pm-hp-ghost { animation: pm-ghost-breathe 1.2s ease-in-out infinite; } }
 @keyframes pm-ghost-breathe { 50% { opacity: .55; } }
+
+/* The dock's settle window (app/mat/dock-settle.ts): for a moment after its actions change the dock holds taps, and the
+   new buttons and chips fade in so they visibly arrive. Opacity only; the reduced-motion and still rules above remove
+   the fade, and the tap guard applies either way. */
+.phone-mat .pm-dock[data-settling] :is(.pm-dock-primary, .pm-dock-secondary, .pm-chips button) { animation: pm-dock-arrive 450ms ease-out both; }
+@keyframes pm-dock-arrive { from { opacity: .55; } }

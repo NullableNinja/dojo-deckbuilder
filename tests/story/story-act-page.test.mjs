@@ -1,0 +1,50 @@
+// The Night Book page that closes an act (RT-P3): which page a Saga change files, story:check's rules for the pages,
+// and the screen's order (the page, then the arc complete), its docked step and its still twin under reduced motion.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { demoEnv, demoRaw } from "../helpers/story-fixtures.mjs";
+import { emptySaga, recordChapterResult } from "../../engine/story/saga.mjs";
+import { checkPackage } from "../../engine/story/package-check.mjs";
+import { loadRefs } from "../../scripts/lib/story-package-fs.mjs";
+import { actPageClosedBy } from "../../app/story/story-act-page.ts";
+
+const PKG = demoEnv().pkg;
+const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+const arcOf = (chapterId) => [...PKG.arcs.values()].find((arc) => arc.chapters.includes(chapterId)).id;
+const win = (saga, chapterId) => recordChapterResult(PKG, saga, { arcId: arcOf(chapterId), chapterId, won: true }).saga;
+
+test("closing Act I files its page; no other Act I completion does", () => {
+  let saga = emptySaga(PKG);
+  for (const chapterId of ["parry-1", "bento-1", "ch-006-1", "ch-033-1"]) {
+    const before = saga;
+    saga = win(saga, chapterId);
+    assert.equal(actPageClosedBy(PKG, before, saga), null, chapterId);
+  }
+  const page = actPageClosedBy(PKG, saga, win(saga, "ch-005-1"));
+  assert.equal(page.act, "I");
+  assert.equal(page.title, "Act I filed");
+  assert.equal(page.comingSoon, "II", "Act II is staged coming soon, so the page says so instead of sending the player in");
+  assert.equal(page.lines.length, 4);
+  assert.ok(page.lines.every((line) => line.length <= 140));
+});
+
+test("story:check: an act page belongs to a Saga act and is a title with one to four lines in the line budget", () => {
+  const errorsFor = (actPages) => { const raw = demoRaw(); raw.package.saga = { ...raw.package.saga, actPages }; return checkPackage(raw, loadRefs(".")).errors.filter((line) => line.includes("saga.actPages")); };
+  assert.deepEqual(errorsFor(demoRaw().package.saga.actPages), []);
+  assert.ok(errorsFor({ IX: { title: "Nine", lines: ["One."] } }).some((line) => line.includes("saga.actPages.IX")));
+  assert.ok(errorsFor({ I: { title: "", lines: ["One."] } }).some((line) => line.includes("saga.actPages.I.title")));
+  assert.ok(errorsFor({ I: { title: "Five", lines: ["1", "2", "3", "4", "5"] } }).some((line) => line.includes("saga.actPages.I.lines")));
+  assert.ok(errorsFor({ I: { title: "Long", lines: ["x".repeat(141)] } }).some((line) => line.includes("saga.actPages.I.lines[0]")));
+});
+
+test("the page comes first, with one docked step on to the arc complete, and its stamp is still under reduced motion", () => {
+  assert.match(read("app/story/story-finale.tsx"), /if \(view\.filed && !pageRead\) return <SagaActFiled page=\{view\.filed\} onContinue=\{\(\) => setPageRead\(true\)\} \/>;\s*return <SagaArcComplete /);
+  assert.match(read("app/story/story-home.tsx"), /<SagaFinale key=\{celebrating\.arcId\} view=\{celebrating\}/, "keyed by arc: each finale starts on its page");
+  const page = read("app/story/story-act-filed.tsx");
+  // The one step on, with the next act named when it is still coming soon (engine/story/availability.mjs).
+  assert.match(page, /<div className="saga-sheet-actions is-docked">\s*\{page\.comingSoon && <p className="saga-note is-on-ink">Act \{page\.comingSoon\}: coming soon\.<\/p>\}\s*<button type="button" className="saga-primary" onClick=\{onContinue\}>Continue<\/button>/);
+  assert.match(page, /<h1 id="saga-act-filed-title" ref=\{headingRef\} tabIndex=\{-1\}>/, "focus lands on the page's heading");
+  assert.match(page, /<b className="saga-act-filed-stamp" aria-hidden="true">Filed<\/b>/);
+  assert.match(read("app/story/story.css"), /@media \(prefers-reduced-motion: no-preference\) \{ :root:not\(\[data-motion="reduced"\]\) \.saga-act-filed-stamp \{ animation:/);
+});

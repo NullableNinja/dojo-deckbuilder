@@ -21,7 +21,7 @@ function prefsFrom(stored: any): SagaPrefs | null {
   return { autoRoll: stored.autoRoll === true, autoSteer: stored.autoSteer === true, fast: stored.fast === true, speeds };
 }
 
-const prefsRecord = defineRecord<SagaPrefs>({ key: SAGA_PREFS_KEY, version: 1, parse: prefsFrom, empty: () => ({ ...DEFAULT_SAGA_PREFS }) });
+const prefsRecord = defineRecord<SagaPrefs>({ label: "Story Mode setting", key: SAGA_PREFS_KEY, version: 1, parse: prefsFrom, empty: () => ({ ...DEFAULT_SAGA_PREFS }) });
 
 /** The stored preferences; anything unreadable is the defaults. */
 export const readSagaPrefs = (): SagaPrefs => prefsRecord.read();

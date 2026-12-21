@@ -12,7 +12,7 @@ const BEFORE_ONE_COLLECTION_KEY = saveKey("paper-fu-career-v1-before-one-collect
 export const REPRINTS_SEEN_RECORD = "paper-fu-reprints-seen-v1";
 /** `seen`: the note has been read (closed any way: Got it, the ✕, Escape, the scrim). */
 export type ReprintRecord = { seen: boolean };
-export const reprintsSeenRecord = defineRecord<ReprintRecord>({
+export const reprintsSeenRecord = defineRecord<ReprintRecord>({ label: "reprinted-cards note",
   key: saveKey(REPRINTS_SEEN_RECORD),
   version: 1,
   parse: (raw) => {
