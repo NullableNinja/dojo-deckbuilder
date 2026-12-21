@@ -113,8 +113,10 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-hud--ai .pm-hud-portrait img { transform: scaleX(-1); }
 .phone-mat .pm-belt { position: absolute; inset: auto 0 0; padding: 1px 0; color: var(--pm-dock-ink); background: color-mix(in srgb, var(--pf-ink-panel) 88%, transparent); font: 800 12px/1.1 var(--pf-mono); letter-spacing: 0; text-align: center; text-transform: uppercase; }
 .phone-mat .pm-hud-portrait { grid-area: portrait; }
-/* M1: the "+N" pill rides the portrait's top-right corner; its 44px tap area reaches over the start of the name. */
-.phone-mat .pm-status-more { z-index: 1; grid-area: portrait; align-self: start; display: grid; place-items: start; width: 44px; height: 44px; margin-top: -6px; padding: 0; translate: 22px 0; border: 0; background: none; cursor: pointer; }
+/* M1: the "+N" pill sits after the first effect. Its 44px tap area hangs down over the HP bar and reaches 8px over the
+   text either side (none of them controls), so it meets neither the portrait's button nor Stats, and the row keeps its
+   height and its width for the name and the effect. */
+.phone-mat .pm-status-more { z-index: 1; flex: none; align-self: flex-start; display: grid; place-items: start center; min-width: 44px; height: 44px; margin: 0 -8px -24px; padding: 0; border: 0; background: none; cursor: pointer; }
 .phone-mat .pm-status-more .pm-status { border: 1px solid var(--pf-brass); }
 .phone-mat .pm-status-more:focus-visible { outline: 0; }
 .phone-mat .pm-status-more:focus-visible .pm-status { outline: 3px solid var(--pf-focus); outline-offset: 1px; }
@@ -641,8 +643,6 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-hud-name { align-items: center; gap: 4px; }
 .phone-mat .pm-hud-name > .pm-status { flex: 0 1 auto; max-width: 45%; padding-block: 0; line-height: 1.35; }
 .phone-mat .pm-hud-name > small { flex: 0 99 auto; }
-/* M1: your own strip is your name alone ("You" is the strip's place; your rank is in your Stats sheet). */
-.phone-mat .pm-hud--player .pm-hud-name > small { display: none; }
 .phone-mat .pm-hud-side { align-self: center; }
 .phone-mat .pm-hud .mat-momentum { gap: 4px; margin: 0; }
 .phone-mat .pm-hud .mat-momentum .mat-momentum__track { height: 4px; }

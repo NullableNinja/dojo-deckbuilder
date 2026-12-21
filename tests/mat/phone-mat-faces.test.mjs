@@ -1,7 +1,7 @@
 // M1 (docs/briefs/mobile-rescore-plan.md §3b): the phone mat keeps the fighters' faces clear. The latest filing is a
 // small chip on the floor, left out while a card stands and for a scene change (read from the fight log's event type,
-// never a card); screen-reader-only children stay out of the layout (they made a 27px strip); your strip is your name
-// alone and your rank is in your Stats sheet; sideways, the coach line has two lines.
+// never a card); screen-reader-only children stay out of the layout (they made a 27px strip); your strip keeps your worn
+// title and your rank moves to your Stats sheet; sideways, the coach line has two lines.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -31,19 +31,22 @@ test("screen-reader-only children of the live shell keep their absolute position
   assert.match(read("app/mat/mat.css"), /\.playtest-shell--live > :not\(\.sr-only\) \{ position: relative; z-index: 1; \}/);
 });
 
-test("your strip is your name alone, your rank is in your Stats sheet, and the sideways coach has two lines", () => {
-  assert.match(css, /\.phone-mat \.pm-hud--player \.pm-hud-name > small \{ display: none; \}/);
+test("your strip keeps its worn title, your rank is in your Stats sheet, and the sideways coach has two lines", () => {
+  assert.doesNotMatch(css, /\.pm-hud--player \.pm-hud-name > small \{ display: none;/, "the worn title (an earned cosmetic) stays on the strip");
+  assert.match(read("app/mat/phone-mat.tsx"), /phoneSeatLabel\(\{ side, name, title, kicker \}\)/, "the line has no rank");
   const sheet = read("app/mat/phone-stat-glossary.tsx");
   assert.match(sheet, /const rank = useFighterRank\(seat\?\.id \?\? -1, seat\?\.character\.catalogId\);/);
   assert.match(sheet, /\{rank && <div><dt>Rank <b>\{rank\}<\/b><\/dt>/);
   assert.match(css, /\.phone-mat \.pm-side > \.pm-dock \.pm-decision p \{ -webkit-line-clamp: 2; line-clamp: 2; \}/);
 });
 
-test("the first effect stays named in the strip; more effects are a 44px +N pill on the portrait that opens Stats", () => {
+test("the first effect stays named in the strip; more effects are a 44px +N pill after it that opens Stats", () => {
   const mat = read("app/mat/phone-mat.tsx");
   assert.match(mat, /<b>\{title\}<\/b>\{statuses\[0\] && <span className="pm-status">\{statuses\[0\]\}<\/span>\}/);
   assert.match(mat, /className="pm-status-more" onClick=\{onStats\} aria-haspopup="dialog" aria-label=\{`\$\{statuses\.length - 1\} more \$\{statuses\.length === 2 \? "effect" : "effects"\}: \$\{statuses\.slice\(1\)\.join\(", "\)\}\. Open Stats`\}/);
   assert.match(mat, /stats and loadout\$\{statuses\.length \? `, effects: \$\{statuses\.join\(", "\)\}` : ""\}/, "the portrait names every effect");
-  assert.match(css, /\.phone-mat \.pm-status-more \{[^}]*grid-area: portrait;[^}]*width: 44px; height: 44px;/);
+  assert.match(mat, /<span className="pm-status">\{statuses\[0\]\}<\/span>\}\{statuses\.length > 1 && <button type="button" className="pm-status-more"/, "in the name row, after the first effect");
+  assert.match(css, /\.phone-mat \.pm-status-more \{[^}]*min-width: 44px; height: 44px; margin: 0 -8px -24px;/, "44px, hanging over the HP bar");
+  assert.doesNotMatch(css, /\.pm-status-more \{[^}]*grid-area: portrait/, "never over the portrait's button (scripts/probes/phone-hud-targets-check.mjs)");
   assert.match(css, /\.phone-mat \.pm-status-more \.pm-status \{ border: 1px solid var\(--pf-brass\); \}/);
 });
