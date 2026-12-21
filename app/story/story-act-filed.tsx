@@ -17,6 +17,7 @@ export function SagaActFiled({ page, onContinue }: { page: ActPageView; onContin
       <b className="saga-act-filed-stamp" aria-hidden="true">Filed</b>
     </div>
     <div className="saga-sheet-actions is-docked">
+      {page.comingSoon && <p className="saga-note is-on-ink">Act {page.comingSoon}: coming soon.</p>}
       <button type="button" className="saga-primary" onClick={onContinue}>Continue</button>
     </div>
   </section>;

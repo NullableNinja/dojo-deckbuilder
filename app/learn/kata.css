@@ -47,9 +47,6 @@
    360×800; Mobile-24). Desktop keeps the full panel: there the toggle steps aside for the plain title. */
 .kata-goal-toggle, .kata-goal-assist { display: none; }
 .phone-mat .kata-goal { grid-template-columns: minmax(0, 1fr) auto; align-items: center; margin-block: 2px; padding-block: 1px; }
-/* With the goal row in, the arena is short: the quiet commentary starts in the left column beside the "goes first" note
-   (right column) instead of centred under it, so neither covers the other. */
-.phone-mat:has(.kata-goal) .pm-arena:has(.goes-first--phone) .pm-clash.is-quiet { left: 8px; width: calc(55% - 18px); translate: none; justify-items: start; }
 .phone-mat .kata-goal-title { display: none; }
 .phone-mat .kata-goal-toggle { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; padding: 0; border: 0; color: var(--pf-ink); background: none; text-align: start; cursor: pointer; }
 .phone-mat .kata-goal-toggle b { min-width: 0; font: 400 14px/1.1 var(--pf-display); text-transform: uppercase; }

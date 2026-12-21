@@ -7,6 +7,7 @@ import { PACKAGES_DIR, loadCatalog, loadPackage, loadRefs, packageIds } from "..
 import { checkPackage, topologyReport } from "../../engine/story/package-check.mjs";
 import { checkScriptMds } from "./story-script.mjs";
 import { indexPackage } from "../../engine/story/package.mjs";
+import { liveAssetReport } from "../../engine/story/asset-check.mjs";
 import { SIM_FLOORS, bandFailures, diceReport, simulateMany } from "../../engine/story/sim.mjs";
 import { LADDER_ONLY, reservedWordProblemsIn } from "../lib/reserved-words.mjs";
 
@@ -42,7 +43,10 @@ for (const id of packageIds(".")) {
   const checked = checkPackage(raw, refs);
   // Chapters written as script.md: each parses, and its script.json (what the game reads) is the same script.
   const markdown = checkScriptMds(`${PACKAGES_DIR}/${id}`, ".");
-  const errors = [...checked.errors, ...markdown.errors];
+  // A live case's missing pictures each show a declared fallback, listed for the art requests (asset-check.mjs).
+  const art = liveAssetReport(raw, refs, JSON.parse(readFileSync("content/story/asset-fallbacks.json", "utf8")).fallbacks);
+  for (const { arc, kind, id } of art.missing) console.log(`fallback ${arc}: no ${kind} "${id}" yet; its fallback shows.`);
+  const errors = [...checked.errors, ...markdown.errors, ...art.errors];
   const warnings = [...checked.warnings, ...markdown.warnings];
   for (const line of errors) console.log(`error ${line}`);
   for (const line of warnings) console.log(`warning ${line}`);

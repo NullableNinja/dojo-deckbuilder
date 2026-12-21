@@ -14,6 +14,8 @@ export type ReelWatch = {
   /** The last beat has played: nothing after it changes the verdict. */
   finish(): void;
   watched(): boolean;
+  /** Whether its last beat has played. */
+  finished(): boolean;
   /** The fastest speed the reel played at, 1 when it never sped up. */
   speed(): number;
   /** Seconds the reel was on screen, from its start to its last beat (or until now, before it finishes). */
@@ -35,6 +37,7 @@ export function reelWatch(now: () => number = () => Date.now()): ReelWatch {
     pace(speed) { if (!done && speed > fastest) fastest = speed; },
     finish() { if (!done) endedAt = now(); done = true; },
     watched: () => !missed,
+    finished: () => done,
     speed: () => fastest,
     seconds: () => ((endedAt ?? now()) - startedAt) / 1000,
   };

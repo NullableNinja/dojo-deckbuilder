@@ -106,6 +106,8 @@ export function classicArcs(story, { planned, titleOf, locationOf, titleCardFor 
       file: {
         id, title: campaign.title, protagonistId: campaign.id, protagonistTags: campaign.pageStyle ? [campaign.pageStyle] : [], act: campaign.act,
         cover: `covers/${id}`, tease: campaign.tease, opensAfter: opensAfter(campaign), introducedIn: null,
+        // A Classic cut is a first draft, not a case at the quality bar: it stays locked until rewritten (availability.mjs).
+        status: "coming-soon",
         chapters: chapters.map((chapter) => chapter.id), next: [], keepsake: { offer: 3 }, rewards: { onComplete: GOLD_STARS(campaign.path === "key" ? 6 : 4) },
         path: campaign.path,
       },
@@ -231,7 +233,7 @@ export function hearingArc(story, { planned, backdrop, splitLine }) {
     id: "arc-hearing", act: finale.act, difficulty: story.acts.find((act) => act.id === finale.act)?.bouts?.difficulty,
     file: {
       id: "arc-hearing", title: "The Renewal Hearing", protagonistId: lead, protagonistTags: [], act: finale.act, cover: "covers/arc-hearing",
-      tease: "The Board is sitting. The license is up for renewal.", introducedIn: null, next: [],
+      tease: "The Board is sitting. The license is up for renewal.", introducedIn: null, next: [], status: "coming-soon",
       opensAfter: { allOf: keyCampaigns.map((campaign) => ({ arcComplete: arcIdOf(campaign.id) })) },
       chapters: chapters.map((chapter) => chapter.id), keepsake: { offer: 3 }, rewards: { onComplete: GOLD_STARS(10) }, path: "finale",
     },
