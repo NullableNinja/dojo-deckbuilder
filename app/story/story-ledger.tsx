@@ -26,7 +26,7 @@ const SagaStage = lazyWithRetry(() => import("./story-stage"));
 
 type Stars = { paid: number; possible: number };
 type LedgerChapter = { id: string; number: number; title: string; playable: boolean; won: boolean; fromV1: boolean; stars: Stars; shards: number; best: { caseNumber: string | null; rolls: number; laps: number; level: number; boutsWon: number; bouts: number; how: Record<string, number> } | null };
-type LedgerArc = { id: string; title: string; protagonistId: string; open: boolean; complete: boolean; stars: Stars & { arc: number }; chapters: LedgerChapter[] };
+type LedgerArc = { id: string; title: string; protagonistId: string; open: boolean; comingSoon?: boolean; complete: boolean; stars: Stars & { arc: number }; chapters: LedgerChapter[] };
 type LedgerAct = { id: string; title: string | null; written: boolean; arcs: LedgerArc[]; archive: { filed: boolean; chaptersWon: string[]; pagesFiled: string[] } | null };
 type Ledger = { acts: LedgerAct[]; finale: { title: string | null } | null; totals: { starsPaid: number; starsPossible: number; chaptersWon: number; chaptersPlayable: number; arcsComplete: number; arcs: number } };
 
@@ -75,12 +75,12 @@ function ChapterRow({ chapter, open, current }: { chapter: LedgerChapter; open: 
 function ArcCard({ arc, opens, current }: { arc: LedgerArc; opens: ReadonlyMap<string, boolean>; current?: string }) {
   const portrait = arc.open ? sagaPortrait(arc.protagonistId) : undefined;
   const won = arc.chapters.filter((chapter) => chapter.won).length;
-  return <article id={arcAnchor(arc.id)} tabIndex={-1} className={`saga-ledger-arc${arc.complete ? " is-complete" : ""}${arc.open ? "" : " is-locked"}`} aria-label={`${arc.title}, ${sagaNames.fighter(arc.protagonistId)}'s arc`}>
+  return <article id={arcAnchor(arc.id)} tabIndex={-1} className={`saga-ledger-arc${arc.complete ? " is-complete" : ""}${arc.open ? "" : " is-locked"}`} aria-label={`${arc.title}, ${sagaNames.fighter(arc.protagonistId)}'s arc${arc.comingSoon ? ", coming soon" : ""}`}>
     <header>
       {portrait ? <img src={portrait} alt="" decoding="async" loading="lazy" /> : <span className="saga-silhouette" aria-hidden="true" />}
       <span>
         <b>{arc.title}</b>
-        <small>{arc.open ? sagaNames.fighter(arc.protagonistId) : "Locked"} · {won} of {plural(arc.chapters.length, "chapter")} won{arc.complete ? " · complete" : ""}</small>
+        <small>{arc.open ? sagaNames.fighter(arc.protagonistId) : arc.comingSoon ? "Coming soon" : "Locked"} · {won} of {plural(arc.chapters.length, "chapter")} won{arc.complete ? " · complete" : ""}</small>
       </span>
       <span className="saga-ledger-stars" role="img" aria-label={`${arc.stars.paid} of ${arc.stars.possible} Gold Stars earned`}><b>{arc.stars.paid}</b>/{arc.stars.possible} ★<small>Stars earned</small></span>
     </header>

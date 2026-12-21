@@ -16,6 +16,8 @@ export const DEMO = {
     id: "act-one-invoices", title: "Every Fighter's Testimony", version: "0.1.0", schemaVersion: 1,
     saga: {
       acts: ["I"], arcs: ["arc-parry", "arc-bento", "arc-006", "arc-033", "arc-005"],
+      // What players may play (owner, Dec 18): an act not listed here is coming soon (engine/story/availability.mjs).
+      actStatus: { I: "live" },
       // The Night Book page that closes an act (RT-P3): Ida's entry, at most four lines, each from the act's own cases.
       actPages: {
         I: {
