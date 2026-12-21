@@ -9,7 +9,7 @@ import { cloneGame } from "../../engine/game-clone.mjs";
 import { softFailure } from "../platform/soft-failure.ts";
 const ARENA_EFFECTS = arenaEffectsJson.effects as { id: string; name: string; durationUnit?: string }[];
 
-/** A step of the Ascend desk: the Market and the Belt Check. */
+/** A step of the Upgrade desk: the Market and the Belt Check. */
 export type DeskView = "market" | "belt";
 
 export type MatPhase = "player-initiate" | "player-yell" | "player-ascend" | "defense-window" | "reversal-window" | "ai-ready";
@@ -326,7 +326,7 @@ export function knownCombos(game: EngineGame, seat: EngineSeat): EngineCard[] {
   return game.knownCombos?.(seat) ?? [];
 }
 
-/** The Ascend desk's steps, in order: Buy, then Belt. Combos are learned by the Belt draft and by Breakthrough. */
+/** The Upgrade desk's steps, in order: Buy, then Belt. Combos are learned by the Belt draft and by Breakthrough. */
 export const ASCEND_STATIONS: readonly DeskView[] = Object.freeze(["market", "belt"]);
 
 /** How many Combos a fighter may know at once (the rules' known.max), or 0 at a table without Combo learning. */
