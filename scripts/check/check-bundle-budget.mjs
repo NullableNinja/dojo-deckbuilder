@@ -152,10 +152,27 @@ export function matFiles(shell, assets, readAsset) {
   return play && routeFiles(MAT_ROUTE.entry, assets, readAsset, [...shellLoaded, ...play.js, ...play.css]);
 }
 
-/** The mat against its recorded size (`baseline`, gzip bytes): breaches as sentences, and whether it shrank. */
-export function checkMat(files, baseline, readAsset) {
+/** A file name a chunk may mention; `json` before `js`, and a word boundary after, so neither eats the other. */
+const FILE_NAME = /[\w.-]+\.(?:json|js|css|webp|png|jpe?g|svg|avif|gif|woff2?|mp3|ogg|wav)\b/g;
+/** An emitted asset's name split at its content hash: `card-face` · `B7zTvycu` · `js`. */
+const HASHED_NAME = /^(.+)-[\w-]{8}\.(\w+)$/;
+
+/**
+ * A chunk's text with every asset name this build emitted (`card-face-B7zTvycu.js`, `replay-frames-YejCHCNv.css`, from
+ * `assets`, the build's asset listing) given one fixed placeholder hash. Vite's content hashes are random-looking text
+ * that gzip can't squeeze: a change to one file renames it, and every chunk naming it measured a few bytes more or less
+ * with nothing added. Only names the build emitted change; stable text that merely looks hashed (`ddb-atk-core-042.webp`,
+ * `DDB-CHR-CORE-001.json`) stays as written. A hashed reference now counts at about a third of its old gzip cost.
+ */
+export function withoutHashes(text, assets) {
+  const emitted = new Set(assets);
+  return text.replace(FILE_NAME, (name) => emitted.has(name) ? name.replace(HASHED_NAME, "$1-hashhash.$2") : name);
+}
+
+/** The mat against its recorded size (`baseline`, gzip bytes, hashed names normalised): breaches as sentences, and whether it shrank. */
+export function checkMat(files, baseline, readAsset, assets = []) {
   if (!files) return { jsGzip: 0, cssGzip: 0, problems: [`${MAT_ROUTE.name}: no ${MAT_ROUTE.entry} or ${MAT_ROUTE.after} chunk in the build; update MAT_ROUTE.`], improved: false };
-  const gzip = (file) => gzipSync(readAsset(file), { level: 9 }).length;
+  const gzip = (file) => gzipSync(withoutHashes(readAsset(file), assets), { level: 9 }).length;
   const jsGzip = files.js.reduce((sum, file) => sum + gzip(file), 0);
   const cssGzip = files.css.reduce((sum, file) => sum + gzip(file), 0);
   const problems = [];
@@ -169,6 +186,23 @@ function updateMatBaseline(result, baseline) {
   if (result.jsGzip > baseline.jsGzip || result.cssGzip > baseline.cssGzip) return `${MAT_ROUTE.name} grew; the record only goes down.`;
   writeFileSync(MAT_BASELINE_PATH, `${JSON.stringify({ jsGzip: result.jsGzip, cssGzip: result.cssGzip }, null, 2)}\n`);
   return null;
+}
+
+/** The bundler packages whose version decides every chunk's bytes. */
+const TOOLCHAIN = ["vite", "rolldown"];
+
+/**
+ * Why this build would not measure like CI: a bundler installed at another version than package-lock.json pins (a
+ * stale node_modules read the mat about 21 KB higher). CI installs with `npm ci`; run it here too.
+ */
+export function toolchainDrift(root = fileURLToPath(new URL("../../", import.meta.url))) {
+  const lock = JSON.parse(readFileSync(join(root, "package-lock.json"), "utf8")).packages ?? {};
+  return TOOLCHAIN.flatMap((name) => {
+    const pinned = lock[`node_modules/${name}`]?.version;
+    const path = join(root, "node_modules", name, "package.json");
+    const installed = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")).version : null;
+    return pinned && installed !== pinned ? [`${name} ${installed ?? "(missing)"} is installed but package-lock.json pins ${pinned}: run \`npm ci\` so this build measures like CI.`] : [];
+  });
 }
 
 const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
@@ -201,9 +235,12 @@ function main() {
     problems.push(...result.problems);
   }
   const baseline = JSON.parse(readFileSync(MAT_BASELINE_PATH, "utf8"));
-  const mat = checkMat(matFiles(shell, assets, readAsset), baseline, readAsset);
-  console.log(`${MAT_ROUTE.name}: ${kb(mat.jsGzip)} JS gzip (recorded ${kb(baseline.jsGzip)}); CSS ${kb(mat.cssGzip)} gzip (recorded ${kb(baseline.cssGzip)}).`);
-  if (args.includes("--update-mat")) { const refused = updateMatBaseline(mat, baseline); if (refused) problems.push(refused); else console.log("Recorded the smaller mat."); }
+  const mat = checkMat(matFiles(shell, assets, readAsset), baseline, readAsset, assets);
+  const drift = toolchainDrift();
+  problems.push(...drift);
+  console.log(`${MAT_ROUTE.name} (hashed names normalised): ${kb(mat.jsGzip)} JS gzip (recorded ${kb(baseline.jsGzip)}); CSS ${kb(mat.cssGzip)} gzip (recorded ${kb(baseline.cssGzip)}).`);
+  if (args.includes("--update-mat") && drift.length) problems.push("Not recorded: this build's bundler is not the one CI uses.");
+  else if (args.includes("--update-mat")) { const refused = updateMatBaseline(mat, baseline); if (refused) problems.push(refused); else console.log("Recorded the smaller mat."); }
   else { problems.push(...mat.problems); if (mat.improved && !mat.problems.length) console.log(`The mat shrank. Lock it in with \`node scripts/check/check-bundle-budget.mjs --update-mat\`.`); }
   if (problems.length) {
     for (const problem of problems) console.error(`  ✗ ${problem}`);
