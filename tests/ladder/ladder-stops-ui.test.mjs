@@ -3,9 +3,10 @@
 // the source rules the contract sets (plain props: nothing from app/ladder/ladder-run.ts; tokens, not colours; no green).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { importTranspiled } from "../helpers/import-transpiled.mjs";
 import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -20,11 +21,7 @@ async function loadComponents() {
   const js = outputText
     .replace(/^import\s+["']\.\/ladder-stops\.css["'];?$/m, "")
     .replace(/from\s+["']\.\.\/ui\/modal-dialog["']/, `from "data:text/javascript,export const useModalDialog = () => {};"`);
-  const dir = join(root, "node_modules/.cache/ladder-stops-ui-test");
-  mkdirSync(dir, { recursive: true });
-  const file = join(dir, "ladder-stops-ui.mjs");
-  writeFileSync(file, js);
-  return import(pathToFileURL(file).href);
+  return importTranspiled("ladder-stops-ui-test", "ladder-stops-ui", js);
 }
 const ui = await loadComponents();
 const html = (component, props) => renderToStaticMarkup(h(component, props));
