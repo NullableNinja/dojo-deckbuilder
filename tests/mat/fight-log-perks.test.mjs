@@ -11,14 +11,26 @@ test("a Personnel Track perk firing reads as the seat that owns it", () => {
     { type: "perk", player: 0, action: "heal", amount: 2 },
     { type: "perk", player: 1, action: "nextAttackPower", amount: 1 },
     { type: "perk", player: 0, action: "nextDefenseGuard", amount: 3 },
+    { type: "perk", player: 1, action: "signatureMove", amount: 2 },
+    { type: "perk-landed", player: 1, action: "signatureMove", amount: 2 },
   ];
   assert.deepEqual(fightLog(game(events), 0).reverse(), [
-    "Personnel Track: You heal 2.",
+    "Second Wind: You heal 2.",
     "Personnel Track: Kenji's next Attack gets +1 Attack Power.",
     "Personnel Track: Your next Defense gets +3 Guard.",
+    "Personnel Track: Kenji's Signature Move is ready. Their next Attack gets +2 Attack Power.",
+    "Signature Move! Kenji's Attack lands with +2 Attack Power.",
   ]);
 });
 
 test("an unknown perk action and an unknown event type stay out of the log", () => {
   assert.deepEqual(fightLog(game([{ type: "perk", player: 0, action: "mystery", amount: 1 }, { type: "toString", player: 0 }]), 0), []);
+});
+
+test("a Signature Move landing strikes the fighter's signature pose; an ordinary Attack does not", async () => {
+  const { poseForMoment } = await import("../../app/mat/pose-map.ts");
+  const landed = [{ type: "perk-landed", player: 0, action: "signatureMove", amount: 2 }];
+  assert.equal(poseForMoment(0, { vfx: "attack", zone: "Mid", events: landed }), "signature-attack");
+  assert.equal(poseForMoment(1, { vfx: "attack", zone: "Mid", events: landed }), "strike-mid", "the other seat's strike is ordinary");
+  assert.equal(poseForMoment(0, { vfx: "attack", zone: "Mid", events: [] }), "strike-mid");
 });

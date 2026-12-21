@@ -24,10 +24,11 @@ function assertInkBlue(tokens, token, theme) {
 }
 
 const STAGES = ["--pf-stage", "--pf-stage-deep", "--pf-stage-glow", "--pf-ink-panel"];
-/** Each theme whose stage family is ink-blue, for the pair tests below: a graphite night stage fails here first. */
-const inkThemes = () => Object.entries(THEMES).map(([theme, tokens]) => { for (const token of STAGES) assertInkBlue(tokens, token, theme); return [theme, tokens]; });
 
+// The hue checks live in this test alone and the contrast tests below read every theme directly, so a hue tweak that
+// fails here can never stop a contrast regression from failing on its own (W2-24 review, nit 2).
 test("the night stage family and the ink fills are ink-blue, the day's family, never graphite", () => {
+  for (const token of STAGES) assertInkBlue(THEMES.light, token, "light");
   for (const token of [...STAGES, "--pf-stage-edge", "--pf-blue-deep", "--pf-floor-top", "--pf-floor-bottom"]) assertInkBlue(NIGHT, token, "dark");
   for (const token of STAGES) {
     const day = hueAndSaturation(colour(THEMES.light, token)).hue, night = hueAndSaturation(colour(NIGHT, token)).hue;
@@ -36,7 +37,7 @@ test("the night stage family and the ink fills are ink-blue, the day's family, n
 });
 
 test("cream and brass text reach 4.5:1 on every stage and the ink panel, light and dark", () => {
-  for (const [theme, tokens] of inkThemes()) for (const surface of STAGES) for (const text of ["--pf-on-ink", "--pf-brass-on-ink", "--pf-on-blue-fill"]) {
+  for (const [theme, tokens] of Object.entries(THEMES)) for (const surface of STAGES) for (const text of ["--pf-on-ink", "--pf-brass-on-ink", "--pf-on-blue-fill"]) {
     const value = ratio(tokens, text, surface);
     assert.ok(value >= 4.5, `${theme}: ${text} on ${surface} is ${value.toFixed(2)}:1`);
   }
@@ -53,7 +54,7 @@ test("--pf-blue-line is the day's ink-blue and reaches 3:1 on the canvas and pap
 });
 
 test("the focus ring reaches 3:1 on the night stage and the ink panel, on-stage ring and page ring alike", () => {
-  for (const [theme, tokens] of inkThemes()) for (const surface of STAGES) for (const ring of ["--pf-focus", "--pf-focus-on-stage"]) {
+  for (const [theme, tokens] of Object.entries(THEMES)) for (const surface of STAGES) for (const ring of ["--pf-focus", "--pf-focus-on-stage"]) {
     if (theme === "light" && ring === "--pf-focus") continue; // By day the page ring is ink-blue; stages switch to the on-stage ring.
     const value = ratio(tokens, ring, surface);
     assert.ok(value >= 3, `${theme}: ${ring} on ${surface} is ${value.toFixed(2)}:1`);
@@ -61,9 +62,8 @@ test("the focus ring reaches 3:1 on the night stage and the ink panel, on-stage 
 });
 
 test("at night the ember action and brass certification stand out from the stage at 3:1 or more", () => {
-  const [, tokens] = inkThemes().find(([theme]) => theme === "dark");
   for (const surface of STAGES) for (const mark of ["--pf-action", "--pf-brass", "--pf-brass-on-ink"]) {
-    const value = ratio(tokens, mark, surface);
+    const value = ratio(NIGHT, mark, surface);
     assert.ok(value >= 3, `dark: ${mark} on ${surface} is ${value.toFixed(2)}:1`);
   }
 });

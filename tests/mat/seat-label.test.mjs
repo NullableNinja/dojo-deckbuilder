@@ -13,10 +13,9 @@ test("the player's line is You, then the agent's name or worn title, never You t
   assert.equal(phoneSeatLabel({ side: "player", name: "Auntie Parry", title: "Auntie Parry" }), "You");
 });
 
-test("a ranked fighter of the player's wears the rank title right after You", () => {
-  assert.equal(phoneSeatLabel({ side: "player", name: "Auntie Parry", title: "Auntie Parry", rank: "Associate" }), "You · Associate");
-  assert.equal(phoneSeatLabel({ side: "player", name: "Serif Feint", title: "Auntie Parry", rank: "Partner" }), "You · Partner · Serif Feint");
-  assert.equal(phoneSeatLabel({ side: "player", name: "You", title: "Sensei Ducktape", rank: null }), "You", "no rank, no extra word");
+test("the rank title is not on the line (it is in the player's Stats sheet, M1); the worn title stays", () => {
+  assert.equal(phoneSeatLabel({ side: "player", name: "Auntie Parry", title: "Auntie Parry", kicker: "Dapper Sheet", rank: "Associate" }), "You · Dapper Sheet");
+  assert.equal(phoneSeatLabel({ side: "player", name: "Serif Feint", title: "Auntie Parry", rank: "Partner" }), "You · Serif Feint");
 });
 
 test("the opponent's line is CPU for the computer, the kicker when the name is the fighter's, else the name", () => {
