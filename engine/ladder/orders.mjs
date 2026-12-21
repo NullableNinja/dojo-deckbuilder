@@ -342,7 +342,7 @@ export function applyStep(run, step, bout) {
 export const STOP_WORDS = {
     "run-over": { title: "The run is over", text: "Auto-continue has nothing left to climb." },
     "new-ground": { title: "New ground", text: "This fighter has not reached this floor in a run fought at least half by hand. Fight on yourself: a floor opens for auto-continue once a run reaches it with at least half its bouts fought by you." },
-    "timesheet-full": { title: "Timesheet full", text: "Today's allowance and the bank are used up. Keep going unpaid to watch the run, or keep it for later." },
+    "timesheet-full": { title: "Timesheet full", text: "Ladder pay is used up for today. Watch the bouts to keep earning, or keep going unpaid." },
     ask: { title: "Your call", text: "The orders say to ask you here. Make this choice yourself, then auto-continue picks up again." },
     "hp-line": { title: "HP below your line", text: "Patch up or fight this one yourself, or press Auto-continue to carry on." },
     "spare-used": { title: "Spare Uniform used", text: "Knocked out, and the Spare Uniform is on: you're back up at half HP, and they're still hurt. Press Auto-continue to go back in, or fight it yourself." },

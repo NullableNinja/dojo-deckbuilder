@@ -94,3 +94,24 @@ today's 1x reel. It would reuse the same `watchedSeconds`, with a different form
 
 Not measured: real stop times on phones (60 s and 20 s are assumptions; 0 s is the bound), hand-play speed on a phone,
 and the Mobile lane's exact reel length after merging blocked runs (10 s is their estimate).
+
+## Dec 18 (later): the reference is per beat, and auto-continue's Watch view files as watched
+
+Lead's call after the owner's "7 Merit / I'll never reach 30" report. Rates are unchanged: meritShare, bonuses, the
+weights and the Timesheet rooms are as they were.
+
+**Per beat, not 30 s.** A fixed 30 s reference counted any whole 1x reel shorter than 30 s at less than full credit.
+That is about half of all bouts, and about −18% level credit, which broke "no player's current pay changes". The
+reference is now the reel's own 1x length:
+- `earnRules.clearance.referenceBeatSeconds` is 0.96 (fitted: seconds ≈ 0.961 × beats + 0.5).
+- A watched reel counts its weight × `min(1, watchedSeconds / (reelBeats × 0.96))`, so a whole 1x reel counts in full at any length.
+- 2x, or a faster pacing, counts its share; a reel left before its last beat does not count as watched at all.
+- The receipt carries `timesheet.reelBeats`. A receipt without beats keeps the 30 s rule (`referenceReelSeconds`), and one without seconds keeps the speed rule.
+
+**Auto-continue's Watch view.** The split stage (#337) played each bout's reel on screen but filed it as
+`auto-continue`. That counts 0.346 and is charged to the Ladder's Timesheet room, so a second hour paid nothing.
+- A Watch-view bout whose reel played on screen to its last beat, never skipped or hidden, now files through `ladderFiling` as `ladder-watched`, with its seconds and beats.
+- The run marks that bout watched, so its commendation counts it like a watched reel.
+- Brief view, Skip, a page hidden mid-reel and a reel closed early still file as `auto-continue`.
+
+Tests: `tests/career/reel-seconds-credit.test.mjs` and `tests/ladder/ladder-chain-split-filing.test.mjs`.

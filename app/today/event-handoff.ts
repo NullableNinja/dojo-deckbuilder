@@ -32,7 +32,7 @@ export function openActivityBout(request: LaunchRequest & { event: Event }, { re
     if (!confirmSavedMatchReplacement(`Start ${name}${fighter}`)) return false;
   }
   if (beforeOpen?.() === false) return false;
-  if (choice === "resume" && resumeSaved) navigate({ page: "playtest" });
+  if (choice === "resume" && resumeSaved) navigate({ page: "playtest", resume: true });
   else launch(request);
   return true;
 }

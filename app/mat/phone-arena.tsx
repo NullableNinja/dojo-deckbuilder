@@ -40,7 +40,7 @@ export function PhoneArena({ game, me, them, incoming, exchange, latest, takeThe
     <div className="pm-zones" aria-hidden="true">{ZONES.map((zone) => <span key={zone} className={hotZone?.includes(zone) || hotZone === "Any" ? "is-hot" : ""}><b>{zone}</b></span>)}</div>
     <PhoneFighter game={game} seat={me} side="player" vfx={vfx} still={still} onLoadout={() => onLoadout(me.id)} />
     <PhoneFighter game={game} seat={them} side="ai" vfx={vfx} still={still} onLoadout={() => onLoadout(them.id)} />
-    {!incoming && <PhoneClash exchange={exchange} latest={latest} me={me.id} onInspect={onInspect} onLog={onLog} />}
+    {!incoming && <PhoneClash exchange={exchange} latest={latest} standing={Boolean(selected)} me={me.id} onInspect={onInspect} onLog={onLog} />}
     {/* Always mounted, so screen readers hear each new preview. */}
     <p className="sr-only" role="status" aria-live="polite">{line ? `${hotZone ? `${hotZone} lane. ` : ""}${selected ? selected.name : "Taking the hit"}. ${previewSentence(line)}` : hotZone ? `${hotZone} lane active.` : ""}</p>
   </section>;
@@ -80,8 +80,11 @@ export function PhoneFighter({ game, seat, side, vfx, still, onLoadout }: { game
   </figure>;
 }
 
-/** The middle of the arena shows the last exchange or the latest filing. */
-function PhoneClash({ exchange, latest, me, onInspect, onLog }: { exchange: Exchange | null; latest: string | null; me: number; onInspect: (card: MatCard) => void; onLog: () => void }) {
+/**
+ * The middle of the arena shows the last exchange, or else the latest filing as a small chip on the floor. The chip
+ * stays away while a card stands (the card is the news) and for a scene change (the Scene chip already names it).
+ */
+function PhoneClash({ exchange, latest, standing, me, onInspect, onLog }: { exchange: Exchange | null; latest: { text: string; kind: string } | null; standing: boolean; me: number; onInspect: (card: MatCard) => void; onLog: () => void }) {
   if (exchange) {
     const hit = exchange.damage > 0;
     const yours = exchange.attacker === me;
@@ -97,7 +100,8 @@ function PhoneClash({ exchange, latest, me, onInspect, onLog }: { exchange: Exch
       </button>
     </div>;
   }
-  return <div className="pm-clash is-quiet"><p className="pm-latest">{latest ?? "The mat is ready."}</p></div>;
+  if (standing || latest?.kind === "scene-change") return null;
+  return <div className="pm-clash is-quiet"><p className="pm-latest">{latest?.text ?? "The mat is ready."}</p></div>;
 }
 
 function ClashCard({ card, ribbon, onInspect }: { card: EngineCard; ribbon: string; onInspect: (card: MatCard) => void }) {
