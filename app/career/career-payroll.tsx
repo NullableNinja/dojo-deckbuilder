@@ -43,8 +43,8 @@ const MODE_NAMES: Record<string, string> = { "tag-team": "Tag Team", "dojo-drama
 const effortName = (key: string) => MODE_NAMES[key] ?? eventLabel(key) ?? titleCase(key);
 
 /** The payroll lines a Field Manual entry explains: their value ends in its ⓘ (A11Y-D24, a row ends in its chip). The
- *  Timesheet is explained in the Merit entry (NM-10 folded it there). */
-const LINE_TERMS: Record<string, string> = { timesheet: "merit", "timesheet-exempt": "merit" };
+ *  Timesheet and Paid Time Off are parts of the Merit entry (NM-10 folded them there), so their ⓘ opens at that part. */
+const LINE_TERMS: Record<string, string> = { timesheet: "merit/timesheet", "timesheet-exempt": "merit/timesheet", "paid-time-off": "merit/paid-time-off" };
 const lineCell = (line: PayrollLine) => { const value = lineValue(line) || "—", term = LINE_TERMS[line.id]; return term ? <Term id={term}>{value}</Term> : value; };
 
 function lineLabel(line: PayrollLine) {
