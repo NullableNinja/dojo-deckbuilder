@@ -5,6 +5,9 @@
   "client": "DDB-CHR-CORE-014",
   "opponent": "DDB-CHR-CORE-033",
   "brief": "The auditor wants to see the guard on the register. Steve volunteered to demonstrate. Spar with him while Gramma finds the page.",
+  "twist": {
+    "opponentHp": 14
+  },
   "requires": {
     "worldFlag": "world.falling-class-audit"
   }

@@ -26,7 +26,7 @@ test("each medallion says its state in words; a filed Daily names tomorrow's bou
 
 test("the strip sits above the lead, in brass, and every part is one 44px link", () => {
   const home = read("app/home/mobile-dojo-home.tsx");
-  assert.match(home, /<section className="mobile-dojo-home shell" aria-label="Dojo home">\s*<HomeStrip \/>\s*<NextGoal \/>\s*<section className="mobile-dojo-feature"/, "the strip, then its goal line (x-factor proposal 5), then the lead");
+  assert.match(home, /<section className="mobile-dojo-home shell" aria-label="Dojo home"><PfScreen head=\{<><HomeStrip \/><NextGoal \/><\/>\}>\s*<section className="mobile-dojo-feature"/, "the strip, then its goal line (x-factor proposal 5), as the screen's head that stays put; then the lead");
   const css = read("app/home/home-strip.css");
   assert.match(css, /\.home-strip-record \{[^}]*min-height: 44px;/);
   assert.match(css, /\.home-strip-chip \{[^}]*min-width: 44px;[^}]*min-height: 44px;[^}]*border: 2px solid var\(--pf-brass\);/);

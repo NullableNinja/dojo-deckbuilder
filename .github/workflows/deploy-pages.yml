@@ -199,13 +199,13 @@ jobs:
       - name: Run the shell check
         run: npm run shell:check
 
-  # Story Auto's real-engine floor (docs/decisions/story-auto-floor.md): every live chapter played on Auto on the real
-  # engine against the package's floors (the ratchet), and the simulator's calibration checked for drift. About 7 min
-  # on a runner, so it is its own job beside verify rather than on its critical path (verify's 20-minute limit), and
+  # Auto's real-engine floors: every live Story chapter played on Auto against the package's floors, with the Story
+  # simulator's calibration checked for drift (docs/decisions/story-auto-floor.md), and every Job Board contract against
+  # its tier's floor (docs/decisions/job-board-floor.md), each a ratchet of known failures. About 9 min on a runner, so it is its own job beside verify rather than on its critical path (verify's 20-minute limit), and
   # not in deploy's needs. On a pull request it plays when anything its bouts load changed: all of engine/ and content/,
   # the app modules the Story bout imports, their scripts and the floor's own files (the set measured by tracing what the
   # check loads); otherwise it reports success without playing. On main it always plays.
-  story-floor:
+  auto-floors:
     needs: art-intake
     if: ${{ !cancelled() && (needs.art-intake.result == 'success' || needs.art-intake.result == 'skipped') && needs.art-intake.outputs.stopped != 'true' }}
     runs-on: ubuntu-latest
@@ -224,7 +224,7 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" != "pull_request" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           changed="$(git diff --name-only "$BASE_SHA"...HEAD)"
-          if printf '%s\n' "$changed" | grep -Eq '^(engine/|content/|app/(cards|career|data|forge|mat|platform|play|replay|result|story|today)/|app/package\.json|package(-lock)?\.json|scripts/(story|lib|measure|drop-ins)/|tests/story/story-auto-floor|tests/slow-tests\.json|scripts/check/run-tests\.mjs|\.github/workflows/deploy-pages\.yml)'; then
+          if printf '%s\n' "$changed" | grep -Eq '^(engine/|content/|app/(cards|career|data|forge|mat|platform|play|replay|result|story|today)/|app/package\.json|package(-lock)?\.json|scripts/(story|today|lib|measure|drop-ins)/|tests/story/story-auto-floor|tests/today/job-board-floor|tests/slow-tests\.json|scripts/check/run-tests\.mjs|\.github/workflows/deploy-pages\.yml)'; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
@@ -242,9 +242,9 @@ jobs:
         if: steps.paths.outputs.run == 'true'
         run: npm ci --no-audit --no-fund
 
-      - name: Run the Story Auto floor and the calibration's drift check
+      - name: Run the Story Auto floor, its calibration's drift check, and the Job Board floor
         if: steps.paths.outputs.run == 'true'
-        run: npm run test:story-floor
+        run: npm run test:auto-floors
 
   # Battle performance (scripts/measure/battle-perf.mjs): the pull request's base and head, built and measured on this one
   # runner with the same seed, so the two runs compare like for like where a stored number from another machine would
