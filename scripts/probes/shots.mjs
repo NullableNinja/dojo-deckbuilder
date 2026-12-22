@@ -39,9 +39,11 @@
 // at their end for the capture. Every requested image and font is loaded and the layout has stopped moving before the capture;
 // with --full-page the page is scrolled through once (waiting at each screenful for what it loads), then captured a
 // window at a time and joined (shots-capture.mjs): the window and its touch emulation never change, so a landscape
-// phone keeps max-height: 500px and every phone keeps pointer: coarse. A full-page shot is captured until two captures
-// agree pixel for pixel, so a page caught mid-change under load (other runs busy on the same CPU) is taken again; a
-// capture that stalls fails its shot after two minutes instead of hanging the run. Each shot records the window and its media as
+// phone keeps max-height: 500px and every phone keeps pointer: coarse. Glyphs are placed on whole pixels
+// (--disable-font-subpixel-positioning, STEADY_RENDERING): with subpixel placement a line of text whose baseline falls
+// within a few hundredths of a pixel boundary was drawn a pixel up or down at random, about one page load in 25 (#daily's
+// week dates). Layout is the same either way; only where the rasteriser puts each glyph changes. A capture that stalls
+// fails its shot after two minutes instead of hanging the run. Each shot records the window and its media as
 // they were during the capture, and fails if they are not the size's or changed while it was taken. Known limit: the Ladder's Building
 // Notice is rotated, and Chromium draws its text one of two ways a fraction of a pixel apart, at random, on full-page
 // shots (the landscape phone and tablet most often). A compare that differs only there is that, not a change.
@@ -52,7 +54,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { loadPlaywright, saveEntries, serveDist, veteranSave } from "../measure/perf-audit.mjs";
-import { LANDSCAPE_PHONE_QUERY, WATCHED_MEDIA, CAPTURE_TRIES, captureUntilSteady, captureWholePage, clearMediaFlips, fontsSettled, readWindow, watchMedia, windowProblems } from "./shots-capture.mjs";
+import { LANDSCAPE_PHONE_QUERY, WATCHED_MEDIA, captureWholePage, clearMediaFlips, fontsSettled, readWindow, watchMedia, windowProblems } from "./shots-capture.mjs";
 
 export { LANDSCAPE_PHONE_QUERY, windowProblems };
 
@@ -136,7 +138,7 @@ export const SEEDED_RANDOM = (seed) => {
 };
 
 /** Chromium flags for a steady raster: software rendering, one colour profile, no LCD text or hinting. */
-const STEADY_RENDERING = ["--disable-gpu", "--force-color-profile=srgb", "--disable-lcd-text", "--font-render-hinting=none", "--disable-partial-raster", "--disable-skia-runtime-opts"];
+const STEADY_RENDERING = ["--disable-gpu", "--force-color-profile=srgb", "--disable-lcd-text", "--font-render-hinting=none", "--disable-font-subpixel-positioning", "--disable-partial-raster", "--disable-skia-runtime-opts"];
 
 /** The reprint note's seen-record (app/cards/reprinted-cards-gate.ts), filed as read so the note never opens. */
 export const REPRINT_NOTE_READ = { key: "paper-fu:paper-fu-reprints-seen-v1", value: JSON.stringify({ seen: true }) };
@@ -306,10 +308,9 @@ async function capture(page, shot, { size, path, opts }) {
   await clearMediaFlips(page);
   if (!(await fontsSettled(page))) shot.warnings.push("a font was still loading at the capture");
   if (opts.fullPage) {
-    const whole = await withLimit(captureUntilSteady(() => captureWholePage(page, { animations })), CAPTURE_LIMIT_MS, () => `the capture did not finish in ${CAPTURE_LIMIT_MS / 1000} s`);
+    const whole = await withLimit(captureWholePage(page, { animations }), CAPTURE_LIMIT_MS, () => `the capture did not finish in ${CAPTURE_LIMIT_MS / 1000} s`);
     writeFileSync(path, whole.png);
     if (whole.cut) shot.warnings.push("the page is taller than one capture can hold; the shot stops at 32000 px");
-    if (!whole.steady) shot.warnings.push(`no two of ${CAPTURE_TRIES} captures agreed: another run may not repeat this picture`);
   } else {
     await page.screenshot({ path, caret: "hide", animations });
   }

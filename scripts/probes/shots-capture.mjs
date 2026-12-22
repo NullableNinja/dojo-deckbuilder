@@ -129,24 +129,5 @@ export async function captureWholePage(page, { animations }) {
   return { png: Buffer.from(joined, "base64"), cut: total > height };
 }
 
-/** How many whole-page captures a shot may take while waiting for two of them to agree. */
-export const CAPTURE_TRIES = 4;
-
-/**
- * Takes the whole page until two captures are the same, pixel for pixel (at most `tries`). One capture can catch the
- * page mid-change: while the CPU is busy with other runs, a line of text settled a pixel lower on one run in
- * hundreds. Two that agree are what the page holds still at. `steady` is false when no two agreed, and the shot then
- * warns that another run may not repeat it.
- */
-export async function captureUntilSteady(capture, tries = CAPTURE_TRIES) {
-  const taken = [];
-  while (taken.length < tries) {
-    const next = await capture();
-    if (taken.some((earlier) => earlier.png.equals(next.png))) return { ...next, steady: true };
-    taken.push(next);
-  }
-  return { ...taken[taken.length - 1], steady: false };
-}
-
 /** Every font the page has asked for is in: a face still loading would swap in, and move text, after the capture. */
 export const fontsSettled = (page) => page.evaluate(() => document.fonts.ready.then(() => document.fonts.status === "loaded"));
