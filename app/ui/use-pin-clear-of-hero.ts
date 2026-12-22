@@ -1,14 +1,16 @@
 // A pinned action (.pf-pinned-cta) rides above the Thumb Tabs bar on phones. On a page that opens with a hero (Case
 // Files' Boss art, the Pack Counter's bag) the pinned button would sit on the hero (mobile re-score #3). This hook
-// watches the band the button pins into and reports when a hero is inside it, so the button can stay in the page's flow
+// watches the band the button pins into (its own column) and reports when a hero is inside it, so the button can stay in the page's flow
 // until the hero has scrolled past, then pin.
 import { useEffect, useState, type RefObject } from "react";
 
-/** The band, in px from the viewport's top and bottom, that a pinned button covers: its height above its `bottom`. */
-export function pinnedBand(viewportHeight: number, pinnedBottom: number, buttonHeight: number) {
+/** The band a pinned button covers, in px in from each viewport edge: its height above its `bottom`, across its own
+ *  column (a two-column hero pins its button beside the hero, not over it). */
+export function pinnedBand(viewport: { width: number; height: number }, pinnedBottom: number, button: { left: number; right: number; height: number }) {
   const bottom = Math.max(0, pinnedBottom);
-  const top = Math.max(0, viewportHeight - bottom - buttonHeight);
-  return { top, bottom, rootMargin: `-${Math.round(top)}px 0px -${Math.round(bottom)}px 0px` };
+  const top = Math.max(0, viewport.height - bottom - button.height);
+  const left = Math.max(0, button.left), right = Math.max(0, viewport.width - button.right);
+  return { top, right, bottom, left, rootMargin: [top, right, bottom, left].map((edge) => `-${Math.round(edge)}px`).join(" ") };
 }
 
 /**
@@ -27,7 +29,8 @@ export function usePinClearOfHero(buttonRef: RefObject<HTMLElement | null>, hero
       observer?.disconnect();
       inBand.clear();
       // The button's computed `bottom` is the shell's --pf-pinned-bottom resolved to px, pinned or not.
-      const band = pinnedBand(window.innerHeight, parseFloat(getComputedStyle(button).bottom) || 0, button.offsetHeight);
+      const { left, right, height } = button.getBoundingClientRect();
+      const band = pinnedBand({ width: document.documentElement.clientWidth, height: window.innerHeight }, parseFloat(getComputedStyle(button).bottom) || 0, { left, right, height });
       observer = new IntersectionObserver((entries) => {
         for (const entry of entries) entry.isIntersecting ? inBand.add(entry.target) : inBand.delete(entry.target);
         setOverHero(inBand.size > 0);

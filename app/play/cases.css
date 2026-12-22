@@ -151,3 +151,15 @@
   .case-prerequisites .text-link { justify-self: start; min-height: 44px; text-align: start; }
   .case-prerequisites span { color: var(--pf-ink-soft); font-size: 13px; }
 }
+
+/* Phones held sideways (mobile re-score #6, after W2-01's Quarterly Review): the briefing is two columns, the Boss art on
+   the left and the case on the right with Start pinned in that column alone, so Start is on the first screen and never
+   on the art. The panel's head (its title and closed tally) is read, not drawn, as W2-01's heroes are: the shell bar
+   already says Boss Blitz and each case tab says whether it is closed. */
+@media (min-width: 640px) and (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
+  .cases-panel__head, .case-picker-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .case-briefing { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 16px; row-gap: 0; align-items: start; }
+  .case-briefing > * { grid-column: 2; margin-bottom: 10px; }
+  .case-briefing > .case-preview { grid-column: 1; grid-row: 1 / span 12; margin-bottom: 0; }
+  .case-briefing > .bout-fight { margin-bottom: 0; }
+}

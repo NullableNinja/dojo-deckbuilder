@@ -8,11 +8,13 @@ import { pinnedBand } from "../../app/ui/use-pin-clear-of-hero.ts";
 
 const read = (path) => readFileSync(path, "utf8");
 
-test("the watched band is the button's own height, standing on the shell's pinned bottom", () => {
-  // A 390x844 phone: the bar's 64px, PLAY's 20px overhang, a 48px button.
-  assert.deepEqual(pinnedBand(844, 84, 48), { top: 712, bottom: 84, rootMargin: "-712px 0px -84px 0px" });
-  assert.equal(pinnedBand(300, 400, 60).top, 0, "a band taller than the viewport starts at its top");
-  assert.equal(pinnedBand(800, -4, 48).bottom, 0, "a negative bottom reads as the viewport's foot");
+test("the watched band is the button's own height and column, standing on the shell's pinned bottom", () => {
+  // A 390x844 phone: the bar's 64px, PLAY's 20px overhang, a 48px button across the page's 16px gutters.
+  assert.deepEqual(pinnedBand({ width: 390, height: 844 }, 84, { left: 16, right: 374, height: 48 }), { top: 712, right: 16, bottom: 84, left: 16, rootMargin: "-712px -16px -84px -16px" });
+  // 844x390 sideways, a button in the right-hand column of a two-column hero: the left column is outside the band.
+  assert.equal(pinnedBand({ width: 844, height: 390 }, 60, { left: 400, right: 828, height: 48 }).left, 400);
+  assert.equal(pinnedBand({ width: 300, height: 300 }, 400, { left: 0, right: 300, height: 60 }).top, 0, "a band taller than the viewport starts at its top");
+  assert.equal(pinnedBand({ width: 390, height: 800 }, -4, { left: 0, right: 390, height: 48 }).bottom, 0, "a negative bottom reads as the viewport's foot");
 });
 
 test("Case Files' Start button and the Pack Counter's Open button step aside for their hero", () => {
