@@ -6,6 +6,6 @@ export const baselinePolicy = {
 };
 
 export const randomLegalPolicy = {
-  chooseAction(game, legalActions) { return legalActions[Math.floor(game.rng.next() * legalActions.length)]; },
+  chooseAction(game, legalActions) { const choices = game.distinctActions(legalActions); return choices[Math.floor(game.rng.next() * choices.length)]; },
   chooseChoice(game, pendingChoice) { return pendingChoice.options[Math.floor(game.rng.next() * pendingChoice.options.length)]; },
 };
