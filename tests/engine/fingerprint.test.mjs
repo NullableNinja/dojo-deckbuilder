@@ -12,12 +12,14 @@ import { baseRosterData } from "../fixtures/base-roster.mjs";
 // Recorded Dec 12 on sp-retire (from sp-switch 87896e89). Re-recorded Dec 18 (mat-clunky PR 3) for logging only: a
 // card's "no more Attacks" restriction now logs fighter-restricted and Stapled's status event names its zone. With
 // those two lines switched off the Dec 12 digests come back byte-identical, so no move or outcome changed. The
-// report-only line skips the lifecycle telemetry too (Dec 21), as a shuffle report does.
+// report-only line skips the lifecycle telemetry too (Dec 21), as a shuffle report does. Re-recorded Dec 22 for the
+// attack event's breakdown only: its parts now add up to the totals (DEF change, Piercing, minimums and the Second
+// Printing's Attack Power parts); with breakdowns stripped every decision, event and winner is byte-identical.
 const GOLDEN = {
-  "quick-duel": "ed22a37f5253e3defeef5074",
-  "tag-team": "cea32d6605203cf0c6dcaa74",
-  "standard-clash": "583ecdb4d2ab67d54bf77269",
-  "dojo-drama": "ff32023e9481b3c25148718a",
+  "quick-duel": "4d973035ca871aa88099cff4",
+  "tag-team": "4057b03ed49d61738d410dde",
+  "standard-clash": "101e5a0bd05c643c406cbeda",
+  "dojo-drama": "1cdff9e84d34054b661dfa9e",
 };
 
 test("seeded Second Printing games in every mode play move for move as recorded, and every one finishes", async () => {
