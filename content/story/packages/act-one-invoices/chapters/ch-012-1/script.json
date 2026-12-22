@@ -34,7 +34,7 @@
         {
           "kind": "caption",
           "delivery": "memo",
-          "text": "HEADLINER WANTED: the 20th Annual Family Wellness Retreat seeks a monk on fire. Bonus for maximum heat. Participants: disposable.",
+          "text": "HEADLINER WANTED: the 20th Annual Family Wellness Retreat seeks a monk on fire. Disposable participants: the junior class.",
           "id": "o3",
           "onstage": [
             "DDB-CHR-CORE-012"
@@ -109,7 +109,7 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-012",
-          "text": "Steve's on the list of disposable participants, bro. Steve. He fell over twice getting here. He's not disposable, he's busy.",
+          "text": "Steve helps with the juniors, bro. He read “disposable” and fell over twice getting here. He's taking it to the Board for them.",
           "id": "m1"
         },
         {
@@ -120,7 +120,7 @@
         },
         {
           "kind": "action",
-          "text": "Every hazard on the way burns a little. Reach the kitchen with your HP at the line or above, and Broski hasn't burned out.",
+          "text": "Every hazard on the way burns a little. Don't let your HP fall below 20 before the kitchen bout, and Broski hasn't burned out.",
           "id": "m3"
         }
       ]
@@ -153,7 +153,7 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-023",
-          "text": "Deal. Whoever wins, the egg gets eaten. I don't waste eggs.",
+          "text": "Deal. The egg is the prize. Whoever wins eats it. I don't waste eggs.",
           "id": "p3"
         }
       ]
@@ -175,7 +175,7 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-023",
-          "text": "Agent, you're in Broski's place. Warm, not hot. If the pan smokes, you lose the round and the egg.",
+          "text": "Agent, you're in Broski's place. Warm, not hot. Win, and the egg is yours.",
           "id": "v1"
         }
       ]
@@ -203,7 +203,7 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-012",
-          "text": "The egg's perfect, dude. I didn't even singe the spatula.",
+          "text": "Won the egg, dude. Perfect yolk. I didn't even singe the spatula.",
           "id": "w1",
           "onstage": [
             "DDB-CHR-CORE-012",
@@ -237,7 +237,7 @@
         {
           "kind": "caption",
           "delivery": "night_book",
-          "text": "Broski asked the juniors first. Steve said no, then asked if he could watch from behind Bento.",
+          "text": "Broski asked the juniors first. Steve said no on their behalf, then asked if they could all watch from behind Bento.",
           "id": "w5",
           "when": {
             "flag": "arc.broski-asked-juniors"
@@ -296,7 +296,7 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-023",
-          "text": "The pan smoked. Wash it, and we go again. The egg can wait.",
+          "text": "The egg is mine this time. Wash the pan, and we go again.",
           "id": "l2"
         }
       ]
