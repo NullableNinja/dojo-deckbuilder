@@ -1,6 +1,6 @@
 // The phone mat's hand: the fan along the bottom, and the card stood up to read before it is played.
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useDeferredValue, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import type { EngineCard } from "./clash-engine.ts";
 import { CardPicture, cardKind, hpText, tourCard, type MatCard } from "./mat-parts";
 import { type PreviewLine } from "./mat-view.ts";
@@ -14,6 +14,7 @@ import { type HandWhy, type WhyReason } from "./why-chip.ts";
 import type { PhoneHand } from "./phone-mat";
 import { haptic } from "../ui/haptics.ts";
 import "./phone-stand.css";
+import { afterNextPaint, pressThenRun } from "./press-then-run.ts";
 
 /** A small buzz as an extra cue (never the only one). Skipped where unsupported and whenever motion is reduced. */
 function buzz(still: boolean, pattern: number | number[] = 8) {
@@ -24,8 +25,12 @@ function buzz(still: boolean, pattern: number | number[] = 8) {
 
 /** A card stood up from the keyboard or a screen reader: focus goes to the dock's play button, so a second Enter plays
  *  it, as one did before the stood card moved above the hand (mat-clunky PR 1 review). */
-function focusDockPlay() {
-  window.requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('.phone-mat .pm-dock [data-tour="dock-use"]')?.focus());
+function focusDockPlay(framesLeft = 6) {
+  // The mat hears of the pick after the paint (press-then-run.ts), so the button can take a frame or two to arrive.
+  window.requestAnimationFrame(() => {
+    const play = document.querySelector<HTMLButtonElement>('.phone-mat .pm-dock [data-tour="dock-use"]');
+    if (play) play.focus(); else if (framesLeft > 0) focusDockPlay(framesLeft - 1);
+  });
 }
 
 /** Focus a card of the fan (after To hand puts the stood card back, focus lands where it went). */
@@ -73,14 +78,31 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
   const { cards, hint, preview, play } = hand;
   // While Auto plays, the hand is only to look at: nothing is playable, a tap reads the card, and the card Auto is
   // about to play stands up out of the fan instead of a card you picked.
-  const selectedId = auto ? null : hand.selectedId;
-  const select = auto ? () => undefined : hand.select;
+  // A pick shows in the fan at once, from the fan's own state; the mat learns of it after that frame is painted (the
+  // dock, its preview and the table's redraw are the heavy part of a pick), and the fan's own pick then gives way.
+  const [pickedNow, setPickedNow] = useState<{ id: string | null; over: string | null } | null>(null);
+  const shownPick = pickedNow && pickedNow.over === hand.selectedId ? pickedNow.id : hand.selectedId;
+  const selectedId = auto ? null : shownPick;
+  // The hand as it is when the paint has passed: a quick second tap may have played the picked card in the meantime.
+  const handNow = useRef(cards);
+  handNow.current = cards;
+  const select = auto ? () => undefined : (id: string | null) => {
+    setPickedNow({ id, over: hand.selectedId });
+    afterNextPaint(() => {
+      setPickedNow(null);
+      if (id === null || handNow.current.some((card) => card.instanceId === id)) hand.select(id);
+    });
+  };
   const enabled = auto ? () => false : hand.enabled;
   const [fanRef, { width, room }] = useFanBox<HTMLOListElement>(Boolean(selectedId && cards.some((card) => card.instanceId === selectedId)));
   const layout = useHandLayout();
   const cardWidth = fitCardWidth(layout, handCardWidth(layout, width, cards.length), room);
   const selectedIndex = cards.findIndex((card) => card.instanceId === selectedId);
   const selected = selectedIndex >= 0 ? cards[selectedIndex] : null;
+  // The fan answers a tap in its own frame (the pick, its aria-pressed, the focus); the standing card, a whole card
+  // face, is built in the next, deferred pass, and only ever for the card picked now (docs/decisions/speed-battle.md, B22).
+  const standingId = useDeferredValue(selected?.instanceId ?? null);
+  const standing = selected && standingId === selected.instanceId ? selected : null;
   // The spotlight's upright card: the picked one, Auto's next play, the one last brought up, else the first playable.
   const [peekId, setPeekId] = useState<string | null>(null);
   const [handTip, setHandTip] = useState(true);
@@ -146,9 +168,9 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
           onPress={(byKeyboard) => { setHandTip(false); if (auto) onInspect(card as MatCard); else if (isSelected) putBack(); else { select(card.instanceId!); if (byKeyboard) focusDockPlay(); } }} />;
       })}
     </ol>
-    {selected && <StandPager position={selectedIndex + 1} total={cards.length} onBrowse={(step) => pickAt(selectedIndex + step)} />}
-    {selected && <StandingCard key={selected.instanceId} card={selected} playable={enabled(selected)} why={why(selected.instanceId)} action={hint(selected)} preview={enabled(selected) ? preview(selected) : null} answering={Boolean(hand.answering)} still={still}
-      onPlay={() => { buzz(still, [6, 30, 12]); play(selected); }} onBrowse={(step) => pickAt(selectedIndex + step)} onInspect={() => onInspect(selected as MatCard)} />}
+    {standing && selected && <StandPager position={selectedIndex + 1} total={cards.length} onBrowse={(step) => pickAt(selectedIndex + step)} />}
+    {standing && selected && <StandingCard key={selected.instanceId} card={selected} playable={enabled(selected)} why={why(selected.instanceId)} action={hint(selected)} preview={enabled(selected) ? preview(selected) : null} answering={Boolean(hand.answering)} still={still}
+      onPlay={() => { buzz(still, [6, 30, 12]); pressThenRun(null, () => play(selected)); }} onBrowse={(step) => pickAt(selectedIndex + step)} onInspect={() => onInspect(selected as MatCard)} />}
   </section>;
 }
 
