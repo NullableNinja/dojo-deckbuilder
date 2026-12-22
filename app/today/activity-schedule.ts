@@ -17,7 +17,8 @@ import { isNightShiftDay, nextNightShiftDate } from "./today-day.ts";
 
 export type ActivityGroup = "Daily" | "Weekend" | "Weekly" | "Seasonal";
 type ActivityState = "open" | "gated" | "started" | "filed" | "upcoming";
-export type Activity = { group: ActivityGroup; label: string; state: ActivityState; detail: string; route: SiteRoute };
+/** `term`: the Field Manual entry the label names, when it has one (the label links it). */
+export type Activity = { group: ActivityGroup; label: string; term?: string; state: ActivityState; detail: string; route: SiteRoute };
 const shiftDateLabel = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "short", day: "numeric" });
 
 function nightShiftActivity(date: Date): Activity {
@@ -53,7 +54,7 @@ export function bulletinActivities(now = Date.now(), canOpen: (page: SiteRoute["
   // The Office Pool bracket has three rounds and seven picks (4 + 2 + 1 bouts, office-pool.ts).
   const rows: Activity[] = [
     { group: "Weekly", label: "Weekly Incident", state: incidentSaved ? "started" : incidentFiled ? "filed" : "open", detail: `${board.incident.title}${incidentFiled ? incidentFiled.won ? " · Won" : " · Lost" : ""}`, route: { page: "today", schedule: "weekly-incident" } },
-    { group: "Weekly", label: "Office Pool", state: played === 3 ? "filed" : played || picks ? "started" : "open", detail: played === 3 ? `${poolScore(pool.picks, pool.results)} of ${MAX_POINTS} points` : played ? `${played} of 3 rounds settled` : bracketComplete(pool.picks) ? "Picks ready to lock" : `${picks} of 7 picks`, route: { page: "today", schedule: "office-pool" } },
+    { group: "Weekly", label: "Office Pool", term: "office-pool", state: played === 3 ? "filed" : played || picks ? "started" : "open", detail: played === 3 ? `${poolScore(pool.picks, pool.results)} of ${MAX_POINTS} points` : played ? `${played} of 3 rounds settled` : bracketComplete(pool.picks) ? "Picks ready to lock" : `${picks} of 7 picks`, route: { page: "today", schedule: "office-pool" } },
     { group: "Seasonal", label: "Department Rivalry", state: rivalry.side ? "started" : "open", detail: rivalry.side ? `${rivalry.side} · ${yourTotal(rivalry)} K.O.s · closes ${dayLabel(end)}` : `Choose a department · closes ${dayLabel(end)}`, route: { page: "today", schedule: "rivalry" } },
   ];
   return rows.map(gateWith(canOpen));

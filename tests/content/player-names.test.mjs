@@ -22,7 +22,7 @@ const readable = (file) => readFileSync(join(ROOT, file), "utf8").replace(/"alia
 
 /** Each line in `in` that uses `entry`'s retired name. */
 function hits(entry) {
-  const pattern = new RegExp(entry.match, "gi");
+  const pattern = new RegExp(entry.match, `g${entry.flags ?? "i"}`);
   return entry.in.flatMap(filesIn).flatMap((file) => readable(file).split("\n").flatMap((line, at) => (line.match(pattern) ? [`${relative(ROOT, join(ROOT, file))}:${at + 1}`] : [])));
 }
 
@@ -48,4 +48,33 @@ test("a planted old name is caught, and an alias list or card name is not", () =
   const cash = new RegExp(MAP.retired.find((entry) => entry.now === "Per Diem").match, "i");
   assert.ok(cash.test("Need 2 more Petty Cash"));
   assert.ok(!cash.test("Locker Key: Petty Cash Letter Opener"), "a card's name is card text");
+});
+
+test("a Gold Star paid before the Card Forge opens says when it opens (NM-9), and the two Story papers that pay one use it", async () => {
+  const { goldStarUse } = await import("../../app/career/gold-star-words.ts");
+  assert.equal(goldStarUse(null), "for the Card Forge");
+  assert.equal(goldStarUse(7), "for the Card Forge, which opens at Clearance Level 7");
+  for (const file of ["app/story/story-receipt.tsx", "app/story/story-arc-complete.tsx"]) {
+    const source = readFileSync(join(ROOT, file), "utf8");
+    assert.match(source, /\{goldStarUse\(forgeOpensAt\)\}/, file);
+    assert.doesNotMatch(source, /, for the Forge\b/, `${file}: no bare "for the Forge"`);
+  }
+});
+
+test("the Office Pool and the Gold Seal link their Field Manual terms (NM-7, NM-8)", async () => {
+  const manual = JSON.parse(readFileSync(join(ROOT, "content/field-manual.json"), "utf8"));
+  assert.ok(manual.entries.some((entry) => entry.id === "office-pool" && entry.term === "Office Pool"));
+  assert.match(readFileSync(join(ROOT, "app/today/activity-schedule.ts"), "utf8"), /label: "Office Pool", term: "office-pool",/);
+  assert.match(readFileSync(join(ROOT, "app/home/bulletin-board.tsx"), "utf8"), /activity\.term \? <Term id=\{activity\.term\}>\{activity\.label\}<\/Term> : activity\.label/);
+  assert.match(readFileSync(join(ROOT, "app/ladder/run-start-grade.tsx"), "utf8"), /<Term id="seals">Gold Seal<\/Term>/);
+});
+
+test("Diploma and Timesheet are folded into Clearance Level and Merit, and still found by their names (NM-1, NM-10)", () => {
+  const manual = JSON.parse(readFileSync(join(ROOT, "content/field-manual.json"), "utf8"));
+  const entry = (id) => manual.entries.find((each) => each.id === id);
+  assert.equal(entry("diploma"), undefined);
+  assert.equal(entry("timesheet"), undefined);
+  assert.ok(entry("clearance-level").alias.includes("diploma") && /Diploma/.test(entry("clearance-level").meaning));
+  assert.ok(entry("merit").alias.includes("timesheet") && /Timesheet/.test(entry("merit").meaning) && /Paid Time Off/.test(entry("merit").meaning));
+  for (const each of manual.entries) for (const id of each.related ?? []) assert.ok(!["diploma", "timesheet"].includes(id), `${each.id} still relates to the folded ${id}`);
 });

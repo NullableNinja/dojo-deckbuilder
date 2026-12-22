@@ -83,7 +83,7 @@ type Anim = { from: string; path: string[]; at: number; tumbling: boolean } | nu
 const AUTO_PAUSE_MS = 600;
 const WAIT_FOR_DECISION: Partial<Record<Decision["kind"], string>> = {
   keep: "Choose a die to keep.", branch: "Choose the next route.", scene: "Finish the scene to continue.",
-  bout: "Choose how to play the bout.", choice: "Make the event choice.", levelUp: "Choose your level-up perk.",
+  bout: "Choose how to play the bout.", choice: "Make the event choice.", levelUp: "Choose your tier-up perk.",
 };
 
 /** What the dock says while the live bout pop-up holds the run's bout. */
@@ -345,7 +345,7 @@ function boutScene(env: RunEnv, chapterId: string, sceneId: string | null | unde
 }
 
 /**
- * The level-up with each pick's boss-odds change (framework S7, SM2-235): the engine deals the boss as it stands and as
+ * The tier-up with each pick's boss-odds change (framework S7, SM2-235): the engine deals the boss as it stands and as
  * it would stand after each pick; the odds worker measures them; the sheet prints "boss 48% → 55%".
  */
 function LevelUpWithOdds({ env, state, decision, onChoose }: { env: RunEnv; state: RunState; decision: Extract<Decision, { kind: "levelUp" }>; onChoose: (index: number) => void }) {

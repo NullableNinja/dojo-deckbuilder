@@ -362,7 +362,7 @@ function Receipt({ kind, payroll: pay, includes = [], onOpen }: { kind: string; 
     <LevelLine pay={pay} />
     {(pay.meritOnly ?? 0) > 0 && <p className="mr-receipt-note">{pay.meritOnly} of it is <Term id="merit-only">{playerNames.names.spareMerit}</Term>.</p>}
     {includes.length > 0 && <p className="mr-receipt-note">Includes the {includes.join(" and the ")}.</p>}
-    {timesheet && <p className="mr-receipt-note"><Term id="timesheet">Timesheet</Term>: {timesheetUsageWords(timesheet.used ?? 0, timesheet.allowance ?? 0)}{timesheet.carried ? ` · ${timesheet.carried} banked` : ""}.</p>}
+    {timesheet && <p className="mr-receipt-note"><Term id="merit">Timesheet</Term>: {timesheetUsageWords(timesheet.used ?? 0, timesheet.allowance ?? 0)}{timesheet.carried ? ` · ${timesheet.carried} banked` : ""}.</p>}
     {more("How it adds up")}
   </section>;
 }

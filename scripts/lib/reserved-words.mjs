@@ -13,7 +13,7 @@ import { join } from "node:path";
 /** Words only Story Mode may print. */
 export const STORY_ONLY = Object.freeze([
   { word: "Desk Item", pattern: /\bdesk items?\b/i },
-  { word: "level-up", pattern: /\blevel[- ]?ups?\b/i },
+  { word: "tier-up", pattern: /\btier[- ]?ups?\b/i },
   { word: "perk", pattern: /\bperks?\b/i },
   { word: "dice", pattern: /\bdice\b/i },
   { word: "World Change", pattern: /\bworld changes?\b/i },
