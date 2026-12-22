@@ -19,7 +19,7 @@ test("Home on a phone says its standing once, in the lobby strip, and files Card
   assert.doesNotMatch(folder, /BulletinBoard|id: "bulletin"/, "the Bulletin is a Desk page now");
   assert.match(folder, /\{ id: "card", label: "Card of the day"/);
   assert.match(folder, /forgeShown \? \[\{ id: "forge" as const, label: "Forge Five"/);
-  assert.match(folder, /<HomeCardOfTheDay onBrowse=\{onBrowse\} inFolder \/>/);
+  assert.match(folder, /<HomeCardOfTheDay inFolder \/>/, "a phone has the CARDS tab, so the folder's card has no Library button (app-feel H2)");
   assert.match(folder, /<HomeForgeFive oriented=\{oriented\} inFolder \/>/);
   // The strip's seal links to the one Dojo Record, the Collection's Record tab; the packs chip shows only while tickets wait.
   const strip = read("app/home/home-strip.tsx");
