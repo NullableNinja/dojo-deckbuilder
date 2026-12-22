@@ -461,7 +461,8 @@
         "effects": [
           {
             "kind": "bout.now",
-            "bout": "carbon"
+            "bout": "fight",
+            "opponentId": "DDB-CHR-CORE-040"
           }
         ]
       },
