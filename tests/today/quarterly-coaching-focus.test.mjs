@@ -5,13 +5,14 @@
 // plan must still end up focused, and after a pick focus must stay inside the reel (Skip), never on the inert page
 // behind it or <body> (lead review of #370).
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
 import ts from "typescript";
 import { installFakeDom } from "../helpers/fake-dom.mjs";
+import { importTranspiled } from "../helpers/import-transpiled.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const stub = (source) => `data:text/javascript,${encodeURIComponent(source)}`;
@@ -36,7 +37,7 @@ const CALL_STUBS = {
     export const planById = (id) => PLANS.find((plan) => plan.id === id) ?? PLANS[0]; export const currentPlan = (review) => review.calls.at(-1); export const reviewDamage = () => 4;`),
 };
 
-/** A module transpiled into node_modules/.cache with its relative imports swapped for stubs. */
+/** A module transpiled with its relative imports swapped for stubs, imported through the shared helper. */
 async function loadWithStubs(path, stubs) {
   const source = readFileSync(join(root, path), "utf8");
   const { outputText } = ts.transpileModule(source, { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
@@ -44,11 +45,7 @@ async function loadWithStubs(path, stubs) {
     if (!stubs[specifier]) throw new Error(`coaching focus test: unstubbed import ${specifier} in ${path}`);
     return `from "${stubs[specifier]}"`;
   });
-  const dir = join(root, "node_modules/.cache/quarterly-coaching-focus-test");
-  mkdirSync(dir, { recursive: true });
-  const file = join(dir, path.replace(/[/.]/g, "-") + ".mjs");
-  writeFileSync(file, js);
-  return import(pathToFileURL(file).href);
+  return importTranspiled("quarterly-coaching-focus-test", path.replace(/[/.]/g, "-"), js);
 }
 
 const dom = installFakeDom();
