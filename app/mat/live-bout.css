@@ -47,7 +47,8 @@
 .live-bout .reel-pop.is-heavy { font-size: 26px; }
 .live-bout .bout-reel__stamp { font-size: 28px; }
 .live-bout .reel-standee { transition-duration: calc(.22s / var(--reel-speed, 1)); }
-.live-bout :is(.reel-pop, .reel-fighter.is-struck .reel-standee) { animation-duration: calc(.9s / var(--reel-speed, 1)); }
+.live-bout .reel-fighter.is-struck .reel-standee { animation-duration: calc(.9s / var(--reel-speed, 1)); }
+.live-bout .reel-pop { animation-duration: max(calc(.9s / var(--reel-speed, 1)), var(--pop-shortest, .42s)); }
 
 .live-bout__crowd { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 6px 14px 0; list-style: none; color: var(--pf-ink-soft); font: 700 12px/1.3 var(--pf-mono); }
 .live-bout__crowd b { font-family: var(--pf-label); letter-spacing: .04em; text-transform: uppercase; }
