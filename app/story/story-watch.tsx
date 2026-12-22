@@ -140,7 +140,7 @@ export default function SagaWatch({ bout, boutKey, place, onFile, onClose, onTak
     else onClose();
   };
   if (report) {
-    return <FileSheet open title="How it adds up" eyebrow="Department payroll" doneLabel="Back to the board" donePrimary onClose={onClose}>
+    return <FileSheet open title="How it adds up" eyebrow="Department payroll · Form PF-1" doneLabel="Back to the board" donePrimary onClose={onClose}>
       <PayrollReceipt payroll={report} startDelay={0} ceremony={false} />
     </FileSheet>;
   }
