@@ -26,7 +26,7 @@ test("every pinned call to action rides at the one bottom; the dead offsets are 
     "app/play/play-phone.css": [".play-phone-launch"],
     "app/play/friends.css": [".friend-panel .friend-start-dock"],
     "app/forge/card-forge.css": [".forge-gold-actions"],
-    "app/replay/incident-report.css": [".replay-transport"],
+    "app/replay/replay-page.css": [".replay-transport"],
   };
   for (const [path, selectors] of Object.entries(pinned)) {
     const css = read(path);
