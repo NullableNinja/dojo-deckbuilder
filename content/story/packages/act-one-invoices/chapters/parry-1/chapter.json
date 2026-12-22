@@ -92,24 +92,27 @@
       "count": 2,
       "opponents": [
         "DDB-CHR-CORE-012",
-        "DDB-CHR-CORE-029"
+        "DDB-CHR-CORE-033"
       ],
-      "difficulty": "student"
+      "difficulty": "student",
+      "opponentHp": 14
     },
     "elite": {
       "opponentId": "DDB-CHR-CORE-006",
-      "difficulty": "student"
+      "difficulty": "student",
+      "opponentHp": 18
     },
     "boss": {
       "opponentId": "DDB-CHR-CORE-014",
       "difficulty": "student",
       "scene": "parry-1.vs",
       "onWin": "parry-1.won",
-      "onLoss": "parry-1.lost"
+      "onLoss": "parry-1.lost",
+      "opponentHp": 18
     },
     "carbons": [
       "DDB-CHR-CORE-012",
-      "DDB-CHR-CORE-029"
+      "DDB-CHR-CORE-033"
     ]
   },
   "events": {
