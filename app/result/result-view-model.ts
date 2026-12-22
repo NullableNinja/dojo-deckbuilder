@@ -5,7 +5,8 @@
 // Every mode gets exactly one primary. Modes with a home of their own (Story Mode's board, the Corporate Ladder's run)
 // lead back there and never offer a Rematch, which would strand the run. Orientation Day leads on to The Fundamentals.
 
-export type ResultStamp = { top: string; mid: string; bottom: string; tone: "ember" | "ink" | "brass"; shape: "round" | "rect" };
+/** A verdict stamp: two or three lines (`bottom` may be left off), a tone and a shape. */
+export type ResultStamp = { top: string; mid: string; bottom?: string; tone: "ember" | "ink" | "brass"; shape: "round" | "rect" };
 export type ResultTile = "comic" | "sensei" | "replay";
 type ResultAction =
   | { id: "rematch"; label: string }
@@ -39,7 +40,6 @@ type ResultInput = {
   round: number;
   opponent: string;
   /** A short id for the case number ("0413"). */
-  caseNo: string;
 };
 
 type ResultView = {
@@ -74,7 +74,7 @@ function stampFor(input: ResultInput, story: boolean, ladder: boolean): ResultSt
   if (ladder) return input.won ? { top: "Corporate Ladder", mid: "Cleared", bottom: `Round ${input.round}`, tone: "brass", shape: "rect" } : { top: "Corporate Ladder", mid: "Down", bottom: `Round ${input.round}`, tone: "ink", shape: "rect" };
   if (story) return input.won ? { top: "Bout", mid: "Cleared", bottom: "Story Mode", tone: "brass", shape: "rect" } : { top: "Bout", mid: "Lost", bottom: "Story Mode", tone: "ink", shape: "rect" };
   if (input.kind === "daily" && !input.won) return { top: "Bout", mid: "Lost", bottom: "Daily Bout", tone: "ink", shape: "round" };
-  return input.won ? { top: "Victory", mid: "K.O.", bottom: "Certified", tone: "ember", shape: "round" } : { top: "Case still", mid: "Open", bottom: `File ${input.caseNo}`, tone: "ink", shape: "round" };
+  return input.won ? { top: "Victory", mid: "K.O.", bottom: "Certified", tone: "ember", shape: "round" } : { top: "Case still", mid: "Open", tone: "ink", shape: "round" };
 }
 
 export function resultView(input: ResultInput): ResultView {

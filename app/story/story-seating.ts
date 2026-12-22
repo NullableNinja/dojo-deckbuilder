@@ -12,6 +12,12 @@ type Seated = { protagonistId: string; opponentId: string; seats: Record<string,
  * against a Boss profile on one stage (Boss Blitz: one roster, the Boss keeping its own HP). The mat, Ringside,
  * Quick-file and the odds all use it, so a bout taken over from Ringside is the same bout on the mat.
  */
+/** The mat's launch fields that seat a bout (app/story/story-launch.ts): the same seating, as a launch request names it. */
+export function seatingRequest(bout: Seated) {
+  const { mode, fighters, position, rosters, ...boss } = boutSeating(bout) as ReturnType<typeof boutSeating> & { rosters?: string[][] };
+  return { mode, fighterId: fighters[0], opponentId: mode === "dojo-drama" ? fighters[0] : bout.opponentId, ...(rosters ? { team: rosters[0] } : {}), position: position as never, ...boss } as const;
+}
+
 export function boutSeating(bout: Seated) {
   if (!bout.bossFight) return { mode: "quick-duel" as const, fighters: [bout.protagonistId, bout.opponentId], position: { seats: bout.seats } };
   const { bossProfileId, stage, encounter, corner = [] } = bout.bossFight;
