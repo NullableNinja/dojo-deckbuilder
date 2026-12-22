@@ -87,7 +87,7 @@
       "scene": "ch-036-1.vs",
       "onWin": "ch-036-1.won",
       "onLoss": "ch-036-1.lost",
-      "opponentHp": 22
+      "opponentHp": 14
     },
     "carbons": [
       "DDB-CHR-CORE-033",

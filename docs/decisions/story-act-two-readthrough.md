@@ -51,7 +51,7 @@ RT2-1 put Carl in place of the squirrels as a routine opponent in Act II's key c
 - The fights and Carbons in Davey's, C-07's, the Rebooter's and Clip's cases are **Steve and Carl**, both from Act I.
 - `opponentHp` is 14, and the Rebooter's boss is at 22, as in AF-2.
 
-On the floor check, all four chapters pass with every run won. `--shrink` removed seven known cells. When #493 reaches this branch, its four `chapter.json` files resolve to this version: Carl, not the squirrels.
+On the floor check, all four chapters pass with every run won. Under the boss ceiling (90–97%, S3-28b), C-07's boss Broski is at 26 HP (96%, was 87%) and the Rebooter's boss C-07 at 14 (92%, was 85%). Davey's and Clip's bosses already sat at 95%. C-07's elite, Sister Cinder, a Boss Blitz encounter, stays at 100%: neither `opponentHp` nor `difficultySteps` reaches a Boss Blitz elite, so the elite ceiling there needs an engine lever. `--shrink` removed seven known cells. When #493 reaches this branch, its four `chapter.json` files resolve to this version: Carl, not the squirrels.
 
 ## Not found
 The read-through found none of these:

@@ -119,7 +119,8 @@
       "difficulty": "student",
       "scene": "ch-007-1.vs",
       "onWin": "ch-007-1.won",
-      "onLoss": "ch-007-1.lost"
+      "onLoss": "ch-007-1.lost",
+      "opponentHp": 26
     },
     "carbons": [
       "DDB-CHR-CORE-033",
