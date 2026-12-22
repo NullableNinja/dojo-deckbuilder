@@ -27,7 +27,7 @@
   /* Chips: the index. Every chip is a 44px target. */
   .manual-chips { display: flex; flex-wrap: wrap; gap: 5px; }
   .manual-chip { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 4px 10px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); box-shadow: 2px 2px 0 var(--pf-shadow-ink-color); font: 600 14px/1.2 var(--pf-sans); text-align: left; cursor: pointer; }
-  .manual-chip:hover { border-color: var(--pf-action); }
+  @media (hover: hover) { .manual-chip:hover { border-color: var(--pf-action); } }
   .manual-chip:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 
   /* Rows: a ruled list on one sheet of paper. */
@@ -38,7 +38,7 @@
   .manual-row b { font: 700 15px/1.2 var(--pf-label); letter-spacing: .04em; text-transform: uppercase; }
   .manual-row small { flex-basis: 100%; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.35; }
   .manual-row > i { color: var(--pf-action-text); font: 400 24px/1 var(--pf-display); font-style: normal; }
-  .manual-row:hover b { color: var(--pf-action-text); }
+  @media (hover: hover) { .manual-row:hover b { color: var(--pf-action-text); } }
   .manual-row:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: -3px; }
 
   /* A sheet of paper clipped into the folder: the one thing a tab opens on. */

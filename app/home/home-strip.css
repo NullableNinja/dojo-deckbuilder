@@ -31,7 +31,7 @@
   }
   .home-strip-chip b { font: 400 18px/1 var(--pf-display); }
   .home-strip-chip small { color: var(--pf-ink-soft); font: 800 var(--pf-text-floor)/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
-  .home-strip-chip:hover { border-color: var(--pf-brass-text); }
+  @media (hover: hover) { .home-strip-chip:hover { border-color: var(--pf-brass-text); } }
 
   @media (prefers-reduced-motion: reduce) { .home-strip-seal { transform: none; } }
 }

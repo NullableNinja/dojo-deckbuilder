@@ -52,7 +52,7 @@ test("RT-P4: with Act I filed, Home says Act II is open on its first live case; 
   assert.equal(opened.line, `Act II is open: ${PKG.chapters.get("ch-040-1").title}`, "a one-chapter case is named by its title alone");
   assert.equal(opened.detail, PKG.arcs.get("arc-040").title);
   // Every live case filed: the cases still to ship are named, and the line points at what can be replayed.
-  const waiting = docketFrom(JSON.stringify(["ch-040-1", "ch-007-1", "ch-036-1"].reduce(win, actOne)));
+  const waiting = docketFrom(JSON.stringify(["ch-040-1", "ch-007-1", "ch-036-1", "ch-026-1"].reduce(win, actOne)));
   assert.equal(waiting.line, "Act II: coming soon");
   assert.equal(waiting.detail, "Replay a filed case while it is written");
   assert.deepEqual(waiting.route, { page: "campaigns", story: {} }, "to the Saga, where the filed cases replay");

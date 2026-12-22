@@ -15,7 +15,7 @@
   .office-pool-round h4 span { color: var(--pf-ink-soft); font-weight: 600; }
   .office-pool-bout { display: grid; grid-template-columns: 1fr; gap: 4px; padding: 6px; border: 1px solid var(--pf-line); border-left: 4px solid var(--pf-blue); background: var(--pf-surface); }
   .office-pool-pick { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 6px 10px; border: 1.5px solid var(--pf-line); border-radius: var(--pf-radius-small); color: var(--pf-ink); background: var(--pf-surface-raised); font: 700 14px/1.2 var(--pf-sans); text-align: start; cursor: pointer; }
-  .office-pool-pick:hover:not(:disabled) { border-color: var(--pf-blue); }
+  @media (hover: hover) { .office-pool-pick:hover:not(:disabled) { border-color: var(--pf-blue); } }
   .office-pool-pick:focus-visible, .office-pool-watch:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
   .office-pool-pick[aria-pressed="true"] { border-color: var(--pf-blue-fill); color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); }
   .office-pool-pick:disabled { cursor: default; }
