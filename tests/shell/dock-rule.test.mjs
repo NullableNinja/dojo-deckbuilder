@@ -25,11 +25,10 @@ test("PLAY's rise is one token, and the pinned bottom is derived from it", () =>
 
 test("a pinned row's canvas collar takes taps, so none reach a control it hides (A11Y-K1)", () => {
   assert.match(read("app/ui/globals.css"), /div\.pf-pinned-cta::after \{ content: ""; position: absolute; inset: calc\(-1 \* var\(--pf-pinned-collar, 0px\)\); z-index: -1; \}/, "a painted collar gets a hit area as wide");
-  for (const [path, selector] of [["app/play/friends.css", ".friend-panel .friend-start-dock"], ["app/play/play-phone.css", ".play-phone-launch"]]) {
-    const css = read(path), at = css.lastIndexOf(`${selector} {`), rule = css.slice(at, css.indexOf("}", at));
-    assert.doesNotMatch(rule, /box-shadow: 0 0 0/, `${selector}: its collar is padding, not a painted shadow`);
-    assert.match(rule, /margin: calc\(-1 \* var\(--pf-pinned-collar\)\);/, `${selector}: the collar adds no layout`);
-  }
+  assert.match(read("app/play/play-phone.css"), /\.play-phone-launch::after \{ content: ""; position: absolute; inset: calc\(-1 \* var\(--pf-pinned-collar\)\); z-index: -1; \}/, "Play's launch bar too");
+  const friends = read("app/play/friends.css"), at = friends.lastIndexOf(".friend-panel .friend-start-dock {"), rule = friends.slice(at, friends.indexOf("}", at));
+  assert.doesNotMatch(rule, /box-shadow: 0 0 0/, "the Start duel dock pads its collar, so axe sees the field it covers");
+  assert.match(rule, /margin: calc\(-1 \* var\(--pf-pinned-collar\)\);/, "and the collar adds no layout");
 });
 
 test("every pinned call to action rides at the one bottom; the dead offsets are gone", () => {
