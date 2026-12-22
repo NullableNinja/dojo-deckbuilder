@@ -21,10 +21,11 @@ export function photoStamp(account: BadgeAccount, state: CloudState): PhotoStamp
 }
 
 /** The account strip under the identity: what it says, and where its button goes (the back of the card, or nowhere). */
-type AccountStrip = { title: string; line: string; action: string | null; goesTo: "sign-in" | "account" | null };
+type AccountStrip = { title: string; line: string; action: string | null; goesTo: "sign-in" | "account" | "saves" | null };
 export function accountStrip(account: BadgeAccount, state: CloudState, lastSynced: string | null): AccountStrip {
   switch (account) {
-    case "local": return { title: "Saved on this device", line: "This build has no sign-in · keep a save file", action: null, goesTo: null };
+    // Without sign-in a save file or transfer code is the only way to another device: the strip leads to Saves.
+    case "local": return { title: "Saved on this device", line: "This build has no sign-in · keep a save file", action: "Back up", goesTo: "saves" };
     case "framed": return { title: "Open in its own tab", line: "Sign-in is off inside a frame", action: null, goesTo: null };
     case "out": return { title: "Not on file", line: "Progress lives only in this browser", action: "Sign in", goesTo: "sign-in" };
     case "in": return { title: "On file", line: state === "working" ? "Filing now…" : lastSynced ? `Synced ${lastSynced}` : "Synced", action: "Account", goesTo: "account" };
