@@ -3,6 +3,17 @@
   "entries": [
     {
       "date": "2026-12-22",
+      "title": "Story: Auto can answer the easy events",
+      "body": "Auto-continue has a new option, off unless you turn it on: Auto answers events that only help you, and the dock tells you what it took. Anything risky still waits for you, and a watched fight now ends on Carry on, so one tap takes you back to the board.",
+      "tryIt": "#campaigns"
+    },
+    {
+      "date": "2026-12-22",
+      "title": "Results fit a sideways phone",
+      "body": "On a phone held sideways, the match result shows its headline at the top and pins Back to setup and New bout at the bottom."
+    },
+    {
+      "date": "2026-12-22",
       "title": "Daily Bout: Auto plays for the challenge",
       "body": "When you hand a Daily Bout to Auto, it now plays to the day's challenge, not just to win. The challenge is what earns the day's card, and Auto says so before you press Fight.",
       "tryIt": "#daily"

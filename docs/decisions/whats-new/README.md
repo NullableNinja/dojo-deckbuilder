@@ -21,6 +21,8 @@ The owner wants to see each day's changes inside the game. This note records how
 
 The seed is the day's **merged** pull requests, said the way a player sees them. Most of the day's merges are internal: CI, tests, perf budgets, engine calibration and Story floors. Those aren't listed. The visible changes are listed:
 
+- Story: Auto can answer routine events, if you turn it on, and one tap after a watched bout (#528).
+- The result fits a phone held sideways (#527).
 - Daily Bout: Auto plays for the challenge (#505), and says what it pays (#503).
 - Job Board: Auto floors per tier and every contract retuned (#507).
 - Faster taps on the phone hand (#509, #438, #387).
