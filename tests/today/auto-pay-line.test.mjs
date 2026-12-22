@@ -23,7 +23,7 @@ test("its ⓘ opens a Manual entry that explains Auto's pay", () => {
 
 test("the Daily Bout says it beside its Fight, outside the pinned bar; each open Job Board contract under its fees", () => {
   const daily = read("app/today/daily-bout-ui.tsx");
-  assert.ok(daily.indexOf("<DailyFight bout=") < daily.indexOf('<AutoPayLine className="daily-auto-pay" />'), "after the fight bar, not inside it");
+  assert.ok(daily.indexOf("<DailyFight bout=") < daily.indexOf('<AutoPayLine className="daily-auto-pay"'), "after the fight bar, not inside it");
   assert.doesNotMatch(daily.slice(daily.indexOf("function DailyFight"), daily.indexOf("function AttendanceRecord")), /AutoPayLine/, "the pinned bar stays its height");
   assert.match(read("app/today/job-board-page.tsx"), /<FeeForecast posting=\{posting\} \/>\n\s+\{!posting\.done && <AutoPayLine className="job-auto-pay" \/>\}/);
 });
@@ -33,4 +33,12 @@ test("the Job Board's bonus clause says 'when you fight it yourself' only while 
   const page = read("app/today/job-board-page.tsx");
   assert.match(page, /with the fee\$\{BONUS_CLAUSE_BY_HAND_ONLY \? ", when you fight it yourself" : ""\}/);
   assert.equal(BONUS_CLAUSE_BY_HAND_ONLY, false, "today Auto meeting the clause is paid too (owner, Dec 17), so the board does not say otherwise");
+});
+
+test("the Daily adds that Auto aims for today's challenge, naming the default style from content", async () => {
+  const { dailyAutoNote } = await import("../../app/career/auto-pay-words.ts");
+  const styles = JSON.parse(read("content/auto-styles.json"));
+  assert.equal(dailyAutoNote(styles), "Auto aims for today's challenge. Balanced is best at it.");
+  assert.match(read("app/today/daily-bout-ui.tsx"), /<AutoPayLine className="daily-auto-pay" note=\{dailyAutoNote\(autoStylesJson\)\} \/>/);
+  assert.doesNotMatch(read("app/today/job-board-page.tsx"), /dailyAutoNote/, "only the Daily names a goal");
 });
