@@ -1,8 +1,9 @@
 // A Quarterly Review bout played on the mat (taken over from the coached review, or handed to Auto and finished in the
 // floating pop-up) files the week's damage, its milestone rewards and closes the coached attempt the moment it ends,
 // through the one finish-time filing (app/result/match-filing.ts, KIND_FILERS.weekly). Before, all three ran only when
-// the result screen rendered (QuarterlyVerdict), so a bout closed with the pop-up's Done never filed its week. The
-// result screen then shows what was filed and files nothing more.
+// the result screen rendered (QuarterlyVerdict), so a bout closed with the pop-up's Done would never file its week. Not
+// reachable in today's UI (the Review bout launches NEEDS_THE_PLAYER, so Auto never offers it): hardening. The result
+// screen then shows what was filed and files nothing more.
 import assert from "node:assert/strict";
 import test from "node:test";
 import "../helpers/tsx-hooks.mjs";
