@@ -24,8 +24,9 @@ export function sealTick(step: SealStep): SealTick | null {
   const counts = SEAL_COUNTS[next.id];
   const from = Math.min(counts.of, step.before ? counts.count(step.before) : 0);
   const to = Math.min(counts.of, counts.count(step.after));
-  if (to === from) return null;
   const earned = sealsFor(step.after).find((seal) => seal.id === next.id)?.earned ?? false;
+  // The Gold Seal can be earned with its count already full: the twelfth win came earlier, this one was inside 6 rounds.
+  if (to === from && !earned) return null;
   return { name: next.name, from, to, of: counts.of, unit: counts.unit, earned };
 }
 

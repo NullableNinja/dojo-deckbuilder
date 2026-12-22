@@ -31,6 +31,10 @@ test("the seal line moves the first seal still to earn, and says when it is earn
   assert.deepEqual(sealTick(step(undefined, record(1, 0))), { name: "Bronze Seal", from: 0, to: 1, of: 3, unit: "matches", earned: false });
   assert.deepEqual(sealTick(step(record(2, 1), record(3, 2))), { name: "Bronze Seal", from: 2, to: 3, of: 3, unit: "matches", earned: true });
   assert.deepEqual(sealTick(step(record(6, 3), record(7, 4))), { name: "Silver Seal", from: 3, to: 4, of: 5, unit: "wins", earned: false });
+  // Twelve wins already, none inside 6 rounds: the first fast win earns the Gold Seal with its count unchanged.
+  assert.deepEqual(sealTick(step(record(20, 14, 8), record(21, 15, 5))), { name: "Gold Seal", from: 12, to: 12, of: 12, unit: "wins", earned: true });
+  assert.equal(sealTick(step(record(20, 14, 8), record(21, 15, 7))), null, "a slow win with the count full moves nothing");
+  assert.equal(sealWords({ name: "Gold Seal", from: 12, to: 12, of: 12, unit: "wins" }), "Gold Seal · 12 of 12 wins");
   // A loss once Bronze is held moves no win: nothing to draw.
   assert.equal(sealTick(step(record(6, 3), record(7, 3))), null);
   assert.equal(sealWords({ name: "Silver Seal", from: 3, to: 4, of: 5, unit: "wins" }), "Silver Seal · 3 → 4 of 5 wins");
@@ -102,6 +106,7 @@ test("the payoff plays inside the end beat: it is done before an Auto reel close
   assert.match(markup, /\+1 Gold Star/);
   const css = read("app/mat/reel-payoff.css");
   assert.match(css, /prefers-reduced-motion: reduce/);
+  assert.match(css, /:root\[data-motion="reduced"\] \.reel-payoff \*/, "and the in-app Reduce motion setting");
   assert.doesNotMatch(css.replace(/\/\*[^]*?\*\//g, ""), /--pf-guard|green/i, "brass certifies, never green");
   for (const size of css.matchAll(/(\d+(?:\.\d+)?)px\/|font-size: (\d+)px|font: \d+ (\d+)px/g)) assert.ok(Number(size[1] ?? size[2] ?? size[3]) >= 12, `12px floor: ${size[0]}`);
 });

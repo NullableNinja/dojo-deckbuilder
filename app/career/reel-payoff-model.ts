@@ -10,8 +10,9 @@ export type Payoff = { fighter: string; seal: SealTick | null; stars: number; le
 
 const plural = (count: number, word: string) => `${count === 1 ? "One" : count} ${word}${count === 1 ? "" : "s"}`;
 
-/** The seal line as drawn: "Bronze Seal · 2 → 3 of 3 matches", or where it stood before the tick ("Bronze Seal · 2 of 3 matches"). */
-export const sealWords = (seal: Omit<SealTick, "earned">, ticked = true) => `${seal.name} · ${ticked ? `${seal.from} → ${seal.to}` : seal.from} of ${seal.of} ${seal.unit}`;
+/** The seal line as drawn: "Bronze Seal · 2 → 3 of 3 matches", or one count where it stood before the tick or did not move
+ * (a Gold Seal earned by a fast win with twelve wins already: "Gold Seal · 12 of 12 wins"). */
+export const sealWords = (seal: Omit<SealTick, "earned">, ticked = true) => `${seal.name} · ${ticked && seal.to !== seal.from ? `${seal.from} → ${seal.to}` : seal.from} of ${seal.of} ${seal.unit}`;
 
 /** The bar's label in the badge's short form (NM-1): "CL 12", or "CL 12 → 13" on a level-up. Spoken in full by payoffSentence. */
 export const levelWords = (run: LevelRun, shown = run.to.level) => (run.to.level > run.from.level && shown === run.to.level ? `CL ${run.from.level} → ${run.to.level}` : `CL ${shown}`);
