@@ -37,7 +37,7 @@
       "name": "Formless",
       "say": {
         "welcome": "That's you, Sensei Ducktape: {hp.me} HP. The Crash Test Dummy has {hp.them}. Bring it to 0. Each turn asks a question; I will show you how to answer.",
-        "counter": "You blocked, and the question turned around. Once a round you may strike straight back: counter with Basic Shin Kick!",
+        "counter": "You blocked, and the question turned around. Once a round you may strike straight back: make a Reversal with Basic Shin Kick!",
         "finish-it": "Your turn again. The Dummy has {hp.them} HP left. Press Start attacking, then throw any Attack: the answer is yours."
       },
       "outro": "You have the shape of it now. Finish the Dummy your way; the Certificate of Orientation is waiting."
@@ -542,7 +542,7 @@
       "id": "counter",
       "title": "Strike back",
       "text": "You blocked, so you may strike straight back once a round. Make a Reversal with Basic Shin Kick!",
-      "brief": "Tap Basic Shin Kick again to counter.",
+      "brief": "Tap Basic Shin Kick again for a Reversal.",
       "target": [
         {
           "tour": "hand-card",
