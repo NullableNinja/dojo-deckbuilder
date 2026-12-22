@@ -36,23 +36,36 @@ test("Practice and Speed come before the transport in reading order; the reel bu
   assert.ok(transport.indexOf('className="replay-scrub"') < transport.indexOf('className="replay-reel-button"'));
 });
 
-test("phone portraits are 72px or more and the seat line keeps to one line", () => {
+test("phone portraits are 72px or more and the seat line fits instead of clipping", () => {
   assert.match(css, /\.replay-portrait \{ width: clamp\(72px, 24vw, 120px\); max-width: 100%; \}/);
-  assert.match(css, /\.replay-seat small \{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; \}/);
-  assert.match(page, /<span className="replay-seat-xp"> · \{seat\.xp\} XP<\/span>/);
-  assert.match(page, /aria-label=\{`\$\{seat\.name\}: \$\{seat\.hp\} of \$\{seat\.maxHp\} HP, \$\{seat\.belt\} Belt, \$\{seat\.xp\} XP`\}/, "the seat's label names XP, which phones hide from view");
+  assert.doesNotMatch(css, /text-overflow: ellipsis/, "no part of a seat line is cut off");
+  assert.match(page, /<small><span>\{seat\.hp\}\/\{seat\.maxHp\}<span className="replay-seat-unit"> HP<\/span><\/span> <span>· \{seat\.belt\}<span className="replay-seat-unit"> Belt<\/span><\/span><span className="replay-seat-xp"> · \{seat\.xp\} XP<\/span><\/small>/,
+    "HP and Belt are each one unbreakable piece, so a narrow seat wraps between them");
+  assert.match(css, /\.replay-seat small > span \{ white-space: nowrap; \}/);
+  assert.match(css, /\.replay-seat-unit, \.replay-seat-xp \{ display: none; \}/, "phones read 25/25 · White");
+  assert.match(page, /aria-label=\{`\$\{seat\.name\}: \$\{seat\.hp\} of \$\{seat\.maxHp\} HP, \$\{seat\.belt\} Belt, \$\{seat\.xp\} XP`\}/, "the seat's label names all three, which phones shorten");
+});
+
+test("the selected looks use the blue line and fill, which hold in dark mode too", () => {
+  assert.doesNotMatch(css, /var\(--pf-blue\)/, "--pf-blue is a light grey at night");
+  assert.equal(css.match(/border-color: var\(--pf-blue-line\); background: var\(--pf-blue-fill\)/g)?.length, 2, "bookmarks and speed");
 });
 
 test("archive rows carry both fighters' faces and a relative date", () => {
   assert.match(page, /<span className="replay-faces" aria-hidden="true"><SeatFace catalogId=\{match\.fighters\[match\.human\]\} \/>/);
   assert.match(page, /<time dateTime=\{match\.at\}>\{relativeDay\(match\.at\)\}<\/time>/);
   assert.match(css, /\.replay-face \{[^}]*width: 40px; height: 40px;/);
+  assert.match(css, /\.replay-faces \{ grid-column: 1; grid-row: 2; [^}]*\}/, "the faces stack under the stamp, so the names keep their column");
+  assert.match(css, /\.replay-result \{ grid-column: 1; grid-row: 1; /);
 });
 
 test("the compact hero is a landscape-phone rule scoped to Replay, and the page's styles load with the page only", () => {
-  const landscape = css.slice(css.indexOf("@media (max-height: 500px) and (orientation: landscape)"));
+  const query = "@media (max-width: 1099px) and (max-height: 500px) and (orientation: landscape)";
+  assert.ok(css.includes(query), "the same sideways-phone guard as the shell's W2-02");
+  const landscape = css.slice(css.indexOf(query));
   const rules = landscape.slice(landscape.indexOf("{") + 1, landscape.indexOf("\n  }")).trim().split("\n").map((line) => line.trim());
   assert.ok(rules.length >= 2 && rules.every((line) => line.startsWith(".replay-page")), "every rule in it starts at .replay-page");
+  assert.doesNotMatch(landscape.slice(0, landscape.indexOf("\n  }")), /h1/, "W2-02 in globals already hides the title");
   assert.match(page, /import "\.\/replay-page\.css";/);
   assert.doesNotMatch(read("app/replay/incident-report-ui.tsx"), /replay-page\.css/, "the match result never loads it");
   assert.doesNotMatch(read("app/replay/incident-report.css"), /\.replay-(stage|transport|archive|seat)\b/, "nothing of the page is left in the shared file");

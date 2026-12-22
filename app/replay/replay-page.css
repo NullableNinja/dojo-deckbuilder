@@ -12,7 +12,7 @@
   .replay-bookmarks { display: flex; gap: 6px; min-width: 0; overflow-x: auto; padding: 4px; scrollbar-width: thin; }
   .replay-bookmarks .button { flex: 0 0 auto; min-height: 44px; white-space: nowrap; }
   /* B1: the transport's Play is the viewer's one ember control; a chosen bookmark or speed wears the blue selected look. */
-  .replay-bookmarks [aria-current] { color: var(--pf-on-blue-fill); border-color: var(--pf-blue); background: var(--pf-blue-fill); }
+  .replay-bookmarks [aria-current] { color: var(--pf-on-blue-fill); border-color: var(--pf-blue-line); background: var(--pf-blue-fill); }
   .replay-stage { display: grid; grid-template-columns: minmax(0, 2fr) minmax(180px, 1fr); align-items: center; gap: 14px; padding: 18px; border: 3px solid var(--pf-stage-edge); border-radius: 6px; color: #fffaf0; background: radial-gradient(circle at 50% 45%, var(--pf-stage-glow), transparent 65%), var(--pf-stage); box-shadow: 6px 7px 0 var(--pf-action); }
   .replay-seats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr)); gap: 10px; }
   .replay-seat--left { order: -1; }
@@ -26,6 +26,8 @@
   .replay-seat > div { display: grid; gap: 4px; width: 100%; }
   .replay-seat b { font: 400 20px/1 var(--pf-display); text-transform: uppercase; }
   .replay-seat small { color: rgba(255, 250, 240, .78); font: 600 12px/1.3 var(--pf-mono); }
+  /* HP and Belt each stay whole, so a narrow seat wraps between them instead of cutting the Belt off. */
+  .replay-seat small > span { white-space: nowrap; }
   .replay-seat.is-active b::after { content: " ◆"; color: var(--pf-brass); }
   .replay-hp { display: block; height: 10px; overflow: hidden; border: 1.5px solid #fffaf0; border-radius: 999px; background: rgba(0, 0, 0, .35); }
   .replay-hp i { display: block; height: 100%; background: linear-gradient(90deg, #ffd23f, #f0a81c); transition: width .35s ease; }
@@ -57,22 +59,25 @@
   .replay-reel-short { display: none; }
   :is(.replay-bookmarks, .replay-transport, .replay-speed, .replay-archive) button:focus-visible, #replay-review:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
   .replay-scrub { flex: 1 1 200px; display: flex; }
-  .replay-scrub input { width: 100%; min-height: 44px; accent-color: var(--pf-blue); }
+  .replay-scrub input { width: 100%; min-height: 44px; accent-color: var(--pf-blue-line); }
   .replay-count { color: var(--pf-ink-soft); font: 600 12px/1 var(--pf-mono); font-variant-numeric: tabular-nums; }
   .replay-speed { display: inline-flex; align-items: center; gap: 6px; color: var(--pf-ink-soft); }
-  .replay-speed [aria-checked="true"] { color: var(--pf-on-blue-fill); border-color: var(--pf-blue); background: var(--pf-blue-fill); }
+  .replay-speed [aria-checked="true"] { color: var(--pf-on-blue-fill); border-color: var(--pf-blue-line); background: var(--pf-blue-fill); }
 
   .replay-archive { display: grid; gap: 10px; }
   .replay-archive h2 { margin: 0; font: 400 28px/1 var(--pf-display); text-transform: uppercase; }
   .replay-archive > p { margin: 0; color: var(--pf-ink-soft); }
-  .replay-archive ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-  .replay-archive li > button { width: 100%; min-height: 72px; display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-rows: auto auto; gap: 2px 12px; align-items: center; padding: 10px 14px; border: 1.5px solid var(--pf-line-strong); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); text-align: left; cursor: pointer; }
+  .replay-archive ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .replay-archive li > button { width: 100%; height: 100%; min-height: 72px; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; gap: 6px 12px; align-items: center; padding: 10px 14px; border: 1.5px solid var(--pf-line-strong); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); text-align: left; cursor: pointer; }
   .replay-archive li > button:hover { border-color: var(--pf-action); }
-  .replay-faces { grid-row: 1 / span 2; display: flex; }
+  /* The faces stack under the stamp in one narrow column, so the names keep the card's width. */
+  .replay-faces { grid-column: 1; grid-row: 2; justify-self: center; display: flex; }
+  .replay-archive li > button > b { align-self: end; }
+  .replay-archive li > button > small { align-self: start; }
   .replay-face { display: grid; place-items: end center; width: 40px; height: 40px; overflow: hidden; border: 1.5px solid var(--pf-line-strong); border-radius: 50%; background: var(--pf-surface-dim); }
   .replay-face + .replay-face { margin-inline-start: -8px; }
   .replay-face img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
-  .replay-result { grid-row: 1 / span 2; padding: 6px 8px; border: 2.5px solid currentColor; font: 400 16px/1 var(--pf-display); transform: rotate(-6deg); }
+  .replay-result { grid-column: 1; grid-row: 1; justify-self: center; padding: 6px 8px; border: 2.5px solid currentColor; font: 400 16px/1 var(--pf-display); transform: rotate(-6deg); }
   .replay-result.is-won { color: var(--pf-action); }
   .replay-result.is-lost { color: var(--pf-ink-soft); }
   .replay-archive small { color: var(--pf-ink-soft); }
@@ -92,9 +97,8 @@
     .replay-seat b { font-size: 16px; overflow-wrap: anywhere; }
     .replay-seat { gap: 4px; }
     .replay-portrait { width: clamp(72px, 24vw, 120px); max-width: 100%; }
-    /* The seat line keeps to one line: HP and Belt (XP stays in the seat's label). */
-    .replay-seat small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .replay-seat-xp { display: none; }
+    /* Phones read "25/25 · White"; the seat's label still names HP, Belt and XP. */
+    .replay-seat-unit, .replay-seat-xp { display: none; }
     :root:has(.replay-transport) { --pf-pinned-dock-height: 64px; } /* focus lands clear of it (A11Y-K1) */
     .replay-transport { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 3; column-gap: 4px; row-gap: 0; padding: 4px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); background: var(--pf-surface); }
     .replay-transport .is-play, .replay-transport button:nth-of-type(4) { flex: 1; }
@@ -105,12 +109,11 @@
     .replay-actions > * { scroll-margin-bottom: 100px; }
     .replay-archive ol { grid-template-columns: repeat(auto-fill, minmax(min(245px, 100%), 1fr)); }
   }
-  /* B1: a phone held sideways is ~390px tall, and the shell bar already titles the page: the hero keeps its eyebrow and
-     one line, its title for screen readers only. Scoped to Replay. */
-  @media (max-height: 500px) and (orientation: landscape) {
+  /* B1: a phone held sideways is ~390px tall. W2-02 in globals already hides the hero's title there; Replay tightens the
+     space around what is left. Scoped to Replay. */
+  @media (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
     .replay-page { gap: 12px; padding-block-start: 12px; }
     .replay-page .page-hero { margin-bottom: 0; padding-block: 10px; }
-    .replay-page .page-hero h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
   @media (prefers-reduced-motion: reduce) { .replay-hp i { transition: none; } .replay-stamp, .replay-result { transform: none; } }
 }
