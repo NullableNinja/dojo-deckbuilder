@@ -254,17 +254,8 @@ html[data-shows-phone-mat], html[data-shows-phone-mat] body { overflow: hidden; 
 :root[data-theme="dark"] .phone-mat .pm-slot.is-unplayable:not(.is-digital) { filter: saturate(.35) brightness(.62); }
 /* A focused card rises above its neighbours, so its focus ring is never covered. */
 .phone-mat .pm-slot:focus-within { z-index: 30 !important; }
-/* While a card stands up, the fan behind it fades as one sheet: fading each card on its own let the faces under it
-   show through, so their names printed over each other. */
-.phone-mat.has-stand .pm-fan { opacity: .62; }
-.phone-mat .pm-fan { transition: opacity .2s ease; }
-/* Each card's why-chip hangs above its top edge; behind a lifted card only their tails showed ("NOW NOW NOW"). The
-   lifted card says why for itself, so the chips behind it wait until it is put back. */
-.phone-mat.has-stand .pm-fan .sf-why { visibility: hidden; }
-.phone-mat.has-stand .pm-slot { transform: translateX(calc(-50% + var(--pm-slot-x) * 1.08)) translateY(calc(var(--pm-slot-drop) + 18px)) rotate(var(--pm-slot-r)); }
 /* A spotlight tour lights a card in the fan (app/learn/tour): it comes in front of its neighbours so all of it is in reach. */
 .phone-mat .pm-slot:has([data-tour-lit]) { z-index: 60 !important; }
-.phone-mat.has-stand .pm-slot.is-selected { opacity: 0; }
 .phone-mat .pm-card { position: relative; display: block; width: 100%; padding: 0; background: var(--pf-surface-raised); border: 2px solid var(--pf-surface-raised); border-radius: 7px; box-shadow: 0 0 0 1px var(--pf-line-strong), 3px 4px 0 rgba(20, 25, 28, .24); cursor: pointer; }
 .phone-mat .pm-card > img, .phone-mat .pm-card > .native-card-art { display: block; width: 100%; aspect-ratio: 5 / 7; object-fit: cover; border-radius: 5px; pointer-events: none; }
 .phone-mat .pm-slot.is-playable:not(.is-digital) .pm-card { box-shadow: 0 0 0 2px var(--pf-action), 3px 4px 0 var(--pf-action-deep); }
@@ -279,18 +270,17 @@ html[data-shows-phone-mat], html[data-shows-phone-mat] body { overflow: hidden; 
 .phone-mat .pm-card-hint { position: absolute; top: -10px; left: 50%; translate: -50% 0; padding: 2px 7px; color: var(--pf-on-action); background: var(--pf-action); border-radius: 999px; font: 800 10px/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; box-shadow: 1px 2px 0 var(--pf-action-deep); }
 .phone-mat .pm-slot.is-answer .pm-card-hint { color: var(--pf-ink-panel); background: var(--pf-brass-on-ink); box-shadow: 1px 2px 0 var(--pf-brass-text); }
 
-/* The card you picked stands up over the fan. */
-/* Sized by the height too, so on a short phone the standing card leaves the incoming attack in view (mobile audit mat-5). */
-.phone-mat .pm-stand { --pm-stand-w: min(60vw, 240px, 28dvh); position: absolute; z-index: 20; bottom: calc(100% - 64px); left: 50%; display: grid; justify-items: center; gap: 6px; width: max-content; max-width: calc(100vw - 2 * var(--pm-gutter)); transform: translate(calc(-50% + var(--dx, 0px)), var(--dy, 0px)) rotate(var(--tilt, 0deg)); transition: transform .2s cubic-bezier(.2, .9, .3, 1.2); animation: pm-stand-up .22s cubic-bezier(.2, .9, .3, 1.2) both; }
+/* The card you picked stands up above the hand; its place and size, upright and sideways, are app/mat/phone-stand.css. */
+.phone-mat .pm-stand { position: absolute; z-index: 20; left: 50%; translate: -50%; display: grid; justify-items: center; width: max-content; max-width: calc(100vw - 2 * var(--pm-gutter)); transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--tilt, 0deg)); transition: transform .2s cubic-bezier(.2, .9, .3, 1.2); animation: pm-stand-up .22s cubic-bezier(.2, .9, .3, 1.2) both; }
 .phone-mat .pm-stand:active { transition: none; }
-.phone-mat .pm-stand-row { display: flex; align-items: flex-start; gap: 6px; }
+.phone-mat .pm-stand-row { display: flex; }
 .phone-mat .pm-stand-card { position: relative; flex: none; width: var(--pm-stand-w); padding: 0; background: var(--pf-surface-raised); border: 3px solid var(--pf-surface-raised); border-radius: 10px; box-shadow: 0 0 0 1.5px var(--pf-ink), 6px 8px 0 rgba(0, 0, 0, .3), 0 18px 40px rgba(0, 0, 0, .35); touch-action: none; cursor: grab; }
 .phone-mat .pm-stand.is-digital .pm-stand-card { background: none; border: 0; border-radius: 3px; box-shadow: none; filter: drop-shadow(5px 7px 0 var(--pf-shadow-ink-color)); }
 .phone-mat .pm-stand.is-playable:not(.is-digital) .pm-stand-card { box-shadow: 0 0 0 2.5px var(--pf-action), 6px 8px 0 var(--pf-action-deep), 0 18px 40px rgba(0, 0, 0, .35); }
 .phone-mat .pm-stand.is-ready .pm-stand-card { box-shadow: 0 0 0 4px var(--pf-brass), 6px 8px 0 var(--pf-action-deep), 0 0 34px var(--pf-brass); }
 .phone-mat .pm-stand.is-digital.is-ready .pm-stand-card { box-shadow: none; filter: drop-shadow(0 0 3px var(--pf-brass)) drop-shadow(5px 7px 0 var(--pf-shadow-ink-color)); }
 .phone-mat .pm-stand-card > img, .phone-mat .pm-stand-card > .native-card-art { display: block; width: 100%; aspect-ratio: 5 / 7; object-fit: cover; border-radius: 7px; pointer-events: none; }
-.phone-mat .pm-stand-hint { max-width: calc(var(--pm-stand-w) + 40px); margin: 0; padding: 4px 10px; color: var(--pm-dock-ink); background: var(--pf-ink-panel); border-radius: var(--pf-radius-small); font: 800 11px/1.2 var(--pf-label); letter-spacing: .06em; text-align: center; text-transform: uppercase; }
+.phone-mat .pm-stand-hint { position: absolute; inset: auto 0 0; margin: 0; pointer-events: none; padding: 4px 10px; color: var(--pm-dock-ink); background: var(--pf-ink-panel); border-radius: 0 0 8px 8px; font: 800 11px/1.2 var(--pf-label); letter-spacing: .06em; text-align: center; text-transform: uppercase; }
 .phone-mat .pm-stand-hint.is-why { text-transform: none; letter-spacing: .02em; font-size: 12px; }
 .phone-mat .pm-stand-why { display: none; margin-top: 2px; font: 700 11px/1.2 var(--pf-mono); letter-spacing: 0; text-transform: none; opacity: .9; }
 /* The stood card's damage as a ghost chunk on the HP bar it hits (W2-14): striped danger over the part it would take. */
@@ -304,7 +294,7 @@ html[data-shows-phone-mat], html[data-shows-phone-mat] body { overflow: hidden; 
 .phone-mat .pm-dock-back { color: var(--pm-dock-ink); background: var(--pf-ink-panel); border-color: var(--pm-dock-ink); }
 .phone-mat .pm-dock-stand:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 .phone-mat .pm-swipe-arrow { display: inline-block; animation: pm-nudge 1.1s ease-in-out infinite; }
-.phone-mat .pm-stand.is-leaving { opacity: 0; transform: translate(-50%, -140%) rotate(-4deg) scale(.86); transition: transform .16s ease-in, opacity .16s ease-in; }
+.phone-mat .pm-stand.is-leaving { opacity: 0; transform: translateY(-140%) rotate(-4deg) scale(.86); transition: transform .16s ease-in, opacity .16s ease-in; }
 
 /* ---------- Dock ---------- */
 .phone-mat .pm-dock { position: relative; z-index: 9; display: grid; gap: 6px; padding: 7px var(--pm-gutter) calc(8px + env(safe-area-inset-bottom)); color: var(--pm-dock-ink); background: var(--pf-ink-panel); border-top: 3px solid var(--pf-action); }
@@ -394,14 +384,11 @@ html[data-shows-phone-mat], html[data-shows-phone-mat] body { overflow: hidden; 
   .phone-mat .pm-top { padding-block: 0; }
   /* The round is in the top bar; the active fighter's status is in their strip, so the bench card drops it. */
   .phone-mat :is(.pm-decision-owner small, .pm-lineup li.is-active .pm-lineup-status) { display: none; }
-  /* The stood card is capped by the screen's height too: ~200px go to the top bar, its pager, its hint and a margin, so
-     its top never runs above the top bar (it reached y −87 at 740×360). */
-  .phone-mat .pm-stand { --pm-stand-w: min(20vw, 136px, calc((100dvh - 200px) / 1.4)); bottom: 6px; }
   /* Sideways the strip is wide and the arena short: Focus and Combos stand beside every row but the name. */
 }
 
 /* ---------- Motion ---------- */
-@keyframes pm-stand-up { from { opacity: 0; transform: translate(-50%, 40px) scale(.7); } }
+@keyframes pm-stand-up { from { opacity: 0; transform: translateY(40px) scale(.7); } }
 @keyframes pm-nudge { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
 @keyframes pm-dot { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
 @keyframes pm-heal { from { opacity: .7; } to { opacity: 0; } }
@@ -538,16 +525,15 @@ html[data-shows-phone-mat], html[data-shows-phone-mat] body { overflow: hidden; 
 .phone-mat .pm-hand[data-hand="spotlight"] .pm-slot,
 .phone-mat .pm-hand[data-hand="spotlight"] .pm-slot.is-playable,
 .phone-mat .pm-hand[data-hand="spotlight"] .pm-slot.is-digital.is-unplayable { transform-origin: 50% 100%; transform: translateX(calc(-50% + var(--pm-slot-x))) translateY(calc(var(--pm-slot-drop) + 4px)) rotate(var(--pm-slot-r)) scale(var(--pm-slot-s)); }
-/* The cards behind wait their turn: their why-chips and hints show when they stand up. */
+/* The cards behind wear their state on their edge strip (▲ action or ✕ NOT NOW, app/mat/phone-stand.css): their own
+   why-chips and hints, which hang above the top edge, would only show their tails there ("NOW NOW NOW"). */
 .phone-mat .pm-hand[data-hand="spotlight"] .pm-slot.is-behind :is(.sf-why, .pm-card-hint) { visibility: hidden; }
-.phone-mat.has-stand .pm-hand[data-hand="spotlight"] .pm-slot { transform: translateX(calc(-50% + var(--pm-slot-x))) translateY(calc(var(--pm-slot-drop) + 18px)) rotate(var(--pm-slot-r)) scale(var(--pm-slot-s)); }
 
 /* Rail: no overlap; one row of full cards that scrolls sideways (snap), the whole face of each card in view. */
 .phone-mat .pm-hand[data-hand="rail"] .pm-fan { display: flex; gap: 8px; height: auto; margin: 0 calc(0px - var(--pm-gutter)); padding: 30px var(--pm-gutter) 8px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--pm-gutter); touch-action: pan-x pan-y; scrollbar-width: thin; }
 .phone-mat .pm-hand[data-hand="rail"] .pm-slot,
 .phone-mat .pm-hand[data-hand="rail"] .pm-slot.is-playable,
-.phone-mat .pm-hand[data-hand="rail"] .pm-slot.is-digital.is-unplayable,
-.phone-mat.has-stand .pm-hand[data-hand="rail"] .pm-slot { position: relative; left: auto; bottom: auto; flex: 0 0 var(--pm-card-w); transform: none; scroll-snap-align: start; }
+.phone-mat .pm-hand[data-hand="rail"] .pm-slot.is-digital.is-unplayable { position: relative; left: auto; bottom: auto; flex: 0 0 var(--pm-card-w); transform: none; scroll-snap-align: start; }
 .phone-mat .pm-hand[data-hand="rail"] .pm-slot.is-digital.is-unplayable { translate: 0 8px; }
 .phone-mat .pm-hand[data-hand="rail"] .pm-piles { top: 2px; }
 
@@ -685,7 +671,7 @@ html[data-shows-phone-mat], html[data-shows-phone-mat] body { overflow: hidden; 
 .pm-stat-glossary__words li { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding-inline-end: 10px; overflow: hidden; color: var(--pf-ink); font-weight: 700; }
 .pm-stat-glossary__combos { min-height: 44px; margin: 0 12px calc(12px + env(safe-area-inset-bottom)); }
 /* Upright phones (W2-14): the card stands low so the opponent's strip and ring stay in sight; its numbers ride in the hint. */
-@media (orientation: portrait) { .phone-mat .pm-stand { bottom: 8px; } .phone-mat .pm-stand-why { display: block; } }
+@media (orientation: portrait) { .phone-mat .pm-stand-why { display: block; } }
 @media (orientation: portrait) and (prefers-reduced-motion: no-preference) { :root:not([data-motion="reduced"]) .phone-mat .pm-hp-ghost { animation: pm-ghost-breathe 1.2s ease-in-out infinite; } }
 @keyframes pm-ghost-breathe { 50% { opacity: .55; } }
 
