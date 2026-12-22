@@ -206,10 +206,8 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
   const wingLabel = (id: string) => { const wing = spaceOf(id)?.wing; return wing ? chapter?.board?.wings?.[wing]?.label ?? wing : null; };
   const curseLabels = described.strip.curses.map((id: string) => env.pkg.curses?.[id]?.label ?? id);
 
-  /**
-   * Files a bout the computer played (Watch, Quick-file): the result joins the run, and its receipt pays Merit in the
-   * career (Story Mode always pays; it is never charged to the Timesheet). The ticker says what was paid.
-   */
+  /** Files a bout the computer played (Watch, Quick-file) into the run; its receipt pays Merit in the career (Story Mode
+   *  always pays, never charged to the Timesheet). Returns that payroll, which Ringside's report shows. */
   const fileAuto = (result: BoutResult & { receipt?: AutoReceipt | null }, how: "watched" | "quick", extra: { odds?: number } = {}): Payroll | null => {
     if (decision.kind !== "bout" || busy || !mounted.current || latestRun.current !== run || canFileBout?.(run.actions.length) === false) return null;
     const payroll = payStoryAuto(result.receipt);

@@ -139,11 +139,7 @@ export default function SagaWatch({ bout, boutKey, place, onFile, onClose, onTak
     if (!onward && paid) setReport(paid);
     else onClose();
   };
-  if (report) {
-    return <FileSheet open title="How it adds up" eyebrow="Department payroll · Form PF-1" doneLabel="Back to the board" donePrimary onClose={onClose}>
-      <PayrollReceipt payroll={report} startDelay={0} ceremony={false} />
-    </FileSheet>;
-  }
+  if (report) return <RingsideReport payroll={report} onClose={onClose} />;
   // Seconds the reel played on screen, kept on the watch record for measurement (Story credit goes by speed).
   return <BoutReelDialog beats={watched.beats} start={watched.start} place={place} cardName={sagaNames.card} eyebrow={watched.handedBack ? `Story Mode · handed back, round ${watched.handedBack.round} · ${place}` : `Story Mode · watching · ${place}`}
     fighters={[reelFighter(bout.protagonistId, watched.maxHp[0]), reelFighter(bout.opponentId, watched.maxHp[1])]}
@@ -152,4 +148,11 @@ export default function SagaWatch({ bout, boutKey, place, onFile, onClose, onTak
     onSkip={(share) => { skipped.current = share; }} onWatched={(seconds) => { watchedSeconds.current = seconds; }} ticker={onward || payLine ? <>{onward ? <StopAfterToggle /> : null}{payLine ? <p className="saga-note">{payLine}</p> : null}</> : undefined}
     onTakeOver={onTakeOver ? (eventIndex) => { const save = watched.takeOver(eventIndex, { speedRuns: speeds.runs() }); if (save) onTakeOver(save); } : undefined}
     onClose={close} />;
+}
+
+/** What a watched bout paid: the mat's payroll slip, in a sheet that goes back to the board. */
+function RingsideReport({ payroll, onClose }: { payroll: Payroll; onClose: () => void }) {
+  return <FileSheet open title="How it adds up" eyebrow="Department payroll · Form PF-1" doneLabel="Back to the board" donePrimary onClose={onClose}>
+    <PayrollReceipt payroll={payroll} startDelay={0} ceremony={false} />
+  </FileSheet>;
 }
