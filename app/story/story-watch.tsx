@@ -3,7 +3,7 @@
 // the bout reel the Corporate Ladder uses (app/story/story-bout-play.ts plays it). The result is the engine's, so watching the
 // same bout again gives the same result. Loaded only when Watch is pressed,
 // so the board never carries the match runtime.
-import { useMemo, useRef } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { reelBeats, type HpSnapshot, type ReelStatus } from "../mat/bout-reel";
 import { BoutReelDialog } from "../mat/bout-reel-dialog";
 import type { SavedSession } from "../mat/engine-session";
@@ -15,6 +15,7 @@ import { SAGA_EVENT, sagaTable, type SagaBout } from "./story-launch";
 import { boutChapter, handBackToRingside, outcomeOf, playOnTape, sagaBoutSession, storyReceipt, takeOverAtBeat, type AutoReceipt, type WatchRecord } from "./story-bout-play";
 import { readSagaPrefs, withSpeed, writeSagaPrefs } from "./story-prefs";
 import { storyAutoPayLine } from "./story-pay";
+import { createSpeedLog } from "./speed-log.ts";
 import { softFailure } from "../platform/soft-failure.ts";
 import { keepAside } from "../platform/unreadable-saves.ts";
 import { ENGINE_DUEL_STORAGE_KEY } from "../play/launch-queue";
@@ -42,8 +43,8 @@ function watchBout(bout: SagaBout, key: string, from?: SavedSession | null) {
     maxHp: [game.players[0].maxHp, game.players[1].maxHp] as [number, number],
     outcome: outcomeOf(game), session,
     /** Take over at the beat on screen: the cut is a lookup on the tape. */
-    takeOver: (eventIndex: number, speed: number) => takeOverAtBeat(session, tape, eventIndex, { speed }),
-    // The receipt is written when the reel closes, with how it was watched (its fastest speed, any part skipped).
+    takeOver: (eventIndex: number, watch: WatchRecord) => takeOverAtBeat(session, tape, eventIndex, watch),
+    // The receipt is written when the reel closes, with how it was watched (beats at each speed, any part skipped).
     receipt: (watch: WatchRecord) => storyReceipt(session, watch),
   };
 }
@@ -94,14 +95,16 @@ export default function SagaWatch({ bout, boutKey, place, onDone, onTakeOver, fr
   const watched = useMemo(() => watchBout(bout, boutKey, from), [bout, boutKey, from]);
   // The rate this kind of bout was last watched at (fights 2×, elites and the boss 1× until changed).
   const speed = readSagaPrefs().speeds[bout.kind as keyof ReturnType<typeof readSagaPrefs>["speeds"]] ?? 1;
-  // How it was watched, for the receipt (decision 268's weights by speed): the fastest rate it ran at, the share skipped.
-  const fastest = useRef(Math.max(1, speed));
+  // How it was watched, for the receipt (level credit by the time watched at each speed) and the share skipped.
+  // Made once per reel: picking a speed rewrites the saved preference, which changes `speed` on the next render.
+  const [speeds] = useState(() => createSpeedLog(speed));
+  const onBeat = useCallback((index: number) => speeds.beat(index), [speeds]);
   const skipped = useRef(0);
   const payLine = storyAutoPayLine();
   return <BoutReelDialog beats={watched.beats} start={watched.start} place={place} cardName={sagaNames.card} eyebrow={watched.handedBack ? `Story Mode · handed back, round ${watched.handedBack.round} · ${place}` : `Story Mode · watching · ${place}`}
     fighters={[reelFighter(bout.protagonistId, watched.maxHp[0]), reelFighter(bout.opponentId, watched.maxHp[1])]}
-    startStatus={watched.startStatus} resumedAt={watched.handedBack?.round} speed={speed} onSpeed={(next) => { fastest.current = Math.max(fastest.current, next); writeSagaPrefs(withSpeed(readSagaPrefs(), bout.kind, next)); }}
+    startStatus={watched.startStatus} resumedAt={watched.handedBack?.round} speed={speed} onSpeed={(next) => { speeds.speed(next); writeSagaPrefs(withSpeed(readSagaPrefs(), bout.kind, next)); }} onBeat={onBeat}
     onSkip={(share) => { skipped.current = share; }} ticker={payLine ? <p className="saga-note">{payLine}</p> : undefined}
-    onTakeOver={onTakeOver ? (eventIndex) => { const save = watched.takeOver(eventIndex, fastest.current); if (save) onTakeOver(save); } : undefined}
-    onClose={() => { archiveWatched(watched.session, watched.outcome.won, place); onDone({ ...watched.outcome, receipt: watched.receipt({ speed: fastest.current, skippedShare: skipped.current }) }); }} />;
+    onTakeOver={onTakeOver ? (eventIndex) => { const save = watched.takeOver(eventIndex, { speedRuns: speeds.runs() }); if (save) onTakeOver(save); } : undefined}
+    onClose={() => { archiveWatched(watched.session, watched.outcome.won, place); onDone({ ...watched.outcome, receipt: watched.receipt({ speedRuns: speeds.runs(), skippedShare: skipped.current }) }); }} />;
 }

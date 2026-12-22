@@ -209,7 +209,7 @@ export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatc
     <p className="saga-odds-line" role="status">{odds ? <>Odds if Auto fights: <b>{pct(odds.win)}</b>{odds.win > 0 ? (odds.hpLost > 0 ? ` · about −${odds.hpLost} HP on a win` : " · no HP lost on a win") : ""}</> : failed ? "Odds unavailable in this browser." : "Measuring the odds…"}</p>
     <details className="saga-decks">
       <summary><b>Career Merit</b> <span>{merit.replay ?? "Paid per eligible bout"}</span></summary>
-      <p className="saga-note">Win or lose, a bout earns Merit after {merit.minRounds} completed rounds. {merit.autoRate} Story bouts are exempt from the Timesheet.</p>
+      <p className="saga-note">Win or lose, a bout earns Merit after {merit.minRounds} completed rounds.{merit.autoRate ? ` ${merit.autoRate}` : ""} Story bouts are exempt from the Timesheet.</p>
     </details>
     <CampaignControlStatus className="saga-note" owner="player" next={onResume
       ? onHandBack ? "Resume the saved round yourself or hand that round back to Ringside." : "Resume the saved round yourself."
@@ -220,11 +220,11 @@ export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatc
     </details>}
     <div className="saga-sheet-actions is-ways">
       {onResume ? <button type="button" className="saga-primary" data-autofocus="" onClick={onResume}>Resume saved round</button>
-        : <button type="button" className="saga-primary saga-way" data-autofocus="" disabled={quickBusy} onClick={() => onFight()}><b>Fight it myself</b><small>{merit.replay ? "Replay Merit rate" : "Full Merit rate"} · {pay.fight}</small></button>}
+        : <button type="button" className="saga-primary saga-way" data-autofocus="" disabled={quickBusy} onClick={() => onFight()}><b>Fight it myself</b><small>{merit.replay ? "Replay Merit" : "Full Merit"} · {pay.fight}</small></button>}
       {onResume && onHandBack && <button type="button" className="saga-ghost" onClick={onHandBack}>Hand back to Ringside</button>}
-      {onWatch && !onResume && <button type="button" className="saga-ghost saga-way" disabled={quickBusy} onClick={onWatch}><b>Watch in Ringside</b><small>{merit.autoWay} · {pay.watch}</small></button>}
+      {onWatch && !onResume && <button type="button" className="saga-ghost saga-way" disabled={quickBusy} onClick={onWatch}><b>Watch in Ringside</b><small>{merit.replay ? "Replay Merit" : merit.autoWay} · {pay.watch}</small></button>}
       {!onResume && onQuick && <button type="button" className="saga-ghost saga-way" disabled={Boolean(blocked) || quickBusy} onClick={() => odds && onQuick(odds)}>
-        <b>{quickBusy ? "Filing…" : "Quick-file"}</b><small>{blocked ?? `${merit.autoWay} · ${pay.quick ?? ""}`}</small>
+        <b>{quickBusy ? "Filing…" : "Quick-file"}</b><small>{blocked ?? `${merit.replay ? "Replay Merit" : merit.autoWay} · ${pay.quick ?? ""}`}</small>
       </button>}
     </div>
     {merit.payLine && (onWatch || onQuick) && !onResume && <p className="saga-note">{merit.payLine}</p>}

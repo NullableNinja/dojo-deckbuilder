@@ -61,8 +61,9 @@ export function handBack(session, seat) {
 /**
  * The one ledger shape: `{ turns, autoTurns, unwatchedTurns?, watchedSpeeds? }` for `seat`. A turn is an Auto turn
  * when anyone but a person decided in it (an Auto style or a computer judgement playing the owner's seat). `watch`
- * describes a precomputed tape watched in a reel: `{ speed, skippedShare }`, the fastest speed and the share of beats
- * skipped past; it replaces the per-decision watch marks, which a precomputed tape does not have.
+ * describes a precomputed tape watched in a reel: `{ speedRuns, skippedShare }` (or a single `speed`), how many beats
+ * were watched at each speed and the share of beats skipped past; it replaces the per-decision watch marks, which a
+ * precomputed tape does not have.
  */
 export function controlSummary(session, seat = 0, watch = null) {
   const owned = session.setup.humanSeats.includes(seat);
@@ -73,7 +74,51 @@ export function controlSummary(session, seat = 0, watch = null) {
   if (!watch) return split;
   const { turns, autoTurns } = split;
   const unwatchedTurns = Math.min(autoTurns, Math.round(turns * Math.max(0, watch.skippedShare ?? 0)));
-  const watched = autoTurns - unwatchedTurns;
-  const rate = Math.floor(watch.speed ?? 1);
-  return { turns, autoTurns, ...(unwatchedTurns ? { unwatchedTurns } : {}), ...(rate > 1 && watched ? { watchedSpeeds: { [rate]: watched } } : {}) };
+  const watchedSpeeds = watchedSpeedsFor(autoTurns - unwatchedTurns, watch);
+  return { turns, autoTurns, ...(unwatchedTurns ? { unwatchedTurns } : {}), ...(watchedSpeeds ? { watchedSpeeds } : {}) };
+}
+
+// ---- Watched speeds: a reel's speed log, `speedRuns` ([speed, beats] in the order watched) ----------------------
+
+/** The reel speed a beat counts at: stepping and 1x count as 1x. */
+const rateOf = (speed) => Math.max(1, Math.floor(Number(speed) || 1));
+
+/** A watch record's speed log, in order: its `speedRuns`, or the whole reel at its one `speed`. */
+function runsOf(watch) {
+  const runs = (watch?.speedRuns ?? []).filter(([, beats]) => beats > 0).map(([speed, beats]) => [rateOf(speed), beats]);
+  return runs.length ? runs : [[rateOf(watch?.speed), 1]];
+}
+
+/**
+ * `watched` Auto turns split over the speeds they were watched at, in proportion to the beats watched at each (whole
+ * turns, largest remainder, ties to the slower speed), so a reel sped up late counts mostly at the speed it was
+ * watched at. Only speeds above 1x are listed; null when none was.
+ */
+export function watchedSpeedsFor(watched, watch) {
+  if (!(watched > 0)) return null;
+  const beats = new Map();
+  for (const [speed, count] of runsOf(watch)) beats.set(speed, (beats.get(speed) ?? 0) + count);
+  const speeds = [...beats.keys()].sort((a, b) => a - b);
+  const total = speeds.reduce((sum, speed) => sum + beats.get(speed), 0);
+  const exact = speeds.map((speed) => (watched * beats.get(speed)) / total);
+  const turns = exact.map(Math.floor);
+  const order = exact.map((value, index) => [value - turns[index], index]).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+  for (let left = watched - turns.reduce((sum, count) => sum + count, 0), at = 0; left > 0; left -= 1, at += 1) turns[order[at][1]] += 1;
+  const fast = Object.fromEntries(speeds.map((speed, index) => [String(speed), turns[index]]).filter(([speed, count]) => Number(speed) > 1 && count > 0));
+  return Object.keys(fast).length ? fast : null;
+}
+
+/**
+ * The speed each of `count` decisions was watched at, in the order watched: decision i takes the speed the reel ran at
+ * when it was that far through its beats (the middle of its share), so a take-over files each decision before the cut
+ * at the speed it was shown at.
+ */
+export function decisionSpeeds(count, watch) {
+  const runs = runsOf(watch);
+  const total = runs.reduce((sum, [, beats]) => sum + beats, 0);
+  return Array.from({ length: Math.max(0, count) }, (_, index) => {
+    let position = ((index + 0.5) / count) * total;
+    for (const [speed, beats] of runs) { if (position < beats) return speed; position -= beats; }
+    return runs.at(-1)[0];
+  });
 }

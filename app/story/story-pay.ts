@@ -50,9 +50,12 @@ export function storyAutoPayLine(): string | null {
   return economy.autoMeritShare(SAGA_EVENT) >= 1 ? "Every way pays in full. Level progress follows your time: an hour of watching levels you as fast as an hour of playing." : null;
 }
 
-/** How the bout card words Watch's and Quick-file's rate: "Full Merit" while Story's Auto pays as by hand. */
+/**
+ * How the bout card words Watch's and Quick-file's rate: "Full Merit" while Story's Auto pays as by hand (the card shows
+ * storyAutoPayLine under its ways once, so the Career Merit note adds nothing).
+ */
 function autoRateWords(share: number) {
-  if (share >= 1) return { autoRate: storyAutoPayLine() ?? "", autoWay: "Full Merit" };
+  if (share >= 1) return { autoRate: "", autoWay: "Full Merit" };
   const percent = Math.round(100 * share);
   return { autoRate: `Hand play earns the full rate. Watch and Quick-file start at the ${percent}% Auto rate. Take over to raise it for the turns you play.`, autoWay: `${percent}% Auto rate` };
 }
