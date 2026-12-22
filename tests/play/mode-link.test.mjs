@@ -48,3 +48,13 @@ test("a World Change line names where it really shows, and when a locked mode th
   assert.match(world, /"jobBoard\.add": \{ page: "jobs" \}/);
   assert.match(world, /return level === null \? line : `\$\{line\} \(\$\{opensAtWords\(level\)\}\)`;/);
 });
+
+test("Home's Clearance chip is the player's own level, plain while the record is locked; Settings' Library tiles say when", () => {
+  const strip = read("app/home/home-strip.tsx");
+  assert.match(strip, /<ModeLink route=\{DOJO_RECORD_ROUTE\} className="home-strip-record" saysWhen=\{false\}>/, "no \"Opens at\" on the player's own level");
+  assert.match(strip, /\.\{recordOpen && " Open your Dojo Record\."\}/, "a screen reader is told it opens the record only when it does");
+  const settings = read("app/shell/settings-page.tsx");
+  assert.match(settings, /const libraryOpensAt = useOpensAt\(\{ page: "cards" \}\);/);
+  assert.equal(settings.match(/<LockedEntry level=\{libraryOpensAt\}>/g)?.length, 2, "both of the record's ways into the Library");
+});
+
