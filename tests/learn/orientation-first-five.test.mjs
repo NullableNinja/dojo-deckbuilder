@@ -10,6 +10,14 @@ import { parseTour } from "../../app/learn/tour/tour-script.ts";
 import { startTour } from "../../app/learn/tour/tour-progress.ts";
 import { THEMES, contrast, resolve, tokenOf } from "../helpers/theme-contrast.mjs";
 import { tableMatSource } from "../helpers/mat-source.mjs";
+import { EngineSession } from "../../app/mat/engine-session.ts";
+import { orientationSetup } from "../../app/learn/orientation.ts";
+import { matchOf } from "../../app/learn/tour/first-match.ts";
+import { matTourFacts } from "../../app/learn/tour/mat-tour-facts.ts";
+import { withEdition } from "../../app/play/editions.ts";
+
+EngineSession.cardPoolSource = () => null;
+EngineSession.careerSource = () => false;
 
 const source = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const ORIENTATION_TOURS = ALL_TOURS.filter((tour) => tour.id === "first-match");
@@ -86,4 +94,50 @@ test("the initiative tag is lit to read at step 1, so it is never read through t
       assert.ok(ratio >= 4.5, `${theme}: ${selector} ${ink} on ${paper} is ${ratio.toFixed(2)}:1`);
     }
   }
+});
+
+/** Orientation Day's match on the second printing, played to Wild Swing's bonus sheet the way the tour asks. */
+function toWildSwingBonus(tour) {
+  const match = matchOf(tour);
+  const session = new EngineSession({ mode: "quick-duel", seed: match.seed, fighters: [match.fighterId, match.opponent.catalogId], humanSeats: [0], rulesVersion: "test", table: withEdition(match.table, match.edition), difficulty: match.difficulty, event: { kind: "orientation" }, ...orientationSetup(match) });
+  const throwCard = (target) => {
+    const card = session.game.players[0].hand.find((entry) => entry.catalogId === target.card);
+    session.act(session.legalFor(0).find((action) => action.cardId === card.instanceId && action.type === "play-attack"));
+  };
+  const step = (id) => tour.steps.find((entry) => entry.id === id);
+  session.act(session.legalFor(0).find((action) => action.type === "pass"));
+  throwCard(step("choose-card").targets[0]);
+  for (let guard = 0; guard < 50 && !session.humanToAct(); guard += 1) session.stepBots();
+  throwCard(step("wild-swing").targets.find((target) => target.tour === "hand-card"));
+  return session;
+}
+
+test("Orientation's two sheets get a strip line naming what to tap, and only the scripted option is lit (lead decision, Dec 22)", () => {
+  const tour = ORIENTATION_TOURS.find((entry) => entry.extra.match.edition === "second-printing");
+  const session = toWildSwingBonus(tour);
+  const pending = session.game.pendingChoice;
+  assert.equal(pending?.kind, "sp-precommit", "Wild Swing asks for its bonus");
+  const store = { data: new Map(), getItem(key) { return this.data.get(key) ?? null; }, setItem(key, value) { this.data.set(key, value); } };
+  startTour(tour, store);
+  const runner = new TourRunner(tour, store, { fold: true });
+  runner.index = tour.steps.findIndex((entry) => entry.id === "wild-swing");
+  const facts = matTourFacts(session.game, 0, { standingCardId: null, deskOpen: false });
+  runner.settle(facts, false);
+  const { step } = runner.view(facts, false);
+  assert.match(step.brief, /^Pick Gain 1 Focus: it pays for your Market buy\.$/);
+  const live = step.targets.filter((target) => !target.look);
+  assert.deepEqual(live.map((target) => target.tour), ["choice-option"], "one option is lit, not the whole sheet");
+  assert.match(pending.options.find((option) => option.id === live[0].value).label, /Focus/, "the lit option is the one the line names");
+  for (const entry of ORIENTATION_TOURS) {
+    const buy = entry.steps.find((candidate) => candidate.id === "buy");
+    assert.match(buy.brief, /^Buy the highlighted card, /, `${entry.extra.match.edition}: the Market line`);
+    assert.deepEqual(buy.targets.map((target) => target.tour), ["market-card"], "the scripted card's Buy is the one lit");
+  }
+});
+
+test("outside Orientation the sheets are unchanged: their options only carry hooks, and nothing reads the tour", () => {
+  const dialog = source("app/mat/mat-choice-dialog.tsx");
+  assert.equal(dialog.match(/ data-tour="choice-option" data-tour-value=\{option\.id\}/g)?.length, 2, "the glyph and card options carry the hook");
+  for (const file of ["app/mat/mat-choice-dialog.tsx", "app/mat/phone-desk.tsx"]) assert.doesNotMatch(source(file), /useTour|orienting|tourStep|data-tour-lit/, `${file} draws the same with or without a tour`);
+  assert.match(tableMatSource(), /const orienting = session\.setup\.event\?\.kind === "orientation"/, "only Orientation Day runs the tour that lights them");
 });

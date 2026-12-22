@@ -110,7 +110,7 @@
       "id": "buy",
       "title": "The Market",
       "text": "You have {focus} Focus. Buy Certified Palm Stamp. It joins your discard pile and returns when your deck reshuffles.",
-      "brief": "Buy Certified Palm Stamp: it joins your discard pile.",
+      "brief": "Buy the highlighted card, Certified Palm Stamp.",
       "target": { "tour": "market-card", "card": "DDB-ATK-CORE-010" },
       "showIf": { "all": [{ "fact": "round", "is": 1 }, { "fact": "phase", "is": "player-ascend" }, { "fact": "purchases", "is": 0 }] },
       "waitFor": { "fact": "deskOpen", "is": true },

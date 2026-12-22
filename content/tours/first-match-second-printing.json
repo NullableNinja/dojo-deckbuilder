@@ -258,8 +258,8 @@
         {
           "when": { "fact": "pendingKind", "is": "sp-precommit" },
           "title": "Choose Wild Swing’s bonus",
-          "text": "Choose Gain 1 Focus to keep the Dummy standing for the counterattack lesson. The other option hits harder now.",
-          "brief": "Choose Gain 1 Focus for the lesson."
+          "text": "The other bonus hits harder now; this one also keeps the Dummy up for the counter.",
+          "brief": "Pick Gain 1 Focus: it pays for your Market buy."
         },
         {
           "when": { "fact": "pendingKind", "is": "attack-zone" },
@@ -290,10 +290,19 @@
           "when": { "all": [{ "fact": "pendingKind", "is": null }, { "fact": "standingCard", "is": "DDB-STA-CORE-011" }] }
         },
         {
-          "tour": "choice-sp-precommit"
+          "tour": "choice-option",
+          "value": "0",
+          "when": {
+            "fact": "pendingKind",
+            "is": "sp-precommit"
+          }
         },
         {
-          "tour": "choice-attack-zone"
+          "tour": "choice-attack-zone",
+          "when": {
+            "fact": "pendingKind",
+            "is": "attack-zone"
+          }
         }
       ],
       "showIf": {
@@ -403,7 +412,7 @@
       "id": "buy",
       "title": "The Market",
       "text": "You have {focus} Focus. Buy Margin Cutter. Bought cards join your discard pile and come back when your deck reshuffles.",
-      "brief": "Buy Margin Cutter: it joins your discard pile.",
+      "brief": "Buy the highlighted card, Margin Cutter.",
       "target": {
         "tour": "market-card",
         "card": "DDB-ATK-CORE-002"

@@ -92,7 +92,7 @@ function tutorialTable({ zone = "High" } = {}) {
     const phase = matPhase(game, 0);
     const me = game.players[0];
     const list = [];
-    const add = (tour, run, card) => list.push({ tour, run, card: card?.catalogId, kind: card ? kindOf(card) : undefined });
+    const add = (tour, run, card, value) => list.push({ tour, run, card: card?.catalogId, kind: card ? kindOf(card) : undefined, value });
     add("hud-self", null); add("hud-opponent", null);
     if (game.events.some((event) => event.type === "attack")) add("clash-result", null);
     if (pending()?.kind === "defense") add("incoming", null);
@@ -105,7 +105,8 @@ function tutorialTable({ zone = "High" } = {}) {
     if (guard) add("dock-guard", () => session.choose(guard.instanceId), guard);
     // A zone (or any other dialog choice) is asked in a modal: nothing else on the mat can be pressed until it is made.
     if (pending()?.kind === "attack-zone") { add("choice-attack-zone", () => session.choose(zone)); return list; }
-    if (pending()?.kind === "sp-precommit") { add("choice-sp-precommit", () => session.choose((pending().options.find((option) => PRECOMMIT_PICK.test(option.label)) ?? pending().options[0]).id)); return list; }
+    // Each option of a sheet carries its own hook (mat-choice-dialog: data-tour="choice-option", its id as the value).
+    if (pending()?.kind === "sp-precommit") { for (const option of pending().options) add("choice-option", () => session.choose(option.id), null, option.id); return list; }
     for (const card of me.hand) {
       add("hand-card", () => pressCard(card), card);
       if (card.instanceId === view.standingCardId) { add("standing-card", () => pressCard(card), card); add("dock-use", () => pressCard(card), card); }
@@ -119,7 +120,7 @@ function tutorialTable({ zone = "High" } = {}) {
     }
     return list;
   };
-  const matches = (target, control) => control.tour === target.tour && (!target.card || control.card === target.card) && (!target.kind || control.kind === target.kind);
+  const matches = (target, control) => control.tour === target.tour && (!target.card || control.card === target.card) && (!target.kind || control.kind === target.kind) && (!target.value || control.value === target.value);
   settle();
   return { session, game, view, settle, controls, matches, facts: () => matTourFacts(game, 0, view) };
 }
@@ -214,7 +215,7 @@ test("Wild Swing coaches each current action without changing the saved step or 
   const states = [
     [{ standingCard: null, pendingKind: null }, "Select Wild Swing", "hand-card"],
     [{ standingCard: wildSwing, pendingKind: null }, "Play Wild Swing", "standing-card"],
-    [{ standingCard: null, pendingKind: "sp-precommit" }, "Choose Wild Swing’s bonus", "choice-sp-precommit"],
+    [{ standingCard: null, pendingKind: "sp-precommit" }, "Choose Wild Swing’s bonus", "choice-option"],
     [{ standingCard: null, pendingKind: "attack-zone" }, "Pick Wild Swing’s zone", "choice-attack-zone"],
   ];
   for (const [state, title, target] of states) {
