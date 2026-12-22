@@ -12,7 +12,8 @@ import { useBackCloses } from "../shell/use-back-closes";
 import { useModeAccess } from "./mode-gate";
 import { fighterArt, type SetupFighter } from "./play-setup-parts";
 import { FighterFace, FighterSearch, type PhoneFighter } from "./play-phone-fighters";
-import { ModeButton } from "./mode-link";
+import { ModeButton, useOpensAt } from "./mode-link";
+import { navigate } from "../shell/routing";
 import { DIFFICULTIES, type Difficulty } from "./play-setup-settings";
 import { PLAIN, type FormatCard, type SpecialCard } from "./play-stepper";
 import { useArchivedMatches } from "../replay/replay-archive";
@@ -137,14 +138,15 @@ function TeamSlots({ team, fighterById, onMove }: Props) {
   })}</ol>;
 }
 
-/** Other modes and replays, in a scrollable row or a list inside the All modes sheet. */
+/** Other modes and replays, in a scrollable row or a list inside the All modes sheet; like a closed mode, closed replays stay off it. */
 function Elsewhere({ specials, onAll, onChoose }: { specials: SpecialCard[]; onAll?: () => void; onChoose?: () => void }) {
   const access = useModeAccess(), dots = useTaskDots();
   const open = specials.filter((special) => access.forPlayCard(special.id)?.open !== false);
+  const replaysOpen = useOpensAt({ page: "replay" }) === null;
   return <nav className={`play-phone-more${onAll ? "" : " is-list"}`} aria-label="Other ways to play">
     <header><h2 className="play-phone-label">More ways to play</h2>{onAll && <button type="button" className="text-link" onClick={onAll} aria-haspopup="dialog">All modes</button>}</header>
     <div className="play-phone-more__rail"><ul>{open.map((special) => <li key={special.id}><button type="button" className={`play-phone-chip${special.group === "today" ? " is-today" : ""}`} onClick={() => { onChoose?.(); special.onSelect(); }}><span className="play-phone-chip__title">{special.title}{special.badge ? <i>{special.badge}</i> : null}</span>{special.group === "today" && <small>{special.kicker}</small>}{special.place && <TaskDot tasks={dots(special.place)} />}</button></li>)}
-      <li><ModeButton route={{ page: "replay" }} className="play-phone-chip" onGo={onChoose}>Your replays</ModeButton></li></ul></div>
+      {replaysOpen && <li><button type="button" className="play-phone-chip" onClick={() => { onChoose?.(); navigate({ page: "replay" }); }}>Your replays</button></li>}</ul></div>
   </nav>;
 }
 

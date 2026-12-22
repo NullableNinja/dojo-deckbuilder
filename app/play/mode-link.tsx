@@ -32,11 +32,11 @@ export function ModeLink({ route, className, arrow = false, saysWhen = true, chi
 }
 
 /**
- * A button into a mode, for places that act before they go (`onGo` closes a sheet, say). Locked: see `Locked`, drawn
- * with `lockedClassName` rather than the button's own class so it never looks pressable.
+ * A button into a mode, where the place around it draws buttons. Locked: see `Locked`, drawn with `lockedClassName`
+ * rather than the button's own class so it never looks pressable.
  */
-export function ModeButton({ route, className, lockedClassName, saysWhen = true, onGo, children }: ModeEntryProps & { lockedClassName?: string; onGo?: () => void }) {
+export function ModeButton({ route, className, lockedClassName, saysWhen = true, children }: ModeEntryProps & { lockedClassName?: string }) {
   const level = useOpensAt(route);
-  if (level === null) return <button type="button" className={className} onClick={() => { onGo?.(); navigate(route); }}>{children}</button>;
+  if (level === null) return <button type="button" className={className} onClick={() => navigate(route)}>{children}</button>;
   return <Locked level={level} className={lockedClassName} saysWhen={saysWhen}>{children}</Locked>;
 }
