@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { demoEnv, testEnv, testRaw } from "../helpers/story-fixtures.mjs";
 import { createChapterRun, legalActions, step } from "../../engine/story/chapter-run.mjs";
-import { autoAction, autoChoreStep, autoPlayStep, recommendedOption, simBout } from "../../engine/story/sim.mjs";
+import { autoAction, autoChoreStep, autoPlayStep, recommendedOption, routineEvent, simBout } from "../../engine/story/sim.mjs";
 
 const ENV = demoEnv();
 const isLegal = (env, state, action) => legalActions(env, state).some((legal) => JSON.stringify(legal) === JSON.stringify(action));
@@ -90,7 +90,7 @@ test("on Auto the player is asked only for the story: a whole chapter's stops ar
 test("the board plays Auto's chores only with Auto-continue on, says what it took, and marks Auto's answer in an event", () => {
   const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
   const play = read("app/story/story-play.tsx");
-  assert.match(play, /const played = decision\.kind === "roll" \|\| decision\.kind === "keep" \? autoPlayStep\(env, state, \{ steer: prefs\.autoSteer \}\) : null;\s*if \(played \|\| !prefs\.autoFight\) return played;\s*return autoChoreStep\(env, state\)/, "Auto-roll and Auto-path as before; the chores only on Auto-continue");
+  assert.match(play, /const played = decision\.kind === "roll" \|\| decision\.kind === "keep" \? autoPlayStep\(env, state, \{ steer: prefs\.autoSteer \}\) : null;\s*if \(played \|\| !prefs\.autoFight\) return played;\s*return autoChoreStep\(env, state, \{ events: prefs\.autoEvents \}\)/, "Auto-roll and Auto-path as before; the chores only on Auto-continue");
   assert.match(play, /const autoNext = prefs\.autoRoll && sheetsOpen && !peek && !autoHeld && !mapExpanded \? autoStepFor\(env, run\.state, decision, prefs\) : null;/, "the same gates as Auto-roll: an open sheet, no peek, no hold");
   assert.match(play, /if \(chore\.kind === "pair"\) return `Auto took: \$\{chore\.pair\.map\(names\.tray\)\.join\(" \+ "\)\}`;/);
   assert.match(play, /if \(chore\.kind === "branch"\) return `Auto took the way to \$\{names\.space\(chore\.to\)\}`;/);
@@ -128,4 +128,37 @@ test("after a boss knockdown the loss scene plays for the player; then Auto take
   assert.equal(choosing.queue[0].source, "bossLoss");
   const auto = autoChoreStep(ENV, choosing);
   assert.deepEqual(auto?.action, autoAction(ENV, choosing), "a gameplay choice: Auto takes it by the published policy");
+});
+
+// "Auto answers events too" (lead, Dec 22): opt-in, off by default. Only a routine event: no option costs anything
+// (HP, Receipts, a card, a curse, an IOU, a fight now), sets or clears a flag, or gambles, in its own effects or in a
+// follow-up it opens. Anything else stays with the player. Judged by effect type, never by an event's id.
+const routineOf = (options) => routineEvent({ kind: "choice", source: "event", options });
+
+test("a routine event has no option that costs, marks the story or gambles", () => {
+  assert.equal(routineOf([{ label: "+10 XP", effects: [{ kind: "xp", amount: 10 }] }, { label: "Walk away", walkAway: true }]), true);
+  assert.equal(routineOf([{ label: "Pay", effects: [{ kind: "receipts", amount: -2 }, { kind: "xp", amount: 4 }] }, { label: "Walk away", walkAway: true }]), false, "a cost");
+  assert.equal(routineOf([{ label: "Ouch", effects: [{ kind: "hp", amount: -3 }] }]), false, "HP");
+  for (const kind of ["card.remove", "curse.add", "flag.set", "flag.clear", "iou", "bout.now"]) assert.equal(routineOf([{ label: kind, effects: [{ kind, flag: "arc.x" }] }]), false, kind);
+  assert.equal(routineOf([{ label: "Spin", gamble: [{ share: 1, effects: [{ kind: "xp", amount: 5 }] }] }]), false, "a gamble");
+  assert.equal(routineOf([{ label: "Ask", effects: [], then: { options: [{ label: "Promise", effects: [{ kind: "flag.set", flag: "arc.promised" }] }] } }]), false, "a follow-up that marks the story");
+  assert.equal(routineOf([{ label: "Ask", effects: [], then: { options: [{ label: "Nod", effects: [{ kind: "xp", amount: 2 }] }] } }]), true);
+  assert.equal(routineEvent({ kind: "choice", source: "levelUp", options: [] }), false, "events only");
+});
+
+test("with events on, Auto takes a routine event by the policy and leaves every other event; off, it takes none", () => {
+  let routine = 0; let kept = 0;
+  for (const chapter of CHAPTERS) for (const seed of [1, 2, 3]) {
+    playOnAuto(ENV, { ...chapter, seed }, (state, pending) => {
+      if (pending?.kind !== "choice" || pending.source !== "event") return;
+      assert.equal(autoChoreStep(ENV, state), null, "off by default");
+      const auto = autoChoreStep(ENV, state, { events: true });
+      if (routineEvent(pending)) {
+        routine += 1;
+        assert.deepEqual(auto?.action, autoAction(ENV, state));
+        assert.deepEqual(auto.chore, { kind: "choice", source: "event", option: auto.action.option });
+      } else { kept += 1; assert.equal(auto, null, "a costly or story-marking event stays with the player"); }
+    });
+  }
+  assert.ok(routine > 0 && kept > 0, `both kinds walked (${routine} routine, ${kept} kept)`);
 });

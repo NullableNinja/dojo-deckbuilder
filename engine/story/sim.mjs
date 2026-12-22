@@ -149,12 +149,13 @@ const STORY_SOURCES = /* @__PURE__ */ new Set(["event"]);
  * stays with the player. It takes the gameplay stops by the published policy (autoAction): a gameplay choice (level-ups,
  * card picks and removals, shops and other spaces, lap bonuses, rewards) by optionScore, a crossroads by the route's
  * landing scores, and the pair to throw when the tray holds build dice by pairScore. Story scenes and event choices stay
- * with the player; bouts are Auto-continue's own. `chore` says what was decided, for the board's "Auto took" line.
+ * with the player; bouts are Auto-continue's own. With `events` (the opt-in "Auto answers events too"), a routine
+ * event is taken as well (routineEvent). `chore` says what was decided, for the board's "Auto took" line.
  */
-export function autoChoreStep(env, state) {
+export function autoChoreStep(env, state, { events = false } = {}) {
   if (state.status !== "active") return null;
   const pending = state.queue[0];
-  if (pending?.kind === "choice" && !STORY_SOURCES.has(pending.source)) {
+  if (pending?.kind === "choice" && (!STORY_SOURCES.has(pending.source) || (events && routineEvent(pending)))) {
     const action = autoAction(env, state);
     return { action, chore: { kind: "choice", source: pending.source ?? null, option: action.option } };
   }
@@ -167,6 +168,22 @@ export function autoChoreStep(env, state) {
   if (rolls.length < 2) return null;
   const action = autoAction(env, state);
   return { action, chore: { kind: "pair", pair: action.pair } };
+}
+
+/** Effects that cost the player or mark the story: an event offering one stays with the player (lead, Dec 22). */
+const KEPT_FOR_PLAYER = /* @__PURE__ */ new Set(["card.remove", "curse.add", "flag.set", "flag.clear", "iou", "bout.now"]);
+const costsOrMarks = (effect) => (typeof effect.amount === "number" && effect.amount < 0) || KEPT_FOR_PLAYER.has(effect.kind);
+/** An option's effects with those of any follow-up choice it opens. */
+const effectsOf = (option) => [...(option.effects ?? []), ...(option.then?.options ?? []).flatMap(effectsOf)];
+const asksMore = (option) => Boolean(option.gamble?.length) || (option.then?.options ?? []).some(asksMore);
+
+/**
+ * An event Auto may answer when the player opts in: no option costs anything, sets or clears a flag, or gambles, in its
+ * own effects or in a follow-up it opens. Judged by effect type only.
+ */
+export function routineEvent(pending) {
+  if (pending?.kind !== "choice" || pending.source !== "event") return false;
+  return pending.options.every((option) => !asksMore(option) && !effectsOf(option).some(costsOrMarks));
 }
 
 /** The option the published policy would pick in the choice waiting now (an event's answer to pre-select), or null. */

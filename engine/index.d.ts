@@ -920,10 +920,12 @@ export declare function runFacts(env: unknown, state: unknown): {
 export declare function sceneTree(env: unknown, state: unknown, sceneId: unknown): any[];
 // engine/story/sim.mjs
 /** What Auto-continue decides besides rolling and steering: a gameplay choice, a crossroads, the pair to throw. */
-export declare function autoChoreStep(env: unknown, state: unknown): {
+export declare function autoChoreStep(env: unknown, state: unknown, options?: { events?: boolean }): {
     action: any;
     chore: { kind: "choice"; source: string | null; option: number } | { kind: "branch"; to: string } | { kind: "pair"; pair: number[] };
 } | null;
+/** An event Auto may answer on the opt-in: no option costs, sets or clears a flag, or gambles (follow-ups included). */
+export declare function routineEvent(pending: unknown): boolean;
 /** The option the published policy would pick in the choice waiting now, or null. */
 export declare function recommendedOption(env: unknown, state: unknown): number | null;
 /**
