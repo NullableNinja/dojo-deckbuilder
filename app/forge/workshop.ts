@@ -18,6 +18,9 @@ import cardsJson from "../data/cards.json" with { type: "json" };
 import refinableJson from "../data/refinable-cards.json" with { type: "json" };
 import definitionJson from "../data/game-definition.json" with { type: "json" };
 import { economy, type CareerState } from "../career/career.ts";
+import { choiceIndex, choiceLevels, PICK_RECORDS, playedChoices, rankAt, recordOf, trackLevels, type PickRecord } from "./track-ladder.ts";
+
+export { completesRank, nextRankAt, rankAt, specialtyStats, trackCosmetics, trackLevels, trackPerks, trackRanks, type RankInfo } from "./track-ladder.ts";
 
 // ---------- The rules (content/fighter-upgrades.json) ----------
 
@@ -32,7 +35,7 @@ export type TrackRank = { id: string; title: string; line: string };
 type RefinementOption = { id: string; subtype: string; stat: string; amount: number; line: string };
 /** A seeded probe result: win-rate points gained, its 95% margin, and the seeds it was measured on. */
 type Measurement = { seeds: number; change: number; margin: number };
-type UpgradeRules = {
+export type UpgradeRules = {
   material: { id: string; name: string; plural: string; summary: string };
   sizeLimit: { refinementWinRatePoints: number; trackCeilingWinRate: number; probe: string };
   fighterTrack: { name: string; summary: string; unranked: { title: string; line: string }; ranks: TrackRank[]; levels: TrackLevel[]; renamed?: Record<string, string> };
@@ -64,17 +67,18 @@ type StampGrant = { source: string; count: number; at: string | null; fighter?: 
 type StampSpend = { kind: "track" | "refinement" | "commendation"; target: string; option: string; at: string; visit?: string };
 type Refinement = { catalogId: string; option: string; at: string };
 /**
- * `specialties`: the Specialty each fighter plays (a choice's `stat`), by catalog ID. `upgradesOn`: the Play setup's
+ * `specialties`: the Specialty each fighter plays (a choice's `stat`), by catalog ID; `crossTraining`: the same for the
+ * track's second level with choices (GS-26: more max HP, or a stat the Specialty does not cover). `upgradesOn`: the Play setup's
  * "My upgrades" switch (off: a printed-stat match). `v`: 1, refinements filed on First Printing cards; 2, on Second
  * Printing cards (reprintRefinements has run). `reprint`: what that one-time check kept and returned, for the receipts.
  */
-export type Workshop = { v: WorkshopVersion; grants: StampGrant[]; spends: StampSpend[]; specialties: Record<string, string>; refinements: Refinement[]; upgradesOn: boolean; reprint?: Reprint };
+export type Workshop = { v: WorkshopVersion; grants: StampGrant[]; spends: StampSpend[]; specialties: Record<string, string>; crossTraining: Record<string, string>; refinements: Refinement[]; upgradesOn: boolean; reprint?: Reprint };
 type WorkshopVersion = 1 | 2;
 /** The Workshop version whose refinements name Second Printing cards. */
 export const REPRINTED: WorkshopVersion = 2;
 type Reprint = { kept: string[]; returned: string[] };
 
-export const emptyWorkshop = (): Workshop => ({ v: REPRINTED, grants: [], spends: [], specialties: {}, refinements: [], upgradesOn: true });
+export const emptyWorkshop = (): Workshop => ({ v: REPRINTED, grants: [], spends: [], specialties: {}, crossTraining: {}, refinements: [], upgradesOn: true });
 
 const isText = (value: unknown, max = 96): value is string => typeof value === "string" && value.length > 0 && value.length <= max;
 const MAX_ENTRIES = 512;
@@ -96,12 +100,12 @@ export function cleanWorkshop(raw: unknown): Workshop {
     ? { catalogId: entry.catalogId as string, option: entry.option as string, at: entry.at as string } : null);
   // An upgrade stands only on a Gold Star spent for it: a record that lists one without its spend loses it, never gains it.
   const paidFor = (kind: StampSpend["kind"], target: string) => spends.some((spend) => spend.kind === kind && spend.target === target);
-  const specialties = Object.fromEntries(Object.entries(source.specialties && typeof source.specialties === "object" ? source.specialties : {})
+  const picks = (record: unknown) => Object.fromEntries(Object.entries(record && typeof record === "object" ? record : {})
     .filter(([fighter, stat]) => isText(fighter) && isText(stat, 40) && paidFor("track", fighter)));
   const paidRefinements = refinements.filter((entry) => paidFor("refinement", entry.catalogId));
   const ids = (value: unknown) => (Array.isArray(value) ? value : []).filter((id): id is string => isText(id)).slice(0, MAX_ENTRIES);
   const reprint = source.reprint && typeof source.reprint === "object" ? { kept: ids(source.reprint.kept), returned: ids(source.reprint.returned) } : undefined;
-  const cleaned: Workshop = { v: source.v === REPRINTED ? REPRINTED : 1, grants: uniqueBy(grants, (grant) => grant.source), spends, specialties, refinements: uniqueBy(paidRefinements, (entry) => entry.catalogId), upgradesOn: source.upgradesOn !== false, ...(reprint ? { reprint } : {}) };
+  const cleaned: Workshop = { v: source.v === REPRINTED ? REPRINTED : 1, grants: uniqueBy(grants, (grant) => grant.source), spends, specialties: picks(source.specialties), crossTraining: picks(source.crossTraining), refinements: uniqueBy(paidRefinements, (entry) => entry.catalogId), upgradesOn: source.upgradesOn !== false, ...(reprint ? { reprint } : {}) };
   return reprintRefinements(cleaned);
 }
 
@@ -132,8 +136,6 @@ function uniqueBy<T>(entries: T[], key: (entry: T) => string) {
 export const fighterCards = () => CARDS.filter((card) => card.cardType === "Character");
 const fighterExists = (fighterId: string) => CARDS.some((card) => card.cardType === "Character" && card.catalogId === fighterId);
 
-/** The Personnel Track's levels, in order. */
-export const trackLevels = (): TrackLevel[] => [...UPGRADE_RULES.fighterTrack.levels].sort((left, right) => left.level - right.level);
 const levelById = (id: string) => trackLevels().find((level) => level.id === id) ?? null;
 /**
  * A track spend filed under a level's old id is read under its new one (`fighterTrack.renamed`), so a fighter keeps
@@ -154,69 +156,38 @@ export function trackLevel(workshop: Workshop, fighterId: string) {
 /** The next level a fighter can file, or null at the top of the track. */
 export const nextTrackLevel = (workshop: Workshop, fighterId: string) => trackLevels().find((level) => level.level === trackLevel(workshop, fighterId) + 1) ?? null;
 
+const storedPicks = (workshop: Workshop, fighterId: string) => PICK_RECORDS.map((record) => workshop[record]?.[fighterId]);
+const playedStat = (workshop: Workshop, fighterId: string, index: number) => playedChoices(storedPicks(workshop, fighterId))[index]?.stat ?? null;
+
 /** The Specialty a fighter plays: the stat picked, or the first choice's until one is picked. */
-export function specialtyOf(workshop: Workshop, fighterId: string) {
-  const first = trackLevels().find((level) => level.choices?.length)?.choices?.[0]?.stat ?? null;
-  return workshop.specialties[fighterId] ?? first;
+export const specialtyOf = (workshop: Workshop, fighterId: string) => playedStat(workshop, fighterId, 0);
+
+/** The Cross-Training a fighter plays: the stat picked, or more max HP until one is picked (GS-26). */
+export const crossTrainingOf = (workshop: Workshop, fighterId: string) => playedStat(workshop, fighterId, 1);
+
+/** The choices a level offers this fighter now: all of them, less any stat an earlier level with choices plays. */
+export function openChoices(workshop: Workshop, fighterId: string, level: TrackLevel): TrackChoice[] {
+  const index = choiceIndex(level);
+  const earlier = new Set(playedChoices(storedPicks(workshop, fighterId)).slice(0, Math.max(0, index)).map((choice) => choice.stat));
+  return (level.choices ?? []).filter((choice) => !earlier.has(choice.stat));
 }
 
-/** The Specialty stats a player can pick (each level with choices offers the same ones). */
-export const specialtyStats = () => trackLevels().find((level) => level.choices?.length)?.choices?.map((choice) => choice.stat) ?? [];
-
-/** The pick a level with choices carries for this Specialty. */
-const choiceFor = (level: TrackLevel, stat: string | null) => level.choices?.find((choice) => choice.stat === stat) ?? level.choices?.[0] ?? null;
+/** The pick a filed level with choices plays for this fighter. */
+export const playedChoice = (workshop: Workshop, fighterId: string, level: TrackLevel) => playedChoices(storedPicks(workshop, fighterId))[choiceIndex(level)] ?? null;
 
 /** What a filed level gives, as one line: its pick's label when it offers a choice. */
 export function filedLabel(workshop: Workshop, fighterId: string, level: TrackLevel) {
-  const choice = level.choices ? choiceFor(level, specialtyOf(workshop, fighterId)) : null;
+  const choice = level.choices ? playedChoice(workshop, fighterId, level) : null;
   return choice ? `${level.label}: ${choice.label}` : level.label;
 }
 
 /** What a filed level does, as one line: its pick's line when it offers a choice. */
 export function filedLine(workshop: Workshop, fighterId: string, level: TrackLevel) {
-  return level.choices ? choiceFor(level, specialtyOf(workshop, fighterId))?.line ?? level.line : level.line;
+  return level.choices ? playedChoice(workshop, fighterId, level)?.line ?? level.line : level.line;
 }
 
-/**
- * The perks a fighter at `level` plays with this Specialty, as the engine takes them (engine/seat-upgrades.mjs
- * `track`): each filed level's effect, a level with choices by the Specialty's pick, and a level a later filed level
- * `upgrades` dropped for the stronger one.
- */
-export function trackPerks(level: number, stat: string | null): PerkEffect[] {
-  const filed = trackLevels().filter((entry) => entry.level <= level);
-  const replaced = new Set(filed.flatMap((entry) => (entry.upgrades ? [entry.upgrades] : [])));
-  return filed.filter((entry) => !replaced.has(entry.id)).flatMap((entry) => {
-    const effect = entry.choices ? choiceFor(entry, stat)?.effect : entry.effect;
-    return effect ? [effect] : [];
-  });
-}
-
-// ---------- Ranks: the track's levels two by two under office titles ----------
-
-/** The ranks in order, each with its levels (read from `level.rank`) and the level that completes it. */
-export function trackRanks() {
-  return UPGRADE_RULES.fighterTrack.ranks.map((rank) => {
-    const levels = trackLevels().filter((level) => level.rank === rank.id);
-    return { ...rank, levels, top: Math.max(...levels.map((level) => level.level)), seal: levels.find((level) => level.needs)?.needs ?? null };
-  });
-}
-export type RankInfo = ReturnType<typeof trackRanks>[number];
-/** The title before any rank: New Hire. */
-const UNRANKED = { id: "unranked", title: UPGRADE_RULES.fighterTrack.unranked.title, line: UPGRADE_RULES.fighterTrack.unranked.line };
-
-/** The rank a fighter at track `level` holds: the last rank whose levels are all filed, else New Hire. */
-export function rankAt(level: number): { id: string; title: string; line: string } {
-  return [...trackRanks()].reverse().find((rank) => rank.top <= level) ?? UNRANKED;
-}
-/** The rank a fighter at track `level` works toward, or null at the top. */
-export const nextRankAt = (level: number) => trackRanks().find((rank) => rank.top > level) ?? null;
-/** Whether filing track level `level` completes a rank (the rank-up moment). */
-export const completesRank = (level: number) => trackRanks().some((rank) => rank.top === level);
 /** A fighter's rank, from their filed levels. */
 export const rankOf = (workshop: Workshop, fighterId: string) => rankAt(trackLevel(workshop, fighterId));
-
-/** The cosmetics a fighter at `level` has earned (uniforms, files), latest last. */
-export const trackCosmetics = (level: number) => trackLevels().filter((entry) => entry.level <= level && entry.cosmetic).map((entry) => ({ level: entry.level, ...entry.cosmetic! }));
 
 // ---------- Cards that can be refined ----------
 
@@ -318,7 +289,7 @@ function settleSpends(workshop: Workshop, earned: Earned) {
 }
 
 /** What a match may bring: each fighter's paid track level and Specialty, the refinements, and the switch. */
-export type PaidUpgrades = { tracks: Record<string, { level: number; specialty: string | null }>; refinements: Refinement[]; upgradesOn: boolean };
+export type PaidUpgrades = { tracks: Record<string, { level: number; specialty: string | null; crossTraining: string | null }>; refinements: Refinement[]; upgradesOn: boolean };
 
 /**
  * What the player's matches carry: only the upgrades a Gold Star the career earned paid for. An upgrade whose spend the
@@ -331,7 +302,7 @@ export function paidUpgrades(workshop: Workshop, state: CareerState | null): Pai
   const paidRecord = { ...workshop, spends: paid };
   const tracks = Object.fromEntries(fighterCards().flatMap((fighter) => {
     const level = trackLevel(paidRecord, fighter.catalogId);
-    return level ? [[fighter.catalogId, { level, specialty: specialtyOf(workshop, fighter.catalogId) }]] : [];
+    return level ? [[fighter.catalogId, { level, specialty: specialtyOf(workshop, fighter.catalogId), crossTraining: crossTrainingOf(workshop, fighter.catalogId) }]] : [];
   }));
   return { tracks, refinements: workshop.refinements.filter((entry) => covered("refinement", entry.catalogId)), upgradesOn: workshop.upgradesOn };
 }
@@ -399,21 +370,25 @@ export function fileTrackLevel(workshop: Workshop, wallet: StampWallet, fighterI
   if (!next) return refuse(workshop, "This fighter's track is complete.");
   if (next.needs && !seals.has(next.needs)) return refuse(workshop, `Earn this fighter's ${sealName(next.needs)} first.`);
   if (availableFor(wallet, fighterId) < next.price) return refuse(workshop, `This level costs ${next.price} Gold ${next.price === 1 ? "Star" : "Stars"}; you have ${availableFor(wallet, fighterId)} for this fighter.`);
-  const picked = next.choices && stat ? choiceFor(next, stat)?.stat ?? null : null;
-  if (next.choices && stat && picked !== stat) return refuse(workshop, "That Specialty is not on offer.");
+  const record = recordOf(next);
+  if (record && stat && !openChoices(workshop, fighterId, next).some((choice) => choice.stat === stat)) return refuse(workshop, "That pick is not on offer.");
   const spends = [...workshop.spends, { kind: "track" as const, target: fighterId, option: next.id, at, visit }];
-  const specialties = picked ? { ...workshop.specialties, [fighterId]: picked } : workshop.specialties;
-  return { workshop: { ...workshop, spends, specialties }, error: null };
+  const picked = record && stat ? { [record]: { ...workshop[record], [fighterId]: stat } } : {};
+  return { workshop: { ...workshop, spends, ...picked }, error: null };
 }
 
 const sealName = (seal: SealId) => `${seal[0].toUpperCase()}${seal.slice(1)} Seal`;
 
-/** Change a fighter's Specialty: free, between matches, once the level that offers it is filed. */
-export function chooseSpecialty(workshop: Workshop, fighterId: string, stat: string): WorkshopResult {
-  const offering = trackLevels().find((level) => level.choices?.length);
-  if (!offering || trackLevel(workshop, fighterId) < offering.level) return refuse(workshop, "File this fighter's Specialty first.");
-  if (!specialtyStats().includes(stat)) return refuse(workshop, "That Specialty is not on offer.");
-  return { workshop: { ...workshop, specialties: { ...workshop.specialties, [fighterId]: stat } }, error: null };
+/**
+ * Change a fighter's pick at a level with choices (the Specialty unless `levelId` names another): free, between matches,
+ * once that level is filed, and only to a stat no earlier level with choices plays.
+ */
+export function chooseSpecialty(workshop: Workshop, fighterId: string, stat: string, levelId = choiceLevels()[0]?.id): WorkshopResult {
+  const offering = choiceLevels().find((level) => level.id === levelId);
+  const record = offering ? recordOf(offering) : null;
+  if (!offering || !record || trackLevel(workshop, fighterId) < offering.level) return refuse(workshop, `File this fighter's ${offering?.label ?? "Specialty"} first.`);
+  if (!openChoices(workshop, fighterId, offering).some((choice) => choice.stat === stat)) return refuse(workshop, "That pick is not on offer.");
+  return { workshop: { ...workshop, [record]: { ...workshop[record], [fighterId]: stat } }, error: null };
 }
 
 /** Spend a Gold Star to refine a Market card the player owns (`owned` takes its collection key): once per card, for good. */
@@ -456,9 +431,11 @@ export function returnSpend(workshop: Workshop, kind: "track" | "refinement", ta
   const spends = workshop.spends.filter((entry) => entry !== spend);
   if (kind === "refinement") return { workshop: { ...workshop, spends, refinements: workshop.refinements.filter((entry) => entry.catalogId !== target) }, error: null };
   const back = { ...workshop, spends };
-  const offering = trackLevels().find((level) => level.choices?.length);
-  if (offering && trackLevel(back, target) < offering.level) { const { [target]: _dropped, ...specialties } = workshop.specialties; return { workshop: { ...back, specialties }, error: null }; }
-  return { workshop: back, error: null };
+  // A level with choices that is no longer filed drops its pick.
+  const level = trackLevel(back, target);
+  const dropped = choiceLevels().filter((entry) => entry.level > level).map(recordOf).filter((record): record is PickRecord => Boolean(record));
+  const picks = Object.fromEntries(dropped.map((record) => { const { [target]: _dropped, ...kept } = back[record]; return [record, kept]; }));
+  return { workshop: { ...back, ...picks }, error: null };
 }
 
 /** A stored record keeps a spend's visit only while that visit lasts: on write it is dropped, so a reload makes it permanent. */

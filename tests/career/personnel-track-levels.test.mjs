@@ -27,7 +27,7 @@ test("Conditioning perks add their max HP to the fighter on its seat only, and a
   assert.deepEqual([g.players[0].hp, g.players[0].maxHp, g.players[1].hp], [30, 30, 25]);
   assert.equal(game(upgraded(FIGHTERS[0], [perkOf("conditioning")]), [FIGHTERS[2], FIGHTERS[0]]).players[1].maxHp, 25, "the computer's seat never carries the player's track, even playing the same fighter");
   assert.equal(game(upgraded(FIGHTERS[0], [perkOf("conditioning")]), [FIGHTERS[2], FIGHTERS[1]]).players[0].maxHp, 25, "another fighter on the seat plays printed");
-  assert.equal(game(upgraded(FIGHTERS[0], [perkOf("conditioning"), perkOf("conditioning-ii")])).players[0].maxHp, 32, "both Conditioning levels");
+  assert.equal(game(upgraded(FIGHTERS[0], [perkOf("conditioning"), perkOf("deep-conditioning")])).players[0].maxHp, 32, "both Conditioning levels");
 });
 
 test("a Specialty pick is an opening edge: +1 on the first Attack, or a Guard on the first Defense, of the first turn, or +1 Speed in the first round", () => {
