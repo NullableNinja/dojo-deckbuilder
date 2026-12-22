@@ -874,6 +874,9 @@ export class SecondPrintingGame extends Game {
       // "Wholly Blocked" (a Learned Combo's word): the Attack cost its target no actual HP, whatever absorbed it
       // (a Defense, Barrier, DEF or Armor; decision 226): every strike of it, once its last has resolved.
       const attackDamage = this.noteAttackDamage(card, result);
+      // A later strike of the Attack whose earlier Block is held Hit: the Attack did not end Blocked.
+      const heldBlock = this.sp().heldBlock;
+      if (heldBlock?.cardId === card.instanceId && result?.damage > 0) heldBlock.laterStrikeHit = true;
       if (result && attackDamage === 0 && !options.reversal && !this.sp().attack.repeatFollows) ((this.sp().whollyBlocked ??= {})[attacker.id] ??= []).push(card.instanceId);
       if (landed && landed.damage === 0 && landed.defense) {
         this.sp().blockedSinceHide[landed.attacker] = true;
@@ -1010,7 +1013,11 @@ export class SecondPrintingGame extends Game {
     delete this.sp().heldBlock;
     if (this.queuedReversal) return;
     super.afterDefenseBlocked(this.players[held.defenderId], this.players[held.attackerId], held.details);
-    if (this.queuedReversal) this.queuedReversal.defenseCardId = held.defenseCardId;
+    if (!this.queuedReversal) return;
+    this.queuedReversal.defenseCardId = held.defenseCardId;
+    // A Reversal needs the Attack to end Blocked (definition.combat.reversalNeedsFinalStrikeBlocked): after-Block
+    // Reactions still answer the Blocked strike, but no Reversal follows an Attack a later strike of which Hit.
+    if (held.laterStrikeHit && this.definition.combat.reversalNeedsFinalStrikeBlocked) this.queuedReversal.reversalAllowed = false;
   }
 
   /** The Attack's printed Focus, replaced by a Location: taken back (never below 0). */
