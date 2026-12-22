@@ -55,6 +55,7 @@ function lineLabel(line: PayrollLine) {
   // Slips filed before the Timesheet carried the old per-table cap.
   if (line.id === "daily-cap") return `Daily auto-battle limit reached (${line.cap ?? 0} Merit)`;
   if (line.id === "auto-share") return payrollSplitWords([line]) ?? "Auto played none of your turns";
+  if (line.id === "story-replay") return storyReplayWords(line);
   if (line.id === "watched-time") return "Watched reel: level progress follows your time";
   if (line.id === "field-floors") return `Floors cleared ×${line.times ?? 1}`;
   if (line.id === "field-pass") return "Corporate Ladder climbed";
@@ -66,6 +67,9 @@ function lineLabel(line: PayrollLine) {
   const when = economy.packs.earnRules.bonuses.find((bonus) => bonus.id === line.id)?.when ?? "";
   return BONUS_LABELS[when]?.(line.times ?? 1) ?? titleCase(line.id);
 }
+
+/** A Story bout paid less because it was played before (earnRules.storyReplay): the fight, or its whole chapter. */
+const storyReplayWords = ({ share = 1, slotPays }: PayrollLine) => `${slotPays !== undefined ? "Replayed fight" : "Replayed chapter"}: ${share <= 0 ? "no Merit" : share === 0.5 ? "half pay" : `${Math.round(share * 100)}% pay`}`;
 
 /** Escalate to HR's line (engine/economy/payroll.mjs stakeLine): won at a raised stake, or lost there and the Merit forfeited. */
 const stakeWords = ({ stake = 2, forfeited }: { stake?: number; forfeited?: number }) => (forfeited !== undefined ? `Escalated to HR · lost at ×${stake}, ${forfeited} Merit forfeited` : `Escalated to HR · won at ×${stake}`);

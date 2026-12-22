@@ -60,12 +60,12 @@ function autoRateWords(share: number) {
   return { autoRate: `Hand play earns the full rate. Watch and Quick-file start at the ${percent}% Auto rate. Take over to raise it for the turns you play.`, autoWay: `${percent}% Auto rate` };
 }
 
-export function storyPayTerms(chapterId: string | undefined, chapterWon: boolean) {
+export function storyPayTerms(chapterId: string | undefined, chapterWon: boolean, slot?: string) {
   const rules = economy.packs.earnRules;
   return {
     minRounds: Number(rules.eligibility.minimumCompletedRounds),
     ...autoRateWords(economy.autoMeritShare(SAGA_EVENT)),
     payLine: storyAutoPayLine(),
-    replay: chapterId ? replayMeritLine(SAGA_EVENT, chapterId, chapterWon ? 1 : 0) : null,
+    replay: chapterId ? replayMeritLine(SAGA_EVENT, chapterId, chapterWon ? 1 : 0, slot) : null,
   };
 }
