@@ -1,5 +1,6 @@
 // "While you were out" and "Before you go" (docs/proposals/progression-plan.md §3.2, milestone M6). Mounted once by the
-// app shell, lazily, so nothing here delays the first paint.
+// app shell, lazily, so nothing here delays the first paint. On Story pages the slip goes into the board's own slot
+// instead of the lane under the header, and folds into a chip in the dock (app/career/away-slot.tsx).
 //
 // On open and on every return to the tab, whole hours away become Paid Time Off and sparring reports (app/career/away.ts). The
 // reports are played off the main thread, a few workers at once on a phone with cores to spare, and the slip under the
@@ -9,7 +10,9 @@
 // watchable in the bout reel. Collect puts the slip away. "Before you go" (the Field Agent menu, or the sheet's link)
 // picks the fighter who trains. Native <dialog>s: focus stays inside, Escape closes, focus returns where it was.
 import { Component, lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactElement, type ReactNode, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import { closeModal, openModal } from "../ui/modal-dialog";
+import { useAwaySlot } from "./away-slot";
 import { accrueNow, collectAwaySlip, drilledFighter, fileSheetReports, markHere, readAwayRecord, setDrill, sheetToPlay, AWAY_RULES, type AwaySlip } from "./away.ts";
 import { awayClock, browserAwayDeps, awayActive } from "./away-browser";
 import { summariseSheet } from "./away-summary.ts";
@@ -252,7 +255,7 @@ class LaneGuard extends Component<{ children: ReactNode }, { failed: boolean }> 
   render() { return this.state.failed ? null : this.props.children; }
 }
 
-export default function AwayLaneGuarded(props: { quiet?: boolean }): ReactElement | null {
+export default function AwayLaneGuarded(props: { quiet?: boolean; docked?: boolean }): ReactElement | null {
   return <LaneGuard><AwayLane {...props} /></LaneGuard>;
 }
 
@@ -308,13 +311,24 @@ function AwaySlipLane({ progress, slip, summary, onOpen, onCollect }: { progress
         <button type="button" className="auto-start" onClick={onOpen}>Open the sheet</button>
         <button type="button" className="auto-cancel" onClick={onCollect}>File report</button>
       </div>}
+      {/* The folded slip, shown only in a dock's folded slot (app/career/away-slot.tsx). */}
+      {!progress && slip && summary && <div className="away-chip">
+        <button type="button" className="away-chip__open" onClick={onOpen}>{fighterShortName(slip.fighterId)} sparred {summary.wins + summary.losses}</button>
+        <button type="button" className="away-chip__file" onClick={onCollect}>File</button>
+      </div>}
     </section>
   </div>;
 }
 
+/** `docked` (Story pages): the slip goes into the slot the page offers (app/career/away-slot.tsx), or nowhere. */
+function DockedLane({ lane }: { lane: ReactElement | null }) {
+  const slot = useAwaySlot();
+  return lane && slot ? createPortal(lane, slot) : null;
+}
+
 /** The lane under the header, and the two sheets. `quiet` (on the mat): reports still play and file, but the slip
  * waits for another page, so nothing covers a match. */
-function AwayLane({ quiet = false }: { quiet?: boolean }): ReactElement | null {
+function AwayLane({ quiet = false, docked = false }: { quiet?: boolean; docked?: boolean }): ReactElement | null {
   const [slip, setSlip] = useState<AwaySlip | null>(() => readAwayRecord(saveStorage).slip as AwaySlip | null);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -353,8 +367,9 @@ function AwayLane({ quiet = false }: { quiet?: boolean }): ReactElement | null {
   const collect = () => { collectAwaySlip({ storage: saveStorage }); setSheetOpen(false); setSlip(null); };
   const summary = useMemo(() => slip && summariseSheet({ fighterName: fighterShortName(slip.fighterId), reports: slip.reports, merit: slip.merit, paid: slip.paid, names }), [slip]);
 
+  const lane = !quiet && (progress || (slip && summary)) ? <AwaySlipLane progress={progress} slip={slip} summary={summary} onOpen={() => setSheetOpen(true)} onCollect={collect} /> : null;
   return <>
-    {!quiet && (progress || (slip && summary)) && <AwaySlipLane progress={progress} slip={slip} summary={summary} onOpen={() => setSheetOpen(true)} onCollect={collect} />}
+    {docked ? <DockedLane lane={lane} /> : lane}
     {slip && <WhileYouWereOut slip={slip} open={sheetOpen} onClose={() => setSheetOpen(false)} onCollect={collect} onDrill={() => { setSheetOpen(false); setDrillOpen(true); }} />}
     <BeforeYouGo open={drillOpen} onClose={() => setDrillOpen(false)} />
   </>;

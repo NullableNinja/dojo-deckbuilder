@@ -30,6 +30,7 @@ import { recordFiling } from "../career/personnel";
 import type { PersonnelFiling } from "../career/personnel-filing";
 import { boutMerit, type BoutMerit } from "../result/finished-bouts.ts";
 import { boutKey, STORY_REELS, wholeOpponentHp } from "./story-store";
+import { AwaySlot } from "../career/away-slot";
 import { forgetStaleReelPosition, reelPosition } from "../mat/reel-position.ts";
 import type { AutoReceipt } from "./story-bout-play";
 import { autoChoreStep, autoPlayStep, recommendedOption } from "../../engine/story/sim.mjs";
@@ -326,14 +327,14 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
   return <main className={`saga-screen${still ? " is-still" : ""}${prefs.fast ? " is-fast" : ""}${mapExpanded ? " is-map-expanded" : ""}`}>
     <SagaStrip chapterLabel={chapterLabel(env.pkg.arcs.get(arcId)?.chapters ?? [], chapterId, chapter?.title ?? chapterId)} strip={{ ...described.strip, curses: curseLabels }} objective={described.objective} gate={described.gate} loan={sagaNames.fighter(run.state.protagonistId)}
       onMenu={() => { window.clearTimeout(autoTimer.current); setMenu(true); }} />
-    <div className="saga-board-wrap" ref={frameRef}>
+    <AwaySlot at="board" step={run.actions.length} /><div className="saga-board-wrap" ref={frameRef}>
       {(clipped || mapExpanded || mapToggleFocused) && <MapOverview here={nameOfSpace(pegAt)} paths={paths} landing={decision.kind === "keep" && lights.length > 0} lit={lights.length > 0} boardId={boardId} expanded={mapExpanded}
         onFocusChange={setMapToggleFocused} onToggle={() => { window.clearTimeout(autoTimer.current); setMapExpanded((expanded) => !expanded); }} />}
       <SagaBoard id={boardId} env={env} described={described} state={run.state} pegAt={pegAt} hopMs={still ? 0 : paced(ROLL_MS.hop, prefs.fast)} lights={lights} protagonistId={run.state.protagonistId} autopilot={prefs.autoRoll} fast={prefs.fast}
         onSpace={(id) => { if (!busy) { window.clearTimeout(autoTimer.current); setPeek(id); } }} />
       {notes.length > 0 && <p className="saga-ticker" aria-live="polite">{notes.join(" · ")}</p>}
     </div>{/* Pinned Stop bar while Autopilot runs (saga-stopbar.tsx). */}<StopAutopilot on={prefs.autoRoll} busy={busy} onStop={() => savePrefs({ ...prefs, autoRoll: false, autoSteer: false })} />
-    <footer className="saga-dock">
+    <footer className="saga-dock"><AwaySlot at="dock" step={run.actions.length} />
       {/* Always mounted while the run is on the board: rolls, hops and sheets never take it away (owner, Dec 12). */}
       <Autopilot mode={autopilotMode({ roll: prefs.autoRoll, steer: prefs.autoSteer, fight: prefs.autoFight })} running={Boolean(autoNext) || (prefs.autoRoll && busy) || chain.takesBout} waitsFor={popUpHold ? POP_UP_WORDS[popUpHold] : WAIT_FOR_DECISION[decision.kind]}
         onHold={(held) => { if (held) window.clearTimeout(autoTimer.current); setAutoHeld(held); }}

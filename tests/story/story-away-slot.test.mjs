@@ -1,0 +1,34 @@
+// The "While you were out" slip on Story pages (lead, Dec 22, owner priority B): it never pins above the board. It
+// shows whole above the board until the first move, then folds into a chip in the dock; the picker, a receipt and a
+// full-screen scene show none. Filing is unchanged (the lane files the sheet whatever it shows).
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+
+test("on Story pages the shell's slip goes into the page's slot, or nowhere", () => {
+  assert.match(read("app/shell/companion-app.tsx"), /<AwayLane quiet=\{route\.page === "playtest"\} docked=\{route\.page === "campaigns"\} \/>/);
+  const lane = read("app/career/away-lane.tsx");
+  assert.match(lane, /\{docked \? <DockedLane lane=\{lane\} \/> : lane\}/, "docked: never under the header");
+  assert.match(lane, /const slot = useAwaySlot\(\);\s*return lane && slot \? createPortal\(lane, slot\) : null;/, "no slot (the picker, a receipt): no slip");
+  assert.match(lane, /\{slip && <WhileYouWereOut /, "the sheet and its filing stay mounted whatever the slip shows");
+});
+
+test("Story's board offers the slot above the board until the first move, then in the dock, folded", () => {
+  const play = read("app/story/story-play.tsx");
+  assert.match(play, /<AwaySlot at="board" step=\{run\.actions\.length\} \/><div className="saga-board-wrap"/);
+  assert.match(play, /<footer className="saga-dock"><AwaySlot at="dock" step=\{run\.actions\.length\} \/>/);
+  const slot = read("app/career/away-slot.tsx");
+  assert.match(slot, /const \[first\] = useState\(step\);\s*const folded = step > first;\s*const owns = \(at === "dock"\) === folded;/, "one place owns the slip at a time");
+  assert.match(slot, /return \(\) => \{ if \(slot === element\) setSlot\(null\); \};/, "leaving the board takes the slot away");
+});
+
+test("the folded slip is one chip in the dock: who sparred and File, each a 44px target", () => {
+  const css = read("app/career/away-lane.css");
+  assert.match(css, /\.away-chip \{ display: none; \}/, "nowhere else");
+  assert.match(css, /\.away-slot\[data-folded\] \.away-slip > :not\(\.away-chip, \.sr-only\) \{ display: none; \}/);
+  assert.match(css, /\.away-slot\[data-folded\] \.away-chip \{ display: flex;/);
+  assert.match(css, /\.away-chip button \{\s*min-block-size: 44px;/);
+  assert.match(read("app/career/away-lane.tsx"), /<button type="button" className="away-chip__open" onClick=\{onOpen\}>\{fighterShortName\(slip\.fighterId\)\} sparred \{summary\.wins \+ summary\.losses\}<\/button>\s*<button type="button" className="away-chip__file" onClick=\{onCollect\}>File<\/button>/);
+});

@@ -4,6 +4,22 @@
    or more, focus is always visible, and nothing moves under reduced motion. */
 
 .away-slip h2 { font-size: 21px; }
+
+/* ---------- On Story's board (app/career/away-slot.tsx): whole above the board, then a chip in the dock ---------- */
+.away-chip { display: none; }
+.away-slot.is-board { padding: 8px var(--saga-gutter, 16px) 0; }
+.away-slot.is-board .auto-finished-lane { margin: 0; padding: 0; }
+.away-slot[data-folded] .auto-finished-lane { margin: 0; padding: 0; }
+.away-slot[data-folded] .away-slip { display: block; padding: 0; background: none; border: 0; box-shadow: none; animation: none; }
+.away-slot[data-folded] .away-slip > :not(.away-chip, .sr-only) { display: none; }
+.away-slot[data-folded] .away-chip { display: flex; gap: 8px; }
+.away-chip button {
+  min-block-size: 44px; padding: 0 12px; color: var(--saga-on-ink, var(--pf-ink)); background: transparent;
+  border: 1.5px solid currentColor; border-radius: var(--pf-radius-small); font: 800 13px/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase;
+}
+.away-chip__open { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-align: start; text-overflow: ellipsis; white-space: nowrap; }
+.away-chip__open::before { content: "Sparring · "; color: var(--pf-brass-text); }
+.away-chip__file { flex: 0 0 auto; }
 .away-slip__totals { margin: 0; color: var(--pf-ink-soft); font-size: 14px; }
 .away-slip__totals b { color: var(--pf-ink); font-family: var(--pf-mono); font-variant-numeric: tabular-nums; }
 .away-progress { position: relative; block-size: 12px; overflow: hidden; background: var(--pf-brass-soft); border: 1px solid var(--pf-line-strong); border-radius: 2px; }
