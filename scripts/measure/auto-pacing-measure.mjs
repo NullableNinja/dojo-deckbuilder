@@ -174,7 +174,7 @@ function boutReceipt(way, { serial, won, day, watchedSource, reel }) {
 }
 
 /** A career at Level `level`, as if it had just got there. */
-function careerAt(economy, level) {
+export function careerAt(economy, level) {
   const state = economy.newCareer({ profileId: "pace", createdAt: "2027-01-01T00:00:00Z", rngSeed: 7 });
   const total = economy.levels.find((entry) => entry.level === level)?.meritTotal ?? 0;
   return { ...state, merit: total, levelFloor: level };
@@ -198,7 +198,9 @@ function playSession(economy, state, way, { rng, day, sessionMinutes, proposal, 
   while (used + minutesOf(reelAt(counter.serial + 1)) <= sessionMinutes + 1e-9 && state.merit < goal) {
     counter.serial += 1;
     const reel = reelAt(counter.serial);
-    state = economy.applyMatchResult(state, boutReceipt(way, { serial: counter.serial, won: rng.next() < way.winRate, day, watchedSource: Boolean(proposal), reel })).state;
+    const filed = economy.applyMatchResult(state, boutReceipt(way, { serial: counter.serial, won: rng.next() < way.winRate, day, watchedSource: Boolean(proposal), reel }));
+    state = filed.state;
+    counter.tickets = (counter.tickets ?? 0) + filed.payroll.tickets;
     used += minutesOf(reel);
     if (way.kind === "ladder" && counter.serial % 24 === 0) {
       const passed = rng.next() < way.passRate;
@@ -209,7 +211,9 @@ function playSession(economy, state, way, { rng, day, sessionMinutes, proposal, 
       // That part counts by the share of their 1x length the watched reels played (`watchedPace`).
       const watchedShare = !proposal && way.play === "ladder-watched" ? 1 : 0;
       const watchedPace = Math.min(1, 1 / (way.speed ?? 1));
-      state = economy.applyFieldTestRun(state, { runId: `run-${counter.serial}`, floorsCleared: passed ? 7 : 4, passed, firstPassWithFighter: false, foughtShare: hand ? 1 : 0, watchedShare, watchedPace, day, at: null, timesheetSource: source }).state;
+      const commended = economy.applyFieldTestRun(state, { runId: `run-${counter.serial}`, floorsCleared: passed ? 7 : 4, passed, firstPassWithFighter: false, foughtShare: hand ? 1 : 0, watchedShare, watchedPace, day, at: null, timesheetSource: source });
+      state = commended.state;
+      counter.tickets = (counter.tickets ?? 0) + commended.payroll.tickets;
     }
   }
   return { state, used };
@@ -239,13 +243,14 @@ export function minutesPerLevelUp(economy, wayId, level, { sessionMinutes = SESS
   return { minutes: minutes + more * sessionMinutes, sessions: MAX_SESSIONS + more, extrapolated: true };
 }
 
-/** Merit counted toward the level and paid in one fresh-day session, at Level 10. */
+/** Merit counted toward the level and paid, Tickets and bouts, in one fresh-day session at Level 10. */
 export function sessionYield(economy, wayId, { sessionMinutes = SESSION_MINUTES, proposal = null, speed = 1 } = {}) {
   let state = careerAt(economy, 10);
   const merit = state.merit;
   const paid = economy.lifetimeMerit(state);
-  state = playSession(economy, state, { ...WAYS[wayId], speed }, { rng: new Rng(5), day: dayName(0), sessionMinutes, proposal, counter: { serial: 0 } }).state;
-  return { counted: state.merit - merit, paid: economy.lifetimeMerit(state) - paid };
+  const counter = { serial: 0, tickets: 0 };
+  state = playSession(economy, state, { ...WAYS[wayId], speed }, { rng: new Rng(5), day: dayName(0), sessionMinutes, proposal, counter }).state;
+  return { counted: state.merit - merit, paid: economy.lifetimeMerit(state) - paid, tickets: counter.tickets, bouts: counter.serial };
 }
 
 /**

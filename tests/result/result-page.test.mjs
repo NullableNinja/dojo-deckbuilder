@@ -234,7 +234,7 @@ test("one receipt: a verdict's own pay folds into the result's total, Merit stat
   const refused = { ...slip(0), eligible: false, reason: "too-short" };
   assert.equal(combinePayrolls([refused]).reason, "too-short", "nothing paid: the refusal is kept");
   assert.equal(combinePayrolls([refused, slip(40)]).merit, 40);
-  for (const file of ["app/today/job-verdict.tsx", "app/today/quarterly-review-panel.tsx"]) assert.match(read(file), /<FoldPay /, `${file} folds its pay into the result`);
+  for (const file of ["app/today/job-verdict.tsx", "app/today/quarterly-verdict.tsx"]) assert.match(read(file), /<FoldPay /, `${file} folds its pay into the result`);
 });
 
 test("the Instant Replay opened from a result leads back to it", () => {

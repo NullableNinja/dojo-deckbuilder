@@ -133,6 +133,17 @@ export function MatchResult(props: MatchResultProps) {
   return <ResultSheetPage {...props} human={human} sheet={flow.sheet} onOpen={(sheet) => dispatch({ type: "open", sheet })} onClose={() => dispatch({ type: "close" })} />;
 }
 
+type ResultActionTargets = { claimed: ClaimedPrimary | null; onRematch: () => void; onExit: () => void; openFirstPack: () => void; primary: ReturnType<typeof resultView>["primary"]; returnTo: ReturnType<typeof eventReturn> };
+/** What a result action does: the claimed primary, a rematch, back to setup, the first pack, the Fundamentals, or home to its event. */
+function pressResultAction(id: string, { claimed, onRematch, onExit, openFirstPack, primary, returnTo }: ResultActionTargets) {
+  if (id === "claimed") claimed?.onPress();
+  else if (id === "rematch") onRematch();
+  else if (id === "setup") onExit();
+  else if (id === "first-pack") openFirstPack();
+  else if (id === "fundamentals") navigate({ page: "fundamentals" });
+  else if (id === "return" && primary.id === "return") window.location.hash = returnTo ? returnTo.hash : primary.hash;
+}
+
 function ResultSheetPage({ game, session, human, saved, filed, friendly = false, story, matchId, banterMode, personnelId, reportable, reviewable, still, motion, verdict, notes, autoPlayed = false, onWatch, onRematch, onExit, sheet, onOpen, onClose }: MatchResultProps & { sheet: ResultSheet | null; onOpen: (sheet: ResultSheet) => void; onClose: () => void }) {
   const kind = session.setup.event?.kind;
   const won = game.winner === human;
@@ -178,14 +189,7 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
     onClose();
     window.setTimeout(() => (back ?? headingRef.current)?.focus({ preventScroll: true }), 0);
   };
-  const press = (id: string) => {
-    if (id === "claimed") claimed?.onPress();
-    else if (id === "rematch") onRematch();
-    else if (id === "setup") onExit();
-    else if (id === "first-pack") firstPack.open();
-    else if (id === "fundamentals") navigate({ page: "fundamentals" });
-    else if (id === "return" && view.primary.id === "return") window.location.hash = returnTo ? returnTo.hash : view.primary.hash;
-  };
+  const press = (id: string) => pressResultAction(id, { claimed, onRematch, onExit, openFirstPack: firstPack.open, primary: view.primary, returnTo });
   const tile = (which: ResultTile, from: HTMLElement) => {
     if (which === "comic") open("comic", from);
     else if (which === "sensei") open("sensei", from);

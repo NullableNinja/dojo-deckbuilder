@@ -132,7 +132,7 @@ export function lazyWithRetry<T extends ComponentType<any>>(load: () => Promise<
     if (!pages.has(version)) pages.set(version, lazy(() => loadPage({ source, version, onRetry, takeFocus })));
     return pages.get(version)!;
   };
-  return function RetryingPage(props: ComponentProps<T>) {
+  const RetryingPage = function RetryingPage(props: ComponentProps<T>) {
     // Left after a failure (Back to Home, another tab): the next visit loads afresh. A cleanup, so it runs only for a
     // mount that was shown, never for a render that suspended while loading.
     useEffect(() => () => source.freshAfterFailure(), []);
@@ -140,4 +140,7 @@ export function lazyWithRetry<T extends ComponentType<any>>(load: () => Promise<
     const Page = pageFor(version) as unknown as ComponentType<ComponentProps<T>>;
     return <><Page {...props} /><FocusAfterRetry version={version} takeStage={takeStage} /></>;
   };
+  // Fetch the page's file ahead of showing it (a screen transition does, so the slide shows the page, not its loading
+  // note): the browser keeps the module, so the lazy page then resolves at once. A failure is left to the real load.
+  return Object.assign(RetryingPage, { preload: () => load().then(() => undefined, () => undefined) });
 }

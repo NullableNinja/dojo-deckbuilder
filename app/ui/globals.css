@@ -268,9 +268,7 @@
   .site-frame { min-height: 100vh; overflow: clip; padding-bottom: var(--pf-dock-space); background: var(--pf-canvas); }
   .shell { width: min(1220px, calc(100% - 48px)); margin-inline: auto; }
   .page-shell { min-height: calc(100vh - 150px); padding-block: 58px 108px; }
-  /* fill-mode backwards (not both): a held end value, even an identity transform, would make .view-stage the containing
-     block for every position: fixed overlay inside a route (Ascend desk, backdrops) and detach them from the viewport. */
-  .view-stage { animation: pf-route-in .32s cubic-bezier(.2, .82, .25, 1) backwards; }
+  /* A new page no longer fades up here: it slides in its direction when motion is welcome (app/shell/route-motion.ts). */
   h1, h2, h3, h4, p { text-wrap: balance; }
   p { text-wrap: pretty; }
   .eyebrow{ display: block; margin: 0 0 9px; color: var(--pf-action-text); font-size: 12px; font-weight: 900; letter-spacing: .12em; line-height: 1.35; text-transform: uppercase; }
@@ -766,7 +764,6 @@
      pink on paper and brown at night). The one rule for every .button and .bout-fight; utilities come after components,
      so it wins without specificity games. */
   :is(.button, .bout-fight):is(:disabled, [aria-disabled="true"]) { color: var(--pf-muted); background: var(--pf-surface-dim); border: 1.5px dashed var(--pf-line-strong); box-shadow: none; transform: none; translate: none; opacity: 1; cursor: not-allowed; }
-  @keyframes pf-route-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @keyframes pf-toast-progress { from { transform: scaleX(1); } to { transform: scaleX(0); } }
   @keyframes pf-lab-pulse { from { opacity: .4; transform: scaleX(.82); transform-origin: left; } to { opacity: 1; transform: scaleX(1); transform-origin: left; } }
   @keyframes pf-lab-impact-overlay { from { opacity: 0; transform: scale(.6) rotate(-6deg); } 45% { opacity: 1; transform: scale(1.08) rotate(-6deg); } to { opacity: 0; transform: scale(1) rotate(-6deg); } }
