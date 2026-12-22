@@ -18,22 +18,17 @@ const ROSTER_FILTERS = ["All", "On loan", "Untried", "Passed"] as const;
  * "Clock in as ..." button starts it. On a phone the roster comes first (mobile re-score LD1): the heading, today's
  * Building Notice as one line, then the strip (scrolled to the chosen card), then the hint, search and filters. The
  * Clock in bar sits outside the section, so it pins in landscape too, and carries the chosen fighter's face and name. */
-export function FighterPick({ best, onStart, compact }: RunStartProps) {
-  const owned = useMemo(() => new Set(ownedFighters()), []);
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<(typeof ROSTER_FILTERS)[number]>("All");
-  const [chosenId, setChosenId] = useState<string | null>(lastLadderFighter), clockIn = (fighterId: string) => { rememberLadderFighter(fighterId); onStart(fighterId); };
-  const query = search.trim().toLowerCase();
-  const roster = FIGHTERS.filter((card) => {
-    const record = best.byFighter[card.catalogId];
-    return card.name.toLowerCase().includes(query) && (filter === "All" || (filter === "On loan" && !owned.has(card.catalogId))
-      || (filter === "Untried" && !record?.runs) || (filter === "Passed" && Boolean(record?.passed)));
-  });
-  const chosen = FIGHTERS.find((card) => card.catalogId === chosenId) ?? null;
-  const chosenRecord = chosen ? best.byFighter[chosen.catalogId] : null;
-  const hp = chosen?.stats?.["Starting HP"] ?? chosen?.stats?.HP;
+type RosterFilter = (typeof ROSTER_FILTERS)[number];
+type FighterRecord = RunStartProps["best"]["byFighter"][string] | undefined;
+
+/** Whether a fighter shows under a roster filter: on loan (not collected), untried (no runs) or passed. */
+function inRosterFilter(filter: RosterFilter, record: FighterRecord, owned: boolean) {
+  return filter === "All" || (filter === "On loan" && !owned) || (filter === "Untried" && !record?.runs) || (filter === "Passed" && Boolean(record?.passed));
+}
+
+/** Keeps the chosen card in the middle of the roster strip, not off its edge (a phone shows the row sideways). */
+function useChosenCardCentred(chosenId: string | null) {
   const rosterRef = useRef<HTMLDivElement>(null);
-  // The chosen card in the middle of the strip, not off its edge (a phone shows the row sideways).
   useEffect(() => {
     const strip = rosterRef.current?.querySelector<HTMLElement>(".field-pick-roster");
     const card = strip?.querySelector<HTMLElement>("[aria-pressed='true']")?.closest("li");
@@ -41,6 +36,20 @@ export function FighterPick({ best, onStart, compact }: RunStartProps) {
     const [box, at] = [strip.getBoundingClientRect(), card.getBoundingClientRect()];
     strip.scrollLeft += at.left + at.width / 2 - (box.left + box.width / 2);
   }, [chosenId]);
+  return rosterRef;
+}
+
+export function FighterPick({ best, onStart, compact }: RunStartProps) {
+  const owned = useMemo(() => new Set(ownedFighters()), []);
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState<RosterFilter>("All");
+  const [chosenId, setChosenId] = useState<string | null>(lastLadderFighter), clockIn = (fighterId: string) => { rememberLadderFighter(fighterId); onStart(fighterId); };
+  const query = search.trim().toLowerCase();
+  const roster = FIGHTERS.filter((card) => card.name.toLowerCase().includes(query) && inRosterFilter(filter, best.byFighter[card.catalogId], owned.has(card.catalogId)));
+  const chosen = FIGHTERS.find((card) => card.catalogId === chosenId) ?? null;
+  const chosenRecord = chosen ? best.byFighter[chosen.catalogId] : null;
+  const hp = chosen?.stats?.["Starting HP"] ?? chosen?.stats?.HP;
+  const rosterRef = useChosenCardCentred(chosenId);
   const finders = <>
     <p className="field-pick-hint" id="field-pick-hint">Any fighter can climb. Fighters you haven't collected are on loan for the run. {compact ? "Swipe the row or search to find one." : "Choose a fighter, then clock in."}</p>
     <div className="field-pick-search"><label htmlFor="field-pick-search">Find a fighter</label>
