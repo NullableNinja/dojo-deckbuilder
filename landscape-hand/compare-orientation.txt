@@ -6,5 +6,4 @@
 ✗ home-new-phone-412-light.png: 87058 of 1507920 pixels differ, in 824x363 at 0,1220
 ✗ home-new-phone-landscape-dark.png: 1169109 of 1316640 pixels differ, in 1688x780 at 0,0
 ✗ home-new-phone-landscape-light.png: 1166787 of 1316640 pixels differ, in 1688x780 at 0,0
-✗ home-new-tablet-light.png: 2254 of 3890080 pixels differ, in 159x51 at 530,376
-3 identical, 9 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/hand/shots/after/orientation-diff
+4 identical, 8 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/hand/shots/after/orientation-diff
