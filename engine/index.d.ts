@@ -924,8 +924,8 @@ export declare function autoChoreStep(env: unknown, state: unknown, options?: { 
     action: any;
     chore: { kind: "choice"; source: string | null; option: number } | { kind: "branch"; to: string } | { kind: "pair"; pair: number[] };
 } | null;
-/** An event Auto may answer on the opt-in: no option costs, sets or clears a flag, or gambles (follow-ups included). */
-export declare function routineEvent(pending: unknown): boolean;
+/** An event Auto may answer on the opt-in: every option carries only known-harmless effects and no gamble (follow-ups included). */
+export declare function routineEvent(env: unknown, pending: unknown): boolean;
 /** The option the published policy would pick in the choice waiting now, or null. */
 export declare function recommendedOption(env: unknown, state: unknown): number | null;
 /**

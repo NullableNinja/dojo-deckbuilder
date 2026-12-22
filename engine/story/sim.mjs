@@ -155,7 +155,7 @@ const STORY_SOURCES = /* @__PURE__ */ new Set(["event"]);
 export function autoChoreStep(env, state, { events = false } = {}) {
   if (state.status !== "active") return null;
   const pending = state.queue[0];
-  if (pending?.kind === "choice" && (!STORY_SOURCES.has(pending.source) || (events && routineEvent(pending)))) {
+  if (pending?.kind === "choice" && (!STORY_SOURCES.has(pending.source) || (events && routineEvent(env, pending)))) {
     const action = autoAction(env, state);
     return { action, chore: { kind: "choice", source: pending.source ?? null, option: action.option } };
   }
@@ -170,20 +170,37 @@ export function autoChoreStep(env, state, { events = false } = {}) {
   return { action, chore: { kind: "pair", pair: action.pair } };
 }
 
-/** Effects that cost the player or mark the story: an event offering one stays with the player (lead, Dec 22). */
-const KEPT_FOR_PLAYER = /* @__PURE__ */ new Set(["card.remove", "curse.add", "flag.set", "flag.clear", "iou", "bout.now"]);
-const costsOrMarks = (effect) => (typeof effect.amount === "number" && effect.amount < 0) || KEPT_FOR_PLAYER.has(effect.kind);
-/** An option's effects with those of any follow-up choice it opens. */
-const effectsOf = (option) => [...(option.effects ?? []), ...(option.then?.options ?? []).flatMap(effectsOf)];
-const asksMore = (option) => Boolean(option.gamble?.length) || (option.then?.options ?? []).some(asksMore);
-
+const gains = (amount) => typeof amount === "number" && amount >= 0;
+const helpsYou = (value) => value === undefined || value >= 0;
+const hurtsThem = (value) => value === undefined || value <= 0;
 /**
- * An event Auto may answer when the player opts in: no option costs anything, sets or clears a flag, or gambles, in its
- * own effects or in a follow-up it opens. Judged by effect type only.
+ * The effect kinds an event may carry and still be answered by Auto on the opt-in, each with what makes it harmless
+ * (lead's review of #528). An allow-list: a kind not named here, a kind added later included, keeps the event with
+ * the player.
  */
-export function routineEvent(pending) {
+const HARMLESS = /* @__PURE__ */ Object.freeze({
+  xp: (effect) => gains(effect.amount),
+  receipts: (effect) => gains(effect.amount),
+  hp: (effect) => gains(effect.amount),
+  maxHp: (effect) => gains(effect.amount),
+  focus: (effect) => gains(effect.amount),
+  "token.add": (effect) => gains(effect.amount ?? 1),
+  // A lower opponent HP is the help; every other run modifier helps when it goes up.
+  modifier: (effect) => (effect.stat === "opponentHp" ? effect.amount <= 0 : gains(effect.amount)),
+  "bout.next": (effect) => (effect.seat === "opponent" ? hurtsThem(effect.hp) && hurtsThem(effect.focus) : helpsYou(effect.hp) && helpsYou(effect.focus)),
+  "deskItem.add": (effect, env) => !effect.liability && !(effect.id && env.pkg.deskItems.get(effect.id)?.liability),
+  "board.reveal": () => true,
+  "curse.clear": () => true,
+  "objective.progress": () => true,
+});
+const harmless = (env) => (effect) => Object.hasOwn(HARMLESS, effect.kind) && HARMLESS[effect.kind](effect, env);
+/** An option asks nothing of the player: no gamble, and only harmless effects, in it and in any follow-up it opens. */
+const plainOption = (env) => (option) => !option.gamble?.length && (option.effects ?? []).every(harmless(env)) && (option.then?.options ?? []).every(plainOption(env));
+
+/** An event Auto may answer when the player opts in: every option is plain (see HARMLESS). Judged by effect only. */
+export function routineEvent(env, pending) {
   if (pending?.kind !== "choice" || pending.source !== "event") return false;
-  return pending.options.every((option) => !asksMore(option) && !effectsOf(option).some(costsOrMarks));
+  return pending.options.every(plainOption(env));
 }
 
 /** The option the published policy would pick in the choice waiting now (an event's answer to pre-select), or null. */
