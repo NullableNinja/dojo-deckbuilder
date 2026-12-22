@@ -1,11 +1,12 @@
 // One run of a spotlight tour (docs/spotlight-tutorial-plan.md §3.3): where it stands, what Next, Pause, Resume and Skip
 // do, and what is saved. Framework-free, so Node tests drive it with real match facts; app/learn/tour/use-tour.ts wraps it
 // for React. Saved progress goes through app/learn/tour/tour-progress.ts and is written only when it changes.
-import { afterNext, fillText, guideFor, holds, isDoStep, litTargets, stepIndex, tourPosition, tourProgress, type Facts, type Tour, type TourGuide, type TourStep, type TourTarget } from "./tour-script.ts";
+import { afterNext, fillText, foldTarget, guideFor, holds, isDoStep, litTargets, stepIndex, tourPosition, tourProgress, type Facts, type Tour, type TourGuide, type TourStep, type TourTarget } from "./tour-script.ts";
 import { fileTour, tourEntry, type TourStatus } from "./tour-progress.ts";
 import type { StorageBackend } from "../../platform/save-store.ts";
 
 type RunStatus = "running" | "paused" | "outro" | "ended";
+type TourPosition = NonNullable<ReturnType<typeof tourPosition>>;
 type Store = Pick<StorageBackend, "getItem" | "setItem">;
 
 /** What the overlay shows for the step in hand. */
@@ -16,6 +17,8 @@ export type StepView = {
   text: string;
   /** The action in one line, for a note folded to a strip; null when the step has none. */
   brief: string | null;
+  /** A folded explain step's words, read as this do step's lead-in (foldTarget); null when there is none. */
+  lead: string | null;
   kind: "do" | "explain";
   /** The Next button's words on an explain step. */
   nextLabel: string;
@@ -37,11 +40,16 @@ export class TourRunner {
   private readonly store: Store | undefined;
   private reached: string[] = [];
   private ending: TourStatus | null = null;
+  /** Explain steps read as the next do step's lead-in instead of waiting for Next (the mat's coach strip). */
+  private readonly fold: boolean;
+  /** The lead-in whose do step has been on offer: once that do step is done, the lead-in is passed too. */
+  private leadIn: number | null = null;
 
   /** Runs only when the tour was started (its entry is in progress); otherwise the run is ended from the start. */
-  constructor(tour: Tour, store?: Store) {
+  constructor(tour: Tour, store?: Store, { fold = false } = {}) {
     this.tour = tour;
     this.store = store;
+    this.fold = fold;
     const entry = tourEntry(tour.id, store);
     this.status = entry?.status === "in-progress" ? "running" : "ended";
     this.index = stepIndex(tour, entry?.step);
@@ -54,9 +62,10 @@ export class TourRunner {
   view(facts: Facts, done: boolean): TourView {
     if (this.status === "ended") return { status: "ended" };
     if (this.status === "outro") return { status: "outro", text: this.outro };
-    const position = done ? null : tourPosition(this.tour, facts, this.index);
+    const position = done ? null : this.passLeadIn(tourPosition(this.tour, facts, this.index), facts);
     if (!position) return this.status === "paused" ? { status: "paused", step: null } : done ? { status: "ended" } : { status: "outro", text: this.outro };
-    const step = this.stepView(position.step, position.index, facts, position.waiting);
+    const into = this.leadsInto(position, facts);
+    const step = into ? this.stepView(into.step, into.index, facts, false, position.step) : this.stepView(position.step, position.index, facts, position.waiting);
     return this.status === "paused" ? { status: "paused", step } : { status: "running", step };
   }
 
@@ -67,8 +76,9 @@ export class TourRunner {
   settle(facts: Facts, done: boolean): boolean {
     if (this.status === "ended" || this.status === "outro") return false;
     if (done) return this.end("completed");
-    const position = tourPosition(this.tour, facts, this.index);
+    const position = this.passLeadIn(tourPosition(this.tour, facts, this.index), facts);
     if (!position) { this.status = "outro"; return true; }
+    if (this.leadsInto(position, facts)) this.leadIn = position.index;
     const moved = position.index !== this.index;
     this.index = position.index;
     if (!this.reached.includes(position.step.id)) this.reached.push(position.step.id);
@@ -115,14 +125,31 @@ export class TourRunner {
     return true;
   }
 
-  private stepView(step: TourStep, index: number, facts: Facts, waiting: boolean): StepView {
+  /** The do step a lead-in reads into now: folding is on, the step folds, and its do step is next and ready. */
+  private leadsInto(position: TourPosition, facts: Facts): TourPosition | null {
+    if (!this.fold || foldTarget(this.tour, position.index) === null) return null;
+    const next = afterNext(this.tour, facts, position.index);
+    return next && next.index === position.index + 1 && !next.waiting ? next : null;
+  }
+
+  /** A lead-in whose do step was on offer and is now done is passed: the player did what it led into. */
+  private passLeadIn(position: TourPosition | null, facts: Facts): TourPosition | null {
+    if (!position || this.leadIn !== position.index || this.leadsInto(position, facts)) return position;
+    return afterNext(this.tour, facts, position.index);
+  }
+
+  private stepView(step: TourStep, index: number, facts: Facts, waiting: boolean, leadIn?: TourStep): StepView {
     const reached = this.reached.includes(step.id) ? this.reached : [...this.reached, step.id];
-    const { number, total } = tourProgress(this.tour, reached, index);
+    const { number, total } = tourProgress(this.tour, reached, index, { fold: this.fold });
     const cue = step.cues?.findIndex((entry) => holds(entry.when, facts)) ?? -1;
     const copy = step.cues?.[cue];
     const brief = copy?.brief ?? step.brief;
+    // The lesson leads in only while the do step shows its own first words; once the player is into it (a cue), it steps aside.
+    const leading = leadIn && cue < 0 ? leadIn : null;
+    const lead = leading ? fillText(this.guide.say?.[leading.id] ?? leading.text, facts) : null;
+    const leadTargets = leading ? litTargets(leading, facts).map((target) => ({ ...target, look: true })) : [];
     return {
-      id: step.id, cue, title: fillText(copy?.title ?? step.title, facts), text: fillText(copy?.text ?? this.guide.say?.[step.id] ?? step.text, facts), nextLabel: step.nextLabel ?? "Next", brief: brief ? fillText(brief, facts) : null, kind: isDoStep(step) ? "do" : "explain", targets: litTargets(step, facts),
+      id: step.id, cue, title: fillText(copy?.title ?? step.title, facts), text: fillText(copy?.text ?? this.guide.say?.[step.id] ?? step.text, facts), nextLabel: step.nextLabel ?? "Next", brief: brief ? fillText(brief, facts) : null, lead, kind: isDoStep(step) ? "do" : "explain", targets: [...leadTargets, ...litTargets(step, facts)],
       number, total, waiting: waiting ? fillText(step.waitText ?? "", facts) : null,
     };
   }

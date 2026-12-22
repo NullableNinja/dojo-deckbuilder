@@ -4,10 +4,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
-import { afterNext, fillText, guideFor, holds, litTargets, parseTour, tourErrors, tourPosition, tourProgress } from "../../app/learn/tour/tour-script.ts";
+import { afterNext, fillText, foldTarget, guideFor, holds, litTargets, parseTour, tourErrors, tourPosition, tourProgress } from "../../app/learn/tour/tour-script.ts";
 import { fileTour, parseTours, readTours, startTour, tourEntry } from "../../app/learn/tour/tour-progress.ts";
 import { TourRunner } from "../../app/learn/tour/tour-runner.ts";
-import { GUTTER, holePath, placeNote, targetSelector, unionBox } from "../../app/learn/tour/spotlight-geometry.ts";
+import { COACH_WIDTH, GUTTER, holePath, placeCoach, placeNote, targetSelector, unionBox } from "../../app/learn/tour/spotlight-geometry.ts";
 import { TOURS } from "../../app/learn/tour/tours.ts";
 import { recordSpec } from "../../app/platform/save-manifest.ts";
 
@@ -200,6 +200,41 @@ test("on a wide screen the note sits beside its target when there is room, insid
   assert.equal(place.side, "right");
   assert.ok(place.top + 200 <= desk.height - GUTTER);
   assert.equal(placeNote(desk, [], { width: 420, height: 200 }).side, "centre");
+});
+
+test("the coach strip stands on the dock's buttons, and moves to the top only when it would cover a lit control", () => {
+  const dockTop = 740;
+  const hud = { left: 6, top: 446, width: 378, height: 72 };
+  const place = placeCoach(phone, [hud, { left: 4, top: 782, width: 382, height: 58 }], 130, dockTop);
+  assert.equal(place.side, "coach-bottom");
+  assert.ok(place.top + 130 <= dockTop, "above the dock's buttons, never over them");
+  assert.equal(place.left, GUTTER);
+  assert.equal(place.width, phone.width - 2 * GUTTER);
+  const handCard = { left: 218, top: 560, width: 136, height: 166 };
+  const lifted = placeCoach(phone, [handCard], 130, dockTop);
+  assert.deepEqual([lifted.side, lifted.top], ["coach-top", GUTTER], "a lit hand card under the strip sends it to the top");
+  assert.equal(placeCoach(phone, [], 130, null).top, phone.height - GUTTER - 130, "no dock to stand on: the bottom edge");
+  assert.equal(placeCoach({ width: 1440, height: 900 }, [], 130, 820).width, COACH_WIDTH, "a wide screen keeps it one line, not a banner");
+});
+
+test("folding: an explain step followed by a do step is that step's lead-in, and takes no slot in Step n of m", () => {
+  const tour = parseTour({ id: "fold", version: 1, surface: "mat", title: "Fold", summary: "s", outro: "o", guide: { name: "G" }, steps: [
+    { id: "hello", title: "Hello", text: "Read me.", advance: "next" },
+    { id: "press", title: "Press", text: "Press it.", target: { tour: "go" }, advance: { when: { fact: "pressed", is: true } } },
+    { id: "bye", title: "Bye", text: "Read me too.", advance: "next" },
+  ] });
+  assert.deepEqual(tour.steps.map((_, index) => foldTarget(tour, index)), [1, null, null], "the last explain step has no do step to lead into");
+  assert.deepEqual([0, 1, 2].map((index) => tourProgress(tour, [], index, { fold: true })), [{ number: 1, total: 2 }, { number: 1, total: 2 }, { number: 2, total: 2 }]);
+  assert.deepEqual(tourProgress(tour, [], 2), { number: 3, total: 3 }, "unfolded, every step counts");
+  const store = { data: new Map(), getItem(key) { return this.data.get(key) ?? null; }, setItem(key, value) { this.data.set(key, value); } };
+  startTour(tour, store);
+  const runner = new TourRunner(tour, store, { fold: true });
+  runner.settle({ pressed: false }, false);
+  const view = runner.view({ pressed: false }, false);
+  assert.deepEqual([view.step.id, view.step.kind, view.step.lead], ["press", "do", "Read me."]);
+  runner.settle({ pressed: true }, false);
+  assert.equal(runner.view({ pressed: true }, false).step.id, "bye", "doing the thing passes its lead-in too");
+  assert.equal(runner.view({ pressed: true }, false).step.kind, "explain", "a lesson with nothing after it keeps its Next");
 });
 
 test("the scrim's cut-outs and the target selector", () => {

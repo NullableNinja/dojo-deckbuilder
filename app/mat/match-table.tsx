@@ -512,7 +512,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   // files Orientation Day like "I know the drill", and the match carries on. Never at a table another person shares.
   const orienting = session.setup.event?.kind === "orientation" && !friendly && session.setup.humanSeats.length === 1;
   const tour = useTour({
-    tour: FIRST_MATCH_TOUR, active: orienting, done: over,
+    tour: FIRST_MATCH_TOUR, active: orienting, done: over, fold: true,
     facts: orienting ? matTourFacts(game, HUMAN, { standingCardId: selectedId, deskOpen: Boolean(deskView) }) : null,
     onEnd: (status) => { if (status === "skipped") skipOrientation(); },
   });
@@ -671,7 +671,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     </section></div>}
     {orienting && <SpotlightTour view={tour.view} title={FIRST_MATCH_TOUR.title} guide={{ name: tour.guide.name, art: fighterIllustrationUrl({ name: tour.guide.art ?? tour.guide.name, catalogId: "" } as MatCard) }} still={reducedMotion}
       hold={facingOff || packOpen || Boolean(sceneReveal) || Boolean(vfx) || over} shield={Boolean(vfx) && !facingOff && !packOpen && !sceneReveal && !over} onNext={tour.next} onPause={tour.pause} onResume={tour.resume} onSkip={tour.skip} onFinish={tour.finish}
-      returnFocus={() => shellRef.current?.querySelector<HTMLElement>(".pm-dock-primary, .qd-pill-primary") ?? null} />}
+      returnFocus={() => shellRef.current?.querySelector<HTMLElement>(".pm-dock-primary, .qd-pill-primary") ?? null} coach={() => shellRef.current?.querySelector(".pm-dock-row, .pm-dock-buttons, .qd-pill-primary") ?? null} />}
     {!facingOff && !packOpen && !sceneReveal && dialogChoice && (dialogChoice.kind === "combo-draft"
       ? <ComboOfferSheet key={dialogChoice.options.map((option) => option.id).join()} sheet={draftSheet(game, dialogChoice)} eyebrow="Your decision · one free Combo" title={choiceTitle(dialogChoice)} prompt={choicePrompt(game, dialogChoice, HUMAN)} onAnswer={choose} />
       : <ChoiceDialog game={game} pending={dialogChoice} zones={zonePreview.current} onChoose={choose} />)}

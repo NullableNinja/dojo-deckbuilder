@@ -47,6 +47,7 @@
       "id": "initiate",
       "title": "Start your turn",
       "text": "Every turn starts with Initiate, where you get ready. Nothing to set up yet: press Start attacking.",
+      "brief": "Your turn starts in Initiate: press Start attacking.",
       "target": { "tour": "dock-to-yell" },
       "showIf": { "all": [{ "fact": "round", "is": 1 }, { "fact": "phase", "is": "player-initiate" }] },
       "advance": { "when": { "not": { "fact": "phase", "is": "player-initiate" } } }
@@ -99,6 +100,7 @@
       "id": "to-ascend",
       "title": "Done fighting",
       "text": "That's the fighting part of your turn. Press Done · Upgrade to go shopping.",
+      "brief": "Fighting done: press Done · Upgrade to go shopping.",
       "target": { "tour": "dock-to-ascend" },
       "showIf": { "all": [{ "fact": "round", "is": 1 }, { "fact": "phase", "is": "player-yell" }] },
       "advance": { "when": { "fact": "phase", "is": "player-ascend" } }
@@ -107,6 +109,7 @@
       "id": "buy",
       "title": "The Market",
       "text": "You have {focus} Focus. Buy Certified Palm Stamp. Bought cards join your discard pile and come back when your deck reshuffles.",
+      "brief": "Buy Certified Palm Stamp: it joins your discard pile.",
       "target": { "tour": "market-card", "card": "DDB-ATK-CORE-010" },
       "showIf": { "all": [{ "fact": "round", "is": 1 }, { "fact": "phase", "is": "player-ascend" }, { "fact": "purchases", "is": 0 }] },
       "waitFor": { "fact": "deskOpen", "is": true },
@@ -125,6 +128,7 @@
       "id": "finish-turn",
       "title": "Finish your turn",
       "text": "Press End turn. Hide puts your hand away and draws you a fresh seven for the next fight.",
+      "brief": "Press End turn: Hide draws you a fresh seven.",
       "target": [{ "tour": "desk-finish" }, { "tour": "dock-finish" }],
       "showIf": { "all": [{ "fact": "round", "is": 1 }, { "fact": "phase", "is": "player-ascend" }] },
       "advance": { "when": { "not": { "fact": "phase", "is": "player-ascend" } } }

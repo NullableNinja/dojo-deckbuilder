@@ -131,6 +131,7 @@
       "id": "initiate",
       "title": "Start your turn",
       "text": "Every turn starts with Initiate, where you get ready. Nothing to set up yet: press Start attacking.",
+      "brief": "Your turn starts in Initiate: press Start attacking.",
       "target": {
         "tour": "dock-to-yell"
       },
@@ -369,6 +370,7 @@
       "id": "to-ascend",
       "title": "Done fighting",
       "text": "That's the fighting part of your turn. Press Done · Upgrade to go shopping.",
+      "brief": "Fighting done: press Done · Upgrade to go shopping.",
       "target": {
         "tour": "dock-to-ascend"
       },
@@ -395,6 +397,7 @@
       "id": "buy",
       "title": "The Market",
       "text": "You have {focus} Focus. Buy Margin Cutter. Bought cards join your discard pile and come back when your deck reshuffles.",
+      "brief": "Buy Margin Cutter: it joins your discard pile.",
       "target": {
         "tour": "market-card",
         "card": "DDB-ATK-CORE-002"
@@ -457,6 +460,7 @@
       "id": "finish-turn",
       "title": "Finish your turn",
       "text": "Press End turn. Hide puts your hand away and draws you a fresh seven for the next fight.",
+      "brief": "Press End turn: Hide draws you a fresh seven.",
       "target": [
         {
           "tour": "desk-finish"

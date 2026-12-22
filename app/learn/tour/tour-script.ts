@@ -280,6 +280,15 @@ export function tourPosition(tour: Tour, facts: Facts, from = 0): TourPosition |
   return null;
 }
 
+/**
+ * Folding (the mat's coach strip): an explain step followed in the file by a do step reads as that do step's lead-in, so
+ * the player learns it while doing the next thing instead of pressing Next. Returns the do step's index, or null.
+ */
+export function foldTarget(tour: Tour, index: number): number | null {
+  const step = tour.steps[index], following = tour.steps[index + 1];
+  return step && following && !isDoStep(step) && isDoStep(following) ? index + 1 : null;
+}
+
 /** Where "Next" leads from an explain step. */
 export const afterNext = (tour: Tour, facts: Facts, index: number) => tourPosition(tour, facts, index + 1);
 
@@ -291,14 +300,17 @@ export const stepIndex = (tour: Tour, id: string | null | undefined) => Math.max
  * alternative endings (the player sees one ending, and a second one that follows it keeps the same slot, so the count
  * never jumps), plus the other optional steps this player reached. `reached` lists the ids reached so far (this one
  * included). Every step every player sees counts before this one, reached or not, so a reloaded tour (which has reached
- * nothing yet) or one that caught up with the player still reads "Step 9 of 13", never "Step 1".
+ * nothing yet) or one that caught up with the player still reads "Step 9 of 13", never "Step 1". With `fold`, lead-ins
+ * (foldTarget) take no slot of their own.
  */
-export function tourProgress(tour: Tour, reached: readonly string[], index: number) {
+export function tourProgress(tour: Tour, reached: readonly string[], index: number, { fold = false } = {}) {
   const seen = new Set(reached);
-  const counted = (step: TourStep) => (step.branch ? false : !step.optional || seen.has(step.id));
+  const folded = new Set(fold ? tour.steps.filter((_, at) => foldTarget(tour, at) !== null) : []);
+  const place = folded.has(tour.steps[index]) ? foldTarget(tour, index)! : index; // a lead-in reads as the step it leads into
+  const counted = (step: TourStep) => (step.branch || folded.has(step) ? false : !step.optional || seen.has(step.id));
   const slots = (steps: readonly TourStep[]) => steps.filter(counted).length + new Set(steps.flatMap((step) => (step.branch ? [step.branch] : []))).size;
-  const current = tour.steps[index];
-  const before = tour.steps.slice(0, index).filter((step) => !current?.branch || step.branch !== current.branch);
+  const current = tour.steps[place];
+  const before = tour.steps.slice(0, place).filter((step) => !current?.branch || step.branch !== current.branch);
   const number = slots(before) + 1;
   return { number, total: Math.max(number, slots(tour.steps)) };
 }
