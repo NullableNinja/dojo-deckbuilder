@@ -128,3 +128,6 @@ export async function captureWholePage(page, { animations }) {
   }, { pieces, width: await page.evaluate(() => window.innerWidth), height, scale });
   return { png: Buffer.from(joined, "base64"), cut: total > height };
 }
+
+/** Every font the page has asked for is in: a face still loading would swap in, and move text, after the capture. */
+export const fontsSettled = (page) => page.evaluate(() => document.fonts.ready.then(() => document.fonts.status === "loaded"));
