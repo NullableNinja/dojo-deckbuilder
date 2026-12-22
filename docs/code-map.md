@@ -101,9 +101,6 @@ rename script; keep it current by hand when a folder is added.
 - `scripts/build-second-printing-series.mjs` -> `scripts/build/build-card-series.mjs`
 - `scripts/build-second-printing.mjs` -> `scripts/build/build-cards.mjs`
 - `scripts/story-mode-v2-ledger.mjs` -> `scripts/story/story-change-ledger.mjs`
-- `src/playtest-events.ts` -> `src/mat-events.ts`
-- `src/playtest-vfx-presentation.ts` -> `src/mat-vfx-presentation.ts`
-- `src/playtest-vfx-runtime.ts` -> `src/mat-vfx-runtime.ts`
 - `tests/engine-card-gaps.test.mjs` -> `tests/engine/card-gaps.test.mjs`
 - `tests/engine-card-pool.test.mjs` -> `tests/engine/card-pool.test.mjs`
 - `tests/engine-combat-math.test.mjs` -> `tests/engine/combat-math.test.mjs`
