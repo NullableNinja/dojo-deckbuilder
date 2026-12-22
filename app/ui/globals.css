@@ -1185,6 +1185,8 @@
      it restyled and repainted the whole viewport every frame of a bout (docs/perf/battle-baseline-2026-12.md), behind a
      mat that covers it. */
   .site-frame--match::before { animation: none; }
+  /* Behind an overlay (a reel, a sheet, the Desk) the drift pauses where it is (app/shell/still-behind-overlay.ts). */
+  .site-frame--covered::before { animation-play-state: paused; }
 
   .accent-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .rule-article .rule-article-title { line-height: 1; letter-spacing: 0; }
