@@ -21,7 +21,8 @@ test("Story's board offers the slot above the board until the first move, then i
   assert.match(play, /<footer className="saga-dock"><AwaySlot at="dock" step=\{run\.actions\.length\} \/>/);
   const slot = read("app/career/away-slot.tsx");
   assert.match(slot, /const \[first\] = useState\(step\);\s*const folded = step > first;\s*const owns = \(at === "dock"\) === folded;/, "one place owns the slip at a time");
-  assert.match(slot, /return \(\) => \{ if \(slot === element\) setSlot\(null\); \};/, "leaving the board takes the slot away");
+  assert.match(slot, /useEffect\(\(\) => \(owns \? awaySlot\.offer\(ref\.current\) : undefined\), \[owns\]\);/, "offered while it owns the slip");
+  assert.match(read("app/ui/portal-slot.ts"), /offer: \(element\) => \{ set\(element\); return \(\) => \{ if \(slot === element\) set\(null\); \}; \},/, "leaving the board takes the slot away");
 });
 
 test("the folded slip is one chip in the dock: who sparred and File, each a 44px target", () => {
