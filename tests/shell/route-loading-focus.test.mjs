@@ -22,3 +22,10 @@ test("Finish it? takes focus from where the page parked it, never from a control
   assert.match(prompt, /if \(focusIsParked\(document\.activeElement, first\.current\?\.closest\("\.bout-reel"\) \?\? null\)\) first\.current\?\.focus/);
   assert.match(read("scripts/check/shell-check.mjs"), /checkWatchedFocus\(browser, server\.base, failures\)/);
 });
+
+test("Pause and save review lands focus on the review's Resume, never <body>", () => {
+  const panel = read("app/today/quarterly-review-panel.tsx");
+  assert.match(panel, /const pauseAndLand = \(\) => \{ pause\(\); window\.requestAnimationFrame\(\(\) => landFocus\(startButton\.current\)\); \};/);
+  assert.match(panel, /<button type="button" ref=\{startButton\} className="bout-fight qr-start"/);
+  assert.match(panel, /onDismiss=\{pauseAndLand\} dismissLabel="Pause and save review"/);
+});

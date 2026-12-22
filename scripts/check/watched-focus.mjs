@@ -4,6 +4,7 @@
 //     on <body> for more than a moment; the mat's loading status holds it (app/shell/route-loading.tsx).
 //   - A Ladder chain's "Finish it?" pause takes focus onto Finish it, even from the spot the chain parked it on (the
 //     Auto-continue controls bar), and leaves a control the player chose alone (app/ladder/ladder-finish-it.tsx).
+//   - The Quarterly Review's "Pause and save review" lands focus on its Resume button (today/quarterly-review-panel.tsx).
 import { newRun } from "../../engine/ladder/run.mjs";
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 import { SEEDED_RANDOM } from "../probes/shots.mjs";
@@ -80,8 +81,36 @@ async function checkFinishIt(browser, base, failures) {
   }
 }
 
+async function checkReviewPause(browser, base, failures) {
+  const context = await phone(browser);
+  const where = "390x844 Quarterly Review, Pause and save review";
+  try {
+    await context.addInitScript(SEEDED_RANDOM, 20261218);
+    await context.addInitScript((list) => { if (sessionStorage.getItem("review-pause")) return; sessionStorage.setItem("review-pause", "1"); for (const { key, value } of list) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+    const page = await context.newPage();
+    await page.goto(`${base}#review`);
+    const start = page.locator(".qr-start");
+    await start.waitFor({ timeout: 20000 });
+    await start.focus();
+    await page.keyboard.press("Enter");
+    const pause = page.locator("dialog.bout-reel[open] .bout-reel__close");
+    await pause.waitFor({ timeout: 20000 });
+    await page.waitForTimeout(1000);
+    await pause.focus();
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(400);
+    const focused = await page.evaluate(() => document.activeElement?.closest(".qr-start") ? "Resume" : document.activeElement === document.body ? "<body>" : document.activeElement?.tagName ?? "nothing");
+    if (focused !== "Resume") failures.push(`${where}: focus is on ${focused}, not the review's Resume`);
+  } catch (error) {
+    failures.push(`${where}: ${String(error.message ?? error).split("\n")[0]}`);
+  } finally {
+    await context.close();
+  }
+}
+
 export async function checkWatchedFocus(browser, base, failures) {
   await checkTakeOver(browser, base, failures);
   await checkFinishIt(browser, base, failures);
-  return 2;
+  await checkReviewPause(browser, base, failures);
+  return 3;
 }
