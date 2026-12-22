@@ -7,6 +7,10 @@
 .workshop-eyebrow { margin: 0; font-family: var(--pf-mono); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--pf-brass-text); }
 .workshop-line { margin: 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.45; }
 .workshop-note { margin: 0; color: var(--pf-muted); font-size: 13px; line-height: 1.4; }
+/* A link in a note (the Seals tab): ember text like the shell's other text links, tall enough to tap without moving the
+   line (the padding is given back by the margin). */
+.workshop-note a { display: inline-block; padding-block: 13px; margin-block: -13px; color: var(--pf-action-text); font-weight: 700; text-underline-offset: 2px; }
+.workshop-note a:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 .workshop-section, .workshop-counter, .workshop-fighter {
   display: grid; gap: 12px; min-width: 0; padding: 16px; color: var(--pf-ink); background: var(--pf-surface);
   border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); box-shadow: var(--pf-shadow-paper);
@@ -28,8 +32,9 @@
 .workshop-receipts b { font-family: var(--pf-mono); color: var(--pf-brass-text); }
 
 .workshop-field { display: grid; gap: 5px; min-width: 0; font-size: 12px; font-weight: 800; letter-spacing: .04em; color: var(--pf-ink-soft); }
+/* A select is as wide as its longest option unless told otherwise: it keeps to the column (a long name never widens a phone). */
 .workshop-field :is(select, input) {
-  min-height: 44px; padding: 8px 10px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line-strong);
+  min-width: 0; max-width: 100%; min-height: 44px; padding: 8px 10px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line-strong);
   border-radius: var(--pf-radius-small); font: inherit; font-size: 15px; font-weight: 400; letter-spacing: 0;
 }
 .workshop-chips { display: flex; flex-wrap: wrap; gap: 6px; }

@@ -14,7 +14,16 @@ import { careerStore, type CareerStore } from "./career.ts";
  * cleared on the Corporate Ladder (engine/ladder/pay-grades.mjs), 0 for none (added in version 2). */
 export type FighterRecord = { matches: number; wins: number; damage: number; biggest: number; fastestWin: number | null; cards: Record<string, number>; lastPlayed: string; payGrade: number };
 export type Personnel = { version: 2; fighters: Record<string, FighterRecord>; filed: string[] };
-export type Seal = { id: "bronze" | "silver" | "gold"; name: string; need: string; earned: boolean; progress: number };
+/** `toGo`: what is left, as the player would do it ("play 2 more matches"); empty once earned. */
+export type Seal = { id: "bronze" | "silver" | "gold"; name: string; need: string; earned: boolean; progress: number; toGo: string };
+
+const matchesWord = (count: number) => `${count} more ${count === 1 ? "match" : "matches"}`;
+/** The Gold Seal's remainder: the wins still to go and, if none came inside 6 rounds yet, one that does. */
+function goldToGo(wins: number, fastWin: boolean) {
+  if (wins > 0 && !fastWin) return `win ${matchesWord(wins)}, one of them inside 6 rounds`;
+  if (wins > 0) return `win ${matchesWord(wins)}`;
+  return fastWin ? "" : "win a match inside 6 rounds";
+}
 
 export const emptyPersonnel = (): Personnel => ({ version: 2, fighters: {}, filed: [] });
 /** A stored grade read safely: a whole number, 0 when missing or unreadable. The grade rules themselves live in
@@ -70,10 +79,11 @@ export function fileMatch(personnel: Personnel, input: { id: string; saved: Save
 /** Bronze: play 3 matches. Silver: win 5. Gold: win 12 and win once inside 6 rounds. */
 export function sealsFor(record: FighterRecord | undefined): Seal[] {
   const r = record ?? blank();
+  const fastWin = r.fastestWin !== null && r.fastestWin <= 6;
   return [
-    { id: "bronze", name: "Bronze Seal", need: "Play 3 matches", earned: r.matches >= 3, progress: Math.min(1, r.matches / 3) },
-    { id: "silver", name: "Silver Seal", need: "Win 5 matches", earned: r.wins >= 5, progress: Math.min(1, r.wins / 5) },
-    { id: "gold", name: "Gold Seal", need: "Win 12 matches, one of them inside 6 rounds", earned: r.wins >= 12 && r.fastestWin !== null && r.fastestWin <= 6, progress: Math.min(1, (Math.min(r.wins, 12) + (r.fastestWin !== null && r.fastestWin <= 6 ? 1 : 0)) / 13) },
+    { id: "bronze", name: "Bronze Seal", need: "Play 3 matches", earned: r.matches >= 3, progress: Math.min(1, r.matches / 3), toGo: r.matches >= 3 ? "" : `play ${matchesWord(3 - r.matches)}` },
+    { id: "silver", name: "Silver Seal", need: "Win 5 matches", earned: r.wins >= 5, progress: Math.min(1, r.wins / 5), toGo: r.wins >= 5 ? "" : `win ${matchesWord(5 - r.wins)}` },
+    { id: "gold", name: "Gold Seal", need: "Win 12 matches, one of them inside 6 rounds", earned: r.wins >= 12 && fastWin, progress: Math.min(1, (Math.min(r.wins, 12) + (fastWin ? 1 : 0)) / 13), toGo: goldToGo(Math.max(0, 12 - r.wins), fastWin) },
   ];
 }
 
