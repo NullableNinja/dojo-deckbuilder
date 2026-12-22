@@ -1,20 +1,24 @@
 // Phone screens stay one screen (mobile app-feel #1, app/ui/pf-screen.tsx), run by scripts/check/shell-check.mjs. On
 // every route that is a fixed screen on a phone held upright, the page itself does not scroll, and the screen's action
-// row is whole on screen above the thumb bar with nothing over it (a tap at its centre lands on it). Phones upright at
-// 320, 360, 390 and 412, light and dark, with a Level 30 save so every screen is open.
+// row is whole on screen above the thumb bar with nothing over it (a tap at its centre lands on it). A screen too short
+// to fit falls back to the page flow (data-fit="flow"): the page may scroll then, but the pinned action must still be whole. Eight
+// upright sizes (below), light and dark, with a Level 30 save so every screen is open.
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 
 export const SCREEN_PAGES = ["#cases", "#collection"];
-export const SCREEN_SIZES = [[320, 700], [360, 800], [390, 844], [412, 915]];
+// Tall phones, and short ones with their browser bars showing (iPhone SE and iPhone 15 in Safari, a small Android):
+// on the short ones a screen may fall back to the page flow, but its action must still be on screen.
+export const SCREEN_SIZES = [[320, 568], [375, 553], [360, 640], [390, 664], [320, 700], [360, 800], [390, 844], [412, 915]];
 
 /** Runs in the page: the screen's fit, or null when the route shows no screen. */
 function measure() {
   const screen = document.querySelector(".pf-screen"), action = screen?.querySelector(".pf-screen-action");
-  if (!screen || !action || getComputedStyle(screen).display !== "grid") return null;
+  if (!screen || !action) return null;
+  const flow = screen.dataset.fit === "flow";
   const box = action.getBoundingClientRect(), bar = document.querySelector(".shell-bar")?.getBoundingClientRect().top ?? innerHeight;
   const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
   const root = document.scrollingElement ?? document.documentElement;
-  return { pageScroll: Math.round(root.scrollHeight - innerHeight), top: Math.round(box.top), bottom: Math.round(box.bottom), bar: Math.round(bar), reachable: Boolean(hit && action.contains(hit)) };
+  return { flow, pageScroll: Math.round(root.scrollHeight - innerHeight), top: Math.round(box.top), bottom: Math.round(box.bottom), bar: Math.round(bar), reachable: Boolean(hit && action.contains(hit)) };
 }
 
 export async function checkPhoneScreens(browser, base, failures) {
@@ -32,7 +36,7 @@ export async function checkPhoneScreens(browser, base, failures) {
       const where = `${width}x${height} ${theme} ${hash}`;
       if (!fit) { failures.push(`${where}: no phone screen`); continue; }
       checked += 1;
-      if (fit.pageScroll > 8) failures.push(`${where}: the page scrolls ${fit.pageScroll}px under a fixed screen`);
+      if (!fit.flow && fit.pageScroll > 8) failures.push(`${where}: the page scrolls ${fit.pageScroll}px under a fixed screen`);
       if (fit.top < 0 || fit.bottom > fit.bar + 1) failures.push(`${where}: the action row is not whole above the thumb bar (${JSON.stringify(fit)})`);
       if (!fit.reachable) failures.push(`${where}: something covers the action row`);
     }

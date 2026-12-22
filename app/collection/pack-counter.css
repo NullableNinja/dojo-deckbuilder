@@ -140,6 +140,8 @@
   @media (max-width: 760px) and (min-height: 501px) {
     .pack-counter.is-screen { margin-bottom: 0; }
     .pf-screen-action .pack-counter-open { position: static; }
+    /* The bag's size comes from the room the screen's body has (cqh), so a short phone still shows it whole. */
+    .pack-counter.is-screen .pack-counter-bag .paper-bag { --bag-w: min(70vw, 260px, 78cqi, max(110px, 55cqh * .68)); }
     /* The bag follows the series' name and count, so the hero is on the first screen; the pack's contents, the next
        unlock and the wallet come after it (the copy box gives its lines to the hero's single column). */
     .pack-counter.is-screen .pack-counter-copy { display: contents; }

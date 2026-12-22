@@ -22,6 +22,24 @@ test("a screen is head | body | action on phones held upright, and lays its chil
   assert.match(css, /\.pf-screen-body \{ grid-row: 2; min-height: 0; overflow-y: auto; overscroll-behavior: contain;/, "only the body scrolls");
   assert.match(css, /\.pf-screen-action \{ grid-row: 3; \}/, "a screen without a head still gives the body the stretching row");
   assert.match(tsx, /element\.style\.setProperty\("--pf-screen-height", `\$\{height\}px`\)/, "the screen measures the room it has");
+  assert.match(tsx, /element\.style\.removeProperty\("--pf-screen-height"\);\n\s*delete element\.dataset\.fit;\n\s*element\.dataset\.measuring = "";/, "it measures at its content's height, so it grows back when the window does");
+  assert.match(css, /\.pf-screen\[data-measuring\] \.pf-screen-body \{ container-type: normal; \}/);
+  assert.match(css, /container: pf-screen-body \/ size;/, "a hero sizes itself from the body's own room (cqh)");
+});
+
+test("a screen too short to fit falls back to the page flow with its action pinned, so the action is always on screen", () => {
+  const tsx = read("app/ui/pf-screen.tsx"), css = read("app/ui/pf-screen.css");
+  assert.match(tsx, /const MIN_BODY = 140;/);
+  assert.match(tsx, /if \(height - fixed < MIN_BODY\) element\.dataset\.fit = "flow";/);
+  assert.match(css, /\.pf-screen\[data-fit="flow"\] \.pf-screen-action \{ position: sticky; bottom: var\(--pf-pinned-bottom\); z-index: 5;/);
+  assert.match(css, /\.pf-screen\[data-fit="flow"\] \.pf-screen-body \{ display: grid; overflow: visible; container-type: normal; \}/);
+});
+
+test("Back finds a screen's body where it was; a new visit starts at the top", () => {
+  const tsx = read("app/ui/pf-screen.tsx");
+  assert.match(tsx, /const SCROLL_STATE = "pfScreenScroll";/);
+  assert.match(tsx, /window\.history\.replaceState\(\{ \.\.\.\(window\.history\.state \?\? \{\}\), \[SCROLL_STATE\]: element\.scrollTop \}/, "kept on the history entry, beside the overlay marks");
+  assert.match(tsx, /if \(restoring\) return;/, "an early 0 while restoring never overwrites the entry");
 });
 
 test("every page scroll off the mat goes through page-scroll.ts", () => {
@@ -36,6 +54,10 @@ test("Case Files and the Pack Counter are screens on a phone: hero in the body, 
   const cases = read("app/play/cases-page.tsx");
   assert.match(cases, /<PfScreen head=\{head\} action=\{fight\}><BossLineup file=\{file\} compact=\{compact\} \/>\{runBrief\}\{details\}<\/PfScreen>/);
   assert.match(cases, /className=\{`bout-fight\$\{screen \? "" : " pf-pinned-cta"\}`\}/, "never pinned on a screen");
+  const casesCss = read("app/play/cases.css");
+  assert.match(casesCss, /\.case-briefing\.is-screen \.case-preview-art \{ height: clamp\(96px, 52cqh, 268px\); \}/);
+  assert.match(casesCss, /\.cases-panel:has\(\.case-briefing\.is-screen\) \.cases-panel__tally \{ display: flex;/, "the closed tally stays, on one line");
+  assert.doesNotMatch(casesCss, /\.cases-panel:has\(\.case-briefing\.is-screen\) :is\(\.cases-panel__head, /, "the head itself is not hidden");
   const counter = read("app/collection/pack-counter.tsx");
   assert.match(counter, /\{screen \? <PfScreen action=\{<OpenButton action=\{action\} onAct=\{act\} \/>\}>\{body\}<\/PfScreen> : body\}/);
   assert.match(read("app/collection/collection-page.tsx"), /<PackCounter [^>]*after=\{<>/, "what the tab shows under the counter scrolls in the screen's body");
@@ -44,6 +66,7 @@ test("Case Files and the Pack Counter are screens on a phone: hero in the body, 
 test("shell:check keeps every phone screen whole", () => {
   const check = read("scripts/check/phone-screens.mjs");
   assert.match(check, /export const SCREEN_PAGES = \["#cases", "#collection"\];/);
-  assert.match(check, /export const SCREEN_SIZES = \[\[320, 700\], \[360, 800\], \[390, 844\], \[412, 915\]\];/);
+  assert.match(check, /export const SCREEN_SIZES = \[\[320, 568\], \[375, 553\], \[360, 640\], \[390, 664\], \[320, 700\], \[360, 800\], \[390, 844\], \[412, 915\]\];/, "short phones with their browser bars too");
+  assert.match(check, /if \(!fit\.flow && fit\.pageScroll > 8\)/);
   assert.match(read("scripts/check/shell-check.mjs"), /phoneScreens = await checkPhoneScreens\(browser, server\.base, failures\);/);
 });
