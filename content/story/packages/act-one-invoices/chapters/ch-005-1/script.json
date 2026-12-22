@@ -147,7 +147,7 @@
         {
           "kind": "caption",
           "delivery": "minutes",
-          "text": "Three slips: the appeal, the fee for filing it, the fee for disagreeing. All cite the Dojo's old deal with the office upstairs: clause 9.",
+          "text": "Three slips: the appeal, the fee for filing it, the fee for disagreeing. All cite “the Agreement, cl. 9”.",
           "cue": {
             "visual": "reveal"
           },
@@ -238,6 +238,12 @@
           "delivery": "night_book",
           "text": "First on the record: this season's bills all trace to one old report and one clause. Someone upstairs made both into policy.",
           "id": "w5"
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Sensei read “the Agreement, cl. 9” on the slips and went quiet. Later he asked me which agreement it was. I didn't know.",
+          "id": "dt1"
         },
         {
           "kind": "line",
