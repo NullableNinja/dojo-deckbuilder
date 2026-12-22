@@ -12,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
 import ts from "typescript";
 import { installFakeDom } from "../helpers/fake-dom.mjs";
-import { importTranspiled } from "../helpers/import-transpiled.mjs";
+import { importTranspiled, transpiledPath } from "../helpers/import-transpiled.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const stub = (source) => `data:text/javascript,${encodeURIComponent(source)}`;
@@ -27,28 +27,42 @@ const REEL_STUBS = {
   "./bout-reel": stub("export const BEAT_MS = new Proxy({}, { get: () => 4 }); export const blockedRun = () => 0;"),
   "./reel-timing": stub("export const REEL_OPENING_MS = 0; export const reelBeatMs = () => 4; export const reelLandsAtMs = () => 2;"),
   "./impact": stub("export const KO_HOLD_MS = 0; export const KO_WORD = 'KO';"),
-  "./bout-reel-stage": stub(`import { createElement as h } from '${REACT}'; export const posesFor = () => []; export const captionFor = () => 'caption'; export const BoutReel = ({ children }) => h('div', { className: 'stage' }, children);`),
+  "../career/reel-payoff-model.ts": stub("export const payoffSentence = () => '';"),
+  "./bout-reel-stage": stub(`import { createElement as h } from '${REACT}'; export const posesFor = () => []; export const captionFor = () => 'caption'; export const ReelPayoff = () => null; export const BoutReel = ({ children }) => h('div', { className: 'stage' }, children);`),
   "./commentary": stub("export const ANNOUNCERS = {};"),
   "../platform/avatar-catalog": stub("export const AVATAR_IMAGES = {};"),
   "../ui/radio-keys": stub("export const radioArrowKeys = () => {};"),
 };
-// The call's neighbours: the content's plans, the review on its opening plan.
-const CALL_STUBS = {
-  "../mat/hand-layouts": stub("export const fanSlots = (count) => Array.from({ length: count }, () => ({ x: 0, rotate: 0, drop: 0 }));"),
-  "./quarterly-coaching": stub(`const PLANS = ${JSON.stringify(PLANS)}; export { PLANS }; export const COACHING = { calls: 4, every: 2 };
-    export const planById = (id) => PLANS.find((plan) => plan.id === id) ?? PLANS[0]; export const currentPlan = (review) => review.calls.at(-1); export const reviewDamage = () => 4;`),
-};
 
-/** A module transpiled with its relative imports swapped for stubs, imported through the shared helper. */
-async function loadWithStubs(path, stubs) {
+/** A module's source transpiled with its relative imports swapped for stubs. */
+function transpileWithStubs(path, stubs) {
   const source = readFileSync(join(root, path), "utf8");
   const { outputText } = ts.transpileModule(source, { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
-  const js = outputText.replace(/^import\s+["'][^"']+\.css["'];?$/m, "").replace(/from\s+["'](\.{1,2}\/[^"']+)["']/g, (whole, specifier) => {
+  return outputText.replace(/^import\s+["'][^"']+\.css["'];?$/m, "").replace(/from\s+["'](\.{1,2}\/[^"']+)["']/g, (whole, specifier) => {
     if (!stubs[specifier]) throw new Error(`coaching focus test: unstubbed import ${specifier} in ${path}`);
     return `from "${stubs[specifier]}"`;
   });
-  return importTranspiled("quarterly-coaching-focus-test", path.replace(/[/.]/g, "-"), js);
 }
+const CACHE = "quarterly-coaching-focus-test";
+const cacheName = (path) => path.replace(/[/.]/g, "-");
+
+/** A module transpiled with stubs, imported through the shared helper. */
+const loadWithStubs = (path, stubs) => importTranspiled(CACHE, cacheName(path), transpileWithStubs(path, stubs));
+
+/** A module transpiled with stubs and written where the shared helper keeps it, as a URL another module can import. */
+async function transpiledUrl(path, stubs) {
+  const js = transpileWithStubs(path, stubs);
+  await importTranspiled(CACHE, cacheName(path), js);
+  return pathToFileURL(transpiledPath(CACHE, cacheName(path), js)).href;
+}
+
+// The call's neighbours: the real shared card fan (on a flat arc), the content's plans, the review on its opening plan.
+const FAN_STUBS = { "./hand-layouts": stub("export const fanSlots = (count) => Array.from({ length: count }, () => ({ x: 0, rotate: 0, drop: 0 }));") };
+const CALL_STUBS = {
+  "../mat/card-fan": await transpiledUrl("app/mat/card-fan.tsx", FAN_STUBS),
+  "./quarterly-coaching": stub(`const PLANS = ${JSON.stringify(PLANS)}; export { PLANS }; export const COACHING = { calls: 4, every: 2 };
+    export const planById = (id) => PLANS.find((plan) => plan.id === id) ?? PLANS[0]; export const currentPlan = (review) => review.calls.at(-1); export const reviewDamage = () => 4;`),
+};
 
 const dom = installFakeDom();
 Object.assign(dom.window, { setTimeout, clearTimeout, requestAnimationFrame: (callback) => setTimeout(callback, 0), cancelAnimationFrame: clearTimeout });

@@ -15,7 +15,7 @@ const { coach, currentPlan, playStretch, startReview } = await import("../../app
 const { attemptMilestones, weeklySetup } = await import("../../app/today/quarterly-raid.ts");
 const { EngineSession } = await import("../../app/mat/engine-session.ts");
 const { withEdition } = await import("../../app/play/editions.ts");
-const { fanSlots } = await import("../../app/mat/hand-layouts.ts");
+const { CardFan, fanArc } = await import("../../app/mat/card-fan.tsx");
 
 const content = JSON.parse(readFileSync(new URL("../../content/quarterly-review.json", import.meta.url), "utf8")).coaching;
 const weeklyBoss = JSON.parse(readFileSync(new URL("../../content/packs.json", import.meta.url), "utf8")).earnRules.weeklyBoss;
@@ -42,14 +42,28 @@ function elementsOf(node, found = []) {
   found.push(node);
   return elementsOf(node.props.children, found);
 }
+/** The cards the call's CardFan draws, one per plan (CardFan itself is not expanded in a tree). */
+const fanCardsOf = (tree) => { const fan = elementsOf(tree).find((element) => element.type === CardFan); return fan.props.items.map((item, index) => fan.props.renderCard(item, index)); };
 const textOf = (node) => Array.isArray(node) ? node.map(textOf).join("") : node && typeof node === "object" ? textOf(node.props?.children) : node == null || node === false ? "" : String(node);
 
-test("the fan deals the plans content lists, in its order, on the mat's fan arc, the plan in force marked", () => {
+test("the fan deals the plans content lists, in its order, the plan in force marked", () => {
   assert.equal(content.plans.length, 3, "three game plans; `calls` (4) counts the breaks, not the plans");
   const cards = coachingFanCards("all-out");
   assert.deepEqual(cards.map(({ id, name, call }) => ({ id, name, call })), content.plans.map(({ id, name, call }) => ({ id, name, call })));
   assert.deepEqual(cards.map((card) => card.current), [false, true, false]);
-  assert.deepEqual(cards.map(({ rotate, drop }) => ({ rotate, drop })), fanSlots(3, 0, 0).map(({ rotate, drop }) => ({ rotate, drop })));
+});
+
+test("the plans are laid out by the shared CardFan, on the mat's fan arc (one fan to maintain)", () => {
+  const { review, beats } = reviewAtFirstBreak();
+  const tree = CoachCall({ review, beats, names: ["Auntie", "Manager"], milestones: weeklyBoss.milestones, onCall: () => {}, onTakeOver: () => {} });
+  const fans = elementsOf(tree).filter((element) => element.type === CardFan);
+  assert.equal(fans.length, 1, "one CardFan holds the plans");
+  assert.deepEqual(fans[0].props.items, coachingFanCards(currentPlan(review)));
+  assert.equal(fans[0].props.label, "Pick a plan for the next 2 rounds");
+  const markup = renderToStaticMarkup(h(CoachCall, { review, beats, names: ["Auntie", "Manager"], milestones: weeklyBoss.milestones, onCall: () => {}, onTakeOver: () => {} }));
+  const slots = [...markup.matchAll(/<li class="card-fan__slot" style="--fan-r:([-\d.]+)deg;--fan-drop:([-\d.]+)px;--fan-i:(\d)">/g)].map(([, rotate, drop]) => ({ rotate: Number(rotate), drop: Number(drop) }));
+  assert.deepEqual(slots, fanArc(3), "each plan turned to its place on the arc");
+  assert.doesNotMatch(readFileSync(new URL("../../app/today/quarterly-review.css", import.meta.url), "utf8"), /fan-r|fan-drop|@keyframes/, "no second fan layout in the review's CSS");
 });
 
 test("at the first break every plan is a button naming it and its call; the current one says so", () => {
@@ -58,7 +72,7 @@ test("at the first break every plan is a button naming it and its call; the curr
   const plans = [...markup.matchAll(/<button type="button" class="(qr-plan[^"]*)">(.*?)<\/button>/g)].map(([, className, inner]) => ({ className, text: inner.replace(/<[^>]+>/g, "") }));
   assert.deepEqual(plans.map((plan) => plan.text), content.plans.map((plan) => `${plan.id === content.opening ? "Current plan" : ""}${plan.name}${plan.call}`));
   assert.deepEqual(plans.map((plan) => plan.className.includes("is-current")), content.plans.map((plan) => plan.id === content.opening));
-  assert.match(markup, /<ul class="qr-fan" aria-label="Pick a plan for the next 2 rounds">/);
+  assert.match(markup, /<ul class="card-fan" aria-label="Pick a plan for the next 2 rounds">/);
   assert.match(markup, /Call 1 of 4\./);
 });
 
@@ -67,7 +81,7 @@ test("picking a card files that plan as the coaching call", () => {
   const picked = [];
   const onCall = (planId) => { picked.push(planId); coach(review, planId); };
   const tree = CoachCall({ review, beats, names: ["Auntie", "Manager"], milestones: weeklyBoss.milestones, onCall, onTakeOver: () => {} });
-  const cover = elementsOf(tree).find((element) => element.type === "button" && textOf(element).includes("Cover up"));
+  const cover = fanCardsOf(tree).find((element) => element.type === "button" && textOf(element).includes("Cover up"));
   cover.props.onClick();
   assert.deepEqual(picked, ["cover-up"]);
   assert.equal(currentPlan(review), "cover-up");

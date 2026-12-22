@@ -370,7 +370,8 @@
       "forge",
       "story-mode",
       "saga"
-    ]
+    ],
+    "playsIn": "Upgrades play in your own matches against the computer: Quick Duels, Personnel sparring, the Corporate Ladder and the Job Board. Never in Story Mode, events, puzzles or friend duels."
   },
   "backdrops": [
     {

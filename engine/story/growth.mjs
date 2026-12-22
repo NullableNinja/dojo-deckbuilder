@@ -107,7 +107,7 @@ export function levelUpChoice(env, state) {
   });
   if (!options.length) options.push({ ...STEADY_PROGRESS });
   else if (state.tokens.offerRerolls > 0) options.push({ label: "Reroll the offer", internal: "rerollOffer" });
-  return { kind: "choice", source: "levelUp", title: `Level ${state.level}`, text: "Pick one perk.", options, tagMeter: tagPicks(env, state) };
+  return { kind: "choice", source: "levelUp", title: `Tier ${state.level}`, text: "Pick one perk.", options, tagMeter: tagPicks(env, state) };
 }
 
 /** Records a perk picked (its effects are applied by the caller, with the one effect applier). */

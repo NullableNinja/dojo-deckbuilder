@@ -417,16 +417,29 @@ export function readRoute(): SiteRoute {
   return route;
 }
 
+let lastNotified: string | null = null;
+
 const notify = () => {
   const route = readRoute();
+  lastNotified = serializeRoute(route);
   listeners.forEach((listener) => listener(route));
+};
+
+/**
+ * The browser's own moves (Back, Forward, a link, a typed address): a hash change fires BOTH popstate and hashchange,
+ * so the shell heard one move twice, and its second commit cut short the wait for a lazy page's heading (A11Y-D25).
+ * A move to the route already told is told once.
+ */
+const notifyMoved = () => {
+  if (serializeRoute(parseRoute(window.location.hash)) === lastNotified) return;
+  notify();
 };
 
 const installNativeListeners = () => {
   if (nativeListenersInstalled || typeof window === "undefined") return;
   nativeListenersInstalled = true;
-  window.addEventListener("popstate", notify);
-  window.addEventListener("hashchange", notify);
+  window.addEventListener("popstate", notifyMoved);
+  window.addEventListener("hashchange", notifyMoved);
 };
 
 export function subscribeToRoute(listener: (route: SiteRoute) => void) {
@@ -440,10 +453,12 @@ export function subscribeToRoute(listener: (route: SiteRoute) => void) {
 /** The history-state key an open sheet marks its own entry with (app/shell/overlay-history.ts); a new page never inherits it. */
 export const OVERLAY_STATE_KEY = "paperFuOverlay";
 
-const routeState = (transient = false) => {
-  const { [OVERLAY_STATE_KEY]: _overlay, ...kept } = (typeof window !== "undefined" ? window.history.state ?? {} : {}) as Record<string, unknown>;
-  return { ...kept, ...(transient ? { ddbTransientRoute: true } : { ddbRoute: true }) };
-};
+/**
+ * The state a new page's history entry starts with: its routing marker only. Everything else in history.state belongs to
+ * the entry that wrote it (an open sheet's mark, a screen's or the Story map's scroll, the "entry:" keys), so a new page
+ * never inherits it and Back finds each entry's own.
+ */
+const routeState = (transient = false) => (transient ? { ddbTransientRoute: true } : { ddbRoute: true });
 
 /**
  * Change only the browser address for a routed overlay without notifying the

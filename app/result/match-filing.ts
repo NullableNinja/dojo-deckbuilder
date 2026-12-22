@@ -13,7 +13,8 @@ import type { EngineSession } from "../mat/engine-session.ts";
 import { boutMerit, finishedBoutOf, noteFinishedBout } from "./finished-bouts.ts";
 import { FILED_WITHOUT_ID, KIND_FILERS, type FinishedEvent } from "./match-kind-filers.ts";
 import { foughtYourself } from "./merit-split.ts";
-import { recordPersonnel } from "../career/personnel.ts";
+import { recordFiling, type SealStep } from "../career/personnel.ts";
+import { filesPersonnel, personnelFiling } from "../career/personnel-filing.ts";
 import { saveStorage } from "../platform/save-store.ts";
 import { knockoutHp } from "../career/spare-uniform.ts";
 import { isPractice, noteRedoResult } from "./redo.ts";
@@ -29,10 +30,11 @@ type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 type FiledForge = { lines: unknown[]; awarded: unknown[] };
 
 /**
- * What filing a match did: its payroll (null without a career or for a match that does not pay), the Forge Five's
- * record, for the Daily Bout whether it was official, and the special match's own filing (app/result/match-kind-filers.ts).
+ * What filing a match did: its payroll (null without a career or for a match that does not pay), the step it made in
+ * its fighter's Personnel record (a reel's payoff reads it), the Forge Five's record, for the Daily Bout whether it was
+ * official, and the special match's own filing (app/result/match-kind-filers.ts).
  */
-export type FiledMatch = { resultId: string; payroll: Payroll | null; forge?: FiledForge; daily?: FiledDaily; event?: unknown; practice?: true };
+export type FiledMatch = { resultId: string; payroll: Payroll | null; seal?: SealStep; forge?: FiledForge; daily?: FiledDaily; event?: unknown; practice?: true };
 /** A Daily Bout's filing: whether it was the day's official result, Auto's share, and how it did against the challenge. */
 export type FiledDaily = { official: boolean; assisted: boolean; challenge?: DailyChallengeFiling | null };
 
@@ -41,7 +43,7 @@ type FilingDeps = {
   storage: Store | null;
   recordResult: (session: EngineSession) => Payroll | null;
   recordForge: (session: EngineSession) => FiledForge | void;
-  recordPersonnel: (session: EngineSession, resultId: string) => void;
+  recordPersonnel: (session: EngineSession, resultId: string) => SealStep | null | void;
   fileDaily: (result: NonNullable<ReturnType<typeof dailyResultOf>>) => boolean;
   /** The Daily Bout's challenge and its card (app/today/daily-reward.ts); left out, not checked (Node tests that do not exercise it). */
   fileChallenge?: (session: EngineSession, seat: number) => DailyChallengeFiling | null;
@@ -140,7 +142,7 @@ export function fileFinishedMatch(session: EngineSession, deps: FilingDeps = bro
     const how = bout.kind === "saga" && !foughtYourself(session.turnSplit(seat)) ? "watched" : undefined;
     noteFinishedBout({ ...bout, matchId: matchIdFor(session.setup), ...(pay ? { pay } : {}), ...(how ? { how } : {}) }, deps.storage);
   }
-  if (!session.setup.position) deps.recordPersonnel(session, resultId);
+  const seal = filesPersonnel(session.setup) ? deps.recordPersonnel(session, resultId) : null;
   const daily = dailyResultOf(session.game, session.setup, seat, { assisted });
   const kind = session.setup.event?.kind;
   // A match Auto played (fewer than half its turns by hand) counts its K.O.s at the Rivalry's Auto weight.
@@ -148,6 +150,7 @@ export function fileFinishedMatch(session: EngineSession, deps: FilingDeps = bro
   const event = kind && (session.setup.event?.id || FILED_WITHOUT_ID.has(kind)) && deps.fileEvent ? deps.fileEvent(kind, finishedEvent(session, seat, resultId, payroll)) : undefined;
   const filed: FiledMatch = {
     resultId, payroll,
+    ...(seal ? { seal } : {}),
     ...(forge && forge.lines.length ? { forge } : {}),
     ...(daily ? { daily: { official: deps.fileDaily(daily), assisted, challenge: deps.fileChallenge?.(session, seat) ?? null } } : {}),
     ...(event !== undefined ? { event } : {}),
@@ -184,7 +187,8 @@ export function browserDeps(overrides: Partial<FilingDeps> = {}): FilingDeps {
     storage: browserStorage(),
     recordResult: (session) => recordSessionResult(session),
     recordForge: (session) => { void import("../forge/forge-ledger-record").then(({ recordForgeMatch }) => recordForgeMatch(session)); },
-    recordPersonnel: (session, resultId) => recordPersonnel({ id: resultId, saved: session.save(), events: session.game.events, winner: session.game.winner, rounds: session.game.round, seat: session.setup.humanSeats[0] ?? 0, at: new Date().toISOString() }),
+    // A Story bout files under its match id, as Watch and Quick-file do, so one bout counts once however it was played.
+    recordPersonnel: (session, resultId) => recordFiling(personnelFiling(session, session.setup.humanSeats[0] ?? 0, resultId)),
     fileDaily: fileDailyResult,
     fileChallenge: (session, seat) => fileDailyChallenge(session.game as unknown as FinishedGame, session.setup, seat, localDayNumber(), browserRewardCareer()),
     fileEvent: (kind, event) => KIND_FILERS[kind]?.(event),
