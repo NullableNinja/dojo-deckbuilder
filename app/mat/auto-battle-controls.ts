@@ -67,6 +67,14 @@ export function handToAuto(session: AutoCapableSession, seat: number, styleId?: 
   return Boolean(session.setController!(seat, { kind: "auto", style: autoStyleById(styleId).id }));
 }
 
+/**
+ * "Let Auto play" from a decision sheet (it covers the AUTO button): the answer the engine gives by default to a
+ * decision waiting on `seat`, the one the mat files before Auto takes the seat. Null when nothing waits on the seat.
+ */
+export function defaultAnswerFor(session: AutoCapableSession, seat: number): string | null {
+  return !session.over && session.game.pendingChoice?.playerId === seat ? session.game.defaultChoice().optionId : null;
+}
+
 /** Take the seat back, in exactly the position Auto left it (Take over from here). */
 export function takeSeatBack(session: AutoCapableSession, seat: number) {
   return Boolean(session.setController?.(seat, PERSON));

@@ -3736,6 +3736,11 @@ body:has(.playtest-shell--live .match-result) > .playtest-vfx-layer--runtime { d
 .scene-reveal-dismiss:hover { transform: translate(-1px, -2px) rotate(-2deg); box-shadow: 7px 8px 0 var(--pf-stage-edge); }
 .scene-reveal-dismiss:focus-visible { outline: 3px solid #f0dca9; outline-offset: 4px; }
 .scene-reveal-hint { color: rgba(255, 250, 240, .65); font-size: 12px; }
+/* "Let Auto play": the reveal covers the AUTO button, so it offers Auto itself, quieter than "Got it". */
+.scene-reveal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.scene-reveal-auto { min-height: 44px; border: 2px solid color-mix(in srgb, var(--pf-on-ink) 70%, transparent); border-radius: 6px; padding: 0 16px; color: var(--pf-on-ink); background: transparent; font-family: var(--pf-label); font-size: 14px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+.scene-reveal-auto:hover { border-color: var(--pf-on-ink); }
+.scene-reveal-auto:focus-visible { outline: 3px solid #f0dca9; outline-offset: 4px; }
 .scene-reveal.is-leaving { pointer-events: none; }
 /* The rotated card keeps a gutter from the screen edge (it touched x=2 at 768-820 wide). */
 .scene-reveal-stage { padding-inline: 12px; }
@@ -3775,6 +3780,7 @@ body:has(.playtest-shell--live .match-result) > .playtest-vfx-layer--runtime { d
   .scene-reveal-copy h2 { font-size: 34px; }
   .scene-reveal-rule p { font-size: 15px; }
   .scene-reveal-dismiss { justify-content: center; }
+  .scene-reveal-actions { display: grid; }
   .scene-reveal-flavor { display: none; }
 }
 
