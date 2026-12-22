@@ -232,6 +232,14 @@
   *, *::before, *::after { box-sizing: border-box; }
   html { scroll-behavior: smooth; scrollbar-color: var(--pf-action) var(--pf-canvas-deep); scrollbar-width: thin; }
   body { margin: 0; min-width: 320px; }
+  /* App feel (mobile app-feel audit #2, #7): no pull-to-refresh or rubber-band past the bars, and no double-tap zoom. */
+  html, body { overscroll-behavior-y: none; }
+  html { touch-action: manipulation; }
+  /* App feel #6: a long press on a control is a press, not a text selection or the iOS callout ("Save image" on art).
+     Prose, rules text and card faces inside controls stay selectable. */
+  :is(.shell-top, .shell-bar, button, [role="tab"], a.button, .button) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  :is(button, [role="tab"], a) img { -webkit-touch-callout: none; }
+  :is(button, [role="tab"], a.button, .button) .pf-face { -webkit-user-select: text; user-select: text; }
   button, input, select, textarea { font: inherit; }
   button { color: inherit; }
   img { display: block; max-width: 100%; }
