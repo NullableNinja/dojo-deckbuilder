@@ -24,6 +24,8 @@ const STUBS = {
   "../ui/paper-foley": stub("export const playFoley = () => {};"),
   "./bout-reel": stub("export const BEAT_MS = new Proxy({}, { get: () => 4 });"),
   "./bout-reel-stage": stub(`import { createElement as h } from '${REACT}'; export const posesFor = () => []; export const captionFor = () => 'caption'; export const BoutReel = ({ stamp, children }) => h('div', { className: 'stage' }, stamp, children);`),
+  "./reel-timing": stub("export const reelBeatMs = () => 4; export const reelLandsAtMs = () => 2;"),
+  "./impact": stub("export const KO_HOLD_MS = 5; export const KO_WORD = 'K.O.!';"),
   "./commentary": stub("export const ANNOUNCERS = {};"),
   "../platform/avatar-catalog": stub("export const AVATAR_IMAGES = {};"),
   "../ui/radio-keys": stub("export const radioArrowKeys = () => {};"),
