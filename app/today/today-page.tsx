@@ -5,7 +5,7 @@
 // register in app/today/today-rows.ts follow. Every record is read where it
 // already lives; nothing here files a result or decides a rule. Each tab keeps its record behind a "Your record"
 // disclosure (LP-8), so the page stays inside the phone budget.
-import { Suspense, useCallback, type ReactNode } from "react";
+import { Suspense, useCallback, type ReactNode, type SyntheticEvent } from "react";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
 import { memoOfTheDay } from "../../engine/run/memo.mjs";
 import { memoTwist } from "./memo-line.ts";
@@ -38,6 +38,7 @@ import { PfScreen, usePfScreen } from "../ui/pf-screen";
 const NightShift = lazyWithRetry(() => import("./today-night-shift"));
 const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const LONG_DAY = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
+const SHORT_DAY = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" });
 
 type TabId = "contract" | "contracts" | "weekly";
 
@@ -47,15 +48,24 @@ function Face({ catalogId }: { catalogId: string }) {
   return <span className="today-face" aria-hidden="true">{art && <img src={art} alt="" loading="lazy" decoding="async" {...facingProps(art)} />}</span>;
 }
 
+/** Reward history as a 44px icon chip on a phone screen's one-line head (a ledger page with a tick). */
+function RewardsIcon() {
+  return <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6 3h9l3 3v15H6z M9 9h6 M9 13h6 M9 17h3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>;
+}
+
+/** An opened fold at the end of a screen's body is brought into view there (it opens below the body's edge). */
+function showOpenedFold(event: SyntheticEvent<HTMLDetailsElement>) {
+  const fold = event.currentTarget;
+  if (!fold.open) return;
+  const still = document.documentElement.matches('[data-motion="reduced"]') || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  requestAnimationFrame(() => fold.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" }));
+}
+
 /**
  * The Memo of the Day: today's one twist on every Corporate Ladder run. It pays nothing extra. It sits under the day's
  * fight (W2-05), with a plain link to write your own house rules (Office Memos) on the Friends desk, where they play
  * (docs/design/plain-english-features.md).
  */
-/** Reward history as a 44px icon chip on a phone screen's one-line head (a ledger page with a tick). */
-function RewardsIcon() {
-  return <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6 3h9l3 3v15H6z M9 9h6 M9 13h6 M9 17h3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>;
-}
 
 function MemoOfTheDay({ now, builder }: { now: Date; builder: boolean }) {
   const memo = memoOfTheDay(now);
@@ -182,6 +192,7 @@ export default function TodayPage({ schedule }: { schedule?: ScheduleActivity | 
 
   // On a phone held upright the Daily Bout is a screen (mobile app-feel #1): the head is one line, the date and a
   // Reward history chip, with the tabs under it; the day's house rule and the rest of today scroll in its body.
+  const openSentence = remaining ? `${remaining} thing${remaining === 1 ? "" : "s"} still open today.` : "All caught up for today.";
   const screen = phoneScreen && tab === "contract" && contractOfTheDay(date, open("campaigns")) === "daily-bout";
   const memo = <MemoOfTheDay now={date} builder={open("duel")} />;
   const alsoToday = rows.length > 0 && <ul className="today-rows" aria-label="Also today">{rows.map(({ row, status }) => <li key={row.id} className={status.done ? "is-done" : ""}>
@@ -189,16 +200,22 @@ export default function TodayPage({ schedule }: { schedule?: ScheduleActivity | 
     </li>)}</ul>;
   return <main className={`page-shell shell today-page${screen ? " is-screen" : ""}`} aria-labelledby="today-title">
     <header className="today-head">
-      <span className="eyebrow">{LONG_DAY.format(date)}</span>
+      {/* On a phone screen's one-line head: a short date (never wraps) and a short count (may shrink); the full
+          words stay for screen readers. */}
+      {screen
+        ? <span className="eyebrow"><span aria-hidden="true">{SHORT_DAY.format(date)}</span><span className="sr-only">{LONG_DAY.format(date)}</span></span>
+        : <span className="eyebrow">{LONG_DAY.format(date)}</span>}
       <h1 id="today-title">Today.</h1>
-      {work.ready && <p>{remaining ? `${remaining} thing${remaining === 1 ? "" : "s"} still open today.` : "All caught up for today."}</p>}
+      {work.ready && (screen
+        ? <p><span aria-hidden="true">{remaining ? `${remaining} open` : "All done"}</span><span className="sr-only">{openSentence}</span></p>
+        : <p>{openSentence}</p>)}
       {screen
         ? <a className="today-rewards-chip" href={serializeRoute({ page: "today", schedule: "rewards" })} aria-label="Reward history"><RewardsIcon /></a>
         : <a className="today-rewards-link" href={serializeRoute({ page: "today", schedule: "rewards" })}>Reward history <span aria-hidden="true">→</span></a>}
     </header>
     {tab && <PageTabs id="today" label="Today's work" className="today-tabs" tabs={tabs} value={tab} onChange={switchTab}>
       {tab === "contract" && <ContractOfTheDay now={now} nightShift={open("campaigns")} screen={screen} extras={<>
-        <details className="reference-disclosure today-memo-fold"><summary>House rules today <span aria-hidden="true">›</span></summary>{memo}</details>
+        {memoOfTheDay(date).id && <details className="reference-disclosure today-memo-fold" onToggle={showOpenedFold}><summary>House rules today</summary>{memo}</details>}
         {alsoToday}
       </>} />}
       {tab === "contracts" && <Contracts day={day} />}
