@@ -191,8 +191,6 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
     "desk-drawer",
     // Play showed the mat when this tab last unloaded, so a reload reopens the kept match (app/play/play-opening.ts).
     "play-mat-on-screen",
-    // Taps on Home's goal line this visit (app/home/home-goal.tsx): read in a debug panel, never sent anywhere.
-    "home-goal-taps",
     // The sign-in reminder has shown in this tab (it shows at most once per visit).
     "signin-reminder-shown",
     // A sign-in link merged this device with the account: the ID card opens on "Welcome back" after the reload, once.

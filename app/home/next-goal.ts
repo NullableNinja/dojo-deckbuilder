@@ -7,9 +7,9 @@ import type { SiteRoute } from "../shell/routing.ts";
 
 export type HomeGoal = {
   id: string;
-  /** "120 Merit to your next Gold Star" or "21 cards to finish Iron Wall": the number first. */
+  /** "Gold Star · 2,800 Merit" or "Gold Star · Iron Wall 37/62": the reward first, so a phone's ellipsis never hides it. */
   label: string;
-  /** "about 2 wins", or what completing it pays. */
+  /** "about 2 wins", or "25 cards to go". */
   detail: string;
   /** 0..1, for the bar. */
   fraction: number;
@@ -17,36 +17,41 @@ export type HomeGoal = {
 };
 
 const COLLECTION: SiteRoute = { page: "collection", tab: "packs" };
+const count = (value: number) => value.toLocaleString("en-US");
+/** The Gold Stars some rewards pay, named: "Gold Star", "2 Gold Stars", or "" when they pay none. */
+function goldStars(rewards: readonly { kind: string; count?: number }[]) {
+  const stars = rewards.filter((reward) => reward.kind === "gold-star").reduce((sum, reward) => sum + (reward.count ?? 1), 0);
+  return stars === 0 ? "" : stars === 1 ? "Gold Star" : `${stars} Gold Stars`;
+}
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 const WIN_MERIT = Number((economy.packs.earnRules.matchResults.win as Record<string, number>).merit) || 0;
 
 /** "about 2 wins" for this much Merit, at a won match's base pay (difficulty can pay more, hence "about"). */
-export const winsFor = (merit: number) => (WIN_MERIT > 0 ? `about ${Math.max(1, Math.ceil(merit / WIN_MERIT))} ${Math.ceil(merit / WIN_MERIT) > 1 ? "wins" : "win"}` : "");
+export const winsFor = (merit: number) => (WIN_MERIT > 0 ? `about ${count(Math.max(1, Math.ceil(merit / WIN_MERIT)))} ${Math.ceil(merit / WIN_MERIT) > 1 ? "wins" : "win"}` : "");
 
 /** Every milestone of the level track in order (a career at 0 Merit has them all ahead). */
 const TRACK = economy.upcomingMilestones({ merit: 0, claimedQuarters: [] } as unknown as CareerState, 10_000);
-const paysStar = (milestone: Milestone) => milestone.rewards.some((reward) => reward.kind === "gold-star");
+const paysStar = (milestone: Milestone) => goldStars(milestone.rewards) !== "";
 
 /**
  * The next Gold Star the level track pays, as a goal: Merit to go, and the bar from the Gold Star before it (or the
  * start). Only Gold Stars: Today's Work already names the next Clearance unlock, so Home never says it twice.
  */
-function goldStarGoals(state: CareerState, count: number): HomeGoal[] {
-  const ahead = economy.upcomingMilestones(state, 10_000).filter((milestone) => paysStar(milestone) && milestone.merit > state.merit).slice(0, count);
+function goldStarGoals(state: CareerState, limit: number): HomeGoal[] {
+  const ahead = economy.upcomingMilestones(state, 10_000).filter((milestone) => paysStar(milestone) && milestone.merit > state.merit).slice(0, limit);
   return ahead.map((milestone, index) => {
     const before = index > 0 ? ahead[index - 1].merit : Math.max(0, ...TRACK.filter((entry) => paysStar(entry) && entry.merit <= state.merit).map((entry) => entry.merit));
     const remaining = milestone.merit - state.merit;
-    return { id: `track:${milestone.key}`, label: `${remaining} Merit to ${index === 0 ? "your next" : "a"} Gold Star`, detail: winsFor(remaining), fraction: clamp((state.merit - before) / Math.max(1, milestone.merit - before)), route: { page: "collection", tab: "record" } };
+    return { id: `track:${milestone.key}`, label: `${goldStars(milestone.rewards)} · ${count(remaining)} Merit`, detail: winsFor(remaining), fraction: clamp((state.merit - before) / Math.max(1, milestone.merit - before)), route: { page: "collection", tab: "record" } };
   });
 }
 
-/** Each open, unfinished series as a goal: cards owned of the series, and what finishing it pays. */
+/** Each open, unfinished series that pays a Gold Star as a goal: cards owned of the series, and the cards to go. */
 function seriesGoals(state: CareerState): HomeGoal[] {
-  return economy.seriesStatus(state).filter((series) => series.unlocked && !series.complete && !series.retired && series.total > 0).map((series) => ({
+  return economy.seriesStatus(state).filter((series) => series.unlocked && !series.complete && !series.retired && series.total > 0 && goldStars(series.rewards)).map((series) => ({
     id: `series:${series.id}`,
-    // The number first, so a narrow screen's ellipsis cuts the series name, not the count.
-    label: `${series.total - series.owned} ${series.total - series.owned === 1 ? "card" : "cards"} to finish ${series.name}`,
-    detail: `${series.owned} of ${series.total} collected`,
+    label: `${goldStars(series.rewards)} · ${series.name} ${count(series.owned)}/${count(series.total)}`,
+    detail: `${count(series.total - series.owned)} ${series.total - series.owned === 1 ? "card" : "cards"} to go`,
     fraction: clamp(series.owned / series.total),
     route: { ...COLLECTION, seriesId: series.id },
   }));
@@ -54,12 +59,18 @@ function seriesGoals(state: CareerState): HomeGoal[] {
 
 /**
  * The goals ahead, nearest first: the next Gold Stars the level track pays and the open series, sorted by how close to
- * done each is. Empty when there is no career or nothing left to earn.
+ * done each is, only those whose page `opens` (a locked page is never a goal's link). A list of more than one keeps the
+ * next level-track Gold Star even when series are nearer, so the level track is never pushed out. Empty when there is
+ * no career or nothing left to earn.
  */
-export function goalsAhead(state: CareerState | null, count = 4): HomeGoal[] {
+export function goalsAhead(state: CareerState | null, limit = 4, opens: (route: SiteRoute) => boolean = () => true): HomeGoal[] {
   if (!state) return [];
-  return [...goldStarGoals(state, count), ...seriesGoals(state)].sort((left, right) => right.fraction - left.fraction).slice(0, count);
+  const byNearest = (left: HomeGoal, right: HomeGoal) => right.fraction - left.fraction;
+  const track = goldStarGoals(state, limit).filter((goal) => opens(goal.route));
+  const nearest = [...track, ...seriesGoals(state).filter((goal) => opens(goal.route))].sort(byNearest).slice(0, limit);
+  const keepsTrack = limit < 2 || !track.length || nearest.some((goal) => goal.id.startsWith("track:"));
+  return keepsTrack ? nearest : [...nearest.slice(0, limit - 1), track[0]].sort(byNearest);
 }
 
 /** The one goal Home shows: the nearest of the goals ahead, or null. */
-export const nearestGoal = (state: CareerState | null) => goalsAhead(state, 1)[0] ?? null;
+export const nearestGoal = (state: CareerState | null, opens?: (route: SiteRoute) => boolean) => goalsAhead(state, 1, opens)[0] ?? null;
