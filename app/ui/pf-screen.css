@@ -1,0 +1,28 @@
+/* Phone screens (app/ui/pf-screen.tsx, mobile app-feel #1): head | body | action, only the body scrolls. Tokens only,
+   both themes; the rows draw no surface of their own, so each route keeps its paper. */
+@layer components {
+  /* --pf-screen-height is measured by the screen itself (pf-screen.tsx); until then the screen takes its content's height. */
+  .pf-screen { --pf-screen-gap: 10px; --pf-screen-height: auto; }
+  .pf-screen, .pf-screen-head, .pf-screen-body, .pf-screen-action { display: contents; }
+}
+
+@layer responsive {
+  @media (max-width: 760px) and (min-height: 501px) {
+    .pf-screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--pf-screen-gap); height: var(--pf-screen-height); min-height: 0; }
+    .pf-screen-head, .pf-screen-body, .pf-screen-action { display: grid; align-content: start; gap: var(--pf-screen-gap); min-width: 0; }
+    /* Each part keeps its own row, so a screen without a head still gives the body the stretching row. */
+    .pf-screen-head { grid-row: 1; }
+    .pf-screen-body { grid-row: 2; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 12px; }
+    .pf-screen-action { grid-row: 3; }
+    /* The action is part of the layout: a hairline over it says the body scrolls beneath, never a floating bar. */
+    .pf-screen-action { padding-top: 10px; border-top: 1px solid var(--pf-line); }
+    .pf-screen-action > :is(button, a, .button) { width: 100%; }
+    /* The page's own foot room (a page shell's bottom padding and margin) is dead space under a screen. */
+    .page-shell:has(.pf-screen) { min-height: 0; padding-bottom: 0; margin-bottom: 0; }
+    /* A page's grid rows keep their own height above a screen; the screen takes the room that is left. */
+    :is(.page-shell, .page-tabs-shell, .page-tabpanel):has(.pf-screen) { align-content: start; }
+    .page-tabpanel:has(> .pack-counter > .pf-screen, > .pf-screen) { padding-bottom: 0; }
+    /* A fixed screen has nothing to scroll back to the top of. */
+    body:has(.pf-screen) .back-to-top { display: none; }
+  }
+}

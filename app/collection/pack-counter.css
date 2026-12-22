@@ -133,3 +133,17 @@
   }
   @keyframes pack-counter-bag-in { from { opacity: .4; transform: translateY(8px) scale(.96); } }
 }
+
+/* Phones held upright (mobile app-feel #1): the Packs tab is a screen (app/ui/pf-screen.tsx). The counter, the series
+   and what was collected lately scroll in its body; Open is the action row, in the layout, never pinned over the bag. */
+@layer responsive {
+  @media (max-width: 760px) and (min-height: 501px) {
+    .pack-counter.is-screen { margin-bottom: 0; }
+    .pf-screen-action .pack-counter-open { position: static; }
+    /* The bag follows the series' name and count, so the hero is on the first screen; the pack's contents, the next
+       unlock and the wallet come after it (the copy box gives its lines to the hero's single column). */
+    .pack-counter.is-screen .pack-counter-copy { display: contents; }
+    .pack-counter.is-screen .pack-counter-hero > :is(.pack-counter-bag, .pack-counter-step) { order: 1; }
+    .pack-counter.is-screen .pack-counter-copy > :is(.pack-counter-contents, .pack-counter-next) { order: 2; }
+  }
+}

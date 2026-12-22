@@ -4,11 +4,12 @@
 import { useEffect, useRef } from "react";
 
 import type { ActPageView } from "./story-act-page.ts";
+import { scrollPageTo } from "../ui/page-scroll";
 
 export function SagaActFiled({ page, onContinue }: { page: ActPageView; onContinue: () => void }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   // The page reads from its top: the screen scrolls there and focus moves to the heading.
-  useEffect(() => { window.scrollTo(0, 0); headingRef.current?.focus({ preventScroll: true }); }, []);
+  useEffect(() => { scrollPageTo(0); headingRef.current?.focus({ preventScroll: true }); }, []);
   return <section className="saga-act-filed" aria-labelledby="saga-act-filed-title">
     <div className="saga-act-filed-paper">
       <span className="saga-eyebrow">Night Book · Act {page.act}</span>
