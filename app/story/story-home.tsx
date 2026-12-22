@@ -21,7 +21,8 @@ import { WorldBulletins, type Bulletin } from "./story-world";
 import { sagaNames } from "./story-assets";
 import { SAGA_KEY, V1_KEY, actsOpened, arcGrantKey, arcHandoff, chapterStamp, nextOnDocket, sagaSpine } from "../../engine/story/saga.mjs";
 import { usePaperToast } from "../ui/paper-toast-context";
-import { SagaChapterPlay, type BoutFile, type BoutWay } from "./story-play";
+import { SagaChapterPlay, type BoutExtra, type BoutFile, type BoutWay } from "./story-play";
+import { dropAhead } from "./story-odds";
 import { boutContext, boutOnMat, launchSagaBout, takeOverSagaBout, resumeSagaBout, sagaBoutResult, SAGA_EVENT, type SagaBout } from "./story-launch";
 import { useBoardBoutReturn } from "./story-bout-return";
 import {
@@ -62,7 +63,7 @@ const SagaFinale = lazyWithRetry(() => import("./story-finale").then((module) =>
 
 /** A run that has just ended, kept on screen for its receipt after the Saga has filed it; `arcComplete` when it won the arc. */
 type Finished = { run: SagaRun; granted: number; won: boolean; arcComplete: ArcCompleteView | null; shardFiled: boolean; foil: string | null; worldChanges: WorldBulletinRecord[] };
-type Watching = { bout: SagaBout; key: string; file: BoutFile; from?: NonNullable<ReturnType<typeof matSave>>; onward?: boolean };
+type Watching = { bout: SagaBout; key: string; file: BoutFile; foresee?: BoutExtra["foresee"]; from?: NonNullable<ReturnType<typeof matSave>>; onward?: boolean };
 
 /** Files whatever is waiting: a bout result the mat noted, then a run that has ended. Idempotent. */
 /** The Saga on screen, and the run just finished (its receipt) when there is one. */
@@ -239,17 +240,17 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
     return true;
   };
 
-  const onBout = (bout: SagaBout, how: BoutWay, file: BoutFile, failed?: () => void) => {
+  const onBout = (bout: SagaBout, how: BoutWay, file: BoutFile, { failed, foresee }: BoutExtra = {}) => {
     if (!saga.run) return;
     const key = boutKey(saga.run);
     if (saveStorage.available && !atRunStep(readSaga(), key)) { void takeStored(); return; }
-    if (how === "watched" || how === "onward") { setWatching({ bout, key, file, onward: how === "onward" }); return; }
+    if (how === "watched" || how === "onward") { setWatching({ bout, key, file, foresee, onward: how === "onward" }); return; }
     if (how === "brief") { fileBrief(bout, key, env.pkg.chapters.get(saga.run.chapterId)?.title ?? "", file, failed); return; }
     // Hand back: the bout taken over and left on the mat finishes in Ringside from where it stands; the mat lets it go.
     if (how === "handback") {
       const from = matSave(key);
-      if (!from) { setWatching({ bout, key, file }); return; }
-      setWatching({ bout, key, from, file: (result) => { clearMatSave(from.raw); return file(result); } });
+      if (!from) { setWatching({ bout, key, file, foresee }); return; }
+      setWatching({ bout, key, from, foresee, file: (result) => { clearMatSave(from.raw); return file(result); } });
       return;
     }
     const state = runState(env, saga.run);
@@ -265,6 +266,8 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
       resumeSaved: !watched.from || !isSameMatSave(watched.from.raw),
       beforeOpen: () => {
         const marked = markBoutOut(watched.key);
+        // The player finishes this bout on the mat: its result, measured ahead from the reel, is no longer the one.
+        dropAhead();
         setWatching(null);
         if (marked) sagaHaptic(still, [10, 40, 10]);
         return marked;
@@ -321,6 +324,7 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
         />
       {watching && <Suspense fallback={<p className="saga-watch-loading" role="status">Setting up the bout…</p>}>
         <SagaWatch key={watching.key} bout={watching.bout} boutKey={watching.key} place={chapterPlace} onward={watching.onward} onFile={(result) => watching.file({ ...result, how: "watched" })} onClose={() => setWatching(null)}
+          onOutcome={watching.foresee}
           onTakeOver={(save) => takeOver(watching, save)} from={watching.from?.save ?? null} />
       </Suspense>}
     </div>;

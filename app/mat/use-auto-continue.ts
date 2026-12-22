@@ -11,6 +11,7 @@ import { autoBattle, takeOverSave, type AutoBout, type Reel, type SessionTable }
 import { takeOverOnMat } from "../ladder/ladder-launch";
 import { chainFiling, chainStep, fileChainBout, markBoutWatched, nextIsFight, startChain, stopChain, withOrders } from "./auto-continue";
 import { reelWatch, type ReelWatch } from "../ladder/ladder-reel-watch";
+import { chainReelKey, chainReelPlace } from "../ladder/ladder-reel-resume.ts";
 import { watchPace, type ReelSeen } from "../ladder/ladder-merit-stamp";
 import { reelPlannedSeconds } from "./reel-timing";
 import { afterHandBack, readOrdersPreference, writeOrdersPreference, type OrdersView, type StandingOrders, type StopReason } from "../ladder/ladder-orders";
@@ -33,16 +34,18 @@ type PreparedStep = { before: FieldRun; next: ReturnType<typeof chainStep>; bout
 
 export type AutoContinue = ReturnType<typeof useAutoContinue>;
 
-/** What the Watch reel reports to its watch verdict (app/ladder/ladder-reel-watch.ts). */
-const reelReports = (seen: { current: ReelWatch }, reel: Reel | null) => ({
+/** What the Watch reel reports to its watch verdict (app/ladder/ladder-reel-watch.ts), and its place for a reload. */
+const reelReports = (seen: { current: ReelWatch }, reel: Reel | null, place: ReturnType<typeof chainReelPlace>) => ({
   /** Skip: it files as auto-continue. */
   reelSkip() { seen.current.skip(); },
   /** Its speed (its rate control): the fastest it ran at sets its credit. */
   reelPace(speed: number) { seen.current.pace(speed); },
   /** Its seconds played on screen, which count toward the level. */
-  reelPlayed(seconds: number) { seen.current.played(seconds); },
-  /** It showed beat `index`: its last beat makes the watch verdict final. */
-  reelBeat(index: number) { if (reel && index >= reel.beats.length - 1) seen.current.finish(); },
+  reelPlayed(seconds: number) { place.played(seconds, seen.current); },
+  /** It showed beat `index`: kept for a reload, and its last beat makes the watch verdict final. */
+  reelBeat(index: number) { if (!reel) return; place.beat(index, reel.beats.length - 1, seen.current); if (index >= reel.beats.length - 1) seen.current.finish(); },
+  /** The beat the reel opens at: a reel left mid-bout (a reload) comes back at its beat. */
+  reelStart: place.initialBeat(),
 });
 
 /** What the player saw of a Watch reel, as its bout files: watched when on screen to its last beat, never skipped or
@@ -94,8 +97,8 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
   const [failed, setFailed] = useState(false);
   const [visible, setVisible] = useState(() => typeof document === "undefined" || document.visibilityState !== "hidden");
   const pendingStep = useRef<PreparedStep | null>(null);
-  /** Whether the Watch view's reel is being watched: Skip or the page hidden while it plays file it as auto-continue. */
-  const seen = useRef(reelWatch(now));
+  /** Whether the Watch view's reel is being watched (Skip or the page hidden file it as auto-continue), and its place. */
+  const [seen, place] = [useRef(reelWatch(now)), useRef(chainReelPlace())];
   const timer = useRef<number | undefined>(undefined);
   const handBackWanted = useRef(false);
   const stopHeading = useRef<HTMLHeadingElement>(null);
@@ -124,7 +127,7 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
     return () => window.clearTimeout(timer);
   }, [stop]);
 
-  const clearReel = () => { pendingStep.current = null; setReel(null); };
+  const clearReel = () => { pendingStep.current = null; setReel(null); place.current.forget(); };
   const payoff = useChainPayoff(reel, () => pendingStep.current?.bout ?? null, () => watchOf(seen.current, reel), names);
   const resetHandBack = () => { handBackWanted.current = false; setHandBack(false); };
   const halt = (current: FieldRun, reason: StopReason) => {
@@ -176,7 +179,7 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
     const prepared: PreparedStep = { before: current, next, bout };
     if (prepared.bout && view === "watch") {
       pendingStep.current = prepared;
-      seen.current.start(pageHidden());
+      place.current.start(chainReelKey(current), seen.current, pageHidden());
       setReel(prepared.bout.played.reel);
     } else fileStep(prepared);
   }
@@ -255,9 +258,9 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
       }
       window.requestAnimationFrame(() => { if (!document.activeElement || document.activeElement === document.body) ticker.current?.focus({ preventScroll: true }); });
     },
-    ...reelReports(seen, reel),
+    ...reelReports(seen, reel, place.current),
     /** It showed beat `index`: its last beat makes the watch verdict final, and works out the reel's payoff beat. */
-    reelBeat(index: number) { reelReports(seen, reel).reelBeat(index); payoff.beat(index); },
+    reelBeat(index: number) { reelReports(seen, reel, place.current).reelBeat(index); payoff.beat(index); },
     /** What the bout will do for the fighter (docs/decisions/gold-stars/reel-payoff.md), for the reel's finished frame. */
     payoff: payoff.shown,
     /** A watched bout is still provisional. Resume its exact board state on the mat and stop Standing Orders. */
