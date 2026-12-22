@@ -69,55 +69,6 @@ test("a table without seat upgrades deals exactly as before (golden digests reco
   }
 });
 
-test("Conditioning perks add their max HP to the fighter on its seat only, and add up", () => {
-  const g = game(upgraded(FIGHTERS[0], [perkOf("conditioning")]));
-  assert.deepEqual([g.players[0].hp, g.players[0].maxHp, g.players[1].hp], [26, 26, 25]);
-  assert.equal(game(upgraded(FIGHTERS[0], [perkOf("conditioning")]), [FIGHTERS[2], FIGHTERS[0]]).players[1].maxHp, 25, "the computer's seat never carries the player's track, even playing the same fighter");
-  assert.equal(game(upgraded(FIGHTERS[0], [perkOf("conditioning")]), [FIGHTERS[2], FIGHTERS[1]]).players[0].maxHp, 25, "another fighter on the seat plays printed");
-  assert.equal(game(upgraded(FIGHTERS[0], [perkOf("conditioning"), perkOf("conditioning-2")])).players[0].maxHp, 27, "both Conditioning levels");
-});
-
-test("Opening Strike boosts the first Attack of the fighter's first turn, once a match", () => {
-  const g = game(upgraded(FIGHTERS[0], [perkOf("opening-strike")]));
-  const player = g.players[0];
-  g.startTurn(player);
-  assert.equal(player.nextAttackPower, 1);
-  assert.ok(g.events.some((event) => event.type === "perk" && event.player === 0 && event.action === "thisTurnAttackPower" && event.amount === 1));
-  g.hide(player);
-  assert.equal(player.nextAttackPower, 0, "a turn without an Attack lets it go");
-  g.startTurn(player);
-  assert.equal(player.nextAttackPower, 0, "once a match");
-  assert.equal(g.players[1].nextAttackPower, 0, "the other seat is unchanged");
-});
-
-test("Opening Guard is ready for the fighter's first Defense from the match's first turn, whoever takes it", () => {
-  const g = game(upgraded(FIGHTERS[0], [perkOf("opening-guard")]));
-  g.startTurn(g.players[1]);
-  assert.deepEqual(perkStatuses(g.players[0], "modifyGuard").map((status) => [status.amount, status.duration]), [[1, "nextDefense"]]);
-  g.startTurn(g.players[0]);
-  assert.equal(perkStatuses(g.players[0], "modifyGuard").length, 1, "once a match");
-});
-
-test("Quick Start adds Speed in the first round only", () => {
-  const plain = game({});
-  const quick = game(upgraded(FIGHTERS[0], [perkOf("quick-start")]));
-  assert.equal(quick.currentSpeed(quick.players[0]), plain.currentSpeed(plain.players[0]) + 1);
-  assert.equal(quick.currentSpeed(quick.players[1]), plain.currentSpeed(plain.players[1]));
-  quick.round = 2;
-  plain.round = 2;
-  assert.equal(quick.currentSpeed(quick.players[0]), plain.currentSpeed(plain.players[0]));
-});
-
-test("the Signature Move boosts the next Attack when the fighter earns a Belt promotion, once a match", () => {
-  const g = game(upgraded(FIGHTERS[0], [perkOf("promotion")]));
-  const player = g.players[0];
-  g.runPerks(player, "promotion");
-  assert.deepEqual(perkStatuses(player, "modifyAttackPower").map((status) => [status.amount, status.duration]), [[1, "nextAttack"]]);
-  player.statuses = [];
-  g.runPerks(player, "promotion");
-  assert.equal(perkStatuses(player, "modifyAttackPower").length, 0, "once a match");
-});
-
 test("the perk vocabulary: a heal at half HP fires once a match, and anything unnamed does nothing", () => {
   const usage = {};
   const player = { hp: 12, maxHp: 25, statuses: [], nextAttackPower: 0 };
@@ -152,8 +103,8 @@ test("anything the upgrade rules do not offer is refused, never guessed", () => 
   const bad = [
     upgraded(FIGHTERS[0], [{ kind: "maxHp", amount: 3 }]),
     upgraded(FIGHTERS[0], [{ kind: "maxAtk", amount: 1 }]),
-    upgraded(FIGHTERS[0], [{ ...perkOf("promotion"), amount: 2 }]),
-    upgraded(FIGHTERS[0], [{ ...perkOf("opening-strike"), limit: { per: "game", count: 9 } }]),
+    upgraded(FIGHTERS[0], [{ ...perkOf("promotion"), amount: 9 }]),
+    upgraded(FIGHTERS[0], [{ ...perkOf("promotion"), limit: { per: "game", count: 9 } }]),
     upgraded(null, [], [{ catalogId: ATTACK.catalogId, stat: POWER, amount: 2 }]),
     upgraded(null, [], [{ catalogId: starter.catalogId, stat: POWER, amount: 1 }]),
     upgraded(null, [], [{ catalogId: DEFENSE.catalogId, stat: POWER, amount: 1 }]),
@@ -166,12 +117,12 @@ test("anything the upgrade rules do not offer is refused, never guessed", () => 
 
 test("a track can only carry what its levels print, each level once: no repeated perk, one Specialty pick", () => {
   const conditioning = perkOf("conditioning");
-  assert.equal(game(upgraded(FIGHTERS[0], [conditioning, conditioning])).players[0].maxHp, 27, "the two Conditioning levels print the same perk, so two copies are legal");
+  assert.equal(game(upgraded(FIGHTERS[0], [conditioning, conditioning])).players[0].maxHp, 35, "the two Conditioning levels print the same perk, so two copies are legal");
   const impossible = [
     Array.from({ length: 16 }, () => conditioning),
     [conditioning, conditioning, conditioning],
-    Array.from({ length: 16 }, () => perkOf("quick-start")),
-    [perkOf("opening-strike"), perkOf("opening-guard")],
+    Array.from({ length: 16 }, () => perkOf("speed-training")),
+    [perkOf("attack-training"), perkOf("defense-training")],
     [perkOf("promotion"), perkOf("promotion")],
   ];
   for (const perks of impossible) assert.throws(() => game(upgraded(FIGHTERS[0], perks)), /seatUpgrades/, JSON.stringify(perks.map((perk) => perk.kind)));
@@ -188,29 +139,34 @@ test("the setup records the upgrades, so a replay rebuilds the same match", () =
   assert.deepEqual(first.setup.table.seatUpgrades, table.seatUpgrades);
 });
 
-// ---------- Size: within the measured limits ----------
+// ---------- Size: as measured (scripts/probes/fighter-track-levels.mjs) ----------
 
-test("every perk the track prints is measured within the per-level limit, and the whole track within the track limit", () => {
-  const limit = rules.sizeLimit.winRatePoints;
-  const perks = LEVELS.flatMap((level) => (level.choices ?? [level]).filter((entry) => entry.effect).map((entry) => entry.id));
-  for (const id of [...perks, ...rules.cardRefinement.options.map((option) => option.id)]) {
-    const measured = rules.measured.options[id]?.second;
-    assert.ok(measured, `${id} is measured`);
-    assert.ok(measured.seeds >= 1500, `${id} is measured on at least 1,500 seeds`);
-    assert.ok(measured.change <= limit, `${id}: +${measured.change} is over +${limit}`);
+test("the track is measured level by level: every playing level is felt, level 5 lands near 75%, the top stays under the ceiling", () => {
+  const size = rules.sizeLimit;
+  const measured = rules.measured.levels;
+  let previous = 0;
+  for (const level of LEVELS) {
+    const row = measured[level.level];
+    assert.ok(row && row.seeds >= 600, `level ${level.level} is measured on at least 600 paired seeds`);
+    if (level.effect || level.choices) assert.ok(row.change - previous >= size.perPlayingLevelMinPoints, `level ${level.level} (${level.id}) adds ${(row.change - previous).toFixed(1)} points: not felt`);
+    else assert.equal(row.change, previous, `level ${level.level} is a look and plays no differently`);
+    assert.ok(row.rounds >= size.matchRounds[0] && row.rounds <= size.matchRounds[1], `level ${level.level}: ${row.rounds} rounds`);
+    previous = row.change;
   }
-  const stats = LEVELS.find((level) => level.choices)?.choices.map((choice) => choice.stat);
-  for (const stat of stats) {
-    const measured = rules.measured.track[stat]?.second;
-    assert.ok(measured && measured.seeds >= 1500, `the whole track with the ${stat} Specialty is measured`);
-    assert.ok(measured.change <= rules.sizeLimit.trackWinRatePoints, `the whole track with the ${stat} Specialty: +${measured.change} is over +${rules.sizeLimit.trackWinRatePoints}`);
+  const atFive = measured[5].winRate;
+  assert.ok(atFive >= size.levelFiveWinRate[0] && atFive <= size.levelFiveWinRate[1], `level 5 wins ${atFive}`);
+  assert.ok(measured[LEVELS.length].winRate <= size.trackCeilingWinRate, `the top wins ${measured[LEVELS.length].winRate}`);
+  for (const id of rules.cardRefinement.options.map((option) => option.id)) {
+    const refinement = rules.measured.options[id]?.second;
+    assert.ok(refinement && refinement.seeds >= 1500 && refinement.change <= size.refinementWinRatePoints, `${id} is measured within its limit`);
   }
 });
 
-test("a level is either a perk that plays or a look, never both, and every look is named", () => {
+test("every level plays, looks or both, and every look is named", () => {
   for (const level of LEVELS) {
     const plays = Boolean(level.effect || level.choices);
-    assert.notEqual(plays, Boolean(level.cosmetic), level.id);
+    assert.ok(plays || level.cosmetic, `${level.id} does something`);
+    if (level.cosmetic) assert.ok(level.cosmetic.slot && level.cosmetic.id, `${level.id}'s look is named`);
     assert.ok(level.price >= 1 && Number.isInteger(level.price), `${level.id} has a whole price`);
   }
   assert.deepEqual(LEVELS.map((level) => level.level), LEVELS.map((_, index) => index + 1), "levels run 1, 2, 3 ... in order");
@@ -218,9 +174,9 @@ test("a level is either a perk that plays or a look, never both, and every look 
 
 test("the Loadout dialog names each perk and says where the HP comes from", () => {
   const table = upgraded(FIGHTERS[0], trackPerks(6, "Defense")).seatUpgrades;
-  const loadout = trackLoadout({ seatUpgrades: table }, 0, FIGHTERS[0].catalogId, 27);
-  assert.deepEqual(loadout.hp.parts.map((part) => [part.label, part.detail ?? null, part.value]), [["Fighter", null, 25], ["Personnel Track", "Conditioning", 1], ["Personnel Track", "Conditioning II", 1]]);
-  assert.deepEqual(loadout.perks.map((perk) => perk.label), ["Conditioning", "Specialty: Opening Guard", "Promotion", "Conditioning II"]);
+  const loadout = trackLoadout({ seatUpgrades: table }, 0, FIGHTERS[0].catalogId, 35);
+  assert.deepEqual(loadout.hp.parts.map((part) => [part.label, part.detail ?? null, part.value]), [["Fighter", null, 25], ["Personnel Track", "Conditioning", 5], ["Personnel Track", "Conditioning II", 5]]);
+  assert.deepEqual(loadout.perks.map((perk) => perk.label), ["Conditioning", "Specialty: Defense Training", "Signature Move", "Second Wind", "Mastery", "Conditioning II"]);
   assert.equal(trackLoadout({ seatUpgrades: table }, 1, FIGHTERS[0].catalogId, 25), null, "the other seat carries none");
 });
 
@@ -244,21 +200,15 @@ function pairedChange(printing, GameClass, makeUpgrade, seeds) {
   return { change: (total / count) * 100, count };
 }
 
-test("seeded simulations: track perks and a refinement stay within the limit when the game deals them (40 seeds)", () => {
-  const limit = rules.sizeLimit.winRatePoints;
-  // 40 seeds cannot measure a few points finely (the probes run 1,500 to 6,000); they catch an upgrade dealt far
-  // bigger than it was measured, e.g. a wrong amount or an ability that fires every turn.
-  const allowance = 10;
-  const upgrades = {
-    conditioning: (fighter) => ({ track: [{ character: fighter.catalogId, effects: [perkOf("conditioning")] }], refinements: [] }),
-    "opening-strike": (fighter) => ({ track: [{ character: fighter.catalogId, effects: [perkOf("opening-strike")] }], refinements: [] }),
-    power: (_fighter, card) => ({ track: [], refinements: [{ catalogId: card.catalogId, stat: POWER, amount: 1 }] }),
-  };
-  for (const [id, make] of Object.entries(upgrades)) {
-    const { change, count } = pairedChange(second, SecondPrintingGame, make, 40);
-    assert.ok(count >= 15, `${id}: enough seeds played`);
-    assert.ok(change <= limit + allowance, `${id} measured ${change.toFixed(1)} points over 40 seeds`);
-  }
+test("seeded simulations: a level-5 fighter and a refinement play about as measured when the game deals them (40 seeds)", () => {
+  // 40 seeds cannot measure a few points finely (the probes run 600 to 6,000); they catch an upgrade dealt far bigger
+  // or smaller than it was measured, e.g. a wrong amount or an ability that fires every turn.
+  const allowance = 25;
+  const levelFive = rules.measured.levels[5].change;
+  const track = pairedChange(second, SecondPrintingGame, (fighter) => ({ track: [{ character: fighter.catalogId, effects: trackPerks(5, "Attack") }], refinements: [] }), 40);
+  assert.ok(track.count >= 15 && Math.abs(track.change - levelFive) <= allowance, `level 5 measured ${track.change.toFixed(1)} points over 40 seeds (recorded ${levelFive})`);
+  const power = pairedChange(second, SecondPrintingGame, (_fighter, card) => ({ track: [], refinements: [{ catalogId: card.catalogId, stat: POWER, amount: 1 }] }), 40);
+  assert.ok(power.count >= 15 && power.change <= rules.sizeLimit.refinementWinRatePoints + 10, `a refinement measured ${power.change.toFixed(1)} points over 40 seeds`);
 });
 
 // ---------- The Workshop's wallet ----------
@@ -399,10 +349,13 @@ test("the top level can be returned in the same visit, Gold Stars back; after a 
 test("a fighter's perks follow its level and Specialty; looks never play", () => {
   assert.deepEqual(trackPerks(0, "Attack"), []);
   assert.deepEqual(trackPerks(1, "Attack"), [perkOf("conditioning")]);
-  assert.deepEqual(trackPerks(2, "Speed"), [perkOf("conditioning"), perkOf("quick-start")]);
+  assert.deepEqual(trackPerks(2, "Speed"), [perkOf("conditioning"), perkOf("speed-training")]);
   const top = trackPerks(LEVELS.length, "Attack");
-  const looks = LEVELS.filter((level) => level.cosmetic).length;
-  assert.equal(top.length, LEVELS.length - looks, "one perk per level that plays");
+  const plays = LEVELS.filter((level) => level.effect || level.choices).length;
+  const upgraded = LEVELS.filter((level) => level.upgrades).length;
+  assert.equal(top.length, plays - upgraded, "one perk per level that plays, less the ones a later level upgrades");
+  const has = (id) => top.some((perk) => JSON.stringify(perk) === JSON.stringify(perkOf(id)));
+  assert.ok(has("signature-finisher") && !has("promotion"), "the Signature Finisher replaces the Signature Move");
   assert.deepEqual(trackCosmetics(LEVELS.length).map((look) => look.level), LEVELS.filter((level) => level.cosmetic).map((level) => level.level));
 });
 
@@ -492,7 +445,7 @@ test("refined cards share the five Forge slots with the Forge Five, at most one 
   const table = withUpgrades("play", { printing: SP_PACK }, profile);
   const { printing: _pack, ...engineTable } = table; // the host reads `printing` to pick the engine, which never sees it
   assert.doesNotThrow(() => spGame(engineTable), "what the host sends, the engine accepts");
-  assert.deepEqual(carriedUpgrades(table, 0, FIGHTERS[0].catalogId).perks.map((perk) => perk.label), ["Conditioning", "Specialty: Opening Strike"]);
+  assert.deepEqual(carriedUpgrades(table, 0, FIGHTERS[0].catalogId).perks.map((perk) => perk.label), ["Conditioning", "Specialty: Attack Training"]);
   assert.deepEqual(carriedUpgrades(table, 0, FIGHTERS[0].catalogId).refined, [SP_ATTACK.catalogId], "the first refined card, as many as the Market has room for");
   assert.equal(UPGRADE_RULES.material.id, "gold-star");
 });

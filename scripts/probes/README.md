@@ -19,3 +19,4 @@ area they probe changes. Each file's header says how to run it.
 - `action-groups-check.mjs`: browser check that action groups pair or stack deliberately (no straggler, 44px, no split labels) from 320 to 1440, light and dark.
 - `a11y-axe.mjs` (`npm run a11y:check`): axe-core WCAG 2.2 AA over every main route, the mat and the Field Agent menu, light and dark, phone and desktop; exits 1 on serious or critical. See `docs/qa/accessibility-2026-12.md`.
 - `a11y-manual.mjs` (`npm run a11y:manual`): the checks axe cannot make (visible focus on Tab, h1 and landmarks, 44px targets, 320px reflow, the Field Agent menu by keyboard). Report only.
+- `pack-counter-first-screen.mjs`: the Pack Counter's button and bag share the first screen (G1) at 360, 390 and 412, light and dark, veteran and fresh Level 2 saves; prints the button's top and the bag's bottom and exits 1 when the button covers the bag.

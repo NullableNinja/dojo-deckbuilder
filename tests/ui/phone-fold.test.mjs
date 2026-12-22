@@ -3,9 +3,10 @@
 // uses tokens only (both themes), keeps a 44px summary and has no green.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { importTranspiled } from "../helpers/import-transpiled.mjs";
 import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -17,13 +18,9 @@ const rules = readFileSync(join(root, "app/ui/phone-fold.css"), "utf8").replace(
 /** The component as plain JS, with the media query answered by `globalThis.phoneFoldIsPhone`. */
 async function loadFold() {
   const { outputText } = ts.transpileModule(source, { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
-  const dir = join(root, "node_modules/.cache/phone-fold-test");
-  mkdirSync(dir, { recursive: true });
-  const file = join(dir, "phone-fold.mjs");
-  writeFileSync(file, outputText
+  return importTranspiled("phone-fold-test", "phone-fold", outputText
     .replace(/^import\s+["']\.\/phone-fold\.css["'];?$/m, "")
     .replace(/^import\s+\{\s*useMediaQuery\s*\}\s+from\s+["']\.\/use-media-query["'];?$/m, "const useMediaQuery = () => globalThis.phoneFoldIsPhone === true;"));
-  return import(pathToFileURL(file).href);
 }
 const { PhoneFold, PHONE_FOLD_QUERY } = await loadFold();
 const render = (phone, props) => { globalThis.phoneFoldIsPhone = phone; return renderToStaticMarkup(h(PhoneFold, props, h("ol", null, h("li", null, "Declare the zone.")))); };

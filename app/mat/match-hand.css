@@ -436,6 +436,8 @@
 .playtest-shell--engine .belt-stripes .belt-stripe-blocker { color: var(--pf-ink); font-weight: 700; }
 .playtest-shell--engine .belt-stripes .button { justify-self: start; min-height: 48px; }
 .playtest-shell--engine .qd-action-pill .qd-pill-secondary.is-stripe { border-color: var(--pf-brass); }
+/* Cashing a Bad Habit for Focus: a brass side chip, never the ember lead. */
+.qd-action-pill-extras button.is-habit { border-color: var(--pf-brass); box-shadow: 3px 3px 0 var(--pf-brass); }
 
 /* Bosses: their art is a standee cutout (app/assets/fighters/<boss>/portrait.webp) or, failing that, a printed card. Never mirror
    it (a flipped card reads backwards); the Boss already stands on the right, facing the player. */
