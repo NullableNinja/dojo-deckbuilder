@@ -1,0 +1,21 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs /tmp/claude-0/s/488060100022/scratchpad/play-before /tmp/claude-0/s/488060100022/scratchpad/play-after
+
+✗ play-new-phone-360-dark.png: size 720x1784 -> 720x1728
+✗ play-new-phone-360-light.png: size 720x1784 -> 720x1728
+✗ play-new-phone-390-dark.png: 307212 of 1416480 pixels differ, in 780x1293 at 0,121
+✗ play-new-phone-390-light.png: 286374 of 1416480 pixels differ, in 780x1280 at 0,134
+✗ play-new-phone-412-dark.png: 318252 of 1613392 pixels differ, in 824x1293 at 0,121
+✗ play-new-phone-412-light.png: 297052 of 1613392 pixels differ, in 824x1280 at 0,134
+✗ play-new-phone-landscape-dark.png: size 1688x1332 -> 1688x1260
+✗ play-new-phone-landscape-light.png: size 1688x1332 -> 1688x1260
+✗ play-veteran-phone-360-dark.png: size 720x1810 -> 720x2200
+✗ play-veteran-phone-360-light.png: size 720x1810 -> 720x2200
+✗ play-veteran-phone-390-dark.png: size 780x1816 -> 780x2148
+✗ play-veteran-phone-390-light.png: size 780x1816 -> 780x2148
+✗ play-veteran-phone-412-dark.png: size 824x1958 -> 824x2192
+✗ play-veteran-phone-412-light.png: size 824x1958 -> 824x2192
+✗ play-veteran-phone-landscape-dark.png: size 1688x1358 -> 1688x1740
+✗ play-veteran-phone-landscape-light.png: size 1688x1358 -> 1688x1740
+8 identical, 16 different; diff images in /tmp/claude-0/s/488060100022/scratchpad/play-after-diff
