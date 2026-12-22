@@ -21,7 +21,8 @@ function fakeMeasure(fail = new Map()) {
   const pending = [];
   const measure = (setups, options) => {
     batches.push({ setups, ...options });
-    return new Promise((resolve) => pending.push(() => resolve(setups.map((setup) => (fail.has(setup) ? { error: fail.get(setup) } : odds(0.7))))));
+    const outcomes = new Promise((resolve) => pending.push(() => resolve(setups.map((setup) => (fail.has(setup) ? { error: fail.get(setup) } : odds(0.7))))));
+    return setups.map((_, at) => outcomes.then((each) => each[at]));
   };
   return { batches, measure, finish: async () => { while (pending.length) pending.shift()(); await tick(); } };
 }
@@ -129,4 +130,27 @@ test("the bouts a throw can reach: dry runs only, and most bouts that follow a t
   }
   assert.ok(followed > 10, `${followed} bouts followed a throw`);
   assert.ok(foreseen / followed >= 0.75, `${foreseen} of ${followed} were measured ahead`);
+});
+
+test("a measure cancelled while another runs, then asked for by a screen, is measured for it (Codex on #473)", async () => {
+  for (const sameTick of [false, true]) {
+    const { pool, made } = fakePool(1);
+    const outcomeOf = (error) => ({ error: error.message });
+    const cache = createOddsCache({
+      version: VERSION,
+      measure: (setups, { ahead, keys }) => setups.map((setup, at) => pool.run({ job: "story-odds-seeds", setup }, ahead ? "ahead" : "normal", keys[at]).then(() => odds(0.6), outcomeOf)),
+      onWanted: (key) => pool.promote(key, "normal"),
+    });
+    const answer = () => { const message = made.at(-1).sent.at(-1); made.at(-1).onmessage({ data: { id: message.id, result: [] } }); };
+    cache.oddsOf([{ key: "A", setup: "A" }, { key: "B", setup: "B" }], { ahead: true });
+    pool.cancel("ahead", CANCELLED);
+    if (!sameTick) await tick();
+    const [shown] = cache.oddsOf([{ key: "B", setup: "B" }]);
+    await tick();
+    answer();
+    await tick();
+    assert.equal(made.at(-1).sent.at(-1).setup, "B", `${sameTick ? "asked in the same tick" : "asked after"}: B is measured once A is done`);
+    answer();
+    assert.deepEqual(await shown, odds(0.6), "the bout card gets its odds, not 'unavailable'");
+  }
 });

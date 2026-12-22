@@ -14,10 +14,11 @@ export type OddsAsk<Setup> = { key: string; setup: Setup };
 /** One setup's measure in a batch: its odds, or why it could not be measured. */
 export type MeasureOutcome = Odds | { error: string };
 /**
- * Measures setups in one batch, an outcome per setup in the order asked. `ahead`: a measure made before any screen asks
- * (the bouts a throw can reach), which waits behind everything else and may be cancelled; `keys` name the setups.
+ * Measures setups in one batch: one outcome per setup, in the order asked, each settling on its own (a cancelled one
+ * does not wait for the rest). `ahead`: a measure made before any screen asks (the bouts a throw can reach), which waits
+ * behind everything else and may be cancelled; `keys` name the setups.
  */
-export type MeasureBatch<Setup> = (setups: Setup[], options: { ahead: boolean; keys: string[] }) => Promise<MeasureOutcome[]>;
+export type MeasureBatch<Setup> = (setups: Setup[], options: { ahead: boolean; keys: string[] }) => Promise<MeasureOutcome>[];
 /** A measure cancelled before it ran (a throw's landing was known): not a failure, and asked again it is measured. */
 export const CANCELLED = "cancelled";
 /** How often a page load measures a setup that keeps failing: once, then once more on the next view. */
@@ -74,27 +75,37 @@ export function createOddsCache<Setup>({ measure, store, version, onStoreFailure
     throw new Error(error);
   };
 
+  const cancelled = (outcome: MeasureOutcome | undefined) => (outcome as { error?: string } | undefined)?.error === CANCELLED;
+
+  /** Follows one setup's measure: its settled odds, or, cancelled after a screen asked for it, a new measure for that screen. */
+  function follow(key: string, setup: Setup, ahead: boolean, outcome: Promise<MeasureOutcome>) {
+    const entry = { ahead, odds: Promise.resolve(null as unknown as Odds) };
+    entry.odds = outcome.then((result) => {
+      if (measuring.get(key) === entry) measuring.delete(key);
+      if (cancelled(result) && !entry.ahead) return oddsOf([{ key, setup }])[0];
+      return settled(key, result);
+    });
+    // Each asker reports a failure itself (useOddsList: softFailure); a measure nobody waits on any more is not one.
+    entry.odds.catch(() => undefined);
+    measuring.set(key, entry);
+  }
+
   /**
    * The odds of each ask: known ones at once, ones being measured from that measure (a screen's ask brings a measure
    * made ahead forward), and the rest in one batch. A setup that has failed TRIES times this page load is not measured
    * again: it fails at once.
    */
-  const oddsOf = (asks: OddsAsk<Setup>[], { ahead = false } = {}): Promise<Odds>[] => {
+  function oddsOf(asks: OddsAsk<Setup>[], { ahead = false } = {}): Promise<Odds>[] {
     const spent = (key: string) => (failures.get(key) ?? 0) >= TRIES;
     const missing = asks.filter(({ key }, at) => !measured.has(key) && !measuring.has(key) && !spent(key) && asks.findIndex((other) => other.key === key) === at);
     if (!ahead) for (const { key } of asks) { const running = measuring.get(key); if (running?.ahead) { running.ahead = false; onWanted?.(key); } }
     if (missing.length) {
-      const batch = measure(missing.map(({ setup }) => setup), { ahead, keys: missing.map(({ key }) => key) });
-      missing.forEach(({ key }, at) => {
-        const odds = batch.then((outcomes) => settled(key, outcomes[at])).finally(() => measuring.delete(key));
-        // Each asker reports a failure itself (useOddsList: softFailure); a measure nobody waits on any more is not one.
-        odds.catch(() => undefined);
-        measuring.set(key, { odds, ahead });
-      });
+      const outcomes = measure(missing.map(({ setup }) => setup), { ahead, keys: missing.map(({ key }) => key) });
+      missing.forEach(({ key, setup }, at) => follow(key, setup, ahead, outcomes[at]));
     }
     return asks.map(({ key }) => (measured.has(key) ? Promise.resolve(measured.get(key)!)
       : measuring.get(key)?.odds ?? Promise.reject(new Error("Odds unavailable right now."))));
-  };
+  }
 
   return { known, oddsOf };
 }

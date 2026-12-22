@@ -51,7 +51,7 @@ function cacheFor(table: TableOptions) {
   let cache = caches.get(name);
   if (!cache) {
     cache = createOddsCache<BoutToPlay>({
-      measure: (setups, { ahead, keys }) => Promise.all(setups.map((setup, at) => measureOdds(setup, table, ahead ? "ahead" : "normal", keys[at]).catch(outcomeOf))),
+      measure: (setups, { ahead, keys }) => setups.map((setup, at) => measureOdds(setup, table, ahead ? "ahead" : "normal", keys[at]).catch(outcomeOf)),
       onWanted: (key) => pool.promote(key, "normal"),
       version: ODDS_VERSION,
       store: { read: () => saveStorage.getItem(ODDS_RECORD), write: (text) => saveStorage.setItem(ODDS_RECORD, text) },
