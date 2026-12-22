@@ -57,7 +57,11 @@ test("Saves says when this device last made a backup", () => {
 
 const playedOn = (days) => days.map((day, index) => ({ at: `2026-12-${String(day).padStart(2, "0")}T1${index % 10}:00:00.000Z` }));
 
-test("days of play count distinct days with a filed result after the last backup", () => {
+test("days of play count distinct local days with a filed result after the last backup", () => {
+  // One local day, early morning and late evening, whatever this machine's time zone: in UTC-6 (Chicago) the evening
+  // falls on the next UTC date, and it still counts as the same day of play.
+  const morning = new Date(2026, 11, 4, 0, 30).toISOString(), evening = new Date(2026, 11, 4, 23, 30).toISOString();
+  assert.equal(playDaysSince([{ at: morning }, { at: evening }], null), 1, "one local day");
   assert.equal(playDaysSince(playedOn([1, 1, 2, 3]), null), 3);
   assert.equal(playDaysSince(playedOn([1, 2, 3, 4]), "2026-12-02T23:00:00.000Z"), 2, "only after the backup");
   assert.equal(playDaysSince([{ at: null }, {}], null), 0);

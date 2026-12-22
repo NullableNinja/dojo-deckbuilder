@@ -5,6 +5,7 @@
 // on Saves quiets it for 7 days. Device bookkeeping only: never exported or synced. Framework-free.
 import { saveKey } from "./save-manifest.ts";
 import { defineRecord } from "./save-record.ts";
+import { localDay } from "../today/local-day.ts";
 
 /** What asking the browser to keep storage gave: kept, refused, or no such request in this browser. */
 export type PersistResult = "granted" | "denied" | "unsupported";
@@ -45,10 +46,13 @@ export function lastBackupWords(lastBackupAt: string | null, locale?: string) {
   return Number.isNaN(date.getTime()) ? "Not backed up yet" : `Last backed up: ${date.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" })}`;
 }
 
-/** The distinct days with a filed result (the career's receipts) after the last backup. */
+/**
+ * The distinct days with a filed result (the career's receipts) after the last backup, each on the player's own local
+ * calendar (the Daily's day, app/today/local-day.ts), so a late evening is never split across two days.
+ */
 export function playDaysSince(receipts: readonly { at?: string | null }[], lastBackupAt: string | null) {
-  const days = new Set(receipts.map((receipt) => receipt.at ?? "").filter((at) => at && (!lastBackupAt || at > lastBackupAt)).map((at) => at.slice(0, 10)));
-  return days.size;
+  const after = receipts.map((receipt) => receipt.at ?? "").filter((at) => at && (!lastBackupAt || at > lastBackupAt));
+  return new Set(after.map((at) => new Date(at)).filter((date) => !Number.isNaN(date.getTime())).map((date) => localDay(date))).size;
 }
 
 /**
