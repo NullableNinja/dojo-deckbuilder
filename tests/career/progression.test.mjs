@@ -391,5 +391,5 @@ test("a player below a mode's level is never offered a plain link into it after 
   assert.match(shell, /Boolean\(lock && \(!lock\.open \|\| awaitingReveal\(revealRecord, lock\)\)\)/);
   assert.match(source("../../app/shell/desk.tsx"), /content\.open\.map\(\(place\) => tile\(/, "the Desk links only to open places");
   assert.match(shell, /\{access\.forPage\("duel"\)\?\.open !== false && <button type="button" className="button ghost" onClick=\{\(\) => navigate\(\{ page: "duel" \}\)\}>Fight a friend<\/button>\}/, "Home's Fight a friend appears only once it is open");
-  assert.match(source("../../app/home/home-card-of-the-day.tsx"), /\{libraryOpen && <button type="button" className="button ghost" onClick=\{onBrowse\}>Browse the Card Library<\/button>\}/, "the Card of the Day's Library link appears only once it is open");
+  assert.match(source("../../app/home/home-card-of-the-day.tsx"), /\{libraryOpen && onBrowse && <button type="button" className="button ghost" onClick=\{onBrowse\}>Browse the Card Library<\/button>\}/, "the Card of the Day's Library link appears only once it is open");
 });
