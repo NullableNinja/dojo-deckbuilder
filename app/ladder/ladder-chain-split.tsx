@@ -5,7 +5,7 @@
 // filing and Take over stay app/mat/use-auto-continue.ts's (each bout still files once, when its reel closes).
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { AutoContinue } from "../mat/use-auto-continue";
-import { logBeforeReel } from "../mat/auto-continue";
+import { chainTally, logBeforeReel } from "../mat/auto-continue";
 import { CampaignControlStatus } from "../ui/campaign-control-status";
 import { radioArrowKeys } from "../ui/radio-keys";
 import { boutSetup, currentStop, isFight, type FieldRun } from "./ladder-run";
@@ -62,6 +62,14 @@ function LogDrawer({ entries: lines }: { entries: readonly OrderLogEntry[] }) {
   </details>;
 }
 
+/**
+ * The Merit the orders' bouts have paid this run, in the bar where the eye is while the chain plays (the header's chip
+ * is small and scrolls with the board). Not a live region: each bout's own stamp is announced as it lands.
+ */
+function RunTotal({ run }: { run: FieldRun }) {
+  return <p className="chain-split__total"><b>+{chainTally(run).merit.toLocaleString("en-US")} Merit</b> this run</p>;
+}
+
 export function ChainSplit({ run, chain }: { run: FieldRun; chain: AutoContinue }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const [speed, setSpeed] = useState<ReelRate>(2);
@@ -82,6 +90,7 @@ export function ChainSplit({ run, chain }: { run: FieldRun; chain: AutoContinue 
     </div>
     <div className="chain-split__bar" role="group" aria-label="Auto-continue controls" ref={chain.ticker} tabIndex={-1}>
       <CampaignControlStatus className="chain-split__tape" owner="orders" next={chain.handBack ? "You take the next bout." : brief ? "Brief view." : "Watch view."} />
+      <RunTotal run={run} />
       <button type="button" className="button primary chain-split__stop" onClick={chain.stopNow}>Stop</button>
       <button type="button" className="button ghost chain-split__hand-back" aria-pressed={chain.handBack} onClick={chain.toggleHandBack}>
         {/* A short screen shows "Me next"; the button's name stays the whole phrase. */}

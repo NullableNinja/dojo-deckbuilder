@@ -8,21 +8,29 @@ import type { MatchReceipt, Payroll, ResultSource } from "../career/career.ts";
 
 /**
  * What the player saw of an auto-battled bout: its reel watched to the end, and the fastest speed it ran at.
- * `seconds`: how long the reel was on screen, start to last beat; `beats`: how many beats the reel has (its credit is
- * keyed to both: engine/economy/watched-source.mjs).
+ * `seconds`: how long the reel played on screen; `planned`: how long it plays at 1x (app/mat/reel-timing.ts
+ * reelPlannedSeconds); its level credit is the one over the other (engine/economy/watched-source.mjs). `beats`: for the
+ * record.
  */
-export type ReelSeen = { watched: boolean; speed: number; seconds?: number; beats?: number };
+export type ReelSeen = { watched: boolean; speed: number; seconds?: number; planned?: number; beats?: number };
 
 /** A filing's source and options: what careerStore.fileResult and forecastResult take. */
-export type LadderFiling = { source: ResultSource; speed: number; watchedSeconds?: number; reelBeats?: number };
+export type LadderFiling = { source: ResultSource; speed: number; watchedSeconds?: number; reelSeconds?: number; reelBeats?: number };
+
+/** The share of its 1x length a watched reel played on screen (1 when not known): the run's commendation counts by it. */
+export const watchPace = (seen: ReelSeen) => (seen.watched && seen.seconds !== undefined && seen.planned ? Math.min(1, Math.round((100 * seen.seconds) / seen.planned) / 100) : 1);
+
+/** The watched source of each way a Ladder bout plays unwatched: the stop's reel, or the auto-continue chain. */
+const WATCHED: Partial<Record<ResultSource, ResultSource>> = { "ladder-auto": "ladder-watched", "auto-continue": "auto-continue-watched" };
 
 /**
- * How an auto-battled bout files: a reel watched to its end as `ladder-watched` at its speed, with its seconds and
- * beats; otherwise as `unwatched`: `ladder-auto` for the Ladder's own auto-battle, `auto-continue` for a bout on orders.
+ * How an auto-battled bout files: a reel watched to its end as the watched source of its way (`ladder-watched` for the
+ * stop's reel, `auto-continue-watched` for a bout on orders), with its seconds; otherwise as `unwatched`.
  */
 export function ladderFiling(seen: ReelSeen, unwatched: ResultSource = "ladder-auto"): LadderFiling {
   if (!seen.watched) return { source: unwatched, speed: 1 };
-  return { source: "ladder-watched", speed: seen.speed, ...(seen.seconds !== undefined ? { watchedSeconds: seen.seconds } : {}), ...(seen.beats ? { reelBeats: seen.beats } : {}) };
+  const optional = { ...(seen.seconds !== undefined ? { watchedSeconds: seen.seconds } : {}), ...(seen.planned ? { reelSeconds: seen.planned } : {}), ...(seen.beats ? { reelBeats: seen.beats } : {}) };
+  return { source: WATCHED[unwatched] ?? "ladder-watched", speed: seen.speed, ...optional };
 }
 
 /** The Merit the filed payroll paid for this bout, or null when it paid none. */

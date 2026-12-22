@@ -9,12 +9,15 @@ import { loadSecondPrintingGameData } from "../../engine/rules-loader.mjs";
 import { secondPrintingFingerprint } from "../../engine/fingerprint.mjs";
 import { baseRosterData } from "../fixtures/base-roster.mjs";
 
-// Recorded Dec 12 on sp-retire (from sp-switch 87896e89).
+// Recorded Dec 12 on sp-retire (from sp-switch 87896e89). Re-recorded Dec 18 (mat-clunky PR 3) for logging only: a
+// card's "no more Attacks" restriction now logs fighter-restricted and Stapled's status event names its zone. With
+// those two lines switched off the Dec 12 digests come back byte-identical, so no move or outcome changed. The
+// report-only line skips the lifecycle telemetry too (Dec 21), as a shuffle report does.
 const GOLDEN = {
-  "quick-duel": "51bc9810682e6aeb9029c994",
-  "tag-team": "8f39138f949ae21d5859143e",
-  "standard-clash": "82e021c6229e4563289d5c15",
-  "dojo-drama": "f5919af431b37914d4e79de0",
+  "quick-duel": "ed22a37f5253e3defeef5074",
+  "tag-team": "cea32d6605203cf0c6dcaa74",
+  "standard-clash": "583ecdb4d2ab67d54bf77269",
+  "dojo-drama": "ff32023e9481b3c25148718a",
 };
 
 test("seeded Second Printing games in every mode play move for move as recorded, and every one finishes", async () => {

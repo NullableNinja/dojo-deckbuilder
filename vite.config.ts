@@ -1,6 +1,7 @@
 import react from "@vitejs/plugin-react";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { execFileSync } from "node:child_process";
 import { gzipSync } from "node:zlib";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import { fillServiceWorker, shellAssets, supabaseHost, withContentSecurityPolicy } from "./scripts/lib/app-shell.mjs";
@@ -99,9 +100,21 @@ function routePreload(): Plugin {
   };
 }
 
+/** The commit a build is made from: the version the Story odds a device keeps are measured under (app/story/story-odds.ts). */
+function buildCommit(): string {
+  try {
+    return execFileSync("git", ["rev-parse", "--short=12", "HEAD"], { encoding: "utf8" }).trim();
+  } catch (error) {
+    // No commit to name the build: name it by its time, so stored Story odds never outlive it.
+    console.warn("vite: no git commit for VITE_APP_BUILD; using the build time", error);
+    return `built-${Date.now()}`;
+  }
+}
+
 export default defineConfig(({ mode }) => {
   // Public by design (docs/supabase-setup.md); absent by default, which leaves sign-in off.
   const env = loadEnv(mode, process.cwd(), "VITE_");
+  process.env.VITE_APP_BUILD ??= buildCommit();
 
   return {
     // The Pages path follows the repository name (scripts/lib/pages-base.mjs); the service worker's scope, the manifest's

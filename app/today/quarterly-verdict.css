@@ -1,0 +1,10 @@
+/* The verdict box (`.qr-verdict`): the Quarterly Review's report on its page, and the Fundamentals exam
+   (app/result/exam-verdict.tsx) and Classic Story chapter (app/story/classic-chapter-verdict.tsx) verdicts on the
+   result screen, each of which imports this sheet. Unlayered, as it was in quarterly-review.css: on the result screen it
+   keeps the box over the sheet's quiet-line rule (.mr-verdict > section, app/result/match-result.css), which it did
+   while this rule rode in with the review page (lead review of #370). Also the line naming the next Quarterly Review
+   milestone (app/today/quarterly-verdict.tsx), on the review page and on the mat's result alike. */
+.qr-verdict { padding: 12px 14px; border-left: 4px solid var(--pf-brass); background: var(--pf-surface); }
+.qr-verdict p { margin: 4px 0 10px; }
+.qr-verdict .button { min-height: 44px; margin-top: 8px; }
+.qr-reward-gap { color: var(--pf-ink-soft); font-size: 14px; }
