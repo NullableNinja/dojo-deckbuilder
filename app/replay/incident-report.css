@@ -59,7 +59,7 @@
   .chart-bar.is-you { fill: var(--pf-chart-you); }
   .chart-bar.is-them { fill: var(--pf-chart-them); }
   .chart-hit { fill: transparent; }
-  .chart-hit:hover { fill: color-mix(in srgb, var(--pf-ink) 6%, transparent); }
+  @media (hover: hover) { .chart-hit:hover { fill: color-mix(in srgb, var(--pf-ink) 6%, transparent); } }
   .chart-tip { position: absolute; z-index: 3; display: grid; gap: 2px; min-width: 140px; padding: 8px 10px; border: 1.5px solid var(--pf-line-strong); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 3px 3px 0 var(--pf-line-strong); font: 500 12px/1.35 var(--pf-sans); pointer-events: none; transform: translate(12px, -110%); white-space: nowrap; }
   .chart-tip > span:first-child { color: var(--pf-ink-soft); font: 700 12px/1.2 var(--pf-mono); text-transform: uppercase; }
   .chart-tip b { font-size: 14px; }

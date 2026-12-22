@@ -56,7 +56,7 @@
 .lstop-sheet__head .eyebrow { margin: 0; }
 .lstop-sheet__head h2 { margin: 0; font: 400 clamp(24px, 6vw, 30px)/1.08 var(--pf-display); }
 .lstop-sheet__close { position: absolute; top: -6px; right: -6px; display: grid; place-items: center; width: 44px; height: 44px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font-size: 26px; line-height: 1; cursor: pointer; }
-.lstop-sheet__close:hover { background: var(--pf-surface-dim); }
+@media (hover: hover) { .lstop-sheet__close:hover { background: var(--pf-surface-dim); } }
 .lstop-sheet__text { margin: 0; color: var(--pf-ink-soft); font-size: 15px; line-height: 1.5; }
 .lstop-sheet__foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .lstop-sheet__foot .button { min-height: 46px; flex: 1 1 140px; }
@@ -162,9 +162,9 @@
 /* ---------- motion: opt-in only ---------- */
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-motion="reduced"]) .lstop-route.is-open { transition: transform .16s ease, box-shadow .16s ease; }
-  :root:not([data-motion="reduced"]) .lstop-route.is-open:hover { transform: translate(-2px, -3px); box-shadow: var(--pf-shadow-lifted); }
+  @media (hover: hover) { :root:not([data-motion="reduced"]) .lstop-route.is-open:hover { transform: translate(-2px, -3px); box-shadow: var(--pf-shadow-lifted); } }
   :root:not([data-motion="reduced"]) :is(.lstop-offer, .lstop-choice__option):not(:disabled) { transition: transform .15s ease; }
-  :root:not([data-motion="reduced"]) :is(.lstop-offer, .lstop-choice__option):not(:disabled):hover { transform: translateY(-3px) rotate(-.4deg); }
+  @media (hover: hover) { :root:not([data-motion="reduced"]) :is(.lstop-offer, .lstop-choice__option):not(:disabled):hover { transform: translateY(-3px) rotate(-.4deg); } }
   :root:not([data-motion="reduced"]) .lstop-result__stamp { animation: lstop-stamp .35s cubic-bezier(.2, 1.6, .4, 1) both; }
   :root:not([data-motion="reduced"]) .lstop-notice:not(.lstop-notice--compact) { animation: lstop-slip .4s cubic-bezier(.2, .9, .3, 1.2) both; }
 }
