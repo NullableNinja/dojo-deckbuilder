@@ -464,9 +464,11 @@ export class SecondPrintingGame extends Game {
 
   /** Is this player forbidden this action right now ("You cannot play Attacks for the rest of this turn")? A restriction
    * on one fighter ("that fighter cannot make a Reversal") binds only while that fighter is the active one. */
-  restricted(playerId, action) {
+  restricted(playerId, action) { return Boolean(this.restrictionOn(playerId, action)); }
+  /** The restriction entry that forbids this action now (its card `source` and when it `expires`), or undefined. */
+  restrictionOn(playerId, action) {
     const active = this.players[playerId]?.activeIndex ?? 0;
-    return (this.sp().restrictions ?? []).some((entry) => entry.player === playerId && entry.actions.includes(action) && (entry.fighterIndex === undefined || entry.fighterIndex === active));
+    return (this.sp().restrictions ?? []).find((entry) => entry.player === playerId && entry.actions.includes(action) && (entry.fighterIndex === undefined || entry.fighterIndex === active));
   }
   /** Forbid the active fighter of this seat an action for a while; the same card's restriction is refreshed, not doubled. */
   restrictFighter(playerId, { actions, expires, source }) {
@@ -522,12 +524,12 @@ export class SecondPrintingGame extends Game {
 
   getLegalActions(playerId = this.activePlayer) {
     const legal = [...this.baseLegalActions(playerId).filter((action) => action.type !== "play-attack" || this.stapleAllows(playerId, action.cardId)), ...tableRuleActions(this, playerId)];
-    if (!(this.sp().restrictions ?? []).length) return legal;
-    return legal.filter((action) => {
+    if (!(this.sp().restrictions ?? []).length) return this.withHabitCopies(playerId, legal);
+    return this.withHabitCopies(playerId, legal.filter((action) => {
       if (action.type === "play-attack" && this.restricted(playerId, "playAttack")) return false;
       if (action.type === "play-card" && this.restricted(playerId, "playKata") && isKataCard(this.findInstance(this.players[playerId], action.cardId))) return false;
       return true;
-    });
+    }));
   }
   /** Under Stapled an Attack must use the recorded zone, or another card must be discarded to pull the staple (never one
    * of the `excluding` cards a Combo has already set aside). */
@@ -2466,6 +2468,16 @@ export class SecondPrintingGame extends Game {
     return null;
   }
 
+  /** What a "restricted" card is held by, read-only, for the why-chips (engine/why-not.mjs): the restriction a card set
+   * (`source`, `until`, `action`), or the zone the fighter is Stapled to. Null for a block without a recorded cause. */
+  playRestrictionCause(player, card) {
+    const action = attackPower(card) > 0 ? "playAttack" : isKataCard(card) ? "playKata" : null;
+    const entry = action ? this.restrictionOn(player.id, action) : undefined;
+    if (entry) return { kind: "restricted", action, source: entry.source ?? null, until: entry.expires ?? null };
+    if (action === "playAttack" && !this.stapleAllows(player.id, card.instanceId)) return { kind: "stapled", zone: stapledZone(this.sp().ledger, player.id) };
+    return null;
+  }
+
   /** A card with a program waits for the Attacks its printed play counts; other cards answer from the registry. */
   cardWantsAttacksFirst(player, card) {
     const program = this.program(card);
@@ -2496,7 +2508,7 @@ export class SecondPrintingGame extends Game {
   baseLegalActions(playerId) {
     if (!this.acceptsMovesFrom(this.players[playerId])) return [];
     // An Initiate activation is offered only when it would do something now.
-    const legal = super.getLegalActions(playerId).filter((action) => action.type !== "activate-equipment" || this.activationUsable(this.players[playerId], this.players[playerId].equipment.find((card) => card.instanceId === action.cardId)));
+    const legal = super.getLegalActions(playerId, { habitCopies: false }).filter((action) => action.type !== "activate-equipment" || this.activationUsable(this.players[playerId], this.players[playerId].equipment.find((card) => card.instanceId === action.cardId)));
     const extra = [...this.yellActivations(this.players[playerId]), ...this.locationActions(this.players[playerId]), ...this.comboActions(this.players[playerId]), ...this.comboOfferActions(this.players[playerId])];
     return extra.length ? [...legal.filter((action) => action.type !== "pass"), ...extra, ...legal.filter((action) => action.type === "pass")] : legal;
   }

@@ -38,7 +38,7 @@ test("the track has two levels with choices: the Specialty, then Cross-Training,
     const { limit, rounds, ...edge } = choice(CROSS, pick.stat)?.effect ?? {};
     const { limit: specialtyLimit, rounds: specialtyRounds, ...specialtyEdge } = pick.effect;
     assert.deepEqual(edge, specialtyEdge, `${pick.stat} Cross-Training is the Specialty's own opening edge`);
-    assert.ok((limit?.count ?? rounds) > (specialtyLimit?.count ?? specialtyRounds), "for longer, since it comes later");
+    assert.ok((limit?.count ?? rounds) >= (specialtyLimit?.count ?? specialtyRounds), "at least as long (Attack and Defense two turns, Speed the first round: GS-33)");
   }
 });
 
@@ -93,9 +93,9 @@ test("at the table a Specialty and a different Cross-Training both play their op
   const effects = [choice(SPECIALTY, "Attack").effect, choice(CROSS, "Defense").effect];
   const game = new SecondPrintingGame(data, { seed: 7, characters: [FIGHTERS[0], FIGHTERS[1]], table: { seatUpgrades: [{ seat: 0, track: [{ character: FIGHTER, effects }], refinements: [] }] } });
   const player = game.players[0];
-  game.startTurn(game.players[1]);
+  game.activePlayer = 1; game.startTurn(game.players[1]);
   assert.ok(player.statuses.some((status) => status.sourceId === "perk" && status.action === "modifyGuard"), "the Defense edge, on the opponent's first turn");
-  game.startTurn(player);
+  game.activePlayer = 0; game.startTurn(player);
   assert.equal(player.nextAttackPower, 1, "and the Attack edge, on their own");
 });
 

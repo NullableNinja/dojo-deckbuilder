@@ -13,6 +13,7 @@ import { createSecondPrintingData as createRewrittenData, SecondPrintingGame, CA
 const createSecondPrintingData = (base, pack) => createRewrittenData(base, pack, { starters: CANONICAL_STARTERS });
 import { inspectCardProgram } from "../../engine/effects/effect-program.mjs";
 import { windowAnswers } from "../../app/mat/mat-view.ts";
+import { whyNotPlayableHand } from "../../engine/why-not.mjs";
 
 const read = (file) => JSON.parse(readFileSync(new URL(`../../content/editions/second-printing/${file}`, import.meta.url), "utf8"));
 const pack = { cards: read("cards.json").cards, programs: read("effects.json").programs, statuses: read("statuses.json") };
@@ -72,13 +73,35 @@ test("wave 3: the Combos whose choices and resolvers the engine now runs pass in
   assert.equal(coverage.find((card) => card.catalogId === BAD_HABIT).status, "runs", "no Technique effect: its whole text is the core Bad Habit rule");
   const game = newGame();
   const me = toYell(game);
-  handOf(game, me, [BAD_HABIT, BAD_HABIT]);
+  handOf(game, me, [BAD_HABIT, JAB, BAD_HABIT, BAD_HABIT]);
+  const copies = me.hand.filter((card) => card.catalogId === BAD_HABIT);
   const focus = me.focus;
   const cash = game.getLegalActions(me.id).filter((action) => action.type === "bad-habit-focus");
-  assert.equal(cash.length, 1, "once in your Yell");
-  assert.ok(game.applyAction(cash[0]));
+  assert.deepEqual(cash.map((action) => action.cardId), copies.map((card) => card.instanceId), "every copy is offered, each by its own card");
+  const reasons = whyNotPlayableHand(game, me.id);
+  assert.ok(copies.every((card) => reasons.get(card.instanceId) === null), "every copy reads as playable");
+  assert.ok(game.applyAction(cash[1]), "the copy the player chose");
   assert.equal(me.focus, focus + 1);
-  assert.equal(game.getLegalActions(me.id).filter((action) => action.type === "bad-habit-focus").length, 0, "the second cannot use the action again this turn");
+  assert.ok(!me.hand.includes(copies[1]) && me.discard.includes(copies[1]), "that copy, and only that one, is discarded");
+  assert.ok(me.hand.includes(copies[0]) && me.hand.includes(copies[2]));
+  assert.equal(game.getLegalActions(me.id).filter((action) => action.type === "bad-habit-focus").length, 0, "once in your Yell");
+  const after = whyNotPlayableHand(game, me.id);
+  assert.ok([copies[0], copies[2]].every((card) => after.get(card.instanceId)?.kind === "used"), "the other copies read as spent");
+});
+
+test("Bad Habit: a replay that names no copy cashes the first; the first copy keeps its old place in the move list", () => {
+  const game = newGame();
+  const me = toYell(game);
+  handOf(game, me, [BAD_HABIT, JAB, BAD_HABIT]);
+  const first = me.hand[0];
+  const legal = game.getLegalActions(me.id);
+  const habits = legal.map((action, at) => ({ action, at })).filter(({ action }) => action.type === "bad-habit-focus");
+  const pass = legal.findIndex((action) => action.type === "pass");
+  assert.ok(habits[0].at < pass, "the first copy keeps its old place");
+  assert.deepEqual(habits.slice(1).map(({ at }) => at), habits.slice(1).map((_, nth) => legal.length - habits.length + 1 + nth), "the other copies come last, so a code written before every copy was offered still reads the same moves");
+  assert.deepEqual(game.distinctActions(legal).filter((action) => action.type === "bad-habit-focus"), [habits[0].action], "a bot sees the copies as one choice");
+  assert.ok(game.applyAction({ type: "bad-habit-focus", playerId: me.id }), "an old replay's action, with no cardId");
+  assert.ok(me.discard.includes(first) && !me.hand.includes(first));
 });
 
 // ---------- Combo resolvers written out as plain pieces ----------
@@ -610,4 +633,30 @@ test("wave 3: Shell Company reserves up to 2 Defenses from the discard after a B
   assert.ok(game.resolveChoice({ optionId: keep.options[1].id }));
   assert.ok(defender.hand.includes(shelved[1]), "the kept one is in hand");
   assert.ok(defender.discard.includes(shelved[0]), "the other is discarded");
+});
+
+test("Bad Habit copies never move an older move's index: Locations on, 60 seeded matches, every Yell with 2+ copies", () => {
+  let checked = 0, withLocation = 0;
+  for (let seed = 1; seed <= 60; seed += 1) {
+    const game = new SecondPrintingGame(data, { seed, characters: [fighters[seed % fighters.length], fighters[(seed + 3) % fighters.length]], table: { locations: true, tempo: true } });
+    let pick = seed;
+    for (let step = 0; step < 400 && game.winner === null; step += 1) {
+      if (game.pendingChoice) { game.resolveChoice(game.defaultChoice()); continue; }
+      const legal = game.getLegalActions();
+      if (!legal.length) break;
+      const habits = legal.filter((action) => action.type === "bad-habit-focus");
+      if (habits.length >= 2) {
+        // The list a build before every copy was offered made: the first copy in place, nothing after the rest.
+        const older = legal.filter((action) => action.type !== "bad-habit-focus" || action === habits[0]);
+        assert.deepEqual(legal.slice(0, older.length), older, `seed ${seed}: every older move keeps its index`);
+        assert.deepEqual(legal.slice(older.length), habits.slice(1), `seed ${seed}: only the extra copies follow`);
+        checked += 1;
+        if (older.some((action) => action.type === "use-location")) withLocation += 1;
+      }
+      pick = (pick * 1103515245 + 12345) >>> 0;
+      assert.ok(game.applyAction(legal[pick % legal.length]), `seed ${seed}: a legal move applies`);
+    }
+  }
+  assert.ok(checked >= 20, `enough Yells with 2+ copies (${checked})`);
+  assert.ok(withLocation >= 1, `a Location action among them (${withLocation}), the path that broke`);
 });

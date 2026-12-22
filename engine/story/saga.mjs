@@ -350,16 +350,20 @@ export function sagaSpine(pkg, saga, { staged = true } = {}) {
 }
 
 /**
- * The acts a Saga change opened: an act with no open arc before and some after, with how many of its arcs are open now
- * (the arc complete screen's "Act II is open"). Read from the spine's gates alone, so an act still coming soon is
- * reached too (`comingSoon`: the screen says so instead of sending the player in).
+ * The acts a Saga change opened: an act with no open arc before and some after, with how many of its arcs the player
+ * can play now (the arc complete screen's "Act II is open"). Which acts opened is read from the spine's gates alone, so
+ * an act still coming soon is reached too (`comingSoon`: the screen says so instead of sending the player in); the count
+ * applies the coming-soon gate, so an act shipping case by case never promises arcs that are not live yet.
  */
 export function actsOpened(pkg, before, after) {
   const actOf = (arc) => pkg.arcs.get(arc.id)?.act;
   const ungated = { staged: false };
   const openBefore = new Set(sagaSpine(pkg, before, ungated).filter((arc) => arc.open).map(actOf));
   const opened = new Map();
-  for (const arc of sagaSpine(pkg, after, ungated)) if (arc.open && actOf(arc) && !openBefore.has(actOf(arc))) opened.set(actOf(arc), (opened.get(actOf(arc)) ?? 0) + 1);
+  for (const arc of sagaSpine(pkg, after, ungated)) {
+    if (!arc.open || !actOf(arc) || openBefore.has(actOf(arc))) continue;
+    opened.set(actOf(arc), (opened.get(actOf(arc)) ?? 0) + (arcLive(pkg, arc.id) ? 1 : 0));
+  }
   return [...opened].map(([act, arcs]) => ({ act, arcs, comingSoon: !actIsLive(pkg.meta.saga, act) }));
 }
 

@@ -140,7 +140,8 @@ test("a successful retry hands focus from the notice to the new page's heading",
   tryAgain.click();
   await eventually(() => assert.equal(stage.querySelector("h1")?.textContent, "The page"));
   const heading = stage.querySelector("h1");
-  assert.ok(dom.document.activeElement === heading, `focus is on <${dom.document.activeElement.tagName.toLowerCase()}>, not the new heading`);
+  // Focus moves after the page commits (focusNewPage), a tick after the heading appears: wait for it like the render.
+  await eventually(() => assert.ok(dom.document.activeElement === heading, `focus is on <${dom.document.activeElement.tagName.toLowerCase()}>, not the new heading`));
   assert.equal(heading.tabIndex, -1, "the heading takes focus without joining the Tab order");
   await unmount();
 });
@@ -157,7 +158,7 @@ test("a second retry right after the first (the online event after a tap) keeps 
   dom.document.focused = null; // the browser drops focus from the notice it hides while the retry loads
   dom.window.dispatchEvent(new Event("online"));
   await eventually(() => assert.equal(stage.querySelector("h1")?.textContent, "The page"));
-  assert.ok(dom.document.activeElement === stage.querySelector("h1"), `focus is on <${dom.document.activeElement.tagName.toLowerCase()}>`);
+  await eventually(() => assert.ok(dom.document.activeElement === stage.querySelector("h1"), `focus is on <${dom.document.activeElement.tagName.toLowerCase()}>`));
   await unmount();
 });
 

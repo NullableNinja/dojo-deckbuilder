@@ -17,16 +17,25 @@ export const DEMO = {
     saga: {
       acts: ["I"], arcs: ["arc-parry", "arc-bento", "arc-006", "arc-033", "arc-005"],
       // What players may play (owner, Dec 18): an act not listed here is coming soon (engine/story/availability.mjs).
-      actStatus: { I: "live" },
+      actStatus: { I: "live", II: "live" },
       // The Night Book page that closes an act (RT-P3): Ida's entry, at most four lines, each from the act's own cases.
       actPages: {
         I: {
           title: "Act I filed",
           lines: [
-            "Entry. Four cases closed. Every invoice in them cites the same Agreement, and nobody can show it to me.",
-            "The Licensing Board will sit at the Dojo, in person. They have made me acting recording secretary.",
-            "Kept for the Minutes: a mustard receipt with a navy thread, and a pay slip that says Foldwell.",
-            "Upstairs, the sentry at the door has asked to be counted. I will start there.",
+            "Entry. Four cases closed. Every bill in them came from the office upstairs, under one old rule.",
+            "The Licensing Board will hear it all here, in person, and this book is their record.",
+            "Kept for the Board: the receipt for Gramma's jar of mustard, and a pay slip that says Foldwell.",
+            "Next: two knocks from the equipment cage, every night at 2 a.m. I will start there.",
+          ],
+        },
+        II: {
+          title: "Act II filed",
+          lines: [
+            "Entry. Four cases closed. Each friend was on file twice: as a person who pays, and as a thing to sell, clamp or reset.",
+            "Kept for the Board: Davey's own word, C-07's stop card, the Rebooter's backup, and the paragraph Clip carried sealed all week.",
+            "Sensei stood up and said he signed a roof agreement, unread. The front office says it has no original.",
+            "Next: the slip upstairs that signs for the copier. I will start at the locked door at the top of our stairs.",
           ],
         },
       },
@@ -47,5 +56,7 @@ export const DEMO = {
   arcs: [
     caseArc("arc-parry", "DDB-CHR-CORE-001"), caseArc("arc-bento", "DDB-CHR-CORE-023"), caseArc("arc-006", "DDB-CHR-CORE-006"),
     caseArc("arc-033", "DDB-CHR-CORE-033"), caseArc("arc-005", "DDB-CHR-CORE-005"),
+    // Act II, case by case (S3): each goes live as it ships; the rest of the act stays coming soon.
+    caseArc("arc-040", "DDB-CHR-CORE-040"), caseArc("arc-007", "DDB-CHR-CORE-007"), caseArc("arc-036", "DDB-CHR-CORE-036"), caseArc("arc-026", "DDB-CHR-CORE-026"),
   ],
 };

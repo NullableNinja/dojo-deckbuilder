@@ -24,9 +24,25 @@ test("closing Act I files its page; no other Act I completion does", () => {
   const page = actPageClosedBy(PKG, saga, win(saga, "ch-005-1"));
   assert.equal(page.act, "I");
   assert.equal(page.title, "Act I filed");
-  assert.equal(page.comingSoon, "II", "Act II is staged coming soon, so the page says so instead of sending the player in");
+  assert.equal(page.comingSoon, null, "Act II is live (Davey's case, S3): the page sends the player on");
   assert.equal(page.lines.length, 4);
   assert.ok(page.lines.every((line) => line.length <= 140));
+});
+
+test("closing Act II's key line files its page and says Act III is coming soon; no other Act II case does", () => {
+  let saga = ["parry-1", "bento-1", "ch-006-1", "ch-033-1", "ch-005-1"].reduce(win, emptySaga(PKG));
+  for (const chapterId of ["ch-040-1", "ch-007-1", "ch-036-1"]) {
+    const before = saga;
+    saga = win(saga, chapterId);
+    assert.equal(actPageClosedBy(PKG, before, saga), null, chapterId);
+  }
+  const page = actPageClosedBy(PKG, saga, win(saga, "ch-026-1"));
+  assert.equal(page.act, "II");
+  assert.equal(page.title, "Act II filed");
+  assert.equal(page.comingSoon, "III", "Act III is coming soon, so the page says so instead of sending the player in");
+  assert.ok(page.lines.length >= 1 && page.lines.length <= 4);
+  assert.ok(page.lines.every((line) => line.length <= 140));
+  assert.ok(page.lines.every((line) => !/\bAct [IVX]+\b/.test(line)), "Ida's book never names an act");
 });
 
 test("story:check: an act page belongs to a Saga act and is a title with one to four lines in the line budget", () => {

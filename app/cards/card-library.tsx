@@ -5,6 +5,7 @@ import { Suspense, useEffect, useState } from "react";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { PERSONAL_STORAGE_KEYS, readBinderCards, writeStoredList } from "../career/personal-record";
 import { navigate, serializeRoute } from "../shell/routing";
+import { useOpensAt } from "../play/mode-link";
 import { stampWallet } from "../forge/workshop";
 import { useWorkshop } from "../forge/workshop-store";
 import { useCareer } from "../career/use-career";
@@ -33,11 +34,13 @@ const COMPACT_MEDIA = "(max-width: 860px), (max-width: 1000px) and (max-height: 
 
 /**
  * The way to the Card Forge with the Gold Stars waiting there, as a brass count (design study W1-21; the same calm
- * lasting-state mark as the CARDS tab's pack count, W1-26). Shown only when there are Gold Stars to spend.
+ * lasting-state mark as the CARDS tab's pack count, W1-26). Shown only when there are Gold Stars to spend and the Forge
+ * is open to spend them in.
  */
 function ForgeGoldStarsLink() {
   const balance = stampWallet(useWorkshop(), useCareer().state).balance;
-  if (balance <= 0) return null;
+  const forgeOpen = useOpensAt({ page: "forge" }) === null;
+  if (balance <= 0 || !forgeOpen) return null;
   return <button type="button" className="button ghost library-forge-link" onClick={() => navigate({ page: "forge" })}>
     Card Forge <span className="library-gold-count"><span aria-hidden="true">★ {balance > 99 ? "99+" : balance}</span><span className="sr-only">{` (${balance} Gold ${balance === 1 ? "Star" : "Stars"} to spend)`}</span></span>
   </button>;

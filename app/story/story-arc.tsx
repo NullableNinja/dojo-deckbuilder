@@ -46,6 +46,16 @@ function ArcStrip({ env, spine, arcId, onPick }: { env: RunEnv; spine: SpineArc[
   </div>;
 }
 
+/**
+ * "Main case 2 of 4" or "Side case 1 of 1": where the chosen arc sits among its act's main line (`path: "key"`) or its
+ * side stories (new-player pass: nothing marked which was which). An arc with no path counts on the main line.
+ */
+function caseKind(env: RunEnv, arcId: string, actArcs: SpineArc[]) {
+  const side = (id: string) => env.pkg.arcs.get(id)?.path === "side";
+  const same = actArcs.filter((entry) => side(entry.id) === side(arcId));
+  return `${side(arcId) ? "Side case" : "Main case"} ${same.findIndex((entry) => entry.id === arcId) + 1} of ${same.length}`;
+}
+
 type ChapterState = "won" | "now" | "open" | "locked" | "planned";
 const PLAYABLE: readonly ChapterState[] = ["won", "now", "open"];
 const STATE_WORDS: Record<ChapterState, string> = { won: "Won", now: "Now", open: "Open", locked: "Locked", planned: "Planned" };
@@ -83,7 +93,7 @@ export function SagaArcPicker({ env, progress, shelf, onPlay, initialArc, fresh 
   return <section className="saga-arcs" aria-labelledby={`${listId}-title`}>
     <header className="saga-arcs-head">
       <div className="saga-act-nav">
-        <span className="saga-eyebrow">{arc.act ? `Act ${arc.act} · ` : ""}Arc {actArcs.findIndex((entry) => entry.id === arc.id) + 1} of {actArcs.length}</span>
+        <span className="saga-eyebrow">{arc.act ? `Act ${arc.act} · ` : ""}{caseKind(env, arc.id, actArcs)}</span>
         {acts.length > 1 && <select aria-label="Jump to act" value={arc.act ?? ""} onChange={(event) => {
           const act = event.currentTarget.value;
           const first = spine.find((entry) => env.pkg.arcs.get(entry.id)?.act === act);

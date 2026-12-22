@@ -21,8 +21,9 @@ import { WorldBulletins, type Bulletin } from "./story-world";
 import { sagaNames } from "./story-assets";
 import { SAGA_KEY, V1_KEY, actsOpened, arcGrantKey, arcHandoff, chapterStamp, nextOnDocket, sagaSpine } from "../../engine/story/saga.mjs";
 import { usePaperToast } from "../ui/paper-toast-context";
-import { SagaChapterPlay, type BoutResult } from "./story-play";
+import { SagaChapterPlay, type BoutResult, type BoutWay } from "./story-play";
 import { boutContext, boutOnMat, launchSagaBout, takeOverSagaBout, resumeSagaBout, sagaBoutResult, SAGA_EVENT, type SagaBout } from "./story-launch";
+import { useBoardBoutReturn } from "./story-bout-return";
 import {
   absorbV1, atRunStep, boutKey, fileChapterWin, commitSaga, fileBoutResult, finishRun, forgeMaterialIn, holdsLog, pickKeepsake, readSaga, reconcileSaga, runState, sagaProgress, withSceneCheckpoint,
   chapterInPlay, playChapter, startHandoff, withActions, withBoutOut, type Saga, type SagaRun, type WorldBulletin as WorldBulletinRecord,
@@ -61,7 +62,7 @@ const SagaFinale = lazyWithRetry(() => import("./story-finale").then((module) =>
 
 /** A run that has just ended, kept on screen for its receipt after the Saga has filed it; `arcComplete` when it won the arc. */
 type Finished = { run: SagaRun; granted: number; won: boolean; arcComplete: ArcCompleteView | null; shardFiled: boolean; foil: string | null; worldChanges: WorldBulletinRecord[] };
-type Watching = { bout: SagaBout; key: string; file: (result: BoutResult) => void; from?: NonNullable<ReturnType<typeof matSave>> };
+type Watching = { bout: SagaBout; key: string; file: (result: BoutResult) => void; from?: NonNullable<ReturnType<typeof matSave>>; onward?: boolean };
 
 /** Files whatever is waiting: a bout result the mat noted, then a run that has ended. Idempotent. */
 /** The Saga on screen, and the run just finished (its receipt) when there is one. */
@@ -197,6 +198,8 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
   const [watching, setWatching] = useState<Watching | null>(null);
   const [celebrating, setCelebrating] = useState<ArcCompleteView | null>(null);
   const { synced, takeStored } = useOtherTabSaga(ensure, setState);
+  // A bout handed to Auto and finished in the live pop-up while the board is on screen files now, not on a reload.
+  const popUpHold = useBoardBoutReturn(saga.run ?? null, () => { void takeStored({ quiet: true }); });
   const still = cardMotionDisabled();
   const run = finished?.run ?? saga.run;
 
@@ -236,11 +239,12 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
     return true;
   };
 
-  const onBout = (bout: SagaBout, how: "hand" | "restart" | "watched" | "handback", file: (result: BoutResult) => void) => {
+  const onBout = (bout: SagaBout, how: BoutWay, file: (result: BoutResult) => void, failed?: () => void) => {
     if (!saga.run) return;
     const key = boutKey(saga.run);
     if (saveStorage.available && !atRunStep(readSaga(), key)) { void takeStored(); return; }
-    if (how === "watched") { setWatching({ bout, key, file }); return; }
+    if (how === "watched" || how === "onward") { setWatching({ bout, key, file, onward: how === "onward" }); return; }
+    if (how === "brief") { fileBrief(bout, key, env.pkg.chapters.get(saga.run.chapterId)?.title ?? "", file, failed); return; }
     // Hand back: the bout taken over and left on the mat finishes in Ringside from where it stands; the mat lets it go.
     if (how === "handback") {
       const from = matSave(key);
@@ -313,10 +317,10 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
         sceneCheckpoint={run.scene} onSceneCheckpoint={(checkpoint) => commitSaga((stored) => withSceneCheckpoint(stored, key, checkpoint))}
         stamp={run.carry?.introScene ? chapterStamp(saga, run.chapterId) : null} receiptExtra={<><FoilNote foil={finished?.foil} /><WorldBulletins bulletins={finished?.worldChanges ?? []} />{keepsake}{finished && <DocketNote env={env} saga={saga} />}</>}
         nextLabel={arcComplete ? "Arc complete" : after?.label} onNext={arcComplete ? () => setCelebrating(arcComplete) : after ? () => play(after.arcId, after.chapterId) : undefined}
-        boutOnMat={Boolean(saga.run?.bout && boutOnMat(key))} onResumeBout={() => resumeSagaBout(key)}
+        boutOnMat={Boolean(saga.run?.bout && boutOnMat(key))} onResumeBout={() => resumeSagaBout(key)} popUpHold={popUpHold}
         />
       {watching && <Suspense fallback={<p className="saga-watch-loading" role="status">Setting up the bout…</p>}>
-        <SagaWatch bout={watching.bout} boutKey={watching.key} place={chapterPlace} onDone={(result) => { const { file } = watching; setWatching(null); file({ ...result, how: "watched" }); }}
+        <SagaWatch bout={watching.bout} boutKey={watching.key} place={chapterPlace} onward={watching.onward} onDone={(result) => { const { file } = watching; setWatching(null); file({ ...result, how: "watched" }); }}
           onTakeOver={(save) => takeOver(watching, save)} from={watching.from?.save ?? null} />
       </Suspense>}
     </div>;
@@ -338,6 +342,11 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
   </main>;
 }
 
+/** Auto-continue's Brief view: the bout played out off screen (the watch module, loaded as Watch loads it) and filed. */
+function fileBrief(bout: SagaBout, key: string, place: string, file: (result: BoutResult) => void, failed?: () => void) {
+  import("./story-watch").then(({ briefBout }) => file({ ...briefBout(bout, key, place), how: "watched" })).catch((error) => { softFailure("saga-brief-bout", error); failed?.(); });
+}
+
 /**
  * Another tab moved the Saga on (SM2-254): take the stored Saga in place of this tab's and say so. `synced` is bumped
  * each time, so the board replays from the stored log.
@@ -345,12 +354,12 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
 function useOtherTabSaga(ensure: Ensure, setState: (change: (now: Settled) => Settled) => void) {
   const [synced, setSynced] = useState(0);
   const toast = usePaperToast();
-  const takeStored = useCallback(async () => {
+  const takeStored = useCallback(async ({ quiet = false }: { quiet?: boolean } = {}) => {
     const stored = readSaga();
     const ready = await ensure([stored.run?.chapterId, stored.parkedRun?.chapterId]);
     setState((now) => (now.finished ? now : settle(ready)));
     setSynced((count) => count + 1);
-    toast({ kind: "note", eyebrow: "Story Mode", title: "Updated from another tab", message: "The run continues where the other tab left it.", duration: 3600 });
+    if (!quiet) toast({ kind: "note", eyebrow: "Story Mode", title: "Updated from another tab", message: "The run continues where the other tab left it.", duration: 3600 });
   }, [ensure, setState, toast]);
   useEffect(() => {
     const onStorage = (event: StorageEvent) => { if (event.key === SAGA_KEY) takeStored(); };

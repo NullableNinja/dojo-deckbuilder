@@ -11,7 +11,7 @@
   .collection-recent ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(7px, 2vw, 18px); max-width: 620px; margin: 0; padding: 0; list-style: none; }
   .collection-recent li { min-width: 0; }
   .collection-recent a { display: grid; align-content: start; gap: 6px; min-height: 44px; padding: 3px; border-radius: 4px; color: var(--pf-ink); text-decoration: none; }
-  .collection-recent a:hover { background: var(--pf-surface); }
+  @media (hover: hover) { .collection-recent a:hover { background: var(--pf-surface); } }
   .collection-recent a b { font-size: clamp(12px, 2.3vw, 16px); line-height: 1.2; overflow-wrap: anywhere; }
   .collection-recent-card { aspect-ratio: 5 / 7; overflow: hidden; border: 1px solid var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface-dim); }
   .collection-recent-card > img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -133,7 +133,9 @@
 /* The Collection as one folder (docs/design/pages/pages-plan.md, M10): the Pack Counter's tab first, and how Merit is
    earned one tap from the page head (it turns to the Dojo Record and unfolds there). */
 @layer components {
-  .collection-earn-link { justify-self: start; min-height: 44px; padding: 0; font: 700 14px/1.2 var(--pf-sans); white-space: nowrap; }
+  /* The link is an inline-flex text link: its words are separate flex items, so the space at a span's edge collapses
+     ("HowMeritis earned", mobile re-score #9). A column gap spaces them; on phones the long words leave the flow. */
+  .collection-earn-link { justify-self: start; min-width: 44px; min-height: 44px; column-gap: .25em; padding: 0; font: 700 14px/1.2 var(--pf-sans); white-space: nowrap; }
   .collection-earn-link:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
   details.collection-earn { scroll-margin-top: 96px; }
   details.collection-earn > summary { display: grid; gap: 2px; min-height: 44px; cursor: pointer; list-style: none; }

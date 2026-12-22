@@ -4,7 +4,7 @@
 // phone the hero is a game screen (W2-20): the bag big and centred, a swipe on it or ‹ 2 / 9 › steps to the next series,
 // and the wallet as chips; the bag and its button share the first screen (G1, pack-counter.css). The pack is filed
 // before the opening plays (app/career/career.ts), so the ceremony can never lose it.
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { swipeDirection, turnPage } from "../ui/pager-swipe";
 import { economy, TICKET, type CareerState, type SeriesStatus } from "../career/career";
 import { plural } from "../career/career-labels";
@@ -23,7 +23,9 @@ import { BLOCKER_TEXT, buyItem, cashLabel, shop } from "./shop";
 import { saveKey } from "../platform/save-manifest.ts";
 import { defineRecord } from "../platform/save-record.ts";
 import { FileSheet } from "../ui/file-sheet";
+import { PfScreen, usePfScreen } from "../ui/pf-screen";
 import "./pack-counter.css";
+import { packContentsLines } from "./pack-contents.ts";
 
 const SERIES_KEY = saveKey("paper-fu-pack-counter-series");
 const PACK_ITEM = shop.items.find((item) => item.kind === TICKET);
@@ -129,10 +131,19 @@ function SeriesStepper({ series, index, onChoose }: SeriesSteps) {
   </div>;
 }
 
+/** The counter's one button: in the hero, pinned above the bar, or the phone screen's action row (mobile app-feel #1). */
+function OpenButton({ action, onAct, pinned = false }: { action: CounterAction; onAct: () => void; pinned?: boolean }) {
+  return <button type="button" className={`button primary pack-counter-open${pinned ? " pf-pinned-cta" : ""}${action.kind === "open" ? " is-one-line" : ""}`} onClick={onAct} disabled={action.kind === "none"} aria-describedby={action.kind === "open" ? "pack-counter-ticket-balance" : undefined}>
+    <span>{action.label} {action.kind !== "none" && <span aria-hidden="true">→</span>}</span>
+    {action.kind !== "open" && <small>{action.note}</small>}
+  </button>;
+}
+
 /** The chosen series: its name, filed count, next unlock, the counter's one button and the paper-bag booster. */
-function CounterHero({ chosen, action, tickets, cash, onAct, steps }: { chosen: SeriesStatus; action: CounterAction; tickets: number; cash: number; onAct: () => void; steps: SeriesSteps }) {
+function CounterHero({ chosen, action, tickets, cash, onAct, steps, inHero = true }: { chosen: SeriesStatus; action: CounterAction; tickets: number; cash: number; onAct: () => void; steps: SeriesSteps; inHero?: boolean }) {
   const name = collectionSeriesName(chosen.name), unlock = nextUnlock(chosen), goal = completionGoal(chosen);
   const packSize = Math.min(chosen.cardsPerPack, chosen.total - chosen.owned);
+  const contents = packContentsLines(chosen);
   const swipe = useBagSwipe(steps);
   return <div className="pack-counter-hero">
     <div className="pack-counter-copy">
@@ -140,6 +151,7 @@ function CounterHero({ chosen, action, tickets, cash, onAct, steps }: { chosen: 
       <h2 id="pack-counter-title">{name}</h2>
       <p className="pack-counter-count"><b>{chosen.owned} / {chosen.total}</b> collected{chosen.foils ? ` · ${plural(chosen.foils, "foil")}` : ""}</p>
       <SegmentedBar owned={chosen.owned} total={chosen.total} label={`${name}: ${chosen.owned} of ${chosen.total} collected`} />
+      {contents && <p className="pack-counter-contents"><b>What's in this pack</b> {contents.join(" ")}</p>}
       {goal ? <p className="pack-counter-next pack-counter-goal">{goal}</p> : unlock && <p className="pack-counter-next">{chosen.complete ? "Paid" : "Next unlock"} · <b>{unlock}</b></p>}
       <p className="pack-counter-next pack-counter-wallet" role="group" aria-label="Collection wallet" id="pack-counter-ticket-balance">
         <span className="pack-counter-chip is-ticket"><b>{tickets}</b> <span><span className="pack-counter-chip-long">Booster </span>{tickets === 1 ? "Ticket" : "Tickets"}</span></span><span className="pack-counter-chip is-cash">{cashLabel(cash)}</span>
@@ -147,14 +159,13 @@ function CounterHero({ chosen, action, tickets, cash, onAct, steps }: { chosen: 
     </div>
     <div className="pack-counter-bag" data-pager-ignore="" {...swipe}><PaperBag key={chosen.id} name={name} note={packSize ? `${plural(packSize, "card")} you do not own` : "Every card collected"} look={chosen.look} /></div>
     <SeriesStepper {...steps} />
-    <button type="button" className={`button primary pack-counter-open pf-pinned-cta${action.kind === "open" ? " is-one-line" : ""}`} onClick={onAct} disabled={action.kind === "none"} aria-describedby={action.kind === "open" ? "pack-counter-ticket-balance" : undefined}>
-      <span>{action.label} {action.kind !== "none" && <span aria-hidden="true">→</span>}</span>
-      {action.kind !== "open" && <small>{action.note}</small>}
-    </button>
+    {inHero && <OpenButton action={action} onAct={onAct} pinned />}
   </div>;
 }
 
-export function PackCounter({ series, state, readOnly, seriesId }: { series: SeriesStatus[]; state: CareerState; readOnly: boolean; seriesId?: string }) {
+/** `after` is what the page shows under the counter; on a phone screen it scrolls in the screen's body with it. */
+export function PackCounter({ series, state, readOnly, seriesId, after }: { series: SeriesStatus[]; state: CareerState; readOnly: boolean; seriesId?: string; after?: ReactNode }) {
+  const screen = usePfScreen();
   const [chosenId, setChosenId] = useState(readSeries);
   const [reviewingMissing, setReviewingMissing] = useState(false);
   const { opened, open, replay, close } = usePackOpening();
@@ -190,20 +201,24 @@ export function PackCounter({ series, state, readOnly, seriesId }: { series: Ser
     else if (action.kind === "earn") navigate({ page: "playtest", format: "quick-duel" });
   };
 
-  return <section className="pack-counter" aria-labelledby="pack-counter-title" ref={counterRef}>
+  const body = <>
     {waiting && <LastPackStrip pack={waiting} seriesName={collectionSeriesName(economy.boosters.find((pack) => pack.id === waiting.series)?.name ?? "")} onReveal={() => replay(state, waiting)} onNotNow={() => markSeen(waiting.serial)} />}
-    <CounterHero chosen={chosen} action={action} tickets={tickets} cash={cash} onAct={act} steps={{ series, index: series.indexOf(chosen), onChoose: choose }} />
+    <CounterHero chosen={chosen} action={action} tickets={tickets} cash={cash} onAct={act} steps={{ series, index: series.indexOf(chosen), onChoose: choose }} inHero={!screen} />
     <div className="pack-counter-next-actions">
       {remaining > 0 && <button type="button" className="button ghost" aria-haspopup="dialog" onClick={() => setReviewingMissing(true)}>{remaining} missing · View cards</button>}
       <a className="button ghost" href={serializeRoute({ page: "manual", tab: "rewards", entry: "booster-ticket" })}>How to earn tickets</a>
     </div>
+    <SeriesPicker series={series} chosen={chosen.id} onChoose={choose} />
+    <LostAndFound state={state} readOnly={readOnly} />
+    {screen && after}
+  </>;
+  return <><section className={`pack-counter${screen ? " is-screen" : ""}`} aria-labelledby="pack-counter-title" ref={counterRef}>
+    {screen ? <PfScreen action={<OpenButton action={action} onAct={act} />}>{body}</PfScreen> : body}
     <FileSheet open={reviewingMissing} onClose={() => setReviewingMissing(false)} eyebrow={collectionSeriesName(chosen.name)} title="Missing from your collection">
       <p>{remaining ? `A pack contains up to ${plural(chosen.cardsPerPack, "new card")} from this list.` : "You have collected every card in this series."}</p>
       <ul className="pack-counter-missing">{missingCards.map((key) => <li key={key}><a href={serializeRoute(libraryRoute(key))}>{cardName(key)}</a></li>)}</ul>
     </FileSheet>
-    <SeriesPicker series={series} chosen={chosen.id} onChoose={choose} />
-    <LostAndFound state={state} readOnly={readOnly} />
     {opened && <CareerPackCeremony opened={opened} onKeepGoing={() => open(opened.seriesId)} onDone={closeCeremony}
       returnFocus={() => counterRef.current?.querySelector<HTMLElement>(".pack-counter-open:not(:disabled), .pack-counter-picker [aria-checked=\"true\"]") ?? null} />}
-  </section>;
+  </section>{!screen && after}</>;
 }

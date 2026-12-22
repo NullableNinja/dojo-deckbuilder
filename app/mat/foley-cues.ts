@@ -4,9 +4,13 @@
 export type FoleySound =
   | "stamp" | "tear" | "tear-heavy" | "knockout" | "bell" | "card" | "register" | "tape" | "fanfare"
   | "stapler" | "slide" | "chime" | "victory" | "defeat" | "whoosh" | "tick" | "crackle" | "laminator"
-  | "bloop" | "zap" | "splash" | "crumple" | "buzzer" | "snap" | "rip" | "shuffle" | "riffle";
+  | "bloop" | "zap" | "splash" | "crumple" | "buzzer" | "snap" | "rip" | "shuffle" | "riffle" | "slap";
 
-export type FoleyCue = { sound: FoleySound; delay: number; intensity: number };
+/** `variant` picks one of a sound's takes (the slap has one per zone), so a run of hits does not repeat one sample. */
+export type FoleyCue = { sound: FoleySound; delay: number; intensity: number; variant?: number };
+
+/** A hit's slap take by the zone it lands in: High is crisp, Mid in between, Low a thud ("Every play lands"). */
+const SLAP_TAKE: Record<string, number> = { High: 0, Mid: 1, Low: 2 };
 
 type CueEvent = { type: string; [key: string]: unknown };
 
@@ -24,7 +28,7 @@ const ARENA_SOUNDS: Record<string, FoleySound> = {
 export function foleyCuesFor(events: CueEvent[], listener: number): FoleyCue[] {
   const cues: FoleyCue[] = [];
   let at = 0;
-  const push = (sound: FoleySound, intensity = 1, gap = 90) => { cues.push({ sound, delay: at, intensity }); at += gap; };
+  const push = (sound: FoleySound, intensity = 1, gap = 90, variant?: number) => { cues.push({ sound, delay: at, intensity, ...(variant === undefined ? {} : { variant }) }); at += gap; };
   for (const event of events) {
     switch (event.type) {
       case "honor": push("bell", 1, 160); break;
@@ -38,7 +42,7 @@ export function foleyCuesFor(events: CueEvent[], listener: number): FoleyCue[] {
         if (event.reversal) push("whoosh", 1, 80);
         if (damage <= 0) push("stamp", 1, 160);
         else if (damage >= 7) push("tear-heavy", Math.min(1.5, 1 + (damage - 7) / 8), 200);
-        else push("tear", 0.6 + damage / 10, 150);
+        else push("slap", 0.6 + damage / 10, 150, SLAP_TAKE[String(event.zone)] ?? 1);
         break;
       }
       case "knockout": push("knockout", 1, 420); break;
@@ -73,3 +77,11 @@ export function foleyCuesFor(events: CueEvent[], listener: number): FoleyCue[] {
   if (last > 4000) for (const cue of cues) cue.delay = Math.round(cue.delay * 4000 / last);
   return cues;
 }
+
+/** The haptic tick a landed play gives, in ms ("Every play lands"): short enough to read as a tap, not a buzz. */
+export const IMPACT_TICK_MS = 10;
+
+/** Whether a batch of fresh events holds a strike `seat` threw or took: the moment a play lands for that player. Never
+ *  while Auto plays the seat (`auto`): nobody's thumb made the play, so nothing buzzes under it. */
+export const landsOn = (events: CueEvent[], seat: number, { auto = false }: { auto?: boolean } = {}) =>
+  !auto && events.some((event) => event.type === "attack" && (event.attacker === seat || event.defender === seat));

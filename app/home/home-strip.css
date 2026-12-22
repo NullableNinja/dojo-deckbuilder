@@ -10,10 +10,10 @@
 
   .home-strip-record { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-inline-end: auto; padding-inline: 2px 6px; }
   .home-strip-seal { flex: none; width: 40px; height: 40px; display: grid; place-content: center; color: var(--pf-ink); background: color-mix(in srgb, var(--pf-brass) 22%, var(--pf-surface)); border: 2px solid var(--pf-brass); border-radius: 50%; font: 400 17px/1 var(--pf-display); text-align: center; transform: rotate(-6deg); }
-  .home-strip-seal small { display: block; color: var(--pf-ink-soft); font: 800 8px/1 var(--pf-mono); letter-spacing: .1em; }
+  .home-strip-seal small { display: block; color: var(--pf-ink-soft); font: 800 var(--pf-text-floor)/1 var(--pf-mono); letter-spacing: .1em; }
   .home-strip-merit { display: grid; line-height: 1; }
   .home-strip-merit b { font: 400 18px/1 var(--pf-display); }
-  .home-strip-merit small { color: var(--pf-ink-soft); font: 800 11px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+  .home-strip-merit small { color: var(--pf-ink-soft); font: 800 var(--pf-text-floor)/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
 
   .home-strip-chip {
     flex: none;
@@ -30,8 +30,8 @@
     line-height: 1;
   }
   .home-strip-chip b { font: 400 18px/1 var(--pf-display); }
-  .home-strip-chip small { color: var(--pf-ink-soft); font: 800 10px/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
-  .home-strip-chip:hover { border-color: var(--pf-brass-text); }
+  .home-strip-chip small { color: var(--pf-ink-soft); font: 800 var(--pf-text-floor)/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+  @media (hover: hover) { .home-strip-chip:hover { border-color: var(--pf-brass-text); } }
 
   @media (prefers-reduced-motion: reduce) { .home-strip-seal { transform: none; } }
 }

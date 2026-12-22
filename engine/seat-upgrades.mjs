@@ -40,12 +40,14 @@ function knownEffect(effects, effect) {
 }
 
 /**
- * Each track level, as the perks it may give: its effect, or any one of its choices with the stat that choice is picked
- * for (a level gives one perk at most).
+ * Each track level, as the perks it may give, each with the stat it is picked for: its effect, or any one of its
+ * choices, or one of its `retired` doses (what an earlier release dealt there, so a match in progress or a replay
+ * recorded under it rebuilds exactly). A level gives one perk at most.
  */
 const trackSlots = (rules) => (rules?.fighterTrack?.levels ?? []).map((level) => [
   ...(level.effect ? [{ effect: level.effect, stat: null }] : []),
   ...(level.choices ?? []).map((choice) => ({ effect: choice.effect, stat: choice.stat ?? null })),
+  ...(level.retired ?? []).map((entry) => ({ effect: entry.effect, stat: entry.stat ?? null })),
 ]).filter((slot) => slot.length);
 
 /** The entry of a slot that prints this effect, or null. */
@@ -168,6 +170,8 @@ const CONDITIONS = {
   // No perk bonus still waiting for the next Attack (or Defense), so a second use never stacks onto the first.
   nextAttackUnboosted: (player) => !waiting(player, "modifyAttackPower"),
   nextDefenseUnguarded: (player) => !waiting(player, "modifyGuard"),
+  // The opponent is about to act and no Guard is waiting yet: a Guard that lands on the turn the fighter defends.
+  opponentToActUnguarded: (player, table) => Boolean(table.isOpponentTurn?.(player)) && !waiting(player, "modifyGuard"),
   // The other seat is about to act (Read the Room reads their hand at the start of their turn).
   opponentToAct: (player, table) => Boolean(table.isOpponentTurn?.(player)),
 };

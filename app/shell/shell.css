@@ -24,26 +24,34 @@
     /* How far the raised PLAY tab stands over the bar, and the one bottom every pinned button rides at: clear of the bar,
        of PLAY's rise and of the auto-battle pop-up (design study W1-07). */
     --pf-fab-rise: 12px;
-    --pf-pinned-bottom: calc(var(--pf-thumb-bar-space) + var(--pf-fab-rise) + 8px + var(--pf-dock-space, 0px));
+    /* How far PLAY reaches over the bar: its rise plus its current-page marker (8px above it). The page's foot and every
+       pinned button clear it, so nothing ends under the stamp (mobile re-score #2). */
+    --pf-fab-overhang: calc(var(--pf-fab-rise) + 8px);
+    --pf-pinned-bottom: calc(var(--pf-thumb-bar-space) + var(--pf-fab-overhang) + var(--pf-dock-space, 0px));
+    /* The canvas collar around a pinned row (A11Y-K1): a docked row that pads itself sits this much lower, so its button rides at the one bottom. */
+    --pf-pinned-collar: 8px;
     --pf-mobile-header-space: calc(var(--pf-shell-top) + env(safe-area-inset-top, 0px));
     scroll-padding-top: calc(var(--pf-mobile-header-space) + 8px);
     /* Focus and scrollIntoView land clear of the bar, and of a pinned dock when the page has one (A11Y-K1): each dock
        sets --pf-pinned-dock-height (its own height, never 0 while it is pinned), and the padding then adds the dock's
        lift above the bar too. min(h * 1000, lift) is the lift for any dock and 0 for none, so pages without one keep
        the bar's padding. */
-    scroll-padding-bottom: calc(var(--pf-thumb-bar-space) + 8px + var(--pf-pinned-dock-height, 0px) + min(var(--pf-pinned-dock-height, 0px) * 1000, var(--pf-pinned-bottom) - var(--pf-thumb-bar-space)));
+    scroll-padding-bottom: calc(var(--pf-thumb-bar-space) + var(--pf-fab-overhang) + var(--pf-pinned-dock-height, 0px) + min(var(--pf-pinned-dock-height, 0px) * 1000, var(--pf-pinned-bottom) - var(--pf-thumb-bar-space)));
   }
   /* A live match owns the whole screen: no bar, and the top bar folds to its pull tab. */
-  :root:has(.site-frame--match) { --pf-shell-bar: 0px; --pf-fab-rise: 0px; --pf-mobile-header-space: 0px; }
+  :root:has(.site-frame--match) { --pf-shell-bar: 0px; --pf-fab-rise: 0px; --pf-fab-overhang: 0px; --pf-mobile-header-space: 0px; }
   /* A sticky folder strip (PageTabs `sticky`, app/ui/globals.css) sits under the top bar on phones: focus clears it too. */
   @media (max-width: 860px) { :root:has(.page-tabs-shell.is-sticky) { scroll-padding-top: calc(var(--pf-mobile-header-space) + 52px + 8px); } }
 
   /* The page's foot clears the bar and the auto-battle pop-up (--pf-dock-space, set by app/mat/live-bout-dock.tsx). */
-  .site-frame { padding-bottom: calc(var(--pf-thumb-bar-space) + var(--pf-dock-space, 0px)); }
+  .site-frame { padding-bottom: calc(var(--pf-thumb-bar-space) + var(--pf-fab-overhang) + var(--pf-dock-space, 0px)); }
   .back-to-top { bottom: calc(var(--pf-thumb-bar-space) + 16px + var(--pf-dock-space, 0px)); }
   .pf-pinned-cta, .play-ready { bottom: var(--pf-pinned-bottom); }
-  /* A pinned row (not a lone button) carries a canvas backing, so the page never shows through behind it. */
-  div.pf-pinned-cta { background: var(--pf-canvas); box-shadow: 0 0 0 8px var(--pf-canvas); }
+  /* A pinned row (not a lone button) carries a canvas backing, so the page never shows through behind it. Its collar
+     is a painted shadow, which a tap passes through, so app/ui/globals.css gives a pinned row a hit area as wide
+     (A11Y-K1). A row that draws its own bar instead sets --pf-pinned-collar to 0px, and a layered page names its bar in
+     --pf-pinned-bar and --pf-pinned-bar-shadow: this layer comes last, so a background a page set itself would lose. */
+  div.pf-pinned-cta { background: var(--pf-pinned-bar, var(--pf-canvas)); box-shadow: var(--pf-pinned-bar-shadow, 0 0 0 var(--pf-pinned-collar) var(--pf-canvas)); }
 
   /* ---------- Top bar: brand or back · title · search · badge ---------- */
   .shell-top {
@@ -65,8 +73,8 @@
   .shell-brand { border-radius: var(--pf-radius-small); }
   .shell-brand .brand-mark { width: 36px; height: 36px; }
   .shell-brand .brand-mark svg { width: 100%; height: 100%; filter: none; }
-  .shell-back:hover, .shell-search:hover { background: var(--pf-surface); }
-  :root[data-theme="dark"] :is(.shell-back, .shell-search):hover { background: var(--pf-surface-raised); }
+  @media (hover: hover) { .shell-back:hover, .shell-search:hover { background: var(--pf-surface); } }
+  @media (hover: hover) { :root[data-theme="dark"] :is(.shell-back, .shell-search):hover { background: var(--pf-surface-raised); } }
   .shell-title { min-width: 0; flex: 1; display: grid; line-height: 1.05; }
   .shell-title small { overflow: hidden; color: var(--pf-muted); font: 700 12px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; }
   .shell-title b { overflow: hidden; font: 400 21px/1.05 var(--pf-display); text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; }
@@ -119,7 +127,7 @@
   /* The icon owns the tab's marks (W1-26): the task dot and the pack count sit on its corner, at every width. */
   .shell-tab-icon { position: relative; display: inline-grid; place-items: center; }
   .shell-tab-count { position: absolute; inset-block-start: -7px; inset-inline-start: calc(100% - 6px); min-width: 18px; height: 18px; padding: 0 4px; display: grid; place-items: center; border: 1.5px solid var(--pf-surface); border-radius: 9px; color: var(--pf-manila-ink); background: var(--pf-brass); font: 700 11px/1 var(--pf-label); letter-spacing: 0; pointer-events: none; }
-  .shell-tab:hover { color: var(--pf-ink); }
+  @media (hover: hover) { .shell-tab:hover { color: var(--pf-ink); } }
   .shell-tab:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: -3px; }
   /* Its own page: filled ink-blue with a brass tick. A deeper page it owns: outlined. */
   .shell-tab[aria-current="page"] { color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); }
@@ -135,7 +143,7 @@
     clip-path: none; border-radius: 3px 14px 3px 3px; box-shadow: 3px 4px 0 var(--pf-action-deep);
   }
   .shell-tab--play b { font: 400 17px/1 var(--pf-display); letter-spacing: .06em; }
-  .shell-tab--play:hover { color: var(--pf-on-action); }
+  @media (hover: hover) { .shell-tab--play:hover { color: var(--pf-on-action); } }
   .shell-tab--play:is([aria-current="page"], [aria-current="true"]) { color: var(--pf-on-action); background: var(--pf-action); border-color: var(--pf-ink); box-shadow: 3px 4px 0 var(--pf-action-deep), inset 0 0 0 2px var(--pf-on-action); }
   .shell-tab--play:is([aria-current="page"], [aria-current="true"])::before { top: -8px; }
   .shell-tab--play:active { transform: translateY(calc(2px - var(--pf-fab-rise))); box-shadow: 1px 2px 0 var(--pf-action-deep); }
@@ -257,7 +265,9 @@
   .desk-result-group [role="option"] > span:first-child { flex: 1; min-width: 0; display: grid; gap: 2px; }
   .desk-result-group [role="option"] b { font: 700 16px/1.1 var(--pf-label); letter-spacing: .03em; text-transform: uppercase; }
   .desk-result-group [role="option"] small { color: var(--pf-muted); font-size: 13px; }
-  .desk-result-group [role="option"]:is(:hover, .is-selected) { background: var(--pf-surface); box-shadow: inset 4px 0 0 var(--pf-blue); }
+  /* The keyboard's selected option is marked at every width (combobox); the hover look only where hover exists. */
+  .desk-result-group [role="option"].is-selected { background: var(--pf-surface); box-shadow: inset 4px 0 0 var(--pf-blue); }
+  @media (hover: hover) { .desk-result-group [role="option"]:hover { background: var(--pf-surface); box-shadow: inset 4px 0 0 var(--pf-blue); } }
   .desk-all-results { min-height: 48px; justify-self: start; padding: 0 14px; border: 1.5px solid var(--pf-ink); color: var(--pf-ink); background: var(--pf-surface-raised); font: 700 14px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
   .desk-all-results:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 
@@ -338,7 +348,8 @@
     color: var(--pf-shell-on-stage); background: var(--pf-stage); box-shadow: 0 4px 0 var(--pf-stage-edge);
     font: 400 15px/1 var(--pf-display); letter-spacing: .06em; text-transform: uppercase; cursor: pointer;
   }
-  .shell-match-tab:hover, .shell-match-tab[aria-expanded="true"] { background: var(--pf-action); color: var(--pf-on-action); }
+  .shell-match-tab[aria-expanded="true"] { background: var(--pf-action); color: var(--pf-on-action); }
+  @media (hover: hover) { .shell-match-tab:hover { background: var(--pf-action); color: var(--pf-on-action); } }
   .shell-match-tab:focus-visible { outline: 3px solid var(--pf-focus-on-stage); outline-offset: 2px; }
 
   /* ---------- Narrow phones (W1-15): the page title gets the room ---------- */
