@@ -110,7 +110,7 @@ test("the run total adds every filed bout's Merit, and the dock's controls are 4
 test("the board wires it: the bout sheet waits for the chain, both views file through fileAuto at the Auto rate", () => {
   const play = read("app/story/story-play.tsx");
   assert.match(play, /sheetsOpen && decision\.kind === "bout" && !chain\.takesBout && <BoutSheet/);
-  assert.match(play, /fight: \(bout, view, failed\) => onBout\(bout, view === "brief" \? "brief" : "onward", \(result\) => fileAuto\(result, "watched"\), failed\)/);
+  assert.match(play, /fight: \(bout, view, failed\) => onBout\(bout, view === "brief" \? "brief" : "onward", \(result\) => fileAuto\(result, "watched"\), \{ failed, foresee \}\)/);
   assert.match(play, /ready: sheetsOpen && !peek && !autoHeld && !quickBusy, onMat: boutOnMat/);
   const watch = read("app/story/story-watch.tsx");
   assert.match(watch, /receipt: watched\.receipt\(\{ skippedShare: 1 \}\)/, "Brief files an honest unwatched receipt through Story's one Auto pay rule, with no rate of its own (story-brief-receipt.test.mjs pins the pay)");

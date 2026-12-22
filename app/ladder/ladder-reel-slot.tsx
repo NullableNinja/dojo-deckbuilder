@@ -25,9 +25,9 @@ export function ChainReel({ chain, speed, onSpeed }: { chain: AutoContinue; spee
   const reel = chain.reel;
   // The reel starts at the session's rate: its watch verdict counts the fastest rate it ran at (Step counts as 1x).
   useEffect(() => { if (reel) chain.reelPace(speed); }, [reel, speed]); // eslint-disable-line react-hooks/exhaustive-deps
-  const prompt = useFinishPrompt(reel, { finish: chain.takeOver, onBeat: chain.reelBeat, inChain: true });
+  const prompt = useFinishPrompt(reel, { finish: chain.takeOver, onBeat: chain.reelBeat, inChain: true, resumeAt: chain.reelStart });
   if (!reel) return null;
-  return <BoutReelDialog host="inline" beats={prompt.beats} between={prompt.between} start={reel.start} place={reel.place} cardName={cardName} fighters={[reelFighter(reel, 0), reelFighter(reel, 1)]} eyebrow={`Auto-continue · ${reel.place}`} finishLabel="Carry on" speed={speed} onSpeed={onSpeed} closeAfterMs={1400} onSkip={chain.reelSkip} onWatched={chain.reelPlayed} onBeat={prompt.onBeat} onClose={chain.reelDone} onTakeOver={chain.takeOver} />;
+  return <BoutReelDialog host="inline" beats={prompt.beats} between={prompt.between} start={reel.start} place={reel.place} cardName={cardName} fighters={[reelFighter(reel, 0), reelFighter(reel, 1)]} eyebrow={`Auto-continue · ${reel.place}`} finishLabel="Carry on" speed={speed} onSpeed={onSpeed} closeAfterMs={1400} initialBeat={prompt.initialBeat} onSkip={chain.reelSkip} onWatched={chain.reelPlayed} onBeat={prompt.onBeat} onClose={chain.reelDone} onTakeOver={chain.takeOver} />;
 }
 
 /** The bout the player auto-battled from its stop, told as a reel, with the switch that carries on into auto-continue and
