@@ -1,7 +1,8 @@
 // A fighter as the run pages name and show them: the short name ("Ink Fist", not "Ink Fist, of the Night Shift"),
 // the portrait, and the Characters the player owns (their collection, read the way every page reads it). One copy for
 // Story Mode, the Corporate Ladder, the Job Board, the Quarterly Review and the shared fighter picker. Presentation only.
-import { FIGHTER_CARDS, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-index";
+import { FIGHTER_CARDS } from "../cards/card-index.ts";
+import { SECOND_PRINTING_RUNTIME_CARDS } from "../cards/runtime-card-index.ts";
 import { artistUrl, fighterIllustrationUrl } from "../cards/card-art";
 import type { PickerFighter } from "../ui/fighter-picker";
 import { careerStore } from "../career/career";
