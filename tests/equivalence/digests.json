@@ -129,25 +129,25 @@
             "reports": 3
           },
           "career": {
-            "merit": 18,
-            "meritOnly": 162,
-            "receiptsHash": "2de8ec749ea375de"
+            "merit": 14,
+            "meritOnly": 130,
+            "receiptsHash": "0f435673038d29b7"
           },
-          "merit": 180,
+          "merit": 144,
           "paid": {
             "1": 60,
-            "2": 60,
+            "2": 24,
             "3": 60
           },
           "reports": [
             {
               "bigHit": {
-                "card": "DDB-STA-CORE-003",
-                "damage": 6
+                "card": "DDB-STA-CORE-004",
+                "damage": 7
               },
               "foeHp": 0,
               "foeMaxHp": 25,
-              "hp": 16,
+              "hp": 15,
               "maxHp": 25,
               "n": 1,
               "opponentId": "DDB-CHR-CORE-023",
@@ -158,19 +158,19 @@
             },
             {
               "bigHit": {
-                "card": "DDB-ATK-CORE-005",
-                "damage": 9
+                "card": "DDB-ATK-CORE-017",
+                "damage": 3
               },
-              "foeHp": 0,
+              "foeHp": 17,
               "foeMaxHp": 25,
-              "hp": 20,
+              "hp": 0,
               "maxHp": 25,
               "n": 2,
               "opponentId": "DDB-CHR-CORE-034",
               "promotions": 6,
-              "reversals": 5,
-              "rounds": 9,
-              "won": true
+              "reversals": 4,
+              "rounds": 12,
+              "won": false
             },
             {
               "bigHit": {
@@ -189,7 +189,7 @@
               "won": true
             }
           ],
-          "savedHash": "2e6bcee9d85360ca",
+          "savedHash": "cbf9d3c82eddc67a",
           "sheet": {
             "count": 3,
             "edition": "second-printing",
@@ -294,22 +294,22 @@
             },
             {
               "bigHit": {
-                "card": "DDB-ATK-PPR-006",
-                "damage": 3
+                "card": "DDB-STA-CORE-002",
+                "damage": 1
               },
-              "foeHp": 19,
+              "foeHp": 25,
               "foeMaxHp": 25,
               "hp": 0,
               "maxHp": 25,
               "n": 3,
               "opponentId": "DDB-CHR-CORE-031",
-              "promotions": 2,
+              "promotions": 1,
               "reversals": 2,
-              "rounds": 8,
+              "rounds": 6,
               "won": false
             }
           ],
-          "savedHash": "7f6b3c15bab1c907",
+          "savedHash": "8243444e37187343",
           "sheet": {
             "count": 3,
             "edition": "second-printing",
@@ -326,48 +326,48 @@
             "reports": 3
           },
           "career": {
-            "merit": 11,
-            "meritOnly": 97,
-            "receiptsHash": "acfccbdc1acda52f"
+            "merit": 14,
+            "meritOnly": 130,
+            "receiptsHash": "2566adad0fe66e8f"
           },
-          "merit": 108,
+          "merit": 144,
           "paid": {
             "1": 60,
-            "2": 24,
+            "2": 60,
             "3": 24
           },
           "reports": [
             {
               "bigHit": {
-                "card": "DDB-STA-CORE-011",
-                "damage": 4
+                "card": "DDB-STA-CORE-002",
+                "damage": 3
               },
               "foeHp": 0,
               "foeMaxHp": 25,
-              "hp": 7,
+              "hp": 24,
               "maxHp": 25,
               "n": 1,
               "opponentId": "DDB-CHR-CORE-037",
-              "promotions": 5,
+              "promotions": 4,
               "reversals": 4,
-              "rounds": 8,
+              "rounds": 5,
               "won": true
             },
             {
               "bigHit": {
                 "card": "DDB-STA-CORE-004",
-                "damage": 5
+                "damage": 7
               },
-              "foeHp": 8,
+              "foeHp": 0,
               "foeMaxHp": 25,
-              "hp": 0,
+              "hp": 19,
               "maxHp": 25,
               "n": 2,
               "opponentId": "DDB-CHR-CORE-017",
-              "promotions": 4,
-              "reversals": 3,
-              "rounds": 6,
-              "won": false
+              "promotions": 3,
+              "reversals": 2,
+              "rounds": 5,
+              "won": true
             },
             {
               "bigHit": {
@@ -386,7 +386,7 @@
               "won": false
             }
           ],
-          "savedHash": "77fc744f61e18262",
+          "savedHash": "c83e7120227e84ec",
           "sheet": {
             "count": 3,
             "edition": "second-printing",
@@ -1367,24 +1367,24 @@
           }
         },
         "defensive/seed-1": {
-          "boutHash": "6317c10b8b86ba9a",
-          "hp": 0,
-          "merit": 100,
-          "orderLogHash": "420072ca5a06ca15",
-          "receiptsHash": "0da5f70ce1c2ee4d",
-          "status": "lost",
-          "stop": 79,
+          "boutHash": "93bd6407f3a46222",
+          "hp": 66,
+          "merit": 157,
+          "orderLogHash": "313aaef50062a628",
+          "receiptsHash": "3c6e468040446049",
+          "status": "won",
+          "stop": 117,
           "stopReason": "run-over",
           "tally": {
-            "bouts": 21,
-            "choices": 59,
-            "merit": 282,
+            "bouts": 28,
+            "choices": 90,
+            "merit": 437,
             "unpaid": 0,
-            "won": 19
+            "won": 28
           }
         },
         "defensive/seed-2": {
-          "boutHash": "fee3f8133482af53",
+          "boutHash": "9e3ff22b24145255",
           "hp": 65,
           "merit": 140,
           "orderLogHash": "96ca2b73f716106a",
@@ -1594,7 +1594,7 @@
       "cases": {
         "seed-1": {
           "damage": 15,
-          "decisionHash": "32f1bfb26ae5789a",
+          "decisionHash": "35e8c9af4a6ae3f3",
           "decisions": 93,
           "eligible": false,
           "finalHp": [
@@ -1610,7 +1610,7 @@
           "reason": "knockout",
           "receiptHash": "d920d89852707663",
           "rounds": 3,
-          "stretchHash": "3e6441ae65c7272e",
+          "stretchHash": "ec68e74a5f6560b4",
           "stretches": 2,
           "stubs": 0,
           "tickets": 0,
@@ -1644,16 +1644,16 @@
           "winner": 1
         },
         "seed-2": {
-          "damage": 19,
-          "decisionHash": "a78b236ba848cd10",
-          "decisions": 231,
-          "eligible": false,
+          "damage": 24,
+          "decisionHash": "29016adb043be78e",
+          "decisions": 232,
+          "eligible": true,
           "finalHp": [
             0,
-            231
+            226
           ],
-          "merit": 0,
-          "payrollHash": "e4787a0e33a643ea",
+          "merit": 40,
+          "payrollHash": "b23df3fc8ad4c0fe",
           "plans": [
             "by-the-book",
             "all-out",
@@ -1661,9 +1661,9 @@
             "cover-up"
           ],
           "reason": "knockout",
-          "receiptHash": "3c621f15e433e9d8",
+          "receiptHash": "60e1cb9d07d33661",
           "rounds": 8,
-          "stretchHash": "65ee4f8223ef129d",
+          "stretchHash": "2cc53d539aac142a",
           "stretches": 4,
           "stubs": 0,
           "tickets": 0,
@@ -1672,8 +1672,8 @@
         },
         "seed-3": {
           "damage": 12,
-          "decisionHash": "60f36920ac4ba48c",
-          "decisions": 341,
+          "decisionHash": "edb9d715f51c0693",
+          "decisions": 340,
           "eligible": false,
           "finalHp": [
             0,
@@ -1691,7 +1691,7 @@
           "reason": "knockout",
           "receiptHash": "f2f016f6eb992244",
           "rounds": 11,
-          "stretchHash": "f6bd6fd6c9653510",
+          "stretchHash": "691a3ab3084e8cb7",
           "stretches": 5,
           "stubs": 0,
           "tickets": 0,
@@ -1700,7 +1700,7 @@
         },
         "seed-5": {
           "damage": 1,
-          "decisionHash": "c796d7caee694483",
+          "decisionHash": "6227b6f81da6c008",
           "decisions": 149,
           "eligible": false,
           "finalHp": [
@@ -1717,7 +1717,7 @@
           "reason": "knockout",
           "receiptHash": "47d512d99ea4ddaf",
           "rounds": 5,
-          "stretchHash": "5cb3c34a828ddc84",
+          "stretchHash": "063c3e7293b1f3f4",
           "stretches": 3,
           "stubs": 0,
           "tickets": 0,
@@ -1725,13 +1725,13 @@
           "winner": 1
         },
         "seed-8": {
-          "damage": 47,
-          "decisionHash": "5c926ed1c8b08e5d",
-          "decisions": 225,
+          "damage": 49,
+          "decisionHash": "d43db00f571ce5be",
+          "decisions": 226,
           "eligible": true,
           "finalHp": [
             0,
-            203
+            201
           ],
           "merit": 100,
           "payrollHash": "cc361b5761ac024d",
@@ -1742,9 +1742,9 @@
             "cover-up"
           ],
           "reason": "knockout",
-          "receiptHash": "3dcea5102694aef8",
+          "receiptHash": "91c4750662db4afe",
           "rounds": 7,
-          "stretchHash": "64f9bca1c97fdcbe",
+          "stretchHash": "a9be66032a03187c",
           "stretches": 4,
           "stubs": 1,
           "tickets": 0,
@@ -1927,56 +1927,56 @@
     "story-chapter": {
       "cases": {
         "seed-1": {
-          "actionHash": "427ee2723dade9b0",
+          "actionHash": "9e3f2a33231a4d0a",
           "actions": 70,
           "bouts": 3,
-          "hp": 21,
-          "stateHash": "58e38bbd6ee9360e",
+          "hp": 33,
+          "stateHash": "1ce2b54e7abfa756",
           "statsHash": "77ba30655334f8a7",
           "status": "won"
         },
         "seed-13": {
-          "actionHash": "0d7d5f0e1620f8ab",
+          "actionHash": "3a7f187bfb33e83a",
           "actions": 65,
           "bouts": 3,
-          "hp": 31,
-          "stateHash": "0c49215e4f703f0c",
-          "statsHash": "8cc2b255e4af297c",
-          "status": "lost"
+          "hp": 20,
+          "stateHash": "785eeaf479fab78f",
+          "statsHash": "c00b5e71adc7c7b3",
+          "status": "won"
         },
         "seed-2": {
-          "actionHash": "6355dfa1b12cb745",
+          "actionHash": "3f681c93919514e1",
           "actions": 58,
           "bouts": 3,
-          "hp": 27,
-          "stateHash": "8fcd13df7aab75af",
+          "hp": 38,
+          "stateHash": "16b38dde0f633a6b",
           "statsHash": "9cabdfa6b080e793",
           "status": "won"
         },
         "seed-3": {
-          "actionHash": "ff99db5463fe922f",
-          "actions": 77,
-          "bouts": 4,
-          "hp": 18,
-          "stateHash": "9774ff083ce5846b",
-          "statsHash": "26985a721e7d1362",
-          "status": "lost"
+          "actionHash": "dc06ba7b3757ed54",
+          "actions": 73,
+          "bouts": 2,
+          "hp": 29,
+          "stateHash": "9f9b4ef143977872",
+          "statsHash": "32247a626bea3e9b",
+          "status": "won"
         },
         "seed-5": {
-          "actionHash": "aa5f4c4d9b5d0dda",
-          "actions": 71,
-          "bouts": 4,
-          "hp": 10,
-          "stateHash": "374d32e4bc397abe",
+          "actionHash": "9e7a5cc4e5d5a4e0",
+          "actions": 69,
+          "bouts": 3,
+          "hp": 40,
+          "stateHash": "8861d40aff23a37f",
           "statsHash": "1ef16738f5df6b40",
           "status": "won"
         },
         "seed-8": {
-          "actionHash": "06506cd7d6fb8bf0",
+          "actionHash": "904f701eea84cfb5",
           "actions": 57,
           "bouts": 4,
-          "hp": 19,
-          "stateHash": "92b579d5d4cde1eb",
+          "hp": 20,
+          "stateHash": "49e928121fb22f83",
           "statsHash": "97b1c597b51d2e13",
           "status": "won"
         }
