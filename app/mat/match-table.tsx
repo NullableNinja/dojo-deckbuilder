@@ -401,7 +401,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     playFoleyCues(foleyCuesFor(fresh, HUMAN));
     // A tick under the thumb as a strike lands (guarded: never with quiet effects or reduced motion; sound and the
     // arena say it too).
-    if (landsOn(fresh, HUMAN)) haptic(IMPACT_TICK_MS);
+    if (landsOn(fresh, HUMAN, { auto: autoOn })) haptic(IMPACT_TICK_MS);
     const broken = brokenItems(fresh).map((broke) => `${broke.player === HUMAN ? "Your" : `${game.players[broke.player]?.character.name ?? "The opponent"}'s`} ${findCardName(game, broke.card)}`);
     if (broken.length) toast({ kind: "warning", eyebrow: "Durability", title: "Snap!", message: `${broken.join(" and ")} ${broken.length === 1 ? "breaks and goes" : "break and go"} to Scrap.`, duration: 4200 });
     if (commentaryEnabled.get()) {

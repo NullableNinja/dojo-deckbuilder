@@ -7,7 +7,7 @@
 /* The floating HP number */
 .playtest-shell--live .hit-fx__number { position: absolute; top: var(--row, 40%); left: 50%; display: inline-flex; align-items: baseline; gap: 3px; padding: 2px 10px 3px; border: 2px solid var(--pf-ink); border-radius: var(--pf-radius-small); background: var(--pf-surface-raised); color: var(--pf-danger); box-shadow: 3px 3px 0 var(--pf-ink); font-family: var(--pf-display); font-size: calc(28px * var(--hit-scale, 1)); line-height: 1; transform: translate(-50%, -50%) rotate(-4deg); opacity: 0; animation: hit-fx-fade 1.4s ease-out both; }
 .playtest-shell--live .hit-fx__number small { font-family: var(--pf-mono); font-size: 10px; font-weight: 900; letter-spacing: .08em; color: var(--pf-ink-soft); }
-.playtest-shell--live .hit-fx__number.is-heavy { border-color: var(--pf-danger); box-shadow: 4px 4px 0 var(--pf-danger); }
+.playtest-shell--live .hit-fx__number.is-heavy { font-size: max(42px, calc(28px * var(--hit-scale, 1))); border-color: var(--pf-danger); box-shadow: 4px 4px 0 var(--pf-danger); }
 .playtest-shell--live .hit-fx__number.is-gain { color: var(--pf-brass-text); border-color: var(--pf-brass); box-shadow: 3px 3px 0 var(--pf-brass); transform: translate(-50%, -50%) rotate(3deg); }
 
 /* The zone mark: a row across the portrait at High, Mid or Low */

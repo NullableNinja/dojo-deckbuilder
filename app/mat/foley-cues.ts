@@ -81,5 +81,7 @@ export function foleyCuesFor(events: CueEvent[], listener: number): FoleyCue[] {
 /** The haptic tick a landed play gives, in ms ("Every play lands"): short enough to read as a tap, not a buzz. */
 export const IMPACT_TICK_MS = 10;
 
-/** Whether a batch of fresh events holds a strike `seat` threw or took: the moment a play lands for that player. */
-export const landsOn = (events: CueEvent[], seat: number) => events.some((event) => event.type === "attack" && (event.attacker === seat || event.defender === seat));
+/** Whether a batch of fresh events holds a strike `seat` threw or took: the moment a play lands for that player. Never
+ *  while Auto plays the seat (`auto`): nobody's thumb made the play, so nothing buzzes under it. */
+export const landsOn = (events: CueEvent[], seat: number, { auto = false }: { auto?: boolean } = {}) =>
+  !auto && events.some((event) => event.type === "attack" && (event.attacker === seat || event.defender === seat));

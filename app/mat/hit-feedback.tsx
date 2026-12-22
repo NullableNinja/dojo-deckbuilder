@@ -6,17 +6,14 @@
 // shreds are skipped and the number simply appears and fades.
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import "./hit-feedback.css";
+import { hitScale } from "./hit-size.ts";
 
 export type Impact = { side: "human" | "computer"; zone: string | null; damage: number; ko: boolean; reversal: boolean };
 type Float = { key: number; amount: number };
 
 const ZONE_ROW: Record<string, string> = { High: "24%", Mid: "50%", Low: "76%" };
 const HEAVY = 7;
-/** How much bigger the HP number grows per point of HP it shows, up to a cap: a big hit reads big ("Every play lands"). */
-const SCALE_PER_HP = 0.05;
-const SCALE_CAP_HP = 12;
-/** The HP number's size against a 1-point change, by how many points it shows. */
-export const hitScale = (amount: number) => 1 + Math.min(Math.abs(amount), SCALE_CAP_HP) * SCALE_PER_HP;
+
 
 /** Floating numbers for HP changes; cleared after their animation so the DOM stays small. */
 function useHpFloats(hp: number) {
