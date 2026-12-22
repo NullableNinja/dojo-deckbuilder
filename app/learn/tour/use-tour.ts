@@ -27,12 +27,13 @@ const viewKey = (view: TourView) => `${view.status}:${"step" in view ? view.step
  * `active`: the surface may run this tour (Orientation Day's mat, the Forge); the run itself starts only when the tour's
  * saved entry says it is in progress. `run`: the run's number; a new one (Show me how pressed while the surface is open)
  * starts a fresh run from the saved entry. `facts` may be read from whether the run is going, for a surface whose layout
- * depends on it. `done`: the surface has finished (the match is over), which completes it.
+ * depends on it. `done`: the surface has finished (the match is over), which completes it. `fold`: explain steps read as
+ * the next do step's lead-in (TourRunner), for a surface that shows the coach strip.
  */
-export function useTour({ tour, active, run = 0, facts: factsOf, done, onEnd }: { tour: Tour; active: boolean; run?: number; facts: Facts | null | ((running: boolean) => Facts | null); done: boolean; onEnd?: (status: TourStatus) => void }): TourControls {
+export function useTour({ tour, active, run = 0, facts: factsOf, done, fold = false, onEnd }: { tour: Tour; active: boolean; run?: number; facts: Facts | null | ((running: boolean) => Facts | null); done: boolean; fold?: boolean; onEnd?: (status: TourStatus) => void }): TourControls {
   const made = useRef<{ key: string; runner: TourRunner | null; ended: boolean } | null>(null);
   const runKey = `${active}:${run}`;
-  if (made.current?.key !== runKey) made.current = { key: runKey, runner: active ? new TourRunner(tour) : null, ended: false };
+  if (made.current?.key !== runKey) made.current = { key: runKey, runner: active ? new TourRunner(tour, undefined, { fold }) : null, ended: false };
   const current = made.current;
   const runner = current.runner;
   const running = runner?.status === "running";

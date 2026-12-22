@@ -9,7 +9,8 @@
 @layer responsive {
   @media (max-width: 760px) and (min-height: 501px) {
     .pf-screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--pf-screen-gap); height: var(--pf-screen-height); min-height: 0; }
-    .pf-screen-head, .pf-screen-body, .pf-screen-action { display: grid; align-content: start; gap: var(--pf-screen-gap); min-width: 0; }
+    /* One column the screen's width: a wide child (a sideways roster) scrolls in it, never widens it. */
+    .pf-screen-head, .pf-screen-body, .pf-screen-action { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--pf-screen-gap); min-width: 0; }
     /* Each part keeps its own row, so a screen without a head still gives the body the stretching row. */
     .pf-screen-head { grid-row: 1; }
     /* The body is a size container, so a screen's hero sizes itself from the room the body really has (cqh). */
@@ -33,6 +34,6 @@
     .pf-screen[data-fit="flow"] .pf-screen-action { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 5; margin-top: var(--pf-screen-gap); padding-top: 0; border-top: 0; }
     :root:has(.pf-screen[data-fit="flow"]) { --pf-pinned-dock-height: 96px; }
     /* A fixed screen has nothing to scroll back to the top of. */
-    body:has(.pf-screen:not([data-fit="flow"])) .back-to-top { display: none; }
+    body:has(.pf-screen) .back-to-top { display: none; } /* fallback too: Top floated over the action row's right end */
   }
 }

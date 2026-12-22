@@ -268,9 +268,7 @@
   .site-frame { min-height: 100vh; overflow: clip; padding-bottom: var(--pf-dock-space); background: var(--pf-canvas); }
   .shell { width: min(1220px, calc(100% - 48px)); margin-inline: auto; }
   .page-shell { min-height: calc(100vh - 150px); padding-block: 58px 108px; }
-  /* fill-mode backwards (not both): a held end value, even an identity transform, would make .view-stage the containing
-     block for every position: fixed overlay inside a route (Ascend desk, backdrops) and detach them from the viewport. */
-  .view-stage { animation: pf-route-in .32s cubic-bezier(.2, .82, .25, 1) backwards; }
+  /* A new page no longer fades up here: it slides in its direction when motion is welcome (app/shell/route-motion.ts). */
   h1, h2, h3, h4, p { text-wrap: balance; }
   p { text-wrap: pretty; }
   .eyebrow{ display: block; margin: 0 0 9px; color: var(--pf-action-text); font-size: 12px; font-weight: 900; letter-spacing: .12em; line-height: 1.35; text-transform: uppercase; }
@@ -761,7 +759,6 @@
      pink on paper and brown at night). The one rule for every .button and .bout-fight; utilities come after components,
      so it wins without specificity games. */
   :is(.button, .bout-fight):is(:disabled, [aria-disabled="true"]) { color: var(--pf-muted); background: var(--pf-surface-dim); border: 1.5px dashed var(--pf-line-strong); box-shadow: none; transform: none; translate: none; opacity: 1; cursor: not-allowed; }
-  @keyframes pf-route-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @keyframes pf-toast-progress { from { transform: scaleX(1); } to { transform: scaleX(0); } }
   @keyframes pf-lab-pulse { from { opacity: .4; transform: scaleX(.82); transform-origin: left; } to { opacity: 1; transform: scaleX(1); transform-origin: left; } }
   @keyframes pf-lab-impact-overlay { from { opacity: 0; transform: scale(.6) rotate(-6deg); } 45% { opacity: 1; transform: scale(1.08) rotate(-6deg); } to { opacity: 0; transform: scale(1) rotate(-6deg); } }
@@ -1186,6 +1183,8 @@
      it restyled and repainted the whole viewport every frame of a bout (docs/perf/battle-baseline-2026-12.md), behind a
      mat that covers it. */
   .site-frame--match::before { animation: none; }
+  /* Behind an overlay (a reel, a sheet, the Desk) the drift pauses where it is (app/shell/still-behind-overlay.ts). */
+  .site-frame--covered::before { animation-play-state: paused; }
 
   .accent-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .rule-article .rule-article-title { line-height: 1; letter-spacing: 0; }
@@ -1699,6 +1698,9 @@
   .bulletin-notice:nth-child(4) { transform: rotate(1.6deg); background: #f3e3d3; }
   .bulletin-pin { position: absolute; top: -6px; left: 50%; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff8a6e, #b8321c); box-shadow: 1px 2px 0 rgba(0, 0, 0, .35); }
   .bulletin-kicker { color: #a0391f; font: 700 12px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+  /* A notice is the same cream paper in both themes, so its ⓘ keeps paper and ink, ember once open (app/ui/term.css). */
+  .bulletin-notice .term-info { color: #17263a; background: #fffaf0; }
+  .bulletin-notice .term-info[aria-expanded="true"] { color: #fffaf0; background: #a8392a; border-color: #a8392a; }
   .bulletin-notice h3 { margin: 0; font: 400 22px/1.02 var(--pf-display); text-transform: uppercase; }
   .bulletin-notice p { margin: 0; font-size: 14px; line-height: 1.45; color: #2d3a4a; }
   .bulletin-notice img { width: 100%; max-height: 130px; object-fit: contain; }
@@ -1716,8 +1718,6 @@
   .bulletin-field-rules summary::-webkit-details-marker { display: none; }
   .bulletin-field-rules summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
   .bulletin-field-rules ul { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; list-style: none; }
-  .bulletin-field-rules .term-word { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding-inline: 6px; }
-  .bulletin-notice .term-word { border-bottom-color: #a8392a; }
   @media (max-width: 980px) { .bulletin-cork { grid-template-columns: 1fr 1fr; } }
   /* Phones: the notices sit side by side on the cork and swipe sideways, one at a time, instead of a long stack. */
   @media (max-width: 620px) {
