@@ -11,7 +11,7 @@
 //   - A corrupt primary is restored from the backup. A record from a newer schema is never overwritten:
 //     the career opens read-only so it can still be exported.
 import packsJson from "../../content/packs.json" with { type: "json" };
-import { FIGHTER_CARDS, SECOND_PRINTING_COLLECTIBLE, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-index.ts";
+import { FIGHTER_CARDS, SECOND_PRINTING_COLLECTIBLE, SHELL_BOSS_CARDS } from "../cards/card-index.ts";
 import cardStamps from "../../content/card-stamps.json" with { type: "json" };
 import { CAREER_SCHEMA, createEconomy, economyCards } from "../../engine/economy/collection.mjs";
 import { readTimesheet, timesheetReceipt } from "../../engine/economy/timesheet.mjs";
@@ -100,7 +100,7 @@ export type CareerState = {
   storyFinishes?: Record<string, number>;
   /** Story fight pays by "<event>:<chapter>:<slot>" (earnRules.storyReplay.slotShares): each fight pays in full once. */
   storySlots?: Record<string, number>;
-  receipts: { matchId: string; mode: string; result: string; merit: number; tickets: number; stubs: number; at: string | null; counted?: number; event?: string; control?: TurnControl; source?: TimesheetSource }[];
+  receipts: { matchId: string; mode: string; result: string; merit: number; tickets: number; stubs: number; at: string | null; counted?: number; event?: string; control?: TurnControl; source?: TimesheetSource; /** The Ladder run it was filed for. */ runId?: string }[];
   /** The player's Open Dojo switch: play with the full catalog, earn nothing. */
   openDojo: boolean;
   /** Before the Timesheet: Merit paid today by the auto-battle table. Read once as today's use, with no carry. */
@@ -128,6 +128,8 @@ export type SparringSheetFiling = { sheetId: string; reports: { won: boolean }[]
 export type PaidTimeOffStatus = { bank: number; cap: number; perHour: number; bonus: number };
 /** The brass meter's numbers: "Timesheet 310 / 750 today (+2 days banked)". */
 export type TimesheetStatus = { day: string | null; allowance: number; used: number; leftToday: number; carried: number; bankedDays: number; bankCap: number; available: number; full: boolean; bySource: Partial<Record<TimesheetSource, number>> };
+/** The reward kind that grants a Gold Star (content/packs.json; the Workshop reads it as content/fighter-upgrades.json material.id). */
+export const GOLD_STAR_REWARD = "gold-star";
 export type Reward = { kind: string; count?: number; pack?: string; catalogId?: string; name?: string; id?: string; choiceGroup?: string; edition?: string; slot?: number; mode?: string; comingSoon?: boolean };
 /** A track milestone: a level-up (`quarter` null) or a quarter of the way to the next level. */
 export type Milestone = { key: string; level: number; quarter: number | null; merit: number; rewards: Reward[] };
@@ -165,7 +167,7 @@ export type Payroll = {
  */
 /** How a match was played, as the reward door files it: unpaid, a watched reel's speed, seconds on screen and beats. */
 export type FilingOptions = { unpaid?: boolean; speed?: number; watchedSeconds?: number; reelBeats?: number; reelSeconds?: number };
-export type MatchReceipt = { matchId: string; mode: string; table: string; result: "win" | "loss"; rounds: number; difficulty?: string; promotions: number; opponents: number; bossStage?: string; day: string; at: string; played?: Record<string, number>; event?: string; chapter?: string; finishes?: boolean; finishedBefore?: number; slot?: string; assist?: string; control?: TurnControl; timesheet?: { source: TimesheetSource; unpaid?: boolean; speed?: number; watchedSeconds?: number; reelBeats?: number; reelSeconds?: number } };
+export type MatchReceipt = { matchId: string; mode: string; table: string; result: "win" | "loss"; rounds: number; difficulty?: string; promotions: number; opponents: number; bossStage?: string; day: string; at: string; played?: Record<string, number>; event?: string; /** The Ladder run the bout was fought in. */ runId?: string; chapter?: string; finishes?: boolean; finishedBefore?: number; slot?: string; assist?: string; control?: TurnControl; timesheet?: { source: TimesheetSource; unpaid?: boolean; speed?: number; watchedSeconds?: number; reelBeats?: number; reelSeconds?: number } };
 /** `retired`: a First Printing booster no longer opened (migration data), listed for the careers that completed it before the switch. */
 export type SeriesStatus = { id: string; name: string; edition: string; retired?: boolean; /** A retired booster's: the series it became. */ successor?: string; unlockLevel: number | null; unlocked: boolean; owned: number; total: number; complete: boolean; rewards: Reward[]; completionReward: Reward | null; foils: number; gilded: boolean; cardsPerPack: number; look: SeriesLook | null };
 /** A series' bag colours (content/editions/second-printing/series.json `look`): a printed object, the same in both themes. */
@@ -277,7 +279,8 @@ type FieldRunFiling = { runId: string; floorsCleared: number; passed: boolean; f
 // The economy reads no First Printing card but the shared fighters: the collectible cards are the Second Printing's
 // ("SP:" keys), its Boss Profiles come from the cards the browser deals, and the series, the migration's lists and the
 // renamed cards' names are their own files.
-const ECONOMY_CARDS = economyCards(packsJson, { fighters: FIGHTER_CARDS, printed: SECOND_PRINTING_RUNTIME_CARDS, collectible: SECOND_PRINTING_COLLECTIBLE });
+// The economy files only the runtime cards that are Boss Profiles, which the shell slice holds in full.
+const ECONOMY_CARDS = economyCards(packsJson, { fighters: FIGHTER_CARDS, printed: SHELL_BOSS_CARDS, collectible: SECOND_PRINTING_COLLECTIBLE });
 export const economy = createEconomy(packsJson, ECONOMY_CARDS, cardStamps, { secondPrintingSeries, migration: collectionMigration, reprints }) as Economy;
 export const TICKET = "booster-ticket";
 export const STUB = "ticket-stub";
@@ -633,7 +636,7 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
   const fileReceipt = (receipt: Omit<MatchReceipt, "day" | "at">): Payroll => filePaid(matchPay(receipt));
 
   /** An event's rewards, paid once per receipt id: the one grant path behind grantRewards and fileIdeaPay. */
-  function grantEventRewards(grant: { receiptId: string; mode: string; rewards: Reward[] }): Payroll {
+  function grantEventRewards(grant: { receiptId: string; mode: string; rewards: Reward[]; runId?: string }): Payroll {
     return filePaid((state, _day, at) => economy.grantRewards(state, { ...grant, at }));
   }
   return {
@@ -684,10 +687,11 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
      * practice bout or a used-up daily cap pays nothing ("rule-off"). Paid once per `receiptId` (one ledger entry, the
      * same grant path as every event reward); a second filing of the same receipt is "already-paid".
      */
-    fileIdeaPay(ruleId: string, receiptId: string, usage: IdeaUsage = {}): Payroll {
+    /** `runId`: the Ladder run an award was earned in, kept on its receipt (the run end's Merit figure reads it). */
+    fileIdeaPay(ruleId: string, receiptId: string, usage: IdeaUsage = {}, { runId }: { runId?: string } = {}): Payroll {
       const grants = ideaPay(earnRules, ruleId, usage) as Record<string, number>;
       const rewards = Object.entries(grants).filter(([kind]) => kind !== EVENT_CARD || usage.card).map(([kind, count]) => (kind === EVENT_CARD ? { kind, count, catalogId: usage.card } : { kind, count }));
-      return rewards.length ? grantEventRewards({ receiptId, mode: `idea:${ruleId}`, rewards }) : emptyPayroll("rule-off");
+      return rewards.length ? grantEventRewards({ receiptId, mode: `idea:${ruleId}`, rewards, ...(runId ? { runId } : {}) }) : emptyPayroll("rule-off");
     },
     /** Note that the player has played a mode, so it stays open for them whatever the table says later. */
     noteModesUsed(modes: string[]) {

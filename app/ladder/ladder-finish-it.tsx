@@ -103,19 +103,23 @@ const pauseIndex = (reel: Reel) => reel.finish ? reel.beats.findIndex((beat) => 
  * The reel a host shows, with the Finish it pause when it has one and the prompts are on: the beats up to the pause
  * (then, once Let it play, the rest), the prompt as the pause's `between`, and `onBeat` kept quiet on the pause (it is
  * not the reel's last beat). `finish(eventIndex)`: take that turn over (the host's Take over); `inChain`: for the measure.
+ * `resumeAt`: the reel's own beat it reopens at after a reload (-1: the bell). A reel kept past the pause had been let
+ * play, so it reopens played on, not on the old offer; `initialBeat` is that beat in the beats shown (the pause counts).
  */
-export function useFinishPrompt(reel: Reel | null, { finish, onBeat, inChain }: { finish: (eventIndex: number) => void; onBeat?: (index: number) => void; inChain: boolean }) {
-  const [letPlay, setLetPlay] = useState(false);
+export function useFinishPrompt(reel: Reel | null, { finish, onBeat, inChain, resumeAt = -1 }: { finish: (eventIndex: number) => void; onBeat?: (index: number) => void; inChain: boolean; resumeAt?: number }) {
+  const [letPlayChosen, setLetPlay] = useState(false);
   const at = reel && finishPromptsOn() ? pauseIndex(reel) : -1;
-  useEffect(() => { setLetPlay(false); if (at >= 0) noteOffered(); }, [reel]); // eslint-disable-line react-hooks/exhaustive-deps -- one offer per reel
-  if (!reel || at < 0) return { beats: reel?.beats ?? [], between: undefined as ReactNode, onBeat };
+  const resumedPast = at >= 0 && resumeAt >= at;
+  const letPlay = letPlayChosen || resumedPast;
+  useEffect(() => { setLetPlay(false); if (at >= 0 && !resumedPast) noteOffered(); }, [reel]); // eslint-disable-line react-hooks/exhaustive-deps -- one offer per reel
+  if (!reel || at < 0) return { beats: reel?.beats ?? [], between: undefined as ReactNode, onBeat, initialBeat: resumeAt };
   const before = reel.beats.slice(0, at);
   const beats = [...before, pauseBeat(reel, at), ...(letPlay ? reel.beats.slice(at) : [])];
   const quietOnPause = onBeat ? (index: number) => { if (letPlay || index !== at) onBeat(letPlay && index > at ? index - 1 : index); } : undefined;
   const between = letPlay ? undefined : <FinishPrompt
     onFinish={() => { noteTaken(inChain); armFinish(reel.finish!.matchId); finish(reel.finish!.eventIndex); }}
     onLetItPlay={() => setLetPlay(true)} />;
-  return { beats, between, onBeat: quietOnPause };
+  return { beats, between, onBeat: quietOnPause, initialBeat: resumedPast ? resumeAt + 1 : resumeAt };
 }
 
 /** The brass prompt: two equal choices and no countdown. It takes focus only from inside the reel or from nowhere. */
