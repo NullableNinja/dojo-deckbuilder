@@ -83,3 +83,11 @@ The board goals on the simulator stay in band: Parry 55%, Carl 27%, Steve 29%.
 - parry-1, ch-006-1, ch-033-1, ch-005-1 and ch-031-1 pass every floor, and every run is won (70 of 70).
 - `--shrink` removed 13 cells.
 - The known list now holds one cell for the whole package: **Gramma's pinned fight in Bento's case** (AF-1).
+
+## AF-4. Gramma's pinned fight in Bento's case, and an empty known list
+
+- **The engine fix (#504).** A pinned tile now resolves its opponent's HP like any bout: its own `opponentHp`, else the kind's per-chapter value, else the scaling.
+- **The tune.** Gramma's soup inspection (bento-1 t10) stays pinned, at `opponentHp` 4.
+  - Gramma lands about 17 damage before she falls. So a Bento who reaches her hurt (17 of 25 HP, at seed 11) still lost 3 of 8 against a 5-HP Gramma.
+  - At 4 HP her worst bout is 88% and her average 98%.
+- **The result.** On the floor check, `--shrink` removed her cell, the last one. **`content/story/auto-floor-known.json` is empty**: every live chapter passes every floor on the real engine.
