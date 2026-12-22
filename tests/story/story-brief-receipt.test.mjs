@@ -38,5 +38,5 @@ test("a Brief bout is filed unwatched and pays exactly what Quick-file pays, lev
 test("Watch keeps its own record: the reel files how it was watched, never a skipped note of Brief's", () => {
   const watch = readFileSync(new URL("../../app/story/story-watch.tsx", import.meta.url), "utf8");
   assert.match(watch, /receipt: watched\.receipt\(\{ skippedShare: 1 \}\) \};\n\}/, "Brief: every turn skipped");
-  assert.match(watch, /receipt: watched\.receipt\(\{ speedRuns: speeds\.runs\(\), skippedShare: skipped\.current \}\)/, "Watch: the reel's own speeds and skips");
+  assert.match(watch, /receipt: watched\.receipt\(\{ speedRuns: speeds\.runs\(\), skippedShare: skipped\.current(, watchedSeconds: watchedSeconds\.current)? \}\)/, "Watch: the reel's own speeds, skips and watched time");
 });
