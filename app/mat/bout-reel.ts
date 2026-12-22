@@ -26,8 +26,12 @@ type ReelBeatCore =
   | { kind: "promotion"; round: number; player: 0 | 1; belt: string; hp: [number, number]; at: number }
   | { kind: "status"; round: number; player: 0 | 1; moment: ArenaMoment; hp: [number, number]; at: number }
   | { kind: "finish"; round: number; winner: 0 | 1 | null; reason: string; hp: [number, number] }
-  /** A pause in a bout that is still going (a coaching call): the reel stops here until the next stretch is added. */
-  | { kind: "break"; round: number; hp: [number, number] };
+  /**
+   * A pause in a bout that is still going (a coaching call, a "Finish it" offer): the reel stops here until the next
+   * stretch is added. `caption`: the host's own line for the pause, in place of the coaching one; `skipLabel`: its own
+   * words for the Skip button that runs to it.
+   */
+  | { kind: "break"; round: number; hp: [number, number]; caption?: string; skipLabel?: string };
 
 /** Milliseconds a beat stays up at normal speed, shared by the modal reel and the live pop-up (app/mat/live-bout.ts). */
 export const BEAT_MS: Record<ReelBeat["kind"], number> = { attack: 1050, promotion: 900, status: 950, finish: 0, break: 450 };
@@ -216,7 +220,7 @@ export function captionFor(beat: ReelBeat | null, fighters: readonly [ReelNamed,
   }
   if (beat.kind === "promotion") return `${fighters[beat.player].name} is promoted to ${beat.belt} Belt.`;
   if (beat.kind === "status") return statusCaption(fighters[beat.player].name, beat.moment);
-  if (beat.kind === "break") return `Time out before round ${beat.round}. ${fighters[0].name} looks to the corner.`;
+  if (beat.kind === "break") return beat.caption ?? `Time out before round ${beat.round}. ${fighters[0].name} looks to the corner.`;
   if (beat.winner === null) return "The bout is over.";
   const winner = fighters[beat.winner].name;
   const loser = fighters[1 - beat.winner].name;

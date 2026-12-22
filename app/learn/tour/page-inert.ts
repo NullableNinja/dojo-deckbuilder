@@ -16,7 +16,8 @@ export function inertAround(keep: readonly Element[], root: Element = document.b
     for (const child of Array.from(parent.children)) {
       if (kept.has(child)) continue;
       if (path.has(child)) { visit(child); continue; }
-      if (SKIPPED.has(child.tagName) || child.hasAttribute("inert")) continue;
+      // A live region that must keep speaking (the route announcer, app/shell/route-focus.ts) is never made inert.
+      if (SKIPPED.has(child.tagName) || child.hasAttribute("inert") || child.hasAttribute("data-stay-live")) continue;
       child.setAttribute("inert", "");
       child.setAttribute(MARK, "");
       changed.push(child);

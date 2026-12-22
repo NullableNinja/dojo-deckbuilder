@@ -16,6 +16,8 @@ type ReceiptFacts = {
   payroll: Payroll | null;
   /** What the match's mode filed for it (a Job Board fee, a Ladder floor), as that mode's filer returned it. */
   event?: unknown;
+  /** Taken over by "Finish it" and knocked out by your own last play (app/ladder/ladder-finish-it.tsx). */
+  closedItYourself?: boolean;
 };
 
 /** One line on the receipt: a short label (its stamp word), and one sentence. */
@@ -24,6 +26,7 @@ type ReceiptLineRule = { id: string; read: (facts: ReceiptFacts) => Omit<Receipt
 
 export const RECEIPT_LINES: readonly ReceiptLineRule[] = [
   { id: "practice", read: ({ kind, practice }) => (practice ? { label: "Practice", text: kind === "daily" ? "Practice keeps your official Daily result and attendance as filed. There is no payout." : "A redo pays nothing and changes no record, stamp or run. Try the moment as often as you like." } : null) },
+  { id: "finish-it", read: ({ closedItYourself }) => (closedItYourself ? { label: "Closed it yourself", text: "Auto set it up; you landed the knockout." } : null) },
 ];
 
 /** The receipt lines this match shows, in registry order. */

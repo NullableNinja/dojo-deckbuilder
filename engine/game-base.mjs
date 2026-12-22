@@ -226,9 +226,9 @@ export class Game {
    * How many events the match record holds: the event log without shuffle reports. Anything that keys a decision on
    * the log's length (the bots' replay-safe randomness) reads this, so reporting shuffles never changes how anyone plays.
    */
-  recordedEventCount() { return this.events.length - this.shuffleStats.total - this.reportOnlyEvents; }
+  recordedEventCount() { return (this.eventCountBefore?.recorded ?? 0) + this.events.length - this.shuffleStats.total - this.reportOnlyEvents; }
   /** The event log's length without report-only lines: what the boss memo keys on (engine/bots/boss-memo.mjs). */
-  decisionLogLength() { return this.events.length - this.reportOnlyEvents; }
+  decisionLogLength() { return (this.eventCountBefore?.decisions ?? 0) + this.events.length - this.reportOnlyEvents; }
   /** Log a line that only explains (mat-clunky PR 3): like a shuffle report it goes straight to the log, so it never
    * moves the bots' log-keyed choices or the lifecycle telemetry. */
   report(event) { this.reportOnlyEvents += 1; this.events.push({ ...event, round: event.round ?? this.round }); }
