@@ -26,6 +26,8 @@ import { ShellIcon } from "../shell/shell-icons";
 import type { ThemeChoice } from "./user-preferences";
 import type { RivalryStamp } from "../home/rivalry";
 import { useWonSeasons } from "./use-won-seasons.ts";
+import { askToKeepStorage, backupDue, notePlayDays, quietBackupBadge } from "./save-safety.ts";
+import { localDayNumber } from "../today/local-day.ts";
 import "./agent-card.css";
 
 type AgentCardProps = {
@@ -74,6 +76,12 @@ export function AgentCard(props: AgentCardProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   useModalDialog(ref, props.open);
   const wonSeasons = useWonSeasons(props.open);
+  // Once a career has filed its first match (Orientation Day, or any other), ask the browser once to keep the save.
+  const filedOnce = Boolean(props.career?.receipts.length);
+  useEffect(() => { if (filedOnce) void askToKeepStorage(); }, [filedOnce]);
+  // The days of play since the last backup are kept as results arrive: the career keeps only its latest 100 receipts.
+  const lastFiled = props.career?.receipts.at(-1)?.at ?? null;
+  useEffect(() => { if (props.career) notePlayDays(props.career.receipts); }, [lastFiled]); // eslint-disable-line react-hooks/exhaustive-deps
   // The card opens on its title, so a screen reader hears whose card it is and Tab moves through it from the top.
   useEffect(() => { if (props.open && props.face === "front") window.requestAnimationFrame(() => titleRef.current?.focus({ preventScroll: true })); }, [props.open, props.face]);
   const Front = FRONTS[props.variant] ?? FRONTS.c;
@@ -151,17 +159,21 @@ function AccountStripButton(props: FrontProps) {
   const body = <><span className="agent-card-dot" aria-hidden="true" /><span className="agent-card-strip-copy"><b>{strip.title}</b><small>{strip.line}</small></span></>;
   if (!strip.goesTo) return <div className={`agent-card-strip agent-card-strip--${props.account}`}>{body}</div>;
   const goesTo = strip.goesTo;
-  return <button type="button" className={`agent-card-strip agent-card-strip--${props.account}`} onClick={() => props.onAccount(goesTo)} aria-label={`${strip.title}: ${strip.line}. ${strip.action}`}>
+  return <button type="button" className={`agent-card-strip agent-card-strip--${props.account}`} onClick={() => (goesTo === "saves" ? props.onSaves() : props.onAccount(goesTo))} aria-label={`${strip.title}: ${strip.line}. ${strip.action}`}>
     {body}<span className="agent-card-go">{strip.action} <span aria-hidden="true">›</span></span>
   </button>;
 }
 
 function QuickRow(props: FrontProps) {
   const packs = packsButton(props.summary?.tickets ?? 0, props.packsOpen);
+  // No cloud copy (signed out, or no sign-in here) and 7+ days of play since the last backup: Saves wears "Back up".
+  const today = localDayNumber();
+  const remind = backupDue({ cloudCopy: props.account === "in" || props.account === "attention", receipts: props.career?.receipts ?? [], today });
+  const openSaves = () => { if (remind) quietBackupBadge(today); props.onSaves(); };
   return <div className={`agent-card-quick${packs ? "" : " agent-card-quick--two"}`}>
     <button type="button" onClick={props.onSettings}><b>Settings</b><small>You · look · play</small></button>
     {packs && <button type="button" onClick={props.onPacks}><b>{packs.label}</b><small>{packs.note}</small></button>}
-    <button type="button" onClick={props.onSaves}><b>Saves</b><small>File and code</small></button>
+    <button type="button" className={remind ? "is-due" : undefined} onClick={openSaves}><b>Saves</b><small>File and code</small>{remind && <em className="agent-card-due">Back up</em>}</button>
   </div>;
 }
 
