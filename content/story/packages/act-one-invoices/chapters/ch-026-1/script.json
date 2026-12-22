@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-026-1.open": {
-      "backdrop": "fastener-supply-counter",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [
         "026-chapter-1:preMatch"
       ],
@@ -17,56 +17,83 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "caption",
-          "text": "Mr. Clip read his promotion at the desk twice. The second time he set it down hard enough that I heard it.",
-          "delivery": "night_book"
+          "delivery": "night_book",
+          "text": "Entry. On Monday Mr. Clip was on the terminal's retirement list. Tonight he read his promotion at the desk, twice.",
+          "id": "o1",
+          "onstage": []
         },
         {
-          "id": "b2",
-          "kind": "caption",
-          "text": "Gramma has lent me a pom-pom pen. In emergencies I can find it by touch.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b3",
-          "kind": "caption",
-          "text": "Promotion. Executive Attachment Device. Effective immediately.",
-          "delivery": "narrator_caption"
-        },
-        {
-          "id": "b4",
-          "kind": "caption",
-          "text": "Attach the enclosed paragraph to every registration on file. Dictated but not read. D. C.",
-          "delivery": "narrator_caption"
-        },
-        {
-          "id": "b5",
-          "kind": "line",
-          "text": "I used to ask who wanted their papers together. The job description says I can do six hundred an hour if I stop asking.",
-          "speaker": "DDB-CHR-CORE-026"
-        },
-        {
-          "id": "b6",
-          "kind": "line",
-          "text": "I checked the time record first. I will admit that. I’ve never had a column for overtime.",
-          "speaker": "DDB-CHR-CORE-026"
-        },
-        {
-          "id": "b7",
-          "kind": "line",
-          "text": "Crane, you have one page. They want me to fasten one of mine to it. May I?",
-          "speaker": "DDB-CHR-CORE-026"
-        },
-        {
-          "id": "b8",
           "kind": "action",
-          "text": "You leave the two pages separate while Paper Crane answers."
+          "text": "Mr. Clip is the Dojo's old office assistant: a paperclip with opinions, retired from the front desk. He asks before he holds anything.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-026"
+          ]
+        },
+        {
+          "kind": "caption",
+          "delivery": "memo",
+          "text": "Promotion: Executive Attachment Device. Clip the enclosed paragraph to every registration on file. Stamped FRONT OFFICE.",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-026"
+          ]
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-026",
+          "text": "I used to ask who wanted their pages together. Now I'm told not to ask. Agent, you're in my place tonight. Help me ask.",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-026"
+          ]
+        },
+        {
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "What does Clip do with the sealed paragraph?",
+          "options": [
+            {
+              "label": "Carry it, still sealed, until someone asks to read it",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.clip-kept-sealed"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.clip-asked-first"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "Read it aloud to the first person it would be clipped to",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.clip-read-aloud"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.clip-read-it-out"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "ch-026-1.mid": {
-      "backdrop": "rain-slick-service-corridor",
+      "backdrop": "archive-basement",
       "legacyIds": [],
       "cast": [
         {
@@ -80,15 +107,44 @@
       ],
       "beats": [
         {
-          "id": "b1",
+          "kind": "action",
+          "text": "Down in the archive, one page has asked to be clipped: to its own original, in the cabinet. Land exactly there, and ask first.",
+          "id": "m1"
+        },
+        {
           "kind": "line",
-          "text": "The memo says I need your clasp. My folds already hold this page together. Please leave it on the table and see.",
-          "speaker": "DDB-CHR-CORE-027"
+          "speaker": "DDB-CHR-CORE-027",
+          "text": "I'm Paper Crane. My folds hold my pages together. The memo says I need your clasp. Leave it on the table and watch.",
+          "id": "m2"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-026",
+          "text": "The Rebooter saved his friends first. I'd like to save the pages before I save my job.",
+          "id": "m3",
+          "when": {
+            "worldFlag": "world.rebooter-saved-friends"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-026",
+          "text": "The Rebooter kept his own memory, so he'd know why he said no. I'd like to know why too.",
+          "id": "m3b",
+          "when": {
+            "worldFlag": "world.rebooter-saved-himself"
+          }
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "The Rebooter left me the terminal's payment log: transfers out, to an account ending -0606. I filed it in the drawer, unedited.",
+          "id": "m4"
         }
       ]
     },
     "ch-026-1.pre-boss": {
-      "backdrop": "rain-slick-service-corridor",
+      "backdrop": "archive-basement",
       "legacyIds": [],
       "cast": [
         {
@@ -102,26 +158,26 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "I hold the pages when you fold them. It's what I've always done. Let the form stand by itself on the mat before we begin.",
-          "speaker": "DDB-CHR-CORE-026"
+          "speaker": "DDB-CHR-CORE-026",
+          "text": "I hold the pages when you fold them, Crane. It's what I've always done. Let the form stand by itself before we begin.",
+          "id": "p1"
         },
         {
-          "id": "b2",
           "kind": "action",
-          "text": "Crane folds its application into a shape that stands up on its own, and sets it on the edge of the mat."
+          "text": "Crane folds its registration into a shape that stands up on its own, and sets it at the edge of the mat. Nothing holds it but the fold.",
+          "id": "p2"
         },
         {
-          "id": "b3",
           "kind": "line",
-          "text": "A wire with an opinion. Test it. If my form holds through a bout, you attach nothing to me.",
-          "speaker": "DDB-CHR-CORE-027"
+          "speaker": "DDB-CHR-CORE-027",
+          "text": "A wire with an opinion. Good. Test me at the Open Hearing, in the hall. If my fold holds through a bout, you clip nothing to me.",
+          "id": "p3"
         }
       ]
     },
     "ch-026-1.vs": {
-      "backdrop": "rain-slick-service-corridor",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [],
       "cast": [
         {
@@ -135,17 +191,18 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "One bout to test the fold in its own right. I will leave the tutorial switched off.",
-          "speaker": "DDB-CHR-CORE-026"
+          "speaker": "DDB-CHR-CORE-026",
+          "text": "Agent, you're in my place. One bout before the Board, to see if Crane's fold holds on its own. I won't touch the page.",
+          "id": "v1"
         }
       ]
     },
     "ch-026-1.won": {
-      "backdrop": "fastener-supply-counter",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
-        "026-chapter-1:victory"
+        "026-chapter-1:victory",
+        "026-chapter-3:victory"
       ],
       "cast": [
         {
@@ -153,53 +210,121 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-027",
+          "id": "DDB-CHR-CORE-030",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "line",
-          "text": "Your fold stayed shut without my help. I should’ve listened when you said it would.",
-          "speaker": "DDB-CHR-CORE-026"
-        },
-        {
-          "id": "b2",
           "kind": "action",
-          "text": "You unlock the enclosure Clip was ordered to attach. He has been carrying it folded the whole week."
-        },
-        {
-          "id": "b3",
-          "kind": "line",
-          "text": "“The Administrator may recover any cost arising from the premises from any registered party,”",
-          "speaker": "DDB-CHR-CORE-026"
-        },
-        {
-          "id": "b4",
-          "kind": "line",
-          "text": "“in any amount the Administrator deems instructional.” They sent my promotion to make that sentence stick.",
-          "speaker": "DDB-CHR-CORE-026"
-        },
-        {
-          "id": "b5",
-          "kind": "caption",
-          "text": "Submitted as Clause 9 of the Agreement. Matches the clause printed at the bottom of the lunch and rescue invoices.",
-          "delivery": "minutes",
+          "text": "Crane's fold held without Clip. Before the Board, he breaks the seal on the paragraph he has carried folded all week.",
+          "id": "w2",
           "cue": {
             "visual": "reveal"
+          },
+          "onstage": [
+            "DDB-CHR-CORE-026"
+          ]
+        },
+        {
+          "kind": "caption",
+          "delivery": "memo",
+          "text": "“The Administrator may recover any cost arising from the premises from any registered party,”",
+          "id": "w3"
+        },
+        {
+          "kind": "caption",
+          "delivery": "memo",
+          "text": "“in any amount the Administrator deems instructional.” Headed: Roof & Shared Services Agreement, Clause 9.",
+          "id": "w4"
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Clip kept it sealed until now, so the Board could be first to read it.",
+          "id": "w5",
+          "when": {
+            "flag": "arc.clip-kept-sealed"
           }
         },
         {
-          "id": "b6",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Clip read it aloud to Crane first. Crane folded a copy so it would stand on its own.",
+          "id": "w5b",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.clip-read-aloud"
+              },
+              {
+                "notFlag": "arc.clip-kept-sealed"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "The Board orders the front office to produce the original Roof & Shared Services Agreement.",
+          "id": "w6"
+        },
+        {
+          "kind": "caption",
+          "delivery": "memo",
+          "text": "The reply comes down the stairs, stamped FRONT OFFICE: “The original is not in our possession.”",
+          "id": "w7"
+        },
+        {
+          "kind": "action",
+          "text": "At the back of the hall sits Sensei Ducktape, who runs this Dojo, his toolbox on his knees. He stands up.",
+          "id": "w8",
+          "onstage": [
+            "DDB-CHR-CORE-026",
+            "DDB-CHR-CORE-030"
+          ]
+        },
+        {
           "kind": "line",
-          "text": "Everybody in the register was inside that sentence before we heard it. Let’s keep it on its own sheet.",
-          "speaker": "DDB-CHR-CORE-027"
+          "speaker": "DDB-CHR-CORE-030",
+          "text": "I signed a roof agreement. Ten years ago. I didn't read it.",
+          "id": "w9",
+          "onstage": [
+            "DDB-CHR-CORE-026",
+            "DDB-CHR-CORE-030"
+          ]
+        },
+        {
+          "kind": "action",
+          "text": "He opens the toolbox and gives the Board what he has: his signature page, a copy of Schedule A and an old claim denial.",
+          "id": "w10",
+          "onstage": [
+            "DDB-CHR-CORE-026",
+            "DDB-CHR-CORE-030"
+          ]
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "I read Schedule A's grounds aloud for the record. §2: “store-bought goods.” §4. §7. Gramma left before the end and forgot her knitting.",
+          "id": "w11"
+        },
+        {
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "Finding: the Dojo signed something with the Administrator. A signature page without its clauses doesn't say what. Find the original pages.",
+          "id": "w12"
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Sensei signed it. He said so, standing, in front of everyone. He signed one thing. So whose signature is on the slip upstairs?",
+          "id": "w13"
         }
       ]
     },
     "ch-026-1.lost": {
-      "backdrop": "rain-slick-service-corridor",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "026-chapter-1:defeat"
       ],
@@ -215,16 +340,16 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
+          "speaker": "DDB-CHR-CORE-026",
           "text": "Fine. Leave the page loose. I'll cope.",
-          "speaker": "DDB-CHR-CORE-026"
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "I have not torn the page. You may attempt a less permanent attachment.",
-          "speaker": "DDB-CHR-CORE-027"
+          "speaker": "DDB-CHR-CORE-027",
+          "text": "Nothing is torn. You may try a less permanent attachment.",
+          "id": "l2"
         }
       ]
     }
