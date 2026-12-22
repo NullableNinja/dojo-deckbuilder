@@ -64,9 +64,15 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
   const [pickedNow, setPickedNow] = useState<{ id: string | null; over: string | null } | null>(null);
   const shownPick = pickedNow && pickedNow.over === hand.selectedId ? pickedNow.id : hand.selectedId;
   const selectedId = auto ? null : shownPick;
+  // The hand as it is when the paint has passed: a quick second tap may have played the picked card in the meantime.
+  const handNow = useRef(cards);
+  handNow.current = cards;
   const select = auto ? () => undefined : (id: string | null) => {
     setPickedNow({ id, over: hand.selectedId });
-    afterNextPaint(() => { setPickedNow(null); hand.select(id); });
+    afterNextPaint(() => {
+      setPickedNow(null);
+      if (id === null || handNow.current.some((card) => card.instanceId === id)) hand.select(id);
+    });
   };
   const enabled = auto ? () => false : hand.enabled;
   const [fanRef, { width, room }] = useFanBox<HTMLOListElement>();

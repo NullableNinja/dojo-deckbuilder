@@ -124,7 +124,8 @@ async function playBout(browser) {
     await page.evaluate(() => { window.__pacing.interactions.clear(); window.__pacing.waits.length = 0; });
     const started = Date.now();
     await page.locator(".face-off-go").click();
-    const result = page.locator("dialog[open]").filter({ hasText: RESULT_TEXT }).first();
+    // The result sheet (app/result/match-result.tsx) by its own paper mat, else by the words on its tiles.
+    const result = page.locator("dialog[open]:has(.mr-mat)").or(page.locator("dialog[open]").filter({ hasText: RESULT_TEXT })).first();
     const actions = {};
     for (let count = 0; count < STEP_LIMIT && !(await result.isVisible()); count += 1) {
       if (Date.now() - started > BOUT_LIMIT_MS) throw new Error("the bout did not reach its result");

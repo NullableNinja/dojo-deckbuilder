@@ -42,3 +42,28 @@ test("a second tap while the first waits is one move, not two", async () => {
   time.frame(); time.tasks();
   assert.equal(moves, 2, "a later tap is a new move");
 });
+
+test("two different buttons tapped in one frame are one move: the second answer never runs on stale state", async () => {
+  const time = clock();
+  const { pressThenRun } = await import("../../app/mat/press-then-run.ts");
+  const take = button(), pass = button();
+  const answers = [];
+  pressThenRun(take, () => answers.push("take"));
+  pressThenRun(pass, () => answers.push("pass"));
+  assert.equal(pass.hasAttribute("data-pressing"), false, "the ignored button never looks pressed");
+  time.frame(); time.tasks();
+  assert.deepEqual(answers, ["take"]);
+  pressThenRun(pass, () => answers.push("pass"));
+  time.frame(); time.tasks();
+  assert.deepEqual(answers, ["take", "pass"], "once the first move has run, the next press is heard");
+});
+
+test("a key with no control on screen still waits its turn", async () => {
+  const time = clock();
+  const { pressThenRun } = await import("../../app/mat/press-then-run.ts");
+  const answers = [];
+  pressThenRun(button(), () => answers.push("tap"));
+  pressThenRun(null, () => answers.push("key"));
+  time.frame(); time.tasks();
+  assert.deepEqual(answers, ["tap"]);
+});

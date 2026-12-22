@@ -40,7 +40,7 @@ export function ChoiceDialog({ game, pending, zones, onChoose }: { game: EngineG
     sheet?.querySelector<HTMLButtonElement>("button")?.focus();
     const onKey = (event: KeyboardEvent) => {
       const index = Number(event.key) - 1;
-      if (Number.isInteger(index) && index >= 0 && index < pending.options.length && !event.metaKey && !event.ctrlKey && !event.altKey) { event.preventDefault(); onChoose([...primary, ...secondary][index].id); }
+      if (Number.isInteger(index) && index >= 0 && index < pending.options.length && !event.metaKey && !event.ctrlKey && !event.altKey) { event.preventDefault(); const optionId = [...primary, ...secondary][index].id; pressThenRun(sheetRef.current?.querySelector<HTMLElement>(`[aria-keyshortcuts="${index + 1}"]`) ?? null, () => onChoose(optionId)); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

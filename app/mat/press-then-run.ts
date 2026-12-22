@@ -3,6 +3,9 @@
 // A phase change costs more than a frame to draw; without this the press itself waited behind it.
 
 const PRESSING = "data-pressing";
+/** The press whose move is waiting for the paint: one at a time on the whole page, so a second button's tap in that
+ * window cannot run a move against the state the first one is about to change (two answers to one question). */
+let waiting = false;
 
 /** Runs `work` just after the browser paints its next frame (a task queued from that frame's animation callback). */
 export function afterNextPaint(work: () => void): void {
@@ -11,11 +14,17 @@ export function afterNextPaint(work: () => void): void {
 }
 
 /**
- * The click handler for a button whose move is heavy: marks the button pressed now and runs `run` after the paint.
- * A second tap on the same button while the first waits is ignored, so one press is one move.
+ * The click (or key) handler for a control whose move is heavy: marks it pressed now and runs `run` after the paint.
+ * Any other press while one waits is ignored, so one press is one move. `button` may be null (a key with no control on
+ * screen): the move still waits its turn.
  */
-export function pressThenRun(button: HTMLElement, run: () => void): void {
-  if (button.hasAttribute(PRESSING)) return;
-  button.setAttribute(PRESSING, "");
-  afterNextPaint(() => { button.removeAttribute(PRESSING); run(); });
+export function pressThenRun(button: HTMLElement | null, run: () => void): void {
+  if (waiting) return;
+  waiting = true;
+  button?.setAttribute(PRESSING, "");
+  afterNextPaint(() => {
+    waiting = false;
+    button?.removeAttribute(PRESSING);
+    run();
+  });
 }
