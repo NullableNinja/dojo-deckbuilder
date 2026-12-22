@@ -4763,7 +4763,7 @@
         "x": 21.019,
         "y": 52.474
       },
-      "label": "shared team gi",
+      "label": "lost property bin",
       "labelX": 32.778,
       "labelY": 63.516,
       "x": 32.778,
@@ -4776,7 +4776,7 @@
         "x": 58.148,
         "y": 25.651
       },
-      "label": "three-part rental contract",
+      "label": "three-part rental form",
       "labelX": 68.333,
       "labelY": 34.922,
       "x": 68.333,
@@ -4789,134 +4789,11 @@
         "x": 22.593,
         "y": 65.234
       },
-      "label": "membership counter",
+      "label": "membership invoice",
       "labelX": 32.778,
       "labelY": 74.505,
       "x": 32.778,
       "y": 70.208
-    }
-  ],
-  "ch-037-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 41.759,
-        "y": 52.474
-      },
-      "label": "recycling cage",
-      "labelX": 53.519,
-      "labelY": 63.516,
-      "x": 53.519,
-      "y": 58.333
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 21.693
-      },
-      "label": "three salvage acorns",
-      "labelX": 32.778,
-      "labelY": 30.964,
-      "x": 32.778,
-      "y": 26.667
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 65.234
-      },
-      "label": "face-down membership notice",
-      "labelX": 65.37,
-      "labelY": 74.505,
-      "x": 65.37,
-      "y": 70.208
-    }
-  ],
-  "ch-037-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 44.557
-      },
-      "label": "three place cards",
-      "labelX": 50.556,
-      "labelY": 55.599,
-      "x": 50.556,
-      "y": 50.417
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 19.714
-      },
-      "label": "four-signature form",
-      "labelX": 65.37,
-      "labelY": 28.984,
-      "x": 65.37,
-      "y": 24.688
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "three witness chairs",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-037-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 68.307
-      },
-      "label": "constitution napkin",
-      "labelX": 50.556,
-      "labelY": 79.349,
-      "x": 50.556,
-      "y": 74.167
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 27.63
-      },
-      "label": "ketchup bottle",
-      "labelX": 65.37,
-      "labelY": 36.901,
-      "x": 65.37,
-      "y": 32.604
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 19.63,
-        "y": 27.63
-      },
-      "label": "third dinner chair",
-      "labelX": 29.815,
-      "labelY": 36.901,
-      "x": 29.815,
-      "y": 32.604
     }
   ],
   "ch-038-1": [

@@ -63,7 +63,7 @@ test("validator: a wrong space kind names the file and path, and suggests the cl
 });
 
 test("validator: arcs need 4-6 chapters, chapters need a boss, opponents must be fighters", () => {
-  hasError(broken((raw) => { raw.arcs.find((arc) => arc.id === "arc-037").chapters.pop(); }), /an arc has 4 to 6 chapters/);
+  hasError(broken((raw) => { raw.arcs.find((arc) => arc.id === "arc-013").chapters.pop(); }), /an arc has 4 to 6 chapters/);
   hasError(broken((raw) => { delete chapter(raw, "parry-1").chapter.bouts.boss; }), /every chapter needs a boss/);
   hasError(broken((raw) => { chapter(raw, "parry-1").chapter.bouts.fights.opponents[0] = "DDB-CHR-CORE-999"; }), /is not a fighter's Catalog ID/);
   hasError(broken((raw) => { chapter(raw, "parry-1").chapter.bouts.elite.opponentId = "DDB-CHR-CORE-001"; }), /cannot fight themselves/);
@@ -71,7 +71,7 @@ test("validator: arcs need 4-6 chapters, chapters need a boss, opponents must be
 
 test("validator: a case is one chapter held to the Casebook's bar (docs/story/rebuild-2026-12.md §5.2)", () => {
   const caseChapter = (raw) => chapter(raw, "parry-1");
-  hasError(broken((raw) => { raw.arcs.find((arc) => arc.id === "arc-parry").chapters.push("ch-037-1"); }), /a case is one chapter; this one lists 2/);
+  hasError(broken((raw) => { raw.arcs.find((arc) => arc.id === "arc-parry").chapters.push("ch-013-1"); }), /a case is one chapter; this one lists 2/);
   hasError(broken((raw) => { raw.arcs.find((arc) => arc.id === "arc-parry").format = "saga"; }), /"saga" is not an arc format/);
   hasError(broken((raw) => { const own = caseChapter(raw); own.events = own.events.filter((event) => event.replayOnly || event.chainOnly).concat(own.events.filter((event) => !event.replayOnly && !event.chainOnly).slice(0, 11)); }), /at least 12 events of its own a first run can meet; it has 11/);
   hasError(broken((raw) => { const own = caseChapter(raw); own.events = own.events.filter((event) => !event.replayOnly).concat(own.events.filter((event) => event.replayOnly).slice(0, 5)); }), /at least 6 replay-only events of its own; it has 5/);

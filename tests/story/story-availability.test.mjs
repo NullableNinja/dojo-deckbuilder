@@ -19,7 +19,7 @@ import { docketFor } from "../../app/story/story-docket-words.ts";
 
 const ENV = demoEnv();
 const PKG = ENV.pkg;
-const LIVE = ["arc-parry", "arc-bento", "arc-006", "arc-033", "arc-005", "arc-040", "arc-007", "arc-036", "arc-026", "arc-031"];
+const LIVE = ["arc-parry", "arc-bento", "arc-006", "arc-033", "arc-005", "arc-040", "arc-007", "arc-036", "arc-026", "arc-031", "arc-037"];
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const FALLBACKS = JSON.parse(read("content/story/asset-fallbacks.json")).fallbacks;
 
@@ -55,9 +55,9 @@ test("one gate over the data: Act I's cases and Act II's shipped cases are live;
 
 test("a coming-soon case can't be launched: the store refuses it, the spine never opens it, and the picker has no way in", () => {
   const saga = emptySaga(PKG);
-  assert.throws(() => startRun(ENV, saga, "arc-037", "ch-037-1", 7), /not live/);
+  assert.throws(() => startRun(ENV, saga, "arc-013", "ch-013-1", 7), /not live/);
   assert.throws(() => startChapter(ENV, saga, "arc-hearing", PKG.arcs.get("arc-hearing").chapters[0], 7), /not live/);
-  assert.throws(() => startRun(ENV, saga, "arc-parry", "ch-037-1", 7), /not live/, "a live arc cannot smuggle in a locked chapter");
+  assert.throws(() => startRun(ENV, saga, "arc-parry", "ch-013-1", 7), /not live/, "a live arc cannot smuggle in a locked chapter");
   // Even with every gate met (Act I filed), Act II stays shut and reads as coming soon.
   let filed = saga;
   for (const arcId of LIVE) filed = { ...filed, arcs: { ...filed.arcs, [arcId]: { chapters: Object.fromEntries(PKG.arcs.get(arcId).chapters.map((id) => [id, { won: true }])), complete: true, flags: [] } } };
@@ -73,7 +73,7 @@ test("a coming-soon case can't be launched: the store refuses it, the spine neve
 
 test("nothing points into a coming-soon case: the docket, hand-offs, the ledger, search and Personnel", () => {
   let saga = emptySaga(PKG);
-  for (let guard = 0; guard < 10; guard += 1) {
+  for (let guard = 0; guard < 20; guard += 1) {
     const next = nextOnDocket(PKG, saga);
     if (next.kind === "caught-up") { assert.equal(next.comingSoon, "II"); break; }
     assert.ok(arcLive(PKG, next.arcId), `the docket points at ${next.arcId}`);
@@ -84,7 +84,7 @@ test("nothing points into a coming-soon case: the docket, hand-offs, the ledger,
   }
   assert.equal(docketFor(PKG, JSON.stringify(saga)).line, "Act II: coming soon");
   // A run saved in a case now coming soon is never offered to continue.
-  const stale = { ...emptySaga(PKG), run: { arcId: "arc-037", chapterId: "ch-037-1", seed: 3, actions: [], carry: {}, snapshot: null, bout: null } };
+  const stale = { ...emptySaga(PKG), run: { arcId: "arc-013", chapterId: "ch-013-1", seed: 3, actions: [], carry: {}, snapshot: null, bout: null } };
   assert.notEqual(nextOnDocket(PKG, stale).kind, "run");
   // The ledger says so on the arc card a deep link lands on; search indexes no Story chapter.
   assert.match(read("app/story/story-ledger.tsx"), /arc\.comingSoon \? "Coming soon" : "Locked"/);
@@ -138,7 +138,7 @@ test("the Night Shift deals only live cases: every day of a year, and startNight
 });
 
 test("a save inside a coming-soon case is closed when Story opens, nothing offers to continue it, and the notice shows once", () => {
-  const act2 = (extra) => ({ arcId: "arc-037", chapterId: "ch-037-1", seed: 3, actions: [], carry: {}, snapshot: { lap: 2, hp: 18, maxHp: 25, level: 3 }, bout: null, ...extra });
+  const act2 = (extra) => ({ arcId: "arc-013", chapterId: "ch-013-1", seed: 3, actions: [], carry: {}, snapshot: { lap: 2, hp: 18, maxHp: 25, level: 3 }, bout: null, ...extra });
   const stored = { ...emptySaga(PKG), run: act2({ night: "2026-12-12" }), parkedRun: act2(), parkedNights: { "2026-12-05": act2({ night: "2026-12-05" }) } };
   assert.equal(sagaStatusFrom(JSON.stringify(stored), (arcId) => arcLive(PKG, arcId)).active, null, "Home, Today and Play say nothing about continuing it");
   assert.ok(sagaStatusFrom(JSON.stringify({ ...stored, run: { ...stored.run, arcId: "arc-006", chapterId: "ch-006-1" } }), (arcId) => arcLive(PKG, arcId)).active, "a live case's run still shows");
@@ -149,7 +149,7 @@ test("a save inside a coming-soon case is closed when Story opens, nothing offer
   assert.deepEqual(reconciled.parkedNights, {});
   assert.ok(reconciled.receipts.every((receipt) => receipt.kind === "case-reassigned" && receipt.comingSoon));
   const notice = comingSoonNotice(reconciled);
-  assert.equal(notice.arcId, "arc-037");
+  assert.equal(notice.arcId, "arc-013");
   assert.equal(comingSoonNotice(noticeShown(reconciled)), null, "once shown, it is not shown again");
   assert.equal(reconcileSaga(ENV, noticeShown(reconciled)).receipts.length, reconciled.receipts.length, "a second reconcile adds nothing");
   const words = read("app/story/story-closed-notice.tsx");
