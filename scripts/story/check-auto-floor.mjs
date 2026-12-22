@@ -10,37 +10,17 @@
 //   npm run story:auto-floor -- --write-odds  also rewrite the simulator's calibration (content/story/auto-odds.json)
 //   AUTO_FLOOR_WORKERS=2 npm run story:auto-floor
 import { readFileSync, writeFileSync } from "node:fs";
-import { availableParallelism } from "node:os";
-import { Worker } from "node:worker_threads";
+import { floorWorkers, playOnWorkers } from "../lib/worker-jobs.mjs";
 import { cellKey, compareKnown, floorFailures, floorJobs, floorsFor, KNOWN_FILE, readKnown } from "./auto-floor.mjs";
 import { liveArcs, measuredStoryEnv } from "./auto-floor-env.mjs";
 import { fitAutoOdds, ODDS_FILE, readAutoOdds } from "./auto-odds-fit.mjs";
-
-/** Workers: at most 4 (a CI runner's cores), one fewer than the machine has, at least 1. */
-export const floorWorkers = () => Number(process.env.AUTO_FLOOR_WORKERS) || Math.max(1, Math.min(4, availableParallelism() - 1));
-
-/** Plays every job over `count` workers; the runs come back in job order, whatever order they finish in. */
-async function playJobs(jobs, count) {
-  const runs = new Array(jobs.length);
-  let next = 0;
-  const work = () => new Promise((resolve, reject) => {
-    const worker = new Worker(new URL("./auto-floor-worker.mjs", import.meta.url));
-    let at = -1;
-    const send = () => { if (next >= jobs.length) { worker.terminate().then(resolve, reject); return; } at = next++; worker.postMessage(jobs[at]); };
-    worker.on("message", (run) => { runs[at] = run; send(); });
-    worker.on("error", reject);
-    worker.once("online", send);
-  });
-  await Promise.all(Array.from({ length: Math.min(count, jobs.length) }, work));
-  return runs;
-}
 
 /** Runs the check: the failures, the ratchet's verdict against the known list, and how long it took. */
 export async function runFloorCheck({ workers = floorWorkers(), root = "." } = {}) {
   const started = Date.now();
   const env = measuredStoryEnv();
   const jobs = floorJobs(env, liveArcs());
-  const runs = await playJobs(jobs, workers);
+  const runs = await playOnWorkers(new URL("./auto-floor-worker.mjs", import.meta.url), jobs, workers);
   const actOf = new Map(jobs.map((job) => [job.chapterId, env.pkg.arcs.get(job.arcId).act]));
   const bouts = runs.flatMap((run) => run.bouts);
   const failures = floorFailures(bouts, (chapterId) => floorsFor(env.pkg.rules, actOf.get(chapterId)));
