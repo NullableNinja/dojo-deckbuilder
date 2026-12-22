@@ -214,7 +214,7 @@ test("the payroll says in plain words what counted toward the level and what is 
   assert.equal(clearanceSplitWords({ merit: 0, lines: [] }), null);
   assert.equal(meritOnlyNote({ meritOnly: 0 }), null);
   assert.equal(meritOnlyNote({ meritOnly: 1240 }), "+1,240 Spare Merit: yours to spend, not counted toward your level.");
-  assert.equal(meritOnlyNote({ meritOnly: 1240 }, true), "+1,240 Spare Merit, not counted toward level");
+  assert.equal(meritOnlyNote({ meritOnly: 1240 }, true), "+1,240 Spare Merit, not counted toward your level");
 });
 
 test("the payroll meter moves by the counted Merit only", () => {

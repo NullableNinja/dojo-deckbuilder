@@ -62,6 +62,7 @@
     "pool:measure": "node --experimental-strip-types scripts/measure/office-pool-measure.mjs",
     "budget": "node --experimental-strip-types scripts/measure/phone-budget.mjs",
     "cards:character-check": "node scripts/check/character-card-check.mjs",
+    "cards:name-check": "node scripts/check/card-name-a11y-check.mjs",
     "cards:index": "node scripts/build/build-card-index.mjs && node scripts/build/build-refinable-cards.mjs",
     "perf:budget": "node scripts/check/check-bundle-budget.mjs dist --report",
     "perf:audit": "node scripts/measure/perf-audit.mjs",
