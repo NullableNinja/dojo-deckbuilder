@@ -1,4 +1,4 @@
-// The rename map (content/player-names.json, docs/decisions/pay-stub-names.md NM-1..NM-10): a retired player-facing name
+// The rename map (tests/content/retired-names.json; the names code reads are content/player-names.json, docs/decisions/pay-stub-names.md NM-1..NM-10): a retired player-facing name
 // never comes back in the places it was retired from. Field Manual `alias` lists are skipped on purpose: they keep an
 // old name searchable. Card text is never in scope (it lives in app/data and content/editions, which no entry names).
 import test from "node:test";
@@ -7,14 +7,15 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const ROOT = new URL("../../", import.meta.url).pathname;
-const MAP = JSON.parse(readFileSync(join(ROOT, "content/player-names.json"), "utf8"));
+const MAP = JSON.parse(readFileSync(join(ROOT, "tests/content/retired-names.json"), "utf8"));
+const NAMES = JSON.parse(readFileSync(join(ROOT, "content/player-names.json"), "utf8")).names;
 const TEXT = /\.(?:tsx?|mjs|json|css|html|md)$/;
 
-/** Every text file at `path` (a file or a folder), repo-relative. The rename map itself names the old words. */
+/** Every text file at `path` (a file or a folder), repo-relative. */
 function filesIn(path) {
   const full = join(ROOT, path);
   if (!statSync(full).isDirectory()) return [path];
-  return readdirSync(full).flatMap((name) => filesIn(join(path, name))).filter((file) => TEXT.test(file) && file !== "content/player-names.json");
+  return readdirSync(full).flatMap((name) => filesIn(join(path, name))).filter((file) => TEXT.test(file));
 }
 
 /** A file's text, less any Field Manual alias list. */
@@ -77,4 +78,16 @@ test("Diploma and Timesheet are folded into Clearance Level and Merit, and still
   assert.ok(entry("clearance-level").alias.includes("diploma") && /Diploma/.test(entry("clearance-level").meaning));
   assert.ok(entry("merit").alias.includes("timesheet") && /Timesheet/.test(entry("merit").meaning) && /Paid Time Off/.test(entry("merit").meaning));
   for (const each of manual.entries) for (const id of each.related ?? []) assert.ok(!["diploma", "timesheet"].includes(id), `${each.id} still relates to the folded ${id}`);
+});
+
+test("every name in content/player-names.json is one the code reads (the Shell carries it, so nothing unused)", () => {
+  const sources = filesIn("app").filter((file) => /\.tsx?$/.test(file)).map((file) => readFileSync(join(ROOT, file), "utf8")).join("\n");
+  for (const key of Object.keys(NAMES)) assert.match(sources, new RegExp(`names\\.${key}\\b`), key);
+});
+
+test("the Manual's Petty Cash entry names Per Diem as the Ladder's own money, and a search for it lands there", () => {
+  const manual = JSON.parse(readFileSync(join(ROOT, "content/field-manual.json"), "utf8"));
+  const petty = manual.entries.find((entry) => entry.id === "petty-cash");
+  assert.match(petty.meaning, /Per Diem is separate: a Corporate Ladder run's own money\./);
+  assert.ok(petty.alias.includes("per diem"));
 });

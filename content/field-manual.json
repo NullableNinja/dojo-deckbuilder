@@ -276,7 +276,8 @@
         "timesheet",
         "daily limit",
         "unattended play",
-        "paid time off"
+        "paid time off",
+        "PTO"
       ],
       "seen": [
         "home",
@@ -353,11 +354,12 @@
       "tab": "rewards",
       "topic": "Earning",
       "gist": "Spending money: every Merit you earn adds one, Spare Merit included",
-      "meaning": "Your spending money. Every Merit you earn adds Petty Cash, Spare Merit included, so it can read more than the Merit on your level bar. Spend it in the Supply Cabinet, at fixed prices. Spending it never lowers your Clearance Level.\n\nInside a Corporate Ladder run, Petty Cash is the run's own money. It stays in that run and is never Merit.",
+      "meaning": "Your spending money. Every Merit you earn adds Petty Cash, Spare Merit included, so it can read more than the Merit on your level bar. Spend it in the Supply Cabinet, at fixed prices. Spending it never lowers your Clearance Level.\n\nPer Diem is separate: a Corporate Ladder run's own money. Won fights pay it, the run's merchant takes it, and it stays in that run. It is never Merit.",
       "alias": [
         "cash",
         "supply cabinet",
-        "spending money"
+        "spending money",
+        "per diem"
       ],
       "seen": [
         "collection"

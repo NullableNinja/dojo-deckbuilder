@@ -14,7 +14,7 @@ Folded into docs/owner-decisions.md by the lead at the end of the push. Source: 
 
 ## One name each (new-player pass rows 7 and 8): for the owner
 
-Each row: the word as it stands, what it means, and the proposed single name. Applied by the NM renames PR (one rename map, `content/player-names.json`; `tests/content/player-names.test.mjs` fails if a retired name comes back). Each row's status says what was done.
+Each row: the word as it stands, what it means, and the proposed single name. Applied by the NM renames PR (#439). The names code reads are `content/player-names.json` (kept small: the Shell carries it); the retired names, with what replaced them and where, are `tests/content/retired-names.json`, and `tests/content/player-names.test.mjs` fails if one comes back. Each row's status says what was done.
 
 | # | Today | What it is | Proposed | Status |
 | --- | --- | --- | --- | --- |
