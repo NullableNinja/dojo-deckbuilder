@@ -7,7 +7,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { importTranspiled } from "../helpers/import-transpiled.mjs";
 import { dirname, join } from "node:path";
-import test from "node:test";
+import test, { after } from "node:test";
+import v8 from "node:v8";
+import vm from "node:vm";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
 import ts from "typescript";
@@ -60,6 +62,12 @@ const attack = (round, hp) => ({ kind: "attack", round, hp, attacker: 0, card: "
 const FOUGHT = [attack(1, [28, 7]), attack(2, [28, 5]), attack(3, [28, 3]), attack(4, [28, 1]), { kind: "finish", round: 4, winner: 0, reason: "knockout", hp: [28, 0] }];
 const COACHED = [attack(1, [28, 7]), { kind: "break", round: 2, hp: [28, 7] }];
 
+/** The reels still mounted: a subtest that fails before its own unmount leaves its reel here for after(). */
+const live = new Set();
+// Teardown even after a mid-way failure: a reel left mounted keeps its beat timers (and React's work) alive, and this file
+// was killed under memory pressure in full runs after its subtests passed (lead, Dec 22).
+after(async () => { for (const unmount of [...live]) await unmount(); });
+
 /** Mounts a reel (and an outside button, standing in for a control beside an inline reel) and returns handles. */
 function mount(props) {
   globalThis.__modal = [];
@@ -70,7 +78,18 @@ function mount(props) {
   root.render(h(BoutReelDialog, { beats: FOUGHT, fighters, start: [28, 9], place: "The Mailroom", cardName: (id) => id, onClose: () => { calls.close += 1; }, onSkip: () => { calls.skip += 1; }, ...props }));
   const reel = () => container.findAll((node) => (node.attributes.class ?? "").split(" ").includes("bout-reel"))[0];
   const button = (text) => container.findAll((node) => node.tagName === "BUTTON" && node.textContent.includes(text))[0];
-  const unmount = async () => { root.unmount(); await settle(5); container.parentNode?.removeChild(container); outside.parentNode?.removeChild(outside); };
+  let mounted = true;
+  // Idempotent, so the file's after() can unmount whatever a failed subtest left on the page.
+  const unmount = async () => {
+    if (!mounted) return;
+    mounted = false;
+    live.delete(unmount);
+    root.unmount();
+    await settle(5);
+    container.parentNode?.removeChild(container);
+    outside.parentNode?.removeChild(outside);
+  };
+  live.add(unmount);
   return { container, outside, calls, reel, button, unmount };
 }
 
@@ -180,6 +199,28 @@ test("inline, closeAfterMs closes the finished reel once, on its own", async () 
   await settle(PAST_OPENING + 200);
   assert.equal(view.calls.close, 1);
   await view.unmount();
+});
+
+/** A full collection, through the engine's own gc() (v8 exposes it on request; node:test passes no flags per file). */
+function collect() {
+  v8.setFlagsFromString("--expose-gc");
+  vm.runInNewContext("gc")();
+}
+
+test("teardown leaves nothing behind: no timers running, and the heap does not grow with every reel mounted and unmounted", async () => {
+  const cycle = async () => { const view = mount({ host: "inline", closeAfterMs: 5 }); await settle(PAST_OPENING / 3); await view.unmount(); };
+  for (let warm = 0; warm < 3; warm += 1) await cycle();
+  collect();
+  const before = process.memoryUsage().heapUsed;
+  for (let round = 0; round < 25; round += 1) await cycle();
+  await settle(50);
+  collect();
+  const grown = (process.memoryUsage().heapUsed - before) / 1024 / 1024;
+  // Measured: about 0.1 MB when every reel is unmounted, about 4 MB when none is.
+  assert.ok(grown < 2, `the heap grew ${grown.toFixed(1)} MB over 25 reels`);
+  assert.equal(live.size, 0, "every reel was unmounted");
+  const lingering = process.getActiveResourcesInfo().filter((kind) => kind === "Timeout" || kind === "Immediate");
+  assert.deepEqual(lingering, [], "no timer or immediate is left running after the last reel");
 });
 
 test("the stylesheet sets the inline reel in the page (no scrim, no margin) and keeps the reel rules on both hosts", () => {
