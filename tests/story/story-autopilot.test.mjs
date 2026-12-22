@@ -9,11 +9,13 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 const { Autopilot, autopilotMode, autopilotPrefs } = await import("../../app/story/story-autopilot.tsx");
 
-test("three modes map to the saved preferences and back: Off, Auto-roll, Auto-path", () => {
-  for (const mode of ["off", "roll", "steer"]) assert.equal(autopilotMode(autopilotPrefs(mode)), mode);
-  assert.deepEqual(autopilotPrefs("off"), { roll: false, steer: false });
-  assert.deepEqual(autopilotPrefs("steer"), { roll: true, steer: true });
+test("four modes map to the saved preferences and back: Off, Auto-roll, Auto-path, Auto-continue", () => {
+  for (const mode of ["off", "roll", "steer", "continue"]) assert.equal(autopilotMode(autopilotPrefs(mode)), mode);
+  assert.deepEqual(autopilotPrefs("off"), { roll: false, steer: false, fight: false });
+  assert.deepEqual(autopilotPrefs("steer"), { roll: true, steer: true, fight: false });
+  assert.deepEqual(autopilotPrefs("continue"), { roll: true, steer: true, fight: true }, "Auto-continue is Auto-path that also fights");
   assert.equal(autopilotMode({ roll: false, steer: true }), "off", "steering needs rolling");
+  assert.equal(autopilotMode({ roll: true, steer: false, fight: true }), "roll", "fighting needs steering");
 });
 
 test("the control is mounted by the dock for every decision, never by the dice, so auto-play cannot take it away", () => {
@@ -26,17 +28,18 @@ test("the control is mounted by the dock for every decision, never by the dice, 
   assert.doesNotMatch(dice, /Auto-roll|Auto-steer|StopAuto|AutoControls/);
 });
 
-test("modes are three native radio buttons in one labelled group, the saved mode checked, and the line says what it does", () => {
+test("modes are four native radio buttons in one labelled group, the saved mode checked, and the line says what it does", () => {
   const render = (mode, running, waitsFor) => renderToStaticMarkup(createElement(Autopilot, { mode, running, waitsFor, onChange: () => {}, onHold: () => {} }));
   const html = render("roll", false);
   assert.match(html, /^<fieldset[^>]*><legend>Autopilot<\/legend>/);
-  assert.equal(html.match(/type="radio"/g)?.length, 3);
+  assert.equal(html.match(/type="radio"/g)?.length, 4);
   assert.equal(html.match(/checked=""/g)?.length, 1);
   assert.match(html, /checked="" value="roll"/);
   assert.match(html, /You’re in control.*Waiting for your next decision\./);
   assert.match(render("roll", false, "Choose a die to keep."), /You’re in control.*Choose a die to keep\./);
   assert.match(render("steer", true), /class="saga-autopilot is-running"[\s\S]*Autopilot is in control.*Rolling and choosing a landing\. You choose at crossroads\./);
   assert.match(render("off", false), /You’re in control.*Roll and choose each move\./);
+  assert.match(render("continue", true), /Autopilot is in control.*fighting routine bouts on Auto\. You choose at crossroads, elites and bosses\./);
 });
 
 test("modes are 44px, and a tap does not hold the run it just started", () => {
@@ -46,9 +49,9 @@ test("modes are 44px, and a tap does not hold the run it just started", () => {
   assert.match(css, /\.saga-autopilot-mode \{[^}]*min-height: 44px/);
 });
 
-test("UX-14: the Autopilot says Off / Auto-roll / Auto-path with a visible cue, and the dice say Roll dice", () => {
+test("UX-14: the Autopilot says Off / Auto-roll / Auto-path / Auto-continue with a visible cue, and the dice say Roll dice", () => {
   const pilot = readFileSync(new URL("../../app/story/story-autopilot.tsx", import.meta.url), "utf8");
-  assert.match(pilot, /\{ mode: "off", label: "Off" \}, \{ mode: "roll", label: "Auto-roll" \}, \{ mode: "steer", label: "Auto-path" \}/);
+  assert.match(pilot, /\{ mode: "off", label: "Off" \}, \{ mode: "roll", label: "Auto-roll" \}, \{ mode: "steer", label: "Auto-path" \}, \{ mode: "continue", label: "Auto-continue" \}/);
   assert.match(pilot, /<CampaignControlStatus className="saga-autopilot-cue"/);
   assert.match(readFileSync(new URL("../../app/story/story-dice.tsx", import.meta.url), "utf8"), /<\/span>Roll dice\n/);
   const css = readFileSync(new URL("../../app/story/story.css", import.meta.url), "utf8");

@@ -140,17 +140,20 @@ function chooseOption(env, state, pending, index, log) {
     // The retry is the same fight going on: the boss keeps the damage it took before the knockout.
     const carried = Number.isInteger(option.opponentHp) ? { opponentHp: option.opponentHp } : {};
     log.push({ kind: "spareUniform", hp: state.hp, ...carried });
-    enqueue(state, { kind: "bout", boutKind: "boss", tile: option.tile, attempt: option.attempt, opponentId: option.opponentId, ...carried });
+    enqueue(state, { kind: "bout", boutKind: "boss", tile: option.tile, attempt: option.attempt, opponentId: option.opponentId, slot: "boss", ...carried });
     return;
   }
   if (option.perk) takePerk(state, option.perk);
   const queuedBefore = state.queue.length;
+  // While an event's option resolves, a fight it deals is that event's fight (spaces.mjs boutSlot); never saved.
+  if (pending.source === "event" && pending.event) state.resolvingEvent = pending.event;
   applyEffects(env, state, option.effects ?? [], log);
   if (option.gamble) {
     const outcome = pickWeighted(nextRng(state, "gamble"), option.gamble, (entry) => entry.weight ?? 1);
     log.push({ kind: "gamble", label: outcome.label, index: option.gamble.indexOf(outcome), shares: gambleShares(option.gamble) });
     applyEffects(env, state, outcome.effects ?? [], log);
   }
+  delete state.resolvingEvent;
   if (option.internal === "jump") jumpTo(env, state, option.to, log);
   if (option.then) enqueueFirst(state, { kind: "choice", source: pending.source, event: pending.event, title: option.then.title ?? pending.title, text: option.then.text, delivery: option.then.delivery ?? pending.delivery, options: option.then.options.filter((entry) => conditionMet(entry.requires, runFacts(env, state))) });
   if (option.keepOpen && state.status === "active") {
