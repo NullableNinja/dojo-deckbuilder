@@ -109,7 +109,7 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-007",
-          "text": "The lab sold me to a sponsor. The sale page calls my dents parts. Every dent I have was somebody else's result.",
+          "text": "A salvage claim on me was sold to a sponsor. It calls my dents parts. Every dent I have was somebody else's result.",
           "id": "m1"
         },
         {
@@ -259,7 +259,7 @@
         },
         {
           "kind": "action",
-          "text": "The chest decal lifts at one corner. C-07 nods, and you peel it. Underneath, folded small: the sale order, signed by the Administrator.",
+          "text": "The chest decal lifts at one corner. C-07 nods, and you peel it. Underneath, folded small: the salvage order, signed by the Administrator.",
           "id": "w4",
           "cue": {
             "visual": "reveal"
