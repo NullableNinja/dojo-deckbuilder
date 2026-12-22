@@ -7,7 +7,8 @@ import { saveStorage } from "../platform/save-store.ts";
 import { fileDirectedChoice } from "../../engine/ladder/directed-progress.mjs";
 import { fileDirectedLadderPay, noteDirectedRepeat } from "./ladder-objective-pay.ts";
 import { fileFormerEmployees } from "./former-employees.ts";
-import { nextBest, readSavedRecord, savedForm, type FieldRun, type SavedLadder } from "../../engine/ladder/run.mjs";
+import { nextBest, readSavedRecord, savedForm, takeOffer, type FieldRun, type SavedLadder } from "../../engine/ladder/run.mjs";
+import type { Offer } from "../../engine/ladder/kit.mjs";
 import { clearedGrade } from "../../engine/ladder/pay-grades.mjs";
 import { recordPayGrade } from "../career/personnel.ts";
 import { softFailure } from "../platform/soft-failure.ts";
@@ -40,6 +41,8 @@ function ladderReadable(text: string): boolean {
 registerReadable(KEY, "Corporate Ladder record", ladderReadable);
 
 export const directLadderChoice = (before: FieldRun, next: FieldRun) => fileDirectedChoice(before, next, Date.now());
+/** A take by the player's own hand: the same call the orders make (takeOffer), filed as the player's choice. */
+export const takeByHand = (run: FieldRun, offer: Offer) => directLadderChoice(run, takeOffer(run, offer));
 
 /** A scheduled choice or bout may write only while the run it started from is still current. */
 export function fieldRunIsCurrent(run: FieldRun) {
