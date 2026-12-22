@@ -1,0 +1,5 @@
+✗ face-off-desktop-dark.png: 313 of 5184000 pixels differ, in 1229x80 at 602,1630
+✗ face-off-desktop-light.png: 471 of 5184000 pixels differ, in 1455x82 at 602,1630
+✗ face-off-phone-360-light.png: 21 of 1152000 pixels differ, in 6x187 at 18,1056
+✗ face-off-phone-390-dark.png: 224 of 1316640 pixels differ, in 603x221 at 18,1097
+8 identical, 4 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/f5/fo-after-diff
