@@ -113,6 +113,23 @@ function useYourCallInView(open: boolean, heading: RefObject<HTMLHeadingElement 
   }, [open, at]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
+/**
+ * The card auto-continue hands the run back with, holding the choice itself when it can: the route cards at a fork, or
+ * the offers at a "Your call" stop (right under its heading, in view as it opens).
+ */
+function HandBackCard({ run, chain, compact, save }: { run: FieldRun; chain: AutoContinue; compact: boolean; save: (next: FieldRun) => void }) {
+  const stop = currentStop(run);
+  const fork = chain.stop === "fork" && stop?.kind === "fork" ? forkFor(run) : null;
+  const offersAsked = offersHandedBack(chain.stop, stop?.kind);
+  useYourCallInView(offersAsked, chain.stopHeading, `${run.id}:${run.stop}`);
+  return <StopCard reason={chain.stop!} headingRef={chain.stopHeading} onResume={chain.resume} onUnpaid={chain.keepGoingUnpaid} onDismiss={chain.dismiss}>
+    {fork ? <RouteCards lanes={fork.lanes} label="Pick the route yourself"
+      resources={{ hp: run.hp, maxHp: run.maxHp, pettyCash: pettyCash(run) }}
+      onChoose={(lane) => save(directLadderChoice(run, chooseLane(run, lane as "a" | "b")))} />
+      : offersAsked && isOfferKind(stop?.kind) ? <FieldOffers key={`${run.id}:${run.stop}`} run={run} kind={stop.kind} compact={compact} fanned={compact} titled={false} onSave={save} /> : null}
+  </StopCard>;
+}
+
 /** A finished run files its commendation once, whether it ended here or on the mat. */
 function useCommendation(run: FieldRun, best: FieldBest, save: (next: FieldRun | null) => void) {
   const [commendation, setCommendation] = useState<Payroll | null>(null);
@@ -157,7 +174,6 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
     if (watchingBout) loadReports().catch((error) => softFailure("ladder-report-preload", error));
   }, [watchingBout]);
 
-  const fork = stop?.kind === "fork" ? forkFor(run) : null;
   const grudgeKey = `${run.id}:${run.stop}`;
   const controls: BoutControls = {
     chain, after, battling, autoError, watch, boutHeading,
@@ -166,8 +182,6 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
     grudgeOpen: grudgeClosed !== grudgeKey, onGrudgeClosed: () => setGrudgeClosed(grudgeKey),
   };
   const halted = chain.stop && chain.stop !== "run-over" && run.status === "active" && !report;
-  const offersAsked = Boolean(halted) && offersHandedBack(chain.stop, stop?.kind);
-  useYourCallInView(offersAsked, chain.stopHeading, `${run.id}:${run.stop}`);
 
   return <div className={`field-board${chain.running ? " is-chain-split" : ""}`}>
     <FloorMap run={run} compact={compact} running={chain.running} />
@@ -177,12 +191,7 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
       {chain.running && <ChainSplit run={run} chain={chain} />}
       {/* While a Watch reel plays its bout, the bout's line waits for the reel to finish (no spoiler). */}
       <p className="sr-only" aria-live="polite">{chain.running && !chain.reel ? liveLine(run.orderLog?.at(-1)) : ""}</p>
-      {halted && <StopCard reason={chain.stop!} headingRef={chain.stopHeading} onResume={chain.resume} onUnpaid={chain.keepGoingUnpaid} onDismiss={chain.dismiss}>
-        {chain.stop === "fork" && fork ? <RouteCards lanes={fork.lanes} label="Pick the route yourself"
-          resources={{ hp: run.hp, maxHp: run.maxHp, pettyCash: pettyCash(run) }}
-          onChoose={(lane) => save(directLadderChoice(run, chooseLane(run, lane as "a" | "b")))} />
-          : offersAsked && isOfferKind(stop?.kind) ? <FieldOffers key={`${run.id}:${run.stop}`} run={run} kind={stop.kind} compact={compact} fanned={compact} titled={false} onSave={save} /> : null}
-      </StopCard>}
+      {halted && <HandBackCard run={run} chain={chain} compact={compact} save={save} />}
       {halted && <OrdersLog entries={run.orderLog ?? []} limit={5} label="Last steps on orders" />}
       {chain.failed && <p className="field-auto-error" role="alert">Auto-continue could not finish that step. Nothing more was filed: try again, or take it from here.</p>}
       {reel && <BoutReel run={run} reel={reel} place={reelPlace} chain={chain} after={after} onClose={reelClosed} onSkip={reelSkip} onPace={reelPace} onBeat={reelBeat} onTakeOver={takeOver} merit={reelStamp} />}
