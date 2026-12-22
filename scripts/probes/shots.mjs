@@ -36,10 +36,12 @@
 // The same build gives the same pixels every run, so a refactor's before and after compare with
 // `npm run shots:compare -- <before> <after>`: random values are seeded (Math.random and crypto, so agent names and
 // the day's picks), the clock is frozen (Date only; timers run), motion is reduced and running animations are stopped
-// at their end for the capture. Every requested image is loaded and the layout has stopped moving before the capture;
+// at their end for the capture. Every requested image and font is loaded and the layout has stopped moving before the capture;
 // with --full-page the page is scrolled through once (waiting at each screenful for what it loads), then captured a
 // window at a time and joined (shots-capture.mjs): the window and its touch emulation never change, so a landscape
-// phone keeps max-height: 500px and every phone keeps pointer: coarse. Each shot records the window and its media as
+// phone keeps max-height: 500px and every phone keeps pointer: coarse. A full-page shot is captured until two captures
+// agree pixel for pixel, so a page caught mid-change under load (other runs busy on the same CPU) is taken again; a
+// capture that stalls fails its shot after two minutes instead of hanging the run. Each shot records the window and its media as
 // they were during the capture, and fails if they are not the size's or changed while it was taken. Known limit: the Ladder's Building
 // Notice is rotated, and Chromium draws its text one of two ways a fraction of a pixel apart, at random, on full-page
 // shots (the landscape phone and tablet most often). A compare that differs only there is that, not a change.
@@ -50,7 +52,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { loadPlaywright, saveEntries, serveDist, veteranSave } from "../measure/perf-audit.mjs";
-import { LANDSCAPE_PHONE_QUERY, WATCHED_MEDIA, captureWholePage, clearMediaFlips, readWindow, watchMedia, windowProblems } from "./shots-capture.mjs";
+import { LANDSCAPE_PHONE_QUERY, WATCHED_MEDIA, CAPTURE_TRIES, captureUntilSteady, captureWholePage, clearMediaFlips, fontsSettled, readWindow, watchMedia, windowProblems } from "./shots-capture.mjs";
 
 export { LANDSCAPE_PHONE_QUERY, windowProblems };
 
@@ -196,7 +198,7 @@ const LAYOUT_WAIT_MS = 10_000;
  * differ. Returns true when the page went still, false at the limit.
  */
 async function layoutSteady(page) {
-  const sample = () => page.evaluate(() => { let hash = 0; for (const element of document.querySelectorAll("body *")) { const box = element.getBoundingClientRect(); for (const value of [box.top, box.left, box.width, box.height]) hash = (Math.imul(hash, 31) + Math.round(value * 256)) | 0; } return [document.scrollingElement.scrollHeight, hash, document.querySelectorAll(":disabled, [aria-busy=true], [aria-disabled=true]").length, document.body.innerText.length, [...document.images].filter((image) => image.complete).length].join(":"); });
+  const sample = () => page.evaluate(() => { let hash = document.fonts.status === "loaded" ? 1 : 0; for (const element of document.querySelectorAll("body *")) { const box = element.getBoundingClientRect(); for (const value of [box.top, box.left, box.width, box.height]) hash = (Math.imul(hash, 31) + Math.round(value * 256)) | 0; } return [document.scrollingElement.scrollHeight, hash, document.querySelectorAll(":disabled, [aria-busy=true], [aria-disabled=true]").length, document.body.innerText.length, [...document.images].filter((image) => image.complete).length].join(":"); });
   let last = await sample();
   let still = 0;
   for (const started = Date.now(); Date.now() - started < LAYOUT_WAIT_MS;) {
@@ -243,6 +245,9 @@ async function settleWholePage(page, requestsDone) {
   // every media query (a landscape phone's max-height: 500px, a touch phone's pointer: coarse) reads as on the device.
   return loading;
 }
+
+/** A capture may take this long (a stalled screenshot under load fails its shot instead of hanging the run). */
+const CAPTURE_LIMIT_MS = 120_000;
 
 /** One shot may take this long in all (a page that never settles is reported, not waited on forever). */
 const SHOT_LIMIT_MS = 120_000;
@@ -299,10 +304,12 @@ export async function shoot(browser, origin, { route, size, theme, save, saved, 
 async function capture(page, shot, { size, path, opts }) {
   const animations = opts.live ? "allow" : "disabled";
   await clearMediaFlips(page);
+  if (!(await fontsSettled(page))) shot.warnings.push("a font was still loading at the capture");
   if (opts.fullPage) {
-    const whole = await captureWholePage(page, { animations });
+    const whole = await withLimit(captureUntilSteady(() => captureWholePage(page, { animations })), CAPTURE_LIMIT_MS, () => `the capture did not finish in ${CAPTURE_LIMIT_MS / 1000} s`);
     writeFileSync(path, whole.png);
     if (whole.cut) shot.warnings.push("the page is taller than one capture can hold; the shot stops at 32000 px");
+    if (!whole.steady) shot.warnings.push(`no two of ${CAPTURE_TRIES} captures agreed: another run may not repeat this picture`);
   } else {
     await page.screenshot({ path, caret: "hide", animations });
   }

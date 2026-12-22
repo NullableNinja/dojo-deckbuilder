@@ -2,6 +2,7 @@
 // options and names its files. The browser part is run by hand (npm run shots); these pin what lanes rely on.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { SIZES, parseArgs, routeOf } from "../../scripts/probes/shots.mjs";
 
 test("the harness shoots the definition of done's six sizes", () => {
@@ -116,4 +117,25 @@ test("a phone shot drawn without the touch pointer, a mouse screen drawn with it
   assert.match(fullPage[0], /\(pointer: coarse\) was false on a touch phone/);
   assert.match(fullPage[2], /media changed while the shot was taken: coarsePointer became false/);
   assert.match(windowProblems(desktop, { width: 1440, height: 900, landscapePhone: false, coarsePointer: true, noHover: false, flips: [] })[0], /\(pointer: coarse\) was true on a mouse screen/);
+});
+
+test("a whole-page capture is kept only once two captures agree, pixel for pixel", async () => {
+  const { captureUntilSteady, CAPTURE_TRIES } = await import("../../scripts/probes/shots-capture.mjs");
+  const takes = (...pictures) => { const queue = pictures.map((text) => ({ png: Buffer.from(text), cut: false })); let count = 0; return { capture: async () => { count += 1; return queue.shift(); }, count: () => count }; };
+  const steady = takes("a", "a");
+  const kept = await captureUntilSteady(steady.capture);
+  assert.equal(kept.png.toString(), "a"); assert.equal(kept.steady, true); assert.equal(steady.count(), 2, "a still page costs one extra capture");
+  const settling = takes("moving", "a", "moving", "b");
+  const late = await captureUntilSteady(settling.capture);
+  assert.equal(late.png.toString(), "moving"); assert.equal(late.steady, true, "any two that agree, not only two in a row (a rotated notice drawn one of two ways)");
+  const never = takes("a", "b", "c", "d", "e");
+  const unsteady = await captureUntilSteady(never.capture);
+  assert.equal(unsteady.steady, false); assert.equal(never.count(), CAPTURE_TRIES, "it gives up after its tries");
+});
+
+test("the capture waits for fonts, is time-limited, and the layout check counts fonts still loading", () => {
+  const source = readFileSync(new URL("../../scripts/probes/shots.mjs", import.meta.url), "utf8");
+  assert.match(source, /if \(!\(await fontsSettled\(page\)\)\) shot\.warnings\.push/);
+  assert.match(source, /await withLimit\(captureUntilSteady\(\(\) => captureWholePage\(page, \{ animations \}\)\), CAPTURE_LIMIT_MS,/);
+  assert.match(source, /let hash = document\.fonts\.status === "loaded" \? 1 : 0;/);
 });
