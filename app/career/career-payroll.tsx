@@ -18,7 +18,7 @@ import type { FiledMatch } from "../result/match-filing";
 import { navigate } from "../shell/routing";
 import { payrollSplitWords } from "../result/merit-split";
 import { paidTimeOffLineWords, timesheetExemptWords, timesheetLineWords } from "./timesheet-words";
-import { Term } from "../ui/term";
+import { Term } from "../ui/term-lazy";
 import { plural, rewardLabel, surpriseLabels, ticketActionLabel, titleCase } from "./career-labels";
 import { cardMotionDisabled } from "../cards/card-motion";
 import { REFUSALS } from "./payroll-refusals.ts";
