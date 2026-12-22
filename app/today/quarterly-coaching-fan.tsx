@@ -66,7 +66,8 @@ export function CoachCall({ review, beats, names, milestones, onCall, onTakeOver
   useEffect(() => {
     const previous = document.activeElement;
     const reel = currentRef.current?.closest(".bout-reel") ?? null;
-    currentRef.current?.focus({ preventScroll: true });
+    // Plain focus scrolls the card into view: on a short landscape screen the reel scrolls and the fan sits below its fold.
+    currentRef.current?.focus();
     return () => { window.requestAnimationFrame(() => restoreFocus(previous, reel)); };
   }, []);
   const last = beats.at(-1);

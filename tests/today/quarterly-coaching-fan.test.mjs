@@ -112,3 +112,9 @@ test("each notch stands out from the empty track in both themes; green is not us
   assertThreeToOne([".is-reached", ".is-next", ""].map((state) => [`notch ${state || "ahead"}`, tokenOf(file, `.qr-meter-notches ${state || "li"}`.trim(), "background"), track]));
   assert.doesNotMatch(readFileSync(new URL(`../../${file}`, import.meta.url), "utf8"), /--pf-guard/, "the review has no guard semantics");
 });
+
+test("the card that takes focus when a call opens is scrolled into view (a short landscape reel scrolls)", () => {
+  const source = readFileSync(new URL("../../app/today/quarterly-coaching-fan.tsx", import.meta.url), "utf8");
+  assert.match(source, /currentRef\.current\?\.focus\(\);/, "the opening focus is a plain focus(), which scrolls");
+  assert.doesNotMatch(source, /currentRef\.current\?\.focus\(\{ preventScroll: true \}\)/);
+});
