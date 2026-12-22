@@ -269,6 +269,10 @@
       "topic": "Earning",
       "gist": "Raises your Clearance Level; almost every finished match pays it",
       "meaning": "Career experience, paid by almost every finished match: a win {{winMerit}}, a loss {{lossMerit}}. Your first win of the day pays {{firstWinMerit}} more. A match pays once {{minimumRounds}} rounds are complete.\n\nMerit raises your Clearance Level. Turns you play yourself, or watch at normal speed, count in full toward your level. Merit earned without you counts up to about {{withoutYouShare}}. The rest is Spare Merit. All your Merit fills Petty Cash. It is not the XP you earn inside a match.\n\nPlay that happens without you draws on the Timesheet, a daily limit. Each kind has its own room a day. Once a room is full, that kind of play pays no more Merit until tomorrow.\n\nThe Ladder's auto battle and auto-continue share {{timesheetLadder}} Merit. Auto turns you skip get {{timesheetSkipped}}, sparring reports {{timesheetOffline}} and Quarterly Review coaching {{timesheetCoaching}}. A Ladder reel you watch to the end is never charged. Neither is playing yourself, or Story Mode.\n\nTime away banks Paid Time Off: {{ptoPerHour}} Merit for each whole hour, up to {{ptoBank}}. A match you play by hand draws a bonus from that bank: up to {{ptoBonus}} of its Merit. Only hand play spends it, and waiting never shrinks it.",
+      "parts": [
+        {"id": "timesheet", "term": "Timesheet", "gist": "How much unattended play pays each day", "starts": "Play that happens without you"},
+        {"id": "paid-time-off", "term": "Paid Time Off", "gist": "A bonus banked while you are away; only hand play spends it", "starts": "Time away banks Paid Time Off"}
+      ],
       "alias": [
         "XP",
         "career points",
@@ -301,6 +305,9 @@
       "topic": "Earning",
       "gist": "Your career rank, from the first level to {{levelCount}}",
       "meaning": "Your career rank, from the first level to {{levelCount}}. Merit raises it. Each level pays something: Booster Tickets, Foil Sheets, fighters, modes, Wardrobe items, booster series, Gold Stars, Forge slots, bosses or titles.\n\nTurns you play yourself, or watch at normal speed, count in full toward your level. Merit earned without you counts up to about {{withoutYouShare}}. The rest is Spare Merit.\n\nYour level also has a colour, its Diploma, borrowed from the Belts: {{diplomaLadder}}.",
+      "parts": [
+        {"id": "diploma", "term": "Diploma", "gist": "Your Clearance Level's colour", "starts": "Your level also has a colour"}
+      ],
       "alias": [
         "level",
         "CL",
