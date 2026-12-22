@@ -76,6 +76,7 @@ import { softFailure } from "../platform/soft-failure.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
 import { onPageScroll, pageScroll, scrollPageTo } from "../ui/page-scroll";
+import { useFootRoomTrim } from "./foot-room";
 // An automatic notice can wait for the next visit if its files are unavailable. Views the player opens still use
 // lazyWithRetry and offer recovery when their files cannot be loaded.
 function lazyOptional<Props>(label: string, load: () => Promise<ComponentType<Props>>) {
@@ -523,6 +524,8 @@ export default function CompanionApp() {
   // A move made from the page (not Back or a typed address) hands focus to the new page if it went with the old one.
   const movedByPage = useRef(false);
   const stageRef = useRef<HTMLDivElement>(null);
+  // A page that already fits the screen drops its sheet's foot margin rather than scroll for it (app/shell/foot-room.ts).
+  useFootRoomTrim(stageRef, route);
   useEffect(() => {
     if (!movedByPage.current) return;
     movedByPage.current = false;
