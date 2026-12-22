@@ -7,12 +7,20 @@ import { resolveSprite, type PoseId } from "./fighter-sprites";
 import { facingProps, type ArtCard } from "../cards/card-art";
 import type { ReelBeat, ReelSideIndex } from "./bout-reel";
 import { arenaCardDecor } from "./arena-card-fx";
+import { notesFor } from "./reel-fold";
+import { HIT_STOP_MS, SHAKE_MS, SHAKE_PX, impactOf } from "./impact";
 import type { ArenaSeatState } from "./arena-moment";
 
 export { captionFor, posesFor, type ReelSideIndex } from "./bout-reel";
 
 /** A fighter on the stage: the card that draws them, the name the caption uses and their full HP. */
 export type ReelFighter = { card: ArtCard; name: string; maxHp: number; arena?: ArenaSeatState };
+
+/** The impact tokens as the stylesheet reads them (app/mat/impact.ts is their only copy). */
+const IMPACT_STYLE = { "--hit-stop": `${HIT_STOP_MS}ms`, "--shake-ms": `${SHAKE_MS}ms`, "--shake-px": `${SHAKE_PX}px` } as CSSProperties;
+
+/** Chips one fighter shows on a beat before the rest are counted ("+2"). */
+const MOST_NOTES = 3;
 
 /** The HP bar's band: low at a quarter, mid at a half. */
 const hpShareClass = (share: number) => share <= 0.25 ? "is-low" : share <= 0.5 ? "is-mid" : "";
@@ -39,6 +47,9 @@ function ReelSide({ which, fighter, pose, beat, impact, hp, beatKey, line, hpWor
   const statuses = arena?.effects.map(({ name, id, stacks }) => `${name ?? id}, ${stacks} ${stacks === 1 ? "stack" : "stacks"}`) ?? [];
   if (arena?.reimburse) statuses.push("Reimburse");
   const share = Math.max(0, Math.min(1, hp / Math.max(1, fighter.maxHp)));
+  // What rode in on this beat for this fighter (a status, a Belt): a few chips, the rest counted (app/mat/reel-fold.ts).
+  const notes = notesFor(beat, which);
+  const belts = notes.filter((note) => note.belt), others = notes.filter((note) => !note.belt);
   // Knocked out without a drawn K.O. pose: the paper standee tips over instead.
   const fallen = pose === "ko-flat" && sprite.pose !== "ko-flat";
   const classes = [
@@ -48,15 +59,17 @@ function ReelSide({ which, fighter, pose, beat, impact, hp, beatKey, line, hpWor
   return <div className={classes}>
     <div className="reel-hp" role="img" aria-label={`${fighter.name}: ${hp} of ${fighter.maxHp} HP${hpWord ? `, ${hpWord}` : ""}`} aria-describedby={statuses.length ? statusesId : undefined}>
       <b>{fighter.name}</b><span>{hp}/{fighter.maxHp}</span>
+      <s className="reel-hp-trail" style={{ "--hp": share } as CSSProperties} aria-hidden="true" />
       <i style={{ "--hp": share } as CSSProperties} className={hpShareClass(share)} />
     </div>
     {statuses.length > 0 && <span id={statusesId} className="sr-only">{statuses.join(". ")}.</span>}
     <div className="reel-standee">
       <img src={sprite.url} alt="" draggable={false} {...facingProps(sprite.url)} className={sprite.source === "portrait" ? "is-portrait" : ""} />
       {statusDecor && <span className={`reel-standee-status fx-compact ${statusDecor.className}`}>{statusDecor.panel}</span>}
-      {struck && <span key={beatKey} className={`reel-pop${struck.blocked ? " is-block" : struck.damage >= 7 ? " is-heavy" : ""}`} aria-hidden="true">{struck.blocked ? "Blocked" : struck.damage > 0 ? `−${struck.damage}` : "Miss"}</span>}
+      {struck && <span key={beatKey} className={`reel-pop${struck.blocked ? " is-block" : ""}`} style={{ "--pop-scale": impactOf(struck.damage, fighter.maxHp).scale } as CSSProperties} aria-hidden="true">{struck.blocked ? "Blocked" : struck.damage > 0 ? `−${struck.damage}` : "Miss"}</span>}
       {beat?.kind === "promotion" && beat.player === which && <span key={beatKey} className="reel-pop is-belt" aria-hidden="true">{beat.belt} Belt</span>}
     </div>
+    {notes.length > 0 && <span key={`notes-${beatKey}`} className="reel-notes" aria-hidden="true">{belts.map((note, index) => <i key={`belt-${index}`} className="is-belt">{note.words}</i>)}{others.slice(0, MOST_NOTES).map((note, index) => <i key={index}>{note.words}</i>)}{others.length > MOST_NOTES && <i>+{others.length - MOST_NOTES}</i>}</span>}
     {line && <span key={`say-${beatKey}`} className={`reel-say reel-say--${which === 0 ? "left" : "right"}`}>{line}</span>}
   </div>;
 }
@@ -67,15 +80,24 @@ function ReelSide({ which, fighter, pose, beat, impact, hp, beatKey, line, hpWor
  * stepped) both draw it, so a bout looks the same wherever it plays itself. `stamp`: the finish stamp's word, shown
  * only on the finish beat. `lines` and `hpWords`: each side's speech balloon and HP band word, if any.
  */
-export function BoutReel({ fighters, poses, beat, impact, hp, beatKey, lines, hpWords, stamp, className, children }: {
+export function BoutReel({ fighters, poses, beat, impact, hp, beatKey, lines, hpWords, stamp, ko, calm = false, className, children }: {
   fighters: readonly [ReelFighter, ReelFighter]; poses: readonly [PoseId, PoseId]; beat: ReelBeat | null; impact: boolean;
   hp: readonly [number, number]; beatKey: number | string;
   lines?: readonly [string | null, string | null] | null; hpWords?: readonly [string, string];
-  stamp?: string | null; className?: string; children?: ReactNode;
+  stamp?: string | null;
+  /** The knockout's word, held on stage before the stamp (app/mat/impact.ts). */
+  ko?: string | null;
+  /** Played fast (4x): a heavy hit does not shake the stage, which would only flicker at that rate. */
+  calm?: boolean;
+  className?: string; children?: ReactNode;
 }) {
-  return <div className={`bout-reel__stage${className ? ` ${className}` : ""}`}>
+  // A landed strike freezes on contact; a heavy one shakes the stage (app/mat/impact.ts; no shake with reduced motion).
+  const landed = impact && beat?.kind === "attack" && beat.damage > 0 ? impactOf(beat.damage, fighters[1 - beat.attacker].maxHp) : null;
+  const hit = landed ? ` is-hit${landed.heavy && !calm ? " is-heavy-hit" : ""}` : "";
+  return <div className={`bout-reel__stage${hit}${className ? ` ${className}` : ""}`} style={IMPACT_STYLE}>
     {([0, 1] as const).map((side) => <ReelSide key={side} which={side} fighter={fighters[side]} pose={poses[side]} beat={beat} impact={impact} hp={hp[side]} beatKey={beatKey} line={lines?.[side]} hpWord={hpWords?.[side]} />)}
     {children}
+    {ko && <span className="bout-reel__ko" aria-hidden="true">{ko}</span>}
     {stamp && beat?.kind === "finish" && <span className={`bout-reel__stamp${beat.winner === 0 ? " is-won" : " is-lost"}`} aria-hidden="true">{stamp}</span>}
   </div>;
 }

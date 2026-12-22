@@ -78,6 +78,23 @@ test("Stop after this fight hands back to Auto-path once the fight is filed, not
   assert.match(html(), /aria-pressed="false"[^>]*>Stop after this fight/, "and the toggle is ready for next time");
 });
 
+test("Stop after this fight pressed on the result, while the reel still holds the board, stops before the next bout", () => {
+  // Ringside files the fight at the reel's last beat and holds the board (not ready) until the reel closes: the step has
+  // already moved on when the player presses Stop on the WON screen.
+  const world = { on: true, view: "watch", decision: bout("fight"), ready: true, step: 7 };
+  const chain = hostChain(world);
+  chain.host.rerender();
+  assert.equal(chain.fights.length, 1, "the fight launched");
+  world.step = 8;
+  world.ready = false;
+  chain.host.rerender();
+  hostHook(() => StopAfterToggle()).current.props.onClick();
+  world.ready = true;
+  chain.host.rerender();
+  assert.equal(chain.stops, 1, "the stop pressed during the hold is honoured");
+  assert.equal(chain.fights.length, 1, "no next bout launches");
+});
+
 test("the run total adds every filed bout's Merit, and the dock's controls are 44px, labelled and in tokens", () => {
   assert.equal(runMerit([{ type: "roll" }, { type: "boutResult", pay: { merit: 166 } }, { type: "boutResult", pay: { merit: 122 } }, { type: "boutResult" }]), 288);
   const html = renderToStaticMarkup(createElement(AutoContinueBar, { view: "brief", onView: () => {}, merit: 288 }));
@@ -96,7 +113,7 @@ test("the board wires it: the bout sheet waits for the chain, both views file th
   assert.match(play, /fight: \(bout, view, failed\) => onBout\(bout, view === "brief" \? "brief" : "onward", \(result\) => fileAuto\(result, "watched"\), failed\)/);
   assert.match(play, /ready: sheetsOpen && !peek && !autoHeld && !quickBusy, onMat: boutOnMat/);
   const watch = read("app/story/story-watch.tsx");
-  assert.match(watch, /receipt: watched\.receipt\(\{\}\)/, "Brief files Story's plain Auto receipt: Story's one Auto pay rule decides, with no rate of its own");
+  assert.match(watch, /receipt: watched\.receipt\(\{ skippedShare: 1 \}\)/, "Brief files an honest unwatched receipt through Story's one Auto pay rule, with no rate of its own (story-brief-receipt.test.mjs pins the pay)");
   assert.match(watch, /onward \? \{ finishLabel: "Carry on", closeAfterMs: 1400 \}/);
   assert.match(watch, /\{onward \? <StopAfterToggle \/> : null\}/, "the stop-after toggle rides in the ticker while carrying on");
 });

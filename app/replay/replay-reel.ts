@@ -27,7 +27,7 @@ export function buildReel(saved: SavedSession): Reel | null {
   const snapshots: HpSnapshot[] = tape.records.map((record) => ({ events: record.eventsAfter, hp: hp(record.hp) }));
   if (game.winner === null) return null;
   const events = game.events as unknown as ReelEvent[];
-  const beats = reelBeats({ events, snapshots, start, winner: game.winner, reason: String((game as unknown as { reason?: string }).reason ?? "knockout"), includeBlocked: true });
+  const beats = reelBeats({ events, snapshots, start, winner: game.winner, reason: String((game as unknown as { reason?: string }).reason ?? "knockout"), includeBlocked: true, fold: false });
   const ids = game.players.map((seat) => seat.character.catalogId ?? "") as [string, string];
   const fighters = game.players.map((seat) => ({ card: seat.character as unknown as ReelFighter["card"], name: seat.character.name.split(",")[0], maxHp: seat.maxHp })) as Reel["fighters"];
   const cardName = (catalogId: unknown) => typeof catalogId === "string" ? sessionCardName(game, catalogId) : "a card";

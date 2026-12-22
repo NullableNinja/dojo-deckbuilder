@@ -39,7 +39,11 @@
 /* The control bar: the tape line, then Stop, "Fight the next bout myself" and the log, always in the same slots. */
 .chain-split__bar { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto; align-items: stretch; gap: 8px; }
 .chain-split__bar:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
-.chain-split__tape { grid-column: 1 / -1; margin: 0; color: var(--pf-ink-soft); font-size: 13px; }
+.chain-split__tape { grid-column: 1 / 3; margin: 0; color: var(--pf-ink-soft); font-size: 13px; }
+/* The run's Merit so far, at the end of the tape's line. The header's chip steps aside while the bar carries it. */
+.chain-split__total { grid-column: 3; justify-self: end; align-self: center; margin: 0; color: var(--pf-ink-soft); font: 700 13px/1.3 var(--pf-label); white-space: nowrap; }
+.chain-split__total b { color: var(--pf-brass-text); font-weight: 800; }
+.is-chain-split .field-run-status__tally { display: none; }
 .chain-split__bar .button { min-height: 48px; }
 .chain-split__log > summary { display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; min-width: 64px; min-height: 48px; padding: 0 12px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 800 14px/1 var(--pf-label); cursor: pointer; list-style: none; }
 .chain-split__log > summary::-webkit-details-marker { display: none; }
@@ -70,7 +74,10 @@
 /* Phones (portrait): status strip, the path in a fixed window, the pane, then the bar. */
 @media (max-width: 860px) {
   /* Header, status strip, board, gaps and the bar take about 504px of a phone; the pane takes the rest (840px: 336). */
-  .field-board.is-chain-split { --chain-pane-h: clamp(296px, calc(100dvh - 510px), 460px); }
+  /* The bar's run-total line (about 22px) is taken from the pane, floor included, so the page fits the same phones
+     (806px tall and up) as before. */
+  .field-board.is-chain-split { --chain-pane-h: clamp(274px, calc(100dvh - 532px), 460px); }
+  .is-chain-split .chain-split__total { grid-column: 1 / -1; justify-self: center; }
   .is-chain-split .field-run-status__where { grid-column: 2; }
   .is-chain-split .field-run-status__tally { grid-column: 3; grid-row: 2; }
   .field-page--run .is-chain-split .ladder-path { height: 142px; padding-top: 34px; }
@@ -117,6 +124,9 @@
   .is-chain-split .chain-split__short { display: inline; }
   .is-chain-split .chain-split__bar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 56px; }
   .is-chain-split .chain-split__bar .button, .is-chain-split .chain-split__log > summary { min-height: 44px; }
+  /* No room for the total's line here: the header's chip carries it, as before. */
+  .is-chain-split .chain-split__total { display: none; }
+  .is-chain-split .field-run-status__tally { display: revert; }
   .is-chain-split .chain-split__pane .bout-reel__controls { padding: 6px; }
   .is-chain-split .chain-split__pane .bout-reel__controls .button { font-size: 12px; }
 }
@@ -135,6 +145,11 @@
   .is-chain-split .chain-split__pane .bout-reel__controls .button { min-height: 44px; font-size: 12px; }
   .is-chain-split .chain-split__between { padding: 8px 12px 0; gap: 6px; }
   .is-chain-split .chain-split__between .field-versus img { width: 64px; height: 64px; }
+  /* No room for the total's line: the tape keeps its whole row (on phones it is read aloud only; between 861 and 1099px
+     it is on screen), so Stop, "Me next" and Log stay on one row of their own. */
+  .is-chain-split .chain-split__tape { grid-column: 1 / -1; }
+  .is-chain-split .chain-split__total { display: none; }
+  .is-chain-split .field-run-status__tally { display: revert; }
 }
 /* Tablets in landscape and desktops: the board on the left, sticky under the header, the pane and bar on the right. */
 @media (min-width: 861px) and (min-height: 501px) {
