@@ -2,7 +2,8 @@
 // attempts and the button that starts one. An attempt is a coached auto-battle (owner decision 185): it plays in the
 // bout reel, stopping every few rounds for your call (app/today/quarterly-coaching.ts), and is filed once the reel has
 // shown its end. Take over (plan §2.4) plays on from the beat on screen on the #play mat: the week's score then counts
-// as played by hand, coaching ends at the cut, and the mat files it through QuarterlyVerdict (quarterly-verdict.tsx).
+// as played by hand, coaching ends at the cut, and the mat files it when it ends (app/today/quarterly-filing.ts);
+// QuarterlyVerdict (quarterly-verdict.tsx) shows that filing.
 import { Suspense, useMemo, useRef, useState, type RefObject } from "react";
 import cardsJson from "../data/cards.json";
 import runtime from "../data/second-printing-play.json"; // the mat's play copy of the runtime, one copy shared with the mat
@@ -27,7 +28,8 @@ import { editionOf, type Edition } from "../play/editions";
 import type { SavedSession, TableOptions } from "../mat/engine-session";
 import { ENGINE_DUEL_STORAGE_KEY, savedDuelEvent } from "../play/launch-queue";
 import { attemptsLeft, closeCoachedAttempt, equipmentRule, nextPayWords, readReview, REVIEW, rewardLabel, reviewFor, reviewMilestones, saveCoachedAttempt, startCoachedAttempt, weekKey, type CoachedAttemptSave } from "./quarterly-review";
-import { fileResult, nextMilestone, reached, RewardGap, savedReport, type Filed, type Milestone } from "./quarterly-verdict";
+import { nextMilestone, reached, RewardGap, type Milestone } from "./quarterly-verdict";
+import { fileWeeklyResult, savedReport, type WeeklyFiled } from "./quarterly-filing";
 import { attemptMilestones, attemptSetup, handoffLaunch } from "./quarterly-raid";
 import { CoachCall, MilestoneMeter } from "./quarterly-coaching-fan";
 import "./quarterly-review.css";
@@ -268,7 +270,7 @@ function useReviewAttempt(week: string, selectedFighter: string | undefined, own
 }
 
 type Attempt = { review: CoachedReview; fighterId: string; bossId: string; team?: string[]; beats: ReelBeat[]; start: [number, number]; maxHp: [number, number]; resultId: string; initialBeat: number };
-type Report = Filed & { damage: number; rounds: number; calls: string[]; matchPayroll: Payroll | null; bossRevision: number | null };
+type Report = WeeklyFiled & { damage: number; rounds: number; calls: string[]; matchPayroll: Payroll | null; bossRevision: number | null };
 
 /**
  * An attempt's bout: today's Quick Duel, or the V3 raid with its team (app/today/quarterly-raid.ts), replayed to `saved`,
@@ -303,7 +305,7 @@ function fileAttempt(week: string, attempt: Attempt): Report {
   if (known) return known;
   const { review } = attempt;
   const damage = reviewDamage(review);
-  const filed = fileResult(week, damage, attempt.fighterId, attempt.resultId, review.session.setup.bossRevision);
+  const filed = fileWeeklyResult({ week, damage, fighterId: attempt.fighterId, resultId: attempt.resultId, bossRevision: review.session.setup.bossRevision });
   const receipt = matchReceipt(review.session, { auto: true });
   const matchPayroll = receipt ? careerStore.fileResult(receipt) : null;
   const report = { ...filed, damage, rounds: (review.session.game as unknown as { round: number }).round, calls: [...review.calls], matchPayroll, bossRevision: review.session.setup.bossRevision ?? null };
