@@ -98,6 +98,6 @@ test("wiring: Watch files at the reel's last beat, Quick-file returns its filing
   assert.match(watch, /fileOnceAtEnd\(\(\) => \{[^}]*onFile\(\{[^}]*filing: personnelFiling\(watched\.session\) \}\)( \?\? null)?;/s, "Watch's one-time filing callback carries the filing");
   assert.doesNotMatch(watch, /recordFiling|recordPersonnel/, "the reel never files the Personnel record itself");
   assert.doesNotMatch(read("app/story/story-odds.ts"), /recordFiling|recordPersonnel/, "nor does Quick-file's worker call");
-  assert.match(read("app/story/story-play.tsx"), /canFileBout\?\.\(run\.actions\.length\) === false\) return( null)?;\n[^\n]*\n    recordFiling\(result\.filing \?\? null\);/, "fileAuto files it after its guards");
+  assert.match(read("app/story/story-play.tsx"), /canFileBout\?\.\(run\.actions\.length\) === false\) return( null)?;\n[^\n]*\n    (const seal = )?recordFiling\(result\.filing \?\? null\);/, "fileAuto files it after its guards");
   assert.match(read("app/result/match-filing.ts"), /recordPersonnel: \(session, resultId\) => recordFiling\(personnelFiling\(session, session\.setup\.humanSeats\[0\] \?\? 0, resultId\)\)/, "the mat names a Story bout by its match id too");
 });

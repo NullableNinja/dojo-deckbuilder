@@ -2,9 +2,11 @@
 // every route that is a fixed screen on a phone held upright, the page itself does not scroll, and the screen's action
 // row is whole on screen above the thumb bar with nothing over it (a tap at its centre lands on it). A screen too short
 // to fit falls back to the page flow (data-fit="flow"): the page may scroll then, but the pinned action must still be whole
-// (a row the page leaves unpinned because it has nothing to do yet is exempt). A screen with no action row (Home) is
-// checked for its scroll alone. Eight upright sizes (below), light and dark, with a Level 30 save so every screen is
-// open; and Home's lazy folder still loads after the phone is turned.
+// (a row the page leaves unpinned because it has nothing to do yet is exempt). A fixed screen also stretches with the
+// phone: what it leaves above the thumb bar is the page's own margin, the same at every size (the Card Library once
+// measured itself while its cards were loading and stayed short, leaving more room the taller the phone). A screen with no action row (the
+// Card Library: a card is the action) is checked for its scroll alone. Eight upright sizes (below), light and dark, with
+// a Level 30 save so every screen is open; and Home's lazy folder still loads after the phone is turned.
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 
 // Each page to check, with a fixed clock where the screen depends on the day: Today's Daily Bout is a screen on a
@@ -17,6 +19,7 @@ export const SCREEN_PAGES = [
   { hash: "#ladder" },
   { hash: "#forge/fighter" },
   { hash: "#play" },
+  { hash: "#cards" },
   { hash: "#today", clock: "2026-12-22T10:00:00" },
   { hash: "#today", clock: "2026-12-26T10:00:00", screen: false },
 ];
@@ -25,29 +28,32 @@ export const SCREEN_PAGES = [
 export const SCREEN_SIZES = [[320, 568], [375, 553], [360, 640], [390, 664], [320, 700], [360, 800], [390, 844], [412, 915]];
 
 /**
- * Runs in the page: the screen's fit, or null when the route shows no screen. A screen with no action row (Home: its
- * lead card keeps its own button) is checked for its scroll alone: the page stays still and the body scrolls to its end.
+ * Runs in the page: the screen's fit, or null when the route shows no screen. `below` is the room left between the
+ * screen and the thumb bar. A screen with no action row (the Card Library: a card is the action) is checked for its
+ * scroll alone: the page stays still and the body scrolls to its end.
  */
 function measure() {
   const screen = document.querySelector(".pf-screen"), action = screen?.querySelector(".pf-screen-action");
   if (!screen) return null;
   const flow = screen.dataset.fit === "flow";
   const root = document.scrollingElement ?? document.documentElement;
+  const bar = document.querySelector(".shell-bar")?.getBoundingClientRect().top ?? innerHeight;
+  const below = Math.round(bar - screen.getBoundingClientRect().bottom);
   if (!action) {
     const body = screen.querySelector(":scope > .pf-screen-body");
     body.scrollTop = body.scrollHeight;
     const last = body.lastElementChild?.getBoundingClientRect(), end = body.getBoundingClientRect().bottom;
     const scrolls = flow || /(auto|scroll)/.test(getComputedStyle(body).overflowY);
-    return { flow, noAction: true, pageScroll: Math.round(root.scrollHeight - innerHeight), reachesEnd: scrolls && (!last || last.bottom <= end + 1) };
+    return { flow, noAction: true, below, pageScroll: Math.round(root.scrollHeight - innerHeight), reachesEnd: scrolls && (!last || last.bottom <= end + 1) };
   }
-  const box = action.getBoundingClientRect(), bar = document.querySelector(".shell-bar")?.getBoundingClientRect().top ?? innerHeight;
+  const box = action.getBoundingClientRect();
   // The whole row, not just its middle: its four corners (2px in) and its centre must each land on the row (a floating
   // Top button once covered its right end on short phones).
   const points = [[box.left + 2, box.top + 2], [box.right - 2, box.top + 2], [box.left + 2, box.bottom - 2], [box.right - 2, box.bottom - 2], [box.left + box.width / 2, box.top + box.height / 2]];
   const covered = points.filter(([x, y]) => { const hit = document.elementFromPoint(x, y); return !hit || !action.contains(hit); }).map(([x, y]) => `${Math.round(x)},${Math.round(y)}`);
   // A fallback may leave a row that has nothing to do yet in the page (the Ladder's greyed Clock in before a pick).
   const waiting = flow && getComputedStyle(action).position !== "sticky";
-  return { flow, waiting, pageScroll: Math.round(root.scrollHeight - innerHeight), top: Math.round(box.top), bottom: Math.round(box.bottom), bar: Math.round(bar), covered };
+  return { flow, waiting, below, pageScroll: Math.round(root.scrollHeight - innerHeight), top: Math.round(box.top), bottom: Math.round(box.bottom), bar: Math.round(bar), covered };
 }
 
 /**
@@ -113,6 +119,7 @@ async function checkPlayRotation(browser, base, failures) {
 
 export async function checkPhoneScreens(browser, base, failures) {
   const save = veteranSave();
+  const roomBelow = sameRoomAtEverySize();
   let checked = 0;
   for (const [width, height] of SCREEN_SIZES) for (const theme of ["light", "dark"]) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
@@ -131,6 +138,7 @@ export async function checkPhoneScreens(browser, base, failures) {
       if (!fit) { failures.push(`${where}: no phone screen`); continue; }
       checked += 1;
       if (!fit.flow && fit.pageScroll > 8) failures.push(`${where}: the page scrolls ${fit.pageScroll}px under a fixed screen`);
+      if (!fit.flow) roomBelow.record(`${theme} ${hash}${clock ? ` at ${clock}` : ""}`, `${width}x${height}`, fit.below);
       if (fit.noAction) { if (!fit.reachesEnd) failures.push(`${where}: the screen's body does not scroll to its end`); continue; }
       if (fit.waiting) continue;
       if (fit.top < 0 || fit.bottom > fit.bar + 1) failures.push(`${where}: the action row is not whole above the thumb bar (${JSON.stringify(fit)})`);
@@ -138,9 +146,24 @@ export async function checkPhoneScreens(browser, base, failures) {
     }
     await context.close();
   }
+  roomBelow.report(failures);
   await checkDoubleTapFiles(browser, base, failures);
   await checkPlayRotation(browser, base, failures);
   return checked + await checkTurnBeforeLoad(browser, base, save, failures);
+}
+
+/** A screen's room above the thumb bar, by page and theme across the sizes: a spread of more than 2px is a screen that did not stretch. */
+function sameRoomAtEverySize() {
+  const seen = new Map();
+  return {
+    record: (page, size, below) => seen.set(page, [...(seen.get(page) ?? []), [size, below]]),
+    report: (failures) => {
+      for (const [page, sizes] of seen) {
+        const rooms = sizes.map(([, below]) => below);
+        if (Math.max(...rooms) - Math.min(...rooms) > 2) failures.push(`${page}: the screen leaves a different room above the thumb bar at each size (${sizes.map(([size, below]) => `${size} ${below}px`).join(", ")})`);
+      }
+    },
+  };
 }
 
 /**
