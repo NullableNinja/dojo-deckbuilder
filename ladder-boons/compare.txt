@@ -1,37 +1,37 @@
-✗ ladder-after-pick-desktop-dark.png: only in /tmp/claude-0/s/323206770752/scratchpad/shots/after
-✗ ladder-after-pick-desktop-light.png: only in /tmp/claude-0/s/323206770752/scratchpad/shots/after
-✗ ladder-after-pick-phone-360-dark.png: only in /tmp/claude-0/s/323206770752/scratchpad/shots/after
-✗ ladder-after-pick-phone-360-light.png: only in /tmp/claude-0/s/323206770752/scratchpad/shots/after
-✗ ladder-after-pick-phone-390-dark.png: only in /tmp/claude-0/s/323206770752/scratchpad/shots/after
-✗ ladder-after-pick-phone-390-light.png: only in /tmp/claude-0/s/323206770752/scratchpad/shots/after
-✗ ladder-after-pick-phone-412-dark.png: only in /tmp/claude-0/s/323206770752/scratchpad/shots/after
-✗ ladder-after-pick-phone-412-light.png: only in /tmp/claude-0/s/323206770752/scratchpad/shots/after
-✗ ladder-after-pick-phone-landscape-dark.png: only in /tmp/claude-0/s/323206770752/scratchpad/shots/after
-✗ ladder-after-pick-phone-landscape-light.png: only in /tmp/claude-0/s/323206770752/scratchpad/shots/after
-✗ ladder-after-pick-tablet-dark.png: only in /tmp/claude-0/s/323206770752/scratchpad/shots/after
-✗ ladder-after-pick-tablet-light.png: only in /tmp/claude-0/s/323206770752/scratchpad/shots/after
-✗ ladder-boon-stop-desktop-dark.png: size 2880x5258 -> 2880x4404
-✗ ladder-boon-stop-desktop-light.png: size 2880x5258 -> 2880x4404
-✗ ladder-boon-stop-phone-360-dark.png: size 720x5822 -> 720x3604
-✗ ladder-boon-stop-phone-360-light.png: size 720x5822 -> 720x3604
-✗ ladder-boon-stop-phone-390-dark.png: size 780x5298 -> 780x3478
-✗ ladder-boon-stop-phone-390-light.png: size 780x5298 -> 780x3478
-✗ ladder-boon-stop-phone-412-dark.png: size 824x5112 -> 824x3398
-✗ ladder-boon-stop-phone-412-light.png: size 824x5112 -> 824x3398
-✗ ladder-boon-stop-phone-landscape-dark.png: size 1688x3678 -> 1688x2358
-✗ ladder-boon-stop-phone-landscape-light.png: size 1688x3678 -> 1688x2358
-✗ ladder-boon-stop-tablet-dark.png: size 1640x3778 -> 1640x3056
-✗ ladder-boon-stop-tablet-light.png: size 1640x3778 -> 1640x3056
-✗ ladder-orders-desktop-dark.png: 486149 of 16151040 pixels differ, in 1196x1572 at 842,3888
-✗ ladder-orders-desktop-light.png: 486532 of 16151040 pixels differ, in 1196x1572 at 842,3888
-✗ ladder-orders-phone-360-dark.png: 21764 of 2926080 pixels differ, in 652x942 at 34,2625
-✗ ladder-orders-phone-360-light.png: 21779 of 2926080 pixels differ, in 652x942 at 34,2625
-✗ ladder-orders-phone-390-dark.png: 40392 of 3095040 pixels differ, in 712x833 at 34,2424
-✗ ladder-orders-phone-390-light.png: 40401 of 3095040 pixels differ, in 712x833 at 34,2424
-✗ ladder-orders-phone-412-dark.png: 105856 of 3238320 pixels differ, in 756x984 at 34,2259
-✗ ladder-orders-phone-412-light.png: 106007 of 3238320 pixels differ, in 756x984 at 34,2259
-✗ ladder-orders-phone-landscape-dark.png: 146485 of 4621744 pixels differ, in 1196x534 at 246,40
-✗ ladder-orders-phone-landscape-light.png: 146489 of 4621744 pixels differ, in 1196x534 at 246,40
-✗ ladder-orders-tablet-dark.png: 773055 of 5982720 pixels differ, in 1196x1762 at 222,1390
-✗ ladder-orders-tablet-light.png: 773484 of 5982720 pixels differ, in 1196x1762 at 222,1390
-0 identical, 36 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/shots/after-diff
+✗ ladder-after-pick-desktop-dark.png: only in /tmp/claude-0/s/323206770752/scratchpad/shots/after2
+✗ ladder-after-pick-desktop-light.png: only in /tmp/claude-0/s/323206770752/scratchpad/shots/after2
+✗ ladder-after-pick-phone-360-dark.png: only in /tmp/claude-0/s/323206770752/scratchpad/shots/after2
+✗ ladder-after-pick-phone-360-light.png: only in /tmp/claude-0/s/323206770752/scratchpad/shots/after2
+✗ ladder-after-pick-phone-390-dark.png: only in /tmp/claude-0/s/323206770752/scratchpad/shots/after2
+✗ ladder-after-pick-phone-390-light.png: only in /tmp/claude-0/s/323206770752/scratchpad/shots/after2
+✗ ladder-after-pick-phone-412-dark.png: only in /tmp/claude-0/s/323206770752/scratchpad/shots/after2
+✗ ladder-after-pick-phone-412-light.png: only in /tmp/claude-0/s/323206770752/scratchpad/shots/after2
+✗ ladder-after-pick-phone-landscape-dark.png: only in /tmp/claude-0/s/323206770752/scratchpad/shots/after2
+✗ ladder-after-pick-phone-landscape-light.png: only in /tmp/claude-0/s/323206770752/scratchpad/shots/after2
+✗ ladder-after-pick-tablet-dark.png: only in /tmp/claude-0/s/323206770752/scratchpad/shots/after2
+✗ ladder-after-pick-tablet-light.png: only in /tmp/claude-0/s/323206770752/scratchpad/shots/after2
+✗ ladder-boon-stop-desktop-dark.png: size 2880x3794 -> 2880x4386
+✗ ladder-boon-stop-desktop-light.png: size 2880x3830 -> 2880x4386
+✗ ladder-boon-stop-phone-360-dark.png: size 720x5862 -> 720x3538
+✗ ladder-boon-stop-phone-360-light.png: size 720x5862 -> 720x3538
+✗ ladder-boon-stop-phone-390-dark.png: size 780x5338 -> 780x3518
+✗ ladder-boon-stop-phone-390-light.png: size 780x5338 -> 780x3518
+✗ ladder-boon-stop-phone-412-dark.png: size 824x5152 -> 824x3334
+✗ ladder-boon-stop-phone-412-light.png: size 824x5152 -> 824x3334
+✗ ladder-boon-stop-phone-landscape-dark.png: size 1688x3702 -> 1688x2122
+✗ ladder-boon-stop-phone-landscape-light.png: size 1688x3702 -> 1688x2122
+✗ ladder-boon-stop-tablet-dark.png: size 1640x2544 -> 1640x2996
+✗ ladder-boon-stop-tablet-light.png: size 1640x2544 -> 1640x2996
+✗ ladder-orders-desktop-dark.png: 489033 of 16266240 pixels differ, in 1196x1572 at 842,3928
+✗ ladder-orders-desktop-light.png: 489415 of 16266240 pixels differ, in 1196x1572 at 842,3928
+✗ ladder-orders-phone-360-dark.png: 84462 of 2954880 pixels differ, in 652x966 at 34,2640
+✗ ladder-orders-phone-360-light.png: 84469 of 2954880 pixels differ, in 652x966 at 34,2640
+✗ ladder-orders-phone-390-dark.png: 107513 of 3126240 pixels differ, in 712x833 at 34,2464
+✗ ladder-orders-phone-390-light.png: 107515 of 3126240 pixels differ, in 712x833 at 34,2464
+✗ ladder-orders-phone-412-dark.png: 180327 of 3271280 pixels differ, in 756x660 at 34,2294
+✗ ladder-orders-phone-412-light.png: 180469 of 3271280 pixels differ, in 756x660 at 34,2294
+✗ ladder-orders-phone-landscape-dark.png: 149369 of 4662256 pixels differ, in 1196x534 at 246,40
+✗ ladder-orders-phone-landscape-light.png: 149372 of 4662256 pixels differ, in 1196x534 at 246,40
+✗ ladder-orders-tablet-dark.png: 775939 of 6048320 pixels differ, in 1196x1762 at 222,1430
+✗ ladder-orders-tablet-light.png: 776367 of 6048320 pixels differ, in 1196x1762 at 222,1430
+0 identical, 36 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/shots/after2-diff

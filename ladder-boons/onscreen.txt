@@ -1,0 +1,10 @@
+✓ 360x780 light: heading at 112px (focus: chain-stop-title, page scrolled 342px), cards 152-429, 152-425, 152-429 of 780px
+✓ 360x780 dark: heading at 112px (focus: chain-stop-title, page scrolled 342px), cards 152-429, 152-425, 152-429 of 780px
+✓ 360x800 light: heading at 112px (focus: chain-stop-title, page scrolled 342px), cards 152-429, 152-425, 152-429 of 800px
+✓ 360x800 dark: heading at 112px (focus: chain-stop-title, page scrolled 342px), cards 152-429, 152-425, 152-429 of 800px
+✓ 390x844 light: heading at 113px (focus: chain-stop-title, page scrolled 343px), cards 152-430, 153-426, 152-430 of 844px
+✓ 390x844 dark: heading at 113px (focus: chain-stop-title, page scrolled 343px), cards 152-430, 153-426, 152-430 of 844px
+✓ 412x915 light: heading at 113px (focus: chain-stop-title, page scrolled 344px), cards 152-412, 153-408, 152-412 of 915px
+✓ 412x915 dark: heading at 113px (focus: chain-stop-title, page scrolled 344px), cards 152-412, 153-408, 152-412 of 915px
+✓ 844x390 light: heading at 97px (focus: chain-stop-title, page scrolled 32px), cards 125-298, 127-293, 125-298 of 390px
+✓ 844x390 dark: heading at 97px (focus: chain-stop-title, page scrolled 32px), cards 125-298, 127-293, 125-298 of 390px

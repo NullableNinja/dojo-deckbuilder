@@ -10,7 +10,8 @@
 //               (its log then holds the bouts it played after the pick).
 // Usage (from the worktree whose build is served):
 //   node --experimental-strip-types --no-warnings ladder-boons-probe.mjs --repo <worktree> --base <url> --out <dir>
-//        [--states orders,boon-stop,after-pick] [--sizes phone-360,...] [--themes light,dark]
+//        [--states orders,boon-stop,after-pick] [--sizes phone-360,...] [--themes light,dark] [--first-screen yes]
+// --first-screen yes: the screen as the player sees it (no full-page capture), to show what is in view unscrolled.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
@@ -21,43 +22,13 @@ const states = (args.states ?? "orders,boon-stop,after-pick").split(",");
 mkdirSync(out, { recursive: true });
 
 const { shoot, routeOf, SIZES } = await import(join(repo, "scripts/probes/shots.mjs"));
-const { loadPlaywright, veteranSave } = await import(join(repo, "scripts/measure/perf-audit.mjs"));
-const ladder = await import(join(repo, "app/ladder/ladder-run.ts"));
-const orders = await import(join(repo, "app/ladder/ladder-orders.ts"));
-const { startChain } = await import(join(repo, "app/mat/auto-continue.ts"));
-const { FIELD_TEST_KEY } = await import(join(repo, "app/ladder/ladder-status.ts"));
-
-const FIGHTER = "DDB-CHR-CORE-001";
-const SEED = 7;
-const DATE = "2026-12-14T15:00:00Z"; // the harness's frozen clock
-const SWITCH = "ask-boon"; // the stops row's id (content/field-test.json); main's readOrders drops it as unknown
-const ordersWith = (on) => { const base = orders.defaultOrders(); return { ...base, stops: { ...base.stops, [SWITCH]: on } }; };
-
-/** A fresh seeded run, its first bout won by hand so it stands on stop 1, the event before the first boon. */
-function beforeTheBoon() {
-  const fresh = ladder.newRun(FIGHTER, SEED, DATE);
-  const setup = ladder.boutSetup(fresh);
-  const run = ladder.recordBout(fresh, { stop: 0, won: true, hpAfter: fresh.hp, opponentHpAfter: 0, opponentId: setup.opponentId, auto: false });
-  if (ladder.currentStop(run).kind === "boon" || ladder.stopsFor(run)[run.stop + 1].kind !== "boon") throw new Error("seed 7 no longer puts the first boon right after stop 1");
-  return run;
-}
-const best = { floors: 0, wins: 0, runsWon: 0, byFighter: {} };
-const RECORDS = {
-  orders: { run: ladder.newRun(FIGHTER, SEED, DATE), orders: ordersWith(false) },
-  "boon-stop": { run: startChain(beforeTheBoon(), ordersWith(true)), orders: ordersWith(true) },
-};
-RECORDS["after-pick"] = RECORDS["boon-stop"];
+const { loadPlaywright } = await import(join(repo, "scripts/measure/perf-audit.mjs"));
+const { savedFor } = await import("./ladder-boons-saves.mjs");
+const DATE = "2026-12-14T15:00:00Z";
 const STEPS = {
   orders: { clicks: [".field-orders-link", ".orders-sheet legend:has-text(\"While it plays\")"], waitFor: ".orders-sheet[open]" },
   "boon-stop": { clicks: [], waitFor: ".chain-stop" },
   "after-pick": { clicks: [".field-stage .field-offer"], waitFor: ".chain-stop ~ .orders-log .orders-log__line.is-fight" },
-};
-
-const veteran = veteranSave();
-const savedFor = (state) => {
-  const { run, orders: standing } = RECORDS[state];
-  const ours = [{ key: FIELD_TEST_KEY, value: JSON.stringify({ run, best }) }, { key: orders.ORDERS_KEY, value: JSON.stringify({ orders: standing, view: "brief" }) }];
-  return { ...veteran, more: [...ours, ...(veteran.more ?? []).filter((entry) => !ours.some((own) => own.key === entry.key))] };
 };
 
 const sizes = args.sizes ? SIZES.filter((size) => args.sizes.split(",").includes(size.name)) : SIZES;
@@ -67,8 +38,8 @@ const browser = await chromium.launch({ args: ["--disable-gpu", "--force-color-p
 const shots = [];
 try {
   for (const state of states) for (const size of sizes) for (const theme of themes) {
-    const opts = { out, scale: 2, fullPage: true, motion: false, seed: 20261218, date: DATE, live: false, keepNotes: false, launch: null, markLandscape: false, clicks: STEPS[state].clicks, waitFor: STEPS[state].waitFor };
-    const shot = await shoot(browser, args.base, { route: routeOf("#ladder"), size, theme, save: state, saved: savedFor(state), opts });
+    const opts = { out, scale: 2, fullPage: args["first-screen"] === undefined, motion: false, seed: 20261218, date: DATE, live: false, keepNotes: false, launch: null, markLandscape: false, clicks: STEPS[state].clicks, waitFor: STEPS[state].waitFor };
+    const shot = await shoot(browser, args.base, { route: routeOf("#ladder"), size, theme, save: state, saved: await savedFor(repo, state), opts });
     shots.push(shot);
     console.log(`${shot.problems.length ? "✗" : "✓"} ${shot.file}${[...shot.problems, ...shot.warnings].length ? `: ${[...shot.problems, ...shot.warnings].join("; ")}` : ""}`);
   }

@@ -1,15 +1,19 @@
-# Ladder: Ask me on boons (L15, x-factor proposal 8)
+# Ladder: Ask me on boons (L15, x-factor proposal 8), after lead review of #381
 
-Seeded probe: `probe/ladder-boons-probe.mjs` (the repo's shots harness `shoot`: seed 20261218, clock 2026-12-14T15:00Z,
-reduced motion, full page, Level 30 save plus a seeded Ladder run, seed 7, Auntie Parry). Six sizes, light and dark.
+Seeded probes in `probe/`: `ladder-boons-probe.mjs` drives the repo's shots harness (`shoot`: seed 20261218, clock
+2026-12-14T15:00Z, reduced motion), `ladder-boons-saves.mjs` holds the save they share (Level 30 plus a seed-7 Ladder run,
+Auntie Parry), and `ladder-boons-onscreen.mjs` checks the cards are on screen. Six sizes, light and dark.
 
-- `after/ladder-orders-*`: Standing Orders, scrolled to its handoffs: the new "Ask me on boons" switch (Off, the default).
-- `after/ladder-boon-stop-*`: auto-continue resumed from the save with the switch On, hands the first boon back
-  ("Your call: a boon"); on phones and the landscape phone the three offers fan up as cards; tablet and desktop keep the row.
-- `after/ladder-after-pick-*`: the first offer tapped; auto-continue carried on (bouts in its log) to its next handoff,
-  the next boon (Floor 2, stop 3).
-- `before/ladder-orders-*`: main's sheet (no switch). `before/ladder-boon-stop-*`: main from the same save: nothing hands
-  the boon back, the chain plays the whole run (the shot shows the Run Report; the probe's wait for a stop card timed out,
-  as expected).
-- `diff/`: changed pixels in red for the orders sheet (the only state with the same layout on both sides).
-- `compare.txt`: `npm run -s shots:compare` output. `measure.txt`: `scripts/measure/ladder-ask-on-boons.mjs --runs=40`.
+- `after/ladder-orders-*`: Standing Orders scrolled to its last rows. The new "Ask me on boons" switch is Off by default
+  and drawn as a switch track.
+- `after/ladder-boon-stop-*`: auto-continue resumes from the save with the switch On and hands the first boon back. The
+  three offers are the stop card's choice, right under "Your call: a boon". On phones they fan up as cards; tablet and
+  desktop keep the row.
+- `after-first-screen/ladder-boon-stop-*`: the phone screens as the stop opens, not full page. All three cards are on
+  screen with no scroll.
+- `after/ladder-after-pick-*`: the first offer is tapped and auto-continue carries on to its next handoff.
+- `before/`: main at dc8c5d48 from the same saves. Main has no switch, so nothing hands the boon back and the chain plays
+  the whole run. The probe's wait for a stop card times out there, as expected.
+- `diff/`: changed pixels in red. `compare.txt`: `npm run -s shots:compare` output. `onscreen.txt`: card positions at
+  360x780, 360x800, 390x844, 412x915 and 844x390.
+- `measure.txt`: `scripts/measure/ladder-ask-on-boons.mjs --runs=40`.
