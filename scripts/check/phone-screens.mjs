@@ -27,6 +27,35 @@ function measure() {
   return { flow, waiting, pageScroll: Math.round(root.scrollHeight - innerHeight), top: Math.round(box.top), bottom: Math.round(box.bottom), bar: Math.round(bar), covered };
 }
 
+/**
+ * A quick double tap on the Gold Stars fighter upgrade's File files one level, never a level and then its return (#453
+ * review: Return once took File's place). Upright 390x844: File keeps its place, and a second tap within 400ms is ignored.
+ */
+async function checkDoubleTapFiles(browser, base, failures) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+  await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+  const page = await context.newPage();
+  await page.goto(base + "#forge/fighter");
+  await page.waitForSelector(".pf-screen-action button.primary");
+  await page.waitForTimeout(700);
+  const read = () => page.evaluate(() => {
+    const file = document.querySelector(".pf-screen-action button.primary"), box = file.getBoundingClientRect();
+    return { stars: Number(document.querySelector(".pf-screen-head .forge-gold-chip")?.textContent.match(/\d+/)?.[0]), label: file.textContent.trim(), blocked: file.getAttribute("aria-disabled") === "true", x: box.left + box.width / 2, y: box.top + box.height / 2, top: Math.round(box.top) };
+  });
+  const before = await read();
+  if (before.blocked || !(before.stars > 0)) failures.push(`390x844 #forge/fighter: no level to file for the double-tap check (${JSON.stringify(before)})`);
+  else {
+    await page.touchscreen.tap(before.x, before.y);
+    await page.waitForTimeout(80);
+    await page.touchscreen.tap(before.x, before.y);
+    await page.waitForTimeout(700);
+    const after = await read();
+    if (after.stars !== before.stars - 1) failures.push(`390x844 #forge/fighter: a double tap on File changed ${before.stars} Gold Stars to ${after.stars}, not one level filed`);
+    if (after.top !== before.top) failures.push(`390x844 #forge/fighter: File moved from y=${before.top} to y=${after.top} after a file`);
+  }
+  await context.close();
+}
+
 export async function checkPhoneScreens(browser, base, failures) {
   const save = veteranSave();
   let checked = 0;
@@ -49,5 +78,6 @@ export async function checkPhoneScreens(browser, base, failures) {
     }
     await context.close();
   }
+  await checkDoubleTapFiles(browser, base, failures);
   return checked;
 }

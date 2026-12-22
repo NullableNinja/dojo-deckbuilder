@@ -153,4 +153,12 @@
 @media (max-width: 760px) and (min-height: 501px) {
   .forge-track-action .workshop-actions .button { min-height: 44px; }
   .forge-track-action .workshop-actions .button.primary { flex: 1 1 100%; }
+  /* File never moves (#453 review: a quick double tap filed, then hit the Return that took File's place): Return is a
+     smaller ghost above it, and File keeps the bottom of the row. */
+  .forge-track-action .workshop-actions .button.ghost { order: -1; flex: 0 1 auto; margin-inline-start: auto; padding-inline: 12px; font-size: 13px; }
+  /* While a level waits, why sits over the buttons, where the tap was made. */
+  .forge-track-action > .workshop-note { margin: 0 0 8px; }
+  /* The head keeps the balance in view; the header's own chip, scrolling in the body, steps aside for it. */
+  .forge-gold.is-screen .pf-screen-head { justify-items: end; }
+  .forge-gold.is-screen .pf-screen-body .forge-screen-bar .forge-gold-chip { display: none; }
 }

@@ -5,7 +5,7 @@
 // files the next level, and the way to return Gold Stars spent in this visit. Story Mode's Gold Stars for the
 // fighter's own case are spent on their track first. Shown on the fighter's Personnel File and on the Forge's Upgrade
 // a fighter screen. Every change goes through app/forge/workshop.ts; the caller keeps it and announces it.
-import { useId, useState, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { availableFor, chooseSpecialty, completesRank, fileTrackLevel, filedLabel, filedLine, nextRankAt, nextTrackLevel, openChoices, playedChoice, rankAt, returnable, returnSpend, trackCosmetics, trackLevel, trackLevels, trackRanks, UPGRADE_RULES, type RankInfo, type StampWallet, type TrackLevel, type Workshop, type WorkshopResult } from "../forge/workshop";
 import { WORKSHOP_VISIT } from "../forge/workshop-store";
@@ -31,6 +31,46 @@ type Props = {
 function placed(into: HTMLElement | null | undefined, actions: ReactNode): ReactNode {
   if (into === undefined) return actions;
   return into ? createPortal(actions, into) : null;
+}
+
+/** A second tap this soon after a file or a return is the same tap again (a quick double tap never files and returns). */
+const TAP_GAP_MS = 400;
+
+type TrackActionsProps = {
+  id: string; into: HTMLElement | null | undefined; blocked: boolean; why: ReactNode;
+  fileLabel: string | null; returnLabel: string | null; onFile: () => void; onReturn: () => void;
+};
+
+/**
+ * File and Return, and the note on why a level waits. In place, or in a phone screen's action row (`into`), where the
+ * note joins them above the buttons while the level is blocked, so a tap on a waiting File shows why where it was made.
+ * One element carries the note's id either way (File is described by it). Moving between the two places (a phone
+ * turned) remounts the buttons, so focus follows to the same one.
+ */
+function TrackActions({ id, into, blocked, why, fileLabel, returnLabel, onFile, onReturn }: TrackActionsProps) {
+  const lastTap = useRef(-Infinity), box = useRef<HTMLDivElement>(null), focused = useRef<number | null>(null);
+  const once = (act: () => void) => () => {
+    const now = performance.now();
+    if (now - lastTap.current < TAP_GAP_MS) return;
+    lastTap.current = now;
+    act();
+  };
+  useLayoutEffect(() => {
+    const index = focused.current;
+    if (index !== null && !box.current?.contains(document.activeElement)) box.current?.querySelectorAll("button")[index]?.focus();
+  }, [into]);
+  const onFocus = (event: FocusEvent<HTMLDivElement>) => { const target: EventTarget = event.target; focused.current = Array.from(event.currentTarget.querySelectorAll("button")).findIndex((button) => button === target); };
+  // Focus moving to something else forgets the button; a button removed under the focus (relatedTarget null) does not.
+  const onBlur = (event: FocusEvent<HTMLDivElement>) => { if (event.relatedTarget) focused.current = null; };
+  const note = <p className="workshop-note" id={`${id}-why`}>{why}</p>;
+  const noteInRow = into !== undefined && blocked;
+  return <>
+    {placed(into, <>{noteInRow && note}<div ref={box} className="workshop-actions" onFocus={onFocus} onBlur={onBlur}>
+      {fileLabel && <button type="button" className="button primary" aria-disabled={blocked || undefined} aria-describedby={`${id}-status ${id}-why`} onClick={once(onFile)}>{fileLabel}</button>}
+      {returnLabel && <button type="button" className="button ghost" onClick={once(onReturn)}>{returnLabel}</button>}
+    </div></>)}
+    {!noteInRow && note}
+  </>;
 }
 
 const stars = (count: number) => `${count} Gold ${count === 1 ? "Star" : "Stars"}`;
@@ -175,11 +215,10 @@ export function FighterTrack({ fighter, workshop, wallet, seals, onChange, actio
     <RankLadder ranks={ranks} level={level} fighter={fighter.name} />
     <p className="workshop-line" id={`${id}-status`}>{next ? `${rank.title}, level ${level} of ${levels.length}. Next: ${next.label}${working ? ` toward ${working.title}` : ""}, ${stars(next.price)} (you have ${have}${own ? `, ${own} of them from ${fighter.name}'s Story case` : ""}).` : `${rank.title}: every level filed.`}</p>
     <TrackPicks name={id} fighter={fighter} workshop={workshop} level={level} next={next} picked={picked} onPickNext={setNextPick} onChange={onChange} />
-    {placed(actionsInto, <div className="workshop-actions">
-      {next && <button type="button" className="button primary" aria-disabled={Boolean(blocked) || undefined} aria-describedby={`${id}-status ${id}-why`} onClick={file}>File level {next.level}: {next.label} · {stars(next.price)}</button>}
-      {returnable(workshop, "track", fighter.catalogId, WORKSHOP_VISIT) && <button type="button" className="button ghost" onClick={giveBack}>Return level {level}'s Gold Stars</button>}
-    </div>)}
-    <p className="workshop-note" id={`${id}-why`}>{blocked ?? "Levels that play count in your own matches against the computer: Quick Duel, Personnel sparring, Story Mode chapters, the Corporate Ladder and the Job Board. A match in progress keeps the upgrades it started with."}</p>
+    <TrackActions id={id} into={actionsInto} blocked={Boolean(blocked)} onFile={file} onReturn={giveBack}
+      fileLabel={next ? `File level ${next.level}: ${next.label} · ${stars(next.price)}` : null}
+      returnLabel={returnable(workshop, "track", fighter.catalogId, WORKSHOP_VISIT) ? `Return level ${level}'s Gold Stars` : null}
+      why={blocked ?? "Levels that play count in your own matches against the computer: Quick Duel, Personnel sparring, Story Mode chapters, the Corporate Ladder and the Job Board. A match in progress keeps the upgrades it started with."} />
     <RankedLevels workshop={workshop} fighter={fighter} seals={seals} level={level} />
   </section>;
 }

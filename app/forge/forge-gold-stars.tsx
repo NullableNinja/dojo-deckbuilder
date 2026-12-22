@@ -232,6 +232,10 @@ export function ForgeFighterScreen({ fighterId, report, header }: { fighterId?: 
     </div>
     <p className="workshop-note">Upgrades never count in the Daily Bout, the Weekly Incident, the Quarterly Review, Boss Blitz Cases, Kata Problems, Orientation Day, Story Mode's board bouts, The Fundamentals, the Forge's practice mat, or friend and online duels, and the computer never carries one.</p>
   </>;
-  if (screen) return <div className="workshop forge-gold is-screen"><PfScreen action={<div className="forge-track-action" ref={setActionRow} />}>{page}</PfScreen></div>;
-  return <div className="workshop forge-gold">{page}</div>;
+  // One tree in both modes (a phone turned keeps the track's state): the screen passes through when it is not one. The
+  // head keeps the balance in view while the body scrolls; the header's own chip steps aside for it (workshop.css).
+  const balance = screen ? <span className="forge-gold-chip"><span aria-hidden="true">★ </span>{goldStars(wallet.balance)}</span> : undefined;
+  return <div className={`workshop forge-gold${screen ? " is-screen" : ""}`}>
+    <PfScreen head={balance} action={<div className="forge-track-action" ref={setActionRow} />}>{page}</PfScreen>
+  </div>;
 }
