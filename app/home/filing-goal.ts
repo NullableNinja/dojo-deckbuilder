@@ -20,7 +20,11 @@ export function fileableLevel(workshop: Workshop, wallet: StampWallet, fighters:
   return null;
 }
 
-/** The goal line for a level ready to file ("11 Gold Stars to spend · File Auntie Parry's level 3"), or null. */
+/**
+ * The goal line for a level ready to file ("11 Gold Stars to spend · File Auntie Parry's level 3"), or null. It opens
+ * the Forge's fighter-upgrade screen with that fighter picked, where File level is the screen's own action (#453): one
+ * tap from the promise to the filing.
+ */
 export function filingGoal(workshop: Workshop, wallet: StampWallet, fighters: readonly FilingFighter[]): HomeGoal | null {
   const ready = fileableLevel(workshop, wallet, fighters);
   if (!ready) return null;
@@ -29,6 +33,6 @@ export function filingGoal(workshop: Workshop, wallet: StampWallet, fighters: re
     label: `${goldStarCount(wallet.balance)} to spend`,
     detail: `File ${ready.fighter.name}'s level ${ready.level}`,
     fraction: 1,
-    route: { page: "personnel", fighterId: ready.fighter.id },
+    route: { page: "forge", screen: "fighter", fighterId: ready.fighter.id },
   };
 }

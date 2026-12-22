@@ -21,7 +21,7 @@ test("with Gold Stars to spend and a level ready, the goal line says both and op
   const goal = filingGoal(emptyWorkshop(), wallet, [parry]);
   assert.equal(goal.label, `${wallet.balance} Gold Stars to spend`);
   assert.equal(goal.detail, "File Auntie Parry's level 1");
-  assert.deepEqual(goal.route, { page: "personnel", fighterId: parry.id });
+  assert.deepEqual(goal.route, { page: "forge", screen: "fighter", fighterId: parry.id }, "the upgrade screen, File level one tap away");
   assert.equal(goal.fraction, 1, "ready: a full bar");
 });
 
