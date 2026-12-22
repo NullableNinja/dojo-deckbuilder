@@ -15,7 +15,8 @@ const MODES: { mode: AutopilotMode; label: string }[] = [{ mode: "off", label: "
 const RUNNING: Record<Exclude<AutopilotMode, "off">, string> = {
   roll: "Rolling. You choose which die to keep.",
   steer: "Rolling and choosing a landing. You choose at crossroads.",
-  continue: "Rolling, choosing and fighting routine bouts on Auto. You choose at crossroads, elites and bosses.",
+  // Auto plays the game, you read the story (lead, Dec 22): picks, shops, crossroads and routine bouts are Auto's.
+  continue: "Auto plays the board, picks and routine bouts. You read the scenes, answer events, and choose at elites and bosses.",
 };
 
 export function Autopilot({ mode, running, waitsFor, onChange, onHold }: {
