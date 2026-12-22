@@ -190,7 +190,8 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
       {chain.failed && <p className="field-auto-error" role="alert">Auto-continue could not finish that step. Nothing more was filed: try again, or take it from here.</p>}
       {reel && <BoutReel run={run} reel={reel} place={reelPlace} chain={chain} after={after} onClose={reelClosed} onSkip={reelSkip} onPace={reelPace} onWatched={reelPlayed} onBeat={reelBeat} onTakeOver={takeOver} merit={reelStamp} />}
       {report && !reel && run.status === "active" && !chain.running && <button type="button" className="button primary field-chain-from-report" onClick={() => { setReport(null); chain.beginWith(run); }}>Auto-continue from here <span aria-hidden="true">⇥</span></button>}
-      {!reel && !chain.running && <LadderObjectiveAwards run={run} />}
+      {/* A finished run shows its awards under Run details (ladder-reports.tsx), beside the Merit they count in. */}
+      {!reel && !chain.running && run.status === "active" && <LadderObjectiveAwards run={run} />}
       <Suspense fallback={<p className="mat-loading paper-stack" role="status">Opening the report…</p>}>
         {report && !reel && <FiledBoutReport report={report} onContinue={() => setReport(null)} />}
         {!report && run.status !== "active" && <RunReport compact={compact} run={run} best={best} commendation={commendation} onNew={() => { setCommendation(null); save(null); }} onRunItBack={runItBack} />}
