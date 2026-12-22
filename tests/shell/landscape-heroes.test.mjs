@@ -15,8 +15,9 @@ const block = (file) => {
 
 test("Case Files: the Boss art on the left, the case and its pinned Start on the right", () => {
   const css = block("app/play/cases.css");
-  assert.match(css, /\.case-briefing \{ grid-template-columns: minmax\(0, 5fr\) minmax\(0, 7fr\);/);
-  assert.match(css, /\.case-briefing > \.case-preview \{ grid-column: 1; grid-row: 1 \/ span 12;/);
+  // Only a briefing with Boss art splits (Codex review): the others have nothing for the left column.
+  assert.match(css, /\.case-briefing:has\(> \.case-preview\) \{ grid-template-columns: minmax\(0, 5fr\) minmax\(0, 7fr\);/);
+  assert.match(css, /\.case-briefing:has\(> \.case-preview\) > \.case-preview \{ grid-column: 1; grid-row: 1 \/ span 12;/);
   assert.match(css, /\.cases-panel__head > div, \.case-picker-label \{ position: absolute;[^}]*clip-path: inset\(50%\)/, "the title is read, not drawn");
   assert.match(css, /\.cases-panel__tally \{ display: flex;/, "the closed tally stays, on one line");
 });
@@ -39,5 +40,6 @@ test("The Ladder's climbs are one line and the first-visit card's actions stand 
   assert.match(block("app/ladder/ladder.css"), /\.field-variants small \{ position: absolute;/);
   const card = read("app/ui/hero-card.css");
   assert.ok(card.includes(SIDEWAYS.replace(" {", "")), "the hero card has the sideways rule");
-  assert.match(card, /\.hero-card__actions \{ grid-column: 2; grid-row: 1 \/ span 3; flex-direction: column;/);
+  // Beside the words only when the card itself has the room (Codex review: in Story's narrow column it stays stacked).
+  assert.match(card, /@container hero-card \(min-width: 36rem\) \{[^@]*\.hero-card__actions \{ grid-column: 2; grid-row: 1 \/ span 3; width: 15rem; flex-direction: column;/);
 });
