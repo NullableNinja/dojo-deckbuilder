@@ -2,6 +2,7 @@
 // and how much of the Wardrobe you have earned head it; what you wear, the four rows and the Diploma file scroll in the
 // body; there is no action row (an item is the action). An item's preview opens as a sheet over the screen, so closing
 // it finds the rows where they were. Wider screens keep the tab's flow.
+import { useEntitlements } from "../career/use-entitlements";
 import { PfScreen, usePfScreen } from "../ui/pf-screen";
 import { COSMETICS, isUnlocked, listedFor, type Slot } from "./cosmetics";
 import { DiplomaWall, Wardrobe, WardrobeHeading } from "./wardrobe";
@@ -14,6 +15,7 @@ export function wardrobeCount(level: number) {
 }
 
 export function WardrobeTab({ level, diplomaLevel }: { level: number; diplomaLevel: number }) {
+  useEntitlements(); // the count reads entitlements: a signed-in Founder's arrive after the first render
   const screen = usePfScreen();
   if (!screen) return <><Wardrobe level={level} /><DiplomaWall level={diplomaLevel} inSheet /></>;
   const { earned, total } = wardrobeCount(level);

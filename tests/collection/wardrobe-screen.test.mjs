@@ -24,6 +24,10 @@ test("the title keeps its focus landing, wherever it is drawn", () => {
   assert.match(wardrobe, /export function WardrobeHeading\(\) \{\n\s*const heading = useRef<HTMLHeadingElement>\(null\);\n\s*useLandFocus\(heading\);/);
 });
 
+test("the earned count follows entitlements as they arrive (a signed-in Founder's items; #513 review)", () => {
+  assert.match(screen, /export function WardrobeTab\(\{ level, diplomaLevel \}: \{ level: number; diplomaLevel: number \}\) \{\n\s*useEntitlements\(\);/, "subscribed before the screen's early return, so the head re-renders with the rows");
+});
+
 test("the earned count counts what the Wardrobe lists for you", () => {
   assert.match(screen, /COSMETICS\[slot\]\.filter\(\(item\) => listedFor\(item, level\)\)/);
   assert.match(screen, /earned: listed\.filter\(\(item\) => isUnlocked\(item, level\)\)\.length, total: listed\.length/);
