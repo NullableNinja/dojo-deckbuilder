@@ -26,7 +26,7 @@ export const DEMO = {
             "Entry. Four cases closed. Every bill in them came from the office upstairs, under one old rule.",
             "The Licensing Board will hear it all here, in person, and this book is their record.",
             "Kept for the Board: the receipt for Gramma's jar of mustard, and a pay slip that says Foldwell.",
-            "Next, Sentry Bobby at the door has asked to be counted as a person. I will start there.",
+            "Next: two knocks from the equipment cage, every night at 2 a.m. I will start there.",
           ],
         },
       },

@@ -39,7 +39,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "The fitter sets out one more clamp",
+        "label": "A loose spring rolls into the corridor ahead",
         "effects": [
           {
             "kind": "board.plant",

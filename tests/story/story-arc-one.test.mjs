@@ -372,7 +372,9 @@ test("retention: every Act I case names the next lead when it completes, and the
       assert.equal(opened.length, 1);
       assert.equal(opened[0].act, "II");
       assert.equal(opened[0].comingSoon, false, "Act II is live");
-      assert.ok(opened[0].arcs >= 5, "Act II's gate opens its arcs once it ships");
+      assert.equal(opened[0].arcs, 1, "only the Act II cases that are live count: Davey's, not the five still coming soon");
+      const unstaged = actsOpened(unstagedEnv().pkg, before, saga)[0];
+      assert.ok(unstaged.arcs >= 5, "with staging off, Act II's gate opens all its arcs");
     } else assert.deepEqual(opened, [], `${chapterId} opens no new act`);
   }
   const later = unstagedEnv().pkg;
