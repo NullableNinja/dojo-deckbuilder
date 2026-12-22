@@ -8,7 +8,7 @@
   border: 1px dashed var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 600 11.5px/1.35 var(--pf-mono); cursor: pointer;
 }
 .forge-field-strip.has-record { color: var(--pf-ink-soft); border-style: solid; border-left: 3px solid var(--pf-brass); }
-.forge-field-strip:hover { border-color: var(--pf-brass); }
+@media (hover: hover) { .forge-field-strip:hover { border-color: var(--pf-brass); } }
 .forge-review { display: grid; gap: 12px; }
 .forge-review-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 6px 14px; margin: 0; }
 .forge-review-figures div { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px dotted var(--pf-line-strong); }

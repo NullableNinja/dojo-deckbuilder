@@ -31,6 +31,8 @@
         root.dataset.theme = theme;
         root.style.colorScheme = theme;
         if (typeof accent === "string" && /^[a-z-]+$/.test(accent)) root.dataset.accent = accent;
+        // Installed app or browser tab (app feel #8): a hook for styles that only fit the installed app.
+        root.dataset.display = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true ? "standalone" : "browser";
         var chrome = theme === "dark" ? "#181a1e" : "#fffaf0";
         document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) { meta.content = chrome; });
       })();
