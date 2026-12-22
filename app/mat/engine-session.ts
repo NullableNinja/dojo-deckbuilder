@@ -118,6 +118,11 @@ export type SessionSetup = {
   /** Start mid-fight (engine/positions.mjs): HP, hands, Equipment, Focus, XP, round, the opening scene. Applied before the first decision. */
   position?: SeatedPosition;
   /**
+   * A goal an Auto seat plays to (engine/bout/session.mjs seatPolicy): a Daily Bout's challenge goal and card, for the
+   * player's seat, so Auto plays for the day's card as the challenge's proof does (lead, Dec 22).
+   */
+  autoGoal?: { seat: number; goal: Record<string, unknown>; card: string };
+  /**
    * A special match (the Daily Bout, Orientation Day, a puzzle, a Case File, a Field Test bout). The engine never reads
    * it. `carbon`: a Story Mode Carbon bout, where the copied fighter never speaks (app/result/match-events.ts matchBanterMode).
    * `context`: what the mode wants kept in view during the bout (a Story Mode run's strip), shown as plain text.

@@ -103,12 +103,15 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
   const layout = useHandLayout();
   const selectedIndex = cards.findIndex((card) => card.instanceId === selectedId);
   const selected = selectedIndex >= 0 ? cards[selectedIndex] : null;
-  // A height-bound hand is a phone held sideways. Idle, the fan's cards fit its width either way (hand-layouts.ts); a card
-  // standing keeps today's width, so the stand branch is as it was.
+  // A height-bound hand is a phone held sideways. Idle, the fan's cards fit its width either way (hand-layouts.ts).
+  // Upright the fitted width holds while a card stands, so a tap never resizes the fan; sideways a card standing takes
+  // room above the fan and the cards fit its height alone, as before (hand-fit.ts, LIH-13).
   const idle = !selected;
   const sideways = room !== null && idle;
-  // The fit tries each width against every upright position: worked out again only when its inputs change.
-  const { cardWidth, loose } = useMemo(() => fitHand(layout, handCardWidth(layout, width, cards.length), room, idle ? { width, count: cards.length, leftReserve: HAND_LIST_ROOM } : undefined), [layout, width, room, cards.length, idle]);
+  const standsSideways = room !== null && !idle;
+  // The fit tries each width against every upright position: worked out again only when its inputs change. Upright a
+  // tap changes none of them.
+  const { cardWidth, loose } = useMemo(() => fitHand(layout, handCardWidth(layout, width, cards.length), room, { width, count: cards.length, leftReserve: HAND_LIST_ROOM }, standsSideways), [layout, width, room, cards.length, standsSideways]);
   // The fan answers a tap in its own frame (the pick, its aria-pressed, the focus); the standing card, a whole card
   // face, is built in the next, deferred pass, and only ever for the card picked now (docs/decisions/speed-battle.md, B22).
   const standingId = useDeferredValue(selected?.instanceId ?? null);
