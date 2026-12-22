@@ -19,6 +19,8 @@ const ZONE_LETTER: Record<string, string> = { High: "H", Mid: "M", Low: "L" };
  * preview; cards show as small cards; an option with an amount is a glyph tile ("+1 Focus", then what it does: "Focus
  * 3 → 4"; app/mat/choice-glyph.ts); "skip / keep / cancel" options sit in a quieter row. Number keys pick an option and
  * Tab stays inside. It cannot be dismissed and has no Back: the engine allows no cancel, the game needs an answer.
+ * Each option carries a spotlight hook (data-tour="choice-option", its id as data-tour-value) so a guided tour can light
+ * the one it asks for; outside a tour the hooks do nothing.
  */
 export function ChoiceDialog({ game, pending, zones, onChoose }: { game: EngineGame; pending: EnginePending; zones: PreviewLine["zones"] | null; onChoose: (optionId: string) => void }) {
   const { me: HUMAN } = useSeats();
@@ -57,9 +59,9 @@ export function ChoiceDialog({ game, pending, zones, onChoose }: { game: EngineG
       {zoneChoice ? <div className="qd-choice__zones">{primary.map((option) => { const damage = zones?.find((entry) => entry.zone.toLowerCase() === option.id.toLowerCase()); return <button type="button" key={option.id} className={option.id === best ? "is-best" : ""} onClick={tap(option.id)} aria-keyshortcuts={String(key(option))}>
         <b aria-hidden="true">{ZONE_LETTER[option.id] ?? option.label[0]}</b><span>{option.label}</span>{damage && <small>{damage.amount} damage if unblocked</small>}{option.id === best && <em>Best zone</em>}<kbd aria-hidden="true">{key(option)}</kbd>
       </button>; })}</div>
-        : <div className={`qd-choice__options${primary.some((option) => cardFor(option)) ? " has-cards" : ""}`}>{primary.map((option) => { const card = cardFor(option); const glyph = card ? null : optionGlyph(option.label, game.players[HUMAN] ?? null); if (glyph) return <button type="button" key={option.id} className={`is-glyph tone-${glyph.tone}`} onClick={tap(option.id)} aria-keyshortcuts={String(key(option))} aria-label={`${option.label}.${glyph.result ? ` ${glyph.result.replace(/ → /g, " to ").replace(/ · /g, ". ")}.` : ""}`}>
+        : <div className={`qd-choice__options${primary.some((option) => cardFor(option)) ? " has-cards" : ""}`}>{primary.map((option) => { const card = cardFor(option); const glyph = card ? null : optionGlyph(option.label, game.players[HUMAN] ?? null); if (glyph) return <button type="button" key={option.id} className={`is-glyph tone-${glyph.tone}`} data-tour="choice-option" data-tour-value={option.id} onClick={tap(option.id)} aria-keyshortcuts={String(key(option))} aria-label={`${option.label}.${glyph.result ? ` ${glyph.result.replace(/ → /g, " to ").replace(/ · /g, ". ")}.` : ""}`}>
           <b className="qd-choice__glyph" aria-hidden="true">{glyph.glyph}</b>{glyph.result && <small className="qd-choice__result" aria-hidden="true">{glyph.result}</small>}<kbd aria-hidden="true">{key(option)}</kbd>
-        </button>; return <button type="button" key={option.id} className={card ? "is-card" : "is-text"} onClick={tap(option.id)} aria-keyshortcuts={String(key(option))}>
+        </button>; return <button type="button" key={option.id} className={card ? "is-card" : "is-text"} data-tour="choice-option" data-tour-value={option.id} onClick={tap(option.id)} aria-keyshortcuts={String(key(option))}>
           {card && <span className="qd-choice__art"><CardPicture card={card} /></span>}
           <span className="qd-choice__text">{card && <span className="qd-choice__kind">{card.subtype || card.cardType}</span>}<b>{option.label}</b>{card?.rulesText && <small>{card.rulesText}</small>}</span>
           <kbd aria-hidden="true">{key(option)}</kbd>
