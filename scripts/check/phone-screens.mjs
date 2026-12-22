@@ -15,6 +15,7 @@ import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 export const SCREEN_PAGES = [
   { hash: "#cases" },
   { hash: "#collection" },
+  { hash: "#collection/cards" },
   { hash: "#ladder" },
   { hash: "#forge/fighter" },
   { hash: "#play" },
