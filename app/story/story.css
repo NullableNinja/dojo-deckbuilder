@@ -441,7 +441,8 @@
 /* ---------- Motion, and its still twin ---------- */
 @keyframes saga-sheet-in { from { transform: translateY(26px); opacity: .5; } }
 @keyframes saga-beat-in { from { transform: translateY(6px); opacity: 0; } }
-:is(.saga-screen, .saga-sheet, .saga-stage).is-still *, .saga-stage.is-still *::after { animation: none !important; transition: none !important; }
+/* The live bout pop-up a sheet may host (app/mat/live-bout-host.ts) keeps its own motion rules. */
+:is(.saga-screen, .saga-sheet, .saga-stage).is-still *:not(:where(.live-bout-host *)), .saga-stage.is-still *:not(:where(.live-bout-host *))::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
   :is(.saga-screen, .saga-sheet, .saga-stage, .saga-arcs) *, :is(.saga-screen, .saga-sheet, .saga-stage, .saga-arcs) *::before, :is(.saga-screen, .saga-sheet, .saga-stage, .saga-arcs) *::after { animation: none !important; transition: none !important; }
   .saga-roll:active, .saga-primary:active { translate: none; }
