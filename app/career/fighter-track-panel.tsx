@@ -9,6 +9,9 @@ import { useId, useLayoutEffect, useRef, useState, type FocusEvent, type ReactNo
 import { createPortal } from "react-dom";
 import { availableFor, chooseSpecialty, completesRank, fileTrackLevel, filedLabel, filedLine, nextRankAt, nextTrackLevel, openChoices, playedChoice, rankAt, returnable, returnSpend, trackCosmetics, trackLevel, trackLevels, trackRanks, UPGRADE_RULES, type RankInfo, type StampWallet, type TrackLevel, type Workshop, type WorkshopResult } from "../forge/workshop";
 import { WORKSHOP_VISIT } from "../forge/workshop-store";
+import { FORGE_FIVE_POLICY } from "../forge/forge-five";
+import { ModeLink } from "../play/mode-link";
+import type { Seal } from "./personnel";
 import { BrassStamp } from "../forge/workshop-stamp";
 import "../forge/workshop.css";
 
@@ -16,8 +19,8 @@ type Props = {
   fighter: { catalogId: string; name: string };
   workshop: Workshop;
   wallet: StampWallet;
-  /** The Mastery seals this fighter has earned (app/career/personnel.ts sealsFor), since some levels ask for one. */
-  seals: ReadonlySet<string>;
+  /** This fighter's Mastery seals and their progress (app/career/personnel.ts sealsFor), since some levels ask for one. */
+  seals: Seal[];
   /** Keep a change; `message` is what the page announces when it is kept. */
   onChange: (result: WorkshopResult, message: string) => void;
   /**
@@ -38,6 +41,8 @@ const TAP_GAP_MS = 400;
 
 type TrackActionsProps = {
   id: string; into: HTMLElement | null | undefined; blocked: boolean; why: ReactNode;
+  /** Taps on a blocked File so far: each one remounts the note as a status, so it is read out again. */
+  nudged: number;
   fileLabel: string | null; returnLabel: string | null; onFile: () => void; onReturn: () => void;
 };
 
@@ -47,7 +52,7 @@ type TrackActionsProps = {
  * One element carries the note's id either way (File is described by it). Moving between the two places (a phone
  * turned) remounts the buttons, so focus follows to the same one.
  */
-function TrackActions({ id, into, blocked, why, fileLabel, returnLabel, onFile, onReturn }: TrackActionsProps) {
+function TrackActions({ id, into, blocked, nudged, why, fileLabel, returnLabel, onFile, onReturn }: TrackActionsProps) {
   const lastTap = useRef(-Infinity), box = useRef<HTMLDivElement>(null), focused = useRef<number | null>(null);
   const once = (act: () => void) => () => {
     const now = performance.now();
@@ -62,7 +67,7 @@ function TrackActions({ id, into, blocked, why, fileLabel, returnLabel, onFile, 
   const onFocus = (event: FocusEvent<HTMLDivElement>) => { const target: EventTarget = event.target; focused.current = Array.from(event.currentTarget.querySelectorAll("button")).findIndex((button) => button === target); };
   // Focus moving to something else forgets the button; a button removed under the focus (relatedTarget null) does not.
   const onBlur = (event: FocusEvent<HTMLDivElement>) => { if (event.relatedTarget) focused.current = null; };
-  const note = <p className="workshop-note" id={`${id}-why`}>{why}</p>;
+  const note = <p className="workshop-note" id={`${id}-why`} key={nudged} role={nudged ? "status" : undefined}>{why}</p>;
   const noteInRow = into !== undefined && blocked;
   return <>
     {placed(into, <>{noteInRow && note}<div ref={box} className="workshop-actions" onFocus={onFocus} onBlur={onBlur}>
@@ -172,8 +177,21 @@ function TrackPicks({ name, fighter, workshop, level, next, picked, onPickNext, 
   })}</>;
 }
 
-export function FighterTrack({ fighter, workshop, wallet, seals, onChange, actionsInto }: Props) {
+/**
+ * Why the next level waits, as guidance: the seal it needs with what is left ("Bronze Seal: play 2 more matches as
+ * Auntie Parry"), or the Gold Stars it costs; null when it can be filed.
+ */
+function blockedWords(fighterName: string, next: TrackLevel | null, seals: Seal[], have: number) {
+  if (!next) return { text: "This fighter's track is complete.", seal: false };
+  const seal = next.needs ? seals.find((entry) => entry.id === next.needs && !entry.earned) : undefined;
+  if (seal) return { text: `${seal.name}: ${seal.toGo} as ${fighterName}.`, seal: true };
+  if (have < next.price) return { text: `You have ${stars(have)} for ${fighterName}; this level costs ${stars(next.price)}.`, seal: false };
+  return null;
+}
+
+export function FighterTrack({ fighter, workshop, wallet, seals: sealList, onChange, actionsInto }: Props) {
   const id = useId();
+  const seals = new Set(sealList.filter((seal) => seal.earned).map((seal) => seal.id));
   const levels = trackLevels();
   const level = trackLevel(workshop, fighter.catalogId);
   const next = nextTrackLevel(workshop, fighter.catalogId);
@@ -184,7 +202,9 @@ export function FighterTrack({ fighter, workshop, wallet, seals, onChange, actio
   // Story Mode's Gold Stars for this fighter's case count here first; the rest of the wallet after them.
   const own = wallet.earmarked[fighter.catalogId] ?? 0;
   const have = availableFor(wallet, fighter.catalogId);
-  const blocked = !next ? "This fighter's track is complete." : next.needs && !seals.has(next.needs) ? `Earn ${fighter.name}'s ${SEAL_NAME[next.needs]} to file it.` : have < next.price ? `You have ${stars(have)} for ${fighter.name}; this level costs ${stars(next.price)}.` : null;
+  const blocked = blockedWords(fighter.name, next, sealList, have);
+  // A tap on a level that waits says why again in the note beside the button (read out anew), not in a toast.
+  const [nudged, setNudged] = useState(0);
 
   const ranks = trackRanks();
   const rank = rankAt(level);
@@ -193,6 +213,7 @@ export function FighterTrack({ fighter, workshop, wallet, seals, onChange, actio
   const [promoted, setPromoted] = useState<string | null>(null);
   const file = () => {
     if (!next) return;
+    if (blocked) { setNudged((count) => count + 1); return; }
     const result = fileTrackLevel(workshop, wallet, fighter.catalogId, { seals, stat: choosing ? picked : null, at: new Date().toISOString(), visit: WORKSHOP_VISIT });
     const rankUp = !result.error && completesRank(next.level) ? rankAt(next.level).title : null;
     setPromoted(rankUp);
@@ -211,14 +232,17 @@ export function FighterTrack({ fighter, workshop, wallet, seals, onChange, actio
         {trackCosmetics(level).filter((look) => look.stamp).map((look) => <BrassStamp key={look.id} label={`Stamp: ${look.label}`}>{look.label}</BrassStamp>)}
       </div>}
     </header>
-    {promoted && <p className="rank-up" data-rank={promoted}><span aria-hidden="true">Promoted</span> <b>{promoted}</b></p>}
+    {/* The new rank is on the stamp above, so the banner says "Promoted" once; a screen reader hears the rank too. */}
+    {promoted && <p className="rank-up" data-rank={promoted}><span aria-hidden="true">Promoted</span><span className="sr-only">Promoted to {promoted}</span></p>}
     <RankLadder ranks={ranks} level={level} fighter={fighter.name} />
     <p className="workshop-line" id={`${id}-status`}>{next ? `${rank.title}, level ${level} of ${levels.length}. Next: ${next.label}${working ? ` toward ${working.title}` : ""}, ${stars(next.price)} (you have ${have}${own ? `, ${own} of them from ${fighter.name}'s Story case` : ""}).` : `${rank.title}: every level filed.`}</p>
     <TrackPicks name={id} fighter={fighter} workshop={workshop} level={level} next={next} picked={picked} onPickNext={setNextPick} onChange={onChange} />
-    <TrackActions id={id} into={actionsInto} blocked={Boolean(blocked)} onFile={file} onReturn={giveBack}
+    <TrackActions id={id} into={actionsInto} blocked={Boolean(blocked)} nudged={nudged} onFile={file} onReturn={giveBack}
       fileLabel={next ? `File level ${next.level}: ${next.label} · ${stars(next.price)}` : null}
       returnLabel={returnable(workshop, "track", fighter.catalogId, WORKSHOP_VISIT) ? `Return level ${level}'s Gold Stars` : null}
-      why={blocked ?? "Levels that play count in your own matches against the computer: Quick Duel, Personnel sparring, Story Mode chapters, the Corporate Ladder and the Job Board. A match in progress keeps the upgrades it started with."} />
+      why={blocked
+        ? <>{blocked.text}{blocked.seal && <> <ModeLink route={{ page: "personnel", tab: "seals" }}>See the Seals tab</ModeLink></>}</>
+        : `${FORGE_FIVE_POLICY.playsIn} A match in progress keeps the upgrades it started with.`} />
     <RankedLevels workshop={workshop} fighter={fighter} seals={seals} level={level} />
   </section>;
 }

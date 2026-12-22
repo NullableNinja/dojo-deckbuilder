@@ -64,8 +64,8 @@
     {
       "id": "throw-card",
       "title": "Throw it",
-      "text": "Tap it again to throw it. The tag on the card shows the damage before you commit.",
-      "brief": "Tap the standing card again to throw it.",
+      "text": "Press the lit button to throw it. The tag on the card shows the damage before you commit.",
+      "brief": "Press the lit button to throw it.",
       "target": [{ "tour": "standing-card", "card": "DDB-STA-CORE-004" }, { "tour": "dock-use" }],
       "showIf": { "all": [{ "fact": "phase", "is": "player-yell" }, { "fact": "attacksThrown", "is": 0 }] },
       "advance": { "when": { "fact": "attacksThrown", "atLeast": 1 } }
@@ -83,7 +83,7 @@
       "title": "Pick a zone",
       "text": "Attacks strike High, Mid or Low; a Defense blocks only its own zone. Throw Wild Swing, then pick a zone.",
       "more": "Wild Swing can go anywhere.",
-      "brief": "Tap Wild Swing again to throw it, then pick a zone.",
+      "brief": "Press the lit button to throw Wild Swing, then pick a zone.",
       "target": [{ "tour": "hand-card", "card": "DDB-STA-CORE-011" }, { "tour": "standing-card", "card": "DDB-STA-CORE-011" }, { "tour": "dock-use" }, { "tour": "choice-attack-zone" }],
       "showIf": { "all": [{ "fact": "phase", "is": "player-yell" }, { "any": [{ "fact": "hand", "has": "DDB-STA-CORE-011" }, { "fact": "pendingKind", "is": "attack-zone" }] }] },
       "advance": { "when": { "fact": "attacksThrown", "atLeast": 2 } }
@@ -91,8 +91,8 @@
     {
       "id": "practice",
       "title": "Spare Defense? Practice it",
-      "text": "Once a turn, Practice a Defense you won't need: it becomes Focus to spend in Ascend. Tap Low Guard twice.",
-      "brief": "Tap Low Guard again to Practice it into Focus.",
+      "text": "Once a turn, Practice a Defense you won't need into Focus for Ascend. Tap Low Guard, then the lit button.",
+      "brief": "Press the lit button to Practice Low Guard.",
       "target": [{ "tour": "hand-card", "card": "DDB-STA-CORE-010" }, { "tour": "standing-card", "card": "DDB-STA-CORE-010" }, { "tour": "dock-use" }],
       "showIf": { "all": [{ "fact": "phase", "is": "player-yell" }, { "fact": "hand", "has": "DDB-STA-CORE-010" }] },
       "advance": { "when": { "fact": "practiced", "is": true } }
@@ -151,7 +151,7 @@
       "id": "counter",
       "title": "Strike back",
       "text": "You blocked, so you may strike straight back once a round. Make a Reversal with Basic Shin Kick!",
-      "brief": "Tap Basic Shin Kick again for a Reversal.",
+      "brief": "Press the lit button for a Reversal.",
       "target": [{ "tour": "hand-card", "card": "DDB-STA-CORE-004" }, { "tour": "standing-card", "card": "DDB-STA-CORE-004" }, { "tour": "dock-use" }, { "tour": "dock-decline" }],
       "showIf": { "fact": "pendingKind", "is": "reversal" },
       "optional": true,
@@ -162,7 +162,7 @@
       "id": "finish-it",
       "title": "Finish it",
       "text": "Your turn again, and the Dummy has {hp.them} HP left. Press Start attacking, then throw any Attack.",
-      "brief": "Tap an Attack again to throw it.",
+      "brief": "Pick an Attack, then press the lit button.",
       "target": [
         { "tour": "dock-to-yell", "when": { "fact": "phase", "is": "player-initiate" } },
         { "tour": "hand-card", "kind": "attack", "when": { "fact": "phase", "is": "player-yell" } },

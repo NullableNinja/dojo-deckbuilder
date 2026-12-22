@@ -46,10 +46,9 @@ test("the floating preview chip is gone; its numbers ride in the hint", () => {
   assert.match(fan, /const yours = preview\.whose === "you" \? hpText\(preview\) : null;/, "your own bar is under the card: a Defense says its projection in words");
 });
 
-test("the pager sits at the card's lower edge with 44px buttons", () => {
-  const row = fan.indexOf('<div className="pm-stand-row">');
-  const browse = fan.indexOf('<div className="pm-stand-browse" role="group" aria-label="Browse hand">');
-  assert.ok(row > 0 && browse > row, "the pager follows the card");
+test("the pager rides in the hand's top row, apart from the card, with 44px buttons (mat-clunky PR 1)", () => {
+  assert.match(fan, /<div className="pm-stand-tools pm-stand-browse" role="group" aria-label="Browse hand">/);
+  assert.match(read("app/mat/phone-stand.css"), /\.phone-mat \.pm-stand-tools \{ position: absolute; z-index: 32; top: 0;/);
   assert.match(css, /\.phone-mat \.pm-stand-browse button \{ min-width: 44px; min-height: 44px;/);
 });
 
@@ -60,8 +59,8 @@ test("Read and To hand ride in the dock row; the stand keeps only the card", () 
   assert.match(css, /\.phone-mat \.pm-dock-stand \{[^}]*min-width: 52px; min-height: 52px;/);
 });
 
-test("portrait anchors the stand low; nothing filtered gets will-change", () => {
-  assert.match(portrait, /\.phone-mat \.pm-stand \{ bottom: 8px; \}/);
+test("portrait stands the card above the hand, never over it; nothing filtered gets will-change", () => {
+  assert.match(read("app/mat/phone-stand.css"), /@media \(orientation: portrait\) \{\n  \.phone-mat \.pm-hand > \.pm-stand \{ --pm-stand-w: min\(52vw, 200px, 22dvh\); bottom: calc\(100% \+ 4px\); \}/);
   assert.match(css, /\.phone-mat \.pm-stand-why \{ display: none;/, "landscape's stand stays as tall as it was");
   assert.match(portrait, /\.phone-mat \.pm-stand-why \{ display: block; \}/);
   assert.doesNotMatch(css, /will-change\s*:/);

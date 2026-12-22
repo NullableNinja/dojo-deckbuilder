@@ -25,10 +25,12 @@ import { sagaTable } from "./story-launch";
 import { AutoContinueBar, runMerit, useStoryAutoContinue } from "./story-auto-continue";
 import type { PopUpHold } from "./story-bout-return";
 import { meritNote, payStoryAuto } from "./story-pay";
+import type { Payroll } from "../career/career.ts";
 import { recordFiling } from "../career/personnel";
 import type { PersonnelFiling } from "../career/personnel-filing";
 import { boutMerit, type BoutMerit } from "../result/finished-bouts.ts";
-import { wholeOpponentHp } from "./story-store";
+import { boutKey, STORY_REELS, wholeOpponentHp } from "./story-store";
+import { forgetStaleReelPosition, reelPosition } from "../mat/reel-position.ts";
 import type { AutoReceipt } from "./story-bout-play";
 import { autoPlayStep } from "../../engine/story/sim.mjs";
 import { paced, readSagaPrefs, writeSagaPrefs, type SagaPrefs } from "./story-prefs";
@@ -44,6 +46,8 @@ import { scrollPageTo } from "../ui/page-scroll";
 const SagaStage = lazyWithRetry(() => import("./story-stage"));
 
 export type BoutResult = { won: boolean; hpAfter: number; opponentHpAfter?: number; how?: "hand" | "watched" | "quick" | "sim" };
+/** Files a bout's result into the run; a bout the computer played returns what it paid (null when nothing was filed). */
+export type BoutFile = (result: BoutResult) => Payroll | null | void;
 type SagaPlayProps = {
   env: RunEnv;
   arcId: string;
@@ -63,7 +67,7 @@ type SagaPlayProps = {
   /** A bout to fight or watch as the protagonist; call `file` with the result when it is over. */
   /** `handback`: the bout taken over and left on the mat goes back to Ringside to finish (SM2-134). */
   /** `failed`: the bout could not be launched (Auto-continue's Brief view): its sheet comes back. */
-  onBout: (bout: any, how: BoutWay, file: (result: BoutResult) => void, failed?: () => void) => void; // eslint-disable-line @typescript-eslint/no-explicit-any
+  onBout: (bout: any, how: BoutWay, file: BoutFile, failed?: () => void) => void; // eslint-disable-line @typescript-eslint/no-explicit-any
   onExit: () => void;
   /** Where the receipt's main button goes (the next chapter, or the chapter list). */
   onNext?: () => void;
@@ -148,6 +152,15 @@ type AutoStep = NonNullable<ReturnType<typeof autoPlayStep>>;
  * Auto-play's next move, played after its pause and held while the tab is hidden. Re-armed on every render (no
  * dependency list), so it always plays the move the latest board offers; `isCurrent` drops a move a newer run replaced.
  */
+/**
+ * The bout whose reel may be reopened (the one on the board now, or null), and the reel place kept for any other bout
+ * forgotten: one left by Brief, Quick-file, a hand fight, a lost or abandoned run, or a parked Night Shift.
+ */
+function useStoryReelKept(current: string | null) {
+  useEffect(() => { forgetStaleReelPosition(STORY_REELS, current); }, [current]);
+  return current;
+}
+
 function useAutoPlayTimer(autoNext: AutoStep | null, timer: { current: number | undefined }, fast: boolean, isCurrent: () => boolean, play: (next: AutoStep) => void) {
   useEffect(() => {
     if (!autoNext) return;
@@ -241,16 +254,16 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
   const wingLabel = (id: string) => { const wing = spaceOf(id)?.wing; return wing ? chapter?.board?.wings?.[wing]?.label ?? wing : null; };
   const curseLabels = described.strip.curses.map((id: string) => env.pkg.curses?.[id]?.label ?? id);
 
-  /**
-   * Files a bout the computer played (Watch, Quick-file): the result joins the run, and its receipt pays Merit in the
-   * career (Story Mode always pays; it is never charged to the Timesheet). The ticker says what was paid.
-   */
-  const fileAuto = (result: BoutResult & { receipt?: AutoReceipt | null; filing?: PersonnelFiling | null }, how: "watched" | "quick", extra: { odds?: number } = {}) => {
-    if (decision.kind !== "bout" || busy || !mounted.current || latestRun.current !== run || canFileBout?.(run.actions.length) === false) return;
+  /** Files a bout the computer played (Watch, Quick-file) into the run; its receipt pays Merit in the career (Story Mode
+   *  always pays, never charged to the Timesheet). Returns that payroll, which Ringside's report shows. */
+  const fileAuto = (result: BoutResult & { receipt?: AutoReceipt | null; filing?: PersonnelFiling | null }, how: "watched" | "quick", extra: { odds?: number } = {}): Payroll | null => {
+    if (decision.kind !== "bout" || busy || !mounted.current || latestRun.current !== run || canFileBout?.(run.actions.length) === false) return null;
     // Past the guards, so a bout this run already filed (another tab, a second path) pays and files nowhere twice.
     recordFiling(result.filing ?? null);
-    const pay = boutMerit(payStoryAuto(result.receipt));
+    const payroll = payStoryAuto(result.receipt);
+    const pay = boutMerit(payroll);
     act({ type: "boutResult", how, won: result.won, hpAfter: Math.max(0, Math.min(run.state.maxHp, Math.round(result.hpAfter))), ...wholeOpponentHp(result.opponentHpAfter), ...extra, ...(pay ? { pay } : {}) });
+    return payroll;
   };
   const sceneTitle = decision.kind === "scene" ? (decision.outcome ? "After the bout" : decision.intro ? stamp ?? "A new lead" : decision.vs ? "Before the bell" : decision.halt ? "Story stop" : "Scene") : "";
   const quickFile = (odds: { win: number }) => {
@@ -268,10 +281,10 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
     act(next.action);
     if (next.steered) setNotes((now) => [steeredNote(next.steered!), ...now]);
   });
+  const reelKey = useStoryReelKept(decision.kind === "bout" ? boutKey({ chapterId, seed, actions: run.actions }) : null);
   const chain = useStoryAutoContinue({ on: prefs.autoFight, view: prefs.fightView, decision, ready: sheetsOpen && !peek && !autoHeld && !quickBusy, onMat: boutOnMat, step: run.actions.length,
     fight: (bout, view, failed) => onBout(bout, view === "brief" ? "brief" : "onward", (result) => fileAuto(result, "watched"), failed), onStop: () => savePrefs({ ...prefs, autoFight: false }) });
-  // After every hook (the auto-play effect above): returning earlier changes the hook count when a watched or
-  // quick-filed bout ends the run, and React blanks the whole app (mobile audit story-1).
+  // After every hook: an earlier return changes the hook count when a bout ends the run, blanking the app (story-1).
   if (!onBoard) {
     return <main className={`saga-screen is-receipt${still ? " is-still" : ""}`}>
       <SagaReceipt env={env} state={run.state} granted={granted} shardFiled={shardFiled} nextLabel={nextLabel ?? "Back to the chapters"} onNext={onNext ?? onExit} onBoard={onNext ? onExit : undefined} extra={receiptExtra} covered={Boolean(popUpHold)} />
@@ -302,7 +315,7 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
     {sheetsOpen && decision.kind === "levelUp" && <LevelUpWithOdds key={run.actions.length} env={env} state={run.state} decision={decision} onChoose={(option) => act({ type: "choose", option })} />}
     {sheetsOpen && decision.kind === "branch" && <BranchSheet key={run.actions.length} decision={decision} space={spaceOf} onPick={(to) => act({ type: "branch", to })} />}
     {sheetsOpen && decision.kind === "bout" && !chain.takesBout && <BoutSheet key={run.actions.length} decision={decision} scene={boutScene(env, chapterId, decision.bout?.scene)}
-      pay={boutPay(decision.bout, goldStarsOf(chapter))} prizes={namedPrizes(env, decision.bout?.named, sagaNames)} quickBusy={quickBusy} onQuick={quickFile}
+      pay={boutPay(decision.bout, goldStarsOf(chapter))} prizes={namedPrizes(env, decision.bout?.named, sagaNames)} quickBusy={quickBusy} onQuick={quickFile} reopenWatch={Boolean(reelKey && reelPosition(STORY_REELS, reelKey))}
       onResume={boutOnMat ? onResumeBout : undefined}
       onFight={(restart) => onBout(decision.bout, restart ? "restart" : "hand", (result) => act({ type: "boutResult", how: "hand", ...result }))}
       onWatch={() => onBout(decision.bout, "watched", (result) => fileAuto(result, "watched"))}
