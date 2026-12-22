@@ -56,6 +56,7 @@ import { AUTO_FINISHED_EVENT, LIVE_BOUT_EVENT } from "../mat/auto-finished.ts";
 import { startCloud } from "../platform/cloud-runtime.ts";
 import { promptInstall, useInstallOffer } from "./install-app.ts";
 import { KEPT_ASIDE_NOTE, keepNewestToasts, ShellHold, toastWaits, useShellCosmeticHeld, useShellHold, useShellMatch, useShellOverlay } from "./shell-busy-hooks";
+import { StillBehindOverlay } from "./still-behind-overlay.ts";
 import { focusNewPage } from "./route-focus";
 import { ShellBar } from "./shell-bar";
 import { ShellTop } from "./shell-top";
@@ -660,7 +661,7 @@ export default function CompanionApp() {
   const settings: RouteShell["settings"] = { theme, themeChoice, onThemeChoice: chooseTheme, accent, agent, onRename: renameAgent, onRollName: rollAgentName, avatar, picture, pictureSrc, signInPhoto: cloud.photo, presentationPreferences, onPresentationPreferencesChange: changePresentationPreferences, onToast: pushToast, ...settingsFiling(pushToast) };
   const pageShell: RouteShell = { goTo, theme, toggleTheme, onToast: pushToast, settings };
 
-  return <ToastContext.Provider value={pushToast}><div className={`site-frame${shellMatch ? " site-frame--match" : ""}`}><PageFlags />
+  return <ToastContext.Provider value={pushToast}><div className={`site-frame${shellMatch ? " site-frame--match" : ""}`}><StillBehindOverlay /><PageFlags />
     <ShellTop route={route} match={shellMatch} deskOpen={deskOpen} brand={<BrandMark />} onNavigate={goRoute} onDesk={toggleDesk} onSearch={openDeskSearch} sealed={(page) => hidden(modeAccessNow.forPage(page))}
       badge={<div className="agent-badge-wrap"><AgentBadge ref={userMenuButtonRef} name={agent.displayName} avatarSrc={AVATAR_IMAGES[avatar]} pictureSrc={pictureSrc} level={careerSummary?.level ?? null} ticketsWaiting={ticketsWaiting} open={userMenuOpen} controls="agent-card" onToggle={() => (userMenuOpen ? closeCard() : openCard("front"))} />
         <AgentCard open={userMenuOpen} variant={CARD_VARIANT} title={wornTitle} founderTitle={wornNow.title === "title:founder"} founderFrame={wornNow.matFrame === "mat-frame:founder"} onWardrobe={hidden(modeAccessNow.forMode("collection")) ? undefined : () => goRoute({ page: "collection", tab: "wardrobe" })} agent={agent} avatarSrc={AVATAR_IMAGES[avatar]} pictureSrc={pictureSrc} summary={careerSummary} career={careerNow.state ?? null} packsOpen={packsLockedAt() === null}

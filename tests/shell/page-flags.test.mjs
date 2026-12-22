@@ -77,6 +77,6 @@ test("the shell marks html, body and .site-frame, follows changes and clears eve
 
 test("the shell mounts the flags once, inside the site frame", () => {
   const app = readFileSync(join(root, "app/shell/companion-app.tsx"), "utf8");
-  assert.match(app, /className=\{`site-frame\$\{shellMatch \? " site-frame--match" : ""\}`\}><PageFlags \/>/);
+  assert.match(app, /className=\{`site-frame\$\{shellMatch \? " site-frame--match" : ""\}`\}><StillBehindOverlay \/><PageFlags \/>/);
   assert.equal(app.match(/<PageFlags \/>/g).length, 1);
 });
