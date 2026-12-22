@@ -138,7 +138,7 @@ export function summarize(records, floors = 7) {
 
 function table(rows) {
   const lines = [
-    "| Style | Runs | Pass | Lost F1/F2/F3/F4/F5/F6/F7 | Median floor (mean) | Events/run (passed) | Grudge fought / won | Petty Cash earned / spent (buys) | Paid bouts, passed run | Spares used | Max HP at end | Fork trade repeats | s/run |",
+    "| Style | Runs | Pass | Lost F1/F2/F3/F4/F5/F6/F7 | Median floor (mean) | Events/run (passed) | Grudge fought / won | Per Diem earned / spent (buys) | Paid bouts, passed run | Spares used | Max HP at end | Fork trade repeats | s/run |",
     "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
   ];
   for (const [style, s] of rows) lines.push(`| ${style} | ${s.runs} | **${fixed(s.pass * 100)}%** | ${s.lossesByFloor.join(" / ")} | ${s.medianFloor} (${fixed(s.meanFloor)}) | ${fixed(s.events)} (${fixed(s.eventsPassed)}) | ${fixed(s.grudges, 2)} / ${fixed(s.grudgeWins, 2)} (${fixed(s.grudgeWinRate * 100, 0)}%) | ${fixed(s.cashEarned)} / ${fixed(s.cashSpent)} (${fixed(s.bought)}) | ${fixed(s.paidBoutsPassed)} (plan-2: 27) | ${fixed(s.sparesUsed, 2)} | ${fixed(s.maxHpEnd)} | ${s.forkRepeats} | ${fixed(s.msPerRun / 1000, 1)} |`);

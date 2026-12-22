@@ -102,6 +102,6 @@ export default function CorridorPanel({ run, autopilot, save }: { run: FieldRun;
     {corridor.phase === "gamble"
       ? <GambleTray run={run} corridor={corridor} autopilot={autopilot} costId={`${titleId}-cost`} save={save} />
       : <KeepTray key={`${run.id}:${run.stop}`} run={run} dice={corridor.dice} choices={corridor.choices} autopilot={autopilot} save={save} />}
-    <p className="lcorridor-note">Everything here stays in this run. Petty Cash is never Merit.</p>
+    <p className="lcorridor-note">Everything here stays in this run. Per Diem is never Merit.</p>
   </section>;
 }
