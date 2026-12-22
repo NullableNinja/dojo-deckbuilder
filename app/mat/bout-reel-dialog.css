@@ -26,11 +26,16 @@
 .bout-reel:is(dialog, .bout-reel--inline) .reel-hp { align-items: center; }
 .bout-reel:is(dialog, .bout-reel--inline) .reel-hp b { display: -webkit-box; overflow-wrap: anywhere; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .bout-reel:is(dialog, .bout-reel--inline) .reel-hp span { flex: none; }
-.reel-hp i { position: absolute; inset: auto auto 0 0; width: calc(var(--hp) * 100%); height: 5px; background: var(--pf-health-high); transition: width .35s ease, background-color .35s ease; }
+/* The HP bar: thick enough to see a swing, over a track, with a manila chip trail that drains after the hit lands. */
+.reel-hp { padding-bottom: 18px; }
+.reel-hp::before { content: ""; position: absolute; inset: auto 0 0; height: 10px; background: var(--pf-surface-dim); }
+.reel-hp i, .reel-hp .reel-hp-trail { position: absolute; inset: auto auto 0 0; width: calc(var(--hp) * 100%); height: 10px; }
+.reel-hp i { background: var(--pf-health-high); transition: width .18s ease-out, background-color .35s ease; }
+.reel-hp .reel-hp-trail { background: var(--pf-manila); text-decoration: none; transition: width .6s cubic-bezier(.4, 0, .2, 1) .38s; }
 .reel-hp i.is-mid { background: var(--pf-health-warning); }
 .reel-hp i.is-low { background: var(--pf-health-critical); }
 .reel-fighter--right .reel-hp { flex-direction: row-reverse; }
-.reel-fighter--right .reel-hp i { inset: auto 0 0 auto; }
+.reel-fighter--right .reel-hp :is(i, .reel-hp-trail) { inset: auto 0 0 auto; }
 
 .reel-standee { position: relative; display: grid; align-items: end; justify-items: center; min-height: 0; transition: transform .22s cubic-bezier(.3, .7, .3, 1.3); }
 .reel-standee img { width: min(100%, 260px); height: clamp(170px, 32vw, 250px); object-fit: contain; object-position: bottom; filter: var(--pf-cutout) drop-shadow(4px 5px 0 rgba(0, 0, 0, .28)); will-change: transform; user-select: none; }
@@ -55,9 +60,19 @@
 @keyframes reel-brace { 0%, 100% { transform: scale(1); } 40% { transform: scale(.96, 1.02); } }
 
 .reel-pop { position: absolute; top: 14%; left: 50%; z-index: 2; padding: 2px 10px; color: var(--pf-on-action); background: var(--pf-action); border: 2px solid var(--pf-action-deep); border-radius: 4px; font: 400 26px/1.1 var(--pf-display); white-space: nowrap; transform: translateX(-50%) rotate(-4deg); animation: reel-pop .9s ease-out both; pointer-events: none; }
-.reel-pop.is-heavy { font-size: 34px; }
 .reel-pop.is-block { color: var(--pf-ink); background: var(--pf-surface-raised); border-color: var(--pf-line-strong); font-size: 20px; }
 .reel-pop.is-belt { color: var(--pf-ink-panel); background: var(--pf-brass-on-ink); border-color: var(--pf-brass); font-size: 18px; }
+.reel-pop { font-size: calc(26px * var(--pop-scale, 1)); }
+.reel-pop.is-block { font-size: 20px; }
+/* Hits land (app/mat/impact.ts): the strike freezes on contact before the target recoils and the number flies; a heavy hit
+   shakes the stage for two frames. The tokens arrive as --hit-stop, --shake-ms and --shake-px. */
+.bout-reel__stage.is-hit :is(.reel-fighter.is-struck .reel-standee, .reel-pop) { animation-delay: var(--hit-stop); }
+.bout-reel__stage.is-heavy-hit { animation: reel-shake var(--shake-ms) steps(2, jump-none) var(--hit-stop) both; }
+@keyframes reel-shake { from { translate: calc(var(--shake-px) * -1) 1px; } to { translate: var(--shake-px) -1px; } }
+/* The knockout's word, held before the stamp says who won. */
+.bout-reel__ko { position: absolute; top: 34%; left: 50%; z-index: 3; color: var(--pf-on-action); background: var(--pf-action); padding: 2px 16px; border: 3px solid var(--pf-action-deep); border-radius: 6px; font: 400 52px/1 var(--pf-display); letter-spacing: .04em; transform: translate(-50%, -50%) rotate(-5deg); box-shadow: 4px 5px 0 var(--pf-action-deep); }
+.bout-reel:not(.is-still) .bout-reel__ko { animation: reel-ko .32s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes reel-ko { from { opacity: 0; transform: translate(-50%, -50%) scale(2.2) rotate(-12deg); } }
 @keyframes reel-pop { 0% { opacity: 0; transform: translateX(-50%) translateY(10px) scale(.6) rotate(-4deg); } 20% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.08) rotate(-4deg); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateX(-50%) translateY(-26px) rotate(-4deg); } }
 
 .bout-reel__stamp { position: absolute; top: 38%; left: 50%; z-index: 3; padding: 4px 18px; border: 4px solid currentColor; border-radius: 6px; background: var(--pf-surface-raised); font: 400 40px/1 var(--pf-display); letter-spacing: .08em; text-transform: uppercase; transform: translate(-50%, -50%) rotate(-6deg); animation: reel-stamp .35s cubic-bezier(.3, .7, .3, 1.4) both; }
@@ -108,24 +123,23 @@
 @media (max-width: 380px) { .bout-reel:is(dialog, .bout-reel--inline) .reel-hp b { font-size: 12px; } }
 @media (max-width: 560px) {
   .bout-reel__stage { padding: 10px 10px 0; gap: 6px; }
-  .reel-hp { padding: 5px 7px 9px; }
+  .reel-hp { padding: 5px 7px 16px; }
   .reel-hp b { font-size: 13px; }
   /* Both reel plates keep room for a two-line name, so the standees under them stay level; the narrowest phones step
      the name down once more so the longest one fits in two lines. */
   .bout-reel:is(dialog, .bout-reel--inline) .reel-hp { min-height: 44px; }
-  .reel-pop { font-size: 21px; }
-  .reel-pop.is-heavy { font-size: 26px; }
+  .reel-pop { font-size: calc(21px * var(--pop-scale, 1)); }
   .bout-reel__stamp { font-size: 30px; }
   .bout-reel__controls { justify-content: stretch; }
   .bout-reel__controls .button { flex: 1 1 auto; }
 }
 
-.bout-reel.is-still :is(.reel-standee, .reel-pop, .reel-notes i, .bout-reel__stamp, .reel-hp i, .bout-reel__progress i) { animation: none !important; transition: none !important; }
+.bout-reel.is-still :is(.reel-standee, .reel-pop, .reel-notes i, .bout-reel__stamp, .bout-reel__ko, .bout-reel__stage, .reel-hp i, .reel-hp-trail, .bout-reel__progress i) { animation: none !important; transition: none !important; }
 .bout-reel.is-still .reel-fighter:is(.is-attacking, .is-landing) .reel-standee { transform: none; }
 .bout-reel.is-still .reel-pop { transform: translateX(-50%) rotate(-4deg); }
 .bout-reel.is-still .bout-reel__stamp { transform: translate(-50%, -50%) rotate(-6deg); }
 @media (prefers-reduced-motion: reduce) {
-  .bout-reel :is(.reel-standee, .reel-pop, .reel-notes i, .bout-reel__stamp, .reel-hp i, .bout-reel__progress i) { animation: none !important; transition: none !important; }
+  .bout-reel :is(.reel-standee, .reel-pop, .reel-notes i, .bout-reel__stamp, .bout-reel__ko, .bout-reel__stage, .reel-hp i, .reel-hp-trail, .bout-reel__progress i) { animation: none !important; transition: none !important; }
   .bout-reel .reel-fighter:is(.is-attacking, .is-landing) .reel-standee { transform: none; }
 }
 /* A knocked-out standee with no K.O. pose drawn staggers backwards and fades, like paper losing its stand. */

@@ -1,0 +1,31 @@
+// One impact language for a hit, wherever it lands (lead, Dec 22: the mat and the auto-battle reel feel the same). How
+// big a hit is reads from its share of the target's full HP, so a 3 on a 9 HP Mailroom clerk lands as hard as a 9 on a
+// 28 HP fighter; how long the strike freezes on contact, how the stage shakes on a heavy one, and how the K.O. is held.
+// Durations here are the only copies; presentation only (the engine's damage is never read for a rule).
+
+/** The beat freezes on contact this long before the target recoils (kept with reduced motion: it is a pause). */
+export const HIT_STOP_MS = 70;
+/** A heavy hit shakes the stage for two frames, this far; never with reduced motion. */
+export const SHAKE_MS = 66;
+export const SHAKE_PX = 4;
+/** The K.O.: the finishing strike plays this much slower, and the "K.O.!" word holds this long before the stamp. */
+export const KO_SLOW = 1.6;
+export const KO_HOLD_MS = 1200;
+export const KO_WORD = "K.O.!";
+
+/** Tiers by share of full HP, biggest first: the damage number's scale, and whether the hit is heavy (shake, longer beat). */
+const TIERS = [
+  { share: 0.25, scale: 1.7, heavy: true, extraMs: 500 },
+  { share: 0.15, scale: 1.4, heavy: true, extraMs: 300 },
+  { share: 0.08, scale: 1.15, heavy: false, extraMs: 120 },
+  { share: 0, scale: 1, heavy: false, extraMs: 0 },
+] as const;
+
+export type Impact = { share: number; scale: number; heavy: boolean; extraMs: number };
+
+/** How hard `damage` lands on a fighter of `maxHp`: a blocked or empty hit is the smallest tier. */
+export function impactOf(damage: number, maxHp: number): Impact {
+  const share = damage > 0 ? damage / Math.max(1, maxHp) : 0;
+  const tier = TIERS.find((entry) => share >= entry.share) ?? TIERS[TIERS.length - 1];
+  return { share, scale: tier.scale, heavy: tier.heavy, extraMs: tier.extraMs };
+}

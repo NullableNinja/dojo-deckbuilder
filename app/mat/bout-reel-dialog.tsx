@@ -15,7 +15,9 @@ import { closeModal, openModal } from "../ui/modal-dialog";
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { cardMotionDisabled } from "../cards/card-motion";
 import { playFoley } from "../ui/paper-foley";
-import { BEAT_MS, type ReelBeat, type ReelStatus } from "./bout-reel";
+import { type ReelBeat, type ReelStatus } from "./bout-reel";
+import { reelBeatMs, reelLandsAtMs } from "./reel-timing";
+import { KO_HOLD_MS, KO_WORD } from "./impact";
 import { BoutReel, captionFor, posesFor, type ReelFighter } from "./bout-reel-stage";
 import { ANNOUNCERS, type CommentaryLine } from "./commentary";
 import { AVATAR_IMAGES } from "../platform/avatar-catalog";
@@ -23,7 +25,6 @@ import type { AvatarKey } from "../platform/user-preferences";
 import { radioArrowKeys } from "../ui/radio-keys";
 import "./bout-reel-dialog.css";
 
-const IMPACT = 0.45;
 const OPENING_MS = 700;
 /** With lines to read before the bell, the opening holds long enough to read them; a beat with a call holds longer. */
 const TALKING_OPENING_MS = 3600;
@@ -104,6 +105,17 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   const previousHp = index > 0 ? beats[index - 1].hp : start;
   const hp = beat && (impact || beat.kind !== "attack") ? beat.hp : previousHp;
   const poses = posesFor(beat, impact, hp, fighters);
+  // The playback rate as a factor on every duration (Step plays a beat at 2x, then waits).
+  const scale = speeds ? (rate === 0 ? 0.5 : 1 / rate) : fast ? 0.5 : 1;
+  // A knockout holds its K.O. before the stamp says who won (app/mat/impact.ts), with reduced motion too: it is a pause.
+  const knockout = finished && beat?.kind === "finish" && (beat.reason === "knockout" || beat.reason === "simultaneous-knockout");
+  const [koHeld, setKoHeld] = useState(false);
+  useEffect(() => {
+    if (!knockout) return;
+    const timer = window.setTimeout(() => setKoHeld(true), KO_HOLD_MS * scale);
+    return () => window.clearTimeout(timer);
+  }, [knockout]); // eslint-disable-line react-hooks/exhaustive-deps
+  const stamped = finished && (!knockout || koHeld);
 
   useEffect(() => {
     if (inline) return;
@@ -119,10 +131,11 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
     if (finished) return;
     // Step: a beat plays its strike, then waits for Next beat.
     const stepping = speeds && rate === 0 && index >= 0;
-    const scale = speeds ? (rate === 0 ? 0.5 : 1 / rate) : fast ? 0.5 : 1;
-    const length = index < 0 ? (opening?.some(Boolean) ? TALKING_OPENING_MS : OPENING_MS) : BEAT_MS[beats[index].kind] + (calls?.[index]?.length ? CALL_MS : 0);
+    const next = beats[index + 1];
+    const maxHp = [fighters[0].maxHp, fighters[1].maxHp] as const;
+    const length = index < 0 ? (opening?.some(Boolean) ? TALKING_OPENING_MS : OPENING_MS) : reelBeatMs(beats[index], next, maxHp) + (calls?.[index]?.length ? CALL_MS : 0);
     const timers: number[] = [];
-    if (beat?.kind === "attack" && !impact) timers.push(window.setTimeout(() => setImpact(true), length * IMPACT * scale));
+    if (beat?.kind === "attack" && !impact) timers.push(window.setTimeout(() => setImpact(true), reelLandsAtMs(beat, next) * scale));
     if (!stepping) timers.push(window.setTimeout(() => { setImpact(false); setIndex(index + 1); }, length * scale));
     return () => timers.forEach((timer) => window.clearTimeout(timer));
   }, [index, fast, finished, rate]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -150,10 +163,10 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   // Inline, the finish button takes focus only from inside the reel (or the page body): never from a control beside it.
   useEffect(() => { if (finished && !onBreak && (!inline || focusIsWithin(dialogRef.current))) finishRef.current?.focus(); }, [finished, onBreak]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!finished || onBreak || closeAfterMs === undefined) return;
+    if (!stamped || onBreak || closeAfterMs === undefined) return;
     const timer = window.setTimeout(onClose, closeAfterMs);
     return () => window.clearTimeout(timer);
-  }, [finished, onBreak, closeAfterMs]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [stamped, onBreak, closeAfterMs]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Talk on show: the opening lines before the first beat, the closing lines once the bout is over.
   const talk = index < 0 ? opening : finished && beat?.kind === "finish" ? closing : undefined;
@@ -175,7 +188,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
       {onDismiss && <button type="button" className="bout-reel__close" aria-label={dismissLabel} onClick={onDismiss}><span aria-hidden="true">✕</span></button>}
     </header>
     <BoutReel fighters={fighters} poses={poses} beat={beat} impact={impact} hp={hp} beatKey={index} lines={talk}
-      stamp={finished && beat?.kind === "finish" ? stamp ?? (beat.winner === 0 ? "Won" : "Lost") : null}>
+      stamp={stamped && beat?.kind === "finish" ? stamp ?? (beat.winner === 0 ? "Won" : "Lost") : null} ko={knockout && !koHeld ? KO_WORD : null}>
       {called && called.length > 0 && <div className="reel-calls" key={`calls-${index}`} aria-hidden="true">{called.map((line) => <p key={line.id} className={`reel-call reel-call--${line.voice}`}>
         <img src={AVATAR_IMAGES[ANNOUNCERS[line.voice].avatar as AvatarKey]} alt="" /><span><b>{ANNOUNCERS[line.voice].name}</b>{line.text}</span>
       </p>)}</div>}
