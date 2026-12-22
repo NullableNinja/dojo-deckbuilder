@@ -69,6 +69,9 @@
   .agent-card-quick b { font: 700 15px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
   .agent-card-quick small { color: var(--pf-muted); font-size: 12px; }
   .agent-card-quick--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* A save with no backup in 7+ days of play (app/platform/save-safety.ts): Saves wears a small brass "Back up" tab. */
+  .agent-card-quick button.is-due { position: relative; border-color: var(--pf-brass); }
+  .agent-card-quick .agent-card-due { position: absolute; top: -9px; right: 6px; padding: 1px 6px; color: var(--pf-ink); background: var(--pf-brass-soft); border: 1px solid var(--pf-brass); border-radius: 999px; font: 700 12px/1.2 var(--pf-label); font-style: normal; letter-spacing: .04em; text-transform: uppercase; }
   .agent-card-extras { display: grid; gap: 6px; }
   .agent-card-link { min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1.5px solid var(--pf-line-strong); color: var(--pf-ink); background: var(--pf-surface); font: 700 14px/1.1 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; text-align: left; cursor: pointer; }
   .agent-card-link small { flex: 1; color: var(--pf-muted); font: 500 12px/1.2 var(--pf-sans); letter-spacing: 0; text-transform: none; }

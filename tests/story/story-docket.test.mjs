@@ -44,20 +44,21 @@ test("Home's line reads an old save against the current arcs: a half-finished ar
   assert.match(line.line, /^Next on the docket: /);
 });
 
-test("RT-P4: with Act I filed, Home names Act II as coming soon and points at the cases to replay; once it ships, 'Act II is open'", () => {
+test("RT-P4: with Act I filed, Home says Act II is open on its first live case; with every live case filed, the rest is coming soon", () => {
   const arcOf = (chapterId) => [...PKG.arcs.values()].find((arc) => arc.chapters.includes(chapterId)).id;
   const win = (saga, chapterId) => recordChapterResult(PKG, saga, { arcId: arcOf(chapterId), chapterId, won: true }).saga;
   const actOne = ["parry-1", "bento-1", "ch-006-1", "ch-033-1", "ch-005-1"].reduce(win, emptySaga(PKG));
-  const waiting = docketFrom(JSON.stringify(actOne));
+  const opened = docketFrom(JSON.stringify(actOne));
+  assert.equal(opened.line, `Act II is open: ${PKG.chapters.get("ch-040-1").title}`, "a one-chapter case is named by its title alone");
+  assert.equal(opened.detail, PKG.arcs.get("arc-040").title);
+  // Every live case filed: the cases still to ship are named, and the line points at what can be replayed.
+  const waiting = docketFrom(JSON.stringify(win(actOne, "ch-040-1")));
   assert.equal(waiting.line, "Act II: coming soon");
   assert.equal(waiting.detail, "Replay a filed case while it is written");
   assert.deepEqual(waiting.route, { page: "campaigns", story: {} }, "to the Saga, where the filed cases replay");
-  // Once Act II ships (staging off here), the first line into it says the act is open.
+  // With staging off (every case shipped), a case into Act II under way reads as the plain docket.
   const LATER = unstagedEnv().pkg;
-  const opened = docketFor(LATER, JSON.stringify(actOne));
-  const bobby = LATER.chapters.get(LATER.arcs.get("arc-031").chapters[0]).title;
-  assert.equal(opened.line, `Act II is open: Ch 1 · ${bobby}`);
-  assert.equal(opened.detail, LATER.arcs.get("arc-031").title);
-  assert.match(docketFor(LATER, JSON.stringify(recordChapterResult(LATER, actOne, { arcId: "arc-031", chapterId: "ch-031-1", won: true }).saga)).line, /^Next on the docket: /, "once Act II is under way the line is the plain docket");
+  const later = recordChapterResult(LATER, actOne, { arcId: "arc-040", chapterId: "ch-040-1", won: true }).saga;
+  assert.match(docketFor(LATER, JSON.stringify(later)).line, /^Next on the docket: /, "once Act II is under way the line is the plain docket");
   assert.match(docketFrom(JSON.stringify(win(emptySaga(PKG), "parry-1"))).line, /^Next on the docket: /, "Act I is the first act: it never 'opens'");
 });

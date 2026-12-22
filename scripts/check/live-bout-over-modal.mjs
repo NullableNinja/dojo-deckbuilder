@@ -8,10 +8,12 @@
 //     Escape in it makes it small again and leaves the card open; Take over takes focus and a tap, and opens the mat;
 //   - over the card inspector (which closes on a window Escape and pages on the arrows), Escape and the arrows in the
 //     pop-up stay with the pop-up;
-//   - with motion on (390, light), the dock neither rides the card's opening animation nor blinks as it moves.
+//   - with motion on (390, light), the dock neither rides the card's opening animation nor blinks as it moves, and a new
+//     bout moving into the pop-up afterwards gets its slide-in back.
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 import { newMatSession } from "../../app/mat/mat-session.ts";
 import { handToAuto } from "../../app/mat/auto-battle-controls.ts";
+import { LIVE_BOUT_EVENT } from "../../app/mat/auto-finished.ts";
 import gameDefinition from "../../app/data/game-definition.json" with { type: "json" };
 
 export const LIVE_SIZES = [[390, 844], [1440, 900]];
@@ -126,6 +128,9 @@ async function checkMotion(page, where, failures) {
   const faintest = Math.min(...samples.map((sample) => sample.opacity));
   if (drift > DRIFT) failures.push(`${where}: the dock jumped ${Math.round(drift)}px while the card opened`);
   if (faintest < 0.99) failures.push(`${where}: the dock blinked (opacity down to ${faintest.toFixed(2)}) while it moved`);
+  // A new bout moving into the pop-up (LIVE_BOUT_EVENT, app/mat/auto-finished.ts) is an entrance again: its dock slides in.
+  const fresh = await page.evaluate((event) => { window.dispatchEvent(new Event(event)); return !("moved" in (document.querySelector(".live-bout-host")?.dataset ?? {})); }, LIVE_BOUT_EVENT);
+  if (!fresh) failures.push(`${where}: a new bout's dock would not slide in after a move (data-moved kept)`);
 }
 
 async function run(browser, base, where, hash, size, check, failures) {
