@@ -4,6 +4,7 @@
 import type { CareerSummary } from "./career-summary";
 import { useCareerSummary } from "./career-ui";
 import { navigate, type SiteRoute } from "../shell/routing";
+import { useOpensAt } from "../play/mode-link";
 import "./career-stamp.css";
 
 /** Where the one Dojo Record lives: the Collection's Record tab. */
@@ -16,14 +17,22 @@ function stampLine(summary: Pick<CareerSummary, "merit" | "level" | "progress" |
   return `${merit} · ${(summary.progress.next - summary.merit).toLocaleString()} to Clearance Level ${summary.nextLevel.level}`;
 }
 
-/** The one-line career stamp: a level seal, "Dojo Record · Purple Diploma", the Merit line, ›. Links to the Dojo Record. */
+/**
+ * The one-line career stamp: a level seal, "Dojo Record · Purple Diploma", the Merit line, ›. Links to the Dojo Record;
+ * before the Collection opens it is the same line with nowhere to go.
+ */
 export function CareerStamp({ summary = null, onOpen }: { summary?: CareerSummary | null; onOpen?: () => void }) {
   const live = useCareerSummary();
+  const recordOpen = useOpensAt(DOJO_RECORD_ROUTE) === null;
   const shown = summary ?? live;
   if (!shown) return null;
-  return <button type="button" className="career-stamp" onClick={onOpen ?? (() => navigate(DOJO_RECORD_ROUTE))}>
+  const face = <>
     <span className="career-stamp-seal" aria-hidden="true"><small>CL</small>{shown.level}</span>
     <span className="career-stamp-text"><b>Dojo Record · {shown.diploma}</b><small>{stampLine(shown)}</small></span>
+  </>;
+  if (!onOpen && !recordOpen) return <div className="career-stamp">{face}<span className="sr-only">Clearance Level {shown.level}.</span></div>;
+  return <button type="button" className="career-stamp" onClick={onOpen ?? (() => navigate(DOJO_RECORD_ROUTE))}>
+    {face}
     <span className="sr-only">Clearance Level {shown.level}. Open your Dojo Record.</span>
     <i aria-hidden="true">›</i>
   </button>;
