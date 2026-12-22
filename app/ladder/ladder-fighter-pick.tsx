@@ -10,6 +10,7 @@ import type { RunStartProps } from "./run-starts";
 import "./ladder-roster-search.css";
 import heroCards from "../../content/hero-cards.json";
 import { HeroCard } from "../ui/hero-card";
+import { PfScreen, usePfScreen } from "../ui/pf-screen";
 import { lastLadderFighter, rememberLadderFighter, useFirstVisit } from "../ui/first-visit";
 
 const ROSTER_FILTERS = ["All", "On loan", "Untried", "Passed"] as const;
@@ -72,21 +73,28 @@ export function FighterPick({ best, onStart, compact }: RunStartProps) {
     </button>;
   }} /></div>;
   const face = chosen ? portrait(chosen.catalogId) : undefined;
+  // On a phone held upright the pick is a screen (mobile app-feel #1): the heading heads it, the roster and its notes
+  // scroll in its body, and Clock in is the action row. Pinned elsewhere only once a fighter is chosen: before that the
+  // greyed bar would float over the references note (ladder-8).
+  const screen = usePfScreen();
+  const clockInRow = <div className={`field-clock-in${chosen && !screen ? " pf-pinned-cta" : ""}`}>
+    {chosen && <p className="field-chosen-note">{[owned.has(chosen.catalogId) ? "Owned" : "On loan", hp && `${hp} HP`, `${chosen.stats?.ATK ?? "—"} ATK`, `${chosen.stats?.DEF ?? "—"} DEF`, chosenRecord?.bestFloor ? `Best floor ${chosenRecord.bestFloor}` : "No runs yet"].filter(Boolean).join(" · ")}</p>}
+    <button type="button" className="button primary" disabled={!chosen} onClick={() => chosen && clockIn(chosen.catalogId)}>{chosen
+      ? <>{face && <img className="field-clock-in__face" src={face} alt="" {...facingProps(face)} />}<span>Clock in as {shortName(chosen.catalogId)}</span> <span aria-hidden="true">→</span></>
+      : "Pick a fighter to clock in"}</button>
+  </div>;
+  const heading = <h2 id="field-pick-title">Choose your field agent</h2>;
+  const pick = <>
+    {!chosen && <LadderHeroCard fighterId={FIGHTERS[0]?.catalogId} onClockIn={clockIn} />}
+    {!screen && heading}
+    <TodaysNotice compact={compact} />
+    {compact ? <>{strip}{finders}</> : <>{finders}{strip}</>}
+    <ReferencesNote best={best} compact={compact} />
+  </>;
+  if (screen) return <section className="field-pick is-screen" aria-labelledby="field-pick-title"><PfScreen head={heading} action={clockInRow}>{pick}</PfScreen></section>;
   return <>
-    <section className="field-pick" aria-labelledby="field-pick-title">
-      {!chosen && <LadderHeroCard fighterId={FIGHTERS[0]?.catalogId} onClockIn={clockIn} />}
-      <h2 id="field-pick-title">Choose your field agent</h2>
-      <TodaysNotice compact={compact} />
-      {compact ? <>{strip}{finders}</> : <>{finders}{strip}</>}
-      <ReferencesNote best={best} compact={compact} />
-    </section>
-    {/* Pinned only once a fighter is chosen: before that the greyed bar would float over the references note (ladder-8). */}
-    <div className={`field-clock-in${chosen ? " pf-pinned-cta" : ""}`}>
-      {chosen && <p className="field-chosen-note">{[owned.has(chosen.catalogId) ? "Owned" : "On loan", hp && `${hp} HP`, `${chosen.stats?.ATK ?? "—"} ATK`, `${chosen.stats?.DEF ?? "—"} DEF`, chosenRecord?.bestFloor ? `Best floor ${chosenRecord.bestFloor}` : "No runs yet"].filter(Boolean).join(" · ")}</p>}
-      <button type="button" className="button primary" disabled={!chosen} onClick={() => chosen && clockIn(chosen.catalogId)}>{chosen
-        ? <>{face && <img className="field-clock-in__face" src={face} alt="" {...facingProps(face)} />}<span>Clock in as {shortName(chosen.catalogId)}</span> <span aria-hidden="true">→</span></>
-        : "Pick a fighter to clock in"}</button>
-    </div>
+    <section className="field-pick" aria-labelledby="field-pick-title">{pick}</section>
+    {clockInRow}
   </>;
 }
 
