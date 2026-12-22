@@ -129,6 +129,41 @@ export function autoPlayStep(env, state, { steer = false } = {}) {
   return { action: best, steered: { steps: landing.steps, kind: landing.at ? kindOf(env, state, landing.at) : null } };
 }
 
+/** Choice sources that tell the story: their choices stay with the player, even on Auto-continue (lead, Dec 22). */
+const STORY_SOURCES = /* @__PURE__ */ new Set(["event"]);
+
+/**
+ * What Auto-continue also decides ("Auto plays the game, you read the story"; lead, Dec 22), or null where the decision
+ * stays with the player. It takes the gameplay stops by the published policy (autoAction): a gameplay choice (level-ups,
+ * card picks and removals, shops and other spaces, lap bonuses, rewards) by optionScore, a crossroads by the route's
+ * landing scores, and the pair to throw when the tray holds build dice by pairScore. Story scenes and event choices stay
+ * with the player; bouts are Auto-continue's own. `chore` says what was decided, for the board's "Auto took" line.
+ */
+export function autoChoreStep(env, state) {
+  if (state.status !== "active") return null;
+  const pending = state.queue[0];
+  if (pending?.kind === "choice" && !STORY_SOURCES.has(pending.source)) {
+    const action = autoAction(env, state);
+    return { action, chore: { kind: "choice", source: pending.source ?? null, option: action.option } };
+  }
+  if (pending?.kind === "branch") {
+    const action = autoAction(env, state);
+    return { action, chore: { kind: "branch", to: action.to } };
+  }
+  if (pending || state.thrown) return null;
+  const rolls = legalActions(env, state).filter((action) => action.type === "roll");
+  if (rolls.length < 2) return null;
+  const action = autoAction(env, state);
+  return { action, chore: { kind: "pair", pair: action.pair } };
+}
+
+/** The option the published policy would pick in the choice waiting now (an event's answer to pre-select), or null. */
+export function recommendedOption(env, state) {
+  const pending = state.queue[0];
+  if (state.status !== "active" || pending?.kind !== "choice") return null;
+  return autoAction(env, state).option ?? null;
+}
+
 /** Where a keep would end along the default route (for comparing keeps; a route move names its target kind). */
 function landingOfKeep(env, state, action) {
   const result = state.thrown.results[action.index];

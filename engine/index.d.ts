@@ -927,6 +927,13 @@ export declare function sceneTree(env: unknown, state: unknown, sceneId: unknown
  * then a story stop, a rest when HP is low, an event, treasure, a fight). Returns the action and, for a steered keep,
  * the steps and the kind of space it lands on, so the board can say "Auto-steer kept 4 (Rest stop)".
  */
+/** What Auto-continue decides besides rolling and steering: a gameplay choice, a crossroads, the pair to throw. */
+export declare function autoChoreStep(env: unknown, state: unknown): {
+    action: any;
+    chore: { kind: "choice"; source: string | null; option: number } | { kind: "branch"; to: string } | { kind: "pair"; pair: number[] };
+} | null;
+/** The option the published policy would pick in the choice waiting now, or null. */
+export declare function recommendedOption(env: unknown, state: unknown): number | null;
 export declare function autoPlayStep(env: unknown, state: unknown, { steer }?: {
     steer?: boolean;
 }): {
