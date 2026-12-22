@@ -20,7 +20,7 @@ import { sagaBackdrop, sagaNames, sagaPlaceName } from "./story-assets";
 import { ROLL_MS, spaceName, boutPay, boutsAhead, namedPrizes, decisionOf, deskItemView, goldStarsOf, levelUpPreviews, logNotes, travelOf, travelTimes, type Decision, type LogEntry, type Option, type RunAction, type RunEnv, type RunState } from "./story-view.ts";
 import { GambleWheel, type WheelDraw } from "./story-wheel";
 import { dropAhead, measureAhead, quickFileBout, useOddsList } from "./story-odds";
-import { levelUpAhead } from "./level-up-ahead";
+import { tierUpAhead } from "./tier-up-ahead";
 import { oddsChange } from "../../engine/story/odds.mjs";
 import { sagaTable } from "./story-launch";
 import { AutoContinueBar, runMerit, useStoryAutoContinue } from "./story-auto-continue";
@@ -276,9 +276,9 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
     act({ ...autoResultAction(run.state, result, how), ...extra, ...(pay ? { pay } : {}) });
     return payroll;
   };
-  // A watched bout's result is known when its reel opens: the level-up it leads to (if any) is measured ahead, from a
+  // A watched bout's result is known when its reel opens: the tier-up it leads to (if any) is measured ahead, from a
   // copy of the run; nothing is shown before the bout ends.
-  const foresee = (result: BoutResult) => { measureAhead(levelUpAhead(env, run.state, autoResultAction(run.state, result, "watched")), sagaTable()); };
+  const foresee = (result: BoutResult) => { measureAhead(tierUpAhead(env, run.state, autoResultAction(run.state, result, "watched")), sagaTable()); };
   const sceneTitle = decision.kind === "scene" ? (decision.outcome ? "After the bout" : decision.intro ? stamp ?? "A new lead" : decision.vs ? "Before the bell" : decision.halt ? "Story stop" : "Scene") : "";
   const quickFile = (odds: { win: number }) => {
     if (decision.kind !== "bout" || quickBusy) return;
