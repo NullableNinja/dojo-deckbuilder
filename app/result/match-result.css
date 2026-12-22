@@ -17,10 +17,9 @@
   .mr-paper h1:focus, .mr-paper h1:focus-visible { outline: none; }
 
   .mr-top { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; padding: max(10px, env(safe-area-inset-top)) 16px 0; }
-  .mr-mode, .mr-case { margin: 0; font: 700 14px/1.15 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+  .mr-mode { margin: 0; font: 700 14px/1.15 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
   .mr-mode { flex: 1; min-width: 0; color: var(--pf-ink-soft); }
   .mr-mode b { color: var(--pf-ink); }
-  .mr-case { flex: none; font-size: 13px; color: var(--pf-brass-text); }
 
   .mr-grid { flex: 1; display: grid; gap: 10px; align-content: start; padding: 4px 16px 12px; }
   .mr-headline h1 { margin: 0; font: 400 40px/1 var(--pf-display); letter-spacing: -.005em; color: var(--pf-ink); }
@@ -58,6 +57,8 @@
     box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--pf-surface) 82%, transparent), inset 0 0 0 4.5px currentColor; }
   .mr-stamp span { font: 700 12px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
   .mr-stamp b { font: 400 22px/1 var(--pf-impact); letter-spacing: .02em; text-transform: uppercase; }
+  /* The case number, inked into the stamp instead of a document header over the page (app-feel R3). */
+  .mr-stamp small { font: 700 12px/1 var(--pf-mono); letter-spacing: 0; }
   .mr-stamp[data-tone="ember"] { color: var(--pf-action-text); }
   .mr-stamp[data-tone="ink"] { color: var(--pf-ink); }
   .mr-stamp[data-tone="brass"] { color: var(--pf-brass-text); }
@@ -67,7 +68,9 @@
 
   /* The winner's line (a taped slip) or, on a loss, Sensei's tip with his portrait. */
   .mr-quote { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; margin: 0; padding: 8px 12px; border-left: 3px solid var(--pf-brass); }
-  .mr-quote:not(.is-tip) { grid-template-columns: 1fr; }
+  /* The winner's line is a speech bubble with its tail toward the card, not a blog's pull quote (app-feel R3). */
+  .mr-quote:not(.is-tip) { position: relative; grid-template-columns: 1fr; margin-bottom: 8px; border: 1.5px solid var(--pf-line-strong); border-radius: 14px; background: var(--pf-surface-raised); }
+  .mr-quote:not(.is-tip)::after { content: ""; position: absolute; left: 24px; bottom: -8px; width: 14px; height: 14px; rotate: 45deg; background: var(--pf-surface-raised); border-right: 1.5px solid var(--pf-line-strong); border-bottom: 1.5px solid var(--pf-line-strong); }
   .mr-quote blockquote { margin: 0; font-size: 15px; line-height: 1.3; font-style: italic; color: var(--pf-ink); }
   .mr-quote figcaption { margin-top: 3px; font: 700 12px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; color: var(--pf-ink-soft); }
   .mr-quote img { width: 44px; height: 44px; object-fit: cover; object-position: top; border: 1.5px solid var(--pf-line-strong); background: var(--pf-surface-dim); }
@@ -225,7 +228,6 @@
     .mr-receipt { --mr-receipt-pad-x: 12px; gap: 5px; padding: 10px var(--mr-receipt-pad-x) 16px; }
     .mr-receipt-merit { font-size: 24px; }
     .mr-tile { min-height: 44px; }
-    .mr-tile small { display: none; }
   }
   /* Tablet and desktop: one clipped-corner paper sheet over the dimmed board; sheets open as a right-hand drawer. */
   @media (min-width: 900px) {
@@ -267,5 +269,7 @@
     .mr-headline-takeaway .mr-folder-body { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .mr-headline-takeaway .mr-folder-label { display: none; }
     .mr-headline-takeaway .mr-folder-text { font-size: 14px; }
+    /* A phone's tiles are named by their titles alone: a caption wrapped to two lines in half a row (app-feel R4). */
+    .mr-tile small { display: none; }
   }
 }

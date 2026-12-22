@@ -14,7 +14,6 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type Rea
 import { careerStore, economy, type Payroll } from "../career/career";
 import { clearanceGoalLabel } from "../career/clearance-words";
 import { plural, rewardLabel } from "../career/career-labels";
-import { ClearanceEarned } from "../career/reward-amounts";
 import { CharacterCard, characterArt, type CharacterCardData } from "../cards/character-card";
 import { PayrollReceipt, PayrollSlip, refusalWords } from "../career/career-payroll";
 import { healthTier } from "../ui/hp-words.ts";
@@ -26,7 +25,6 @@ import { KoBeat } from "../mat/ko-beat";
 import { KoComic } from "../replay/ko-comic";
 import type { KoStory } from "../replay/ko-story.ts";
 import { levelMeritOf } from "./payroll-reveal";
-import { timesheetUsageWords } from "../career/timesheet-words";
 import { eventReturn, matchLabel } from "./match-events";
 import type { EngineGame, EngineSession, SavedSession } from "../mat/engine-session";
 import type { FiledMatch } from "./match-filing";
@@ -99,9 +97,10 @@ function TileIcon({ tile }: { tile: ResultTile }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>;
 }
 
-function Stamp({ stamp }: { stamp: ResultStamp }) {
+/** The verdict stamp, which also carries the case number: the page has no document header (app-feel R3). */
+function Stamp({ stamp, caseNo }: { stamp: ResultStamp; caseNo: string }) {
   return <span className="mr-stamp" data-shape={stamp.shape} data-tone={stamp.tone} data-long={stamp.mid.length > 7 || undefined} aria-hidden="true">
-    <span>{stamp.top}</span><b>{stamp.mid}</b><span>{stamp.bottom}</span>
+    <span>{stamp.top}</span><b>{stamp.mid}</b><span>{stamp.bottom}</span><small>#{caseNo}</small>
   </span>;
 }
 
@@ -212,7 +211,6 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
         <TermScope>
           <header className="mr-top">
             <p className="mr-mode"><b>{view.modeLine}</b>{allAuto && " · Auto played"}</p>
-            <p className="mr-case">Case {caseNumber(matchId)}</p>
           </header>
           <div className="mr-grid">
             <div className="mr-headline">
@@ -228,7 +226,7 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
               <div className="mr-card">
                 <CharacterCard fighter={me.character as unknown as CharacterCardData} lazy={false} />
                 {allAuto && <span className="mr-tape-clip" aria-hidden="true"><span className="mr-auto-tape">Auto played</span></span>}
-                <Stamp stamp={view.stamp} />
+                <Stamp stamp={view.stamp} caseNo={caseNumber(matchId)} />
               </div>
               <div className="mr-facts">
                 <ResultHp hp={me.hp} maxHp={me.maxHp} won={won} />
@@ -245,7 +243,7 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
               </figure> : winnerLine && <figure className="mr-quote">
                 <div><blockquote>“{winnerLine}”</blockquote><figcaption>{game.players[game.winner ?? 0].character.name}</figcaption></div>
               </figure>}
-              <Receipt kind={view.receipt} payroll={total} includes={extras.map((extra) => extra.label)} onOpen={(from) => open("pay", from)} />
+              <Receipt kind={view.receipt} payroll={total} onOpen={(from) => open("pay", from)} />
               <ReceiptNotes lines={notesOnReceipt} />
               {(verdict || notes) && <ResultPrimaryScope onClaim={setClaimed} onFold={fold}><div className="mr-verdict">{verdict}{notes}</div></ResultPrimaryScope>}
               {(view.tiles.length > 0 || redoable) && <nav className="mr-tiles" aria-label="More from this match">
@@ -325,7 +323,12 @@ function payrollSpoken(pay: Payroll | null, kind: string) {
 }
 
 /** The payroll as a stapled receipt: Merit once, the tickets and stubs as chips, the level meter or a Promoted line. */
-function Receipt({ kind, payroll: pay, includes = [], onOpen }: { kind: string; payroll: Payroll | null; includes?: string[]; onOpen: (from: HTMLElement) => void }) {
+/**
+ * The pay at a glance, as a phone app's summary card: the Merit, the level bar and what else was paid, one line each
+ * (app-feel R1). Everything else (the Clearance split, Merit only, the Timesheet, a folded verdict's pay) is in the
+ * "How it adds up" sheet, PayrollSlip, so the receipt is not a statement.
+ */
+function Receipt({ kind, payroll: pay, onOpen }: { kind: string; payroll: Payroll | null; onOpen: (from: HTMLElement) => void }) {
   const more = (label: string) => <button type="button" className="mr-receipt-more" onClick={(event) => onOpen(event.currentTarget)}><span>{label}</span><span className="mr-row-chevron" aria-hidden="true">›</span></button>;
   if (kind === "orientation") return <section className="mr-receipt" aria-label="Filed">
     <p className="mr-receipt-row"><span className="mr-receipt-label">Filed</span><span className="mr-receipt-paid" aria-hidden="true">Filed</span></p>
@@ -349,19 +352,14 @@ function Receipt({ kind, payroll: pay, includes = [], onOpen }: { kind: string; 
     </section>;
   }
   const chips = [pay.tickets ? `+${plural(pay.tickets, "Booster Ticket")}` : "", pay.stubs ? `+${plural(pay.stubs, "Ticket Stub")}` : ""].filter(Boolean);
-  const timesheet = pay.lines.find((line) => line.id === "timesheet" && !line.unpaid);
   return <section className="mr-receipt" aria-label="Payroll">
     <p className="mr-receipt-row">
       <span className="mr-receipt-label">Payroll</span>
       <span className="mr-receipt-merit">+{pay.merit}<small> <Term id="merit">Merit</Term></small></span>
       <span className="mr-receipt-paid" aria-hidden="true">Paid</span>
     </p>
-    <ClearanceEarned className="mr-receipt-note" points={levelMeritOf(pay)} />
-    {chips.length > 0 && <p className="mr-receipt-chips">{chips.map((chip) => <span key={chip}>{chip}</span>)}</p>}
     <LevelLine pay={pay} />
-    {(pay.meritOnly ?? 0) > 0 && <p className="mr-receipt-note">{pay.meritOnly} of it is <Term id="merit-only">Merit only</Term>.</p>}
-    {includes.length > 0 && <p className="mr-receipt-note">Includes the {includes.join(" and the ")}.</p>}
-    {timesheet && <p className="mr-receipt-note"><Term id="timesheet">Timesheet</Term>: {timesheetUsageWords(timesheet.used ?? 0, timesheet.allowance ?? 0)}{timesheet.carried ? ` · ${timesheet.carried} banked` : ""}.</p>}
+    {chips.length > 0 && <p className="mr-receipt-chips">{chips.map((chip) => <span key={chip}>{chip}</span>)}</p>}
     {more("How it adds up")}
   </section>;
 }
@@ -403,7 +401,6 @@ function LevelLine({ pay }: { pay: Payroll }) {
   const next = milestone ? { at: milestone.quarter, words: milestone.rewards.map(rewardLabel).join(", ") } : { at: 100, words: clearanceGoalLabel(progress) };
   return <div className="mr-meter">
     <p className="mr-meter-label"><b><Term id="clearance-level">Clearance Level</Term> {progress.level}</b><span>{(now - progress.floor).toLocaleString()} / {progress.span.toLocaleString()}</span></p>
-    <p className="mr-receipt-note">{Math.max(0, progress.next - now).toLocaleString()} Merit to {clearanceGoalLabel(progress)}.</p>
     <span className="mr-meter-track">
       {gained > 0 && <span className="mr-meter-gain-tag" style={{ left: `${Math.min(Math.max(after, 8), 92)}%` }} aria-hidden="true">+{gained.toLocaleString()}</span>}
       <span className="mr-meter-bar" role="img" aria-label={`${Math.round(after)} per cent of the way to ${clearanceGoalLabel(progress, true)}${gained > 0 ? `, ${gained.toLocaleString()} points from this match` : ""}`}>
