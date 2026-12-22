@@ -18,7 +18,7 @@ test("Today leads with the fight (W2-05): one \"N things open\" line, no chip li
 
 test("a term's ⓘ chip is a 24px ring with a 44 x 44px pad; a chip row's chips are 44px tall (A11Y-D24)", () => {
   const css = read("app/ui/term.css");
-  assert.match(css, /\.term-info \{ position: relative; display: inline-grid; place-items: center; width: 24px; height: 24px;/);
+  assert.match(css, /\.term-info \{ position: relative; z-index: 1; display: inline-grid; place-items: center; width: 24px; height: 24px;/);
   assert.match(css, /\.term-info::after \{ content: ""; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; transform: translate\(-50%, -50%\); \}/, "44px, centred, whatever the ring's border");
   assert.match(css, /\.term-chip \{[^}]*min-height: 44px;/);
   assert.match(css, /\.term-info\[aria-expanded="true"\] \{ color: var\(--pf-on-action\); background: var\(--pf-action\);/, "the open glyph is on-action ink, never white on salmon");
