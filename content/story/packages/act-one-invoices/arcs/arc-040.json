@@ -7,7 +7,7 @@
   ],
   "act": "II",
   "cover": "covers/act-ii",
-  "tease": "Something in the equipment cage is thumping in four-four time.",
+  "tease": "Something in the equipment cage is knocking. It would like a word, and it has only thumps to say it with.",
   "opensAfter": {
     "allOf": [
       {
@@ -25,14 +25,16 @@
     ]
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-040-1",
-    "ch-040-2",
-    "ch-040-3",
-    "ch-040-4"
+    "ch-040-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-007",
+      "tease": "The crash dummy in the test lab has been listed as equipment longer than anyone."
+    }
+  ],
   "keepsake": {
     "offer": 3
   },
@@ -46,5 +48,6 @@
       }
     ]
   },
-  "path": "key"
+  "path": "key",
+  "format": "case"
 }
