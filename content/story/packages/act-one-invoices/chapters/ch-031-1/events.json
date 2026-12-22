@@ -1,0 +1,789 @@
+[
+  {
+    "id": "ch-031-1-c01-two-bills",
+    "title": "Two Bills, One Bag",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-031-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "STUDENT: 1. PUNCHES RECEIVED: 4,000. EQUIPMENT: 1. PUNCHES ABSORBED: 4,000. TOTAL: TWICE."
+      }
+    ],
+    "options": [
+      {
+        "label": "Circle “twice”",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Keep both for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-031-1-c02-coat",
+    "title": "Not a Coat Rack",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-031-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Please don't hang your coat on me. I have a coat rack's posture, not its ambitions.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Bring a real coat rack",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Write it on the door",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-031-1-c03-january",
+    "title": "Every January",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-031-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“A man came in every January and kept his resolution until the third time he hit me. I kept mine longer.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask what Bobby's resolution was",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Note it for the Board",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-031-1-c04-inventory-check",
+    "title": "Inventory Check",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-031-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Inventory check tonight: all equipment by the door to be counted and tagged. The inventory clerk will start with the sentry."
+      }
+    ],
+    "options": [
+      {
+        "label": "Meet the clerk on the mat",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Count Bobby as a member instead",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-031-1-c05-handshake",
+    "title": "No Handshakes",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-031-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Shake his hand.” “He hasn't got one.” “Then what do I do?” “Ask him.” “Ask him what?” “Exactly.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask Bobby how he'd like to be greeted",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Write the answer by the door",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-031-1-c06-sand",
+    "title": "The Sand in His Base",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-031-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "On Bobby's base, a sticky note in Karen's hand: SAND CHECKED. HE SAYS IT'S FINE. HE WOULD KNOW."
+      }
+    ],
+    "options": [
+      {
+        "label": "Top up the sand",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Leave a second note: THANK YOU",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-031-1-c07-serial-number",
+    "title": "Serial Number",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-031-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Bobby asked me to read him his serial number. I did. He said it was a lovely number, and not his name."
+      }
+    ],
+    "options": [
+      {
+        "label": "Write his name over it",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Keep both on his record",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-031-1-c08-auditor-bobby",
+    "title": "Just Reconciling",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-031-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! Equipment can't be a student. Can it? I'd love someone to tell me it can.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Tell the Auditor it can",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-told-student"
+          }
+        ]
+      },
+      {
+        "label": "Hand over the depreciation bill",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-031-1-c09-roster",
+    "title": "The Roster",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-031-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "TONIGHT'S ROSTER: 14 STUDENTS. 1 SENTRY. Somebody has drawn a line from SENTRY up to STUDENTS."
+      }
+    ],
+    "options": [
+      {
+        "label": "Go over the line in ink",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Walk the long way round the roster",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-031-1-c10-first-no",
+    "title": "The First No",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-031-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. A student asked Bobby for a round. Bobby said no. The student said, “Oh. Okay.” Nothing else happened."
+      }
+    ],
+    "options": [
+      {
+        "label": "Read it into the record twice",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.bobby-first-no"
+          }
+        ]
+      },
+      {
+        "label": "Thank the student",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-031-1-c11-practice-round",
+    "title": "One Round, Asked",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-031-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "A pupil asks Bobby for one round. Bobby says yes. The pupil looks so surprised to be answered that they forget to start."
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar the pupil yourself first",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Pin the slip to the door",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-031-1-c12-door-at-night",
+    "title": "The Door at Night",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-031-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Half past eleven. Bobby is still at the door after closing. He says he likes to see who comes back."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave the light on for him",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Note the time for the Board",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-031-1-c13-face",
+    "title": "His Face",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-031-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“I wanted to know if my face changes when I say no. It doesn't. I think that's fine.”"
+      },
+      {
+        "delivery": "cast",
+        "text": "He won't say what it looks like inside. Not yet."
+      }
+    ],
+    "options": [
+      {
+        "label": "Tell him it's a good face",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.bobby-face"
+          }
+        ]
+      },
+      {
+        "label": "Ask what he'd change",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-031-1-c14-sign",
+    "title": "Ask the Sentry First",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-031-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "The new sign by the door says ASK THE SENTRY FIRST. Under it, in smaller letters: HE MIGHT SAY NO."
+      }
+    ],
+    "options": [
+      {
+        "label": "Underline the small letters",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Add: AND THAT'S FINE",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-031-1-c15-warranty",
+    "title": "Warranty Expired",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-031-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "SUPPLY COMPANY: WARRANTY ON TRAINING BAG EXPIRED 11 YEARS AGO. BAG STILL OPERATIONAL. BAG HAS OPINIONS."
+      }
+    ],
+    "options": [
+      {
+        "label": "File it under “person”",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Send the opinions back to the company",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-031-1-c16-two-lines",
+    "title": "Two Lines",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-031-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Policy: one person, one line on the register. Bobby has two: one as a student, one as equipment. He asks to keep one."
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep the student line",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep both for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-031-1-c17-trolley",
+    "title": "The Trolley",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-031-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "A trolley is booked to move the equipment by the door tomorrow. The trolley's owner would like a word with the sentry."
+      }
+    ],
+    "options": [
+      {
+        "label": "Meet her on the mat",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Move the booking to never",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-031-1-c18-front-office",
+    "title": "FRONT OFFICE",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-031-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Both bills carry the rubber stamp, FRONT OFFICE. No staple holes. Upstairs bills twice without signing for it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Lay them beside Clip's promotion",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.bobby-plain-stamp"
+          }
+        ]
+      },
+      {
+        "label": "File them together",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  }
+]
