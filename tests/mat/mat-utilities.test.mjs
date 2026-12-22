@@ -6,9 +6,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { turnEndedSince, turnExchange } from "../../app/mat/turn-exchange.ts";
+import { tableMatSource } from "../helpers/mat-source.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
-const table = read("app/mat/match-table.tsx");
+const table = tableMatSource();
 const footer = table.slice(table.indexOf('<footer className="qd-mat-utilities"'), table.indexOf("</footer>", table.indexOf('<footer className="qd-mat-utilities"')));
 
 test("the utilities bar is More and Auto; every other tool is an item in the More menu", () => {
@@ -17,7 +18,8 @@ test("the utilities bar is More and Auto; every other tool is an item in the Mor
   const outside = footer.replace(menu, "");
   assert.doesNotMatch(outside, /<button/, "no tool button outside the menu besides Auto");
   assert.match(outside, /\{!over && <AutoButton auto=\{auto\} variant="desk" \/>\}/);
-  assert.match(menu, /onClick=\{fromMoreMenu\(requestLeave\)\} aria-haspopup=\{onKeep && !over \? "dialog" : undefined\}/, "Leave still says when it opens a dialog");
+  assert.match(menu, /onClick=\{fromMoreMenu\(leave\)\} aria-haspopup=\{leaveAsks \? "dialog" : undefined\}/, "Leave still says when it opens a dialog");
+  assert.match(table, /leave=\{requestLeave\} leaveAsks=\{Boolean\(onKeep && !over\)\}/, "it asks first when the match can be kept");
 });
 
 test("on a tablet More and Auto share the tools column in two equal cells; no third column, no floating sound chip", () => {
