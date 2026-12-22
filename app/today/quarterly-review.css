@@ -152,5 +152,6 @@
   .bout-reel:has(.qr-call) .reel-standee img { height: clamp(56px, 8vh, 88px); }
   .qr-call { gap: 8px; }
   .qr-call-takeover { flex-wrap: nowrap; margin-top: 8px; }
+  .qr-call-takeover .button { flex: none; white-space: nowrap; }
   .qr-call-takeover span { flex: 1 1 auto; font-size: 13px; line-height: 1.3; }
 }
