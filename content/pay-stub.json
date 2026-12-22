@@ -1,0 +1,15 @@
+{
+  "$comment": "The Pay stub (case study proposal 10; docs/decisions/pay-stub-names.md): one sheet, in the Field Agent card, of each currency a career holds and what it is for, one line each. A line names a Field Manual term (content/field-manual.json) and carries that term's `name` and filled one-line `gist`, stored here so opening the stub loads no rules (tests/career/pay-stub.test.mjs fails if they drift from the Manual: a rename is a Manual edit, then this copy). `label`, when present, is what the stub shows instead of the name, for a line that holds less than the whole term (counted Merit). `holds` says where the amount is read: `merit` (Merit that counted toward your level), `merit-only`, `petty-cash` (the Supply Cabinet balance; negative when owed), `wallet` (the career wallet, by the term's id) or null (no amount on the stub). `enabled` false keeps the sheet hidden until the owner approves the names.",
+  "enabled": false,
+  "title": "Pay stub",
+  "lede": "What you hold, and what each one is for.",
+  "lines": [
+    { "term": "merit", "holds": "merit", "label": "Counted Merit", "name": "Merit", "gist": "Career points: they raise your Clearance Level and fill your Petty Cash" },
+    { "term": "merit-only", "holds": "merit-only", "name": "Merit only", "gist": "Merit that is yours to keep but does not raise your level" },
+    { "term": "petty-cash", "holds": "petty-cash", "name": "Petty Cash", "gist": "Spending money that your Merit fills" },
+    { "term": "booster-ticket", "holds": "wallet", "name": "Booster Ticket", "gist": "Opens one booster" },
+    { "term": "ticket-stub", "holds": "wallet", "name": "Ticket Stub", "gist": "3 stubs make a ticket" },
+    { "term": "foil-sheet", "holds": "wallet", "name": "Foil Sheet", "gist": "Draws one foil" },
+    { "term": "gold-star", "holds": null, "name": "Gold Star", "gist": "Spend it in the Card Forge or on a fighter's Personnel File" }
+  ]
+}

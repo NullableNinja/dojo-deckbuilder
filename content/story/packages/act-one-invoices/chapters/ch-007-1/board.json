@@ -28,7 +28,8 @@
       "kind": "witness",
       "x": 10.51,
       "y": 83.39,
-      "objective": true
+      "objective": true,
+      "label": "A torn test-log page"
     },
     {
       "id": "t04",
@@ -106,7 +107,8 @@
       "kind": "witness",
       "x": 82.81,
       "y": 8.84,
-      "objective": true
+      "objective": true,
+      "label": "A torn test-log page"
     },
     {
       "id": "t15",
@@ -149,7 +151,9 @@
       "id": "t20",
       "kind": "treasure",
       "x": 85.45,
-      "y": 71.83
+      "y": 71.83,
+      "objective": true,
+      "label": "A torn test-log page"
     },
     {
       "id": "t21",
@@ -190,7 +194,8 @@
       "x": 42.24,
       "y": 40.32,
       "wing": "side-office",
-      "objective": true
+      "objective": true,
+      "label": "A torn test-log page"
     },
     {
       "id": "a4",

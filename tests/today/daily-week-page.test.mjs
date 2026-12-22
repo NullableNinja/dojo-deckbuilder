@@ -18,13 +18,13 @@ const MONDAY = Date.UTC(2026, 11, 21) / DAY_MS; // Monday 21 December 2026
 const withRule = (enabled) => ({ ...packs.earnRules, ideas: { ...packs.earnRules.ideas, rules: packs.earnRules.ideas.rules.map((rule) => (rule.id === RULE ? { ...rule, enabled } : rule)) } });
 const paidSet = (days, extra = []) => { const ids = new Set([...days.map(dailyReceiptId), ...extra]); return (id) => ids.has(id); };
 
-test("the page is dark until the owner switches it on: no page, no pay", () => {
+test("the page is switched on (WP-5 decided), and its one switch still turns it off", () => {
   assert.deepEqual([WEEK_DAYS, config.weekPage.certifyAt], [7, 5], "a calendar week; five certify it");
   assert.equal(config.weekPage.pockets, undefined, "the week's length is not a content knob");
-  assert.equal(weekPageOn(), false, "content ships the rule off");
-  assert.deepEqual(weekPageReward(), {});
-  assert.equal(weekPageOn(withRule(true)), true);
-  assert.deepEqual(weekPageReward(withRule(true)), { "foil-sheet": 1 }, "the proposed reward: a Foil Sheet");
+  assert.equal(weekPageOn(), true, "content switches the rule on");
+  assert.deepEqual(weekPageReward(), { "foil-sheet": 1 }, "the decided reward: one Foil Sheet");
+  assert.equal(weekPageOn(withRule(false)), false);
+  assert.deepEqual(weekPageReward(withRule(false)), {});
 });
 
 test("a week runs Monday to Sunday", () => {
@@ -73,9 +73,25 @@ test("switched on, a certified page pays a Foil Sheet once through the reward do
   assert.equal(sheets(), before + 1, "never twice");
 });
 
-test("switched off (as shipped), a full page pays nothing and stays uncertified", () => {
-  const days = [MONDAY, MONDAY + 1, MONDAY + 2, MONDAY + 3, MONDAY + 4];
+test("on the live config, each certified week pays exactly one Foil Sheet, once", () => {
+  const nextMonday = MONDAY + 7;
+  const days = [MONDAY, MONDAY + 1, MONDAY + 2, MONDAY + 3, MONDAY + 4, MONDAY + 5, nextMonday, nextMonday + 1, nextMonday + 2, nextMonday + 3];
   const { store, career } = careerWithDays(packs.earnRules, days);
+  const sheets = () => store.get().state.wallet["foil-sheet"] ?? 0;
+  const before = sheets();
+  for (const day of [MONDAY + 4, MONDAY + 5, MONDAY + 6]) certifyWeekPage(career, day);
+  assert.equal(sheets(), before + 1, "the first week: five or six filed, certified once, however often it is asked");
+  assert.equal(certifyWeekPage(career, nextMonday + 3), null, "the next week has four: not yet");
+  assert.equal(sheets(), before + 1);
+  store.fileIdeaPay("daily-bout", dailyReceiptId(nextMonday + 4), { card: collectionKey(dailyChallenge(nextMonday + 4).card.catalogId) });
+  assert.equal(certifyWeekPage(career, nextMonday + 4)?.eligible, true, "its fifth card certifies it");
+  certifyWeekPage(career, nextMonday + 6);
+  assert.equal(sheets(), before + 2, "one Foil Sheet a certified week");
+});
+
+test("switched off, a full page pays nothing and stays uncertified", () => {
+  const days = [MONDAY, MONDAY + 1, MONDAY + 2, MONDAY + 3, MONDAY + 4];
+  const { store, career } = careerWithDays(withRule(false), days);
   const before = store.get().state.wallet["foil-sheet"] ?? 0;
   assert.equal(certifyWeekPage(career, MONDAY + 4)?.eligible, false);
   assert.equal(store.get().state.wallet["foil-sheet"] ?? 0, before);

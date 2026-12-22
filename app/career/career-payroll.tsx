@@ -171,7 +171,10 @@ function FiledSlip({ payroll, motion, startDelay, ceremony }: { payroll: Payroll
   const meterMerit = useTally(shown.merit, still, 900);
   useSlipFoley(beats, done, still, levelled);
 
-  const meterNext = shown.meter.level === input.before.level ? economy.levelProgress(input.meritAfter - levelMeritOf(payroll)).next : economy.levelProgress(meritAfter).next;
+  // The level the meter shows, read as the other meters read it: Merit into this level of the level's span (app/career/level-meter.tsx).
+  const meterLevel = shown.meter.level === input.before.level ? economy.levelProgress(input.meritAfter - levelMeritOf(payroll)) : economy.levelProgress(meritAfter);
+  const meterNext = meterLevel.next === null ? null : meterLevel.next - meterLevel.floor;
+  const meterInto = Math.max(0, meterMerit - meterLevel.floor);
   const headline = `+${payroll.merit} Merit${payroll.tickets ? ` · +${plural(payroll.tickets, "Booster Ticket")}` : ""}${payroll.stubs ? ` · +${plural(payroll.stubs, "Ticket Stub")}` : ""}`;
   const skipNow = () => { skip(); headingRef.current?.focus(); };
   // New fighters and Bosses are unmasked on their own stage once the slip has filed.
@@ -198,7 +201,7 @@ function FiledSlip({ payroll, motion, startDelay, ceremony }: { payroll: Payroll
     {levelled && <SlipLevelUp level={payroll.levelAfter} levelUps={levelUps} state={shown.levelUpShown ? (finished ? " is-filed" : " is-burst") : " is-pending"} />}
     {quarters.length > 0 && <SlipMilestones quarters={quarters} />}
     {(payroll.stamps?.length ?? 0) > 0 && <SlipCardStamps stamps={payroll.stamps!} />}
-    <SlipWallet payroll={payroll} wallet={wallet} shown={shown} finished={finished} meterMerit={meterMerit} meterNext={meterNext} marks={marks} />
+    <SlipWallet payroll={payroll} wallet={wallet} shown={shown} finished={finished} meterMerit={meterInto} meterNext={meterNext} marks={marks} />
     {!finished && <button type="button" className="button ghost payroll-skip" onClick={(event) => { event.stopPropagation(); skipNow(); }}>Skip</button>}
     {ceremony && finished && levelled && !ceremonyDone && <LevelUpCeremony level={payroll.levelAfter} rewards={levelRewards} motion={motion} onDone={() => { setCeremonyDone(true); if (!unlocks.length) headingRef.current?.focus(); }} />}
     {ceremony && finished && (ceremonyDone || !levelled) && unlocks.length > 0 && !revealDone && <UnlockReveal unlocks={unlocks} level={payroll.levelAfter} motion={motion} onDone={() => { setRevealDone(true); headingRef.current?.focus(); }} />}

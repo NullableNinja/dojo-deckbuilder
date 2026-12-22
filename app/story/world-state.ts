@@ -16,13 +16,13 @@ export const currentWorldFlags = (): Set<string> => worldFlags(stored());
 /** The variant a World Change gave a location's look, or null. */
 export const currentWorldVariant = (location: string): string | null => worldVariant(stored(), location);
 
-/** The Bulletins pinned on Home until read. */
+/** The Bulletins pinned on the Department Bulletin until read. */
 export const pinnedBulletins = () => { const world = worldState(stored()); return world.bulletins.filter((bulletin: { id: string }) => world.pinned.includes(bulletin.id)); };
 
 /** Whether content gated on the world (`requires: { worldFlag }`) may show with these flags. */
 export const allowedByWorld = (requires: unknown, flags: Set<string> = currentWorldFlags()) => worldAllows(requires as never, flags);
 
-/** A pinned Bulletin read on Home: it stays in the Saga's World changes list, unpinned (a write of the Saga's record). */
+/** A pinned Bulletin, once read on the Department Bulletin: it stays in the Saga's World changes list, unpinned (a write of the Saga's record). */
 export function markBulletinRead(id: string) {
   try {
     const saga = JSON.parse(stored() ?? "null");

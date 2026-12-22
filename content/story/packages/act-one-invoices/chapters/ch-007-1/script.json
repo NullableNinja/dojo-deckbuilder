@@ -17,74 +17,83 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "caption",
-          "text": "On Monday I declined to witness a salvage order. On Wednesday the office collected its pens from my desk.",
-          "delivery": "night_book"
+          "delivery": "night_book",
+          "text": "Entry. The test lab, two doors down from the cage. Davey knocked me awake to meet a colleague.",
+          "id": "o1",
+          "onstage": []
         },
         {
-          "id": "b2",
-          "kind": "caption",
-          "text": "The Agent found me a pen from Parry’s apron. It leaves a second mark whenever it smells gravy.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b3",
-          "kind": "caption",
-          "text": "Recall notice. Return Unit C-07 for experimental use. Consent is on file.",
-          "delivery": "narrator_caption"
-        },
-        {
-          "id": "b4",
-          "kind": "caption",
-          "text": "The box for the subject’s signature is blank.",
-          "delivery": "narrator_caption"
-        },
-        {
-          "id": "b5",
-          "kind": "line",
-          "text": "Did they ask the blank box? I’ve been standing right here.",
-          "speaker": "DDB-CHR-CORE-007"
-        },
-        {
-          "id": "b6",
-          "kind": "line",
-          "text": "I have taken seven thousand hits. There was a plaque for the wall I landed against.",
-          "speaker": "DDB-CHR-CORE-007"
-        },
-        {
-          "id": "b7",
-          "kind": "line",
-          "text": "Let me write the next test, Agent. Start with a condition I can change.",
-          "speaker": "DDB-CHR-CORE-007"
-        },
-        {
-          "id": "b8",
-          "kind": "line",
-          "text": "Hypothesis. I can request a stop and the test will actually stop.",
-          "speaker": "DDB-CHR-CORE-007"
-        },
-        {
-          "id": "b9",
-          "kind": "line",
-          "text": "Equipment. One notebook. One stop card. One person willing to read it.",
-          "speaker": "DDB-CHR-CORE-007"
-        },
-        {
-          "id": "b10",
           "kind": "action",
-          "text": "You open Broski’s envelope to the heat-trial schedule. Beneath it is a receipt for C-07."
+          "text": "In the lab stands C-07, the Dojo's crash test dummy. It has taken seven thousand hits, every one for somebody else's test.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-007"
+          ]
         },
         {
-          "id": "b11",
+          "kind": "caption",
+          "delivery": "memo",
+          "text": "Recall notice: “Return Unit C-07 for a heat trial. Consent on file.” The box for the dummy's own signature is blank.",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-007"
+          ]
+        },
+        {
           "kind": "line",
-          "text": "Dude, I wanted my name on the flyer. I missed that yours was on the receipt. Can we start again with the asking part?",
-          "speaker": "DDB-CHR-CORE-012"
+          "speaker": "DDB-CHR-CORE-007",
+          "text": "Did they ask the blank box? I've been standing right here. Agent, help me make a stop card, so the next test is one I can end.",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-007"
+          ]
+        },
+        {
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "Where does C-07's stop card go?",
+          "options": [
+            {
+              "label": "On its chest, where its own hand can reach it",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.c07-card-in-reach"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.c07-holds-its-stop"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "Pinned to the Board's file, where nobody can lose it",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.c07-card-filed"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.c07-stop-on-file"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "ch-007-1.mid": {
-      "backdrop": "permit-office-rooftop-garden",
+      "backdrop": "ergonomics-test-lab",
       "legacyIds": [],
       "cast": [
         {
@@ -98,27 +107,44 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "The lab issued a recall. The sponsor bought a claim on my left knee and chest. The same page calls all my dents parts.",
-          "speaker": "DDB-CHR-CORE-007"
+          "speaker": "DDB-CHR-CORE-007",
+          "text": "The lab and a sponsor bought a salvage claim on me. It calls my dents parts. Every dent I have was somebody else's result.",
+          "id": "m1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "Every dent I have was somebody else's result.",
-          "speaker": "DDB-CHR-CORE-007"
+          "speaker": "DDB-CHR-CORE-012",
+          "text": "I'm Broski. I do fire, safely, mostly. Dude, I wanted my name on the heat-trial flyer. I didn't see yours was on the receipt.",
+          "id": "m2"
         },
         {
-          "id": "b3",
           "kind": "line",
-          "text": "The heat data would be spectacular. I'd get a graph. I'd have to be the graph.",
-          "speaker": "DDB-CHR-CORE-007"
+          "speaker": "DDB-CHR-CORE-007",
+          "text": "Davey's register says “Yes” in his own words. Then my file can say “stop” in mine.",
+          "id": "m3",
+          "when": {
+            "worldFlag": "world.davey-spoke-for-himself"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-007",
+          "text": "Davey sits in the box for people now. I would like to stand in it too.",
+          "id": "m3b",
+          "when": {
+            "worldFlag": "world.davey-listed-as-person"
+          }
+        },
+        {
+          "kind": "action",
+          "text": "Torn pages of C-07's test log lie all over the lab. Each one shows a test it never chose. Three would make a case.",
+          "id": "m4"
         }
       ]
     },
     "ch-007-1.pre-boss": {
-      "backdrop": "permit-office-rooftop-garden",
+      "backdrop": "ergonomics-test-lab",
       "legacyIds": [],
       "cast": [
         {
@@ -126,38 +152,38 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-012",
+          "id": "DDB-CHR-CORE-036",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "b1",
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-036",
+          "text": "I'm the Rebooter. I fix machines that won't let go. The lab screen starts a test as you open it, so I added a stop button.",
+          "id": "p1"
+        },
+        {
           "kind": "action",
-          "text": "C-07 studies the box marked SUBJECT on the proposed test schedule, then sets down the pen."
+          "text": "C-07 lowers one finger and presses Stop. The counter holds. The fan stops mid-note. For once, the test is the one that waits.",
+          "id": "p2"
         },
         {
-          "id": "b2",
-          "kind": "line",
-          "text": "I've asked to hit things. I have never once asked not to be hit. I'm asking now. A normal spar. No accelerants, no surprise combustion.",
-          "speaker": "DDB-CHR-CORE-007"
-        },
-        {
-          "id": "b3",
-          "kind": "line",
-          "text": "If I give the stop signal, the experiment ends.",
-          "speaker": "DDB-CHR-CORE-007"
-        },
-        {
-          "id": "b4",
           "kind": "caption",
-          "text": "Entered: C-07's request for a normal spar with a stop signal. The first request on its file.",
-          "delivery": "minutes"
+          "delivery": "minutes",
+          "text": "Entered: C-07's request for a normal spar, with a stop signal of its own. The first request on its file.",
+          "id": "p3"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-012",
+          "text": "Deal, dude. You call stop and the trial ends. The sponsor can take notes from outside the mat.",
+          "id": "p4"
         }
       ]
     },
     "ch-007-1.vs": {
-      "backdrop": "permit-office-rooftop-garden",
+      "backdrop": "ergonomics-test-lab",
       "legacyIds": [],
       "cast": [
         {
@@ -171,10 +197,10 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Deal, dude. You call stop and the trial ends. The sponsor can take notes from outside the mat.",
-          "speaker": "DDB-CHR-CORE-012"
+          "speaker": "DDB-CHR-CORE-012",
+          "text": "Agent, you're in C-07's shell tonight. When it says stop, we stop. That's the whole trial.",
+          "id": "v1"
         }
       ]
     },
@@ -195,41 +221,71 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "The trial stopped before I melted. Agent, write “subject requested.” I want to see it in the result.",
-          "speaker": "DDB-CHR-CORE-007"
+          "speaker": "DDB-CHR-CORE-007",
+          "text": "The trial stopped before I melted. Agent, write “subject requested.” I want it in the result.",
+          "id": "w1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "I turned it off on the first ask. Know what’s weird? I was still standing there afterwards. We could’ve done that ages ago.",
-          "speaker": "DDB-CHR-CORE-012"
+          "speaker": "DDB-CHR-CORE-012",
+          "text": "I turned it off on the first ask. Know what's weird? I was still standing there afterwards.",
+          "id": "w2"
         },
         {
-          "id": "b3",
           "kind": "caption",
-          "text": "Salvage Opportunities Bureau. Sale authorized. No street address.",
-          "delivery": "minutes"
+          "delivery": "night_book",
+          "text": "C-07 keeps its stop card on its chest. It taps the card once, to check it is still there.",
+          "id": "w3",
+          "when": {
+            "flag": "arc.c07-card-in-reach"
+          }
         },
         {
-          "id": "b4",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "The stop card is in the Board's file now, with C-07's own mark on it.",
+          "id": "w3b",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.c07-card-filed"
+              },
+              {
+                "notFlag": "arc.c07-card-in-reach"
+              }
+            ]
+          }
+        },
+        {
           "kind": "action",
-          "text": "You pin the receipt where C-07 can see the buyer and the empty signature box together.",
+          "text": "The chest decal lifts at one corner. C-07 nods, and you peel it. Underneath, folded small: a salvage order on a stranger's letterhead.",
+          "id": "w4",
           "cue": {
             "visual": "reveal"
           }
         },
         {
-          "id": "b5",
+          "kind": "action",
+          "text": "SALVAGE OPPORTUNITIES BUREAU. Under it, the Administrator's endorsement to carry it out here: no name, three staple holes in a row.",
+          "id": "w5"
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "The Bureau sold the claim and the lab bought it. The office upstairs only stamped it, like a landlord's agent. I pinned the letterhead up.",
+          "id": "w6"
+        },
+        {
           "kind": "line",
-          "text": "My first finding is that no worked. My second is that somebody has been paid for me. I need room for two findings.",
-          "speaker": "DDB-CHR-CORE-007"
+          "speaker": "DDB-CHR-CORE-007",
+          "text": "Finding one: “No” works. Finding two: somebody bought a claim on me. The Rebooter's shop keeps a list like mine. Agent, go and look.",
+          "id": "w7"
         }
       ]
     },
     "ch-007-1.lost": {
-      "backdrop": "permit-office-rooftop-garden",
+      "backdrop": "ergonomics-test-lab",
       "legacyIds": [
         "007-chapter-1:defeat"
       ],
@@ -245,16 +301,16 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Trial stopped. That's a complete result, bro.",
-          "speaker": "DDB-CHR-CORE-007"
+          "speaker": "DDB-CHR-CORE-007",
+          "text": "Trial stopped. That's a complete result, Agent.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
+          "speaker": "DDB-CHR-CORE-012",
           "text": "Good data, dude. Reset the trial, not your feelings.",
-          "speaker": "DDB-CHR-CORE-012"
+          "id": "l2"
         }
       ]
     }
