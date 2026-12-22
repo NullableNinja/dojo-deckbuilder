@@ -48,8 +48,6 @@
   .qd-choice__result { color: var(--pf-ink-soft); font-size: 12px; font-weight: 700; line-height: 1.35; }
 
   .qd-choice__zones button:hover, .qd-choice__options button:hover { border-color: var(--pf-ink); transform: translateY(-2px); box-shadow: 0 4px 0 var(--pf-line-strong); }
-  /* Pressed while its answer runs after the paint (app/mat/press-then-run.ts): a still pose, no transition. */
-  .qd-choice :is(.qd-choice__zones, .qd-choice__options, .qd-choice__secondary) button[data-pressing] { border-color: var(--pf-action); transform: translate(2px, 2px); box-shadow: none; transition: none; }
   .qd-choice__zones button:focus-visible, .qd-choice__options button:focus-visible, .qd-choice__secondary button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 
   .qd-choice__secondary { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding-top: 12px; border-top: 1px dashed var(--pf-line-strong); }
