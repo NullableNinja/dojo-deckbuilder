@@ -24,14 +24,17 @@
     /* How far the raised PLAY tab stands over the bar, and the one bottom every pinned button rides at: clear of the bar,
        of PLAY's rise and of the auto-battle pop-up (design study W1-07). */
     --pf-fab-rise: 12px;
-    --pf-pinned-bottom: calc(var(--pf-thumb-bar-space) + var(--pf-fab-rise) + 8px + var(--pf-dock-space, 0px));
+    /* How far PLAY reaches over the bar: its rise plus its current-page marker (8px above it). The page's foot and every
+       pinned button clear it, so nothing ends under the stamp (mobile re-score #2). */
+    --pf-fab-overhang: calc(var(--pf-fab-rise) + 8px);
+    --pf-pinned-bottom: calc(var(--pf-thumb-bar-space) + var(--pf-fab-overhang) + var(--pf-dock-space, 0px));
     --pf-mobile-header-space: calc(var(--pf-shell-top) + env(safe-area-inset-top, 0px));
     scroll-padding-top: calc(var(--pf-mobile-header-space) + 8px);
     /* Focus and scrollIntoView land clear of the bar, and of a pinned dock when the page has one (A11Y-K1): each dock
        sets --pf-pinned-dock-height (its own height, never 0 while it is pinned), and the padding then adds the dock's
        lift above the bar too. min(h * 1000, lift) is the lift for any dock and 0 for none, so pages without one keep
        the bar's padding. */
-    scroll-padding-bottom: calc(var(--pf-thumb-bar-space) + 8px + var(--pf-pinned-dock-height, 0px) + min(var(--pf-pinned-dock-height, 0px) * 1000, var(--pf-pinned-bottom) - var(--pf-thumb-bar-space)));
+    scroll-padding-bottom: calc(var(--pf-thumb-bar-space) + var(--pf-fab-overhang) + var(--pf-pinned-dock-height, 0px) + min(var(--pf-pinned-dock-height, 0px) * 1000, var(--pf-pinned-bottom) - var(--pf-thumb-bar-space)));
   }
   /* A live match owns the whole screen: no bar, and the top bar folds to its pull tab. */
   :root:has(.site-frame--match) { --pf-shell-bar: 0px; --pf-fab-rise: 0px; --pf-mobile-header-space: 0px; }
@@ -39,7 +42,7 @@
   @media (max-width: 860px) { :root:has(.page-tabs-shell.is-sticky) { scroll-padding-top: calc(var(--pf-mobile-header-space) + 52px + 8px); } }
 
   /* The page's foot clears the bar and the auto-battle pop-up (--pf-dock-space, set by app/mat/live-bout-dock.tsx). */
-  .site-frame { padding-bottom: calc(var(--pf-thumb-bar-space) + var(--pf-dock-space, 0px)); }
+  .site-frame { padding-bottom: calc(var(--pf-thumb-bar-space) + var(--pf-fab-overhang) + var(--pf-dock-space, 0px)); }
   .back-to-top { bottom: calc(var(--pf-thumb-bar-space) + 16px + var(--pf-dock-space, 0px)); }
   .pf-pinned-cta, .play-ready { bottom: var(--pf-pinned-bottom); }
   /* A pinned row (not a lone button) carries a canvas backing, so the page never shows through behind it. */
