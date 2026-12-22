@@ -1,0 +1,5 @@
+✗ home-new-desktop-dark.png: size 2880x1800 -> 2880x1812
+✗ home-new-desktop-light.png: size 2880x1800 -> 2880x1812
+✗ home-new-tablet-dark.png: size 1640x2360 -> 1640x2372
+✗ home-new-tablet-light.png: size 1640x2360 -> 1640x2372
+8 identical, 4 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/f5/shots2/new-step2-diff
