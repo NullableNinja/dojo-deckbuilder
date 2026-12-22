@@ -1,6 +1,6 @@
 // Bosses V3 balance (docs/bosses-v3.md §8, stack review P6: docs/decisions/bosses-v3-p6.md), measured on the seeded
 // engine and the shipped content by scripts/measure/boss-v3-bands.mjs. Slow tier (tests/slow-tests.json). The bands are
-// for Certified Auto, per fixed team and 96 seeds each, a fight's number being the median over the four teams; the
+// for Balanced Auto (the agent the mat plays a Boss Blitz bout with), per fixed team and 96 seeds each, a fight's number being the median over the four teams; the
 // Student floor and the memo-off control read 96 seeds shared out over the teams; the Regional Manager is played for
 // every week of 2027 by every team, with the week's Equipment, as the review deals it. Seeds and teams are fixed, so
 // every number is the same on every run. The gate is a ratchet, like npm run health: the bands are the targets, and

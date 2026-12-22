@@ -7,7 +7,7 @@ import { bandBaseline, bandProblems, bandRegressions } from "../../scripts/measu
 
 const report = (caseRate, rivalAuto = 88) => ({
   roster: [{ id: "a-rival", stage: "rival", auto: rivalAuto, byTeam: [rivalAuto], memoOff: 80, student: 75 }],
-  ladder: { auto: 40, byTeam: [40], randomTeams: 25, student: 20 },
+  ladder: { auto: 40, byTeam: [40], playerTeams: { p10: 25, median: 55, p90: 70, lowest: 20 }, student: 20 },
   cases: [{ id: "one", auto: caseRate }, { id: "two", auto: 35 }],
   raid: { median: 70, over120: 15, fullKill: 1 },
 });
