@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-002-1.open": {
-      "backdrop": "projection-training-suite",
+      "backdrop": "concrete-stairwell-between-departments",
       "legacyIds": [
         "002-chapter-1:preMatch"
       ],
@@ -11,89 +11,89 @@
           "side": "right"
         },
         {
-          "id": "DDB-CHR-CORE-009",
+          "id": "DDB-CHR-CORE-030",
           "side": "left"
         }
       ],
       "beats": [
         {
-          "id": "v03-field-agent",
-          "kind": "action",
-          "text": "You open the Baron’s file beneath the chandelier. The usher catches a drip in a cup holding three uncollected ticket stubs."
-        },
-        {
-          "id": "v03-act-open",
           "kind": "caption",
           "delivery": "night_book",
-          "text": "I received the receipts for three deposits. The clerk asked where to put the other two audiences. I referred her to the one hall."
+          "text": "Entry. Under the locked door at the top of our stairs: three booking slips for one Saturday night, each stamped EXCLUSIVE.",
+          "id": "o1",
+          "onstage": []
         },
         {
-          "id": "b1",
-          "kind": "caption",
-          "text": "Exclusive, says The Last Dance booking. I have two more exclusive shows in my tray, all for the same door.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b2",
-          "kind": "caption",
-          "text": "The Baron has fitted an extra clasp to his cape in case the dress rehearsal involves disappointment.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b3",
           "kind": "line",
-          "text": "Agent, I require a chandelier clearance. My last entrance left half of my trousers in the chandelier’s custody.",
-          "speaker": "DDB-CHR-CORE-002"
+          "speaker": "DDB-CHR-CORE-030",
+          "text": "I'm reading every invoice myself. All two thousand. I owe them that. This one isn't a bill, Agent. It's a poster.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-030"
+          ]
         },
         {
-          "id": "b4",
-          "kind": "caption",
-          "text": "Events desk notice. Any act leaving the floor must lodge a ceiling bond.",
-          "delivery": "narrator_caption"
-        },
-        {
-          "id": "b5",
           "kind": "action",
-          "text": "You put the requested bond beside the Baron’s budget. His locker would cover it if the buyer didn’t look inside."
+          "text": "On the poster, mid-somersault: Baron von Backflip, an acrobat in a crimson cape. Small print: “Banned for life from the Last Dance.”",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-002"
+          ]
         },
         {
-          "id": "b6",
           "kind": "line",
-          "text": "I have been banned from finer ceilings than this.",
-          "speaker": "DDB-CHR-CORE-002"
+          "speaker": "DDB-CHR-CORE-002",
+          "text": "Banned for one chandelier! Now three crowds think they have bought my comeback, and the hall seats one of them. Agent, help me.",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-002"
+          ]
         },
         {
-          "id": "b7",
-          "kind": "line",
-          "text": "I’ve never been charged for the prospect of not reaching one.",
-          "speaker": "DDB-CHR-CORE-002"
-        },
-        {
-          "id": "b8",
-          "kind": "line",
-          "text": "I told them there was more to the Baron than that fall. I even put it on the poster. It is an excellent poster.",
-          "speaker": "DDB-CHR-CORE-002"
-        },
-        {
-          "id": "b9",
-          "kind": "action",
-          "text": "Dan turns up for rehearsal carrying a small record sleeve. The poster in your hand has the exact typeface printed on his sleeve."
-        },
-        {
-          "id": "b10",
-          "kind": "action",
-          "text": "The poster says EXCLUSIVE. The old record sleeve has hand-drawn arrows showing guests both ways in."
-        },
-        {
-          "id": "b11",
-          "kind": "line",
-          "text": "Baby, somebody sold our dance floor. Come stand on it with me while we can still hear who it belongs to.",
-          "speaker": "DDB-CHR-CORE-009"
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "Three crowds, one hall. What does the Baron tell the door?",
+          "options": [
+            {
+              "label": "The truth: one show, and everyone may watch it",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.baron-told-the-door"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.baron-told-the-truth"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "Nothing yet: the slips go to the Board first",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.baron-kept-the-slips"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.baron-slips-on-file"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "ch-002-1.mid": {
-      "backdrop": "mail-canal-sorting-dock",
+      "backdrop": "no-parking-loading-dock",
       "legacyIds": [],
       "cast": [
         {
@@ -107,27 +107,44 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "The events desk sold the Saturday hall. I promised each audience the finest finale of its life. Three times. With variations.",
-          "speaker": "DDB-CHR-CORE-002"
+          "speaker": "DDB-CHR-CORE-009",
+          "text": "Baby, I spun records at the Last Dance the night the Baron took the chandelier down. I slowed the record so he'd land on the beat.",
+          "id": "m1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "Val traced the Saturday trouble to the night the copier went strange.",
-          "speaker": "DDB-CHR-CORE-009"
+          "speaker": "DDB-CHR-CORE-002",
+          "text": "And I landed! On the downbeat, in a shower of crystal. They banned us both. Superb timing. Terrible furniture.",
+          "id": "m2"
         },
         {
-          "id": "b3",
           "kind": "line",
-          "text": "One Saturday booking in her ledger came out as three, and the events desk sold every copy as exclusive.",
-          "speaker": "DDB-CHR-CORE-009"
+          "speaker": "DDB-CHR-CORE-002",
+          "text": "I hear Parry let a pupil fall and get up alone. Quite right. A fall you get up from is half of a trick.",
+          "id": "m3",
+          "when": {
+            "worldFlag": "world.parry-let-steve-fall"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-002",
+          "text": "I hear Parry asks before he catches anyone. Civilised. Nobody asked me. A chandelier simply caught me.",
+          "id": "m3b",
+          "when": {
+            "worldFlag": "world.parry-asked-steve-first"
+          }
+        },
+        {
+          "kind": "action",
+          "text": "Captain Cone, a solemn man in a huge orange cone hat, has closed the car park. Every coat now comes in the front way, past the coat check.",
+          "id": "m4"
         }
       ]
     },
     "ch-002-1.pre-boss": {
-      "backdrop": "mail-canal-sorting-dock",
+      "backdrop": "projection-training-suite",
       "legacyIds": [],
       "cast": [
         {
@@ -141,20 +158,31 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "action",
-          "text": "The Baron spreads Saturday's three posters across the stage and tries to stand on all of them. He nearly manages it."
+          "text": "Saturday. Three crowds reach the hall door at once, holding three posters for three different shows. The hall seats one hundred and fifty.",
+          "id": "p1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "Very well, a dance-fight to settle the closing number. The victor closes the show; the other gets a perfectly respectable spotlight.",
-          "speaker": "DDB-CHR-CORE-002"
+          "speaker": "DDB-CHR-CORE-002",
+          "text": "Dan, I have three finales and one floor. Play the slow record. We'll dance the duet, and the room will get one real show.",
+          "id": "p2"
+        },
+        {
+          "kind": "action",
+          "text": "Dan drops the needle. The Baron leaps, turns once in the air and lands on the downbeat, on the floor. Nothing falls from the ceiling.",
+          "id": "p3"
+        },
+        {
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "Entered: one show, performed in full. The two crowds without seats watched it from the steps.",
+          "id": "p4"
         }
       ]
     },
     "ch-002-1.vs": {
-      "backdrop": "mail-canal-sorting-dock",
+      "backdrop": "projection-training-suite",
       "legacyIds": [],
       "cast": [
         {
@@ -168,10 +196,10 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "Winner closes Saturday's show. Deal. A collision with the drum kit counts as a percussion solo.",
-          "speaker": "DDB-CHR-CORE-009"
+          "speaker": "DDB-CHR-CORE-009",
+          "text": "Agent, you're in the Baron's boots tonight. I play the beat and you land on it. Whoever's standing at the end takes the bow.",
+          "id": "v1"
         }
       ]
     },
@@ -192,53 +220,71 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "An undisputed closing number. Dan, you may have the opening, the middle, and the first chance to read my deductible.",
-          "speaker": "DDB-CHR-CORE-002"
+          "speaker": "DDB-CHR-CORE-002",
+          "text": "A landing, with witnesses! Agent, here is my cape ticket from the coat check. Do read it. I never read anything I'm given.",
+          "id": "w1"
         },
         {
-          "id": "b2",
-          "kind": "line",
-          "text": "The Last Dance was my club. I know who sold it. Agent, turn the booking round. That’s his name on this one too.",
-          "speaker": "DDB-CHR-CORE-009"
-        },
-        {
-          "id": "b3",
-          "kind": "line",
-          "text": "Lord Leasehold knocked down the club. Now the same man charges the Dojo for the space above our heads.",
-          "speaker": "DDB-CHR-CORE-009"
-        },
-        {
-          "id": "b4",
           "kind": "action",
-          "text": "You open the bond. Fairly Reasonable Mutual. The spring-lock letterhead matches."
-        },
-        {
-          "id": "b5",
-          "kind": "caption",
-          "text": "Exclusion. Ceiling already damaged at the Wellness Exhibition. Cause recorded as a folding chair. Date, ten years earlier.",
-          "delivery": "minutes",
+          "text": "Pink ticket 412. The booking says one hundred and fifty guests, exclusive. The coat check gave out three colours of ticket, past 400.",
+          "id": "w2",
           "cue": {
             "visual": "reveal"
           }
         },
         {
-          "id": "b6",
-          "kind": "caption",
-          "text": "The insurer has known about the same hole this whole time.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "On the back, the events desk's terms: “Deposits held by Events. Crew paid on completion.” At two in the morning, the crew is still sweeping.",
+          "id": "w3"
         },
         {
-          "id": "b7",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Three bookings for one evening. The ticket says Events holds every deposit. I wrote down the crew's names. Nobody has paid them.",
+          "id": "w4"
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "The crowds without seats stayed on the steps all night. The Baron bowed to the steps last, and lowest.",
+          "id": "w5",
+          "when": {
+            "flag": "arc.baron-told-the-door"
+          }
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "The three slips are in the Board's file, pinned to pink ticket 412.",
+          "id": "w5b",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.baron-kept-the-slips"
+              },
+              {
+                "notFlag": "arc.baron-told-the-door"
+              }
+            ]
+          }
+        },
+        {
           "kind": "line",
-          "text": "I’m glad someone made it official. I didn’t want the audience thinking it had fallen in for me.",
-          "speaker": "DDB-CHR-CORE-002"
+          "speaker": "DDB-CHR-CORE-009",
+          "text": "Same as the old club, baby. The record stops, somebody sells the floor, and the sweepers go home with nothing.",
+          "id": "w6"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-002",
+          "text": "Agent, a comedian has been handed a script for an interview about tonight. I should like to know who wrote his lines.",
+          "id": "w7"
         }
       ]
     },
     "ch-002-1.lost": {
-      "backdrop": "mail-canal-sorting-dock",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "002-chapter-1:defeat"
       ],
@@ -254,16 +300,16 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "You beat me on the beat. That's an intolerable pun.",
-          "speaker": "DDB-CHR-CORE-002"
+          "speaker": "DDB-CHR-CORE-002",
+          "text": "I fell. Beautifully. Write down the beauty, Agent. The fall can look after itself.",
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
-          "text": "You can have another number. Nobody gets another chandelier.",
-          "speaker": "DDB-CHR-CORE-009"
+          "speaker": "DDB-CHR-CORE-009",
+          "text": "Lift the needle and start the side again. The floor's still here.",
+          "id": "l2"
         }
       ]
     }

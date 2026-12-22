@@ -1,31 +1,4 @@
 {
-  "ch-002-3": {
-    "ch-002-3.open": {
-      "after": [
-        {
-          "id": "v05-iii-baron-unused-ticket",
-          "kind": "action",
-          "text": "At the hall door a guest shows you a ticket with its stub still attached. You show her where Carl set up the refund table."
-        }
-      ],
-      "lines": {},
-      "before": []
-    },
-    "ch-002-3.won": {
-      "lines": {
-        "b4": "The guest with the ticket's still here. Every refund request goes to Room 6. All I can give her is this stamp. Pending.",
-        "b6": "Three shows and three deposits, baby. The building has a cover charge and the front door only opened once."
-      },
-      "before": [],
-      "after": [
-        {
-          "id": "v05-iii-baron-pay-tray",
-          "kind": "action",
-          "text": "After closing, you pass an usher putting the last mop away. She checks the pay tray before putting on her coat. It's empty."
-        }
-      ]
-    }
-  },
   "ch-028-2": {
     "ch-028-2.won": {
       "lines": {

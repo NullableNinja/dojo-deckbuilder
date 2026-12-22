@@ -17,7 +17,7 @@ export const DEMO = {
     saga: {
       acts: ["I"], arcs: ["arc-parry", "arc-bento", "arc-006", "arc-033", "arc-005"],
       // What players may play (owner, Dec 18): an act not listed here is coming soon (engine/story/availability.mjs).
-      actStatus: { I: "live", II: "live" },
+      actStatus: { I: "live", II: "live", III: "live" },
       // The Night Book page that closes an act (RT-P3): Ida's entry, at most four lines, each from the act's own cases.
       actPages: {
         I: {
@@ -58,5 +58,7 @@ export const DEMO = {
     caseArc("arc-033", "DDB-CHR-CORE-033"), caseArc("arc-005", "DDB-CHR-CORE-005"),
     // Act II, case by case (S3): each goes live as it ships; the rest of the act stays coming soon.
     caseArc("arc-040", "DDB-CHR-CORE-040"), caseArc("arc-007", "DDB-CHR-CORE-007"), caseArc("arc-036", "DDB-CHR-CORE-036"), caseArc("arc-026", "DDB-CHR-CORE-026"), caseArc("arc-031", "DDB-CHR-CORE-031"), caseArc("arc-037", "DDB-CHR-CORE-037"), caseArc("arc-012", "DDB-CHR-CORE-012"), caseArc("arc-019", "DDB-CHR-CORE-019"), caseArc("arc-018", "DDB-CHR-CORE-018"),
+    // Act III, case by case (S4): key line first.
+    caseArc("arc-002", "DDB-CHR-CORE-002"),
   ],
 };

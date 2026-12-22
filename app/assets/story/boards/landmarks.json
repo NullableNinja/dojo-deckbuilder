@@ -48,7 +48,7 @@
         "x": 50.648,
         "y": 48.516
       },
-      "label": "Triple booking posters",
+      "label": "Three EXCLUSIVE posters",
       "labelX": 62.407,
       "labelY": 59.557,
       "x": 62.407,
@@ -61,7 +61,7 @@
         "x": 55.185,
         "y": 27.63
       },
-      "label": "Crimson cape",
+      "label": "Coat-check ticket",
       "labelX": 65.37,
       "labelY": 36.901,
       "x": 65.37,
@@ -74,134 +74,11 @@
         "x": 22.593,
         "y": 65.234
       },
-      "label": "Ceiling bond slip",
+      "label": "Box office window",
       "labelX": 32.778,
       "labelY": 74.505,
       "x": 32.778,
       "y": 70.208
-    }
-  ],
-  "ch-002-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 56.574,
-        "y": 16.849
-      },
-      "label": "Taped landing square",
-      "labelX": 68.333,
-      "labelY": 27.891,
-      "x": 68.333,
-      "y": 22.708
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 52.222,
-        "y": 57.318
-      },
-      "label": "Refreshment table",
-      "labelX": 62.407,
-      "labelY": 66.589,
-      "x": 62.407,
-      "y": 62.292
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 46.296,
-        "y": 69.193
-      },
-      "label": "Rig access door",
-      "labelX": 56.481,
-      "labelY": 78.464,
-      "x": 56.481,
-      "y": 74.167
-    }
-  ],
-  "ch-002-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 68.307
-      },
-      "label": "Taped duet square",
-      "labelX": 50.556,
-      "labelY": 79.349,
-      "x": 50.556,
-      "y": 74.167
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 17.734
-      },
-      "label": "Lobby refund desk",
-      "labelX": 65.37,
-      "labelY": 27.005,
-      "x": 65.37,
-      "y": 22.708
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 37.526
-      },
-      "label": "Cone-lined hall entrance",
-      "labelX": 32.778,
-      "labelY": 46.797,
-      "x": 32.778,
-      "y": 42.5
-    }
-  ],
-  "ch-002-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 21.019,
-        "y": 54.453
-      },
-      "label": "Lighting booth",
-      "labelX": 32.778,
-      "labelY": 65.495,
-      "x": 32.778,
-      "y": 60.312
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 58.148,
-        "y": 27.63
-      },
-      "label": "Shared bow marks",
-      "labelX": 68.333,
-      "labelY": 36.901,
-      "x": 68.333,
-      "y": 32.604
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 67.214
-      },
-      "label": "Plumed pen",
-      "labelX": 32.778,
-      "labelY": 76.484,
-      "x": 32.778,
-      "y": 72.188
     }
   ],
   "ch-003-1": [
