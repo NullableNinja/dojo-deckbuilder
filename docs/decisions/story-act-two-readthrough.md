@@ -44,3 +44,7 @@ The read-through found none of these:
 - a later-order name in a side case (the all-files grep, torn pages included);
 - a junior used as a Carbon or sparring target;
 - a narrator line resolving a reveal.
+
+## RT2-10. Template beats are written per case
+
+The Auditor, refusal, policy and visitor beats (c08, c13, c16, c17) had grown a shared template ("I'd love someone to tell me…", "won't say more. Not yet.", "Policy: one…", "would like a word… has brought"). C-07 keeps the originals, as the first case to use them; Hollow, Clip, Bobby, the squirrels and Broski now say it their own way. The line-reuse test watches those phrases by name, so a later case can't slip back into the template; "Just reconciling!" stays the Auditor's house refrain.
