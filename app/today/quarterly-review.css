@@ -48,6 +48,13 @@
 .qr-meter-notches .is-reached span { color: var(--pf-ink-soft); }
 .qr-meter-notches .is-next { top: -5px; width: 4px; height: 24px; background: var(--pf-action); }
 .qr-meter-notches .is-next span { top: 26px; color: var(--pf-action-text); font-weight: 800; }
+/* A number too close to the one before it (V3's 95 and 100) hangs on a second row, its notch drawn down to it as a
+   leader, so no two numbers print over each other (lead review of #370). */
+.qr-meter-bar:has(.is-low) { padding-bottom: 33px; }
+.qr-meter-notches .is-low { height: 33px; }
+.qr-meter-notches .is-next.is-low { height: 37px; }
+.qr-meter-notches .is-low span { top: 35px; }
+.qr-meter-notches .is-next.is-low span { top: 39px; }
 .qr-rewards { display: grid; gap: 4px; margin: 0 0 10px; padding-left: 20px; }
 /* W2-08: the Manager's Equipment as a dossier chip, one button (art, name, first rule, a chevron) that opens the card. */
 .qr-equipment { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; grid-area: equipment; width: 100%; max-width: 30rem; min-height: 64px; padding: 6px 10px 6px 6px; text-align: left; color: var(--pf-ink); background: var(--pf-surface); border: 2px solid var(--pf-line-strong); border-left: 6px solid var(--pf-manila-deep); border-radius: 4px 10px 6px 4px; box-shadow: 3px 4px 0 var(--pf-line-strong); font: inherit; cursor: pointer; transition: translate .12s ease, box-shadow .12s ease; }
@@ -79,9 +86,6 @@
 .qr-details p { margin: 0 0 8px; max-width: 65ch; }
 .qr-briefing { font-style: italic; }
 .qr-panel :is(button, select, summary):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
-.qr-verdict { padding: 12px 14px; border-left: 4px solid var(--pf-brass); background: var(--pf-surface); }
-.qr-verdict p { margin: 4px 0 10px; }
-.qr-verdict .button { min-height: 44px; margin-top: 8px; }
 @media (max-width: 860px) {
   .qr-panel { grid-template-columns: minmax(0, 1fr) clamp(104px, 35vw, 186px); grid-template-areas: "heading heading" "manager portrait" "equipment equipment" "body body"; padding: 13px; gap: 14px 10px; }
   .qr-header h1 { font-size: clamp(33px, 9vw, 56px); }
@@ -142,3 +146,11 @@
 .qr-call-takeover { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0 0; }
 .qr-call-takeover .button { min-height: 44px; }
 .qr-call-takeover span { flex: 1 1 26ch; color: var(--pf-ink-soft); font-size: 14px; }
+/* A narrow portrait phone (360x800): a smaller fight picture, a tighter call and Take over beside its words, so the
+   whole call, Take over included, sits inside the pop-up without scrolling (lead review of #370). */
+@media (max-width: 420px) and (orientation: portrait) {
+  .bout-reel:has(.qr-call) .reel-standee img { height: clamp(56px, 8vh, 88px); }
+  .qr-call { gap: 8px; }
+  .qr-call-takeover { flex-wrap: nowrap; margin-top: 8px; }
+  .qr-call-takeover span { flex: 1 1 auto; font-size: 13px; line-height: 1.3; }
+}

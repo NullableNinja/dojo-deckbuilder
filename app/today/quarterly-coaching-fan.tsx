@@ -9,7 +9,24 @@ import { fanSlots } from "../mat/hand-layouts";
 import { COACHING, PLANS, currentPlan, planById, reviewDamage, type CoachedReview } from "./quarterly-coaching";
 
 type Milestone = { damage: number };
-export type Notch = { damage: number; at: number; state: "reached" | "next" | "ahead" };
+/** `low`: the number hangs on a second row, because the notch before it is too close for both numbers to fit. */
+export type Notch = { damage: number; at: number; state: "reached" | "next" | "ahead"; low: boolean };
+
+/**
+ * How far apart two notch numbers on one row must be, in percent of the bar: a number is at most 3 digits of 11px mono
+ * (about 20px) plus a 4px gap, on the narrowest bar the meter draws (240px: the week's scorecard on a 360px phone).
+ * V3's 95 and 100 are 3.8% apart, so 100 drops to the second row.
+ */
+export const LABEL_GAP_PERCENT = 10;
+
+/** Which notch numbers drop to the second row: a number goes low when the last number on the top row is too close. */
+function lowLabels(places: readonly number[]) {
+  let lastTop = -Infinity;
+  return places.map((at) => {
+    if (at - lastTop >= LABEL_GAP_PERCENT) { lastTop = at; return false; }
+    return true;
+  });
+}
 
 /**
  * Every milestone as a notch on a bar running from 0 to the table's top milestone: `at` is its place in percent, the
@@ -18,10 +35,13 @@ export type Notch = { damage: number; at: number; state: "reached" | "next" | "a
 export function milestoneNotches(milestones: readonly Milestone[], damage: number, isReached = (threshold: number) => damage >= threshold) {
   const top = Math.max(1, ...milestones.map((milestone) => milestone.damage));
   const nextIndex = milestones.findIndex((milestone) => !isReached(milestone.damage));
+  const places = milestones.map((milestone) => Math.round((milestone.damage / top) * 1000) / 10);
+  const low = lowLabels(places);
   const notches: Notch[] = milestones.map((milestone, index) => ({
     damage: milestone.damage,
-    at: Math.round((milestone.damage / top) * 1000) / 10,
+    at: places[index],
     state: index === nextIndex ? "next" : isReached(milestone.damage) ? "reached" : "ahead",
+    low: low[index],
   }));
   return { top, notches, next: nextIndex >= 0 ? milestones[nextIndex] : undefined };
 }
@@ -36,7 +56,7 @@ export function MilestoneMeter({ damage, milestones, isReached, label }: { damag
     <p className="qr-meter-next">{nextMilestoneWords(next)}</p>
     <div className="qr-meter-bar">
       <progress max={top} value={Math.min(damage, top)} aria-label={`${label}: ${damage} of ${top} damage`} />
-      <ol className="qr-meter-notches" aria-hidden="true">{notches.map((notch) => <li key={notch.damage} className={`is-${notch.state}`} style={{ "--notch-at": `${notch.at}%` } as CSSProperties}>
+      <ol className="qr-meter-notches" aria-hidden="true">{notches.map((notch) => <li key={notch.damage} className={`is-${notch.state}${notch.low ? " is-low" : ""}`} style={{ "--notch-at": `${notch.at}%` } as CSSProperties}>
         <span>{notch.damage}</span>
       </li>)}</ol>
     </div>
@@ -52,9 +72,15 @@ export function coachingFanCards(current: string) {
   return PLANS.map((plan, index) => ({ id: plan.id, name: plan.name, call: plan.call, current: plan.id === current, rotate: arc[index].rotate, drop: arc[index].drop }));
 }
 
-/** Where focus goes when the fan closes: back where it was, else the reel's Skip, else its first control (the finish). */
+/**
+ * Where focus goes when the fan closes: back where it was when the fan opened if that is inside the reel, else the
+ * reel's Skip, else its first control (the finish button once the bout is over). Never outside the reel: the page
+ * behind the modal is inert, and focus left there falls to <body>.
+ */
 function restoreFocus(previous: Element | null, reel: Element | null) {
-  const target = previous?.isConnected && previous !== document.body ? previous : reel?.querySelector(".bout-reel__skip") ?? reel?.querySelector(".bout-reel__controls button");
+  if (!reel) return;
+  const back = previous?.isConnected && reel.contains(previous) ? previous : null;
+  const target = back ?? reel.querySelector(".bout-reel__skip") ?? reel.querySelector(".bout-reel__controls")?.querySelector("button");
   (target as HTMLElement | null | undefined)?.focus({ preventScroll: true });
 }
 
@@ -66,9 +92,14 @@ export function CoachCall({ review, beats, names, milestones, onCall, onTakeOver
   useEffect(() => {
     const previous = document.activeElement;
     const reel = currentRef.current?.closest(".bout-reel") ?? null;
-    // Plain focus scrolls the card into view: on a short landscape screen the reel scrolls and the fan sits below its fold.
-    currentRef.current?.focus();
-    return () => { window.requestAnimationFrame(() => restoreFocus(previous, reel)); };
+    // A frame later, so the card keeps focus on a resumed break: there the reel opens its modal in its own effect, which
+    // runs after this one and focuses the dialog's first control. Plain focus scrolls the card into view: on a short
+    // landscape screen the reel scrolls and the fan sits below its fold.
+    const frame = window.requestAnimationFrame(() => { currentRef.current?.focus(); });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.requestAnimationFrame(() => restoreFocus(previous, reel));
+    };
   }, []);
   const last = beats.at(-1);
   const current = currentPlan(review);

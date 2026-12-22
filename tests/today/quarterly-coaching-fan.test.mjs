@@ -10,7 +10,7 @@ import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { assertThreeToOne, tokenOf } from "../helpers/theme-contrast.mjs";
 
-const { CoachCall, MilestoneMeter, coachingFanCards, milestoneNotches, nextMilestoneWords } = await import("../../app/today/quarterly-coaching-fan.tsx");
+const { CoachCall, LABEL_GAP_PERCENT, MilestoneMeter, coachingFanCards, milestoneNotches, nextMilestoneWords } = await import("../../app/today/quarterly-coaching-fan.tsx");
 const { coach, currentPlan, playStretch, startReview } = await import("../../app/today/quarterly-coaching.ts");
 const { attemptMilestones, weeklySetup } = await import("../../app/today/quarterly-raid.ts");
 const { EngineSession } = await import("../../app/mat/engine-session.ts");
@@ -117,4 +117,37 @@ test("the card that takes focus when a call opens is scrolled into view (a short
   const source = readFileSync(new URL("../../app/today/quarterly-coaching-fan.tsx", import.meta.url), "utf8");
   assert.match(source, /currentRef\.current\?\.focus\(\);/, "the opening focus is a plain focus(), which scrolls");
   assert.doesNotMatch(source, /currentRef\.current\?\.focus\(\{ preventScroll: true \}\)/);
+});
+
+// The narrowest bar the meter draws: the week's scorecard on a 360px phone, measured in the shots (242px; the break's bar
+// is 280px). A notch number is at most 3 digits of 11px mono, about 20px wide.
+const NARROWEST_BAR_PX = 240;
+const LABEL_PX = 20;
+
+/** The smallest gap, in px on the narrowest bar, between two notch numbers on the same row (the last is right-aligned). */
+function minimumLabelGap(notches) {
+  const span = (notch, index) => {
+    const centre = (notch.at / 100) * NARROWEST_BAR_PX;
+    return index === notches.length - 1 ? [NARROWEST_BAR_PX - LABEL_PX, NARROWEST_BAR_PX] : [centre - LABEL_PX / 2, centre + LABEL_PX / 2];
+  };
+  let gap = Infinity;
+  for (const low of [false, true]) {
+    const row = notches.map((notch, index) => ({ notch, box: span(notch, index) })).filter(({ notch }) => notch.low === low);
+    for (let index = 1; index < row.length; index += 1) gap = Math.min(gap, row[index].box[0] - row[index - 1].box[1]);
+  }
+  return gap;
+}
+
+test("no two notch numbers on a row overlap at 360: V3's 100 drops below 95; today's table stays on one row", () => {
+  const v3 = milestoneNotches(weeklyBoss.milestonesByBossRevision["3"], 0).notches;
+  assert.deepEqual(v3.map((notch) => notch.low), [false, false, false, true, false], "only 100, 3.8% after 95, goes low");
+  assert.ok(minimumLabelGap(v3) >= 4, `V3's numbers keep at least 4px apart on a 240px bar (got ${minimumLabelGap(v3)}px)`);
+  const v1 = milestoneNotches(weeklyBoss.milestones, 0).notches;
+  assert.deepEqual(v1.map((notch) => notch.low), [false, false, false, false, false]);
+  assert.ok(minimumLabelGap(v1) >= 4);
+  assert.equal(LABEL_GAP_PERCENT, Math.ceil(((LABEL_PX + 4) / NARROWEST_BAR_PX) * 100), "the gap rule is the label width plus 4px on the narrowest bar");
+  const markup = renderToStaticMarkup(h(MilestoneMeter, { damage: 60, milestones: weeklyBoss.milestonesByBossRevision["3"], label: "This attempt" }));
+  assert.equal([...markup.matchAll(/<li class="is-[a-z]+( is-low)?"/g)].length, 5, "every notch keeps its mark");
+  assert.match(markup, /<li class="is-ahead is-low"[^>]*><span>100<\/span>/);
+  assert.match(markup, /<p class="qr-meter-next">Next milestone: 65 damage<\/p>/);
 });
