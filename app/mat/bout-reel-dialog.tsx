@@ -15,7 +15,7 @@ import { closeModal, openModal } from "../ui/modal-dialog";
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { cardMotionDisabled } from "../cards/card-motion";
 import { playFoley } from "../ui/paper-foley";
-import { blockedRun, type ReelBeat, type ReelStatus } from "./bout-reel";
+import { blockedRun, spokenLine, type ReelBeat, type ReelStatus } from "./bout-reel";
 import { REEL_OPENING_MS, reelBeatMs, reelLandsAtMs } from "./reel-timing";
 import { KO_HOLD_MS, KO_WORD } from "./impact";
 import { BoutReel, captionFor, posesFor, ReelPayoff, type ReelFighter } from "./bout-reel-stage";
@@ -24,6 +24,7 @@ import { AVATAR_IMAGES } from "../platform/avatar-catalog";
 import type { AvatarKey } from "../platform/user-preferences";
 import { radioArrowKeys } from "../ui/radio-keys";
 import { payoffSentence, type Payoff } from "../career/reel-payoff-model.ts";
+import { AutoCloseBar, useAutoClose } from "./reel-auto-close";
 import "./bout-reel-dialog.css";
 
 /** With lines to read before the bell, the opening holds long enough to read them; a beat with a call holds longer. */
@@ -117,10 +118,14 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   const played = useWatchedClock(onWatched);
   const paidOff = stamped && !onBreak ? payoff : null;
 
+  // Opened, the reel's own heading ("A vs B") takes focus: the bout's name is what a screen reader hears, never a toggle
+  // or a speed the player did not pick (A11Y-D26). Inline, the reel never takes focus.
+  const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (inline) return;
     const dialog = dialogRef.current as HTMLDialogElement | null;
     openModal(dialog);
+    headingRef.current?.focus({ preventScroll: true });
     return () => closeModal(dialog);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -154,17 +159,14 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   const takeOverAt = () => onTakeOver?.(beat && "at" in beat ? beat.at : -1);
   const skip = () => { if (index < last) onSkip?.((last - Math.max(index, 0)) / Math.max(1, beats.length)); cutHold(); setImpact(false); setIndex(last); };
   const stepOn = () => { played(holdMs(beats, index, fighters, false, false) * scale); setImpact(false); setIndex((now) => Math.min(last, now + 1)); };
-  // At 2× and 4× a screen reader hears one line a round, not every beat (SM2-193).
-  const perRound = speeds && rate >= 2;
-  const roundLine = perRound && beat && (finished || beats[index + 1]?.round !== beat.round) ? `Round ${beat.round}: ${fighters[0].name} ${hp[0]}, ${fighters[1].name} ${hp[1]} HP.` : "";
+  // A screen reader hears one line a bout, not a hit (A11Y-D26): only Step, where the player asks for each beat, reads it.
+  const stepping = speeds && rate === 0;
+  const spoken = useSpokenLine(beats, index, fighters, cardName, resumedAt, inline);
   const finishRef = useRef<HTMLButtonElement>(null);
   // Inline, the finish button takes focus only from inside the reel (or the page body): never from a control beside it.
   useEffect(() => { if (finished && !onBreak && (!inline || focusIsWithin(dialogRef.current))) finishRef.current?.focus(); }, [finished, onBreak]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    if (!stamped || onBreak || closeAfterMs === undefined) return;
-    const timer = window.setTimeout(onClose, closeAfterMs);
-    return () => window.clearTimeout(timer);
-  }, [stamped, onBreak, closeAfterMs]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Auto-continue closes the reel itself; only Stay or the player's own keyboard focus keeps it (reel-auto-close.tsx).
+  const autoClose = useAutoClose({ reel: dialogRef, heading: headingRef, finish: finishRef }, stamped && !onBreak, closeAfterMs, onClose);
 
   // Talk on show: the opening lines before the first beat, the closing lines once the bout is over.
   const talk = index < 0 ? opening : finished && beat?.kind === "finish" ? closing : undefined;
@@ -181,29 +183,44 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   return <Host ref={dialogRef as never} className={className} style={style} aria-labelledby={titleId} {...hostProps}>
     <header className="bout-reel__head">
       <span className="eyebrow">{eyebrow ?? `Auto-battle · ${place}`}</span>
-      <h2 id={titleId}>{fighters[0].name} <em>vs</em> {fighters[1].name}</h2>
+      <h2 id={titleId} ref={headingRef} tabIndex={-1}>{fighters[0].name} <em>vs</em> {fighters[1].name}</h2>
       <span className="bout-reel__round">{beat ? `Round ${beat.round}` : `Round ${resumedAt ?? 1}`}</span>
       {onDismiss && <button type="button" className="bout-reel__close" aria-label={dismissLabel} onClick={onDismiss}><span aria-hidden="true">✕</span></button>}
     </header>
-    <BoutReel fighters={fighters} poses={poses} beat={beat} impact={impact} hp={hp} beatKey={index} lines={talk}
+    <BoutReel fighters={fighters} poses={poses} beat={beat} impact={impact} hp={hp} hpBefore={previousHp} beatKey={index} lines={talk}
       stamp={stamped && beat?.kind === "finish" ? stamp ?? (beat.winner === 0 ? "Won" : "Lost") : null} ko={knockout ? KO_WORD : null} calm={scale <= 0.25}>
       {called && called.length > 0 && <div className="reel-calls" key={`calls-${index}`} aria-hidden="true">{called.map((line) => <p key={line.id} className={`reel-call reel-call--${line.voice}`}>
         <img src={AVATAR_IMAGES[ANNOUNCERS[line.voice].avatar as AvatarKey]} alt="" /><span><b>{ANNOUNCERS[line.voice].name}</b>{line.text}</span>
       </p>)}</div>}
     </BoutReel>
     {(beat?.status ?? startStatus) && <ReelStatusStrip status={(beat?.status ?? startStatus)!} round={beat?.round ?? 1} hp={hp} fighters={fighters} />}
-    {speeds && <p className="sr-only" aria-live="polite">{roundLine}</p>}
-    <p className="bout-reel__caption" aria-live={perRound ? "off" : "polite"}>{!beat && resumedAt ? `Handed back, round ${resumedAt}: your agent plays on.` : captionFor(beat, fighters, cardName, blockedRun(beats, index))}
+    <p className="sr-only" aria-live="polite">{stepping ? "" : spoken}</p>
+    <p className="bout-reel__caption" aria-live={stepping ? "polite" : "off"}>{!beat && resumedAt ? `Handed back, round ${resumedAt}: your agent plays on.` : captionFor(beat, fighters, cardName, blockedRun(beats, index))}
       {talk && <span className="sr-only">{talk.map((line, side) => line ? ` ${fighters[side].name}: “${line}”` : "").join("")}</span>}
       {(called || beat?.folded) && <span className="sr-only">{beat?.folded?.map((rider) => ` ${captionFor(rider, fighters, cardName)}`).join("")}{called?.map((line) => ` ${ANNOUNCERS[line.voice].name}: ${line.text}`).join("")}</span>}</p>
     <div className="bout-reel__progress" aria-hidden="true"><i style={{ width: `${((index + 1) / beats.length) * 100}%` }} /></div>
     <p className="sr-only" aria-live="polite">{stamped && !onBreak ? [stampSaid, paidOff && payoffSentence(paidOff)].filter(Boolean).join(" ") : ""}</p>
     {finished && !onBreak && payoff && <ReelPayoff payoff={payoff} waiting={!stamped} />}
+    {closeAfterMs !== undefined && !onBreak && <AutoCloseBar {...autoClose} finishLabel={finishLabel} />}
     {ticker && <div className="bout-reel__ticker">{ticker}</div>}
     <ReelControls finished={finished} onBreak={onBreak} between={between} finishRef={finishRef} finishLabel={finishLabel} onClose={onClose}
       speeds={speeds} rate={rate} pickRate={pickRate} stepOn={stepOn} fast={fast} toggleFast={() => { setFast(!fast); onSpeed?.(fast ? 1 : 2); }}
       onTakeOver={onTakeOver ? takeOverAt : undefined} bigMoment={bigMoment} fighters={fighters} skip={skip} skipLabel={skipLabelFor(beats[last])} />
   </Host>;
+}
+
+/**
+ * The reel's one spoken line (app/mat/bout-reel.ts spokenLine), kept between the moments it changes so nothing is said
+ * twice. A modal reel's heading already names the bout when it takes focus, so the opening line is only an inline
+ * reel's; it is set a moment after the reel appears, because a live region says nothing it was born with.
+ */
+function useSpokenLine(beats: readonly ReelBeat[], index: number, fighters: readonly [ReelFighter, ReelFighter], cardName: (id: string) => string, resumedAt: number | undefined, inline: boolean) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => { const timer = window.setTimeout(() => setReady(true), 120); return () => window.clearTimeout(timer); }, []);
+  const said = useRef("");
+  const line = index < 0 && !inline ? "" : spokenLine(beats, index, fighters, cardName, resumedAt);
+  if (line !== null) said.current = line;
+  return ready ? said.current : "";
 }
 
 /** The playback rate as a factor on every duration (Step plays a beat at 2x, then waits for Next beat). */

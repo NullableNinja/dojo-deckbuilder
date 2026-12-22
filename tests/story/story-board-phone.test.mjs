@@ -33,7 +33,7 @@ test("a sheet over the map leaves the peg's square in view; sideways it takes th
 
 test("Back to the board finds the map where it was; a new visit centres on the peg", () => {
   assert.match(board, /const MAP_STATE = "entry:sagaMapScroll";/);
-  assert.match(read("app/shell/routing.ts"), /const kept = Object\.fromEntries\(Object\.entries\(rest\)\.filter\(\(\[key\]\) => !key\.startsWith\(ENTRY_STATE_PREFIX\)\)\);/, "a new entry never inherits a scroll");
+  assert.match(read("app/shell/routing.ts"), /const routeState = \(transient = false\) => \(transient \? \{ ddbTransientRoute: true \} : \{ ddbRoute: true \}\);/, "a new entry carries its routing marker only (tests/shell/route-state-entries.test.mjs)");
   assert.match(board, /if \(!restored\.current && saved\?\.peg === pegAt\) \{ restored\.current = true; return holdScroll\(frame, \(\) => element\.offsetTop \+ saved\.top\); \}/);
   assert.match(board, /top: Math\.round\(frame\.scrollTop - board\.offsetTop\)/, "kept from the board's own top, so the overview above it cannot shift it");
 });
