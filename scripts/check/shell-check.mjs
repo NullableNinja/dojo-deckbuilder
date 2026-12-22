@@ -37,6 +37,8 @@ import { checkPhoneScreens } from "./phone-screens.mjs";
 import { checkLiveBoutOverModal } from "./live-bout-over-modal.mjs";
 import { checkTermInfoTargets } from "./term-info-targets.mjs";
 import { checkRouteMoves } from "./route-moves.mjs";
+import { parseRoute } from "../../app/shell/routing.ts";
+import { filedOnThrow, until } from "./check-waits.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const args = process.argv.slice(2);
@@ -73,6 +75,21 @@ async function serve() {
   return { base: `http://localhost:${port}${pagesBase()}`, stop: () => child.kill() };
 }
 
+/** How long a page move may take to draw its route under load (other checks run beside these). */
+const ROUTE_DRAWN_MS = 10_000;
+
+/**
+ * Waits until the app has drawn the address it is on (`data-app-route` is the page `parseRoute` reads from the
+ * address, after any redirect), so a page move that is slow under load is not read while the last page still shows.
+ */
+async function routeDrawn(page) {
+  for (const started = Date.now(); Date.now() - started < ROUTE_DRAWN_MS; await page.waitForTimeout(50)) {
+    const { hash, drawn } = await page.evaluate(() => ({ hash: location.hash, drawn: document.documentElement.dataset.appRoute }));
+    if (drawn === parseRoute(hash).page) return true;
+  }
+  return false;
+}
+
 const server = flag("--base") ? { base: flag("--base"), stop: () => {} } : await serve();
 const failures = [];
 const browser = await chromium.launch();
@@ -83,6 +100,14 @@ let liveBoutViews = 0;
 let termChips = 0;
 let routeMoves = 0;
 try {
+  // The other phases open their own contexts and only add to `failures`, so they run beside the shell's own checks
+  // below instead of after them (most of every phase is waiting on a page). A phase that throws is filed as a failure
+  // line by name, and the others still finish; all are awaited after the shell's own checks.
+  const phase = (name, check) => filedOnThrow(check(browser, server.base, failures), name, failures);
+  const otherPhases = Promise.all([
+    phase("standing card", checkStandingCard), phase("phone screens", checkPhoneScreens), phase("term chips", checkTermInfoTargets),
+    phase("pinned docks", checkPinnedDocks), phase("live pop-up", checkLiveBoutOverModal), phase("page moves", checkRouteMoves),
+  ]);
   for (const [width, height] of SIZES) for (const theme of THEMES) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, serviceWorkers: "block" });
     const page = await context.newPage();
@@ -90,6 +115,7 @@ try {
     for (const [hash, tab, current] of PAGES) {
       await page.goto(server.base + hash);
       await page.waitForSelector(".shell-top");
+      if (!(await routeDrawn(page))) failures.push(`${width} ${theme} ${hash}: the page never drew its route`);
       await page.waitForTimeout(250);
       const found = await page.evaluate(() => {
         const shown = (element) => { const box = element.getBoundingClientRect(); return box.width > 0 && box.height > 0 && getComputedStyle(element).visibility !== "hidden"; };
@@ -201,8 +227,11 @@ try {
     for (const hash of STRIP_PAGES) {
       await page.goto(server.base + hash);
       await page.waitForSelector(".shell-top");
-      await page.waitForTimeout(300);
       const tabs = page.locator(".page-tabs-shell.is-sticky > .page-tabs-bar [role=tab]");
+      // The strip draws once the page has loaded, which can take a while beside the other checks; a page without one
+      // still counts no turns (and "no sticky folder strip" below fails if none of them has one).
+      await until(page, async () => (await tabs.count()) > 0, ROUTE_DRAWN_MS);
+      await page.waitForTimeout(300);
       const count = await tabs.count();
       for (let index = 0; index < count; index += 1) {
         await tabs.nth(index).click();
@@ -263,18 +292,13 @@ try {
     if (hits.length) failures.push(`${width} ${theme} Desk open: PLAY covered at ${hits.join("; ")}`);
     await context.close();
   }
-  // A pinned dock never hides a focused control (A11Y-K1): scripts/check/pinned-docks.mjs.
-  dockControls = await checkPinnedDocks(browser, server.base, failures);
-  // The standing card never hides the hand (mat-clunky PR 1): scripts/check/mat-stand.mjs.
-  stands = await checkStandingCard(browser, server.base, failures);
-  // A fixed phone screen keeps its action row on screen and the page still (scripts/check/phone-screens.mjs).
-  phoneScreens = await checkPhoneScreens(browser, server.base, failures);
-  // A sheet opened over a bout playing in the live pop-up never shuts it out: scripts/check/live-bout-over-modal.mjs.
-  liveBoutViews = await checkLiveBoutOverModal(browser, server.base, failures);
-  // Term chips are 44px targets that cover nothing, and their notes keep focus: scripts/check/term-info-targets.mjs.
-  termChips = await checkTermInfoTargets(browser, server.base, failures);
-  // Moving between pages announces the new page once and strands no focus (A11Y-D25): scripts/check/route-moves.mjs.
-  routeMoves = await checkRouteMoves(browser, server.base, failures);
+  // The phases started above: a pinned dock never hides a focused control (scripts/check/pinned-docks.mjs); the
+  // standing card never hides the hand (mat-clunky PR 1, scripts/check/mat-stand.mjs); a fixed phone screen keeps its
+  // action row on screen and the page still (scripts/check/phone-screens.mjs); term chips are 44px targets that cover
+  // nothing, and their notes keep focus (scripts/check/term-info-targets.mjs); a sheet opened over a bout playing in the
+  // live pop-up never shuts it out (scripts/check/live-bout-over-modal.mjs); moving between pages announces the new
+  // page once and strands no focus (A11Y-D25, scripts/check/route-moves.mjs).
+  [stands, phoneScreens, termChips, dockControls, liveBoutViews, routeMoves] = await otherPhases;
 } finally {
   await browser.close();
   server.stop();

@@ -5,6 +5,7 @@
 // (a row the page leaves unpinned because it has nothing to do yet is exempt). Eight
 // upright sizes (below), light and dark, with a Level 30 save so every screen is open.
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
+import { present, until } from "./check-waits.mjs";
 
 // Each page to check, with a fixed clock where the screen depends on the day: Today's Daily Bout is a screen on a
 // weekday (Tuesday, Dec 22 2026); on a Saturday its contract is the Night Shift and it is not (for this save, which
@@ -99,6 +100,9 @@ async function checkPlayRotation(browser, base, failures) {
   await context.close();
 }
 
+/** How long a phone screen may take to draw its action row (other checks run beside this one). */
+const SCREEN_DRAWN_MS = 10_000;
+
 export async function checkPhoneScreens(browser, base, failures) {
   const save = veteranSave();
   let checked = 0;
@@ -112,6 +116,9 @@ export async function checkPhoneScreens(browser, base, failures) {
       await page.goto("about:blank");
       await page.goto(base + hash);
       await page.waitForSelector(".shell-top");
+      // A page that should be a phone screen may take a while to load beside the other checks: wait for its action row
+      // (the measure below still fails one that never comes), then let it settle as before.
+      if (screen) await until(page, present(page, ".pf-screen .pf-screen-action"), SCREEN_DRAWN_MS);
       await page.waitForTimeout(700);
       const fit = await page.evaluate(measure);
       const where = `${width}x${height} ${theme} ${hash}${clock ? ` at ${clock}` : ""}`;

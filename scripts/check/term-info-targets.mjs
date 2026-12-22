@@ -87,6 +87,24 @@ async function checkNotes(page, phone, where, failures, scope = "body") {
   }
 }
 
+/** How long a page's chips may keep arriving, and how long their count must hold still to be all of them. */
+const CHIPS_ARRIVE_MS = 8_000;
+const CHIPS_STILL_MS = 600;
+
+/**
+ * Waits until the page's ⓘ and chips stop arriving (their count holds for CHIPS_STILL_MS): the first one can draw before
+ * the rest of the page, and on a busy CPU (other checks running beside this one) the check measured only those.
+ */
+async function chipsSteady(page) {
+  const count = () => page.locator(".term-info, .term-chip").count();
+  let last = await count(), stillSince = Date.now();
+  for (const started = Date.now(); Date.now() - started < CHIPS_ARRIVE_MS && Date.now() - stillSince < CHIPS_STILL_MS;) {
+    await page.waitForTimeout(100);
+    const now = await count();
+    if (now !== last) { last = now; stillSince = Date.now(); }
+  }
+}
+
 export async function checkTermInfoTargets(browser, base, failures) {
   let chips = 0;
   for (const size of SIZES) for (const theme of ["light", "dark"]) for (const target of PAGES.filter((page) => size.phone || !page.phoneOnly)) {
@@ -106,6 +124,7 @@ export async function checkTermInfoTargets(browser, base, failures) {
       await page.waitForSelector(target.ready, { timeout: 20000 });
       if (target.act) await target.act(page);
       await page.waitForSelector(".term-info, .term-chip", { timeout: 8000 });
+      await chipsSteady(page);
       for (const chip of await page.evaluate(measureChips, [CONTROLS, target.scope ?? "body"])) {
         chips += 1;
         if (chip.misses) failures.push(`${where}: "${chip.name}" misses ${chip.misses} of 4 taps at the edge of its 44px square`);

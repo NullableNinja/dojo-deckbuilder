@@ -70,5 +70,7 @@ test("shell:check keeps every phone screen whole", () => {
   assert.match(check, /await page\.clock\.setFixedTime\(clock \? new Date\(clock\) : new Date\(\)\);/);
   assert.match(check, /export const SCREEN_SIZES = \[\[320, 568\], \[375, 553\], \[360, 640\], \[390, 664\], \[320, 700\], \[360, 800\], \[390, 844\], \[412, 915\]\];/, "short phones with their browser bars too");
   assert.match(check, /if \(!fit\.flow && fit\.pageScroll > 8\)/);
-  assert.match(read("scripts/check/shell-check.mjs"), /phoneScreens = await checkPhoneScreens\(browser, server\.base, failures\);/);
+  const shellCheck = read("scripts/check/shell-check.mjs");
+  assert.match(shellCheck, /const otherPhases = Promise\.all\(\[[^\]]*phase\("phone screens", checkPhoneScreens\)/, "shell:check runs the phone screens check");
+  assert.match(shellCheck, /\[stands, phoneScreens, termChips, dockControls, liveBoutViews, routeMoves\] = await otherPhases;/, "and waits for it before reporting");
 });

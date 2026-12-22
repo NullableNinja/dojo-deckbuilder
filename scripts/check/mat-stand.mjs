@@ -18,6 +18,8 @@
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
+import { inPool } from "./check-pool.mjs";
+import { present, until } from "./check-waits.mjs";
 
 const require = createRequire(import.meta.url);
 export const STAND_SIZES = [[360, 800], [390, 844], [412, 915], [844, 390]];
@@ -32,6 +34,8 @@ const MIN_TAP_AREA = 44 * 44;
 /** The least a card of the idle hand keeps to tap before any touch, until the idle-hand fix: a 44x10 strip. */
 const IDLE_MIN_TAP_AREA = 44 * 10;
 const MAX_FIGHTER_COVER = 0.3;
+/** How long Yell may take to offer a playable card (the computer's turn first, other checks running beside). */
+const YELL_READY_MS = 15_000;
 const INTRO = "button.face-off-go, button.scene-reveal-dismiss, button:has-text('Back to the mat')";
 
 /** Runs in the page: the stood card, the fan's cards (each one's tappable area, sampled every 2px), the empty slot, the
@@ -111,6 +115,9 @@ async function standACard(page, base, problems) {
   await page.evaluate(() => document.querySelector('.phone-mat .pm-dock [data-tour="dock-to-yell"]')?.click());
   await page.waitForTimeout(1200);
   await skipIntro(page, 800);
+  // Yell is ready once the hand has a playable card: on a busy CPU the computer's turn can still be thinking after the
+  // pauses above. A hand that never gets one still fails below ("no playable card to stand").
+  await until(page, present(page, ".phone-mat .pm-fan .pm-slot.is-playable"), YELL_READY_MS);
   for (const problem of await page.evaluate(chipsUnderControls)) problems.push(`Yell: ${problem}`);
   for (const words of await page.evaluate(wordsUnderTwelve)) problems.push(`Yell: the mat's own words go under 12px: ${words}`);
   // Before any touch, upright, no card of the hand is buried: each keeps at least a 44x10 strip to tap. The idle fan's
@@ -176,6 +183,8 @@ async function gestureProblems(page) {
   problems.push(...await playProblems(page, "a swipe up from the card's lower third", async () => {
     await page.evaluate(() => document.querySelector(".phone-mat .pm-fan .pm-slot.is-playable .pm-card")?.click());
     await page.waitForTimeout(700);
+    // With full motion the card is still rising: the swipe starts on its box once it stands still.
+    await page.evaluate(() => Promise.all((document.querySelector(".phone-mat")?.getAnimations({ subtree: true }) ?? []).filter((animation) => animation.effect?.getTiming().iterations !== Infinity).map((animation) => animation.finished.catch(() => null))));
     const card = await page.locator(".phone-mat .pm-stand-card").first().boundingBox();
     if (!card) return;
     // A real touch (a mouse drag would start the picture's native drag instead).
@@ -191,13 +200,20 @@ async function gestureProblems(page) {
 }
 
 /** Whether `act` plays the card that stands (the hand shrinks, or the play asks its choice): one problem if not. */
+/** How long a play may take to land (the hand shrinks, or its choice opens) before it counts as not played. */
+const PLAY_LANDS_MS = 4_000;
+
 async function playProblems(page, how, act) {
   const handSize = () => page.locator(".phone-mat .pm-fan .pm-slot").count();
   if (!(await page.locator(".phone-mat .pm-fan .pm-slot.is-playable").count())) return [];
   const before = await handSize();
   await act();
-  await page.waitForTimeout(900);
-  const played = (await handSize()) < before || (await page.locator("dialog[open]").count()) > 0;
+  // Waits for the play to land rather than a fixed pause: on a busy CPU (other checks running beside this one) a
+  // played card can take longer than a frame budget to leave the hand.
+  let played = false;
+  for (const started = Date.now(); !played && Date.now() - started < PLAY_LANDS_MS; await page.waitForTimeout(100)) {
+    played = (await handSize()) < before || (await page.locator("dialog[open]").count()) > 0;
+  }
   await page.keyboard.press("Escape");
   await page.waitForTimeout(300);
   return played ? [] : [`${how} did not play the stood card`];
@@ -242,42 +258,51 @@ async function incomingProblems(browser, base, save, [width, height]) {
   return overlap ? [`${width}x${height}: the incoming panel covers ${overlap}px² of your fighter's head`] : [];
 }
 
+/** One stand case: deals a seeded match at its size, theme and motion, stands a card and measures it; returns how
+ *  many stands it measured (pushing one line per problem onto `failures`). */
+async function standCase(browser, base, save, { width, height, theme, motion, seed }, failures) {
+  const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, reducedMotion: motion, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+  // A seeded deal, so the same build stands the same card every run.
+  await context.addInitScript(({ entries, start }) => {
+    let seed = start;
+    Math.random = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value);
+  }, { entries: saveEntries(save), start: seed });
+  const page = await context.newPage();
+  const where = `${width}x${height} ${theme} motion:${motion} seed:${seed}`;
+  const chipProblems = [];
+  let measured = 0;
+  const stood = await standACard(page, base, chipProblems);
+  for (const problem of chipProblems) failures.push(`${where} ${problem}`);
+  if (!stood) failures.push(`${where}: no playable card to stand in Yell`);
+  else {
+    // The first playable card (the rest fanned to one side), then one from the middle of the hand (both sides).
+    for (const which of ["first", "middle"]) {
+      if (which === "middle") {
+        const steps = await page.evaluate(() => Math.floor(document.querySelectorAll(".phone-mat .pm-fan .pm-slot").length / 2) - [...document.querySelectorAll(".phone-mat .pm-fan .pm-slot")].findIndex((slot) => slot.classList.contains("is-selected")));
+        for (let step = 0; step < steps; step += 1) await page.evaluate(() => document.querySelector('.phone-mat .pm-stand-tools [aria-label="Next card"]')?.click());
+        await page.waitForTimeout(700);
+      }
+      measured += 1;
+      const wordsStanding = (await page.evaluate(wordsUnderTwelve)).map((words) => `the mat's own words go under 12px: ${words}`);
+      for (const problem of [...standProblems(await page.evaluate(measureStand)), ...await page.evaluate(chipsUnderControls), ...wordsStanding]) failures.push(`${where} ${which} card: ${problem}`);
+    }
+    for (const problem of await gestureProblems(page)) failures.push(`${where}: ${problem}`);
+  }
+  await context.close();
+  return measured;
+}
+
+/** How many stand cases run at once (scripts/check/check-pool.mjs): each mostly waits on its mat. */
+const STAND_WORKERS = 2;
+
 /** The gate: pushes one line per problem onto `failures`; returns how many stands were measured. */
 export async function checkStandingCard(browser, base, failures) {
   const save = veteranSave();
-  let measured = 0;
-  for (const { width, height, theme, motion, seed } of STAND_CASES) {
-    const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, reducedMotion: motion, isMobile: true, hasTouch: true, serviceWorkers: "block" });
-    // A seeded deal, so the same build stands the same card every run.
-    await context.addInitScript(({ entries, start }) => {
-      let seed = start;
-      Math.random = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-      for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value);
-    }, { entries: saveEntries(save), start: seed });
-    const page = await context.newPage();
-    const where = `${width}x${height} ${theme} motion:${motion} seed:${seed}`;
-    const chipProblems = [];
-    const stood = await standACard(page, base, chipProblems);
-    for (const problem of chipProblems) failures.push(`${where} ${problem}`);
-    if (!stood) failures.push(`${where}: no playable card to stand in Yell`);
-    else {
-      // The first playable card (the rest fanned to one side), then one from the middle of the hand (both sides).
-      for (const which of ["first", "middle"]) {
-        if (which === "middle") {
-          const steps = await page.evaluate(() => Math.floor(document.querySelectorAll(".phone-mat .pm-fan .pm-slot").length / 2) - [...document.querySelectorAll(".phone-mat .pm-fan .pm-slot")].findIndex((slot) => slot.classList.contains("is-selected")));
-          for (let step = 0; step < steps; step += 1) await page.evaluate(() => document.querySelector('.phone-mat .pm-stand-tools [aria-label="Next card"]')?.click());
-          await page.waitForTimeout(700);
-        }
-        measured += 1;
-        const wordsStanding = (await page.evaluate(wordsUnderTwelve)).map((words) => `the mat's own words go under 12px: ${words}`);
-        for (const problem of [...standProblems(await page.evaluate(measureStand)), ...await page.evaluate(chipsUnderControls), ...wordsStanding]) failures.push(`${where} ${which} card: ${problem}`);
-      }
-      for (const problem of await gestureProblems(page)) failures.push(`${where}: ${problem}`);
-    }
-    await context.close();
-  }
-  for (const size of STAND_SIZES.filter(([width, height]) => height > width)) failures.push(...await incomingProblems(browser, base, save, size));
-  return measured;
+  const measured = await inPool(STAND_CASES, STAND_WORKERS, (stand) => standCase(browser, base, save, stand, failures));
+  const upright = STAND_SIZES.filter(([width, height]) => height > width);
+  for (const problems of await inPool(upright, STAND_WORKERS, (size) => incomingProblems(browser, base, save, size))) failures.push(...problems);
+  return measured.reduce((sum, count) => sum + count, 0);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {

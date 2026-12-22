@@ -7,9 +7,12 @@
 // canvas collar a dock paints around itself lands on the dock, never on the control the collar hides; a dock that draws
 // its own bar (a border, or no collar) shows that bar, not the canvas backing.
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
+import { present, until } from "./check-waits.mjs";
 
 export const DOCK_PAGES = ["#duel", "#fundamentals", "#today/daily", "#play", "#collection"];
 export const DOCK_SIZES = [[360, 800], [390, 844], [412, 915], [844, 390]];
+/** How long a page may take to draw its pinned dock. */
+const DOCK_DRAWN_MS = 10_000;
 const DOCKS = ".pf-pinned-cta, .friend-start-dock, .play-phone-launch, .forge-gold-actions, .replay-transport";
 
 /** Runs in the page (the built site's CSP allows page.evaluate, not an added script). Finds the first pinned (sticky) dock
@@ -70,6 +73,9 @@ export async function checkPinnedDocks(browser, base, failures) {
     for (const hash of DOCK_PAGES) {
       await page.goto(base + hash);
       await page.waitForSelector(".shell-top");
+      // Each page draws its dock once it has loaded, which can take a while beside the other checks; a page that never
+      // draws one checks no controls, and "no control before a pinned dock" below fails if none of them does.
+      await until(page, present(page, DOCKS), DOCK_DRAWN_MS);
       await page.waitForTimeout(600);
       const collar = await page.evaluate(collarTap, DOCKS);
       if (collar && collar.lands !== "dock") failures.push(`${width}x${height} ${theme} ${hash}: a tap on the pinned dock's painted ${collar.spread}px collar lands on ${collar.lands} behind it`);
