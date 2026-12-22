@@ -5,7 +5,7 @@
 import { calendarDay, filedDate } from "./filed-day.ts";
 import { careerStore, economy, type CareerState } from "./career.ts";
 
-export type FullPayStatus = { allowance: number; used: number; left: number; spent: boolean };
+export type FullPayStatus = { allowance: number; used: number; left: number; spent: boolean; ticketsLeft: number; ticketsSpent: boolean };
 type FullPayReader = { fullPay?: (state: CareerState, day: string | null) => FullPayStatus };
 
 /** Today's full-pay allowance for a career, or null without a career or without full-pay rules. */
@@ -15,8 +15,13 @@ export function fullPayToday(now: () => Date = () => new Date()): FullPayStatus 
   return state && read ? read(state, calendarDay(filedDate(now(), state.latestDay))) : null;
 }
 
-/** The meter's words: "Full pay today: 4,170 Merit left", or once it is used up, "Bonus pay used up for today — still earning Merit." */
+/**
+ * The meter's words: "Full pay today: 4,170 Merit · 9 tickets left" (lead, Dec 22: both, briefly), "Full pay today:
+ * 4,170 Merit left" once its tickets are used, or once it is all used, "Bonus pay used up for today — still earning Merit."
+ */
 export function fullPayWords(status: FullPayStatus | null) {
   if (!status) return null;
-  return status.spent ? "Bonus pay used up for today — still earning Merit." : `Full pay today: ${status.left.toLocaleString("en-US")} Merit left`;
+  if (status.spent) return "Bonus pay used up for today — still earning Merit.";
+  const merit = `${status.left.toLocaleString("en-US")} Merit`;
+  return status.ticketsSpent ? `Full pay today: ${merit} left` : `Full pay today: ${merit} · ${status.ticketsLeft} ${status.ticketsLeft === 1 ? "ticket" : "tickets"} left`;
 }

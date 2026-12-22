@@ -71,7 +71,7 @@ const earn = packsJson.earnRules as unknown as {
   modes: { mode: string; effortMeritMultiplier?: number }[];
   paidTimeOff: { perHour: number; bank: number; bonus: number };
   eventMeritMultipliers: Record<string, number>;
-  fullPay: { dayMerit: number };
+  fullPay: { dayMerit: number; dayTickets: number };
   timesheet: { dailyMerit: number; carryDays: number; sources: Record<string, { dayMerit?: number; dayShare?: number; free?: boolean }> };
   clearance: { weights: Record<string, number> };
   jobBoard: { fees: Record<string, Grants> };
@@ -111,6 +111,7 @@ export const FACTS: Readonly<Record<string, string>> = {
   watchedShare: percent(fullPayWeights.watched),
   withoutYouShare: percent(withoutYou),
   fullPayMerit: earn.fullPay.dayMerit.toLocaleString("en-US"),
+  fullPayTickets: String(earn.fullPay.dayTickets),
   timesheetLadder: roomOf("ladder-auto").toLocaleString("en-US"),
   timesheetSkipped: roomOf("unwatched").toLocaleString("en-US"),
   timesheetOffline: roomOf("offline").toLocaleString("en-US"),
@@ -152,7 +153,7 @@ export function levelCountRows(): { when: string; counts: string }[] {
     { when: "Played by hand", counts: FACTS.handShare },
     { when: "Auto you watch, at any speed", counts: FACTS.watchedShare },
     { when: "Earned without you", counts: `${FACTS.withoutYouShare}, inside its Timesheet room` },
-    { when: "Auto's full pay", counts: `${FACTS.fullPayMerit} Merit a day on the Corporate Ladder, in Quick Duel and in Boss Blitz; then Auto's everyday rate` },
+    { when: "Auto's full pay", counts: `${FACTS.fullPayMerit} Merit and ${FACTS.fullPayTickets} tickets a day on the Corporate Ladder, in Quick Duel and in Boss Blitz; then Auto's everyday rate` },
     { when: "The Timesheet", counts: `A room a day: ${FACTS.timesheetLadder} Merit for the Ladder's Auto, ${FACTS.timesheetSkipped} for Auto turns you skip, ${FACTS.timesheetOffline} for sparring reports, ${FACTS.timesheetCoaching} for Quarterly Review coaching; a Ladder reel you watch is free` },
   ];
 }

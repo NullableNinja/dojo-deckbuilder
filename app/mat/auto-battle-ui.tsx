@@ -348,7 +348,7 @@ function AutoRewardTerms({ setup }: { setup: SessionSetup }) {
   const event = setup.event?.kind;
   const paidTable = !isPractice(setup) && !eventOffClock(event) && !isTestBench(setup.table) && (setup.career || setup.table?.cardPool || eventPays(event));
   if (!paidTable || !careerStore.get().state) return null;
-  const { fullPay, timesheet } = economy.packs.earnRules as typeof economy.packs.earnRules & { fullPay: { dayMerit: number } };
+  const { fullPay, timesheet } = economy.packs.earnRules as typeof economy.packs.earnRules & { fullPay: { dayMerit: number; dayTickets: number } };
   const exempt = Boolean(event && timesheet.exempt?.events.includes(event));
   const skippedRoom = careerStore.timesheet("unwatched")?.available ?? 0;
   // Full pay (earnRules.fullPay): told positively, as time left today, in the modes it is counted in.
@@ -357,7 +357,7 @@ function AutoRewardTerms({ setup }: { setup: SessionSetup }) {
     <summary>Auto pay and Clearance{meter ? ` · ${meter}` : ""}</summary>
     <p>Auto you watch earns the same as playing yourself, at any speed: Merit, bonuses, Tickets and full level credit.</p>
     <p>{exempt ? "Skipped, it pays in full too, and Story bouts leave the Timesheet alone." : `Skipped, it still earns its Merit and level from the Timesheet (${skippedRoom} Merit left today for skipped turns), without Tickets.`}</p>
-    {meter && <p>Here, full pay covers {fullPay.dayMerit.toLocaleString("en-US")} Merit of Auto a day. After that, Auto keeps earning Merit and level at its everyday rate, without Tickets.</p>}
+    {meter && <p>Here, full pay covers {fullPay.dayMerit.toLocaleString("en-US")} Merit and {fullPay.dayTickets} Tickets of Auto a day. After that, Auto keeps earning Merit and level at its everyday rate, without Tickets.</p>}
   </details>;
 }
 

@@ -322,7 +322,7 @@ export function applyMatchResult(e, state, receipt) {
   }
   const quota = extras ? quotaLine(earn, state, receipt) : null;
   if (quota) lines.push(quota);
-  const meritOnly = tableRewards === "merit-only" || !autoShare.ticketsPaid || (Boolean(unattended) && !watchedReel);
+  const meritOnly = tableRewards === "merit-only" || !autoShare.ticketsPaid || (Boolean(unattended) && !(watchedReel && timesheetRules.watchedTickets !== false));
   if (meritOnly) for (const line of lines) { line.tickets = 0; line.stubs = 0; }
   const share = tableShare(receipt.table) * autoShare.rate;
   if (share < 1) for (const line of lines) line.merit = wholeMerit(line.merit * share);

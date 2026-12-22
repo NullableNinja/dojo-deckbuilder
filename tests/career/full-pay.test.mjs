@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { economy } from "../../app/career/career.ts";
 import { timesheetReceipt, mergeTimesheets } from "../../engine/economy/timesheet.mjs";
-import { boundedByContent, FULL_PAY_LEDGER, fullPayEarnRules } from "../../engine/economy/full-pay.mjs";
+import { boundedByContent, drawFullPay, FULL_PAY_LEDGER, FULL_PAY_TICKETS_LEDGER, fullPayEarnRules } from "../../engine/economy/full-pay.mjs";
 import { fullPayWords } from "../../app/career/full-pay-meter.ts";
 import { spendFullPay } from "../helpers/full-pay.mjs";
 
@@ -99,10 +99,36 @@ test("a Ladder run's commendation pays its watched bouts in full, Tickets includ
   assert.equal(merged.bySource[FULL_PAY_LEDGER], Math.max(watched.state.timesheet.bySource[FULL_PAY_LEDGER], other.timesheet.bySource[FULL_PAY_LEDGER]));
 });
 
-test("the meter says the Merit left positively (lead, Dec 22: honest, never a clock), and once it is used up that Auto is still earning", () => {
+test("the meter says the Merit and tickets left positively (lead, Dec 22: honest, never a clock), and once it is used up that Auto is still earning", () => {
   assert.equal(earn.fullPay.dayMerit, 6000);
-  assert.equal(fullPayWords({ allowance: 6000, used: 1830, left: 4170, spent: false }), "Full pay today: 4,170 Merit left");
-  assert.equal(fullPayWords({ allowance: 6000, used: 6000, left: 0, spent: true }), "Bonus pay used up for today — still earning Merit.");
+  assert.equal(earn.fullPay.dayTickets, 16);
+  assert.equal(fullPayWords({ allowance: 6000, used: 1830, left: 4170, spent: false, ticketsLeft: 9, ticketsSpent: false }), "Full pay today: 4,170 Merit · 9 tickets left");
+  assert.equal(fullPayWords({ allowance: 6000, used: 1830, left: 4170, spent: false, ticketsLeft: 1, ticketsSpent: false }), "Full pay today: 4,170 Merit · 1 ticket left");
+  assert.equal(fullPayWords({ allowance: 6000, used: 1830, left: 4170, spent: false, ticketsLeft: 0, ticketsSpent: true }), "Full pay today: 4,170 Merit left");
+  assert.equal(fullPayWords({ allowance: 6000, used: 6000, left: 0, spent: true, ticketsLeft: 0, ticketsSpent: true }), "Bonus pay used up for today — still earning Merit.");
   assert.equal(fullPayWords(null), null);
-  assert.deepEqual(economy.fullPay(fresh(), DAY), { allowance: 6000, used: 0, left: 6000, spent: false });
+  assert.deepEqual(economy.fullPay(fresh(), DAY), { allowance: 6000, used: 0, left: 6000, spent: false, ticketsLeft: 16, ticketsSpent: false });
+});
+
+test("Auto's tickets in the Ladder, Quick Duel and Boss Blitz draw a daily allowance of their own; past it, Merit and level go on in full", () => {
+  const stubRate = earn.currencies.find((currency) => currency.id === "ticket-stub").exchangeRate;
+  let state = fresh();
+  let worth = 0;
+  while (!economy.fullPay(state, DAY).ticketsSpent) {
+    const paid = economy.applyMatchResult(state, ladderReel());
+    state = paid.state; worth += paid.payroll.tickets + paid.payroll.stubs / stubRate;
+  }
+  assert.ok(worth >= earn.fullPay.dayTickets - 1e-9 && worth < earn.fullPay.dayTickets + 2, `about the day's tickets: ${worth}`);
+  assert.equal(state.timesheet.bySource[FULL_PAY_TICKETS_LEDGER] >= earn.fullPay.dayTickets * stubRate, true);
+  const late = economy.applyMatchResult(state, ladderReel()).payroll;
+  const byHand = economy.applyMatchResult(fresh(), bout({ event: "field-test" })).payroll;
+  assert.equal(late.autoPay, "full", "the Merit allowance is not spent yet");
+  assert.equal(late.tickets + late.stubs, 0, "past the tickets' allowance, a watched reel pays none");
+  assert.equal(late.counted, late.merit, "its Merit still counts in full");
+  // Past it, turns you play yourself still earn their tickets; the bounded modes pay theirs as always.
+  const spentTickets = drawFullPay(economy.timesheetRules, fresh(), DAY, earn.fullPay.dayTickets * stubRate, FULL_PAY_TICKETS_LEDGER);
+  assert.ok(economy.applyMatchResult(spentTickets, bout({ control: { turns: 10, autoTurns: 4 } })).payroll.tickets > 0, "six of ten turns yours");
+  assert.equal(economy.applyMatchResult(spentTickets, bout({ control: { turns: 10, autoTurns: 10 } })).payroll.tickets, 0);
+  assert.equal(economy.applyMatchResult(spentTickets, bout({ event: "daily", control: { turns: 10, autoTurns: 10 } })).payroll.tickets, byHand.tickets);
+  assert.equal(economy.fullPay(state, "2027-03-03").ticketsLeft, earn.fullPay.dayTickets, "a new day opens it again");
 });

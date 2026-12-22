@@ -190,19 +190,19 @@ function receiptAutoShare(e, receipt) {
 
 /**
  * Pay what Auto played through full pay (full-pay.mjs, earnRules.fullPay): a match and a Ladder run's commendation are
- * routed by their Auto share, mode and the day's allowance; a sparring sheet (time away, bounded by its Timesheet room)
- * and a Job Board fee (bounded by its contract) always pay by the hand-rate rules. `fullPay(state, day)` is the meter.
+ * routed by their Auto share, mode and the day's allowances (`noTickets`: full pay once its Tickets are used up); a
+ * sparring sheet (time away, bounded by its Timesheet room) and a Job Board fee (bounded by its contract) always pay by
+ * the hand-rate rules. `fullPay(state, day)` is the meter.
  */
-function routeAutoPay(e, full) {
-  const pay = { applyMatchResult: e.applyMatchResult, applyFieldTestRun: e.applyFieldTestRun };
-  const base = { ...e, ...pay };
-  e.applyMatchResult = (state, receipt) => payRouted(base, full, "applyMatchResult", state, receipt, { autoShare: receiptAutoShare(e, receipt), event: receipt.event, day: receipt.day ?? null });
-  e.applyFieldTestRun = (state, run) => payRouted(base, full, "applyFieldTestRun", state, run, { autoShare: 1 - Math.min(1, Math.max(0, Number(run.foughtShare ?? 1) || 0)), event: "field-test", day: run.day ?? null });
+function routeAutoPay(e, full, noTickets) {
+  const contexts = { base: { ...e, applyMatchResult: e.applyMatchResult, applyFieldTestRun: e.applyFieldTestRun }, full, noTickets };
+  e.applyMatchResult = (state, receipt) => payRouted(contexts, "applyMatchResult", state, receipt, { autoShare: receiptAutoShare(e, receipt), event: receipt.event, day: receipt.day ?? null });
+  e.applyFieldTestRun = (state, run) => payRouted(contexts, "applyFieldTestRun", state, run, { autoShare: 1 - Math.min(1, Math.max(0, Number(run.foughtShare ?? 1) || 0)), event: "field-test", day: run.day ?? null });
   e.applySparringSheet = full.applySparringSheet;
   // What the mat's running estimate and Story's words read: Auto on full pay pays as by hand.
   e.autoMeritShare = full.autoMeritShare;
   e.applyJobBoard = full.applyJobBoard;
-  e.fullPay = (state, day) => fullPayStatus(e.earn.fullPay, e.timesheetRules, state, day);
+  e.fullPay = (state, day) => fullPayStatus(e.earn.fullPay, e.timesheetRules, state, day, e.stubRate);
 }
 
 /**
@@ -226,7 +226,8 @@ export function createEconomy(packs, cards, stamps = null, { secondPrintingSerie
   const track = trackContext({ ...catalog, ...rules });
   const e = bindContext({ ...catalog, ...rules, ...track });
   const fullEarn = fullPayEarnRules(packs.earnRules);
-  if (fullEarn) routeAutoPay(e, bindContext({ ...catalog, ...rulesContext({ ...packs, earnRules: fullEarn }, catalog), ...track }));
+  const bindRules = (earnRules) => bindContext({ ...catalog, ...rulesContext({ ...packs, earnRules }, catalog), ...track });
+  if (fullEarn) routeAutoPay(e, bindRules(fullEarn), bindRules(fullPayEarnRules(packs.earnRules, { ticketsUsedUp: true })));
   const pick = (names) => Object.fromEntries(names.map((name) => [name, e[name]]));
   return {
     ...pick(["packs", "unlockEverything", "cardsPerPack", "boosters", "everyProfile", "levels", "curveRevision", "forgeSlotLevels", "seriesRewards", "foilRules", "foilCurrency", "timesheetRules", "clearanceRules"]),

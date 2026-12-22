@@ -356,8 +356,9 @@
       "handRateWatchedBySpeed": { "1": 1, "2": 0.57, "4": 0.36 }
     },
     "fullPay": {
-      "summary": "Full pay for Auto (owner, Dec 22: Auto must not be penalized; the lead's decisions, docs/decisions/auto-rewards/auto-full-pay.md). A bout Auto plays while you watch it, at any speed, or auto-continued while you watch, pays as by hand: every Merit line and bonus, Booster Tickets and Stubs, and full level credit. Auto turns finished unwatched, and sparring reports, pay hand-rate Merit with full level credit inside their Timesheet rooms, and no tickets. `rules` is that hand-rate view of earnRules: each section's keys replace the ones above it, a table's by its id. Modes bounded by their content (`boundedEvents`: Story, the Daily Bout, the Weekly Incident, the Quarterly Review, the Job Board) always pay in full. Every other mode (the Corporate Ladder, Quick Duel, Boss Blitz) draws the Merit its Auto earns from a daily allowance of `dayMerit`, counted and shown in Merit (lead, Dec 22: about 50 minutes of the Ladder's auto-continue watched, or 3 hours and more of Quick Duel watched at 4x). Past it, Auto pays by the rules above, by the minute: Merit and level go on, without tickets.",
+      "summary": "Full pay for Auto (owner, Dec 22: Auto must not be penalized; the lead's decisions, docs/decisions/auto-rewards/auto-full-pay.md). A bout Auto plays while you watch it, at any speed, or auto-continued while you watch, pays as by hand: every Merit line and bonus, Booster Tickets and Stubs, and full level credit. Auto turns finished unwatched, and sparring reports, pay hand-rate Merit with full level credit inside their Timesheet rooms, and no tickets. `rules` is that hand-rate view of earnRules: each section's keys replace the ones above it, a table's by its id. Modes bounded by their content (`boundedEvents`: Story, the Daily Bout, the Weekly Incident, the Quarterly Review, the Job Board) always pay in full. Every other mode (the Corporate Ladder, Quick Duel, Boss Blitz) draws the Merit its Auto earns from a daily allowance of `dayMerit`, counted and shown in Merit (lead, Dec 22: about 50 minutes of the Ladder's auto-continue watched, or 3 hours and more of Quick Duel watched at 4x). Past it, Auto pays by the rules above, by the minute: Merit and level go on, without tickets. The Booster Tickets and Ticket Stubs that Auto earns in those modes draw a daily allowance of their own, `dayTickets` (a Stub counts as its share of a Ticket; lead, Dec 22: about two hours of hand play's worth, so watched Auto cannot flood packs). Past it, Auto's turns earn none (`ticketsUsedUp` over `rules`): only the turns you play yourself can earn them, and Merit and level go on at full pay.",
       "dayMerit": 6000,
+      "dayTickets": 16,
       "boundedEvents": ["story", "story-mode", "saga", "daily", "incident", "weekly", "contract"],
       "rules": {
         "autoPlay": { "allAutoMeritShare": 1, "unwatchedEffortShare": 1, "ticketsCountWatched": true, "handRateWatchedBySpeed": { "1": 1, "2": 1, "4": 1 } },
@@ -369,6 +370,11 @@
         },
         "timesheet": { "watchedIsAttended": true, "unattendedBonuses": true },
         "fieldTestRun": { "ticketsCountWatched": true }
+      },
+      "ticketsUsedUp": {
+        "autoPlay": { "ticketsCountWatched": false },
+        "timesheet": { "watchedTickets": false },
+        "fieldTestRun": { "ticketsCountWatched": false }
       }
     },
     "timesheet": {
