@@ -170,26 +170,27 @@ function BoutPanel({ run, stop, compact, controls, lead, briefing }: { run: Fiel
         <button type="button" className="button ghost field-chain-start" onClick={battling ? after.toggle : chain.press} aria-pressed={battling ? after.on : undefined} disabled={chain.handFloor < stop.floor + 1} aria-describedby="field-chain-note">{battling && after.on ? "Starts after this bout" : <>Auto-continue <span aria-hidden="true">⇥</span></>}</button>
       </>}
     </div>
-    {!onResume && payEstimate && <LadderObjectivePreview preview={payEstimate} showMeter={compact} />}
+    {!onResume && payEstimate && !compact && <LadderObjectivePreview preview={payEstimate} showMeter={false} />}
   </>;
   return <div className={`field-bout${rival ? " field-bout--grudge" : ""}`}>
     {lead && <div className="field-bout-lead">{lead}</div>}
-    <FieldVersus run={run} setup={setup} />
     {rival && <span className="eyebrow">Grudge match · Off the clock</span>}
+    {/* LD2: who you face reads first, then the two of you, then the choice. */}
     <h2 ref={boutHeading} tabIndex={-1}>{title}</h2>
+    <FieldVersus run={run} setup={setup} />
     {compact && actions}
     {briefing}
     <FormerEmployeeTag staffedBy={setup.staffedBy} />{stop.kind === "boss" && <BossDossier floorIndex={stop.floor} />}
     {twist && <TwistChip name={twist.name} text={twist.text} kind={twist.kind} />}
     {run.buildingNotice && <p className="field-bout-notice"><span className="field-bout-notice__stamp">Building Notice</span> {run.buildingNotice.line}</p>}
     {rival && <p>{rival.text}</p>}
-    {stillHurt && <p>{opponentHpWords(them)}.</p>}
+    {stillHurt && !compact && <p>{opponentHpWords(them)}.</p>}
     {stop.kind === "elite" && <p className="field-elite-drops">{dropWords(eliteDrops(run, run.stop))}.</p>}
     {rival && <p className="lstop-stakes">{rival.stakes}</p>}
     <BoutTalk matchId={setup.event.id} left={run.fighterId} right={setup.opponentId} compact={compact} />
     {!compact && actions}
     <div className="field-actions">
-      {compact ? <details className="field-notes-fold"><summary>How auto-continue and pay work</summary>{notes}</details> : notes}
+      {compact ? <details className="field-notes-fold"><summary>Pay &amp; rules</summary>{!onResume && payEstimate && <LadderObjectivePreview preview={payEstimate} showMeter />}{notes}</details> : notes}
       {!onResume && <button type="button" className="button ghost field-orders-link" onClick={chain.editOrders} aria-haspopup="dialog">Standing Orders</button>}
       {!onResume && !rival && <label className="field-watch"><input type="checkbox" checked={watch} onChange={(event) => onWatch(event.target.checked)} /> Watch auto-battles play out</label>}
       {autoError && <p className="field-auto-error" role="alert">That auto-battle could not finish. Nothing was filed: try again, or fight it yourself.</p>}

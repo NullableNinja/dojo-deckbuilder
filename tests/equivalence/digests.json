@@ -1757,8 +1757,8 @@
     "save-round-trip": {
       "cases": {
         "full": {
-          "bundleHash": "36676a864e88708a",
-          "landedHash": "1ffb4b65f734c2ae",
+          "bundleHash": "28822c333d95c867",
+          "landedHash": "ecec701f9fb88945",
           "landedKeys": [
             "paper-fu:auto-finished-v1",
             "paper-fu:auto-speed",
@@ -1807,6 +1807,7 @@
             "paper-fu:paper-fu-job-board-v1-backup",
             "paper-fu:paper-fu-kata-v1",
             "paper-fu:paper-fu-ladder-orders-v1",
+            "paper-fu:paper-fu-ladder-reel-speed-v1",
             "paper-fu:paper-fu-library-layout-v1",
             "paper-fu:paper-fu-living-dojo-v1",
             "paper-fu:paper-fu-mat-layout",
@@ -1840,12 +1841,12 @@
             "paper-fu:save-stamps",
             "paper-fu:signin-reminder-v1"
           ],
-          "records": 78,
+          "records": 79,
           "transferIsLossless": true
         },
         "light": {
-          "bundleHash": "d098209e0ba4bb64",
-          "landedHash": "608ce4e7bd0e1b9c",
+          "bundleHash": "329f06c45a0323f1",
+          "landedHash": "a91f7d113473f1ab",
           "landedKeys": [
             "paper-fu:auto-speed",
             "paper-fu:auto-style.c985fe8bbc61c3537c78a92e3be4d320",
@@ -1885,6 +1886,7 @@
             "paper-fu:paper-fu-job-board-v1",
             "paper-fu:paper-fu-kata-v1",
             "paper-fu:paper-fu-ladder-orders-v1",
+            "paper-fu:paper-fu-ladder-reel-speed-v1",
             "paper-fu:paper-fu-library-layout-v1",
             "paper-fu:paper-fu-living-dojo-v1",
             "paper-fu:paper-fu-mat-layout",
@@ -1914,7 +1916,7 @@
             "paper-fu:reminders-v1",
             "paper-fu:signin-reminder-v1"
           ],
-          "records": 66,
+          "records": 67,
           "transferIsLossless": true
         }
       },

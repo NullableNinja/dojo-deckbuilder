@@ -153,6 +153,37 @@
   /* The Take reward button sits in the flow until an offer is picked: keep the Top button off it. */
   body:has(.field-reward-accept) .back-to-top { display: none; }
 }
+/* LD2: on a portrait phone the bout bar leads with one choice. The lead (Fight it yourself; the reel at a grudge match)
+   takes the whole first row, its pay chip beside it; Auto-battle and Auto-continue share the second row as quieter
+   buttons. Phone landscape keeps its one row of three (below). */
+@media (max-width: 860px) and (min-height: 501px) {
+  .field-page .field-bout-controls > :first-child { grid-column: 1 / -1; }
+  .field-page .field-bout-controls > .field-bout-choice:first-child { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .field-page .field-bout-controls > :first-child .button.primary, .field-page .field-bout-controls > .button.primary:first-child { min-height: 50px; font-size: 17px; }
+  .field-page .field-bout-controls .field-chain-start { grid-column: auto; align-self: start; }
+  /* A second choice's chip is a tag on its button's lower edge, so the bar stays two rows tall. */
+  .field-page .field-bout-controls { padding-bottom: 14px; }
+  .field-page .field-bout-controls > .field-bout-choice:not(:first-child) { position: relative; }
+  .field-page .field-bout-controls > .field-bout-choice:not(:first-child) .field-pay-chip { position: absolute; bottom: -10px; left: 50%; translate: -50% 0; }
+}
+/* The two of you on one short row: each caption beside its portrait, so the pinned bar never covers the HP. Tall portrait
+   phones only: a short one (660px or less) already puts the row beside the opponent's name at 28px (below). */
+@media (max-width: 860px) and (min-height: 661px) {
+  .field-page--run .field-stage .field-bout > .field-versus { gap: 8px; }
+  .field-page--run .field-stage .field-bout > .field-versus figure { grid-template-columns: auto auto; align-items: center; gap: 6px; }
+  .field-page--run .field-stage .field-bout > .field-versus img { width: 48px; height: 48px; }
+  .field-page--run .field-stage .field-bout > .field-versus figcaption { justify-items: start; text-align: start; }
+  .field-page--run .field-stage .field-bout > .field-versus > span { font-size: 18px; }
+}
+/* LD1 at 360: the roster's chosen card clears the pinned Clock in bar. On a portrait phone the pick's hero keeps only
+   "How it works" (the one-line intro opens under it), and the record strip is set small enough to fit one line (a long figure still wraps). */
+@media (max-width: 440px) and (min-height: 661px) and (orientation: portrait) {
+  .field-page:not(.field-page--run, .field-page--ended) > .page-hero { min-height: 0; padding: 4px 12px; }
+  .field-page:not(.field-page--run, .field-page--ended) > .page-hero .page-hero-intro:not(.is-open) { display: none; }
+  .field-page .field-record-strip { padding: 6px 10px; font-size: 12px; }
+  .field-page .field-record-strip li + li::before { margin: 0 5px; }
+  .field-page .field-record-strip b { font-size: 13px; }
+}
 /* A heading focused after a step clears the sticky top bar. */
 .field-stage h2 { scroll-margin-top: 84px; }
 
