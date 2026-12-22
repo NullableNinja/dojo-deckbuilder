@@ -96,7 +96,7 @@ test("the board wires it: the bout sheet waits for the chain, both views file th
   assert.match(play, /fight: \(bout, view, failed\) => onBout\(bout, view === "brief" \? "brief" : "onward", \(result\) => fileAuto\(result, "watched"\), failed\)/);
   assert.match(play, /ready: sheetsOpen && !peek && !autoHeld && !quickBusy, onMat: boutOnMat/);
   const watch = read("app/story/story-watch.tsx");
-  assert.match(watch, /receipt: watched\.receipt\(\{\}\)/, "Brief files Story's plain Auto receipt: Story's one Auto pay rule decides, with no rate of its own");
+  assert.match(watch, /receipt: watched\.receipt\(\{ skippedShare: 1 \}\)/, "Brief files an honest unwatched receipt through Story's one Auto pay rule, with no rate of its own (story-brief-receipt.test.mjs pins the pay)");
   assert.match(watch, /onward \? \{ finishLabel: "Carry on", closeAfterMs: 1400 \}/);
   assert.match(watch, /\{onward \? <StopAfterToggle \/> : null\}/, "the stop-after toggle rides in the ticker while carrying on");
 });

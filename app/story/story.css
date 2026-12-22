@@ -462,7 +462,7 @@
 .saga-page.is-board .saga-screen { height: calc(100dvh - var(--saga-chrome-top) - var(--saga-chrome-bottom)); padding-top: 0; }
 /* The receipt ends with room for the site's Top button, so it never sits over the last button when scrolled down. */
 .saga-page.is-board .saga-screen.is-receipt { height: auto; min-height: calc(100dvh - var(--saga-chrome-top) - var(--saga-chrome-bottom)); padding-bottom: calc(env(safe-area-inset-bottom) + 72px); }
-/* The receipt's next step is docked above the bar like the picker's (first-run pass: "Try again" and "Arc complete"
+/* The receipt's next step is docked above the bar like the picker's (first-run pass: "Try again" and the arc's next step
    sat below the fold), so the paper scrolls clear of the dock; from 1100px the actions sit in the page again. */
 @media (max-width: 1099px) { .saga-page.is-board .saga-screen.is-receipt { padding-bottom: calc(env(safe-area-inset-bottom) + 72px + 132px); } }
 /* Tablet and desktop: the phone board stays a phone-shaped column under the site header. */

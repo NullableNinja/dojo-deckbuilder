@@ -266,7 +266,7 @@ test("mobile audit batch 11: the tour holds the page between steps, the FFA ring
 
 test("mobile audit batch 12: coach call fits, Boss named, slimmer landscape bars, one clear button, Top steps aside", () => {
   assert.match(read("app/today/quarterly-review.css"), /\.bout-reel:has\(\.qr-call\) \.reel-standee img \{ height: clamp\(80px, 13vh, 120px\); \}/, "the three plans fit a short phone (ladder-5)");
-  assert.match(read("app/today/quarterly-review.css"), /@media \(max-height: 500px\) and \(orientation: landscape\) \{\n  \.qr-call-plans \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \}/, "sideways, the plans sit side by side");
+  assert.match(read("app/today/quarterly-review.css"), /\.qr-fan \{ display: grid; grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/, "the plans sit side by side at every size, sideways too (the fan, proposal 12)");
   assert.match(phoneMatSource(), /const seatLabel = seat\.isBoss \? bossTitle\(game\) : phoneSeatLabel\(\{ side, name, title, kicker \}\)/, "the Boss keeps its stage line, with a separate identity for each other seat (app/mat/seat-label.ts)");
   assert.match(read("app/play/play-stepper.css"), /body \.play-ready \{ padding-block: 4px; gap: 10px; \}/, "a slim ready bar sideways (mat-6)");
   assert.match(read("app/ui/globals.css"), /\.search-box input\[type="search"\]::-webkit-search-cancel-button \{ -webkit-appearance: none; appearance: none; \}/, "one clear button (reference-10)");
@@ -326,7 +326,7 @@ test("mobile audit batch 18: 44px word and permalink targets, folded study notes
   const rules = read("app/learn/rules-reader.css");
   assert.match(rules, /\.section-permalink \{ flex: 0 0 auto; width: 44px; height: 44px;/, "the ¶ Copy link button is 44px");
   assert.match(rules, /\.gloss-term::after \{ content: ""; position: absolute; inset: -12px -4px; \}/, "glossary words get a 44px hit area without moving the line");
-  assert.match(read("app/ui/term.css"), /\.term-word::after \{ content: ""; position: absolute; top: 50%; left: 50%; width: max\(100% \+ 8px, 44px\); height: max\(100% \+ 28px, 44px\);/, "Clearance Level and Durability words clear 44px (a11y: at least 44 x 44, also on a 15px line)");
+  assert.match(read("app/ui/term.css"), /\.term-info::after \{ content: ""; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px;/, "a term's ⓘ clears 44px (a11y: at least 44 x 44; A11Y-D24 replaced the dotted word)");
   assert.match(read("app/learn/fundamentals-page.tsx"), /<details className="exhibit-study"(?:\s[^>]*)?>/, "Fundamentals study notes fold on phones");
   assert.match(read("app/career/personnel-page.tsx"), /<details className="personnel-glance"><summary>At a glance<\/summary>\{glance\}<\/details>/, "Personnel At a glance folds on phones");
   assert.doesNotMatch(read("app/career/personnel.css"), /font:[^;]*\b(9\.5|10)px/, "personnel labels at the 12px floor");
@@ -427,7 +427,7 @@ test("UX-10: the Quarterly Review sums up its rules above Start, keeps the score
   const panel = read("app/today/quarterly-review-panel.tsx");
   assert.match(panel, /<p className="qr-rules">Coach every \{COACHING\.every\} rounds · score = damage<\/p>\n\s*\{record\.active && [^\n]+Resuming uses no extra attempt\.<\/p>\}\n\s*\{\(record\.active \|\| left > 0\) && <button[^\n]+onClick=\{start\}[^\n]+Resume on the mat/);
   assert.match(panel, /\{record\.active && <button[^\n]+onClick=\{abandon\}/);
-  assert.match(panel, /<dl className="qr-call-score"[^>]*><div><dt>Round<\/dt>.*<dt>\{names\[0\]\}<\/dt>.*<dt>\{names\[1\]\}<\/dt>/);
+  assert.match(read("app/today/quarterly-coaching-fan.tsx"), /<dl className="qr-call-score"[^>]*><div><dt>Round<\/dt>.*<dt>\{names\[0\]\}<\/dt>.*<dt>\{names\[1\]\}<\/dt>/);
   assert.match(read("app/mat/bout-reel-dialog.tsx"), /"Skip to coaching break"\s*:\s*"Skip to the end"/);
 });
 
