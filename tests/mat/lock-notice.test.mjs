@@ -33,7 +33,7 @@ test("the mat passes the watcher its turn, Auto and dialogs (the behaviour is st
 
 test("with nothing left to play, the action bar says what holds the hand and to move to Ascend", async () => {
   const { phoneDecision } = await import("../../app/mat/phone-decisions.ts");
-  const base = { game: {}, phase: "player-yell", viewer: 0, actor: "Your fighter", ownsDecision: true, pending: null, selectedName: null, damage: null };
+  const base = { game: { activePlayer: 0 }, phase: "player-yell", viewer: 0, actor: "Your fighter", ownsDecision: true, pending: null, selectedName: null, damage: null };
   assert.deepEqual(phoneDecision({ ...base, lock: ban }), { owner: "Your move", title: "Nothing left to play", detail: "Press Done · Upgrade to move to Ascend.", priority: "action" });
   assert.equal(phoneDecision({ ...base, lock: null }).title, "Make your play", "no lock: the usual line");
   assert.equal(phoneDecision({ ...base, phase: "player-ascend", lock: ban }).title, "Upgrade or end the turn", "only the Yell says it");
