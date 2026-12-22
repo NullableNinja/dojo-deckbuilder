@@ -37,12 +37,12 @@ test("only a free (watched) source is scaled by speed: an unwatched auto-battle 
   assert.equal(claimed.counted, plain.counted);
 });
 
-test("the run commendation pays its watched reels like a watched reel: not charged, counted in full (minor c)", () => {
+test("the run commendation pays its watched reels like a watched reel: not charged, counted by the reels' factor (minor c)", () => {
   const run = (extra) => economy.applyFieldTestRun(fresh(), { runId: `run-${(serial += 1)}`, floorsCleared: 7, passed: true, foughtShare: 0, day: "2027-01-02", ...extra }).payroll;
   const unwatched = run({}), watched = run({ watchedShare: 1 }), half = run({ watchedShare: 0.5 });
   assert.equal(watched.merit, unwatched.merit, "the same pay");
   assert.ok(!watched.lines.some((line) => line.id === "timesheet"), "every reel watched: nothing charged");
-  assert.equal(watched.counted, watched.merit, "and all of it counts");
+  assert.equal(watched.counted, Math.round(watched.merit * economy.packs.earnRules.clearance.watchedReelShare["ladder-watched"]), "and it counts as a whole 1x reel does (lead, Dec 22: by time)");
   const charged = (payroll) => payroll.lines.find((line) => line.id === "timesheet")?.charged ?? 0;
   assert.ok(charged(half) > 0 && charged(half) < charged(unwatched), `half watched charges about half: ${charged(half)} of ${charged(unwatched)}`);
   assert.ok(half.counted > unwatched.counted && half.counted < watched.counted);
