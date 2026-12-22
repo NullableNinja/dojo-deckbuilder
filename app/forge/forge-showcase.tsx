@@ -10,14 +10,17 @@ import { useForgeBinder } from "./forge-binder-store";
 import { forgeSlots, nextSlotLine, slotsLine } from "./forge-five";
 import { allEditions, fieldStrip } from "./forge-ledger";
 import { useForgeLedger } from "./forge-ledger-store";
-import { navigate } from "../shell/routing";
+import { navigate, type SiteRoute } from "../shell/routing";
+import { ModeButton } from "../play/mode-link";
 import { useCareer } from "../career/use-career";
 import "./forge-showcase.css";
 
 const GALLERY_SIZE = 5;
 const NO_PICTURES: Record<string, string> = {};
-const openBinder = () => navigate({ page: "forge", screen: "binder" });
-const makeCard = () => navigate({ page: "forge" });
+const BINDER_ROUTE: SiteRoute = { page: "forge", screen: "binder" };
+const FORGE_ROUTE: SiteRoute = { page: "forge" };
+const openBinder = () => navigate(BINDER_ROUTE);
+const makeCard = () => navigate(FORGE_ROUTE);
 
 /** The player's forged cards to show off: the Forge Five in slot order, then the newest designs. */
 function useShowcase() {
@@ -91,7 +94,7 @@ export function CollectionForgeTile() {
     </header>
     <ForgeGallery entries={shown} />
     <div className="collection-actions">
-      <button type="button" className="button ghost" onClick={count ? openBinder : makeCard}>{count ? "Open your binder" : "Make a card"} <span aria-hidden="true">→</span></button>
+      <ModeButton route={count ? BINDER_ROUTE : FORGE_ROUTE} className="button ghost">{count ? "Open your binder" : "Make a card"} <span aria-hidden="true">→</span></ModeButton>
     </div>
   </section>;
 }

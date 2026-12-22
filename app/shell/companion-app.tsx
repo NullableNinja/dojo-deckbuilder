@@ -15,6 +15,7 @@ import { FIGHTER_CARDS, type IndexedFighter } from "../cards/card-index.ts";
 import { PAPER_FU_TOAST_EVENT, type PaperFuToastDetail } from "../platform/paper-fu-events";
 import { paperScrollBehavior, ToastContext, usePaperToast, type ToastInput, type ToastKind } from "../ui/paper-toast-context";
 import { LeadActions, MobileDojoHome } from "../home/mobile-dojo-home";
+import { NextGoal } from "../home/home-goal";
 import { homeLead, type GuestFighter, type OrientationOffer } from "../home/home-lead";
 import { ModeGate, packsLockedAt, useModeAccess } from "../play/mode-gate";
 import { awaitingReveal } from "../play/mode-reveal";
@@ -321,6 +322,7 @@ function HomeView({ goTo, displayName, avatar, pictureSrc }: { goTo: (view: View
   const opponent = lead.guest ? guestStandee(lead.guest) : lead.opponentId ? HOME_FIGHTER_BY_ID.get(lead.opponentId) : undefined;
   return <main className="home-v3">
     {/* 1. The player's own game: two paper standees (or one) on a cut-paper stage, and one action. */}
+    {!compact && <div className="shell"><NextGoal /></div>}
     {compact ? <MobileDojoHome hero={hero} lead={lead} /> : <section className="bout" aria-labelledby="bout-title">
       {lead.intro && <ShellHold reason="intro" />}
       <div className="bout-stage" aria-hidden="true"><span className="bout-burst" /><span className="bout-curtain bout-curtain--left" /><span className="bout-curtain bout-curtain--right" /><span className="bout-floor" /></div>
