@@ -223,9 +223,9 @@
           ]
         },
         {
-          "kind": "caption",
-          "delivery": "minutes",
-          "text": "Nineteen exhibitions, the last one the night the chair went through the roof. No twentieth. The permit's number belongs to none of them.",
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-005",
+          "text": "Nineteen exhibitions, the last the night the chair went through the roof. No twentieth. And this permit's number isn't in here.",
           "id": "w3"
         },
         {
