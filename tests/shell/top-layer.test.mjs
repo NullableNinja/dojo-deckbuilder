@@ -22,6 +22,7 @@ const OWN_PORTALS = {
   "app/mat/live-bout-mount.tsx": "the non-modal live bout pop-up, drawn in a host that moves into the top modal dialog (app/mat/live-bout-host.ts)",
   "app/labs/design-lab.tsx": "the internal Design Lab, never in production",
   "app/career/fighter-track-panel.tsx": "not an overlay: the track's File and Return buttons, moved into a phone screen's action row (app/forge/forge-gold-stars.tsx)",
+  "app/play/friends-screen.tsx": "not an overlay: Fight a Friend's way tabs and its one action, moved into a phone screen's head and action rows",
 };
 
 test("every modal overlay opens in the top layer, through TopLayer", () => {

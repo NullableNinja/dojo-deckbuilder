@@ -355,7 +355,7 @@ test("mobile-fix-21 (Job Board Phase 2): compact contract rows, 44px Manual chip
 
 test("mobile-fix-22: Fight a Friend tabs, compact Forge home, short hub hero tallies", () => {
   const friends = read("app/play/friends-page.tsx");
-  assert.match(friends, /\{phone && <FriendWays value=\{way\} onChange=\{setWay\} \/>\}/, "phones show one way to play a friend at a time (owner call LP-8)");
+  assert.match(friends, /\{phone && <FriendSlot to="head"><FriendWays value=\{way\} onChange=\{chooseWay\} \/><\/FriendSlot>\}/, "phones show one way to play a friend at a time (owner call LP-8); upright, the tabs head the screen");
   assert.match(friends, /role="tablist" aria-label="Ways to play a friend"/);
   assert.match(friends, /\{shows\("open"\) && <form className="replay-paste"/);
   assert.match(read("app/play/friends.css"), /\.friend-ways button\[aria-selected="true"\] \{ color: var\(--pf-canvas\); background: var\(--pf-ink\); \}/);

@@ -22,6 +22,8 @@ import { DIFFICULTIES } from "../play/play-setup-settings";
 import { useDailyClock } from "./use-daily-clock";
 import { isNightShiftDay } from "./today-day";
 import { AutoPayLine } from "../career/auto-pay-line";
+import { PfScreen, usePfScreen } from "../ui/pf-screen";
+import "./daily-bout-phone.css";
 
 export { dailyResultOf, streakHeading, streakWords };
 
@@ -145,12 +147,13 @@ export function StreakChip({ text }: { text: string | null }) {
 }
 
 /**
- * The Daily Bout desk's fight bar: today's result, the one fight button and the streak at stake, pinned above the thumb
- * bar on phones (`.pf-pinned-cta`) so the action is in reach however far the poster scrolls.
+ * The Daily Bout desk's fight bar: today's result, the one fight button and the streak at stake. On an upright phone it
+ * is the screen's action row; elsewhere it is pinned above the thumb bar on phones (`.pf-pinned-cta`) so the action is
+ * in reach however far the poster scrolls.
  */
-function DailyFight({ bout, result, streak }: { bout: ReturnType<typeof todaysBout>; result: DailyResult | undefined; streak: ReturnType<typeof streaks> }) {
+function DailyFight({ bout, result, streak, pinned }: { bout: ReturnType<typeof todaysBout>; result: DailyResult | undefined; streak: ReturnType<typeof streaks>; pinned: boolean }) {
   const { stake } = streakWords(streak, Boolean(result));
-  return <div className="daily-hero-fight pf-pinned-cta">
+  return <div className={`daily-hero-fight${pinned ? " pf-pinned-cta" : ""}`}>
     {result && <p className="daily-bout-status">{result.won ? "Won" : "Lost"} today's official bout in {result.rounds} {result.rounds === 1 ? "round" : "rounds"} <AssistedStamp result={result} /></p>}
     <button type="button" className="bout-fight" onClick={() => launchDailyBout(bout, Boolean(result))}>{dailyBoutAction(bout, Boolean(result))} <span aria-hidden="true">→</span></button>
     {stake && <p className="daily-stake">{stake}</p>}
@@ -192,7 +195,11 @@ export default function DailyBoutPage({ weekPage = null }: { weekPage?: ReactNod
   const record = useDailyRecord();
   const result = record.results[today];
   const streak = streaks(record, today);
-  return <main className="page-shell shell daily-page" aria-labelledby="daily-title">
+  // Upright phones: one screen (APP-FEEL). The poster and the record scroll in its body; Fight is its action row.
+  const screen = usePfScreen();
+  const fight = <DailyFight bout={bout} result={result} streak={streak} pinned={!screen} />;
+  return <main className={`page-shell shell daily-page${screen ? " is-screen" : ""}`} aria-labelledby="daily-title">
+    <PfScreen action={screen ? fight : undefined}>
     <section className="daily-hero" aria-labelledby="daily-title">
       <header className="daily-hero-heading">
         <span className="daily-issue">Daily Bout #{bout.number}</span>
@@ -209,7 +216,7 @@ export default function DailyBoutPage({ weekPage = null }: { weekPage?: ReactNod
         <div className="daily-hero-card"><ChallengeCardFace catalogId={bout.card.catalogId} /></div>
         <ChallengeBrief challenge={bout} heading="h2" />
       </div>
-      <DailyFight bout={bout} result={result} streak={streak} />
+      {!screen && fight}
       <div className="daily-hero-actions">
         <span className="daily-countdown">Resets at local midnight · {untilNextBout(now)} left <StreakChip text={streakWords(streak, Boolean(result)).chip} /></span>
         <AutoPayLine className="daily-auto-pay" />
@@ -240,5 +247,6 @@ export default function DailyBoutPage({ weekPage = null }: { weekPage?: ReactNod
       {weekPage}
     </div>
     {result && <WeeklyReviewLink />}
+    </PfScreen>
   </main>;
 }

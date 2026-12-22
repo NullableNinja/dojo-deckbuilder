@@ -19,6 +19,8 @@ export const SCREEN_PAGES = [
   { hash: "#ladder" },
   { hash: "#forge/fighter" },
   { hash: "#play" },
+  { hash: "#play/friend" },
+  { hash: "#today/daily", clock: "2026-12-22T10:00:00" },
   { hash: "#cards" },
   { hash: "#today", clock: "2026-12-22T10:00:00" },
   { hash: "#today", clock: "2026-12-26T10:00:00", screen: false },
@@ -115,6 +117,38 @@ async function checkPlayRotation(browser, base, failures) {
   await page.waitForTimeout(500);
   expect(await look(), "Escape from the Game sheet after a turn");
   await context.close();
+}
+
+/**
+ * Fight a Friend is one screen on a phone held upright (app/play/friends-screen.tsx): each way tab keeps the page still
+ * with its action whole in the action row, and Open, portalled out of its form into that row, still belongs to the form
+ * (its form attribute names the tab panel), so a pasted invite opens from there. Returns how many tab views it checked.
+ */
+async function checkFriendWays(browser, base, failures) {
+  let checked = 0;
+  for (const [width, height] of [[360, 640], [390, 844]]) for (const theme of ["light", "dark"]) {
+    const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+    await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+    const page = await context.newPage();
+    await page.goto(base + "#play/friend");
+    await page.waitForSelector(".pf-screen-head .friend-ways");
+    await page.waitForTimeout(700);
+    for (const way of ["Pass & play", "By link", "Open invite"]) {
+      await page.getByRole("tab", { name: way }).click();
+      await page.waitForTimeout(400);
+      const fit = await page.evaluate(measure);
+      const where = `${width}x${height} ${theme} #play/friend ${way}`;
+      checked += 1;
+      if (!fit || fit.noAction) { failures.push(`${where}: no action row`); continue; }
+      if (!fit.flow && fit.pageScroll > 8) failures.push(`${where}: the page scrolls ${fit.pageScroll}px under a fixed screen`);
+      if (fit.top < 0 || fit.bottom > fit.bar + 1) failures.push(`${where}: the action row is not whole above the thumb bar (${JSON.stringify(fit)})`);
+      if (fit.covered.length) failures.push(`${where}: something covers the action row at ${fit.covered.join(" ")}`);
+    }
+    const owner = await page.evaluate(() => document.querySelector(".pf-screen-action button[type=submit]")?.form?.querySelector("#duel-paste") ? "form" : "none");
+    if (owner !== "form") failures.push(`${width}x${height} ${theme} #play/friend Open invite: Open in the action row does not submit the paste form`);
+    await context.close();
+  }
+  return checked;
 }
 
 /**
@@ -302,6 +336,7 @@ export async function checkPhoneScreens(browser, base, failures) {
   await checkPlayRotation(browser, base, failures);
   checked += await checkStoryBoard(browser, base, failures);
   checked += await checkStoryPicker(browser, base, failures);
+  checked += await checkFriendWays(browser, base, failures);
   return checked;
 }
 
