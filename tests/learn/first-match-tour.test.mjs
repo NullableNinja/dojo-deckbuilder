@@ -109,7 +109,7 @@ function tutorialTable({ zone = "High" } = {}) {
     if (pending()?.kind === "sp-precommit") { for (const option of pending().options) add("choice-option", () => session.choose(option.id), null, option.id); return list; }
     for (const card of me.hand) {
       add("hand-card", () => pressCard(card), card);
-      if (card.instanceId === view.standingCardId) { add("standing-card", () => pressCard(card), card); add("dock-use", () => pressCard(card), card); }
+      if (card.instanceId === view.standingCardId) { add("standing-card", null, card); add("dock-use", () => pressCard(card), card); } // a press on the standing card reads it; the dock plays it
     }
     if (view.deskOpen) {
       add("desk-tab-belt", null);
