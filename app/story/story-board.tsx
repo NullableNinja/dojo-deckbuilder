@@ -5,6 +5,7 @@
 // board draws, it never decides.
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { boardEdges, boardSpaces, type RunEnv, type RunState } from "./story-view.ts";
+import { useMediaQuery } from "../ui/use-media-query";
 import type { GoalRole } from "./story-goal-words.ts";
 import { sagaBoardArt, sagaPeg, sagaPortrait, sagaStoryArt } from "./story-assets";
 
@@ -174,36 +175,54 @@ export function SagaBoard({ id, env, described, state, pegAt, hopMs, lights, pro
   </div>;
 }
 
+/** The query story-board-phone.css lays the upright phone board out under: the sheets' band is that board's alone. */
+const UPRIGHT_PHONE = "(max-width: 760px) and (min-height: 501px)";
+/** The band of map a sheet leaves above itself (the peg's square and the road beside it), or the whole map if smaller. */
+const MAP_BAND = 96;
+
 /**
- * While one of the board's sheets is open over the map (a phone held upright: the sheet rises from the bottom), the map
- * scrolls so the peg's square sits in the band still in view above it (mobile app-feel #1). Where the map cannot scroll
- * that far (the peg low on the board), its window takes the sheet's overlap as room below the board for as long as the
- * sheet is open. A sheet beside the map (sideways) covers none of it: nothing moves.
+ * While one of the board's sheets is open over the map on a phone held upright (it rises from the bottom), the sheet is
+ * capped so a band of the map stays above it, measured from where the map really starts (a taller head, the Stop bar),
+ * and the map scrolls the peg's square into that band (mobile app-feel #1). Where the map cannot scroll that far (the
+ * peg low on the board), its window takes the sheet's overlap as room below the board while the sheet is open; when the
+ * sheet closes, the map centres on the peg again. Sideways a sheet sits beside the map, and a tablet or desktop board is
+ * left as it was.
  */
 function usePegAboveSheets(boardRef: RefObject<HTMLDivElement | null>, pegY: number | undefined) {
+  const upright = useMediaQuery(UPRIGHT_PHONE);
   useEffect(() => {
-    const board = boardRef.current, frame = board?.parentElement;
-    if (!board || !frame || pegY === undefined) return;
-    let frameRequest = 0;
+    const board = boardRef.current, frame = board?.parentElement, screen = frame?.closest<HTMLElement>(".saga-screen");
+    if (!upright || !board || !frame || !screen || pegY === undefined) return;
+    let request = 0, held = false;
+    const centre = (band: number) => {
+      const peg = board.offsetTop + (pegY / 100) * board.offsetHeight;
+      frame.scrollTo({ top: Math.max(0, Math.min(peg - band / 2, frame.scrollHeight - frame.clientHeight)) });
+    };
+    const settle = (sheet: HTMLElement) => {
+      const view = frame.getBoundingClientRect(), paper = sheet.querySelector(".saga-sheet-paper")?.getBoundingClientRect();
+      if (!paper || paper.top >= view.bottom) { centre(frame.clientHeight); return; }
+      held = true;
+      frame.style.paddingBottom = `${Math.ceil(view.bottom - paper.top) + 10}px`;
+      centre(Math.max(0, paper.top - view.top));
+    };
     const place = () => {
-      cancelAnimationFrame(frameRequest);
-      frameRequest = requestAnimationFrame(() => {
-        const sheet = document.querySelector<HTMLElement>("dialog.saga-sheet[open] .saga-sheet-paper");
-        const view = frame.getBoundingClientRect(), paper = sheet?.getBoundingClientRect();
-        const covers = paper && paper.left < view.right && paper.right > view.left && paper.top < view.bottom;
-        if (!covers) { frame.style.removeProperty("padding-bottom"); return; }
-        const band = Math.max(0, paper.top - view.top);
-        if (band < 48) return; // no useful band: leave the map where the follow put it
-        frame.style.paddingBottom = `${Math.ceil(view.bottom - paper.top) + 10}px`;
-        const peg = board.offsetTop + (pegY / 100) * board.offsetHeight;
-        frame.scrollTo({ top: Math.max(0, Math.min(peg - band / 2, frame.scrollHeight - frame.clientHeight)) });
-      });
+      cancelAnimationFrame(request);
+      const sheet = screen.querySelector<HTMLElement>(":scope > dialog.saga-sheet[open]");
+      if (!sheet) {
+        if (held) { held = false; frame.style.removeProperty("padding-bottom"); centre(frame.clientHeight); }
+        return;
+      }
+      const view = frame.getBoundingClientRect();
+      sheet.style.setProperty("--saga-sheet-cap", `${Math.max(160, Math.floor(window.innerHeight - view.top - Math.min(MAP_BAND, view.height)))}px`);
+      request = requestAnimationFrame(() => settle(sheet));
     };
     place();
+    // The board's sheets are the screen's own children: watch them come and go, and open or close, nothing else.
     const observer = new MutationObserver(place);
-    observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"] });
-    return () => { observer.disconnect(); cancelAnimationFrame(frameRequest); frame.style.removeProperty("padding-bottom"); };
-  }, [boardRef, pegY]);
+    observer.observe(screen, { childList: true });
+    observer.observe(screen, { subtree: true, attributes: true, attributeFilter: ["open"] });
+    return () => { observer.disconnect(); cancelAnimationFrame(request); frame.style.removeProperty("padding-bottom"); };
+  }, [boardRef, pegY, upright]);
 }
 
 /**
@@ -221,8 +240,11 @@ function holdScroll(frame: HTMLElement, at: () => number): () => void {
   return () => cancelAnimationFrame(request);
 }
 
-/** The history-state key the map's scroll is kept under: Back or Forward to the board finds the map where it was. */
-const MAP_STATE = "sagaMapScroll";
+/**
+ * The history-state key the map's scroll is kept under: Back or Forward to the board finds the map where it was. Entry-
+ * local (the "entry:" prefix, app/shell/routing.ts), so a new visit (Continue) never inherits an old entry's scroll.
+ */
+const MAP_STATE = "entry:sagaMapScroll";
 /** `top`: the scroll from the board's own top edge, so the overview mounting above the board later shifts both alike. */
 type MapState = { top: number; peg: string };
 

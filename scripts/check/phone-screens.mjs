@@ -160,7 +160,43 @@ async function checkStoryBoard(browser, base, failures) {
     checked += 1;
     await context.close();
   }
-  return checked;
+  return checked + await checkStoryBoardOnAuto(browser, base, failures);
+}
+
+/**
+ * The iPhone SE in Safari (375x553) with Auto on: the head, the Stop bar and the dock leave the map little room, and a
+ * sheet Auto stops at must still leave the peg's square in view above it (#491 review). Auto-path plays until the first
+ * board sheet; the peg's centre must sit between the map's top and the sheet's.
+ */
+async function checkStoryBoardOnAuto(browser, base, failures) {
+  const context = await browser.newContext({ viewport: { width: 375, height: 553 }, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+  await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+  const page = await context.newPage();
+  const where = "375x553 Story board on Auto";
+  await page.goto(base + "#campaigns");
+  await page.getByRole("button", { name: /^(Open the first case|Continue|Resume|Play chapter)/i }).first().click();
+  await page.waitForSelector(".saga-board-wrap");
+  for (let wait = 0; wait < 10 && !(await page.locator("dialog.saga-stage[open]").count()); wait += 1) await page.waitForTimeout(300);
+  for (let i = 0; i < 8 && await page.locator("dialog.saga-stage[open]").count(); i += 1) {
+    await page.locator("dialog.saga-stage[open]").getByRole("button", { name: /^Skip scene$/i }).click();
+    await page.waitForTimeout(500);
+  }
+  await page.locator(".saga-dock input[type=radio]").nth(2).check({ force: true });
+  let sheet = null;
+  for (let tick = 0; tick < 120 && !sheet; tick += 1) {
+    await page.waitForTimeout(500);
+    if (await page.locator("dialog.saga-stage[open]").count()) { await page.locator("dialog.saga-stage[open]").getByRole("button", { name: /^Skip scene$/i }).click(); continue; }
+    if (!(await page.locator(".saga-screen > dialog.saga-sheet[open]").count())) continue;
+    await page.waitForTimeout(600);
+    sheet = await page.evaluate(() => {
+      const peg = document.querySelector(".saga-peg img, .saga-peg i")?.getBoundingClientRect(), map = document.querySelector(".saga-board-wrap")?.getBoundingClientRect(), paper = document.querySelector("dialog.saga-sheet[open] .saga-sheet-paper")?.getBoundingClientRect();
+      return peg && map && paper ? { peg: Math.round(peg.top + peg.height / 2), mapTop: Math.round(map.top), sheetTop: Math.round(paper.top) } : null;
+    });
+  }
+  if (!sheet) failures.push(`${where}: Auto reached no sheet within a minute`);
+  else if (sheet.peg < sheet.mapTop || sheet.peg > sheet.sheetTop) failures.push(`${where}: the peg's square is hidden by the sheet (${JSON.stringify(sheet)})`);
+  await context.close();
+  return sheet ? 1 : 0;
 }
 
 export async function checkPhoneScreens(browser, base, failures) {

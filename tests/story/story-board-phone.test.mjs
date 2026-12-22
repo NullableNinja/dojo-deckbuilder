@@ -16,17 +16,24 @@ test("the goal and the gate fold behind one chip in the head on a phone; elsewhe
   assert.match(css, /^\.saga-goal-chip, \.saga-goal-lap \{ display: none; \}/m, "off a phone the chip is not there");
   assert.match(css, /\.saga-page\.is-board \.saga-strip:not\(\.is-goal-open\) > \.saga-goal \{ display: none; \}/);
   assert.match(css, /\.saga-page\.is-board \.saga-goal-chip \{\n\s*display: inline-flex;[^}]*min-height: 44px;/, "a 44px target");
+  assert.match(css, /\.saga-page\.is-board \.saga-goal-chip > span:first-child \{\n\s*padding: 3px 8px; white-space: normal;/, "two lines, never an ellipsis: the gate is always readable");
+  assert.doesNotMatch(css, /font-size: (?:[0-9]|1[01])px/, "nothing under the 12px floor");
 });
 
 test("a sheet over the map leaves the peg's square in view; sideways it takes the dock's column", () => {
   assert.match(board, /usePegAboveSheets\(boardRef, pegY\);/);
-  assert.match(board, /const covers = paper && paper\.left < view\.right && paper\.right > view\.left && paper\.top < view\.bottom;/);
-  assert.match(css, /\.saga-page\.is-board :is\(\.saga-sheet, \.saga-sheet-paper\) \{ max-height: calc\(100dvh - var\(--pf-mobile-header-space, 0px\) - 240px\); \}/);
+  assert.match(board, /const upright = useMediaQuery\(UPRIGHT_PHONE\);/, "upright phones only: a tablet or desktop board is left as it was");
+  assert.match(board, /sheet\.style\.setProperty\("--saga-sheet-cap", `\$\{Math\.max\(160, Math\.floor\(window\.innerHeight - view\.top - Math\.min\(MAP_BAND, view\.height\)\)\)\}px`\);/, "the cap is measured from the map's own top");
+  assert.match(board, /if \(held\) \{ held = false; frame\.style\.removeProperty\("padding-bottom"\); centre\(frame\.clientHeight\); \}/, "a closed sheet re-centres on the peg");
+  assert.match(board, /observer\.observe\(screen, \{ childList: true \}\);\n\s*observer\.observe\(screen, \{ subtree: true, attributes: true, attributeFilter: \["open"\] \}\);/, "only the sheets coming, going, opening and closing");
+  assert.match(css, /\.saga-page\.is-board :is\(\.saga-sheet, \.saga-sheet-paper\) \{ max-height: min\(calc\(100dvh - var\(--pf-mobile-header-space, 0px\) - 240px\), var\(--saga-sheet-cap, 100dvh\)\); \}/);
   assert.match(css, /\.saga-page\.is-board \.saga-sheet \{ width: max\(260px, 42%\);/, "exactly the dock column's width");
+  assert.match(css, /\.saga-page\.is-board \.saga-sheet \.saga-sheet-actions\.is-docked \{/, "a board sheet's docked actions only: the receipt's bar stays centred");
 });
 
 test("Back to the board finds the map where it was; a new visit centres on the peg", () => {
-  assert.match(board, /const MAP_STATE = "sagaMapScroll";/);
+  assert.match(board, /const MAP_STATE = "entry:sagaMapScroll";/);
+  assert.match(read("app/shell/routing.ts"), /const kept = Object\.fromEntries\(Object\.entries\(rest\)\.filter\(\(\[key\]\) => !key\.startsWith\(ENTRY_STATE_PREFIX\)\)\);/, "a new entry never inherits a scroll");
   assert.match(board, /if \(!restored\.current && saved\?\.peg === pegAt\) \{ restored\.current = true; return holdScroll\(frame, \(\) => element\.offsetTop \+ saved\.top\); \}/);
   assert.match(board, /top: Math\.round\(frame\.scrollTop - board\.offsetTop\)/, "kept from the board's own top, so the overview above it cannot shift it");
 });
