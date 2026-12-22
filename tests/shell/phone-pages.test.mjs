@@ -436,7 +436,8 @@ test("UX-11: a Job Board row names who you fight, opens with Read brief, and sta
   const page = read("app/today/job-board-page.tsx");
   assert.match(page, /<span className="job-vs">vs \{shortName\(contract\.opponent\)\}<\/span>/);
   assert.match(page, /\{open \? "Hide brief" : "Read brief"\}/);
-  assert.match(page, /<\/ul>\n\s*<button type="button" className="button primary job-start" onClick=\{needsFighter \? chooseFighter : take\}/);
+  assert.match(page, /const start = <button type="button" className="button primary job-start" onClick=\{needsFighter \? chooseFighter : take\}>/);
+  assert.match(page, /<\/ul>\n\s*\{!asSheet && start\}<\/div>/, "beside its terms; on an upright phone it is the contract sheet's foot instead");
   const css = read("app/today/job-board.css");
   assert.match(css, /\.job-more \{[^}]*min-height: 44px;/);
   assert.match(css, /\.job-start \{ min-height: 44px; \}/);

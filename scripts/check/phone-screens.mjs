@@ -20,6 +20,7 @@ export const SCREEN_PAGES = [
   { hash: "#forge/fighter" },
   { hash: "#play" },
   { hash: "#cards" },
+  { hash: "#today/jobs" },
   { hash: "#today", clock: "2026-12-22T10:00:00" },
   { hash: "#today", clock: "2026-12-26T10:00:00", screen: false },
 ];
@@ -115,6 +116,46 @@ async function checkPlayRotation(browser, base, failures) {
   await page.waitForTimeout(500);
   expect(await look(), "Escape from the Game sheet after a turn");
   await context.close();
+}
+
+/**
+ * The Job Board's contract sheet (app/today/job-board-page.tsx): on a phone held upright, Read brief opens the contract
+ * as a sheet whose foot holds Fight, whole on screen and on top; Back closes the sheet, stays on the board and gives
+ * focus back to Read brief. Returns how many sheets it checked.
+ */
+async function checkJobSheet(browser, base, failures) {
+  let checked = 0;
+  for (const [width, height] of [[320, 568], [360, 640], [390, 844]]) for (const theme of ["light", "dark"]) {
+    const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+    await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+    const page = await context.newPage();
+    const where = `${width}x${height} ${theme} #today/jobs sheet`;
+    await page.goto(base + "#today/jobs");
+    await page.waitForSelector(".pf-screen .job-more");
+    await page.waitForTimeout(700);
+    await page.locator(".job-more").first().click();
+    await page.waitForTimeout(500);
+    const fight = await page.evaluate(() => {
+      const button = document.querySelector("dialog.job-sheet[open] .file-sheet-foot .job-start");
+      if (!button) return null;
+      const box = button.getBoundingClientRect(), hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      return { top: Math.round(box.top), bottom: Math.round(box.bottom), height: Math.round(box.height), onTop: button.contains(hit) };
+    });
+    checked += 1;
+    if (!fight) failures.push(`${where}: Read brief opened no sheet with Fight in its foot`);
+    else {
+      if (fight.top < 0 || fight.bottom > height + 1) failures.push(`${where}: Fight is not whole on screen (${JSON.stringify(fight)})`);
+      if (!fight.onTop) failures.push(`${where}: something covers Fight in the sheet's foot`);
+      if (fight.height < 44) failures.push(`${where}: Fight is ${fight.height}px tall, under 44px`);
+    }
+    await page.goBack();
+    await page.waitForTimeout(600);
+    const after = await page.evaluate(() => ({ open: Boolean(document.querySelector("dialog.job-sheet[open]")), hash: location.hash, focus: document.activeElement?.classList.contains("job-more") ?? false }));
+    if (after.open || after.hash !== "#today/jobs") failures.push(`${where}: Back did not close the sheet onto the board (${JSON.stringify(after)})`);
+    else if (!after.focus) failures.push(`${where}: closing the sheet did not give focus back to Read brief`);
+    await context.close();
+  }
+  return checked;
 }
 
 /**
@@ -302,6 +343,7 @@ export async function checkPhoneScreens(browser, base, failures) {
   await checkPlayRotation(browser, base, failures);
   checked += await checkStoryBoard(browser, base, failures);
   checked += await checkStoryPicker(browser, base, failures);
+  checked += await checkJobSheet(browser, base, failures);
   return checked;
 }
 

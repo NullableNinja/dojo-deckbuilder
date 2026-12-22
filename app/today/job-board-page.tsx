@@ -28,6 +28,9 @@ import { currentWorldFlags } from "../story/world-state.ts";
 import { DetailModal } from "../ui/detail-modal";
 import { PageTabs, type PageTab } from "../ui/page-tabs";
 import { AutoPayLine } from "../career/auto-pay-line";
+import { FileSheet } from "../ui/file-sheet";
+import { PfScreen, usePfScreen } from "../ui/pf-screen";
+import "./job-board-phone.css";
 
 type Card = { catalogId: string; name: string };
 const CARDS = (cardsJson as unknown as { cards: Card[] }).cards;
@@ -125,6 +128,28 @@ function ContractRow({ posting, today, fighterId, chooseFighter, expanded, rerol
   const [open, setOpen] = useState(Boolean(expanded));
   const bodyId = `${contract.id}-${day}-terms`;
   const bonus = bonusTerm(posting);
+  // An upright phone opens the brief as the contract's own sheet, its Fight in the sheet's foot (APP-FEEL); wider
+  // screens unfold it under the row, Fight beside the terms, as before.
+  const asSheet = usePfScreen();
+  const start = <button type="button" className="button primary job-start" onClick={needsFighter ? chooseFighter : take}>{needsFighter ? "Choose another fighter" : action}</button>;
+  const brief = <div className="job-row-body" id={bodyId}>
+        <p className="job-client-line"><small>Posted by</small> {shortName(contract.client)}{carried ? ` on ${weekdayOf(day)}` : ""}</p>
+        <p className="job-brief">{contract.brief}</p>
+        <div className="job-target"><Portrait id={contract.opponent} className="job-face job-face--target" /><span><small>The job</small>Beat {shortName(contract.opponent)}</span></div>
+        <div className="job-terms-row"><ul className="job-terms">
+          <li>{tier.label} · {tier.difficulty} opponent</li>
+          {isQuotaContract(contract) && <li>{QUOTA_LABEL}: {QUOTA_JOB}</li>}
+          {twists.map((line) => <li key={line}>{line}</li>)}
+          <li>{done ? "Fee already paid. This bout still earns match Merit." : `Contract fee on a win: ${feeLabel(contract.tier)}`}</li>
+          {!done && <li>Match Merit is paid separately.</li>}
+          {bonus && <li>{bonus}</li>}
+          {carried && !isEpilogue(contract) && !done && <li>Expires after {weekdayOf(shiftDay(day, IN_TRAY_DAYS))}</li>}
+          {isEpilogue(contract) && <li>A Story follow-up: it stays on the board until you finish it once</li>}
+        </ul>
+        {!asSheet && start}</div>
+        <FeeForecast posting={posting} />
+        {!posting.done && <AutoPayLine className="job-auto-pay" />}
+      </div>;
   return <article className={`job-row is-${contract.tier}${done ? " is-done" : ""}${carried ? " is-carried" : ""}`} aria-labelledby={titleId}>
     <div className="job-row-main">
       <Portrait id={contract.client} className="job-face" />
@@ -139,9 +164,10 @@ function ContractRow({ posting, today, fighterId, chooseFighter, expanded, rerol
           {carried && <span className="job-posted">{endsToday ? "Ends tonight" : `Posted ${weekdayOf(day)}`}</span>}
           {done && <span className="job-paid">Paid</span>}
         </p>
-        <button type="button" className="job-more" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)}>
-          {open ? "Hide brief" : "Read brief"}<span className="sr-only">: {contract.title}</span>
-        </button>
+        {asSheet ? <button type="button" className="job-more" aria-haspopup="dialog" onClick={() => setOpen(true)}>Read brief<span className="sr-only">: {contract.title}</span></button>
+          : <button type="button" className="job-more" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)}>
+            {open ? "Hide brief" : "Read brief"}<span className="sr-only">: {contract.title}</span>
+          </button>}
       </div>
       <div className={`job-row-actions${needsFighter ? " is-choosing" : ""}`}>
         <button type="button" className={`button job-take ${done || needsFighter ? "ghost" : "primary"}`} onClick={needsFighter ? chooseFighter : take}
@@ -159,24 +185,8 @@ function ContractRow({ posting, today, fighterId, chooseFighter, expanded, rerol
       </div>
       {losses >= BACKUP_LOSSES && sendTeam && <button type="button" className="button ghost" onClick={sendTeam} aria-label={`Send a team for ${contract.title}`}>Send a team</button>}
     </div>}
-    {open && <div className="job-row-body" id={bodyId}>
-        <p className="job-client-line"><small>Posted by</small> {shortName(contract.client)}{carried ? ` on ${weekdayOf(day)}` : ""}</p>
-        <p className="job-brief">{contract.brief}</p>
-        <div className="job-target"><Portrait id={contract.opponent} className="job-face job-face--target" /><span><small>The job</small>Beat {shortName(contract.opponent)}</span></div>
-        <div className="job-terms-row"><ul className="job-terms">
-          <li>{tier.label} · {tier.difficulty} opponent</li>
-          {isQuotaContract(contract) && <li>{QUOTA_LABEL}: {QUOTA_JOB}</li>}
-          {twists.map((line) => <li key={line}>{line}</li>)}
-          <li>{done ? "Fee already paid. This bout still earns match Merit." : `Contract fee on a win: ${feeLabel(contract.tier)}`}</li>
-          {!done && <li>Match Merit is paid separately.</li>}
-          {bonus && <li>{bonus}</li>}
-          {carried && !isEpilogue(contract) && !done && <li>Expires after {weekdayOf(shiftDay(day, IN_TRAY_DAYS))}</li>}
-          {isEpilogue(contract) && <li>A Story follow-up: it stays on the board until you finish it once</li>}
-        </ul>
-        <button type="button" className="button primary job-start" onClick={needsFighter ? chooseFighter : take}>{needsFighter ? "Choose another fighter" : action}</button></div>
-        <FeeForecast posting={posting} />
-        {!posting.done && <AutoPayLine className="job-auto-pay" />}
-      </div>}
+    {open && !asSheet && brief}
+    {asSheet && <FileSheet open={open} onClose={() => setOpen(false)} className="job-sheet" eyebrow={`${BOARD.title} · ${tier.label} · ${feeLabel(contract.tier)}`} title={contract.title} foot={start}>{brief}</FileSheet>}
   </article>;
 }
 
@@ -288,7 +298,11 @@ export default function JobBoardPage({ focusPosting }: { focusPosting?: { day: s
   const bonus = Object.keys(FULL_BOARD_BONUS).length ? ` for ${grantWords(FULL_BOARD_BONUS)}` : "";
   const todayFollowUps = view === "today" ? shown.filter((posting) => isEpilogue(posting.contract)) : [];
   const primaryRows = view === "today" ? shown.filter((posting) => !isEpilogue(posting.contract)) : shown;
-  return <main className="page-shell shell jobs-page" aria-labelledby="jobs-title">
+  // Upright phones: the board is one screen (APP-FEEL). It scrolls inside the screen; each contract's Fight is the
+  // action, in its row and in its sheet, so the screen has no action row of its own.
+  const screen = usePfScreen();
+  return <main className={`page-shell shell jobs-page${screen ? " is-screen" : ""}`} aria-labelledby="jobs-title">
+    <PfScreen>
     <header className="page-hero">
       <div>
         <span className="eyebrow">Posted {LONG_DAY.format(new Date())} · new contracts at midnight</span>
@@ -324,5 +338,6 @@ export default function JobBoardPage({ focusPosting }: { focusPosting?: { day: s
     <details className="reference-disclosure jobs-record-drawer"><summary>Contract ledger</summary><JobRecords progress={progress} /></details>
     {backupPosting && <TeamBackup posting={backupPosting} fighters={backupRoster(roster, backupPosting)}
       onConfirm={(fighters) => sendTeam(backupPosting, fighters)} onClose={() => setBackupPosting(null)} />}
+    </PfScreen>
   </main>;
 }
