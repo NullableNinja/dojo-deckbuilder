@@ -7,6 +7,8 @@
   .ko-beat-skip { position: absolute; top: max(10px, env(safe-area-inset-top)); right: 12px; z-index: 3; min-height: 44px; min-width: 76px; padding: 0 14px;
     border: 1.5px solid color-mix(in srgb, var(--pf-cutout-paper) 40%, transparent); background: color-mix(in srgb, var(--pf-stage-edge) 40%, transparent);
     color: var(--pf-cutout-paper); font: 700 16px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+  /* Pressed while the result is built after the paint (app/mat/press-then-run.ts): a still, filled pose. */
+  .ko-beat-skip[data-pressing] { border-color: var(--pf-action); color: var(--pf-on-action); background: var(--pf-action); }
   .ko-beat-skip:focus-visible { outline: 3px solid var(--pf-focus-on-stage); outline-offset: 3px; }
   .ko-beat-stage { position: absolute; inset: 0; cursor: pointer; }
   .ko-beat-floor { position: absolute; inset: auto -10% 0; height: 34%; background: linear-gradient(var(--pf-floor-top), var(--pf-floor-bottom));
