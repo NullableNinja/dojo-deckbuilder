@@ -49,3 +49,8 @@ export async function answerSheet(page) {
   if (await take.count()) { await take.focus(); await page.keyboard.press("Enter"); }
   await page.waitForTimeout(300);
 }
+
+/** The player has used the page (one key press). Focus landing leaves a page nobody has touched alone, so its first Tab
+ *  still reaches the site header (app/ui/focus-landing.ts); since #496 Auto takes the sheets, so nothing else on this
+ *  path is pressed. */
+export const touchPage = (page) => page.keyboard.press("Shift");

@@ -5,7 +5,7 @@
 // Skip, it closes by itself within 2 seconds of saying when the next fight starts. From the first reel's heading to
 // the next reel's, through the sheets a keyboard player answers between them, focus is never left on <body> or on a
 // node a closed sheet took with it.
-import { answerSheet, openStoryAuto } from "./story-auto-fixture.mjs";
+import { answerSheet, openStoryAuto, touchPage } from "./story-auto-fixture.mjs";
 
 const BODY_GRACE_MS = 150;
 // The notice is written 300ms after the stamp and the reel closes 1400ms after it: a held-open reel misses this.
@@ -62,6 +62,7 @@ export async function checkReelWatch(browser, base, failures) {
     page.on("pageerror", (error) => failures.push(`${where}: page error ${error.message}`));
     await page.goto(`${base}#campaigns/story/board`);
     await page.waitForSelector("dialog.bout-reel[open]", { timeout: 30000 });
+    await touchPage(page);
     // Count from the first reel's open: what came before is the board loading, not the watched path.
     await page.evaluate(() => { window.__dropped = []; });
     const deadline = Date.now() + 90000;

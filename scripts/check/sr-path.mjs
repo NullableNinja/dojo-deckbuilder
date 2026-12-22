@@ -2,6 +2,8 @@
 // fixture (story-auto-fixture.mjs) plays two chained bouts at 4× on a 390 phone under reduced motion, with a keyboard
 // player answering the sheets. At each stop (a reel opens or finishes, a sheet opens, the board waits) it takes the
 // focused node's accessibility snapshot (Playwright ariaSnapshot) and every live-region write since the last stop.
+// Since #496 Auto takes the perk and card sheets itself, so this path seldom opens them; their rules (first focus on a
+// choice, a perk's short name) are pinned by tests/story/sr-path.test.mjs and still checked here when a sheet opens.
 // It fails when:
 //   - focus is on <body> at a stop;
 //   - a card pick opens on Inspect, not a choice;
@@ -9,7 +11,7 @@
 //   - the Autopilot status re-announces more than who is in control;
 //   - a closed sheet's status is in the page (the away lane's "Before you go");
 //   - a bout's lines are not unique or not in order: the winner, then what it paid, then the next-fight notice, last.
-import { answerSheet, openStoryAuto } from "./story-auto-fixture.mjs";
+import { answerSheet, openStoryAuto, touchPage } from "./story-auto-fixture.mjs";
 
 const MAX_NAME_WORDS = 12;
 const MAX_STATUS_WORDS = 5;
@@ -92,6 +94,7 @@ export async function checkSrPath(browser, base, failures) {
     page.on("pageerror", (error) => failures.push(`${where}: page error ${error.message}`));
     await page.goto(`${base}#campaigns/story/board`);
     await page.waitForSelector("dialog.bout-reel[open]", { timeout: 30000 });
+    await touchPage(page);
     const deadline = Date.now() + 90000;
     let previous = "", reelsClosed = 0, inReel = true;
     while (Date.now() < deadline && reelsClosed < 2) {
