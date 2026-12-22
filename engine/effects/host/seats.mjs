@@ -178,7 +178,11 @@ function seatTurnFacts(game) {
       if (kind === "completedConsumableUseThisYell") return (stats.consumableCount ?? 0) > 0;
       return false;
     },
-    restrictActions: (run, options) => { game.sp().restrictions.push({ player: run.actorId, actions: [...options.actions], expires: options.expires, release: options.releaseEvent ?? null, source: run.catalogId, round: game.round }); },
+    restrictActions: (run, options) => {
+      game.sp().restrictions.push({ player: run.actorId, actions: [...options.actions], expires: options.expires, release: options.releaseEvent ?? null, source: run.catalogId, round: game.round });
+      // The same event as restrictFighter, so the fight log says which card locked what (mat-clunky PR 3).
+      game.report({ type: "fighter-restricted", player: run.actorId, actions: [...options.actions], expires: options.expires, source: run.catalogId });
+    },
   };
 }
 

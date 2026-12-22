@@ -25,6 +25,11 @@
 .phone-mat .pm-chips button.is-combo { min-height: 44px; border-style: solid; border-color: var(--pf-action); border-left-width: 6px; }
 .qd-action-pill-extras button.is-combo span,
 .phone-mat .pm-chips button.is-combo span { color: var(--pf-action-text); }
+/* What pressing it costs, said before the tap (mat-clunky PR 3): a visible second line, since touch shows no tooltip. */
+.qd-action-pill-extras button.is-combo .combo-warning,
+.phone-mat .pm-chips button.is-combo .combo-warning { display: block; color: var(--pf-ink-soft); font: 700 11px/1.2 var(--pf-sans); letter-spacing: 0; text-transform: none; }
+/* On the phone the chip sits on the navy dock in both themes: the dock's own ink (as .pm-card-hint.is-unavailable). */
+.phone-mat .pm-chips button.is-combo .combo-warning { color: var(--pm-dock-ink); }
 .qd-action-pill-extras button.is-combo:focus-visible,
 .phone-mat .pm-chips button.is-combo:focus-visible { outline: 3px solid var(--pf-brass); outline-offset: 2px; }
 
