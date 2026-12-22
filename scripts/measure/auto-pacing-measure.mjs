@@ -197,7 +197,10 @@ function playSession(economy, state, way, { rng, day, sessionMinutes, proposal, 
       const passed = rng.next() < way.passRate;
       const hand = way.play === "hand";
       const source = way.play === "ladder-unwatched" ? "auto-continue" : proposal ? "ladder-watched" : "ladder-auto";
-      state = economy.applyFieldTestRun(state, { runId: `run-${counter.serial}`, floorsCleared: passed ? 7 : 4, passed, firstPassWithFighter: false, foughtShare: hand ? 1 : 0, day, at: null, timesheetSource: source }).state;
+      // The run's commendation names the share of its bouts whose reels were watched, as the game files it
+      // (app/ladder/ladder-run-view.tsx): that part counts like a watched reel.
+      const watchedShare = !proposal && way.play === "ladder-watched" ? 1 : 0;
+      state = economy.applyFieldTestRun(state, { runId: `run-${counter.serial}`, floorsCleared: passed ? 7 : 4, passed, firstPassWithFighter: false, foughtShare: hand ? 1 : 0, watchedShare, day, at: null, timesheetSource: source }).state;
     }
   }
   return { state, used };
@@ -237,20 +240,23 @@ export function sessionYield(economy, wayId, { sessionMinutes = SESSION_MINUTES,
 }
 
 /**
- * The reference seconds of a watched Ladder reel (earnRules.clearance.referenceBoutSeconds["ladder-watched"]) at which
- * an hour of watching reels at 1x counts toward the level what an hour of the Ladder by hand counts: the reel's seconds
- * times what an hour of reels counts with every reel in full, over what an hour by hand counts, both through the real
- * payroll. Below the reel's own length a whole 1x reel counts in full and an hour of them a little under an hour by hand.
+ * The reference seconds of a watched Ladder reel (earnRules.clearance.referenceBoutSeconds["ladder-watched"]): the
+ * smallest, to a tenth of a second, at which an hour of watching reels at 1x counts toward the level no more than an
+ * hour of the Ladder by hand, both played through the real payroll (each reel, and the run's commendation for its
+ * watched bouts, as the game files them). A reel watched for these seconds or more counts in full.
  */
 export function ladderWatchedReference(economy, { sessionMinutes = SESSION_MINUTES } = {}) {
-  const { reelSeconds } = WAYS["ladder-watched"];
   const inputs = loadEconomyInputs();
-  const packs = structuredClone(economy.packs);
-  packs.earnRules.clearance.referenceBoutSeconds = { ...packs.earnRules.clearance.referenceBoutSeconds, "ladder-watched": reelSeconds };
-  const inFull = createEconomy(packs, inputs.cards, inputs.stamps, inputs.options);
   const hand = sessionYield(economy, "ladder-hand", { sessionMinutes }).counted;
-  const watched = sessionYield(inFull, "ladder-watched", { sessionMinutes }).counted;
-  return Math.round(10 * reelSeconds * (watched / hand)) / 10;
+  const watchedAt = (reference) => {
+    const packs = structuredClone(economy.packs);
+    packs.earnRules.clearance.referenceBoutSeconds = { ...packs.earnRules.clearance.referenceBoutSeconds, "ladder-watched": reference };
+    return sessionYield(createEconomy(packs, inputs.cards, inputs.stamps, inputs.options), "ladder-watched", { sessionMinutes }).counted;
+  };
+  // Counted Merit falls as the reference grows: bisect in tenths of a second for the first reference at or under hand.
+  let [low, high] = [1, 10 * WAYS["ladder-watched"].reelSeconds * 4];
+  while (low < high) { const mid = Math.floor((low + high) / 2); if (watchedAt(mid / 10) <= hand) high = mid; else low = mid + 1; }
+  return low / 10;
 }
 
 /** The economy as it is (no id) or under a proposal. */
