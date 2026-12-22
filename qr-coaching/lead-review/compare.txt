@@ -1,0 +1,68 @@
+== verdict main -> head
+✗ verdict-exam-desktop-dark.png: 808306 of 5184000 pixels differ, in 2160x1752 at 360,0
+✗ verdict-exam-desktop-light.png: 806442 of 5184000 pixels differ, in 2160x1752 at 360,0
+✗ verdict-exam-phone-360-dark.png: 271617 of 1152000 pixels differ, in 720x1398 at 0,0
+✗ verdict-exam-phone-360-light.png: 271232 of 1152000 pixels differ, in 720x1398 at 0,0
+✗ verdict-exam-phone-390-dark.png: 286387 of 1316640 pixels differ, in 780x1516 at 0,0
+✗ verdict-exam-phone-390-light.png: 286665 of 1316640 pixels differ, in 780x1516 at 0,0
+✗ verdict-exam-phone-412-dark.png: 347913 of 1507920 pixels differ, in 824x1658 at 0,0
+✗ verdict-exam-phone-412-light.png: 346268 of 1507920 pixels differ, in 824x1658 at 0,0
+✗ verdict-exam-phone-landscape-dark.png: 206480 of 1316640 pixels differ, in 1688x622 at 0,0
+✗ verdict-exam-phone-landscape-light.png: 206738 of 1316640 pixels differ, in 1688x622 at 0,0
+✗ verdict-exam-tablet-dark.png: 314652 of 3870400 pixels differ, in 1576x706 at 32,1428
+✗ verdict-exam-tablet-light.png: 314967 of 3870400 pixels differ, in 1576x706 at 32,1428
+✗ verdict-story-desktop-dark.png: 912967 of 5184000 pixels differ, in 2160x1708 at 360,42
+✗ verdict-story-desktop-light.png: 912296 of 5184000 pixels differ, in 2160x1708 at 360,42
+✗ verdict-story-phone-360-dark.png: 353892 of 1152000 pixels differ, in 720x1403 at 0,1
+✗ verdict-story-phone-360-light.png: 349216 of 1152000 pixels differ, in 720x1403 at 0,1
+✗ verdict-story-phone-390-dark.png: 384941 of 1316640 pixels differ, in 780x1512 at 0,0
+✗ verdict-story-phone-390-light.png: 379306 of 1316640 pixels differ, in 780x1512 at 0,0
+✗ verdict-story-phone-412-dark.png: 435674 of 1507920 pixels differ, in 824x1654 at 0,0
+✗ verdict-story-phone-412-light.png: 430113 of 1507920 pixels differ, in 824x1654 at 0,0
+✗ verdict-story-phone-landscape-dark.png: 262840 of 1316640 pixels differ, in 1688x621 at 0,1
+✗ verdict-story-phone-landscape-light.png: 251143 of 1316640 pixels differ, in 1688x619 at 0,3
+✗ verdict-story-tablet-dark.png: 203350 of 3870400 pixels differ, in 1576x348 at 32,1324
+✗ verdict-story-tablet-light.png: 203460 of 3870400 pixels differ, in 1576x348 at 32,1324
+0 identical, 24 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/shots3/head/verdict-diff
+== verdict main -> fix
+✗ verdict-exam-phone-landscape-light.png: 34588 of 1316640 pixels differ, in 1688x586 at 0,36
+✗ verdict-story-phone-landscape-light.png: 42420 of 1316640 pixels differ, in 1688x613 at 0,1
+22 identical, 2 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/shots3/fix/verdict-diff
+== v3-meter head -> fix
+✗ v3-meter-desktop-dark.png: size 1350x394 -> 1350x420
+✗ v3-meter-desktop-light.png: size 1350x394 -> 1350x420
+✗ v3-meter-phone-360-dark.png: size 544x394 -> 544x420
+✗ v3-meter-phone-360-light.png: size 544x394 -> 544x420
+✗ v3-meter-phone-390-dark.png: size 604x392 -> 604x418
+✗ v3-meter-phone-390-light.png: size 604x392 -> 604x418
+✗ v3-meter-phone-412-dark.png: size 648x392 -> 648x418
+✗ v3-meter-phone-412-light.png: size 648x392 -> 648x418
+✗ v3-meter-phone-landscape-dark.png: size 594x392 -> 594x418
+✗ v3-meter-phone-landscape-light.png: size 594x392 -> 594x418
+✗ v3-meter-tablet-dark.png: size 1208x394 -> 1208x420
+✗ v3-meter-tablet-light.png: size 1208x394 -> 1208x420
+0 identical, 12 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/shots3/fix/v3-meter-diff
+== probe head -> fix
+✗ qr-call-last-phone-360-dark.png: 419270 of 1152000 pixels differ, in 636x1284 at 42,288
+✗ qr-call-last-phone-360-light.png: 419012 of 1152000 pixels differ, in 636x1283 at 42,289
+✗ qr-call-last-phone-390-dark.png: 609837 of 1316640 pixels differ, in 780x1688 at 0,0
+✗ qr-call-last-phone-390-light.png: 610546 of 1316640 pixels differ, in 780x1688 at 0,0
+✗ qr-call-last-phone-412-dark.png: 730154 of 1507920 pixels differ, in 824x1827 at 0,3
+✗ qr-call-last-phone-412-light.png: 718474 of 1507920 pixels differ, in 824x1814 at 0,16
+✗ qr-call-r3-phone-360-dark.png: 419294 of 1152000 pixels differ, in 636x1284 at 42,288
+✗ qr-call-r3-phone-360-light.png: 418965 of 1152000 pixels differ, in 636x1283 at 42,289
+✗ qr-call-r3-phone-390-dark.png: 608006 of 1316640 pixels differ, in 780x1688 at 0,0
+✗ qr-call-r3-phone-390-light.png: 608854 of 1316640 pixels differ, in 780x1688 at 0,0
+✗ qr-call-r3-phone-412-dark.png: 732859 of 1507920 pixels differ, in 824x1827 at 0,3
+✗ qr-call-r3-phone-412-light.png: 720062 of 1507920 pixels differ, in 824x1814 at 0,16
+24 identical, 12 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/shots3/fix/probe-diff
+== pause head -> fix
+✗ review-veteran-phone-360-dark.png: 419818 of 1152000 pixels differ, in 636x1284 at 42,288
+✗ review-veteran-phone-360-light.png: 419485 of 1152000 pixels differ, in 636x1283 at 42,289
+✗ review-veteran-phone-390-dark.png: 608519 of 1316640 pixels differ, in 780x1688 at 0,0
+✗ review-veteran-phone-390-light.png: 609361 of 1316640 pixels differ, in 780x1688 at 0,0
+✗ review-veteran-phone-412-dark.png: 733279 of 1507920 pixels differ, in 824x1827 at 0,3
+✗ review-veteran-phone-412-light.png: 720481 of 1507920 pixels differ, in 824x1814 at 0,16
+6 identical, 6 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/shots3/fix/pause-diff
+== page head -> fix
+24 identical, 0 different
