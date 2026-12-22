@@ -89,25 +89,28 @@
     "fights": {
       "count": 2,
       "opponents": [
-        "DDB-CHR-CORE-012",
-        "DDB-CHR-CORE-029"
+        "DDB-CHR-CORE-033",
+        "DDB-CHR-CORE-012"
       ],
-      "difficulty": "student"
+      "difficulty": "student",
+      "opponentHp": 12
     },
     "elite": {
       "opponentId": "DDB-CHR-CORE-005",
-      "difficulty": "student"
+      "difficulty": "student",
+      "opponentHp": 15
     },
     "boss": {
       "opponentId": "DDB-CHR-CORE-001",
       "difficulty": "student",
       "scene": "bento-1.vs",
       "onWin": "bento-1.won",
-      "onLoss": "bento-1.lost"
+      "onLoss": "bento-1.lost",
+      "opponentHp": 16
     },
     "carbons": [
-      "DDB-CHR-CORE-012",
-      "DDB-CHR-CORE-029"
+      "DDB-CHR-CORE-033",
+      "DDB-CHR-CORE-012"
     ]
   },
   "events": {
