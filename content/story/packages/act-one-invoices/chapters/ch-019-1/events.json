@@ -11,7 +11,7 @@
     "text": [
       {
         "delivery": "receipt",
-        "text": "CALL SHEET: 7 A.M. TALENT: 1 BRUTE. SCALE: 1 JUNIOR. LINES: 0. LUNCH: NOT PROVIDED."
+        "text": "CALL SHEET: 7 A.M. TALENT: 1 BRUTE. SCALE: 1 SMALL PUPIL. LINES: 0. LUNCH: NOT PROVIDED."
       }
     ],
     "options": [
@@ -135,7 +135,7 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "The stunt coordinator will block tonight's shot: one big fist, one small junior, one dramatic fall."
+        "text": "The stunt coordinator will block tonight's shot: one big fist, one small pupil, one dramatic fall."
       }
     ],
     "options": [
@@ -453,7 +453,7 @@
     ],
     "options": [
       {
-        "label": "Spar a junior gently",
+        "label": "Spar the pupil gently while the juniors watch",
         "effects": [
           {
             "kind": "bout.now",
@@ -742,8 +742,8 @@
     "replayOnly": true
   },
   {
-    "id": "ch-019-1-c18-front-office",
-    "title": "FRONT OFFICE",
+    "id": "ch-019-1-c18-no-return",
+    "title": "No Return Address",
     "rarity": "rare",
     "kind": "choice",
     "tags": [
@@ -753,12 +753,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "The contract came through the front office. It carries the ordinary rubber stamp, FRONT OFFICE, and nothing else."
+        "text": "The contract has no return address and no stamp. The promoter's name is printed nowhere on it. Only his."
       }
     ],
     "options": [
       {
-        "label": "Lay it beside last season's bills",
+        "label": "Lay it beside the call sheet",
         "effects": [
           {
             "kind": "xp",
@@ -766,12 +766,12 @@
           },
           {
             "kind": "flag.set",
-            "flag": "run.knuckleton-plain-stamp"
+            "flag": "run.knuckleton-no-return"
           }
         ]
       },
       {
-        "label": "File it with the call sheet",
+        "label": "File it with the poster",
         "effects": [
           {
             "kind": "deskItem.add",
