@@ -366,10 +366,6 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
   /* With nothing standing, Hand list and the swipe tip have their own row above the cards (Hand list, the tip under it,
      some air): the fan's room starts below it (phone-hand-fan.tsx useFanBox), so no card or chip rises under them. */
   .phone-mat:not(.has-stand) .pm-side > .pm-hand { padding-top: 76px; }
-  /* Its cards are 82–110px wide, too narrow for some words of a name: where the browser hyphenates capitalised words, a
-     word that must break does so at a syllable with a hyphen. Blink never does (docs/decisions/landscape-idle-hand.md,
-     LIH-10); the soft hyphens of card-name-breaks.ts work everywhere. */
-  .phone-mat .pm-side > .pm-hand .pm-fan .sf-name { hyphens: auto; }
   .phone-mat .pm-side > .pm-dock { grid-row: 1; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; padding: 8px max(8px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) 8px; border-top: 0; border-inline-start: 3px solid var(--pf-action); }
   .phone-mat .pm-side > .pm-dock .pm-decision { margin-bottom: auto; }
   .phone-mat .pm-side > .pm-dock .pm-decision p { -webkit-line-clamp: 2; line-clamp: 2; } /* the column has room for the whole coach line (M1) */
