@@ -11,8 +11,8 @@
   },
   "objective": {
     "kind": "hold",
-    "line": 22,
-    "label": "Keep your cool: don't fall below 22 HP before the kitchen bout",
+    "line": 23,
+    "label": "Keep your cool: don't fall below 23 HP before the kitchen bout",
     "reward": [
       {
         "kind": "maxHp",
@@ -72,10 +72,10 @@
       "count": 2,
       "opponents": [
         "DDB-CHR-CORE-033",
-        "DDB-CHR-CORE-005"
+        "DDB-CHR-CORE-014"
       ],
       "difficulty": "student",
-      "opponentHp": 12
+      "opponentHp": 8
     },
     "elite": {
       "opponentId": "DDB-CHR-CORE-006",
@@ -87,11 +87,11 @@
       "scene": "ch-012-1.vs",
       "onWin": "ch-012-1.won",
       "onLoss": "ch-012-1.lost",
-      "opponentHp": 16
+      "opponentHp": 32
     },
     "carbons": [
       "DDB-CHR-CORE-033",
-      "DDB-CHR-CORE-005"
+      "DDB-CHR-CORE-014"
     ]
   },
   "events": {
