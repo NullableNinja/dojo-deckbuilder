@@ -5,7 +5,7 @@
 // story with its payroll. A finished run files a commendation; every fighter keeps their own Field Test record, and
 // fighters who reach the references floor vouch for later runs with extra Max HP.
 // Ladder v2 (docs/ladder-v2/contract.md): half floors between the floors (a landing, a fork into two routes, the
-// merchant, a Coffee Break and the door), grudge matches off the clock, the Infirmary's choice, Petty Cash, elite twists
+// merchant, a Coffee Break and the door), grudge matches off the clock, the Infirmary's choice, Per Diem, elite twists
 // and boss Cases, and the day's Building Notice. Every stop is drawn from what app/ladder/ladder-run.ts deals; nothing here
 // reads a card, event or layout ID.
 //
