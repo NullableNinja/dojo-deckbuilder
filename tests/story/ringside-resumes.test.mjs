@@ -60,9 +60,9 @@ test("SagaWatch opens at the kept beat, keeps its place each beat and forgets it
   assert.match(watch, /watchedSeconds\.current = \(resumed\?\.watchedSeconds \?\? 0\) \+ seconds;/, "the seconds watched before the reload still count");
 });
 
-test("the board reopens a reel the player opened; Auto-continue reopens its own", () => {
+test("the board reopens any reel Auto-continue does not take (one opened by hand, an elite, the boss); Auto-continue reopens its own", () => {
   const sheet = read("app/story/story-sheet.tsx");
   assert.match(sheet, /useEffect\(\(\) => \{ if \(reopenWatch\) onWatch\?\.\(\); \}, \[\]\);/);
   const play = read("app/story/story-play.tsx");
-  assert.match(play, /reopenWatch=\{!prefs\.autoFight && Boolean\(ringsidePosition\(boutKey\(\{ chapterId, seed, actions: run\.actions \}\)\)\)\}/);
+  assert.match(play, /sheetsOpen && decision\.kind === "bout" && !chain\.takesBout && <BoutSheet [\s\S]*?reopenWatch=\{Boolean\(ringsidePosition\(boutKey\(\{ chapterId, seed, actions: run\.actions \}\)\)\)\}/);
 });

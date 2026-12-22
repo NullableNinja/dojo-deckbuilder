@@ -179,7 +179,8 @@ export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatc
   onHandBack?: () => void;
   /** Quick-file is out in its worker: the other ways in wait, so its late result cannot overwrite a bout taken elsewhere. */
   quickBusy?: boolean;
-  /** This bout's Ringside reel was cut off mid-bout (a reload, an app the phone closed): it opens again at once. */
+  /** This bout's Ringside reel was cut off mid-bout (a reload, an app the phone closed): it opens again at once. The
+   *  sheet is only up for a bout Auto-continue doesn't take, so this never races Auto-continue's own relaunch. */
   reopenWatch?: boolean;
 }) {
   useEffect(() => { if (reopenWatch) onWatch?.(); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, as the sheet opens
