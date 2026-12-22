@@ -7,7 +7,7 @@
 // canvas collar a dock paints around itself lands on the dock, never on the control the collar hides; a dock that draws
 // its own bar (a border, or no collar) shows that bar, not the canvas backing.
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
-import { present, until } from "./check-waits.mjs";
+import { present, routeDrawn, until } from "./check-waits.mjs";
 
 export const DOCK_PAGES = ["#duel", "#fundamentals", "#today/daily", "#play", "#collection"];
 export const DOCK_SIZES = [[360, 800], [390, 844], [412, 915], [844, 390]];
@@ -73,6 +73,7 @@ export async function checkPinnedDocks(browser, base, failures) {
     for (const hash of DOCK_PAGES) {
       await page.goto(base + hash);
       await page.waitForSelector(".shell-top");
+      if (!(await routeDrawn(page))) failures.push(`${width}x${height} ${theme} ${hash}: the page never drew its route`);
       // Each page draws its dock once it has loaded, which can take a while on a busy CPU; a page that never
       // draws one checks no controls, and "no control before a pinned dock" below fails if none of them does.
       await until(page, present(page, DOCKS), DOCK_DRAWN_MS);

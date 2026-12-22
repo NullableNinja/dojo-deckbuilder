@@ -45,8 +45,7 @@ import { checkPhoneScreens } from "./phone-screens.mjs";
 import { checkLiveBoutOverModal } from "./live-bout-over-modal.mjs";
 import { checkTermInfoTargets } from "./term-info-targets.mjs";
 import { checkHeroDismiss, checkRouteMoves } from "./route-moves.mjs";
-import { parseRoute } from "../../app/shell/routing.ts";
-import { until } from "./check-waits.mjs";
+import { ROUTE_DRAWN_MS, routeDrawn, until } from "./check-waits.mjs";
 import { checkReelPayoffStill } from "./reel-payoff-still.mjs";
 import { checkReelWatch } from "./reel-watch.mjs";
 const require = createRequire(import.meta.url);
@@ -98,21 +97,6 @@ async function serve() {
   });
   // The site's path, as the build took it (GITHUB_REPOSITORY, else the game's own repository name).
   return { base: `http://localhost:${port}${pagesBase()}`, stop: () => child.kill() };
-}
-
-/** How long a page move may take to draw its route on a busy CPU. */
-const ROUTE_DRAWN_MS = 10_000;
-
-/**
- * Waits until the app has drawn the address it is on (`data-app-route` is the page `parseRoute` reads from the
- * address, after any redirect), so a page move that is slow under load is not read while the last page still shows.
- */
-async function routeDrawn(page) {
-  for (const started = Date.now(); Date.now() - started < ROUTE_DRAWN_MS; await page.waitForTimeout(50)) {
-    const { hash, drawn } = await page.evaluate(() => ({ hash: location.hash, drawn: document.documentElement.dataset.appRoute }));
-    if (drawn === parseRoute(hash).page) return true;
-  }
-  return false;
 }
 
 const server = flag("--base") ? { base: flag("--base"), stop: () => {} } : await serve();
@@ -251,6 +235,7 @@ try {
       for (const hash of STRIP_PAGES) {
         await page.goto(server.base + hash);
         await page.waitForSelector(".shell-top");
+        if (!(await routeDrawn(page))) failures.push(`${width} ${theme} ${hash}: the page never drew its route`);
         const tabs = page.locator(".page-tabs-shell.is-sticky > .page-tabs-bar [role=tab]");
         // The strip draws once the page has loaded, which can take a while on a busy CPU; a page without one
         // still counts no turns (and "no sticky folder strip" below fails if none of them has one).
@@ -341,5 +326,11 @@ try {
   server.stop();
 }
 // The counts first, pass or fail, so a red run still says how much it checked.
-console.log(`shell check${PART === "all" ? "" : ` (${PART} part)`}: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${routeMoves} page moves announced once, ${payoffReels} reel payoffs still, ${idleHands} idle hands in reach, ${reelWatches} watched Auto chain spoken briefly, ${heroDismissals} first-visit cards set aside with focus kept${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);
+// Each part reports only what it ran: a mat run that printed the pages' counts would claim checks it never made.
+const PART_COUNTS = {
+  pages: () => [`${SIZES.length * THEMES.length * PAGES.length} page views`, `${SIZES.length * THEMES.length} Desk and ID card openings`, "PLAY on top at 3 phone widths", `${dockControls} controls clear of pinned docks`, `${phoneScreens} phone screens whole`, `the live pop-up usable under a sheet in ${liveBoutViews} views`, `${termChips} term chips clear`, `${routeMoves} page moves announced once`, `${payoffReels} reel payoffs still`, `${reelWatches} watched Auto chain spoken briefly`, `${heroDismissals} first-visit cards set aside with focus kept`],
+  mat: () => [`${stands} standing cards clear of the hand`, `${idleHands} idle hands in reach`],
+};
+const ranCounts = Object.entries(PART_COUNTS).filter(([part]) => runs(part)).flatMap(([, counts]) => counts());
+console.log(`shell check${PART === "all" ? "" : ` (${PART} part)`}: ${ranCounts.join(", ")}${failures.length ? `, ${failures.length} problem(s) below` : ", all clear"}`);
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
