@@ -47,7 +47,8 @@ test("the level bar runs from the Merit before the bout to the Merit after it, a
   assert.deepEqual(levelRun(payroll(30), 250, PROGRESS), { from: { level: 3, pct: 20 }, to: { level: 3, pct: 50 } });
   const up = levelRun(payroll(30), 310, PROGRESS);
   assert.deepEqual(up, { from: { level: 3, pct: 80 }, to: { level: 4, pct: 10 } });
-  assert.equal(levelWords(up), "Level 3 → 4");
+  assert.equal(levelWords(up), "CL 3 → 4", "the badge's short form (NM-1)");
+  assert.equal(levelWords(up, 3), "CL 3", "mid-beat, the level it is filling");
   assert.equal(levelRun(payroll(0), 310, PROGRESS), null);
   const TOP = (merit) => ({ ...PROGRESS(merit), maxed: merit >= 200 });
   assert.equal(levelRun(payroll(30), 260, TOP), null, "a career at the top level has no bar to move");

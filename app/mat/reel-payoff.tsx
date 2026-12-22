@@ -55,7 +55,7 @@ export function ReelPayoff({ payoff }: { payoff: Payoff }) {
     </p>}
     {payoff.stars > 0 && <p className="reel-payoff__star"><span className="reel-payoff__stamp">★</span> +{payoff.stars} Gold {payoff.stars === 1 ? "Star" : "Stars"}</p>}
     {payoff.level && <div className="reel-payoff__level">
-      <span className="reel-payoff__label">{levelUp && phase === "done" ? levelWords(payoff.level) : `Level ${shownLevel}`}</span>
+      <span className="reel-payoff__label">{levelWords(payoff.level, phase === "done" ? payoff.level.to.level : shownLevel ?? payoff.level.from.level)}</span>
       <span className="reel-payoff__bar"><i data-reset={phase === "levelled" || undefined} style={{ "--payoff-pct": `${barPct(payoff, phase)}%` } as CSSProperties} /></span>
     </div>}
   </div>;

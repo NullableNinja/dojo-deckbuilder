@@ -13,8 +13,8 @@ const plural = (count: number, word: string) => `${count === 1 ? "One" : count} 
 /** The seal line as drawn: "Bronze Seal · 2 → 3 of 3 matches", or where it stood before the tick ("Bronze Seal · 2 of 3 matches"). */
 export const sealWords = (seal: Omit<SealTick, "earned">, ticked = true) => `${seal.name} · ${ticked ? `${seal.from} → ${seal.to}` : seal.from} of ${seal.of} ${seal.unit}`;
 
-/** The bar's label: "Level 12", or "Level 12 → 13" on a level-up. */
-export const levelWords = (run: LevelRun) => (run.to.level > run.from.level ? `Level ${run.from.level} → ${run.to.level}` : `Level ${run.to.level}`);
+/** The bar's label in the badge's short form (NM-1): "CL 12", or "CL 12 → 13" on a level-up. Spoken in full by payoffSentence. */
+export const levelWords = (run: LevelRun, shown = run.to.level) => (run.to.level > run.from.level && shown === run.to.level ? `CL ${run.from.level} → ${run.to.level}` : `CL ${shown}`);
 
 /** The one sentence a screen reader hears: "Auntie Parry: Bronze Seal earned, 3 of 3 matches. One Gold Star. Clearance Level 13." */
 export function payoffSentence(payoff: Payoff) {
