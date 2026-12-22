@@ -6,8 +6,8 @@ always Auto. Lead decision, Dec 22: option A, with the ticket target restated, a
 
 | # | Decision | Why |
 | --- | --- | --- |
-| 1 | The milestones move from 20/40/60/90/120 to **12/25/40/60/90**. Each payout keeps its tier: the second and third milestones pay a Ticket Stub, the fourth and fifth a Booster Ticket. | With no call made, the first milestone was reached in 43% of reviews. At 12 it is 65%, against the floor of 60%. |
-| 2 | Merit per milestone is **25/40/55/65/100** (it was 40/60/80/100/150). | Keeping today's payouts would raise a week's expected Merit by 73%. The lead's cap is +20%, and this gives +18%. Economy sizes the final numbers (see the PR). |
+| 1 | The milestones move from 20/40/60/90/120 to **12/25/40/60/90**. Items move with Economy's cap: the third and fourth milestones pay a Ticket Stub and the fifth a Booster Ticket (the first two pay Merit only). | With no call made, the first milestone was reached in 43% of reviews. At 12 it is 65%, against the floor of 60%. |
+| 2 | Merit per milestone is **25/40/55/65/100** (it was 40/60/80/100/150). | Keeping today's payouts would raise a week's expected Merit by 73%. The lead's cap is +20%, and this gives +18%. Economy (Auto Rewards) set the base and capped items too: see Pay. |
 | 3 | The two coaching calls keep their names and their place in the fan. Their plans are now built on the **Combo hunter** style's habits (content/auto-styles.json): All-out offense leans to attack, Cover up to guard. Each call's line was reworded so it stays true. | Today's calls swapped the agent's planned market for a cruder one, so both did slightly worse than making no call. A call must never hurt. |
 | 4 | **Floors as data** (content/quarterly-review.json `milestoneFloors`), checked by a slow test (tests/today/quarterly-milestone-floors.test.mjs): with no call made, the first milestone in at least 60% of reviews and the first Booster Ticket milestone in at least 2%; and no call may lower any milestone's share against making no call. | The lead's target 3 as restated. "Lower" means beyond the samples' noise: the upper end of the 95% interval of the paired difference, review by review, must not be below zero. The old Cover up fails this check on the test's own 156 reviews. |
 | 5 | The Bosses V3 table (`milestonesByBossRevision.3`) is re-fitted the same way: each tier at the V3 damage reached as often as today's tier is reached, on tests/today/quarterly-v3-neutral.test.mjs's 40 weeks. | That test keeps V3 economy-neutral against today's table, so it has to move with it. |
@@ -43,18 +43,24 @@ attempts with every plan tried stay under twice the uncoached rate.
 
 ## Pay
 
-From the same 624 reviews, uncoached (Balanced Auto, the opening plan), for one attempt a week. The match pay is about
-6 Merit, a watched loss paid as a Quick Duel (scripts/measure/bosses-v3-economy.mjs `matchMerit`).
+From the same 624 reviews, uncoached (Balanced Auto, the opening plan), for one attempt a week. Per-tier reach on
+12/25/40/60/90: 65.1%, 30.4%, 11.2%, 5.0% and 2.6%. The match pay is about 6 Merit, a watched loss paid as a Quick Duel
+(scripts/measure/bosses-v3-economy.mjs `matchMerit`).
 
 | Per week | Before | New thresholds, old payouts | Shipped |
 | --- | --- | --- | --- |
 | Milestone Merit | 33.3 | 62.1 | 40.4 |
 | Merit, milestones and match | 39.3 | 68.1 (+73%) | 46.4 (**+18%**) |
-| Ticket Stubs | 0.16 | 0.42 | 0.42 |
-| Booster Tickets | 0.045 | 0.075 | 0.075 |
+| Ticket Stubs | 0.16 | 0.42 | 0.16 |
+| Booster Tickets | 0.045 | 0.075 | 0.026 |
+| Ticket-equivalents (a stub is a third of a ticket, packs.json exchange rate) | 0.098 | 0.215 (+119%) | 0.080 (**−18%**) |
 
-Stubs and tickets rise because more reviews reach the milestones that carry them; the +20% cap is on Merit. Economy
-was asked whether to hold ticket volume (for example a Booster Ticket on the last milestone only).
+Economy (Auto Rewards lane) set two rules:
+- **Merit per week is the base.** Milestones pay once a week, so more attempts earn only the match line. Milestone Merit
+  counts in full toward the Clearance Level (its lines carry no `counted`), unlike the bout's own Auto-weighted match
+  pay. So the +20% Merit cap is also, very nearly, a +20% cap on level credit.
+- **Items are capped at +20% too,** counted in ticket-equivalents. Their placement is one item per higher tier, in tier
+  order. It lands below today's, which Economy accepted as within the cap.
 
 ## Not verified
 
