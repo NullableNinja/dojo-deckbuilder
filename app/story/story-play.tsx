@@ -59,7 +59,8 @@ type SagaPlayProps = {
   onSceneCheckpoint?: (checkpoint: SceneCheckpoint) => void;
   /** A bout to fight or watch as the protagonist; call `file` with the result when it is over. */
   /** `handback`: the bout taken over and left on the mat goes back to Ringside to finish (SM2-134). */
-  onBout: (bout: any, how: BoutWay, file: (result: BoutResult) => void) => void; // eslint-disable-line @typescript-eslint/no-explicit-any
+  /** `failed`: the bout could not be launched (Auto-continue's Brief view): its sheet comes back. */
+  onBout: (bout: any, how: BoutWay, file: (result: BoutResult) => void, failed?: () => void) => void; // eslint-disable-line @typescript-eslint/no-explicit-any
   onExit: () => void;
   /** Where the receipt's main button goes (the next chapter, or the chapter list). */
   onNext?: () => void;
@@ -236,8 +237,8 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
     document.addEventListener("visibilitychange", schedule);
     return () => { document.removeEventListener("visibilitychange", schedule); window.clearTimeout(autoTimer.current); };
   }); // eslint-disable-line react-hooks/exhaustive-deps
-  const chain = useStoryAutoContinue({ on: prefs.autoFight, view: prefs.fightView, decision, ready: sheetsOpen && !peek && !autoHeld && !boutOnMat && !quickBusy, step: run.actions.length,
-    fight: (bout, view) => onBout(bout, view === "brief" ? "brief" : "onward", (result) => fileAuto(result, "watched")), onStop: () => savePrefs({ ...prefs, autoFight: false }) });
+  const chain = useStoryAutoContinue({ on: prefs.autoFight, view: prefs.fightView, decision, ready: sheetsOpen && !peek && !autoHeld && !quickBusy, onMat: boutOnMat, step: run.actions.length,
+    fight: (bout, view, failed) => onBout(bout, view === "brief" ? "brief" : "onward", (result) => fileAuto(result, "watched"), failed), onStop: () => savePrefs({ ...prefs, autoFight: false }) });
   // After every hook (the auto-play effect above): returning earlier changes the hook count when a watched or
   // quick-filed bout ends the run, and React blanks the whole app (mobile audit story-1).
   if (!onBoard) {

@@ -239,12 +239,12 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
     return true;
   };
 
-  const onBout = (bout: SagaBout, how: BoutWay, file: (result: BoutResult) => void) => {
+  const onBout = (bout: SagaBout, how: BoutWay, file: (result: BoutResult) => void, failed?: () => void) => {
     if (!saga.run) return;
     const key = boutKey(saga.run);
     if (saveStorage.available && !atRunStep(readSaga(), key)) { void takeStored(); return; }
     if (how === "watched" || how === "onward") { setWatching({ bout, key, file, onward: how === "onward" }); return; }
-    if (how === "brief") { fileBrief(bout, key, env.pkg.chapters.get(saga.run.chapterId)?.title ?? "", file); return; }
+    if (how === "brief") { fileBrief(bout, key, env.pkg.chapters.get(saga.run.chapterId)?.title ?? "", file, failed); return; }
     // Hand back: the bout taken over and left on the mat finishes in Ringside from where it stands; the mat lets it go.
     if (how === "handback") {
       const from = matSave(key);
@@ -343,8 +343,8 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
 }
 
 /** Auto-continue's Brief view: the bout played out off screen (the watch module, loaded as Watch loads it) and filed. */
-function fileBrief(bout: SagaBout, key: string, place: string, file: (result: BoutResult) => void) {
-  import("./story-watch").then(({ briefBout }) => file({ ...briefBout(bout, key, place), how: "watched" })).catch((error) => softFailure("saga-brief-bout", error));
+function fileBrief(bout: SagaBout, key: string, place: string, file: (result: BoutResult) => void, failed?: () => void) {
+  import("./story-watch").then(({ briefBout }) => file({ ...briefBout(bout, key, place), how: "watched" })).catch((error) => { softFailure("saga-brief-bout", error); failed?.(); });
 }
 
 /**

@@ -19,8 +19,9 @@ const bout = (kind) => ({ kind: "bout", bout: { kind, protagonistId: "you", oppo
 function hostChain(world) {
   const fights = [];
   let stops = 0;
-  const host = hostHook(() => useStoryAutoContinue({ ...world, fight: (fought, view) => fights.push({ kind: fought.kind, view }), onStop: () => { stops += 1; } }));
-  return { host, fights, get stops() { return stops; } };
+  const failures = [];
+  const host = hostHook(() => useStoryAutoContinue({ onMat: false, ...world, fight: (fought, view, failed) => { fights.push({ kind: fought.kind, view }); failures.push(failed); }, onStop: () => { stops += 1; } }));
+  return { host, fights, failures, get stops() { return stops; } };
 }
 
 test("a routine bout is fought on Auto once, in the chosen view; an elite or a boss stops the chain for the player", () => {
@@ -28,6 +29,7 @@ test("a routine bout is fought on Auto once, in the chosen view; an elite or a b
   assert.equal(fightsOnAuto({ kind: "carbon" }), true);
   assert.equal(fightsOnAuto({ kind: "elite" }), false);
   assert.equal(fightsOnAuto({ kind: "boss" }), false);
+  assert.equal(fightsOnAuto({ kind: "some-new-kind" }), false, "a kind added later waits for the player until it is listed");
 
   const world = { on: true, view: "brief", decision: bout("fight"), ready: true, step: 18 };
   const chain = hostChain(world);
@@ -69,9 +71,10 @@ test("Stop after this fight hands back to Auto-path once the fight is filed, not
   chain.host.rerender();
   assert.equal(chain.stops, 0, "the fight is still on");
   world.step = 8;
-  world.decision = { kind: "roll" };
+  world.decision = bout("fight"); // the run moved straight on to another routine bout
   chain.host.rerender();
   assert.equal(chain.stops, 1, "filed: Auto-continue steps back");
+  assert.equal(chain.fights.length, 1, "before the next bout could launch");
   assert.match(html(), /aria-pressed="false"[^>]*>Stop after this fight/, "and the toggle is ready for next time");
 });
 
@@ -90,9 +93,30 @@ test("the run total adds every filed bout's Merit, and the dock's controls are 4
 test("the board wires it: the bout sheet waits for the chain, both views file through fileAuto at the Auto rate", () => {
   const play = read("app/story/story-play.tsx");
   assert.match(play, /sheetsOpen && decision\.kind === "bout" && !chain\.takesBout && <BoutSheet/);
-  assert.match(play, /fight: \(bout, view\) => onBout\(bout, view === "brief" \? "brief" : "onward", \(result\) => fileAuto\(result, "watched"\)\)/);
-  assert.match(play, /ready: sheetsOpen && !peek && !autoHeld && !boutOnMat && !quickBusy/);
+  assert.match(play, /fight: \(bout, view, failed\) => onBout\(bout, view === "brief" \? "brief" : "onward", \(result\) => fileAuto\(result, "watched"\), failed\)/);
+  assert.match(play, /ready: sheetsOpen && !peek && !autoHeld && !quickBusy, onMat: boutOnMat/);
   const watch = read("app/story/story-watch.tsx");
-  assert.match(watch, /receipt: watched\.receipt\(\{ skippedShare: 1 \}\)/, "Brief pays as a watch skipped whole: no new pay path");
+  assert.match(watch, /receipt: watched\.receipt\(\{\}\)/, "Brief files Story's plain Auto receipt: Story's one Auto pay rule decides, with no rate of its own");
   assert.match(watch, /onward \? \{ finishLabel: "Carry on", closeAfterMs: 1400, ticker: <StopAfterToggle \/> \}/);
+});
+
+test("a bout held on the mat goes back to its sheet (Resume, Hand back), and a launch that fails gives its bout back", () => {
+  const onMat = hostChain({ on: true, view: "watch", decision: bout("fight"), ready: true, step: 12, onMat: true });
+  assert.deepEqual(onMat.fights, [], "taken over and left on the mat: the chain does not take it");
+  assert.equal(onMat.host.current.takesBout, false, "its sheet opens, with Resume and Hand back");
+
+  const world = { on: true, view: "brief", decision: bout("fight"), ready: true, step: 20 };
+  const chain = hostChain(world);
+  assert.equal(chain.fights.length, 1);
+  chain.failures[0]();
+  chain.host.rerender();
+  assert.equal(chain.host.current.takesBout, false, "the Brief could not run: the bout's sheet comes back, never a stranded board");
+  assert.equal(chain.fights.length, 1, "and it is not launched again in a loop");
+  world.step = 21;
+  world.decision = { kind: "roll" };
+  chain.host.rerender();
+  world.step = 24;
+  world.decision = bout("carbon");
+  chain.host.rerender();
+  assert.deepEqual(chain.fights.at(-1), { kind: "carbon", view: "brief" }, "the chain carries on from the next bout");
 });

@@ -85,12 +85,12 @@ function archiveWatched(session: ReturnType<typeof sagaBoutSession>["session"], 
 
 /**
  * Auto-continue's Brief view (story-auto-continue.tsx): the bout Watch would show, played out with no reel. Its receipt
- * is a watch skipped whole, so it pays as Skip to result does.
+ * is the plain Story Auto one, with no watch mark of its own, so Story's one Auto pay rule decides what it earns.
  */
 export function briefBout(bout: SagaBout, key: string, place: string) {
   const watched = watchBout(bout, key);
   archiveWatched(watched.session, watched.outcome.won, place);
-  return { ...watched.outcome, receipt: watched.receipt({ skippedShare: 1 }) };
+  return { ...watched.outcome, receipt: watched.receipt({}) };
 }
 
 /** The watched bout as the bout reel; closing it files the result. `onward`: Auto-continue's reel, which closes itself. */
