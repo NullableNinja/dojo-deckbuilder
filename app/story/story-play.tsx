@@ -10,6 +10,7 @@ import { SagaBoard, type BoardLight } from "./story-board";
 import { SagaDice } from "./story-dice";
 import { Autopilot, autopilotMode, autopilotPrefs } from "./story-autopilot";
 import { StopAutopilot, StopSlot } from "./story-stopbar";
+import { useBoardFocusGuard } from "./board-focus";
 import { BoutSheet, BranchSheet, ChoiceSheet, LevelUpSheet, MenuSheet, SpaceSheet } from "./story-sheet";
 import { spaceInfo } from "../../engine/story/spaces.mjs";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
@@ -261,6 +262,7 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
   const busy = anim !== null;
   const onBoard = decision.kind !== "over" || busy;
   const { frameRef, clipped } = useBoardClipping(onBoard);
+  useBoardFocusGuard(frameRef, onBoard);
 
   /** Plays one engine action and animates what its log says happened. */
   const act = (action: RunAction) => {
