@@ -21,6 +21,12 @@ test("a screen always shows the folders as the accordion", () => {
   assert.match(page, /compact \? <ManualAccordion tab=\{tab\} onOpen=\{open\} \/>/);
 });
 
+test("the folds are styled wherever the page draws them, phone screens from 601 to 760px included (#506 review)", () => {
+  const css = read("app/learn/field-manual-page.css");
+  assert.match(css, /^\.manual-fold > summary \{[^}]*min-height: 52px;/m, "a top-level rule, under no width query: 52px folds on every screen");
+  assert.match(css, /^\.manual-accordion \{ display: grid;/m);
+});
+
 test("the entry sheet stays outside the screen, under .manual-page, where Back and the sheet's return find it", () => {
   const main = page.slice(page.indexOf('return <main className="page-shell shell manual-page"'));
   assert.ok(main.indexOf("</ManualScreen>") < main.indexOf("<EntrySheet "), "the sheet follows the screen inside main.manual-page");
