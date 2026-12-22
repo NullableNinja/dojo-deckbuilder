@@ -17,9 +17,9 @@ import type { SceneCheckpoint, ScenePick } from "./scene-playback";
 import { SagaStrip } from "./story-strip";
 import { SagaReceipt } from "./story-receipt";
 import { sagaBackdrop, sagaNames, sagaPlaceName } from "./story-assets";
-import { ROLL_MS, spaceName, boutPay, namedPrizes, decisionOf, deskItemView, goldStarsOf, levelUpPreviews, logNotes, travelOf, travelTimes, type Decision, type LogEntry, type Option, type RunAction, type RunEnv, type RunState } from "./story-view.ts";
+import { ROLL_MS, spaceName, boutPay, boutsAhead, namedPrizes, decisionOf, deskItemView, goldStarsOf, levelUpPreviews, logNotes, travelOf, travelTimes, type Decision, type LogEntry, type Option, type RunAction, type RunEnv, type RunState } from "./story-view.ts";
 import { GambleWheel, type WheelDraw } from "./story-wheel";
-import { quickFileBout, useOddsList } from "./story-odds";
+import { dropAhead, measureAhead, quickFileBout, useOddsList } from "./story-odds";
 import { oddsChange } from "../../engine/story/odds.mjs";
 import { sagaTable } from "./story-launch";
 import { AutoContinueBar, runMerit, useStoryAutoContinue } from "./story-auto-continue";
@@ -205,6 +205,14 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
 
   const described = useMemo(() => describe(env, run.state), [env, run.state]);
   const decision = useMemo(() => decisionOf(env, run.state), [env, run.state]);
+  // While a throw waits to be kept, the bouts it can reach (and the boss) are measured ahead once the page is idle, so
+  // a bout card usually opens on odds already known. Any change of state (the move landed, a reroll) first cancels
+  // what was measured ahead and has not started; a bout card that asked for one has already brought it forward.
+  useEffect(() => {
+    dropAhead();
+    if (decision.kind !== "keep") return;
+    return whenIdle(() => measureAhead(boutsAhead(env, run.state), sagaTable()));
+  }, [env, run.state, decision.kind]);
   const chapter = env.pkg.chapters.get(chapterId);
   const spaceOf = (id: string) => described.spaces.find((space: { id: string }) => space.id === id);
   const busy = anim !== null;
@@ -379,6 +387,13 @@ function boutScene(env: RunEnv, chapterId: string, sceneId: string | null | unde
   const scene = sceneId ? chapter?.script?.scenes?.[sceneId] : null;
   const place = scene?.backdrop ?? chapter?.location ?? null;
   return { art: sagaBackdrop(place), place: place ? sagaPlaceName(place) : chapter?.title ?? "" };
+}
+
+/** Runs `work` when the browser is idle (or soon, where it cannot say); returns the cancel. */
+function whenIdle(work: () => void): () => void {
+  if (typeof window.requestIdleCallback === "function") { const handle = window.requestIdleCallback(work, { timeout: 600 }); return () => window.cancelIdleCallback(handle); }
+  const timer = window.setTimeout(work, 50);
+  return () => window.clearTimeout(timer);
 }
 
 /**

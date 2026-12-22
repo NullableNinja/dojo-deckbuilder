@@ -1,8 +1,10 @@
 // The bout workers behind the Story odds (app/story/story-odds.ts): a small pool, so one bout's seeds are played side by
 // side, then tallied in seed order by the engine's own boutOdds, so the odds are the same as one worker's to the byte.
 // The pool is min(2, cores − 1) workers on a device that reports 4 GB of memory or more, else one; each starts on first
-// need, the second stops after 5 s with nothing to do and the first after 30 s (each holds its own engine, ~95 MB). Requests wait by rank: Quick-file first, then the odds a screen
-// waits on. Framework-free: the worker factory and the timers are passed in, so tests drive it.
+// need, the second stops after 5 s with nothing to do and the first after 30 s (each holds its own engine, ~95 MB).
+// Requests wait by rank: Quick-file first, the odds a screen waits on, then odds measured ahead (which a landing
+// cancels). A request still running after WATCHDOG_MS fails and its worker goes. Framework-free: the worker factory and
+// the timers are passed in, so tests drive it.
 import { boutOdds } from "../../engine/story/odds.mjs";
 import { queuePlace, type Odds, type QueueRank } from "./odds-cache.ts";
 
@@ -12,6 +14,10 @@ export const MOST_WORKERS = 2;
 export const IDLE_MS = 30_000;
 /** How long a second worker stays up with nothing to do: it goes first, so its memory is given back soonest. */
 export const EXTRA_IDLE_MS = 5_000;
+/** How long one request may run before its worker is stopped and the request fails (a measure that never ends). */
+export const WATCHDOG_MS = 20_000;
+/** What a request fails with when its worker ran out of time. */
+export const TIMED_OUT = "Odds unavailable right now.";
 
 /** The device memory (GB, navigator.deviceMemory) a device must report before the pool starts a second worker. */
 export const SECOND_WORKER_MEMORY_GB = 4;
@@ -42,11 +48,12 @@ export function tallyShares<Setup extends { seats?: { hp?: number }[] }>(setup: 
 }
 
 export type PoolWorker = { postMessage: (message: unknown) => void; terminate: () => void; onmessage: ((event: { data: { id: number; result?: unknown; error?: string } }) => void) | null; onerror: (() => void) | null };
-type Job = { message: Record<string, unknown>; rank: QueueRank; resolve: (value: never) => void; reject: (error: Error) => void };
-type Slot = { worker: PoolWorker; job: (Job & { id: number }) | null };
+/** `tag`: what the request is for (an odds key), so a waiting request can be brought forward or cancelled. */
+type Job = { message: Record<string, unknown>; rank: QueueRank; tag?: string; resolve: (value: never) => void; reject: (error: Error) => void };
+type Slot = { worker: PoolWorker; job: (Job & { id: number }) | null; watchdog: unknown };
 
-export function createWorkerPool({ size, spawn, idleMs = IDLE_MS, extraIdleMs = EXTRA_IDLE_MS, setTimer = setTimeout, clearTimer = clearTimeout }: {
-  size: number; spawn: () => PoolWorker; idleMs?: number; extraIdleMs?: number;
+export function createWorkerPool({ size, spawn, idleMs = IDLE_MS, extraIdleMs = EXTRA_IDLE_MS, watchdogMs = WATCHDOG_MS, setTimer = setTimeout, clearTimer = clearTimeout }: {
+  size: number; spawn: () => PoolWorker; idleMs?: number; extraIdleMs?: number; watchdogMs?: number;
   setTimer?: (run: () => void, ms: number) => unknown; clearTimer?: (timer: never) => void;
 }) {
   const queue: Job[] = [];
@@ -64,23 +71,27 @@ export function createWorkerPool({ size, spawn, idleMs = IDLE_MS, extraIdleMs = 
     idleTimers.push(setTimer(() => { stop(0); idleTimers = []; }, idleMs));
   };
 
+  // A worker that fails or runs out of time is stopped and replaced, so the queue keeps moving; only its own job fails.
+  const drop = (slot: Slot, why: string) => {
+    const job = slot.job;
+    clearTimer(slot.watchdog as never);
+    slots.splice(slots.indexOf(slot), 1);
+    slot.worker.terminate();
+    job?.reject(new Error(why));
+    pump();
+  };
+
   const open = (): Slot => {
-    const slot: Slot = { worker: spawn(), job: null };
+    const slot: Slot = { worker: spawn(), job: null, watchdog: null };
     slot.worker.onmessage = (event) => {
       const job = slot.job;
       if (!job || event.data.id !== job.id) return;
+      clearTimer(slot.watchdog as never);
       slot.job = null;
       if (event.data.error) job.reject(new Error(event.data.error)); else job.resolve(event.data.result as never);
       pump();
     };
-    // A crashed worker is replaced so the queue keeps moving; the job it held fails, so its card says the odds failed.
-    slot.worker.onerror = () => {
-      const job = slot.job;
-      slots.splice(slots.indexOf(slot), 1);
-      slot.worker.terminate();
-      job?.reject(new Error("The odds worker stopped."));
-      pump();
-    };
+    slot.worker.onerror = () => drop(slot, "The odds worker stopped.");
     slots.push(slot);
     return slot;
   };
@@ -90,18 +101,34 @@ export function createWorkerPool({ size, spawn, idleMs = IDLE_MS, extraIdleMs = 
       const slot = slots.find((candidate) => !candidate.job) ?? (slots.length < size ? open() : null);
       if (!slot) break;
       slot.job = { ...queue.shift()!, id: nextId++ };
+      slot.watchdog = setTimer(() => drop(slot, TIMED_OUT), watchdogMs);
       slot.worker.postMessage({ ...slot.job.message, id: slot.job.id });
     }
     watchIdle();
   }
 
+  const enqueue = (job: Job) => queue.splice(queuePlace(queue, job.rank), 0, job);
+
   /** Runs one request on the first free worker, after every waiting request of its rank or a nearer one. */
-  function run<T>(message: Record<string, unknown>, rank: QueueRank): Promise<T> {
+  function run<T>(message: Record<string, unknown>, rank: QueueRank, tag?: string): Promise<T> {
     return new Promise<T>((resolve, reject) => {
-      queue.splice(queuePlace(queue, rank), 0, { message, rank, resolve: resolve as Job["resolve"], reject });
+      enqueue({ message, rank, tag, resolve: resolve as Job["resolve"], reject });
       pump();
     });
   }
 
-  return { run, size, running: () => slots.length };
+  /** Brings the waiting requests tagged `tag` forward to `rank` (a screen now waits on what was measured ahead). */
+  function promote(tag: string, rank: QueueRank) {
+    const moving = queue.filter((job) => job.tag === tag);
+    for (const job of moving) { queue.splice(queue.indexOf(job), 1); enqueue({ ...job, rank }); }
+  }
+
+  /** Cancels every waiting request of `rank`, failing it with `why`; requests already running finish. */
+  function cancel(rank: QueueRank, why: string) {
+    const cancelled = queue.filter((job) => job.rank === rank);
+    for (const job of cancelled) { queue.splice(queue.indexOf(job), 1); job.reject(new Error(why)); }
+    watchIdle();
+  }
+
+  return { run, promote, cancel, size, running: () => slots.length };
 }
