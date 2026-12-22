@@ -19,7 +19,7 @@
         {
           "kind": "caption",
           "delivery": "night_book",
-          "text": "Entry. A new junior license came back from the Department today, with three claws wrapped around the top edge.",
+          "text": "Entry. A new junior license came back from the Department today, with three claws holding it by the top edge.",
           "id": "o1",
           "onstage": []
         },
@@ -204,7 +204,7 @@
         },
         {
           "kind": "action",
-          "text": "Gramma takes a folded card from her knitting bag: her own junior license, forty years old. Name, date, one thumbprint.",
+          "text": "Gramma takes a folded card from her knitting bag: her own junior license, old enough to be soft at the corners. Name, date, one thumbprint.",
           "id": "w2",
           "cue": {
             "visual": "reveal"
@@ -225,14 +225,14 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-014",
-          "text": "Nobody, sweetheart. I learned mine on the worst night I've ever had here, and taught the whole room afterwards. They all got up.",
+          "text": "My first class here was on the worst night I've ever had here. I taught the whole room to fall, and they all got up.",
           "id": "w5"
         },
         {
-          "kind": "caption",
-          "delivery": "night_book",
-          "text": "Graded: safe fall, passed. Karatesaurus asked me to add “in costume”, so I wrote it the same size.",
-          "id": "w6",
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-018",
+          "text": "Write “in costume”, please! The same size as the rest!",
+          "id": "w6k",
           "when": {
             "flag": "arc.kid-extra"
           }
@@ -240,7 +240,32 @@
         {
           "kind": "caption",
           "delivery": "night_book",
-          "text": "Graded: safe fall, passed. Karatesaurus asked what a grading is for. Gramma said, “So you know you can get up.”",
+          "text": "Graded: safe fall, passed, in costume. The same size as the rest.",
+          "id": "w6",
+          "when": {
+            "flag": "arc.kid-extra"
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-014",
+          "text": "You asked what a grading is for, dear. So you know you can get up.",
+          "id": "w6g",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.kid-asked"
+              },
+              {
+                "notFlag": "arc.kid-extra"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Graded: safe fall, passed.",
           "id": "w6b",
           "when": {
             "allOf": [
@@ -280,7 +305,7 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-018",
-          "text": "I got up by myself! That counts, right?",
+          "text": "We got up! That counts, right?",
           "id": "l1"
         },
         {

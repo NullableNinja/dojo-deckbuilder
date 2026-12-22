@@ -135,7 +135,7 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "A grading examiner will attend tonight's class. Bring the junior. Bring the license. The costume is under review."
+        "text": "A grading examiner will attend tonight's class. Bring the license. The junior watches. The costume is under review."
       }
     ],
     "options": [
@@ -267,7 +267,7 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "The dinosaur has come every Thursday since the costume was a cardboard box. It has better claws now."
+        "text": "The dinosaur has come every Thursday since the costume was a cardboard box. The costume has better claws now."
       }
     ],
     "options": [
@@ -310,7 +310,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "“Just reconciling! An animal can't hold a junior license. Can it? I'd love someone to tell me it can.”"
+        "text": "“Just reconciling! An animal can't hold a junior license. I checked the form twice. Twice!”"
       }
     ],
     "options": [
@@ -421,7 +421,7 @@
         ]
       },
       {
-        "label": "Practise one yourself",
+        "label": "Have the next opponent practise falls first",
         "effects": [
           {
             "kind": "bout.next",
@@ -448,7 +448,7 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "“Can I hit the pad, Gramma?” “Ask the pad.” “Pad, can I hit you?” “It says yes, dear. Gently.”"
+        "text": "“Can I hit the pad, Gramma?” “Gently, dear. Pads have feelings too. Mostly about elbows.”"
       }
     ],
     "options": [
@@ -533,10 +533,6 @@
       {
         "delivery": "cast",
         "text": "“I'm a karate dinosaur. Well, a kid inside one. We're very good at pretending.”"
-      },
-      {
-        "delivery": "narrator_caption",
-        "text": "The kid doesn't say whose costume it was first."
       }
     ],
     "options": [
@@ -664,11 +660,11 @@
     "tags": [
       "ch-018-1"
     ],
-    "delivery": "memo",
+    "delivery": "cast",
     "text": [
       {
-        "delivery": "memo",
-        "text": "Policy: one form per student. Karatesaurus has two: a junior license and an exotic-animal permit. The kid asks to keep one."
+        "delivery": "cast",
+        "text": "“I've got two forms! A junior license AND an exotic-animal permit. Can I keep the one that says I'm a kid?”"
       }
     ],
     "options": [
@@ -708,11 +704,11 @@
     "tags": [
       "ch-018-1"
     ],
-    "delivery": "memo",
+    "delivery": "night_book",
     "text": [
       {
-        "delivery": "memo",
-        "text": "A letter for the Dojo: the city zoo regrets it cannot accept a karate dinosaur. It has never been asked to."
+        "delivery": "night_book",
+        "text": "A letter came for the Dojo: the city zoo regrets it cannot accept a karate dinosaur. Nobody asked it to."
       }
     ],
     "options": [
