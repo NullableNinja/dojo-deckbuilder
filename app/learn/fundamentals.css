@@ -127,7 +127,7 @@
 /* Phones, upright and sideways: the exhibit's exam button rides above the thumb bar (the shared .pf-pinned-cta) as a
    small paper bar. */
 @media (max-width: 760px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
-  .exhibit-action.pf-pinned-cta { padding: 10px 12px; border: 1.5px solid var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface-raised); box-shadow: 0 6px 18px var(--pf-shadow-ink-color); }
+  .exhibit-action.pf-pinned-cta { padding: 10px 12px; border: 1.5px solid var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface-raised); box-shadow: 0 6px 18px var(--pf-shadow-ink-color); --pf-pinned-collar: 0px; }
 }
 
 /* Phones: the study notes fold behind one 48px row under the exam (mobile audit reference-5, owner calls). */

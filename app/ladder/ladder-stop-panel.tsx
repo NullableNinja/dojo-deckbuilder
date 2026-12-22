@@ -8,11 +8,12 @@ import { opponentHpWords } from "../career/spare-uniform";
 import { useFaceOffBanter } from "../mat/banter-runtime";
 import { FormerEmployeeTag } from "./former-employees.tsx";
 import type { AutoContinue } from "../mat/use-auto-continue";
-import { bossTitle, boutSetup, directLadderChoice, buyOffer, canAfford, chooseIncident, chooseInfirmary, chooseLane, eliteDrops, flavorFor, FLOORS, forkFor, halfFloorFor, incidentFor, infirmaryFor, isFight, leaveShop, offersFor, passStop, pettyCash, placeWords, rerollOffers, rerollsLeft, resolverOf, rivalFor, shopFor, takeOffer, twistFor, type FieldRun, type Stop } from "./ladder-run";
+import { bossTitle, boutSetup, directLadderChoice, buyOffer, chooseIncident, chooseInfirmary, chooseLane, eliteDrops, flavorFor, FLOORS, forkFor, halfFloorFor, incidentFor, infirmaryFor, isFight, leaveShop, passStop, pettyCash, placeWords, resolverOf, rivalFor, shopFor, twistFor, type FieldRun, type Stop } from "./ladder-run";
 import { DECK_LABEL, stopLabel } from "./ladder-map";
 import { BossDossier, FloorRules } from "./ladder-floor-ui";
 import { ChoicePanel, GrudgeSheet, MerchantPanel, NoticeSlip, RouteCards, TwistChip } from "./ladder-stops-ui";
-import { IncidentChoices, OfferCard } from "./run-offers";
+import { IncidentChoices } from "./run-offers";
+import { FieldOffers, isOfferKind, offersHandedBack } from "./field-offers";
 import { handFloorNote } from "./ladder-orders-ui";
 import type { useChainAfter } from "./ladder-chain-after";
 import { LadderObjectivePreview, LadderObjectiveProgress, PayChip, useLadderPayPreview } from "./ladder-objective-preview";
@@ -73,31 +74,6 @@ function StopHeader({ run, stop, compact }: { run: FieldRun; stop: Stop; compact
     : <header className="field-briefing field-briefing--half"><span className="field-briefing-number">Floor {half.number} · half floor</span><h2>{half.name}</h2><p>{half.intro}</p></header>;
   if (compact) return null;
   return <span className="eyebrow">{half ? `${half.name}, Floor ${half.number}` : `${FLOORS[stop.floor].name}, Floor ${stop.floor + 1}`}</span>;
-}
-
-function FieldOffers({ run, kind, compact, onSave }: { run: FieldRun; kind: "boon" | "supply" | "vending"; compact: boolean; onSave: (next: FieldRun) => void }) {
-  const [selection, setSelection] = useState<number | null>(null);
-  const offers = offersFor(run);
-  const selected = selection === null ? undefined : offers[selection];
-  const selectedCost = selected?.cost ?? 0;
-  const take = (offer: Parameters<typeof takeOffer>[1]) => onSave(directLadderChoice(run, takeOffer(run, offer)));
-  const takeSelected = () => { if (selected && canAfford(run, selected)) take(selected); };
-  const reroll = () => { setSelection(null); onSave(rerollOffers(run)); };
-  const rerolls = rerollsLeft(run);
-  return <>
-    <h2>{kind === "supply" ? "Take one card for your deck" : kind === "vending" ? "Buy one card with HP" : "Pick one reward"}</h2>
-    <ul className="field-offers">{offers.map((offer, index) => <OfferCard key={`${offer.boon}-${index}`} offer={offer} disabled={!canAfford(run, offer)} selected={compact ? selection === index : undefined} onTake={() => compact ? setSelection(index) : take(offer)} />)}</ul>
-    <div className="field-actions">
-      <button type="button" className="button ghost field-reroll" onClick={reroll} disabled={rerolls < 1} aria-describedby="field-reroll-how"><span aria-hidden="true">↻</span> {rerolls ? `Reroll all three (${rerolls} left)` : "No rerolls left"}</button>
-      <button type="button" className="button ghost field-skip" onClick={() => onSave(passStop(run))}>Leave it</button>
-    </div>
-    <p className="field-briefing-preview" id="field-reroll-how">One reroll per run replaces all three offers. Save it for any offer stop.</p>
-    {/* The audit's phone overlap: the button pins to the thumb only once an offer is picked, so before that it sits under
-        the three offers instead of over the third one's text. */}
-    {compact && <button type="button" className={`button primary field-reward-accept${selected ? " pf-pinned-cta" : ""}`} onClick={takeSelected} disabled={!selected || !canAfford(run, selected)}>{selected
-      ? `${kind === "vending" ? "Buy" : "Take"} ${selected.label}${selectedCost ? ` · ${run.hp - selectedCost} HP left` : ""}`
-      : kind === "vending" ? "Pick a card" : "Pick a reward"} <span aria-hidden="true">→</span></button>}
-  </>;
 }
 
 /** What an elite drops, in the bout's line: its Locker Key(s), or none when its twist keeps it. */
@@ -262,7 +238,8 @@ export function StopPanel({ run, stop, compact, save, controls }: { run: FieldRu
     {!leads && briefing}
     {fight && <BoutPanel run={run} stop={stop} compact={compact} controls={controls} lead={leads ? <>{stopLine}{flavor}</> : undefined} briefing={compact ? briefing : undefined} />}
     {stop.kind === "event" && <EventPanel run={run} stop={stop} save={save} />}
-    {(stop.kind === "boon" || stop.kind === "supply" || stop.kind === "vending") && <FieldOffers key={`${run.id}:${run.stop}`} run={run} kind={stop.kind} compact={compact} onSave={save} />}
+    {/* Handed back by "Ask me on boons", the offers are in the stop card (app/ladder/ladder-run-view.tsx), not here. */}
+    {isOfferKind(stop.kind) && !offersHandedBack(controls.chain.stop, stop.kind) && <FieldOffers key={`${run.id}:${run.stop}`} run={run} kind={stop.kind} compact={compact} onSave={save} />}
     {stop.kind === "infirmary" && <InfirmaryPanel run={run} save={save} />}
     {resolverOf(stop.kind) === "keep-one" && <CorridorPanel run={run} autopilot={controls.chain.running} save={save} />}
     {stop.kind === "fork" && fork && <section className="field-fork" aria-labelledby="field-fork-title">
