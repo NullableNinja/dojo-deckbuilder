@@ -139,41 +139,6 @@ async function measure(page) {
       const box = el.getBoundingClientRect();
       if (box.right > stamp.left + 6 && box.left < stamp.right - 6 && box.bottom > stamp.top + 6 && box.top < stamp.bottom - 6) overlaps.push((el.textContent || "").trim().slice(0, 24));
     }
-    // A round stamp's words stay inside its ring (1px of give for anti-aliasing). Turning about its centre moves no word
-    // nearer or farther from it, so the stamp is measured upright for a moment.
-    const stampSpill = [];
-    const ring = document.querySelector('.mr-stamp[data-shape="round"]');
-    if (ring) {
-      const turned = ring.style.rotate;
-      ring.style.rotate = "0deg";
-      const box = ring.getBoundingClientRect(), cx = box.left + box.width / 2, cy = box.top + box.height / 2;
-      const radius = ring.offsetWidth / 2 - parseFloat(getComputedStyle(ring).borderTopWidth) + 1;
-      for (const line of ring.children) {
-        const range = document.createRange(); range.selectNodeContents(line); const text = range.getBoundingClientRect();
-        const corners = [[text.left, text.top], [text.right, text.top], [text.left, text.bottom], [text.right, text.bottom]];
-        const out = Math.max(...corners.map(([x, y]) => Math.hypot(x - cx, y - cy) - radius));
-        if (out > 0) stampSpill.push(`${line.textContent.trim()} by ${Math.round(out)}px`);
-      }
-      ring.style.rotate = turned;
-    }
-    // The case number shows once, as words a screen reader reads too (never in the stamp, which is decoration).
-    const caseLine = root.querySelector(".mr-receipt-case")?.textContent ?? "";
-    const caseNo = /\d{4}/.exec(caseLine)?.[0];
-    const caseCount = caseNo ? (root.querySelector(".mr-paper").innerText.match(new RegExp(caseNo, "g")) ?? []).length : 0;
-    // The winner's bubble starts with its speaker's portrait, on the tail's side: the card's fighter, or the opponent's
-    // portrait in the vs row when the line is theirs.
-    let speakerProblem = null;
-    const quote = root.querySelector(".mr-quote:not(.is-tip)");
-    if (quote && quote.getClientRects().length) {
-      const img = quote.querySelector(":scope > img"), bubble = quote.querySelector(":scope > div");
-      const theirs = quote.querySelector("figcaption")?.textContent?.trim() === root.querySelector(".mr-vs b")?.textContent?.trim();
-      const vsArt = root.querySelector(".mr-vs img")?.getAttribute("src");
-      const tail = getComputedStyle(bubble, "::before");
-      if (!img) speakerProblem = "no portrait";
-      else if (img.getBoundingClientRect().right > bubble.getBoundingClientRect().left) speakerProblem = "portrait not before the bubble";
-      else if (tail.content === "none" || parseFloat(tail.left) >= 0) speakerProblem = "tail not on the portrait's side";
-      else if (theirs !== (img.getAttribute("src") === vsArt)) speakerProblem = `portrait is not the speaker's (${theirs ? "theirs" : "yours"})`;
-    }
     // A folder's tab rides above its box: it must clear whatever sits above the folder (the #227 review's overlap).
     const tabOverlaps = [];
     for (const tab of root.querySelectorAll(".mr-folder-tab")) {
@@ -186,9 +151,57 @@ async function measure(page) {
       tabOverlaps,
       primaries: primaries.length, primaryLabel: primaries[0]?.textContent?.trim(), primaryBottom: primary ? Math.round(primary.bottom) : null, primaryInView: primary ? primary.bottom <= vh && primary.top >= 0 : false,
       hScroll: root.scrollWidth > vw + 1, height: root.scrollHeight, screens: +(root.scrollHeight / vh).toFixed(2),
-      smallTargets: targets, smallText: [...new Set(small)].slice(0, 8), stampOverlaps: overlaps, stampSpill, caseNo, caseCount, speakerProblem,
+      smallTargets: targets, smallText: [...new Set(small)].slice(0, 8), stampOverlaps: overlaps,
       h1: document.querySelector(".mr h1")?.textContent, focus: document.activeElement?.id || document.activeElement?.className,
     };
+  });
+}
+
+/**
+ * A round stamp's words stay inside its ring (1px of give for anti-aliasing). Turning about its centre moves no word
+ * nearer or farther from it, so the stamp is measured upright for a moment.
+ */
+function stampSpill(page) {
+  return page.evaluate(() => {
+    const spill = [];
+    const ring = document.querySelector('.mr-stamp[data-shape="round"]');
+    if (!ring) return spill;
+    const turned = ring.style.rotate;
+    ring.style.rotate = "0deg";
+    const box = ring.getBoundingClientRect(), cx = box.left + box.width / 2, cy = box.top + box.height / 2;
+    const radius = ring.offsetWidth / 2 - parseFloat(getComputedStyle(ring).borderTopWidth) + 1;
+    for (const line of ring.children) {
+      const range = document.createRange(); range.selectNodeContents(line); const text = range.getBoundingClientRect();
+      const corners = [[text.left, text.top], [text.right, text.top], [text.left, text.bottom], [text.right, text.bottom]];
+      const out = Math.max(...corners.map(([x, y]) => Math.hypot(x - cx, y - cy) - radius));
+      if (out > 0) spill.push(`${line.textContent.trim()} by ${Math.round(out)}px`);
+    }
+    ring.style.rotate = turned;
+    return spill;
+  });
+}
+
+/** The case number shows once, as words a screen reader reads too (never in the stamp, which is decoration). */
+function caseCount(page) {
+  return page.evaluate(() => {
+    const caseNo = /\d{4}/.exec(document.querySelector(".mr-receipt-case")?.textContent ?? "")?.[0];
+    return { caseNo, caseCount: caseNo ? (document.querySelector(".mr-paper").innerText.match(new RegExp(caseNo, "g")) ?? []).length : 0 };
+  });
+}
+
+/** The winner's bubble starts with its speaker's portrait on the tail's side: the card's fighter, or the vs row's. */
+function speakerProblem(page) {
+  return page.evaluate(() => {
+    const quote = document.querySelector(".mr-quote:not(.is-tip)");
+    if (!quote || !quote.getClientRects().length) return null;
+    const img = quote.querySelector(":scope > img"), bubble = quote.querySelector(":scope > div");
+    const theirs = quote.querySelector("figcaption")?.textContent?.trim() === document.querySelector(".mr-vs b")?.textContent?.trim();
+    const tail = getComputedStyle(bubble, "::before");
+    if (!img) return "no portrait";
+    if (img.getBoundingClientRect().right > bubble.getBoundingClientRect().left) return "portrait not before the bubble";
+    if (tail.content === "none" || parseFloat(tail.left) >= 0) return "tail not on the portrait's side";
+    if (theirs !== (img.getAttribute("src") === document.querySelector(".mr-vs img")?.getAttribute("src"))) return `portrait is not the speaker's (${theirs ? "theirs" : "yours"})`;
+    return null;
   });
 }
 
@@ -210,7 +223,7 @@ try {
         await page.waitForSelector(".mr-paper", { timeout: 20000 });
         await page.waitForTimeout(900);
         const key = `${name}-${width}-${theme}`;
-        const facts = { ...seed, ...(await measure(page)), errors: [...errors] };
+        const facts = { ...seed, ...(await measure(page)), stampSpill: await stampSpill(page), ...(await caseCount(page)), speakerProblem: await speakerProblem(page), errors: [...errors] };
         report[key] = facts;
         await page.screenshot({ path: join(OUT, `${key}.png`) });
         if (width === 390) await page.screenshot({ path: join(OUT, `${key}-full.png`), fullPage: true });
