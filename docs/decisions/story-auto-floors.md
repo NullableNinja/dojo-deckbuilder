@@ -49,3 +49,24 @@ Measured on the real engine over 14 Auto runs (20 for the Rebooter's), at each b
 | Clip (ch-026-1) | 86% → **94%** | 79% → **77%** | Bobby 67%, squirrels 88% → Steve **94%**, squirrels **94%** | 74/96% → **88/98%** | 14 → **14** of 14 |
 
 The board goals on the simulator stay in the 22–58% band: Davey 47%, C-07 53%, the Rebooter 54%, Clip 37%.
+
+## AF-3. Act I: Parry's, Carl's and Steve's cases (parry-1, ch-006-1, ch-033-1)
+
+- **Roster.** In Parry's and Carl's cases, Steve replaces CORE-029 as a routine opponent and Carbon. CORE-029 was a 75–79% match for both protagonists; Steve is 96%.
+- **HP.**
+  - The fights and Carbons have `opponentHp` 14 in all three cases.
+  - The bosses speak in their scenes, so they are tuned by HP alone: Gramma (Parry's case) 18, Parry (Carl's case) 20, CORE-029 (Steve's case) 22.
+  - Carl, the elite in Parry's case, is at 18.
+- **Unchanged.** Karen's case (ch-005-1) and Bobby's case (ch-031-1) already meet the floors.
+
+Measured on the real engine (before: 14 Auto runs; after: 16), at each bout as met:
+
+| Chapter | Boss | Elite | Fights | Carbons | Won |
+|---|---|---|---|---|---|
+| Parry (parry-1) | Gramma 52% (min 0%) → **91%** | Carl 70% → **90%** | Broski 86%, CORE-029 79% → Broski **89%**, Steve **93%** | 88% → **88%** | 13 of 14 → **16 of 16** |
+| Carl (ch-006-1) | Parry 67% (min 13%) → **91%** | 100% → **100%** | Bento 95%, CORE-029 68% → Bento **95%**, Steve **80%**: average **87%** | 72/83% → **91/92%** | 14 → **16 of 16** |
+| Steve (ch-033-1) | CORE-029 81% → **96%** | Carl 90% → **93%** | Broski 80%, Bento 95% → **97% / 100%** | 92% → **100%** | 13 of 14 → **16 of 16** |
+| Karen (ch-005-1), unchanged | 92% | Bobby 73% | Carl 98%, Steve 88% | 91–93% | 13 of 14 |
+| Bobby (ch-031-1), unchanged | Karen 93% | Bento 98% | Carl 100%, Steve 91% | 94–96% | 14 of 14 |
+
+The board goals on the simulator stay in band: Parry 55%, Carl 27%, Steve 29%.
