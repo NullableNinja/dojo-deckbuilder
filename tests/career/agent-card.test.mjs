@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { CARD_VARIANT, LIGHTING_CHOICES, accountStrip, packsButton, photoStamp } from "../../app/platform/agent-card-model.ts";
+import { shellAppSource } from "../helpers/shell-source.mjs";
 
 test("the stamp on the photo says the account state at a glance", () => {
   assert.deepEqual(photoStamp("local", "off"), { word: "Saved here", kind: "local" });
@@ -35,7 +36,7 @@ test("the card is one renderer swap away from the owner's pick, and Settings is 
   const card = readFileSync(new URL("../../app/platform/agent-card.tsx", import.meta.url), "utf8");
   assert.match(card, /onKeyDown=\{\(event\) => trapTab\(event, ref\.current\)\}/, "Tab stays inside the card");
   assert.match(card, /props\.face === "front"\s*\? <section key="front"/, "only the face in view is drawn: the hidden face is never in the tab order");
-  const shell = readFileSync(new URL("../../app/shell/companion-app.tsx", import.meta.url), "utf8");
+  const shell = shellAppSource();
   assert.match(shell, /<AgentCard open=\{userMenuOpen\} variant=\{CARD_VARIANT\}/, "the ID card is the user menu");
   assert.doesNotMatch(shell, /user-menu-panel/, "the old menu panel is gone");
   for (const kept of ["<AgentNameForm", "<TimesheetMeter", "openBeforeYouGo()", 'goTo("settings")']) assert.ok(shell.includes(kept), `the card keeps ${kept}`);

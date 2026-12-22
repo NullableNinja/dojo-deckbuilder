@@ -4,11 +4,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { tableMatSource, phoneMatSource } from "../helpers/mat-source.mjs";
+import { shellAppSource } from "../helpers/shell-source.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
 test("Home on a phone says its standing once, in the lobby strip, and files Card of the day · Forge Five in one folder", () => {
-  const shell = read("app/shell/companion-app.tsx");
+  const shell = shellAppSource();
   const home = shell.slice(shell.indexOf("function HomeView"), shell.indexOf("const QUICKSTART_STEPS"));
   assert.match(home, /<MobileDojoHome hero=\{hero\} lead=\{lead\}><HomeLowerFolder oriented=\{oriented\} \/><CoffeeSlip \/><\/MobileDojoHome>/, "the strip above the lead (W2-03) replaces the record rows below Today; the folder ends the phone screen's body");
   // Wide screens keep the stacked Home, and only they repeat the hero's call to play.
@@ -258,7 +259,7 @@ test("mobile audit batch 11: the tour holds the page between steps, the FFA ring
   assert.match(mat, /"top top" "field side"/, "sideways the ring keeps a row (modes-2)");
   assert.match(mat, /\.phone-mat \.pm-field > \* \{ flex: none; \}/, "no row in the stacks shrinks away");
   assert.doesNotMatch(mat, /\.phone-mat \.pm-ring \{ display: none; \}/);
-  const home = read("app/shell/companion-app.tsx");
+  const home = shellAppSource();
   // W2-04: one lead at every width; a saved game outranks Orientation Day inside homeLead (tests/shell/home-lead.test.mjs).
   assert.match(home, /<MobileDojoHome hero=\{hero\} lead=\{lead\}>/, "the phone draws the same lead as the wide stage");
   assert.match(read("app/story/story.css"), /> \.saga-board \{ position: relative; inset: auto; height: max\(100%, 560px\); \}/, "the board keeps its size and scrolls (story-2)");
@@ -379,7 +380,7 @@ test("UX-17: the phone mat's strip gives the name its own row, HP one value, and
   const nameRow = mat.match(/<p className="pm-hud-name" title=\{title\}>([\s\S]*?)<\/p>\s*<button type="button" className="pm-stat-glossary-trigger"[^>]*aria-haspopup="dialog"/);
   assert.ok(nameRow, "the name sits outside the squeezed column, with Stats in its own cell after it");
   assert.match(nameRow[1], /<b>\{title\}<\/b>/);
-  const shell = read("app/shell/companion-app.tsx");
+  const shell = shellAppSource();
   assert.match(read("app/shell/shell-busy.ts"), /Boolean\(toast\.cosmetic\) && \(!now\.home \|\| now\.match \|\| now\.cosmeticHeld\)/);
   assert.match(shell, /pushToast\(\{ kind: "note", cosmetic: true, eyebrow: "Card faces", title: "New card faces"/);
 });
