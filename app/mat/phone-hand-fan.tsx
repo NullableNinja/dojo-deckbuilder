@@ -1,6 +1,6 @@
 // The phone mat's hand: the fan along the bottom, and the card stood up to read before it is played.
 
-import { useDeferredValue, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useDeferredValue, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import type { EngineCard } from "./clash-engine.ts";
 import { CardPicture, cardKind, hpText, tourCard, type MatCard } from "./mat-parts";
 import { type PreviewLine } from "./mat-view.ts";
@@ -122,25 +122,7 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
   const putBack = () => { select(null); if (selectedIndex >= 0) focusHandCard(selectedIndex); };
   useOutsideTap(Boolean(selected), putBack);
 
-  // Sliding a finger sideways along the fan flips through the hand; the card under the finger stands up.
-  const scrub = useRef<{ id: number; x: number; y: number; active: boolean } | null>(null);
-  const indexAt = (clientX: number) => {
-    const box = fanRef.current?.getBoundingClientRect();
-    if (!box) return -1;
-    const x = clientX - (box.left + box.width / 2);
-    let best = -1, distance = Infinity;
-    slots.forEach((slot, index) => { const gap = Math.abs(slot.x - x); if (gap < distance) { best = index; distance = gap; } });
-    return best;
-  };
-  const onDown = (event: ReactPointerEvent<HTMLOListElement>) => { if (event.pointerType !== "mouse" && layout !== "rail") scrub.current = { id: event.pointerId, x: event.clientX, y: event.clientY, active: false }; };
-  const onMove = (event: ReactPointerEvent<HTMLOListElement>) => {
-    const now = scrub.current;
-    if (!now || now.id !== event.pointerId) return;
-    const dx = event.clientX - now.x, dy = event.clientY - now.y;
-    if (!now.active && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { now.active = true; event.currentTarget.setPointerCapture(event.pointerId); }
-    if (now.active) pickAt(indexAt(event.clientX));
-  };
-  const onUp = () => { scrub.current = null; };
+  const { onDown, onMove, onUp } = useSideScrub(fanRef, slots, layout, pickAt);
 
   const onKey = (event: ReactKeyboardEvent<HTMLOListElement>) => {
     // Arrows move on from the card in focus (in the spotlight, the upright one), else the picked card.
@@ -173,6 +155,29 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
     {standing && selected && <StandingCard key={selected.instanceId} card={selected} playable={enabled(selected)} why={why(selected.instanceId)} action={hint(selected)} preview={enabled(selected) ? preview(selected) : null} answering={Boolean(hand.answering)} still={still}
       onPlay={() => { buzz(still, [6, 30, 12]); pressThenRun(null, () => play(selected)); }} onBrowse={(step) => pickAt(selectedIndex + step)} onInspect={() => onInspect(selected as MatCard)} />}
   </section>;
+}
+
+/** Sliding a finger sideways along the fan flips through the hand; the card under the finger stands up. */
+function useSideScrub(fanRef: RefObject<HTMLOListElement | null>, slots: { x: number }[], layout: string, pickAt: (index: number) => void) {
+  const scrub = useRef<{ id: number; x: number; y: number; active: boolean } | null>(null);
+  const indexAt = (clientX: number) => {
+    const box = fanRef.current?.getBoundingClientRect();
+    if (!box) return -1;
+    const x = clientX - (box.left + box.width / 2);
+    let best = -1, distance = Infinity;
+    slots.forEach((slot, index) => { const gap = Math.abs(slot.x - x); if (gap < distance) { best = index; distance = gap; } });
+    return best;
+  };
+  const onDown = (event: ReactPointerEvent<HTMLOListElement>) => { if (event.pointerType !== "mouse" && layout !== "rail") scrub.current = { id: event.pointerId, x: event.clientX, y: event.clientY, active: false }; };
+  const onMove = (event: ReactPointerEvent<HTMLOListElement>) => {
+    const now = scrub.current;
+    if (!now || now.id !== event.pointerId) return;
+    const dx = event.clientX - now.x, dy = event.clientY - now.y;
+    if (!now.active && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { now.active = true; event.currentTarget.setPointerCapture(event.pointerId); }
+    if (now.active) pickAt(indexAt(event.clientX));
+  };
+  const onUp = () => { scrub.current = null; };
+  return { onDown, onMove, onUp };
 }
 
 /** One tab over the hand when a play locks cards ("2 LOCKED · STAPLED HIGH", mat-clunky PR 3): it opens the hand list,
