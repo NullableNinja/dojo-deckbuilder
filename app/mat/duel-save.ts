@@ -1,6 +1,6 @@
 // The device's one saved Quick Duel slot. A write is a compare-and-set: it only replaces the match the caller last
 // saw, so two tabs (or a live bout and an auto runner) never overwrite each other's match.
-import { DUEL_SAVE_KEY } from "./auto-finished.ts";
+import { DUEL_SAVE_KEY, REEL_RELEASED_EVENT } from "./auto-finished.ts";
 import { saveStorage } from "../platform/save-store.ts";
 import { writeGuarded } from "../platform/unreadable-saves.ts";
 import { isMatSave } from "./saved-match.ts";
@@ -27,4 +27,20 @@ export function updateDuelSave(expected: string | null, next: string | null, sto
     written = next;
     return true;
   } catch { return false; }
+}
+
+/**
+ * A save marked as the pop-up's (`reel`) that the pop-up could not pick up: retired, unreadable to this build, or refused.
+ * It loses the mark and stays an ordinary kept match, and the pages are told, so none waits on the pop-up for it.
+ */
+export function dropReelMark(raw: string | null, storage: DuelStore | null = saveStorage) {
+  if (raw === null) return false;
+  let unmarked: string;
+  try {
+    const { reel: _reel, ...rest } = JSON.parse(raw) as Record<string, unknown>;
+    unmarked = JSON.stringify(rest);
+  } catch { /* not JSON: it names no bout, so no page waits on it */ return false; }
+  if (!updateDuelSave(raw, unmarked, storage)) return false;
+  try { if (typeof window !== "undefined") window.dispatchEvent(new Event(REEL_RELEASED_EVENT)); } catch { /* no window events (Node) */ }
+  return true;
 }

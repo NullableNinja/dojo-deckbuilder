@@ -1,6 +1,6 @@
 // The phone mat's hand: the fan along the bottom, and the card stood up to read before it is played.
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useDeferredValue, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import type { EngineCard } from "./clash-engine.ts";
 import { CardPicture, cardKind, hpText, tourCard, type MatCard } from "./mat-parts";
 import { type PreviewLine } from "./mat-view.ts";
@@ -13,6 +13,7 @@ import { liftedWhy, PhoneHandCard, playStateOf, useBadgedFace, useHandCardSpeech
 import { isPlayLock, whyChip, type HandWhy, type WhyReason } from "./why-chip.ts";
 import type { PhoneHand } from "./phone-mat";
 import { haptic } from "../ui/haptics.ts";
+import { afterNextPaint } from "./press-then-run.ts";
 
 /** A small buzz as an extra cue (never the only one). Skipped where unsupported and whenever motion is reduced. */
 function buzz(still: boolean, pattern: number | number[] = 8) {
@@ -58,14 +59,31 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
   const { cards, hint, preview, play } = hand;
   // While Auto plays, the hand is only to look at: nothing is playable, a tap reads the card, and the card Auto is
   // about to play stands up out of the fan instead of a card you picked.
-  const selectedId = auto ? null : hand.selectedId;
-  const select = auto ? () => undefined : hand.select;
+  // A pick shows in the fan at once, from the fan's own state; the mat learns of it after that frame is painted (the
+  // dock, its preview and the table's redraw are the heavy part of a pick), and the fan's own pick then gives way.
+  const [pickedNow, setPickedNow] = useState<{ id: string | null; over: string | null } | null>(null);
+  const shownPick = pickedNow && pickedNow.over === hand.selectedId ? pickedNow.id : hand.selectedId;
+  const selectedId = auto ? null : shownPick;
+  // The hand as it is when the paint has passed: a quick second tap may have played the picked card in the meantime.
+  const handNow = useRef(cards);
+  handNow.current = cards;
+  const select = auto ? () => undefined : (id: string | null) => {
+    setPickedNow({ id, over: hand.selectedId });
+    afterNextPaint(() => {
+      setPickedNow(null);
+      if (id === null || handNow.current.some((card) => card.instanceId === id)) hand.select(id);
+    });
+  };
   const enabled = auto ? () => false : hand.enabled;
   const [fanRef, { width, room }] = useFanBox<HTMLOListElement>();
   const layout = useHandLayout();
   const cardWidth = fitCardWidth(layout, handCardWidth(layout, width, cards.length), room);
   const selectedIndex = cards.findIndex((card) => card.instanceId === selectedId);
   const selected = selectedIndex >= 0 ? cards[selectedIndex] : null;
+  // The fan answers a tap in its own frame (the pick, its aria-pressed, the focus); the standing card, a whole card
+  // face, is built in the next, deferred pass, and only ever for the card picked now (docs/decisions/speed-battle.md, B22).
+  const standingId = useDeferredValue(selected?.instanceId ?? null);
+  const standing = selected && standingId === selected.instanceId ? selected : null;
   // The spotlight's upright card: the picked one, Auto's next play, the one last brought up, else the first playable.
   const [peekId, setPeekId] = useState<string | null>(null);
   const [handTip, setHandTip] = useState(true);
@@ -126,7 +144,7 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
           onPress={() => { setHandTip(false); if (auto) onInspect(card as MatCard); else if (isSelected && playable) play(card); else select(isSelected ? null : card.instanceId!); }} />;
       })}
     </ol>
-    {selected && <StandingCard key={selected.instanceId} card={selected} playable={enabled(selected)} why={why(selected.instanceId)} action={hint(selected)} preview={enabled(selected) ? preview(selected) : null} answering={Boolean(hand.answering)} still={still} position={selectedIndex + 1} total={cards.length}
+    {standing && selected && <StandingCard key={selected.instanceId} card={selected} playable={enabled(selected)} why={why(selected.instanceId)} action={hint(selected)} preview={enabled(selected) ? preview(selected) : null} answering={Boolean(hand.answering)} still={still} position={selectedIndex + 1} total={cards.length}
       onPlay={() => { buzz(still, [6, 30, 12]); play(selected); }} onBrowse={(step) => pickAt(selectedIndex + step)} onInspect={() => onInspect(selected as MatCard)} />}
   </section>;
 }

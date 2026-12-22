@@ -1,7 +1,7 @@
 // What players may play (owner, Dec 18: "lock anything after act 1 and anything incomplete and make it so that it's
 // technically playable even if I need resources from Chat"): one gate over a content flag (engine/story/availability.mjs).
-// Act I's four key cases and Bento's side case are live; every later act and every case below the quality bar is
-// coming soon, nothing points into one, and a live case plays with its pictures or their declared fallbacks.
+// Act I's four key cases and Bento's side case are live, and Act II goes live case by case (Davey's first, S3); every
+// other case is coming soon, nothing points into one, and a live case plays with its pictures or their declared fallbacks.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -19,7 +19,7 @@ import { docketFor } from "../../app/story/story-docket-words.ts";
 
 const ENV = demoEnv();
 const PKG = ENV.pkg;
-const LIVE = ["arc-parry", "arc-bento", "arc-006", "arc-033", "arc-005"];
+const LIVE = ["arc-parry", "arc-bento", "arc-006", "arc-033", "arc-005", "arc-040", "arc-007", "arc-036"];
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const FALLBACKS = JSON.parse(read("content/story/asset-fallbacks.json")).fallbacks;
 
@@ -38,11 +38,12 @@ function playOut(state) {
   return at;
 }
 
-test("one gate over the data: Act I's key cases and Bento's side case are live; every other arc and act is coming soon", () => {
+test("one gate over the data: Act I's cases and Act II's shipped cases are live; every other arc is coming soon", () => {
   assert.deepEqual([...PKG.arcs.keys()].filter((id) => arcLive(PKG, id)).sort(), [...LIVE].sort());
   assert.equal(PKG.meta.saga.actStatus.I, "live");
-  for (const act of ["II", "III", "IV", "V", "VI"]) assert.equal(PKG.meta.saga.actStatus[act], "coming-soon", `Act ${act}`);
-  assert.equal(nextComingSoonAct(PKG), "II");
+  assert.equal(PKG.meta.saga.actStatus.II, "live", "Act II ships case by case");
+  for (const act of ["III", "IV", "V", "VI"]) assert.equal(PKG.meta.saga.actStatus[act], "coming-soon", `Act ${act}`);
+  assert.equal(nextComingSoonAct(PKG), "II", "an act with cases still to ship is the one coming soon");
   // Unsaid is coming soon: a live act's arc with no status stays locked, and a package that stages nothing is all live.
   const meta = { actStatus: { I: "live" } };
   assert.equal(arcIsLive(meta, { act: "I" }), false);
@@ -109,7 +110,7 @@ test("every live case names only pictures it has or that have a declared fallbac
   assert.match(read("scripts/story/check-story-mode.mjs"), /liveAssetReport\(raw, refs,/);
 });
 
-test("Act I plays start to finish, seeded: every live case from the docket, through the store, to Act II coming soon", () => {
+test("every live case plays start to finish, seeded: from the docket, through the store, to the rest of Act II coming soon", () => {
   const store = memoryStorage();
   let saga = readSaga(store);
   const played = [];

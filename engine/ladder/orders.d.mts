@@ -14,6 +14,8 @@ type StopRow = {
     id: string;
     label: string;
     default: boolean;
+    /** A "Your call" stop: the kind of stop it holds the chain at, every time. */
+    askAt?: string;
 };
 type FindValue = {
     heal: number;
@@ -48,7 +50,7 @@ export type StandingOrders = {
     stops: Record<string, boolean>;
 };
 /** Why auto-continue handed the run back. */
-export type StopReason = "run-over" | "new-ground" | "timesheet-full" | "ask" | "hp-line" | "spare-used" | "before-boss" | "before-elite" | "rare-find" | "you" | "fork" | "before-rival";
+export type StopReason = "run-over" | "new-ground" | "timesheet-full" | "ask" | "hp-line" | "spare-used" | "before-boss" | "before-elite" | "rare-find" | "ask-boon" | "you" | "fork" | "before-rival";
 /**
  * One automatic step: fight the bout, take an offer, pass, answer an incident, reroll, take a route at a fork, buy at
  * the merchant or leave it, make the Infirmary's choice, or stop.
@@ -139,6 +141,8 @@ export type BoutResult = {
  * bout). A stop changes nothing.
  */
 export declare function applyStep(run: FieldRun, step: OrderStep, bout?: BoutResult): FieldRun;
+/** The kind of stop a "Your call" reason holds at (the boon for "ask-boon"), or null for any other reason. */
+export declare function askStopKind(reason: StopReason | null): string | null;
 /** The stop card's heading and line, for each reason auto-continue handed the run back. */
 export declare const STOP_WORDS: Record<StopReason, {
     title: string;

@@ -73,9 +73,9 @@ test("the sets a run began with are kept on it, so a replay deals the same event
 });
 
 test("local events unlock for new runs without changing earlier chapter deals", () => {
-  const raw = unstagedRaw(); // an Act II chapter, staging off: what its events do once it ships
-  const chapter = raw.chapters.find(({ chapter }) => chapter.id === "ch-040-1");
-  const options = { arcId: "arc-040", chapterId: chapter.chapter.id, seed: 211 };
+  const raw = unstagedRaw(); // a later act's chapter, staging off: what its events do once it ships
+  const chapter = raw.chapters.find(({ chapter }) => chapter.id === "ch-002-1");
+  const options = { arcId: "arc-002", chapterId: chapter.chapter.id, seed: 211 };
   assert.ok(chapter.chapter.events.newRunMix.chapter > 0);
   const env = envOf(raw);
   const legacy = structuredClone(raw);

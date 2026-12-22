@@ -3,7 +3,8 @@
 // each one must land whole between the top bar and the dock: the shell's scroll padding grows by the dock's
 // --pf-pinned-dock-height (app/shell/shell.css). Phones upright at 360, 390 and 412 and one held sideways (844x390, a
 // real viewport: never a full-page shot, which is not sideways), in light and dark, with a Level 30 save so every
-// page is open. A control fully under the dock at rest is fine; one a player has focused must never be.
+// page is open. A control fully under the dock at rest is fine; one a player has focused must never be. And a tap on the
+// canvas collar a dock paints around itself lands on the dock, never on the control the collar hides.
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 
 export const DOCK_PAGES = ["#duel", "#fundamentals", "#today/daily", "#play", "#collection"];
@@ -32,6 +33,18 @@ function inPage([selector, step, at]) {
   return { top: Math.round(box.top), bottom: Math.round(box.bottom), header: Math.round(document.querySelector(".shell-top").getBoundingClientRect().bottom), dock: Math.round(dock.getBoundingClientRect().top) };
 }
 
+/** Runs in the page: a dock's painted collar (a spread-only box-shadow, `0 0 0 8px`) must take a tap, not pass it to the
+ *  control it hides. Returns what a tap in the middle of the collar above the dock lands on, or null when nothing is
+ *  painted outside the dock's own box (its collar is padding, which takes taps by itself). */
+function collarTap(selector) {
+  const dock = [...document.querySelectorAll(selector)].find((element) => getComputedStyle(element).position === "sticky" && element.getBoundingClientRect().height > 0);
+  const spread = dock && /(?:rgba?\([^)]*\)|\S+)\s+0px 0px 0px (\d+(?:\.\d+)?)px/.exec(getComputedStyle(dock).boxShadow)?.[1];
+  if (!Number(spread)) return null;
+  const box = dock.getBoundingClientRect();
+  const hit = document.elementFromPoint(box.left + box.width / 2, box.top - Number(spread) / 2);
+  return { spread: Number(spread), lands: dock.contains(hit) ? "dock" : hit ? `${hit.tagName.toLowerCase()}.${String(hit.className).split(" ")[0]}` : "nothing" };
+}
+
 export async function checkPinnedDocks(browser, base, failures) {
   const save = veteranSave();
   let checked = 0;
@@ -43,6 +56,8 @@ export async function checkPinnedDocks(browser, base, failures) {
       await page.goto(base + hash);
       await page.waitForSelector(".shell-top");
       await page.waitForTimeout(600);
+      const collar = await page.evaluate(collarTap, DOCKS);
+      if (collar && collar.lands !== "dock") failures.push(`${width}x${height} ${theme} ${hash}: a tap on the pinned dock's painted ${collar.spread}px collar lands on ${collar.lands} behind it`);
       const count = await page.evaluate(inPage, [DOCKS, "count"]);
       // The last eight controls before the dock: the ones a pinned dock can hide. Focus the control before each without
       // scrolling, then Tab onto it, so the browser scrolls it into view itself.

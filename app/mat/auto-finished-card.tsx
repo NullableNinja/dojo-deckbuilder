@@ -12,7 +12,7 @@ import "./auto-finished.css";
 
 const AutoReel = lazy(() => import("./auto-reel"));
 
-export const FINISHED_WORDS = { title: "Your fighter finished the bout.", away: "While you were away", watched: "Auto played it out", awayWhy: "You stepped away with Auto on, so Auto finished it from the seed: the same ending, at the Auto Merit share.", seeResult: "See the result", watchBack: "Watch it back", done: "Done" } as const;
+export const FINISHED_WORDS = { title: "Your fighter finished the bout.", away: "While you were away", watched: "Auto played it out", awayWhy: "You stepped away with Auto on, so Auto finished it from the seed: the same ending. Paid shows what it earned.", seeResult: "See the result", watchBack: "Watch it back", done: "Done" } as const;
 
 /** Where the card sits: over the mat's arena, or in the live bout pop-up (which has its own live region and Done). */
 type FinishedPlacement = "mat" | "reel";

@@ -160,7 +160,7 @@ function quickFileBlock(bout: { kind: string; quickFile?: { minOdds: number } | 
 /**
  * The bout card (framework S9): both fighters and their HP, who fights and with what kit, the odds in brass (the engine's
  * tally from a fixed seed set, measured in a worker), and three ways in with the pay printed on each: Fight it myself
- * (the real mat), Watch (Ringside's bout reel) and Quick-file (routine fights at the threshold or better, half XP).
+ * (the real mat), Watch (Ringside's bout reel) and Quick-file (routine fights at the threshold or better). Story's Auto pays as by hand, so all three print the same pay.
  */
 export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatch, onQuick, onResume, onHandBack, quickBusy = false }: {
   decision: Extract<Decision, { kind: "bout" }>;
@@ -209,7 +209,7 @@ export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatc
     <p className="saga-odds-line" role="status">{odds ? <>Odds if Auto fights: <b>{pct(odds.win)}</b>{odds.win > 0 ? (odds.hpLost > 0 ? ` · about −${odds.hpLost} HP on a win` : " · no HP lost on a win") : ""}</> : failed ? "Odds unavailable in this browser." : "Measuring the odds…"}</p>
     <details className="saga-decks">
       <summary><b>Career Merit</b> <span>{merit.replay ?? "Paid per eligible bout"}</span></summary>
-      <p className="saga-note">Win or lose, a bout earns Merit after {merit.minRounds} completed rounds. Hand play earns the full rate. Watch and Quick-file use the {merit.autoPercent}% Auto rate. Take over to raise the rate for the turns you play. Story bouts are exempt from the Timesheet.</p>
+      <p className="saga-note">Win or lose, a bout earns Merit after {merit.minRounds} completed rounds.{merit.autoRate ? ` ${merit.autoRate}` : ""} Story bouts are exempt from the Timesheet.</p>
     </details>
     <CampaignControlStatus className="saga-note" owner="player" next={onResume
       ? onHandBack ? "Resume the saved round yourself or hand that round back to Ringside." : "Resume the saved round yourself."
@@ -220,13 +220,14 @@ export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatc
     </details>}
     <div className="saga-sheet-actions is-ways">
       {onResume ? <button type="button" className="saga-primary" data-autofocus="" onClick={onResume}>Resume saved round</button>
-        : <button type="button" className="saga-primary saga-way" data-autofocus="" disabled={quickBusy} onClick={() => onFight()}><b>Fight it myself</b><small>{merit.replay ? "Replay Merit rate" : "Full Merit rate"} · {pay.fight}</small></button>}
+        : <button type="button" className="saga-primary saga-way" data-autofocus="" disabled={quickBusy} onClick={() => onFight()}><b>Fight it myself</b><small>{merit.replay ? "Replay Merit" : "Full Merit"} · {pay.fight}</small></button>}
       {onResume && onHandBack && <button type="button" className="saga-ghost" onClick={onHandBack}>Hand back to Ringside</button>}
-      {onWatch && !onResume && <button type="button" className="saga-ghost saga-way" disabled={quickBusy} onClick={onWatch}><b>Watch in Ringside</b><small>{merit.autoPercent}% Auto rate · {pay.watch}</small></button>}
+      {onWatch && !onResume && <button type="button" className="saga-ghost saga-way" disabled={quickBusy} onClick={onWatch}><b>Watch in Ringside</b><small>{merit.replay ? "Replay Merit" : merit.autoWay} · {pay.watch}</small></button>}
       {!onResume && onQuick && <button type="button" className="saga-ghost saga-way" disabled={Boolean(blocked) || quickBusy} onClick={() => odds && onQuick(odds)}>
-        <b>{quickBusy ? "Filing…" : "Quick-file"}</b><small>{blocked ?? `${merit.autoPercent}% Auto rate · ${pay.quick ?? ""}`}</small>
+        <b>{quickBusy ? "Filing…" : "Quick-file"}</b><small>{blocked ?? `${merit.replay ? "Replay Merit" : merit.autoWay} · ${pay.quick ?? ""}`}</small>
       </button>}
     </div>
+    {merit.payLine && (onWatch || onQuick) && !onResume && <p className="saga-note">{merit.payLine}</p>}
   </Sheet>;
 }
 

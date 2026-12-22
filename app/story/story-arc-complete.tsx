@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import { seedFromText } from "../../engine/run/seeds.mjs";
 import { CampaignCelebration } from "../ui/campaign-celebration";
 import { navigate } from "../shell/routing";
+import { LockedEntry, useOpensAt } from "../play/mode-link";
 import { sagaNames, sagaSprite } from "./story-assets";
 import type { ActPageView } from "./story-act-page.ts";
 
@@ -26,6 +27,8 @@ export function SagaArcComplete({ view, onMeet, onForge, onChapters }: { view: A
   const hero = sagaSprite(view.protagonistId, "victory");
   const next = view.handoff ? sagaSprite(view.handoff.protagonistId, "ready-stance") : null;
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // The Forge opens at a Clearance Level of its own: before then the button says when, not a gate page.
+  const forgeOpensAt = useOpensAt({ page: "forge" });
   // The next act is not playable yet: point at what is (the Saga's filed cases to replay, the Ladder), never into it.
   const waiting = view.opened.some((act) => act.comingSoon);
   // The paper reads from its top: the page scrolls there and focus moves to the heading.
@@ -60,7 +63,7 @@ export function SagaArcComplete({ view, onMeet, onForge, onChapters }: { view: A
       {view.handoff && next ? <button type="button" className="saga-primary" onClick={onMeet}>Meet {next.name}</button>
         : <button type="button" className="saga-primary" onClick={onChapters}>{waiting ? "Replay a case" : "Back to the Saga"}</button>}
       {!view.handoff && waiting && <button type="button" className="saga-ghost" onClick={() => navigate({ page: "fieldtest" })}>Corporate Ladder</button>}
-      <button type="button" className="saga-ghost" onClick={onForge}>Forge</button>
+      {forgeOpensAt === null ? <button type="button" className="saga-ghost" onClick={onForge}>Forge</button> : <LockedEntry level={forgeOpensAt}>Forge</LockedEntry>}
       {view.handoff && <button type="button" className="saga-ghost" onClick={onChapters}>Back to the Saga</button>}
     </div>
   </section>;

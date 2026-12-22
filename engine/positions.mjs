@@ -46,7 +46,8 @@ export function applyPosition(game, position = {}) {
     // deckTop lists the next draws in order: the first is drawn first, so it goes last.
     if (seat.deckTop) player.deck.push(...instances(game, seat.deckTop, `seat ${index} deck`).reverse());
     if (seat.discard) player.discard.push(...instances(game, seat.discard, `seat ${index} discard`));
-    if (seat.equipment) player.equipment.push(...instances(game, seat.equipment, `seat ${index} equipment`));
+    // equipment: in play as an equipped card is (game-base.mjs equip), in the seat's played cards and its Equipment.
+    if (seat.equipment) { const equipped = instances(game, seat.equipment, `seat ${index} equipment`); player.played.push(...equipped); player.equipment.push(...equipped); }
     // addHand: cards added to the dealt hand (a challenge's card), which is otherwise kept as dealt.
     if (seat.addHand) player.hand.push(...instances(game, seat.addHand, `seat ${index} hand`));
     // combos: Learned Combos the seat starts with in its Combo slot (a printing without Combos ignores them).
