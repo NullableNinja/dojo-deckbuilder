@@ -39,7 +39,7 @@ export function PhoneStatGlossary({ game, seat, mine = false, onCombos, onClose 
         <div><dt>Equipment <b>{seat.equipment.length}</b></dt><dd>{seat.equipment.length ? seat.equipment.map((card) => card.name).join(", ") : "Nothing equipped."}</dd></div>
         {rank && <div><dt>Rank <b>{rank}</b></dt><dd>Your fighter's rank from the Personnel Track.</dd></div>}
         {!mine && <div><dt>Cards in hand <b>{seat.hand.length}</b></dt><dd>How many cards they hold right now.</dd></div>}
-        <div><dt>Words on the mat</dt><dd>Tap a word for its Field Manual entry.<ul className="pm-stat-glossary__words">{MAT_WORDS.map(([id, word]) => <li key={id}><Term id={id}>{word}</Term></li>)}</ul></dd></div>
+        <div><dt>Words on the mat</dt><dd>Tap ⓘ for a word's Field Manual entry.<ul className="pm-stat-glossary__words">{MAT_WORDS.map(([id, word]) => <li key={id}><Term id={id}>{word}</Term></li>)}</ul></dd></div>
       </dl>
       {mine && onCombos && <button type="button" className="button ghost pm-stat-glossary__combos" onClick={() => { onClose(); onCombos(); }}>Combos you know</button>}
     </div>}
@@ -50,11 +50,11 @@ export function PhoneStatGlossary({ game, seat, mine = false, onCombos, onClose 
 const MAT_WORDS = [["momentum", "Momentum"], ["learned-combo", "Combo"], ["breakthrough", "Breakthrough"], ["tempo", "Tempo"], ["reversal", "Reversal"], ["kata", "Kata"], ["gear", "Gear"], ["barrier", "Barrier"]] as const;
 
 /**
- * A status line with its name as a tap-to-explain word (new-player pass, row 13): "Crumpled ×2" opens Crumpled's Field
- * Manual entry, "Tempo ready" opens Tempo's. A name the Manual has no entry for stays plain.
+ * A status line with an ⓘ after it (new-player pass, row 13): "Crumpled ×2 ⓘ" opens Crumpled's Field Manual entry,
+ * "Tempo ready ⓘ" opens Tempo's. A name the Manual has no entry for stays plain.
  */
 function StatusWords({ label }: { label: string }) {
-  const [, name, rest = ""] = /^(.+?)((?: ·| ×| \+).*)?$/.exec(label) ?? [label, label];
+  const [, name] = /^(.+?)((?: ·| ×| \+).*)?$/.exec(label) ?? [label, label];
   const id = isTempoChip(label) ? "tempo" : name.toLowerCase().replace(/[^a-z]+/g, "-");
-  return <><Term id={id}>{isTempoChip(label) ? label : name}</Term>{isTempoChip(label) ? "" : rest}</>;
+  return <Term id={id}>{label}</Term>;
 }

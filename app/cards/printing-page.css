@@ -122,7 +122,6 @@
 .sp-result-toolbar select { min-height: 44px; padding: 6px 8px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: inherit; }
 .sp-roomy-toggle { display: none !important; }
 .sp-active-filters { grid-column: 1 / -1; }
-.sp-two-prices .term-word { min-height: 44px; }
 @media (max-width: 760px) {
   .sp-roomy-toggle { display: inline-flex !important; }
   /* One 44px view row on a phone (W1-22): the layout pair, the sort (its word read from its label) and Larger cards. */

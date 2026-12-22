@@ -87,13 +87,14 @@ function archiveWatched(session: ReturnType<typeof sagaBoutSession>["session"], 
 }
 
 /**
- * Auto-continue's Brief view (story-auto-continue.tsx): the bout Watch would show, played out with no reel. Its receipt
- * is the plain Story Auto one, with no watch mark of its own, so Story's one Auto pay rule decides what it earns.
+ * Auto-continue's Brief view (story-auto-continue.tsx): the bout Watch would show, played out with no reel. Nobody
+ * watches it, so its receipt says so (every turn skipped), as Quick-file's does: Story's one Auto pay rule then pays it
+ * the same Merit and the same unwatched level credit as Quick-file (lead, Dec 22: an honest receipt).
  */
 export function briefBout(bout: SagaBout, key: string, place: string) {
   const watched = watchBout(bout, key);
   archiveWatched(watched.session, watched.outcome.won, place);
-  return { ...watched.outcome, receipt: watched.receipt({}) };
+  return { ...watched.outcome, receipt: watched.receipt({ skippedShare: 1 }) };
 }
 
 /** The watched bout as the bout reel; closing it files the result. `onward`: Auto-continue's reel, which closes itself. */
@@ -116,18 +117,20 @@ export default function SagaWatch({ bout, boutKey, place, onFile, onClose, onTak
   // Made once per reel: picking a speed rewrites the saved preference, which changes `speed` on the next render.
   const [speeds] = useState(() => createSpeedLog(speed));
   const skipped = useRef(0);
+  const watchedSeconds = useRef(0);
   const [filing] = useState(() => fileOnceAtEnd(() => {
     archiveWatched(watched.session, watched.outcome.won, place);
-    onFile({ ...watched.outcome, receipt: watched.receipt({ speedRuns: speeds.runs(), skippedShare: skipped.current }) });
+    onFile({ ...watched.outcome, receipt: watched.receipt({ speedRuns: speeds.runs(), skippedShare: skipped.current, watchedSeconds: watchedSeconds.current }) });
   }));
   const last = watched.beats.length - 1;
   const onBeat = useCallback((index: number) => { speeds.beat(index); filing.beat(index, last); }, [speeds, filing, last]);
   const payLine = storyAutoPayLine();
+  // Seconds the reel played on screen, kept on the watch record for measurement (Story credit goes by speed).
   return <BoutReelDialog beats={watched.beats} start={watched.start} place={place} cardName={sagaNames.card} eyebrow={watched.handedBack ? `Story Mode · handed back, round ${watched.handedBack.round} · ${place}` : `Story Mode · watching · ${place}`}
     fighters={[reelFighter(bout.protagonistId, watched.maxHp[0]), reelFighter(bout.opponentId, watched.maxHp[1])]}
     startStatus={watched.startStatus} resumedAt={watched.handedBack?.round} speed={speed} onSpeed={(next) => { speeds.speed(next); writeSagaPrefs(withSpeed(readSagaPrefs(), bout.kind, next)); }} onBeat={onBeat}
     {...(onward ? { finishLabel: "Carry on", closeAfterMs: 1400 } : {})}
-    onSkip={(share) => { skipped.current = share; }} ticker={onward || payLine ? <>{onward ? <StopAfterToggle /> : null}{payLine ? <p className="saga-note">{payLine}</p> : null}</> : undefined}
+    onSkip={(share) => { skipped.current = share; }} onWatched={(seconds) => { watchedSeconds.current = seconds; }} ticker={onward || payLine ? <>{onward ? <StopAfterToggle /> : null}{payLine ? <p className="saga-note">{payLine}</p> : null}</> : undefined}
     onTakeOver={onTakeOver ? (eventIndex) => { const save = watched.takeOver(eventIndex, { speedRuns: speeds.runs() }); if (save) onTakeOver(save); } : undefined}
     onClose={() => { filing.close(); onClose(); }} />;
 }
