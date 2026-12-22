@@ -364,12 +364,20 @@ export function grantStamps(workshop: Workshop, source: string, count: number, a
  * Spend Gold Stars on a fighter's next track level. `seals`: the Mastery seals the fighter has earned (app/career/
  * personnel.ts sealsFor), since a level may ask for one. `stat`: the Specialty to play, when the level offers a choice.
  */
-export function fileTrackLevel(workshop: Workshop, wallet: StampWallet, fighterId: string, { seals, stat = null, at, visit }: { seals: ReadonlySet<string>; stat?: string | null; at: string; visit: string }): WorkshopResult {
-  if (!fighterExists(fighterId)) return refuse(workshop, "No such fighter.");
+/** Why a fighter's next level cannot be filed now (one sentence), or null when it can: their seals, their Gold Stars. */
+export function fileBlocker(workshop: Workshop, wallet: StampWallet, fighterId: string, seals: ReadonlySet<string>): string | null {
+  if (!fighterExists(fighterId)) return "No such fighter.";
   const next = nextTrackLevel(workshop, fighterId);
-  if (!next) return refuse(workshop, "This fighter's track is complete.");
-  if (next.needs && !seals.has(next.needs)) return refuse(workshop, `Earn this fighter's ${sealName(next.needs)} first.`);
-  if (availableFor(wallet, fighterId) < next.price) return refuse(workshop, `This level costs ${next.price} Gold ${next.price === 1 ? "Star" : "Stars"}; you have ${availableFor(wallet, fighterId)} for this fighter.`);
+  if (!next) return "This fighter's track is complete.";
+  if (next.needs && !seals.has(next.needs)) return `Earn this fighter's ${sealName(next.needs)} first.`;
+  if (availableFor(wallet, fighterId) < next.price) return `This level costs ${next.price} Gold ${next.price === 1 ? "Star" : "Stars"}; you have ${availableFor(wallet, fighterId)} for this fighter.`;
+  return null;
+}
+
+export function fileTrackLevel(workshop: Workshop, wallet: StampWallet, fighterId: string, { seals, stat = null, at, visit }: { seals: ReadonlySet<string>; stat?: string | null; at: string; visit: string }): WorkshopResult {
+  const blocked = fileBlocker(workshop, wallet, fighterId, seals);
+  if (blocked) return refuse(workshop, blocked);
+  const next = nextTrackLevel(workshop, fighterId)!;
   const record = recordOf(next);
   if (record && stat && !openChoices(workshop, fighterId, next).some((choice) => choice.stat === stat)) return refuse(workshop, "That pick is not on offer.");
   const spends = [...workshop.spends, { kind: "track" as const, target: fighterId, option: next.id, at, visit }];

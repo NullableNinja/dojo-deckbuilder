@@ -19,6 +19,8 @@
   .combo-offer-sheet__actions { justify-content: stretch; }
   .combo-offer-sheet__actions button { flex: 1 1 auto; }
   .combo-offer-sheet__actions .combo-offer-sheet__learn { flex-basis: 100%; order: -1; }
+  /* "Let Auto play" is the way out, not the answer: it sits under Learn with Later and Decline, never above it. */
+  .combo-offer-sheet__actions .qd-choice__auto { order: 0; margin-right: 0; }
 }
 
 /* The quiet Breakthrough chip beside the mat (both mats' extras rows): a solid brass edge, like a reward waiting to be

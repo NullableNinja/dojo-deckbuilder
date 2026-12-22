@@ -6,12 +6,12 @@
 import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { careerStore, economy } from "../career/career";
 import { useCareer } from "../career/use-career";
-import { cardRefinement, carryFirst, fighterCards, refinableCards, refineCard, refinementKey, returnable, returnSpend, rankOf, stampLevels, stampWallet, trackLevel, UPGRADE_RULES, type RefinableCard, type Workshop, type WorkshopResult } from "./workshop";
+import { cardRefinement, carryFirst, fighterCards, fileBlocker, refinableCards, refineCard, refinementKey, returnable, returnSpend, rankOf, stampLevels, stampWallet, trackLevel, UPGRADE_RULES, type RefinableCard, type StampWallet, type Workshop, type WorkshopResult } from "./workshop";
 import { commitWorkshop, useWorkshop, WORKSHOP_VISIT } from "./workshop-store";
 import { CardFace } from "../cards/card-face";
 import { useCollectionFaces } from "../collection/collection-shelf";
 import { FighterTrack } from "../career/fighter-track-panel";
-import { sealsFor, usePersonnel } from "../career/personnel";
+import { sealsFor, usePersonnel, type Personnel } from "../career/personnel";
 import { CharacterCard } from "../cards/character-card";
 import { BrassStamp } from "./workshop-stamp";
 import { readCollection } from "../collection/collection";
@@ -201,6 +201,19 @@ export function ForgeImproveScreen({ cardId, report, header }: { cardId?: string
   </div>;
 }
 
+/**
+ * The fighters on the track who can file their next level now: the seal it asks for earned, and the Gold Stars to pay
+ * for it. A fighter with no level yet is left out, since anyone can start (marking all of them would say nothing).
+ */
+function readyToFile(fighters: { catalogId: string }[], workshop: Workshop, wallet: StampWallet, personnel: Personnel) {
+  const earned = (fighterId: string) => new Set(sealsFor(personnel.fighters[fighterId]).filter((seal) => seal.earned).map((seal) => seal.id));
+  return new Set(fighters.filter((entry) => trackLevel(workshop, entry.catalogId) > 0 && !fileBlocker(workshop, wallet, entry.catalogId, earned(entry.catalogId))).map((entry) => entry.catalogId));
+}
+
+/** The picker's order: fighters who can file a level now first, each group by name. */
+const readyFirst = <T extends { catalogId: string; name: string }>(fighters: T[], ready: ReadonlySet<string>) =>
+  [...fighters].sort((left, right) => Number(ready.has(right.catalogId)) - Number(ready.has(left.catalogId)) || left.name.localeCompare(right.name));
+
 /** Upgrade a fighter: any fighter's Personnel Track, one level at a time for Gold Stars. */
 export function ForgeFighterScreen({ fighterId, report, header }: { fighterId?: string; report: (notice: GoldNotice) => void; header: Header }) {
   const { workshop, wallet } = useGoldStars();
@@ -211,7 +224,8 @@ export function ForgeFighterScreen({ fighterId, report, header }: { fighterId?: 
   const upgraded = fighters.filter((fighter) => trackLevel(workshop, fighter.catalogId) > 0).sort((left, right) => trackLevel(workshop, right.catalogId) - trackLevel(workshop, left.catalogId));
   const [chosen, setChosen] = useState(() => fighters.find((fighter) => fighter.catalogId === fighterId)?.catalogId ?? upgraded[0]?.catalogId ?? fighters[0].catalogId);
   const fighter = fighters.find((entry) => entry.catalogId === chosen) ?? fighters[0];
-  const seals = new Set(sealsFor(personnel.fighters[fighter.catalogId]).filter((seal) => seal.earned).map((seal) => seal.id));
+  const seals = sealsFor(personnel.fighters[fighter.catalogId]);
+  const ready = readyToFile(fighters, workshop, wallet, personnel);
   // On a phone the page is one screen (mobile app-feel #1): the File button is the screen's action row, never off screen.
   const screen = usePfScreen();
   const [actionRow, setActionRow] = useState<HTMLDivElement | null>(null);
@@ -220,7 +234,7 @@ export function ForgeFighterScreen({ fighterId, report, header }: { fighterId?: 
     <section className="workshop-section" aria-label="Pick a fighter">
       <p className="workshop-line">Each fighter has a {UPGRADE_RULES.fighterTrack.name} of {UPGRADE_RULES.fighterTrack.levels.length} levels: small, measured upgrades that play in your matches against the computer, and new looks. File them in order with Gold Stars.</p>
       <label className="workshop-field"><span>Fighter</span>
-        <select value={fighter.catalogId} onChange={(event) => setChosen(event.target.value)}>{fighters.map((entry) => { const level = trackLevel(workshop, entry.catalogId); return <option key={entry.catalogId} value={entry.catalogId}>{entry.name}{level ? ` · ${rankOf(workshop, entry.catalogId).title}, level ${level}` : ""}</option>; })}</select>
+        <select value={fighter.catalogId} onChange={(event) => setChosen(event.target.value)}>{readyFirst(fighters, ready).map((entry) => { const level = trackLevel(workshop, entry.catalogId); return <option key={entry.catalogId} value={entry.catalogId}>{entry.name}{level ? ` · ${rankOf(workshop, entry.catalogId).title}, level ${level}` : ""}{ready.has(entry.catalogId) ? " · ready" : ""}</option>; })}</select>
       </label>
       {upgraded.length > 0 && <div className="workshop-chips" role="group" aria-label="Upgraded fighters">
         {upgraded.map((entry) => <button type="button" key={entry.catalogId} aria-pressed={entry.catalogId === fighter.catalogId} onClick={() => setChosen(entry.catalogId)}>{entry.name} <small>{rankOf(workshop, entry.catalogId).title}</small></button>)}
@@ -230,7 +244,6 @@ export function ForgeFighterScreen({ fighterId, report, header }: { fighterId?: 
       <CharacterCard fighter={fighter} className="forge-fighter-card" lazy={false} />
       <FighterTrack key={fighter.catalogId} fighter={fighter} workshop={workshop} wallet={wallet} seals={seals} onChange={keep} {...(screen ? { actionsInto: actionRow } : {})} />
     </div>
-    <p className="workshop-note">Upgrades never count in the Daily Bout, the Weekly Incident, the Quarterly Review, Boss Blitz Cases, Kata Problems, Orientation Day, Story Mode's board bouts, The Fundamentals, the Forge's practice mat, or friend and online duels, and the computer never carries one.</p>
   </>;
   // One tree in both modes (a phone turned keeps the track's state): the screen passes through when it is not one. The
   // head keeps the balance in view while the body scrolls; the header's own chip steps aside for it (workshop.css).
