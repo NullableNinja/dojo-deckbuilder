@@ -20,8 +20,7 @@ import { economy } from "../career/career";
 import { useCareerSummary } from "../career/career-ui";
 import { currentWorldFlags } from "../story/world-state.ts";
 import { softFailure } from "../platform/soft-failure.ts";
-import { CutoutArt, deskFace, fighterArtUrl } from "./home-fighter-art";
-import { distinctFaces } from "./home-faces";
+import { CutoutArt, DESK_FACES, deskFace, fighterArtUrl } from "./home-fighter-art";
 import { dailyState, jobsState, reviewState } from "./home-lobby-words";
 import "./home-work.css";
 
@@ -68,35 +67,44 @@ function OpensAtStamp() {
   return <small className="mobile-dojo-opens">Daily Bout at L{opensAt}{meritLeft !== null && <span>{meritLeft.toLocaleString()} Merit to go</span>}</small>;
 }
 
-/**
- * Today's work, one medallion per mode. `taken`: the faces above it (the lead card's), so a medallion whose fighter is
- * already up shows its mode's Desk portrait instead (app/home/home-faces.ts); `onFaces` reports the faces it shows, for
- * the tiles below.
- */
-export function TodaysWork({ storyUrl, storyFighterId, taken = [], onFaces }: { storyUrl: string; storyFighterId: string; taken?: readonly string[]; onFaces?: (faces: string[]) => void }) {
+/** What Today's work shows, read once by Home (app/home/mobile-dojo-home.tsx), which also picks every face on the screen. */
+export function useWorkStops(storyFighterId: string) {
   const docket = useSagaDocket();
   const today = localDayNumber();
   const bout = useDailyChallenge(today);
   const filed = Boolean(useDailyRecord().results[today]);
   const review = readReview();
-  const left = attemptsLeft(review);
   const board = boardFor(undefined, currentWorldFlags());
   const finished = completedOn();
   const open = board.filter((contract) => !finished.has(contract.id));
   const access = useModeAccess();
   const shown = (page: string) => access.forPage(page)?.open !== false;
+  return { docket, today, bout, filed, review, left: attemptsLeft(review), open, client: (open[0] ?? board[0])?.client, shown, storyFighterId };
+}
+export type WorkStops = ReturnType<typeof useWorkStops>;
+
+/**
+ * The faces each medallion would show, best first (app/home/home-faces.ts): its own fighter, its place's Desk portrait,
+ * then any Desk portrait, so no face repeats. A medallion that is not shown asks for none.
+ */
+export function workFaceWishes(stops: WorkStops): (string | undefined)[][] {
+  const wish = (own: string | null | undefined, placeId: string) => [fighterArtUrl(own), deskFace(placeId), ...DESK_FACES];
+  return [
+    stops.shown("daily") && stops.bout ? wish(stops.bout.fighterId, "today") : [],
+    stops.shown("jobs") && stops.client ? wish(stops.client, "jobs") : [],
+    stops.shown("review") ? wish(reviewFor(stops.review.week).bossId, "review") : [],
+    wish(stops.docket?.fighterId ?? stops.storyFighterId, "campaigns"),
+  ];
+}
+
+/** Today's work, one medallion per mode; `faces` are the ones Home picked for them, in the order of workFaceWishes. */
+export function TodaysWork({ storyUrl, stops, faces }: { storyUrl: string; stops: WorkStops; faces: readonly (string | undefined)[] }) {
+  const { docket, today, bout, filed, left, open, client, shown } = stops;
+  const [dailyFace, jobsFace, reviewFace, storyFace] = faces;
+  const access = useModeAccess();
   const reachable = useCallback((placeId: string) => { const page = placeById(placeId)?.page; return Boolean(page) && access.forPage(page!)?.open !== false; }, [access]);
   const work = useOpenTasks(reachable);
   const dot = (...places: string[]) => <TaskDot tasks={work.tasks.filter((task) => places.includes(task.place))} />;
-  const client = (open[0] ?? board[0])?.client;
-  const [dailyFace, jobsFace, reviewFace, storyFace] = distinctFaces([
-    shown("daily") && bout ? [fighterArtUrl(bout.fighterId), deskFace("today")] : [],
-    shown("jobs") && client ? [fighterArtUrl(client)] : [],
-    shown("review") ? [fighterArtUrl(reviewFor(review.week).bossId)] : [],
-    [fighterArtUrl(docket?.fighterId ?? storyFighterId), deskFace("campaigns")],
-  ], taken);
-  const faces = [dailyFace, jobsFace, reviewFace, storyFace].filter((face): face is string => Boolean(face)).join(" ");
-  useEffect(() => { onFaces?.(faces ? faces.split(" ") : []); }, [faces, onFaces]);
 
   return <section className="home-work" aria-labelledby="home-work-title">
     <h2 id="home-work-title"><ModeLink route={{ page: "today" }} className="home-work-link" arrow saysWhen={false}>Today’s work</ModeLink><OpensAtStamp /></h2>

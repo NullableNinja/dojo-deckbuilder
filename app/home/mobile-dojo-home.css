@@ -177,8 +177,10 @@
   }
 }
 
-/* The folder sits in the lobby's column, which already has the page's gutter, 14px under the tiles as before. In the
-   responsive layer, after the shell's narrow-screen width for every .shell. */
+/* The folder and the coffee slip sit in the lobby's column, which already has the page's gutter, at their own spacing
+   from before Home was a screen. In the responsive layer, after the shell's narrow-screen width for every .shell. */
 @layer responsive {
   .mobile-dojo-home .home-folder { width: 100%; margin-block: calc(14px - var(--home-lobby-gap)) 8px; }
+  /* The coffee slip ends the same column (shown once a support link is set): its own 18px above, as before the screen. */
+  .mobile-dojo-home .coffee-slip { width: 100%; margin-block: calc(18px - var(--home-lobby-gap)) 18px; }
 }

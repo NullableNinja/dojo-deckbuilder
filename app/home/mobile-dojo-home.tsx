@@ -1,6 +1,6 @@
 // Home on a phone and a tablet, as a game lobby (W2-03): the resource strip, the lead card (app/home/home-lead.ts), other
 // saved runs, Today's work and "More ways to play".
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { fighterPortraitUrl } from "../mat/fighter-art";
 import { fieldTestStatus } from "../ladder/ladder-status";
 import type { HomeHero } from "./home-hero";
@@ -16,7 +16,7 @@ import { CutoutArt, DESK_FACES, deskFace, FighterArt, fighterArtUrl } from "./ho
 import { distinctFaces } from "./home-faces";
 import { HomeStrip } from "./home-strip";
 import { NextGoal } from "./home-goal";
-import { TodaysWork } from "./home-work";
+import { TodaysWork, useWorkStops, workFaceWishes } from "./home-work";
 import { PfScreen } from "../ui/pf-screen";
 import "./mobile-dojo-home.css";
 
@@ -41,12 +41,11 @@ function ModeTile({ route, label, face }: { route: SiteRoute; label: string; fac
   </a>;
 }
 
-/**
- * The other modes as one row of tiles, as an app's home screen shows its sections (app-feel H4). Each shows its place's
- * Desk portrait, or another place's when that face is already on the screen (`taken`, app/home/home-faces.ts).
- */
-function MoreWaysToPlay({ tiles, taken }: { tiles: TileSpec[]; taken: readonly string[] }) {
-  const faces = distinctFaces(tiles.map((tile) => [deskFace(tile.placeId), ...DESK_FACES]), taken);
+/** The faces each tile would show, best first: its place's Desk portrait, then any other (app/home/home-faces.ts). */
+const tileFaceWishes = (tiles: TileSpec[]) => tiles.map((tile) => [deskFace(tile.placeId), ...DESK_FACES]);
+
+/** The other modes as one row of tiles, as an app's home screen shows its sections (app-feel H4), with Home's faces. */
+function MoreWaysToPlay({ tiles, faces }: { tiles: TileSpec[]; faces: readonly (string | undefined)[] }) {
   return <nav className="mobile-dojo-files" aria-label="More ways to play">
     {tiles.map((tile, at) => <ModeTile key={tile.label} route={tile.route} label={tile.label} face={faces[at]} />)}
   </nav>;
@@ -68,8 +67,17 @@ export function MobileDojoHome({ hero, lead, children }: { hero: HomeHero; lead:
   const storyUrl = serializeRoute({ page: "campaigns", story: story ? { view: "board" } : {} });
   const otherStory = lead.route.page !== "campaigns" ? story : null;
   const otherLadder = lead.route.page !== "fieldtest" && shown("fieldtest") ? ladder.active : null;
+  const stops = useWorkStops(hero.faceOff.fighterId);
+  const tiles: TileSpec[] = [
+    ...(shown("cases") ? [{ route: { page: "cases" }, label: "Boss Blitz Cases", placeId: "boss-blitz" } as const] : []),
+    { route: { page: "playtest" }, label: "Quick Duel", placeId: "playtest" },
+    ...(lead.route.page !== "fieldtest" && !otherLadder && shown("fieldtest") ? [{ route: { page: "fieldtest" }, label: "Corporate Ladder", placeId: "fieldtest" } as const] : []),
+    ...(shown("duel") ? [{ route: { page: "duel" }, label: "Fight a Friend", placeId: "duel" } as const] : []),
+  ];
+  // Every face on the screen in one pass, in screen order: the lead card's fighters, then Today's work, then the tiles.
   const leadFaces = [fighterArtUrl(lead.fighterId), lead.guest ? fighterPortraitUrl(lead.guest.cutout) : fighterArtUrl(lead.opponentId)].filter((face): face is string => Boolean(face));
-  const [workFaces, setWorkFaces] = useState<string[]>([]);
+  const workWishes = workFaceWishes(stops);
+  const faces = distinctFaces([...workWishes, ...tileFaceWishes(tiles)], leadFaces);
   return <section className="mobile-dojo-home shell" aria-label="Dojo home"><PfScreen head={<><HomeStrip /><NextGoal /></>}>
     <section className="mobile-dojo-feature" aria-labelledby="mobile-dojo-title">
       {lead.intro && <ShellHold reason="intro" />}
@@ -92,15 +100,10 @@ export function MobileDojoHome({ hero, lead, children }: { hero: HomeHero; lead:
       {otherLadder && <a href={serializeRoute({ page: "fieldtest" })} className="button ghost"><strong>Continue Corporate Ladder</strong><small>Floor {otherLadder.floor} · {otherLadder.hp}/{otherLadder.maxHp} HP</small></a>}
     </nav>}
 
-    <TodaysWork storyUrl={storyUrl} storyFighterId={hero.faceOff.fighterId} taken={leadFaces} onFaces={setWorkFaces} />
+    <TodaysWork storyUrl={storyUrl} stops={stops} faces={faces.slice(0, workWishes.length)} />
 
     {/* Story Mode and the Job Board live in Today now. */}
-    <MoreWaysToPlay taken={[...leadFaces, ...workFaces]} tiles={[
-      ...(shown("cases") ? [{ route: { page: "cases" }, label: "Boss Blitz Cases", placeId: "boss-blitz" } as const] : []),
-      { route: { page: "playtest" }, label: "Quick Duel", placeId: "playtest" } as const,
-      ...(lead.route.page !== "fieldtest" && !otherLadder && shown("fieldtest") ? [{ route: { page: "fieldtest" }, label: "Corporate Ladder", placeId: "fieldtest" } as const] : []),
-      ...(shown("duel") ? [{ route: { page: "duel" }, label: "Fight a Friend", placeId: "duel" } as const] : []),
-    ]} />
+    <MoreWaysToPlay tiles={tiles} faces={faces.slice(workWishes.length)} />
     {children}
   </PfScreen></section>;
 }
