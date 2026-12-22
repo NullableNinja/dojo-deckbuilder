@@ -27,7 +27,8 @@ import { levelMeritOf, revealBeats, revealState, type RevealInput } from "../res
 import { clearanceSplitWords } from "./clearance-words";
 import { playFoley } from "../ui/paper-foley";
 import "./career-payroll.css";
-import { FIGHTER_CARDS, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-index.ts";
+import { FIGHTER_CARDS } from "../cards/card-index.ts";
+import { SECOND_PRINTING_RUNTIME_CARDS } from "../cards/runtime-card-index.ts";
 
 // Labels for the earn rules' `when` vocabulary (content/packs.json earnRules.bonuses).
 const BONUS_LABELS: Record<string, (times: number) => string> = {
