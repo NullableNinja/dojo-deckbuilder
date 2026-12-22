@@ -208,6 +208,10 @@
         {
           "id": "DDB-CHR-CORE-014",
           "side": "left"
+        },
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "left"
         }
       ],
       "beats": [
@@ -224,17 +228,6 @@
           "cue": {
             "visual": "reveal"
           }
-        },
-        {
-          "kind": "action",
-          "text": "Sensei Ducktape, who runs the Dojo, reads the last line over your shoulder: “in any amount the Administrator deems instructional.”",
-          "id": "dt1"
-        },
-        {
-          "kind": "caption",
-          "delivery": "night_book",
-          "text": "He set his mug down too carefully. “Every office has an administrator,” he said. I wrote down the mug, and nothing else.",
-          "id": "dt2"
         },
         {
           "kind": "line",
@@ -329,6 +322,26 @@
           "delivery": "night_book",
           "text": "11:40. One bill torn up, forty to go. Each leads back to that report, and to whoever upstairs made it policy. Tomorrow, the rest of us.",
           "id": "w5"
+        },
+        {
+          "kind": "action",
+          "text": "Back at the front desk, you read the next bill's last line aloud: “in any amount the Administrator deems instructional.”",
+          "id": "dt1",
+          "backdrop": "night-shift-reception-kiosk",
+          "onstage": [
+            "DDB-CHR-CORE-001",
+            "DDB-CHR-CORE-030"
+          ]
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Sensei Ducktape, who runs the Dojo, set his mug down too carefully. “Every office has an administrator,” he said. I noted the mug.",
+          "id": "dt2",
+          "onstage": [
+            "DDB-CHR-CORE-001",
+            "DDB-CHR-CORE-030"
+          ]
         }
       ]
     },

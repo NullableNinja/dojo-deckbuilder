@@ -277,7 +277,7 @@
         },
         {
           "kind": "action",
-          "text": "At the back of the hall sits Sensei Ducktape, who runs this Dojo, his toolbox on his knees. He stands up.",
+          "text": "At the back of the hall sits Sensei Ducktape, his toolbox on his knees. He stands up.",
           "id": "w8",
           "onstage": [
             "DDB-CHR-CORE-026",
