@@ -1,0 +1,25 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs /tmp/claude-0/s/488060100022/scratchpad/owed-before /tmp/claude-0/s/488060100022/scratchpad/owed-after
+
+✗ home-new-phone-360-dark.png: size 720x2304 -> 720x1600
+✗ home-new-phone-360-light.png: size 720x2304 -> 720x1600
+✗ home-new-phone-390-dark.png: size 780x2310 -> 780x1688
+✗ home-new-phone-390-light.png: size 780x2310 -> 780x1688
+✗ home-new-phone-412-dark.png: size 824x2346 -> 824x1830
+✗ home-new-phone-412-light.png: size 824x2346 -> 824x1830
+✗ home-new-phone-landscape-dark.png: 11075 of 3588688 pixels differ, in 592x204 at 627,1116
+✗ home-new-phone-landscape-light.png: 11108 of 3588688 pixels differ, in 592x204 at 627,1116
+✗ home-new-tablet-dark.png: 11117 of 4372240 pixels differ, in 592x204 at 603,1596
+✗ home-new-tablet-light.png: 11149 of 4372240 pixels differ, in 592x204 at 603,1596
+✗ home-veteran-phone-360-dark.png: size 720x2466 -> 720x1600
+✗ home-veteran-phone-360-light.png: size 720x2466 -> 720x1600
+✗ home-veteran-phone-390-dark.png: size 780x2474 -> 780x1688
+✗ home-veteran-phone-390-light.png: size 780x2474 -> 780x1688
+✗ home-veteran-phone-412-dark.png: size 824x2512 -> 824x1830
+✗ home-veteran-phone-412-light.png: size 824x2512 -> 824x1830
+✗ home-veteran-phone-landscape-dark.png: 36120 of 3615696 pixels differ, in 1195x270 at 292,829
+✗ home-veteran-phone-landscape-light.png: 36070 of 3615696 pixels differ, in 1195x270 at 292,829
+✗ home-veteran-tablet-dark.png: 36120 of 4611680 pixels differ, in 1195x270 at 268,1439
+✗ home-veteran-tablet-light.png: 36070 of 4611680 pixels differ, in 1195x270 at 268,1439
+4 identical, 20 different; diff images in /tmp/claude-0/s/488060100022/scratchpad/owed-after-diff
