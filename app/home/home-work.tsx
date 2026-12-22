@@ -20,7 +20,7 @@ import { economy } from "../career/career";
 import { useCareerSummary } from "../career/career-ui";
 import { currentWorldFlags } from "../story/world-state.ts";
 import { softFailure } from "../platform/soft-failure.ts";
-import { FighterArt } from "./home-fighter-art";
+import { CutoutArt, DESK_FACES, deskFace, fighterArtUrl } from "./home-fighter-art";
 import { dailyState, jobsState, reviewState } from "./home-lobby-words";
 import "./home-work.css";
 
@@ -44,11 +44,12 @@ function storyCaption(): string {
   return active ? sagaRunLine(active) : "Follow a fighter’s chapters";
 }
 
-function Medallion({ href, label, state, done = false, art, dot }: { href: string; label: string; state: string; done?: boolean; art: ReactNode; dot?: ReactNode }) {
+/** One stop of the day. `said`: the state in full for screen readers, where `state` is cut to fit the caption. */
+function Medallion({ href, label, state, said, done = false, art, dot }: { href: string; label: string; state: string; said?: string; done?: boolean; art: ReactNode; dot?: ReactNode }) {
   return <li className="home-medallion" data-done={done || undefined}>
     <a href={href}>
       <span className="home-medallion-disc" aria-hidden="true">{art}{done && <i className="home-medallion-check">✓</i>}</span>
-      <strong>{label}</strong><small>{state}</small>
+      <strong>{label}</strong>{said ? <><small aria-hidden="true">{state}</small><span className="sr-only">{said}</span></> : <small>{state}</small>}
       {dot}
     </a>
   </li>;
@@ -66,34 +67,56 @@ function OpensAtStamp() {
   return <small className="mobile-dojo-opens">Daily Bout at L{opensAt}{meritLeft !== null && <span>{meritLeft.toLocaleString()} Merit to go</span>}</small>;
 }
 
-export function TodaysWork({ storyUrl, storyFighterId }: { storyUrl: string; storyFighterId: string }) {
+/** What Today's work shows, read once by Home (app/home/mobile-dojo-home.tsx), which also picks every face on the screen. */
+export function useWorkStops(storyFighterId: string) {
   const docket = useSagaDocket();
   const today = localDayNumber();
   const bout = useDailyChallenge(today);
   const filed = Boolean(useDailyRecord().results[today]);
   const review = readReview();
-  const left = attemptsLeft(review);
   const board = boardFor(undefined, currentWorldFlags());
   const finished = completedOn();
   const open = board.filter((contract) => !finished.has(contract.id));
   const access = useModeAccess();
   const shown = (page: string) => access.forPage(page)?.open !== false;
+  return { docket, today, bout, filed, review, left: attemptsLeft(review), open, client: (open[0] ?? board[0])?.client, shown, storyFighterId };
+}
+export type WorkStops = ReturnType<typeof useWorkStops>;
+
+/**
+ * The faces each medallion would show, best first (app/home/home-faces.ts): its own fighter, its place's Desk portrait,
+ * then any Desk portrait, so no face repeats. A medallion that is not shown asks for none.
+ */
+export function workFaceWishes(stops: WorkStops): (string | undefined)[][] {
+  const wish = (own: string | null | undefined, placeId: string) => [fighterArtUrl(own), deskFace(placeId), ...DESK_FACES];
+  return [
+    stops.shown("daily") && stops.bout ? wish(stops.bout.fighterId, "today") : [],
+    stops.shown("jobs") && stops.client ? wish(stops.client, "jobs") : [],
+    stops.shown("review") ? wish(reviewFor(stops.review.week).bossId, "review") : [],
+    wish(stops.docket?.fighterId ?? stops.storyFighterId, "campaigns"),
+  ];
+}
+
+/** Today's work, one medallion per mode; `faces` are the ones Home picked for them, in the order of workFaceWishes. */
+export function TodaysWork({ storyUrl, stops, faces }: { storyUrl: string; stops: WorkStops; faces: readonly (string | undefined)[] }) {
+  const { docket, today, bout, filed, left, open, client, shown } = stops;
+  const [dailyFace, jobsFace, reviewFace, storyFace] = faces;
+  const access = useModeAccess();
   const reachable = useCallback((placeId: string) => { const page = placeById(placeId)?.page; return Boolean(page) && access.forPage(page!)?.open !== false; }, [access]);
   const work = useOpenTasks(reachable);
   const dot = (...places: string[]) => <TaskDot tasks={work.tasks.filter((task) => places.includes(task.place))} />;
-  const client = (open[0] ?? board[0])?.client;
 
   return <section className="home-work" aria-labelledby="home-work-title">
     <h2 id="home-work-title"><ModeLink route={{ page: "today" }} className="home-work-link" arrow saysWhen={false}>Today’s work</ModeLink><OpensAtStamp /></h2>
     <ol className="home-work-chain">
       {shown("daily") && <Medallion href={serializeRoute({ page: "daily" })} label="Daily Bout" state={dailyState(today, filed)} done={filed}
-        art={bout && <FighterArt fighterId={bout.fighterId} />} dot={dot("daily", "today")} />}
+        art={bout && <CutoutArt image={dailyFace} />} dot={dot("daily", "today")} />}
       {shown("jobs") && <Medallion href={serializeRoute({ page: "jobs" })} label="Job Board" state={jobsState(open.length)} done={!open.length}
-        art={client && <FighterArt fighterId={client} />} />}
+        art={client && <CutoutArt image={jobsFace} />} />}
       {shown("review") && <Medallion href={serializeRoute({ page: "review" })} label={REVIEW.title} state={reviewState(left)} done={!left}
-        art={<FighterArt fighterId={reviewFor(review.week).bossId} />} />}
-      <Medallion href={docket ? serializeRoute(docket.route) : storyUrl} label="Story Mode" state={docket?.line ?? storyCaption()}
-        art={<FighterArt fighterId={docket?.fighterId ?? storyFighterId} />} dot={dot("campaigns")} />
+        art={<CutoutArt image={reviewFace} />} />}
+      <Medallion href={docket ? serializeRoute(docket.route) : storyUrl} label="Story Mode" state={docket?.state ?? storyCaption()} said={docket?.line}
+        art={<CutoutArt image={storyFace} />} dot={dot("campaigns")} />
     </ol>
   </section>;
 }
