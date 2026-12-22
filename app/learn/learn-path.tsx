@@ -35,7 +35,7 @@ function usePath(examiner?: string, problem?: string, focusProblem?: (node: HTML
     const state: StepState = progress.passed[entry.id] ? "passed" : examOpen(progress, index) ? "open" : "sealed";
     const problems = state === "sealed" ? [] : practiceFor(entry, edition);
     return {
-      id: entry.id, title: entry.name, line: state === "sealed" ? `Pass Exam ${index} to open` : entry.lesson, state, portrait: portraitOf(entry),
+      id: entry.id, title: (entry as { pathTitle?: string }).pathTitle ?? entry.name, line: state === "sealed" ? `Pass Exam ${index} to open` : entry.lesson, state, portrait: portraitOf(entry),
       action: state === "open" ? (primary) => <>
         <button type="button" className={tone(primary)} onClick={() => launchExam(entry, fighterId, edition)} disabled={!fighterId}>Take the exam <span aria-hidden="true">→</span></button>
         <a className="text-link" href={serializeRoute({ page: "fundamentals" })}>Read the case file</a>

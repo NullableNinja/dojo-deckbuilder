@@ -25,7 +25,8 @@ import { BEAT_GAP_MS, beatLength, botWait } from "./pose-sequence.ts";
 import { beltRequirements, stripeStatus } from "../career/belt-progress.ts";
 import { arenaCardDecor } from "./arena-card-fx";
 import { arenaMomentsIn } from "./arena-moment";
-import { foleyCuesFor } from "./foley-cues";
+import { foleyCuesFor, IMPACT_TICK_MS, landsOn } from "./foley-cues";
+import { haptic } from "../ui/haptics.ts";
 import { FaceOff } from "./face-off";
 import { koStory } from "../replay/ko-story.ts";
 import { MatchResult } from "../result/match-result";
@@ -398,6 +399,9 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     const fresh = game.events.slice(firstIndex);
     seenEvents.current = game.events.length;
     playFoleyCues(foleyCuesFor(fresh, HUMAN));
+    // A tick under the thumb as a strike lands (guarded: never with quiet effects or reduced motion; sound and the
+    // arena say it too).
+    if (landsOn(fresh, HUMAN, { auto: autoOn })) haptic(IMPACT_TICK_MS);
     const broken = brokenItems(fresh).map((broke) => `${broke.player === HUMAN ? "Your" : `${game.players[broke.player]?.character.name ?? "The opponent"}'s`} ${findCardName(game, broke.card)}`);
     if (broken.length) toast({ kind: "warning", eyebrow: "Durability", title: "Snap!", message: `${broken.join(" and ")} ${broken.length === 1 ? "breaks and goes" : "break and go"} to Scrap.`, duration: 4200 });
     if (commentaryEnabled.get()) {
@@ -563,7 +567,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     auto,
     autoPays: !resultless && !eventOffClock(session.setup.event?.kind) && !eventIsPractice(session.setup.event?.kind),
     autoCheckpoint: game.pendingChoice ? choiceTitle(game.pendingChoice) : game.phase,
-    autoMerit: auto.style ? meritSplitWords(session.turnSplit(HUMAN), economy.packs.earnRules.autoPlay.allAutoMeritShare) : null,
+    autoMerit: auto.style ? meritSplitWords(session.turnSplit(HUMAN), economy.autoMeritShare(session.setup.event?.kind)) : null,
     slots: { ...slotProps, layout: "phone" },
   };
   const pill = !over && <nav className={`qd-action-pill pill-${phase}`} aria-label="Next legal action">

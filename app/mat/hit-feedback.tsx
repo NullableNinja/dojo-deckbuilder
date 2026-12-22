@@ -6,12 +6,14 @@
 // shreds are skipped and the number simply appears and fades.
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import "./hit-feedback.css";
+import { hitScale } from "./hit-size.ts";
 
 export type Impact = { side: "human" | "computer"; zone: string | null; damage: number; ko: boolean; reversal: boolean };
 type Float = { key: number; amount: number };
 
 const ZONE_ROW: Record<string, string> = { High: "24%", Mid: "50%", Low: "76%" };
 const HEAVY = 7;
+
 
 /** Floating numbers for HP changes; cleared after their animation so the DOM stays small. */
 function useHpFloats(hp: number) {
@@ -43,7 +45,7 @@ export function HitFeedback({ hp, impact, impactKey, still }: { hp: number; impa
         : <><i className="hit-fx__burst" /><i className="hit-fx__slash" /><i className="hit-fx__slash hit-fx__slash--cross" /></>}
       {Array.from({ length: shreds }, (_, bit) => <i key={bit} className="hit-fx__shred" style={{ "--a": `${(bit * 137) % 360}deg`, "--d": `${46 + ((bit * 29) % 38)}px`, "--s": `${0.7 + ((bit * 7) % 5) / 10}` } as CSSProperties} />)}
     </span>}
-    {floats.map((float) => <span key={float.key} className={`hit-fx__number ${float.amount < 0 ? "is-loss" : "is-gain"}${float.amount <= -HEAVY ? " is-heavy" : ""}`} style={{ "--row": impact?.zone && float.amount < 0 ? row : "38%" } as CSSProperties}>
+    {floats.map((float) => <span key={float.key} className={`hit-fx__number ${float.amount < 0 ? "is-loss" : "is-gain"}${float.amount <= -HEAVY ? " is-heavy" : ""}`} style={{ "--row": impact?.zone && float.amount < 0 ? row : "38%", "--hit-scale": hitScale(float.amount) } as CSSProperties}>
       {float.amount > 0 ? "+" : "−"}{Math.abs(float.amount)}<small>HP</small>
     </span>)}
   </span>;
