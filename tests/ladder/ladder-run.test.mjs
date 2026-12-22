@@ -189,8 +189,12 @@ test("the bout reel replays an auto-battled bout beat by beat, with HP after eac
     { type: "attack", round: 3, attacker: 0, defender: 1, card: "X", damage: 9, zone: "Mid", defense: null },
   ];
   const snapshots = [{ events: 1, hp: [20, 10] }, { events: 3, hp: [20, 10] }, { events: 4, hp: [20, 1] }];
-  const beats = reelBeats({ events, snapshots, start: [20, 14], winner: 0, reason: "round-limit" });
+  const beats = reelBeats({ events, snapshots, start: [20, 14], winner: 0, reason: "round-limit", fold: false });
   assert.deepEqual(beats.map((beat) => beat.kind), ["attack", "attack", "promotion", "attack", "finish"]);
+  // As a reel shows it, the promotion rides on the next strike (app/mat/reel-fold.ts).
+  const folded = reelBeats({ events, snapshots, start: [20, 14], winner: 0, reason: "round-limit" });
+  assert.deepEqual(folded.map((beat) => beat.kind), ["attack", "attack", "attack", "finish"]);
+  assert.deepEqual(folded[2].folded?.map((beat) => beat.kind), ["promotion"]);
   assert.deepEqual(beats[0].hp, [20, 10]);
   assert.equal(beats[1].blocked, true);
   assert.deepEqual(beats[3].hp, [20, 1]);

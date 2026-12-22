@@ -29,11 +29,15 @@ test("a face shows once: a slot takes its first face not yet up, and repeats onl
   assert.deepEqual(distinctFaces([[], [undefined, "dino"]]), [undefined, "dino"], "a slot with no art stays empty; a missing face is skipped");
 });
 
-test("Home's order decides who keeps a face: the lead card, then Today's work, then the tiles", () => {
+test("Home picks every face in one pass, in screen order: the lead card, then Today's work, then the tiles", () => {
   const home = read("app/home/mobile-dojo-home.tsx");
-  assert.match(home, /<TodaysWork [^>]*taken=\{leadFaces\} onFaces=\{setWorkFaces\} \/>/);
-  assert.match(home, /<MoreWaysToPlay taken=\{\[\.\.\.leadFaces, \.\.\.workFaces\]\}/);
-  assert.match(home, /distinctFaces\(tiles\.map\(\(tile\) => \[deskFace\(tile\.placeId\), \.\.\.DESK_FACES\]\), taken\)/, "a tile falls back to another place's Desk portrait");
+  assert.match(home, /const faces = distinctFaces\(\[\.\.\.workWishes, \.\.\.tileFaceWishes\(tiles\)\], leadFaces\);/, "one pass: no frame where a face shows twice");
+  assert.match(home, /<TodaysWork storyUrl=\{storyUrl\} stops=\{stops\} faces=\{faces\.slice\(0, workWishes\.length\)\} \/>/);
+  assert.match(home, /<MoreWaysToPlay tiles=\{tiles\} faces=\{faces\.slice\(workWishes\.length\)\} \/>/);
+  assert.doesNotMatch(read("app/home/home-work.tsx"), /onFaces|useEffect\(\(\) => \{ onFaces/);
+  // Every medallion falls back to its place's Desk portrait and then any other, the Job Board and the Review included.
+  assert.match(read("app/home/home-work.tsx"), /const wish = \(own: string \| null \| undefined, placeId: string\) => \[fighterArtUrl\(own\), deskFace\(placeId\), \.\.\.DESK_FACES\];/);
+  for (const place of ["today", "jobs", "review", "campaigns"]) assert.ok(read("app/home/home-work.tsx").includes(`, "${place}")`), `${place} has a Desk fallback`);
 });
 
 test("on an upright phone Home is one screen: the standing is its head, the lobby and folder scroll in its body", () => {
@@ -43,9 +47,11 @@ test("on an upright phone Home is one screen: the standing is its head, the lobb
   assert.match(read("app/home/mobile-dojo-home.css"), /\.mobile-dojo-home \.pf-screen \{ --pf-screen-gap: var\(--home-lobby-gap\); \}/, "the lobby's own spacing");
 });
 
-test("content that loads near view watches the box that scrolls it, so Home's folder loads inside the phone screen", () => {
+test("content that loads near view watches the box that scrolls it, and the box it is after a turn", () => {
   const near = read("app/ui/use-near-viewport.ts");
-  assert.match(near, /\{ root: scrollRoot\(target\), rootMargin: margin \}/, "the margin reaches past the box that clips it");
+  assert.match(near, /let root = scrollRoot\(target\);/, "the margin reaches past the box that clips it");
+  assert.match(near, /\}, \{ root, rootMargin: margin \}\);/);
+  assert.match(near, /window\.addEventListener\("resize", onResize\);/, "a turn that changes the box rebuilds the watch (scripts/check/phone-screens.mjs checks it in a browser)");
   assert.match(near, /for \(let box = element\.parentElement; box && box !== document\.body; box = box\.parentElement\) \{\n\s*if \(\/\(auto\|scroll\)\/\.test\(getComputedStyle\(box\)\.overflowY\)\) return box;/);
   assert.match(near, /return null;/, "a page with no scrolling box keeps the viewport");
 });

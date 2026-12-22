@@ -25,11 +25,30 @@ export function useNearViewport<T extends Element>(margin: string, immediate = f
       setNear(true);
       return;
     }
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) setNear(true);
-    }, { root: scrollRoot(target), rootMargin: margin });
-    observer.observe(target);
-    return () => observer.disconnect();
+    // The box that scrolls the element can change with the window: a phone turned on its side stops being a fixed screen
+    // (app/ui/pf-screen.tsx), and a box that no longer scrolls would never report the element near. So the observer is
+    // rebuilt whenever a resize changes which box that is.
+    let root = scrollRoot(target);
+    const watch = () => {
+      const observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) setNear(true);
+      }, { root, rootMargin: margin });
+      observer.observe(target);
+      return observer;
+    };
+    let observer = watch();
+    let frame = 0;
+    const rewatch = () => {
+      const next = scrollRoot(target);
+      if (next === root) return;
+      observer.disconnect();
+      root = next;
+      observer = watch();
+    };
+    // Checked two frames after the resize: the new media rules, and so which box scrolls, settle after the event.
+    const onResize = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { frame = requestAnimationFrame(rewatch); }); };
+    window.addEventListener("resize", onResize);
+    return () => { window.removeEventListener("resize", onResize); cancelAnimationFrame(frame); observer.disconnect(); };
   }, [margin, ready]);
   return [ref, ready] as const;
 }

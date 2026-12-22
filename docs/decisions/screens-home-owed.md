@@ -23,7 +23,9 @@ order of preference and shows each face once (`distinctFaces`, app/home/home-fac
   the Today page's, Story: the Saga's);
 - each tile takes its place's Desk portrait, else another place's.
 
-The faces are compared by fighter picture, so different fighters may still share a look. On the veteran save every
+Per review, Home picks every face in one pass as it draws (lead card, then Today's work, then the tiles), so no frame
+ever shows a face twice. Every medallion, the Job Board and the Review included, falls back to its place's Desk portrait
+and then to any other. The faces are compared by fighter picture, so different fighters may still share a look. On the veteran save every
 picture on the screen is now a different fighter. The Daily Bout medallion's own fighter is still shown on its page.
 
 ## SN-142: Home is one screen on an upright phone
@@ -38,7 +40,10 @@ There is no pinned action row, because the lead card's button belongs to its car
 that loads as it nears view (`useNearViewport`) measured against the window, and the window's look-ahead margin does not
 reach past a scrolling box's clipped edge, so the Card of the Day folder never loaded inside the screen. The hook now
 watches against the nearest box that scrolls the element, and against the window when there is none (every page that is
-not a phone screen, unchanged). The lobby's spacing is one property, `--home-lobby-gap`, so the goal line's pull-up and the
+not a phone screen, unchanged). Per review, it looks again after a resize: a phone turned before the folder loaded
+otherwise kept watching a box that no longer scrolled, and the folder never loaded. scripts/check/phone-screens.mjs now
+covers Home: the page stays still, the body scrolls to its end, and the folder loads after a turn either way round. The
+turn check fails on the first fix and passes now. The coffee slip gets the folder's column width and spacing. The lobby's spacing is one property, `--home-lobby-gap`, so the goal line's pull-up and the
 folder's 14px read the same inside and outside the screen. The page itself no longer scrolls,
 so the Top button has nothing to do there (pf-screen.css already hides it), and the HOME tab's tap-to-top goes through
 the one page-scroll path. Sideways phones and tablets lay Home out as before.
