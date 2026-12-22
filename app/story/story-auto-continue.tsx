@@ -2,7 +2,7 @@
 // Ladder's auto-continue does"). The Autopilot's fourth mode is Auto-path that also fights routine bouts on Auto, shown
 // as the Ringside reel (Watch) or only as its result (Brief), and filed through the board's one door for a bout the
 // computer played (story-play.tsx fileAuto: the Auto rate, as Watch pays today). It stops where Autopilot already stops,
-// for a story choice, a scene, a level-up or the end of the case, and also for an elite or a boss, by bout kind. The
+// for a story choice, a scene, a tier-up or the end of the case, and also for an elite or a boss, by bout kind. The
 // dock carries the Ladder's controls: Watch or Brief, "Stop after this fight", and the run's Merit so far.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { radioArrowKeys } from "../ui/radio-keys";
