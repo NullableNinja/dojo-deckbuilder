@@ -206,7 +206,7 @@ export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatc
     {bout.bossFight?.corner?.length ? <p className="saga-who"><b>Your corner</b> {[bout.protagonistId, ...bout.bossFight.corner].map((id: string) => sagaNames.fighter(id)).join(" / ")} · tag in during the fight</p> : null}
     {prizes && <p className="saga-prize-line"><b>Win prize</b> pick one: {prizes}</p>}
     <BoutDecks decks={bout.decks} added={yourSeat.deck ?? []} you={you.name} them={them.name} />
-    <p className="saga-odds-line" role="status">{odds ? <>Odds if your agent fights: <b>{pct(odds.win)}</b>{odds.win > 0 ? (odds.hpLost > 0 ? ` · about −${odds.hpLost} HP on a win` : " · no HP lost on a win") : ""}</> : failed ? "Odds unavailable in this browser." : "Measuring the odds…"}</p>
+    <p className="saga-odds-line" role="status">{odds ? <>Odds if Auto fights: <b>{pct(odds.win)}</b>{odds.win > 0 ? (odds.hpLost > 0 ? ` · about −${odds.hpLost} HP on a win` : " · no HP lost on a win") : ""}</> : failed ? "Odds unavailable in this browser." : "Measuring the odds…"}</p>
     <details className="saga-decks">
       <summary><b>Career Merit</b> <span>{merit.replay ?? "Paid per eligible bout"}</span></summary>
       <p className="saga-note">Win or lose, a bout earns Merit after {merit.minRounds} completed rounds. Hand play earns the full rate. Watch and Quick-file use the {merit.autoPercent}% Auto rate. Take over to raise the rate for the turns you play. Story bouts are exempt from the Timesheet.</p>
@@ -279,7 +279,7 @@ export function MenuSheet({ chapterTitle, loan, onResume, onExit, fast = false, 
     <p className="saga-note">Your run is saved after every move, so you can leave and pick it up again. Roll two dice, keep one: both landing spaces light up first. Story stops halt the peg; the boss gate opens after the laps and the story are done.</p>
     {loan && <p className="saga-note"><b>Story loan</b> You play as {loan} for this arc. A loan leaves your collection as it is.</p>}
     <details className="saga-decks"><summary><b>Map legend</b></summary>
-      <p className="saga-note">A dotted brass ring marks a board-bonus space: one to land on, or where to pick up or (a double ring) bring what you carry. A dashed ember ring is a space to keep clear of for the bonus. <SpaceGlyph kind="story" /> Story stops advance the case. <SpaceGlyph kind="boss-gate" /> The boss gate waits for the required laps and story stops.</p>
+      <p className="saga-note">A dotted brass ring marks a board-bonus space: one to land on, or where to pick up or (a double ring) bring what you carry. A dashed ember ring is a space to keep clear of for the bonus. <SpaceGlyph kind="story" /> Story stops advance the case. <SpaceGlyph kind="boss-gate" /> The boss gate waits for the required laps and story stops. Tap any space on the board to see what it does when you land on it or pass it.</p>
     </details>
     <details className="saga-decks"><summary><b>When Autopilot pauses</b></summary>
       <p className="saga-note">Auto-roll throws the only available pair. Auto-path also chooses a die to keep. Both wait for you at crossroads, events, scenes, shops and bouts.</p>

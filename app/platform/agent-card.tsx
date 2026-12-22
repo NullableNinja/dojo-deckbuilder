@@ -156,7 +156,7 @@ function AccountStripButton(props: FrontProps) {
   const body = <><span className="agent-card-dot" aria-hidden="true" /><span className="agent-card-strip-copy"><b>{strip.title}</b><small>{strip.line}</small></span></>;
   if (!strip.goesTo) return <div className={`agent-card-strip agent-card-strip--${props.account}`}>{body}</div>;
   const goesTo = strip.goesTo;
-  return <button type="button" className={`agent-card-strip agent-card-strip--${props.account}`} onClick={() => props.onAccount(goesTo)} aria-label={`${strip.title}: ${strip.line}. ${strip.action}`}>
+  return <button type="button" className={`agent-card-strip agent-card-strip--${props.account}`} onClick={() => (goesTo === "saves" ? props.onSaves() : props.onAccount(goesTo))} aria-label={`${strip.title}: ${strip.line}. ${strip.action}`}>
     {body}<span className="agent-card-go">{strip.action} <span aria-hidden="true">›</span></span>
   </button>;
 }
