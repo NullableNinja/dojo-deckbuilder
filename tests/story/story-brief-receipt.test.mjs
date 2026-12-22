@@ -12,7 +12,7 @@ const local = memory();
 setSaveBackend("local", () => local);
 
 const { briefBout } = await import("../../app/story/story-watch.tsx");
-const { quickFileSagaBout } = await import("../../app/story/story-bout-play.ts");
+const { playToEnd, quickFileSagaBout, reelWatchRecord, sagaBoutSession, storyReceipt } = await import("../../app/story/story-bout-play.ts");
 const { sagaTable } = await import("../../app/story/story-launch.ts");
 const { economy } = await import("../../app/career/career.ts");
 
@@ -36,7 +36,16 @@ test("a Brief bout is filed unwatched and pays exactly what Quick-file pays, lev
 });
 
 test("Watch keeps its own record: the reel files how it was watched, never a skipped note of Brief's", () => {
-  const watch = readFileSync(new URL("../../app/story/story-watch.tsx", import.meta.url), "utf8");
-  assert.match(watch, /receipt: watched\.receipt\(\{ skippedShare: 1 \}\) \};\n\}/, "Brief: every turn skipped");
-  assert.match(watch, /receipt: watched\.receipt\(\{ speedRuns: speeds\.runs\(\), skippedShare: skipped\.current \}\)/, "Watch: the reel's own speeds and skips");
+  const { session, game } = sagaBoutSession(fight(9), sagaTable(), { kind: "saga", id: "watch-record" });
+  playToEnd(session, game);
+  // Watched to the end at 1x: every Auto turn watched, nothing skipped, nothing fast.
+  const whole = storyReceipt(session, reelWatchRecord([[1, 30]], 0, 28)).control;
+  assert.equal(whole.autoTurns, whole.turns);
+  assert.equal(whole.unwatchedTurns, undefined, "a watched reel is never filed as skipped");
+  assert.equal(whole.watchedSpeeds, undefined);
+  // Sped up for half of it: the fast half is filed at its speed, still watched.
+  const sped = storyReceipt(session, reelWatchRecord([[1, 15], [2, 15]], 0, 21)).control;
+  assert.ok(sped.watchedSpeeds?.[2] > 0 && sped.unwatchedTurns === undefined);
+  // The reel files its own record, built by reelWatchRecord (Brief files every turn skipped: the test above).
+  assert.match(readFileSync(new URL("../../app/story/story-watch.tsx", import.meta.url), "utf8"), /watched\.receipt\(reelWatchRecord\(/);
 });
