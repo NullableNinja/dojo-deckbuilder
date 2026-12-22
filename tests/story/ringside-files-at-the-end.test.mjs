@@ -46,8 +46,10 @@ test("closing gives what the filing paid, whether the last beat or the close its
 test("See the report opens the bout's payroll (the mat's slip), then goes back to the board", () => {
   const watch = read("app/story/story-watch.tsx");
   assert.match(watch, /if \(!onward && paid\) setReport\(paid\);\s*else onClose\(\);/, "a watched bout's pay opens the report; Auto's reel goes straight on");
-  assert.match(watch, /if \(report\) return <RingsideReport payroll=\{report\} onClose=\{onClose\} \/>;/, "the report replaces the reel, and closing it closes Ringside");
-  assert.match(watch, /<FileSheet open [^>]*doneLabel="Back to the board"[^>]*onClose=\{onClose\}>\s*<PayrollReceipt payroll=\{payroll\}/, "the report is the payroll slip");
+  assert.match(watch, /if \(report\) return <Suspense fallback=\{.*?\}><RingsideReport payroll=\{report\} onClose=\{onClose\} \/><\/Suspense>;/, "the report replaces the reel, and closing it closes Ringside");
+  assert.match(watch, /const RingsideReport = lazy\(\(\) => import\("\.\/ringside-report"\)\);/, "loaded on demand, so the slip's styles stay out of the reel's bundle");
+  const report = read("app/story/ringside-report.tsx");
+  assert.match(report, /<FileSheet open [^>]*doneLabel="Back to the board"[^>]*onClose=\{onClose\}>\s*<PayrollReceipt payroll=\{payroll\}/, "the report is the payroll slip");
   const play = read("app/story/story-play.tsx");
   assert.match(play, /const payroll = payStoryAuto\(result\.receipt\);[\s\S]*?return payroll;/, "filing a watched bout hands back its payroll");
   const home = read("app/story/story-home.tsx");

@@ -3,7 +3,7 @@
 // the bout reel the Corporate Ladder uses (app/story/story-bout-play.ts plays it). The result is the engine's, so watching the
 // same bout again gives the same result. Loaded only when Watch is pressed,
 // so the board never carries the match runtime.
-import { useCallback, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useMemo, useRef, useState } from "react";
 import { reelBeats, type HpSnapshot, type ReelStatus } from "../mat/bout-reel";
 import { BoutReelDialog } from "../mat/bout-reel-dialog";
 import type { SavedSession } from "../mat/engine-session";
@@ -20,10 +20,11 @@ import { createSpeedLog } from "./speed-log.ts";
 import { softFailure } from "../platform/soft-failure.ts";
 import { keepAside } from "../platform/unreadable-saves.ts";
 import { fileOnceAtEnd } from "./watch-filing.ts";
-import { PayrollReceipt } from "../career/career-payroll";
-import { FileSheet } from "../ui/file-sheet";
 import type { Payroll } from "../career/career.ts";
 import { ENGINE_DUEL_STORAGE_KEY } from "../play/launch-queue";
+
+// The report sheet (the mat's payroll slip) loads when "See the report" is pressed, not with the reel.
+const RingsideReport = lazy(() => import("./ringside-report"));
 
 /**
  * Plays the whole bout on the engine with the computer on both seats, in the run's printing, on tape; the reel and the
@@ -139,7 +140,7 @@ export default function SagaWatch({ bout, boutKey, place, onFile, onClose, onTak
     if (!onward && paid) setReport(paid);
     else onClose();
   };
-  if (report) return <RingsideReport payroll={report} onClose={onClose} />;
+  if (report) return <Suspense fallback={<p className="saga-watch-loading" role="status">Opening the report…</p>}><RingsideReport payroll={report} onClose={onClose} /></Suspense>;
   // Seconds the reel played on screen, kept on the watch record for measurement (Story credit goes by speed).
   return <BoutReelDialog beats={watched.beats} start={watched.start} place={place} cardName={sagaNames.card} eyebrow={watched.handedBack ? `Story Mode · handed back, round ${watched.handedBack.round} · ${place}` : `Story Mode · watching · ${place}`}
     fighters={[reelFighter(bout.protagonistId, watched.maxHp[0]), reelFighter(bout.opponentId, watched.maxHp[1])]}
@@ -148,11 +149,4 @@ export default function SagaWatch({ bout, boutKey, place, onFile, onClose, onTak
     onSkip={(share) => { skipped.current = share; }} onWatched={(seconds) => { watchedSeconds.current = seconds; }} ticker={onward || payLine ? <>{onward ? <StopAfterToggle /> : null}{payLine ? <p className="saga-note">{payLine}</p> : null}</> : undefined}
     onTakeOver={onTakeOver ? (eventIndex) => { const save = watched.takeOver(eventIndex, { speedRuns: speeds.runs() }); if (save) onTakeOver(save); } : undefined}
     onClose={close} />;
-}
-
-/** What a watched bout paid: the mat's payroll slip, in a sheet that goes back to the board. */
-function RingsideReport({ payroll, onClose }: { payroll: Payroll; onClose: () => void }) {
-  return <FileSheet open title="How it adds up" eyebrow="Department payroll · Form PF-1" doneLabel="Back to the board" donePrimary onClose={onClose}>
-    <PayrollReceipt payroll={payroll} startDelay={0} ceremony={false} />
-  </FileSheet>;
 }
