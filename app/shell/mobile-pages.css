@@ -83,6 +83,11 @@
   @media (orientation: landscape) and (max-height: 500px) {
     .site-frame > .view-stage .page-shell { padding-block-start: 12px; }
   }
+  /* A page that already fits the phone's screen drops its sheet's foot margin instead of scrolling for it
+     (app/shell/foot-room.ts marks the sheet). The frame keeps its own room for the thumb bar and PLAY. */
+  @media (max-width: 760px) {
+    .site-frame > .view-stage .page-shell[data-fits] { margin-block-end: 0; }
+  }
 }
 
 /* Phones: every hub that shares the page hero shows its tally as one short chip instead of a 60px box, and the hero is

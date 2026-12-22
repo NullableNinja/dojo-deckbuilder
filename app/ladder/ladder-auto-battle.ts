@@ -12,6 +12,7 @@ import { readAutoStyle } from "../mat/auto-battle-controls";
 import { autoBattle, takeOverSave, type AutoBout, type Reel } from "./ladder-bout";
 import type { useChainAfter } from "./ladder-chain-after";
 import { takeOverOnMat } from "./ladder-launch";
+import { finishChanceDue, finishSearchLimit, noteFloorOffer } from "./ladder-finish-it";
 import { placeLine } from "./ladder-map";
 import { currentStop, fieldRunIsCurrent, recordBout, type FieldRun } from "./ladder-run";
 import { shortName, TABLE } from "./ladder-fighters";
@@ -140,9 +141,10 @@ export function useAutoBattle({ run, watch, after, save, setReport }: AutoBattle
       try {
         if (!fieldRunIsCurrent(run)) return;
         // Your agent is your own Auto style (the one the mat's Auto plays), on its Ladder habits.
-        const bout = autoBattle(run, { table: TABLE(run), style: readAutoStyle(careerStore.get().state?.profileId ?? "").id, names: shortName });
         // A grudge match plays as a reel by default ("Watch the reel"), whatever the Watch switch says.
         const watched = watch || stop.kind === "rival";
+        const bout = autoBattle(run, { table: TABLE(run), style: readAutoStyle(careerStore.get().state?.profileId ?? "").id, names: shortName, finishChance: finishChanceDue(run, watched), finishLimit: finishSearchLimit() });
+        noteFloorOffer(run, bout.reel);
         setReelPlace(placeLine(run));
         // A watched bout is filed when its reel closes: until then the player may take it over (docs/auto-play.md §4).
         if (watched) { reelSeen.current.start(pageIsHidden()); reelSeen.current.pace(readLadderReelSpeed()); inReel.current = { bout, rival: stop.kind === "rival", file: (seen, promised) => fileBout(bout, seen, promised) }; setReel(bout.reel); } else fileBout(bout, NOT_WATCHED);

@@ -51,7 +51,9 @@ export function chainStep(run: FieldRun, context: Omit<OrderContext, "timesheetF
 }
 
 /** The run with the orders copied on (every later choice reads this copy) and auto-continue switched on. */
-export const startChain = (run: FieldRun, orders: StandingOrders, unpaid = false): FieldRun => ({ ...run, orders: structuredClone(orders), autoContinue: { on: true, ...(unpaid ? { unpaid: true } : {}) } });
+/** The run on these Standing Orders (a private copy): the chain decides every step after this by them. */
+export const withOrders = (run: FieldRun, orders: StandingOrders): FieldRun => ({ ...run, orders: structuredClone(orders) });
+export const startChain = (run: FieldRun, orders: StandingOrders, unpaid = false): FieldRun => ({ ...withOrders(run, orders), autoContinue: { on: true, ...(unpaid ? { unpaid: true } : {}) } });
 /** The run with auto-continue switched off (its orders and log stay for the Run Report). */
 export const stopChain = (run: FieldRun): FieldRun => (run.autoContinue?.on ? { ...run, autoContinue: { on: false } } : run);
 

@@ -29,7 +29,7 @@ export declare function createSecondPrintingData(base: unknown, pack: unknown, {
  */
 export declare function createSecondPrintingModeGame(data: unknown, config?: {}): any;
 // engine/game-clone.mjs
-export declare function cloneGame(game: unknown): any;
+export declare function cloneGame(game: unknown, options?: { keepEventCount?: boolean }): any;
 // engine/rng.mjs
 /**
  * The engine's seeded random-number generator. It lives in its own module so a consumer that only
