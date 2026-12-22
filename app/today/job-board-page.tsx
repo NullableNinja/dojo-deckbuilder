@@ -51,7 +51,7 @@ function Portrait({ id, className }: { id: string; className: string }) {
   return <span className={className} aria-hidden="true">{url && <img src={url} alt="" loading="lazy" decoding="async" {...facingProps(url)} />}</span>;
 }
 
-type RowProps = { posting: Posting; today: string; fighterId: string; chooseFighter: () => void; expanded?: boolean; reroll: (() => void) | null; sendTeam: (() => void) | null };
+type RowProps = { posting: Posting; today: string; fighterId: string; chooseFighter: () => void; expanded?: boolean; onArrived?: () => void; reroll: (() => void) | null; sendTeam: (() => void) | null };
 
 function FeeForecast({ posting }: { posting: Posting }) {
   const state = careerStore.get().state;
@@ -109,7 +109,7 @@ function bonusTerm(posting: Posting) {
 }
 
 /** Each card names the opponent and fee, and opens the full terms without moving the fight action. */
-function ContractRow({ posting, today, fighterId, chooseFighter, expanded, reroll, sendTeam }: RowProps) {
+function ContractRow({ posting, today, fighterId, chooseFighter, expanded, onArrived, reroll, sendTeam }: RowProps) {
   const { day, contract, done } = posting;
   const losses = done ? 0 : posting.losses ?? 0;
   const setup = contractSetup(day, contract, fighterId, losses);
@@ -131,6 +131,11 @@ function ContractRow({ posting, today, fighterId, chooseFighter, expanded, rerol
   // An upright phone opens the brief as the contract's own sheet, its Fight in the sheet's foot (APP-FEEL); wider
   // screens unfold it under the row, Fight beside the terms, as before.
   const asSheet = usePfScreen();
+  // A contract's address opens its sheet once (the page then forgets it, so a tab switch never reopens it); closing
+  // that sheet gives focus to this row's Read brief and brings the row into view, as nothing on the page opened it.
+  const [fromAddress] = useState(() => Boolean(expanded) && asSheet);
+  const readBrief = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (fromAddress) onArrived?.(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const start = <button type="button" className="button primary job-start" onClick={needsFighter ? chooseFighter : take}>{needsFighter ? "Choose another fighter" : action}</button>;
   const brief = <div className="job-row-body" id={bodyId}>
         <p className="job-client-line"><small>Posted by</small> {shortName(contract.client)}{carried ? ` on ${weekdayOf(day)}` : ""}</p>
@@ -164,7 +169,7 @@ function ContractRow({ posting, today, fighterId, chooseFighter, expanded, rerol
           {carried && <span className="job-posted">{endsToday ? "Ends tonight" : `Posted ${weekdayOf(day)}`}</span>}
           {done && <span className="job-paid">Paid</span>}
         </p>
-        {asSheet ? <button type="button" className="job-more" aria-haspopup="dialog" onClick={() => setOpen(true)}>Read brief<span className="sr-only">: {contract.title}</span></button>
+        {asSheet ? <button type="button" ref={readBrief} className="job-more" aria-haspopup="dialog" onClick={() => setOpen(true)}>Read brief<span className="sr-only">: {contract.title}</span></button>
           : <button type="button" className="job-more" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)}>
             {open ? "Hide brief" : "Read brief"}<span className="sr-only">: {contract.title}</span>
           </button>}
@@ -186,7 +191,7 @@ function ContractRow({ posting, today, fighterId, chooseFighter, expanded, rerol
       {losses >= BACKUP_LOSSES && sendTeam && <button type="button" className="button ghost" onClick={sendTeam} aria-label={`Send a team for ${contract.title}`}>Send a team</button>}
     </div>}
     {open && !asSheet && brief}
-    {asSheet && <FileSheet open={open} onClose={() => setOpen(false)} className="job-sheet" eyebrow={`${BOARD.title} · ${tier.label} · ${feeLabel(contract.tier)}`} title={contract.title} foot={start}>{brief}</FileSheet>}
+    {asSheet && <FileSheet open={open} onClose={() => setOpen(false)} className="job-sheet" eyebrow={`${BOARD.title} · ${tier.label} · ${feeLabel(contract.tier)}`} title={contract.title} foot={start} returnFocus={fromAddress ? readBrief : undefined}>{brief}</FileSheet>}
   </article>;
 }
 
@@ -256,11 +261,14 @@ export default function JobBoardPage({ focusPosting }: { focusPosting?: { day: s
   const target = focusPosting && current.find((posting) => posting.day === focusPosting.day && posting.contract.id === focusPosting.contractId);
   const targetId = target && titleIdOf(target);
   const [view, selectView] = useState<JobView>(() => target ? viewOf(target, today) : "today");
+  // Upright phones: the board is one screen (APP-FEEL), and a contract's address opens its sheet once, on arrival.
+  const screen = usePfScreen();
+  const [arrival, setArrival] = useState(targetId);
   const [showAll, setShowAll] = useState(false);
   // A swap replaces the row it was pressed in: focus moves to the contract that took its place.
   const [focusTarget, setFocusTarget] = useState<{ id: string } | null>(null);
   const setFocusId = (id: string) => setFocusTarget({ id });
-  useEffect(() => { if (targetId) document.getElementById(targetId)?.focus(); }, [targetId]);
+  useEffect(() => { if (targetId && !screen) document.getElementById(targetId)?.focus(); }, [targetId]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (focusTarget) document.getElementById(focusTarget.id)?.focus(); }, [focusTarget]);
   const swap = (contractId: string) => {
     const replacement = rerollFor(today, contractId);
@@ -290,7 +298,7 @@ export default function JobBoardPage({ focusPosting }: { focusPosting?: { day: s
     setFocusId(showAll ? "jobs-fold-filings" : titleIdOf(earlier));
   };
   const row = (posting: Posting) => <li key={`${posting.day}/${posting.contract.id}`}>
-    <ContractRow posting={posting} today={today} fighterId={fighterId} chooseFighter={chooseFighter} expanded={titleIdOf(posting) === targetId}
+    <ContractRow posting={posting} today={today} fighterId={fighterId} chooseFighter={chooseFighter} expanded={titleIdOf(posting) === (screen ? arrival : targetId)} onArrived={() => setArrival(undefined)}
       reroll={canReroll(today, progress, posting.contract.id) && posting.day === today ? () => swap(posting.contract.id) : null}
       sendTeam={backupRoster(roster, posting).length >= BACKUP_TEAM_SIZE ? () => setBackupPosting(posting) : null} />
   </li>;
@@ -298,9 +306,8 @@ export default function JobBoardPage({ focusPosting }: { focusPosting?: { day: s
   const bonus = Object.keys(FULL_BOARD_BONUS).length ? ` for ${grantWords(FULL_BOARD_BONUS)}` : "";
   const todayFollowUps = view === "today" ? shown.filter((posting) => isEpilogue(posting.contract)) : [];
   const primaryRows = view === "today" ? shown.filter((posting) => !isEpilogue(posting.contract)) : shown;
-  // Upright phones: the board is one screen (APP-FEEL). It scrolls inside the screen; each contract's Fight is the
-  // action, in its row and in its sheet, so the screen has no action row of its own.
-  const screen = usePfScreen();
+  // The board scrolls inside the screen; each contract's Fight is the action, in its row and in its sheet, so the
+  // screen has no action row of its own.
   return <main className={`page-shell shell jobs-page${screen ? " is-screen" : ""}`} aria-labelledby="jobs-title">
     <PfScreen>
     <header className="page-hero">

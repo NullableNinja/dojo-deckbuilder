@@ -159,6 +159,59 @@ async function checkJobSheet(browser, base, failures) {
 }
 
 /**
+ * A contract's address (#today/jobs/<day>/<contract>, the verdict's "Back to this contract") on an upright phone opens its
+ * sheet once: closed, a tab switch never reopens it. Closing it, by ✕ or by Back, gives focus to that contract's Read
+ * brief with the row in view. Upright 390x844, light and dark, on the board's last contract. Returns the views checked.
+ */
+async function checkJobDeepLink(browser, base, failures) {
+  let checked = 0;
+  for (const theme of ["light", "dark"]) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+    await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+    const page = await context.newPage();
+    await page.goto(base + "#today/jobs");
+    await page.waitForSelector(".pf-screen .job-row h2");
+    const id = await page.evaluate(() => [...document.querySelectorAll(".job-row h2")].at(-1).id.replace(/-title$/, ""));
+    const parts = id.split("-"), address = `#today/jobs/${parts.slice(-3).join("-")}/${parts.slice(0, -3).join("-")}`;
+    const where = `390x844 ${theme} ${address}`;
+    const look = () => page.evaluate((title) => {
+      const body = document.querySelector(".pf-screen-body").getBoundingClientRect(), focused = document.activeElement;
+      const row = document.getElementById(title)?.closest(".job-row"), box = row?.getBoundingClientRect();
+      return { sheet: Boolean(document.querySelector("dialog.job-sheet[open]")), onReadBrief: Boolean(row && focused?.classList.contains("job-more") && row.contains(focused)), inView: Boolean(box && box.top >= body.top - 1 && box.top < body.bottom - 40) };
+    }, `${id}-title`);
+    const closed = async (how) => {
+      const state = await look();
+      if (state.sheet) failures.push(`${where}: ${how} left the contract's sheet open`);
+      else if (!state.onReadBrief || !state.inView) failures.push(`${where}: after ${how}, focus is not on the contract's Read brief with its row in view (${JSON.stringify(state)})`);
+    };
+    await page.goto("about:blank");
+    await page.goto(base + address);
+    await page.waitForSelector("dialog.job-sheet[open]");
+    await page.waitForTimeout(500);
+    await page.locator("dialog.job-sheet[open] .file-sheet-close").click();
+    await page.waitForTimeout(500);
+    await closed("✕");
+    await page.getByRole("tab", { name: "Expiring" }).click();
+    await page.waitForTimeout(300);
+    await page.getByRole("tab", { name: "Today" }).click();
+    await page.waitForTimeout(600);
+    if ((await look()).sheet) failures.push(`${where}: a tab switch reopened the contract's sheet after it was closed`);
+    await page.goto("about:blank");
+    await page.goto(base + "#today");
+    await page.waitForSelector(".shell-top");
+    await page.evaluate((next) => { location.hash = next; }, address);
+    await page.waitForSelector("dialog.job-sheet[open]");
+    await page.waitForTimeout(500);
+    await page.goBack();
+    await page.waitForTimeout(800);
+    await closed("Back");
+    checked += 1;
+    await context.close();
+  }
+  return checked;
+}
+
+/**
  * A Story run in progress is an app screen on a phone held upright (mobile app-feel #1): the page does not scroll, the
  * head is short, the dock ends above the bar, and a sheet over the map (a space's card here) leaves the peg's square in
  * view above it (app/story/story-board.tsx usePegAboveSheets). Returns how many board views it checked.
@@ -344,6 +397,7 @@ export async function checkPhoneScreens(browser, base, failures) {
   checked += await checkStoryBoard(browser, base, failures);
   checked += await checkStoryPicker(browser, base, failures);
   checked += await checkJobSheet(browser, base, failures);
+  checked += await checkJobDeepLink(browser, base, failures);
   return checked;
 }
 
