@@ -62,6 +62,7 @@ const earn = packsJson.earnRules as unknown as {
   bonuses: { id: string; grants: Grants }[];
   modes: { mode: string; effortMeritMultiplier?: number }[];
   tables: { id: string; meritShare?: number }[];
+  paidTimeOff: { perHour: number; bank: number; bonus: number };
   eventMeritMultipliers: Record<string, number>;
   autoPlay: { allAutoMeritShare: number; ticketsNeedSelfShare: number };
   timesheet: { dailyMerit: number; carryDays: number; sources: Record<string, { dayMerit?: number; dayShare?: number; free?: boolean }> };
@@ -107,6 +108,9 @@ export const FACTS: Readonly<Record<string, string>> = {
   timesheetSkipped: roomOf("unwatched").toLocaleString("en-US"),
   timesheetOffline: roomOf("offline").toLocaleString("en-US"),
   timesheetCoaching: roomOf("quarterly-review").toLocaleString("en-US"),
+  ptoPerHour: String(earn.paidTimeOff.perHour),
+  ptoBank: earn.paidTimeOff.bank.toLocaleString("en-US"),
+  ptoBonus: percent(earn.paidTimeOff.bonus),
   ladderMultiplier: times(earn.eventMeritMultipliers["field-test"] ?? 1),
   blitzEffort: times(earn.modes.find((mode) => mode.mode === "dojo-drama")?.effortMeritMultiplier ?? 1),
   tagTeamEffort: times(earn.modes.find((mode) => mode.mode === "tag-team")?.effortMeritMultiplier ?? 1),

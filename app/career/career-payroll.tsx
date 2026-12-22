@@ -18,6 +18,7 @@ import type { FiledMatch } from "../result/match-filing";
 import { navigate } from "../shell/routing";
 import { payrollSplitWords } from "../result/merit-split";
 import { paidTimeOffLineWords, timesheetExemptWords, timesheetLineWords } from "./timesheet-words";
+import { Term } from "../ui/term-lazy";
 import { plural, rewardLabel, surpriseLabels, ticketActionLabel, titleCase } from "./career-labels";
 import { cardMotionDisabled } from "../cards/card-motion";
 import { REFUSALS } from "./payroll-refusals.ts";
@@ -26,7 +27,8 @@ import { levelMeritOf, revealBeats, revealState, type RevealInput } from "../res
 import { clearanceSplitWords } from "./clearance-words";
 import { playFoley } from "../ui/paper-foley";
 import "./career-payroll.css";
-import { FIGHTER_CARDS, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-index.ts";
+import { FIGHTER_CARDS } from "../cards/card-index.ts";
+import { SECOND_PRINTING_RUNTIME_CARDS } from "../cards/runtime-card-index.ts";
 
 // Labels for the earn rules' `when` vocabulary (content/packs.json earnRules.bonuses).
 const BONUS_LABELS: Record<string, (times: number) => string> = {
@@ -39,6 +41,11 @@ const BONUS_LABELS: Record<string, (times: number) => string> = {
 // Effort bonuses are keyed by mode or by event kind (app/result/match-events.ts names the events).
 const MODE_NAMES: Record<string, string> = { "tag-team": "Tag Team", "dojo-drama": "Boss Fight", "standard-clash": "Free-for-All" };
 const effortName = (key: string) => MODE_NAMES[key] ?? eventLabel(key) ?? titleCase(key);
+
+/** The payroll lines a Field Manual entry explains: their value ends in its ⓘ (A11Y-D24, a row ends in its chip). The
+ *  Timesheet is explained in the Merit entry (NM-10 folded it there). */
+const LINE_TERMS: Record<string, string> = { timesheet: "merit", "timesheet-exempt": "merit" };
+const lineCell = (line: PayrollLine) => { const value = lineValue(line) || "—", term = LINE_TERMS[line.id]; return term ? <Term id={term}>{value}</Term> : value; };
 
 function lineLabel(line: PayrollLine) {
   if (line.id === "win" || line.id === "loss") {
@@ -198,7 +205,7 @@ function FiledSlip({ payroll, motion, startDelay, ceremony }: { payroll: Payroll
     <span className="eyebrow">Department payroll · Form PF-1</span>
     <h3 id="payroll-title" ref={headingRef} tabIndex={-1} aria-label={headline}><span aria-hidden="true">+{merit} Merit{shown.totals.tickets ? ` · +${plural(shown.totals.tickets, "Booster Ticket")}` : ""}{shown.totals.stubs ? ` · +${plural(shown.totals.stubs, "Ticket Stub")}` : ""}</span></h3>
     <dl className="payroll-lines">
-      {payroll.lines.map((line, index) => <div key={line.id} className={index < shown.linesShown ? (index === shown.linesShown - 1 && !finished ? "is-landing" : "is-filed") : "is-pending"}><dt>{lineLabel(line)}</dt><dd>{lineValue(line) || "—"}</dd></div>)}
+      {payroll.lines.map((line, index) => <div key={line.id} className={index < shown.linesShown ? (index === shown.linesShown - 1 && !finished ? "is-landing" : "is-filed") : "is-pending"}><dt>{lineLabel(line)}</dt><dd>{lineCell(line)}</dd></div>)}
       {payroll.stubsExchanged > 0 && <div className={shown.exchangeShown ? (finished ? "is-filed" : "is-landing") : "is-pending"}><dt>Stubs exchanged</dt><dd>{plural(payroll.stubsExchanged * wallet.stubRate, "stub")} → {plural(payroll.stubsExchanged, "ticket")}</dd></div>}
       {payroll.ticketsConverted > 0 && <div className={shown.collectionShown ? (finished ? "is-filed" : "is-landing") : "is-pending"}><dt>Collection complete</dt><dd>{plural(payroll.ticketsConverted, "ticket")} → +{payroll.meritFromTickets} Merit</dd></div>}
     </dl>
@@ -246,7 +253,7 @@ type LevelEntry = Payroll["levels"][number];
 
 function ClearanceSplit({ split, merit, finished }: { split: NonNullable<ReturnType<typeof clearanceSplitWords>>; merit: number; finished: boolean }) {
   return <div className={`payroll-clearance${split.meritOnly ? " has-merit-only" : ""}${finished ? " is-filed" : " is-pending"}`}>
-    <b>{split.title}</b>
+    <b>{split.meritOnly ? <Term id="merit-only">{split.title}</Term> : split.title}</b>
     <span className="payroll-clearance-bar" aria-hidden="true"><i style={{ width: `${Math.round((split.counted / Math.max(1, merit)) * 100)}%` }} /></span>
     <small>{split.detail}</small>
   </div>;

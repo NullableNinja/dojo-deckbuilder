@@ -5,7 +5,7 @@
 import config from "../../content/quarterly-review.json" with { type: "json" };
 import packs from "../../content/packs.json" with { type: "json" };
 import { seedFromText } from "../ladder/run-seeds.ts";
-import { FIGHTER_CARDS, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-index.ts";
+import { FIGHTER_CARDS, SHELL_BOSS_CARDS } from "../cards/card-index.ts";
 import { Rng } from "../../engine/rng.mjs";
 import { weeklyMilestones } from "../../engine/economy/weekly-milestones.mjs";
 import { V3_LIVE } from "../play/boss-rules-switch.ts";
@@ -22,8 +22,9 @@ import { saveKey } from "../platform/save-manifest.ts";
  */
 export const fightersIn = (week: string, roster: { catalogId: string; addedWeek?: string }[] = FIGHTER_CARDS) => roster.filter((card) => !card.addedWeek || card.addedWeek <= week).map((card) => card.catalogId);
 /** The Equipment the Regional Manager may carry: the Second Printing cards that run (the runtime pack), in its order. */
-const EQUIPMENT = SECOND_PRINTING_RUNTIME_CARDS.filter((card) => config.bossEquipment.subtypes.includes(card.subtype)).map((card) => card.catalogId);
-const NAMES = new Map(SECOND_PRINTING_RUNTIME_CARDS.map((card) => [card.catalogId, card.name]));
+// The shell slice holds every card of the Equipment subtypes (scripts/build/build-card-index.mjs reads the same config).
+const EQUIPMENT = SHELL_BOSS_CARDS.filter((card) => config.bossEquipment.subtypes.includes(card.subtype)).map((card) => card.catalogId);
+const NAMES = new Map(SHELL_BOSS_CARDS.map((card) => [card.catalogId, card.name]));
 export const REVIEW = config;
 /** The Boss rules a review is dealt on: the V3 raid when the switch is on, in the Second Printing; else today's (null). */
 export const reviewBossRevision = (edition: Edition = "second-printing", live = V3_LIVE): 3 | null => (live && edition === "second-printing" ? 3 : null);

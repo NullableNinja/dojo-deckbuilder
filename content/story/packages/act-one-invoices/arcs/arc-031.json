@@ -7,7 +7,7 @@
   ],
   "act": "II",
   "cover": "covers/arc-031",
-  "tease": "First witness of the week: the sentry at the door. He asks that nobody hang their coat on him.",
+  "tease": "Sentry Bobby has guarded the front door for nine years. Two bills say he is a student and a piece of equipment at once.",
   "opensAfter": {
     "allOf": [
       {
@@ -25,12 +25,9 @@
     ]
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-031-1",
-    "ch-031-2",
-    "ch-031-3",
-    "ch-031-4"
+    "ch-031-1"
   ],
   "next": [],
   "keepsake": {
@@ -41,10 +38,11 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 4,
+        "amount": 6,
         "for": "protagonist"
       }
     ]
   },
-  "path": "side"
+  "path": "side",
+  "format": "case"
 }

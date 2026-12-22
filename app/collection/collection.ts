@@ -11,7 +11,8 @@
 //   - "open-dojo": the full catalog is on loan. Everything is owned and matches earn nothing.
 // Pages call readCollection() and never learn where ownership came from.
 import packsJson from "../../content/packs.json" with { type: "json" };
-import { FIGHTER_CARDS, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-index.ts";
+import { FIGHTER_CARDS } from "../cards/card-index.ts";
+import { SECOND_PRINTING_RUNTIME_CARDS } from "../cards/runtime-card-index.ts";
 import { economyCards } from "../../engine/economy/collection.mjs";
 import { economy, type CareerSnapshot, type CareerState, type SeriesStatus, type SeriesLook } from "../career/career.ts";
 

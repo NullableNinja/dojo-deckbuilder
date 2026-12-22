@@ -14,8 +14,9 @@ export type SpeedLog = {
   runs: () => SpeedRuns;
 };
 
-export function createSpeedLog(initialSpeed: number): SpeedLog {
-  const log: SpeedRuns = [[initialSpeed, 0]];
+/** A new log at `initialSpeed`; `carried` is the log of the same reel before a reload, which it goes on from. */
+export function createSpeedLog(initialSpeed: number, carried: SpeedRuns = []): SpeedLog {
+  const log: SpeedRuns = [...carried.map(([speed, beats]): [number, number] => [speed, beats]), [initialSpeed, 0]];
   let shown: number | null = null;
   return {
     speed(next) {
