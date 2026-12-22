@@ -1,0 +1,7 @@
+✗ play-veteran-phone-390-dark.png: 734861 of 1316640 pixels differ, in 780x1138 at 0,308
+✗ play-veteran-phone-390-light.png: 737300 of 1316640 pixels differ, in 780x1138 at 0,308
+✗ play-veteran-phone-412-dark.png: 826604 of 1507920 pixels differ, in 824x1280 at 0,308
+✗ play-veteran-phone-412-light.png: 852976 of 1507920 pixels differ, in 824x1280 at 0,308
+✗ play-veteran-phone-landscape-dark.png: 139240 of 1316640 pixels differ, in 464x414 at 838,366
+✗ play-veteran-phone-landscape-light.png: 138921 of 1316640 pixels differ, in 464x414 at 838,366
+6 identical, 6 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/hand/c-shots/after/duel-7-diff
