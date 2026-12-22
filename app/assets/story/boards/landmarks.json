@@ -1319,7 +1319,7 @@
         "x": 44.722,
         "y": 18.828
       },
-      "label": "unlimited fire permit",
+      "label": "fire permit",
       "labelX": 56.481,
       "labelY": 29.87,
       "x": 56.481,
@@ -1332,7 +1332,7 @@
         "x": 55.185,
         "y": 45.443
       },
-      "label": "singed decal corner",
+      "label": "frying pan",
       "labelX": 65.37,
       "labelY": 54.714,
       "x": 65.37,
@@ -1345,133 +1345,10 @@
         "x": 22.593,
         "y": 65.234
       },
-      "label": "consent test mat",
+      "label": "sponsor's bonus invoice",
       "labelX": 32.778,
       "labelY": 74.505,
       "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-012-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 53.611,
-        "y": 56.432
-      },
-      "label": "steaming dumpling basket",
-      "labelX": 65.37,
-      "labelY": 67.474,
-      "x": 65.37,
-      "y": 62.292
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 61.111,
-        "y": 15.755
-      },
-      "label": "running kitchen timer",
-      "labelX": 71.296,
-      "labelY": 25.026,
-      "x": 71.296,
-      "y": 20.729
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 46.296,
-        "y": 73.151
-      },
-      "label": "supervised cooking station",
-      "labelX": 56.481,
-      "labelY": 82.422,
-      "x": 56.481,
-      "y": 78.125
-    }
-  ],
-  "ch-012-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 44.557
-      },
-      "label": "sponsor inspection contract",
-      "labelX": 50.556,
-      "labelY": 55.599,
-      "x": 50.556,
-      "y": 50.417
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 23.672
-      },
-      "label": "inspection file stand",
-      "labelX": 65.37,
-      "labelY": 32.943,
-      "x": 65.37,
-      "y": 28.646
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "single-flame test mat",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-012-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 56.574,
-        "y": 42.578
-      },
-      "label": "warm lunch queue",
-      "labelX": 68.333,
-      "labelY": 53.62,
-      "x": 68.333,
-      "y": 48.438
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 46.296,
-        "y": 27.63
-      },
-      "label": "single birthday candle",
-      "labelX": 56.481,
-      "labelY": 36.901,
-      "x": 56.481,
-      "y": 32.604
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 65.234
-      },
-      "label": "late serving hatch",
-      "labelX": 65.37,
-      "labelY": 74.505,
-      "x": 65.37,
       "y": 70.208
     }
   ],

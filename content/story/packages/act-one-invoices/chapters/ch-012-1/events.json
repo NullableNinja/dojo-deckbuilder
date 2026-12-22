@@ -1,0 +1,789 @@
+[
+  {
+    "id": "ch-012-1-c01-permit",
+    "title": "The Permit",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-012-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "FIRE PERMIT: UNLIMITED. HOLDER: MR. BROSKI. ISSUED: NOT TO HIM. SIGNATURE: PRINTED."
+      }
+    ],
+    "options": [
+      {
+        "label": "Circle “not to him”",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Keep it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-012-1-c02-mail",
+    "title": "Ordinary Mail",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-012-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Broski handed me the post this morning. It was warm. Only slightly. I've moved the inbox nearer the sink."
+      }
+    ],
+    "options": [
+      {
+        "label": "Thank him and open it carefully",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Keep a fire blanket by the inbox",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-012-1-c03-headliner",
+    "title": "Headliner",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-012-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“I've never seen my name at the top of a whole night, dude. I want that. I don't want it like this.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Tell him both can be true",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Note it for the Board",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-012-1-c04-fire-marshal",
+    "title": "The Fire Marshal's Deputy",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-012-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "A deputy will inspect tonight's heat trial. Bring the permit. Bring the monk. Bring a bucket."
+      }
+    ],
+    "options": [
+      {
+        "label": "Meet the deputy on the mat",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Bring two buckets",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-012-1-c05-eyebrows",
+    "title": "Eyebrows",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-012-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Did he singe your eyebrows?” “No. He asked first.” “Asked what?” “If I wanted to keep them.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask Broski to ask everyone",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Write the question on the kitchen door",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-012-1-c06-fire-blanket",
+    "title": "The Fire Blanket",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-012-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "On the kitchen's fire blanket, in Bento's hand: FOR EMERGENCIES. NOT FOR CAPES. THIS MEANS YOU, BROSKI."
+      }
+    ],
+    "options": [
+      {
+        "label": "Fold the blanket back properly",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Add: AND NOT FOR NAPS",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-012-1-c07-warm-hands",
+    "title": "Warm Hands",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-012-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Broski held my cold tea for a minute at midnight. It came back exactly right. I didn't ask how."
+      }
+    ],
+    "options": [
+      {
+        "label": "Thank him for asking first",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Ask him to do Gramma's too",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-012-1-c08-auditor-heat",
+    "title": "Just Reconciling",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-012-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! A permit says yes, so the monk said yes. Didn't he? I'd love someone to tell me he didn't.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Tell the Auditor he didn't",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-told-no-consent"
+          }
+        ]
+      },
+      {
+        "label": "Hand over the permit",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-012-1-c09-flyer",
+    "title": "The Flyer",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-012-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "FLYER: THE 20TH ANNUAL FAMILY WELLNESS RETREAT. A MONK ON FIRE! Someone has crossed out “on fire” and written “asked”."
+      }
+    ],
+    "options": [
+      {
+        "label": "Underline “asked”",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Walk the long way round the flyer",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-012-1-c10-safe-heat",
+    "title": "Safe Heat",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-012-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Bento asked Broski to define safe heat. Broski said, “Warm enough for soup, not for Steve.” Accepted."
+      }
+    ],
+    "options": [
+      {
+        "label": "Enter the definition",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.safe-heat-defined"
+          }
+        ]
+      },
+      {
+        "label": "Ask for a demonstration",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-012-1-c11-juniors",
+    "title": "The Junior Class",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-012-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "A junior asks Broski if they're disposable. Broski kneels down. “No, little dude. You're the opposite of that.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar the junior gently",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Pin the answer to the noticeboard",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-012-1-c12-candle",
+    "title": "One Candle",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-012-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Half past midnight. Broski lit one candle at the front desk and asked if I minded. I didn't. Quiet night."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave the candle lit",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Note the time for the Board",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-012-1-c13-monastery",
+    "title": "The Warm Walls",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-012-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“At home the walls were warm all winter. Nobody had to ask for heat. I guess I never learned to ask.”"
+      },
+      {
+        "delivery": "cast",
+        "text": "He doesn't say where home is."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let him keep that one",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.broski-home"
+          }
+        ]
+      },
+      {
+        "label": "Ask what he misses",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-012-1-c14-toast",
+    "title": "Toast",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-012-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "On the toaster: OUT OF ORDER. USE BROSKI. ASK FIRST. Under it, smaller: HE SAYS YES TO TOAST."
+      }
+    ],
+    "options": [
+      {
+        "label": "Make toast, asking first",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Fix the toaster instead",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-012-1-c15-bonus",
+    "title": "Bonus for Maximum Heat",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-012-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "SPONSOR BONUS: 500 FOR MAXIMUM HEAT. 0 FOR SAFE HEAT. 0 FOR ASKING. CURRENCY: UNCLEAR."
+      }
+    ],
+    "options": [
+      {
+        "label": "File it under “no thank you”",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Send it back unsigned",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-012-1-c16-two-permits",
+    "title": "Two Permits",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-012-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Policy: one permit per fire. Broski now has two: the sponsor's, and Bento's kitchen pass. He asks to keep one."
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep the kitchen pass",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep both for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-012-1-c17-promoter",
+    "title": "The Promoter",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-012-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "The Retreat's promoter would like a word with the headliner. He has brought a flame-proof suit, for himself."
+      }
+    ],
+    "options": [
+      {
+        "label": "Meet him on the mat",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Send back the suit",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-012-1-c18-front-office",
+    "title": "FRONT OFFICE",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-012-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "The sponsor's letter came through the front office. It carries the ordinary rubber stamp, FRONT OFFICE, and nothing else."
+      }
+    ],
+    "options": [
+      {
+        "label": "Lay it beside last season's bills",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.broski-plain-stamp"
+          }
+        ]
+      },
+      {
+        "label": "File it with the permit",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  }
+]
