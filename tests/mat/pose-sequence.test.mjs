@@ -69,3 +69,14 @@ test("a fresh pose turns in, a frame of a moment in progress pops, and reduced m
     for (const frame of poseSequence(main, { damage: 9 }, all, 1200)) assert.ok(frame.ms >= MIN_POSE_MS, `${main} ${frame.pose} ${frame.ms}ms`);
   }
 });
+
+test("the computer waits out the moment on screen and its rest, else only as long as a card takes to land", async () => {
+  const { botWait, BOT_THINK_MS, BOT_THINK_STILL_MS, BEAT_GAP_MS } = await import("../../app/mat/pose-sequence.ts");
+  const { CARD_MOTION_DURATION } = await import("../../app/cards/card-motion.ts");
+  assert.ok(BOT_THINK_MS >= Math.max(...Object.values(CARD_MOTION_DURATION)) + 80, "a purchase's card flight is never cut off by the next move");
+  assert.ok(BOT_THINK_MS < 650, "a quiet step is quicker than it was");
+  assert.equal(botWait(0, false), BOT_THINK_MS);
+  assert.equal(botWait(1200, false), 1200 + BEAT_GAP_MS, "owner decision 153: the whole moment, then a 250 ms rest");
+  assert.equal(botWait(0, true), BOT_THINK_STILL_MS);
+  assert.equal(botWait(700, true), 700, "reduced motion holds the still moment, with no extra rest");
+});

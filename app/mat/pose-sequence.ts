@@ -3,6 +3,7 @@
 import type { PoseId } from "./pose-ids.ts";
 import type { PoseMoment } from "./pose-map.ts";
 import { HEAVY_DAMAGE, sequenceFor, type PoseFrame } from "./pose-map.ts";
+import { CARD_MOTION_LONGEST_MS } from "../cards/card-motion.ts";
 
 /**
  * A moment as a few frames: a lead-in, the pose itself, and a follow-through. Lead-ins and follow-throughs are
@@ -37,6 +38,15 @@ export function poseChange(heldMs: number, still: boolean): PoseChange {
 type BeatMoment = { kinds: (PoseMoment["vfx"] | undefined)[]; damage?: number; cue?: boolean };
 /** The quiet gap after a moment before the computer makes its next move, so one beat never cuts into the next. */
 export const BEAT_GAP_MS = 250;
+/** The computer's pause before a move that follows nothing on screen (a phase it passes, a purchase, a Combo it learns):
+ * long enough for a card's flight to land (the longest card motion, 530 ms), no longer. It was 650. */
+export const BOT_THINK_MS = CARD_MOTION_LONGEST_MS;
+/** With reduced motion no card flies: the computer pauses only long enough for its move to be seen. */
+export const BOT_THINK_STILL_MS = 150;
+/** How long the computer waits before its next move: the moment still on screen and its rest, or else a short think. */
+export function botWait(beatLeftMs: number, still: boolean): number {
+  return Math.max(still ? BOT_THINK_STILL_MS : BOT_THINK_MS, beatLeftMs + (still ? 0 : BEAT_GAP_MS));
+}
 /** The shortest a moment holds: long enough to read its cue banner. */
 const READ_MS = 1100;
 /** With reduced motion a moment is one still frame and a fade, held just long enough to read. */

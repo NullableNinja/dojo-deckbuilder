@@ -24,13 +24,17 @@ const OPTIONS = {
   seed: Number(flag("--seed", 20261218)),
   cpu: Number(flag("--cpu", 4)),
   out: flag("--out", join(ROOT, "reports/play-pacing.json")),
+  // Also checks each hand pick's own frame (aria-pressed and focus at once, the standing card a frame later, nothing
+  // around it moving). It reads layout in the frame, so its tap timings are not the ones to report.
+  checkFan: args.includes("--check-fan"),
 };
 const BOUT_LIMIT_MS = 20 * 60_000;
 const STEP_LIMIT = 1500;
 const RESULT_TEXT = /Incident Report|K\.O\. Poster/;
 
-/** In the page, before the app: seeded randomness, Event Timing by interaction, and the dock's wait state over time. */
-function instruments(seed) {
+/** In the page, before the app (one self-contained function: Playwright sends only its source): seeded randomness, Event
+ * Timing by interaction, the dock's wait state over time and, with --check-fan, each hand pick's frames. */
+function instruments({ seed, checkFan }) {
   let state = seed >>> 0;
   Math.random = () => { state = (state * 1664525 + 1013904223) >>> 0; return state / 4294967296; };
   const pacing = { interactions: new Map(), waits: [], label: null };
@@ -50,6 +54,27 @@ function instruments(seed) {
     requestAnimationFrame(watch);
   };
   requestAnimationFrame(watch);
+  if (checkFan) watchPicks(pacing);
+
+  /** For each tap on a hand card: what its first frame showed, and how many frames later the standing card stood. */
+  function watchPicks(pacing) {
+    pacing.picks = [];
+    document.addEventListener("click", (event) => {
+      const card = event.target instanceof Element ? event.target.closest(".pm-slot .pm-card") : null;
+      if (!card || card.getAttribute("aria-pressed") === "true") return;
+      const around = () => [card.closest("ol"), document.querySelector(".pm-dock")].map((element) => Math.round(element?.getBoundingClientRect().top ?? -1));
+      requestAnimationFrame(() => {
+        const first = { pressed: card.getAttribute("aria-pressed") === "true", focused: document.activeElement === card, standing: Boolean(document.querySelector(".pm-stand")), around: around() };
+        let frames = 0;
+        const wait = () => {
+          frames += 1;
+          if (document.querySelector(".pm-stand") || frames > 60) pacing.picks.push({ ...first, standsAfter: frames, aroundAfter: around() });
+          else requestAnimationFrame(wait);
+        };
+        requestAnimationFrame(wait);
+      });
+    }, true);
+  }
 }
 
 /** A step that may find nothing to do (a sheet closed itself, a button went away): whether it happened. */
@@ -84,7 +109,7 @@ async function step(page) {
 
 async function playBout(browser) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, serviceWorkers: "block", ignoreHTTPSErrors: true });
-  await context.addInitScript(instruments, OPTIONS.seed);
+  await context.addInitScript(instruments, { seed: OPTIONS.seed, checkFan: OPTIONS.checkFan });
   const page = await context.newPage();
   page.setDefaultTimeout(60_000);
   const cdp = await context.newCDPSession(page);
@@ -108,17 +133,26 @@ async function playBout(browser) {
       await page.waitForTimeout(did ? 120 : 250);
     }
     const boutMs = Date.now() - started;
-    const { interactions, waits, rounds } = await page.evaluate(() => ({ interactions: [...window.__pacing.interactions.values()], waits: window.__pacing.waits, rounds: document.querySelector(".pm-decision-owner small")?.textContent ?? "" }));
-    return { boutMs, actions, interactions, waits, rounds };
+    const { interactions, waits, rounds, picks } = await page.evaluate(() => ({ interactions: [...window.__pacing.interactions.values()], waits: window.__pacing.waits, rounds: document.querySelector(".pm-decision-owner small")?.textContent ?? "", picks: window.__pacing.picks }));
+    return { boutMs, actions, interactions, waits, rounds, picks };
   } finally {
     await context.close();
     server.close();
   }
 }
 
+/** The fan's contract for a pick (docs/decisions/speed-battle.md, B22): the pick answers in its own frame. */
+function reportPicks(picks) {
+  const count = (test) => picks.filter(test).length;
+  const shifts = picks.map((pick) => pick.around.map((top, index) => pick.aroundAfter[index] - top)).filter((shift) => shift.some(Boolean));
+  const moved = shifts.length;
+  if (moved) console.log(`Shifts (fan top, dock top), px: ${shifts.map((shift) => shift.join("/")).join(" ")}`);
+  console.log(`\nHand picks checked: ${picks.length}. Pressed in the first frame: ${count((pick) => pick.pressed)}; focused: ${count((pick) => pick.focused)}; standing card already up: ${count((pick) => pick.standing)}; up within 2 frames: ${count((pick) => pick.standsAfter <= 2)}; fan or dock moved when it stood: ${moved}.`);
+}
+
 const summary = (values) => ({ n: values.length, p50: round(quantile(values, 0.5)), p95: round(quantile(values, 0.95)), max: round(Math.max(0, ...values)) });
 
-function report({ boutMs, actions, interactions, waits, rounds }) {
+function report({ boutMs, actions, interactions, waits, rounds, picks }) {
   const byLabel = {};
   for (const { duration, label } of interactions) (byLabel[label ?? "other"] ??= []).push(duration);
   console.log(`\nScripted hand-played Quick Duel (390x844, CPU ${OPTIONS.cpu}x, seed ${OPTIONS.seed}): ${round(boutMs / 1000)} s to the result (${rounds.trim()}).`);
@@ -127,6 +161,7 @@ function report({ boutMs, actions, interactions, waits, rounds }) {
   for (const [label, values] of Object.entries(byLabel).sort()) { const s = summary(values); console.log(`| ${label} | ${s.n} | ${s.p50} | ${s.p95} | ${s.max} |`); }
   const turns = summary(waits.filter((ms) => ms > 150));
   console.log(`\nOpponent turns (dock waiting): ${turns.n}, p50 ${round(turns.p50 / 1000, 2)} s, p95 ${round(turns.p95 / 1000, 2)} s, max ${round(turns.max / 1000, 2)} s; ${round(waits.reduce((sum, ms) => sum + ms, 0) / 1000)} s in all.`);
+  if (picks) reportPicks(picks);
   return { byLabel: Object.fromEntries(Object.entries(byLabel).map(([label, values]) => [label, summary(values)])), opponentTurns: turns };
 }
 
