@@ -138,7 +138,7 @@ type QuarterMark = { quarter: number; merit: number; claimed: boolean; rewards: 
  * "timesheet" line, what was charged to the Timesheet, what did not fit, and the meter after it. `bank`: the
  * "paid-time-off" line, what Paid Time Off is left after this match drew its bonus.
  */
-export type PayrollLine = { id: string; merit: number; counted?: number; tickets: number; stubs: number; times?: number; cap?: number; tier?: string; dispatched?: boolean; multiplier?: { kind: "difficulty" | "stage" | "effort"; key: string; value: number } | null; turns?: number; autoTurns?: number; unwatchedTurns?: number; watchedSpeeds?: Record<string, number>; rate?: number; asHand?: boolean; source?: TimesheetSource; charged?: number; asked?: number; short?: number; unpaid?: boolean; used?: number; allowance?: number; carried?: number; bank?: number; wins?: number };
+export type PayrollLine = { id: string; merit: number; counted?: number; tickets: number; stubs: number; times?: number; cap?: number; tier?: string; dispatched?: boolean; multiplier?: { kind: "difficulty" | "stage" | "effort"; key: string; value: number } | null; turns?: number; autoTurns?: number; unwatchedTurns?: number; watchedSpeeds?: Record<string, number>; rate?: number; asHand?: boolean; share?: number; slotPays?: number; finishes?: number; source?: TimesheetSource; charged?: number; asked?: number; short?: number; unpaid?: boolean; used?: number; allowance?: number; carried?: number; bank?: number; wins?: number };
 type StampEarned = { key: string; stamp: string; unlocks: string };
 export type StampRung = { id: string; name: string; plays: number; wins: number; unlocks: string };
 export type Payroll = {
@@ -268,7 +268,7 @@ type Economy = {
   /** Book the wallet's unbooked change to `source` (default: the copy's own) in its ledger. */
   bookWallet(state: CareerState, source?: string): CareerState;
   /** The Merit share a story chapter's bouts pay now (earnRules.storyReplay): 1, then 0.5 for the first replay, then 0. */
-  chapterReplayShare(state: CareerState, event: string, chapter: string, finishedBefore?: number): number;
+  chapterReplayShare(state: CareerState, event: string, chapter: string, finishedBefore?: number, slot?: string): number;
 };
 
 /** A finished Corporate Ladder run's commendation. `timesheetSource`: who played its auto bouts (default the one-tap auto-battle); `unpaid`: Keep going unpaid. */

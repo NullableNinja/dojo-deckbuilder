@@ -3,10 +3,11 @@
  * paid before. Two counts, the lower share wins:
  * - the chapter's finishes (`meritShares[finishes so far]`; owner, Dec 12: "maybe 1 replay for 50% and then subsequent
  *   replays gain no merit");
- * - the fight's own pays across runs (`slotShares[pays so far]`, lead's call, Dec 22): each fight of a chapter (its
- *   `slot`: lap, board tile or the run's nth event fight, and kind) pays in full once, half once, then nothing, whether
- *   or not the chapter was won, so Story pays for its content once over. A fight that has paid before pays no Tickets
- *   or Stubs.
+ * - the fight's own pays across runs (`slotShares[pays so far]`, lead's calls, Dec 22): each fight of a chapter (its
+ *   `slot`, engine/story/spaces.mjs boutSlot) pays in full once, half once, then nothing, whether or not the chapter
+ *   was won, so Story pays for its content once over. Wins and losses keep separate counts, so a loss never uses up
+ *   the win's pay (a boss lost, then won on a Spare Uniform, pays the win in full). A win that has paid before pays no
+ *   Tickets or Stubs.
  * Part of createEconomy (collection.mjs): a function that takes `e` reads the economy context. Pure.
  */
 
@@ -15,7 +16,7 @@ const shareAt = (shares, index) => shares[Math.min(index, shares.length - 1)] ??
 
 /**
  * The share a story chapter's bout pays. `key` is the chapter under its event kind and `slotKey` the fight within it
- * (null when the receipt names no slot); both null for any other match.
+ * and its result (null when the receipt names no slot); both null for any other match.
  */
 export function replayShare(e, state, receipt) {
   const rules = e.earn.storyReplay;
@@ -24,16 +25,19 @@ export function replayShare(e, state, receipt) {
   // A chapter won before the career counted finishes is known to its mode: the receipt says so (`finishedBefore`).
   const finishes = Math.max(count(state.storyFinishes?.[key]), count(receipt.finishedBefore));
   const chapterShare = shareAt(rules.meritShares ?? [1], finishes);
-  const slotKey = typeof receipt.slot === "string" && receipt.slot ? `${key}:${receipt.slot}` : null;
+  const slotKey = typeof receipt.slot === "string" && receipt.slot ? `${key}:${receipt.slot}:${receipt.result === "win" ? "win" : "loss"}` : null;
   const slotPays = slotKey ? count(state.storySlots?.[slotKey]) : 0;
   const slotShare = slotKey ? shareAt(rules.slotShares ?? [1], slotPays) : 1;
   return { key, slotKey, finishes, slotPays, share: Math.min(chapterShare, slotShare), slotShare };
 }
 
-/** What a story chapter's bouts pay now, as a share of their Merit (1 for a chapter never finished). */
-export function chapterReplayShare(e, state, event, chapter, finishedBefore = 0) {
+/**
+ * What a story chapter's bouts pay now if won, as a share of their Merit (1 for a chapter never finished): with
+ * `slot`, that fight's own share too.
+ */
+export function chapterReplayShare(e, state, event, chapter, finishedBefore = 0, slot = undefined) {
   const { replayShare } = e;
-  return replayShare(state, { event, chapter, finishedBefore }).share;
+  return replayShare(state, { event, chapter, finishedBefore, result: "win", ...(slot ? { slot } : {}) }).share;
 }
 
 /** The career's fight pays with one more for `slotKey`. */

@@ -1,54 +1,56 @@
 # Design note: Story Mode against the level curve (December 2026)
 
 For the lead's decision before Act III opens. Lead's goal (Dec 22): a full first Story play-through, by hand, should land
-at about **70% of the top Clearance Level**. Today it would land at 271% once every act ships.
+at about **70% of the top Clearance Level**. Today it would land at 205–271% once every act ships.
 
 ## Where it stands
 
-`scripts/measure/story-credit-measure.mjs` plays every chapter's board with the engine's autopilot and prices each
-fight met as a won Story bout played by hand, counted toward the level. One play-through is seed 1; the ceiling counts every
-fight slot met over 12 seeds at full plus half (`earnRules.storyReplay.slotShares`). The top Clearance Level is 41,750
-Merit counted.
+`scripts/measure/story-credit-measure.mjs` lists every chapter's fight slots from its structure and prices each through
+the payroll as a Story bout won by hand, counted toward the level. **One play-through** is each docket fight and the
+boss won once: the least a first run plays. A real first run also meets some Carbon challenges and event fights; one
+seeded autopilot run of every chapter (the script's earlier sampling version, in git history) met 561 bouts and counted
+113,046 (271%). The top Clearance Level is 41,750 Merit
+counted.
 
-| Act | Arcs | Chapters | Bouts, one play-through | Counted toward the level | Share of the curve |
-|---|---|---|---|---|---|
-| I | 5 | 5 | 20 | 3,107 | 7.4% |
-| II | 9 | 27 | 107 | 16,653 | 39.9% |
-| III | 8 | 32 | 120 | 22,872 | 54.8% |
-| IV | 6 | 24 | 102 | 20,682 | 49.5% |
-| V | 8 | 32 | 104 | 24,184 | 57.9% |
-| VI | 6 | 24 | 108 | 25,548 | 61.2% |
-| **All** | 42 | 144 | 561 | 113,046 | **270.8%** |
+| Act | Chapters | One play-through (docket) | Share of the curve |
+|---|---|---|---|
+| I | 5 | 2,295 | 5.5% |
+| II | 27 | 12,393 | 29.7% |
+| III | 32 | 17,696 | 42.4% |
+| IV | 24 | 14,400 | 34.5% |
+| V | 32 | 22,208 | 53.2% |
+| VI | 24 | 16,656 | 39.9% |
+| **All** | 144 | 85,648 | **205.1%** |
 
-A Story bout counts about 201 toward the level on average (a win at its difficulty with Story's effort bonus, x1.9).
-The 70% target is 29,225, so the whole play-through needs to count about **0.26x** what it counts today: about 52 a
-bout on average. Live today (the arcs players can play) is 11.5% for one play-through, so nothing has to change until more acts
-open.
+So a first play-through counts 2.05x (docket only) to about 2.7x (a typical run) the whole curve. To land at about 70%
+by hand, Story's per-bout level credit has to fall to about **0.26–0.34x** of today's. Live today (the arcs players can
+play) is 8.8% for the docket, so nothing has to change until more acts open.
 
 ## Options
 
-**A. Story pays by an act budget (recommended).** Each act gets a share of the 70% as data: Act I keeps today's pay
-(7.4%), and each of Acts II–VI gets 12.5%, about 69.9% in all. Each act's bouts are paid at `budget ÷ that act's
-measured first play-through`, a multiplier on Story's Merit lines kept in `content/packs.json` by act. Per bout that is
-about:
+**A. Story pays by an act budget (recommended).** Each act gets a share of the curve as data, and its bouts are paid at
+`budget ÷ that act's docket play-through` (a multiplier on Story's Merit lines, by act, in `content/packs.json`).
+Budgets are set on the docket, with headroom for the Carbon and event fights a real run adds (about 1.3x): Act I keeps
+today's pay (5.5%), and each of Acts II–VI gets 10% of the docket, so about 55.5% docket and about 72% for a typical
+first run.
 
-| Act | Budget | Multiplier | A bout counts about |
-|---|---|---|---|
-| I | 7.4% (today) | 1.00 | 155 → 155 |
-| II | 12.5% (5,219) | 0.31 | 156 → 49 |
-| III | 12.5% | 0.23 | 191 → 43 |
-| IV | 12.5% | 0.25 | 203 → 51 |
-| V | 12.5% | 0.22 | 233 → 50 |
-| VI | 12.5% | 0.20 | 237 → 48 |
+| Act | Docket budget | Multiplier |
+|---|---|---|
+| I | 5.5% (today) | 1.00 |
+| II | 10% (4,175) | 0.34 |
+| III | 10% | 0.24 |
+| IV | 10% | 0.29 |
+| V | 10% | 0.19 |
+| VI | 10% | 0.25 |
 
-- **For:** it is exact by construction, and a new act cannot break the curve: its budget is set, so its pay follows from it. Story still pays every way in full, and watching keeps its rules.
-- **Against:** a late Story bout pays about a third of a Quick Duel win, which the owner may read as "Story pays badly". The tickets and bonuses lines would need the same scale or Story becomes a Ticket farm.
+- **For:** it is exact for the docket by construction, and a new act cannot break the curve: its budget is set, so its pay follows from it. Story still pays every way in full, and watching keeps its rules.
+- **Against:** a late Story bout pays a fifth to a third of a Quick Duel win, which the owner may read as "Story pays badly". The tickets and bonuses lines would need the same scale or Story becomes a Ticket farm.
 
-**B. Merit stays, level credit scales.** A Story clearance weight of about 0.26 (data, by event kind). Merit is unchanged, so "203 Merit · 53 toward your level".
+**B. Merit stays, level credit scales.** A Story clearance weight of about 0.26–0.34 (data, by event kind). Merit is unchanged, so "203 Merit · about 60 toward your level".
 - **For:** it is the smallest change.
 - **Against:** it reads exactly like the per-bout penalty the owner complained about on Dec 22. Not recommended.
 
-**C. Stretch the curve.** Raise the level totals about 3.9x so 113,046 is 70%, and raise every other mode's pay the same.
+**C. Stretch the curve.** Raise the level totals about 3–3.9x so a first play-through is 70%, and raise every other mode's pay the same.
 - **For:** Story bouts keep their numbers.
 - **Against:** it is a rescale of the whole economy, curve revision 5 with its migration, re-pinned measures and a check of every reward table, for one mode's content. Not recommended unless the curve is being redone anyway.
 
@@ -58,6 +60,6 @@ about:
 
 ## Recommendation
 
-Option A, with the act budgets as data and a guard test: the measure's one-play-through share stays within 65–75%, and
-no act above its budget plus 10%. Decide the budgets before Act III goes live. Until then nothing changes: live Story
-is 11.5% of the curve.
+Option A, with the act budgets as data and a guard test: the measure's docket play-through stays within 50–60% of the curve
+(about 65–78% for a typical run), and no act above its budget plus 10%. Decide the budgets before Act III goes live. Until then nothing changes: live Story
+is 8.8% of the curve (docket).

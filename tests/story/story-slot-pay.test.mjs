@@ -1,7 +1,7 @@
 // Story replay pay is counted per fight, across runs (content/packs.json earnRules.storyReplay.slotShares; lead, Dec
-// 22): each fight of a chapter (its slot: lap, board tile or the run's nth event fight, and kind) pays in full once,
-// half once, then nothing, whether or not the chapter was won, so Story pays for its content once over. First-time pay
-// is unchanged.
+// 22): each fight of a chapter (its slot, keyed by the chapter's structure: the nth docket fight, the elite, the boss,
+// the lap's nth Carbon, an event's fight) pays its wins in full once, half once, then nothing, and its losses the same
+// on their own count, whether or not the chapter was won. First-time pay is unchanged.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createEconomy } from "../../engine/economy/collection.mjs";
@@ -42,12 +42,13 @@ function fileLostRun(state, bouts) {
 
 test("every bout names its fight, the same fight on every run whatever the seed", () => {
   const runs = [1, 2, 3, 4, 5].map(runBouts);
-  for (const bouts of runs) for (const setup of bouts) assert.match(setup.slot, /^lap\d+:[\w-]+:(fight|elite|carbon|boss)$/);
-  assert.ok(runs.every((bouts) => bouts.some((setup) => setup.slot === "lap3:t01:boss")), "the boss is one fight on every run");
+  for (const bouts of runs) for (const setup of bouts) assert.match(setup.slot, /^(fight\d+|elite\d+|boss|lap\d+:carbon\d+|event:[\w.-]+)$/);
+  assert.ok(runs.every((bouts) => bouts.some((setup) => setup.slot === "boss")), "the boss is one fight on every run");
+  assert.ok(runs.every((bouts) => bouts.filter((setup) => setup.kind === "fight" && !setup.slot.startsWith("event:")).every((setup, index) => setup.slot === `fight${index + 1}`)), "docket fights by their order, not their tile");
   assert.deepEqual(boutChapter(runs[0][0]).slot, runs[0][0].slot, "the receipt carries it");
 });
 
-test("a lost-boss loop of 10 runs pays at most 1.5x one run's fights", () => {
+test("a lost-boss loop of 10 runs pays at most 1.5x one run's fights (wins and losses each)", () => {
   const bouts = runBouts(2);
   let state = fresh();
   const first = fileLostRun(state, bouts);
@@ -74,8 +75,8 @@ test("across runs on different seeds, each fight pays in full once and half once
   assert.ok(total <= content * 1.5 + 1, `${total} against ${content} for the fights met`);
 });
 
-test("a fight's second pay is half its Merit and no Tickets; its third pays nothing; first-time pay is unchanged", () => {
-  const setup = { kind: "fight", chapterId: "parry-1", slot: "lap1:t18:fight" };
+test("a fight's second win pays half its Merit and no Tickets; its third pays nothing; first-time pay is unchanged", () => {
+  const setup = { kind: "fight", chapterId: "parry-1", slot: "fight1" };
   const plain = economy.applyMatchResult(fresh(), { ...receiptFor(setup, "win"), slot: undefined }).payroll;
   let state = fresh();
   const pays = [];
@@ -83,36 +84,80 @@ test("a fight's second pay is half its Merit and no Tickets; its third pays noth
   assert.deepEqual([pays[0].merit, pays[0].tickets], [plain.merit, plain.tickets], "first time: as before");
   // Against a fight never paid, filed from the same career (so day bonuses and the streak are the same).
   const before = economy.applyMatchResult(fresh(), receiptFor(setup, "win")).state;
-  const unpaid = economy.applyMatchResult(before, receiptFor({ ...setup, slot: "lap1:a2:elite" }, "win")).payroll;
+  const unpaid = economy.applyMatchResult(before, receiptFor({ ...setup, slot: "elite1" }, "win")).payroll;
   const again = economy.applyMatchResult(before, receiptFor(setup, "win")).payroll;
   assert.equal(again.merit, unpaid.lines.filter((line) => line.id !== "story-replay").reduce((sum, line) => sum + Math.round(line.merit / 2), 0));
   assert.deepEqual([again.tickets, again.stubs], [0, 0]);
+  assert.equal(again.lines.find((line) => line.id === "story-replay").slotPays, 1);
   assert.equal(pays[2].merit, 0);
   assert.ok(pays[1].counted <= pays[1].merit, "level credit follows the Merit paid");
-  assert.equal(state.storySlots["saga:parry-1:lap1:t18:fight"], 3);
-  // A loss counts as a pay too: the fight was played.
-  const lost = economy.applyMatchResult(fresh(), receiptFor({ ...setup, slot: "lap1:t04:fight" }, "loss")).state;
-  assert.equal(lost.storySlots["saga:parry-1:lap1:t04:fight"], 1);
+  assert.equal(state.storySlots["saga:parry-1:fight1:win"], 3);
+});
+
+test("a loss never uses up the win: a boss lost, then won on a Spare Uniform, pays the win in full on a first play", () => {
+  const boss = { kind: "boss", chapterId: "parry-1", slot: "boss" };
+  const lostFirst = economy.applyMatchResult(fresh(), receiptFor(boss, "loss")).state;
+  const retry = economy.applyMatchResult(lostFirst, receiptFor(boss, "win")).payroll;
+  const straight = economy.applyMatchResult(lostFirst, receiptFor({ ...boss, slot: "elite1" }, "win")).payroll;
+  assert.equal(retry.merit, straight.merit, "the retry's win pays what a win never paid before pays");
+  assert.equal(retry.tickets, straight.tickets);
+  assert.ok(retry.tickets > 0, "and its Ticket");
+  assert.ok(!retry.lines.some((line) => line.id === "story-replay"));
+  // Losses keep their own count: full, half, then nothing, so losing over and over stays bounded.
+  let state = fresh();
+  const losses = [];
+  for (let time = 0; time < 3; time += 1) { const { state: next, payroll } = economy.applyMatchResult(state, receiptFor(boss, "loss")); state = next; losses.push(payroll.merit); }
+  assert.ok(losses[0] > 0 && losses[1] < losses[0] && losses[2] === 0, `losses ${losses.join(", ")}`);
+});
+
+test("a routine fight lost on a run that never finishes, then won on a later run, pays the win in full", () => {
+  const fight = { kind: "fight", chapterId: "parry-1", slot: "fight1" };
+  const firstRun = economy.applyMatchResult(fresh(), receiptFor(fight, "loss")).state;
+  const later = economy.applyMatchResult(firstRun, receiptFor(fight, "win")).payroll;
+  const never = economy.applyMatchResult(firstRun, receiptFor({ ...fight, slot: "fight2" }, "win")).payroll;
+  assert.deepEqual([later.merit, later.tickets], [never.merit, never.tickets]);
+  // A loss counts as a pay of its own: the fight was played.
+  assert.equal(firstRun.storySlots["saga:parry-1:fight1:loss"], 1);
 });
 
 test("the rule is data: without slotShares a fight pays by its chapter's finishes alone", () => {
   const { storyReplay, ...earn } = economy.packs.earnRules;
   const { slotShares: _slotShares, ...chapterOnly } = storyReplay;
   const without = createEconomy({ ...economy.packs, earnRules: { ...earn, storyReplay: chapterOnly } }, [], null);
-  const setup = { kind: "fight", chapterId: "parry-1", slot: "lap1:t18:fight" };
+  const setup = { kind: "fight", chapterId: "parry-1", slot: "fight1" };
   let state = without.newCareer({ profileId: "slot-off", createdAt: "2027-03-01T09:00:00Z", rngSeed: 7 });
   state = without.applyMatchResult(state, receiptFor(setup, "win")).state;
   const second = without.applyMatchResult(state, receiptFor(setup, "win")).payroll;
-  const other = without.applyMatchResult(state, receiptFor({ ...setup, slot: "lap1:a2:elite" }, "win")).payroll;
+  const other = without.applyMatchResult(state, receiptFor({ ...setup, slot: "elite1" }, "win")).payroll;
   assert.equal(second.merit, other.merit);
 });
 
 test("a fight's pays survive a merge of two devices' copies (the larger count wins) and a save without any stays without", () => {
-  const setup = { kind: "fight", chapterId: "parry-1", slot: "lap1:t18:fight" };
+  const setup = { kind: "fight", chapterId: "parry-1", slot: "fight1" };
   const start = fresh();
   const once = economy.applyMatchResult(start, receiptFor(setup, "win")).state;
   const twice = economy.applyMatchResult(once, receiptFor(setup, "win")).state;
-  assert.equal(economy.mergeCareers(once, twice).storySlots["saga:parry-1:lap1:t18:fight"], 2);
-  assert.equal(economy.mergeCareers(twice, start).storySlots["saga:parry-1:lap1:t18:fight"], 2);
+  assert.equal(economy.mergeCareers(once, twice).storySlots["saga:parry-1:fight1:win"], 2);
+  assert.equal(economy.mergeCareers(twice, start).storySlots["saga:parry-1:fight1:win"], 2);
   assert.equal("storySlots" in economy.mergeCareers(start, start), false);
+});
+
+test("the content bounds the fights: every fight met over 40 seeded runs is one of the chapter's structural slots", async () => {
+  const { chapterSlots } = await import("../../scripts/measure/story-credit-measure.mjs");
+  const known = new Set(chapterSlots(ENV.pkg, "parry-1").map((entry) => entry.slot));
+  for (let seed = 1; seed <= 40; seed += 1) for (const setup of runBouts(seed)) assert.ok(known.has(setup.slot), `seed ${seed}: ${setup.slot} is not in the content's slots`);
+});
+
+test("the payroll names a replayed fight's pay: half pay, then no Merit", async () => {
+  await import("../helpers/tsx-hooks.mjs");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { createElement } = await import("react");
+  const { PayrollReceipt } = await import("../../app/career/career-payroll.tsx");
+  const setup = { kind: "fight", chapterId: "parry-1", slot: "fight1" };
+  let state = fresh();
+  const slips = [];
+  for (let time = 0; time < 3; time += 1) { const { state: next, payroll } = economy.applyMatchResult(state, receiptFor(setup, "win")); state = next; slips.push(renderToStaticMarkup(createElement(PayrollReceipt, { payroll, ceremony: false, motion: "reduce" }))); }
+  assert.doesNotMatch(slips[0], /Replayed/);
+  assert.match(slips[1], /Replayed fight: half pay/);
+  assert.match(slips[2], /Replayed fight: no Merit/);
 });
