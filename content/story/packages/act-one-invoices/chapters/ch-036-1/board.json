@@ -28,7 +28,8 @@
       "kind": "witness",
       "x": 11.74,
       "y": 83.65,
-      "objective": true
+      "objective": true,
+      "label": "A test log to back up"
     },
     {
       "id": "t04",
@@ -106,7 +107,8 @@
       "kind": "witness",
       "x": 83.1,
       "y": 9.53,
-      "objective": true
+      "objective": true,
+      "label": "A test log to back up"
     },
     {
       "id": "t15",
@@ -149,7 +151,9 @@
       "id": "t20",
       "kind": "treasure",
       "x": 88.1,
-      "y": 72.94
+      "y": 72.94,
+      "objective": true,
+      "label": "A test log to back up"
     },
     {
       "id": "t21",
@@ -190,7 +194,8 @@
       "x": 50.48,
       "y": 48.01,
       "wing": "side-office",
-      "objective": true
+      "objective": true,
+      "label": "A test log to back up"
     },
     {
       "id": "a4",

@@ -38,6 +38,7 @@ import { CardPicture } from "../mat/mat-parts";
 import { sessionCard, type CardNameSource } from "../mat/session-card-name.ts";
 import { caseNumber, resultView, withClaimedPrimary, type ResultStamp, type ResultTile } from "./result-view-model.ts";
 import { navigate } from "../shell/routing";
+import { ModeButton } from "../play/mode-link";
 import { senseiReview } from "../learn/sensei-review.ts";
 import { SenseiReviewPanel } from "../learn/sensei-review-ui";
 import { fighterIllustrationUrl } from "../cards/card-art";
@@ -182,7 +183,6 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
     else if (id === "setup") onExit();
     else if (id === "first-pack") firstPack.open();
     else if (id === "fundamentals") navigate({ page: "fundamentals" });
-    else if (id === "cards") navigate({ page: "cards" });
     else if (id === "return" && view.primary.id === "return") window.location.hash = returnTo ? returnTo.hash : view.primary.hash;
   };
   const tile = (which: ResultTile, from: HTMLElement) => {
@@ -261,7 +261,9 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
           <footer className="mr-dock">
             {practiceReplay
               ? <button type="button" className="mr-btn mr-btn-secondary" onClick={() => navigate({ page: "replay", code: practiceReplay.code })}>Back to move {practiceReplay.move}</button>
-              : actions.secondary && <button type="button" className="mr-btn mr-btn-secondary" onClick={() => press(actions.secondary!.id)}>{actionLabel(actions.secondary)}</button>}
+              : actions.secondary?.id === "cards"
+                ? <ModeButton route={{ page: "cards" }} className="mr-btn mr-btn-secondary" lockedClassName="mr-locked">{actionLabel(actions.secondary)}</ModeButton>
+                : actions.secondary && <button type="button" className="mr-btn mr-btn-secondary" onClick={() => press(actions.secondary!.id)}>{actionLabel(actions.secondary)}</button>}
             <button type="button" className="mr-btn mr-btn-primary" onClick={() => press(actions.primary.id)}>{actionLabel(actions.primary)}{actions.primary.id !== "rematch" && <span aria-hidden="true"> →</span>}</button>
           </footer>
         </TermScope>
@@ -400,8 +402,8 @@ function LevelLine({ pay }: { pay: Payroll }) {
   const milestone = progress.maxed ? undefined : progress.quarters.find((mark) => !mark.claimed);
   const next = milestone ? { at: milestone.quarter, words: milestone.rewards.map(rewardLabel).join(", ") } : { at: 100, words: clearanceGoalLabel(progress) };
   return <div className="mr-meter">
-    <p className="mr-meter-label"><b><Term id="clearance-level">Clearance Level</Term> {progress.level}</b><span>{now.toLocaleString()} / {progress.next.toLocaleString()}</span></p>
-    <p className="mr-receipt-note">{Math.max(0, progress.next - now).toLocaleString()} points to {clearanceGoalLabel(progress)}.</p>
+    <p className="mr-meter-label"><b><Term id="clearance-level">Clearance Level</Term> {progress.level}</b><span>{(now - progress.floor).toLocaleString()} / {progress.span.toLocaleString()}</span></p>
+    <p className="mr-receipt-note">{Math.max(0, progress.next - now).toLocaleString()} Merit to {clearanceGoalLabel(progress)}.</p>
     <span className="mr-meter-track">
       {gained > 0 && <span className="mr-meter-gain-tag" style={{ left: `${Math.min(Math.max(after, 8), 92)}%` }} aria-hidden="true">+{gained.toLocaleString()}</span>}
       <span className="mr-meter-bar" role="img" aria-label={`${Math.round(after)} per cent of the way to ${clearanceGoalLabel(progress, true)}${gained > 0 ? `, ${gained.toLocaleString()} points from this match` : ""}`}>

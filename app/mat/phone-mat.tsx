@@ -20,7 +20,7 @@ import type { EngineCard } from "./clash-engine.ts";
 import type { EngineAction, EngineGame, EnginePending, EngineSeat } from "./engine-session.ts";
 import { phoneSeatLabel } from "./seat-label";
 import { useFighterRank } from "../forge/fighter-rank";
-import { DockButton, MomentumMeter, OfferChip, OpponentRing, PHASE_WORD, StatGlyph, phaseWord, bossTitle, healthTier, hpValueText, useHpTrail, type DeskView, type MatButton, type MatCard, type MatExtras, type Vfx } from "./mat-parts";
+import { DockButton, MomentumMeter, HabitChip, OfferChip, OpponentRing, PHASE_WORD, StatGlyph, phaseWord, bossTitle, healthTier, hpValueText, useHpTrail, type DeskView, type MatButton, type MatCard, type MatExtras, type Vfx } from "./mat-parts";
 import { seatStats, statusLabels, type Exchange, type MatPhase, type PreviewLine } from "./mat-view.ts";
 import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
 import { DurabilityStamp, useWearTable, WearGlyph } from "./durability-parts";
@@ -295,7 +295,7 @@ function PhoneDock({ decision, buttons, extras, tags, tag, seat, game, commit, i
   });
   const railRef = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(0);
-  const chipCount = chips.length + extras.scene.length + extras.combos.length + extras.offers.length;
+  const chipCount = chips.length + extras.scene.length + extras.habits.length + extras.combos.length + extras.offers.length;
   const updateMore = () => {
     const rail = railRef.current;
     if (!rail) { setMore(0); return; }
@@ -310,7 +310,7 @@ function PhoneDock({ decision, buttons, extras, tags, tag, seat, game, commit, i
     observer.observe(rail);
     return () => observer.disconnect();
   }, [chipCount]);
-  const settle = useDockSettle(dockSignature(shown, [...extras.offers, ...extras.combos, ...chips, ...extras.scene]));
+  const settle = useDockSettle(dockSignature(shown, [...extras.offers, ...extras.combos, ...chips, ...extras.scene, ...extras.habits]));
   return <footer className="pm-dock" aria-label="Next legal action" {...settle}>
     <div className={`pm-decision is-${decision.priority}`} role="status" aria-live="polite">
       <span className="pm-decision-owner">{decision.owner} <small>· Round {game.round}</small></span>
@@ -326,6 +326,7 @@ function PhoneDock({ decision, buttons, extras, tags, tag, seat, game, commit, i
       {extras.combos.map((chip) => <button type="button" key={chip.id} className="is-combo" onClick={chip.run} title={chip.title} aria-label={`Use Combo: ${chip.label}. ${chip.kicker}. ${chip.title ?? ""}`}><span>{chip.kicker}</span><b>{chip.label}</b></button>)}
       {chips.map((chip) => <button type="button" key={chip.id} onClick={chip.run} title={chip.title}><span>{chip.kicker}</span><b>{chip.label}</b></button>)}
       {extras.scene.map((chip) => <button type="button" key={chip.id} className="is-scene" onClick={chip.run} title={chip.title} aria-label={`Use the scene: ${chip.label}. ${chip.title ?? ""}`}><span>{chip.kicker}</span><b>{chip.label}</b></button>)}
+      {extras.habits.map((chip) => <HabitChip key={chip.id} chip={chip} />)}
     </div>}
   </footer>;
 }

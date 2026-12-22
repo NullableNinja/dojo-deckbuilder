@@ -18,11 +18,14 @@ export const arcIsLive = (sagaMeta, arc) => Boolean(arc) && (!staged(sagaMeta) |
 /** Whether an indexed package's arc is live. */
 export const arcLive = (pkg, arcId) => arcIsLive(pkg.meta.saga, pkg.arcs.get(arcId));
 
-/** The first act, in the Saga's order, that is not live yet (its name), or null when every act is (or nothing is staged). */
+/**
+ * The act of the first arc, in the Saga's order, that is not live yet (its name): an act that ships case by case is
+ * still the one coming soon until its last case is live. Null when every arc is live (or nothing is staged).
+ */
 export function nextComingSoonAct(pkg) {
-  const sagaMeta = pkg.meta.saga;
-  if (!staged(sagaMeta)) return null;
-  return (sagaMeta.acts ?? Object.keys(sagaMeta.actStatus)).find((act) => !actIsLive(sagaMeta, act)) ?? null;
+  if (!staged(pkg.meta.saga)) return null;
+  const order = pkg.meta.saga.arcs ?? [...pkg.arcs.keys()];
+  return pkg.arcs.get(order.find((id) => pkg.arcs.has(id) && !arcLive(pkg, id)))?.act ?? null;
 }
 
 /** Throws when a run would start in an arc players may not play (the store's way into a board). */

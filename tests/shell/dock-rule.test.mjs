@@ -12,11 +12,23 @@ const shell = read("app/shell/shell.css");
 
 test("PLAY's rise is one token, and the pinned bottom is derived from it", () => {
   assert.match(shell, /--pf-fab-rise: 12px;/);
-  assert.match(shell, /--pf-pinned-bottom: calc\(var\(--pf-thumb-bar-space\) \+ var\(--pf-fab-rise\) \+ 8px \+ var\(--pf-dock-space, 0px\)\);/);
+  assert.match(shell, /--pf-fab-overhang: calc\(var\(--pf-fab-rise\) \+ 8px\);/, "PLAY's reach over the bar: its rise and its current-page marker");
+  assert.match(shell, /--pf-pinned-bottom: calc\(var\(--pf-thumb-bar-space\) \+ var\(--pf-fab-overhang\) \+ var\(--pf-dock-space, 0px\)\);/);
+  assert.match(shell, /\.site-frame \{ padding-bottom: calc\(var\(--pf-thumb-bar-space\) \+ var\(--pf-fab-overhang\) \+ var\(--pf-dock-space, 0px\)\); \}/, "a page's foot clears the stamp (mobile re-score #2)");
+  assert.match(shell, /scroll-padding-bottom: calc\(var\(--pf-thumb-bar-space\) \+ var\(--pf-fab-overhang\) \+/, "focus lands clear of the stamp");
   assert.match(shell, /:root:has\(\.site-frame--match\) \{[^}]*--pf-fab-rise: 0px;/, "no rise when the bar is gone");
   assert.match(shell, /--pf-shell-bar: 48px; --pf-fab-rise: 4px;/, "short landscape phones raise PLAY 4px");
   assert.match(shell, /\.pf-pinned-cta, \.play-ready \{ bottom: var\(--pf-pinned-bottom\); \}/);
-  assert.match(shell, /div\.pf-pinned-cta \{ background: var\(--pf-canvas\);/);
+  assert.match(shell, /div\.pf-pinned-cta \{ background: var\(--pf-canvas\); box-shadow: 0 0 0 var\(--pf-pinned-collar\) var\(--pf-canvas\); \}/);
+  assert.match(shell, /--pf-pinned-collar: 8px;/, "one collar width for every pinned row (A11Y-K1)");
+});
+
+test("a pinned row's canvas collar takes taps, so none reach a control it hides (A11Y-K1)", () => {
+  assert.match(read("app/ui/globals.css"), /div\.pf-pinned-cta::after \{ content: ""; position: absolute; inset: calc\(-1 \* var\(--pf-pinned-collar, 0px\)\); z-index: -1; \}/, "a painted collar gets a hit area as wide");
+  assert.match(read("app/play/play-phone.css"), /\.play-phone-launch::after \{ content: ""; position: absolute; inset: calc\(-1 \* var\(--pf-pinned-collar\)\); z-index: -1; \}/, "Play's launch bar too");
+  const friends = read("app/play/friends.css"), at = friends.lastIndexOf(".friend-panel .friend-start-dock {"), rule = friends.slice(at, friends.indexOf("}", at));
+  assert.doesNotMatch(rule, /box-shadow: 0 0 0/, "the Start duel dock pads its collar, so axe sees the field it covers");
+  assert.match(rule, /margin: calc\(-1 \* var\(--pf-pinned-collar\)\);/, "and the collar adds no layout");
 });
 
 test("every pinned call to action rides at the one bottom; the dead offsets are gone", () => {
@@ -26,14 +38,15 @@ test("every pinned call to action rides at the one bottom; the dead offsets are 
     "app/play/play-phone.css": [".play-phone-launch"],
     "app/play/friends.css": [".friend-panel .friend-start-dock"],
     "app/forge/card-forge.css": [".forge-gold-actions"],
-    "app/replay/incident-report.css": [".replay-transport"],
+    "app/replay/replay-page.css": [".replay-transport"],
   };
   for (const [path, selectors] of Object.entries(pinned)) {
     const css = read(path);
     for (const selector of selectors) {
       const at = css.lastIndexOf(`${selector} {`);
       assert.ok(at >= 0, `${path}: ${selector}`);
-      assert.match(css.slice(at, css.indexOf("}", at)), /bottom: var\(--pf-pinned-bottom\)/, `${path}: ${selector}`);
+      // A row that pads its own collar sits that much lower, so its button still rides at the one bottom.
+      assert.match(css.slice(at, css.indexOf("}", at)), /bottom: (?:var\(--pf-pinned-bottom\)|calc\(var\(--pf-pinned-bottom\) - var\(--pf-pinned-collar\)\))/, `${path}: ${selector}`);
     }
   }
   assert.doesNotMatch(read("app/ui/globals.css"), /\.pf-pinned-cta \{[^}]*82px/);

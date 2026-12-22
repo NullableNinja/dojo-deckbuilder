@@ -303,9 +303,10 @@ test("revision 3: a career saved on the Dec 11 track keeps its level and share o
 
 test("the effort bonus pays for effort: Auto turns finished unwatched earn none of it (earnRules.autoPlay.unwatchedEffortShare)", () => {
   assert.equal(packs.earnRules.autoPlay.unwatchedEffortShare, 0);
-  const effort = (control) => pay(fresh(), { event: "saga", ...(control ? { control } : {}) }).lines.find((line) => line.id === "effort");
+  // On the Ladder's event kind (field-test); Story's Auto keeps the whole bonus (earnRules.autoPlay.handRateEvents).
+  const effort = (control, event = "field-test") => pay(fresh(), { event, ...(control ? { control } : {}) }).lines.find((line) => line.id === "effort");
   const hand = effort();
-  assert.equal(hand.merit, Math.round(100 * (packs.earnRules.eventMeritMultipliers.saga - 1)), "played by hand: the full bonus");
+  assert.equal(hand.merit, Math.round(100 * (packs.earnRules.eventMeritMultipliers["field-test"] - 1)), "played by hand: the full bonus");
   assert.equal(hand.rate, undefined);
   const watched = effort({ turns: 8, autoTurns: 8 });
   assert.ok(watched.merit > 0 && watched.rate === undefined, "Auto turns watched keep it (at the Auto share like every line)");
@@ -314,16 +315,26 @@ test("the effort bonus pays for effort: Auto turns finished unwatched earn none 
   assert.equal(skipped.rate, 0);
   const half = effort({ turns: 8, autoTurns: 4, unwatchedTurns: 4 });
   assert.equal(half.rate, 0.5);
+  const story = effort({ turns: 8, autoTurns: 8, unwatchedTurns: 8 }, "saga");
+  assert.equal(story.merit, effort(null, "saga").merit, "a Story fight skipped keeps the whole bonus");
+  assert.equal(story.rate, undefined);
 });
 
-test("Story Mode pays just under the Corporate Ladder an hour (owner, Dec 13), by hand and at the typical Auto mix", async () => {
-  const { modeRate } = await import("../../scripts/measure/progression-measure.mjs");
-  for (const auto of [null, "none"]) {
-    const story = modeRate(economy, "story", { auto });
-    const ladder = modeRate(economy, "ladder", { auto });
-    assert.ok(story < ladder, `${auto ?? "typical"}: Story ${story} vs Ladder ${ladder}`);
-    assert.ok(story >= ladder * 0.9, `${auto ?? "typical"}: Story ${story} is within 10% of the Ladder's ${ladder}`);
-  }
+// Owner, Dec 13, wanted Story just under the Ladder an hour. Owner, Dec 22 ("I like auto battle because I like to pay
+// attention to the story, which if I do that then I get severely penalized") overrides that for Story's Auto: watched
+// Story pays as by hand (earnRules.autoPlay.handRateEvents), so at the typical Auto mix Story levels a little faster
+// than the Ladder. The lead accepted up to 1.10x over the measure's seeds, bounded at 1.11x for seed noise (review of
+// #404): Story is finite content. Measured 913.1 against 828.75 (1.102x).
+// By hand Story stays under the Ladder at seed 11; over every seed that is not so on main either (a known item,
+// docs/decisions/story-auto-pays-as-hand.md).
+test("Story Mode levels near the Corporate Ladder an hour: at most 1.11x at the typical mix over the measure's seeds", async () => {
+  const { modeRate, SEEDS } = await import("../../scripts/measure/progression-measure.mjs");
+  const mean = (mode, auto) => SEEDS.reduce((sum, seed) => sum + modeRate(economy, mode, { auto, seed }), 0) / SEEDS.length;
+  const typical = { story: mean("story", null), ladder: mean("ladder", null) };
+  assert.ok(typical.story <= typical.ladder * 1.11, `typical: Story ${typical.story.toFixed(0)} vs Ladder ${typical.ladder.toFixed(0)} an hour`);
+  assert.ok(typical.story >= typical.ladder * 0.9, `typical: Story ${typical.story.toFixed(0)} is within 10% of the Ladder's ${typical.ladder.toFixed(0)}`);
+  const byHand = { story: modeRate(economy, "story", { auto: "none" }), ladder: modeRate(economy, "ladder", { auto: "none" }) };
+  assert.ok(byHand.story < byHand.ladder, `by hand at seed 11: Story ${byHand.story} vs Ladder ${byHand.ladder}`);
 });
 
 test("the effort bonus kept for attended turns is never charged to the Timesheet or weighted as unwatched (Codex, PR #62)", () => {
@@ -340,7 +351,28 @@ test("the effort bonus kept for attended turns is never charged to the Timesheet
   assert.ok(effortOf(empty).merit > 0);
   assert.equal(effortOf(full).merit, effortOf(empty).merit, "the same effort bonus whatever the Timesheet holds");
   assert.ok(effortOf(full).counted >= effortOf(full).merit * rules.weights.watched, "counted as attended play, not as unwatched");
-  // Story: exempt from the Timesheet, and its kept bonus counts as attended play too.
+  // Story (earnRules.autoPlay.handRateEvents, owner Dec 22): the whole bonus is paid, skipped turns included, and the
+  // attended half of it counts as attended play; only the skipped half counts at the unwatched weight.
   const story = economy.applyMatchResult(fresh(), receipt({ matchId: "effort-story", event: "saga", control })).payroll;
-  assert.ok(effortOf(story).counted >= effortOf(story).merit * rules.weights.watched);
+  const handStory = economy.applyMatchResult(fresh(), receipt({ matchId: "effort-story-hand", event: "saga" })).payroll;
+  assert.equal(effortOf(story).merit, effortOf(handStory).merit, "Story's Auto keeps the whole bonus");
+  assert.ok(effortOf(story).counted >= Math.floor(effortOf(story).merit / 2));
+});
+
+// Lead, Dec 22 (delegated by the owner): "an hour watched levels you as fast as an hour played." Story's Auto pays every
+// line in full at any speed (earnRules.autoPlay.handRateEvents); its level credit follows the time it took
+// (handRateWatchedBySpeed), so Story watched at 1x counts in full and 2x or 4x level within 5% of Story by hand an hour.
+test("Story watched on Auto: 1x counts in full, and an hour at 2x or 4x levels within 5% of an hour by hand", async () => {
+  const { modeRates } = await import("../../scripts/measure/progression-measure.mjs");
+  const watched = { turns: 8, autoTurns: 8 };
+  const hand = pay(fresh(), { event: "saga" });
+  const atOne = pay(fresh(), { event: "saga", control: watched });
+  assert.deepEqual([atOne.merit, atOne.counted], [hand.merit, hand.counted], "1x: full Merit and full level credit");
+  const byHand = modeRates(economy, "story", { auto: "none" }).counted;
+  for (const autoSpeed of [2, 4]) {
+    const atSpeed = pay(fresh(), { event: "saga", control: { ...watched, watchedSpeeds: { [autoSpeed]: 8 } } });
+    assert.equal(atSpeed.merit, hand.merit, `${autoSpeed}x pays full Merit`);
+    const perHour = modeRates(economy, "story", { auto: "all", session: { ...SESSION, autoSpeed } }).counted;
+    assert.ok(Math.abs(perHour - byHand) <= byHand * 0.05, `${autoSpeed}x: ${perHour} an hour against ${byHand} by hand`);
+  }
 });

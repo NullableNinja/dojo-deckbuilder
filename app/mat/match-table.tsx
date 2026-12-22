@@ -21,11 +21,12 @@ import { fightLog, fightLogEntries } from "./fight-log.ts";
 import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
 import { KnownCombosSheet, LoadoutPanel } from "../play/loadout-panel";
 import { LiveBossRun } from "../play/boss-run-brief";
-import { BEAT_GAP_MS, beatLength } from "./pose-sequence.ts";
+import { BEAT_GAP_MS, beatLength, botWait } from "./pose-sequence.ts";
 import { beltRequirements, stripeStatus } from "../career/belt-progress.ts";
 import { arenaCardDecor } from "./arena-card-fx";
 import { arenaMomentsIn } from "./arena-moment";
-import { foleyCuesFor } from "./foley-cues";
+import { foleyCuesFor, IMPACT_TICK_MS, landsOn } from "./foley-cues";
+import { haptic } from "../ui/haptics.ts";
 import { FaceOff } from "./face-off";
 import { koStory } from "../replay/ko-story.ts";
 import { MatchResult } from "../result/match-result";
@@ -55,7 +56,7 @@ import { EventContextStrip } from "./event-context-strip";
 import { playFoleyCues, setFoleySettings, useFoleySettings } from "../ui/paper-foley";
 import { aimedAction, BossTelegraphStrip, equipSheetVariants } from "./boss-telegraph";
 import { CharacterCard, type CharacterCardData } from "../cards/character-card";
-import { CardPicture, isDigitalCard, DockRow, OfferChip, type DeskView, TargetChips, dockButtons, dockExtras, phaseWord, SeatContext, actionHint, answerHint, bossTitle, coachLine, dockLabel, handHeading, primaryAction, type MatCard } from "./mat-parts";
+import { CardPicture, isDigitalCard, DockRow, HabitChip, OfferChip, type DeskView, TargetChips, dockButtons, dockExtras, phaseWord, SeatContext, actionHint, answerHint, bossTitle, coachLine, dockLabel, handHeading, primaryAction, type MatCard } from "./mat-parts";
 import { PhoneMat, usePhoneMat, type PhoneMatProps } from "./phone-mat";
 import { useHandRaise } from "./use-hand-raise";
 import { phoneDecision } from "./phone-decisions.ts";
@@ -398,6 +399,9 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     const fresh = game.events.slice(firstIndex);
     seenEvents.current = game.events.length;
     playFoleyCues(foleyCuesFor(fresh, HUMAN));
+    // A tick under the thumb as a strike lands (guarded: never with quiet effects or reduced motion; sound and the
+    // arena say it too).
+    if (landsOn(fresh, HUMAN, { auto: autoOn })) haptic(IMPACT_TICK_MS);
     const broken = brokenItems(fresh).map((broke) => `${broke.player === HUMAN ? "Your" : `${game.players[broke.player]?.character.name ?? "The opponent"}'s`} ${findCardName(game, broke.card)}`);
     if (broken.length) toast({ kind: "warning", eyebrow: "Durability", title: "Snap!", message: `${broken.join(" and ")} ${broken.length === 1 ? "breaks and goes" : "break and go"} to Scrap.`, duration: 4200 });
     if (commentaryEnabled.get()) {
@@ -418,7 +422,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   // has played out: a hit, block or K.O. is seen whole, then a short rest, then the next move.
   // (After the effects reader below, so a beat that just started is already counted.)
   useEffect(() => {
-    const wait = Math.max(reducedMotion ? 150 : 650, beatUntil.current - performance.now() + (reducedMotion ? 0 : BEAT_GAP_MS));
+    const wait = botWait(beatUntil.current - performance.now(), reducedMotion);
     if (sceneReveal) return;
     // A friend who is not at this device may have left standing orders for their defense windows.
     const standing = !over && game.pendingChoice && game.pendingChoice.playerId !== HUMAN && autoChoice ? autoChoice(game, game.pendingChoice) : null;
@@ -554,7 +558,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     hand: { cards: human.hand, selectedId, select: setSelectedId, enabled: handCardEnabled, hint: (card) => handChoice ? answerHint(handChoice) : actionHint(primaryAction(legal, card)), preview: (card) => card.instanceId && handCardEnabled(card) ? previews.byCard[card.instanceId] ?? null : null, play: commitHandCard, answering: handChoice?.kind ?? null, heading: handHeading(game, phase, handChoice, human) },
     dock: {
       decision: phoneDecision({ game, phase, viewer: HUMAN, actor: yourTurn ? "Your fighter" : actor,
-        ownsDecision: yourTurn, pending: game.pendingChoice, selectedName: selectedUse?.name ?? null, damage: previews.takeTheHit }),
+        ownsDecision: yourTurn, pending: game.pendingChoice, selectedName: selectedUse?.name ?? null, selectedAction: selectedUse ? primaryAction(legal, selectedUse)?.type ?? null : null, selectedPreview: Boolean(selectedUse?.instanceId && previews.byCard[selectedUse.instanceId]), damage: previews.takeTheHit }),
       buttons, extras, tags: legal.filter((action) => action.type === "tag"), tag: act,
     },
     arena: { incoming, exchange, latest, coach: guided ? coach : null, takeTheHit: previews.takeTheHit, thinking, vfx, location: currentLocation },
@@ -563,7 +567,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     auto,
     autoPays: !resultless && !eventOffClock(session.setup.event?.kind) && !eventIsPractice(session.setup.event?.kind),
     autoCheckpoint: game.pendingChoice ? choiceTitle(game.pendingChoice) : game.phase,
-    autoMerit: auto.style ? meritSplitWords(session.turnSplit(HUMAN), economy.packs.earnRules.autoPlay.allAutoMeritShare) : null,
+    autoMerit: auto.style ? meritSplitWords(session.turnSplit(HUMAN), economy.autoMeritShare(session.setup.event?.kind)) : null,
     slots: { ...slotProps, layout: "phone" },
   };
   const pill = !over && <nav className={`qd-action-pill pill-${phase}`} aria-label="Next legal action">
@@ -574,7 +578,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     {extras.exhausts.length > 0 && <div className="qd-action-pill-extras" role="group" aria-label="Available Equipment actions">{extras.exhausts.map((extra) => <button type="button" onClick={extra.run} key={extra.id} title={extra.title}><span>{extra.kicker}</span><b>{extra.label}</b></button>)}</div>}
     {extras.combos.length > 0 && <div className="qd-action-pill-extras" role="group" aria-label="Learned Combos you can use now">{extras.combos.map((extra) => <button type="button" className="is-combo" onClick={extra.run} key={extra.id} title={extra.title} aria-label={`Use Combo: ${extra.label}. ${extra.kicker}. ${extra.title ?? ""}`}><span>{extra.kicker}</span><b>{extra.label}</b></button>)}</div>}
     {extras.offers.length > 0 && <div className="qd-action-pill-extras" role="group" aria-label="Combo offer waiting">{extras.offers.map((extra) => <OfferChip key={extra.id} chip={extra} />)}</div>}
-    {extras.scene.length > 0 && <div className="qd-action-pill-extras" role="group" aria-label="Location action">{extras.scene.map((extra) => <button type="button" className="is-scene" onClick={extra.run} key={extra.id} title={extra.title} aria-label={`Use the scene: ${extra.label}. ${extra.title ?? ""}`}><span>{extra.kicker}</span><b>{extra.label}</b></button>)}</div>}
+    {extras.scene.length + extras.habits.length > 0 && <div className="qd-action-pill-extras" role="group" aria-label="Other actions">{extras.scene.map((extra) => <button type="button" className="is-scene" onClick={extra.run} key={extra.id} title={extra.title} aria-label={`Use the scene: ${extra.label}. ${extra.title ?? ""}`}><span>{extra.kicker}</span><b>{extra.label}</b></button>)}{extras.habits.map((chip) => <HabitChip key={chip.id} chip={chip} />)}</div>}
     <MatSlotStrip area="actions" {...slotProps} layout="table" />
   </nav>;
 
