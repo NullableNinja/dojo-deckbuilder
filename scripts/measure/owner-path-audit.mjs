@@ -65,8 +65,9 @@ export function storySession(economy, wayId, { minutes = SESSION_MINUTES } = {})
   const seconds = storyReelSeconds();
   let state = careerAt(economy, 10);
   const start = { merit: state.merit, paid: economy.lifetimeMerit(state) };
-  // `byHandGap`: the most any bout's Merit differs from the same bout filed by hand from the same career.
-  const totals = { tickets: 0, stars: 0, bouts: 0, wins: 0, byHandGap: 0 };
+  // Against the same bout filed by hand from the same career: the most any bout's Merit or Tickets differ (`payGap`)
+  // and the most its level progress differs (`levelGap`).
+  const totals = { tickets: 0, stars: 0, chaptersWon: 0, bouts: 0, wins: 0, payGap: 0, levelGap: 0 };
   let used = 0;
   const boutMinutes = () => (way.speed === null ? SESSION.matchMinutes : seconds[totals.bouts % seconds.length] / way.speed / 60) + SESSION.storyBoardMinutes;
   const chapters = measuredArcs().flatMap((arcId) => env.pkg.arcs.get(arcId).chapters.map((chapterId) => ({ arcId, chapterId })));
@@ -82,13 +83,14 @@ export function storySession(economy, wayId, { minutes = SESSION_MINUTES } = {})
       used += boutMinutes();
       const filed = economy.applyMatchResult(state, storyReceipt(totals.bouts, setup, won, way));
       const byHand = economy.applyMatchResult(state, storyReceipt(totals.bouts, setup, won, STORY_WAYS.hand)).payroll;
-      totals.byHandGap = Math.max(totals.byHandGap, Math.abs(filed.payroll.merit - byHand.merit), Math.abs(filed.payroll.tickets - byHand.tickets));
+      totals.payGap = Math.max(totals.payGap, Math.abs(filed.payroll.merit - byHand.merit), Math.abs(filed.payroll.tickets - byHand.tickets));
+      totals.levelGap = Math.max(totals.levelGap, Math.abs(filed.payroll.counted - byHand.counted));
       state = filed.state;
       totals.bouts += 1;
       totals.wins += won ? 1 : 0;
       totals.tickets += filed.payroll.tickets;
     }
-    if (run.status === "won" && index < chapters.length) totals.stars += firstClearStars(env.pkg.chapters.get(chapterId));
+    if (run.status === "won" && index < chapters.length) { totals.chaptersWon += 1; totals.stars += firstClearStars(env.pkg.chapters.get(chapterId)); }
   }
   return { label: way.label, minutes: Math.round(used * 10) / 10, merit: economy.lifetimeMerit(state) - start.paid, level: state.merit - start.merit, ...totals };
 }
@@ -109,7 +111,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { economy } = await import("../../app/career/career.ts");
   const rows = ownerPathAudit(economy);
   console.log(`Owner-path audit: one ${SESSION_MINUTES}-minute session from Level 10, live Story chapters`);
-  console.log("| Way | Bouts | Merit | Level progress | Tickets | Gold Stars | Same bout by hand: most Merit or Tickets apart |");
+  console.log("| Way | Bouts | Merit | Level progress | Tickets | Gold Stars | Same bout by hand: Merit/Tickets apart, level apart |");
   console.log("|---|---|---|---|---|---|---|");
-  for (const row of Object.values(rows)) console.log(`| ${row.label} | ${row.bouts} | ${row.merit} | ${row.level} | ${row.tickets} | ${row.stars} | ${row.byHandGap ?? "-"} |`);
+  for (const row of Object.values(rows)) console.log(`| ${row.label} | ${row.bouts} | ${row.merit} | ${row.level} | ${row.tickets} | ${row.stars} | ${row.payGap ?? "-"}, ${row.levelGap ?? "-"} |`);
 }
