@@ -82,11 +82,12 @@
   .mr-folder-body { display: grid; gap: 2px; min-width: 0; }
   .mr-folder-label { font: 700 12px/1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
   .mr-folder-text { font-size: 15px; line-height: 1.3; }
-  .mr-folder-open { font: 700 14px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+  /* A tappable row ends in a chevron, as list rows do in a phone app, not in a word like a web link (app-feel R2). */
+  .mr-row-chevron { font: 700 24px/1 var(--pf-label); }
 
   /* The payroll receipt: stapled, torn foot, PAID stamp. Merit appears once on the page; explanations live behind the
      Field Manual's term slips. */
-  .mr-receipt { position: relative; display: grid; gap: 7px; padding: 12px 14px 18px; background: var(--pf-surface-raised); color: var(--pf-ink);
+  .mr-receipt { --mr-receipt-pad-x: 14px; position: relative; display: grid; gap: 7px; padding: 12px var(--mr-receipt-pad-x) 18px; background: var(--pf-surface-raised); color: var(--pf-ink);
     box-shadow: 3px 4px 0 var(--pf-line-strong);
     clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), 96% 100%, 92% calc(100% - 6px), 88% 100%, 84% calc(100% - 6px), 80% 100%, 76% calc(100% - 6px), 72% 100%, 68% calc(100% - 6px), 64% 100%, 60% calc(100% - 6px), 56% 100%, 52% calc(100% - 6px), 48% 100%, 44% calc(100% - 6px), 40% 100%, 36% calc(100% - 6px), 32% 100%, 28% calc(100% - 6px), 24% 100%, 20% calc(100% - 6px), 16% 100%, 12% calc(100% - 6px), 8% 100%, 4% calc(100% - 6px), 0 100%); }
   .mr-receipt::before { content: ""; position: absolute; top: 6px; left: 22px; width: 34px; height: 5px; border: 1.5px solid var(--pf-faint); border-radius: 1px; }
@@ -109,8 +110,14 @@
   /* Lines ideas add to the receipt (app/result/receipt-lines.ts), each a label and one sentence, dashed apart. */
   .mr-receipt-line { display: grid; gap: 4px; }
   .mr-receipt-line + .mr-receipt-line { padding-top: 7px; border-top: 1.5px dashed var(--pf-line); }
-  .mr-receipt-more { justify-self: end; min-height: 44px; margin: -6px -8px -10px 0; padding: 0 8px; cursor: pointer; background: none; border: 0;
-    font: 700 13px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; color: var(--pf-action-text); }
+  /* The receipt's last line is a full-width row (label left, chevron right) that opens the breakdown. */
+  .mr-receipt-more { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; margin: 3px calc(-1 * var(--mr-receipt-pad-x)) -8px;
+    padding: 0 var(--mr-receipt-pad-x); cursor: pointer; background: none; border: 0; border-top: 1.5px solid var(--pf-line); text-align: start;
+    font: 700 13px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; color: var(--pf-ink); }
+  .mr-receipt-more .mr-row-chevron { color: var(--pf-action-text); }
+  .mr-receipt-more:active { background: var(--pf-surface-dim); }
+  /* The receipt's clipped edges would cut an outside ring, so the row draws its focus ring inside. */
+  .mr-receipt-more:focus-visible { outline-offset: -4px; }
   .mr-promoted { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: var(--pf-brass-soft); color: var(--pf-ink); border-left: 4px solid var(--pf-brass);
     font: 700 13px/1.15 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; }
   .mr-promoted svg { flex: none; width: 16px; height: 16px; fill: var(--pf-brass-text); }
@@ -217,7 +224,7 @@
     .mr-quote img { width: 36px; height: 36px; }
     .mr-folder { min-height: 56px; padding: 8px 10px 8px 12px; }
     .mr-folder-text { font-size: 14px; }
-    .mr-receipt { gap: 5px; padding: 10px 12px 16px; }
+    .mr-receipt { --mr-receipt-pad-x: 12px; gap: 5px; padding: 10px var(--mr-receipt-pad-x) 16px; }
     .mr-receipt-merit { font-size: 24px; }
     .mr-tile { min-height: 44px; }
     .mr-tile small { display: none; }

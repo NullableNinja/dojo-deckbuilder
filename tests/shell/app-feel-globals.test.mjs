@@ -25,5 +25,5 @@ test("the installed app turns freely and marks itself for standalone-only styles
 });
 
 test("a live match has no PLAY stamp to clear", () => {
-  assert.match(read("app/shell/shell.css"), /:root:has\(\.site-frame--match\) \{[^}]*--pf-fab-rise: 0px; --pf-fab-overhang: 0px;/);
+  assert.match(read("app/shell/shell.css"), /:root\[data-shows-match-frame\] \{[^}]*--pf-fab-rise: 0px; --pf-fab-overhang: 0px;/);
 });

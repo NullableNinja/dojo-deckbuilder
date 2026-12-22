@@ -225,7 +225,7 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
               {report && decided && <button type="button" className="mr-folder mr-headline-takeaway" onClick={(event) => open("ir", event.currentTarget)} aria-label={`Incident Report. What decided it: ${decided} Open the report.`}>
                 <span className="mr-folder-tab" aria-hidden="true">Incident Report</span>
                 <span className="mr-folder-body" aria-hidden="true"><span className="mr-folder-label">What decided it</span><span className="mr-folder-text">{decided}</span></span>
-                <span className="mr-folder-open" aria-hidden="true">Open <span>›</span></span>
+                <span className="mr-row-chevron" aria-hidden="true">›</span>
               </button>}
             </div>
             <section className="mr-hero" aria-label="Your fighter">
@@ -330,7 +330,7 @@ function payrollSpoken(pay: Payroll | null, kind: string) {
 
 /** The payroll as a stapled receipt: Merit once, the tickets and stubs as chips, the level meter or a Promoted line. */
 function Receipt({ kind, payroll: pay, includes = [], onOpen }: { kind: string; payroll: Payroll | null; includes?: string[]; onOpen: (from: HTMLElement) => void }) {
-  const more = (label: string) => <button type="button" className="mr-receipt-more" onClick={(event) => onOpen(event.currentTarget)}>{label} <span aria-hidden="true">›</span></button>;
+  const more = (label: string) => <button type="button" className="mr-receipt-more" onClick={(event) => onOpen(event.currentTarget)}><span>{label}</span><span className="mr-row-chevron" aria-hidden="true">›</span></button>;
   if (kind === "orientation") return <section className="mr-receipt" aria-label="Filed">
     <p className="mr-receipt-row"><span className="mr-receipt-label">Filed</span><span className="mr-receipt-paid" aria-hidden="true">Filed</span></p>
     <p className="mr-receipt-title">Certificate of Orientation</p>

@@ -26,6 +26,7 @@ import type { ModeAccess } from "../play/mode-unlocks";
 import { facingProps } from "../mat/fighter-art";
 import { TodayChecklist } from "../today/today-checklist";
 import "./shell.css";
+import { PageFlags } from "./page-flags.ts";
 import { AgentNameForm } from "../platform/agent-name-form";
 import { generatedIdentity, renamedIdentity, type AgentIdentity } from "../platform/agent-identity.ts";
 import { newAgentSeed } from "../platform/agent-name.ts";
@@ -39,7 +40,7 @@ import "../collection/cosmetics.css";
 import { launchOrientation, needsOrientation, skipOrientation, undoOrientationSkip } from "../learn/orientation-launch";
 import { CareerBand, useCareerSummary } from "../career/career-ui";
 import { navigate, readRoute, replaceRoute, topLevelRoute, type SitePage, type SiteRoute } from "./routing";
-import { backRoute, COLOPHON, isTabRoot, placeById, SHELL_DESKTOP_QUERY, type Place } from "./site-navigation";
+import { backRoute, COLOPHON, isTabRoot, ownerOfPage, placeById, SHELL_DESKTOP_QUERY, type Place } from "./site-navigation";
 import { TaskDotsContext, useShellOpenTasks } from "../today/use-open-tasks";
 import { documentTitle, routeOf, samePage, type RouteLoading, type RouteRow, type RouteShell } from "./routes";
 import type { DeskLive } from "./desk";
@@ -531,7 +532,7 @@ export default function CompanionApp() {
 
   useEffect(() => {
     const root = document.documentElement;
-    root.dataset.appRoute = view;
+    root.dataset.appRoute = view; root.dataset.routeOwner = ownerOfPage(view);
     root.dataset.density = presentationPreferences.density;
     root.dataset.motion = presentationPreferences.reducedMotion ? "reduced" : "full";
     root.dataset.effectIntensity = presentationPreferences.effectIntensity;
@@ -655,7 +656,7 @@ export default function CompanionApp() {
   const settings: RouteShell["settings"] = { theme, themeChoice, onThemeChoice: chooseTheme, accent, agent, onRename: renameAgent, onRollName: rollAgentName, avatar, picture, pictureSrc, signInPhoto: cloud.photo, presentationPreferences, onPresentationPreferencesChange: changePresentationPreferences, onToast: pushToast, ...settingsFiling(pushToast) };
   const pageShell: RouteShell = { goTo, theme, toggleTheme, onToast: pushToast, settings };
 
-  return <ToastContext.Provider value={pushToast}><div className={`site-frame${shellMatch ? " site-frame--match" : ""}`}><StillBehindOverlay />
+  return <ToastContext.Provider value={pushToast}><div className={`site-frame${shellMatch ? " site-frame--match" : ""}`}><StillBehindOverlay /><PageFlags />
     <ShellTop route={route} match={shellMatch} deskOpen={deskOpen} brand={<BrandMark />} onNavigate={goRoute} onDesk={toggleDesk} onSearch={openDeskSearch} sealed={(page) => hidden(modeAccessNow.forPage(page))}
       badge={<div className="agent-badge-wrap"><AgentBadge ref={userMenuButtonRef} name={agent.displayName} avatarSrc={AVATAR_IMAGES[avatar]} pictureSrc={pictureSrc} level={careerSummary?.level ?? null} ticketsWaiting={ticketsWaiting} open={userMenuOpen} controls="agent-card" onToggle={() => (userMenuOpen ? closeCard() : openCard("front"))} />
         <AgentCard open={userMenuOpen} variant={CARD_VARIANT} title={wornTitle} founderTitle={wornNow.title === "title:founder"} founderFrame={wornNow.matFrame === "mat-frame:founder"} onWardrobe={hidden(modeAccessNow.forMode("collection")) ? undefined : () => goRoute({ page: "collection", tab: "wardrobe" })} agent={agent} avatarSrc={AVATAR_IMAGES[avatar]} pictureSrc={pictureSrc} summary={careerSummary} career={careerNow.state ?? null} packsOpen={packsLockedAt() === null}
