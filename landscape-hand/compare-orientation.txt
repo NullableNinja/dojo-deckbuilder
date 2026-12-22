@@ -1,0 +1,10 @@
+✗ home-new-phone-360-dark.png: 67389 of 1152000 pixels differ, in 720x360 at 0,992
+✗ home-new-phone-360-light.png: 66667 of 1152000 pixels differ, in 720x358 at 0,994
+✗ home-new-phone-390-dark.png: 81720 of 1316640 pixels differ, in 780x385 at 0,1056
+✗ home-new-phone-390-light.png: 81221 of 1316640 pixels differ, in 780x363 at 0,1078
+✗ home-new-phone-412-dark.png: 87376 of 1507920 pixels differ, in 824x385 at 0,1198
+✗ home-new-phone-412-light.png: 87058 of 1507920 pixels differ, in 824x363 at 0,1220
+✗ home-new-phone-landscape-dark.png: 1169109 of 1316640 pixels differ, in 1688x780 at 0,0
+✗ home-new-phone-landscape-light.png: 1166787 of 1316640 pixels differ, in 1688x780 at 0,0
+✗ home-new-tablet-light.png: 2254 of 3890080 pixels differ, in 159x51 at 530,376
+3 identical, 9 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/hand/shots/after/orientation-diff
