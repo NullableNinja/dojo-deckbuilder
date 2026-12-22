@@ -10,9 +10,9 @@ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "
 test("Home on a phone says its standing once, in the lobby strip, and files Card of the day · Forge Five in one folder", () => {
   const shell = read("app/shell/companion-app.tsx");
   const home = shell.slice(shell.indexOf("function HomeView"), shell.indexOf("const QUICKSTART_STEPS"));
-  assert.match(home, /compact \? <>\s*<HomeLowerFolder/, "the strip above the lead (W2-03) replaces the record rows below Today");
+  assert.match(home, /<MobileDojoHome hero=\{hero\} lead=\{lead\}><HomeLowerFolder oriented=\{oriented\} \/><CoffeeSlip \/><\/MobileDojoHome>/, "the strip above the lead (W2-03) replaces the record rows below Today; the folder ends the phone screen's body");
   // Wide screens keep the stacked Home, and only they repeat the hero's call to play.
-  assert.match(home, /: <>\s*<TodayChecklist \/>\s*\{careerSummary && <CareerBand/, "the Bulletin moved into the Desk (#bulletin, W2-03) at every width");
+  assert.match(home, /\{!compact && <>\s*<TodayChecklist \/>\s*\{careerSummary && <CareerBand/, "the Bulletin moved into the Desk (#bulletin, W2-03) at every width");
   assert.doesNotMatch(home, /BulletinBoard/);
   assert.match(home, /\{!compact && <section className="home-final"/);
   const folder = read("app/home/home-folder.tsx");
@@ -260,7 +260,7 @@ test("mobile audit batch 11: the tour holds the page between steps, the FFA ring
   assert.doesNotMatch(mat, /\.phone-mat \.pm-ring \{ display: none; \}/);
   const home = read("app/shell/companion-app.tsx");
   // W2-04: one lead at every width; a saved game outranks Orientation Day inside homeLead (tests/shell/home-lead.test.mjs).
-  assert.match(home, /<MobileDojoHome hero=\{hero\} lead=\{lead\} \/>/, "the phone draws the same lead as the wide stage");
+  assert.match(home, /<MobileDojoHome hero=\{hero\} lead=\{lead\}>/, "the phone draws the same lead as the wide stage");
   assert.match(read("app/story/story.css"), /> \.saga-board \{ position: relative; inset: auto; height: max\(100%, 560px\); \}/, "the board keeps its size and scrolls (story-2)");
 });
 

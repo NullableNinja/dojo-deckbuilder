@@ -45,6 +45,9 @@ export const FORBIDDEN = [
   { name: "the Second Printing rules runtime (content/editions/second-printing/runtime.json)", marker: "triggerLabel", limit: 50 },
   { name: "the structured card effects (app/data/card-effects.json)", marker: "resolver", limit: 200 },
   { name: "the rulebook (app/data/rules.json)", marker: "meaning", limit: 40 },
+  // The shell reads a slice of the runtime list (app/data/shell-card-index.json, 159 cards with a subtype); the full
+  // list (app/data/runtime-card-index.json, 631) loads with the pages that pick or name any card.
+  { name: "the full Second Printing runtime card list (app/data/runtime-card-index.json)", marker: "subtype", limit: 400 },
 ];
 
 const STATIC_IMPORT = /(?:import|export)\s*(?:[\w${}\s,*]*?\s*from\s*)?["'](\.\/[^"']+\.js)["']/g;

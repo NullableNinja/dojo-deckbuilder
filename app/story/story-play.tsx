@@ -9,7 +9,7 @@ import { aheadOf } from "../../engine/story/board.mjs";
 import { SagaBoard, type BoardLight } from "./story-board";
 import { SagaDice } from "./story-dice";
 import { Autopilot, autopilotMode, autopilotPrefs } from "./story-autopilot";
-import { StopAutopilot } from "./story-stopbar";
+import { StopAutopilot, StopSlot } from "./story-stopbar";
 import { useBoardFocusGuard } from "./board-focus";
 import { BoutSheet, BranchSheet, ChoiceSheet, LevelUpSheet, MenuSheet, SpaceSheet } from "./story-sheet";
 import { spaceInfo } from "../../engine/story/spaces.mjs";
@@ -348,7 +348,7 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
         onSpace={(id) => { if (!busy) { window.clearTimeout(autoTimer.current); setPeek(id); } }} />
       {notes.length > 0 && <p className="saga-ticker" aria-live="polite">{notes.join(" · ")}</p>}
     </div>{/* Pinned Stop bar while Autopilot runs (saga-stopbar.tsx). */}<StopAutopilot on={prefs.autoRoll} busy={busy} onStop={() => savePrefs({ ...prefs, autoRoll: false, autoSteer: false })} />
-    <footer className="saga-dock"><AwaySlot at="dock" step={run.actions.length} />
+    <footer className="saga-dock"><StopSlot /><AwaySlot at="dock" step={run.actions.length} />
       {/* Always mounted while the run is on the board: rolls, hops and sheets never take it away (owner, Dec 12). */}
       <Autopilot mode={autopilotMode({ roll: prefs.autoRoll, steer: prefs.autoSteer, fight: prefs.autoFight })} running={Boolean(autoNext) || (prefs.autoRoll && busy) || chain.takesBout} waitsFor={popUpHold ? POP_UP_WORDS[popUpHold] : WAIT_FOR_DECISION[decision.kind]}
         onHold={(held) => { if (held) window.clearTimeout(autoTimer.current); setAutoHeld(held); }}
