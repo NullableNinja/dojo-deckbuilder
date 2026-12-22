@@ -73,7 +73,7 @@ function onStage(event: LiveTable["events"][number], pair: StagePair): ReelEvent
  */
 export function liveBeats({ events, from, pair, before, after, startArena, endArena }: { events: LiveTable["events"]; from: number; pair: StagePair; before: [number, number]; after: [number, number]; startArena?: ReelArena; endArena?: ReelArena }): ReelBeat[] {
   const step = events.slice(from).map((event) => onStage(event, pair));
-  const beats = reelBeats({ events: step, snapshots: [], start: before, winner: null, reason: "", ongoing: true, startArena }).filter((beat) => "at" in beat);
+  const beats = reelBeats({ events: step, snapshots: [], start: before, winner: null, reason: "", ongoing: true, startArena, fold: false }).filter((beat) => "at" in beat);
   // Several strikes in one step (a Combo's hits): each takes its own damage off the HP before it; the last shows the
   // HP the step really ended on (heals and other changes included).
   const running: [number, number] = [...before];

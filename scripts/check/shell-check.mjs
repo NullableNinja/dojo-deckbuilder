@@ -19,6 +19,8 @@
 //     handle (44px+, a pointer target outside the tab and reading order: the × is the keyboard's) closes it by a tap
 //     or a drag down, focus back on the badge.
 //   - a sheet opened over a bout playing in the live pop-up never shuts the pop-up out (scripts/check/live-bout-over-modal.mjs).
+//   - every term ⓘ is a 44px target that covers no other control, and opens and closes its note with focus kept
+//     (scripts/check/term-info-targets.mjs).
 //   - moving between pages announces the new page once and strands no focus; no view transition under reduced motion
 //     (scripts/check/route-moves.mjs).
 //
@@ -30,8 +32,10 @@ import { createServer } from "node:net";
 import { pagesBase } from "../lib/pages-base.mjs";
 
 import { checkPinnedDocks } from "./pinned-docks.mjs";
+import { checkStandingCard } from "./mat-stand.mjs";
 import { checkPhoneScreens } from "./phone-screens.mjs";
 import { checkLiveBoutOverModal } from "./live-bout-over-modal.mjs";
+import { checkTermInfoTargets } from "./term-info-targets.mjs";
 import { checkRouteMoves } from "./route-moves.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -73,8 +77,10 @@ const server = flag("--base") ? { base: flag("--base"), stop: () => {} } : await
 const failures = [];
 const browser = await chromium.launch();
 let dockControls = 0;
+let stands = 0;
 let phoneScreens = 0;
 let liveBoutViews = 0;
+let termChips = 0;
 let routeMoves = 0;
 try {
   for (const [width, height] of SIZES) for (const theme of THEMES) {
@@ -259,10 +265,14 @@ try {
   }
   // A pinned dock never hides a focused control (A11Y-K1): scripts/check/pinned-docks.mjs.
   dockControls = await checkPinnedDocks(browser, server.base, failures);
+  // The standing card never hides the hand (mat-clunky PR 1): scripts/check/mat-stand.mjs.
+  stands = await checkStandingCard(browser, server.base, failures);
   // A fixed phone screen keeps its action row on screen and the page still (scripts/check/phone-screens.mjs).
   phoneScreens = await checkPhoneScreens(browser, server.base, failures);
   // A sheet opened over a bout playing in the live pop-up never shuts it out: scripts/check/live-bout-over-modal.mjs.
   liveBoutViews = await checkLiveBoutOverModal(browser, server.base, failures);
+  // Term chips are 44px targets that cover nothing, and their notes keep focus: scripts/check/term-info-targets.mjs.
+  termChips = await checkTermInfoTargets(browser, server.base, failures);
   // Moving between pages announces the new page once and strands no focus (A11Y-D25): scripts/check/route-moves.mjs.
   routeMoves = await checkRouteMoves(browser, server.base, failures);
 } finally {
@@ -270,4 +280,4 @@ try {
   server.stop();
 }
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
-console.log(`shell check: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${routeMoves} page moves announced once, all clear`);
+console.log(`shell check: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${routeMoves} page moves announced once, all clear`);

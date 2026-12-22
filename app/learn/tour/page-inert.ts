@@ -55,6 +55,23 @@ export function markLit(elements: readonly Element[], id: string): () => void {
   };
 }
 
+/** Marks choices a step shows as unavailable (aria-disabled); returns the undo, which restores what each had. */
+export function markUnavailable(elements: readonly Element[]): () => void {
+  const before = elements.map((element) => [element, element.getAttribute("aria-disabled")] as const);
+  for (const [element] of before) element.setAttribute("aria-disabled", "true");
+  return () => { for (const [element, previous] of before) { if (previous === null) element.removeAttribute("aria-disabled"); else element.setAttribute("aria-disabled", previous); } };
+}
+
+/**
+ * Whether a key press would reach a control the tour has not lit through its keyboard shortcut (aria-keyshortcuts, the
+ * number keys on a choice sheet), so the overlay can swallow it while a step lights one choice.
+ */
+export function shortcutOffLimits(key: string, live: readonly Element[], root: ParentNode = document): boolean {
+  if (!/^[0-9]$/.test(key)) return false;
+  const owners = Array.from(root.querySelectorAll(`[aria-keyshortcuts~="${key}"]`));
+  return owners.length > 0 && !owners.some((owner) => live.some((element) => element === owner || element.contains(owner)));
+}
+
 /** The open modal dialog on top, if any: the tour must live inside it, because everything outside is inert. */
 export function topModalDialog(): HTMLDialogElement | null {
   const open = Array.from(document.querySelectorAll<HTMLDialogElement>("dialog[open]"));
