@@ -28,7 +28,8 @@
       "kind": "witness",
       "x": 10.62,
       "y": 83.41,
-      "objective": true
+      "objective": true,
+      "label": "A practice slip, asked first"
     },
     {
       "id": "t04",
@@ -106,7 +107,8 @@
       "kind": "witness",
       "x": 82.85,
       "y": 8.91,
-      "objective": true
+      "objective": true,
+      "label": "A practice slip, asked first"
     },
     {
       "id": "t15",
@@ -149,7 +151,9 @@
       "id": "t20",
       "kind": "treasure",
       "x": 85.53,
-      "y": 71.99
+      "y": 71.99,
+      "objective": true,
+      "label": "A practice slip, asked first"
     },
     {
       "id": "t21",
@@ -190,7 +194,8 @@
       "x": 41.61,
       "y": 39.85,
       "wing": "side-office",
-      "objective": true
+      "objective": true,
+      "label": "A practice slip, asked first"
     },
     {
       "id": "a4",

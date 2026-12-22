@@ -57,9 +57,9 @@ import { startCloud } from "../platform/cloud-runtime.ts";
 import { promptInstall, useInstallOffer } from "./install-app.ts";
 import { KEPT_ASIDE_NOTE, keepNewestToasts, ShellHold, toastWaits, useShellCosmeticHeld, useShellHold, useShellMatch, useShellOverlay } from "./shell-busy-hooks";
 import { StillBehindOverlay } from "./still-behind-overlay.ts";
-import { focusNewPage } from "./route-focus";
+import { arriveOnPage } from "./route-focus";
 import { ShellBar } from "./shell-bar";
-import { ShellTop } from "./shell-top";
+import { screenTitle, ShellTop } from "./shell-top";
 import { CARD_VARIANT } from "../platform/agent-card-model";
 import { badgeAccount } from "../platform/agent-badge";
 import { OFFICE_STAMP, reopenedAction, type OfficeAction, type OfficeStep } from "../career/badge-office";
@@ -78,6 +78,7 @@ import { softFailure } from "../platform/soft-failure.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
 import { onPageScroll, pageScroll, scrollPageTo } from "../ui/page-scroll";
+import { useFootRoomTrim } from "./foot-room";
 import { useRouteMoves } from "./route-motion";
 import { useEdgeSwipeBack } from "./edge-swipe";
 // An automatic notice can wait for the next visit if its files are unavailable. Views the player opens still use
@@ -123,7 +124,7 @@ const prefetchShellMenus = () => {
 // faces and reads the Forge: one chunk of its own, like the stacked Home's card panels (docs/performance-audit.md).
 const loadHomeFolder = () => import("../home/home-folder");
 const LazyHomeLowerFolder = lazyWithRetry(() => loadHomeFolder().then((module) => ({ default: module.HomeLowerFolder })));
-function HomeLowerFolder(props: { oriented: boolean; onBrowse: () => void }) {
+function HomeLowerFolder(props: { oriented: boolean }) {
   const [focused, setFocused] = useState(false);
   const [ref, near] = useNearViewport<HTMLDivElement>("240px 0px", focused);
   return <div ref={ref} role="group" aria-label="Around the dojo" tabIndex={near ? undefined : 0} onFocus={() => setFocused(true)}>
@@ -344,7 +345,7 @@ function HomeView({ goTo, displayName, avatar, pictureSrc }: { goTo: (view: View
 
     {/* Phones: the standing is the lobby's strip above the lead (W2-03), then one small folder (docs/design/pages/pages-plan.md, M9). */}
     {compact ? <>
-      <HomeLowerFolder oriented={oriented} onBrowse={() => goTo("cards")} />
+      <HomeLowerFolder oriented={oriented} />
     </> : <>
       <TodayChecklist />
 
@@ -516,13 +517,15 @@ export default function CompanionApp() {
     if (route.page === "rules" && route.sectionId) return;
     scrollPageTo(0);
   }, [route]);
-  // A move made from the page (not Back or a typed address) hands focus to the new page if it went with the old one.
+  // A move from the page hands focus to the new heading if it went with the old page; else a new page is named aloud.
   const movedByPage = useRef(false);
   const stageRef = useRef<HTMLDivElement>(null);
+  // A page that already fits the screen drops its sheet's foot margin rather than scroll for it (app/shell/foot-room.ts).
+  useFootRoomTrim(stageRef, route);
   useEffect(() => {
-    if (!movedByPage.current) return;
+    const byPage = movedByPage.current;
     movedByPage.current = false;
-    return focusNewPage(stageRef.current);
+    return arriveOnPage(stageRef.current, samePage(route.page), byPage, screenTitle(route));
   }, [route]);
 
   useEffect(() => { applyThemeToDocument(theme); }, [theme]);

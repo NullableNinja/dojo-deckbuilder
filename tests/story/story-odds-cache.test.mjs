@@ -18,7 +18,8 @@ function fakeWorker(winFor = () => 0.75, fail = new Set()) {
   const pending = [];
   const measure = (setups) => {
     batches.push(setups);
-    return new Promise((resolve) => pending.push(() => resolve(setups.map((setup) => (fail.has(setup) ? { error: `${setup} threw` } : odds(winFor(setup)))))));
+    const outcomes = new Promise((resolve) => pending.push(() => resolve(setups.map((setup) => (fail.has(setup) ? { error: `${setup} threw` } : odds(winFor(setup)))))));
+    return setups.map((_, at) => outcomes.then((each) => each[at]));
   };
   const finish = async () => { while (pending.length) pending.shift()(); await new Promise((resolve) => setImmediate(resolve)); };
   return { batches, measure, finish };

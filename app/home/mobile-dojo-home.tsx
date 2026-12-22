@@ -5,7 +5,8 @@ import { fieldTestStatus } from "../ladder/ladder-status";
 import type { HomeHero } from "./home-hero";
 import type { HomeLead, LeadVenue } from "./home-lead";
 import { ShellHold } from "../shell/shell-busy-hooks";
-import { serializeRoute } from "../shell/routing";
+import { serializeRoute, type SiteRoute } from "../shell/routing";
+import { placeById } from "../shell/site-navigation";
 import { sagaRunLine, sagaStatus } from "../story/story-status";
 import { useModeAccess } from "../play/mode-gate";
 import mailroomArt from "../assets/locations/backdrops/pneumatic-records-transfer-room.webp";
@@ -26,6 +27,15 @@ export function LeadActions({ lead, actionClass, secondaryClass }: { lead: HomeL
       : <a className={actionClass} href={serializeRoute(lead.route)}>{lead.action}<span aria-hidden="true">→</span></a>}
     {lead.secondary && <button type="button" className={secondaryClass} onClick={lead.secondary.onAct}>{lead.secondary.label}</button>}
   </div>;
+}
+
+/** One mode as a tile: the Desk's portrait for that place (app/shell/site-navigation.ts) over its name. */
+function ModeTile({ route, label, placeId }: { route: SiteRoute; label: string; placeId: string }) {
+  const art = placeById(placeId)?.art;
+  return <a className="mobile-dojo-tile" href={serializeRoute(route)}>
+    <span className="mobile-dojo-tile-art" aria-hidden="true">{art && <img src={fighterPortraitUrl(art)} alt="" loading="lazy" decoding="async" />}</span>
+    <b>{label}</b>
+  </a>;
 }
 
 /** Who stands opposite on the lead card: a guest by its picture folder, else a catalog fighter, else nobody. */
@@ -69,12 +79,13 @@ export function MobileDojoHome({ hero, lead }: { hero: HomeHero; lead: HomeLead 
 
     <TodaysWork storyUrl={storyUrl} storyFighterId={hero.faceOff.fighterId} />
 
-    {/* Story Mode and the Job Board live in Today now; a lone last link spans the row (no orphan). */}
+    {/* Story Mode and the Job Board live in Today now. The other modes are one row of tiles, as an app's home screen
+        shows its sections, not a list of links (app-feel H4). */}
     <nav className="mobile-dojo-files" aria-label="More ways to play">
-      {shown("cases") && <a href={serializeRoute({ page: "cases" })}>Boss Blitz Cases <span aria-hidden="true">→</span></a>}
-      <a href={serializeRoute({ page: "playtest" })}>Quick Duel <span aria-hidden="true">→</span></a>
-      {lead.route.page !== "fieldtest" && !otherLadder && shown("fieldtest") && <a href={serializeRoute({ page: "fieldtest" })}>Corporate Ladder <span aria-hidden="true">→</span></a>}
-      {shown("duel") && <a href={serializeRoute({ page: "duel" })}>Fight a Friend <span aria-hidden="true">→</span></a>}
+      {shown("cases") && <ModeTile route={{ page: "cases" }} label="Boss Blitz Cases" placeId="boss-blitz" />}
+      <ModeTile route={{ page: "playtest" }} label="Quick Duel" placeId="playtest" />
+      {lead.route.page !== "fieldtest" && !otherLadder && shown("fieldtest") && <ModeTile route={{ page: "fieldtest" }} label="Corporate Ladder" placeId="fieldtest" />}
+      {shown("duel") && <ModeTile route={{ page: "duel" }} label="Fight a Friend" placeId="duel" />}
     </nav>
   </section>;
 }
