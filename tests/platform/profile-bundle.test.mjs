@@ -19,15 +19,28 @@ test("a bundle carries every Paper-Fu record and skips hand-offs, caches and the
   assert.equal(describeBundle(full).merit, 1200);
 });
 
+const SAVED_AT = new Date("2026-12-14T15:00:00Z");
+/** A copy of the code with its last character changed, so it always differs from the original. */
+const damaged = (code) => code.slice(0, -1) + (code.endsWith("0") ? "1" : "0");
+
 test("a transfer code and a save file round-trip exactly; damaged input is refused", async () => {
-  const bundle = collectBundle(fakeStorage({ [`${PREFIX}paper-fu-kata-v1`]: JSON.stringify({ solved: ["a", "b"] }), [`${PREFIX}paper-fu-theme`]: "dark" }));
+  const bundle = collectBundle(fakeStorage({ [`${PREFIX}paper-fu-kata-v1`]: JSON.stringify({ solved: ["a", "b"] }), [`${PREFIX}paper-fu-theme`]: "dark" }), {}, SAVED_AT);
   const code = await encodeTransfer(bundle);
   assert.match(code, /^PFP1\.[zj]\./);
   assert.deepEqual(await decodeTransfer(code), bundle);
   assert.deepEqual(bundleFromFile(bundleToFile(bundle)), bundle);
-  await assert.rejects(decodeTransfer(code.slice(0, -3) + "000"), /checksum|damaged/);
+  await assert.rejects(decodeTransfer(damaged(code)), /checksum|damaged/);
   await assert.rejects(decodeTransfer("hello"), /not a Dojo Deckbuilder transfer code/);
   assert.throws(() => bundleFromFile("{\"format\":\"other\"}"), /not a Dojo Deckbuilder save/);
+});
+
+test("a damaged code is refused even when its checksum already ends in the damage", async () => {
+  // This bundle's checksum ends in 000, so overwriting the last three characters with 000 changed nothing.
+  const bundle = collectBundle(fakeStorage({ [`${PREFIX}paper-fu-kata-v1`]: JSON.stringify({ solved: ["a", "b"] }), [`${PREFIX}paper-fu-theme`]: "dark", [`${PREFIX}paper-fu-kata-notes-v1`]: "816" }), {}, SAVED_AT);
+  const code = await encodeTransfer(bundle);
+  assert.ok(code.endsWith("000"), "the case this test guards");
+  assert.notEqual(damaged(code), code);
+  await assert.rejects(decodeTransfer(damaged(code)), /checksum/);
 });
 
 test("the import preview names changed records and marks this device's active runs for confirmation", () => {

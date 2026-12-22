@@ -9,7 +9,9 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .playtest-shell.playtest-shell--live.mat-v3.phone-shell {
   position: fixed; inset: 0; z-index: 60;
   width: auto !important; max-width: none; min-height: 0; height: 100dvh;
-  margin: 0; padding: 0 !important; overflow: hidden;
+  /* clip, not hidden: the fan's outer cards reach past the edge, and a hidden box can still be scrolled (tapping a card
+     scrolled it 28px and slid the whole mat left of centre). A clipped box can't be scrolled at all. */
+  margin: 0; padding: 0 !important; overflow: clip;
   touch-action: manipulation;
 }
 
@@ -322,6 +324,8 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-chips button b { font-size: 13px; }
 /* The current Location's action: a double brass rule (shape, not colour alone, tells it from Equipment). */
 .phone-mat .pm-chips button.is-scene { border-style: double; border-width: 4px; border-color: var(--pf-brass-on-ink); }
+/* Cashing a Bad Habit for Focus: a brass chip on the dock's ink, a side action beside the ember lead. */
+.phone-mat .pm-chips button.is-habit { color: var(--pf-brass-on-ink); border-color: var(--pf-brass-on-ink); }
 
 /* ---------- Menu (a native dialog: focus trap and Escape come with it) ---------- */
 .pm-menu { width: 100%; max-width: 520px; max-height: 92dvh; margin: auto auto 0; padding: 0; color: var(--pf-ink); background: transparent; border: 0; }
@@ -665,8 +669,13 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
    label and the pip's title. It gives the name and its first effect the ~45px they need to both read whole. */
 @media (max-width: 400px) { .phone-mat .pm-focus small { display: none; } .phone-mat .pm-focus { padding-inline: 5px; } }
 /* The Stats sheet's effects, as whole chips that wrap (never cut), and its way to Known Combos (W1-01). */
-.pm-stat-glossary__effects { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 0; padding: 0; list-style: none; }
-.pm-stat-glossary__effects li { padding: 2px 8px; color: var(--pf-ink); background: var(--pf-brass-soft); border-radius: 999px; font-size: 12px; font-weight: 800; }
+/* Each effect is a 44px pill that clips its term's tap pad, so two chips' pads can never overlap (SN-121 review): the
+   sheet's general "ul is a grid" rule is outranked so the pills wrap in rows. */
+.pm-stat-glossary__paper .pm-stat-glossary__effects { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 2px 0 0; padding: 0; list-style: none; }
+.pm-stat-glossary__effects li { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 12px; overflow: hidden; color: var(--pf-ink); background: var(--pf-brass-soft); border-radius: 999px; font-size: 12px; font-weight: 800; }
+/* The mat's words, each a tap-to-explain term: one row each 44px tall and spaced so the terms' tap pads never overlap. */
+.pm-stat-glossary__paper .pm-stat-glossary__words { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 2px 0 0; padding: 0; list-style: none; }
+.pm-stat-glossary__words li { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; overflow: hidden; color: var(--pf-ink); font-weight: 700; }
 .pm-stat-glossary__combos { min-height: 44px; margin: 0 12px calc(12px + env(safe-area-inset-bottom)); }
 /* Upright phones (W2-14): the card stands low so the opponent's strip and ring stay in sight; its numbers ride in the hint. */
 @media (orientation: portrait) { .phone-mat .pm-stand { bottom: 8px; } .phone-mat .pm-stand-why { display: block; } }

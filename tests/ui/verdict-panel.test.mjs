@@ -3,9 +3,10 @@
 // themes), keeps 44px buttons, honours reduced motion and has no green.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { importTranspiled } from "../helpers/import-transpiled.mjs";
 import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -18,11 +19,7 @@ const rules = css.replace(/\/\*[\s\S]*?\*\//g, "");
 /** The component as plain JS: JSX compiled, its stylesheet dropped. */
 async function loadPanel() {
   const { outputText } = ts.transpileModule(source, { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
-  const dir = join(root, "node_modules/.cache/verdict-panel-test");
-  mkdirSync(dir, { recursive: true });
-  const file = join(dir, "verdict-panel.mjs");
-  writeFileSync(file, outputText.replace(/^import\s+["']\.\/verdict-panel\.css["'];?$/m, ""));
-  return import(pathToFileURL(file).href);
+  return importTranspiled("verdict-panel-test", "verdict-panel", outputText.replace(/^import\s+["']\.\/verdict-panel\.css["'];?$/m, ""));
 }
 const { VerdictPanel } = await loadPanel();
 const html = (props, ...children) => renderToStaticMarkup(h(VerdictPanel, props, ...children));

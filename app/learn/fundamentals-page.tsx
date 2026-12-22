@@ -14,6 +14,7 @@ import type { Edition } from "../play/editions";
 import { EXAMINERS, FUNDAMENTALS, passedCount, practiceFor, readFundamentals, techniquesFor, type Examiner, type FundamentalsProgress } from "./fundamentals";
 import { CERTIFICATE_PAGE, exhibitLetter, exhibitState, FILE_PAGES, fileShift, openingPage, readSeenPassed, rememberSeenPassed, sealedUntil, shiftAnnouncement, type ExhibitState, type FileShift } from "./fundamentals-file";
 import { useModeAccess } from "../play/mode-gate";
+import { LockedEntry, useOpensAt } from "../play/mode-link";
 import { launchKata } from "./kata-launch";
 import { readKataProgress } from "./kata-progress";
 import { PageTabs, type PageAdvance, type PageTab } from "../ui/page-tabs";
@@ -32,6 +33,11 @@ const FILE_ID = "fundamentals-file";
 const SHIFT_DELAY_MS = 1100;
 
 const portraitOf = (examiner: Examiner) => fighterIllustrationUrl({ name: examiner.name, catalogId: "" });
+/** An examiner's optional lines from content/fundamentals.json: who examines (a guide doubling as examiner) and the line before the exam. */
+function examinerNotes(examiner: Examiner): { note?: string; guide?: string } {
+  const lines = examiner as { examinerNote?: string; guideLine?: string };
+  return { note: lines.examinerNote, guide: lines.guideLine };
+}
 
 /** Fetches every examiner's portrait up front, so a page turn never slides in an empty photo frame. */
 function usePortraitsPreloaded() {
@@ -102,12 +108,15 @@ function Exhibit({ examiner, index, progress, fighterId, edition, justPassed, st
     <div className="exhibit-body">
       <p className="exhibit-label"><b>Exam {index + 1} of {EXAMINERS.length}</b><span>Exhibit {exhibitLetter(index)}</span><span className="exhibit-status">{exhibitStatus(state, index, progress.passed[examiner.id])}</span></p>
       <h2 id={titleId}>{examiner.name}</h2>
+      {/* An examiner who is also your guide says so (SN-123): the double role is on purpose, not a reused name. */}
+      {examinerNotes(examiner).note && <p className="exhibit-examiner">{examinerNotes(examiner).note}</p>}
       <p className="exhibit-bio">{examiner.bio}</p>
       <p className="exhibit-lesson"><b>Lesson:</b> {examiner.lesson}</p>
       {state !== "sealed" && <details className="exhibit-objectives"><summary>Optional practice goals</summary>
         <ul>{examiner.objectives.map((goal) => <li key={goal.id}>{goal.label}</li>)}</ul>
         <p>Win the fight to pass the exam.</p>
       </details>}
+      {examinerNotes(examiner).guide && <p className="exhibit-guide">{examinerNotes(examiner).guide}</p>}
       <blockquote className="exhibit-intro">{examiner.intro}</blockquote>
       {/* The facts sit above the pinned box, so on a phone only the button rides above the thumb bar (mobile audit reference-3). */}
       <p className="exhibit-facts">{examiner.hp} HP · {examiner.difficulty === "student" ? "Student opponent · Suited to a first fight" : "Certified opponent · Uses more card combinations"}{attempts ? ` · ${attempts} attempt${attempts === 1 ? "" : "s"}` : ""}</p>
@@ -159,6 +168,8 @@ function StudyNotes({ examiner, edition, studyProblem }: { examiner: Examiner; e
 
 /** The last page: sealed until all four exams are passed, then the certification and where the binder points next. */
 function Certificate({ progress }: { progress: FundamentalsProgress }) {
+  // The Card Library opens at a Clearance Level of its own: a new recruit can pass the exams before it does.
+  const libraryOpensAt = useOpensAt({ page: "cards" });
   const state = exhibitState(progress, CERTIFICATE_PAGE);
   const { finale } = FUNDAMENTALS;
   return <article className={`exhibit-certificate paper-stack is-${state}`} aria-labelledby="fundamentals-certificate-title">
@@ -171,7 +182,7 @@ function Certificate({ progress }: { progress: FundamentalsProgress }) {
       <p><b>{finale.certification}</b> {finale.next}</p>
       <div className="certificate-next">
         <button type="button" className="button primary" onClick={() => navigate({ page: "campaigns", story: {} })}>Begin Story Mode <span aria-hidden="true">→</span></button>
-        <button type="button" className="button ghost" onClick={() => navigate({ page: "cards" })}>Visit the Library</button>
+        {libraryOpensAt === null ? <button type="button" className="button ghost" onClick={() => navigate({ page: "cards" })}>Visit the Library</button> : <LockedEntry level={libraryOpensAt}>The Library</LockedEntry>}
       </div>
     </> : <p>Pass all four exhibits and the Department files this certificate with the title Certified Recruit. The exams are recommended, never required.</p>}
     <ol className="certificate-index" aria-label="The exhibits">{EXAMINERS.map((examiner, index) => {
@@ -247,6 +258,6 @@ function PracticeShelf() {
     <p>Short puzzles on the real engine: find the knockout in one turn. They pay card backs and titles.</p>
     {kata.open
       ? <a className="button ghost" href={serializeRoute({ page: "kata" })}>Open the practice shelf</a>
-      : <p className="fundamentals-practice-lock">Opens at Clearance Level {kata.level}.</p>}
+      : <LockedEntry level={kata.level}>Open the practice shelf</LockedEntry>}
   </section>;
 }

@@ -2,8 +2,8 @@
 // chosen series (its name, "18 / 43 filed" on a segmented bar, the next unlock, the paper-bag booster and one button),
 // and a row of small bags to choose another series (a radio group: arrow keys on a keyboard, a swipe on a phone). On a
 // phone the hero is a game screen (W2-20): the bag big and centred, a swipe on it or ‹ 2 / 9 › steps to the next series,
-// and the wallet as chips. The
-// pack is filed before the opening plays (app/career/career.ts), so the ceremony can never lose it.
+// and the wallet as chips; the bag and its button share the first screen (G1, pack-counter.css). The pack is filed
+// before the opening plays (app/career/career.ts), so the ceremony can never lose it.
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { swipeDirection, turnPage } from "../ui/pager-swipe";
 import { economy, TICKET, type CareerState, type SeriesStatus } from "../career/career";
@@ -24,6 +24,7 @@ import { saveKey } from "../platform/save-manifest.ts";
 import { defineRecord } from "../platform/save-record.ts";
 import { FileSheet } from "../ui/file-sheet";
 import "./pack-counter.css";
+import { packContentsLines } from "./pack-contents.ts";
 
 const SERIES_KEY = saveKey("paper-fu-pack-counter-series");
 const PACK_ITEM = shop.items.find((item) => item.kind === TICKET);
@@ -133,6 +134,7 @@ function SeriesStepper({ series, index, onChoose }: SeriesSteps) {
 function CounterHero({ chosen, action, tickets, cash, onAct, steps }: { chosen: SeriesStatus; action: CounterAction; tickets: number; cash: number; onAct: () => void; steps: SeriesSteps }) {
   const name = collectionSeriesName(chosen.name), unlock = nextUnlock(chosen), goal = completionGoal(chosen);
   const packSize = Math.min(chosen.cardsPerPack, chosen.total - chosen.owned);
+  const contents = packContentsLines(chosen);
   const swipe = useBagSwipe(steps);
   return <div className="pack-counter-hero">
     <div className="pack-counter-copy">
@@ -140,9 +142,10 @@ function CounterHero({ chosen, action, tickets, cash, onAct, steps }: { chosen: 
       <h2 id="pack-counter-title">{name}</h2>
       <p className="pack-counter-count"><b>{chosen.owned} / {chosen.total}</b> collected{chosen.foils ? ` · ${plural(chosen.foils, "foil")}` : ""}</p>
       <SegmentedBar owned={chosen.owned} total={chosen.total} label={`${name}: ${chosen.owned} of ${chosen.total} collected`} />
+      {contents && <p className="pack-counter-contents"><b>What's in this pack</b> {contents.join(" ")}</p>}
       {goal ? <p className="pack-counter-next pack-counter-goal">{goal}</p> : unlock && <p className="pack-counter-next">{chosen.complete ? "Paid" : "Next unlock"} · <b>{unlock}</b></p>}
       <p className="pack-counter-next pack-counter-wallet" role="group" aria-label="Collection wallet" id="pack-counter-ticket-balance">
-        <span className="pack-counter-chip is-ticket"><b>{tickets}</b> {tickets === 1 ? "Booster Ticket" : "Booster Tickets"}</span><span className="pack-counter-chip is-cash">{cashLabel(cash)}</span>
+        <span className="pack-counter-chip is-ticket"><b>{tickets}</b> <span><span className="pack-counter-chip-long">Booster </span>{tickets === 1 ? "Ticket" : "Tickets"}</span></span><span className="pack-counter-chip is-cash">{cashLabel(cash)}</span>
       </p>
     </div>
     <div className="pack-counter-bag" data-pager-ignore="" {...swipe}><PaperBag key={chosen.id} name={name} note={packSize ? `${plural(packSize, "card")} you do not own` : "Every card collected"} look={chosen.look} /></div>

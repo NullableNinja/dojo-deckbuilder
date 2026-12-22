@@ -6,10 +6,10 @@
   "title": "Orientation Day",
   "summary": "A guided first match against the Crash Test Dummy: one full round and a knockout, about two minutes.",
   "guide": [
-    {"name": "Alice", "say": {"welcome": "That's you, Sensei Ducktape: {hp.me} HP. The Crash Test Dummy has {hp.them}. Take it to 0. I show each opening once; then you make your own.", "counter": "You blocked, so you may strike straight back once a round. That is an opening you made. Counter with Basic Shin Kick!", "finish-it": "Your turn, and the Dummy has {hp.them} HP left. Don't admire it. Press Start attacking, then throw any Attack."}, "outro": "Better. You make your own openings now. Finish the Dummy your way; the Certificate of Orientation is waiting."},
-    {"name": "Bob", "say": {"welcome": "That's you, Sensei Ducktape: {hp.me} HP. The Crash Test Dummy has {hp.them}. Knock it to 0 and you win. I have nowhere else to be until Thursday.", "counter": "You blocked, so you may strike straight back once a round. Best part of a good guard. Counter with Basic Shin Kick!", "finish-it": "Your turn again, and the Dummy has {hp.them} HP left. Press Start attacking, then throw any Attack. I'm not fussy."}, "outro": "There it is. Finish the Dummy your way. Your Certificate of Orientation is waiting, nicer than the one in my desk."},
-    {"name": "The Dummy", "say": {"welcome": "(The clipboard reads: \"You: Sensei Ducktape, {hp.me} HP. The Crash Test Dummy: {hp.them}. Knock it to 0 to win.\") Squeak.", "counter": "(Squeak of approval.) You blocked, so you may strike straight back once a round. Counter with Basic Shin Kick!", "finish-it": "(The clipboard reads: \"Dummy: {hp.them} HP left. Press Start attacking, then throw any Attack.\") Squeak."}, "outro": "(The clipboard reads: \"You've got it from here. Finish it your way; the Certificate of Orientation is waiting.\")"},
-    {"name": "Formless", "say": {"welcome": "That's you, Sensei Ducktape: {hp.me} HP. The Crash Test Dummy has {hp.them}. Bring it to 0. Each turn asks a question; I will show you how to answer.", "counter": "You blocked, and the question turned around. Once a round you may strike straight back: counter with Basic Shin Kick!", "finish-it": "Your turn again. The Dummy has {hp.them} HP left. Press Start attacking, then throw any Attack: the answer is yours."}, "outro": "You have the shape of it now. Finish the Dummy your way; the Certificate of Orientation is waiting."}
+    {"name": "Alice", "say": {"welcome": "That's you, Sensei Ducktape: {hp.me} HP. The Crash Test Dummy has {hp.them}. Take it to 0. I show each opening once; then you make your own.", "counter": "You blocked, so you may strike straight back once a round. That is an opening you made. Make a Reversal with Basic Shin Kick!", "finish-it": "Your turn, and the Dummy has {hp.them} HP left. Don't admire it. Press Start attacking, then throw any Attack."}, "outro": "Better. You make your own openings now. Finish the Dummy your way; the Certificate of Orientation is waiting."},
+    {"name": "Bob", "say": {"welcome": "That's you, Sensei Ducktape: {hp.me} HP. The Crash Test Dummy has {hp.them}. Knock it to 0 and you win. I have nowhere else to be until Thursday.", "counter": "You blocked, so you may strike straight back once a round. Best part of a good guard. Make a Reversal with Basic Shin Kick!", "finish-it": "Your turn again, and the Dummy has {hp.them} HP left. Press Start attacking, then throw any Attack. I'm not fussy."}, "outro": "There it is. Finish the Dummy your way. Your Certificate of Orientation is waiting, nicer than the one in my desk."},
+    {"name": "The Dummy", "say": {"welcome": "(The clipboard reads: \"You: Sensei Ducktape, {hp.me} HP. The Crash Test Dummy: {hp.them}. Knock it to 0 to win.\") Squeak.", "counter": "(Squeak of approval.) You blocked, so you may strike straight back once a round. Make a Reversal with Basic Shin Kick!", "finish-it": "(The clipboard reads: \"Dummy: {hp.them} HP left. Press Start attacking, then throw any Attack.\") Squeak."}, "outro": "(The clipboard reads: \"You've got it from here. Finish it your way; the Certificate of Orientation is waiting.\")"},
+    {"name": "Formless", "say": {"welcome": "That's you, Sensei Ducktape: {hp.me} HP. The Crash Test Dummy has {hp.them}. Bring it to 0. Each turn asks a question; I will show you how to answer.", "counter": "You blocked, and the question turned around. Once a round you may strike straight back: make a Reversal with Basic Shin Kick!", "finish-it": "Your turn again. The Dummy has {hp.them} HP left. Press Start attacking, then throw any Attack: the answer is yours."}, "outro": "You have the shape of it now. Finish the Dummy your way; the Certificate of Orientation is waiting."}
   ],
   "outro": "You've got it from here. Finish the Dummy off your way; the Certificate of Orientation is waiting.",
   "match": {
@@ -110,7 +110,7 @@
       "target": { "tour": "market-card", "card": "DDB-ATK-CORE-010" },
       "showIf": { "all": [{ "fact": "round", "is": 1 }, { "fact": "phase", "is": "player-ascend" }, { "fact": "purchases", "is": 0 }] },
       "waitFor": { "fact": "deskOpen", "is": true },
-      "waitText": "Open the Ascend desk to shop.",
+      "waitText": "Open the Upgrade desk to shop.",
       "advance": { "when": { "fact": "purchases", "atLeast": 1 } }
     },
     {
@@ -133,8 +133,8 @@
       "id": "defend",
       "title": "Incoming!",
       "text": "The Dummy swings High. Block with High Guard: it adds its Guard to your DEF and you take 0. Or press Take the hit and lose 2 HP. Either is fine.",
-      "brief": "Tap High Guard again to block, or Take the hit (2 HP).",
-      "target": [{ "tour": "incoming", "look": true }, { "tour": "hand-card", "card": "DDB-STA-CORE-009" }, { "tour": "standing-card", "card": "DDB-STA-CORE-009" }, { "tour": "dock-use" }, { "tour": "dock-decline" }],
+      "brief": "Press Guard with High Guard, or Take the hit (2 HP).",
+      "target": [{ "tour": "incoming", "look": true }, { "tour": "hand-card", "card": "DDB-STA-CORE-009" }, { "tour": "standing-card", "card": "DDB-STA-CORE-009" }, { "tour": "dock-use" }, { "tour": "dock-guard" }, { "tour": "dock-decline" }],
       "showIf": { "all": [{ "fact": "over", "is": false }, { "fact": "attacksTaken", "is": 0 }] },
       "waitFor": { "fact": "pendingKind", "is": "defense" },
       "waitText": "The Dummy is taking its turn. Watch the mat…",
@@ -143,8 +143,8 @@
     {
       "id": "counter",
       "title": "Strike back",
-      "text": "You blocked, so you may strike straight back once a round. Counter with Basic Shin Kick!",
-      "brief": "Tap Basic Shin Kick again to counter.",
+      "text": "You blocked, so you may strike straight back once a round. Make a Reversal with Basic Shin Kick!",
+      "brief": "Tap Basic Shin Kick again for a Reversal.",
       "target": [{ "tour": "hand-card", "card": "DDB-STA-CORE-004" }, { "tour": "standing-card", "card": "DDB-STA-CORE-004" }, { "tour": "dock-use" }, { "tour": "dock-decline" }],
       "showIf": { "fact": "pendingKind", "is": "reversal" },
       "optional": true,

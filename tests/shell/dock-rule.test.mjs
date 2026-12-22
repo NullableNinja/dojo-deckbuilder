@@ -12,7 +12,10 @@ const shell = read("app/shell/shell.css");
 
 test("PLAY's rise is one token, and the pinned bottom is derived from it", () => {
   assert.match(shell, /--pf-fab-rise: 12px;/);
-  assert.match(shell, /--pf-pinned-bottom: calc\(var\(--pf-thumb-bar-space\) \+ var\(--pf-fab-rise\) \+ 8px \+ var\(--pf-dock-space, 0px\)\);/);
+  assert.match(shell, /--pf-fab-overhang: calc\(var\(--pf-fab-rise\) \+ 8px\);/, "PLAY's reach over the bar: its rise and its current-page marker");
+  assert.match(shell, /--pf-pinned-bottom: calc\(var\(--pf-thumb-bar-space\) \+ var\(--pf-fab-overhang\) \+ var\(--pf-dock-space, 0px\)\);/);
+  assert.match(shell, /\.site-frame \{ padding-bottom: calc\(var\(--pf-thumb-bar-space\) \+ var\(--pf-fab-overhang\) \+ var\(--pf-dock-space, 0px\)\); \}/, "a page's foot clears the stamp (mobile re-score #2)");
+  assert.match(shell, /scroll-padding-bottom: calc\(var\(--pf-thumb-bar-space\) \+ var\(--pf-fab-overhang\) \+/, "focus lands clear of the stamp");
   assert.match(shell, /:root:has\(\.site-frame--match\) \{[^}]*--pf-fab-rise: 0px;/, "no rise when the bar is gone");
   assert.match(shell, /--pf-shell-bar: 48px; --pf-fab-rise: 4px;/, "short landscape phones raise PLAY 4px");
   assert.match(shell, /\.pf-pinned-cta, \.play-ready \{ bottom: var\(--pf-pinned-bottom\); \}/);
@@ -26,7 +29,7 @@ test("every pinned call to action rides at the one bottom; the dead offsets are 
     "app/play/play-phone.css": [".play-phone-launch"],
     "app/play/friends.css": [".friend-panel .friend-start-dock"],
     "app/forge/card-forge.css": [".forge-gold-actions"],
-    "app/replay/incident-report.css": [".replay-transport"],
+    "app/replay/replay-page.css": [".replay-transport"],
   };
   for (const [path, selectors] of Object.entries(pinned)) {
     const css = read(path);

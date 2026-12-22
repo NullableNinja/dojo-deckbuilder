@@ -44,7 +44,9 @@
     "mat": [
       "Momentum",
       "Auto battle",
-      "Auto styles"
+      "Auto styles",
+      "Statuses",
+      "Story board"
     ]
   },
   "termTopics": {
@@ -265,7 +267,7 @@
       "term": "Merit",
       "tab": "rewards",
       "topic": "Earning",
-      "gist": "Career points from almost every finished match",
+      "gist": "Career points: they raise your Clearance Level and fill your Petty Cash",
       "meaning": "Career experience, paid by almost every finished match: a win {{winMerit}}, a loss {{lossMerit}}. Your first win of the day pays {{firstWinMerit}} more. A match pays once {{minimumRounds}} rounds are complete.\n\nMerit raises your Clearance Level. Turns you play yourself, or watch at normal speed, count in full toward your level. Merit earned without you counts up to about {{withoutYouShare}}. The rest is Merit only. All your Merit fills Petty Cash. It is not the XP you earn inside a match.",
       "alias": [
         "XP",
@@ -345,7 +347,7 @@
       "tab": "rewards",
       "topic": "Earning",
       "gist": "Spending money that your Merit fills",
-      "meaning": "Your spending money. Every Merit you earn adds Petty Cash, Merit only included. Spend it in the Supply Cabinet, at fixed prices. Spending it never lowers your Clearance Level.\n\nInside a Corporate Ladder run, Petty Cash is the run's own money. It stays in that run and is never Merit.",
+      "meaning": "Your spending money. Every Merit you earn adds Petty Cash, Merit only included, so it can read more than the Merit on your level bar. Spend it in the Supply Cabinet, at fixed prices. Spending it never lowers your Clearance Level.\n\nInside a Corporate Ladder run, Petty Cash is the run's own money. It stays in that run and is never Merit.",
       "alias": [
         "cash",
         "supply cabinet",
@@ -717,6 +719,92 @@
       ],
       "related": [
         "auto-battle"
+      ]
+    },
+    {"id": "ink-blot", "term": "Ink Blot", "tab": "mat", "topic": "Statuses", "gist": "You lose HP at each Honor, and it fades a stack at a time", "meaning": "A poison that stacks. At each Honor, the start of a round, you lose HP equal to your stacks. Then one stack fades. Armor, Guard and Barrier don't stop it.", "alias": ["ink blot"], "seen": ["playtest"], "related": ["barrier", "status-effect"]},
+    {"id": "scorch", "term": "Scorch", "tab": "mat", "topic": "Statuses", "gist": "You lose HP at the next two Honors", "meaning": "A burn that stacks. At each of the next two Honors you lose HP equal to your stacks. Scorch also strips Laminate off the fighter it lands on.", "alias": ["scorch"], "seen": ["playtest"], "related": ["laminate", "status-effect"]},
+    {"id": "laminate", "term": "Laminate", "tab": "mat", "topic": "Statuses", "gist": "You're slower, and your next Attack is weaker", "meaning": "One token. You are slower, and your next Attack hits weaker on its first strike, which uses it up. If a Hit lands on you first, it tears instead and that Hit deals a little more. It ends at your next Hide.", "alias": ["laminate"], "seen": ["playtest"], "related": ["status-effect"]},
+    {"id": "stapled", "term": "Stapled", "tab": "mat", "topic": "Statuses", "gist": "Your next Attack uses the stapled zone, or you discard a card", "meaning": "One token that records a zone. Before your next Attack, use that zone, or discard another card to pull the staple out. With no other card to discard, your other Attacks are locked. It ends at your next Hide.", "alias": ["stapled"], "seen": ["playtest"], "related": ["status-effect"]},
+    {"id": "denied", "term": "Denied", "tab": "mat", "topic": "Statuses", "gist": "Your next printed Focus gain is smaller", "meaning": "One token. The next printed Focus you gain on your own turn is one less, then it's used up. Bonus Focus isn't affected, and no play is cancelled. It ends at your next Hide.", "alias": ["denied"], "seen": ["playtest"], "related": ["status-effect"]},
+    {"id": "paper-cut", "term": "Paper Cut", "tab": "mat", "topic": "Statuses", "gist": "Your next Attack or two cost you HP", "meaning": "It stacks. Each time you play an Attack card, a Reversal too, you lose HP equal to your stacks. Then one stack falls off. It ends at your next Hide.", "alias": ["paper cut"], "seen": ["playtest"], "related": ["status-effect"]},
+    {"id": "wet-floor", "term": "Wet Floor", "tab": "mat", "topic": "Statuses", "gist": "You're slower and easier to hit", "meaning": "One token. You are slower and your DEF drops. It doesn't change Armor, Guard or who goes first this round. It ends at your next Hide.", "alias": ["wet floor"], "seen": ["playtest"], "related": ["status-effect"]},
+    {"id": "barrier", "term": "Barrier", "tab": "mat", "topic": "Statuses", "gist": "Each stack soaks a point of damage from a strike", "meaning": "It stacks. When a strike would hurt you, each stack soaks one point and is spent. If it soaks all the damage, that counts as a Block. It can't soak status damage. It ends at your next Hide.", "alias": ["barrier"], "seen": ["playtest"], "related": ["status-effect"]},
+    {"id": "rush-order", "term": "Rush Order", "tab": "mat", "topic": "Statuses", "gist": "You're faster, and draw an extra card next Prep", "meaning": "One token. You are faster, and you draw one extra card at the start of your next Prep. It ends at your next Hide.", "alias": ["rush order"], "seen": ["playtest"], "related": ["status-effect"]},
+    {"id": "crumpled", "term": "Crumpled", "tab": "mat", "topic": "Statuses", "gist": "The next Hit on you deals more damage", "meaning": "It stacks. A strike that would damage you deals one more per stack. Every stack goes when a Hit lands. It never lowers your Guard. It ends at your next Hide.", "alias": ["crumpled"], "seen": ["playtest"], "related": ["status-effect"]},
+    {"id": "gear", "term": "Gear", "tab": "terms", "topic": "Cards and gear", "gist": "Equipment that isn't a Weapon or Armor", "meaning": "Gear is Equipment that is neither a Weapon nor Armor. You equip it in your Prep, and it stays out, giving its printed effect.", "alias": ["gear card"], "seen": ["playtest"], "related": ["equipment", "equip"]},
+    {
+      "id": "receipts",
+      "term": "Receipts",
+      "tab": "mat",
+      "topic": "Story board",
+      "gist": "A Story case's own money, spent at the Bake Sale",
+      "meaning": "A Story case's own money. Spaces, events and won bouts pay them. Spend them at the Bake Sale on cards, a Desk Item or a meal. They stay in the case: they are never Merit or Petty Cash.",
+      "alias": [
+        "receipt",
+        "case money"
+      ],
+      "seen": [
+        "campaigns"
+      ],
+      "related": [
+        "reroll",
+        "nudge",
+        "merit",
+        "petty-cash"
+      ]
+    },
+    {
+      "id": "reroll",
+      "term": "Reroll",
+      "tab": "mat",
+      "topic": "Story board",
+      "gist": "Throw both Story dice again",
+      "meaning": "On the Story board you throw two dice and keep one. A Reroll throws both again, once. A case starts you with some, and spaces and events can pay more.",
+      "alias": [
+        "rerolls"
+      ],
+      "seen": [
+        "campaigns"
+      ],
+      "related": [
+        "nudge",
+        "receipts"
+      ]
+    },
+    {
+      "id": "nudge",
+      "term": "Nudge",
+      "tab": "mat",
+      "topic": "Story board",
+      "gist": "Move the kept Story die one up or down",
+      "meaning": "On the Story board, a Nudge moves the die you keep one up or down. That lets you land where you want. Spaces and events pay them.",
+      "alias": [
+        "nudges"
+      ],
+      "seen": [
+        "campaigns"
+      ],
+      "related": [
+        "reroll",
+        "receipts"
+      ]
+    },
+    {
+      "id": "spare-uniform",
+      "term": "Spare Uniform",
+      "tab": "mat",
+      "topic": "Story board",
+      "gist": "Lose a Story bout and carry on at half HP",
+      "meaning": "Lose a bout on the Story board and a Spare Uniform puts you back up at half HP. The case goes on. Lose without one and the case closes. A Spare Gi is the same thing.",
+      "alias": [
+        "spare gi",
+        "spare uniforms"
+      ],
+      "seen": [
+        "campaigns"
+      ],
+      "related": [
+        "receipts"
       ]
     }
   ]

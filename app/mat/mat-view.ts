@@ -9,7 +9,7 @@ import { cloneGame } from "../../engine/game-clone.mjs";
 import { softFailure } from "../platform/soft-failure.ts";
 const ARENA_EFFECTS = arenaEffectsJson.effects as { id: string; name: string; durationUnit?: string }[];
 
-/** A step of the Ascend desk: the Market and the Belt Check. */
+/** A step of the Upgrade desk: the Market and the Belt Check. */
 export type DeskView = "market" | "belt";
 
 export type MatPhase = "player-initiate" | "player-yell" | "player-ascend" | "defense-window" | "reversal-window" | "ai-ready";
@@ -173,7 +173,7 @@ export function statusLabels(seat: EngineSeat, game?: EngineGame, limit = 6): st
     return duration ? `${label} · ${duration}` : label;
   });
   // Status effects read as ordinary status chips: Second Printing statuses arrive by the ids of the retired v1.7
-  // draft, with their own names (Crumpled, Laminate) and no round counter.
+  // draft, with their own names (Crumpled, Laminate) and no round count.
   for (const entry of seat.arena?.effects ?? []) {
     const rule = ARENA_EFFECTS.find((effect) => effect.id === entry.id);
     labels.push(`${entry.name ?? rule?.name ?? entry.id}${entry.stacks > 1 ? ` ×${entry.stacks}` : ""}${entry.turns !== null ? ` · ${entry.turns} ${rule?.durationUnit === "ownTurns" ? "turn" : "rd"}` : ""}`);
@@ -278,7 +278,7 @@ export function choicePrompt(game: EngineGame, pending: EnginePending, human: nu
   if (pending.kind === "defense") return `${attacker ?? "Your opponent"} attacks ${pending.zone ? `${pending.zone} ` : ""}with ${incoming?.name ?? "an Attack"}. Play a Defense that covers that zone, or take the hit.`;
   if (pending.kind === "reaction" && pending.window === "after-block") return "You blocked it. You may play a Reaction that works after a Block, or pass.";
   if (pending.kind === "reaction") return `${attacker ?? "Your opponent"} declared ${incoming?.name ?? "an Attack"}. You may play a Reaction before choosing a Defense.`;
-  if (pending.kind === "reversal") return "You blocked it. Counter with a Reversal Attack, or let the moment pass.";
+  if (pending.kind === "reversal") return "You blocked it. Strike back with a Reversal Attack, or let the moment pass.";
   if (pending.kind === "attack-zone") return "This Attack can go High, Mid or Low. Choose where it lands.";
   if (pending.kind === "zone-choice") return "Choose a zone for this effect.";
   if (typeof pending.prompt === "string") return pending.prompt;
@@ -326,7 +326,7 @@ export function knownCombos(game: EngineGame, seat: EngineSeat): EngineCard[] {
   return game.knownCombos?.(seat) ?? [];
 }
 
-/** The Ascend desk's steps, in order: Buy, then Belt. Combos are learned by the Belt draft and by Breakthrough. */
+/** The Upgrade desk's steps, in order: Buy, then Belt. Combos are learned by the Belt draft and by Breakthrough. */
 export const ASCEND_STATIONS: readonly DeskView[] = Object.freeze(["market", "belt"]);
 
 /** How many Combos a fighter may know at once (the rules' known.max), or 0 at a table without Combo learning. */
