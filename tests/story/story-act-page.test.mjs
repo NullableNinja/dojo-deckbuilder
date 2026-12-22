@@ -24,7 +24,7 @@ test("closing Act I files its page; no other Act I completion does", () => {
   const page = actPageClosedBy(PKG, saga, win(saga, "ch-005-1"));
   assert.equal(page.act, "I");
   assert.equal(page.title, "Act I filed");
-  assert.equal(page.comingSoon, "II", "Act II is staged coming soon, so the page says so instead of sending the player in");
+  assert.equal(page.comingSoon, null, "Act II is live (Davey's case, S3): the page sends the player on");
   assert.equal(page.lines.length, 4);
   assert.ok(page.lines.every((line) => line.length <= 140));
 });

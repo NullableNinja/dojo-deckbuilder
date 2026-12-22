@@ -18,6 +18,7 @@
 //     without scrolling, and Escape closes it back to the badge; on a phone held upright it is a bottom sheet whose
 //     handle (44px+, a pointer target outside the tab and reading order: the × is the keyboard's) closes it by a tap
 //     or a drag down, focus back on the badge.
+//   - a sheet opened over a bout playing in the live pop-up never shuts the pop-up out (scripts/check/live-bout-over-modal.mjs).
 //
 //   npm run build && npm run shell:check   (build and check with the same GITHUB_REPOSITORY, or neither)
 //   npm run shell:check -- --base http://localhost:4700/dojo-deckbuilder/   (an already running server)
@@ -27,6 +28,7 @@ import { createServer } from "node:net";
 import { pagesBase } from "../lib/pages-base.mjs";
 
 import { checkPinnedDocks } from "./pinned-docks.mjs";
+import { checkLiveBoutOverModal } from "./live-bout-over-modal.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const args = process.argv.slice(2);
@@ -67,6 +69,7 @@ const server = flag("--base") ? { base: flag("--base"), stop: () => {} } : await
 const failures = [];
 const browser = await chromium.launch();
 let dockControls = 0;
+let liveBoutViews = 0;
 try {
   for (const [width, height] of SIZES) for (const theme of THEMES) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, serviceWorkers: "block" });
@@ -250,9 +253,11 @@ try {
   }
   // A pinned dock never hides a focused control (A11Y-K1): scripts/check/pinned-docks.mjs.
   dockControls = await checkPinnedDocks(browser, server.base, failures);
+  // A sheet opened over a bout playing in the live pop-up never shuts it out: scripts/check/live-bout-over-modal.mjs.
+  liveBoutViews = await checkLiveBoutOverModal(browser, server.base, failures);
 } finally {
   await browser.close();
   server.stop();
 }
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
-console.log(`shell check: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, all clear`);
+console.log(`shell check: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, the live pop-up usable under a sheet in ${liveBoutViews} views, all clear`);
