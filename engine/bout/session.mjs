@@ -13,6 +13,7 @@
  * with the match's computer.
  */
 import { PERSON, autoController, controllerAt, controllerPolicies, isAuto, isComputer, isPerson, sameController, turnSplit, validController, validEntry } from "../seat-control.mjs";
+import { challengePolicy } from "../daily/challenge.mjs";
 
 /** Events worth stopping on, so a watcher sees each one. */
 const VISIBLE_BEATS = new Set(["attack", "knockout", "elimination", "promotion", "victory", "scene-change", "combo-completed", "purchase"]);
@@ -66,6 +67,8 @@ export class BoutSession {
     this.styleId = styleId;
     this.autoAllowed = autoAllowed;
     this.policyOf = controllerPolicies({ computer, styles, plans });
+    /** Auto policies that play to the setup's goal (`setup.autoGoal`), one per Auto controller in that seat. */
+    this.goalPolicies = new Map();
     this.starts = setupControllers(setup);
     this.unwatched = false;
     this.replaying = null;
@@ -169,6 +172,20 @@ export class BoutSession {
    * happens. Each seat plays with its own controller's policy. With `pace: "decision"` it also stops after each Auto
    * decision. Returns the events produced.
    */
+  /**
+   * The policy a seat plays now. An Auto seat the setup names a goal for (`autoGoal`: a Daily Bout's challenge) plays to
+   * that goal around its own style, as the challenge's proof does (engine/daily/challenge.mjs challengePolicy), so
+   * handing the seat to Auto never quietly gives up the day's card. Every other seat plays its controller's policy.
+   */
+  seatPolicy(seat, controller) {
+    const policy = this.policyOf(controller);
+    const goal = this.setup.autoGoal;
+    if (!goal || goal.seat !== seat || !isAuto(controller)) return policy;
+    const key = JSON.stringify(controller);
+    if (!this.goalPolicies.has(key)) this.goalPolicies.set(key, challengePolicy({ goal: goal.goal }, goal.card, policy));
+    return this.goalPolicies.get(key);
+  }
+
   stepBots(options = {}) {
     const { maxSteps = 40, pace = "beat" } = typeof options === "number" ? { maxSteps: options } : options;
     const { game } = this;
@@ -179,7 +196,7 @@ export class BoutSession {
       if (seat === null) break;
       const controller = this.controllerOf(seat);
       if (isPerson(controller) && !game.players[seat].eliminated) break;
-      if (!this.botMove(seat, this.policyOf(controller))) break;
+      if (!this.botMove(seat, this.seatPolicy(seat, controller))) break;
       if (pace === "decision" && isAuto(controller)) break;
       if (game.events.slice(before).some((event) => VISIBLE_BEATS.has(event.type))) break;
     }

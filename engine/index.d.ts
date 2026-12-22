@@ -919,6 +919,13 @@ export declare function runFacts(env: unknown, state: unknown): {
 /** The scenes a stop can play: the resolved scene and every scene its choices `goto`, in order, each once. */
 export declare function sceneTree(env: unknown, state: unknown, sceneId: unknown): any[];
 // engine/story/sim.mjs
+/** What Auto-continue decides besides rolling and steering: a gameplay choice, a crossroads, the pair to throw. */
+export declare function autoChoreStep(env: unknown, state: unknown): {
+    action: any;
+    chore: { kind: "choice"; source: string | null; option: number } | { kind: "branch"; to: string } | { kind: "pair"; pair: number[] };
+} | null;
+/** The option the published policy would pick in the choice waiting now, or null. */
+export declare function recommendedOption(env: unknown, state: unknown): number | null;
 /**
  * What Auto-roll may do now (framework §7, SM2-147, SM2-148), or null where the rules keep the decision for the player:
  * story scenes, event options, level-ups, shops, rewards, Keepsakes, crossroads, bouts, the pre-roll pick when the tray
