@@ -8,16 +8,20 @@ import { createSecondPrintingModeGame } from "../../engine/game-factory.mjs";
 import { policyFor } from "../../engine/bout/policy.mjs";
 import { EngineSession } from "../../app/mat/engine-session.ts";
 import { weeklySetup } from "../../app/today/quarterly-raid.ts";
+import { autoStyleById, watcherSpec } from "../../app/mat/auto-styles.ts";
 
 // The measurement reads no player's collection or career: every team plays the printing's own cards.
 EngineSession.cardPoolSource = () => null;
 EngineSession.careerSource = () => false;
 
 const data = await loadSecondPrintingGameData();
-/** The judgements of the player's seat the bands are written for (docs/bosses-v3.md §8, stack review P6). */
+/** The judgements of the player's seat the bands are written for (docs/bosses-v3.md §8, stack review P6): `auto` is the
+ * agent the mat hands a Boss Blitz bout to in the default Balanced style (app/mat/auto-styles.ts watcherSpec: the styles'
+ * base level, never a peek), the one the owner plays on; `memoOff` is that agent not reading the memo; `student` the floor. */
+const BALANCED = autoStyleById("balanced").habits;
 const JUDGEMENTS = {
-  auto: policyFor({ level: "certified" }),
-  memoOff: policyFor({ level: "certified", habits: { answerMemo: 0 } }),
+  auto: policyFor(watcherSpec("dojo-drama", BALANCED)),
+  memoOff: policyFor(watcherSpec("dojo-drama", { ...BALANCED, answerMemo: 0 })),
   student: policyFor({ level: "student" }),
 };
 const MAX_STEPS = 150000;

@@ -287,7 +287,7 @@
       "id": "clipwell-mini-boss",
       "profile": "DDB-BPR-CORE-005",
       "stage": "mini-boss",
-      "hp": 66,
+      "hp": 76,
       "composure": 3,
       "arsenal": [
         "DDB-BAT-BBZ-007",
@@ -316,12 +316,12 @@
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-007",
-                "power": 4
+                "power": 3
               },
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-008",
-                "power": 4
+                "power": 3
               }
             ]
           ]
@@ -359,24 +359,24 @@
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-008",
-                "power": 4
+                "power": 3
               },
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-007",
-                "power": 4
+                "power": 3
               }
             ],
             [
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-007",
-                "power": 4
+                "power": 3
               },
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-008",
-                "power": 4
+                "power": 3
               }
             ]
           ]
@@ -387,7 +387,7 @@
       "id": "cinder-mini-boss",
       "profile": "DDB-BPR-CORE-008",
       "stage": "mini-boss",
-      "hp": 78,
+      "hp": 90,
       "composure": 4,
       "arsenal": [
         "DDB-BAT-BBZ-009",
@@ -403,12 +403,12 @@
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-009",
-                "power": 2
+                "power": 1
               },
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-010",
-                "power": 2
+                "power": 1
               }
             ],
             [
@@ -419,12 +419,12 @@
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-009",
-                "power": 2
+                "power": 1
               },
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-010",
-                "power": 2
+                "power": 1
               }
             ]
           ]
@@ -440,12 +440,12 @@
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-009",
-                "power": 2
+                "power": 1
               },
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-010",
-                "power": 2
+                "power": 1
               }
             ],
             [
@@ -454,14 +454,14 @@
                 "card": "DDB-BAT-BBZ-010",
                 "notice": 2,
                 "interrupt": 6,
-                "power": 2
+                "power": 1
               }
             ],
             [
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-009",
-                "power": 2
+                "power": 1
               }
             ]
           ]
@@ -472,7 +472,7 @@
       "id": "buffer-mini-boss",
       "profile": "DDB-BPR-CORE-004",
       "stage": "mini-boss",
-      "hp": 95,
+      "hp": 109,
       "composure": 3,
       "arsenal": [
         "DDB-BAT-BBZ-011",
@@ -496,12 +496,12 @@
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-011",
-                "power": 3
+                "power": 2
               },
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-012",
-                "power": 3
+                "power": 2
               }
             ]
           ]
@@ -524,12 +524,12 @@
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-011",
-                "power": 3
+                "power": 2
               },
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-012",
-                "power": 3
+                "power": 2
               }
             ],
             [
@@ -538,14 +538,14 @@
                 "card": "DDB-BAT-BBZ-012",
                 "notice": 2,
                 "interrupt": 6,
-                "power": 3
+                "power": 2
               }
             ],
             [
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-011",
-                "power": 3
+                "power": 2
               }
             ]
           ]
@@ -556,7 +556,7 @@
       "id": "warranty-void-final-boss",
       "profile": "DDB-BPR-CORE-010",
       "stage": "final-boss",
-      "hp": 105,
+      "hp": 121,
       "composure": 3,
       "arsenal": [
         "DDB-BAT-BBZ-013",
@@ -580,12 +580,12 @@
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-013",
-                "power": 2
+                "power": 1
               },
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-014",
-                "power": 2
+                "power": 1
               }
             ]
           ]
@@ -615,12 +615,12 @@
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-014",
-                "power": 2
+                "power": 1
               },
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-013",
-                "power": 2
+                "power": 1
               }
             ]
           ]
@@ -636,12 +636,12 @@
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-013",
-                "power": 2
+                "power": 1
               },
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-014",
-                "power": 2
+                "power": 1
               }
             ],
             [
@@ -650,14 +650,14 @@
                 "card": "DDB-BAT-BBZ-015",
                 "notice": 2,
                 "interrupt": 8,
-                "power": 2
+                "power": 1
               }
             ],
             [
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-013",
-                "power": 2
+                "power": 1
               }
             ]
           ]
@@ -668,7 +668,7 @@
       "id": "foldwell-final-boss",
       "profile": "DDB-BPR-CORE-003",
       "stage": "final-boss",
-      "hp": 77,
+      "hp": 89,
       "composure": 3,
       "arsenal": [
         "DDB-BAT-BBZ-016",
@@ -692,12 +692,12 @@
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-016",
-                "power": 2
+                "power": 1
               },
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-017",
-                "power": 2
+                "power": 1
               }
             ],
             [
@@ -708,12 +708,12 @@
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-016",
-                "power": 2
+                "power": 1
               },
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-017",
-                "power": 2
+                "power": 1
               }
             ],
             [
@@ -724,12 +724,12 @@
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-017",
-                "power": 2
+                "power": 1
               },
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-016",
-                "power": 2
+                "power": 1
               }
             ]
           ]
@@ -750,12 +750,12 @@
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-016",
-                "power": 2
+                "power": 1
               },
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-017",
-                "power": 2
+                "power": 1
               }
             ],
             [
@@ -764,7 +764,7 @@
                 "card": "DDB-BAT-BBZ-018",
                 "notice": 2,
                 "interrupt": 7,
-                "power": 2
+                "power": 1
               }
             ],
             [
@@ -775,7 +775,7 @@
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-016",
-                "power": 2
+                "power": 1
               }
             ]
           ]
@@ -792,12 +792,12 @@
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-017",
-                "power": 3
+                "power": 2
               },
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-016",
-                "power": 2
+                "power": 1
               }
             ]
           ]
@@ -808,7 +808,7 @@
       "id": "archive-final-boss",
       "profile": "DDB-BPR-CORE-001",
       "stage": "final-boss",
-      "hp": 100,
+      "hp": 115,
       "composure": 3,
       "arsenal": [
         "DDB-BAT-BBZ-019",
@@ -833,24 +833,24 @@
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-019",
-                "power": 2
+                "power": 1
               },
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-020",
-                "power": 2
+                "power": 1
               }
             ],
             [
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-020",
-                "power": 2
+                "power": 1
               },
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-019",
-                "power": 2
+                "power": 1
               }
             ]
           ]
@@ -881,24 +881,24 @@
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-020",
-                "power": 2
+                "power": 1
               },
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-019",
-                "power": 2
+                "power": 1
               }
             ],
             [
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-019",
-                "power": 2
+                "power": 1
               },
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-020",
-                "power": 2
+                "power": 1
               }
             ]
           ]
@@ -914,12 +914,12 @@
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-019",
-                "power": 2
+                "power": 1
               },
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-020",
-                "power": 2
+                "power": 1
               }
             ],
             [
@@ -928,14 +928,14 @@
                 "card": "DDB-BAT-BBZ-021",
                 "notice": 2,
                 "interrupt": 8,
-                "power": 2
+                "power": 1
               }
             ],
             [
               {
                 "verb": "strike",
                 "card": "DDB-BAT-BBZ-019",
-                "power": 2
+                "power": 1
               }
             ]
           ]

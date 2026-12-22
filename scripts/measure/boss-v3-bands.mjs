@@ -1,6 +1,7 @@
 // The Bosses V3 balance bands (stack review P6, docs/decisions/bosses-v3-p6.md): what the slow balance gate
 // (tests/engine/boss-v3-balance.test.mjs) and the tuning report (scripts/measure/boss-v3-sim.mjs --bands) measure.
-//   Certified Auto   per fixed team, SEEDS seeds each; a fight's number is the median over the teams
+//   Balanced Auto    the agent the mat plays a Boss Blitz bout with (the owner plays on Auto); per fixed team, SEEDS seeds
+//                    each; a fight's number is the median over the teams
 //   memo off, Student  SEEDS seeds in all, the teams taking turns (seed s plays team s mod 4)
 //   random ladder    also on seeded random teams drawn from every fighter a player can own
 //   Regional Manager every ISO week of 2027 for every team, dealt as the review deals it (week seed, Equipment)
@@ -20,12 +21,13 @@ export const TEAMS = Object.freeze([
   ["DDB-CHR-CORE-004", "DDB-CHR-CORE-005", "DDB-CHR-CORE-016"],
   ["DDB-CHR-CORE-009", "DDB-CHR-CORE-013", "DDB-CHR-CORE-023"],
 ]);
-/** [low, high] for Certified Auto and the Student floor, per tier (stack review P6). */
+/** [low, high] for Balanced Auto and the Student floor, per tier (stack review P6); the ladder also has a floor for every
+ * fixed team, so no team reads as "this team can't win". */
 export const BANDS = Object.freeze({
   rival: { auto: [85, 92], student: 70 },
   "mini-boss": { auto: [68, 78], student: 45 },
   "final-boss": { auto: [52, 62], student: 30 },
-  ladder: { auto: [35, 45], randomTeams: 20, student: 15 },
+  ladder: { auto: [35, 45], teamFloor: 20, randomTeams: 20, student: 15 },
   case: { auto: [30, 40], spread: 10 },
   memo: { gain: 5, bosses: 6, memoOffFloor: 25 },
   raid: { median: [60, 90], over120: [10, 25], fullKill: 2 },
@@ -148,6 +150,7 @@ function runChecks(report) {
   return [
     { key: "memo gain", miss: under(gains, BANDS.memo.bosses), text: `reading the memo gains ${BANDS.memo.gain}+ points on ${gains} of ${report.roster.length} Bosses (need ${BANDS.memo.bosses})` },
     { key: "ladder auto", miss: outside(ladder.auto, BANDS.ladder.auto), text: `random ladder: Auto ${ladder.auto}% (band ${BANDS.ladder.auto.join("-")}; teams ${ladder.byTeam.join(", ")})` },
+    ...ladder.byTeam.map((rate, index) => ({ key: `ladder team ${index + 1}`, miss: under(rate, BANDS.ladder.teamFloor), text: `random ladder, team ${index + 1} (${TEAMS[index].join(" ")}): Auto ${rate}% (floor ${BANDS.ladder.teamFloor})` })),
     { key: "ladder random teams", miss: under(ladder.randomTeams, BANDS.ladder.randomTeams), text: `random ladder on random teams: ${ladder.randomTeams}% (floor ${BANDS.ladder.randomTeams})` },
     { key: "ladder student", miss: under(ladder.student, BANDS.ladder.student), text: `random ladder: Student ${ladder.student}% (floor ${BANDS.ladder.student})` },
     ...cases.map((entry) => ({ key: `case ${entry.id}`, miss: outside(entry.auto, BANDS.case.auto), text: `case ${entry.id}: Auto ${entry.auto}% (band ${BANDS.case.auto.join("-")})` })),
