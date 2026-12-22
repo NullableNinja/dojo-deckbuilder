@@ -16,7 +16,7 @@ const foilWords = `${Math.round(RULES.foil.chance * 1000) / 10}%`;
 
 test("the next pack, in the rules' own numbers: its size, new cards only, and the foil chance", () => {
   const line = packContentsLines({ id: "iron-wall-second-printing", owned: 10, total: 62, complete: false, cardsPerPack: RULES.cardsPerPack });
-  assert.deepEqual(line, [`${RULES.cardsPerPack} cards, every one a card you don't own yet, each equally likely from the 52 left.`, `Each card has a ${foilWords} chance to come foil.`]);
+  assert.deepEqual(line, [`${RULES.cardsPerPack} cards, every one a card you don't own yet, each equally likely from the 52 left.`, `Each card has a ${foilWords} chance to come foil, unless you already hold its foil.`]);
 });
 
 test("the last pack holds exactly what is left, and a finished series promises nothing", () => {
@@ -28,7 +28,7 @@ test("the last pack holds exactly what is left, and a finished series promises n
 test("a series' own rule wins, and only boosters these rules deal get a sealed line", () => {
   const own = JSON.parse(readFileSync(new URL("../../content/editions/second-printing/series.json", import.meta.url), "utf8")).series.find((series) => series.boosterRules?.foil);
   assert.equal(foilChance(own.id), own.boosterRules.foil.chance);
-  assert.deepEqual(sealedPackLines(own.id), ["Every card inside is one you didn't own.", `Each card had a ${foilWords} chance to come foil.`]);
+  assert.deepEqual(sealedPackLines(own.id), ["Every card inside is one you didn't own.", `Each card had a ${foilWords} chance to come foil, unless you already held its foil.`]);
   assert.equal(sealedPackLines("lost-and-found"), null);
 });
 
@@ -52,4 +52,22 @@ test("every pack the dealer opens keeps the line's promise: the count it names, 
     state = result.state;
   }
   assert.ok(economy.seriesStatus(state).find((entry) => entry.id === series.id).complete, "opened to the last pack");
+});
+
+test("a card already held in foil is rolled but never comes foil again, as the foil line's 'unless' says", () => {
+  const ticketed = (state) => ({ ...state, wallet: { ...state.wallet, [TICKET]: 1 } });
+  let found = null;
+  for (let seed = 1; seed <= 400 && !found; seed += 1) {
+    const state = economy.newCareer({ profileId: "pack-contents-foil", createdAt: "2026-12-22T09:00:00Z", rngSeed: seed });
+    const series = economy.seriesStatus(state).find((entry) => entry.unlocked && entry.edition === "second-printing");
+    const plain = economy.openBooster(ticketed(state), series.id);
+    if (plain.foils.length) found = { state, series, plain };
+  }
+  assert.ok(found, "some seed deals a foil");
+  const { state, series, plain } = found;
+  assert.match(packContentsLines(economy.seriesStatus(state).find((entry) => entry.id === series.id))[1], /unless you already hold its foil\.$/);
+  const heldFoils = { ...state, foils: [...(state.foils ?? []), ...plain.foils] };
+  const held = economy.openBooster(ticketed(heldFoils), series.id);
+  assert.deepEqual(held.cards, plain.cards, "the same cards are dealt");
+  assert.deepEqual(held.foils, [], "but none of the held foils comes foil again");
 });

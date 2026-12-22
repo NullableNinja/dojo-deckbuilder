@@ -2,7 +2,7 @@
 // read from the rules that deal it (content/packs.json boosterRules, a series' own boosterRules in
 // content/editions/second-printing/series.json) and never typed in here. It says only what the dealer already does
 // (engine/economy/packs.mjs openBooster): the cards per pack, that every card is one you do not own (each equally likely),
-// that the last pack holds exactly what is left, and each card's foil chance. There are no rarities to state. Framework-free.
+// that the last pack holds exactly what is left, and each card's foil chance (none for a foil already held). There are no rarities to state. Framework-free.
 import packs from "../../content/packs.json" with { type: "json" };
 import seriesJson from "../../content/editions/second-printing/series.json" with { type: "json" };
 
@@ -24,7 +24,9 @@ export function foilChance(seriesId: string): number | null {
 
 const foilLine = (seriesId: string, past = false) => {
   const chance = foilChance(seriesId);
-  return chance ? `Each card ${past ? "had" : "has"} a ${percent(chance)} chance to come foil.` : null;
+  // The dealer rolls every card but never deals a foil the career already holds (a Foil Sheet can foil a card before
+  // it is owned), so the chance is promised only for the rest.
+  return chance ? `Each card ${past ? "had" : "has"} a ${percent(chance)} chance to come foil, unless you already ${past ? "held" : "hold"} its foil.` : null;
 };
 
 /**
