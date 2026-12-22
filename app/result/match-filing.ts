@@ -93,9 +93,10 @@ function ownSeat(session: EngineSession) {
   return { seat, assisted: session.turnSplit(seat).autoTurns > 0 };
 }
 
-/** What a kind's own filer reads of the finished match. */
-function finishedEvent(session: EngineSession, seat: number, resultId: string): FinishedEvent {
+/** What a kind's own filer reads of the finished match; `payroll`: what the match itself paid, filed just before. */
+function finishedEvent(session: EngineSession, seat: number, resultId: string, payroll: Payroll | null): FinishedEvent {
   const { game, setup } = session;
+  const opponent = game.players[seat === 0 ? 1 : 0] as { hp?: number; maxHp?: number } | undefined;
   return {
     id: setup.event?.id ?? "",
     resultId,
@@ -109,6 +110,10 @@ function finishedEvent(session: EngineSession, seat: number, resultId: string): 
     foughtYourself: foughtYourself(session.turnSplit(seat)),
     ...(session.turnSplit(seat).autoTurns > 0 ? { control: session.turnSplit(seat) } : {}),
     record: { seat, events: game.events, winner: game.winner, rounds: game.round, players: game.players.map((player, id) => ({ id, hp: player.hp ?? 0 })) },
+    damageDealt: Math.max(0, (opponent?.maxHp ?? 0) - (opponent?.hp ?? 0)),
+    ...(setup.event?.attemptId ? { attemptId: setup.event.attemptId } : {}),
+    bossRevision: setup.bossRevision ?? null,
+    payroll,
   };
 }
 
@@ -140,7 +145,7 @@ export function fileFinishedMatch(session: EngineSession, deps: FilingDeps = bro
   const kind = session.setup.event?.kind;
   // A match Auto played (fewer than half its turns by hand) counts its K.O.s at the Rivalry's Auto weight.
   if (pays) deps.fileRivalry?.({ events: closedLog(session.game), seat, resultId, auto: !foughtYourself(session.turnSplit(seat)) });
-  const event = kind && (session.setup.event?.id || FILED_WITHOUT_ID.has(kind)) && deps.fileEvent ? deps.fileEvent(kind, finishedEvent(session, seat, resultId)) : undefined;
+  const event = kind && (session.setup.event?.id || FILED_WITHOUT_ID.has(kind)) && deps.fileEvent ? deps.fileEvent(kind, finishedEvent(session, seat, resultId, payroll)) : undefined;
   const filed: FiledMatch = {
     resultId, payroll,
     ...(forge && forge.lines.length ? { forge } : {}),
