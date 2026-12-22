@@ -8,12 +8,12 @@ import { artistUrl } from "../../cards/card-art";
 import { stepRng } from "../run-seeds";
 import { BY_ID as FIGHTER_BY_ID, shortName } from "../ladder-fighters";
 import type { RunStartProps } from "../run-starts";
-import { watchRecord } from "../../result/watched-record";
+import { useTempContractSave } from "./temp-contract-return";
 import { localDayNumber } from "../../today/local-day";
 import { activityIsSaved } from "../../today/event-handoff";
 import {
-  boutDifficulty, boutEvent, closeContract, contractFighters, contractOver, contractStatus, fightBout, fileFinishedBout, hirePay, hiresOf,
-  opponentAt, readTempContracts, signContract, signedOn, signsAtFullPay, slipsOf, takePick, TEMP_CONTRACT_KEY, TEMP_PAY, tempData,
+  boutDifficulty, boutEvent, closeContract, contractFighters, contractOver, contractStatus, fightBout, hirePay, hiresOf,
+  opponentAt, readTempContracts, signContract, signedOn, signsAtFullPay, slipsOf, takePick, TEMP_PAY, tempData,
   canKeepCard, keepDraftedCard, keptCardKey, TEMP_KEEP, walkOut, type TempContract, type TempContractSave,
 } from "./temp-contract-store";
 import { careerStore, economy } from "../../career/career";
@@ -32,18 +32,25 @@ function Tally({ label, count, of, tone }: { label: string; count: number; of: n
   </div>;
 }
 
-/** Moves focus to a heading whenever `key` changes (a pick taken, a bout filed), so keyboard users land on the new step. */
+/**
+ * Moves focus to a heading whenever `key` changes (a pick taken, a bout filed), so keyboard users land on the new step.
+ * Only from inside the panel or from nowhere: a bout filed while the live pop-up shows its result leaves focus there.
+ */
 function useFocusOn(key: string) {
   const ref = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
-  useEffect(() => { if (first.current) { first.current = false; return; } ref.current?.focus({ preventScroll: false }); }, [key]);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    const heading = ref.current;
+    const at = document.activeElement;
+    if (heading && (!at || at === document.body || heading.closest("section")?.contains(at))) heading.focus({ preventScroll: false });
+  }, [key]);
   return ref;
 }
 
+
 export function TempContractPanel(_props: RunStartProps) {
-  // The mat files nothing for a Temp contract: its finished bout is filed here, the first time the Ladder shows.
-  const [saved, setSaved] = useState<TempContractSave>(() => fileFinishedBout());
-  useEffect(() => watchRecord(TEMP_CONTRACT_KEY, () => setSaved(readTempContracts())), []);
+  const [saved, setSaved] = useTempContractSave();
   const contract = saved.contract;
   const step = contract ? `${contract.id}:${contractStatus(contract)}:${contract.draft.picks.length}:${contract.bouts.length}` : "none";
   const heading = useFocusOn(step);

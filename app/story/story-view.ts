@@ -423,7 +423,7 @@ export function logNotes(log: LogEntry[], env?: RunEnv): string[] {
     else if (entry.kind === "iouDue") notes.push(`IOU due: ${entry.label}`);
     else if (entry.kind === "gateClosed") notes.push("The gate is still closed");
     else if (entry.kind === "deskItem" && entry.action === "add" && env) notes.push(`${deskItemView(env, String(entry.id)).name} picked up`);
-    else if (entry.kind === "spareUniform") notes.push(Number.isInteger(entry.opponentHp) ? `Spare Uniform: you're back up at half HP, and they're still hurt (${entry.opponentHp} HP)` : "Spare Uniform: back up at half HP");
+    else if (entry.kind === "spareUniform") notes.push(Number.isInteger(entry.opponentHp) ? `Spare Uniform: you're back up at half HP, and they're still hurt (${entry.opponentHp} HP)` : `Lost the bout. A Spare Uniform puts you back on the board at half HP (${entry.hp})`);
     else if (entry.kind === "autoKeep") notes.push("Same number on both dice: kept");
     else if (entry.kind === "noRoute") notes.push("No way there from here: the peg stays put");
     else if (entry.kind === "stuck") notes.push("No way on: the move ends here");

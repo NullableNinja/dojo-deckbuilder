@@ -30,6 +30,9 @@ export const CHALLENGE_FIGHTER_IDS = FIGHTER_CARDS.map((card) => card.catalogId)
 
 export const challengeType = (id: string) => typeById.get(id) ?? null;
 export const challengeCard = (catalogId: string): ChallengeCard | null => cardById.get(catalogId) ?? null;
+/** The Daily Bout's earn rule (content/packs.json), and the receipt a day's card is paid under: once per day, for good. */
+export const DAILY_RULE = "daily-bout";
+export const dailyReceiptId = (day: number) => `${DAILY_RULE}:${day}`;
 /** The collection key of a Second Printing card ("SP:" + its catalog ID): what the career owns and foils. */
 export const collectionKey = (catalogId: string) => `SP:${catalogId}`;
 

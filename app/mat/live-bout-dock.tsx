@@ -18,6 +18,7 @@ import { cardMotionDisabled } from "../cards/card-motion";
 import { sessionCardName, type CardNameSource } from "./session-card-name.ts";
 import { healthTierWord } from "../ui/hp-words.ts";
 import { LIVE_WORDS, liveBout, type LiveSnapshot } from "./live-bout.ts";
+import { HOST_MOVED_EVENT, liveBoutHost } from "./live-bout-host.ts";
 import { chipLine, chipName, type StageFighter } from "./live-reel.ts";
 import { playFoley } from "../ui/paper-foley";
 import { navigate } from "../shell/routing";
@@ -217,6 +218,17 @@ export default function LiveBoutDock({ onPlay }: { onPlay: boolean }) {
   }, [state.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const minimise = useCallback(() => { bout.minimise(); window.setTimeout(() => chipRef.current?.focus(), 30); }, [bout]);
+  // Moved into a sheet (app/mat/live-bout-host.ts), the pop-up makes itself small: its chip keeps Take over one tap away
+  // without covering the sheet's own controls. Focus stays in the sheet, or goes to the chip if it was in the pop-up.
+  useEffect(() => {
+    const host = liveBoutHost();
+    const moved = (event: Event) => {
+      if (!(event as CustomEvent<{ intoModal: boolean }>).detail.intoModal) return;
+      if (host.contains(document.activeElement)) minimise(); else bout.minimise();
+    };
+    host.addEventListener(HOST_MOVED_EVENT, moved);
+    return () => host.removeEventListener(HOST_MOVED_EVENT, moved);
+  }, [bout, minimise]);
   const expand = () => { bout.expand(); window.setTimeout(() => headingRef.current?.focus(), 30); };
   const done = () => {
     bout.dismiss();
