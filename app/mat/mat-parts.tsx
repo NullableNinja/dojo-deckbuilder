@@ -62,10 +62,10 @@ export function actionHint(action: EngineAction | null) {
 }
 
 export function answerHint(choice: EnginePending) {
-  return choice.kind === "defense" ? "Block" : choice.kind === "reversal" ? "Counter" : "React";
+  return choice.kind === "defense" ? "Block" : choice.kind === "reversal" ? "Reversal" : "React";
 }
 
-const ANSWER_VERB: Record<string, string> = { defense: "Block with", reversal: "Counter with", reaction: "React with" };
+const ANSWER_VERB: Record<string, string> = { defense: "Block with", reversal: "Reversal with", reaction: "React with" };
 const titleCase = (word: string) => `${word.slice(0, 1)}${word.slice(1).toLowerCase()}`;
 
 /**
@@ -90,7 +90,7 @@ function playLabel(card: EngineCard, handChoice: EnginePending | null, action: E
 export { healthTier, healthTierWord, hpValueText } from "../ui/hp-words.ts";
 
 export function dockLabel(game: EngineGame, phase: MatPhase, selected: EngineCard | null, handChoice: EnginePending | null, HUMAN: number) {
-  if (handChoice) return handChoice.kind === "defense" ? `Defend ${handChoice.zone ?? ""} or take it` : handChoice.kind === "reversal" ? "Counter or decline" : "React or pass";
+  if (handChoice) return handChoice.kind === "defense" ? `Defend ${handChoice.zone ?? ""} or take it` : handChoice.kind === "reversal" ? "Reversal or decline" : "React or pass";
   if (game.pendingChoice?.playerId === HUMAN) return "Make your decision";
   if (phase === "player-initiate") return "Equipment first";
   if (phase === "player-yell") return selected ? `${selected.name} selected` : `${game.players[HUMAN].attackCount ?? 0} attack${game.players[HUMAN].attackCount === 1 ? "" : "s"} played`;

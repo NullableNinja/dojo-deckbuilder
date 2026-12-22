@@ -51,8 +51,8 @@ test("every glossary term is filed under one of the Terms tab's five topics", ()
   assert.deepEqual(tabTopics("terms").map((group) => group.topic), topics);
 });
 
-test("the Manual's 27 own entries are published: no entry carries a draft flag", () => {
-  assert.equal(manual.entries.length, 27);
+test("the Manual's 38 own entries are published: no entry carries a draft flag", () => {
+  assert.equal(manual.entries.length, 38);
   for (const entry of manual.entries) {
     assert.ok(!("draft" in entry), `${entry.id} is published`);
     for (const id of entry.related ?? []) assert.ok(manualEntry(id), `${entry.id} relates to ${id}, an entry`);
