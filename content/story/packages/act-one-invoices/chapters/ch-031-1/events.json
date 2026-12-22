@@ -45,7 +45,7 @@
   },
   {
     "id": "ch-031-1-c02-coat",
-    "title": "Not a Coat Rack",
+    "title": "Not a Doorstop",
     "rarity": "common",
     "kind": "choice",
     "tags": [
@@ -55,7 +55,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "“Please don't hang your coat on me. I have a coat rack's posture, not its ambitions.”"
+        "text": "“Someone propped the front door open with my base. I'm a sentry, not a doorstop. Although I am very good at it.”"
       }
     ],
     "options": [
@@ -743,7 +743,7 @@
   },
   {
     "id": "ch-031-1-c18-front-office",
-    "title": "FRONT OFFICE",
+    "title": "The Ordinary Stamp",
     "rarity": "rare",
     "kind": "choice",
     "tags": [
