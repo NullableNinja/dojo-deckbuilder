@@ -23,7 +23,7 @@
   .quickstart-v2 .quickstart-hero-actions { display: flex; flex-wrap: wrap; gap: 11px; }
   .quickstart-v2 .quickstart-hero .button { border-color: color-mix(in srgb, var(--pf-on-ink) 34%, transparent); }
   .quickstart-v2 .quickstart-hero .button.ghost { color: var(--pf-on-ink); background: rgba(255, 255, 255, .07); }
-  .quickstart-v2 .quickstart-hero .button.ghost:hover { background: rgba(255, 255, 255, .14); }
+  @media (hover: hover) { .quickstart-v2 .quickstart-hero .button.ghost:hover { background: rgba(255, 255, 255, .14); } }
   /* The photo sits in a paper mount that stretches to the copy's height; the picture is shown whole, never cropped. */
   .quickstart-v2 .quickstart-hero-frame { position: relative; display: flex; align-self: stretch; min-height: 0; margin: 0; border: 5px solid #f2ead9; background: #f2ead9; box-shadow: 5px 6px 0 rgba(0, 0, 0, .2); }
   .quickstart-v2 .quickstart-hero-frame img { width: 100%; min-height: 100%; object-fit: contain; filter: saturate(1.08) contrast(1.02); }

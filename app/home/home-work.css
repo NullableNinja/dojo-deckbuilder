@@ -105,7 +105,7 @@
   }
   .home-medallion .task-dot { position: absolute; top: 4px; right: calc(50% - var(--disc) / 2 - 2px); }
 
-  .home-medallion > a:hover .home-medallion-disc { border-color: var(--pf-action); }
+  @media (hover: hover) { .home-medallion > a:hover .home-medallion-disc { border-color: var(--pf-action); } }
   .home-medallion > a:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 
   @media (prefers-reduced-motion: reduce) { .mobile-dojo-opens { transform: none; } }

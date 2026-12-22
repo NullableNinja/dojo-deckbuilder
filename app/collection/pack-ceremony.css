@@ -9,7 +9,7 @@
   .pack-ceremony-head { position: relative; padding: 20px 56px 4px; text-align: center; }
   /* Leaving early: a 44px × in the head, out of the thumb zone (W1-20). Its label says the cards are already safe. */
   .pack-ceremony-close { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; display: grid; place-items: center; border: 1.5px solid var(--pf-line-strong); border-radius: 50%; color: var(--pf-ink); background: var(--pf-surface); font: 400 26px/1 var(--pf-sans); cursor: pointer; }
-  .pack-ceremony-close:hover { border-color: var(--pf-action); }
+  @media (hover: hover) { .pack-ceremony-close:hover { border-color: var(--pf-action); } }
   .pack-ceremony-close:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
   .pack-ceremony-head .eyebrow { margin-bottom: 4px; }
   .pack-ceremony-head h2 { margin: 0; font: 400 clamp(28px, 4vw, 44px)/1 var(--pf-display); text-transform: uppercase; }
