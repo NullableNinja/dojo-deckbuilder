@@ -5,6 +5,10 @@
   "client": "DDB-CHR-CORE-036",
   "opponent": "DDB-CHR-CORE-031",
   "brief": "The equipment register now has a witness table. Rebooter has the ledger. Bobby volunteered to run one witnessed drill while the entry is checked.",
+  "twist": {
+    "opponentHp": 8,
+    "yourFocus": 2
+  },
   "requires": {
     "worldFlag": "world.salvage-witness"
   }
