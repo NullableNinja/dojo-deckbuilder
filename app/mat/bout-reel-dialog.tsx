@@ -18,11 +18,12 @@ import { playFoley } from "../ui/paper-foley";
 import { blockedRun, spokenLine, type ReelBeat, type ReelStatus } from "./bout-reel";
 import { REEL_OPENING_MS, reelBeatMs, reelLandsAtMs } from "./reel-timing";
 import { KO_HOLD_MS, KO_WORD } from "./impact";
-import { BoutReel, captionFor, posesFor, type ReelFighter } from "./bout-reel-stage";
+import { BoutReel, captionFor, posesFor, ReelPayoff, type ReelFighter } from "./bout-reel-stage";
 import { ANNOUNCERS, type CommentaryLine } from "./commentary";
 import { AVATAR_IMAGES } from "../platform/avatar-catalog";
 import type { AvatarKey } from "../platform/user-preferences";
 import { radioArrowKeys } from "../ui/radio-keys";
+import { payoffSentence, type Payoff } from "../career/reel-payoff-model.ts";
 import "./bout-reel-dialog.css";
 
 /** With lines to read before the bell, the opening holds long enough to read them; a beat with a call holds longer. */
@@ -39,7 +40,7 @@ const REEL_SPEEDS = [0, 1, 2, 4] as const;
 type ReelSpeed = (typeof REEL_SPEEDS)[number];
 const SPEED_WORDS: Record<ReelSpeed, string> = { 0: "Step", 1: "1×", 2: "2×", 4: "4×" };
 
-export function BoutReelDialog({ beats, fighters, start, place, cardName, onClose, between, stamp, eyebrow, opening, closing, calls, finishLabel = "See the report", fastStart = false, closeAfterMs, ticker, startStatus, speed: initialSpeed, onSpeed, onSkip, onDismiss, dismissLabel = "Close the replay", onTakeOver, resumedAt, initialBeat = -1, onBeat, onWatched, host = "modal" }: {
+export function BoutReelDialog({ beats, fighters, start, place, cardName, onClose, between, stamp, eyebrow, opening, closing, calls, finishLabel = "See the report", fastStart = false, closeAfterMs, ticker, payoff, stampSaid, startStatus, speed: initialSpeed, onSpeed, onSkip, onDismiss, dismissLabel = "Close the replay", onTakeOver, resumedAt, initialBeat = -1, onBeat, onWatched, host = "modal" }: {
   beats: ReelBeat[]; fighters: [Fighter, Fighter]; start: [number, number]; place: string; cardName: (id: string) => string; onClose: () => void;
   /** "modal" (the default): a pop-up <dialog> over the page. "inline": the same reel in the page, beside what hosts it. */
   host?: "modal" | "inline";
@@ -69,6 +70,12 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   closeAfterMs?: number;
   /** What hosts the reel while it plays: auto-continue's ticker (its log, Stop, Fight the next bout myself). */
   ticker?: ReactNode;
+  /** What the bout did for its fighter (docs/decisions/gold-stars/reel-payoff.md): drawn on the finished frame once it is
+   * stamped and said once through a polite live region; it plays inside the end beat and adds no time. */
+  payoff?: Payoff | null;
+  /** Words a screen reader hears with the finish stamp, ahead of the payoff's sentence, in the same one region (the
+   * Ladder's "This bout pays 12 Merit when you close the reel."). */
+  stampSaid?: string;
   /** The bout's status before the first beat: with it (and beats that carry theirs) a status strip runs under the stage. */
   startStatus?: ReelStatus;
   /** Ringside speeds (Story Mode): start at this rate and offer Step, 1×, 2× and 4×; without it, the 2× toggle (which reports through onSpeed too). */
@@ -108,6 +115,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   const poses = posesFor(beat, impact, hp, fighters);
   const { knockout, stamped, scale, cutHold } = useKnockoutHold(finished ? beat : null, playbackScale(speeds, rate, fast));
   const played = useWatchedClock(onWatched);
+  const paidOff = stamped && !onBreak ? payoff : null;
 
   // Opened, the reel's own heading ("A vs B") takes focus: the bout's name is what a screen reader hears, never a toggle
   // or a speed the player did not pick (A11Y-D26). Inline, the reel never takes focus.
@@ -191,11 +199,13 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
       </p>)}</div>}
     </BoutReel>
     {(beat?.status ?? startStatus) && <ReelStatusStrip status={(beat?.status ?? startStatus)!} round={beat?.round ?? 1} hp={hp} fighters={fighters} />}
-    <p className="sr-only" aria-live="polite">{stepping ? "" : spoken}{finished && beat?.kind === "finish" && closeAfterMs !== undefined ? ` ${nextFightWords(KO_HOLD_MS * scale + closeAfterMs)}` : ""}</p>
+    <p className="sr-only" aria-live="polite">{stepping ? "" : spoken}</p>
     <p className="bout-reel__caption" aria-live={stepping ? "polite" : "off"}>{!beat && resumedAt ? `Handed back, round ${resumedAt}: your agent plays on.` : captionFor(beat, fighters, cardName, blockedRun(beats, index))}
       {talk && <span className="sr-only">{talk.map((line, side) => line ? ` ${fighters[side].name}: “${line}”` : "").join("")}</span>}
       {(called || beat?.folded) && <span className="sr-only">{beat?.folded?.map((rider) => ` ${captionFor(rider, fighters, cardName)}`).join("")}{called?.map((line) => ` ${ANNOUNCERS[line.voice].name}: ${line.text}`).join("")}</span>}</p>
     <div className="bout-reel__progress" aria-hidden="true"><i style={{ width: `${((index + 1) / beats.length) * 100}%` }} /></div>
+    <p className="sr-only" aria-live="polite">{stamped && !onBreak ? [stampSaid, paidOff && payoffSentence(paidOff), beat?.kind === "finish" && closeAfterMs !== undefined && nextFightWords(closeAfterMs)].filter(Boolean).join(" ") : ""}</p>
+    {finished && !onBreak && payoff && <ReelPayoff payoff={payoff} waiting={!stamped} />}
     {ticker && <div className="bout-reel__ticker">{ticker}</div>}
     <ReelControls finished={finished} onBreak={onBreak} between={between} finishRef={finishRef} finishLabel={finishLabel} onClose={onClose}
       speeds={speeds} rate={rate} pickRate={pickRate} stepOn={stepOn} fast={fast} toggleFast={() => { setFast(!fast); onSpeed?.(fast ? 1 : 2); }}
@@ -275,7 +285,7 @@ function ReelControls({ finished, onBreak, between, finishRef, finishLabel, onCl
     {bigMoment && <p className="bout-reel__nudge">{bigMoment === "yours" ? `${fighters[0].name} is in trouble: take over?` : `${fighters[1].name} is nearly down: finish it yourself?`}</p>}
     {!finished && <button type="button" className="button ghost bout-reel__skip" onClick={skip}>{skipLabel}</button>}
     {onBreak && between}
-    {finished && !onBreak && <button type="button" ref={finishRef} className="button primary" onClick={onClose}>{finishLabel} <span aria-hidden="true">→</span></button>}
+    {finished && !onBreak && <button type="button" ref={finishRef} className="button primary bout-reel__finish" onClick={onClose}>{finishLabel} <span aria-hidden="true">→</span></button>}
   </footer>;
 }
 

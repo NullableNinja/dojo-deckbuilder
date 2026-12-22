@@ -19,6 +19,7 @@
 //     handle (44px+, a pointer target outside the tab and reading order: the × is the keyboard's) closes it by a tap
 //     or a drag down, focus back on the badge.
 //   - a sheet opened over a bout playing in the live pop-up never shuts the pop-up out (scripts/check/live-bout-over-modal.mjs).
+//   - a watched reel's payoff beat moves nothing on screen when it plays (scripts/check/reel-payoff-still.mjs).
 //   - every term ⓘ is a 44px target that covers no other control, and opens and closes its note with focus kept
 //     (scripts/check/term-info-targets.mjs).
 //   - moving between pages announces the new page once and strands no focus; no view transition under reduced motion
@@ -39,6 +40,7 @@ import { checkPhoneScreens } from "./phone-screens.mjs";
 import { checkLiveBoutOverModal } from "./live-bout-over-modal.mjs";
 import { checkTermInfoTargets } from "./term-info-targets.mjs";
 import { checkRouteMoves } from "./route-moves.mjs";
+import { checkReelPayoffStill } from "./reel-payoff-still.mjs";
 import { checkReelWatch } from "./reel-watch.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -85,6 +87,7 @@ let phoneScreens = 0;
 let liveBoutViews = 0;
 let termChips = 0;
 let routeMoves = 0;
+let payoffReels = 0;
 let reelWatches = 0;
 try {
   for (const [width, height] of SIZES) for (const theme of THEMES) {
@@ -279,10 +282,12 @@ try {
   termChips = await checkTermInfoTargets(browser, server.base, failures);
   // Moving between pages announces the new page once and strands no focus (A11Y-D25): scripts/check/route-moves.mjs.
   routeMoves = await checkRouteMoves(browser, server.base, failures);
+  // A watched reel's payoff beat moves nothing on screen when it plays: scripts/check/reel-payoff-still.mjs.
+  payoffReels = await checkReelPayoffStill(browser, server.base, failures);
   reelWatches = await checkReelWatch(browser, server.base, failures);
 } finally {
   await browser.close();
   server.stop();
 }
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
-console.log(`shell check: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${routeMoves} page moves announced once, ${reelWatches} watched Auto chain spoken briefly, all clear`);
+console.log(`shell check: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${routeMoves} page moves announced once, ${payoffReels} reel payoffs still, ${reelWatches} watched Auto chain spoken briefly, all clear`);
