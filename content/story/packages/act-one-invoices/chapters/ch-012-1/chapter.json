@@ -12,7 +12,7 @@
   "objective": {
     "kind": "hold",
     "line": 20,
-    "label": "Keep your cool: reach the kitchen bout with at least 20 HP",
+    "label": "Keep your cool: don't fall below 20 HP before the kitchen bout",
     "reward": [
       {
         "kind": "maxHp",
@@ -115,7 +115,7 @@
     "tornPage": {
       "id": "torn-ch-012-1",
       "title": "The Fireproof Envelope",
-      "text": "The envelope was fireproof. I have filed it open, with a little room for C-07 to write on the offer if it wants to."
+      "text": "A fireproof envelope, a permit in Broski's name and a list of participants. I filed it open, so he could read it first."
     }
   },
   "worldChanges": [],

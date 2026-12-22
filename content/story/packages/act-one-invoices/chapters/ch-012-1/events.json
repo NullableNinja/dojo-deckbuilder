@@ -11,12 +11,12 @@
     "text": [
       {
         "delivery": "receipt",
-        "text": "FIRE PERMIT: UNLIMITED. HOLDER: MR. BROSKI. ISSUED: NOT TO HIM. SIGNATURE: PRINTED."
+        "text": "FIRE PERMIT: UNLIMITED. HOLDER: MR. BROSKI. SEEN BY HOLDER: NEVER. SIGNATURE: PRINTED."
       }
     ],
     "options": [
       {
-        "label": "Circle “not to him”",
+        "label": "Circle “seen by holder: never”",
         "effects": [
           {
             "kind": "xp",
@@ -44,8 +44,8 @@
     ]
   },
   {
-    "id": "ch-012-1-c02-mail",
-    "title": "Ordinary Mail",
+    "id": "ch-012-1-c02-radiator",
+    "title": "The Radiator",
     "rarity": "common",
     "kind": "choice",
     "tags": [
@@ -55,12 +55,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Broski handed me the post this morning. It was warm. Only slightly. I've moved the inbox nearer the sink."
+        "text": "Broski fixed the radiator in my booth by asking it nicely. I'm not sure that's how radiators work. It's warm now."
       }
     ],
     "options": [
       {
-        "label": "Thank him and open it carefully",
+        "label": "Thank him for asking",
         "effects": [
           {
             "kind": "xp",
@@ -69,7 +69,7 @@
         ]
       },
       {
-        "label": "Keep a fire blanket by the inbox",
+        "label": "Ask him to ask the kettle too",
         "effects": [
           {
             "kind": "hp",
@@ -453,7 +453,7 @@
     ],
     "options": [
       {
-        "label": "Spar the junior gently",
+        "label": "Spar the pupil gently while the junior watches",
         "effects": [
           {
             "kind": "bout.now",
@@ -535,7 +535,7 @@
         "text": "“At home the walls were warm all winter. Nobody had to ask for heat. I guess I never learned to ask.”"
       },
       {
-        "delivery": "cast",
+        "delivery": "narrator_caption",
         "text": "He doesn't say where home is."
       }
     ],
@@ -712,7 +712,7 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "The Retreat's promoter would like a word with the headliner. He has brought a flame-proof suit, for himself."
+        "text": "The Retreat's promoter would like a word with the headliner. He has brought a contract and a fire extinguisher, in that order."
       }
     ],
     "options": [
@@ -742,8 +742,8 @@
     "replayOnly": true
   },
   {
-    "id": "ch-012-1-c18-front-office",
-    "title": "FRONT OFFICE",
+    "id": "ch-012-1-c18-no-return",
+    "title": "No Return Address",
     "rarity": "rare",
     "kind": "choice",
     "tags": [
@@ -753,12 +753,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "The sponsor's letter came through the front office. It carries the ordinary rubber stamp, FRONT OFFICE, and nothing else."
+        "text": "The sponsor's envelope has no return address and no stamp. Fireproof, though. Somebody planned for the reply to be hot."
       }
     ],
     "options": [
       {
-        "label": "Lay it beside last season's bills",
+        "label": "Lay it beside the permit",
         "effects": [
           {
             "kind": "xp",
@@ -766,12 +766,12 @@
           },
           {
             "kind": "flag.set",
-            "flag": "run.broski-plain-stamp"
+            "flag": "run.broski-no-return"
           }
         ]
       },
       {
-        "label": "File it with the permit",
+        "label": "File it with the flyer",
         "effects": [
           {
             "kind": "deskItem.add",
