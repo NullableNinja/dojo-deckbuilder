@@ -6,3 +6,12 @@
   .hero-card p { margin: 0; color: var(--pf-ink-soft); }
   .hero-card__actions { max-width: 30rem; margin-top: 6px; }
 }
+@layer responsive {
+  /* Phones held sideways (mobile re-score #6): the card's actions stand beside its words, not under them, so the first
+     step is on the first screen. */
+  @media (min-width: 640px) and (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
+    .hero-card { grid-template-columns: minmax(0, 1fr) minmax(0, 15rem); column-gap: 16px; align-items: center; }
+    .hero-card > :not(.hero-card__actions) { grid-column: 1; }
+    .hero-card__actions { grid-column: 2; grid-row: 1 / span 3; flex-direction: column; margin-top: 0; }
+  }
+}

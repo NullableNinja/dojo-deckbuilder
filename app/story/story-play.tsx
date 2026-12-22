@@ -30,7 +30,8 @@ import type { Payroll } from "../career/career.ts";
 import { recordFiling } from "../career/personnel";
 import type { PersonnelFiling } from "../career/personnel-filing";
 import { boutMerit, type BoutMerit } from "../result/finished-bouts.ts";
-import { wholeOpponentHp } from "./story-store";
+import { boutKey, STORY_REELS, wholeOpponentHp } from "./story-store";
+import { forgetStaleReelPosition, reelPosition } from "../mat/reel-position.ts";
 import type { AutoReceipt } from "./story-bout-play";
 import { autoPlayStep } from "../../engine/story/sim.mjs";
 import { paced, readSagaPrefs, writeSagaPrefs, type SagaPrefs } from "./story-prefs";
@@ -97,7 +98,7 @@ type Anim = { from: string; path: string[]; at: number; tumbling: boolean } | nu
 const AUTO_PAUSE_MS = 600;
 const WAIT_FOR_DECISION: Partial<Record<Decision["kind"], string>> = {
   keep: "Choose a die to keep.", branch: "Choose the next route.", scene: "Finish the scene to continue.",
-  bout: "Choose how to play the bout.", choice: "Make the event choice.", levelUp: "Choose your level-up perk.",
+  bout: "Choose how to play the bout.", choice: "Make the event choice.", levelUp: "Choose your tier-up perk.",
 };
 
 /** What the dock says while the live bout pop-up holds the run's bout. */
@@ -154,6 +155,15 @@ type AutoStep = NonNullable<ReturnType<typeof autoPlayStep>>;
  * Auto-play's next move, played after its pause and held while the tab is hidden. Re-armed on every render (no
  * dependency list), so it always plays the move the latest board offers; `isCurrent` drops a move a newer run replaced.
  */
+/**
+ * The bout whose reel may be reopened (the one on the board now, or null), and the reel place kept for any other bout
+ * forgotten: one left by Brief, Quick-file, a hand fight, a lost or abandoned run, or a parked Night Shift.
+ */
+function useStoryReelKept(current: string | null) {
+  useEffect(() => { forgetStaleReelPosition(STORY_REELS, current); }, [current]);
+  return current;
+}
+
 function useAutoPlayTimer(autoNext: AutoStep | null, timer: { current: number | undefined }, fast: boolean, isCurrent: () => boolean, play: (next: AutoStep) => void) {
   useEffect(() => {
     if (!autoNext) return;
@@ -285,10 +295,10 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
     act(next.action);
     if (next.steered) setNotes((now) => [steeredNote(next.steered!), ...now]);
   });
+  const reelKey = useStoryReelKept(decision.kind === "bout" ? boutKey({ chapterId, seed, actions: run.actions }) : null);
   const chain = useStoryAutoContinue({ on: prefs.autoFight, view: prefs.fightView, decision, ready: sheetsOpen && !peek && !autoHeld && !quickBusy, onMat: boutOnMat, step: run.actions.length,
     fight: (bout, view, failed) => onBout(bout, view === "brief" ? "brief" : "onward", (result) => fileAuto(result, "watched"), { failed, foresee }), onStop: () => savePrefs({ ...prefs, autoFight: false }) });
-  // After every hook (the auto-play effect above): returning earlier changes the hook count when a watched or
-  // quick-filed bout ends the run, and React blanks the whole app (mobile audit story-1).
+  // After every hook: an earlier return changes the hook count when a bout ends the run, blanking the app (story-1).
   if (!onBoard) {
     return <main className={`saga-screen is-receipt${still ? " is-still" : ""}`}>
       <SagaReceipt env={env} state={run.state} granted={granted} shardFiled={shardFiled} nextLabel={nextLabel ?? "Back to the chapters"} onNext={onNext ?? onExit} onBoard={onNext ? onExit : undefined} extra={receiptExtra} covered={Boolean(popUpHold)} />
@@ -319,7 +329,7 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
     {sheetsOpen && decision.kind === "levelUp" && <LevelUpWithOdds key={run.actions.length} env={env} state={run.state} decision={decision} onChoose={(option) => act({ type: "choose", option })} />}
     {sheetsOpen && decision.kind === "branch" && <BranchSheet key={run.actions.length} decision={decision} space={spaceOf} onPick={(to) => act({ type: "branch", to })} />}
     {sheetsOpen && decision.kind === "bout" && !chain.takesBout && <BoutSheet key={run.actions.length} decision={decision} scene={boutScene(env, chapterId, decision.bout?.scene)}
-      pay={boutPay(decision.bout, goldStarsOf(chapter))} prizes={namedPrizes(env, decision.bout?.named, sagaNames)} quickBusy={quickBusy} onQuick={quickFile}
+      pay={boutPay(decision.bout, goldStarsOf(chapter))} prizes={namedPrizes(env, decision.bout?.named, sagaNames)} quickBusy={quickBusy} onQuick={quickFile} reopenWatch={Boolean(reelKey && reelPosition(STORY_REELS, reelKey))}
       onResume={boutOnMat ? onResumeBout : undefined}
       onFight={(restart) => onBout(decision.bout, restart ? "restart" : "hand", (result) => act({ type: "boutResult", how: "hand", ...result }))}
       onWatch={() => onBout(decision.bout, "watched", (result) => fileAuto(result, "watched"), { foresee })}
@@ -408,7 +418,7 @@ function whenIdle(work: () => void): () => void {
 }
 
 /**
- * The level-up with each pick's boss-odds change (framework S7, SM2-235): the engine deals the boss as it stands and as
+ * The tier-up with each pick's boss-odds change (framework S7, SM2-235): the engine deals the boss as it stands and as
  * it would stand after each pick; the odds worker measures them all in one batch; the sheet prints "boss 48% → 55%",
  * or "boss odds unavailable" for a pick whose measure failed.
  */

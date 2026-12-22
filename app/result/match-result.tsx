@@ -335,7 +335,7 @@ function payrollSpoken(pay: Payroll | null, kind: string) {
 
 /**
  * The pay at a glance, as a phone app's summary card: the Merit with the case it was filed under, the level bar and what
- * else was paid, one line each (app-feel R1, R3). Everything else (the Clearance split, Merit only, the Timesheet, a folded
+ * else was paid, one line each (app-feel R1, R3). Everything else (the Clearance split, Spare Merit, the Timesheet, a folded
  * verdict's pay) is in the "How it adds up" sheet, PayrollSlip, so the receipt is not a statement.
  */
 function Receipt({ kind, payroll: pay, caseNo, onOpen }: { kind: string; payroll: Payroll | null; caseNo: string; onOpen: (from: HTMLElement) => void }) {

@@ -97,7 +97,7 @@ test("both routes at every fork are reachable, and the fork's words come from th
   assert.ok(trades.size >= 3, "a run's forks vary what they trade");
 });
 
-test("a grudge match is off the clock: a loss limps on and spends no Spare Uniform; a win pays Petty Cash", () => {
+test("a grudge match is off the clock: a loss limps on and spends no Spare Uniform; a win pays Per Diem", () => {
   let found = null;
   for (let seed = 1; seed < 400 && !found; seed += 1) {
     const run = newRun(FIGHTER, seed, AT);
@@ -139,7 +139,7 @@ test("a grudge match files 0 Merit and is never charged to the Timesheet, on aut
   assert.equal(store.recordMatch({ ...receipt, matchId: "plain-1", table: "vs-bots", event: "field-test" }).eligible, true, "a floor bout still pays");
 });
 
-test("the merchant sells for Petty Cash and stays open; the Infirmary is a choice; a second beat stays on its stop", () => {
+test("the merchant sells for Per Diem and stays open; the Infirmary is a choice; a second beat stays on its stop", () => {
   const run = newRun(FIGHTER, 9, AT);
   const shopAt = stopsFor(run).findIndex((stop) => stop.kind === "shop" && stop.part === "tail");
   const shop = { ...run, stop: shopAt, cash: 20 };
@@ -207,7 +207,7 @@ test("errands pay off at their door; the Building Notice is today's and twists e
     if (stop.kind === "boss") assert.equal(twistFor(run, index)?.kind, stop.floor >= CONFIG.bossCasesFrom ? "case" : undefined);
   });
   FLOORS.forEach((_, floor) => assert.ok(bossTitle(floor)));
-  // Petty Cash on a floor win.
+  // Per Diem on a floor win.
   const won = recordBout({ ...run, stop: boutAt }, { stop: boutAt, won: true, hpAfter: run.hp, opponentId: "x", auto: true });
   assert.equal(pettyCash(won), CONFIG.pettyCash.perWin.bout);
 });
@@ -236,11 +236,11 @@ test("Standing Orders: forks, the merchant, the Infirmary, grudge stops and safe
     assert.deepEqual(decide(rival, { ...orders, stops: { ...orders.stops, "before-rival": true } }, { ...CONTEXT, ack: null }), { kind: "stop", reason: "before-rival" });
     assert.equal(decide(rival, orders, { ...CONTEXT, timesheetFull: true, ack: null }).kind, "fight", "off the clock: a full Timesheet does not stop it");
   }
-  // The merchant: buys best value per Petty Cash, or saves.
+  // The merchant: buys best value per Per Diem, or saves.
   const shop = { ...run, stop: stops.findIndex((stop) => stop.kind === "shop"), cash: 30 };
   const buy = decide(shop, orders, { ...CONTEXT, ack: null });
   assert.equal(buy.kind, "buy");
-  assert.match(stepWords(shop, buy), /^Bought .+ for \d+ Petty Cash\.$/);
+  assert.match(stepWords(shop, buy), /^Bought .+ for \d+ Per Diem\.$/);
   assert.equal(decide(shop, { ...orders, choices: { ...orders.choices, shop: "save" } }, { ...CONTEXT, ack: null }).kind, "leave");
   assert.equal(decide({ ...shop, cash: 0 }, orders, { ...CONTEXT, ack: null }).kind, "leave");
   // The Infirmary: the biggest heal below the rest line, else the best value.
