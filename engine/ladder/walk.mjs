@@ -22,7 +22,7 @@ export const isFight = (kind) => kind === "bout" || kind === "elite" || kind ===
 export const dealsOffers = (kind) => kind === "boon" || kind === "supply" || kind === "vending";
 /** The resolver a stop kind uses (content/field-test.json stopKinds): fight, offers, route, choice, incident or keep-one (the corridor). */
 export const resolverOf = (kind) => STOP_KINDS[kind ?? ""]?.resolver ?? (isFight(kind) ? "fight" : dealsOffers(kind) ? "offers" : "pass");
-/** Whether a stop spends Petty Cash (the merchant). */
+/** Whether a stop spends Per Diem (the merchant). */
 export const spendsCash = (kind) => STOP_KINDS[kind ?? ""]?.currency === "cash";
 export const BOONS = config.boons;
 export const FLOORS = config.floors;
@@ -58,7 +58,7 @@ export const rngAt = (run, stop, salt = 0) => stepRng(run.seed, stop?.step ?? 0,
 export const rngFor = (run, salt = 0) => rngAt(run, currentStop(run), salt);
 /** The floor a run reached (1-based), for records. A half floor counts as the floor above it. */
 export const floorReached = (run) => run.status === "won" ? FLOORS.length : (stopsFor(run)[run.stop]?.floor ?? FLOORS.length - 1) + 1;
-/** Petty Cash on hand. */
+/** Per Diem on hand. */
 export const pettyCash = (run) => Math.max(0, run.cash ?? 0);
 /**
  * Move to the next stop, skipping the route not taken, with the after-stop `notice` (if any) filed on the stop it lands

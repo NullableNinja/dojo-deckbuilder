@@ -14,7 +14,7 @@ const WORDS = {
   sound: { page: "settings", tab: "play", setting: "audio" },
   "dark mode": { page: "settings", tab: "look" },
   "petty cash": { page: "collection", tab: "packs" },
-  "merit only": { page: "manual", tab: "rewards" },
+  "spare merit": { page: "manual", tab: "rewards" },
 };
 
 test("each progression word finds a place that leads where it is explained", () => {

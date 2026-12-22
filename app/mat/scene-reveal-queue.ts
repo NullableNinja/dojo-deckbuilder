@@ -2,7 +2,7 @@
 // change take the stage once, as soon as nothing else holds the screen. Never while Auto holds the seat: the reveal is
 // modal and pauses Auto, so it held an Auto bout at its round until "Got it" (owner bug, Dec 18: "Auto battle doesn't
 // seem to be working for story mode"). Auto's scenes stay readable in the fight log ("Scene Change: …") and the mat's
-// Current Scene chip. Presentation only: no game state is touched.
+// Current Location chip. Presentation only: no game state is touched.
 import { useEffect, useRef, type Dispatch, type SetStateAction } from "react";
 
 /** A scene waiting to take the stage (`showing` false) or on it. */
@@ -41,7 +41,7 @@ export function useSceneRevealQueue<Card extends { catalogId: string }>(
   }, [tick, over]); // eslint-disable-line react-hooks/exhaustive-deps -- a new Location is looked at once per move
 
   // Auto took the seat while a reveal was queued (AUTO pressed right after the face-off) or on screen ("Let Auto play"
-  // in the reveal itself): drop it. The scene stays in the fight log and the Current Scene chip.
+  // in the reveal itself): drop it. The scene stays in the fight log and the Current Location chip.
   useEffect(() => { if (autoOn && reveal) setReveal(null); }, [autoOn, reveal]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The reveal holds the shell once it opens. Keep it mounted while that hold is active.

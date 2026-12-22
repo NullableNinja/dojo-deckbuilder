@@ -44,7 +44,7 @@ export function boutContext(env: RunEnv, state: RunState, bout: SagaBout): Event
   const facts = [
     { label: BOUT_WORDS[bout.kind] ?? "Fight", value: `vs ${sagaNames.fighter(bout.opponentId)} · ${bout.bossFight ? "Boss fight" : `${bout.opponentHp} HP`}` },
     { label: "Lap", value: String(state.lapsDone + 1) },
-    { label: "Level", value: String(state.level) },
+    { label: "Tier", value: String(state.level) },
     { label: "Deck", value: `${signed(you.deck?.length ?? 0)} / −${you.remove?.length ?? 0}` },
     ...(bout.bossFight?.corner?.length ? [{ label: "Corner", value: [bout.protagonistId, ...bout.bossFight.corner].map(sagaNames.fighter).join(" / ") }] : []),
     ...(you.focus ? [{ label: "Focus", value: signed(you.focus) }] : []),

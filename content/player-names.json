@@ -1,0 +1,6 @@
+{
+  "$comment": "Player-facing names that code builds into sentences, read from here so a rename is one edit (docs/decisions/pay-stub-names.md, NM-5). Only what code reads lives here; the Shell imports it, so keep it small. The retired names, with what replaced them and where, are tests/content/retired-names.json.",
+  "names": {
+    "spareMerit": "Spare Merit"
+  }
+}
