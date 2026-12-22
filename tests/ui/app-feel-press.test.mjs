@@ -42,12 +42,19 @@ test("no :hover rule off the mat applies on a touch screen", () => {
   assert.deepEqual(stuck, []);
 });
 
-test("one shared pressed state, no tap flash, motion-aware, never on the mat", () => {
+test("one shared pressed state, no tap flash, still under reduced motion, never on the mat", () => {
   const css = read("app/ui/globals.css");
   assert.match(css, /html \{ -webkit-tap-highlight-color: transparent; \}/);
   const utilities = css.slice(css.indexOf("@layer utilities {"));
-  assert.match(utilities, /:is\(button, a\.button, \.button, \[role="tab"\], \[role="option"\], summary\):not\(:disabled, \[aria-disabled="true"\], \.bout-fight, \.shell-tab--play, \.playtest-shell \*\):active \{ translate: 1px 2px; box-shadow: none; transition: translate 80ms ease-out, box-shadow 80ms ease-out; \}/);
-  assert.match(utilities, /@media \(prefers-reduced-motion: reduce\) \{\s*:is\([^)]*\):active \{ transition: none; \}/);
-  assert.match(utilities, /:root\[data-motion="reduced"\] :is\([^)]*\):active \{ transition: none; \}/);
+  const skip = String.raw`:not\(:disabled, \[aria-disabled="true"\], \.bout-fight, \.shell-tab--play, \.agent-card-quick button, \.fighter-pick-chip, \.interactive-paper, \.paper-stack, \.pf-mode-card, \.phone-mat \*, \.playtest-shell:not\(\.playtest-shell--setup\) \*\)`;
+  assert.match(utilities, new RegExp(String.raw`\n  :is\(button, a\.button, \.button, \[role="tab"\], \[role="option"\], summary\)${skip}:active \{ box-shadow: none; \}`), "the shadow flattens everywhere, own-press controls, paper stacks and the mat aside");
+  assert.match(utilities, new RegExp(String.raw`@media \(prefers-reduced-motion: no-preference\) \{\s*:root:not\(\[data-motion="reduced"\]\) :is\(button, a\.button, \.button, \[role="tab"\], \[role="option"\], summary\)${skip}:active \{ translate: 1px 2px; transition: translate 80ms ease-out, box-shadow 80ms ease-out; \}`), "it moves only where motion is welcome");
   assert.doesNotMatch(css, /:focus-visible[^{]*\{[^}]*outline: none/, "keyboard focus rings stay");
+});
+
+test("the Desk search's keyboard-selected option is marked on touch screens too (combobox)", () => {
+  const shell = read("app/shell/shell.css");
+  assert.match(shell, /\n  \.desk-result-group \[role="option"\]\.is-selected \{ background: var\(--pf-surface\); box-shadow: inset 4px 0 0 var\(--pf-blue\); \}/);
+  assert.match(shell, /@media \(hover: hover\) \{ \.desk-result-group \[role="option"\]:hover \{/);
+  for (const file of cssFiles("app")) assert.doesNotMatch(read(file), /@media \(hover: hover\) \{[^{}]*:is\([^)]*:hover[^)]*,[^{}]*\{/, `${file}: a state other than hover moved into the hover query`);
 });

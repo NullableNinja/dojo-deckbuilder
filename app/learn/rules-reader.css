@@ -43,7 +43,6 @@
   .reader-progress-meter { position: relative; height: 8px; overflow: hidden; border: 1px solid var(--pf-line-strong); border-radius: 2px; background: var(--pf-surface-dim); }
   .reader-progress-meter i { position: absolute; inset: 0 auto 0 0; background: repeating-linear-gradient(135deg, var(--pf-brass) 0 6px, color-mix(in srgb, var(--pf-brass) 78%, var(--pf-surface-raised)) 6px 12px); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
   .chapter-nav .reader-progress-reset { width: auto; min-height: 32px; display: inline-flex; align-items: center; justify-self: start; border: 0; padding: 0; color: var(--pf-muted); background: none; box-shadow: none; font-size: 11px; text-decoration: underline; cursor: pointer; }
-  @media (hover: hover) { .chapter-nav .reader-progress-reset:hover { width: auto; min-height: 32px; display: inline-flex; align-items: center; justify-self: start; border: 0; padding: 0; color: var(--pf-muted); background: none; box-shadow: none; font-size: 11px; text-decoration: underline; cursor: pointer; } }
   @media (hover: hover) { .chapter-nav .reader-progress-reset:hover { color: var(--pf-action); } }
   .chapter-nav > button { position: relative; grid-template-columns: 26px 1fr 18px; align-items: start; }
   .chapter-seal { width: 18px; height: 18px; display: grid; place-items: center; border: 1.5px solid var(--pf-brass); border-radius: 50%; color: var(--pf-brass-text); font-size: 10px; font-style: normal; font-weight: 900; transform: rotate(-8deg); }
