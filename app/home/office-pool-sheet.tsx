@@ -5,7 +5,8 @@
 // The week's prize is filed through the reward door for idea pay (careerStore.fileIdeaPay, receipt office-pool:<week>)
 // when the Final settles: rule "office-pool" for a perfect bracket, "office-pool-one-wrong" for one wrong pick.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FIGHTER_CARDS, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-index.ts";
+import { FIGHTER_CARDS } from "../cards/card-index.ts";
+import { SECOND_PRINTING_RUNTIME_CARDS } from "../cards/runtime-card-index.ts";
 import type { ArtCard } from "../cards/card-art";
 import { cardMotionDisabled } from "../cards/card-motion";
 import { BoutReelDialog } from "../mat/bout-reel-dialog";

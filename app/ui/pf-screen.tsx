@@ -66,7 +66,8 @@ function useFitToViewport(screen: RefObject<HTMLDivElement | null>, active: bool
   }, [screen, active]);
 }
 
-const SCROLL_STATE = "pfScreenScroll";
+/** Entry-local (the "entry:" prefix, app/shell/routing.ts): a new page never inherits another screen's scroll. */
+const SCROLL_STATE = "entry:pfScreenScroll";
 
 /** The body's scroll belongs to its history entry: Back to a screen finds it where it was; a new visit starts at the top. */
 function useScrollMemory(body: RefObject<HTMLDivElement | null>, active: boolean) {

@@ -17,7 +17,19 @@ const SIM_BANDS = /* @__PURE__ */ Object.freeze({ rolls: [14, 20], laps: [2, 3],
 /** The floors the whole batch must meet: runs that reach the boss gate, and the largest share one event voice may take. */
 export const SIM_FLOORS = /* @__PURE__ */ Object.freeze({ reachGate: 0.85, voiceShare: 0.4, lapChanges: 3, thinLapShare: 0.05 });
 const MAX_ACTIONS = 1500;
-const BOUT_BASE = { fight: 0.72, carbon: 0.7, elite: 0.55, boss: 0.5 };
+/**
+ * The stand-in bout's first-guess odds, used when the run's env carries no calibration: a base per kind, plus 3 points a
+ * level and 1 point per HP over the opponent. `env.autoOdds` (content/story/auto-odds.json, fitted to the real engine by
+ * scripts/story/auto-odds-fit.mjs) replaces them, with each pairing's offset from its matchup table.
+ */
+const FIRST_GUESS = Object.freeze({ bases: { fight: 0.72, carbon: 0.7, elite: 0.55, boss: 0.5 }, perLevel: 0.03, perHp: 0.01, matchups: {} });
+
+/** The stand-in bout's win chance for this setup and run (5% to 95%). */
+export function simWinChance(odds, setup, state) {
+  const { bases, perLevel, perHp, matchups } = odds ?? FIRST_GUESS;
+  const offset = matchups?.[`${setup.protagonistId}|${setup.opponentId}|${setup.kind}`] ?? 0;
+  return Math.min(0.95, Math.max(0.05, bases[setup.kind] + offset + perLevel * state.level + perHp * (state.hp - setup.opponentHp)));
+}
 
 function landingScore(env, state, id) {
   const kind = kindOf(env, state, id);
@@ -172,11 +184,11 @@ function landingOfKeep(env, state, action) {
   return { at: aheadOf(env, state, steps).at(-1) ?? state.peg, steps };
 }
 
-/** The simulator's stand-in bout: a seeded win chance from HP, level and the opponent's HP. */
+/** The simulator's stand-in bout: a seeded win chance from the bout kind, the pairing, the level and the HP margin (simWinChance). */
 export function simBout(env, state) {
   const setup = boutSetup(env, state);
   const rng = stream(state.seed, `sim-bout:${setup.kind}`, state.bouts.length);
-  const chance = Math.min(0.95, Math.max(0.05, BOUT_BASE[setup.kind] + 0.03 * state.level + 0.01 * (state.hp - setup.opponentHp)));
+  const chance = simWinChance(env.autoOdds, setup, state);
   const won = rng.next() < chance;
   const lost = Math.min(state.hp - 1, Math.max(1, Math.round(setup.opponentHp * (0.25 + rng.next() * 0.4))));
   // A loss leaves the opponent hurt: what a Spare Uniform retry of the boss starts it on.
