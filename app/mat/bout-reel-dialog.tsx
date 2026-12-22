@@ -15,7 +15,7 @@ import { closeModal, openModal } from "../ui/modal-dialog";
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { cardMotionDisabled } from "../cards/card-motion";
 import { playFoley } from "../ui/paper-foley";
-import { blockedRun, type ReelBeat, type ReelStatus } from "./bout-reel";
+import { blockedRun, spokenLine, type ReelBeat, type ReelStatus } from "./bout-reel";
 import { REEL_OPENING_MS, reelBeatMs, reelLandsAtMs } from "./reel-timing";
 import { KO_HOLD_MS, KO_WORD } from "./impact";
 import { BoutReel, captionFor, posesFor, type ReelFighter } from "./bout-reel-stage";
@@ -109,10 +109,14 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   const { knockout, stamped, scale, cutHold } = useKnockoutHold(finished ? beat : null, playbackScale(speeds, rate, fast));
   const played = useWatchedClock(onWatched);
 
+  // Opened, the reel's own heading ("A vs B") takes focus: the bout's name is what a screen reader hears, never a toggle
+  // or a speed the player did not pick (A11Y-D26). Inline, the reel never takes focus.
+  const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (inline) return;
     const dialog = dialogRef.current as HTMLDialogElement | null;
     openModal(dialog);
+    headingRef.current?.focus({ preventScroll: true });
     return () => closeModal(dialog);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -146,15 +150,17 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   const takeOverAt = () => onTakeOver?.(beat && "at" in beat ? beat.at : -1);
   const skip = () => { if (index < last) onSkip?.((last - Math.max(index, 0)) / Math.max(1, beats.length)); cutHold(); setImpact(false); setIndex(last); };
   const stepOn = () => { played(holdMs(beats, index, fighters, false, false) * scale); setImpact(false); setIndex((now) => Math.min(last, now + 1)); };
-  // At 2× and 4× a screen reader hears one line a round, not every beat (SM2-193).
-  const perRound = speeds && rate >= 2;
-  const roundLine = perRound && beat && (finished || beats[index + 1]?.round !== beat.round) ? `Round ${beat.round}: ${fighters[0].name} ${hp[0]}, ${fighters[1].name} ${hp[1]} HP.` : "";
+  // A screen reader hears one line a bout, not a hit (A11Y-D26): only Step, where the player asks for each beat, reads it.
+  const stepping = speeds && rate === 0;
+  const spoken = useSpokenLine(beats, index, fighters, cardName, resumedAt, inline);
   const finishRef = useRef<HTMLButtonElement>(null);
+  // A player who has pressed or tapped inside the reel keeps it: it does not close itself under them (WCAG 2.2.1).
+  const handled = useRef(false);
   // Inline, the finish button takes focus only from inside the reel (or the page body): never from a control beside it.
   useEffect(() => { if (finished && !onBreak && (!inline || focusIsWithin(dialogRef.current))) finishRef.current?.focus(); }, [finished, onBreak]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!stamped || onBreak || closeAfterMs === undefined) return;
-    const timer = window.setTimeout(onClose, closeAfterMs);
+    const timer = window.setTimeout(() => { if (!handled.current) onClose(); }, closeAfterMs);
     return () => window.clearTimeout(timer);
   }, [stamped, onBreak, closeAfterMs]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -170,10 +176,11 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   const hostProps = inline
     ? { onKeyDown: (event: KeyboardEvent) => { if (event.key === "Escape" && onEscape()) { event.preventDefault(); event.stopPropagation(); } } }
     : { onCancel: (event: { preventDefault(): void }) => { event.preventDefault(); onEscape(); }, onClick: onDismiss ? (event: { target: unknown; currentTarget: unknown }) => { if (event.target === event.currentTarget) onDismiss(); } : undefined };
-  return <Host ref={dialogRef as never} className={className} style={style} aria-labelledby={titleId} {...hostProps}>
+  return <Host ref={dialogRef as never} className={className} style={style} aria-labelledby={titleId} {...hostProps}
+    onPointerDownCapture={() => { handled.current = true; }} onKeyDownCapture={() => { handled.current = true; }}>
     <header className="bout-reel__head">
       <span className="eyebrow">{eyebrow ?? `Auto-battle · ${place}`}</span>
-      <h2 id={titleId}>{fighters[0].name} <em>vs</em> {fighters[1].name}</h2>
+      <h2 id={titleId} ref={headingRef} tabIndex={-1}>{fighters[0].name} <em>vs</em> {fighters[1].name}</h2>
       <span className="bout-reel__round">{beat ? `Round ${beat.round}` : `Round ${resumedAt ?? 1}`}</span>
       {onDismiss && <button type="button" className="bout-reel__close" aria-label={dismissLabel} onClick={onDismiss}><span aria-hidden="true">✕</span></button>}
     </header>
@@ -184,8 +191,8 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
       </p>)}</div>}
     </BoutReel>
     {(beat?.status ?? startStatus) && <ReelStatusStrip status={(beat?.status ?? startStatus)!} round={beat?.round ?? 1} hp={hp} fighters={fighters} />}
-    {speeds && <p className="sr-only" aria-live="polite">{roundLine}</p>}
-    <p className="bout-reel__caption" aria-live={perRound ? "off" : "polite"}>{!beat && resumedAt ? `Handed back, round ${resumedAt}: your agent plays on.` : captionFor(beat, fighters, cardName, blockedRun(beats, index))}
+    <p className="sr-only" aria-live="polite">{stepping ? "" : spoken}</p>
+    <p className="bout-reel__caption" aria-live={stepping ? "polite" : "off"}>{!beat && resumedAt ? `Handed back, round ${resumedAt}: your agent plays on.` : captionFor(beat, fighters, cardName, blockedRun(beats, index))}
       {talk && <span className="sr-only">{talk.map((line, side) => line ? ` ${fighters[side].name}: “${line}”` : "").join("")}</span>}
       {(called || beat?.folded) && <span className="sr-only">{beat?.folded?.map((rider) => ` ${captionFor(rider, fighters, cardName)}`).join("")}{called?.map((line) => ` ${ANNOUNCERS[line.voice].name}: ${line.text}`).join("")}</span>}</p>
     <div className="bout-reel__progress" aria-hidden="true"><i style={{ width: `${((index + 1) / beats.length) * 100}%` }} /></div>
@@ -194,6 +201,20 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
       speeds={speeds} rate={rate} pickRate={pickRate} stepOn={stepOn} fast={fast} toggleFast={() => { setFast(!fast); onSpeed?.(fast ? 1 : 2); }}
       onTakeOver={onTakeOver ? takeOverAt : undefined} bigMoment={bigMoment} fighters={fighters} skip={skip} skipLabel={skipLabelFor(beats[last])} />
   </Host>;
+}
+
+/**
+ * The reel's one spoken line (app/mat/bout-reel.ts spokenLine), kept between the moments it changes so nothing is said
+ * twice. A modal reel's heading already names the bout when it takes focus, so the opening line is only an inline
+ * reel's; it is set a moment after the reel appears, because a live region says nothing it was born with.
+ */
+function useSpokenLine(beats: readonly ReelBeat[], index: number, fighters: readonly [ReelFighter, ReelFighter], cardName: (id: string) => string, resumedAt: number | undefined, inline: boolean) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => { const timer = window.setTimeout(() => setReady(true), 120); return () => window.clearTimeout(timer); }, []);
+  const said = useRef("");
+  const line = index < 0 && !inline ? "" : spokenLine(beats, index, fighters, cardName, resumedAt);
+  if (line !== null) said.current = line;
+  return ready ? said.current : "";
 }
 
 /** The playback rate as a factor on every duration (Step plays a beat at 2x, then waits for Next beat). */

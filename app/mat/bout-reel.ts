@@ -228,3 +228,17 @@ export function captionFor(beat: ReelBeat | null, fighters: readonly [ReelNamed,
   if (beat.reason === "round-limit") return `The final bell rings. ${winner} wins on the scorecards.`;
   return `${loser} hits the carpet. ${winner} wins.`;
 }
+
+/**
+ * What a screen reader is told about the beat on screen, when it is told anything (null: keep the line it has). One line a
+ * bout, not one a hit (A11Y-D26): who is fighting at the start, the score at the end of each round, the break, and the
+ * winner once. The visible caption still changes every beat; only Step, where the player asks for each beat, reads it.
+ */
+export function spokenLine(beats: readonly ReelBeat[], index: number, fighters: readonly [ReelNamed, ReelNamed], cardName: (id: string) => string, resumedAt?: number): string | null {
+  const beat = index >= 0 ? beats[index] : null;
+  if (!beat) return resumedAt ? `Handed back, round ${resumedAt}: your agent plays on.` : `${fighters[0].name} versus ${fighters[1].name}.`;
+  if (beat.kind === "finish" || beat.kind === "break") return captionFor(beat, fighters, cardName);
+  if (beats[index + 1] && beats[index + 1].round === beat.round) return null;
+  return `End of round ${beat.round}: ${fighters[0].name} ${beat.hp[0]}, ${fighters[1].name} ${beat.hp[1]} HP.`;
+}
+
