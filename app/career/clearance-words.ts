@@ -25,6 +25,8 @@ function watchedPercent(speed: number) {
 
 const list = (items: string[]) => (items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
 
+const SKIPPED_FIGHT = "every way pays in full; level progress counts the time you spent watching";
+
 /** Why a payroll's Merit did not all count toward the level: each part that counts for less, with its share. */
 export function meritOnlyReasons(lines: PayrollLine[]): string[] {
   const reasons: string[] = [];
@@ -44,7 +46,8 @@ export function meritOnlyReasons(lines: PayrollLine[]): string[] {
   for (const line of lines) {
     if (line.id === "timesheet" && !line.unpaid && (line.charged ?? 0) > 0 && line.source) add(sourceLabel(line.source), line.source);
     // An exempt match (Story Mode) is not charged, but what Auto played unwatched still counts at that source's weight.
-    if (line.id === "timesheet-exempt" && (line.asked ?? 0) > 0 && line.source) add(sourceLabel(line.source), line.source);
+    // Its Merit is paid in full (earnRules.autoPlay.handRateEvents), so say so rather than name a cut.
+    if (line.id === "timesheet-exempt" && (line.asked ?? 0) > 0 && line.source && countsPercent(line.source) < 100) reasons.push(SKIPPED_FIGHT);
     if (line.id === "paid-time-off") add("the Paid Time Off bonus", "paid-time-off");
   }
   return [...new Set(reasons)];

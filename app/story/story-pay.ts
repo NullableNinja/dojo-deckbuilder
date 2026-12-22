@@ -41,11 +41,20 @@ export function meritNote(pay: BoutMerit | undefined) {
   return NO_MERIT[pay.reason ?? "open-dojo"] ?? "0 Merit for this bout";
 }
 
-/** How the bout card words Watch's and Quick-file's rate: the same as by hand while Story's Auto pays as by hand. */
+/**
+ * The one line Story shows where the player picks Watch, its speed or Quick-file, while Story's Auto pays as by hand
+ * (earnRules.autoPlay.handRateEvents): what it pays is the same, and only level progress counts the minutes watched.
+ * Null if the rules ever give Story's Auto a lower rate.
+ */
+export function storyAutoPayLine(): string | null {
+  return economy.autoMeritShare(SAGA_EVENT) >= 1 ? "Every way pays in full; level progress counts the time you spent watching." : null;
+}
+
+/** How the bout card words Watch's and Quick-file's rate: "Full Merit" while Story's Auto pays as by hand. */
 function autoRateWords(share: number) {
-  if (share >= 1) return { autoRate: "Fight it yourself, Watch or Quick-file: every way earns the same Merit and level credit", autoWay: "Full Merit rate" };
+  if (share >= 1) return { autoRate: storyAutoPayLine() ?? "", autoWay: "Full Merit" };
   const percent = Math.round(100 * share);
-  return { autoRate: `Hand play earns the full rate. Watch and Quick-file start at the ${percent}% Auto rate. Take over to raise it for the turns you play`, autoWay: `${percent}% Auto rate` };
+  return { autoRate: `Hand play earns the full rate. Watch and Quick-file start at the ${percent}% Auto rate. Take over to raise it for the turns you play.`, autoWay: `${percent}% Auto rate` };
 }
 
 export function storyPayTerms(chapterId: string | undefined, chapterWon: boolean) {
@@ -53,6 +62,7 @@ export function storyPayTerms(chapterId: string | undefined, chapterWon: boolean
   return {
     minRounds: Number(rules.eligibility.minimumCompletedRounds),
     ...autoRateWords(economy.autoMeritShare(SAGA_EVENT)),
+    payLine: storyAutoPayLine(),
     replay: chapterId ? replayMeritLine(SAGA_EVENT, chapterId, chapterWon ? 1 : 0) : null,
   };
 }

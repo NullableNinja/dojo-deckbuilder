@@ -119,8 +119,10 @@ export function qualifyingBonuses(e, state, receipt, streak) {
  * The Merit rate of a match its player partly handed to Auto (packs.json earnRules.autoPlay): allAutoMeritShare for
  * every turn on Auto, 100% for none, a straight line between; tickets only with at least ticketsNeedSelfShare of the
  * turns played yourself. The payroll's "auto-share" line carries the split. A receipt without `control` pays in full.
+ * `asHand` (a handRateEvents match, Story Mode): every line pays in full and Tickets are paid; the level still counts the
+ * minutes watched (earnRules.clearance), so watching fast or skipping never out-levels playing a minute.
  */
-export function autoPlayShare(e, control) {
+export function autoPlayShare(e, control, { asHand = false } = {}) {
   const { earn } = e;
   const turns = Math.max(0, Math.floor(Number(control?.turns) || 0));
   const autoTurns = Math.min(turns, Math.max(0, Math.floor(Number(control?.autoTurns) || 0)));
@@ -128,9 +130,9 @@ export function autoPlayShare(e, control) {
   const unwatchedTurns = Math.min(autoTurns, Math.max(0, Math.floor(Number(control?.unwatchedTurns) || 0)));
   const watchedSpeeds = readWatchedSpeeds(control?.watchedSpeeds, autoTurns - unwatchedTurns);
   const self = (turns - autoTurns) / turns;
-  const floor = Math.min(1, Math.max(0, earn.autoPlay.allAutoMeritShare));
+  const floor = asHand ? 1 : Math.min(1, Math.max(0, earn.autoPlay.allAutoMeritShare));
   const rate = floor + (1 - floor) * self;
-  return { rate, floor, ticketsPaid: self >= (earn.autoPlay.ticketsNeedSelfShare ?? 0), line: { id: "auto-share", merit: 0, tickets: 0, stubs: 0, turns, autoTurns, rate, ...(unwatchedTurns ? { unwatchedTurns } : {}), ...(watchedSpeeds ? { watchedSpeeds } : {}) } };
+  return { rate, floor, asHand, ticketsPaid: asHand || self >= (earn.autoPlay.ticketsNeedSelfShare ?? 0), line: { id: "auto-share", merit: 0, tickets: 0, stubs: 0, turns, autoTurns, rate, ...(unwatchedTurns ? { unwatchedTurns } : {}), ...(watchedSpeeds ? { watchedSpeeds } : {}) } };
 }
 
 /**
@@ -321,7 +323,7 @@ export function applyMatchResult(e, state, receipt) {
   // A match played wholly without its player pays the same way, whatever table it names: no bonuses, Merit only.
   const extras = tableEntry(receipt.table).bonuses !== false && !unattended;
   const effort = extras ? Math.max(1, mode.effortMeritMultiplier ?? 1) * Math.max(1, earn.eventMeritMultipliers?.[receipt.event] ?? 1) : 1;
-  const autoShare = autoPlayShare(autoPaysAsHand(e, receipt.event) ? null : receipt.control), attended = effortAttendance(e, autoShare);
+  const autoShare = autoPlayShare(receipt.control, { asHand: autoPaysAsHand(e, receipt.event) }), attended = effortAttendance(e, autoShare);
   if (effort > 1) lines.push({ id: "effort", merit: wholeMerit(lines[0].merit * (effort - 1) * attended), tickets: 0, stubs: 0, multiplier: { kind: "effort", key: receipt.event && earn.eventMeritMultipliers?.[receipt.event] ? receipt.event : receipt.mode, value: effort }, ...(attended < 1 ? { rate: attended } : {}) });
   if (extras && (!won || mode.extraMeritOnWin) && mode.extraMeritPerOpponent && Number(receipt.opponents) > 1) lines.push({ id: "extra-opponents", merit: mode.extraMeritPerOpponent * (Number(receipt.opponents) - 1), tickets: 0, stubs: 0, times: Number(receipt.opponents) - 1 });
   const streakCurrent = !extras ? state.streak.current : won ? state.streak.current + 1 : 0;
@@ -490,4 +492,4 @@ export function applySparringSheet(e, state, { sheetId, reports, difficulty = "c
 }
 
 /** The functions here that read the economy context, for createEconomy to bind. */
-export const payrollOps = { tableRule, tableEntry, tableShare, timesheet, chargeLines, modeRule, qualifyingBonuses, autoPlayShare, autoPaysAsHand, autoMeritShare, controlShares, clearanceWeight, watchedWeightAt, watchedTurnsWeight, countLines, paidTimeOff, applyPaidTimeOffHours, paidTimeOffLine, unattendedSource, replayShare, chapterReplayShare, applyMatchResult, applyFieldTestRun, applySparringSheet };
+export const payrollOps = { tableRule, tableEntry, tableShare, timesheet, chargeLines, modeRule, qualifyingBonuses, autoPlayShare, autoMeritShare, controlShares, clearanceWeight, watchedWeightAt, watchedTurnsWeight, countLines, paidTimeOff, applyPaidTimeOffHours, paidTimeOffLine, unattendedSource, replayShare, chapterReplayShare, applyMatchResult, applyFieldTestRun, applySparringSheet };

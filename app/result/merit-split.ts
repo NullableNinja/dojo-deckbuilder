@@ -25,11 +25,11 @@ export function meritRate({ turns, autoTurns }: TurnSplit, allAutoShare = 0.75) 
  */
 export const foughtYourself = ({ turns, autoTurns }: TurnSplit) => 2 * (turns - Math.min(turns, autoTurns)) >= turns;
 
-/** "Auto played 6 of 8 turns: 81% of Merit", or null when every turn was the player's. */
+/** "Auto played 6 of 8 turns: 81% of Merit" ("full Merit" where Auto pays as by hand), or null when every turn was the player's. */
 export function meritSplitWords(split: TurnSplit & { rate?: number }, allAutoShare = 0.75): string | null {
   if (split.turns <= 0 || split.autoTurns <= 0) return null;
   const rate = split.rate ?? meritRate(split, allAutoShare);
-  return `Auto played ${split.autoTurns} of ${split.turns} turn${split.turns === 1 ? "" : "s"}: ${percentWords(rate)} of Merit`;
+  return `Auto played ${split.autoTurns} of ${split.turns} turn${split.turns === 1 ? "" : "s"}: ${rate >= 1 ? "full Merit" : `${percentWords(rate)} of Merit`}`;
 }
 
 /** The payroll's "auto-share" line as words, or null when the payroll has none. */

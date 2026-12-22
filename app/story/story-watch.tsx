@@ -14,6 +14,7 @@ import { sagaCard, sagaNames } from "./story-assets";
 import { SAGA_EVENT, sagaTable, type SagaBout } from "./story-launch";
 import { boutChapter, handBackToRingside, outcomeOf, playOnTape, sagaBoutSession, storyReceipt, takeOverAtBeat, type AutoReceipt, type WatchRecord } from "./story-bout-play";
 import { readSagaPrefs, withSpeed, writeSagaPrefs } from "./story-prefs";
+import { storyAutoPayLine } from "./story-pay";
 import { softFailure } from "../platform/soft-failure.ts";
 import { keepAside } from "../platform/unreadable-saves.ts";
 import { ENGINE_DUEL_STORAGE_KEY } from "../play/launch-queue";
@@ -96,10 +97,11 @@ export default function SagaWatch({ bout, boutKey, place, onDone, onTakeOver, fr
   // How it was watched, for the receipt (decision 268's weights by speed): the fastest rate it ran at, the share skipped.
   const fastest = useRef(Math.max(1, speed));
   const skipped = useRef(0);
+  const payLine = storyAutoPayLine();
   return <BoutReelDialog beats={watched.beats} start={watched.start} place={place} cardName={sagaNames.card} eyebrow={watched.handedBack ? `Story Mode · handed back, round ${watched.handedBack.round} · ${place}` : `Story Mode · watching · ${place}`}
     fighters={[reelFighter(bout.protagonistId, watched.maxHp[0]), reelFighter(bout.opponentId, watched.maxHp[1])]}
     startStatus={watched.startStatus} resumedAt={watched.handedBack?.round} speed={speed} onSpeed={(next) => { fastest.current = Math.max(fastest.current, next); writeSagaPrefs(withSpeed(readSagaPrefs(), bout.kind, next)); }}
-    onSkip={(share) => { skipped.current = share; }}
+    onSkip={(share) => { skipped.current = share; }} ticker={payLine ? <p className="saga-note">{payLine}</p> : undefined}
     onTakeOver={onTakeOver ? (eventIndex) => { const save = watched.takeOver(eventIndex, fastest.current); if (save) onTakeOver(save); } : undefined}
     onClose={() => { archiveWatched(watched.session, watched.outcome.won, place); onDone({ ...watched.outcome, receipt: watched.receipt({ speed: fastest.current, skippedShare: skipped.current }) }); }} />;
 }

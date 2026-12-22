@@ -209,7 +209,7 @@ export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatc
     <p className="saga-odds-line" role="status">{odds ? <>Odds if Auto fights: <b>{pct(odds.win)}</b>{odds.win > 0 ? (odds.hpLost > 0 ? ` · about −${odds.hpLost} HP on a win` : " · no HP lost on a win") : ""}</> : failed ? "Odds unavailable in this browser." : "Measuring the odds…"}</p>
     <details className="saga-decks">
       <summary><b>Career Merit</b> <span>{merit.replay ?? "Paid per eligible bout"}</span></summary>
-      <p className="saga-note">Win or lose, a bout earns Merit after {merit.minRounds} completed rounds. {merit.autoRate}. Story bouts are exempt from the Timesheet.</p>
+      <p className="saga-note">Win or lose, a bout earns Merit after {merit.minRounds} completed rounds. {merit.autoRate} Story bouts are exempt from the Timesheet.</p>
     </details>
     <CampaignControlStatus className="saga-note" owner="player" next={onResume
       ? onHandBack ? "Resume the saved round yourself or hand that round back to Ringside." : "Resume the saved round yourself."
@@ -227,6 +227,7 @@ export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatc
         <b>{quickBusy ? "Filing…" : "Quick-file"}</b><small>{blocked ?? `${merit.autoWay} · ${pay.quick ?? ""}`}</small>
       </button>}
     </div>
+    {merit.payLine && (onWatch || onQuick) && !onResume && <p className="saga-note">{merit.payLine}</p>}
   </Sheet>;
 }
 
