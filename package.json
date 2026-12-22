@@ -31,6 +31,7 @@
     "workflow:check": "node --experimental-strip-types scripts/check/workflow-check.mjs",
     "test": "node scripts/check/run-tests.mjs fast",
     "test:slow": "node scripts/check/run-tests.mjs slow",
+    "test:story-floor": "node scripts/check/run-tests.mjs story-floor",
     "test:all": "node scripts/check/run-tests.mjs all",
     "health": "node scripts/check/code-health.mjs",
     "digests:record": "node scripts/build/record-digests.mjs",
