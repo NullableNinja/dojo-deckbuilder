@@ -395,6 +395,12 @@ export function withBossSeat(Base, printing) {
     }
 
     // ---- Stage victory, scenario victory and defeat ---------------------------------------
+    /** A Boss falls: the printed Stage heal (its `victoryHeal`), for the active fighter, or each active one in co-op. */
+    healAfterStage(rules) {
+      const healed = this.bossRules.stageVictory.coopHealsEachActive ? this.livingHumans() : this.livingHumans().slice(0, 1);
+      for (const player of healed) player.hp = Math.min(player.maxHp, player.hp + rules.victoryHeal);
+    }
+
     defeatBoss() {
       const boss = this.boss; const stage = this.stage(); const rules = this.stageRules(); const final = this.stageIndex === this.stages.length - 1;
       const killer = boss.lastDamagedBy !== null && boss.lastDamagedBy !== undefined ? this.players[boss.lastDamagedBy] : null;
@@ -405,8 +411,7 @@ export function withBossSeat(Base, printing) {
         this.gainXp(killer, rules.koXp, "boss-stage");
         if (killer.beltIndex === brown) { killer.examProgress.koWhileBrown = true; this.checkBeltExam(killer); } // Bosses count for the Licensing Final.
       }
-      const healed = this.bossRules.stageVictory.coopHealsEachActive ? this.livingHumans() : this.livingHumans().slice(0, 1);
-      for (const player of healed) player.hp = Math.min(player.maxHp, player.hp + rules.victoryHeal);
+      this.healAfterStage(rules);
       if (final) {
         // Promote to Black immediately if this KO finished the Licensing Final with enough XP.
         const black = this.definition.progression.belts.length - 1;
