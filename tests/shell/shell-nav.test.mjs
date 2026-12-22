@@ -167,7 +167,7 @@ test("the phone's Back closes the Desk and the ID card instead of changing the p
   assert.match(hook, /if \(popIsOwn\) \{ mark\(\); return; \}/, "a late step back from the last close never closes an overlay opened since");
   assert.match(hook, /openOverlays\.size === 0\) stepBack\(\)/, "an entry left behind is stepped over");
   assert.match(read("app/shell/use-back-closes.ts"), /return holdOverlayEntry\(id, \(\) => closeRef\.current\(\)\);/);
-  assert.match(read("app/shell/routing.ts"), /const \{ \[OVERLAY_STATE_KEY\]: _overlay, \.\.\.rest \}/, "a page reached from an open sheet does not inherit its mark");
+  assert.match(read("app/shell/routing.ts"), /const routeState = \(transient = false\) => \(transient \? \{ ddbTransientRoute: true \} : \{ ddbRoute: true \}\);/, "a page reached from an open sheet does not inherit its mark (nor anything else of that entry's)");
   const app = read("app/shell/companion-app.tsx");
   assert.match(app, /useBackCloses\("desk", deskOpen, closeDesk\);/);
   assert.match(app, /useBackCloses\("agent-card", userMenuOpen && cardHoldsBack, closeCard\);/, "held unless a sign-in's arrival opened it (tests/shell/back-closes-sheets.test.mjs)");

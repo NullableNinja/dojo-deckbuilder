@@ -4,7 +4,8 @@
    the top bar and PLAY, so the page does not; its actions (See the arc / Try again, Back to the chapters) are pinned at
    the paper's foot, in the layout, so its last lines end above them instead of under a fixed dock. */
 @media (max-width: 760px) and (min-height: 501px) {
-  .saga-page.is-board main.saga-screen.is-receipt {
+  /* The receipt's screen only: the arc finale shares .is-receipt (story-home.tsx) and keeps its own room for its dock. */
+  .saga-page.is-board main.saga-screen.is-receipt:has(> .saga-receipt) {
     height: calc(100dvh - var(--saga-chrome-top) - var(--saga-chrome-bottom) - var(--pf-fab-overhang, 0px));
     min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 0;
   }

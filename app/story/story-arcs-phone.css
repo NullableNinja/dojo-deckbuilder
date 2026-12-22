@@ -18,6 +18,9 @@
     position: sticky; top: 0; z-index: 3; margin-inline: calc(-1 * var(--saga-gutter)); padding: 4px var(--saga-gutter);
     background: var(--pf-canvas); border-bottom: 1px solid var(--pf-line);
   }
+  /* The Night Shift footer follows the case. It used to tuck 84px up under the fixed dock and pad below it for the bar
+     (story.css); inside the scroller neither is wanted: it starts after the Play row and ends with the page. */
+  .saga-page:has(> .saga-arcs) > .saga-footer { margin: 0 auto; padding-top: 12px; padding-bottom: 16px; }
   /* The Play row is the picker's last row, held at the foot while the case scrolls; the footer after the picker follows. */
   .saga-page .saga-arcs > .saga-sheet-actions.is-docked { position: sticky; bottom: 0; left: auto; right: auto; width: auto; translate: none; margin: auto calc(-1 * var(--saga-gutter)) 0; }
 }

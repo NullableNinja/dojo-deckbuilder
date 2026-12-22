@@ -204,6 +204,30 @@ async function checkStoryBoardOnAuto(browser, base, failures) {
  * row is whole above the bar, and scrolled to its end the case ends above that row, nothing under it. Returns how many
  * picker views it checked.
  */
+/**
+ * Runs in the page: what a tap cannot reach on the Story picker. The Play row at its four corners (2px in) and centre,
+ * and every focusable control in the picker's scroller (the case, the rows after it, the Night Shift footer), each
+ * scrolled into view in turn: the point at its centre must land on it, never on the Play row or anything else.
+ */
+function storyPickerCovered() {
+  const scroller = document.querySelector(".saga-page"), dock = document.querySelector(".saga-arcs > .saga-sheet-actions.is-docked");
+  if (!scroller || !dock) return ["the picker"];
+  const reaches = (element, x, y) => { const hit = document.elementFromPoint(x, y); return Boolean(hit && (element === hit || element.contains(hit))); };
+  const missed = [];
+  const play = dock.getBoundingClientRect();
+  const corners = [[play.left + 2, play.top + 2], [play.right - 2, play.top + 2], [play.left + 2, play.bottom - 2], [play.right - 2, play.bottom - 2], [play.left + play.width / 2, play.top + play.height / 2]];
+  if (corners.some(([x, y]) => !reaches(dock, x, y))) missed.push("the Play row");
+  // A control inside a closed <details> is not shown (only its summary is): nothing to reach until it opens.
+  const shown = (control) => { const shut = control.closest("details:not([open])"); return !shut || Boolean(shut.querySelector(":scope > summary")?.contains(control)); };
+  const controls = [...scroller.querySelectorAll("a[href], button, select, summary, [tabindex='0']")].filter((control) => !dock.contains(control) && shown(control) && control.getClientRects().length && !control.disabled);
+  for (const control of controls) {
+    control.scrollIntoView({ block: "center" });
+    const box = control.getBoundingClientRect();
+    if (!reaches(control, box.left + box.width / 2, box.top + box.height / 2)) missed.push(`"${(control.getAttribute("aria-label") || control.textContent || control.tagName).trim().slice(0, 40)}"`);
+  }
+  return missed;
+}
+
 async function checkStoryPicker(browser, base, failures) {
   let checked = 0;
   for (const [width, height] of [[360, 800], [390, 844], [412, 915]]) for (const theme of ["light", "dark"]) {
@@ -235,6 +259,8 @@ async function checkStoryPicker(browser, base, failures) {
       if (fit.dockTop < 0 || fit.dockBottom > fit.bar + 1) failures.push(`${where}: the Play row is not whole above the bar (${JSON.stringify(fit)})`);
       if (fit.endGap < 0) failures.push(`${where}: scrolled to its end, the case runs ${-fit.endGap}px under the Play row`);
     }
+    const covered = await page.evaluate(storyPickerCovered);
+    for (const name of covered) failures.push(`${where}: ${name} is under something (a tap there does not reach it)`);
     checked += 1;
     await context.close();
   }
