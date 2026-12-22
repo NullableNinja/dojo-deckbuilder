@@ -66,10 +66,11 @@ test("Case Files and the Pack Counter are screens on a phone: hero in the body, 
 
 test("shell:check keeps every phone screen whole", () => {
   const check = read("scripts/check/phone-screens.mjs");
-  assert.match(check, /\{ hash: "#cases" \},\n\s*\{ hash: "#collection" \},\n\s*\{ hash: "#collection\/cards" \},\n\s*\{ hash: "#ladder" \},\n\s*\{ hash: "#forge\/fighter" \},\n\s*\{ hash: "#play" \},\n\s*\{ hash: "#cards" \},\n\s*\{ hash: "#today", clock: "2026-12-22T10:00:00" \},\n\s*\{ hash: "#today", clock: "2026-12-26T10:00:00", screen: false \},/, "Today on a weekday is a screen, on a Saturday (Night Shift) it is not");
+  assert.match(check, /\{ hash: "#home" \},\n\s*\{ hash: "#cases" \},\n\s*\{ hash: "#collection" \},\n\s*\{ hash: "#collection\/cards" \},\n\s*\{ hash: "#ladder" \},\n\s*\{ hash: "#forge\/fighter" \},\n\s*\{ hash: "#play" \},\n\s*\{ hash: "#cards" \},\n\s*\{ hash: "#today", clock: "2026-12-22T10:00:00" \},\n\s*\{ hash: "#today", clock: "2026-12-26T10:00:00", screen: false \},/, "Today on a weekday is a screen, on a Saturday (Night Shift) it is not");
   assert.match(check, /await page\.clock\.setFixedTime\(clock \? new Date\(clock\) : new Date\(\)\);/);
   assert.match(check, /export const SCREEN_SIZES = \[\[320, 568\], \[375, 553\], \[360, 640\], \[390, 664\], \[320, 700\], \[360, 800\], \[390, 844\], \[412, 915\]\];/, "short phones with their browser bars too");
   assert.match(check, /if \(!fit\.flow && fit\.pageScroll > 8\)/);
+  assert.match(check, /return checked \+ await checkTurnBeforeLoad\(browser, base, save, failures\);/, "Home's folder still loads after a turn");
   assert.match(check, /if \(!fit\.flow\) roomBelow\.record\(/, "a fixed screen stretches with the phone: the same room above the bar at every size");
   assert.match(check, /if \(fit\.noAction\) \{ if \(!fit\.reachesEnd\) failures\.push/, "a screen with no action row is checked for its scroll");
   assert.match(read("scripts/check/shell-check.mjs"), /if \(runs\("pages"\)\) phoneScreens = await timed\("phone screens", \(\) => checkPhoneScreens\(browser, server\.base, failures\)\);/);
