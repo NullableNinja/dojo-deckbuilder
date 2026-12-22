@@ -1,0 +1,26 @@
+/* Story's case picker on a phone held upright (mobile app-feel #1; app/story/story-arc.tsx): an app screen. The page does
+   not scroll; the picker's page does, between the top bar and PLAY. The act line stays at its top as a short head, and the Play
+   row is pinned at its foot, in the layout (it follows the content), never over it. Paper-Fu tokens, light and dark
+   together. Unlayered and two classes deep, like story.css, whose rules it outranks where they meet. Loaded with the
+   picker only. */
+@media (max-width: 760px) and (min-height: 501px) {
+  /* The page holding the picker is the scroller (the picker and the Night Shift footer after it), sized between the top
+     bar and PLAY's reach over the thumb bar, so the document never scrolls. */
+  .saga-page:has(> .saga-arcs) {
+    height: calc(100dvh - var(--saga-chrome-top) - var(--saga-chrome-bottom) - var(--pf-fab-overhang, 0px));
+    overflow-y: auto; overscroll-behavior: contain;
+  }
+  /* A column at least the scroller's height, so the Play row sits at its foot even when the case is short. */
+  .saga-page .saga-arcs { display: flex; flex-direction: column; gap: 14px; min-height: 100%; padding-top: 0; padding-bottom: 0; }
+  /* The head is the act line alone; the covers scroll with the case. */
+  .saga-page .saga-arcs > .saga-arcs-head { display: contents; }
+  .saga-page .saga-arcs-head > .saga-act-nav {
+    position: sticky; top: 0; z-index: 3; margin-inline: calc(-1 * var(--saga-gutter)); padding: 4px var(--saga-gutter);
+    background: var(--pf-canvas); border-bottom: 1px solid var(--pf-line);
+  }
+  /* The Night Shift footer follows the case. It used to tuck 84px up under the fixed dock and pad below it for the bar
+     (story.css); inside the scroller neither is wanted: it starts after the Play row and ends with the page. */
+  .saga-page:has(> .saga-arcs) > .saga-footer { margin: 0 auto; padding-top: 12px; padding-bottom: 16px; }
+  /* The Play row is the picker's last row, held at the foot while the case scrolls; the footer after the picker follows. */
+  .saga-page .saga-arcs > .saga-sheet-actions.is-docked { position: sticky; bottom: 0; left: auto; right: auto; width: auto; translate: none; margin: auto calc(-1 * var(--saga-gutter)) 0; }
+}

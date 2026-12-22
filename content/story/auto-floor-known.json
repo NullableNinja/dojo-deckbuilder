@@ -3,38 +3,8 @@
   "cells": [
     {
       "chapterId": "bento-1",
-      "kind": "boss",
-      "opponentId": "all",
-      "rule": "mean"
-    },
-    {
-      "chapterId": "bento-1",
-      "kind": "elite",
-      "opponentId": "all",
-      "rule": "mean"
-    },
-    {
-      "chapterId": "bento-1",
-      "kind": "fight",
-      "opponentId": "all",
-      "rule": "mean"
-    },
-    {
-      "chapterId": "bento-1",
-      "kind": "fight",
-      "opponentId": "DDB-CHR-CORE-012",
-      "rule": "min"
-    },
-    {
-      "chapterId": "bento-1",
       "kind": "fight",
       "opponentId": "DDB-CHR-CORE-014",
-      "rule": "min"
-    },
-    {
-      "chapterId": "bento-1",
-      "kind": "fight",
-      "opponentId": "DDB-CHR-CORE-029",
       "rule": "min"
     },
     {
