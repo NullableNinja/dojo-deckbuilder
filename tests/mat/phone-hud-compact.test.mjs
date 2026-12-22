@@ -23,7 +23,7 @@ test("a strip is one 44px row and a Momentum track, in portrait and sideways ali
 test("the strip keeps HP, Focus, the first effect (and how many more) and the name; Stats names what it holds", () => {
   assert.match(hud, /<strong className="pm-hp-value" aria-hidden="true">\{hpBarWords\(seat\.hp, seat\.maxHp, ghost\)\}<\/strong>/, "one HP value; a stood card's projection (W2-14) replaces it only while the card stands");
   assert.match(hud, /className="pm-focus" aria-hidden="true" title=\{`\$\{seat\.focus\} Focus`\}><StatGlyph stat="FP" \/><span>\{seat\.focus\}<\/span><small>FOCUS<\/small>/);
-  assert.match(hud, /<b>\{title\}<\/b>\{statuses\[0\] && <span className="pm-status">\{statuses\[0\]\}<\/span>\}/, "the first effect is named in the name row");
+  assert.match(hud, /<b>\{title\}<\/b>\{statuses\[0\] && <span className="pm-status" title=\{statuses\[0\]\}>\{statusWord\(statuses\[0\]\)\}<\/span>\}/, "the first effect is named in the name row: one word on a phone, the whole of it in its title, the strip's name and Stats");
   assert.match(hud, /\{statuses\.length > 1 && <button type="button" className="pm-status-more" onClick=\{onStats\}[^>]*><span className="pm-status">\+\{statuses\.length - 1\}<\/span><\/button>\}/, "how many more, as a pill that opens Stats (M1)");
   assert.match(hud, /aria-label=\{`Stats for \$\{fighter\.name\}: Attack \$\{stats\.atk\}, Defense \$\{stats\.def\}, Speed \$\{stats\.speed\}/);
   assert.match(hud, /<MomentumMeter game=\{game\} seat=\{seat\} compact \/>/);
@@ -49,4 +49,13 @@ test("on the phone mat the Boss ladder is the three-step strip; its title and fi
   const brief = read("app/play/boss-run-brief.css");
   assert.match(brief, /\.phone-mat \.boss-run-brief > :is\(b, p\) \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\);/);
   assert.match(brief, /\.phone-mat \.boss-run-brief li span, \.phone-mat \.boss-run-brief li small \{[^}]*font-size: 12px;/);
+});
+
+test("a status badge on the phone strip is one word (mobile re-score: names were cut off as \"Tempo re…\")", async () => {
+  const hud = readFileSync(new URL("../../app/mat/phone-mat.tsx", import.meta.url), "utf8");
+  const body = hud.slice(hud.indexOf("const statusWord"), hud.indexOf("\n", hud.indexOf("const statusWord")));
+  const statusWord = new Function(`${body.replace("const statusWord = (status: string) =>", "return (status) =>")}`)();
+  assert.equal(statusWord("Tempo ready"), "Tempo");
+  assert.equal(statusWord("Crumpled"), "Crumpled");
+  assert.equal(statusWord("Stapled: High"), "Stapled");
 });

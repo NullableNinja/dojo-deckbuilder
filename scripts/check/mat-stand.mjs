@@ -11,7 +11,8 @@
 //   - a tap on the stood card reads it; a tap on plain arena or on its empty slot puts it back, a tap on a fighter
 //     leaves it standing; Enter on a card focuses the dock's play button and a second Enter plays it; a swipe up that
 //     starts on the card's lower third (under its hint) plays it;
-//   - in Initiate, in Yell and while a card stands, no fan chip sits under Hand list or the pager.
+//   - in Initiate, in Yell and while a card stands, no fan chip sits under Hand list, the tip or the pager;
+//   - in Yell, none of the mat's own words (its bar, strips, hand row, edge strips, dock) is under 12px.
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
@@ -60,13 +61,30 @@ function measureStand() {
 function chipsUnderControls() {
   const box = (element) => element.getBoundingClientRect();
   const chips = [...document.querySelectorAll(".phone-mat .pm-fan :is(.sf-why, .pm-card-hint)")].filter((chip) => getComputedStyle(chip).visibility === "visible" && box(chip).width > 0);
-  const controls = [...document.querySelectorAll(".phone-mat .pm-hand :is(.pm-hand-list-trigger, .pm-stand-tools)")].filter((control) => box(control).width > 0);
+  const controls = [...document.querySelectorAll(".phone-mat .pm-hand :is(.pm-hand-list-trigger, .pm-stand-tools, .pm-hand-tip)")].filter((control) => box(control).width > 0);
   const under = [];
   for (const chip of chips) for (const control of controls) {
     const a = box(chip), b = box(control);
     if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) under.push(`the chip "${chip.textContent.trim().slice(0, 16)}" is under ${control.className.split(" ")[0]}`);
   }
   return under;
+}
+
+/** Runs in the page: the mat's own words drawn under 12px (a card's printed face or a sticker on it is the faces' own type;
+ *  a card behind is drawn at 0.7, so its edge strip counts at that size). */
+function wordsUnderTwelve() {
+  const small = new Set();
+  const walker = document.createTreeWalker(document.querySelector(".phone-mat"), NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const element = node.parentElement, text = node.textContent.trim();
+    const printed = element.closest(".pm-card, .pm-stand-card, .pm-clash-card, .card-fx") && !element.closest(".pm-card-name, .pm-card-hint");
+    if (!text || printed || element.closest(".sr-only, [hidden]")) continue;
+    const style = getComputedStyle(element), box = element.getBoundingClientRect();
+    if (!box.width || style.visibility === "hidden" || box.bottom < 0 || box.top > innerHeight) continue;
+    const size = parseFloat(style.fontSize) * (element.closest(".pm-slot.is-behind") ? 0.7 : 1);
+    if (size < 11.95) small.add(`"${text.slice(0, 16)}" is ${size.toFixed(1)}px`);
+  }
+  return [...small];
 }
 
 /** Opens a seeded duel, moves to Yell and stands the first playable card, checking on the way (in Initiate and in
@@ -80,6 +98,7 @@ async function standACard(page, base, problems) {
   await page.waitForTimeout(1200);
   await page.locator(INTRO).filter({ visible: true }).first().click({ timeout: 800 }).catch(() => {});
   for (const problem of await page.evaluate(chipsUnderControls)) problems.push(`Yell: ${problem}`);
+  for (const words of await page.evaluate(wordsUnderTwelve)) problems.push(`Yell: the mat's own words go under 12px: ${words}`);
   const picked = await page.evaluate(() => { const card = document.querySelector(".phone-mat .pm-fan .pm-slot.is-playable .pm-card"); card?.click(); return Boolean(card); });
   await page.waitForTimeout(900);
   return picked;

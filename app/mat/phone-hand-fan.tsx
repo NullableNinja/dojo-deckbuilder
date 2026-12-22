@@ -66,8 +66,10 @@ function useFanBox<T extends HTMLElement>(standing: boolean) {
 const SWIPE_PLAY = 72;
 /** The width of the picked card's empty slot while it stands above the hand (phone-stand.css draws it). */
 const EMPTY_SLOT_W = 64;
-/** The fan's left edge the upright card keeps clear: the Hand list button (phone-mat.css) and a little air. */
+/** The fan's left edge the upright card keeps clear: the Hand list button (phone-mat.css) and a little air, and while
+ *  it shows, the swipe tip beside it in the same row. */
 const HAND_LIST_ROOM = 64;
+const HAND_TIP_ROOM = 108;
 /** How far a spotlight card behind moves: up clear of the dock while a card stands, else down a little when it can't be
  *  played now (as well as its ✕ NOT NOW mark). */
 const BEHIND_LIFT = { standing: -20, notNow: 14 };
@@ -106,8 +108,9 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
   // The spotlight's upright card: the picked one, Auto's next play, the one last brought up, else the first playable.
   const [peekId, setPeekId] = useState<string | null>(null);
   const [handTip, setHandTip] = useState(true);
+  const showTip = handTip && !auto && cards.length > 1 && !selected;
   const peekIndex = layout !== "spotlight" ? -1 : uprightIndex(cards.map((card) => ({ id: card.instanceId!, playable: enabled(card), junk: card.subtype === "Junk", action: hand.action(card) })), { picked: selectedId, autoPick: auto?.pickId ?? null, peek: peekId });
-  const slots = layout === "wide" ? wideSlots(cards.length, width, cardWidth) : layout === "spotlight" ? spotlightSlots(cards.length, peekIndex, width, cardWidth, selected ? { uprightWidth: EMPTY_SLOT_W } : { leftReserve: HAND_LIST_ROOM }) : fanSlots(cards.length, width, cardWidth);
+  const slots = layout === "wide" ? wideSlots(cards.length, width, cardWidth) : layout === "spotlight" ? spotlightSlots(cards.length, peekIndex, width, cardWidth, selected ? { uprightWidth: EMPTY_SLOT_W } : { leftReserve: HAND_LIST_ROOM + (showTip ? HAND_TIP_ROOM : 0) }) : fanSlots(cards.length, width, cardWidth);
   const pickAt = (index: number) => {
     if (auto) return;
     setHandTip(false);
@@ -154,7 +157,7 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
   };
 
   return <section className="pm-hand" data-hand={layout} aria-label="Your hand" style={{ "--pm-card-w": `${cardWidth}px` } as CSSProperties}>
-    {handTip && !auto && cards.length > 1 && !selected && <p className="pm-hand-tip">Swipe sideways to browse</p>}
+    {showTip && <p className="pm-hand-tip">Swipe to browse</p>}
     <p className="pm-piles"><span>Deck {deck}{riffle}</span><span>Discard {discard}</span></p>
     <button type="button" className="pm-hand-list-trigger" aria-haspopup="dialog" onClick={onList}>Hand list</button>
     <ol ref={fanRef} className="pm-fan pf-fan" data-pager-ignore="" aria-label={`Your hand, ${cards.length} card${cards.length === 1 ? "" : "s"}. ${auto ? "Auto is playing it; tap a card to read it." : hand.heading}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onKeyDown={onKey}>

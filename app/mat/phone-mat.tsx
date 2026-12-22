@@ -192,6 +192,10 @@ function PhoneTopBar({ round, phase, word, over, wear, assist, onMenu, onPhase, 
 
 // ---------- Fighter strips ----------
 
+/** A status's one-word badge for the strip ("Tempo ready" → "Tempo"): the whole of it is in the strip's accessible
+ *  name and in Stats, one tap away (mobile re-score: names were cut off as "Tempo re…"). */
+const statusWord = (status: string) => status.split(/[\s·:,]+/)[0] ?? status;
+
 function PhoneHud({ game, seat, side, ghost, name, kicker, onStats, onLoadout }: { game: EngineGame; seat: EngineSeat; side: "player" | "ai"; ghost: HpGhost | null; name: string; kicker?: string; onStats: () => void; onLoadout: () => void }) {
   const fighter = seat.character as MatCard;
   const belt = game.definition.progression.belts[seat.beltIndex];
@@ -213,7 +217,7 @@ function PhoneHud({ game, seat, side, ghost, name, kicker, onStats, onLoadout }:
     </button>
     {/* One row (W1-01): the name with the first effect, HP and Focus; the rest is behind Stats, one tap away. More effects
         than the first are a "+N" pill after it (M1), a 44px button that opens Stats, clear of the portrait's button. */}
-    <p className="pm-hud-name" title={title}><b>{title}</b>{statuses[0] && <span className="pm-status">{statuses[0]}</span>}{statuses.length > 1 && <button type="button" className="pm-status-more" onClick={onStats} aria-haspopup="dialog" aria-label={`${statuses.length - 1} more ${statuses.length === 2 ? "effect" : "effects"}: ${statuses.slice(1).join(", ")}. Open Stats`}><span className="pm-status">+{statuses.length - 1}</span></button>}{seatLabel && <small>{seatLabel}</small>}</p>
+    <p className="pm-hud-name" title={title}><b>{title}</b>{statuses[0] && <span className="pm-status" title={statuses[0]}>{statusWord(statuses[0])}</span>}{statuses.length > 1 && <button type="button" className="pm-status-more" onClick={onStats} aria-haspopup="dialog" aria-label={`${statuses.length - 1} more ${statuses.length === 2 ? "effect" : "effects"}: ${statuses.slice(1).join(", ")}. Open Stats`}><span className="pm-status">+{statuses.length - 1}</span></button>}{seatLabel && <small>{seatLabel}</small>}</p>
     <button type="button" className="pm-stat-glossary-trigger" onClick={onStats} aria-haspopup="dialog" aria-label={`Stats for ${fighter.name}: Attack ${stats.atk}, Defense ${stats.def}, Speed ${stats.speed}${statuses.length ? `, ${statuses.length} ${statuses.length === 1 ? "effect" : "effects"}` : ""}${side === "ai" ? `, ${seat.hand.length} cards in hand` : ", Combos"}`}>Stats</button>
     <div className="pm-hud-main">
       <div className="pm-hp" role="progressbar" aria-label={`${fighter.name} health`} aria-valuemin={0} aria-valuemax={seat.maxHp} aria-valuenow={seat.hp} aria-valuetext={`${hpValueText(seat.hp, seat.maxHp)}${ghostValueWords(ghost)}`}>

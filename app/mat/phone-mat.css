@@ -233,7 +233,7 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 
 /* ---------- Hand ---------- */
 .phone-mat .pm-hand { position: relative; z-index: 8; padding: 0 var(--pm-gutter); background: linear-gradient(var(--pf-canvas), var(--pf-canvas-deep)); }
-.phone-mat .pm-piles { position: absolute; z-index: 2; top: 6px; right: var(--pm-gutter); display: flex; gap: 6px; margin: 0; }
+.phone-mat .pm-piles { position: absolute; z-index: 32; top: 6px; right: var(--pm-gutter); display: flex; gap: 6px; margin: 0; }
 .phone-mat .pm-piles > span { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; color: var(--pf-muted); background: var(--pf-surface-raised); border: 1px solid var(--pf-line); border-radius: 999px; font: 800 11px/1.3 var(--pf-mono); }
 .phone-mat .pm-piles > span > i { font-style: normal; }
 /* The fan reaches to 4 px from the screen edges, so each card's uncovered strip stays at least a badge wide. */
@@ -537,7 +537,7 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-hand[data-hand="rail"] .pm-piles { top: 2px; }
 
 /* Spotlight: the cards behind show only their outer edge, so each one's name runs down that edge on a paper strip. */
-.phone-mat .pm-card-name { position: absolute; z-index: 3; top: 6px; bottom: 26%; display: block; max-height: calc(100% - 32px); padding: 4px 2px; overflow: hidden; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: 3px; font: 800 13px/1.05 var(--pf-label); letter-spacing: .03em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; writing-mode: vertical-rl; pointer-events: none; }
+.phone-mat .pm-card-name { position: absolute; z-index: 3; top: 6px; bottom: 6px; display: block; max-height: calc(100% - 12px); padding: 4px 2px; overflow: hidden; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: 3px; font: 800 18px/1.05 var(--pf-label); letter-spacing: .03em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; writing-mode: vertical-rl; pointer-events: none; }
 .phone-mat .pm-card-name.is-right { right: 2px; }
 .phone-mat .pm-card-name.is-left { left: 2px; transform: rotate(180deg); }
 
@@ -552,7 +552,7 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-card-hint.is-unavailable { color: var(--pm-dock-ink); background: var(--pf-ink-panel); }
 
 .phone-mat .pm-lane-icon { font: normal 10px/1 var(--pf-sans); }
-.phone-mat .pm-hand-tip { position: absolute; top: 46px; left: var(--pm-gutter); z-index: 2; max-width: 115px; margin: 0; padding: 2px 6px; border-radius: 4px; color: var(--pf-ink-soft); background: var(--pf-surface-raised); pointer-events: none; font: 750 11px/1.15 var(--pf-label); }
+.phone-mat .pm-hand-tip { position: absolute; top: 0; left: calc(var(--pm-gutter) + 58px); z-index: 2; display: flex; align-items: center; min-height: 44px; margin: 0; padding: 0 6px; white-space: nowrap; border-radius: 4px; color: var(--pf-ink-soft); background: var(--pf-surface-raised); pointer-events: none; font: 750 11px/1.15 var(--pf-label); }
 
 /* One decision at a time, with controls still supplied by the shared engine. */
 .phone-mat .pm-decision { display: grid; gap: 2px; min-width: 0; padding-inline-start: 9px; border-inline-start: 3px solid var(--pf-action); }
@@ -639,7 +639,7 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-hud .mat-momentum:not(.is-ready) .mat-momentum__label, .phone-mat .pm-hud .mat-momentum .mat-momentum__value { display: none; }
 /* The name comes first: it keeps at least half the line, the effect chip gives way (the full list is under Stats). */
 .phone-mat .pm-hud-name > b { flex: 0 1 auto; min-width: min(50%, 9ch); }
-.phone-mat .pm-hud-name > .pm-status { min-width: 0; }
+.phone-mat .pm-hud-name > .pm-status { flex: none; max-width: none; } /* one word: the seat line gives way first */
 
 /* W1-01: the arena's rail notes (the Scene's rule, who goes first and why) fold to one-line chips after 2s, so they stop
    covering the fighters; the Scene chip still opens its rule, and the full "goes first" sentence stays in its name.
@@ -668,3 +668,6 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
    the fade, and the tap guard applies either way. */
 .phone-mat .pm-dock[data-settling] :is(.pm-dock-primary, .pm-dock-secondary, .pm-chips button) { animation: pm-dock-arrive 450ms ease-out both; }
 @keyframes pm-dock-arrive { from { opacity: .55; } }
+/* The mat's own words never go under 12px on a phone (mobile re-score: 16–20 items were 10–11px): the bar's Menu and
+   Log, the strips' Kit and Stats, the scene line, the lane words, the hand's row and the dock's owner line. */
+.phone-mat :is(.pm-icon small, .pm-portrait-label, .pm-stat-glossary-trigger, .pm-location small, .pm-zones b, .pm-incoming small, .pm-lane-icon, .pm-hand-tip, .pm-piles > span, .pm-hand-list-trigger, .pm-decision-owner, .pm-decision-owner small, .pm-status) { font-size: 12px; }
