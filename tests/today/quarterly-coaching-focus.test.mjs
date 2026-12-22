@@ -12,6 +12,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
 import ts from "typescript";
 import { installFakeDom } from "../helpers/fake-dom.mjs";
+import { transpiledStub } from "../helpers/transpiled-stub.mjs";
 import { importTranspiled, transpiledPath } from "../helpers/import-transpiled.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -24,13 +25,15 @@ const REEL_STUBS = {
   "../ui/modal-dialog": stub(SHOW_MODAL),
   "../cards/card-motion": stub("export const cardMotionDisabled = () => false;"),
   "../ui/paper-foley": stub("export const playFoley = () => {};"),
-  "./bout-reel": stub("export const BEAT_MS = new Proxy({}, { get: () => 4 }); export const blockedRun = () => 0;"),
+  "./bout-reel": stub("export const BEAT_MS = new Proxy({}, { get: () => 4 }); export const blockedRun = () => 0; export const spokenLine = () => null;"),
   "./reel-timing": stub("export const REEL_OPENING_MS = 0; export const reelBeatMs = () => 4; export const reelLandsAtMs = () => 2;"),
   "./impact": stub("export const KO_HOLD_MS = 0; export const KO_WORD = 'KO';"),
   "../career/reel-payoff-model.ts": stub("export const payoffSentence = () => '';"),
   "./bout-reel-stage": stub(`import { createElement as h } from '${REACT}'; export const posesFor = () => []; export const captionFor = () => 'caption'; export const ReelPayoff = () => null; export const BoutReel = ({ children }) => h('div', { className: 'stage' }, children);`),
   "./commentary": stub("export const ANNOUNCERS = {};"),
   "../platform/avatar-catalog": stub("export const AVATAR_IMAGES = {};"),
+  // The real auto-close (Stay, the one-time notice): the behaviour under test (A11Y-D26).
+  "./reel-auto-close": transpiledStub(join(root, "app/mat/reel-auto-close.tsx")),
   "../ui/radio-keys": stub("export const radioArrowKeys = () => {};"),
 };
 
