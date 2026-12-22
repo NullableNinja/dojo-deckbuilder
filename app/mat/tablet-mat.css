@@ -196,7 +196,7 @@
   .qd-mat-rules { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
   /* Toasts float over the board, above the action bar. */
-  .site-frame:has(.playtest-shell--engine) .paper-toast-stack { bottom: 120px; }
+  .site-frame[data-shows-engine-mat] .paper-toast-stack { bottom: 120px; }
 }
 
 /* ---------- Auto battle (app/mat/auto-battle-ui.tsx) on a tablet ----------

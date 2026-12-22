@@ -870,7 +870,4 @@ export function currencyName(id: string, count = 1) {
   return count === 1 ? name : currency?.plural ?? `${name}s`;
 }
 
-/** A stable id for a match, so each match pays once even if its result is shown twice. */
-export function matchIdFor(setup: { mode: string; seed: number; fighters: string[] }) {
-  return `${setup.mode}:${setup.seed}:${setup.fighters.join("+")}`;
-}
+export { matchIdFor } from "./match-id.ts";
