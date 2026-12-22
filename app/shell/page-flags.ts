@@ -37,6 +37,7 @@ export const PAGE_FLAGS: Readonly<Record<string, string>> = {
   "field-reward-accept": ".field-reward-accept",
   "field-ended-actions": ".field-page--ended .field-end > .field-actions",
   "chain-split": ".field-board.is-chain-split",
+  "story-board": ".saga-page.is-board > .saga-screen:not(.is-receipt)",
 };
 
 // The attributes the selectors above read; a change to any other attribute (a reel's inline style) can't move a flag.
