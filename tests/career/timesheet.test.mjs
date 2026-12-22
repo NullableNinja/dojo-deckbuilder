@@ -243,16 +243,16 @@ test("Skip to result marks Auto's turns unwatched; Auto you watch is not", () =>
 });
 
 test("the meter's words", () => {
-  assert.equal(meterWords({ used: 310, allowance: 750, carried: 1500, bankedDays: 2, full: false }).sentence, "Timesheet 310 / 750 today (+2 days banked)");
+  assert.equal(meterWords({ used: 310, allowance: 750, carried: 1500, bankedDays: 2, full: false }).sentence, "Timesheet 310 / 750 today (+2 days carried over)");
   assert.equal(meterWords({ used: 750, allowance: 750, carried: 0, bankedDays: 0, full: true }).sentence, "Timesheet 750 / 750 today. Full until tomorrow");
-  assert.equal(meterWords({ used: 0, allowance: 750, carried: 140, bankedDays: 0, full: false }).bank, "+140 banked");
+  assert.equal(meterWords({ used: 0, allowance: 750, carried: 140, bankedDays: 0, full: false }).bank, "+140 carried over");
 });
 
 test("the Timesheet presents daily and bank spending as separate amounts", () => {
   const banked = meterWords({ used: 863, allowance: 750, carried: 37, bankedDays: 0, full: false });
-  assert.equal(banked.sentence, "Timesheet 750 / 750 today · 113 spent from bank (+37 banked)");
+  assert.equal(banked.sentence, "Timesheet 750 / 750 today · 113 from carry-over (+37 carried over)");
   const line = timesheetLineWords({ used: 863, allowance: 750, carried: 37, charged: 113, short: 0, source: "quarterly-review" });
-  assert.match(line, /Quarterly Review coaching.*750 \/ 750 today · 113 spent from bank · 37 banked/);
+  assert.match(line, /Quarterly Review coaching.*750 \/ 750 today · 113 from carry-over · 37 carried over/);
 });
 
 // ---- The live rooms (owner, Dec 17: "STOP PENALIZING AUTO"; docs/design/auto-pacing-case-study.md, target B) ----------

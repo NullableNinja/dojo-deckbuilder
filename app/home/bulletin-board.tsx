@@ -9,6 +9,7 @@ import { allRivalries } from "../mat/fighter-voices.ts";
 import { launchKata } from "../learn/kata-launch.ts";
 import { navigate, serializeRoute } from "../shell/routing";
 import { useModeAccess } from "../play/mode-gate";
+import { Term } from "../ui/term-lazy";
 import { useEffect, useRef, useState } from "react";
 import { markBulletinRead, pinnedBulletins } from "../story/world-state.ts";
 import { paperScrollBehavior } from "../ui/paper-toast-context";
@@ -75,7 +76,7 @@ export function BulletinPreview({ activity, style }: { activity: Activity; style
   return <article className={`bulletin-notice bulletin-notice--${style}`}>
     <i className="bulletin-pin" aria-hidden="true" />
     <span className="bulletin-kicker">{activity.group}{activity.state === "filed" ? " · Filed" : ""}</span>
-    <h3>{activity.label}</h3><p>{activity.detail}</p>
+    <h3>{activity.term ? <Term id={activity.term}>{activity.label}</Term> : activity.label}</h3><p>{activity.detail}</p>
     <a className="button ghost" href={serializeRoute(activity.route)}>Open {activity.label}</a>
   </article>;
 }

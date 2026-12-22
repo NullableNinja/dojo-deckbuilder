@@ -23,10 +23,12 @@ const MIN_BODY = 140;
  * even a small body cannot fit beside the head and the action (a short phone with its browser bars showing), the
  * screen falls back to the page flow with its action pinned above the bar, so the action is always on screen.
  */
-function useFitToViewport(screen: RefObject<HTMLDivElement | null>) {
+function useFitToViewport(screen: RefObject<HTMLDivElement | null>, active: boolean) {
   useLayoutEffect(() => {
     const element = screen.current;
     if (!element) return;
+    // Not a phone screen right now (a phone turned sideways, a wider window): the wrappers pass through, nothing to fit.
+    if (!active) { element.style.removeProperty("--pf-screen-height"); delete element.dataset.fit; return; }
     let frame = 0;
     const fit = () => {
       cancelAnimationFrame(frame);
@@ -57,18 +59,21 @@ function useFitToViewport(screen: RefObject<HTMLDivElement | null>) {
     const observer = new ResizeObserver(fit);
     observer.observe(document.body);
     for (let box = element.parentElement; box && box !== document.body; box = box.parentElement) observer.observe(box);
+    // The head and action rows too: an action whose buttons arrive after the first fit (a portal) changes the room left.
+    element.querySelectorAll<HTMLElement>(":scope > :is(.pf-screen-head, .pf-screen-action)").forEach((row) => observer.observe(row));
     window.addEventListener("resize", fit);
     return () => { cancelAnimationFrame(frame); observer.disconnect(); window.removeEventListener("resize", fit); };
-  }, [screen]);
+  }, [screen, active]);
 }
 
-const SCROLL_STATE = "pfScreenScroll";
+/** Entry-local (the "entry:" prefix, app/shell/routing.ts): a new page never inherits another screen's scroll. */
+const SCROLL_STATE = "entry:pfScreenScroll";
 
 /** The body's scroll belongs to its history entry: Back to a screen finds it where it was; a new visit starts at the top. */
-function useScrollMemory(body: RefObject<HTMLDivElement | null>) {
+function useScrollMemory(body: RefObject<HTMLDivElement | null>, active: boolean) {
   useLayoutEffect(() => {
     const element = body.current;
-    if (!element) return;
+    if (!element || !active) return;
     const saved = window.history.state?.[SCROLL_STATE];
     // The body can scroll only once the screen has measured itself, a frame or two after mounting: keep trying until
     // it lands (or a half-second passes), and save nothing meanwhile, so an early 0 never overwrites the entry.
@@ -88,15 +93,20 @@ function useScrollMemory(body: RefObject<HTMLDivElement | null>) {
     element.addEventListener("scroll", remember, { passive: true });
     // Leaving drops a save still waiting: the address may already be the next page's.
     return () => { cancelAnimationFrame(frame); clearTimeout(timer); element.removeEventListener("scroll", remember); };
-  }, [body]);
+  }, [body, active]);
 }
 
-/** One phone screen: `head` (optional), the scrolling `children`, and the screen's `action` (optional). */
+/**
+ * One phone screen: `head` (optional), the scrolling `children`, and the screen's `action` (optional). It may stay
+ * mounted when the page is not a screen (a phone turned sideways): its wrappers then pass through (display: contents)
+ * and it measures nothing, so a page that renders it in both modes keeps one tree and its state across a turn.
+ */
 export function PfScreen({ head, action, children, className = "" }: { head?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
   const screen = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
-  useFitToViewport(screen);
-  useScrollMemory(body);
+  const active = usePfScreen();
+  useFitToViewport(screen, active);
+  useScrollMemory(body, active);
   return <div ref={screen} className={`pf-screen ${className}`.trim()}>
     {head && <div className="pf-screen-head">{head}</div>}
     <div ref={body} className="pf-screen-body">{children}</div>

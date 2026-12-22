@@ -7,7 +7,7 @@ import { priceTag } from "../mat/durability";
 import { useWearTable } from "../mat/durability-parts";
 import { badgeMask, iconMask } from "./card-frame.ts";
 import { Art, ArtMarks, RulesText } from "./card-face-parts";
-import { softBreak } from "./card-name-breaks.ts";
+import { CardNameHeading } from "./card-name-heading";
 import type { FaceCard, FaceModel } from "./card-face-model.ts";
 import { whyChip, type PlayState } from "../mat/why-chip.ts";
 import type { CardLook, CardPrint } from "./card-style";
@@ -45,7 +45,7 @@ export function TwoFacesFace({ card, model, finish, print, look, label, state, p
     <div className="tf-card">
       <Spine model={model} />
       <div className="tf-main">
-        <header className="tf-head"><p className="tf-kind">{model.series}{finish === "foil" && " · Foil"}</p><h3 className="tf-name">{softBreak(card.name)}</h3></header>
+        <header className="tf-head"><p className="tf-kind">{model.series}{finish === "foil" && " · Foil"}</p><CardNameHeading name={card.name} className="tf-name" long={false} /></header>
         <div className="tf-art"><Art card={card} /><ArtMarks card={card} look={look} foil={finish === "foil"} />{off && <span className="tf-why" aria-hidden="true">{whyChip(off)}</span>}</div>
         {model.focus !== null && <span className="tf-focus"><b>+{model.focus}</b>Focus</span>}
         <p className="tf-sum">{model.summary ?? <><b>{model.trigger ?? card.designType}</b> · Read</>}</p>

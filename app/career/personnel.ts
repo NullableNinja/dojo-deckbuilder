@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import type { EngineEvent, SavedSession } from "../mat/engine-session.ts";
 import { forgedCardIds } from "../forge/forge-table-ids.ts";
+import type { PersonnelFiling } from "./personnel-filing.ts";
 import { asObject, defineRecord } from "../platform/save-record.ts";
 import { editionOf } from "../play/editions.ts";
 import { usageKey } from "../../engine/economy/card-stamps.mjs";
@@ -14,7 +15,16 @@ import { careerStore, type CareerStore } from "./career.ts";
  * cleared on the Corporate Ladder (engine/ladder/pay-grades.mjs), 0 for none (added in version 2). */
 export type FighterRecord = { matches: number; wins: number; damage: number; biggest: number; fastestWin: number | null; cards: Record<string, number>; lastPlayed: string; payGrade: number };
 export type Personnel = { version: 2; fighters: Record<string, FighterRecord>; filed: string[] };
-export type Seal = { id: "bronze" | "silver" | "gold"; name: string; need: string; earned: boolean; progress: number };
+/** `toGo`: what is left, as the player would do it ("play 2 more matches"); empty once earned. */
+export type Seal = { id: "bronze" | "silver" | "gold"; name: string; need: string; earned: boolean; progress: number; toGo: string };
+
+const matchesWord = (count: number) => `${count} more ${count === 1 ? "match" : "matches"}`;
+/** The Gold Seal's remainder: the wins still to go and, if none came inside 6 rounds yet, one that does. */
+function goldToGo(wins: number, fastWin: boolean) {
+  if (wins > 0 && !fastWin) return `win ${matchesWord(wins)}, one of them inside 6 rounds`;
+  if (wins > 0) return `win ${matchesWord(wins)}`;
+  return fastWin ? "" : "win a match inside 6 rounds";
+}
 
 export const emptyPersonnel = (): Personnel => ({ version: 2, fighters: {}, filed: [] });
 /** A stored grade read safely: a whole number, 0 when missing or unreadable. The grade rules themselves live in
@@ -41,8 +51,12 @@ export function filePayGrade(personnel: Personnel, fighterId: string, grade: num
   return { ...personnel, fighters: { ...personnel.fighters, [fighterId]: { ...blank(), ...record, payGrade: cleared } } };
 }
 
+export type MatchInput = { id: string; saved: SavedSession; events: EngineEvent[]; winner: number | null; rounds: number; seat: number; at: string; continues?: true };
+/** A fighter's record either side of one filed match (`before` absent for their first): what a reel's payoff reads. */
+export type SealStep = { fighter: string; before: FighterRecord | undefined; after: FighterRecord };
+
 /** Adds one finished match (setup + decisions + its events) to the record of the seat's fighter. Files each match once. */
-export function fileMatch(personnel: Personnel, input: { id: string; saved: SavedSession; events: EngineEvent[]; winner: number | null; rounds: number; seat: number; at: string }): Personnel {
+export function fileMatch(personnel: Personnel, input: MatchInput): Personnel {
   if (personnel.filed.includes(input.id)) return personnel;
   const fighter = input.saved.setup.rosters?.[input.seat]?.[0] ?? input.saved.setup.fighters[input.seat];
   if (!fighter) return personnel;
@@ -59,8 +73,11 @@ export function fileMatch(personnel: Personnel, input: { id: string; saved: Save
     // Starter cards and the table's forged cards (the Forge Five, a Forge test match) are not favourites to file.
     if (!catalogId.startsWith("DDB-STA-") && !forged.has(catalogId)) { const key = usageKey(catalogId, edition); record.cards[key] = (record.cards[key] ?? 0) + 1; }
   }
-  record.matches += 1;
-  if (won) { record.wins += 1; record.fastestWin = record.fastestWin === null ? input.rounds : Math.min(record.fastestWin, input.rounds); }
+  // A match going on from a knockout already filed (a Spare Uniform retry) is the same match: no second match played,
+  // and its rounds started mid-fight, so it is no fast win; its win still counts.
+  if (!input.continues) record.matches += 1;
+  if (won) record.wins += 1;
+  if (won && !input.continues) record.fastestWin = record.fastestWin === null ? input.rounds : Math.min(record.fastestWin, input.rounds);
   record.damage += damage;
   record.biggest = Math.max(record.biggest, biggest);
   record.lastPlayed = input.at;
@@ -70,10 +87,11 @@ export function fileMatch(personnel: Personnel, input: { id: string; saved: Save
 /** Bronze: play 3 matches. Silver: win 5. Gold: win 12 and win once inside 6 rounds. */
 export function sealsFor(record: FighterRecord | undefined): Seal[] {
   const r = record ?? blank();
+  const fastWin = r.fastestWin !== null && r.fastestWin <= 6;
   return [
-    { id: "bronze", name: "Bronze Seal", need: "Play 3 matches", earned: r.matches >= 3, progress: Math.min(1, r.matches / 3) },
-    { id: "silver", name: "Silver Seal", need: "Win 5 matches", earned: r.wins >= 5, progress: Math.min(1, r.wins / 5) },
-    { id: "gold", name: "Gold Seal", need: "Win 12 matches, one of them inside 6 rounds", earned: r.wins >= 12 && r.fastestWin !== null && r.fastestWin <= 6, progress: Math.min(1, (Math.min(r.wins, 12) + (r.fastestWin !== null && r.fastestWin <= 6 ? 1 : 0)) / 13) },
+    { id: "bronze", name: "Bronze Seal", need: "Play 3 matches", earned: r.matches >= 3, progress: Math.min(1, r.matches / 3), toGo: r.matches >= 3 ? "" : `play ${matchesWord(3 - r.matches)}` },
+    { id: "silver", name: "Silver Seal", need: "Win 5 matches", earned: r.wins >= 5, progress: Math.min(1, r.wins / 5), toGo: r.wins >= 5 ? "" : `win ${matchesWord(5 - r.wins)}` },
+    { id: "gold", name: "Gold Seal", need: "Win 12 matches, one of them inside 6 rounds", earned: r.wins >= 12 && fastWin, progress: Math.min(1, (Math.min(r.wins, 12) + (fastWin ? 1 : 0)) / 13), toGo: goldToGo(Math.max(0, 12 - r.wins), fastWin) },
   ];
 }
 
@@ -113,9 +131,23 @@ function writePersonnel(before: Personnel, next: Personnel) {
   queueMicrotask(() => { for (const listener of listeners) listener(); });
 }
 
-export function recordPersonnel(input: Parameters<typeof fileMatch>[1]) {
+/** The step one match made in its fighter's record (fileMatch replaces that record alone); null when it filed nothing. */
+export function sealStepOf(before: Personnel, after: Personnel): SealStep | null {
+  const fighter = Object.keys(after.fighters).find((id) => after.fighters[id] !== before.fighters[id]);
+  return fighter ? { fighter, before: before.fighters[fighter], after: after.fighters[fighter] } : null;
+}
+
+/** Files one match, and returns the step it made in the fighter's record (null when it filed nothing). */
+export function recordPersonnel(input: MatchInput): SealStep | null {
   const before = readPersonnel();
-  writePersonnel(before, fileMatch(before, input));
+  const after = fileMatch(before, input);
+  writePersonnel(before, after);
+  return sealStepOf(before, after);
+}
+
+/** Files a match built by personnelFiling (a Story bout Auto played: Watch, Brief, Quick-file); nothing for null. */
+export function recordFiling(filing: PersonnelFiling | null, at = new Date().toISOString()): SealStep | null {
+  return filing ? recordPersonnel({ ...filing, at }) : null;
 }
 
 /** The idea pay rule for a first clear (content/packs.json earnRules.ideas "pay-grades": Merit per grade unit). */

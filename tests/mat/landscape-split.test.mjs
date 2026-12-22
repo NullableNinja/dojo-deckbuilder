@@ -4,7 +4,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { fitCardWidth, HAND_LAYOUTS } from "../../app/mat/hand-layouts.ts";
+import { HAND_LAYOUTS } from "../../app/mat/hand-layouts.ts";
+import { fitCardWidth } from "../../app/mat/hand-fit.ts";
 
 const css = readFileSync(new URL("../../app/mat/phone-mat.css", import.meta.url), "utf8");
 const tsx = readFileSync(new URL("../../app/mat/phone-mat.tsx", import.meta.url), "utf8");
@@ -41,8 +42,10 @@ test("a height-bound hand shrinks its cards to fit, never below a readable floor
   }
 });
 
-test("the stood card is capped by the screen's height, so its top stays under the top bar", () => {
-  assert.match(sideways, /\.phone-mat \.pm-stand \{ --pm-stand-w: min\(20vw, 136px, calc\(\(100dvh - 200px\) \/ 1\.4\)\); bottom: 6px; \}/);
+test("sideways the stood card joins the hand's column above the fan, capped by the screen's height (mat-clunky PR 1)", () => {
+  const stand = readFileSync(new URL("../../app/mat/phone-stand.css", import.meta.url), "utf8");
+  assert.match(stand, /\.phone-mat \.pm-side > \.pm-hand > \.pm-stand \{ --pm-stand-w: min\(30vw, 150px\); position: relative; left: auto; translate: none; order: -1;/);
+  assert.match(stand, /\.phone-mat \.pm-side > \.pm-hand > \.pm-stand \.pm-stand-card \{ max-height: 26dvh; overflow: hidden; \}/);
   assert.doesNotMatch(css, /\.pm-side \.pm-stand-(row|card|side)|\.pm-stand-preview/, "W2-14 owns Read and To hand in the dock row");
 });
 

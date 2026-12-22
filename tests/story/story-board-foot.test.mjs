@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 const css = readFileSync(new URL("../../app/story/story.css", import.meta.url), "utf8");
 
 test("the Story board's page foot is the bar alone: no stray scroll under a screen that does not scroll", () => {
-  assert.match(css, /\.site-frame:has\(\.saga-page\.is-board > \.saga-screen:not\(\.is-receipt\)\) \{ padding-bottom: calc\(var\(--pf-thumb-bar-space, 0px\) \+ var\(--pf-dock-space, 0px\)\); \}/);
+  assert.match(css, /\.site-frame\[data-shows-story-board\] \{ padding-bottom: calc\(var\(--pf-thumb-bar-space, 0px\) \+ var\(--pf-dock-space, 0px\)\); \}/);
 });
 
 test("the board still fills exactly the room between the bars", () => {

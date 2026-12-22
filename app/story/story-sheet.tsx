@@ -1,5 +1,5 @@
 // Bottom-sheet cards over the board (framework S6, S7, S9): an event or a space's choice with each option's cost shown
-// before you choose, the level-up's pick 1 of 3, a crossroads, and the bout card (the VS screen). The options are the
+// before you choose, the tier-up's pick 1 of 3, a crossroads, and the bout card (the VS screen). The options are the
 // engine's queued decision as they stand; whether one can be taken is the engine's legalActions. The board's top strip
 // stays visible above the sheet. A sheet is a decision, so Escape does not dismiss it.
 import { trapTab } from "../ui/focus-trap";
@@ -17,7 +17,7 @@ import { SagaCardInspect, SagaCardPages } from "./story-card";
 import { storyPayTerms } from "./story-pay";
 
 const DELIVERY: Record<string, string> = { night_book: "Night Book", memo: "Memo", sticky_note: "Sticky note", overheard: "Overheard", cast: "", minutes: "Minutes", bulletin: "Bulletin", narrator_caption: "Narrator", receipt: "Receipt" };
-const SOURCE: Record<string, string> = { event: "Event", space: "Space", offer: "Pick one", levelUp: "Level up" };
+const SOURCE: Record<string, string> = { event: "Event", space: "Space", offer: "Pick one", levelUp: "Tier up" };
 
 function SpaceVignette({ kind }: { kind?: string }) {
   const image = sagaStoryArt("vignettes", kind);
@@ -81,7 +81,7 @@ export function ChoiceSheet({ decision, env, onChoose }: { decision: Extract<Dec
   </Sheet>;
 }
 
-/** Level up: pick one perk of three (framework S7): select, then Take; Reroll the offer while it has one. */
+/** Tier up: pick one perk of three (framework S7): select, then Take; Reroll the offer while it has one. */
 export function LevelUpSheet({ decision, odds, onChoose }: { decision: Extract<Decision, { kind: "levelUp" }>; odds?: (option: Option) => string | null; onChoose: (index: number) => void }) {
   const perks = decision.options.filter(({ option }) => !option.internal);
   const extras = decision.options.filter(({ option }) => option.internal);
@@ -90,7 +90,7 @@ export function LevelUpSheet({ decision, odds, onChoose }: { decision: Extract<D
   const chosen = perks.find((entry) => entry.index === picked);
   return <Sheet label={`${decision.pending.title}: pick one`} tone="certify">
     <header className="saga-sheet-head">
-      <span className="saga-eyebrow">Level up{decision.more > 0 ? ` · ${decision.more} more after this` : ""}</span>
+      <span className="saga-eyebrow">Tier up{decision.more > 0 ? ` · ${decision.more} more after this` : ""}</span>
       <h2 id={groupId}>{decision.pending.title} · pick one</h2>
     </header>
     <div className="saga-perks" role="radiogroup" aria-labelledby={groupId} onKeyDown={(event) => {
@@ -124,7 +124,7 @@ export function LevelUpSheet({ decision, odds, onChoose }: { decision: Extract<D
   </Sheet>;
 }
 
-/** The Mastery meter under a level-up, when the engine sends one (tag → picks so far). */
+/** The Mastery meter under a tier-up, when the engine sends one (tag → picks so far). */
 function TagMeter({ meter }: { meter: unknown }) {
   const entries = meter && typeof meter === "object" ? Object.entries(meter as Record<string, number>).filter(([, count]) => typeof count === "number" && count > 0) : [];
   return entries.length ? <p className="saga-tag-meter">Picked so far: {entries.map(([tag, count]) => `${tag.charAt(0).toUpperCase()}${tag.slice(1)} ×${count}`).join(" · ")}</p> : null;
@@ -155,7 +155,7 @@ const BOUT_WORDS: Record<string, string> = { fight: "Fight", elite: "Elite fight
  * tally from a fixed seed set, measured in a worker), and three ways in with the pay printed on each: Fight it myself
  * (the real mat), Watch (Ringside's bout reel) and Quick-file (routine fights at the threshold or better). Story's Auto pays as by hand, so all three print the same pay.
  */
-export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatch, onQuick, onResume, onHandBack, quickBusy = false }: {
+export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatch, onQuick, onResume, onHandBack, quickBusy = false, reopenWatch = false }: {
   decision: Extract<Decision, { kind: "bout" }>;
   /** The scene card: the place the bout opens in (its backdrop, or the paper placeholder with its name). */
   scene?: { art: string | undefined; place: string };
@@ -172,7 +172,11 @@ export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatc
   onHandBack?: () => void;
   /** Quick-file is out in its worker: the other ways in wait, so its late result cannot overwrite a bout taken elsewhere. */
   quickBusy?: boolean;
+  /** This bout's Ringside reel was cut off mid-bout (a reload, an app the phone closed): it opens again at once. The
+   *  sheet is only up for a bout Auto-continue doesn't take, so this never races Auto-continue's own relaunch. */
+  reopenWatch?: boolean;
 }) {
+  useEffect(() => { if (reopenWatch) onWatch?.(); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, as the sheet opens
   const bout = decision.bout;
   const you = sagaSprite(bout.protagonistId, "ready-stance");
   const them = sagaSprite(bout.opponentId, bout.kind === "boss" ? "taunt" : "ready-stance");
@@ -199,7 +203,7 @@ export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatc
     {bout.bossFight?.corner?.length ? <p className="saga-who"><b>Your corner</b> {[bout.protagonistId, ...bout.bossFight.corner].map((id: string) => sagaNames.fighter(id)).join(" / ")} · tag in during the fight</p> : null}
     {prizes && <p className="saga-prize-line"><b>Win prize</b> pick one: {prizes}</p>}
     <BoutDecks decks={bout.decks} added={yourSeat.deck ?? []} you={you.name} them={them.name} />
-    <p className="saga-odds-line" role="status">{odds ? <>Odds if Auto fights: <b>{percent(odds.win)}</b>{odds.win > 0 ? (odds.hpLost > 0 ? ` · about −${odds.hpLost} HP on a win` : " · no HP lost on a win") : ""}</> : failed ? "Odds unavailable in this browser." : "Measuring the odds…"}</p>
+    <p className="saga-odds-line" role="status">{odds ? <>Odds if Auto fights: <b>{percent(odds.win)}</b>{odds.win > 0 ? (odds.hpLost > 0 ? ` · about −${odds.hpLost} HP on a win` : " · no HP lost on a win") : ""}</> : failed ? "Odds unavailable right now." : "Measuring the odds…"}</p>
     <details className="saga-decks">
       <summary><b>Career Merit</b> <span>{merit.replay ?? "Paid per eligible bout"}</span></summary>
       <p className="saga-note">Win or lose, a bout earns Merit after {merit.minRounds} completed rounds.{merit.autoRate ? ` ${merit.autoRate}` : ""} Story bouts are exempt from the Timesheet.</p>

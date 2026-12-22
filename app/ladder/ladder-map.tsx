@@ -19,7 +19,7 @@ import "./ladder-map.css";
 
 const STOP_LABEL: Record<StopKind, string> = { bout: "Bout", elite: "Elite", boss: "Floor boss", boon: "Lucky find", supply: "Supply Closet", vending: "Vending", event: "Incident", infirmary: "Infirmary", rival: "Grudge match", shop: "Merchant", fork: "Fork", corridor: "Corridor" };
 /** What an event stop is called by the deck it deals from (a half floor's landing, door, Coffee Break, ...). */
-export const DECK_LABEL: Record<string, string> = { office: "Incident", landing: "Landing", door: "The door", "coffee-break": "Coffee Break", wager: "Office Pool", errand: "Errand", payoff: "Errand" };
+export const DECK_LABEL: Record<string, string> = { office: "Incident", landing: "Landing", door: "The door", "coffee-break": "Coffee Break", wager: "Side Bet", errand: "Errand", payoff: "Errand" };
 /** A stop's name on the map and the stage: its deck's name for an event stop, else its kind's. */
 export const stopLabel = (stop: Pick<Stop, "kind" | "deck">) => (stop.deck ? DECK_LABEL[stop.deck] : undefined) ?? STOP_LABEL[stop.kind] ?? stop.kind;
 /** The icon a stop draws: its deck's, when there is one, else its kind's. */

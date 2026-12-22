@@ -248,7 +248,7 @@ test("Story Mode v2 deals the Second Printing: its catalog and its bout table", 
     assert.doesNotMatch(source.replace(/^\s*(\/\/|\*|\/\*\*).*$/gm, ""), /[">][^"<]*\b(First|Second) Printing\b/, `${file} shows no printing words`);
   }
   assert.equal(editionFor("saga"), "second-printing");
-  assert.match(readFileSync("app/story/story-launch.ts", "utf8"), /withEdition\(\{[^}]*\}, editionFor\(SAGA_EVENT\)\)/);
+  assert.match(readFileSync("app/story/story-table.ts", "utf8"), /withEdition\(\{[^}]*\}, editionFor\(SAGA_EVENT\)\)/);
   assert.equal(editionOf({ mode: "quick-duel", table: withEdition({ tempo: true, locations: true, balancedMarket: true, houseRules: [] }, editionFor("saga")) }), "second-printing", "the mat, Watch, Quick-file and the odds play that table");
 });
 

@@ -146,6 +146,10 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   ...local("setting", ["auto-style"], { family: true }),
   // Standing Orders for auto-continue on the Corporate Ladder, and the Watch or Brief view (app/ladder/ladder-orders.ts).
   ...local("setting", ["paper-fu-ladder-orders-v1"]),
+  // "Finish it" on the Ladder's auto reels (app/ladder/ladder-finish-it.tsx): the Standing Orders switch, and this
+  // device's own count of chains and offers for the proposal's measure (never exported or synced).
+  ...local("setting", ["paper-fu-ladder-finish-it-v1"]),
+  ...local("internal", ["paper-fu-ladder-finish-it-count-v1"]),
   ...local("device", ["paper-fu-mat-layout", "paper-fu-recent-searches-v1"]),
   // The last sync on this device (when, the cloud row's revision) and whose account it was: this device's bookkeeping,
   // never exported or synced. A save file or transfer code never carries the account id, and a save loaded on another
@@ -158,6 +162,9 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   ...local("internal", ["paper-fu-lost-and-found-v1"]),
   // Matches in progress and the Forge's unfinished draft: this player's play, so they move with the account slot.
   ...local("device", ["ddb-engine-duel", "ddb-field-match", "paper-fu-forge-draft-v2", "paper-fu-hotseat-v1"], { heavy: true, player: true }),
+  // Where a bout reel was left (app/mat/reel-position.ts): a reload reopens it at that beat. This device's bookkeeping:
+  // a save opened elsewhere never reopens an old reel there.
+  ...local("internal", ["paper-fu-reel-position-v1"]),
   // A bout Auto finished while its player was away (its card waits), and the ledger that files each result once.
   ...local("device", ["auto-finished-v1", "filed-matches-v1"], { heavy: true, player: true }),
   // Redo the Meeting (app/result/redo.ts): the moments the player took over again, listed under Kata Problems. Practice only.

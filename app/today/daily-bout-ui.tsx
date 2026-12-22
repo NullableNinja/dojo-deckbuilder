@@ -21,6 +21,9 @@ import { softFailure } from "../platform/soft-failure.ts";
 import { DIFFICULTIES } from "../play/play-setup-settings";
 import { useDailyClock } from "./use-daily-clock";
 import { isNightShiftDay } from "./today-day";
+import { AutoPayLine } from "../career/auto-pay-line";
+import { dailyAutoNote } from "../career/auto-pay-words.ts";
+import autoStylesJson from "../../content/auto-styles.json" with { type: "json" };
 
 export { dailyResultOf, streakHeading, streakWords };
 
@@ -113,7 +116,7 @@ function Standee({ catalogId, side }: { catalogId: string; side: "left" | "right
   const art = fighterIllustrationUrl(card);
   return <figure className={`daily-standee daily-standee--${side}`}>
     <img src={art ?? artistUrl(card)} alt="" decoding="async" {...facingProps(art)} />
-    <figcaption><span className="daily-fighter-role">{side === "left" ? "You" : "Opponent"}</span><b>{card.name}</b><span>ATK {card.stats?.ATK ?? "—"} · DEF {card.stats?.DEF ?? "—"} · SPD {card.stats?.Speed ?? "—"}</span></figcaption>
+    <figcaption><span className="daily-fighter-role">{side === "left" ? "You" : "Opponent"}</span><b>{card.name}</b><span>ATK&nbsp;{card.stats?.ATK ?? "—"} · DEF&nbsp;{card.stats?.DEF ?? "—"} · SPD&nbsp;{card.stats?.Speed ?? "—"}</span></figcaption>
   </figure>;
 }
 
@@ -172,7 +175,7 @@ export function AttendanceRecord({ record, today }: { record: DailyRecord; today
           {entry ? <button type="button" aria-pressed={selected === day} onClick={() => setSelected(day)}>
             <small>{dayLabel(day)}</small><b>{entry.won ? "WON" : "LOST"}</b>
             {entry.assisted && <><i className="daily-assisted-mark" aria-hidden="true">A</i><span className="sr-only">Assisted</span></>}
-          </button> : <><small>{dayLabel(day)}</small><b>{day === today ? "TODAY" : "—"}</b></>}
+          </button> : <><small>{dayLabel(day)}</small><b aria-hidden={day === today ? "true" : undefined}>—</b>{day === today && <span className="sr-only">Today, not filed yet</span>}</>}
         </li>;
       })}
     </ol>
@@ -211,6 +214,7 @@ export default function DailyBoutPage({ weekPage = null }: { weekPage?: ReactNod
       <DailyFight bout={bout} result={result} streak={streak} />
       <div className="daily-hero-actions">
         <span className="daily-countdown">Resets at local midnight · {untilNextBout(now)} left <StreakChip text={streakWords(streak, Boolean(result)).chip} /></span>
+        <AutoPayLine className="daily-auto-pay" note={dailyAutoNote(autoStylesJson)} />
         {isNightShiftDay(new Date(now)) && <a className="button ghost" href={serializeRoute({ page: "campaigns", story: { view: "night-shift" } })}>Weekend Night Shift</a>}
         <details className="daily-hero-details">
           <summary>Bout briefing</summary>
