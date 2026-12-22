@@ -507,13 +507,20 @@ export default function CompanionApp() {
   // Each move after the first slides the page in its direction (app/shell/route-motion.ts); the first page just appears.
   const lastShown = useRef<SiteRoute | null>(null);
   useEffect(() => {
+    // A move can wait a moment for its page's file; meanwhile the newest route is what it will show, and a change
+    // within that page (an address tidied, a tab) joins the move instead of cancelling it.
+    let pending = 0;
     const show = (next: SiteRoute) => {
       const shown = publicRoute(next);
       if (shown !== next) replaceRoute(shown);
       const from = lastShown.current;
       lastShown.current = shown;
       if (!from) { setRoute(shown); return; }
-      showRoute(routeMove(from, shown), () => setRoute(shown));
+      const move = routeMove(from, shown);
+      if (pending > 0 && move === "none") return;
+      const page = routeOf(shown.page)?.page as { preload?: () => Promise<unknown> } | null | undefined;
+      pending += 1;
+      void showRoute(move, () => setRoute(lastShown.current ?? shown), page?.preload).finally(() => { pending -= 1; });
     };
     show(readRoute());
     return subscribeToRoute(show);

@@ -185,11 +185,13 @@
   }
 }
 
-/* The phone sheet slides up from the foot, as the File sheet does (mobile app-feel #4: sheets move per component, never
-   as a page transition, so the dialog's own focus and inert handling stay as they are). Still under reduced motion. */
-@media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion="reduced"]) dialog.play-sheet[open] { animation: play-sheet-up .22s cubic-bezier(.2, .82, .25, 1); }
-  :root:not([data-motion="reduced"]) dialog.play-sheet[open]::backdrop { animation: play-sheet-dim .22s ease-out; }
+@layer components {
+  /* The phone sheet slides up from the foot, as the File sheet does (mobile app-feel #4: sheets move per component, never
+     as a page transition, so the dialog's own focus and inert handling stay as they are). Still under reduced motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="reduced"]) dialog.play-sheet[open] { animation: play-sheet-up .22s cubic-bezier(.2, .82, .25, 1); }
+    :root:not([data-motion="reduced"]) dialog.play-sheet[open]::backdrop { animation: play-sheet-dim .22s ease-out; }
+  }
+  @keyframes play-sheet-up { from { transform: translateY(30%); opacity: .4; } }
+  @keyframes play-sheet-dim { from { opacity: 0; } }
 }
-@keyframes play-sheet-up { from { transform: translateY(30%); opacity: .4; } }
-@keyframes play-sheet-dim { from { opacity: 0; } }

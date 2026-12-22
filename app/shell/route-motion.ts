@@ -24,11 +24,40 @@ function mayAnimate(move: RouteMove): boolean {
   return !(active instanceof HTMLElement && active.matches("input, select, textarea, [contenteditable]:not([contenteditable=\"false\"])"));
 }
 
-/** Show the next route: inside a view transition when one fits, else at once (exactly as before transitions). */
-export function showRoute(move: RouteMove, swap: () => void) {
+/** The move in flight, so a quick second move is never cleared by the first one's end. */
+let current: ViewTransition | null = null;
+
+/** Wait until the stage shows the page, not its loading note (a lazy page resolving), at most `limit` ms. */
+function pageShown(limit: number): Promise<void> {
+  const until = performance.now() + limit;
+  return new Promise((resolve) => {
+    const look = () => (!document.querySelector(".view-stage .mat-loading") || performance.now() > until ? resolve() : requestAnimationFrame(look));
+    look();
+  });
+}
+
+/**
+ * Show the next route: inside a view transition when one fits, else at once (exactly as before transitions). The next
+ * page's file is fetched first (`preload`, at most 300ms, while taps still work), and the new snapshot waits for the
+ * page itself (at most 120ms), so the slide shows the page rather than its loading note.
+ */
+let latest = 0;
+export async function showRoute(move: RouteMove, swap: () => void, preload?: () => Promise<unknown>) {
+  const mine = ++latest;
   if (!mayAnimate(move)) { swap(); return; }
+  if (preload) await Promise.race([preload(), new Promise((resolve) => setTimeout(resolve, 300))]);
+  if (mine !== latest) return; // a newer move came while this page loaded: it shows the route that is current now
+  if (!mayAnimate(move)) { swap(); return; } // a dialog opened, or focus went to a field, while the page loaded
   const root = document.documentElement;
   root.dataset.routeMove = move;
-  const transition = document.startViewTransition(() => flushSync(swap));
-  transition.finished.finally(() => { if (root.dataset.routeMove === move) delete root.dataset.routeMove; });
+  const transition = document.startViewTransition(async () => { flushSync(swap); await pageShown(120); });
+  current = transition;
+  // A newer move skips this one: its `ready` (and a failed update's promise) reject then; that is expected, not an error.
+  transition.ready.catch(() => {});
+  transition.updateCallbackDone.catch(() => {});
+  transition.finished.catch(() => {}).finally(() => {
+    if (current !== transition) return;
+    current = null;
+    delete root.dataset.routeMove;
+  });
 }
