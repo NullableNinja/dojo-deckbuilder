@@ -23,7 +23,7 @@ export function PayChip({ id, estimate }: { id: string; estimate: Estimate }) {
 
 function PayLine({ label, estimate }: { label: string; estimate: Estimate }) {
   const { loss, win } = estimate;
-  return <p><b>{label}</b> <span>{range(loss.clearance, win.clearance)} toward Clearance</span></p>;
+  return <p><b>{label}</b> <span>{range(loss.clearance, win.clearance)} toward your level</span></p>;
 }
 
 export function useLadderPayPreview(run: FieldRun) {
@@ -33,7 +33,7 @@ export function useLadderPayPreview(run: FieldRun) {
   return useMemo(() => state ? ladderPayPreview(state, boutSetup(run), TABLE(run), day) : null, [state, run, day]);
 }
 
-/** Under the bout buttons (whose chips carry the Merit): what each way counts toward Clearance, the Timesheet and the terms. */
+/** Under the bout buttons (whose chips carry the Merit): what each way counts toward your level, the Timesheet and the terms. */
 export function LadderObjectivePreview({ preview, showMeter }: { preview: NonNullable<ReturnType<typeof ladderPayPreview>>; showMeter: boolean }) {
   const sheet = careerStore.timesheet("ladder-auto");
   const minimum = economy.packs.earnRules.eligibility.minimumCompletedRounds;
@@ -55,7 +55,7 @@ export function LadderObjectiveProgress({ run }: { run: FieldRun }) {
   if (!progress) return null;
   const remaining = Math.max(0, progress.requiredChoices - progress.choices);
   if (progress.claimed && progress.passClaimed && !progress.repeat) return null;
-  const award = !progress.claimed ? `+${progress.merit} Merit · +${progress.merit} toward Clearance`
+  const award = !progress.claimed ? `+${progress.merit} Merit · +${progress.merit} toward your level`
     : progress.repeat?.firstClearsReady ? `Repeat · ${Math.min(progress.repeat.decisionsMade, progress.repeat.choices)}/${progress.repeat.choices} choices`
     : "First clear paid";
   return <details className="ladder-objective-preview">
@@ -65,14 +65,14 @@ export function LadderObjectiveProgress({ run }: { run: FieldRun }) {
       {!progress.wonBout && <p>Win a bout on this floor.</p>}
       <p>Clear the floor to file the award. It is paid once per career and does not use the Timesheet.</p>
     </>}
-    {!progress.passClaimed && <p>Your first pass with {progress.totalFloors} directed clears pays +{progress.passMerit} Merit and +{progress.passMerit} toward Clearance. This run has {progress.qualified} directed clears.</p>}
+    {!progress.passClaimed && <p>Your first pass with {progress.totalFloors} directed clears pays +{progress.passMerit} Merit and +{progress.passMerit} toward your level. This run has {progress.qualified} directed clears.</p>}
     {progress.repeat && <RepeatObjective repeat={progress.repeat} choicesPerFloor={progress.requiredChoices} />}
   </details>;
 }
 
 function RepeatObjective({ repeat, choicesPerFloor }: { repeat: DirectedRepeatProgress; choicesPerFloor: number }) {
   return <>
-    <p><b>Repeat objective · Floors {repeat.firstFloor}–{repeat.lastFloor}</b> · Up to {repeat.merit} Merit, all toward Clearance.</p>
+    <p><b>Repeat objective · Floors {repeat.firstFloor}–{repeat.lastFloor}</b> · Up to {repeat.merit} Merit, all toward your level.</p>
     {!repeat.firstClearsReady && <p>Earn the first directed clear on both floors to unlock this repeat award.</p>}
     <p>Clear both floors with a win and {choicesPerFloor} kinds of decisions on each. Make {repeat.choices} choices across {repeat.types} kinds of stops in total. Finish with the day’s Timesheet allowance used up and the bank empty.</p>
     <p><b>{repeat.decisionsMade}/{repeat.choices} choices · {repeat.typesUsed}/{repeat.types} kinds · {Math.floor(repeat.seconds)}/{repeat.minimumSeconds} seconds recorded</b></p>
@@ -102,7 +102,7 @@ export function LadderObjectiveAwards({ run }: { run: FieldRun }) {
   const merits = paid.reduce((sum, award) => sum + award.merit, 0);
   return <section className="ladder-objective-preview" aria-label="Directed route receipts">
     {paid.length > 0 && <>
-      <p role="status"><b>Route awards</b> +{merits} Merit · +{merits} toward Clearance</p>
+      <p role="status"><b>Route awards</b> +{merits} Merit · +{merits} toward your level</p>
       <p>{paid.map((award) => award.kind === "pass" ? "First full directed pass" : award.kind === "repeat" ? `Floors ${award.floor - 1}–${award.floor} repeat objective` : `Floor ${award.floor} first directed clear`).join(" · ")}</p>
     </>}
     {missed && <p role="status"><b>Floors {missed.endFloor - 1}–{missed.endFloor} repeat award missed.</b> {repeatMissWords(missed)}</p>}
