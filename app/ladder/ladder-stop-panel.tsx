@@ -92,7 +92,7 @@ export type BoutControls = {
 function BoutNotes({ run, rival, handFloor }: { run: FieldRun; rival: boolean; handFloor: number }) {
   return <>
     <p className="field-chain-note" id="field-chain-note">Auto-continue plays stop after stop on your Standing Orders and hands the run back when one of your stops comes up. {handFloorNote(shortName(run.fighterId), handFloor)}</p>
-    <small className="field-pay-note">{rival ? `A grudge match pays Petty Cash and a reward, never Merit, and is never charged to your Timesheet. Losing it costs HP: you limp on, and the run goes on.` : <>Fighting it yourself pays full Merit and stamps the cards you play. An auto-battle is quick, so it pays {Math.round(AUTO_SHARE * 100)}% of the Merit, with no bonuses or tickets.{WATCHED_FREE ? " Watch its reel to the end and all of it counts toward your level, with no Timesheet. Skipped or unwatched, it" : " It"} draws on the Ladder's Timesheet: {LADDER_ROOM} Merit a day, shared with auto-continue. Both count as a match for {shortName(run.fighterId)}.</>}</small>
+    <small className="field-pay-note">{rival ? `A grudge match pays Petty Cash and a reward, never Merit, and is never charged to your Timesheet. Losing it costs HP: you limp on, and the run goes on.` : <>Fighting it yourself pays full Merit and stamps the cards you play. An auto-battle is quick, so it pays {Math.round(AUTO_SHARE * 100)}% of the Merit, with no bonuses or tickets.{WATCHED_FREE ? " Watch its reel and level progress follows your time, with no Timesheet. Skipped or unwatched, it" : " It"} draws on the Ladder's Timesheet: {LADDER_ROOM} Merit a day, shared with auto-continue. Both count as a match for {shortName(run.fighterId)}.</>}</small>
   </>;
 }
 

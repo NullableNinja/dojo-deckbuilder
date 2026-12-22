@@ -76,6 +76,7 @@ type BoutRecord = {
     hpAfter: number;
     auto: boolean;
     watched?: boolean;
+    pace?: number;
     attempt?: number;
     opponentHpAfter?: number;
 };
@@ -370,6 +371,7 @@ export declare function recordBout(run: FieldRun, { stop, won, hpAfter, opponent
     opponentId: string;
     auto: boolean;
     watched?: boolean;
+    pace?: number;
     attempt?: number;
     opponentHpAfter?: number;
 }): FieldRun;

@@ -26,6 +26,8 @@ const STUBS = {
   "../ui/paper-foley": stub("export const playFoley = () => {};"),
   "./bout-reel": stub("export const BEAT_MS = new Proxy({}, { get: () => 4 }); export const blockedRun = () => 0;"),
   "./bout-reel-stage": stub(`import { createElement as h } from '${REACT}'; export const posesFor = () => []; export const captionFor = () => 'caption'; export const BoutReel = ({ stamp, children }) => h('div', { className: 'stage' }, stamp, children);`),
+  "./reel-timing": stub("export const reelBeatMs = () => 4; export const reelLandsAtMs = () => 2; export const REEL_OPENING_MS = 700;"),
+  "./impact": stub("export const KO_HOLD_MS = 5; export const KO_WORD = 'K.O.!';"),
   "./commentary": stub("export const ANNOUNCERS = {};"),
   "../platform/avatar-catalog": stub("export const AVATAR_IMAGES = {};"),
   "../ui/radio-keys": stub("export const radioArrowKeys = () => {};"),
@@ -198,6 +200,20 @@ test("inline, closeAfterMs closes the finished reel once, on its own", async () 
   const view = mount({ host: "inline", closeAfterMs: 20 });
   await settle(PAST_OPENING + 200);
   assert.equal(view.calls.close, 1);
+  await view.unmount();
+});
+
+test("the reel reports the seconds it has played on screen, and nothing more once skipped", async () => {
+  const reports = [];
+  const view = mount({ host: "inline", beats: [...Array(40)].map((_, index) => attack(index + 1, [28, 9])).concat(FOUGHT.at(-1)), onWatched: (seconds) => reports.push(seconds) });
+  await until(() => reports.length >= 2);
+  assert.ok(reports.at(-1) >= 0.7, "the opening face-off and the first beats count");
+  view.button("Skip to the end").click();
+  await settle(60);
+  const atSkip = reports.at(-1);
+  await settle(200);
+  assert.equal(reports.at(-1), atSkip, "Skip stops the count");
+  assert.ok(reports.every((value, index) => index === 0 || value >= reports[index - 1]), "it only grows");
   await view.unmount();
 });
 
