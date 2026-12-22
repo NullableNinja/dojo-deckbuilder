@@ -12,6 +12,7 @@
 .tour-offer::backdrop { background: var(--pf-scrim); }
 .tour-offer__sheet { position: relative; display: grid; gap: 10px; padding: 22px 20px 18px; border: 2px solid var(--pf-stage-edge); border-radius: 3px 10px 5px 8px; background: var(--pf-surface-raised); box-shadow: 5px 6px 0 var(--pf-brass); }
 .tour-offer__sheet::before { content: ""; position: absolute; top: -10px; left: 50%; width: 82px; height: 18px; margin-left: -41px; background: color-mix(in srgb, var(--pf-brass) 50%, transparent); transform: rotate(-3deg); }
-.tour-offer h2 { margin: 0; font: 400 26px/1.05 var(--pf-display); text-transform: uppercase; }
-.tour-offer p { margin: 0; color: var(--pf-ink-soft); line-height: 1.45; }
+/* Not the live bout pop-up a sheet may host (app/mat/live-bout-host.ts). */
+.tour-offer h2:not(:where(.live-bout-host *)) { margin: 0; font: 400 26px/1.05 var(--pf-display); text-transform: uppercase; }
+.tour-offer p:not(:where(.live-bout-host *)) { margin: 0; color: var(--pf-ink-soft); line-height: 1.45; }
 .tour-offer__actions { margin-top: 4px; }
