@@ -42,11 +42,65 @@ const SEARCH_GROUP_ICONS: Record<SearchResultType, string> = {
 const searchGroupId = (type: SearchResultType) => `search-${type.replace(/\s+/g, "-")}`;
 const searchTypeClass = (type: SearchResultType) => type.replace(/\s+/g, "-");
 
+/** Results counted by type, every type listed (0 when none). */
+function countByType(results: SearchResult[]) {
+  return SEARCH_GROUP_ORDER.reduce<Record<SearchResultType, number>>((counts, type) => {
+    counts[type] = results.filter((result) => result.type === type).length;
+    return counts;
+  }, { place: 0, card: 0, rule: 0, manual: 0 });
+}
+
+/** The searches the player filed (opened a result for), newest first, kept on this device. */
+function useRecentSearches() {
+  const [recent, setRecent] = useState<string[]>(() => readStoredList(PERSONAL_STORAGE_KEYS.recentSearches).slice(0, RECENT_LIMIT));
+  const store = (next: string[]) => { writeStoredList(PERSONAL_STORAGE_KEYS.recentSearches, next); setRecent(next); };
+  const remember = (query: string) => {
+    const filed = query.normalize("NFKC").trim().replace(/\s+/g, " ");
+    store([filed, ...recent.filter((entry) => normalizeSearchQuery(entry) !== normalizeSearchQuery(filed))].slice(0, RECENT_LIMIT));
+  };
+  return { recent, remember, clear: () => store([]) };
+}
+
+/** The hero's paper pile: decoration only. */
+function SearchPaperArt() {
+  return <div className="search-page-paper-art" aria-hidden="true">
+    <span className="search-paper search-paper-one">RULES</span>
+    <span className="search-paper search-paper-two">CARDS</span>
+    <span className="search-paper search-paper-three">?</span>
+    <span className="search-paper-clip" />
+    <span className="search-paper-stamp">DOJO<br />INDEX</span>
+  </div>;
+}
+
+/** Before two characters: what to type, the recent searches (with Shred) and a few suggestions. */
+function SearchPrompt({ recent, onSearch, onShred }: { recent: string[]; onSearch: (query: string) => void; onShred: () => void }) {
+  return <section className="search-page-empty paper-stack" aria-live="polite">
+    <span className="eyebrow">Search the filing cabinet</span>
+    <h2>Type at least two characters.</h2>
+    <p>Try a card name, catalog ID, rules phrase, Field Manual term, ruling number, or house-rule name.</p>
+    {recent.length > 0 && <div className="search-chip-row" role="group" aria-label="Recent searches"><span>Recently filed</span>{recent.map((entry) => <button type="button" className="search-chip is-recent" key={entry} onClick={() => onSearch(entry)}>{entry}</button>)}<button type="button" className="search-chip-clear" onClick={onShred}>Shred</button></div>}
+    <div className="search-chip-row" role="group" aria-label="Suggested searches"><span>Try</span>{SUGGESTIONS.map((entry) => <button type="button" className="search-chip" key={entry} onClick={() => onSearch(entry)}>{entry}</button>)}</div>
+  </section>;
+}
+
+/** A search with no results: clear it, or search for something that always matches. */
+function NoResults({ query, onSearch, onClear }: { query: string; onSearch: (query: string) => void; onClear: () => void }) {
+  return <section className="search-page-empty paper-stack" aria-live="polite">
+    <span className="eyebrow">Nothing in the drawer</span>
+    <h2>No results for “{query}”.</h2>
+    <p>Try a shorter phrase, a catalog ID, or a more general rules term.</p>
+    <div className="search-chip-row" role="group" aria-label="Try another search">
+      <button type="button" className="search-chip" onClick={onClear}>Clear search</button>
+      <button type="button" className="search-chip" onClick={() => onSearch("Merit")}>Search for Merit</button>
+    </div>
+  </section>;
+}
+
 export default function SearchPage({ query = "" }: { query?: string }) {
   const [draftQuery, setDraftQuery] = useState(query);
   const [activeTypes, setActiveTypes] = useState<SearchResultType[]>(SEARCH_GROUP_ORDER);
   const searchInput = useRef<HTMLInputElement>(null);
-  const [recent, setRecent] = useState<string[]>(() => readStoredList(PERSONAL_STORAGE_KEYS.recentSearches).slice(0, RECENT_LIMIT));
+  const recentSearches = useRecentSearches();
 
   useEffect(() => setDraftQuery(query), [query]);
 
@@ -55,10 +109,7 @@ export default function SearchPage({ query = "" }: { query?: string }) {
   const access = useModeAccess();
   const sealOf = useMemo<SealOf>(() => (place) => (place.mode && access.forMode(place.mode)?.open === false ? { level: 0 } : null), [access]);
   const results = useMemo(() => searchDojo(draftQuery).filter((result) => !sealedResult(result, sealOf)), [draftQuery, sealOf]);
-  const typeCounts = useMemo(() => SEARCH_GROUP_ORDER.reduce<Record<SearchResultType, number>>((counts, type) => {
-    counts[type] = results.filter((result) => result.type === type).length;
-    return counts;
-  }, { place: 0, card: 0, rule: 0, manual: 0 }), [results]);
+  const typeCounts = useMemo(() => countByType(results), [results]);
   const filteredResults = useMemo(() => results.filter((result) => activeTypes.includes(result.type)), [activeTypes, results]);
   const phone = useMediaQuery("(max-width: 600px)");
   const isExactManual = (result: SearchResult) => result.type === "manual" && normalizeSearchQuery(result.title) === normalizedQuery;
@@ -96,14 +147,7 @@ export default function SearchPage({ query = "" }: { query?: string }) {
   };
 
   // A search counts as "filed" once it led somewhere: opening a result remembers the query.
-  const openResult = (result: SearchResult) => {
-    const filed = draftQuery.normalize("NFKC").trim().replace(/\s+/g, " ");
-    const next = [filed, ...recent.filter((entry) => normalizeSearchQuery(entry) !== normalizeSearchQuery(filed))].slice(0, RECENT_LIMIT);
-    writeStoredList(PERSONAL_STORAGE_KEYS.recentSearches, next);
-    setRecent(next);
-    navigate(result.route);
-  };
-  const clearRecent = () => { writeStoredList(PERSONAL_STORAGE_KEYS.recentSearches, []); setRecent([]); };
+  const openResult = (result: SearchResult) => { recentSearches.remember(draftQuery); navigate(result.route); };
   const markTerm = draftQuery.trim();
 
   return <main className="search-page shell page-shell" aria-labelledby="dojo-search-title">
@@ -114,13 +158,7 @@ export default function SearchPage({ query = "" }: { query?: string }) {
           <h1 id="dojo-search-title"><span className="sr-only">Search: </span>Find it. File it. Fight about it.</h1>
           <p>Search the whole dojo from one index: cards, canonical rules and the Field Manual: terms, rewards, rulings and house rules.</p>
         </div>
-        <div className="search-page-paper-art" aria-hidden="true">
-          <span className="search-paper search-paper-one">RULES</span>
-          <span className="search-paper search-paper-two">CARDS</span>
-          <span className="search-paper search-paper-three">?</span>
-          <span className="search-paper-clip" />
-          <span className="search-paper-stamp">DOJO<br />INDEX</span>
-        </div>
+        <SearchPaperArt />
       </div>
       <label className="search-page-input" htmlFor="dojo-search-page-input">
         <span>Search cards, rules and the Field Manual</span>
@@ -129,21 +167,8 @@ export default function SearchPage({ query = "" }: { query?: string }) {
     </header>
     <ReturnToMatch />
 
-    {normalizedQuery.length < 2 ? <section className="search-page-empty paper-stack" aria-live="polite">
-      <span className="eyebrow">Search the filing cabinet</span>
-      <h2>Type at least two characters.</h2>
-      <p>Try a card name, catalog ID, rules phrase, Field Manual term, ruling number, or house-rule name.</p>
-      {recent.length > 0 && <div className="search-chip-row" role="group" aria-label="Recent searches"><span>Recently filed</span>{recent.map((entry) => <button type="button" className="search-chip is-recent" key={entry} onClick={() => updateQuery(entry)}>{entry}</button>)}<button type="button" className="search-chip-clear" onClick={clearRecent}>Shred</button></div>}
-      <div className="search-chip-row" role="group" aria-label="Suggested searches"><span>Try</span>{SUGGESTIONS.map((entry) => <button type="button" className="search-chip" key={entry} onClick={() => updateQuery(entry)}>{entry}</button>)}</div>
-    </section> : results.length === 0 ? <section className="search-page-empty paper-stack" aria-live="polite">
-      <span className="eyebrow">Nothing in the drawer</span>
-      <h2>No results for “{draftQuery.trim()}”.</h2>
-      <p>Try a shorter phrase, a catalog ID, or a more general rules term.</p>
-      <div className="search-chip-row" role="group" aria-label="Try another search">
-        <button type="button" className="search-chip" onClick={() => { updateQuery(""); searchInput.current?.focus(); }}>Clear search</button>
-        <button type="button" className="search-chip" onClick={() => updateQuery("Merit")}>Search for Merit</button>
-      </div>
-    </section> : <>
+    {normalizedQuery.length < 2 ? <SearchPrompt recent={recentSearches.recent} onSearch={updateQuery} onShred={recentSearches.clear} />
+      : results.length === 0 ? <NoResults query={draftQuery.trim()} onSearch={updateQuery} onClear={() => { updateQuery(""); searchInput.current?.focus(); }} /> : <>
       <aside className="search-page-summary paper-stack" aria-label="Search result filters">
         <div className="search-dashboard-total" aria-live="polite">
           <span>On the desk</span>

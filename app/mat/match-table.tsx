@@ -519,7 +519,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   // files Orientation Day like "I know the drill", and the match carries on. Never at a table another person shares.
   const orienting = session.setup.event?.kind === "orientation" && !friendly && session.setup.humanSeats.length === 1;
   const tour = useTour({
-    tour: FIRST_MATCH_TOUR, active: orienting, done: over,
+    tour: FIRST_MATCH_TOUR, active: orienting, done: over, fold: true,
     facts: orienting ? matTourFacts(game, HUMAN, { standingCardId: selectedId, deskOpen: Boolean(deskView) }) : null,
     onEnd: (status) => { if (status === "skipped") skipOrientation(); },
   });
@@ -587,7 +587,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
 
   return <SeatContext.Provider value={{ me: HUMAN, them: COMPUTER }}><WearTableContext.Provider value={wearTable}><main ref={shellRef} inert={matHeldAfterKnockout({ over, lastBeatDone, awayCard })} style={{ "--reel-speed": autoOn ? auto.speed : 1 } as CSSProperties} className={`playtest-shell playtest-shell--live playtest-shell--engine mat-v3 location-${locationTheme(currentLocation)} motion-${motion}${guided ? " playtest-shell--guided" : ""}${over ? " playtest-shell--finished" : ""}${vfx?.screen === "impact" ? ` ddb-vfx-screen-impact ddb-vfx-screen-v${vfx.id % 5}` : ""}${vfx?.screen === "scene" ? " ddb-vfx-scene" : ""}${phone ? " phone-shell" : " shell"}`}><ShellHold reason="match" />
     {cue && !over && <MatchCue key={cue.id} said={cue} name={game.players.find((seat) => seat.character.catalogId === cue.speakerId)?.character.name ?? ""} side={game.players[HUMAN]?.character.catalogId === cue.speakerId ? "player" : "ai"} still={reducedMotion} />}
-    {facingOff && <FaceOff left={human} right={computer} matchId={matchIdFor(session.setup)} mode={banterMode(session.setup.event)} still={reducedMotion} briefing={session.setup.event?.kind === "exam" ? session.setup.event.context : undefined} onDone={() => setFacingOff(false)} />}
+    {facingOff && <FaceOff left={human} right={computer} matchId={matchIdFor(session.setup)} mode={banterMode(session.setup.event)} still={reducedMotion} briefing={session.setup.event?.kind === "exam" ? session.setup.event.context : undefined} brief={orienting} onDone={() => setFacingOff(false)} />}
     {packOpen && !facingOff && <CarePackageReveal game={game} seat={HUMAN} still={reducedMotion} onDone={() => setPackOpen(false)} />}
     {sceneReveal?.showing && !over && <SceneReveal key={sceneReveal.key} card={sceneReveal.card} art={artistUrl(sceneReveal.card)} previousName={sceneReveal.leaving} round={sceneReveal.round} opening={sceneReveal.opening} targetSelector=".phone-shell .pm-location, .playtest-shell--live .combat-stage-heading > button" reducedMotion={reducedMotion} onDone={() => setSceneReveal(null)} />}
     <FileSheet open={draftTrialComplete} backCloses={false} title="Two-turn tryout complete" eyebrow="Card Forge" onClose={() => setPastDraftTrial(true)} doneLabel="Keep playing"
@@ -678,7 +678,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     </section></div>}
     {orienting && <SpotlightTour view={tour.view} title={FIRST_MATCH_TOUR.title} guide={{ name: tour.guide.name, art: fighterIllustrationUrl({ name: tour.guide.art ?? tour.guide.name, catalogId: "" } as MatCard) }} still={reducedMotion}
       hold={facingOff || packOpen || Boolean(sceneReveal) || Boolean(vfx) || over} shield={Boolean(vfx) && !facingOff && !packOpen && !sceneReveal && !over} onNext={tour.next} onPause={tour.pause} onResume={tour.resume} onSkip={tour.skip} onFinish={tour.finish}
-      returnFocus={() => shellRef.current?.querySelector<HTMLElement>(".pm-dock-primary, .qd-pill-primary") ?? null} />}
+      returnFocus={() => shellRef.current?.querySelector<HTMLElement>(".pm-dock-primary, .qd-pill-primary") ?? null} coach={() => shellRef.current?.querySelector(".pm-dock-row, .pm-dock-buttons, .qd-pill-primary") ?? null} />}
     {!facingOff && !packOpen && !sceneReveal && dialogChoice && (dialogChoice.kind === "combo-draft"
       ? <ComboOfferSheet key={dialogChoice.options.map((option) => option.id).join()} sheet={draftSheet(game, dialogChoice)} eyebrow="Your decision · one free Combo" title={choiceTitle(dialogChoice)} prompt={choicePrompt(game, dialogChoice, HUMAN)} onAnswer={choose} />
       : <ChoiceDialog game={game} pending={dialogChoice} zones={zonePreview.current} onChoose={choose} />)}
