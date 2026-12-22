@@ -33,7 +33,7 @@ test("Story on Auto at 2x pays the same Merit and Tickets as by hand; only level
 
 test("Story's content bound: one docket play-through and the replay ceiling, from the live chapters, are pinned", () => {
   const bound = storyCreditCeiling(economy, storyEnv());
-  assert.deepEqual({ chapters: bound.chapters, slots: bound.slots, firstPlay: bound.firstPlay, ceiling: Math.round(bound.ceiling) }, { chapters: 9, slots: 216, firstPlay: 4131, ceiling: 72765 }, "content or pay changed: restate docs/decisions/story-slot-pay.md SSP-3 and this pin");
+  assert.deepEqual({ chapters: bound.chapters, slots: bound.slots, firstPlay: bound.firstPlay, ceiling: Math.round(bound.ceiling) }, { chapters: 12, slots: 288, firstPlay: 5508, ceiling: 97416 }, "content or pay changed: restate docs/decisions/story-slot-pay.md SSP-3 and this pin");
   assert.ok(bound.firstPlay <= bound.ceiling);
   // The lead's target for a full first play-through by hand is about 70% of the curve (economy-story-curve.md).
   assert.ok(bound.firstPlayShare <= 0.7, `one docket play-through is ${(100 * bound.firstPlayShare).toFixed(1)}% of the curve`);
