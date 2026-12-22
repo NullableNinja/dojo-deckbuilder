@@ -40,7 +40,7 @@ test("phone portraits are 72px or more and the seat line keeps to one line", () 
   assert.match(css, /\.replay-portrait \{ width: clamp\(72px, 24vw, 120px\); max-width: 100%; \}/);
   assert.match(css, /\.replay-seat small \{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; \}/);
   assert.match(page, /<span className="replay-seat-xp"> · \{seat\.xp\} XP<\/span>/);
-  assert.match(page, /aria-label=\{`\$\{seat\.name\}: \$\{seat\.hp\} of \$\{seat\.maxHp\} HP, \$\{seat\.belt\} Belt`\}/, "the seat's label still names it all");
+  assert.match(page, /aria-label=\{`\$\{seat\.name\}: \$\{seat\.hp\} of \$\{seat\.maxHp\} HP, \$\{seat\.belt\} Belt, \$\{seat\.xp\} XP`\}/, "the seat's label names XP, which phones hide from view");
 });
 
 test("archive rows carry both fighters' faces and a relative date", () => {

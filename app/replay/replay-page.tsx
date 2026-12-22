@@ -40,7 +40,7 @@ function ReplaySeat({ seat, side, active }: { seat: Seat; side: "left" | "right"
   const card = clashCardByCatalogId(seat.catalogId) ?? { name: seat.name, catalogId: seat.catalogId };
   const art = fighterIllustrationUrl(card) ?? artistUrl(card);
   const percent = Math.round((seat.hp / Math.max(1, seat.maxHp)) * 100);
-  return <section className={`replay-seat replay-seat--${side}${active ? " is-active" : ""}`} aria-label={`${seat.name}: ${seat.hp} of ${seat.maxHp} HP, ${seat.belt} Belt`}>
+  return <section className={`replay-seat replay-seat--${side}${active ? " is-active" : ""}`} aria-label={`${seat.name}: ${seat.hp} of ${seat.maxHp} HP, ${seat.belt} Belt, ${seat.xp} XP`}>
     <span className="replay-portrait" aria-hidden="true">{art && <img src={art} alt="" {...facingProps(art)} />}</span>
     <div><b>{seat.name}</b><span className="replay-hp" aria-hidden="true"><i style={{ width: `${percent}%` }} /></span><small>{seat.hp}/{seat.maxHp} HP · {seat.belt} Belt<span className="replay-seat-xp"> · {seat.xp} XP</span></small></div>
   </section>;
