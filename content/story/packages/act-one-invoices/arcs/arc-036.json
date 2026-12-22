@@ -7,19 +7,21 @@
   ],
   "act": "II",
   "cover": "covers/arc-036",
-  "tease": "The terminal pinged at three a.m.: UPDATE AVAILABLE.",
+  "tease": "The front-desk terminal wants to install an update. Its list of errors to remove has friends' names on it.",
   "opensAfter": {
     "arcComplete": "arc-007"
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-036-1",
-    "ch-036-2",
-    "ch-036-3",
-    "ch-036-4"
+    "ch-036-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-026",
+      "tease": "Mr. Clip, the retired office assistant, is on the terminal's retirement list as “legacy experience”."
+    }
+  ],
   "keepsake": {
     "offer": 3
   },
@@ -33,5 +35,6 @@
       }
     ]
   },
-  "path": "key"
+  "path": "key",
+  "format": "case"
 }

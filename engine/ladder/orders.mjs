@@ -55,9 +55,13 @@ export function validateAutoContinue(data = AUTO_CONTINUE) {
         if (!row.options.some((option) => option.id === row.default))
             errors.push(`autoContinue.orders ${row.id}: default "${row.default}" is not an option`);
     const stops = new Set(data.stops.map((row) => row.id));
-    for (const needed of ["hp-line", "spare-used", "before-boss", "before-elite", "rare-find", "before-rival", "fork"])
+    for (const needed of ["hp-line", "spare-used", "before-boss", "before-elite", "rare-find", "ask-boon", "before-rival", "fork"])
         if (!stops.has(needed))
             errors.push(`autoContinue.stops: no "${needed}" row`);
+    // A "Your call" row holds the chain at every stop of one kind; only a free offer stop has a pick to hand back.
+    for (const row of data.stops)
+        if (row.askAt !== undefined && (resolverOf(row.askAt) !== "offers" || spendsCash(row.askAt)))
+            errors.push(`autoContinue.stops ${row.id}: askAt "${row.askAt}" is not a free offer stop`);
     for (const [key, value] of Object.entries(data.findValue))
         if (typeof value !== "number" || !Number.isFinite(value))
             errors.push(`autoContinue.findValue.${key} must be a number`);
@@ -240,6 +244,12 @@ function pickInfirmary(run, orders) {
     const rest = orders.choices.infirmary === "rest" || run.hp < (AUTO_CONTINUE.infirmaryRestBelow ?? 0.7) * run.maxHp;
     return (rest ? best(scored, (entry) => entry.heal, (entry) => entry.value) : best(scored, (entry) => entry.value))?.index ?? null;
 }
+/** The "Your call" stops: rows of autoContinue.stops with an `askAt` stop kind, which hold the chain at every such stop. */
+const ASK_STOPS = AUTO_CONTINUE.stops.filter((row) => row.askAt !== undefined);
+/** The "Your call" stop these orders hold at this kind of stop, or null. */
+const askStopAt = (kind, orders) => ASK_STOPS.find((row) => row.askAt === kind && orders.stops[row.id])?.id ?? null;
+/** The kind of stop a "Your call" reason holds at (the boon for "ask-boon"), or null for any other reason. */
+export const askStopKind = (reason) => ASK_STOPS.find((row) => row.id === reason)?.askAt ?? null;
 /** Whether a find on offer here is rare (its kind is dealt at the rarest weight or below). */
 const rareOnOffer = (run) => offersFor(run).some((offer) => (BOONS.find((boon) => boon.id === offer.boon)?.weight ?? Infinity) <= AUTO_CONTINUE.rareWeight);
 /**
@@ -305,6 +315,11 @@ export function decide(run, orders, context) {
                 const index = pickPurchase(run, orders);
                 return index === null ? { kind: "leave" } : { kind: "buy", index };
             }
+            // A "Your call" stop is the player's pick every time, as the incident order "ask" is: pressing Auto-continue
+            // never passes it, so it also covers the rare-find stop at the same boon.
+            const yourCall = askStopAt(stop.kind, orders);
+            if (yourCall)
+                return { kind: "stop", reason: yourCall };
             if (!asked && stop.kind === "boon" && orders.stops["rare-find"] && rareOnOffer(run))
                 return { kind: "stop", reason: "rare-find" };
             const chosen = pickOffer(run, orders, stop.kind);
@@ -349,12 +364,13 @@ export const STOP_WORDS = {
     "before-boss": { title: "Floor boss ahead", text: "Your orders stop before a floor boss. Fight it yourself, or press Auto-continue to send your agent in." },
     "before-elite": { title: "Elite ahead", text: "Your orders stop before an elite. Fight it yourself, or press Auto-continue to send your agent in." },
     "rare-find": { title: "A rare find", text: "Your orders stop when a rare find is on offer. Pick it yourself, then auto-continue picks up again." },
+    "ask-boon": { title: "Your call: a boon", text: "Your orders ask you at every boon. Pick one of the three, then auto-continue picks up again." },
     fork: { title: "A fork", text: "Your orders stop at a fork. Choose a route yourself, then auto-continue picks up again." },
     "before-rival": { title: "Grudge match ahead", text: "Your orders stop before a grudge match. It is off the clock: watch it or fight it yourself. Only the route you pick at the fork avoids one." },
     you: { title: "Stopped", text: "You stopped auto-continue. Pick up where it left off whenever you like." },
 };
 /** Stops that hand the player one choice: once they make it by hand, auto-continue picks up again on its own. */
-export const RESUMES_AFTER_ANSWER = new Set(["ask", "rare-find", "fork"]);
+export const RESUMES_AFTER_ANSWER = new Set(["ask", "rare-find", "fork", ...ASK_STOPS.map((row) => row.id)]);
 /**
  * What becomes of a stop card once the run has changed: "keep" while the run still stands on the stop it was handed back
  * at; once the player has moved it on by hand, "resume" for a stop that only asked them one choice, else "clear" (the
