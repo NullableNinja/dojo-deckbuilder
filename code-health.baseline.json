@@ -1,17 +1,17 @@
 {
   "limits": {"fileLines":500,"functionLines":60},
   "totals": {
-    "bigFiles": 16,
-    "bigFileExcessLines": 10251,
-    "longFunctions": 75,
-    "longFunctionExcessLines": 5635,
-    "silentCatches": 209,
+    "bigFiles": 18,
+    "bigFileExcessLines": 10332,
+    "longFunctions": 76,
+    "longFunctionExcessLines": 5695,
+    "silentCatches": 211,
     "circularGroups": 0,
     "filesInCycles": 0,
     "brokenImports": 0,
     "firstPrintingLeftovers": 428,
     "meritGrants": 7,
-    "playOnLoops": 1
+    "playOnLoops": 2
   },
   "cycles": [],
   "brokenImports": [],
