@@ -11,8 +11,11 @@ import { encodeReplay } from "../replay/replay-code.ts";
 import { archiveMatch } from "../replay/replay-archive.ts";
 import type { ArtCard } from "../cards/card-art";
 import { sagaCard, sagaNames } from "./story-assets";
-import { SAGA_EVENT, sagaTable, type SagaBout } from "./story-launch";
-import { boutChapter, handBackToRingside, outcomeOf, playOnTape, reelWatchRecord, sagaBoutSession, storyReceipt, takeOverAtBeat, type AutoReceipt, type WatchRecord } from "./story-bout-play";
+import { sagaTable, type SagaBout } from "./story-launch";
+import { storyBoutEvent } from "./story-chapter";
+import { personnelFiling } from "../career/personnel-filing";
+import { recordFiling } from "../career/personnel";
+import { handBackToRingside, outcomeOf, playOnTape, reelWatchRecord, sagaBoutSession, storyReceipt, takeOverAtBeat, type AutoReceipt, type WatchRecord } from "./story-bout-play";
 import { readSagaPrefs, withSpeed, writeSagaPrefs } from "./story-prefs";
 import { StopAfterToggle } from "./story-auto-continue";
 import { storyAutoPayLine } from "./story-pay";
@@ -31,7 +34,7 @@ function watchBout(bout: SagaBout, key: string, from?: SavedSession | null) {
   // A mat save that no longer replays can't hand back: the bout is watched from the start, and the hand-played part
   // is kept aside (the player is told) before the mat's save is let go.
   if (from && !back) keepAside(ENGINE_DUEL_STORAGE_KEY, JSON.stringify(from), "match");
-  const { session, game } = back ?? sagaBoutSession(bout, sagaTable(), { kind: SAGA_EVENT, id: key, ...boutChapter(bout) });
+  const { session, game } = back ?? sagaBoutSession(bout, sagaTable(), storyBoutEvent(bout, key));
   const fromEvent = back?.fromEvent ?? 0;
   const hpNow = (): [number, number] => [game.players[0].hp, game.players[1].hp];
   const start = hpNow();
@@ -73,6 +76,15 @@ function statusOf(raw: unknown): ReelStatus {
 
 const reelFighter = (id: string, maxHp: number) => ({ card: sagaCard(id) as unknown as ArtCard, name: sagaNames.fighter(id), maxHp });
 
+/**
+ * A bout Auto finished (Watch, Brief) is filed like one played on the mat: to the fighter's Personnel File (matches,
+ * wins, rounds to win: the seals), once per bout, and to the archive.
+ */
+function fileWatched(session: ReturnType<typeof sagaBoutSession>["session"], won: boolean, place: string) {
+  recordFiling(personnelFiling(session));
+  archiveWatched(session, won, place);
+}
+
 /** A watched bout joins the device's archive as a replay code, so the Highlight Binder can keep it (SM2-159). */
 function archiveWatched(session: ReturnType<typeof sagaBoutSession>["session"], won: boolean, place: string) {
   const saved = session.save();
@@ -92,7 +104,7 @@ function archiveWatched(session: ReturnType<typeof sagaBoutSession>["session"], 
  */
 export function briefBout(bout: SagaBout, key: string, place: string) {
   const watched = watchBout(bout, key);
-  archiveWatched(watched.session, watched.outcome.won, place);
+  fileWatched(watched.session, watched.outcome.won, place);
   return { ...watched.outcome, receipt: watched.receipt({ skippedShare: 1 }) };
 }
 
@@ -122,5 +134,5 @@ export default function SagaWatch({ bout, boutKey, place, onDone, onTakeOver, fr
     {...(onward ? { finishLabel: "Carry on", closeAfterMs: 1400 } : {})}
     onSkip={(share) => { skipped.current = share; }} onWatched={(seconds) => { watchedSeconds.current = seconds; }} ticker={onward || payLine ? <>{onward ? <StopAfterToggle /> : null}{payLine ? <p className="saga-note">{payLine}</p> : null}</> : undefined}
     onTakeOver={onTakeOver ? (eventIndex) => { const save = watched.takeOver(eventIndex, { speedRuns: speeds.runs() }); if (save) onTakeOver(save); } : undefined}
-    onClose={() => { archiveWatched(watched.session, watched.outcome.won, place); onDone({ ...watched.outcome, receipt: watched.receipt(reelWatchRecord(speeds.runs(), skipped.current, watchedSeconds.current)) }); }} />;
+    onClose={() => { fileWatched(watched.session, watched.outcome.won, place); onDone({ ...watched.outcome, receipt: watched.receipt(reelWatchRecord(speeds.runs(), skipped.current, watchedSeconds.current)) }); }} />;
 }

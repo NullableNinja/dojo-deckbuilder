@@ -6,6 +6,8 @@ import { oddsKey } from "../../engine/story/odds.mjs";
 import type { TableOptions } from "../mat/engine-session";
 import type { AutoReceipt, BoutOutcome, BoutToPlay } from "./story-bout-play";
 import { softFailure } from "../platform/soft-failure.ts";
+import type { PersonnelFiling } from "../career/personnel-filing";
+import { recordFiling } from "../career/personnel";
 
 export type Odds = { win: number; hpLost: number; runs: number };
 type Job = { type: "odds" | "play"; setup: BoutToPlay; table: TableOptions; resolve: (value: never) => void; reject: (error: Error) => void };
@@ -49,8 +51,12 @@ function boutOddsOf(setup: BoutToPlay, table: TableOptions): Promise<Odds> {
 /** The odds already measured for a setup, without asking (null when not yet known). */
 const cachedOdds = (setup: BoutToPlay | null, table: TableOptions) => (setup ? cache.get(keyOf(setup, table)) ?? null : null);
 
-/** Quick-file: the bout played from its own seed in the worker; the result the run files, and the receipt it pays. */
-export const quickFileBout = (setup: BoutToPlay, table: TableOptions) => ask<BoutOutcome & { receipt: AutoReceipt | null }>("play", setup, table);
+/**
+ * Quick-file: the bout played from its own seed in the worker; the result the run files, and the receipt it pays. The
+ * fight is filed to the fighter's Personnel File here, as a watched one is.
+ */
+export const quickFileBout = (setup: BoutToPlay, table: TableOptions) => ask<BoutOutcome & { receipt: AutoReceipt | null; filing: PersonnelFiling | null }>("play", setup, table)
+  .then((result) => { recordFiling(result.filing); return result; });
 
 /** The odds of each setup in a list (null while measuring, or when a setup is null); `failed` when the worker could not run. */
 export function useOddsList(setups: (BoutToPlay | null)[], table: TableOptions): { odds: (Odds | null)[]; failed: boolean } {

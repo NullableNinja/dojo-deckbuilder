@@ -12,12 +12,12 @@ import { boutSeating, type BossFight } from "./story-seating.ts";
 import { navigate } from "../shell/routing";
 import { activityIsSaved, openActivityBout, type ActivityHandoffOptions } from "../today/event-handoff";
 import { sagaNames } from "./story-assets";
-import { boutChapter } from "./story-chapter.ts";
+import { SAGA_EVENT, storyBoutEvent } from "./story-chapter.ts";
 import type { RunEnv, RunState } from "./story-view.ts";
 import { chapterLabel } from "./story-chapter-label.ts";
 
 /** The match event kind of a Story Mode v2 bout. */
-export const SAGA_EVENT = "saga";
+export { SAGA_EVENT };
 
 /**
  * The chapters' table: Tempo, Locations and a balanced Market, in the printing the policy gives Story Mode chapters (the
@@ -63,7 +63,7 @@ export function boutContext(env: RunEnv, state: RunState, bout: SagaBout): Event
 export function launchSagaBout(bout: SagaBout, key: string, context: EventContext, options: ActivityHandoffOptions) {
   return openActivityBout({
     ...seatingRequest(bout), seed: bout.seed, table: sagaTable(),
-    difficulty: bout.difficulty, event: { kind: SAGA_EVENT, id: key, context, ...boutChapter(bout) },
+    difficulty: bout.difficulty, event: { ...storyBoutEvent(bout, key), context },
   }, options);
 }
 
@@ -73,7 +73,7 @@ export function launchSagaBout(bout: SagaBout, key: string, context: EventContex
  * result into the run like a bout fought by hand; the mat's Auto button hands it back (SM2-134).
  */
 export function takeOverSagaBout(bout: SagaBout, key: string, context: EventContext, save: SavedSession, options: ActivityHandoffOptions) {
-  const event = { kind: SAGA_EVENT, id: key, context, ...boutChapter(bout) };
+  const event = { ...storyBoutEvent(bout, key), context };
   return openActivityBout({
     ...seatingRequest(bout), seed: bout.seed, table: sagaTable(),
     difficulty: bout.difficulty, event, restore: { ...save, setup: { ...save.setup, event } },

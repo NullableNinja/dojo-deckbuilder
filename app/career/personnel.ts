@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import type { EngineEvent, SavedSession } from "../mat/engine-session.ts";
 import { forgedCardIds } from "../forge/forge-table-ids.ts";
+import type { PersonnelFiling } from "./personnel-filing.ts";
 import { asObject, defineRecord } from "../platform/save-record.ts";
 import { editionOf } from "../play/editions.ts";
 import { usageKey } from "../../engine/economy/card-stamps.mjs";
@@ -116,6 +117,11 @@ function writePersonnel(before: Personnel, next: Personnel) {
 export function recordPersonnel(input: Parameters<typeof fileMatch>[1]) {
   const before = readPersonnel();
   writePersonnel(before, fileMatch(before, input));
+}
+
+/** Files a match built by personnelFiling (a Story bout Auto played: Watch, Brief, Quick-file); nothing for null. */
+export function recordFiling(filing: PersonnelFiling | null, at = new Date().toISOString()) {
+  if (filing) recordPersonnel({ ...filing, at });
 }
 
 /** The idea pay rule for a first clear (content/packs.json earnRules.ideas "pay-grades": Merit per grade unit). */

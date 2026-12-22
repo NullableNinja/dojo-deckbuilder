@@ -14,6 +14,7 @@ import { boutMerit, finishedBoutOf, noteFinishedBout } from "./finished-bouts.ts
 import { FILED_WITHOUT_ID, KIND_FILERS, type FinishedEvent } from "./match-kind-filers.ts";
 import { foughtYourself } from "./merit-split.ts";
 import { recordPersonnel } from "../career/personnel.ts";
+import { filesPersonnel } from "../career/personnel-filing.ts";
 import { saveStorage } from "../platform/save-store.ts";
 import { knockoutHp } from "../career/spare-uniform.ts";
 import { isPractice, noteRedoResult } from "./redo.ts";
@@ -135,7 +136,7 @@ export function fileFinishedMatch(session: EngineSession, deps: FilingDeps = bro
     const how = bout.kind === "saga" && !foughtYourself(session.turnSplit(seat)) ? "watched" : undefined;
     noteFinishedBout({ ...bout, matchId: matchIdFor(session.setup), ...(pay ? { pay } : {}), ...(how ? { how } : {}) }, deps.storage);
   }
-  if (!session.setup.position) deps.recordPersonnel(session, resultId);
+  if (filesPersonnel(session.setup)) deps.recordPersonnel(session, resultId);
   const daily = dailyResultOf(session.game, session.setup, seat, { assisted });
   const kind = session.setup.event?.kind;
   // A match Auto played (fewer than half its turns by hand) counts its K.O.s at the Rivalry's Auto weight.
