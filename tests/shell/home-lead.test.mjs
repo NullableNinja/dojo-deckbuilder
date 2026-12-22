@@ -56,7 +56,7 @@ test("otherwise the Corporate Ladder is the lead, the same words at every width"
 test("the wide stage draws homeLead too: no second band, no copy of its own", () => {
   const shell = read("app/shell/companion-app.tsx");
   assert.match(shell, /const lead = homeLead\(hero, fieldTestStatus\(\), oriented \? undefined : \{ onStart: launchOrientation, onSkip: dismissOrientation, cast: loadedCast \?\? \{ fighterId: hero\.faceOff\.fighterId \} \}\);/);
-  assert.match(shell, /\{compact \? <MobileDojoHome hero=\{hero\} lead=\{lead\} \/> :/);
+  assert.match(shell, /\{compact \? <MobileDojoHome hero=\{hero\} lead=\{lead\}>/);
   assert.match(shell, /<h1 id="bout-title">\{lead\.title\}<em>\{lead\.detail\}<\/em><\/h1>/);
   assert.match(shell, /<LeadActions lead=\{lead\} actionClass="bout-fight" secondaryClass="button ghost" \/>/);
   assert.doesNotMatch(shell, /orientation-band|heroCopy|Pick your fight/);

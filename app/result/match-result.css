@@ -1,5 +1,6 @@
 /* The match result (app/result/match-result.tsx; docs/design/result-page/recommended). One paper sheet that fits a phone
-   screen, with one ember primary pinned under the thumb; on a wide screen a clipped-corner sheet over the dimmed board.
+   screen, with one ember primary pinned under the thumb (a phone held sideways too); on a wide screen a clipped-corner
+   sheet over the dimmed board.
    Every colour is a --pf token, so light and dark are the same rules on different token values. Green is not used:
    brass is certification, ember is the one action, ink-blue is structure. Decorative layers (ledger rules, the folded
    corner, the receipt's torn foot, the stamp, the Auto tape) are owned by the element they decorate. */
@@ -198,8 +199,8 @@
   .mr-sheet-extra { display: grid; gap: 8px; }
   .mr-sheet-extra h3 { margin: 0; font: 700 13px/1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; color: var(--pf-ink); }
 
-  /* From 900px up the headline's folder keeps room for its tab plus 10px of air below the sentence above it
-     (phones draw the tab inside the chip, in the responsive layer). */
+  /* On the wide sheet the headline's folder keeps room for its tab plus 10px of air below the sentence above it
+     (phones, upright or sideways, draw the tab inside the chip, in the responsive layer). */
   .mr-headline .mr-headline-takeaway { width: 100%; max-width: 620px; margin-top: calc(var(--mr-folder-tab-h) + 10px); text-align: start; }
 
   @keyframes mr-thunk { from { scale: 1.9; opacity: 0; } to { scale: 1; opacity: 1; } }
@@ -222,8 +223,8 @@
     .mr-stamp[data-shape="round"][data-long] b { font-size: 15px; }
     .mr-stamp[data-shape="round"] span { letter-spacing: .02em; }
   }
-  /* Short phones: the winner's line moves into the Incident Report; Sensei's tip stays. */
-  @media (max-height: 800px) and (max-width: 899px) {
+  /* Short phones, upright or held sideways: the winner's line moves into the Incident Report; Sensei's tip stays. */
+  @media (max-height: 800px) and (max-width: 899px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
     .mr-quote:not(.is-tip) { display: none; }
     .mr-grid { gap: 8px; }
     .mr-sentence { margin-top: 4px; font-size: 14px; }
@@ -236,9 +237,12 @@
     .mr-receipt-merit { font-size: 24px; }
     .mr-tile { min-height: 44px; }
   }
-  /* Tablet and desktop: one clipped-corner paper sheet over the dimmed board; sheets open as a right-hand drawer. */
-  @media (min-width: 900px) {
-    .mr { display: grid; place-items: center; padding: 28px 24px 32px; }
+  /* Tablet and desktop: one clipped-corner paper sheet over the dimmed board; sheets open as a right-hand drawer. A phone
+     held sideways (915x412) is wide enough but keeps the phone's sheet and pinned dock: the centred sheet is taller than
+     its screen. Where a sheet still meets a short window (1024x600), it centres only while it fits ("safe"), else it
+     starts at the top, so nothing is pushed above the scroll origin out of reach. */
+  @media (min-width: 1100px), (min-width: 900px) and (min-height: 501px) {
+    .mr { display: grid; place-items: safe center; padding: 28px 24px 32px; }
     .mr-paper { min-height: 0; width: min(1080px, 100%); border-top: 6px solid var(--pf-brass); box-shadow: var(--pf-shadow-lifted);
       clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%); }
     .mr-paper::after { content: ""; position: absolute; top: 0; right: 0; width: 28px; height: 28px; background: linear-gradient(225deg, var(--pf-canvas-deep) 50%, var(--pf-surface-dim) 50%); }
@@ -261,16 +265,16 @@
     :is(.mr-btn-secondary, .mr-locked) { flex: 0 1 200px; }
     .mr-sheet { inset: 0 0 0 auto; width: 540px; border-top: 0; border-left: 3px solid var(--pf-brass); }
   }
-  @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  @media (min-width: 1100px) and (prefers-reduced-motion: no-preference), (min-width: 900px) and (min-height: 501px) and (prefers-reduced-motion: no-preference) {
     :root:not([data-motion="reduced"]) .mr-sheet { animation-name: mr-slide; }
   }
   @keyframes mr-slide { from { translate: 40px 0; opacity: 0; } to { translate: 0 0; opacity: 1; } }
 }
 
 /* W2-15: on a phone the Incident Report is one 44px chip (its label, what decided it cut to one line, Open), so Payroll
-   sits higher. The button's name still reads the whole line; the sheet it opens is unchanged. */
+   sits higher, upright or held sideways. The button's name still reads the whole line; the sheet it opens is unchanged. */
 @layer responsive {
-  @media (max-width: 899px) {
+  @media (max-width: 899px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
     .mr-headline .mr-folder.mr-headline-takeaway { grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; min-height: 44px; margin-top: 8px; padding: 6px 10px; }
     .mr-headline-takeaway .mr-folder-tab { position: static; height: auto; padding: 0; background: none; border: 0; clip-path: none; font-size: 12px; }
     .mr-headline-takeaway .mr-folder-body { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

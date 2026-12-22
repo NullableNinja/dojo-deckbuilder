@@ -3,7 +3,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildCardIndex, buildShellCardIndex, readShellSources, readSources, serializeIndex, INDEX_PATH, SHELL_INDEX_PATH } from "../../scripts/build/build-card-index.mjs";
+import { buildCardIndex, buildRuntimeCardIndex, buildShellCardIndex, readShellSources, readSources, serializeIndex, INDEX_PATH, RUNTIME_INDEX_PATH, SHELL_INDEX_PATH } from "../../scripts/build/build-card-index.mjs";
+import { checkShell } from "../../scripts/check/check-bundle-budget.mjs";
 
 test("app/data/card-index.json matches the card databases (run `npm run cards:index` after changing them)", () => {
   assert.equal(readFileSync(new URL(`../../${INDEX_PATH}`, import.meta.url), "utf8"), serializeIndex(buildCardIndex(readSources())));
@@ -46,12 +47,18 @@ test("the shell slice keeps every fighter and collectible card, and every runtim
   assert.ok(shell.secondPrinting.bossCards.length < index.secondPrinting.runtime.length / 3, "the slice leaves most runtime cards out of the shell");
 });
 
-test("the shell reads only the slice; the full runtime list loads with the pages that import it", () => {
+test("app/data/runtime-card-index.json is the index's runtime list alone", () => {
+  assert.equal(readFileSync(new URL(`../../${RUNTIME_INDEX_PATH}`, import.meta.url), "utf8"), serializeIndex(buildRuntimeCardIndex(buildCardIndex(readSources()))));
+  assert.deepEqual(Object.keys(buildRuntimeCardIndex(buildCardIndex(readSources()))).sort(), ["note", "runtime", "schemaVersion"], "no fighters or collectible list carried again");
+});
+
+test("the shell reads only the slice; the build fails a shell carrying the full runtime list", () => {
   const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
   assert.match(read("app/cards/card-index.ts"), /from "\.\.\/data\/shell-card-index\.json"/);
-  assert.doesNotMatch(read("app/cards/card-index.ts"), /data\/card-index\.json/);
-  assert.match(read("app/cards/runtime-card-index.ts"), /from "\.\.\/data\/card-index\.json"/);
-  for (const shellModule of ["app/career/career.ts", "app/today/quarterly-review.ts", "app/shell/companion-app.tsx", "app/play/launch-queue.ts", "app/today/daily-roster.ts", "app/career/career-summary.ts"]) {
-    assert.doesNotMatch(read(shellModule), /runtime-card-index/, `${shellModule} is in Home's first paint`);
-  }
+  assert.match(read("app/cards/runtime-card-index.ts"), /from "\.\.\/data\/runtime-card-index\.json"/);
+  // The build's own check (scripts/check/check-bundle-budget.mjs, run by npm run build on the real shell files) tells
+  // the two apart: the slice passes it, the full list does not.
+  const shellWith = (path) => checkShell({ js: ["main-1.js"], css: [] }, () => `const cards=${read(path)};`).problems;
+  assert.deepEqual(shellWith(SHELL_INDEX_PATH), []);
+  assert.match(shellWith(RUNTIME_INDEX_PATH).join("\n"), /full Second Printing runtime card list/);
 });
