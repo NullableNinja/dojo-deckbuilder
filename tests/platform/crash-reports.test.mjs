@@ -18,7 +18,7 @@ function reporter(overrides = {}) {
   const sent = [];
   const report = createCrashReporter({
     send: async (payload) => { sent.push(payload); },
-    visit: memoryStorage(), local: memoryStorage(), context: () => context(), randomId: () => INSTALL,
+    visit: memoryStorage(), local: memoryStorage(), context: () => context(), randomId: () => INSTALL, mayLeaveDevice: () => true,
     ...overrides,
   });
   return { report, sent };
@@ -30,6 +30,22 @@ test("at most five reports leave one session, however many crashes", () => {
   for (let index = 0; index < 12; index += 1) report("error", errorAt(`crash ${index}`, index));
   assert.equal(sent.length, MAX_REPORTS_PER_SESSION);
   assert.equal(MAX_REPORTS_PER_SESSION, 5);
+});
+
+test("signed out, nothing is sent, counted or kept on the device (Nothing leaves this device until you sign in)", () => {
+  const visit = memoryStorage();
+  const local = memoryStorage();
+  let signedIn = false;
+  const { report, sent } = reporter({ visit, local, mayLeaveDevice: () => signedIn });
+  for (let index = 0; index < 3; index += 1) assert.equal(report("error", errorAt(`signed out ${index}`)), false);
+  assert.equal(sent.length, 0);
+  assert.equal(visit.map.size + local.map.size, 0, "no install id, no count");
+  signedIn = true;
+  assert.equal(report("error", errorAt("signed in")), true);
+  assert.equal(sent.length, 1);
+  const broken = reporter({ mayLeaveDevice: () => { throw new Error("storage gone"); } });
+  assert.doesNotThrow(() => assert.equal(broken.report("error", errorAt("x")), false));
+  assert.equal(broken.sent.length, 0);
 });
 
 test("the same message and stack is sent once, from any source; a different stack is a different crash", () => {
@@ -158,7 +174,8 @@ test("the migration: RLS on and forced, INSERT of whitelisted columns only, no c
 });
 
 test("the shell listener ignores resource-load errors and never throws, even with no browser around it", async () => {
-  const { installCrashCapture } = await import("../../app/platform/crash-capture.ts");
+  const { crashReportsLeaveDevice, installCrashCapture } = await import("../../app/platform/crash-capture.ts");
+  assert.equal(crashReportsLeaveDevice(), false, "not a sending build here, and nobody is signed in");
   const listeners = {};
   installCrashCapture({ addEventListener: (type, listener) => { listeners[type] = listener; } });
   assert.deepEqual(Object.keys(listeners).sort(), ["error", "unhandledrejection"]);
@@ -166,5 +183,13 @@ test("the shell listener ignores resource-load errors and never throws, even wit
   assert.doesNotThrow(() => listeners.error({ type: "error", target: { tagName: "IMG" } }));
   assert.doesNotThrow(() => listeners.unhandledrejection({ reason: new Error("no window in Node") }));
   await new Promise((resolve) => setTimeout(resolve, 50));
-  assert.equal(softFailureCounts().get("crash-report-load") ?? 0, loadsBefore, "the reporter module loads");
+  assert.equal(softFailureCounts().get("crash-report-load") ?? 0, loadsBefore, "nothing is loaded or sent");
+});
+
+const retention = readFileSync(new URL("../../supabase/migrations/20261222020000_client_errors_retention.sql", import.meta.url), "utf8");
+test("retention: a separate migration schedules a daily delete of reports older than 30 days, and nothing else", () => {
+  assert.match(retention, /cron\.schedule\(\s*'paper-fu-client-errors-retention'/);
+  assert.match(retention, /delete from public\.client_errors where created_at < now\(\) - interval '30 days'/);
+  assert.doesNotMatch(retention, /^\s*(grant|revoke|alter|create)\b/im, "no statement but the schedule");
+  assert.doesNotMatch(retention, /service_role/);
 });

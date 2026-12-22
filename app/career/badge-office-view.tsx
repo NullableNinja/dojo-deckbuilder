@@ -106,7 +106,7 @@ function Pitch({ title, busy, error, run, status, progress, onAction }: StepProp
       <ul className="office-onfile"><li>Level &amp; Merit</li><li>Cards &amp; packs</li><li>Story &amp; Ladder</li><li>Settings</li></ul>
       <p className="office-fine">{progress ? `Right now Level ${progress.level}${progress.cards ? ` and ${progress.cards.toLocaleString()} cards` : ""} live only in this browser.` : "Been here before? Signing in brings your file to this device."}</p>
     </section>
-    <p className="office-fine">No password, ever. Your progress stays on this device until you sign in.</p>
+    <p className="office-fine">No password, ever. Nothing leaves this device until you sign in.</p>
   </>;
 }
 
@@ -166,6 +166,7 @@ function Account({ title, busy, error, run, status, onAction }: StepProps) {
       <div><dt>Signed in with</dt><dd>{status.provider ? PROVIDER_NAMES[status.provider] ?? status.provider : "An e-mail link"}{status.email ? ` · ${maskedEmail(status.email)}` : ""}</dd></div>
       <div><dt>Your data</dt><dd>A copy of everything we keep <button type="button" className="office-quiet" disabled={busy} onClick={() => void run(async () => saveJson(await downloadCloudData(), cloudDataFileName()))}>Download</button></dd></div>
     </dl>
+    <p className="office-fine">Signed in, the game also sends anonymous crash reports (no email or account details) so we can fix errors.</p>
     {error && <p className="office-error" role="alert">{error}</p>}
     <button type="button" className="office-quiet office-danger" onClick={() => onAction("delete")}>Delete my account…</button>
   </>;

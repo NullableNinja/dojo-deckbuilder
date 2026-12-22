@@ -1,7 +1,7 @@
 // Crash reports (docs/decisions/crash/crash-reports.md), loaded on the first crash (app/platform/crash-capture.ts):
 // an error the page did not handle is sent, once, to the
 // client_errors table through the same public Data API the cloud save uses (app/platform/cloud-supabase.ts), with the
-// public key only. At most five reports leave a tab's session, each distinct message and stack once. Nothing here may
+// public key only, and only while the player is signed in to cloud save. At most five reports leave a tab's session, each distinct message and stack once. Nothing here may
 // ever throw: a reporter that fails names the failure (softFailure) and the game carries on.
 import { cloudConfig, type CloudConfig } from "./cloud-config.ts";
 import { crashReportsLeaveDevice } from "./crash-capture.ts";
@@ -22,6 +22,8 @@ export type CrashReporterDeps = {
   local: Storage;
   context: () => Omit<CrashContext, "installId">;
   randomId: () => string;
+  /** Whether a report may leave the device now (signed in, a sending build): checked before anything is counted or kept. */
+  mayLeaveDevice: () => boolean;
 };
 
 /** FNV-1a over the message and stack: the same crash twice in one session is sent once. */
@@ -62,6 +64,7 @@ export function createCrashReporter(deps: CrashReporterDeps) {
   let memory: SentRecord = { count: 0, fingerprints: [] };
   return function report(source: CrashSource, error: unknown): boolean {
     try {
+      if (!deps.mayLeaveDevice()) return false;
       const sent = readSent(deps.visit, memory);
       if (sent.count >= MAX_REPORTS_PER_SESSION) return false;
       const payload = crashPayloadOf(source, error, { ...deps.context(), installId: installIdOf(deps) });
@@ -108,10 +111,10 @@ const pageContext = (): Omit<CrashContext, "installId"> => ({
 });
 
 /**
- * This page's reporter: sends only from a production website build with cloud settings (never in development, the
- * offline package or a build without Supabase); otherwise it still counts, so behaviour is the same everywhere.
+ * This page's reporter: sends only for a signed-in player on a production website build with cloud settings (never in
+ * development, the offline package, a build without Supabase or signed out: then nothing is counted or kept either).
  */
 export const reportCrash = createCrashReporter({
-  send: cloudConfig && crashReportsLeaveDevice ? sendToCloud(cloudConfig, (...args) => window.fetch(...args)) : () => Promise.resolve(),
-  visit: visitStorage, local: saveStorage, context: pageContext, randomId,
+  send: cloudConfig ? sendToCloud(cloudConfig, (...args) => window.fetch(...args)) : () => Promise.resolve(),
+  visit: visitStorage, local: saveStorage, context: pageContext, randomId, mayLeaveDevice: crashReportsLeaveDevice,
 });

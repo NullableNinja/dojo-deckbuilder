@@ -20,7 +20,7 @@ Background and design: `docs/platform-plan.md` (section 2). Code: `app/platform/
 | Community (migration 3, optional) | Ghosts of Ladder runs (nameplate, floor, fighter, deck, seed), the cards of opened packs (day and card only) and Department Rivalry K.O.s (season, side, count). Other signed-in players see these without any user id; rivalry rows only as totals. Written only through database functions that cap each player. See step 2c. |
 | Public profile (migration 2, not used by the site yet) | The agent name, its four-digit number, avatar and board token, readable by signed-in players for friend search. Keyed by the sign-in id, which other players cannot read; no e-mail. See step 2b. |
 | Stored on the device | The session tokens, in the storage adapter under a private record (`cloud-session-v1`). They are never put in a save file or the cloud, and signing out revokes the session and deletes them. |
-| Sent before sign-in | No progress, no analytics, no anonymous sessions. The one exception is a crash report (migration 7): when the game hits an error it did not handle, an anonymous note (the scrubbed message and stack, the route name, build, browser family, a screen-size bucket, the theme and a random install id; never an e-mail, account id, token or save) is filed with the public key, at most five a session. See `docs/decisions/crash/crash-reports.md`. |
+| Sent before sign-in | Nothing. No analytics, no anonymous sessions, no request at all. |
 | Who can read a save | Only its owner. Row-level security is on and forced; there is no policy for signed-out visitors, so the public key alone reads nothing. |
 | What the database checks on every write | It is the owner's row (and not an anonymous sign-in); the save is a Paper-Fu save (format, version, only known fields, at most 200 records, record names in the site's pattern, every record and change time text, at most 200 change times); at most 1 MB; at most one write every 5 seconds; the revision moves forward by exactly one (two devices cannot silently overwrite each other); `created_at`, `updated_at` and the owner are set by the database, not the browser. |
 | Delete | Players cannot delete rows directly. "Delete my account and cloud save" calls `delete_my_account()`, which takes no argument and deletes only the caller's row and sign-in account (the id comes from the caller's verified token). |
@@ -704,7 +704,11 @@ protection: on.**
 reports (`docs/decisions/crash/crash-reports.md`). Row-level security is enabled and forced; `anon` and `authenticated`
 may only INSERT the listed columns, every field has a size and shape CHECK, and no client can read, change or delete a
 row. A trigger stamps the time and caps one install at 20 reports an hour. The owner reads reports in the SQL editor.
-Until it runs, the site's reports are refused and nothing else changes.
+The site sends a report only while the player is signed in to cloud save (they have already opted into the cloud);
+signed out, nothing is sent. Until it runs, the site's reports are refused and nothing else changes.
+
+Retention (Migration 8, `supabase/migrations/20261222020000_client_errors_retention.sql`, not applied yet): a daily
+pg_cron job deletes reports older than 30 days. It needs the pg_cron extension (Database, Extensions) first.
 
 ## Security checklist (dashboard)
 

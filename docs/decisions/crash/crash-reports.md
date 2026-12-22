@@ -8,6 +8,15 @@ lead applies. Until then a report is refused by the service and the refusal is c
 When the game errors on the owner's phone there is no console to read. A small, anonymous report of each unhandled
 error, sent to the project's own Supabase, lets the error be found and fixed without asking anyone for a screenshot.
 
+## Who sends (lead decision, 2026-12-22)
+
+Only a player signed in to cloud save sends reports: they have already opted into the cloud. The stated principle
+"Nothing leaves this device until you sign in" stays true word for word. Signed out, a crash still shows the memo, and
+nothing is sent, counted or kept (no install id is made, the reporter is not even downloaded). The signed-in account
+panel says so: "Signed in, the game also sends anonymous crash reports (no email or account details) so we can fix
+errors." The report still goes with the public key, never the player's token, so a row is not tied to an account.
+"Signed in" is the same check the cloud runtime uses: a kept session record on this device.
+
 ## What is captured
 
 Only the listener (`app/platform/crash-capture.ts`) and the crash memo are in the shell; the reporter
@@ -57,8 +66,8 @@ cap: one install id files at most 20 reports an hour.
 
 The same small fetch contract as the cloud save (`app/platform/cloud-supabase.ts`): one POST to
 `/rest/v1/client_errors` with the public (anon) key, `Prefer: return=minimal` (so the table needs no read grant),
-`credentials: "omit"`, `keepalive`. Only production website builds with cloud settings send; development, the offline
-package and builds without Supabase only count. The service_role key is never used or needed. The site's
+`credentials: "omit"`, `keepalive`. Only production website builds with cloud settings send, and only for a signed-in player;
+development, the offline package, builds without Supabase and signed-out players send nothing. The service_role key is never used or needed. The site's
 Content-Security-Policy already allows the project host.
 
 ## Never throws
@@ -81,5 +90,11 @@ refused; the 21st report in an hour from one install is refused; the script runs
 
 ## Not done here
 
-- Retention: reports are kept until the owner deletes them. A scheduled cleanup (for example 90 days) is a follow-up.
-- Applying the migration (the lead does).
+- Applying the migrations (the lead does).
+
+## Retention
+
+Migration 8 (`supabase/migrations/20261222020000_client_errors_retention.sql`, separate, not applied) schedules a daily
+pg_cron job, `paper-fu-client-errors-retention` at 04:23 UTC, that deletes reports older than 30 days. It needs the
+pg_cron extension switched on first (Database, Extensions). Running it again replaces the job. The delete statement was
+checked on the scratch Postgres; the schedule itself was not (no pg_cron there).

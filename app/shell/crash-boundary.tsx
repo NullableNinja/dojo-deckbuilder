@@ -18,7 +18,7 @@ export function CrashNotice() {
       <p className="eyebrow">Department memo</p>
       <h1 id="crash-notice-title">The game hit a snag</h1>
       <p>Something went wrong and this page stopped. Your career and saved settings are safe on this device.
-        {crashReportsLeaveDevice ? " A short note about the error, with no account or save details, was filed so it can be fixed." : ""}</p>
+        {crashReportsLeaveDevice() ? " A short note about the error, with no account or save details, was filed so it can be fixed." : ""}</p>
       <div className="load-failure-actions"><button type="button" className="button primary" onClick={() => window.location.reload()}>Reload</button></div>
     </section>
   </main>;
