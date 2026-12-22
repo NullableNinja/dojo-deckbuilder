@@ -258,8 +258,8 @@
         {
           "when": { "fact": "pendingKind", "is": "sp-precommit" },
           "title": "Choose Wild Swing’s bonus",
-          "text": "The other bonus hits harder now; this one also keeps the Dummy up for your Reversal.",
-          "brief": "Pick Gain 1 Focus: it pays for your Market buy."
+          "text": "The other bonus hits harder now; this Focus pays for your Market buy.",
+          "brief": "Pick Gain 1 Focus: it keeps the Dummy standing for your Reversal."
         },
         {
           "when": { "fact": "pendingKind", "is": "attack-zone" },
@@ -292,6 +292,7 @@
         {
           "tour": "choice-option",
           "value": "0",
+          "othersNote": "Orientation picks +1 Focus",
           "when": {
             "fact": "pendingKind",
             "is": "sp-precommit"

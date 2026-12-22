@@ -7,7 +7,9 @@ import { topModalDialog, withoutTourInert } from "./page-inert.ts";
 import { clampBox, padBox, placeCoach, placeNote, RING_PAD, targetSelector, type Box, type NotePlace, type Size } from "./spotlight-geometry.ts";
 
 type Found = { element: Element; live: boolean };
-export type Geometry = { layer: Size; boxes: Box[]; place: NotePlace };
+/** A choice the step shows as unavailable (a target's othersNote), with its note. */
+export type Noted = { element: Element; note: string };
+export type Geometry = { layer: Size; boxes: Box[]; place: NotePlace; notes: { box: Box; note: string }[] };
 
 /**
  * Whether the player can see the element. A see-through one counts as hidden: on the phone mat a card that stands up
@@ -62,6 +64,14 @@ function findTargets(step: StepView): Found[] {
   return [...found].map(([element, live]) => ({ element, live }));
 }
 
+/** The other choices of a target that names one value and carries an othersNote: shown as unavailable, with the note. */
+function findNoted(step: StepView, lit: ReadonlySet<Element>): Noted[] {
+  const within = topModalDialog() ?? document;
+  return step.targets.flatMap((target) => (target.othersNote && step.kind === "do"
+    ? Array.from(within.querySelectorAll(targetSelector({ tour: target.tour }))).filter((element) => !lit.has(element) && visible(element)).map((element) => ({ element, note: target.othersNote! }))
+    : []));
+}
+
 /**
  * Where the coach strip may stand on: the top of the surface's main control while the player could tap it (no sheet
  * over it), so the strip covers the dock's prompt line and never its button. Null when there is none to stand on.
@@ -90,6 +100,7 @@ export function useSpotlightMeasure({ step, layerRef, noteRef, coach, keys }: Me
   const fullSize = useRef<Size | null>(null);
   const [geometry, setGeometry] = useState<Geometry | null>(null);
   const [live, setLive] = useState<Element[]>([]);
+  const [noted, setNoted] = useState<Noted[]>([]);
   /** Every element the step lights, live or to read, as last measured. */
   const lit = useRef<Element[]>([]);
   useLayoutEffect(() => {
@@ -104,6 +115,7 @@ export function useSpotlightMeasure({ step, layerRef, noteRef, coach, keys }: Me
       const current = step();
       const found = current ? findTargets(current) : [];
       lit.current = found.map((entry) => entry.element);
+      const notedNow = current ? findNoted(current, new Set(lit.current)) : [];
       const boxes = found.map(({ element }) => { const box = element.getBoundingClientRect(); return clampBox(padBox({ left: box.left - origin.left, top: box.top - origin.top, width: box.width, height: box.height }, RING_PAD), { width: origin.width, height: origin.height }); });
       const size = note.getBoundingClientRect();
       const layerSize = { width: origin.width, height: origin.height };
@@ -115,16 +127,18 @@ export function useSpotlightMeasure({ step, layerRef, noteRef, coach, keys }: Me
         if (!note.classList.contains("is-folded") && size.width >= fullWidth - 1) fullSize.current = { width: fullWidth, height: size.height };
         place = placeNote(layerSize, boxes, fullSize.current ?? { width: 440, height: size.height });
       }
-      const next = { layer: layerSize, boxes, place };
+      const notes = notedNow.map(({ element, note }) => { const box = element.getBoundingClientRect(); return { box: { left: box.left - origin.left, top: box.top - origin.top, width: box.width, height: box.height }, note }; });
+      const next = { layer: layerSize, boxes, place, notes };
       setGeometry((previous) => (sameGeometry(previous, next) ? previous : next));
       const liveNow = found.filter((entry) => entry.live).map((entry) => entry.element);
       setLive((previous) => (sameElements(previous, liveNow) ? previous : liveNow));
+      setNoted((previous) => (sameElements(previous.map((entry) => entry.element), notedNow.map((entry) => entry.element)) ? previous : notedNow));
     };
     const schedule = () => { if (!frame) frame = window.requestAnimationFrame(measure); };
     measure();
     return watchPage(schedule, () => window.cancelAnimationFrame(frame));
   }, keys); // eslint-disable-line react-hooks/exhaustive-deps
-  return { geometry, live, lit };
+  return { geometry, live, lit, noted };
 }
 
 /** Calls `schedule` on every change that can move a lit control; returns the undo (which also runs `stop`). */

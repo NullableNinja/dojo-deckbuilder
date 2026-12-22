@@ -69,12 +69,14 @@ test("a step's More detail reaches the view, its lead-in's first, and steps asid
   assert.equal(runner.view({ done: false, half: true }, false).step.more, null);
 });
 
-test("Orientation Day's face-off rings its own bell soon; every other match keeps the full ceremony", () => {
+test("Orientation Day's face-off: both bubbles pop at 0.2 s and the bell rings 1.6 s after they are shown; other matches keep the ceremony", async () => {
+  const { BRIEF_BUBBLE_AT_MS, BRIEF_BUBBLE_POP_MS, BRIEF_HOLD_MS, BRIEF_BELL_MS } = await import("../../app/mat/face-off-bell.ts");
+  assert.deepEqual([BRIEF_BUBBLE_AT_MS, BRIEF_BUBBLE_POP_MS, BRIEF_HOLD_MS, BRIEF_BELL_MS], [200, 100, 1600, 1900]);
   const faceOff = source("app/mat/face-off.tsx");
-  const hold = Number(/export const BRIEF_HOLD_MS = (\d+);/.exec(faceOff)?.[1]);
-  assert.ok(hold > 0 && hold <= 2000, `a short beat (${hold} ms)`);
   assert.match(faceOff, /const HOLD_MS = 5200;/, "the full face-off is unchanged");
-  assert.match(faceOff, /if \(!brief\) return;\s*const timer = window\.setTimeout\(\(\) => done\.current\(\), BRIEF_HOLD_MS \+ \(still \? BRIEF_STILL_EXTRA_MS : 0\)\);/, "reduced motion gets the same beat plus reading time");
+  assert.match(faceOff, /const timer = heldTimer\(BRIEF_BELL_MS, \(\) => done\.current\(\)\);/, "one beat, with or without reduced motion");
+  assert.match(faceOff, /return brief \? Math\.max\(1, turnCount\) : shown;/, "each side's line shows at once");
+  assert.match(source("app/mat/face-off.css"), /@media \(prefers-reduced-motion: no-preference\) \{ \.face-off\.is-brief:not\(\.is-still\) \.face-off-bubble \{ animation: face-off-pop \.1s \.2s both; \} \}/, "the pop is motion only");
   assert.match(tableMatSource(), /<FaceOff [^\n]* brief=\{orienting\} /, "only Orientation Day's match is brief");
 });
 
@@ -124,7 +126,7 @@ test("Orientation's two sheets get a strip line naming what to tap, and only the
   const facts = matTourFacts(session.game, 0, { standingCardId: null, deskOpen: false });
   runner.settle(facts, false);
   const { step } = runner.view(facts, false);
-  assert.match(step.brief, /^Pick Gain 1 Focus: it pays for your Market buy\.$/);
+  assert.match(step.brief, /^Pick Gain 1 Focus: it keeps the Dummy standing for your Reversal\.$/);
   const live = step.targets.filter((target) => !target.look);
   assert.deepEqual(live.map((target) => target.tour), ["choice-option"], "one option is lit, not the whole sheet");
   assert.match(pending.options.find((option) => option.id === live[0].value).label, /Focus/, "the lit option is the one the line names");
@@ -140,4 +142,27 @@ test("outside Orientation the sheets are unchanged: their options only carry hoo
   assert.equal(dialog.match(/ data-tour="choice-option" data-tour-value=\{option\.id\}/g)?.length, 2, "the glyph and card options carry the hook");
   for (const file of ["app/mat/mat-choice-dialog.tsx", "app/mat/phone-desk.tsx"]) assert.doesNotMatch(source(file), /useTour|orienting|tourStep|data-tour-lit/, `${file} draws the same with or without a tour`);
   assert.match(tableMatSource(), /const orienting = session\.setup\.event\?\.kind === "orientation"/, "only Orientation Day runs the tour that lights them");
+});
+
+test("on Wild Swing's bonus sheet the unscripted option says Orientation picks +1 Focus, is aria-disabled, and its number key does nothing", async () => {
+  const { markUnavailable, shortcutOffLimits } = await import("../../app/learn/tour/page-inert.ts");
+  const tour = ORIENTATION_TOURS.find((entry) => entry.extra.match.edition === "second-printing");
+  const lit = tour.steps.find((step) => step.id === "wild-swing").targets.find((target) => target.tour === "choice-option");
+  assert.equal(lit.othersNote, "Orientation picks +1 Focus");
+  assert.equal(lit.value, "0");
+  const node = (attributes = {}, children = []) => { const self = { attributes: { ...attributes }, children, getAttribute: (name) => self.attributes[name] ?? null, setAttribute: (name, value) => { self.attributes[name] = String(value); }, removeAttribute: (name) => { delete self.attributes[name]; }, contains: (other) => other === self || children.includes(other) }; return self; };
+  const focus = node({ "aria-keyshortcuts": "1" }), power = node({ "aria-keyshortcuts": "2" });
+  const page = { querySelectorAll: (selector) => [focus, power].filter((entry) => selector.includes(`"${entry.attributes["aria-keyshortcuts"]}"`)) };
+  assert.equal(shortcutOffLimits("2", [focus], page), true, "2 would pick the unscripted option: swallowed");
+  assert.equal(shortcutOffLimits("1", [focus], page), false, "1 picks the lit option");
+  assert.equal(shortcutOffLimits("Escape", [focus], page), false, "only number shortcuts");
+  assert.equal(shortcutOffLimits("3", [focus], page), false, "a key with no control is left alone");
+  const undo = markUnavailable([power]);
+  assert.equal(power.getAttribute("aria-disabled"), "true");
+  undo();
+  assert.equal(power.getAttribute("aria-disabled"), null, "restored when the step ends");
+  const css = source("app/learn/tour/spotlight.css");
+  assert.match(css, /\.tour-tag \{[^}]*color: var\(--pf-ink\); background: var\(--pf-surface-raised\);/, "drawn above the scrim in ink on paper");
+  for (const [theme, tokens] of Object.entries(THEMES)) assert.ok(contrast(resolve(tokens, "var(--pf-ink)"), resolve(tokens, "var(--pf-surface-raised)")) >= 4.5, theme);
+  assert.match(source("app/learn/tour/spotlight-overlay.tsx"), /window\.addEventListener\("keydown", onKey, true\);/, "the overlay hears number keys before the sheet does");
 });

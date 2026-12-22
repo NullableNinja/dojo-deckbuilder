@@ -77,6 +77,10 @@
 .tour-coach h2 { margin: 0; font: 700 15px/1.3 var(--pf-sans); }
 .tour-coach-lead { max-height: 4.26em; overflow: hidden; color: var(--pf-ink-soft); }
 
+/* A choice the step shows as unavailable (a target's othersNote): a paper tag over it, drawn above the scrim so it reads
+   at full contrast in both themes; the choice itself is aria-disabled and its number key does nothing. */
+.tour-tag { position: absolute; padding: 4px 10px; border: 2px solid var(--pf-stage-edge); border-radius: 999px; color: var(--pf-ink); background: var(--pf-surface-raised); font: 700 13px/1.2 var(--pf-label); white-space: nowrap; transform: translate(-50%, -50%); }
+
 /* The chip while the tour waits for the match, or while it is paused. The page stays live around it. */
 /* Between two steps while a hit plays out: clear, but it takes every tap (app/learn/tour/spotlight-overlay.tsx TourShield). */
 .tour-shield { position: fixed; inset: 0; z-index: 2147483646; background: transparent; }

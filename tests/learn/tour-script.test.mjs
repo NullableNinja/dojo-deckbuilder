@@ -31,7 +31,7 @@ test("the JSON schema and the loader agree on what a tour and a step require", (
   const schema = read("tour.schema.json");
   assert.deepEqual([...schema.required].sort(), ["guide", "id", "outro", "steps", "summary", "surface", "title", "version"]);
   assert.deepEqual([...schema.definitions.step.required].sort(), ["advance", "id", "text", "title"]);
-  assert.deepEqual(Object.keys(schema.definitions.target.properties).sort(), ["card", "kind", "look", "tour", "value", "when"]);
+  assert.deepEqual(Object.keys(schema.definitions.target.properties).sort(), ["card", "kind", "look", "othersNote", "tour", "value", "when"]);
   assert.deepEqual(Object.keys(schema.definitions.guide.properties).sort(), ["art", "name", "outro", "say"]);
 });
 

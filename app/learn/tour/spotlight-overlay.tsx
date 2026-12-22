@@ -6,7 +6,7 @@ import { focusDropped } from "../../ui/focus-landing";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import type { StepView, TourView } from "./tour-runner.ts";
-import { focusableIn, inertAround, markLit, topModalDialog } from "./page-inert.ts";
+import { focusableIn, inertAround, markLit, markUnavailable, shortcutOffLimits, topModalDialog } from "./page-inert.ts";
 import { holePath, type Box } from "./spotlight-geometry.ts";
 import { useSpotlightMeasure } from "./spotlight-measure.ts";
 import { CoachStrip, GuideNote } from "./tour-notes.tsx";
@@ -134,7 +134,7 @@ function SpotlightStep({ step, outro, title, guide, still, coach, onNext, onPaus
   // The view is rebuilt on every render of the surface; the effects follow the step and its current cue.
   const latest = useRef({ step, onPause });
   latest.current = { step, onPause };
-  const { geometry, live, lit } = useSpotlightMeasure({ step: () => latest.current.step, layerRef, noteRef, coach, keys: [id, cue, expanded, step?.lead] });
+  const { geometry, live, lit, noted } = useSpotlightMeasure({ step: () => latest.current.step, layerRef, noteRef, coach, keys: [id, cue, expanded, step?.lead] });
 
   // A do step with nothing to light yet (the control is still on its way) leaves the page alone: the tour never traps.
   const blocking = !step || step.kind === "explain" || live.length > 0;
@@ -144,8 +144,12 @@ function SpotlightStep({ step, outro, title, guide, still, coach, onNext, onPaus
     if (!layer || !blocking) return;
     const undoInert = inertAround([...live, layer]);
     const undoLit = markLit(live, textId);
-    return () => { undoInert(); undoLit(); };
-  }, [live, blocking, textId]);
+    // The choices a step shows as unavailable say so, and their number keys do nothing while it lasts.
+    const undoUnavailable = markUnavailable(noted.map((entry) => entry.element));
+    const onKey = (event: KeyboardEvent) => { if (shortcutOffLimits(event.key, live)) { event.preventDefault(); event.stopImmediatePropagation(); } };
+    window.addEventListener("keydown", onKey, true);
+    return () => { undoInert(); undoLit(); undoUnavailable(); window.removeEventListener("keydown", onKey, true); };
+  }, [live, noted, blocking, textId]);
 
   // Focus: the lit control on a do step, the note's heading on an explain step (Tab then reaches Next). A control off
   // screen is brought into view first, at once under reduced motion. Within a step, focus follows the lit controls when
@@ -197,6 +201,7 @@ function SpotlightStep({ step, outro, title, guide, still, coach, onNext, onPaus
   return <div ref={layerRef} className={`tour-layer${still ? " is-still" : ""}`}>
     {blocking && <div className="tour-scrim" style={scrim} aria-hidden="true" />}
     {geometry?.boxes.map((box, index) => <Ring key={index} box={box} />)}
+    {geometry?.notes.map(({ box, note }, index) => <span key={`note-${index}`} className="tour-tag" style={{ left: box.left + box.width / 2, top: box.top + box.height }} aria-hidden="true">{note}</span>)}
     {coach ? <CoachStrip {...note} /> : <GuideNote {...note} ready={live.length > 0} />}
     <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
   </div>;

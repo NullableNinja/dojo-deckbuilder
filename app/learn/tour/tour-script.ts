@@ -22,9 +22,10 @@ export type Condition =
  * A control a step lights, by its `data-tour` hook. `card` narrows it to one catalog card, `kind` to one kind of card
  * (attack, defense, ...), `value` to one choice of a set (data-tour-value: the Low zone, the Market). `look` lights it without letting it be pressed (something to read, not to tap). `when` lights
  * it only while a condition holds, so a step that spans two moments (Proceed, then throw) never lights a control the
- * player cannot use yet.
+ * player cannot use yet. `othersNote`, with `value`: the other choices of that hook are shown as unavailable, each with this
+ * short note (Orientation picks one bonus), and their shortcuts do nothing while the step lasts.
  */
-export type TourTarget = { tour: string; card?: string; kind?: string; value?: string; look?: boolean; when?: Condition };
+export type TourTarget = { tour: string; card?: string; kind?: string; value?: string; look?: boolean; when?: Condition; othersNote?: string };
 
 /** A substep's current instruction, selected by the same facts as the spotlight targets. */
 type TourCue = { when: Condition; title: string; text: string; brief: string };
@@ -91,7 +92,7 @@ const CUE_KEYS = new Set(["when", "title", "text", "brief"]);
  * `match`: the surface's own data (the first match's table), carried in `extra` and never read here.
  */
 const TOUR_KEYS = new Set(["$comment", "id", "version", "surface", "title", "summary", "guide", "outro", "steps", "match"]);
-const TARGET_KEYS = new Set(["tour", "card", "kind", "value", "look", "when"]);
+const TARGET_KEYS = new Set(["tour", "card", "kind", "value", "look", "when", "othersNote"]);
 const GUIDE_KEYS = new Set(["name", "art", "say", "outro"]);
 const ID = /^[a-z][a-z0-9-]*$/;
 
@@ -126,6 +127,7 @@ function targetErrors(value: Json, path: string): string[] {
   if (value.card !== undefined && !isText(value.card)) errors.push(`${path}.card: a catalog id`);
   if (value.kind !== undefined && !isText(value.kind)) errors.push(`${path}.kind: a card kind`);
   if (value.value !== undefined && !isText(value.value)) errors.push(`${path}.value: one choice (data-tour-value)`);
+  if (value.othersNote !== undefined && (!isText(value.othersNote) || value.value === undefined)) errors.push(`${path}.othersNote: a short note, on a target that names one value`);
   if (value.look !== undefined && typeof value.look !== "boolean") errors.push(`${path}.look: true or false`);
   if (value.when !== undefined) errors.push(...conditionErrors(value.when, `${path}.when`));
   return errors;
