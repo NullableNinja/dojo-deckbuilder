@@ -1,0 +1,23 @@
+✗ fundamentals-new-desktop-dark.png: size 2880x3470 -> 2880x3514
+✗ fundamentals-new-desktop-light.png: size 2880x3470 -> 2880x3514
+✗ fundamentals-new-phone-360-dark.png: size 720x3154 -> 720x3198
+✗ fundamentals-new-phone-360-light.png: size 720x3154 -> 720x3198
+✗ fundamentals-new-phone-390-dark.png: size 780x3084 -> 780x3128
+✗ fundamentals-new-phone-390-light.png: size 780x3084 -> 780x3128
+✗ fundamentals-new-phone-412-dark.png: size 824x3088 -> 824x3132
+✗ fundamentals-new-phone-412-light.png: size 824x3088 -> 824x3132
+✗ fundamentals-new-phone-landscape-dark.png: size 1688x2750 -> 1688x2794
+✗ fundamentals-new-phone-landscape-light.png: size 1688x2750 -> 1688x2794
+✗ fundamentals-new-tablet-dark.png: size 1640x3728 -> 1640x3772
+✗ fundamentals-new-tablet-light.png: size 1640x3728 -> 1640x3772
+✗ play-new-desktop-dark.png: 5884 of 6428160 pixels differ, in 258x80 at 1982,1944
+✗ play-new-desktop-light.png: 5921 of 6428160 pixels differ, in 258x80 at 1982,1944
+✗ play-new-phone-360-dark.png: 5609 of 1242720 pixels differ, in 660x101 at 32,1326
+✗ play-new-phone-360-light.png: 5777 of 1242720 pixels differ, in 660x101 at 32,1326
+✗ play-new-phone-390-dark.png: 10839 of 1385280 pixels differ, in 718x104 at 34,1294
+✗ play-new-phone-390-light.png: 10965 of 1385280 pixels differ, in 718x104 at 34,1294
+✗ play-new-phone-412-dark.png: 11226 of 1580432 pixels differ, in 762x101 at 34,1297
+✗ play-new-phone-412-light.png: 11328 of 1580432 pixels differ, in 762x102 at 34,1296
+✗ play-new-phone-landscape-dark.png: 18000 of 2191024 pixels differ, in 222x88 at 674,894
+✗ play-new-phone-landscape-light.png: 17990 of 2191024 pixels differ, in 222x88 at 674,894
+50 identical, 22 different; diff images in /home/user/dojo-deckbuilder/shots/after-diff
