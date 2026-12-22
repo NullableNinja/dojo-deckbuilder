@@ -5,6 +5,8 @@
 import { useEffect, useRef, useState } from "react";
 import { careerStore, matchIdFor } from "../career/career";
 import { recordPersonnel } from "../career/personnel";
+import { forecastPayoff, previewSealStep } from "../mat/reel-payoff";
+import type { Payoff } from "../career/reel-payoff-model";
 import { recordForgeMatch, type ForgeMatchRecord } from "../forge/forge-ledger-record";
 import { readAutoStyle } from "../mat/auto-battle-controls";
 import { autoBattle, takeOverSave, type AutoBout, type Reel } from "./ladder-bout";
@@ -18,7 +20,7 @@ import type { Report } from "./ladder-reports";
 import { reelWatch } from "./ladder-reel-watch";
 import { reelPlannedSeconds } from "../mat/reel-timing";
 import { softFailure } from "../platform/soft-failure.ts";
-import { ladderFiling, reelMeritStamp, watchPace, type ReelSeen } from "./ladder-merit-stamp";
+import { filedMeritStamp, ladderFiling, reelForecast, watchPace, type ReelSeen } from "./ladder-merit-stamp";
 import { readLadderReelSpeed } from "./ladder-reel-speed";
 
 const NOT_WATCHED: ReelSeen = { watched: false, speed: 1 };
@@ -39,15 +41,20 @@ export function settleAutoBout(run: FieldRun, bout: AutoBout, seen: ReelSeen, sa
   const rival = currentStop(run)?.kind === "rival";
   const next = recordBout(run, { stop: run.stop, won: bout.won, hpAfter: bout.hpAfter, opponentHpAfter: bout.opponentHpAfter, opponentId: bout.setup.opponentId, auto: true, watched, pace: watchPace(seen) });
   if (next === run) return null;
-  const finished = bout.session.save();
-  const game = bout.session.game;
-  recordPersonnel({ id: `${matchIdFor(bout.session.setup)}:${finished.decisions.length}`, saved: finished, events: game.events, winner: game.winner, rounds: game.round, seat: 0, at: new Date().toISOString() });
+  recordPersonnel(personnelMatch(bout));
   const payroll = !rival && bout.receipt && careerStore.get().status === "career" ? careerStore.fileResult(bout.receipt, source, filing) : null;
   // Your agent's use of the Forge Five counts in the Forge's ledger, as auto-battles.
   const forge: ForgeMatchRecord = rival ? { lines: [], awarded: [] } : recordForgeMatch(bout.session, { auto: true });
   save(next);
   const outcome = next.status === "won" ? "over" : next.status === "lost" ? "lost" : bout.won ? "advanced" : "spare";
   return { next, report: { session: bout.session, watched, won: bout.won, hpAfter: rival ? next.hp : bout.hpAfter, rounds: bout.rounds, rival, opponentId: bout.setup.opponentId, payroll, forge, outcome } };
+}
+
+/** The bout as it files in your fighter's Personnel record (once per match id and decision count). */
+export function personnelMatch(bout: AutoBout) {
+  const finished = bout.session.save();
+  const game = bout.session.game;
+  return { id: `${matchIdFor(bout.session.setup)}:${finished.decisions.length}`, saved: finished, events: game.events, winner: game.winner, rounds: game.round, seat: 0, at: new Date().toISOString() };
 }
 
 /**
@@ -85,26 +92,36 @@ function useReelWatch(reel: Reel | null) {
 }
 
 /**
- * The "+N Merit" on the reel's finished frame (ladder-merit-stamp.ts), for the bout the reel will file: worked out one
- * beat early, so it is there as the finish frame lands, and again at the last beat, when the watch verdict is final. A
- * grudge match is off the clock: no stamp.
+ * The "+N Merit" on the reel's finished frame (ladder-merit-stamp.ts) and its payoff beat (app/career/reel-payoff.ts), for
+ * the bout the reel will file: worked out one beat early, so they are there as the finish frame lands, and again at the
+ * last beat, when the watch verdict is final. Both read the filing's forecast, since the bout files when the reel closes.
+ * A grudge match is off the clock: no stamp, and a payoff of its seal only.
  */
+/**
+ * What filing this stop's bout would pay and do for the fighter now, as settleAutoBout would file it with this watch
+ * verdict: the reel's "+N Merit" stamp and its payoff beat. A grudge match pays nothing, so its payoff is its seal alone.
+ */
+export function stopReelForecast(bout: AutoBout, rival: boolean, seen: ReelSeen, name: string) {
+  const forecast = bout.receipt && !rival ? reelForecast(careerStore, bout.receipt, seen) : null;
+  return { merit: filedMeritStamp(forecast), payoff: forecastPayoff(name, forecast, previewSealStep(personnelMatch(bout))) };
+}
+
 function useReelStamp(reel: Reel | null, inReel: () => { bout: AutoBout; rival: boolean } | null, verdict: () => ReelSeen, onBeat: (index: number) => void) {
-  const [stamp, setStamp] = useState<number | null>(null);
+  const [stamp, setStamp] = useState<{ merit: number | null; payoff: Payoff | null }>({ merit: null, payoff: null });
   const worked = useRef<{ reel: Reel; final: boolean } | null>(null);
-  useEffect(() => setStamp(null), [reel]);
+  useEffect(() => setStamp({ merit: null, payoff: null }), [reel]);
   const beat = (index: number) => {
     onBeat(index);
     const pending = inReel();
     const last = reel ? reel.beats.length - 1 : -1;
-    if (!reel || index < last - 1 || !pending?.bout.receipt || pending.rival) return;
+    if (!reel || index < last - 1 || !pending) return;
     const final = index >= last;
     if (worked.current?.reel === reel && (worked.current.final || !final)) return;
     worked.current = { reel, final };
-    // The stamp is a preview: if it cannot be worked out, the reel finishes with Won / Lost and still files on close.
-    try { setStamp(reelMeritStamp(careerStore, pending.bout.receipt, verdict())); } catch (error) { softFailure("ladder-reel-stamp", error); }
+    // A preview: if it cannot be worked out, the reel finishes with Won / Lost and no payoff, and still files on close.
+    try { setStamp(stopReelForecast(pending.bout, pending.rival, verdict(), shortName(reel.ids[0]))); } catch (error) { softFailure("ladder-reel-stamp", error); }
   };
-  return { stamp, beat };
+  return { stamp: stamp.merit, payoff: stamp.payoff, beat };
 }
 
 export function useAutoBattle({ run, watch, after, save, setReport }: AutoBattleDeps) {
@@ -118,7 +135,7 @@ export function useAutoBattle({ run, watch, after, save, setReport }: AutoBattle
   /** The bout in the reel, filed when the reel closes, or never if the player takes over from it. */
   const inReel = useRef<{ bout: AutoBout; rival: boolean; file: (seen: ReelSeen, promised: number | null) => void } | null>(null);
   const { seen: reelSeen, verdict, skip: reelSkip, pace: reelPace, played: reelPlayed, beat: watchBeat } = useReelWatch(reel);
-  const { stamp: reelStamp, beat: reelBeat } = useReelStamp(reel, () => inReel.current, verdict, watchBeat);
+  const { stamp: reelStamp, payoff: reelPayoff, beat: reelBeat } = useReelStamp(reel, () => inReel.current, verdict, watchBeat);
   const handBackSoon = useHandBackAfterFiling(after, run);
   const stop = currentStop(run);
   const auto = () => {
@@ -164,5 +181,5 @@ export function useAutoBattle({ run, watch, after, save, setReport }: AutoBattle
     if (!pending || !fieldRunIsCurrent(run)) return;
     takeOverOnMat(run, takeOverSave(pending.bout, eventIndex), TABLE(run), () => { inReel.current = null; });
   };
-  return { reel, reelPlace, battling, autoError, auto, reelClosed, reelSkip, reelPace, reelPlayed, reelBeat, reelStamp, takeOver };
+  return { reel, reelPlace, battling, autoError, auto, reelClosed, reelSkip, reelPace, reelPlayed, reelBeat, reelStamp, reelPayoff, takeOver };
 }

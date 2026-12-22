@@ -24,5 +24,5 @@ export function fileDirectedLadderPay(run: FieldRun, store: CareerStore = career
   const repeats = directedRepeatAwards(run, claimed).map((award) => ({ ...award, kind: "repeat" as const }));
   // Through the reward door's idea pay (content/packs.json earnRules.ideas directed-ladder-*): the engine works out each
   // award's Merit (engine/ladder/directed-progress.mjs), paid as that many units of the rule's 1 Merit, once per id.
-  return [...first, ...repeats].map((award) => store.fileIdeaPay(`directed-ladder-${award.kind}`, award.id, { units: award.merit }));
+  return [...first, ...repeats].map((award) => store.fileIdeaPay(`directed-ladder-${award.kind}`, award.id, { units: award.merit }, { runId: run.id }));
 }

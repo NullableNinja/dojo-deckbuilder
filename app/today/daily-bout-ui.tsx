@@ -113,7 +113,7 @@ function Standee({ catalogId, side }: { catalogId: string; side: "left" | "right
   const art = fighterIllustrationUrl(card);
   return <figure className={`daily-standee daily-standee--${side}`}>
     <img src={art ?? artistUrl(card)} alt="" decoding="async" {...facingProps(art)} />
-    <figcaption><span className="daily-fighter-role">{side === "left" ? "You" : "Opponent"}</span><b>{card.name}</b><span>ATK {card.stats?.ATK ?? "—"} · DEF {card.stats?.DEF ?? "—"} · SPD {card.stats?.Speed ?? "—"}</span></figcaption>
+    <figcaption><span className="daily-fighter-role">{side === "left" ? "You" : "Opponent"}</span><b>{card.name}</b><span>ATK&nbsp;{card.stats?.ATK ?? "—"} · DEF&nbsp;{card.stats?.DEF ?? "—"} · SPD&nbsp;{card.stats?.Speed ?? "—"}</span></figcaption>
   </figure>;
 }
 
@@ -172,7 +172,7 @@ export function AttendanceRecord({ record, today }: { record: DailyRecord; today
           {entry ? <button type="button" aria-pressed={selected === day} onClick={() => setSelected(day)}>
             <small>{dayLabel(day)}</small><b>{entry.won ? "WON" : "LOST"}</b>
             {entry.assisted && <><i className="daily-assisted-mark" aria-hidden="true">A</i><span className="sr-only">Assisted</span></>}
-          </button> : <><small>{dayLabel(day)}</small><b>{day === today ? "TODAY" : "—"}</b></>}
+          </button> : <><small>{dayLabel(day)}</small><b aria-hidden={day === today ? "true" : undefined}>—</b>{day === today && <span className="sr-only">Today, not filed yet</span>}</>}
         </li>;
       })}
     </ol>

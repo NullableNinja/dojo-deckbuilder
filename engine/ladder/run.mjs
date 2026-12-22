@@ -261,7 +261,7 @@ export function boutSetup(run) {
         difficulty: step ? stepUp(floor.difficulty, step) : floor.difficulty,
         // A Spare Uniform retry is the same fight going on: the opponent keeps the damage from the last try.
         position: { seats: [you, staffSeat({ ...them, ...opponentSeat(them.hp, tries.at(-1)?.opponentHpAfter) }, staffed.seat)] },
-        event: { kind: rival ? GRUDGE_EVENT_KIND : "field-test", id: `${run.id}:${run.stop}:${tries.length}` },
+        event: { kind: rival ? GRUDGE_EVENT_KIND : "field-test", id: `${run.id}:${run.stop}:${tries.length}`, runId: run.id },
         ...(staffed.source ? { staffedBy: { source: staffed.source, handle: staffed.handle ?? "", floor: staffed.floor ?? stop.floor + 1 } } : {}),
     };
 }
