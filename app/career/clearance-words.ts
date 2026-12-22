@@ -1,13 +1,15 @@
 // What counts toward the Clearance Level, in plain words (owner, Dec 12: "Stretch the curve we want online playing to
 // be prioritized for level increases"; content/packs.json earnRules.clearance). Every Merit paid is the player's to
 // keep, but only playing yourself counts in full toward the level; the payroll slip, the level meter and the "While you
-// were out" sheet say how much counted and why the rest is Merit only. Tiny and framework-free, so tests can read it.
+// were out" sheet say how much counted and why the rest is Spare Merit (its name is in content/player-names.json). Tiny and framework-free, so tests can read it.
 import packsJson from "../../content/packs.json" with { type: "json" };
+import playerNames from "../../content/player-names.json" with { type: "json" };
 import type { CareerProgress, CareerState, Payroll, PayrollLine } from "./career.ts";
 import { sourceLabel } from "./timesheet-words.ts";
 
 type ClearanceRules = { weights: Record<string, number>; watchedBySpeed?: Record<string, number>; handOffFullCreditShare?: number };
 const RULES = (packsJson.earnRules as { clearance?: ClearanceRules }).clearance ?? null;
+const SPARE = playerNames.names.spareMerit;
 
 export function clearanceGoalLabel({ level, maxed }: Pick<CareerProgress, "level" | "maxed">, short = false) {
   return maxed ? "the next bonus reward" : `${short ? "Level" : "Clearance Level"} ${level + 1}`;
@@ -26,7 +28,7 @@ function watchedPercent(speed: number) {
 const list = (items: string[]) => (items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
 
 // Story's Auto (earnRules.autoPlay.handRateEvents) pays in full, so its level credit is told as the one rule, not as cuts.
-const STORY_PACE = "every way pays in full, and level progress follows your time: an hour of watching levels you as fast as an hour of playing";
+const STORY_PACE = "watching at normal speed counts in full; speeding up or skipping counts the time you watched";
 
 /** Why a payroll's Merit did not all count toward the level: each part that counts for less, with its share. */
 export function meritOnlyReasons(lines: PayrollLine[]): string[] {
@@ -52,13 +54,15 @@ export function meritOnlyReasons(lines: PayrollLine[]): string[] {
     // Its Merit is paid in full (earnRules.autoPlay.handRateEvents), so say so rather than name a cut.
     if (line.id === "timesheet-exempt" && (line.asked ?? 0) > 0 && line.source && countsPercent(line.source) < 100) reasons.push(STORY_PACE);
     if (line.id === "paid-time-off") add("the Paid Time Off bonus", "paid-time-off");
+    // A watched reel counts by its time on screen (engine/economy/watched-source.mjs).
+    if (line.id === "watched-time") reasons.push(`a watched reel: level progress follows your time (${Math.round(100 * (line.share ?? 1))}%)`);
   }
   return [...new Set(reasons)];
 }
 
 /**
  * The payroll's split in words, or null when nothing was paid. `title`: "All 120 Merit counts toward your level" or
- * "64 toward your level · 56 Merit only". `detail`: why, and that Merit only is still the player's.
+ * "64 toward your level · 56 Spare Merit". `detail`: why, and that Spare Merit is still the player's.
  */
 export function clearanceSplitWords(payroll: Pick<Payroll, "merit" | "counted" | "meritOnly" | "lines">) {
   if (!payroll.merit) return null;
@@ -69,21 +73,21 @@ export function clearanceSplitWords(payroll: Pick<Payroll, "merit" | "counted" |
   const why = reasons.length ? `Counted for less than playing yourself: ${list(reasons)}.` : "Some of it was earned without you playing.";
   return {
     counted, meritOnly,
-    title: `${counted} toward your level · ${meritOnly} Merit only`,
-    detail: `${why} Merit only is still yours (it fills Petty Cash); it just does not move your Clearance Level.`,
+    title: `${counted} toward your level · ${meritOnly} ${SPARE}`,
+    detail: `${why} ${SPARE} is still yours (it fills Petty Cash); it just does not move your Clearance Level.`,
   };
 }
 
 /**
- * The level meter's note for a career with Merit only: "+1,240 Merit only: yours to spend, not counted toward your
- * level." `short` (the compact meter on Home and the Field Agent menu): "+1,240 Merit only, not counted toward level".
+ * The level meter's note for a career with Spare Merit: "+1,240 Spare Merit: yours to spend, not counted toward your
+ * level." `short` (the compact meter on Home and the Field Agent menu): "+1,240 Spare Merit, not counted toward level".
  */
 export function meritOnlyNote(state: Pick<CareerState, "meritOnly"> | null, short = false) {
   const meritOnly = state?.meritOnly ?? 0;
   if (meritOnly <= 0) return null;
-  const amount = `+${meritOnly.toLocaleString("en-US")} Merit only`;
+  const amount = `+${meritOnly.toLocaleString("en-US")} ${SPARE}`;
   return short ? `${amount}, not counted toward level` : `${amount}: yours to spend, not counted toward your level.`;
 }
 
-/** A source's share in a sentence: "Sparring reports count 10% toward your level; the rest is Merit only." */
-export const sourceShareWords = (source: string) => `${sourceLabel(source)} count ${countsPercent(source)}% toward your level; the rest is Merit only, still yours to spend.`;
+/** A source's share in a sentence: "Sparring reports count 10% toward your level; the rest is Spare Merit." */
+export const sourceShareWords = (source: string) => `${sourceLabel(source)} count ${countsPercent(source)}% toward your level; the rest is ${SPARE}, still yours to spend.`;

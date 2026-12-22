@@ -3,15 +3,17 @@
   .collection-page { display: grid; gap: clamp(16px, 3vw, 28px); padding-block: clamp(16px, 3vw, 28px) 56px; color: var(--pf-ink); }
   .collection-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
   .collection-heading h1 { margin: 0; font: 400 clamp(30px, 6vw, 54px)/1 var(--pf-display); text-transform: uppercase; }
-  .collection-heading > span { color: var(--pf-brass-text); font: 800 13px/1.3 var(--pf-label); letter-spacing: .07em; text-transform: uppercase; }
-  .collection-heading .term-word { min-height: 44px; }
+  /* Clearance Level and its ⓘ, then the Collector score: a gap, not a "·", parts them, so nothing dangles when the
+     line wraps, and both gaps keep the ⓘ's 44px pad off the score's toggle (A11Y-D24). */
+  .collection-level { white-space: nowrap; } /* the ⓘ wraps with its words, never alone */
+  .collection-heading > span { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; color: var(--pf-brass-text); font: 800 13px/1.3 var(--pf-label); letter-spacing: .07em; text-transform: uppercase; }
   .collection-recent { display: grid; gap: 12px; padding: clamp(12px, 3vw, 22px); border: 1px solid var(--pf-line-strong); border-radius: 6px; background: var(--pf-surface-raised); }
   .collection-recent h2 { margin: 0; color: var(--pf-action-text); font: 400 clamp(20px, 4vw, 28px)/1.1 var(--pf-display); text-transform: uppercase; }
   .collection-recent p { margin: 0; color: var(--pf-ink-soft); }
   .collection-recent ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(7px, 2vw, 18px); max-width: 620px; margin: 0; padding: 0; list-style: none; }
   .collection-recent li { min-width: 0; }
   .collection-recent a { display: grid; align-content: start; gap: 6px; min-height: 44px; padding: 3px; border-radius: 4px; color: var(--pf-ink); text-decoration: none; }
-  .collection-recent a:hover { background: var(--pf-surface); }
+  @media (hover: hover) { .collection-recent a:hover { background: var(--pf-surface); } }
   .collection-recent a b { font-size: clamp(12px, 2.3vw, 16px); line-height: 1.2; overflow-wrap: anywhere; }
   .collection-recent-card { aspect-ratio: 5 / 7; overflow: hidden; border: 1px solid var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface-dim); }
   .collection-recent-card > img { display: block; width: 100%; height: 100%; object-fit: cover; }

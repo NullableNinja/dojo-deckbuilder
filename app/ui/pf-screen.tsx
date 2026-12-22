@@ -1,0 +1,114 @@
+// A phone screen (mobile app-feel #1, docs in the lane's design note): one task per screen. A head row, a body that is
+// the only thing that scrolls, and the screen's one action in a row of its own, so nothing pins over the content and
+// the page itself never scrolls. Phones held upright only; wider screens and short landscape lay the same children out
+// as before (the wrapper is display: contents there), so a route opts in without changing its desktop look.
+import { useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
+import { useMediaQuery } from "./use-media-query";
+import "./pf-screen.css";
+
+/** Where a route is a fixed screen: phones held upright. Short landscape keeps the page flow (and its two-column heroes). */
+export const PF_SCREEN_QUERY = "(max-width: 760px) and (min-height: 501px)";
+
+/** True where routes that opt in render as fixed screens. For DOM order only; styling belongs in pf-screen.css. */
+export function usePfScreen(): boolean {
+  return useMediaQuery(PF_SCREEN_QUERY);
+}
+
+/** The least room a screen's body needs to be worth scrolling; below it the screen falls back to the page flow. */
+const MIN_BODY = 140;
+
+/**
+ * Sizes the screen to the room left between what sits above it and the page's foot (the thumb bar, PLAY and any
+ * dock), so the document never scrolls. Measured, not guessed: the page heads above a screen differ by route. Where
+ * even a small body cannot fit beside the head and the action (a short phone with its browser bars showing), the
+ * screen falls back to the page flow with its action pinned above the bar, so the action is always on screen.
+ */
+function useFitToViewport(screen: RefObject<HTMLDivElement | null>, active: boolean) {
+  useLayoutEffect(() => {
+    const element = screen.current;
+    if (!element) return;
+    // Not a phone screen right now (a phone turned sideways, a wider window): the wrappers pass through, nothing to fit.
+    if (!active) { element.style.removeProperty("--pf-screen-height"); delete element.dataset.fit; return; }
+    let frame = 0;
+    const fit = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        // Measure at the content's own height: a frame's min-height gap under a short page is not room below the
+        // screen, and the room above and below then reads the same whether the window grew or shrank.
+        const body = element.querySelector<HTMLElement>(":scope > .pf-screen-body"), scrolled = body?.scrollTop ?? 0;
+        element.style.removeProperty("--pf-screen-height");
+        delete element.dataset.fit;
+        element.dataset.measuring = "";
+        const root = document.scrollingElement ?? document.documentElement;
+        const top = element.getBoundingClientRect().top + root.scrollTop;
+        let trailing = 0;
+        for (let box: HTMLElement = element; box.parentElement && box.parentElement !== document.body; box = box.parentElement) {
+          trailing += Math.max(0, box.parentElement.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom);
+        }
+        const height = Math.floor(window.innerHeight - top - trailing);
+        delete element.dataset.measuring;
+        const fixed = (element.querySelector<HTMLElement>(":scope > .pf-screen-head")?.offsetHeight ?? 0) + (element.querySelector<HTMLElement>(":scope > .pf-screen-action")?.offsetHeight ?? 0) + 20;
+        if (height - fixed < MIN_BODY) element.dataset.fit = "flow";
+        else element.style.setProperty("--pf-screen-height", `${height}px`);
+        if (body) body.scrollTop = scrolled; // measuring let the body grow to its content, which reset its scroll
+      });
+    };
+    fit();
+    // Anything above or below the screen can change size (fonts, images, a wrapped tab row): watch the page and every
+    // box the screen sits in. A fit that lands on the same height fires nothing, so this settles at once.
+    const observer = new ResizeObserver(fit);
+    observer.observe(document.body);
+    for (let box = element.parentElement; box && box !== document.body; box = box.parentElement) observer.observe(box);
+    // The head and action rows too: an action whose buttons arrive after the first fit (a portal) changes the room left.
+    element.querySelectorAll<HTMLElement>(":scope > :is(.pf-screen-head, .pf-screen-action)").forEach((row) => observer.observe(row));
+    window.addEventListener("resize", fit);
+    return () => { cancelAnimationFrame(frame); observer.disconnect(); window.removeEventListener("resize", fit); };
+  }, [screen, active]);
+}
+
+const SCROLL_STATE = "pfScreenScroll";
+
+/** The body's scroll belongs to its history entry: Back to a screen finds it where it was; a new visit starts at the top. */
+function useScrollMemory(body: RefObject<HTMLDivElement | null>, active: boolean) {
+  useLayoutEffect(() => {
+    const element = body.current;
+    if (!element || !active) return;
+    const saved = window.history.state?.[SCROLL_STATE];
+    // The body can scroll only once the screen has measured itself, a frame or two after mounting: keep trying until
+    // it lands (or a half-second passes), and save nothing meanwhile, so an early 0 never overwrites the entry.
+    let restoring = typeof saved === "number" && saved > 0, tries = 0, frame = 0;
+    const restore = () => {
+      element.scrollTop = saved;
+      if (Math.abs(element.scrollTop - saved) < 2 || ++tries > 30) restoring = false;
+      else frame = requestAnimationFrame(restore);
+    };
+    if (restoring) frame = requestAnimationFrame(restore);
+    let timer = 0;
+    const remember = () => {
+      if (restoring) return;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => window.history.replaceState({ ...(window.history.state ?? {}), [SCROLL_STATE]: element.scrollTop }, "", window.location.href), 150);
+    };
+    element.addEventListener("scroll", remember, { passive: true });
+    // Leaving drops a save still waiting: the address may already be the next page's.
+    return () => { cancelAnimationFrame(frame); clearTimeout(timer); element.removeEventListener("scroll", remember); };
+  }, [body, active]);
+}
+
+/**
+ * One phone screen: `head` (optional), the scrolling `children`, and the screen's `action` (optional). It may stay
+ * mounted when the page is not a screen (a phone turned sideways): its wrappers then pass through (display: contents)
+ * and it measures nothing, so a page that renders it in both modes keeps one tree and its state across a turn.
+ */
+export function PfScreen({ head, action, children, className = "" }: { head?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
+  const screen = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const active = usePfScreen();
+  useFitToViewport(screen, active);
+  useScrollMemory(body, active);
+  return <div ref={screen} className={`pf-screen ${className}`.trim()}>
+    {head && <div className="pf-screen-head">{head}</div>}
+    <div ref={body} className="pf-screen-body">{children}</div>
+    {action && <div className="pf-screen-action">{action}</div>}
+  </div>;
+}

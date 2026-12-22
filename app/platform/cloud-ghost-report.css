@@ -7,5 +7,5 @@
   .ghost-report__button[aria-pressed="true"] { border-style: dashed; color: var(--pf-muted); transform: none; box-shadow: none; }
   .ghost-report__note { color: var(--pf-ink-soft); font-size: 13px; line-height: 1.35; }
   .ghost-report__note:empty { display: none; }
-  @media (prefers-reduced-motion: reduce) { .ghost-report__button { transition: none; } .ghost-report__button:hover { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .ghost-report__button { transition: none; } @media (hover: hover) { .ghost-report__button:hover { transform: none; } } }
 }

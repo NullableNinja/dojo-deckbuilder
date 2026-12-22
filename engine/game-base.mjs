@@ -5,7 +5,7 @@ import { applyHouseRuleCosts, effectiveDefinition, pooledDecks, resolveTableOpti
 import { guaranteePriceCap } from "./economy/market-guarantees.mjs";
 import { applyCustomCards, marketRules } from "./custom-cards.mjs";
 import { openingPacks } from "./economy/opening-pack.mjs";
-import { perksMaxHp, perkTable, perksOpeningSpeed, refineInstance, refinedOpeningRow, runPerkAbility, seatUpgradeCardProblems, seatUpgradesFor } from "./seat-upgrades.mjs";
+import { perksMaxHp, perkTable, perksOpeningSpeed, refineInstance, refinedOpeningRow, runPerkAbility, seatUpgradeCardProblems, seatUpgradesFor, UNBLOCKABLE_BELOW_THIRD } from "./seat-upgrades.mjs";
 
 import { Rng } from "./rng.mjs";
 import { actsBefore, tempoBonus, tempoRule } from "./tempo.mjs";
@@ -46,6 +46,7 @@ export class Game {
     this.round = 1; this.roundLimitReached = false; this.turns = 0; this.winner = null; this.reason = "";
     this.events = []; this.decisions = []; this.lastPresentedChoice = null; this.cardStats = new Map(); this.marketPurchasedThisRound = false;
     this.shuffleStats = Game.emptyShuffleStats();
+    this.reportOnlyEvents = 0;
     this.invariantFailure = null;
     this.phase = this.definition.turn.phases[0]; this.activePlayer = 0; this.turnOrder = Array.from({ length: this.playerCount }, (_, index) => index); this.turnOrderPosition = 0; this.pendingChoice = null; this.choiceQueue = []; this.declaredAttack = null; this.status = "active";
     this.telemetry = {
@@ -225,7 +226,12 @@ export class Game {
    * How many events the match record holds: the event log without shuffle reports. Anything that keys a decision on
    * the log's length (the bots' replay-safe randomness) reads this, so reporting shuffles never changes how anyone plays.
    */
-  recordedEventCount() { return this.events.length - this.shuffleStats.total; }
+  recordedEventCount() { return (this.eventCountBefore?.recorded ?? 0) + this.events.length - this.shuffleStats.total - this.reportOnlyEvents; }
+  /** The event log's length without report-only lines: what the boss memo keys on (engine/bots/boss-memo.mjs). */
+  decisionLogLength() { return (this.eventCountBefore?.decisions ?? 0) + this.events.length - this.reportOnlyEvents; }
+  /** Log a line that only explains (mat-clunky PR 3): like a shuffle report it goes straight to the log, so it never
+   * moves the bots' log-keyed choices or the lifecycle telemetry. */
+  report(event) { this.reportOnlyEvents += 1; this.events.push({ ...event, round: event.round ?? this.round }); }
 
   /**
    * The generic shuffle effect (core.shuffle; Second Printing programs: action "shuffleDeck"): a seat's deck, with its
@@ -343,8 +349,50 @@ export class Game {
 
   /** Run the perk abilities that listen to this moment (Opening Strike at the start of a turn, a Signature Move at promotion). */
   runPerks(player, moment) {
-    const table = perkTable((target, status) => this.addStatus(target, status));
+    const table = perkTable((target, status) => this.addStatus(target, status), {
+      offerRedraw: (seat, amount) => this.offerFieldPrep(seat, amount),
+      survive: (seat) => { seat.lastStandReady = true; },
+      readTheRoom: (seat) => this.readTheRoom(seat),
+      isOpponentTurn: (seat) => this.activePlayer !== seat.id,
+    });
     for (const done of this.perksOf(player).map((perk) => runPerkAbility(perk, moment, player, player.effectUsage.game, table)).filter(Boolean)) this.emit({ type: "perk", player: player.id, moment, ...done });
+  }
+
+  /** Last Stand (the Personnel Track): a hit that would take the fighter's last HP leaves them at 1 instead, once. */
+  lastStand(defender, damage) {
+    if (damage <= 0 || damage < defender.hp) return damage;
+    this.runPerks(defender, "wouldBeKnockedOut");
+    if (!defender.lastStandReady) return damage;
+    delete defender.lastStandReady;
+    return defender.hp - 1;
+  }
+
+  /** Field Prep: offer the hand, one card at a time, to go under the deck for a fresh draw ("done" keeps the rest). */
+  offerFieldPrep(player, remaining) {
+    if (!player.hand.length || remaining <= 0) return;
+    this.offerChoice({ kind: "field-prep", playerId: player.id, remaining, options: [{ id: "done", label: "Keep this hand" }, ...player.hand.map((card) => ({ id: card.instanceId, label: card.name }))] });
+  }
+
+  resolveFieldPrep(pending, selected) {
+    const player = this.players[pending.playerId];
+    this.pendingChoice = null;
+    if (selected === "done") return true;
+    const card = player.hand.find((candidate) => candidate.instanceId === selected);
+    if (!card) return false;
+    remove(player.hand, card);
+    player.deck.unshift(card);
+    this.draw(player, 1);
+    this.emit({ type: "field-prep", player: player.id, card: card.catalogId });
+    this.offerFieldPrep(player, pending.remaining - 1);
+    return true;
+  }
+
+  /** Read the Room: the acting opponent's likeliest opening Attack (their strongest Attack in hand), shown to `player`. */
+  readTheRoom(player) {
+    const opponent = this.players[this.activePlayer];
+    const attacks = (opponent?.hand ?? []).filter((card) => card.subtype === "Attack");
+    const likeliest = attacks.reduce((best, card) => (!best || attackPower(card) > attackPower(best) ? card : best), null);
+    this.emit({ type: "perk-read", player: player.id, opponent: opponent?.id ?? null, card: likeliest?.catalogId ?? null, zone: likeliest?.zone ?? null });
   }
 
   /** A seat that refined a card gets the refinement on the copy it buys. */
@@ -1950,6 +1998,20 @@ export class Game {
   // through the Reversal window: it is played outside its owner's turn, so it generates no
   // Focus, draws no Flow card and stays out of that player's turn sequence. `openWindows` is set
   // by the choice pipeline so a Block can open the Reversal window afterwards.
+  /**
+   * An Attack card leaves the hand for the played pile. A card play (not a repeated strike) counts as a play, and one
+   * that is not a Reversal also pays its printed Focus and counts toward the turn's Attacks, zones, plays (rules:
+   * Four-Card Mastery) and Kicks.
+   */
+  countAttackPlay(attacker, card, zone, { reversal, cardPlay }) {
+    remove(attacker.hand, card); attacker.played.push(card); if (cardPlay) attacker.plays += 1;
+    if (reversal || !cardPlay) return;
+    attacker.focus += focus(card); this.telemetry.focusGenerated += focus(card);
+    attacker.attackCount += 1; attacker.turnStats.attacked = true; attacker.turnStats.zones.add(zone ?? "Mid");
+    attacker.turnStats.playsThisTurn = (attacker.turnStats.playsThisTurn ?? 0) + 1;
+    if ((card.tags ?? []).includes("Kick")) attacker.turnStats.kickCount = (attacker.turnStats.kickCount ?? 0) + 1;
+  }
+
   resolveAttack(attacker, defender, card, { useTempo = true, defenseCard, zone, reactionPrevention = 0, reactionAttackModifier = 0, reactionDefense = 0, reversal = false, declared = false, openWindows = false, strike = {} } = {}) {
     if (!card || !attacker.hand.includes(card)) return null;
     this.declaredAttack = null;
@@ -1963,15 +2025,8 @@ export class Game {
     // A repeated strike (a ruleset's bounded repeat of this Attack) is not another card play: no play count, printed
     // Focus, Attack count, attacker XP, Flow draw or "card played" event of its own.
     const cardPlay = !strike.repeated;
-    remove(attacker.hand, card); attacker.played.push(card); if (cardPlay) attacker.plays += 1;
     const firstAttackInZoneThisTurn = !reversal && !attacker.turnStats.zones.has(zone ?? "Mid");
-    if (!reversal && cardPlay) {
-      attacker.focus += focus(card); this.telemetry.focusGenerated += focus(card);
-      attacker.attackCount += 1; attacker.turnStats.attacked = true; attacker.turnStats.zones.add(zone ?? "Mid");
-      // Attacks are cards played this turn (rules: Four-Card Mastery counts them).
-      attacker.turnStats.playsThisTurn = (attacker.turnStats.playsThisTurn ?? 0) + 1;
-      if ((card.tags ?? []).includes("Kick")) attacker.turnStats.kickCount = (attacker.turnStats.kickCount ?? 0) + 1;
-    }
+    this.countAttackPlay(attacker, card, zone, { reversal, cardPlay });
     if (!declared) defender.turnStats.incomingAttackCount = (defender.turnStats.incomingAttackCount ?? 0) + 1;
     const strikeMatch = { card, zone, targetId: defender.id };
     const grantedFlow = !reversal && this.takeStatuses(attacker, "grantFlow", "nextAttack", strikeMatch).length > 0;
@@ -2069,13 +2124,16 @@ export class Game {
     const piercing = (context.piercing ?? 0) + this.statusValue(attacker, "piercing");
     const piercedArmor = Math.max(0, Math.min(piercing, armor));
     const prevention = (defenseContext.damagePrevention ?? 0) + this.statusValue(defender, "preventDamage") + reactionPrevention;
-    const block = Math.max(0, unpiercedBlock - piercedArmor);
+    // A Signature Finisher (the Personnel Track) cannot be blocked while the defender is at a third of their HP or less.
+    const unblockable = Boolean(this.combat?.marks?.includes(`mark:${UNBLOCKABLE_BELOW_THIRD}`)) && defender.hp <= defender.maxHp / 3;
+    const block = unblockable ? 0 : Math.max(0, unpiercedBlock - piercedArmor);
     const unreduced = Math.max(this.definition.combat.damageFloor, attack - block - prevention);
     // Character damage reduction ("when you would take 4 or more damage", "the first time each round you are Hit").
     const nativeDamage = unreduced > 0 ? Math.max(this.definition.combat.damageFloor, this.characterEvent(defender, "damageIncoming", { attacker, card, damage: unreduced }).damage) : unreduced;
-    const damage = this.trainingDamage?.(attacker, defender, card, nativeDamage) ?? nativeDamage;
+    const beforeLastStand = this.trainingDamage?.(attacker, defender, card, nativeDamage) ?? nativeDamage;
+    const damage = this.lastStand(defender, beforeLastStand);
     defender.hp = Math.max(0, defender.hp - damage); if (damage > 0) { defender.lastDamagedBy = attacker.id; defender.lastTurnWasHit = true; if (!reversal) attacker.turnStats.dealtCombatDamageThisTurn = true; if (defender.hp === 0) defender.knockedOutBy = { player: attacker.id, card: card.catalogId }; }
-    const breakdown = { attackParts: attackParts.list(), blockParts: blockParts.list(), prevented: Math.max(0, Math.min(prevention, attack - block)) + (unreduced - damage), piercing: piercedArmor };
+    const breakdown = { attackParts: attackParts.list(), blockParts: blockParts.list(), prevented: Math.max(0, Math.min(prevention, attack - block)) + (unreduced - beforeLastStand), piercing: piercedArmor, ...(beforeLastStand > damage ? { lastStand: beforeLastStand - damage } : {}) };
     // A ruleset may follow this strike with another of the same Attack: its "after it resolves" effects wait for the last.
     const lastStrike = !this.anotherStrikeFollows?.(attacker, defender, card);
 
@@ -3025,6 +3083,7 @@ export class Game {
       if (selected === "destroy") { this.destroyCard(player, card); this.characterEvent(player, "junkDestroyed", { card }); }
       return true;
     }
+    if (pending.kind === "field-prep") return this.resolveFieldPrep(pending, selected);
     if (pending.kind === "cycle-discard-draw") {
       const player = this.players[pending.playerId];
       if (selected !== "skip") {
@@ -3116,6 +3175,7 @@ export class Game {
   }
 
   defaultChoice() {
+    if (this.pendingChoice?.kind === "field-prep") return { optionId: "done" };
     if (["attack-zone", "card-movement", "cycle-discard-draw", "deck-look", "zone-choice", "hit-choice", "incoming-attack-choice", "equipment-toggle", "discard-or-destroy"].includes(this.pendingChoice?.kind)) return { optionId: this.pendingChoice.options[0].id };
     if (this.pendingChoice?.kind === "reaction") return { optionId: "pass" };
     if (this.pendingChoice?.kind === "structured") return { optionId: this.pendingChoice.options[0].id };

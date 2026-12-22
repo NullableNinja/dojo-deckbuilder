@@ -5,7 +5,7 @@
 // story with its payroll. A finished run files a commendation; every fighter keeps their own Field Test record, and
 // fighters who reach the references floor vouch for later runs with extra Max HP.
 // Ladder v2 (docs/ladder-v2/contract.md): half floors between the floors (a landing, a fork into two routes, the
-// merchant, a Coffee Break and the door), grudge matches off the clock, the Infirmary's choice, Petty Cash, elite twists
+// merchant, a Coffee Break and the door), grudge matches off the clock, the Infirmary's choice, Per Diem, elite twists
 // and boss Cases, and the day's Building Notice. Every stop is drawn from what app/ladder/ladder-run.ts deals; nothing here
 // reads a card, event or layout ID.
 //
@@ -35,6 +35,7 @@ import { readTempContracts } from "./hiring/temp-contract-save";
 import { replaceRoute } from "../shell/routing";
 import { fileDirectedLadderPay } from "./ladder-objective-pay";
 import { RunView } from "./ladder-run-view";
+import { scrollPageTo } from "../ui/page-scroll";
 
 /** The page's hero: its title (where focus lands after a run starts), the intro and, on wide screens, the Timesheet. */
 function LadderHero({ title, intro, timesheet, best }: { title: RefObject<HTMLHeadingElement | null>; intro: boolean; timesheet: boolean; best: FieldBest }) {
@@ -79,7 +80,7 @@ export function FieldTestPage({ view = "climb" }: { view?: LadderVariant }) {
     save(patch ? { ...fresh, ...patch } : fresh);
     if (view !== "climb") replaceRoute({ page: "fieldtest" });
     if (compact) requestAnimationFrame(() => {
-      window.scrollTo({ top: 0, behavior: "instant" });
+      scrollPageTo(0, "instant");
       title.current?.focus({ preventScroll: true });
     });
   };

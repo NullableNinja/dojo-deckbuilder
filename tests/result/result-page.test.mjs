@@ -11,7 +11,7 @@ import { decidedItWords, tapeRows, turningPoint, turningPointRows } from "../../
 import { tableMatSource } from "../helpers/mat-source.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
-const base = { won: true, round: 7, opponent: "Blurred Monk", caseNo: "0413", comic: true, sensei: true, replay: true };
+const base = { won: true, round: 7, opponent: "Blurred Monk", comic: true, sensei: true, replay: true };
 const KINDS = [undefined, "daily", "orientation", "case", "story", "story-mode", "saga", "field-test", "weekly", "exam", "contract"];
 
 test("every mode has exactly one primary, and at most one secondary", () => {
@@ -234,7 +234,7 @@ test("one receipt: a verdict's own pay folds into the result's total, Merit stat
   const refused = { ...slip(0), eligible: false, reason: "too-short" };
   assert.equal(combinePayrolls([refused]).reason, "too-short", "nothing paid: the refusal is kept");
   assert.equal(combinePayrolls([refused, slip(40)]).merit, 40);
-  for (const file of ["app/today/job-verdict.tsx", "app/today/quarterly-review-panel.tsx"]) assert.match(read(file), /<FoldPay /, `${file} folds its pay into the result`);
+  for (const file of ["app/today/job-verdict.tsx", "app/today/quarterly-verdict.tsx"]) assert.match(read(file), /<FoldPay /, `${file} folds its pay into the result`);
 });
 
 test("the Instant Replay opened from a result leads back to it", () => {

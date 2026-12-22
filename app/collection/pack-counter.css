@@ -39,7 +39,7 @@
   .pack-counter-missing a { display: flex; align-items: center; color: var(--pf-ink); }
   /* UX-15: the counter's one button runs the panel's full width under the meter and the bag. */
   .pack-counter-hero .button.pack-counter-open { border-color: var(--pf-action-on-stage); color: var(--pf-on-action-on-stage); background: var(--pf-action-on-stage); }
-  .pack-counter-hero .button.pack-counter-open:hover { background: color-mix(in srgb, var(--pf-action-on-stage) 82%, #fff); }
+  @media (hover: hover) { .pack-counter-hero .button.pack-counter-open:hover { background: color-mix(in srgb, var(--pf-action-on-stage) 82%, #fff); } }
   .pack-counter-open { grid-column: 1 / -1; display: grid !important; justify-items: start; gap: 4px; width: 100%; min-height: 60px; padding: 10px 18px; text-align: left; }
   .pack-counter-open.is-one-line { justify-items: center; padding-inline: 12px; text-align: center; }
   .pack-counter-open.is-one-line > span { font-size: clamp(18px, 5vw, 26px); white-space: nowrap; }
@@ -104,7 +104,9 @@
 @layer responsive {
   /* Phones (W2-20): the counter as a game screen. One column: the series, then the bag big and centred (a swipe on it
      changes series), ‹ 2 / 9 ›, and the one button. */
-  @media (max-width: 700px) {
+  /* Up to 760px on an upright phone too: there the counter is a phone screen (app/ui/pf-screen.tsx), whose hero is one
+     column; two desktop columns would scatter its lines and the bag. */
+  @media (max-width: 700px), (max-width: 760px) and (min-height: 501px) {
     .pack-counter-hero { container-type: inline-size; grid-template-columns: minmax(0, 1fr); justify-items: stretch; padding: 18px 14px; gap: 12px; }
     .pack-counter-bag { justify-self: center; padding: 6px 0 2px; touch-action: pan-y; transform: rotate(3deg); }
     /* 70% of the screen, but never wider than the counter itself (a 360px phone's counter is narrower than 70vw + tilt). */
@@ -124,6 +126,13 @@
     .pack-counter-hero { overflow: clip; }
     .pack-counter-open { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 3; }
   }
+  /* Sideways (mobile re-score #6): the bag keeps the right-hand column down the counter's height and the Open button
+     pins in the left-hand column, under the series lines, so it is on the first screen and never on the bag. */
+  @media (min-width: 640px) and (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
+    .pack-counter-hero { align-items: start; }
+    .pack-counter-bag { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+    .pack-counter-hero > :not(.pack-counter-bag) { grid-column: 1; }
+  }
   @media (max-width: 600px) {
     .series-binder { padding: 12px; }
     .series-binder-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -132,4 +141,20 @@
     :root:not([data-motion="reduced"]) .pack-counter-bag .paper-bag { animation: pack-counter-bag-in .22s ease-out; }
   }
   @keyframes pack-counter-bag-in { from { opacity: .4; transform: translateY(8px) scale(.96); } }
+}
+
+/* Phones held upright (mobile app-feel #1): the Packs tab is a screen (app/ui/pf-screen.tsx). The counter, the series
+   and what was collected lately scroll in its body; Open is the action row, in the layout, never pinned over the bag. */
+@layer responsive {
+  @media (max-width: 760px) and (min-height: 501px) {
+    .pack-counter.is-screen { margin-bottom: 0; }
+    .pf-screen-action .pack-counter-open { position: static; }
+    /* The bag's size comes from the room the screen's body has (cqh), so a short phone still shows it whole. */
+    .pack-counter.is-screen .pack-counter-bag .paper-bag { --bag-w: min(70vw, 260px, 78cqi, max(110px, 55cqh * .68)); }
+    /* The bag follows the series' name and count, so the hero is on the first screen; the pack's contents, the next
+       unlock and the wallet come after it (the copy box gives its lines to the hero's single column). */
+    .pack-counter.is-screen .pack-counter-copy { display: contents; }
+    .pack-counter.is-screen .pack-counter-hero > :is(.pack-counter-bag, .pack-counter-step) { order: 1; }
+    .pack-counter.is-screen .pack-counter-copy > :is(.pack-counter-contents, .pack-counter-next) { order: 2; }
+  }
 }

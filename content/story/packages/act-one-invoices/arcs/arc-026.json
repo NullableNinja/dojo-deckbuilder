@@ -7,19 +7,21 @@
   ],
   "act": "II",
   "cover": "covers/arc-026",
-  "tease": "Mr. Clip has been promoted. He does not look happy.",
+  "tease": "Mr. Clip was on the retirement list. Now the office has promoted him instead. He does not look happy.",
   "opensAfter": {
     "arcComplete": "arc-036"
   },
   "introducedIn": null,
-  "status": "coming-soon",
+  "status": "live",
   "chapters": [
-    "ch-026-1",
-    "ch-026-2",
-    "ch-026-3",
-    "ch-026-4"
+    "ch-026-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-031",
+      "tease": "Sentry Bobby at the front door has asked to be counted as a person, not a fixture."
+    }
+  ],
   "keepsake": {
     "offer": 3
   },
@@ -33,5 +35,6 @@
       }
     ]
   },
-  "path": "key"
+  "path": "key",
+  "format": "case"
 }

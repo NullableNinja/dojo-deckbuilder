@@ -34,13 +34,13 @@ const WATCH_KEY = saveKey("paper-fu-field-test-watch");
 const readWatch = () => { try { return saveStorage.getItem(WATCH_KEY) !== "off"; } catch { /* storage blocked or the record unreadable: use the fallback */ return true; } };
 const writeWatch = (on: boolean) => { try { saveStorage.setItem(WATCH_KEY, on ? "on" : "off"); } catch { /* a per-browser convenience only */ } };
 
-/** The run's kit. On a phone it folds under one line (HP, rerolls, Spare Uniform, Petty Cash), so the stop's choice
+/** The run's kit. On a phone it folds under one line (HP, rerolls, Spare Uniform, Per Diem), so the stop's choice
  * keeps the first screen (docs/cleanup/plan.md §2.1 #1). */
 function FoldedKit({ run, compact }: { run: FieldRun; compact: boolean }) {
   if (!compact) return <Kit run={run} />;
   const spares = run.spares ?? 0;
   return <details className="field-kit-fold">
-    <summary><span>Your kit</span> <small>{run.hp}/{run.maxHp} HP · {rerollsLeft(run)} reroll{rerollsLeft(run) === 1 ? "" : "s"} · {spares} Spare Uniform{spares === 1 ? "" : "s"} · {pettyCash(run)} Petty Cash</small></summary>
+    <summary><span>Your kit</span> <small>{run.hp}/{run.maxHp} HP · {rerollsLeft(run)} reroll{rerollsLeft(run) === 1 ? "" : "s"} · {spares} Spare Uniform{spares === 1 ? "" : "s"} · {pettyCash(run)} Per Diem</small></summary>
     <Kit run={run} />
   </details>;
 }
@@ -48,7 +48,7 @@ function FoldedKit({ run, compact }: { run: FieldRun; compact: boolean }) {
 function Kit({ run }: { run: FieldRun }) {
   const forge = run.forge?.specs.length ? [{ term: "Forge Five", text: `Forge Five on this run: ${run.forge.specs.length} (${run.forge.specs.map((spec) => spec.name).join(", ")}), in every bout's Market` }] : [];
   const references = (run.references ?? 0) > 0 ? [{ term: "References", text: `+${run.references} Max HP from fighters who vouched for you` }] : [];
-  const cash = [{ term: "Petty Cash", text: <><CashChip amount={pettyCash(run)} /> <small className="field-kit-note">won fights pay it; the half floors' merchants take it</small></> }];
+  const cash = [{ term: "Per Diem", text: <><CashChip amount={pettyCash(run)} /> <small className="field-kit-note">won fights pay it; the half floors' merchants take it</small></> }];
   return <><RunKitPanel kit={run} fighterName={BY_ID.get(run.fighterId)?.name ?? ""} portrait={portrait(run.fighterId)} rerolls={rerollsLeft(run)} rerollText="swap all three finds at a stop for new ones" rows={[...cash, ...forge, ...references]} nameOf={cardName} />
     <details className="field-briefing-compact"><summary>First day rules</summary><p>{floorCopy(0)?.briefing}</p></details>
   </>;
@@ -142,7 +142,10 @@ function useCommendation(run: FieldRun, best: FieldBest, save: (next: FieldRun |
     const firstPassWithFighter = passed && best.byFighter[run.fighterId]?.passed === 1;
     const share = (count: (bout: FieldRun["bouts"][number]) => boolean) => (run.bouts.length ? run.bouts.filter(count).length / run.bouts.length : 0);
     const [foughtShare, watchedShare] = [share((bout) => !bout.auto), share((bout) => Boolean(bout.auto && bout.watched))];
-    setCommendation(careerStore.get().status === "career" ? careerStore.recordFieldTestRun({ runId: run.id, floorsCleared: floorsCleared(run), passed, firstPassWithFighter, foughtShare, watchedShare, timesheetSource: run.orders ? "auto-continue" : "ladder-auto" }) : null);
+    // The watched bouts' share of their reels' 1x length, on average: the commendation counts their part by it.
+    const watched = run.bouts.filter((bout) => bout.auto && bout.watched);
+    const watchedPace = watched.length ? watched.reduce((sum, bout) => sum + (bout.pace ?? 1), 0) / watched.length : 1;
+    setCommendation(careerStore.get().status === "career" ? careerStore.recordFieldTestRun({ runId: run.id, floorsCleared: floorsCleared(run), passed, firstPassWithFighter, foughtShare, watchedShare, watchedPace, timesheetSource: run.orders ? "auto-continue" : "ladder-auto" }) : null);
     save({ ...run, commended: true });
   }, [run.id, run.status]); // eslint-disable-line react-hooks/exhaustive-deps
   return [commendation, setCommendation] as const;
@@ -167,7 +170,7 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
     ? () => { setCommendation(null); chain.runItBack(freshRun(run.fighterId)); }
     : null;
   const fightYourself = () => fightBoutByHand(run, TABLE(run));
-  const { reel, reelPlace, battling, autoError, auto, reelClosed, reelSkip, reelPace, reelBeat, reelStamp, takeOver } = useAutoBattle({ run, watch, after, save, setReport });
+  const { reel, reelPlace, battling, autoError, auto, reelClosed, reelSkip, reelPace, reelPlayed, reelBeat, reelStamp, takeOver } = useAutoBattle({ run, watch, after, save, setReport });
   // The result UI can load while the player is already watching the bout.
   const watchingBout = reel !== null;
   useEffect(() => {
@@ -194,7 +197,7 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
       {halted && <HandBackCard run={run} chain={chain} compact={compact} save={save} />}
       {halted && <OrdersLog entries={run.orderLog ?? []} limit={5} label="Last steps on orders" />}
       {chain.failed && <p className="field-auto-error" role="alert">Auto-continue could not finish that step. Nothing more was filed: try again, or take it from here.</p>}
-      {reel && <BoutReel run={run} reel={reel} place={reelPlace} chain={chain} after={after} onClose={reelClosed} onSkip={reelSkip} onPace={reelPace} onBeat={reelBeat} onTakeOver={takeOver} merit={reelStamp} />}
+      {reel && <BoutReel run={run} reel={reel} place={reelPlace} chain={chain} after={after} onClose={reelClosed} onSkip={reelSkip} onPace={reelPace} onWatched={reelPlayed} onBeat={reelBeat} onTakeOver={takeOver} merit={reelStamp} />}
       {report && !reel && run.status === "active" && !chain.running && <button type="button" className="button primary field-chain-from-report" onClick={() => { setReport(null); chain.beginWith(run); }}>Auto-continue from here <span aria-hidden="true">⇥</span></button>}
       {!reel && !chain.running && <LadderObjectiveAwards run={run} />}
       <Suspense fallback={<p className="mat-loading paper-stack" role="status">Opening the report…</p>}>

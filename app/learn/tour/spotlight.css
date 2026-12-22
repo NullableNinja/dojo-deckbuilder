@@ -13,13 +13,13 @@
 .tour-ring polygon { fill: none; stroke: var(--pf-tour-ring); stroke-width: 3; stroke-linejoin: miter; }
 
 /* The guide's note: a paper card with tape, owned by the overlay. */
-.tour-note {
+.tour-note, .tour-coach {
   position: absolute; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; align-items: start; box-sizing: border-box;
   max-width: calc(100% - 32px); padding: 14px 14px 10px 12px; pointer-events: auto;
   border: 2px solid var(--pf-stage-edge); border-radius: 3px 10px 5px 8px; color: var(--pf-ink); background: var(--pf-surface-raised);
   box-shadow: 4px 5px 0 var(--pf-brass), 0 16px 36px rgba(0, 0, 0, .32);
 }
-.tour-note.is-above, .tour-note.is-below, .tour-note.is-between, .tour-note.is-centre { width: min(440px, calc(100% - 32px)); }
+.tour-note:is(.is-above, .is-below, .is-between, .is-centre) { width: min(440px, calc(100% - 32px)); }
 .tour-note-tape { position: absolute; top: -10px; left: 50%; width: 82px; height: 18px; margin-left: -41px; background: color-mix(in srgb, var(--pf-brass) 50%, transparent); transform: rotate(-3deg); }
 /* The name may use half the gap on each side of the portrait column, so a one-word name ("Formless") never breaks
    inside the word on a phone, where the column is 44px. */
@@ -28,13 +28,13 @@
 .tour-guide-name { max-width: 100%; color: var(--pf-ink-soft); font: 700 9px/1.1 var(--pf-mono); letter-spacing: .02em; text-align: center; text-transform: uppercase; overflow-wrap: anywhere; }
 .tour-guide { display: grid; place-items: center; width: 56px; height: 56px; overflow: hidden; border: 2px solid var(--pf-stage-edge); border-radius: 50%; color: var(--pf-on-blue); background: var(--pf-stage); font: 400 24px/1 var(--pf-display); }
 .tour-guide img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 10%; }
-.tour-note-copy { display: grid; gap: 6px; min-width: 0; }
+.tour-note-copy, .tour-coach-copy { display: grid; gap: 6px; min-width: 0; }
 .tour-eyebrow { color: var(--pf-brass-text); font: 700 11px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
 .tour-count { white-space: nowrap; }
 .tour-note h2 { margin: 0; font: 400 21px/1.05 var(--pf-display); text-transform: uppercase; }
-.tour-note h2:focus { outline: none; }
-.tour-note h2:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
-.tour-note p { margin: 0; font-size: 15px; line-height: 1.42; }
+.tour-layer h2:focus { outline: none; }
+.tour-layer h2:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+.tour-layer p { margin: 0; font-size: 15px; line-height: 1.42; }
 
 /* Progress dots: one per step, the current one stamped. Screen readers hear "Step 3 of 13" instead. */
 .tour-dots { display: flex; flex-wrap: wrap; gap: 5px; margin: 2px 0 0; padding: 0; list-style: none; }
@@ -47,11 +47,11 @@
   min-width: 88px; min-height: 44px; padding: 0 18px; border: 2px solid var(--pf-stage-edge); border-radius: 8px 4px 8px 5px; cursor: pointer;
   color: var(--pf-on-action); background: var(--pf-action); box-shadow: 2px 3px 0 var(--pf-stage-edge); font: 400 17px/1 var(--pf-display); text-transform: uppercase;
 }
-.tour-next:hover, .tour-chip-action:hover { background: var(--pf-action-deep); }
+@media (hover: hover) { :is(.tour-next, .tour-chip-action):hover { background: var(--pf-action-deep); } }
 .tour-quiet { min-width: 44px; min-height: 44px; padding: 0 6px; border: 0; cursor: pointer; color: var(--pf-ink-soft); background: none; font: 700 12px/1 var(--pf-label); letter-spacing: .06em; text-decoration: underline; text-transform: uppercase; }
 .tour-quit { margin-inline-start: 4px; border-inline-start: 1px solid var(--pf-line-strong); padding-inline-start: 10px; }
 .tour-do-hint { color: var(--pf-ink-soft); font: 700 12px/1.2 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; }
-.tour-next:focus-visible, .tour-quiet:focus-visible, .tour-chip-action:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+:is(.tour-next, .tour-quiet, .tour-chip-action):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 
 /* The pointer from the note to what it means (above or below the target). */
 .tour-pointer { position: absolute; width: 18px; height: 18px; margin-left: -9px; border: solid var(--pf-stage-edge); background: var(--pf-surface-raised); transform: rotate(45deg); }
@@ -59,13 +59,27 @@
 .tour-pointer--below { top: -11px; border-width: 2px 0 0 2px; }
 
 /* A note that cannot fit beside its target folds to a strip at the far edge; "More" opens the words. */
-.tour-note.is-strip-top, .tour-note.is-strip-bottom { grid-template-columns: 40px minmax(0, 1fr); padding: 8px 10px; }
-.tour-note.is-strip-top .tour-guide, .tour-note.is-strip-bottom .tour-guide { width: 40px; height: 40px; }
-.tour-note.is-folded .tour-guide-name { display: none; }
-.tour-note.is-folded .tour-dots { display: none; }
+.tour-note:is(.is-strip-top, .is-strip-bottom) { grid-template-columns: 40px minmax(0, 1fr); padding: 8px 10px; }
+.tour-note:is(.is-strip-top, .is-strip-bottom) .tour-guide { width: 40px; height: 40px; }
+.tour-note.is-folded :is(.tour-guide-name, .tour-dots) { display: none; }
 /* Folded, the note keeps the step's action in one line (its brief) and puts its buttons on one row. */
 .tour-note p.tour-brief { font-weight: 600; line-height: 1.3; }
 .tour-note.is-folded:has(.tour-brief) .tour-actions { gap: 0 4px; }
+
+/* The coach strip (the mat's guided match): one slim paper strip that stands on the dock's buttons, covering only the
+   dock's own prompt line, so the HP row, the hand and the button stay in view. The guide's portrait, "Step n of m",
+   More, Pause and Skip tour share its top row; the action is a bold line under it, then the lesson in quieter ink, cut
+   to three lines; More opens every word. Light and dark come from the same tokens as the note. */
+.tour-layer .tour-coach { display: block; padding: 2px 6px 8px 10px; }
+.tour-coach .tour-guide { width: 36px; height: 36px; }
+.tour-coach-head, .tour-coach-actions { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.tour-coach-head .tour-eyebrow { flex: 1; }
+.tour-coach h2 { margin: 0; font: 700 15px/1.3 var(--pf-sans); }
+.tour-coach-lead { max-height: 4.26em; overflow: hidden; color: var(--pf-ink-soft); }
+
+/* A choice the step shows as unavailable (a target's othersNote): a paper tag over it, drawn above the scrim so it reads
+   at full contrast in both themes; the choice itself is aria-disabled and its number key does nothing. */
+.tour-tag { position: absolute; padding: 4px 10px; border: 2px solid var(--pf-stage-edge); border-radius: 999px; color: var(--pf-ink); background: var(--pf-surface-raised); font: 700 13px/1.2 var(--pf-label); white-space: nowrap; transform: translate(-50%, -50%); }
 
 /* The chip while the tour waits for the match, or while it is paused. The page stays live around it. */
 /* Between two steps while a hit plays out: clear, but it takes every tap (app/learn/tour/spotlight-overlay.tsx TourShield). */
@@ -86,7 +100,7 @@
 /* Motion: the ring glides to its next place and breathes once; the note fades in. Never under reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
   .tour-layer:not(.is-still) .tour-ring { transition: left .18s ease, top .18s ease, width .18s ease, height .18s ease; animation: tour-breathe .9s ease-out 1; }
-  .tour-layer:not(.is-still) .tour-note { animation: tour-note-in .2s ease-out both; }
+  .tour-layer:not(.is-still) :is(.tour-note, .tour-coach) { animation: tour-note-in .2s ease-out both; }
 }
 @keyframes tour-breathe { 40% { transform: scale(1.04); } }
 @keyframes tour-note-in { from { opacity: 0; } }

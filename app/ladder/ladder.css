@@ -3,7 +3,7 @@
 
 .field-pick h2 { margin: 26px 0 12px; font: 400 clamp(24px, 3vw, 34px)/1 var(--pf-display); text-transform: uppercase; }
 .field-pick li > button { display: grid; gap: 6px; justify-items: center; width: 100%; min-height: 44px; padding: 8px 8px 10px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow-paper); cursor: pointer; font: inherit; text-align: center; transition: transform .15s ease; }
-.field-pick li > button:hover { transform: translateY(-3px); }
+@media (hover: hover) { .field-pick li > button:hover { transform: translateY(-3px); } }
 .field-pick li > button > .pf-face { width: 100%; }
 
 .field-board { display: grid; grid-template-columns: 280px minmax(0, 1fr); grid-template-areas: "track track" "kit stage" "kit abandon"; gap: 18px 24px; }
@@ -29,7 +29,7 @@
   .field-board { grid-template-columns: 1fr; grid-template-areas: "track" "stage" "kit" "abandon"; }
   .field-stage { padding: 18px 16px; }
 }
-@media (prefers-reduced-motion: reduce) { .field-stamp { animation: none; } .field-pick li > button { transition: none; } .field-pick li > button:hover, .field-pick li > button.is-chosen { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .field-stamp { animation: none; } .field-pick li > button { transition: none; } .field-pick li > button.is-chosen { transform: none; } @media (hover: hover) { .field-pick li > button:hover { transform: none; } } }
 :root[data-motion="reduced"] .field-stamp { animation: none; }
 /* The Timesheet's brass meter runs along the foot of the header, and stays when the header compacts during a run. */
 .field-page > .page-hero > .field-timesheet { flex-basis: 100%; order: 3; }
@@ -152,7 +152,7 @@
 }
 @media (max-width: 860px) {
   /* The Take reward button sits in the flow until an offer is picked: keep the Top button off it. */
-  body:has(.field-reward-accept) .back-to-top { display: none; }
+  body[data-shows-field-reward-accept] .back-to-top { display: none; }
 }
 /* LD2: on a portrait phone the bout bar leads with one choice. The lead (Fight it yourself; the reel at a grudge match)
    takes the whole first row, its pay chip beside it; Auto-battle and Auto-continue share the second row as quieter
@@ -263,10 +263,13 @@
   /* A finished run: the report is the page; its buttons stay in reach. */
   .field-page--ended .ladder-map, .field-page--ended .field-kit-fold { display: none; }
   .field-page--ended .field-board { grid-template-areas: "stage"; }
-  :root:has(.field-page--ended .field-end > .field-actions) { --pf-pinned-dock-height: 120px; } /* two rows (A11Y-K1) */
+  :root[data-shows-field-ended-actions] { --pf-pinned-dock-height: 120px; } /* two rows (A11Y-K1) */
   .field-page--ended .field-end > .field-actions { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 5; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow-paper); }
   .field-page--ended .field-end > .field-actions > :first-child { grid-column: 1 / -1; }
   .field-page--ended .field-end > .field-actions > .button { width: 100%; }
+  /* A mode not open yet (Personnel Files before its Clearance Level) is a quiet label, not a button: centred in its cell
+     and free to wrap, so it never spills over the button beside it. */
+  .field-page--ended .field-end > .field-actions > .mode-locked { place-content: center; min-width: 0; min-height: 44px; text-align: center; overflow-wrap: anywhere; }
 
   /* The merchant: two offers a row, its shop line and keeper on fewer lines. */
   .field-page--run .lstop-shop { margin-top: 8px; padding: 12px; }
@@ -359,7 +362,7 @@
 
 /* Auto-continue keeps the board on screen at every width (ladder-chain-split.css lays out the split stage); the page
    only stops scroll anchoring while it plays, which would scroll the bar away as the log and stamps grow. */
-html:has(.field-board.is-chain-split) { overflow-anchor: none; }
+html[data-shows-chain-split] { overflow-anchor: none; }
 
 /* The Auto-continue switch in a hand-started auto-battle's reel (owner: it must be reachable while the bout plays). */
 .field-chain-after { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
@@ -406,4 +409,25 @@ html:has(.field-board.is-chain-split) { overflow-anchor: none; }
 @media (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
   .field-bout-choice { gap: 6px; }
   .field-pay-chip { padding-block: 0; font-size: 10px; }
+}
+
+/* Phones held sideways (mobile re-score #6): the three climbs are one line each (their notes are in the Building Notice
+   and the hero card), and the pick's heading sits closer, so the first-visit Clock in and the roster's top reach the
+   first screen. */
+@media (min-width: 640px) and (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
+  .field-variants { margin-bottom: 8px; }
+  .field-variants a { min-height: 44px; }
+  .field-variants small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .field-pick h2 { margin: 10px 0 8px; }
+}
+
+/* Phones held upright (mobile app-feel #1): the pick is a screen (app/ui/pf-screen.tsx). Its heading heads it, the
+   first-visit card, the notice, the roster and its finders scroll in the body, and Clock in is the action row, never
+   pinned over the roster. */
+@media (max-width: 760px) and (min-height: 501px) {
+  .field-pick.is-screen h2 { margin: 0; }
+  .field-pick.is-screen .pf-screen-action .field-clock-in { margin-top: 0; }
+  /* Too short for a screen (the flow fallback): Clock in pins only once a fighter is chosen, as off a phone (ladder-8);
+     the greyed "Pick a fighter to clock in" stays in the page. */
+  .field-pick.is-screen .pf-screen[data-fit="flow"] > .pf-screen-action:has(.field-clock-in > button:disabled) { position: static; }
 }

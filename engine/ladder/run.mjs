@@ -213,7 +213,7 @@ function rivalOpponent(run) {
     }
     return opponentAt(run, stop);
 }
-const stakesFor = (run, variant) => `No Merit: off the clock. Win: ${effectWords(dealFor(run, variant.win, rngFor(run, 17)))}, plus ${PETTY_CASH.perWin.rival ?? 0} Petty Cash. Lose: you limp on at ${Math.round(RIVAL.lossHpShare * 100)}% of Max HP, not out of the run.`;
+const stakesFor = (run, variant) => `No Merit: off the clock. Win: ${effectWords(dealFor(run, variant.win, rngFor(run, 17)))}, plus ${PETTY_CASH.perWin.rival ?? 0} Per Diem. Lose: you limp on at ${Math.round(RIVAL.lossHpShare * 100)}% of Max HP, not out of the run.`;
 /** The grudge match at this stop: its variant's words, the rival and the stakes. Null elsewhere. */
 export function rivalFor(run) {
     const stop = currentStop(run);
@@ -265,7 +265,7 @@ export function boutSetup(run) {
         ...(staffed.source ? { staffedBy: { source: staffed.source, handle: staffed.handle ?? "", floor: staffed.floor ?? stop.floor + 1 } } : {}),
     };
 }
-/** A won fight's spoils: Petty Cash, a grudge match's win effects, a twist's or Case's prize, an elite's Locker Key(s). */
+/** A won fight's spoils: Per Diem, a grudge match's win effects, a twist's or Case's prize, an elite's Locker Key(s). */
 function spoils(run, stop) {
     const named = namedTwistAt(run, stop);
     const rng = rngFor(run, 17);
@@ -281,11 +281,11 @@ function spoils(run, stop) {
     return { run: next, words };
 }
 /**
- * File a bout's result once. A win heals a little, pays Petty Cash and any prize, and moves on; a loss spends a Spare
+ * File a bout's result once. A win heals a little, pays Per Diem and any prize, and moves on; a loss spends a Spare
  * Uniform, or ends the run. A grudge match is off the clock: a loss limps on at lossHpShare of Max HP (no Spare
  * Uniform spent, the run goes on).
  */
-export function recordBout(run, { stop, won, hpAfter, opponentId, auto, watched = false, attempt: filedAttempt, opponentHpAfter }) {
+export function recordBout(run, { stop, won, hpAfter, opponentId, auto, watched = false, pace = 1, attempt: filedAttempt, opponentHpAfter }) {
     // A stop is filed once won; a lost attempt can be retried with a Spare Uniform.
     if (run.status !== "active" || stop !== run.stop || run.bouts.some((bout) => bout.stop === stop && bout.won))
         return run;
@@ -297,8 +297,9 @@ export function recordBout(run, { stop, won, hpAfter, opponentId, auto, watched 
     if (filedAttempt !== undefined && filedAttempt !== attempt)
         return run;
     const kept = typeof opponentHpAfter === "number" && Number.isFinite(opponentHpAfter) ? { opponentHpAfter: Math.max(0, Math.round(opponentHpAfter)) } : {};
-    // `watched`: an auto-battle whose reel played on screen to its end (the run commendation counts it like one).
-    const bouts = [...run.bouts, { stop, opponentId, won, hpAfter, auto, attempt, ...kept, ...(auto && watched ? { watched: true } : {}) }];
+    // `watched`: an auto-battle whose reel played on screen to its end (the run commendation counts it like one);
+    // `pace`: the share of its 1x length it played, when under 1 (watched faster), which the commendation counts by.
+    const bouts = [...run.bouts, { stop, opponentId, won, hpAfter, auto, attempt, ...kept, ...(auto && watched ? { watched: true, ...(pace < 1 ? { pace } : {}) } : {}) }];
     const cleared = (kit) => takeEdge(kit, { boss: here.kind === "boss" }).kit;
     if (here.kind === "rival" && !won) {
         const limp = Math.max(1, Math.min(run.hp, Math.ceil(run.maxHp * RIVAL.lossHpShare)));

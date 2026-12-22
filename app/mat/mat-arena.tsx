@@ -40,7 +40,7 @@ export function SeatPanel({ game, seat, label, enemy, vfx, vfxVariant, onInspect
       <div><StatGlyph stat="HP" /><b>{seat.hp}</b><span>/ {seat.maxHp} HP</span></div>
       <span className="fighter-hp-track" role="progressbar" aria-label={`${fighter.name} HP`} aria-valuemin={0} aria-valuemax={seat.maxHp} aria-valuenow={seat.hp}><i style={{ width: `${hpProgress}%` }} /></span>
     </div>
-    <button type="button" className="fighter-panel-art fighter-card-illustration" onClick={() => onInspect(fighter)} aria-label={`Inspect ${fighter.name}`}><span className="fighter-art-halo" aria-hidden="true" />{sprites ? <FighterSprite card={fighter} pose={pose} alt={fighter.name} still={still} fallback={art} onPose={(live) => sprites.onPose?.(seat.id, live)} /> : <img src={art} alt={fighter.name} decoding="async" />}{overlay}<HitFeedback hp={seat.hp} impact={impact} impactKey={impactKey} still={still} /><span>Inspect fighter</span></button>
+    <button type="button" className="fighter-panel-art fighter-card-illustration" onClick={() => onInspect(fighter)} aria-label={`Inspect ${fighter.name}`}><span className="fighter-art-halo" aria-hidden="true" />{sprites ? <FighterSprite card={fighter} pose={pose} alt={fighter.name} still={still} fallback={art} onPose={(live) => sprites.onPose?.(seat.id, live)} /> : <img src={art} alt={fighter.name} decoding="async" />}{overlay}<HitFeedback hp={seat.hp} maxHp={seat.maxHp} impact={impact} impactKey={impactKey} still={still} /><span>Inspect fighter</span></button>
     <div className="fighter-stats fighter-stats--combat" role="group" aria-label={`${fighter.name} combat statistics`}>
       {([["ATK", stats.atk], ["DEF", stats.def], ["SPD", stats.speed]] as const).map(([stat, value]) => <b key={stat}><StatGlyph stat={stat} /><small>{stat}</small><span>{value}</span></b>)}
     </div>
@@ -83,7 +83,7 @@ export function CombatStage({ game, phase, location, selected, incoming, exchang
   return <section className={`playtest-combat-desk combat-stage paper-stack state-${phase}`}>
     <header className="combat-stage-heading">
       <button type="button" className="combat-scene-plaque" onClick={() => location && onInspect(location)} aria-haspopup={location ? "dialog" : undefined}>
-        <span>Current Scene</span>
+        <span>Current Location</span>
         <b>{location?.name ?? "No Location"}</b>
         {location && <i className="combat-scene-plaque-rule">Read rule</i>}
         <small><i>SCENE RULE</i>{location?.rulesText ?? "Locations are switched off for this table. No scene rules apply."}</small>

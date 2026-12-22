@@ -72,6 +72,12 @@
           "actor": "DDB-CHR-CORE-005",
           "art": "coach-karen-keeps-one-complaint"
         }
+      ],
+      "dt1": [
+        {
+          "actor": "DDB-CHR-CORE-030",
+          "art": "sensei-ducktape-listens"
+        }
       ]
     },
     "ch-006-1.pre-boss": {
@@ -271,14 +277,6 @@
         {
           "actor": "DDB-CHR-CORE-004",
           "art": "boo-fu-acknowledges-the-waiver"
-        }
-      ]
-    },
-    "ch-026-2.pre-boss": {
-      "b1": [
-        {
-          "actor": "DDB-CHR-CORE-026",
-          "art": "story-undo-bend"
         }
       ]
     },
@@ -486,6 +484,28 @@
         {
           "actor": "DDB-CHR-CORE-001",
           "art": "parry-holds-lid"
+        }
+      ],
+      "dt2": [
+        {
+          "actor": "DDB-CHR-CORE-030",
+          "art": "sensei-ducktape-listens"
+        }
+      ]
+    },
+    "ch-007-1.won": {
+      "dt1": [
+        {
+          "actor": "DDB-CHR-CORE-030",
+          "art": "sensei-ducktape-listens"
+        }
+      ]
+    },
+    "ch-036-1.won": {
+      "dt1": [
+        {
+          "actor": "DDB-CHR-CORE-030",
+          "art": "sensei-ducktape-listens"
         }
       ]
     }

@@ -93,7 +93,7 @@ export type AutoSeat = {
   takeOverRef: RefObject<HTMLButtonElement | null>;
   /** The AUTO button's action: the style sheet while a person plays, the Take over choice while Auto plays. */
   press: () => void;
-  start: (styleId: string) => void;
+  start: (styleId: string, purpose?: SheetPurpose) => void;
   /** Hand the bout to Auto and leave the mat: straight away while Auto plays, else after picking a style. */
   handOff: (() => void) | null;
   takeOverHere: () => void;
@@ -154,13 +154,15 @@ export function useAutoSeat(options: AutoSeatOptions): AutoSeat {
 
   const record = (controller: Parameters<typeof switchNow>[2]) => setSwitches((current) => [...current, switchNow(session, seat, controller)]);
 
-  const start = (styleId: string) => {
+  // `purpose`: what the start is for, the style sheet's own by default; "Let Auto play" on the mat says "play" itself, so a
+  // leave sheet cancelled earlier never turns it into a hand-off.
+  const start = (styleId: string, purpose: SheetPurpose = sheetPurpose) => {
     if (!handToAuto(session, seat, styleId)) { setSheetOpen(false); return; }
     const chosen = autoStyleById(styleId);
     writeAutoStyle(player, chosen.id);
     record({ kind: "auto", style: chosen.id });
     setSheetOpen(false);
-    if (sheetPurpose === "leave") { latest.current.onHandOff?.(); return; }
+    if (purpose === "leave") { latest.current.onHandOff?.(); return; }
     say(autoHasSeat(chosen));
     buzz(still);
     latest.current.afterMove();
@@ -353,7 +355,7 @@ function AutoRewardTerms({ setup }: { setup: SessionSetup }) {
   // Story Mode's Auto pays as by hand (earnRules.autoPlay.handRateEvents): none of the Auto cuts below apply to it.
   if (economy.autoMeritShare(event) >= 1) return <details className="auto-reward-terms">
     <summary>Auto pay and Clearance</summary>
-    <p>Auto earns the same Merit and Tickets here as playing yourself. Every way pays in full. Level progress follows your time: an hour of watching levels you as fast as an hour of playing{exempt ? ". Story bouts leave the Timesheet alone" : ""}.</p>
+    <p>Auto earns the same Merit and Tickets here as playing yourself. Watching at normal speed counts in full. Speeding up or skipping counts the time you watched{exempt ? ". Story bouts leave the Timesheet alone" : ""}.</p>
   </details>;
   return <details className="auto-reward-terms">
     <summary>Auto pay and Clearance{!exempt && allowance ? ` · ${allowance.available} Merit in Timesheet` : ""}</summary>

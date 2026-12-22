@@ -36,7 +36,7 @@
   .friend-duels h2 { margin: 0; font: 400 28px/1 var(--pf-display); text-transform: uppercase; }
   .friend-duels ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
   .friend-duels li > button { width: 100%; min-height: 72px; display: grid; gap: 3px; padding: 10px 14px; border: 1.5px solid var(--pf-line-strong); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); text-align: left; cursor: pointer; }
-  .friend-duels li > button:hover { border-color: var(--pf-action); }
+  @media (hover: hover) { .friend-duels li > button:hover { border-color: var(--pf-action); } }
   .friend-duels small { color: var(--pf-ink-soft); }
   .friend-duel-status { justify-self: start; padding: 3px 8px; border: 2px solid currentColor; font: 700 11px/1 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; }
   .friend-duel-status.is-your-move { color: var(--pf-action); }
@@ -108,8 +108,9 @@
   .friend-start-dock { display: grid; justify-items: start; }
   @media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
     .friend-panel .friend-start-dock { position: sticky; bottom: calc(var(--pf-pinned-bottom) - var(--pf-pinned-collar)); z-index: 2; justify-items: stretch; margin: calc(-1 * var(--pf-pinned-collar)); padding: calc(var(--pf-pinned-collar) + 6px) var(--pf-pinned-collar); background: var(--pf-canvas); }
-    /* Focus scrolls clear of the dock through the shell's scroll padding (A11Y-K1, app/shell/shell.css). */
-    :root:has(.friend-panel .friend-start-dock) { --pf-pinned-dock-height: 80px; }
+    /* Focus scrolls clear of the dock through the shell's scroll padding (A11Y-K1, app/shell/shell.css). The flag is
+       named twice to outrank the other docks' one-flag heights, as .friend-panel .friend-start-dock did. */
+    :root[data-shows-friend-start-dock][data-shows-friend-start-dock] { --pf-pinned-dock-height: 80px; }
     /* The way tabs already name the panel: its eyebrow and title stay for screen readers only. */
     .friends-page .friend-panel > :is(.eyebrow, h2) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }

@@ -18,6 +18,7 @@
 import { Rng } from "../../engine/rng.mjs";
 import { createEconomy } from "../../engine/economy/collection.mjs";
 import { loadEconomyInputs } from "../lib/economy-inputs.mjs";
+import { ladderReelSeconds } from "./ladder-reels.mjs";
 import { typicalHoursToLevels, FIT_AWAY } from "./progression-measure.mjs";
 
 /**
@@ -26,8 +27,11 @@ import { typicalHoursToLevels, FIT_AWAY } from "./progression-measure.mjs";
  *   that (the same simulator's assumption; not timed in a browser).
  * - Ladder bout: 3.7 rounds (measured: 952 auto-battled bouts over 40 runs, seed 1), so 9 x 3.7 / 5.8 = 5.7 min by hand
  *   (docs/ladder-balance.md's model) plus 1 min at its stop.
- * - Ladder bout reel at 1x: 40 s mean (41 beats x BEAT_MS, app/mat/bout-reel.ts) + the 1.4 s auto-close + about 15 s
- *   for the report and the next stop: 0.95 min. Unwatched (auto-continue, Skip): about 8 s a floor (docs/progression.md).
+ * - Ladder bout reels at 1x: a seeded sample of real reels (ladder-reels.mjs: 72 first-stop bouts timed as the reel
+ *   times itself; p10 11 s, median 18 s, p90 27 s), each bout taking its own reel's seconds at its speed plus the time
+ *   between reels: about 19.6 s for the stop's one-tap reel (the auto-close, the report and the next stop) and about 5 s
+ *   in the auto-continue chain's Watch view (lead's review of #423). Unwatched (auto-continue, Skip): about 8 s a floor
+ *   (docs/progression.md).
  * - Ladder runs: 24 bouts a run, 50% passed on Auto (balanced), 68% by hand; 4 floors cleared when lost (measured
  *   above; docs/ladder-balance.md).
  * - Story bout: a match plus 1.5 min of board; Ringside watched at 2x; Quick-file about half a minute.
@@ -36,7 +40,8 @@ import { typicalHoursToLevels, FIT_AWAY } from "./progression-measure.mjs";
  */
 export const WAYS = {
   "ladder-hand": { label: "Ladder, by hand", minutes: 6.7, kind: "ladder", play: "hand", winRate: 0.93, rounds: 4, passRate: 0.68 },
-  "ladder-watched": { label: "Ladder, Auto watched (reel at 1x)", minutes: 0.95, kind: "ladder", play: "ladder-watched", winRate: 0.9, rounds: 4, passRate: 0.5 },
+  "ladder-watched": { label: "Ladder, Auto watched (reel at 1x)", minutes: 0.63, reels: true, gapSeconds: 19.6, source: "ladder-watched", kind: "ladder", play: "ladder-watched", winRate: 0.9, rounds: 4, passRate: 0.5 },
+  "ladder-chain-watched": { label: "Ladder, auto-continue watched (Watch view at 1x)", minutes: 0.39, reels: true, gapSeconds: 5, source: "auto-continue-watched", kind: "ladder", play: "ladder-watched", winRate: 0.9, rounds: 4, passRate: 0.5 },
   "ladder-unwatched": { label: "Ladder, Auto unwatched (auto-continue)", minutes: 0.15, clock: 0.7, kind: "ladder", play: "ladder-unwatched", winRate: 0.9, rounds: 4, passRate: 0.5 },
   "story-hand": { label: "Story, by hand", minutes: 10.5, kind: "story", play: "hand", winRate: 0.55, rounds: 7 },
   "story-watched": { label: "Story, Auto watched (Ringside 2x)", minutes: 6, kind: "story", play: "watched", speed: 2, winRate: 0.55, rounds: 7 },
@@ -61,7 +66,7 @@ const WATCHED_LADDER_EVENT = "ladder-watched";
  * The three proposals (docs/design/auto-pacing-case-study.md part 3). Each is a target, not hand-picked weights: Auto
  * earns a fixed share of hand play's level progress PER MINUTE, and the data that does that is derived from the real
  * payout code (calibrate below), so the economy lane gets exact numbers. The rule behind all three: Auto PAYS by the
- * minute and what a watched Auto bout pays counts toward the level in full (no "Merit only" for watched Auto).
+ * minute and what a watched Auto bout pays counts toward the level in full (no "Spare Merit" for watched Auto).
  * - watched: watched Auto's Merit per minute as a share of the same mode by hand (the Ladder reel against the Ladder by
  *   hand; mat Auto at 1x against a Quick Duel by hand; faster speeds count by speed so no speed out-levels another).
  * - unwatched: Auto finished without the player (auto-continue, a skipped or background bout) counts this share of hand
@@ -154,20 +159,22 @@ function capLevelCosts(packs, cap) {
 const dayName = (day) => new Date(Date.UTC(2027, 0, 1 + day)).toISOString().slice(0, 10);
 
 /** The receipt one bout files, as the game files it today (or, with `watchedSource`, as a proposal would). */
-function boutReceipt(way, { serial, won, day, watchedSource }) {
+function boutReceipt(way, { serial, won, day, watchedSource, reel }) {
   const base = { matchId: `pace-${serial}`, mode: "quick-duel", table: "vs-bots", result: won ? "win" : "loss", rounds: way.rounds, difficulty: "certified", promotions: PROMOTIONS, opponents: 1, day, at: null };
   const event = way.kind === "ladder" ? { event: "field-test" } : way.kind === "story" ? { event: "story-mode" } : {};
   if (way.play === "hand") return { ...base, ...event };
   if (way.play === "watched") return { ...base, ...event, control: { turns: TURNS, autoTurns: TURNS, ...(way.speed > 1 ? { watchedSpeeds: { [way.speed]: TURNS } } : {}) } };
   if (way.play === "unwatched") return { ...base, ...event, control: { turns: TURNS, autoTurns: TURNS, unwatchedTurns: TURNS } };
-  // The Ladder's auto-battle files on the auto-battle table: today as ladder-auto whether watched or not.
+  // The Ladder's auto-battle files on the auto-battle table. Today a reel watched to its end files as ladder-watched
+  // with its seconds on screen (engine/economy/watched-source.mjs); auto-continue's unwatched bouts as auto-continue.
+  if (!watchedSource && reel) return { ...base, ...event, table: "auto-battle", played: {}, timesheet: { source: way.source, watchedSeconds: reel / (way.speed ?? 1), reelSeconds: reel } };
   const source = way.play === "ladder-unwatched" ? "auto-continue" : watchedSource ? "ladder-watched" : "ladder-auto";
   const kind = source === "ladder-watched" ? { event: WATCHED_LADDER_EVENT } : event;
   return { ...base, ...kind, table: "auto-battle", played: {}, timesheet: { source } };
 }
 
 /** A career at Level `level`, as if it had just got there. */
-function careerAt(economy, level) {
+export function careerAt(economy, level) {
   const state = economy.newCareer({ profileId: "pace", createdAt: "2027-01-01T00:00:00Z", rngSeed: 7 });
   const total = economy.levels.find((entry) => entry.level === level)?.meritTotal ?? 0;
   return { ...state, merit: total, levelFloor: level };
@@ -183,17 +190,30 @@ export function levelCost(economy, level) {
 
 /** Play `way` for one session of `sessionMinutes` on `day`; returns the state and the minutes used, stopping at `goal`. */
 function playSession(economy, state, way, { rng, day, sessionMinutes, proposal, counter, goal = Infinity }) {
-  const minutes = proposal && way.clock ? way.clock : way.minutes;
+  // A watched reel takes its own seconds at its speed, plus the time between reels (`gapSeconds`).
+  const reels = way.reels && !proposal ? ladderReelSeconds() : null;
+  const reelAt = (serial) => (reels ? reels[serial % reels.length] : null);
+  const minutesOf = (reel) => (reel ? (reel / (way.speed ?? 1) + way.gapSeconds) / 60 : proposal && way.clock ? way.clock : way.minutes);
   let used = 0;
-  while (used + minutes <= sessionMinutes + 1e-9 && state.merit < goal) {
+  while (used + minutesOf(reelAt(counter.serial + 1)) <= sessionMinutes + 1e-9 && state.merit < goal) {
     counter.serial += 1;
-    state = economy.applyMatchResult(state, boutReceipt(way, { serial: counter.serial, won: rng.next() < way.winRate, day, watchedSource: Boolean(proposal) })).state;
-    used += minutes;
+    const reel = reelAt(counter.serial);
+    const filed = economy.applyMatchResult(state, boutReceipt(way, { serial: counter.serial, won: rng.next() < way.winRate, day, watchedSource: Boolean(proposal), reel }));
+    state = filed.state;
+    counter.tickets = (counter.tickets ?? 0) + filed.payroll.tickets;
+    used += minutesOf(reel);
     if (way.kind === "ladder" && counter.serial % 24 === 0) {
       const passed = rng.next() < way.passRate;
       const hand = way.play === "hand";
-      const source = way.play === "ladder-unwatched" ? "auto-continue" : proposal ? "ladder-watched" : "ladder-auto";
-      state = economy.applyFieldTestRun(state, { runId: `run-${counter.serial}`, floorsCleared: passed ? 7 : 4, passed, firstPassWithFighter: false, foughtShare: hand ? 1 : 0, day, at: null, timesheetSource: source }).state;
+      const source = way.play === "ladder-unwatched" || way.source === "auto-continue-watched" ? "auto-continue" : proposal ? "ladder-watched" : "ladder-auto";
+      // The run's commendation names the share of its bouts whose reels were watched, as the game files it
+      // (app/ladder/ladder-run-view.tsx): that part counts like a watched reel.
+      // That part counts by the share of their 1x length the watched reels played (`watchedPace`).
+      const watchedShare = !proposal && way.play === "ladder-watched" ? 1 : 0;
+      const watchedPace = Math.min(1, 1 / (way.speed ?? 1));
+      const commended = economy.applyFieldTestRun(state, { runId: `run-${counter.serial}`, floorsCleared: passed ? 7 : 4, passed, firstPassWithFighter: false, foughtShare: hand ? 1 : 0, watchedShare, watchedPace, day, at: null, timesheetSource: source });
+      state = commended.state;
+      counter.tickets = (counter.tickets ?? 0) + commended.payroll.tickets;
     }
   }
   return { state, used };
@@ -223,13 +243,35 @@ export function minutesPerLevelUp(economy, wayId, level, { sessionMinutes = SESS
   return { minutes: minutes + more * sessionMinutes, sessions: MAX_SESSIONS + more, extrapolated: true };
 }
 
-/** Merit counted toward the level and paid in one fresh-day session, at Level 10. */
-export function sessionYield(economy, wayId, { sessionMinutes = SESSION_MINUTES, proposal = null } = {}) {
+/** Merit counted toward the level and paid, Tickets and bouts, in one fresh-day session at Level 10. */
+export function sessionYield(economy, wayId, { sessionMinutes = SESSION_MINUTES, proposal = null, speed = 1 } = {}) {
   let state = careerAt(economy, 10);
   const merit = state.merit;
   const paid = economy.lifetimeMerit(state);
-  state = playSession(economy, state, WAYS[wayId], { rng: new Rng(5), day: dayName(0), sessionMinutes, proposal, counter: { serial: 0 } }).state;
-  return { counted: state.merit - merit, paid: economy.lifetimeMerit(state) - paid };
+  const counter = { serial: 0, tickets: 0 };
+  state = playSession(economy, state, { ...WAYS[wayId], speed }, { rng: new Rng(5), day: dayName(0), sessionMinutes, proposal, counter }).state;
+  return { counted: state.merit - merit, paid: economy.lifetimeMerit(state) - paid, tickets: counter.tickets, bouts: counter.serial };
+}
+
+/**
+ * The factor of a watched way of the Ladder (earnRules.clearance.watchedReelShare[its source]): the largest, to a
+ * hundredth, at which an hour of that way at 1x counts toward the level no more than an hour of the Ladder by hand,
+ * both played through the real payroll over the seeded reels with the way's own time between them (each reel, and the
+ * run's commendation for its watched bouts, as the game files them).
+ */
+export function watchedReelShareFor(economy, wayId, { sessionMinutes = SESSION_MINUTES } = {}) {
+  const inputs = loadEconomyInputs();
+  const { source } = WAYS[wayId];
+  const hand = sessionYield(economy, "ladder-hand", { sessionMinutes }).counted;
+  const countedAt = (share) => {
+    const packs = structuredClone(economy.packs);
+    packs.earnRules.clearance.watchedReelShare = { ...packs.earnRules.clearance.watchedReelShare, [source]: share };
+    return sessionYield(createEconomy(packs, inputs.cards, inputs.stamps, inputs.options), wayId, { sessionMinutes }).counted;
+  };
+  // Counted Merit rises with the factor: bisect in hundredths for the last factor at or under hand.
+  let [low, high] = [1, 200];
+  while (low < high) { const mid = Math.ceil((low + high) / 2); if (countedAt(mid / 100) <= hand) low = mid; else high = mid - 1; }
+  return low / 100;
 }
 
 /** The economy as it is (no id) or under a proposal. */

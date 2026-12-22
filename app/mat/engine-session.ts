@@ -56,6 +56,8 @@ export type EngineGame = {
   /** Second Printing Learned Combos (engine/combos/learned-combos.mjs): the Combos a player knows, their Momentum meter, a
    * known or offered Combo by instance, and the learning rules (null at a table without Combo learning). */
   knownCombos?(player: EngineSeat): EngineCard[]; momentum?(player: EngineSeat): number; comboCard?(instanceId: string): EngineCard | null;
+  /** A card's effect program (Second Printing), read for what it prints, never run. */
+  program?(card: EngineCard): unknown;
   comboRules?: { momentum: { cap: number }; known: { max: number }; draft?: { offers: number } | null } | null;
   /** Tempo (engine/tempo.mjs): the Speeds Honor read to lock this round's order, whether a fighter holds Tempo this
    * round, and what it would give a strike against a fighter. */
@@ -69,7 +71,7 @@ export type SessionMode = "quick-duel" | "standard-clash" | "tag-team" | "dojo-d
 export type EventContext = { title: string; badge?: string; facts: { label: string; value: string }[] };
 
 /** engine/positions.mjs's Position: where a game starts (a Kata Problem, a Field Test bout, a Daily Bout challenge). */
-export type SeatPosition = { hp?: number; maxHp?: number; hpBonus?: number; focus?: number; xp?: number; hand?: string[]; addHand?: string[]; equipment?: string[]; deckTop?: string[]; discard?: string[]; deck?: string[]; remove?: string[]; redeal?: boolean; combos?: string[] };
+export type SeatPosition = { hp?: number; maxHp?: number; hpBonus?: number; focus?: number; xp?: number; hand?: string[]; addHand?: string[]; equipment?: string[]; deckTop?: string[]; discard?: string[]; deck?: string[]; remove?: string[]; redeal?: boolean; combos?: string[]; momentum?: number };
 export type SeatedPosition = { round?: number; scene?: string[]; seats?: SeatPosition[] };
 
 export type SessionSetup = {
@@ -121,7 +123,9 @@ export type SessionSetup = {
    * `context`: what the mode wants kept in view during the bout (a Story Mode run's strip), shown as plain text.
    */
   /** `chapter`: the story chapter a bout belongs to, and `finishes` when winning it finishes that chapter (earnRules.storyReplay). */
-  event?: { kind: string; id?: string; attemptId?: string; day?: number; carbon?: boolean; context?: EventContext; chapter?: string; finishes?: boolean; finishedBefore?: number; practice?: true; from?: string };
+  event?: { kind: string; id?: string; attemptId?: string; day?: number; carbon?: boolean; context?: EventContext; chapter?: string; finishes?: boolean; finishedBefore?: number; slot?: string; practice?: true; from?: string;
+    /** A bout started from a position that still counts toward the fighter's Personnel File (app/career/personnel-filing.ts). */
+    filesPersonnel?: true };
   /** A career table (it pays and records card stamps), decided when the table is set up. Older saves: a table with a card pool. */
   career?: boolean;
   /** The printing of the game (app/play/editions.ts). Stamped on every session; older saves are inferred from their table. */

@@ -33,7 +33,7 @@ test("Auto battle: watched Auto pays between the all-Auto share and in full; ski
 });
 
 test("Auto battle: in Story Mode, Auto pays the same as playing yourself, watched or skipped", () => {
-  assert.match(manualEntry("auto-battle").meaning, /In Story Mode, Auto pays the same as playing yourself at any speed, watched or skipped\. Every way pays in full\. Level progress follows your time: an hour of watching levels you as fast as an hour of playing\./);
+  assert.match(manualEntry("auto-battle").meaning, /In Story Mode, Auto pays the same as playing yourself at any speed, watched or skipped\. Watching at normal speed counts in full\. Speeding up or skipping counts the time you watched\./);
   const hand = payroll({ event: "saga" });
   for (const control of [ALL_AUTO, { ...ALL_AUTO, unwatchedTurns: ALL_AUTO.turns }]) {
     const auto = payroll({ event: "saga", control });
@@ -53,8 +53,10 @@ test("Merit, Merit only and Clearance Level say the level rule in one wording, a
   assert.match(manualEntry("merit").meaning, /almost every finished match/, "not every match is said to pay it");
 });
 
-test("the Timesheet names every room the Timesheet keeps", () => {
-  const meaning = manualEntry("timesheet").meaning;
+test("the Timesheet, folded into Merit (NM-10), names every room the Timesheet keeps, and Paid Time Off from its rules", () => {
+  const meaning = manualEntry("merit").meaning;
+  for (const fact of [FACTS.ptoPerHour, FACTS.ptoBank, FACTS.ptoBonus]) assert.ok(meaning.includes(fact), fact);
+  assert.equal(FACTS.ptoBonus, `${Math.round(earn.paidTimeOff.bonus * 100)}%`);
   for (const room of [FACTS.timesheetLadder, FACTS.timesheetSkipped, FACTS.timesheetOffline, FACTS.timesheetCoaching]) assert.ok(meaning.includes(room), room);
   assert.equal(Object.values(earn.timesheet.sources).filter((source) => !source.free && source.room !== "ladder").length + 1, 4, "four rooms: the Ladder's shared one and three of their own");
 });

@@ -51,7 +51,9 @@ export function chainStep(run: FieldRun, context: Omit<OrderContext, "timesheetF
 }
 
 /** The run with the orders copied on (every later choice reads this copy) and auto-continue switched on. */
-export const startChain = (run: FieldRun, orders: StandingOrders, unpaid = false): FieldRun => ({ ...run, orders: structuredClone(orders), autoContinue: { on: true, ...(unpaid ? { unpaid: true } : {}) } });
+/** The run on these Standing Orders (a private copy): the chain decides every step after this by them. */
+export const withOrders = (run: FieldRun, orders: StandingOrders): FieldRun => ({ ...run, orders: structuredClone(orders) });
+export const startChain = (run: FieldRun, orders: StandingOrders, unpaid = false): FieldRun => ({ ...withOrders(run, orders), autoContinue: { on: true, ...(unpaid ? { unpaid: true } : {}) } });
 /** The run with auto-continue switched off (its orders and log stay for the Run Report). */
 export const stopChain = (run: FieldRun): FieldRun => (run.autoContinue?.on ? { ...run, autoContinue: { on: false } } : run);
 
@@ -96,8 +98,8 @@ const NOT_WATCHED: ReelSeen = { watched: false, speed: 1 };
 
 /**
  * File a bout played on orders (a grudge match files nothing: it is off the clock). A bout whose reel played on screen
- * to its end in the Watch view (`seen`) files as `ladder-watched`, like the Ladder's own watched reel: credit keyed to
- * its seconds and beats, never charged to the Timesheet. Any other bout (the Brief view, a reel skipped or played while
+ * to its end in the Watch view (`seen`) files as `auto-continue-watched`, the chain's own watched reel: credit by the
+ * share of its 1x length it played (engine/economy/watched-source.mjs), never charged to the Timesheet. Any other bout (the Brief view, a reel skipped or played while
  * the page was hidden) files as an auto-battle charged to the Timesheet's auto-continue source. A bout played unpaid
  * (Keep going unpaid) pays no Merit and goes in no Personnel File, so it earns no Seniority either; the run still
  * moves on. Returns the Merit paid (null without a career).
@@ -117,11 +119,12 @@ export function fileChainBout(bout: Pick<AutoBout, "receipt" | "session">, unpai
 
 /**
  * The run with the bout at `stop` marked as watched (its reel played on screen to its end), so the run's commendation
- * counts it like a watched reel (engine/ladder/run.mjs recordBout's `watched`). The run is unchanged when no auto
+ * counts it like a watched reel, by the share of its 1x length it played (`pace`; engine/ladder/run.mjs recordBout). The
+ * run is unchanged when no auto
  * bout was filed at that stop.
  */
-export function markBoutWatched(run: FieldRun, stop: number): FieldRun {
+export function markBoutWatched(run: FieldRun, stop: number, pace = 1): FieldRun {
   const index = run.bouts.map((bout) => bout.stop === stop && bout.auto).lastIndexOf(true);
   if (index < 0) return run;
-  return { ...run, bouts: run.bouts.map((bout, at) => (at === index ? { ...bout, watched: true } : bout)) };
+  return { ...run, bouts: run.bouts.map((bout, at) => (at === index ? { ...bout, watched: true, ...(pace < 1 ? { pace } : {}) } : bout)) };
 }

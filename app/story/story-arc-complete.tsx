@@ -7,8 +7,10 @@ import { seedFromText } from "../../engine/run/seeds.mjs";
 import { CampaignCelebration } from "../ui/campaign-celebration";
 import { navigate } from "../shell/routing";
 import { LockedEntry, useOpensAt } from "../play/mode-link";
+import { goldStarUse } from "../career/gold-star-words.ts";
 import { sagaNames, sagaSprite } from "./story-assets";
 import type { ActPageView } from "./story-act-page.ts";
+import { scrollPageTo } from "../ui/page-scroll";
 
 export type ArcCompleteView = {
   arcId: string; title: string; protagonistId: string;
@@ -32,7 +34,7 @@ export function SagaArcComplete({ view, onMeet, onForge, onChapters }: { view: A
   // The next act is not playable yet: point at what is (the Saga's filed cases to replay, the Ladder), never into it.
   const waiting = view.opened.some((act) => act.comingSoon);
   // The paper reads from its top: the page scrolls there and focus moves to the heading.
-  useEffect(() => { window.scrollTo(0, 0); headingRef.current?.focus({ preventScroll: true }); }, []);
+  useEffect(() => { scrollPageTo(0); headingRef.current?.focus({ preventScroll: true }); }, []);
   return <section className="saga-arc-complete" aria-labelledby="saga-arc-complete-title">
     {view.stars > 0 && <CampaignCelebration seed={seedFromText(view.arcId)} />}
     <div className="saga-arc-complete-paper">
@@ -42,7 +44,7 @@ export function SagaArcComplete({ view, onMeet, onForge, onChapters }: { view: A
         {hero.url ? <img src={hero.url} alt="" decoding="async" /> : <span className="saga-silhouette" aria-hidden="true" />}
         <b className="saga-receipt-stamp is-won" aria-hidden="true">Complete</b>
       </figure>
-      {view.stars > 0 ? <p className="saga-receipt-stars"><b>+ {view.stars} Gold Stars</b> for {sagaNames.fighter(view.protagonistId)}, for the Forge (first time)</p>
+      {view.stars > 0 ? <p className="saga-receipt-stars"><b>+ {view.stars} Gold Stars</b> for {sagaNames.fighter(view.protagonistId)}, {goldStarUse(forgeOpensAt)} (first time)</p>
         : <p className="saga-receipt-stars is-none">This arc's Gold Stars were paid when it was first completed.</p>}
       {view.retired && <p className="saga-note">Keepsake retired with the arc: {view.retired}</p>}
       {view.opened.map(({ act, arcs, comingSoon }) => <p className="saga-act-opened" key={act}>{comingSoon

@@ -18,6 +18,7 @@ import type { FiledMatch } from "../result/match-filing";
 import { navigate } from "../shell/routing";
 import { payrollSplitWords } from "../result/merit-split";
 import { paidTimeOffLineWords, timesheetExemptWords, timesheetLineWords } from "./timesheet-words";
+import { Term } from "../ui/term-lazy";
 import { plural, rewardLabel, surpriseLabels, ticketActionLabel, titleCase } from "./career-labels";
 import { cardMotionDisabled } from "../cards/card-motion";
 import { REFUSALS } from "./payroll-refusals.ts";
@@ -40,6 +41,11 @@ const BONUS_LABELS: Record<string, (times: number) => string> = {
 const MODE_NAMES: Record<string, string> = { "tag-team": "Tag Team", "dojo-drama": "Boss Fight", "standard-clash": "Free-for-All" };
 const effortName = (key: string) => MODE_NAMES[key] ?? eventLabel(key) ?? titleCase(key);
 
+/** The payroll lines a Field Manual entry explains: their value ends in its ⓘ (A11Y-D24, a row ends in its chip). The
+ *  Timesheet is explained in the Merit entry (NM-10 folded it there). */
+const LINE_TERMS: Record<string, string> = { timesheet: "merit", "timesheet-exempt": "merit" };
+const lineCell = (line: PayrollLine) => { const value = lineValue(line) || "—", term = LINE_TERMS[line.id]; return term ? <Term id={term}>{value}</Term> : value; };
+
 function lineLabel(line: PayrollLine) {
   if (line.id === "win" || line.id === "loss") {
     const base = line.id === "win" ? "Match won" : "Match closed";
@@ -55,6 +61,8 @@ function lineLabel(line: PayrollLine) {
   // Slips filed before the Timesheet carried the old per-table cap.
   if (line.id === "daily-cap") return `Daily auto-battle limit reached (${line.cap ?? 0} Merit)`;
   if (line.id === "auto-share") return payrollSplitWords([line]) ?? "Auto played none of your turns";
+  if (line.id === "story-replay") return storyReplayWords(line);
+  if (line.id === "watched-time") return "Watched reel: level progress follows your time";
   if (line.id === "field-floors") return `Floors cleared ×${line.times ?? 1}`;
   if (line.id === "field-pass") return "Corporate Ladder climbed";
   if (line.id === "field-first-pass") return "First pass with this fighter";
@@ -65,6 +73,9 @@ function lineLabel(line: PayrollLine) {
   const when = economy.packs.earnRules.bonuses.find((bonus) => bonus.id === line.id)?.when ?? "";
   return BONUS_LABELS[when]?.(line.times ?? 1) ?? titleCase(line.id);
 }
+
+/** A Story bout paid less because it was played before (earnRules.storyReplay): the fight, or its whole chapter. */
+const storyReplayWords = ({ share = 1, slotPays }: PayrollLine) => `${slotPays !== undefined ? "Replayed fight" : "Replayed chapter"}: ${share <= 0 ? "no Merit" : share === 0.5 ? "half pay" : `${Math.round(share * 100)}% pay`}`;
 
 /** Escalate to HR's line (engine/economy/payroll.mjs stakeLine): won at a raised stake, or lost there and the Merit forfeited. */
 const stakeWords = ({ stake = 2, forfeited }: { stake?: number; forfeited?: number }) => (forfeited !== undefined ? `Escalated to HR · lost at ×${stake}, ${forfeited} Merit forfeited` : `Escalated to HR · won at ×${stake}`);
@@ -193,7 +204,7 @@ function FiledSlip({ payroll, motion, startDelay, ceremony }: { payroll: Payroll
     <span className="eyebrow">Department payroll · Form PF-1</span>
     <h3 id="payroll-title" ref={headingRef} tabIndex={-1} aria-label={headline}><span aria-hidden="true">+{merit} Merit{shown.totals.tickets ? ` · +${plural(shown.totals.tickets, "Booster Ticket")}` : ""}{shown.totals.stubs ? ` · +${plural(shown.totals.stubs, "Ticket Stub")}` : ""}</span></h3>
     <dl className="payroll-lines">
-      {payroll.lines.map((line, index) => <div key={line.id} className={index < shown.linesShown ? (index === shown.linesShown - 1 && !finished ? "is-landing" : "is-filed") : "is-pending"}><dt>{lineLabel(line)}</dt><dd>{lineValue(line) || "—"}</dd></div>)}
+      {payroll.lines.map((line, index) => <div key={line.id} className={index < shown.linesShown ? (index === shown.linesShown - 1 && !finished ? "is-landing" : "is-filed") : "is-pending"}><dt>{lineLabel(line)}</dt><dd>{lineCell(line)}</dd></div>)}
       {payroll.stubsExchanged > 0 && <div className={shown.exchangeShown ? (finished ? "is-filed" : "is-landing") : "is-pending"}><dt>Stubs exchanged</dt><dd>{plural(payroll.stubsExchanged * wallet.stubRate, "stub")} → {plural(payroll.stubsExchanged, "ticket")}</dd></div>}
       {payroll.ticketsConverted > 0 && <div className={shown.collectionShown ? (finished ? "is-filed" : "is-landing") : "is-pending"}><dt>Collection complete</dt><dd>{plural(payroll.ticketsConverted, "ticket")} → +{payroll.meritFromTickets} Merit</dd></div>}
     </dl>
@@ -241,7 +252,7 @@ type LevelEntry = Payroll["levels"][number];
 
 function ClearanceSplit({ split, merit, finished }: { split: NonNullable<ReturnType<typeof clearanceSplitWords>>; merit: number; finished: boolean }) {
   return <div className={`payroll-clearance${split.meritOnly ? " has-merit-only" : ""}${finished ? " is-filed" : " is-pending"}`}>
-    <b>{split.title}</b>
+    <b>{split.meritOnly ? <Term id="merit-only">{split.title}</Term> : split.title}</b>
     <span className="payroll-clearance-bar" aria-hidden="true"><i style={{ width: `${Math.round((split.counted / Math.max(1, merit)) * 100)}%` }} /></span>
     <small>{split.detail}</small>
   </div>;

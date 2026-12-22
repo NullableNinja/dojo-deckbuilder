@@ -29,7 +29,7 @@ export declare function createSecondPrintingData(base: unknown, pack: unknown, {
  */
 export declare function createSecondPrintingModeGame(data: unknown, config?: {}): any;
 // engine/game-clone.mjs
-export declare function cloneGame(game: unknown): any;
+export declare function cloneGame(game: unknown, options?: { keepEventCount?: boolean }): any;
 // engine/rng.mjs
 /**
  * The engine's seeded random-number generator. It lives in its own module so a consumer that only
@@ -255,7 +255,7 @@ export declare function withVoiceLines(voice: unknown, files: unknown): any;
  * guard stops it from storing or syncing a copy without the ledger. A schema-2 career opens its ledger on the way in
  * (what it holds is the baseline), so nothing about reading older careers changes.
  */
-export declare const CAREER_SCHEMA: 4;
+export declare const CAREER_SCHEMA: 5;
 /**
  * Bind the economy to one packs.json, one card catalog and the booster series. Everything is precomputed once, so the
  * returned functions are cheap enough to call on every render.

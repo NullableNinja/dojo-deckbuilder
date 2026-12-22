@@ -16,10 +16,10 @@ test("PLAY's rise is one token, and the pinned bottom is derived from it", () =>
   assert.match(shell, /--pf-pinned-bottom: calc\(var\(--pf-thumb-bar-space\) \+ var\(--pf-fab-overhang\) \+ var\(--pf-dock-space, 0px\)\);/);
   assert.match(shell, /\.site-frame \{ padding-bottom: calc\(var\(--pf-thumb-bar-space\) \+ var\(--pf-fab-overhang\) \+ var\(--pf-dock-space, 0px\)\); \}/, "a page's foot clears the stamp (mobile re-score #2)");
   assert.match(shell, /scroll-padding-bottom: calc\(var\(--pf-thumb-bar-space\) \+ var\(--pf-fab-overhang\) \+/, "focus lands clear of the stamp");
-  assert.match(shell, /:root:has\(\.site-frame--match\) \{[^}]*--pf-fab-rise: 0px;/, "no rise when the bar is gone");
+  assert.match(shell, /:root\[data-shows-match-frame\] \{[^}]*--pf-fab-rise: 0px;/, "no rise when the bar is gone");
   assert.match(shell, /--pf-shell-bar: 48px; --pf-fab-rise: 4px;/, "short landscape phones raise PLAY 4px");
   assert.match(shell, /\.pf-pinned-cta, \.play-ready \{ bottom: var\(--pf-pinned-bottom\); \}/);
-  assert.match(shell, /div\.pf-pinned-cta \{ background: var\(--pf-canvas\); box-shadow: 0 0 0 var\(--pf-pinned-collar\) var\(--pf-canvas\); \}/);
+  assert.match(shell, /div\.pf-pinned-cta \{ background: var\(--pf-pinned-bar, var\(--pf-canvas\)\); box-shadow: var\(--pf-pinned-bar-shadow, 0 0 0 var\(--pf-pinned-collar\) var\(--pf-canvas\)\); \}/, "a canvas backing unless the row names its own bar");
   assert.match(shell, /--pf-pinned-collar: 8px;/, "one collar width for every pinned row (A11Y-K1)");
 });
 

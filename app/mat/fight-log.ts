@@ -3,6 +3,7 @@
 // Presentation only: it reads what the engine logged and decides nothing.
 import type { EngineEvent, EngineGame } from "./engine-session.ts";
 import { sessionCard, type CardNameSource } from "./session-card-name.ts";
+import whyWords from "../../content/why-chips.json" with { type: "json" };
 
 export function fightLog(game: EngineGame, human: number, limit = 32): string[] {
   return fightLogEntries(game, human, limit).map((entry) => entry.line);
@@ -66,6 +67,9 @@ const EVENT_LINES: Record<string, (event: EngineEvent, w: LogWords) => string | 
   // What Gold Stars bought (engine/seat-upgrades.mjs): a Personnel Track perk firing, a refined copy bought.
   "perk": (event, w) => perkLine(event, w),
   // A Signature Move landing: the Attack that spent the bonus (engine game-base takeStatuses, a status's `announce`).
+  // Field Prep (a card under the deck for a fresh draw) and Read the Room (the opponent's likeliest opening Attack).
+  "field-prep": (event, w) => `Field Prep: ${w.name(event.player)} ${w.verb(event.player, "redraw", "redraws")} a card.`,
+  "perk-read": (event, w) => event.card ? `Read the Room: ${w.name(event.opponent)} will likely open with ${w.cardName(event.card)}${event.zone ? ` (${event.zone})` : ""}.` : `Read the Room: ${w.name(event.opponent)} has no Attack in hand.`,
   "perk-landed": (event, w) => event.action === "signatureMove" ? `Signature Move! ${w.Possessive(event.player)} Attack lands with +${event.amount} Attack Power.` : null,
   "refined": (event, w) => `${w.Possessive(event.player)} ${w.cardName(event.card)} is refined: +${event.amount} ${event.stat}.`,
   "combo-learned": (event, w) => `${w.name(event.player)} ${w.verb(event.player, "learn", "learns")} ${w.cardName(event.combo)}.`,
@@ -104,7 +108,9 @@ const EVENT_LINES: Record<string, (event: EngineEvent, w: LogWords) => string | 
   "equipment-discarded": (event, w) => `${w.Possessive(event.player)} ${w.cardName(event.card)} is knocked off and discarded.`,
   "reveal-replaced": (event, w) => event.kind === "market" ? `${w.name(event.player)} ${w.verb(event.player, "discard", "discards")} ${w.cardName(event.card)} from the Market; its slot refills.` : null,
   "purchase-surcharge": (event, w) => `${w.cardName(event.card)}: ${w.possessive(event.player)} next paid Market purchase this round costs ${event.amount} more Focus.`,
-  "fighter-restricted": (event, w) => restrictionLine(w.cardName(event.source), w.name(event.player), event.actions),
+  "fighter-restricted": (event, w) => restrictionLine(w.cardName(event.source), w.name(event.player), event.actions, event.expires),
+  // Stapled says where it pins the next Attack (mat-clunky PR 3): nothing else on the mat says why Attacks lock.
+  "status": (event, w) => event.kind === "applied" && event.status === "Stapled" && event.zone ? `${w.name(event.player)} ${w.verb(event.player, "are", "is")} Stapled to ${event.zone}: ${w.possessive(event.player)} next Attack must go ${event.zone}.` : null,
 };
 
 /** The fight log, newest first, as entries. */
@@ -129,10 +135,12 @@ function choosersOf(event: EngineEvent): number[] {
 
 /** A Personnel Track perk firing (engine/seat-upgrades.mjs runPerkAbility), in the fight log's words. */
 function perkLine(event: EngineEvent, w: LogWords): string | null {
+  if (event.action === "surviveAtOne") return `Last Stand! ${w.name(event.player)} ${w.verb(event.player, "stay", "stays")} up at 1 HP.`;
   if (event.action === "heal") return `Second Wind: ${w.name(event.player)} ${w.verb(event.player, "heal", "heals")} ${event.amount}.`;
   if (event.action === "nextAttackPower") return `Personnel Track: ${w.Possessive(event.player)} next Attack gets +${event.amount} Attack Power.`;
   if (event.action === "nextDefenseGuard") return `Personnel Track: ${w.Possessive(event.player)} next Defense gets +${event.amount} Guard.`;
   if (event.action === "signatureMove") return `Personnel Track: ${w.Possessive(event.player)} Signature Move is ready. Their next Attack gets +${event.amount} Attack Power.`;
+  if (event.action === "signatureFinisher") return `Personnel Track: ${w.Possessive(event.player)} Signature Finisher is ready. Their next Attack gets +${event.amount} Attack Power, unblockable while the opponent is at a third of their HP or less.`;
   return null;
 }
 
@@ -145,10 +153,16 @@ export function shuffleLine(event: EngineEvent, who: string, whose: string, isYo
   return null;
 }
 
-/** What a restriction on one fighter stops, as the log says it (engine restrictFighter actions). */
+/** What a restriction stops, as the log says it (engine restrictFighter and restrictActions actions). */
 const RESTRICTED_ACTIONS: Record<string, string> = { normalReversal: "make a Reversal before the next Honor", voluntaryTag: "tag out at the next Initiate" };
-function restrictionLine(source: string, who: string, actions: unknown): string | null {
-  const stopped = (Array.isArray(actions) ? actions : []).map((action) => RESTRICTED_ACTIONS[String(action)]).filter(Boolean);
+/** A played card's ban on Attacks or Katas, in the hand's own words ("no more Attacks this Yell", content/why-chips.json `until`). */
+const BANNED: Record<string, string> = { playAttack: "no more Attacks", playKata: "no Katas" };
+const UNTIL = whyWords.until as Record<string, string>;
+function restrictionLine(source: string, who: string, actions: unknown, expires?: unknown): string | null {
+  const list = (Array.isArray(actions) ? actions : []).map(String);
+  const banned = list.map((action) => BANNED[action]).filter(Boolean);
+  if (banned.length) return `${source}: ${banned.join(" and ")} ${UNTIL[String(expires)] ?? UNTIL.other}${who === "You" ? "" : ` for ${who}`}.`;
+  const stopped = list.map((action) => RESTRICTED_ACTIONS[action]).filter(Boolean);
   return stopped.length ? `${source}: ${who} cannot ${stopped.join(" or ")}.` : null;
 }
 

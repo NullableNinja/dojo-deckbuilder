@@ -361,7 +361,7 @@
         },
         "clearance": {
           "type": "object",
-          "description": "What counts toward the Clearance Level (engine/economy/collection.mjs countLines, docs/progression.md): the share of each source's Merit that moves the level; the rest is paid as Merit only. hand, watched and every Timesheet source need a weight (checked by validateClearanceRules).",
+          "description": "What counts toward the Clearance Level (engine/economy/collection.mjs countLines, docs/progression.md): the share of each source's Merit that moves the level; the rest is paid as Spare Merit. hand, watched and every Timesheet source need a weight (checked by validateClearanceRules).",
           "required": ["summary", "weights", "handOffFullCreditShare"],
           "additionalProperties": false,
           "properties": {
@@ -369,8 +369,7 @@
             "weights": { "type": "object", "required": ["hand", "watched"], "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 } },
             "watchedBySpeed": { "type": "object", "description": "The watched weight by the speed Auto was watched at (1x, 2x, 4x); a speed between listed ones uses the slower listed one.", "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 } },
             "handOffFullCreditShare": { "type": "number", "minimum": 0, "maximum": 1 },
-            "referenceBeatSeconds": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds a reel beat takes at 1x: a watched Ladder reel counts in full when it was on screen for its beats times this; less time counts its share (engine/economy/watched-source.mjs; docs/decisions/reel-pacing-credit.md)." },
-            "referenceReelSeconds": { "type": "number", "exclusiveMinimum": 0, "description": "The fallback for a watched reel filed without its beats: these on-screen seconds count in full, fewer count their share." }
+            "watchedReelShare": { "type": "object", "additionalProperties": { "type": "number", "exclusiveMinimum": 0 }, "description": "By free Timesheet source: a watched reel counts min(1, this x its watched seconds / its 1x seconds) toward the level. Tuned per way of watching over seeded reels and their real gaps, so an hour at 1x counts within 5% under an hour of the Ladder by hand (engine/economy/watched-source.mjs; scripts/measure/auto-pacing-measure.mjs watchedReelShareFor)." }
           }
         },
         "paidTimeOff": {
@@ -460,7 +459,8 @@
           "properties": {
             "summary": { "type": "string" },
             "events": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z-]*$" }, "minItems": 1 },
-            "meritShares": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 1 }
+            "meritShares": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 1 },
+            "slotShares": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 1, "description": "A chapter fight's Merit share by its pays so far across runs (engine/economy/story-replay.mjs); the lower of this and meritShares applies." }
           }
         },
         "tables": {

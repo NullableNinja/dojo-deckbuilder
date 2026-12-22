@@ -11,18 +11,18 @@ test("Today leads with the fight (W2-05): one \"N things open\" line, no chip li
   const page = read("app/today/today-page.tsx");
   assert.doesNotMatch(page, /today-next-tasks/, "the chip list is gone: the tabs below carry each task's dot and name");
   assert.match(page, /\$\{remaining\} thing\$\{remaining === 1 \? "" : "s"\} still open today\./);
-  assert.ok(page.indexOf("<PageTabs id=\"today\"") < page.indexOf("<MemoOfTheDay now={date}"), "the fight's tabs come before the rule of the day");
+  assert.ok(page.indexOf("<PageTabs id=\"today\"") < page.indexOf("{!screen && memo}"), "the fight's tabs come before the rule of the day");
+  assert.ok(page.indexOf("<ContractOfTheDay now={now}") < page.indexOf("House rules today"), "on a phone screen it folds at the end of the fight's body (app feel #1)");
   assert.match(page, /<a className="today-memo-builder" href=\{serializeRoute\(\{ page: "duel" \}\)\}>Write your own house rules/);
   assert.match(read("app/today/today-page.css"), /\.today-memo-builder \{[^}]*min-block-size: 44px;/, "the builder link is a 44px target");
 });
 
-test("a glossary word's invisible pad is at least 44 x 44px, centred on the word", () => {
+test("a term's ⓘ chip is a 24px ring with a 44 x 44px pad; a chip row's chips are 44px tall (A11Y-D24)", () => {
   const css = read("app/ui/term.css");
-  const pad = /\.term-word::after \{([^}]*)\}/.exec(css)?.[1] ?? "";
-  assert.match(pad, /width: max\(100% \+ 8px, 44px\)/);
-  assert.match(pad, /height: max\(100% \+ 28px, 44px\)/);
-  assert.match(pad, /transform: translate\(-50%, -50%\)/);
-  assert.match(css, /\.term-word \{ position: relative; display: inline;/, "the word itself stays inline: no visual growth");
+  assert.match(css, /\.term-info \{ position: relative; z-index: 1; display: inline-grid; place-items: center; width: 24px; height: 24px;/);
+  assert.match(css, /\.term-info::after \{ content: ""; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; transform: translate\(-50%, -50%\); \}/, "44px, centred, whatever the ring's border");
+  assert.match(css, /\.term-chip \{[^}]*min-height: 44px;/);
+  assert.match(css, /\.term-info\[aria-expanded="true"\] \{ color: var\(--pf-on-action\); background: var\(--pf-action\);/, "the open glyph is on-action ink, never white on salmon");
 });
 
 test("a fighter's status tray, a one-row strip that scrolls on the desktop mat, can be reached and scrolled by keyboard", () => {

@@ -86,7 +86,7 @@ test("effects: legacy form converts; validate, describe and the summing gamble",
   const hp = settleGamble(fromLegacyEffects({ hp: -3, maxHp: 1, gamble: { chance: 0.5, win: { hp: 5, maxHp: 2 }, lose: { hp: -1 } } }), true).effects;
   assert.deepEqual(hp, [{ kind: "hp", amount: 2 }, { kind: "maxHp", amount: 3 }], "every numeric key sums, not just hp");
   assert.deepEqual(sumEffects([{ kind: "bout.next", you: { focus: 1 } }, { kind: "bout.next", them: { hp: -3 }, you: { focus: 1 } }]), [{ kind: "bout.next", you: { focus: 2 }, them: { hp: -3 } }]);
-  assert.match(describeEffects(list), /−2 Petty Cash · 50% chance: \+5 Petty Cash\. Otherwise: Nothing happens/);
+  assert.match(describeEffects(list), /−2 Per Diem · 50% chance: \+5 Per Diem\. Otherwise: Nothing happens/);
   assert.match(describeEffects([{ kind: "bout.next", you: { focus: 2 }, them: { hp: -3 } }]), /Next bout: you \+2 Focus, opponent −3 HP/);
   assert.ok(validateEffects([{ kind: "desk" }]).length && validateEffects([{ kind: "bout.next", you: { xp: 2 } }]).length, "unknown kinds and non-seat fields fail");
   for (const event of events) for (const option of event.options) assert.doesNotThrow(() => describeEffects(option.effects), event.id);

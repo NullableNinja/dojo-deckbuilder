@@ -39,7 +39,7 @@ function claimHeldMilestones(e, state, levelFloor, merit) {
  * A career saved under an earlier revision of the track (content/packs.json levelTrack.previousRevisions) moves to
  * this one once: the same level (held by `levelFloor`, so nobody is demoted), every fighter and Boss it had unlocked
  * kept, and its foil-order progress (cards stamped to the cheap order price, in completed series, not yet foil)
- * converted into Foil Sheets. The move never mints anything: lifetime Merit (Merit plus Merit only, which fills Petty
+ * converted into Foil Sheets. The move never mints anything: lifetime Merit (Merit plus Spare Merit, which fills Petty
  * Cash) stays the same, and no reward is paid for a level or quarter the career already held.
  * A record with no revision is read as this track's, with no move; it may come from before the track had quarters,
  * so the milestones it already holds (by its Merit, its floor and the levels it claimed) are marked claimed unpaid.
@@ -76,8 +76,8 @@ export function migrateCurve(e, state) {
   let wallet = state.wallet;
   // Foil-order progress (cards stamped to the cheap order price) becomes Foil Sheets (stamps.mjs).
   if (old.foilOrderConversion && foilDraw && ladder) wallet = addWallet(wallet, foilDraw.currency, foilOrderSheets(state, old.foilOrderConversion));
-  // Lifetime Merit stays the same. A track that needs less for the same share keeps the rest as Merit only; one that
-  // needs more takes the rise out of Merit only, as far as it goes, and the level floor holds the level either way.
+  // Lifetime Merit stays the same. A track that needs less for the same share keeps the rest as Spare Merit; one that
+  // needs more takes the rise out of Spare Merit, as far as it goes, and the level floor holds the level either way.
   const total = Math.max(0, state.merit) + (Number(state.meritOnly) || 0);
   const counted = Math.max(0, Math.min(merit, total));
   const levelFloor = Math.max(Number(state.levelFloor) || 1, oldLevel);
@@ -202,7 +202,7 @@ export function mergeCareers(e, localState, importedState, { source = localState
     ledger,
     wallet: walletOfLedger(ledger, local.wallet, imported.wallet),
     ...(source ? { ledgerSource: source } : {}),
-    // Merit and Merit only travel together, from the copy with the larger lifetime total: taking each one's larger
+    // Merit and Spare Merit travel together, from the copy with the larger lifetime total: taking each one's larger
     // value separately could add up to more than either copy ever earned.
     ...lifetimeMeritOf(local, imported),
     claimedLevels: [...new Set([...local.claimedLevels, ...imported.claimedLevels].map(Number))].sort((left, right) => left - right),
@@ -225,6 +225,8 @@ export function mergeCareers(e, localState, importedState, { source = localState
     pto: mergePaidTimeOff(local.pto, imported.pto),
     // Story chapter finishes: the larger count per chapter (a replay on either device counts).
     storyFinishes: mergeCounts(local.storyFinishes, imported.storyFinishes),
+    // Story fight pays: the larger count per fight (a pay on either device counts); absent while neither has any.
+    ...(local.storySlots || imported.storySlots ? { storySlots: mergeCounts(local.storySlots, imported.storySlots) } : {}),
     // The latest day filed: the later of the two, so a merge never reopens a day either copy has filed.
     ...latestDayOf(local, imported),
     // Every receipt id either copy was paid for (engine/economy/paid-ids.mjs), so neither pays it again.

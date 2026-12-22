@@ -14,7 +14,7 @@
   backdrop-filter: blur(10px);
 }
 
-body:has(.universal-card-inspector-backdrop) {
+body[data-shows-card-inspector] {
   overflow: hidden;
 }
 
@@ -63,7 +63,7 @@ body:has(.universal-card-inspector-backdrop) {
   box-shadow: 0 5px 15px color-mix(in srgb, var(--pf-shadow-ink-color) 35%, transparent);
 }
 
-.card-inspector-close:hover { background: var(--pf-surface-dim); }
+@media (hover: hover) { .card-inspector-close:hover { background: var(--pf-surface-dim); } }
 
 .card-inspector-nav {
   position: relative;
@@ -96,7 +96,7 @@ body:has(.universal-card-inspector-backdrop) {
   text-align: right;
 }
 
-.card-inspector-nav > button:hover:not(:disabled) { background: var(--pf-surface-raised); }
+@media (hover: hover) { .card-inspector-nav > button:hover:not(:disabled) { background: var(--pf-surface-raised); } }
 .card-inspector-nav > button:disabled { opacity: .4; cursor: default; }
 .card-inspector-nav > button > span:first-child,
 .card-inspector-nav > button > span:last-child { font-size: 22px; }
@@ -204,9 +204,9 @@ body:has(.universal-card-inspector-backdrop) {
   box-shadow: 0 8px 20px var(--pf-shadow-ink-color);
   transition: transform .14s, background .14s, color .14s;
 }
-.card-inspector-star:hover { transform: scale(1.08) rotate(4deg); }
+@media (hover: hover) { .card-inspector-star:hover { transform: scale(1.08) rotate(4deg); } }
 .card-inspector-star.is-saved { background: var(--pf-brass); color: var(--pf-manila-ink); }
-.card-inspector-star.is-saved:hover { background: color-mix(in srgb, var(--pf-brass) 85%, #000); }
+@media (hover: hover) { .card-inspector-star.is-saved:hover { background: color-mix(in srgb, var(--pf-brass) 85%, #000); } }
 
 .card-inspector-card-stage > p {
   max-width: 360px;
@@ -621,7 +621,7 @@ body:has(.universal-card-inspector-backdrop) {
 /* Do not use the inspector as a global body scroll/layout switch. The modal
    owns its own scrolling and overscroll containment; the host page stays
    mounted exactly where it was so closing the inspector restores instantly. */
-body:has(.universal-card-inspector-backdrop) {
+body[data-shows-card-inspector] {
   overflow-y: auto !important;
 }
 

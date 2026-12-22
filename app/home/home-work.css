@@ -3,18 +3,21 @@
 @layer components {
   .home-work { display: grid; gap: 10px; }
 
+  /* A phone app's section label, not a web page's headline (app-feel H5): small caps on the left, the arrow at the row's
+     right edge, no rule. */
   .home-work h2 {
     display: flex;
     align-items: center;
     gap: 12px;
     margin: 0;
-    font: 400 clamp(21px, 5.4vw, 31px)/1.1 var(--pf-display);
+    color: var(--pf-ink-soft);
+    font: 700 14px/1.1 var(--pf-label);
+    letter-spacing: .1em;
     text-transform: uppercase;
   }
-  .home-work h2::after { content: ""; flex: 1; height: 2px; background: var(--pf-brass); }
   /* The heading is the way into the whole Today page (#today); the medallions are shortcuts. */
   /* The heading's link, or its words alone while the day's work is locked (app/play/mode-link.tsx): the same box either way. */
-  .home-work-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; text-decoration: none; }
+  .home-work-link { flex: 1; display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; color: inherit; text-decoration: none; }
   .home-work-link span { color: var(--pf-action-text); }
   /* The brass stamp names the first Daily activity and the remaining Clearance requirement. */
   .mobile-dojo-opens { flex: none; order: 2; padding: 3px 8px; border: 2px solid var(--pf-brass-text); border-radius: 2px; color: var(--pf-brass-text); font: 800 12px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; transform: rotate(-3deg); }
@@ -105,7 +108,7 @@
   }
   .home-medallion .task-dot { position: absolute; top: 4px; right: calc(50% - var(--disc) / 2 - 2px); }
 
-  .home-medallion > a:hover .home-medallion-disc { border-color: var(--pf-action); }
+  @media (hover: hover) { .home-medallion > a:hover .home-medallion-disc { border-color: var(--pf-action); } }
   .home-medallion > a:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 
   @media (prefers-reduced-motion: reduce) { .mobile-dojo-opens { transform: none; } }

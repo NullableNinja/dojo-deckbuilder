@@ -655,129 +655,6 @@
       "y": 70.208
     }
   ],
-  "ch-007-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 47.685,
-        "y": 52.474
-      },
-      "label": "lifted chest decal",
-      "labelX": 59.444,
-      "labelY": 63.516,
-      "x": 59.444,
-      "y": 58.333
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 31.481,
-        "y": 21.693
-      },
-      "label": "cracked knee joint",
-      "labelX": 41.667,
-      "labelY": 30.964,
-      "x": 41.667,
-      "y": 26.667
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 49.259,
-        "y": 65.234
-      },
-      "label": "inspection workbench",
-      "labelX": 59.444,
-      "labelY": 74.505,
-      "x": 59.444,
-      "y": 70.208
-    }
-  ],
-  "ch-007-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 44.557
-      },
-      "label": "lab renewal display",
-      "labelX": 50.556,
-      "labelY": 55.599,
-      "x": 50.556,
-      "y": 50.417
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 19.714
-      },
-      "label": "reachable stop button",
-      "labelX": 65.37,
-      "labelY": 28.984,
-      "x": 65.37,
-      "y": 24.688
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "registration terminal desk",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-007-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 68.307
-      },
-      "label": "miniature seat belt",
-      "labelX": 50.556,
-      "labelY": 79.349,
-      "x": 50.556,
-      "y": 74.167
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 27.63
-      },
-      "label": "withdrawal reply slip",
-      "labelX": 65.37,
-      "labelY": 36.901,
-      "x": 65.37,
-      "y": 32.604
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 19.63,
-        "y": 27.63
-      },
-      "label": "bedside rest chair",
-      "labelX": 29.815,
-      "labelY": 36.901,
-      "x": 29.815,
-      "y": 32.604
-    }
-  ],
   "ch-008-1": [
     {
       "bounds": {
@@ -3574,7 +3451,7 @@
         "x": 47.685,
         "y": 16.849
       },
-      "label": "pom-pom pen",
+      "label": "archive cabinet",
       "labelX": 59.444,
       "labelY": 27.891,
       "x": 59.444,
@@ -3587,7 +3464,7 @@
         "x": 55.185,
         "y": 45.443
       },
-      "label": "executive attachment memo",
+      "label": "sealed paragraph",
       "labelX": 65.37,
       "labelY": 54.714,
       "x": 65.37,
@@ -3600,130 +3477,7 @@
         "x": 22.593,
         "y": 65.234
       },
-      "label": "freestanding folded application",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-026-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 41.759,
-        "y": 54.453
-      },
-      "label": "pinned student card",
-      "labelX": 53.519,
-      "labelY": 65.495,
-      "x": 53.519,
-      "y": 60.312
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 19.63,
-        "y": 19.714
-      },
-      "label": "loose inventory tag",
-      "labelX": 29.815,
-      "labelY": 28.984,
-      "x": 29.815,
-      "y": 24.688
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 67.214
-      },
-      "label": "unfolded contract footer",
-      "labelX": 65.37,
-      "labelY": 76.484,
-      "x": 65.37,
-      "y": 72.188
-    }
-  ],
-  "ch-026-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 44.557
-      },
-      "label": "Ducktape's open toolbox",
-      "labelX": 50.556,
-      "labelY": 55.599,
-      "x": 50.556,
-      "y": 50.417
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 19.714
-      },
-      "label": "three-hole signature page",
-      "labelX": 65.37,
-      "labelY": 28.984,
-      "x": 65.37,
-      "y": 24.688
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "Board exhibits table",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-026-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 21.019,
-        "y": 52.474
-      },
-      "label": "Gramma's forgotten knitting",
-      "labelX": 32.778,
-      "labelY": 63.516,
-      "x": 32.778,
-      "y": 58.333
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 58.148,
-        "y": 27.63
-      },
-      "label": "unused paperclip",
-      "labelX": 68.333,
-      "labelY": 36.901,
-      "x": 68.333,
-      "y": 32.604
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "loose page table",
+      "label": "freestanding folded registration",
       "labelX": 32.778,
       "labelY": 74.505,
       "x": 32.778,
@@ -4394,7 +4148,7 @@
         "x": 53.611,
         "y": 42.578
       },
-      "label": "shared uniform rack",
+      "label": "sand-filled sentry base",
       "labelX": 65.37,
       "labelY": 53.62,
       "x": 65.37,
@@ -4407,7 +4161,7 @@
         "x": 49.259,
         "y": 27.63
       },
-      "label": "membership register",
+      "label": "two invoices",
       "labelX": 59.444,
       "labelY": 36.901,
       "x": 59.444,
@@ -4420,134 +4174,11 @@
         "x": 55.185,
         "y": 65.234
       },
-      "label": "weighted training bag",
+      "label": "ask-first practice notice",
       "labelX": 65.37,
       "labelY": 74.505,
       "x": 65.37,
       "y": 70.208
-    }
-  ],
-  "ch-031-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 47.685,
-        "y": 52.474
-      },
-      "label": "separate student card",
-      "labelX": 59.444,
-      "labelY": 63.516,
-      "x": 59.444,
-      "y": 58.333
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 31.481,
-        "y": 21.693
-      },
-      "label": "inventory tag clip",
-      "labelX": 41.667,
-      "labelY": 30.964,
-      "x": 41.667,
-      "y": 26.667
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 49.259,
-        "y": 65.234
-      },
-      "label": "equipment records table",
-      "labelX": 59.444,
-      "labelY": 74.505,
-      "x": 59.444,
-      "y": 70.208
-    }
-  ],
-  "ch-031-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 44.557
-      },
-      "label": "unfinished scorecard",
-      "labelX": 50.556,
-      "labelY": 55.599,
-      "x": 50.556,
-      "y": 50.417
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 19.714
-      },
-      "label": "sentry doorpost",
-      "labelX": 65.37,
-      "labelY": 28.984,
-      "x": 65.37,
-      "y": 24.688
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "witness practice mat",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-031-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 68.307
-      },
-      "label": "voluntary practice sign",
-      "labelX": 50.556,
-      "labelY": 79.349,
-      "x": 50.556,
-      "y": 74.167
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 27.63
-      },
-      "label": "sand-filled sentry base",
-      "labelX": 65.37,
-      "labelY": 36.901,
-      "x": 65.37,
-      "y": 32.604
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 19.63,
-        "y": 27.63
-      },
-      "label": "front entrance threshold",
-      "labelX": 29.815,
-      "labelY": 36.901,
-      "x": 29.815,
-      "y": 32.604
     }
   ],
   "ch-032-1": [
@@ -5124,129 +4755,6 @@
       "y": 70.208
     }
   ],
-  "ch-036-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 44.722,
-        "y": 54.453
-      },
-      "label": "taped isolation square",
-      "labelX": 56.481,
-      "labelY": 65.495,
-      "x": 56.481,
-      "y": 60.312
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 52.222,
-        "y": 15.755
-      },
-      "label": "skirting-board cable",
-      "labelX": 62.407,
-      "labelY": 25.026,
-      "x": 62.407,
-      "y": 20.729
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 67.214
-      },
-      "label": "locked upstairs door",
-      "labelX": 65.37,
-      "labelY": 76.484,
-      "x": 65.37,
-      "y": 72.188
-    }
-  ],
-  "ch-036-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 18.056,
-        "y": 42.578
-      },
-      "label": "farewell cake tray",
-      "labelX": 29.815,
-      "labelY": 53.62,
-      "x": 29.815,
-      "y": 48.438
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 52.222,
-        "y": 23.672
-      },
-      "label": "transaction log printout",
-      "labelX": 62.407,
-      "labelY": 32.943,
-      "x": 62.407,
-      "y": 28.646
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "front-desk evidence drawer",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-036-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 50.648,
-        "y": 48.516
-      },
-      "label": "restart ticket stack",
-      "labelX": 62.407,
-      "labelY": 59.557,
-      "x": 62.407,
-      "y": 54.375
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 27.63
-      },
-      "label": "teacup and teabag",
-      "labelX": 65.37,
-      "labelY": 36.901,
-      "x": 65.37,
-      "y": 32.604
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "registration desk terminal",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
   "ch-037-1": [
     {
       "bounds": {
@@ -5777,129 +5285,6 @@
       "labelX": 65.37,
       "labelY": 74.505,
       "x": 65.37,
-      "y": 70.208
-    }
-  ],
-  "ch-040-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 50.648,
-        "y": 54.453
-      },
-      "label": "loose spring clamp",
-      "labelX": 62.407,
-      "labelY": 65.495,
-      "x": 62.407,
-      "y": 60.312
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 61.111,
-        "y": 13.776
-      },
-      "label": "hazard rider letterhead",
-      "labelX": 71.296,
-      "labelY": 23.047,
-      "x": 71.296,
-      "y": 18.75
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 46.296,
-        "y": 71.172
-      },
-      "label": "stationary witnesses mat",
-      "labelX": 56.481,
-      "labelY": 80.443,
-      "x": 56.481,
-      "y": 76.146
-    }
-  ],
-  "ch-040-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 44.557
-      },
-      "label": "unlocked bag stem",
-      "labelX": 50.556,
-      "labelY": 55.599,
-      "x": 50.556,
-      "y": 50.417
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 21.693
-      },
-      "label": "chalk start-stop marks",
-      "labelX": 65.37,
-      "labelY": 30.964,
-      "x": 65.37,
-      "y": 26.667
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "clear rebound circle",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-040-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 47.685,
-        "y": 16.849
-      },
-      "label": "practice-hours schedule",
-      "labelX": 59.444,
-      "labelY": 27.891,
-      "x": 59.444,
-      "y": 22.708
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 45.443
-      },
-      "label": "caption poster",
-      "labelX": 65.37,
-      "labelY": 54.714,
-      "x": 65.37,
-      "y": 50.417
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "unlocked rebound bag",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
       "y": 70.208
     }
   ],

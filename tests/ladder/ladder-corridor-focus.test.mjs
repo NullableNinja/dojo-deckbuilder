@@ -10,7 +10,7 @@ test("drawing a gamble by hand moves focus to its heading; nothing else does", (
   assert.equal(focusGambleHeading("keep", "gamble", true), false, "Autopilot never has focus stolen");
   assert.equal(focusGambleHeading("gamble", "gamble", false), false, "a re-render on the gamble");
   assert.equal(focusGambleHeading(null, "gamble", false), false, "arriving on a gamble (a reload) is the stage's call");
-  assert.equal(focusGambleHeading("keep", null, false), false, "kept a heal or Petty Cash: the run moved on");
+  assert.equal(focusGambleHeading("keep", null, false), false, "kept a heal or Per Diem: the run moved on");
   assert.equal(focusGambleHeading("gamble", null, false), false, "rolled or walked away");
 });
 

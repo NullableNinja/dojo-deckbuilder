@@ -140,17 +140,20 @@ function chooseOption(env, state, pending, index, log) {
     // The retry is the same fight going on: the boss keeps the damage it took before the knockout.
     const carried = Number.isInteger(option.opponentHp) ? { opponentHp: option.opponentHp } : {};
     log.push({ kind: "spareUniform", hp: state.hp, ...carried });
-    enqueue(state, { kind: "bout", boutKind: "boss", tile: option.tile, attempt: option.attempt, opponentId: option.opponentId, ...carried });
+    enqueue(state, { kind: "bout", boutKind: "boss", tile: option.tile, attempt: option.attempt, opponentId: option.opponentId, slot: "boss", ...carried });
     return;
   }
   if (option.perk) takePerk(state, option.perk);
   const queuedBefore = state.queue.length;
+  // While an event's option resolves, a fight it deals is that event's fight (spaces.mjs boutSlot); never saved.
+  if (pending.source === "event" && pending.event) state.resolvingEvent = pending.event;
   applyEffects(env, state, option.effects ?? [], log);
   if (option.gamble) {
     const outcome = pickWeighted(nextRng(state, "gamble"), option.gamble, (entry) => entry.weight ?? 1);
     log.push({ kind: "gamble", label: outcome.label, index: option.gamble.indexOf(outcome), shares: gambleShares(option.gamble) });
     applyEffects(env, state, outcome.effects ?? [], log);
   }
+  delete state.resolvingEvent;
   if (option.internal === "jump") jumpTo(env, state, option.to, log);
   if (option.then) enqueueFirst(state, { kind: "choice", source: pending.source, event: pending.event, title: option.then.title ?? pending.title, text: option.then.text, delivery: option.then.delivery ?? pending.delivery, options: option.then.options.filter((entry) => conditionMet(entry.requires, runFacts(env, state))) });
   if (option.keepOpen && state.status === "active") {
@@ -268,4 +271,31 @@ export function runReceipt(env, state) {
     events: [...state.eventsSeen], choices: state.choices.length, deskItems: [...state.deskItems], cardsAdded: [...state.deck.added], cardsRemoved: [...state.deck.removed],
     objective: { ...state.objective }, headStart: state.headStart, consolation: state.consolation ? structuredClone(state.consolation) : null,
   };
+}
+
+/**
+ * The bouts the thrown dice can lead to, for odds measured ahead of the move (app/story/story-odds.ts). Each keep of the
+ * throw is dry-run on a copy (step never changes the state it is given), then whatever it stops at on the way: a fork,
+ * a space's or an event's choice, a scene; breadth first, at most `depth` stops past the keep and `budget` dry runs in
+ * all, so the cost stays a few steps. The plain keeps come first, then the nudged ones: the likeliest landings lead. A
+ * keep that also pockets the other die lands where the plain keep does, so it is skipped. Setups only: nothing is played.
+ */
+export function reachableBouts(env, state, { depth = 3, budget = 30 } = {}) {
+  if (state.status !== "active" || !state.thrown || state.queue.length) return [];
+  const keeps = keepActions(env, state).filter((action) => !action.pocket).sort((a, b) => Math.abs(a.nudge) - Math.abs(b.nudge));
+  const found = [];
+  let frontier = keeps.map((action) => ({ from: state, action }));
+  let runs = 0;
+  for (let level = 0; level <= depth && frontier.length && runs < budget; level += 1) {
+    const next = [];
+    for (const { from, action } of frontier) {
+      if (runs >= budget) break;
+      runs += 1;
+      const after = step(env, from, action).state;
+      if (after.queue[0]?.kind === "bout") found.push(boutSetup(env, after));
+      else if (after.status === "active" && !after.thrown) next.push(...legalActions(env, after).filter((each) => each.type !== "boutResult").map((each) => ({ from: after, action: each })));
+    }
+    frontier = next;
+  }
+  return found;
 }

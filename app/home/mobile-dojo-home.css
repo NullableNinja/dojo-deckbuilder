@@ -143,36 +143,28 @@
   .mobile-dojo-feature-fighter--duel b { align-self: center; color: var(--pf-brass-on-ink); font: 400 clamp(20px, 6vw, 40px)/1 var(--pf-display); text-shadow: 3px 4px 0 var(--pf-stage-edge); }
   .mobile-dojo-feature-fighter--duel .home-fighter-art:nth-of-type(2) img { transform: scaleX(-1); }
 
-  .mobile-dojo-files {
+  /* The other modes: one row of equal tiles, each a portrait over its name (app-feel H4). */
+  .mobile-dojo-files { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 8px; }
+  .mobile-dojo-tile {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    justify-items: center;
     gap: 6px;
-    padding: 7px;
-    border: 1px solid var(--pf-line-strong);
-    border-radius: var(--pf-radius);
-    background: var(--pf-manila);
-  }
-
-  .mobile-dojo-files a {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: .25em;
     min-height: 44px;
-    padding: 4px 8px;
+    padding: 8px 4px 9px;
     border: 1px solid var(--pf-line-strong);
     border-radius: var(--pf-radius-small);
     color: var(--pf-ink);
     background: var(--pf-surface-raised);
     box-shadow: 2px 3px 0 var(--pf-shadow-ink-color);
-    font: 400 clamp(14px, 3.6vw, 18px)/1.15 var(--pf-display);
+    text-align: center;
     text-decoration: none;
   }
-
-  .mobile-dojo-files a span { color: var(--pf-action-text); }
-  .mobile-dojo-files a:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .mobile-dojo-tile-art { display: block; width: 52px; height: 52px; overflow: hidden; border: 2px solid var(--pf-line-strong); border-radius: 50%; background: var(--pf-stage); }
+  .mobile-dojo-tile-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
+  .mobile-dojo-tile b { align-self: center; font: 700 13px/1.15 var(--pf-label); letter-spacing: .03em; text-transform: uppercase; overflow-wrap: anywhere; }
   .mobile-dojo-home a:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
-  .mobile-dojo-files a:hover { border-color: var(--pf-action); }
+  @media (hover: hover) { .mobile-dojo-tile:hover { border-color: var(--pf-action); } }
 
   @media (min-width: 520px) and (orientation: landscape) and (max-height: 500px) {
     .mobile-dojo-feature { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }

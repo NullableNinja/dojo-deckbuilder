@@ -174,14 +174,14 @@ test("the receipt says Gold Stars on a win, and the chapter list reads the data"
   assert.ok(stars > 0);
   assert.equal(receipt.goldStars, state.status === "won" ? stars : 0);
   assert.equal(receipt.number, 1);
-  const chapters = arcChapters(env, "arc-031", { won: ["ch-031-1"], current: "ch-031-2" });
+  const chapters = arcChapters(env, "arc-037", { won: ["ch-037-1"], current: "ch-037-2" });
   assert.equal(chapters[0].won, true);
   assert.equal(chapters[1].current, true);
   assert.ok(chapters.every((chapter) => chapter.number >= 1 && typeof chapter.playable === "boolean"));
 });
 
 test("the ticker names what the engine logged", () => {
-  assert.deepEqual(logNotes([{ kind: "xp", amount: 3 }, { kind: "levelUp", level: 2 }, { kind: "lap", lapsDone: 1 }, { kind: "hop", to: "t01" }]), ["+3 XP", "Level 2!", "Lap 2 begins"]);
+  assert.deepEqual(logNotes([{ kind: "xp", amount: 3 }, { kind: "levelUp", level: 2 }, { kind: "lap", lapsDone: 1 }, { kind: "hop", to: "t01" }]), ["+3 XP", "Tier 2!", "Lap 2 begins"]);
   assert.deepEqual(logNotes([{ kind: "reveal", tiles: [{ id: "t01", kind: "rest" }, { id: "t02", kind: "witness" }] }]), ["Default route ahead: Rest stop, Witness"]);
 });
 

@@ -159,6 +159,24 @@ const STATUS_LABEL: Record<string, (amount: number, value: unknown) => string> =
   kataFocusBonus: (amount) => `+${amount} Focus from Kata`,
   tempoLocked: () => "Tempo locked",
 };
+/** Each status's badge on a phone strip: a word or two that keeps what tells it apart ("Tempo lock", "No Weapons",
+ *  "ATK +2"), never a cut word. The full label (above, with its duration) is in the strip's names and in Stats. */
+const STATUS_SHORT: Record<string, (amount: number, value: unknown) => string> = {
+  modifyAttackPower: (amount) => `ATK ${signed(amount)}`,
+  modifyDefense: (amount) => `DEF ${signed(amount)}`,
+  modifyGuard: (amount) => `Guard ${signed(amount)}`,
+  modifyCost: (amount) => `Cost ${signed(amount)}`,
+  preventDamage: (amount) => `Prevent ${amount}`,
+  piercing: (amount) => `Pierce ${amount}`,
+  restrictAttack: () => "No attacks",
+  restrictReaction: () => "No Reactions",
+  restrictConsumable: () => "No Consumables",
+  restrictWeapon: () => "No Weapons",
+  untargetable: () => "Untargetable",
+  nextAttackZone: (_amount, value) => `Next: ${String(value ?? "zone")}`,
+  kataFocusBonus: (amount) => `Kata +${amount}`,
+  tempoLocked: () => "Tempo lock",
+};
 const signed = (amount: number) => `${amount >= 0 ? "+" : ""}${amount}`;
 const humanize = (value: string) => value.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (letter) => letter.toUpperCase());
 
@@ -167,27 +185,36 @@ const humanize = (value: string) => value.replace(/([a-z])([A-Z])/g, "$1 $2").re
  * to whoever goes first); with the game, it names a bigger bonus ("Tempo +2 ready") when a Speed lead grows it.
  */
 export function statusLabels(seat: EngineSeat, game?: EngineGame, limit = 6): string[] {
-  const labels = (seat.statuses ?? []).map((status: EngineStatus) => {
-    const label = STATUS_LABEL[status.action]?.(Number(status.amount ?? 0), status.value) ?? humanize(status.action);
+  return statusChips(seat, game, limit).map((chip) => chip.full);
+}
+
+/** A seat's chips as pairs: the full label (with its duration) and its badge for a phone strip. */
+export type StatusChip = { full: string; short: string };
+export function statusChips(seat: EngineSeat, game?: EngineGame, limit = 6): StatusChip[] {
+  const chips: StatusChip[] = (seat.statuses ?? []).map((status: EngineStatus) => {
+    const amount = Number(status.amount ?? 0);
+    const label = STATUS_LABEL[status.action]?.(amount, status.value) ?? humanize(status.action);
     const duration = status.duration ? DURATION_LABEL[status.duration] : null;
-    return duration ? `${label} · ${duration}` : label;
+    return { full: duration ? `${label} · ${duration}` : label, short: STATUS_SHORT[status.action]?.(amount, status.value) ?? humanize(status.action) };
   });
   // Status effects read as ordinary status chips: Second Printing statuses arrive by the ids of the retired v1.7
   // draft, with their own names (Crumpled, Laminate) and no round count.
   for (const entry of seat.arena?.effects ?? []) {
     const rule = ARENA_EFFECTS.find((effect) => effect.id === entry.id);
-    labels.push(`${entry.name ?? rule?.name ?? entry.id}${entry.stacks > 1 ? ` ×${entry.stacks}` : ""}${entry.turns !== null ? ` · ${entry.turns} ${rule?.durationUnit === "ownTurns" ? "turn" : "rd"}` : ""}`);
+    const named = `${entry.name ?? rule?.name ?? entry.id}${entry.stacks > 1 ? ` ×${entry.stacks}` : ""}`;
+    chips.push({ full: `${named}${entry.turns !== null ? ` · ${entry.turns} ${rule?.durationUnit === "ownTurns" ? "turn" : "rd"}` : ""}`, short: named });
   }
-  if (seat.tempo) labels.unshift(tempoChip(seat, game));
-  return [...new Set(labels)].slice(0, limit);
+  if (seat.tempo) chips.unshift(tempoChip(seat, game));
+  const seen = new Set<string>();
+  return chips.filter((chip) => !seen.has(chip.full) && seen.add(chip.full)).slice(0, limit);
 }
 
 /** Tempo's chip: its size against the opposing fighter, named only when it is more than +1. */
-function tempoChip(seat: EngineSeat, game?: EngineGame): string {
+function tempoChip(seat: EngineSeat, game?: EngineGame): StatusChip {
   const team = (fighter: EngineSeat) => (fighter as EngineSeat & { team?: number }).team ?? fighter.id;
   const opposing = game?.players.find((other) => team(other) !== team(seat) && !other.eliminated && game.turnOrder.includes(other.id));
   const size = opposing && game?.tempoAmount ? game.tempoAmount(seat, opposing, "attack") : 1;
-  return size > 1 ? `Tempo +${size} ready` : "Tempo ready";
+  return size > 1 ? { full: `Tempo +${size} ready`, short: `Tempo +${size}` } : { full: "Tempo ready", short: "Tempo" };
 }
 
 /** Whether a chip is the Tempo chip (any size). */
@@ -240,7 +267,7 @@ export function incomingAttack(game: EngineGame, human: number): EngineCard | nu
 
 const CHOICE_TITLE: Record<string, string> = {
   escalation: "Escalated to HR", defense: "Defend or take the hit", reaction: "Play a Reaction?", "denied-attack": "DENIED: pay or cancel", "status-reward": "Choose your payout", "card-boxed": "Card returned to the box", reversal: "Reversal window", "attack-zone": "Declare the zone",
-  "card-movement": "Choose a card", "cycle-discard-draw": "Discard to draw?", "deck-look": "Choose from the revealed cards",
+  "card-movement": "Choose a card", "cycle-discard-draw": "Discard to draw?", "field-prep": "Field Prep: redraw a card?", "deck-look": "Choose from the revealed cards",
   "discard-or-destroy": "Discard or destroy", "equipment-toggle": "Choose Equipment", "hit-choice": "Choose the hit effect",
   "incoming-attack-choice": "Answer the incoming Attack", "zone-choice": "Choose a zone", structured: "Resolve the printed effect",
   "sp-declare-use": "Use an item as you attack?", "combo-window": "Use a Combo?", "sp-costed-purchase": "Pay for the purchase",
@@ -425,11 +452,13 @@ type MatPreviews = {
 type Part = { label: string; value: number };
 const partsText = (parts: Part[] = []) => parts.map((part) => `${part.label} ${part.value > 0 ? "+" : ""}${part.value}`).join(" · ");
 
-function breakdownText(strike: { attackParts?: Part[]; blockParts?: Part[]; prevented?: number }) {
+function breakdownText(strike: { attackParts?: Part[]; blockParts?: Part[]; prevented?: number; lastStand?: number }) {
   const attack = partsText(strike.attackParts);
   const block = partsText(strike.blockParts);
   const prevented = strike.prevented ? ` · prevents ${strike.prevented}` : "";
-  return `${attack || "no Attack"} vs ${block || "no Defense"}${prevented}`;
+  // Last Stand's saved damage is its own line, never counted as damage the Defense prevented.
+  const lastStand = strike.lastStand ? ` · Last Stand saves ${strike.lastStand}` : "";
+  return `${attack || "no Attack"} vs ${block || "no Defense"}${prevented}${lastStand}`;
 }
 
 function attackLine(preview: any): PreviewLine {

@@ -6,9 +6,9 @@
 /* ---------- The page and its shared pieces ---------- */
 main.forge-page { min-width: 0; border: 0; background: transparent; padding-inline: 0; }
 /* The site header is sticky: a control reached with Tab or Shift+Tab scrolls into view below it, never under it. */
-html:has(main.forge-page) { scroll-padding-top: 88px; }
+html[data-shows-forge-page] { scroll-padding-top: 88px; }
 /* The how-to's paused and waiting chip sits at the bottom, clear of the site's bottom bar (and, below, of the dock). */
-body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 0px) + 12px); }
+body[data-shows-forge-page] { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 0px) + 12px); }
 .forge-page :is(h1, h2, h3) { margin: 0; color: var(--pf-ink); font-family: var(--pf-display); font-weight: 400; line-height: 1.05; text-transform: uppercase; }
 .forge-page .eyebrow { display: block; color: var(--pf-action-text); font: 800 12px/1.2 var(--pf-label); letter-spacing: .14em; text-transform: uppercase; }
 .forge-page .eyebrow::before { content: "// "; color: var(--pf-brass-text); }
@@ -54,7 +54,7 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
 
 /* A game word that opens its definition: a real button, 44 px to tap, without changing the line around it. */
 .forge-term { display: inline; margin: -13px -2px; padding: 13px 2px; color: inherit; background: none; border: 0; font: inherit; font-weight: 800; text-transform: inherit; text-decoration: underline dotted var(--pf-blue) 2px; text-underline-offset: 4px; cursor: help; }
-.forge-term:hover { color: var(--pf-blue); }
+@media (hover: hover) { .forge-term:hover { color: var(--pf-blue); } }
 .forge-term-line { margin: 0 0 6px; font-size: 18px; line-height: 1.45; }
 .forge-which > summary { display: flex; align-items: center; min-height: 44px; color: var(--pf-ink); font-weight: 800; cursor: pointer; }
 .forge-which p { margin: 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.5; }
@@ -91,7 +91,7 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
 .forge-draft-row p span { color: var(--pf-muted); font-size: 14px; }
 .forge-recipes { display: grid; gap: 10px; margin: 4px 0 0; padding: 0; list-style: none; }
 .forge-recipe { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; min-height: 84px; padding: 8px 10px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); text-align: left; cursor: pointer; font: inherit; }
-.forge-recipe:hover { border-color: var(--pf-action); box-shadow: 3px 3px 0 var(--pf-shadow-ink-color); }
+@media (hover: hover) { .forge-recipe:hover { border-color: var(--pf-action); box-shadow: 3px 3px 0 var(--pf-shadow-ink-color); } }
 .forge-recipe-face { display: block; width: 62px; height: 56px; overflow: hidden; border-radius: var(--pf-radius-small); }
 .forge-recipe-face .pf-face { width: 62px; transform: translateY(-17px); }
 .forge-recipe-copy { display: grid; gap: 3px; min-width: 0; }
@@ -122,7 +122,7 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
 .forge-door { display: grid; gap: 4px; min-height: 72px; padding: 10px 12px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-brass); border-radius: var(--pf-radius-small); text-align: left; font: inherit; cursor: pointer; }
 .forge-door b { font: 400 18px/1.1 var(--pf-display); text-transform: uppercase; }
 .forge-door span { color: var(--pf-ink-soft); font-size: 13px; line-height: 1.35; }
-.forge-door:hover { background: var(--pf-brass-soft); }
+@media (hover: hover) { .forge-door:hover { background: var(--pf-brass-soft); } }
 
 /* ---------- Screens off the home: My cards, recipes, a saved card, Gold Stars ---------- */
 .forge-screen { display: grid; gap: 12px; }
@@ -155,7 +155,7 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
 .forge-gold-picks button { display: grid; gap: 3px; width: 100%; min-height: 60px; padding: 8px 12px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-left: 4px solid var(--pf-brass); border-radius: var(--pf-radius-small); text-align: left; font: inherit; cursor: pointer; }
 .forge-gold-picks b { font-size: 16px; }
 .forge-gold-picks small { color: var(--pf-muted); font-size: 13px; }
-.forge-gold-picks button:hover { background: var(--pf-brass-soft); }
+@media (hover: hover) { .forge-gold-picks button:hover { background: var(--pf-brass-soft); } }
 
 /* A saved card's screen: the card big with its stamp, then where it plays and what to do next. */
 .forge-card-screen { display: grid; gap: 12px; }
@@ -447,7 +447,7 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
 .forge-prop-shelf[open] > summary::before { rotate: 90deg; }
 .forge-props { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
 .forge-props button { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; min-height: 44px; padding: 2px; background: var(--pf-surface); border: 1.5px solid var(--pf-line); border-radius: var(--pf-radius-small); cursor: pointer; }
-.forge-props button:hover:not(:disabled) { border-color: var(--pf-action); }
+@media (hover: hover) { .forge-props button:hover:not(:disabled) { border-color: var(--pf-action); } }
 /* Each prop is named under its picture: the name was a hover tooltip only, which a phone never shows (mobile audit
    collection-14). */
 .forge-props button { aspect-ratio: auto; gap: 2px; padding: 4px 2px; }
@@ -475,7 +475,7 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
 .forge-pose-cell { display: grid; align-content: start; gap: 4px; min-height: 44px; padding: 4px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line); border-radius: var(--pf-radius-small); cursor: pointer; font-size: 12px; line-height: 1.2; text-align: center; }
 .forge-pose-cell img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; }
 .forge-pose-cell[aria-selected="true"] { border-color: var(--pf-brass); box-shadow: inset 0 0 0 2px var(--pf-brass); background: var(--pf-surface-raised); }
-.forge-pose-cell:hover { border-color: var(--pf-line-strong); }
+@media (hover: hover) { .forge-pose-cell:hover { border-color: var(--pf-line-strong); } }
 .forge-pose-cell:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 .forge-pose-none { display: grid; gap: 8px; justify-items: start; }
 /* The Forge's sheets open over the page: a plain scrim, without the shared modal's blur, which repaints the page under
@@ -529,7 +529,7 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
   .forge-card-frame { max-width: 260px; }
   .forge-card-copy h1 { text-align: center; }
   .forge-card-more { grid-template-columns: minmax(0, 1fr); }
-  :root:has(.forge-gold-actions) { --pf-pinned-dock-height: 80px; } /* focus lands clear of it (A11Y-K1) */
+  :root[data-shows-forge-gold-actions] { --pf-pinned-dock-height: 80px; } /* focus lands clear of it (A11Y-K1) */
   .forge-gold-actions { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 4; padding: 8px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); }
   .forge-gold-compare { grid-template-columns: minmax(0, 1fr); }
   .forge-gold-arrow { justify-self: center; rotate: 90deg; }
@@ -594,21 +594,22 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
   .forge-builder[data-mode="steps"] .forge-step-body { gap: 10px; }
   .forge-builder[data-mode="steps"] .forge-zones button { min-height: 52px; }
   /* The how-to's paused and waiting chip floats just above the fixed dock (app/learn/tour/spotlight.css, .tour-chip.is-bottom). */
-  body:has(main.forge-page .forge-dock.is-fixed) { --pf-tour-chip-lift: 80px; }
-  /* The fixed Back/Next dock is the bottom of the visible page: scrolling a control into view (the tour lighting the
-     Power +, focus moving) stops above it, not behind it (mobile audit collection-1). */
-  html:has(main.forge-page .forge-dock.is-fixed) { scroll-padding-bottom: 80px; }
+  body[data-shows-forge-dock-fixed] { --pf-tour-chip-lift: 80px; }
   .forge-sheet-card { width: min(100%, 280px); }
   .forge-sheet-parts { grid-template-columns: minmax(0, 1fr); }
   /* The builder takes the bottom of the screen: the site's bottom bar steps aside (decision 235), the dock is in reach. */
-  .site-frame:has(.forge-builder) { padding-bottom: var(--pf-dock-space, 0px); }
+  .site-frame[data-shows-forge-builder] { padding-bottom: var(--pf-dock-space, 0px); }
   /* With no bottom bar under it, an auto battle's pop-up stands on the builder's own dock (app/mat/live-bout-dock.tsx lifts it). */
-  body:has(.forge-builder) .live-dock { bottom: calc(8px + var(--live-dock-lift, 0px)); }
+  body[data-shows-forge-builder] .live-dock { bottom: calc(8px + var(--live-dock-lift, 0px)); }
   /* The shell's Thumb Tabs bar steps aside too, and its space with it, so nothing measured from the bar floats over
      the dock. Notes keep the shell's one lane at the top (app/shell/shell.css), clear of the dock. */
-  :root:has(.forge-builder) { --pf-shell-bar: 0px; }
-  .site-frame:has(.forge-builder) .shell-bar, body:has(.forge-builder) .back-to-top { display: none; }
-  html:has(.forge-builder) { scroll-padding-bottom: 170px; }
+  :root[data-shows-forge-builder] { --pf-shell-bar: 0px; }
+  .site-frame[data-shows-forge-builder] .shell-bar, body[data-shows-forge-builder] .back-to-top { display: none; }
+  html[data-shows-forge-builder] { scroll-padding-bottom: 170px; }
+  /* The fixed Back/Next dock is the bottom of the visible page: scrolling a control into view (the tour lighting the
+     Power +, focus moving) stops above it, not behind it (mobile audit collection-1). It comes after the builder's
+     170px so it wins while the dock is fixed. */
+  html[data-shows-forge-dock-fixed] { scroll-padding-bottom: 80px; }
   /* The pose sheet and the other sheets rise from the bottom edge on phones. */
   .modal-backdrop--sheet { place-items: end stretch; padding: 0; }
   .detail-modal--sheet { width: 100%; max-height: min(86vh, 720px); padding: 18px 14px calc(14px + env(safe-area-inset-bottom, 0px)); border-radius: 14px 14px 0 0; }

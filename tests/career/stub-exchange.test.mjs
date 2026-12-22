@@ -79,3 +79,14 @@ test("a seeded two-device sync replay never creates a ticket from nothing and ne
     assert.ok(held(onLaptop).stubs < rate, `seed ${seed}: every full set is exchanged`);
   }
 });
+
+test("every exchange books exactly one set of stubs for one ticket to the one exchange source, which never grows", () => {
+  const rate = economy.packs.earnRules.currencies.find((currency) => currency.id === STUB).exchangeRate;
+  const state = earnStubs(fresh(), "phone", rate * 3 + 1);
+  const exchanges = Object.keys(state.ledger).filter((source) => source.startsWith("stub-exchange"));
+  assert.deepEqual(exchanges, ["stub-exchange"]);
+  assert.deepEqual(state.ledger["stub-exchange"], { earned: { [TICKET]: 3 }, spent: { [STUB]: rate * 3 } });
+  const more = earnStubs(state, "phone", rate * 2);
+  assert.deepEqual(Object.keys(more.ledger).filter((source) => source.startsWith("stub-exchange")), ["stub-exchange"], "still one source");
+  assert.deepEqual(more.ledger["stub-exchange"], { earned: { [TICKET]: 5 }, spent: { [STUB]: rate * 5 } });
+});

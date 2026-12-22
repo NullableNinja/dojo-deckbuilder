@@ -58,8 +58,10 @@ test("a table without seat upgrades deals exactly as before (golden digests reco
   // Printing digests never moved until the Tempo rule (Speed & Tempo Option C, engine/tempo.mjs: whoever goes first holds
   // Tempo, +2 at a Speed lead of 2) moved all four; before: first-11 9ad93862a036acaf, second-11 444e9b2770eab8cc,
   // first-29 74588fa4912846c8, second-29 66c20f8a97291616. The First Printing digests (first-11 c4adc5d4e74ea76d,
-  // first-29 b27ae8bf90bec930) went with the printing (cut-over M12).
-  const golden = { "second-11": "ef57cd620fd223c8", "second-29": "ccf37affd8027baf" };
+  // first-29 b27ae8bf90bec930) went with the printing (cut-over M12). second-29 moved when the Stapled status's applied
+  // event began to name its zone (mat-lock reasons, SN-104): the same 268 events and winner, and without the zone field
+  // the digest is the old ccf37affd8027baf, so play did not change.
+  const golden = { "second-11": "ef57cd620fd223c8", "second-29": "fe40656eaea17ce0" };
   for (const seed of [11, 29]) {
     const fighters = second.cards.filter((card) => card.cardType === "Character");
     const sp = new SecondPrintingGame(second, { seed, characters: [fighters[seed % 41], fighters[(seed * 7 + 3) % 41]], table: { balancedMarket: true } });
@@ -115,14 +117,15 @@ test("anything the upgrade rules do not offer is refused, never guessed", () => 
   for (const table of bad) assert.throws(() => game(table), /seatUpgrades/, JSON.stringify(table));
 });
 
-test("a track can only carry what its levels print, each level once: no repeated perk, one Specialty pick", () => {
+test("a track can only carry what its levels print, each level once: no repeated perk, one Specialty and one Cross-Training pick", () => {
   const conditioning = perkOf("conditioning");
-  assert.equal(game(upgraded(FIGHTERS[0], [conditioning, conditioning])).players[0].maxHp, 35, "the two Conditioning levels print the same perk, so two copies are legal");
+  assert.equal(game(upgraded(FIGHTERS[0], [conditioning, perkOf("deep-conditioning")])).players[0].maxHp, 25 + conditioning.amount + perkOf("deep-conditioning").amount, "the two Conditioning levels, each once");
+  // A retired dose stands only in its own level's place (#353's two +5 HP); today's Conditioning never repeats.
   const impossible = [
     Array.from({ length: 16 }, () => conditioning),
-    [conditioning, conditioning, conditioning],
+    [conditioning, conditioning],
     Array.from({ length: 16 }, () => perkOf("speed-training")),
-    [perkOf("attack-training"), perkOf("defense-training")],
+    [perkOf("attack-training"), perkOf("defense-training"), perkOf("speed-training")],
     [perkOf("promotion"), perkOf("promotion")],
   ];
   for (const perks of impossible) assert.throws(() => game(upgraded(FIGHTERS[0], perks)), /seatUpgrades/, JSON.stringify(perks.map((perk) => perk.kind)));
@@ -141,21 +144,39 @@ test("the setup records the upgrades, so a replay rebuilds the same match", () =
 
 // ---------- Size: as measured (scripts/probes/fighter-track-levels.mjs) ----------
 
-test("the track is measured level by level: every playing level is felt, level 5 lands near 75%, the top stays under the ceiling", () => {
+/**
+ * Walk measured rows level by level from `previous` points: each playing level is felt, each look plays the same, the
+ * rounds stay in range, and the top stays at the target.
+ */
+function assertFelt(measured, levels, previous, which, topWinRate = rules.sizeLimit.trackTargetWinRate) {
   const size = rules.sizeLimit;
-  const measured = rules.measured.levels;
-  let previous = 0;
-  for (const level of LEVELS) {
+  for (const level of levels) {
     const row = measured[level.level];
-    assert.ok(row && row.seeds >= 600, `level ${level.level} is measured on at least 600 paired seeds`);
-    if (level.effect || level.choices) assert.ok(row.change - previous >= size.perPlayingLevelMinPoints, `level ${level.level} (${level.id}) adds ${(row.change - previous).toFixed(1)} points: not felt`);
+    assert.ok(row && row.seeds >= 600, `level ${level.level} (${which}) is measured on at least 600 seeds, each pairing both ways`);
+    // A level that only shows the player something (Read the Room) is felt at the table, not in a bot-versus-bot win rate.
+    if ((level.effect || level.choices) && !level.informationOnly) assert.ok(row.change - previous >= size.perPlayingLevelMinPoints, `level ${level.level} (${level.id}, ${which}) adds ${(row.change - previous).toFixed(1)} points: not felt`);
     else assert.equal(row.change, previous, `level ${level.level} is a look and plays no differently`);
-    assert.ok(row.rounds >= size.matchRounds[0] && row.rounds <= size.matchRounds[1], `level ${level.level}: ${row.rounds} rounds`);
+    assert.ok(row.rounds >= size.matchRounds[0] && row.rounds <= size.matchRounds[1], `level ${level.level} (${which}): ${row.rounds} rounds`);
     previous = row.change;
   }
-  const atFive = measured[5].winRate;
-  assert.ok(atFive >= size.levelFiveWinRate[0] && atFive <= size.levelFiveWinRate[1], `level 5 wins ${atFive}`);
-  assert.ok(measured[LEVELS.length].winRate <= size.trackCeilingWinRate, `the top wins ${measured[LEVELS.length].winRate}`);
+  const top = measured[LEVELS.length].winRate;
+  assert.ok(top <= topWinRate && top <= size.trackCeilingWinRate, `the top (${which}) wins ${top}`);
+}
+
+test("the track is measured level by level on two seed ranges: every playing level is felt, level 5 lands near 75%, the top stays at the target", () => {
+  const size = rules.sizeLimit;
+  const ranges = Object.entries(rules.measured.levels);
+  assert.ok(ranges.length >= 2, "at least two seed ranges, so one lucky range cannot pass the track");
+  // Cross-Training's other choice, a second stat, is measured from its level up on the same seeds (GS-26).
+  const cross = LEVELS.filter((level) => level.choices?.length)[1];
+  for (const [range, measured] of ranges) {
+    assertFelt(measured, LEVELS, 0, `${range}, Cross-Training as max HP`);
+    // The second-stat top may reach 86% (sizeLimit.crossTrainingStatTopWinRate, GS-33): every version of that pick at or
+    // under 85% on both ranges is not felt at level 7, and 0.1 to 0.8 points over sit inside the probe's noise.
+    assertFelt(rules.measured.crossTraining[range], LEVELS.filter((level) => level.level >= cross.level), measured[cross.level - 1].change, `${range}, Cross-Training as a second stat`, size.crossTrainingStatTopWinRate);
+    const atFive = measured[5].winRate;
+    assert.ok(atFive >= size.levelFiveWinRate[0] && atFive <= size.levelFiveWinRate[1], `level 5 wins ${atFive} (${range})`);
+  }
   for (const id of rules.cardRefinement.options.map((option) => option.id)) {
     const refinement = rules.measured.options[id]?.second;
     assert.ok(refinement && refinement.seeds >= 1500 && refinement.change <= size.refinementWinRatePoints, `${id} is measured within its limit`);
@@ -174,9 +195,9 @@ test("every level plays, looks or both, and every look is named", () => {
 
 test("the Loadout dialog names each perk and says where the HP comes from", () => {
   const table = upgraded(FIGHTERS[0], trackPerks(6, "Defense")).seatUpgrades;
-  const loadout = trackLoadout({ seatUpgrades: table }, 0, FIGHTERS[0].catalogId, 35);
-  assert.deepEqual(loadout.hp.parts.map((part) => [part.label, part.detail ?? null, part.value]), [["Fighter", null, 25], ["Personnel Track", "Conditioning", 5], ["Personnel Track", "Conditioning II", 5]]);
-  assert.deepEqual(loadout.perks.map((perk) => perk.label), ["Conditioning", "Specialty: Defense Training", "Signature Move", "Second Wind", "Mastery", "Conditioning II"]);
+  const loadout = trackLoadout({ seatUpgrades: table }, 0, FIGHTERS[0].catalogId, 25 + perkOf("conditioning").amount);
+  assert.deepEqual(loadout.hp.parts.map((part) => [part.label, part.detail ?? null, part.value]), [["Fighter", null, 25], ["Personnel Track", "Conditioning", perkOf("conditioning").amount]]);
+  assert.deepEqual(loadout.perks.map((perk) => perk.label), ["Conditioning", "Specialty: Defense Training", "Signature Move", "Second Wind", "Mastery", "Field Prep"]);
   assert.equal(trackLoadout({ seatUpgrades: table }, 1, FIGHTERS[0].catalogId, 25), null, "the other seat carries none");
 });
 
@@ -204,7 +225,7 @@ test("seeded simulations: a level-5 fighter and a refinement play about as measu
   // 40 seeds cannot measure a few points finely (the probes run 600 to 6,000); they catch an upgrade dealt far bigger
   // or smaller than it was measured, e.g. a wrong amount or an ability that fires every turn.
   const allowance = 25;
-  const levelFive = rules.measured.levels[5].change;
+  const levelFive = Object.values(rules.measured.levels)[0][5].change;
   const track = pairedChange(second, SecondPrintingGame, (fighter) => ({ track: [{ character: fighter.catalogId, effects: trackPerks(5, "Attack") }], refinements: [] }), 40);
   assert.ok(track.count >= 15 && Math.abs(track.change - levelFive) <= allowance, `level 5 measured ${track.change.toFixed(1)} points over 40 seeds (recorded ${levelFive})`);
   const power = pairedChange(second, SecondPrintingGame, (_fighter, card) => ({ track: [], refinements: [{ catalogId: card.catalogId, stat: POWER, amount: 1 }] }), 40);
@@ -250,7 +271,7 @@ test("Story Mode's Gold Stars are earmarked for the fighter whose case paid them
   assert.match(refineCard(workshop, wallet, SP_ATTACK.catalogId, () => true, "x", "v").error, /no Gold Star/, "nor can a card refinement");
   for (const stat of [null, "Speed"]) workshop = fileTrackLevel(workshop, stampWallet(workshop, state), mine, { seals, stat, at: "x", visit: "v" }).workshop;
   assert.equal(trackLevel(workshop, mine), 2);
-  assert.deepEqual(paidUpgrades(workshop, state).tracks[mine], { level: 2, specialty: "Speed" }, "levels paid by earmarked stars play");
+  assert.deepEqual(paidUpgrades(workshop, state).tracks[mine], { level: 2, specialty: "Speed", crossTraining: "Health" }, "levels paid by earmarked stars play");
   assert.equal(stampWallet(workshop, state).earmarked[mine], 1);
   assert.ok(stampWallet(workshop, state).receipts.some((receipt) => receipt.label.startsWith("Story Mode") && receipt.label.includes(FIGHTERS[0].name)));
   const kept = cleanWorkshop(JSON.parse(JSON.stringify(forStorage(workshop))));
@@ -327,7 +348,7 @@ test("the track files in order, costs each level's price, and asks for the seal 
   workshop = chooseSpecialty(workshop, fighter, "Speed").workshop;
   assert.equal(stampWallet(workshop, state).spent, spent, "changing the Specialty is free");
   assert.equal(chooseSpecialty(emptyWorkshop(), fighter, "Speed").error, "File this fighter's Specialty first.");
-  assert.equal(chooseSpecialty(workshop, fighter, "Luck").error, "That Specialty is not on offer.");
+  assert.equal(chooseSpecialty(workshop, fighter, "Luck").error, "That pick is not on offer.");
   const broke = fileTrackLevel(workshop, { ...stampWallet(workshop, state), balance: 0 }, fighter, { seals: all, at: "x", visit });
   assert.match(broke.error, /costs/);
 });
@@ -395,7 +416,7 @@ test("spends past the Gold Stars a career earned pay for nothing: a track plays 
   const record = cleanWorkshop({ spends: [spend(FIGHTERS[0], LEVELS[0], "2026-12-01T00:00:00.000Z"), spend(FIGHTERS[0], LEVELS[1], "2026-12-02T00:00:00.000Z"), spend(FIGHTERS[1], LEVELS[0], "2026-12-03T00:00:00.000Z")] });
   const atSeven = careerAt(meritFor(7));
   assert.equal(stampWallet(emptyWorkshop(), atSeven).earned, 1);
-  assert.deepEqual(paidUpgrades(record, atSeven).tracks, { [FIGHTERS[0].catalogId]: { level: 1, specialty: specialtyOf(record, FIGHTERS[0].catalogId) } }, "one Gold Star earned pays for the oldest spend only");
+  assert.deepEqual(paidUpgrades(record, atSeven).tracks, { [FIGHTERS[0].catalogId]: { level: 1, specialty: specialtyOf(record, FIGHTERS[0].catalogId), crossTraining: "Health" } }, "one Gold Star earned pays for the oldest spend only");
   assert.deepEqual([stampWallet(record, atSeven).unpaid, stampWallet(record, atSeven).balance], [2, 0]);
   assert.equal(Object.keys(paidUpgrades(record, careerAt(meritFor(12))).tracks).length, 2, "every spend plays once Gold Stars cover it");
   assert.equal(stampWallet(record, careerAt(meritFor(12))).unpaid, 0);

@@ -1,6 +1,6 @@
 /* The Corporate Ladder's richer stops and half floors (app/ladder/ladder-stops-ui.tsx). Paper-Fu tokens only, so light and
    dark come from the same rules (globals.css redefines the tokens for dark): paper surfaces, ink-blue structure, ember
-   for the action, brass for Petty Cash and certification, manila for the Building Notice. Green is never used.
+   for the action, brass for Per Diem and certification, manila for the Building Notice. Green is never used.
    Targets are at least 44px; motion is opt-in under prefers-reduced-motion: no-preference. */
 
 /* ---------- shared: stamps, chips, actions, focus ---------- */
@@ -56,7 +56,7 @@
 .lstop-sheet__head .eyebrow { margin: 0; }
 .lstop-sheet__head h2 { margin: 0; font: 400 clamp(24px, 6vw, 30px)/1.08 var(--pf-display); }
 .lstop-sheet__close { position: absolute; top: -6px; right: -6px; display: grid; place-items: center; width: 44px; height: 44px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font-size: 26px; line-height: 1; cursor: pointer; }
-.lstop-sheet__close:hover { background: var(--pf-surface-dim); }
+@media (hover: hover) { .lstop-sheet__close:hover { background: var(--pf-surface-dim); } }
 .lstop-sheet__text { margin: 0; color: var(--pf-ink-soft); font-size: 15px; line-height: 1.5; }
 .lstop-sheet__foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .lstop-sheet__foot .button { min-height: 46px; flex: 1 1 140px; }
@@ -73,7 +73,7 @@
   .lstop-sheet__paper { padding: 16px; border-radius: var(--pf-radius) var(--pf-radius) 0 0; }
 }
 
-/* ---------- Petty Cash and the merchant ---------- */
+/* ---------- Per Diem and the merchant ---------- */
 .lstop-cash { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-brass); border-radius: 999px; font: 700 13px/1.2 var(--pf-label); letter-spacing: .03em; white-space: nowrap; }
 .lstop-cash__coin { display: grid; place-items: center; width: 22px; height: 22px; color: var(--pf-manila-ink); background: var(--pf-brass); border: 1.5px solid var(--pf-brass-text); border-radius: 50%; font: 800 13px/1 var(--pf-mono); }
 .lstop-cash b { font: 800 15px/1 var(--pf-mono); font-variant-numeric: tabular-nums; }
@@ -162,9 +162,9 @@
 /* ---------- motion: opt-in only ---------- */
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-motion="reduced"]) .lstop-route.is-open { transition: transform .16s ease, box-shadow .16s ease; }
-  :root:not([data-motion="reduced"]) .lstop-route.is-open:hover { transform: translate(-2px, -3px); box-shadow: var(--pf-shadow-lifted); }
+  @media (hover: hover) { :root:not([data-motion="reduced"]) .lstop-route.is-open:hover { transform: translate(-2px, -3px); box-shadow: var(--pf-shadow-lifted); } }
   :root:not([data-motion="reduced"]) :is(.lstop-offer, .lstop-choice__option):not(:disabled) { transition: transform .15s ease; }
-  :root:not([data-motion="reduced"]) :is(.lstop-offer, .lstop-choice__option):not(:disabled):hover { transform: translateY(-3px) rotate(-.4deg); }
+  @media (hover: hover) { :root:not([data-motion="reduced"]) :is(.lstop-offer, .lstop-choice__option):not(:disabled):hover { transform: translateY(-3px) rotate(-.4deg); } }
   :root:not([data-motion="reduced"]) .lstop-result__stamp { animation: lstop-stamp .35s cubic-bezier(.2, 1.6, .4, 1) both; }
   :root:not([data-motion="reduced"]) .lstop-notice:not(.lstop-notice--compact) { animation: lstop-slip .4s cubic-bezier(.2, .9, .3, 1.2) both; }
 }

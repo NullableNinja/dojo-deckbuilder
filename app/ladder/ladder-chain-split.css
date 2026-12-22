@@ -40,13 +40,25 @@
 .chain-split__bar { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto; align-items: stretch; gap: 8px; }
 .chain-split__bar:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 .chain-split__tape { grid-column: 1 / -1; margin: 0; color: var(--pf-ink-soft); font-size: 13px; }
+/* The bar's line: the run's Merit so far, and the orders in play with Edit (a 44px target). The header's chip steps aside
+   while the bar carries the total. */
+.chain-split__line { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.chain-split__total { margin: 0; color: var(--pf-ink-soft); font: 700 13px/1.3 var(--pf-label); white-space: nowrap; }
+.chain-split__total b { color: var(--pf-brass-text); font-weight: 800; }
+.chain-split__orders { min-width: 0; min-height: 44px; padding: 0 4px; overflow: hidden; color: var(--pf-ink-soft); background: none; border: 0; font: 700 13px/1.2 var(--pf-label); text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.chain-split__orders b { color: var(--pf-ink); }
+.chain-split__edit { color: var(--pf-action-text); text-decoration: underline; text-underline-offset: 2px; }
+.chain-split__orders:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.is-chain-split .field-run-status__tally { display: none; }
 .chain-split__bar .button { min-height: 48px; }
 .chain-split__log > summary { display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; min-width: 64px; min-height: 48px; padding: 0 12px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 800 14px/1 var(--pf-label); cursor: pointer; list-style: none; }
 .chain-split__log > summary::-webkit-details-marker { display: none; }
 .chain-split__log > summary b { color: var(--pf-action-text); }
 .chain-split__log > summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 /* The open log sits over the pane, never over the board, and scrolls inside itself. */
-.chain-split__log[open] > .orders-log { position: absolute; inset: auto 0 calc(100% + 8px); z-index: 3; max-height: 40dvh; margin: 0; padding: 10px 12px; overflow-y: auto; overscroll-behavior: contain; background: var(--pf-surface-raised); border: 2px solid var(--pf-line-strong); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow-paper); }
+.chain-split__log[open] > .chain-split__log-panel { position: absolute; inset: auto 0 calc(100% + 8px); z-index: 3; max-height: 40dvh; margin: 0; padding: 10px 12px; overflow-y: auto; overscroll-behavior: contain; background: var(--pf-surface-raised); border: 2px solid var(--pf-line-strong); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow-paper); }
+.chain-split__log-panel > .orders-log { margin: 0; }
+.chain-split__log-orders { width: 100%; margin-bottom: 8px; }
 
 /* The board while the chain runs: the stop in play ringed in brass, and each cleared bout's pay stamp on its node. */
 /* The ring is its own layer around the node (a boss node clips its contents), so its pulse is opacity only. */
@@ -70,7 +82,10 @@
 /* Phones (portrait): status strip, the path in a fixed window, the pane, then the bar. */
 @media (max-width: 860px) {
   /* Header, status strip, board, gaps and the bar take about 504px of a phone; the pane takes the rest (840px: 336). */
-  .field-board.is-chain-split { --chain-pane-h: clamp(296px, calc(100dvh - 510px), 460px); }
+  /* The bar's line (the run total and the orders: 44px and its 8px gap, 52px) is taken from all three of the pane's
+     terms (floor, preferred and cap: 296/510/460 before it), so the bar never sits lower than it did without the line,
+     whichever term holds (lead's review: a tablet at the cap put it under the tab bar). */
+  .field-board.is-chain-split { --chain-pane-h: clamp(244px, calc(100dvh - 562px), 408px); }
   .is-chain-split .field-run-status__where { grid-column: 2; }
   .is-chain-split .field-run-status__tally { grid-column: 3; grid-row: 2; }
   .field-page--run .is-chain-split .ladder-path { height: 142px; padding-top: 34px; }
@@ -117,6 +132,9 @@
   .is-chain-split .chain-split__short { display: inline; }
   .is-chain-split .chain-split__bar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 56px; }
   .is-chain-split .chain-split__bar .button, .is-chain-split .chain-split__log > summary { min-height: 44px; }
+  /* No room for the total's line here: the header's chip carries it, as before. */
+  .is-chain-split .chain-split__line { display: none; }
+  .is-chain-split .field-run-status__tally { display: revert; }
   .is-chain-split .chain-split__pane .bout-reel__controls { padding: 6px; }
   .is-chain-split .chain-split__pane .bout-reel__controls .button { font-size: 12px; }
 }
@@ -135,9 +153,12 @@
   .is-chain-split .chain-split__pane .bout-reel__controls .button { min-height: 44px; font-size: 12px; }
   .is-chain-split .chain-split__between { padding: 8px 12px 0; gap: 6px; }
   .is-chain-split .chain-split__between .field-versus img { width: 64px; height: 64px; }
+  .is-chain-split .chain-split__line { display: none; }
+  .is-chain-split .field-run-status__tally { display: revert; }
 }
 /* Tablets in landscape and desktops: the board on the left, sticky under the header, the pane and bar on the right. */
 @media (min-width: 861px) and (min-height: 501px) {
-  .field-board.is-chain-split { --chain-pane-h: clamp(420px, calc(100dvh - 340px), 600px); grid-template-columns: minmax(420px, 560px) minmax(0, 760px); grid-template-areas: "track stage" "kit stage"; align-items: start; }
+  /* The bar's 52px line comes off all three terms (420/340/600 before it), as on phones. */
+  .field-board.is-chain-split { --chain-pane-h: clamp(368px, calc(100dvh - 392px), 548px); grid-template-columns: minmax(420px, 560px) minmax(0, 760px); grid-template-areas: "track stage" "kit stage"; align-items: start; }
   .is-chain-split > .ladder-map, .is-chain-split > .field-map-fold { position: sticky; top: 76px; }
 }

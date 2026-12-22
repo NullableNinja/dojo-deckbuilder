@@ -4,10 +4,7 @@
   "ch-006-1": {"setting": "office", "layout": "east", "landmarks": ["PRICELESS receipt sleeve", "locked refund drawer", "clearance counter"]},
   "ch-033-1": {"setting": "gym", "layout": "south", "landmarks": ["vending machine", "folded black belt", "beginner practice mat"]},
   "ch-005-1": {"setting": "hearing", "layout": "north", "landmarks": ["clipped complaint binder", "tagged sentry base", "Board hearing bench"]},
-  "ch-031-1": {"setting": "kitchen", "layout": "east", "landmarks": ["shared uniform rack", "membership register", "weighted training bag"]},
-  "ch-031-2": {"setting": "archive", "layout": "west", "landmarks": ["separate student card", "inventory tag clip", "equipment records table"]},
-  "ch-031-3": {"setting": "hearing", "layout": "center", "landmarks": ["unfinished scorecard", "sentry doorpost", "witness practice mat"]},
-  "ch-031-4": {"setting": "night", "layout": "south", "landmarks": ["voluntary practice sign", "sand-filled sentry base", "front entrance threshold"]},
+  "ch-031-1": {"setting": "night", "layout": "east", "landmarks": ["sand-filled sentry base", "two invoices", "ask-first practice notice"]},
   "ch-037-1": {"setting": "office", "layout": "west", "landmarks": ["shared team gi", "three-part rental contract", "membership counter"]},
   "ch-037-2": {"setting": "warehouse", "layout": "east", "landmarks": ["recycling cage", "three salvage acorns", "face-down membership notice"]},
   "ch-037-3": {"setting": "hearing", "layout": "center", "landmarks": ["three place cards", "four-signature form", "three witness chairs"]},
@@ -27,8 +24,5 @@
   "ch-018-3": {"setting": "yard", "layout": "center", "landmarks": ["parking-lot booking board", "coffee dinosaur hood", "costume parade lane"]},
   "ch-018-4": {"setting": "yard", "layout": "south", "landmarks": ["chalk dinosaur footprints", "underwater dojo map", "fish costume station"]},
   "ch-036-1": {"setting": "night", "layout": "north", "landmarks": ["maintenance log folder", "witness backup stack", "lit registration terminal"]},
-  "ch-026-1": {"setting": "office", "layout": "north", "landmarks": ["pom-pom pen", "executive attachment memo", "freestanding folded application"]},
-  "ch-026-2": {"setting": "archive", "layout": "east", "landmarks": ["pinned student card", "loose inventory tag", "unfolded contract footer"]},
-  "ch-026-3": {"setting": "hearing", "layout": "center", "landmarks": ["Ducktape's open toolbox", "three-hole signature page", "Board exhibits table"]},
-  "ch-026-4": {"setting": "night", "layout": "west", "landmarks": ["Gramma's forgotten knitting", "unused paperclip", "loose page table"]}
+  "ch-026-1": {"setting": "archive", "layout": "north", "landmarks": ["archive cabinet", "sealed paragraph", "freestanding folded registration"]}
 }

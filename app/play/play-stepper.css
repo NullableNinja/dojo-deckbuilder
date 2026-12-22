@@ -34,7 +34,7 @@
   .play-format-card[data-mode="quick-duel"] { border-top-color: var(--pf-action); }
   .play-format-card[data-mode="tag-team"] { border-top-color: var(--pf-brass); }
   .play-format-card[data-mode="boss-blitz"] { border-top-color: var(--pf-violet); }
-  .play-format-card:hover { transform: translate(-2px, -3px); box-shadow: 4px 5px 0 var(--pf-line-strong); }
+  @media (hover: hover) { .play-format-card:hover { transform: translate(-2px, -3px); box-shadow: 4px 5px 0 var(--pf-line-strong); } }
   .play-format-card.is-on { border-color: var(--pf-ink); box-shadow: 5px 6px 0 var(--pf-action); }
   .play-format-card:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
   .play-format-card__check { display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--pf-line-strong); border-radius: 50%; color: var(--pf-on-blue); font: 900 14px/1 var(--pf-sans); }
@@ -66,7 +66,7 @@
   .play-ready__replays { min-height: 44px; }
   .play-ready__go { min-height: 48px; white-space: nowrap; }
   /* The ready bar owns the bottom edge at every width: the Top button steps aside so it never covers Fight. */
-  body:has(.play-ready) .back-to-top { display: none; }
+  body[data-shows-play-ready] .back-to-top { display: none; }
 
   /* Phone landscape (mobile audit mat-6): the ready bar is one slim row (its summary on one line, Fight beside it), so
      with the top bar and the Thumb Tabs it no longer leaves a 200px window for the ticket. */
@@ -98,10 +98,10 @@
     .play-format-card[data-mode="quick-duel"] { border-left-color: var(--pf-action); }
     .play-format-card[data-mode="tag-team"] { border-left-color: var(--pf-brass); }
     .play-format-card[data-mode="boss-blitz"] { border-left-color: var(--pf-violet); }
-    .play-format-card:hover { transform: none; }
+    @media (hover: hover) { .play-format-card:hover { transform: none; } }
     .play-format-card.is-on { box-shadow: 3px 4px 0 var(--pf-action); }
     .play-format-card b { font-size: 20px; }
     .play-format-card__hook { font-size: 13.5px; }
   }
-  @media (prefers-reduced-motion: reduce) { .play-format-card { transition: none; } .play-format-card:hover { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .play-format-card { transition: none; } @media (hover: hover) { .play-format-card:hover { transform: none; } } }
 }
