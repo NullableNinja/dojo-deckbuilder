@@ -1,0 +1,46 @@
+/* The Daily Bout desk's weekly binder page (app/today/daily-week-page-ui.tsx): a sheet of seven pockets, a taped card in
+   each day earned, and a brass Certified stamp beside the heading. Tokens only, both themes. On phones each day is a
+   row, so a card's name reads whole; wider screens lay the week out as pockets side by side. */
+@layer components {
+  .daily-week { grid-column: 1 / -1; }
+  .daily-week-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+  .daily-week-goal { max-width: 60ch; margin: 6px 0 14px; color: var(--pf-ink-soft); line-height: 1.5; }
+  .daily-week-pockets { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 12px; border: 1.5px solid var(--pf-line-strong); border-radius: 4px; list-style: none; background: var(--pf-surface-dim); }
+  .daily-week-pocket { position: relative; display: grid; align-content: start; gap: 6px; min-height: 112px; padding: 18px 10px 10px; border: 1.5px dashed var(--pf-line-strong); border-radius: 3px; color: var(--pf-muted); background: var(--pf-surface); }
+  .daily-week-day { color: var(--pf-ink); font: 700 12px/1.1 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; }
+  .daily-week-day small { display: block; color: var(--pf-muted); font-weight: 500; letter-spacing: 0; text-transform: none; }
+  .daily-week-card { color: var(--pf-ink); font: 700 14px/1.25 var(--pf-sans); overflow-wrap: break-word; hyphens: manual; }
+  .daily-week-state { margin-top: auto; font: 600 11px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+
+  .daily-week-pocket.is-filed { border-style: solid; background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-paper); }
+  .daily-week-pocket.is-filed .daily-week-state { color: var(--pf-brass-text); }
+  .daily-week-tape.tape-strip { position: absolute; top: -8px; left: 50%; width: min(64px, 70%); height: 16px; transform: translateX(-50%) rotate(-3deg); }
+  .daily-week-pocket.is-missed .daily-week-card { color: var(--pf-muted); text-decoration: line-through; text-decoration-color: var(--pf-line-strong); }
+  .daily-week-pocket.is-today { border-color: var(--pf-action); }
+  .daily-week-pocket.is-today .daily-week-state { color: var(--pf-action-text); }
+
+  .daily-week-stamp { display: inline-block; padding: 5px 12px; border: 3px double var(--pf-brass-text); border-radius: 4px; color: var(--pf-brass-text); font: 400 20px/1 var(--pf-display); letter-spacing: .08em; text-transform: uppercase; transform: rotate(-6deg); }
+
+  .daily-week-missed { margin-top: 14px; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.5; }
+  .daily-week-missed p { margin: 0 0 6px; }
+  .daily-week-missed ul { margin: 0; padding-left: 18px; }
+}
+
+@layer responsive {
+  /* Tablets and narrow desktops: four pockets a row (seven names side by side would break mid-word). */
+  @media (max-width: 1180px) {
+    .daily-week-pockets { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  /* Phones, upright or sideways: one row per day (day, card, state), the tape on the row's edge. */
+  @media (max-width: 600px), (max-height: 500px) and (orientation: landscape) {
+    .daily-week-pockets { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px; }
+    .daily-week-pocket { grid-template-columns: 58px minmax(0, 1fr) auto; align-items: center; min-height: 52px; padding: 8px 12px 8px 14px; }
+    .daily-week-pocket:not(:has(.daily-week-card)) { grid-template-columns: 58px minmax(0, 1fr); }
+    .daily-week-state { margin-top: 0; justify-self: end; }
+    .daily-week-tape.tape-strip { top: 50%; left: -6px; width: 14px; height: 30px; transform: translateY(-50%) rotate(-4deg); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="reduced"]) .daily-week-stamp { animation: daily-week-stamp-in .32s cubic-bezier(.2, .9, .3, 1.2) both; }
+  }
+  @keyframes daily-week-stamp-in { from { opacity: 0; transform: rotate(-6deg) scale(1.6); } to { opacity: 1; transform: rotate(-6deg) scale(1); } }
+}
