@@ -1,19 +1,23 @@
 // The Story odds' worker pool (app/story/odds-pool.ts; lead, Dec 22): a bout's seeds are played side by side in
-// min(2, cores − 1) workers (at least one), then tallied in seed order, so the odds are byte-identical to one worker
+// min(2, cores − 1) workers (at least one; one under 4 GB of device memory), then tallied in seed order, so the odds are byte-identical to one worker
 // playing every seed. The pool starts on first need, stops after 30 s idle, keeps Quick-file first, and replaces a
 // worker that crashes.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ODDS_SEEDS, boutOdds } from "../../engine/story/odds.mjs";
-import { createWorkerPool, IDLE_MS, MOST_WORKERS, poolSize, seedShares, tallyShares } from "../../app/story/odds-pool.ts";
+import { createWorkerPool, IDLE_MS, MOST_WORKERS, poolSize, SECOND_WORKER_MEMORY_GB, seedShares, tallyShares } from "../../app/story/odds-pool.ts";
 
 const SETUP = { kind: "fight", seats: [{ hp: 25 }, { hp: 18 }] };
 /** A stand-in bout: a seeded result per seed (wins and losses, varied HP), as playSagaBout would give. */
 const play = ({ seed }) => ({ won: seed % 3 !== 0, hpAfter: 25 - (seed % 11) });
 
-test("the pool is min(2, cores − 1) workers, never fewer than one", () => {
+test("the pool is min(2, cores − 1) workers, never fewer than one, and one on a device short of memory", () => {
   assert.equal(MOST_WORKERS, 2);
-  assert.deepEqual([undefined, 1, 2, 3, 4, 8, 16].map(poolSize), [1, 1, 1, 2, 2, 2, 2]);
+  assert.deepEqual([undefined, 1, 2, 3, 4, 8, 16].map((cores) => poolSize(cores)), [1, 1, 1, 2, 2, 2, 2]);
+  assert.equal(SECOND_WORKER_MEMORY_GB, 4);
+  assert.deepEqual([0.5, 1, 2, 3].map((memory) => poolSize(8, memory)), [1, 1, 1, 1], "under 4 GB: one worker");
+  assert.deepEqual([4, 8].map((memory) => poolSize(8, memory)), [2, 2]);
+  assert.equal(poolSize(8, undefined), 2, "a browser that does not report memory goes by cores");
 });
 
 test("a bout's seeds tallied from shares are byte-identical to one worker playing them all, in any share count", () => {
@@ -83,4 +87,28 @@ test("a worker that crashes fails its own job only, and the queue moves on in a 
   assert.equal(workers.made.length, 2);
   workers.answer(workers.made[1]);
   assert.equal(await next, "next");
+});
+
+test("on a real Story bout, the pool's shares tally to exactly what one worker measures", async () => {
+  const { boutSetup, createChapterRun, step } = await import("../../engine/story/chapter-run.mjs");
+  const { autoAction } = await import("../../engine/story/sim.mjs");
+  const { measuredArcs, storyEnv } = await import("../../scripts/measure/story-credit-measure.mjs");
+  const { playSagaBout } = await import("../../app/story/story-bout-play.ts");
+  const { withEdition } = await import("../../app/play/editions.ts");
+  const table = withEdition({ tempo: true, locations: true, balancedMarket: true, houseRules: [] }, "second-printing");
+  const env = storyEnv();
+  const arcId = measuredArcs()[0];
+  let run = createChapterRun(env, { arcId, chapterId: env.pkg.arcs.get(arcId).chapters[0], seed: 7 });
+  let setup = null;
+  for (let guard = 0; guard < 400 && !setup && run.status === "active"; guard += 1) {
+    setup = boutSetup(env, run);
+    if (!setup) run = step(env, run, autoAction(env, run)).state;
+  }
+  assert.ok(setup, "the chapter deals a bout");
+  // What the worker sends back for a share: each seed's { won, hpAfter } (app/mat/bout.worker.ts "story-odds-seeds").
+  const playShare = (seeds) => seeds.map((seed) => { const { won, hpAfter } = playSagaBout({ ...setup, seed }, table); return { won, hpAfter }; });
+  const shares = seedShares(ODDS_SEEDS, 2);
+  const pooled = tallyShares(setup, ODDS_SEEDS, shares, shares.map(playShare));
+  const single = boutOdds(setup, (seeded) => playSagaBout(seeded, table));
+  assert.equal(JSON.stringify(pooled), JSON.stringify(single));
 });

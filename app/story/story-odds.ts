@@ -26,7 +26,7 @@ const ODDS_RECORD = saveKey("paper-fu-story-odds-v1");
 const ODDS_VERSION = [gameDefinition.rulesRevision, ((import.meta.env ?? {}) as { VITE_APP_BUILD?: string }).VITE_APP_BUILD ?? "unbuilt", ODDS_SEEDS.join(".")].join("|");
 
 const pool = createWorkerPool({
-  size: poolSize(typeof navigator === "undefined" ? undefined : navigator.hardwareConcurrency),
+  size: typeof navigator === "undefined" ? 1 : poolSize(navigator.hardwareConcurrency, (navigator as Navigator & { deviceMemory?: number }).deviceMemory),
   spawn: () => new Worker(new URL("../mat/bout.worker.ts", import.meta.url), { type: "module" }) as unknown as PoolWorker,
 });
 

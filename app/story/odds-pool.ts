@@ -1,7 +1,7 @@
 // The bout workers behind the Story odds (app/story/story-odds.ts): a small pool, so one bout's seeds are played side by
 // side, then tallied in seed order by the engine's own boutOdds, so the odds are the same as one worker's to the byte.
-// The pool is min(2, cores − 1) workers, at least one, started on first need and stopped after 30 s with nothing to
-// do (each worker holds its own copy of the engine). Requests wait by rank: Quick-file first, then the odds a screen
+// The pool is min(2, cores − 1) workers, at least one (one on a device short of memory), started on first need and
+// stopped after 30 s with nothing to do (each worker holds its own copy of the engine, about 95 MB). Requests wait by rank: Quick-file first, then the odds a screen
 // waits on. Framework-free: the worker factory and the timers are passed in, so tests drive it.
 import { boutOdds } from "../../engine/story/odds.mjs";
 import { queuePlace, type Odds, type QueueRank } from "./odds-cache.ts";
@@ -11,8 +11,19 @@ export const MOST_WORKERS = 2;
 /** How long the pool stays up with nothing to do. */
 export const IDLE_MS = 30_000;
 
-/** The pool's size for this device: one core is left to the page, and never more than MOST_WORKERS, never fewer than 1. */
-export const poolSize = (cores: number | undefined) => Math.max(1, Math.min(MOST_WORKERS, (cores ?? 2) - 1));
+/** The device memory (GB, navigator.deviceMemory) below which the pool keeps to one worker. */
+export const SECOND_WORKER_MEMORY_GB = 4;
+
+/**
+ * The pool's size for this device: one core is left to the page, never more than MOST_WORKERS, never fewer than 1,
+ * and one worker on a device that reports under SECOND_WORKER_MEMORY_GB of memory. Measured in Chromium, a worker
+ * that has measured a bout holds about 95 MB (its own engine, bots and card data), so a second one is for devices
+ * with room for it; browsers that do not report memory (Safari, Firefox) go by cores alone.
+ */
+export function poolSize(cores: number | undefined, memoryGb?: number) {
+  if (memoryGb !== undefined && memoryGb < SECOND_WORKER_MEMORY_GB) return 1;
+  return Math.max(1, Math.min(MOST_WORKERS, (cores ?? 2) - 1));
+}
 
 /** `seeds` cut into `parts` runs in order (some may be empty when there are fewer seeds than parts). */
 export function seedShares(seeds: readonly number[], parts: number): number[][] {
