@@ -1,0 +1,789 @@
+[
+  {
+    "id": "ch-026-1-c01-six-hundred",
+    "title": "Six Hundred an Hour",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-026-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "JOB DESCRIPTION: ATTACH 600 PAGES AN HOUR. ASKING: NOT REQUIRED. OVERTIME: NO COLUMN."
+      }
+    ],
+    "options": [
+      {
+        "label": "Add a column for asking",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Keep the description for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-026-1-c02-pom-pom-pen",
+    "title": "The Pom-Pom Pen",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-026-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Gramma lent me a pom-pom pen. In an emergency I can find it by touch."
+      }
+    ],
+    "options": [
+      {
+        "label": "Write tonight's entry with it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Keep it in the drawer for emergencies",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-026-1-c03-farewell-cake",
+    "title": "Farewell Cake",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-026-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“At my retirement they cut the cake with me still at the table. Then they handed me a satisfaction survey.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Fill in the survey honestly",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Bring him a slice now",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-026-1-c04-attachment-officer",
+    "title": "The Attachment Officer",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-026-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "An attachment officer will check Mr. Clip's output tonight. Pages per hour, to be counted on the mat."
+      }
+    ],
+    "options": [
+      {
+        "label": "Meet the officer on the mat",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Count the pages yourself, slowly",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-026-1-c05-tutorial",
+    "title": "Would You Like Help?",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-026-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“I used to pop up and ask if you needed help. They switched me off for it. I'd like the asking back, not the popping.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask him if he needs help",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Write the question on a sticky note",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-026-1-c06-bent-wire",
+    "title": "A Bend in the Wire",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-026-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "On the desk, in wire-bent capitals: A BEND IS HOW I REMEMBER A PAGE. I'D RATHER NOT HAVE BENDS I DIDN'T CHOOSE. —C."
+      }
+    ],
+    "options": [
+      {
+        "label": "Straighten the newest bend, gently",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Ask which bend he'd keep",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-026-1-c07-stapler",
+    "title": "The Stapler",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-026-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Why not use the stapler?” “The stapler doesn't ask.” “Neither are you supposed to.” “That's why I'm asking you.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Hide the stapler in lost property",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Ask the stapler what it thinks",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-026-1-c08-auditor-attach",
+    "title": "Just Reconciling",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-026-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! A page with nothing clipped to it is incomplete. Isn't it? I'd love someone to tell me it isn't.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Tell the Auditor it isn't",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-told-complete"
+          }
+        ]
+      },
+      {
+        "label": "Hand over a blank clip",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-026-1-c09-crane-folds",
+    "title": "Folded, Not Fastened",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-026-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "NOTICE: ALL REGISTRATIONS MUST BE FASTENED. Underneath, folded into a tiny crane: “Folded counts.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Unfold the crane and pin it up",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Leave the crane as it is",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-026-1-c10-ask-first",
+    "title": "Ask First",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-026-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Mr. Clip asked each page whether it wanted company. Eleven said no. One said yes, and was clipped."
+      }
+    ],
+    "options": [
+      {
+        "label": "Read the eleven into the record",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.eleven-said-no"
+          }
+        ]
+      },
+      {
+        "label": "Shake the twelfth page's corner",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-026-1-c11-practice-pages",
+    "title": "Practice Pages",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-026-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "A pupil hands Clip a stack of practice sheets. “Do these want holding?” “Ask them.” The pupil does."
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar the pupil while the pages decide",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Pin the answer to the board",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-026-1-c12-sealed",
+    "title": "Still Sealed",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-026-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Half past three. Clip has carried the sealed paragraph past my desk six times. He has not opened it. Neither have I."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave it sealed for now",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Note the time for the Board",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-026-1-c13-old-job",
+    "title": "The Old Job",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-026-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“My first job was holding a letter to its envelope. I didn't read it. I'm glad. Some letters aren't yours.”"
+      },
+      {
+        "delivery": "cast",
+        "text": "He won't say whose. Not yet."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let him keep that one",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.clip-first-letter"
+          }
+        ]
+      },
+      {
+        "label": "Ask what he holds now",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-026-1-c14-loose-page",
+    "title": "Not Everything Needs Me",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-026-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "On a loose page, in careful wire-bent capitals: NOT EVERYTHING NEEDS ME. Left open on the table."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave it where he can see it",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Write “some things do” underneath",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-026-1-c15-help-request",
+    "title": "How to Remove a Paperclip",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-026-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "HELP REQUEST: HOW TO REMOVE A PAPERCLIP. CLIP'S ANSWER, TYPED SLOWLY: ASK FIRST."
+      }
+    ],
+    "options": [
+      {
+        "label": "File the answer as policy",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Send the answer to upstairs",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-026-1-c16-two-sleeves",
+    "title": "Two Sleeves",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-026-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Policy: one person, one file. Somebody has clipped two people's papers into one sleeve. Clip asks to undo it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let him undo it",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep both sleeves for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-026-1-c17-binder",
+    "title": "The Binder",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-026-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "A three-ring binder from upstairs would like a word with Mr. Clip about efficiency. It has brought its own rings."
+      }
+    ],
+    "options": [
+      {
+        "label": "Meet it on the mat",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Open the rings and let the pages go",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-026-1-c18-rubber-stamp",
+    "title": "FRONT OFFICE",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-026-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Clip's promotion carries only the rubber stamp, FRONT OFFICE. No staple holes. Upstairs keeps those for the big papers."
+      }
+    ],
+    "options": [
+      {
+        "label": "Lay it beside the other stamped orders",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.clip-plain-stamp"
+          }
+        ]
+      },
+      {
+        "label": "File it with the promotion",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  }
+]

@@ -28,7 +28,8 @@
       "kind": "witness",
       "x": 12.23,
       "y": 84.24,
-      "objective": true
+      "objective": true,
+      "label": "A registration to keep loose"
     },
     {
       "id": "t04",
@@ -106,7 +107,8 @@
       "kind": "witness",
       "x": 83.71,
       "y": 9.85,
-      "objective": true
+      "objective": true,
+      "label": "A registration to keep loose"
     },
     {
       "id": "t15",
@@ -149,7 +151,9 @@
       "id": "t20",
       "kind": "treasure",
       "x": 87.86,
-      "y": 73.87
+      "y": 73.87,
+      "objective": true,
+      "label": "A registration to keep loose"
     },
     {
       "id": "t21",
@@ -190,7 +194,8 @@
       "x": 46.19,
       "y": 43.8,
       "wing": "side-office",
-      "objective": true
+      "objective": true,
+      "label": "A registration to keep loose"
     },
     {
       "id": "a4",

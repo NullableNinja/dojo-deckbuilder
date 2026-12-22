@@ -1,10 +1,9 @@
 {
   "id": "ch-026-1",
-  "title": "Fold Versus Clip",
-  "source": "classic",
+  "title": "Some Assembly Not Required",
   "livingDojoNode": "026-chapter-1",
   "canonId": "ch-026-1",
-  "location": "rain-slick-service-corridor",
+  "location": "archive-basement",
   "titleCard": "campaigns/026/026-chapter-1",
   "board": {
     "topology": "ring-wings",
@@ -13,7 +12,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Collect 3 witness statements about the attachment order",
+    "label": "Gather three registrations before the paragraph is clipped to them",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +39,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "A hazard near the folded application",
+        "label": "Another box of paragraphs comes down from upstairs",
         "effects": [
           {
             "kind": "board.plant",
@@ -57,7 +56,7 @@
   "storyStops": [
     {
       "scene": "ch-026-1.open",
-      "opensOnLap": 1
+      "atStart": true
     },
     {
       "scene": "ch-026-1.mid",
@@ -94,11 +93,12 @@
     ]
   },
   "events": {
+    "file": "events.json",
     "act": "II",
     "mix": {
-      "chapter": 0,
-      "act": 0.5,
-      "global": 0.5
+      "chapter": 1,
+      "act": 0,
+      "global": 0
     }
   },
   "rewards": {
@@ -106,7 +106,7 @@
       {
         "kind": "forgeMaterial",
         "id": "gold-star",
-        "amount": 2,
+        "amount": 8,
         "for": "protagonist"
       }
     ]
@@ -119,5 +119,14 @@
     }
   },
   "worldChanges": [],
-  "retells": []
+  "retells": [],
+  "livingDojoNodes": [
+    "026-chapter-1",
+    "026-chapter-2",
+    "026-chapter-3"
+  ],
+  "setPiece": {
+    "scene": "ch-026-1.pre-boss",
+    "label": "Crane's fold stands up on its own"
+  }
 }
