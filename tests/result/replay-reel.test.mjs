@@ -65,7 +65,7 @@ test("a status beat only shows HP losses that have already happened within the r
     { type: "arena-effect", player: 1, kind: "tear", effect: "freeze", effectName: "Laminate" },
     { type: "attack", attacker: 0, defender: 1, damage: 4 },
   ];
-  const beats = reelBeats({ events, snapshots: [{ events: 6, hp: [18, 15] }], start: [20, 20], winner: null, reason: "" });
+  const beats = reelBeats({ events, snapshots: [{ events: 6, hp: [18, 15] }], start: [20, 20], winner: null, reason: "", fold: false });
   assert.deepEqual(beats.map((beat) => beat.hp), [[18, 20], [18, 19], [18, 19], [18, 15], [18, 15]]);
 });
 

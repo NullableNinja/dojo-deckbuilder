@@ -369,8 +369,7 @@
             "weights": { "type": "object", "required": ["hand", "watched"], "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 } },
             "watchedBySpeed": { "type": "object", "description": "The watched weight by the speed Auto was watched at (1x, 2x, 4x); a speed between listed ones uses the slower listed one.", "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 } },
             "handOffFullCreditShare": { "type": "number", "minimum": 0, "maximum": 1 },
-            "referenceBeatSeconds": { "type": "number", "exclusiveMinimum": 0, "description": "Seconds a reel beat takes at 1x: a watched Ladder reel counts in full when it was on screen for its beats times this; less time counts its share (engine/economy/watched-source.mjs; docs/decisions/reel-pacing-credit.md)." },
-            "referenceReelSeconds": { "type": "number", "exclusiveMinimum": 0, "description": "The fallback for a watched reel filed without its beats: these on-screen seconds count in full, fewer count their share." }
+            "watchedReelShare": { "type": "object", "additionalProperties": { "type": "number", "exclusiveMinimum": 0 }, "description": "By free Timesheet source: a watched reel counts min(1, this x its watched seconds / its 1x seconds) toward the level. Tuned per way of watching over seeded reels and their real gaps, so an hour at 1x counts within 5% under an hour of the Ladder by hand (engine/economy/watched-source.mjs; scripts/measure/auto-pacing-measure.mjs watchedReelShareFor)." }
           }
         },
         "paidTimeOff": {
