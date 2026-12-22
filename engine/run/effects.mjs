@@ -71,7 +71,7 @@ const NUMERIC_WORDS = {
   focus: (n) => `${signed(n)} Focus at the start of each bout`,
   spare: (n) => `${signed(n)} Spare Uniform`,
   rerolls: (n) => `${signed(n)} reroll`,
-  cash: (n) => `${signed(n)} Petty Cash`,
+  cash: (n) => `${signed(n)} Per Diem`,
 };
 const CARD_WORDS = {
   card: (name) => (name ? `Add ${name} to your deck` : "Add a card from your printing's Market"),
@@ -272,7 +272,7 @@ export function takeEdge(kit, { boss = false } = {}) {
   return { twist, kit: { ...kit, edges: left } };
 }
 
-/** The Petty Cash an effect list costs up front (its negative cash outside any gamble): unaffordable when above the kit's cash. */
+/** The Per Diem an effect list costs up front (its negative cash outside any gamble): unaffordable when above the kit's cash. */
 export const cashCost = (effects) => -(effects ?? []).filter((effect) => effect.kind === "cash" && effect.amount < 0).reduce((sum, effect) => sum + effect.amount, 0);
 
 /** The HP an effect list costs up front (its negative hp outside any gamble). */

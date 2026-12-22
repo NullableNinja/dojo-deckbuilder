@@ -8,6 +8,7 @@ import { sealsFor, usePersonnel } from "../career/personnel";
 import { gradeRunPatch, openGrades, PAY_GRADES, TOP_GRADE, UNLOCK_SEAL } from "../../engine/ladder/pay-grades.mjs";
 import { FIGHTERS, shortName } from "./ladder-fighters";
 import type { RunStartProps } from "./run-starts";
+import { Term } from "../ui/term-lazy";
 import "./run-start-grade.css";
 
 /** Pay Grades: choose a Gold-Sealed fighter and a grade, then ask for the raise. */
@@ -34,7 +35,7 @@ export function PayGradePick({ onStart }: RunStartProps) {
 
   if (!fighter) return <section className="grade-pick" aria-labelledby="grade-pick-title">
     <h2 id="grade-pick-title">Pay Grades</h2>
-    <p className="grade-pick-hint">{closeToGold ? <>{shortName(closeToGold.card.catalogId)} has a Silver Seal. Their Gold Seal opens Grade 1.{closeToGold.gold?.need && ` ${closeToGold.gold.need}.`}</> : "Earn a Gold Seal on an owned fighter to unlock their first Pay Grade."}</p>
+    <p className="grade-pick-hint">{closeToGold ? <>{shortName(closeToGold.card.catalogId)} has a Silver Seal. Their <Term id="seals">Gold Seal</Term> opens Grade 1.{closeToGold.gold?.need && ` ${closeToGold.gold.need}.`}</> : <>Earn a <Term id="seals">Gold Seal</Term> on an owned fighter to unlock their first Pay Grade.</>}</p>
   </section>;
 
   const name = shortName(fighter.catalogId);
@@ -44,7 +45,7 @@ export function PayGradePick({ onStart }: RunStartProps) {
   const pickFighter = (id: string) => { setFighterId(id); setChosen(null); };
   return <section className="grade-pick" aria-labelledby="grade-pick-title">
     <h2 id="grade-pick-title">Pay Grades</h2>
-    <p className="grade-pick-hint" id="grade-pick-hint">Climb again with a Gold-Sealed fighter, harder. Each grade adds one burden to the ones below it; win the run to clear it.</p>
+    <p className="grade-pick-hint" id="grade-pick-hint">Climb again with a <Term id="seals">Gold-Sealed</Term> fighter, harder. Each grade adds one burden to the ones below it; win the run to clear it.</p>
     <ul className="grade-pick-fighters" aria-label="Gold-Sealed fighters">
       {eligible.map((card) => {
         const best = personnel.fighters[card.catalogId]?.payGrade ?? 0;

@@ -43,7 +43,10 @@ test("every pinned call to action rides at the one bottom; the dead offsets are 
   for (const [path, selectors] of Object.entries(pinned)) {
     const css = read(path);
     for (const selector of selectors) {
-      const at = css.lastIndexOf(`${selector} {`);
+      // The rule whose whole selector is this one (a longer selector that ends the same, such as a phone screen's
+      // unpinned launch row, is another rule).
+      const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const at = [...css.matchAll(new RegExp(`(?:^|[\\n{};])\\s*${escaped} \\{`, "g"))].map((match) => match.index + match[0].indexOf(selector)).pop() ?? -1;
       assert.ok(at >= 0, `${path}: ${selector}`);
       // A row that pads its own collar sits that much lower, so its button still rides at the one bottom.
       assert.match(css.slice(at, css.indexOf("}", at)), /bottom: (?:var\(--pf-pinned-bottom\)|calc\(var\(--pf-pinned-bottom\) - var\(--pf-pinned-collar\)\))/, `${path}: ${selector}`);
