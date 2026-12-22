@@ -75,6 +75,6 @@ test("a dialog or tour note open above the sheet keeps its own Tab order", () =>
 test("both mat decision sheets trap Tab: the engine's choices and the equip choice", () => {
   const source = tableMatSource();
   assert.match(source, /useSheetTabTrap\(sheetRef/);
-  assert.match(source, /useSheetTabTrap\(equipSheet/);
-  assert.match(source, /ref=\{equipSheet\}[^>]*role="dialog" aria-modal="true"/);
+  assert.match(source, /export function EquipChoiceSheet[^]*?useSheetTabTrap\(sheet\);/);
+  assert.match(source, /ref=\{sheet\} className="qd-choice__sheet tone-action" role="dialog" aria-modal="true"/);
 });
