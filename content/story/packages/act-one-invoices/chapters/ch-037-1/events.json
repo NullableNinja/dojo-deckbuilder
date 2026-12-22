@@ -310,7 +310,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "“Just reconciling! Four lines means four members. Doesn't it? I'd love someone to tell me it doesn't.”"
+        "text": "“Just reconciling! Four lines means four members. That's the whole point of lines. Isn't it?”"
       }
     ],
     "options": [
@@ -536,7 +536,7 @@
       },
       {
         "delivery": "narrator_caption",
-        "text": "Bottom doesn't say anything. Bottom remembers the tree best."
+        "text": "Bottom stays quiet. Bottom remembers the tree best."
       }
     ],
     "options": [
@@ -668,7 +668,7 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "Policy: one member, one locker. The squirrels have one locker and one gi. They ask to keep it that way."
+        "text": "The squirrels have one locker and one gi, and a form asking for three of each. They ask to keep it as it is."
       }
     ],
     "options": [
@@ -712,7 +712,7 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "The relay team that booked Bottom's legs would like a word. They have brought their own baton."
+        "text": "The relay team that booked Bottom's legs is waiting by the lockers, holding a baton and a waiver."
       }
     ],
     "options": [

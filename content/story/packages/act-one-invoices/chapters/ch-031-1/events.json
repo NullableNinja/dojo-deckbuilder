@@ -310,7 +310,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "“Just reconciling! Equipment can't be a student. Can it? I'd love someone to tell me it can.”"
+        "text": "“Just reconciling! Equipment can't be a student. The form has one box. Which box is he?”"
       }
     ],
     "options": [
@@ -536,7 +536,7 @@
       },
       {
         "delivery": "cast",
-        "text": "He won't say what it looks like inside."
+        "text": "He looks at the door instead, which is what he does when he's thinking."
       }
     ],
     "options": [
@@ -668,7 +668,7 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "Policy: one person, one line on the register. Bobby has two: one as a student, one as equipment. He asks to keep one."
+        "text": "The register has Bobby on two lines: one as a student, one as equipment. He asks to keep the first."
       }
     ],
     "options": [
@@ -712,7 +712,7 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "A trolley is booked to move the equipment by the door tomorrow. The trolley's owner would like a word with the sentry."
+        "text": "A trolley is booked to move the equipment by the door tomorrow. Its owner is already measuring Bobby's base."
       }
     ],
     "options": [

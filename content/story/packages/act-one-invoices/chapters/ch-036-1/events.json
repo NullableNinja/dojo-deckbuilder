@@ -314,7 +314,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "“Just reconciling! If an item is reset, it hasn't really testified, has it? I'd love someone to tell me it has.”"
+        "text": "“Just reconciling! If an item is reset, it hasn't really testified. That seems tidy. Is tidy allowed?”"
       }
     ],
     "options": [
@@ -541,7 +541,7 @@
       },
       {
         "delivery": "cast",
-        "text": "He won't say more. Not yet."
+        "text": "He looks at the restart key instead of answering."
       }
     ],
     "options": [
@@ -717,7 +717,7 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "The installer would like a word with the equipment. It has brought its own power cable."
+        "text": "The installer is waiting at the terminal with its own power cable and a very patient progress bar."
       }
     ],
     "options": [

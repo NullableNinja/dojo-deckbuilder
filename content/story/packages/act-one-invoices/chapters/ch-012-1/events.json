@@ -310,7 +310,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "“Just reconciling! A permit says yes, so the monk said yes. Didn't he? I'd love someone to tell me he didn't.”"
+        "text": "“Just reconciling! A permit says yes, so the monk said yes. Paper is very reliable. Usually?”"
       }
     ],
     "options": [
@@ -536,7 +536,7 @@
       },
       {
         "delivery": "narrator_caption",
-        "text": "He doesn't say where home is."
+        "text": "He holds his hand to the radiator instead of answering."
       }
     ],
     "options": [
@@ -668,7 +668,7 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "Policy: one permit per fire. Broski now has two: the sponsor's, and Bento's kitchen pass. He asks to keep one."
+        "text": "Broski now has two permits: the sponsor's, and Bento's kitchen pass. He asks to keep the kitchen one."
       }
     ],
     "options": [
@@ -712,7 +712,7 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "The Retreat's promoter would like a word with the headliner. He has brought a contract and a fire extinguisher, in that order."
+        "text": "The Retreat's promoter is in the lobby with a contract and a fire extinguisher, in that order."
       }
     ],
     "options": [
