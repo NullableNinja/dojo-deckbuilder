@@ -1,8 +1,8 @@
 // Where the Ladder chain's reel was left (lead, Dec 22): the shared reel-position record (app/mat/reel-position.ts, kept
 // beat by beat on this device) in the Ladder's own scope, keyed by the run and the stop its bout is at. A reload, or an
 // app the phone closed, brings the chain back to that bout's reel at its beat, with the seconds already watched and the
-// fastest speed it ran at carried on: the level credit still counts only seconds seen. Filing, taking over or stopping
-// forgets it. Framework-free, so it is tested without React.
+// fastest speed it ran at carried on: the level credit still counts only seconds seen, and a reel already hidden or
+// skipped stays unwatched. Filing, taking over or stopping forgets it. Framework-free, so it is tested without React.
 import { forgetReelPosition, forgetStaleReelPosition, keepReelPosition, reelPosition } from "../mat/reel-position.ts";
 import type { ReelWatch } from "./ladder-reel-watch.ts";
 
@@ -30,6 +30,8 @@ export function chainReelPlace() {
       seconds = earlier;
       from = kept?.beat ?? -1;
       watch.start(hidden);
+      // Hidden or skipped before the reload: the bout stays unwatched, whatever is seen after it.
+      if (kept?.missed) watch.pageHidden();
       for (const [speed] of kept?.speedRuns ?? []) watch.pace(speed);
       if (kept) watch.played(earlier);
     },
@@ -40,7 +42,7 @@ export function chainReelPlace() {
     },
     /** Beat `index` of `last` is on screen: kept until the last, which the filing then forgets. */
     beat(index: number, last: number, watch: ReelWatch) {
-      if (key && index < last) keepReelPosition(LADDER_REELS, { key, beat: index, speedRuns: [[watch.speed(), index + 1]], watchedSeconds: seconds });
+      if (key && index < last) keepReelPosition(LADDER_REELS, { key, beat: index, speedRuns: [[watch.speed(), index + 1]], watchedSeconds: seconds, ...(watch.watched() ? {} : { missed: true }) });
     },
     /** The bout is filed, taken over, or the chain stopped: its place goes. */
     forget() {

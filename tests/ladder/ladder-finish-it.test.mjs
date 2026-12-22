@@ -59,9 +59,9 @@ test("Finish it's cut lands on that turn of yours, with the knockout still on th
 });
 
 /** The prompt hook for a reel; `calls` records what reached the host. */
-function hostPrompt(reel, { inChain = false } = {}) {
+function hostPrompt(reel, { inChain = false, resumeAt } = {}) {
   const calls = { finish: [], beats: [] };
-  const host = hostHook(() => useFinishPrompt(reel, { finish: (at) => calls.finish.push(at), onBeat: (index) => calls.beats.push(index), inChain }));
+  const host = hostHook(() => useFinishPrompt(reel, { finish: (at) => calls.finish.push(at), onBeat: (index) => calls.beats.push(index), inChain, resumeAt }));
   return { host, calls };
 }
 
@@ -149,9 +149,26 @@ test("Closed it yourself on real sessions: landing the offered line by hand earn
   assert.match(read("app/result/match-result.tsx"), /closedItYourself: closedItYourself\(matchIdFor\(session\.setup\), won, session\.marks, human\)/, "the result page asks about your seat");
 });
 
+test("a reel reopened after a reload past its pause plays on (Let it play was chosen); before it, the offer is still there (Codex on #478)", () => {
+  const { reel } = chances[0].bout;
+  const pause = hostPrompt(reel).host.current.beats.length - 1;
+  const past = hostPrompt(reel, { inChain: true, resumeAt: pause + 2 });
+  assert.equal(past.host.current.between, undefined, "kept past the pause: no old offer");
+  assert.equal(past.host.current.beats.length, reel.beats.length + 1, "the whole bout follows the pause");
+  assert.equal(past.host.current.initialBeat, pause + 3, "the kept beat, counted with the pause before it");
+  assert.equal(past.host.current.beats[past.host.current.initialBeat], reel.beats[pause + 2], "the very beat that was on screen");
+  past.host.current.onBeat(pause + 3);
+  assert.deepEqual(past.calls.beats, [pause + 2], "and the host still hears the reel's own beat numbers");
+
+  const before = hostPrompt(reel, { inChain: true, resumeAt: pause - 1 });
+  assert.ok(before.host.current.between, "kept before the pause: the offer comes again");
+  assert.equal(before.host.current.initialBeat, pause - 1);
+});
+
 test("the hosts wire it: both Ladder reels pause, the chain searches only in Watch, and the prompt is tokens and 44px", () => {
   const slot = read("app/ladder/ladder-reel-slot.tsx");
-  assert.match(slot, /useFinishPrompt\(reel, \{ finish: chain\.takeOver, onBeat: chain\.reelBeat, inChain: true \}\)/);
+  assert.match(slot, /useFinishPrompt\(reel, \{ finish: chain\.takeOver, onBeat: chain\.reelBeat, inChain: true, resumeAt: chain\.reelStart \}\)/);
+  assert.match(slot, /initialBeat=\{prompt\.initialBeat\}/, "the chain reel reopens at its kept beat, counted in the beats shown");
   assert.match(slot, /useFinishPrompt\(reel, \{ finish: onTakeOver, onBeat, inChain: false \}\)/);
   const chain = read("app/mat/use-auto-continue.ts");
   assert.match(chain, /finishChance: finishChanceDue\(battleRun, view === "watch"\)/, "Brief has no reel to pause");

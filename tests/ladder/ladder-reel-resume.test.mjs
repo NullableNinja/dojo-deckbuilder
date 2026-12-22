@@ -68,3 +68,21 @@ test("a reel that comes back while the page is hidden files as not watched, as a
   again.start(BOUT, hiddenNow, true);
   assert.equal(hiddenNow.watched(), false, "the page hidden as the reel comes back: it files as auto-continue, as before");
 }));
+
+test("a reel played hidden (or skipped) before the reload stays unwatched after it (Codex on #478)", () => onDevice(() => {
+  const page = chainReelPlace();
+  const watch = reelWatch(() => 0);
+  page.start(BOUT, watch, false);
+  page.beat(0, LAST, watch);
+  assert.equal(reelPosition(LADDER_REELS, BOUT)?.missed, undefined, "watched so far: nothing marked");
+  watch.pageHidden();
+  page.played(4, watch);
+  page.beat(3, LAST, watch);
+  assert.equal(reelPosition(LADDER_REELS, BOUT)?.missed, true, "the beats played hidden are kept as missed");
+
+  const again = chainReelPlace();
+  const fresh = reelWatch(() => 0);
+  again.start(BOUT, fresh, false);
+  assert.equal(again.initialBeat(), 3);
+  assert.equal(fresh.watched(), false, "reopened on a visible page, the bout still files as unwatched");
+}));
