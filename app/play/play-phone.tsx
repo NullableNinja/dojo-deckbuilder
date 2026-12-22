@@ -167,7 +167,6 @@ function RecentFighters({ recent, selectedId, onPick }: { recent: Fighter[]; sel
       </div>;
 }
 
-/** #play on a phone. Its h1 is for screen readers only: the app bar already names the game being set up (app-feel P1). */
 /** The match ticket: who fights, in which game, under which rules, with which cards (each row opens its sheet). */
 function MatchTicket({ props, modes, onSheet }: { props: Props; modes: OpenMode[]; onSheet: (sheet: Sheet) => void }) {
   const { mode, tagMode, team, selected } = props;
@@ -209,6 +208,7 @@ function MatchTicket({ props, modes, onSheet }: { props: Props; modes: OpenMode[
   </section>;
 }
 
+/** #play on a phone. Its h1 is for screen readers only: the app bar already names the game being set up (app-feel P1). */
 export function PlayPhone(props: Props) {
   const { mode, onMode, tagMode, team, startLabel, disabled, onLaunch } = props;
   const modes = useOpenModes(props.formats);
@@ -216,7 +216,9 @@ export function PlayPhone(props: Props) {
   const close = () => setSheet(null);
   const missing = 3 - team.length;
   // On a phone held upright the page is one screen (mobile app-feel #1): Start is its action row, the ticket and the
-  // other ways to play scroll above it. Elsewhere (sideways, a portrait tablet) Start stays pinned under the ticket.
+  // other ways to play scroll above it. Elsewhere (sideways, a portrait tablet) the screen passes through and Start is
+  // pinned above the bar (play-phone.css). One tree in both modes, so a turned phone keeps the ticket, its open
+  // ability and the focus.
   const screen = usePfScreen();
   const ticket = <MatchTicket props={props} modes={modes} onSheet={setSheet} />;
   const launch = <div className="play-phone-launch">
@@ -226,9 +228,7 @@ export function PlayPhone(props: Props) {
   </div>;
   return <main className={`playtest-shell playtest-shell--setup shell play-phone${screen ? " is-screen" : ""}`}>
     <h1 className="sr-only">Choose your fight</h1>
-    {screen
-      ? <PfScreen action={launch}>{ticket}{props.matchBrief}<Elsewhere specials={props.specials} /></PfScreen>
-      : <>{ticket}{props.matchBrief}{launch}<Elsewhere specials={props.specials} /></>}
+    <PfScreen action={launch}>{ticket}{props.matchBrief}<Elsewhere specials={props.specials} /></PfScreen>
     <PhoneSheet title="Pick a game" open={sheet === "game"} onClose={close}><GameTiles modes={modes} mode={mode} onChoose={(id) => { onMode(id); close(); }} /></PhoneSheet>
     <PhoneSheet title={tagMode ? "Pick your team" : "Pick your fighter"} open={sheet === "fighter"} onClose={close}><FighterSheet {...props} /></PhoneSheet>
     <PhoneSheet title="Rules & difficulty" open={sheet === "rules"} onClose={close}>{props.settingsPanel}</PhoneSheet>

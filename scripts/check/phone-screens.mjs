@@ -56,6 +56,38 @@ async function checkDoubleTapFiles(browser, base, failures) {
   await context.close();
 }
 
+/**
+ * Turning the phone keeps Play's ticket (#469 review: the ticket rendered in two trees, so each turn threw it away). The
+ * same ticket node survives upright → sideways → upright, focus stays on the Game row, the open ability stays open, and
+ * Escape from a sheet opened before a turn returns focus to the Game row (never to BODY).
+ */
+async function checkPlayRotation(browser, base, failures) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+  await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+  const page = await context.newPage();
+  await page.goto(base + "#play");
+  await page.waitForSelector(".play-ticket-phone__ability button");
+  await page.waitForTimeout(700);
+  await page.locator(".play-ticket-phone__ability button").first().click();
+  await page.evaluate(() => { window.__ticket = document.querySelector(".play-ticket-phone"); [...document.querySelectorAll(".play-ticket-phone__rows button")].find((row) => /Game/.test(row.textContent))?.focus(); });
+  const look = () => page.evaluate(() => ({ same: window.__ticket === document.querySelector(".play-ticket-phone"), onGame: /Game/.test(document.activeElement?.textContent ?? "") && document.activeElement?.closest(".play-ticket-phone__rows") !== null, abilityOpen: document.querySelector(".play-ticket-phone__ability.is-open") !== null }));
+  const turn = async (width, height) => { await page.setViewportSize({ width, height }); await page.waitForTimeout(700); };
+  const expect = (state, when) => {
+    if (!state.same) failures.push(`#play: turning the phone (${when}) threw the ticket away`);
+    if (!state.onGame) failures.push(`#play: focus left the Game row (${when})`);
+    if (!state.abilityOpen) failures.push(`#play: the open ability closed (${when})`);
+  };
+  await turn(844, 390); expect(await look(), "to sideways");
+  await turn(390, 844); expect(await look(), "back upright");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(500);
+  await turn(844, 390);
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(500);
+  expect(await look(), "Escape from the Game sheet after a turn");
+  await context.close();
+}
+
 export async function checkPhoneScreens(browser, base, failures) {
   const save = veteranSave();
   let checked = 0;
@@ -79,5 +111,6 @@ export async function checkPhoneScreens(browser, base, failures) {
     await context.close();
   }
   await checkDoubleTapFiles(browser, base, failures);
+  await checkPlayRotation(browser, base, failures);
   return checked;
 }

@@ -206,3 +206,10 @@
     .play-phone.is-screen .pf-screen-action .play-phone-fight { margin: 0; }
   }
 }
+
+/* Under the upright screen the setup shell's own foot room and full-height minimum (app/mat/mat.css) would only leave the
+   page scrolling: the screen measures the room between the bars itself. Unlayered, to meet those unlayered rules; kept
+   here, in Play's own lazy sheet, so the shell's stylesheet does not carry it. */
+@media (max-width: 760px) and (min-height: 501px) {
+  .playtest-shell--setup.play-phone.is-screen { min-height: 0; padding-bottom: 0; }
+}

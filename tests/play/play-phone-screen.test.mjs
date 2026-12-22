@@ -8,12 +8,17 @@ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "
 const phone = read("app/play/play-phone.tsx");
 const css = read("app/play/play-phone.css");
 
-test("upright, Start is the screen's action row; elsewhere it stays pinned under the ticket", () => {
+test("one tree in both modes: upright Start is the action row, sideways the screen passes through", () => {
   assert.match(phone, /import \{ PfScreen, usePfScreen \} from "\.\.\/ui\/pf-screen";/);
-  assert.match(phone, /\? <PfScreen action=\{launch\}>\{ticket\}\{props\.matchBrief\}<Elsewhere specials=\{props\.specials\} \/><\/PfScreen>/);
-  assert.match(phone, /: <>\{ticket\}\{props\.matchBrief\}\{launch\}<Elsewhere specials=\{props\.specials\} \/><\/>\}/, "the order off a screen is unchanged");
+  assert.match(phone, /<PfScreen action=\{launch\}>\{ticket\}\{props\.matchBrief\}<Elsewhere specials=\{props\.specials\} \/><\/PfScreen>/);
+  assert.doesNotMatch(phone, /screen\s*\?\s*<PfScreen/, "no second tree: a turned phone keeps the ticket, its open ability and the focus");
   assert.match(css, /\.play-phone\.is-screen \.pf-screen-action \.play-phone-launch \{ position: static; box-shadow: none; \}/);
-  assert.match(read("app/mat/mat.css"), /\.playtest-shell--setup\.play-phone\.is-screen \{ min-height: 0; padding-bottom: 0; \}/, "no foot room left to scroll under the screen");
+  assert.match(read("scripts/check/phone-screens.mjs"), /await checkPlayRotation\(browser, base, failures\);/);
+});
+
+test("the setup shell's foot room is reset in Play's own lazy sheet, not the shell's", () => {
+  assert.match(css, /\n@media \(max-width: 760px\) and \(min-height: 501px\) \{\n  \.playtest-shell--setup\.play-phone\.is-screen \{ min-height: 0; padding-bottom: 0; \}\n\}/, "unlayered, to meet mat.css's unlayered rules");
+  assert.doesNotMatch(read("app/mat/mat.css"), /play-phone/);
 });
 
 test("the match ticket is its own component, so PlayPhone keeps to the layout", () => {
