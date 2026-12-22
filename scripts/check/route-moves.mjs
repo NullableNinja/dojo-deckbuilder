@@ -30,7 +30,7 @@ const settled = (page) => page.evaluate(() => {
 async function checkMove(page, label, move, failures) {
   const before = await page.evaluate(() => ({ hash: location.hash, said: window.__said.length }));
   await move();
-  await page.waitForFunction((hash) => location.hash !== hash, before.hash, { timeout: 5000 });
+  await page.waitForFunction((hash) => location.hash !== hash, before.hash, { timeout: 5000 }).catch(() => { throw new Error(`${label}: the page did not change`); });
   await page.waitForTimeout(900);
   const after = await settled(page);
   const said = after.said.slice(before.said);
@@ -40,14 +40,14 @@ async function checkMove(page, label, move, failures) {
   if (said.length === 1 && said[0] !== after.heading) failures.push(`${label}: the live region said "${said[0]}", not the new page "${after.heading}"`);
 }
 
-/** A swipe from the left edge, as touch pointer events (the shell listens on window). */
+/** A swipe from the left edge with a real finger (CDP touch events, as the shell listens for touches). */
 async function swipeFromLeftEdge(page) {
-  await page.evaluate(() => {
-    const send = (type, x) => document.elementFromPoint(Math.max(x, 1), 400)?.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "touch", pointerId: 7, clientX: x, clientY: 400, isPrimary: true }));
-    send("pointerdown", 6);
-    for (const x of [14, 30, 60, 100, 130]) send("pointermove", x);
-    send("pointerup", 130);
-  });
+  const client = await page.context().newCDPSession(page);
+  const touch = (type, x) => client.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y: 400, id: 1 }] });
+  await touch("touchStart", 6);
+  for (const x of [14, 30, 60, 100, 130]) await touch("touchMove", x);
+  await touch("touchEnd", 130);
+  await client.detach();
 }
 
 export async function checkRouteMoves(browser, base, failures) {

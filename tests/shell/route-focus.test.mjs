@@ -92,6 +92,12 @@ test("a page left before its name was said is never named after it (Codex P2 on 
   for (const run of timers.values()) run();
   assert.equal(doc.activeElement, stage.h1);
   assert.equal(said(), "", "Collection is not said over the Card Library");
+  doc.activeElement = { isConnected: true };
+  stage.h1.textContent = "Collection";
+  arriveOnPage(stage, "collection", false); // Back: "Collection" is queued
+  arriveOnPage(stage, "collection", false); // the same page committed again
+  for (const run of timers.values()) run();
+  assert.equal(said(), "Collection", "the same page again keeps its pending name");
 });
 
 test("the shell runs it after every route change", () => {

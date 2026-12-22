@@ -67,8 +67,9 @@ export function arriveOnPage(stage: Stage | null, page: string, byPage: boolean)
   const changed = shownPage !== null && shownPage !== page;
   shownPage = page;
   routeAnnouncer();
-  // A page left within the announcer's 100ms is never named after it: the page now shown speaks for itself.
-  window.clearTimeout(pendingSpeech);
+  // A page left within the announcer's 100ms is never named after it: the page now shown speaks for itself. (The same
+  // page committed again, as the route mover may, keeps its pending name.)
+  if (changed) window.clearTimeout(pendingSpeech);
   if (!byPage && !changed) return () => undefined;
   return focusNewPage(stage, { focus: byPage, announce: changed });
 }
