@@ -10,13 +10,14 @@ const screen = read("app/collection/wardrobe-screen.tsx");
 const wardrobe = read("app/collection/wardrobe.tsx");
 
 test("the tab is a screen only where screens are; wider screens keep the Wardrobe and the Diploma file as before", () => {
-  assert.match(screen, /if \(!screen\) return <><Wardrobe level=\{level\} \/><DiplomaWall level=\{diplomaLevel\} inSheet \/><\/>;/);
+  assert.doesNotMatch(screen, /if \(!screen\) return/, "one tree in both layouts: turning the phone never remounts the rows or an open sheet (#513 review)");
+  assert.match(screen, /<Wardrobe level=\{level\} headless=\{screen\} \/>/);
   assert.match(read("app/collection/collection-page.tsx"), /\{tab === "wardrobe" && <WardrobeTab level=\{summary\.position\} diplomaLevel=\{summary\.level\} \/>\}/);
 });
 
 test("the head is the title and the earned count; the body is the whole Wardrobe without its own header", () => {
-  assert.match(screen, /const head = <div className="wardrobe-screen-head"><WardrobeHeading \/><p><b>\{earned\} of \{total\}<\/b> earned<\/p><\/div>;/);
-  assert.match(screen, /<PfScreen className="wardrobe-screen" head=\{head\}>\n\s*<Wardrobe level=\{level\} headless \/>/, "no action row: an item is the action");
+  assert.match(screen, /const head = screen \? <div className="wardrobe-screen-head"><WardrobeHeading \/><p><b>\{earned\} of \{total\}<\/b> earned<\/p><\/div> : undefined;/);
+  assert.match(screen, /<PfScreen className="wardrobe-screen" head=\{head\}>/, "no action row: an item is the action");
   assert.match(wardrobe, /\{!headless && <header><WardrobeHeading \/>/);
 });
 

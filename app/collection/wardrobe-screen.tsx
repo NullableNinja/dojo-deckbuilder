@@ -17,11 +17,12 @@ export function wardrobeCount(level: number) {
 export function WardrobeTab({ level, diplomaLevel }: { level: number; diplomaLevel: number }) {
   useEntitlements(); // the count reads entitlements: a signed-in Founder's arrive after the first render
   const screen = usePfScreen();
-  if (!screen) return <><Wardrobe level={level} /><DiplomaWall level={diplomaLevel} inSheet /></>;
   const { earned, total } = wardrobeCount(level);
-  const head = <div className="wardrobe-screen-head"><WardrobeHeading /><p><b>{earned} of {total}</b> earned</p></div>;
+  // One tree in both layouts (PfScreen passes through off a screen), so turning the phone keeps an open preview or the
+  // Diploma sheet, and its opener; only where the title is drawn changes.
+  const head = screen ? <div className="wardrobe-screen-head"><WardrobeHeading /><p><b>{earned} of {total}</b> earned</p></div> : undefined;
   return <PfScreen className="wardrobe-screen" head={head}>
-    <Wardrobe level={level} headless />
+    <Wardrobe level={level} headless={screen} />
     <DiplomaWall level={diplomaLevel} inSheet />
   </PfScreen>;
 }
