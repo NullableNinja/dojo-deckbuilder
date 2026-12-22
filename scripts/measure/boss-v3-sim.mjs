@@ -65,7 +65,7 @@ async function printBands() {
   console.log("| Fight | Auto (median) | Auto by team | Memo off | Student |\n|---|---|---|---|---|");
   for (const row of out.roster) console.log(`| ${row.id} | ${row.auto}% | ${row.byTeam.join(" / ")} | ${row.memoOff}% | ${row.student}% |`);
   const { ladder, cases, raid } = out;
-  console.log(`| random ladder | ${ladder.auto}% | ${ladder.byTeam.join(" / ")} | random teams ${ladder.randomTeams}% | ${ladder.student}% |`);
+  console.log(`| random ladder | ${ladder.auto}% | ${ladder.byTeam.join(" / ")} | player teams p10 ${ladder.playerTeams.p10}%, median ${ladder.playerTeams.median}% | ${ladder.student}% |`);
   for (const entry of cases) console.log(`| case ${entry.id} | ${entry.auto}% | | | |`);
   console.log(`\nRegional Manager (${raid.samples} weeks x teams): median damage ${raid.median}, 120+ in ${raid.over120}%, full kill ${raid.fullKill}%, max ${raid.max}`);
   const problems = bandProblems(out);
