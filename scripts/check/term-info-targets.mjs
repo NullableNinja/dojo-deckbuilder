@@ -1,0 +1,90 @@
+// Term chips are real 44px targets that cover nothing (A11Y-D24), run by scripts/check/shell-check.mjs. On pages that
+// carry a term (the Collection's heading and Record, a filed Daily Bout's result), every ⓘ must take a tap anywhere in the 44 x 44px
+// square centred on it, and no other control may sit in that square, where the pad would steal its taps. Then the first
+// ⓘ is opened: on a touch phone it opens the sheet above the thumb bar with focus inside, on a desktop the slip beside
+// it with focus left on the ⓘ; Escape closes either and focus is back on the ⓘ. Phones at 360 and 390 and a 1440
+// desktop, light and dark, with a Level 30 save.
+import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
+import { PLAYED_STATES } from "../probes/a11y-states.mjs";
+
+const PAGES = [
+  { hash: "#collection", ready: ".collection-heading" },
+  { hash: "#collection/record", ready: ".level-meter" },
+  { ...PLAYED_STATES.find((state) => state.key === "daily-result") },
+];
+const SIZES = [{ width: 360, height: 800, phone: true }, { width: 390, height: 844, phone: true }, { width: 1440, height: 900, phone: false }];
+const CONTROLS = "a[href], button, input, select, textarea, summary, [role=button], [tabindex='0']";
+
+/** Runs in the page: every visible ⓘ, with what a tap at each edge of its 44px square lands on and what else is there. */
+function measureChips(controls) {
+  return [...document.querySelectorAll(".term-info")].filter((chip) => chip.getBoundingClientRect().width > 0).map((chip) => {
+    chip.scrollIntoView({ block: "center" });
+    const box = chip.getBoundingClientRect();
+    const x = box.left + box.width / 2, y = box.top + box.height / 2;
+    const square = { left: x - 22, right: x + 22, top: y - 22, bottom: y + 22 };
+    const misses = [[x - 21, y], [x + 21, y], [x, y - 21], [x, y + 21]].filter(([px, py]) => !chip.contains(document.elementFromPoint(px, py)));
+    // Another control counts when, with the chip out of the way, a tap where it meets the square would reach it (so a
+    // control under a sheet does not count, and one the pad sits on does).
+    chip.style.pointerEvents = "none";
+    const crowding = [...document.querySelectorAll(controls)].filter((other) => {
+      if (other === chip || other.contains(chip) || chip.contains(other)) return false;
+      const rect = other.getBoundingClientRect();
+      const meet = { left: Math.max(rect.left, square.left), right: Math.min(rect.right, square.right), top: Math.max(rect.top, square.top), bottom: Math.min(rect.bottom, square.bottom) };
+      if (rect.width <= 0 || meet.left >= meet.right || meet.top >= meet.bottom) return false;
+      return other.contains(document.elementFromPoint((meet.left + meet.right) / 2, (meet.top + meet.bottom) / 2));
+    }).map((other) => (other.getAttribute("aria-label") || other.textContent || other.tagName).trim().slice(0, 24));
+    chip.style.pointerEvents = "";
+    return { name: chip.getAttribute("aria-label"), misses: misses.length, crowding };
+  });
+}
+
+async function openFirstChip(page, phone) {
+  const chip = page.locator(".term-info").first();
+  await chip.scrollIntoViewIfNeeded();
+  await chip.click();
+  const note = page.locator(phone ? ".term-sheet" : ".term-slip");
+  await note.waitFor({ state: "visible", timeout: 3000 });
+  const focusInside = await page.evaluate((selector) => Boolean(document.querySelector(selector)?.contains(document.activeElement)), phone ? ".term-sheet" : ".term-slip");
+  const focusOnChip = await chip.evaluate((element) => element === document.activeElement);
+  const expanded = await chip.getAttribute("aria-expanded");
+  await page.keyboard.press("Escape");
+  await note.waitFor({ state: "detached", timeout: 3000 });
+  const backOnChip = await chip.evaluate((element) => element === document.activeElement);
+  return { focusInside, focusOnChip, expanded, backOnChip };
+}
+
+export async function checkTermInfoTargets(browser, base, failures) {
+  let chips = 0;
+  for (const size of SIZES) for (const theme of ["light", "dark"]) for (const target of PAGES) {
+    const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, colorScheme: theme, isMobile: size.phone, hasTouch: size.phone, reducedMotion: "reduce", serviceWorkers: "block" });
+    await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+    if (target.session) await context.addInitScript((session) => {
+      if (sessionStorage.getItem("terms:seeded")) return;
+      sessionStorage.setItem("terms:seeded", "1");
+      for (const [key, value] of Object.entries(session)) sessionStorage.setItem(key, value);
+    }, target.session());
+    const page = await context.newPage();
+    const where = `${size.width}x${size.height} ${theme} ${target.hash}${target.key ? ` (${target.key})` : ""}`;
+    try {
+      await page.goto(base + target.hash);
+      await page.waitForSelector(target.ready, { timeout: 20000 });
+      await page.waitForSelector(".term-info", { timeout: 8000 });
+      for (const chip of await page.evaluate(measureChips, CONTROLS)) {
+        chips += 1;
+        if (chip.misses) failures.push(`${where}: "${chip.name}" misses ${chip.misses} of 4 taps at the edge of its 44px square`);
+        if (chip.crowding.length) failures.push(`${where}: "${chip.name}"'s 44px square covers ${chip.crowding.join(", ")}`);
+      }
+      const opened = await openFirstChip(page, size.phone);
+      if (opened.expanded !== "true") failures.push(`${where}: an open ⓘ does not say it is expanded`);
+      if (size.phone && !opened.focusInside) failures.push(`${where}: the sheet opened without focus inside it`);
+      if (!size.phone && !opened.focusOnChip) failures.push(`${where}: the slip took focus from the ⓘ`);
+      if (!opened.backOnChip) failures.push(`${where}: Escape did not return focus to the ⓘ`);
+    } catch (error) {
+      failures.push(`${where}: ${String(error.message ?? error).split("\n")[0]}`);
+    } finally {
+      await context.close();
+    }
+  }
+  if (!chips) failures.push("term chips: no ⓘ was found to check");
+  return chips;
+}

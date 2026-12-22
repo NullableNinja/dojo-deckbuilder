@@ -76,7 +76,7 @@
   /* ---- Glossary hovercards ---- */
   .gloss { position: relative; display: inline; }
   .gloss-term { display: inline; border: 0; border-bottom: 2px dotted color-mix(in srgb, var(--pf-blue) 55%, transparent); padding: 0; color: inherit; background: none; font: inherit; text-align: inherit; cursor: help; }
-  /* A 44px tall hit area around the word without moving the line (mobile audit follow-up; the same trick as .term-word). */
+  /* A 44px tall hit area around the word without moving the line (mobile audit follow-up; the same trick as .term-info). */
   .gloss-term { position: relative; }
   .gloss-term::after { content: ""; position: absolute; inset: -12px -4px; }
   .gloss-term:hover, .gloss-term[aria-expanded="true"] { border-bottom-style: solid; border-bottom-color: var(--pf-action); color: var(--pf-ink); }

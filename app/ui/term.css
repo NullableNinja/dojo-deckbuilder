@@ -1,24 +1,44 @@
-/* Term slips (app/ui/term.tsx): a dotted ember underline on the word; a small taped paper slip beside it. Tokens only, so
-   light and dark come from the same rules; the slip simply appears under reduced motion. */
+/* Term chips (app/ui/term.tsx): an ⓘ after a defined word, or a row of ⓘ chips under a paragraph; the note they open is a
+   taped paper slip beside the chip (a mouse) or a sheet above the thumb bar (a touch phone). Tokens only, so light and
+   dark come from the same rules; under reduced motion the note simply appears. */
 @layer components {
   .term { display: inline; }
-  .term-word { position: relative; display: inline; padding: 0; color: inherit; background: none; border: 0; border-bottom: 2px dotted var(--pf-action-text); font: inherit; letter-spacing: inherit; text-align: inherit; text-transform: inherit; cursor: help; }
-  /* An invisible pad, centred on the word: the tap target is at least 44 x 44px (a short word, a 15px line) without
-     moving the line it sits in or growing the word. */
-  .term-word::after { content: ""; position: absolute; top: 50%; left: 50%; width: max(100% + 8px, 44px); height: max(100% + 28px, 44px); transform: translate(-50%, -50%); }
-  .term-word:hover, .term-word[aria-expanded="true"] { border-bottom-style: solid; }
-  .term-word:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; border-radius: 2px; }
+  .term--chip { display: contents; }
+  /* The ⓘ: a 24px ring that reads as a control, with an invisible 44 x 44px pad centred on it. It only ever ends a line
+     or a row (never mid-sentence), so the pad cannot cover a neighbouring control. */
+  .term-info { position: relative; display: inline-grid; place-items: center; width: 24px; height: 24px; margin-inline-start: 6px; padding: 0; color: var(--pf-action-text); background: var(--pf-surface); border: 1.5px solid currentColor; border-radius: 50%; font: inherit; vertical-align: middle; cursor: pointer; }
+  .term-info::after { content: ""; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
+  .term-info-mark { font: 800 14px/1 var(--pf-display); font-style: normal; text-transform: none; }
+  .term-info[aria-expanded="true"] { color: var(--pf-on-action); background: var(--pf-action); border-color: var(--pf-action); }
+  .term-info:focus-visible, .term-chip:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  /* The chips a paragraph names, in a row under it. */
+  .term-chips { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--pf-line); }
+  .term-chips:empty { display: none; }
+  .term-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 10px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-radius: 999px; font: 700 14px/1 var(--pf-label); letter-spacing: .04em; text-transform: none; cursor: pointer; }
+  .term-chip .term-info-mark { display: inline-grid; place-items: center; width: 22px; height: 22px; color: var(--pf-action-text); border: 1.5px solid currentColor; border-radius: 50%; font-size: 13px; }
+  .term-chip[aria-expanded="true"] { border-color: var(--pf-action); }
+  .term-chip[aria-expanded="true"] .term-info-mark { color: var(--pf-on-action); background: var(--pf-action); border-color: var(--pf-action); }
+
   .term-slip { position: fixed; z-index: 70; display: grid; gap: 6px; max-width: 320px; padding: 14px 14px 6px; color: var(--pf-ink-soft); background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-radius: 3px; box-shadow: 4px 5px 0 var(--pf-shadow-ink-color); font: 400 14px/1.45 var(--pf-sans); text-align: left; text-transform: none; letter-spacing: 0; white-space: normal; }
   /* The tape that holds the slip to the page. */
   .term-slip::before { content: ""; position: absolute; top: -8px; left: 22px; width: 54px; height: 16px; background: color-mix(in srgb, var(--pf-manila) 75%, transparent); border: 1px solid color-mix(in srgb, var(--pf-line-strong) 35%, transparent); transform: rotate(-4deg); }
-  .term-slip-where { display: flex; align-items: center; gap: 8px; color: var(--pf-action-text); font: 800 11px/1.2 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
-  .term-slip b { color: var(--pf-ink); font: 400 19px/1.05 var(--pf-display); text-transform: uppercase; }
+  /* On a touch phone: a sheet over the bottom of the screen, above the thumb bar. Not modal: the page stays usable. */
+  .term-sheet { position: fixed; z-index: 70; right: 0; bottom: var(--pf-pinned-bottom, 0px); left: 0; display: grid; gap: 8px; padding: 18px 16px 16px; color: var(--pf-ink-soft); background: var(--pf-surface-raised); border-top: 2px solid var(--pf-ink); border-radius: 12px 12px 0 0; box-shadow: 0 -10px 30px var(--pf-shadow-ink-color); font: 400 15px/1.45 var(--pf-sans); text-align: left; text-transform: none; letter-spacing: 0; white-space: normal; }
+  /* In a dialog (the match result, the ID card) the dialog covers the thumb bar: the sheet sits at its foot. */
+  .term-sheet.is-in-dialog { bottom: 0; }
+  .term-sheet b { font-size: 24px; }
+  .term-sheet-actions { display: flex; gap: 10px; margin-top: 4px; }
+  .term-sheet-actions .button { flex: 1; min-height: 48px; justify-content: center; }
+  :is(.term-slip, .term-sheet) .term-slip-where { display: flex; align-items: center; gap: 8px; color: var(--pf-action-text); font: 800 11px/1.2 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
+  :is(.term-slip, .term-sheet) b { color: var(--pf-ink); font-family: var(--pf-display); font-weight: 400; line-height: 1.05; text-transform: uppercase; }
+  .term-slip b { font-size: 19px; }
   .term-slip-open { justify-self: start; min-height: 44px; padding: 0 2px; color: var(--pf-ink); background: none; border: 0; font: 700 13px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
   .term-slip-open:hover { color: var(--pf-action-text); }
   .term-slip-open:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
   @media (prefers-reduced-motion: no-preference) {
     :root:not([data-motion="reduced"]) .term-slip { animation: term-slip-in .14s ease-out; }
+    :root:not([data-motion="reduced"]) .term-sheet { animation: term-sheet-in .14s ease-out; }
   }
   @keyframes term-slip-in { from { opacity: 0; transform: translateY(-4px); } }
-
+  @keyframes term-sheet-in { from { transform: translateY(16px); opacity: 0; } }
 }
