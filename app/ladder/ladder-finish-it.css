@@ -1,0 +1,11 @@
+/* "Finish it" (app/ladder/ladder-finish-it.tsx): the brass prompt the reel pauses on. Brass is the certification
+   accent, so the offer reads as a moment, not an alarm; the two choices are equal, 44px, side by side (stacked on a
+   narrow phone). Tokens only, light and dark designed together; no motion of its own, so nothing to reduce. */
+.finish-it { display: grid; gap: 8px; margin: 10px 0 0; padding: 12px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 2px solid var(--pf-brass); border-radius: var(--pf-radius-small); box-shadow: 3px 4px 0 var(--pf-brass); }
+.finish-it__title { display: flex; align-items: center; gap: 10px; margin: 0; font: 800 17px/1.25 var(--pf-label); }
+.finish-it__stamp { flex: none; padding: 3px 7px; color: var(--pf-brass-text); border: 2px solid currentColor; border-radius: var(--pf-radius-small); font: 400 14px/1 var(--pf-display); letter-spacing: .06em; transform: rotate(-4deg); }
+.finish-it__note { margin: 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.4; }
+.finish-it__choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.finish-it__choice { min-height: 44px; color: var(--pf-ink); background: var(--pf-surface); border: 2px solid var(--pf-brass); font-weight: 800; }
+.finish-it__choice:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+@media (max-width: 359px) { .finish-it__choices { grid-template-columns: minmax(0, 1fr); } }

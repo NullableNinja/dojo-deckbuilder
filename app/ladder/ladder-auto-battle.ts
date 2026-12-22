@@ -10,6 +10,7 @@ import { readAutoStyle } from "../mat/auto-battle-controls";
 import { autoBattle, takeOverSave, type AutoBout, type Reel } from "./ladder-bout";
 import type { useChainAfter } from "./ladder-chain-after";
 import { takeOverOnMat } from "./ladder-launch";
+import { finishPromptsOn } from "./ladder-finish-it";
 import { placeLine } from "./ladder-map";
 import { currentStop, fieldRunIsCurrent, recordBout, type FieldRun } from "./ladder-run";
 import { shortName, TABLE } from "./ladder-fighters";
@@ -127,7 +128,7 @@ export function useAutoBattle({ run, watch, after, save, setReport }: AutoBattle
       try {
         if (!fieldRunIsCurrent(run)) return;
         // Your agent is your own Auto style (the one the mat's Auto plays), on its Ladder habits.
-        const bout = autoBattle(run, { table: TABLE(run), style: readAutoStyle(careerStore.get().state?.profileId ?? "").id, names: shortName });
+        const bout = autoBattle(run, { table: TABLE(run), style: readAutoStyle(careerStore.get().state?.profileId ?? "").id, names: shortName, finishChance: (watch || stop.kind === "rival") && finishPromptsOn() });
         // A grudge match plays as a reel by default ("Watch the reel"), whatever the Watch switch says.
         const watched = watch || stop.kind === "rival";
         setReelPlace(placeLine(run));

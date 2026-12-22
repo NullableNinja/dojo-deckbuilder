@@ -10,6 +10,7 @@ import { handFloorNote } from "./ladder-orders-ui";
 import { cardName, currentStop, type FieldRun } from "./ladder-run";
 import { reelFighter, shortName } from "./ladder-fighters";
 import { reelStampWords } from "./ladder-merit-stamp";
+import { useFinishPrompt } from "./ladder-finish-it";
 
 /** A reel's playback rate (Ringside's Step, 1×, 2×, 4×), as BoutReelDialog's speed control takes it. */
 export type ReelRate = 0 | 1 | 2 | 4;
@@ -23,8 +24,9 @@ export function ChainReel({ chain, speed, onSpeed }: { chain: AutoContinue; spee
   const reel = chain.reel;
   // The reel starts at the session's rate: its watch verdict counts the fastest rate it ran at (Step counts as 1x).
   useEffect(() => { if (reel) chain.reelPace(speed); }, [reel, speed]); // eslint-disable-line react-hooks/exhaustive-deps
+  const prompt = useFinishPrompt(reel, { finish: chain.takeOver, onBeat: chain.reelBeat, inChain: true });
   if (!reel) return null;
-  return <BoutReelDialog host="inline" beats={reel.beats} start={reel.start} place={reel.place} cardName={cardName} fighters={[reelFighter(reel, 0), reelFighter(reel, 1)]} eyebrow={`Auto-continue · ${reel.place}`} finishLabel="Carry on" speed={speed} onSpeed={onSpeed} closeAfterMs={1400} onSkip={chain.reelSkip} onBeat={chain.reelBeat} onClose={chain.reelDone} onTakeOver={chain.takeOver} />;
+  return <BoutReelDialog host="inline" beats={prompt.beats} between={prompt.between} start={reel.start} place={reel.place} cardName={cardName} fighters={[reelFighter(reel, 0), reelFighter(reel, 1)]} eyebrow={`Auto-continue · ${reel.place}`} finishLabel="Carry on" speed={speed} onSpeed={onSpeed} closeAfterMs={1400} onSkip={chain.reelSkip} onBeat={prompt.onBeat} onClose={chain.reelDone} onTakeOver={chain.takeOver} />;
 }
 
 /** The bout the player auto-battled from its stop, told as a reel, with the switch that carries on into auto-continue and
@@ -32,5 +34,6 @@ export function ChainReel({ chain, speed, onSpeed }: { chain: AutoContinue; spee
  * pays, stamped on the finished frame ("+12 Merit") in place of Won / Lost (the caption still says who won), and said to a
  * screen reader as a forecast through a polite live region that stays mounted. */
 export function BoutReel({ run, reel, place, chain, after, merit, onClose, onSkip, onPace, onBeat, onTakeOver }: { run: FieldRun; reel: Reel; place: string; chain: AutoContinue; after: ReturnType<typeof useChainAfter>; merit: number | null; onClose: () => void; onSkip: () => void; onPace: (speed: number) => void; onBeat: (index: number) => void; onTakeOver: (eventIndex: number) => void }) {
-  return <><p className="field-flavor">The bout is under way…</p><div className={`ladder-reel${merit ? " is-merit" : ""}`}><BoutReelDialog beats={reel.beats} start={reel.start} place={place || reel.place} cardName={cardName} fighters={[reelFighter(reel, 0), reelFighter(reel, 1)]} stamp={merit ? `+${merit} Merit` : undefined} onClose={onClose} onSkip={onSkip} onSpeed={onPace} onBeat={onBeat} onTakeOver={onTakeOver} finishLabel={after.on ? "Carry on" : undefined} closeAfterMs={after.on ? 1400 : undefined} ticker={<><p className="sr-only" role="status">{reelStampWords(merit)}</p><ChainAfterSwitch on={after.on} onToggle={after.toggle} closed={chain.handFloor < (currentStop(after.run() ?? run)?.floor ?? 0) + 1 ? handFloorNote(shortName(run.fighterId), chain.handFloor) : null} /></>} /></div></>;
+  const prompt = useFinishPrompt(reel, { finish: onTakeOver, onBeat, inChain: false });
+  return <><p className="field-flavor">The bout is under way…</p><div className={`ladder-reel${merit ? " is-merit" : ""}`}><BoutReelDialog beats={prompt.beats} between={prompt.between} start={reel.start} place={place || reel.place} cardName={cardName} fighters={[reelFighter(reel, 0), reelFighter(reel, 1)]} stamp={merit ? `+${merit} Merit` : undefined} onClose={onClose} onSkip={onSkip} onSpeed={onPace} onBeat={prompt.onBeat} onTakeOver={onTakeOver} finishLabel={after.on ? "Carry on" : undefined} closeAfterMs={after.on ? 1400 : undefined} ticker={<><p className="sr-only" role="status">{reelStampWords(merit)}</p><ChainAfterSwitch on={after.on} onToggle={after.toggle} closed={chain.handFloor < (currentStop(after.run() ?? run)?.floor ?? 0) + 1 ? handFloorNote(shortName(run.fighterId), chain.handFloor) : null} /></>} /></div></>;
 }

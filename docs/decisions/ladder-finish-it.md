@@ -1,0 +1,16 @@
+# "Finish it": take the knockout yourself (x-factor proposal 7)
+
+Rows to fold into docs/owner-decisions.md at the end of the push (branch ladder/finish-it; docs/briefs/x-factor-case-study.md, proposal 7). Owner-approved item.
+
+| Decision | Reason | Who | Status |
+|---|---|---|---|
+| "Knockout on the table" is a generic engine query (engine/bout/knockout.mjs) | The brief asks for an engine query that is never card-specific. It searches the seat's own plays this turn (Initiate and Yell) on private copies of the table (game-clone.mjs), other seats answering as their controllers would, and returns a winning line or null. It is bounded by a budget: past it the answer is "not found", never a guess. | Claude (ladder/finish-it) | Done |
+| The Kata Problems solver is the query's oracle, not its code | The Kata solver walks a puzzle by replaying saves in app/learn; the engine query needed to live in engine/ and run mid-bout. The test checks the query against every Kata puzzle instead: a knockout at each start, none with one more HP on the defender, and the line found wins when played. | Claude (ladder/finish-it) | Done |
+| The reel asks only once the rival is at 40% HP or less, and only the first such turn of a bout | A search on every turn cost about 1s a bout in the browser's thread. A knockout from higher up is rare. One offer a bout keeps it a moment, not a nag. | Claude (ladder/finish-it) | Done |
+| The pause reuses the reel's coaching break, with its own caption | The reel already stops on a break and shows the host's prompt until more beats are added (the Quarterly Review's coaching calls). Finish it adds one optional caption to the break beat; the reel dialog itself is unchanged. | Claude (ladder/finish-it) | Done |
+| Finish it is the reel's own Take over, at the start of that turn | One tap puts you on the mat in that turn, before your Yell (Prep, then Start attacking), so the turn's equips are yours too. Everything before the cut stays Auto's, as any take-over. | Claude (ladder/finish-it) | Done |
+| No pay or rate change | Flow and feel only: the bout files exactly as the same take-over files today. | Lead, as the owner's delegate (Dec 22) | Final |
+| Two equal buttons, no countdown; a Standing Orders switch turns the prompts off | The brief. The switch ("Offer the knockout", on by default) sits in the sheet's "While it plays" group and saves at once, like a device setting, rather than on Start. | Claude (ladder/finish-it) | Done |
+| Brief view never pauses | Brief has no reel, so there is nothing to pause; the chain does not search there. | Claude (ladder/finish-it) | Done |
+| "Closed it yourself" is a receipt line on the result | The result's receipt-lines registry carries a stamp word and a sentence without editing the result page's layout. It shows when you won a match taken by Finish it and your own play was the last. It is visit memory, so a reload mid-bout forgets it. | Claude (ladder/finish-it) | Done |
+| The measure is a local record: chains run, chains with at least one Finish it, offers and takes | The brief's measure. It is kept beside the switch in one small setting record (paper-fu-ladder-finish-it-v1), and never sent anywhere. | Claude (ladder/finish-it) | Done |

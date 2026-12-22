@@ -11,7 +11,8 @@
 // its ceremony waits until the player has left the result (app/collection/deferred-ceremony.ts).
 // Presentation only: every number comes from the engine's finished game, the filed payroll and the match replay.
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
-import { careerStore, economy, type Payroll } from "../career/career";
+import { closedItYourself } from "../ladder/finish-it-armed.ts";
+import { careerStore, economy, matchIdFor, type Payroll } from "../career/career";
 import { clearanceGoalLabel } from "../career/clearance-words";
 import { plural, rewardLabel } from "../career/career-labels";
 import { ClearanceEarned } from "../career/reward-amounts";
@@ -161,7 +162,7 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
   const [folded, fold] = useFoldedPays();
   const extras = Object.values(folded);
   const total = useMemo(() => combinePayrolls([payroll(filed, kind), ...extras.map((extra) => extra.payroll)]), [filed, kind, folded]); // eslint-disable-line react-hooks/exhaustive-deps
-  const notesOnReceipt = receiptLines({ kind, won, practice, payroll: payroll(filed, kind), event: filed?.event });
+  const notesOnReceipt = receiptLines({ kind, won, practice, payroll: payroll(filed, kind), event: filed?.event, closedItYourself: closedItYourself(matchIdFor(session.setup), won, session.marks.at(-1)?.auto === false) });
   useEffect(() => { for (const extra of extras) oweCeremony(extra.payroll); }, [folded]); // eslint-disable-line react-hooks/exhaustive-deps
   const actions = withClaimedPrimary(view, claimed);
   const actionLabel = (action: { id: string; label: string }) => action.id === "rematch" && !kind ? "New bout" : action.label;
