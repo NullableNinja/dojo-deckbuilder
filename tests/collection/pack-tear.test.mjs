@@ -18,7 +18,9 @@ test("sealed, the footer's primary tears the pack; the thumb zone holds no Close
 });
 
 test("leaving early is a 44px × in the head, labelled with what leaving does", () => {
-  assert.match(ceremony, /\{phase !== "summary" && <button type="button" className="pack-ceremony-close" onClick=\{onDone\} aria-label=\{closeLabel\(mode, daily\)\}>/);
+  // The head (CeremonyHead) draws the ×, labelled with what leaving does in this mode.
+  assert.match(ceremony, /<CeremonyHead [^>]*closeLabel=\{closeLabel\(mode, daily\)\} onDone=\{onDone\} \/>/);
+  assert.match(ceremony, /\{phase !== "summary" && <button type="button" className="pack-ceremony-close" onClick=\{onDone\} aria-label=\{closeLabel\}>/);
   assert.match(parts, /"Close, your cards are already in your collection"/);
   assert.match(parts, /"Skip, play without these cards"/);
   assert.match(css, /\.pack-ceremony-close \{[^}]*width: 44px; height: 44px;/);

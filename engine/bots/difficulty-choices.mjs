@@ -241,6 +241,8 @@ const CHOICE_HANDLERS = {
   "discard-or-destroy": () => "destroy",
   "deck-look": deckLookChoice,
   "cycle-discard-draw": cycleChoice,
+  // Field Prep (the Personnel Track): the same rule as cycling a card, one card at a time, "done" for a hand worth keeping.
+  "field-prep": (game, pending) => { const card = cycleChoice(game, pending); return card === "skip" ? "done" : card; },
   structured: structuredChoice,
   "sp-program": programChoice,
   "sp-precommit": precommitChoice,

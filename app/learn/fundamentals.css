@@ -23,7 +23,7 @@
 .exam-file .page-tabs-pager { order: -1; }
 .exam-file .page-tabs { gap: 4px; margin-bottom: -2px; padding: 0 8px; }
 .exam-file .page-tabs button { color: var(--pf-manila-ink); background: color-mix(in srgb, var(--pf-manila-deep) 40%, var(--pf-manila)); border: 1.5px solid var(--file-edge); border-bottom: 0; border-radius: 6px 14px 0 0; }
-.exam-file .page-tabs button:hover { background: var(--pf-manila); }
+@media (hover: hover) { .exam-file .page-tabs button:hover { background: var(--pf-manila); } }
 .exam-file .page-tabs button.is-on { color: var(--pf-manila-ink); background: var(--pf-manila); border-top: 5px solid var(--pf-action); }
 .exam-file .page-tabs button:focus-visible { outline-color: var(--pf-manila-ink); }
 /* The hint under a tab's name is the folder's ink at every width: the shared tabs' --pf-muted is 3.9:1 on manila in light
@@ -59,6 +59,9 @@
 .exhibit-bio, .exhibit-lesson { margin: 0; color: var(--pf-ink-soft); line-height: 1.55; }
 .exhibit-lesson b { color: var(--pf-ink); }
 .exhibit-intro { margin: 0; padding: 8px 12px; border-left: 3px solid var(--pf-line-strong); color: var(--pf-ink); font: italic 15px/1.5 Georgia, serif; }
+/* An examiner who is also your guide, and the line before her exam (SN-123): small brass label, then a plain line. */
+.exhibit-examiner { margin: -4px 0 0; color: var(--pf-brass-text); font: 700 12px/1.3 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+.exhibit-guide { margin: 0; color: var(--pf-ink); font-weight: 700; }
 .exhibit-action { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 0; border-block: 1px dashed var(--pf-line-strong); }
 .exhibit-action .button { min-height: 46px; }
 .exhibit-facts { margin: 0; color: var(--pf-muted); font: 700 12px/1.5 var(--pf-mono); letter-spacing: .04em; text-transform: uppercase; }
@@ -66,7 +69,7 @@
 .exhibit-practice button, .exhibit-techniques a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); color: var(--pf-ink); background: var(--pf-surface-raised); font: 600 14px/1.2 var(--pf-sans); cursor: pointer; }
 .exhibit-practice button span { color: var(--pf-action-text); font: 700 12px/1 var(--pf-mono); }
 .exhibit-techniques a { border-style: dashed; text-decoration: none; }
-.exhibit-practice button:hover, .exhibit-techniques a:hover { border-color: var(--pf-action); }
+@media (hover: hover) { .exhibit-practice button:hover, .exhibit-techniques a:hover { border-color: var(--pf-action); } }
 .exhibit :is(button, a):focus-visible, .exhibit-certificate button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
 
 /* ---------- The certificate: the file's last page ---------- */
@@ -124,7 +127,7 @@
 /* Phones, upright and sideways: the exhibit's exam button rides above the thumb bar (the shared .pf-pinned-cta) as a
    small paper bar. */
 @media (max-width: 760px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
-  .exhibit-action.pf-pinned-cta { padding: 10px 12px; border: 1.5px solid var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface-raised); box-shadow: 0 6px 18px var(--pf-shadow-ink-color); }
+  .exhibit-action.pf-pinned-cta { padding: 10px 12px; border: 1.5px solid var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface-raised); box-shadow: 0 6px 18px var(--pf-shadow-ink-color); --pf-pinned-collar: 0px; }
 }
 
 /* Phones: the study notes fold behind one 48px row under the exam (mobile audit reference-5, owner calls). */

@@ -9,7 +9,7 @@
   .pack-ceremony-head { position: relative; padding: 20px 56px 4px; text-align: center; }
   /* Leaving early: a 44px × in the head, out of the thumb zone (W1-20). Its label says the cards are already safe. */
   .pack-ceremony-close { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; display: grid; place-items: center; border: 1.5px solid var(--pf-line-strong); border-radius: 50%; color: var(--pf-ink); background: var(--pf-surface); font: 400 26px/1 var(--pf-sans); cursor: pointer; }
-  .pack-ceremony-close:hover { border-color: var(--pf-action); }
+  @media (hover: hover) { .pack-ceremony-close:hover { border-color: var(--pf-action); } }
   .pack-ceremony-close:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
   .pack-ceremony-head .eyebrow { margin-bottom: 4px; }
   .pack-ceremony-head h2 { margin: 0; font: 400 clamp(28px, 4vw, 44px)/1 var(--pf-display); text-transform: uppercase; }
@@ -76,6 +76,8 @@
   .pack-burst { position: absolute; left: 50%; top: 46%; z-index: 0; width: min(900px, 140%); aspect-ratio: 1; border-radius: 50%; pointer-events: none; opacity: 0;
     background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--pf-brass) 55%, transparent) 0 7deg, transparent 7deg 18deg);
     -webkit-mask: radial-gradient(closest-side, #000 10%, transparent 72%); mask: radial-gradient(closest-side, #000 10%, transparent 72%); transform: translate(-50%, -50%); }
+  /* What's in this pack, on a sealed career booster: the ceremony head's paragraph, its label set apart. */
+  .pack-ceremony-contents b { font-weight: 700; }
 }
 
 @layer responsive {
