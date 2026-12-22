@@ -4,6 +4,7 @@
 // get Auto's move (legal, and the policy's own); a scene or an event gets none, with Auto's recommendation for an event.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { demoEnv, testEnv, testRaw } from "../helpers/story-fixtures.mjs";
 import { createChapterRun, legalActions, step } from "../../engine/story/chapter-run.mjs";
 import { autoAction, autoChoreStep, autoPlayStep, recommendedOption, simBout } from "../../engine/story/sim.mjs";
@@ -84,4 +85,17 @@ test("on Auto the player is asked only for the story: a whole chapter's stops ar
     assert.notEqual(state.status, "active", `${chapter.chapterId} played to its end`);
     for (const stop of stops) assert.ok(stop === "scene" || stop === "choice:event", `${chapter.chapterId}: stopped for ${stop}`);
   }
+});
+
+test("the board plays Auto's chores only with Auto-continue on, says what it took, and marks Auto's answer in an event", () => {
+  const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+  const play = read("app/story/story-play.tsx");
+  assert.match(play, /const played = decision\.kind === "roll" \|\| decision\.kind === "keep" \? autoPlayStep\(env, state, \{ steer: prefs\.autoSteer \}\) : null;\s*if \(played \|\| !prefs\.autoFight\) return played;\s*return autoChoreStep\(env, state\)/, "Auto-roll and Auto-path as before; the chores only on Auto-continue");
+  assert.match(play, /const autoNext = prefs\.autoRoll && sheetsOpen && !peek && !autoHeld && !mapExpanded \? autoStepFor\(env, run\.state, decision, prefs\) : null;/, "the same gates as Auto-roll: an open sheet, no peek, no hold");
+  assert.match(play, /if \(chore\.kind === "pair"\) return `Auto took: \$\{chore\.pair\.map\(names\.tray\)\.join\(" \+ "\)\}`;/);
+  assert.match(play, /if \(chore\.kind === "branch"\) return `Auto took the way to \$\{names\.space\(chore\.to\)\}`;/);
+  assert.match(play, /recommended=\{prefs\.autoFight && decision\.pending\.source === "event" \? recommendedOption\(env, run\.state\) : null\}/, "an event marks Auto's answer only on Auto-continue");
+  const sheet = read("app/story/story-sheet.tsx");
+  assert.match(sheet, /autoFocus=\{recommended === null \? !cards\.length && at === 0 : index === recommended\} recommended=\{index === recommended\}/, "Auto's answer takes focus: one tap (or Enter) agrees");
+  assert.match(sheet, /\{recommended && <span className="saga-option-auto">Auto's pick<\/span>\}/, "named in words, not by colour alone");
 });
