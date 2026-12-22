@@ -217,6 +217,10 @@
         {
           "id": "DDB-CHR-CORE-012",
           "side": "left"
+        },
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "left"
         }
       ],
       "beats": [
@@ -277,10 +281,24 @@
           "id": "w6"
         },
         {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Sensei Ducktape looked at the three holes for a long time. Then he sat at the front desk with his toolbox on his knees.",
+          "id": "dt1",
+          "onstage": [
+            "DDB-CHR-CORE-007",
+            "DDB-CHR-CORE-030"
+          ]
+        },
+        {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-007",
           "text": "Finding one: “No” works. Finding two: somebody bought a claim on me. The front-desk terminal keeps a list like mine. Agent, go and look.",
-          "id": "w7"
+          "id": "w7",
+          "onstage": [
+            "DDB-CHR-CORE-007",
+            "DDB-CHR-CORE-012"
+          ]
         }
       ]
     },

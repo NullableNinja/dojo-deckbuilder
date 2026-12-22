@@ -66,6 +66,9 @@ export function useStoryAutoContinue({ on, view, decision, ready, onMat, step, f
       if (stopAfter.get()) { stopAfter.set(false); onStop(); return; }
     }
     if (!takes || !ready || launchedAt.current === step || decision.kind !== "bout") return;
+    // A stop pressed after the fight was filed (Ringside files at the reel's end and holds the board on the result) is
+    // honoured here, before the next bout launches.
+    if (stopAfter.get()) { stopAfter.set(false); onStop(); return; }
     launchedAt.current = step;
     const at = step;
     fight(decision.bout, view, () => { if (launchedAt.current === at) launchedAt.current = null; setFailedAt(at); });

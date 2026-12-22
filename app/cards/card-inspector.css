@@ -14,7 +14,7 @@
   backdrop-filter: blur(10px);
 }
 
-body:has(.universal-card-inspector-backdrop) {
+body[data-shows-card-inspector] {
   overflow: hidden;
 }
 
@@ -621,7 +621,7 @@ body:has(.universal-card-inspector-backdrop) {
 /* Do not use the inspector as a global body scroll/layout switch. The modal
    owns its own scrolling and overscroll containment; the host page stays
    mounted exactly where it was so closing the inspector restores instantly. */
-body:has(.universal-card-inspector-backdrop) {
+body[data-shows-card-inspector] {
   overflow-y: auto !important;
 }
 

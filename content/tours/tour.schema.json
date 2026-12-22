@@ -39,6 +39,7 @@
         "kind": { "type": "string", "minLength": 1, "description": "Only cards of this kind (data-tour-kind: attack, defense, ...)." },
         "value": { "type": "string", "minLength": 1, "description": "Only the choice with this value (data-tour-value: the Low zone, the Market)." },
         "look": { "type": "boolean", "description": "Lit to read, not to press." },
+        "othersNote": { "type": "string", "minLength": 1, "description": "With value: the hook's other choices show as unavailable with this note, and their shortcuts do nothing." },
         "when": { "$ref": "#/definitions/condition", "description": "Lit only while this holds (a step that spans Proceed and then a throw)." }
       }
     },
@@ -62,6 +63,7 @@
         "title": { "type": "string", "minLength": 1 },
         "text": { "type": "string", "minLength": 1, "description": "One or two short sentences. {fact.path} placeholders are filled from live facts." },
         "brief": { "type": "string", "minLength": 1, "description": "The action in one short line, shown when the note folds to a strip (no room beside a standing card)." },
+        "more": { "type": "string", "minLength": 1, "description": "Detail shown only behind the coach strip's More, so the step's own text stays short." },
         "target": { "oneOf": [{ "$ref": "#/definitions/target" }, { "type": "array", "items": { "$ref": "#/definitions/target" } }] },
         "advance": { "oneOf": [{ "const": "next" }, { "type": "object", "required": ["when"], "additionalProperties": false, "properties": { "when": { "$ref": "#/definitions/condition" } } }] },
         "waitFor": { "$ref": "#/definitions/condition" },

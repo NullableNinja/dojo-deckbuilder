@@ -39,9 +39,9 @@
     scroll-padding-bottom: calc(var(--pf-thumb-bar-space) + var(--pf-fab-overhang) + var(--pf-pinned-dock-height, 0px) + min(var(--pf-pinned-dock-height, 0px) * 1000, var(--pf-pinned-bottom) - var(--pf-thumb-bar-space)));
   }
   /* A live match owns the whole screen: no bar, and the top bar folds to its pull tab. */
-  :root:has(.site-frame--match) { --pf-shell-bar: 0px; --pf-fab-rise: 0px; --pf-fab-overhang: 0px; --pf-mobile-header-space: 0px; }
+  :root[data-shows-match-frame] { --pf-shell-bar: 0px; --pf-fab-rise: 0px; --pf-fab-overhang: 0px; --pf-mobile-header-space: 0px; }
   /* A sticky folder strip (PageTabs `sticky`, app/ui/globals.css) sits under the top bar on phones: focus clears it too. */
-  @media (max-width: 860px) { :root:has(.page-tabs-shell.is-sticky) { scroll-padding-top: calc(var(--pf-mobile-header-space) + 52px + 8px); } }
+  @media (max-width: 860px) { :root[data-shows-sticky-tabs] { scroll-padding-top: calc(var(--pf-mobile-header-space) + 52px + 8px); } }
 
   /* The page's foot clears the bar and the auto-battle pop-up (--pf-dock-space, set by app/mat/live-bout-dock.tsx). */
   .site-frame { padding-bottom: calc(var(--pf-thumb-bar-space) + var(--pf-fab-overhang) + var(--pf-dock-space, 0px)); }
@@ -115,7 +115,7 @@
   :root[data-theme="dark"] .shell-bar { background: var(--pf-surface); border-top-color: var(--pf-line-strong); }
   /* The Desk sheet ends at the bar's top edge, but PLAY is raised 12px above it: while the Desk is open the bar
      stacks over the sheet, so PLAY is never clipped or covered by the sheet's edge. */
-  :root:has(.desk) .shell-bar { z-index: calc(var(--pf-z-desk) + 1); }
+  :root[data-shows-desk] .shell-bar { z-index: calc(var(--pf-z-desk) + 1); }
   .shell-tabs { height: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; }
   .shell-tab {
     position: relative; min-width: 44px; height: calc(var(--pf-shell-bar) - 6px); margin: 0 2px 4px;
@@ -161,7 +161,8 @@
   :root[data-theme="dark"] .desk { --pf-desk-offset: rgba(0, 0, 0, .55); }
   .site-frame--match .desk { top: 48px; }
   @media (prefers-reduced-motion: no-preference) { :root:not([data-motion="reduced"]) .desk { animation: pf-desk-in .2s ease-out both; } }
-  @keyframes pf-desk-in { from { opacity: 0; transform: translateY(8px); } }
+  /* The Desk rises like a sheet (mobile app-feel #4), still under reduced motion. */
+  @keyframes pf-desk-in { from { opacity: 0; transform: translateY(32px); } }
   /* Sideways on a notched phone the Desk's edges clear the notch (mobile audit shell-12). */
   .desk-in { max-width: 1440px; margin: 0 auto; padding: 12px max(var(--pf-shell-gutter), env(safe-area-inset-right, 0px)) 24px max(var(--pf-shell-gutter), env(safe-area-inset-left, 0px)); display: grid; gap: 12px; }
   /* The heading names the dialog everywhere; it shows on desktop, where the Desk opens as four columns. */
@@ -283,8 +284,8 @@
   @media (prefers-reduced-motion: reduce) { .shell-tab.is-revealed { animation: none; outline: 3px solid var(--pf-brass); outline-offset: 2px; } }
 
   /* While the Desk is open it is "where you are": the Desk tab fills and the page's own tab steps back to an outline. */
-  :root:has(.desk) .shell-tab[aria-current="page"]:not(.shell-tab--play) { color: var(--pf-ink); background: transparent; border-color: var(--pf-blue); }
-  :root:has(.desk) .shell-tab:is([aria-current="page"], [aria-current="true"])::before { display: none; }
+  :root[data-shows-desk] .shell-tab[aria-current="page"]:not(.shell-tab--play) { color: var(--pf-ink); background: transparent; border-color: var(--pf-blue); }
+  :root[data-shows-desk] .shell-tab:is([aria-current="page"], [aria-current="true"])::before { display: none; }
   .shell-tab--desk[aria-expanded="true"] { color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); border-color: var(--pf-blue-fill); }
 
   /* ---------- The toast lane: under the top bar, at every width ----------
