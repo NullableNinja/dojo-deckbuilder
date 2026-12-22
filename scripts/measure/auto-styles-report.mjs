@@ -122,6 +122,20 @@ export function measureStyles({ seeds = 60, printings = PRINTINGS, levels = LEVE
  * `{ check, pass, detail }` per rule. `margins: false` asks only for the direction (the test's small sample), and
  * `winBand: false` skips the win-rate rules, which a small sample is too noisy to judge.
  */
+/**
+ * Combo-hunter is THE Combo style: of all the styles it learns or uses Combos most, and in the First Printing it learns
+ * at least one a game and half as many again as Balanced. (Lead, Dec 22: the signature, not Balanced's own rate, which
+ * rose from 0.42 to 0.83 a game once the blind look-ahead weighed two deals; docs/decisions/auto-rewards/auto-lookahead.md.)
+ */
+function comboSignature(printing, combos, styles, more) {
+  const hunter = combos("combo-hunter");
+  const detail = `${hunter.toFixed(2)} vs ${combos("balanced").toFixed(2)}`;
+  const highest = [...styles].every((style) => style === "combo-hunter" || combos(style) < hunter);
+  const best = [`${printing}: Combo-hunter's Combo rate is the highest of every style`, highest, [...styles].map((style) => `${style} ${combos(style).toFixed(2)}`).join(", ")];
+  if (printing !== "first") return [[`${printing}: Combo-hunter uses Combos ≥ 5% more often`, more("combo-hunter", "combosPerGame", 0.05), detail], best];
+  return [[`${printing}: Combo-hunter learns at least 1 Combo per game, and 1.5× Balanced`, hunter >= 1 && hunter >= 1.5 * combos("balanced"), detail], best];
+}
+
 export function signatureChecks(rows, { winBand = true, margins = true } = {}) {
   const checks = [];
   const add = (check, pass, detail) => checks.push({ check, pass, detail });
@@ -140,8 +154,7 @@ export function signatureChecks(rows, { winBand = true, margins = true } = {}) {
     add(`${printing}: Defensive Defense use at least Balanced's`, points("defensive", "defenseUse") >= 0, share("defensive", "defenseUse"));
     add(`${printing}: Defensive buys guard ≥ 8 points more often`, points("defensive", "guardShare") > m(0.08), share("defensive", "guardShare"));
     add(`${printing}: Initiative (style id tempo) purchases per turn ≥ +5%`, more("tempo", "purchasesPerTurn", 0.05), versus("tempo", "purchasesPerTurn"));
-    if (printing === "first") add(`${printing}: Combo-hunter learns at least 1 Combo per game`, mean("combo-hunter", "combosPerGame") >= 1 && mean("balanced", "combosPerGame") < 0.5, versus("combo-hunter", "combosPerGame"));
-    else add(`${printing}: Combo-hunter uses Combos ≥ 5% more often`, more("combo-hunter", "combosPerGame", 0.05), versus("combo-hunter", "combosPerGame"));
+    for (const check of comboSignature(printing, (style) => mean(style, "combosPerGame"), new Set(rows.filter((row) => row.printing === printing).map((row) => row.style)), more)) add(...check);
     if (!winBand) continue;
     for (const level of new Set(rows.map((row) => row.level))) {
       const balanced = rows.find((row) => row.printing === printing && row.level === level && row.style === "balanced");
