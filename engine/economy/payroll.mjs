@@ -6,7 +6,7 @@ import { chargeTimesheet, readTimesheet, timesheetExempt, timesheetStatus } from
 import { creditPaidTimeOff, readPaidTimeOff, spendPaidTimeOff } from "./paid-time-off.mjs";
 import { firstWinBonusDay, streakStamp, streakWithWinDays } from "./career-schema.mjs";
 import { earnGate, ideaPay, ideaRule, stakeBonus } from "./earn-rules.mjs";
-import { effortAttendance, effortParts } from "./effort.mjs";
+import { autoMeritShare, autoPaysAsHand, effortAttendance, effortParts } from "./effort.mjs";
 import { watchedSourceWeight } from "./watched-source.mjs";
 import { STUB, TICKET, addWallet, alreadyPaid, creditMerit, tally, unwatchedParts, wholeMerit } from "./wallet.mjs";
 
@@ -119,8 +119,10 @@ export function qualifyingBonuses(e, state, receipt, streak) {
  * The Merit rate of a match its player partly handed to Auto (packs.json earnRules.autoPlay): allAutoMeritShare for
  * every turn on Auto, 100% for none, a straight line between; tickets only with at least ticketsNeedSelfShare of the
  * turns played yourself. The payroll's "auto-share" line carries the split. A receipt without `control` pays in full.
+ * `asHand` (a handRateEvents match, Story Mode): every line pays in full and Tickets are paid; watching counts toward
+ * the level by handRateWatchedBySpeed and skipping by the unwatched weight (earnRules.clearance).
  */
-export function autoPlayShare(e, control) {
+export function autoPlayShare(e, control, { asHand = false } = {}) {
   const { earn } = e;
   const turns = Math.max(0, Math.floor(Number(control?.turns) || 0));
   const autoTurns = Math.min(turns, Math.max(0, Math.floor(Number(control?.autoTurns) || 0)));
@@ -128,9 +130,9 @@ export function autoPlayShare(e, control) {
   const unwatchedTurns = Math.min(autoTurns, Math.max(0, Math.floor(Number(control?.unwatchedTurns) || 0)));
   const watchedSpeeds = readWatchedSpeeds(control?.watchedSpeeds, autoTurns - unwatchedTurns);
   const self = (turns - autoTurns) / turns;
-  const floor = Math.min(1, Math.max(0, earn.autoPlay.allAutoMeritShare));
+  const floor = asHand ? 1 : Math.min(1, Math.max(0, earn.autoPlay.allAutoMeritShare));
   const rate = floor + (1 - floor) * self;
-  return { rate, floor, ticketsPaid: self >= (earn.autoPlay.ticketsNeedSelfShare ?? 0), line: { id: "auto-share", merit: 0, tickets: 0, stubs: 0, turns, autoTurns, rate, ...(unwatchedTurns ? { unwatchedTurns } : {}), ...(watchedSpeeds ? { watchedSpeeds } : {}) } };
+  return { rate, floor, asHand, ticketsPaid: asHand || self >= (earn.autoPlay.ticketsNeedSelfShare ?? 0), line: { id: "auto-share", merit: 0, tickets: 0, stubs: 0, turns, autoTurns, rate, ...(unwatchedTurns ? { unwatchedTurns } : {}), ...(watchedSpeeds ? { watchedSpeeds } : {}), ...(asHand ? { asHand: true } : {}) } };
 }
 
 /**
@@ -149,7 +151,9 @@ export function controlShares(e, autoShare) {
   const watched = (autoShare.floor * (autoTurns - unwatchedTurns)) / turns / autoShare.rate;
   const unwatched = (autoShare.floor * unwatchedTurns) / turns / autoShare.rate;
   const handedOff = unwatchedTurns > 0 && handTurns / turns < (clearanceRules?.handOffFullCreditShare ?? 0);
-  const watchedWeight = watchedTurnsWeight(autoTurns - unwatchedTurns, autoShare.line.watchedSpeeds);
+  // Auto that pays as by hand weighs watching by its own speed table (earnRules.autoPlay.handRateWatchedBySpeed).
+  const speedTable = autoShare.asHand ? e.earn.autoPlay.handRateWatchedBySpeed : undefined;
+  const watchedWeight = watchedTurnsWeight(autoTurns - unwatchedTurns, autoShare.line.watchedSpeeds, speedTable);
   return handedOff ? { hand: 0, watched, unwatched: unwatched + hand, watchedWeight } : { hand, watched, unwatched, watchedWeight };
 }
 
@@ -165,16 +169,18 @@ export function clearanceWeight(e, source) {
  * listed speed at or below it, else `weights.watched`. Faster watching counts less, so watching never out-levels
  * playing per minute.
  */
-export function watchedWeightAt(e, speed) {
-  const { clearanceRules, clearanceWeight } = e;
-  const table = clearanceRules?.watchedBySpeed ?? {};
+export function watchedWeightAt(e, speed, table = e.clearanceRules?.watchedBySpeed ?? {}) {
+  const { clearanceWeight } = e;
   const listed = Object.keys(table).map(Number).filter((listedSpeed) => listedSpeed <= speed).sort((a, b) => b - a)[0];
   return listed !== undefined ? table[listed] : clearanceWeight("watched");
 }
 
-/** The average weight of `watched` Auto turns, `speeds` of them ({ [speed]: turns }) watched faster than 1x. */
-export function watchedTurnsWeight(e, watched, speeds) {
-  const { watchedWeightAt } = e;
+/**
+ * The average weight of `watched` Auto turns, `speeds` of them ({ [speed]: turns }) watched faster than 1x. `table`:
+ * the speed table to weigh them by (default earnRules.clearance.watchedBySpeed).
+ */
+export function watchedTurnsWeight(e, watched, speeds, table = undefined) {
+  const watchedWeightAt = (speed) => e.watchedWeightAt(speed, table);
   if (watched <= 0) return watchedWeightAt(1);
   const fast = Object.entries(speeds ?? {}).map(([speed, turns]) => [Number(speed), Math.min(watched, turns)]);
   const fastTurns = fast.reduce((sum, [, turns]) => sum + turns, 0);
@@ -321,7 +327,7 @@ export function applyMatchResult(e, state, receipt) {
   // A match played wholly without its player pays the same way, whatever table it names: no bonuses, Merit only.
   const extras = tableEntry(receipt.table).bonuses !== false && !unattended;
   const effort = extras ? Math.max(1, mode.effortMeritMultiplier ?? 1) * Math.max(1, earn.eventMeritMultipliers?.[receipt.event] ?? 1) : 1;
-  const autoShare = autoPlayShare(receipt.control), attended = effortAttendance(e, autoShare);
+  const autoShare = autoPlayShare(receipt.control, { asHand: autoPaysAsHand(e, receipt.event) }), attended = effortAttendance(e, autoShare);
   if (effort > 1) lines.push({ id: "effort", merit: wholeMerit(lines[0].merit * (effort - 1) * attended), tickets: 0, stubs: 0, multiplier: { kind: "effort", key: receipt.event && earn.eventMeritMultipliers?.[receipt.event] ? receipt.event : receipt.mode, value: effort }, ...(attended < 1 ? { rate: attended } : {}) });
   if (extras && (!won || mode.extraMeritOnWin) && mode.extraMeritPerOpponent && Number(receipt.opponents) > 1) lines.push({ id: "extra-opponents", merit: mode.extraMeritPerOpponent * (Number(receipt.opponents) - 1), tickets: 0, stubs: 0, times: Number(receipt.opponents) - 1 });
   const streakCurrent = !extras ? state.streak.current : won ? state.streak.current + 1 : 0;
@@ -490,4 +496,4 @@ export function applySparringSheet(e, state, { sheetId, reports, difficulty = "c
 }
 
 /** The functions here that read the economy context, for createEconomy to bind. */
-export const payrollOps = { tableRule, tableEntry, tableShare, timesheet, chargeLines, modeRule, qualifyingBonuses, autoPlayShare, controlShares, clearanceWeight, watchedWeightAt, watchedTurnsWeight, countLines, paidTimeOff, applyPaidTimeOffHours, paidTimeOffLine, unattendedSource, replayShare, chapterReplayShare, applyMatchResult, applyFieldTestRun, applySparringSheet };
+export const payrollOps = { tableRule, tableEntry, tableShare, timesheet, chargeLines, modeRule, qualifyingBonuses, autoPlayShare, autoMeritShare, controlShares, clearanceWeight, watchedWeightAt, watchedTurnsWeight, countLines, paidTimeOff, applyPaidTimeOffHours, paidTimeOffLine, unattendedSource, replayShare, chapterReplayShare, applyMatchResult, applyFieldTestRun, applySparringSheet };

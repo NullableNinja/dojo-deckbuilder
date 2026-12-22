@@ -567,7 +567,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     auto,
     autoPays: !resultless && !eventOffClock(session.setup.event?.kind) && !eventIsPractice(session.setup.event?.kind),
     autoCheckpoint: game.pendingChoice ? choiceTitle(game.pendingChoice) : game.phase,
-    autoMerit: auto.style ? meritSplitWords(session.turnSplit(HUMAN), economy.packs.earnRules.autoPlay.allAutoMeritShare) : null,
+    autoMerit: auto.style ? meritSplitWords(session.turnSplit(HUMAN), economy.autoMeritShare(session.setup.event?.kind)) : null,
     slots: { ...slotProps, layout: "phone" },
   };
   const pill = !over && <nav className={`qd-action-pill pill-${phase}`} aria-label="Next legal action">
