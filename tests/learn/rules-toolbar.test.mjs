@@ -25,5 +25,6 @@ test("search and picker share one named row; the helper line is read, not drawn;
 
 test("on a phone the Rules page drops the Top button: the pinned strip already gets you around", () => {
   const css = read("app/ui/globals.css");
-  assert.match(css, /@media \(max-width: 600px\) \{\n    :root\[data-app-route="rules"\] \.back-to-top \{ display: none; \}\n  \}/);
+  // Phones drop Top on every page now (app-feel H1), the Rules page among them.
+  assert.match(css, /@media \(max-width: 760px\), \(max-width: 1099px\) and \(max-height: 500px\) and \(orientation: landscape\) \{\n    \.back-to-top \{ display: none; \}\n  \}/);
 });

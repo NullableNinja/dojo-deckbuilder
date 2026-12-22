@@ -19,7 +19,8 @@ test("phones get the six folders as one accordion, opened from and kept in the a
 
 test("one search on phones, and no TOP button over the accordion", () => {
   assert.match(phone, /\.manual-head \.reference-lookup-actions > \.button:first-child \{ display: none; \}/);
-  assert.match(phone, /:root\[data-app-route="manual"\] \.back-to-top \{ display: none; \}/);
+  // Phones drop Top on every page now (app-feel H1), so the Field Manual needs no rule of its own.
+  assert.match(read("app/ui/globals.css"), /@media \(max-width: 760px\), \(max-width: 1099px\) and \(max-height: 500px\) and \(orientation: landscape\) \{\n    \.back-to-top \{ display: none; \}\n  \}/);
   assert.match(phone, /\.manual-fold > summary \{[^}]*min-height: 52px/);
 });
 
