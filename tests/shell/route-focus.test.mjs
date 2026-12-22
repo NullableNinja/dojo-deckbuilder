@@ -25,7 +25,7 @@ function setup({ heading = true } = {}) {
   globalThis.document = doc;
   globalThis.MutationObserver = class { constructor(run) { this.run = run; this.on = false; observers.push(this); } observe() { this.on = true; } disconnect() { this.on = false; } };
   const mutate = () => observers.filter((observer) => observer.on).forEach((observer) => observer.run());
-  globalThis.window = { setTimeout: (run) => run() };
+  globalThis.window = { setTimeout: (run) => run(), clearTimeout: () => undefined };
   return { doc, body, stage, makeHeading, mutate, observers, said: () => region?.textContent ?? null, region: () => region };
 }
 
@@ -75,6 +75,23 @@ test("a new page whose heading did not take focus is named once, in one polite l
   assert.equal(said(), "", "which a screen reader reads: no second announcement");
   arriveOnPage(stage, "home", false);
   assert.equal(said(), "Card Library", "Back moves no focus, so the page is named (the heading text here is the fake's)");
+});
+
+test("a page left before its name was said is never named after it (Codex P2 on #434)", () => {
+  const { doc, stage, said } = setup();
+  const timers = new Map();
+  let next = 1;
+  globalThis.window = { setTimeout: (run) => { timers.set(next, run); return next++; }, clearTimeout: (id) => timers.delete(id) };
+  stage.h1.textContent = "Collection";
+  arriveOnPage(stage, "settings", false);
+  doc.activeElement = { isConnected: true };
+  arriveOnPage(stage, "collection", true); // a tab kept focus: "Collection" is queued
+  doc.activeElement = doc.body;
+  stage.h1.textContent = "Card Library";
+  arriveOnPage(stage, "cards", true); // within 100ms: focus lands on the heading
+  for (const run of timers.values()) run();
+  assert.equal(doc.activeElement, stage.h1);
+  assert.equal(said(), "", "Collection is not said over the Card Library");
 });
 
 test("the shell runs it after every route change", () => {

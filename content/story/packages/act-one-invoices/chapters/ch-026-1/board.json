@@ -27,8 +27,7 @@
       "id": "t03",
       "kind": "witness",
       "x": 12.23,
-      "y": 84.24,
-      "objective": true
+      "y": 84.24
     },
     {
       "id": "t04",
@@ -105,8 +104,7 @@
       "id": "t14",
       "kind": "witness",
       "x": 83.71,
-      "y": 9.85,
-      "objective": true
+      "y": 9.85
     },
     {
       "id": "t15",
@@ -149,7 +147,15 @@
       "id": "t20",
       "kind": "treasure",
       "x": 87.86,
-      "y": 73.87
+      "y": 73.87,
+      "exact": {
+        "effects": [
+          {
+            "kind": "objective.progress"
+          }
+        ]
+      },
+      "label": "Archive cabinet (fasten the page to its original)"
     },
     {
       "id": "t21",
@@ -189,8 +195,7 @@
       "kind": "witness",
       "x": 46.19,
       "y": 43.8,
-      "wing": "side-office",
-      "objective": true
+      "wing": "side-office"
     },
     {
       "id": "a4",

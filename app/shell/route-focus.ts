@@ -25,11 +25,13 @@ function routeAnnouncer(): HTMLElement {
   return node;
 }
 
+let pendingSpeech: number | undefined;
+
 /** Says the new page's name once: cleared first, so the same name twice in a row is still said. */
 function announcePage(name: string) {
   const node = routeAnnouncer();
   node.textContent = "";
-  window.setTimeout(() => { node.textContent = name; }, 100);
+  pendingSpeech = window.setTimeout(() => { node.textContent = name; }, 100);
 }
 
 /**
@@ -65,6 +67,8 @@ export function arriveOnPage(stage: Stage | null, page: string, byPage: boolean)
   const changed = shownPage !== null && shownPage !== page;
   shownPage = page;
   routeAnnouncer();
+  // A page left within the announcer's 100ms is never named after it: the page now shown speaks for itself.
+  window.clearTimeout(pendingSpeech);
   if (!byPage && !changed) return () => undefined;
   return focusNewPage(stage, { focus: byPage, announce: changed });
 }

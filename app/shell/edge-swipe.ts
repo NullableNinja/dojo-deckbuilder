@@ -1,8 +1,8 @@
 // Swipe back from the left edge (mobile app-feel #12), only where the system has no back gesture of its own: the
 // installed app on iOS. Safari in the browser and Android with gesture navigation already turn a left-edge swipe into
 // Back, and a second handler would go back twice. The swipe runs the same back action as the header's back arrow, so
-// focus and the pop transition follow that path. It never cancels a scroll (no preventDefault), decides its direction
-// in the first 10px, gives up on pointercancel, and never starts inside a sideways scroller, a pager, an open dialog
+// focus and the pop transition follow that path. It never cancels a scroll (passive listeners), decides its direction
+// in the first 10px, gives up on touchcancel, and never starts inside a sideways scroller, a pager, an open dialog
 // or the mat.
 import { useEffect, useRef } from "react";
 
@@ -23,40 +23,49 @@ function insideSidewaysScroller(target: Element | null): boolean {
   return false;
 }
 
-/** Calls `back` after a swipe from the left edge, while `back` is given (null on a Thumb Tab's own page). */
+/**
+ * Calls `back` (the shell passes where the header's back arrow goes) after a swipe from the left edge, while `back` is given (null on a Thumb Tab's own page). Touch events,
+ * not pointer events: a real finger's drag becomes the browser's pan, which cancels the pointer stream
+ * (pointercancel), while touch events keep coming. Listeners are passive, so a vertical scroll from the edge still
+ * scrolls; a cancelled touch (touchcancel) gives up.
+ */
 export function useEdgeSwipeBack(back: (() => void) | null) {
   const latest = useRef(back);
   latest.current = back;
   useEffect(() => {
     if (!edgeSwipeWanted()) return;
     let start: { x: number; y: number; id: number } | null = null, sideways = false;
-    const down = (event: PointerEvent) => {
+    const finger = (event: TouchEvent, id: number) => Array.from(event.changedTouches).find((touch) => touch.identifier === id);
+    const down = (event: TouchEvent) => {
       start = null; sideways = false;
-      if (!latest.current || event.pointerType !== "touch" || event.clientX > EDGE) return;
+      const touch = event.touches.length === 1 ? event.touches[0] : null;
+      if (!touch || !latest.current || touch.clientX > EDGE) return;
       const target = event.target instanceof Element ? event.target : null;
       if (target?.closest(NEVER_FROM) || document.querySelector("dialog[open]") || insideSidewaysScroller(target)) return;
-      start = { x: event.clientX, y: event.clientY, id: event.pointerId };
+      start = { x: touch.clientX, y: touch.clientY, id: touch.identifier };
     };
-    const move = (event: PointerEvent) => {
-      if (!start || event.pointerId !== start.id || sideways) return;
-      const dx = event.clientX - start.x, dy = event.clientY - start.y;
+    const move = (event: TouchEvent) => {
+      const touch = start && !sideways ? finger(event, start.id) : undefined;
+      if (!start || !touch) return;
+      const dx = touch.clientX - start.x, dy = touch.clientY - start.y;
       if (Math.hypot(dx, dy) < DECIDE) return;
       if (dx > Math.abs(dy)) sideways = true; else start = null; // a scroll or a leftward drag: not ours
     };
-    const up = (event: PointerEvent) => {
-      if (start && event.pointerId === start.id && sideways && event.clientX - start.x >= COMMIT) latest.current?.();
+    const up = (event: TouchEvent) => {
+      const touch = start ? finger(event, start.id) : undefined;
+      if (start && touch && sideways && touch.clientX - start.x >= COMMIT) latest.current?.();
       start = null; sideways = false;
     };
     const cancel = () => { start = null; sideways = false; };
-    window.addEventListener("pointerdown", down, { passive: true });
-    window.addEventListener("pointermove", move, { passive: true });
-    window.addEventListener("pointerup", up, { passive: true });
-    window.addEventListener("pointercancel", cancel, { passive: true });
+    window.addEventListener("touchstart", down, { passive: true });
+    window.addEventListener("touchmove", move, { passive: true });
+    window.addEventListener("touchend", up, { passive: true });
+    window.addEventListener("touchcancel", cancel, { passive: true });
     return () => {
-      window.removeEventListener("pointerdown", down);
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-      window.removeEventListener("pointercancel", cancel);
+      window.removeEventListener("touchstart", down);
+      window.removeEventListener("touchmove", move);
+      window.removeEventListener("touchend", up);
+      window.removeEventListener("touchcancel", cancel);
     };
   }, []);
 }
