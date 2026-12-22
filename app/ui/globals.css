@@ -1723,14 +1723,19 @@
 }
 /* Unlayered, like the Learn, Job Board and Story sheets it must reach on a phone (their rules are unlayered too). */
 @media (max-width: 760px) {
-  /* Home and Play (with its result) are the Screens lane's; a text link set inside a note stays inline. */
-  :root:not([data-app-route="home"], [data-app-route="playtest"]) :is(.text-link, .page-hero-more, .job-more, .today-rewards-link, .today-memo-builder, .saga-link):not(.play-roster__mystery-note .text-link) {
+  /* Home and Play (with its result) are the Screens lane's. A text link inside a sentence or a heading (a paragraph,
+     a definition, a title) is prose and keeps its underline; only the stand-alone ones become chips. */
+  :root:not([data-app-route="home"], [data-app-route="playtest"]) :is(.text-link, .page-hero-more, .job-more, .today-rewards-link, .today-memo-builder, .saga-link):not(:is(p, dd, dt, h1, h2, h3, h4, h5, h6) .text-link, .play-roster__mystery-note .text-link) {
     align-items: center; gap: 6px; min-height: 44px; margin-block: 2px; padding: 0 12px;
     border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); color: var(--pf-ink);
     background: var(--pf-surface-raised); box-shadow: 2px 3px 0 var(--pf-line-strong); font-weight: 800; text-decoration: none;
   }
   /* Inline links need a box for their 44px; .text-link is one already, and every link keeps its own show/hide rules. */
   :root:not([data-app-route="home"], [data-app-route="playtest"]) :is(.job-more, .today-rewards-link, .today-memo-builder, .saga-link) { display: inline-flex; }
-  :root:not([data-app-route="home"], [data-app-route="playtest"]) :is(.text-link, .page-hero-more).light { border-color: var(--pf-brass-on-ink); color: var(--pf-brass-on-ink); background: transparent; box-shadow: none; }
+  /* Pressed, a chip answers like every control (#406's press, which sits in a layer these unlayered chips outrank). */
+  :root:not([data-app-route="home"], [data-app-route="playtest"]) :is(.text-link, .page-hero-more, .job-more, .today-rewards-link, .today-memo-builder, .saga-link):not(:is(p, dd, dt, h1, h2, h3, h4, h5, h6) .text-link, .play-roster__mystery-note .text-link):active { box-shadow: none; opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-app-route="home"], [data-app-route="playtest"], [data-motion="reduced"]) :is(.text-link, .page-hero-more, .job-more, .today-rewards-link, .today-memo-builder, .saga-link):not(:is(p, dd, dt, h1, h2, h3, h4, h5, h6) .text-link, .play-roster__mystery-note .text-link):active { translate: 1px 2px; transition: translate 80ms ease-out, box-shadow 80ms ease-out; }
+  }
   :root :is(.learn-step, .exhibit-objectives) summary { text-decoration: none; }
 }
