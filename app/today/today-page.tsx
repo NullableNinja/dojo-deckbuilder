@@ -5,7 +5,7 @@
 // register in app/today/today-rows.ts follow. Every record is read where it
 // already lives; nothing here files a result or decides a rule. Each tab keeps its record behind a "Your record"
 // disclosure (LP-8), so the page stays inside the phone budget.
-import { Suspense, useCallback } from "react";
+import { Suspense, useCallback, type ReactNode } from "react";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
 import { memoOfTheDay } from "../../engine/run/memo.mjs";
 import { memoTwist } from "./memo-line.ts";
@@ -33,6 +33,7 @@ import { isQuotaContract, QUOTA_LABEL } from "./quota-contract.ts";
 import { ChallengeBrief, ChallengeCardFace } from "./daily-challenge-ui";
 import "./daily-bout.css";
 import "./today-page.css";
+import { PfScreen, usePfScreen } from "../ui/pf-screen";
 
 const NightShift = lazyWithRetry(() => import("./today-night-shift"));
 const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -51,6 +52,11 @@ function Face({ catalogId }: { catalogId: string }) {
  * fight (W2-05), with a plain link to write your own house rules (Office Memos) on the Friends desk, where they play
  * (docs/design/plain-english-features.md).
  */
+/** Reward history as a 44px icon chip on a phone screen's one-line head (a ledger page with a tick). */
+function RewardsIcon() {
+  return <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6 3h9l3 3v15H6z M9 9h6 M9 13h6 M9 17h3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>;
+}
+
 function MemoOfTheDay({ now, builder }: { now: Date; builder: boolean }) {
   const memo = memoOfTheDay(now);
   if (!memo.id) return null;
@@ -67,7 +73,7 @@ function MemoOfTheDay({ now, builder }: { now: Date; builder: boolean }) {
  * on weekends, when the Night Shift leads and the bout keeps the streak: the challenge stays, the card face and the
  * record fold away.
  */
-function DailyContract({ now, streakOnly = false }: { now: number; streakOnly?: boolean }) {
+function DailyContract({ now, streakOnly = false, screen = false, extras }: { now: number; streakOnly?: boolean; screen?: boolean; extras?: ReactNode }) {
   const today = localDayNumber(now);
   const bout = todaysBout(today);
   const record = useDailyRecord();
@@ -77,36 +83,45 @@ function DailyContract({ now, streakOnly = false }: { now: number; streakOnly?: 
   const { stake, chip } = streakWords(streak, Boolean(result));
   // The one fight button: pinned above the thumb bar on phones on weekdays (design study P1-04), inline in the weekend's short row.
   const fight = <button type="button" className={`button ${result ? "ghost" : "primary"}`} onClick={() => launchDailyBout(bout, Boolean(result), "#today")}>{dailyBoutAction(bout, Boolean(result))} <span aria-hidden="true">→</span></button>;
-  return <section className={`today-contract${streakOnly ? " is-streak" : ""}`} aria-labelledby="today-daily-title">
+  const head = <>
     <span className="eyebrow">{streakOnly ? "Keep your streak" : "Contract of the Day"} · Daily #{dailyNumber(today)}</span>
     <h2 id="today-daily-title" className="today-bout">
       <Face catalogId={bout.fighterId} /><span>{fighterName(bout.fighterId)} <small>vs</small> {fighterName(bout.opponentId)}</span><Face catalogId={bout.opponentId} />
     </h2>
+  </>;
+  const body = <>
     <div className={`today-challenge${streakOnly ? " is-compact" : ""}`}>
       {!streakOnly && <div className="today-challenge-card"><ChallengeCardFace catalogId={bout.card.catalogId} /></div>}
       <ChallengeBrief challenge={bout} />
     </div>
     <p className="today-status"><b>{status}</b> <AssistedStamp result={result} />{streak.played > 0 && <span> · {streak.played}-day streak</span>}</p>
     {result && !streakOnly && <Strip marks={result.strip} />}
-    {!streakOnly && <div className="today-fight pf-pinned-cta">{fight}{stake && <small className="daily-stake">{stake}</small>}</div>}
-    <div className="today-actions">
-      {streakOnly && fight}
-      <a className="button ghost" href={serializeRoute({ page: "daily" })}>Daily Bout desk</a>
-      {!streakOnly && <small>Resets at local midnight · {untilNextBout(now)} left <StreakChip text={chip} /></small>}
-    </div>
-    {!streakOnly && <details className="reference-disclosure today-record">
+  </>;
+  // On a phone screen Fight is the action row, in the layout (mobile app-feel #1); elsewhere it pins as before.
+  const fightRow = !streakOnly && <div className={`today-fight${screen ? "" : " pf-pinned-cta"}`}>{fight}{stake && <small className="daily-stake">{stake}</small>}</div>;
+  const actions = <div className="today-actions">
+    {streakOnly && fight}
+    <a className="button ghost" href={serializeRoute({ page: "daily" })}>Daily Bout desk</a>
+    {!streakOnly && <small>Resets at local midnight · {untilNextBout(now)} left <StreakChip text={chip} /></small>}
+  </div>;
+  const recordFold = !streakOnly && <details className="reference-disclosure today-record">
       <summary>Your record{streak.played ? ` · ${streakHeading(streak)}` : ""}</summary>
       <AttendanceRecord record={record} today={today} />
       <p className="today-note">The first bout you finish each day is your official result. Everyone plays the same card, challenge and shuffle. Retry for the card the same day; your streak keeps the first result.</p>
-    </details>}
+    </details>;
+  return <section className={`today-contract${streakOnly ? " is-streak" : ""}${screen ? " is-screen" : ""}`} aria-labelledby="today-daily-title">
+    {screen
+      ? <PfScreen head={head} action={fightRow}>{body}{actions}{recordFold}{extras}</PfScreen>
+      : <>{head}{body}{fightRow}{actions}{recordFold}</>}
   </section>;
 }
 
-function ContractOfTheDay({ now, nightShift }: { now: number; nightShift: boolean }) {
-  if (contractOfTheDay(new Date(now), nightShift) === "daily-bout") return <>
-    <DailyContract now={now} />
-    {nightShift && <p className="today-note"><a href={serializeRoute({ page: "campaigns", story: { view: "night-shift" } })}>Night Shift schedule and saved runs</a></p>}
-  </>;
+function ContractOfTheDay({ now, nightShift, screen = false, extras }: { now: number; nightShift: boolean; screen?: boolean; extras?: ReactNode }) {
+  if (contractOfTheDay(new Date(now), nightShift) === "daily-bout") {
+    const note = nightShift && <p className="today-note"><a href={serializeRoute({ page: "campaigns", story: { view: "night-shift" } })}>Night Shift schedule and saved runs</a></p>;
+    // On a phone screen the note, the day's house rule and the rest of today scroll in the contract's body.
+    return screen ? <DailyContract now={now} screen extras={<>{note}{extras}</>} /> : <><DailyContract now={now} />{note}</>;
+  }
   return <>
     <Suspense fallback={<p className="today-note" role="status">Opening the Night Shift…</p>}><NightShift now={new Date(now)} /></Suspense>
     <DailyContract now={now} streakOnly />
@@ -130,6 +145,7 @@ function Contracts({ day }: { day: string }) {
 
 export default function TodayPage({ schedule }: { schedule?: ScheduleActivity | true } = {}) {
   const now = useDailyClock();
+  const phoneScreen = usePfScreen();
   const date = new Date(now);
   const day = localDay(date);
   const access = useModeAccess();
@@ -164,21 +180,31 @@ export default function TodayPage({ schedule }: { schedule?: ScheduleActivity | 
     else if (schedule) navigate({ page: "today" });
   };
 
-  return <main className="page-shell shell today-page" aria-labelledby="today-title">
+  // On a phone held upright the Daily Bout is a screen (mobile app-feel #1): the head is one line, the date and a
+  // Reward history chip, with the tabs under it; the day's house rule and the rest of today scroll in its body.
+  const screen = phoneScreen && tab === "contract" && contractOfTheDay(date, open("campaigns")) === "daily-bout";
+  const memo = <MemoOfTheDay now={date} builder={open("duel")} />;
+  const alsoToday = rows.length > 0 && <ul className="today-rows" aria-label="Also today">{rows.map(({ row, status }) => <li key={row.id} className={status.done ? "is-done" : ""}>
+      <a href={serializeRoute(row.route)}><span className="today-tick" aria-hidden="true">{status.done ? "✓" : ""}</span><span><b>{status.label}</b><small>{status.note}</small></span><i aria-hidden="true">→</i></a>
+    </li>)}</ul>;
+  return <main className={`page-shell shell today-page${screen ? " is-screen" : ""}`} aria-labelledby="today-title">
     <header className="today-head">
       <span className="eyebrow">{LONG_DAY.format(date)}</span>
       <h1 id="today-title">Today.</h1>
       {work.ready && <p>{remaining ? `${remaining} thing${remaining === 1 ? "" : "s"} still open today.` : "All caught up for today."}</p>}
-      <a className="today-rewards-link" href={serializeRoute({ page: "today", schedule: "rewards" })}>Reward history <span aria-hidden="true">→</span></a>
+      {screen
+        ? <a className="today-rewards-chip" href={serializeRoute({ page: "today", schedule: "rewards" })} aria-label="Reward history"><RewardsIcon /></a>
+        : <a className="today-rewards-link" href={serializeRoute({ page: "today", schedule: "rewards" })}>Reward history <span aria-hidden="true">→</span></a>}
     </header>
     {tab && <PageTabs id="today" label="Today's work" className="today-tabs" tabs={tabs} value={tab} onChange={switchTab}>
-      {tab === "contract" && <ContractOfTheDay now={now} nightShift={open("campaigns")} />}
+      {tab === "contract" && <ContractOfTheDay now={now} nightShift={open("campaigns")} screen={screen} extras={<>
+        <details className="reference-disclosure today-memo-fold"><summary>House rules today <span aria-hidden="true">›</span></summary>{memo}</details>
+        {alsoToday}
+      </>} />}
       {tab === "contracts" && <Contracts day={day} />}
       {tab === "weekly" && <TodaySchedule activities={activitySchedule(now, daily, open)} />}
     </PageTabs>}
-    <MemoOfTheDay now={date} builder={open("duel")} />
-    {rows.length > 0 && <ul className="today-rows" aria-label="Also today">{rows.map(({ row, status }) => <li key={row.id} className={status.done ? "is-done" : ""}>
-      <a href={serializeRoute(row.route)}><span className="today-tick" aria-hidden="true">{status.done ? "✓" : ""}</span><span><b>{status.label}</b><small>{status.note}</small></span><i aria-hidden="true">→</i></a>
-    </li>)}</ul>}
+    {!screen && memo}
+    {!screen && alsoToday}
   </main>;
 }
