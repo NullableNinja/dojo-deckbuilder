@@ -77,7 +77,7 @@ test("the goal line: hidden until Orientation is done, one 44px row of up to two
   assert.match(css, /\.next-goal-line \{[^}]*min-height: 44px;/);
   assert.match(css, /\.next-goal-ahead \{[^}]*min-height: 44px;/);
   assert.match(css, /\.next-goal-words \{[^}]*-webkit-line-clamp: 2;/, "two lines at most, inside the 44px row");
-  assert.match(css, /\.mobile-dojo-home > \.next-goal \{ margin-block: calc\(8px - clamp\(12px, 3\.4vw, 28px\)\); \}/, "8px above and below, not the column gap plus 8px");
+  assert.match(css, /\.mobile-dojo-home \.next-goal \{ margin-block: calc\(8px - var\(--home-lobby-gap\)\); \}/, "8px above and below, not the column gap plus 8px (the lobby's one gap, inside its phone screen or not)");
   assert.match(css, /@media \(max-height: 500px\) and \(orientation: landscape\) \{ \.next-goal \{ display: none; \} \}/, "a sideways phone keeps the lead's action on screen 1");
   assert.match(css, /\.next-goal-bar \{[^}]*border: 1px solid var\(--pf-brass\);/, "an empty bar still reads in dark");
   assert.match(view, />What's ahead<\/button>/);
