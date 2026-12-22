@@ -1,23 +1,24 @@
 // The Story odds' worker pool (app/story/odds-pool.ts; lead, Dec 22): a bout's seeds are played side by side in
-// min(2, cores − 1) workers (at least one; one under 4 GB of device memory), then tallied in seed order, so the odds are byte-identical to one worker
+// min(2, cores − 1) workers where 4 GB of device memory or more is reported (else one), then tallied in seed order, so the odds are byte-identical to one worker
 // playing every seed. The pool starts on first need, stops after 30 s idle, keeps Quick-file first, and replaces a
 // worker that crashes.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ODDS_SEEDS, boutOdds } from "../../engine/story/odds.mjs";
-import { createWorkerPool, IDLE_MS, MOST_WORKERS, poolSize, SECOND_WORKER_MEMORY_GB, seedShares, tallyShares } from "../../app/story/odds-pool.ts";
+import { createWorkerPool, EXTRA_IDLE_MS, IDLE_MS, MOST_WORKERS, poolSize, SECOND_WORKER_MEMORY_GB, seedShares, tallyShares } from "../../app/story/odds-pool.ts";
 
 const SETUP = { kind: "fight", seats: [{ hp: 25 }, { hp: 18 }] };
 /** A stand-in bout: a seeded result per seed (wins and losses, varied HP), as playSagaBout would give. */
 const play = ({ seed }) => ({ won: seed % 3 !== 0, hpAfter: 25 - (seed % 11) });
 
-test("the pool is min(2, cores − 1) workers, never fewer than one, and one on a device short of memory", () => {
+test("two workers only where at least 4 GB of memory is reported (and a core is spare); otherwise one", () => {
   assert.equal(MOST_WORKERS, 2);
-  assert.deepEqual([undefined, 1, 2, 3, 4, 8, 16].map((cores) => poolSize(cores)), [1, 1, 1, 2, 2, 2, 2]);
   assert.equal(SECOND_WORKER_MEMORY_GB, 4);
+  assert.deepEqual([1, 2, 3, 4, 8, 16].map((cores) => poolSize(cores, 8)), [1, 1, 2, 2, 2, 2]);
   assert.deepEqual([0.5, 1, 2, 3].map((memory) => poolSize(8, memory)), [1, 1, 1, 1], "under 4 GB: one worker");
   assert.deepEqual([4, 8].map((memory) => poolSize(8, memory)), [2, 2]);
-  assert.equal(poolSize(8, undefined), 2, "a browser that does not report memory goes by cores");
+  assert.equal(poolSize(6, undefined), 1, "memory not reported (Safari on an iPhone): one, whatever the cores");
+  assert.equal(poolSize(undefined, undefined), 1);
 });
 
 test("a bout's seeds tallied from shares are byte-identical to one worker playing them all, in any share count", () => {
@@ -47,7 +48,8 @@ function fakeWorkers() {
 function handTimers() {
   const timers = new Map();
   let next = 1;
-  return { setTimer: (run, ms) => { const id = next++; timers.set(id, { run, ms }); return id; }, clearTimer: (id) => timers.delete(id), pending: () => [...timers.values()], fire: () => { const all = [...timers.values()]; timers.clear(); all.forEach(({ run }) => run()); } };
+  return { setTimer: (run, ms) => { const id = next++; timers.set(id, { run, ms }); return id; }, clearTimer: (id) => timers.delete(id), pending: () => [...timers.values()], fire: () => { const all = [...timers.values()]; timers.clear(); all.forEach(({ run }) => run()); },
+    fireFirst: () => { const [id, { run }] = [...timers.entries()].sort((a, b) => a[1].ms - b[1].ms)[0]; timers.delete(id); run(); } };
 }
 
 test("the pool starts workers only as needed, keeps Quick-file first, and stops after 30 s with nothing to do", async () => {
@@ -65,11 +67,14 @@ test("the pool starts workers only as needed, keeps Quick-file first, and stops 
   workers.answer(workers.made[1]);
   workers.answer(workers.made[0]);
   assert.deepEqual(await Promise.all([...odds, quick]), ["odds-a", "odds-b", "odds-c", "quick"]);
-  assert.deepEqual(timers.pending().map(({ ms }) => ms), [IDLE_MS], "idle: one stop timer");
-  assert.equal(IDLE_MS, 30_000);
+  assert.deepEqual(timers.pending().map(({ ms }) => ms), [EXTRA_IDLE_MS, IDLE_MS], "idle: the second worker's stop, then the first's");
+  assert.deepEqual([EXTRA_IDLE_MS, IDLE_MS], [5_000, 30_000]);
+  timers.fireFirst();
+  assert.equal(pool.running(), 1, "the second worker goes first");
+  assert.deepEqual(workers.made.map((worker) => worker.terminated), [false, true]);
   timers.fire();
   assert.equal(pool.running(), 0);
-  assert.ok(workers.made.every((worker) => worker.terminated), "every worker stopped");
+  assert.ok(workers.made.every((worker) => worker.terminated), "then the first");
   const again = pool.run({ job: "later" }, "normal");
   assert.equal(workers.made.length, 3, "a new request starts a worker again");
   workers.answer(workers.made[2]);

@@ -1,27 +1,29 @@
 // The bout workers behind the Story odds (app/story/story-odds.ts): a small pool, so one bout's seeds are played side by
 // side, then tallied in seed order by the engine's own boutOdds, so the odds are the same as one worker's to the byte.
-// The pool is min(2, cores − 1) workers, at least one (one on a device short of memory), started on first need and
-// stopped after 30 s with nothing to do (each worker holds its own copy of the engine, about 95 MB). Requests wait by rank: Quick-file first, then the odds a screen
+// The pool is min(2, cores − 1) workers on a device that reports 4 GB of memory or more, else one; each starts on first
+// need, the second stops after 5 s with nothing to do and the first after 30 s (each holds its own engine, ~95 MB). Requests wait by rank: Quick-file first, then the odds a screen
 // waits on. Framework-free: the worker factory and the timers are passed in, so tests drive it.
 import { boutOdds } from "../../engine/story/odds.mjs";
 import { queuePlace, type Odds, type QueueRank } from "./odds-cache.ts";
 
 /** The most workers the pool runs (phones are tight on memory: each holds its own engine). */
 export const MOST_WORKERS = 2;
-/** How long the pool stays up with nothing to do. */
+/** How long the pool's first worker stays up with nothing to do. */
 export const IDLE_MS = 30_000;
+/** How long a second worker stays up with nothing to do: it goes first, so its memory is given back soonest. */
+export const EXTRA_IDLE_MS = 5_000;
 
-/** The device memory (GB, navigator.deviceMemory) below which the pool keeps to one worker. */
+/** The device memory (GB, navigator.deviceMemory) a device must report before the pool starts a second worker. */
 export const SECOND_WORKER_MEMORY_GB = 4;
 
 /**
- * The pool's size for this device: one core is left to the page, never more than MOST_WORKERS, never fewer than 1,
- * and one worker on a device that reports under SECOND_WORKER_MEMORY_GB of memory. Measured in Chromium, a worker
- * that has measured a bout holds about 95 MB (its own engine, bots and card data), so a second one is for devices
- * with room for it; browsers that do not report memory (Safari, Firefox) go by cores alone.
+ * The pool's size for this device: two workers only on a device that reports at least SECOND_WORKER_MEMORY_GB of
+ * memory and has a core to spare for the page; one otherwise. Measured in Chromium, a worker that has measured a bout
+ * holds about 95 MB (its own engine, bots and card data). A browser that does not report memory (Safari on every
+ * iPhone, Firefox) gets one: cores say nothing about memory (an iPhone with 6 cores may have 3 GB).
  */
 export function poolSize(cores: number | undefined, memoryGb?: number) {
-  if (memoryGb !== undefined && memoryGb < SECOND_WORKER_MEMORY_GB) return 1;
+  if (memoryGb === undefined || memoryGb < SECOND_WORKER_MEMORY_GB) return 1;
   return Math.max(1, Math.min(MOST_WORKERS, (cores ?? 2) - 1));
 }
 
@@ -43,19 +45,23 @@ export type PoolWorker = { postMessage: (message: unknown) => void; terminate: (
 type Job = { message: Record<string, unknown>; rank: QueueRank; resolve: (value: never) => void; reject: (error: Error) => void };
 type Slot = { worker: PoolWorker; job: (Job & { id: number }) | null };
 
-export function createWorkerPool({ size, spawn, idleMs = IDLE_MS, setTimer = setTimeout, clearTimer = clearTimeout }: {
-  size: number; spawn: () => PoolWorker; idleMs?: number;
+export function createWorkerPool({ size, spawn, idleMs = IDLE_MS, extraIdleMs = EXTRA_IDLE_MS, setTimer = setTimeout, clearTimer = clearTimeout }: {
+  size: number; spawn: () => PoolWorker; idleMs?: number; extraIdleMs?: number;
   setTimer?: (run: () => void, ms: number) => unknown; clearTimer?: (timer: never) => void;
 }) {
   const queue: Job[] = [];
   const slots: Slot[] = [];
   let nextId = 1;
-  let idleTimer: unknown = null;
+  let idleTimers: unknown[] = [];
 
-  const stopAll = () => { for (const slot of slots.splice(0)) slot.worker.terminate(); idleTimer = null; };
+  // Idle: the extra workers stop first (after extraIdleMs), then the first one (after idleMs).
+  const stop = (keep: number) => { for (const slot of slots.splice(keep)) slot.worker.terminate(); };
   const watchIdle = () => {
-    if (idleTimer !== null) { clearTimer(idleTimer as never); idleTimer = null; }
-    if (!queue.length && slots.length && slots.every((slot) => !slot.job)) idleTimer = setTimer(stopAll, idleMs);
+    for (const timer of idleTimers) clearTimer(timer as never);
+    idleTimers = [];
+    if (queue.length || !slots.length || slots.some((slot) => slot.job)) return;
+    if (slots.length > 1) idleTimers.push(setTimer(() => stop(1), extraIdleMs));
+    idleTimers.push(setTimer(() => { stop(0); idleTimers = []; }, idleMs));
   };
 
   const open = (): Slot => {
