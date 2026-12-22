@@ -33,3 +33,14 @@ test("the folded slip is one chip in the dock: who sparred and File, each a 44px
   assert.match(css, /\.away-chip button \{\s*min-block-size: 44px;/);
   assert.match(read("app/career/away-lane.tsx"), /<button type="button" className="away-chip__open" onClick=\{onOpen\}>\{fighterShortName\(slip\.fighterId\)\} sparred \{summary\.wins \+ summary\.losses\}<\/button>\s*<button type="button" className="away-chip__file" onClick=\{onCollect\}>File<\/button>/);
 });
+
+test("the board's slot has a row of its own, so the board keeps the flexible row and the dock stays on screen", () => {
+  const css = read("app/story/story.css");
+  assert.match(css, /\.saga-screen \{\s*display: grid; grid-template-rows: auto auto minmax\(0, 1fr\) auto;/, "strip, slot, board, dock");
+  assert.match(css, /\.saga-screen > \.away-slot\.is-board \{ grid-row: 2; \}\s*\.saga-screen > \.saga-board-wrap \{ grid-row: 3; \}\s*\.saga-screen > \.saga-dock \{ grid-row: 4; \}/);
+  // A short phone on its side: the board fills the left column, the slot sits between the strip and the dock on the right.
+  assert.match(css, /grid-template-columns: minmax\(0, 1fr\) minmax\(260px, 42%\); grid-template-rows: auto auto minmax\(0, 1fr\);/);
+  assert.match(css, /> \.saga-board-wrap \{ grid-column: 1; grid-row: 1 \/ span 3;/);
+  assert.match(css, /> \.away-slot\.is-board \{ grid-column: 2; grid-row: 2; \}/);
+  assert.match(css, /> \.saga-dock \{ grid-column: 2; grid-row: 3;/);
+});
