@@ -83,7 +83,7 @@ export function CombatStage({ game, phase, location, selected, incoming, exchang
   return <section className={`playtest-combat-desk combat-stage paper-stack state-${phase}`}>
     <header className="combat-stage-heading">
       <button type="button" className="combat-scene-plaque" onClick={() => location && onInspect(location)} aria-haspopup={location ? "dialog" : undefined}>
-        <span>Current Scene</span>
+        <span>Current Location</span>
         <b>{location?.name ?? "No Location"}</b>
         {location && <i className="combat-scene-plaque-rule">Read rule</i>}
         <small><i>SCENE RULE</i>{location?.rulesText ?? "Locations are switched off for this table. No scene rules apply."}</small>

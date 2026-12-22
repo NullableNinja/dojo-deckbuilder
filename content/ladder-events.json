@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "summary": "Every Corporate Ladder event deck (plan 3), one schema: office incidents (floor stops; banded, rarity C/U/R, heldBack, second beats in `then`), half-floor landings, doors, Office Pool wagers, errands and their payoffs, Coffee Break menus, and the daily Building Notices (seat-only `twist`, one plain `line`). Effects are `{ kind, ... }` lists read by engine/run/effects.mjs; cards are dealt by rule, never named.",
+ "summary": "Every Corporate Ladder event deck (plan 3), one schema: office incidents (floor stops; banded, rarity C/U/R, heldBack, second beats in `then`), half-floor landings, doors, Side Bet wagers, errands and their payoffs, Coffee Break menus, and the daily Building Notices (seat-only `twist`, one plain `line`). Effects are `{ kind, ... }` lists read by engine/run/effects.mjs; cards are dealt by rule, never named.",
  "events": [
   {
    "id": "vending-jam",
@@ -2834,7 +2834,7 @@
   {
    "id": "over-under",
    "deck": "wager",
-   "title": "The Office Pool: Coin Toss",
+   "title": "Side Bet: Coin Toss",
    "text": "Accounts flip a coin now. A 2 Per Diem stake pays out 5 on heads and 0 on tails.",
    "options": [
     {

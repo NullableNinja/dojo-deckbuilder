@@ -2,7 +2,7 @@
 // change take the stage once, as soon as nothing else holds the screen. Never while Auto holds the seat: the reveal is
 // modal and pauses Auto, so it held an Auto bout at its round until "Got it" (owner bug, Dec 18: "Auto battle doesn't
 // seem to be working for story mode"). Auto's scenes stay readable in the fight log ("Scene Change: …") and the mat's
-// Current Scene chip. Presentation only: no game state is touched.
+// Current Location chip. Presentation only: no game state is touched.
 import { useEffect, useRef, type Dispatch, type SetStateAction } from "react";
 
 /** A scene waiting to take the stage (`showing` false) or on it. */

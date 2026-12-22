@@ -32,7 +32,7 @@ export function PhoneArena({ game, me, them, incoming, exchange, latest, takeThe
       {!backdrop && <span className="pm-floor" />}
     </div>
     <div className="pm-arena-rail">
-      {location && <button type="button" className="pm-location" onClick={() => onInspect(location)} aria-label={`Scene: ${location.name}. Read its rule`}><span>Scene</span><b>{location.name}</b>{sceneRule && <small>{sceneRule}</small>}</button>}
+      {location && <button type="button" className="pm-location" onClick={() => onInspect(location)} aria-label={`Location: ${location.name}. Read its rule`}><span>Location</span><b>{location.name}</b>{sceneRule && <small>{sceneRule}</small>}</button>}
       {incoming && <IncomingStrike card={incoming} zone={game.pendingChoice?.zone ?? incoming.zone} attackTotal={takeTheHit?.attackTotal} damage={takeTheHit?.amount} onInspect={onInspect} />}
       {thinking && <span className="pm-thinking"><i /><i /><i /> {thinking}</span>}
       {!incoming && <GoesFirstNote game={game} me={me.id} them={them.id} variant="phone" />}

@@ -85,7 +85,7 @@ export function NoticeSlip({ title, line, compact = false }: { title: string; li
 
 type RouteStamp = "fight" | "quiet" | "risk";
 type RouteStop = {
-  /** What the stop is, in a word or two ("Grudge match", "Office Pool"). */
+  /** What the stop is, in a word or two ("Grudge match", "Side Bet"). */
   label: string;
   /** The short tag beside it ("Off the clock", "Pays off at the door"). */
   chip?: string;

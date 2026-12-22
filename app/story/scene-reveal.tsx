@@ -1,5 +1,5 @@
 // Scene reveal (presentation only): when the Location changes, the new card takes the stage, the
-// player dismisses it, and it flies down into the Current Scene slot on the mat. Game state is not
+// player dismisses it, and it flies down into the Current Location slot on the mat. Game state is not
 // touched; the parent decides when to show this and removes it via onDone.
 
 import { useEffect, useRef, useState } from "react";
@@ -120,12 +120,12 @@ export function SceneReveal({ card, art, previousName, round, opening, targetSel
         <span className="scene-reveal-stamp">{opening ? "Opening scene" : "Scene change"} · Round {round}</span>
         <h2 id={titleId}><small>Now entering</small>{card.name}</h2>
         {previousName && !opening && <p className="scene-reveal-previous">Leaving <s>{previousName}</s></p>}
-        <div className="scene-reveal-rule" id={ruleId}><span>Scene rule · applies to both fighters</span><p>{card.rulesText || "The Department finds no reason to intervene."}</p></div>
+        <div className="scene-reveal-rule" id={ruleId}><span>Location rule · applies to both fighters</span><p>{card.rulesText || "The Department finds no reason to intervene."}</p></div>
         {card.flavorText && <p className="scene-reveal-flavor">{card.flavorText}</p>}
         {/* aria-disabled, not disabled: dismiss() already ignores a second press, and a disabled button would drop focus to
             the page mid-flight and leave the scrolling overlay with nothing tabbable (axe scrollable-region-focusable). */}
         <button type="button" ref={buttonRef} className="scene-reveal-dismiss" onClick={dismiss} aria-disabled={leaving || undefined}>Got it. Back to the mat <span aria-hidden="true">→</span></button>
-        <small className="scene-reveal-hint" aria-hidden="true">The card files itself under Current Scene. Tap it there any time to reread.</small>
+        <small className="scene-reveal-hint" aria-hidden="true">The card files itself under Current Location. Tap it there any time to reread.</small>
       </div>
     </div>
   </div></TopLayer>;

@@ -97,7 +97,7 @@ export function chooseIncident(run, index) {
 const DECK_WORDS = {
     office: { label: "Office Incident", text: "A short story with a choice." },
     landing: { label: "Landing", text: "A story on the stairs, with a choice." },
-    wager: { label: "Office Pool", text: "Stake Per Diem or HP on the odds.", chip: "A bet" },
+    wager: { label: "Side Bet", text: "Stake Per Diem or HP on the odds.", chip: "A bet" },
     errand: { label: "Errand", text: "Take on a job that pays off at the door or on the next landing.", chip: "Pays off later" },
     "coffee-break": { label: "Coffee Break", text: "Three things to do with fifteen minutes." },
     door: { label: "The door", text: "Stairs or elevator, and any errand comes due." },

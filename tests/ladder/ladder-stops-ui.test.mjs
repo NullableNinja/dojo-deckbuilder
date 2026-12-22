@@ -29,7 +29,7 @@ const noop = () => {};
 
 const LANES = [
   { id: "a", name: "The Back Stairs", stamp: "fight", prize: "Equipment and 2 Per Diem", stops: [{ label: "Grudge match", chip: "Off the clock", kind: "rival", text: "A rematch." }, { label: "Errand", chip: "Pays off at the door", kind: "errand" }] },
-  { id: "b", name: "The Long Corridor", stamp: "quiet", prize: "A card from your printing's Market", stops: [{ label: "Office Pool", kind: "wager" }, { label: "Lucky find", kind: "boon" }] },
+  { id: "b", name: "The Long Corridor", stamp: "quiet", prize: "A card from your printing's Market", stops: [{ label: "Side Bet", kind: "wager" }, { label: "Lucky find", kind: "boon" }] },
 ];
 
 test("the Building Notice is a labelled slip with its one plain line, full and compact", () => {
@@ -141,7 +141,7 @@ test("the half step and the half-floor path mark where you are and which route w
   assert.match(step, />1½</);
   const path = html(ui.HalfFloorPath, { number: "1½", name: "The Loading Dock Stairwell", chosen: "a",
     head: [{ kind: "landing", label: "Landing", state: "done" }],
-    lanes: [{ id: "a", name: "The Back Stairs", stamp: "fight", stops: [{ kind: "rival", label: "Grudge match", state: "here" }] }, { id: "b", name: "The Long Corridor", stamp: "quiet", stops: [{ kind: "wager", label: "Office Pool", state: "ahead" }] }],
+    lanes: [{ id: "a", name: "The Back Stairs", stamp: "fight", stops: [{ kind: "rival", label: "Grudge match", state: "here" }] }, { id: "b", name: "The Long Corridor", stamp: "quiet", stops: [{ kind: "wager", label: "Side Bet", state: "ahead" }] }],
     tail: [{ kind: "door", label: "Door", state: "ahead" }] });
   assert.match(path, /aria-label="Floor 1½: The Loading Dock Stairwell"/);
   assert.match(path, /role="group" aria-label="The fork"/);
