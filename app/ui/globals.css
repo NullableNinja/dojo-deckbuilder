@@ -753,13 +753,14 @@
      flat and, where motion is welcome, the paper presses in 1-2px over 80ms; under reduced motion only the shadow
      changes. Left out: controls with their own press or a transform of their own (Fight, PLAY, the agent card's quick
      buttons, the fighter chip), paper whose shadow is its stack of sheets or its selected ring (.interactive-paper,
-     .paper-stack, .pf-mode-card), and the mat (Play's setup screens are not the mat). Links fade a little. Keyboard
+     .paper-stack, .pf-mode-card), and the mat (Play's setup screens are not the mat). Links fade a little; Home's mode
+     tiles are links drawn as paper, so they press like paper. Keyboard
      focus rings are untouched. */
-  :is(button, a.button, .button, [role="tab"], [role="option"], summary):not(:disabled, [aria-disabled="true"], .bout-fight, .shell-tab--play, .agent-card-quick button, .fighter-pick-chip, .interactive-paper, .paper-stack, .pf-mode-card, .phone-mat *, .playtest-shell:not(.playtest-shell--setup) *):active { box-shadow: none; }
+  :is(button, a.button, .button, .mobile-dojo-tile, [role="tab"], [role="option"], summary):not(:disabled, [aria-disabled="true"], .bout-fight, .shell-tab--play, .agent-card-quick button, .fighter-pick-chip, .interactive-paper, .paper-stack, .pf-mode-card, .phone-mat *, .playtest-shell:not(.playtest-shell--setup) *):active { box-shadow: none; }
   @media (prefers-reduced-motion: no-preference) {
-    :root:not([data-motion="reduced"]) :is(button, a.button, .button, [role="tab"], [role="option"], summary):not(:disabled, [aria-disabled="true"], .bout-fight, .shell-tab--play, .agent-card-quick button, .fighter-pick-chip, .interactive-paper, .paper-stack, .pf-mode-card, .phone-mat *, .playtest-shell:not(.playtest-shell--setup) *):active { translate: 1px 2px; transition: translate 80ms ease-out, box-shadow 80ms ease-out; }
+    :root:not([data-motion="reduced"]) :is(button, a.button, .button, .mobile-dojo-tile, [role="tab"], [role="option"], summary):not(:disabled, [aria-disabled="true"], .bout-fight, .shell-tab--play, .agent-card-quick button, .fighter-pick-chip, .interactive-paper, .paper-stack, .pf-mode-card, .phone-mat *, .playtest-shell:not(.playtest-shell--setup) *):active { translate: 1px 2px; transition: translate 80ms ease-out, box-shadow 80ms ease-out; }
   }
-  a:not(.button, .phone-mat *, .playtest-shell:not(.playtest-shell--setup) *):active { opacity: .72; }
+  a:not(.button, .mobile-dojo-tile, .phone-mat *, .playtest-shell:not(.playtest-shell--setup) *):active { opacity: .72; }
   /* A disabled action reads "not yet": dashed paper in muted ink, the same in both themes (an opacity wash turned ember
      pink on paper and brown at night). The one rule for every .button and .bout-fight; utilities come after components,
      so it wins without specificity games. */
