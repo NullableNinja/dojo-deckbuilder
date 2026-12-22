@@ -13,7 +13,8 @@ rendered by `CardNameHeading` in app/cards/card-name-heading.tsx). The browser s
 - An eight-letter word's break counts only on faces under 90 px wide. A name with an eight-letter word is printed twice
   (`CardNameHeading`, app/cards/card-name-heading.tsx): `.pf-name-wide` with main's breaks, and `.pf-name-narrow` with the
   eight-letter breaks too. app/cards/card-face.css shows the narrow copy only under 90 px. Nine-letter-and-up words keep
-  their break on every face, as before. The reason is in the next section.
+  their break on every face, as before. The reason is in the next section. (Since
+  [card-name-nine-letter-breaks.md](card-name-nine-letter-breaks.md) such a name has a third copy, `.pf-name-middle`.)
 - The break is chosen from the positions nearest the middle that leave at least three letters on each side (unchanged).
   The rules are tried in order, and the first that finds a position wins:
   1. Before a consonant that opens the next syllable: "Head-gear", "Mobi-lity" (unchanged).
@@ -67,8 +68,9 @@ query. The span was tried first. It kept every line where it was, but the shots 
 of a pixel apart. The hidden copy is `display: none`, so screen readers and the accessible name read the name once.
 
 Nine-letter-and-up words carry their soft hyphen on every face on main, so balance can misuse those breaks too on a
-face where the word fits. Giving them the same kind of width limit, or dropping `text-wrap: balance` from card names,
-is a separate decision.
+face where the word fits. Nine-letter words now drop their break on faces 101 to 139 px wide:
+[card-name-nine-letter-breaks.md](card-name-nine-letter-breaks.md). Words of ten letters and up, or dropping
+`text-wrap: balance` from card names, are a separate decision.
 
 ## Accessible name
 
