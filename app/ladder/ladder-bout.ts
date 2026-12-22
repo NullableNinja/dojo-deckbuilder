@@ -9,16 +9,17 @@ import { cutForEvent, recordTape } from "../../engine/bout/tape.mjs";
 import { computerController } from "../../engine/seat-control.mjs";
 import { AUTO_STYLES, autoStyleById, ladderHabitsOf, watcherSpec } from "../mat/auto-styles.ts";
 import { autoBoutReceipt } from "../mat/auto-bout-filing.ts";
-import type { MatchReceipt } from "../career/career.ts";
+import { matchIdFor, type MatchReceipt } from "../career/career.ts";
 import { EngineSession, type Controller, type PolicySpec, type SavedSession } from "../mat/engine-session.ts";
 import { CAMPAIGN_REEL_RULES } from "../mat/campaign-reel-save.ts";
 import type { Tape } from "../mat/auto-bout-host.ts";
 import { boutSetup, cardName, currentStop, FLOORS, halfFloorFor, type FieldRun } from "./ladder-run.ts";
 import { boutStory, type BoutStory, type StoryEvent } from "./ladder-bout-lines.ts";
 import { reelBeats, type HpSnapshot, type ReelBeat, type ReelEvent } from "../mat/bout-reel.ts";
+import { watchForFinishChance, type FinishChance } from "./ladder-finish-chance.ts";
 
-/** What the bout reel plays back. */
-export type Reel = { beats: ReelBeat[]; start: [number, number]; maxHp: [number, number]; ids: [string, string]; place: string };
+/** What the bout reel plays back; `finish`: the first turn of yours with a knockout on the table, when asked for. */
+export type Reel = { beats: ReelBeat[]; start: [number, number]; maxHp: [number, number]; ids: [string, string]; place: string; finish?: FinishChance | null };
 export type SessionTable = ConstructorParameters<typeof EngineSession>[0]["table"];
 
 /** Your seat's judgement: your agent in an Auto style by id (the styles' default when none), on its Ladder habits. */
@@ -29,8 +30,10 @@ export type AutoBout = ReturnType<typeof autoBattle>;
 /**
  * Play the run's current bout on the engine with the computer on both seats. `style`: your seat's Auto style id (the
  * one-tap auto-battle passes the player's own; null: the styles' default). `names`: the fighters' short names, for the story.
+ * `finishChance`: also note the first turn of yours with a knockout on the table ("Finish it"); off, nothing is searched.
+ * `finishLimit`: the lines each of its searches may try (fewer on a phone, so the bout never stalls there).
  */
-export function autoBattle(run: FieldRun, { table, style = null, names }: { table: SessionTable; style?: string | null; names: (catalogId: string) => string }) {
+export function autoBattle(run: FieldRun, { table, style = null, names, finishChance = false, finishLimit }: { table: SessionTable; style?: string | null; names: (catalogId: string) => string; finishChance?: boolean; finishLimit?: number }) {
   const setup = boutSetup(run);
   const controllers = [computerController(yourSpec(style)), computerController({ level: setup.difficulty })] as Controller[];
   const session = new EngineSession({ mode: "quick-duel", seed: setup.seed, fighters: [setup.fighterId, setup.opponentId], humanSeats: [], controllers, rulesVersion: CAMPAIGN_REEL_RULES, table, difficulty: setup.difficulty, position: setup.position, event: setup.event });
@@ -41,6 +44,7 @@ export function autoBattle(run: FieldRun, { table, style = null, names }: { tabl
   const snapshots: HpSnapshot[] = [];
   // The recorder only listens: the bout's decisions are the same with or without it. Take over cuts on it.
   const tape = recordTape(session) as Tape;
+  const finish = finishChance ? watchForFinishChance(session as never, matchIdFor(session.setup), { limit: finishLimit }) : () => null;
   for (let guard = 0; guard < 3000 && session.game.winner === null; guard += 1) { session.stepBots(200); snapshots.push({ events: game.events.length, hp: hpNow() }); }
   const ids: [string, string] = [setup.fighterId, setup.opponentId];
   // A forged card in the Market is named from the run's Forge Five; every other card from the catalog.
@@ -51,7 +55,7 @@ export function autoBattle(run: FieldRun, { table, style = null, names }: { tabl
   const floor = currentStop(run)!.floor;
   const place = half ? `${half.name}, Floor ${half.number}` : `${FLOORS[floor].name}, Floor ${floor + 1}`;
   const story: BoutStory = boutStory({ events: game.events, ids, names: [names(ids[0]), names(ids[1])], cardName: nameOf, place, winner: game.winner, reason: game.reason, seed: setup.seed });
-  const reel: Reel = { beats: reelBeats({ events: game.events, snapshots, start, winner: game.winner, reason: game.reason }), start, maxHp: [game.players[0].maxHp, game.players[1].maxHp], ids, place };
+  const reel: Reel = { beats: reelBeats({ events: game.events, snapshots, start, winner: game.winner, reason: game.reason }), start, maxHp: [game.players[0].maxHp, game.players[1].maxHp], ids, place, finish: finish() };
   const agent = autoStyleById(style ?? AUTO_STYLES.default).id;
   return { session, tape, agent, setup, won: game.winner === 0, hpAfter: game.players[0].hp, opponentHpAfter: Math.max(0, game.players[1].hp), rounds: game.round, story, reel, receipt: autoBoutReceipt(session, { source: "ladder" }) as Omit<MatchReceipt, "day" | "at"> | null };
 }

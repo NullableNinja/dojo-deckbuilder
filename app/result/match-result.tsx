@@ -11,7 +11,8 @@
 // its ceremony waits until the player has left the result (app/collection/deferred-ceremony.ts).
 // Presentation only: every number comes from the engine's finished game, the filed payroll and the match replay.
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
-import { careerStore, economy, type Payroll } from "../career/career";
+import { closedItYourself } from "../ladder/finish-it-armed.ts";
+import { careerStore, economy, matchIdFor, type Payroll } from "../career/career";
 import { clearanceGoalLabel } from "../career/clearance-words";
 import { plural, rewardLabel } from "../career/career-labels";
 import { CharacterCard, characterArt, type CharacterCardData } from "../cards/character-card";
@@ -173,7 +174,7 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
   const [folded, fold] = useFoldedPays();
   const extras = Object.values(folded);
   const total = useMemo(() => combinePayrolls([payroll(filed, kind), ...extras.map((extra) => extra.payroll)]), [filed, kind, folded]); // eslint-disable-line react-hooks/exhaustive-deps
-  const notesOnReceipt = receiptLines({ kind, won, practice, payroll: payroll(filed, kind), event: filed?.event });
+  const notesOnReceipt = receiptLines({ kind, won, practice, payroll: payroll(filed, kind), event: filed?.event, closedItYourself: closedItYourself(matchIdFor(session.setup), won, session.marks, human) });
   useEffect(() => { for (const extra of extras) oweCeremony(extra.payroll); }, [folded]); // eslint-disable-line react-hooks/exhaustive-deps
   const actions = withClaimedPrimary(view, claimed);
   const actionLabel = (action: { id: string; label: string }) => action.id === "rematch" && !kind ? "New bout" : action.label;
@@ -334,7 +335,7 @@ function payrollSpoken(pay: Payroll | null, kind: string) {
 
 /**
  * The pay at a glance, as a phone app's summary card: the Merit with the case it was filed under, the level bar and what
- * else was paid, one line each (app-feel R1, R3). Everything else (the Clearance split, Merit only, the Timesheet, a folded
+ * else was paid, one line each (app-feel R1, R3). Everything else (the Clearance split, Spare Merit, the Timesheet, a folded
  * verdict's pay) is in the "How it adds up" sheet, PayrollSlip, so the receipt is not a statement.
  */
 function Receipt({ kind, payroll: pay, caseNo, onOpen }: { kind: string; payroll: Payroll | null; caseNo: string; onOpen: (from: HTMLElement) => void }) {

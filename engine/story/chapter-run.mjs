@@ -272,3 +272,30 @@ export function runReceipt(env, state) {
     objective: { ...state.objective }, headStart: state.headStart, consolation: state.consolation ? structuredClone(state.consolation) : null,
   };
 }
+
+/**
+ * The bouts the thrown dice can lead to, for odds measured ahead of the move (app/story/story-odds.ts). Each keep of the
+ * throw is dry-run on a copy (step never changes the state it is given), then whatever it stops at on the way: a fork,
+ * a space's or an event's choice, a scene; breadth first, at most `depth` stops past the keep and `budget` dry runs in
+ * all, so the cost stays a few steps. The plain keeps come first, then the nudged ones: the likeliest landings lead. A
+ * keep that also pockets the other die lands where the plain keep does, so it is skipped. Setups only: nothing is played.
+ */
+export function reachableBouts(env, state, { depth = 3, budget = 30 } = {}) {
+  if (state.status !== "active" || !state.thrown || state.queue.length) return [];
+  const keeps = keepActions(env, state).filter((action) => !action.pocket).sort((a, b) => Math.abs(a.nudge) - Math.abs(b.nudge));
+  const found = [];
+  let frontier = keeps.map((action) => ({ from: state, action }));
+  let runs = 0;
+  for (let level = 0; level <= depth && frontier.length && runs < budget; level += 1) {
+    const next = [];
+    for (const { from, action } of frontier) {
+      if (runs >= budget) break;
+      runs += 1;
+      const after = step(env, from, action).state;
+      if (after.queue[0]?.kind === "bout") found.push(boutSetup(env, after));
+      else if (after.status === "active" && !after.thrown) next.push(...legalActions(env, after).filter((each) => each.type !== "boutResult").map((each) => ({ from: after, action: each })));
+    }
+    frontier = next;
+  }
+  return found;
+}

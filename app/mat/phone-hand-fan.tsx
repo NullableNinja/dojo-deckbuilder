@@ -8,7 +8,7 @@ import { carePackageCardWords } from "../play/care-package";
 import { CarePackageMark } from "../play/care-package-parts";
 import { RefinedMark, refinedCardWords } from "../cards/refined-mark";
 import { fanSlots, fitCardWidth, handCardWidth, pressMoved, spotlightSlots, uprightIndex, wideSlots } from "./hand-layouts";
-import { useHandLayout } from "./hand-layout-setting";
+import { markHandSwipeSeen, useHandLayout } from "./hand-layout-setting";
 import { liftedWhy, PhoneHandCard, playStateOf, useBadgedFace, useHandCardSpeech } from "./phone-hand-card";
 import { isPlayLock, whyChip, type HandWhy, type WhyReason } from "./why-chip.ts";
 import type { PhoneHand } from "./phone-mat";
@@ -105,12 +105,10 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
   const standing = selected && standingId === selected.instanceId ? selected : null;
   // The spotlight's upright card: the picked one, Auto's next play, the one last brought up, else the first playable.
   const [peekId, setPeekId] = useState<string | null>(null);
-  const [handTip, setHandTip] = useState(true);
   const peekIndex = layout !== "spotlight" ? -1 : uprightIndex(cards.map((card) => ({ id: card.instanceId!, playable: enabled(card), junk: card.subtype === "Junk", action: hand.action(card) })), { picked: selectedId, autoPick: auto?.pickId ?? null, peek: peekId });
   const slots = layout === "wide" ? wideSlots(cards.length, width, cardWidth) : layout === "spotlight" ? spotlightSlots(cards.length, peekIndex, width, cardWidth, selected ? { uprightWidth: EMPTY_SLOT_W } : { leftReserve: HAND_LIST_ROOM }) : fanSlots(cards.length, width, cardWidth);
   const pickAt = (index: number) => {
     if (auto) return;
-    setHandTip(false);
     const card = cards[Math.max(0, Math.min(cards.length - 1, index))];
     if (!card) return;
     // In the spotlight a swipe or an arrow brings a card upright; a tap picks it.
@@ -137,7 +135,6 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
 
   return <section className="pm-hand" data-hand={layout} aria-label="Your hand" style={{ "--pm-card-w": `${cardWidth}px` } as CSSProperties}>
     {!auto && !hand.answering && <LockTab reasons={cards.map((card) => why(card.instanceId))} onList={onList} />}
-    {handTip && !auto && cards.length > 1 && !selected && !cards.some((card) => isPlayLock(why(card.instanceId))) && <p className="pm-hand-tip">Swipe sideways to browse</p>}
     <p className="pm-piles"><span>Deck {deck}{riffle}</span><span>Discard {discard}</span></p>
     <button type="button" className="pm-hand-list-trigger" aria-haspopup="dialog" onClick={onList}>Hand list</button>
     <ol ref={fanRef} className="pm-fan pf-fan" data-pager-ignore="" aria-label={`Your hand, ${cards.length} card${cards.length === 1 ? "" : "s"}. ${auto ? "Auto is playing it; tap a card to read it." : hand.heading}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onKeyDown={onKey}>
@@ -148,7 +145,7 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
         const lift = !spotlit ? undefined : selected ? BEHIND_LIFT.standing : playable ? undefined : BEHIND_LIFT.notNow;
         return <PhoneHandCard key={card.instanceId} card={card} index={index} count={cards.length} slot={slots[index]} playable={playable} lift={lift} width={layout === "spotlight" && isSelected ? EMPTY_SLOT_W : undefined} why={why(card.instanceId)} answering={Boolean(hand.answering)} selected={isSelected}
           action={playable ? hint(card) : undefined} preview={playable ? preview(card) : null} auto={auto ? { pick: auto.pickId === card.instanceId } : null}
-          onPress={(byKeyboard) => { setHandTip(false); if (auto) onInspect(card as MatCard); else if (isSelected) putBack(); else { select(card.instanceId!); if (byKeyboard) focusDockPlay(); } }} />;
+          onPress={(byKeyboard) => { if (auto) onInspect(card as MatCard); else if (isSelected) putBack(); else { select(card.instanceId!); if (byKeyboard) focusDockPlay(); } }} />;
       })}
     </ol>
     {standing && selected && <StandPager position={selectedIndex + 1} total={cards.length} onBrowse={(step) => pickAt(selectedIndex + step)} />}
@@ -173,7 +170,7 @@ function useSideScrub(fanRef: RefObject<HTMLOListElement | null>, slots: { x: nu
     const now = scrub.current;
     if (!now || now.id !== event.pointerId) return;
     const dx = event.clientX - now.x, dy = event.clientY - now.y;
-    if (!now.active && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { now.active = true; event.currentTarget.setPointerCapture(event.pointerId); }
+    if (!now.active && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { now.active = true; event.currentTarget.setPointerCapture(event.pointerId); markHandSwipeSeen(); }
     if (now.active) pickAt(indexAt(event.clientX));
   };
   const onUp = () => { scrub.current = null; };

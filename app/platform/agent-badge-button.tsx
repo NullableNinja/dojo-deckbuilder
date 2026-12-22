@@ -17,6 +17,6 @@ export const AgentBadge = forwardRef<HTMLButtonElement, Props>(function AgentBad
   const label = `Your Field Agent ID card. ${name}${level !== null ? `, Clearance Level ${level}` : ""}. ${badgeSentence(account, cloud.state)}.${waiting}`;
   return <button ref={ref} type="button" className="agent-badge" data-account={account} onClick={onToggle} aria-haspopup="dialog" aria-expanded={open} aria-controls={controls} aria-label={label}>
     <span className="agent-badge-photo"><AgentAvatar fallback={avatarSrc} picture={pictureSrc} /></span>
-    <span className="agent-badge-text"><span className="agent-badge-name">{name}</span>{level !== null && <b>L{level}</b>}<small>{word}</small></span>
+    <span className="agent-badge-text"><span className="agent-badge-name">{name}</span>{level !== null && <b>CL {level}</b>}<small>{word}</small></span>
   </button>;
 });

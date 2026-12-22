@@ -6,7 +6,19 @@
 // upright sizes (below), light and dark, with a Level 30 save so every screen is open.
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 
-export const SCREEN_PAGES = ["#cases", "#collection", "#collection/cards", "#ladder", "#forge/fighter"];
+// Each page to check, with a fixed clock where the screen depends on the day: Today's Daily Bout is a screen on a
+// weekday (Tuesday, Dec 22 2026); on a Saturday its contract is the Night Shift and it is not (for this save, which
+// has Story open; a player without Story keeps the Daily Bout, and the screen, on weekends too, as intended).
+export const SCREEN_PAGES = [
+  { hash: "#cases" },
+  { hash: "#collection" },
+  { hash: "#collection/cards" },
+  { hash: "#ladder" },
+  { hash: "#forge/fighter" },
+  { hash: "#play" },
+  { hash: "#today", clock: "2026-12-22T10:00:00" },
+  { hash: "#today", clock: "2026-12-26T10:00:00", screen: false },
+];
 // Tall phones, and short ones with their browser bars showing (iPhone SE and iPhone 15 in Safari, a small Android):
 // on the short ones a screen may fall back to the page flow, but its action must still be on screen.
 export const SCREEN_SIZES = [[320, 568], [375, 553], [360, 640], [390, 664], [320, 700], [360, 800], [390, 844], [412, 915]];
@@ -56,6 +68,38 @@ async function checkDoubleTapFiles(browser, base, failures) {
   await context.close();
 }
 
+/**
+ * Turning the phone keeps Play's ticket (#469 review: the ticket rendered in two trees, so each turn threw it away). The
+ * same ticket node survives upright → sideways → upright, focus stays on the Game row, the open ability stays open, and
+ * Escape from a sheet opened before a turn returns focus to the Game row (never to BODY).
+ */
+async function checkPlayRotation(browser, base, failures) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+  await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+  const page = await context.newPage();
+  await page.goto(base + "#play");
+  await page.waitForSelector(".play-ticket-phone__ability button");
+  await page.waitForTimeout(700);
+  await page.locator(".play-ticket-phone__ability button").first().click();
+  await page.evaluate(() => { window.__ticket = document.querySelector(".play-ticket-phone"); [...document.querySelectorAll(".play-ticket-phone__rows button")].find((row) => /Game/.test(row.textContent))?.focus(); });
+  const look = () => page.evaluate(() => ({ same: window.__ticket === document.querySelector(".play-ticket-phone"), onGame: /Game/.test(document.activeElement?.textContent ?? "") && document.activeElement?.closest(".play-ticket-phone__rows") !== null, abilityOpen: document.querySelector(".play-ticket-phone__ability.is-open") !== null }));
+  const turn = async (width, height) => { await page.setViewportSize({ width, height }); await page.waitForTimeout(700); };
+  const expect = (state, when) => {
+    if (!state.same) failures.push(`#play: turning the phone (${when}) threw the ticket away`);
+    if (!state.onGame) failures.push(`#play: focus left the Game row (${when})`);
+    if (!state.abilityOpen) failures.push(`#play: the open ability closed (${when})`);
+  };
+  await turn(844, 390); expect(await look(), "to sideways");
+  await turn(390, 844); expect(await look(), "back upright");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(500);
+  await turn(844, 390);
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(500);
+  expect(await look(), "Escape from the Game sheet after a turn");
+  await context.close();
+}
+
 export async function checkPhoneScreens(browser, base, failures) {
   const save = veteranSave();
   let checked = 0;
@@ -63,12 +107,16 @@ export async function checkPhoneScreens(browser, base, failures) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
     await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(save));
     const page = await context.newPage();
-    for (const hash of SCREEN_PAGES) {
+    for (const { hash, clock, screen = true } of SCREEN_PAGES) {
+      await page.clock.setFixedTime(clock ? new Date(clock) : new Date());
+      // A fresh document for each entry: the same address twice is a hash change, which would keep the last day's page.
+      await page.goto("about:blank");
       await page.goto(base + hash);
       await page.waitForSelector(".shell-top");
       await page.waitForTimeout(700);
       const fit = await page.evaluate(measure);
-      const where = `${width}x${height} ${theme} ${hash}`;
+      const where = `${width}x${height} ${theme} ${hash}${clock ? ` at ${clock}` : ""}`;
+      if (!screen) { if (fit) failures.push(`${where}: a phone screen where the page should flow`); continue; }
       if (!fit) { failures.push(`${where}: no phone screen`); continue; }
       checked += 1;
       if (!fit.flow && fit.pageScroll > 8) failures.push(`${where}: the page scrolls ${fit.pageScroll}px under a fixed screen`);
@@ -79,5 +127,6 @@ export async function checkPhoneScreens(browser, base, failures) {
     await context.close();
   }
   await checkDoubleTapFiles(browser, base, failures);
+  await checkPlayRotation(browser, base, failures);
   return checked;
 }
