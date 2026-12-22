@@ -196,7 +196,7 @@
       "opponent": "DDB-CHR-CORE-005",
       "brief": "Coach Karen has scheduled a 6 a.m. punctuality seminar and made me the example. I'd like to skip it by winning. Arrive early. I'll lend you the head start.",
       "twist": {
-        "opponentHp": 14,
+        "opponentHp": 20,
         "yourFocus": 2
       }
     },
@@ -233,7 +233,7 @@
       "opponent": "DDB-CHR-CORE-040",
       "brief": "Wavey Davey wobbles out of every strike. I suspect a balance issue. I would like a second opinion, delivered at speed.",
       "twist": {
-        "opponentHp": 14
+        "opponentHp": 18
       }
     },
     {
@@ -268,8 +268,8 @@
       "opponent": "DDB-CHR-CORE-003",
       "brief": "Somebody took my photo for the tournament ID and all you can see is a monk. I think he stepped in front of me. He says he was over there. Help me get my face back.",
       "twist": {
-        "opponentHp": 8,
-        "yourFocus": 5
+        "opponentHp": 10,
+        "yourFocus": 3
       }
     },
     {
@@ -280,7 +280,7 @@
       "opponent": "DDB-CHR-CORE-007",
       "brief": "[hopeful wobbling] [points at the Crash Test Dummy] [mimes a very big punch] [the sound of a handshake]",
       "twist": {
-        "opponentHp": 8
+        "opponentHp": 12
       }
     },
     {
@@ -302,7 +302,7 @@
       "opponent": "DDB-CHR-CORE-039",
       "brief": "Val booked the mirrored room for hazard drills during my rehearsal slot. The mirrors are for me. The hazards are for her. Win me the room.",
       "twist": {
-        "opponentHp": 14
+        "opponentHp": 16
       }
     },
     {
@@ -427,7 +427,7 @@
       "opponent": "DDB-CHR-CORE-021",
       "brief": "Lin says I returned a book through the wrong gate and owe a fee. I used the side gate. There are three gates! Win and the fee is waived. Lose and I'm reading in detention.",
       "twist": {
-        "opponentHp": 16
+        "opponentHp": 22
       }
     },
     {
@@ -449,7 +449,7 @@
       "opponent": "DDB-CHR-CORE-023",
       "brief": "The coupon-clipping championship is Saturday. Bento Blitz cuts coupons with chopsticks, which should not be faster than scissors, but is. Slow him down.",
       "twist": {
-        "opponentHp": 22
+        "opponentHp": 24
       }
     },
     {
@@ -471,7 +471,7 @@
       "opponent": "DDB-CHR-CORE-037",
       "brief": "Three squirrels in one gi have taken the snack table and declared it sovereign territory. They have a constitution. Negotiations failed at the acorn clause.",
       "twist": {
-        "opponentHp": 24,
+        "opponentHp": 30,
         "opponentEquipment": [
           "DDB-DEQ-CORE-027"
         ]
@@ -508,8 +508,8 @@
       "opponent": "DDB-CHR-CORE-001",
       "brief": "My fortune cookie said: You will be defeated by a woman with snacks. Auntie Parry is the only woman with snacks. Prove the cookie wrong. I've already rerolled it twice.",
       "twist": {
-        "opponentHp": 8,
-        "yourFocus": 3
+        "opponentHp": 10,
+        "yourFocus": 2
       }
     },
     {
