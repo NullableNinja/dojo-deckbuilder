@@ -41,6 +41,16 @@ test("every collectible card is in each cycle exactly once, or listed as left ou
   assert.ok(excluded.size <= pool.length * 0.1, `at most a tenth of the pool is left out (${excluded.size})`);
 });
 
+test("the Card of the Day never shows a Boss Profile: the rotation draws only on collectible cards", () => {
+  const roster = JSON.parse(readFileSync(new URL("../../content/bosses/roster.json", import.meta.url), "utf8"));
+  const profiles = new Set([...roster.roster.map((entry) => entry.profile), ...packs.unlockables.bosses.starting.map((entry) => entry.catalogId)]);
+  assert.ok(profiles.size > 0, "the roster names its Boss Profiles");
+  assert.ok(!packs.collection.collectibleDecks.includes(packs.unlockables.bosses.deck), "the Boss Profile deck is not collectible");
+  const shown = rotation.cycles.flat().map(([catalogId]) => catalogId);
+  assert.deepEqual(shown.filter((id) => profiles.has(id)), [], "no day deals a Boss Profile");
+  assert.ok(new Set(shown).size >= pool.length * 0.9, `the rotation shows most of the collection (${new Set(shown).size} of ${pool.length})`);
+});
+
 test("a cycle's days never repeat a card, and two cycles run before the first exact repeat", () => {
   const span = rotationSpan();
   assert.equal(span.days, rotation.cycleLength * rotation.cycles.length);

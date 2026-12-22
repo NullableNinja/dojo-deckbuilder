@@ -12,7 +12,7 @@ import { useLandFocus } from "../ui/focus-landing";
 import { kataTally } from "../learn/kata-progress.ts";
 import { jobTally } from "../today/job-progress.ts";
 import { examsPassed } from "../learn/fundamentals-progress.ts";
-import { serializeRoute } from "../shell/routing";
+import { ModeLink } from "../play/mode-link";
 
 /** A small picture of a cosmetic: the card back itself, a mat in its frame, the board token, or the title plate. */
 export function CosmeticSwatch({ slot, item }: { slot: Slot; item: Cosmetic }) {
@@ -32,10 +32,10 @@ const COSMETIC_USE: Record<Slot, string> = {
 };
 
 function unlockGoal(item: Cosmetic) {
-  if (item.contracts !== undefined) return { href: serializeRoute({ page: "jobs" }), name: "Job Board", progress: jobTally().ledger, goal: item.contracts };
-  if (item.exams !== undefined) return { href: serializeRoute({ page: "fundamentals" }), name: "The Fundamentals", progress: examsPassed(), goal: item.exams };
-  if (item.kata !== undefined) return { href: serializeRoute({ page: "kata" }), name: "Kata Problems", progress: kataTally().solved, goal: item.kata };
-  if (item.clean !== undefined) return { href: serializeRoute({ page: "kata" }), name: "Clean Kata solves", progress: kataTally().clean, goal: item.clean };
+  if (item.contracts !== undefined) return { route: { page: "jobs" } as const, name: "Job Board", progress: jobTally().ledger, goal: item.contracts };
+  if (item.exams !== undefined) return { route: { page: "fundamentals" } as const, name: "The Fundamentals", progress: examsPassed(), goal: item.exams };
+  if (item.kata !== undefined) return { route: { page: "kata" } as const, name: "Kata Problems", progress: kataTally().solved, goal: item.kata };
+  if (item.clean !== undefined) return { route: { page: "kata" } as const, name: "Clean Kata solves", progress: kataTally().clean, goal: item.clean };
   return null;
 }
 const SLOT_SCREENS: Record<Slot, string> = { cardBack: "Pack opening", matFrame: "Match mat", boardToken: "Story and Ladder maps", title: "Fighter nameplate" };
@@ -78,7 +78,7 @@ export function WardrobeRow({ slot, level, withPreview = false }: { slot: Slot; 
         <b>{item.name}</b>
         <small>{locked ? `Locked · ${requirementLabel(item)}` : on ? "Equipped" : "Available"}</small>
       </button>
-        {goal ? <a className="text-link wardrobe-detail" href={goal.href}>{goal.name} · {goal.progress}/{goal.goal}</a>
+        {goal ? <ModeLink route={goal.route} className="text-link wardrobe-detail">{goal.name} · {goal.progress}/{goal.goal}</ModeLink>
           : locked && withPreview && <button type="button" className="text-link wardrobe-detail" aria-haspopup="dialog" aria-label={`Preview ${item.name}`} onClick={() => setPreview(item)}>Preview</button>}
       </li>;
     })}</ul>

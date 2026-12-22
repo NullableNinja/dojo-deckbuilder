@@ -23,7 +23,8 @@ test("Home on a phone says its standing once, in the lobby strip, and files Card
   assert.match(folder, /<HomeForgeFive oriented=\{oriented\} inFolder \/>/);
   // The strip's seal links to the one Dojo Record, the Collection's Record tab; the packs chip shows only while tickets wait.
   const strip = read("app/home/home-strip.tsx");
-  assert.match(strip, /<a className="home-strip-record" href=\{serializeRoute\(DOJO_RECORD_ROUTE\)\}>/);
+  // A link to the Dojo Record once it opens (with the Collection); before then the player's own level, plain (mode-link.tsx).
+  assert.match(strip, /<ModeLink route=\{DOJO_RECORD_ROUTE\} className="home-strip-record"/);
   assert.match(strip, /[{:]\s*packs && <StatChip href=\{serializeRoute\(\{ page: "collection", tab: "packs" \}\)\}/);
   assert.match(strip, /\{firstPack\.offered\s*\? <button type="button" className="home-strip-chip" onClick=\{firstPack\.open\}/, "a new career's first pack, when on offer, opens from the same chip (content/packs.json boosterRules.firstPack)");
   assert.match(shell, /useNearViewport<HTMLDivElement>\("240px 0px", focused\)/);

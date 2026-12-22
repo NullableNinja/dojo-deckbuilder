@@ -14,6 +14,7 @@ import { CatalogFilters, STARTER_FILTER, activeFilters, clearFilters } from "./l
 import { OwnershipMark, ownershipClass, ownershipLabel } from "../collection/ownership-mark";
 import { CARD_PRINTS, pickCardPrint, printOf, useCardLook, type CardPrint } from "./card-style";
 import { navigate, replaceRoute } from "../shell/routing";
+import { ModeButton } from "../play/mode-link";
 import { PriceExplainer, WearGlyph } from "../mat/durability-parts";
 import { dossierEntry, usePrograms, type ProofCard } from "./card-dossier";
 import { PROGRAM_REVISION, PROGRAM_SOURCE, programEntry } from "./program-entry";
@@ -107,7 +108,7 @@ function GoldStarLine({ card, owned, refined }: { card: ProofCard; owned: boolea
   const { option, stat } = status.entry;
   if (status.kind === "refined") return <div className="dossier-gold-star" role="note"><span aria-hidden="true">★</span><p><b>Improved with a Gold Star.</b> Your copies play at {option.stat} {stat + option.amount} (printed {stat}) in your own matches against the computer.</p></div>;
   return <div className="dossier-gold-star"><span aria-hidden="true">★</span><p><b>You can improve this card.</b> One Gold Star makes your copies {option.stat} {stat} → {stat + option.amount}, for good.</p>
-    <button type="button" className="button" onClick={() => navigate({ page: "forge", screen: "improve", cardId: card.catalogId })}>Improve in the Forge<span className="sr-only">: {card.name}</span></button></div>;
+    <ModeButton route={{ page: "forge", screen: "improve", cardId: card.catalogId }} className="button">Improve in the Forge<span className="sr-only">: {card.name}</span></ModeButton></div>;
 }
 /** Where these cards play today. */
 const WHERE_IT_PLAYS = "Matches deal every card that runs; collecting them earns stamps, styles and foils.";
