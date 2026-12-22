@@ -353,7 +353,7 @@ function AutoRewardTerms({ setup }: { setup: SessionSetup }) {
   // Story Mode's Auto pays as by hand (earnRules.autoPlay.handRateEvents): none of the Auto cuts below apply to it.
   if (economy.autoMeritShare(event) >= 1) return <details className="auto-reward-terms">
     <summary>Auto pay and Clearance</summary>
-    <p>Auto earns the same Merit and Tickets here as playing yourself. Every way pays in full. Level progress follows your time: an hour of watching levels you as fast as an hour of playing{exempt ? ". Story bouts leave the Timesheet alone" : ""}.</p>
+    <p>Auto earns the same Merit and Tickets here as playing yourself. Watching at normal speed counts in full. Speeding up or skipping counts the time you watched{exempt ? ". Story bouts leave the Timesheet alone" : ""}.</p>
   </details>;
   return <details className="auto-reward-terms">
     <summary>Auto pay and Clearance{!exempt && allowance ? ` · ${allowance.available} Merit in Timesheet` : ""}</summary>
