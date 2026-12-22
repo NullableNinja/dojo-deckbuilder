@@ -164,7 +164,7 @@
         },
         {
           "kind": "action",
-          "text": "He counts further. Eighty-eight. Eighty-nine. Each one is a service visit for the copier upstairs, put off for another month.",
+          "text": "He counts further. Every entry past eighty-seven is a service visit for the copier upstairs, put off for another month.",
           "id": "p2"
         },
         {
@@ -227,7 +227,7 @@
         },
         {
           "kind": "action",
-          "text": "Stuck to the end of the log: a ticket for the copier's warning light, taped over. Sixty service visits, one a month, each put off.",
+          "text": "At the end of the log: the copier's warning light, taped over. Sixty service visits past eighty-seven, one a month, each put off.",
           "id": "w2",
           "cue": {
             "visual": "reveal"
@@ -279,7 +279,7 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-036",
-          "text": "One more name on the list: Mr. Clip, the retired office assistant. Beside it, “legacy experience”. Agent, he's next.",
+          "text": "There's a second list, under “retire”: Mr. Clip, the retired office assistant. Beside his name, “legacy experience”. Agent, he's next.",
           "id": "w7"
         }
       ]
