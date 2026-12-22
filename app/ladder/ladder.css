@@ -231,6 +231,14 @@
   .field-page--run .field-offer { grid-template-columns: 56px minmax(0, 1fr); gap: 2px 10px; padding: 8px 10px; }
   .field-page--run .field-offer img, .field-page--run .field-offer-mark { height: 56px; font-size: 32px; }
   .field-page--run .field-offer span:not(.field-offer-mark, .field-offer-cost) { -webkit-line-clamp: 3; }
+  /* "Ask me on boons" handed a boon back (app/ladder/field-offers.tsx): the three offers fan up as cards, three to a row
+     in thumb reach, art above the words (app/mat/card-fan.css sets the arc). */
+  .field-page--run .field-offers-fan .field-offer { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; align-content: start; padding: 8px 5px; }
+  .field-page--run .field-offers-fan .field-offer img, .field-page--run .field-offers-fan .field-offer-mark { grid-row: auto; height: 48px; }
+  .field-page--run .field-offers-fan .field-offer b { font-size: 12.5px; overflow-wrap: anywhere; }
+  /* In the stop card the fan reaches into the card's padding, so each of the three cards keeps its width. */
+  .field-page--run .chain-stop .field-offers-fan { margin-inline: -10px; padding-inline: 2px; }
+  .field-page--run .field-offers-fan .field-offer span:not(.field-offer-mark, .field-offer-cost) { font-size: 12.5px; }
   .field-page--run .field-stage > .field-flavor, .field-page--run .field-stage > div > .field-flavor, .field-page--run .field-bout-lead .field-flavor { margin: 4px 0 8px; font-size: 15px; line-height: 1.4; }
   .field-page--run .field-bout-notice { margin-bottom: 6px; padding: 4px 8px; font-size: 14px; }
 
@@ -330,6 +338,12 @@
   .field-page--run .field-offers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .field-page--run .field-offer { grid-template-columns: minmax(0, 1fr); }
   .field-page--run .field-offer img, .field-page--run .field-offer-mark { grid-row: auto; height: 40px; }
+  /* "Ask me on boons" on a phone held sideways: the fan drops its (decorative) art, so the stop card's heading and all three
+     cards share the short screen without a scroll. */
+  .field-page--run .field-offers-fan .field-offer img, .field-page--run .field-offers-fan .field-offer-mark { display: none; }
+  .field-page--run .chain-stop:has(.card-fan) { gap: 6px; padding-top: 10px; }
+  .field-page--run .chain-stop .card-fan { margin-top: 0; padding-top: 0; }
+  .field-page--run .field-offers-fan .field-offer { padding-block: 6px; }
   /* The fighter pick opens on its record strip and the Building Notice: the title is the shell bar's (W2-01), so the
      hero is no longer a box of its own, only the strip inside it. */
   .field-page:not(.field-page--run, .field-page--ended) > .page-hero :is(.page-hero-intro, .page-hero-more) { display: none; }
