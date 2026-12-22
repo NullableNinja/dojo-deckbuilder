@@ -31,7 +31,7 @@ test("every entry is gated on the support page: the Desk, the ID card, the Field
   assert.match(read("app/shell/desk.tsx"), /\{!searching && <CoffeeLink variant="desk" \/>\}/, "a permanent row at the foot of the Desk");
   assert.match(read("app/shell/companion-app.tsx"), /<InstallAppRow \/><CoffeeLink variant="card" \/>/, "a small line on the ID card");
   assert.match(read("app/shell/companion-app.tsx"), /<CoffeeSlip \/>/);
-  assert.match(read("app/learn/field-manual-page.tsx"), /\{SUPPORT_URL && <aside className="manual-about"/, "the Field Manual's About note");
+  assert.match(read("app/learn/field-manual-page.tsx"), /function AboutTheDojo\(\) \{\n  if \(!SUPPORT_URL\) return null;\n  return <aside className="manual-about"/, "the Field Manual's About note");
   const search = read("app/shell/search.ts");
   assert.match(search, /\.\.\.\(SUPPORT_URL \? \[\{ title: "Buy the dojo a coffee"/);
   for (const word of ["coffee", "support", "donate"]) assert.match(search.slice(search.indexOf("Buy the dojo a coffee")), new RegExp(`"${word}"`), word);

@@ -18,6 +18,8 @@ import { TermScope } from "../ui/term";
 import { useMediaQuery } from "../ui/use-media-query";
 import { ReturnToMatch, SearchAllReferences } from "./reference-links";
 import "./field-manual-page.css";
+import { usePfScreen } from "../ui/pf-screen";
+import { ManualScreen } from "./field-manual-screen";
 import { softFailure } from "../platform/soft-failure.ts";
 
 /** A tab's hint counts its entries. */
@@ -29,7 +31,9 @@ const SEARCH_PAGE_SIZE = 30;
 export default function FieldManualPage({ tab: routeTab, entry: routeEntry, part }: { tab?: string; entry?: string; part?: string }) {
   const named = manualEntry(routeEntry);
   const tab: ManualTab = named?.tab ?? (isManualTab(routeTab) ? routeTab : "terms");
-  const compact = useMediaQuery("(max-width: 600px)");
+  // On a phone held upright the Manual is one screen (app/learn/field-manual-screen.tsx), its folders the accordion.
+  const screen = usePfScreen();
+  const compact = useMediaQuery("(max-width: 600px)") || screen;
   // An old link that named a search rather than an entry (#rulings/official/<words>) lands as that search.
   const [query, setQuery] = useState(() => (routeEntry && !named ? routeEntry.replace(/-/g, " ") : ""));
   const results = useMemo(() => searchManual(query), [query]);
@@ -45,26 +49,38 @@ export default function FieldManualPage({ tab: routeTab, entry: routeEntry, part
   };
   useEffect(() => { if (!routeEntry) pushed.current = false; }, [routeEntry]);
 
+  const search = <>
+    <label className="search-box manual-search"><span aria-hidden="true">⌕</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search: Merit, Tempo, Guard…" aria-label="Search the Field Manual" />{query && <button type="button" onClick={() => setQuery("")} aria-label="Clear the search">×</button>}</label>
+    <div className="reference-lookup-actions"><SearchAllReferences query={query} /><ReturnToMatch /></div>
+  </>;
+  const folders = query.trim() ? <SearchResults key={query.trim()} query={query} results={results} onOpen={open} />
+    : compact ? <ManualAccordion tab={tab} onOpen={open} />
+    : <PageTabs id="manual" label="Field Manual tabs" tabs={TABS} value={tab} onChange={() => undefined} route={(next) => ({ page: "manual", tab: next })} pager sticky className="manual-folder">
+      <FolderBody tab={tab} onOpen={open} fold={false} />
+    </PageTabs>;
   return <main className="page-shell shell manual-page" aria-labelledby="manual-title">
-    <header className="manual-head">
-      <span className="eyebrow">Department reference</span>
-      <h1 id="manual-title">Field Manual</h1>
-      <p>Every word the game uses, filed in one folder.</p>
-      <label className="search-box manual-search"><span aria-hidden="true">⌕</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search: Merit, Tempo, Guard…" aria-label="Search the Field Manual" />{query && <button type="button" onClick={() => setQuery("")} aria-label="Clear the search">×</button>}</label>
-      <div className="reference-lookup-actions"><SearchAllReferences query={query} /><ReturnToMatch /></div>
-    </header>
-    {query.trim() ? <SearchResults key={query.trim()} query={query} results={results} onOpen={open} />
-      : compact ? <ManualAccordion tab={tab} onOpen={open} />
-      : <PageTabs id="manual" label="Field Manual tabs" tabs={TABS} value={tab} onChange={() => undefined} route={(next) => ({ page: "manual", tab: next })} pager sticky className="manual-folder">
-        <FolderBody tab={tab} onOpen={open} fold={false} />
-      </PageTabs>}
-    {SUPPORT_URL && <aside className="manual-about" aria-labelledby="manual-about-title" id="support">
-      <h2 id="manual-about-title">About Dojo Deckbuilder</h2>
-      <p>Dojo Deckbuilder is free to play, with no tracking. If it made your day, you can buy the dojo a coffee.</p>
-      <CoffeeLink variant="manual" />
-    </aside>}
+    {screen ? <ManualScreen search={search}>{folders}<AboutTheDojo /></ManualScreen> : <>
+      <header className="manual-head">
+        <span className="eyebrow">Department reference</span>
+        <h1 id="manual-title">Field Manual</h1>
+        <p>Every word the game uses, filed in one folder.</p>
+        {search}
+      </header>
+      {folders}
+      <AboutTheDojo />
+    </>}
     <EntrySheet entry={named} part={part} onOpen={(entry) => replaceRoute({ page: "manual", tab: entry.tab, entry: entry.id })} onClose={close} />
   </main>;
+}
+
+/** Who makes the game, and a way to buy the dojo a coffee, where a support link is set. */
+function AboutTheDojo() {
+  if (!SUPPORT_URL) return null;
+  return <aside className="manual-about" aria-labelledby="manual-about-title" id="support">
+    <h2 id="manual-about-title">About Dojo Deckbuilder</h2>
+    <p>Dojo Deckbuilder is free to play, with no tracking. If it made your day, you can buy the dojo a coffee.</p>
+    <CoffeeLink variant="manual" />
+  </aside>;
 }
 
 type Opens = { onOpen: (entry: ManualEntry) => void };
