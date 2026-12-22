@@ -65,7 +65,7 @@ test("a goal whose page is locked is never shown, and a list keeps the next leve
   for (let index = 1; index < ahead.length; index += 1) assert.ok(ahead[index - 1].fraction >= ahead[index].fraction, "still nearest first");
 });
 
-test("the goal line: hidden until Orientation is done, one 44px row that ellipsizes, tokens only, its sheet a lazy chunk", async () => {
+test("the goal line: hidden until Orientation is done, one 44px row of up to two lines, tokens only, its sheet a lazy chunk", async () => {
   const { readFileSync } = await import("node:fs");
   const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
   const view = read("app/home/home-goal.tsx");
@@ -76,7 +76,7 @@ test("the goal line: hidden until Orientation is done, one 44px row that ellipsi
   const css = read("app/home/home-goal.css");
   assert.match(css, /\.next-goal-line \{[^}]*min-height: 44px;/);
   assert.match(css, /\.next-goal-ahead \{[^}]*min-height: 44px;/);
-  assert.match(css, /\.next-goal-words \{[^}]*text-overflow: ellipsis; white-space: nowrap;/, "one row, never a wrap");
+  assert.match(css, /\.next-goal-words \{[^}]*-webkit-line-clamp: 2;/, "two lines at most, inside the 44px row");
   assert.match(css, /\.mobile-dojo-home > \.next-goal \{ margin-block: calc\(8px - clamp\(12px, 3\.4vw, 28px\)\); \}/, "8px above and below, not the column gap plus 8px");
   assert.match(css, /@media \(max-height: 500px\) and \(orientation: landscape\) \{ \.next-goal \{ display: none; \} \}/, "a sideways phone keeps the lead's action on screen 1");
   assert.match(css, /\.next-goal-bar \{[^}]*border: 1px solid var\(--pf-brass\);/, "an empty bar still reads in dark");

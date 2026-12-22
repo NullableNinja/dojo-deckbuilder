@@ -1,10 +1,11 @@
 /* Home's goal line (app/home/home-goal.tsx): one 44px row under the Merit strip, a brass bar and the words, then an
    "Ahead" button. Tokens only, so light (brass on paper) and dark (brass on the raised surface) come from one rule. */
 @layer components {
-  /* min-width: 0 lets the one-row words ellipsize instead of widening Home's column. */
+  /* min-width: 0 lets the words clamp instead of widening Home's column. */
   .next-goal { display: flex; align-items: stretch; gap: 8px; min-width: 0; max-width: 100%; margin-block: 8px; }
   .next-goal-line { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; min-height: 44px; padding: 0 12px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); text-decoration: none; }
-  .next-goal-words { min-width: 0; overflow: hidden; font-size: 14px; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+  /* Up to two lines (two 17px lines fit the 44px row), so a phone shows the reward and the count, never an ellipsis over them. */
+  .next-goal-words { display: -webkit-box; min-width: 0; overflow: hidden; font-size: 14px; line-height: 1.2; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
   .next-goal-words small { color: var(--pf-ink-soft); font-size: 13px; }
   /* The track is outlined in brass, so an empty bar still reads in both themes (0 of 62 on the dark raised surface). */
   .next-goal-bar { position: relative; flex: 0 0 40px; height: 8px; overflow: hidden; background: var(--pf-surface-dim); border: 1px solid var(--pf-brass); border-radius: 999px; }
