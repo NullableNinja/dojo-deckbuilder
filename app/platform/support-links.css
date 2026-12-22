@@ -3,7 +3,7 @@
 @layer components {
   .coffee-link { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; color: var(--pf-ink); font: 600 14px/1.3 var(--pf-sans); text-decoration: none; }
   .coffee-link > i { margin-left: auto; color: var(--pf-ink-soft); font-style: normal; }
-  .coffee-link:hover span:not(.coffee-cup) { text-decoration: underline; text-underline-offset: 3px; }
+  @media (hover: hover) { .coffee-link:hover span:not(.coffee-cup) { text-decoration: underline; text-underline-offset: 3px; } }
   .coffee-link:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
   .coffee-cup { display: inline-grid; place-items: center; width: 30px; height: 30px; flex: none; border: 1.5px solid var(--pf-brass-text); border-radius: 50%; background: var(--pf-surface); font-size: 15px; line-height: 1; }
   /* The Desk's foot: a permanent row on ledger paper. */

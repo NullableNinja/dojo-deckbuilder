@@ -5,7 +5,7 @@
   .setup-meter i { position: absolute; inset: 0 auto 0 0; background: repeating-linear-gradient(135deg, var(--pf-action) 0 6px, color-mix(in srgb, var(--pf-action) 75%, var(--pf-surface-raised)) 6px 12px); transition: width .35s cubic-bezier(.2, .8, .2, 1); }
   .quickstart-v2 .setup-checklist li { padding: 0; }
   .setup-checklist label { position: relative; width: 100%; min-height: 52px; display: flex; gap: 13px; padding: 13px 8px 13px 4px; border-radius: 3px; cursor: pointer; transition: background .15s ease; }
-  .setup-checklist label:hover { background: var(--pf-surface); }
+  @media (hover: hover) { .setup-checklist label:hover { background: var(--pf-surface); } }
   .setup-checklist input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
   .setup-checklist input:focus-visible + .setup-box { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
   .quickstart-v2 .setup-checklist .setup-box { width: 28px; height: 28px; display: grid; flex: 0 0 auto; place-items: center; border: 1.5px solid var(--pf-line-strong); border-radius: 3px; color: var(--pf-ink); font-family: var(--pf-mono); font-size: 10px; font-weight: 800; transition: background .15s ease, color .15s ease, transform .15s ease; }
