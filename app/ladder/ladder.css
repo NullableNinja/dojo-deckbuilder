@@ -56,7 +56,7 @@
 .field-pick li > button.is-chosen { border: 2px solid var(--pf-action); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pf-action) 22%, transparent), var(--pf-shadow-paper); transform: translateY(-3px); }
 .field-pick li > button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 /* Once a fighter is selected, Clock in stays in reach above the phone's thumb bar. */
-.field-clock-in { display: flex; justify-content: center; margin-top: 16px; padding: 10px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-lifted); }
+.field-clock-in { --pf-pinned-collar: 0px; display: flex; justify-content: center; margin-top: 16px; padding: 10px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-lifted); }
 /* Its distance from the bottom is the shell's (--pf-pinned-bottom, app/shell/shell.css). It sits outside the pick's
    section (ladder-fighter-pick.tsx), so it stays pinned on a landscape phone as the roster scrolls (mobile re-score LD1). */
 .field-clock-in.pf-pinned-cta { position: sticky; z-index: 5; }
@@ -107,6 +107,7 @@
   .field-briefing-compact[open] .field-briefing-preview { display: none; }
   .field-briefing-compact p { margin: 0; padding-bottom: 8px; }
   .field-bout-controls {
+    --pf-pinned-collar: 0px;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-self: start;
