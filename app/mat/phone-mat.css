@@ -206,7 +206,7 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
   top: calc(100cqh - var(--fx-bottom) * var(--fx-h) * 100cqh);
   left: calc(50cqw - var(--fx-cx) * var(--fx-h) * var(--fx-aspect) * 100cqh);
 }
-.phone-mat .pm-fighter .hit-fx__number { font-size: 26px; }
+.phone-mat .pm-fighter .hit-fx__number { font-size: min(calc(22px * var(--hit-scale, 1)), 10px + 13cqh); }
 .phone-mat .pm-clash { position: absolute; z-index: 3; top: 18%; left: 50%; display: grid; justify-items: center; width: min(46%, 190px); translate: -50% 0; transition: translate .25s ease; }
 .phone-mat.has-stand .pm-clash { translate: -50% -14%; }
 .phone-mat .pm-clash-card { position: relative; width: min(100%, 116px); padding: 0; background: none; border: 0; cursor: pointer; }

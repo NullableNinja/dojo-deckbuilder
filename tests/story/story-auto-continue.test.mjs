@@ -97,7 +97,8 @@ test("the board wires it: the bout sheet waits for the chain, both views file th
   assert.match(play, /ready: sheetsOpen && !peek && !autoHeld && !quickBusy, onMat: boutOnMat/);
   const watch = read("app/story/story-watch.tsx");
   assert.match(watch, /receipt: watched\.receipt\(\{\}\)/, "Brief files Story's plain Auto receipt: Story's one Auto pay rule decides, with no rate of its own");
-  assert.match(watch, /onward \? \{ finishLabel: "Carry on", closeAfterMs: 1400, ticker: <StopAfterToggle \/> \}/);
+  assert.match(watch, /onward \? \{ finishLabel: "Carry on", closeAfterMs: 1400 \}/);
+  assert.match(watch, /\{onward \? <StopAfterToggle \/> : null\}/, "the stop-after toggle rides in the ticker while carrying on");
 });
 
 test("a bout held on the mat goes back to its sheet (Resume, Hand back), and a launch that fails gives its bout back", () => {
