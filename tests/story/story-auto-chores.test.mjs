@@ -100,3 +100,32 @@ test("the board plays Auto's chores only with Auto-continue on, says what it too
   assert.match(sheet, /\{recommended && <span className="saga-option-auto">Auto's pick<\/span>\}/, "named in words, not by colour alone");
   assert.match(sheet, /\(ref\.current\?\.querySelector<HTMLElement>\("\[data-autofocus\]"\) \?\? ref\.current\?\.querySelector<HTMLElement>\("button:not\(\[disabled\]\)"\)\)\?\.focus\(\)/, "the sheet focuses the marked option even when it is not the first button (Codex review)");
 });
+
+test("the dock says a pick once when the pick IS the gain: 'Auto took: +10 XP', not '… · +10 XP'", async () => {
+  const { besideAutoLine } = await import("../../app/story/auto-took.ts");
+  assert.deepEqual(besideAutoLine(["Auto took: +10 XP"], ["+10 XP", "Lap 2 of 3"]), ["Auto took: +10 XP", "Lap 2 of 3"]);
+  assert.deepEqual(besideAutoLine(["Auto took: Knee Pads"], ["+2 Receipts"]), ["Auto took: Knee Pads", "+2 Receipts"], "a different gain stays");
+  assert.deepEqual(besideAutoLine([], ["+10 XP"]), ["+10 XP"]);
+});
+
+test("a stop Auto takes never mounts its sheet: no dialog opens and shuts under a screen reader, the polite line says it", () => {
+  const play = readFileSync(new URL("../../app/story/story-play.tsx", import.meta.url), "utf8");
+  assert.match(play, /const choreSheets = sheetsOpen && !autoNext\?\.chore;/);
+  for (const kind of ["choice", "levelUp", "branch"]) assert.match(play, new RegExp(`\\{choreSheets && decision\\.kind === "${kind}" && <`), kind);
+  assert.match(play, /<p className="saga-ticker" aria-live="polite">/);
+});
+
+test("after a boss knockdown the loss scene plays for the player; then Auto takes the Spare Uniform choice (lead, Dec 22)", () => {
+  const chapter = ENV.pkg.chapters.get("parry-1");
+  const state = createChapterRun(ENV, { arcId: "arc-parry", chapterId: "parry-1", seed: 55, carry: { seenScenes: ["parry-1.open"], outcomeScenes: true } });
+  state.tokens.spareUniform = 1;
+  state.queue = [{ kind: "bout", boutKind: "boss", tile: chapter.board.bossGate, opponentId: chapter.bouts.boss.opponentId, attempt: 0 }];
+  const knocked = step(ENV, state, { type: "boutResult", won: false, hpAfter: 0, opponentHpAfter: 6 }).state;
+  assert.equal(knocked.queue[0].kind, "scene", "the knockdown scene comes first");
+  assert.equal(knocked.queue[0].scene, chapter.bouts.boss.onLoss);
+  assert.equal(autoChoreStep(ENV, knocked), null, "Auto never takes a scene");
+  const choosing = step(ENV, knocked, { type: "sceneDone", picks: [] }).state;
+  assert.equal(choosing.queue[0].source, "bossLoss");
+  const auto = autoChoreStep(ENV, choosing);
+  assert.deepEqual(auto?.action, autoAction(ENV, choosing), "a gameplay choice: Auto takes it by the published policy");
+});

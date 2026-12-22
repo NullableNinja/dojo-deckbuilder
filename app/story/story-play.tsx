@@ -32,6 +32,7 @@ import type { PersonnelFiling } from "../career/personnel-filing";
 import { boutMerit, type BoutMerit } from "../result/finished-bouts.ts";
 import { boutKey, STORY_REELS, wholeOpponentHp } from "./story-store";
 import { AwaySlot } from "../career/away-slot";
+import { besideAutoLine } from "./auto-took";
 import { forgetStaleReelPosition, reelPosition } from "../mat/reel-position.ts";
 import type { AutoReceipt } from "./story-bout-play";
 import { autoChoreStep, autoPlayStep, recommendedOption } from "../../engine/story/sim.mjs";
@@ -181,10 +182,6 @@ function choreNote(chore: Chore, decision: Decision, names: { space: (id: string
   return `Auto took: ${option ? optionView(option, sagaNames).label : "the pick"}`;
 }
 /**
- * Auto-play's next move, played after its pause and held while the tab is hidden. Re-armed on every render (no
- * dependency list), so it always plays the move the latest board offers; `isCurrent` drops a move a newer run replaced.
- */
-/**
  * The bout whose reel may be reopened (the one on the board now, or null), and the reel place kept for any other bout
  * forgotten: one left by Brief, Quick-file, a hand fight, a lost or abandoned run, or a parked Night Shift.
  */
@@ -193,6 +190,10 @@ function useStoryReelKept(current: string | null) {
   return current;
 }
 
+/**
+ * Auto-play's next move, played after its pause and held while the tab is hidden. Re-armed on every render (no
+ * dependency list), so it always plays the move the latest board offers; `isCurrent` drops a move a newer run replaced.
+ */
 function useAutoPlayTimer(autoNext: AutoStep | null, timer: { current: number | undefined }, fast: boolean, isCurrent: () => boolean, play: (next: AutoStep) => void) {
   useEffect(() => {
     if (!autoNext) return;
@@ -320,9 +321,11 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
   };
   const sheetsOpen = !busy && !menu && !wheel && !popUpHold;
   const autoNext = prefs.autoRoll && sheetsOpen && !peek && !autoHeld && !mapExpanded ? autoStepFor(env, run.state, decision, prefs) : null;
+  // A stop Auto is about to take shows no sheet: the dock's polite "Auto took" line says what happened.
+  const choreSheets = sheetsOpen && !autoNext?.chore;
   useAutoPlayTimer(autoNext, autoTimer, prefs.fast, () => latestRun.current === run, (next) => {
     act(next.action);
-    setNotes((now) => [...autoNotes(next, decision, { space: nameOfSpace, tray: trayName }), ...now]);
+    setNotes((now) => besideAutoLine(autoNotes(next, decision, { space: nameOfSpace, tray: trayName }), now));
   });
   const reelKey = useStoryReelKept(decision.kind === "bout" ? boutKey({ chapterId, seed, actions: run.actions }) : null);
   const chain = useStoryAutoContinue({ on: prefs.autoFight, view: prefs.fightView, decision, ready: sheetsOpen && !peek && !autoHeld && !quickBusy, onMat: boutOnMat, step: run.actions.length,
@@ -354,10 +357,10 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
           auto={{ steer: prefs.autoSteer, running: Boolean(autoNext) }} />
         : <p className="saga-dock-wait">{busy ? "Moving…" : chain.takesBout ? "Auto is fighting this bout." : decision.kind === "bout" ? "A bout is waiting." : "Your decision is open."}</p>}
     </footer>
-    {sheetsOpen && decision.kind === "choice" && <ChoiceSheet key={run.actions.length} decision={decision} env={env} onChoose={(option) => act({ type: "choose", option })}
+    {choreSheets && decision.kind === "choice" && <ChoiceSheet key={run.actions.length} decision={decision} env={env} onChoose={(option) => act({ type: "choose", option })}
       recommended={prefs.autoFight && decision.pending.source === "event" ? recommendedOption(env, run.state) : null} />}
-    {sheetsOpen && decision.kind === "levelUp" && <LevelUpWithOdds key={run.actions.length} env={env} state={run.state} decision={decision} onChoose={(option) => act({ type: "choose", option })} />}
-    {sheetsOpen && decision.kind === "branch" && <BranchSheet key={run.actions.length} decision={decision} space={spaceOf} onPick={(to) => act({ type: "branch", to })} />}
+    {choreSheets && decision.kind === "levelUp" && <LevelUpWithOdds key={run.actions.length} env={env} state={run.state} decision={decision} onChoose={(option) => act({ type: "choose", option })} />}
+    {choreSheets && decision.kind === "branch" && <BranchSheet key={run.actions.length} decision={decision} space={spaceOf} onPick={(to) => act({ type: "branch", to })} />}
     {sheetsOpen && decision.kind === "bout" && !chain.takesBout && <BoutSheet key={run.actions.length} decision={decision} scene={boutScene(env, chapterId, decision.bout?.scene)}
       pay={boutPay(decision.bout, goldStarsOf(chapter))} prizes={namedPrizes(env, decision.bout?.named, sagaNames)} quickBusy={quickBusy} onQuick={quickFile} reopenWatch={Boolean(reelKey && reelPosition(STORY_REELS, reelKey))}
       onResume={boutOnMat ? onResumeBout : undefined}
