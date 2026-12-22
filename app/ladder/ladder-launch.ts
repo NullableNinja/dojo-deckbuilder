@@ -1,5 +1,5 @@
 // Fight a Ladder bout yourself: the run's bout, set up as the engine plays it, launched on the mat.
-import { boutSetup, fieldRunIsCurrent, type FieldRun } from "./ladder-run";
+import { BOUT_MODE, boutSetup, fieldRunIsCurrent, type FieldRun } from "./ladder-run";
 import { OFFERS_AUTO } from "../play/launch-queue";
 import type { SavedSession, TableOptions } from "../mat/engine-session";
 import { navigate } from "../shell/routing";
@@ -7,7 +7,7 @@ import { activityIsSaved, openActivityBout } from "../today/event-handoff";
 
 function ladderRequest(run: FieldRun, table: TableOptions) {
   const { fighterId, opponentId, seed, difficulty, event, position } = boutSetup(run);
-  return { mode: "quick-duel", fighterId, opponentId, seed, difficulty, event, position, table, auto: OFFERS_AUTO } as const;
+  return { mode: BOUT_MODE, fighterId, opponentId, seed, difficulty, event, position, table, auto: OFFERS_AUTO } as const;
 }
 
 export function fightBoutByHand(run: FieldRun, table: TableOptions) {

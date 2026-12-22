@@ -1,0 +1,10 @@
+# Ladder run end as one "HIRED" screen: decisions
+
+| Decision | Reason | Who | Status |
+|---|---|---|---|
+| The run end leads with one screen: stamp, four figures, the run's Merit, two buttons | Owner-path pass #3: the run end was about 3.2 phone screens of report. The headline now fits one screen; the ending, the climb, the orders' tally, the commendation's slip, the references and Personnel Files wait under a "Run details" disclosure (closed, 44px). | Lead (Dec 22) | Done |
+| The Merit figure is read back from the career's receipts | A run record keeps no pay, and bouts are paid on three paths (by hand on the mat, one-tap Auto, orders). Each bout's match id is rebuilt from the run's seeded draw (engine/ladder/run.mjs boutSeedAt, the seed boutSetup deals, so it can't drift), plus the commendation's own receipt id (engine/economy/payroll.mjs fieldRunReceiptId); their Merit is summed. Nothing is counted twice or guessed. A guest has no career, so the guest note shows instead. | Claude (ladder/hired-run-end) | Done |
+| Route and objective awards are not in the figure | They are career objectives paid by their own ids, and the run view already shows them (LadderObjectiveAwards). The figure is "Merit filed this run": the bouts and the commendation. | Claude (ladder/hired-run-end) | Done |
+| Two buttons: the next run, and Run it back on orders when it is open | Personnel Files moves under Run details (it was the third button, and the cause of the locked-label spill fixed in #418). | Lead (Dec 22), Claude | Done |
+| The reports' chunk is fetched while the run plays | The run view fetches it 0.8 s after it mounts, so a bout's report and the run end no longer open on a blank "Opening the report…" paper. A failed prefetch is reported (softFailure) and only loses the head start. | Claude (ladder/hired-run-end) | Done |
+| Post-climb lands on the run end's two buttons (pass #10) | "Start a new run" and "Run it back on orders" are the first screen's buttons, so finishing a climb no longer means scrolling a long page to reach the next one. | Claude (ladder/hired-run-end) | Done |

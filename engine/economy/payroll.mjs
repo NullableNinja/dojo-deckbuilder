@@ -378,6 +378,9 @@ export function applyMatchResult(e, state, receipt) {
   };
 }
 
+/** The receipt id a finished Ladder run's commendation is filed under (once per run). */
+export const fieldRunReceiptId = (runId) => `field-run:${runId}`;
+
 /**
  * A finished Field Test run files one commendation (packs.json earnRules.fieldTestRun): Merit per floor cleared, a
  * bonus for passing, and a first-pass bonus the first time a fighter passes (the caller knows the fighter's record).
@@ -389,7 +392,7 @@ export function applyFieldTestRun(e, state, { runId, floorsCleared, passed, firs
   const level = levelOf(state);
   const none = (reason) => ({ state, payroll: { eligible: false, reason, lines: [], merit: 0, counted: 0, meritOnly: 0, tickets: 0, stubs: 0, levelBefore: level, levelAfter: level, levels: [], stubsExchanged: 0, ticketsConverted: 0, meritFromTickets: 0, unlocked: { characters: [], bosses: [] } } });
   if (unlockEverything) return none("unlock-everything");
-  const matchId = `field-run:${runId}`;
+  const matchId = fieldRunReceiptId(runId);
   if (!rules || alreadyPaid(state, matchId)) return none("already-paid");
   // The commendation scales with the bouts you fought yourself. The auto-battled share pays at the auto-battle
   // table's rate: the part whose reels were watched to the end (`watchedShare`) like a watched reel (never charged,

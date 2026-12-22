@@ -235,6 +235,13 @@ function boutTwist(run, stop) {
 }
 /** A staffing's seat fields laid over the dealt seat; its deck cards join any the twist already gave. */
 const staffSeat = (seat, extra) => (extra ? { ...seat, ...extra, ...(seat.deck && extra.deck ? { deck: [...seat.deck, ...extra.deck] } : {}) } : seat);
+/** Every Ladder bout is a Quick Duel started from the run's position: the mode its match is set up and filed under. */
+export const BOUT_MODE = "quick-duel";
+/**
+ * The seed of the bout at stop `at` (its index on the walk), try `attempt` (0 the first): the run's own seeded draw, so
+ * a finished run can still name each bout it filed (the Run Report finds each bout's receipt by it).
+ */
+export const boutSeedAt = (run, at, attempt) => (rngAt(run, stopsFor(run)[at], 3 + attempt).next() * 2 ** 31) >>> 0 || 1;
 /** The Quick Duel setup for this bout: the run's state as an engine position. */
 export function boutSetup(run) {
     const stop = currentStop(run);
@@ -257,7 +264,7 @@ export function boutSetup(run) {
     return {
         fighterId: run.fighterId,
         opponentId: staffed.opponentId,
-        seed: (rngFor(run, 3 + tries.length).next() * 2 ** 31) >>> 0 || 1,
+        seed: boutSeedAt(run, run.stop, tries.length),
         difficulty: step ? stepUp(floor.difficulty, step) : floor.difficulty,
         // A Spare Uniform retry is the same fight going on: the opponent keeps the damage from the last try.
         position: { seats: [you, staffSeat({ ...them, ...opponentSeat(them.hp, tries.at(-1)?.opponentHpAfter) }, staffed.seat)] },
