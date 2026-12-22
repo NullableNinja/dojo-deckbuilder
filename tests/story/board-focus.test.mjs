@@ -16,3 +16,11 @@ test("the board lands dropped focus on its next move, never on the Autopilot con
   assert.match(guard, /landFocus\(boardTarget\(root\)\)/, "only on a page the player has used (app/ui/focus-landing.ts)");
   assert.match(read("app/story/story-play.tsx"), /useBoardFocusGuard\(frameRef, onBoard\);/);
 });
+
+test("Not now on a first-visit card lands focus on the page's heading, never on <body>", () => {
+  const card = read("app/ui/hero-card.tsx");
+  assert.match(card, /const heading = card\.current\?\.closest\("\.view-stage"\)\?\.querySelector<HTMLElement>\("h1"\) \?\? null;\s*onDismiss\(\);/, "the heading is found before the card goes");
+  assert.match(card, /landFocus\(heading\?\.isConnected \? heading : null\)/);
+  assert.match(card, /onClick=\{notNow\}>Not now/);
+  assert.match(read("scripts/check/shell-check.mjs"), /checkHeroDismiss\(browser, server\.base, failures\)/, "the shell check presses it on Story and the Ladder");
+});
