@@ -19,9 +19,18 @@
 .orders-option span { display: grid; gap: 2px; }
 .orders-option small { color: var(--pf-muted); font-size: 12.5px; }
 .orders-option:has(input:focus-visible) { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
-/* A "Your call" switch (Ask me on boons): its state in words at the row's end, ink when on. */
-.orders-option--switch .orders-switch-state { margin-left: auto; color: var(--pf-muted); font: 800 12px/20px var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
-.orders-option--switch:has(input:checked) .orders-switch-state { color: var(--pf-ink); }
+/* A "Your call" switch (Ask me on boons), drawn as Play's switch (app/play/play-setup.css .play-switch__track): a pill
+   track at the row's end whose knob slides over and fills ember when on. The checkbox under it (role="switch") stays
+   the control, visually hidden but focusable, and the track carries its focus ring; the state word is for screen readers. */
+.orders-option--switch { align-items: center; position: relative; }
+.orders-option--switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.orders-option--switch:has(input:focus-visible) .orders-switch-track { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.orders-switch-track { position: relative; flex: none; width: 46px; height: 26px; margin-left: auto; border: 2px solid var(--pf-line-strong); border-radius: 999px; background: var(--pf-surface-dim); transition: background .15s ease, border-color .15s ease; }
+.orders-switch-track i { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--pf-muted); transition: transform .15s ease, background .15s ease; }
+.orders-option--switch:has(input:checked) .orders-switch-track { border-color: var(--pf-action); background: var(--pf-action); }
+.orders-option--switch:has(input:checked) .orders-switch-track i { background: var(--pf-canvas); transform: translateX(20px); }
+@media (prefers-reduced-motion: reduce) { .orders-switch-track, .orders-switch-track i { transition: none; } }
+:root[data-motion="reduced"] :is(.orders-switch-track, .orders-switch-track i) { transition: none; }
 .orders-fixed { margin: 0; color: var(--pf-ink-soft); font-size: 14px; }
 .orders-always { display: grid; gap: 2px; margin: 0 0 4px; padding-left: 18px; color: var(--pf-ink-soft); font-size: 13.5px; }
 .orders-always small { color: var(--pf-muted); }
@@ -80,3 +89,5 @@
 
 /* Ladder v2: a stop card that holds its choice (the fork's route cards). */
 .chain-stop__choice { margin: 10px 0 4px; }
+.chain-stop__choice--first { margin: 0; }
+.chain-stop__choice--first .card-fan { margin-top: 4px; }

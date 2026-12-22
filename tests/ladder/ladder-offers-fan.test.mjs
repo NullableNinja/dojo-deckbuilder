@@ -64,3 +64,37 @@ test("a tap on a fanned card takes that offer through the same take as the list"
   assert.deepEqual(withoutTimes(listed.saves[0]), withoutTimes(fanned.saves[0]));
   listed.unmount();
 });
+
+const { StopCard } = await import("../../app/ladder/ladder-orders-ui.tsx");
+const { offersHandedBack } = await import("../../app/ladder/field-offers.tsx");
+
+/** The stop card's element children, in order, as their tag or first class. */
+const partsOf = (card) => card.childNodes.filter((node) => node.nodeType === 1).map((node) => node.tagName === "H2" ? "h2" : classes(node)[0]);
+
+test("handed back by Ask me on boons, the fanned offers are the stop card's choice, right under its focused heading", () => {
+  const run = atBoon();
+  assert.equal(offersHandedBack("ask-boon", "boon"), true, "a boon handed back by the switch");
+  assert.equal(offersHandedBack("rare-find", "boon"), false, "a rare find keeps its offers in the stage");
+  assert.equal(offersHandedBack("ask-boon", "supply"), false, "the switch asks at boons only");
+  assert.equal(offersHandedBack(null, "boon"), false);
+  const host = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(host);
+  const saves = [];
+  const card = (reason) => h(StopCard, { reason, headingRef: { current: null }, onResume() {}, onUnpaid() {}, onDismiss() {} },
+    h(FieldOffers, { run, kind: "boon", compact: true, fanned: true, titled: false, onSave: (next) => saves.push(next) }));
+  React.act(() => root.render(card("ask-boon")));
+  const parts = partsOf(host.querySelector(".chain-stop"));
+  assert.equal(parts[parts.indexOf("h2") + 1], "chain-stop__choice", `the pick follows the heading (${parts.join(", ")})`);
+  const choice = host.querySelector(".chain-stop__choice");
+  assert.equal(choice.findAll((node) => node.tagName === "H2").length, 0, "no second heading inside the card");
+  const buttons = choice.querySelector(".card-fan").findAll((node) => node.tagName === "BUTTON");
+  assert.equal(buttons.length, 3, "the three offers");
+  assert.equal(host.querySelector(".chain-stop__actions").findAll((node) => node.textContent === "Auto-continue").length, 0, "no Auto-continue past a Your call stop");
+  buttons[0].click();
+  assert.deepEqual(withoutTimes(saves[0]), withoutTimes(takeByHand(run, offersFor(run)[0])), "a tap in the card is the same take");
+  // A fork's route cards keep their place after the card's words.
+  React.act(() => root.render(card("fork")));
+  const forkParts = partsOf(host.querySelector(".chain-stop"));
+  assert.ok(forkParts.indexOf("chain-stop__choice") > forkParts.indexOf("h2") + 1, `a fork's choice follows the words (${forkParts.join(", ")})`);
+  React.act(() => root.unmount());
+});

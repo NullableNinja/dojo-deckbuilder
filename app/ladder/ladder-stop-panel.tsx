@@ -13,9 +13,8 @@ import { DECK_LABEL, stopLabel } from "./ladder-map";
 import { BossDossier, FloorRules } from "./ladder-floor-ui";
 import { ChoicePanel, GrudgeSheet, MerchantPanel, NoticeSlip, RouteCards, TwistChip } from "./ladder-stops-ui";
 import { IncidentChoices } from "./run-offers";
-import { FieldOffers } from "./field-offers";
+import { FieldOffers, isOfferKind, offersHandedBack } from "./field-offers";
 import { handFloorNote } from "./ladder-orders-ui";
-import { askStopKind } from "./ladder-orders";
 import type { useChainAfter } from "./ladder-chain-after";
 import { LadderObjectivePreview, LadderObjectiveProgress, PayChip, useLadderPayPreview } from "./ladder-objective-preview";
 import { BY_ID, portrait, shortName } from "./ladder-fighters";
@@ -238,7 +237,8 @@ export function StopPanel({ run, stop, compact, save, controls }: { run: FieldRu
     {!leads && briefing}
     {fight && <BoutPanel run={run} stop={stop} compact={compact} controls={controls} lead={leads ? <>{stopLine}{flavor}</> : undefined} briefing={compact ? briefing : undefined} />}
     {stop.kind === "event" && <EventPanel run={run} stop={stop} save={save} />}
-    {(stop.kind === "boon" || stop.kind === "supply" || stop.kind === "vending") && <FieldOffers key={`${run.id}:${run.stop}`} run={run} kind={stop.kind} compact={compact} fanned={compact && askStopKind(controls.chain.stop) === stop.kind} onSave={save} />}
+    {/* Handed back by "Ask me on boons", the offers are in the stop card (app/ladder/ladder-run-view.tsx), not here. */}
+    {isOfferKind(stop.kind) && !offersHandedBack(controls.chain.stop, stop.kind) && <FieldOffers key={`${run.id}:${run.stop}`} run={run} kind={stop.kind} compact={compact} onSave={save} />}
     {stop.kind === "infirmary" && <InfirmaryPanel run={run} save={save} />}
     {resolverOf(stop.kind) === "keep-one" && <CorridorPanel run={run} autopilot={controls.chain.running} save={save} />}
     {stop.kind === "fork" && fork && <section className="field-fork" aria-labelledby="field-fork-title">

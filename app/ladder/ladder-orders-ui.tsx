@@ -93,14 +93,14 @@ export function OrdersSheet({ open, orders, view, run, fighterName, handFloor, o
 
 /**
  * One optional handoff in the sheet: a checkbox, or for a "Your call" stop (a row with `askAt`, "Ask me on boons") a
- * switch that says On or Off, so a player who wants pure Auto sees at a glance that it is off.
+ * switch, drawn as a track whose knob shows On or Off, so a player who wants pure Auto sees at a glance that it is off.
  */
 function StopToggle({ row, on, onToggle }: { row: (typeof AUTO_CONTINUE.stops)[number]; on: boolean; onToggle: (on: boolean) => void }) {
   const isSwitch = row.askAt !== undefined;
   return <label className={`orders-option${isSwitch ? " orders-option--switch" : ""}`}>
     <input type="checkbox" role={isSwitch ? "switch" : undefined} checked={on} onChange={(event) => onToggle(event.target.checked)} />
     <span>{row.label}{row.id === "hp-line" ? ` (${Math.round(AUTO_CONTINUE.hpLine * 100)}%)` : ""}</span>
-    {isSwitch && <small className="orders-switch-state" aria-hidden="true">{on ? "On" : "Off"}</small>}
+    {isSwitch && <><span className="sr-only">{on ? "On" : "Off"}</span><span className="orders-switch-track" aria-hidden="true"><i /></span></>}
   </label>;
 }
 
@@ -130,18 +130,22 @@ const waitsForHand = (reason: StopReason) => ASKS.has(reason) || askStopKind(rea
 
 /**
  * Why the chain stopped, with what to do next. Its heading takes focus when it appears (Stop moves focus here).
- * `children`: the choice itself, when the card can hold it (the route cards at a fork).
+ * `children`: the choice itself, when the card can hold it (the route cards at a fork, a boon's offers at "Ask me on
+ * boons").
  */
 export function StopCard({ reason, headingRef, onResume, onUnpaid, onDismiss, children }: {
   reason: StopReason; headingRef: RefObject<HTMLHeadingElement | null>; onResume: () => void; onUnpaid: () => void; onDismiss: () => void; children?: ReactNode;
 }) {
   const words = STOP_WORDS[reason] ?? STOP_WORDS.you;
   const canResume = !waitsForHand(reason);
+  const yourCall = askStopKind(reason) !== null;
   return <section className={`chain-stop is-${reason}`} aria-labelledby="chain-stop-title">
     <span className="chain-stop__stamp" aria-hidden="true">Handed back</span>
     <h2 id="chain-stop-title" ref={headingRef} tabIndex={-1}>{words.title}</h2>
+    {/* A "Your call" stop's pick sits right under the heading that takes focus, in thumb reach; other choices follow the words. */}
+    {children && yourCall && <div className="chain-stop__choice chain-stop__choice--first">{children}</div>}
     <CampaignControlStatus owner="player" next={words.text} />
-    {children && <div className="chain-stop__choice">{children}</div>}
+    {children && !yourCall && <div className="chain-stop__choice">{children}</div>}
     <div className="chain-stop__actions">
       {reason === "timesheet-full" && <button type="button" className="button primary" onClick={onUnpaid}>Keep going unpaid</button>}
       {canResume && <button type="button" className="button primary" onClick={onResume}>Auto-continue</button>}
