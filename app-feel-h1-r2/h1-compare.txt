@@ -1,0 +1,45 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs /tmp/claude-0/s/488060100022/scratchpad/h1-before /tmp/claude-0/s/488060100022/scratchpad/h1-after
+
+✗ cards-new-phone-360-dark.png: 12656 of 1224000 pixels differ, in 219x192 at 481,1436
+✗ cards-new-phone-360-light.png: 12656 of 1224000 pixels differ, in 277x233 at 423,1436
+✗ cards-new-phone-390-dark.png: 12579 of 1394640 pixels differ, in 440x233 at 320,1524
+✗ cards-new-phone-390-light.png: 12579 of 1394640 pixels differ, in 301x233 at 459,1524
+✗ cards-new-phone-412-dark.png: 12578 of 1590320 pixels differ, in 112x114 at 692,1666
+✗ cards-new-phone-412-light.png: 12579 of 1590320 pixels differ, in 319x233 at 485,1666
+✗ cards-new-phone-landscape-dark.png: 12578 of 2008720 pixels differ, in 112x114 at 1540,958
+✗ cards-new-phone-landscape-light.png: 12578 of 2008720 pixels differ, in 112x114 at 1540,958
+✗ cards-veteran-phone-360-dark.png: 12647 of 2985120 pixels differ, in 217x197 at 483,3882
+✗ cards-veteran-phone-360-light.png: 12649 of 2985120 pixels differ, in 277x233 at 423,3882
+✗ cards-veteran-phone-390-dark.png: 12579 of 3408600 pixels differ, in 440x233 at 320,4106
+✗ cards-veteran-phone-390-light.png: 12579 of 3408600 pixels differ, in 301x233 at 459,4106
+✗ cards-veteran-phone-412-dark.png: 12578 of 3736016 pixels differ, in 112x114 at 692,4270
+✗ cards-veteran-phone-412-light.png: 12579 of 3736016 pixels differ, in 319x233 at 485,4270
+✗ cards-veteran-phone-landscape-dark.png: 12578 of 22902784 pixels differ, in 112x114 at 1540,13336
+✗ cards-veteran-phone-landscape-light.png: 12578 of 22902784 pixels differ, in 112x114 at 1540,13336
+✗ home-new-phone-360-dark.png: 8551 of 1844640 pixels differ, in 219x192 at 481,2298
+✗ home-new-phone-360-light.png: 8551 of 1844640 pixels differ, in 277x233 at 423,2298
+✗ home-new-phone-390-dark.png: 8474 of 1967160 pixels differ, in 440x233 at 320,2258
+✗ home-new-phone-390-light.png: 8474 of 1967160 pixels differ, in 301x233 at 459,2258
+✗ home-new-phone-412-dark.png: 8473 of 2074832 pixels differ, in 112x114 at 692,2254
+✗ home-new-phone-412-light.png: 8474 of 2074832 pixels differ, in 319x233 at 485,2254
+✗ home-new-phone-landscape-dark.png: 12578 of 3696720 pixels differ, in 112x114 at 1540,1958
+✗ home-new-phone-landscape-light.png: 12578 of 3696720 pixels differ, in 112x114 at 1540,1958
+✗ home-veteran-phone-360-dark.png: 5862 of 2017440 pixels differ, in 217x197 at 483,2538
+✗ home-veteran-phone-360-light.png: 5873 of 2017440 pixels differ, in 277x233 at 423,2538
+✗ home-veteran-phone-390-dark.png: 5347 of 2157480 pixels differ, in 440x233 at 320,2502
+✗ home-veteran-phone-390-light.png: 5353 of 2157480 pixels differ, in 301x233 at 459,2502
+✗ home-veteran-phone-412-dark.png: 5009 of 2277536 pixels differ, in 218x182 at 586,2500
+✗ home-veteran-phone-412-light.png: 5016 of 2277536 pixels differ, in 319x233 at 485,2500
+✗ home-veteran-phone-landscape-dark.png: 12578 of 3966800 pixels differ, in 112x114 at 1540,2118
+✗ home-veteran-phone-landscape-light.png: 12578 of 3966800 pixels differ, in 112x114 at 1540,2118
+✗ manual-new-phone-landscape-dark.png: 12578 of 5226048 pixels differ, in 112x114 at 1540,2864
+✗ manual-new-phone-landscape-light.png: 12578 of 5226048 pixels differ, in 112x114 at 1540,2864
+✗ manual-veteran-phone-landscape-dark.png: 12578 of 5226048 pixels differ, in 112x114 at 1540,2864
+✗ manual-veteran-phone-landscape-light.png: 12578 of 5226048 pixels differ, in 112x114 at 1540,2864
+✗ rules-new-phone-landscape-dark.png: 12578 of 6620336 pixels differ, in 112x114 at 1540,3690
+✗ rules-new-phone-landscape-light.png: 12578 of 6620336 pixels differ, in 112x114 at 1540,3690
+✗ rules-veteran-phone-landscape-dark.png: 12578 of 6620336 pixels differ, in 112x114 at 1540,3690
+✗ rules-veteran-phone-landscape-light.png: 12578 of 6620336 pixels differ, in 112x114 at 1540,3690
+56 identical, 40 different; diff images in /tmp/claude-0/s/488060100022/scratchpad/h1-after-diff
