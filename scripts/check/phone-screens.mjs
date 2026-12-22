@@ -6,13 +6,15 @@
 // phone: what it leaves above the thumb bar is the page's own margin, the same at every size (the Card Library once
 // measured itself while its cards were loading and stayed short, leaving more room the taller the phone). A screen with no action row (the
 // Card Library: a card is the action) is checked for its scroll alone. Eight upright sizes (below), light and dark, with
-// a Level 30 save so every screen is open.
+// a Level 30 save so every screen is open; and Home's lazy folder still loads after the phone is turned.
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
+import { present, until } from "./check-waits.mjs";
 
 // Each page to check, with a fixed clock where the screen depends on the day: Today's Daily Bout is a screen on a
 // weekday (Tuesday, Dec 22 2026); on a Saturday its contract is the Night Shift and it is not (for this save, which
 // has Story open; a player without Story keeps the Daily Bout, and the screen, on weekends too, as intended).
 export const SCREEN_PAGES = [
+  { hash: "#home" },
   { hash: "#cases" },
   { hash: "#collection" },
   { hash: "#collection/cards" },
@@ -116,6 +118,11 @@ async function checkPlayRotation(browser, base, failures) {
   expect(await look(), "Escape from the Game sheet after a turn");
   await context.close();
 }
+
+/** How long a phone screen may take to draw on a busy CPU, and then its action row; a screen with
+ *  none (the Card Library: a card is the action) waits out the shorter limit only. */
+const SCREEN_DRAWN_MS = 10_000;
+const ACTION_DRAWN_MS = 1_500;
 
 /**
  * A Story run in progress is an app screen on a phone held upright (mobile app-feel #1): the page does not scroll, the
@@ -282,6 +289,9 @@ export async function checkPhoneScreens(browser, base, failures) {
       await page.goto("about:blank");
       await page.goto(base + hash);
       await page.waitForSelector(".shell-top");
+      // A page that should be a phone screen may take a while to load on a busy CPU: wait for its action row
+      // (the measure below still fails one that never comes), then let it settle as before.
+      if (screen && await until(page, present(page, ".pf-screen"), SCREEN_DRAWN_MS)) await until(page, present(page, ".pf-screen .pf-screen-action"), ACTION_DRAWN_MS);
       await page.waitForTimeout(700);
       const fit = await page.evaluate(measure);
       const where = `${width}x${height} ${theme} ${hash}${clock ? ` at ${clock}` : ""}`;
@@ -302,7 +312,7 @@ export async function checkPhoneScreens(browser, base, failures) {
   await checkPlayRotation(browser, base, failures);
   checked += await checkStoryBoard(browser, base, failures);
   checked += await checkStoryPicker(browser, base, failures);
-  return checked;
+  return checked + await checkTurnBeforeLoad(browser, base, save, failures);
 }
 
 /** A screen's room above the thumb bar, by page and theme across the sizes: a spread of more than 2px is a screen that did not stretch. */
@@ -317,4 +327,30 @@ function sameRoomAtEverySize() {
       }
     },
   };
+}
+
+/**
+ * Home's lower folder loads as it nears view, watched from the box that scrolls it (app/ui/use-near-viewport.ts). A
+ * phone turned before it loads changes that box (a fixed screen upright, the page on its side): the folder must still
+ * load once scrolled to, both ways round (the #446 review found it never did).
+ */
+async function checkTurnBeforeLoad(browser, base, save, failures) {
+  const turns = [[[844, 390], [390, 844]], [[390, 844], [844, 390]]];
+  for (const [from, to] of turns) {
+    const context = await browser.newContext({ viewport: { width: from[0], height: from[1] }, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+    await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(save));
+    const page = await context.newPage();
+    await page.goto(base + "#home");
+    await page.waitForSelector(".mobile-dojo-home");
+    await page.waitForTimeout(500);
+    await page.setViewportSize({ width: to[0], height: to[1] });
+    for (let tries = 0; tries < 6; tries += 1) {
+      await page.waitForTimeout(400);
+      await page.evaluate(() => { const body = document.querySelector(".pf-screen-body"); if (body && getComputedStyle(body).overflowY !== "visible") body.scrollTop = body.scrollHeight; window.scrollTo(0, document.documentElement.scrollHeight); });
+      if (await page.evaluate(() => Boolean(document.querySelector(".home-folder")))) break;
+    }
+    if (!(await page.evaluate(() => Boolean(document.querySelector(".home-folder"))))) failures.push(`#home turned ${from.join("x")} to ${to.join("x")} before its folder loaded: the folder never loads`);
+    await context.close();
+  }
+  return turns.length;
 }

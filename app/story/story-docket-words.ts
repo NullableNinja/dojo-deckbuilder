@@ -4,7 +4,8 @@ import { alignArcs, nextOnDocket, parseSaga, sagaSpine } from "../../engine/stor
 import type { SiteRoute } from "../shell/routing";
 import { chapterLabel } from "./story-chapter-label.ts";
 
-export type Docket = { line: string; detail: string | null; route: SiteRoute; fighterId: string | null; inProgress: boolean };
+/** `state`: the line in a word or two, for a place too small for the title (Home's Story medallion, app-feel); `line` stays whole for screen readers there. */
+export type Docket = { line: string; state: string; detail: string | null; route: SiteRoute; fighterId: string | null; inProgress: boolean };
 
 /**
  * The act an arc opens for the player, when nothing in that act has been played yet and it is not the Saga's first act
@@ -23,15 +24,15 @@ export function docketFor(pkg: any, text: string | null): Docket { // eslint-dis
   const saga = alignArcs(pkg, parseSaga(text));
   const next = nextOnDocket(pkg, saga);
   // Every live case filed: name the act still being written and point at the cases to replay, never into it.
-  if (next.kind === "caught-up" && next.comingSoon) return { line: `Act ${next.comingSoon}: coming soon`, detail: "Replay a filed case while it is written", route: { page: "campaigns", story: {} }, fighterId: null, inProgress: false };
-  if (next.kind === "caught-up") return { line: "Every written chapter is filed", detail: "More are being written", route: { page: "campaigns", story: { view: "ledger" } }, fighterId: null, inProgress: false };
+  if (next.kind === "caught-up" && next.comingSoon) return { line: `Act ${next.comingSoon}: coming soon`, state: "Coming soon", detail: "Replay a filed case while it is written", route: { page: "campaigns", story: {} }, fighterId: null, inProgress: false };
+  if (next.kind === "caught-up") return { line: "Every written chapter is filed", state: "All filed", detail: "More are being written", route: { page: "campaigns", story: { view: "ledger" } }, fighterId: null, inProgress: false };
   const arc = pkg.arcs.get(next.arcId);
   const title = chapterLabel(arc?.chapters ?? [], next.chapterId, pkg.chapters.get(next.chapterId)?.title ?? next.chapterId);
   if (next.kind === "run" || next.kind === "night") {
     const snap = next.snapshot;
-    return { line: next.kind === "night" ? `Continue tonight's Night Shift: ${title}` : `Continue ${title}`, detail: snap ? `Lap ${snap.lap} · ${snap.hp}/${snap.maxHp} HP · level ${snap.level}` : null, route: { page: "campaigns", story: { view: "board" } }, fighterId: arc?.protagonistId ?? null, inProgress: true };
+    return { line: next.kind === "night" ? `Continue tonight's Night Shift: ${title}` : `Continue ${title}`, state: next.kind === "night" ? "Night Shift" : "In progress", detail: snap ? `Lap ${snap.lap} · ${snap.hp}/${snap.maxHp} HP · level ${snap.level}` : null, route: { page: "campaigns", story: { view: "board" } }, fighterId: arc?.protagonistId ?? null, inProgress: true };
   }
   const opened = actJustOpened(pkg, saga, next.arcId);
-  return { line: opened ? `Act ${opened} is open: ${title}` : `Next on the docket: ${title}`, detail: arc?.title ?? null, route: { page: "campaigns", story: {} }, fighterId: arc?.protagonistId ?? null, inProgress: false };
+  return { line: opened ? `Act ${opened} is open: ${title}` : `Next on the docket: ${title}`, state: opened ? `Act ${opened} open` : "Next case", detail: arc?.title ?? null, route: { page: "campaigns", story: {} }, fighterId: arc?.protagonistId ?? null, inProgress: false };
 }
 
