@@ -1,0 +1,789 @@
+[
+  {
+    "id": "ch-019-1-c01-call-sheet",
+    "title": "Call Sheet",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-019-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "CALL SHEET: 7 A.M. TALENT: 1 BRUTE. SCALE: 1 JUNIOR. LINES: 0. LUNCH: NOT PROVIDED."
+      }
+    ],
+    "options": [
+      {
+        "label": "Circle “lines: 0”",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Keep it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-019-1-c02-teacup",
+    "title": "The Teacup",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-019-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Knuckleton left his teacup on my desk. Clean, upside down, handle facing me. I think that is a thank you."
+      }
+    ],
+    "options": [
+      {
+        "label": "Fill it for him",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Leave it exactly as it is",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-019-1-c03-glower",
+    "title": "Appearance Notes",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-019-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Loom. Glower. I don't glower. That's my reading face.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask what he likes to read",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Note it for the Board",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-019-1-c04-stunt-coordinator",
+    "title": "The Stunt Coordinator",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-019-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "The stunt coordinator will block tonight's shot: one big fist, one small junior, one dramatic fall."
+      }
+    ],
+    "options": [
+      {
+        "label": "Meet the coordinator on the mat",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Cancel the dramatic fall",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-019-1-c05-short-words",
+    "title": "Short Words",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-019-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Does he ever say more than four words?” “When it matters.” “How many then?” “Five.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Count his words tonight",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Write the count on the board",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-019-1-c06-hand-wraps",
+    "title": "Hand Wraps",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-019-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "On Knuckleton's hand wraps, in very small letters: GENTLE FIRST."
+      }
+    ],
+    "options": [
+      {
+        "label": "Wrap them for him",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Add: ASK FIRST",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-019-1-c07-juice-box",
+    "title": "The Juice Box",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-019-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Steve left a juice box on the contract to hold it flat. It left a ring on the word BRUTE. I've decided not to wipe it."
+      }
+    ],
+    "options": [
+      {
+        "label": "File it with the ring",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Give Steve a fresh juice box",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-019-1-c08-auditor-hire",
+    "title": "Just Reconciling",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-019-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! His initials are on it, so he agreed. Didn't he? I'd love someone to tell me he didn't.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Tell the Auditor he didn't",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-told-unsigned"
+          }
+        ]
+      },
+      {
+        "label": "Hand over the contract",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-019-1-c09-advert",
+    "title": "The Advert",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-019-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "POSTER: FISTS FOR HIRE! BOOK THE BRUTE! Someone has written underneath, small and careful: NO."
+      }
+    ],
+    "options": [
+      {
+        "label": "Underline the NO",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Walk the long way round the poster",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-019-1-c10-ready-first",
+    "title": "Ready First",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-019-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Knuckleton asked his sparring partner to say ready first. They did. He waited. Nothing else happened."
+      }
+    ],
+    "options": [
+      {
+        "label": "Read it into the record",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.ready-first"
+          }
+        ]
+      },
+      {
+        "label": "Spar with the same rule",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-019-1-c11-junior-class",
+    "title": "The Junior Class",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-019-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Is he scary?” “No.” “He's big.” “Yes. He's also making us toast.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar a junior gently",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Pin the answer to the noticeboard",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-019-1-c12-kettle",
+    "title": "The Kettle",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-019-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Half past ten. Knuckleton boiled the kettle for everyone still in the building, then sat by the door with his tea. Quiet night."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave him to his tea",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Note the time for the Board",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-019-1-c13-old-contract",
+    "title": "The Old Contract",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-019-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Old contract. Long time ago. Same font.”"
+      },
+      {
+        "delivery": "narrator_caption",
+        "text": "He doesn't say who sent it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let him keep that one",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.knuckleton-old-contract"
+          }
+        ]
+      },
+      {
+        "label": "Ask if he kept a copy",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-019-1-c14-door-sign",
+    "title": "Practice, Gentle",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-019-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "On the studio door, in Knuckleton's square capitals: PRACTICE. GENTLE. SAY READY FIRST."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave the sign up",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Add: TEA AFTER",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-019-1-c15-invoice",
+    "title": "Appearance Fee",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-019-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "APPEARANCE FEE: PAID TO PROMOTER. PAID TO PERFORMER: 0. PERFORMER CONSULTED: N/A."
+      }
+    ],
+    "options": [
+      {
+        "label": "File it under “no thank you”",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Send it back upstairs",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-019-1-c16-two-names",
+    "title": "Two Names",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-019-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Policy: one name per fighter. The contract calls him BRUTE. The register calls him Knuckleton. He asks to keep one."
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep the register's",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep both for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-019-1-c17-promoter",
+    "title": "The Promoter's Runner",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-019-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "The promoter's runner would like a word with the talent. He has brought a pen and no questions."
+      }
+    ],
+    "options": [
+      {
+        "label": "Meet him on the mat",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Send back the pen",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-019-1-c18-front-office",
+    "title": "FRONT OFFICE",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-019-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "The contract came through the front office. It carries the ordinary rubber stamp, FRONT OFFICE, and nothing else."
+      }
+    ],
+    "options": [
+      {
+        "label": "Lay it beside last season's bills",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.knuckleton-plain-stamp"
+          }
+        ]
+      },
+      {
+        "label": "File it with the call sheet",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  }
+]

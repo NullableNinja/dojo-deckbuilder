@@ -2344,7 +2344,7 @@
         "x": 47.685,
         "y": 44.557
       },
-      "label": "empty ad storyboard",
+      "label": "licensed brute contract",
       "labelX": 59.444,
       "labelY": 55.599,
       "x": 59.444,
@@ -2357,7 +2357,7 @@
         "x": 55.185,
         "y": 27.63
       },
-      "label": "unused camera stand",
+      "label": "appearance fee invoice",
       "labelX": 65.37,
       "labelY": 36.901,
       "x": 65.37,
@@ -2370,134 +2370,11 @@
         "x": 22.593,
         "y": 65.234
       },
-      "label": "junior practice mat",
+      "label": "tea kettle",
       "labelX": 32.778,
       "labelY": 74.505,
       "x": 32.778,
       "y": 70.208
-    }
-  ],
-  "ch-019-2": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 44.722,
-        "y": 56.432
-      },
-      "label": "three route tags",
-      "labelX": 56.481,
-      "labelY": 67.474,
-      "x": 56.481,
-      "y": 62.292
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 16.667,
-        "y": 17.734
-      },
-      "label": "signed refusal sheet",
-      "labelX": 26.852,
-      "labelY": 27.005,
-      "x": 26.852,
-      "y": 22.708
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 69.193
-      },
-      "label": "side entrance gate",
-      "labelX": 65.37,
-      "labelY": 78.464,
-      "x": 65.37,
-      "y": 74.167
-    }
-  ],
-  "ch-019-3": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 18.828
-      },
-      "label": "fist-wrap tape roll",
-      "labelX": 50.556,
-      "labelY": 29.87,
-      "x": 50.556,
-      "y": 24.688
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 52.222,
-        "y": 45.443
-      },
-      "label": "gallery knitting basket",
-      "labelX": 62.407,
-      "labelY": 54.714,
-      "x": 62.407,
-      "y": 50.417
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 65.234
-      },
-      "label": "center stop marker",
-      "labelX": 32.778,
-      "labelY": 74.505,
-      "x": 32.778,
-      "y": 70.208
-    }
-  ],
-  "ch-019-4": [
-    {
-      "bounds": {
-        "height": 11.719,
-        "width": 23.519,
-        "x": 38.796,
-        "y": 68.307
-      },
-      "label": "teacup and saucer",
-      "labelX": 50.556,
-      "labelY": 79.349,
-      "x": 50.556,
-      "y": 74.167
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 55.185,
-        "y": 27.63
-      },
-      "label": "contract recycling bin",
-      "labelX": 65.37,
-      "labelY": 36.901,
-      "x": 65.37,
-      "y": 32.604
-    },
-    {
-      "bounds": {
-        "height": 9.948,
-        "width": 20.37,
-        "x": 22.593,
-        "y": 47.422
-      },
-      "label": "knitted training handle",
-      "labelX": 32.778,
-      "labelY": 56.693,
-      "x": 32.778,
-      "y": 52.396
     }
   ],
   "ch-020-1": [
