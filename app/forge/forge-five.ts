@@ -14,7 +14,8 @@ import type { ForgeDesign } from "./card-forge.ts";
 import { forgeReadiness } from "./forge-readiness.ts";
 import { softFailure } from "../platform/soft-failure.ts";
 
-type ForgePolicy = { activities: string[]; excluded: string[] };
+/** `playsIn`: where the player's upgrades play, in the one sentence every screen shows. */
+type ForgePolicy = { activities: string[]; excluded: string[]; playsIn: string };
 export const FORGE_FIVE_POLICY = (menuJson as unknown as { forgeFive: ForgePolicy }).forgeFive;
 export const FORGE_MARKET = marketRules(menuJson) as { copiesEach: number; openingRow: number; maxCards: number };
 

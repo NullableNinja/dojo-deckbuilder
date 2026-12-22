@@ -24,16 +24,17 @@
     /* A page's grid rows keep their own height above a screen; the screen takes the room that is left. */
     :is(.page-shell, .page-tabs-shell, .page-tabpanel):has(.pf-screen) { align-content: start; }
     .page-tabpanel:has(> .pack-counter > .pf-screen, > .pf-screen) { padding-bottom: 0; }
-    /* While the screen measures itself, the body takes its content's height (no size containment), so the page is as
-       long as its content and no frame's min-height gap reads as room below the screen. */
-    .pf-screen[data-measuring] .pf-screen-body { container-type: normal; }
+    /* While the screen measures itself, the body takes its content's height (no size containment), and at least the
+       window's, so the page is longer than any frame's min-height and no min-height gap reads as room below the
+       screen. A body still loading its content (the Card Library's cards) measured short and left the screen short. */
+    .pf-screen[data-measuring] .pf-screen-body { container-type: normal; min-height: 100vh; }
     /* Too short for a screen (a small phone with its browser bars showing; pf-screen.tsx decides): the page flows and
        the action pins above the bar as it did before screens, so it is always on screen. */
     .pf-screen[data-fit="flow"] { display: block; height: auto; }
     .pf-screen[data-fit="flow"] .pf-screen-body { display: grid; overflow: visible; container-type: normal; }
     .pf-screen[data-fit="flow"] .pf-screen-action { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 5; margin-top: var(--pf-screen-gap); padding-top: 0; border-top: 0; }
-    :root:has(.pf-screen[data-fit="flow"]) { --pf-pinned-dock-height: 96px; }
+    :root[data-shows-flow-screen] { --pf-pinned-dock-height: 96px; }
     /* A fixed screen has nothing to scroll back to the top of. */
-    body:has(.pf-screen) .back-to-top { display: none; } /* fallback too: Top floated over the action row's right end */
+    body[data-shows-pf-screen] .back-to-top { display: none; } /* fallback too: Top floated over the action row's right end */
   }
 }

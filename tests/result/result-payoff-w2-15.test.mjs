@@ -16,7 +16,7 @@ test("the +N tag is the filed payroll's level points, and the marker is the next
   assert.match(levelLine, /progress\.quarters\.find\(\(mark\) => !mark\.claimed\)/, "the first milestone not yet paid");
   assert.match(levelLine, /milestone\.rewards\.map\(rewardLabel\)/, "its reward in the game's own words");
   assert.match(levelLine, /\{ at: 100, words: clearanceGoalLabel\(progress\) \}/, "else the next level, at the bar's end");
-  assert.match(levelLine, /points from this match/, "the bar's name says the gain too");
+  assert.match(levelLine, /Merit toward your level from this match/, "the bar's name says the gain too");
 });
 
 test("the tag's entrance only plays with motion on; reduced motion shows it at once", () => {

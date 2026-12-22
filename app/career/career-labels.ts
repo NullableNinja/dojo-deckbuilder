@@ -1,5 +1,5 @@
 // Plain-language labels for career rewards, shared by the payroll slip, the header panel and the Collection page.
-import { currencyName, economy, type CareerState, type Reward } from "./career";
+import { currencyName, economy, GOLD_STAR_REWARD, type CareerState, type Reward } from "./career";
 import modesJson from "../../content/modes.json";
 import { cosmeticLabel } from "../collection/cosmetics";
 import { isAbsorbedMode } from "../play/mode-unlocks";
@@ -22,7 +22,7 @@ export function rewardLabel(reward: Reward) {
   if (reward.kind === "unlock-boss") return `New Boss: ${reward.name}`;
   if (reward.kind === "unlock-edition") return `${reward.name} cleared for play`;
   if (reward.kind === "forge-slot") return reward.slot === 1 ? "Forge Five slot 1: a card you forge joins your matches' Market" : `Forge Five slot ${reward.slot} opens: one more forged card in your Market`;
-  if (reward.kind === "gold-star") return `${plural(reward.count ?? 1, "Gold Star")} for the Card Forge: improve a card or upgrade a fighter`;
+  if (reward.kind === GOLD_STAR_REWARD) return `${plural(reward.count ?? 1, "Gold Star")} for the Card Forge: improve a card or upgrade a fighter`;
   return cosmeticLabel(reward.id ?? "");
 }
 

@@ -224,7 +224,7 @@ function pickLane(run, orders) {
     const lanes = fork.lanes.map((lane, index) => ({ lane, index }));
     return (fight ?? tagged("quiet") ?? best(lanes, (entry) => laneWorth(entry.lane))?.lane ?? null)?.id ?? null;
 }
-/** What the orders buy at the merchant: what the style values, best value per Petty Cash first; null to leave. */
+/** What the orders buy at the merchant: what the style values, best value per Per Diem first; null to leave. */
 function pickPurchase(run, orders) {
     if (orders.choices.shop === "save")
         return null;
@@ -399,7 +399,7 @@ export function stepWords(before, step) {
         }
         case "buy": {
             const offer = shopFor(before)?.offers[step.index];
-            return offer ? `Bought ${offer.label} for ${offer.price} Petty Cash.` : "Bought from the merchant.";
+            return offer ? `Bought ${offer.label} for ${offer.price} Per Diem.` : "Bought from the merchant.";
         }
         case "leave": return "Left the merchant.";
         case "infirmary": {

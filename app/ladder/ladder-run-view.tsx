@@ -7,8 +7,6 @@ import { careerStore, type Payroll } from "../career/career";
 import type { AutoContinue } from "../mat/use-auto-continue";
 import { saveKey } from "../platform/save-manifest.ts";
 import { saveStorage } from "../platform/save-store.ts";
-import { softFailure } from "../platform/soft-failure.ts";
-import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { useAutoBattle } from "./ladder-auto-battle";
 import { useChainAfter } from "./ladder-chain-after";
 import { fightBoutByHand, ladderBoutPaused, resumeLadderBout } from "./ladder-launch";
@@ -18,6 +16,7 @@ import { CashChip, RouteCards } from "./ladder-stops-ui";
 import { RunKitPanel } from "./run-kit-panel";
 import { BY_ID, portrait, TABLE } from "./ladder-fighters";
 import { FloorMap } from "./ladder-floor-map";
+import { FloorPlate } from "./ladder-floor-plate";
 import type { Report } from "./ladder-reports";
 import { LadderObjectiveAwards } from "./ladder-objective-preview";
 import { StopPanel, type BoutControls } from "./ladder-stop-panel";
@@ -25,22 +24,19 @@ import { FieldOffers, isOfferKind, offersHandedBack } from "./field-offers";
 import { BoutReel } from "./ladder-reel-slot";
 import { ChainSplit } from "./ladder-chain-split";
 import { floorCopy } from "./ladder-floor-copy";
-
-const loadReports = () => import("./ladder-reports");
-const FiledBoutReport = lazyWithRetry(() => loadReports().then(({ FiledBoutReport }) => ({ default: FiledBoutReport })));
-const RunReport = lazyWithRetry(() => loadReports().then(({ RunReport }) => ({ default: RunReport })));
+import { useReports } from "./ladder-reports-slot";
 
 const WATCH_KEY = saveKey("paper-fu-field-test-watch");
 const readWatch = () => { try { return saveStorage.getItem(WATCH_KEY) !== "off"; } catch { /* storage blocked or the record unreadable: use the fallback */ return true; } };
 const writeWatch = (on: boolean) => { try { saveStorage.setItem(WATCH_KEY, on ? "on" : "off"); } catch { /* a per-browser convenience only */ } };
 
-/** The run's kit. On a phone it folds under one line (HP, rerolls, Spare Uniform, Petty Cash), so the stop's choice
+/** The run's kit. On a phone it folds under one line (HP, rerolls, Spare Uniform, Per Diem), so the stop's choice
  * keeps the first screen (docs/cleanup/plan.md §2.1 #1). */
 function FoldedKit({ run, compact }: { run: FieldRun; compact: boolean }) {
   if (!compact) return <Kit run={run} />;
   const spares = run.spares ?? 0;
   return <details className="field-kit-fold">
-    <summary><span>Your kit</span> <small>{run.hp}/{run.maxHp} HP · {rerollsLeft(run)} reroll{rerollsLeft(run) === 1 ? "" : "s"} · {spares} Spare Uniform{spares === 1 ? "" : "s"} · {pettyCash(run)} Petty Cash</small></summary>
+    <summary><span>Your kit</span> <small>{run.hp}/{run.maxHp} HP · {rerollsLeft(run)} reroll{rerollsLeft(run) === 1 ? "" : "s"} · {spares} Spare Uniform{spares === 1 ? "" : "s"} · {pettyCash(run)} Per Diem</small></summary>
     <Kit run={run} />
   </details>;
 }
@@ -48,7 +44,7 @@ function FoldedKit({ run, compact }: { run: FieldRun; compact: boolean }) {
 function Kit({ run }: { run: FieldRun }) {
   const forge = run.forge?.specs.length ? [{ term: "Forge Five", text: `Forge Five on this run: ${run.forge.specs.length} (${run.forge.specs.map((spec) => spec.name).join(", ")}), in every bout's Market` }] : [];
   const references = (run.references ?? 0) > 0 ? [{ term: "References", text: `+${run.references} Max HP from fighters who vouched for you` }] : [];
-  const cash = [{ term: "Petty Cash", text: <><CashChip amount={pettyCash(run)} /> <small className="field-kit-note">won fights pay it; the half floors' merchants take it</small></> }];
+  const cash = [{ term: "Per Diem", text: <><CashChip amount={pettyCash(run)} /> <small className="field-kit-note">won fights pay it; the half floors' merchants take it</small></> }];
   return <><RunKitPanel kit={run} fighterName={BY_ID.get(run.fighterId)?.name ?? ""} portrait={portrait(run.fighterId)} rerolls={rerollsLeft(run)} rerollText="swap all three finds at a stop for new ones" rows={[...cash, ...forge, ...references]} nameOf={cardName} />
     <details className="field-briefing-compact"><summary>First day rules</summary><p>{floorCopy(0)?.briefing}</p></details>
   </>;
@@ -155,6 +151,7 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
   run: FieldRun; best: FieldBest; compact: boolean; chain: AutoContinue;
   save: (next: FieldRun | null) => void; freshRun: (fighterId: string) => FieldRun;
 }) {
+  const { FiledBoutReport, RunReport } = useReports();
   const [report, setReport] = useState<Report | null>(null);
   const [watch, setWatch] = useState(readWatch);
   /** The grudge match's sheet, open on arriving at a rival stop (keyed by run and stop, so it opens once per stop). */
@@ -170,12 +167,7 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
     ? () => { setCommendation(null); chain.runItBack(freshRun(run.fighterId)); }
     : null;
   const fightYourself = () => fightBoutByHand(run, TABLE(run));
-  const { reel, reelPlace, battling, autoError, auto, reelClosed, reelSkip, reelPace, reelPlayed, reelBeat, reelStamp, takeOver } = useAutoBattle({ run, watch, after, save, setReport });
-  // The result UI can load while the player is already watching the bout.
-  const watchingBout = reel !== null;
-  useEffect(() => {
-    if (watchingBout) loadReports().catch((error) => softFailure("ladder-report-preload", error));
-  }, [watchingBout]);
+  const { reel, reelPlace, battling, autoError, auto, reelClosed, reelSkip, reelPace, reelPlayed, reelBeat, reelStamp, reelPayoff, takeOver } = useAutoBattle({ run, watch, after, save, setReport });
 
   const grudgeKey = `${run.id}:${run.stop}`;
   const controls: BoutControls = {
@@ -188,6 +180,7 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
 
   return <div className={`field-board${chain.running ? " is-chain-split" : ""}`}>
     <FloorMap run={run} compact={compact} running={chain.running} />
+    <FloorPlate run={run} />
     <FoldedKit run={run} compact={compact} />
     <section ref={stageRef} className="field-stage paper-stack" aria-live={chain.running ? "off" : "polite"}>
       {/* While Standing Orders play, the stage is the split's pane and control bar, under the board (ladder-chain-split.tsx). */}
@@ -197,9 +190,10 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
       {halted && <HandBackCard run={run} chain={chain} compact={compact} save={save} />}
       {halted && <OrdersLog entries={run.orderLog ?? []} limit={5} label="Last steps on orders" />}
       {chain.failed && <p className="field-auto-error" role="alert">Auto-continue could not finish that step. Nothing more was filed: try again, or take it from here.</p>}
-      {reel && <BoutReel run={run} reel={reel} place={reelPlace} chain={chain} after={after} onClose={reelClosed} onSkip={reelSkip} onPace={reelPace} onWatched={reelPlayed} onBeat={reelBeat} onTakeOver={takeOver} merit={reelStamp} />}
+      {reel && <BoutReel run={run} reel={reel} place={reelPlace} chain={chain} after={after} onClose={reelClosed} onSkip={reelSkip} onPace={reelPace} onWatched={reelPlayed} onBeat={reelBeat} onTakeOver={takeOver} merit={reelStamp} payoff={reelPayoff} />}
       {report && !reel && run.status === "active" && !chain.running && <button type="button" className="button primary field-chain-from-report" onClick={() => { setReport(null); chain.beginWith(run); }}>Auto-continue from here <span aria-hidden="true">⇥</span></button>}
-      {!reel && !chain.running && <LadderObjectiveAwards run={run} />}
+      {/* A finished run shows its awards under Run details (ladder-reports.tsx), beside the Merit they count in. */}
+      {!reel && !chain.running && run.status === "active" && <LadderObjectiveAwards run={run} />}
       <Suspense fallback={<p className="mat-loading paper-stack" role="status">Opening the report…</p>}>
         {report && !reel && <FiledBoutReport report={report} onContinue={() => setReport(null)} />}
         {!report && run.status !== "active" && <RunReport compact={compact} run={run} best={best} commendation={commendation} onNew={() => { setCommendation(null); save(null); }} onRunItBack={runItBack} />}
