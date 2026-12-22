@@ -41,3 +41,13 @@ test("receipt text holds the 12px floor; only named glyphs and stamps sit under 
     }
   }
 });
+
+test("the Daily calendar marks today by a heavy solid ring and a brass date, with no word to overflow its cell (lead, Dec 22)", () => {
+  const ui = read("app/today/daily-bout-ui.tsx");
+  assert.doesNotMatch(ui, /"TODAY"/, "no visible word in the 31px cell");
+  assert.match(ui, /aria-current=\{day === today \? "date" : undefined\}/, "the cell is still the current date");
+  assert.match(ui, /<span className="sr-only">Today, not filed yet<\/span>/, "and its accessible text says today");
+  const css = read("app/today/daily-bout.css");
+  assert.match(css, /\.daily-calendar \.is-today \{ outline: 3px solid var\(--pf-brass-text\); outline-offset: 2px;/, "shape and weight, not colour alone");
+  assert.match(css, /\.daily-calendar li \{[^}]*border: 1\.5px dashed/, "the other cells are dashed");
+});

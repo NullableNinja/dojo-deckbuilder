@@ -172,7 +172,7 @@ export function AttendanceRecord({ record, today }: { record: DailyRecord; today
           {entry ? <button type="button" aria-pressed={selected === day} onClick={() => setSelected(day)}>
             <small>{dayLabel(day)}</small><b>{entry.won ? "WON" : "LOST"}</b>
             {entry.assisted && <><i className="daily-assisted-mark" aria-hidden="true">A</i><span className="sr-only">Assisted</span></>}
-          </button> : <><small>{dayLabel(day)}</small><b>{day === today ? "TODAY" : "—"}</b></>}
+          </button> : <><small>{dayLabel(day)}</small><b aria-hidden={day === today ? "true" : undefined}>—</b>{day === today && <span className="sr-only">Today, not filed yet</span>}</>}
         </li>;
       })}
     </ol>
