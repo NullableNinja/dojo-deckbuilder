@@ -19,6 +19,8 @@ export type StepView = {
   brief: string | null;
   /** A folded explain step's words, read as this do step's lead-in (foldTarget); null when there is none. */
   lead: string | null;
+  /** Detail behind More: the lead-in's `more`, then the step's own while no cue has taken over its words; null for none. */
+  more: string | null;
   kind: "do" | "explain";
   /** The Next button's words on an explain step. */
   nextLabel: string;
@@ -149,7 +151,7 @@ export class TourRunner {
     const lead = leading ? fillText(this.guide.say?.[leading.id] ?? leading.text, facts) : null;
     const leadTargets = leading ? litTargets(leading, facts).map((target) => ({ ...target, look: true })) : [];
     return {
-      id: step.id, cue, title: fillText(copy?.title ?? step.title, facts), text: fillText(copy?.text ?? this.guide.say?.[step.id] ?? step.text, facts), nextLabel: step.nextLabel ?? "Next", brief: brief ? fillText(brief, facts) : null, lead, kind: isDoStep(step) ? "do" : "explain", targets: [...leadTargets, ...litTargets(step, facts)],
+      id: step.id, cue, title: fillText(copy?.title ?? step.title, facts), text: fillText(copy?.text ?? this.guide.say?.[step.id] ?? step.text, facts), nextLabel: step.nextLabel ?? "Next", brief: brief ? fillText(brief, facts) : null, lead, more: [leading?.more, cue < 0 ? step.more : undefined].filter(Boolean).map((text) => fillText(text!, facts)).join(" ") || null, kind: isDoStep(step) ? "do" : "explain", targets: [...leadTargets, ...litTargets(step, facts)],
       number, total, waiting: waiting ? fillText(step.waitText ?? "", facts) : null,
     };
   }

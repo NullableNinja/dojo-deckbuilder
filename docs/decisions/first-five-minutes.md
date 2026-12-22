@@ -17,14 +17,18 @@ on the seeded match against the Crash Test Dummy, after a face-off. That match i
 | F5-D5 | The tour's measuring and its two note styles move out of `spotlight-overlay.tsx` | `spotlight-measure.ts` finds the lit controls and places the note or the strip; `tour-notes.tsx` draws the guide's note and the coach strip. The overlay's step component went from 165 lines to 80. Behaviour is unchanged for the Forge. | Claude (L15) | Done |
 | F5-D6 | Mat CSS stays inside its ratchet | The strip's rules share the note's paper, border and shadow; four selector lists in `spotlight.css` became `:is()` lists with the same specificity. The mat's CSS is 84,161 bytes gzip against its recorded 84,178. | Claude (L15) | Done |
 
+## The lead's calls on the remaining friction (Dec 22)
+
+| # | Decision | Detail and reason | Who | Status |
+|---|---|---|---|---|
+| F5-D7 | The hit moment keeps its length on Orientation Day | Decision 153 (the owner's "no flashes" rule) stands; no beat is shortened for the tutorial. | The lead | Decided |
+| F5-D8 | Every line Orientation Day shows is at most 20 words; the detail moves behind More | Lines over 20 words were trimmed in both printings' files (the guides' welcomes and counters, damage, Wild Swing, Practice, buy, Belts, defend, Throw it). What they gave up is in a new optional step field, `more`, which the coach strip shows only under More and the screen reader reads with the step (a folded lesson's `more` comes along with it). Every concept stays taught. `tests/learn/orientation-first-five.test.mjs` caps every visible line. | The lead; copy by Claude (L15) | Done |
+| F5-D9 | Wild Swing on turn 1: not changed, stopped as asked | It cannot be done in the tour alone. Kept off turn 1 by the tour (its step moved to round 2), the scripted Market buy is no longer affordable: Wild Swing's "Gain 1 Focus" pays for it (the tour's `expect.firstAscendFocus` is 4). The Dummy also survives round 1 at 1 HP. Wild Swing cannot "come later" either: Hide discards it at the end of turn 1, and the match ends on round 2's first attack. Making it work means changing the match block (the deal or the scripted buy), which is a content and economy call. | Claude (L15), reported to the lead | Stopped |
+| F5-D10 | Market on turn 2: not changed, stopped as asked | On the golden line the match ends in round 1 (the counter knocks the Dummy out). Off it, the match ends in round 2's Yell, and Ascend comes after Yell, so a turn-2 Market is never reached. It would need a tougher Dummy or another deal (the match block), adding a round to the tutorial. | Claude (L15), reported to the lead | Stopped |
+| F5-D11 | Orientation Day's face-off rings its own bell after 1.6 s (2.2 s with reduced motion) | `FaceOff` takes `brief` (the mat passes it only for Orientation Day); Fight!, Enter and Escape still skip it at once. Every other match keeps the 5.2 s ceremony. Presentation only. | The lead; built by Claude (L15) | Done |
+| F5-D12 | The initiative tag ("You go first · Speed 3 vs 1") is lit to read at step 1, and no longer read through the scrim | Under the tour's scrim nothing dimmed can reach 4.5:1: in dark, `--pf-muted` on `--pf-surface-raised` under a 68% scrim composites to about 1.6:1; even `--pf-ink` gets only about 2.3:1. In light it's about 2.9:1. So no token fixes it while it is dimmed. The welcome lesson now rings the tag (a look target, `data-tour="goes-first"`), so it shows at its own contrast at the moment it matters: 5.1:1 in dark and 6.3:1 in light, on its existing tokens. The tag lets taps through (`pointer-events: none`), so the spotlight's reach test now uses its nearest holder that takes taps. | The lead; built by Claude (L15) | Done |
+
 ## Not decided here (for the lead)
 
-- **The hit moment's length with motion on.** The first throw holds the mat about 7 s before the next step at full motion
-  (1.8 s reduced), and Wild Swing's turn about 12 s (4.6 s). That is the impact animation's length; shortening it is a
-  mat-wide motion decision, not an Orientation one.
-- **The face-off before the match.** One tap ("FIGHT!") and about 1.5 s before the first step. Skipping it for Orientation
-  Day changes the match's opening ceremony.
-- **The Upgrade desk on Orientation Day.** Buying (Step 7) opens a full-screen Market sheet; teaching Ascend with a
-  smaller desk is a tour-content and mat decision.
-- **"Speed 3 vs 1" under the scrim in dark.** The initiative tag reads at low contrast while dimmed by the scrim in dark;
-  it is not a lit control, so it was left as is.
+- **Wild Swing on turn 1 and the turn-1 Market** (F5-D9, F5-D10): both need a change to the match block (the deal, the
+  scripted buy or the Dummy's HP), not the tour script.

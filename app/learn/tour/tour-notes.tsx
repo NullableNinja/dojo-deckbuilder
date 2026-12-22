@@ -57,7 +57,7 @@ export function GuideNote({ noteRef, headingRef, place, step, outro, title, guid
     <div className="tour-note-copy">
       <span className="tour-eyebrow">{title}{step && <> · <span className="tour-count">Step {step.number} of {step.total}</span></>}</span>
       <h2 id={ids.titleId} ref={headingRef} tabIndex={-1}>{step?.title ?? "All yours"}</h2>
-      <p id={ids.textId} className={folded ? "sr-only" : undefined}>{step?.text ?? outro}</p>
+      <p id={ids.textId} className={folded ? "sr-only" : undefined}>{step ? [step.text, step.more].filter(Boolean).join(" ") : outro}</p>
       {folded && step?.brief && <p className="tour-brief" aria-hidden="true">{step.brief}</p>}
       {step && <ol className="tour-dots" aria-hidden="true">{Array.from({ length: step.total }, (_, index) => <li key={index} className={index + 1 < step.number ? "is-done" : index + 1 === step.number ? "is-current" : undefined} />)}</ol>}
       <div className="tour-actions">
@@ -79,7 +79,7 @@ export function GuideNote({ noteRef, headingRef, place, step, outro, title, guid
  */
 export function CoachStrip({ noteRef, headingRef, place, step, outro, title, guide, ids, expanded, onExpand, onNext, onPause, onSkip, onFinish }: NoteProps) {
   const action = step ? step.brief ?? step.text : outro;
-  const words = step ? [step.lead, step.text].filter(Boolean).join(" ") : outro;
+  const words = step ? [step.lead, step.text, step.more].filter(Boolean).join(" ") : outro;
   const lesson = step?.lead ?? (step?.brief ? step.text : null);
   const style: CSSProperties = place ? { left: place.left, top: place.top, width: place.width } : { visibility: "hidden" };
   return <section ref={noteRef} className={`tour-coach is-${place?.side ?? "coach-bottom"}${expanded ? " is-open" : ""}`} data-tour-step={ids.id} style={style} aria-labelledby={ids.titleId}>
@@ -89,7 +89,7 @@ export function CoachStrip({ noteRef, headingRef, place, step, outro, title, gui
         <span className="tour-eyebrow">{step ? <span className="tour-count">Step {step.number} of {step.total}</span> : title}<span className="sr-only">, with {guide.name}</span></span>
         <span className="tour-coach-actions">
           <ForwardButton step={step} onNext={onNext} onFinish={onFinish} />
-          {lesson && <button type="button" className="tour-quiet" aria-expanded={expanded} aria-controls={ids.textId} onClick={() => onExpand(!expanded)}>{expanded ? "Less" : "More"}</button>}
+          {(lesson || step?.more) && <button type="button" className="tour-quiet" aria-expanded={expanded} aria-controls={ids.textId} onClick={() => onExpand(!expanded)}>{expanded ? "Less" : "More"}</button>}
           {step && <QuitButtons onPause={onPause} onSkip={onSkip} />}
         </span>
       </div>

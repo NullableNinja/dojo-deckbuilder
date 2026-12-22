@@ -30,11 +30,15 @@ function visible(element: Element) {
  */
 function reachable(element: Element) {
   const box = element.getBoundingClientRect();
+  // A label that lets taps through (pointer-events: none, the initiative tag) is never hit itself: its nearest holder
+  // that takes taps is.
+  let owner = element;
+  while (owner.parentElement && window.getComputedStyle(owner).pointerEvents === "none") owner = owner.parentElement;
   const points = [[0.5, 0.5], [0.25, 0.25], [0.75, 0.25]].map(([x, y]) => [box.left + box.width * x, box.top + box.height * y]);
   return points.some(([x, y]) => {
     if (x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) return true;
     const hit = document.elementsFromPoint(x, y).find((node) => !node.closest(".tour-layer"));
-    return Boolean(hit && element.contains(hit));
+    return Boolean(hit && owner.contains(hit));
   });
 }
 

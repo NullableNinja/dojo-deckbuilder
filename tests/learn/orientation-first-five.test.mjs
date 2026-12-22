@@ -1,0 +1,89 @@
+// Orientation Day's first five minutes (docs/decisions/first-five-minutes.md, the lead's calls of Dec 22): every line the
+// tour shows is short (detail lives behind More), the face-off before the first match rings its own bell soon, and the
+// initiative tag the welcome points at is lit, so it reads at full contrast in both themes instead of under the scrim.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { ALL_TOURS } from "../../app/learn/tour/tours.ts";
+import { TourRunner } from "../../app/learn/tour/tour-runner.ts";
+import { parseTour } from "../../app/learn/tour/tour-script.ts";
+import { startTour } from "../../app/learn/tour/tour-progress.ts";
+import { THEMES, contrast, resolve, tokenOf } from "../helpers/theme-contrast.mjs";
+import { tableMatSource } from "../helpers/mat-source.mjs";
+
+const source = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+const ORIENTATION_TOURS = ALL_TOURS.filter((tour) => tour.id === "first-match");
+const WORD_CAP = 20;
+
+/** Every line an Orientation tour can show on its own (More's detail is opened on purpose, so it is not capped). */
+function visibleLines(tour) {
+  const lines = [["summary", tour.summary], ["outro", tour.outro]];
+  for (const guide of tour.guides) {
+    for (const [id, text] of Object.entries(guide.say ?? {})) lines.push([`${guide.name} on ${id}`, text]);
+    if (guide.outro) lines.push([`${guide.name}'s outro`, guide.outro]);
+  }
+  for (const step of tour.steps) {
+    for (const key of ["text", "brief", "waitText"]) if (step[key]) lines.push([`${step.id}.${key}`, step[key]]);
+    for (const cue of step.cues ?? []) lines.push([`${step.id} cue "${cue.title}".text`, cue.text], [`${step.id} cue "${cue.title}".brief`, cue.brief]);
+  }
+  return lines;
+}
+
+test("every line Orientation Day shows is at most 20 words, in both printings' tour files (lead decision, Dec 22)", () => {
+  assert.equal(ORIENTATION_TOURS.length, 2);
+  for (const tour of ORIENTATION_TOURS) {
+    for (const [where, text] of visibleLines(tour)) {
+      const words = text.trim().split(/\s+/).length;
+      assert.ok(words <= WORD_CAP, `${tour.extra.match.edition} ${where}: ${words} words: "${text}"`);
+    }
+  }
+});
+
+test("the detail a trimmed line gave up is behind More: Belts keeps Ascend and Combos, damage keeps Crumpled, defend keeps DEF", () => {
+  const tour = ORIENTATION_TOURS.find((entry) => entry.extra.match.edition === "second-printing");
+  const step = (id) => tour.steps.find((entry) => entry.id === id);
+  assert.match(step("belt").more, /Ascend[\s\S]*Combo[\s\S]*Momentum/);
+  assert.match(step("damage").more, /Crumpled/);
+  assert.match(step("defend").more, /adds its Guard to your DEF/);
+  assert.match(step("throw-card").more, /printed Power/);
+});
+
+test("a step's More detail reaches the view, its lead-in's first, and steps aside once a cue speaks", () => {
+  const tour = parseTour({ id: "more", version: 1, surface: "mat", title: "M", summary: "s", outro: "o", guide: { name: "G" }, steps: [
+    { id: "lesson", title: "L", text: "Short.", more: "The long part.", advance: "next" },
+    { id: "act", title: "A", text: "Do it.", more: "Why it matters.", cues: [{ when: { fact: "half", is: true }, title: "Half", text: "Nearly.", brief: "Nearly." }], target: { tour: "go" }, advance: { when: { fact: "done", is: true } } },
+  ] });
+  const store = { data: new Map(), getItem(key) { return this.data.get(key) ?? null; }, setItem(key, value) { this.data.set(key, value); } };
+  startTour(tour, store);
+  const runner = new TourRunner(tour, store, { fold: true });
+  runner.settle({ done: false, half: false }, false);
+  assert.equal(runner.view({ done: false, half: false }, false).step.more, "The long part. Why it matters.");
+  assert.equal(runner.view({ done: false, half: true }, false).step.more, null);
+});
+
+test("Orientation Day's face-off rings its own bell soon; every other match keeps the full ceremony", () => {
+  const faceOff = source("app/mat/face-off.tsx");
+  const hold = Number(/export const BRIEF_HOLD_MS = (\d+);/.exec(faceOff)?.[1]);
+  assert.ok(hold > 0 && hold <= 2000, `a short beat (${hold} ms)`);
+  assert.match(faceOff, /const HOLD_MS = 5200;/, "the full face-off is unchanged");
+  assert.match(faceOff, /if \(!brief\) return;\s*const timer = window\.setTimeout\(\(\) => done\.current\(\), BRIEF_HOLD_MS \+ \(still \? BRIEF_STILL_EXTRA_MS : 0\)\);/, "reduced motion gets the same beat plus reading time");
+  assert.match(tableMatSource(), /<FaceOff [^\n]* brief=\{orienting\} /, "only Orientation Day's match is brief");
+});
+
+test("the initiative tag is lit to read at step 1, so it is never read through the scrim, and its words pass 4.5:1 in both themes", () => {
+  for (const tour of ORIENTATION_TOURS) {
+    const welcome = tour.steps.find((step) => step.id === "welcome");
+    assert.ok(welcome.targets.some((target) => target.tour === "goes-first" && target.look), `${tour.extra.match.edition}: the welcome rings the tag`);
+  }
+  assert.match(tableMatSource(), /className=\{`goes-first goes-first--\$\{variant\}[^\n]*data-tour="goes-first"/);
+  // The tag lets taps through (pointer-events: none); the spotlight tests reach through its nearest holder that takes taps.
+  assert.match(source("app/learn/tour/spotlight-measure.ts"), /while \(owner\.parentElement && window\.getComputedStyle\(owner\)\.pointerEvents === "none"\) owner = owner\.parentElement;/);
+  const paper = tokenOf("app/play/goes-first.css", ".goes-first", "background");
+  for (const [theme, tokens] of Object.entries(THEMES)) {
+    for (const selector of [".goes-first > span", ".goes-first"]) {
+      const ink = tokenOf("app/play/goes-first.css", selector, "color");
+      const ratio = contrast(resolve(tokens, `var(${ink})`), resolve(tokens, `var(${paper})`));
+      assert.ok(ratio >= 4.5, `${theme}: ${selector} ${ink} on ${paper} is ${ratio.toFixed(2)}:1`);
+    }
+  }
+});

@@ -6,10 +6,10 @@
   "title": "Orientation Day",
   "summary": "A guided first match against the Crash Test Dummy: one full round and a knockout, about two minutes.",
   "guide": [
-    {"name": "Alice", "say": {"welcome": "That's you, Sensei Ducktape: {hp.me} HP. The Crash Test Dummy has {hp.them}. Take it to 0. I show each opening once; then you make your own.", "counter": "You blocked, so you may strike straight back once a round. That is an opening you made. Counter with Basic Shin Kick!", "finish-it": "Your turn, and the Dummy has {hp.them} HP left. Don't admire it. Press Start attacking, then throw any Attack."}, "outro": "Better. You make your own openings now. Finish the Dummy your way; the Certificate of Orientation is waiting."},
-    {"name": "Bob", "say": {"welcome": "That's you, Sensei Ducktape: {hp.me} HP. The Crash Test Dummy has {hp.them}. Knock it to 0 and you win. I have nowhere else to be until Thursday.", "counter": "You blocked, so you may strike straight back once a round. Best part of a good guard. Counter with Basic Shin Kick!", "finish-it": "Your turn again, and the Dummy has {hp.them} HP left. Press Start attacking, then throw any Attack. I'm not fussy."}, "outro": "There it is. Finish the Dummy your way. Your Certificate of Orientation is waiting, nicer than the one in my desk."},
+    {"name": "Alice", "say": {"welcome": "You're Sensei Ducktape: {hp.me} HP. The Dummy has {hp.them}. Take it to 0. I show each opening once.", "counter": "You blocked, so you may strike straight back once a round: an opening you made. Counter with Basic Shin Kick!", "finish-it": "Your turn, and the Dummy has {hp.them} HP left. Don't admire it. Press Start attacking, then throw any Attack."}, "outro": "Better. You make your own openings now. Finish the Dummy your way; the Certificate of Orientation is waiting."},
+    {"name": "Bob", "say": {"welcome": "You're Sensei Ducktape: {hp.me} HP. The Dummy has {hp.them}. Knock it to 0. I'm free until Thursday.", "counter": "You blocked: strike straight back once a round. Best part of a good guard. Counter with Basic Shin Kick!", "finish-it": "Your turn again, and the Dummy has {hp.them} HP left. Press Start attacking, then throw any Attack. I'm not fussy."}, "outro": "There it is. Finish the Dummy your way. Your Certificate of Orientation beats the one in my desk."},
     {"name": "The Dummy", "say": {"welcome": "(The clipboard reads: \"You: Sensei Ducktape, {hp.me} HP. The Crash Test Dummy: {hp.them}. Knock it to 0 to win.\") Squeak.", "counter": "(Squeak of approval.) You blocked, so you may strike straight back once a round. Counter with Basic Shin Kick!", "finish-it": "(The clipboard reads: \"Dummy: {hp.them} HP left. Press Start attacking, then throw any Attack.\") Squeak."}, "outro": "(The clipboard reads: \"You've got it from here. Finish it your way; the Certificate of Orientation is waiting.\")"},
-    {"name": "Formless", "say": {"welcome": "That's you, Sensei Ducktape: {hp.me} HP. The Crash Test Dummy has {hp.them}. Bring it to 0. Each turn asks a question; I will show you how to answer.", "counter": "You blocked, and the question turned around. Once a round you may strike straight back: counter with Basic Shin Kick!", "finish-it": "Your turn again. The Dummy has {hp.them} HP left. Press Start attacking, then throw any Attack: the answer is yours."}, "outro": "You have the shape of it now. Finish the Dummy your way; the Certificate of Orientation is waiting."}
+    {"name": "Formless", "say": {"welcome": "You are Sensei Ducktape: {hp.me} HP. The Dummy has {hp.them}. Bring it to 0. Each turn asks a question.", "counter": "You blocked, and the question turned around. Once a round you may strike straight back: counter with Basic Shin Kick!", "finish-it": "Your turn again. The Dummy has {hp.them} HP left. Press Start attacking, then throw any Attack: the answer is yours."}, "outro": "You have the shape of it now. Finish the Dummy your way; the Certificate of Orientation is waiting."}
   ],
   "outro": "You've got it from here. Finish the Dummy off your way; the Certificate of Orientation is waiting.",
   "match": {
@@ -39,7 +39,7 @@
       "id": "welcome",
       "title": "Welcome to the mat",
       "text": "That's you, Sensei Ducktape: {hp.me} HP. The Crash Test Dummy has {hp.them}. Knock it down to 0 and you win.",
-      "target": [{ "tour": "hud-self", "look": true }, { "tour": "hud-opponent", "look": true }],
+      "target": [{ "tour": "hud-self", "look": true }, { "tour": "hud-opponent", "look": true }, { "tour": "goes-first", "look": true }],
       "showIf": { "all": [{ "fact": "round", "is": 1 }, { "fact": "attacksThrown", "is": 0 }] },
       "advance": "next"
     },
@@ -73,7 +73,7 @@
     {
       "id": "damage",
       "title": "How damage works",
-      "text": "Card {lastAttack.card} + your ATK {lastAttack.atk} − the Dummy's DEF {lastAttack.def} = {lastAttack.damage} damage. The Dummy is down to {hp.them} HP.",
+      "text": "Card {lastAttack.card} + ATK {lastAttack.atk} − DEF {lastAttack.def} = {lastAttack.damage} damage. The Dummy is down to {hp.them} HP.",
       "target": { "tour": "clash-result", "look": true },
       "showIf": { "all": [{ "fact": "phase", "is": "player-yell" }, { "fact": "attacksThrown", "is": 1 }] },
       "advance": "next"
@@ -81,7 +81,8 @@
     {
       "id": "wild-swing",
       "title": "Pick a zone",
-      "text": "Attacks strike High, Mid or Low, and a Defense only blocks its own zone. Wild Swing can go anywhere: throw it, then pick a zone.",
+      "text": "Attacks strike High, Mid or Low; a Defense blocks only its own zone. Throw Wild Swing, then pick a zone.",
+      "more": "Wild Swing can go anywhere.",
       "brief": "Tap Wild Swing again to throw it, then pick a zone.",
       "target": [{ "tour": "hand-card", "card": "DDB-STA-CORE-011" }, { "tour": "standing-card", "card": "DDB-STA-CORE-011" }, { "tour": "dock-use" }, { "tour": "choice-attack-zone" }],
       "showIf": { "all": [{ "fact": "phase", "is": "player-yell" }, { "any": [{ "fact": "hand", "has": "DDB-STA-CORE-011" }, { "fact": "pendingKind", "is": "attack-zone" }] }] },
@@ -90,7 +91,7 @@
     {
       "id": "practice",
       "title": "Spare Defense? Practice it",
-      "text": "Once a turn you can Practice a Defense you won't need: it turns into Focus, the money you spend in Ascend. Tap Low Guard, then tap it again.",
+      "text": "Once a turn, Practice a Defense you won't need: it becomes Focus to spend in Ascend. Tap Low Guard twice.",
       "brief": "Tap Low Guard again to Practice it into Focus.",
       "target": [{ "tour": "hand-card", "card": "DDB-STA-CORE-010" }, { "tour": "standing-card", "card": "DDB-STA-CORE-010" }, { "tour": "dock-use" }],
       "showIf": { "all": [{ "fact": "phase", "is": "player-yell" }, { "fact": "hand", "has": "DDB-STA-CORE-010" }] },
@@ -108,7 +109,7 @@
     {
       "id": "buy",
       "title": "The Market",
-      "text": "You have {focus} Focus. Buy Certified Palm Stamp. Bought cards join your discard pile and come back when your deck reshuffles.",
+      "text": "You have {focus} Focus. Buy Certified Palm Stamp. It joins your discard pile and returns when your deck reshuffles.",
       "brief": "Buy Certified Palm Stamp: it joins your discard pile.",
       "target": { "tour": "market-card", "card": "DDB-ATK-CORE-010" },
       "showIf": { "all": [{ "fact": "round", "is": 1 }, { "fact": "phase", "is": "player-ascend" }, { "fact": "purchases", "is": 0 }] },
@@ -119,7 +120,8 @@
     {
       "id": "belt",
       "title": "Belts",
-      "text": "Every Attack and every Defense earns XP: you have {xp}. Earn enough and you are promoted to your next Belt, right here in Ascend.",
+      "text": "Every Attack and Defense earns XP: you have {xp}. Earn enough and you are promoted to your next Belt.",
+      "more": "Promotions happen right here in Ascend.",
       "target": { "tour": "desk-tab-belt", "look": true },
       "showIf": { "all": [{ "fact": "round", "is": 1 }, { "fact": "phase", "is": "player-ascend" }, { "fact": "deskOpen", "is": true }] },
       "advance": "next"
@@ -136,7 +138,8 @@
     {
       "id": "defend",
       "title": "Incoming!",
-      "text": "The Dummy swings High. Block with High Guard: it adds its Guard to your DEF and you take 0. Or press Take the hit and lose 2 HP. Either is fine.",
+      "text": "The Dummy swings High. Block with High Guard and you take 0, or Take the hit and lose 2 HP.",
+      "more": "High Guard adds its Guard to your DEF. Either choice is fine.",
       "brief": "Press Guard with High Guard, or Take the hit (2 HP).",
       "target": [{ "tour": "incoming", "look": true }, { "tour": "hand-card", "card": "DDB-STA-CORE-009" }, { "tour": "standing-card", "card": "DDB-STA-CORE-009" }, { "tour": "dock-use" }, { "tour": "dock-guard" }, { "tour": "dock-decline" }],
       "showIf": { "all": [{ "fact": "over", "is": false }, { "fact": "attacksTaken", "is": 0 }] },

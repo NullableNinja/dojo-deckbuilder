@@ -62,6 +62,7 @@
         "title": { "type": "string", "minLength": 1 },
         "text": { "type": "string", "minLength": 1, "description": "One or two short sentences. {fact.path} placeholders are filled from live facts." },
         "brief": { "type": "string", "minLength": 1, "description": "The action in one short line, shown when the note folds to a strip (no room beside a standing card)." },
+        "more": { "type": "string", "minLength": 1, "description": "Detail shown only behind the coach strip's More, so the step's own text stays short." },
         "target": { "oneOf": [{ "$ref": "#/definitions/target" }, { "type": "array", "items": { "$ref": "#/definitions/target" } }] },
         "advance": { "oneOf": [{ "const": "next" }, { "type": "object", "required": ["when"], "additionalProperties": false, "properties": { "when": { "$ref": "#/definitions/condition" } } }] },
         "waitFor": { "$ref": "#/definitions/condition" },
