@@ -23,7 +23,8 @@ test("Home on a phone says its standing once, in the lobby strip, and files Card
   assert.match(folder, /<HomeForgeFive oriented=\{oriented\} inFolder \/>/);
   // The strip's seal links to the one Dojo Record, the Collection's Record tab; the packs chip shows only while tickets wait.
   const strip = read("app/home/home-strip.tsx");
-  assert.match(strip, /<a className="home-strip-record" href=\{serializeRoute\(DOJO_RECORD_ROUTE\)\}>/);
+  // A link to the Dojo Record once it opens (with the Collection); before then the player's own level, plain (mode-link.tsx).
+  assert.match(strip, /<ModeLink route=\{DOJO_RECORD_ROUTE\} className="home-strip-record"/);
   assert.match(strip, /[{:]\s*packs && <StatChip href=\{serializeRoute\(\{ page: "collection", tab: "packs" \}\)\}/);
   assert.match(strip, /\{firstPack\.offered\s*\? <button type="button" className="home-strip-chip" onClick=\{firstPack\.open\}/, "a new career's first pack, when on offer, opens from the same chip (content/packs.json boosterRules.firstPack)");
   assert.match(shell, /useNearViewport<HTMLDivElement>\("240px 0px", focused\)/);
@@ -99,7 +100,7 @@ test("the Collection is one folder with the Pack Counter first, and how Merit is
   assert.doesNotMatch(page, /StarterKit|TodaysFiling/, "no Starter Kit requisition and no second Card of the Day (Home has it)");
   assert.match(page, /\{tab === "supply" && <>\s*\{!summary\.readOnly && <SupplyCabinet state=\{state\} \/>\}\s*<FoilDrawDesk \/>/);
   // One tap from the page head: turn to the Dojo Record and unfold the table there.
-  assert.match(page, /className="text-link collection-earn-link" onClick=\{onShowEarning\}>How Merit is earned/);
+  assert.match(page, /className="text-link collection-earn-link" onClick=\{onShowEarning\}><span className="collection-earn-long">How <\/span>Merit<span className="collection-earn-long"> is earned<\/span>/);
   assert.match(page, /<CollectionHeading [^>]*onShowEarning=\{showEarning\}/);
   assert.match(page, /const showEarning = \(\) => \{ chooseTab\("record"\); setEarnOpen\(true\);/);
   // The Dojo Record and Unlocks tabs are their own sections (app/collection/collection-record.tsx, collection-unlocks.tsx).
@@ -164,7 +165,7 @@ test("Collection's Series and Wardrobe show eight or fewer inline and open the r
 test("mobile audit batch 5: Duel and Replay fit a phone, a watched replay can be left, two tags readable", () => {
   // mat-1: single-column grids that cannot grow to their widest child (the paste row widened #duel and #replay to 406px).
   assert.match(read("app/play/friends.css"), /\.friends-page \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/);
-  assert.match(read("app/replay/incident-report.css"), /\.replay-page \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/);
+  assert.match(read("app/replay/replay-page.css"), /\.replay-page \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/);
   assert.match(read("app/ui/paste-field.css"), /\.replay-paste \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/);
   // mat-2: a watch-it-back reel has a 44px close button and closes on a backdrop tap; filed reels do not.
   const reel = read("app/mat/bout-reel-dialog.tsx");
@@ -191,14 +192,14 @@ test("mobile audit batch 6: compact notes on phones, the Building Notice says it
 
 test("mobile audit batch 7: the phone mat, reference pages and Collection keep real text at 12px and nothing cut", () => {
   const mat = read("app/mat/phone-mat.css");
-  for (const rule of [".phone-mat .pm-status", ".phone-mat .pm-focus small", ".phone-mat .pm-belt", ".phone-mat .pm-round small", ".phone-mat .pm-dock-status span", ".phone-mat .pm-incoming span"]) {
+  for (const rule of [".phone-mat .pm-status", ".phone-mat .pm-focus small", ".phone-mat .pm-belt", ".phone-mat .pm-round small", ".phone-mat .pm-incoming span"]) {
     const line = mat.split("\n").find((entry) => entry.startsWith(`${rule} {`));
     assert.ok(line, rule);
     assert.doesNotMatch(line, /\b(7|8|9|10|11)px/, `${rule} has no sub-12px type (mat-3)`);
   }
   // mat-4, under W1-01: the one-row strip shows the first effect and how many more; the Stats sheet lists every one whole.
-  assert.match(read("app/mat/phone-mat.tsx"), /\{statuses\.length > 1 && <span className="pm-status">\+\{statuses\.length - 1\}<\/span>\}/, "the strip says how many more effects");
-  assert.match(read("app/mat/phone-stat-glossary.tsx"), /\{statuses\.map\(\(status\) => <li key=\{status\}>\{status\}<\/li>\)\}/, "the sheet lists every effect, never cut");
+  assert.match(read("app/mat/phone-mat.tsx"), /\{statuses\.length > 1 && <button type="button" className="pm-status-more"[^>]*><span className="pm-status">\+\{statuses\.length - 1\}<\/span><\/button>\}/, "the strip says how many more effects (M1: a pill on the portrait that opens Stats)");
+  assert.match(read("app/mat/phone-stat-glossary.tsx"), /\{statuses\.map\(\(status\) => <li key=\{status\}><StatusWords label=\{status\} \/><\/li>\)\}/, "the sheet lists every effect, never cut (each name explains itself, SN-121)");
   assert.match(read("app/learn/fundamentals.css"), /\.exam-file \.page-tabs button small \{ display: block; color: currentColor; opacity: \.8; font-size: 12px;/);
   assert.match(read("app/collection/cosmetics.css"), /\.wardrobe-item\.is-locked > :first-child \{ opacity: \.45; filter: grayscale\(1\); \}/);
   assert.doesNotMatch(read("app/collection/cosmetics.css"), /\.wardrobe-item\.is-locked \{[^}]*opacity/, "locked text keeps full contrast (collection-9)");
@@ -266,7 +267,7 @@ test("mobile audit batch 11: the tour holds the page between steps, the FFA ring
 test("mobile audit batch 12: coach call fits, Boss named, slimmer landscape bars, one clear button, Top steps aside", () => {
   assert.match(read("app/today/quarterly-review.css"), /\.bout-reel:has\(\.qr-call\) \.reel-standee img \{ height: clamp\(80px, 13vh, 120px\); \}/, "the three plans fit a short phone (ladder-5)");
   assert.match(read("app/today/quarterly-review.css"), /@media \(max-height: 500px\) and \(orientation: landscape\) \{\n  \.qr-call-plans \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \}/, "sideways, the plans sit side by side");
-  assert.match(phoneMatSource(), /const seatLabel = seat\.isBoss \? bossTitle\(game\) : phoneSeatLabel\(\{ side, name, title, kicker, rank \}\)/, "the Boss keeps its stage line, with a separate identity for each other seat (app/mat/seat-label.ts)");
+  assert.match(phoneMatSource(), /const seatLabel = seat\.isBoss \? bossTitle\(game\) : phoneSeatLabel\(\{ side, name, title, kicker \}\)/, "the Boss keeps its stage line, with a separate identity for each other seat (app/mat/seat-label.ts)");
   assert.match(read("app/play/play-stepper.css"), /body \.play-ready \{ padding-block: 4px; gap: 10px; \}/, "a slim ready bar sideways (mat-6)");
   assert.match(read("app/ui/globals.css"), /\.search-box input\[type="search"\]::-webkit-search-cancel-button \{ -webkit-appearance: none; appearance: none; \}/, "one clear button (reference-10)");
   assert.match(read("app/ui/globals.css"), /:root\[data-app-route="jobs"\] \.back-to-top \{ display: none; \}/, "Top stays off the Job Board's buttons (ladder-7)");

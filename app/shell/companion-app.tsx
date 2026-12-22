@@ -15,6 +15,7 @@ import { FIGHTER_CARDS, type IndexedFighter } from "../cards/card-index.ts";
 import { PAPER_FU_TOAST_EVENT, type PaperFuToastDetail } from "../platform/paper-fu-events";
 import { paperScrollBehavior, ToastContext, usePaperToast, type ToastInput, type ToastKind } from "../ui/paper-toast-context";
 import { LeadActions, MobileDojoHome } from "../home/mobile-dojo-home";
+import { NextGoal } from "../home/home-goal";
 import { homeLead, type GuestFighter, type OrientationOffer } from "../home/home-lead";
 import { ModeGate, packsLockedAt, useModeAccess } from "../play/mode-gate";
 import { awaitingReveal } from "../play/mode-reveal";
@@ -260,7 +261,7 @@ function FighterStandee({ fighter, side }: { fighter: StageFighter; side: "left"
  */
 function deskLiveStrip(): DeskLive {
   const match = readSavedMatch();
-  if (match) return { eyebrow: "Pick up where you left off", title: `${match.label} · your match is waiting`, artUrl: HOME_FIGHTER_BY_ID.get(match.fighterId)?.art, route: { page: "playtest" } };
+  if (match) return { eyebrow: "Pick up where you left off", title: `${match.label} · your match is waiting`, artUrl: HOME_FIGHTER_BY_ID.get(match.fighterId)?.art, route: { page: "playtest", resume: true } };
   const story = sagaStatus().active;
   if (story) return { eyebrow: "Pick up where you left off", title: `Story Mode · ${sagaRunLine(story)}`, artUrl: story.fighterId ? HOME_FIGHTER_BY_ID.get(story.fighterId)?.art : undefined, route: { page: "campaigns", story: { view: "board" } } };
   if (needsOrientation()) return { eyebrow: "Start here", title: "Your first match", introductory: true, route: { page: "playtest" } };
@@ -321,6 +322,7 @@ function HomeView({ goTo, displayName, avatar, pictureSrc }: { goTo: (view: View
   const opponent = lead.guest ? guestStandee(lead.guest) : lead.opponentId ? HOME_FIGHTER_BY_ID.get(lead.opponentId) : undefined;
   return <main className="home-v3">
     {/* 1. The player's own game: two paper standees (or one) on a cut-paper stage, and one action. */}
+    {!compact && <div className="shell"><NextGoal /></div>}
     {compact ? <MobileDojoHome hero={hero} lead={lead} /> : <section className="bout" aria-labelledby="bout-title">
       {lead.intro && <ShellHold reason="intro" />}
       <div className="bout-stage" aria-hidden="true"><span className="bout-burst" /><span className="bout-curtain bout-curtain--left" /><span className="bout-curtain bout-curtain--right" /><span className="bout-floor" /></div>

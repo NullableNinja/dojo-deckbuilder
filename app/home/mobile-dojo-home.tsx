@@ -13,6 +13,7 @@ import officeArt from "../assets/locations/backdrops/office-cubicle-maze.webp";
 import storyArt from "../assets/locations/backdrops/corporate-conference-room.webp";
 import { CutoutArt, FighterArt } from "./home-fighter-art";
 import { HomeStrip } from "./home-strip";
+import { NextGoal } from "./home-goal";
 import { TodaysWork } from "./home-work";
 import "./mobile-dojo-home.css";
 
@@ -44,6 +45,7 @@ export function MobileDojoHome({ hero, lead }: { hero: HomeHero; lead: HomeLead 
   const otherLadder = lead.route.page !== "fieldtest" && shown("fieldtest") ? ladder.active : null;
   return <section className="mobile-dojo-home shell" aria-label="Dojo home">
     <HomeStrip />
+    <NextGoal />
     <section className="mobile-dojo-feature" aria-labelledby="mobile-dojo-title">
       {lead.intro && <ShellHold reason="intro" />}
       <div className="mobile-dojo-feature-art" aria-hidden="true">
@@ -70,7 +72,7 @@ export function MobileDojoHome({ hero, lead }: { hero: HomeHero; lead: HomeLead 
     {/* Story Mode and the Job Board live in Today now; a lone last link spans the row (no orphan). */}
     <nav className="mobile-dojo-files" aria-label="More ways to play">
       {shown("cases") && <a href={serializeRoute({ page: "cases" })}>Boss Blitz Cases <span aria-hidden="true">→</span></a>}
-      {lead.route.page !== "playtest" && <a href={serializeRoute({ page: "playtest" })}>Quick Duel <span aria-hidden="true">→</span></a>}
+      <a href={serializeRoute({ page: "playtest" })}>Quick Duel <span aria-hidden="true">→</span></a>
       {lead.route.page !== "fieldtest" && !otherLadder && shown("fieldtest") && <a href={serializeRoute({ page: "fieldtest" })}>Corporate Ladder <span aria-hidden="true">→</span></a>}
       {shown("duel") && <a href={serializeRoute({ page: "duel" })}>Fight a Friend <span aria-hidden="true">→</span></a>}
     </nav>

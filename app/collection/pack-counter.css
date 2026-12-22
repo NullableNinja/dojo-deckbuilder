@@ -38,6 +38,8 @@
   .pack-counter-missing { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
   .pack-counter-missing a { display: flex; align-items: center; color: var(--pf-ink); }
   /* UX-15: the counter's one button runs the panel's full width under the meter and the bag. */
+  .pack-counter-hero .button.pack-counter-open { border-color: var(--pf-action-on-stage); color: var(--pf-on-action-on-stage); background: var(--pf-action-on-stage); }
+  .pack-counter-hero .button.pack-counter-open:hover { background: color-mix(in srgb, var(--pf-action-on-stage) 82%, #fff); }
   .pack-counter-open { grid-column: 1 / -1; display: grid !important; justify-items: start; gap: 4px; width: 100%; min-height: 60px; padding: 10px 18px; text-align: left; }
   .pack-counter-open.is-one-line { justify-items: center; padding-inline: 12px; text-align: center; }
   .pack-counter-open.is-one-line > span { font-size: clamp(18px, 5vw, 26px); white-space: nowrap; }
@@ -94,6 +96,9 @@
   .collection-score summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
   .collection-score small { display: block; max-width: 36ch; color: var(--pf-ink-soft); font-size: 13px; line-height: 1.4; }
   .pack-card-face > img { width: 100%; height: 100%; object-fit: contain; }
+  /* What's in this pack: the dealer's own promises (app/collection/pack-contents.ts), in sentence case, quieter than the count. */
+  .pack-counter-contents { max-width: 46ch; margin: 0; color: color-mix(in srgb, var(--pf-on-ink) 82%, transparent); font-size: 13px; line-height: 1.45; }
+  .pack-counter-contents b { display: block; color: var(--pf-brass-on-ink); font: 700 12px/1.3 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; }
 }
 
 @layer responsive {
@@ -103,8 +108,15 @@
     .pack-counter-hero { container-type: inline-size; grid-template-columns: minmax(0, 1fr); justify-items: stretch; padding: 18px 14px; gap: 12px; }
     .pack-counter-bag { justify-self: center; padding: 6px 0 2px; touch-action: pan-y; transform: rotate(3deg); }
     /* 70% of the screen, but never wider than the counter itself (a 360px phone's counter is narrower than 70vw + tilt). */
-    .pack-counter-bag .paper-bag { --bag-w: min(70vw, 260px, 78cqi); }
+    .pack-counter-bag .paper-bag { --bag-w: min(70vw, 260px, 78cqi, max(150px, (100dvh - 572px) * .68)); }
     .pack-counter-step { display: flex; align-items: center; justify-content: center; gap: 10px; }
+    /* G1: the bag and its button share the first screen. The bag also shrinks with a short screen (the 572px is what
+       sits above and below it: the bars, the page head, the tabs, the series lines and the button); the "Pack Counter"
+       eyebrow is said only to screen readers (the bar and the tab already name the page); the wallet is one line of
+       short chips ("3 Tickets"; "Booster" stays in the accessible text). */
+    .pack-counter-copy .eyebrow, .pack-counter-chip-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .pack-counter-wallet { flex-wrap: nowrap; }
+    .pack-counter-chip { white-space: nowrap; }
   }
   /* Phones, upright or on their side: the one action rides pinned above the tab bar while the counter is on screen
      (the shell's one pinned bottom, W1-07), so a 390×844 phone opens a pack without scrolling. */

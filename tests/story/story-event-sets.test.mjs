@@ -3,7 +3,7 @@
 // may carry perks. Which sets are on is fixed when a run starts, so replays match. No set is named in code.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { demoRaw, CATALOG } from "../helpers/story-fixtures.mjs";
+import { demoRaw, unstagedRaw, CATALOG } from "../helpers/story-fixtures.mjs";
 import { indexPackage } from "../../engine/story/package.mjs";
 import { activeEventSets, inWindow } from "../../engine/story/event-sets.mjs";
 import { createChapterRun, replay } from "../../engine/story/chapter-run.mjs";
@@ -73,9 +73,9 @@ test("the sets a run began with are kept on it, so a replay deals the same event
 });
 
 test("local events unlock for new runs without changing earlier chapter deals", () => {
-  const raw = demoRaw();
-  const chapter = raw.chapters.find(({ chapter }) => chapter.id === "ch-040-1");
-  const options = { arcId: "arc-040", chapterId: chapter.chapter.id, seed: 211 };
+  const raw = unstagedRaw(); // a later act's chapter, staging off: what its events do once it ships
+  const chapter = raw.chapters.find(({ chapter }) => chapter.id === "ch-002-1");
+  const options = { arcId: "arc-002", chapterId: chapter.chapter.id, seed: 211 };
   assert.ok(chapter.chapter.events.newRunMix.chapter > 0);
   const env = envOf(raw);
   const legacy = structuredClone(raw);

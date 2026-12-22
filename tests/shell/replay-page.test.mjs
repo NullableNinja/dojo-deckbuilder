@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
 test("the Replay page's rows never stretch to the page height", () => {
-  assert.match(read("app/replay/incident-report.css"), /\.replay-page \{ display: grid; grid-template-columns: minmax\(0, 1fr\); align-content: start;/);
+  assert.match(read("app/replay/replay-page.css"), /\.replay-page \{ display: grid; grid-template-columns: minmax\(0, 1fr\); align-content: start;/);
 });
 
 test("the paste field is a paper box at every width, not only on phones", () => {

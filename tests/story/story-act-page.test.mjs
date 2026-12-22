@@ -24,6 +24,7 @@ test("closing Act I files its page; no other Act I completion does", () => {
   const page = actPageClosedBy(PKG, saga, win(saga, "ch-005-1"));
   assert.equal(page.act, "I");
   assert.equal(page.title, "Act I filed");
+  assert.equal(page.comingSoon, null, "Act II is live (Davey's case, S3): the page sends the player on");
   assert.equal(page.lines.length, 4);
   assert.ok(page.lines.every((line) => line.length <= 140));
 });
@@ -41,7 +42,8 @@ test("the page comes first, with one docked step on to the arc complete, and its
   assert.match(read("app/story/story-finale.tsx"), /if \(view\.filed && !pageRead\) return <SagaActFiled page=\{view\.filed\} onContinue=\{\(\) => setPageRead\(true\)\} \/>;\s*return <SagaArcComplete /);
   assert.match(read("app/story/story-home.tsx"), /<SagaFinale key=\{celebrating\.arcId\} view=\{celebrating\}/, "keyed by arc: each finale starts on its page");
   const page = read("app/story/story-act-filed.tsx");
-  assert.match(page, /<div className="saga-sheet-actions is-docked">\s*<button type="button" className="saga-primary" onClick=\{onContinue\}>Continue<\/button>/);
+  // The one step on, with the next act named when it is still coming soon (engine/story/availability.mjs).
+  assert.match(page, /<div className="saga-sheet-actions is-docked">\s*\{page\.comingSoon && <p className="saga-note is-on-ink">Act \{page\.comingSoon\}: coming soon\.<\/p>\}\s*<button type="button" className="saga-primary" onClick=\{onContinue\}>Continue<\/button>/);
   assert.match(page, /<h1 id="saga-act-filed-title" ref=\{headingRef\} tabIndex=\{-1\}>/, "focus lands on the page's heading");
   assert.match(page, /<b className="saga-act-filed-stamp" aria-hidden="true">Filed<\/b>/);
   assert.match(read("app/story/story.css"), /@media \(prefers-reduced-motion: no-preference\) \{ :root:not\(\[data-motion="reduced"\]\) \.saga-act-filed-stamp \{ animation:/);

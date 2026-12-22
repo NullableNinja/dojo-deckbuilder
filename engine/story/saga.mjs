@@ -3,6 +3,7 @@
 // A lost chapter files its consolation (consolation.mjs): the next try's head start, a shard toward the protagonist's
 // next unit of the Forge's material, and its Torn Page. Pure and framework-free: the app reads and writes localStorage
 // around these functions.
+import { actIsLive, arcLive, nextComingSoonAct } from "./availability.mjs";
 import { retryFrom } from "./consolation.mjs";
 import { betterReceipt } from "./types.mjs";
 import { nightsOf } from "./night-shift.mjs";
@@ -323,16 +324,19 @@ function sagaFacts(saga, worldFlags = worldOf(saga).flags) {
 }
 
 /**
- * The Saga's arcs in order, as the spine and the arc screen show them: whether each is open (its `opensAfter` holds) and
- * complete, and its chapters: won, playable (written, with a board) and open (playable, and the chapter before it won).
+ * The Saga's arcs in order, as the spine and the arc screen show them: whether each is open (live, and its `opensAfter`
+ * holds or it was started), coming soon (not live: availability.mjs), complete, and its chapters: won, playable (written,
+ * with a board) and open (playable, and the chapter before it won). `staged: false` reads the gates alone, as if
+ * every arc were live (what a completion would open once later acts ship).
  */
-export function sagaSpine(pkg, saga) {
+export function sagaSpine(pkg, saga, { staged = true } = {}) {
   const facts = sagaFacts(saga);
   return (pkg.meta.saga?.arcs ?? [...pkg.arcs.keys()]).map((id) => pkg.arcs.get(id)).filter(Boolean).map((arc) => {
     const arcSave = saga.arcs[arc.id];
     const continuing = (saga.run?.arcId === arc.id && !saga.run.night) || saga.parkedRun?.arcId === arc.id;
     const started = continuing || arcSave?.complete || Object.keys(arcSave?.chapters ?? {}).length > 0;
-    const open = started || conditionMet(arc.opensAfter, facts);
+    const comingSoon = staged && !arcLive(pkg, arc.id);
+    const open = !comingSoon && (started || conditionMet(arc.opensAfter, facts));
     let previousWon = true;
     const chapters = arc.chapters.map((id) => {
       const won = Boolean(arcSave?.chapters?.[id]?.won);
@@ -341,20 +345,26 @@ export function sagaSpine(pkg, saga) {
       previousWon = won;
       return entry;
     });
-    return { id: arc.id, open, complete: Boolean(arcSave?.complete), won: chapters.filter((chapter) => chapter.won).length, chapters };
+    return { id: arc.id, open, comingSoon, complete: Boolean(arcSave?.complete), won: chapters.filter((chapter) => chapter.won).length, chapters };
   });
 }
 
 /**
- * The acts a Saga change opened: an act with no open arc before and some after, with how many of its arcs are open now
- * (the arc complete screen's "Act II is open"). Read from the spine, so the act gates stay the data's.
+ * The acts a Saga change opened: an act with no open arc before and some after, with how many of its arcs the player
+ * can play now (the arc complete screen's "Act II is open"). Which acts opened is read from the spine's gates alone, so
+ * an act still coming soon is reached too (`comingSoon`: the screen says so instead of sending the player in); the count
+ * applies the coming-soon gate, so an act shipping case by case never promises arcs that are not live yet.
  */
 export function actsOpened(pkg, before, after) {
   const actOf = (arc) => pkg.arcs.get(arc.id)?.act;
-  const openBefore = new Set(sagaSpine(pkg, before).filter((arc) => arc.open).map(actOf));
+  const ungated = { staged: false };
+  const openBefore = new Set(sagaSpine(pkg, before, ungated).filter((arc) => arc.open).map(actOf));
   const opened = new Map();
-  for (const arc of sagaSpine(pkg, after)) if (arc.open && actOf(arc) && !openBefore.has(actOf(arc))) opened.set(actOf(arc), (opened.get(actOf(arc)) ?? 0) + 1);
-  return [...opened].map(([act, arcs]) => ({ act, arcs }));
+  for (const arc of sagaSpine(pkg, after, ungated)) {
+    if (!arc.open || !actOf(arc) || openBefore.has(actOf(arc))) continue;
+    opened.set(actOf(arc), (opened.get(actOf(arc)) ?? 0) + (arcLive(pkg, arc.id) ? 1 : 0));
+  }
+  return [...opened].map(([act, arcs]) => ({ act, arcs, comingSoon: !actIsLive(pkg.meta.saga, act) }));
 }
 
 /**
@@ -366,7 +376,7 @@ export function arcHandoff(pkg, saga, arcId) {
   const facts = sagaFacts(saga);
   for (const next of pkg.arcs.get(arcId)?.next ?? []) {
     const to = pkg.arcs.get(next.arcId);
-    if (!to || !conditionMet(next.when, facts) || !conditionMet(to.opensAfter, facts)) continue;
+    if (!to || !arcLive(pkg, to.id) || !conditionMet(next.when, facts) || !conditionMet(to.opensAfter, facts)) continue;
     const chapterId = next.chapterId ?? to.chapters.find((id) => pkg.chapters.get(id)?.playable);
     if (!chapterId) continue;
     return { arcId: to.id, chapterId, protagonistId: to.protagonistId, title: to.title, tease: next.tease ?? to.tease ?? null, scene: next.scene ?? null, stamp: next.stamp ?? null };
@@ -459,15 +469,16 @@ export function reassignRun(saga) {
 /**
  * "Next on the docket" (framework §6.5, SM2-160): what the Saga would have the player do next, the same line wherever it
  * is shown (Home, the receipt). The run in progress (with its snapshot, so nothing is replayed); else the first open
- * chapter not yet won, in the Saga's order; else, with every written chapter won, `caught-up`.
+ * chapter not yet won, in the Saga's order; else, with every live chapter won, `caught-up`, with the first act still
+ * coming soon (`comingSoon`, or null), so the line can say what is next without pointing into it.
  */
 export function nextOnDocket(pkg, saga) {
   const run = saga?.run;
-  if (run?.arcId && run?.chapterId && pkg.chapters.has(run.chapterId)) return { kind: run.night ? "night" : "run", arcId: run.arcId, chapterId: run.chapterId, snapshot: run.snapshot ?? null };
+  if (run?.arcId && run?.chapterId && pkg.chapters.has(run.chapterId) && arcLive(pkg, run.arcId)) return { kind: run.night ? "night" : "run", arcId: run.arcId, chapterId: run.chapterId, snapshot: run.snapshot ?? null };
   for (const arc of sagaSpine(pkg, saga)) {
     if (!arc.open || arc.complete) continue;
     const next = arc.chapters.find((chapter) => chapter.open && !chapter.won);
     if (next) return { kind: "chapter", arcId: arc.id, chapterId: next.id, snapshot: null };
   }
-  return { kind: "caught-up", arcId: null, chapterId: null, snapshot: null };
+  return { kind: "caught-up", arcId: null, chapterId: null, snapshot: null, comingSoon: nextComingSoonAct(pkg) };
 }

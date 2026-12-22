@@ -4,7 +4,7 @@
 // previews behind a level-up, the pay printed on each way into a bout, and the save's reconciling and carry-over.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { demoEnv, demoRaw } from "../helpers/story-fixtures.mjs";
+import { demoEnv, demoRaw, unstagedEnv } from "../helpers/story-fixtures.mjs";
 import { bossPreview, createChapterRun, describe, legalActions, replay, step, BRANCH_LOOK } from "../../engine/story/chapter-run.mjs";
 import { boutPrizes, fileBout } from "../../engine/story/bouts.mjs";
 import { settleIous } from "../../engine/story/spaces.mjs";
@@ -273,7 +273,8 @@ test("Gold Stars pay once across a package that renames its chapters", () => {
 });
 
 test("a won chapter offers a Keepsake and a card to carry, and the arc's next chapter starts with them", () => {
-  // An arc of several chapters (Act II is not yet told as cases): Bobby's first two.
+  // An arc of several chapters (Act II is not yet told as cases, and is coming soon): Bobby's first two, staging off.
+  const ENV = unstagedEnv();
   const store = memoryStorage();
   let saga = startRun(ENV, readSaga(store), "arc-031", "ch-031-1", 9);
   const state = playUntil(ENV, runState(ENV, saga.run), () => false, 2000);
@@ -354,24 +355,42 @@ test("the text budget (S1-15): every Act I case's stop shows four boxes or fewer
   assert.equal(steve.filter((beat) => beat.when).length, 2);
 });
 
+test("Act II's key line hands off case by case, and never into a case still coming soon", () => {
+  const PKG = demoEnv().pkg;
+  const win = (saga, arcId, chapterId) => recordChapterResult(PKG, saga, { arcId, chapterId, won: true }).saga;
+  const actOne = [["arc-parry", "parry-1"], ["arc-bento", "bento-1"], ["arc-006", "ch-006-1"], ["arc-033", "ch-033-1"], ["arc-005", "ch-005-1"]]
+    .reduce((saga, [arcId, chapterId]) => win(saga, arcId, chapterId), emptySaga(PKG));
+  const daveyFiled = win(actOne, "arc-040", "ch-040-1");
+  assert.equal(arcHandoff(PKG, daveyFiled, "arc-040")?.arcId, "arc-007", "Davey's case hands off to C-07's");
+  const c07Filed = win(daveyFiled, "arc-007", "ch-007-1");
+  assert.equal(arcHandoff(PKG, c07Filed, "arc-007"), null, "while the Rebooter's case is coming soon, C-07's hands off to nothing");
+  assert.equal(arcHandoff(unstagedEnv().pkg, c07Filed, "arc-007")?.arcId, "arc-036", "with staging off, it names the Rebooter");
+});
+
 test("retention: every Act I case names the next lead when it completes, and the last one opens Act II", () => {
   const PKG = demoEnv().pkg;
   const arcOf = (chapterId) => [...PKG.arcs.values()].find((arc) => arc.chapters.includes(chapterId)).id;
   const win = (saga, chapterId) => recordChapterResult(PKG, saga, { arcId: arcOf(chapterId), chapterId, won: true }).saga;
-  const line = [["parry-1", "arc-bento"], ["bento-1", "arc-006"], ["ch-006-1", "arc-033"], ["ch-033-1", "arc-005"], ["ch-005-1", "arc-031"]];
+   // Karen's case hands off into Act II's first live case (Davey's), never into one still coming soon.
+  const line = [["parry-1", "arc-bento"], ["bento-1", "arc-006"], ["ch-006-1", "arc-033"], ["ch-033-1", "arc-005"], ["ch-005-1", "arc-040"]];
   let saga = emptySaga(PKG);
   for (const [chapterId, nextArc] of line) {
     const before = saga;
     saga = win(saga, chapterId);
-    assert.equal(arcHandoff(PKG, saga, arcOf(chapterId))?.arcId, nextArc, `${chapterId} hands off to ${nextArc}`);
-    assert.ok(arcHandoff(PKG, saga, arcOf(chapterId)).tease, "with a teaser (the next arc's own tease)");
+    assert.equal(arcHandoff(PKG, saga, arcOf(chapterId))?.arcId ?? null, nextArc, `${chapterId} hands off to ${nextArc}`);
+    if (nextArc) assert.ok(arcHandoff(PKG, saga, arcOf(chapterId)).tease, "with a teaser (the next arc's own tease)");
     const opened = actsOpened(PKG, before, saga);
     if (chapterId === "ch-005-1") {
       assert.equal(opened.length, 1);
       assert.equal(opened[0].act, "II");
-      assert.ok(opened[0].arcs >= 5, "Act II opens with its arcs");
+      assert.equal(opened[0].comingSoon, false, "Act II is live");
+      assert.equal(opened[0].arcs, 1, "only the Act II cases that are live count: Davey's, not the five still coming soon");
+      const unstaged = actsOpened(unstagedEnv().pkg, before, saga)[0];
+      assert.ok(unstaged.arcs >= 5, "with staging off, Act II's gate opens all its arcs");
     } else assert.deepEqual(opened, [], `${chapterId} opens no new act`);
   }
+  const later = unstagedEnv().pkg;
+  assert.equal(arcHandoff(later, saga, "arc-005")?.arcId, "arc-040", "with staging off too, Karen hands off to Davey first");
   const carlFirst = win(win(win(emptySaga(PKG), "parry-1"), "ch-006-1"), "bento-1");
   assert.equal(arcHandoff(PKG, carlFirst, "arc-bento"), null, "Bento's hand-off to Carl is not offered once Carl's case is complete");
 });

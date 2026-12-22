@@ -7,18 +7,21 @@
   ],
   "act": "II",
   "cover": "covers/arc-007",
-  "tease": "A salvage trolley was seen in the car park.",
+  "tease": "The crash test dummy in the lab has taken seven thousand hits for other people's tests. Now someone has bought a claim on it.",
   "opensAfter": {
     "arcComplete": "arc-040"
   },
   "introducedIn": null,
+  "status": "live",
   "chapters": [
-    "ch-007-1",
-    "ch-007-2",
-    "ch-007-3",
-    "ch-007-4"
+    "ch-007-1"
   ],
-  "next": [],
+  "next": [
+    {
+      "arcId": "arc-036",
+      "tease": "The Rebooter fixes machines that won't let go. His shop has a list with friends' names on it."
+    }
+  ],
   "keepsake": {
     "offer": 3
   },
@@ -32,5 +35,6 @@
       }
     ]
   },
-  "path": "key"
+  "path": "key",
+  "format": "case"
 }

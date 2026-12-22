@@ -390,7 +390,8 @@
         "4": 0.25
       },
       "handOffFullCreditShare": 0.5,
-    "referenceReelSeconds": 30
+      "referenceBeatSeconds": 0.96,
+      "referenceReelSeconds": 30
     },
     "paidTimeOff": {
       "summary": "Paid Time Off (docs/proposals/progression-plan.md section 3.2, engine/economy/paid-time-off.mjs): each whole hour away (the app closed or hidden) banks perHour Merit, up to bank (three days). A hand-played match draws bonus x its Merit x the share of turns played by hand from the bank until it is spent. Not on the Timesheet: only hand play spends it, and it never decays.",
@@ -587,6 +588,14 @@
           "enabled": true,
           "summary": "Daily Bout v2 (docs/design/daily-bout-v2.md): a bout that meets the day's challenge grants the day's card, or a foil of it when owned (eventCard), once per day as daily-bout:<day>. No currency: the bout's own Merit is its match pay.",
           "eventCard": true
+        },
+        {
+          "id": "daily-bout-week",
+          "enabled": true,
+          "summary": "Daily Bout weekly page (case study proposal 11; docs/decisions/daily-bout-week-page.md): filing the Daily Bout card on 5 of a week's 7 days (content/daily-bout.json weekPage) certifies the page once per week as daily-bout-week:<monday day>. Switched on Dec 22 (reward decided: WP-5); off also hides the page.",
+          "grants": {
+            "foil-sheet": 1
+          }
         },
         {
           "id": "job-board-bonus-clause",

@@ -127,6 +127,9 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   // The latest day this device's own clock reached (app/today/local-day.ts): the Internal Audit's clock check. Internal: never
   // exported, synced or loaded from a save, so another device's clock never reads as this one rolling back.
   ...local("internal", ["paper-fu-own-latest-day-v1"]),
+  // Keeping a save safe on this device (app/platform/save-safety.ts): the browser's answer to keeping storage, the last
+  // backup made here, and when the Saves badge may show again. About this device only: never exported or synced.
+  ...local("internal", ["paper-fu-save-safety-v1"]),
   // The sign-in reminder's snooze (app/platform/signin-reminder.ts): how many times "Not now", until when, or "Don't ask again".
   ...local("setting", ["signin-reminder-v1"]),
   // The Card Forge builder's layout: the five steps one at a time, or all on one page (docs/card-forge-v6-plan.md).
@@ -191,6 +194,8 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
     "coffee-visit-start",
     // The Desk drawer the player had open (app/shell/desk.tsx), for the rest of the visit.
     "desk-drawer",
+    // Play showed the mat when this tab last unloaded, so a reload reopens the kept match (app/play/play-opening.ts).
+    "play-mat-on-screen",
     // The sign-in reminder has shown in this tab (it shows at most once per visit).
     "signin-reminder-shown",
     // A sign-in link merged this device with the account: the ID card opens on "Welcome back" after the reload, once.

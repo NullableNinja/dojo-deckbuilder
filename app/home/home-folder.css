@@ -11,7 +11,7 @@
   .cotd.is-in-folder .cotd-copy { gap: 8px; }
   .cotd.is-in-folder .cotd-copy h3 { margin: 0; color: var(--pf-ink); font: 400 21px/1 var(--pf-display); text-transform: uppercase; overflow-wrap: anywhere; }
   .cotd.is-in-folder .cotd-copy > p { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 1.4; }
-  .cotd.is-in-folder .cotd-type { color: var(--pf-muted); font: 700 10px/1.2 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
+  .cotd.is-in-folder .cotd-type { color: var(--pf-muted); font: 700 var(--pf-text-floor)/1.2 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
   .cotd.is-in-folder .cotd-actions { gap: 8px; }
   .cotd.is-in-folder .cotd-actions .button { min-height: 44px; padding-inline: 12px; font-size: 13px; }
   .cotd.is-in-folder .cotd-skeleton i { height: 14px; }
@@ -36,4 +36,4 @@
 .home-forge.is-in-folder .home-forge-list { display: none; }
 .home-forge.is-in-folder .cotd-actions { gap: 8px; }
 .home-forge.is-in-folder .cotd-actions .button { min-height: 44px; padding-inline: 12px; font-size: 13px; }
-.home-forge.is-in-folder .forge-gallery.is-empty { font-size: 10px; }
+.home-forge.is-in-folder .forge-gallery.is-empty { font-size: var(--pf-text-floor); }
