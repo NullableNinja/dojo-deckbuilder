@@ -4,7 +4,7 @@
 
 export type Box = { left: number; top: number; width: number; height: number };
 export type Size = { width: number; height: number };
-type NoteSide = "above" | "below" | "between" | "left" | "right" | "centre" | "strip-top" | "strip-bottom";
+type NoteSide = "above" | "below" | "between" | "left" | "right" | "centre" | "strip-top" | "strip-bottom" | "coach-top" | "coach-bottom";
 export type NotePlace = { side: NoteSide; left: number; top: number; width: number; /** Where the pointer meets the note, from its left edge. */ pointer: number | null };
 
 export const GUTTER = 16;
@@ -122,6 +122,28 @@ export function placeNote(layer: Size, boxes: readonly Box[], note: Size): NoteP
   if (narrow) return narrow;
   // Nothing fits on either side (a tall card on a short phone): a one-line strip at the far edge, with "More".
   return middleY > layer.height / 2 ? { side: "strip-top", left: centreLeft, top: GUTTER, width, pointer: null } : { side: "strip-bottom", left: centreLeft, top: layer.height - GUTTER, width, pointer: null };
+}
+
+/** The coach strip is never wider than this, so on a wide screen it reads as one line, not a banner. */
+export const COACH_WIDTH = 560;
+
+/** How much of the boxes a band of the layer covers, in square pixels. */
+const coveredBy = (top: number, height: number, boxes: readonly Box[]) =>
+  boxes.reduce((sum, box) => sum + Math.max(0, Math.min(top + height, box.top + box.height) - Math.max(top, box.top)) * box.width, 0);
+
+/**
+ * Where the coach strip goes (the mat's guided match): just above `floor` (the top of the dock's main button, so the
+ * strip covers the dock's own prompt line, never its button), or at the bottom edge when there is no floor; at the top
+ * edge instead when the bottom would cover a lit control and the top covers less of them.
+ */
+export function placeCoach(layer: Size, boxes: readonly Box[], height: number, floor: number | null): NotePlace {
+  const width = Math.min(COACH_WIDTH, layer.width - 2 * GUTTER);
+  const left = (layer.width - width) / 2;
+  const lowest = Math.min(layer.height - GUTTER, floor === null ? Infinity : floor - GAP / 2);
+  const bottom = Math.max(GUTTER, lowest - height);
+  const covered = coveredBy(bottom, height, boxes);
+  if (covered > 0 && coveredBy(GUTTER, height, boxes) < covered) return { side: "coach-top", left, top: GUTTER, width, pointer: null };
+  return { side: "coach-bottom", left, top: bottom, width, pointer: null };
 }
 
 /** A note narrowed to the free column beside the targets, when that column is wide enough and the taller note fits. */

@@ -13,8 +13,8 @@ import type { EngineSession } from "../mat/engine-session.ts";
 import { boutMerit, finishedBoutOf, noteFinishedBout } from "./finished-bouts.ts";
 import { FILED_WITHOUT_ID, KIND_FILERS, type FinishedEvent } from "./match-kind-filers.ts";
 import { foughtYourself } from "./merit-split.ts";
-import { recordPersonnel } from "../career/personnel.ts";
-import { filesPersonnel } from "../career/personnel-filing.ts";
+import { recordFiling } from "../career/personnel.ts";
+import { filesPersonnel, personnelFiling } from "../career/personnel-filing.ts";
 import { saveStorage } from "../platform/save-store.ts";
 import { knockoutHp } from "../career/spare-uniform.ts";
 import { isPractice, noteRedoResult } from "./redo.ts";
@@ -94,9 +94,10 @@ function ownSeat(session: EngineSession) {
   return { seat, assisted: session.turnSplit(seat).autoTurns > 0 };
 }
 
-/** What a kind's own filer reads of the finished match. */
-function finishedEvent(session: EngineSession, seat: number, resultId: string): FinishedEvent {
+/** What a kind's own filer reads of the finished match; `payroll`: what the match itself paid, filed just before. */
+function finishedEvent(session: EngineSession, seat: number, resultId: string, payroll: Payroll | null): FinishedEvent {
   const { game, setup } = session;
+  const opponent = game.players[seat === 0 ? 1 : 0] as { hp?: number; maxHp?: number } | undefined;
   return {
     id: setup.event?.id ?? "",
     resultId,
@@ -110,6 +111,10 @@ function finishedEvent(session: EngineSession, seat: number, resultId: string): 
     foughtYourself: foughtYourself(session.turnSplit(seat)),
     ...(session.turnSplit(seat).autoTurns > 0 ? { control: session.turnSplit(seat) } : {}),
     record: { seat, events: game.events, winner: game.winner, rounds: game.round, players: game.players.map((player, id) => ({ id, hp: player.hp ?? 0 })) },
+    damageDealt: Math.max(0, (opponent?.maxHp ?? 0) - (opponent?.hp ?? 0)),
+    ...(setup.event?.attemptId ? { attemptId: setup.event.attemptId } : {}),
+    bossRevision: setup.bossRevision ?? null,
+    payroll,
   };
 }
 
@@ -141,7 +146,7 @@ export function fileFinishedMatch(session: EngineSession, deps: FilingDeps = bro
   const kind = session.setup.event?.kind;
   // A match Auto played (fewer than half its turns by hand) counts its K.O.s at the Rivalry's Auto weight.
   if (pays) deps.fileRivalry?.({ events: closedLog(session.game), seat, resultId, auto: !foughtYourself(session.turnSplit(seat)) });
-  const event = kind && (session.setup.event?.id || FILED_WITHOUT_ID.has(kind)) && deps.fileEvent ? deps.fileEvent(kind, finishedEvent(session, seat, resultId)) : undefined;
+  const event = kind && (session.setup.event?.id || FILED_WITHOUT_ID.has(kind)) && deps.fileEvent ? deps.fileEvent(kind, finishedEvent(session, seat, resultId, payroll)) : undefined;
   const filed: FiledMatch = {
     resultId, payroll,
     ...(forge && forge.lines.length ? { forge } : {}),
@@ -180,7 +185,8 @@ export function browserDeps(overrides: Partial<FilingDeps> = {}): FilingDeps {
     storage: browserStorage(),
     recordResult: (session) => recordSessionResult(session),
     recordForge: (session) => { void import("../forge/forge-ledger-record").then(({ recordForgeMatch }) => recordForgeMatch(session)); },
-    recordPersonnel: (session, resultId) => recordPersonnel({ id: resultId, saved: session.save(), events: session.game.events, winner: session.game.winner, rounds: session.game.round, seat: session.setup.humanSeats[0] ?? 0, at: new Date().toISOString() }),
+    // A Story bout files under its match id, as Watch and Quick-file do, so one bout counts once however it was played.
+    recordPersonnel: (session, resultId) => recordFiling(personnelFiling(session, session.setup.humanSeats[0] ?? 0, resultId)),
     fileDaily: fileDailyResult,
     fileChallenge: (session, seat) => fileDailyChallenge(session.game as unknown as FinishedGame, session.setup, seat, localDayNumber(), browserRewardCareer()),
     fileEvent: (kind, event) => KIND_FILERS[kind]?.(event),

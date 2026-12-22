@@ -35,6 +35,10 @@ import { composeHost } from "./effects/host/index.mjs";
 import { applyTableRuleAction, tableRuleActions, tableRuleChoiceKind, tableRulesAttackResolved, tableRulesRoundEnded } from "./table-rules/hooks.mjs";
 import { clone, isKataCard, POSITIVE_STATUSES, ZONES } from "./effects/host/shared.mjs";
 
+// Each game's effect-program host. Its capabilities read the game when called, never when composed, so one host
+// serves the game for its life; a WeakMap keeps it off the game's own fields, which a copy (cloneGame) clones.
+const HOSTS = new WeakMap();
+
 const PERMANENT = new Set(["Weapon", "Gear", "Defense Equipment"]);
 const MARKET_SUBTYPES = new Set(["Attack", "Defense", "Kata", "Consumable", "Weapon", "Gear", "Defense Equipment", "Reaction Item"]);
 /** Cards dealt to the shared Location deck, not the Market. */
@@ -2756,9 +2760,11 @@ export class SecondPrintingGame extends Game {
 
   // ---------- The interpreter's host ----------
 
-  /** The interface effect programs use to read and change this game (engine/effects/host/). */
+  /** The interface effect programs use to read and change this game (engine/effects/host/), composed once per game. */
   host() {
-    return composeHost(this);
+    let host = HOSTS.get(this);
+    if (!host) HOSTS.set(this, (host = composeHost(this)));
+    return host;
   }
 
   // ---------- State ----------
