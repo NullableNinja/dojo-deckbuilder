@@ -20,7 +20,7 @@ const SOUNDS: Record<string, { sound: FoleySound; intensity: number }> = {
 
 /**
  * The cues for one action's log. The throw rattles at once; hops tick in time with the peg; the landing stamps at the
- * reveal, with everything the landing set off (a bell for a bout, a chime for a level-up, the register for Receipts)
+ * reveal, with everything the landing set off (a bell for a bout, a chime for a tier-up, the register for Receipts)
  * just after it. A chapter's end plays the victory or defeat jingle.
  */
 export function sagaCuesFor(log: Entry[], timing: CueTiming): FoleyCue[] {

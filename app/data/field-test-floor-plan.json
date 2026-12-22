@@ -255,7 +255,7 @@
                 "kind": "boon"
               }
             ],
-            "prize": "A grudge match for Petty Cash and a prize, then a lucky find"
+            "prize": "A grudge match for Per Diem and a prize, then a lucky find"
           },
           {
             "id": "b",
@@ -300,7 +300,7 @@
                 "kind": "rival"
               }
             ],
-            "prize": "An incident, then a grudge match for Petty Cash and a prize"
+            "prize": "An incident, then a grudge match for Per Diem and a prize"
           },
           {
             "id": "b",
@@ -329,7 +329,7 @@
         "lanes": [
           {
             "id": "a",
-            "name": "The Office Pool",
+            "name": "The Side Bet",
             "stamp": "risk",
             "tags": [
               "risk",
@@ -345,7 +345,7 @@
                 "deck": "office"
               }
             ],
-            "prize": "A bet of Petty Cash or HP, then an incident"
+            "prize": "A bet of Per Diem or HP, then an incident"
           },
           {
             "id": "b",
@@ -390,7 +390,7 @@
                 "deck": "wager"
               }
             ],
-            "prize": "An incident, then a bet of Petty Cash or HP"
+            "prize": "An incident, then a bet of Per Diem or HP"
           },
           {
             "id": "b",
@@ -481,7 +481,7 @@
           },
           {
             "id": "b",
-            "name": "The Petty Cash Run",
+            "name": "The Per Diem Run",
             "stamp": "risk",
             "tags": [
               "risk",
@@ -496,7 +496,7 @@
                 "kind": "shop"
               }
             ],
-            "prize": "A bet, then an extra merchant to spend your Petty Cash"
+            "prize": "A bet, then an extra merchant to spend your Per Diem"
           }
         ]
       },
@@ -612,7 +612,7 @@
                 "kind": "rival"
               }
             ],
-            "prize": "A bet, then a grudge match for Petty Cash and a prize"
+            "prize": "A bet, then a grudge match for Per Diem and a prize"
           },
           {
             "id": "b",
@@ -632,7 +632,7 @@
                 "deck": "wager"
               }
             ],
-            "prize": "An incident, then a bet of Petty Cash or HP"
+            "prize": "An incident, then a bet of Per Diem or HP"
           }
         ]
       },
@@ -657,7 +657,7 @@
                 "deck": "office"
               }
             ],
-            "prize": "A grudge match for Petty Cash and a prize, then an incident"
+            "prize": "A grudge match for Per Diem and a prize, then an incident"
           },
           {
             "id": "b",

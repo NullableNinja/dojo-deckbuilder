@@ -1,5 +1,5 @@
 // An Office Incident's choices on the Corporate Ladder (app/ladder/run-offers.tsx): a choice the run cannot pay for (it costs
-// more Petty Cash than the run holds; app/ladder/ladder-run.ts marks it `disabled` and chooseIncident refuses it) must look and
+// more Per Diem than the run holds; app/ladder/ladder-run.ts marks it `disabled` and chooseIncident refuses it) must look and
 // act unavailable, and say why, instead of being a live button that does nothing.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -11,11 +11,11 @@ const text = (node) => flatten(node).flatMap((child) => [child.props?.children].
 
 test("an Office Incident choice the run cannot afford is a disabled button that says why", () => {
   const chosen = [];
-  const choices = [{ label: "Buy a real gift", summary: "−2 Petty Cash", disabled: true }, { label: "Regift a mug", summary: "Nothing happens" }];
-  const buttons = flatten(IncidentChoices({ choices, onChoose: (index) => chosen.push(index), disabledText: "Not enough Petty Cash" })).filter((node) => node.type === "button");
+  const choices = [{ label: "Buy a real gift", summary: "−2 Per Diem", disabled: true }, { label: "Regift a mug", summary: "Nothing happens" }];
+  const buttons = flatten(IncidentChoices({ choices, onChoose: (index) => chosen.push(index), disabledText: "Not enough Per Diem" })).filter((node) => node.type === "button");
   assert.equal(buttons.length, 2);
   assert.equal(buttons[0].props.disabled, true, "the unaffordable choice is disabled");
-  assert.match(text(buttons[0]), /Not enough Petty Cash/);
+  assert.match(text(buttons[0]), /Not enough Per Diem/);
   assert.ok(!buttons[1].props.disabled, "the affordable one stays live");
   assert.doesNotMatch(text(buttons[1]), /Not enough/);
 });
