@@ -1,0 +1,27 @@
+// The reel's payoff beat (docs/decisions/gold-stars/reel-payoff.md): its shape and its words, for the reel and the
+// pop-up that draw it (app/mat/reel-payoff.tsx). Kept free of the career store so a reel loads nothing more to draw one;
+// app/career/reel-payoff.ts builds a Payoff from a filing.
+
+/** A seal's count moving: "Bronze Seal · 2 → 3 of 3 matches", `earned` once it reached it. */
+export type SealTick = { name: string; from: number; to: number; of: number; unit: "matches" | "wins"; earned: boolean };
+/** The Clearance Level bar's run: where it was and where it is, each as a level and a filled percentage. */
+export type LevelRun = { from: { level: number; pct: number }; to: { level: number; pct: number } };
+export type Payoff = { fighter: string; seal: SealTick | null; stars: number; level: LevelRun | null };
+
+const plural = (count: number, word: string) => `${count === 1 ? "One" : count} ${word}${count === 1 ? "" : "s"}`;
+
+/** The seal line as drawn: "Bronze Seal · 2 → 3 of 3 matches", or where it stood before the tick ("Bronze Seal · 2 of 3 matches"). */
+export const sealWords = (seal: Omit<SealTick, "earned">, ticked = true) => `${seal.name} · ${ticked ? `${seal.from} → ${seal.to}` : seal.from} of ${seal.of} ${seal.unit}`;
+
+/** The bar's label: "Level 12", or "Level 12 → 13" on a level-up. */
+export const levelWords = (run: LevelRun) => (run.to.level > run.from.level ? `Level ${run.from.level} → ${run.to.level}` : `Level ${run.to.level}`);
+
+/** The one sentence a screen reader hears: "Auntie Parry: Bronze Seal earned, 3 of 3 matches. One Gold Star. Clearance Level 13." */
+export function payoffSentence(payoff: Payoff) {
+  const parts = [
+    payoff.seal && `${payoff.seal.name}${payoff.seal.earned ? " earned" : ""}, ${payoff.seal.to} of ${payoff.seal.of} ${payoff.seal.unit}.`,
+    payoff.stars > 0 && `${plural(payoff.stars, "Gold Star")}.`,
+    payoff.level && (payoff.level.to.level > payoff.level.from.level ? `Clearance Level ${payoff.level.to.level}.` : `Clearance Level ${payoff.level.to.level}, ${payoff.level.to.pct}% of the way to the next.`),
+  ].filter(Boolean);
+  return `${payoff.fighter ? `${payoff.fighter}: ` : ""}${parts.join(" ")}`;
+}

@@ -94,6 +94,18 @@ type BoutFilers = {
 
 const NOT_WATCHED: ReelSeen = { watched: false, speed: 1 };
 
+type PersonnelEntry = Parameters<BoutFilers["recordPersonnel"]>[0];
+/** How a bout played on orders files: its receipt, source and options for the reward door, and its Personnel entry (none
+ * when it is played unpaid). Null for a grudge match, which is off the clock and files nothing. */
+export function chainFiling(bout: Pick<AutoBout, "receipt" | "session">, unpaid: boolean, at: string, seen: ReelSeen = NOT_WATCHED) {
+  if (offTheClock({ kind: bout.receipt?.event })) return null;
+  const { source, ...filing } = ladderFiling(seen, "auto-continue");
+  const saved = bout.session.save();
+  const game = bout.session.game;
+  const personnel: PersonnelEntry | null = unpaid ? null : { id: `${matchIdFor(bout.session.setup)}:${saved.decisions.length}`, saved, events: game.events, winner: game.winner, rounds: game.round, seat: 0, at };
+  return { receipt: bout.receipt, source, options: { unpaid, ...filing } as FilingOptions, personnel };
+}
+
 /**
  * File a bout played on orders (a grudge match files nothing: it is off the clock). A bout whose reel played on screen
  * to its end in the Watch view (`seen`) files as `auto-continue-watched`, the chain's own watched reel: credit by the
@@ -103,15 +115,11 @@ const NOT_WATCHED: ReelSeen = { watched: false, speed: 1 };
  * moves on. Returns the Merit paid (null without a career).
  */
 export function fileChainBout(bout: Pick<AutoBout, "receipt" | "session">, unpaid: boolean, filers: BoutFilers, at: string, seen: ReelSeen = NOT_WATCHED): number | null {
+  const filing = chainFiling(bout, unpaid, at, seen);
   // A grudge match is off the clock: it pays 0 Merit and is never charged to the Timesheet.
-  if (offTheClock({ kind: bout.receipt?.event })) return 0;
-  const { source, ...filing } = ladderFiling(seen, "auto-continue");
-  const payroll = bout.receipt ? filers.fileResult(bout.receipt, source, { unpaid, ...filing }) : null;
-  if (!unpaid) {
-    const saved = bout.session.save();
-    const game = bout.session.game;
-    filers.recordPersonnel({ id: `${matchIdFor(bout.session.setup)}:${saved.decisions.length}`, saved, events: game.events, winner: game.winner, rounds: game.round, seat: 0, at });
-  }
+  if (!filing) return 0;
+  const payroll = filing.receipt ? filers.fileResult(filing.receipt, filing.source, filing.options) : null;
+  if (filing.personnel) filers.recordPersonnel(filing.personnel);
   return payroll && payroll.eligible !== false ? payroll.merit : payroll ? 0 : null;
 }
 
