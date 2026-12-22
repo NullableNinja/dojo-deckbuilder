@@ -2,8 +2,9 @@
 // A modal <dialog> makes the rest of the page inert, so a Quick Duel playing in the pop-up while another page's sheet
 // opened could not be taken over: the sheet took the click and kept focus. With a bout playing in the pop-up (a duel
 // save left to the reel, built here by the engine's own Auto) and the Field Agent ID card open over it, at 390 and
-// 1440 in light and dark: the pop-up stays where it was; Tab from the card reaches it; Escape in the pop-up makes it
-// small and leaves the card open; its chip opens it again; Take over takes focus and a tap, and opens the mat.
+// 1440 in light and dark: the pop-up stays where it was; Tab from the card reaches it, and from its last control wraps
+// back into the card; Escape in the pop-up makes it small and leaves the card open; its chip opens it again; Take over
+// takes focus and a tap, and opens the mat.
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 import { newMatSession } from "../../app/mat/mat-session.ts";
 import { handToAuto } from "../../app/mat/auto-battle-controls.ts";
@@ -60,6 +61,12 @@ async function checkOne(browser, base, width, height, theme, failures) {
     let tabs = 0;
     while (tabs < MAX_TABS && !(await page.evaluate(popupState)).inPopup) { await page.keyboard.press("Tab"); tabs += 1; }
     if (tabs >= MAX_TABS) failures.push(`${where}: ${MAX_TABS} Tabs from the ID card never reached the pop-up`);
+    // Tab from the pop-up's last control wraps inside the card, never out of it.
+    await page.evaluate(() => [...document.querySelectorAll(".live-bout button")].filter((button) => button.offsetParent).at(-1)?.focus());
+    await page.keyboard.press("Tab");
+    const wrapped = await page.evaluate(() => Boolean(document.activeElement?.closest("#agent-card")));
+    if (!wrapped) failures.push(`${where}: Tab from the pop-up's last control left the ID card`);
+    await page.evaluate(() => document.querySelector(".live-bout button")?.focus());
     await page.keyboard.press("Escape");
     const escaped = await page.evaluate(popupState);
     if (!escaped.small || escaped.modal !== "agent-card") failures.push(`${where}: Escape in the pop-up left ${JSON.stringify(escaped)}`);

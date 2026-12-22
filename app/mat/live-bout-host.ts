@@ -3,6 +3,8 @@
 // one could not be clicked or focused: its Take over and Done were shut out, and focus stayed trapped in the sheet. The
 // pop-up is drawn in one host element that moves into the topmost open modal dialog and back to <body> when none is
 // open. Moving the element, not the React tree, keeps the reel playing as it was; focus inside it is kept across a move.
+import { trapTab } from "../ui/focus-trap.ts";
+
 const HOST_CLASS = "live-bout-host";
 
 let host: HTMLElement | null = null;
@@ -40,6 +42,9 @@ export function liveBoutHost(): HTMLElement {
   if (host) return host;
   host = document.createElement("div");
   host.className = HOST_CLASS;
+  // A sheet traps Tab with a React handler, and the pop-up's keys bubble up its own React tree, not the sheet's: so Tab
+  // from the pop-up's last control runs the same trap here, against the dialog it sits in, or focus leaves the sheet.
+  host.addEventListener("keydown", (event) => { if (host?.parentElement instanceof HTMLDialogElement) trapTab(event, host.parentElement); });
   for (const dialog of document.querySelectorAll("dialog")) if (isModal(dialog)) shown.push(dialog);
   new MutationObserver((records) => { noteDialogs(records); place(); })
     .observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"] });
