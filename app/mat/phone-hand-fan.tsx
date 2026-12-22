@@ -10,7 +10,7 @@ import { RefinedMark, refinedCardWords } from "../cards/refined-mark";
 import { fanSlots, fitCardWidth, handCardWidth, pressMoved, spotlightSlots, uprightIndex, wideSlots } from "./hand-layouts";
 import { useHandLayout } from "./hand-layout-setting";
 import { liftedWhy, PhoneHandCard, playStateOf, useBadgedFace, useHandCardSpeech } from "./phone-hand-card";
-import { type HandWhy, type WhyReason } from "./why-chip.ts";
+import { isPlayLock, whyChip, type HandWhy, type WhyReason } from "./why-chip.ts";
 import type { PhoneHand } from "./phone-mat";
 import { haptic } from "../ui/haptics.ts";
 import "./phone-stand.css";
@@ -154,7 +154,8 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
   };
 
   return <section className="pm-hand" data-hand={layout} aria-label="Your hand" style={{ "--pm-card-w": `${cardWidth}px` } as CSSProperties}>
-    {handTip && !auto && cards.length > 1 && !selected && <p className="pm-hand-tip">Swipe sideways to browse</p>}
+    {!auto && !hand.answering && <LockTab reasons={cards.map((card) => why(card.instanceId))} onList={onList} />}
+    {handTip && !auto && cards.length > 1 && !selected && !cards.some((card) => isPlayLock(why(card.instanceId))) && <p className="pm-hand-tip">Swipe sideways to browse</p>}
     <p className="pm-piles"><span>Deck {deck}{riffle}</span><span>Discard {discard}</span></p>
     <button type="button" className="pm-hand-list-trigger" aria-haspopup="dialog" onClick={onList}>Hand list</button>
     <ol ref={fanRef} className="pm-fan pf-fan" data-pager-ignore="" aria-label={`Your hand, ${cards.length} card${cards.length === 1 ? "" : "s"}. ${auto ? "Auto is playing it; tap a card to read it." : hand.heading}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onKeyDown={onKey}>
@@ -172,6 +173,18 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
     {standing && selected && <StandingCard key={selected.instanceId} card={selected} playable={enabled(selected)} why={why(selected.instanceId)} action={hint(selected)} preview={enabled(selected) ? preview(selected) : null} answering={Boolean(hand.answering)} still={still}
       onPlay={() => { buzz(still, [6, 30, 12]); pressThenRun(null, () => play(selected)); }} onBrowse={(step) => pickAt(selectedIndex + step)} onInspect={() => onInspect(selected as MatCard)} />}
   </section>;
+}
+
+/** One tab over the hand when a play locks cards ("2 LOCKED · STAPLED HIGH", mat-clunky PR 3): it opens the hand list,
+ *  where each card says why. It stands on its own, outside the fan's per-card chips. */
+function LockTab({ reasons, onList }: { reasons: WhyReason[]; onList: () => void }) {
+  const locks = reasons.filter(isPlayLock);
+  if (!locks.length) return null;
+  const cause = whyChip(locks[0]);
+  const count = locks.filter((reason) => whyChip(reason) === cause).length;
+  return <button type="button" className="pm-lock-tab" aria-haspopup="dialog" onClick={onList} aria-label={`${count} card${count === 1 ? "" : "s"} locked: ${cause.toLowerCase()}. Open the hand list to see why.`}>
+    <b>{count} LOCKED</b><span className="pm-lock-dot" aria-hidden="true"> · </span>{cause}
+  </button>;
 }
 
 /** The numbers under the stood card. Your own HP bar sits under the card, so a Defense or Reaction says its projection
