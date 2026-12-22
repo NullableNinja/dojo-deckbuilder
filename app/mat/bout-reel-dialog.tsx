@@ -189,11 +189,14 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
     {ticker && <div className="bout-reel__ticker">{ticker}</div>}
     <ReelControls finished={finished} onBreak={onBreak} between={between} finishRef={finishRef} finishLabel={finishLabel} onClose={onClose}
       speeds={speeds} rate={rate} pickRate={pickRate} stepOn={stepOn} fast={fast} toggleFast={() => { setFast(!fast); onSpeed?.(fast ? 1 : 2); }}
-      onTakeOver={onTakeOver ? takeOverAt : undefined} bigMoment={bigMoment} fighters={fighters} skip={skip} skipLabel={beats[last]?.kind === "break" ? "Skip to coaching break" : "Skip to the end"} />
+      onTakeOver={onTakeOver ? takeOverAt : undefined} bigMoment={bigMoment} fighters={fighters} skip={skip} skipLabel={skipLabelFor(beats[last])} />
   </Host>;
 }
 
 /** Whether focus is inside `element` (or nowhere in particular: on the page body). */
+/** The Skip button's words: to the end, or to the pause the reel stops at (the host's own words for it, if it has any). */
+const skipLabelFor = (last: ReelBeat | undefined) => last?.kind === "break" ? last.skipLabel ?? "Skip to coaching break" : "Skip to the end";
+
 const focusIsWithin = (element: HTMLElement | null) => !document.activeElement || document.activeElement === document.body || Boolean(element?.contains(document.activeElement));
 
 /** The reel's footer: the speed control, Take over and Skip while it plays; on a break the host's call; then the finish button. */

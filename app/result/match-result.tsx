@@ -162,7 +162,7 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
   const [folded, fold] = useFoldedPays();
   const extras = Object.values(folded);
   const total = useMemo(() => combinePayrolls([payroll(filed, kind), ...extras.map((extra) => extra.payroll)]), [filed, kind, folded]); // eslint-disable-line react-hooks/exhaustive-deps
-  const notesOnReceipt = receiptLines({ kind, won, practice, payroll: payroll(filed, kind), event: filed?.event, closedItYourself: closedItYourself(matchIdFor(session.setup), won, session.marks.at(-1)?.auto === false) });
+  const notesOnReceipt = receiptLines({ kind, won, practice, payroll: payroll(filed, kind), event: filed?.event, closedItYourself: closedItYourself(matchIdFor(session.setup), won, session.marks, human) });
   useEffect(() => { for (const extra of extras) oweCeremony(extra.payroll); }, [folded]); // eslint-disable-line react-hooks/exhaustive-deps
   const actions = withClaimedPrimary(view, claimed);
   const actionLabel = (action: { id: string; label: string }) => action.id === "rematch" && !kind ? "New bout" : action.label;

@@ -10,6 +10,7 @@ import { saveKey } from "../platform/save-manifest.ts";
 import type { ReelBeat } from "../mat/bout-reel.ts";
 import type { Reel } from "./ladder-bout.ts";
 import { armFinish } from "./finish-it-armed.ts";
+import { currentStop, type FieldRun } from "./ladder-run.ts";
 import "./ladder-finish-it.css";
 
 // ---------- The switch (a setting) and the measure (this device's own count) ----------
@@ -19,15 +20,19 @@ const switchRecord = defineRecord<{ prompts: boolean }>({
   label: "Finish it setting", key: saveKey("paper-fu-ladder-finish-it-v1"), version: 1, empty: () => ({ prompts: true }),
   parse: (stored: any) => (stored && typeof stored === "object" ? { prompts: stored.prompts !== false } : null),
 });
-/** The local measure: chains run, chains with a Finish it, offers and takes. This device's bookkeeping, never sent or saved out. */
-type Measure = { chains: number; chainsFinished: number; offered: number; taken: number; chain: string | null; chainCounted: boolean };
-const NO_MEASURE: Measure = { chains: 0, chainsFinished: 0, offered: 0, taken: 0, chain: null, chainCounted: false };
+/**
+ * The local measure: chains run, chains with a Finish it, offers and takes. This device's bookkeeping, never sent or
+ * saved out. `offeredFloor`: the run and floor the last floor-stop offer was made on (the once-a-floor rule).
+ */
+type Measure = { chains: number; chainsFinished: number; offered: number; taken: number; chain: string | null; chainCounted: boolean; offeredFloor: string | null };
+const NO_MEASURE: Measure = { chains: 0, chainsFinished: 0, offered: 0, taken: 0, chain: null, chainCounted: false, offeredFloor: null };
 const count = (value: unknown) => (Number.isFinite(value) && Number(value) >= 0 ? Math.floor(Number(value)) : 0);
 const measureRecord = defineRecord<Measure>({
   label: "Finish it count", key: saveKey("paper-fu-ladder-finish-it-count-v1"), version: 1, empty: () => ({ ...NO_MEASURE }),
   parse: (stored: any) => (stored && typeof stored === "object" ? {
     chains: count(stored.chains), chainsFinished: count(stored.chainsFinished), offered: count(stored.offered), taken: count(stored.taken),
     chain: typeof stored.chain === "string" ? stored.chain : null, chainCounted: stored.chainCounted === true,
+    offeredFloor: typeof stored.offeredFloor === "string" ? stored.offeredFloor : null,
   } : null),
 });
 const listeners = new Set<() => void>();
@@ -35,6 +40,32 @@ const measure = (change: (now: Measure) => Measure) => { measureRecord.write(cha
 
 /** Whether "Finish it" prompts are on (the Standing Orders switch; on until turned off). */
 export const finishPromptsOn = () => switchRecord.read().prompts;
+// ---------- How often: once a floor, and always at its big stops ----------
+
+/** Stops where a knockout is always worth offering (the floor's elite and its boss); any other is offered once a floor. */
+const ALWAYS_OFFERED = new Set(["elite", "boss"]);
+const floorKey = (run: FieldRun) => `${run.id}:${currentStop(run)?.floor ?? -1}`;
+const alwaysOffered = (run: FieldRun) => ALWAYS_OFFERED.has(currentStop(run)?.kind ?? "");
+
+/**
+ * Whether the bout at the run's stop should be searched for a Finish it: the prompts are on, the player is watching,
+ * and this is a big stop or the floor has not had its offer yet (lead, Dec 22: rare enough to stay a moment).
+ */
+export const finishChanceDue = (run: FieldRun, watching: boolean) =>
+  watching && finishPromptsOn() && (alwaysOffered(run) || measureRecord.read().offeredFloor !== floorKey(run));
+
+/**
+ * The lines each knockout search may try on this device. A touch device (a phone, mostly) tries 60, a quarter of the
+ * engine's default: on 40 Floor 1 bouts it still finds every offer the full search does, and a search that finds
+ * nothing (the slow case) runs before the reel, so it must stay short there. Undefined: the engine's default.
+ */
+export const finishSearchLimit = () => typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches ? 60 : undefined;
+
+/** A bout at the run's stop was dealt a Finish it: a floor stop's offer uses up the floor's one. */
+export function noteFloorOffer(run: FieldRun, reel: Reel) {
+  if (reel.finish && !alwaysOffered(run)) measure((now) => ({ ...now, offeredFloor: floorKey(run) }));
+}
+
 /** The local measure, for the docs and a later look: how many chains ran and how many had at least one Finish it. */
 export const finishItMeasure = () => { const { chains, chainsFinished, offered, taken } = measureRecord.read(); return { chains, chainsFinished, offered, taken }; };
 /** An auto-continue chain started (`id`: the run and stop it started at). */
@@ -62,7 +93,7 @@ export function FinishPromptsOption() {
 /** The pause beat: where the reel stops to offer the knockout. */
 function pauseBeat(reel: Reel, at: number): ReelBeat {
   const chance = reel.finish!;
-  return { kind: "break", round: chance.round, hp: at > 0 ? reel.beats[at - 1].hp : reel.start, caption: "Knockout on the table." };
+  return { kind: "break", round: chance.round, hp: at > 0 ? reel.beats[at - 1].hp : reel.start, caption: "Knockout on the table.", skipLabel: "Skip to the knockout" };
 }
 
 /** The first beat after the turn's Yell opened: the reel pauses before it. -1 when the reel has none (nothing to pause). */
@@ -90,11 +121,16 @@ export function useFinishPrompt(reel: Reel | null, { finish, onBeat, inChain }: 
 /** The brass prompt: two equal choices and no countdown. It takes focus only from inside the reel or from nowhere. */
 function FinishPrompt({ onFinish, onLetItPlay }: { onFinish: () => void; onLetItPlay: () => void }) {
   const first = useRef<HTMLButtonElement>(null);
+  // The reel's caption is not announced at speed and focus is only taken from inside the reel, so the offer has its
+  // own polite status. It is filled after mounting: a live region announces what changes in it, not what it starts with.
+  const [announced, setAnnounced] = useState("");
   useEffect(() => {
+    setAnnounced("Knockout on the table. Finish it?");
     const at = document.activeElement;
     if (!at || at === document.body || first.current?.closest(".bout-reel")?.contains(at)) first.current?.focus({ preventScroll: true });
   }, []);
   return <div className="finish-it" role="group" aria-labelledby="finish-it-title">
+    <p className="sr-only" role="status" aria-live="polite">{announced}</p>
     <p className="finish-it__title" id="finish-it-title"><span className="finish-it__stamp" aria-hidden="true">K.O.</span> Knockout on the table. Finish it?</p>
     <p className="finish-it__note">Take this one turn on the mat and land it yourself, or let Auto play on. Nothing is lost either way.</p>
     <div className="finish-it__choices">

@@ -17,7 +17,7 @@ const { autoBattle, takeOverSave } = await import("../../app/ladder/ladder-bout.
 const { newRun } = await import("../../app/ladder/ladder-run.ts");
 const { withEdition } = await import("../../app/play/editions.ts");
 const { EngineSession } = await import("../../app/mat/engine-session.ts");
-const { knockoutAvailable } = await import("../../engine/bout/knockout.mjs");
+const { knockoutAvailable, knockoutLine } = await import("../../engine/bout/knockout.mjs");
 const { useFinishPrompt, finishPromptsOn, finishItMeasure, noteChainStarted } = await import("../../app/ladder/ladder-finish-it.tsx");
 const { armFinish, closedItYourself } = await import("../../app/ladder/finish-it-armed.ts");
 const { receiptLines } = await import("../../app/result/receipt-lines.ts");
@@ -114,13 +114,39 @@ test("the prompt has two equal choices and no countdown; the Standing Orders swi
 test("Closed it yourself: only a won match taken by Finish it, closed by your own last play; it changes no pay", () => {
   armFinish("quick-duel:1:a+b");
   {
-    assert.equal(closedItYourself("quick-duel:1:a+b", true, true), true);
-    assert.equal(closedItYourself("quick-duel:1:a+b", false, true), false, "a loss is not closed");
-    assert.equal(closedItYourself("quick-duel:1:a+b", true, false), false, "Auto's last play is not yours");
-    assert.equal(closedItYourself("quick-duel:2:a+b", true, true), false, "another match was not taken by Finish it");
+    const yours = [{ seat: 0, auto: true }, { seat: 0, auto: false }, { seat: 1, auto: false }];
+    assert.equal(closedItYourself("quick-duel:1:a+b", true, yours, 0), true, "your last play by hand, then the rival's answer");
+    assert.equal(closedItYourself("quick-duel:1:a+b", false, yours, 0), false, "a loss is not closed");
+    assert.equal(closedItYourself("quick-duel:1:a+b", true, [{ seat: 0, auto: false }, { seat: 0, auto: true }, { seat: 1, auto: false }], 0), false, "Auto's last play is not yours, whoever answered it");
+    assert.equal(closedItYourself("quick-duel:2:a+b", true, yours, 0), false, "another match was not taken by Finish it");
     assert.deepEqual(receiptLines({ won: true, practice: false, payroll: null, closedItYourself: true }), [{ id: "finish-it", label: "Closed it yourself", text: "Auto set it up; you landed the knockout." }]);
     assert.doesNotMatch(code("app/ladder/ladder-finish-it.tsx") + code("app/ladder/finish-it-armed.ts"), /fileResult|payroll|careerStore|\brate\b/i, "flow only: no pay path");
   }
+});
+
+test("Closed it yourself on real sessions: landing the offered line by hand earns it; an Auto knockout never does", () => {
+  let handedBackWins = 0;
+  for (const { bout } of chances) {
+    const matchId = bout.reel.finish.matchId;
+    armFinish(matchId);
+    const session = EngineSession.restore(takeOverSave(bout, bout.reel.finish.eventIndex));
+    const line = knockoutLine(session.game, 0, { answer: (sim, pending) => session.policyOf(session.controllerOf(pending.playerId)).chooseChoice(sim, pending) });
+    for (const step of line) {
+      if (session.game.winner !== null) break;
+      assert.ok(step.choice ? session.choose(step.choice.optionId) : session.act(step.action));
+      session.runToEnd();
+    }
+    assert.equal(session.game.winner, 0);
+    assert.equal(closedItYourself(matchId, true, session.marks, 0), true, "you landed it");
+    const handedBack = EngineSession.restore(takeOverSave(bout, bout.reel.finish.eventIndex));
+    assert.ok(handedBack.setController(0, { kind: "auto", style: "balanced" }), "Finish it, then hand the turn back to Auto");
+    handedBack.runToEnd();
+    if (handedBack.game.winner !== 0) continue;
+    handedBackWins += 1;
+    assert.equal(closedItYourself(matchId, true, handedBack.marks, 0), false, "Auto landed it, whoever answered last");
+  }
+  assert.ok(handedBackWins > 0, "Auto closed at least one handed-back match");
+  assert.match(read("app/result/match-result.tsx"), /closedItYourself: closedItYourself\(matchIdFor\(session\.setup\), won, session\.marks, human\)/, "the result page asks about your seat");
 });
 
 test("the hosts wire it: both Ladder reels pause, the chain searches only in Watch, and the prompt is tokens and 44px", () => {
@@ -128,7 +154,7 @@ test("the hosts wire it: both Ladder reels pause, the chain searches only in Wat
   assert.match(slot, /useFinishPrompt\(reel, \{ finish: chain\.takeOver, onBeat: chain\.reelBeat, inChain: true \}\)/);
   assert.match(slot, /useFinishPrompt\(reel, \{ finish: onTakeOver, onBeat, inChain: false \}\)/);
   const chain = read("app/mat/use-auto-continue.ts");
-  assert.match(chain, /finishChance: view === "watch" && finishPromptsOn\(\)/, "Brief has no reel to pause");
+  assert.match(chain, /finishChance: finishChanceDue\(battleRun, view === "watch"\)/, "Brief has no reel to pause");
   assert.match(chain, /noteChainStarted\(`\$\{current\.id\}:\$\{current\.stop\}`\);/);
   const css = read("app/ladder/ladder-finish-it.css");
   assert.match(css, /\.finish-it__choice \{ min-height: 44px;/);

@@ -25,9 +25,10 @@ type ReelBeatCore =
   | { kind: "finish"; round: number; winner: 0 | 1 | null; reason: string; hp: [number, number] }
   /**
    * A pause in a bout that is still going (a coaching call, a "Finish it" offer): the reel stops here until the next
-   * stretch is added. `caption`: the host's own line for the pause, in place of the coaching one.
+   * stretch is added. `caption`: the host's own line for the pause, in place of the coaching one; `skipLabel`: its own
+   * words for the Skip button that runs to it.
    */
-  | { kind: "break"; round: number; hp: [number, number]; caption?: string };
+  | { kind: "break"; round: number; hp: [number, number]; caption?: string; skipLabel?: string };
 
 /** Milliseconds a beat stays up at normal speed, shared by the modal reel and the live pop-up (app/mat/live-bout.ts). */
 export const BEAT_MS: Record<ReelBeat["kind"], number> = { attack: 1050, promotion: 900, status: 950, finish: 0, break: 450 };

@@ -225,7 +225,7 @@ export class Game {
    * How many events the match record holds: the event log without shuffle reports. Anything that keys a decision on
    * the log's length (the bots' replay-safe randomness) reads this, so reporting shuffles never changes how anyone plays.
    */
-  recordedEventCount() { return this.events.length - this.shuffleStats.total; }
+  recordedEventCount() { return (this.eventCountBefore ?? 0) + this.events.length - this.shuffleStats.total; }
 
   /**
    * The generic shuffle effect (core.shuffle; Second Printing programs: action "shuffleDeck"): a seat's deck, with its

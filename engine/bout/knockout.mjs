@@ -15,6 +15,9 @@ const FIGHTING_PHASES = new Set(["Initiate", "Yell"]);
 /** Plays that cannot change who wins this turn (the Market, promotions, practice draws for later) are not tried. */
 const TRIED_ACTIONS = new Set(["pass", "play-attack", "play-card", "activate-equipment", "equip", "tag", "hide", "resolve-choice"]);
 
+/** Copies that count events as the real game does, so a rival's seeded reads answer as they will on the table. */
+const FAITHFUL = { keepEventCount: true };
+
 /** The default answer for a seat that is not searching: the engine's own default choice. */
 const defaultAnswer = (game) => game.defaultChoice();
 
@@ -62,7 +65,7 @@ export function knockoutLine(game, seat, { answer = defaultAnswer, limit = 250 }
     for (const option of optionsFor(sim, seat)) {
       if (budget <= 0) return null;
       budget -= 1;
-      const next = cloneGame(sim);
+      const next = cloneGame(sim, FAITHFUL);
       next.advanceAutomaticEvents();
       const applied = option.choice ? next.resolveChoice(option.choice) : next.applyAction(option.action);
       if (!applied || !settleOthers(next, seat, answer)) continue;
@@ -71,7 +74,7 @@ export function knockoutLine(game, seat, { answer = defaultAnswer, limit = 250 }
     }
     return null;
   };
-  const start = cloneGame(game);
+  const start = cloneGame(game, FAITHFUL);
   if (!settleOthers(start, seat, answer)) return null;
   return walk(start, []);
 }

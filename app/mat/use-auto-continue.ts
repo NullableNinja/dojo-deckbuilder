@@ -15,7 +15,7 @@ import type { ReelSeen } from "../ladder/ladder-merit-stamp";
 import { afterHandBack, readOrdersPreference, writeOrdersPreference, ORDERS_KEY, type OrdersView, type StandingOrders, type StopReason } from "../ladder/ladder-orders";
 import { recordPersonnel } from "../career/personnel";
 import { saveStorage } from "../platform/save-store.ts";
-import { finishPromptsOn, noteChainStarted } from "../ladder/ladder-finish-it";
+import { finishChanceDue, finishSearchLimit, noteChainStarted, noteFloorOffer } from "../ladder/ladder-finish-it";
 // A chain that stops hands back: it sends what it filed to the cloud now, not after the sync debounce (sync-schedule.ts).
 import { flushCloudSync } from "../platform/cloud-runtime";
 
@@ -116,7 +116,8 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
       // is full; a Watch-view chain keeps going paid (a bout skipped there is charged, and pays what the room has left).
       timesheetFull: () => view === "brief" && (careerStore.timesheet("auto-continue")?.full ?? false),
       fight: (battleRun, { style, unpaid }) => {
-        const played = autoBattle(battleRun, { table: table(battleRun), style, names, finishChance: view === "watch" && finishPromptsOn() });
+        const played = autoBattle(battleRun, { table: table(battleRun), style, names, finishChance: finishChanceDue(battleRun, view === "watch"), finishLimit: finishSearchLimit() });
+        noteFloorOffer(battleRun, played.reel);
         bout = { played, unpaid };
         const opponent = names(played.setup.opponentId);
         return { won: played.won, hpAfter: played.hpAfter, opponentHpAfter: played.opponentHpAfter, opponentId: played.setup.opponentId, merit: null, unpaid, text: played.won ? `Beat ${opponent} in ${played.rounds} rounds, ${played.hpAfter} HP left.` : `Lost to ${opponent} in round ${played.rounds}.` };

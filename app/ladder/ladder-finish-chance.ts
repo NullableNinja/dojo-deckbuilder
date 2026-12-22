@@ -27,9 +27,9 @@ function rivalWithinReach(game: ChanceGame, seat: number) {
 /**
  * Starts watching a session the computer is about to play; returns a reader for the first finish chance found (or
  * null). Attach it before the bout is played, like the tape recorder. The rivals answer the search as their own
- * controllers would.
+ * controllers would. `limit`: the lines each search may try (knockout.mjs's default when not given).
  */
-export function watchForFinishChance(session: ChanceSession, matchId: string, seat = 0): () => FinishChance | null {
+export function watchForFinishChance(session: ChanceSession, matchId: string, { seat = 0, limit }: { seat?: number; limit?: number } = {}): () => FinishChance | null {
   const game = session.game;
   let found: FinishChance | null = null;
   let askedTurn = -1;
@@ -38,7 +38,7 @@ export function watchForFinishChance(session: ChanceSession, matchId: string, se
     if (found || game.winner !== null || game.pendingChoice || game.activePlayer !== seat || game.phase !== "Yell" || game.turns === askedTurn) return;
     askedTurn = game.turns;
     if (!rivalWithinReach(game, seat)) return;
-    if (knockoutLine(game, seat, { answer: answer as never })) found = { eventIndex: game.events.length - 1, round: game.round, matchId };
+    if (knockoutLine(game, seat, { answer: answer as never, limit })) found = { eventIndex: game.events.length - 1, round: game.round, matchId };
   });
   return () => found;
 }

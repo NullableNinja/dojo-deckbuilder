@@ -6,5 +6,14 @@ const armed = new Set<string>();
 /** Finish it was pressed on this match: a knockout landed by hand there earns the stamp. */
 export const armFinish = (matchId: string) => { armed.add(matchId); };
 
-/** Whether this finished match was closed by your own hand after Finish it: you won, and your play was the last one. */
-export const closedItYourself = (matchId: string, won: boolean, lastPlayByHand: boolean) => won && lastPlayByHand && armed.has(matchId);
+/** A decision's mark as the bout session keeps it (engine/bout/session.mjs markFor): whose it was, and whether Auto made it. */
+type PlayMark = { seat: number; auto: boolean };
+
+/**
+ * Whether this finished match was closed by your own hand after Finish it: you won, and your seat's last play was made
+ * by hand. Your seat's, not the match's last mark: that is often the rival's answer to your finishing strike.
+ */
+export function closedItYourself(matchId: string, won: boolean, marks: readonly PlayMark[], seat: number) {
+  const finishingPlay = marks.findLast((mark) => mark.seat === seat);
+  return won && finishingPlay?.auto === false && armed.has(matchId);
+}
