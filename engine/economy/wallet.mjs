@@ -38,6 +38,18 @@ export function sourceOf(state) {
   return state.ledgerSource ?? `profile:${state.profileId}`;
 }
 
+const STUB_EXCHANGE_PREFIX = "stub-exchange:";
+
+/**
+ * The source the `index`-th Ticket Stub exchange of a career is booked to (1 for the first). Every copy that makes
+ * its first exchange books the same stubs spent and ticket earned under the same source, so a merge (the larger total
+ * of each source) counts it once; stubs a merge leaves over are exchanged on the next settle.
+ */
+export const stubExchangeSource = (index) => `${STUB_EXCHANGE_PREFIX}${index}`;
+
+/** How many Ticket Stub exchanges a ledger holds (the next one is this plus one). */
+export const stubExchangesIn = (ledger) => Object.keys(ledger ?? {}).filter((source) => source.startsWith(STUB_EXCHANGE_PREFIX)).length;
+
 /**
  * The source one milestone's rewards are booked to (a level, a quarter of a level, a series, a bonus after the last
  * level): one per milestone, not per device. Every copy of a career that claims a milestone books the same rewards

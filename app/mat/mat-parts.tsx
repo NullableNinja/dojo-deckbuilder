@@ -63,10 +63,10 @@ export function actionHint(action: EngineAction | null) {
 }
 
 export function answerHint(choice: EnginePending) {
-  return choice.kind === "defense" ? "Block" : choice.kind === "reversal" ? "Counter" : "React";
+  return choice.kind === "defense" ? "Block" : choice.kind === "reversal" ? "Reversal" : "React";
 }
 
-const ANSWER_VERB: Record<string, string> = { defense: "Block with", reversal: "Counter with", reaction: "React with" };
+const ANSWER_VERB: Record<string, string> = { defense: "Block with", reversal: "Strike back with", reaction: "React with" };
 const titleCase = (word: string) => `${word.slice(0, 1)}${word.slice(1).toLowerCase()}`;
 
 /**
@@ -91,7 +91,7 @@ function playLabel(card: EngineCard, handChoice: EnginePending | null, action: E
 export { healthTier, healthTierWord, hpValueText } from "../ui/hp-words.ts";
 
 export function dockLabel(game: EngineGame, phase: MatPhase, selected: EngineCard | null, handChoice: EnginePending | null, HUMAN: number) {
-  if (handChoice) return handChoice.kind === "defense" ? `Defend ${handChoice.zone ?? ""} or take it` : handChoice.kind === "reversal" ? "Counter or decline" : "React or pass";
+  if (handChoice) return handChoice.kind === "defense" ? `Defend ${handChoice.zone ?? ""} or take it` : handChoice.kind === "reversal" ? "Reversal or decline" : "React or pass";
   if (game.pendingChoice?.playerId === HUMAN) return "Make your decision";
   if (phase === "player-initiate") return "Equipment first";
   if (phase === "player-yell") return selected ? `${selected.name} selected` : `${game.players[HUMAN].attackCount ?? 0} attack${game.players[HUMAN].attackCount === 1 ? "" : "s"} played`;
@@ -113,7 +113,7 @@ export function handHeading(game: EngineGame, phase: MatPhase, handChoice: Engin
 export function coachLine(game: EngineGame, phase: MatPhase, legal: EngineAction[], selected: EngineCard | null, handChoice: EnginePending | null, waiting: string) {
   if (game.winner !== null) return "The field test is over. A rematch is one click away.";
   if (handChoice?.kind === "defense") return handChoice.options.length > 1 ? `A ${handChoice.zone} Attack is incoming. Glowing cards cover that zone; play one or take the hit.` : "No Defense in hand covers that zone. Base DEF still applies.";
-  if (handChoice?.kind === "reversal") return "You blocked with a Defense. Choose an Attack for a counter, or decline.";
+  if (handChoice?.kind === "reversal") return "You blocked with a Defense. Choose an Attack for a Reversal, or decline.";
   if (phase === "player-initiate") return legal.some((action) => action.type === "play-card") ? "Equip any Equipment you want before Yell. Each Equip generates its printed Focus." : "Nothing to equip · Start attacking →";
   if (phase === "player-yell") return selected ? `Declare ${selected.name}, or pick another card.` : legal.some((action) => action.type === "play-attack") ? "Pick an Attack, practice a Defense for Focus, or play a Kata or Consumable." : "No legal Attacks. Play support cards, or Done · Upgrade →";
   if (phase === "player-ascend") return "Buy from the Market and promote if your Belt is ready. Then End turn.";
