@@ -1,13 +1,14 @@
 // The phone mat's hand: the fan along the bottom, and the card stood up to read before it is played.
 
-import { useDeferredValue, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import type { EngineCard } from "./clash-engine.ts";
 import { CardPicture, cardKind, hpText, tourCard, type MatCard } from "./mat-parts";
 import { type PreviewLine } from "./mat-view.ts";
 import { carePackageCardWords } from "../play/care-package";
 import { CarePackageMark } from "../play/care-package-parts";
 import { RefinedMark, refinedCardWords } from "../cards/refined-mark";
-import { fanSlots, fitCardWidth, handCardWidth, pressMoved, spotlightSlots, uprightIndex, wideSlots } from "./hand-layouts";
+import { fanSlots, handCardWidth, pressMoved, spotlightSlots, uprightIndex, wideSlots } from "./hand-layouts";
+import { fitHand } from "./hand-fit";
 import { markHandSwipeSeen, useHandLayout } from "./hand-layout-setting";
 import { liftedWhy, PhoneHandCard, playStateOf, useBadgedFace, useHandCardSpeech } from "./phone-hand-card";
 import { isPlayLock, whyChip, type HandWhy, type WhyReason } from "./why-chip.ts";
@@ -40,7 +41,9 @@ export function focusHandCard(index: number) {
 
 /** The fan's width, and the height left for it when its hand is height-bound (the mat's CSS sets `--pm-hand-fit` there;
  *  upright the hand grows to fit its cards, so there is no room to measure). `standing` re-measures when a card stands
- *  or goes back: sideways the stood card takes room above the fan (app/mat/phone-stand.css). */
+ *  or goes back: sideways the stood card takes room above the fan (app/mat/phone-stand.css). With nothing standing the
+ *  fan is the hand's only block, so its room is the hand's whole inner height: measured from where the fan sits, the
+ *  room would be the fan's own height, and a hand that shrank its cards to fit its width could never grow them again. */
 function useFanBox<T extends HTMLElement>(standing: boolean) {
   const ref = useRef<T>(null);
   const [box, setBox] = useState<{ width: number; room: number | null }>({ width: 360, room: null });
@@ -50,7 +53,8 @@ function useFanBox<T extends HTMLElement>(standing: boolean) {
     if (!element || !hand) return;
     const measure = () => {
       const bound = getComputedStyle(hand).getPropertyValue("--pm-hand-fit").trim() === "height";
-      const room = bound ? hand.clientHeight - element.offsetTop : null;
+      const inner = () => { const style = getComputedStyle(hand); return hand.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom); };
+      const room = !bound ? null : standing ? hand.clientHeight - element.offsetTop : inner();
       setBox((last) => last.width === element.clientWidth && last.room === room ? last : { width: element.clientWidth, room });
     };
     measure();
@@ -69,7 +73,8 @@ const EMPTY_SLOT_W = 64;
 /** The fan's left edge the upright card keeps clear: the Hand list button (phone-mat.css) and a little air. */
 const HAND_LIST_ROOM = 64;
 /** How far a spotlight card behind moves: up clear of the dock while a card stands, else down a little when it can't be
- *  played now (as well as its ✕ NOT NOW mark). */
+ *  played now (as well as its ✕ NOT NOW mark). Sideways it stays put: there each card's height is its step in the hand
+ *  (hand-layouts.ts), and a card sunk 14px would cover the band of the card behind it and drop off the screen's foot. */
 const BEHIND_LIFT = { standing: -20, notNow: 14 };
 const LONG_PRESS_MS = 480;
 const SWIPE_BROWSE = 44;
@@ -96,9 +101,14 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
   const enabled = auto ? () => false : hand.enabled;
   const [fanRef, { width, room }] = useFanBox<HTMLOListElement>(Boolean(selectedId && cards.some((card) => card.instanceId === selectedId)));
   const layout = useHandLayout();
-  const cardWidth = fitCardWidth(layout, handCardWidth(layout, width, cards.length), room);
   const selectedIndex = cards.findIndex((card) => card.instanceId === selectedId);
   const selected = selectedIndex >= 0 ? cards[selectedIndex] : null;
+  // A height-bound hand is a phone held sideways. Idle, the fan's cards fit its width either way (hand-layouts.ts); a card
+  // standing keeps today's width, so the stand branch is as it was.
+  const idle = !selected;
+  const sideways = room !== null && idle;
+  // The fit tries each width against every upright position: worked out again only when its inputs change.
+  const { cardWidth, loose } = useMemo(() => fitHand(layout, handCardWidth(layout, width, cards.length), room, idle ? { width, count: cards.length, leftReserve: HAND_LIST_ROOM } : undefined), [layout, width, room, cards.length, idle]);
   // The fan answers a tap in its own frame (the pick, its aria-pressed, the focus); the standing card, a whole card
   // face, is built in the next, deferred pass, and only ever for the card picked now (docs/decisions/speed-battle.md, B22).
   const standingId = useDeferredValue(selected?.instanceId ?? null);
@@ -106,7 +116,7 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
   // The spotlight's upright card: the picked one, Auto's next play, the one last brought up, else the first playable.
   const [peekId, setPeekId] = useState<string | null>(null);
   const peekIndex = layout !== "spotlight" ? -1 : uprightIndex(cards.map((card) => ({ id: card.instanceId!, playable: enabled(card), junk: card.subtype === "Junk", action: hand.action(card) })), { picked: selectedId, autoPick: auto?.pickId ?? null, peek: peekId });
-  const slots = layout === "wide" ? wideSlots(cards.length, width, cardWidth) : layout === "spotlight" ? spotlightSlots(cards.length, peekIndex, width, cardWidth, selected ? { uprightWidth: EMPTY_SLOT_W } : { leftReserve: HAND_LIST_ROOM }) : fanSlots(cards.length, width, cardWidth);
+  const slots = layout === "wide" ? wideSlots(cards.length, width, cardWidth) : layout === "spotlight" ? spotlightSlots(cards.length, peekIndex, width, cardWidth, selected ? { uprightWidth: EMPTY_SLOT_W } : sideways ? { sideways } : { leftReserve: HAND_LIST_ROOM, keepCorners: !loose }) : fanSlots(cards.length, width, cardWidth);
   const pickAt = (index: number) => {
     if (auto) return;
     const card = cards[Math.max(0, Math.min(cards.length - 1, index))];
@@ -133,7 +143,7 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
     window.requestAnimationFrame(() => fanRef.current?.querySelectorAll<HTMLButtonElement>(".pm-card")[Math.max(0, Math.min(cards.length - 1, to))]?.focus());
   };
 
-  return <section className="pm-hand" data-hand={layout} aria-label="Your hand" style={{ "--pm-card-w": `${cardWidth}px` } as CSSProperties}>
+  return <section className="pm-hand" data-hand={layout} data-fit={loose ? "loose" : undefined} aria-label="Your hand" style={{ "--pm-card-w": `${cardWidth}px` } as CSSProperties}>
     {!auto && !hand.answering && <LockTab reasons={cards.map((card) => why(card.instanceId))} onList={onList} />}
     <p className="pm-piles"><span>Deck {deck}{riffle}</span><span>Discard {discard}</span></p>
     <button type="button" className="pm-hand-list-trigger" aria-haspopup="dialog" onClick={onList}>Hand list</button>
@@ -142,7 +152,7 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
         const playable = enabled(card);
         const isSelected = card.instanceId === selectedId;
         const spotlit = layout === "spotlight" && Boolean(slots[index].behind);
-        const lift = !spotlit ? undefined : selected ? BEHIND_LIFT.standing : playable ? undefined : BEHIND_LIFT.notNow;
+        const lift = !spotlit ? undefined : selected ? BEHIND_LIFT.standing : playable || sideways ? undefined : BEHIND_LIFT.notNow;
         return <PhoneHandCard key={card.instanceId} card={card} index={index} count={cards.length} slot={slots[index]} playable={playable} lift={lift} width={layout === "spotlight" && isSelected ? EMPTY_SLOT_W : undefined} why={why(card.instanceId)} answering={Boolean(hand.answering)} selected={isSelected}
           action={playable ? hint(card) : undefined} preview={playable ? preview(card) : null} auto={auto ? { pick: auto.pickId === card.instanceId } : null}
           onPress={(byKeyboard) => { if (auto) onInspect(card as MatCard); else if (isSelected) putBack(); else { select(card.instanceId!); if (byKeyboard) focusDockPlay(); } }} />;

@@ -1,6 +1,7 @@
 // Checks Story Mode's data. Prints one line per problem; exits 1 on errors.
 //   npm run story:check                 story-mode.json (v1) and every Story Package under content/story/packages
 //   npm run story:check -- --sim 200    also plays every playable chapter from 200 seeds and checks the sim bands
+import { readAutoOdds } from "./auto-odds-fit.mjs";
 import { readFileSync } from "node:fs";
 import { loadStoryModeContext, storyModeProblems } from "./story-mode-check.mjs";
 import { PACKAGES_DIR, loadCatalog, loadPackage, loadRefs, packageIds } from "../lib/story-package-fs.mjs";
@@ -55,7 +56,7 @@ for (const id of packageIds(".")) {
   console.log(`  board shapes: ${Object.entries(topologyReport(raw)).map(([shape, chapters]) => `${shape} (${chapters.join(", ")})`).join("; ")}.`);
   failed ||= errors.length > 0;
   if (!simRuns || errors.length) continue;
-  const env = { pkg: indexPackage(raw), catalog: loadCatalog(".") };
+  const env = { pkg: indexPackage(raw), catalog: loadCatalog("."), autoOdds: readAutoOdds(".") };
   const playable = [];
   for (const arc of env.pkg.arcs.values()) for (const chapterId of arc.chapters) {
     const chapter = env.pkg.chapters.get(chapterId);

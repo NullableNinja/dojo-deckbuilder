@@ -412,3 +412,13 @@
    Never green; the brass tokens cover both themes. */
 .pf-face-refined { position: absolute; left: 2.5cqw; bottom: 2.5cqw; z-index: 3; display: inline-flex; align-items: center; gap: .2em; padding: .15em .5em; color: var(--pf-brass-text); background: color-mix(in srgb, var(--pf-brass-soft) 80%, var(--pf-surface-raised)); border: clamp(1.5px, .7cqw, 2.5px) solid var(--pf-brass); border-radius: 3px; box-shadow: 1px 1px 0 var(--pf-line-strong); font: 900 clamp(8px, 4.2cqw, 15px)/1.2 var(--pf-mono); letter-spacing: .04em; white-space: nowrap; transform: rotate(-3deg); pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .pf-face-refined { transform: none; } }
+
+/* A name with an eight-letter word comes in two copies (app/cards/card-name-heading.tsx); the one that may break that word
+   shows only on faces under 90 px, where most such words overflow their name line. On a wider face the word fits, and
+   text-wrap: balance would take the break anyway just to even out the lines ("Spar-ring Headgear");
+   docs/decisions/card-name-soft-hyphens.md has the measurements. */
+.pf-name-narrow { display: none; }
+@container (width < 90px) {
+  .pf-name-wide { display: none; }
+  .pf-name-narrow { display: inline; }
+}

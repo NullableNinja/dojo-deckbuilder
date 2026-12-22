@@ -19,6 +19,9 @@
 //     handle (44px+, a pointer target outside the tab and reading order: the × is the keyboard's) closes it by a tap
 //     or a drag down, focus back on the badge.
 //   - a sheet opened over a bout playing in the live pop-up never shuts the pop-up out (scripts/check/live-bout-over-modal.mjs).
+//   - with nothing standing, every card of the phone hand is on screen and in reach, and Orientation's hand step lights
+//     a card a tap at its centre stands up (scripts/check/idle-hand.mjs).
+//   - a watched reel's payoff beat moves nothing on screen when it plays (scripts/check/reel-payoff-still.mjs).
 //   - every term ⓘ is a 44px target that covers no other control, and opens and closes its note with focus kept
 //     (scripts/check/term-info-targets.mjs).
 //   - moving between pages announces the new page once and strands no focus; no view transition under reduced motion
@@ -33,12 +36,14 @@ import { pagesBase } from "../lib/pages-base.mjs";
 
 import { checkPinnedDocks } from "./pinned-docks.mjs";
 import { checkStandingCard } from "./mat-stand.mjs";
+import { checkIdleHand } from "./idle-hand.mjs";
 import { checkPhoneScreens } from "./phone-screens.mjs";
 import { checkLiveBoutOverModal } from "./live-bout-over-modal.mjs";
 import { checkTermInfoTargets } from "./term-info-targets.mjs";
 import { checkRouteMoves } from "./route-moves.mjs";
 import { parseRoute } from "../../app/shell/routing.ts";
 import { filedOnThrow, until } from "./check-waits.mjs";
+import { checkReelPayoffStill } from "./reel-payoff-still.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const args = process.argv.slice(2);
@@ -95,18 +100,20 @@ const failures = [];
 const browser = await chromium.launch();
 let dockControls = 0;
 let stands = 0;
+let idleHands = 0;
 let phoneScreens = 0;
 let liveBoutViews = 0;
 let termChips = 0;
 let routeMoves = 0;
+let payoffReels = 0;
 try {
   // The other phases open their own contexts and only add to `failures`, so they run beside the shell's own checks
   // below instead of after them (most of every phase is waiting on a page). A phase that throws is filed as a failure
   // line by name, and the others still finish; all are awaited after the shell's own checks.
   const phase = (name, check) => filedOnThrow(check(browser, server.base, failures), name, failures);
   const otherPhases = Promise.all([
-    phase("standing card", checkStandingCard), phase("phone screens", checkPhoneScreens), phase("term chips", checkTermInfoTargets),
-    phase("pinned docks", checkPinnedDocks), phase("live pop-up", checkLiveBoutOverModal), phase("page moves", checkRouteMoves),
+    phase("standing card", checkStandingCard), phase("idle hand", checkIdleHand), phase("phone screens", checkPhoneScreens), phase("term chips", checkTermInfoTargets),
+    phase("pinned docks", checkPinnedDocks), phase("live pop-up", checkLiveBoutOverModal), phase("page moves", checkRouteMoves), phase("reel payoff", checkReelPayoffStill),
   ]);
   for (const [width, height] of SIZES) for (const theme of THEMES) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, serviceWorkers: "block" });
@@ -293,15 +300,17 @@ try {
     await context.close();
   }
   // The phases started above: a pinned dock never hides a focused control (scripts/check/pinned-docks.mjs); the
-  // standing card never hides the hand (mat-clunky PR 1, scripts/check/mat-stand.mjs); a fixed phone screen keeps its
-  // action row on screen and the page still (scripts/check/phone-screens.mjs); term chips are 44px targets that cover
-  // nothing, and their notes keep focus (scripts/check/term-info-targets.mjs); a sheet opened over a bout playing in the
-  // live pop-up never shuts it out (scripts/check/live-bout-over-modal.mjs); moving between pages announces the new
-  // page once and strands no focus (A11Y-D25, scripts/check/route-moves.mjs).
-  [stands, phoneScreens, termChips, dockControls, liveBoutViews, routeMoves] = await otherPhases;
+  // standing card never hides the hand (mat-clunky PR 1, scripts/check/mat-stand.mjs); with nothing standing, every
+  // card of the hand is on screen and in reach (scripts/check/idle-hand.mjs); a fixed phone screen keeps its action row
+  // on screen and the page still (scripts/check/phone-screens.mjs); term chips are 44px targets that cover nothing, and
+  // their notes keep focus (scripts/check/term-info-targets.mjs); a sheet opened over a bout playing in the live pop-up
+  // never shuts it out (scripts/check/live-bout-over-modal.mjs); moving between pages announces the new page once and
+  // strands no focus (A11Y-D25, scripts/check/route-moves.mjs); a watched reel's payoff beat moves nothing on screen
+  // when it plays (scripts/check/reel-payoff-still.mjs).
+  [stands, idleHands, phoneScreens, termChips, dockControls, liveBoutViews, routeMoves, payoffReels] = await otherPhases;
 } finally {
   await browser.close();
   server.stop();
 }
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
-console.log(`shell check: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${routeMoves} page moves announced once, all clear`);
+console.log(`shell check: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${routeMoves} page moves announced once, ${payoffReels} reel payoffs still, ${idleHands} idle hands in reach, all clear`);

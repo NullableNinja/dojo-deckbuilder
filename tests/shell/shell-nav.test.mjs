@@ -167,7 +167,7 @@ test("the phone's Back closes the Desk and the ID card instead of changing the p
   assert.match(hook, /if \(popIsOwn\) \{ mark\(\); return; \}/, "a late step back from the last close never closes an overlay opened since");
   assert.match(hook, /openOverlays\.size === 0\) stepBack\(\)/, "an entry left behind is stepped over");
   assert.match(read("app/shell/use-back-closes.ts"), /return holdOverlayEntry\(id, \(\) => closeRef\.current\(\)\);/);
-  assert.match(read("app/shell/routing.ts"), /const \{ \[OVERLAY_STATE_KEY\]: _overlay, \.\.\.kept \}/, "a page reached from an open sheet does not inherit its mark");
+  assert.match(read("app/shell/routing.ts"), /const \{ \[OVERLAY_STATE_KEY\]: _overlay, \.\.\.rest \}/, "a page reached from an open sheet does not inherit its mark");
   const app = read("app/shell/companion-app.tsx");
   assert.match(app, /useBackCloses\("desk", deskOpen, closeDesk\);/);
   assert.match(app, /useBackCloses\("agent-card", userMenuOpen && cardHoldsBack, closeCard\);/, "held unless a sign-in's arrival opened it (tests/shell/back-closes-sheets.test.mjs)");
@@ -210,5 +210,5 @@ test("A11Y-K1: focus clears a pinned dock through one token each dock sets, neve
     assert.ok(read(file).includes(`:root${dock} { --pf-pinned-dock-height:`), `${dock} sets the token`);
   }
   assert.doesNotMatch(read("app/play/friends.css"), /scroll-margin-bottom: calc\(var\(--pf-pinned-bottom\)/, "no per-field workaround");
-  assert.match(read("scripts/check/shell-check.mjs"), /const otherPhases = Promise\.all\(\[[^\]]*phase\("pinned docks", checkPinnedDocks\)[^\]]*\]\);[\s\S]*\[stands, phoneScreens, termChips, dockControls, liveBoutViews, routeMoves\] = await otherPhases;/, "shell:check runs the pinned-dock check and waits for it");
+  assert.match(read("scripts/check/shell-check.mjs"), /const otherPhases = Promise\.all\(\[[^\]]*phase\("pinned docks", checkPinnedDocks\)[^\]]*\]\);[\s\S]*\[stands, idleHands, phoneScreens, termChips, dockControls, liveBoutViews, routeMoves, payoffReels\] = await otherPhases;/, "shell:check runs the pinned-dock check and waits for it");
 });
