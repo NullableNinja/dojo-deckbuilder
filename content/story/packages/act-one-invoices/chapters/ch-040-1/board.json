@@ -21,7 +21,8 @@
       "id": "t02",
       "kind": "event",
       "x": 16.05,
-      "y": 90.92
+      "y": 90.92,
+      "objective": true
     },
     {
       "id": "t03",
@@ -35,7 +36,8 @@
       "id": "t04",
       "kind": "bout",
       "x": 10.57,
-      "y": 72.02
+      "y": 72.02,
+      "objective": true
     },
     {
       "id": "t05",
@@ -54,7 +56,8 @@
         {
           "kind": "event.draw"
         }
-      ]
+      ],
+      "objective": true
     },
     {
       "id": "t07",
@@ -95,13 +98,15 @@
       "id": "t12",
       "kind": "event",
       "x": 48.35,
-      "y": 8.56
+      "y": 8.56,
+      "objective": true
     },
     {
       "id": "t13",
       "kind": "shop",
       "x": 65.27,
-      "y": 9.14
+      "y": 9.14,
+      "objective": true
     },
     {
       "id": "t14",
