@@ -4,6 +4,9 @@
 .job-fee-forecast { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; color: var(--pf-ink); }
 .job-fee-forecast > div { padding: 7px 9px; border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); }
 .job-fee-forecast dt { color: var(--pf-ink-soft); font-size: 13px; }
+/* What Auto pays, under the fee lines (app/career/auto-pay-line.tsx; lead, Dec 22). */
+.job-auto-pay { margin: 8px 0 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.4; }
+.job-auto-pay b { color: var(--pf-ink); }
 .job-fee-forecast dd { margin: 4px 0 0; }
 .job-fee-forecast small { display: block; color: var(--pf-ink-soft); }
 .jobs-ledger { display: grid; gap: 8px; align-content: start; padding: 16px 18px; }
