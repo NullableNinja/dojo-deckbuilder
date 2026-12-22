@@ -5,12 +5,14 @@
 // open. Moving the element, not the React tree, keeps the reel playing as it was; focus inside it is kept across a move.
 //   - A move waits for the dialog's own opening animation: while a sheet rises, its transform makes it the containing
 //     block of the fixed dock, which would ride along with it.
-//   - A moved host is marked data-moved, so the dock's entrance animation does not replay (a blink) on every move.
+//   - A moved host is marked data-moved, so the dock's entrance animation does not replay (a blink) on every move; a new
+//     bout moving into the pop-up (LIVE_BOUT_EVENT) clears it, so a fresh dock still slides in.
 //   - Moving into a modal announces HOST_MOVED_EVENT with { intoModal: true }; the dock makes itself small, so it never
 //     hides the sheet's controls (WCAG 2.4.11) and Take over stays one tap away on its chip.
 //   - Keys from the pop-up stay in it: Escape and the arrows are the pop-up's own (overlays that listen on window would
 //     close or page as well), and Tab runs the hosting sheet's trap, which a portal's keys never reach.
 import { trapTab } from "../ui/focus-trap.ts";
+import { LIVE_BOUT_EVENT } from "./auto-finished.ts";
 
 const HOST_CLASS = "live-bout-host";
 export const HOST_MOVED_EVENT = "live-bout-host-moved";
@@ -75,6 +77,7 @@ export function liveBoutHost(): HTMLElement {
   host.className = HOST_CLASS;
   host.addEventListener("keydown", keepKeys);
   host.addEventListener("focusin", (event) => { if (event.target instanceof HTMLElement) lastFocused = event.target; });
+  window.addEventListener(LIVE_BOUT_EVENT, () => { if (host) delete host.dataset.moved; });
   for (const dialog of document.querySelectorAll("dialog")) if (isModal(dialog)) shown.push(dialog);
   new MutationObserver((records) => { noteDialogs(records); void place(); })
     .observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"] });

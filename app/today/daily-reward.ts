@@ -2,13 +2,13 @@
 // day's card, or a foil of it when owned, through the one reward door (careerStore.fileIdeaPay, the "daily-bout" earn
 // rule), once per day as `daily-bout:<day>`. Only on the day itself, by the filed clock (app/today/local-day.ts), so a
 // clock set back or yesterday's bout finished after midnight grants nothing. The verdict is the engine's
-// (engine/daily/challenge.mjs). Framework-free, so Node tests hand in a career.
+// (engine/daily/challenge.mjs). A filed card may also certify the week's page (app/today/daily-week-certify.ts). Framework-free,
+// so Node tests hand in a career.
 import { challengeVerdict } from "../../engine/daily/challenge.mjs";
 import type { Payroll } from "../career/career.ts";
-import { collectionKey, dailyChallenge } from "./daily-challenge.ts";
+import { collectionKey, DAILY_RULE, dailyChallenge, dailyReceiptId } from "./daily-challenge.ts";
+import { certifyWeekPage } from "./daily-week-certify.ts";
 
-export const DAILY_RULE = "daily-bout";
-export const dailyReceiptId = (day: number) => `${DAILY_RULE}:${day}`;
 
 /** What a win gives: the card joins the collection, turns foil, or is already foil; "late" is a bout finished after its day. */
 export type DailyReward = "added" | "foil" | "kept" | "already" | "late" | "none";
@@ -19,7 +19,9 @@ export type DailyChallengeFiling = { day: number; met: boolean; parts: Challenge
 export type RewardCareer = {
   owns: (key: string) => boolean;
   foiled: (key: string) => boolean;
-  fileIdeaPay: (ruleId: string, receiptId: string, usage: { card: string }) => Payroll;
+  fileIdeaPay: (ruleId: string, receiptId: string, usage: { card?: string }) => Payroll;
+  /** Whether a receipt id was paid on this career (the weekly page reads its days' cards from these). */
+  wasPaid: (receiptId: string) => boolean;
 };
 
 /** What the challenge reads of a finished game (engine/daily/challenge.mjs). */
@@ -45,6 +47,8 @@ export function fileDailyChallenge(game: FinishedGame, setup: DailySetup, seat: 
   if (day !== today) return { day, met, parts, reward: "late" };
   const reward = rewardFor(career, challenge.card.catalogId);
   const payroll = career.fileIdeaPay(DAILY_RULE, dailyReceiptId(day), { card: collectionKey(challenge.card.catalogId) });
+  // A filed card may complete the week's binder page (paid once a week; nothing while the page's rule is off).
+  certifyWeekPage(career, day);
   if (payroll.eligible) return { day, met, parts, reward };
   return { day, met, parts, reward: payroll.reason === "already-paid" ? "already" : "none" };
 }
