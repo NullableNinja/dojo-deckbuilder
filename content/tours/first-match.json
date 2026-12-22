@@ -110,7 +110,7 @@
       "target": { "tour": "market-card", "card": "DDB-ATK-CORE-010" },
       "showIf": { "all": [{ "fact": "round", "is": 1 }, { "fact": "phase", "is": "player-ascend" }, { "fact": "purchases", "is": 0 }] },
       "waitFor": { "fact": "deskOpen", "is": true },
-      "waitText": "Open the Ascend desk to shop.",
+      "waitText": "Open the Upgrade desk to shop.",
       "advance": { "when": { "fact": "purchases", "atLeast": 1 } }
     },
     {
@@ -133,8 +133,8 @@
       "id": "defend",
       "title": "Incoming!",
       "text": "The Dummy swings High. Block with High Guard: it adds its Guard to your DEF and you take 0. Or press Take the hit and lose 2 HP. Either is fine.",
-      "brief": "Press the lit button to block, or Take the hit (2 HP).",
-      "target": [{ "tour": "incoming", "look": true }, { "tour": "hand-card", "card": "DDB-STA-CORE-009" }, { "tour": "standing-card", "card": "DDB-STA-CORE-009" }, { "tour": "dock-use" }, { "tour": "dock-decline" }],
+      "brief": "Press Guard with High Guard, or Take the hit (2 HP).",
+      "target": [{ "tour": "incoming", "look": true }, { "tour": "hand-card", "card": "DDB-STA-CORE-009" }, { "tour": "standing-card", "card": "DDB-STA-CORE-009" }, { "tour": "dock-use" }, { "tour": "dock-guard" }, { "tour": "dock-decline" }],
       "showIf": { "all": [{ "fact": "over", "is": false }, { "fact": "attacksTaken", "is": 0 }] },
       "waitFor": { "fact": "pendingKind", "is": "defense" },
       "waitText": "The Dummy is taking its turn. Watch the mat…",

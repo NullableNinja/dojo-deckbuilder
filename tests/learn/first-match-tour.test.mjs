@@ -100,6 +100,9 @@ function tutorialTable({ zone = "High" } = {}) {
     if (phase === "player-yell" && pass()) add("dock-to-ascend", () => session.act(pass()));
     if (phase === "player-ascend" && pass()) { add("dock-finish", () => session.act(pass())); if (view.deskOpen) add("desk-finish", () => session.act(pass())); }
     if (answering()) add("dock-decline", () => session.choose("pass"));
+    // The dock's "Guard with …" commits a legal Defense straight from the hand (mat-parts dockButtons, id "guard").
+    const guard = pending()?.kind === "defense" && !view.standingCardId ? me.hand.find((card) => pending().options.some((option) => option.id === card.instanceId)) : null;
+    if (guard) add("dock-guard", () => session.choose(guard.instanceId), guard);
     // A zone (or any other dialog choice) is asked in a modal: nothing else on the mat can be pressed until it is made.
     if (pending()?.kind === "attack-zone") { add("choice-attack-zone", () => session.choose(zone)); return list; }
     if (pending()?.kind === "sp-precommit") { add("choice-sp-precommit", () => session.choose((pending().options.find((option) => PRECOMMIT_PICK.test(option.label)) ?? pending().options[0]).id)); return list; }

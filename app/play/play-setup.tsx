@@ -14,6 +14,8 @@ import { clearLaunch, LAUNCH_EVENT, peekLaunch, takeDroppedLaunch, takeLaunch } 
 import { resumedRematch } from "./rematch-start";
 import { duelSlotOccupied, storedDuelToResume } from "../mat/saved-match";
 import { MatchNotice } from "./retired-match-notice";
+import { markMatOnScreen, matWasOnScreen, playOpening } from "./play-opening";
+import { SavedMatchRow } from "./saved-match-row";
 import { confirmSavedMatchReplacement } from "../today/event-handoff";
 import { OneBoutGate } from "../mat/live-bout-gate";
 import { LIVE_RETURN_EVENT } from "../mat/auto-finished";
@@ -240,10 +242,11 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
       matchBrief={bossMode ? <BossRunBrief style="random" /> : undefined}
       rulesChanged={changed} difficulty={bossMode ? null : basicTableDifficulty(settings, basicOn)}
       opponents={opponentCount} settingsPanel={settingsPanel} startLabel={startLabel} disabled={tagMode && team.length !== 3} onLaunch={launch} onReplays={() => navigate({ page: "replay" })} motion={settings.motion} />;
-    return <><FirstMatchOffer />{bossMode ? <BossSeriesTabs tab={bossTab} onTab={setBossTab} phone>{ticket}</BossSeriesTabs> : ticket}</>;
+    return <><FirstMatchOffer /><SavedMatchRow />{bossMode ? <BossSeriesTabs tab={bossTab} onTab={setBossTab} phone>{ticket}</BossSeriesTabs> : ticket}</>;
   }
   return <main className="playtest-shell playtest-shell--setup shell play-desk play-desk--steps">
     <FirstMatchOffer />
+    <SavedMatchRow />
     <header className="play-desk__bar">
       <div className="play-desk__title"><span className="play-label">Play · {characters.length} fighters on file</span><h1>Choose your fight</h1><p className="play-desk__lede">Pick a game, pick a fighter, and go. The rules are already set.</p></div>
       {!bossSeries && <CollectionMode />}
@@ -262,6 +265,8 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
     <footer className="play-desk__foot"><span>Progress saves on this device.</span><button type="button" className="text-link" onClick={() => goTo("rules")}>Check the rules →</button></footer>
   </main>;
 }
+
+const resumeAskedBy = (route: SiteRoute) => route.page === "playtest" && route.resume === true;
 
 export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" | "quickstart") => void }) {
   // The edition policy decides the table's printing (app/result/match-edition.ts).
@@ -299,8 +304,10 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
     if (launch) return { start: launch, key: Date.now() };
     const friendly = resumeHotseatOnMat();
     if (friendly) return { start: friendly, key: Date.now() };
-    // A duel playing in the live bout pop-up stays there: Play opens its setup (docs/auto-battle-reel-plan.md §3.6).
-    return storedDuelToResume() ? { start: "resume", key: 0 } : null;
+    // A kept match reopens only when asked for or reloaded on the mat; PLAY itself opens the game choice
+    // (app/play/play-opening.ts). A duel playing in the live bout pop-up stays there (docs/auto-battle-reel-plan.md §3.6).
+    const opening = playOpening({ launch: false, hotseat: false, kept: storedDuelToResume(), resumeAsked: resumeAskedBy(parseRoute(window.location.hash)), matWasOnScreen: matWasOnScreen() });
+    return opening === "resume" ? { start: "resume", key: 0 } : null;
   });
   // A launch queued while #play is already open (a "next bout" button on a result) starts at once.
   useEffect(() => {
@@ -316,6 +323,8 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
   useEffect(() => {
     if (!engineDuel || engineDuel.start === "resume" || engineDuel.start.friends?.kind !== "hotseat") leaveHotseatMat();
   }, [engineDuel]);
+  useEffect(() => { markMatOnScreen(Boolean(engineDuel)); }, [engineDuel]);
+  useEffect(() => () => markMatOnScreen(false), []);
   useEffect(() => {
     try {
       saveStorage.setItem(saveKey("ddb-field-settings"), JSON.stringify(settings));
@@ -332,6 +341,8 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
   useEffect(() => { if (parseRoute(window.location.hash).page === "playtest") replaceRoute(playRouteOf(mode, bossTab)); }, [mode, bossTab]);
   useEffect(() => subscribeToRoute((route) => {
     if (route.page !== "playtest") return;
+    // A resume link followed while Play's setup is open (the Desk's "Pick up where you left off").
+    if (route.resume) { if (storedDuelToResume()) setEngineDuel({ start: "resume", key: Date.now() }); replaceRoute(playRouteOf(modeRef.current, tabRef.current)); return; }
     if (!route.format) { replaceRoute(playRouteOf(modeRef.current, tabRef.current)); return; }
     if (CANONICAL_GAME_MODES.some((entry) => entry.id === route.format)) setMode(route.format as GameModeId);
     setBossTab(playTabOf(route));

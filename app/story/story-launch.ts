@@ -93,4 +93,4 @@ export function boutOnMat(key: string): boolean {
 }
 
 /** Back to a bout the mat is holding: #play resumes its saved duel. */
-export const resumeSagaBout = (key: string) => { if (boutOnMat(key)) navigate({ page: "playtest" }); };
+export const resumeSagaBout = (key: string) => { if (boutOnMat(key)) navigate({ page: "playtest", resume: true }); };

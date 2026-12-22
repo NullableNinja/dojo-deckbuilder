@@ -12,7 +12,7 @@ const setup = read("app/play/play-setup.tsx");
 test("phones get the one-screen ticket; short touch landscape gets the same ticket and wide desktops keep the desk", () => {
   assert.match(setup, /useMediaQuery\("\(max-width: 760px\), \(max-height: 520px\) and \(pointer: coarse\), \(max-width: 1100px\) and \(orientation: portrait\) and \(pointer: coarse\)"\)/, "portrait touch tablets get the ticket too (W2-11)");
   assert.match(setup, /if \(phone\) \{\n    const ticket = <PlayPhone /);
-  assert.match(setup, /return <><FirstMatchOffer \/>\{bossMode \? <BossSeriesTabs tab=\{bossTab\} onTab=\{setBossTab\} phone>\{ticket\}<\/BossSeriesTabs> : ticket\}<\/>;/, "Boss Blitz's tabs head the phone ticket");
+  assert.match(setup, /return <><FirstMatchOffer \/><SavedMatchRow \/>\{bossMode \? <BossSeriesTabs tab=\{bossTab\} onTab=\{setBossTab\} phone>\{ticket\}<\/BossSeriesTabs> : ticket\}<\/>;/, "Boss Blitz's tabs head the phone ticket");
   assert.match(setup, /<SetupStep id="play-step-mode"/, "the desk is still there for tablets and desktops");
 });
 

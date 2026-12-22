@@ -1,10 +1,10 @@
-// The table mat's Ascend desk: the Market and the Belt Check stations.
+// The table mat's Upgrade desk: the Market and the Belt Check stations.
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { type EngineAction, type EngineGame, type EngineSeat } from "./engine-session.ts";
 import { ASCEND_STATIONS, promotionComboReward } from "./mat-view.ts";
 import { beltRequirements, beltRoad, promotionThisTurn, stripeStatus, type BeltRequirements, type BeltStop, type StripeStatus } from "../career/belt-progress.ts";
-import { type DeskView, useSeats, type MatCard } from "./mat-parts";
+import { END_TURN_WORDS, type DeskView, useSeats, type MatCard } from "./mat-parts";
 import { durabilityOn } from "./durability";
 import { WearGlyph } from "./durability-parts";
 import { useBackCloses } from "../shell/use-back-closes";
@@ -107,9 +107,9 @@ export function AscendDesk({ game, view, legal, onView, onAct, onInspect, onClos
   return <div className="ascend-desk-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
     <section ref={dialogRef} tabIndex={-1} className={`ascend-desk paper-stack ${live ? "ascend-desk--functional" : ""}`} role="dialog" aria-modal="true" aria-labelledby="ascend-desk-title">
       <header className="ascend-desk-header">
-        <div><span className="eyebrow">{live ? `Ascend review · step ${stationIndex + 1} of ${stations.length}` : "Reference desk · inspection only"}</span><h2 id="ascend-desk-title">{STATION_TITLE[view]}</h2><p>{live ? stationCoach(view, following, req, affordable, recover ? stripes.healHp : null) : "Inspect this station without advancing the turn."}</p></div>
+        <div><span className="eyebrow">{live ? `Upgrade (Ascend) · step ${stationIndex + 1} of ${stations.length}` : "Reference desk · inspection only"}</span><h2 id="ascend-desk-title">{STATION_TITLE[view]}</h2><p>{live ? stationCoach(view, following, req, affordable, recover ? stripes.healHp : null) : "Inspect this station without advancing the turn."}</p></div>
         <div className="ascend-desk-balance"><span>Available Focus</span><b>{human.focus}</b><small>{affordable} of {game.market.length} Market cards in reach</small></div>
-        <button className="modal-close" onClick={onClose} aria-label="Close Ascend Desk">×</button>
+        <button className="modal-close" onClick={onClose} aria-label="Close the Upgrade desk">×</button>
       </header>
       <nav className="ascend-desk-stations" aria-label="Ascend steps">{stations.map((station, index) => <button type="button" key={station} data-tour={`desk-tab-${station}`} className={`button ${view === station ? "primary" : "ghost"}${station === "belt" && req.ready ? " is-ready" : ""}`} aria-current={view === station ? "step" : undefined} onClick={() => onView(station)}><b aria-hidden="true">{index + 1}</b><span>{STATION_NAME[station]}</span><small>{stationNote(station)}</small></button>)}</nav>
       <div className="ascend-desk-body">
@@ -126,7 +126,7 @@ export function AscendDesk({ game, view, legal, onView, onAct, onInspect, onClos
           : <div className="ascend-guide-actions">
             {promote && view !== "belt" && <button type="button" className="button primary is-ready" onClick={() => onView("belt")}>Promote to {req.next?.name} →</button>}
             {following && <button type="button" className={promote ? "button ghost" : "button primary"} onClick={() => onView(following)}>Next: {STATION_NAME[following]} →</button>}
-            <button type="button" className={following || promote ? "button ghost" : "button primary"} data-tour="desk-finish" onClick={finish}>End turn</button>
+            <button type="button" className={following || promote ? "button ghost" : "button primary"} data-tour="desk-finish" aria-label={END_TURN_WORDS} onClick={finish}>End turn</button>
           </div>}
       </footer>}
     </section>

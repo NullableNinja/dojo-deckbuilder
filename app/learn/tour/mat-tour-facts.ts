@@ -1,5 +1,5 @@
 // The mat's facts for a spotlight tour (docs/spotlight-tutorial-plan.md §3.1): what a tour step may ask about the match
-// and the mat's own view (which card stands up, whether the Ascend desk is open). Read from the engine state and its
+// and the mat's own view (which card stands up, whether the Upgrade desk is open). Read from the engine state and its
 // event log; pure, so Node plays a whole tour through EngineSession. It names no card: cards come from the tour file.
 import type { EngineEvent, EngineGame } from "../../mat/engine-session.ts";
 import { matPhase } from "../../mat/mat-view.ts";

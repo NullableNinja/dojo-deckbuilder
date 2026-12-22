@@ -80,3 +80,40 @@ test("a step that never finishes is cut off with what it was doing, instead of h
   await assert.rejects(withLimit(new Promise(() => {}), 20, () => `stuck ${step.name} after 0.02 s`), /stuck waiting for the layout to stop moving/);
   assert.equal(await withLimit(Promise.resolve("done"), 20, () => "never"), "done");
 });
+
+test("a shot taken in any window but the size's own, or a landscape phone the app does not read as one, is a problem", async () => {
+  const { LANDSCAPE_PHONE_QUERY, windowProblems } = await import("../../scripts/probes/shots.mjs");
+  const landscape = SIZES.find((size) => size.name === "phone-landscape");
+  const portrait = SIZES.find((size) => size.name === "phone-390");
+  assert.deepEqual(windowProblems(landscape, { width: 844, height: 390, landscapePhone: true }), []);
+  assert.deepEqual(windowProblems(portrait, { width: 390, height: 844, landscapePhone: false }), []);
+  // What --full-page did before: the window grew to the page's height, so the landscape layout stopped applying.
+  const grown = windowProblems(landscape, { width: 844, height: 1249, landscapePhone: false });
+  assert.equal(grown.length, 2);
+  assert.match(grown[0], /844x1249, not 844x390/);
+  assert.match(grown[1], /landscape phone layout did not apply/);
+  assert.match(windowProblems(portrait, { width: 390, height: 1134, landscapePhone: false })[0], /not 390x844/, "a portrait phone grown to the page renders a different layout too");
+  assert.equal(LANDSCAPE_PHONE_QUERY, "(orientation: landscape) and (max-height: 500px)", "the app's landscape-phone CSS asks for this");
+});
+
+test("--full-page and --mark-landscape are read", () => {
+  const opts = parseArgs(["--routes", "home", "--full-page", "--mark-landscape"]);
+  assert.equal(opts.fullPage, true);
+  assert.equal(opts.markLandscape, true);
+  assert.equal(parseArgs(["--routes", "home"]).markLandscape, false);
+});
+
+test("a phone shot drawn without the touch pointer, a mouse screen drawn with it, or media that changed during the capture is a problem", async () => {
+  const { windowProblems } = await import("../../scripts/probes/shots-capture.mjs");
+  const landscape = SIZES.find((size) => size.name === "phone-landscape");
+  const desktop = SIZES.find((size) => size.name === "desktop");
+  const phoneAsSeen = { width: 844, height: 390, landscapePhone: true, coarsePointer: true, noHover: true, flips: [] };
+  assert.deepEqual(windowProblems(landscape, phoneAsSeen), []);
+  assert.deepEqual(windowProblems(desktop, { width: 1440, height: 900, landscapePhone: false, coarsePointer: false, noHover: false, flips: [] }), []);
+  // What Playwright's fullPage capture did on a phone: the touch pointer gone while it drew.
+  const fullPage = windowProblems(landscape, { ...phoneAsSeen, coarsePointer: false, noHover: false, flips: ["coarsePointer became false", "noHover became false"] });
+  assert.equal(fullPage.length, 3);
+  assert.match(fullPage[0], /\(pointer: coarse\) was false on a touch phone/);
+  assert.match(fullPage[2], /media changed while the shot was taken: coarsePointer became false/);
+  assert.match(windowProblems(desktop, { width: 1440, height: 900, landscapePhone: false, coarsePointer: true, noHover: false, flips: [] })[0], /\(pointer: coarse\) was true on a mouse screen/);
+});

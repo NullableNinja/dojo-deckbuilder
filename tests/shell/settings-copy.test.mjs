@@ -16,7 +16,11 @@ test("the accent toast fired from Settings speaks of the game, not a website", (
   assert.match(app, /The whole game has received the memo\./);
 });
 
-test("How to earn tickets opens the published Rewards tab, not a draft entry", () => {
+test("How to earn tickets opens the Booster Ticket entry on the Rewards tab (IP2-C1)", () => {
   const counter = readFileSync(new URL("../../app/collection/pack-counter.tsx", import.meta.url), "utf8");
-  assert.match(counter, /serializeRoute\(\{ page: "manual", tab: "rewards" \}\)\}>How to earn tickets/);
+  assert.match(counter, /serializeRoute\(\{ page: "manual", tab: "rewards", entry: "booster-ticket" \}\)\}>How to earn tickets/);
+  const manual = JSON.parse(readFileSync(new URL("../../content/field-manual.json", import.meta.url), "utf8"));
+  const entry = manual.entries.find((candidate) => candidate.id === "booster-ticket");
+  assert.ok(entry, "the Field Manual has a Booster Ticket entry");
+  assert.equal(entry.tab, "rewards", "and it lives on the Rewards tab the link opens");
 });

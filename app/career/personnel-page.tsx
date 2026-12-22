@@ -29,7 +29,7 @@ import { matchTable } from "../result/match-edition";
 import { navigate, replaceRoute } from "../shell/routing";
 import { campaignDone, caseAccess, recordOpen, unlockHint, useLivingSave, type CaseFile, type Dossier, type Facts, type LivingSave } from "./living-dojo";
 import { livingEntry, useArchive, useDossier } from "./living-dojo-load";
-import { hasStoryArc, StoryPanel } from "./personnel-story";
+import { hasStoryArc, storySoon, StoryPanel } from "./personnel-story";
 import { PersonnelTrack } from "./personnel-track";
 import "./personnel.css";
 import { HeroIntro } from "../home/hero-intro";
@@ -70,7 +70,7 @@ const factsFor = (save: LivingSave, personnel: Personnel, jobs: JobProgress = re
 
 /** The file's Story button: where the fighter's chapters are played now. */
 function storyButtonLabel(fighterId: string, done: boolean) {
-  return `Story Mode${hasStoryArc(fighterId) ? "" : ": later arc"}${done ? " ✓" : ""}`;
+  return `Story Mode${hasStoryArc(fighterId) ? "" : ": coming soon"}${done ? " ✓" : ""}`;
 }
 
 // ---------- Tabs ----------
@@ -186,7 +186,7 @@ function ClassifiedPanel({ dossier, facts }: { dossier: Dossier; facts: Facts })
     return <li key={record.id} className={`is-${record.classification}${open ? " is-open" : " is-sealed"}`}>
       <span className="personnel-classified-stamp">{CLASS_LABEL[record.classification] ?? record.classification}</span>
       {/* A sealed record keeps its text off the page entirely. */}
-      {open ? <p>{record.text}</p> : <p className="personnel-redacted"><span aria-hidden="true">████████ ██████ ███ ██████████ ████</span><span className="sr-only">Sealed.</span> <b>{unlockHint(record.unlock, nameOf)}{record.classification === "confidential" ? `, or do ${TRUST_JOBS} Job Board jobs for ${nameOf(dossier.id)} (${Math.min(jobs, TRUST_JOBS)} of ${TRUST_JOBS})` : ""}.</b></p>}
+      {open ? <p>{record.text}</p> : <p className="personnel-redacted"><span aria-hidden="true">████████ ██████ ███ ██████████ ████</span><span className="sr-only">Sealed.</span> <b>{unlockHint(record.unlock, nameOf)}{storySoon(record.unlock) ? " (their Story Mode arc is coming soon)" : ""}{record.classification === "confidential" ? `, or do ${TRUST_JOBS} Job Board jobs for ${nameOf(dossier.id)} (${Math.min(jobs, TRUST_JOBS)} of ${TRUST_JOBS})` : ""}.</b></p>}
     </li>;
   })}</ul>;
 }
