@@ -13,10 +13,14 @@
 
 /* ---------- The screen: strip / board / dock, one phone screen ---------- */
 .saga-screen {
-  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100dvh; min-height: 0; overflow: hidden;
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; height: 100dvh; min-height: 0; overflow: hidden;
   color: var(--pf-ink); background: var(--pf-canvas); font-family: var(--pf-sans);
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }
+/* The sparring slip's slot (app/career/away-slot.tsx) has its own row, empty or not, so the board keeps the flexible one. */
+.saga-screen > .away-slot.is-board { grid-row: 2; }
+.saga-screen > .saga-board-wrap { grid-row: 3; }
+.saga-screen > .saga-dock { grid-row: 4; }
 .saga-screen.is-receipt { display: block; overflow-y: auto; padding: calc(env(safe-area-inset-top) + 16px) var(--saga-gutter) calc(env(safe-area-inset-bottom) + 16px); }
 /* Story's own buttons start from the surrounding text; the shared .button (a hero card's) keeps its own ink, since an
    unlayered reset would otherwise beat the components layer. */
@@ -264,6 +268,9 @@
 }
 .saga-option b { font: 400 18px/1.15 var(--pf-display); }
 .saga-option.is-quiet b { color: var(--pf-ink-soft); }
+/* On Auto-continue an event marks the answer Auto would give: one tap to agree, any other to choose. */
+.saga-option.is-recommended { border-color: var(--pf-action); box-shadow: 2px 3px 0 var(--pf-action); }
+.saga-option-auto { justify-self: start; color: var(--pf-action-text); font: 800 var(--pf-text-floor)/1.3 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; }
 .saga-option-text { color: var(--pf-ink-soft); font-size: 13px; line-height: 1.35; }
 .saga-option-terms { display: flex; flex-wrap: wrap; gap: 4px; }
 .saga-option-terms i { padding: 2px 6px; color: var(--pf-ink-soft); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: 2px; font: 800 var(--pf-text-floor)/1.3 var(--pf-mono); font-style: normal; }

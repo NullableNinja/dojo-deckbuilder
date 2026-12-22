@@ -37,6 +37,7 @@ export function v3ContentProblems(data) {
     ...fairnessProblemsV3(table, encounter),
   ]);
   problems.push(...rosterProblems(), ...caseProblems());
+  if (!(Number.isInteger(V3_STAGE_HEAL) && V3_STAGE_HEAL >= 1 && V3_STAGE_HEAL <= 50)) problems.push("roster: betweenStages.heal must be a whole 1 to 50");
   if (agendaEncounter(0).phases.length !== V3_AGENDA.draw + 1) problems.push("agenda: the week's encounter has the wrong number of items");
   return problems;
 }
@@ -71,9 +72,14 @@ function caseProblems() {
   });
 }
 
+/** What every living fighter heals between Boss Blitz stages (roster.json betweenStages.heal). */
+export const V3_STAGE_HEAL = rosterFile.betweenStages.heal;
+/** A Boss Blitz stage as dealt: its encounter with the between-stage heal it grants when its Boss falls. */
+const dealtStage = (encounter) => ({ ...encounter, stageHeal: V3_STAGE_HEAL });
+
 /** A random Boss Blitz ladder: one rotation encounter per stage, drawn with the caller's seeded RNG. */
 export function drawLadderV3(rng) {
-  return LADDER_STAGES.map((stage) => encounterByIdV3(rng.pick(V3_ROSTER.filter((entry) => entry.stage === stage && entry.rotation)).encounter));
+  return LADDER_STAGES.map((stage) => dealtStage(encounterByIdV3(rng.pick(V3_ROSTER.filter((entry) => entry.stage === stage && entry.rotation)).encounter)));
 }
 
 /** A Case's three encounters, or null for an unknown case. A Case may scale its Bosses' HP (`hpScale`, 0.5-1.5): a
@@ -83,7 +89,7 @@ export function caseEncountersV3(caseId) {
   if (!entry) return null;
   const scale = entry.hpScale ?? 1;
   const scaled = (hp) => (hp === undefined ? undefined : Math.round(hp * scale));
-  return entry.encounters.map(encounterByIdV3).map((encounter) => (scale === 1 ? encounter : { ...encounter, hp: scaled(encounter.hp), ...(encounter.coopHp === undefined ? {} : { coopHp: scaled(encounter.coopHp) }) }));
+  return entry.encounters.map(encounterByIdV3).map(dealtStage).map((encounter) => (scale === 1 ? encounter : { ...encounter, hp: scaled(encounter.hp), ...(encounter.coopHp === undefined ? {} : { coopHp: scaled(encounter.coopHp) }) }));
 }
 
 /** The Boss's revision 3 summary (the mat and the dossier show it), or null. */

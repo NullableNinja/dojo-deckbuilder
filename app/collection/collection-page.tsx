@@ -20,6 +20,8 @@ import { ReprintedCardsLink } from "../cards/reprinted-cards";
 import "./collection-page.css";
 import { DiplomaWall, Wardrobe } from "./wardrobe";
 import { PageTabs, usePageTab, type PageTab } from "../ui/page-tabs";
+import { usePfScreen } from "../ui/pf-screen";
+import { SeriesScreen } from "./series-screen";
 import { FoilDrawDesk } from "./foil-draw";
 import { cashLabel, shop } from "./shop";
 import { Term } from "../ui/term";
@@ -93,6 +95,8 @@ function PacksTab({ series, state, readOnly, phone, faces, seriesId }: { series:
 
 /** The Series tab: one button per series, and the chosen series' binder page. */
 function SeriesTab({ series, chosen, tally, state, onChoose }: { series: SeriesEntry[]; chosen: SeriesEntry | undefined; tally: SeriesCount; state: CareerState; onChoose: (id: string) => void }) {
+  const screen = usePfScreen();
+  if (screen && chosen) return <SeriesScreen series={series} chosen={chosen} state={state} onChoose={onChoose} />;
   return <>
     <section className="collection-block" aria-labelledby="series-title">
       <header><span className="eyebrow">{tally.filed} of {tally.inSeries} series cards collected</span><h2 id="series-title">Card series</h2><p>Booster packs hold up to five cards you have not collected yet. Finishing a series pays every time: its rewards, and confetti. Choose a series to open its binder page.</p></header>

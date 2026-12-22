@@ -455,10 +455,12 @@ export function subscribeToRoute(listener: (route: SiteRoute) => void) {
 /** The history-state key an open sheet marks its own entry with (app/shell/overlay-history.ts); a new page never inherits it. */
 export const OVERLAY_STATE_KEY = "paperFuOverlay";
 
-const routeState = (transient = false) => {
-  const { [OVERLAY_STATE_KEY]: _overlay, ...kept } = (typeof window !== "undefined" ? window.history.state ?? {} : {}) as Record<string, unknown>;
-  return { ...kept, ...(transient ? { ddbTransientRoute: true } : { ddbRoute: true }) };
-};
+/**
+ * The state a new page's history entry starts with: its routing marker only. Everything else in history.state belongs to
+ * the entry that wrote it (an open sheet's mark, a screen's or the Story map's scroll, the "entry:" keys), so a new page
+ * never inherits it and Back finds each entry's own.
+ */
+const routeState = (transient = false) => (transient ? { ddbTransientRoute: true } : { ddbRoute: true });
 
 /**
  * Change only the browser address for a routed overlay without notifying the

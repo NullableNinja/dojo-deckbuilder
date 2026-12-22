@@ -88,14 +88,21 @@ async function checkNotes(page, phone, where, failures, scope = "body") {
   }
 }
 
-/** From a pay sheet: the Timesheet ⓘ opens at its part of Merit (#manual/rewards/merit/timesheet, MP-2), the paragraph
- *  marked and in view, so a folded term's ⓘ explains that term. */
+/** From a pay sheet: closing the Timesheet ⓘ's note returns focus to it, and its Open lands at its part of Merit
+ *  (#manual/rewards/merit/timesheet, MP-2), the paragraph marked and in view, so a folded term's ⓘ explains that term. */
 async function checkPartLanding(page, phone, where, failures) {
   const chip = page.locator(".payroll-slip .term-info[aria-label='About Timesheet']").first();
   if (!(await chip.count())) { failures.push(`${where}: the pay sheet has no Timesheet ⓘ`); return; }
   await chip.scrollIntoViewIfNeeded();
+  // Closing its note first: focus comes back to this ⓘ, the Timesheet row's own (A11y, Dec 22).
+  const note = page.locator(phone ? ".term-sheet" : ".term-slip");
   await chip.click();
-  await page.locator(phone ? ".term-sheet" : ".term-slip").getByRole("button", { name: /^Open/ }).click({ timeout: 3000 });
+  await note.waitFor({ state: "visible", timeout: 3000 });
+  await page.keyboard.press("Escape");
+  await note.waitFor({ state: "detached", timeout: 3000 });
+  if (!(await chip.evaluate((element) => element === document.activeElement))) failures.push(`${where}: closing the Timesheet ⓘ's note did not return focus to it`);
+  await chip.click();
+  await note.getByRole("button", { name: /^Open/ }).click({ timeout: 3000 });
   await page.waitForSelector(".manual-meaning.is-part", { timeout: 10000 });
   const landed = await page.evaluate(() => {
     const part = document.querySelector(".manual-meaning.is-part");

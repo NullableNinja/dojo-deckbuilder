@@ -1,8 +1,9 @@
 // The run strip (framework S4/S11, SM2-041): chapter, lap, HP, level and XP, Receipts and tokens, the board goal and the
 // gate, always visible on the board. Every number is the engine's describe().strip; nothing is computed here but a bar.
-import type { CSSProperties } from "react";
+import { useId, useState, type CSSProperties } from "react";
 import { useFirstVisit } from "../ui/first-visit";
 import { navigate } from "../shell/routing";
+import "./story-board-phone.css";
 
 type Strip = { hp: number; maxHp: number; xp: number; level: number; nextLevelAt: number | null; receipts: number; lap: number; lapsMax: number; tokens: Record<string, number>; pocket: number[]; ious: { label: string; dueAt: string }[]; curses: string[] };
 
@@ -19,10 +20,18 @@ export function SagaStrip({ chapterLabel, strip, objective, gate, loan, onMenu }
   const hpShare = Math.max(0, Math.min(1, strip.hp / Math.max(1, strip.maxHp)));
   // The first board a player sees says what its counters are, once (new-player pass: nobody knew what Receipts buy).
   const [firstBoard, gotIt] = useFirstVisit("story-board-counters");
-  return <header className="saga-strip" aria-label="Run">
+  // On a phone held upright the goal and the gate fold behind one chip, so the map has the room (mobile app-feel #1;
+  // story-board-phone.css): the chip says where they stand, a tap opens the full lines. Elsewhere they are always open.
+  const [goalOpen, setGoalOpen] = useState(false);
+  const goalId = useId();
+  const goalChip = [objective && `Bonus ${objective.status ?? ""}`.trim(), gate.open ? "Gate open" : "Gate closed"].filter(Boolean).join(" · ");
+  return <header className={`saga-strip${goalOpen ? " is-goal-open" : ""}`} aria-label="Run">
     <div className="saga-strip-top">
       <p className="saga-strip-title"><b>{chapterLabel}</b><span>Lap {strip.lap}/{strip.lapsMax}</span></p>
       {loan && <span className="saga-loan">Story loan<span className="sr-only">: {loan}</span></span>}
+      <button type="button" className={`saga-goal-chip${gate.open ? " is-open" : ""}${objective?.done ? " is-done" : ""}`} aria-expanded={goalOpen} aria-controls={goalId} onClick={() => setGoalOpen((open) => !open)}>
+        <span>{goalChip}</span><span className="saga-goal-chip__more" aria-hidden="true">{goalOpen ? "▴" : "▾"}</span>
+      </button>
       {onMenu && <button type="button" className="saga-icon-button" onClick={onMenu} aria-label="Chapter menu and map legend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button>}
     </div>
     <dl className="saga-strip-facts">
@@ -38,7 +47,8 @@ export function SagaStrip({ chapterLabel, strip, objective, gate, loan, onMenu }
       <span className="saga-first-short">What are Receipts, Rerolls and Nudges?</span>
       <span className="saga-first-actions"><button type="button" className="saga-ghost" onClick={gotIt}>Got it</button><button type="button" className="saga-ghost" onClick={() => navigate({ page: "manual", tab: "mat", entry: "receipts" })}><span className="saga-first-long">Field Manual</span><span className="saga-first-short">More</span></button></span>
     </p>}
-    <p className={`saga-goal${gate.open ? " is-open" : ""}`}>
+    <p id={goalId} className={`saga-goal${gate.open ? " is-open" : ""}`}>
+      <span className="saga-goal-lap"><b>Lap</b> {strip.lap}/{strip.lapsMax}</span>
       {objective && <span className={objective.done ? "is-done" : objective.failed ? "is-missed" : undefined}><b>Board bonus</b> {objective.label} · {objective.status}</span>}
       <span><b>Gate</b> {gate.text}</span>
     </p>
