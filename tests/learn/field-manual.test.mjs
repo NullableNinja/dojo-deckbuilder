@@ -167,16 +167,17 @@ test("a term slip sits below its word, or above it near the bottom, never under 
   assert.ok(cramped.top >= view.top && cramped.top + 200 <= 780 - 64, "with no room either side it stays between the bars");
 });
 
-test("term slips sit where the plan puts them, never on the live mat (the Stats sheet, opened on purpose, may)", () => {
+test("term chips sit where the plan puts them, never on the live mat (the Stats sheet, opened on purpose, may)", () => {
   const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+  // A line that ends in a term carries <Term>; running text names it plainly and lists it in a chip row (A11Y-D24).
   const uses = {
-    "app/cards/printing-page.tsx": "durability", // the Card Library's Wear price
-    "app/collection/collection-page.tsx": "clearance-level",
-    "app/career/level-meter.tsx": "merit", // Collection, the ID card and the Desk
-    "app/play/play-setup-rules-step.tsx": "care-package", // Play, step 3 (house rules)
+    "app/cards/printing-page.tsx": ["durability", "chips"], // the Card Library's Wear price
+    "app/collection/collection-page.tsx": ["clearance-level", "term"],
+    "app/career/level-meter.tsx": ["merit", "term"], // Collection, the ID card and the Desk
+    "app/play/play-setup-rules-step.tsx": ["care-package", "chips"], // Play, step 3 (house rules)
   };
-  for (const [file, id] of Object.entries(uses)) {
-    assert.match(read(file), new RegExp(`<Term id="${id}">`), `${file} carries the ${id} slip`);
+  for (const [file, [id, how]] of Object.entries(uses)) {
+    assert.match(read(file), how === "term" ? new RegExp(`<Term id="${id}">`) : new RegExp(`<TermChips ids=\\{\\[[^\\]]*"${id}"`), `${file} carries the ${id} chip`);
     assert.ok(manualEntry(id), `${id} is an entry`);
   }
   // SN-121 refines the rule: the Stats sheet is a dialog the player opens on purpose, so its effects and the mat's words

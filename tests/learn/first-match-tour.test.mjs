@@ -26,7 +26,7 @@ import { phoneMatSource, tableMatFiles, tableMatSource } from "../helpers/mat-so
 const fundamentals = JSON.parse(readFileSync(new URL("../../content/fundamentals.json", import.meta.url), "utf8"));
 const source = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 /** The code that runs the first-match tour: none of it may name a guide (the rotation is data in the tour files). */
-const TOUR_CODE = [...tableMatFiles().map((name) => `app/mat/${name}`), "app/learn/orientation-launch.ts", "app/learn/orientation.ts", "app/learn/tour/guided-tours.tsx", "app/learn/tour/first-match.ts", "app/learn/tour/mat-tour-facts.ts", "app/learn/tour/tour-runner.ts", "app/learn/tour/tour-script.ts", "app/learn/tour/use-tour.ts", "app/learn/tour/spotlight-overlay.tsx", "app/learn/tour/tours.ts", "app/learn/tour/tour-starters.ts"];
+const TOUR_CODE = [...tableMatFiles().map((name) => `app/mat/${name}`), "app/learn/orientation-launch.ts", "app/learn/orientation.ts", "app/learn/tour/guided-tours.tsx", "app/learn/tour/first-match.ts", "app/learn/tour/mat-tour-facts.ts", "app/learn/tour/tour-runner.ts", "app/learn/tour/tour-script.ts", "app/learn/tour/use-tour.ts", "app/learn/tour/spotlight-overlay.tsx", "app/learn/tour/tour-notes.tsx", "app/learn/tour/spotlight-measure.ts", "app/learn/tour/tours.ts", "app/learn/tour/tour-starters.ts"];
 const TRAINERS = ["Alice", "Bob", "The Dummy", "Formless"];
 
 EngineSession.cardPoolSource = () => null;
@@ -92,7 +92,7 @@ function tutorialTable({ zone = "High" } = {}) {
     const phase = matPhase(game, 0);
     const me = game.players[0];
     const list = [];
-    const add = (tour, run, card) => list.push({ tour, run, card: card?.catalogId, kind: card ? kindOf(card) : undefined });
+    const add = (tour, run, card, value) => list.push({ tour, run, card: card?.catalogId, kind: card ? kindOf(card) : undefined, value });
     add("hud-self", null); add("hud-opponent", null);
     if (game.events.some((event) => event.type === "attack")) add("clash-result", null);
     if (pending()?.kind === "defense") add("incoming", null);
@@ -105,7 +105,8 @@ function tutorialTable({ zone = "High" } = {}) {
     if (guard) add("dock-guard", () => session.choose(guard.instanceId), guard);
     // A zone (or any other dialog choice) is asked in a modal: nothing else on the mat can be pressed until it is made.
     if (pending()?.kind === "attack-zone") { add("choice-attack-zone", () => session.choose(zone)); return list; }
-    if (pending()?.kind === "sp-precommit") { add("choice-sp-precommit", () => session.choose((pending().options.find((option) => PRECOMMIT_PICK.test(option.label)) ?? pending().options[0]).id)); return list; }
+    // Each option of a sheet carries its own hook (mat-choice-dialog: data-tour="choice-option", its id as the value).
+    if (pending()?.kind === "sp-precommit") { for (const option of pending().options) add("choice-option", () => session.choose(option.id), null, option.id); return list; }
     for (const card of me.hand) {
       add("hand-card", () => pressCard(card), card);
       if (card.instanceId === view.standingCardId) { add("standing-card", () => pressCard(card), card); add("dock-use", () => pressCard(card), card); }
@@ -119,7 +120,7 @@ function tutorialTable({ zone = "High" } = {}) {
     }
     return list;
   };
-  const matches = (target, control) => control.tour === target.tour && (!target.card || control.card === target.card) && (!target.kind || control.kind === target.kind);
+  const matches = (target, control) => control.tour === target.tour && (!target.card || control.card === target.card) && (!target.kind || control.kind === target.kind) && (!target.value || control.value === target.value);
   settle();
   return { session, game, view, settle, controls, matches, facts: () => matTourFacts(game, 0, view) };
 }
@@ -138,9 +139,9 @@ function playOn(table) {
  * Plays the tour: explain steps press Next, do steps press the first lit control that is on the mat (or the one
  * `prefer` names for that step). Returns the steps seen and the facts at each. Fails if a step lights nothing reachable.
  */
-function playTour(table, { prefer = {}, skipAt = null, store = memoryStore() } = {}) {
+function playTour(table, { prefer = {}, skipAt = null, store = memoryStore(), fold = false } = {}) {
   fileTour(FIRST_MATCH_TOUR.id, { status: "in-progress", version: FIRST_MATCH_TOUR.version, step: FIRST_MATCH_TOUR.steps[0].id }, store);
-  const runner = new TourRunner(FIRST_MATCH_TOUR, store);
+  const runner = new TourRunner(FIRST_MATCH_TOUR, store, { fold });
   const seen = [];
   for (let guard = 0; guard < 200; guard += 1) {
     const done = table.session.over;
@@ -154,7 +155,7 @@ function playTour(table, { prefer = {}, skipAt = null, store = memoryStore() } =
       assert.ok(table.session.over || after.status !== "running" || after.step.id !== step.id || !after.step.waiting, `step ${step.id} waits on a state that cannot come (${JSON.stringify({ phase: table.facts().phase, pending: table.game.pendingChoice?.kind, who: table.game.pendingChoice?.playerId, active: table.game.activePlayer, legal: table.session.legalFor(0).map((a) => a.type) })})`);
       continue;
     }
-    if (seen.at(-1)?.id !== step.id) seen.push({ id: step.id, text: step.text, number: step.number, total: step.total, facts: table.facts() });
+    if (seen.at(-1)?.id !== step.id) seen.push({ id: step.id, kind: step.kind, text: step.text, lead: step.lead, number: step.number, total: step.total, facts: table.facts() });
     if (step.id === skipAt) { runner.skip(); break; }
     if (step.kind === "explain") { runner.next(table.facts(), table.session.over); continue; }
     const present = table.controls().filter((control) => control.run);
@@ -214,7 +215,7 @@ test("Wild Swing coaches each current action without changing the saved step or 
   const states = [
     [{ standingCard: null, pendingKind: null }, "Select Wild Swing", "hand-card"],
     [{ standingCard: wildSwing, pendingKind: null }, "Play Wild Swing", "standing-card"],
-    [{ standingCard: null, pendingKind: "sp-precommit" }, "Choose Wild Swing’s bonus", "choice-sp-precommit"],
+    [{ standingCard: null, pendingKind: "sp-precommit" }, "Choose Wild Swing’s bonus", "choice-option"],
     [{ standingCard: null, pendingKind: "attack-zone" }, "Pick Wild Swing’s zone", "choice-attack-zone"],
   ];
   for (const [state, title, target] of states) {
@@ -410,6 +411,41 @@ test("every control the tour lights has its data-tour hook on the mat (phone and
   for (const hook of tourHooks(FIRST_MATCH_TOUR)) assert.ok(known.has(hook), `the mat renders data-tour="${hook}"`);
 });
 
+test("the mat's coach strip folds each lesson into the next thing to do: no Next to press, and every lesson still read", () => {
+  // Lead's brief (L15, Dec 22): the player does the thing instead of pressing Next. welcome, damage and belt read as the
+  // lead-in of initiate, wild-swing and finish-turn; the main line is ten steps, all of them done by tapping the lit control.
+  const table = tutorialTable();
+  const { seen, runner } = playTour(table, { fold: true });
+  assert.deepEqual(seen.map((step) => step.id), ["initiate", "choose-card", "throw-card", "wild-swing", "practice", "to-ascend", "buy", "finish-turn", "defend", "counter"]);
+  assert.ok(seen.every((step) => step.kind === "do"), "no explain step waits for Next");
+  assert.deepEqual(seen.map((step) => `${step.number} of ${step.total}`), seen.map((_, index) => `${index + 1} of 10`));
+  const lead = (id) => seen.find((step) => step.id === id).lead;
+  const explain = (id) => FIRST_MATCH_TOUR.steps.find((step) => step.id === id);
+  assert.equal(lead("initiate"), fillText(runner.guide.say.welcome, seen[0].facts), "the guide's welcome, in their own words");
+  assert.match(lead("wild-swing"), new RegExp(`= ${FIRST_MATCH.expect.firstHit} damage`), "how damage works, with the match's numbers");
+  assert.equal(lead("finish-turn"), fillText(explain("belt").text, seen.find((step) => step.id === "finish-turn").facts), "Belts and XP");
+  assert.equal(seen.filter((step) => step.lead).length, 3, "the three lessons, each once");
+  assert.equal(table.game.winner, 0);
+  assert.equal(runner.outcome, "completed");
+});
+
+test("folded, a lesson whose next step is not on offer still waits for Next, so nothing is skipped unread", () => {
+  const table = tutorialTable();
+  const store = memoryStore();
+  startTour(FIRST_MATCH_TOUR, store);
+  const runner = new TourRunner(FIRST_MATCH_TOUR, store, { fold: true });
+  const facts = { ...table.facts(), phase: "player-yell" }; // Initiate already passed: the welcome has nothing to lead into
+  runner.settle(facts, false);
+  const { step } = runner.view(facts, false);
+  assert.equal(step.id, "welcome");
+  assert.equal(step.kind, "explain");
+  assert.equal(step.number, 1, "a lesson read alone takes the place of the step it would lead into");
+});
+
+test("every do step has a brief of one short line: the coach strip's action, so a step's words never have to be opened to act", () => {
+  for (const step of FIRST_MATCH_TOUR.steps.filter((entry) => entry.advance !== "next")) assert.ok(step.brief && step.brief.length <= 60, `${step.id}: a brief of one short line`);
+});
+
 test("every step that lights a standing card has a brief, so a note folded beside the card still says what to press", () => {
   const lightsStanding = FIRST_MATCH_TOUR.steps.filter((step) => step.targets.some((target) => target.tour === "standing-card"));
   assert.ok(lightsStanding.length >= 5);
@@ -417,6 +453,18 @@ test("every step that lights a standing card has a brief, so a note folded besid
 });
 
 }
+
+baseTest("Orientation Day's mat shows the coach strip and folds its lessons; the strip keeps Pause, Skip tour, More and the live step", () => {
+  assert.match(tableMatSource(), /useTour\(\{[^}]*fold: true,/, "the mat folds explain steps into the next thing to do");
+  assert.match(tableMatSource(), /<SpotlightTour [\s\S]*? coach=\{\(\) => shellRef\.current\?\.querySelector\("\.pm-dock-row, \.pm-dock-buttons, \.qd-pill-primary"\)/, "the strip stands on the dock's buttons");
+  const overlay = source("app/learn/tour/spotlight-overlay.tsx"), notes = source("app/learn/tour/tour-notes.tsx");
+  assert.match(overlay, /\{coach \? <CoachStrip \{\.\.\.note\} \/> : <GuideNote /);
+  assert.match(overlay, /<p className="sr-only" role="status" aria-live="polite">\{announcement\}<\/p>/, "each step, its lesson included, is read out");
+  assert.match(overlay, /if \(event\.key !== "Escape"\) return;[\s\S]*latest\.current\.onPause\(\);/, "Escape still lets go of the page");
+  assert.match(notes, /aria-expanded=\{expanded\} aria-controls=\{ids\.textId\}[^\n]*?>\{expanded \? "Less" : "More"\}/);
+  assert.match(notes, /<p id=\{ids\.textId\} className=\{expanded \? "tour-coach-words" : "sr-only"\}>\{words\}<\/p>/, "the lit control is described by every word");
+  assert.match(source("app/learn/tour/spotlight.css"), /\.tour-coach-head, \.tour-coach-actions \{[^}]*min-height: 44px;/, "44px controls");
+});
 
 baseTest("both printings' Orientation Day files have the same trainers in the same words, so a switch of printing keeps the voice", () => {
   const files = ALL_TOURS.filter((tour) => tour.id === "first-match");

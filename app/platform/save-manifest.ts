@@ -130,6 +130,9 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   // Keeping a save safe on this device (app/platform/save-safety.ts): the browser's answer to keeping storage, the last
   // backup made here, and when the Saves badge may show again. About this device only: never exported or synced.
   ...local("internal", ["paper-fu-save-safety-v1"]),
+  // Story bout odds measured on this device (app/story/story-odds.ts): a cache, shown as approximate after a reload until a
+  // fresh measure lands. About this device only: never exported or synced.
+  ...local("internal", ["paper-fu-story-odds-v1"]),
   // The sign-in reminder's snooze (app/platform/signin-reminder.ts): how many times "Not now", until when, or "Don't ask again".
   ...local("setting", ["signin-reminder-v1"]),
   // The Card Forge builder's layout: the five steps one at a time, or all on one page (docs/card-forge-v6-plan.md).
