@@ -39,7 +39,7 @@ type BeatMoment = { kinds: (PoseMoment["vfx"] | undefined)[]; damage?: number; c
 /** The quiet gap after a moment before the computer makes its next move, so one beat never cuts into the next. */
 export const BEAT_GAP_MS = 250;
 /** The computer's pause before a move that follows nothing on screen (a phase it passes, a purchase, a Combo it learns):
- * long enough for a card's flight to land (the longest card motion, 530 ms), no longer. It was 650. */
+ * long enough for a card's flight to land (the longest card motion, 530 ms), no longer (docs/decisions/speed-battle.md, B24). */
 export const BOT_THINK_MS = CARD_MOTION_LONGEST_MS;
 /** With reduced motion no card flies: the computer pauses only long enough for its move to be seen. */
 export const BOT_THINK_STILL_MS = 150;
