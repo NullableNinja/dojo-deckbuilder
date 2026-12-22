@@ -30,8 +30,8 @@ Act III ships one case per PR under the approved outline (`docs/decisions/story-
 
 **The fights, on the real engine (AT3-4, the lead's reading).** "At least 85%" means the bouts Auto really plays, measured as the odds sheet measures them: the match engine, from the fixed seed set, at the moment the run meets the bout.
 - The first cut (Bobby and Carl, default HP) measured boss 69%, routine fights 38–83% and Carbons 38–100%. Bobby is a bad match for the Baron (21% fresh), and his losses wore the run down before Dan.
-- The tune is content only. The fights and Carbons are Carl and Steve (Bobby is out), at an opponent HP of 11 (`bouts.fights.opponentHp`). Dan is at 22.
-- **Act III's floors** (`rules.autoFloors.byAct.III`) are stricter: no fight or boss bout under 85%. On the Auto floor check (seeds 1–14), the first tune (14 HP, Dan scaled) had one Steve bout and one Dan bout at 63%. At 11 and 22: boss 100%, elite 100%, fights 97–99% (worst bout 88%), Carbons 94–100%, 14 of 14 won. There is no new cell on the known list, and the goal is 54% on the simulator.
+- The tune is content only. The fights and Carbons are Carl and Steve (Bobby is out), at an opponent HP of 11 (`bouts.fights.opponentHp`). Dan is at 24.
+- **Act III's floors** (`rules.autoFloors.byAct.III`) are stricter: no fight or boss bout under 85%. On the Auto floor check (seeds 1–14), the first tune (14 HP, Dan scaled) had one Steve bout and one Dan bout at 63%. At 11 and 24: boss 99% (worst bout 88%), elite 100%, fights 97–99% (worst bout 88%), Carbons 94–100%, 14 of 14 won. There is no new cell on the known list, and the goal is 54% on the simulator.
 - Measured over 14 Auto runs on the real engine, at each bout as met:
   - Dan: 95% (n=16, with retries);
   - Captain Cone: 100%;
@@ -47,3 +47,8 @@ Act III ships one case per PR under the approved outline (`docs/decisions/story-
 - The office is "the events desk", in lower case. The Last Dance stays the one new name.
 
 **Pay.** As Act II: 8 Gold Stars on first clear and 6 on the arc. The Story content pin moves to 15 chapters and 356 slots: first play 6,885 (16.5%), ceiling 120,747.
+- **Act III's floor and the boss ceiling conflict.** S3-28b caps a boss at 97%, but Act III's floor also holds every boss bout to 85% or better.
+  - The floor check plays each bout on 8 seeds, so a bout reads 100%, 87.5%, 75% and so on.
+  - Raising Dan's HP turns some bouts into 75% (against the floor) before the average drops under 98%: 26 HP gave 98% with one bout at 75%; 30 HP gave 96% with one at 63%.
+  - So Dan is at 24, 99%, which meets the floors. The lead decides between the two rules.
+- **Captain Cone, a Boss Blitz elite, reads 100%.** Neither `opponentHp` nor `difficultySteps` reaches a Blitz encounter (also seen on C-07's Sister Cinder), so the elite ceiling needs an engine lever.
