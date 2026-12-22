@@ -9,10 +9,10 @@ import { mayPrefetch } from "../../app/shell/prefetch-network.ts";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
-test("the manifest installs a standalone portrait app with a real maskable icon", () => {
+test("the manifest installs a standalone app that turns freely with a real maskable icon", () => {
   const manifest = JSON.parse(read("public/manifest.webmanifest"));
   assert.equal(manifest.display, "standalone");
-  assert.equal(manifest.orientation, "portrait");
+  assert.equal(manifest.orientation, undefined, "no lock: the sideways layouts (W2-01) reach the installed app (app feel #8)");
   assert.equal(manifest.start_url, "./#home");
   assert.equal(manifest.scope, "./");
   assert.ok(manifest.id);
