@@ -123,9 +123,9 @@ export async function clearRates(fights, workers) {
   return Object.fromEntries(Object.entries(rows).map(([row, columns]) => [row, percent(columns.runs)]));
 }
 
-/** How far a value sits outside [low, high] (0 inside), and how far under a floor or over a ceiling. */
-const outside = (value, [low, high]) => Math.max(0, low - value, value - high);
-const under = (value, floor) => Math.max(0, floor - value);
+/** How far a value misses, with its side: negative under a band or floor, positive over a band or ceiling, 0 inside. */
+const outside = (value, [low, high]) => (value < low ? value - low : value > high ? value - high : 0);
+const under = (value, floor) => Math.min(0, value - floor);
 const over = (value, ceiling) => Math.max(0, value - ceiling);
 
 /** Each Boss's checks: Auto in its tier's band, the Student floor, the memo-off floor. */
@@ -158,17 +158,21 @@ function runChecks(report) {
   ];
 }
 
-/** Every band check with how far it misses (0 when it holds): { key, miss, text }. */
+/** Every band check with how far it misses, signed (0 when it holds): { key, miss, text }. */
 export const bandChecks = (report) => [...rosterChecks(report), ...runChecks(report)];
 
 /** Every band the measurement misses (empty when all hold), each as one readable line. */
-export const bandProblems = (report) => bandChecks(report).filter((check) => check.miss > 0).map((check) => check.text);
+export const bandProblems = (report) => bandChecks(report).filter((check) => check.miss !== 0).map((check) => check.text);
 
-/** The ratchet (like npm run health): each check's miss may only shrink against the recorded misses `baseline`
- * ({ key: miss }); a check missing from it must hold. Returns every check that got further from its band. */
+/** The ratchet (like npm run health): each check's miss may only shrink toward its band, on the side it was recorded
+ * (`baseline`: { key: signed miss }). Crossing the band to miss on the other side is no progress (a Case that was too
+ * hard must not become too easy), and a check missing from the baseline must hold. Returns every check that regressed. */
 export function bandRegressions(report, baseline) {
-  return bandChecks(report).filter((check) => check.miss > (baseline[check.key] ?? 0)).map((check) => `${check.text}: misses by ${check.miss}, recorded ${baseline[check.key] ?? 0}`);
+  return bandChecks(report).filter((check) => {
+    const recorded = baseline[check.key] ?? 0;
+    return check.miss !== 0 && (Math.sign(check.miss) !== Math.sign(recorded) || Math.abs(check.miss) > Math.abs(recorded));
+  }).map((check) => `${check.text}: misses by ${check.miss}, recorded ${baseline[check.key] ?? 0}`);
 }
 
-/** The misses to record as the ratchet's baseline: only the checks that miss. */
-export const bandBaseline = (report) => Object.fromEntries(bandChecks(report).filter((check) => check.miss > 0).map((check) => [check.key, check.miss]));
+/** The misses to record as the ratchet's baseline: only the checks that miss, signed. */
+export const bandBaseline = (report) => Object.fromEntries(bandChecks(report).filter((check) => check.miss !== 0).map((check) => [check.key, check.miss]));

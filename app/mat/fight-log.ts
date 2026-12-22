@@ -77,7 +77,7 @@ const EVENT_LINES: Record<string, (event: EngineEvent, w: LogWords) => string | 
   "card-destroyed": (event, w) => `${w.Possessive(event.player)} ${w.cardName(event.card)} is destroyed.`,
   "training-stripe-awarded": (event, w) => `${w.name(event.player)} ${w.verb(event.player, "earn", "earns")} a Training Stripe.`,
   // Boss Blitz: a Boss falls before the last stage and the whole team heals (owner decision Dec 21).
-  "boss-stage-heal": (event) => `Between stages: everyone heals ${event.amount}.`,
+  "boss-stage-heal": (event) => `Between stages: your team heals up to ${event.amount}.`,
   "training-stripe-spent": (event, w) => `${w.name(event.player)} ${w.verb(event.player, "spend", "spends")} a Training Stripe to heal.`,
   "victory": (event, w) => `${w.name(event.player)} ${w.verb(event.player, "win", "wins")}.`,
   // A deck shuffle (docs/deck-shuffle.md): the opening deal stays quiet; a refill or an effect gets a line.
