@@ -35,13 +35,8 @@ export function allTestFiles(root = ROOT) {
   return files.sort();
 }
 
-/**
- * The slow tier, longest first by its measured seconds: node --test starts files in the order given, so the long files
- * start at once instead of last, when one of them alone would set the tier's wall time.
- */
 export function slowTestFiles(root = ROOT) {
-  const { files } = JSON.parse(readFileSync(join(root, "tests", "slow-tests.json"), "utf8"));
-  return [...files].sort((a, b) => b.seconds - a.seconds || a.file.localeCompare(b.file)).map(({ file }) => file);
+  return JSON.parse(readFileSync(join(root, "tests", "slow-tests.json"), "utf8")).files.map(({ file }) => file);
 }
 
 /** The files that run in a CI job of their own, by job name (tests/slow-tests.json `jobs`). */
@@ -59,8 +54,7 @@ export function filesForTier(tier, root = ROOT) {
   if (missing.length) throw new Error(`tests/slow-tests.json lists files that do not exist: ${missing.join(", ")}`);
   if (tier === "all") return all;
   if (jobs[tier]) return jobs[tier];
-  if (tier === "slow") return slowTestFiles(root).filter((file) => !ownJob.has(file));
-  return all.filter((file) => !ownJob.has(file) && !slow.has(file));
+  return all.filter((file) => !ownJob.has(file) && (tier === "slow") === slow.has(file));
 }
 
 /** Time each test file on its own (one at a time, so the numbers compare) and print them slowest first. */

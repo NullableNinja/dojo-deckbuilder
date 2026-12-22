@@ -1,5 +1,5 @@
 {
-  "$comment": "The slow test tier (npm run test:slow): test files that take 10 seconds or more on their own, measured one file at a time (node --test, 4-core container, 2026-12-12; the card-trials shards and clearance re-measured 2026-12-22). The tier starts the longest first. Everything else is the fast tier (npm test). See docs/testing.md to re-measure.",
+  "$comment": "The slow test tier (npm run test:slow): test files that take 10 seconds or more on their own, measured one file at a time (node --test, 4-core container, 2026-12-12; the card-trials shards and clearance re-measured 2026-12-22). Everything else is the fast tier (npm test). See docs/testing.md to re-measure.",
   "thresholdSeconds": 10,
   "measuredOn": "2026-12-12",
   "files": [

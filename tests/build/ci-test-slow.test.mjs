@@ -5,7 +5,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { deployNeeds, workflowJob } from "../helpers/workflow-jobs.mjs";
-import { filesForTier } from "../../scripts/check/run-tests.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const scripts = JSON.parse(read("package.json")).scripts;
@@ -34,10 +33,4 @@ test("the test-slow job: beside verify, the slow tier on every run, and the depl
   assert.match(slow, /run: npm run test:slow\n/);
   assert.doesNotMatch(slow, /continue-on-error/, "a failing slow test fails the job");
   assert.ok(deployNeeds(workflow).includes("test-slow"), `deploy needs: ${deployNeeds(workflow).join(", ")}`);
-});
-
-test("the slow tier starts its longest files first, so none of them starts last and sets the tier's wall time", () => {
-  const seconds = new Map(JSON.parse(read("tests/slow-tests.json")).files.map(({ file, seconds: measured }) => [file, measured]));
-  const order = filesForTier("slow").map((file) => seconds.get(file));
-  assert.deepEqual(order, [...order].sort((a, b) => b - a));
 });

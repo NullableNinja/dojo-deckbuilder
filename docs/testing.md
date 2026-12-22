@@ -31,7 +31,7 @@ Tiers are decided by measured runtime, not by judgement:
 - **How it was measured.** Each file ran on its own with `node --experimental-strip-types --test <file>` in a 4-core container on 2026-12-12.
 - **The result.** The slow tier is 19 files and about 830 of the suite's roughly 1,080 CPU-seconds. `card-trials` alone is about 430 s.
 - **The fast tier.** It runs in about 1.5 minutes of wall time.
-- **Longest first, and the card trial in shards (2026-12-22).** `node --test` starts files in the order it is given, so the slow tier starts its longest files first (by `seconds` in `tests/slow-tests.json`). The card trial was one test file that played every wired card on one core, the tier's long pole. It is now three shard files, `tests/engine/card-trials-shard-<n>.test.mjs`, from `tests/helpers/card-trials.mjs`: the same cards on the same seeds, every card in exactly one shard, so the three play side by side. `card-trials.test.mjs` checks the split and stays in the fast tier.
+- **The card trial in shards (2026-12-22).** The card trial was one test file that played every wired card on one core, the slow tier's long pole. It is now three shard files, `tests/engine/card-trials-shard-<n>.test.mjs`, from `tests/helpers/card-trials.mjs`: the same cards on the same seeds, every card in exactly one shard, so `node --test` plays them side by side. `card-trials.test.mjs` checks the split and stays in the fast tier. (`node --test` starts files in sorted path order whatever order it is given, so a file list cannot reorder them.)
 
 To re-measure, run `node scripts/check/run-tests.mjs measure`:
 
