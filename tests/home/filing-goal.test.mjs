@@ -4,13 +4,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { economy } from "../../app/career/career.ts";
-import { emptyWorkshop, fileTrackLevel, stampWallet } from "../../app/forge/workshop.ts";
-import { filingGoal } from "../../app/home/filing-goal.ts";
+import { emptyWorkshop, fileTrackLevel, nextTrackLevel, stampWallet } from "../../app/forge/workshop.ts";
+import { goldStarCount, goldStarGoals } from "../../app/home/filing-goal.ts";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const careerAt = (merit) => ({ ...economy.newCareer({ profileId: "test", createdAt: "2026-12-11T00:00:00.000Z", rngSeed: 1 }), merit });
 const meritFor = (level) => economy.levels.find((entry) => entry.level === level).meritTotal;
 const NONE = new Set();
+const filingGoal = (...args) => goldStarGoals(...args).filing;
 const parry = { id: "DDB-CHR-CORE-001", name: "Auntie Parry", seals: NONE };
 const baron = { id: "DDB-CHR-CORE-002", name: "Baron von Backflip", seals: NONE };
 
@@ -33,6 +34,14 @@ test("a level that asks for a seal the fighter lacks is not ready: the next figh
   const wallet = stampWallet(workshop, state);
   assert.equal(filingGoal(workshop, wallet, [parry, baron]).detail, "File Baron von Backflip's level 1", "Parry's level 3 needs her Bronze Seal");
   assert.equal(filingGoal(workshop, wallet, [{ ...parry, seals: new Set(["bronze"]) }, baron]).detail, "File Auntie Parry's level 3", "with the seal, the most played fighter comes first");
+});
+
+test("Story stars earmarked for the ready fighter count as theirs to spend, in the line and in What's ahead (#462 review)", () => {
+  const price = nextTrackLevel(emptyWorkshop(), parry.id).price;
+  const wallet = { ...stampWallet(emptyWorkshop(), careerAt(0)), balance: 0, earmarked: { [parry.id]: price } };
+  assert.equal(filingGoal(emptyWorkshop(), wallet, [parry]).label, `${goldStarCount(price)} to spend`, "never \"0 Gold Stars to spend\" over a full bar");
+  assert.equal(goldStarGoals(emptyWorkshop(), wallet, [parry]).spendable, price, "the stars row shows them too");
+  assert.equal(goldStarGoals(emptyWorkshop(), wallet, [baron]).spendable, 0, "another fighter's earmarked stars are not this player's to spend");
 });
 
 test("no Gold Stars, or nobody ready, leaves the nearest goal in place", () => {

@@ -7,7 +7,7 @@ import { stampWallet } from "../forge/workshop.ts";
 import { useWorkshop } from "../forge/workshop-store";
 import { fighterName } from "../today/daily-roster";
 import type { SiteRoute } from "../shell/routing";
-import { filingGoal, goldStarCount, type FilingFighter } from "./filing-goal.ts";
+import { goldStarCount, goldStarGoals, type FilingFighter } from "./filing-goal.ts";
 import type { HomeGoal } from "./next-goal.ts";
 
 /** The fighters on file, most played first, with the seals each has earned. */
@@ -23,11 +23,13 @@ export function useGoldStarGoals(opens: (route: SiteRoute) => boolean): { filing
   const personnel = usePersonnel();
   return useMemo(() => {
     const wallet = stampWallet(workshop, state);
-    const ready = filingGoal(workshop, wallet, filingFighters(personnel));
+    const { filing: ready, spendable } = goldStarGoals(workshop, wallet, filingFighters(personnel));
     const filing = ready && opens(ready.route) ? ready : null;
     const forge: SiteRoute = { page: "forge" };
-    const stars = wallet.balance > 0 && (filing || opens(forge))
-      ? { id: "stars", label: `${goldStarCount(wallet.balance)} to spend`, detail: filing?.detail ?? "On a fighter's level or a card", fraction: 1, route: filing?.route ?? forge }
+    // A ready fighter's earmarked stars are spendable only where their filing is open to the player.
+    const count = filing ? spendable : wallet.balance;
+    const stars = count > 0 && (filing || opens(forge))
+      ? { id: "stars", label: `${goldStarCount(count)} to spend`, detail: filing?.detail ?? "On a fighter's level or a card", fraction: 1, route: filing?.route ?? forge }
       : null;
     return { filing, stars };
   }, [workshop, state, personnel, opens]);
