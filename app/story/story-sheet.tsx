@@ -5,6 +5,7 @@
 import { trapTab } from "../ui/focus-trap";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { CampaignControlStatus } from "../ui/campaign-control-status.tsx";
+import { perkName, perkRest } from "./perk-name.ts";
 import { useModalDialog } from "../ui/modal-dialog";
 import { sagaNames, sagaPortrait, sagaSprite, sagaStoryArt } from "./story-assets";
 import { choiceTitle, deckRows, deskItemView, optionView, spaceName, spaceRows, type BoutPay, type Decision, type Option, type RunEnv, type SpaceInfo } from "./story-view.ts";
@@ -30,7 +31,9 @@ export function Sheet({ label, tone = "paper", onDismiss, children }: { label: s
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useModalDialog(ref, true);
-  useEffect(() => { ref.current?.querySelector<HTMLElement>("[data-autofocus], button:not([disabled])")?.focus(); }, []);
+  // The control marked to take first focus wins over the first button in the page (a selector list matched whichever
+  // came first, so a card's Inspect beat its Take, A11Y-D27).
+  useEffect(() => { (ref.current?.querySelector<HTMLElement>("[data-autofocus]") ?? ref.current?.querySelector<HTMLElement>("button:not([disabled])"))?.focus(); }, []);
   return <dialog ref={ref} className={`saga-sheet tone-${tone}`} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onDismiss?.(); }} onKeyDown={(event) => trapTab(event, ref.current)}>
     <div className="saga-sheet-paper"><span id={titleId} className="sr-only">{label}</span>{children}</div>
   </dialog>;
@@ -106,9 +109,14 @@ export function LevelUpSheet({ decision, odds, onChoose }: { decision: Extract<D
     }}>
       {perks.map(({ option, index, legal }) => {
         const delta = odds?.(option) ?? null;
+        const kind = `${option.board ? "Board" : "Bout"}${option.rarity && option.rarity !== "common" ? ` · ${option.rarity}` : ""}${option.unlocked ? " · unlocked" : ""}`;
+        // A short name (the perk and its effect in a dozen words); the rest is its description (A11Y-D27).
+        const described = [perkRest(option.label, option.text), `${kind} perk.`, delta, option.tags?.join(", ")].filter(Boolean).join(" ");
         return <button type="button" role="radio" key={index} data-perk={index} aria-checked={picked === index} tabIndex={picked === index ? 0 : -1} disabled={!legal} data-autofocus={picked === index ? "" : undefined}
+          aria-label={perkName(option.label, option.text)} aria-describedby={`${groupId}-perk-${index}`}
           className={`saga-perk rarity-${option.rarity ?? "common"}`} onClick={() => setPicked(index)} onDoubleClick={() => onChoose(index)}>
-          <span className="saga-perk-kind">{option.board ? "Board" : "Bout"}{option.rarity && option.rarity !== "common" ? ` · ${option.rarity}` : ""}{option.unlocked ? " · unlocked" : ""}</span>
+          <span id={`${groupId}-perk-${index}`} hidden>{described}</span>
+          <span className="saga-perk-kind">{kind}</span>
           <b>{option.label}</b>
           {option.text && <span>{option.text}</span>}
           {delta && <em className="saga-odds">{delta}</em>}
