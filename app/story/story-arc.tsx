@@ -11,6 +11,8 @@ import { arcChapters, arcStars, deckRows, starterDeckOf, type RunEnv } from "./s
 import { chapterLabel, arcProgressWords } from "./story-chapter-label";
 import { LeadFile } from "./story-lead-file";
 import { WorldSoFar, type Bulletin } from "./story-world";
+import "./story-arcs-phone.css";
+import { useStoryScrollMemory } from "./story-scroll-memory";
 
 // The first-visit card's copy stays out of the picker's chunk until a new player needs it.
 const StoryHeroCard = lazyWithRetry(() => import("./story-hero-card"));
@@ -79,6 +81,8 @@ export function SagaArcPicker({ env, progress, shelf, onPlay, initialArc, fresh 
   const kept = arc ? shelf.keepsake(arc.id) : { deskItem: null, card: null };
   const listId = useId();
   const [firstVisit, dismissIntro] = useFirstVisit("story-hero");
+  const pickerRef = useRef<HTMLElement>(null);
+  useStoryScrollMemory(pickerRef, pageScroller, "sagaArcsScroll");
   if (!arc) return <section className="saga-arcs"><p>No story package is installed.</p></section>;
   const locked = !spineArc?.open;
   // Coming soon (engine availability.mjs): a calm card, title and tease, with no chapters to tap into.
@@ -90,7 +94,7 @@ export function SagaArcPicker({ env, progress, shelf, onPlay, initialArc, fresh 
   const actArcs = spine.filter((entry) => env.pkg.arcs.get(entry.id)?.act === arc.act);
   const acts = [...new Set(spine.map((entry) => env.pkg.arcs.get(entry.id)?.act).filter(Boolean))];
   const pickArc = (id: string) => { setArcId(id); setPicked(null); };
-  return <section className="saga-arcs" aria-labelledby={`${listId}-title`}>
+  return <section ref={pickerRef} className="saga-arcs" aria-labelledby={`${listId}-title`}>
     <header className="saga-arcs-head">
       <div className="saga-act-nav">
         <span className="saga-eyebrow">{arc.act ? `Act ${arc.act} · ` : ""}{caseKind(env, arc.id, actArcs)}</span>
@@ -118,6 +122,9 @@ export function SagaArcPicker({ env, progress, shelf, onPlay, initialArc, fresh 
     </div>}
   </section>;
 }
+
+/** The picker's scroller on a phone held upright: the page holding it (story-arcs-phone.css). */
+const pageScroller = (picker: HTMLElement) => picker.closest<HTMLElement>(".saga-page");
 
 /** The chosen arc's banner: its art or lead, title and tease, the Story loan line or what opens it, and what it carries in. */
 function ArcBanner({ env, spine, arc, locked, comingSoon, kept, titleId, focus }: { env: RunEnv; spine: SpineArc[]; arc: any; locked: boolean; comingSoon: boolean; kept: { deskItem: string | null; card: string | null }; titleId: string; focus: boolean }) {

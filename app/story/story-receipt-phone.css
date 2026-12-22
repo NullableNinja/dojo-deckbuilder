@@ -1,0 +1,12 @@
+/* Story's case receipt on a phone (mobile app-feel #1; app/story/story-receipt.tsx). Paper-Fu tokens, light and dark together.
+   Unlayered and several classes deep, like story.css, whose receipt rules it outranks. Loaded with the receipt only. */
+/* The case receipt (app/story/story-receipt.tsx) on a phone held upright: the receipt scrolls inside the screen between
+   the top bar and PLAY, so the page does not; its actions (See the arc / Try again, Back to the chapters) are pinned at
+   the paper's foot, in the layout, so its last lines end above them instead of under a fixed dock. */
+@media (max-width: 760px) and (min-height: 501px) {
+  .saga-page.is-board main.saga-screen.is-receipt {
+    height: calc(100dvh - var(--saga-chrome-top) - var(--saga-chrome-bottom) - var(--pf-fab-overhang, 0px));
+    min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 0;
+  }
+  .saga-page.is-board .saga-receipt > .saga-sheet-actions.is-docked { position: sticky; bottom: 0; left: auto; right: auto; width: auto; translate: none; }
+}

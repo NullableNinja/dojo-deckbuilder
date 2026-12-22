@@ -99,6 +99,48 @@ async function checkPlayRotation(browser, base, failures) {
   await context.close();
 }
 
+/**
+ * Story's case picker is an app screen on a phone held upright (mobile app-feel #1): the page does not scroll, the Play
+ * row is whole above the bar, and scrolled to its end the case ends above that row, nothing under it. Returns how many
+ * picker views it checked.
+ */
+async function checkStoryPicker(browser, base, failures) {
+  let checked = 0;
+  for (const [width, height] of [[360, 800], [390, 844], [412, 915]]) for (const theme of ["light", "dark"]) {
+    const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+    await context.addInitScript((entries) => { for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, saveEntries(veteranSave()));
+    const page = await context.newPage();
+    const where = `${width}x${height} ${theme} Story picker`;
+    await page.goto(base + "#campaigns/story");
+    await page.waitForSelector(".saga-arcs");
+    const notNow = page.getByRole("button", { name: /^Not now$/i });
+    if (await notNow.count()) await notNow.first().click();
+    await page.waitForTimeout(600);
+    const fit = await page.evaluate(() => new Promise((resolve) => {
+      const scroller = document.querySelector(".saga-page"), dock = document.querySelector(".saga-arcs > .saga-sheet-actions.is-docked");
+      const root = document.scrollingElement ?? document.documentElement, bar = document.querySelector(".shell-bar")?.getBoundingClientRect().top ?? innerHeight;
+      if (!scroller || !dock) { resolve(null); return; }
+      const atRest = { pageScroll: Math.round(root.scrollHeight - innerHeight), dockTop: Math.round(dock.getBoundingClientRect().top), dockBottom: Math.round(dock.getBoundingClientRect().bottom), bar: Math.round(bar) };
+      // The last of the case's own rows (the footer after the picker scrolls in once the Play row is passed).
+      const rows = [...document.querySelector(".saga-arcs").children].filter((child) => !child.matches(".saga-sheet-actions") && child.getBoundingClientRect().height > 0);
+      scroller.scrollTop = scroller.scrollHeight;
+      requestAnimationFrame(() => {
+        const last = rows.at(-1)?.getBoundingClientRect().bottom ?? 0, top = dock.getBoundingClientRect().top;
+        resolve({ ...atRest, endGap: Math.round(top - last) });
+      });
+    }));
+    if (!fit) failures.push(`${where}: no picker or Play row`);
+    else {
+      if (fit.pageScroll > 8) failures.push(`${where}: the page scrolls ${fit.pageScroll}px under the picker`);
+      if (fit.dockTop < 0 || fit.dockBottom > fit.bar + 1) failures.push(`${where}: the Play row is not whole above the bar (${JSON.stringify(fit)})`);
+      if (fit.endGap < 0) failures.push(`${where}: scrolled to its end, the case runs ${-fit.endGap}px under the Play row`);
+    }
+    checked += 1;
+    await context.close();
+  }
+  return checked;
+}
+
 export async function checkPhoneScreens(browser, base, failures) {
   const save = veteranSave();
   let checked = 0;
@@ -127,5 +169,6 @@ export async function checkPhoneScreens(browser, base, failures) {
   }
   await checkDoubleTapFiles(browser, base, failures);
   await checkPlayRotation(browser, base, failures);
+  checked += await checkStoryPicker(browser, base, failures);
   return checked;
 }
