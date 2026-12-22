@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { focusNewPage } from "../../app/shell/route-focus.ts";
+import { arriveOnPage, focusNewPage } from "../../app/shell/route-focus.ts";
 
 /** A page stage whose heading may arrive later (a lazy page), and a MutationObserver the test triggers by hand. */
 function setup({ heading = true } = {}) {
@@ -16,11 +16,17 @@ function setup({ heading = true } = {}) {
     return node;
   };
   const stage = { h1: heading ? makeHeading() : null, querySelector: (selector) => (selector === "h1" ? stage.h1 : null) };
+  // The live region: made on first use, found again after.
+  let region = null;
+  doc.querySelector = (selector) => (selector === "[data-route-announcer]" ? region : null);
+  doc.createElement = () => ({ attributes: {}, setAttribute(name, value) { this.attributes[name] = value; }, textContent: "" });
+  body.append = (node) => { region = node; };
   const observers = [];
   globalThis.document = doc;
   globalThis.MutationObserver = class { constructor(run) { this.run = run; this.on = false; observers.push(this); } observe() { this.on = true; } disconnect() { this.on = false; } };
   const mutate = () => observers.filter((observer) => observer.on).forEach((observer) => observer.run());
-  return { doc, body, stage, makeHeading, mutate, observers };
+  globalThis.window = { setTimeout: (run) => run() };
+  return { doc, body, stage, makeHeading, mutate, observers, said: () => region?.textContent ?? null, region: () => region };
 }
 
 test("focus lost with the old page goes to the new page's heading", () => {
@@ -48,9 +54,32 @@ test("focus that survived the move (a tab in the bar) or that the page placed it
   assert.equal(doc.activeElement, tab);
 });
 
-test("the shell runs it after every in-page move", () => {
+test("a new page whose heading did not take focus is named once, in one polite live region (A11Y-D25)", () => {
+  const { doc, stage, said, region } = setup();
+  stage.h1.textContent = "Collection";
+  arriveOnPage(stage, "home", false);
+  assert.equal(said(), "", "the first page: the live region is made, and says nothing");
+  assert.equal(region().attributes["aria-live"], "polite");
+  const tab = { isConnected: true };
+  doc.activeElement = tab;
+  arriveOnPage(stage, "collection", true);
+  assert.equal(doc.activeElement, tab, "a tab in the bar keeps its focus");
+  assert.equal(said(), "Collection", "and the new page is named");
+  region().textContent = "";
+  arriveOnPage(stage, "collection", true);
+  assert.equal(said(), "", "a change within the page (a card, a tab) is not named again");
+  doc.activeElement = doc.body;
+  stage.h1.textContent = "Card Library";
+  arriveOnPage(stage, "cards", true);
+  assert.equal(doc.activeElement, stage.h1, "focus that went with the old page goes to the heading");
+  assert.equal(said(), "", "which a screen reader reads: no second announcement");
+  arriveOnPage(stage, "home", false);
+  assert.equal(said(), "Card Library", "Back moves no focus, so the page is named (the heading text here is the fake's)");
+});
+
+test("the shell runs it after every route change", () => {
   const source = readFileSync(new URL("../../app/shell/companion-app.tsx", import.meta.url), "utf8");
   assert.match(source, /const goRoute = \(next: SiteRoute\) => \{\n\s*movedByPage\.current = true;/);
-  assert.match(source, /focusNewPage\(stageRef\.current\)/);
+  assert.match(source, /return arriveOnPage\(stageRef\.current, samePage\(route\.page\), byPage\);/);
   assert.match(source, /<div key=\{routeKey\} ref=\{stageRef\} className="view-stage">/);
 });

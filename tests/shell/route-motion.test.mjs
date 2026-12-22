@@ -25,7 +25,7 @@ test("motion only where welcome: never under reduced motion, in a dialog, or fro
   assert.match(motion, /document\.startViewTransition\(\(\) => flushSync\(swap\)\)/);
   const app = read("app/shell/companion-app.tsx");
   assert.match(app, /showRoute\(routeMove\(from, shown\), \(\) => setRoute\(shown\)\);/);
-  assert.match(app, /return focusNewPage\(stageRef\.current\);/, "focus still lands from the shell's effect");
+  assert.match(app, /return arriveOnPage\(stageRef\.current, samePage\(route\.page\), byPage\);/, "focus still lands from the shell's effect");
   const css = read("app/shell/route-motion.css");
   assert.match(css, /:root\[data-route-move\] \.view-stage \{ view-transition-name: pf-stage; \}/, "only the page moves; the bars stay");
   for (const [, ms] of css.matchAll(/(\d+)ms/g)) assert.ok(Number(ms) <= 250, `${ms}ms holds taps too long`);
