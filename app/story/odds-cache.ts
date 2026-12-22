@@ -43,6 +43,21 @@ function storedOdds(store: OddsStore | undefined, version: string): Map<string, 
   return new Map(Object.entries(record.odds).filter((entry): entry is [string, Odds] => isOdds(entry[1])));
 }
 
+/** This device's copy of the measures under `version`: read (a failure reads as none) and keep one more. */
+function deviceOdds(store: OddsStore | undefined, version: string, onStoreFailure?: (error: unknown) => void) {
+  const read = () => { try { return storedOdds(store, version); } catch (error) { onStoreFailure?.(error); return new Map<string, Odds>(); } };
+  // Another tab may have written measures since this one loaded: read, merge (this measure newest), cap, write.
+  const keep = (key: string, odds: Odds) => {
+    if (!store) return;
+    const merged = read();
+    merged.delete(key);
+    merged.set(key, odds);
+    while (merged.size > STORED_ODDS_LIMIT) merged.delete(merged.keys().next().value as string);
+    try { store.write(JSON.stringify({ version, odds: Object.fromEntries(merged) })); } catch (error) { onStoreFailure?.(error); }
+  };
+  return { read, keep };
+}
+
 export function createOddsCache<Setup>({ measure, store, version, onStoreFailure, onWanted }: {
   measure: MeasureBatch<Setup>; store?: OddsStore; version: string; onStoreFailure?: (error: unknown) => void;
   /** A screen asked for a setup already being measured ahead: its measure should stop waiting behind the rest. */
@@ -51,19 +66,9 @@ export function createOddsCache<Setup>({ measure, store, version, onStoreFailure
   const measured = new Map<string, Odds>();
   const measuring = new Map<string, { odds: Promise<Odds>; ahead: boolean }>();
   const failures = new Map<string, number>();
-  const readStored = () => { try { return storedOdds(store, version); } catch (error) { onStoreFailure?.(error); return new Map<string, Odds>(); } };
-  for (const [key, odds] of readStored()) measured.set(key, odds);
-
-  // Another tab may have written measures since this one loaded: read, merge (this measure newest), cap, write.
-  const keep = (key: string, odds: Odds) => {
-    measured.set(key, odds);
-    if (!store) return;
-    const merged = readStored();
-    merged.delete(key);
-    merged.set(key, odds);
-    while (merged.size > STORED_ODDS_LIMIT) merged.delete(merged.keys().next().value as string);
-    try { store.write(JSON.stringify({ version, odds: Object.fromEntries(merged) })); } catch (error) { onStoreFailure?.(error); }
-  };
+  const device = deviceOdds(store, version, onStoreFailure);
+  for (const [key, odds] of device.read()) measured.set(key, odds);
+  const keep = (key: string, odds: Odds) => { measured.set(key, odds); device.keep(key, odds); };
 
   /** The odds known now (measured this page load or stored under this version), else null. */
   const known = (key: string): Odds | null => measured.get(key) ?? null;
