@@ -22,9 +22,10 @@ export type Condition =
  * A control a step lights, by its `data-tour` hook. `card` narrows it to one catalog card, `kind` to one kind of card
  * (attack, defense, ...), `value` to one choice of a set (data-tour-value: the Low zone, the Market). `look` lights it without letting it be pressed (something to read, not to tap). `when` lights
  * it only while a condition holds, so a step that spans two moments (Proceed, then throw) never lights a control the
- * player cannot use yet.
+ * player cannot use yet. `othersNote`, with `value`: the other choices of that hook are shown as unavailable, each with this
+ * short note (Orientation picks one bonus), and their shortcuts do nothing while the step lasts.
  */
-export type TourTarget = { tour: string; card?: string; kind?: string; value?: string; look?: boolean; when?: Condition };
+export type TourTarget = { tour: string; card?: string; kind?: string; value?: string; look?: boolean; when?: Condition; othersNote?: string };
 
 /** A substep's current instruction, selected by the same facts as the spotlight targets. */
 type TourCue = { when: Condition; title: string; text: string; brief: string };
@@ -38,6 +39,8 @@ export type TourStep = {
    * leaves no room for the full note), so the player never has to open "More" to learn what to press.
    */
   brief?: string;
+  /** Detail behind the coach strip's More, so the step's own words stay short (the Orientation copy cap, ~20 words). */
+  more?: string;
   cues?: TourCue[];
   /** No targets: a centred note. Several: any of them. */
   targets: TourTarget[];
@@ -83,13 +86,13 @@ export type Tour = {
 
 // ---------- Checking a tour file ----------
 
-const STEP_KEYS = new Set(["id", "title", "text", "brief", "cues", "target", "advance", "waitFor", "waitText", "showIf", "optional", "branch", "nextLabel"]);
+const STEP_KEYS = new Set(["id", "title", "text", "brief", "more", "cues", "target", "advance", "waitFor", "waitText", "showIf", "optional", "branch", "nextLabel"]);
 const CUE_KEYS = new Set(["when", "title", "text", "brief"]);
 /**
  * `match`: the surface's own data (the first match's table), carried in `extra` and never read here.
  */
 const TOUR_KEYS = new Set(["$comment", "id", "version", "surface", "title", "summary", "guide", "outro", "steps", "match"]);
-const TARGET_KEYS = new Set(["tour", "card", "kind", "value", "look", "when"]);
+const TARGET_KEYS = new Set(["tour", "card", "kind", "value", "look", "when", "othersNote"]);
 const GUIDE_KEYS = new Set(["name", "art", "say", "outro"]);
 const ID = /^[a-z][a-z0-9-]*$/;
 
@@ -124,6 +127,7 @@ function targetErrors(value: Json, path: string): string[] {
   if (value.card !== undefined && !isText(value.card)) errors.push(`${path}.card: a catalog id`);
   if (value.kind !== undefined && !isText(value.kind)) errors.push(`${path}.kind: a card kind`);
   if (value.value !== undefined && !isText(value.value)) errors.push(`${path}.value: one choice (data-tour-value)`);
+  if (value.othersNote !== undefined && (!isText(value.othersNote) || value.value === undefined)) errors.push(`${path}.othersNote: a short note, on a target that names one value`);
   if (value.look !== undefined && typeof value.look !== "boolean") errors.push(`${path}.look: true or false`);
   if (value.when !== undefined) errors.push(...conditionErrors(value.when, `${path}.when`));
   return errors;
@@ -143,6 +147,7 @@ function stepErrors(value: Json, path: string): string[] {
   if (!isText(value.title)) errors.push(`${path}.title: required`);
   if (!isText(value.text)) errors.push(`${path}.text: required`);
   if (value.brief !== undefined && !isText(value.brief)) errors.push(`${path}.brief: a short line`);
+  if (value.more !== undefined && !isText(value.more)) errors.push(`${path}.more: the detail behind More`);
   if (value.cues !== undefined) {
     if (!Array.isArray(value.cues) || !value.cues.length) errors.push(`${path}.cues: a non-empty list of cues`);
     else errors.push(...value.cues.flatMap((cue, index) => cueErrors(cue, `${path}.cues[${index}]`)));
@@ -254,7 +259,7 @@ export function fillText(text: string, facts: Facts): string {
 
 /** Every {fact.path} a tour's copy uses, so a test can check the provider gives each one. */
 export const placeholders = (tour: Tour) => {
-  const copy = [...tour.steps.flatMap((step) => [step.text, step.waitText ?? "", step.brief ?? "", ...(step.cues ?? []).flatMap(({ title, text, brief }) => [title, text, brief])]), ...tour.guides.flatMap((guide) => Object.values(guide.say ?? {}))];
+  const copy = [...tour.steps.flatMap((step) => [step.text, step.waitText ?? "", step.brief ?? "", step.more ?? "", ...(step.cues ?? []).flatMap(({ title, text, brief }) => [title, text, brief])]), ...tour.guides.flatMap((guide) => Object.values(guide.say ?? {}))];
   return [...new Set(copy.flatMap((text) => [...text.matchAll(/\{([\w.]+)\}/g)].map((match) => match[1])))];
 };
 
@@ -280,6 +285,15 @@ export function tourPosition(tour: Tour, facts: Facts, from = 0): TourPosition |
   return null;
 }
 
+/**
+ * Folding (the mat's coach strip): an explain step followed in the file by a do step reads as that do step's lead-in, so
+ * the player learns it while doing the next thing instead of pressing Next. Returns the do step's index, or null.
+ */
+export function foldTarget(tour: Tour, index: number): number | null {
+  const step = tour.steps[index], following = tour.steps[index + 1];
+  return step && following && !isDoStep(step) && isDoStep(following) ? index + 1 : null;
+}
+
 /** Where "Next" leads from an explain step. */
 export const afterNext = (tour: Tour, facts: Facts, index: number) => tourPosition(tour, facts, index + 1);
 
@@ -291,14 +305,17 @@ export const stepIndex = (tour: Tour, id: string | null | undefined) => Math.max
  * alternative endings (the player sees one ending, and a second one that follows it keeps the same slot, so the count
  * never jumps), plus the other optional steps this player reached. `reached` lists the ids reached so far (this one
  * included). Every step every player sees counts before this one, reached or not, so a reloaded tour (which has reached
- * nothing yet) or one that caught up with the player still reads "Step 9 of 13", never "Step 1".
+ * nothing yet) or one that caught up with the player still reads "Step 9 of 13", never "Step 1". With `fold`, lead-ins
+ * (foldTarget) take no slot of their own.
  */
-export function tourProgress(tour: Tour, reached: readonly string[], index: number) {
+export function tourProgress(tour: Tour, reached: readonly string[], index: number, { fold = false } = {}) {
   const seen = new Set(reached);
-  const counted = (step: TourStep) => (step.branch ? false : !step.optional || seen.has(step.id));
+  const folded = new Set(fold ? tour.steps.filter((_, at) => foldTarget(tour, at) !== null) : []);
+  const place = folded.has(tour.steps[index]) ? foldTarget(tour, index)! : index; // a lead-in reads as the step it leads into
+  const counted = (step: TourStep) => (step.branch || folded.has(step) ? false : !step.optional || seen.has(step.id));
   const slots = (steps: readonly TourStep[]) => steps.filter(counted).length + new Set(steps.flatMap((step) => (step.branch ? [step.branch] : []))).size;
-  const current = tour.steps[index];
-  const before = tour.steps.slice(0, index).filter((step) => !current?.branch || step.branch !== current.branch);
+  const current = tour.steps[place];
+  const before = tour.steps.slice(0, place).filter((step) => !current?.branch || step.branch !== current.branch);
   const number = slots(before) + 1;
   return { number, total: Math.max(number, slots(tour.steps)) };
 }
