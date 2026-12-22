@@ -87,12 +87,6 @@
     },
     {
       "chapterId": "ch-036-1",
-      "kind": "elite",
-      "opponentId": "all",
-      "rule": "mean"
-    },
-    {
-      "chapterId": "ch-036-1",
       "kind": "fight",
       "opponentId": "all",
       "rule": "mean"
