@@ -51,9 +51,14 @@ test("a Story bout handed wholly to Auto and skipped pays its Merit and leaves t
     assert.deepEqual(after.timesheet ?? null, state.timesheet ?? null, "the ledger is not written");
     assert.ok(!payroll.lines.some((line) => line.id === "timesheet"));
     assert.deepEqual(payroll.lines.find((line) => line.id === "timesheet-exempt"), { id: "timesheet-exempt", merit: 0, tickets: 0, stubs: 0, source: "unwatched", asked: payroll.merit });
-    // Decision 268 still weighs it: unwatched Auto counts at its own weight toward the level, the rest is Merit only.
-    assert.ok(payroll.counted > 0 && payroll.counted < payroll.merit, "it counts less than playing yourself, but not zero");
-    assert.ok(meritOnlyReasons(payroll.lines).some((reason) => /Auto turns you skipped/.test(reason)));
+    // Owner, Dec 22 (earnRules.autoPlay.handRateEvents): a skipped fight pays exactly what playing it pays; only its
+    // level credit counts the time spent watching (lead's option B), so the skip button never out-levels playing.
+    const byHand = economy.applyMatchResult(fresh(), receipt({ event })).payroll;
+    assert.equal(payroll.merit, byHand.merit, `${event}: the same Merit as by hand`);
+    assert.equal(payroll.tickets, byHand.tickets, `${event}: the same Tickets as by hand`);
+    assert.equal(payroll.stubs, byHand.stubs);
+    assert.ok(payroll.counted > 0 && payroll.counted < payroll.merit, "its level credit counts the time spent watching, but not zero");
+    assert.deepEqual(meritOnlyReasons(payroll.lines), ["every way pays in full, and level progress follows your time: an hour of watching levels you as fast as an hour of playing"]);
   }
 });
 
@@ -74,14 +79,15 @@ test("Story pays in full even when the Timesheet is already full; Quick Duel and
   assert.equal(economy.timesheet(fresher, DAY).leftToday, rules.dailyMerit);
 });
 
-test("a Story bout watched on Auto, or played by hand, pays as before (plus Story's effort bonus) and adds no exempt line", () => {
+test("a Story bout watched on Auto pays and counts exactly as by hand, keeps Story's effort bonus and adds no exempt line", () => {
   const watched = economy.applyMatchResult(fresh(), receipt({ event: "story-mode", control: ALL_AUTO_WATCHED })).payroll;
   const watchedQuick = economy.applyMatchResult(fresh(), receipt({ control: ALL_AUTO_WATCHED })).payroll;
+  const hand = economy.applyMatchResult(fresh(), receipt({ event: "story-mode" })).payroll;
   const effort = watched.lines.find((line) => line.id === "effort");
   assert.ok(effort?.merit > 0, "watched Auto keeps Story's effort bonus (owner, Dec 13)");
-  assert.equal(watched.merit - effort.merit, watchedQuick.merit, "watched Auto is never charged, in Story or in Quick Duel");
+  assert.deepEqual({ merit: watched.merit, counted: watched.counted, tickets: watched.tickets, stubs: watched.stubs }, { merit: hand.merit, counted: hand.counted, tickets: hand.tickets, stubs: hand.stubs }, "owner, Dec 22: Story's Auto pays as by hand");
+  assert.ok(watchedQuick.merit < hand.merit - effort.merit, "Quick Duel keeps its Auto rate");
   assert.ok(!watched.lines.some((line) => line.id.startsWith("timesheet")));
-  const hand = economy.applyMatchResult(fresh(), receipt({ event: "saga" })).payroll;
   assert.equal(hand.counted, hand.merit, "hand play counts in full");
   assert.ok(!hand.lines.some((line) => line.id.startsWith("timesheet")));
 });
