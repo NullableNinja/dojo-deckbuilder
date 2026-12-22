@@ -110,20 +110,31 @@ function HandCard({ card, offset, total, selected, playable, why, answer, hint, 
   </li>;
 }
 
+/**
+ * A raster card's tile: the art-window crop, its type strip, its name and rules, and its cost line. A digital face prints
+ * all of these itself, so it gets none of them: drawn under the face they printed over its own name and rules.
+ */
+function RasterTile({ card, label, price, worn }: { card: MatCard; label: string; price?: string; worn: boolean }) {
+  return <>
+    <span className="play-card-art-window"><CardPicture card={card} /></span>
+    <span className="play-card-kind">{label}</span>
+    <span className="play-card-fallback"><b>{card.name}</b><small>{(card.rulesText ?? "No additional effect.").slice(0, 88)}</small><em>{card.catalogId}</em></span>
+    <span className="play-card-meta"><b className={worn ? "is-worn" : undefined}>{worn && <WearGlyph />}{price ?? card.fpCost ?? "—"}<small> COST</small></b><strong>{card.focusValue ?? "—"}<small> FOCUS</small></strong><em>{card.zone ?? "—"} · {card.timing ?? "—"}</em></span>
+  </>;
+}
+
 export function PlayCard({ card, selected, disabled, hint, onClick, onInspect, price }: { card: MatCard; selected?: boolean; disabled?: boolean; hint?: string; onClick?: () => void; onInspect: () => void; price?: string }) {
   const kind = cardKind(card);
   const wearTable = useWearTable();
   const worn = price !== undefined && wearTable === "on" && wearPrice(card) !== null;
   const canDrag = !disabled && Boolean(onClick);
-  // A digital card is its whole face, price tag included; the art-window crop and its meta line are for rasters.
   const digital = hasDigitalFace(card);
   return <article className={`play-card play-card--${kind} ${selected ? "is-selected" : ""} ${disabled ? "is-disabled" : ""}${digital ? " is-digital" : ""}`} draggable={canDrag} onDragStart={(event) => beginCardDrag(event, card, canDrag)} data-card-id={card.id}>
     <button className="play-card-main" {...(price !== undefined ? tourCard("market-card", card) : {})} disabled={disabled || !onClick} onClick={onClick} aria-label={price !== undefined ? buyLabel(`${hint ?? "Use"} ${card.name}`, Number(price), worn) : `${hint ?? "Use"} ${card.name}`}>
-      {digital ? <span className="play-card-face"><CardPicture card={card} price={price !== undefined} /></span> : <span className="play-card-art-window"><CardPicture card={card} /></span>}
-      <span className="play-card-kind">{hint && !disabled ? hint : card.subtype || card.cardType}</span>
-      <span className="play-card-fallback"><b>{card.name}</b><small>{(card.rulesText ?? "No additional effect.").slice(0, 88)}</small><em>{card.catalogId}</em></span>
-      <span className="play-card-meta"><b className={worn ? "is-worn" : undefined}>{worn && <WearGlyph />}{price ?? card.fpCost ?? "—"}<small> COST</small></b><strong>{card.focusValue ?? "—"}<small> FOCUS</small></strong><em>{card.zone ?? "—"} · {card.timing ?? "—"}</em></span>
+      {digital
+        ? <span className="play-card-face"><CardPicture card={card} price={price !== undefined} /></span>
+        : <RasterTile card={card} label={hint && !disabled ? hint : card.subtype || card.cardType} price={price} worn={worn} />}
     </button>
-    <button className="play-card-inspect" onClick={onInspect} aria-label={`Inspect ${card.name}`}>Inspect</button>
+    <button type="button" className="play-card-inspect" onClick={onInspect} aria-label={`Inspect ${card.name}`}><span className="play-card-inspect-lens" aria-hidden="true" /></button>
   </article>;
 }
