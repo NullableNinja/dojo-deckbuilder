@@ -113,3 +113,31 @@ export async function checkRouteMoves(browser, base, failures) {
   }
   return moves;
 }
+
+/** "Not now" on a first-visit card (app/ui/hero-card.tsx) takes the focused button with the card: focus must land on
+ *  the page's heading, never on <body>. Story's case picker and the Ladder's fighter pick, as a new player. */
+export async function checkHeroDismiss(browser, base, failures) {
+  let pages = 0;
+  for (const hash of ["#campaigns/story", "#ladder"]) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce", serviceWorkers: "block" });
+    const page = await context.newPage();
+    const where = `390x844 ${hash}, first-visit card`;
+    try {
+      await page.goto(base + hash);
+      const notNow = page.locator(".hero-card button", { hasText: "Not now" });
+      await notNow.waitFor({ timeout: 10000 });
+      await notNow.focus();
+      await page.keyboard.press("Enter");
+      await page.waitForSelector(".hero-card", { state: "detached" });
+      await page.waitForTimeout(300);
+      const focus = await page.evaluate(() => { const active = document.activeElement; return !active || active === document.body || !active.isConnected ? "<body>" : active.tagName.toLowerCase(); });
+      if (focus !== "h1") failures.push(`${where}: after "Not now", focus is on ${focus}, not the page's heading`);
+      pages += 1;
+    } catch (error) {
+      failures.push(`${where}: ${String(error.message ?? error).split("\n")[0]}`);
+    } finally {
+      await context.close();
+    }
+  }
+  return pages;
+}

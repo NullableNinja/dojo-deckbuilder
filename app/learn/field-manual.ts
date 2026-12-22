@@ -41,7 +41,14 @@ export type ManualEntry = {
   note?: string;
   /** A mode's mode id (content/modes.json), for its "Play" link. */
   mode?: string;
+  /** Named parts of a long entry (a folded term, NM-10): each a paragraph a link can open at (#manual/<tab>/<id>/<part>). */
+  parts?: ManualPart[];
+  /** Set on the view `manualEntry("merit/timesheet")` returns: the part it names, whose name and gist it carries. */
+  part?: string;
 };
+
+/** A part of an entry: its own name and one-line gist, and the paragraph it starts (`starts`, that paragraph's opening words). */
+export type ManualPart = { id: string; term: string; gist: string; starts: string };
 
 export { slugOf };
 
@@ -150,7 +157,7 @@ export function levelCountRows(): { when: string; counts: string }[] {
 
 // ---- The entries ----------------------------------------------------------------------------------------------------
 
-type EntryJson = { id: string; term: string; tab: ManualTab; topic: string; gist: string; meaning: string; alias?: string[]; related?: string[]; seen?: string[] };
+type EntryJson = { id: string; term: string; tab: ManualTab; topic: string; gist: string; meaning: string; alias?: string[]; related?: string[]; seen?: string[]; parts?: ManualPart[] };
 const rules = rulesJson as unknown as {
   glossary: { term: string; meaning: string }[];
   houseRules: { id?: string; name: string; category?: string; summary?: string; rule: string; notes?: string }[];
@@ -184,8 +191,19 @@ function buildEntries(): ManualEntry[] {
 export const MANUAL_ENTRIES: readonly ManualEntry[] = buildEntries();
 const BY_ID = new Map(MANUAL_ENTRIES.map((entry) => [entry.id, entry]));
 const BY_NAME = new Map(MANUAL_ENTRIES.map((entry) => [slugOf(entry.term), entry]));
-/** An entry by its id, or by its name as an old link wrote it (#glossary/Focus Cost, #rulings/house/Steal the Belt). */
-export const manualEntry = (id: string | undefined) => (id ? BY_ID.get(slugOf(id)) ?? BY_NAME.get(slugOf(id)) ?? null : null);
+const lookup = (id: string) => BY_ID.get(slugOf(id)) ?? BY_NAME.get(slugOf(id)) ?? null;
+/**
+ * An entry by its id, or by its name as an old link wrote it (#glossary/Focus Cost, #rulings/house/Steal the Belt). An
+ * id with a part ("merit/timesheet") is a view of that part: the entry under the part's own name and gist, `part` set.
+ */
+export function manualEntry(id: string | undefined): ManualEntry | null {
+  if (!id) return null;
+  const [base, partId] = id.split("/");
+  const entry = lookup(base);
+  if (!entry || !partId) return entry;
+  const part = entry.parts?.find((each) => each.id === slugOf(partId));
+  return part ? { ...entry, term: part.term, gist: part.gist, part: part.id } : null;
+}
 export const tabEntries = (tab: ManualTab) => MANUAL_ENTRIES.filter((entry) => entry.tab === tab);
 
 /** One of the four jobs the modes do (docs/cleanup/story-ladder-overlap.md §4): its label, its line, its modes' entries. */
