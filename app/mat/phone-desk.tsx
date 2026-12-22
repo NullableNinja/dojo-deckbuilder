@@ -1,4 +1,4 @@
-// The phone mat's Ascend desk: the Market and the Belt check as one sheet with tabs.
+// The phone mat's Upgrade desk: the Market and the Belt check as one sheet with tabs.
 
 import { useModalDialog } from "../ui/modal-dialog";
 import { useBackCloses } from "../shell/use-back-closes";
@@ -10,11 +10,11 @@ import { buyLabel, wearPrice } from "./durability";
 import { useWearTable, WearGlyph } from "./durability-parts";
 import { marketWhy } from "./why-chip.ts";
 
-// ---------- Ascend desk (phones) ----------
+// ---------- Upgrade desk (phones) ----------
 
 export type PhoneDeskProps = {
   view: DeskView;
-  /** The Ascend desk's steps, in order (app/mat/mat-view.ts ASCEND_STATIONS). */
+  /** The Upgrade desk's steps, in order (app/mat/mat-view.ts ASCEND_STATIONS). */
   stations: readonly DeskView[];
   live: boolean;
   focus: number;
@@ -33,7 +33,7 @@ const DESK_TAB: Record<DeskView, string> = { market: "Buy", belt: "Belt" };
 const DESK_TITLE: Record<DeskView, string> = { market: "Market", belt: "Belt check" };
 
 /**
- * The Ascend desk on a phone: your Focus pinned at the top (it updates as you buy), the table's steps as tabs, the
+ * The Upgrade desk on a phone: your Focus pinned at the top (it updates as you buy), the table's steps as tabs, the
  * Market as a grid of digital cards with their price and a Buy button, and Finish pinned to the thumb zone.
  */
 export function PhoneDesk({ view, stations, live, focus, market, belt, beltNote, promote, onView, onBuy, onInspect, onFinish, onClose }: PhoneDeskProps) {
@@ -45,9 +45,9 @@ export function PhoneDesk({ view, stations, live, focus, market, belt, beltNote,
   const notes: Record<DeskView, string> = { market: inReach ? `${inReach} in reach` : "none in reach", belt: beltNote };
   return <dialog ref={ref} className="pm-desk" aria-labelledby="pm-desk-title" onClose={onClose} onCancel={(event) => { event.preventDefault(); onClose(); }}>
     <header className="pm-desk-head">
-      <div><span className="eyebrow">{live ? "Ascend" : "Look only"}</span><h2 id="pm-desk-title">{DESK_TITLE[view]}</h2></div>
+      <div><span className="eyebrow">{live ? "Upgrade (Ascend)" : "Look only"}</span><h2 id="pm-desk-title">{DESK_TITLE[view]}</h2></div>
       <b className="pm-desk-focus" role="status" aria-live="polite" aria-label={`${focus} Focus to spend`}><StatGlyph stat="FP" /><span>{focus}</span><small>FOCUS</small></b>
-      <button type="button" className="pm-icon pm-desk-close" onClick={onClose} aria-label="Close the Ascend desk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+      <button type="button" className="pm-icon pm-desk-close" onClick={onClose} aria-label="Close the Upgrade desk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
     </header>
     <nav className="pm-desk-tabs" aria-label="Ascend steps">{stations.map((station) => <button type="button" key={station} data-tour={`desk-tab-${station}`} aria-current={view === station ? "step" : undefined} onClick={() => onView(station)}><b>{DESK_TAB[station]}</b><small>{notes[station]}</small></button>)}</nav>
     <div className="pm-desk-body">

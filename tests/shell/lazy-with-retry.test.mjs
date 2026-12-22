@@ -3,7 +3,8 @@
 // no listener behind; a retry that fails while online reloads the game when the shell is quiet and offers "Reload the
 // game" when it is not; a successful retry hands focus to the new page; a page left while it loaded tries again next visit.
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { importTranspiled } from "../helpers/import-transpiled.mjs";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -29,11 +30,7 @@ async function loadLazyWithRetry() {
     const file = join(root, "app/shell", specifier.endsWith(".ts") ? specifier : `${specifier}.ts`);
     return `from "${pathToFileURL(file).href}"`;
   });
-  const dir = join(root, "node_modules/.cache/lazy-with-retry-test");
-  mkdirSync(dir, { recursive: true });
-  const file = join(dir, "lazy-with-retry.mjs");
-  writeFileSync(file, js);
-  return import(pathToFileURL(file).href);
+  return importTranspiled("lazy-with-retry-test", "lazy-with-retry", js);
 }
 
 const dom = installFakeDom();
