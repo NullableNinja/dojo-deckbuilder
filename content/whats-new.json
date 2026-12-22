@@ -1,0 +1,65 @@
+{
+  "$comment": "What's new: the changes a player can see, one entry per change, newest first. Each body is 1 to 3 plain sentences. tryIt is an optional route hash (#cards) the entry's Try it link opens. Shown from the Field Agent card (app/platform/whats-new.ts, docs/decisions/whats-new/).",
+  "entries": [
+    {
+      "date": "2026-12-22",
+      "title": "Daily Bout: Auto plays for the challenge",
+      "body": "When you hand a Daily Bout to Auto, it now plays to the day's challenge, not just to win. The challenge is what earns the day's card, and Auto says so before you press Fight.",
+      "tryIt": "#daily"
+    },
+    {
+      "date": "2026-12-22",
+      "title": "Job Board contracts Auto can clear",
+      "body": "Every Job Board contract was retuned so Auto clears it often enough: most Routine jobs, many Standard ones, and some Hazardous ones. The Daily Bout and the Job Board also say what Auto pays before you fight.",
+      "tryIt": "#today/jobs"
+    },
+    {
+      "date": "2026-12-22",
+      "title": "Faster taps on the phone hand",
+      "body": "Cards in your hand answer a tap in the same frame, and the hand keeps its width while a card stands up. Nothing in the fan jumps sideways any more.",
+      "tryIt": "#play"
+    },
+    {
+      "date": "2026-12-22",
+      "title": "Watched fights: Stay holds the next one",
+      "body": "When Auto rolls into the next fight, a Stay button keeps the reel open until you press Carry on. The reel also says who won, out loud for screen readers.",
+      "tryIt": "#campaigns"
+    },
+    {
+      "date": "2026-12-22",
+      "title": "Numbers you can read at 4x",
+      "body": "Damage numbers on the reel stay on screen a little longer and grow with the speed, so you can follow a fight even at 4x.",
+      "tryIt": "#campaigns"
+    },
+    {
+      "date": "2026-12-22",
+      "title": "The K.O. lands",
+      "body": "The finishing blow now freezes for a beat, the last chip of HP falls, and the stamp lands with a thud. You'll know the fight is over.",
+      "tryIt": "#campaigns"
+    },
+    {
+      "date": "2026-12-22",
+      "title": "A payoff at the end of every reel",
+      "body": "A watched bout ends with its seal, any Gold Star you earned, and your level bar filling. You see what the fight was worth before the reel closes.",
+      "tryIt": "#campaigns"
+    },
+    {
+      "date": "2026-12-22",
+      "title": "Story on Auto: you read, Auto plays",
+      "body": "With Story on Auto, Auto takes the gameplay stops and you read the story. The sparring slip and Stop autopilot fold into the dock so the board stays clear.",
+      "tryIt": "#campaigns"
+    },
+    {
+      "date": "2026-12-22",
+      "title": "Phone screens that fit",
+      "body": "On a phone, the Story case picker, the Card Library, the Collection's Series tab, the Daily Bout and Ladder sign-up each fit on one screen, with the main button pinned at the bottom.",
+      "tryIt": "#cards"
+    },
+    {
+      "date": "2026-12-22",
+      "title": "Home on one screen",
+      "body": "Home fits on one phone screen: a short Story line, your goal, and each face once.",
+      "tryIt": "#home"
+    }
+  ]
+}

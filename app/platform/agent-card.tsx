@@ -10,7 +10,7 @@
 // changes as the player goes. Only the face in view is drawn, so the hidden one is never in the tab order; under
 // reduced motion the faces swap without the turn.
 import { AgentAvatar } from "./agent-avatar";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { formatDiscriminator, discriminatorFor } from "./agent-name";
 import type { AgentIdentity } from "./agent-identity";
 import { accountStrip, LIGHTING_CHOICES, packsButton, photoStamp, type CardVariant } from "./agent-card-model";
@@ -30,7 +30,13 @@ import { payStubOn } from "../career/pay-stub.ts";
 import { PayStubFold } from "./pay-stub-fold";
 import { askToKeepStorage, backupDue, notePlayDays, quietBackupBadge } from "./save-safety.ts";
 import { localDayNumber } from "../today/local-day.ts";
+import { markWhatsNewSeen, whatsNewUnseen } from "./whats-new.ts";
+import "../ui/task-dot.css";
 import "./agent-card.css";
+
+// The What's new sheet loads when its row is pressed; it is drawn beside the card's <dialog>, not in it, so the sheet's
+// Escape, Tab and close stay its own and never reach the card's handlers through React's tree.
+const WhatsNewSheet = lazy(() => import("./whats-new-sheet"));
 
 type AgentCardProps = {
   open: boolean;
@@ -88,7 +94,8 @@ export function AgentCard(props: AgentCardProps) {
   useEffect(() => { if (props.open && props.face === "front") window.requestAnimationFrame(() => titleRef.current?.focus({ preventScroll: true })); }, [props.open, props.face]);
   const Front = FRONTS[props.variant] ?? FRONTS.c;
   const handle = useSheetDrag(ref, props.onClose);
-  return <dialog ref={ref} id="agent-card" className={`agent-card agent-card--${props.variant}${props.founderFrame ? " is-founder" : ""}`} aria-labelledby={props.face === "front" ? "agent-card-title" : "office-title"}
+  const whatsNew = useWhatsNew();
+  return <><dialog ref={ref} id="agent-card" className={`agent-card agent-card--${props.variant}${props.founderFrame ? " is-founder" : ""}`} aria-labelledby={props.face === "front" ? "agent-card-title" : "office-title"}
     onClose={props.onClose} onCancel={(event) => { event.preventDefault(); props.onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) props.onClose(); }} onKeyDown={(event) => trapTab(event, ref.current)}>
     {props.open && <>
       <span className="agent-card-clip" aria-hidden="true" />
@@ -97,7 +104,7 @@ export function AgentCard(props: AgentCardProps) {
       <button type="button" className="agent-card-handle" tabIndex={-1} aria-hidden="true" {...handle}><i /></button>
       <button type="button" className="agent-card-close" onClick={props.onClose} aria-label="Close your ID card"><ShellIcon name="close" size={18} /></button>
       {props.face === "front"
-        ? <section key="front" className="agent-card-face is-front"><Front {...props} titleRef={titleRef} wonSeasons={wonSeasons} /></section>
+        ? <section key="front" className="agent-card-face is-front"><Front {...props} titleRef={titleRef} wonSeasons={wonSeasons} whatsNew={whatsNew} /></section>
         : <section key="back" className="agent-card-face is-back" aria-labelledby="office-title">
           <div className="agent-card-band" aria-hidden="true"><span>Back of badge · Badge Office</span></div>
           <div className="agent-card-backhead">
@@ -107,10 +114,29 @@ export function AgentCard(props: AgentCardProps) {
           <div className="badge-office">{props.back}</div>
         </section>}
     </>}
-  </dialog>;
+  </dialog>
+  {props.open && whatsNew.open && <Suspense fallback={null}><WhatsNewSheet open onClose={whatsNew.close} onLeave={() => { whatsNew.close(); props.onClose(); }} /></Suspense>}
+  </>;
 }
 
-type FrontProps = AgentCardProps & { titleRef: React.RefObject<HTMLHeadingElement | null>; wonSeasons: readonly RivalryStamp[] };
+/** The What's new row's state: its unseen dot (this save has not opened the newest entry) and whether the sheet is open. */
+function useWhatsNew() {
+  const [unseen, setUnseen] = useState(() => whatsNewUnseen());
+  const [open, setOpen] = useState(false);
+  const show = () => { markWhatsNewSeen(); setUnseen(false); setOpen(true); };
+  return { unseen, open, show, close: () => setOpen(false) };
+}
+type WhatsNew = ReturnType<typeof useWhatsNew>;
+
+/** The one door to What's new: a card row, with a dot (and its words for screen readers) until the sheet is opened. */
+function WhatsNewRow({ whatsNew }: { whatsNew: WhatsNew }) {
+  return <button type="button" className="agent-card-link agent-card-whats-new" aria-haspopup="dialog" onClick={whatsNew.show}>
+    What's new{whatsNew.unseen && <span className="task-dot task-dot--inline"><span aria-hidden="true" className="task-dot-mark" /><span className="sr-only"> (new changes)</span></span>}
+    <small>Today's changes, in plain words</small> <span aria-hidden="true">›</span>
+  </button>;
+}
+
+type FrontProps = AgentCardProps & { titleRef: React.RefObject<HTMLHeadingElement | null>; wonSeasons: readonly RivalryStamp[]; whatsNew: WhatsNew };
 
 /** C: Thumb Tabs' face (the stamp on the photo, the next unlock) on Case File's object (clip slot, number, barcode). */
 function FrontC(props: FrontProps) {
@@ -141,7 +167,7 @@ function FrontC(props: FrontProps) {
     {payStubOn() && props.career && <PayStubFold career={props.career} />}
     <AccountStripButton {...props} />
     {props.nameForm && <details className="agent-card-rename"><summary>Change your name</summary>{props.nameForm}</details>}
-    {props.extras && <div className="agent-card-extras">{props.extras}</div>}
+    <div className="agent-card-extras"><WhatsNewRow whatsNew={props.whatsNew} />{props.extras}</div>
     <Lighting choice={props.themeChoice} onChoice={props.onThemeChoice} />
     <i className="agent-card-barcode" aria-hidden="true" />
   </>;

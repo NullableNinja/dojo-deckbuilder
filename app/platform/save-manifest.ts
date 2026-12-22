@@ -84,6 +84,9 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   // "Your cards were reprinted" (app/cards/reprinted-cards-data.ts): the one-time note about renamed cards has been read, or
   // was never owed (a career that held no renamed card).
   ...local("progress", ["paper-fu-reprints-seen-v1"]),
+  // What's new (app/platform/whats-new.ts): the newest entry this save has opened the sheet on; until then the Field Agent
+  // card's What's new row wears a dot. Progress, so each save keeps its own mark.
+  ...local("progress", ["paper-fu-whats-new-seen-v1"]),
   ...local("progress", ["paper-fu-postcards-v1", "paper-fu-replays-v1"], { heavy: true }),
   // The Highlight Binder (app/story/story-binder.ts): up to ten kept Story bouts as replay codes, at most 64 KB.
   ...local("progress", ["paper-fu-highlight-binder-v1"], { heavy: true }),

@@ -1757,8 +1757,8 @@
     "save-round-trip": {
       "cases": {
         "full": {
-          "bundleHash": "8954698336ba561e",
-          "landedHash": "4d96883a967aca47",
+          "bundleHash": "5c17af2f13b28d49",
+          "landedHash": "8ca91695e24f5ec2",
           "landedKeys": [
             "paper-fu:auto-finished-v1",
             "paper-fu:auto-speed",
@@ -1837,17 +1837,18 @@
             "paper-fu:paper-fu-theme",
             "paper-fu:paper-fu-tours-v1",
             "paper-fu:paper-fu-user-profile-v1",
+            "paper-fu:paper-fu-whats-new-seen-v1",
             "paper-fu:reminder-last-day-v1",
             "paper-fu:reminders-v1",
             "paper-fu:save-stamps",
             "paper-fu:signin-reminder-v1"
           ],
-          "records": 80,
+          "records": 81,
           "transferIsLossless": true
         },
         "light": {
-          "bundleHash": "10694a1bfe05780f",
-          "landedHash": "016f6524e3c48963",
+          "bundleHash": "bc95ac4c47cf81ec",
+          "landedHash": "bf1361b7b408e3c9",
           "landedKeys": [
             "paper-fu:auto-speed",
             "paper-fu:auto-style.c985fe8bbc61c3537c78a92e3be4d320",
@@ -1914,11 +1915,12 @@
             "paper-fu:paper-fu-theme",
             "paper-fu:paper-fu-tours-v1",
             "paper-fu:paper-fu-user-profile-v1",
+            "paper-fu:paper-fu-whats-new-seen-v1",
             "paper-fu:reminder-last-day-v1",
             "paper-fu:reminders-v1",
             "paper-fu:signin-reminder-v1"
           ],
-          "records": 68,
+          "records": 69,
           "transferIsLossless": true
         }
       },
