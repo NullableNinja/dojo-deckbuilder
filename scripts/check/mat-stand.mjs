@@ -8,7 +8,9 @@
 //   - the picked card's empty slot is at least 44px each way, and the pager meets neither Hand list nor the piles;
 //   - each card behind wears its state in shape and word (▲ for one it can play, ✕ NOT NOW for one it can't);
 //   - upright, the stood card covers at most 30% of either fighter;
-//   - a tap on the stood card reads it, and a tap on the arena or on its empty slot puts it back;
+//   - a tap on the stood card reads it; a tap on plain arena or on its empty slot puts it back, a tap on a fighter
+//     leaves it standing; Enter on a card focuses the dock's play button and a second Enter plays it; a swipe up that
+//     starts on the card's lower third (under its hint) plays it;
 //   - in Initiate, in Yell and while a card stands, no fan chip sits under Hand list or the pager.
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -16,6 +18,13 @@ import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 
 const require = createRequire(import.meta.url);
 export const STAND_SIZES = [[360, 800], [390, 844], [412, 915], [844, 390]];
+/** The seeded deals: 7 at every size, theme and motion; 13 (a crowded hand: two Bad Habits, Wild Swing, seven cards)
+ *  at the narrowest upright phone and sideways, in one theme with reduced motion (the layout is the same in both). */
+const STAND_CASES = [
+  ...STAND_SIZES.flatMap(([width, height]) => ["light", "dark"].flatMap((theme) => ["reduce", "no-preference"].map((motion) => ({ width, height, theme, motion, seed: 7 })))),
+  { width: 360, height: 800, theme: "light", motion: "reduce", seed: 13 },
+  { width: 844, height: 390, theme: "light", motion: "reduce", seed: 13 },
+];
 const MIN_TAP_AREA = 44 * 44;
 const MAX_FIGHTER_COVER = 0.3;
 const INTRO = "button.face-off-go, button.scene-reveal-dismiss, button:has-text('Back to the mat')";
@@ -93,12 +102,12 @@ async function gestureProblems(page) {
   if (!(await standing())) problems.push("a tap on the stood card played or dropped it");
   await page.keyboard.press("Escape");
   await page.waitForTimeout(500);
-  // A plain spot on the mat: nothing to press within 16px (a touch snaps to a nearby button, and a fighter opens its
+  // A plain spot on the mat: nothing to press within 12px (a touch snaps to a nearby button, and a fighter opens its
   // loadout), and not the card, the fan or the dock.
   const gap = await page.evaluate(() => {
-    const plain = (x, y) => { const hit = document.elementFromPoint(x, y); return Boolean(hit?.closest(".phone-mat")) && !hit.closest("button, a, input, select, summary, [role='button'], .pm-stand, .pm-stand-tools, .pm-fan, .pm-dock, .pm-top"); };
-    for (let y = 80; y < innerHeight - 80; y += 12) for (let x = 24; x < innerWidth - 24; x += 12) {
-      if ([[0, 0], [-16, -16], [16, -16], [-16, 16], [16, 16]].every(([dx, dy]) => plain(x + dx, y + dy))) return { x, y };
+    const plain = (x, y) => { const hit = document.elementFromPoint(x, y); return Boolean(hit?.closest(".phone-mat")) && !hit.closest("button, a, input, select, summary, [role='button'], [role='radio'], .pm-stand, .pm-stand-tools, .pm-fan, .pm-dock, .pm-top, .pm-hud, .pm-fighter"); };
+    for (let y = 60; y < innerHeight - 60; y += 8) for (let x = 16; x < innerWidth - 16; x += 8) {
+      if ([[0, 0], [-12, -12], [12, -12], [-12, 12], [12, 12]].every(([dx, dy]) => plain(x + dx, y + dy))) return { x, y };
     }
     return null;
   });
@@ -111,7 +120,50 @@ async function gestureProblems(page) {
   await page.waitForTimeout(700);
   await tapOn(page, ".phone-mat .pm-fan .pm-slot.is-selected .pm-card");
   if (await standing()) problems.push("a tap on the empty slot did not put the card back");
+  // A fighter does its own job (its loadout) and leaves the card standing.
+  await page.evaluate(() => document.querySelector(".phone-mat .pm-fan .pm-slot.is-playable .pm-card")?.click());
+  await page.waitForTimeout(700);
+  await tapOn(page, ".phone-mat .pm-fighter");
+  if (!(await standing())) problems.push("a tap on a fighter put the card back");
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(400);
+  if (await standing()) await page.keyboard.press("Escape");
+  await page.waitForTimeout(400);
+  problems.push(...await playProblems(page, "keyboard", async () => {
+    await page.evaluate(() => document.querySelector(".phone-mat .pm-fan .pm-slot.is-playable .pm-card")?.focus());
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(500);
+    if (!(await page.evaluate(() => document.activeElement?.matches('.pm-dock [data-tour="dock-use"]')))) problems.push("Enter on a card did not move focus to the dock's play button");
+    await page.keyboard.press("Enter");
+  }));
+  problems.push(...await playProblems(page, "a swipe up from the card's lower third", async () => {
+    await page.evaluate(() => document.querySelector(".phone-mat .pm-fan .pm-slot.is-playable .pm-card")?.click());
+    await page.waitForTimeout(700);
+    const card = await page.locator(".phone-mat .pm-stand-card").first().boundingBox();
+    if (!card) return;
+    // A real touch (a mouse drag would start the picture's native drag instead).
+    const x = card.x + card.width / 2, y = card.y + card.height - 8;
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type, at) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y: at }] });
+    await touch("touchStart", y);
+    for (let step = 1; step <= 6; step += 1) { await touch("touchMove", y - step * 20); await page.waitForTimeout(16); }
+    await touch("touchEnd", y - 120);
+    await cdp.detach();
+  }));
   return problems;
+}
+
+/** Whether `act` plays the card that stands (the hand shrinks, or the play asks its choice): one problem if not. */
+async function playProblems(page, how, act) {
+  const handSize = () => page.locator(".phone-mat .pm-fan .pm-slot").count();
+  if (!(await page.locator(".phone-mat .pm-fan .pm-slot.is-playable").count())) return [];
+  const before = await handSize();
+  await act();
+  await page.waitForTimeout(900);
+  const played = (await handSize()) < before || (await page.locator("dialog[open]").count()) > 0;
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(300);
+  return played ? [] : [`${how} did not play the stood card`];
 }
 
 /** The problems with one measured stand, as sentences. */
@@ -133,16 +185,16 @@ function standProblems(found) {
 export async function checkStandingCard(browser, base, failures) {
   const save = veteranSave();
   let measured = 0;
-  for (const [width, height] of STAND_SIZES) for (const theme of ["light", "dark"]) for (const motion of ["reduce", "no-preference"]) {
+  for (const { width, height, theme, motion, seed } of STAND_CASES) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, reducedMotion: motion, isMobile: true, hasTouch: true, serviceWorkers: "block" });
     // A seeded deal, so the same build stands the same card every run.
-    await context.addInitScript((entries) => {
-      let seed = 7;
+    await context.addInitScript(({ entries, start }) => {
+      let seed = start;
       Math.random = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
       for (const { key, value } of entries) if (!localStorage.getItem(key)) localStorage.setItem(key, value);
-    }, saveEntries(save));
+    }, { entries: saveEntries(save), start: seed });
     const page = await context.newPage();
-    const where = `${width}x${height} ${theme} motion:${motion}`;
+    const where = `${width}x${height} ${theme} motion:${motion} seed:${seed}`;
     const chipProblems = [];
     const stood = await standACard(page, base, chipProblems);
     for (const problem of chipProblems) failures.push(`${where} ${problem}`);

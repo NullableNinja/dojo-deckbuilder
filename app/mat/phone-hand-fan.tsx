@@ -22,6 +22,12 @@ function buzz(still: boolean, pattern: number | number[] = 8) {
 
 // ---------- Hand ----------
 
+/** A card stood up from the keyboard or a screen reader: focus goes to the dock's play button, so a second Enter plays
+ *  it, as one did before the stood card moved above the hand (mat-clunky PR 1 review). */
+function focusDockPlay() {
+  window.requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('.phone-mat .pm-dock [data-tour="dock-use"]')?.focus());
+}
+
 /** Focus a card of the fan (after To hand puts the stood card back, focus lands where it went). */
 export function focusHandCard(index: number) {
   window.requestAnimationFrame(() => document.querySelectorAll<HTMLButtonElement>(".phone-mat .pm-fan .pm-card")[index]?.focus({ preventScroll: true }));
@@ -137,7 +143,7 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
         const lift = !spotlit ? undefined : selected ? BEHIND_LIFT.standing : playable ? undefined : BEHIND_LIFT.notNow;
         return <PhoneHandCard key={card.instanceId} card={card} index={index} count={cards.length} slot={slots[index]} playable={playable} lift={lift} width={layout === "spotlight" && isSelected ? EMPTY_SLOT_W : undefined} why={why(card.instanceId)} answering={Boolean(hand.answering)} selected={isSelected}
           action={playable ? hint(card) : undefined} preview={playable ? preview(card) : null} auto={auto ? { pick: auto.pickId === card.instanceId } : null}
-          onPress={() => { setHandTip(false); if (auto) onInspect(card as MatCard); else if (isSelected) putBack(); else select(card.instanceId!); }} />;
+          onPress={(byKeyboard) => { setHandTip(false); if (auto) onInspect(card as MatCard); else if (isSelected) putBack(); else { select(card.instanceId!); if (byKeyboard) focusDockPlay(); } }} />;
       })}
     </ol>
     {selected && <StandPager position={selectedIndex + 1} total={cards.length} onBrowse={(step) => pickAt(selectedIndex + step)} />}
@@ -157,8 +163,8 @@ function standPreviewWords(preview: PreviewLine) {
 const standVerb = (action: string | undefined, answering: boolean) => (action ?? (answering ? "answer" : "play")).toLowerCase();
 
 /**
- * Puts the stood card back when the player presses anywhere on the mat that is not the card, the fan, its tools, the
- * dock or an open dialog (mat-clunky PR 1). Escape stays with the mat (match-table.tsx).
+ * Puts the stood card back when the player presses plain mat: not the card, the fan, its tools, the dock, a control,
+ * a fighter or a strip, or an open dialog (mat-clunky PR 1). Escape stays with the mat (match-table.tsx).
  */
 function useOutsideTap(active: boolean, putBack: () => void) {
   const latest = useRef(putBack);
@@ -167,7 +173,9 @@ function useOutsideTap(active: boolean, putBack: () => void) {
     if (!active) return;
     const onDown = (event: PointerEvent) => {
       const target = event.target as Element | null;
-      if (!target?.closest(".phone-mat") || target.closest(".pm-stand, .pm-stand-tools, .pm-fan, .pm-dock, .pm-hand-list-trigger, dialog[open]")) return;
+      // Only plain mat puts it back: a press on anything with its own job (a fighter, a strip, Log, Menu, a target)
+      // does that job and leaves the card standing.
+      if (!target?.closest(".phone-mat") || target.closest(".pm-stand, .pm-stand-tools, .pm-fan, .pm-dock, .pm-top, .pm-hud, .pm-fighter, button, a, input, select, summary, [role='button'], [role='radio'], dialog[open]")) return;
       latest.current();
     };
     document.addEventListener("pointerdown", onDown);

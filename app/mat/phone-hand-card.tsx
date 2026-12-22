@@ -58,10 +58,11 @@ export const liftedWhy = (card: EngineCard, why: WhyReason) => whySentence(why, 
 
 export type { HandSlot };
 
-/** The playable mark on a card's edge strip: ember ▲ and the action word, or hatched ✕ NOT NOW (none while Auto plays). */
-function EdgeMark({ playable, action, auto }: { playable: boolean; action?: string; auto: boolean }) {
+/** The playable mark on a card's edge strip: ember ▲ and the action word, or hatched ✕ and why not, in the why-chip's
+ *  short words ("Not now", "Locked", "Spent"…); none while Auto plays. */
+function EdgeMark({ playable, action, why, auto }: { playable: boolean; action?: string; why: WhyReason; auto: boolean }) {
   if (auto) return null;
-  return playable ? <b className="pm-edge-mark is-playable">▲ {action ?? "Play"}</b> : <b className="pm-edge-mark is-not-now">✕ Not now</b>;
+  return playable ? <b className="pm-edge-mark is-playable">▲ {action ?? "Play"}</b> : <b className="pm-edge-mark is-not-now">✕ {whyChip(why)}</b>;
 }
 
 /**
@@ -74,7 +75,7 @@ type HandAuto = { pick: boolean };
  *  empty slot while it stands (mat-clunky PR 1). */
 export function PhoneHandCard({ card, index, count, slot, playable, why, answering, selected, action, preview, auto, lift, width, onPress }: {
   card: EngineCard; index: number; count: number; slot: HandSlot; playable: boolean; why: WhyReason; answering: boolean; selected: boolean;
-  action?: string; preview: PreviewLine | null; auto: HandAuto | null; lift?: number; width?: number; onPress: () => void;
+  action?: string; preview: PreviewLine | null; auto: HandAuto | null; lift?: number; width?: number; onPress: (byKeyboard: boolean) => void;
 }) {
   const badged = useBadgedFace(card);
   const state = auto ? undefined : playStateOf(playable, why);
@@ -87,7 +88,7 @@ export function PhoneHandCard({ card, index, count, slot, playable, why, answeri
   const zone = zoneMark(card);
   return <li className={`pm-slot${playable ? " is-playable" : " is-unplayable"}${answering && playable ? " is-answer" : ""}${selected ? " is-selected" : ""}${autoPick ? " is-auto-pick" : ""}${badged ? " is-digital" : ""}${slot.scale !== undefined && slot.scale < 1 ? " is-behind" : ""}`}
     style={{ "--pm-slot-x": `${slot.x}px`, "--pm-slot-r": `${slot.rotate}deg`, "--pm-slot-drop": `${slot.drop}px`, "--pm-slot-s": slot.scale ?? 1, translate: lift === undefined ? undefined : `0 ${lift}px`, width, zIndex: autoPick ? count + 1 : slot.z ?? index + 1 } as CSSProperties}>
-    <button type="button" className={`pm-card pm-card--${cardKind(card)}`} data-card-id={card.id} {...tourCard("hand-card", card)} aria-pressed={auto ? undefined : selected} aria-label={label} onClick={onPress}>
+    <button type="button" className={`pm-card pm-card--${cardKind(card)}`} data-card-id={card.id} {...tourCard("hand-card", card)} aria-pressed={auto ? undefined : selected} aria-label={label} onClick={(event) => onPress(event.detail === 0)}>
       {/* The hand is always on screen: lazy pictures inside its rotated, fixed fan were never painted on tablet widths. */}
       <CardPicture card={card} lazy={false} state={state} />
       {mark && <span className="pm-card-index" aria-hidden="true"><i>{mark.glyph}</i>{mark.value !== null && <b>{mark.value}</b>}{zone && <small>{zone === "Any" ? "ANY" : zone.slice(0, 1)}</small>}</span>}
@@ -97,7 +98,7 @@ export function PhoneHandCard({ card, index, count, slot, playable, why, answeri
       {!badged && !playable && !auto && <span className="pm-card-hint is-unavailable" aria-hidden="true">{whyChip(why)}</span>}
       {/* Behind the upright card only an edge shows: the card's name runs down that edge, so a full hand reads at a glance. */}
       {/* Its edge also says whether it can be played, in shape and word as well as colour (mat-clunky PR 1). */}
-      {slot.behind && <span className={`pm-card-name is-${slot.behind < 0 ? "left" : "right"}`} aria-hidden="true"><EdgeMark playable={playable} action={action} auto={Boolean(auto)} />{card.name}</span>}
+      {slot.behind && <span className={`pm-card-name is-${slot.behind < 0 ? "left" : "right"}`} aria-hidden="true"><EdgeMark playable={playable} action={action} why={why} auto={Boolean(auto)} />{card.name}</span>}
     </button>
   </li>;
 }
