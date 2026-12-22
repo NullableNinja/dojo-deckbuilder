@@ -8,7 +8,7 @@ import { firstWinBonusDay, streakStamp, streakWithWinDays } from "./career-schem
 import { earnGate, ideaPay, ideaRule, stakeBonus } from "./earn-rules.mjs";
 import { effortAttendance, effortParts } from "./effort.mjs";
 import { watchedSourceWeight } from "./watched-source.mjs";
-import { STUB, TICKET, addWallet, alreadyPaid, creditMerit, tally, unwatchedParts, wholeMerit } from "./wallet.mjs";
+import { STUB, TICKET, addWallet, alreadyPaid, bookReceipt, creditMerit, tally, unwatchedParts, wholeMerit } from "./wallet.mjs";
 
 /** `total` split over `weights` in proportion, in whole numbers that add up to it (largest remainder, ties to the earlier). */
 export function shareOut(total, weights) {
@@ -383,7 +383,7 @@ export function applyMatchResult(e, state, receipt) {
   const stamped = stampPlays(state, { played: receipt.played, won, unattended });
   if (stamped.usage) paid.usage = stamped.usage;
   if (stamped.goldFoils.length) paid.foils = [...(state.foils ?? []), ...stamped.goldFoils];
-  const settled = settle(paid);
+  const settled = settle(bookReceipt(state, paid, receipt.matchId));
   const after = unlockedRoster(settled.state);
   const fresh = (key) => [...after[key]].filter((id) => !rosterBefore[key].has(id));
   return {
@@ -434,13 +434,13 @@ export function applyFieldTestRun(e, state, { runId, floorsCleared, passed, firs
   const totals = tally(lines);
   const { merit, tickets, stubs } = totals;
   const before = unlockedRoster(state);
-  const settled = settle({
+  const settled = settle(bookReceipt(state, {
     ...state,
     ...creditMerit(state, totals),
     wallet: addWallet(addWallet(state.wallet, TICKET, tickets), STUB, stubs),
     receipts: [...state.receipts, { matchId, mode: "field-test", result: passed ? "win" : "loss", merit, counted: totals.counted, tickets, stubs, at, ...(charged.line ? { source: charged.line.source } : {}) }].slice(-100),
     ...charged.fields,
-  });
+  }, matchId));
   const after = unlockedRoster(settled.state);
   const fresh = (key) => [...after[key]].filter((id) => !before[key].has(id));
   return {
