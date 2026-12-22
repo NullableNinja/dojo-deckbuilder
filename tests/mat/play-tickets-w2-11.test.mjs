@@ -19,14 +19,18 @@ test("Collection is the ticket's fourth row, labelled Cards, saying what it earn
   assert.match(mode, /"My Collection \(earns Merit\)"/);
   assert.match(mode, /"Open Dojo \(earns nothing\)"/);
   assert.match(mode, /<span className="play-phone-label">Cards<\/span>/);
-  assert.match(mode, />Settings <span aria-hidden="true">›<\/span>/);
+  // The row ends in the same chevron as every ticket row (app-feel P4); its name still says the change is in Settings.
+  assert.match(mode, /aria-label=\{`Cards: \$\{value\}\. Change in Settings`\}>/);
+  assert.match(mode, /<span className="play-phone-row__go" aria-hidden="true">›<\/span>/);
   assert.match(mode, /export function CollectionMode/, "Learn and the desk keep their line");
 });
 
-test("every ticket row that opens a sheet says Change", () => {
+test("every ticket row that opens a sheet ends in one chevron, not a word (app-feel P4)", () => {
   assert.doesNotMatch(phone, /Edit rules/);
-  const changes = phone.match(/<span className="play-phone-row__change"[^>]*>Change<\/span>/g) ?? [];
-  assert.equal(changes.length, 2, "Game and Rules");
+  assert.doesNotMatch(phone, /play-phone-row__change/);
+  const rows = phone.slice(phone.indexOf('<div className="play-ticket-phone__rows">'), phone.indexOf("</section>"));
+  const chevrons = rows.match(/<span className="play-phone-row__go" aria-hidden="true">›<\/span>/g) ?? [];
+  assert.equal(chevrons.length, 2, "Game and Rules (Cards is its own component)");
 });
 
 test("portrait tablets get the ticket, in a centred column of about 560px", () => {

@@ -19,7 +19,7 @@ test("Home on a phone says its standing once, in the lobby strip, and files Card
   assert.doesNotMatch(folder, /BulletinBoard|id: "bulletin"/, "the Bulletin is a Desk page now");
   assert.match(folder, /\{ id: "card", label: "Card of the day"/);
   assert.match(folder, /forgeShown \? \[\{ id: "forge" as const, label: "Forge Five"/);
-  assert.match(folder, /<HomeCardOfTheDay onBrowse=\{onBrowse\} inFolder \/>/);
+  assert.match(folder, /<HomeCardOfTheDay inFolder \/>/, "a phone has the CARDS tab, so the folder's card has no Library button (app-feel H2)");
   assert.match(folder, /<HomeForgeFive oriented=\{oriented\} inFolder \/>/);
   // The strip's seal links to the one Dojo Record, the Collection's Record tab; the packs chip shows only while tickets wait.
   const strip = read("app/home/home-strip.tsx");
@@ -205,7 +205,7 @@ test("mobile audit batch 7: the phone mat, reference pages and Collection keep r
   assert.doesNotMatch(read("app/collection/cosmetics.css"), /\.wardrobe-item\.is-locked \{[^}]*opacity/, "locked text keeps full contrast (collection-9)");
   assert.match(read("app/cards/library-filters.tsx"), /\{phone \? <>\n\s*<button type="button" className=\{`sp-filters-open/, "on a phone the sticky block is the search and one Filters button (collection-4, then UX-09)");
   assert.match(read("app/forge/forge-builder.tsx"), /scrollPageTo\(0, "instant"\);/, "the step jump ends before the how-to scrolls (collection-1, through app/ui/page-scroll.ts)");
-  assert.match(read("app/forge/card-forge.css"), /html:has\(main\.forge-page \.forge-dock\.is-fixed\) \{ scroll-padding-bottom: 80px; \}/, "scrolled controls stop above the one-row dock (LP-3 shrank it to ~64px)");
+  assert.match(read("app/forge/card-forge.css"), /html\[data-shows-forge-dock-fixed\] \{ scroll-padding-bottom: 80px; \}/, "scrolled controls stop above the one-row dock (LP-3 shrank it to ~64px)");
 });
 
 test("mobile audit batch 8: phone landscape keeps actions in reach without stacking bars", () => {
@@ -266,7 +266,7 @@ test("mobile audit batch 11: the tour holds the page between steps, the FFA ring
 
 test("mobile audit batch 12: coach call fits, Boss named, slimmer landscape bars, one clear button, Top steps aside", () => {
   assert.match(read("app/today/quarterly-review.css"), /\.bout-reel:has\(\.qr-call\) \.reel-standee img \{ height: clamp\(80px, 13vh, 120px\); \}/, "the three plans fit a short phone (ladder-5)");
-  assert.match(read("app/today/quarterly-review.css"), /\.qr-fan \{ display: grid; grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/, "the plans sit side by side at every size, sideways too (the fan, proposal 12)");
+  assert.match(read("app/mat/card-fan.css"), /\.card-fan \{ display: grid; grid-auto-flow: column; grid-auto-columns: minmax\(0, 1fr\);/, "the plans sit side by side at every size, sideways too (the shared card fan, proposal 12)");
   assert.match(phoneMatSource(), /const seatLabel = seat\.isBoss \? bossTitle\(game\) : phoneSeatLabel\(\{ side, name, title, kicker \}\)/, "the Boss keeps its stage line, with a separate identity for each other seat (app/mat/seat-label.ts)");
   assert.match(read("app/play/play-stepper.css"), /body \.play-ready \{ padding-block: 4px; gap: 10px; \}/, "a slim ready bar sideways (mat-6)");
   assert.match(read("app/ui/globals.css"), /\.search-box input\[type="search"\]::-webkit-search-cancel-button \{ -webkit-appearance: none; appearance: none; \}/, "one clear button (reference-10)");
@@ -419,7 +419,7 @@ test("UX-05: the phone Play ticket shows a two-line power with a labelled 44px c
   assert.match(css, /\.play-ticket-phone__power \{[^}]*-webkit-line-clamp: 2;/);
   assert.match(css, /\.play-ticket-phone__info \{[^}]*min-width: 44px; min-height: 44px;/);
   const phone = read("app/play/play-phone.tsx");
-  assert.match(phone, /className="play-ticket-phone__info" aria-expanded=\{powerOpen\} aria-controls="play-phone-power"/);
+  assert.match(phone, /className="play-ticket-phone__info" aria-expanded=\{powerOpen\} aria-controls="play-phone-power" aria-label="Full ability"/, "a chevron with a fixed name; aria-expanded says open or closed (app-feel P2)");
   assert.match(phone, /<small className="play-phone-row__extra">\{DIFFICULTIES\[props\.difficulty\]\.label\} opponent/);
 });
 

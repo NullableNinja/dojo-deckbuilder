@@ -167,7 +167,7 @@
 }
 @media (max-width: 860px) {
   /* The Take reward button sits in the flow until an offer is picked: keep the Top button off it. */
-  body:has(.field-reward-accept) .back-to-top { display: none; }
+  body[data-shows-field-reward-accept] .back-to-top { display: none; }
 }
 /* LD2: on a portrait phone the bout bar leads with one choice. The lead (Fight it yourself; the reel at a grudge match)
    takes the whole first row, its pay chip beside it; Auto-battle and Auto-continue share the second row as quieter
@@ -281,7 +281,7 @@
   /* The four figures two by two, so the headline (stamp, figures, Merit) stays above the pinned buttons. */
   .field-page--ended .field-end-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .field-page--ended .field-end-stats dt { overflow-wrap: anywhere; }
-  :root:has(.field-page--ended .field-end > .field-actions) { --pf-pinned-dock-height: 120px; } /* two rows (A11Y-K1) */
+  :root[data-shows-field-ended-actions] { --pf-pinned-dock-height: 120px; } /* two rows (A11Y-K1) */
   .field-page--ended .field-end > .field-actions { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow-paper); }
   .field-page--ended .field-end > .field-actions > .button { width: 100%; }
 
@@ -376,7 +376,7 @@
 
 /* Auto-continue keeps the board on screen at every width (ladder-chain-split.css lays out the split stage); the page
    only stops scroll anchoring while it plays, which would scroll the bar away as the log and stamps grow. */
-html:has(.field-board.is-chain-split) { overflow-anchor: none; }
+html[data-shows-chain-split] { overflow-anchor: none; }
 
 /* The Auto-continue switch in a hand-started auto-battle's reel (owner: it must be reachable while the bout plays). */
 .field-chain-after { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
@@ -428,7 +428,7 @@ html:has(.field-board.is-chain-split) { overflow-anchor: none; }
 /* A finished run on a short screen (under 600px tall): the two buttons follow the figures in the page instead of riding
    at the bottom, where they would cover the headline. The Merit line already comes before the figures. */
 @media (max-height: 599px) {
-  :root:has(.field-page--ended .field-end > .field-actions) { --pf-pinned-dock-height: 0px; }
+  :root[data-shows-field-ended-actions] { --pf-pinned-dock-height: 0px; }
   .field-page--ended .field-end > .field-actions { position: static; bottom: var(--pf-pinned-bottom); margin-top: 12px; box-shadow: none; }
 }
 /* A finished run on a landscape phone: two columns, the stamp, heading and Merit on the left, the figures and the two
