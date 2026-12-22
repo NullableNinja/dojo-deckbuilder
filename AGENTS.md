@@ -69,7 +69,7 @@ Use the `martin-clean-code` skill (`.claude/skills/clean-code-skill/`) when you 
 ## Verification
 
 - Run `npm run build` and `npm test` after presentation changes.
-- `npm run verify` is what CI runs (its `verify` job runs `verify:fast`, the `test-slow` job the slow tier). It includes `npm run health`, the code-health ratchet: numbers may fall, never rise. Don't run `npm run health -- --update` to get a pass.
+- `npm run verify` is what CI runs (its `verify` job runs `verify:fast`, the two `test-slow` parts the slow tier). It includes `npm run health`, the code-health ratchet: numbers may fall, never rise. Don't run `npm run health -- --update` to get a pass.
 - Check light and dark modes separately, plus desktop and mobile widths.
 - Screenshots for a PR: `npm run build`, then `npm run shots -- --routes home,cards,#ladder --out shots/<lane>`. One command shoots every route you name at the definition-of-done sizes (360x800, 390x844, 412x915, 844x390 landscape phone, 820x1180 tablet, 1440x900 desktop) in light and dark, from the built site, with a Level 30 save (`--save new` or `--save both` for a fresh player), and writes `index.md` beside the PNGs. It fails when a page does not load, a theme does not apply or a page throws. Options are listed at the top of `scripts/probes/shots.mjs`; `shots/` is ignored by git.
 - The harness is steady by default: random values are seeded, the clock is frozen on a Monday, motion is reduced and animations are stopped for the capture, so the same build gives the same pixels every run. `--motion`, `--seed`, `--date` and `--live` change that.

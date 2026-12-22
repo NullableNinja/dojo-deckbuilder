@@ -5,6 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { deployNeeds, workflowJob } from "../helpers/workflow-jobs.mjs";
+import { filesForTier, slowTierPart } from "../../scripts/check/run-tests.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const scripts = JSON.parse(read("package.json")).scripts;
@@ -30,7 +31,20 @@ test("the test-slow job: beside verify, the slow tier on every run, and the depl
   assert.match(slow, /timeout-minutes: 20\n/);
   assert.match(slow, /cache: npm\n/);
   assert.match(slow, /run: npm ci --no-audit --no-fund\n/);
-  assert.match(slow, /run: npm run test:slow\n/);
+  assert.match(slow, /name: test-slow \(\$\{\{ matrix\.part \}\} of 2\)\n/);
+  assert.match(slow, /matrix:\n        part: \[1, 2\]\n/);
+  assert.match(slow, /fail-fast: false\n/, "one part failing still lets the other report");
+  assert.match(slow, /run: npm run test:slow -- --part \$\{\{ matrix\.part \}\}\/2\n/);
   assert.doesNotMatch(slow, /continue-on-error/, "a failing slow test fails the job");
   assert.ok(deployNeeds(workflow).includes("test-slow"), `deploy needs: ${deployNeeds(workflow).join(", ")}`);
+});
+
+test("the slow tier's two parts are the whole tier, each file in one part, and about as long as each other", () => {
+  const seconds = new Map(JSON.parse(read("tests/slow-tests.json")).files.map(({ file, seconds: measured }) => [file, measured]));
+  const parts = [slowTierPart(1, 2), slowTierPart(2, 2)];
+  assert.deepEqual(parts.flat().sort(), [...filesForTier("slow")].sort());
+  assert.equal(new Set(parts.flat()).size, parts.flat().length, "no file in both parts");
+  const [first, second] = parts.map((files) => files.reduce((sum, file) => sum + seconds.get(file), 0));
+  const longestFile = Math.max(...seconds.values());
+  assert.ok(Math.abs(first - second) <= longestFile, `parts of ${first} s and ${second} s`);
 });
