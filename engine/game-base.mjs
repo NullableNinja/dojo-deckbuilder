@@ -1,4 +1,5 @@
 import { attackPower, chooseAttack, chooseDefense, choosePractice, choosePurchase, cost, focus, guard } from "./bots/bots.mjs";
+import { suddenDeathWinner } from "./game/sudden-death.mjs";
 import { comboTimingAllows, comboContext, comboEffects, evaluateCombo } from "./combos/combo-runtime.mjs";
 import { CHARACTER_ABILITIES, ZONE_GRANT_SPENT_ON_ELIGIBLE_ATTACK, characterZoneGrants } from "./effects/character-abilities.mjs";
 import { applyHouseRuleCosts, effectiveDefinition, pooledDecks, resolveTableOptions, tableOption, tableOptionsAreDefault } from "./table-options.mjs";
@@ -3406,16 +3407,7 @@ export class Game {
     let pool = [...players];
     for (const key of order) {
       if (pool.length < 2) break;
-      if (key === "suddenDeath") {
-        while (pool.length > 1) {
-          const reveals = pool.map((player) => { const source = player.deck.length ? player.deck : player.discard.length ? player.discard : player.leftGame ?? []; return { player, value: source.length ? cost(this.rng.pick(source)) : 0 }; });
-          const top = Math.max(...reveals.map((entry) => entry.value));
-          const next = reveals.filter((entry) => entry.value === top).map((entry) => entry.player);
-          if (next.length === pool.length) { pool = [this.rng.pick(pool)]; break; }
-          pool = next;
-        }
-        break;
-      }
+      if (key === "suddenDeath") return suddenDeathWinner(pool, { costOf: cost, rng: this.rng });
       const score = keys[key]; if (!score) continue;
       const top = Math.max(...pool.map(score)); pool = pool.filter((player) => score(player) === top);
     }
