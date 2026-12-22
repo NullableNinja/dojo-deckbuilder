@@ -25,6 +25,8 @@ import { sagaTable } from "./story-launch";
 import { AutoContinueBar, runMerit, useStoryAutoContinue } from "./story-auto-continue";
 import type { PopUpHold } from "./story-bout-return";
 import { meritNote, payStoryAuto } from "./story-pay";
+import { recordFiling } from "../career/personnel";
+import type { PersonnelFiling } from "../career/personnel-filing";
 import { boutMerit, type BoutMerit } from "../result/finished-bouts.ts";
 import { wholeOpponentHp } from "./story-store";
 import type { AutoReceipt } from "./story-bout-play";
@@ -243,8 +245,10 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
    * Files a bout the computer played (Watch, Quick-file): the result joins the run, and its receipt pays Merit in the
    * career (Story Mode always pays; it is never charged to the Timesheet). The ticker says what was paid.
    */
-  const fileAuto = (result: BoutResult & { receipt?: AutoReceipt | null }, how: "watched" | "quick", extra: { odds?: number } = {}) => {
+  const fileAuto = (result: BoutResult & { receipt?: AutoReceipt | null; filing?: PersonnelFiling | null }, how: "watched" | "quick", extra: { odds?: number } = {}) => {
     if (decision.kind !== "bout" || busy || !mounted.current || latestRun.current !== run || canFileBout?.(run.actions.length) === false) return;
+    // Past the guards, so a bout this run already filed (another tab, a second path) pays and files nowhere twice.
+    recordFiling(result.filing ?? null);
     const pay = boutMerit(payStoryAuto(result.receipt));
     act({ type: "boutResult", how, won: result.won, hpAfter: Math.max(0, Math.min(run.state.maxHp, Math.round(result.hpAfter))), ...wholeOpponentHp(result.opponentHpAfter), ...extra, ...(pay ? { pay } : {}) });
   };

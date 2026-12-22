@@ -8,6 +8,7 @@ import { ODDS_SEEDS, oddsKey } from "../../engine/story/odds.mjs";
 import gameDefinition from "../data/game-definition.json";
 import type { TableOptions } from "../mat/engine-session";
 import type { AutoReceipt, BoutOutcome, BoutToPlay } from "./story-bout-play";
+import type { PersonnelFiling } from "../career/personnel-filing";
 import { createOddsCache, type MeasureOutcome, type Odds, type OddsAsk, type QueueRank } from "./odds-cache";
 import { createWorkerPool, poolSize, seedShares, tallyShares, type PoolWorker, type SeedResult } from "./odds-pool";
 import { saveKey } from "../platform/save-manifest.ts";
@@ -57,7 +58,7 @@ function cacheFor(table: TableOptions) {
 }
 
 /** Quick-file: the bout played from its own seed in the pool, ahead of waiting odds; its result and receipt. */
-export const quickFileBout = (setup: BoutToPlay, table: TableOptions) => pool.run<BoutOutcome & { receipt: AutoReceipt | null }>({ job: "story-play", setup, table }, "first");
+export const quickFileBout = (setup: BoutToPlay, table: TableOptions) => pool.run<BoutOutcome & { receipt: AutoReceipt | null; filing: PersonnelFiling | null }>({ job: "story-play", setup, table }, "first");
 
 /**
  * The odds of each setup in a list (null while measuring, or when a setup is null), and which could not be measured

@@ -13,7 +13,8 @@ import type { EngineSession } from "../mat/engine-session.ts";
 import { boutMerit, finishedBoutOf, noteFinishedBout } from "./finished-bouts.ts";
 import { FILED_WITHOUT_ID, KIND_FILERS, type FinishedEvent } from "./match-kind-filers.ts";
 import { foughtYourself } from "./merit-split.ts";
-import { recordPersonnel } from "../career/personnel.ts";
+import { recordFiling } from "../career/personnel.ts";
+import { filesPersonnel, personnelFiling } from "../career/personnel-filing.ts";
 import { saveStorage } from "../platform/save-store.ts";
 import { knockoutHp } from "../career/spare-uniform.ts";
 import { isPractice, noteRedoResult } from "./redo.ts";
@@ -140,7 +141,7 @@ export function fileFinishedMatch(session: EngineSession, deps: FilingDeps = bro
     const how = bout.kind === "saga" && !foughtYourself(session.turnSplit(seat)) ? "watched" : undefined;
     noteFinishedBout({ ...bout, matchId: matchIdFor(session.setup), ...(pay ? { pay } : {}), ...(how ? { how } : {}) }, deps.storage);
   }
-  if (!session.setup.position) deps.recordPersonnel(session, resultId);
+  if (filesPersonnel(session.setup)) deps.recordPersonnel(session, resultId);
   const daily = dailyResultOf(session.game, session.setup, seat, { assisted });
   const kind = session.setup.event?.kind;
   // A match Auto played (fewer than half its turns by hand) counts its K.O.s at the Rivalry's Auto weight.
@@ -184,7 +185,8 @@ export function browserDeps(overrides: Partial<FilingDeps> = {}): FilingDeps {
     storage: browserStorage(),
     recordResult: (session) => recordSessionResult(session),
     recordForge: (session) => { void import("../forge/forge-ledger-record").then(({ recordForgeMatch }) => recordForgeMatch(session)); },
-    recordPersonnel: (session, resultId) => recordPersonnel({ id: resultId, saved: session.save(), events: session.game.events, winner: session.game.winner, rounds: session.game.round, seat: session.setup.humanSeats[0] ?? 0, at: new Date().toISOString() }),
+    // A Story bout files under its match id, as Watch and Quick-file do, so one bout counts once however it was played.
+    recordPersonnel: (session, resultId) => recordFiling(personnelFiling(session, session.setup.humanSeats[0] ?? 0, resultId)),
     fileDaily: fileDailyResult,
     fileChallenge: (session, seat) => fileDailyChallenge(session.game as unknown as FinishedGame, session.setup, seat, localDayNumber(), browserRewardCareer()),
     fileEvent: (kind, event) => KIND_FILERS[kind]?.(event),
