@@ -11,6 +11,7 @@ import { dailyBoutAction, fighterById as byId, fighterName, launchDailyBout, tod
 import { useMatchEdition } from "../result/match-edition";
 import { attemptsLeft, readReview, REVIEW, reviewFor, reviewScoreGoal } from "./quarterly-review";
 import { navigate, serializeRoute } from "../shell/routing";
+import { LockedEntry, useOpensAt } from "../play/mode-link";
 import { faceOff } from "../mat/fighter-voices.ts";
 import { playFoley } from "../ui/paper-foley";
 import type { EngineGame, SessionSetup } from "../mat/engine-session.ts";
@@ -118,6 +119,8 @@ function Standee({ catalogId, side }: { catalogId: string; side: "left" | "right
 
 export function WeeklyReviewLink() {
   const edition = useMatchEdition("weekly");
+  const reviewOpensAt = useOpensAt({ page: "review" });
+  if (reviewOpensAt !== null) return <LockedEntry level={reviewOpensAt}>{REVIEW.title}</LockedEntry>;
   const record = readReview();
   const { bossId } = reviewFor(record.week, edition);
   const boss = byId.get(bossId);

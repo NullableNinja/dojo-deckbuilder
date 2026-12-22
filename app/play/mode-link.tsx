@@ -5,7 +5,7 @@
 import type { ReactNode } from "react";
 import { useModeAccess } from "./mode-gate";
 import { opensAt, opensAtWords } from "./mode-locks.ts";
-import { serializeRoute, type SiteRoute } from "../shell/routing";
+import { navigate, serializeRoute, type SiteRoute } from "../shell/routing";
 
 /** `opensAt` for the career on this device, kept current as it levels up. */
 export function useOpensAt(route: SiteRoute): number | null {
@@ -14,15 +14,29 @@ export function useOpensAt(route: SiteRoute): number | null {
 
 /** A locked mode's entry: its label, muted, and when it opens beneath. Not a control: there is nowhere to go yet. */
 export function LockedEntry({ level, className = "", children }: { level: number; className?: string; children: ReactNode }) {
-  return <span className={`mode-locked${className ? ` ${className}` : ""}`}>{children}<small className="mode-locked-when">{opensAtWords(level)}</small></span>;
+  return <span className={`mode-locked${className ? ` ${className}` : ""}`}>{children}<span className="sr-only">, </span><small className="mode-locked-when">{opensAtWords(level)}</small></span>;
+}
+
+/** What a locked entry shows: when it opens, or the label alone when something beside it already says so. */
+function Locked({ level, className, saysWhen, children }: { level: number; className?: string; saysWhen: boolean; children: ReactNode }) {
+  return saysWhen ? <LockedEntry level={level} className={className}>{children}</LockedEntry> : <span className={className}>{children}</span>;
+}
+
+type ModeEntryProps = { route: SiteRoute; className?: string; saysWhen?: boolean; children: ReactNode };
+
+/** A link into a mode. Open: an ordinary link (with a trailing arrow when `arrow`). Locked: see `Locked`. */
+export function ModeLink({ route, className, arrow = false, saysWhen = true, children }: ModeEntryProps & { arrow?: boolean }) {
+  const level = useOpensAt(route);
+  if (level === null) return <a className={className} href={serializeRoute(route)}>{children}{arrow && <> <span aria-hidden="true">→</span></>}</a>;
+  return <Locked level={level} className={className} saysWhen={saysWhen}>{children}</Locked>;
 }
 
 /**
- * A link into a mode. Open: an ordinary link (with a trailing arrow when `arrow`). Locked: a LockedEntry, or the label
- * alone when `saysWhen` is false because something beside it already says when the mode opens.
+ * A button into a mode, for places that act before they go (`onGo` closes a sheet, say). Locked: see `Locked`, drawn
+ * with `lockedClassName` rather than the button's own class so it never looks pressable.
  */
-export function ModeLink({ route, className, arrow = false, saysWhen = true, children }: { route: SiteRoute; className?: string; arrow?: boolean; saysWhen?: boolean; children: ReactNode }) {
+export function ModeButton({ route, className, lockedClassName, saysWhen = true, onGo, children }: ModeEntryProps & { lockedClassName?: string; onGo?: () => void }) {
   const level = useOpensAt(route);
-  if (level === null) return <a className={className} href={serializeRoute(route)}>{children}{arrow && <> <span aria-hidden="true">→</span></>}</a>;
-  return saysWhen ? <LockedEntry level={level} className={className}>{children}</LockedEntry> : <span className={className}>{children}</span>;
+  if (level === null) return <button type="button" className={className} onClick={() => { onGo?.(); navigate(route); }}>{children}</button>;
+  return <Locked level={level} className={lockedClassName} saysWhen={saysWhen}>{children}</Locked>;
 }

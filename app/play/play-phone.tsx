@@ -12,7 +12,7 @@ import { useBackCloses } from "../shell/use-back-closes";
 import { useModeAccess } from "./mode-gate";
 import { fighterArt, type SetupFighter } from "./play-setup-parts";
 import { FighterFace, FighterSearch, type PhoneFighter } from "./play-phone-fighters";
-import { navigate } from "../shell/routing";
+import { ModeButton } from "./mode-link";
 import { DIFFICULTIES, type Difficulty } from "./play-setup-settings";
 import { PLAIN, type FormatCard, type SpecialCard } from "./play-stepper";
 import { useArchivedMatches } from "../replay/replay-archive";
@@ -29,7 +29,7 @@ type Props = {
   fighterById: (id: string) => Fighter | undefined; query: string; onQuery: (query: string) => void;
   savedTeams: ReactNode; notes: ReactNode; matchBrief?: ReactNode;
   rulesChanged: string[]; difficulty: Difficulty | null; opponents: { value: number; onChange: (value: number) => void } | null; settingsPanel: ReactNode;
-  startLabel: string; disabled: boolean; onLaunch: () => void; onReplays: () => void; motion: string;
+  startLabel: string; disabled: boolean; onLaunch: () => void; motion: string;
 };
 type Sheet = "game" | "all" | "fighter" | "rules" | null;
 type OpenMode = { id: string; name: string; line: string; who: string; badge?: string };
@@ -114,7 +114,7 @@ function FighterSheet(props: Props) {
       </ul>
     </>}
     {props.mysteryCount > 0 && <button type="button" className="button ghost play-mystery" aria-expanded={mysteryOpen} onClick={() => setMysteryOpen(!mysteryOpen)}>{props.mysteryCount} fighters to unlock</button>}
-    {mysteryOpen && props.mysteryCount > 0 && <p className="play-roster__mystery-note" role="status">{props.nextUnlock && <b>Next: {props.nextUnlock}. </b>}<button type="button" className="text-link" onClick={() => navigate({ page: "collection", tab: "unlocks" })}>See fighter unlocks →</button></p>}
+    {mysteryOpen && props.mysteryCount > 0 && <p className="play-roster__mystery-note" role="status">{props.nextUnlock && <b>Next: {props.nextUnlock}. </b>}<ModeButton route={{ page: "collection", tab: "unlocks" }} className="text-link">See fighter unlocks →</ModeButton></p>}
     {props.notes}
     {props.savedTeams}
   </div>;
@@ -138,13 +138,13 @@ function TeamSlots({ team, fighterById, onMove }: Props) {
 }
 
 /** Other modes and replays, in a scrollable row or a list inside the All modes sheet. */
-function Elsewhere({ specials, onReplays, onAll, onChoose }: { specials: SpecialCard[]; onReplays: () => void; onAll?: () => void; onChoose?: () => void }) {
+function Elsewhere({ specials, onAll, onChoose }: { specials: SpecialCard[]; onAll?: () => void; onChoose?: () => void }) {
   const access = useModeAccess(), dots = useTaskDots();
   const open = specials.filter((special) => access.forPlayCard(special.id)?.open !== false);
   return <nav className={`play-phone-more${onAll ? "" : " is-list"}`} aria-label="Other ways to play">
     <header><h2 className="play-phone-label">More ways to play</h2>{onAll && <button type="button" className="text-link" onClick={onAll} aria-haspopup="dialog">All modes</button>}</header>
     <div className="play-phone-more__rail"><ul>{open.map((special) => <li key={special.id}><button type="button" className={`play-phone-chip${special.group === "today" ? " is-today" : ""}`} onClick={() => { onChoose?.(); special.onSelect(); }}><span className="play-phone-chip__title">{special.title}{special.badge ? <i>{special.badge}</i> : null}</span>{special.group === "today" && <small>{special.kicker}</small>}{special.place && <TaskDot tasks={dots(special.place)} />}</button></li>)}
-      <li><button type="button" className="play-phone-chip" onClick={() => { onChoose?.(); onReplays(); }}>Your replays</button></li></ul></div>
+      <li><ModeButton route={{ page: "replay" }} className="play-phone-chip" onGo={onChoose}>Your replays</ModeButton></li></ul></div>
   </nav>;
 }
 
@@ -214,10 +214,10 @@ export function PlayPhone(props: Props) {
         ? <button type="button" className="play-phone-fight is-waiting" aria-haspopup="dialog" onClick={() => setSheet("fighter")}>{`Pick ${missing} more fighter${missing === 1 ? "" : "s"}`}</button>
         : <button type="button" className="button primary play-phone-fight" onClick={onLaunch}>{startLabel} <span aria-hidden="true">→</span></button>}
     </div>
-    <Elsewhere specials={props.specials} onReplays={props.onReplays} onAll={() => setSheet("all")} />
+    <Elsewhere specials={props.specials} onAll={() => setSheet("all")} />
     <PhoneSheet title="All modes" open={sheet === "all"} onClose={close}>
       <GameTiles modes={modes} mode={mode} onChoose={(id) => { onMode(id); close(); }} />
-      <Elsewhere specials={props.specials} onReplays={props.onReplays} onChoose={close} />
+      <Elsewhere specials={props.specials} onChoose={close} />
     </PhoneSheet>
     <PhoneSheet title="Pick a game" open={sheet === "game"} onClose={close}><GameTiles modes={modes} mode={mode} onChoose={(id) => { onMode(id); close(); }} /></PhoneSheet>
     <PhoneSheet title={tagMode ? "Pick your team" : "Pick your fighter"} open={sheet === "fighter"} onClose={close}><FighterSheet {...props} /></PhoneSheet>

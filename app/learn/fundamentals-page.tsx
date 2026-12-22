@@ -250,6 +250,6 @@ function PracticeShelf() {
     <p>Short puzzles on the real engine: find the knockout in one turn. They pay card backs and titles.</p>
     {kata.open
       ? <a className="button ghost" href={serializeRoute({ page: "kata" })}>Open the practice shelf</a>
-      : <p className="fundamentals-practice-lock">Opens at Clearance Level {kata.level}.</p>}
+      : <LockedEntry level={kata.level}>Open the practice shelf</LockedEntry>}
   </section>;
 }

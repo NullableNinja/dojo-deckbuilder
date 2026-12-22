@@ -3,6 +3,7 @@
 // the choices are complete. Presentation only: SetupView (playtest.tsx) owns the choices and starts the match.
 import { useEffect, useRef, type ReactNode } from "react";
 import { useModeAccess } from "./mode-gate";
+import { ModeButton } from "./mode-link";
 import { TaskDot } from "../ui/task-dot";
 import { useTaskDots } from "../today/use-open-tasks";
 import "./play-stepper.css";
@@ -79,10 +80,10 @@ export function ModeBoard({ formats, value, onChoose, specials }: { formats: For
 }
 
 /** The sticky bar along the bottom of the desk: what is chosen, and the button that starts the match. */
-export function ReadyBar({ summary, label, disabled, onLaunch, onReplays }: { summary: string; label: string; disabled: boolean; onLaunch: () => void; onReplays: () => void }) {
+export function ReadyBar({ summary, label, disabled, onLaunch }: { summary: string; label: string; disabled: boolean; onLaunch: () => void }) {
   return <div className="play-ready" role="region" aria-label="Ready to fight">
     <p className="play-ready__summary"><span>Ready</span><b>{summary}</b></p>
-    <button type="button" className="text-link play-ready__replays" onClick={onReplays}>Your replays</button>
+    <ModeButton route={{ page: "replay" }} className="text-link play-ready__replays">Your replays</ModeButton>
     <button type="button" className="button primary play-ready__go" disabled={disabled} onClick={onLaunch}>{label} <span aria-hidden="true">→</span></button>
   </div>;
 }
