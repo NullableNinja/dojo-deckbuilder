@@ -2,7 +2,7 @@
 // with a family filter, a search and a detail view with rulings, and which ones you have filed (the filed/unfiled look of
 // docs/collection-packs-plan.md, section 4). Packs are opened at the Collection's Pack Counter. Collecting, not gating. Cards the Second Printing engine does not run yet are marked "Not in play yet"; the runtime pack
 // (content/editions/second-printing/runtime.json, written by the build) is the list of cards that run.
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { CardFace, familyOf, hasFinishedArt } from "./card-face";
 import { economy } from "../career/career";
@@ -23,6 +23,8 @@ import { useWorkshop } from "../forge/workshop-store";
 import "./printing-page.css";
 import { TermChips } from "../ui/term";
 import { CatalogLayoutChoices, CatalogListRow, useCatalogLayout, type Layout } from "./catalog-list";
+import { usePfScreen } from "../ui/pf-screen";
+import { LibraryScreen } from "./library-screen";
 
 /** The Dojo Binder, shared with the First Printing tab; Second Printing cards are saved under `SP:<id>`. */
 export type Binder = { savedIds: Set<string>; toggle: (key: string) => void };
@@ -183,7 +185,9 @@ function CatalogToolbar({ shown, matches, binder, layout, onLayout, sort, onSort
   </>;
 }
 
-function CardCatalogPage({ embedded = false, cardId, view, binder }: { embedded?: boolean; cardId?: string; view?: "binder"; binder?: Binder }) {
+/** `lead` (the Library's links) opens the screen's body on an upright phone, where the page around it steps aside. */
+function CardCatalogPage({ embedded = false, cardId, view, binder, lead }: { embedded?: boolean; cardId?: string; view?: "binder"; binder?: Binder; lead?: ReactNode }) {
+  const screen = usePfScreen();
   const cards = useProofs();
   const { layout, chooseLayout, page } = useCatalogLayout();
   const listPrograms = usePrograms(layout === "list");
@@ -216,9 +220,8 @@ function CardCatalogPage({ embedded = false, cardId, view, binder }: { embedded?
   useEffect(() => { setShown(page); }, [family, query, sort, playableOnly, ownershipFilter, page]);
   const collected = owned ? (cards ?? []).filter((card) => owned.has(KEY(card.catalogId))).length : null;
   const filters = { query, setQuery, family, setFamily, playableOnly, setPlayableOnly, ownershipFilter, setOwnershipFilter, canFilterPlayable: Boolean(running), matches: filtered.length };
-  return <section className={`sp-page${embedded ? " is-embedded" : ""}`} aria-labelledby="sp-title">
-    {view === "binder" ? <header className="sp-head"><h2 id="sp-title">Dojo Binder</h2><p>Cards you star in a dossier appear here, whether you have collected them or not.</p></header> : <CatalogHead cards={cards} running={running} collected={collected} embedded={embedded} />}
-    <CatalogFilters {...filters} />
+  const head = view === "binder" ? <header className="sp-head"><h2 id="sp-title">Dojo Binder</h2><p>Cards you star in a dossier appear here, whether you have collected them or not.</p></header> : <CatalogHead cards={cards} running={running} collected={collected} embedded={embedded} />;
+  const results = <>
     {cards ? <CatalogToolbar shown={shown} matches={filtered.length} binder={view === "binder"} layout={layout} onLayout={chooseLayout} sort={sort} onSort={setSort} roomy={roomy} onRoomy={setRoomy} />
       : <CatalogLayoutChoices layout={layout} onChange={chooseLayout} />}
     <ul className={layout === "list" ? "catalog-list" : `sp-grid${roomy ? " is-roomy" : ""}`}>
@@ -229,6 +232,11 @@ function CardCatalogPage({ embedded = false, cardId, view, binder }: { embedded?
     </ul>
     {cards && !filtered.length && <p className="sp-empty">{view === "binder" && !activeFilters(filters) && !query.trim() ? "Open a card in All cards and tap its star to save it here." : "No cards match."} {activeFilters(filters) > 0 && <button type="button" className="button ghost" onClick={() => clearFilters(filters)}>Clear filters</button>} {query.trim() && <button type="button" className="button ghost" onClick={() => setQuery("")}>Clear the search</button>}</p>}
     {filtered.length > shown && <div className="sp-more"><button type="button" className="button ghost" onClick={() => setShown(shown + page)}>Show {Math.min(page, filtered.length - shown)} more</button><button type="button" className="button ghost" onClick={() => document.getElementById("catalog-search")?.focus()}>Back to filters</button></div>}
+  </>;
+  const total = view === "binder" ? (cards ?? []).filter((card) => savedIds?.has(KEY(card.catalogId))).length : (cards ?? []).length;
+  const count = { total, matches: filtered.length, collected, binder: view === "binder", filtering: Boolean(query.trim()) || activeFilters(filters) > 0 };
+  return <section className={`sp-page${embedded ? " is-embedded" : ""}`} aria-labelledby="sp-title">
+    {screen ? <LibraryScreen count={count} filters={<CatalogFilters {...filters} />}>{lead}{head}{results}</LibraryScreen> : <>{head}<CatalogFilters {...filters} />{results}</>}
     {open && <Dossier card={open} cards={filtered.some((card) => card.catalogId === open.catalogId) ? filtered : view === "binder" ? [open] : cards ?? [open]} runs={runs(open)} series={seriesOf.get(KEY(open.catalogId))} starter={isStarterCard(open)}
       owned={owned ? owned.has(KEY(open.catalogId)) || collection.look(KEY(open.catalogId)) === "issued" : null} foil={Boolean(foils?.has(KEY(open.catalogId)))} refined={refined} binder={binder} onOpen={setOpen} onClose={() => setOpen(null)} />}
   </section>;

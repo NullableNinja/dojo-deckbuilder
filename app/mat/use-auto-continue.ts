@@ -9,13 +9,16 @@ import { recordForgeMatch } from "../forge/forge-ledger-record";
 import { autoContinueFloor, type FieldBest, type FieldRun } from "../ladder/ladder-run";
 import { autoBattle, takeOverSave, type AutoBout, type Reel, type SessionTable } from "../ladder/ladder-bout";
 import { takeOverOnMat } from "../ladder/ladder-launch";
-import { chainStep, fileChainBout, markBoutWatched, nextIsFight, startChain, stopChain, withOrders } from "./auto-continue";
+import { chainFiling, chainStep, fileChainBout, markBoutWatched, nextIsFight, startChain, stopChain, withOrders } from "./auto-continue";
 import { reelWatch, type ReelWatch } from "../ladder/ladder-reel-watch";
 import { chainReelKey, chainReelPlace } from "../ladder/ladder-reel-resume.ts";
 import { watchPace, type ReelSeen } from "../ladder/ladder-merit-stamp";
 import { reelPlannedSeconds } from "./reel-timing";
 import { afterHandBack, readOrdersPreference, writeOrdersPreference, type OrdersView, type StandingOrders, type StopReason } from "../ladder/ladder-orders";
 import { recordPersonnel } from "../career/personnel";
+import { forecastPayoff, previewSealStep } from "./reel-payoff";
+import type { Payoff } from "../career/reel-payoff-model";
+import { softFailure } from "../platform/soft-failure.ts";
 import { saveStorage } from "../platform/save-store.ts";
 import { finishChanceDue, finishSearchLimit, noteChainStarted, noteFloorOffer } from "../ladder/ladder-finish-it";
 // A chain that stops hands back: it sends what it filed to the cloud now, not after the sync debounce (sync-schedule.ts).
@@ -44,6 +47,37 @@ const reelReports = (seen: { current: ReelWatch }, reel: Reel | null, place: Ret
   /** The beat the reel opens at: a reel left mid-bout (a reload) comes back at its beat. */
   reelStart: place.initialBeat(),
 });
+
+/** What the player saw of a Watch reel, as its bout files: watched when on screen to its last beat, never skipped or
+ * hidden (closing it early is not watching it), with its seconds and its planned length. */
+const watchOf = (seen: ReelWatch, reel: Reel | null): ReelSeen => ({
+  watched: seen.watched() && seen.finished(), speed: seen.speed(), seconds: seen.seconds(),
+  ...(reel ? { planned: reelPlannedSeconds(reel.beats, reel.maxHp), beats: reel.beats.length } : {}),
+});
+
+/**
+ * What filing a bout on orders would do for the fighter now, built exactly as fileStep files it: unpaid only while not
+ * watched to its end, through the same chainFiling. Null for a grudge match, which files nothing.
+ */
+export function chainReelPayoff(prepared: PreparedBout, seen: ReelSeen, name: string) {
+  const filing = chainFiling(prepared.played, prepared.unpaid && !seen.watched, new Date().toISOString(), seen);
+  const forecast = filing?.receipt ? careerStore.forecastResult(filing.receipt, filing.source, filing.options) : null;
+  return filing && forecastPayoff(name, forecast, filing.personnel && previewSealStep(filing.personnel));
+}
+
+/**
+ * The Watch reel's payoff beat: at its last beat, what filing its bout would do for the fighter, from the same filing's
+ * forecast (it files when the reel closes, so Take over stays open). Never written; a preview that fails shows none.
+ */
+function useChainPayoff(reel: Reel | null, bout: () => PreparedBout | null, verdict: () => ReelSeen, names: (catalogId: string) => string) {
+  const [worked, setWorked] = useState<{ reel: Reel; payoff: Payoff | null } | null>(null);
+  const beat = (index: number) => {
+    const prepared = bout();
+    if (!reel || !prepared || index < reel.beats.length - 1 || worked?.reel === reel) return;
+    try { setWorked({ reel, payoff: chainReelPayoff(prepared, verdict(), names(reel.ids[0])) }); } catch (error) { softFailure("ladder-chain-payoff", error); }
+  };
+  return { beat, shown: worked?.reel === reel ? worked.payoff : null };
+}
 
 /**
  * `isCurrent`: a scheduled step may write only while its run is still the saved one (ladder-run.ts fieldRunIsCurrent),
@@ -94,6 +128,7 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
   }, [stop]);
 
   const clearReel = () => { pendingStep.current = null; setReel(null); place.current.forget(); };
+  const payoff = useChainPayoff(reel, () => pendingStep.current?.bout ?? null, () => watchOf(seen.current, reel), names);
   const resetHandBack = () => { handBackWanted.current = false; setHandBack(false); };
   const halt = (current: FieldRun, reason: StopReason) => {
     window.clearTimeout(timer.current);
@@ -216,16 +251,18 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
     /** A Watch reel closed: if focus fell to the page body with it, put it on the ticker. */
     reelDone() {
       const pending = pendingStep.current;
-      const shown = reel ? { planned: reelPlannedSeconds(reel.beats, reel.maxHp), beats: reel.beats.length } : {};
+      const watch = watchOf(seen.current, reel);
       clearReel();
       if (pending) {
-        // Watched: on screen to its last beat, never skipped or hidden (closing it early is not watching it).
-        const watch: ReelSeen = { watched: seen.current.watched() && seen.current.finished(), speed: seen.current.speed(), seconds: seen.current.seconds(), ...shown };
         try { fileStep(pending, watch); } catch (error) { console.error("Corporate Ladder auto-continue", error); setFailed(true); halt(pending.before, "you"); }
       }
       window.requestAnimationFrame(() => { if (!document.activeElement || document.activeElement === document.body) ticker.current?.focus({ preventScroll: true }); });
     },
     ...reelReports(seen, reel, place.current),
+    /** It showed beat `index`: its last beat makes the watch verdict final, and works out the reel's payoff beat. */
+    reelBeat(index: number) { reelReports(seen, reel, place.current).reelBeat(index); payoff.beat(index); },
+    /** What the bout will do for the fighter (docs/decisions/gold-stars/reel-payoff.md), for the reel's finished frame. */
+    payoff: payoff.shown,
     /** A watched bout is still provisional. Resume its exact board state on the mat and stop Standing Orders. */
     takeOver(eventIndex: number) {
       const pending = pendingStep.current;

@@ -2,6 +2,7 @@
 // options and names its files. The browser part is run by hand (npm run shots); these pin what lanes rely on.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { SIZES, parseArgs, routeOf } from "../../scripts/probes/shots.mjs";
 
 test("the harness shoots the definition of done's six sizes", () => {
@@ -116,4 +117,24 @@ test("a phone shot drawn without the touch pointer, a mouse screen drawn with it
   assert.match(fullPage[0], /\(pointer: coarse\) was false on a touch phone/);
   assert.match(fullPage[2], /media changed while the shot was taken: coarsePointer became false/);
   assert.match(windowProblems(desktop, { width: 1440, height: 900, landscapePhone: false, coarsePointer: true, noHover: false, flips: [] })[0], /\(pointer: coarse\) was true on a mouse screen/);
+});
+
+test("glyphs sit on whole pixels, so a baseline near a pixel edge is drawn the same way every run", () => {
+  const source = readFileSync(new URL("../../scripts/probes/shots.mjs", import.meta.url), "utf8");
+  assert.match(source, /const STEADY_RENDERING = \[[^\]]*"--disable-font-subpixel-positioning"/);
+});
+
+test("the capture waits for fonts, is time-limited, and the layout check counts fonts still loading", () => {
+  const source = readFileSync(new URL("../../scripts/probes/shots.mjs", import.meta.url), "utf8");
+  assert.match(source, /if \(!\(await fontsSettled\(page\)\)\) shot\.warnings\.push/);
+  assert.match(source, /await withLimit\(captureWholePage\(page, \{ animations \}\), CAPTURE_LIMIT_MS,/);
+  assert.match(source, /let hash = document\.fonts\.status === "loaded" \? 1 : 0;/);
+});
+
+test("a live mat's intro is played through before the shot, unless --keep-intro", () => {
+  assert.equal(parseArgs(["--routes", "play"]).keepIntro, false);
+  assert.equal(parseArgs(["--routes", "play", "--keep-intro"]).keepIntro, true);
+  const source = readFileSync(new URL("../../scripts/probes/shots.mjs", import.meta.url), "utf8");
+  assert.match(source, /if \(!opts\.keepIntro && await passMatchIntro\(page\)\) shot\.passedIntro = true;\n  shot\.step = "closing passing notes";/, "the intro is passed before the notes close and the page is scrolled in");
+  assert.match(source, /tapThrough\(page, "\.face-off \.face-off-go", "\.face-off"\)[\s\S]*tapThrough\(page, "\.scene-reveal-dismiss", "\.scene-reveal-dismiss"\)/, "Fight!, then the opening scene's Got it");
 });
