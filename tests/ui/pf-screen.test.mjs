@@ -61,6 +61,7 @@ test("Case Files and the Pack Counter are screens on a phone: hero in the body, 
   const counter = read("app/collection/pack-counter.tsx");
   assert.match(counter, /\{screen \? <PfScreen action=\{<OpenButton action=\{action\} onAct=\{act\} \/>\}>\{body\}<\/PfScreen> : body\}/);
   assert.match(read("app/collection/collection-page.tsx"), /<PackCounter [^>]*after=\{<>/, "what the tab shows under the counter scrolls in the screen's body");
+  assert.match(read("app/collection/pack-counter.css"), /@media \(max-width: 700px\), \(max-width: 760px\) and \(min-height: 501px\) \{\n\s*\.pack-counter-hero \{ container-type: inline-size; grid-template-columns: minmax\(0, 1fr\);/, "one column wherever the counter is a screen (701–760px too)");
 });
 
 test("shell:check keeps every phone screen whole", () => {

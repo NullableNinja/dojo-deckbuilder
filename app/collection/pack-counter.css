@@ -104,7 +104,9 @@
 @layer responsive {
   /* Phones (W2-20): the counter as a game screen. One column: the series, then the bag big and centred (a swipe on it
      changes series), ‹ 2 / 9 ›, and the one button. */
-  @media (max-width: 700px) {
+  /* Up to 760px on an upright phone too: there the counter is a phone screen (app/ui/pf-screen.tsx), whose hero is one
+     column; two desktop columns would scatter its lines and the bag. */
+  @media (max-width: 700px), (max-width: 760px) and (min-height: 501px) {
     .pack-counter-hero { container-type: inline-size; grid-template-columns: minmax(0, 1fr); justify-items: stretch; padding: 18px 14px; gap: 12px; }
     .pack-counter-bag { justify-self: center; padding: 6px 0 2px; touch-action: pan-y; transform: rotate(3deg); }
     /* 70% of the screen, but never wider than the counter itself (a 360px phone's counter is narrower than 70vw + tilt). */
