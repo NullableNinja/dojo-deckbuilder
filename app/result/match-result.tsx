@@ -400,8 +400,8 @@ function LevelLine({ pay }: { pay: Payroll }) {
   const milestone = progress.maxed ? undefined : progress.quarters.find((mark) => !mark.claimed);
   const next = milestone ? { at: milestone.quarter, words: milestone.rewards.map(rewardLabel).join(", ") } : { at: 100, words: clearanceGoalLabel(progress) };
   return <div className="mr-meter">
-    <p className="mr-meter-label"><b><Term id="clearance-level">Clearance Level</Term> {progress.level}</b><span>{now.toLocaleString()} / {progress.next.toLocaleString()}</span></p>
-    <p className="mr-receipt-note">{Math.max(0, progress.next - now).toLocaleString()} points to {clearanceGoalLabel(progress)}.</p>
+    <p className="mr-meter-label"><b><Term id="clearance-level">Clearance Level</Term> {progress.level}</b><span>{(now - progress.floor).toLocaleString()} / {progress.span.toLocaleString()}</span></p>
+    <p className="mr-receipt-note">{Math.max(0, progress.next - now).toLocaleString()} Merit to {clearanceGoalLabel(progress)}.</p>
     <span className="mr-meter-track">
       {gained > 0 && <span className="mr-meter-gain-tag" style={{ left: `${Math.min(Math.max(after, 8), 92)}%` }} aria-hidden="true">+{gained.toLocaleString()}</span>}
       <span className="mr-meter-bar" role="img" aria-label={`${Math.round(after)} per cent of the way to ${clearanceGoalLabel(progress, true)}${gained > 0 ? `, ${gained.toLocaleString()} points from this match` : ""}`}>
