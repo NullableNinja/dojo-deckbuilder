@@ -39,7 +39,7 @@ import "../collection/cosmetics.css";
 import { launchOrientation, needsOrientation, skipOrientation, undoOrientationSkip } from "../learn/orientation-launch";
 import { CareerBand, useCareerSummary } from "../career/career-ui";
 import { navigate, readRoute, replaceRoute, subscribeToRoute, topLevelRoute, type SitePage, type SiteRoute } from "./routing";
-import { COLOPHON, placeById, SHELL_DESKTOP_QUERY, type Place } from "./site-navigation";
+import { backRoute, COLOPHON, isTabRoot, placeById, SHELL_DESKTOP_QUERY, type Place } from "./site-navigation";
 import { TaskDotsContext, useShellOpenTasks } from "../today/use-open-tasks";
 import { documentTitle, routeOf, samePage, type RouteLoading, type RouteRow, type RouteShell } from "./routes";
 import type { DeskLive } from "./desk";
@@ -76,6 +76,8 @@ import { softFailure } from "../platform/soft-failure.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
 import { onPageScroll, pageScroll, scrollPageTo } from "../ui/page-scroll";
+import { routeMove, showRoute } from "./route-motion";
+import { useEdgeSwipeBack } from "./edge-swipe";
 // An automatic notice can wait for the next visit if its files are unavailable. Views the player opens still use
 // lazyWithRetry and offer recovery when their files cannot be loaded.
 function lazyOptional<Props>(label: string, load: () => Promise<ComponentType<Props>>) {
@@ -502,11 +504,16 @@ export default function CompanionApp() {
   const toggleDesk = (event: ReactMouseEvent<HTMLButtonElement>) => { if (deskOpen) closeDesk(); else openDesk(event.currentTarget, false); };
   const openDeskSearch = (event: ReactMouseEvent<HTMLElement>) => openDesk(event.currentTarget, true);
 
+  // Each move after the first slides the page in its direction (app/shell/route-motion.ts); the first page just appears.
+  const lastShown = useRef<SiteRoute | null>(null);
   useEffect(() => {
     const show = (next: SiteRoute) => {
       const shown = publicRoute(next);
       if (shown !== next) replaceRoute(shown);
-      setRoute(shown);
+      const from = lastShown.current;
+      lastShown.current = shown;
+      if (!from) { setRoute(shown); return; }
+      showRoute(routeMove(from, shown), () => setRoute(shown));
     };
     show(readRoute());
     return subscribeToRoute(show);
@@ -609,6 +616,8 @@ export default function CompanionApp() {
     scrollPageTo(0, paperScrollBehavior());
   };
   const goTo = (next: ViewId) => goRoute(topLevelRoute(next));
+  // A swipe from the left edge in the installed iOS app goes where the header's back arrow goes (app/shell/edge-swipe.ts).
+  useEdgeSwipeBack(isTabRoot(route) ? null : () => goRoute(backRoute(route)));
 
   /** Only a choice the player makes is written down; until then the device decides. */
   const chooseTheme = (choice: ThemeChoice) => {

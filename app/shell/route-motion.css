@@ -1,0 +1,19 @@
+/* Screen transitions (app/shell/route-motion.ts, mobile app-feel #4). Only the page moves: the stage carries the view
+   transition name for the length of a move, so the top bar and the Thumb Tabs stay still (they are the frame, not the
+   page). 240ms, ease-out, no bounce. Reduced motion never starts a transition (route-motion.ts), and these rules ask
+   for no motion under it either. Both themes: nothing here draws a colour. */
+@layer shell {
+  :root[data-route-move] .view-stage { view-transition-name: pf-stage; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-route-move="push"]::view-transition-old(pf-stage) { animation: pf-stage-out-left 240ms cubic-bezier(.2, .8, .25, 1) both; }
+    :root[data-route-move="push"]::view-transition-new(pf-stage) { animation: pf-stage-in-right 240ms cubic-bezier(.2, .8, .25, 1) both; }
+    :root[data-route-move="pop"]::view-transition-old(pf-stage) { animation: pf-stage-out-right 240ms cubic-bezier(.2, .8, .25, 1) both; }
+    :root[data-route-move="pop"]::view-transition-new(pf-stage) { animation: pf-stage-in-left 240ms cubic-bezier(.2, .8, .25, 1) both; }
+  }
+  ::view-transition-group(pf-stage) { animation-duration: 240ms; }
+  @keyframes pf-stage-in-right { from { opacity: 0; transform: translateX(28%); } }
+  @keyframes pf-stage-out-left { to { opacity: 0; transform: translateX(-12%); } }
+  @keyframes pf-stage-in-left { from { opacity: 0; transform: translateX(-12%); } }
+  @keyframes pf-stage-out-right { to { opacity: 0; transform: translateX(28%); } }
+}
