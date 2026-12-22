@@ -34,6 +34,20 @@ async function phonePage(browser, { width, height }, seed, save) {
   return { context, page: await context.newPage() };
 }
 
+/** Clicks the first visible match once it shows within `timeout` ms; an intro that never comes is not a failure (a
+ *  timeout says so), anything else is. */
+async function clickIfShown(page, selector, timeout) {
+  const target = page.locator(selector).filter({ visible: true }).first();
+  try {
+    await target.waitFor({ timeout });
+  } catch (error) {
+    if (error.name === "TimeoutError") return false;
+    throw error;
+  }
+  await target.click();
+  return true;
+}
+
 /** Runs in the page: each card of the fan, as a finger and the tour find it. */
 function measureFan() {
   const dock = document.querySelector(".phone-mat .pm-dock")?.getBoundingClientRect();
@@ -87,7 +101,7 @@ async function everyUpright(page, onHand) {
 async function openDuelInYell(page, base) {
   await page.goto(`${base}#play`);
   await page.locator("button:has-text('Start duel')").filter({ visible: true }).first().click({ timeout: 20000 });
-  for (let step = 0; step < 4; step += 1) { await page.waitForTimeout(1200); await page.locator(INTRO).filter({ visible: true }).first().click({ timeout: 1200 }).catch(() => {}); }
+  for (let step = 0; step < 4; step += 1) { await page.waitForTimeout(1200); await clickIfShown(page, INTRO, 1200); }
   for (let step = 0; step < 4; step += 1) {
     const moved = await page.evaluate(() => {
       const dock = (tour) => document.querySelector(`.phone-mat .pm-dock [data-tour="${tour}"]`);
@@ -97,7 +111,7 @@ async function openDuelInYell(page, base) {
     });
     if (!moved) return;
     await page.waitForTimeout(1200);
-    await page.locator(INTRO).filter({ visible: true }).first().click({ timeout: 500 }).catch(() => {});
+    await clickIfShown(page, INTRO, 500);
   }
 }
 
@@ -159,7 +173,7 @@ async function checkOrientation(browser, base, failures) {
     now = await page.evaluate(tourNow);
     if (now.title === title) break;
     const lit = await page.evaluate(() => { const element = document.querySelector("[data-tour-lit]"); element?.click(); return Boolean(element); });
-    if (!lit) await page.locator(`.tour-layer button:has-text('Next'), ${INTRO}`).filter({ visible: true }).first().click({ timeout: 1500 }).catch(() => {});
+    if (!lit) await clickIfShown(page, `.tour-layer button:has-text('Next'), ${INTRO}`, 1500);
   }
   const where = `Orientation ${SIDEWAYS.width}x${SIDEWAYS.height} "${title}"`;
   if (now.title !== title) failures.push(`${where}: the tour never reached the step`);
