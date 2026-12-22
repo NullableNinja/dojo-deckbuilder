@@ -163,7 +163,7 @@ export function QuarterlyReview() {
         <summary>Review briefing</summary>
         <p className="qr-briefing">{review.briefing}</p>
         <p>Your agent fights on its own, and you call the plan every {COACHING.every} rounds, or take over and fight the rest yourself. Your score is the damage you deal before you go down. Milestones pay once a week.</p>
-        <p>Coached reviews use the Timesheet and count {Math.round(economy.clearanceWeight("quarterly-review") * 100)}% of their paid Merit toward Clearance, whether you watch or skip. If you take over, the mat tracks the turns you play yourself.</p>
+        <p>Coached reviews use the Timesheet and count {Math.round(economy.clearanceWeight("quarterly-review") * 100)}% of their paid Merit toward your Clearance Level, whether you watch or skip. If you take over, the mat tracks the turns you play yourself.</p>
       </details>
     </div>
     {equipmentOpen && equipment && <Suspense fallback={<p role="status">Opening equipment details…</p>}><PackCardDossier

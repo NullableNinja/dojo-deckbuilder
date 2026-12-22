@@ -15,12 +15,13 @@ const days = (count: number) => `${count} day${count === 1 ? "" : "s"}`;
 /** Today's spend and the separate carryover spend. */
 export function timesheetUsageWords(used: number, allowance: number) {
   const spentFromBank = Math.max(0, used - allowance);
-  return `${Math.min(used, allowance)} / ${allowance} today${spentFromBank ? ` · ${spentFromBank} spent from bank` : ""}`;
+  return `${Math.min(used, allowance)} / ${allowance} today${spentFromBank ? ` · ${spentFromBank} from carry-over` : ""}`;
 }
 
-/** "310 / 750 today", "+2 days banked" (or "+140 banked" for less than a day), and whether it is full. */
+/** "310 / 750 today", "+2 days carried over" (or "+140 carried over" for less than a day), and whether it is full.
+ * Carried over, never "banked": the bank is Paid Time Off's alone (receipt copy pass A4). */
 export function meterWords(status: Pick<TimesheetStatus, "used" | "allowance" | "carried" | "bankedDays" | "full">) {
-  const bank = status.carried <= 0 ? null : status.bankedDays > 0 && status.carried === status.bankedDays * status.allowance ? `+${days(status.bankedDays)} banked` : `+${status.carried} banked`;
+  const bank = status.carried <= 0 ? null : status.bankedDays > 0 && status.carried === status.bankedDays * status.allowance ? `+${days(status.bankedDays)} carried over` : `+${status.carried} carried over`;
   const today = timesheetUsageWords(status.used, status.allowance);
   return {
     today, bank,
@@ -33,7 +34,7 @@ export function meterWords(status: Pick<TimesheetStatus, "used" | "allowance" | 
 export function timesheetLineWords(line: Pick<PayrollLine, "source" | "charged" | "short" | "unpaid" | "used" | "allowance" | "carried">) {
   const label = sourceLabel(line.source);
   if (line.unpaid) return `Kept going unpaid · ${label}: no Merit filed`;
-  const meter = timesheetUsageWords(line.used ?? 0, line.allowance ?? 0) + (line.carried ? ` · ${line.carried} banked` : "");
+  const meter = timesheetUsageWords(line.used ?? 0, line.allowance ?? 0) + (line.carried ? ` · ${line.carried} carried over` : "");
   if ((line.short ?? 0) > 0) return `Timesheet full · ${label}: ${line.short} Merit not paid (${meter})`;
   return `Timesheet · ${label}: ${line.charged ?? 0} Merit charged (${meter})`;
 }
