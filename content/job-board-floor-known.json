@@ -1,0 +1,4 @@
+{
+  "$comment": "Job Board floor ratchet (npm run jobs:floor, docs/decisions/job-board-floor.md): the contracts allowed to be under their tier's floor today. The list may only shrink: a contract that passes must come off it (npm run jobs:floor -- --shrink), and a new failure is never added here; retune the contract's twist instead.",
+  "contracts": []
+}
