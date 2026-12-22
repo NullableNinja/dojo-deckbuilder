@@ -164,7 +164,7 @@
         },
         {
           "kind": "action",
-          "text": "He counts further. Every entry past eighty-seven is a service visit for the copier upstairs, put off for another month.",
+          "text": "He counts further, back to the oldest open ticket in the log. He reads it twice and says nothing yet.",
           "id": "p2"
         },
         {
@@ -227,7 +227,7 @@
         },
         {
           "kind": "action",
-          "text": "At the end of the log: the copier's warning light, taped over. Sixty service visits past eighty-seven, one a month, each put off.",
+          "text": "The oldest open ticket, six years old: the copier's warning light, taped over. Under it, sixty service visits, each put off.",
           "id": "w2",
           "cue": {
             "visual": "reveal"
@@ -236,7 +236,7 @@
         {
           "kind": "caption",
           "delivery": "memo",
-          "text": "Deferred per authorization on file: maintenance slip, Room 6.",
+          "text": "Deferred per authorization on file: maintenance slip, Room 6, signature on file.",
           "id": "w3"
         },
         {
