@@ -11,10 +11,11 @@ import { radioArrowKeys } from "../ui/radio-keys";
 import { boutSetup, currentStop, isFight, type FieldRun } from "./ladder-run";
 import { placeLine, StopIcon, stopLabel } from "./ladder-map";
 import { OrdersLog } from "./ladder-orders-ui";
-import type { OrderLogEntry } from "./ladder-orders";
+import type { OrderLogEntry, StandingOrders } from "./ladder-orders";
 import { shortName } from "./ladder-fighters";
 import { FieldVersus } from "./ladder-stop-panel";
 import { ChainReel, type ReelRate } from "./ladder-reel-slot";
+import { autoStyleById } from "../mat/auto-styles";
 import "./ladder-chain-split.css";
 
 const RATES: ReelRate[] = [0, 1, 2, 4];
@@ -47,7 +48,7 @@ function BetweenCard({ run }: { run: FieldRun }) {
 }
 
 /** The log, behind a button in the bar: its newest lines over the pane (never over the board). Escape closes it. */
-function LogDrawer({ entries: lines }: { entries: readonly OrderLogEntry[] }) {
+function LogDrawer({ entries: lines, onEditOrders }: { entries: readonly OrderLogEntry[]; onEditOrders: () => void }) {
   const [seen, setSeen] = useState(lines.length);
   const unread = Math.max(0, lines.length - seen);
   const closeOnEscape = (event: KeyboardEvent<HTMLDetailsElement>) => {
@@ -58,16 +59,24 @@ function LogDrawer({ entries: lines }: { entries: readonly OrderLogEntry[] }) {
   };
   return <details className="chain-split__log" onKeyDown={closeOnEscape} onToggle={(event) => { if (event.currentTarget.open) setSeen(lines.length); }}>
     <summary>Log{unread > 0 && <> · <b>{unread}</b><span className="sr-only"> new</span></>}</summary>
-    <OrdersLog entries={lines} limit={20} />
+    <div className="chain-split__log-panel">
+      {/* The orders can be changed from here on every screen (the bar's line is not shown where there is no room). */}
+      <button type="button" className="button ghost chain-split__log-orders" aria-haspopup="dialog" onClick={onEditOrders}>Edit orders</button>
+      <OrdersLog entries={lines} limit={20} />
+    </div>
   </details>;
 }
 
 /**
- * The Merit the orders' bouts have paid this run, in the bar where the eye is while the chain plays (the header's chip
- * is small and scrolls with the board). Not a live region: each bout's own stamp is announced as it lands.
+ * The bar's line: the Merit the orders' bouts have paid this run (the header's chip is small and scrolls with the board;
+ * not a live region, as each bout's own stamp is announced), and the orders in play, by their Auto style, with Edit
+ * (owner-path pass #5: the first press starts on the recommended orders, and this says which and opens them).
  */
-function RunTotal({ run }: { run: FieldRun }) {
-  return <p className="chain-split__total"><b>+{chainTally(run).merit.toLocaleString("en-US")} Merit</b> this run</p>;
+function ChainLine({ run, orders, onEditOrders }: { run: FieldRun; orders: StandingOrders; onEditOrders: () => void }) {
+  return <div className="chain-split__line">
+    <p className="chain-split__total"><b>+{chainTally(run).merit.toLocaleString("en-US")} Merit</b> this run</p>
+    <button type="button" className="chain-split__orders" aria-haspopup="dialog" onClick={onEditOrders}>Orders: <b>{autoStyleById(orders.style).name}</b> <span aria-hidden="true">·</span> <span className="chain-split__edit">edit</span></button>
+  </div>;
 }
 
 export function ChainSplit({ run, chain }: { run: FieldRun; chain: AutoContinue }) {
@@ -90,13 +99,13 @@ export function ChainSplit({ run, chain }: { run: FieldRun; chain: AutoContinue 
     </div>
     <div className="chain-split__bar" role="group" aria-label="Auto-continue controls" ref={chain.ticker} tabIndex={-1}>
       <CampaignControlStatus className="chain-split__tape" owner="orders" next={chain.handBack ? "You take the next bout." : brief ? "Brief view." : "Watch view."} />
-      <RunTotal run={run} />
+      <ChainLine run={run} orders={chain.orders} onEditOrders={chain.editOrders} />
       <button type="button" className="button primary chain-split__stop" onClick={chain.stopNow}>Stop</button>
       <button type="button" className="button ghost chain-split__hand-back" aria-pressed={chain.handBack} onClick={chain.toggleHandBack}>
         {/* A short screen shows "Me next"; the button's name stays the whole phrase. */}
         <span className="chain-split__long">Fight the next bout myself</span><span className="chain-split__short" aria-hidden="true">Me next</span>
       </button>
-      <LogDrawer entries={chain.reel ? logBeforeReel(log) : log} />
+      <LogDrawer entries={chain.reel ? logBeforeReel(log) : log} onEditOrders={chain.editOrders} />
     </div>
   </>;
 }

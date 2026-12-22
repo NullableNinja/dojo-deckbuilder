@@ -1,7 +1,7 @@
 // Offer cards and Office Incident choices, shared by the Corporate Ladder (app/ladder/ladder-page.tsx) and Story Mode
 // (app/story-space.tsx). Presentation only: the offers and choices are dealt by the run modules.
 import { artistUrl } from "../cards/card-art";
-import { SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-index.ts";
+import { SECOND_PRINTING_RUNTIME_CARDS } from "../cards/runtime-card-index.ts";
 import type { Offer } from "./run-kit";
 import "./run-kit.css";
 
@@ -24,7 +24,7 @@ export function OfferButton({ offer, disabled = false, disabledText, selected, o
 /** An offer as an item of a list of offers. */
 export const OfferCard = (props: OfferProps) => <li><OfferButton {...props} /></li>;
 
-/** `disabled`: the run cannot take it now (on the Ladder, it costs more Petty Cash than the run holds). */
+/** `disabled`: the run cannot take it now (on the Ladder, it costs more Per Diem than the run holds). */
 type IncidentChoice = { label: string; summary: string; disabled?: boolean };
 
 /** An Office Incident's choices: each a button with what it does in words; one that cannot be taken says why. */

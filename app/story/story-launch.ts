@@ -3,9 +3,7 @@
 // strip carried on the match's event so the mat shows it. The mat notes the result (app/result/finished-bouts.ts) and leads
 // "Back to the board" (app/result/match-events.ts `saga`); the board files it (app/story/story-store.ts fileBoutResult). No rules
 // here: every number is the engine's boutSetup.
-import { editionFor } from "../play/edition-policy";
-import { withEdition } from "../play/editions";
-import type { EventContext, SavedSession, TableOptions } from "../mat/engine-session";
+import type { EventContext, SavedSession } from "../mat/engine-session";
 import { finishedBout } from "../result/finished-bouts";
 import { knockoutHp } from "../career/spare-uniform";
 import { seatingRequest, type BossFight } from "./story-seating.ts";
@@ -15,16 +13,13 @@ import { sagaNames } from "./story-assets";
 import { SAGA_EVENT, storyBoutEvent } from "./story-chapter.ts";
 import type { RunEnv, RunState } from "./story-view.ts";
 import { chapterLabel } from "./story-chapter-label.ts";
+import { sagaTable } from "./story-table.ts";
 
 /** The match event kind of a Story Mode v2 bout. */
 export { SAGA_EVENT };
 
-/**
- * The chapters' table: Tempo, Locations and a balanced Market, in the printing the policy gives Story Mode chapters (the
- * main printing, the Second: the printing app/story/story-package.ts sagaCatalog deals the run's cards from). The mat, Watch,
- * Quick-file and the odds all play this table.
- */
-export const sagaTable = (): TableOptions => withEdition({ tempo: true, locations: true, balancedMarket: true, houseRules: [] }, editionFor(SAGA_EVENT));
+/** The chapters' table (app/story/story-table.ts). */
+export { sagaTable };
 
 /** The engine's bout setup, as far as the launch reads it. */
 export type SagaBout = {
@@ -44,7 +39,7 @@ export function boutContext(env: RunEnv, state: RunState, bout: SagaBout): Event
   const facts = [
     { label: BOUT_WORDS[bout.kind] ?? "Fight", value: `vs ${sagaNames.fighter(bout.opponentId)} · ${bout.bossFight ? "Boss fight" : `${bout.opponentHp} HP`}` },
     { label: "Lap", value: String(state.lapsDone + 1) },
-    { label: "Level", value: String(state.level) },
+    { label: "Tier", value: String(state.level) },
     { label: "Deck", value: `${signed(you.deck?.length ?? 0)} / −${you.remove?.length ?? 0}` },
     ...(bout.bossFight?.corner?.length ? [{ label: "Corner", value: [bout.protagonistId, ...bout.bossFight.corner].map(sagaNames.fighter).join(" / ") }] : []),
     ...(you.focus ? [{ label: "Focus", value: signed(you.focus) }] : []),

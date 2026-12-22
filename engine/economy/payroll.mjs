@@ -306,7 +306,7 @@ export function applyMatchResult(e, state, receipt) {
   // Effort: longer modes and special events pay more (packs.json effortMeritMultiplier, eventMeritMultipliers), as
   // their own line, on top of the result's own Merit. Never below 1, so nothing pays less than Quick Duel.
   // A table without bonuses (auto-battles: the computer played your seat) pays the result alone.
-  // A match played wholly without its player pays the same way, whatever table it names: no bonuses, Merit only.
+  // A match played wholly without its player pays the same way, whatever table it names: no bonuses, only Merit.
   const extras = tableEntry(receipt.table).bonuses !== false && !unattended;
   const effort = extras ? Math.max(1, mode.effortMeritMultiplier ?? 1) * Math.max(1, earn.eventMeritMultipliers?.[receipt.event] ?? 1) : 1;
   const autoShare = autoPlayShare(receipt.control, { asHand: autoPaysAsHand(e, receipt.event) }), attended = effortAttendance(e, autoShare);
@@ -362,7 +362,7 @@ export function applyMatchResult(e, state, receipt) {
     wallet: addWallet(addWallet(state.wallet, TICKET, tickets), STUB, stubs),
     streak: streakWithWinDays(streakCurrent, Math.max(state.streak.best, streakCurrent), winDay, bonusDay, extras ? streakStamp(receipt, state.streak.lastResult) : state.streak.lastResult),
     stats: { wins: state.stats.wins + (won ? 1 : 0), losses: state.stats.losses + (won ? 0 : 1), byMode: { ...state.stats.byMode, [receipt.mode]: { wins: byMode.wins + (won ? 1 : 0), losses: byMode.losses + (won ? 0 : 1) } } },
-    receipts: [...state.receipts, { matchId: receipt.matchId, mode: receipt.mode, result: receipt.result, merit, counted: totals.counted, tickets, stubs, at: receipt.at ?? null, ...(receipt.event ? { event: receipt.event } : {}), ...(autoShare.line ? { control: receiptControl(autoShare.line) } : {}), ...(charged.line ? { source: charged.line.source } : {}), ...(quota ? { day: receipt.day ?? null, quotaPaid: quota.times } : {}) }].slice(-100),
+    receipts: [...state.receipts, { matchId: receipt.matchId, mode: receipt.mode, result: receipt.result, merit, counted: totals.counted, tickets, stubs, at: receipt.at ?? null, ...(receipt.event ? { event: receipt.event } : {}), ...(receipt.runId ? { runId: receipt.runId } : {}), ...(autoShare.line ? { control: receiptControl(autoShare.line) } : {}), ...(charged.line ? { source: charged.line.source } : {}), ...(quota ? { day: receipt.day ?? null, quotaPaid: quota.times } : {}) }].slice(-100),
     ...charged.fields,
     ...(pto ? { pto: pto.pto } : {}),
     ...(replay.key && won && receipt.finishes ? { storyFinishes: { ...(state.storyFinishes ?? {}), [replay.key]: replay.finishes + 1 } } : {}), ...(replay.slotKey ? { storySlots: countSlotPay(state.storySlots, replay.slotKey) } : {}),
@@ -429,7 +429,7 @@ export function applyFieldTestRun(e, state, { runId, floorsCleared, passed, firs
     ...state,
     ...creditMerit(state, totals),
     wallet: addWallet(addWallet(state.wallet, TICKET, tickets), STUB, stubs),
-    receipts: [...state.receipts, { matchId, mode: "field-test", result: passed ? "win" : "loss", merit, counted: totals.counted, tickets, stubs, at, ...(charged.line ? { source: charged.line.source } : {}) }].slice(-100),
+    receipts: [...state.receipts, { matchId, mode: "field-test", result: passed ? "win" : "loss", merit, counted: totals.counted, tickets, stubs, at, runId, ...(charged.line ? { source: charged.line.source } : {}) }].slice(-100),
     ...charged.fields,
   }, matchId, at));
   const after = unlockedRoster(settled.state);
@@ -444,7 +444,7 @@ export function applyFieldTestRun(e, state, { runId, floorsCleared, passed, firs
  * A sheet of offline sparring reports (docs/proposals/progression-plan.md §3.2, engine/economy/away.mjs), filed once as
  * `away:<sheetId>`. Each report pays its result at the auto-battle table's rate and difficulty, with no bonuses, and
  * the sheet is charged to the Timesheet's "offline" source, so time away never pays past that source's share of the
- * day. Merit only: no Booster Tickets, Ticket Stubs, card stamps, streak or match record. `perReport` spreads what was
+ * day. Only Merit: no Booster Tickets, Ticket Stubs, card stamps, streak or match record. `perReport` spreads what was
  * paid over the reports in proportion to what each earned (largest remainder), for the "While you were out" sheet.
  */
 export function applySparringSheet(e, state, { sheetId, reports, difficulty = "certified", day = null, at = null }) {
