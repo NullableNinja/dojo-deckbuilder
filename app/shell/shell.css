@@ -49,8 +49,9 @@
   .pf-pinned-cta, .play-ready { bottom: var(--pf-pinned-bottom); }
   /* A pinned row (not a lone button) carries a canvas backing, so the page never shows through behind it. Its collar
      is a painted shadow, which a tap passes through, so app/ui/globals.css gives a pinned row a hit area as wide
-     (A11Y-K1). A row that draws its own bar instead sets --pf-pinned-collar to 0px. */
-  div.pf-pinned-cta { background: var(--pf-canvas); box-shadow: 0 0 0 var(--pf-pinned-collar) var(--pf-canvas); }
+     (A11Y-K1). A row that draws its own bar instead sets --pf-pinned-collar to 0px, and a layered page names its bar in
+     --pf-pinned-bar and --pf-pinned-bar-shadow: this layer comes last, so a background a page set itself would lose. */
+  div.pf-pinned-cta { background: var(--pf-pinned-bar, var(--pf-canvas)); box-shadow: var(--pf-pinned-bar-shadow, 0 0 0 var(--pf-pinned-collar) var(--pf-canvas)); }
 
   /* ---------- Top bar: brand or back · title · search · badge ---------- */
   .shell-top {

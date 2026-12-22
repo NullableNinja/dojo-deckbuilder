@@ -76,7 +76,7 @@ function useOpenNote(open: boolean, refs: { button: RefObject<HTMLButtonElement 
     };
     document.addEventListener("keydown", onKey, true);
     document.addEventListener("pointerdown", onDown);
-    window.addEventListener("scroll", measure, { capture: true, passive: true }); // capture: a screen body's scroll counts (the pf-screen pilot, #414)
+    window.addEventListener("scroll", measure, { capture: true, passive: true }); // capture: a screen body's scroll counts (app/ui/page-scroll.ts)
     window.addEventListener("resize", measure);
     return () => { document.removeEventListener("keydown", onKey, true); document.removeEventListener("pointerdown", onDown); window.removeEventListener("scroll", measure, { capture: true }); window.removeEventListener("resize", measure); };
   }, [open, close, measure, refs.button, refs.note]);

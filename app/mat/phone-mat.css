@@ -566,6 +566,11 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-card-hint.is-unavailable { color: var(--pm-dock-ink); background: var(--pf-ink-panel); }
 
 .phone-mat .pm-lane-icon { font: normal 10px/1 var(--pf-sans); }
+/* The lock tab (mat-clunky PR 3): under Hand list, in the tip's place, ink on paper with an ember edge; 44px tall. */
+.phone-mat .pm-lock-tab { position: absolute; z-index: 31; top: 50px; left: var(--pm-gutter); min-height: 44px; max-width: 118px; padding: 4px 8px; border: 1px solid var(--pf-line-strong); border-inline-start: 4px solid var(--pf-action); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); font: 700 11px/1.1 var(--pf-label); letter-spacing: .04em; box-shadow: 2px 3px 0 var(--pf-shadow-ink-color); }
+.phone-mat .pm-lock-tab b { display: block; color: var(--pf-action-text); }
+/* Two short lines ("1 LOCKED" over the cause), as narrow as the swipe tip it replaces, clear of the upright card. */
+.phone-mat .pm-lock-tab .pm-lock-dot { display: none; }
 .phone-mat .pm-hand-tip { position: absolute; top: 46px; left: var(--pm-gutter); z-index: 2; max-width: 115px; margin: 0; padding: 2px 6px; border-radius: 4px; color: var(--pf-ink-soft); background: var(--pf-surface-raised); pointer-events: none; font: 750 11px/1.15 var(--pf-label); }
 
 /* One decision at a time, with controls still supplied by the shared engine. */
