@@ -22,25 +22,27 @@ const UPRIGHT_SPARE = 2;
 export type HandFit = { cardWidth: number; loose: boolean };
 
 /**
- * A card that fits the hand, sized while nothing stands (`idle`: the fan's width, the hand size and, upright, the room
- * kept for Hand list). Sideways (`room`, W2-01) the hand's height is fixed by the screen: its cards fit that height,
- * and in the spotlight the narrow column's width too. Upright (`room` null) the hand grows to fit its cards, and in the
- * spotlight they shrink only as far as every upright position needs to keep its steps and its corners on screen. One
- * rule both ways (docs/decisions/landscape-idle-hand.md, LIH-11); a card standing keeps the width it has today.
+ * A card that fits the hand (`fan`: the fan's width, the hand size and, upright, the room kept for Hand list). Sideways
+ * (`room`, W2-01) the hand's height is fixed by the screen: its cards fit that height, and in the spotlight with nothing
+ * `standing` the narrow column's width too; a card standing takes room above the fan, so the cards fit the height alone.
+ * Upright (`room` null) the hand grows to fit its cards, and in the spotlight they shrink only as far as every upright
+ * position needs to keep its steps and its corners on screen. One rule both ways (docs/decisions/landscape-idle-hand.md,
+ * LIH-11). Upright the fit ignores `standing`: the fan's height follows its cards, so a width that changed on a tap
+ * would resize the fan and lay the mat out again in the tap's frame (LIH-13).
  */
-export function fitHand(layout: HandLayout, cardWidth: number, room: number | null, idle?: { width: number; count: number; leftReserve?: number }): HandFit {
-  const spotlight = layout === "spotlight" && idle;
+export function fitHand(layout: HandLayout, cardWidth: number, room: number | null, fan?: { width: number; count: number; leftReserve?: number }, standing = false): HandFit {
   if (room === null) {
-    if (!spotlight) return { cardWidth, loose: false };
-    const fits = (width: number) => uprightSpotlightFits(idle.count, idle.width, width, idle.leftReserve ?? 0);
+    if (layout !== "spotlight" || !fan) return { cardWidth, loose: false };
+    const fits = (width: number) => uprightSpotlightFits(fan.count, fan.width, width, fan.leftReserve ?? 0);
     const fitted = widestFit(cardWidth, NARROWEST_UPRIGHT, fits);
     if (fitted === null) return { cardWidth, loose: true };
     // A crowded hand takes UPRIGHT_SPARE px less than the widest fit, so its steps and corners are not on the line.
     const spared = fitted < cardWidth ? Math.max(NARROWEST_UPRIGHT, fitted - UPRIGHT_SPARE) : fitted;
     return { cardWidth: fits(spared) ? spared : fitted, loose: false };
   }
+  const spotlight = layout === "spotlight" && fan && !standing;
   const tall = Math.max(SMALLEST_FIT, Math.min(cardWidth, Math.floor((room - FAN_EXTRA[layout]) / CARD_ASPECT)));
-  return { cardWidth: spotlight ? widestFit(tall, SMALLEST_FIT + 1, (width) => sidewaysSpotlightFits(idle.count, idle.width, width)) ?? SMALLEST_FIT : tall, loose: false };
+  return { cardWidth: spotlight ? widestFit(tall, SMALLEST_FIT + 1, (width) => sidewaysSpotlightFits(fan.count, fan.width, width)) ?? SMALLEST_FIT : tall, loose: false };
 }
 
 /** The card width alone (fitHand). */
