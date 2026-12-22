@@ -64,6 +64,14 @@ export type AutoReceipt = Omit<MatchReceipt, "day" | "at">;
  */
 export type { WatchRecord };
 
+/**
+ * How a Watch reel was watched, as its receipt files it: the beats it showed at each speed in order, the share of its
+ * beats skipped past, and the seconds it played on screen. Never Brief's every-turn-skipped note.
+ */
+export function reelWatchRecord(speedRuns: [number, number][], skippedShare: number, watchedSeconds?: number): WatchRecord {
+  return { speedRuns, skippedShare, ...(watchedSeconds !== undefined ? { watchedSeconds } : {}) };
+}
+
 /** Quick-file is watched by nobody: every turn unwatched. */
 const UNWATCHED: WatchRecord = { speed: 1, skippedShare: 1 };
 

@@ -1,0 +1,44 @@
+// A bout watched in Ringside is filed when its reel reaches the end, not when "See the report" is pressed (bug hunt,
+// owner path, Dec 2026). Before, locking the phone, switching apps or reloading on the WON screen lost the win: no
+// Merit, no XP, and the board offered the same fight again. The rule is app/story/watch-filing.ts; story-watch.tsx
+// and story-home.tsx wire it.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { fileOnceAtEnd } from "../../app/story/watch-filing.ts";
+
+const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+
+test("the reel's last beat files the bout once; closing afterwards files nothing more", () => {
+  const filed = [];
+  const filing = fileOnceAtEnd(() => filed.push("filed"));
+  filing.beat(0, 9);
+  filing.beat(8, 9);
+  assert.deepEqual(filed, [], "nothing before the last beat");
+  filing.beat(9, 9);
+  assert.deepEqual(filed, ["filed"], "the last beat files it");
+  filing.beat(9, 9);
+  filing.close();
+  assert.deepEqual(filed, ["filed"], "once only");
+});
+
+test("a reel closed before its end (Escape skips, then closes) still files once", () => {
+  const filed = [];
+  const filing = fileOnceAtEnd(() => filed.push("filed"));
+  filing.beat(3, 9);
+  filing.close();
+  filing.close();
+  assert.deepEqual(filed, ["filed"]);
+});
+
+test("Ringside files through the rule at the last beat, and the report button only closes the reel", () => {
+  const watch = read("app/story/story-watch.tsx");
+  assert.match(watch, /fileOnceAtEnd\(/, "SagaWatch uses the rule");
+  assert.match(watch, /const onBeat = useCallback\(\(index: number\) => \{ speeds\.beat\(index\); filing\.beat\(index, last\); \}/, "every beat goes through it, so the last one files");
+  assert.match(watch, /onClose=\{\(\) => \{ filing\.close\(\); onClose\(\); \}\}/, "closing files only if the end did not");
+  const home = read("app/story/story-home.tsx");
+  assert.match(home, /<SagaWatch [^>]*onFile=\{\(result\) => watching\.file\(\{ \.\.\.result, how: "watched" \}\)\}/, "the result is filed while the reel still shows it");
+  assert.match(home, /onClose=\{\(\) => setWatching\(null\)\}/, "See the report closes the reel");
+  assert.doesNotMatch(home, /setWatching\(null\); file\(/, "filing no longer waits for the close");
+  assert.match(home, /popUpHold=\{popUpHold \?\? \(watching \? "ringside" : null\)\}/, "the board's sheets (a level-up) wait until the reel closes, so the win is not covered");
+});

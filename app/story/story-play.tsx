@@ -22,6 +22,7 @@ import { GambleWheel, type WheelDraw } from "./story-wheel";
 import { quickFileBout, useOddsList } from "./story-odds";
 import { oddsChange } from "../../engine/story/odds.mjs";
 import { sagaTable } from "./story-launch";
+import { AutoContinueBar, runMerit, useStoryAutoContinue } from "./story-auto-continue";
 import type { PopUpHold } from "./story-bout-return";
 import { meritNote, payStoryAuto } from "./story-pay";
 import { boutMerit, type BoutMerit } from "../result/finished-bouts.ts";
@@ -36,6 +37,7 @@ import { softFailure } from "../platform/soft-failure.ts";
 import { keepStoredAside } from "../platform/unreadable-saves.ts";
 import { SAGA_KEY } from "../../engine/story/saga.mjs";
 import { chapterLabel } from "./story-chapter-label";
+import { scrollPageTo } from "../ui/page-scroll";
 
 const SagaStage = lazyWithRetry(() => import("./story-stage"));
 
@@ -58,7 +60,8 @@ type SagaPlayProps = {
   onSceneCheckpoint?: (checkpoint: SceneCheckpoint) => void;
   /** A bout to fight or watch as the protagonist; call `file` with the result when it is over. */
   /** `handback`: the bout taken over and left on the mat goes back to Ringside to finish (SM2-134). */
-  onBout: (bout: any, how: "hand" | "restart" | "watched" | "handback", file: (result: BoutResult) => void) => void; // eslint-disable-line @typescript-eslint/no-explicit-any
+  /** `failed`: the bout could not be launched (Auto-continue's Brief view): its sheet comes back. */
+  onBout: (bout: any, how: BoutWay, file: (result: BoutResult) => void, failed?: () => void) => void; // eslint-disable-line @typescript-eslint/no-explicit-any
   onExit: () => void;
   /** Where the receipt's main button goes (the next chapter, or the chapter list). */
   onNext?: () => void;
@@ -78,6 +81,9 @@ type SagaPlayProps = {
   popUpHold?: PopUpHold;
 };
 
+/** How a bout is played: by hand (or restarted, or taken back), watched in Ringside, or by Auto-continue (onward, brief). */
+export type BoutWay = "hand" | "restart" | "watched" | "handback" | "onward" | "brief";
+
 type Anim = { from: string; path: string[]; at: number; tumbling: boolean } | null;
 /** How long auto-play leaves the board still between its moves, so the player can read it and press Stop. */
 const AUTO_PAUSE_MS = 600;
@@ -90,6 +96,7 @@ const WAIT_FOR_DECISION: Partial<Record<Decision["kind"], string>> = {
 const POP_UP_WORDS: Record<NonNullable<PopUpHold>, string> = {
   playing: "Playing in the pop-up. The board carries on when Auto finishes the bout.",
   result: "Bout filed. Press Done in the pop-up to carry on.",
+  ringside: "In Ringside. The board carries on when you close it.",
 };
 
 function useBoardClipping(active: boolean) {
@@ -127,16 +134,52 @@ function replayedRun(env: SagaPlayProps["env"], start: RunState, savedActions: R
   }
 }
 
+/** The ticker a reopened chapter starts with: what the last bout it filed paid, if it paid. */
+function openingNotes(savedActions: RunAction[]): string[] {
+  const latest = savedActions.at(-1);
+  const note = latest?.type === "boutResult" ? meritNote(latest.pay as BoutMerit | undefined) : null;
+  return note ? [note] : [];
+}
+
+type AutoStep = NonNullable<ReturnType<typeof autoPlayStep>>;
+/**
+ * Auto-play's next move, played after its pause and held while the tab is hidden. Re-armed on every render (no
+ * dependency list), so it always plays the move the latest board offers; `isCurrent` drops a move a newer run replaced.
+ */
+function useAutoPlayTimer(autoNext: AutoStep | null, timer: { current: number | undefined }, fast: boolean, isCurrent: () => boolean, play: (next: AutoStep) => void) {
+  useEffect(() => {
+    if (!autoNext) return;
+    const schedule = () => {
+      window.clearTimeout(timer.current);
+      if (document.visibilityState === "hidden") return;
+      timer.current = window.setTimeout(() => {
+        if (document.visibilityState === "hidden" || !isCurrent()) return;
+        play(autoNext);
+      }, paced(AUTO_PAUSE_MS, fast));
+    };
+    schedule();
+    document.addEventListener("visibilitychange", schedule);
+    return () => { document.removeEventListener("visibilitychange", schedule); window.clearTimeout(timer.current); };
+  }); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+/** Where the peg is and what lies ahead (or where a kept die can land), with the toggle between the map and the dice. */
+function MapOverview({ here, paths, landing, lit, boardId, expanded, onFocusChange, onToggle }: { here: string; paths: string[]; landing: boolean; lit: boolean; boardId: string; expanded: boolean; onFocusChange: (focused: boolean) => void; onToggle: () => void }) {
+  return <div className="saga-map-overview" role="region" aria-label="Board overview">
+    <div className="saga-map-position"><p><b>Here</b> {here}</p>
+      {paths.length > 0 && <p className="saga-map-paths"><b>{landing ? "Landing options" : "Ahead"}</b> {paths.join(lit ? " · " : " → ")}</p>}
+    </div>
+    <button type="button" aria-expanded={expanded} aria-controls={boardId} onFocus={() => onFocusChange(true)} onBlur={() => onFocusChange(false)}
+      onClick={onToggle}>{expanded ? "Back to dice" : "Expand map"}</button>
+  </div>;
+}
+
 export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedActions = [], carry, still, onChange, canFileBout, sceneCheckpoint, onSceneCheckpoint, onBout, onExit, onNext, nextLabel, granted = null, shardFiled = null, receiptExtra, stamp = null, boutOnMat = false, onResumeBout, popUpHold = null }: SagaPlayProps) {
   const start = useMemo(() => createChapterRun(env, { arcId, chapterId, seed, carry }), [env, arcId, chapterId, seed]); // eslint-disable-line react-hooks/exhaustive-deps
   const [run, setRun] = useState<{ state: RunState; actions: RunAction[] }>(() => replayedRun(env, start, savedActions));
   const [prefs, setPrefs] = useState<SagaPrefs>(readSagaPrefs);
   const { anim, animate, after } = useBoardAnimation(still, prefs.fast);
-  const [notes, setNotes] = useState<string[]>(() => {
-    const latest = savedActions.at(-1);
-    const note = latest?.type === "boutResult" ? meritNote(latest.pay as BoutMerit | undefined) : null;
-    return note ? [note] : [];
-  });
+  const [notes, setNotes] = useState<string[]>(() => openingNotes(savedActions));
   const latestRun = useRef(run);
   const mounted = useRef(true);
   const autoTimer = useRef<number | undefined>(undefined);
@@ -153,7 +196,7 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
   const [quickBusy, setQuickBusy] = useState(false);
   const savePrefs = (next: SagaPrefs) => { window.clearTimeout(autoTimer.current); setPrefs(writeSagaPrefs(next)); };
   // A chapter opens at the top of the page, never at the scroll the last receipt or arc screen left behind.
-  useEffect(() => { window.scrollTo(0, 0); }, []);
+  useEffect(() => { scrollPageTo(0); }, []);
 
   const described = useMemo(() => describe(env, run.state), [env, run.state]);
   const decision = useMemo(() => decisionOf(env, run.state), [env, run.state]);
@@ -217,57 +260,44 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
   const sheetsOpen = !busy && !menu && !wheel && !popUpHold;
   // Auto-play (framework §7): the engine says what it may do; anything it returns null for waits for the player.
   const autoNext = prefs.autoRoll && sheetsOpen && !peek && !autoHeld && !mapExpanded && (decision.kind === "roll" || decision.kind === "keep") ? autoPlayStep(env, run.state, { steer: prefs.autoSteer }) : null;
-  useEffect(() => {
-    if (!autoNext) return;
-    const schedule = () => {
-      window.clearTimeout(autoTimer.current);
-      if (document.visibilityState === "hidden") return;
-      autoTimer.current = window.setTimeout(() => {
-        if (document.visibilityState === "hidden" || latestRun.current !== run) return;
-        act(autoNext.action);
-        if (autoNext.steered) setNotes((now) => [steeredNote(autoNext.steered!), ...now]);
-      }, paced(AUTO_PAUSE_MS, prefs.fast));
-    };
-    schedule();
-    document.addEventListener("visibilitychange", schedule);
-    return () => { document.removeEventListener("visibilitychange", schedule); window.clearTimeout(autoTimer.current); };
-  }); // eslint-disable-line react-hooks/exhaustive-deps
+  useAutoPlayTimer(autoNext, autoTimer, prefs.fast, () => latestRun.current === run, (next) => {
+    act(next.action);
+    if (next.steered) setNotes((now) => [steeredNote(next.steered!), ...now]);
+  });
+  const chain = useStoryAutoContinue({ on: prefs.autoFight, view: prefs.fightView, decision, ready: sheetsOpen && !peek && !autoHeld && !quickBusy, onMat: boutOnMat, step: run.actions.length,
+    fight: (bout, view, failed) => onBout(bout, view === "brief" ? "brief" : "onward", (result) => fileAuto(result, "watched"), failed), onStop: () => savePrefs({ ...prefs, autoFight: false }) });
   // After every hook (the auto-play effect above): returning earlier changes the hook count when a watched or
   // quick-filed bout ends the run, and React blanks the whole app (mobile audit story-1).
   if (!onBoard) {
     return <main className={`saga-screen is-receipt${still ? " is-still" : ""}`}>
-      <SagaReceipt env={env} state={run.state} granted={granted} shardFiled={shardFiled} nextLabel={nextLabel ?? "Back to the chapters"} onNext={onNext ?? onExit} onBoard={onNext ? onExit : undefined} extra={receiptExtra} />
+      <SagaReceipt env={env} state={run.state} granted={granted} shardFiled={shardFiled} nextLabel={nextLabel ?? "Back to the chapters"} onNext={onNext ?? onExit} onBoard={onNext ? onExit : undefined} extra={receiptExtra} covered={Boolean(popUpHold)} />
     </main>;
   }
   return <main className={`saga-screen${still ? " is-still" : ""}${prefs.fast ? " is-fast" : ""}${mapExpanded ? " is-map-expanded" : ""}`}>
     <SagaStrip chapterLabel={chapterLabel(env.pkg.arcs.get(arcId)?.chapters ?? [], chapterId, chapter?.title ?? chapterId)} strip={{ ...described.strip, curses: curseLabels }} objective={described.objective} gate={described.gate} loan={sagaNames.fighter(run.state.protagonistId)}
       onMenu={() => { window.clearTimeout(autoTimer.current); setMenu(true); }} />
     <div className="saga-board-wrap" ref={frameRef}>
-      {(clipped || mapExpanded || mapToggleFocused) && <div className="saga-map-overview" role="region" aria-label="Board overview">
-        <div className="saga-map-position"><p><b>Here</b> {nameOfSpace(pegAt)}</p>
-          {paths.length > 0 && <p className="saga-map-paths"><b>{decision.kind === "keep" && lights.length ? "Landing options" : "Ahead"}</b> {paths.join(lights.length ? " · " : " → ")}</p>}
-        </div>
-        <button type="button" aria-expanded={mapExpanded} aria-controls={boardId} onFocus={() => setMapToggleFocused(true)} onBlur={() => setMapToggleFocused(false)}
-          onClick={() => { window.clearTimeout(autoTimer.current); setMapExpanded((expanded) => !expanded); }}>{mapExpanded ? "Back to dice" : "Expand map"}</button>
-      </div>}
+      {(clipped || mapExpanded || mapToggleFocused) && <MapOverview here={nameOfSpace(pegAt)} paths={paths} landing={decision.kind === "keep" && lights.length > 0} lit={lights.length > 0} boardId={boardId} expanded={mapExpanded}
+        onFocusChange={setMapToggleFocused} onToggle={() => { window.clearTimeout(autoTimer.current); setMapExpanded((expanded) => !expanded); }} />}
       <SagaBoard id={boardId} env={env} described={described} state={run.state} pegAt={pegAt} hopMs={still ? 0 : paced(ROLL_MS.hop, prefs.fast)} lights={lights} protagonistId={run.state.protagonistId} autopilot={prefs.autoRoll} fast={prefs.fast}
         onSpace={(id) => { if (!busy) { window.clearTimeout(autoTimer.current); setPeek(id); } }} />
       {notes.length > 0 && <p className="saga-ticker" aria-live="polite">{notes.join(" · ")}</p>}
     </div>{/* Pinned Stop bar while Autopilot runs (saga-stopbar.tsx). */}<StopAutopilot on={prefs.autoRoll} busy={busy} onStop={() => savePrefs({ ...prefs, autoRoll: false, autoSteer: false })} />
     <footer className="saga-dock">
       {/* Always mounted while the run is on the board: rolls, hops and sheets never take it away (owner, Dec 12). */}
-      <Autopilot mode={autopilotMode({ roll: prefs.autoRoll, steer: prefs.autoSteer })} running={Boolean(autoNext) || (prefs.autoRoll && busy)} waitsFor={popUpHold ? POP_UP_WORDS[popUpHold] : WAIT_FOR_DECISION[decision.kind]}
+      <Autopilot mode={autopilotMode({ roll: prefs.autoRoll, steer: prefs.autoSteer, fight: prefs.autoFight })} running={Boolean(autoNext) || (prefs.autoRoll && busy) || chain.takesBout} waitsFor={popUpHold ? POP_UP_WORDS[popUpHold] : WAIT_FOR_DECISION[decision.kind]}
         onHold={(held) => { if (held) window.clearTimeout(autoTimer.current); setAutoHeld(held); }}
-        onChange={(mode) => { const next = autopilotPrefs(mode); savePrefs({ ...prefs, autoRoll: next.roll, autoSteer: next.steer }); }} />
+        onChange={(mode) => { const next = autopilotPrefs(mode); savePrefs({ ...prefs, autoRoll: next.roll, autoSteer: next.steer, autoFight: next.fight }); }} />
+      {prefs.autoFight && <AutoContinueBar view={prefs.fightView} onView={(fightView) => savePrefs({ ...prefs, fightView })} merit={runMerit(run.actions)} />}
       {popUpHold ? <p className="saga-dock-wait" role="status">{POP_UP_WORDS[popUpHold]}</p>
         : (decision.kind === "roll" || decision.kind === "keep") ? <SagaDice decision={decision} pocket={described.strip.pocket} pocketNames={run.state.pocket.map((entry: { die: string }) => dieName(entry.die))} dieName={dieName} trayName={trayName} trayText={trayText} space={spaceOf} tumbling={Boolean(anim?.tumbling)} busy={busy && !anim?.tumbling} onAct={act} onFocusKeep={setFocusKeep}
           auto={{ steer: prefs.autoSteer, running: Boolean(autoNext) }} />
-        : <p className="saga-dock-wait">{busy ? "Moving…" : decision.kind === "bout" ? "A bout is waiting." : "Your decision is open."}</p>}
+        : <p className="saga-dock-wait">{busy ? "Moving…" : chain.takesBout ? "Auto is fighting this bout." : decision.kind === "bout" ? "A bout is waiting." : "Your decision is open."}</p>}
     </footer>
     {sheetsOpen && decision.kind === "choice" && <ChoiceSheet key={run.actions.length} decision={decision} env={env} onChoose={(option) => act({ type: "choose", option })} />}
     {sheetsOpen && decision.kind === "levelUp" && <LevelUpWithOdds key={run.actions.length} env={env} state={run.state} decision={decision} onChoose={(option) => act({ type: "choose", option })} />}
     {sheetsOpen && decision.kind === "branch" && <BranchSheet key={run.actions.length} decision={decision} space={spaceOf} onPick={(to) => act({ type: "branch", to })} />}
-    {sheetsOpen && decision.kind === "bout" && <BoutSheet key={run.actions.length} decision={decision} scene={boutScene(env, chapterId, decision.bout?.scene)}
+    {sheetsOpen && decision.kind === "bout" && !chain.takesBout && <BoutSheet key={run.actions.length} decision={decision} scene={boutScene(env, chapterId, decision.bout?.scene)}
       pay={boutPay(decision.bout, goldStarsOf(chapter))} prizes={namedPrizes(env, decision.bout?.named, sagaNames)} quickBusy={quickBusy} onQuick={quickFile}
       onResume={boutOnMat ? onResumeBout : undefined}
       onFight={(restart) => onBout(decision.bout, restart ? "restart" : "hand", (result) => act({ type: "boutResult", how: "hand", ...result }))}
@@ -346,14 +376,16 @@ function boutScene(env: RunEnv, chapterId: string, sceneId: string | null | unde
 
 /**
  * The level-up with each pick's boss-odds change (framework S7, SM2-235): the engine deals the boss as it stands and as
- * it would stand after each pick; the odds worker measures them; the sheet prints "boss 48% → 55%".
+ * it would stand after each pick; the odds worker measures them all in one batch; the sheet prints "boss 48% → 55%",
+ * or "boss odds unavailable" for a pick whose measure failed.
  */
 function LevelUpWithOdds({ env, state, decision, onChoose }: { env: RunEnv; state: RunState; decision: Extract<Decision, { kind: "levelUp" }>; onChoose: (index: number) => void }) {
   const previews = useMemo(() => levelUpPreviews(env, state, decision.options), [env, state, decision.options]);
-  const { odds: [before, ...after] } = useOddsList([previews.before, ...previews.after], sagaTable());
+  const { odds: [before, ...after], failed: [beforeFailed, ...afterFailed] } = useOddsList([previews.before, ...previews.after], sagaTable());
   const odds = (option: Option) => {
     const at = decision.options.findIndex((entry) => entry.option === option);
     if (at < 0 || !previews.after[at]) return null;
+    if (beforeFailed || afterFailed[at]) return "boss odds unavailable";
     return oddsChange(before, after[at]) ?? "boss odds: measuring…";
   };
   return <LevelUpSheet decision={decision} odds={odds} onChoose={onChoose} />;

@@ -126,7 +126,7 @@ const HANDLERS = {
     log.push({ kind: "boutNext", seat: effect.seat, hp: effect.hp, focus: effect.focus });
   },
   // An event's bout defaults to a Carbon, which is off the docket, so events keep the 3-4 bout budget (Appendix D 8).
-  "bout.now": (env, state, effect, log) => spaceResolvers.queueBout(env, state, effect.bout ?? "carbon", state.peg, log, { opponentId: effect.opponentId, label: effect.label }),
+  "bout.now": (env, state, effect, log) => spaceResolvers.queueBout(env, state, effect.bout ?? "carbon", state.peg, log, { opponentId: effect.opponentId, label: effect.label, eventId: state.resolvingEvent ?? null }),
   iou: (env, state, effect, log) => { state.ious.push({ effects: effect.effects, dueAt: effect.dueAt, label: effect.label ?? "IOU" }); log.push({ kind: "iou", dueAt: effect.dueAt, label: effect.label }); },
   "flag.set": (env, state, effect, log) => { if (!state.flags.includes(effect.flag)) state.flags.push(effect.flag); log.push({ kind: "flag", flag: effect.flag, set: true }); },
   "flag.clear": (env, state, effect, log) => { state.flags = state.flags.filter((flag) => flag !== effect.flag); log.push({ kind: "flag", flag: effect.flag, set: false }); },

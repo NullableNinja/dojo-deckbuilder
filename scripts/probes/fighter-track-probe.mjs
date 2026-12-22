@@ -11,6 +11,7 @@ import { readFileSync } from "node:fs";
 import { loadGameData } from "../../engine/rules-loader.mjs";
 import { createSecondPrintingData, SecondPrintingGame } from "../../engine/game.mjs";
 import { difficultyPolicy } from "../../engine/bots/difficulty.mjs";
+import { specialtyStats, trackLevels, trackPerks as dealtPerks } from "../../app/forge/track-ladder.ts";
 
 const matches = Math.max(1, Number.parseInt(process.argv[2] ?? "1200", 10) || 1200);
 const only = process.argv[3] ? new Set(process.argv[3].split(",")) : null;
@@ -40,17 +41,17 @@ function trackPerks(rules) {
 }
 
 /**
- * The perks a fighter at the top of the track carries with each Specialty, as app/forge/workshop.ts trackPerks deals
- * them: every level's effect, a level with choices by the Specialty's pick, a level a later one `upgrades` dropped.
+ * The perks a fighter at the top of the track carries with each Specialty, dealt by app/forge/track-ladder.ts
+ * trackPerks itself: Cross-Training as more max HP, and as the next stat along from the Specialty.
  */
-function trackCeilings(rules) {
-  const levels = rules.fighterTrack?.levels ?? [];
-  const replaced = new Set(levels.flatMap((level) => (level.upgrades ? [level.upgrades] : [])));
-  const stats = levels.find((level) => level.choices?.length)?.choices.map((choice) => choice.stat) ?? [];
-  return stats.map((stat) => ({ id: `ceiling-${stat.toLowerCase()}`, label: `The whole track, ${stat} Specialty (track)`, effects: levels.filter((level) => !replaced.has(level.id)).flatMap((level) => {
-    const effect = level.choices ? level.choices.find((choice) => choice.stat === stat)?.effect : level.effect;
-    return effect ? [effect] : [];
-  }) }));
+function trackCeilings() {
+  const stats = specialtyStats();
+  const top = trackLevels().at(-1)?.level ?? 0;
+  return stats.flatMap((stat, index) => [null, stats[(index + 1) % stats.length]].map((cross) => ({
+    id: `ceiling-${stat.toLowerCase()}${cross ? `-${cross.toLowerCase()}` : ""}`,
+    label: `The whole track, ${stat} Specialty, ${cross ? `${cross} Cross-Training` : "Cross-Training as max HP"} (track)`,
+    effects: dealtPerks(top, stat, cross),
+  })));
 }
 
 const ROWS = [
@@ -88,7 +89,7 @@ async function main() {
   const perks = trackPerks(data.upgrades);
   // Track rows: each perk on its own, and every perk a fighter at the top of the track carries at once (its ceiling).
   const levels = data.upgrades.fighterTrack?.levels ?? [];
-  const ceilings = trackCeilings(data.upgrades);
+  const ceilings = trackCeilings();
   const rows = [...ROWS, ...[...perks].map(([id, effect]) => ({ id, label: `${id} (track)`, effects: [effect] })), ...ceilings].filter((row) => !only || only.has(row.id));
   const fighters = data.cards.filter((card) => card.cardType === "Character");
   const outcomes = Object.fromEntries(rows.map((row) => [row.id, []]));
