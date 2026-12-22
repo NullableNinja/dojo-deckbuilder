@@ -69,15 +69,13 @@
   .play-phone-fight.is-waiting { border: 2px dashed var(--pf-ink-soft); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface); font: 700 16px/1.2 var(--pf-sans); text-transform: none; cursor: pointer; }
 
   /* More ways to play, and your replays: one grid of equal paper cards, two to a row, every mode in view (app-feel P5). A
-     sideways rail of pills beside cards cut the last one off and mixed two styles. */
+     sideways rail of pills beside cards cut the last one off and mixed two styles; with every mode in view, the All
+     modes sheet only repeated the page, so it is gone (the Game row still opens the game tiles). */
   .play-phone-more { display: grid; gap: 6px; min-width: 0; }
-  .play-phone-more header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  /* "All modes" is a section's "See all": label type and a chevron, not an underlined web link (app-feel P2). */
-  .play-phone-more header .play-phone-more__all { min-height: 44px; padding: 0 2px 0 8px; color: var(--pf-action-text); background: none; border: 0; font: 700 13px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
-  :root[data-theme="dark"] .play-phone-more header .play-phone-more__all { color: var(--pf-action); }
-  .play-phone-more__rail { min-width: 0; }
+  /* 44px tall, as when it held a button: the pinned Start's collar sits just above it and would cover a shorter label. */
+  .play-phone-more header { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+  .play-phone-more__grid { min-width: 0; }
   .play-phone-more ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 2px 4px 6px 0; list-style: none; }
-  .play-phone-more.is-list { margin-top: 16px; }
 
   /* Scoped to the rail's buttons so it outranks the Play buttons' font reset without !important. Today's work (Daily,
      Jobs, Review) carries its live status as a second line (design study W1-27). Nothing in this sheet is clipped, so

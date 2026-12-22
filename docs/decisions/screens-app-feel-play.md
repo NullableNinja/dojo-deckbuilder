@@ -12,9 +12,10 @@ web page's headline. The page keeps its `h1` for screen readers; it is no longer
 ## SN-134: no web text links on the ticket (P2, P3)
 
 - The fighter's power stays clipped to two lines. The orange "Full ability ▾" text link is replaced by a 44px chevron
-  beside the text that turns over when open, the app disclosure pattern. Its name says what it does: "Show full ability"
-  or "Hide full ability".
-- "All modes" was an underlined text link. It is now the section's See-all: label type and a chevron, 44px tall.
+  beside the text that turns over when open, the app disclosure pattern. Its name is fixed, "Full ability", and
+  `aria-expanded` says whether it is open (review).
+- "All modes" was an underlined text link. Per review it is gone: the grid below shows every mode and the Game row opens
+  the game tiles, so its sheet only repeated what is on screen.
 
 ## SN-135: one way to say "change" (P4)
 
@@ -25,6 +26,6 @@ Cards. Every row now ends in the same chevron. The Cards row's name still says t
 
 "More ways to play" mixed round pills (Story Mode) with square paper cards (Daily Bout), on a sideways rail that cut
 the last one off ("The Job Bo…") and left the screen below it empty. It is now a two-column grid of equal paper cards.
-Every mode is in view, and the empty space below Start is used. The All modes sheet already used the same grid.
+Every mode is in view, and the empty space below Start is used.
 
 Light and dark use the same tokens; the dark theme keeps its brighter ember for the chevrons, as before.

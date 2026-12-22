@@ -32,7 +32,7 @@ type Props = {
   rulesChanged: string[]; difficulty: Difficulty | null; opponents: { value: number; onChange: (value: number) => void } | null; settingsPanel: ReactNode;
   startLabel: string; disabled: boolean; onLaunch: () => void; motion: string;
 };
-type Sheet = "game" | "all" | "fighter" | "rules" | null;
+type Sheet = "game" | "fighter" | "rules" | null;
 type OpenMode = { id: string; name: string; line: string; who: string; badge?: string };
 
 const RECENT = 5;
@@ -138,15 +138,15 @@ function TeamSlots({ team, fighterById, onMove }: Props) {
   })}</ol>;
 }
 
-/** Other modes and replays, as a grid of cards on the page and in the All modes sheet; like a closed mode, closed replays stay off it. */
-function Elsewhere({ specials, onAll, onChoose }: { specials: SpecialCard[]; onAll?: () => void; onChoose?: () => void }) {
+/** Other modes and replays, as one grid of cards, every mode in view; like a closed mode, closed replays stay off it. */
+function Elsewhere({ specials }: { specials: SpecialCard[] }) {
   const access = useModeAccess(), dots = useTaskDots();
   const open = specials.filter((special) => access.forPlayCard(special.id)?.open !== false);
   const replaysOpen = useOpensAt({ page: "replay" }) === null;
-  return <nav className={`play-phone-more${onAll ? "" : " is-list"}`} aria-label="Other ways to play">
-    <header><h2 className="play-phone-label">More ways to play</h2>{onAll && <button type="button" className="play-phone-more__all" onClick={onAll} aria-haspopup="dialog">All modes <span aria-hidden="true">›</span></button>}</header>
-    <div className="play-phone-more__rail"><ul>{open.map((special) => <li key={special.id}><button type="button" className="play-phone-chip" onClick={() => { onChoose?.(); special.onSelect(); }}><span className="play-phone-chip__title">{special.title}{special.badge ? <i>{special.badge}</i> : null}</span>{special.group === "today" && <small>{special.kicker}</small>}{special.place && <TaskDot tasks={dots(special.place)} />}</button></li>)}
-      {replaysOpen && <li><button type="button" className="play-phone-chip" onClick={() => { onChoose?.(); navigate({ page: "replay" }); }}>Your replays</button></li>}</ul></div>
+  return <nav className="play-phone-more" aria-label="Other ways to play">
+    <header><h2 className="play-phone-label">More ways to play</h2></header>
+    <div className="play-phone-more__grid"><ul>{open.map((special) => <li key={special.id}><button type="button" className="play-phone-chip" onClick={special.onSelect}><span className="play-phone-chip__title">{special.title}{special.badge ? <i>{special.badge}</i> : null}</span>{special.group === "today" && <small>{special.kicker}</small>}{special.place && <TaskDot tasks={dots(special.place)} />}</button></li>)}
+      {replaysOpen && <li><button type="button" className="play-phone-chip" onClick={() => navigate({ page: "replay" })}>Your replays</button></li>}</ul></div>
   </nav>;
 }
 
@@ -154,7 +154,7 @@ function Elsewhere({ specials, onAll, onChoose }: { specials: SpecialCard[]; onA
 function FighterAbility({ power, powerOpen, onToggle }: { power: ReturnType<typeof fighterPowers>[number]; powerOpen: boolean; onToggle: () => void }) {
   return <div className={`play-ticket-phone__ability${powerOpen ? " is-open" : ""}`}>
           <small className="play-ticket-phone__power" id="play-phone-power">{power.name ? <b>{power.name}. </b> : null}{power.text}</small>
-          <button type="button" className="play-ticket-phone__info" aria-expanded={powerOpen} aria-controls="play-phone-power" aria-label={powerOpen ? "Hide full ability" : "Show full ability"} onClick={onToggle}><span aria-hidden="true">⌄</span></button>
+          <button type="button" className="play-ticket-phone__info" aria-expanded={powerOpen} aria-controls="play-phone-power" aria-label="Full ability" onClick={onToggle}><span aria-hidden="true">⌄</span></button>
         </div>;
 }
 
@@ -217,11 +217,7 @@ export function PlayPhone(props: Props) {
         ? <button type="button" className="play-phone-fight is-waiting" aria-haspopup="dialog" onClick={() => setSheet("fighter")}>{`Pick ${missing} more fighter${missing === 1 ? "" : "s"}`}</button>
         : <button type="button" className="button primary play-phone-fight" onClick={onLaunch}>{startLabel} <span aria-hidden="true">→</span></button>}
     </div>
-    <Elsewhere specials={props.specials} onAll={() => setSheet("all")} />
-    <PhoneSheet title="All modes" open={sheet === "all"} onClose={close}>
-      <GameTiles modes={modes} mode={mode} onChoose={(id) => { onMode(id); close(); }} />
-      <Elsewhere specials={props.specials} onChoose={close} />
-    </PhoneSheet>
+    <Elsewhere specials={props.specials} />
     <PhoneSheet title="Pick a game" open={sheet === "game"} onClose={close}><GameTiles modes={modes} mode={mode} onChoose={(id) => { onMode(id); close(); }} /></PhoneSheet>
     <PhoneSheet title={tagMode ? "Pick your team" : "Pick your fighter"} open={sheet === "fighter"} onClose={close}><FighterSheet {...props} /></PhoneSheet>
     <PhoneSheet title="Rules & difficulty" open={sheet === "rules"} onClose={close}>{props.settingsPanel}</PhoneSheet>

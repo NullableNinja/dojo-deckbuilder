@@ -1,5 +1,5 @@
 // App feel on Play setup (owner, Dec 21: "it feels like a webpage"): one heading (P1), no web text links (P2, P3), one
-// chevron on every row (P4) and one card style for the other modes, all in view (P5).
+// chevron on every row (P4) and one card style for the other modes, all in view with no sheet repeating them (P5).
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -13,13 +13,14 @@ test("P1: the app bar names the game; the page's own heading is for screen reade
   assert.doesNotMatch(css, /\.play-phone__title/);
 });
 
-test("P2, P3: the ability opens from a chevron beside it, and All modes is a See-all, not a text link", () => {
-  assert.doesNotMatch(phone, /"Full ability"|▾|▴/);
+test("P2, P3: the ability opens from a chevron beside it, with one fixed name; no All modes link", () => {
+  assert.doesNotMatch(phone, /"Full ability"\s*:|▾|▴/, "no text link that flips its words");
+  assert.match(phone, /className="play-ticket-phone__info" aria-expanded=\{powerOpen\} aria-controls="play-phone-power" aria-label="Full ability"/);
   assert.match(css, /\.play-ticket-phone__ability \{ display: grid; grid-template-columns: minmax\(0, 1fr\) 44px;/);
   assert.match(css, /\.play-ticket-phone__ability\.is-open \.play-ticket-phone__info span \{ transform: rotate\(180deg\); \}/);
-  assert.match(phone, /className="play-phone-more__all" onClick=\{onAll\} aria-haspopup="dialog">All modes <span aria-hidden="true">›<\/span>/);
-  assert.doesNotMatch(phone, /className="text-link" onClick=\{onAll\}/);
-  assert.match(css, /\.play-phone-more header \.play-phone-more__all \{ min-height: 44px;/);
+  // Every mode is in the grid and the Game row opens the game tiles, so an All modes sheet would only repeat the page.
+  assert.doesNotMatch(phone, /title="All modes"|>All modes/);
+  assert.doesNotMatch(css, /play-phone-more__all|play-phone-more__rail|is-list/);
 });
 
 test("P4: every ticket row ends in the same chevron, the Cards row too", () => {
