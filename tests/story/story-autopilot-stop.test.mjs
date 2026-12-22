@@ -37,7 +37,7 @@ test("the Stop bar is pinned outside the dock and the sheets, shown whenever Aut
   assert.ok(at > 0 && at < play.indexOf('<footer className="saga-dock">'), "outside the dock, mounted for as long as Autopilot is on");
   assert.match(bar, /if \(!on && !stopping\) return null;/, "shown for as long as Autopilot is on, not per step");
   assert.match(bar, /createPortal\(node, host\)/, "moves into an open modal so it is never behind an inert page");
-  assert.match(bar, />Stop autopilot<\/button>/);
+  assert.match(bar, /Stop autopilot<\/> : stopping === "after-roll"/);
   assert.match(bar, /Stopping after this roll…/);
   assert.match(bar, /aria-live="polite"/);
   assert.match(bar, /event\.key === "Escape"/);
@@ -45,7 +45,7 @@ test("the Stop bar is pinned outside the dock and the sheets, shown whenever Aut
   assert.match(css, /\.saga-stopbar \{ position: fixed;/);
   assert.match(css, /\.saga-stopbar-button \{[^}]*min-height: 48px/);
   // The bar never covers the board's top stats row: while it shows, the screen reserves its height.
-  assert.match(bar, /<span className="saga-stopbar-space" hidden \/>\{hostInto\(host,/, "a marker stays in the screen even when the bar portals into a dialog");
+  assert.match(bar, /\{place\.kind === "bar" && <span className="saga-stopbar-space" hidden \/>\}\{hostInto\(place\.into,/, "a bar's marker stays in the screen even when the bar portals into a dialog");
   assert.match(css, /\.saga-page\.is-board \.saga-screen:has\(> \.saga-stopbar-space\) \{ --saga-stopbar-reserve: 63px; padding-top: var\(--saga-stopbar-reserve\); \}/);
 });
 
@@ -58,4 +58,24 @@ test("phone landscape: the dice tray steps out of the side column while Autopilo
   const play = readFileSync("app/story/story-play.tsx", "utf8");
   const dock = play.slice(play.indexOf('<footer className="saga-dock">'));
   assert.ok(dock.indexOf("<Autopilot ") < dock.indexOf("<SagaDice "), "the Autopilot is the dock's own child, beside the tray");
+});
+
+test("on a phone Stop is a 44px control in the dock, or at an open sheet's foot, never a bar over the head (lead, Dec 22)", () => {
+  const bar = readFileSync("app/story/story-stopbar.tsx", "utf8");
+  assert.match(bar, /const PHONE_QUERY = "\(max-width: 720px\), \(max-height: 520px\) and \(pointer: coarse\)";/, "the mat's own phone test: upright, and on its side");
+  assert.match(bar, /const paper = phone && host\.matches\("\.saga-sheet"\) \? host\.querySelector<HTMLElement>\("\.saga-sheet-paper"\) : null;\s*return paper \? \{ kind: "sheet", into: paper \} : \{ kind: "bar", into: host \};/, "in a sheet on a phone, at its foot; in a reel or a scene, the bar as before");
+  assert.match(bar, /return phone && dock \? \{ kind: "dock", into: dock \} : \{ kind: "bar", into: null \};/, "tablets and desktops keep the bar");
+  const play = readFileSync("app/story/story-play.tsx", "utf8");
+  assert.match(play, /<footer className="saga-dock"><StopSlot \/>/, "the dock offers Stop its place, first");
+  const css = readFileSync("app/story/story.css", "utf8");
+  assert.match(css, /\.saga-stopbar\.is-dock \.saga-stopbar-button \{ min-height: 44px;/);
+  assert.match(css, /\.saga-stopbar\.is-sheet \{ position: static;/, "the sheet's last item, in the flow: never over an option (axe target-size at 844x390)");
+  assert.match(css, /\.saga-stopbar\.is-sheet \.saga-stopbar-button \{ min-height: 44px;/);
+});
+
+test("pressed, Stop stays as a status in the same place: the same element, still focusable (lead and A11y, Dec 22)", () => {
+  const bar = readFileSync("app/story/story-stopbar.tsx", "utf8");
+  assert.match(bar, /<button type="button" className="saga-stopbar-button" aria-disabled=\{on \? undefined : "true"\} onClick=\{on \? stop : undefined\}>/, "one button: aria-disabled, never disabled or removed, so focus stays on it");
+  assert.doesNotMatch(bar, /<p className="saga-stopbar-note">/, "no swap to a paragraph, which dropped focus to the page");
+  assert.match(readFileSync("app/story/story.css", "utf8"), /\.saga-stopbar-button\[aria-disabled="true"\] \{/);
 });
