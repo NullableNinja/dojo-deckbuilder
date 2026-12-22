@@ -81,7 +81,7 @@
         "DDB-CHR-CORE-033"
       ],
       "difficulty": "student",
-      "opponentHp": 14
+      "opponentHp": 11
     },
     "elite": {
       "opponentId": "DDB-BPR-CORE-009",
