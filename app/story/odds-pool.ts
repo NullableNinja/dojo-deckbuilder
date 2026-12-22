@@ -1,8 +1,8 @@
 // The bout workers behind the Story odds (app/story/story-odds.ts): a small pool, so one bout's seeds are played side by
 // side, then tallied in seed order by the engine's own boutOdds, so the odds are the same as one worker's to the byte.
 // The pool is min(2, cores − 1) workers, at least one, started on first need and stopped after 30 s with nothing to
-// do (each worker holds its own copy of the engine). Requests wait by rank: Quick-file first, then what a screen waits
-// on, then background re-measures. Framework-free: the worker factory and the timers are passed in, so tests drive it.
+// do (each worker holds its own copy of the engine). Requests wait by rank: Quick-file first, then the odds a screen
+// waits on. Framework-free: the worker factory and the timers are passed in, so tests drive it.
 import { boutOdds } from "../../engine/story/odds.mjs";
 import { queuePlace, type Odds, type QueueRank } from "./odds-cache.ts";
 
