@@ -2,13 +2,13 @@
 // Quarterly Review) and the live pop-up that plays a bout handed to Auto (app/mat/live-bout-dock.tsx): each fighter's pose
 // for a beat, the caption that tells it, and one side of the stage (HP bar, paper standee, damage pop, speech balloon).
 // Presentation only: a beat says what happened, this draws it.
-import { useEffect, useId, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { resolveSprite, type PoseId } from "./fighter-sprites";
 import { facingProps, type ArtCard } from "../cards/card-art";
 import type { ReelBeat, ReelSideIndex } from "./bout-reel";
 import { arenaCardDecor } from "./arena-card-fx";
 import { notesFor } from "./reel-fold";
-import { HIT_STOP_MS, KO_HIT_STOP_MS, SHAKE_MS, SHAKE_PX, impactOf } from "./impact";
+import { HIT_STOP_MS, KO_HIT_STOP_MS, POP_KEPT_MS, POP_SHORTEST_MS, SHAKE_MS, SHAKE_PX, impactOf } from "./impact";
 import { cardMotionDisabled } from "../cards/card-motion";
 import { playFoley } from "../ui/paper-foley";
 import type { ArenaSeatState } from "./arena-moment";
@@ -22,7 +22,7 @@ export { captionFor, posesFor, type ReelSideIndex } from "./bout-reel";
 export type ReelFighter = { card: ArtCard; name: string; maxHp: number; arena?: ArenaSeatState };
 
 /** The impact tokens as the stylesheet reads them (app/mat/impact.ts is their only copy). */
-const IMPACT_STYLE = { "--hit-stop": `${HIT_STOP_MS}ms`, "--shake-ms": `${SHAKE_MS}ms`, "--shake-px": `${SHAKE_PX}px` } as CSSProperties;
+const IMPACT_STYLE = { "--hit-stop": `calc(${HIT_STOP_MS}ms / var(--reel-speed, 1))`, "--shake-ms": `${SHAKE_MS}ms`, "--shake-px": `${SHAKE_PX}px`, "--pop-shortest": `${POP_SHORTEST_MS}ms` } as CSSProperties;
 /** The finishing blow's longer freeze, divided by the rate the reel plays at (its host sets --reel-speed). */
 const KO_STYLE = { ...IMPACT_STYLE, "--hit-stop": `calc(${KO_HIT_STOP_MS}ms / var(--reel-speed, 1))` } as CSSProperties;
 /** When the stamp lands in its own animation (.35s, bout-reel-dialog.css reel-stamp), for its paper thud. */
@@ -30,6 +30,26 @@ const STAMP_LANDS_MS = 180;
 
 /** Chips one fighter shows on a beat before the rest are counted ("+2"). */
 const MOST_NOTES = 3;
+
+/** A strike's damage number as drawn: the beat it belongs to, and its words and size. */
+type Pop = { key: number | string; blocked: boolean; words: string; scale: number };
+
+/**
+ * The damage number on stage: the one landing now, or the last one for at least POP_KEPT_MS after it landed, so at 2x and
+ * 4x it is still there to read when the next beat starts (it overlaps that beat; it never holds it up).
+ */
+function useKeptPop(pop: Pop | null) {
+  const [kept, setKept] = useState<Pop | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (!pop) return;
+    setKept(pop);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setKept((now) => (now?.key === pop.key ? null : now)), POP_KEPT_MS);
+  }, [pop?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  return pop ?? kept;
+}
 
 /** The HP bar's band: low at a quarter, mid at a half. */
 const hpShareClass = (share: number) => share <= 0.25 ? "is-low" : share <= 0.5 ? "is-mid" : "";
@@ -58,6 +78,7 @@ function ReelSide({ which, fighter, pose, beat, impact, hp, beatKey, line, hpWor
   const statuses = arena?.effects.map(({ name, id, stacks }) => `${name ?? id}, ${stacks} ${stacks === 1 ? "stack" : "stacks"}`) ?? [];
   if (arena?.reimburse) statuses.push("Reimburse");
   const share = Math.max(0, Math.min(1, hp / Math.max(1, fighter.maxHp)));
+  const pop = useKeptPop(struck ? { key: beatKey, blocked: struck.blocked, words: struck.blocked ? "Blocked" : struck.damage > 0 ? `−${struck.damage}` : "Miss", scale: impactOf(struck.damage, fighter.maxHp).scale } : null);
   // What rode in on this beat for this fighter (a status, a Belt): a few chips, the rest counted (app/mat/reel-fold.ts).
   const notes = notesFor(beat, which);
   const belts = notes.filter((note) => note.belt), others = notes.filter((note) => !note.belt);
@@ -78,7 +99,7 @@ function ReelSide({ which, fighter, pose, beat, impact, hp, beatKey, line, hpWor
     <div className="reel-standee">
       <img src={sprite.url} alt="" draggable={false} {...facingProps(sprite.url)} className={sprite.source === "portrait" ? "is-portrait" : ""} />
       {statusDecor && <span className={`reel-standee-status fx-compact ${statusDecor.className}`}>{statusDecor.panel}</span>}
-      {struck && <span key={beatKey} className={`reel-pop${struck.blocked ? " is-block" : ""}`} style={{ "--pop-scale": impactOf(struck.damage, fighter.maxHp).scale } as CSSProperties} aria-hidden="true">{struck.blocked ? "Blocked" : struck.damage > 0 ? `−${struck.damage}` : "Miss"}</span>}
+      {pop && <span key={pop.key} className={`reel-pop${pop.blocked ? " is-block" : ""}`} style={{ "--pop-scale": pop.scale } as CSSProperties} aria-hidden="true">{pop.words}</span>}
       {beat?.kind === "promotion" && beat.player === which && <span key={beatKey} className="reel-pop is-belt" aria-hidden="true">{beat.belt} Belt</span>}
     </div>
     {notes.length > 0 && <span key={`notes-${beatKey}`} className="reel-notes" aria-hidden="true">{belts.map((note, index) => <i key={`belt-${index}`} className="is-belt">{note.words}</i>)}{others.slice(0, MOST_NOTES).map((note, index) => <i key={index}>{note.words}</i>)}{others.length > MOST_NOTES && <i>+{others.length - MOST_NOTES}</i>}</span>}

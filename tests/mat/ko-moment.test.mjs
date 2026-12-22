@@ -28,7 +28,7 @@ test("the finishing blow: a longer freeze divided by the playback rate, and the 
   assert.equal((ko.match(/reel-hp-chip/g) ?? []).length, 1, "on the loser's bar only");
   const hit = stage(strike(4, 6), [12, 6]);
   assert.doesNotMatch(hit, /is-finishing|reel-hp-chip/, "any other hit is a hit");
-  assert.match(hit, new RegExp(`--hit-stop:${HIT_STOP_MS}ms`), "and keeps its 70 ms freeze");
+  assert.match(hit, new RegExp(`--hit-stop:calc\\(${HIT_STOP_MS}ms / var\\(--reel-speed, 1\\)\\)`), "and keeps its 70 ms freeze, scaled by speed too");
   assert.doesNotMatch(stage({ ...strike(0, 0), blocked: true }, [12, 0]), /is-finishing/, "a blocked strike never finishes");
 });
 
