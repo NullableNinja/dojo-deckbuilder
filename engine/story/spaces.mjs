@@ -35,13 +35,31 @@ function opponentFor(env, state, boutKind, tile) {
  * Queues a bout: IOUs due at the next bout settle first, then the bout waits for its result. Every bout, from a space
  * or an event, gets its opponent here (`opponentId` when content names one, else the chapter's lists).
  */
-export function queueBout(env, state, boutKind, tileId, log, { opponentId = null, label } = {}) {
+export function queueBout(env, state, boutKind, tileId, log, { opponentId = null, label, eventId = null } = {}) {
   settleIous(env, state, "nextBout", log);
   const tile = tileId ? tileOf(env, state, tileId) : null;
   if (boutKind === "fight") state.docket.fights += 1;
   if (boutKind === "elite") state.docket.elites += 1;
-  enqueue(state, { kind: "bout", boutKind, tile: tileId, attempt: 0, opponentId: opponentId ?? opponentFor(env, state, boutKind, tile), ...(label ? { label } : {}) });
+  const slot = boutSlot(state, boutKind, eventId);
+  enqueue(state, { kind: "bout", boutKind, tile: tileId, attempt: 0, opponentId: opponentId ?? opponentFor(env, state, boutKind, tile), slot, ...(label ? { label } : {}) });
   log.push({ kind: "boutQueued", bout: boutKind });
+}
+
+/**
+ * Which fight of the chapter a queued bout is, the same on every run and bounded by the chapter's own content
+ * (earnRules.storyReplay.slotShares pays each once in full): an event's fight by its event, the boss, the nth fight or
+ * elite on the docket, or the nth Carbon challenge of the lap. Never the board tile: which tile a fight lands on
+ * depends on the dice.
+ */
+function boutSlot(state, boutKind, eventId) {
+  if (eventId) return `event:${eventId}`;
+  if (boutKind === "boss") return "boss";
+  if (boutKind === "fight") return `fight${state.docket.fights}`;
+  if (boutKind === "elite") return `elite${state.docket.elites}`;
+  // Carbons are off the docket, so the run counts them per lap on their own.
+  const key = `lap${state.lapsDone + 1}:${boutKind}`;
+  state.slotCounts = { ...(state.slotCounts ?? {}), [key]: (state.slotCounts?.[key] ?? 0) + 1 };
+  return `${key}${state.slotCounts[key]}`;
 }
 
 function trainingChoice(env) {

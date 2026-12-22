@@ -21,6 +21,8 @@
 //   - a sheet opened over a bout playing in the live pop-up never shuts the pop-up out (scripts/check/live-bout-over-modal.mjs).
 //   - with nothing standing, every card of the phone hand is on screen and in reach, and Orientation's hand step lights
 //     a card a tap at its centre stands up (scripts/check/idle-hand.mjs).
+//   - every term ⓘ is a 44px target that covers no other control, and opens and closes its note with focus kept
+//     (scripts/check/term-info-targets.mjs).
 //
 //   npm run build && npm run shell:check   (build and check with the same GITHUB_REPOSITORY, or neither)
 //   npm run shell:check -- --base http://localhost:4700/dojo-deckbuilder/   (an already running server)
@@ -34,6 +36,7 @@ import { checkStandingCard } from "./mat-stand.mjs";
 import { checkIdleHand } from "./idle-hand.mjs";
 import { checkPhoneScreens } from "./phone-screens.mjs";
 import { checkLiveBoutOverModal } from "./live-bout-over-modal.mjs";
+import { checkTermInfoTargets } from "./term-info-targets.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const args = process.argv.slice(2);
@@ -78,6 +81,7 @@ let stands = 0;
 let idleHands = 0;
 let phoneScreens = 0;
 let liveBoutViews = 0;
+let termChips = 0;
 try {
   for (const [width, height] of SIZES) for (const theme of THEMES) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, serviceWorkers: "block" });
@@ -269,9 +273,11 @@ try {
   phoneScreens = await checkPhoneScreens(browser, server.base, failures);
   // A sheet opened over a bout playing in the live pop-up never shuts it out: scripts/check/live-bout-over-modal.mjs.
   liveBoutViews = await checkLiveBoutOverModal(browser, server.base, failures);
+  // Term chips are 44px targets that cover nothing, and their notes keep focus: scripts/check/term-info-targets.mjs.
+  termChips = await checkTermInfoTargets(browser, server.base, failures);
 } finally {
   await browser.close();
   server.stop();
 }
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
-console.log(`shell check: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${idleHands} idle hands in reach, all clear`);
+console.log(`shell check: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${idleHands} idle hands in reach, all clear`);

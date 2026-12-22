@@ -1,5 +1,9 @@
 # A watched reel's level credit at phone pacing (economy lane, Dec 18)
 
+> **Superseded (Dec 22)** by docs/decisions/ladder-reel-time-credit.md: a watched reel now counts the share of its own 1x
+> length it played, times a factor per way of watching (`earnRules.clearance.watchedReelShare`), calibrated over seeded
+> reels and each way's real gaps. `referenceReelSeconds` and `referenceBeatSeconds` are gone. Kept for the record.
+
 The Mobile lane's W1-10 asks to cut the auto-battle reel's beats to about 650 ms, show about 10 strikes and merge blocked
 runs. That would take a 1x Ladder reel from about 30 s to about 10 s. The rule at stake is in `earnRules.clearance`:
 watching never out-levels playing per minute.
