@@ -1,0 +1,38 @@
+{
+  "mode": "quick-duel",
+  "fighterId": "DDB-CHR-CORE-031",
+  "opponentId": "DDB-CHR-CORE-014",
+  "seed": 21,
+  "table": {
+    "tempo": true,
+    "locations": false,
+    "balancedMarket": true,
+    "houseRules": []
+  },
+  "difficulty": "certified",
+  "position": {
+    "seats": [
+      {
+        "hand": [
+          "DDB-ATK-CORE-070",
+          "DDB-STA-CORE-005",
+          "DDB-WPN-CORE-003",
+          "DDB-DEQ-CORE-006",
+          "DDB-DEQ-CORE-011",
+          "DDB-ATK-CORE-013"
+        ]
+      },
+      {}
+    ]
+  },
+  "event": {
+    "kind": "forge",
+    "id": "nine-letter-breaks",
+    "practice": true,
+    "context": {
+      "title": "Card name breaks (probe)",
+      "badge": "Practice only",
+      "facts": []
+    }
+  }
+}

@@ -1,0 +1,7 @@
+✗ play-veteran-phone-360-dark.png: 3522 of 1152000 pixels differ, in 366x229 at 68,1048
+✗ play-veteran-phone-360-light.png: 3452 of 1152000 pixels differ, in 366x229 at 68,1048
+✗ play-veteran-phone-390-dark.png: 3924 of 1316640 pixels differ, in 336x215 at 316,1084
+✗ play-veteran-phone-390-light.png: 3873 of 1316640 pixels differ, in 336x215 at 316,1084
+✗ play-veteran-tablet-dark.png: 1367 of 3870400 pixels differ, in 87x42 at 275,1867
+✗ play-veteran-tablet-light.png: 1367 of 3870400 pixels differ, in 87x42 at 275,1867
+18 identical, 6 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/nine-impl/shots/hand-after-diff

@@ -1,0 +1,26 @@
+standard dark 18 surface widths: 2142 layouts | HEAD (third copy) differs from A: 0 | CSS hyphens:none differs from A: 22 (4 names)
+    CSS != A  Accordion-Rib Compression @101.3: css 10-,14_,24| | A 10-,14_,21~
+    CSS != A  Accordion-Rib Compression @101.7: css 10-,14_,24| | A 10-,14_,21~
+    CSS != A  Accordion-Rib Compression @119: css 14_ | A 10-
+    CSS != A  Accordion-Rib Compression @124: css 14_ | A 10-
+    CSS != A  Accordion-Rib Compression @128: css 14_ | A 10-
+    CSS != A  Accordion-Rib Compression @131: css 14_ | A 10-
+    CSS != A  Department-Issue Stopwatch @101.3: css 10|,17_ | A 6~,17_
+    CSS != A  Department-Issue Stopwatch @101.7: css 10|,17_ | A 6~,17_
+    CSS != A  Corporate Conference Room @101.3: css 10_,21_ | A 10_,15~
+    CSS != A  Corporate Conference Room @101.7: css 10_,21_ | A 10_,15~
+    CSS != A  Corporate Conference Room @106.7: css 10_,21_ | A 10_,15~
+    CSS != A  Corporate Conference Room @111.5: css 10_,21_ | A 10_,15~
+standard dark full sweep 50-372: 21896 layouts | HEAD (third copy) differs from A: 0 | CSS hyphens:none differs from A: 114 (4 names)
+    CSS != A  Accordion-Rib Compression @101: css 10-,14_,24| | A 10-,14_,21~
+    CSS != A  Accordion-Rib Compression @101.3: css 10-,14_,24| | A 10-,14_,21~
+    CSS != A  Accordion-Rib Compression @101.7: css 10-,14_,24| | A 10-,14_,21~
+    CSS != A  Accordion-Rib Compression @102: css 10-,14_,24| | A 10-,14_,21~
+    CSS != A  Accordion-Rib Compression @102.2: css 10-,14_,24| | A 10-,14_,21~
+    CSS != A  Accordion-Rib Compression @117.3: css 14_ | A 10-
+    CSS != A  Accordion-Rib Compression @118: css 14_ | A 10-
+    CSS != A  Accordion-Rib Compression @119: css 14_ | A 10-
+    CSS != A  Accordion-Rib Compression @120: css 14_ | A 10-
+    CSS != A  Accordion-Rib Compression @120.7: css 14_ | A 10-
+    CSS != A  Accordion-Rib Compression @121: css 14_ | A 10-
+    CSS != A  Accordion-Rib Compression @122: css 14_ | A 10-
