@@ -1,6 +1,6 @@
 // The phone mat's hand: the fan along the bottom, and the card stood up to read before it is played.
 
-import { useDeferredValue, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import type { EngineCard } from "./clash-engine.ts";
 import { CardPicture, cardKind, hpText, tourCard, type MatCard } from "./mat-parts";
 import { type PreviewLine } from "./mat-view.ts";
@@ -104,7 +104,8 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
   const selected = selectedIndex >= 0 ? cards[selectedIndex] : null;
   // A height-bound hand is a phone held sideways: idle, its cards also fit the column's width (hand-layouts.ts).
   const sideways = room !== null && !selected;
-  const cardWidth = fitCardWidth(layout, handCardWidth(layout, width, cards.length), room, sideways ? { width, count: cards.length } : undefined);
+  // The sideways fit tries each width against every upright position: worked out again only when its inputs change.
+  const cardWidth = useMemo(() => fitCardWidth(layout, handCardWidth(layout, width, cards.length), room, sideways ? { width, count: cards.length } : undefined), [layout, width, room, cards.length, sideways]);
   // The fan answers a tap in its own frame (the pick, its aria-pressed, the focus); the standing card, a whole card
   // face, is built in the next, deferred pass, and only ever for the card picked now (docs/decisions/speed-battle.md, B22).
   const standingId = useDeferredValue(selected?.instanceId ?? null);

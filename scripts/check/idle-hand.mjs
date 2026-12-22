@@ -1,24 +1,24 @@
 // The phone hand with nothing standing (docs/decisions/landscape-idle-hand.md), run by scripts/check/shell-check.mjs or
 // on its own:
 //   node scripts/check/idle-hand.mjs --base http://localhost:5173/dojo-deckbuilder/
+//   node scripts/check/idle-hand.mjs --base … --raise-floors   (after an improvement: raises the floors, never lowers)
 // Seeded duels on the phone mat, the hand at 7, 6 and 5 cards (cards played in Yell), every card brought upright in
-// turn. Held sideways (844x390):
-//   - every card keeps at least 1936px² (a 44px square) that a tap lands on, counted every 2px as mat-stand.mjs does;
+// turn. On every phone no card's edge leaves the screen. Held sideways:
 //   - one of the three points a tour lights a card by is the card's own (app/learn/tour/spotlight-overlay.tsx);
 //   - no card reaches under the action column, and the upright card is as wide as the hand's --pm-card-w says.
-// Upright at 360, 390 and 412, no card's edge leaves the screen. And in Orientation, sideways, the "Your hand" step
-// lights the card its tour names, and a tap at that card's centre stands it up and moves the tour on.
+// Tap area is counted every 2px, as mat-stand.mjs does: at 844x390 and 915x412 every card keeps at least 1936px² (a
+// 44px square); at 740x360 and upright at 360, 390 and 412 each case keeps its floor (idle-hand-floors.mjs). And in
+// Orientation, sideways, the "Your hand" step lights the card its tour names, and a tap at that card's centre stands
+// it up and moves the tour on.
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
+import { BAR_SIZES, HAND_SIZES, MIN_TAP_AREA, RATCHET_SIZES, caseName, floorProblems, raisedFloors, readFloors, writeFloors } from "./idle-hand-floors.mjs";
 
 const require = createRequire(import.meta.url);
 const SIDEWAYS = { width: 844, height: 390 };
-const UPRIGHT_SIZES = [[360, 800], [390, 844], [412, 915]];
 const SEEDS = [7, 13];
-const HAND_SIZES = [7, 6, 5];
-const MIN_TAP_AREA = 44 * 44;
 const INTRO = "button.face-off-go, button.scene-reveal-dismiss, button:has-text('Back to the mat')";
 /** The Orientation step that teaches the hand, by its id in the tour file. */
 const HAND_STEP = "choose-card";
@@ -69,13 +69,13 @@ function measureFan() {
   });
 }
 
-/** The problems with one measured hand, as sentences. */
-function fanProblems(cards, sideways, screenWidth) {
+/** The problems with one measured hand, as sentences. `barred`: its cards must each keep MIN_TAP_AREA to tap. */
+function fanProblems(cards, { sideways, barred, screenWidth }) {
   const problems = [];
   for (const card of cards) {
     if (card.left < -0.5 || card.right > screenWidth + 0.5) problems.push(`"${card.name}" leaves the screen (${Math.round(card.left)}..${Math.round(card.right)})`);
+    if (barred && card.tap < MIN_TAP_AREA) problems.push(`"${card.name}" keeps only ${card.tap}px² to tap (needs ${MIN_TAP_AREA})`);
     if (!sideways) continue;
-    if (card.tap < MIN_TAP_AREA) problems.push(`"${card.name}" keeps only ${card.tap}px² to tap (needs ${MIN_TAP_AREA})`);
     if (!card.tour) problems.push(`"${card.name}" has none of the tour's three points uncovered`);
     if (card.underDock > 0.5) problems.push(`"${card.name}" reaches ${Math.round(card.underDock)}px under the action column`);
     if (card.widthGap > 1) problems.push(`the upright "${card.name}" is not as wide as --pm-card-w`);
@@ -123,26 +123,30 @@ async function playOne(page) {
   await page.waitForTimeout(1200);
 }
 
-/** The veteran duels: sideways at 7, 6 and 5 cards, upright at 7. Returns how many hands were measured. */
+/** The veteran duels at every size, the hand at 7, 6 and 5 cards. Returns how many hands were measured and each
+ *  case's smallest tap area. */
 async function checkDuels(browser, base, failures) {
   let measured = 0;
-  const sizes = [[SIDEWAYS.width, SIDEWAYS.height], ...UPRIGHT_SIZES];
-  for (const [width, height] of sizes) for (const seed of SEEDS) {
-    const sideways = width > height;
+  const minimums = {};
+  const barred = new Set(BAR_SIZES.map(([width, height]) => `${width}x${height}`));
+  for (const [width, height] of [...BAR_SIZES, ...RATCHET_SIZES]) for (const seed of SEEDS) {
+    const shape = { sideways: width > height, barred: barred.has(`${width}x${height}`), screenWidth: width };
     const { context, page } = await phonePage(browser, { width, height }, seed, veteranSave());
     await openDuelInYell(page, base);
-    for (const size of sideways ? HAND_SIZES : [HAND_SIZES[0]]) {
+    for (const size of HAND_SIZES) {
       while (await page.locator(".phone-mat .pm-fan .pm-slot").count() > size) await playOne(page);
       const count = await page.locator(".phone-mat .pm-fan .pm-slot").count();
       if (count !== size) { failures.push(`${width}x${height} seed ${seed}: the hand reached ${count} cards, not ${size}`); continue; }
+      const name = caseName(width, height, size);
       await everyUpright(page, (at, cards) => {
         measured += 1;
-        for (const problem of fanProblems(cards, sideways, width)) failures.push(`${width}x${height} seed ${seed}, ${size} cards, upright ${at + 1}: ${problem}`);
+        minimums[name] = Math.min(minimums[name] ?? Infinity, ...cards.map((card) => card.tap));
+        for (const problem of fanProblems(cards, shape)) failures.push(`${width}x${height} seed ${seed}, ${size} cards, upright ${at + 1}: ${problem}`);
       });
     }
     await context.close();
   }
-  return measured;
+  return { measured, minimums };
 }
 
 /** The card the Orientation step names, from the tour file and the card list (never a name written here). */
@@ -189,9 +193,16 @@ async function checkOrientation(browser, base, failures) {
   await context.close();
 }
 
-/** The gate: pushes one line per problem onto `failures`; returns how many hands were measured. */
-export async function checkIdleHand(browser, base, failures) {
-  const measured = await checkDuels(browser, base, failures);
+/** The cases held to a floor, out of every case measured. */
+const ratchetCases = (minimums) => Object.fromEntries(Object.entries(minimums).filter(([name]) => RATCHET_SIZES.some(([width, height]) => name.startsWith(`${width}x${height},`))));
+
+/** The gate: pushes one line per problem onto `failures`; returns how many hands were measured. With `raise`, the
+ *  floors file takes this run's minimums where they are higher. */
+export async function checkIdleHand(browser, base, failures, { raise = false } = {}) {
+  const { measured, minimums } = await checkDuels(browser, base, failures);
+  const held = ratchetCases(minimums);
+  if (raise) writeFloors(raisedFloors(readFloors(), held));
+  failures.push(...floorProblems(held, readFloors()));
   await checkOrientation(browser, base, failures);
   return measured;
 }
@@ -202,7 +213,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const base = at >= 0 ? process.argv[at + 1] : "http://localhost:5173/dojo-deckbuilder/";
   const browser = await chromium.launch();
   const failures = [];
-  const measured = await checkIdleHand(browser, base, failures).finally(() => browser.close());
+  const measured = await checkIdleHand(browser, base, failures, { raise: process.argv.includes("--raise-floors") }).finally(() => browser.close());
   if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
-  console.log(`idle hand: ${measured} hands measured, every card on screen and in reach, and Orientation's hand step tapped through`);
+  console.log(`idle hand: ${measured} hands measured, every card on screen and in reach, each case at or above its floor, and Orientation's hand step tapped through`);
 }

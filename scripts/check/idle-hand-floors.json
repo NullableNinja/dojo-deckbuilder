@@ -1,0 +1,17 @@
+{
+  "$comment": "Smallest tap area (px²) of any card per idle hand case; only ever raised. scripts/check/idle-hand-floors.mjs",
+  "floors": {
+    "360x800, 5 cards": 2712,
+    "360x800, 6 cards": 1980,
+    "360x800, 7 cards": 1436,
+    "390x844, 5 cards": 3440,
+    "390x844, 6 cards": 2588,
+    "390x844, 7 cards": 1864,
+    "412x915, 5 cards": 4160,
+    "412x915, 6 cards": 3136,
+    "412x915, 7 cards": 2324,
+    "740x360, 5 cards": 2032,
+    "740x360, 6 cards": 1672,
+    "740x360, 7 cards": 1460
+  }
+}
