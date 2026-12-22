@@ -335,10 +335,6 @@ export declare const offTheClock: (event: {
     kind?: string;
 } | undefined | null) => boolean;
 /** The Quick Duel setup for this bout: the run's state as an engine position. */
-/** Every Ladder bout is a Quick Duel: the mode its match is set up and filed under. */
-export declare const BOUT_MODE = "quick-duel";
-/** The seed of the bout at stop `at`, try `attempt` (0 the first): the run's own seeded draw. */
-export declare function boutSeedAt(run: FieldRun, at: number, attempt: number): number;
 export declare function boutSetup(run: FieldRun): {
     fighterId: string;
     opponentId: string;
@@ -355,6 +351,8 @@ export declare function boutSetup(run: FieldRun): {
     event: {
         kind: string;
         id: string;
+        /** The run the bout belongs to: its receipt carries it. */
+        runId: string;
     };
     /** Set only when floor staffing seated someone else at the stop (a former employee or a Temp Agency temp). */
     staffedBy?: {

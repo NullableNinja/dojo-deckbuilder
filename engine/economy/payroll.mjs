@@ -362,7 +362,7 @@ export function applyMatchResult(e, state, receipt) {
     wallet: addWallet(addWallet(state.wallet, TICKET, tickets), STUB, stubs),
     streak: streakWithWinDays(streakCurrent, Math.max(state.streak.best, streakCurrent), winDay, bonusDay, extras ? streakStamp(receipt, state.streak.lastResult) : state.streak.lastResult),
     stats: { wins: state.stats.wins + (won ? 1 : 0), losses: state.stats.losses + (won ? 0 : 1), byMode: { ...state.stats.byMode, [receipt.mode]: { wins: byMode.wins + (won ? 1 : 0), losses: byMode.losses + (won ? 0 : 1) } } },
-    receipts: [...state.receipts, { matchId: receipt.matchId, mode: receipt.mode, result: receipt.result, merit, counted: totals.counted, tickets, stubs, at: receipt.at ?? null, ...(receipt.event ? { event: receipt.event } : {}), ...(autoShare.line ? { control: receiptControl(autoShare.line) } : {}), ...(charged.line ? { source: charged.line.source } : {}), ...(quota ? { day: receipt.day ?? null, quotaPaid: quota.times } : {}) }].slice(-100),
+    receipts: [...state.receipts, { matchId: receipt.matchId, mode: receipt.mode, result: receipt.result, merit, counted: totals.counted, tickets, stubs, at: receipt.at ?? null, ...(receipt.event ? { event: receipt.event } : {}), ...(receipt.runId ? { runId: receipt.runId } : {}), ...(autoShare.line ? { control: receiptControl(autoShare.line) } : {}), ...(charged.line ? { source: charged.line.source } : {}), ...(quota ? { day: receipt.day ?? null, quotaPaid: quota.times } : {}) }].slice(-100),
     ...charged.fields,
     ...(pto ? { pto: pto.pto } : {}),
     ...(replay.key && won && receipt.finishes ? { storyFinishes: { ...(state.storyFinishes ?? {}), [replay.key]: replay.finishes + 1 } } : {}), ...(replay.slotKey ? { storySlots: countSlotPay(state.storySlots, replay.slotKey) } : {}),
@@ -380,9 +380,6 @@ export function applyMatchResult(e, state, receipt) {
   };
 }
 
-/** The receipt id a finished Ladder run's commendation is filed under (once per run). */
-export const fieldRunReceiptId = (runId) => `field-run:${runId}`;
-
 /**
  * A finished Field Test run files one commendation (packs.json earnRules.fieldTestRun): Merit per floor cleared, a
  * bonus for passing, and a first-pass bonus the first time a fighter passes (the caller knows the fighter's record).
@@ -394,7 +391,7 @@ export function applyFieldTestRun(e, state, { runId, floorsCleared, passed, firs
   const level = levelOf(state);
   const none = (reason) => ({ state, payroll: { eligible: false, reason, lines: [], merit: 0, counted: 0, meritOnly: 0, tickets: 0, stubs: 0, levelBefore: level, levelAfter: level, levels: [], stubsExchanged: 0, ticketsConverted: 0, meritFromTickets: 0, unlocked: { characters: [], bosses: [] } } });
   if (unlockEverything) return none("unlock-everything");
-  const matchId = fieldRunReceiptId(runId);
+  const matchId = `field-run:${runId}`;
   if (!rules || alreadyPaid(state, matchId)) return none("already-paid");
   // The commendation scales with the bouts you fought yourself. The auto-battled share pays at the auto-battle
   // table's rate: the part whose reels were watched to the end (`watchedShare`) like a watched reel (never charged, and
@@ -432,7 +429,7 @@ export function applyFieldTestRun(e, state, { runId, floorsCleared, passed, firs
     ...state,
     ...creditMerit(state, totals),
     wallet: addWallet(addWallet(state.wallet, TICKET, tickets), STUB, stubs),
-    receipts: [...state.receipts, { matchId, mode: "field-test", result: passed ? "win" : "loss", merit, counted: totals.counted, tickets, stubs, at, ...(charged.line ? { source: charged.line.source } : {}) }].slice(-100),
+    receipts: [...state.receipts, { matchId, mode: "field-test", result: passed ? "win" : "loss", merit, counted: totals.counted, tickets, stubs, at, runId, ...(charged.line ? { source: charged.line.source } : {}) }].slice(-100),
     ...charged.fields,
   });
   const after = unlockedRoster(settled.state);

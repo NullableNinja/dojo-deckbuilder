@@ -211,7 +211,7 @@ export function noGrant(e, state, reason) {
   return { state, payroll: { eligible: false, reason, lines: [], merit: 0, counted: 0, meritOnly: 0, tickets: 0, stubs: 0, levelBefore: level, levelAfter: level, levels: [], stubsExchanged: 0, ticketsConverted: 0, meritFromTickets: 0, unlocked: { characters: [], bosses: [] } } };
 }
 
-export function grantOnce(e, state, { receiptId, mode, line, at = null }) {
+export function grantOnce(e, state, { receiptId, mode, line, at = null, runId }) {
   const { levelOf, noGrant, settle, unlockEverything, unlockedRoster } = e;
   const level = levelOf(state);
   if (unlockEverything) return noGrant(state, "unlock-everything");
@@ -222,7 +222,7 @@ export function grantOnce(e, state, { receiptId, mode, line, at = null }) {
     ...state,
     ...creditMerit(state, totals),
     wallet: addWallet(addWallet(state.wallet, TICKET, line.tickets), STUB, line.stubs),
-    receipts: [...state.receipts, { matchId: receiptId, mode, result: "win", merit: line.merit, counted: totals.counted, tickets: line.tickets, stubs: line.stubs, at }].slice(-100),
+    receipts: [...state.receipts, { matchId: receiptId, mode, result: "win", merit: line.merit, counted: totals.counted, tickets: line.tickets, stubs: line.stubs, at, ...(runId ? { runId } : {}) }].slice(-100),
     claimedGrants: withGrants(state, [receiptId]),
   });
   const after = unlockedRoster(settled.state);
@@ -242,13 +242,13 @@ export function grantLine(id, grant, extra = {}) {
  * track-style rewards ({ kind: "foil-sheet", count }, a Booster Ticket, Merit as { kind: "merit", count }). Wallet
  * currencies are added; anything else is ignored here (the granting mode keeps its own record of it).
  */
-export function grantRewards(e, state, { receiptId, mode, rewards, at = null }) {
+export function grantRewards(e, state, { receiptId, mode, rewards, at = null, runId }) {
   const { grantOnce, noGrant, packs, payRewards, unlockEverything } = e;
   if (unlockEverything) return noGrant(state, "unlock-everything");
   if (alreadyPaid(state, receiptId)) return noGrant(state, "already-paid");
   const merit = rewards.filter((reward) => reward.kind === packs.levelTrack.currency).reduce((sum, reward) => sum + (reward.count ?? 0), 0);
   const carded = rewards.filter((reward) => reward.kind === EVENT_CARD).reduce((next, reward) => withEventCard(e, next, reward.catalogId), state);
-  const paid = grantOnce({ ...carded, wallet: payRewards(state.wallet, rewards.filter((reward) => ![TICKET, STUB].includes(reward.kind))) }, { receiptId, mode, at, line: { id: "event-grant", merit, tickets: rewards.filter((reward) => reward.kind === TICKET).reduce((sum, reward) => sum + (reward.count ?? 1), 0), stubs: rewards.filter((reward) => reward.kind === STUB).reduce((sum, reward) => sum + (reward.count ?? 1), 0) } });
+  const paid = grantOnce({ ...carded, wallet: payRewards(state.wallet, rewards.filter((reward) => ![TICKET, STUB].includes(reward.kind))) }, { receiptId, mode, at, runId, line: { id: "event-grant", merit, tickets: rewards.filter((reward) => reward.kind === TICKET).reduce((sum, reward) => sum + (reward.count ?? 1), 0), stubs: rewards.filter((reward) => reward.kind === STUB).reduce((sum, reward) => sum + (reward.count ?? 1), 0) } });
   return paid;
 }
 

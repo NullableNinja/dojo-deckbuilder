@@ -13,7 +13,7 @@ import type { MatchReceipt } from "../career/career.ts";
 import { EngineSession, type Controller, type PolicySpec, type SavedSession } from "../mat/engine-session.ts";
 import { CAMPAIGN_REEL_RULES } from "../mat/campaign-reel-save.ts";
 import type { Tape } from "../mat/auto-bout-host.ts";
-import { BOUT_MODE, boutSetup, cardName, currentStop, FLOORS, halfFloorFor, type FieldRun } from "./ladder-run.ts";
+import { boutSetup, cardName, currentStop, FLOORS, halfFloorFor, type FieldRun } from "./ladder-run.ts";
 import { boutStory, type BoutStory, type StoryEvent } from "./ladder-bout-lines.ts";
 import { reelBeats, type HpSnapshot, type ReelBeat, type ReelEvent } from "../mat/bout-reel.ts";
 
@@ -33,7 +33,7 @@ export type AutoBout = ReturnType<typeof autoBattle>;
 export function autoBattle(run: FieldRun, { table, style = null, names }: { table: SessionTable; style?: string | null; names: (catalogId: string) => string }) {
   const setup = boutSetup(run);
   const controllers = [computerController(yourSpec(style)), computerController({ level: setup.difficulty })] as Controller[];
-  const session = new EngineSession({ mode: BOUT_MODE, seed: setup.seed, fighters: [setup.fighterId, setup.opponentId], humanSeats: [], controllers, rulesVersion: CAMPAIGN_REEL_RULES, table, difficulty: setup.difficulty, position: setup.position, event: setup.event });
+  const session = new EngineSession({ mode: "quick-duel", seed: setup.seed, fighters: [setup.fighterId, setup.opponentId], humanSeats: [], controllers, rulesVersion: CAMPAIGN_REEL_RULES, table, difficulty: setup.difficulty, position: setup.position, event: setup.event });
   const game = session.game as unknown as { winner: number | null; reason: string; round: number; players: { hp: number; maxHp: number }[]; events: StoryEvent[] & ReelEvent[] };
   // HP after every step (a step stops at each visible beat), so the reel can show HP as the bout unfolds.
   const hpNow = (): [number, number] => [game.players[0].hp, game.players[1].hp];

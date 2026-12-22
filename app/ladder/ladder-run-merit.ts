@@ -1,21 +1,13 @@
-// What a Ladder run filed in Merit, for the Run Report's headline: every bout of the run and its commendation, read
-// back from the career's own receipts (the one reward door files each once, by match id). Nothing is added up twice
-// and nothing is guessed: a bout the career never paid (a guest, a grudge match) simply has no receipt.
-import { matchIdFor } from "../career/career.ts";
-import { fieldRunReceiptId } from "../../engine/economy/payroll.mjs";
-import { BOUT_MODE, boutSeedAt, type FieldRun } from "./ladder-run.ts";
+// What a Ladder run filed in Merit, for the Run Report's headline: everything the career's receipts file under this
+// run's id (lead, Dec 22: the figure matches what the player actually got). Every Ladder receipt carries the run's id:
+// its bouts (the bout's setup event names the run, and the receipt keeps it), its commendation, and its route and
+// objective awards. Nothing is added up twice and nothing is guessed.
+import type { FieldRun } from "./ladder-run.ts";
 
-type FiledReceipt = { matchId: string; merit?: number };
-
-/** The match ids this run filed under: each bout's (rebuilt from the run's seeded draw) and the run's commendation. */
-export function runMatchIds(run: FieldRun): Set<string> {
-  const bouts = run.bouts.map((bout) => matchIdFor({ mode: BOUT_MODE, seed: boutSeedAt(run, bout.stop, bout.attempt ?? 0), fighters: [run.fighterId, bout.opponentId] }));
-  return new Set([...bouts, fieldRunReceiptId(run.id)]);
-}
+type FiledReceipt = { merit?: number; runId?: string };
 
 /** The Merit the career's receipts show for this run, or null without a career (a guest's run files nothing). */
 export function runMeritFiled(run: FieldRun, receipts: readonly FiledReceipt[] | null | undefined): number | null {
   if (!receipts) return null;
-  const ids = runMatchIds(run);
-  return receipts.reduce((sum, receipt) => sum + (ids.has(receipt.matchId) ? receipt.merit ?? 0 : 0), 0);
+  return receipts.reduce((sum, receipt) => sum + (receipt.runId === run.id ? receipt.merit ?? 0 : 0), 0);
 }
