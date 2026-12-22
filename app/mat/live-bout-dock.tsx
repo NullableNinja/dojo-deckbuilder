@@ -22,7 +22,7 @@ import { HOST_MOVED_EVENT, liveBoutHost } from "./live-bout-host.ts";
 import { chipLine, chipName, type StageFighter } from "./live-reel.ts";
 import { playFoley } from "../ui/paper-foley";
 import { navigate } from "../shell/routing";
-import { readDuelSave } from "./duel-save.ts";
+import { dropReelMark, readDuelSave } from "./duel-save.ts";
 import type { SavedSession } from "./engine-session.ts";
 import "./bout-reel-dialog.css";
 import "./live-bout.css";
@@ -66,6 +66,8 @@ function pickUp(onPlay: boolean) {
   if (reelSaveWaiting()) {
     const duel = readDuel();
     if (duel && bout.resumeSaved(duel.saved, duel.raw)) return;
+    // Marked as ours but not playable here (retired, unreadable, refused): drop the mark, or a page waits on it forever.
+    dropReelMark(duel?.raw ?? readDuelSave());
   }
   if (!onPlay && unattendedSaveWaiting()) finishSavedDuel(undefined, undefined, { rulesVersion: CURRENT_RULES });
   const waiting = readFinishedAway();
