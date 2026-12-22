@@ -170,7 +170,7 @@ test("property: no level ever drops on load, and a career saved before the weigh
   }
 });
 
-test("save codes and stored records carry Merit only; a damaged value reads as none", async () => {
+test("save codes and stored records carry Spare Merit; a damaged value reads as none", async () => {
   let state = fresh(11);
   state = economy.applySparringSheet(state, { sheetId: "s", reports: [{ won: true }, { won: false }], day: DAY }).state;
   assert.ok(state.meritOnly > 0);
@@ -181,7 +181,7 @@ test("save codes and stored records carry Merit only; a damaged value reads as n
   assert.equal(normalizeState({ ...state, meritOnly: -5 }).meritOnly, 0);
 });
 
-test("merge rules: two devices keep the copy with the larger lifetime Merit (counted and Merit only together), never more than either earned, and never a lower level", () => {
+test("merge rules: two devices keep the copy with the larger lifetime Merit (counted and Spare Merit together), never more than either earned, and never a lower level", () => {
   const base = fresh(21);
   const phone = economy.applySparringSheet(economy.applyMatchResult(base, receipt({ matchId: "p1" })).state, { sheetId: "phone", reports: [{ won: true }, { won: true }], day: DAY }).state;
   const laptop = economy.applyMatchResult(economy.applyMatchResult(base, receipt({ matchId: "l1" })).state, receipt({ matchId: "l2", result: "loss" })).state;
@@ -203,18 +203,18 @@ test("Petty Cash is filled by every Merit paid, counted or not", () => {
   assert.equal(shop.balance(state).earned, Math.floor(1400 * shopJson.currency.perMerit));
 });
 
-test("the payroll says in plain words what counted toward the level and what is Merit only", () => {
+test("the payroll says in plain words what counted toward the level and what is Spare Merit", () => {
   const hand = pay(fresh(), {});
   assert.equal(clearanceSplitWords(hand).title, `All ${hand.merit} Merit counts toward your level`);
   const skipped = pay(fresh(), { control: { turns: 12, autoTurns: 4, unwatchedTurns: 4 } });
   const words = clearanceSplitWords(skipped);
-  assert.equal(words.title, `${skipped.counted} toward your level · ${skipped.meritOnly} Merit only`);
+  assert.equal(words.title, `${skipped.counted} toward your level · ${skipped.meritOnly} Spare Merit`);
   assert.match(words.detail, /Auto turns you skipped \(10%\)/);
   assert.match(words.detail, /still yours \(it fills Petty Cash\)/);
   assert.equal(clearanceSplitWords({ merit: 0, lines: [] }), null);
   assert.equal(meritOnlyNote({ meritOnly: 0 }), null);
-  assert.equal(meritOnlyNote({ meritOnly: 1240 }), "+1,240 Merit only: yours to spend, not counted toward your level.");
-  assert.equal(meritOnlyNote({ meritOnly: 1240 }, true), "+1,240 Merit only, not counted toward level");
+  assert.equal(meritOnlyNote({ meritOnly: 1240 }), "+1,240 Spare Merit: yours to spend, not counted toward your level.");
+  assert.equal(meritOnlyNote({ meritOnly: 1240 }, true), "+1,240 Spare Merit, not counted toward level");
 });
 
 test("the payroll meter moves by the counted Merit only", () => {
@@ -290,7 +290,7 @@ test("revision 3: a career saved on the Dec 11 track keeps its level and share o
     const loaded = storeOn(storage).get().state;
     assert.equal(loaded.curveRevision, economy.curveRevision);
     assert.equal(economy.levelOf(loaded), level, `level ${level} stays level ${level}`);
-    assert.equal(lifetime(loaded), merit + (saved.meritOnly ?? 0), "no Merit is lost: what the new track does not need is Merit only");
+    assert.equal(lifetime(loaded), merit + (saved.meritOnly ?? 0), "no Merit is lost: what the new track does not need is Spare Merit");
     if (level < 30) {
       const share = (merit - low) / (high - low);
       const progress = economy.levelProgress(loaded.merit);

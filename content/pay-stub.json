@@ -4,9 +4,9 @@
   "title": "Pay stub",
   "lede": "What you hold, and what each one is for.",
   "lines": [
-    { "term": "merit", "holds": "merit", "label": "Counted Merit", "name": "Merit", "gist": "Career points: they raise your Clearance Level and fill your Petty Cash" },
-    { "term": "merit-only", "holds": "merit-only", "name": "Merit only", "gist": "Merit that is yours to keep but does not raise your level" },
-    { "term": "petty-cash", "holds": "petty-cash", "name": "Petty Cash", "gist": "Spending money that your Merit fills" },
+    { "term": "merit", "holds": "merit", "label": "Counted Merit", "name": "Merit", "gist": "Raises your Clearance Level; almost every finished match pays it" },
+    { "term": "merit-only", "holds": "merit-only", "name": "Spare Merit", "gist": "Merit that is yours to keep but does not raise your level" },
+    { "term": "petty-cash", "holds": "petty-cash", "name": "Petty Cash", "gist": "Spending money: every Merit you earn adds one, Spare Merit included" },
     { "term": "booster-ticket", "holds": "wallet", "name": "Booster Ticket", "gist": "Opens one booster" },
     { "term": "ticket-stub", "holds": "wallet", "name": "Ticket Stub", "gist": "3 stubs make a ticket" },
     { "term": "foil-sheet", "holds": "wallet", "name": "Foil Sheet", "gist": "Draws one foil" },

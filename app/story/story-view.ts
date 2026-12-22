@@ -218,7 +218,7 @@ export type Decision =
   /** `intro`: the perspective switch a hand-off opens the chapter with. */
   | { kind: "scene"; scene: string; vs: boolean; halt: boolean; intro: boolean; outcome?: "won" | "lost" }
   | { kind: "bout"; bout: any }
-  /** `more`: level-ups queued behind this one (a big XP gain can cross two thresholds at once). */
+  /** `more`: tier-ups queued behind this one (a big XP gain can cross two thresholds at once). */
   | { kind: "levelUp"; pending: any; options: ListedOption[]; more: number }
   | { kind: "choice"; pending: any; options: ListedOption[] };
 
@@ -413,7 +413,7 @@ export function logNotes(log: LogEntry[], env?: RunEnv): string[] {
     else if (entry.kind === "receipts" && amount) notes.push(`${signed(amount)} Receipts`);
     else if (entry.kind === "hp" && amount) notes.push(`${signed(amount)} HP`);
     else if (entry.kind === "maxHp" && amount) notes.push(`${signed(amount)} max HP`);
-    else if (entry.kind === "levelUp") notes.push(`Level ${entry.level}!`);
+    else if (entry.kind === "levelUp") notes.push(`Tier ${entry.level}!`);
     else if (entry.kind === "lap") notes.push(`Lap ${Number(entry.lapsDone) + 1} begins`);
     else if (entry.kind === "mutation") notes.push(String(entry.label));
     else if (entry.kind === "reveal" && Array.isArray(entry.tiles) && entry.tiles.length) notes.push(`Default route ahead: ${entry.tiles.map((tile) => spaceName(tile.kind)).join(", ")}`);
@@ -432,10 +432,10 @@ export function logNotes(log: LogEntry[], env?: RunEnv): string[] {
   return notes;
 }
 
-// ---------- Boss odds on a level-up, and what a bout pays (asked of the engine) ----------
+// ---------- Boss odds on a tier-up, and what a bout pays (asked of the engine) ----------
 
 /**
- * The boss bout as it stands now and as it would stand after each option of a level-up (framework S7, SM2-235): the
+ * The boss bout as it stands now and as it would stand after each option of a tier-up (framework S7, SM2-235): the
  * engine plays each pick on a copy of the run (`step` is pure) and deals the boss preview from it. The odds worker
  * measures each setup; null for an option the engine refuses (or a reroll of the offer).
  */

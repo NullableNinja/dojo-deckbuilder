@@ -282,7 +282,7 @@
 .saga-space-rows dd { margin: 0; color: var(--pf-ink); font-size: 15px; line-height: 1.4; }
 .saga-space-vignette { display: block; width: 100%; height: clamp(64px, 15vh, 106px); margin: 0 0 12px; object-fit: contain; border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); background: var(--pf-surface-raised); }
 .saga-note { margin: 0; color: var(--pf-ink-soft); font-size: 13px; line-height: 1.4; }
-/* Level up: three perks to pick from. */
+/* Tier up: three perks to pick from. */
 .saga-perks { display: grid; gap: 8px; }
 .saga-perk {
   display: grid; gap: 3px; min-height: 64px; padding: 10px 12px; text-align: left;
@@ -812,7 +812,7 @@ details.saga-ledger-act { border-bottom: 2px solid var(--pf-line-strong); paddin
 /* ---------- Stop autopilot (owner, Dec 12: no big button to get out of auto-roll) ---------- */
 /* Pinned while Autopilot is on, in one place on every step: under the app header on phones (clear of the dice and the
    bottom sheets), bottom centre on wide screens. Above sheets, so it can be reached while one is open. */
-/* While the bar shows, the board screen starts below it, so it never covers the top stats row (HP / LEVEL / RECEIPTS). */
+/* While the bar shows, the board screen starts below it, so it never covers the top stats row (HP / TIER / RECEIPTS). */
 .saga-page.is-board .saga-screen:has(> .saga-stopbar-space) { --saga-stopbar-reserve: 63px; padding-top: var(--saga-stopbar-reserve); }
 /* A Ringside reel (Watch, and Auto-continue's Watch view) is a modal the bar moves into: it opens below the bar, not under it. */
 dialog.bout-reel:has(> .saga-stopbar) { margin-top: calc(var(--pf-mobile-header-space, 0px) + 75px); max-height: calc(100dvh - var(--pf-mobile-header-space, 0px) - 87px); }

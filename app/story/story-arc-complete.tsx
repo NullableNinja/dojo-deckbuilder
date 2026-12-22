@@ -7,6 +7,7 @@ import { seedFromText } from "../../engine/run/seeds.mjs";
 import { CampaignCelebration } from "../ui/campaign-celebration";
 import { navigate } from "../shell/routing";
 import { LockedEntry, useOpensAt } from "../play/mode-link";
+import { goldStarUse } from "../career/gold-star-words.ts";
 import { sagaNames, sagaSprite } from "./story-assets";
 import type { ActPageView } from "./story-act-page.ts";
 import { scrollPageTo } from "../ui/page-scroll";
@@ -43,7 +44,7 @@ export function SagaArcComplete({ view, onMeet, onForge, onChapters }: { view: A
         {hero.url ? <img src={hero.url} alt="" decoding="async" /> : <span className="saga-silhouette" aria-hidden="true" />}
         <b className="saga-receipt-stamp is-won" aria-hidden="true">Complete</b>
       </figure>
-      {view.stars > 0 ? <p className="saga-receipt-stars"><b>+ {view.stars} Gold Stars</b> for {sagaNames.fighter(view.protagonistId)}, for the Forge (first time)</p>
+      {view.stars > 0 ? <p className="saga-receipt-stars"><b>+ {view.stars} Gold Stars</b> for {sagaNames.fighter(view.protagonistId)}, {goldStarUse(forgeOpensAt)} (first time)</p>
         : <p className="saga-receipt-stars is-none">This arc's Gold Stars were paid when it was first completed.</p>}
       {view.retired && <p className="saga-note">Keepsake retired with the arc: {view.retired}</p>}
       {view.opened.map(({ act, arcs, comingSoon }) => <p className="saga-act-opened" key={act}>{comingSoon
