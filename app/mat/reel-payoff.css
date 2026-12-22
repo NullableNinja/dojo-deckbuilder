@@ -29,3 +29,14 @@
 @media (prefers-reduced-motion: reduce) { .reel-payoff * { animation: none !important; transition: none !important; } }
 @media (max-width: 560px) { .reel-payoff { margin-inline: 10px; padding: 8px 10px; } }
 .auto-finished .reel-payoff { margin: 8px 0 0; }
+/* A phone held sideways has the reel at the screen's height (bout-reel-dialog.css): the payoff takes two short lines, the
+   seal on one and the Gold Star beside the level bar on the next, so the caption above keeps its room. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .reel-payoff { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 10px; margin: 4px 12px 0; padding: 5px 8px; }
+  .reel-payoff__seal { grid-column: 1 / -1; }
+  .reel-payoff__star { grid-column: 1; }
+  .reel-payoff__level { grid-column: 2; }
+  .reel-payoff:not(:has(.reel-payoff__star)) .reel-payoff__level { grid-column: 1 / -1; }
+  .reel-payoff__stamp { width: 20px; height: 20px; }
+  .reel-payoff__earned { padding: 2px 6px; }
+}

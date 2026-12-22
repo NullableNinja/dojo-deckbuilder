@@ -28,6 +28,8 @@ const STUBS = {
   "./bout-reel-stage": stub(`import { createElement as h } from '${REACT}'; export const posesFor = () => []; export const captionFor = () => 'caption'; export const BoutReel = ({ stamp, children }) => h('div', { className: 'stage' }, stamp, children);`),
   "./reel-timing": stub("export const reelBeatMs = () => 4; export const reelLandsAtMs = () => 2; export const REEL_OPENING_MS = 700;"),
   "./impact": stub("export const KO_HOLD_MS = 5; export const KO_WORD = 'K.O.!';"),
+  "./reel-payoff": stub("export const ReelPayoff = () => null;"),
+  "../career/reel-payoff-model.ts": stub("export const payoffSentence = () => '';"),
   "./commentary": stub("export const ANNOUNCERS = {};"),
   "../platform/avatar-catalog": stub("export const AVATAR_IMAGES = {};"),
   "../ui/radio-keys": stub("export const radioArrowKeys = () => {};"),

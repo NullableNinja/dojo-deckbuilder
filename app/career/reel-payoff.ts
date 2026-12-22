@@ -7,7 +7,7 @@ import { levelMeritOf } from "../result/payroll-reveal.ts";
 import { GOLD_STAR_KIND } from "../forge/gold-star-kind.ts";
 import type { LevelRun, Payoff, SealTick } from "./reel-payoff-model.ts";
 
-type Progress = { level: number; into: number; span: number };
+type Progress = { level: number; into: number; span: number; maxed?: boolean };
 /** The level track as the payoff reads it (economy.levelProgress), passed in so the model stays pure. */
 export type LevelProgressOf = (merit: number) => Progress;
 
@@ -34,7 +34,8 @@ export function sealTick(step: SealStep): SealTick | null {
 export const payrollStars = (payroll: Pick<Payroll, "levels">) =>
   payroll.levels.reduce((sum, milestone) => sum + milestone.rewards.filter((reward) => reward.kind === GOLD_STAR_KIND).reduce((count, reward) => count + (reward.count ?? 1), 0), 0);
 
-const pct = ({ into, span }: Progress) => (span ? Math.max(0, Math.min(100, Math.round((into / span) * 100))) : 100);
+// Rounded down, so the bar never reads full before the level is reached.
+const pct = ({ into, span }: Progress) => (span ? Math.max(0, Math.min(100, Math.floor((into / span) * 100))) : 100);
 
 /** The bar's run for a payroll that moved the Clearance Level, `meritAfter` being the career's level Merit after it. */
 export function levelRun(payroll: Pick<Payroll, "eligible" | "merit" | "counted" | "meritFromTickets">, meritAfter: number, progressOf: LevelProgressOf): LevelRun | null {
@@ -42,6 +43,8 @@ export function levelRun(payroll: Pick<Payroll, "eligible" | "merit" | "counted"
   if (!payroll.eligible || moved <= 0) return null;
   const before = progressOf(meritAfter - moved);
   const after = progressOf(meritAfter);
+  // A career already at the top Clearance Level has no bar left to move.
+  if (before.maxed && after.maxed) return null;
   return { from: { level: before.level, pct: pct(before) }, to: { level: after.level, pct: pct(after) } };
 }
 
