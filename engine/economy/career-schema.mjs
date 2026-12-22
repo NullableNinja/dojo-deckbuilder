@@ -2,7 +2,7 @@
  * The career's schema and its level track: the Clearance Levels and their milestones, settling a career after any
  * change, and a brand-new career. Part of createEconomy (collection.mjs); every function here reads the economy context `e`.
  */
-import { STARTER_SOURCE, STUB, TICKET, addWallet, bookWallet, creditMerit, milestoneSource, openLedger, stubExchangeSource, stubExchangesIn } from "./wallet.mjs";
+import { STARTER_SOURCE, STUB, TICKET, addWallet, bookWallet, creditMerit, milestoneSource, openLedger, STUB_EXCHANGE_SOURCE } from "./wallet.mjs";
 
 /**
  * The career's schema. 3: the wallet ledger. A build from before it (schema 2) reads a ledger career as newer, so its
@@ -221,14 +221,10 @@ export function claimLevels(e, state) {
   return { state: next, claimed };
 }
 
-/** Exchange `count` lots of `rate` Ticket Stubs for a Booster Ticket each, each lot booked to its own exchange source. */
+/** Exchange `count` lots of `rate` Ticket Stubs for a Booster Ticket each, booked to the one exchange source. */
 function exchangeStubs(state, count, rate) {
-  let next = bookWallet(state);
-  for (let lot = 0; lot < count; lot += 1) {
-    const wallet = addWallet(addWallet(next.wallet, STUB, -rate), TICKET, 1);
-    next = bookWallet({ ...next, wallet }, stubExchangeSource(stubExchangesIn(next.ledger) + 1));
-  }
-  return next;
+  const wallet = addWallet(addWallet(state.wallet, STUB, -rate * count), TICKET, count);
+  return bookWallet({ ...bookWallet(state), wallet }, STUB_EXCHANGE_SOURCE);
 }
 
 /**

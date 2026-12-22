@@ -383,7 +383,7 @@ export function applyMatchResult(e, state, receipt) {
   const stamped = stampPlays(state, { played: receipt.played, won, unattended });
   if (stamped.usage) paid.usage = stamped.usage;
   if (stamped.goldFoils.length) paid.foils = [...(state.foils ?? []), ...stamped.goldFoils];
-  const settled = settle(bookReceipt(state, paid, receipt.matchId));
+  const settled = settle(bookReceipt(state, paid, receipt.matchId, receipt.at ?? null));
   const after = unlockedRoster(settled.state);
   const fresh = (key) => [...after[key]].filter((id) => !rosterBefore[key].has(id));
   return {
@@ -440,7 +440,7 @@ export function applyFieldTestRun(e, state, { runId, floorsCleared, passed, firs
     wallet: addWallet(addWallet(state.wallet, TICKET, tickets), STUB, stubs),
     receipts: [...state.receipts, { matchId, mode: "field-test", result: passed ? "win" : "loss", merit, counted: totals.counted, tickets, stubs, at, ...(charged.line ? { source: charged.line.source } : {}) }].slice(-100),
     ...charged.fields,
-  }, matchId));
+  }, matchId, at));
   const after = unlockedRoster(settled.state);
   const fresh = (key) => [...after[key]].filter((id) => !before[key].has(id));
   return {

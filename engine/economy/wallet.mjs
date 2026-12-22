@@ -5,7 +5,7 @@
  */
 import { EVENT_CARD } from "./earn-rules.mjs";
 import { weeklyMilestones } from "./weekly-milestones.mjs";
-import { hashText } from "../run/seeds.mjs";
+import { RECEIPT_ARCHIVE, mergeArchives, receiptTarget, settleReceipts } from "./receipt-ledger.mjs";
 
 export const TICKET = "booster-ticket";
 export const STUB = "ticket-stub";
@@ -39,36 +39,23 @@ export function sourceOf(state) {
   return state.ledgerSource ?? `profile:${state.profileId}`;
 }
 
-const STUB_EXCHANGE_PREFIX = "stub-exchange:";
-
 /**
- * The source the `index`-th Ticket Stub exchange of a career is booked to (1 for the first). Every copy that makes
- * its first exchange books the same stubs spent and ticket earned under the same source, so a merge (the larger total
- * of each source) counts it once; stubs a merge leaves over are exchanged on the next settle.
+ * The one source every Ticket Stub exchange books to. Each exchange is the same lot (the rate's stubs for one
+ * ticket), so a copy's total here is its exchange count times that lot, and a merge (the larger total of each currency)
+ * keeps the copy that exchanged more: what both copies exchanged, counted once. One source, so it never grows.
  */
-export const stubExchangeSource = (index) => `${STUB_EXCHANGE_PREFIX}${index}`;
-
-/** How many Ticket Stub exchanges a ledger holds (the next one is this plus one). */
-export const stubExchangesIn = (ledger) => Object.keys(ledger ?? {}).filter((source) => source.startsWith(STUB_EXCHANGE_PREFIX)).length;
-
-const RECEIPT_PREFIX = "receipt:";
-
-/**
- * The source a receipt's own wallet items are booked to: one per receipt, the same on every device. It is named by two
- * FNV-1a hashes of the receipt id (about 64 bits), not the id itself, so a source stays near 80 bytes however long the
- * id (a free-for-all's id names every fighter). Two receipts sharing a name would merge to the larger of the two: a
- * loss, never a mint, and at 64 bits not a practical one.
- */
-export const receiptSource = (receiptId) => `${RECEIPT_PREFIX}${hashText(receiptId).toString(36)}${hashText(`receipt#${receiptId}`).toString(36)}`;
+export const STUB_EXCHANGE_SOURCE = "stub-exchange";
 
 /**
  * `after` is `before` with one receipt's wallet items added. Anything `before` had not booked stays its device's; the
- * receipt's items go to the receipt's own source, so two devices that file the same receipt book the same entry and a
- * merge (the larger total of each source) counts it once.
+ * receipt's items go to the receipt's own source (engine/economy/receipt-ledger.mjs), so two devices that file the same
+ * receipt book the same entry and a merge counts it once. The oldest receipt sources fold into the archive at the cap.
  */
-export function bookReceipt(before, after, receiptId) {
+export function bookReceipt(before, after, receiptId, at = null) {
   const opened = bookWallet(before);
-  return bookWallet({ ...after, ledger: opened.ledger }, receiptSource(receiptId));
+  const booked = bookWallet({ ...after, ledger: opened.ledger }, receiptTarget(opened.ledger, receiptId, at));
+  const settled = settleReceipts(booked.ledger);
+  return settled === booked.ledger ? booked : { ...booked, ledger: sortedObject(settled) };
 }
 
 /**
@@ -138,17 +125,24 @@ export function bookWallet(state, source = sourceOf(state)) {
   if (!Object.keys(change.earned).length && !Object.keys(change.spent).length) return opened;
   const entry = opened.ledger[source] ?? { earned: {}, spent: {} };
   const add = (totals, more) => sortedObject(Object.fromEntries(currenciesOf(totals, more).map((currency) => [currency, (totals[currency] ?? 0) + (more[currency] ?? 0)])));
-  const ledger = sortedObject({ ...opened.ledger, [source]: { earned: add(entry.earned, change.earned), spent: add(entry.spent, change.spent) } });
+  const booked = { ...entry, earned: add(entry.earned, change.earned), spent: add(entry.spent, change.spent) };
+  // An existing source keeps its place, so the ledger is re-sorted only when a new source joins it.
+  const ledger = source in opened.ledger ? { ...opened.ledger, [source]: booked } : sortedObject({ ...opened.ledger, [source]: booked });
   return { ...opened, ledger, wallet: walletOfLedger(ledger, opened.wallet) };
 }
 
-/** Two ledgers: the larger total of each source and currency. */
+/**
+ * Two ledgers: the larger total of each source and currency. The receipt archive is the one exception: the archive that
+ * reaches the later day wins, and live receipts it covers are dropped (engine/economy/receipt-ledger.mjs).
+ */
 export function mergeLedgers(left, right) {
-  const sources = currenciesOf(left, right).sort();
-  return Object.fromEntries(sources.map((source) => [source, {
+  const sources = currenciesOf(left, right).filter((source) => source !== RECEIPT_ARCHIVE).sort();
+  const merged = Object.fromEntries(sources.map((source) => [source, {
     earned: sortedObject(mergeCounts(left[source]?.earned, right[source]?.earned)),
     spent: sortedObject(mergeCounts(left[source]?.spent, right[source]?.spent)),
   }]));
+  const archive = mergeArchives(left[RECEIPT_ARCHIVE], right[RECEIPT_ARCHIVE]);
+  return sortedObject(settleReceipts(archive ? { ...merged, [RECEIPT_ARCHIVE]: archive } : merged));
 }
 
 /** The wallet a ledger holds, with every currency either side named (never below zero). */
@@ -209,7 +203,7 @@ export function applyWeeklyBoss(e, state, { week, damage, bossRevision = null, a
   const before = unlockedRoster(state);
   // Each milestone is its own receipt, so each books its own items: a second device reaching fewer milestones still
   // merges each one once.
-  const booked = reached.reduce((next, milestone, index) => bookReceipt(next, { ...next, wallet: addWallet(addWallet(next.wallet, TICKET, lines[index].tickets), STUB, lines[index].stubs) }, receiptId(milestone)), state);
+  const booked = reached.reduce((next, milestone, index) => bookReceipt(next, { ...next, wallet: addWallet(addWallet(next.wallet, TICKET, lines[index].tickets), STUB, lines[index].stubs) }, receiptId(milestone), at), state);
   const settled = settle({
     ...booked,
     ...creditMerit(state, totals),
@@ -247,7 +241,7 @@ export function grantOnce(e, state, { receiptId, mode, line, at = null, bookedFr
     wallet: addWallet(addWallet(state.wallet, TICKET, line.tickets), STUB, line.stubs),
     receipts: [...state.receipts, { matchId: receiptId, mode, result: "win", merit: line.merit, counted: totals.counted, tickets: line.tickets, stubs: line.stubs, at }].slice(-100),
     claimedGrants: withGrants(state, [receiptId]),
-  }, receiptId));
+  }, receiptId, at));
   const after = unlockedRoster(settled.state);
   const fresh = (key) => [...after[key]].filter((id) => !before[key].has(id));
   return {
