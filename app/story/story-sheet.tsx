@@ -8,7 +8,9 @@ import { CampaignControlStatus } from "../ui/campaign-control-status.tsx";
 import { useModalDialog } from "../ui/modal-dialog";
 import { sagaNames, sagaPortrait, sagaSprite, sagaStoryArt } from "./story-assets";
 import { choiceTitle, deckRows, deskItemView, optionView, spaceName, spaceRows, type BoutPay, type Decision, type Option, type RunEnv, type SpaceInfo } from "./story-view.ts";
-import { useOddsList, type Odds } from "./story-odds";
+import { useOddsList } from "./story-odds";
+import { quickFileBlock, type Odds } from "./odds-cache";
+import { percent } from "../../engine/story/odds.mjs";
 import { sagaTable } from "./story-launch";
 import { SpaceGlyph } from "./story-board";
 import { SagaCardInspect, SagaCardPages } from "./story-card";
@@ -147,15 +149,6 @@ export function BranchSheet({ decision, space, onPick }: { decision: Extract<Dec
 }
 
 const BOUT_WORDS: Record<string, string> = { fight: "Fight", elite: "Elite fight", boss: "Boss fight", carbon: "Fight" };
-const pct = (share: number) => `${Math.round(share * 100)}%`;
-
-/** Why Quick-file is off for this bout, or null when it is open (framework S9: routine fights at the threshold only). */
-function quickFileBlock(bout: { kind: string; quickFile?: { minOdds: number } | null }, odds: Odds | null, failed: boolean): string | null {
-  if (!bout.quickFile) return bout.kind === "boss" ? "Never for the boss" : "Never for an elite";
-  if (failed) return "Odds unavailable";
-  if (!odds) return "Measuring the odds…";
-  return odds.win >= bout.quickFile.minOdds ? null : `Needs ${pct(bout.quickFile.minOdds)} odds`;
-}
 
 /**
  * The bout card (framework S9): both fighters and their HP, who fights and with what kit, the odds in brass (the engine's
@@ -188,7 +181,7 @@ export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatc
   const you = sagaSprite(bout.protagonistId, "ready-stance");
   const them = sagaSprite(bout.opponentId, bout.kind === "boss" ? "taunt" : "ready-stance");
   const yourSeat = bout.seats?.[0] ?? {};
-  const { odds: [odds], failed } = useOddsList([bout], sagaTable());
+  const { odds: [odds], failed: [failed] } = useOddsList([bout], sagaTable());
   const blocked = quickFileBlock(bout, odds, failed);
   const merit = storyPayTerms(bout.chapterId, Boolean(bout.chapterWon), bout.slot);
   const changed = (yourSeat.deck?.length ?? 0) + (yourSeat.remove?.length ?? 0) > 0;
@@ -210,7 +203,7 @@ export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatc
     {bout.bossFight?.corner?.length ? <p className="saga-who"><b>Your corner</b> {[bout.protagonistId, ...bout.bossFight.corner].map((id: string) => sagaNames.fighter(id)).join(" / ")} · tag in during the fight</p> : null}
     {prizes && <p className="saga-prize-line"><b>Win prize</b> pick one: {prizes}</p>}
     <BoutDecks decks={bout.decks} added={yourSeat.deck ?? []} you={you.name} them={them.name} />
-    <p className="saga-odds-line" role="status">{odds ? <>Odds if Auto fights: <b>{pct(odds.win)}</b>{odds.win > 0 ? (odds.hpLost > 0 ? ` · about −${odds.hpLost} HP on a win` : " · no HP lost on a win") : ""}</> : failed ? "Odds unavailable in this browser." : "Measuring the odds…"}</p>
+    <p className="saga-odds-line" role="status">{odds ? <>Odds if Auto fights: <b>{percent(odds.win)}</b>{odds.win > 0 ? (odds.hpLost > 0 ? ` · about −${odds.hpLost} HP on a win` : " · no HP lost on a win") : ""}</> : failed ? "Odds unavailable in this browser." : "Measuring the odds…"}</p>
     <details className="saga-decks">
       <summary><b>Career Merit</b> <span>{merit.replay ?? "Paid per eligible bout"}</span></summary>
       <p className="saga-note">Win or lose, a bout earns Merit after {merit.minRounds} completed rounds.{merit.autoRate ? ` ${merit.autoRate}` : ""} Story bouts are exempt from the Timesheet.</p>
