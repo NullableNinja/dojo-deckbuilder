@@ -37,6 +37,6 @@ test("in the screen the drawer is a two-column grid the body scrolls, not a side
 
 test("phone-screens checks a screen with no action row for its scroll alone", () => {
   const check = read("scripts/check/phone-screens.mjs");
-  assert.match(check, /"#personnel"\]/);
+  assert.match(check, /\{ hash: "#personnel" \},/);
   assert.match(check, /if \(fit\.noAction\) \{ if \(!fit\.reachesEnd\) failures\.push/);
 });
