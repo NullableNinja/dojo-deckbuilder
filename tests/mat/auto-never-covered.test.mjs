@@ -1,7 +1,7 @@
 // Auto is never covered on the mat (lead, Dec 22; owner priority B): the scene reveal and the decision sheets cover the
-// AUTO button, so each offers "Let Auto play" itself. A decision waiting on the player is answered with the engine's
-// default first (defaultAnswerFor), then Auto takes the seat; a reveal on screen is dropped once Auto has it. A bout
-// started on Auto from the first scene needs no tap at all.
+// AUTO button, so each offers "Let Auto play" itself. Auto takes the seat and answers a decision waiting on the player
+// with its own judgement, exactly as if it had held the seat from the start; a reveal on screen is dropped once Auto
+// has it. A bout started on Auto from the first scene needs no tap at all.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -11,7 +11,10 @@ import { hostHook } from "../helpers/hook-host.mjs";
 const { EngineSession } = await import("../../app/mat/engine-session.ts");
 const { withEdition } = await import("../../app/play/editions.ts");
 const { autoController } = await import("../../engine/seat-control.mjs");
-const { defaultAnswerFor, handToAuto, personToAct } = await import("../../app/mat/auto-battle-controls.ts");
+const { handToAuto, personToAct } = await import("../../app/mat/auto-battle-controls.ts");
+const { AUTO_STYLES } = await import("../../app/mat/auto-styles.ts");
+const { controllerPolicies } = await import("../../engine/seat-control.mjs");
+const { cloneGame } = await import("../../engine/game-clone.mjs");
 const { useSceneRevealQueue } = await import("../../app/mat/scene-reveal-queue.ts");
 const { useState } = await import("react");
 
@@ -44,23 +47,29 @@ test("a bout on Auto from the first scene plays to its end with no tap: no revea
   assert.notEqual(session.game.winner, null, "the bout ended with no input");
 });
 
-test("Let Auto play from a decision: the engine's default answers it, then Auto plays to the end untouched", () => {
+test("Let Auto play from a decision: Auto answers it with its own judgement, then plays to the end untouched", () => {
   let session = null;
   for (let seed = 1; seed < 40 && !session; seed += 1) session = untilPlayerDecides(bout(seed));
   assert.ok(session, "a hand-played bout reaches a decision of the player's");
-  const pending = session.game.pendingChoice;
-  const answer = defaultAnswerFor(session, 0);
-  assert.equal(answer, session.game.defaultChoice().optionId, "the default the engine gives this decision");
-  assert.ok(pending.options.some((option) => option.id === answer), "one of the decision's own options");
-  assert.equal(defaultAnswerFor(session, 1), null, "nothing waits on the other seat");
-  assert.ok(session.choose(answer), "the mat files it");
-  assert.ok(handToAuto(session, 0, "balanced"), "then Auto takes the seat");
+  // What Auto, holding the seat from the start, would answer here (read on a copy, as the mat's preview does).
+  const policy = controllerPolicies({ computer: null, styles: AUTO_STYLES })({ kind: "auto", style: "balanced" });
+  const copy = cloneGame(session.game);
+  copy.events = session.game.events.slice();
+  if (session.game.shuffleStats) copy.shuffleStats = structuredClone(session.game.shuffleStats);
+  const autosAnswer = policy.chooseChoice(copy, copy.pendingChoice).optionId;
+  const decided = session.decisions.length;
+
+  assert.ok(handToAuto(session, 0, "balanced"), "Auto takes the seat with the decision still open");
+  assert.equal(personToAct(session, 0), false, "the decision is no longer the player's");
+  session.stepBots(1);
+  const answered = session.decisions[decided];
+  assert.equal(answered?.kind, "choice");
+  assert.equal(answered.optionId, autosAnswer, "Auto's own answer, the one it gives holding the seat from the start");
   for (let step = 0; step < 6000 && session.game.winner === null; step += 1) {
     assert.equal(personToAct(session, 0), false, "no later decision waits on the player");
     session.stepBots(1);
   }
   assert.notEqual(session.game.winner, null);
-  assert.equal(defaultAnswerFor(session, 0), null, "a finished match has nothing to answer");
 });
 
 test("a reveal on screen is dropped once Auto has the seat; one queued during the face-off too", () => {
@@ -76,5 +85,5 @@ test("a reveal on screen is dropped once Auto has the seat; one queued during th
 test("the reveal, the choice sheet and the Combo draft each offer Let Auto play from the mat", () => {
   const table = readFileSync(new URL("../../app/mat/match-table.tsx", import.meta.url), "utf8");
   assert.equal((table.match(/onAuto=\{autoFromHere\}/g) ?? []).length, 3, "SceneReveal, ComboOfferSheet and ChoiceDialog");
-  assert.match(table, /const answer = defaultAnswerFor\(session, HUMAN\);\s*if \(answer\) choose\(answer\);\s*setSceneReveal\(null\);\s*auto\.start\(auto\.layer\.initialStyle\);/);
+  assert.match(table, /const autoFromHere = auto\.allowed && !autoOn && !over \? \(\) => \{ setSceneReveal\(null\); auto\.start\(auto\.layer\.initialStyle\); \} : undefined;/, "nothing is answered for the player: Auto decides");
 });

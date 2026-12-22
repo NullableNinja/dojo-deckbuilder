@@ -69,7 +69,7 @@ import { useLockNotice } from "./use-lock-notice";
 import { HAND_WINDOWS } from "../../engine/why-not.mjs";
 import { usePaperToast } from "../ui/paper-toast-context";
 import { AutoButton, AutoFinishedCard, AutoLogLines, AutoSeatLayer, AutoTakeOverBar, LeaveMatSheet, useAutoSeat } from "./auto-battle-ui";
-import { autoFightLog, autoStyleOf, beatAtSpeed, defaultAnswerFor } from "./auto-battle-controls.ts";
+import { autoFightLog, autoStyleOf, beatAtSpeed } from "./auto-battle-controls.ts";
 import "./match-hand.css";
 import "./hp-bar.css";
 import "./ffa-ring.css";
@@ -332,15 +332,10 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     const timer = window.setTimeout(() => { headingFocused.current = true; headingRef.current?.focus(); }, 120);
     return () => window.clearTimeout(timer);
   }, [restarted, facingOff, packOpen, sceneReveal]);
-  // A reveal or a decision sheet covers the AUTO button, so each offers "Let Auto play" itself: a decision waiting on the
-  // player is answered with the engine's default (the one the player would leave in place), then Auto takes the seat in
-  // the style it played last.
-  const autoFromHere = auto.allowed && !autoOn && !over ? () => {
-    const answer = defaultAnswerFor(session, HUMAN);
-    if (answer) choose(answer);
-    setSceneReveal(null);
-    auto.start(auto.layer.initialStyle);
-  } : undefined;
+  // A reveal or a decision sheet covers the AUTO button, so each offers "Let Auto play" itself. Auto takes the seat in
+  // the style it played last; a decision waiting on the player is then Auto's to answer, with its own judgement, so the
+  // bout goes on exactly as if Auto had held the seat from the start.
+  const autoFromHere = auto.allowed && !autoOn && !over ? () => { setSceneReveal(null); auto.start(auto.layer.initialStyle); } : undefined;
   /** "Leave the mat": with the match still on and a save to keep, ask first (hand it to Auto, keep it, abandon). */
   const requestLeave = () => { if (onKeep && !over) setLeaveOpen(true); else onExit(); };
   const reference = onKeep && !autoOn && !over ? () => { onSave(session); openMatchReference(); } : undefined;

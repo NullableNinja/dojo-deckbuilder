@@ -21,7 +21,7 @@ const ZONE_LETTER: Record<string, string> = { High: "H", Mid: "M", Low: "L" };
  * Tab stays inside. It cannot be dismissed and has no Back: the engine allows no cancel, the game needs an answer.
  * Each option carries a spotlight hook (data-tour="choice-option", its id as data-tour-value) so a guided tour can light
  * the one it asks for; outside a tour the hooks do nothing. The sheet covers the mat's AUTO button, so when Auto may take
- * the seat it offers "Let Auto play" (`onAuto`: the parent answers this decision with the engine's default first).
+ * the seat it offers "Let Auto play" (`onAuto`): Auto takes the seat and answers this decision with its own judgement.
  */
 export function ChoiceDialog({ game, pending, zones, onChoose, onAuto }: { game: EngineGame; pending: EnginePending; zones: PreviewLine["zones"] | null; onChoose: (optionId: string) => void; onAuto?: () => void }) {
   const { me: HUMAN } = useSeats();
@@ -68,7 +68,7 @@ export function ChoiceDialog({ game, pending, zones, onChoose, onAuto }: { game:
           <kbd aria-hidden="true">{key(option)}</kbd>
         </button>; })}</div>}
       {(secondary.length > 0 || onAuto) && <footer className="qd-choice__secondary">{secondary.map((option) => <button type="button" key={option.id} onClick={tap(option.id)} aria-keyshortcuts={String(key(option))}>{option.label}<kbd aria-hidden="true">{key(option)}</kbd></button>)}
-        {onAuto && <button type="button" className="qd-choice__auto" onClick={onAuto}>Let Auto play<small>Auto answers this with the default</small></button>}</footer>}
+        {onAuto && <button type="button" className="qd-choice__auto" onClick={onAuto}>Let Auto play<small>Auto decides this and plays on</small></button>}</footer>}
     </section>
   </div>;
 }
