@@ -1,0 +1,16 @@
+/* Home's goal line (app/home/home-goal.tsx): one 44px row under the Merit strip, a brass bar and the words, then an
+   "Ahead" button. Tokens only, so light (brass on paper) and dark (brass on the raised surface) come from one rule. */
+@layer components {
+  /* min-width: 0 lets the one-row words ellipsize instead of widening Home's column. */
+  .next-goal { display: flex; align-items: stretch; gap: 8px; min-width: 0; max-width: 100%; margin-block: 8px; }
+  .next-goal-line { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; min-height: 44px; padding: 0 12px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); text-decoration: none; }
+  .next-goal-words { min-width: 0; overflow: hidden; font-size: 14px; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+  .next-goal-words small { color: var(--pf-ink-soft); font-size: 13px; }
+  .next-goal-bar { position: relative; flex: 0 0 56px; height: 8px; overflow: hidden; background: var(--pf-surface-dim); border: 1px solid var(--pf-line-strong); border-radius: 999px; }
+  .next-goal-bar i { position: absolute; inset: 0 auto 0 0; background: var(--pf-brass); }
+  .next-goal-ahead { min-width: 64px; min-height: 44px; padding: 0 12px; color: var(--pf-brass-text); background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 700 13px/1 var(--pf-label); text-transform: uppercase; letter-spacing: .06em; cursor: pointer; }
+  :is(.next-goal-line, .next-goal-ahead):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .next-goal-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .next-goal-list a { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 4px 10px; min-height: 44px; padding: 8px 10px; color: var(--pf-ink); border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); text-decoration: none; }
+  .next-goal-list small { grid-column: 2; color: var(--pf-ink-soft); }
+}
