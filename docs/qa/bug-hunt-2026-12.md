@@ -224,9 +224,9 @@ device's ledger source. Two devices that file the same receipt (today's Job Boar
 Quarterly Review week, a Story grant, a match finished after a sync) each book it, and a merge adds both. Merit does
 not double: it merges as a pair from the copy with the larger lifetime total. The likely fix is the #123/#158 pattern:
 book each receipt's wallet items to a source named by the receipt (`receipt:<id>`), so a merge counts it once. The six
-cases now pass. The fix books each receipt's items to `receipt:<day>:<hash of the id>`, about 90 bytes whatever the
+cases now pass. The fix books each receipt's items to `receipt:<hash of the id>`, about 90 bytes whatever the
 id's length (a test holds it under 100). The newest 1,024 stay live and older days fold into one `receipt-archive` that
-records its last day, so a merge counts a receipt once at most (docs/decisions/bug-hunt-receipts.md, BH-RS-4). The
+records its last day, so a merge counts a receipt once at most (docs/decisions/bug-hunt-receipts.md, BH-RS-4); sources are named by the receipt alone, with the day inside (BH-RS-2), and the career schema is 5 (BH-RS-8). The
 stub exchange books to one `stub-exchange` source, so neither grows past a bound.
 
 ## Spend-door sweep: a spend must be charged once and never lost (tests only, findings not fixed)

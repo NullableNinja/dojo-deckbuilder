@@ -5,7 +5,7 @@
  */
 import { EVENT_CARD } from "./earn-rules.mjs";
 import { weeklyMilestones } from "./weekly-milestones.mjs";
-import { RECEIPT_ARCHIVE, mergeArchives, receiptTarget, settleReceipts } from "./receipt-ledger.mjs";
+import { RECEIPT_ARCHIVE, mergeArchives, receiptTarget, settleReceipts, stampReceiptDay, withReceiptDays } from "./receipt-ledger.mjs";
 
 export const TICKET = "booster-ticket";
 export const STUB = "ticket-stub";
@@ -53,9 +53,11 @@ export const STUB_EXCHANGE_SOURCE = "stub-exchange";
  */
 export function bookReceipt(before, after, receiptId, at = null) {
   const opened = bookWallet(before);
-  const booked = bookWallet({ ...after, ledger: opened.ledger }, receiptTarget(opened.ledger, receiptId, at));
-  const settled = settleReceipts(booked.ledger);
-  return settled === booked.ledger ? booked : { ...booked, ledger: sortedObject(settled) };
+  const target = receiptTarget(opened.ledger, receiptId, at);
+  const booked = bookWallet({ ...after, ledger: opened.ledger }, target.source);
+  const dated = stampReceiptDay(booked.ledger, target.source, target.day);
+  const settled = settleReceipts(dated);
+  return settled === booked.ledger ? booked : { ...booked, ledger: settled === dated ? dated : sortedObject(settled) };
 }
 
 /**
@@ -70,6 +72,17 @@ export function milestoneSource(key) {
 
 export function sortedObject(object) {
   return Object.fromEntries(Object.entries(object).sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0)));
+}
+
+/** `object` (already in key order) with `key` set: in place when it is there, else put in its sorted place (no re-sort). */
+function withSortedKey(object, key, value) {
+  if (key in object) return { ...object, [key]: value };
+  const entries = Object.entries(object);
+  let low = 0;
+  let high = entries.length;
+  while (low < high) { const middle = (low + high) >> 1; if (entries[middle][0] < key) low = middle + 1; else high = middle; }
+  entries.splice(low, 0, [key, value]);
+  return Object.fromEntries(entries);
 }
 
 export function currenciesOf(...wallets) {
@@ -126,8 +139,8 @@ export function bookWallet(state, source = sourceOf(state)) {
   const entry = opened.ledger[source] ?? { earned: {}, spent: {} };
   const add = (totals, more) => sortedObject(Object.fromEntries(currenciesOf(totals, more).map((currency) => [currency, (totals[currency] ?? 0) + (more[currency] ?? 0)])));
   const booked = { ...entry, earned: add(entry.earned, change.earned), spent: add(entry.spent, change.spent) };
-  // An existing source keeps its place, so the ledger is re-sorted only when a new source joins it.
-  const ledger = source in opened.ledger ? { ...opened.ledger, [source]: booked } : sortedObject({ ...opened.ledger, [source]: booked });
+  // The ledger stays in key order: a new source is put in its place, never by re-sorting the whole ledger.
+  const ledger = withSortedKey(opened.ledger, source, booked);
   return { ...opened, ledger, wallet: walletOfLedger(ledger, opened.wallet) };
 }
 
@@ -142,7 +155,8 @@ export function mergeLedgers(left, right) {
     spent: sortedObject(mergeCounts(left[source]?.spent, right[source]?.spent)),
   }]));
   const archive = mergeArchives(left[RECEIPT_ARCHIVE], right[RECEIPT_ARCHIVE]);
-  return sortedObject(settleReceipts(archive ? { ...merged, [RECEIPT_ARCHIVE]: archive } : merged));
+  const dated = withReceiptDays(merged, left, right);
+  return sortedObject(settleReceipts(archive ? { ...dated, [RECEIPT_ARCHIVE]: archive } : dated));
 }
 
 /** The wallet a ledger holds, with every currency either side named (never below zero). */

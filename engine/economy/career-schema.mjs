@@ -12,8 +12,12 @@ import { STARTER_SOURCE, STUB, TICKET, addWallet, bookWallet, creditMerit, miles
  * under the device, so a copy from each merged would pay every milestone twice: the schema-3 guard stops that build
  * from syncing a schema-4 career, and a schema-3 career moves its milestone rewards once on the way in
  * (migrations.mjs migrateMilestoneLedger), never adding to the balance.
+ * 5: each receipt's wallet items on their own ledger source, the oldest folded into an archive with its last day
+ * (receipt-ledger.mjs). A schema-4 build would merge an archive by the larger total and drop its day, and book receipts
+ * under the device: its guard stops it from merging or syncing a schema-5 career (it keeps the newer copy untouched).
+ * A schema-4 career needs nothing on the way in: what it booked under its devices stays there.
  */
-export const CAREER_SCHEMA = 4;
+export const CAREER_SCHEMA = 5;
 /** The version of the one-collection migration (cut-over M10), kept on the career as `collectionMigration.version`. */
 export const COLLECTION_MIGRATION = 1;
 const QUARTERS = [25, 50, 75];
