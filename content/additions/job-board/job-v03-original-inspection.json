@@ -5,6 +5,10 @@
   "client": "DDB-CHR-CORE-021",
   "opponent": "DDB-CHR-CORE-016",
   "brief": "Lin needs a witness to carry a signed original to the desk. Ink Fist has agreed to a practice bout so both parties can record the handoff.",
+  "twist": {
+    "opponentHp": 12,
+    "yourFocus": 1
+  },
   "requires": {
     "worldFlag": "world.original-inspection"
   }
