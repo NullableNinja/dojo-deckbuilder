@@ -2,6 +2,10 @@
   "$comment": "The Daily Bout's challenge types (docs/design/daily-bout-v2.md). Each day's bout is built around one collectible card: the player starts with it and must use it. A type's `brief` names the day's card as {card} (filled in by app/today/daily-challenge.ts challengeBrief). A type says which cards it fits (`fits`: subtypes and placements; left out, every card), how the bout is set up (`setup`, written as an engine/positions.mjs position by engine/daily/challenge.mjs) and what meets it (`goal`, checked generically from the finished game). `rotation` tells scripts/build/build-daily-rotation.mjs how many cycles to prove and how many seeds to try per type. Nothing here names a card.",
   "schemaVersion": 1,
   "rotation": { "cycles": 2, "attemptsPerType": 6, "difficulty": "certified", "sceneCopies": 3 },
+  "weekPage": {
+    "$comment": "The week's binder page (docs/decisions/daily-bout-week-page.md): each Daily Bout card a player earns slots into the pocket for its day, Monday to Sunday. Filing certifyAt of the week's seven cards certifies the page once a week through the earn rule named here (content/packs.json earnRules.ideas), whose `enabled` is also the page's switch: off, the page is not shown and nothing is paid.",
+    "certifyAt": 5, "earnRule": "daily-bout-week"
+  },
   "types": [
     {
       "id": "field-test",
