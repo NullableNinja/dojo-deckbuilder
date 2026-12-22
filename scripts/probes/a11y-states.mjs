@@ -102,9 +102,9 @@ function ladderSaveEndingIn(outcome) {
 
 const button = (page, name) => page.getByRole("button", { name }).filter({ visible: true }).first();
 
-/** The receipt's "Arc complete" opens the arc's celebration. */
+/** The receipt's "See the arc" opens the arc's celebration. */
 async function openArcComplete(page) {
-  await button(page, "Arc complete").click({ timeout: 10_000 });
+  await button(page, "See the arc").click({ timeout: 10_000 });
   await button(page, "Back to the Saga").waitFor({ timeout: 15_000 });
 }
 

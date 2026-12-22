@@ -1,13 +1,13 @@
 // A fighter's Personnel Track (docs/design/gold-stars-fighter-track.md): their own ladder of permanent upgrades, one
 // level at a time for Gold Stars, shown as five promotion ranks of two levels (docs/design/fighter-ranks-study.md).
 // A rank ladder sits on top; the rank being worked toward is open level by level, every other rank is one line, and a
-// stamp marks a rank-up. Also the Specialty pick once it is filed (changed for free between matches), the button that
+// stamp marks a rank-up. Also the Specialty and Cross-Training picks once filed (changed for free between matches), the button that
 // files the next level, and the way to return Gold Stars spent in this visit. Story Mode's Gold Stars for the
 // fighter's own case are spent on their track first. Shown on the fighter's Personnel File and on the Forge's Upgrade
 // a fighter screen. Every change goes through app/forge/workshop.ts; the caller keeps it and announces it.
 import { useId, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { availableFor, chooseSpecialty, completesRank, fileTrackLevel, filedLabel, filedLine, nextRankAt, nextTrackLevel, rankAt, returnable, returnSpend, specialtyOf, trackCosmetics, trackLevel, trackLevels, trackRanks, UPGRADE_RULES, type RankInfo, type StampWallet, type TrackLevel, type Workshop, type WorkshopResult } from "../forge/workshop";
+import { availableFor, chooseSpecialty, completesRank, fileTrackLevel, filedLabel, filedLine, nextRankAt, nextTrackLevel, openChoices, playedChoice, rankAt, returnable, returnSpend, trackCosmetics, trackLevel, trackLevels, trackRanks, UPGRADE_RULES, type RankInfo, type StampWallet, type TrackLevel, type Workshop, type WorkshopResult } from "../forge/workshop";
 import { WORKSHOP_VISIT } from "../forge/workshop-store";
 import { BrassStamp } from "../forge/workshop-stamp";
 import "../forge/workshop.css";
@@ -95,15 +95,41 @@ function RankedLevels({ workshop, fighter, seals, level }: { workshop: Workshop;
   </ol>;
 }
 
-type SpecialtyChoice = NonNullable<TrackLevel["choices"]>[number];
-function SpecialtyPicker({ name, choices, filed, specialty, picked, onPick }: { name: string; choices: SpecialtyChoice[]; filed: boolean; specialty: string | null; picked: string | null; onPick: (stat: string) => void }) {
+type TrackChoice = NonNullable<TrackLevel["choices"]>[number];
+/** A level's picks: the one it plays marked once it is filed (changed for free), or the one to file it with. */
+function ChoicePicker({ name, label, choices, filed, current, picked, onPick }: { name: string; label: string; choices: TrackChoice[]; filed: boolean; current: string | null; picked: string | null; onPick: (stat: string) => void }) {
   return <fieldset className="workshop-options">
-    <legend className="workshop-legend">{filed ? "Specialty (change it for free between matches)" : "Pick a Specialty"}</legend>
-    {choices.map((choice) => <label key={choice.id} className="workshop-option" data-current={(filed && specialty === choice.stat) || undefined}>
+    <legend className="workshop-legend">{filed ? `${label} (change it for free between matches)` : `Pick: ${label}`}</legend>
+    {choices.map((choice) => <label key={choice.id} className="workshop-option" data-current={(filed && current === choice.stat) || undefined}>
       <input type="radio" name={name} value={choice.stat} checked={picked === choice.stat} onChange={() => onPick(choice.stat)} />
       <span><strong>{choice.label}</strong> <small>{choice.stat}</small><br /><span className="workshop-option__line">{choice.line}</span></span>
     </label>)}
   </fieldset>;
+}
+
+/**
+ * The pickers of each filed level with choices (changed for free: a change is kept at once) and of the next level when
+ * it offers one (the pick it is filed with).
+ */
+function TrackPicks({ name, fighter, workshop, level, next, picked, onPickNext, onChange }: { name: string; fighter: Props["fighter"]; workshop: Workshop; level: number; next: TrackLevel | null; picked: string | null; onPickNext: (stat: string) => void; onChange: Props["onChange"] }) {
+  const offerings = trackLevels().filter((entry) => entry.choices?.length && (entry.level <= level || entry.id === next?.id));
+  const played = (record: Workshop, offering: TrackLevel) => playedChoice(record, fighter.catalogId, offering);
+  const choose = (offering: TrackLevel, stat: string) => {
+    if (offering.level > level) { onPickNext(stat); return; }
+    if (stat === played(workshop, offering)?.stat) return;
+    const result = chooseSpecialty(workshop, fighter.catalogId, stat, offering.id);
+    // A later pick that matched the new stat plays its first choice now (never the same edge twice): say so.
+    const moved = offerings.filter((later) => later.level > offering.level && later.level <= level).flatMap((later) => {
+      const after = played(result.workshop, later);
+      return after && after.stat !== played(workshop, later)?.stat ? [` ${later.label} is now ${after.label}.`] : [];
+    });
+    onChange(result, `${fighter.name}'s ${offering.label} is now ${offering.choices?.find((choice) => choice.stat === stat)?.label}.${moved.join("")}`);
+  };
+  return <>{offerings.map((offering) => {
+    const filed = offering.level <= level;
+    const current = filed ? played(workshop, offering)?.stat ?? null : null;
+    return <ChoicePicker key={offering.id} name={`${name}-${offering.id}`} label={offering.label} choices={openChoices(workshop, fighter.catalogId, offering)} filed={filed} current={current} picked={filed ? current : picked} onPick={(stat) => choose(offering, stat)} />;
+  })}</>;
 }
 
 export function FighterTrack({ fighter, workshop, wallet, seals, onChange, actionsInto }: Props) {
@@ -111,10 +137,10 @@ export function FighterTrack({ fighter, workshop, wallet, seals, onChange, actio
   const levels = trackLevels();
   const level = trackLevel(workshop, fighter.catalogId);
   const next = nextTrackLevel(workshop, fighter.catalogId);
-  const offering = levels.find((entry) => entry.choices?.length);
-  const specialty = specialtyOf(workshop, fighter.catalogId);
-  const [picked, setPicked] = useState<string | null>(specialty);
   const choosing = Boolean(next?.choices?.length);
+  const [nextPick, setNextPick] = useState<string | null>(null);
+  const nextChoices = next && choosing ? openChoices(workshop, fighter.catalogId, next) : [];
+  const picked = nextChoices.find((choice) => choice.stat === nextPick)?.stat ?? nextChoices[0]?.stat ?? null;
   // Story Mode's Gold Stars for this fighter's case count here first; the rest of the wallet after them.
   const own = wallet.earmarked[fighter.catalogId] ?? 0;
   const have = availableFor(wallet, fighter.catalogId);
@@ -132,12 +158,7 @@ export function FighterTrack({ fighter, workshop, wallet, seals, onChange, actio
     setPromoted(rankUp);
     onChange(result, `${rankUp ? `Promoted: ${fighter.name} is now ${rankUp}. ` : ""}${fighter.name}: level ${next.level}, ${next.label}, filed. ${stars(next.price)} spent.`);
   };
-  const choose = (stat: string) => {
-    setPicked(stat);
-    if (offering && level >= offering.level && stat !== specialty) onChange(chooseSpecialty(workshop, fighter.catalogId, stat), `${fighter.name}'s Specialty is now ${offering.choices?.find((choice) => choice.stat === stat)?.label}.`);
-  };
   const giveBack = () => { setPromoted(null); onChange(returnSpend(workshop, "track", fighter.catalogId, WORKSHOP_VISIT), `Gold Stars returned. ${fighter.name} is back to level ${level - 1}.`); };
-  const showChoices = offering && (level >= offering.level || choosing);
 
   return <section className="workshop-fighter track" aria-labelledby={`${id}-title`} data-open={level > 0 || undefined}>
     <header className="workshop-fighter__head">
@@ -153,7 +174,7 @@ export function FighterTrack({ fighter, workshop, wallet, seals, onChange, actio
     {promoted && <p className="rank-up" data-rank={promoted}><span aria-hidden="true">Promoted</span> <b>{promoted}</b></p>}
     <RankLadder ranks={ranks} level={level} fighter={fighter.name} />
     <p className="workshop-line" id={`${id}-status`}>{next ? `${rank.title}, level ${level} of ${levels.length}. Next: ${next.label}${working ? ` toward ${working.title}` : ""}, ${stars(next.price)} (you have ${have}${own ? `, ${own} of them from ${fighter.name}'s Story case` : ""}).` : `${rank.title}: every level filed.`}</p>
-    {showChoices && offering?.choices && <SpecialtyPicker name={`${id}-specialty`} choices={offering.choices} filed={level >= offering.level} specialty={specialty} picked={picked} onPick={choose} />}
+    <TrackPicks name={id} fighter={fighter} workshop={workshop} level={level} next={next} picked={picked} onPickNext={setNextPick} onChange={onChange} />
     {placed(actionsInto, <div className="workshop-actions">
       {next && <button type="button" className="button primary" aria-disabled={Boolean(blocked) || undefined} aria-describedby={`${id}-status ${id}-why`} onClick={file}>File level {next.level}: {next.label} · {stars(next.price)}</button>}
       {returnable(workshop, "track", fighter.catalogId, WORKSHOP_VISIT) && <button type="button" className="button ghost" onClick={giveBack}>Return level {level}'s Gold Stars</button>}
