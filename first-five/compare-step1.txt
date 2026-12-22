@@ -1,0 +1,13 @@
+✗ home-new-desktop-dark.png: 1159764 of 5184000 pixels differ, in 2029x1524 at 804,222
+✗ home-new-desktop-light.png: 1159934 of 5184000 pixels differ, in 2029x1524 at 804,222
+✗ home-new-phone-360-dark.png: 303138 of 1152000 pixels differ, in 720x644 at 0,956
+✗ home-new-phone-360-light.png: 303934 of 1152000 pixels differ, in 720x644 at 0,956
+✗ home-new-phone-390-dark.png: 371178 of 1316640 pixels differ, in 780x676 at 0,1012
+✗ home-new-phone-390-light.png: 371893 of 1316640 pixels differ, in 780x676 at 0,1012
+✗ home-new-phone-412-dark.png: 870788 of 1507920 pixels differ, in 824x1420 at 0,410
+✗ home-new-phone-412-light.png: 870788 of 1507920 pixels differ, in 824x1420 at 0,410
+✗ home-new-phone-landscape-dark.png: 666656 of 1316640 pixels differ, in 1480x622 at 208,158
+✗ home-new-phone-landscape-light.png: 675114 of 1316640 pixels differ, in 1480x622 at 208,158
+✗ home-new-tablet-dark.png: 1123857 of 3870400 pixels differ, in 1420x2096 at 184,222
+✗ home-new-tablet-light.png: 1124027 of 3870400 pixels differ, in 1420x2096 at 184,222
+0 identical, 12 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/f5/shots/after-step1-diff
