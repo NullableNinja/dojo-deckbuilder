@@ -19,6 +19,8 @@
 //     handle (44px+, a pointer target outside the tab and reading order: the × is the keyboard's) closes it by a tap
 //     or a drag down, focus back on the badge.
 //   - a sheet opened over a bout playing in the live pop-up never shuts the pop-up out (scripts/check/live-bout-over-modal.mjs).
+//   - with nothing standing, every card of the phone hand is on screen and in reach, and Orientation's hand step lights
+//     a card a tap at its centre stands up (scripts/check/idle-hand.mjs).
 //
 //   npm run build && npm run shell:check   (build and check with the same GITHUB_REPOSITORY, or neither)
 //   npm run shell:check -- --base http://localhost:4700/dojo-deckbuilder/   (an already running server)
@@ -29,6 +31,7 @@ import { pagesBase } from "../lib/pages-base.mjs";
 
 import { checkPinnedDocks } from "./pinned-docks.mjs";
 import { checkStandingCard } from "./mat-stand.mjs";
+import { checkIdleHand } from "./idle-hand.mjs";
 import { checkLiveBoutOverModal } from "./live-bout-over-modal.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -71,6 +74,7 @@ const failures = [];
 const browser = await chromium.launch();
 let dockControls = 0;
 let stands = 0;
+let idleHands = 0;
 let liveBoutViews = 0;
 try {
   for (const [width, height] of SIZES) for (const theme of THEMES) {
@@ -257,6 +261,8 @@ try {
   dockControls = await checkPinnedDocks(browser, server.base, failures);
   // The standing card never hides the hand (mat-clunky PR 1): scripts/check/mat-stand.mjs.
   stands = await checkStandingCard(browser, server.base, failures);
+  // With nothing standing, every card of the hand is on screen and in reach: scripts/check/idle-hand.mjs.
+  idleHands = await checkIdleHand(browser, server.base, failures);
   // A sheet opened over a bout playing in the live pop-up never shuts it out: scripts/check/live-bout-over-modal.mjs.
   liveBoutViews = await checkLiveBoutOverModal(browser, server.base, failures);
 } finally {
@@ -264,4 +270,4 @@ try {
   server.stop();
 }
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
-console.log(`shell check: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, all clear`);
+console.log(`shell check: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${idleHands} idle hands in reach, all clear`);

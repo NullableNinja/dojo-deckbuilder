@@ -1,0 +1,98 @@
+// The phone hand with nothing standing (app/mat/hand-layouts.ts; docs/decisions/landscape-idle-hand.md). Sideways the
+// hand is a 238px column beside the action column at 844x390, and its spotlight fits it: every card a finger and the
+// tour can reach, nothing under the action column. Upright, no card's corner leaves the screen. While a card stands,
+// the slots are exactly what they were (pinned).
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { fitCardWidth, handCardWidth, spotlightSlots } from "../../app/mat/hand-layouts.ts";
+
+const MIN_TAP_AREA = 44 * 44;
+/** The 844x390 hand column's fan (238px wide) and the room under Hand list's row (the hand's inner height). */
+const SIDEWAYS = { width: 238, room: 268 };
+
+/** A slot's card as the mat's CSS draws it: a 5:7 card turned and scaled about its foot, its foot `drop + 4` below the
+ *  fan's (phone-mat.css, the spotlight's `.pm-slot` transform). Corners are relative to the fan's foot, at its centre. */
+function corners(slot, cardWidth) {
+  const scale = slot.scale ?? 1, turn = slot.rotate * Math.PI / 180, tall = cardWidth * 1.4;
+  return [[-cardWidth / 2, -tall], [cardWidth / 2, -tall], [cardWidth / 2, 0], [-cardWidth / 2, 0]].map(([u, v]) => {
+    const x = u * scale, y = v * scale;
+    return [x * Math.cos(turn) - y * Math.sin(turn) + slot.x, x * Math.sin(turn) + y * Math.cos(turn) + slot.drop + 4];
+  });
+}
+
+const inside = (polygon, [x, y]) => {
+  let hit = false;
+  for (let a = 0, b = polygon.length - 1; a < polygon.length; b = a, a += 1) {
+    const [xa, ya] = polygon[a], [xb, yb] = polygon[b];
+    if ((ya > y) !== (yb > y) && x < (xb - xa) * (y - ya) / (yb - ya) + xa) hit = !hit;
+  }
+  return hit;
+};
+
+/** Each card's box, the area a tap lands on it (every 1px, above the screen's foot), whether one of the tour's three
+ *  points is its own (app/learn/tour/spotlight-overlay.tsx `reachable`), and whether, lit (lifted to the front), a tap
+ *  at its centre lands on it. */
+function measureHand(slots, cardWidth) {
+  const cards = slots.map((slot, index) => ({ index, z: slot.z ?? index + 1, polygon: corners(slot, cardWidth) }));
+  const topAt = (point, lit = -1) => cards.filter((card) => inside(card.polygon, point)).sort((a, b) => (b.index === lit ? 1e9 : b.z) - (a.index === lit ? 1e9 : a.z))[0]?.index ?? -1;
+  return cards.map((card) => {
+    const xs = card.polygon.map(([x]) => x), ys = card.polygon.map(([, y]) => y);
+    const box = { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
+    let hits = 0;
+    for (let x = Math.ceil(box.left) + .5; x < box.right; x += 1) for (let y = Math.ceil(box.top) + .5; y < Math.min(0, box.bottom); y += 1) if (topAt([x, y]) === card.index) hits += 1;
+    const at = (fx, fy) => [box.left + (box.right - box.left) * fx, box.top + (box.bottom - box.top) * fy];
+    return { ...box, tap: hits, tour: [[.5, .5], [.25, .25], [.75, .25]].some(([fx, fy]) => topAt(at(fx, fy)) === card.index), litCentre: topAt(at(.5, .5), card.index) === card.index };
+  });
+}
+
+test("sideways, every idle hand of 5, 6 and 7 cards fits the 844x390 column wherever its upright card stands", () => {
+  for (const count of [5, 6, 7]) {
+    const cardWidth = fitCardWidth("spotlight", handCardWidth("spotlight", SIDEWAYS.width, count), SIDEWAYS.room, { width: SIDEWAYS.width, count });
+    for (let at = 0; at < count; at += 1) {
+      measureHand(spotlightSlots(count, at, SIDEWAYS.width, cardWidth, { sideways: true }), cardWidth).forEach((card, index) => {
+        const where = `${count} cards, card ${index + 1} of ${count}, upright ${at + 1}, ${cardWidth}px wide`;
+        assert.ok(card.tour, `${where}: one of the tour's three points is uncovered`);
+        assert.ok(card.tap >= MIN_TAP_AREA, `${where}: ${card.tap}px² to tap (needs ${MIN_TAP_AREA})`);
+        assert.ok(card.left >= -SIDEWAYS.width / 2 && card.right <= SIDEWAYS.width / 2, `${where}: inside the column, off the action column (${card.left.toFixed(1)}..${card.right.toFixed(1)})`);
+        assert.ok(card.litCentre, `${where}: lit, a tap at its centre lands on it`);
+      });
+    }
+  }
+});
+
+test("sideways the cards shrink to fit the column's width as well as its height, the same width wherever the upright card stands", () => {
+  const widths = [5, 6, 7].map((count) => fitCardWidth("spotlight", 128, SIDEWAYS.room, { width: SIDEWAYS.width, count }));
+  assert.ok(widths.every((width) => width < 127), `narrower than the height-bound 127px: ${widths}`);
+  assert.ok(widths[0] >= widths[1] && widths[1] >= widths[2], `a bigger hand, smaller cards: ${widths}`);
+  assert.ok(widths[2] >= 80, `seven cards still read: ${widths[2]}px`);
+  assert.equal(fitCardWidth("spotlight", 128, SIDEWAYS.room), 128, "a card standing (no width to fit): the height alone");
+  assert.equal(fitCardWidth("rail", 128, SIDEWAYS.room, { width: SIDEWAYS.width, count: 7 }), 128, "only the spotlight overlaps");
+  // The room is the hand's inner height, not the fan's own: after a play the cards grow back (no ratchet).
+  assert.ok(fitCardWidth("spotlight", 128, SIDEWAYS.room, { width: SIDEWAYS.width, count: 6 }) > widths[2]);
+});
+
+test("sideways the cards behind stand untilted, a step lower each one further out, and never sink below the upright card's foot", () => {
+  const slots = spotlightSlots(7, 1, SIDEWAYS.width, 94, { sideways: true });
+  const behind = slots.filter((slot) => slot.behind);
+  assert.ok(behind.every((slot) => slot.rotate === 0));
+  assert.ok(behind.every((slot) => slot.drop <= slots[1].drop), "no card's foot below the upright card's");
+  const right = behind.filter((slot) => slot.behind === 1);
+  for (let index = 1; index < right.length; index += 1) assert.ok(right[index].drop > right[index - 1].drop, "further out, lower");
+  assert.deepEqual(spotlightSlots(7, 1, 382, 140, { leftReserve: 64 }), spotlightSlots(7, 1, 382, 140, { leftReserve: 64, sideways: false }), "upright, nothing changes");
+});
+
+test("upright at 360, 390 and 412, no card's edge leaves the screen, its tilt included (Basic Jab left it at 390)", () => {
+  for (const screen of [360, 390, 412]) for (let count = 1; count <= 8; count += 1) for (let at = 0; at < count; at += 1) {
+    const fan = screen - 8, cardWidth = handCardWidth("spotlight", fan, count);
+    for (const card of measureHand(spotlightSlots(count, at, fan, cardWidth, { leftReserve: 64 }), cardWidth)) {
+      assert.ok(card.left >= -screen / 2 - 1e-6 && card.right <= screen / 2 + 1e-6, `${screen}px, ${count} cards, upright ${at + 1}: ${card.left.toFixed(1)}..${card.right.toFixed(1)}`);
+    }
+  }
+});
+
+test("while a card stands, the slots are exactly what they were before the idle hand was refitted (pinned)", () => {
+  const grid = [];
+  for (const width of [238, 250, 352, 382, 404]) for (const cardWidth of [72, 92, 127, 140]) for (let count = 1; count <= 9; count += 1) for (let at = 0; at < count; at += 1) grid.push(spotlightSlots(count, at, width, cardWidth, { uprightWidth: 64 }));
+  assert.equal(createHash("sha256").update(JSON.stringify(grid)).digest("hex"), "0fcbca6628901bdd1bdc874502d84cae7abcf1cb4ebbcdc77581c5edcac8f434");
+});

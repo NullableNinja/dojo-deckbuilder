@@ -1,0 +1,24 @@
+# The phone hand with nothing standing: sideways fit, upright corners
+
+The lead's call, agreed with the Mobile lane, on #385's head (`mobile/mat-clunky-stand`). At 844x390 the hand is a
+238px column beside the action column. Its 127px upright card, the 64px left reserve and an 8px step left 47px for five
+cards: Basic Shin Kick, Bad Habit and Basic Jab kept 0px² to tap, up to 54px sat under the action column, and
+Orientation's "Your hand" step lit nothing. Upright at 390, Basic Jab's corner reached x = 414, off the screen.
+
+| ID | Decision | Why |
+| --- | --- | --- |
+| LIH-1 | Sideways (a height-bound hand) with nothing standing, `fitCardWidth` also fits the column's width: the widest card, no wider than the height allows, at which every upright position of that hand size fits (`sidewaysSpotlightFits`). The hand's `--pm-card-w` is that width, so the CSS and the slots agree. At 844x390: 5 cards 110px, 6 cards 100px, 7 cards 82px (was 127px for all). | The Mobile lane asked for the scaling in the card width, not in `spotlightSlots`, which only places cards. Fitting every upright position means the cards keep one size while the player browses. |
+| LIH-2 | The fit asks each card behind for an uncovered strip of at least a quarter of its width plus 2px (one of the tour's three points: `reachable()` in `app/learn/tour/spotlight-overlay.tsx`) and an uncovered area of at least 1936px² (a 44px square), with 2px of the strip held spare for the 2px grid the mat's checks count on. | The bar: one tour point per card, ≥1936px² per card. A fit right on the line measured 1894–1900px² in a browser. |
+| LIH-3 | Sideways and idle, `spotlightSlots(…, { sideways: true })` places the upright card where both sides get the same strip each (the `evenLean` a standing card's empty slot already uses), and the cards behind stand untilted, each one further out 10px lower, the outermost on the upright card's foot. No left reserve. | Tilted and dropped, the outer cards sank off the screen's foot and swung over their neighbours. The steps give each card a band along its foot as well as its strip, Without the steps no width above the 72px floor fits 7 cards (6 would be 95px). |
+| LIH-4 | Sideways, an unplayable card behind keeps its ✕ NOT NOW mark but no longer sinks 14px. | Its height is its step; sunk, it would cover the band of the card behind it and drop off the screen's foot. The mark (shape and word) still says it. |
+| LIH-5 | Sideways and idle, the hand keeps a 76px row at its top for Hand list and the swipe tip (`padding-top`), and the fan's room is the hand's inner height under it (`useFanBox`). While a card stands, both are as before. | Without the left reserve nothing else kept the upright card's chip off Hand list. Measured from where the fan sits, the room was the fan's own height, so a hand that shrank to fit 7 cards could never grow back after a play. |
+| LIH-6 | Upright and idle, the outermost card's tilt counts: its top corner may reach the screen's edge (the fan's edge plus 4px) and no further. Nothing else moves: a hand whose cards stayed on screen keeps its slots exactly. The 64px left reserve stays (Mobile's #417 needs it for Hand list and the tip). | Basic Jab (390) and Breathing Drill or Basic Jab at other upright positions left the screen by up to 28px. |
+| LIH-7 | The stand branch (a card standing) is unchanged: `uprightWidth`, `leftReserve` and `evenLean` as they were, the card width fitted by height only. A test pins its slots (a digest over widths, card widths, hand sizes and positions), and `scripts/check/mat-stand.mjs` passes as it did. | The lead's scope. |
+| LIH-8 | `scripts/check/idle-hand.mjs`, run by `npm run shell:check`: seeded veteran duels at 844x390 with 7, 6 and 5 cards and every card brought upright in turn (the bar: ≥1936px², a tour point, nothing under the action column, the upright card as wide as `--pm-card-w`); at 360, 390 and 412 upright, no card's edge off the screen; and Orientation at 844x390, where the "Your hand" step must light the card its tour file names and a tap at that card's centre must stand it up and move the tour on. `tests/mat/landscape-idle-hand.test.mjs` holds the same geometry without a browser. | Each failed on #385's head. |
+
+## Backlog
+
+| ID | Item | Why later |
+| --- | --- | --- |
+| LIH-B1 | A different sideways hand, as a design study: a rail, or a wider hand column (the action column narrower or folding). | At 238px a 7-card spotlight is 82px wide; the column has height to spare that the spotlight cannot use. Option 3 of the lead's three; it changes the mat's sideways layout, so it gets its own study. |
+| LIH-B2 | Hands of 8 or more cards sideways fall back to the 72px floor and miss the bar; upright, hands of 9 or 10 can still put an outer card a few px off the screen (the 8px step floor). | Rare hand sizes; the rail (LIH-B1) is the likely answer for both. |
