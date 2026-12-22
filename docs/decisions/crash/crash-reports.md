@@ -30,7 +30,8 @@ counted as a soft failure (`crash-report-load`).
   app, reports the fault and shows a paper memo with a Reload button in place of a blank page. The memo is in the shell,
   not a lazy chunk, because after a crash a download may be what failed. It uses the shared tokens (`--pf-canvas`,
   `.paper-stack`, `.eyebrow`, `.button.primary`), so it reads in both themes; the Reload button is 44px tall and nothing
-  in it moves.
+  in it moves. The memo is `role="alert"` and focus moves to Reload when it appears: the page that held focus is gone,
+  and Reload is the one way on.
 - Errors thrown while the entry's own imports evaluate run before the listeners exist and are not captured. Page-level
   faults that `PageGuard` handles stay where they are (the page notice) and are not reported in this first version.
 
