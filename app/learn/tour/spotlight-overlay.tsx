@@ -126,7 +126,7 @@ function visible(element: Element) {
 
 /**
  * Whether a tap could reach the element: at a few points across it, the topmost thing under the finger (the tour's
- * own layer aside) is the element itself. A control covered by a sheet (the mat's dock under the Ascend desk) is not
+ * own layer aside) is the element itself. A control covered by a sheet (the mat's dock under the Upgrade desk) is not
  * lit, because the player could not press it. Points off screen count as reachable: the control is scrolled to.
  */
 function reachable(element: Element) {
