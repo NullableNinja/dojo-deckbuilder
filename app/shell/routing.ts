@@ -455,8 +455,12 @@ export function subscribeToRoute(listener: (route: SiteRoute) => void) {
 /** The history-state key an open sheet marks its own entry with (app/shell/overlay-history.ts); a new page never inherits it. */
 export const OVERLAY_STATE_KEY = "paperFuOverlay";
 
+/** History-state keys that belong to one entry (a screen's or the Story map's scroll): a new page never inherits them. */
+export const ENTRY_STATE_PREFIX = "entry:";
+
 const routeState = (transient = false) => {
-  const { [OVERLAY_STATE_KEY]: _overlay, ...kept } = (typeof window !== "undefined" ? window.history.state ?? {} : {}) as Record<string, unknown>;
+  const { [OVERLAY_STATE_KEY]: _overlay, ...rest } = (typeof window !== "undefined" ? window.history.state ?? {} : {}) as Record<string, unknown>;
+  const kept = Object.fromEntries(Object.entries(rest).filter(([key]) => !key.startsWith(ENTRY_STATE_PREFIX)));
   return { ...kept, ...(transient ? { ddbTransientRoute: true } : { ddbRoute: true }) };
 };
 
