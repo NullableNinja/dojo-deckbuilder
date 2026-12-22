@@ -2,18 +2,20 @@
 
 Owner priority B, proving it: "not penalized for Auto". On today's main (#404, #420, #423 with #411, #436), one
 30-minute session is played four ways, seeded, through the real Story engine and the real payroll
-(`scripts/measure/owner-path-audit.mjs`). Story plays the live chapters in order from a Level 10 career with the engine's
-autopilot, and every bout files the receipt the game files for it. A bout by hand takes 9 minutes
-(progression-measure's matchMinutes); on Auto it takes its reel's seconds at the speed watched (seeded Story reels,
-timed as the reel times itself). Every Story bout also takes 1.5 minutes of board play. The Ladder row is
+(`scripts/measure/owner-path-audit.mjs`). Story plays the live chapters in order from a Level 10 career: the engine's autopilot
+makes the board's choices, each bout is played out on the seeded bout engine from the run's own setup (its result,
+won or lost, goes back to the run), and every bout files the receipt the game files for it. The same seeded bout gives
+the same result on every way; by hand it is modelled as the result the computer reached. A bout by hand takes 9 minutes
+(progression-measure's matchMinutes); on Auto it takes its own reel's seconds at the speed watched (timed as the reel
+times itself). Every Story bout also takes 1.5 minutes of board play. The Ladder row is
 auto-pacing-measure's chain way.
 
 ## One 30-minute session
 
 | Way | Bouts | Merit | Level progress | Tickets | Gold Stars | The same bout by hand: Merit/Tickets apart, level apart |
 |---|---|---|---|---|---|---|
-| (a) Story on Auto, watched at 1× | 15 | 2,439 | 2,439 | 15 | 40 | 0, 0 |
-| (b) Story on Auto, watched at 2× | 17 | 2,745 | 1,576 | 17 | 40 | 0, 87 |
+| (a) Story on Auto, watched at 1× | 15 | 2,353 | 2,353 | 14 | 40 | 0, 0 |
+| (b) Story on Auto, watched at 2× | 17 | 2,659 | 1,526 | 16 | 40 | 0, 87 |
 | (c) Story by hand | 2 | 356 | 356 | 2 | 8 | — |
 | (d) Ladder auto-continue, watched at 1× | 76 | 1,229 | 659 | 0 | 0 | — |
 | Ladder by hand, for (d) | 4 | 690 | 690 | 4 | 0 | — |
@@ -23,7 +25,7 @@ auto-pacing-measure's chain way.
 | # | Rule | Holds | Pinned in |
 |---|---|---|---|
 | OPA-1 | **Story pays per bout.** Every Story bout on Auto, watched at 1×, pays exactly what the same bout pays by hand: Merit, level progress and Tickets. A chapter's Gold Stars do not depend on how its bouts were played. At 2× or 4× only level progress counts by the time watched (#404); everything else is in full. | Yes: 0 apart on every bout at 1×. At 2×, Merit and Tickets are 0 apart and level progress is lower. | `tests/career/owner-path-audit.test.mjs` |
-| OPA-2 | **Story is bounded by its content, not by time.** Per 30 minutes, Story on Auto levels much faster than by hand (6.85× here): a bout on Auto is a half-minute reel, a bout by hand is 9 minutes. That is accepted. What bounds Story is its content: each fight pays its wins and its losses each in full once, then half once (#420). One docket play-through of the live chapters is 4,131 Merit counted (9.9% of the curve); the most Story can ever give is 72,765 (174.3%). Both are computed from the chapters and pinned, so content growth that moves them is seen. | Yes | `tests/career/owner-path-audit.test.mjs`; docs/decisions/story-slot-pay.md SSP-3 |
+| OPA-2 | **Story is bounded by its content, not by time.** Per 30 minutes, Story on Auto levels much faster than by hand (6.6× here): a bout on Auto is a half-minute reel, a bout by hand is 9 minutes. That is accepted. What bounds Story is its content: each fight pays its wins and its losses each in full once, then half once (#420). One docket play-through of the live chapters is 4,131 Merit counted (9.9% of the curve); the most Story can ever give is 72,765 (174.3%). Both are computed from the chapters and pinned, so content growth that moves them is seen. | Yes | `tests/career/owner-path-audit.test.mjs`; docs/decisions/story-slot-pay.md SSP-3 |
 | OPA-3 | **The Ladder pays by time.** On the Ladder time is the limit, so an hour (or half hour) of the auto-continue chain watched at 1× levels within −5%..0% of the Ladder by hand. | Yes: −4.5% in 30 minutes, −1.7% in 60 (#423). | `tests/career/owner-path-audit.test.mjs`; `tests/career/reel-seconds-credit.test.mjs` |
 | OPA-4 | **Ladder Tickets stay hand-only** (owner row 145, kept by the lead): the auto-battle table pays Merit only, watched or not. | Yes, as decided | `tests/career/owner-path-audit.test.mjs` |
 
