@@ -33,6 +33,11 @@ const FILE_ID = "fundamentals-file";
 const SHIFT_DELAY_MS = 1100;
 
 const portraitOf = (examiner: Examiner) => fighterIllustrationUrl({ name: examiner.name, catalogId: "" });
+/** An examiner's optional lines from content/fundamentals.json: who examines (a guide doubling as examiner) and the line before the exam. */
+function examinerNotes(examiner: Examiner): { note?: string; guide?: string } {
+  const lines = examiner as { examinerNote?: string; guideLine?: string };
+  return { note: lines.examinerNote, guide: lines.guideLine };
+}
 
 /** Fetches every examiner's portrait up front, so a page turn never slides in an empty photo frame. */
 function usePortraitsPreloaded() {
@@ -103,12 +108,15 @@ function Exhibit({ examiner, index, progress, fighterId, edition, justPassed, st
     <div className="exhibit-body">
       <p className="exhibit-label"><b>Exam {index + 1} of {EXAMINERS.length}</b><span>Exhibit {exhibitLetter(index)}</span><span className="exhibit-status">{exhibitStatus(state, index, progress.passed[examiner.id])}</span></p>
       <h2 id={titleId}>{examiner.name}</h2>
+      {/* An examiner who is also your guide says so (SN-123): the double role is on purpose, not a reused name. */}
+      {examinerNotes(examiner).note && <p className="exhibit-examiner">{examinerNotes(examiner).note}</p>}
       <p className="exhibit-bio">{examiner.bio}</p>
       <p className="exhibit-lesson"><b>Lesson:</b> {examiner.lesson}</p>
       {state !== "sealed" && <details className="exhibit-objectives"><summary>Optional practice goals</summary>
         <ul>{examiner.objectives.map((goal) => <li key={goal.id}>{goal.label}</li>)}</ul>
         <p>Win the fight to pass the exam.</p>
       </details>}
+      {examinerNotes(examiner).guide && <p className="exhibit-guide">{examinerNotes(examiner).guide}</p>}
       <blockquote className="exhibit-intro">{examiner.intro}</blockquote>
       {/* The facts sit above the pinned box, so on a phone only the button rides above the thumb bar (mobile audit reference-3). */}
       <p className="exhibit-facts">{examiner.hp} HP · {examiner.difficulty === "student" ? "Student opponent · Suited to a first fight" : "Certified opponent · Uses more card combinations"}{attempts ? ` · ${attempts} attempt${attempts === 1 ? "" : "s"}` : ""}</p>
