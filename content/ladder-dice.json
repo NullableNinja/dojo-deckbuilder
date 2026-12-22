@@ -15,7 +15,7 @@
     "You kept {die}. You're headed to {stop}. The lift has accepted the paperwork."
   ],
   "corridor": {
-    "summary": "Between floors (the last stop of every half floor, content/field-test.json halfFloorShape.tail): roll two seeded dice and keep one. Each face pays one outcome, only inside the run. Petty Cash is never Merit.",
+    "summary": "Between floors (the last stop of every half floor, content/field-test.json halfFloorShape.tail): roll two seeded dice and keep one. Each face pays one outcome, only inside the run. Per Diem is never Merit.",
     "dice": 2,
     "faces": 6,
     "outcomes": [
@@ -50,8 +50,8 @@
           5,
           6
         ],
-        "label": "Petty Cash drawer",
-        "text": "Take 4 Petty Cash.",
+        "label": "Per Diem drawer",
+        "text": "Take 4 Per Diem.",
         "effects": [
           {
             "kind": "cash",
@@ -62,7 +62,7 @@
     ]
   },
   "gamble": {
-    "summary": "A corridor event: one of the gamble stops below, dealt from the run seed (never one already met this run). Pay its cost up front, roll one die and win its payout on target or higher. Payouts stay in the run: Petty Cash, a heal, removeCurse or a reroll token. No Merit.",
+    "summary": "A corridor event: one of the gamble stops below, dealt from the run seed (never one already met this run). Pay its cost up front, roll one die and win its payout on target or higher. Payouts stay in the run: Per Diem, a heal, removeCurse or a reroll token. No Merit.",
     "die": 6,
     "targetRange": [
       3,
@@ -75,7 +75,7 @@
       "removeCurse",
       "rerolls"
     ],
-    "costFirstCash": "Pay {costCash} Petty Cash."
+    "costFirstCash": "Pay {costCash} Per Diem."
   },
   "gamblePrompts": [
     {

@@ -616,7 +616,7 @@
   {
     "id": "perk-second-opinion",
     "name": "Second Opinion",
-    "text": "Gain 1 reroll for a level-up offer.",
+    "text": "Gain 1 reroll for a tier-up offer.",
     "rarity": "common",
     "tags": [
       "study"

@@ -18,26 +18,32 @@ import { createPortal } from "react-dom";
 import { manualEntry, MANUAL_TABS } from "../learn/field-manual";
 import { navigate } from "../shell/routing";
 import { placeSlip, type SlipPlace as Place } from "./term-place.ts";
+import { claimTerm, releaseTerm, type TermClaims } from "./term-claims.ts";
 import "./term.css";
 
 type Entry = NonNullable<ReturnType<typeof manualEntry>>;
 
 /** Which entries a scope has already given a chip: the first use to claim an id keeps it while it is mounted. */
-const ScopeContext = createContext<Map<string, string> | null>(null);
+const ScopeContext = createContext<TermClaims | null>(null);
 
 /** A panel (a page tab, a card, a sheet) inside which each term gets one chip. */
 export function TermScope({ children }: { children: ReactNode }) {
-  const claims = useRef(new Map<string, string>());
+  const claims = useRef<TermClaims>(new Map());
   return <ScopeContext.Provider value={claims.current}>{children}</ScopeContext.Provider>;
 }
 
-/** True for the first use of `id` in its scope (always true outside a scope). */
+/** True for the first use of `id` in its scope (always true outside a scope), decided at commit (app/ui/term-claims.ts):
+ * a claim made while rendering would outlive a render that was thrown away. */
 function useFirstUse(id: string) {
   const claims = useContext(ScopeContext);
   const key = useId();
-  if (claims && !claims.has(id)) claims.set(id, key);
-  useEffect(() => () => { if (claims?.get(id) === key) claims.delete(id); }, [claims, id, key]);
-  return !claims || claims.get(id) === key;
+  const [first, setFirst] = useState(!claims);
+  useLayoutEffect(() => {
+    if (!claims) return undefined;
+    setFirst(claimTerm(claims, id, key));
+    return () => releaseTerm(claims, id, key);
+  }, [claims, id, key]);
+  return first;
 }
 
 /** A defined term's words, then its chip. Put it where the line ends; an unknown id, or a repeat in its scope, is plain. */
