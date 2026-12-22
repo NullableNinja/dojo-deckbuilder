@@ -249,6 +249,8 @@ const GAME_PLAN_HABITS = /* @__PURE__ */ Object.freeze({
   practice: (value) => ["eager", "spare", "never"].includes(value),
   spendFocus: (value) => ["all", "planned", "save-for-combo"].includes(value),
   learnCombo: (value) => ["always", "leftover", "never"].includes(value),
+  /** The deals a blind look-ahead averages each option over (difficulty-lookahead.mjs BLIND_REDEALS by default). */
+  redeals: (value) => isIntegerIn(value, 1, 8),
   /** "always" uses every Combo the engine offers, even where the look-ahead would weigh it. */
   useCombos: (value) => ["always", "judged"].includes(value),
   /** Multipliers 0–3 on the look-ahead's table value (DEFAULT_EVALUATION). */

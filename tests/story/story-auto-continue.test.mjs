@@ -138,3 +138,16 @@ test("a bout held on the mat goes back to its sheet (Resume, Hand back), and a l
   chain.host.rerender();
   assert.deepEqual(chain.fights.at(-1), { kind: "carbon", view: "brief" }, "the chain carries on from the next bout");
 });
+
+test("'Auto answers events too' is an opt-in under Auto-continue: off by default, a pressed toggle, kept in the settings", async () => {
+  const { DEFAULT_SAGA_PREFS } = await import("../../app/story/story-prefs.ts");
+  assert.equal(DEFAULT_SAGA_PREFS.autoEvents, false);
+  const off = renderToStaticMarkup(createElement(AutoContinueBar, { view: "watch", onView: () => {}, merit: 0, events: false, onEvents: () => {} }));
+  assert.match(off, /<button type="button" class="saga-ghost saga-continue-events" aria-pressed="false">Auto answers events too<\/button>/);
+  const on = renderToStaticMarkup(createElement(AutoContinueBar, { view: "watch", onView: () => {}, merit: 0, events: true, onEvents: () => {} }));
+  assert.match(on, /aria-pressed="true">Auto answers events too</);
+  assert.match(read("app/story/story-auto-continue.css"), /\.saga-continue-events \{[^}]*grid-column: 1 \/ -1;[^}]*min-height: 44px/);
+  const play = read("app/story/story-play.tsx");
+  assert.match(play, /events=\{prefs\.autoEvents\} onEvents=\{\(autoEvents\) => savePrefs\(\{ \.\.\.prefs, autoEvents \}\)\}/);
+  assert.match(play, /return autoChoreStep\(env, state, \{ events: prefs\.autoEvents \}\) as AutoStep \| null;/);
+});
