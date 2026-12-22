@@ -35,6 +35,10 @@ import { composeHost } from "./effects/host/index.mjs";
 import { applyTableRuleAction, tableRuleActions, tableRuleChoiceKind, tableRulesAttackResolved, tableRulesRoundEnded } from "./table-rules/hooks.mjs";
 import { clone, isKataCard, POSITIVE_STATUSES, ZONES } from "./effects/host/shared.mjs";
 
+// Each game's effect-program host. Its capabilities read the game when called, never when composed, so one host
+// serves the game for its life; a WeakMap keeps it off the game's own fields, which a copy (cloneGame) clones.
+const HOSTS = new WeakMap();
+
 const PERMANENT = new Set(["Weapon", "Gear", "Defense Equipment"]);
 const MARKET_SUBTYPES = new Set(["Attack", "Defense", "Kata", "Consumable", "Weapon", "Gear", "Defense Equipment", "Reaction Item"]);
 /** Cards dealt to the shared Location deck, not the Market. */
@@ -464,9 +468,11 @@ export class SecondPrintingGame extends Game {
 
   /** Is this player forbidden this action right now ("You cannot play Attacks for the rest of this turn")? A restriction
    * on one fighter ("that fighter cannot make a Reversal") binds only while that fighter is the active one. */
-  restricted(playerId, action) {
+  restricted(playerId, action) { return Boolean(this.restrictionOn(playerId, action)); }
+  /** The restriction entry that forbids this action now (its card `source` and when it `expires`), or undefined. */
+  restrictionOn(playerId, action) {
     const active = this.players[playerId]?.activeIndex ?? 0;
-    return (this.sp().restrictions ?? []).some((entry) => entry.player === playerId && entry.actions.includes(action) && (entry.fighterIndex === undefined || entry.fighterIndex === active));
+    return (this.sp().restrictions ?? []).find((entry) => entry.player === playerId && entry.actions.includes(action) && (entry.fighterIndex === undefined || entry.fighterIndex === active));
   }
   /** Forbid the active fighter of this seat an action for a while; the same card's restriction is refreshed, not doubled. */
   restrictFighter(playerId, { actions, expires, source }) {
@@ -2466,6 +2472,16 @@ export class SecondPrintingGame extends Game {
     return null;
   }
 
+  /** What a "restricted" card is held by, read-only, for the why-chips (engine/why-not.mjs): the restriction a card set
+   * (`source`, `until`, `action`), or the zone the fighter is Stapled to. Null for a block without a recorded cause. */
+  playRestrictionCause(player, card) {
+    const action = attackPower(card) > 0 ? "playAttack" : isKataCard(card) ? "playKata" : null;
+    const entry = action ? this.restrictionOn(player.id, action) : undefined;
+    if (entry) return { kind: "restricted", action, source: entry.source ?? null, until: entry.expires ?? null };
+    if (action === "playAttack" && !this.stapleAllows(player.id, card.instanceId)) return { kind: "stapled", zone: stapledZone(this.sp().ledger, player.id) };
+    return null;
+  }
+
   /** A card with a program waits for the Attacks its printed play counts; other cards answer from the registry. */
   cardWantsAttacksFirst(player, card) {
     const program = this.program(card);
@@ -2744,9 +2760,11 @@ export class SecondPrintingGame extends Game {
 
   // ---------- The interpreter's host ----------
 
-  /** The interface effect programs use to read and change this game (engine/effects/host/). */
+  /** The interface effect programs use to read and change this game (engine/effects/host/), composed once per game. */
   host() {
-    return composeHost(this);
+    let host = HOSTS.get(this);
+    if (!host) HOSTS.set(this, (host = composeHost(this)));
+    return host;
   }
 
   // ---------- State ----------

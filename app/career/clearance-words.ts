@@ -26,7 +26,7 @@ function watchedPercent(speed: number) {
 const list = (items: string[]) => (items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
 
 // Story's Auto (earnRules.autoPlay.handRateEvents) pays in full, so its level credit is told as the one rule, not as cuts.
-const STORY_PACE = "every way pays in full, and level progress follows your time: an hour of watching levels you as fast as an hour of playing";
+const STORY_PACE = "watching at normal speed counts in full; speeding up or skipping counts the time you watched";
 
 /** Why a payroll's Merit did not all count toward the level: each part that counts for less, with its share. */
 export function meritOnlyReasons(lines: PayrollLine[]): string[] {
@@ -52,6 +52,8 @@ export function meritOnlyReasons(lines: PayrollLine[]): string[] {
     // Its Merit is paid in full (earnRules.autoPlay.handRateEvents), so say so rather than name a cut.
     if (line.id === "timesheet-exempt" && (line.asked ?? 0) > 0 && line.source && countsPercent(line.source) < 100) reasons.push(STORY_PACE);
     if (line.id === "paid-time-off") add("the Paid Time Off bonus", "paid-time-off");
+    // A watched reel counts by its time on screen (engine/economy/watched-source.mjs).
+    if (line.id === "watched-time") reasons.push(`a watched reel: level progress follows your time (${Math.round(100 * (line.share ?? 1))}%)`);
   }
   return [...new Set(reasons)];
 }

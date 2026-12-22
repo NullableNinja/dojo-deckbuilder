@@ -1,0 +1,14 @@
+/* Auto-continue's dock controls (app/story/story-auto-continue.tsx). The dock is the ink panel in both themes, so the
+   controls read on ink like the Autopilot above them: the chosen view is the ember tab, every target is 44px, and the
+   run's Merit is a brass figure. "Stop after this fight" also sits in the Watch reel's ticker, outside the dock, so its
+   colours fall back to the page's tokens there. Unlayered and prefixed .saga-, like story.css. */
+.saga-continue { --saga-focus: var(--pf-focus-on-stage); display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 8px; min-width: 0; color: var(--saga-on-ink); }
+.saga-continue-views { display: grid; grid-template-columns: repeat(2, minmax(64px, auto)); border: 1.5px solid color-mix(in srgb, var(--saga-on-ink) 55%, transparent); border-radius: var(--pf-radius-small); overflow: hidden; }
+.saga-continue-view { min-height: 44px; padding: 0 10px; color: inherit; background: transparent; border: 0; font: 800 12px/1.1 var(--pf-label); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+.saga-continue-view + .saga-continue-view { border-left: 1.5px solid color-mix(in srgb, var(--saga-on-ink) 35%, transparent); }
+.saga-continue-view.is-on { color: var(--saga-on-action); background: var(--saga-action); }
+.saga-continue-view:focus-visible, .saga-continue-stop:focus-visible { outline: 3px solid var(--saga-focus, var(--pf-focus)); outline-offset: -3px; }
+.saga-continue-stop { min-width: 0; padding: 0 10px; white-space: normal; }
+.saga-continue-stop[aria-pressed="true"] { color: var(--saga-on-action, var(--pf-on-action)); background: var(--saga-action, var(--pf-action)); border-color: var(--saga-action, var(--pf-action)); }
+.saga-continue-total { grid-column: 1 / -1; margin: 0; font-size: 12px; font-weight: 600; line-height: 1.3; }
+.saga-continue-total b { color: var(--pf-brass-on-ink); font: 800 13px/1 var(--pf-label); letter-spacing: .04em; }

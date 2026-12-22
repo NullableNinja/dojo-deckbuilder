@@ -2,18 +2,22 @@
 // (a take per zone), ticks once under the thumb (never while Auto plays), and shows an HP number sized by the hit.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { hitScale } from "../../app/mat/hit-size.ts";
+import { existsSync, readFileSync } from "node:fs";
+import { impactOf } from "../../app/mat/impact.ts";
 import { landsOn, IMPACT_TICK_MS } from "../../app/mat/foley-cues.ts";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
-test("the HP number grows 5% a point, gains and losses alike, capped at 12 points", () => {
-  assert.equal(hitScale(-1), 1.05);
-  assert.equal(hitScale(-10), 1.5);
-  assert.equal(hitScale(3), hitScale(-3));
-  assert.equal(hitScale(-12), hitScale(-30), "capped");
-  assert.ok(hitScale(-8) > hitScale(-2));
+test("the HP number speaks the reel's impact language: sized by its share of the fighter's full HP", () => {
+  const feedback = read("app/mat/hit-feedback.tsx");
+  assert.match(feedback, /import \{ impactOf \} from "\.\/impact\.ts"/);
+  assert.match(feedback, /"--hit-scale": impactOf\(Math\.abs\(float\.amount\), maxHp\)\.scale/, "the number's size is the reel's pop scale");
+  assert.match(feedback, /impact\.damage >= HEAVY_DAMAGE \|\| impact\.ko/, "the heavy mark is the poses' and the tear's shared 7+");
+  assert.doesNotMatch(feedback, /HEAVY = \d/, "no heavy threshold copy of its own");
+  assert.equal(existsSync(new URL("../../app/mat/hit-size.ts", import.meta.url)), false, "the old absolute sizes are gone");
+  for (const arena of ["app/mat/mat-arena.tsx", "app/mat/phone-arena.tsx"]) assert.match(read(arena), /<HitFeedback hp=\{seat\.hp\} maxHp=\{seat\.maxHp\}/, `${arena} passes full HP`);
+  // The same hit reads bigger on a small fighter, as it does in the reel.
+  assert.ok(impactOf(3, 9).scale > impactOf(3, 30).scale);
 });
 
 test("a landed strike ticks once for the player who threw or took it, and never while Auto plays their seat", () => {

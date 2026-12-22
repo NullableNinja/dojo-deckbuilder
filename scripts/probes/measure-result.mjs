@@ -118,7 +118,7 @@ async function measure(page) {
     for (const el of root.querySelectorAll("button, a, summary, [role=button]")) {
       const box = el.getBoundingClientRect();
       if (!box.width || el.closest(".pf-face")) continue;
-      const term = el.classList.contains("term-word");
+      const term = el.classList.contains("term-info"); // a 24px ring with a 44px pad (app/ui/term.css)
       if (!term && (box.height < 44 || box.width < 44)) targets.push(`${(el.textContent || "").trim().slice(0, 30)} ${Math.round(box.width)}x${Math.round(box.height)}`);
     }
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
