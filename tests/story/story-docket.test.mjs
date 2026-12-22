@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { demoEnv, unstagedEnv } from "../helpers/story-fixtures.mjs";
 const PKG = demoEnv().pkg;
-import { emptySaga, nextOnDocket, recordChapterResult } from "../../engine/story/saga.mjs";
+import { emptySaga, nextOnDocket, recordChapterResult, sagaSpine } from "../../engine/story/saga.mjs";
 import { docketFor } from "../../app/story/story-docket-words.ts";
 const docketFrom = (text) => docketFor(PKG, text);
 
@@ -42,6 +42,19 @@ test("Home's line reads an old save against the current arcs: a half-finished ar
   const line = docketFrom(JSON.stringify(old));
   assert.doesNotMatch(line.line, /caught up/i);
   assert.match(line.line, /^Next on the docket: /);
+});
+
+test("RT-P4 for Act III: with Act II's key line filed and its side cases unplayed, Home and the picker open on the Baron's case", () => {
+  const arcOf = (chapterId) => [...PKG.arcs.values()].find((arc) => arc.chapters.includes(chapterId)).id;
+  const win = (saga, chapterId) => recordChapterResult(PKG, saga, { arcId: arcOf(chapterId), chapterId, won: true }).saga;
+  const keyLine = ["parry-1", "bento-1", "ch-006-1", "ch-033-1", "ch-005-1", "ch-040-1", "ch-007-1", "ch-036-1", "ch-026-1"].reduce(win, emptySaga(PKG));
+  const opened = docketFrom(JSON.stringify(keyLine));
+  assert.equal(opened.line, `Act III is open: ${PKG.chapters.get("ch-002-1").title}`, "the key line comes before Act II's optional side cases");
+  assert.equal(opened.detail, PKG.arcs.get("arc-002").title);
+  assert.equal(nextOnDocket(PKG, keyLine).arcId, "arc-002");
+  const spine = sagaSpine(PKG, keyLine);
+  assert.equal(spine.find((arc) => arc.open && !arc.complete)?.id, "arc-002", "the picker lights the Baron's case first");
+  for (const side of ["arc-031", "arc-037", "arc-012", "arc-019", "arc-018"]) assert.ok(spine.find((arc) => arc.id === side).open, `${side} stays open`);
 });
 
 test("RT-P4: with Act I filed, Home says Act II is open on its first live case; with every live case filed, the rest is coming soon", () => {

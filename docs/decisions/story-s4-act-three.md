@@ -11,7 +11,7 @@ Act III ships one case per PR under the approved outline (`docs/decisions/story-
 
 ## S4-1. The Baron's case, "The Ceiling Shall Not Have Me" (ch-002-1)
 
-**Act III goes live case by case.** `actStatus.III` is live and only the Baron's arc is: the rest of the act stays coming soon, so Act III is still the act the docket calls coming soon once his case is filed. Clip's case now hands off to the Baron's first; Bobby's side case is its second lead. The Classic chapters 2–4 are archived in `docs/story/archive/act-three/`, and their copy overlays and board designs are removed.
+**Act III goes live case by case.** `actStatus.III` is live and only the Baron's arc is: the rest of the act stays coming soon, so Act III is still the act the docket calls coming soon once his case is filed. Clip's case hands off to the Baron's first and Bobby's side case second (the lead's call). In the Saga order, Act III's key line sits ahead of Act II's unplayed side cases (as S3-7 did at the Act I to Act II seam), so after Clip, Home says "Act III is open: The Ceiling Shall Not Have Me" and the picker opens on the Baron. The side cases stay open. The Classic chapters 2–4 are archived in `docs/story/archive/act-three/`, and their copy overlays and board designs are removed.
 
 **The story.**
 - **The opener follows Act II's page.** Ida starts at the locked door at the top of the stairs, where three Saturday booking slips stamped EXCLUSIVE wait. Ducktape, after his statement in Clip's case, reads every invoice himself: "All two thousand. I owe them that." (BIBLE:305). The Baron is introduced off his poster.
@@ -21,12 +21,28 @@ Act III ships one case per PR under the approved outline (`docs/decisions/story-
 
 **Choices and echoes.**
 - The opener's choice is what the Baron tells the door. It sets `world.baron-told-the-truth` or `world.baron-slips-on-file` for later cases, and the won scene answers it.
-- One Act I echo (AT3-5): Parry's choice in his case (`world.parry-let-steve-fall` or `world.parry-asked-steve-first`) gets one line from the Baron in the mid stop, behind its flag.
+- One Act I echo (AT3-5): Carl's choice in his case (`world.carl-found-the-lapsed` or `world.carl-kept-the-regulars`, flags no case had read yet) gets one line from the Baron in the mid stop, behind its flag. Carl fights here.
+- The set piece's Minutes line follows the opener's choice.
 
 **The goal.** `deliver`: carry the coat-check ticket from the coat check (t03, near the start) to the box office window (t23, at the lap's end). A lost fight drops it.
-- On Auto it is filed 52% of the time (1,000 runs), the upper middle of 22–58%, and Auto wins 92% of runs (AT3-4).
+- On the simulator it is filed 54% of the time (1,000 runs), the upper middle of 22–58%.
 - A pickup in the car-park wing read 36%, because the elite stands just before it and the pickup must be landed on exactly.
 
+**The fights, on the real engine (AT3-4, the lead's reading).** "At least 85%" means the bouts Auto really plays, measured as the odds sheet measures them: the match engine, from the fixed seed set, at the moment the run meets the bout.
+- The first cut (Bobby and Carl, default HP) measured boss 69%, routine fights 38–83% and Carbons 38–100%. Bobby is a bad match for the Baron (21% fresh), and his losses wore the run down before Dan.
+- The tune is content only. The fights and Carbons are Carl and Steve (Bobby is out), at an opponent HP of 14 (`bouts.fights.opponentHp`). Dan keeps the package's scaling.
+- Measured over 14 Auto runs on the real engine, at each bout as met:
+  - Dan: 95% (n=16, with retries);
+  - Captain Cone: 100%;
+  - Carl: fight 98%, Carbon 98%;
+  - Steve: fight 94%, Carbon 90%.
+  - Every run was won.
+- The boss preview at a fresh lap 1 (level 1, full HP) reads 75%. The level-up sheet shows that early number; by the gate the run is stronger.
+
 **Events.** 18 of the case's own: 12 first-run and 6 replay-only. The most-used voice is cast, at 5 of 18. Every template beat is reworded for this case, and the reuse and repeat-intro tests hold it.
+- First-run events can be dealt before Saturday, even before the opener, so they stay before Saturday. The deposit count, the last stick of chalk and the night before replace three after-show beats, one of which stated the reveal word for word.
+- The new test `story-reveal-not-spoiled` fails any first-run event that shares a four-word run (at least two content words) with its case's reveal.
+- Dan's chalk cross replaces a "land here" note, which is Wynn's motif.
+- The office is "the events desk", in lower case. The Last Dance stays the one new name.
 
 **Pay.** As Act II: 8 Gold Stars on first clear and 6 on the arc. The Story content pin moves to 15 chapters and 356 slots: first play 6,885 (16.5%), ceiling 120,747.

@@ -121,19 +121,19 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-002",
-          "text": "I hear Parry let a pupil fall and get up alone. Quite right. A fall you get up from is half of a trick.",
+          "text": "I hear Carl started his refunds with the pupils who stopped coming. Splendid. A crowd is only gone until the curtain goes up.",
           "id": "m3",
           "when": {
-            "worldFlag": "world.parry-let-steve-fall"
+            "worldFlag": "world.carl-found-the-lapsed"
           }
         },
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-002",
-          "text": "I hear Parry asks before he catches anyone. Civilised. Nobody asked me. A chandelier simply caught me.",
+          "text": "I hear Carl started his refunds with the pupils who still come. Wise. Regulars clap on the beat.",
           "id": "m3b",
           "when": {
-            "worldFlag": "world.parry-asked-steve-first"
+            "worldFlag": "world.carl-kept-the-regulars"
           }
         },
         {
@@ -177,7 +177,26 @@
           "kind": "caption",
           "delivery": "minutes",
           "text": "Entered: one show, performed in full. The two crowds without seats watched it from the steps.",
-          "id": "p4"
+          "id": "p4",
+          "when": {
+            "flag": "arc.baron-told-the-door"
+          }
+        },
+        {
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "Entered: one show, performed in full. Two crowds were sent home at the door, and their slips are kept for the Board.",
+          "id": "p4b",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.baron-kept-the-slips"
+              },
+              {
+                "notFlag": "arc.baron-told-the-door"
+              }
+            ]
+          }
         }
       ]
     },
@@ -235,13 +254,13 @@
         },
         {
           "kind": "action",
-          "text": "On the back, the events desk's terms: “Deposits held by Events. Crew paid on completion.” At two in the morning, the crew is still sweeping.",
+          "text": "On the back, the events desk's terms: “Deposits held by the events desk. Crew paid on completion.” The crew is still sweeping at 2 a.m.",
           "id": "w3"
         },
         {
           "kind": "caption",
           "delivery": "night_book",
-          "text": "Three bookings for one evening. The ticket says Events holds every deposit. I wrote down the crew's names. Nobody has paid them.",
+          "text": "Three bookings for one evening. The ticket says the events desk holds every deposit. I wrote down the crew's names. Nobody has paid them.",
           "id": "w4"
         },
         {

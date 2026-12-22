@@ -392,8 +392,8 @@
     ]
   },
   {
-    "id": "ch-002-1-c10-deposit-book",
-    "title": "The Deposit Book",
+    "id": "ch-002-1-c10-deposit-count",
+    "title": "Three Deposits",
     "rarity": "uncommon",
     "kind": "choice",
     "tags": [
@@ -403,12 +403,12 @@
     "text": [
       {
         "delivery": "minutes",
-        "text": "Minutes. Deposits received for Saturday: three. Deposits returned: none. Held by: Events."
+        "text": "Minutes. Deposits taken for Saturday so far: three. Shows booked: three. Halls: one. Questions asked: none."
       }
     ],
     "options": [
       {
-        "label": "Ask the Board where Events keeps them",
+        "label": "Ask the Board how one hall takes three deposits",
         "effects": [
           {
             "kind": "xp",
@@ -437,8 +437,8 @@
     ]
   },
   {
-    "id": "ch-002-1-c11-last-mop",
-    "title": "The Last Mop",
+    "id": "ch-002-1-c11-last-chalk",
+    "title": "The Last Stick of Chalk",
     "rarity": "common",
     "kind": "bout",
     "tags": [
@@ -448,12 +448,12 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "The usher offers a spar for the last dry mop. “Winner mops. Loser also mops. It's a long night.”"
+        "text": "The usher is chalking rows for Saturday's chairs and runs out at row ten. “Spar me for the last stick of chalk?”"
       }
     ],
     "options": [
       {
-        "label": "Spar for the mop",
+        "label": "Spar for the chalk",
         "effects": [
           {
             "kind": "bout.now",
@@ -462,7 +462,7 @@
         ]
       },
       {
-        "label": "Chalk the crew's hours on the board",
+        "label": "Mark the last rows with tape",
         "effects": [
           {
             "kind": "board.plant",
@@ -481,8 +481,8 @@
     ]
   },
   {
-    "id": "ch-002-1-c12-two-am",
-    "title": "Two in the Morning",
+    "id": "ch-002-1-c12-night-before",
+    "title": "The Night Before",
     "rarity": "common",
     "kind": "choice",
     "tags": [
@@ -492,12 +492,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Two in the morning. The Baron is sweeping too, cape and all. He says a broom is a dance partner who never talks."
+        "text": "Friday, late. The Baron rehearses on the empty stage, cape and all, landing the same step over and over until it stops creaking."
       }
     ],
     "options": [
       {
-        "label": "Find him a second broom",
+        "label": "Count him in from the wings",
         "effects": [
           {
             "kind": "hp",
@@ -506,7 +506,7 @@
         ]
       },
       {
-        "label": "Put the hour in the Minutes",
+        "label": "Put the rehearsal in the Minutes",
         "effects": [
           {
             "kind": "xp",
@@ -574,8 +574,8 @@
     "replayOnly": true
   },
   {
-    "id": "ch-002-1-c14-landing-square",
-    "title": "The Landing Square",
+    "id": "ch-002-1-c14-chalk-cross",
+    "title": "Dan's Chalk Cross",
     "rarity": "uncommon",
     "kind": "choice",
     "tags": [
@@ -585,12 +585,12 @@
     "text": [
       {
         "delivery": "sticky_note",
-        "text": "Floor tape, one square, and a note: “LAND HERE. NOT ON THE AUDIENCE. NOT ON THE BAR. —D.”"
+        "text": "A chalk cross on the stage, and Dan's note beside it: “THIS IS WHERE THE DOWNBEAT FALLS. BARON: BE ON IT. —D.”"
       }
     ],
     "options": [
       {
-        "label": "Keep the square clear",
+        "label": "Keep the cross clear",
         "effects": [
           {
             "kind": "hp",
@@ -599,7 +599,7 @@
         ]
       },
       {
-        "label": "Book yourself a landing",
+        "label": "Book yourself the next downbeat",
         "effects": [
           {
             "kind": "token.add",
