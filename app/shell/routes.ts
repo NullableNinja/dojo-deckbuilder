@@ -71,7 +71,7 @@ export const ROUTES: readonly RouteRow[] = [
   row({ hash: "campaigns", id: "campaigns", loading: "mat", page: lazyWithRetry(() => import("../story/story-home")), props: (route) => ({ board: route.story.view === "board", ledger: route.story.view === "ledger", ledgerChapter: route.story.chapterId, nightShift: route.story.view === "night-shift" }) }),
   row({ hash: "cards", id: "cards", loading: "page", page: lazyWithRetry(() => import("../cards/card-pages").then((module) => ({ default: module.CardsPage }))), props: (route) => ({ cardId: route.cardId, view: route.view, headerArt: headerCardsUrl }), preload: ["card", "printing"] }),
   row({ hash: "collection", id: "collection", loading: "page", page: lazyWithRetry(() => import("../cards/card-pages").then((module) => ({ default: module.CollectionRoute }))), props: (route) => ({ routeTab: route.tab, seriesId: route.seriesId }) }),
-  row({ hash: "daily", id: "daily", loading: "mat", page: lazyWithRetry(() => import("../today/daily-bout-ui")) }),
+  row({ hash: "daily", id: "daily", loading: "mat", page: lazyWithRetry(() => import("../today/daily-desk")) }),
   row({ hash: "duel", id: "duel", loading: "mat", page: lazyWithRetry(() => import("../play/friends-page")), props: (route) => ({ code: route.code }) }),
   row({ hash: "forge", id: "forge", loading: "forge", page: lazyWithRetry(() => import("../forge/card-forge-page")), props: (route) => ({ route }) }),
   row({ hash: "fundamentals", id: "fundamentals", loading: "mat", page: lazyWithRetry(() => import("../learn/fundamentals-page")), props: (route) => ({ study: route.study }) }),
