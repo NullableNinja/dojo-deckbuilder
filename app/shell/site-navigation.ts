@@ -53,7 +53,8 @@ export type Place = {
 type PlaceEntry = Omit<Place, "note"> & { note?: string };
 
 const LISTED: readonly PlaceEntry[] = [
-  { id: "home", page: "home", label: "Home", note: "Today's desk: your next fight and what is new.", owner: "home", aliases: ["dojo", "dojo desk", "start"] },
+  // The app bar on Home names the game, as an app's first screen does, not the page (app-feel H3); the HOME tab says where you are.
+  { id: "home", page: "home", label: "Home", short: "Dojo Deckbuilder", note: "Today's desk: your next fight and what is new.", owner: "home", aliases: ["dojo", "dojo desk", "start"] },
   { id: "playtest", page: "playtest", label: "Quick Duel", owner: "play", drawer: "play", mode: "quick-duel", aliases: ["play", "play the game", "fight the computer", "match", "fight"], art: "gramma-uppercut" },
   { id: "campaigns", page: "campaigns", label: "Story Mode", owner: "story", drawer: "play", mode: "story-mode", aliases: ["story", "acts", "testimony", "board", "saga"], art: "paper-crane" },
   { id: "fieldtest", page: "fieldtest", label: "Corporate Ladder", owner: "play", drawer: "play", mode: "corporate-ladder", aliases: ["the corporate ladder", "ladder", "run", "roguelike", "roguelite", "field test"], art: "sensei-ducktape" },

@@ -9,7 +9,7 @@ import "./home-folder.css";
 type FolderTab = "card" | "forge";
 
 /** Card of the day · Forge Five as one folder; the Forge Five tab joins once Home would show it. The Bulletin lives in the Desk (#bulletin, W2-03). */
-export function HomeLowerFolder({ oriented, onBrowse }: { oriented: boolean; onBrowse: () => void }) {
+export function HomeLowerFolder({ oriented }: { oriented: boolean }) {
   const forgeShown = useForgeFiveShown(oriented);
   const forgeHint = useForgeFiveHint();
   const tabs: PageTab<FolderTab>[] = [
@@ -18,11 +18,17 @@ export function HomeLowerFolder({ oriented, onBrowse }: { oriented: boolean; onB
   ];
   const [chosen, choose] = usePageTab(tabs, "paper-fu-home-folder");
   const tab = tabs.some((entry) => entry.id === chosen) ? chosen : tabs[0].id;
+  const view = <>
+    {tab === "card" && <HomeCardOfTheDay inFolder />}
+    {tab === "forge" && <HomeForgeFive oriented={oriented} inFolder />}
+  </>;
+  // One view needs no control to pick it: a lone segment reads as a button (app-feel H5), so it gets a section label.
+  if (tabs.length === 1) return <section className="shell home-folder" aria-labelledby="home-folder-title">
+    <h2 id="home-folder-title" className="home-folder-label">{tabs[0].label}</h2>
+    <div className="home-folder-panel">{view}</div>
+  </section>;
   return <section className="shell home-folder" aria-labelledby="home-folder-title">
     <h2 id="home-folder-title" className="sr-only">Around the dojo</h2>
-    <PageTabs id="home-folder" label="Around the dojo" tabs={tabs} value={tab} onChange={choose} className="home-folder-tabs">
-      {tab === "card" && <HomeCardOfTheDay onBrowse={onBrowse} inFolder />}
-      {tab === "forge" && <HomeForgeFive oriented={oriented} inFolder />}
-    </PageTabs>
+    <PageTabs id="home-folder" label="Around the dojo" tabs={tabs} value={tab} onChange={choose} className="home-folder-tabs">{view}</PageTabs>
   </section>;
 }
