@@ -27,11 +27,5 @@
   "ch-018-3": {"setting": "yard", "layout": "center", "landmarks": ["parking-lot booking board", "coffee dinosaur hood", "costume parade lane"]},
   "ch-018-4": {"setting": "yard", "layout": "south", "landmarks": ["chalk dinosaur footprints", "underwater dojo map", "fish costume station"]},
   "ch-036-1": {"setting": "night", "layout": "north", "landmarks": ["maintenance log folder", "witness backup stack", "lit registration terminal"]},
-  "ch-036-2": {"setting": "workshop", "layout": "east", "landmarks": ["taped isolation square", "skirting-board cable", "locked upstairs door"]},
-  "ch-036-3": {"setting": "archive", "layout": "west", "landmarks": ["farewell cake tray", "transaction log printout", "front-desk evidence drawer"]},
-  "ch-036-4": {"setting": "office", "layout": "center", "landmarks": ["restart ticket stack", "teacup and teabag", "registration desk terminal"]},
-  "ch-026-1": {"setting": "office", "layout": "north", "landmarks": ["pom-pom pen", "executive attachment memo", "freestanding folded application"]},
-  "ch-026-2": {"setting": "archive", "layout": "east", "landmarks": ["pinned student card", "loose inventory tag", "unfolded contract footer"]},
-  "ch-026-3": {"setting": "hearing", "layout": "center", "landmarks": ["Ducktape's open toolbox", "three-hole signature page", "Board exhibits table"]},
-  "ch-026-4": {"setting": "night", "layout": "west", "landmarks": ["Gramma's forgotten knitting", "unused paperclip", "loose page table"]}
+  "ch-026-1": {"setting": "archive", "layout": "north", "landmarks": ["archive cabinet", "sealed paragraph", "freestanding folded registration"]}
 }

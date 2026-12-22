@@ -133,7 +133,7 @@ VARIANT: parry-3.printer-plain
   when the player meets the new lead from the arc complete screen (not when the chapter is replayed), and the chapter
   is filed under the `stamp` ("Crossed Paths"). The next arc's `opensAfter` usually names the same condition.
 - An elite pays a pick of two Desk Items or one rare perk; a routine fight can be quick-filed at the package's
-  `rules.quickFile.minOdds` (default 75%) for `rules.quickFile.xpShare` of its XP (default half). Elites and the boss
+  `rules.quickFile.minOdds` (default 75%) for `rules.quickFile.xpShare` of its XP (default all of it: Story's Auto pays as by hand). Elites and the boss
   are always fought on the mat or watched.
 
 Missing art is a warning, never an error: every screen has a paper placeholder. A sprite pose is different: a beat's

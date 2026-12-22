@@ -25,7 +25,7 @@
     font: 700 11px/1.1 var(--pf-label); letter-spacing: .14em; text-transform: uppercase;
     transition: transform .16s ease, box-shadow .16s ease;
   }
-  .lost-found-back:hover:not(:disabled) { transform: translateY(-3px) rotate(-1deg); box-shadow: 4px 7px 0 var(--pf-object-shadow); }
+  @media (hover: hover) { .lost-found-back:hover:not(:disabled) { transform: translateY(-3px) rotate(-1deg); box-shadow: 4px 7px 0 var(--pf-object-shadow); } }
   /* Shut until today's first match is filed: the tray shows, the backs stay flat and muted. */
   .lost-found-back:disabled { cursor: not-allowed; opacity: .55; box-shadow: none; }
   .lost-found-back:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
@@ -46,6 +46,6 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .lost-found-back { transition: none; }
-    .lost-found-back:hover:not(:disabled) { transform: none; }
+    @media (hover: hover) { .lost-found-back:hover:not(:disabled) { transform: none; } }
   }
 }

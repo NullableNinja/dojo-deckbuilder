@@ -26,7 +26,7 @@ export type PerkEffect = { kind: string; amount?: number; [key: string]: unknown
 export type SealId = "bronze" | "silver" | "gold";
 /** One pick of a level that offers a choice (a Specialty): its `stat` ties it to the matching pick a later level doubles. */
 export type TrackChoice = { id: string; label: string; stat: string; line: string; effect: PerkEffect };
-export type TrackLevel = { level: number; rank: string; id: string; label: string; price: number; line: string; needs?: SealId; effect?: PerkEffect; choices?: TrackChoice[]; upgrades?: string; cosmetic?: { slot: string; id: string; label: string; stamp?: boolean } };
+export type TrackLevel = { level: number; rank: string; id: string; label: string; price: number; line: string; needs?: SealId; informationOnly?: boolean; effect?: PerkEffect; choices?: TrackChoice[]; upgrades?: string; cosmetic?: { slot: string; id: string; label: string; stamp?: boolean } };
 /** A promotion rank: two track levels under one office title (docs/design/fighter-ranks-study.md). */
 export type TrackRank = { id: string; title: string; line: string };
 type RefinementOption = { id: string; subtype: string; stat: string; amount: number; line: string };

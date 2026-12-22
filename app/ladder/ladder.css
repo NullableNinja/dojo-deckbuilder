@@ -3,7 +3,7 @@
 
 .field-pick h2 { margin: 26px 0 12px; font: 400 clamp(24px, 3vw, 34px)/1 var(--pf-display); text-transform: uppercase; }
 .field-pick li > button { display: grid; gap: 6px; justify-items: center; width: 100%; min-height: 44px; padding: 8px 8px 10px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow-paper); cursor: pointer; font: inherit; text-align: center; transition: transform .15s ease; }
-.field-pick li > button:hover { transform: translateY(-3px); }
+@media (hover: hover) { .field-pick li > button:hover { transform: translateY(-3px); } }
 .field-pick li > button > .pf-face { width: 100%; }
 
 .field-board { display: grid; grid-template-columns: 280px minmax(0, 1fr); grid-template-areas: "track track" "kit stage" "kit abandon"; gap: 18px 24px; }
@@ -29,7 +29,7 @@
   .field-board { grid-template-columns: 1fr; grid-template-areas: "track" "stage" "kit" "abandon"; }
   .field-stage { padding: 18px 16px; }
 }
-@media (prefers-reduced-motion: reduce) { .field-stamp { animation: none; } .field-pick li > button { transition: none; } .field-pick li > button:hover, .field-pick li > button.is-chosen { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .field-stamp { animation: none; } .field-pick li > button { transition: none; } .field-pick li > button.is-chosen { transform: none; } @media (hover: hover) { .field-pick li > button:hover { transform: none; } } }
 :root[data-motion="reduced"] .field-stamp { animation: none; }
 /* The Timesheet's brass meter runs along the foot of the header, and stays when the header compacts during a run. */
 .field-page > .page-hero > .field-timesheet { flex-basis: 100%; order: 3; }
@@ -56,7 +56,7 @@
 .field-pick li > button.is-chosen { border: 2px solid var(--pf-action); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pf-action) 22%, transparent), var(--pf-shadow-paper); transform: translateY(-3px); }
 .field-pick li > button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 /* Once a fighter is selected, Clock in stays in reach above the phone's thumb bar. */
-.field-clock-in { display: flex; justify-content: center; margin-top: 16px; padding: 10px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-lifted); }
+.field-clock-in { --pf-pinned-collar: 0px; display: flex; justify-content: center; margin-top: 16px; padding: 10px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-lifted); }
 /* Its distance from the bottom is the shell's (--pf-pinned-bottom, app/shell/shell.css). It sits outside the pick's
    section (ladder-fighter-pick.tsx), so it stays pinned on a landscape phone as the roster scrolls (mobile re-score LD1). */
 .field-clock-in.pf-pinned-cta { position: sticky; z-index: 5; }
@@ -107,6 +107,7 @@
   .field-briefing-compact[open] .field-briefing-preview { display: none; }
   .field-briefing-compact p { margin: 0; padding-bottom: 8px; }
   .field-bout-controls {
+    --pf-pinned-collar: 0px;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-self: start;
@@ -152,6 +153,37 @@
 @media (max-width: 860px) {
   /* The Take reward button sits in the flow until an offer is picked: keep the Top button off it. */
   body:has(.field-reward-accept) .back-to-top { display: none; }
+}
+/* LD2: on a portrait phone the bout bar leads with one choice. The lead (Fight it yourself; the reel at a grudge match)
+   takes the whole first row, its pay chip beside it; Auto-battle and Auto-continue share the second row as quieter
+   buttons. Phone landscape keeps its one row of three (below). */
+@media (max-width: 860px) and (min-height: 501px) {
+  .field-page .field-bout-controls > :first-child { grid-column: 1 / -1; }
+  .field-page .field-bout-controls > .field-bout-choice:first-child { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .field-page .field-bout-controls > :first-child .button.primary, .field-page .field-bout-controls > .button.primary:first-child { min-height: 50px; font-size: 17px; }
+  .field-page .field-bout-controls .field-chain-start { grid-column: auto; align-self: start; }
+  /* A second choice's chip is a tag on its button's lower edge, so the bar stays two rows tall. */
+  .field-page .field-bout-controls { padding-bottom: 14px; }
+  .field-page .field-bout-controls > .field-bout-choice:not(:first-child) { position: relative; }
+  .field-page .field-bout-controls > .field-bout-choice:not(:first-child) .field-pay-chip { position: absolute; bottom: -10px; left: 50%; translate: -50% 0; }
+}
+/* The two of you on one short row: each caption beside its portrait, so the pinned bar never covers the HP. Tall portrait
+   phones only: a short one (660px or less) already puts the row beside the opponent's name at 28px (below). */
+@media (max-width: 860px) and (min-height: 661px) {
+  .field-page--run .field-stage .field-bout > .field-versus { gap: 8px; }
+  .field-page--run .field-stage .field-bout > .field-versus figure { grid-template-columns: auto auto; align-items: center; gap: 6px; }
+  .field-page--run .field-stage .field-bout > .field-versus img { width: 48px; height: 48px; }
+  .field-page--run .field-stage .field-bout > .field-versus figcaption { justify-items: start; text-align: start; }
+  .field-page--run .field-stage .field-bout > .field-versus > span { font-size: 18px; }
+}
+/* LD1 at 360: the roster's chosen card clears the pinned Clock in bar. On a portrait phone the pick's hero keeps only
+   "How it works" (the one-line intro opens under it), and the record strip is set small enough to fit one line (a long figure still wraps). */
+@media (max-width: 440px) and (min-height: 661px) and (orientation: portrait) {
+  .field-page:not(.field-page--run, .field-page--ended) > .page-hero { min-height: 0; padding: 4px 12px; }
+  .field-page:not(.field-page--run, .field-page--ended) > .page-hero .page-hero-intro:not(.is-open) { display: none; }
+  .field-page .field-record-strip { padding: 6px 10px; font-size: 12px; }
+  .field-page .field-record-strip li + li::before { margin: 0 5px; }
+  .field-page .field-record-strip b { font-size: 13px; }
 }
 /* A heading focused after a step clears the sticky top bar. */
 .field-stage h2 { scroll-margin-top: 84px; }
@@ -200,6 +232,14 @@
   .field-page--run .field-offer { grid-template-columns: 56px minmax(0, 1fr); gap: 2px 10px; padding: 8px 10px; }
   .field-page--run .field-offer img, .field-page--run .field-offer-mark { height: 56px; font-size: 32px; }
   .field-page--run .field-offer span:not(.field-offer-mark, .field-offer-cost) { -webkit-line-clamp: 3; }
+  /* "Ask me on boons" handed a boon back (app/ladder/field-offers.tsx): the three offers fan up as cards, three to a row
+     in thumb reach, art above the words (app/mat/card-fan.css sets the arc). */
+  .field-page--run .field-offers-fan .field-offer { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; align-content: start; padding: 8px 5px; }
+  .field-page--run .field-offers-fan .field-offer img, .field-page--run .field-offers-fan .field-offer-mark { grid-row: auto; height: 48px; }
+  .field-page--run .field-offers-fan .field-offer b { font-size: 12.5px; overflow-wrap: anywhere; }
+  /* In the stop card the fan reaches into the card's padding, so each of the three cards keeps its width. */
+  .field-page--run .chain-stop .field-offers-fan { margin-inline: -10px; padding-inline: 2px; }
+  .field-page--run .field-offers-fan .field-offer span:not(.field-offer-mark, .field-offer-cost) { font-size: 12.5px; }
   .field-page--run .field-stage > .field-flavor, .field-page--run .field-stage > div > .field-flavor, .field-page--run .field-bout-lead .field-flavor { margin: 4px 0 8px; font-size: 15px; line-height: 1.4; }
   .field-page--run .field-bout-notice { margin-bottom: 6px; padding: 4px 8px; font-size: 14px; }
 
@@ -227,6 +267,9 @@
   .field-page--ended .field-end > .field-actions { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 5; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow-paper); }
   .field-page--ended .field-end > .field-actions > :first-child { grid-column: 1 / -1; }
   .field-page--ended .field-end > .field-actions > .button { width: 100%; }
+  /* A mode not open yet (Personnel Files before its Clearance Level) is a quiet label, not a button: centred in its cell
+     and free to wrap, so it never spills over the button beside it. */
+  .field-page--ended .field-end > .field-actions > .mode-locked { place-content: center; min-width: 0; min-height: 44px; text-align: center; overflow-wrap: anywhere; }
 
   /* The merchant: two offers a row, its shop line and keeper on fewer lines. */
   .field-page--run .lstop-shop { margin-top: 8px; padding: 12px; }
@@ -299,6 +342,12 @@
   .field-page--run .field-offers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .field-page--run .field-offer { grid-template-columns: minmax(0, 1fr); }
   .field-page--run .field-offer img, .field-page--run .field-offer-mark { grid-row: auto; height: 40px; }
+  /* "Ask me on boons" on a phone held sideways: the fan drops its (decorative) art, so the stop card's heading and all three
+     cards share the short screen without a scroll. */
+  .field-page--run .field-offers-fan .field-offer img, .field-page--run .field-offers-fan .field-offer-mark { display: none; }
+  .field-page--run .chain-stop:has(.card-fan) { gap: 6px; padding-top: 10px; }
+  .field-page--run .chain-stop .card-fan { margin-top: 0; padding-top: 0; }
+  .field-page--run .field-offers-fan .field-offer { padding-block: 6px; }
   /* The fighter pick opens on its record strip and the Building Notice: the title is the shell bar's (W2-01), so the
      hero is no longer a box of its own, only the strip inside it. */
   .field-page:not(.field-page--run, .field-page--ended) > .page-hero :is(.page-hero-intro, .page-hero-more) { display: none; }

@@ -274,14 +274,6 @@
         }
       ]
     },
-    "ch-026-2.pre-boss": {
-      "b1": [
-        {
-          "actor": "DDB-CHR-CORE-026",
-          "art": "story-undo-bend"
-        }
-      ]
-    },
     "ch-027-2.won": {
       "b1": [
         {
@@ -335,14 +327,6 @@
         {
           "actor": "DDB-CHR-CORE-035",
           "art": "nerfhammer-checks-unsigned-rule"
-        }
-      ]
-    },
-    "ch-036-3.won": {
-      "b4": [
-        {
-          "actor": "DDB-CHR-CORE-036",
-          "art": "talk-blank-spaces-backup"
         }
       ]
     },

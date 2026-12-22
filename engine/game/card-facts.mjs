@@ -39,7 +39,7 @@ export const isZoneCall = (choiceKind) => choiceKind === "incoming-zone" || choi
 export const isDeferred = (choice) => typeof choice?.deferred === "string";
 export const deferredDiscard = (player, effectId, amount) => ({ deferred: "discard", playerId: player.id, effectId, amount });
 // Where the cards named by a choice's options live, by choice kind (when the choice does not say).
-export const CHOICE_CARD_ZONES = /* @__PURE__ */ Object.freeze({ "cycle-discard-draw": ["hand"], "deck-look": ["deck"], "equipment-toggle": ["equipment"], reversal: ["hand"], reaction: ["hand"], defense: ["hand"] });
+export const CHOICE_CARD_ZONES = /* @__PURE__ */ Object.freeze({ "cycle-discard-draw": ["hand"], "field-prep": ["hand"], "deck-look": ["deck"], "equipment-toggle": ["equipment"], reversal: ["hand"], reaction: ["hand"], defense: ["hand"] });
 export const printedZones = (card) => { const printed = String(card?.zone ?? ""); return /any/i.test(printed) ? [...zones] : zones.filter((zone) => printed.split(",").map((entry) => entry.trim().toLowerCase()).includes(zone.toLowerCase())); };
 
 // Status durations (rules: Status Effects). A status is "standing" (it counts while it lasts) unless
