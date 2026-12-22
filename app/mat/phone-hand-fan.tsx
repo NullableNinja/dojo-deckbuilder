@@ -55,6 +55,9 @@ function useFanBox<T extends HTMLElement>(standing: boolean) {
 const SWIPE_PLAY = 72;
 /** The width of the picked card's empty slot while it stands above the hand (phone-stand.css draws it). */
 const EMPTY_SLOT_W = 64;
+/** How far a spotlight card behind moves: up clear of the dock while a card stands, else down a little when it can't be
+ *  played now (as well as its ✕ NOT NOW mark). */
+const BEHIND_LIFT = { standing: -20, notNow: 14 };
 const LONG_PRESS_MS = 480;
 const SWIPE_BROWSE = 44;
 
@@ -128,7 +131,9 @@ export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspec
       {cards.map((card, index) => {
         const playable = enabled(card);
         const isSelected = card.instanceId === selectedId;
-        return <PhoneHandCard key={card.instanceId} card={card} index={index} count={cards.length} slot={slots[index]} playable={playable} why={why(card.instanceId)} answering={Boolean(hand.answering)} selected={isSelected}
+        const spotlit = layout === "spotlight" && Boolean(slots[index].behind);
+        const lift = !spotlit ? undefined : selected ? BEHIND_LIFT.standing : playable ? undefined : BEHIND_LIFT.notNow;
+        return <PhoneHandCard key={card.instanceId} card={card} index={index} count={cards.length} slot={slots[index]} playable={playable} lift={lift} width={layout === "spotlight" && isSelected ? EMPTY_SLOT_W : undefined} why={why(card.instanceId)} answering={Boolean(hand.answering)} selected={isSelected}
           action={playable ? hint(card) : undefined} preview={playable ? preview(card) : null} auto={auto ? { pick: auto.pickId === card.instanceId } : null}
           onPress={() => { setHandTip(false); if (auto) onInspect(card as MatCard); else if (isSelected) putBack(); else select(card.instanceId!); }} />;
       })}

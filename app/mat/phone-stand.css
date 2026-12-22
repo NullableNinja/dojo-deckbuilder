@@ -11,19 +11,14 @@
   .phone-mat .pm-hand > .pm-stand .pm-stand-card { max-height: 19dvh; overflow: hidden; }
 }
 
-/* The picked card's place in the fan: a narrow empty dashed slot. Pressing it puts the card back; the cards behind
-   spread into the room it leaves (spotlightSlots' uprightWidth) and rise clear of the dock. */
-.phone-mat.has-stand .pm-hand[data-hand="spotlight"] .pm-slot.is-selected { width: 64px; }
+/* The picked card's place in the fan: an empty dashed slot, narrowed by the fan (EMPTY_SLOT_W) so the cards behind
+   spread into the room it leaves, and lift clear of the dock (BEHIND_LIFT, phone-hand-fan.tsx). Pressing it puts the
+   card back. */
 .phone-mat.has-stand .pm-slot.is-selected .pm-card { background: none; border: 2px dashed var(--pf-line-strong); box-shadow: none; }
 .phone-mat.has-stand .pm-slot.is-selected .pm-card > * { visibility: hidden; }
 
 /* The pager, in the hand's top row just right of Hand list, clear of the piles even at 360: it covers no card. */
 .phone-mat .pm-stand-tools { position: absolute; z-index: 32; top: 0; left: calc(var(--pm-gutter) + 58px); }
-
-/* Behind cards: one you can't play now sits lower than one you can, as well as wearing ✕ NOT NOW; while a card stands,
-   they all rise clear of the dock (the mark still tells them apart). --pm-lift is the spotlight's offset (phone-mat.css). */
-.phone-mat .pm-hand[data-hand="spotlight"] .pm-slot.is-behind.is-unplayable { --pm-lift: 14px; }
-.phone-mat.has-stand .pm-hand[data-hand="spotlight"] .pm-slot.is-behind { --pm-lift: -20px; }
 
 /* The mark at the start of a behind card's edge strip: ember ▲ with the action word, or a hatched ink ✕ NOT NOW. */
 .phone-mat .pm-edge-mark { display: inline-block; margin-inline-end: 5px; padding: 3px 1px; }
@@ -34,9 +29,9 @@
    and the fan fits the room left below it (useFanBox re-measures), so the two never meet. The piles step aside while a
    card stands, so the pager has the top row; they come back when it goes back. */
 @media (orientation: landscape) and (max-height: 520px) {
-  .phone-mat .pm-side > .pm-hand > .pm-stand { --pm-stand-w: min(30vw, 150px); position: relative; inset: auto; order: -1; align-self: center; margin-top: 30px; transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--tilt, 0deg)); animation: none; }
+  .phone-mat .pm-side > .pm-hand > .pm-stand { --pm-stand-w: min(30vw, 150px); position: relative; left: auto; translate: none; order: -1; align-self: center; margin-top: 30px; }
   .phone-mat .pm-side > .pm-hand > .pm-stand .pm-stand-card { max-height: 26dvh; overflow: hidden; }
   .phone-mat.has-stand .pm-side > .pm-hand > .pm-piles { display: none; }
   /* The fan lies flatter while a card stands, so its outer cards stay on screen and clear of the action column. */
-  .phone-mat.has-stand .pm-side .pm-hand[data-hand="spotlight"] .pm-slot.is-behind { transform: translateX(calc(-50% + var(--pm-slot-x))) translateY(calc(var(--pm-slot-drop) * .3 + var(--pm-lift))) rotate(calc(var(--pm-slot-r) * .3)) scale(var(--pm-slot-s)); }
+  .phone-mat.has-stand .pm-side .pm-hand[data-hand="spotlight"] .pm-slot.is-behind { transform: translateX(calc(-50% + var(--pm-slot-x))) translateY(calc(var(--pm-slot-drop) * .3)) rotate(calc(var(--pm-slot-r) * .3)) scale(var(--pm-slot-s)); }
 }
