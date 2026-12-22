@@ -536,7 +536,7 @@
       },
       {
         "delivery": "cast",
-        "text": "He won't say what it looks like inside. Not yet."
+        "text": "He won't say what it looks like inside."
       }
     ],
     "options": [
@@ -753,12 +753,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Both bills carry the rubber stamp, FRONT OFFICE. No staple holes. Upstairs bills twice without signing for it."
+        "text": "Both bills carry the ordinary rubber stamp, FRONT OFFICE. Upstairs bills twice and signs for neither."
       }
     ],
     "options": [
       {
-        "label": "Lay them beside Clip's promotion",
+        "label": "Lay them beside last season's bills",
         "effects": [
           {
             "kind": "xp",

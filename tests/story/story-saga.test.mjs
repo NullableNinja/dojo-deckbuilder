@@ -120,11 +120,11 @@ test("a migrated chapter is not paid again by a package that keys it the same wa
 
 test("what an arc carries into its next chapter: arc flags, drawn events, the Keepsake and the kept card", () => {
   const env = demoEnv();
-  const { saga } = recordChapterResult(PKG, emptySaga(PKG), { arcId: "arc-037", chapterId: "ch-037-1", won: true, carry: { flags: ["arc.bobby-asked-first", "run.temporary"], arcDrawn: ["g01-laminator-warm"], keepsake: "desk-orange-lid", card: "DDB-KAT-CORE-001" } });
+  const { saga } = recordChapterResult(PKG, emptySaga(PKG), { arcId: "arc-037", chapterId: "ch-037-1", won: true, carry: { flags: ["arc.squirrels-counted-first", "run.temporary"], arcDrawn: ["g01-laminator-warm"], keepsake: "desk-orange-lid", card: "DDB-KAT-CORE-001" } });
   const carry = carryFor(PKG, saga, "arc-037");
-  assert.deepEqual(carry.arcFlags, ["arc.bobby-asked-first"]);
+  assert.deepEqual(carry.arcFlags, ["arc.squirrels-counted-first"]);
   const run = createChapterRun(env, { arcId: "arc-037", chapterId: "ch-037-2", seed: 5, carry });
-  assert.ok(run.flags.includes("arc.bobby-asked-first"));
+  assert.ok(run.flags.includes("arc.squirrels-counted-first"));
   assert.ok(run.arcDrawn.includes("g01-laminator-warm"));
   assert.deepEqual(run.deskItems, ["desk-orange-lid"]);
   assert.equal(run.maxHp, PKG.rules.startingHp + 3);

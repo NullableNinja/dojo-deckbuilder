@@ -93,7 +93,7 @@
       ]
     },
     "ch-031-1.mid": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -268,7 +268,7 @@
         {
           "kind": "caption",
           "delivery": "night_book",
-          "text": "The Board files his statement in the annex to its list: persons, not property. A new sign by the door: ASK THE SENTRY FIRST.",
+          "text": "The Board files his statement in the annex to its list. A new sign by the door: ASK THE SENTRY FIRST.",
           "id": "w6"
         },
         {
