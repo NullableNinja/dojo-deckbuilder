@@ -16,6 +16,7 @@ import { BossRunBrief } from "./boss-run-brief";
 import { caseBossRule, caseBossRules, caseBriefing, caseLineup } from "./boss-rules";
 import "./cases.css";
 import { useMediaQuery } from "../ui/use-media-query";
+import { PfScreen, usePfScreen } from "../ui/pf-screen";
 import { careerStore } from "../career/career";
 import { useModeAccess } from "./mode-gate";
 import { PhoneSheet } from "./play-phone";
@@ -111,18 +112,24 @@ function Briefing({ file, record, compact }: { file: CaseFile; record: CaseRecor
   const changeFighter = (slot: number, id: string) => setTeam((current) => current.includes(id) && current[slot] !== id ? current : current.map((entry, index) => index === slot ? id : entry));
   const rival = secondBosses.get(caseLineup(file)[0]);
   const picker = <CaseTeamPicker team={team} onPick={changeFighter} />;
-  return <section className={`case-briefing${record?.closed ? " is-closed" : ""}`} aria-labelledby="case-briefing-title">
-    <span className="case-stamp" aria-hidden="true">{record?.closed ? "CLOSED" : `CASE ${file.number}`}</span>
-    <span className="eyebrow">Case {file.number} · {caseStatus(true, record)}</span>
-    <h3 id="case-briefing-title" className="case-title">{file.title}</h3>
-    {!compact && <p>{caseBriefing(file)}</p>}
-    <BossRunBrief style="case" names={caseLineup(file).map((id) => shortName(secondBosses.get(id)?.name))} />
-    <BossLineup file={file} compact={compact} />
+  const screen = usePfScreen() && compact;
+  const head = <><span className="eyebrow">Case {file.number} · {caseStatus(true, record)}</span>
+    <h3 id="case-briefing-title" className="case-title">{file.title}</h3></>;
+  const runBrief = <BossRunBrief style="case" names={caseLineup(file).map((id) => shortName(secondBosses.get(id)?.name))} />;
+  const details = <>
     {compact && <details className="case-disclosure"><summary>Read the briefing</summary><p>{caseBriefing(file)}</p></details>}
     {compact ? <details className="case-disclosure"><summary>Change task force<span className="case-team-summary">{team.map((id, index) => `${index === 0 ? "Starter: " : ""}${shortName(FIGHTERS_BY_ID.get(id)?.name)}`).join(" · ")}</span></summary>{picker}</details> : picker}
     <p className="case-twist"><b>Table rules</b> {file.twist}</p>
     {rival && <p className="case-opening-rival" id="case-opening-rival">First rival: {shortName(rival.name)}</p>}
-    <button type="button" className="bout-fight pf-pinned-cta" aria-describedby={rival ? "case-opening-rival" : undefined} onClick={() => openCase(file, team)}>{record?.closed ? "Replay stage 1" : "Start stage 1"} <span aria-hidden="true">→</span></button>
+  </>;
+  // On a phone screen the button is the screen's action row, never pinned over the art (mobile app-feel #1).
+  const fight = <button type="button" className={`bout-fight${screen ? "" : " pf-pinned-cta"}`} aria-describedby={rival ? "case-opening-rival" : undefined} onClick={() => openCase(file, team)}>{record?.closed ? "Replay stage 1" : "Start stage 1"} <span aria-hidden="true">→</span></button>;
+  return <section className={`case-briefing${record?.closed ? " is-closed" : ""}${screen ? " is-screen" : ""}`} aria-labelledby="case-briefing-title">
+    <span className="case-stamp" aria-hidden="true">{record?.closed ? "CLOSED" : `CASE ${file.number}`}</span>
+    {screen
+      // The Boss art leads the body, so the hero and Start share the first screen; the lineup text follows it.
+      ? <PfScreen head={head} action={fight}><BossLineup file={file} compact={compact} />{runBrief}{details}</PfScreen>
+      : <>{head}{!compact && <p>{caseBriefing(file)}</p>}{runBrief}<BossLineup file={file} compact={compact} />{details}{fight}</>}
   </section>;
 }
 

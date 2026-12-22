@@ -28,6 +28,7 @@ import { useBinderActions } from "./forge-binder-actions";
 import { useDraftKeeper } from "./forge-draft-keeper";
 import { cryptoRandom, download, LAST_STEP, namesBesides, pictureFrom, sameDesign, spoken, stepAt, storageOf, useMovePicturesOut, usePictures, UNDO_MS, type ForgeToast } from "./forge-page-tools";
 import { softFailure } from "../platform/soft-failure.ts";
+import { scrollPageTo } from "../ui/page-scroll";
 
 export type ForgeRoute = Extract<SiteRoute, { page: "forge" }>;
 /** Where the builder lays out for a phone (app/forge/card-forge.css): the bench, the progress bar and the fixed dock. */
@@ -127,7 +128,7 @@ export function useDeskMoves(route: ForgeRoute, desk: ForgeDesk, { say }: ForgeV
     setDesk((current) => (current.step === routeStep ? current : { ...current, step: routeStep }));
   }, [screen, routeStep]); // eslint-disable-line react-hooks/exhaustive-deps
   // Any screen but the builder starts at its top (the builder scrolls itself, step by step).
-  useEffect(() => { if (screen !== "build") window.scrollTo({ top: 0, behavior: "auto" }); }, [screen, route.uid]);
+  useEffect(() => { if (screen !== "build") scrollPageTo(0); }, [screen, route.uid]);
   // The Done stamp lands once: leaving the card's screen ends it.
   useEffect(() => { if (screen !== "card") setJustSaved(null); }, [screen]); // eslint-disable-line react-hooks/exhaustive-deps
   return { screen, routeStep, taken, update, load, goStep, goHome, goHomeTo, openCard };

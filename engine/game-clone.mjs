@@ -13,6 +13,7 @@ export function cloneGame(game) {
   Object.assign(copy, { data: game.data, definition: game.definition, effects: game.effects, mode: game.mode, events: [], decisions: [], lastPresentedChoice: null, cardStats: new Map() });
   // The copy reports shuffles into its own (empty) event log, so it counts them from zero too.
   if (game.shuffleStats) copy.shuffleStats = game.constructor.emptyShuffleStats();
+  copy.reportOnlyEvents = 0; // and its report-only lines
   for (const key of ["marketDeck", "locationDeck"]) copy[key] = Array.isArray(game[key]) ? game[key].slice() : game[key];
   copy.rng = Object.assign(Object.create(Object.getPrototypeOf(game.rng)), game.rng);
   return copy;
