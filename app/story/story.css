@@ -26,7 +26,7 @@
 .saga-eyebrow { display: block; color: var(--pf-muted); font: 800 11px/1.3 var(--pf-label); letter-spacing: .14em; text-transform: uppercase; }
 
 /* ---------- Run strip ---------- */
-.saga-strip { display: grid; gap: 4px; padding: 6px var(--saga-gutter) 8px; color: var(--saga-on-ink); background: var(--pf-ink-panel); border-bottom: 3px solid var(--pf-action); }
+.saga-strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 6px var(--saga-gutter) 8px; color: var(--saga-on-ink); background: var(--pf-ink-panel); border-bottom: 3px solid var(--pf-action); }
 .saga-strip-top { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .saga-strip-title { display: flex; flex: 1 1 auto; align-items: baseline; gap: 8px; min-width: 0; margin: 0; }
 .saga-strip-title b { overflow: hidden; font: 400 18px/1.1 var(--pf-display); white-space: nowrap; text-overflow: ellipsis; }
@@ -40,7 +40,8 @@
 .saga-icon-button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; background: none; border: 0; border-radius: var(--pf-radius-small); }
 .saga-icon-button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .saga-loan { display: inline-block; padding: 2px 6px; color: var(--pf-ink-panel); background: var(--pf-brass-on-ink); border-radius: 2px; font: 800 12px/1.3 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; transform: rotate(-2deg); }
-.saga-strip-facts { display: grid; grid-template-columns: 1.15fr 1.6fr repeat(3, 1fr); gap: 4px; margin: 0; }
+/* minmax(0, …): the five facts share the strip and never push it past a narrow column (844x390, the board beside it). */
+.saga-strip-facts { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: 4px; margin: 0; }
 .saga-strip-facts > div { position: relative; display: grid; gap: 1px; padding: 3px 6px 4px; overflow: hidden; background: color-mix(in srgb, var(--saga-on-ink) 9%, transparent); border-radius: var(--pf-radius-small); }
 .saga-strip-facts > div::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; width: calc(var(--share, 0) * 100%); }
 /* HP in ink-on-paper white, ember when low (SM2-038): green stays the guard colour. */
@@ -826,4 +827,11 @@ details.saga-ledger-act { border-bottom: 2px solid var(--pf-line-strong); paddin
 .saga-ghost.saga-chapter-go.is-soon { width: 100%; min-height: 50px; opacity: .75; cursor: not-allowed; }
 /* The first board's one-time note on its counters (story-strip.tsx): on the ink strip, two quiet buttons under it. */
 .saga-first-note { display: grid; gap: 6px; margin: 0; padding: 6px 8px; color: var(--saga-on-ink); border: 1.5px dashed color-mix(in srgb, var(--saga-on-ink) 45%, transparent); border-radius: var(--pf-radius-small); font-size: 13px; line-height: 1.35; }
-.saga-first-note span { display: flex; flex-wrap: wrap; gap: 8px; }
+.saga-first-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.saga-first-short { display: none; }
+@media (max-height: 560px) and (orientation: landscape) {
+  .saga-first-note { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-block: 2px; }
+  .saga-first-note .saga-first-long { display: none; }
+  .saga-first-note .saga-first-short { display: inline; }
+  .saga-first-actions { flex-wrap: nowrap; gap: 6px; }
+}

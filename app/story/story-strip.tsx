@@ -33,8 +33,10 @@ export function SagaStrip({ chapterLabel, strip, objective, gate, loan, onMenu }
       <div><dt>Nudges</dt><dd>{strip.tokens.nudge ?? 0}</dd></div>
     </dl>
     {firstBoard && <p className="saga-first-note">
-      Receipts are this case's money: spend them at the Bake Sale. A Reroll throws both dice again; a Nudge moves the die you keep one up or down. Tap any space to see what it does.
-      <span><button type="button" className="saga-ghost" onClick={gotIt}>Got it</button><button type="button" className="saga-ghost" onClick={() => navigate({ page: "manual", tab: "mat", entry: "receipts" })}>Field Manual</button></span>
+      <span className="saga-first-long">Receipts are this case's money: spend them at the Bake Sale. A Reroll throws both dice again; a Nudge moves the die you keep one up or down. Tap any space to see what it does.</span>
+      {/* A short landscape phone has no room above the dice for the full note: one line, and the Manual one tap away. */}
+      <span className="saga-first-short">What are Receipts, Rerolls and Nudges?</span>
+      <span className="saga-first-actions"><button type="button" className="saga-ghost" onClick={gotIt}>Got it</button><button type="button" className="saga-ghost" onClick={() => navigate({ page: "manual", tab: "mat", entry: "receipts" })}><span className="saga-first-long">Field Manual</span><span className="saga-first-short">More</span></button></span>
     </p>}
     <p className={`saga-goal${gate.open ? " is-open" : ""}`}>
       {objective && <span className={objective.done ? "is-done" : objective.failed ? "is-missed" : undefined}><b>Board bonus</b> {objective.label} · {objective.status}</span>}

@@ -29,6 +29,8 @@ test("the picker marks main and side cases, the legend points at the space info,
   const strip = read("app/story/story-strip.tsx");
   assert.match(strip, /useFirstVisit\("story-board-counters"\)/);
   assert.match(strip, /Receipts are this case's money: spend them at the Bake Sale\./);
+  assert.match(strip, /<span className="saga-first-short">What are Receipts, Rerolls and Nudges\?<\/span>/, "one line on a short landscape phone");
+  assert.match(read("app/story/story.css"), /@media \(max-height: 560px\) and \(orientation: landscape\) \{\n  \.saga-first-note \{ grid-template-columns/);
   for (const id of ["receipts", "reroll", "nudge", "spare-uniform"]) assert.ok(manualEntry(id), `${id} is in the Field Manual`);
 });
 
