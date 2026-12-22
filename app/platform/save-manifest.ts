@@ -158,8 +158,9 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   ...local("internal", ["paper-fu-lost-and-found-v1"]),
   // Matches in progress and the Forge's unfinished draft: this player's play, so they move with the account slot.
   ...local("device", ["ddb-engine-duel", "ddb-field-match", "paper-fu-forge-draft-v2", "paper-fu-hotseat-v1"], { heavy: true, player: true }),
-  // Where a Story bout's Ringside reel was left (app/story/ringside-position.ts): a reload reopens it at that beat.
-  ...local("device", ["paper-fu-story-ringside-v1"], { player: true }),
+  // Where a bout reel was left (app/mat/reel-position.ts): a reload reopens it at that beat. This device's bookkeeping:
+  // a save opened elsewhere never reopens an old reel there.
+  ...local("internal", ["paper-fu-reel-position-v1"]),
   // A bout Auto finished while its player was away (its card waits), and the ledger that files each result once.
   ...local("device", ["auto-finished-v1", "filed-matches-v1"], { heavy: true, player: true }),
   // Redo the Meeting (app/result/redo.ts): the moments the player took over again, listed under Kata Problems. Practice only.
