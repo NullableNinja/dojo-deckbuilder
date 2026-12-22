@@ -61,7 +61,7 @@ function LogDrawer({ entries: lines, onEditOrders }: { entries: readonly OrderLo
     <summary>Log{unread > 0 && <> · <b>{unread}</b><span className="sr-only"> new</span></>}</summary>
     <div className="chain-split__log-panel">
       {/* The orders can be changed from here on every screen (the bar's line is not shown where there is no room). */}
-      <button type="button" className="button ghost chain-split__log-orders" onClick={onEditOrders}>Edit orders</button>
+      <button type="button" className="button ghost chain-split__log-orders" aria-haspopup="dialog" onClick={onEditOrders}>Edit orders</button>
       <OrdersLog entries={lines} limit={20} />
     </div>
   </details>;
@@ -75,7 +75,7 @@ function LogDrawer({ entries: lines, onEditOrders }: { entries: readonly OrderLo
 function ChainLine({ run, orders, onEditOrders }: { run: FieldRun; orders: StandingOrders; onEditOrders: () => void }) {
   return <div className="chain-split__line">
     <p className="chain-split__total"><b>+{chainTally(run).merit.toLocaleString("en-US")} Merit</b> this run</p>
-    <button type="button" className="chain-split__orders" onClick={onEditOrders}>Orders: <b>{autoStyleById(orders.style).name}</b> <span aria-hidden="true">·</span> <span className="chain-split__edit">edit</span></button>
+    <button type="button" className="chain-split__orders" aria-haspopup="dialog" onClick={onEditOrders}>Orders: <b>{autoStyleById(orders.style).name}</b> <span aria-hidden="true">·</span> <span className="chain-split__edit">edit</span></button>
   </div>;
 }
 
@@ -99,7 +99,7 @@ export function ChainSplit({ run, chain }: { run: FieldRun; chain: AutoContinue 
     </div>
     <div className="chain-split__bar" role="group" aria-label="Auto-continue controls" ref={chain.ticker} tabIndex={-1}>
       <CampaignControlStatus className="chain-split__tape" owner="orders" next={chain.handBack ? "You take the next bout." : brief ? "Brief view." : "Watch view."} />
-      <ChainLine run={run} orders={run.orders ?? chain.orders} onEditOrders={chain.editOrders} />
+      <ChainLine run={run} orders={chain.orders} onEditOrders={chain.editOrders} />
       <button type="button" className="button primary chain-split__stop" onClick={chain.stopNow}>Stop</button>
       <button type="button" className="button ghost chain-split__hand-back" aria-pressed={chain.handBack} onClick={chain.toggleHandBack}>
         {/* A short screen shows "Me next"; the button's name stays the whole phrase. */}

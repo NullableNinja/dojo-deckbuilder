@@ -82,9 +82,10 @@
 /* Phones (portrait): status strip, the path in a fixed window, the pane, then the bar. */
 @media (max-width: 860px) {
   /* Header, status strip, board, gaps and the bar take about 504px of a phone; the pane takes the rest (840px: 336). */
-  /* The bar's line (the run total and the orders, 44px and its gap) is taken from the pane, floor included, so the page
-     fits the same phones (806px tall and up) as before it. */
-  .field-board.is-chain-split { --chain-pane-h: clamp(244px, calc(100dvh - 562px), 460px); }
+  /* The bar's line (the run total and the orders: 44px and its 8px gap, 52px) is taken from all three of the pane's
+     terms (floor, preferred and cap: 296/510/460 before it), so the bar never sits lower than it did without the line,
+     whichever term holds (lead's review: a tablet at the cap put it under the tab bar). */
+  .field-board.is-chain-split { --chain-pane-h: clamp(244px, calc(100dvh - 562px), 408px); }
   .is-chain-split .field-run-status__where { grid-column: 2; }
   .is-chain-split .field-run-status__tally { grid-column: 3; grid-row: 2; }
   .field-page--run .is-chain-split .ladder-path { height: 142px; padding-top: 34px; }
@@ -157,6 +158,7 @@
 }
 /* Tablets in landscape and desktops: the board on the left, sticky under the header, the pane and bar on the right. */
 @media (min-width: 861px) and (min-height: 501px) {
-  .field-board.is-chain-split { --chain-pane-h: clamp(420px, calc(100dvh - 392px), 600px); grid-template-columns: minmax(420px, 560px) minmax(0, 760px); grid-template-areas: "track stage" "kit stage"; align-items: start; }
+  /* The bar's 52px line comes off all three terms (420/340/600 before it), as on phones. */
+  .field-board.is-chain-split { --chain-pane-h: clamp(368px, calc(100dvh - 392px), 548px); grid-template-columns: minmax(420px, 560px) minmax(0, 760px); grid-template-areas: "track stage" "kit stage"; align-items: start; }
   .is-chain-split > .ladder-map, .is-chain-split > .field-map-fold { position: sticky; top: 76px; }
 }

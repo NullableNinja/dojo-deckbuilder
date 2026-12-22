@@ -20,9 +20,9 @@ test("the first press starts on the saved or recommended orders; the sheet opens
 test("the bar's line: the run's total from the orders' log, and the orders in play with Edit", () => {
   const split = noComments(read("app/ladder/ladder-chain-split.tsx"));
   assert.match(split, /<p className="chain-split__total"><b>\+\{chainTally\(run\)\.merit\.toLocaleString\("en-US"\)\} Merit<\/b> this run<\/p>/);
-  assert.match(split, /<button type="button" className="chain-split__orders" onClick=\{onEditOrders\}>Orders: <b>\{autoStyleById\(orders\.style\)\.name\}<\/b> <span aria-hidden="true">·<\/span> <span className="chain-split__edit">edit<\/span><\/button>/);
-  assert.match(split, /<ChainLine run=\{run\} orders=\{run\.orders \?\? chain\.orders\} onEditOrders=\{chain\.editOrders\} \/>/, "the running chain's own orders");
-  assert.match(split, /<button type="button" className="button ghost chain-split__log-orders" onClick=\{onEditOrders\}>Edit orders<\/button>/, "and Edit in the Log drawer, on every screen");
+  assert.match(split, /<button type="button" className="chain-split__orders" aria-haspopup="dialog" onClick=\{onEditOrders\}>Orders: <b>\{autoStyleById\(orders\.style\)\.name\}<\/b> <span aria-hidden="true">·<\/span> <span className="chain-split__edit">edit<\/span><\/button>/);
+  assert.match(split, /<ChainLine run=\{run\} orders=\{chain\.orders\} onEditOrders=\{chain\.editOrders\} \/>/, "the orders the sheet opens on");
+  assert.match(split, /<button type="button" className="button ghost chain-split__log-orders" aria-haspopup="dialog" onClick=\{onEditOrders\}>Edit orders<\/button>/, "and Edit in the Log drawer, on every screen");
 });
 
 test("one total on screen at a time; the line's 44px come from the pane, not the page's fit; tokens only", () => {
@@ -37,7 +37,40 @@ test("one total on screen at a time; the line's 44px come from the pane, not the
     assert.match(block, /\.is-chain-split \.field-run-status__tally \{ display: revert; \}/);
   }
   assert.match(css, /^\.chain-split__tape \{ grid-column: 1 \/ -1;/m, "the tape keeps its whole row, so the three controls share the next");
-  assert.match(css, /--chain-pane-h: clamp\(244px, calc\(100dvh - 562px\), 460px\)/, "phones: 244 + 562 = 806, the same fit as before the line");
-  assert.match(css, /--chain-pane-h: clamp\(420px, calc\(100dvh - 392px\), 600px\)/, "desktop: the line's row comes from the pane");
+  assert.match(css, /--chain-pane-h: clamp\(244px, calc\(100dvh - 562px\), 408px\)/, "phones: the line off all three terms");
+  assert.match(css, /--chain-pane-h: clamp\(368px, calc\(100dvh - 392px\), 548px\)/, "desktop: the line off all three terms");
   for (const rule of css.match(/\.chain-split__(?:line|total|orders|edit|log-orders|log-panel)[^{]*\{[^}]*\}/g)) assert.doesNotMatch(rule, /#[0-9a-f]{3,6}\b|rgb\(|green/i, rule);
+});
+
+/** The pane's height at a viewport height, from its clamp(floor, 100dvh - offset, cap). */
+const pane = ({ floor, offset, cap }, height) => Math.min(cap, Math.max(floor, height - offset));
+const clampOf = (css, offset) => { const [, floor, cap] = css.match(new RegExp(`--chain-pane-h: clamp\\((\\d+)px, calc\\(100dvh - ${offset}px\\), (\\d+)px\\)`)); return { floor: +floor, offset, cap: +cap }; };
+
+test("the bar never sits lower than before the line, whichever term of the pane's clamp holds (lead's review)", () => {
+  const css = noComments(read("app/ladder/ladder-chain-split.css"));
+  const LINE = 52; // the line's 44px and the bar's 8px gap
+  // Before the line: phones clamp(296px, 100dvh - 510px, 460px), desktop clamp(420px, 100dvh - 340px, 600px).
+  const sizes = [
+    { size: "360x800", height: 800, before: { floor: 296, offset: 510, cap: 460 }, now: clampOf(css, 562) },
+    { size: "390x844", height: 844, before: { floor: 296, offset: 510, cap: 460 }, now: clampOf(css, 562) },
+    { size: "412x915", height: 915, before: { floor: 296, offset: 510, cap: 460 }, now: clampOf(css, 562) },
+    { size: "768x1024", height: 1024, before: { floor: 296, offset: 510, cap: 460 }, now: clampOf(css, 562) },
+    { size: "820x1180", height: 1180, before: { floor: 296, offset: 510, cap: 460 }, now: clampOf(css, 562) },
+    { size: "1024x768", height: 768, before: { floor: 420, offset: 340, cap: 600 }, now: clampOf(css, 392) },
+    { size: "1280x800", height: 800, before: { floor: 420, offset: 340, cap: 600 }, now: clampOf(css, 392) },
+    { size: "1366x768", height: 768, before: { floor: 420, offset: 340, cap: 600 }, now: clampOf(css, 392) },
+    { size: "1440x900", height: 900, before: { floor: 420, offset: 340, cap: 600 }, now: clampOf(css, 392) },
+  ];
+  for (const { size, height, before, now } of sizes) {
+    assert.equal(pane(now, height) + LINE, pane(before, height), `${size}: the pane gives up exactly the line, so the bar ends where it did`);
+  }
+});
+
+test("Edit mid-chain: the loop holds while the sheet is open, and new orders take over from the next bout", () => {
+  const hook = noComments(read("app/mat/use-auto-continue.ts"));
+  assert.match(hook, /if \(!run \|\| !running \|\| reel \|\| !visible \|\| failed \|\| sheetOpen\) return;/, "the loop waits on the open sheet");
+  assert.match(hook, /\}, \[run, running, reel, visible, failed, handBack, sheetOpen\]\);/);
+  assert.match(hook, /if \(!running\) begin\(run, orders\);\n\s*else if \(pendingStep\.current\) ordersNext\.current = orders;\n\s*else save\(withOrders\(run, orders\)\);/, "a bout in its reel is never dropped");
+  assert.match(hook, /if \(ordersNext\.current\) \{ finished = withOrders\(finished, ordersNext\.current\); ordersNext\.current = null; \}/, "applied once that bout is filed");
+  assert.match(hook, /orders: \(running && \(ordersNext\.current \?\? run\?\.orders\)\) \|\| preference\.orders,/, "the sheet opens on the running chain's orders");
 });
