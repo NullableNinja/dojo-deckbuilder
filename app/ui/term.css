@@ -7,7 +7,8 @@
   /* The ⓘ: a 24px ring that reads as a control, with an invisible 44 x 44px pad centred on it. It only ever ends a line
      or a row (never mid-sentence), so the pad cannot cover a neighbouring control. In ink while closed, so a busy
      receipt or Stats sheet stays calm; ember once open. */
-  .term-info { position: relative; display: inline-grid; place-items: center; width: 24px; height: 24px; margin-inline-start: 6px; padding: 0; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid currentColor; border-radius: 50%; font: inherit; vertical-align: middle; cursor: pointer; }
+  .term-info { position: relative; z-index: 1; display: inline-grid; place-items: center; width: 24px; height: 24px; margin-inline-start: 6px; padding: 0; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid currentColor; border-radius: 50%; font: inherit; vertical-align: middle; cursor: pointer; }
+  /* Its pad sits above the line's own neighbours (a bar drawn just under it), which are not controls. */
   .term-info::after { content: ""; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
   .term-info-mark { font: 800 14px/1 var(--pf-display); font-style: normal; text-transform: none; }
   .term-info[aria-expanded="true"] { color: var(--pf-on-action); background: var(--pf-action); border-color: var(--pf-action); }
