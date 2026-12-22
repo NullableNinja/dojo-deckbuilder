@@ -9,11 +9,11 @@ import { recordForgeMatch } from "../forge/forge-ledger-record";
 import { autoContinueFloor, type FieldBest, type FieldRun } from "../ladder/ladder-run";
 import { autoBattle, takeOverSave, type AutoBout, type Reel, type SessionTable } from "../ladder/ladder-bout";
 import { takeOverOnMat } from "../ladder/ladder-launch";
-import { chainStep, fileChainBout, markBoutWatched, nextIsFight, startChain, stopChain } from "./auto-continue";
+import { chainStep, fileChainBout, markBoutWatched, nextIsFight, startChain, stopChain, withOrders } from "./auto-continue";
 import { reelWatch, type ReelWatch } from "../ladder/ladder-reel-watch";
 import { watchPace, type ReelSeen } from "../ladder/ladder-merit-stamp";
 import { reelPlannedSeconds } from "./reel-timing";
-import { afterHandBack, readOrdersPreference, writeOrdersPreference, ORDERS_KEY, type OrdersView, type StandingOrders, type StopReason } from "../ladder/ladder-orders";
+import { afterHandBack, readOrdersPreference, writeOrdersPreference, type OrdersView, type StandingOrders, type StopReason } from "../ladder/ladder-orders";
 import { recordPersonnel } from "../career/personnel";
 import { saveStorage } from "../platform/save-store.ts";
 import { finishChanceDue, finishSearchLimit, noteChainStarted, noteFloorOffer } from "../ladder/ladder-finish-it";
@@ -53,7 +53,6 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
   isCurrent?: (run: FieldRun) => boolean; now?: () => number;
 }) {
   const [preference, setPreference] = useState(() => readOrdersPreference(saveStorage));
-  const [hasOrders, setHasOrders] = useState(() => { try { return saveStorage.getItem(ORDERS_KEY) !== null; } catch { /* storage blocked or the record unreadable: use the fallback */ return false; } });
   const [sheetOpen, setSheetOpen] = useState(false);
   const [stop, setStop] = useState<StopReason | null>(null);
   const [reel, setReel] = useState<Reel | null>(null);
@@ -72,6 +71,8 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
   const handedBackAt = useRef<{ id: string; stop: number } | null>(null);
   /** The stop the player told the chain to carry on through (pressing Auto-continue there). */
   const ack = useRef<number | null>(null);
+  /** Orders changed mid-chain while a bout plays in its reel: that bout is filed as it was, then these take over. */
+  const ordersNext = useRef<StandingOrders | null>(null);
   const running = Boolean(run?.status === "active" && run.autoContinue?.on);
   const handFloor = run ? autoContinueFloor(best, run.fighterId) : 0;
   const view = preference.view;
@@ -117,6 +118,7 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
       }
     }
     if (next.step.kind !== "stop") ack.current = null;
+    if (ordersNext.current) { finished = withOrders(finished, ordersNext.current); ordersNext.current = null; }
     if (next.stop) halt(finished, next.stop); else save(finished);
   }
 
@@ -147,16 +149,18 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
   // The loop: one step per tick while the chain runs, the tab is visible and no bout is playing in the reel. Toggling
   // "Fight the next bout myself" schedules the step again, so the step already pending reads the switch as it now is.
   useEffect(() => {
-    if (!run || !running || reel || !visible || failed) return;
+    // The Standing Orders sheet open mid-chain holds the loop (a reel already playing plays on and files as usual).
+    if (!run || !running || reel || !visible || failed || sheetOpen) return;
     timer.current = window.setTimeout(() => {
       try { step(run); } catch (error) { console.error("Corporate Ladder auto-continue", error); setFailed(true); halt(run, "you"); }
     }, STEP_MS[view]);
     return () => window.clearTimeout(timer.current);
-  }, [run, running, reel, visible, failed, handBack]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [run, running, reel, visible, failed, handBack, sheetOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const begin = (current: FieldRun, orders: StandingOrders, unpaid = false) => {
     ack.current = current.stop;
     handedBackAt.current = null;
+    ordersNext.current = null;
     setStop(null); setFailed(false); resetHandBack(); clearReel();
     noteChainStarted(`${current.id}:${current.stop}`);
     save(startChain(current, orders, unpaid));
@@ -175,17 +179,27 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
   }, [run?.id, run?.stop, run?.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return {
-    running, view, handFloor, stop, reel, handBack, failed, stopHeading, ticker, sheetOpen, orders: preference.orders,
-    /** The Auto-continue button: the orders sheet the first time, then straight on with the saved orders. */
-    press() { if (!run) return; if (hasOrders) begin(run, preference.orders); else setSheetOpen(true); },
+    running, view, handFloor, stop, reel, handBack, failed, stopHeading, ticker, sheetOpen,
+    /** The orders in play: the running chain's own (the bar names them, and Edit opens the sheet on them), else the saved ones. */
+    orders: (running && (ordersNext.current ?? run?.orders)) || preference.orders,
+    /**
+     * The Auto-continue button: straight on with the saved orders, the recommended ones (the default style and its
+     * defaults) before any are saved. The bar names them and its Edit opens the sheet (owner-path pass #5: the first
+     * press no longer opens a long form).
+     */
+    press() { if (run) begin(run, preference.orders); },
     editOrders() { setSheetOpen(true); },
     closeSheet() { setSheetOpen(false); },
     /** The sheet's Start: keep the orders and view for next time, and go. */
     startWith(orders: StandingOrders, nextView: OrdersView) {
       const next = { orders, view: nextView };
       writeOrdersPreference(saveStorage, next);
-      setPreference(next); setHasOrders(true); setSheetOpen(false);
-      if (run?.status === "active") begin(run, orders);
+      setPreference(next); setSheetOpen(false);
+      if (run?.status !== "active") return;
+      if (!running) begin(run, orders);
+      // Mid-chain the new orders take over from the next bout: a bout in its reel is filed first, as it was played.
+      else if (pendingStep.current) ordersNext.current = orders;
+      else save(withOrders(run, orders));
     },
     /** A new run with the same fighter, straight onto orders (the Run Report's Run it back). */
     runItBack(fresh: FieldRun) { begin(fresh, preference.orders); },
