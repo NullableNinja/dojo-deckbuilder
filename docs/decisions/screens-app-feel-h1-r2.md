@@ -4,17 +4,22 @@ The owner, Dec 21: "The interface FEELS like a webpage, it doesn't feel like a m
 what reads like a website on Home, Play setup and the Result. The lead took two items ahead of the merged plan, as safe
 whatever the plan says: H1 (the floating Top button) and R2 (the Result's text links).
 
-## SN-127: phones have no floating Top button
+## SN-127: on a phone, a bottom tab takes its pages back to the top (no floating Top button there)
 
 A floating "↑ TOP" tab is a web-page habit, and on Home it sat over "Browse the Card Library". Phone apps go back to
-the top when you tap the tab you are already on. Ours already does: every bottom-bar tab navigates, and `goRoute`
-(app/shell/companion-app.tsx) scrolls to the top. So on phones the button is hidden (upright up to 760px and sideways,
-the same phone query as the pinned-action rule in app/ui/globals.css). Tablets and desktops keep it, where a scroll bar
-and a mouse make the floating button a normal tool.
+the top when you tap the tab you are already under. The lead's review settled the details (Dec 22):
 
-The phone-only hides it replaces are gone: Rules (≤600px), the Field Manual (≤600px), pinned actions on phones, and the
-≤600px placement. The ≤860px hides (pinned actions, the Job Board, the Ladder reward, the Play ready bar) stay, because
-they cover the small tablets the new rule leaves alone.
+- **The tab you are under.** On its hub or on a deeper page it owns (Collection and Forge under Cards; Learn, Today,
+  Fundamentals, Quick Start and Replay under Play; Personnel and Backstory under Story), a tap on a page scrolled down
+  scrolls that page to its top and stays there. A tap at the top goes on to the tab's hub. It uses the one page-scroll
+  path (`scrollPageTo`), which is instant under reduced motion. The rule is `tabTap` (app/shell/tab-tap.ts).
+- **It says so.** Each tap that scrolls announces "Back to the top" in a polite live region.
+- **Where Top goes.** On phones (upright up to 760px, and sideways) the Top button is hidden on every page a bottom tab
+  owns. The root carries `data-route-owner` from the one place list, so the rule follows a page that moves.
+- **Where Top stays.** The Desk's pages (Rules, Field Manual, Bulletin, Search) and the Field Agent's (Settings, Your
+  saves) have no tab that scrolls them, so they keep Top on phones, exactly as before. The older rules stay too: Rules
+  and the Field Manual hide it up to 600px, and pinned actions hide it.
+- Tablets and desktops keep the button everywhere.
 
 ## SN-128: the Result opens its sheets from rows that end in a chevron
 
