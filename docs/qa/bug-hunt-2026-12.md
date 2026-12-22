@@ -88,9 +88,26 @@ Second follow-up (the lead's independent review of #123):
 ### Follow-up, not fixed here (older than #123, the lead's call)
 | Where | What | Why not here |
 |---|---|---|
-| Ticket Stub exchange on merge | Two devices that each merge the other's copy exchange the same Ticket Stubs twice (the exchange is booked to each device's own source). Reproduced by the lead; also on main before #123. | Logged as a follow-up by the lead's ruling; it needs its own design (the exchange is a device action, not a milestone). The design question is below. |
+| Ticket Stub exchange on merge | Two devices that each merge the other's copy exchange the same Ticket Stubs twice (the exchange is booked to each device's own source). Reproduced by the lead; also on main before #123. | Logged as a follow-up by the lead's ruling; it needs its own design (the exchange is a device action, not a milestone). The design memo is below (SP-2). |
 
-#### Design question: the Ticket Stub exchange on a merge (for the lead)
+### Design memo for the lead: three merge findings (SP-2, RS-1, SP-1)
+
+Three ways a merge of two copies of one career gets the wallet wrong, each still on main and each running as a `todo`
+case. For each: the problem, the options and a recommendation, so they can be decided in one pass.
+
+| Finding | Effect | How often |
+|---|---|---|
+| SP-2, the Ticket Stub exchange | **Mints** a ticket | Rare: two offline copies each complete a set from shared stubs |
+| RS-1, a receipt filed on two copies | **Mints** tickets, stubs and Foil Sheets | Common: the same contract, punch card, week or grant filed on two devices, or a match finished after a sync |
+| SP-1, the same pack opened on two copies | **Loses** a ticket (or a Foil Sheet) | Rare: two offline copies open the same series at the same serial |
+
+All three come from one cause: the wallet books a *difference* to the filing device's own ledger source, and a merge
+adds the device sources. The wallet-ledger design (branch `design/wallet-ledger`, v5.1, unmerged, last changed
+Dec 18) replaces that with frozen receipts and derived balances and fixes all three, but it has no build date. Each
+recommendation below is the smallest step that stops the harm now and that v5 absorbs: v5 freezes every pre-v5
+source as it stands (its part D), so a new source family needs one line added to that list.
+
+#### SP-2: the Ticket Stub exchange on a merge
 
 **The problem, still on main.** `settle` (engine/economy/career-schema.mjs) swaps every full set of Ticket Stubs for a
 Booster Ticket and books the swap (stubs spent, a ticket earned) to the device's own ledger source. A merge takes the
@@ -117,7 +134,7 @@ ticket-to-Merit conversion in the same loop is also booked per device. The walle
 | C | **Wait for wallet ledger v5** | Nothing now. SP-2 stays `todo`. | No interim code. | The mint stays open until v5 is built, and v5 (design branch `design/wallet-ledger`, v5.1, last changed Dec 18) has no build date. |
 | D | A player-pressed exchange with a receipt id | A new button and copy, and a receipt per swap. | A swap filed once like any other receipt. | Changes play and needs owner copy. The automatic swap is a rules choice already made. Not recommended. |
 
-**Recommendation: A now, B as part of v5.** A closes the mint this week with code that is already written and
+**Recommendation for SP-2: A now, B as part of v5.** A closes the mint this week with code that is already written and
 tested against the guards, at the cost of one source family that v5 freezes like the others. B is the right end
 state, but on its own it reworks the wallet read before v5's receipts exist, which is the larger half of the risk
 for a rare case. If you choose A, the PR is:
@@ -125,6 +142,49 @@ for a rare case. If you choose A, the PR is:
 - SP-2's `todo` dropped, so the case must pass;
 - `stub-exchange:` added to the frozen-source list in docs/design/wallet-ledger.md (D);
 - equivalence digests re-recorded only where the ledger keys move, each payroll compared seed by seed.
+
+#### RS-1: a receipt's wallet items filed on two copies
+
+**The problem.** A receipt's Merit merges correctly: Merit and Merit only travel as a pair from the copy with the
+larger lifetime total. Its wallet items don't. The tickets, stubs and Foil Sheets are booked to the filing device's
+source, so two devices that file the same receipt each book them, and a merge adds both. The six cases are in the
+reward sweep table above (`fileResult`, `recordFieldTestRun`, `recordWeeklyBoss`, `recordContract`,
+`recordPunchCard`, `grantRewards`); they run as `todo` RS-1 in tests/career/reward-idempotency.test.mjs. This is the
+most frequent of the three: cloud sync makes "the same receipt on two devices" an ordinary event, not an edge case.
+
+| | Option | What it takes | Strengths | Costs |
+|---|---|---|---|---|
+| A | **Book each receipt's wallet items to `receipt:<id>`** (the #123 milestone pattern) | Every filing path already carries a receipt id (`contract:<day>:<id>`, `punch-card:<n>`, the match id). The filing books its wallet difference to `receipt:<id>` instead of the device source. A merge takes the larger total per source, so a receipt filed twice counts once. | Small and local to the booking step. All six cases share one rule. v5's part D freezes these sources and its seen-hash list (S) keeps them from paying again. | The ledger grows by one source per filing that pays wallet items: about 83 bytes each. A heavy player (30 such filings a day) adds about 0.9 MB a year, against a 4 MB record limit, so it needs v5's eviction within a few years. Merit-only filings add nothing. |
+| B | **Build v5's receipt parts now** (B live receipts, T tombstones, C folded total) | The design's sections 2 to 4: frozen per-receipt amounts in `paidIds` inside a window, folded into a total outside it. | The end state, with bounded size. | The largest change in the design, with its own review (the Bloom filter, residuals and schema 5). Not a bug-hunt-sized PR. |
+| C | **Wait for v5** | Nothing now. | No interim code. | The most frequent mint of the three stays open. |
+
+**Recommendation for RS-1: A now.** It is the one that mints most often, and A closes it with the pattern already used
+for milestones. The growth is real but far from the limit, and v5 bounds it later. The PR:
+- the booking change in the career reducer;
+- the six `todo` cases dropped, so they must pass;
+- a guard that a receipt seen once books once on a single device;
+- `receipt:` added to v5's part D list;
+- digests re-recorded only where ledger keys move, payrolls compared seed by seed.
+
+#### SP-1: the same pack (or foil draw) opened on two copies
+
+**The problem.** A pack is rolled from the career seed and the pack serial, so two offline copies that open the same
+series at the same serial get the same cards. The merge keeps one pack: `packHistory` is keyed by serial and series.
+But each copy's ticket (or Foil Sheet) was booked to its own device source, so the merge charges both. The player pays
+twice for one pack. It never mints. It runs as `todo` SP-1 in tests/career/spend-idempotency.test.mjs. Different packs
+opened on two copies are already right: each costs its own ticket.
+
+| | Option | What it takes | Strengths | Costs |
+|---|---|---|---|---|
+| A | **Book each pack's cost to `pack:<serial>:<series>`** (foil draws the same way, keyed by their draw) | `openBooster` and `drawFoil` book their spend to the pack's own source. A merge takes the larger per source, so one pack charges once. | Small, the same pattern as RS-1's A. | One source per pack opened (packs are far fewer than filings). Spends made before the change stay on device sources; saves may break, and nothing mints. |
+| B | **v5's keyed spends (part E)** | Each `packHistory` entry carries a frozen `cost`, and the balance subtracts the union's costs. | The end state; no ledger growth. | It moves spends off the ledger, which changes the wallet read (the same weight as SP-2's B). |
+| C | **Wait for v5** | Nothing now. | No interim code. | A rare loss of one ticket stays possible. |
+
+**Recommendation for SP-1: C, wait for v5.** It only loses, it is rare, and the player keeps the pack. If you'd rather
+close it now, A is a small follow-up to RS-1's A, using the same booking helper.
+
+#### In one line
+SP-2: revive #158 (A). RS-1: per-receipt sources (A). SP-1: leave it for v5 (C). Each stays a `todo` until its PR lands.
 
 
 ## Reward-door sweep: the same grant must not land twice (tests only, findings not fixed)
