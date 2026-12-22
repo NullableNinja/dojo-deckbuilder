@@ -158,10 +158,12 @@
   .cases-panel__head { justify-content: flex-end; }
   .cases-panel__tally { display: flex; align-items: baseline; gap: 6px; }
   .cases-panel__tally b { font-size: 18px; }
-  .case-briefing { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 16px; row-gap: 0; align-items: start; }
-  .case-briefing > * { grid-column: 2; margin-bottom: 10px; }
-  .case-briefing > .case-preview { grid-column: 1; grid-row: 1 / span 12; margin-bottom: 0; }
-  .case-briefing > .bout-fight { margin-bottom: 0; }
+  /* Only a briefing with Boss art splits: a sealed case, the Boss preview and the wider lineup have nothing for the left
+     column, which would only take their width. */
+  .case-briefing:has(> .case-preview) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 16px; row-gap: 0; align-items: start; }
+  .case-briefing:has(> .case-preview) > * { grid-column: 2; margin-bottom: 10px; }
+  .case-briefing:has(> .case-preview) > .case-preview { grid-column: 1; grid-row: 1 / span 12; margin-bottom: 0; }
+  .case-briefing:has(> .case-preview) > .bout-fight { margin-bottom: 0; }
 }
 
 /* Phones held upright (mobile app-feel #1): the briefing is a screen (app/ui/pf-screen.tsx). The case's name heads it,
