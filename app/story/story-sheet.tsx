@@ -162,7 +162,7 @@ function quickFileBlock(bout: { kind: string; quickFile?: { minOdds: number } | 
  * tally from a fixed seed set, measured in a worker), and three ways in with the pay printed on each: Fight it myself
  * (the real mat), Watch (Ringside's bout reel) and Quick-file (routine fights at the threshold or better). Story's Auto pays as by hand, so all three print the same pay.
  */
-export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatch, onQuick, onResume, onHandBack, quickBusy = false }: {
+export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatch, onQuick, onResume, onHandBack, quickBusy = false, reopenWatch = false }: {
   decision: Extract<Decision, { kind: "bout" }>;
   /** The scene card: the place the bout opens in (its backdrop, or the paper placeholder with its name). */
   scene?: { art: string | undefined; place: string };
@@ -179,7 +179,10 @@ export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatc
   onHandBack?: () => void;
   /** Quick-file is out in its worker: the other ways in wait, so its late result cannot overwrite a bout taken elsewhere. */
   quickBusy?: boolean;
+  /** This bout's Ringside reel was cut off mid-bout (a reload, an app the phone closed): it opens again at once. */
+  reopenWatch?: boolean;
 }) {
+  useEffect(() => { if (reopenWatch) onWatch?.(); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, as the sheet opens
   const bout = decision.bout;
   const you = sagaSprite(bout.protagonistId, "ready-stance");
   const them = sagaSprite(bout.opponentId, bout.kind === "boss" ? "taunt" : "ready-stance");

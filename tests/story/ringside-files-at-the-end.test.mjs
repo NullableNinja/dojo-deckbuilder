@@ -34,7 +34,7 @@ test("a reel closed before its end (Escape skips, then closes) still files once"
 test("Ringside files through the rule at the last beat, and the report button only closes the reel", () => {
   const watch = read("app/story/story-watch.tsx");
   assert.match(watch, /fileOnceAtEnd\(/, "SagaWatch uses the rule");
-  assert.match(watch, /const onBeat = useCallback\(\(index: number\) => \{ speeds\.beat\(index\); filing\.beat\(index, last\); \}/, "every beat goes through it, so the last one files");
+  assert.match(watch, /const onBeat = useCallback\(\(index: number\) => \{\s*speeds\.beat\(index\);[\s\S]*?filing\.beat\(index, last\);\s*\}/, "every beat goes through it, so the last one files");
   assert.match(watch, /onClose=\{\(\) => \{ filing\.close\(\); onClose\(\); \}\}/, "closing files only if the end did not");
   const home = read("app/story/story-home.tsx");
   assert.match(home, /<SagaWatch [^>]*onFile=\{\(result\) => watching\.file\(\{ \.\.\.result, how: "watched" \}\)\}/, "the result is filed while the reel still shows it");
