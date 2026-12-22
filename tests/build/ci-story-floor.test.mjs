@@ -1,6 +1,6 @@
 // CI runs the Story Auto floor (docs/decisions/story-auto-floor.md) in a job of its own beside verify, so its 7 minutes
 // stay off verify's critical path: a 15-minute limit, never in deploy's needs, on every push to main, and on a pull
-// request only when Story content, the Story engine or the check's own files changed (it reports success otherwise).
+// request whenever anything its bouts load changed (it reports success otherwise), so a pull request can't turn main red.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -35,10 +35,12 @@ test("the story-floor job: 15 minutes, beside verify, not in deploy's needs, and
   assert.doesNotMatch(job("verify"), /story-floor/);
 });
 
-test("on a pull request it plays only when Story content, the Story engine or the floor's own files changed; on main always", () => {
+test("on a pull request it plays when anything the floor's bouts load changed; on main always", () => {
   const floor = job("story-floor");
   assert.match(floor, /if \[ "\$\{\{ github\.event_name \}\}" != "pull_request" \]; then echo "run=true"/, "every push to main plays it");
-  for (const path of ["content/story/", "engine/story/", "scripts/story/", "tests/story/story-auto-floor", "tests/slow-tests\\.json"]) assert.ok(floor.includes(path), `${path} puts the floor in play`);
+  const filter = new RegExp(floor.match(/grep -Eq '([^']+)'/)[1]);
+  for (const path of ["engine/bout/play.mjs", "engine/story/bouts.mjs", "content/editions/second-printing/cards.json", "content/story/packages/a/package.json", "app/story/story-bout-play.ts", "app/mat/engine-session.ts", "app/data/game-definition.json", "app/play/editions.ts", "scripts/story/auto-floor.mjs", "scripts/measure/story-credit-measure.mjs", "package-lock.json", "tests/story/story-auto-floor.test.mjs", "tests/slow-tests.json"]) assert.ok(filter.test(path), `${path} puts the floor in play`);
+  for (const path of ["README.md", "docs/decisions/story-auto-floor.md", "app/ui/globals.css", "app/shell/routing.ts", "tests/mat/live-reel.test.mjs"]) assert.ok(!filter.test(path), `${path} does not`);
   const gated = floor.split("\n      - name: ").slice(3);
   assert.ok(gated.length >= 3 && gated.every((step) => step.includes("if: steps.paths.outputs.run == 'true'")), "every step after the decision waits on it, so the job still reports");
 });

@@ -202,8 +202,9 @@ jobs:
   # Story Auto's real-engine floor (docs/decisions/story-auto-floor.md): every live chapter played on Auto on the real
   # engine against the package's floors (the ratchet), and the simulator's calibration checked for drift. About 7 min
   # on a runner, so it is its own job beside verify rather than on its critical path (verify's 20-minute limit), and
-  # not in deploy's needs. On a pull request that touches no Story content, Story engine or the check's own files it
-  # reports success without playing; on main it always plays.
+  # not in deploy's needs. On a pull request it plays when anything its bouts load changed: all of engine/ and content/,
+  # the app modules the Story bout imports, their scripts and the floor's own files (the set measured by tracing what the
+  # check loads); otherwise it reports success without playing. On main it always plays.
   story-floor:
     needs: art-intake
     if: ${{ !cancelled() && (needs.art-intake.result == 'success' || needs.art-intake.result == 'skipped') && needs.art-intake.outputs.stopped != 'true' }}
@@ -223,11 +224,11 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" != "pull_request" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           changed="$(git diff --name-only "$BASE_SHA"...HEAD)"
-          if printf '%s\n' "$changed" | grep -Eq '^(content/story/|engine/story/|scripts/story/|scripts/measure/story-credit-measure\.mjs|app/story/story-(table|bout-play)\.ts|tests/story/story-auto-floor|tests/slow-tests\.json|scripts/check/run-tests\.mjs|\.github/workflows/deploy-pages\.yml)'; then
+          if printf '%s\n' "$changed" | grep -Eq '^(engine/|content/|app/(cards|career|data|forge|mat|platform|play|replay|result|story|today)/|app/package\.json|package(-lock)?\.json|scripts/(story|lib|measure|drop-ins)/|tests/story/story-auto-floor|tests/slow-tests\.json|scripts/check/run-tests\.mjs|\.github/workflows/deploy-pages\.yml)'; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "No Story content, Story engine or floor files changed: the floor is not in play."
+            echo "Nothing the floor's bouts load changed (engine, content, the app modules they import, their scripts): not in play."
           fi
 
       - name: Set up Node.js
