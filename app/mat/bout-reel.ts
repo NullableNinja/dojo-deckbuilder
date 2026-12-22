@@ -188,14 +188,28 @@ export function posesFor(beat: ReelBeat | null, impact: boolean, hp: [number, nu
   return poses;
 }
 
-/** The sentence under the stage for a beat (null: the opening face-off). */
-export function captionFor(beat: ReelBeat | null, fighters: readonly [ReelNamed, ReelNamed], cardName: (id: string) => string) {
+/** How many blocked strikes in a row, on the same defender, end at beat `index` (0 when that beat is not a block). The
+ *  reel keeps every beat and its timing; only the caption counts the run (W1-10: "blocks it" again and again). */
+export function blockedRun(beats: readonly ReelBeat[], index: number): number {
+  const at = beats[index];
+  if (!at || at.kind !== "attack" || !at.blocked) return 0;
+  let run = 1;
+  for (let back = index - 1; back >= 0; back -= 1) {
+    const before = beats[back];
+    if (before.kind !== "attack" || !before.blocked || before.attacker !== at.attacker) break;
+    run += 1;
+  }
+  return run;
+}
+
+/** The sentence under the stage for a beat (null: the opening face-off). `blocks`: the blocked run it ends (blockedRun). */
+export function captionFor(beat: ReelBeat | null, fighters: readonly [ReelNamed, ReelNamed], cardName: (id: string) => string, blocks = 1) {
   if (!beat) return `${fighters[0].name} and ${fighters[1].name} square up.`;
   if (beat.kind === "attack") {
     const who = fighters[beat.attacker].name;
     const target = fighters[1 - beat.attacker].name;
     const move = cardName(beat.card);
-    if (beat.blocked) return `${who} tries ${move}. ${target} blocks it.`;
+    if (beat.blocked) return blocks > 1 ? `${who} tries ${move}. ${target} blocks it again (×${blocks}).` : `${who} tries ${move}. ${target} blocks it.`;
     if (beat.damage === 0) return `${who} tries ${move}. No damage.`;
     return `${who} ${beat.reversal ? "turns it around with" : "lands"} ${move} for ${beat.damage}.`;
   }
