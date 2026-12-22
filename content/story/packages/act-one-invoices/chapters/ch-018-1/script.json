@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-018-1.open": {
-      "backdrop": "first-aid-certification-classroom",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [
         "018-chapter-1:preMatch"
       ],
@@ -17,55 +17,83 @@
       ],
       "beats": [
         {
-          "id": "b1",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Entry. A new junior license came back from the Department today, with three claws wrapped around the top edge.",
+          "id": "o1",
+          "onstage": []
+        },
+        {
           "kind": "action",
-          "text": "A junior hands you a new license with three claws wrapped around the top edge."
+          "text": "Karatesaurus is the Dojo's youngest student: a kid in a dinosaur costume, tail and all, who does karate in it every Thursday.",
+          "id": "o2",
+          "onstage": [
+            "DDB-CHR-CORE-018"
+          ]
         },
         {
-          "id": "b2",
           "kind": "caption",
-          "text": "Category. Unauthorized exotic animal. The Department’s original junior license has no category in that place.",
-          "delivery": "night_book"
+          "delivery": "memo",
+          "text": "Junior license. Category: unauthorized exotic animal. Note: a costume cannot be graded.",
+          "id": "o3",
+          "onstage": [
+            "DDB-CHR-CORE-018"
+          ]
         },
         {
-          "id": "b3",
           "kind": "line",
-          "text": "They said I'm an unauthorized dinosaur! I am going to be EXTRA dinosaur!",
-          "speaker": "DDB-CHR-CORE-018"
+          "speaker": "DDB-CHR-CORE-018",
+          "text": "They said I'm an unauthorized dinosaur! I'm going to be EXTRA dinosaur. Agent, you're in my place tonight. Be my claws!",
+          "id": "o4",
+          "onstage": [
+            "DDB-CHR-CORE-018"
+          ]
         },
         {
-          "id": "b4",
-          "kind": "line",
-          "text": "Hi! I'm a karate dinosaur! Well, a person inside one, but we're very good at pretending.",
-          "speaker": "DDB-CHR-CORE-018"
-        },
-        {
-          "id": "b5",
-          "kind": "line",
-          "text": "I can keep the tail, right? I’ve done karate in it every Thursday since I thought of it.",
-          "speaker": "DDB-CHR-CORE-018"
-        },
-        {
-          "id": "b6",
-          "kind": "caption",
-          "text": "I kept a slip that said EXTRA DINOSAUR, in case the examiner needed a tolerance for it.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b7",
-          "kind": "caption",
-          "text": "Ten a. m. Junior grading. The license states that a costume cannot be graded.",
-          "delivery": "minutes"
-        },
-        {
-          "id": "b8",
-          "kind": "action",
-          "text": "You put down a padded mat to Gramma’s measurements. The tail fits before anybody takes a step."
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "What does Karatesaurus do with the license?",
+          "options": [
+            {
+              "label": "Write EXTRA DINOSAUR on it, very neatly",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.kid-extra"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.karatesaurus-extra-dinosaur"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "Ask Gramma what a grading is for",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.kid-asked"
+                },
+                {
+                  "kind": "flag.set",
+                  "flag": "world.karatesaurus-asked-gramma"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "ch-018-1.mid": {
-      "backdrop": "certification-franchise-office",
+      "backdrop": "first-aid-certification-classroom",
       "legacyIds": [],
       "cast": [
         {
@@ -79,15 +107,26 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
-          "text": "The paper has an opinion about your costume, dear. Show me the safe fall in a slow bout and let the examiner watch the mat.",
-          "speaker": "DDB-CHR-CORE-014"
+          "speaker": "DDB-CHR-CORE-014",
+          "text": "The paper has an opinion about your costume, dear. Show me a safe fall, slowly, and let the paper watch.",
+          "id": "m1"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-018",
+          "text": "Can I keep the tail? It helps me balance. Mostly. Sometimes it helps me fall over.",
+          "id": "m2"
+        },
+        {
+          "kind": "action",
+          "text": "Gramma has put a soft mat at the far end of the class. Land on it exactly, and Karatesaurus can practise the fall before the grading.",
+          "id": "m3"
         }
       ]
     },
     "ch-018-1.pre-boss": {
-      "backdrop": "certification-franchise-office",
+      "backdrop": "first-aid-certification-classroom",
       "legacyIds": [],
       "cast": [
         {
@@ -101,27 +140,26 @@
       ],
       "beats": [
         {
-          "id": "b1",
+          "kind": "action",
+          "text": "Gramma chalks the soft mat to the tail's length, then adds a little more, for luck.",
+          "id": "p1"
+        },
+        {
           "kind": "line",
+          "speaker": "DDB-CHR-CORE-014",
+          "text": "I'm Gramma Uppercut. I teach this Dojo how to fall. Chin in, arms out, breathe. Then up again.",
+          "id": "p2"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-018",
           "text": "I'll show my safe fall on the soft mat. Watch the tail!",
-          "speaker": "DDB-CHR-CORE-018"
-        },
-        {
-          "id": "b2",
-          "kind": "line",
-          "text": "You don't have to land on the tail to impress me. Chin in, arms out, breathe. Then up again.",
-          "speaker": "DDB-CHR-CORE-014"
-        },
-        {
-          "id": "b3",
-          "kind": "line",
-          "text": "Falling's like casting off, dear: do it neat and you can start again.",
-          "speaker": "DDB-CHR-CORE-014"
+          "id": "p3"
         }
       ]
     },
     "ch-018-1.vs": {
-      "backdrop": "certification-franchise-office",
+      "backdrop": "first-aid-certification-classroom",
       "legacyIds": [],
       "cast": [
         {
@@ -135,10 +173,10 @@
       ],
       "beats": [
         {
-          "id": "b1",
-          "kind": "caption",
-          "text": "The Demonstration Clause lets the examiner grade the safe fall in costume. The kid chooses when to begin.",
-          "delivery": "minutes"
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-014",
+          "text": "Agent, you're the kid's claws. A slow round, a safe fall, and nobody lands on the tail. You say when we start, dear.",
+          "id": "v1"
         }
       ]
     },
@@ -159,58 +197,72 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
+          "speaker": "DDB-CHR-CORE-018",
           "text": "I did it! The tail didn't even get in the way!",
-          "speaker": "DDB-CHR-CORE-018"
+          "id": "w1"
         },
         {
-          "id": "b2",
           "kind": "action",
-          "text": "You enter “safe fall, passed.” Karatesaurus asks you to write “in costume,” so you add it in the same size."
-        },
-        {
-          "id": "b3",
-          "kind": "line",
-          "text": "Gramma, who taught YOU to fall?",
-          "speaker": "DDB-CHR-CORE-018"
-        },
-        {
-          "id": "b4",
-          "kind": "line",
-          "text": "Nobody, sweetheart. I learned it the hard way.",
-          "speaker": "DDB-CHR-CORE-014"
-        },
-        {
-          "id": "b5",
-          "kind": "line",
-          "text": "I learned mine on the worst night I’ve ever had here. I taught the whole room afterward. They all got up again.",
-          "speaker": "DDB-CHR-CORE-014"
-        },
-        {
-          "id": "b6",
-          "kind": "line",
-          "text": "If the floor comes up to meet you, make sure you know how to meet it back.",
-          "speaker": "DDB-CHR-CORE-014"
-        },
-        {
-          "id": "b7",
-          "kind": "action",
-          "text": "Gramma picks up the knitting with one wrist held very still. You turn the grading sheet to a fresh page.",
+          "text": "Gramma takes a folded card from her knitting bag: her own junior license, forty years old. Name, date, one thumbprint.",
+          "id": "w2",
           "cue": {
-            "visual": "quiet"
+            "visual": "reveal"
           }
         },
         {
-          "id": "b8",
           "kind": "line",
+          "speaker": "DDB-CHR-CORE-014",
+          "text": "Look, dear. No line for “category” at all. Somebody added that box. The Department never asked what you were. Only how you fall.",
+          "id": "w3"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-018",
+          "text": "Gramma, who taught YOU to fall?",
+          "id": "w4"
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-014",
+          "text": "Nobody, sweetheart. I learned mine on the worst night I've ever had here, and taught the whole room afterwards. They all got up.",
+          "id": "w5"
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Graded: safe fall, passed. Karatesaurus asked me to add “in costume”, so I wrote it the same size.",
+          "id": "w6",
+          "when": {
+            "flag": "arc.kid-extra"
+          }
+        },
+        {
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Graded: safe fall, passed. Karatesaurus asked what a grading is for. Gramma said, “So you know you can get up.”",
+          "id": "w6b",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.kid-asked"
+              },
+              {
+                "notFlag": "arc.kid-extra"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-014",
           "text": "Now. Again. And tuck that chin, my little champion.",
-          "speaker": "DDB-CHR-CORE-014"
+          "id": "w7"
         }
       ]
     },
     "ch-018-1.lost": {
-      "backdrop": "certification-franchise-office",
+      "backdrop": "first-aid-certification-classroom",
       "legacyIds": [
         "018-chapter-1:defeat"
       ],
@@ -226,16 +278,16 @@
       ],
       "beats": [
         {
-          "id": "b1",
           "kind": "line",
+          "speaker": "DDB-CHR-CORE-018",
           "text": "I got up by myself! That counts, right?",
-          "speaker": "DDB-CHR-CORE-018"
+          "id": "l1"
         },
         {
-          "id": "b2",
           "kind": "line",
+          "speaker": "DDB-CHR-CORE-014",
           "text": "Getting up counts double, dear. Again, on the soft mat.",
-          "speaker": "DDB-CHR-CORE-014"
+          "id": "l2"
         }
       ]
     }

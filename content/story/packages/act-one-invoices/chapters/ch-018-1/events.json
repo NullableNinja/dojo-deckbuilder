@@ -1,0 +1,789 @@
+[
+  {
+    "id": "ch-018-1-c01-license",
+    "title": "The License",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-018-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "JUNIOR LICENSE. NAME: KARATESAURUS. CATEGORY: UNAUTHORIZED EXOTIC ANIMAL. TAIL: NOT LISTED."
+      }
+    ],
+    "options": [
+      {
+        "label": "Circle “tail: not listed”",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Keep it for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-018-1-c02-claw-marks",
+    "title": "Claw Marks",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-018-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "There are three small claw marks on my good pen. I'm told they were very gentle claws. I believe it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Lend the dinosaur a pencil instead",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Keep the pen as it is",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-018-1-c03-roar",
+    "title": "Indoor Roar",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-018-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Is this an indoor roar or an outdoor roar? Gramma says indoor roars are for emergencies and birthdays.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask for a small indoor roar",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Save it for a birthday",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-018-1-c04-examiner",
+    "title": "The Examiner",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-018-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "A grading examiner will attend tonight's class. Bring the junior. Bring the license. The costume is under review."
+      }
+    ],
+    "options": [
+      {
+        "label": "Meet the examiner on the mat",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Ask the examiner to watch first",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-018-1-c05-species",
+    "title": "Species",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-018-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“What is it?” “A dinosaur.” “Really?” “A karate one.” “Is there a form for that?” “There is now.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Draw the form on a napkin",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Ask the kid what to put",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-018-1-c06-tail-rack",
+    "title": "The Tail Rack",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-018-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "On the coat rack, in crayon: TAILS HERE. NO TAILS ON THE FLOOR. SOMEBODY ALMOST TRIPPED. IT WAS ME."
+      }
+    ],
+    "options": [
+      {
+        "label": "Hang the tail up properly",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Add: GOOD SIGN",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-018-1-c07-thursday",
+    "title": "Every Thursday",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-018-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "The dinosaur has come every Thursday since the costume was a cardboard box. It has better claws now."
+      }
+    ],
+    "options": [
+      {
+        "label": "Write the first Thursday down",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Ask about the cardboard box",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-018-1-c08-auditor-dino",
+    "title": "Just Reconciling",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-018-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! An animal can't hold a junior license. Can it? I'd love someone to tell me it can.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Tell the Auditor it's a kid",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-told-kid"
+          }
+        ]
+      },
+      {
+        "label": "Hand over the license",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-018-1-c09-grading-board",
+    "title": "Tonight's Grading",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-018-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "GRADING TONIGHT: SAFE FALLS. COSTUMES: UNDER REVIEW. Someone has drawn a small dinosaur giving a thumbs up."
+      }
+    ],
+    "options": [
+      {
+        "label": "Draw a second thumbs up",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Walk the long way round the board",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-018-1-c10-chin-in",
+    "title": "Chin In",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-018-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Gramma demonstrated a safe fall three times. The dinosaur copied it three times. The tail copied it twice."
+      }
+    ],
+    "options": [
+      {
+        "label": "Enter all three",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.three-falls"
+          }
+        ]
+      },
+      {
+        "label": "Practise one yourself",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-018-1-c11-practice-pad",
+    "title": "The Practice Pad",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-018-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Can I hit the pad, Gramma?” “Ask the pad.” “Pad, can I hit you?” “It says yes, dear. Gently.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Hold the pad for an adult's round",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Pin the rule to the board",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-018-1-c12-nap",
+    "title": "Quiet Night",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-018-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Half past eight. The dinosaur fell asleep on the soft mat, tail tucked in. Quiet night."
+      }
+    ],
+    "options": [
+      {
+        "label": "Put a blanket over the tail",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Note the time for the Board",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-018-1-c13-costume",
+    "title": "The Costume",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-018-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“I'm a karate dinosaur. Well, a kid inside one. We're very good at pretending.”"
+      },
+      {
+        "delivery": "narrator_caption",
+        "text": "The kid doesn't say whose costume it was first."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let that stay the kid's",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.kid-costume"
+          }
+        ]
+      },
+      {
+        "label": "Ask what dinosaurs eat",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-018-1-c14-extra",
+    "title": "EXTRA DINOSAUR",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-018-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A slip on the front desk, in very careful capitals: EXTRA DINOSAUR. In case the examiner needs it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep the slip for the examiner",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Add a second slip: EXTRA CAREFUL",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-018-1-c15-fee",
+    "title": "Grading Fee",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-018-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "GRADING FEE: 1. COSTUME SURCHARGE: 1. TAIL SURCHARGE: SEE COSTUME SURCHARGE."
+      }
+    ],
+    "options": [
+      {
+        "label": "Cross out both surcharges",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Ask the Board who added them",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-018-1-c16-two-forms",
+    "title": "Two Forms",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-018-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Policy: one form per student. Karatesaurus has two: a junior license and an exotic-animal permit. The kid asks to keep one."
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep the junior license",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep both for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-018-1-c17-zoo-letter",
+    "title": "A Letter from the Zoo",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-018-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "A letter for the Dojo: the city zoo regrets it cannot accept a karate dinosaur. It has never been asked to."
+      }
+    ],
+    "options": [
+      {
+        "label": "Write back that nobody asked",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Frame it for the dinosaur",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-018-1-c18-category",
+    "title": "Category",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-018-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "The category line on the license is in a different typeface from the rest. Gramma noticed first. I only wrote it down."
+      }
+    ],
+    "options": [
+      {
+        "label": "Lay it beside Gramma's old license",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.kid-category-line"
+          }
+        ]
+      },
+      {
+        "label": "File it with the grading sheet",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  }
+]
