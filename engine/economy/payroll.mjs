@@ -324,8 +324,7 @@ export function applyMatchResult(e, state, receipt) {
   // chapter's finishes and the fight's own pays so far allow. A line notes it, so the payroll can say why.
   const replay = replayShare(state, receipt);
   if (replay.share < 1) {
-    for (const line of lines) line.merit = wholeMerit(line.merit * replay.share);
-    if (replay.slotShare < 1) for (const line of lines) { line.tickets = 0; line.stubs = 0; }
+    for (const line of lines) Object.assign(line, { merit: wholeMerit(line.merit * replay.share) }, replay.slotShare < 1 ? { tickets: 0, stubs: 0 } : {});
     lines.push({ id: "story-replay", merit: 0, tickets: 0, stubs: 0, finishes: replay.finishes, share: replay.share, ...(replay.slotShare < 1 ? { slotPays: replay.slotPays } : {}) });
   }
   // The Timesheet: a match played wholly without its player (a Ladder auto-battle, auto-continue, a sparring report)
@@ -364,8 +363,7 @@ export function applyMatchResult(e, state, receipt) {
     receipts: [...state.receipts, { matchId: receipt.matchId, mode: receipt.mode, result: receipt.result, merit, counted: totals.counted, tickets, stubs, at: receipt.at ?? null, ...(receipt.event ? { event: receipt.event } : {}), ...(autoShare.line ? { control: receiptControl(autoShare.line) } : {}), ...(charged.line ? { source: charged.line.source } : {}), ...(quota ? { day: receipt.day ?? null, quotaPaid: quota.times } : {}) }].slice(-100),
     ...charged.fields,
     ...(pto ? { pto: pto.pto } : {}),
-    ...(replay.key && won && receipt.finishes ? { storyFinishes: { ...(state.storyFinishes ?? {}), [replay.key]: replay.finishes + 1 } } : {}),
-    ...(replay.slotKey ? { storySlots: countSlotPay(state.storySlots, replay.slotKey) } : {}),
+    ...(replay.key && won && receipt.finishes ? { storyFinishes: { ...(state.storyFinishes ?? {}), [replay.key]: replay.finishes + 1 } } : {}), ...(replay.slotKey ? { storySlots: countSlotPay(state.storySlots, replay.slotKey) } : {}),
   };
   // Card stamps (stamps.mjs): a match that pays stamps the cards its player played; a Gold Seal files a foil.
   const stamped = stampPlays(state, { played: receipt.played, won, unattended });
