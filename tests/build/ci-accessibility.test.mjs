@@ -23,12 +23,17 @@ test("npm run a11y:check is the axe probe and fails the run on serious or critic
   assert.match(probe, /if \(failing\) process\.exit\(1\);/);
 });
 
+test("npm run a11y:check also checks that card names are read once, as the plain name, in the same browser", () => {
+  const probe = read("scripts/probes/a11y-axe.mjs");
+  assert.match(probe, /import \{ checkCardNames \} from "\.\.\/check\/card-name-a11y-check\.mjs";/);
+  assert.match(probe, /if \(!opts\.only\) failing \+= await checkCardNames\(browser, origin\);/, "a full run counts its findings as failing");
+});
+
 test("CI builds the site and runs the accessibility check", () => {
   const steps = job("accessibility");
   assert.match(steps, /playwright install --with-deps chromium/);
   assert.match(steps, /run: npx --no-install vite build/);
   assert.match(steps, /run: npm run a11y:check/);
-  assert.match(steps, /run: npm run cards:name-check/, "card names are read once, as the plain name (scripts/check/card-name-a11y-check.mjs)");
   assert.doesNotMatch(steps, /continue-on-error/, "a finding fails the job");
 });
 

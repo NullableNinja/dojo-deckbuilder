@@ -83,7 +83,8 @@ A screen reader hears each name once, as the plain card name:
 
 `npm run cards:name-check` (scripts/check/card-name-a11y-check.mjs) checks this in Chromium's accessibility tree on the
 built site, for the standard and two-faces faces in the Library and the character card on #play, each at its own width
-and at 82 px. The CI accessibility job runs it. It fails if the hidden copy is visually hidden instead (the heading then
+and at 82 px. `npm run a11y:check` runs it after axe, in the same browser on the same built site, so the CI
+accessibility job runs it with no workflow change. It fails if the hidden copy is visually hidden instead (the heading then
 holds the name twice), or if the label is dropped (the name then reads with U+00AD).
 
 ## Why not CSS `hyphens: auto`

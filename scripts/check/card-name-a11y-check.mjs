@@ -8,7 +8,8 @@
 //   visually hidden copy would still be read in browse mode);
 // - a named control around the face (a Library tile, a fighter pick) carries the name once and without soft hyphens.
 //   A decorative face (aria-hidden inside such a control) is not read itself; only its control is checked.
-//   npm run build && npm run cards:name-check -- [--dist dist]
+// npm run a11y:check runs it after axe, in the same browser on the same built site (scripts/probes/a11y-axe.mjs).
+//   npm run build && npm run cards:name-check -- [--dist dist]   (on its own)
 import { resolve } from "node:path";
 import { loadPlaywright, serveDist, veteranSave } from "../measure/perf-audit.mjs";
 import { SIZES, parseArgs, settle, shotContext } from "../probes/shots.mjs";
@@ -22,10 +23,6 @@ const FACES = [
 ];
 const FACE_RECORD = "paper-fu:paper-fu-card-face-v1";
 const NARROW_WIDTH = 82;
-
-const args = process.argv.slice(2);
-const distAt = args.indexOf("--dist");
-const dist = resolve(distAt >= 0 ? args[distAt + 1] : "dist");
 
 /** Each name heading, marked with its control, and its name as the eye reads it: the shown copy without soft hyphens. */
 const VISIBLE_NAMES = () => [...document.querySelectorAll(".pf-face h3")].map((heading, index) => {
@@ -99,19 +96,30 @@ async function checkFace(browser, origin, { face, route, size: sizeName = "deskt
   return { face, checked, problems };
 }
 
-const server = await serveDist(dist);
-const { chromium } = loadPlaywright();
-const browser = await chromium.launch();
-let failed = false;
-try {
+/** Checks every face type with an already open browser and served site; prints a line per face and returns the problems. */
+export async function checkCardNames(browser, origin) {
+  let failing = 0;
   for (const entry of FACES) {
-    const { face, checked, problems } = await checkFace(browser, `${server.origin}${server.base}`, entry);
-    console.log(`${problems.length ? "✗" : "✓"} ${face}: ${checked} name headings read once, as the plain name`);
-    for (const problem of problems.slice(0, 20)) console.log(`  ${problem}`);
-    failed ||= problems.length > 0;
+    const { face, checked, problems } = await checkFace(browser, origin, entry);
+    console.log(`${problems.length ? "✗" : "✓"} card names, ${face}: ${checked} name headings read once, as the plain name`);
+    for (const problem of problems.slice(0, 20)) console.log(`    ${problem}`);
+    failing += problems.length;
   }
-} finally {
-  await browser.close();
-  server.close();
+  return failing;
 }
-if (failed) process.exit(1);
+
+async function main() {
+  const args = process.argv.slice(2);
+  const distAt = args.indexOf("--dist");
+  const server = await serveDist(resolve(distAt >= 0 ? args[distAt + 1] : "dist"));
+  const { chromium } = loadPlaywright();
+  const browser = await chromium.launch();
+  try {
+    if (await checkCardNames(browser, `${server.origin}${server.base}`)) process.exitCode = 1;
+  } finally {
+    await browser.close();
+    server.close();
+  }
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) main().catch((error) => { console.error(error); process.exit(1); });
