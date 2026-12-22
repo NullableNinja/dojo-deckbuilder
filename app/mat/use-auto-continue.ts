@@ -13,7 +13,7 @@ import { chainStep, fileChainBout, markBoutWatched, nextIsFight, startChain, sto
 import { reelWatch, type ReelWatch } from "../ladder/ladder-reel-watch";
 import { watchPace, type ReelSeen } from "../ladder/ladder-merit-stamp";
 import { reelPlannedSeconds } from "./reel-timing";
-import { afterHandBack, readOrdersPreference, writeOrdersPreference, ORDERS_KEY, type OrdersView, type StandingOrders, type StopReason } from "../ladder/ladder-orders";
+import { afterHandBack, readOrdersPreference, writeOrdersPreference, type OrdersView, type StandingOrders, type StopReason } from "../ladder/ladder-orders";
 import { recordPersonnel } from "../career/personnel";
 import { saveStorage } from "../platform/save-store.ts";
 // A chain that stops hands back: it sends what it filed to the cloud now, not after the sync debounce (sync-schedule.ts).
@@ -52,7 +52,6 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
   isCurrent?: (run: FieldRun) => boolean; now?: () => number;
 }) {
   const [preference, setPreference] = useState(() => readOrdersPreference(saveStorage));
-  const [hasOrders, setHasOrders] = useState(() => { try { return saveStorage.getItem(ORDERS_KEY) !== null; } catch { /* storage blocked or the record unreadable: use the fallback */ return false; } });
   const [sheetOpen, setSheetOpen] = useState(false);
   const [stop, setStop] = useState<StopReason | null>(null);
   const [reel, setReel] = useState<Reel | null>(null);
@@ -173,15 +172,19 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
 
   return {
     running, view, handFloor, stop, reel, handBack, failed, stopHeading, ticker, sheetOpen, orders: preference.orders,
-    /** The Auto-continue button: the orders sheet the first time, then straight on with the saved orders. */
-    press() { if (!run) return; if (hasOrders) begin(run, preference.orders); else setSheetOpen(true); },
+    /**
+     * The Auto-continue button: straight on with the saved orders, the recommended ones (the default style and its
+     * defaults) before any are saved. The bar names them and its Edit opens the sheet (owner-path pass #5: the first
+     * press no longer opens a long form).
+     */
+    press() { if (run) begin(run, preference.orders); },
     editOrders() { setSheetOpen(true); },
     closeSheet() { setSheetOpen(false); },
     /** The sheet's Start: keep the orders and view for next time, and go. */
     startWith(orders: StandingOrders, nextView: OrdersView) {
       const next = { orders, view: nextView };
       writeOrdersPreference(saveStorage, next);
-      setPreference(next); setHasOrders(true); setSheetOpen(false);
+      setPreference(next); setSheetOpen(false);
       if (run?.status === "active") begin(run, orders);
     },
     /** A new run with the same fighter, straight onto orders (the Run Report's Run it back). */
