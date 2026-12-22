@@ -1,10 +1,10 @@
-// How a reward reads on receipts and results: Merit with any tickets and stubs, and the points toward Clearance.
+// How a reward reads on receipts and results: Merit with any tickets and stubs, and the Merit that counts toward your level.
 import { plural } from "./career-labels.ts";
 import "./reward-amounts.css";
 
 /** Historical receipts keep direct Clearance. Current result receipts can also include ticket exchanges. */
 function ClearanceEarned({ points }: { points: number }) {
-  return <p><b>+{points.toLocaleString()}</b> toward Clearance</p>;
+  return <p><b>+{points.toLocaleString()}</b> toward your level</p>;
 }
 
 export function RewardAmounts({ merit, counted, tickets = 0, stubs = 0 }: { merit: number; counted?: number; tickets?: number; stubs?: number }) {

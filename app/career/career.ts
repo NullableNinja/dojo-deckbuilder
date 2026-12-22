@@ -11,7 +11,7 @@
 //   - A corrupt primary is restored from the backup. A record from a newer schema is never overwritten:
 //     the career opens read-only so it can still be exported.
 import packsJson from "../../content/packs.json" with { type: "json" };
-import { FIGHTER_CARDS, SECOND_PRINTING_COLLECTIBLE, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-index.ts";
+import { FIGHTER_CARDS, SECOND_PRINTING_COLLECTIBLE, SHELL_BOSS_CARDS } from "../cards/card-index.ts";
 import cardStamps from "../../content/card-stamps.json" with { type: "json" };
 import { CAREER_SCHEMA, createEconomy, economyCards } from "../../engine/economy/collection.mjs";
 import { readTimesheet, timesheetReceipt } from "../../engine/economy/timesheet.mjs";
@@ -128,6 +128,8 @@ export type SparringSheetFiling = { sheetId: string; reports: { won: boolean }[]
 export type PaidTimeOffStatus = { bank: number; cap: number; perHour: number; bonus: number };
 /** The brass meter's numbers: "Timesheet 310 / 750 today (+2 days banked)". */
 export type TimesheetStatus = { day: string | null; allowance: number; used: number; leftToday: number; carried: number; bankedDays: number; bankCap: number; available: number; full: boolean; bySource: Partial<Record<TimesheetSource, number>> };
+/** The reward kind that grants a Gold Star (content/packs.json; the Workshop reads it as content/fighter-upgrades.json material.id). */
+export const GOLD_STAR_REWARD = "gold-star";
 export type Reward = { kind: string; count?: number; pack?: string; catalogId?: string; name?: string; id?: string; choiceGroup?: string; edition?: string; slot?: number; mode?: string; comingSoon?: boolean };
 /** A track milestone: a level-up (`quarter` null) or a quarter of the way to the next level. */
 export type Milestone = { key: string; level: number; quarter: number | null; merit: number; rewards: Reward[] };
@@ -277,7 +279,8 @@ type FieldRunFiling = { runId: string; floorsCleared: number; passed: boolean; f
 // The economy reads no First Printing card but the shared fighters: the collectible cards are the Second Printing's
 // ("SP:" keys), its Boss Profiles come from the cards the browser deals, and the series, the migration's lists and the
 // renamed cards' names are their own files.
-const ECONOMY_CARDS = economyCards(packsJson, { fighters: FIGHTER_CARDS, printed: SECOND_PRINTING_RUNTIME_CARDS, collectible: SECOND_PRINTING_COLLECTIBLE });
+// The economy files only the runtime cards that are Boss Profiles, which the shell slice holds in full.
+const ECONOMY_CARDS = economyCards(packsJson, { fighters: FIGHTER_CARDS, printed: SHELL_BOSS_CARDS, collectible: SECOND_PRINTING_COLLECTIBLE });
 export const economy = createEconomy(packsJson, ECONOMY_CARDS, cardStamps, { secondPrintingSeries, migration: collectionMigration, reprints }) as Economy;
 export const TICKET = "booster-ticket";
 export const STUB = "ticket-stub";

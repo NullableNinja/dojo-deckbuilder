@@ -30,5 +30,9 @@
     { "file": "tests/engine/why-not.test.mjs", "seconds": 11 },
     { "file": "tests/ladder/ladder-measure.test.mjs", "seconds": 10 },
     { "file": "tests/engine/boss-modes.test.mjs", "seconds": 10 }
-  ]
+  ],
+  "jobs": {
+    "$comment": "Test files that run in a CI job of their own (.github/workflows/deploy-pages.yml), in neither tier: npm run test:<job>.",
+    "story-floor": [{ "file": "tests/story/story-auto-floor.test.mjs", "seconds": 444 }]
+  }
 }

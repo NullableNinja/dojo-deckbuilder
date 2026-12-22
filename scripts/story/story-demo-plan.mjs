@@ -50,7 +50,13 @@ export const DEMO = {
       caught: { label: "Caught", text: "The Sensei saw: opponents start with 2 more HP until a rest.", bout: { seat: "opponent", hp: 2 } },
     },
     rules: { levels: [6, 14, 24, 36, 50, 66, 84], xp: { lapBonus: 5 }, // Each lap's first dealt event is uncommon or better (SM2-070: no lap without one).
-      pityAfter: 0 },
+      pityAfter: 0,
+      // Story Auto's real-engine win floors (docs/decisions/story-auto-floor.md; npm run story:auto-floor). Act III keeps
+      // AT3-4: every routine bout and the boss at 85% or better.
+      autoFloors: {
+        fight: { mean: 0.85, min: 0.75 }, carbon: { mean: 0.8 }, elite: { mean: 0.7 }, boss: { mean: 0.75 },
+        byAct: { III: { fight: { mean: 0.85, min: 0.85 }, boss: { mean: 0.85, min: 0.85 } } },
+      } },
   },
   acts: ["I"],
   arcs: [

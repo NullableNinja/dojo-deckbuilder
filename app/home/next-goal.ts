@@ -2,7 +2,7 @@
 // to go, read only from what the career already tracks (the Gold Stars the level track pays in content/packs.json, and
 // each open card series' completion). Never invented: no reward here that the economy would
 // not pay. "Nearest" is the goal closest to done. Pure, for tests; app/home/home-goal.tsx draws it.
-import { economy, type CareerState, type Milestone } from "../career/career.ts";
+import { economy, GOLD_STAR_REWARD, type CareerState, type Milestone } from "../career/career.ts";
 import type { SiteRoute } from "../shell/routing.ts";
 
 export type HomeGoal = {
@@ -20,7 +20,7 @@ const COLLECTION: SiteRoute = { page: "collection", tab: "packs" };
 const count = (value: number) => value.toLocaleString("en-US");
 /** The Gold Stars some rewards pay, named: "Gold Star", "2 Gold Stars", or "" when they pay none. */
 function goldStars(rewards: readonly { kind: string; count?: number }[]) {
-  const stars = rewards.filter((reward) => reward.kind === "gold-star").reduce((sum, reward) => sum + (reward.count ?? 1), 0);
+  const stars = rewards.filter((reward) => reward.kind === GOLD_STAR_REWARD).reduce((sum, reward) => sum + (reward.count ?? 1), 0);
   return stars === 0 ? "" : stars === 1 ? "Gold Star" : `${stars} Gold Stars`;
 }
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
