@@ -16,6 +16,6 @@ function TableNote({ title, children }: { title: string; children: ReactNode }) 
 export function tableNote(start: QuickDuelStart): ReactNode | undefined {
   if (start === "resume" || start.event) return undefined;
   if (start.basicTable) return <TableNote title="Basic table">No scenes, Tempo or Combos yet. Pass {FIRST_EXAMINER_NAME} in The Fundamentals to play the full table.</TableNote>;
-  if (start.fullTableNote) return <TableNote title="Full table">Scenes, Tempo and Combos are in play from now on. Tap the Scene or Combos chip to read one.</TableNote>;
+  if (start.fullTableNote) return <TableNote title="Full table">Locations, Tempo and Combos are in play from now on. Tap the Location or Combos chip to read one.</TableNote>;
   return undefined;
 }

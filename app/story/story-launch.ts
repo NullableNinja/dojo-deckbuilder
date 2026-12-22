@@ -3,28 +3,23 @@
 // strip carried on the match's event so the mat shows it. The mat notes the result (app/result/finished-bouts.ts) and leads
 // "Back to the board" (app/result/match-events.ts `saga`); the board files it (app/story/story-store.ts fileBoutResult). No rules
 // here: every number is the engine's boutSetup.
-import { editionFor } from "../play/edition-policy";
-import { withEdition } from "../play/editions";
-import type { EventContext, SavedSession, TableOptions } from "../mat/engine-session";
+import type { EventContext, SavedSession } from "../mat/engine-session";
 import { finishedBout } from "../result/finished-bouts";
 import { knockoutHp } from "../career/spare-uniform";
-import { boutSeating, type BossFight } from "./story-seating.ts";
+import { seatingRequest, type BossFight } from "./story-seating.ts";
 import { navigate } from "../shell/routing";
 import { activityIsSaved, openActivityBout, type ActivityHandoffOptions } from "../today/event-handoff";
 import { sagaNames } from "./story-assets";
-import { boutChapter } from "./story-chapter.ts";
+import { SAGA_EVENT, storyBoutEvent } from "./story-chapter.ts";
 import type { RunEnv, RunState } from "./story-view.ts";
 import { chapterLabel } from "./story-chapter-label.ts";
+import { sagaTable } from "./story-table.ts";
 
 /** The match event kind of a Story Mode v2 bout. */
-export const SAGA_EVENT = "saga";
+export { SAGA_EVENT };
 
-/**
- * The chapters' table: Tempo, Locations and a balanced Market, in the printing the policy gives Story Mode chapters (the
- * main printing, the Second: the printing app/story/story-package.ts sagaCatalog deals the run's cards from). The mat, Watch,
- * Quick-file and the odds all play this table.
- */
-export const sagaTable = (): TableOptions => withEdition({ tempo: true, locations: true, balancedMarket: true, houseRules: [] }, editionFor(SAGA_EVENT));
+/** The chapters' table (app/story/story-table.ts). */
+export { sagaTable };
 
 /** The engine's bout setup, as far as the launch reads it. */
 export type SagaBout = {
@@ -32,11 +27,6 @@ export type SagaBout = {
   seats: Record<string, unknown>[]; bossFight?: BossFight | null;
 };
 
-/** The launch fields that seat a bout: Quick Duel against a fighter, or Boss Blitz against a Boss profile. */
-function seatingRequest(bout: SagaBout) {
-  const { mode, fighters, position, rosters, ...boss } = boutSeating(bout) as ReturnType<typeof boutSeating> & { rosters?: string[][] };
-  return { mode, fighterId: fighters[0], opponentId: mode === "dojo-drama" ? fighters[0] : bout.opponentId, ...(rosters ? { team: rosters[0] } : {}), position: position as never, ...boss } as const;
-}
 
 const BOUT_WORDS: Record<string, string> = { fight: "Fight", elite: "Elite fight", boss: "Boss fight", carbon: "Fight" };
 const signed = (amount: number) => `${amount >= 0 ? "+" : "−"}${Math.abs(amount)}`;
@@ -49,7 +39,7 @@ export function boutContext(env: RunEnv, state: RunState, bout: SagaBout): Event
   const facts = [
     { label: BOUT_WORDS[bout.kind] ?? "Fight", value: `vs ${sagaNames.fighter(bout.opponentId)} · ${bout.bossFight ? "Boss fight" : `${bout.opponentHp} HP`}` },
     { label: "Lap", value: String(state.lapsDone + 1) },
-    { label: "Level", value: String(state.level) },
+    { label: "Tier", value: String(state.level) },
     { label: "Deck", value: `${signed(you.deck?.length ?? 0)} / −${you.remove?.length ?? 0}` },
     ...(bout.bossFight?.corner?.length ? [{ label: "Corner", value: [bout.protagonistId, ...bout.bossFight.corner].map(sagaNames.fighter).join(" / ") }] : []),
     ...(you.focus ? [{ label: "Focus", value: signed(you.focus) }] : []),
@@ -63,7 +53,7 @@ export function boutContext(env: RunEnv, state: RunState, bout: SagaBout): Event
 export function launchSagaBout(bout: SagaBout, key: string, context: EventContext, options: ActivityHandoffOptions) {
   return openActivityBout({
     ...seatingRequest(bout), seed: bout.seed, table: sagaTable(),
-    difficulty: bout.difficulty, event: { kind: SAGA_EVENT, id: key, context, ...boutChapter(bout) },
+    difficulty: bout.difficulty, event: { ...storyBoutEvent(bout, key), context },
   }, options);
 }
 
@@ -73,7 +63,7 @@ export function launchSagaBout(bout: SagaBout, key: string, context: EventContex
  * result into the run like a bout fought by hand; the mat's Auto button hands it back (SM2-134).
  */
 export function takeOverSagaBout(bout: SagaBout, key: string, context: EventContext, save: SavedSession, options: ActivityHandoffOptions) {
-  const event = { kind: SAGA_EVENT, id: key, context, ...boutChapter(bout) };
+  const event = { ...storyBoutEvent(bout, key), context };
   return openActivityBout({
     ...seatingRequest(bout), seed: bout.seed, table: sagaTable(),
     difficulty: bout.difficulty, event, restore: { ...save, setup: { ...save.setup, event } },

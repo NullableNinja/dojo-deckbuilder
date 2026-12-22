@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "summary": "Every Corporate Ladder event deck (plan 3), one schema: office incidents (floor stops; banded, rarity C/U/R, heldBack, second beats in `then`), half-floor landings, doors, Office Pool wagers, errands and their payoffs, Coffee Break menus, and the daily Building Notices (seat-only `twist`, one plain `line`). Effects are `{ kind, ... }` lists read by engine/run/effects.mjs; cards are dealt by rule, never named.",
+ "summary": "Every Corporate Ladder event deck (plan 3), one schema: office incidents (floor stops; banded, rarity C/U/R, heldBack, second beats in `then`), half-floor landings, doors, Side Bet wagers, errands and their payoffs, Coffee Break menus, and the daily Building Notices (seat-only `twist`, one plain `line`). Effects are `{ kind, ... }` lists read by engine/run/effects.mjs; cards are dealt by rule, never named.",
  "events": [
   {
    "id": "vending-jam",
@@ -2834,11 +2834,11 @@
   {
    "id": "over-under",
    "deck": "wager",
-   "title": "The Office Pool: Coin Toss",
-   "text": "Accounts flip a coin now. A 2 Petty Cash stake pays out 5 on heads and 0 on tails.",
+   "title": "Side Bet: Coin Toss",
+   "text": "Accounts flip a coin now. A 2 Per Diem stake pays out 5 on heads and 0 on tails.",
    "options": [
     {
-     "label": "Bet 2 Petty Cash on heads",
+     "label": "Bet 2 Per Diem on heads",
      "effects": [
       {
        "kind": "cash",
@@ -2916,7 +2916,7 @@
    "text": "First prize is a Spare Uniform. Second prize is a stapler.",
    "options": [
     {
-     "label": "Buy a ticket (1 Petty Cash)",
+     "label": "Buy a ticket (1 Per Diem)",
      "effects": [
       {
        "kind": "cash",
@@ -2953,7 +2953,7 @@
    "text": "Button C7 has no label. Everyone who pressed it is still talking about it.",
    "options": [
     {
-     "label": "Press C7 (2 Petty Cash)",
+     "label": "Press C7 (2 Per Diem)",
      "effects": [
       {
        "kind": "cash",
@@ -2978,7 +2978,7 @@
      ]
     },
     {
-     "label": "Buy a normal snack (1 Petty Cash)",
+     "label": "Buy a normal snack (1 Per Diem)",
      "effects": [
       {
        "kind": "cash",
@@ -3000,7 +3000,7 @@
    "id": "fantasy-payroll",
    "deck": "wager",
    "title": "Fantasy Payroll",
-   "text": "Pick which department wins the quarter. Payout is in Petty Cash.",
+   "text": "Pick which department wins the quarter. Payout is in Per Diem.",
    "options": [
     {
      "label": "Back Accounts (the safe pick)",

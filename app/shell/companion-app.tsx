@@ -26,6 +26,7 @@ import type { ModeAccess } from "../play/mode-unlocks";
 import { facingProps } from "../mat/fighter-art";
 import { TodayChecklist } from "../today/today-checklist";
 import "./shell.css";
+import { PageFlags } from "./page-flags.ts";
 import { AgentNameForm } from "../platform/agent-name-form";
 import { generatedIdentity, renamedIdentity, type AgentIdentity } from "../platform/agent-identity.ts";
 import { newAgentSeed } from "../platform/agent-name.ts";
@@ -39,7 +40,7 @@ import "../collection/cosmetics.css";
 import { launchOrientation, needsOrientation, skipOrientation, undoOrientationSkip } from "../learn/orientation-launch";
 import { CareerBand, useCareerSummary } from "../career/career-ui";
 import { navigate, readRoute, replaceRoute, topLevelRoute, type SitePage, type SiteRoute } from "./routing";
-import { backRoute, COLOPHON, isTabRoot, placeById, SHELL_DESKTOP_QUERY, type Place } from "./site-navigation";
+import { backRoute, COLOPHON, isTabRoot, ownerOfPage, placeById, SHELL_DESKTOP_QUERY, type Place } from "./site-navigation";
 import { TaskDotsContext, useShellOpenTasks } from "../today/use-open-tasks";
 import { documentTitle, routeOf, samePage, type RouteLoading, type RouteRow, type RouteShell } from "./routes";
 import type { DeskLive } from "./desk";
@@ -56,9 +57,9 @@ import { startCloud } from "../platform/cloud-runtime.ts";
 import { promptInstall, useInstallOffer } from "./install-app.ts";
 import { KEPT_ASIDE_NOTE, keepNewestToasts, ShellHold, toastWaits, useShellCosmeticHeld, useShellHold, useShellMatch, useShellOverlay } from "./shell-busy-hooks";
 import { StillBehindOverlay } from "./still-behind-overlay.ts";
-import { focusNewPage } from "./route-focus";
+import { arriveOnPage } from "./route-focus";
 import { ShellBar } from "./shell-bar";
-import { ShellTop } from "./shell-top";
+import { screenTitle, ShellTop } from "./shell-top";
 import { CARD_VARIANT } from "../platform/agent-card-model";
 import { badgeAccount } from "../platform/agent-badge";
 import { OFFICE_STAMP, reopenedAction, type OfficeAction, type OfficeStep } from "../career/badge-office";
@@ -77,6 +78,7 @@ import { softFailure } from "../platform/soft-failure.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
 import { onPageScroll, pageScroll, scrollPageTo } from "../ui/page-scroll";
+import { useFootRoomTrim } from "./foot-room";
 import { useRouteMoves } from "./route-motion";
 import { useEdgeSwipeBack } from "./edge-swipe";
 // An automatic notice can wait for the next visit if its files are unavailable. Views the player opens still use
@@ -122,7 +124,7 @@ const prefetchShellMenus = () => {
 // faces and reads the Forge: one chunk of its own, like the stacked Home's card panels (docs/performance-audit.md).
 const loadHomeFolder = () => import("../home/home-folder");
 const LazyHomeLowerFolder = lazyWithRetry(() => loadHomeFolder().then((module) => ({ default: module.HomeLowerFolder })));
-function HomeLowerFolder(props: { oriented: boolean; onBrowse: () => void }) {
+function HomeLowerFolder(props: { oriented: boolean }) {
   const [focused, setFocused] = useState(false);
   const [ref, near] = useNearViewport<HTMLDivElement>("240px 0px", focused);
   return <div ref={ref} role="group" aria-label="Around the dojo" tabIndex={near ? undefined : 0} onFocus={() => setFocused(true)}>
@@ -343,7 +345,7 @@ function HomeView({ goTo, displayName, avatar, pictureSrc }: { goTo: (view: View
 
     {/* Phones: the standing is the lobby's strip above the lead (W2-03), then one small folder (docs/design/pages/pages-plan.md, M9). */}
     {compact ? <>
-      <HomeLowerFolder oriented={oriented} onBrowse={() => goTo("cards")} />
+      <HomeLowerFolder oriented={oriented} />
     </> : <>
       <TodayChecklist />
 
@@ -515,13 +517,15 @@ export default function CompanionApp() {
     if (route.page === "rules" && route.sectionId) return;
     scrollPageTo(0);
   }, [route]);
-  // A move made from the page (not Back or a typed address) hands focus to the new page if it went with the old one.
+  // A move from the page hands focus to the new heading if it went with the old page; else a new page is named aloud.
   const movedByPage = useRef(false);
   const stageRef = useRef<HTMLDivElement>(null);
+  // A page that already fits the screen drops its sheet's foot margin rather than scroll for it (app/shell/foot-room.ts).
+  useFootRoomTrim(stageRef, route);
   useEffect(() => {
-    if (!movedByPage.current) return;
+    const byPage = movedByPage.current;
     movedByPage.current = false;
-    return focusNewPage(stageRef.current);
+    return arriveOnPage(stageRef.current, samePage(route.page), byPage, screenTitle(route));
   }, [route]);
 
   useEffect(() => { applyThemeToDocument(theme); }, [theme]);
@@ -531,7 +535,7 @@ export default function CompanionApp() {
 
   useEffect(() => {
     const root = document.documentElement;
-    root.dataset.appRoute = view;
+    root.dataset.appRoute = view; root.dataset.routeOwner = ownerOfPage(view);
     root.dataset.density = presentationPreferences.density;
     root.dataset.motion = presentationPreferences.reducedMotion ? "reduced" : "full";
     root.dataset.effectIntensity = presentationPreferences.effectIntensity;
@@ -655,7 +659,7 @@ export default function CompanionApp() {
   const settings: RouteShell["settings"] = { theme, themeChoice, onThemeChoice: chooseTheme, accent, agent, onRename: renameAgent, onRollName: rollAgentName, avatar, picture, pictureSrc, signInPhoto: cloud.photo, presentationPreferences, onPresentationPreferencesChange: changePresentationPreferences, onToast: pushToast, ...settingsFiling(pushToast) };
   const pageShell: RouteShell = { goTo, theme, toggleTheme, onToast: pushToast, settings };
 
-  return <ToastContext.Provider value={pushToast}><div className={`site-frame${shellMatch ? " site-frame--match" : ""}`}><StillBehindOverlay />
+  return <ToastContext.Provider value={pushToast}><div className={`site-frame${shellMatch ? " site-frame--match" : ""}`}><StillBehindOverlay /><PageFlags />
     <ShellTop route={route} match={shellMatch} deskOpen={deskOpen} brand={<BrandMark />} onNavigate={goRoute} onDesk={toggleDesk} onSearch={openDeskSearch} sealed={(page) => hidden(modeAccessNow.forPage(page))}
       badge={<div className="agent-badge-wrap"><AgentBadge ref={userMenuButtonRef} name={agent.displayName} avatarSrc={AVATAR_IMAGES[avatar]} pictureSrc={pictureSrc} level={careerSummary?.level ?? null} ticketsWaiting={ticketsWaiting} open={userMenuOpen} controls="agent-card" onToggle={() => (userMenuOpen ? closeCard() : openCard("front"))} />
         <AgentCard open={userMenuOpen} variant={CARD_VARIANT} title={wornTitle} founderTitle={wornNow.title === "title:founder"} founderFrame={wornNow.matFrame === "mat-frame:founder"} onWardrobe={hidden(modeAccessNow.forMode("collection")) ? undefined : () => goRoute({ page: "collection", tab: "wardrobe" })} agent={agent} avatarSrc={AVATAR_IMAGES[avatar]} pictureSrc={pictureSrc} summary={careerSummary} career={careerNow.state ?? null} packsOpen={packsLockedAt() === null}

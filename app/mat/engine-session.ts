@@ -118,12 +118,19 @@ export type SessionSetup = {
   /** Start mid-fight (engine/positions.mjs): HP, hands, Equipment, Focus, XP, round, the opening scene. Applied before the first decision. */
   position?: SeatedPosition;
   /**
+   * A goal an Auto seat plays to (engine/bout/session.mjs seatPolicy): a Daily Bout's challenge goal and card, for the
+   * player's seat, so Auto plays for the day's card as the challenge's proof does (lead, Dec 22).
+   */
+  autoGoal?: { seat: number; goal: Record<string, unknown>; card: string };
+  /**
    * A special match (the Daily Bout, Orientation Day, a puzzle, a Case File, a Field Test bout). The engine never reads
    * it. `carbon`: a Story Mode Carbon bout, where the copied fighter never speaks (app/result/match-events.ts matchBanterMode).
    * `context`: what the mode wants kept in view during the bout (a Story Mode run's strip), shown as plain text.
    */
   /** `chapter`: the story chapter a bout belongs to, and `finishes` when winning it finishes that chapter (earnRules.storyReplay). */
-  event?: { kind: string; id?: string; attemptId?: string; day?: number; carbon?: boolean; context?: EventContext; chapter?: string; finishes?: boolean; finishedBefore?: number; slot?: string; practice?: true; from?: string };
+  event?: { kind: string; id?: string; /** The Ladder run the bout belongs to (its receipt carries it). */ runId?: string; attemptId?: string; day?: number; carbon?: boolean; context?: EventContext; chapter?: string; finishes?: boolean; finishedBefore?: number; slot?: string; practice?: true; from?: string;
+    /** A bout started from a position that still counts toward the fighter's Personnel File (app/career/personnel-filing.ts). */
+    filesPersonnel?: true };
   /** A career table (it pays and records card stamps), decided when the table is set up. Older saves: a table with a card pool. */
   career?: boolean;
   /** The printing of the game (app/play/editions.ts). Stamped on every session; older saves are inferred from their table. */

@@ -37,6 +37,8 @@ type UserPreferences = AgentIdentity & {
   displayFace: DisplayFace;
   /** How the phone mat lays out the hand (app/mat/hand-layouts.ts): the spotlight unless the player picked another. */
   handLayout: HandLayout;
+  /** Whether the player has swiped the phone hand once: until then the mat shows "Swipe to browse" (app/mat/phone-hand-fan.tsx). */
+  handSwipeSeen: boolean;
   lab: LabProfile;
 };
 
@@ -89,6 +91,7 @@ export const DEFAULT_USER_PREFERENCES: Omit<UserPreferences, keyof AgentIdentity
   effectIntensity: "standard",
   displayFace: "classic",
   handLayout: "spotlight",
+  handSwipeSeen: false,
   lab: { selections: {}, shortlists: {}, notes: {} },
 };
 
@@ -137,6 +140,7 @@ export const readUserPreferences = (): UserPreferences => {
     effectIntensity: isEffectIntensity(saved.effectIntensity) ? saved.effectIntensity : isEffectIntensity(legacySettings.effectIntensity) ? legacySettings.effectIntensity : DEFAULT_USER_PREFERENCES.effectIntensity,
     displayFace: isDisplayFace(saved.displayFace) ? saved.displayFace : DEFAULT_USER_PREFERENCES.displayFace,
     handLayout: isHandLayout(saved.handLayout) ? saved.handLayout : DEFAULT_USER_PREFERENCES.handLayout,
+    handSwipeSeen: saved.handSwipeSeen === true,
     lab,
   };
 };

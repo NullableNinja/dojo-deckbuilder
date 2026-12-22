@@ -208,3 +208,25 @@ test("a called-off wind-up reads \"Called off\" even when it was unanswerable, a
   assert.equal(header.memo[0].answer, "Called off");
   assert.match(memoAnnouncement(header), /^The Boss, next turn: Low strike/);
 });
+
+test("between Boss Blitz stages the mat shows the team's heal as a beat and a fight-log line (owner decision Dec 21)", async () => {
+  const { stageHealBeat } = await import("../../app/mat/stage-heal-beat.ts");
+  const { fightLog } = await import("../../app/mat/fight-log.ts");
+  const { V3_STAGE_HEAL } = await import("../../engine/bosses/v3/content.mjs");
+  const session = new EngineSession(setup(1, caseEncountersV3("refund-denial")));
+  const game = session.game;
+  assert.equal(stageHealBeat(game), null, "no beat before the first Boss falls");
+  game.boss.hp = 1; game.v3.lastHp = 1;
+  for (let decision = 0; decision < 2000 && !stageHealBeat(game) && game.winner === null; decision += 1) step(game);
+  assert.equal(stageHealBeat(game)?.line, `Between stages: your team heals up to ${V3_STAGE_HEAL}`);
+  assert.ok(fightLog(game, 0).includes(`Between stages: your team heals up to ${V3_STAGE_HEAL}.`), "the fight log says it too");
+  const css = readFileSync(new URL("../../app/mat/boss-v3.css", import.meta.url), "utf8");
+  const rule = css.match(/\.boss-v3-heal-card \{[^}]*\}/)[0];
+  // Reduced motion: globals.css only shortens animations, and this one ends faded out, so the card turns its animation
+  // off and shows in place; nothing but the animation may hide it.
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.boss-v3-heal-card \{ animation: none; \} \}/);
+  assert.match(css, /:root\[data-motion="reduced"\] \.boss-v3-heal-card \{ animation: none; \}/);
+  assert.doesNotMatch(rule, /opacity: 0|visibility: hidden|display: none/);
+  assert.match(rule, /position: fixed; z-index: 85;/, "over the phone mat (60) and the hit cues (80), under the Auto sheet (90)");
+  assert.doesNotMatch(rule, /guard|#[0-9a-f]{3,6}/i, "tokens only, and no guard green");
+});

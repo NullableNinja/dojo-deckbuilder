@@ -10,6 +10,9 @@ export const SHAKE_MS = 66;
 export const SHAKE_PX = 4;
 /** The K.O.: the finishing strike plays this much slower, and the "K.O.!" word holds this long before the stamp. */
 export const KO_SLOW = 1.6;
+/** The finishing blow freezes this long on contact at 1x, divided by the playback rate (docs/decisions/gold-stars/ko-moment.md
+ * GS-44); it is taken from the finishing beat's own time, which KO_SLOW already lengthens, so no reel plays longer. */
+export const KO_HIT_STOP_MS = 120;
 export const KO_HOLD_MS = 1200;
 export const KO_WORD = "K.O.!";
 

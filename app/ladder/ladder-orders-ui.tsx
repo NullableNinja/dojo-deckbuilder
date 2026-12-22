@@ -13,6 +13,7 @@ import { askStopKind, AUTO_CONTINUE, logStopLabel, nextOrderCheckpoint, STOP_WOR
 import { chainTally } from "../mat/auto-continue";
 import { FLOORS, type FieldRun } from "./ladder-run";
 import { TimesheetGauge } from "../career/timesheet-meter";
+import { FinishPromptsOption } from "./ladder-finish-it";
 import "./ladder-orders.css";
 
 /** "Floors 1-3" or "Floor 1", or none yet. */
@@ -74,6 +75,7 @@ export function OrdersSheet({ open, orders, view, run, fighterName, handFloor, o
           <label className="orders-option"><input type="radio" name="orders-view" checked={pickedView === "watch"} onChange={() => setPickedView("watch")} /><span><b>Watch</b><small>Each bout plays in the reel at 2×, one line per choice.</small></span></label>
           <label className="orders-option"><input type="radio" name="orders-view" checked={pickedView === "brief"} onChange={() => setPickedView("brief")} /><span><b>Brief</b><small>One line per bout and choice, no reel.</small></span></label>
         </div>
+        <FinishPromptsOption />
       </fieldset>
       <footer className="orders-sheet__foot">
         {checkpoint && <p className="orders-fixed" role="status">
