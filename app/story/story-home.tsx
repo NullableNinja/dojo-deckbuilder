@@ -21,7 +21,7 @@ import { WorldBulletins, type Bulletin } from "./story-world";
 import { sagaNames } from "./story-assets";
 import { SAGA_KEY, V1_KEY, actsOpened, arcGrantKey, arcHandoff, chapterStamp, nextOnDocket, sagaSpine } from "../../engine/story/saga.mjs";
 import { usePaperToast } from "../ui/paper-toast-context";
-import { SagaChapterPlay, type BoutResult } from "./story-play";
+import { SagaChapterPlay, type BoutResult, type BoutWay } from "./story-play";
 import { boutContext, boutOnMat, launchSagaBout, takeOverSagaBout, resumeSagaBout, sagaBoutResult, SAGA_EVENT, type SagaBout } from "./story-launch";
 import { useBoardBoutReturn } from "./story-bout-return";
 import {
@@ -62,7 +62,7 @@ const SagaFinale = lazyWithRetry(() => import("./story-finale").then((module) =>
 
 /** A run that has just ended, kept on screen for its receipt after the Saga has filed it; `arcComplete` when it won the arc. */
 type Finished = { run: SagaRun; granted: number; won: boolean; arcComplete: ArcCompleteView | null; shardFiled: boolean; foil: string | null; worldChanges: WorldBulletinRecord[] };
-type Watching = { bout: SagaBout; key: string; file: (result: BoutResult) => void; from?: NonNullable<ReturnType<typeof matSave>> };
+type Watching = { bout: SagaBout; key: string; file: (result: BoutResult) => void; from?: NonNullable<ReturnType<typeof matSave>>; onward?: boolean };
 
 /** Files whatever is waiting: a bout result the mat noted, then a run that has ended. Idempotent. */
 /** The Saga on screen, and the run just finished (its receipt) when there is one. */
@@ -239,11 +239,12 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
     return true;
   };
 
-  const onBout = (bout: SagaBout, how: "hand" | "restart" | "watched" | "handback", file: (result: BoutResult) => void) => {
+  const onBout = (bout: SagaBout, how: BoutWay, file: (result: BoutResult) => void, failed?: () => void) => {
     if (!saga.run) return;
     const key = boutKey(saga.run);
     if (saveStorage.available && !atRunStep(readSaga(), key)) { void takeStored(); return; }
-    if (how === "watched") { setWatching({ bout, key, file }); return; }
+    if (how === "watched" || how === "onward") { setWatching({ bout, key, file, onward: how === "onward" }); return; }
+    if (how === "brief") { fileBrief(bout, key, env.pkg.chapters.get(saga.run.chapterId)?.title ?? "", file, failed); return; }
     // Hand back: the bout taken over and left on the mat finishes in Ringside from where it stands; the mat lets it go.
     if (how === "handback") {
       const from = matSave(key);
@@ -319,7 +320,7 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
         boutOnMat={Boolean(saga.run?.bout && boutOnMat(key))} onResumeBout={() => resumeSagaBout(key)} popUpHold={popUpHold}
         />
       {watching && <Suspense fallback={<p className="saga-watch-loading" role="status">Setting up the bout…</p>}>
-        <SagaWatch bout={watching.bout} boutKey={watching.key} place={chapterPlace} onDone={(result) => { const { file } = watching; setWatching(null); file({ ...result, how: "watched" }); }}
+        <SagaWatch bout={watching.bout} boutKey={watching.key} place={chapterPlace} onward={watching.onward} onDone={(result) => { const { file } = watching; setWatching(null); file({ ...result, how: "watched" }); }}
           onTakeOver={(save) => takeOver(watching, save)} from={watching.from?.save ?? null} />
       </Suspense>}
     </div>;
@@ -339,6 +340,11 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
     </Suspense>
     <PickerFooter />
   </main>;
+}
+
+/** Auto-continue's Brief view: the bout played out off screen (the watch module, loaded as Watch loads it) and filed. */
+function fileBrief(bout: SagaBout, key: string, place: string, file: (result: BoutResult) => void, failed?: () => void) {
+  import("./story-watch").then(({ briefBout }) => file({ ...briefBout(bout, key, place), how: "watched" })).catch((error) => { softFailure("saga-brief-bout", error); failed?.(); });
 }
 
 /**
