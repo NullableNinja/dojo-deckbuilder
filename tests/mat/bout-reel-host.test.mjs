@@ -184,6 +184,20 @@ test("inline, closeAfterMs closes the finished reel once, on its own", async () 
   await view.unmount();
 });
 
+test("the reel reports the seconds it has played on screen, and nothing more once skipped", async () => {
+  const reports = [];
+  const view = mount({ host: "inline", beats: [...Array(40)].map((_, index) => attack(index + 1, [28, 9])).concat(FOUGHT.at(-1)), onWatched: (seconds) => reports.push(seconds) });
+  await until(() => reports.length >= 2);
+  assert.ok(reports.at(-1) >= 0.7, "the opening face-off and the first beats count");
+  view.button("Skip to the end").click();
+  await settle(60);
+  const atSkip = reports.at(-1);
+  await settle(200);
+  assert.equal(reports.at(-1), atSkip, "Skip stops the count");
+  assert.ok(reports.every((value, index) => index === 0 || value >= reports[index - 1]), "it only grows");
+  await view.unmount();
+});
+
 test("the stylesheet sets the inline reel in the page (no scrim, no margin) and keeps the reel rules on both hosts", () => {
   const css = readFileSync(join(root, "app/mat/bout-reel-dialog.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   assert.match(css, /\.bout-reel--inline \{ width: 100%; max-height: none; margin: 0; box-shadow: none; \}/);

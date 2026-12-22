@@ -78,7 +78,7 @@ function useReelWatch(reel: Reel | null) {
   /** The reel showed beat `index`: its last beat makes the verdict final (hiding the page after it changes nothing). */
   const beat = (index: number) => { if (reel && index >= reel.beats.length - 1) seen.current.finish(); };
   const verdict = (): ReelSeen => ({ watched: seen.current.watched(), speed: seen.current.speed(), seconds: seen.current.seconds(), beats: reel?.beats.length });
-  return { seen, verdict, skip: () => seen.current.skip(), pace: (speed: number) => seen.current.pace(speed), beat };
+  return { seen, verdict, skip: () => seen.current.skip(), pace: (speed: number) => seen.current.pace(speed), played: (seconds: number) => seen.current.played(seconds), beat };
 }
 
 /**
@@ -114,7 +114,7 @@ export function useAutoBattle({ run, watch, after, save, setReport }: AutoBattle
   useEffect(() => () => window.clearTimeout(timer.current), []);
   /** The bout in the reel, filed when the reel closes, or never if the player takes over from it. */
   const inReel = useRef<{ bout: AutoBout; rival: boolean; file: (seen: ReelSeen, promised: number | null) => void } | null>(null);
-  const { seen: reelSeen, verdict, skip: reelSkip, pace: reelPace, beat: watchBeat } = useReelWatch(reel);
+  const { seen: reelSeen, verdict, skip: reelSkip, pace: reelPace, played: reelPlayed, beat: watchBeat } = useReelWatch(reel);
   const { stamp: reelStamp, beat: reelBeat } = useReelStamp(reel, () => inReel.current, verdict, watchBeat);
   const handBackSoon = useHandBackAfterFiling(after, run);
   const stop = currentStop(run);
@@ -160,5 +160,5 @@ export function useAutoBattle({ run, watch, after, save, setReport }: AutoBattle
     if (!pending || !fieldRunIsCurrent(run)) return;
     takeOverOnMat(run, takeOverSave(pending.bout, eventIndex), TABLE(run), () => { inReel.current = null; });
   };
-  return { reel, reelPlace, battling, autoError, auto, reelClosed, reelSkip, reelPace, reelBeat, reelStamp, takeOver };
+  return { reel, reelPlace, battling, autoError, auto, reelClosed, reelSkip, reelPace, reelPlayed, reelBeat, reelStamp, takeOver };
 }

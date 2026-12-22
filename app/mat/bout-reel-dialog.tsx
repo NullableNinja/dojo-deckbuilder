@@ -40,7 +40,7 @@ const REEL_SPEEDS = [0, 1, 2, 4] as const;
 type ReelSpeed = (typeof REEL_SPEEDS)[number];
 const SPEED_WORDS: Record<ReelSpeed, string> = { 0: "Step", 1: "1×", 2: "2×", 4: "4×" };
 
-export function BoutReelDialog({ beats, fighters, start, place, cardName, onClose, between, stamp, eyebrow, opening, closing, calls, finishLabel = "See the report", fastStart = false, closeAfterMs, ticker, startStatus, speed: initialSpeed, onSpeed, onSkip, onDismiss, dismissLabel = "Close the replay", onTakeOver, resumedAt, initialBeat = -1, onBeat, host = "modal" }: {
+export function BoutReelDialog({ beats, fighters, start, place, cardName, onClose, between, stamp, eyebrow, opening, closing, calls, finishLabel = "See the report", fastStart = false, closeAfterMs, ticker, startStatus, speed: initialSpeed, onSpeed, onSkip, onDismiss, dismissLabel = "Close the replay", onTakeOver, resumedAt, initialBeat = -1, onBeat, onWatched, host = "modal" }: {
   beats: ReelBeat[]; fighters: [Fighter, Fighter]; start: [number, number]; place: string; cardName: (id: string) => string; onClose: () => void;
   /** "modal" (the default): a pop-up <dialog> over the page. "inline": the same reel in the page, beside what hosts it. */
   host?: "modal" | "inline";
@@ -85,6 +85,8 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   /** Reopen a persisted reel at the last displayed beat. */
   initialBeat?: number;
   onBeat?: (index: number) => void;
+  /** Seconds the reel has played on screen so far, each time a beat plays out (not Step's wait, nothing after Skip). */
+  onWatched?: (seconds: number) => void;
 }) {
   const dialogRef = useRef<HTMLElement>(null);
   const inline = host === "inline";
@@ -106,6 +108,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   const hp = beat && (impact || beat.kind !== "attack") ? beat.hp : previousHp;
   const poses = posesFor(beat, impact, hp, fighters);
   const { knockout, stamped, scale, cutHold } = useKnockoutHold(finished ? beat : null, playbackScale(speeds, rate, fast));
+  const played = useWatchedClock(onWatched);
 
   useEffect(() => {
     if (inline) return;
@@ -124,7 +127,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
     const length = holdMs(beats, index, fighters, Boolean(opening?.some(Boolean)), Boolean(calls?.[index]?.length));
     const timers: number[] = [];
     if (beat?.kind === "attack" && !impact) timers.push(window.setTimeout(() => setImpact(true), reelLandsAtMs(beat, beats[index + 1]) * scale));
-    if (!stepping) timers.push(window.setTimeout(() => { setImpact(false); setIndex(index + 1); }, length * scale));
+    if (!stepping) timers.push(window.setTimeout(() => { played(length * scale); setImpact(false); setIndex(index + 1); }, length * scale));
     return () => timers.forEach((timer) => window.clearTimeout(timer));
   }, [index, fast, finished, rate]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -143,7 +146,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   /** The event index of the beat on screen (the opening face-off is before the first). */
   const takeOverAt = () => onTakeOver?.(beat && "at" in beat ? beat.at : -1);
   const skip = () => { if (index < last) onSkip?.((last - Math.max(index, 0)) / Math.max(1, beats.length)); cutHold(); setImpact(false); setIndex(last); };
-  const stepOn = () => { setImpact(false); setIndex((now) => Math.min(last, now + 1)); };
+  const stepOn = () => { played(holdMs(beats, index, fighters, false, false) * scale); setImpact(false); setIndex((now) => Math.min(last, now + 1)); };
   // At 2× and 4× a screen reader hears one line a round, not every beat (SM2-193).
   const perRound = speeds && rate >= 2;
   const roundLine = perRound && beat && (finished || beats[index + 1]?.round !== beat.round) ? `Round ${beat.round}: ${fighters[0].name} ${hp[0]}, ${fighters[1].name} ${hp[1]} HP.` : "";
@@ -201,6 +204,12 @@ const playbackScale = (speeds: boolean, rate: ReelSpeed, fast: boolean) => speed
 function holdMs(beats: ReelBeat[], index: number, fighters: [Fighter, Fighter], talking: boolean, called: boolean) {
   if (index < 0) return talking ? TALKING_OPENING_MS : OPENING_MS;
   return reelBeatMs(beats[index], beats[index + 1], [fighters[0].maxHp, fighters[1].maxHp]) + (called ? CALL_MS : 0);
+}
+
+/** The reel's clock of time played on screen: `played(ms)` adds a beat that played out and reports the total in seconds. */
+function useWatchedClock(onWatched?: (seconds: number) => void) {
+  const total = useRef(0);
+  return (ms: number) => { total.current += ms; onWatched?.(Math.round(total.current) / 1000); };
 }
 
 /**

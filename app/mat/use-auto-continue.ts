@@ -10,7 +10,7 @@ import { autoContinueFloor, type FieldBest, type FieldRun } from "../ladder/ladd
 import { autoBattle, takeOverSave, type AutoBout, type Reel, type SessionTable } from "../ladder/ladder-bout";
 import { takeOverOnMat } from "../ladder/ladder-launch";
 import { chainStep, fileChainBout, markBoutWatched, nextIsFight, startChain, stopChain } from "./auto-continue";
-import { reelWatch } from "../ladder/ladder-reel-watch";
+import { reelWatch, type ReelWatch } from "../ladder/ladder-reel-watch";
 import type { ReelSeen } from "../ladder/ladder-merit-stamp";
 import { afterHandBack, readOrdersPreference, writeOrdersPreference, ORDERS_KEY, type OrdersView, type StandingOrders, type StopReason } from "../ladder/ladder-orders";
 import { recordPersonnel } from "../career/personnel";
@@ -27,6 +27,18 @@ type PreparedBout = { played: AutoBout; unpaid: boolean };
 type PreparedStep = { before: FieldRun; next: ReturnType<typeof chainStep>; bout: PreparedBout | null };
 
 export type AutoContinue = ReturnType<typeof useAutoContinue>;
+
+/** What the Watch reel reports to its watch verdict (app/ladder/ladder-reel-watch.ts). */
+const reelReports = (seen: { current: ReelWatch }, reel: Reel | null) => ({
+  /** Skip: it files as auto-continue. */
+  reelSkip() { seen.current.skip(); },
+  /** Its speed (its rate control): the fastest it ran at sets its credit. */
+  reelPace(speed: number) { seen.current.pace(speed); },
+  /** Its seconds played on screen, which count toward the level. */
+  reelPlayed(seconds: number) { seen.current.played(seconds); },
+  /** It showed beat `index`: its last beat makes the watch verdict final. */
+  reelBeat(index: number) { if (reel && index >= reel.beats.length - 1) seen.current.finish(); },
+});
 
 /**
  * `isCurrent`: a scheduled step may write only while its run is still the saved one (ladder-run.ts fieldRunIsCurrent),
@@ -192,12 +204,7 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
       }
       window.requestAnimationFrame(() => { if (!document.activeElement || document.activeElement === document.body) ticker.current?.focus({ preventScroll: true }); });
     },
-    /** The Watch reel's Skip: it files as auto-continue. */
-    reelSkip() { seen.current.skip(); },
-    /** The Watch reel's speed (its rate control); the fastest it ran at sets its credit. */
-    reelPace(speed: number) { seen.current.pace(speed); },
-    /** The Watch reel showed beat `index`: its last beat makes the watch verdict final. */
-    reelBeat(index: number) { if (reel && index >= reel.beats.length - 1) seen.current.finish(); },
+    ...reelReports(seen, reel),
     /** A watched bout is still provisional. Resume its exact board state on the mat and stop Standing Orders. */
     takeOver(eventIndex: number) {
       const pending = pendingStep.current;

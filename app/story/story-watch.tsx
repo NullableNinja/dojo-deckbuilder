@@ -96,10 +96,12 @@ export default function SagaWatch({ bout, boutKey, place, onDone, onTakeOver, fr
   // How it was watched, for the receipt (decision 268's weights by speed): the fastest rate it ran at, the share skipped.
   const fastest = useRef(Math.max(1, speed));
   const skipped = useRef(0);
+  // Seconds the reel played on screen, for level credit by time watched (docs/decisions/reel-pacing-credit.md).
+  const watchedSeconds = useRef(0);
   return <BoutReelDialog beats={watched.beats} start={watched.start} place={place} cardName={sagaNames.card} eyebrow={watched.handedBack ? `Story Mode · handed back, round ${watched.handedBack.round} · ${place}` : `Story Mode · watching · ${place}`}
     fighters={[reelFighter(bout.protagonistId, watched.maxHp[0]), reelFighter(bout.opponentId, watched.maxHp[1])]}
     startStatus={watched.startStatus} resumedAt={watched.handedBack?.round} speed={speed} onSpeed={(next) => { fastest.current = Math.max(fastest.current, next); writeSagaPrefs(withSpeed(readSagaPrefs(), bout.kind, next)); }}
-    onSkip={(share) => { skipped.current = share; }}
+    onSkip={(share) => { skipped.current = share; }} onWatched={(seconds) => { watchedSeconds.current = seconds; }}
     onTakeOver={onTakeOver ? (eventIndex) => { const save = watched.takeOver(eventIndex, fastest.current); if (save) onTakeOver(save); } : undefined}
-    onClose={() => { archiveWatched(watched.session, watched.outcome.won, place); onDone({ ...watched.outcome, receipt: watched.receipt({ speed: fastest.current, skippedShare: skipped.current }) }); }} />;
+    onClose={() => { archiveWatched(watched.session, watched.outcome.won, place); onDone({ ...watched.outcome, receipt: watched.receipt({ speed: fastest.current, skippedShare: skipped.current, watchedSeconds: watchedSeconds.current }) }); }} />;
 }
