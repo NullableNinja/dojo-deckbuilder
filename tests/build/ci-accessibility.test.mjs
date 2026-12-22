@@ -27,6 +27,8 @@ test("npm run a11y:check also checks that card names are read once, as the plain
   const probe = read("scripts/probes/a11y-axe.mjs");
   assert.match(probe, /import \{ checkCardNames \} from "\.\.\/check\/card-name-a11y-check\.mjs";/);
   assert.match(probe, /if \(!opts\.only\) failing \+= await checkCardNames\(browser, origin\);/, "a full run counts its findings as failing");
+  // Each band card-face.css shows another copy of a name in (under 90 px; 101 to 139 px) is read at a width inside it.
+  assert.match(read("scripts/check/card-name-a11y-check.mjs"), /const FORCED_WIDTHS = \[82, 117\];/);
 });
 
 test("CI builds the site and runs the accessibility check", () => {
