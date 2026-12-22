@@ -33,7 +33,7 @@ test("Auto battle: watched Auto pays between the all-Auto share and in full; ski
 });
 
 test("Auto battle: in Story Mode, Auto pays the same as playing yourself, watched or skipped", () => {
-  assert.match(manualEntry("auto-battle").meaning, /In Story Mode, Auto pays the same as playing yourself at any speed, watched or skipped\. Every way pays in full\. Level progress follows your time: an hour of watching levels you as fast as an hour of playing\./);
+  assert.match(manualEntry("auto-battle").meaning, /In Story Mode, Auto pays the same as playing yourself at any speed, watched or skipped\. Watching at normal speed counts in full\. Speeding up or skipping counts the time you watched\./);
   const hand = payroll({ event: "saga" });
   for (const control of [ALL_AUTO, { ...ALL_AUTO, unwatchedTurns: ALL_AUTO.turns }]) {
     const auto = payroll({ event: "saga", control });
