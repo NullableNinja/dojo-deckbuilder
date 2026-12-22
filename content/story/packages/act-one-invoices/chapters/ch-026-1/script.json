@@ -216,17 +216,8 @@
       ],
       "beats": [
         {
-          "kind": "line",
-          "speaker": "DDB-CHR-CORE-026",
-          "text": "Crane's fold held without me. I should have listened when it said it would.",
-          "id": "w1",
-          "onstage": [
-            "DDB-CHR-CORE-026"
-          ]
-        },
-        {
           "kind": "action",
-          "text": "Before the Board, Clip breaks the seal on the paragraph he was told to attach. He has carried it folded all week.",
+          "text": "Crane's fold held without Clip. Before the Board, he breaks the seal on the paragraph he has carried folded all week.",
           "id": "w2",
           "cue": {
             "visual": "reveal"
