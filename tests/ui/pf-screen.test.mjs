@@ -37,7 +37,7 @@ test("a screen too short to fit falls back to the page flow with its action pinn
 
 test("Back finds a screen's body where it was; a new visit starts at the top", () => {
   const tsx = read("app/ui/pf-screen.tsx");
-  assert.match(tsx, /const SCROLL_STATE = "pfScreenScroll";/);
+  assert.match(tsx, /const SCROLL_STATE = "entry:pfScreenScroll";/);
   assert.match(tsx, /window\.history\.replaceState\(\{ \.\.\.\(window\.history\.state \?\? \{\}\), \[SCROLL_STATE\]: element\.scrollTop \}/, "kept on the history entry, beside the overlay marks");
   assert.match(tsx, /if \(restoring\) return;/, "an early 0 while restoring never overwrites the entry");
 });
