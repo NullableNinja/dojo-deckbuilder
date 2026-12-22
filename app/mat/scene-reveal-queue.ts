@@ -40,8 +40,9 @@ export function useSceneRevealQueue<Card extends { catalogId: string }>(
     setReveal({ key: Date.now(), card: location, ...sceneChange(previous), round, showing: false });
   }, [tick, over]); // eslint-disable-line react-hooks/exhaustive-deps -- a new Location is looked at once per move
 
-  // Auto took the seat while a reveal was still queued (AUTO pressed right after the face-off): drop it.
-  useEffect(() => { if (autoOn && reveal && !reveal.showing) setReveal(null); }, [autoOn, reveal]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Auto took the seat while a reveal was queued (AUTO pressed right after the face-off) or on screen ("Let Auto play"
+  // in the reveal itself): drop it. The scene stays in the fight log and the Current Scene chip.
+  useEffect(() => { if (autoOn && reveal) setReveal(null); }, [autoOn, reveal]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The reveal holds the shell once it opens. Keep it mounted while that hold is active.
   useEffect(() => {

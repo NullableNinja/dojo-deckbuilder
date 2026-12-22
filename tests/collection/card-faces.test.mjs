@@ -274,13 +274,13 @@ test("a pip card in the Market wears its price at the foot, so the name keeps th
   assert.match(read("app/cards/card-face-two-faces.tsx"), /data-price=\{price \|\| undefined\}/, "Two Faces marks a priced face too");
 });
 
-test("faces without a badge keep the hand's index chip; the fan fades as one sheet behind a lifted card", () => {
+test("faces without a badge keep the hand's index chip; the fan stays whole behind a lifted card", () => {
   const hand = read("app/mat/phone-hand-card.tsx");
   assert.match(hand, /export function useBadgedFace[\s\S]*?hasDigitalFace\(card\) && face !== "case-file"/);
   assert.match(hand, /const mark = badged \? null : rasterIndex\(card\);/);
   assert.match(tableMatSource(), /const badged = useBadgedFace\(card\);/, "the table hand keeps the file tab for Case File");
   const mat = read("app/mat/phone-mat.css");
-  assert.match(mat, /\.phone-mat\.has-stand \.pm-fan \{ opacity: \.62; \}/);
+  assert.doesNotMatch(mat, /\.phone-mat\.has-stand \.pm-fan \{ opacity/, "the fan stays whole while a card stands (mat-clunky PR 1)");
   assert.doesNotMatch(mat, /\.phone-mat\.has-stand \.pm-slot \{ opacity/, "slots no longer fade one by one");
   assert.doesNotMatch(mat, /font-size: 9\.5px/, "the index chip keeps the 10 px floor");
 });
@@ -315,9 +315,9 @@ test("the Forge's unofficial mark keeps clear of the badge word and the 10 px fl
   assert.match(read("app/cards/card-face-two-faces.css"), /\.pf-face\[data-face="two-faces"\] \.tf-art \.pf-face-forged \{[^}]*font-size: 10px/);
 });
 
-test("the inspector beside the card keeps the 10 px floor, and a lifted card hides the fan's why-chips", () => {
+test("the inspector beside the card keeps the 10 px floor, and a lifted card leaves the fan's why-chips in view", () => {
   assert.doesNotMatch(read("app/cards/card-inspector.css"), /font-size: [6-9](\.\d+)?px/);
-  assert.match(read("app/mat/phone-mat.css"), /\.phone-mat\.has-stand \.pm-fan \.sf-why \{ visibility: hidden; \}/);
+  assert.doesNotMatch(read("app/mat/phone-mat.css"), /\.phone-mat\.has-stand \.pm-fan \.sf-why/, "a stood card no longer hides the fan's why-chips (mat-clunky PR 1)");
 });
 
 test("the series line says a type once when the design repeats it (Location cards)", () => {

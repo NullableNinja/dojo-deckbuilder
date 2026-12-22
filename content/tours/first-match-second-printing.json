@@ -195,9 +195,9 @@
     {
       "id": "throw-card",
       "title": "Throw it",
-      "text": "Tap again to throw it. The HP preview shows the result after ATK and DEF.",
+      "text": "Press the lit button to throw it. The HP preview shows the result after ATK and DEF.",
       "more": "The printed Power is the card's contribution.",
-      "brief": "Tap the standing card again to throw it.",
+      "brief": "Press the lit button to throw it.",
       "target": [
         {
           "tour": "standing-card",
@@ -270,8 +270,8 @@
         {
           "when": { "fact": "standingCard", "is": "DDB-STA-CORE-011" },
           "title": "Play Wild Swing",
-          "text": "Tap the standing card or the Play attack button. Then choose a bonus before you pick where it lands.",
-          "brief": "Tap Wild Swing again to play it."
+          "text": "Press the Play attack button. Then choose a bonus before you pick where it lands.",
+          "brief": "Press the lit button to play Wild Swing."
         }
       ],
       "target": [
@@ -346,8 +346,8 @@
         {
           "when": { "fact": "standingCard", "is": "DDB-STA-CORE-010" },
           "title": "Turn Low Guard into Focus",
-          "text": "Tap the standing Low Guard or its Practice button. You gain 1 Focus; you can Practice one Defense a turn.",
-          "brief": "Tap Low Guard again to gain 1 Focus."
+          "text": "Press Low Guard's Practice button. You gain 1 Focus; you can Practice one Defense a turn.",
+          "brief": "Press Practice to gain 1 Focus."
         }
       ],
       "target": [
@@ -564,7 +564,7 @@
       "id": "counter",
       "title": "Strike back",
       "text": "You blocked, so you may strike straight back once a round. Make a Reversal with Basic Shin Kick!",
-      "brief": "Tap Basic Shin Kick again for a Reversal.",
+      "brief": "Press the lit button for a Reversal.",
       "target": [
         {
           "tour": "hand-card",
@@ -600,7 +600,7 @@
       "id": "finish-it",
       "title": "Finish it",
       "text": "Your turn again, and the Dummy has {hp.them} HP left. Press Start attacking, then throw any Attack.",
-      "brief": "Tap an Attack again to throw it.",
+      "brief": "Pick an Attack, then press the lit button.",
       "target": [
         {
           "tour": "dock-to-yell",
