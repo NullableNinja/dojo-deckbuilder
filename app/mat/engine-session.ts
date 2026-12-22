@@ -123,7 +123,7 @@ export type SessionSetup = {
    * `context`: what the mode wants kept in view during the bout (a Story Mode run's strip), shown as plain text.
    */
   /** `chapter`: the story chapter a bout belongs to, and `finishes` when winning it finishes that chapter (earnRules.storyReplay). */
-  event?: { kind: string; id?: string; attemptId?: string; day?: number; carbon?: boolean; context?: EventContext; chapter?: string; finishes?: boolean; finishedBefore?: number; practice?: true; from?: string };
+  event?: { kind: string; id?: string; attemptId?: string; day?: number; carbon?: boolean; context?: EventContext; chapter?: string; finishes?: boolean; finishedBefore?: number; slot?: string; practice?: true; from?: string };
   /** A career table (it pays and records card stamps), decided when the table is set up. Older saves: a table with a card pool. */
   career?: boolean;
   /** The printing of the game (app/play/editions.ts). Stamped on every session; older saves are inferred from their table. */
