@@ -1,0 +1,29 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs shots/before shots/after
+
+✗ manual-new-phone-360-dark.png: size 720x3354 -> 720x1600
+✗ manual-new-phone-360-light.png: size 720x3354 -> 720x1600
+✗ manual-new-phone-390-dark.png: size 780x3316 -> 780x1688
+✗ manual-new-phone-390-light.png: size 780x3316 -> 780x1688
+✗ manual-new-phone-412-dark.png: size 824x3218 -> 824x1830
+✗ manual-new-phone-412-light.png: size 824x3218 -> 824x1830
+✗ manual-rewards-new-phone-360-dark.png: size 720x4328 -> 720x1600
+✗ manual-rewards-new-phone-360-light.png: size 720x4328 -> 720x1600
+✗ manual-rewards-new-phone-390-dark.png: size 780x4158 -> 780x1688
+✗ manual-rewards-new-phone-390-light.png: size 780x4158 -> 780x1688
+✗ manual-rewards-new-phone-412-dark.png: size 824x3924 -> 824x1830
+✗ manual-rewards-new-phone-412-light.png: size 824x3924 -> 824x1830
+✗ manual-rewards-veteran-phone-360-dark.png: size 720x4328 -> 720x1600
+✗ manual-rewards-veteran-phone-360-light.png: size 720x4328 -> 720x1600
+✗ manual-rewards-veteran-phone-390-dark.png: size 780x4158 -> 780x1688
+✗ manual-rewards-veteran-phone-390-light.png: size 780x4158 -> 780x1688
+✗ manual-rewards-veteran-phone-412-dark.png: size 824x3924 -> 824x1830
+✗ manual-rewards-veteran-phone-412-light.png: size 824x3924 -> 824x1830
+✗ manual-veteran-phone-360-dark.png: size 720x3354 -> 720x1600
+✗ manual-veteran-phone-360-light.png: size 720x3354 -> 720x1600
+✗ manual-veteran-phone-390-dark.png: size 780x3316 -> 780x1688
+✗ manual-veteran-phone-390-light.png: size 780x3316 -> 780x1688
+✗ manual-veteran-phone-412-dark.png: size 824x3218 -> 824x1830
+✗ manual-veteran-phone-412-light.png: size 824x3218 -> 824x1830
+24 identical, 24 different; diff images in /home/user/w20a/shots/after-diff
