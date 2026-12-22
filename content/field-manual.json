@@ -45,6 +45,7 @@
       "Momentum",
       "Auto battle",
       "Auto styles",
+      "Statuses",
       "Story board"
     ]
   },
@@ -685,7 +686,7 @@
       "tab": "mat",
       "topic": "Auto battle",
       "gist": "The bot plays your fighter",
-      "meaning": "Hand your seat to Auto for some turns or the whole match, in a style you pick. With Auto you watch, every Merit line pays between {{allAutoShare}} (all Auto) and in full (all yours).\n\nAuto turns you skip also lose their part of any effort bonus, and they draw on the Timesheet. Tickets and stubs need at least {{ticketsNeedSelf}} of the turns played yourself.\n\nThe Corporate Ladder's one-tap auto battle is quick, so it pays {{ladderAutoShare}} of the Merit. Watch its reel to the end at normal speed, and all of it counts toward your level. Skip it, and it draws on the Timesheet.",
+      "meaning": "Hand your seat to Auto for some turns or the whole match, in a style you pick. With Auto you watch, every Merit line pays between {{allAutoShare}} (all Auto) and in full (all yours).\n\nAuto turns you skip also lose their part of any effort bonus, and they draw on the Timesheet. Tickets and stubs need at least {{ticketsNeedSelf}} of the turns played yourself.\n\nThe Corporate Ladder's one-tap auto battle is quick, so it pays {{ladderAutoShare}} of the Merit. Watch its reel to the end at normal speed, and all of it counts toward your level. Skip it, and it draws on the Timesheet.\n\nIn Story Mode, Auto pays the same as playing yourself at any speed, watched or skipped. Every way pays in full. Level progress follows your time: an hour of watching levels you as fast as an hour of playing.",
       "alias": [
         "auto",
         "autoplay",
@@ -720,6 +721,17 @@
         "auto-battle"
       ]
     },
+    {"id": "ink-blot", "term": "Ink Blot", "tab": "mat", "topic": "Statuses", "gist": "You lose HP at each Honor, and it fades a stack at a time", "meaning": "A poison that stacks. At each Honor, the start of a round, you lose HP equal to your stacks. Then one stack fades. Armor, Guard and Barrier don't stop it.", "alias": ["ink blot"], "seen": ["playtest"], "related": ["barrier", "status-effect"]},
+    {"id": "scorch", "term": "Scorch", "tab": "mat", "topic": "Statuses", "gist": "You lose HP at the next two Honors", "meaning": "A burn that stacks. At each of the next two Honors you lose HP equal to your stacks. Scorch also strips Laminate off the fighter it lands on.", "alias": ["scorch"], "seen": ["playtest"], "related": ["laminate", "status-effect"]},
+    {"id": "laminate", "term": "Laminate", "tab": "mat", "topic": "Statuses", "gist": "You're slower, and your next Attack is weaker", "meaning": "One token. You are slower, and your next Attack hits weaker on its first strike, which uses it up. If a Hit lands on you first, it tears instead and that Hit deals a little more. It ends at your next Hide.", "alias": ["laminate"], "seen": ["playtest"], "related": ["status-effect"]},
+    {"id": "stapled", "term": "Stapled", "tab": "mat", "topic": "Statuses", "gist": "Your next Attack uses the stapled zone, or you discard a card", "meaning": "One token that records a zone. Before your next Attack, use that zone, or discard another card to pull the staple out. With no other card to discard, your other Attacks are locked. It ends at your next Hide.", "alias": ["stapled"], "seen": ["playtest"], "related": ["status-effect"]},
+    {"id": "denied", "term": "Denied", "tab": "mat", "topic": "Statuses", "gist": "Your next printed Focus gain is smaller", "meaning": "One token. The next printed Focus you gain on your own turn is one less, then it's used up. Bonus Focus isn't affected, and no play is cancelled. It ends at your next Hide.", "alias": ["denied"], "seen": ["playtest"], "related": ["status-effect"]},
+    {"id": "paper-cut", "term": "Paper Cut", "tab": "mat", "topic": "Statuses", "gist": "Your next Attack or two cost you HP", "meaning": "It stacks. Each time you play an Attack card, a Reversal too, you lose HP equal to your stacks. Then one stack falls off. It ends at your next Hide.", "alias": ["paper cut"], "seen": ["playtest"], "related": ["status-effect"]},
+    {"id": "wet-floor", "term": "Wet Floor", "tab": "mat", "topic": "Statuses", "gist": "You're slower and easier to hit", "meaning": "One token. You are slower and your DEF drops. It doesn't change Armor, Guard or who goes first this round. It ends at your next Hide.", "alias": ["wet floor"], "seen": ["playtest"], "related": ["status-effect"]},
+    {"id": "barrier", "term": "Barrier", "tab": "mat", "topic": "Statuses", "gist": "Each stack soaks a point of damage from a strike", "meaning": "It stacks. When a strike would hurt you, each stack soaks one point and is spent. If it soaks all the damage, that counts as a Block. It can't soak status damage. It ends at your next Hide.", "alias": ["barrier"], "seen": ["playtest"], "related": ["status-effect"]},
+    {"id": "rush-order", "term": "Rush Order", "tab": "mat", "topic": "Statuses", "gist": "You're faster, and draw an extra card next Prep", "meaning": "One token. You are faster, and you draw one extra card at the start of your next Prep. It ends at your next Hide.", "alias": ["rush order"], "seen": ["playtest"], "related": ["status-effect"]},
+    {"id": "crumpled", "term": "Crumpled", "tab": "mat", "topic": "Statuses", "gist": "The next Hit on you deals more damage", "meaning": "It stacks. A strike that would damage you deals one more per stack. Every stack goes when a Hit lands. It never lowers your Guard. It ends at your next Hide.", "alias": ["crumpled"], "seen": ["playtest"], "related": ["status-effect"]},
+    {"id": "gear", "term": "Gear", "tab": "terms", "topic": "Cards and gear", "gist": "Equipment that isn't a Weapon or Armor", "meaning": "Gear is Equipment that is neither a Weapon nor Armor. You equip it in your Prep, and it stays out, giving its printed effect.", "alias": ["gear card"], "seen": ["playtest"], "related": ["equipment", "equip"]},
     {
       "id": "receipts",
       "term": "Receipts",

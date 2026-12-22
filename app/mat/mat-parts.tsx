@@ -16,6 +16,7 @@ import type { EngineAction, EngineGame, EnginePending, EngineSeat } from "./engi
 import { legalGuards } from "./guard-choice.ts";
 import { dockSignature } from "./dock-settle.ts";
 import { useDockSettle } from "./dock-settle-hook.ts";
+import { pressThenRun } from "./press-then-run.ts";
 import { primaryAction } from "./hand-action.ts";
 export { primaryAction } from "./hand-action.ts";
 import { comboChip, goesFirst, isOwnChoice, isTempoChip, momentumMeter, standingOfferSheet, statusLabels, windowAnswers, type MatPhase, type PreviewLine, type PreviewTone } from "./mat-view.ts";
@@ -62,10 +63,10 @@ export function actionHint(action: EngineAction | null) {
 }
 
 export function answerHint(choice: EnginePending) {
-  return choice.kind === "defense" ? "Block" : choice.kind === "reversal" ? "Counter" : "React";
+  return choice.kind === "defense" ? "Block" : choice.kind === "reversal" ? "Reversal" : "React";
 }
 
-const ANSWER_VERB: Record<string, string> = { defense: "Block with", reversal: "Counter with", reaction: "React with" };
+const ANSWER_VERB: Record<string, string> = { defense: "Block with", reversal: "Strike back with", reaction: "React with" };
 const titleCase = (word: string) => `${word.slice(0, 1)}${word.slice(1).toLowerCase()}`;
 
 /**
@@ -90,7 +91,7 @@ function playLabel(card: EngineCard, handChoice: EnginePending | null, action: E
 export { healthTier, healthTierWord, hpValueText } from "../ui/hp-words.ts";
 
 export function dockLabel(game: EngineGame, phase: MatPhase, selected: EngineCard | null, handChoice: EnginePending | null, HUMAN: number) {
-  if (handChoice) return handChoice.kind === "defense" ? `Defend ${handChoice.zone ?? ""} or take it` : handChoice.kind === "reversal" ? "Counter or decline" : "React or pass";
+  if (handChoice) return handChoice.kind === "defense" ? `Defend ${handChoice.zone ?? ""} or take it` : handChoice.kind === "reversal" ? "Reversal or decline" : "React or pass";
   if (game.pendingChoice?.playerId === HUMAN) return "Make your decision";
   if (phase === "player-initiate") return "Equipment first";
   if (phase === "player-yell") return selected ? `${selected.name} selected` : `${game.players[HUMAN].attackCount ?? 0} attack${game.players[HUMAN].attackCount === 1 ? "" : "s"} played`;
@@ -112,7 +113,7 @@ export function handHeading(game: EngineGame, phase: MatPhase, handChoice: Engin
 export function coachLine(game: EngineGame, phase: MatPhase, legal: EngineAction[], selected: EngineCard | null, handChoice: EnginePending | null, waiting: string) {
   if (game.winner !== null) return "The field test is over. A rematch is one click away.";
   if (handChoice?.kind === "defense") return handChoice.options.length > 1 ? `A ${handChoice.zone} Attack is incoming. Glowing cards cover that zone; play one or take the hit.` : "No Defense in hand covers that zone. Base DEF still applies.";
-  if (handChoice?.kind === "reversal") return "You blocked with a Defense. Choose an Attack for a counter, or decline.";
+  if (handChoice?.kind === "reversal") return "You blocked with a Defense. Choose an Attack for a Reversal, or decline.";
   if (phase === "player-initiate") return legal.some((action) => action.type === "play-card") ? "Equip any Equipment you want before Yell. Each Equip generates its printed Focus." : "Nothing to equip · Start attacking →";
   if (phase === "player-yell") return selected ? `Declare ${selected.name}, or pick another card.` : legal.some((action) => action.type === "play-attack") ? "Pick an Attack, practice a Defense for Focus, or play a Kata or Consumable." : "No legal Attacks. Play support cards, or Done · Upgrade →";
   if (phase === "player-ascend") return "Buy from the Market and promote if your Belt is ready. Then End turn.";
@@ -321,7 +322,7 @@ export const tourCard = (role: string, card: EngineCard) => ({ "data-tour": role
 /** A dock button; `prefix` names its classes (`qd-pill-primary` on the table, `pm-dock-primary` on the phone). */
 export function DockButton({ button, prefix }: { button: MatButton; prefix: string }) {
   const { preview } = button;
-  return <button type="button" className={`${prefix}-${button.tone}${button.className ? ` ${button.className}` : ""}`} data-tour={`dock-${button.id}`} onClick={button.run} aria-label={button.ariaLabel} title={button.title}>
+  return <button type="button" className={`${prefix}-${button.tone}${button.className ? ` ${button.className}` : ""}`} data-tour={`dock-${button.id}`} onClick={(event) => pressThenRun(event.currentTarget, button.run)} aria-label={button.ariaLabel} title={button.title}>
     {button.label}
     {preview && <small className={previewClass(preview)}><i aria-hidden="true">{PREVIEW_ICON[preview.tone]}</i>{preview.headline}{preview.hpAfter !== null ? ` → HP ${preview.hpAfter}` : ""}</small>}
   </button>;

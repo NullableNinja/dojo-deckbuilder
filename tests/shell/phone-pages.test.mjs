@@ -23,7 +23,8 @@ test("Home on a phone says its standing once, in the lobby strip, and files Card
   assert.match(folder, /<HomeForgeFive oriented=\{oriented\} inFolder \/>/);
   // The strip's seal links to the one Dojo Record, the Collection's Record tab; the packs chip shows only while tickets wait.
   const strip = read("app/home/home-strip.tsx");
-  assert.match(strip, /<a className="home-strip-record" href=\{serializeRoute\(DOJO_RECORD_ROUTE\)\}>/);
+  // A link to the Dojo Record once it opens (with the Collection); before then the player's own level, plain (mode-link.tsx).
+  assert.match(strip, /<ModeLink route=\{DOJO_RECORD_ROUTE\} className="home-strip-record"/);
   assert.match(strip, /[{:]\s*packs && <StatChip href=\{serializeRoute\(\{ page: "collection", tab: "packs" \}\)\}/);
   assert.match(strip, /\{firstPack\.offered\s*\? <button type="button" className="home-strip-chip" onClick=\{firstPack\.open\}/, "a new career's first pack, when on offer, opens from the same chip (content/packs.json boosterRules.firstPack)");
   assert.match(shell, /useNearViewport<HTMLDivElement>\("240px 0px", focused\)/);
@@ -198,7 +199,7 @@ test("mobile audit batch 7: the phone mat, reference pages and Collection keep r
   }
   // mat-4, under W1-01: the one-row strip shows the first effect and how many more; the Stats sheet lists every one whole.
   assert.match(read("app/mat/phone-mat.tsx"), /\{statuses\.length > 1 && <button type="button" className="pm-status-more"[^>]*><span className="pm-status">\+\{statuses\.length - 1\}<\/span><\/button>\}/, "the strip says how many more effects (M1: a pill on the portrait that opens Stats)");
-  assert.match(read("app/mat/phone-stat-glossary.tsx"), /\{statuses\.map\(\(status\) => <li key=\{status\}>\{status\}<\/li>\)\}/, "the sheet lists every effect, never cut");
+  assert.match(read("app/mat/phone-stat-glossary.tsx"), /\{statuses\.map\(\(status\) => <li key=\{status\}><StatusWords label=\{status\} \/><\/li>\)\}/, "the sheet lists every effect, never cut (each name explains itself, SN-121)");
   assert.match(read("app/learn/fundamentals.css"), /\.exam-file \.page-tabs button small \{ display: block; color: currentColor; opacity: \.8; font-size: 12px;/);
   assert.match(read("app/collection/cosmetics.css"), /\.wardrobe-item\.is-locked > :first-child \{ opacity: \.45; filter: grayscale\(1\); \}/);
   assert.doesNotMatch(read("app/collection/cosmetics.css"), /\.wardrobe-item\.is-locked \{[^}]*opacity/, "locked text keeps full contrast (collection-9)");

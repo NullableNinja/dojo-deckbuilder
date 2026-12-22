@@ -36,12 +36,11 @@ test("a Defense or Reaction window raises the hand only when a card in it can an
   assert.doesNotMatch(table, /setHandOpen\(answering\)/);
 });
 
-test("the small line: your handle and worn title, the computer's title, a boss, never the fighter twice", async () => {
+test("the small line: just YOU on your side (SN-125), the computer's title, a boss, never the fighter twice", async () => {
   const { hudKicker } = await import("../../app/mat/hud-kicker.ts");
   const fighter = (name, isBoss = false) => ({ isBoss, character: { name } });
-  assert.equal(hudKicker(fighter("Auntie Parry"), "player", "Eternal Inbox"), "YOU · Eternal Inbox");
-  assert.equal(hudKicker(fighter("Auntie Parry"), "player", "Eternal Inbox", "Field Agent"), "YOU · Eternal Inbox", "the plain title is left out");
-  assert.equal(hudKicker(fighter("Auntie Parry"), "player", "Eternal Inbox", "Night Clerk"), "YOU · Night Clerk · Eternal Inbox");
+  assert.equal(hudKicker(fighter("Auntie Parry"), "player", "Eternal Inbox"), "YOU");
+  assert.equal(hudKicker(fighter("Auntie Parry"), "player", "Eternal Inbox", "Thrifty Underdog"), "YOU", "no worn title after YOU: it read like a name");
   assert.equal(hudKicker(fighter("Sir Kixalot"), "ai", "COMPUTER"), "COMPUTER");
   assert.equal(hudKicker(fighter("Sir Kixalot"), "ai", "Dana", "OPPONENT"), "OPPONENT · Dana");
   assert.equal(hudKicker(fighter("The Nerfhammer", true), "ai", "The Nerfhammer"), "BOSS", "a boss whose title is its name");

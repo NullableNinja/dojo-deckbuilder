@@ -3,7 +3,8 @@
 @layer components {
   .settings-profile:has(.settings-record) { grid-template-columns: minmax(0, 1fr); }
   .settings-record { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-  .settings-record > button, .settings-record > div { position: relative; min-width: 0; min-height: 96px; display: grid; align-content: start; gap: 8px; border: 1px solid var(--pf-line); border-left: 4px solid var(--pf-brass); border-radius: 2px 6px 6px 2px; padding: 14px 16px; color: var(--pf-ink); background: var(--pf-surface); text-align: left; }
+  /* A tile into the Card Library before it opens is a LockedEntry (app/play/mode-link.tsx): the same tile, no arrow. */
+  .settings-record > button, .settings-record > div, .settings-record > .mode-locked { position: relative; min-width: 0; min-height: 96px; display: grid; align-content: start; gap: 8px; border: 1px solid var(--pf-line); border-left: 4px solid var(--pf-brass); border-radius: 2px 6px 6px 2px; padding: 14px 16px; color: var(--pf-ink); background: var(--pf-surface); text-align: left; }
   .settings-record > button { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
   .settings-record > button:hover { border-color: var(--pf-blue); transform: translate(-2px, -3px); box-shadow: 4px 5px 0 var(--pf-line-strong); }
   .settings-profile-stats.settings-record strong { color: var(--pf-ink); font: 400 34px/1 var(--pf-display); }

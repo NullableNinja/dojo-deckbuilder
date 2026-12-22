@@ -10,7 +10,7 @@
       "name": "Alice",
       "say": {
         "welcome": "You're Sensei Ducktape: {hp.me} HP. The Dummy has {hp.them}. Take it to 0. I show each opening once.",
-        "counter": "You blocked, so you may strike straight back once a round: an opening you made. Counter with Basic Shin Kick!",
+        "counter": "You blocked: strike straight back once a round, an opening you made. Make a Reversal with Basic Shin Kick!",
         "finish-it": "Your turn, and the Dummy has {hp.them} HP left. Don't admire it. Press Start attacking, then throw any Attack."
       },
       "outro": "Better. You make your own openings now. Finish the Dummy your way; the Certificate of Orientation is waiting."
@@ -19,7 +19,7 @@
       "name": "Bob",
       "say": {
         "welcome": "You're Sensei Ducktape: {hp.me} HP. The Dummy has {hp.them}. Knock it to 0. I'm free until Thursday.",
-        "counter": "You blocked: strike straight back once a round. Best part of a good guard. Counter with Basic Shin Kick!",
+        "counter": "You blocked: strike straight back once a round. Best part of a guard. Make a Reversal with Basic Shin Kick!",
         "finish-it": "Your turn again, and the Dummy has {hp.them} HP left. Press Start attacking, then throw any Attack. I'm not fussy."
       },
       "outro": "There it is. Finish the Dummy your way. Your Certificate of Orientation beats the one in my desk."
@@ -28,7 +28,7 @@
       "name": "The Dummy",
       "say": {
         "welcome": "(The clipboard reads: \"You: Sensei Ducktape, {hp.me} HP. The Crash Test Dummy: {hp.them}. Knock it to 0 to win.\") Squeak.",
-        "counter": "(Squeak of approval.) You blocked, so you may strike straight back once a round. Counter with Basic Shin Kick!",
+        "counter": "(Squeak of approval.) You blocked: strike straight back once a round. Make a Reversal with Basic Shin Kick!",
         "finish-it": "(The clipboard reads: \"Dummy: {hp.them} HP left. Press Start attacking, then throw any Attack.\") Squeak."
       },
       "outro": "(The clipboard reads: \"You've got it from here. Finish it your way; the Certificate of Orientation is waiting.\")"
@@ -37,7 +37,7 @@
       "name": "Formless",
       "say": {
         "welcome": "You are Sensei Ducktape: {hp.me} HP. The Dummy has {hp.them}. Bring it to 0. Each turn asks a question.",
-        "counter": "You blocked, and the question turned around. Once a round you may strike straight back: counter with Basic Shin Kick!",
+        "counter": "You blocked; the question turned around. Strike straight back once a round: make a Reversal with Basic Shin Kick!",
         "finish-it": "Your turn again. The Dummy has {hp.them} HP left. Press Start attacking, then throw any Attack: the answer is yours."
       },
       "outro": "You have the shape of it now. Finish the Dummy your way; the Certificate of Orientation is waiting."
@@ -258,7 +258,7 @@
         {
           "when": { "fact": "pendingKind", "is": "sp-precommit" },
           "title": "Choose Wild Swing’s bonus",
-          "text": "The other bonus hits harder now; this one also keeps the Dummy up for the counter.",
+          "text": "The other bonus hits harder now; this one also keeps the Dummy up for your Reversal.",
           "brief": "Pick Gain 1 Focus: it pays for your Market buy."
         },
         {
@@ -562,8 +562,8 @@
     {
       "id": "counter",
       "title": "Strike back",
-      "text": "You blocked, so you may strike straight back once a round. Counter with Basic Shin Kick!",
-      "brief": "Tap Basic Shin Kick again to counter.",
+      "text": "You blocked, so you may strike straight back once a round. Make a Reversal with Basic Shin Kick!",
+      "brief": "Tap Basic Shin Kick again for a Reversal.",
       "target": [
         {
           "tour": "hand-card",

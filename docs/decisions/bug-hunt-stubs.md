@@ -1,0 +1,11 @@
+# Decisions: fix/stub-exchange-once (bug hunt, lane L13; SP-2, revived from #158)
+
+Folded into docs/owner-decisions.md by the lead at the end of the push. Details: docs/qa/bug-hunt-2026-12.md (SP-2 and
+the design memo). The lead chose option A on Dec 22; wallet ledger v5 replaces it with derived exchanges.
+
+| ID | Decision | Why |
+| --- | --- | --- |
+| BH-STUB-1 | Each Ticket Stub exchange books to its own ledger source by its order in the career (`stub-exchange:<n>`) | Every exchange is the same lot (rate stubs for one ticket), so the nth exchange is the same entry on every copy and a merge (the larger total of each source) counts it once. Stubs a merge leaves over exchange on the next settle. No new save field: the count is the number of exchange sources in the ledger. |
+| BH-STUB-2 | Exchanges booked under a device source before this change stay as they are | Saves may break, and nothing mints: those stubs are already spent. |
+| BH-STUB-3 | Wallet ledger v5 lists `stub-exchange:` among its frozen pre-v5 sources (part D) | The design freezes every pre-v5 source by key; the line goes into docs/design/wallet-ledger.md on its branch (the lead's). |
+| BH-STUB-4 | The proof is a seeded two-device sync replay (40 seeds, 30 steps): after every merge the stubs held plus the stubs the tickets cost never exceed the stubs earned, and after both copies merge they equal it | It caught the mint on main (seed 1: 36 stubs' worth from 34 earned) and passes with the fix. |
