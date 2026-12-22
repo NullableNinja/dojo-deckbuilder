@@ -34,7 +34,8 @@ function useBoutFinishedElsewhere(key: string | null, hasResult: (key: string) =
 }
 
 /** What the live bout pop-up holds of Story Mode's: a bout it is playing, the result card of one it finished, or nothing. */
-export type PopUpHold = "playing" | "result" | null;
+/** What a Story pop-up holds the board for: a bout in the live pop-up, its result there, or a bout watched in Ringside. */
+export type PopUpHold = "playing" | "result" | "ringside" | null;
 
 /** The run as the hold reads it: which run it is, and the bout it has out, if any. */
 type HoldRun = Pick<SagaRun, "chapterId" | "seed" | "actions"> & { bout?: { key: string } | null };
