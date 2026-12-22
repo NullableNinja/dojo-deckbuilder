@@ -16,6 +16,7 @@ import { fileDailyChallenge, rewardFor } from "../../app/today/daily-reward.ts";
 import { createCareerStore, economy } from "../../app/career/career.ts";
 import { FIGHTER_CARDS } from "../../app/cards/card-index.ts";
 import { ideaPay, EVENT_CARD } from "../../engine/economy/earn-rules.mjs";
+import { alreadyPaid } from "../../engine/economy/wallet.mjs";
 import { loadSecondPrintingGameData } from "../../engine/rules-loader.mjs";
 import { SecondPrintingGame } from "../../engine/game.mjs";
 
@@ -165,6 +166,7 @@ const careerOf = (store) => ({
   owns: (key) => economy.ownedCards(store.get().state).has(key),
   foiled: (key) => economy.ownedFoils(store.get().state).has(key),
   fileIdeaPay: (ruleId, receiptId, usage) => store.fileIdeaPay(ruleId, receiptId, usage),
+  wasPaid: (receiptId) => alreadyPaid(store.get().state, receiptId),
 });
 
 /** A day whose card a fresh career does not own (and with no round limit), and a finished game that meets it. */
@@ -234,4 +236,18 @@ test("every challenge brief names the day's card, filled in from the data (never
     assert.doesNotMatch(words, /[{}]/, `${type.id}: no placeholder left`);
     assert.doesNotMatch(words.split(/[.:]/)[0], /^\s*(Use it|It )/, `${type.id}: the first line does not open on "it"`);
   }
+});
+
+test("a met challenge that files the week's fifth card certifies the binder page when its rule is on", () => {
+  const rules = { ...packs.earnRules, ideas: { ...packs.earnRules.ideas, rules: packs.earnRules.ideas.rules.map((rule) => (rule.id === "daily-bout-week" ? { ...rule, enabled: true } : rule)) } };
+  const store = createCareerStore({ storage: () => memory(), now: () => new Date("2026-12-18T10:00:00Z"), random: () => 0.5, earnRules: rules });
+  const { day, game } = metDay(store);
+  const monday = day - ((day + 3) % 7);
+  const others = [0, 1, 2, 3, 4, 5, 6].map((offset) => monday + offset).filter((other) => other !== day).slice(0, 4);
+  for (const other of others) store.fileIdeaPay("daily-bout", `daily-bout:${other}`, { card: `SP:${dailyChallenge(other).card.catalogId}` });
+  const sheets = () => store.get().state.wallet["foil-sheet"] ?? 0;
+  const before = sheets();
+  assert.equal(fileDailyChallenge(game, { event: { kind: "daily", day } }, 0, day, careerOf(store)).reward, "added");
+  assert.equal(sheets(), before + 1, "the fifth card certifies the page: one Foil Sheet");
+  assert.ok(alreadyPaid(store.get().state, `daily-bout-week:${monday}`));
 });

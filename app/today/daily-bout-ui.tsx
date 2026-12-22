@@ -1,6 +1,6 @@
 // The Daily Bout page (#daily), the receipt on the mat's result, and the launch hand-off. Every number comes
 // from app/today/daily-bout.ts and the engine's event log; nothing here decides a rule.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
 import { dailyNumber, dailyResultOf, dayLabel, shareText, streakHeading, streaks, streakWords, type DailyMark, type DailyRecord, type DailyResult } from "./daily-bout.ts";
 import { localDayNumber, untilLocalMidnight } from "./local-day.ts";
@@ -181,7 +181,9 @@ export function AttendanceRecord({ record, today }: { record: DailyRecord; today
   </>;
 }
 
-export default function DailyBoutPage() {
+/** The Daily Bout desk. `weekPage`: the weekly binder page, mounted by the desk route (app/today/daily-desk.tsx) so
+ *  the mat, which loads this module for the Daily receipt, never carries it. */
+export default function DailyBoutPage({ weekPage = null }: { weekPage?: ReactNode }) {
   const now = useDailyClock();
   const today = localDayNumber(now);
   const bout = todaysBout(today);
@@ -233,6 +235,7 @@ export default function DailyBoutPage() {
         <h2 id="daily-streak-title">{streakHeading(streak)}</h2>
         <AttendanceRecord record={record} today={today} />
       </section>
+      {weekPage}
     </div>
     {result && <WeeklyReviewLink />}
   </main>;

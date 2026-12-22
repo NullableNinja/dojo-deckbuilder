@@ -16,6 +16,7 @@ import { navigate } from "../shell/routing";
 import { qrPath } from "./qr-path.ts";
 import { playerMessage } from "../ui/player-message.ts";
 import { leaveSaveLink, saveLink, savesSheetHoldsBack } from "./save-link.ts";
+import { lastBackupWords, markBackedUp, saveSafety } from "./save-safety.ts";
 
 const QR_LIMIT = 2800;
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
@@ -28,19 +29,21 @@ const IMPORT_NOTICE = defineRecord<string>({ label: "save-import note",
 
 const saveFile = () => new File([bundleToFile(collectBundle(saveStorage))], saveFileName(), { type: "application/json" });
 const canShare = typeof navigator !== "undefined" && typeof navigator.canShare === "function";
-function downloadSave(onToast: (toast: ToastInput) => void) {
+/** `onBackedUp`: a backup left this device (the file, here). */
+function downloadSave(onToast: (toast: ToastInput) => void, onBackedUp: () => void) {
   const file = saveFile();
   const url = URL.createObjectURL(file);
   const link = Object.assign(document.createElement("a"), { href: url, download: file.name });
   link.click();
+  onBackedUp();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   onToast({ kind: "stamp", eyebrow: "Your saves", title: "Save file filed", message: "Keep it somewhere safe, or load it on another device.", duration: 3200 });
 }
 /** The phone's share sheet where it takes files; a download where it does not. */
-async function shareSave(onToast: (toast: ToastInput) => void) {
+async function shareSave(onToast: (toast: ToastInput) => void, onBackedUp: () => void) {
   const file = saveFile();
-  if (!navigator.canShare?.({ files: [file] })) { downloadSave(onToast); return; }
-  try { await navigator.share({ files: [file], title: "Dojo Deckbuilder save" }); } catch { /* the player closed the share sheet */ }
+  if (!navigator.canShare?.({ files: [file] })) { downloadSave(onToast, onBackedUp); return; }
+  try { await navigator.share({ files: [file], title: "Dojo Deckbuilder save" }); onBackedUp(); } catch { /* the player closed the share sheet: no backup made */ }
 }
 
 /** Drawn by React from the module grid: no markup from the library reaches the page. */
@@ -77,6 +80,8 @@ export function ProfileSave({ onToast, initialCode }: { onToast: (toast: ToastIn
   const [error, setError] = useState("");
   const [confirmReplacement, setConfirmReplacement] = useState(false);
   const [imported] = useState(() => IMPORT_NOTICE.read(visitStorage));
+  const [lastBackup, setLastBackup] = useState(() => saveSafety().lastBackupAt);
+  const backedUp = () => { markBackedUp(); setLastBackup(saveSafety().lastBackupAt); };
   const fileInput = useRef<HTMLInputElement>(null);
   const checkCode = useRef<HTMLButtonElement>(null);
   const confirmTitle = useRef<HTMLSpanElement>(null);
@@ -121,8 +126,8 @@ export function ProfileSave({ onToast, initialCode }: { onToast: (toast: ToastIn
     } else setSheet(null);
   };
 
-  const download = () => downloadSave(onToast);
-  const share = () => shareSave(onToast);
+  const download = () => downloadSave(onToast, backedUp);
+  const share = () => shareSave(onToast, backedUp);
   const makeCode = async () => {
     setBusy(true);
     setError("");
@@ -130,6 +135,7 @@ export function ProfileSave({ onToast, initialCode }: { onToast: (toast: ToastIn
     try {
       const next = await encodeTransfer(collectBundle(saveStorage, { light: true }));
       setCode(next);
+      backedUp(); // the code, its QR and its link are a backup the player can carry away
       if (!navigator.clipboard?.writeText) setCopyResult("manual");
       else {
         try { await navigator.clipboard.writeText(next); setCopyResult("copied"); }
@@ -197,6 +203,7 @@ export function ProfileSave({ onToast, initialCode }: { onToast: (toast: ToastIn
       <button type="button" className="button primary" aria-haspopup="dialog" onClick={() => openSheet("backup")}>Back up my progress</button>
       <button type="button" className="button ghost" aria-haspopup="dialog" onClick={() => openSheet("restore")}>Restore from another device</button>
     </div>
+    <p className="save-last-backup">{lastBackupWords(lastBackup)}</p>
 
     {/* With sign-in on offer, the cloud save is the backup and the save file and transfer code wait behind one small
         link (the owner, Dec 12); without it (an offline or local build, or a framed page) they are the backup and stay

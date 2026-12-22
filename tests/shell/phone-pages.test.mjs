@@ -165,7 +165,7 @@ test("Collection's Series and Wardrobe show eight or fewer inline and open the r
 test("mobile audit batch 5: Duel and Replay fit a phone, a watched replay can be left, two tags readable", () => {
   // mat-1: single-column grids that cannot grow to their widest child (the paste row widened #duel and #replay to 406px).
   assert.match(read("app/play/friends.css"), /\.friends-page \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/);
-  assert.match(read("app/replay/incident-report.css"), /\.replay-page \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/);
+  assert.match(read("app/replay/replay-page.css"), /\.replay-page \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/);
   assert.match(read("app/ui/paste-field.css"), /\.replay-paste \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/);
   // mat-2: a watch-it-back reel has a 44px close button and closes on a backdrop tap; filed reels do not.
   const reel = read("app/mat/bout-reel-dialog.tsx");

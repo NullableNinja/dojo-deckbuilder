@@ -6,10 +6,10 @@ import { CardFace, type FaceCard } from "../cards/card-face";
 import { useCareer } from "../career/use-career";
 import { economy } from "../career/career";
 import { softFailure } from "../platform/soft-failure.ts";
-import { challengeBrief, collectionKey, placementWords, type ChallengeCard, type ChallengeGoal, type DailyChallenge } from "./daily-challenge.ts";
+import { challengeBrief, collectionKey, dailyReceiptId, placementWords, type ChallengeCard, type ChallengeGoal, type DailyChallenge } from "./daily-challenge.ts";
 import { placementOf } from "../../engine/daily/challenge.mjs";
 import "./daily-challenge.css";
-import { dailyReceiptId, rewardFor, type ChallengePart, type DailyChallengeFiling, type DailyReward } from "./daily-reward.ts";
+import { rewardFor, type ChallengePart, type DailyChallengeFiling, type DailyReward } from "./daily-reward.ts";
 
 type SecondPrintingCard = FaceCard & { designType: string };
 
