@@ -28,8 +28,10 @@ export function phoneDecision({ game, phase, viewer, actor, ownsDecision, pendin
   if (!ownsDecision || phase === "ai-ready") {
     return { owner: actor, title: "Waiting for the next decision", detail: null, priority: "wait" };
   }
+  // On the opponent's turn a choice of yours (a Defense, a Reaction) is an answer, not your move (new-player pass, row 15).
+  const owner = game.activePlayer === viewer ? "Your move" : "Your answer";
   const action = (title: string, detail: string | null, priority: PhoneDecision["priority"] = "action"): PhoneDecision =>
-    ({ owner: "Your move", title, detail, priority });
+    ({ owner, title, detail, priority });
   if (pending) {
     if (pending.kind === "defense") {
       const title = selectedName ? `Confirm ${selectedName}` : pending.zone ? `Defend the ${pending.zone} attack` : "Defend the incoming attack";

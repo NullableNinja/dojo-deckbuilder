@@ -30,7 +30,9 @@ export type MatCard = EngineCard & { timing?: string | null; flavorText?: string
  */
 export const SeatContext = createContext({ me: 0, them: 1 });
 export const useSeats = () => useContext(SeatContext);
-export const PHASE_WORD: Record<MatPhase, string> = { "player-initiate": "INITIATE", "player-yell": "YELL", "player-ascend": "ASCEND", "defense-window": "REACTION", "reversal-window": "REVERSAL", "ai-ready": "OPPONENT" };
+/** One name per phase on the mat (new-player pass, row 4): the tabs' Prep · Attack · Upgrade. The rules terms (Initiate,
+ * Yell, Ascend) appear once, in the phase explainer ("Attack (Yell)"), in PHASE_HELP and in screen-reader labels. */
+export const PHASE_WORD: Record<MatPhase, string> = { "player-initiate": "PREP", "player-yell": "ATTACK", "player-ascend": "UPGRADE", "defense-window": "REACTION", "reversal-window": "REVERSAL", "ai-ready": "OPPONENT" };
 /** The phase word to show: a choice your own card asks for (Wild Swing's pick) reads CHOICE, not REACTION. */
 export const phaseWord = (game: EngineGame, phase: MatPhase) => phase === "defense-window" && isOwnChoice(game) ? "CHOICE" : PHASE_WORD[phase];
 /** Desk and phone say the same thing to a screen reader about End turn. */
@@ -103,7 +105,7 @@ export function handHeading(game: EngineGame, phase: MatPhase, handChoice: Engin
   if (game.pendingChoice) return "Waiting on a decision";
   if (phase === "player-initiate") return human.hand.some((card) => ["Weapon", "Gear", "Defense Equipment"].includes(card.subtype ?? "")) ? "Equip before the yelling starts" : "No Equipment in hand · Start attacking →";
   if (phase === "player-yell") return "Choose your next card";
-  if (phase === "player-ascend") return "Spend Focus at the Ascend desk";
+  if (phase === "player-ascend") return "Spend Focus at the Upgrade desk";
   return "The opponent's turn";
 }
 
@@ -226,7 +228,7 @@ export function dockButtons(state: DockState): MatButton[] {
   if (phase === "player-ascend") {
     if (recover && !promote) buttons.push({ id: "stripe", label: `Spend Stripe · +${stripeHeal()} HP`, tone: "secondary", className: "is-stripe", run: () => act(recover) });
     if (promote) buttons.push({ id: "promote", label: `Promote to ${game.definition.progression.belts[human.beltIndex + 1]?.name} Belt →`, tone: "primary", className: "is-promote", run: () => deskAct(promote) });
-    buttons.push({ id: "desk", label: "Ascend desk", tone: "secondary", run: () => openDesk(promote ? "belt" : "market") });
+    buttons.push({ id: "desk", label: "Upgrade desk", tone: "secondary", run: () => openDesk(promote ? "belt" : "market") });
     if (pass) buttons.push({ id: "finish", label: "End turn", ariaLabel: END_TURN_WORDS, tone: lead(Boolean(selectedUse || promote)), run: () => act(pass) });
   }
   if (handChoice) {

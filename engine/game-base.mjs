@@ -407,7 +407,12 @@ export class Game {
   /** Removes and returns the statuses an event consumes; marks they carry join the current strike. */
   takeStatuses(player, action, duration, match = {}) {
     const taken = player.statuses.filter((status) => status.action === action && status.duration === duration && !status.consumed && this.statusMatches(status, match));
-    for (const status of taken) { status.consumed = true; if (status.mark && this.combat) (this.combat.marks ??= []).push(`mark:${status.mark}`); }
+    for (const status of taken) {
+      status.consumed = true;
+      if (status.mark && this.combat) (this.combat.marks ??= []).push(`mark:${status.mark}`);
+      // A bonus that announces itself when it is spent (a Signature Move landing), for the mat and the fight log.
+      if (status.announce) this.emit({ type: "perk-landed", player: player.id, action: status.announce, amount: num(status.amount) });
+    }
     player.statuses = player.statuses.filter((status) => !status.consumed);
     return taken;
   }
@@ -2111,6 +2116,8 @@ export class Game {
     if (damage > 0) { this.track(card, "damageDealt", attacker, damage); this.track(card, "hits", attacker); }
     if (defenseCard) this.track(defenseCard, damage === 0 ? "blocks" : "damagePrevented", defender, damage === 0 ? 1 : Math.max(0, block - attack + damage));
     this.emit({ type: "attack", attacker: attacker.id, defender: defender.id, card: card.catalogId, defense: defenseCard?.catalogId ?? null, attack, block, damage, defenseFocus: defenseCard && defender.id === this.activePlayer ? focus(defenseCard) : 0, zone: zone ?? card.zone ?? null, reversal, breakdown });
+    // A Personnel Track perk that answers a hit (Second Wind): the defender is still standing after it.
+    if (damage > 0 && defender.hp > 0) this.runPerks(defender, "afterDamage");
     if (openWindows && blocked) this.afterDefenseBlocked(defender, attacker, { zone, reversal });
     // "No Reversal from this Block" lasts for this strike only.
     delete defender.forgoBlockReversal;

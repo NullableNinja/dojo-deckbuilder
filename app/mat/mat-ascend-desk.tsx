@@ -1,4 +1,4 @@
-// The table mat's Ascend desk: the Market and the Belt Check stations.
+// The table mat's Upgrade desk: the Market and the Belt Check stations.
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { type EngineAction, type EngineGame, type EngineSeat } from "./engine-session.ts";
@@ -107,9 +107,9 @@ export function AscendDesk({ game, view, legal, onView, onAct, onInspect, onClos
   return <div className="ascend-desk-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
     <section ref={dialogRef} tabIndex={-1} className={`ascend-desk paper-stack ${live ? "ascend-desk--functional" : ""}`} role="dialog" aria-modal="true" aria-labelledby="ascend-desk-title">
       <header className="ascend-desk-header">
-        <div><span className="eyebrow">{live ? `Ascend review · step ${stationIndex + 1} of ${stations.length}` : "Reference desk · inspection only"}</span><h2 id="ascend-desk-title">{STATION_TITLE[view]}</h2><p>{live ? stationCoach(view, following, req, affordable, recover ? stripes.healHp : null) : "Inspect this station without advancing the turn."}</p></div>
+        <div><span className="eyebrow">{live ? `Upgrade (Ascend) · step ${stationIndex + 1} of ${stations.length}` : "Reference desk · inspection only"}</span><h2 id="ascend-desk-title">{STATION_TITLE[view]}</h2><p>{live ? stationCoach(view, following, req, affordable, recover ? stripes.healHp : null) : "Inspect this station without advancing the turn."}</p></div>
         <div className="ascend-desk-balance"><span>Available Focus</span><b>{human.focus}</b><small>{affordable} of {game.market.length} Market cards in reach</small></div>
-        <button className="modal-close" onClick={onClose} aria-label="Close Ascend Desk">×</button>
+        <button className="modal-close" onClick={onClose} aria-label="Close the Upgrade desk">×</button>
       </header>
       <nav className="ascend-desk-stations" aria-label="Ascend steps">{stations.map((station, index) => <button type="button" key={station} data-tour={`desk-tab-${station}`} className={`button ${view === station ? "primary" : "ghost"}${station === "belt" && req.ready ? " is-ready" : ""}`} aria-current={view === station ? "step" : undefined} onClick={() => onView(station)}><b aria-hidden="true">{index + 1}</b><span>{STATION_NAME[station]}</span><small>{stationNote(station)}</small></button>)}</nav>
       <div className="ascend-desk-body">

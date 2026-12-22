@@ -9,7 +9,9 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .playtest-shell.playtest-shell--live.mat-v3.phone-shell {
   position: fixed; inset: 0; z-index: 60;
   width: auto !important; max-width: none; min-height: 0; height: 100dvh;
-  margin: 0; padding: 0 !important; overflow: hidden;
+  /* clip, not hidden: the fan's outer cards reach past the edge, and a hidden box can still be scrolled (tapping a card
+     scrolled it 28px and slid the whole mat left of centre). A clipped box can't be scrolled at all. */
+  margin: 0; padding: 0 !important; overflow: clip;
   touch-action: manipulation;
 }
 
