@@ -103,6 +103,10 @@ export async function checkReelWatch(browser, base, failures) {
     page.on("pageerror", (error) => failures.push(`${where}: page error ${error.message}`));
     await page.goto(`${base}#campaigns/story/board`);
     await page.waitForSelector("dialog.bout-reel[open]", { timeout: 30000 });
+    // The player has used the page: focus landing leaves a page nobody has touched alone, by design, so its first Tab
+    // still reaches the site header (app/ui/focus-landing.ts). Since #496 Auto takes the sheets this check used to
+    // answer by key, so nothing else on this path presses a key.
+    await page.keyboard.press("Shift");
     // Count from the first reel's open: what came before is the board loading, not the watched path.
     await page.evaluate(() => { window.__dropped = []; });
     const deadline = Date.now() + 90000;

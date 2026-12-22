@@ -44,11 +44,11 @@ test("H3: the app bar on Home names the game; every page keeps its own short nam
 
 test("H4: each tile's name is its mode alone (the portrait is decoration), and it presses like paper", () => {
   const home = read("app/home/mobile-dojo-home.tsx");
-  const tile = home.slice(home.indexOf("function ModeTile("), home.indexOf("/** Who stands opposite"));
+  const tile = home.slice(home.indexOf("function ModeTile("), home.indexOf("function MoreWaysToPlay("));
   assert.match(tile, /<span className="mobile-dojo-tile-art" aria-hidden="true">/);
   assert.match(tile, /<img [^>]*alt=""/);
   assert.match(tile, /<b>\{label\}<\/b>/);
-  const labels = [...home.matchAll(/<ModeTile [^>]*label="([^"]+)"/g)].map((match) => match[1]);
+  const labels = [...home.matchAll(/\{ route: \{ page: "[a-z]+" \}, label: "([^"]+)"/g)].map((match) => match[1]);
   assert.deepEqual(labels, ["Boss Blitz Cases", "Quick Duel", "Corporate Ladder", "Fight a Friend"]);
   assert.doesNotMatch(home.slice(home.indexOf('<nav className="mobile-dojo-files"')), /→/, "no arrow links");
   const press = globals.slice(globals.indexOf("App feel #5"));
