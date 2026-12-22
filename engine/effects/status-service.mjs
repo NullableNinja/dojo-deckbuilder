@@ -78,7 +78,7 @@ export function applyStatus(ledger, rules, seat, value, amount = 1, { zone = nul
   if (name === "Stapled") token.zone = zone;
   if (name === "Rush Order") token.drawPending = previous ? Boolean(previous.drawPending) : true;
   state.tokens[name] = token;
-  events.push({ kind: "applied", seat, status: name, stacks: token.stacks, added: token.stacks - (previous?.stacks ?? 0) });
+  events.push({ kind: "applied", seat, status: name, stacks: token.stacks, added: token.stacks - (previous?.stacks ?? 0), ...(name === "Stapled" ? { zone } : {}) });
   return { applied: true, stacks: token.stacks, events };
 }
 

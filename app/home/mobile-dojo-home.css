@@ -172,7 +172,7 @@
   .mobile-dojo-files a span { color: var(--pf-action-text); }
   .mobile-dojo-files a:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .mobile-dojo-home a:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
-  .mobile-dojo-files a:hover { border-color: var(--pf-action); }
+  @media (hover: hover) { .mobile-dojo-files a:hover { border-color: var(--pf-action); } }
 
   @media (min-width: 520px) and (orientation: landscape) and (max-height: 500px) {
     .mobile-dojo-feature { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }

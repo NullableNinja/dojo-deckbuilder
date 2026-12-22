@@ -35,6 +35,7 @@ import { readTempContracts } from "./hiring/temp-contract-save";
 import { replaceRoute } from "../shell/routing";
 import { fileDirectedLadderPay } from "./ladder-objective-pay";
 import { RunView } from "./ladder-run-view";
+import { scrollPageTo } from "../ui/page-scroll";
 
 /** The page's hero: its title (where focus lands after a run starts), the intro and, on wide screens, the Timesheet. */
 function LadderHero({ title, intro, timesheet, best }: { title: RefObject<HTMLHeadingElement | null>; intro: boolean; timesheet: boolean; best: FieldBest }) {
@@ -79,7 +80,7 @@ export function FieldTestPage({ view = "climb" }: { view?: LadderVariant }) {
     save(patch ? { ...fresh, ...patch } : fresh);
     if (view !== "climb") replaceRoute({ page: "fieldtest" });
     if (compact) requestAnimationFrame(() => {
-      window.scrollTo({ top: 0, behavior: "instant" });
+      scrollPageTo(0, "instant");
       title.current?.focus({ preventScroll: true });
     });
   };
