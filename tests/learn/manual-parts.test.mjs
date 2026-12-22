@@ -52,3 +52,11 @@ test("closing a linked entry's sheet brings its row into view and focuses it", (
   assert.match(page, /row\.scrollIntoView\(\{ block: "center", behavior: "auto" \}\);\n  row\.focus\(\{ preventScroll: true \}\);/);
   assert.equal((page.match(/data-manual-entry=\{entry\.id\}/g) ?? []).length, 2, "rows and chips both carry it");
 });
+
+test("two parts of one entry each keep their own ⓘ in a scope, and Copy link keeps the open part (review, #495)", () => {
+  const term = read("app/ui/term.tsx");
+  assert.match(term, /const termKey = \(entry: ReturnType<typeof manualEntry>, id: string\) => \(entry \? \(entry\.part \? `\$\{entry\.id\}\/\$\{entry\.part\}` : entry\.id\) : id\);/);
+  assert.equal((term.match(/useFirstUse\(termKey\(entry, id\)\)/g) ?? []).length, 2, "the word and the chip both key by part");
+  assert.doesNotMatch(term, /useFirstUse\(entry\?\.id \?\? id\)/);
+  assert.match(read("app/learn/field-manual-page.tsx"), /serializeRoute\(\{ page: "manual", tab: entry\.tab, entry: entry\.id, \.\.\.\(opened\.named \? \{ part: opened\.named\.id \} : \{\}\) \}\)/);
+});

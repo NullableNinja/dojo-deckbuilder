@@ -32,6 +32,9 @@ export function TermScope({ children }: { children: ReactNode }) {
   return <ScopeContext.Provider value={claims.current}>{children}</ScopeContext.Provider>;
 }
 
+/** What a scope underlines once: an entry, or one part of it ("merit/timesheet"), so two parts of one entry each keep their own. */
+const termKey = (entry: ReturnType<typeof manualEntry>, id: string) => (entry ? (entry.part ? `${entry.id}/${entry.part}` : entry.id) : id);
+
 /** True for the first use of `id` in its scope (always true outside a scope), decided at commit (app/ui/term-claims.ts):
  * a claim made while rendering would outlive a render that was thrown away. */
 function useFirstUse(id: string) {
@@ -49,7 +52,7 @@ function useFirstUse(id: string) {
 /** A defined term's words, then its chip. Put it where the line ends; an unknown id, or a repeat in its scope, is plain. */
 export function Term({ id, children }: { id: string; children: ReactNode }) {
   const entry = manualEntry(id);
-  const first = useFirstUse(entry?.id ?? id);
+  const first = useFirstUse(termKey(entry, id));
   if (!entry || !first) return <>{children}</>;
   return <>{children}<TermInfo entry={entry} variant="icon" /></>;
 }
@@ -61,7 +64,7 @@ export function TermChips({ ids }: { ids: readonly string[] }) {
 
 function TermChip({ id }: { id: string }) {
   const entry = manualEntry(id);
-  const first = useFirstUse(entry?.id ?? id);
+  const first = useFirstUse(termKey(entry, id));
   return entry && first ? <TermInfo entry={entry} variant="chip" /> : null;
 }
 

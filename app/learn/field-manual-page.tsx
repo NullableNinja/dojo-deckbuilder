@@ -238,7 +238,7 @@ function EntrySheet({ entry, part, onOpen, onClose }: Opens & { entry: ManualEnt
   const modePlace = entry?.mode ? PLACES.find((place) => place.mode === entry.mode) ?? null : null;
   const copy = async () => {
     if (!entry) return;
-    const url = `${window.location.origin}${window.location.pathname}${serializeRoute({ page: "manual", tab: entry.tab, entry: entry.id })}`;
+    const url = `${window.location.origin}${window.location.pathname}${serializeRoute({ page: "manual", tab: entry.tab, entry: entry.id, ...(opened.named ? { part: opened.named.id } : {}) })}`;
     try { await navigator.clipboard.writeText(url); toast({ kind: "success", eyebrow: "Field Manual", title: "Link copied", message: entry.term, duration: 2400 }); }
     catch (error) { softFailure("manual-copy-link", error); toast({ kind: "note", eyebrow: "Copy this link", title: entry.term, message: url, duration: 6000 }); }
   };
