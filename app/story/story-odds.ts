@@ -1,23 +1,30 @@
 // Bout odds for the screens (framework §3.6, S7, S9; SM2-136): asked of the one bout worker (app/mat/bout.worker.ts), one
 // request at a time, through the odds cache (app/story/odds-cache.ts): a setup is measured once per page load, the
-// setups a screen still needs go in one batch, and the last measure kept on this device shows at once ("≈") after a
-// reload. Quick-file plays the bout's own seed in the same worker and goes ahead of any odds still waiting, so it never
-// queues behind a level-up's measures. No rules here: the odds are the engine's tally.
+// setups a screen still needs go in one batch, and a measure kept on this device under the same version (ODDS_VERSION)
+// serves at once after a reload. Quick-file plays the bout's own seed in the same worker and goes ahead of any odds
+// still waiting, so it does not queue behind a level-up's measures. No rules here: the odds are the engine's tally.
 import { useEffect, useState } from "react";
-import { oddsKey } from "../../engine/story/odds.mjs";
+import { ODDS_SEEDS, oddsKey } from "../../engine/story/odds.mjs";
+import gameDefinition from "../data/game-definition.json";
 import type { TableOptions } from "../mat/engine-session";
 import type { AutoReceipt, BoutOutcome, BoutToPlay } from "./story-bout-play";
-import { createOddsCache, queuePlace, type Odds, type OddsAsk, type QueueRank, type ShownOdds } from "./odds-cache";
+import { createOddsCache, queuePlace, type MeasureOutcome, type Odds, type OddsAsk, type QueueRank } from "./odds-cache";
 import { saveKey } from "../platform/save-manifest.ts";
 import { saveStorage } from "../platform/save-store.ts";
 import { softFailure } from "../platform/soft-failure.ts";
 
-export type { Odds, ShownOdds };
+export type { Odds };
 type Request = { job: "story-odds"; setups: BoutToPlay[]; table: TableOptions } | { job: "story-play"; setup: BoutToPlay; table: TableOptions };
 type Job = { request: Request; rank: QueueRank; resolve: (value: never) => void; reject: (error: Error) => void };
 
 /** Where this device keeps the measures (app/platform/save-manifest.ts: internal, never exported or synced). */
 const ODDS_RECORD = saveKey("paper-fu-story-odds-v1");
+/**
+ * What a stored measure must have been measured under to serve: the rules revision, this build (the commit it was
+ * built from, which covers the engine, the bots, the content and the auto-styles) and the fixed seed set. Vite writes
+ * the build in (vite.config.ts); under Node (the tests) there is none.
+ */
+const ODDS_VERSION = [gameDefinition.rulesRevision, ((import.meta.env ?? {}) as { VITE_APP_BUILD?: string }).VITE_APP_BUILD ?? "unbuilt", ODDS_SEEDS.join(".")].join("|");
 
 const queue: Job[] = [];
 let worker: Worker | null = null;
@@ -57,7 +64,8 @@ function cacheFor(table: TableOptions) {
   let cache = caches.get(name);
   if (!cache) {
     cache = createOddsCache<BoutToPlay>({
-      measure: (setups, { behind }) => ask<Odds[]>({ job: "story-odds", setups, table }, behind ? "behind" : "normal"),
+      measure: (setups) => ask<MeasureOutcome[]>({ job: "story-odds", setups, table }, "normal"),
+      version: ODDS_VERSION,
       store: { read: () => saveStorage.getItem(ODDS_RECORD), write: (text) => saveStorage.setItem(ODDS_RECORD, text) },
       onStoreFailure: (error) => softFailure("saga-odds-store", error),
     });
@@ -69,25 +77,31 @@ function cacheFor(table: TableOptions) {
 /** Quick-file: the bout played from its own seed in the worker, ahead of waiting odds; its result and receipt. */
 export const quickFileBout = (setup: BoutToPlay, table: TableOptions) => ask<BoutOutcome & { receipt: AutoReceipt | null }>({ job: "story-play", setup, table }, "first");
 
-/** The odds of each setup in a list (null while measuring, or when a setup is null); `failed` when the worker could not run. */
-export function useOddsList(setups: (BoutToPlay | null)[], table: TableOptions): { odds: (ShownOdds | null)[]; failed: boolean } {
+/**
+ * The odds of each setup in a list (null while measuring, or when a setup is null), and which could not be measured
+ * (`failed`, by place: the worker could not run, or that one setup threw).
+ */
+export function useOddsList(setups: (BoutToPlay | null)[], table: TableOptions): { odds: (Odds | null)[]; failed: boolean[] } {
   const cache = cacheFor(table);
   const keys = setups.map((setup) => (setup ? keyOf(setup, table) : null));
   const key = keys.map((entry) => entry ?? "-").join("\n");
-  const knownNow = () => keys.map((entry) => (entry ? cache.known(entry) : null));
-  const [state, setState] = useState<{ key: string; odds: (ShownOdds | null)[]; failed: boolean }>(() => ({ key, odds: knownNow(), failed: false }));
+  const knownNow = () => ({ odds: keys.map((entry) => (entry ? cache.known(entry) : null)), failed: keys.map(() => false) });
+  const [state, setState] = useState<{ key: string; odds: (Odds | null)[]; failed: boolean[] }>(() => ({ key, ...knownNow() }));
   // Keyed on `key`, the setups and table by content: callers pass a new array and table object on every render.
   useEffect(() => {
     let live = true;
-    setState({ key, odds: knownNow(), failed: false });
+    setState({ key, ...knownNow() });
     const asks = setups.flatMap((setup, at) => (setup ? [{ at, ask: { key: keys[at]!, setup } as OddsAsk<BoutToPlay> }] : []));
-    cache.fresh(asks.map(({ ask: one }) => one)).forEach((measured, index) => {
+    const settle = (at: number, change: (now: { odds: (Odds | null)[]; failed: boolean[] }) => Partial<{ odds: (Odds | null)[]; failed: boolean[] }>) => {
+      if (live) setState((now) => (now.key === key ? { ...now, ...change(now) } : now));
+    };
+    cache.oddsOf(asks.map(({ ask: one }) => one)).forEach((measured, index) => {
       const { at } = asks[index];
       measured
-        .then((odds) => { if (live) setState((now) => now.key === key ? { ...now, odds: now.odds.map((entry, place) => (place === at ? odds : entry)) } : now); })
-        .catch((error) => { softFailure("saga-bout-odds", error); if (live) setState((now) => now.key === key ? { ...now, failed: true } : now); });
+        .then((odds) => settle(at, (now) => ({ odds: now.odds.map((entry, place) => (place === at ? odds : entry)) })))
+        .catch((error) => { softFailure("saga-bout-odds", error); settle(at, (now) => ({ failed: now.failed.map((entry, place) => entry || place === at) })); });
     });
     return () => { live = false; };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
-  return state.key === key ? { odds: state.odds, failed: state.failed } : { odds: knownNow(), failed: false };
+  return state.key === key ? { odds: state.odds, failed: state.failed } : knownNow();
 }

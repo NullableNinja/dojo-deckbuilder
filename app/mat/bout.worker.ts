@@ -4,7 +4,8 @@
 //   "skipped" on an engine fault), then "done". `saved` adds each report's save (Watch it back).
 // - "forge-sparring": the Card Forge's sparring study (app/forge/forge-sparring.ts). Posts "progress", then "done" with
 //   the report, or "failed".
-// - "story-odds": a batch of Story bouts' odds, each from the fixed seed set (engine/story/odds.mjs), in the order asked.
+// - "story-odds": a batch of Story bouts' odds, each from the fixed seed set (engine/story/odds.mjs), in the order asked;
+//   a bout that throws gives `{ error }` in its place, so the others still come back.
 //   "story-play": one bout played from its own seed for Quick-file (app/story/story-bout-play.ts). Each posts
 //   `{ id, result }` or `{ id, error }`.
 // - "escalation-odds": Escalate to HR (engine/table-rules/stakes.mjs). The saved match is restored, `seat` escalates, and
@@ -53,7 +54,7 @@ function playStory(request: Extract<BoutJob, { job: "story-odds" | "story-play" 
   const { id, table } = request;
   try {
     const result = request.job === "story-odds"
-      ? request.setups.map((setup) => boutOdds(setup, (seeded: BoutToPlay) => playSagaBout(seeded, table)))
+      ? request.setups.map((setup) => { try { return boutOdds(setup, (seeded: BoutToPlay) => playSagaBout(seeded, table)); } catch (error) { return { error: messageOf(error) }; } })
       : quickFileSagaBout(request.setup, table);
     post({ id, result });
   } catch (error) {
