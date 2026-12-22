@@ -139,7 +139,7 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "Fitter: bring the spring lock, three clamps and a drill. Do not bring the drill near the talking one."
+        "text": "Fitter: bring the spring lock, every clamp and a drill. Do not bring the drill near the talking one."
       }
     ],
     "options": [
@@ -535,11 +535,15 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Davey's file says he came the night the copier upstairs flooded the stairs. He knocked to say the water was rising."
+        "text": "Davey's file says he was registered the night paper and toner came down the stairs. The office called it “plumbing”."
       },
       {
         "delivery": "night_book",
-        "text": "Nobody wrote it down."
+        "text": "The form was wedged in his pads. He came later, on clearance. His first thump asked why his file was older than he was."
+      },
+      {
+        "delivery": "night_book",
+        "text": "Nobody wrote down an answer."
       }
     ],
     "options": [
