@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Runs the test suite in tiers (docs/testing.md). Every tests/*.test.mjs and tests/*/*.test.mjs file belongs to the
 // fast tier unless tests/slow-tests.json lists it; the slow tier is exactly that list (long simulations, measured).
+// A file listed under its `jobs` runs in a CI job of its own and in neither tier (npm run test:story-floor).
 //
 //   npm test                 the fast tier (every push)
 //   npm run test:slow        the slow tier (long simulations; before a merge to main)
@@ -38,13 +39,22 @@ export function slowTestFiles(root = ROOT) {
   return JSON.parse(readFileSync(join(root, "tests", "slow-tests.json"), "utf8")).files.map(({ file }) => file);
 }
 
+/** The files that run in a CI job of their own, by job name (tests/slow-tests.json `jobs`). */
+export function jobTestFiles(root = ROOT) {
+  const { $comment: _note, ...jobs } = JSON.parse(readFileSync(join(root, "tests", "slow-tests.json"), "utf8")).jobs ?? {};
+  return Object.fromEntries(Object.entries(jobs).map(([job, files]) => [job, files.map(({ file }) => file)]));
+}
+
 export function filesForTier(tier, root = ROOT) {
   const all = allTestFiles(root);
   const slow = new Set(slowTestFiles(root));
-  const missing = [...slow].filter((file) => !all.includes(file));
+  const jobs = jobTestFiles(root);
+  const ownJob = new Set(Object.values(jobs).flat());
+  const missing = [...slow, ...ownJob].filter((file) => !all.includes(file));
   if (missing.length) throw new Error(`tests/slow-tests.json lists files that do not exist: ${missing.join(", ")}`);
   if (tier === "all") return all;
-  return all.filter((file) => (tier === "slow") === slow.has(file));
+  if (jobs[tier]) return jobs[tier];
+  return all.filter((file) => !ownJob.has(file) && (tier === "slow") === slow.has(file));
 }
 
 /** Time each test file on its own (one at a time, so the numbers compare) and print them slowest first. */
@@ -65,8 +75,8 @@ function main(argv) {
   const own = separator < 0 ? argv : argv.slice(0, separator);
   const passThrough = separator < 0 ? [] : argv.slice(separator + 1);
   const tier = own[0] ?? "fast";
-  if (!TIERS.has(tier)) { console.error(`unknown tier "${tier}": use fast, slow or all`); return 2; }
   if (!existsSync(SLOW_LIST)) { console.error("tests/slow-tests.json is missing"); return 2; }
+  if (!TIERS.has(tier) && !jobTestFiles()[tier]) { console.error(`unknown tier "${tier}": use fast, slow, all or a job in tests/slow-tests.json`); return 2; }
   if (tier === "measure") return measure(JSON.parse(readFileSync(SLOW_LIST, "utf8")).thresholdSeconds);
   const files = filesForTier(tier);
   const run = spawnSync(process.execPath, ["--experimental-strip-types", "--test", ...passThrough, ...files], { cwd: ROOT, stdio: "inherit" });
