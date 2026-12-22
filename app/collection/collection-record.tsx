@@ -4,7 +4,7 @@
 import { useEffect, useRef } from "react";
 import { CareerRing, holdingsText, type useCareerSummary } from "../career/career-ui";
 import { announcedRewards, plural, rewardLabel, SURPRISE_LABEL, titleCase } from "../career/career-labels";
-import { careerStore, economy, type Reward } from "../career/career";
+import { careerStore, economy, GOLD_STAR_REWARD, type Reward } from "../career/career";
 import type { useCareer } from "../career/use-career";
 import { navigate } from "../shell/routing";
 import { LevelMeter } from "../career/level-meter";
@@ -28,7 +28,7 @@ function previewLevels(level: number) {
 function rewardChips(listed: Reward[], ahead: boolean) {
   const all = announcedRewards(listed);
   const rewards = ahead ? foldModes(all) : all;
-  const order = (reward: Reward) => ["unlock-mode", "unlock-character", "unlock-edition", "forge-slot", "gold-star", "booster-ticket", "foil-sheet", "unlock-boss", "unlock-booster", "title", "cosmetic"].indexOf(reward.kind);
+  const order = (reward: Reward) => ["unlock-mode", "unlock-character", "unlock-edition", "forge-slot", GOLD_STAR_REWARD, "booster-ticket", "foil-sheet", "unlock-boss", "unlock-booster", "title", "cosmetic"].indexOf(reward.kind);
   return [...rewards].sort((a, b) => order(a) - order(b)).map((reward, index) => ({ reward, key: `${reward.kind}-${index}`, label: reward.kind === "unlock-mode" && !reward.mode ? SURPRISE_LABEL : rewardLabel(reward) }));
 }
 
@@ -38,7 +38,7 @@ function foldModes(rewards: Reward[]): Reward[] {
   return rest.length === rewards.length ? rest : [{ kind: "unlock-mode" }, ...rest];
 }
 
-const KIND_ICON: Record<string, string> = { "unlock-mode": "⚑", "foil-sheet": "✧", "unlock-edition": "❡", "booster-ticket": "▤", "unlock-character": "☗", "unlock-boss": "♛", "unlock-booster": "✦", "forge-slot": "⚒", "gold-star": "✪", title: "★", cosmetic: "◇" };
+const KIND_ICON: Record<string, string> = { "unlock-mode": "⚑", "foil-sheet": "✧", "unlock-edition": "❡", "booster-ticket": "▤", "unlock-character": "☗", "unlock-boss": "♛", "unlock-booster": "✦", "forge-slot": "⚒", [GOLD_STAR_REWARD]: "✪", title: "★", cosmetic: "◇" };
 
 type RecordProps = { summary: Summary; state: CareerState; earnOpen: boolean; onEarnToggle: (open: boolean) => void; onPackCounter: () => void };
 

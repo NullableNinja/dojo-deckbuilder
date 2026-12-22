@@ -42,7 +42,7 @@
 .qr-meter-notches { position: absolute; inset: 0 0 auto; height: 14px; margin: 0; padding: 0; list-style: none; }
 .qr-meter-notches li { position: absolute; top: -3px; left: var(--notch-at); width: 2px; height: 20px; translate: -1px 0; background: var(--pf-muted); box-shadow: 0 0 0 1.5px var(--pf-surface); }
 .qr-meter-notches li:last-child { translate: -2px 0; }
-.qr-meter-notches span { position: absolute; top: 22px; left: 50%; translate: -50% 0; color: var(--pf-muted); font: 700 11px/1 var(--pf-mono); white-space: nowrap; }
+.qr-meter-notches span { position: absolute; top: 22px; left: 50%; translate: -50% 0; color: var(--pf-muted); font: 700 var(--pf-text-floor)/1 var(--pf-mono); white-space: nowrap; }
 .qr-meter-notches li:last-child span { left: auto; right: 0; translate: none; }
 .qr-meter-notches .is-reached { background: var(--pf-ink); }
 .qr-meter-notches .is-reached span { color: var(--pf-ink-soft); }
@@ -60,7 +60,7 @@
 .qr-equipment { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; grid-area: equipment; width: 100%; max-width: 30rem; min-height: 64px; padding: 6px 10px 6px 6px; text-align: left; color: var(--pf-ink); background: var(--pf-surface); border: 2px solid var(--pf-line-strong); border-left: 6px solid var(--pf-manila-deep); border-radius: 4px 10px 6px 4px; box-shadow: 3px 4px 0 var(--pf-line-strong); font: inherit; cursor: pointer; transition: translate .12s ease, box-shadow .12s ease; }
 .qr-equipment img, .qr-equipment-art { display: block; width: 44px; height: 60px; object-fit: cover; border: 1.5px solid var(--pf-line-strong); border-radius: 3px; background: var(--pf-manila); }
 .qr-equipment-text { display: grid; gap: 2px; min-width: 0; }
-.qr-equipment-text small { color: var(--pf-brass-text); font: 800 11px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+.qr-equipment-text small { color: var(--pf-brass-text); font: 800 var(--pf-text-floor)/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
 .qr-equipment-text b { font: 400 18px/1.1 var(--pf-display); overflow-wrap: anywhere; }
 .qr-equipment-text span { color: var(--pf-ink-soft); font-size: 13px; line-height: 1.25; }
 .qr-equipment-open { color: var(--pf-action-text); font: 800 26px/1 var(--pf-label); }
@@ -70,7 +70,7 @@
 .qr-actions .qr-start { justify-content: center; padding-inline: 18px; font-size: clamp(20px, 6vw, 24px); }
 .qr-next-pay { flex-basis: 100%; margin: 4px 0 0; color: var(--pf-brass-text); font: 800 14px/1.3 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; }
 .qr-stats { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; }
-.qr-stats dt { color: var(--pf-brass-text); font: 800 11px/1.3 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+.qr-stats dt { color: var(--pf-brass-text); font: 800 var(--pf-text-floor)/1.3 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
 .qr-stats dd { margin: 2px 0 0; font: 400 22px/1.1 var(--pf-display); }
 .qr-stats dd small { color: var(--pf-ink-soft); font: 600 12px/1 var(--pf-sans); }
 .qr-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
@@ -115,18 +115,13 @@
 .qr-call-score dt { overflow: hidden; color: var(--pf-ink-soft); font: 800 12px/1.2 var(--pf-label); letter-spacing: .06em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
 .qr-call-score dd { flex: none; margin: 0 0 0 auto; font: 800 15px/1.2 var(--pf-mono); }
 .qr-rules { flex-basis: 100%; margin: 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.35; }
-/* The plans fan up as three cards (x-factor proposal 12): side by side at every size, so each call reads, on the mat's
-   classic fan arc (--fan-r, --fan-drop from app/mat/hand-layouts.ts fanSlots) turning about a point below the row. */
-.qr-fan { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 4px 6px 0; list-style: none; }
-.qr-fan-slot { display: grid; transform: translateY(var(--fan-drop)) rotate(var(--fan-r)); transform-origin: 50% 100%; }
-.qr-fan-slot:has(.is-current) { z-index: 1; }
-@media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion="reduced"]) .qr-fan-slot { animation: qr-fan-up .32s cubic-bezier(.2, .9, .3, 1.1) both; animation-delay: calc(var(--fan-i) * 60ms); }
-}
-@keyframes qr-fan-up { from { opacity: 0; transform: translateY(28px) rotate(0deg); } }
+/* The plans fan up as three cards (x-factor proposal 12) in the shared card fan (app/mat/card-fan.css lays out the arc
+   and its fan-up): the call's grid already spaces it, so the fan drops its own margin, and the plan in force sits on top. */
+.qr-call .card-fan { margin: 0; }
+.qr-call .card-fan__slot:has(.is-current) { z-index: 1; }
 .qr-plan { display: grid; align-content: start; gap: 4px; min-height: 44px; height: 100%; padding: 10px 12px; text-align: left; border: 2px solid var(--pf-line-strong); border-radius: 4px 10px 6px 4px; color: var(--pf-ink); background: var(--pf-surface); box-shadow: 3px 3px 0 var(--pf-line-strong); cursor: pointer; }
 .qr-plan b { font: 400 17px/1.05 var(--pf-display); text-transform: uppercase; }
-.qr-plan-tag { justify-self: start; padding: 2px 4px; white-space: nowrap; border: 1.5px solid var(--pf-brass); border-radius: 2px; color: var(--pf-brass-text); font: 800 10px/1.2 var(--pf-label); letter-spacing: .03em; text-transform: uppercase; }
+.qr-plan-tag { justify-self: start; padding: 2px 4px; white-space: nowrap; border: 1.5px solid var(--pf-brass); border-radius: 2px; color: var(--pf-brass-text); font: 800 var(--pf-text-floor)/1.2 var(--pf-label); letter-spacing: .03em; text-transform: uppercase; }
 .qr-plan span { color: var(--pf-ink-soft); font-size: 13px; line-height: 1.35; }
 .qr-plan.is-current { border-color: var(--pf-brass); box-shadow: 3px 3px 0 var(--pf-brass); }
 @media (hover: hover) { .qr-plan:hover { border-color: var(--pf-action); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--pf-line-strong); } }

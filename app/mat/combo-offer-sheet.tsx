@@ -14,9 +14,11 @@ type Props<Answer> = {
   onAnswer: (answer: Answer) => void;
   /** Close without answering (a standing offer keeps waiting); a promotion's draft has none and must be answered. */
   onLater?: () => void;
+  /** Hand the seat to Auto, which answers this draft with its own judgement (the sheet covers the AUTO button). */
+  onAuto?: () => void;
 };
 
-export function ComboOfferSheet<Answer>({ sheet, eyebrow, title, prompt, onAnswer, onLater }: Props<Answer>) {
+export function ComboOfferSheet<Answer>({ sheet, eyebrow, title, prompt, onAnswer, onLater, onAuto }: Props<Answer>) {
   useShellHold("modal");
   const sheetRef = useRef<HTMLElement>(null);
   const [offerId, setOfferId] = useState<string | null>(sheet.offers.length === 1 ? sheet.offers[0].instanceId ?? null : null);
@@ -33,6 +35,7 @@ export function ComboOfferSheet<Answer>({ sheet, eyebrow, title, prompt, onAnswe
         <CardPicks label="Combo to forget" cards={sheet.forget} picked={forgetId} onPick={setForgetId} forgetting />
       </>}
       <footer className="qd-choice__secondary combo-offer-sheet__actions">
+        {onAuto && <button type="button" className="qd-choice__auto" onClick={onAuto}>Let Auto play<small>Auto decides this and plays on</small></button>}
         {onLater && <button type="button" onClick={onLater}>Later</button>}
         {sheet.decline && <button type="button" onClick={() => onAnswer(sheet.decline!.answer)}>{sheet.decline.label}</button>}
         <button type="button" className="combo-offer-sheet__learn" disabled={answer === null} onClick={() => answer !== null && onAnswer(answer)}>

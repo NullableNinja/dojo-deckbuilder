@@ -166,6 +166,24 @@ export class SecondPrintingBossV3Game extends SecondPrintingBossGame {
     return { ...shown, verb: "strike", due: 0, targetId: null, windup: true, answered: false, cancelled: true };
   }
 
+  /**
+   * A Boss Blitz encounter may carry `stageHeal` (content/bosses/v3/roster.json betweenStages, owner decision Dec 21):
+   * when its Boss falls before the last stage, every living fighter (the active one and the bench, never a K.O.'d one)
+   * heals that much, up to max HP, in place of the printed Stage heal. Without it the printed heal stands.
+   */
+  healAfterStage(rules) {
+    const amount = this.v3 ? this.v3Encounter().stageHeal : undefined;
+    if (!Number.isInteger(amount)) return super.healAfterStage(rules);
+    if (this.stageIndex >= this.stages.length - 1) return;
+    const healed = [];
+    const heal = (player, fighter, current, max, set) => { const after = Math.min(max, current + amount); healed.push({ player: player.id, fighter: fighter?.character?.catalogId ?? player.character?.catalogId ?? null, before: current, after }); set(after); };
+    for (const player of this.livingHumans()) {
+      heal(player, player.roster?.[player.activeIndex], player.hp, player.maxHp, (hp) => { player.hp = hp; });
+      (player.roster ?? []).forEach((fighter, index) => { if (index !== player.activeIndex && !fighter.knockedOut) heal(player, fighter, fighter.hp, fighter.maxHp, (hp) => { fighter.hp = hp; }); });
+    }
+    this.emit({ type: "boss-stage-heal", amount, healed });
+  }
+
   takeDuePower() { const due = this.v3.duePower; this.v3.duePower = 0; return due; }
 
   // ---- The Boss Turn ----------------------------------------------------------------------------

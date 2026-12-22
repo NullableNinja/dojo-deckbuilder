@@ -181,7 +181,7 @@ test("the receipt says Gold Stars on a win, and the chapter list reads the data"
 });
 
 test("the ticker names what the engine logged", () => {
-  assert.deepEqual(logNotes([{ kind: "xp", amount: 3 }, { kind: "levelUp", level: 2 }, { kind: "lap", lapsDone: 1 }, { kind: "hop", to: "t01" }]), ["+3 XP", "Level 2!", "Lap 2 begins"]);
+  assert.deepEqual(logNotes([{ kind: "xp", amount: 3 }, { kind: "levelUp", level: 2 }, { kind: "lap", lapsDone: 1 }, { kind: "hop", to: "t01" }]), ["+3 XP", "Tier 2!", "Lap 2 begins"]);
   assert.deepEqual(logNotes([{ kind: "reveal", tiles: [{ id: "t01", kind: "rest" }, { id: "t02", kind: "witness" }] }]), ["Default route ahead: Rest stop, Witness"]);
 });
 

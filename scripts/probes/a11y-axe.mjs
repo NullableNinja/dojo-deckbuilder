@@ -9,12 +9,15 @@
 //   npm run build && node scripts/probes/a11y-axe.mjs [--dist dist] [--json FILE] [--only home,play] [--all] [--sizes phone-360,desktop-1440]
 //
 // --all prints every violation with its first nodes; the default prints one line per rule and page.
+// A full run (no --only) then checks that every card face's name is read once, as the plain name, in the same browser
+// (scripts/check/card-name-a11y-check.mjs).
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { serveDist, loadPlaywright, saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 import { PLAYED_STATES } from "./a11y-states.mjs";
 import { openFaceOff, openMat, openScene, openStatsTermSheet } from "./mat-steps.mjs";
 import { SEEDED_RANDOM } from "./shots.mjs";
+import { checkCardNames } from "../check/card-name-a11y-check.mjs";
 
 const require = createRequire(import.meta.url);
 const AXE_SOURCE = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
@@ -192,6 +195,7 @@ async function main() {
         }
       }
     }
+    if (!opts.only) failing += await checkCardNames(browser, origin);
   } finally {
     await browser.close();
     server.close();

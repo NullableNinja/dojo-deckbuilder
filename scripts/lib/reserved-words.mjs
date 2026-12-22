@@ -13,7 +13,7 @@ import { join } from "node:path";
 /** Words only Story Mode may print. */
 export const STORY_ONLY = Object.freeze([
   { word: "Desk Item", pattern: /\bdesk items?\b/i },
-  { word: "level-up", pattern: /\blevel[- ]?ups?\b/i },
+  { word: "tier-up", pattern: /\btier[- ]?ups?\b/i },
   { word: "perk", pattern: /\bperks?\b/i },
   { word: "dice", pattern: /\bdice\b/i },
   { word: "World Change", pattern: /\bworld changes?\b/i },
@@ -23,7 +23,7 @@ export const STORY_ONLY = Object.freeze([
 
 /** Words only the Corporate Ladder may print. */
 export const LADDER_ONLY = Object.freeze([
-  { word: "Petty Cash", pattern: /\bpetty cash\b/i },
+  { word: "Per Diem", pattern: /\bper diem\b/i },
   { word: "Standing Orders", pattern: /\bstanding orders?\b/i },
   { word: "Timesheet", pattern: /\btimesheets?\b/i },
   { word: "fork", pattern: /\bforks?\b/i },

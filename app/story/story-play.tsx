@@ -17,16 +17,21 @@ import type { SceneCheckpoint, ScenePick } from "./scene-playback";
 import { SagaStrip } from "./story-strip";
 import { SagaReceipt } from "./story-receipt";
 import { sagaBackdrop, sagaNames, sagaPlaceName } from "./story-assets";
-import { ROLL_MS, spaceName, boutPay, namedPrizes, decisionOf, deskItemView, goldStarsOf, levelUpPreviews, logNotes, travelOf, travelTimes, type Decision, type LogEntry, type Option, type RunAction, type RunEnv, type RunState } from "./story-view.ts";
+import { ROLL_MS, spaceName, boutPay, boutsAhead, namedPrizes, decisionOf, deskItemView, goldStarsOf, levelUpPreviews, logNotes, travelOf, travelTimes, type Decision, type LogEntry, type Option, type RunAction, type RunEnv, type RunState } from "./story-view.ts";
 import { GambleWheel, type WheelDraw } from "./story-wheel";
-import { quickFileBout, useOddsList } from "./story-odds";
+import { dropAhead, measureAhead, quickFileBout, useOddsList } from "./story-odds";
+import { tierUpAhead } from "./tier-up-ahead";
 import { oddsChange } from "../../engine/story/odds.mjs";
 import { sagaTable } from "./story-launch";
 import { AutoContinueBar, runMerit, useStoryAutoContinue } from "./story-auto-continue";
 import type { PopUpHold } from "./story-bout-return";
 import { meritNote, payStoryAuto } from "./story-pay";
+import type { Payroll } from "../career/career.ts";
+import { recordFiling, type SealStep } from "../career/personnel";
+import type { PersonnelFiling } from "../career/personnel-filing";
 import { boutMerit, type BoutMerit } from "../result/finished-bouts.ts";
-import { wholeOpponentHp } from "./story-store";
+import { boutKey, STORY_REELS, wholeOpponentHp } from "./story-store";
+import { forgetStaleReelPosition, reelPosition } from "../mat/reel-position.ts";
 import type { AutoReceipt } from "./story-bout-play";
 import { autoPlayStep } from "../../engine/story/sim.mjs";
 import { paced, readSagaPrefs, writeSagaPrefs, type SagaPrefs } from "./story-prefs";
@@ -42,6 +47,11 @@ import { scrollPageTo } from "../ui/page-scroll";
 const SagaStage = lazyWithRetry(() => import("./story-stage"));
 
 export type BoutResult = { won: boolean; hpAfter: number; opponentHpAfter?: number; how?: "hand" | "watched" | "quick" | "sim" };
+/** What filing a bout the computer played did: what it paid, and the step it made in the fighter's Personnel record. */
+export type BoutFiled = { payroll: Payroll | null; seal: SealStep | null };
+/** Files a bout's result into the run; a bout the computer played returns what that did (null when nothing was filed). */
+export type BoutFile = (result: BoutResult) => BoutFiled | null | void;
+export type BoutExtra = { failed?: () => void; foresee?: (result: BoutResult) => void };
 type SagaPlayProps = {
   env: RunEnv;
   arcId: string;
@@ -61,7 +71,8 @@ type SagaPlayProps = {
   /** A bout to fight or watch as the protagonist; call `file` with the result when it is over. */
   /** `handback`: the bout taken over and left on the mat goes back to Ringside to finish (SM2-134). */
   /** `failed`: the bout could not be launched (Auto-continue's Brief view): its sheet comes back. */
-  onBout: (bout: any, how: BoutWay, file: (result: BoutResult) => void, failed?: () => void) => void; // eslint-disable-line @typescript-eslint/no-explicit-any
+  /** `foresee`: a watched bout's result, known when its reel opens (before it is filed), for work done ahead. */
+  onBout: (bout: any, how: BoutWay, file: BoutFile, extra?: BoutExtra) => void; // eslint-disable-line @typescript-eslint/no-explicit-any
   onExit: () => void;
   /** Where the receipt's main button goes (the next chapter, or the chapter list). */
   onNext?: () => void;
@@ -89,7 +100,7 @@ type Anim = { from: string; path: string[]; at: number; tumbling: boolean } | nu
 const AUTO_PAUSE_MS = 600;
 const WAIT_FOR_DECISION: Partial<Record<Decision["kind"], string>> = {
   keep: "Choose a die to keep.", branch: "Choose the next route.", scene: "Finish the scene to continue.",
-  bout: "Choose how to play the bout.", choice: "Make the event choice.", levelUp: "Choose your level-up perk.",
+  bout: "Choose how to play the bout.", choice: "Make the event choice.", levelUp: "Choose your tier-up perk.",
 };
 
 /** What the dock says while the live bout pop-up holds the run's bout. */
@@ -146,6 +157,15 @@ type AutoStep = NonNullable<ReturnType<typeof autoPlayStep>>;
  * Auto-play's next move, played after its pause and held while the tab is hidden. Re-armed on every render (no
  * dependency list), so it always plays the move the latest board offers; `isCurrent` drops a move a newer run replaced.
  */
+/**
+ * The bout whose reel may be reopened (the one on the board now, or null), and the reel place kept for any other bout
+ * forgotten: one left by Brief, Quick-file, a hand fight, a lost or abandoned run, or a parked Night Shift.
+ */
+function useStoryReelKept(current: string | null) {
+  useEffect(() => { forgetStaleReelPosition(STORY_REELS, current); }, [current]);
+  return current;
+}
+
 function useAutoPlayTimer(autoNext: AutoStep | null, timer: { current: number | undefined }, fast: boolean, isCurrent: () => boolean, play: (next: AutoStep) => void) {
   useEffect(() => {
     if (!autoNext) return;
@@ -200,6 +220,14 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
 
   const described = useMemo(() => describe(env, run.state), [env, run.state]);
   const decision = useMemo(() => decisionOf(env, run.state), [env, run.state]);
+  // While a throw waits to be kept, the bouts it can reach (and the boss) are measured ahead once the page is idle, so
+  // a bout card usually opens on odds already known. Any change of state (the move landed, a reroll) first cancels
+  // what was measured ahead and has not started; a bout card that asked for one has already brought it forward.
+  useEffect(() => {
+    dropAhead();
+    if (decision.kind !== "keep") return;
+    return whenIdle(() => measureAhead(boutsAhead(env, run.state), sagaTable()));
+  }, [env, run.state, decision.kind]);
   const chapter = env.pkg.chapters.get(chapterId);
   const spaceOf = (id: string) => described.spaces.find((space: { id: string }) => space.id === id);
   const busy = anim !== null;
@@ -239,15 +267,21 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
   const wingLabel = (id: string) => { const wing = spaceOf(id)?.wing; return wing ? chapter?.board?.wings?.[wing]?.label ?? wing : null; };
   const curseLabels = described.strip.curses.map((id: string) => env.pkg.curses?.[id]?.label ?? id);
 
-  /**
-   * Files a bout the computer played (Watch, Quick-file): the result joins the run, and its receipt pays Merit in the
-   * career (Story Mode always pays; it is never charged to the Timesheet). The ticker says what was paid.
-   */
-  const fileAuto = (result: BoutResult & { receipt?: AutoReceipt | null }, how: "watched" | "quick", extra: { odds?: number } = {}) => {
-    if (decision.kind !== "bout" || busy || !mounted.current || latestRun.current !== run || canFileBout?.(run.actions.length) === false) return;
-    const pay = boutMerit(payStoryAuto(result.receipt));
-    act({ type: "boutResult", how, won: result.won, hpAfter: Math.max(0, Math.min(run.state.maxHp, Math.round(result.hpAfter))), ...wholeOpponentHp(result.opponentHpAfter), ...extra, ...(pay ? { pay } : {}) });
+  /** Files a bout the computer played (Watch, Quick-file) into the run; its receipt pays Merit in the career (Story Mode
+   *  always pays, never charged to the Timesheet). Returns that payroll, which Ringside's report shows, and the seal step,
+   *  which with it makes the reel's payoff beat. */
+  const fileAuto = (result: BoutResult & { receipt?: AutoReceipt | null; filing?: PersonnelFiling | null }, how: "watched" | "quick", extra: { odds?: number } = {}): BoutFiled | null => {
+    if (decision.kind !== "bout" || busy || !mounted.current || latestRun.current !== run || canFileBout?.(run.actions.length) === false) return null;
+    // Past the guards, so a bout this run already filed (another tab, a second path) pays and files nowhere twice.
+    const seal = recordFiling(result.filing ?? null);
+    const payroll = payStoryAuto(result.receipt);
+    const pay = boutMerit(payroll);
+    act({ ...autoResultAction(run.state, result, how), ...extra, ...(pay ? { pay } : {}) });
+    return { payroll, seal };
   };
+  // A watched bout's result is known when its reel opens: the tier-up it leads to (if any) is measured ahead, from a
+  // copy of the run; nothing is shown before the bout ends.
+  const foresee = (result: BoutResult) => { measureAhead(tierUpAhead(env, run.state, autoResultAction(run.state, result, "watched")), sagaTable()); };
   const sceneTitle = decision.kind === "scene" ? (decision.outcome ? "After the bout" : decision.intro ? stamp ?? "A new lead" : decision.vs ? "Before the bell" : decision.halt ? "Story stop" : "Scene") : "";
   const quickFile = (odds: { win: number }) => {
     if (decision.kind !== "bout" || quickBusy) return;
@@ -264,10 +298,10 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
     act(next.action);
     if (next.steered) setNotes((now) => [steeredNote(next.steered!), ...now]);
   });
+  const reelKey = useStoryReelKept(decision.kind === "bout" ? boutKey({ chapterId, seed, actions: run.actions }) : null);
   const chain = useStoryAutoContinue({ on: prefs.autoFight, view: prefs.fightView, decision, ready: sheetsOpen && !peek && !autoHeld && !quickBusy, onMat: boutOnMat, step: run.actions.length,
-    fight: (bout, view, failed) => onBout(bout, view === "brief" ? "brief" : "onward", (result) => fileAuto(result, "watched"), failed), onStop: () => savePrefs({ ...prefs, autoFight: false }) });
-  // After every hook (the auto-play effect above): returning earlier changes the hook count when a watched or
-  // quick-filed bout ends the run, and React blanks the whole app (mobile audit story-1).
+    fight: (bout, view, failed) => onBout(bout, view === "brief" ? "brief" : "onward", (result) => fileAuto(result, "watched"), { failed, foresee }), onStop: () => savePrefs({ ...prefs, autoFight: false }) });
+  // After every hook: an earlier return changes the hook count when a bout ends the run, blanking the app (story-1).
   if (!onBoard) {
     return <main className={`saga-screen is-receipt${still ? " is-still" : ""}`}>
       <SagaReceipt env={env} state={run.state} granted={granted} shardFiled={shardFiled} nextLabel={nextLabel ?? "Back to the chapters"} onNext={onNext ?? onExit} onBoard={onNext ? onExit : undefined} extra={receiptExtra} covered={Boolean(popUpHold)} />
@@ -298,11 +332,11 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
     {sheetsOpen && decision.kind === "levelUp" && <LevelUpWithOdds key={run.actions.length} env={env} state={run.state} decision={decision} onChoose={(option) => act({ type: "choose", option })} />}
     {sheetsOpen && decision.kind === "branch" && <BranchSheet key={run.actions.length} decision={decision} space={spaceOf} onPick={(to) => act({ type: "branch", to })} />}
     {sheetsOpen && decision.kind === "bout" && !chain.takesBout && <BoutSheet key={run.actions.length} decision={decision} scene={boutScene(env, chapterId, decision.bout?.scene)}
-      pay={boutPay(decision.bout, goldStarsOf(chapter))} prizes={namedPrizes(env, decision.bout?.named, sagaNames)} quickBusy={quickBusy} onQuick={quickFile}
+      pay={boutPay(decision.bout, goldStarsOf(chapter))} prizes={namedPrizes(env, decision.bout?.named, sagaNames)} quickBusy={quickBusy} onQuick={quickFile} reopenWatch={Boolean(reelKey && reelPosition(STORY_REELS, reelKey))}
       onResume={boutOnMat ? onResumeBout : undefined}
       onFight={(restart) => onBout(decision.bout, restart ? "restart" : "hand", (result) => act({ type: "boutResult", how: "hand", ...result }))}
-      onWatch={() => onBout(decision.bout, "watched", (result) => fileAuto(result, "watched"))}
-      onHandBack={boutOnMat ? () => onBout(decision.bout, "handback", (result) => fileAuto(result, "watched")) : undefined} />}
+      onWatch={() => onBout(decision.bout, "watched", (result) => fileAuto(result, "watched"), { foresee })}
+      onHandBack={boutOnMat ? () => onBout(decision.bout, "handback", (result) => fileAuto(result, "watched"), { foresee }) : undefined} />}
     {sheetsOpen && decision.kind === "scene" && <Suspense fallback={<p className="saga-note" role="status">Opening scene…</p>}><SagaStage key={run.actions.length} env={env} state={run.state} sceneId={decision.scene} still={still} fast={prefs.fast} title={sceneTitle}
       checkpoint={sceneCheckpoint} onCheckpoint={onSceneCheckpoint} onLeave={onExit}
       onDone={(picks: ScenePick[]) => act({ type: "sceneDone", picks })} /></Suspense>}
@@ -374,8 +408,20 @@ function boutScene(env: RunEnv, chapterId: string, sceneId: string | null | unde
   return { art: sagaBackdrop(place), place: place ? sagaPlaceName(place) : chapter?.title ?? "" };
 }
 
+/** The engine action that files a bout the computer played: HP kept within the run's maximum, whole numbers. */
+function autoResultAction(state: RunState, result: BoutResult, how: "watched" | "quick"): RunAction {
+  return { type: "boutResult", how, won: result.won, hpAfter: Math.max(0, Math.min(state.maxHp, Math.round(result.hpAfter))), ...wholeOpponentHp(result.opponentHpAfter) };
+}
+
+/** Runs `work` when the browser is idle (or soon, where it cannot say); returns the cancel. */
+function whenIdle(work: () => void): () => void {
+  if (typeof window.requestIdleCallback === "function") { const handle = window.requestIdleCallback(work, { timeout: 600 }); return () => window.cancelIdleCallback(handle); }
+  const timer = window.setTimeout(work, 50);
+  return () => window.clearTimeout(timer);
+}
+
 /**
- * The level-up with each pick's boss-odds change (framework S7, SM2-235): the engine deals the boss as it stands and as
+ * The tier-up with each pick's boss-odds change (framework S7, SM2-235): the engine deals the boss as it stands and as
  * it would stand after each pick; the odds worker measures them all in one batch; the sheet prints "boss 48% → 55%",
  * or "boss odds unavailable" for a pick whose measure failed.
  */

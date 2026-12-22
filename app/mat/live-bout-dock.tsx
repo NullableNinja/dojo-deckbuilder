@@ -3,7 +3,7 @@
 // is trapped); Escape or [–] makes it a chip docked above the bottom bar. Take over and Watch on the mat hand the same
 // session back to the mat; when the bout ends it turns to its result face ("Your fighter finished the bout"), filed
 // once. It reads the one live bout (app/mat/live-bout.ts) and draws; it never plays a move of its own.
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { AUTO_SPEEDS, autoTape } from "./auto-battle-controls.ts";
 import { AUTO_FINISHED_EVENT, LIVE_RETURN_EVENT, readFinishedAway, reelSaveWaiting, unattendedSaveWaiting } from "./auto-finished.ts";
 import { finishedFacts, reelable } from "./auto-finished-facts.ts";
@@ -11,7 +11,7 @@ import { AutoFinishedCard, AutoReelLayer, FINISHED_WORDS, openFinishedResult } f
 import { confirmSavedMatchReplacement } from "../today/event-handoff";
 import { CURRENT_RULES, finishSavedDuel } from "./auto-runner.ts";
 import { BEAT_MS, captionFor, posesFor } from "./bout-reel.ts";
-import { BoutReel } from "./bout-reel-stage";
+import { BoutReel, ReelPayoff } from "./bout-reel-stage";
 import { autoBattleScene } from "./auto-battle-scenes";
 import { fighterIllustrationUrl } from "../cards/card-art";
 import { cardMotionDisabled } from "../cards/card-motion";
@@ -28,6 +28,8 @@ import "./bout-reel-dialog.css";
 import "./live-bout.css";
 import "./live-bout-scene.css";
 import { haptic } from "../ui/haptics.ts";
+import { payoffSentence } from "../career/reel-payoff-model.ts";
+import { filedPayoff } from "./reel-payoff";
 
 /** The hit lands this far through a strike, as in the modal reel. */
 const IMPACT = 0.45;
@@ -276,6 +278,11 @@ export default function LiveBoutDock({ onPlay }: { onPlay: boolean }) {
     };
   }, [shown, state.view]);
 
+  // The payoff beat (docs/decisions/gold-stars/reel-payoff.md) of a bout the player watched end, read once from its
+  // filing; a result met on return has no beat to play.
+  const finishedBout = state.finished;
+  const payoff = useMemo(() => (finishedBout && !state.endedAway ? filedPayoff(state.fighters?.[0]?.name ?? "", finishedBout.filed?.payroll ?? null, finishedBout.filed?.seal ?? null) : null), [finishedBout]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const announcement = <p className="sr-only" role="status" aria-live="polite" key={state.announcement.id}>{state.announcement.text}</p>;
   if (!shown) return <>{announcement}<AutoReelLayer saved={watching} onClose={() => setWatching(null)} /></>;
 
@@ -290,6 +297,7 @@ export default function LiveBoutDock({ onPlay }: { onPlay: boolean }) {
 
   return <div ref={dockRef} className={`live-dock is-${state.view}`}>
     {announcement}
+    <p className="sr-only" aria-live="polite">{over && payoff ? payoffSentence(payoff) : ""}</p>
     <section id={popupId} className={`live-bout bout-reel${still ? " is-still" : ""}${over ? " is-over" : ""}`} role="dialog" aria-modal="false" aria-labelledby={titleId}
       hidden={state.view === "small"} style={{ "--reel-speed": state.speed } as CSSProperties}
       onFocus={() => { focusWithin.current = true; }}
@@ -301,7 +309,7 @@ export default function LiveBoutDock({ onPlay }: { onPlay: boolean }) {
         {!over && <span className="bout-reel__round">Round {state.round}</span>}
         <button type="button" className="live-bout__small" aria-label={LIVE_WORDS.minimise} aria-expanded="true" aria-controls={popupId} onClick={minimise}><span aria-hidden="true">–</span></button>
       </header>
-      {fighters && poses && <BoutReel className="live-bout__stage" fighters={fighters} poses={poses} beat={beat} impact={impact} hp={hp} beatKey={state.beatKey}
+      {fighters && poses && <BoutReel className="live-bout__stage" fighters={fighters} poses={poses} beat={beat} impact={impact} hp={hp} hpBefore={[state.hpBefore[0], state.hpBefore[1]]} quiet={state.view !== "open"} beatKey={state.beatKey}
         hpWords={[healthTierWord(hp[0], fighters[0].maxHp), healthTierWord(hp[1], fighters[1].maxHp)]}
         stamp={over && beat?.kind === "finish" ? (beat.winner === 0 ? "Won" : "Lost") : null}>
         {scene && <span className="live-bout__scene" data-scene={scene.id} aria-hidden="true">
@@ -316,7 +324,7 @@ export default function LiveBoutDock({ onPlay }: { onPlay: boolean }) {
         <AutoFinishedCard facts={facts} placement="reel" autoFocus={focusResult} eyebrow={state.endedAway ? FINISHED_WORDS.away : FINISHED_WORDS.watched}
           onSee={() => { const saved = state.finished!.saved; bout.dismiss(); openFinishedResult(saved); }}
           onWatch={reelable(state.finished.saved) ? () => setWatching(state.finished!.saved) : undefined}
-          onDismiss={done} />
+          onDismiss={done}>{payoff && <ReelPayoff payoff={payoff} />}</AutoFinishedCard>
       </div> : <footer className="live-bout__controls">
         <div className="live-bout__pace">
           <div className="auto-speed live-bout__speed" role="group" aria-label="Auto speed">

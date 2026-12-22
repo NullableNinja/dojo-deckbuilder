@@ -32,7 +32,7 @@ test("motion only where welcome: never under reduced motion, in a dialog, or fro
   assert.match(motion, /const move = routeMover\(setRoute, \(route\) => \(routeOf\(route\.page\)\?\.page as Preloadable \| null \| undefined\)\?\.preload\);/);
   assert.match(motion, /void showRoute\(move, \(\) => show\(last \?\? route\), preloadOf\(route\)\)/, "the page's file is fetched before the slide, and the newest route is the one shown");
   assert.match(motion, /if \(pending > 0 && move === "none"\) return;/, "a change within the page joins a pending move");
-  assert.match(app, /return focusNewPage\(stageRef\.current\);/, "focus still lands from the shell's effect");
+  assert.match(app, /return arriveOnPage\(stageRef\.current, samePage\(route\.page\), byPage, screenTitle\(route\)\);/, "focus still lands from the shell's effect");
   const css = read("app/shell/route-motion.css");
   assert.match(css, /:root\[data-route-move\] \.view-stage \{ view-transition-name: pf-stage; background: var\(--pf-canvas\); \}/, "only the page moves, opaque");
   for (const name of ["shell-top", "shell-bar", "live-dock"]) assert.match(css, new RegExp(`:root\\[data-route-move\\] \\.${name} \\{ view-transition-name:`), `${name} holds still above the page`);

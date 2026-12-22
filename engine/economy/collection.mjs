@@ -52,7 +52,7 @@ export function validateClearanceRules(rules, timesheetRules = null) {
 }
 
 /** The subtype a Boss Profile card carries in the printing's card list (content/editions/second-printing/runtime.json). */
-const BOSS_PROFILE_SUBTYPE = "Boss Profile";
+export const BOSS_PROFILE_SUBTYPE = "Boss Profile";
 
 /**
  * The card catalog createEconomy needs, from the shared fighters and the Second Printing: the fighters (cards in

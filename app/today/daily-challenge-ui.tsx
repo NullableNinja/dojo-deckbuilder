@@ -95,14 +95,15 @@ function useRewardLine(challenge: DailyChallenge): { earned: boolean; line: stri
 
 /**
  * The challenge's brief: its name, rules, the goals and what a win gives. `heading`: the brief's heading level;
- * `named`: whether the heading names the card too (Home's heading already does).
+ * `named`: whether the heading names the card too (Home's heading already does). `compact`: Home's phone card, where the
+ * goals say what the rules paragraph would, so the paragraph is left to the Daily Bout's own page (app-feel H2).
  */
-export function ChallengeBrief({ challenge, heading: Heading = "h3", named = true }: { challenge: DailyChallenge; heading?: "h2" | "h3"; named?: boolean }) {
+export function ChallengeBrief({ challenge, heading: Heading = "h3", named = true, compact = false }: { challenge: DailyChallenge; heading?: "h2" | "h3"; named?: boolean; compact?: boolean }) {
   const reward = useRewardLine(challenge);
-  return <div className="daily-challenge">
+  return <div className={`daily-challenge${compact ? " is-compact" : ""}`}>
     <span className="daily-challenge-kind">Today's challenge</span>
     <Heading className="daily-challenge-title">{challenge.type.name}{named && <small> · {challenge.card.name}</small>}</Heading>
-    <p>{challengeBrief(challenge)} {placementWords(challenge.card)}</p>
+    {!compact && <p>{challengeBrief(challenge)} {placementWords(challenge.card)}</p>}
     <ul className="daily-goals" aria-label="Goals">{goalParts(challenge.type.goal).map((part) => <li key={part.id}>{goalWords(part, challenge.card)}</li>)}</ul>
     <p className={`daily-challenge-reward${reward.earned ? " is-earned" : ""}`}><b>{reward.earned ? "Filed." : "The prize:"}</b> {reward.line}</p>
   </div>;
