@@ -357,13 +357,18 @@
 }
 
 /* ---------- Receipt ---------- */
-.saga-receipt { display: grid; gap: 16px; max-width: 460px; margin: 0 auto; }
+.saga-receipt { --saga-receipt-stamp-room: 84px; display: grid; gap: 16px; max-width: 460px; margin: 0 auto; }
 .saga-receipt-paper {
   position: relative; display: grid; gap: 8px; padding: 22px 20px 26px; color: var(--pf-ink); background: var(--pf-surface-raised);
   border: 1.5px solid var(--pf-line-strong); box-shadow: var(--pf-stack-sheets), var(--pf-shadow-paper); font-family: var(--pf-mono);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), 95% 100%, 90% calc(100% - 8px), 85% 100%, 80% calc(100% - 8px), 75% 100%, 70% calc(100% - 8px), 65% 100%, 60% calc(100% - 8px), 55% 100%, 50% calc(100% - 8px), 45% 100%, 40% calc(100% - 8px), 35% 100%, 30% calc(100% - 8px), 25% 100%, 20% calc(100% - 8px), 15% 100%, 10% calc(100% - 8px), 5% 100%, 0 calc(100% - 8px));
 }
-.saga-receipt h1 { margin: 0; font: 400 30px/1.05 var(--pf-display); outline: none; }
+/* A won chapter's confetti falls behind the receipt's words, not over them: the player reads the payoff while it
+   falls. The paper's clip-path makes it a stacking context, so the pieces stay above the paper and under its text. */
+.saga-receipt-paper > .fx-confetti { z-index: -1; }
+/* The title keeps clear of the Won/Lost stamp (82px at 16px from the edge): on a wide receipt (landscape, tablet,
+   desktop) a one-line title ran under it. */
+.saga-receipt h1 { margin: 0; padding-inline-end: var(--saga-receipt-stamp-room); font: 400 30px/1.05 var(--pf-display); outline: none; }
 .saga-receipt-who { margin: 0; color: var(--pf-muted); font: 800 12px/1.2 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
 .saga-receipt-stamp { position: absolute; top: 18px; right: 16px; display: grid; place-items: center; width: 82px; height: 82px; border: 3px double currentColor; border-radius: 50%; font: 400 22px/1 var(--pf-impact); text-transform: uppercase; transform: rotate(-12deg); }
 .saga-receipt-stamp.is-won { color: var(--pf-brass-text); }
@@ -729,6 +734,20 @@
 .saga-screen.is-fast .saga-beat { animation-duration: .09s; }
 
 /* Phone landscape: the docked "Play chapter" bar stays in reach but slim (mobile audit story-5). */
+/* Phones held sideways (mobile re-score #6): the arc picker is two columns. The act and its covers stand on the left;
+   the arc, its chapters and the first-visit card on the right, so the chapter to open is on the first screen. Row gaps
+   become margins, so the covers' tall cell leaves no empty rows under the chapters. */
+@media (min-width: 640px) and (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
+  .saga-arcs { max-width: 860px; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 16px; row-gap: 0; align-items: start; }
+  .saga-arcs > * { grid-column: 2; margin-top: 0; margin-bottom: 12px; }
+  .saga-arcs > .saga-arcs-head { grid-column: 1; grid-row: 1 / span 12; margin-bottom: 0; }
+  .saga-covers { flex-wrap: wrap; overflow-x: visible; }
+  .saga-cover { width: 78px; padding: 4px; }
+  .saga-cover img, .saga-cover .saga-silhouette { width: 48px; height: 48px; }
+  .saga-lead { grid-template-columns: 72px minmax(0, 1fr); gap: 10px; padding: 8px 10px; }
+  .saga-lead img, .saga-lead .saga-silhouette { width: 72px; height: 96px; }
+  .saga-lead h1 { font-size: 20px; }
+}
 @media (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
   .saga-sheet-actions.is-docked { padding-block: 6px calc(6px + env(safe-area-inset-bottom)); border-top-width: 2px; }
   .saga-sheet-actions.is-docked .saga-primary { min-height: 44px; }

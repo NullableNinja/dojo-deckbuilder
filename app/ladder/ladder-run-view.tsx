@@ -7,8 +7,6 @@ import { careerStore, type Payroll } from "../career/career";
 import type { AutoContinue } from "../mat/use-auto-continue";
 import { saveKey } from "../platform/save-manifest.ts";
 import { saveStorage } from "../platform/save-store.ts";
-import { softFailure } from "../platform/soft-failure.ts";
-import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { useAutoBattle } from "./ladder-auto-battle";
 import { useChainAfter } from "./ladder-chain-after";
 import { fightBoutByHand, ladderBoutPaused, resumeLadderBout } from "./ladder-launch";
@@ -25,10 +23,7 @@ import { FieldOffers, isOfferKind, offersHandedBack } from "./field-offers";
 import { BoutReel } from "./ladder-reel-slot";
 import { ChainSplit } from "./ladder-chain-split";
 import { floorCopy } from "./ladder-floor-copy";
-
-const loadReports = () => import("./ladder-reports");
-const FiledBoutReport = lazyWithRetry(() => loadReports().then(({ FiledBoutReport }) => ({ default: FiledBoutReport })));
-const RunReport = lazyWithRetry(() => loadReports().then(({ RunReport }) => ({ default: RunReport })));
+import { useReports } from "./ladder-reports-slot";
 
 const WATCH_KEY = saveKey("paper-fu-field-test-watch");
 const readWatch = () => { try { return saveStorage.getItem(WATCH_KEY) !== "off"; } catch { /* storage blocked or the record unreadable: use the fallback */ return true; } };
@@ -155,6 +150,7 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
   run: FieldRun; best: FieldBest; compact: boolean; chain: AutoContinue;
   save: (next: FieldRun | null) => void; freshRun: (fighterId: string) => FieldRun;
 }) {
+  const { FiledBoutReport, RunReport } = useReports();
   const [report, setReport] = useState<Report | null>(null);
   const [watch, setWatch] = useState(readWatch);
   /** The grudge match's sheet, open on arriving at a rival stop (keyed by run and stop, so it opens once per stop). */
@@ -171,11 +167,6 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
     : null;
   const fightYourself = () => fightBoutByHand(run, TABLE(run));
   const { reel, reelPlace, battling, autoError, auto, reelClosed, reelSkip, reelPace, reelPlayed, reelBeat, reelStamp, takeOver } = useAutoBattle({ run, watch, after, save, setReport });
-  // The result UI can load while the player is already watching the bout.
-  const watchingBout = reel !== null;
-  useEffect(() => {
-    if (watchingBout) loadReports().catch((error) => softFailure("ladder-report-preload", error));
-  }, [watchingBout]);
 
   const grudgeKey = `${run.id}:${run.stop}`;
   const controls: BoutControls = {
@@ -199,7 +190,8 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
       {chain.failed && <p className="field-auto-error" role="alert">Auto-continue could not finish that step. Nothing more was filed: try again, or take it from here.</p>}
       {reel && <BoutReel run={run} reel={reel} place={reelPlace} chain={chain} after={after} onClose={reelClosed} onSkip={reelSkip} onPace={reelPace} onWatched={reelPlayed} onBeat={reelBeat} onTakeOver={takeOver} merit={reelStamp} />}
       {report && !reel && run.status === "active" && !chain.running && <button type="button" className="button primary field-chain-from-report" onClick={() => { setReport(null); chain.beginWith(run); }}>Auto-continue from here <span aria-hidden="true">⇥</span></button>}
-      {!reel && !chain.running && <LadderObjectiveAwards run={run} />}
+      {/* A finished run shows its awards under Run details (ladder-reports.tsx), beside the Merit they count in. */}
+      {!reel && !chain.running && run.status === "active" && <LadderObjectiveAwards run={run} />}
       <Suspense fallback={<p className="mat-loading paper-stack" role="status">Opening the report…</p>}>
         {report && !reel && <FiledBoutReport report={report} onContinue={() => setReport(null)} />}
         {!report && run.status !== "active" && <RunReport compact={compact} run={run} best={best} commendation={commendation} onNew={() => { setCommendation(null); save(null); }} onRunItBack={runItBack} />}

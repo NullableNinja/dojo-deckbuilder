@@ -1,6 +1,6 @@
 // The Corporate Ladder's reports, shown in the run view's stage (app/ladder/ladder-run-view.tsx): an auto-battled
 // bout's result, a grudge match's short result, and the Run Report when a run ends.
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
 import config from "../../content/field-test.json";
 import { matchIdFor, type Payroll } from "../career/career";
 import { PayrollReceipt } from "../career/career-payroll";
@@ -21,6 +21,9 @@ import { shortName } from "./ladder-fighters";
 import { seedFromText } from "./run-seeds";
 import { RunBadge } from "./ladder-floor-ui";
 import { filedMeritStamp, reelStampChanged } from "./ladder-merit-stamp";
+import { runMeritFiled } from "./ladder-run-merit";
+import { FloorMap } from "./ladder-floor-map";
+import { LadderObjectiveAwards } from "./ladder-objective-preview";
 
 /** An auto-battled bout, filed: its finished session (the result page reads the match from it), pay and what comes next.
  *  A grudge match (Ladder v2, off the clock) keeps its own short result: who won, the rounds and the HP left. */
@@ -107,7 +110,17 @@ function RunLines({ run }: { run: FieldRun }) {
   </section>;
 }
 
-/** A finished run: its ending, what it achieved, the fighter's record, and the commendation it filed. */
+/** Run details opened: bring them to the top of the screen (on a phone they open below the fold), at once under reduced motion. */
+function showDetails(event: SyntheticEvent<HTMLDetailsElement>) {
+  if (event.target === event.currentTarget && event.currentTarget.open) event.currentTarget.scrollIntoView({ block: "start", behavior: cardMotionDisabled() ? "auto" : "smooth" });
+}
+
+/**
+ * A finished run's headline (owner-path pass #3: the run end is one screen, not a long page): the stamp, the four
+ * Merit the run filed (the career's own receipts, ladder-run-merit.ts), the figures and the two ways on. Everything
+ * else (the ending, the climb, the orders' tally, the commendation's slip, the references, Personnel Files) waits
+ * under "Run details".
+ */
 export function RunReport({ run, best, commendation, onNew, onRunItBack, compact }: { run: FieldRun; best: FieldBest; commendation: Payroll | null; onNew: () => void; onRunItBack: (() => void) | null; compact: boolean }) {
   const career = useCareer();
   const won = run.status === "won";
@@ -115,27 +128,38 @@ export function RunReport({ run, best, commendation, onNew, onRunItBack, compact
   const record = best.byFighter[run.fighterId];
   const stops = stopsFor(run);
   const endedOn = halfFloorFor(run, Math.min(run.stop, stops.length - 1))?.name ?? FLOORS[stops[run.stop]?.floor ?? 0].name;
+  const merit = career.status === "career" ? runMeritFiled(run, career.state?.receipts) : null;
+  const [mapOpen, setMapOpen] = useState(false);
   return <div className={`field-end ${won ? "is-won" : "is-lost"}`}>
     {won && <CampaignCelebration seed={seedFromText(run.id)} />}
     {won ? <RunBadge id="hired-stamp" /> : <span className="field-stamp">Failed</span>}
     <h2>{won ? "You made it to the top of the Corporate Ladder." : `The run ends on ${endedOn}.`}</h2>
-    <p className="field-ending">{endingFor(run)}</p>
+    {merit !== null
+      ? <p className="field-end-merit"><b>+{merit.toLocaleString("en-US")}</b> Merit filed this run</p>
+      : <p className="field-pay-note">Guest result saved on this device. Career Merit requires a Field Agent profile.</p>}
     <dl className="field-end-stats">
       <div><dt>Floors cleared</dt><dd>{floorsCleared(run)}/{FLOORS.length}</dd></div>
       <div><dt>Bouts won</dt><dd>{wins}</dd></div>
       <div><dt>Finds taken</dt><dd>{run.picks.length}</dd></div>
       {record && <div><dt>{shortName(run.fighterId)}'s best</dt><dd>{record.passed ? `Passed ×${record.passed}` : `Floor ${record.bestFloor}`}</dd></div>}
     </dl>
-    <RunLines run={run} />
-    <OrdersTally run={run} />
-    {commendation ? <PayrollReceipt payroll={commendation} startDelay={300} /> : run.commended && <p className="field-pay-note">
-      {career.status === "career" ? "This run's commendation is filed." : "Guest result saved on this device. Career Merit requires a Field Agent profile."}
-    </p>}
-    <ReferencesNote best={best} compact={compact} />
     <div className="field-actions">
       <button type="button" className="button primary" onClick={onNew}>{won ? "Start a new run" : "Try again"}</button>
       {onRunItBack && <button type="button" className="button ghost" onClick={onRunItBack}>Run it back on orders</button>}
-      <ModeButton route={{ page: "personnel" }} className="button ghost">Personnel Files</ModeButton>
     </div>
+    <details className="field-run-details" onToggle={showDetails}>
+      <summary>Run details</summary>
+      <p className="field-ending">{endingFor(run)}</p>
+      <LadderObjectiveAwards run={run} />
+      <RunLines run={run} />
+      <OrdersTally run={run} />
+      {commendation ? <PayrollReceipt payroll={commendation} startDelay={300} /> : run.commended && career.status === "career" && <p className="field-pay-note">This run's commendation is filed.</p>}
+      <ReferencesNote best={best} compact={compact} />
+      <details className="field-run-map" open={mapOpen} onToggle={(event) => setMapOpen(event.currentTarget.open)}>
+        <summary>Show the map</summary>
+        {mapOpen && <FloorMap run={run} compact={compact} />}
+      </details>
+      <ModeButton route={{ page: "personnel" }} className="button ghost field-run-details__personnel">Personnel Files</ModeButton>
+    </details>
   </div>;
 }

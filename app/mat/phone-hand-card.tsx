@@ -58,11 +58,11 @@ export const liftedWhy = (card: EngineCard, why: WhyReason) => whySentence(why, 
 
 export type { HandSlot };
 
-/** The playable mark on a card's edge strip: ember ▲ and the action word, or hatched ✕ and why not, in the why-chip's
- *  short words ("Not now", "Locked", "Spent"…); none while Auto plays. */
-function EdgeMark({ playable, action, why, auto }: { playable: boolean; action?: string; why: WhyReason; auto: boolean }) {
+/** The playable mark on a card's edge strip: an ember ▲, or a hatched ✕; none while Auto plays. A glyph only, so the
+ *  name keeps the strip (mat HUD review): the action, or why not, is in the card's accessible name and its own chip. */
+function EdgeMark({ playable, auto }: { playable: boolean; auto: boolean }) {
   if (auto) return null;
-  return playable ? <b className="pm-edge-mark is-playable">▲ {action ?? "Play"}</b> : <b className="pm-edge-mark is-not-now">✕ {whyChip(why)}</b>;
+  return playable ? <b className="pm-edge-mark is-playable">▲</b> : <b className="pm-edge-mark is-not-now">✕</b>;
 }
 
 /**
@@ -98,7 +98,7 @@ export function PhoneHandCard({ card, index, count, slot, playable, why, answeri
       {!badged && !playable && !auto && <span className="pm-card-hint is-unavailable" aria-hidden="true">{whyChip(why)}</span>}
       {/* Behind the upright card only an edge shows: the card's name runs down that edge, so a full hand reads at a glance. */}
       {/* Its edge also says whether it can be played, in shape and word as well as colour (mat-clunky PR 1). */}
-      {slot.behind && <span className={`pm-card-name is-${slot.behind < 0 ? "left" : "right"}`} aria-hidden="true"><EdgeMark playable={playable} action={action} why={why} auto={Boolean(auto)} />{card.name}</span>}
+      {slot.behind && <span className={`pm-card-name is-${slot.behind < 0 ? "left" : "right"}`} aria-hidden="true"><EdgeMark playable={playable} auto={Boolean(auto)} />{card.name}</span>}
     </button>
   </li>;
 }

@@ -155,7 +155,7 @@ const BOUT_WORDS: Record<string, string> = { fight: "Fight", elite: "Elite fight
  * tally from a fixed seed set, measured in a worker), and three ways in with the pay printed on each: Fight it myself
  * (the real mat), Watch (Ringside's bout reel) and Quick-file (routine fights at the threshold or better). Story's Auto pays as by hand, so all three print the same pay.
  */
-export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatch, onQuick, onResume, onHandBack, quickBusy = false }: {
+export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatch, onQuick, onResume, onHandBack, quickBusy = false, reopenWatch = false }: {
   decision: Extract<Decision, { kind: "bout" }>;
   /** The scene card: the place the bout opens in (its backdrop, or the paper placeholder with its name). */
   scene?: { art: string | undefined; place: string };
@@ -172,7 +172,11 @@ export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatc
   onHandBack?: () => void;
   /** Quick-file is out in its worker: the other ways in wait, so its late result cannot overwrite a bout taken elsewhere. */
   quickBusy?: boolean;
+  /** This bout's Ringside reel was cut off mid-bout (a reload, an app the phone closed): it opens again at once. The
+   *  sheet is only up for a bout Auto-continue doesn't take, so this never races Auto-continue's own relaunch. */
+  reopenWatch?: boolean;
 }) {
+  useEffect(() => { if (reopenWatch) onWatch?.(); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, as the sheet opens
   const bout = decision.bout;
   const you = sagaSprite(bout.protagonistId, "ready-stance");
   const them = sagaSprite(bout.opponentId, bout.kind === "boss" ? "taunt" : "ready-stance");
@@ -199,7 +203,7 @@ export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatc
     {bout.bossFight?.corner?.length ? <p className="saga-who"><b>Your corner</b> {[bout.protagonistId, ...bout.bossFight.corner].map((id: string) => sagaNames.fighter(id)).join(" / ")} · tag in during the fight</p> : null}
     {prizes && <p className="saga-prize-line"><b>Win prize</b> pick one: {prizes}</p>}
     <BoutDecks decks={bout.decks} added={yourSeat.deck ?? []} you={you.name} them={them.name} />
-    <p className="saga-odds-line" role="status">{odds ? <>Odds if Auto fights: <b>{percent(odds.win)}</b>{odds.win > 0 ? (odds.hpLost > 0 ? ` · about −${odds.hpLost} HP on a win` : " · no HP lost on a win") : ""}</> : failed ? "Odds unavailable in this browser." : "Measuring the odds…"}</p>
+    <p className="saga-odds-line" role="status">{odds ? <>Odds if Auto fights: <b>{percent(odds.win)}</b>{odds.win > 0 ? (odds.hpLost > 0 ? ` · about −${odds.hpLost} HP on a win` : " · no HP lost on a win") : ""}</> : failed ? "Odds unavailable right now." : "Measuring the odds…"}</p>
     <details className="saga-decks">
       <summary><b>Career Merit</b> <span>{merit.replay ?? "Paid per eligible bout"}</span></summary>
       <p className="saga-note">Win or lose, a bout earns Merit after {merit.minRounds} completed rounds.{merit.autoRate ? ` ${merit.autoRate}` : ""} Story bouts are exempt from the Timesheet.</p>
