@@ -107,8 +107,8 @@ test("the Card Forge builder puts the Thumb Tabs bar and its space aside on phon
   const forge = read("app/forge/card-forge.css");
   const phoneMedia = "@media (max-width: 860px), (max-width: 1000px) and (max-height: 500px) and (orientation: landscape) {";
   const phone = forge.slice(forge.lastIndexOf(phoneMedia, forge.indexOf(".forge-dock.is-fixed {")));
-  assert.match(phone, /:root:has\(\.forge-builder\) \{ --pf-shell-bar: 0px; \}/);
-  assert.match(phone, /\.site-frame:has\(\.forge-builder\) \.shell-bar, body:has\(\.forge-builder\) \.back-to-top \{ display: none; \}/);
+  assert.match(phone, /:root\[data-shows-forge-builder\] \{ --pf-shell-bar: 0px; \}/);
+  assert.match(phone, /\.site-frame\[data-shows-forge-builder\] \.shell-bar, body\[data-shows-forge-builder\] \.back-to-top \{ display: none; \}/);
 });
 
 test("the site footer is drawn only at desktop width; on phones its lines close the Desk (decision 271)", async () => {
@@ -154,7 +154,7 @@ test("Escape closes the Desk wherever focus is, but never under a sheet or dialo
 
 test("raised PLAY is never covered by the open Desk sheet (the bar stacks over it while the Desk is open)", () => {
   const css = read("app/shell/shell.css");
-  assert.match(css, /:root:has\(\.desk\) \.shell-bar \{ z-index: calc\(var\(--pf-z-desk\) \+ 1\); \}/);
+  assert.match(css, /:root\[data-shows-desk\] \.shell-bar \{ z-index: calc\(var\(--pf-z-desk\) \+ 1\); \}/);
   assert.match(css, /\.shell-tab--play \{\s*height: calc\(var\(--pf-shell-bar\) - 4px\); transform: translateY\(calc\(-1 \* var\(--pf-fab-rise\)\)\);/, "PLAY is the one raised tab (its 12px rise is tests/shell/dock-rule.test.mjs')");
   assert.match(read("scripts/check/shell-check.mjs"), /PLAY covered at/, "the browser check samples PLAY's top edge at 360, 390 and 430");
 });
@@ -206,8 +206,8 @@ test("desktop keeps the phone's shell: the Thumb Tabs bar at every width, no rai
 
 test("A11Y-K1: focus clears a pinned dock through one token each dock sets, never a repeated number", () => {
   assert.match(read("app/shell/shell.css"), /scroll-padding-bottom: calc\(var\(--pf-thumb-bar-space\) \+ var\(--pf-fab-overhang\) \+ var\(--pf-pinned-dock-height, 0px\) \+ min\(var\(--pf-pinned-dock-height, 0px\) \* 1000, var\(--pf-pinned-bottom\) - var\(--pf-thumb-bar-space\)\)\);/);
-  for (const [file, dock] of [["app/ui/globals.css", ".pf-pinned-cta"], ["app/play/friends.css", ".friend-panel .friend-start-dock"], ["app/play/play-phone.css", ".play-phone-launch"], ["app/forge/card-forge.css", ".forge-gold-actions"], ["app/replay/replay-page.css", ".replay-transport"]]) {
-    assert.ok(read(file).includes(`:root:has(${dock}) { --pf-pinned-dock-height:`), `${dock} sets the token`);
+  for (const [file, dock] of [["app/ui/globals.css", "[data-shows-pinned-cta]"], ["app/play/friends.css", "[data-shows-friend-start-dock][data-shows-friend-start-dock]"], ["app/play/play-phone.css", "[data-shows-play-phone-launch]"], ["app/forge/card-forge.css", "[data-shows-forge-gold-actions]"], ["app/replay/replay-page.css", "[data-shows-replay-transport]"]]) {
+    assert.ok(read(file).includes(`:root${dock} { --pf-pinned-dock-height:`), `${dock} sets the token`);
   }
   assert.doesNotMatch(read("app/play/friends.css"), /scroll-margin-bottom: calc\(var\(--pf-pinned-bottom\)/, "no per-field workaround");
   assert.match(read("scripts/check/shell-check.mjs"), /dockControls = await checkPinnedDocks\(browser, server\.base, failures\);/);

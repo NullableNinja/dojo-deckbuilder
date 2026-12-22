@@ -31,8 +31,8 @@
     .pf-screen[data-fit="flow"] { display: block; height: auto; }
     .pf-screen[data-fit="flow"] .pf-screen-body { display: grid; overflow: visible; container-type: normal; }
     .pf-screen[data-fit="flow"] .pf-screen-action { position: sticky; bottom: var(--pf-pinned-bottom); z-index: 5; margin-top: var(--pf-screen-gap); padding-top: 0; border-top: 0; }
-    :root:has(.pf-screen[data-fit="flow"]) { --pf-pinned-dock-height: 96px; }
+    :root[data-shows-flow-screen] { --pf-pinned-dock-height: 96px; }
     /* A fixed screen has nothing to scroll back to the top of. */
-    body:has(.pf-screen:not([data-fit="flow"])) .back-to-top { display: none; }
+    body[data-shows-fixed-screen] .back-to-top { display: none; }
   }
 }
