@@ -7,7 +7,9 @@
 // applied, and notes any page error or sideways scroll. The one-time "Your cards were reprinted" note is filed as read
 // before the page loads, and passing notes (toasts such as "New card faces") are closed with their own × button and
 // listed beside the shot, so neither covers every veteran shot. A save-trouble note is never closed, and any dialog
-// (a first-match offer) stays in the shot. --keep-notes leaves the toasts up.
+// (a first-match offer) stays in the shot. --keep-notes leaves the toasts up. A match's Face-off (the VS intro) plays on
+// its own timers, so a shot could catch any of its turns: on a live mat the harness taps Fight! and then "Got it" on the
+// opening scene, as a player does, and the shot shows the dealt hand. --keep-intro leaves the intro up.
 //
 //   npm run build
 //   npm run shots -- --routes home,cards,#ladder --out shots/my-lane
@@ -26,6 +28,7 @@
 //   --date ISO        the frozen clock (default 2026-12-14T15:00:00Z, a Monday: the Bulletin's week starts)
 //   --live            none of the above: the real clock and real randomness
 //   --keep-notes      leave passing notes (toasts) on screen
+//   --keep-intro      leave a match's intro (the Face-off, then the opening scene) up instead of tapping through it
 //   --dist DIR        the built site to serve (default: dist)
 //   --base URL        an already running site instead (e.g. http://localhost:5173/dojo-deckbuilder/)
 //   --launch FILE     a launch request (JSON, app/play/launch-queue.ts) queued before the page loads, so #play opens
@@ -36,10 +39,14 @@
 // The same build gives the same pixels every run, so a refactor's before and after compare with
 // `npm run shots:compare -- <before> <after>`: random values are seeded (Math.random and crypto, so agent names and
 // the day's picks), the clock is frozen (Date only; timers run), motion is reduced and running animations are stopped
-// at their end for the capture. Every requested image is loaded and the layout has stopped moving before the capture;
+// at their end for the capture. Every requested image and font is loaded and the layout has stopped moving before the capture;
 // with --full-page the page is scrolled through once (waiting at each screenful for what it loads), then captured a
 // window at a time and joined (shots-capture.mjs): the window and its touch emulation never change, so a landscape
-// phone keeps max-height: 500px and every phone keeps pointer: coarse. Each shot records the window and its media as
+// phone keeps max-height: 500px and every phone keeps pointer: coarse. Glyphs are placed on whole pixels
+// (--disable-font-subpixel-positioning, STEADY_RENDERING): with subpixel placement a line of text whose baseline falls
+// within a few hundredths of a pixel boundary was drawn a pixel up or down at random, about one page load in 25 (#daily's
+// week dates). Layout is the same either way; only where the rasteriser puts each glyph changes. A capture that stalls
+// fails its shot after two minutes instead of hanging the run. Each shot records the window and its media as
 // they were during the capture, and fails if they are not the size's or changed while it was taken. Known limit: the Ladder's Building
 // Notice is rotated, and Chromium draws its text one of two ways a fraction of a pixel apart, at random, on full-page
 // shots (the landscape phone and tablet most often). A compare that differs only there is that, not a change.
@@ -50,7 +57,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { loadPlaywright, saveEntries, serveDist, veteranSave } from "../measure/perf-audit.mjs";
-import { LANDSCAPE_PHONE_QUERY, WATCHED_MEDIA, captureWholePage, clearMediaFlips, readWindow, watchMedia, windowProblems } from "./shots-capture.mjs";
+import { LANDSCAPE_PHONE_QUERY, WATCHED_MEDIA, captureWholePage, clearMediaFlips, fontsSettled, readWindow, watchMedia, windowProblems } from "./shots-capture.mjs";
 
 export { LANDSCAPE_PHONE_QUERY, windowProblems };
 
@@ -74,7 +81,7 @@ const pick = (asked, known, what) => {
 };
 
 export function parseArgs(argv) {
-  const opts = { routes: [], out: "shots", saves: ["veteran"], sizes: SIZES, themes: THEMES, scale: 2, fullPage: false, motion: false, seed: 20261218, date: "2026-12-14T15:00:00Z", live: false, keepNotes: false, dist: "dist", base: null, launch: null, clicks: [], waitFor: null, markLandscape: false };
+  const opts = { routes: [], out: "shots", saves: ["veteran"], sizes: SIZES, themes: THEMES, scale: 2, fullPage: false, motion: false, seed: 20261218, date: "2026-12-14T15:00:00Z", live: false, keepNotes: false, keepIntro: false, dist: "dist", base: null, launch: null, clicks: [], waitFor: null, markLandscape: false };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     const value = () => { const next = argv[++index]; if (next === undefined) throw new Error(`${arg} needs a value`); return next; };
@@ -91,6 +98,7 @@ export function parseArgs(argv) {
     else if (arg === "--date") opts.date = value();
     else if (arg === "--live") opts.live = true;
     else if (arg === "--keep-notes") opts.keepNotes = true;
+    else if (arg === "--keep-intro") opts.keepIntro = true;
     else if (arg === "--dist") opts.dist = value();
     else if (arg === "--base") opts.base = value();
     else if (arg === "--launch") opts.launch = JSON.parse(readFileSync(value(), "utf8"));
@@ -134,7 +142,7 @@ export const SEEDED_RANDOM = (seed) => {
 };
 
 /** Chromium flags for a steady raster: software rendering, one colour profile, no LCD text or hinting. */
-const STEADY_RENDERING = ["--disable-gpu", "--force-color-profile=srgb", "--disable-lcd-text", "--font-render-hinting=none", "--disable-partial-raster", "--disable-skia-runtime-opts"];
+const STEADY_RENDERING = ["--disable-gpu", "--force-color-profile=srgb", "--disable-lcd-text", "--font-render-hinting=none", "--disable-font-subpixel-positioning", "--disable-partial-raster", "--disable-skia-runtime-opts"];
 
 /** The reprint note's seen-record (app/cards/reprinted-cards-gate.ts), filed as read so the note never opens. */
 export const REPRINT_NOTE_READ = { key: "paper-fu:paper-fu-reprints-seen-v1", value: JSON.stringify({ seen: true }) };
@@ -145,6 +153,31 @@ export async function settle(page) {
     .catch(() => { throw new Error("the page did not finish loading in 30 s (no page, or still on its loading card)"); });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(700);
+}
+
+/** How long a live mat may take to open its Face-off, or its opening scene after the bell. */
+const INTRO_WAIT_MS = 5_000;
+
+/** Waits for `selector` to show, taps it and waits for what it closes to go; false when it never showed. */
+async function tapThrough(page, selector, closes) {
+  const button = page.locator(selector);
+  if (!(await button.waitFor({ state: "visible", timeout: INTRO_WAIT_MS }).then(() => true, () => false))) return false;
+  await button.click();
+  await page.locator(closes).waitFor({ state: "detached", timeout: 10_000 });
+  return true;
+}
+
+/**
+ * On a live mat, plays the match's intro through as a player does: taps Fight! on the Face-off (app/mat/face-off.tsx),
+ * then "Got it" on the opening scene card. The Face-off's turns and bell run on timers and the hand is dealt behind the
+ * scene card, so without this one run's shot shows the Face-off's second line and another's a half-dealt hand. Returns
+ * whether anything was tapped (false off a mat).
+ */
+export async function passMatchIntro(page) {
+  if (!(await page.locator(".playtest-shell").count())) return false;
+  const rang = await tapThrough(page, ".face-off .face-off-go", ".face-off");
+  const read = await tapThrough(page, ".scene-reveal-dismiss", ".scene-reveal-dismiss");
+  return rang || read;
 }
 
 /** More notes than this on one screen means the × is not closing them. */
@@ -196,7 +229,7 @@ const LAYOUT_WAIT_MS = 10_000;
  * differ. Returns true when the page went still, false at the limit.
  */
 async function layoutSteady(page) {
-  const sample = () => page.evaluate(() => { let hash = 0; for (const element of document.querySelectorAll("body *")) { const box = element.getBoundingClientRect(); for (const value of [box.top, box.left, box.width, box.height]) hash = (Math.imul(hash, 31) + Math.round(value * 256)) | 0; } return [document.scrollingElement.scrollHeight, hash, document.querySelectorAll(":disabled, [aria-busy=true], [aria-disabled=true]").length, document.body.innerText.length, [...document.images].filter((image) => image.complete).length].join(":"); });
+  const sample = () => page.evaluate(() => { let hash = document.fonts.status === "loaded" ? 1 : 0; for (const element of document.querySelectorAll("body *")) { const box = element.getBoundingClientRect(); for (const value of [box.top, box.left, box.width, box.height]) hash = (Math.imul(hash, 31) + Math.round(value * 256)) | 0; } return [document.scrollingElement.scrollHeight, hash, document.querySelectorAll(":disabled, [aria-busy=true], [aria-disabled=true]").length, document.body.innerText.length, [...document.images].filter((image) => image.complete).length].join(":"); });
   let last = await sample();
   let still = 0;
   for (const started = Date.now(); Date.now() - started < LAYOUT_WAIT_MS;) {
@@ -243,6 +276,9 @@ async function settleWholePage(page, requestsDone) {
   // every media query (a landscape phone's max-height: 500px, a touch phone's pointer: coarse) reads as on the device.
   return loading;
 }
+
+/** A capture may take this long (a stalled screenshot under load fails its shot instead of hanging the run). */
+const CAPTURE_LIMIT_MS = 120_000;
 
 /** One shot may take this long in all (a page that never settles is reported, not waited on forever). */
 const SHOT_LIMIT_MS = 120_000;
@@ -299,8 +335,9 @@ export async function shoot(browser, origin, { route, size, theme, save, saved, 
 async function capture(page, shot, { size, path, opts }) {
   const animations = opts.live ? "allow" : "disabled";
   await clearMediaFlips(page);
+  if (!(await fontsSettled(page))) shot.warnings.push("a font was still loading at the capture");
   if (opts.fullPage) {
-    const whole = await captureWholePage(page, { animations });
+    const whole = await withLimit(captureWholePage(page, { animations }), CAPTURE_LIMIT_MS, () => `the capture did not finish in ${CAPTURE_LIMIT_MS / 1000} s`);
     writeFileSync(path, whole.png);
     if (whole.cut) shot.warnings.push("the page is taller than one capture can hold; the shot stops at 32000 px");
   } else {
@@ -320,10 +357,14 @@ async function prepare(page, shot, { origin, route, theme, opts, requestsDone })
     shot.step = `clicking ${selector}`;
     await page.locator(selector).first().click({ timeout: 30_000 });
   }
+  // A click can open a page that loads first (Start duel loads the mat): settle again before the steps that follow.
+  if (opts.clicks.length) await settle(page);
   if (opts.waitFor) {
     shot.step = `waiting for ${opts.waitFor}`;
     await page.waitForSelector(opts.waitFor, { state: "visible", timeout: 30_000 });
   }
+  shot.step = "playing the match's intro through";
+  if (!opts.keepIntro && await passMatchIntro(page)) shot.passedIntro = true;
   shot.step = "closing passing notes";
   if (!opts.keepNotes) shot.closedNotes = await closePassingNotes(page);
   shot.step = opts.fullPage ? "scrolling the whole page in" : "waiting for images";
