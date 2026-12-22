@@ -61,7 +61,7 @@ const WATCHED_LADDER_EVENT = "ladder-watched";
  * The three proposals (docs/design/auto-pacing-case-study.md part 3). Each is a target, not hand-picked weights: Auto
  * earns a fixed share of hand play's level progress PER MINUTE, and the data that does that is derived from the real
  * payout code (calibrate below), so the economy lane gets exact numbers. The rule behind all three: Auto PAYS by the
- * minute and what a watched Auto bout pays counts toward the level in full (no "Merit only" for watched Auto).
+ * minute and what a watched Auto bout pays counts toward the level in full (no "Spare Merit" for watched Auto).
  * - watched: watched Auto's Merit per minute as a share of the same mode by hand (the Ladder reel against the Ladder by
  *   hand; mat Auto at 1x against a Quick Duel by hand; faster speeds count by speed so no speed out-levels another).
  * - unwatched: Auto finished without the player (auto-continue, a skipped or background bout) counts this share of hand

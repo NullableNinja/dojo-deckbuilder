@@ -162,7 +162,7 @@
       "job-board": "A fee of {{jobFeeRange}} Merit",
       "fundamentals": "Merit per exam",
       "kata": "Wardrobe items",
-      "friend-duels": "Merit only, no tickets"
+      "friend-duels": "Merit, no tickets"
     }
   },
   "entries": [
@@ -267,8 +267,8 @@
       "term": "Merit",
       "tab": "rewards",
       "topic": "Earning",
-      "gist": "Career points: they raise your Clearance Level and fill your Petty Cash",
-      "meaning": "Career experience, paid by almost every finished match: a win {{winMerit}}, a loss {{lossMerit}}. Your first win of the day pays {{firstWinMerit}} more. A match pays once {{minimumRounds}} rounds are complete.\n\nMerit raises your Clearance Level. Turns you play yourself, or watch at normal speed, count in full toward your level. Merit earned without you counts up to about {{withoutYouShare}}. The rest is Merit only. All your Merit fills Petty Cash. It is not the XP you earn inside a match.",
+      "gist": "Raises your Clearance Level; almost every finished match pays it",
+      "meaning": "Career experience, paid by almost every finished match: a win {{winMerit}}, a loss {{lossMerit}}. Your first win of the day pays {{firstWinMerit}} more. A match pays once {{minimumRounds}} rounds are complete.\n\nMerit raises your Clearance Level. Turns you play yourself, or watch at normal speed, count in full toward your level. Merit earned without you counts up to about {{withoutYouShare}}. The rest is Spare Merit. All your Merit fills Petty Cash. It is not the XP you earn inside a match.",
       "alias": [
         "XP",
         "career points",
@@ -294,7 +294,7 @@
       "tab": "rewards",
       "topic": "Earning",
       "gist": "Your career rank, from the first level to {{levelCount}}",
-      "meaning": "Your career rank, from the first level to {{levelCount}}. Merit raises it. Each level pays something: Booster Tickets, Foil Sheets, fighters, modes, Wardrobe items, booster series, Gold Stars, Forge slots, bosses or titles.\n\nTurns you play yourself, or watch at normal speed, count in full toward your level. Merit earned without you counts up to about {{withoutYouShare}}. The rest is Merit only.",
+      "meaning": "Your career rank, from the first level to {{levelCount}}. Merit raises it. Each level pays something: Booster Tickets, Foil Sheets, fighters, modes, Wardrobe items, booster series, Gold Stars, Forge slots, bosses or titles.\n\nTurns you play yourself, or watch at normal speed, count in full toward your level. Merit earned without you counts up to about {{withoutYouShare}}. The rest is Spare Merit.",
       "alias": [
         "level",
         "CL",
@@ -319,11 +319,11 @@
     },
     {
       "id": "merit-only",
-      "term": "Merit only",
+      "term": "Spare Merit",
       "tab": "rewards",
       "topic": "Earning",
       "gist": "Merit that is yours to keep but does not raise your level",
-      "meaning": "Merit that is yours to keep but does not raise your Clearance Level. It still fills Petty Cash, like all your Merit.\n\nTurns you play yourself, or watch at normal speed, count in full toward your level. Merit earned without you counts up to about {{withoutYouShare}}. The rest is filed as Merit only.\n\nWithout you means Auto turns you skip, and the Ladder's auto battle when you skip its reel. It also means auto-continue, Quarterly Review coaching, sparring reports and the Paid Time Off bonus. Sparring reports are bouts your fighter plays while you are away. Paid Time Off is extra pay that time away banks.",
+      "meaning": "Merit that is yours to keep but does not raise your Clearance Level. It still fills Petty Cash, like all your Merit.\n\nTurns you play yourself, or watch at normal speed, count in full toward your level. Merit earned without you counts up to about {{withoutYouShare}}. The rest is filed as Spare Merit.\n\nWithout you means Auto turns you skip, and the Ladder's auto battle when you skip its reel. It also means auto-continue, Quarterly Review coaching, sparring reports and the Paid Time Off bonus. Sparring reports are bouts your fighter plays while you are away. Paid Time Off is extra pay that time away banks.",
       "alias": [
         "merit only",
         "toward your level",
@@ -346,8 +346,8 @@
       "term": "Petty Cash",
       "tab": "rewards",
       "topic": "Earning",
-      "gist": "Spending money that your Merit fills",
-      "meaning": "Your spending money. Every Merit you earn adds Petty Cash, Merit only included, so it can read more than the Merit on your level bar. Spend it in the Supply Cabinet, at fixed prices. Spending it never lowers your Clearance Level.\n\nInside a Corporate Ladder run, Petty Cash is the run's own money. It stays in that run and is never Merit.",
+      "gist": "Spending money: every Merit you earn adds one, Spare Merit included",
+      "meaning": "Your spending money. Every Merit you earn adds Petty Cash, Spare Merit included, so it can read more than the Merit on your level bar. Spend it in the Supply Cabinet, at fixed prices. Spending it never lowers your Clearance Level.\n\nInside a Corporate Ladder run, Petty Cash is the run's own money. It stays in that run and is never Merit.",
       "alias": [
         "cash",
         "supply cabinet",

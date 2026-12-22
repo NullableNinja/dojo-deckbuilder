@@ -1,0 +1,51 @@
+// The rename map (content/player-names.json, docs/decisions/pay-stub-names.md NM-1..NM-10): a retired player-facing name
+// never comes back in the places it was retired from. Field Manual `alias` lists are skipped on purpose: they keep an
+// old name searchable. Card text is never in scope (it lives in app/data and content/editions, which no entry names).
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+
+const ROOT = new URL("../../", import.meta.url).pathname;
+const MAP = JSON.parse(readFileSync(join(ROOT, "content/player-names.json"), "utf8"));
+const TEXT = /\.(?:tsx?|mjs|json|css|html|md)$/;
+
+/** Every text file at `path` (a file or a folder), repo-relative. The rename map itself names the old words. */
+function filesIn(path) {
+  const full = join(ROOT, path);
+  if (!statSync(full).isDirectory()) return [path];
+  return readdirSync(full).flatMap((name) => filesIn(join(path, name))).filter((file) => TEXT.test(file) && file !== "content/player-names.json");
+}
+
+/** A file's text, less any Field Manual alias list. */
+const readable = (file) => readFileSync(join(ROOT, file), "utf8").replace(/"alias":\s*\[[^\]]*\]/g, "");
+
+/** Each line in `in` that uses `entry`'s retired name. */
+function hits(entry) {
+  const pattern = new RegExp(entry.match, "gi");
+  return entry.in.flatMap(filesIn).flatMap((file) => readable(file).split("\n").flatMap((line, at) => (line.match(pattern) ? [`${relative(ROOT, join(ROOT, file))}:${at + 1}`] : [])));
+}
+
+test("every retired name says what replaced it, under which decision, and where it was retired", () => {
+  for (const entry of MAP.retired) {
+    assert.ok(entry.name && entry.now && entry.decision && entry.in.length, JSON.stringify(entry));
+    assert.ok(entry.in.every((path) => statSync(join(ROOT, path))), `${entry.name}: every place exists`);
+  }
+});
+
+for (const entry of MAP.retired) {
+  test(`"${entry.name}" stays retired (now "${entry.now}", ${entry.decision})`, () => {
+    assert.deepEqual(hits(entry), []);
+  });
+}
+
+test("a planted old name is caught, and an alias list or card name is not", () => {
+  const merit = MAP.retired.find((entry) => entry.now === "Spare Merit");
+  const pattern = new RegExp(merit.match, "i");
+  assert.ok(pattern.test("+40 Merit only"));
+  assert.ok(!pattern.test("Spare Merit"));
+  assert.ok(!pattern.test('"alias": ["merit only"]'.replace(/"alias":\s*\[[^\]]*\]/g, "")));
+  const cash = new RegExp(MAP.retired.find((entry) => entry.now === "Per Diem").match, "i");
+  assert.ok(cash.test("Need 2 more Petty Cash"));
+  assert.ok(!cash.test("Locker Key: Petty Cash Letter Opener"), "a card's name is card text");
+});

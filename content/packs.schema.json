@@ -361,7 +361,7 @@
         },
         "clearance": {
           "type": "object",
-          "description": "What counts toward the Clearance Level (engine/economy/collection.mjs countLines, docs/progression.md): the share of each source's Merit that moves the level; the rest is paid as Merit only. hand, watched and every Timesheet source need a weight (checked by validateClearanceRules).",
+          "description": "What counts toward the Clearance Level (engine/economy/collection.mjs countLines, docs/progression.md): the share of each source's Merit that moves the level; the rest is paid as Spare Merit. hand, watched and every Timesheet source need a weight (checked by validateClearanceRules).",
           "required": ["summary", "weights", "handOffFullCreditShare"],
           "additionalProperties": false,
           "properties": {

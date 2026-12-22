@@ -118,7 +118,7 @@
 @layer components {
   .payroll-milestones { display: grid; gap: 4px; padding: 8px 10px; border: 1px dashed var(--pf-brass-text); border-radius: 4px; background: var(--pf-surface); }
   .payroll-milestones b { color: var(--pf-brass-text); font: 800 12px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
-  /* What counted toward the level vs Merit only (content/packs.json earnRules.clearance): a brass part and a hatched
+  /* What counted toward the level vs Spare Merit (content/packs.json earnRules.clearance): a brass part and a hatched
      part of one strip, with the reason in words. Tokens only, so light and dark both. */
   .payroll-clearance { display: grid; gap: 6px; padding: 8px 10px; border: 1px solid var(--pf-line); border-radius: 4px; background: var(--pf-surface); }
   .payroll-clearance b { color: var(--pf-ink); font: 800 13px/1.25 var(--pf-label); letter-spacing: .04em; text-transform: uppercase; overflow-wrap: anywhere; }

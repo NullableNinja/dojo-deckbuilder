@@ -1,0 +1,11 @@
+{
+  "$comment": "The one rename map for player-facing names (docs/decisions/pay-stub-names.md, NM-1..NM-10). `names` are the words code prints for these ideas, read from here. `retired` lists a name a player no longer sees in the places named by `in` (files or folders), with what replaced it and the decision; tests/content/player-names.test.mjs fails when one comes back. `match` is a case-insensitive regular expression; a Field Manual term keeps its old name in `alias` so a search for it still finds the new one, and those lists are not read. Only names change: storage keys, engine keys and Field Manual term ids stay (pettyCash, meritOnly, merit-only), and card text is never touched.",
+  "names": {
+    "runCash": "Per Diem",
+    "spareMerit": "Spare Merit"
+  },
+  "retired": [
+    { "name": "Petty Cash (the Corporate Ladder's run money)", "now": "Per Diem", "decision": "PN-1, NM-3", "match": "\\bpetty cash\\b(?! letter opener)", "in": ["app/ladder", "engine/ladder", "engine/run/effects.mjs", "content/field-test.json", "content/ladder-events.json", "content/ladder-dice.json"] },
+    { "name": "Merit only", "now": "Spare Merit", "decision": "PN-2, NM-5", "match": "\\bmerit only\\b", "in": ["app", "content", "engine", "scripts"] }
+  ]
+}

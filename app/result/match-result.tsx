@@ -27,6 +27,7 @@ import { KoComic } from "../replay/ko-comic";
 import type { KoStory } from "../replay/ko-story.ts";
 import { levelMeritOf } from "./payroll-reveal";
 import { timesheetUsageWords } from "../career/timesheet-words";
+import playerNames from "../../content/player-names.json" with { type: "json" };
 import { eventReturn, matchLabel } from "./match-events";
 import type { EngineGame, EngineSession, SavedSession } from "../mat/engine-session";
 import type { FiledMatch } from "./match-filing";
@@ -359,7 +360,7 @@ function Receipt({ kind, payroll: pay, includes = [], onOpen }: { kind: string; 
     <ClearanceEarned className="mr-receipt-note" points={levelMeritOf(pay)} />
     {chips.length > 0 && <p className="mr-receipt-chips">{chips.map((chip) => <span key={chip}>{chip}</span>)}</p>}
     <LevelLine pay={pay} />
-    {(pay.meritOnly ?? 0) > 0 && <p className="mr-receipt-note">{pay.meritOnly} of it is <Term id="merit-only">Merit only</Term>.</p>}
+    {(pay.meritOnly ?? 0) > 0 && <p className="mr-receipt-note">{pay.meritOnly} of it is <Term id="merit-only">{playerNames.names.spareMerit}</Term>.</p>}
     {includes.length > 0 && <p className="mr-receipt-note">Includes the {includes.join(" and the ")}.</p>}
     {timesheet && <p className="mr-receipt-note"><Term id="timesheet">Timesheet</Term>: {timesheetUsageWords(timesheet.used ?? 0, timesheet.allowance ?? 0)}{timesheet.carried ? ` · ${timesheet.carried} banked` : ""}.</p>}
     {more("How it adds up")}
