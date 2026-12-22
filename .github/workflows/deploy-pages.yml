@@ -199,6 +199,53 @@ jobs:
       - name: Run the shell check
         run: npm run shell:check
 
+  # Story Auto's real-engine floor (docs/decisions/story-auto-floor.md): every live chapter played on Auto on the real
+  # engine against the package's floors (the ratchet), and the simulator's calibration checked for drift. About 7 min
+  # on a runner, so it is its own job beside verify rather than on its critical path (verify's 20-minute limit), and
+  # not in deploy's needs. On a pull request it plays when anything its bouts load changed: all of engine/ and content/,
+  # the app modules the Story bout imports, their scripts and the floor's own files (the set measured by tracing what the
+  # check loads); otherwise it reports success without playing. On main it always plays.
+  story-floor:
+    needs: art-intake
+    if: ${{ !cancelled() && (needs.art-intake.result == 'success' || needs.art-intake.result == 'skipped') && needs.art-intake.outputs.stopped != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.art-intake.outputs.sha || '' }}
+          fetch-depth: 0
+
+      - name: Decide whether the floor is in play
+        id: paths
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          changed="$(git diff --name-only "$BASE_SHA"...HEAD)"
+          if printf '%s\n' "$changed" | grep -Eq '^(engine/|content/|app/(cards|career|data|forge|mat|platform|play|replay|result|story|today)/|app/package\.json|package(-lock)?\.json|scripts/(story|lib|measure|drop-ins)/|tests/story/story-auto-floor|tests/slow-tests\.json|scripts/check/run-tests\.mjs|\.github/workflows/deploy-pages\.yml)'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing the floor's bouts load changed (engine, content, the app modules they import, their scripts): not in play."
+          fi
+
+      - name: Set up Node.js
+        if: steps.paths.outputs.run == 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.paths.outputs.run == 'true'
+        run: npm ci --no-audit --no-fund
+
+      - name: Run the Story Auto floor and the calibration's drift check
+        if: steps.paths.outputs.run == 'true'
+        run: npm run test:story-floor
+
   # Battle performance (scripts/measure/battle-perf.mjs): the pull request's base and head, built and measured on this one
   # runner with the same seed, so the two runs compare like for like where a stored number from another machine would
   # not. Reports a phone bout p95 frame or tap response p50 more than 15% worse (scripts/check/battle-perf-compare.mjs).
