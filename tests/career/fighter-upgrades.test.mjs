@@ -58,8 +58,10 @@ test("a table without seat upgrades deals exactly as before (golden digests reco
   // Printing digests never moved until the Tempo rule (Speed & Tempo Option C, engine/tempo.mjs: whoever goes first holds
   // Tempo, +2 at a Speed lead of 2) moved all four; before: first-11 9ad93862a036acaf, second-11 444e9b2770eab8cc,
   // first-29 74588fa4912846c8, second-29 66c20f8a97291616. The First Printing digests (first-11 c4adc5d4e74ea76d,
-  // first-29 b27ae8bf90bec930) went with the printing (cut-over M12).
-  const golden = { "second-11": "ef57cd620fd223c8", "second-29": "ccf37affd8027baf" };
+  // first-29 b27ae8bf90bec930) went with the printing (cut-over M12). second-29 moved when the Stapled status's applied
+  // event began to name its zone (mat-lock reasons, SN-104): the same 268 events and winner, and without the zone field
+  // the digest is the old ccf37affd8027baf, so play did not change.
+  const golden = { "second-11": "ef57cd620fd223c8", "second-29": "fe40656eaea17ce0" };
   for (const seed of [11, 29]) {
     const fighters = second.cards.filter((card) => card.cardType === "Character");
     const sp = new SecondPrintingGame(second, { seed, characters: [fighters[seed % 41], fighters[(seed * 7 + 3) % 41]], table: { balancedMarket: true } });
