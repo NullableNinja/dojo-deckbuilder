@@ -1,12 +1,16 @@
 // Moving between pages keeps keyboard and screen-reader players with the page (A11Y-D25, with the screen transitions
-// of app/shell/route-motion.ts), run by scripts/check/shell-check.mjs. On a 390 phone with a Level 30 save, from the
-// Collection: the header's back arrow (a pop), the browser's Back to it again (a push) and, in the installed iOS app, a swipe
-// from the left edge (a pop). After each, focus is on a node still in the page, and the new page is announced exactly
-// once: its heading took focus, or the shell's live region named it. With motion, the moves ran as view transitions;
-// under reduced motion, not one view transition started.
+// of app/shell/route-motion.ts), run by scripts/check/shell-check.mjs. On a 390 phone with a Level 30 save, with and
+// without motion, each kind of move: the header's back arrow (a pop), the browser's Back (a push), a swipe from the left
+// edge in the installed iOS app (a pop), a plain link on Home into a lazy page, and Back after a reload into a lazy
+// page not loaded since. After each, focus is never left on <body> or a node the old page took with it, and the new
+// screen is announced exactly once: its heading took focus, or the live region said the screen's name (the top bar's,
+// app/shell/site-navigation.ts pageLabel), once. With motion the moves ran as view transitions; under reduced motion,
+// not one view transition started.
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
+import { parseRoute } from "../../app/shell/routing.ts";
+import { pageLabel } from "../../app/shell/site-navigation.ts";
 
-/** Before the app runs: counts view transitions, and keeps every non-empty thing the route announcer says. */
+/** Before the app runs: counts view transitions, and keeps EVERY non-empty thing the route announcer says. */
 function watchMoves() {
   window.__transitions = 0;
   window.__said = [];
@@ -14,30 +18,40 @@ function watchMoves() {
     const start = document.startViewTransition.bind(document);
     document.startViewTransition = (update) => { window.__transitions += 1; return start(update); };
   }
-  new MutationObserver(() => {
-    const text = document.querySelector("[data-route-announcer]")?.textContent ?? "";
-    if (text && window.__said.at(-1) !== text) window.__said.push(text);
+  new MutationObserver((records) => {
+    const announcer = document.querySelector("[data-route-announcer]");
+    if (!announcer || !records.some((record) => announcer.contains(record.target))) return;
+    if (announcer.textContent) window.__said.push(announcer.textContent);
   }).observe(document, { subtree: true, childList: true, characterData: true });
 }
 
 /** Where focus and the announcer stand once the move has settled. */
 const settled = (page) => page.evaluate(() => {
   const heading = document.querySelector(".view-stage h1"), active = document.activeElement;
-  return { heading: heading?.textContent?.trim() ?? "", onHeading: active === heading, detached: Boolean(active && !active.isConnected), said: [...window.__said], hash: location.hash };
+  return {
+    onHeading: active === heading,
+    onBody: !active || active === document.body,
+    detached: Boolean(active && !active.isConnected),
+    focused: active ? `${active.tagName.toLowerCase()}.${String(active.className).split(" ")[0]}` : "nothing",
+    said: [...window.__said],
+    hash: location.hash,
+  };
 });
 
-/** Runs one move and checks that the new page was announced once, by focus or by the live region. */
+/** Runs one move and checks focus, and that the new screen was announced exactly once by focus or by its name. */
 async function checkMove(page, label, move, failures) {
   const before = await page.evaluate(() => ({ hash: location.hash, said: window.__said.length }));
   await move();
-  await page.waitForFunction((hash) => location.hash !== hash, before.hash, { timeout: 5000 }).catch(() => { throw new Error(`${label}: the page did not change`); });
+  await page.waitForFunction((hash) => location.hash !== hash, before.hash, { timeout: 8000 }).catch(() => { throw new Error(`${label}: the page did not change`); });
+  await page.waitForSelector(".view-stage h1", { timeout: 8000 }).catch(() => undefined);
   await page.waitForTimeout(900);
   const after = await settled(page);
   const said = after.said.slice(before.said);
-  if (after.detached) failures.push(`${label}: focus was left on a node the old page took with it`);
-  if (!after.onHeading && said.length !== 1) failures.push(`${label}: the new page (${after.heading}) was announced ${said.length} times by the live region and its heading has no focus`);
+  const name = pageLabel(parseRoute(after.hash).page);
+  if (after.onBody || after.detached) failures.push(`${label}: focus was left on ${after.onBody ? "<body>" : "a node the old page took with it"}`);
+  if (!after.onHeading && said.length !== 1) failures.push(`${label}: focus is on ${after.focused}, and the live region named the screen ${said.length} times (${said.join(" | ")})`);
   if (after.onHeading && said.length) failures.push(`${label}: the heading took focus and the live region spoke too (${said.join(" | ")})`);
-  if (said.length === 1 && said[0] !== after.heading) failures.push(`${label}: the live region said "${said[0]}", not the new page "${after.heading}"`);
+  if (said.length === 1 && said[0] !== name) failures.push(`${label}: the live region said "${said[0]}", not the screen's name "${name}"`);
 }
 
 /** A swipe from the left edge with a real finger (CDP touch events, as the shell listens for touches). */
@@ -48,6 +62,13 @@ async function swipeFromLeftEdge(page) {
   for (const x of [14, 30, 60, 100, 130]) await touch("touchMove", x);
   await touch("touchEnd", 130);
   await client.detach();
+}
+
+/** A plain link on Home into a page not loaded yet (no shell handler: the browser's own hash change). */
+async function tapHomeLink(page) {
+  const link = page.locator('main a[href="#today/jobs"]:visible').first();
+  await link.scrollIntoViewIfNeeded();
+  await link.click();
 }
 
 export async function checkRouteMoves(browser, base, failures) {
@@ -68,9 +89,20 @@ export async function checkRouteMoves(browser, base, failures) {
       // The arrow pushed #cards, so the browser's Back returns to #collection: a push by the page map.
       await checkMove(page, `${where}, browser Back to #collection`, () => page.goBack(), failures);
       await checkMove(page, `${where}, edge swipe from #collection`, () => swipeFromLeftEdge(page), failures);
-      moves += 3;
+      // Read before the loads below, which start the page (and its count) afresh.
       const transitions = await page.evaluate(() => window.__transitions);
       const supported = await page.evaluate(() => typeof document.startViewTransition === "function");
+      await page.goto(`${base}#home`);
+      await page.waitForSelector(".view-stage h1");
+      await page.waitForTimeout(600);
+      await checkMove(page, `${where}, a link on Home to #today/jobs`, () => tapHomeLink(page), failures);
+      await page.goBack();
+      await page.waitForFunction(() => location.hash === "#home");
+      await page.reload();
+      await page.waitForSelector(".view-stage h1");
+      await page.waitForTimeout(600);
+      await checkMove(page, `${where}, Back after a reload to #today/jobs`, () => page.goBack(), failures);
+      moves += 5;
       if (motion === "reduce" && transitions) failures.push(`${where}: ${transitions} view transitions started under reduced motion`);
       if (motion !== "reduce" && supported && !transitions) failures.push(`${where}: no move ran as a view transition`);
     } catch (error) {

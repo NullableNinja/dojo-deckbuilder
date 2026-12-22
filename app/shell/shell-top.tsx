@@ -22,6 +22,10 @@ type Props = {
   sealed?: (page: PlacePage) => boolean;
 };
 
+/** The screen's name, as the top bar says it and the route announcer speaks it (app/shell/route-focus.ts). Play is titled
+ * by the format being set up (#play/tag-team reads "Tag Team", not the page's "Quick Duel"). */
+export const screenTitle = (route: SiteRoute) => (route.page === "playtest" && route.format ? formatTitle(route.format) : pageLabel(route.page));
+
 export function ShellTop({ route, match, deskOpen, brand, badge, onNavigate, onDesk, onSearch, sealed = () => false }: Props) {
   if (match) return <header className="shell-top shell-top--match">
     <button type="button" className="shell-match-tab" onClick={onDesk} aria-haspopup="dialog" aria-expanded={deskOpen} aria-controls={DESK_ID}><ShellIcon name="desk" size={16} /><b>Desk</b></button>
@@ -29,8 +33,7 @@ export function ShellTop({ route, match, deskOpen, brand, badge, onNavigate, onD
   const section = routeSection(barTabs(sealed), route);
   const root = isTabRoot(route);
   const back = backRoute(route);
-  // Play is titled by the format being set up (#play/tag-team reads "Tag Team", not the page's "Quick Duel").
-  const title = route.page === "playtest" && route.format ? formatTitle(route.format) : pageLabel(route.page);
+  const title = screenTitle(route);
   // A long name's short form, never a second name (W2-10: Fundamentals, never a second word for the exams). Home names
   // the game, as an app's first screen does; the HOME tab already says where you are (app-feel H3).
   const phoneTitle = route.page === "playtest" ? title : route.page === "home" ? GAME_NAME : pageShortLabel(route.page);

@@ -59,7 +59,7 @@ import { KEPT_ASIDE_NOTE, keepNewestToasts, ShellHold, toastWaits, useShellCosme
 import { StillBehindOverlay } from "./still-behind-overlay.ts";
 import { arriveOnPage } from "./route-focus";
 import { ShellBar } from "./shell-bar";
-import { ShellTop } from "./shell-top";
+import { screenTitle, ShellTop } from "./shell-top";
 import { CARD_VARIANT } from "../platform/agent-card-model";
 import { badgeAccount } from "../platform/agent-badge";
 import { OFFICE_STAMP, reopenedAction, type OfficeAction, type OfficeStep } from "../career/badge-office";
@@ -522,7 +522,7 @@ export default function CompanionApp() {
   useEffect(() => {
     const byPage = movedByPage.current;
     movedByPage.current = false;
-    return arriveOnPage(stageRef.current, samePage(route.page), byPage);
+    return arriveOnPage(stageRef.current, samePage(route.page), byPage, screenTitle(route));
   }, [route]);
 
   useEffect(() => { applyThemeToDocument(theme); }, [theme]);
