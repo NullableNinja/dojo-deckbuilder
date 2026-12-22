@@ -398,7 +398,8 @@ test("UX-21: Escape leaves a watch-it-back reel, playback keys stay on the repla
   assert.match(reel, /const onEscape = \(\) => \{ if \(onDismiss\) onDismiss\(\);/);
   assert.match(reel, /onCancel: \(event[^=]*=> \{ event\.preventDefault\(\); onEscape\(\); \}/);
   assert.match(reel, /className="button ghost bout-reel__skip" onClick=\{skip\}>\{skipLabel\}</);
-  assert.match(reel, /skipLabel=\{[^}]*"Skip to the end"\}/);
+  assert.match(reel, /skipLabel=\{skipLabelFor\(beats\[last\]\)\}/);
+  assert.match(reel, /const skipLabelFor = [^\n]*: "Skip to the end";/);
   const replay = read("app/replay/replay-page.tsx");
   assert.match(replay, /<div[^>]*className="replay-stage" tabIndex=\{0\}[^>]*onKeyDown=\{onKey\}>/);
   assert.doesNotMatch(replay, /<div className="replay-viewer" onKeyDown/, "Space and the arrows never leak from the speed radios or buttons");

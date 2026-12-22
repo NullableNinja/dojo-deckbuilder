@@ -14,6 +14,6 @@ type PlayMark = { seat: number; auto: boolean };
  * by hand. Your seat's, not the match's last mark: that is often the rival's answer to your finishing strike.
  */
 export function closedItYourself(matchId: string, won: boolean, marks: readonly PlayMark[], seat: number) {
-  const finishingPlay = marks.findLast((mark) => mark.seat === seat);
+  const finishingPlay = [...marks].reverse().find((mark) => mark.seat === seat);
   return won && finishingPlay?.auto === false && armed.has(matchId);
 }
