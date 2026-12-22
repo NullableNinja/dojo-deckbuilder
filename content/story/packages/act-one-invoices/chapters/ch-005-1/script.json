@@ -73,7 +73,7 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-031",
-          "text": "I was there. The clerk said I can't hear an invoice, because there's no ear on the form. Ask who told the pupil where to stand.",
+          "text": "The form calls me door equipment, so it says I can't be a witness. I was there. Ask who told the pupil where to stand.",
           "id": "m2"
         },
         {
@@ -190,7 +190,7 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-022",
-          "text": "One copy, two signatures, one round. If a second Margo turns up, save her a chair.",
+          "text": "One copy, two signatures, one round. Agent, you're Karen's hands tonight. If a second Margo turns up, save her a chair.",
           "id": "v1"
         }
       ]
@@ -230,19 +230,19 @@
         {
           "kind": "caption",
           "delivery": "minutes",
-          "text": "The Board appoints the night receptionist, me, its recording secretary. Ida, of the front desk.",
+          "text": "The Board appoints the night receptionist, me, its acting recording secretary. Ida, of the front desk.",
           "id": "w4"
         },
         {
           "kind": "caption",
           "delivery": "night_book",
-          "text": "First on the record: every bill in Act I traces to one old report and one clause, and both lead upstairs.",
+          "text": "First on the record: this season's bills all trace to one old report and one clause. Someone upstairs made both into policy.",
           "id": "w5"
         },
         {
           "kind": "line",
           "speaker": "STORY-BOARD",
-          "text": "Field Agent. You'll serve the Hearing as field clerk. Carry the docket to every demonstration, and ask each speaker to check the record.",
+          "text": "Field Agent, you'll be the Hearing's clerk. Take the record to every bout, and ask each speaker to check it.",
           "id": "w6"
         },
         {

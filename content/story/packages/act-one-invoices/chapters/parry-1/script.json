@@ -26,7 +26,7 @@
         {
           "kind": "caption",
           "delivery": "night_book",
-          "text": "11:52 p.m. A casserole dish full of invoices, left on my desk. Auntie Parry, who runs our kitchen, opens it with you, our new Field Agent.",
+          "text": "11:52 p.m. A casserole dish full of invoices, left at my desk. Auntie Parry, who feeds half the Dojo, opens it with you, our Field Agent.",
           "id": "b2",
           "onstage": [
             "DDB-CHR-CORE-001"
@@ -46,7 +46,7 @@
         },
         {
           "kind": "action",
-          "text": "Every bill comes off the Auditor's new terminal: each catch counts as a lesson. Under them, a note: “Bring the catcher to falling class. G.”",
+          "text": "Every bill comes off a new terminal upstairs: each catch counts as a lesson. Under them, a note: “Bring the catcher to falling class. G.”",
           "id": "b4",
           "onstage": [
             "DDB-CHR-CORE-001"
@@ -214,7 +214,7 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-001",
-          "text": "I hit the mat, and the mat sent no bill. Agent, read me the small print on the first one.",
+          "text": "You hit that mat for me, Agent, and the mat sent no bill. Read me the small print on the first one.",
           "id": "w1"
         },
         {
@@ -242,7 +242,7 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-014",
-          "text": "Everything, dear. That fight began with my teaspoon of mustard in your salad. The office upstairs wrote it up. Now all kindness is a bill.",
+          "text": "Everything, dear. My teaspoon of mustard started the brawl that sent that chair up. An adjuster wrote it up. Upstairs made it policy.",
           "id": "b6"
         },
         {
@@ -316,7 +316,7 @@
         {
           "kind": "caption",
           "delivery": "night_book",
-          "text": "11:40. One bill torn up, forty to go. Every one leads back to that report, and to the office upstairs. Tomorrow, the rest of the Dojo.",
+          "text": "11:40. One bill torn up, forty to go. Each leads back to that report, and to whoever upstairs made it policy. Tomorrow, the rest of us.",
           "id": "w5"
         }
       ]
@@ -340,13 +340,13 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-001",
-          "text": "Oh, you old menace. I thought you were going to catch me.",
+          "text": "Down you went for me, Agent, and nobody caught you. Good. That's half the lesson.",
           "id": "l1"
         },
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-014",
-          "text": "You did most of it yourself. Would you like a hand up, dear? You only have to ask.",
+          "text": "Would you like a hand up, Agent? You only have to ask.",
           "id": "l2"
         }
       ]

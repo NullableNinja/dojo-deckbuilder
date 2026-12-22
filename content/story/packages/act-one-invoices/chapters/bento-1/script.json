@@ -88,7 +88,7 @@
       "beats": [
         {
           "kind": "action",
-          "text": "Bento opens the recipe box. The oldest card is free lunch for the whole class, dated years before the first meal bill.",
+          "text": "Bento opens the recipe box. The oldest card is free lunch for the whole class, dated a year before the first meal bill.",
           "cue": {
             "visual": "reveal"
           },
@@ -133,7 +133,7 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-023",
-          "text": "Parry, you may serve. You may not stir or season. You may look at the dumplings if both hands stay where I can see them.",
+          "text": "Agent, you're on my side of the hatch. Parry, you may serve. You may not stir or season.",
           "id": "v1"
         }
       ]

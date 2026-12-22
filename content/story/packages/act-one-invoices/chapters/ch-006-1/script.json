@@ -182,7 +182,7 @@
         {
           "kind": "line",
           "speaker": "DDB-CHR-CORE-006",
-          "text": "One lesson, one stop, no renewal. That's the only coupon I ever printed. Agent, you may hold the sleeve.",
+          "text": "One lesson, one stop, no renewal. That's the only coupon I ever printed. Agent, you take my place on the mat; I'll hold the sleeve.",
           "id": "v1"
         }
       ]
@@ -238,7 +238,7 @@
         {
           "kind": "caption",
           "delivery": "night_book",
-          "text": "Mrs. Parry asked me to keep the mustard receipt with the Night Book. Evidence, she said, for whoever asks.",
+          "text": "Auntie Parry asked me to keep the mustard receipt with the Night Book. Evidence, she said, for whoever asks.",
           "id": "w7"
         }
       ]
