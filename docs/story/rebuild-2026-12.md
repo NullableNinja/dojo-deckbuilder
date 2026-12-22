@@ -81,7 +81,7 @@ The backstage canon (BIBLE §0) stays complete. On screen the player chases **th
 
 Then the finale asks the only question left: **can we win by their own rules?**
 
-**On-screen name budget.** The whole main line uses at most these proper nouns for its paperwork and villains: *the Night Book*, *the Minutes*, *WX-19*, *Clause 9*, *Foldwell*, *the Administrator*, *Room 6*, *the Roof Rider*, *the Temporary Auditor*, *Director Clipwell*, *Clause 12*, *the Renewal Hearing*. Everything else in the bible (Lord Leasehold's fifteen per cent, Fairly Reasonable Mutual by name, the four trading names, the undated Tuesday's mechanics) stays backstage or goes in side cases and Torn Pages, where a curious player can find it. **Rule: one new proper noun per case, at most.**
+**On-screen name budget.** The whole main line uses at most these proper nouns for its paperwork and villains: *the Night Book*, *the Minutes*, *WX-19*, *Clause 9*, *Foldwell*, *the Administrator*, *Room 6*, *the Roof Rider*, *Schedule A*, *the Temporary Auditor*, *Director Clipwell*, *Clause 12*, *the Renewal Hearing*. Everything else in the bible (Lord Leasehold's fifteen per cent, Fairly Reasonable Mutual by name, the four trading names, the undated Tuesday's mechanics) stays backstage or goes in side cases and Torn Pages, where a curious player can find it. **Rule: one new proper noun per case, at most.**
 
 **The three threads** from story-mode.md §1 stay, simplified:
 

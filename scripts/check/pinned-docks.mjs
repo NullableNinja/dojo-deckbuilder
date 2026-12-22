@@ -4,7 +4,8 @@
 // --pf-pinned-dock-height (app/shell/shell.css). Phones upright at 360, 390 and 412 and one held sideways (844x390, a
 // real viewport: never a full-page shot, which is not sideways), in light and dark, with a Level 30 save so every
 // page is open. A control fully under the dock at rest is fine; one a player has focused must never be. And a tap on the
-// canvas collar a dock paints around itself lands on the dock, never on the control the collar hides.
+// canvas collar a dock paints around itself lands on the dock, never on the control the collar hides; a dock that draws
+// its own bar (a border, or no collar) shows that bar, not the canvas backing.
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 
 export const DOCK_PAGES = ["#duel", "#fundamentals", "#today/daily", "#play", "#collection"];
@@ -45,6 +46,20 @@ function collarTap(selector) {
   return { spread: Number(spread), lands: dock.contains(hit) ? "dock" : hit ? `${hit.tagName.toLowerCase()}.${String(hit.className).split(" ")[0]}` : "nothing" };
 }
 
+/** Runs in the page: a dock that draws its own bar (a border, or no collar: --pf-pinned-collar 0px) must not wear the
+ *  shell's canvas backing, which a background a layered page sets itself loses to. Null for a plain canvas-backed dock. */
+function ownBar(selector) {
+  const dock = [...document.querySelectorAll(selector)].find((element) => getComputedStyle(element).position === "sticky" && element.getBoundingClientRect().height > 0);
+  const drawsItsOwn = dock && (parseFloat(getComputedStyle(dock).borderTopWidth) > 0 || parseFloat(getComputedStyle(dock).getPropertyValue("--pf-pinned-collar")) === 0);
+  if (!drawsItsOwn) return null;
+  const probe = document.body.appendChild(document.createElement("div"));
+  probe.style.background = "var(--pf-canvas)";
+  const canvas = getComputedStyle(probe).backgroundColor;
+  probe.remove();
+  const style = getComputedStyle(dock);
+  return { canvas: style.backgroundColor === canvas, collarShadow: /0px 0px 0px [\d.]+px/.test(style.boxShadow), background: style.backgroundColor, shadow: style.boxShadow };
+}
+
 export async function checkPinnedDocks(browser, base, failures) {
   const save = veteranSave();
   let checked = 0;
@@ -58,6 +73,8 @@ export async function checkPinnedDocks(browser, base, failures) {
       await page.waitForTimeout(600);
       const collar = await page.evaluate(collarTap, DOCKS);
       if (collar && collar.lands !== "dock") failures.push(`${width}x${height} ${theme} ${hash}: a tap on the pinned dock's painted ${collar.spread}px collar lands on ${collar.lands} behind it`);
+      const bar = await page.evaluate(ownBar, DOCKS);
+      if (bar && (bar.canvas || bar.collarShadow)) failures.push(`${width}x${height} ${theme} ${hash}: a pinned dock that draws its own bar shows the canvas backing instead (${bar.background}; ${bar.shadow})`);
       const count = await page.evaluate(inPage, [DOCKS, "count"]);
       // The last eight controls before the dock: the ones a pinned dock can hide. Focus the control before each without
       // scrolling, then Tab onto it, so the browser scrolls it into view itself.

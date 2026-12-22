@@ -56,6 +56,8 @@ export type EngineGame = {
   /** Second Printing Learned Combos (engine/combos/learned-combos.mjs): the Combos a player knows, their Momentum meter, a
    * known or offered Combo by instance, and the learning rules (null at a table without Combo learning). */
   knownCombos?(player: EngineSeat): EngineCard[]; momentum?(player: EngineSeat): number; comboCard?(instanceId: string): EngineCard | null;
+  /** A card's effect program (Second Printing), read for what it prints, never run. */
+  program?(card: EngineCard): unknown;
   comboRules?: { momentum: { cap: number }; known: { max: number }; draft?: { offers: number } | null } | null;
   /** Tempo (engine/tempo.mjs): the Speeds Honor read to lock this round's order, whether a fighter holds Tempo this
    * round, and what it would give a strike against a fighter. */
@@ -69,7 +71,7 @@ export type SessionMode = "quick-duel" | "standard-clash" | "tag-team" | "dojo-d
 export type EventContext = { title: string; badge?: string; facts: { label: string; value: string }[] };
 
 /** engine/positions.mjs's Position: where a game starts (a Kata Problem, a Field Test bout, a Daily Bout challenge). */
-export type SeatPosition = { hp?: number; maxHp?: number; hpBonus?: number; focus?: number; xp?: number; hand?: string[]; addHand?: string[]; equipment?: string[]; deckTop?: string[]; discard?: string[]; deck?: string[]; remove?: string[]; redeal?: boolean; combos?: string[] };
+export type SeatPosition = { hp?: number; maxHp?: number; hpBonus?: number; focus?: number; xp?: number; hand?: string[]; addHand?: string[]; equipment?: string[]; deckTop?: string[]; discard?: string[]; deck?: string[]; remove?: string[]; redeal?: boolean; combos?: string[]; momentum?: number };
 export type SeatedPosition = { round?: number; scene?: string[]; seats?: SeatPosition[] };
 
 export type SessionSetup = {

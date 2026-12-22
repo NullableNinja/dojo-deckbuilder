@@ -23,7 +23,7 @@
 
   /* The dice: the loudest thing on the page after the launch button. */
   .play-random { display: inline-flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 18px 8px 10px; border: 2px solid var(--pf-ink); border-radius: var(--pf-radius-small); background: var(--pf-action); color: var(--pf-on-blue); box-shadow: 4px 4px 0 var(--pf-ink); cursor: pointer; transition: transform .12s ease, box-shadow .12s ease; }
-  .play-random:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--pf-ink); }
+  @media (hover: hover) { .play-random:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--pf-ink); } }
   .play-random:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--pf-ink); }
   .play-random:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
   .play-random__text { display: grid; text-align: left; }
@@ -40,7 +40,7 @@
   /* Fighter cabinet */
   .play-roster__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
   .play-fighter { position: relative; display: grid; grid-template-rows: auto auto auto; gap: 4px; min-width: 0; padding: 6px 6px 8px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface); color: var(--pf-ink); text-align: left; cursor: pointer; transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease; }
-  .play-fighter:hover { transform: translateY(-2px); border-color: var(--pf-ink); box-shadow: 0 4px 0 var(--pf-line-strong); }
+  @media (hover: hover) { .play-fighter:hover { transform: translateY(-2px); border-color: var(--pf-ink); box-shadow: 0 4px 0 var(--pf-line-strong); } }
   .play-fighter:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
   .play-fighter.is-picked { border: 2px solid var(--pf-action); box-shadow: 3px 3px 0 var(--pf-action); }
   .play-fighter__art { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 3px; background: var(--pf-surface-dim); }
@@ -48,7 +48,7 @@
   .play-fighter__name { overflow: hidden; font-size: 11px; font-weight: 800; line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; }
   /* A ready fighter is its character card (app/cards/character-card.tsx): the button is the card's own box. */
   .play-fighter--card { display: block; padding: 0; border: 0; border-radius: 11px; background: none; }
-  .play-fighter--card:hover { border: 0; box-shadow: none; }
+  @media (hover: hover) { .play-fighter--card:hover { border: 0; box-shadow: none; } }
   .play-fighter--card.is-picked { border: 0; box-shadow: none; outline: 3px solid var(--pf-action); outline-offset: 3px; }
   .play-fighter--card:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
   .play-fighter__mark { position: absolute; top: 2px; right: 2px; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--pf-canvas); border-radius: 50%; background: var(--pf-action); color: var(--pf-canvas); font-size: 12px; }
@@ -79,7 +79,7 @@
   .play-slot__face b { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
   .play-slot__face small { color: var(--pf-muted); font-size: 10px; }
   .play-slot__remove { width: 44px; border: 0; border-left: 1px solid var(--pf-line); background: transparent; color: var(--pf-muted); font-size: 18px; cursor: pointer; }
-  .play-slot__remove:hover { color: var(--pf-action); }
+  @media (hover: hover) { .play-slot__remove:hover { color: var(--pf-action); } }
   .play-slot__empty { align-self: center; padding: 0 10px; color: var(--pf-faint); font-family: var(--pf-mono); font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
   .play-slot__face:focus-visible, .play-slot__remove:focus-visible { outline: 2px solid var(--pf-focus); outline-offset: -2px; }
 
@@ -118,14 +118,14 @@
   .play-team__name b { font-size: 12px; }
   .play-team__name small { overflow: hidden; color: var(--pf-muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
   .play-team__remove { width: 40px; border: 0; border-left: 1px solid var(--pf-line); background: transparent; color: var(--pf-muted); font-size: 16px; cursor: pointer; }
-  .play-team__remove:hover { color: var(--pf-action); }
+  @media (hover: hover) { .play-team__remove:hover { color: var(--pf-action); } }
   .play-team__load:focus-visible, .play-team__remove:focus-visible { outline: 2px solid var(--pf-focus); outline-offset: -2px; }
   .play-teams__empty { margin: 0; color: var(--pf-muted); font-size: 11px; }
 
 
   /* ---- Mystery fighters ------------------------------------------------------------------------------- */
   .play-fighter--mystery { border-style: dashed; background: var(--pf-surface-dim); color: var(--pf-muted); }
-  .play-fighter--mystery:hover { border-color: var(--pf-line-strong); box-shadow: none; transform: none; }
+  @media (hover: hover) { .play-fighter--mystery:hover { border-color: var(--pf-line-strong); box-shadow: none; transform: none; } }
   .play-fighter--mystery .play-fighter__art { position: relative; background: repeating-linear-gradient(135deg, var(--pf-surface-dim) 0 8px, var(--pf-surface) 8px 16px); }
   .play-fighter--mystery .play-fighter__art img { filter: brightness(0); opacity: .42; user-select: none; pointer-events: none; }
   :root[data-theme="dark"] .play-fighter--mystery .play-fighter__art img { filter: brightness(0) invert(1); opacity: .16; }
@@ -160,7 +160,7 @@
   .play-tabs { display: grid; grid-template-columns: 168px minmax(0, 1fr); height: min(560px, 64vh); }
   .play-tabs__list { display: grid; align-content: start; gap: 2px; padding: 12px 8px; border-right: 1px solid var(--pf-line); background: var(--pf-surface); }
   .play-tabs__list button { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--pf-radius-small); background: transparent; color: var(--pf-ink-soft); font-size: 13px; font-weight: 800; text-align: left; cursor: pointer; }
-  .play-tabs__list button:hover { background: var(--pf-surface-raised); color: var(--pf-ink); }
+  @media (hover: hover) { .play-tabs__list button:hover { background: var(--pf-surface-raised); color: var(--pf-ink); } }
   .play-tabs__list button[aria-selected="true"] { background: var(--pf-ink); color: var(--pf-canvas); box-shadow: 3px 3px 0 var(--pf-action); }
   .play-tabs__list button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 1px; }
   .play-tabs__list em { min-width: 20px; padding: 1px 6px; border-radius: 999px; background: var(--pf-action); color: var(--pf-canvas); font-size: 10px; font-style: normal; text-align: center; }
@@ -173,7 +173,7 @@
 
   .play-choice-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
   .play-choice-cards button { position: relative; display: grid; gap: 4px; min-height: 104px; padding: 12px; border: 2px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface); color: var(--pf-ink); text-align: left; cursor: pointer; }
-  .play-choice-cards button:hover { border-color: var(--pf-ink); }
+  @media (hover: hover) { .play-choice-cards button:hover { border-color: var(--pf-ink); } }
   .play-choice-cards button[aria-checked="true"] { border-color: var(--pf-action); box-shadow: 4px 4px 0 var(--pf-action); }
   .play-choice-cards button[aria-checked="true"]::after { content: "✓"; position: absolute; top: 8px; right: 10px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--pf-action); color: var(--pf-canvas); font-size: 12px; }
   .play-choice-cards button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
@@ -188,10 +188,10 @@
   /* The Forge Five row: a brass-ruled switch (the player's own cards in the Market) and its link to the Card Forge. */
   .play-forge-five { display: grid; margin-top: 12px; border: 1px solid var(--pf-line); border-left: 4px solid var(--pf-brass); border-radius: var(--pf-radius-small); background: var(--pf-surface); }
   .play-forge-five__edit { justify-self: start; margin: 0 12px 8px; }
-  .play-switch:hover { background: var(--pf-surface-raised); }
+  @media (hover: hover) { .play-switch:hover { background: var(--pf-surface-raised); } }
   .play-switch:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: -3px; }
   .play-switch[aria-disabled="true"] { cursor: not-allowed; }
-  .play-switch[aria-disabled="true"]:hover { background: transparent; }
+  @media (hover: hover) { .play-switch[aria-disabled="true"]:hover { background: transparent; } }
   .play-switch[aria-disabled="true"] .play-switch__text b { color: var(--pf-muted); }
   .play-switch[aria-disabled="true"] .play-switch__track { opacity: .45; border-style: dashed; }
   .play-switch__text { display: grid; gap: 2px; }
@@ -246,7 +246,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .play-random, .play-fighter, .play-switch__track, .play-switch__track i { transition: none; }
-    .play-fighter:hover, .play-random:hover { transform: none; }
+    @media (hover: hover) { .play-fighter:hover, .play-random:hover { transform: none; } }
   }
   @keyframes play-die-roll {
     0% { transform: rotate(0) scale(1); }
@@ -266,7 +266,7 @@
   .play-resume-row__text b { font: 700 13px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
   .play-resume-row__text span { color: var(--pf-ink-soft); font-size: 14px; }
   .play-resume-row__go { display: inline-flex; align-items: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 14px; border: 2px solid var(--pf-blue); border-radius: var(--pf-radius); color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); font: 700 14px/1 var(--pf-label); letter-spacing: .04em; text-decoration: none; }
-  .play-resume-row__go:hover { box-shadow: 3px 3px 0 var(--pf-blue); }
+  @media (hover: hover) { .play-resume-row__go:hover { box-shadow: 3px 3px 0 var(--pf-blue); } }
   .play-resume-row__go:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 }
 

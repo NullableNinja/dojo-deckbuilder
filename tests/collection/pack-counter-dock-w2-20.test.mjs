@@ -9,8 +9,10 @@ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "
 const counter = read("app/collection/pack-counter.tsx");
 const css = read("app/collection/pack-counter.css");
 
-test("the open button is the page's pinned action", () => {
-  assert.match(counter, /className=\{`button primary pack-counter-open pf-pinned-cta\$\{/);
+test("the open button is the page's pinned action, or a phone screen's action row (app feel #1)", () => {
+  assert.match(counter, /className=\{`button primary pack-counter-open\$\{pinned \? " pf-pinned-cta" : ""\}\$\{/);
+  assert.match(counter, /\{inHero && <OpenButton action=\{action\} onAct=\{onAct\} pinned \/>\}/, "in the hero it pins as before");
+  assert.match(counter, /<PfScreen action=\{<OpenButton action=\{action\} onAct=\{act\} \/>\}>/, "on a phone screen it is the action row, never pinned");
 });
 
 test("phones pin it at the shared bottom, upright and on their side; the hero clips instead of hiding", () => {
