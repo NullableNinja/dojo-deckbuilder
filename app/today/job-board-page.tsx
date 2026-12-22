@@ -12,7 +12,7 @@ import { FighterPickerChip } from "../ui/fighter-picker-chip";
 import { matchTable } from "../result/match-edition";
 import { BACKUP_LOSSES, BACKUP_TEAM_SIZE, BOARD, boardDay, contractById, dayBoard, IN_TRAY_DAYS, isEpilogue, readJobs, rerollFor, RETRY_FOCUS, shiftDay, tierOf } from "./job-board";
 import { bonusClauseOf, contractSetup, twistLines } from "./job-bout";
-import { BONUS_CLAUSE_PAY, feeLabel, FULL_BOARD_BONUS, grantWords, PUNCH_PRIZE } from "./job-pay";
+import { BONUS_CLAUSE_BY_HAND_ONLY, BONUS_CLAUSE_PAY, feeLabel, FULL_BOARD_BONUS, grantWords, PUNCH_PRIZE } from "./job-pay";
 import { jobsForClient, PUNCHES_PER_CARD, tallyJobs, TRUST_JOBS, type JobProgress } from "./job-progress";
 import { COSMETICS, requirementLabel } from "../collection/cosmetics";
 import { OFFERS_AUTO } from "../play/launch-queue";
@@ -27,6 +27,7 @@ import { visitStorage } from "../platform/save-store";
 import { currentWorldFlags } from "../story/world-state.ts";
 import { DetailModal } from "../ui/detail-modal";
 import { PageTabs, type PageTab } from "../ui/page-tabs";
+import { AutoPayLine } from "../career/auto-pay-line";
 
 type Card = { catalogId: string; name: string };
 const CARDS = (cardsJson as unknown as { cards: Card[] }).cards;
@@ -99,7 +100,8 @@ function TeamBackup({ posting, fighters, onConfirm, onClose }: { posting: Postin
 function bonusTerm(posting: Posting) {
   const clause = bonusClauseOf(posting.contract);
   if (!clause) return null;
-  const pay = Object.keys(BONUS_CLAUSE_PAY).length ? `: ${grantWords(BONUS_CLAUSE_PAY)} with the fee, when you fight it yourself` : "";
+  // Only "when you fight it yourself" while the rule says so (byHandOnly): Auto meeting it is paid too (owner, Dec 17).
+  const pay = Object.keys(BONUS_CLAUSE_PAY).length ? `: ${grantWords(BONUS_CLAUSE_PAY)} with the fee${BONUS_CLAUSE_BY_HAND_ONLY ? ", when you fight it yourself" : ""}` : "";
   return `Bonus clause: ${clause.label}${pay}`;
 }
 
@@ -173,6 +175,7 @@ function ContractRow({ posting, today, fighterId, chooseFighter, expanded, rerol
         </ul>
         <button type="button" className="button primary job-start" onClick={needsFighter ? chooseFighter : take}>{needsFighter ? "Choose another fighter" : action}</button></div>
         <FeeForecast posting={posting} />
+        {!posting.done && <AutoPayLine className="job-auto-pay" />}
       </div>}
   </article>;
 }
