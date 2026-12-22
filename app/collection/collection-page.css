@@ -13,7 +13,7 @@
   .collection-recent ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(7px, 2vw, 18px); max-width: 620px; margin: 0; padding: 0; list-style: none; }
   .collection-recent li { min-width: 0; }
   .collection-recent a { display: grid; align-content: start; gap: 6px; min-height: 44px; padding: 3px; border-radius: 4px; color: var(--pf-ink); text-decoration: none; }
-  .collection-recent a:hover { background: var(--pf-surface); }
+  @media (hover: hover) { .collection-recent a:hover { background: var(--pf-surface); } }
   .collection-recent a b { font-size: clamp(12px, 2.3vw, 16px); line-height: 1.2; overflow-wrap: anywhere; }
   .collection-recent-card { aspect-ratio: 5 / 7; overflow: hidden; border: 1px solid var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface-dim); }
   .collection-recent-card > img { display: block; width: 100%; height: 100%; object-fit: cover; }

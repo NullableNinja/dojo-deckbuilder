@@ -1,0 +1,11 @@
+/* The card fan (app/mat/card-fan.tsx): the cards stand side by side on the mat's classic fan arc (--fan-r and --fan-drop
+   from app/mat/hand-layouts.ts fanSlots), each turning about a point below the row. They fan up into place once, unless
+   motion is reduced (the system setting or the in-app one): then they are simply there, still tilted. Layout only: the
+   cards keep their own paper, ink and ember, so light and dark come from their tokens. */
+.card-fan { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 10px 0 14px; padding: 4px 6px 0; list-style: none; }
+.card-fan__slot { display: grid; min-width: 0; transform: translateY(var(--fan-drop)) rotate(var(--fan-r)); transform-origin: 50% 100%; }
+.card-fan__slot:focus-within { z-index: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) .card-fan__slot { animation: card-fan-up .32s cubic-bezier(.2, .9, .3, 1.1) both; animation-delay: calc(var(--fan-i) * 60ms); }
+}
+@keyframes card-fan-up { from { opacity: 0; transform: translateY(28px) rotate(0deg); } }

@@ -33,7 +33,7 @@
   :is(.term-slip, .term-sheet) b { color: var(--pf-ink); font-family: var(--pf-display); font-weight: 400; line-height: 1.05; text-transform: uppercase; }
   .term-slip b { font-size: 19px; }
   .term-slip-open { justify-self: start; min-height: 44px; padding: 0 2px; color: var(--pf-ink); background: none; border: 0; font: 700 13px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
-  .term-slip-open:hover { color: var(--pf-action-text); }
+  @media (hover: hover) { .term-slip-open:hover { color: var(--pf-action-text); } }
   .term-slip-open:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
   @media (prefers-reduced-motion: no-preference) {
     :root:not([data-motion="reduced"]) .term-slip { animation: term-slip-in .14s ease-out; }

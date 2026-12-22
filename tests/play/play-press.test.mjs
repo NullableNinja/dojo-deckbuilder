@@ -23,6 +23,6 @@ test("the fight button presses on touch and keeps its tilt", () => {
   assert.match(css, /\.bout-fight:hover \{ translate: -2px -3px;/, "the lift uses translate, not a second transform");
   assert.match(css, /\.bout-fight:active \{ translate: 3px 4px; box-shadow: 1px 1px 0 var\(--pf-stage-edge\); transition-duration: 60ms; \}/);
   assert.match(css, /@media \(hover: none\), \(pointer: coarse\) \{ \.bout-fight:hover:not\(:active\) \{ translate: none;/);
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.bout-fight:hover, \.bout-fight:active \{ translate: none; \} \}/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.bout-fight:active \{ translate: none; \} @media \(hover: hover\) \{ \.bout-fight:hover \{ translate: none; \} \} \}/, "still still under reduced motion; the hover half only where hover exists (app feel #5)");
   assert.doesNotMatch(css, /\.bout-fight:hover \{ transform:/);
 });

@@ -240,7 +240,7 @@ export function incomingAttack(game: EngineGame, human: number): EngineCard | nu
 
 const CHOICE_TITLE: Record<string, string> = {
   escalation: "Escalated to HR", defense: "Defend or take the hit", reaction: "Play a Reaction?", "denied-attack": "DENIED: pay or cancel", "status-reward": "Choose your payout", "card-boxed": "Card returned to the box", reversal: "Reversal window", "attack-zone": "Declare the zone",
-  "card-movement": "Choose a card", "cycle-discard-draw": "Discard to draw?", "deck-look": "Choose from the revealed cards",
+  "card-movement": "Choose a card", "cycle-discard-draw": "Discard to draw?", "field-prep": "Field Prep: redraw a card?", "deck-look": "Choose from the revealed cards",
   "discard-or-destroy": "Discard or destroy", "equipment-toggle": "Choose Equipment", "hit-choice": "Choose the hit effect",
   "incoming-attack-choice": "Answer the incoming Attack", "zone-choice": "Choose a zone", structured: "Resolve the printed effect",
   "sp-declare-use": "Use an item as you attack?", "combo-window": "Use a Combo?", "sp-costed-purchase": "Pay for the purchase",
@@ -425,11 +425,13 @@ type MatPreviews = {
 type Part = { label: string; value: number };
 const partsText = (parts: Part[] = []) => parts.map((part) => `${part.label} ${part.value > 0 ? "+" : ""}${part.value}`).join(" · ");
 
-function breakdownText(strike: { attackParts?: Part[]; blockParts?: Part[]; prevented?: number }) {
+function breakdownText(strike: { attackParts?: Part[]; blockParts?: Part[]; prevented?: number; lastStand?: number }) {
   const attack = partsText(strike.attackParts);
   const block = partsText(strike.blockParts);
   const prevented = strike.prevented ? ` · prevents ${strike.prevented}` : "";
-  return `${attack || "no Attack"} vs ${block || "no Defense"}${prevented}`;
+  // Last Stand's saved damage is its own line, never counted as damage the Defense prevented.
+  const lastStand = strike.lastStand ? ` · Last Stand saves ${strike.lastStand}` : "";
+  return `${attack || "no Attack"} vs ${block || "no Defense"}${prevented}${lastStand}`;
 }
 
 function attackLine(preview: any): PreviewLine {
