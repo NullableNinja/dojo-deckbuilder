@@ -21,7 +21,7 @@ import { fightLog, fightLogEntries } from "./fight-log.ts";
 import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
 import { KnownCombosSheet, LoadoutPanel } from "../play/loadout-panel";
 import { LiveBossRun } from "../play/boss-run-brief";
-import { BEAT_GAP_MS, beatLength } from "./pose-sequence.ts";
+import { BEAT_GAP_MS, beatLength, botWait } from "./pose-sequence.ts";
 import { beltRequirements, stripeStatus } from "../career/belt-progress.ts";
 import { arenaCardDecor } from "./arena-card-fx";
 import { arenaMomentsIn } from "./arena-moment";
@@ -418,7 +418,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   // has played out: a hit, block or K.O. is seen whole, then a short rest, then the next move.
   // (After the effects reader below, so a beat that just started is already counted.)
   useEffect(() => {
-    const wait = Math.max(reducedMotion ? 150 : 650, beatUntil.current - performance.now() + (reducedMotion ? 0 : BEAT_GAP_MS));
+    const wait = botWait(beatUntil.current - performance.now(), reducedMotion);
     if (sceneReveal) return;
     // A friend who is not at this device may have left standing orders for their defense windows.
     const standing = !over && game.pendingChoice && game.pendingChoice.playerId !== HUMAN && autoChoice ? autoChoice(game, game.pendingChoice) : null;

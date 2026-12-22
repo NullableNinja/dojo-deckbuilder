@@ -11,7 +11,8 @@ import { passesFilter, useOwnershipFilter } from "./collection-filter";
 import { cardId, cardName, collectionSeriesName, CollectionCardArt, libraryRoute, seriesKeys, useCollectionFaces } from "./collection-shelf";
 import { OwnershipFilterChips } from "./ownership-filter-chips";
 import { OwnershipMark, ownershipClass, ownershipLabel } from "./ownership-mark";
-import { navigate, serializeRoute } from "../shell/routing";
+import { serializeRoute } from "../shell/routing";
+import { ModeButton } from "../play/mode-link";
 import { certificateLabel } from "./series-certificates";
 import { useCareer } from "../career/use-career";
 import { refinableCards, refinementKey } from "../forge/workshop";
@@ -67,7 +68,7 @@ export function SeriesBinder({ series, state, preview = false }: { series: Serie
     <footer className="series-binder-foot">
       {series.rewards.length > 0 && <div><h3>{series.complete ? "Paid on completion" : "Completing it pays"}</h3><ul>{series.rewards.map((reward, index) => <li key={`${reward.kind}-${index}`}>{certificateLabel(reward)}</li>)}</ul></div>}
       {improved > 0 && <p><span aria-hidden="true">★ </span>{improved} {improved === 1 ? "card" : "cards"} in this series {improved === 1 ? "is" : "are"} improved with a Gold Star: {improved === 1 ? "it shows" : "they show"} the improved number and the ★ mark.</p>}
-      {refinable > 0 && <p>{refinable}{improved > 0 ? " more" : ""} of your {refinable === 1 ? "card" : "cards"} from this series can be improved with a Gold Star in the Forge. <button type="button" className="text-link" onClick={() => navigate({ page: "forge", screen: "improve" })}>Improve a card →</button></p>}
+      {refinable > 0 && <p>{refinable}{improved > 0 ? " more" : ""} of your {refinable === 1 ? "card" : "cards"} from this series can be improved with a Gold Star in the Forge. <ModeButton route={{ page: "forge", screen: "improve" }} className="text-link">Improve a card →</ModeButton></p>}
     </footer>
   </section>;
 }

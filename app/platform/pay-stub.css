@@ -1,0 +1,10 @@
+/* The Pay stub's lines in the Field Agent card (app/platform/pay-stub-panel.tsx): a payroll slip, one ruled line per
+   currency, the amount right-aligned in mono. Tokens only, both themes. */
+@layer components {
+  .pay-stub-lede { margin: 0 0 8px; color: var(--pf-ink-soft); font-size: 13px; line-height: 1.45; }
+  .pay-stub-lines { display: grid; margin: 0; border-top: 1.5px solid var(--pf-line-strong); }
+  .pay-stub-line { display: grid; gap: 2px; padding: 8px 0; border-bottom: 1px dashed var(--pf-line); }
+  .pay-stub-line dt { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: var(--pf-ink); font-size: 14px; }
+  .pay-stub-amount { color: var(--pf-ink); font: 700 14px/1 var(--pf-mono); }
+  .pay-stub-line dd { margin: 0; color: var(--pf-ink-soft); font-size: 13px; line-height: 1.4; }
+}

@@ -15,6 +15,7 @@ import type { TurnSplit } from "../result/merit-split.ts";
 import { saveKey, saveStorage } from "../platform/save-store.ts";
 import { autoStyleRecord, legacyAutoStyleRecord } from "../platform/save-manifest.ts";
 import { softFailure } from "../platform/soft-failure.ts";
+import { BOT_THINK_MS } from "./pose-sequence.ts";
 
 /** The calls these records need; app/platform/save-store.ts provides them in the browser, a test hands in its own. */
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
@@ -123,8 +124,7 @@ export const AUTO_SPEEDS: readonly AutoSpeed[] = [1, 2, 4];
 /** One Auto decision at 1×: the chosen card stands up for AUTO_STAND_MS, then it is played. */
 export const AUTO_BEAT_MS = 900;
 export const AUTO_STAND_MS = 400;
-/** The computer opponent's own floor between moves (app/mat/match-table.tsx), divided by the speed while Auto plays. */
-const COMPUTER_FLOOR_MS = 650;
+/** The computer opponent's own floor between moves is the mat's quiet-step think (BOT_THINK_MS), divided by the speed. */
 
 /**
  * How long the mat waits before the next step while Auto holds the seat. Auto's own step waits a whole Auto beat; the
@@ -132,7 +132,7 @@ const COMPUTER_FLOOR_MS = 650;
  * plus the gap after it. Every wait is divided by the speed.
  */
 export function autoWait({ speed, beatLeft, gap, autoToAct }: { speed: AutoSpeed; beatLeft: number; gap: number; autoToAct: boolean }) {
-  const floor = (autoToAct ? AUTO_BEAT_MS : COMPUTER_FLOOR_MS) / speed;
+  const floor = (autoToAct ? AUTO_BEAT_MS : BOT_THINK_MS) / speed;
   return Math.round(Math.max(floor, Math.max(0, beatLeft) + gap / speed));
 }
 

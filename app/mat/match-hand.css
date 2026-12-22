@@ -223,6 +223,9 @@
 }
 .qd-action-pill .qd-pill-primary:hover { color: #fffaf0; background: var(--pf-action-deep); }
 .qd-action-pill .qd-pill-secondary { flex: 1 1 auto; }
+/* A mat button pressed while its move runs after the paint (app/mat/press-then-run.ts): one still pose for the dock, the
+   table pill, a decision sheet and the Ascend desk, settled into its shadow. The K.O. beat's Skip has its own (ko-beat.css). */
+:is(.phone-mat .pm-dock-buttons > button, .qd-action-pill button, .qd-choice button, .pm-desk-foot button, .pm-desk-buy)[data-pressing] { translate: 2px 3px; box-shadow: none; border-color: var(--pf-action); transition: none; }
 .qd-action-pill .qd-pill-secondary:hover, .qd-action-pill-extras button:hover { border-color: var(--pf-action); }
 /* "Take the hit" carries what taking it costs, as a second line of the button (and of its name). */
 .qd-action-pill button.has-preview { display: grid; justify-items: center; align-content: center; gap: 1px; padding-block: 4px; line-height: 1.05; }
