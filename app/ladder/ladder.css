@@ -202,7 +202,7 @@
   .field-page--run .field-offer span:not(.field-offer-mark, .field-offer-cost) { -webkit-line-clamp: 3; }
   /* "Ask me on boons" handed a boon back (app/ladder/field-offers.tsx): the three offers fan up as cards, three to a row
      in thumb reach, art above the words (app/mat/card-fan.css sets the arc). */
-  .field-page--run .field-offers-fan .field-offer { grid-template-columns: minmax(0, 1fr); padding: 8px 7px; }
+  .field-page--run .field-offers-fan .field-offer { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; align-content: start; padding: 8px 7px; }
   .field-page--run .field-offers-fan .field-offer img, .field-page--run .field-offers-fan .field-offer-mark { grid-row: auto; height: 48px; }
   .field-page--run .field-offers-fan .field-offer b { font-size: 14px; }
   .field-page--run .field-offers-fan .field-offer span:not(.field-offer-mark, .field-offer-cost) { font-size: 12.5px; }
