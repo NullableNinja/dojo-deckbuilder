@@ -1,0 +1,789 @@
+[
+  {
+    "id": "ch-007-1-c01-seven-thousand",
+    "title": "Seven Thousand Hits",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-007-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "TEST LOG, UNIT C-07. HITS TAKEN: 7,000. HITS REQUESTED: 0. NOTES: SUBJECT POLITE THROUGHOUT."
+      }
+    ],
+    "options": [
+      {
+        "label": "Add a column for “asked”",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Keep the log for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-007-1-c02-plaque",
+    "title": "The Plaque",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-007-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“There's a plaque for the wall I landed against. The wall got a plaque. I got a dent. I'm not bitter. I'm dented.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Make C-07 a plaque of its own",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Measure the dent for the file",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-007-1-c03-stop-card",
+    "title": "One Stop Card",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-007-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "On the lab door, in careful capitals: “IF THE DUMMY SAYS STOP, THE TEST IS OVER. THIS MEANS YOU. —C-07”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Underline “this means you”",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Make a second copy for the sponsor",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-007-1-c04-heat-trial",
+    "title": "Heat Trial, Pending",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-007-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Heat trial: subject C-07. Accelerant: Mr. Broski. Spectators: welcome. Subject: notified."
+      }
+    ],
+    "options": [
+      {
+        "label": "Mark “notified” as “asked”, then wait",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Take it up with the sponsor's man",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-007-1-c05-lab-coat",
+    "title": "A Lab Coat, Unattended",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-007-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "“Whose coat is this?” “The sponsor's.” “Why is it hanging on the dummy?” “It's the only thing in here that stands still.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Move the coat to a hook",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Check its pockets for the order",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-007-1-c06-crumple-zone",
+    "title": "Crumple Zone",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-007-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“My knee was built to crumple. It's very good at it. I'd like it to be good at something else now.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Tape the knee, gently",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Ask what else it would like to be good at",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-007-1-c07-seat-belt",
+    "title": "A Miniature Seat Belt",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-007-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "C-07 left a miniature seat belt on my desk. There was nothing for it to hold. I buckled it anyway."
+      }
+    ],
+    "options": [
+      {
+        "label": "Buckle it round the Night Book",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Give it back to C-07",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-007-1-c08-auditor-sale",
+    "title": "Just Reconciling",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-007-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“Just reconciling! Equipment that's been sold can't also be a member. Can it? I'd love someone to tell me it can.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Tell the Auditor it can",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.auditor-told-member"
+          }
+        ]
+      },
+      {
+        "label": "Hand over the sale page",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-007-1-c09-graph",
+    "title": "The Graph",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-007-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "SPONSOR PREVIEW: the heat data will be spectacular. A graph will be produced. The graph will be the subject."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pin “no thank you” over the graph",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          }
+        ]
+      },
+      {
+        "label": "Walk the long way round the poster",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "rest"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-007-1-c10-consent-box",
+    "title": "The Consent Box",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-007-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes. Consent on file: one tick, one box. Signature: none. Witness: the box."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask the Board who ticked it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.asked-who-ticked"
+          }
+        ]
+      },
+      {
+        "label": "Ask the box to stand up",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-007-1-c11-practice-dummy",
+    "title": "Practice Dummy Wanted",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "ch-007-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "A pupil asks if they can practise on C-07. C-07 says, “Yes. Ask me again next time too.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar with the pupil yourself",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Write the rule on the board",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-007-1-c12-fan-stops",
+    "title": "The Fan Stops",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "ch-007-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Half past one. The lab fan stopped mid-note because C-07 asked it to. I wrote down the quiet."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave the quiet as it is",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Note the time for the Board",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ch-007-1-c13-interesting-dent",
+    "title": "The Interesting Dent",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-007-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "“I remember every dent but one. That one I got on a Tuesday with no date on it.”"
+      },
+      {
+        "delivery": "cast",
+        "text": "C-07 won't say more. Not yet."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave the dent alone",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.c07-tuesday-dent"
+          }
+        ]
+      },
+      {
+        "label": "Ask which Tuesday",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-007-1-c14-do-nothing",
+    "title": "Trial: Do Nothing",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-007-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "New on the lab calendar: “DO NOTHING. 12 minutes. Subject: C-07. Requested by: C-07.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep the slot clear",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Book yourself the next slot",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-007-1-c15-warm-pen",
+    "title": "A Warm Pen",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-007-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Mr. Broski lent me a pen. It is warm. I have decided not to ask why."
+      }
+    ],
+    "options": [
+      {
+        "label": "Write with it anyway",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Let it cool on the windowsill",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-007-1-c16-two-pages",
+    "title": "Two Pages for One Test",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "ch-007-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "LAB PRINTER: PAGE 1, TEST STOPPED. PAGE 2, TESTING TIME BILLED AFTER STOP."
+      }
+    ],
+    "options": [
+      {
+        "label": "Tear off page two",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Keep both for the Board",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-007-1-c17-sponsor-rep",
+    "title": "The Sponsor's Rep",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "ch-007-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "The sponsor's rep would like a word with the subject. The rep has brought a flame-proof suit, for himself."
+      }
+    ],
+    "options": [
+      {
+        "label": "Meet the rep on the mat",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Send back the suit",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "ch-007-1-c18-staple-holes",
+    "title": "Three Small Holes",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "ch-007-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "On the corner of C-07's recall notice: three staple holes in a row. Davey's clamp order has the same three."
+      }
+    ],
+    "options": [
+      {
+        "label": "Lay the two sheets together",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.staple-holes-matched"
+          }
+        ]
+      },
+      {
+        "label": "File them in the same folder",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  }
+]
