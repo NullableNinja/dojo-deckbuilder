@@ -14,7 +14,6 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type Rea
 import { careerStore, economy, type Payroll } from "../career/career";
 import { clearanceGoalLabel } from "../career/clearance-words";
 import { plural, rewardLabel } from "../career/career-labels";
-import { ClearanceEarned } from "../career/reward-amounts";
 import { CharacterCard, characterArt, type CharacterCardData } from "../cards/character-card";
 import { PayrollReceipt, PayrollSlip, refusalWords } from "../career/career-payroll";
 import { healthTier } from "../ui/hp-words.ts";
@@ -26,7 +25,6 @@ import { KoBeat } from "../mat/ko-beat";
 import { KoComic } from "../replay/ko-comic";
 import type { KoStory } from "../replay/ko-story.ts";
 import { levelMeritOf } from "./payroll-reveal";
-import { timesheetUsageWords } from "../career/timesheet-words";
 import { eventReturn, matchLabel } from "./match-events";
 import type { EngineGame, EngineSession, SavedSession } from "../mat/engine-session";
 import type { FiledMatch } from "./match-filing";
@@ -99,9 +97,12 @@ function TileIcon({ tile }: { tile: ResultTile }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>;
 }
 
+/** The stamp's middle word steps down a size past three letters: the impact face is wide, and "OPEN" spilled its ring. */
+const longStampWord = (word: string) => word.replace(/[^A-Za-z]/g, "").length > 3;
+
 function Stamp({ stamp }: { stamp: ResultStamp }) {
-  return <span className="mr-stamp" data-shape={stamp.shape} data-tone={stamp.tone} data-long={stamp.mid.length > 7 || undefined} aria-hidden="true">
-    <span>{stamp.top}</span><b>{stamp.mid}</b><span>{stamp.bottom}</span>
+  return <span className="mr-stamp" data-shape={stamp.shape} data-tone={stamp.tone} data-long={longStampWord(stamp.mid) || undefined} aria-hidden="true">
+    <span>{stamp.top}</span><b>{stamp.mid}</b>{stamp.bottom && <span>{stamp.bottom}</span>}
   </span>;
 }
 
@@ -166,7 +167,7 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
   const view = resultView({
     kind, eventName: label, returnTo, won, friendly, allAuto, firstPack: firstPack.offered,
     // The K.O. Poster draws the knockout's two fighters at any seat count (app/replay/ko-poster-model.ts posterSeats).
-    comic: Boolean(story), sensei: hasReview, replay: Boolean(onWatch || code), round: game.round, opponent: them.character.name, caseNo: caseNumber(matchId),
+    comic: Boolean(story), sensei: hasReview, replay: Boolean(onWatch || code), round: game.round, opponent: them.character.name,
   });
   const [claimed, setClaimed] = useState<ClaimedPrimary | null>(null);
   const [folded, fold] = useFoldedPays();
@@ -209,6 +210,9 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
   useEffect(() => { const timer = window.setTimeout(() => setAnnounce(live), 250); return () => window.clearTimeout(timer); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const themArt = characterArt(them.character as unknown as CharacterCardData);
+  // Who says the winner's line: their portrait starts the bubble, and its tail points at them (app-feel R3).
+  const speaker = game.players[game.winner ?? 0];
+  const speakerArt = characterArt(speaker.character as unknown as CharacterCardData);
   return <TopLayer rank={LAYER.page}>
     <div className={`mr${still ? " is-still" : ""}`}>
       <span className="mr-mat" aria-hidden="true" />
@@ -216,7 +220,6 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
         <TermScope>
           <header className="mr-top">
             <p className="mr-mode"><b>{view.modeLine}</b>{allAuto && " · Auto played"}</p>
-            <p className="mr-case">Case {caseNumber(matchId)}</p>
           </header>
           <div className="mr-grid">
             <div className="mr-headline">
@@ -247,9 +250,10 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
                 {SENSEI_ART && <img src={SENSEI_ART} alt="" />}
                 <div><blockquote>{tip}</blockquote><figcaption>Sensei Ducktape</figcaption></div>
               </figure> : winnerLine && <figure className="mr-quote">
-                <div><blockquote>“{winnerLine}”</blockquote><figcaption>{game.players[game.winner ?? 0].character.name}</figcaption></div>
+                {speakerArt && <img src={speakerArt} alt="" />}
+                <div><blockquote>“{winnerLine}”</blockquote><figcaption>{speaker.character.name}</figcaption></div>
               </figure>}
-              <Receipt kind={view.receipt} payroll={total} includes={extras.map((extra) => extra.label)} onOpen={(from) => open("pay", from)} />
+              <Receipt kind={view.receipt} payroll={total} caseNo={caseNumber(matchId)} onOpen={(from) => open("pay", from)} />
               <ReceiptNotes lines={notesOnReceipt} />
               {(verdict || notes) && <ResultPrimaryScope onClaim={setClaimed} onFold={fold}><div className="mr-verdict">{verdict}{notes}</div></ResultPrimaryScope>}
               {(view.tiles.length > 0 || redoable) && <nav className="mr-tiles" aria-label="More from this match">
@@ -328,14 +332,19 @@ function payrollSpoken(pay: Payroll | null, kind: string) {
   return `Paid ${pay.merit} Merit.${promoted}`;
 }
 
-/** The payroll as a stapled receipt: Merit once, the tickets and stubs as chips, the level meter or a Promoted line. */
-function Receipt({ kind, payroll: pay, includes = [], onOpen }: { kind: string; payroll: Payroll | null; includes?: string[]; onOpen: (from: HTMLElement) => void }) {
+/**
+ * The pay at a glance, as a phone app's summary card: the Merit with the case it was filed under, the level bar and what
+ * else was paid, one line each (app-feel R1, R3). Everything else (the Clearance split, Merit only, the Timesheet, a folded
+ * verdict's pay) is in the "How it adds up" sheet, PayrollSlip, so the receipt is not a statement.
+ */
+function Receipt({ kind, payroll: pay, caseNo, onOpen }: { kind: string; payroll: Payroll | null; caseNo: string; onOpen: (from: HTMLElement) => void }) {
+  const filedAs = <span className="mr-receipt-case">Case #{caseNo}</span>;
   const more = (label: string) => <button type="button" className="mr-receipt-more" onClick={(event) => onOpen(event.currentTarget)}><span>{label}</span><span className="mr-row-chevron" aria-hidden="true">›</span></button>;
   if (kind === "orientation") return <section className="mr-receipt" aria-label="Filed">
     <p className="mr-receipt-row"><span className="mr-receipt-label">Filed</span><span className="mr-receipt-paid" aria-hidden="true">Filed</span></p>
     <p className="mr-receipt-title">Certificate of Orientation</p>
     {pay?.eligible ? <>
-      <p className="mr-receipt-row"><span className="mr-receipt-merit">+{pay.merit}<small> <Term id="merit">Merit</Term></small></span><span className="mr-receipt-note">welcome bonus</span></p>
+      <p className="mr-receipt-row"><span className="mr-receipt-merit">+{pay.merit}<small> <Term id="merit">Merit</Term></small></span><span className="mr-receipt-note">welcome bonus</span>{filedAs}</p>
       <LevelLine pay={pay} />
     </> : <p className="mr-receipt-note">{pay?.reason === "already-paid" ? "Your welcome bonus was paid on your first Orientation Day." : "Payroll starts with your first real match."}</p>}
     {more("Details")}
@@ -353,19 +362,15 @@ function Receipt({ kind, payroll: pay, includes = [], onOpen }: { kind: string; 
     </section>;
   }
   const chips = [pay.tickets ? `+${plural(pay.tickets, "Booster Ticket")}` : "", pay.stubs ? `+${plural(pay.stubs, "Ticket Stub")}` : ""].filter(Boolean);
-  const timesheet = pay.lines.find((line) => line.id === "timesheet" && !line.unpaid);
   return <section className="mr-receipt" aria-label="Payroll">
     <p className="mr-receipt-row">
       <span className="mr-receipt-label">Payroll</span>
       <span className="mr-receipt-merit">+{pay.merit}<small> <Term id="merit">Merit</Term></small></span>
+      {filedAs}
       <span className="mr-receipt-paid" aria-hidden="true">Paid</span>
     </p>
-    <ClearanceEarned className="mr-receipt-note" points={levelMeritOf(pay)} />
-    {chips.length > 0 && <p className="mr-receipt-chips">{chips.map((chip) => <span key={chip}>{chip}</span>)}</p>}
     <LevelLine pay={pay} />
-    {(pay.meritOnly ?? 0) > 0 && <p className="mr-receipt-note"><Term id="merit-only">{pay.meritOnly} of it is Merit only.</Term></p>}
-    {includes.length > 0 && <p className="mr-receipt-note">Includes the {includes.join(" and the ")}.</p>}
-    {timesheet && <p className="mr-receipt-note"><Term id="timesheet">Timesheet: {timesheetUsageWords(timesheet.used ?? 0, timesheet.allowance ?? 0)}{timesheet.carried ? ` · ${timesheet.carried} banked` : ""}.</Term></p>}
+    {chips.length > 0 && <p className="mr-receipt-chips">{chips.map((chip) => <span key={chip}>{chip}</span>)}</p>}
     {more("How it adds up")}
   </section>;
 }
@@ -407,7 +412,6 @@ function LevelLine({ pay }: { pay: Payroll }) {
   const next = milestone ? { at: milestone.quarter, words: milestone.rewards.map(rewardLabel).join(", ") } : { at: 100, words: clearanceGoalLabel(progress) };
   return <div className="mr-meter">
     <p className="mr-meter-label"><b><Term id="clearance-level">Clearance Level {progress.level}</Term></b><span>{(now - progress.floor).toLocaleString()} / {progress.span.toLocaleString()}</span></p>
-    <p className="mr-receipt-note">{Math.max(0, progress.next - now).toLocaleString()} Merit to {clearanceGoalLabel(progress)}.</p>
     <span className="mr-meter-track">
       {gained > 0 && <span className="mr-meter-gain-tag" style={{ left: `${Math.min(Math.max(after, 8), 92)}%` }} aria-hidden="true">+{gained.toLocaleString()}</span>}
       <span className="mr-meter-bar" role="img" aria-label={`${Math.round(after)} per cent of the way to ${clearanceGoalLabel(progress, true)}${gained > 0 ? `, ${gained.toLocaleString()} points from this match` : ""}`}>
