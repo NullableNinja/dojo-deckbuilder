@@ -1,0 +1,11 @@
+✗ home-new-desktop-dark.png: 8356 of 5218560 pixels differ, in 573x30 at 968,1631
+✗ home-new-desktop-light.png: 8356 of 5218560 pixels differ, in 573x30 at 968,1631
+✗ home-new-phone-360-dark.png: 88755 of 1152000 pixels differ, in 720x229 at 0,1178
+✗ home-new-phone-360-light.png: 91126 of 1152000 pixels differ, in 720x229 at 0,1178
+✗ home-new-phone-390-dark.png: 8356 of 1316640 pixels differ, in 573x30 at 120,1465
+✗ home-new-phone-390-light.png: 8356 of 1316640 pixels differ, in 573x30 at 120,1465
+✗ home-new-phone-412-dark.png: 8356 of 1507920 pixels differ, in 573x30 at 120,1607
+✗ home-new-phone-412-light.png: 8356 of 1507920 pixels differ, in 573x30 at 120,1607
+✗ home-new-tablet-dark.png: 8356 of 3890080 pixels differ, in 573x30 at 348,2191
+✗ home-new-tablet-light.png: 8356 of 3890080 pixels differ, in 573x30 at 348,2191
+0 identical, 10 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/f5/shots3/new-market-diff

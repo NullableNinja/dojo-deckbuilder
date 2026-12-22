@@ -1,0 +1,11 @@
+✗ home-new-desktop-dark.png: 584699 of 5218560 pixels differ, in 1470x1077 at 708,680
+✗ home-new-desktop-light.png: 584788 of 5218560 pixels differ, in 1470x1077 at 708,680
+✗ home-new-phone-360-dark.png: 389891 of 1152000 pixels differ, in 720x1453 at 0,147
+✗ home-new-phone-360-light.png: 402141 of 1152000 pixels differ, in 720x1453 at 0,147
+✗ home-new-phone-390-dark.png: 508509 of 1316640 pixels differ, in 780x1541 at 0,147
+✗ home-new-phone-390-light.png: 519559 of 1316640 pixels differ, in 780x1541 at 0,147
+✗ home-new-phone-412-dark.png: 537551 of 1507920 pixels differ, in 824x1683 at 0,147
+✗ home-new-phone-412-light.png: 548984 of 1507920 pixels differ, in 824x1683 at 0,147
+✗ home-new-tablet-dark.png: 584702 of 3890080 pixels differ, in 1470x1357 at 88,960
+✗ home-new-tablet-light.png: 584791 of 3890080 pixels differ, in 1470x1357 at 88,960
+0 identical, 10 different; diff images in /tmp/claude-0/s/323206770752/scratchpad/f5/shots3/new-bonus-diff
