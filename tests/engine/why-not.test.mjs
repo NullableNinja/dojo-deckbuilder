@@ -147,7 +147,21 @@ test("second printing: a mandatory cost it cannot pay, a \"play only if\" that d
 
   const jab = me.hand.find((card) => card.catalogId === "DDB-STA-CORE-003");
   game.restrictFighter(me.id, { actions: ["playAttack"], expires: "thisTurnEnd", source: "test" });
-  assert.deepEqual(why(game, me, jab), { kind: "restricted" });
+  assert.deepEqual(why(game, me, jab), { kind: "restricted", action: "playAttack", source: "test", until: "thisTurnEnd" }, "the card that set it, and when it ends");
+});
+
+test("second printing: Stapled with nothing left to pull the staple names the zone; another card in hand frees it", () => {
+  const { game, me } = atYell("second", 11);
+  const low = give(game, me, attackId(game));
+  low.zone = "Low";
+  assert.ok(game.giveStatus(me, "Stapled", 1, { zone: "High" }));
+  const before = snapshot(game);
+  const dice = game.rng.state;
+  assert.deepEqual(why(game, me, low), { kind: "stapled", zone: "High" });
+  assert.equal(game.rng.state, dice, "asking rolls no dice");
+  assert.deepEqual(snapshot(game), before, "asking changes nothing");
+  give(game, me, firstCard(game.data, (card) => card.subtype === "Defense"));
+  assert.equal(why(game, me, low), null, "another card can be discarded to pull the staple");
 });
 
 test("a finished game answers NOT NOW for every card", () => {
