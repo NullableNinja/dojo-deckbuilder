@@ -6,6 +6,7 @@
 import type { PoseId } from "./pose-ids.ts";
 import { HEAVY_DAMAGE, onlyBoosts, REEL_POSES } from "./pose-map.ts";
 import { arenaMomentAt, type ArenaMoment, type ArenaSeatState } from "./arena-moment.ts";
+import { foldReelBeats } from "./reel-fold.ts";
 
 export type ReelEvent = { type: string; round?: number; attacker?: number; defender?: number; damage?: number; card?: string; defense?: string | null; zone?: string | null; reversal?: unknown; player?: number; belt?: string; kind?: string; status?: string; left?: number; amount?: number };
 export type ReelArena = readonly [ArenaSeatState | undefined, ArenaSeatState | undefined];
@@ -17,7 +18,9 @@ const EMPTY_REEL_ARENA_SEAT: ArenaSeatState = { effects: [], armed: null, reimbu
 export type ReelStatus = { belts: [string, string]; stripes: [number, number]; momentum: [number, number] | null; momentumCap: number | null; location: string | null; hands: [number, number] };
 /** Both fighters' HP once the log had reached `events` entries (and, for a status strip, the bout's status then). */
 export type HpSnapshot = { events: number; hp: [number, number]; status?: ReelStatus };
-export type ReelBeat = ReelBeatCore & { status?: ReelStatus; arena?: ReelArena };
+export type ReelBeat = ReelBeatCore & { status?: ReelStatus; arena?: ReelArena;
+  /** The bookkeeping that rides on this beat (statuses, promotions), in order: app/mat/reel-fold.ts. */
+  folded?: ReelBeat[] };
 type ReelBeatCore =
   | { kind: "attack"; round: number; attacker: 0 | 1; damage: number; zone: string | null; card: string; reversal: boolean; blocked: boolean; hp: [number, number]; at: number }
   | { kind: "promotion"; round: number; player: 0 | 1; belt: string; hp: [number, number]; at: number }
@@ -77,8 +80,10 @@ function fileEffect(effects: Map<string, ArenaEntry>, event: ReelEvent, moment: 
 }
 
 /** The beats of a finished bout, or of a stretch of one (`ongoing`: it ends on a break, not a finish). `start` is both
- *  fighters' HP before the first event. */
-export function reelBeats({ events, snapshots, start, winner, reason, ongoing = false, startArena, includeBlocked = false }: { events: ReelEvent[]; snapshots: HpSnapshot[]; start: [number, number]; winner: number | null; reason: string; ongoing?: boolean; startArena?: ReelArena; includeBlocked?: boolean }): ReelBeat[] {
+ *  fighters' HP before the first event. `fold` (the default) rides each status and promotion on its strike
+ *  (app/mat/reel-fold.ts), never across `fold.barriers` (event indices a reel pauses at); a review that shows every moment
+ *  as its own beat (Instant Replay) turns it off. */
+export function reelBeats({ events, snapshots, start, winner, reason, ongoing = false, startArena, includeBlocked = false, fold = true }: { events: ReelEvent[]; snapshots: HpSnapshot[]; start: [number, number]; winner: number | null; reason: string; ongoing?: boolean; startArena?: ReelArena; includeBlocked?: boolean; fold?: boolean | { barriers: number[] } }): ReelBeat[] {
   const snapshotAfter = (index: number) => snapshots.find((snapshot) => snapshot.events > index) ?? snapshots.at(-1);
   const hpAfter = (index: number): [number, number] => snapshotAfter(index)?.hp ?? start;
   const effects = ([0, 1] as const).map((side) => new Map(startArena?.[side]?.effects.map((entry) => [entry.name ?? entry.id, entry])));
@@ -109,7 +114,7 @@ export function reelBeats({ events, snapshots, start, winner, reason, ongoing = 
   const lastStatus = snapshots.at(-1)?.status;
   const closing: ReelBeatCore = ongoing ? { kind: "break", round, hp: last } : { kind: "finish", round, winner: winner === null ? null : seat(winner), reason, hp: last };
   beats.push(withStatus(closing, lastStatus));
-  return beats;
+  return fold ? foldReelBeats(beats, start, fold === true ? [] : fold.barriers) : beats;
 }
 
 // ---------- Telling a beat: each fighter's pose and the caption (the modal reel and the live pop-up share them) ----------

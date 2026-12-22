@@ -34,6 +34,7 @@
 // Reversal window that Block opened) and only when its authors call its program complete. Its Attack goes through the
 // normal pipeline: costs, Stapled, Reactions, Defenses, Barrier, Reversal windows.
 
+import { programOps } from "./program-ops.mjs";
 import { actualFilterReasons, comboWindow, isBlockedAttackSelect, isBoundMove, isCardSelect, isCount, isOpposingEquipmentReturn, isOpposingEquipmentSelect, isSnapshot, isStatusSelect, isTargetSelect, matchesActualFilter, only, OWN_YELL_WINDOW, pilesKnown, same, snapshotSource, ZONES } from "./combo-selections.mjs";
 
 /**
@@ -119,9 +120,7 @@ const singleStrikeFilterReasons = (filter) => STRIKE_FILTER_FIELDS.some((field) 
 /** What an Attack card prints about its own strikes, read from its program: one strike, plus one for each repeat it
  * prints; whether it prints a repeat; whether it lets its player play another Attack. */
 export function printedStrikeFacts(program = []) {
-  const ops = [];
-  const walk = (node) => { if (Array.isArray(node)) node.forEach(walk); else if (node && typeof node === "object") { if (node.action) ops.push(node); Object.values(node).forEach(walk); } };
-  walk(program);
+  const ops = programOps(program);
   const repeats = ops.filter((op) => op.action === "repeatStrike").reduce((total, op) => total + (Number.isInteger(op.amount) ? op.amount : 1), 0);
   return { printedStrikeCount: 1 + repeats, printedRepeat: repeats > 0, nestedAttackPermission: ops.some((op) => op.options?.operation === "playPhysicalAttack") };
 }

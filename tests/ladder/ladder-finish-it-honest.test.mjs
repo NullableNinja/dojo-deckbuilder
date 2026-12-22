@@ -68,4 +68,8 @@ test("a faithful copy counts the real game's events; a plain copy, and a plain c
   assert.equal(cloneGame(faithful, { keepEventCount: true }).recordedEventCount(), real, "a faithful copy of a faithful copy");
   assert.equal(cloneGame(session.game).recordedEventCount(), 0, "plain copies (bot look-ahead, previews) are unchanged");
   assert.equal(cloneGame(faithful).recordedEventCount(), 0, "a bot's look-ahead inside the search sees what it sees in the real game");
+  // The boss memo keys on the decision log's length (engine/bots/boss-memo.mjs): a faithful copy counts that too.
+  assert.equal(faithful.decisionLogLength(), session.game.decisionLogLength(), "a boss answers on the copy as on the table");
+  assert.equal(cloneGame(faithful, { keepEventCount: true }).decisionLogLength(), session.game.decisionLogLength());
+  assert.equal(cloneGame(faithful).decisionLogLength(), 0, "and a plain copy still starts from zero");
 });
