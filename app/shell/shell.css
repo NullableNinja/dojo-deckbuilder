@@ -39,7 +39,7 @@
     scroll-padding-bottom: calc(var(--pf-thumb-bar-space) + var(--pf-fab-overhang) + var(--pf-pinned-dock-height, 0px) + min(var(--pf-pinned-dock-height, 0px) * 1000, var(--pf-pinned-bottom) - var(--pf-thumb-bar-space)));
   }
   /* A live match owns the whole screen: no bar, and the top bar folds to its pull tab. */
-  :root:has(.site-frame--match) { --pf-shell-bar: 0px; --pf-fab-rise: 0px; --pf-mobile-header-space: 0px; }
+  :root:has(.site-frame--match) { --pf-shell-bar: 0px; --pf-fab-rise: 0px; --pf-fab-overhang: 0px; --pf-mobile-header-space: 0px; }
   /* A sticky folder strip (PageTabs `sticky`, app/ui/globals.css) sits under the top bar on phones: focus clears it too. */
   @media (max-width: 860px) { :root:has(.page-tabs-shell.is-sticky) { scroll-padding-top: calc(var(--pf-mobile-header-space) + 52px + 8px); } }
 

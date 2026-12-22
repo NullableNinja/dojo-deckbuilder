@@ -300,7 +300,7 @@ test("Brief view: a bout played unpaid pays 0 Merit and earns 0 Seniority (no Pe
   }
 });
 
-test("a stop card after the player moves the run on: a one-choice stop (ask, rare find) picks the chain up again, any other clears", () => {
+test("a stop card after the player moves the run on: a one-choice stop (ask, rare find, a boon asked) picks the chain up again, any other clears", () => {
   const at = { id: "run-1", stop: 4 };
   const run = (stop, extra = {}) => ({ id: "run-1", stop, status: "active", ...extra });
   assert.equal(afterHandBack("ask", at, run(4)), "keep", "still on the stop it asked about");
@@ -313,7 +313,7 @@ test("a stop card after the player moves the run on: a one-choice stop (ask, rar
   assert.equal(afterHandBack("ask", at, run(5, { status: "lost" })), "clear", "a run that ended never resumes");
   assert.equal(afterHandBack("ask", at, { ...run(5), id: "run-2" }), "clear", "a new run never resumes");
   assert.equal(afterHandBack("ask", at, null), "clear");
-  assert.deepEqual([...RESUMES_AFTER_ANSWER].sort(), ["ask", "fork", "rare-find"]);
+  assert.deepEqual([...RESUMES_AFTER_ANSWER].sort(), ["ask", "ask-boon", "fork", "rare-find"]);
   for (const reason of RESUMES_AFTER_ANSWER) assert.match(STOP_WORDS[reason].text, /picks up again/);
 });
 

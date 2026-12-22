@@ -206,7 +206,7 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
   top: calc(100cqh - var(--fx-bottom) * var(--fx-h) * 100cqh);
   left: calc(50cqw - var(--fx-cx) * var(--fx-h) * var(--fx-aspect) * 100cqh);
 }
-.phone-mat .pm-fighter .hit-fx__number { font-size: 26px; }
+.phone-mat .pm-fighter .hit-fx__number { font-size: min(calc(22px * var(--hit-scale, 1)), 10px + 13cqh); }
 .phone-mat .pm-clash { position: absolute; z-index: 3; top: 18%; left: 50%; display: grid; justify-items: center; width: min(46%, 190px); translate: -50% 0; transition: translate .25s ease; }
 .phone-mat.has-stand .pm-clash { translate: -50% -14%; }
 .phone-mat .pm-clash-card { position: relative; width: min(100%, 116px); padding: 0; background: none; border: 0; cursor: pointer; }
@@ -669,8 +669,13 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
    label and the pip's title. It gives the name and its first effect the ~45px they need to both read whole. */
 @media (max-width: 400px) { .phone-mat .pm-focus small { display: none; } .phone-mat .pm-focus { padding-inline: 5px; } }
 /* The Stats sheet's effects, as whole chips that wrap (never cut), and its way to Known Combos (W1-01). */
-.pm-stat-glossary__effects { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 0; padding: 0; list-style: none; }
-.pm-stat-glossary__effects li { padding: 2px 8px; color: var(--pf-ink); background: var(--pf-brass-soft); border-radius: 999px; font-size: 12px; font-weight: 800; }
+/* Each effect is a 44px pill that clips its term's tap pad, so two chips' pads can never overlap (SN-121 review): the
+   sheet's general "ul is a grid" rule is outranked so the pills wrap in rows. */
+.pm-stat-glossary__paper .pm-stat-glossary__effects { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 2px 0 0; padding: 0; list-style: none; }
+.pm-stat-glossary__effects li { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 12px; overflow: hidden; color: var(--pf-ink); background: var(--pf-brass-soft); border-radius: 999px; font-size: 12px; font-weight: 800; }
+/* The mat's words, each a tap-to-explain term: one row each 44px tall and spaced so the terms' tap pads never overlap. */
+.pm-stat-glossary__paper .pm-stat-glossary__words { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 2px 0 0; padding: 0; list-style: none; }
+.pm-stat-glossary__words li { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; overflow: hidden; color: var(--pf-ink); font-weight: 700; }
 .pm-stat-glossary__combos { min-height: 44px; margin: 0 12px calc(12px + env(safe-area-inset-bottom)); }
 /* Upright phones (W2-14): the card stands low so the opponent's strip and ring stay in sight; its numbers ride in the hint. */
 @media (orientation: portrait) { .phone-mat .pm-stand { bottom: 8px; } .phone-mat .pm-stand-why { display: block; } }

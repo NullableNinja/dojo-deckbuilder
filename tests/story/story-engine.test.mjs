@@ -282,6 +282,19 @@ test("a bout an event starts gets an opponent from the chapter and settles next-
   assert.equal(demo.badOpponents, 0, "no bout in 200 demo runs lacks an opponent");
 });
 
+test("an event that names its sparring partner fights that fighter, not one of the chapter's carbons", () => {
+  const env = demoEnv();
+  const events = JSON.parse(readFileSync("content/story/packages/act-one-invoices/chapters/ch-036-1/events.json", "utf8"));
+  const knocks = events.find((event) => event.id === "ch-036-1-c11-davey-knocks");
+  const spar = knocks.options.findIndex((option) => option.effects?.some((effect) => effect.kind === "bout.now"));
+  const run = createChapterRun(env, { arcId: "arc-036", chapterId: "ch-036-1", seed: 1 });
+  const choice = { kind: "choice", source: "event", event: knocks.id, title: knocks.title, options: knocks.options };
+  const { state } = step(env, { ...run, queue: [choice] }, { type: "choose", option: spar });
+  assert.equal(state.queue[0].kind, "bout");
+  assert.equal(state.queue[0].opponentId, "DDB-CHR-CORE-040", "“Spar Davey” fights Davey");
+  assert.equal(boutSetup(env, state).opponentId, "DDB-CHR-CORE-040");
+});
+
 test("the shortcut tube jumps to its exit for its price", () => {
   const landed = moveBy(TEST, { ...at(fresh(), "t14"), receipts: 5 }, 1).state;
   const { state } = step(TEST, landed, { type: "choose", option: 0 });
