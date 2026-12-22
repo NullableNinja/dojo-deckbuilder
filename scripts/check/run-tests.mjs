@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Runs the test suite in tiers (docs/testing.md). Every tests/*.test.mjs and tests/*/*.test.mjs file belongs to the
 // fast tier unless tests/slow-tests.json lists it; the slow tier is exactly that list (long simulations, measured).
-// A file listed under its `jobs` runs in a CI job of its own and in neither tier (npm run test:story-floor).
+// A file listed under its `jobs` runs in a CI job of its own and in neither tier (npm run test:auto-floors).
 //
 //   npm test                 the fast tier (every push)
 //   npm run test:slow        the slow tier (long simulations; before a merge to main)
