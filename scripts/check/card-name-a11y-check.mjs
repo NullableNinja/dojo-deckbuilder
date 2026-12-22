@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Browser check that every card face's name is read once, as the plain name (docs/decisions/card-name-soft-hyphens.md).
-// A face prints a name with an eight-letter word twice and shows one copy, and its soft hyphens (U+00AD) are there for
-// line breaking only. On the built site, for each face type (standard and two-faces in the Card Library, the character
-// card on #play), at the face's own width and forced under 90 px, the check reads Chromium's accessibility tree:
+// A face prints a name whose breaks differ by face width in three copies and shows one, and its soft hyphens
+// (U+00AD) are there for line breaking only. On the built site, for each face type (standard and two-faces in the Card
+// Library, the character card on #play), at the face's own width and forced to the width of each other copy (under 90 px,
+// and 101 to 139 px: docs/decisions/card-name-nine-letter-breaks.md), the check reads Chromium's accessibility tree:
 // - the name heading's computed name is the plain card name: no soft hyphen, nothing doubled;
 // - the heading holds the name's text once: the hidden copy is display: none, so it is not in the tree at all (a
 //   visually hidden copy would still be read in browse mode);
@@ -22,7 +23,8 @@ const FACES = [
   { face: "character", route: "play", size: "phone-390" },
 ];
 const FACE_RECORD = "paper-fu:paper-fu-card-face-v1";
-const NARROW_WIDTH = 82;
+/** One width in each band card-face.css shows another copy in: eight-letter breaks, then no nine-letter breaks. */
+const FORCED_WIDTHS = [82, 117];
 
 /** Each name heading, marked with its control, and its name as the eye reads it: the shown copy without soft hyphens. */
 const VISIBLE_NAMES = () => [...document.querySelectorAll(".pf-face h3")].map((heading, index) => {
@@ -80,8 +82,9 @@ async function checkFace(browser, origin, { face, route, size: sizeName = "deskt
   await cdp.send("Accessibility.enable");
   const problems = [];
   let checked = 0;
-  for (const where of ["own width", `${NARROW_WIDTH} px`]) {
-    if (where !== "own width") await page.evaluate((width) => { for (const card of document.querySelectorAll(".pf-face")) card.style.setProperty("width", `${width}px`, "important"); }, NARROW_WIDTH);
+  for (const width of [null, ...FORCED_WIDTHS]) {
+    const where = width === null ? "own width" : `${width} px`;
+    if (width !== null) await page.evaluate((width) => { for (const card of document.querySelectorAll(".pf-face")) card.style.setProperty("width", `${width}px`, "important"); }, width);
     const headings = (await page.evaluate(VISIBLE_NAMES)).filter((heading) => heading.face === face);
     let read = 0;
     for (const heading of headings) {

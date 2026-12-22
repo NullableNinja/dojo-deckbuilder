@@ -11,7 +11,7 @@ import { NOT_NOW, handReasons, marketWhy, stateSpeech, whyChip, whySentence } fr
 import { WHY_NOT_KINDS } from "../../engine/why-not.mjs";
 import { CARD_FACES, CARD_PRINTS, faceIdOf, faceRequirement, faceUnlocked, migrateFaceRecord, parseFaceRecord, printOf, wornFace } from "../../app/cards/card-style-rules.ts";
 import { recordSpec } from "../../app/platform/save-manifest.ts";
-import { narrowFaceSoftBreak, softBreak } from "../../app/cards/card-name-breaks.ts";
+import { middleFaceSoftBreak, narrowFaceSoftBreak, softBreak } from "../../app/cards/card-name-breaks.ts";
 import ts from "typescript";
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -332,6 +332,32 @@ test("an eight-letter word's break shows only on faces under 90 px, where balanc
   for (const face of ["card-face-standard.tsx", "card-face-two-faces.tsx", "character-card.tsx"]) assert.match(read(`app/cards/${face}`), /<CardNameHeading name=/, `${face} prints its name through CardNameHeading`);
 });
 
+test("from 101 to 139 px a nine-letter word fits, so a name of 28 characters or fewer drops its break there", () => {
+  const shy = "\u00ad";
+  assert.equal(middleFaceSoftBreak("Mandatory Training Video"), "Mandatory Training Video", "not Manda-tory");
+  assert.equal(middleFaceSoftBreak("Corporate Conference Room"), `Corporate Confe${shy}rence Room`, "ten letters and up keep their break");
+  assert.equal(middleFaceSoftBreak("Eight-Hour Mandatory Meeting"), "Eight-Hour Mandatory Meeting", "28 characters: the middle face's rule");
+  assert.equal(middleFaceSoftBreak("Provisional Equipment Seminar"), softBreak("Provisional Equipment Seminar"), "29 characters: every break, to stay inside the clamp");
+  for (const card of cards) {
+    const middle = middleFaceSoftBreak(card.name);
+    assert.equal(middle.replaceAll(shy, ""), card.name);
+    if (card.name.length > 28) assert.equal(middle, softBreak(card.name), `${card.name}: a long name keeps main's breaks`);
+    else for (const part of middle.split(/[^A-Za-z\u00ad]+/)) assert.equal(part.includes(shy), part.replaceAll(shy, "").length >= 10, `${card.name}: "${part}"`);
+  }
+  const css = read("app/cards/card-face.css");
+  assert.match(css, /\.pf-name-middle \{ display: none; \}/);
+  assert.match(css, /@container \(101px <= width < 140px\) \{\s*\.pf-name-wide \{ display: none; \}\s*\.pf-name-middle \{ display: inline; \}\s*\}/);
+});
+
+test("the tablet hand's card stays above 101 px at the house tablet size, so its names get the middle face's breaks", () => {
+  // Measured 101.67 px at 820 px (docs/decisions/card-name-nine-letter-breaks.md). Under 101 px it would keep every
+  // nine-letter break, and balance would misuse them again ("Manda- / tory").
+  const [, floor, perViewport, ceiling] = read("app/mat/tablet-mat.css").match(/--qd-card-w: clamp\((\d+(?:\.\d+)?)px, (\d+(?:\.\d+)?)vw, (\d+(?:\.\d+)?)px\);/).map(Number);
+  const tabletWidth = 820;
+  const cardWidth = Math.min(ceiling, Math.max(floor, (perViewport / 100) * tabletWidth));
+  assert.ok(cardWidth >= 101 && cardWidth < 140, `the tablet hand's card is ${cardWidth} px at ${tabletWidth} px`);
+});
+
 /** CardNameHeading as plain JS (JSX compiled), its card-name-breaks import pointed at the source file. */
 async function loadNameHeading() {
   const source = read("app/cards/card-name-heading.tsx").replace('"./card-name-breaks.ts"', JSON.stringify(new URL("../../app/cards/card-name-breaks.ts", import.meta.url).href));
@@ -345,11 +371,15 @@ test("a face's name heading is read once, as the plain name: no soft hyphen, the
   for (const name of ["Footwork Drill", "Boardroom Paper Katana", "Side Kick"]) {
     assert.match(heading(name), new RegExp(`^<h3 class="sf-name" aria-label="${name}">`), `${name}: named by the plain name, not by text with soft hyphens`);
   }
-  assert.equal(heading("Footwork Drill"), `<h3 class="sf-name" aria-label="Footwork Drill"><span class="pf-name-wide">Footwork Drill</span><span class="pf-name-narrow">Foot\u00adwork Drill</span></h3>`);
+  assert.equal(heading("Footwork Drill"), `<h3 class="sf-name" aria-label="Footwork Drill"><span class="pf-name-wide">Footwork Drill</span><span class="pf-name-narrow">Foot\u00adwork Drill</span><span class="pf-name-middle">Footwork Drill</span></h3>`);
   assert.equal(heading("Side Kick"), `<h3 class="sf-name" aria-label="Side Kick">Side Kick</h3>`, "a name with no eight-letter word is printed once");
+  assert.equal(heading("Mandatory Training Video"), `<h3 class="sf-name" aria-label="Mandatory Training Video"><span class="pf-name-wide">Manda\u00adtory Training Video</span><span class="pf-name-narrow">Manda\u00adtory Trai\u00adning Video</span><span class="pf-name-middle">Mandatory Training Video</span></h3>`);
+  assert.equal(heading("Breathing Drill"), `<h3 class="sf-name" aria-label="Breathing Drill"><span class="pf-name-wide">Brea\u00adthing Drill</span><span class="pf-name-narrow">Breath\u00ading Drill</span><span class="pf-name-middle">Breathing Drill</span></h3>`);
+  assert.equal(heading("Corporate Conference Room"), `<h3 class="sf-name" aria-label="Corporate Conference Room"><span class="pf-name-wide">Corpo\u00adrate Confe\u00adrence Room</span><span class="pf-name-narrow">Corpo\u00adrate Confe\u00adrence Room</span><span class="pf-name-middle">Corporate Confe\u00adrence Room</span></h3>`, "every copy is printed, so a face under 90 px has one to show");
+  assert.equal(heading("Provisional Equipment Seminar"), `<h3 class="sf-name" aria-label="Provisional Equipment Seminar">Provi\u00adsional Equip\u00adment Seminar</h3>`, "a long name with no eight-letter word is printed once");
   // display: none takes the copy out of the accessibility tree; a visually hidden copy (clipped, 1 px) would still be read.
   const rules = read("app/cards/card-face.css").replace(/\/\*[\s\S]*?\*\//g, "");
-  for (const copy of ["pf-name-wide", "pf-name-narrow"]) {
+  for (const copy of ["pf-name-wide", "pf-name-narrow", "pf-name-middle"]) {
     for (const rule of rules.match(new RegExp(`[^{}]*\\.${copy}[^{]*\\{[^}]*\\}`, "g")) ?? []) assert.match(rule, /\{ display: (none|inline); \}/, `${copy} is shown or display: none, nothing else: ${rule.trim()}`);
   }
 });
