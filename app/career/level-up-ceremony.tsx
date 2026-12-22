@@ -6,7 +6,7 @@
 // Reduced motion: no stamp slam, no confetti, the same content at once. Presentation only.
 import { haptic } from "../ui/haptics.ts";
 import { useEffect, useRef } from "react";
-import type { Reward } from "./career";
+import { GOLD_STAR_REWARD, type Reward } from "./career";
 import { announcedRewards, rewardLabel } from "./career-labels";
 import { cardMotionDisabled } from "../cards/card-motion";
 import { PaperConfetti } from "../ui/paper-confetti";
@@ -24,7 +24,7 @@ function keepFocusInside(container: HTMLElement | null, event: KeyboardEvent) {
   else if (!event.shiftKey && (!inside || document.activeElement === last)) { event.preventDefault(); first.focus(); }
 }
 
-const BIG = new Set(["unlock-character", "forge-slot", "gold-star", "unlock-edition", "unlock-boss"]);
+const BIG = new Set(["unlock-character", "forge-slot", GOLD_STAR_REWARD, "unlock-edition", "unlock-boss"]);
 
 export function LevelUpCeremony({ level, rewards, motion, onDone }: { level: number; rewards: Reward[]; motion?: string; onDone: () => void }) {
   const still = cardMotionDisabled(motion);

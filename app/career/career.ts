@@ -128,6 +128,8 @@ export type SparringSheetFiling = { sheetId: string; reports: { won: boolean }[]
 export type PaidTimeOffStatus = { bank: number; cap: number; perHour: number; bonus: number };
 /** The brass meter's numbers: "Timesheet 310 / 750 today (+2 days banked)". */
 export type TimesheetStatus = { day: string | null; allowance: number; used: number; leftToday: number; carried: number; bankedDays: number; bankCap: number; available: number; full: boolean; bySource: Partial<Record<TimesheetSource, number>> };
+/** The reward kind that grants a Gold Star (content/packs.json; the Workshop reads it as content/fighter-upgrades.json material.id). */
+export const GOLD_STAR_REWARD = "gold-star";
 export type Reward = { kind: string; count?: number; pack?: string; catalogId?: string; name?: string; id?: string; choiceGroup?: string; edition?: string; slot?: number; mode?: string; comingSoon?: boolean };
 /** A track milestone: a level-up (`quarter` null) or a quarter of the way to the next level. */
 export type Milestone = { key: string; level: number; quarter: number | null; merit: number; rewards: Reward[] };
