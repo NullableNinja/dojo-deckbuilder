@@ -30,7 +30,8 @@ Act III ships one case per PR under the approved outline (`docs/decisions/story-
 
 **The fights, on the real engine (AT3-4, the lead's reading).** "At least 85%" means the bouts Auto really plays, measured as the odds sheet measures them: the match engine, from the fixed seed set, at the moment the run meets the bout.
 - The first cut (Bobby and Carl, default HP) measured boss 69%, routine fights 38–83% and Carbons 38–100%. Bobby is a bad match for the Baron (21% fresh), and his losses wore the run down before Dan.
-- The tune is content only. The fights and Carbons are Carl and Steve (Bobby is out), at an opponent HP of 14 (`bouts.fights.opponentHp`). Dan keeps the package's scaling.
+- The tune is content only. The fights and Carbons are Carl and Steve (Bobby is out), at an opponent HP of 11 (`bouts.fights.opponentHp`). Dan is at 22.
+- **Act III's floors** (`rules.autoFloors.byAct.III`) are stricter: no fight or boss bout under 85%. On the Auto floor check (seeds 1–14), the first tune (14 HP, Dan scaled) had one Steve bout and one Dan bout at 63%. At 11 and 22: boss 100%, elite 100%, fights 97–99% (worst bout 88%), Carbons 94–100%, 14 of 14 won. There is no new cell on the known list, and the goal is 54% on the simulator.
 - Measured over 14 Auto runs on the real engine, at each bout as met:
   - Dan: 95% (n=16, with retries);
   - Captain Cone: 100%;
