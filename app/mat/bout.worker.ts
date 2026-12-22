@@ -4,7 +4,8 @@
 //   "skipped" on an engine fault), then "done". `saved` adds each report's save (Watch it back).
 // - "forge-sparring": the Card Forge's sparring study (app/forge/forge-sparring.ts). Posts "progress", then "done" with
 //   the report, or "failed".
-// - "story-odds": a batch of Story bouts' odds, each from the fixed seed set (engine/story/odds.mjs), in the order asked.
+// - "story-odds-seeds": one Story bout played from each of the given seeds (a share of the odds' fixed seed set,
+//   engine/story/odds.mjs; app/story/odds-pool.ts tallies the shares), each seed's `{ won, hpAfter }` in order.
 //   "story-play": one bout played from its own seed for Quick-file (app/story/story-bout-play.ts). Each posts
 //   `{ id, result }` or `{ id, error }`.
 // - "escalation-odds": Escalate to HR (engine/table-rules/stakes.mjs). The saved match is restored, `seat` escalates, and
@@ -13,7 +14,6 @@
 // terminate it to cancel.
 import { playReport, type ReportSpec } from "../career/away-sim.ts";
 import { runSparring, type SparringSpec } from "../forge/forge-sparring.ts";
-import { boutOdds } from "../../engine/story/odds.mjs";
 import { playSagaBout, quickFileSagaBout, type BoutToPlay } from "../story/story-bout-play.ts";
 import { EngineSession, type SavedSession, type TableOptions } from "./engine-session.ts";
 import { escalationOdds } from "../../engine/table-rules/stakes.mjs";
@@ -21,7 +21,7 @@ import { escalationOdds } from "../../engine/table-rules/stakes.mjs";
 type BoutJob =
   | { job: "away"; specs: ReportSpec[]; saved?: boolean }
   | { job: "forge-sparring"; spec: SparringSpec; pairs: number }
-  | { job: "story-odds"; id: number; setups: BoutToPlay[]; table: TableOptions }
+  | { job: "story-odds-seeds"; id: number; setup: BoutToPlay; seeds: number[]; table: TableOptions }
   | { job: "story-play"; id: number; setup: BoutToPlay; table: TableOptions }
   | { job: "escalation-odds"; id: number; saved: SavedSession; seat: number };
 
@@ -49,11 +49,11 @@ function playForgeSparring({ spec, pairs }: Extract<BoutJob, { job: "forge-sparr
   }
 }
 
-function playStory(request: Extract<BoutJob, { job: "story-odds" | "story-play" }>) {
+function playStory(request: Extract<BoutJob, { job: "story-odds-seeds" | "story-play" }>) {
   const { id, table } = request;
   try {
-    const result = request.job === "story-odds"
-      ? request.setups.map((setup) => boutOdds(setup, (seeded: BoutToPlay) => playSagaBout(seeded, table)))
+    const result = request.job === "story-odds-seeds"
+      ? request.seeds.map((seed) => { const { won, hpAfter } = playSagaBout({ ...request.setup, seed }, table); return { won, hpAfter }; })
       : quickFileSagaBout(request.setup, table);
     post({ id, result });
   } catch (error) {
