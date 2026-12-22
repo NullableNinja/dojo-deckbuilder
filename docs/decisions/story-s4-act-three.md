@@ -50,5 +50,5 @@ Act III ships one case per PR under the approved outline (`docs/decisions/story-
 - **Act III's floor and the boss ceiling conflict.** S3-28b caps a boss at 97%, but Act III's floor also holds every boss bout to 85% or better.
   - The floor check plays each bout on 8 seeds, so a bout reads 100%, 87.5%, 75% and so on.
   - Raising Dan's HP turns some bouts into 75% (against the floor) before the average drops under 98%: 26 HP gave 98% with one bout at 75%; 30 HP gave 96% with one at 63%.
-  - So Dan is at 24, 99%, which meets the floors. The lead decides between the two rules.
-- **Captain Cone, a Boss Blitz elite, reads 100%.** Neither `opponentHp` nor `difficultySteps` reaches a Blitz encounter (also seen on C-07's Sister Cinder), so the elite ceiling needs an engine lever.
+  - So Dan is at 24, 99%, which meets the floors. **Decided (lead):** in Act III the per-bout floor wins and the boss ceiling is relaxed to 99% (S3-28b).
+- **Captain Cone, a Boss Blitz elite, reads 100%.** Neither `opponentHp` nor `difficultySteps` reaches a Blitz encounter (also seen on C-07's Sister Cinder), so the elite ceiling needs an engine lever. **Decided (lead):** a known ceiling miss until Bosses V3 lands; re-measure then, and build a generic lever only if it is still over 95%.
