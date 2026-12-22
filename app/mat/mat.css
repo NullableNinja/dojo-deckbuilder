@@ -1092,6 +1092,12 @@
 @media (max-width: 560px) {
   .playtest-shell--setup { width: calc(100% - 28px); padding-bottom: 84px; }
 }
+/* Play on a phone held upright is one screen (app/play/play-phone.tsx, mobile app-feel #1): the screen measures the room
+   between the bars itself, so the setup shell's own foot room and full-height minimum would only leave the page scrolling
+   under it. Unlayered, like the rules above it. */
+@media (max-width: 760px) and (min-height: 501px) {
+  .playtest-shell--setup.play-phone.is-screen { min-height: 0; padding-bottom: 0; }
+}
 
 /* User-owned motion policy. The runtime also reads the same persisted mode. */
 .playtest-shell.motion-reduced .fighter-card-illustration img,

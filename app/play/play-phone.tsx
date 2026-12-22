@@ -20,6 +20,7 @@ import { useArchivedMatches } from "../replay/replay-archive";
 import { CollectionRow } from "./collection-mode";
 import { TaskDot } from "../ui/task-dot";
 import { useTaskDots } from "../today/use-open-tasks";
+import { PfScreen, usePfScreen } from "../ui/pf-screen";
 import "./play-phone.css";
 
 type Fighter = PhoneFighter;
@@ -167,13 +168,11 @@ function RecentFighters({ recent, selectedId, onPick }: { recent: Fighter[]; sel
 }
 
 /** #play on a phone. Its h1 is for screen readers only: the app bar already names the game being set up (app-feel P1). */
-export function PlayPhone(props: Props) {
-  const { mode, onMode, tagMode, team, selected, startLabel, disabled, onLaunch } = props;
-  const modes = useOpenModes(props.formats);
+/** The match ticket: who fights, in which game, under which rules, with which cards (each row opens its sheet). */
+function MatchTicket({ props, modes, onSheet }: { props: Props; modes: OpenMode[]; onSheet: (sheet: Sheet) => void }) {
+  const { mode, tagMode, team, selected } = props;
   const recent = useRecentFighters(props.roster);
-  const [sheet, setSheet] = useState<Sheet>(null);
   const opponentsLabel = useId();
-  const close = () => setSheet(null);
   const current = modes.find((m) => m.id === mode) ?? modes[0];
   const power = fighterPowers(selected.rulesText)[0];
   const teamNames = team.map((id) => firstName(props.fighterById(id))).join(", ");
@@ -181,10 +180,7 @@ export function PlayPhone(props: Props) {
   const summary = useCareerSummary();
   const merit = props.difficulty && summary && !summary.openDojo ? setupMeritPreview(mode, props.difficulty) : null;
   const [powerOpen, setPowerOpen] = useState(false);
-  const missing = 3 - team.length;
-  return <main className="playtest-shell playtest-shell--setup shell play-phone">
-    <h1 className="sr-only">Choose your fight</h1>
-    <section className="play-ticket-phone" aria-label="Your match">
+  return <section className="play-ticket-phone" aria-label="Your match">
       <span className="play-ticket-phone__tape" aria-hidden="true" />
       <div className="play-ticket-phone__art">
         {tagMode ? <span className="play-phone-team" aria-hidden="true">{[0, 1, 2].map((slot) => { const fighter = team[slot] ? props.fighterById(team[slot]) : undefined; return <span key={slot} className={`play-phone-team__slot${fighter ? " is-filled" : ""}`}>{fighter ? <img src={fighterArt(fighter)} alt="" /> : <b>{slot + 1}</b>}</span>; })}</span>
@@ -195,7 +191,7 @@ export function PlayPhone(props: Props) {
         <b className={`play-ticket-phone__name${tagMode ? " is-team" : ""}`} aria-live="polite">{tagMode ? (team.length ? teamNames : "Pick three") : firstName(selected)}</b>
         {!tagMode && power && <FighterAbility power={power} powerOpen={powerOpen} onToggle={() => setPowerOpen(!powerOpen)} />}
         <div className="play-ticket-phone__actions">
-          <button type="button" className="play-phone-row is-compact" onClick={() => setSheet("fighter")} aria-haspopup="dialog">
+          <button type="button" className="play-phone-row is-compact" onClick={() => onSheet("fighter")} aria-haspopup="dialog">
             <b>{tagMode ? (team.length ? "Change team" : "Pick team") : "Change fighter"}</b><span className="play-phone-row__go" aria-hidden="true">›</span>
           </button>
           <button type="button" className="play-phone-roll" onClick={props.onRoll} aria-label={tagMode ? "Random team" : "Random fighter"} aria-keyshortcuts="R" title="Random (R)"><Die /><span>Random</span></button>
@@ -204,20 +200,35 @@ export function PlayPhone(props: Props) {
       {recent.length > 0 && !tagMode && <RecentFighters recent={recent} selectedId={selected.id} onPick={props.onPick} />}
       <div className="play-ticket-phone__rows">
         {modes.length > 1
-          ? <button type="button" className="play-phone-row" onClick={() => setSheet("game")} aria-haspopup="dialog"><span className="play-phone-label">Game</span><b>{current?.name}</b><span className="play-phone-row__go" aria-hidden="true">›</span></button>
+          ? <button type="button" className="play-phone-row" onClick={() => onSheet("game")} aria-haspopup="dialog"><span className="play-phone-label">Game</span><b>{current?.name}</b><span className="play-phone-row__go" aria-hidden="true">›</span></button>
           : <p className="play-phone-row is-static"><span className="play-phone-label">Game</span><b>{current?.name}</b></p>}
-        <button type="button" className="play-phone-row" onClick={() => setSheet("rules")} aria-haspopup="dialog"><span className="play-phone-label">Rules</span><b>{rules}</b>{props.difficulty && <small className="play-phone-row__extra">{DIFFICULTIES[props.difficulty].label} opponent{merit && <span> · {merit.lossMerit}–{merit.winMerit} base Merit</span>}</small>}<span className="play-phone-row__go" aria-hidden="true">›</span></button>
+        <button type="button" className="play-phone-row" onClick={() => onSheet("rules")} aria-haspopup="dialog"><span className="play-phone-label">Rules</span><b>{rules}</b>{props.difficulty && <small className="play-phone-row__extra">{DIFFICULTIES[props.difficulty].label} opponent{merit && <span> · {merit.lossMerit}–{merit.winMerit} base Merit</span>}</small>}<span className="play-phone-row__go" aria-hidden="true">›</span></button>
         {props.opponents && <div className="play-phone-row play-phone-opponents"><label className="play-phone-label" htmlFor={opponentsLabel}>Opponents</label><select id={opponentsLabel} value={props.opponents.value} onChange={(event) => props.opponents?.onChange(Number(event.target.value))}>{[2, 3, 4, 5].map((count) => <option key={count} value={count}>{count} computer opponents</option>)}</select><small className="play-phone-row__extra">{props.opponents.value + 1} fighters including you</small></div>}
         <CollectionRow />
       </div>
-    </section>
-    {props.matchBrief}
-    <div className="play-phone-launch">
-      {disabled
-        ? <button type="button" className="play-phone-fight is-waiting" aria-haspopup="dialog" onClick={() => setSheet("fighter")}>{`Pick ${missing} more fighter${missing === 1 ? "" : "s"}`}</button>
-        : <button type="button" className="button primary play-phone-fight" onClick={onLaunch}>{startLabel} <span aria-hidden="true">→</span></button>}
-    </div>
-    <Elsewhere specials={props.specials} />
+  </section>;
+}
+
+export function PlayPhone(props: Props) {
+  const { mode, onMode, tagMode, team, startLabel, disabled, onLaunch } = props;
+  const modes = useOpenModes(props.formats);
+  const [sheet, setSheet] = useState<Sheet>(null);
+  const close = () => setSheet(null);
+  const missing = 3 - team.length;
+  // On a phone held upright the page is one screen (mobile app-feel #1): Start is its action row, the ticket and the
+  // other ways to play scroll above it. Elsewhere (sideways, a portrait tablet) Start stays pinned under the ticket.
+  const screen = usePfScreen();
+  const ticket = <MatchTicket props={props} modes={modes} onSheet={setSheet} />;
+  const launch = <div className="play-phone-launch">
+    {disabled
+      ? <button type="button" className="play-phone-fight is-waiting" aria-haspopup="dialog" onClick={() => setSheet("fighter")}>{`Pick ${missing} more fighter${missing === 1 ? "" : "s"}`}</button>
+      : <button type="button" className="button primary play-phone-fight" onClick={onLaunch}>{startLabel} <span aria-hidden="true">→</span></button>}
+  </div>;
+  return <main className={`playtest-shell playtest-shell--setup shell play-phone${screen ? " is-screen" : ""}`}>
+    <h1 className="sr-only">Choose your fight</h1>
+    {screen
+      ? <PfScreen action={launch}>{ticket}{props.matchBrief}<Elsewhere specials={props.specials} /></PfScreen>
+      : <>{ticket}{props.matchBrief}{launch}<Elsewhere specials={props.specials} /></>}
     <PhoneSheet title="Pick a game" open={sheet === "game"} onClose={close}><GameTiles modes={modes} mode={mode} onChoose={(id) => { onMode(id); close(); }} /></PhoneSheet>
     <PhoneSheet title={tagMode ? "Pick your team" : "Pick your fighter"} open={sheet === "fighter"} onClose={close}><FighterSheet {...props} /></PhoneSheet>
     <PhoneSheet title="Rules & difficulty" open={sheet === "rules"} onClose={close}>{props.settingsPanel}</PhoneSheet>

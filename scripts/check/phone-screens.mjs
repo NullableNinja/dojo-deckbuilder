@@ -6,7 +6,7 @@
 // upright sizes (below), light and dark, with a Level 30 save so every screen is open.
 import { saveEntries, veteranSave } from "../measure/perf-audit.mjs";
 
-export const SCREEN_PAGES = ["#cases", "#collection", "#ladder"];
+export const SCREEN_PAGES = ["#cases", "#collection", "#ladder", "#play"];
 // Tall phones, and short ones with their browser bars showing (iPhone SE and iPhone 15 in Safari, a small Android):
 // on the short ones a screen may fall back to the page flow, but its action must still be on screen.
 export const SCREEN_SIZES = [[320, 568], [375, 553], [360, 640], [390, 664], [320, 700], [360, 800], [390, 844], [412, 915]];

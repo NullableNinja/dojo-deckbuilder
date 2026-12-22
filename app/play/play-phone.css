@@ -161,12 +161,17 @@
      height out among its rows, so a padded collar would move them. */
   .play-phone-launch::after { content: ""; position: absolute; inset: calc(-1 * var(--pf-pinned-collar)); z-index: -1; }
   .play-phone-launch .play-phone-fight { margin: 4px 0; }
-  @media (min-width: 680px) and (max-height: 520px) and (pointer: coarse) {
+  @media (min-width: 560px) and (max-height: 520px) and (pointer: coarse) {
     .play-phone { gap: 10px; padding-bottom: 12px; }
     .play-ticket-phone { grid-template-columns: minmax(72px, 100px) minmax(0, 1fr) minmax(0, 1fr); }
-    .play-ticket-phone__rows { grid-column: 3; grid-row: 1 / span 2; }
+    .play-ticket-phone__rows { grid-column: 3; grid-row: 1 / span 2; align-content: start; gap: 6px; }
     .play-ticket-phone__recent { grid-column: 1 / span 2; }
     .play-phone-launch .play-phone-fight { min-height: 48px; }
+    /* Sideways the Start strip is pinned over the page: each row is one line ("Game  Quick Duel  ›"), so all three end
+       above it and none hides behind it (mobile app-feel; the Cards row sat under the strip). Rules keeps its Merit line. */
+    .play-ticket-phone__rows .play-phone-row { min-height: 44px; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "label value change"; gap: 0 10px; padding: 4px 10px; }
+    .play-ticket-phone__rows .play-phone-row:has(.play-phone-row__extra) { grid-template-areas: "label value change" "extra extra change"; }
+    .play-ticket-phone__rows .play-phone-row__extra { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   }
 }
 
@@ -190,4 +195,14 @@
   }
   @keyframes play-sheet-up { from { transform: translateY(30%); opacity: .4; } }
   @keyframes play-sheet-dim { from { opacity: 0; } }
+}
+
+/* A phone held upright (mobile app-feel #1): Play is one screen. Start is the screen's action row, so it is not pinned
+   over the page, and the page's own foot room is no longer dead space under it. */
+@layer responsive {
+  @media (max-width: 760px) and (min-height: 501px) {
+    .play-phone.is-screen .pf-screen-action .play-phone-launch { position: static; box-shadow: none; }
+    .play-phone.is-screen .pf-screen-action .play-phone-launch::after { content: none; }
+    .play-phone.is-screen .pf-screen-action .play-phone-fight { margin: 0; }
+  }
 }
