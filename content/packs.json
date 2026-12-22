@@ -329,9 +329,10 @@
       "saga": 1.9
     },
     "storyReplay": {
-      "summary": "Replaying a story chapter you have already finished (owner, Dec 12: \"maybe 1 replay for 50% and then subsequent replays gain no merit\"). The career counts each chapter's finishes (a won chapter bout in the Classic boards, a won boss in Story Mode v2); a bout's Merit is paid at meritShares[finishes so far], the last share for every finish beyond: the first finish in full, the first replay at half, every later replay at nothing. The chapter stays playable. Only Merit changes. events: the story chapters' event kinds.",
+      "summary": "Replaying a story chapter you have already finished (owner, Dec 12: \"maybe 1 replay for 50% and then subsequent replays gain no merit\"). The career counts each chapter's finishes (a won chapter bout in the Classic boards, a won boss in Story Mode v2); a bout's Merit is paid at meritShares[finishes so far], the last share for every finish beyond: the first finish in full, the first replay at half, every later replay at nothing. The chapter stays playable. Only Merit changes. events: the story chapters' event kinds. slotShares (lead, Dec 22): each fight of a chapter (the receipt's `slot`: lap, board tile or the run's nth event fight, and kind) pays its Merit at slotShares[its pays so far] across runs, won or lost, and Tickets and Stubs on its first pay only, so Story pays for its content once over; the lower of the two shares applies.",
       "events": ["story", "saga"],
-      "meritShares": [1, 0.5, 0]
+      "meritShares": [1, 0.5, 0],
+      "slotShares": [1, 0.5, 0]
     },
     "fieldTestRun": {
       "summary": "A Field Test run that ends (passed or not) files one commendation: Merit for each floor cleared, a bonus for passing, and a bonus the first time each fighter passes. It scales with the bouts you fought yourself (an auto-battled bout counts at the auto-battle table's share), and its Booster Tickets need at least ticketsNeedFoughtShare of the bouts fought yourself. Bouts are paid as matches on top.",
