@@ -1,0 +1,18 @@
+// The Story board's focus guard (A11Y-D26): focus a closed sheet or a finished reel drops goes to the dock's next move,
+// never to the Autopilot control (keyboard focus there holds Auto). The shell check (scripts/check/reel-watch.mjs)
+// plays it in a browser; this pins the wiring.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+
+test("the board lands dropped focus on its next move, never on the Autopilot control", () => {
+  const guard = read("app/story/board-focus.ts");
+  assert.match(guard, /root\.querySelector<HTMLElement>\(NEXT_MOVE\) \?\? root\.querySelector<HTMLElement>\(STOP\) \?\? root\.querySelector<HTMLElement>\(DOCK_CONTROL\)/);
+  assert.match(guard, /DOCK_CONTROL = "[^"]*:not\(\.saga-autopilot \*\)"/, "the Autopilot control holds Auto while it has keyboard focus");
+  assert.doesNotMatch(guard, /saga-autopilot-cue/);
+  assert.match(guard, /document\.querySelector\("dialog:modal"\)\) return;/, "an open modal keeps its own focus");
+  assert.match(guard, /landFocus\(boardTarget\(root\)\)/, "only on a page the player has used (app/ui/focus-landing.ts)");
+  assert.match(read("app/story/story-play.tsx"), /useBoardFocusGuard\(frameRef, onBoard\);/);
+});

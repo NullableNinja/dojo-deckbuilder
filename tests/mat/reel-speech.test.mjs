@@ -30,7 +30,9 @@ test("a reel taken back from the player says so; a coaching break is told", () =
 
 test("the reel reads its one line; the per-beat caption speaks only in Step; a modal reel opens on its heading", () => {
   const reel = readFileSync(new URL("../../app/mat/bout-reel-dialog.tsx", import.meta.url), "utf8");
-  assert.match(reel, /<p className="sr-only" aria-live="polite">\{stepping \? "" : spoken\}<\/p>/);
+  assert.match(reel, /<p className="sr-only" aria-live="polite">\{stepping \? "" : spoken\}\{finished && beat\?\.kind === "finish" && closeAfterMs !== undefined \? ` \$\{nextFightWords\(KO_HOLD_MS \* scale \+ closeAfterMs\)\}` : ""\}<\/p>/, "the K.O. line says when the next fight starts");
+  assert.match(reel, /press any key or tap to stay/, "and how to stay (WCAG 2.2.1)");
+  assert.match(reel, /setTimeout\(\(\) => \{ if \(!handled\.current\) onClose\(\); \}, closeAfterMs\)/, "a key or a tap in the reel holds the close");
   assert.match(reel, /<p className="bout-reel__caption" aria-live=\{stepping \? "polite" : "off"\}>/);
   assert.match(reel, /openModal\(dialog\);\n\s*headingRef\.current\?\.focus\(\{ preventScroll: true \}\);/, "never a toggle or a speed the player did not pick");
   assert.match(reel, /<h2 id=\{titleId\} ref=\{headingRef\} tabIndex=\{-1\}>/);

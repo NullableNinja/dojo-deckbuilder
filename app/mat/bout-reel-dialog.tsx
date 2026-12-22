@@ -191,7 +191,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
       </p>)}</div>}
     </BoutReel>
     {(beat?.status ?? startStatus) && <ReelStatusStrip status={(beat?.status ?? startStatus)!} round={beat?.round ?? 1} hp={hp} fighters={fighters} />}
-    <p className="sr-only" aria-live="polite">{stepping ? "" : spoken}</p>
+    <p className="sr-only" aria-live="polite">{stepping ? "" : spoken}{finished && beat?.kind === "finish" && closeAfterMs !== undefined ? ` ${nextFightWords(KO_HOLD_MS * scale + closeAfterMs)}` : ""}</p>
     <p className="bout-reel__caption" aria-live={stepping ? "polite" : "off"}>{!beat && resumedAt ? `Handed back, round ${resumedAt}: your agent plays on.` : captionFor(beat, fighters, cardName, blockedRun(beats, index))}
       {talk && <span className="sr-only">{talk.map((line, side) => line ? ` ${fighters[side].name}: “${line}”` : "").join("")}</span>}
       {(called || beat?.folded) && <span className="sr-only">{beat?.folded?.map((rider) => ` ${captionFor(rider, fighters, cardName)}`).join("")}{called?.map((line) => ` ${ANNOUNCERS[line.voice].name}: ${line.text}`).join("")}</span>}</p>
@@ -216,6 +216,9 @@ function useSpokenLine(beats: readonly ReelBeat[], index: number, fighters: read
   if (line !== null) said.current = line;
   return ready ? said.current : "";
 }
+
+/** An Auto-continue reel says when it moves on, and that a key or a tap keeps it (the lead's call on WCAG 2.2.1). */
+const nextFightWords = (ms: number) => { const seconds = Math.max(1, Math.round(ms / 1000)); return `Next fight in ${seconds} ${seconds === 1 ? "second" : "seconds"}; press any key or tap to stay.`; };
 
 /** The playback rate as a factor on every duration (Step plays a beat at 2x, then waits for Next beat). */
 const playbackScale = (speeds: boolean, rate: ReelSpeed, fast: boolean) => speeds ? (rate === 0 ? 0.5 : 1 / rate) : fast ? 0.5 : 1;

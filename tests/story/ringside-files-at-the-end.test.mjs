@@ -60,7 +60,7 @@ test("See the report opens the bout's payroll (the mat's slip), then goes back t
 test("Ringside files through the rule at the last beat, and the report button only closes the reel", () => {
   const watch = read("app/story/story-watch.tsx");
   assert.match(watch, /fileOnceAtEnd\(/, "SagaWatch uses the rule");
-  assert.match(watch, /const onBeat = useCallback\(\(index: number\) => \{\s*speeds\.beat\(index\);[\s\S]*?filing\.beat\(index, last\);\s*\}/, "every beat goes through it, so the last one files");
+  assert.match(watch, /const onBeat = useCallback\(\(index: number\) => \{\s*speeds\.beat\(index\);[\s\S]*?filing\.beat\(index, last\);\s*(?:\/\/[^\n]*\n\s*)?if \(index >= last\) setPaid\(filing\.close\(\) \|\| null\);\s*\}/, "every beat goes through it, so the last one files, and the reel says what it paid");
   assert.match(watch, /const paid = filing\.close\(\);/, "closing files only if the end did not");
   const home = read("app/story/story-home.tsx");
   assert.match(home, /<SagaWatch [^>]*onFile=\{\(result\) => watching\.file\(\{ \.\.\.result, how: "watched" \}\)\}/, "the result is filed while the reel still shows it");

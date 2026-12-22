@@ -23,6 +23,8 @@
 //     (scripts/check/term-info-targets.mjs).
 //   - moving between pages announces the new page once and strands no focus; no view transition under reduced motion
 //     (scripts/check/route-moves.mjs).
+//   - a watched Auto bout speaks a few lines, not every hit, and focus is never stranded from one reel to the next
+//     (scripts/check/reel-watch.mjs).
 //
 //   npm run build && npm run shell:check   (build and check with the same GITHUB_REPOSITORY, or neither)
 //   npm run shell:check -- --base http://localhost:4700/dojo-deckbuilder/   (an already running server)
@@ -37,6 +39,7 @@ import { checkPhoneScreens } from "./phone-screens.mjs";
 import { checkLiveBoutOverModal } from "./live-bout-over-modal.mjs";
 import { checkTermInfoTargets } from "./term-info-targets.mjs";
 import { checkRouteMoves } from "./route-moves.mjs";
+import { checkReelWatch } from "./reel-watch.mjs";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const args = process.argv.slice(2);
@@ -82,6 +85,7 @@ let phoneScreens = 0;
 let liveBoutViews = 0;
 let termChips = 0;
 let routeMoves = 0;
+let reelWatches = 0;
 try {
   for (const [width, height] of SIZES) for (const theme of THEMES) {
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, serviceWorkers: "block" });
@@ -275,9 +279,10 @@ try {
   termChips = await checkTermInfoTargets(browser, server.base, failures);
   // Moving between pages announces the new page once and strands no focus (A11Y-D25): scripts/check/route-moves.mjs.
   routeMoves = await checkRouteMoves(browser, server.base, failures);
+  reelWatches = await checkReelWatch(browser, server.base, failures);
 } finally {
   await browser.close();
   server.stop();
 }
 if (failures.length) { console.error(failures.join("\n")); process.exit(1); }
-console.log(`shell check: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${routeMoves} page moves announced once, all clear`);
+console.log(`shell check: ${SIZES.length * THEMES.length * PAGES.length} page views, ${SIZES.length * THEMES.length} Desk and ID card openings, PLAY on top at 3 phone widths, ${dockControls} controls clear of pinned docks, ${phoneScreens} phone screens whole, the live pop-up usable under a sheet in ${liveBoutViews} views, ${stands} standing cards clear of the hand, ${termChips} term chips clear, ${routeMoves} page moves announced once, ${reelWatches} watched Auto chain spoken briefly, all clear`);
