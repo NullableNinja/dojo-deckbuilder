@@ -37,6 +37,7 @@ export function useNearViewport<T extends Element>(margin: string, immediate = f
       return observer;
     };
     let observer = watch();
+    let frame = 0;
     const rewatch = () => {
       const next = scrollRoot(target);
       if (next === root) return;
@@ -44,8 +45,10 @@ export function useNearViewport<T extends Element>(margin: string, immediate = f
       root = next;
       observer = watch();
     };
-    window.addEventListener("resize", rewatch);
-    return () => { window.removeEventListener("resize", rewatch); observer.disconnect(); };
+    // Checked two frames after the resize: the new media rules, and so which box scrolls, settle after the event.
+    const onResize = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { frame = requestAnimationFrame(rewatch); }); };
+    window.addEventListener("resize", onResize);
+    return () => { window.removeEventListener("resize", onResize); cancelAnimationFrame(frame); observer.disconnect(); };
   }, [margin, ready]);
   return [ref, ready] as const;
 }
