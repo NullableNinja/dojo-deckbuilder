@@ -6,14 +6,13 @@
 // shreds are skipped and the number simply appears and fades.
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import "./hit-feedback.css";
-import { hitScale } from "./hit-size.ts";
+import { impactOf } from "./impact.ts";
+import { HEAVY_DAMAGE } from "./pose-map.ts";
 
 export type Impact = { side: "human" | "computer"; zone: string | null; damage: number; ko: boolean; reversal: boolean };
 type Float = { key: number; amount: number };
 
 const ZONE_ROW: Record<string, string> = { High: "24%", Mid: "50%", Low: "76%" };
-const HEAVY = 7;
-
 
 /** Floating numbers for HP changes; cleared after their animation so the DOM stays small. */
 function useHpFloats(hp: number) {
@@ -32,10 +31,12 @@ function useHpFloats(hp: number) {
   return floats;
 }
 
-export function HitFeedback({ hp, impact, impactKey, still }: { hp: number; impact?: Impact | null; impactKey?: number; still: boolean }) {
+/** The HP number's size reads from the hit's share of the fighter's full HP (app/mat/impact.ts), as the bout reel's pop
+ *  does. Heavy stays the shared 7+ of the poses and the tear sound, so the mark, the flinch and the sound agree. */
+export function HitFeedback({ hp, maxHp, impact, impactKey, still }: { hp: number; maxHp: number; impact?: Impact | null; impactKey?: number; still: boolean }) {
   const floats = useHpFloats(hp);
   const blocked = impact ? impact.damage <= 0 : false;
-  const heavy = impact ? impact.damage >= HEAVY || impact.ko : false;
+  const heavy = impact ? impact.damage >= HEAVY_DAMAGE || impact.ko : false;
   const row = impact?.zone ? ZONE_ROW[impact.zone] ?? "50%" : "50%";
   const shreds = impact && !blocked && !still ? Math.min(14, 4 + impact.damage) : 0;
   return <span className={`hit-fx${still ? " is-still" : ""}`} aria-hidden="true">
@@ -45,7 +46,7 @@ export function HitFeedback({ hp, impact, impactKey, still }: { hp: number; impa
         : <><i className="hit-fx__burst" /><i className="hit-fx__slash" /><i className="hit-fx__slash hit-fx__slash--cross" /></>}
       {Array.from({ length: shreds }, (_, bit) => <i key={bit} className="hit-fx__shred" style={{ "--a": `${(bit * 137) % 360}deg`, "--d": `${46 + ((bit * 29) % 38)}px`, "--s": `${0.7 + ((bit * 7) % 5) / 10}` } as CSSProperties} />)}
     </span>}
-    {floats.map((float) => <span key={float.key} className={`hit-fx__number ${float.amount < 0 ? "is-loss" : "is-gain"}${float.amount <= -HEAVY ? " is-heavy" : ""}`} style={{ "--row": impact?.zone && float.amount < 0 ? row : "38%", "--hit-scale": hitScale(float.amount) } as CSSProperties}>
+    {floats.map((float) => <span key={float.key} className={`hit-fx__number ${float.amount < 0 ? "is-loss" : "is-gain"}${float.amount <= -HEAVY_DAMAGE ? " is-heavy" : ""}`} style={{ "--row": impact?.zone && float.amount < 0 ? row : "38%", "--hit-scale": impactOf(Math.abs(float.amount), maxHp).scale } as CSSProperties}>
       {float.amount > 0 ? "+" : "−"}{Math.abs(float.amount)}<small>HP</small>
     </span>)}
   </span>;

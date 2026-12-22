@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { fileCampaignWin } from "../career/campaign-rewards";
 import { useDossier } from "../career/living-dojo-load";
+import "../today/quarterly-verdict.css"; // the `.qr-verdict` box
 
 const filed = new WeakSet<object>();
 
@@ -19,7 +20,7 @@ export function ClassicChapterVerdict({ game, eventId, won }: { game: object; ev
     setDone(true);
   }, [dossier, node]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!dossier?.campaign || !node) return null;
-  // The verdict box the other special matches use (app/today/quarterly-review.css .qr-verdict).
+  // The verdict box the exam and the review report use (app/today/quarterly-verdict.css .qr-verdict).
   return <section className="qr-verdict" aria-label="Story Mode chapter">
     <span className="eyebrow">{dossier.name} · {dossier.campaign.title}</span>
     <p role="status">{won ? <><b>Chapter won.</b> {node.title}{done ? " is filed in their Personnel File." : " is on file."}</> : <><b>Not won.</b> {node.title} stays open.</>}</p>

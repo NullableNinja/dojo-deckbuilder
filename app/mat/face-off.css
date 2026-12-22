@@ -44,6 +44,8 @@
 .face-off-bubble.is-writes { border-style: dashed; font-family: var(--pf-mono); font-weight: 600; }
 .face-off-bubble.is-writes small { display: block; color: #526157; font: 700 10px/1.2 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
 .face-off-bubble.is-captioned em { font-style: italic; font-weight: 600; }
+/* The brief face-off (Orientation Day): both bubbles pop together at .2s for .1s (BRIEF_BUBBLE_AT_MS, app/mat/face-off-bell.ts). */
+@media (prefers-reduced-motion: no-preference) { .face-off.is-brief:not(.is-still) .face-off-bubble { animation: face-off-pop .1s .2s both; } }
 @media (prefers-reduced-motion: reduce) { .face-off.is-conversation .face-off-fighter, .face-off.is-conversation .face-off-bubble { transition: none; animation: none; transform: none; } }
 
 /* LD-02: the one in-match line, a paper speech bubble by the speaker's side. It never takes a click. */

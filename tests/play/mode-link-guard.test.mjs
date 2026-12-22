@@ -28,7 +28,7 @@ const HOSTED_IN = {
   "app/learn/kata-mat.tsx": "kata", "app/learn/kata-page.tsx": "kata",
   "app/play/friend-table.tsx": "duel", "app/play/friends-page.tsx": "duel", "app/play/office-memos/memo-builder.tsx": "duel",
   "app/result/case-verdict.tsx": "cases",
-  "app/today/job-board-page.tsx": "jobs", "app/today/job-verdict.tsx": "jobs", "app/today/quarterly-review-panel.tsx": "review", "app/today/today-schedule.tsx": "today",
+  "app/today/job-board-page.tsx": "jobs", "app/today/job-verdict.tsx": "jobs", "app/today/quarterly-review-panel.tsx": "review", "app/today/quarterly-verdict.tsx": "review", "app/today/today-schedule.tsx": "today",
 };
 
 /** Modules whose way in is checked somewhere else, and where. */

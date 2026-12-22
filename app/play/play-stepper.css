@@ -66,7 +66,7 @@
   .play-ready__replays { min-height: 44px; }
   .play-ready__go { min-height: 48px; white-space: nowrap; }
   /* The ready bar owns the bottom edge at every width: the Top button steps aside so it never covers Fight. */
-  body:has(.play-ready) .back-to-top { display: none; }
+  body[data-shows-play-ready] .back-to-top { display: none; }
 
   /* Phone landscape (mobile audit mat-6): the ready bar is one slim row (its summary on one line, Fight beside it), so
      with the top bar and the Thumb Tabs it no longer leaves a 200px window for the ticket. */
