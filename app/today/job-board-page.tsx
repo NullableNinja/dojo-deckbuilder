@@ -27,6 +27,7 @@ import { visitStorage } from "../platform/save-store";
 import { currentWorldFlags } from "../story/world-state.ts";
 import { DetailModal } from "../ui/detail-modal";
 import { PageTabs, type PageTab } from "../ui/page-tabs";
+import { AutoPayLine } from "../career/auto-pay-line";
 
 type Card = { catalogId: string; name: string };
 const CARDS = (cardsJson as unknown as { cards: Card[] }).cards;
@@ -173,6 +174,7 @@ function ContractRow({ posting, today, fighterId, chooseFighter, expanded, rerol
         </ul>
         <button type="button" className="button primary job-start" onClick={needsFighter ? chooseFighter : take}>{needsFighter ? "Choose another fighter" : action}</button></div>
         <FeeForecast posting={posting} />
+        {!posting.done && <AutoPayLine className="job-auto-pay" />}
       </div>}
   </article>;
 }
