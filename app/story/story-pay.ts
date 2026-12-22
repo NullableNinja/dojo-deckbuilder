@@ -9,6 +9,9 @@ import { timesheetExemptWords } from "../career/timesheet-words.ts";
 import { boutMerit, type BoutMerit } from "../result/finished-bouts.ts";
 import { replayMeritLine } from "../replay/replay-merit.ts";
 
+/** Story Mode v2's match event kind (app/story/story-launch.ts SAGA_EVENT). */
+const SAGA_EVENT = "saga";
+
 /**
  * Files the receipt through the reward door (once per bout: the career refuses an id it has paid). The door is the
  * career gate: without a career it pays nothing and says why. Null without a receipt.
@@ -38,11 +41,18 @@ export function meritNote(pay: BoutMerit | undefined) {
   return NO_MERIT[pay.reason ?? "open-dojo"] ?? "0 Merit for this bout";
 }
 
+/** How the bout card words Watch's and Quick-file's rate: the same as by hand while Story's Auto pays as by hand. */
+function autoRateWords(share: number) {
+  if (share >= 1) return { autoRate: "Fight it yourself, Watch or Quick-file: every way earns the same Merit and level credit", autoWay: "Full Merit rate" };
+  const percent = Math.round(100 * share);
+  return { autoRate: `Hand play earns the full rate. Watch and Quick-file start at the ${percent}% Auto rate. Take over to raise it for the turns you play`, autoWay: `${percent}% Auto rate` };
+}
+
 export function storyPayTerms(chapterId: string | undefined, chapterWon: boolean) {
   const rules = economy.packs.earnRules;
   return {
     minRounds: Number(rules.eligibility.minimumCompletedRounds),
-    autoPercent: Math.round(100 * Number(rules.autoPlay.allAutoMeritShare)),
-    replay: chapterId ? replayMeritLine("saga", chapterId, chapterWon ? 1 : 0) : null,
+    ...autoRateWords(economy.autoMeritShare(SAGA_EVENT)),
+    replay: chapterId ? replayMeritLine(SAGA_EVENT, chapterId, chapterWon ? 1 : 0) : null,
   };
 }

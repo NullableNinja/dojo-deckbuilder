@@ -250,6 +250,8 @@ type Economy = {
   lifetimeMerit(state: CareerState | null): number;
   /** The share of a source's Merit that counts toward the Clearance Level. */
   clearanceWeight(source: string): number;
+  /** The share of hand pay a match of this event kind pays with every turn on Auto (1 where Auto pays as by hand). */
+  autoMeritShare(event: string | null | undefined): number;
   timesheetRules: { dailyMerit: number; carryDays: number; sources: Record<string, { label: string; dayShare?: number; dayMerit?: number; room?: string; free?: boolean }> } | null;
   /** The Paid Time Off bank and its rules, or null without them. */
   paidTimeOff(state: CareerState): PaidTimeOffStatus | null;

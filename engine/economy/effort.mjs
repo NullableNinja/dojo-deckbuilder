@@ -1,6 +1,7 @@
 // The effort bonus (packs.json earnRules effortMeritMultiplier, eventMeritMultipliers) pays for effort (owner, Dec 13:
 // hand play out-earns Auto everywhere): Auto turns finished unwatched earn earnRules.autoPlay.unwatchedEffortShare of
-// it, and what attended turns kept is never charged to the Timesheet or weighted as unwatched. Pure.
+// it, and what attended turns kept is never charged to the Timesheet or weighted as unwatched. Event kinds whose Auto
+// pays exactly as by hand (earnRules.autoPlay.handRateEvents, Story Mode) skip every Auto cut. Pure.
 import { wholeMerit } from "./wallet.mjs";
 
 /**
@@ -32,4 +33,18 @@ export function effortParts(earn, lines, parts, autoShare) {
   const skipped = keep < 1 ? (1 - rate) / (1 - keep) : autoShare.line.unwatchedTurns / autoShare.line.turns;
   const own = rate > 0 ? wholeMerit((merit * skipped * keep) / rate) : 0;
   return parts.map((part, at) => (at === index ? Math.min(part, own) : part));
+}
+
+/**
+ * Whether Auto on a match of this event kind pays exactly as by hand (packs.json earnRules.autoPlay.handRateEvents;
+ * owner, Dec 22: Story Mode's Auto is for following the story, so it must never pay less): every line, Tickets, the
+ * effort bonus and level credit file as if the player had played every turn.
+ */
+export function autoPaysAsHand(e, event) {
+  return Boolean(event) && Boolean(e.earn.autoPlay?.handRateEvents?.includes(event));
+}
+
+/** The share of hand pay a match of this event kind pays when Auto plays every turn: 1 where Auto pays as by hand. */
+export function autoMeritShare(e, event) {
+  return autoPaysAsHand(e, event) ? 1 : Math.min(1, Math.max(0, e.earn.autoPlay?.allAutoMeritShare ?? 1));
 }
