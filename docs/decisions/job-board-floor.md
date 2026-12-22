@@ -10,7 +10,25 @@ The lead adopted these floors on Dec 22, after the Daily lane's audit, so that a
 | JBF-4 | **The cost.** 15,616 bouts (61 contracts) take **17.6 minutes** on 3 worker threads, so CI plays the board in two halves side by side: the `job-floor (1 of 2)` and `job-floor (2 of 2)` checks, each every second contract (`JOB_FLOOR_SHARD=1/2`, or `npm run jobs:floor -- --shard 1/2`). A shard clears only the listed contracts it played. The job has the same path filter as `auto-floors` (which now runs the Story floor alone) and shares its workers (`scripts/lib/worker-jobs.mjs`). | `.github/workflows/deploy-pages.yml` `job-floor` |
 | JBF-5 | **The retune is each contract's own twist,** as data. Opponents, briefs, fees and clauses are unchanged. The least change that reaches floor + 5 points was found contract by contract, in this order: the opponent's HP lowered in steps (the card says "Opponent has N HP"); then the opponent's equipment dropped; then your HP penalty removed; then 1–3 starting Focus. 51 contracts changed (45 on the board and 6 of the 7 drop-ins in `content/additions/job-board/`), and 10 already met their floor. | `contracts[].twist` in `content/job-board.json` |
 
-**Before and after**, as average win rate by tier:
+## The measure, revised (Dec 22, with two-deal Auto)
+
+`contractSetup` seeds a bout from the day and the contract alone, so every fighter on a day plays the same deal. The first measure's 32 bouts were 4 samples, not 32: a contract's rate swung by a median of 18 points (up to 28) from one set of 4 days to the next. The lead's call: four fighters on 64 days, the day-clustered 95% rule (JBF-3), and the board in two CI shards (JBF-4).
+
+At 64 days, on the blind look-ahead that weighs two deals (`docs/decisions/auto-rewards/auto-lookahead.md`), seven contracts truly failed: their whole interval sat under the floor. Each was retuned the JBF-5 way, the opponent's HP lowered 2 at a time until its rate was at least the floor + 5 points at 64 days. That is a number change only, with nothing else in the contract touched. The other six on the old known list pass, so the list is now empty.
+
+| Contract | Tier | Floor | Before (95%) | Twist before | Twist after | After (95%) |
+|---|---|---|---|---|---|---|
+| job-06 | routine | 85% | 73% (68–79) | – | opp 16 HP | 92% (88–96) |
+| job-17 | standard | 70% | 57% (50–65) | opp 18 HP | opp 12 HP | 75% (69–81) |
+| job-23 | routine | 85% | 80% (75–85) | opp 16 HP | opp 10 HP | 94% (91–97) |
+| job-29 | standard | 70% | 60% (54–65) | opp 20 HP | opp 14 HP | 81% (76–86) |
+| job-30 | hazardous | 40% | 34% (29–39) | opp 14 HP, opp gear, you 20 HP | opp 10 HP, opp gear, you 20 HP | 52% (46–59) |
+| job-34 | routine | 85% | 68% (61–75) | opp 22 HP | opp 12 HP | 94% (90–97) |
+| job-46 | routine | 85% | 73% (68–78) | – | opp 18 HP | 93% (90–96) |
+
+**Near the floor** (rate under it, interval reaching it; reported, not failed): job-14, job-21, job-22, job-24, job-38, job-47, job-53, job-54, job-v03-belt-return, job-v03-crew-record and job-v03-roof-repaired. The per-contract table below is the first retune's, at 32 bouts.
+
+**Before and after** (the first retune), as average win rate by tier:
 
 | Tier | Before | After | Lowest after |
 |---|---|---|---|
