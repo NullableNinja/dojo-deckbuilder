@@ -52,6 +52,41 @@ export type PoolWorker = { postMessage: (message: unknown) => void; terminate: (
 type Job = { message: Record<string, unknown>; rank: QueueRank; tag?: string; resolve: (value: never) => void; reject: (error: Error) => void };
 type Slot = { worker: PoolWorker; job: (Job & { id: number }) | null; watchdog: unknown };
 
+type Timers = { setTimer: (run: () => void, ms: number) => unknown; clearTimer: (timer: never) => void };
+
+/**
+ * The pool's idle stops, re-armed after every change: with nothing queued or running, the extra workers stop first
+ * (after `extraIdleMs`), then the first one (after `idleMs`).
+ */
+function idleStops({ queue, slots, idleMs, extraIdleMs, setTimer, clearTimer }: { queue: readonly unknown[]; slots: Slot[]; idleMs: number; extraIdleMs: number } & Timers) {
+  let timers: unknown[] = [];
+  const stop = (keep: number) => { for (const slot of slots.splice(keep)) slot.worker.terminate(); };
+  return () => {
+    for (const timer of timers) clearTimer(timer as never);
+    timers = [];
+    if (queue.length || !slots.length || slots.some((slot) => slot.job)) return;
+    if (slots.length > 1) timers.push(setTimer(() => stop(1), extraIdleMs));
+    timers.push(setTimer(() => { stop(0); timers = []; }, idleMs));
+  };
+}
+
+/** Edits to the requests still waiting: bring some forward, or cancel a rank of them. */
+function queueEdits(queue: Job[], enqueue: (job: Job) => void, watchIdle: () => void) {
+  return {
+    /** Brings the waiting requests tagged `tag` forward to `rank` (a screen now waits on what was measured ahead). */
+    promote(tag: string, rank: QueueRank) {
+      const moving = queue.filter((job) => job.tag === tag);
+      for (const job of moving) { queue.splice(queue.indexOf(job), 1); enqueue({ ...job, rank }); }
+    },
+    /** Cancels every waiting request of `rank`, failing it with `why`; requests already running finish. */
+    cancel(rank: QueueRank, why: string) {
+      const cancelled = queue.filter((job) => job.rank === rank);
+      for (const job of cancelled) { queue.splice(queue.indexOf(job), 1); job.reject(new Error(why)); }
+      watchIdle();
+    },
+  };
+}
+
 export function createWorkerPool({ size, spawn, idleMs = IDLE_MS, extraIdleMs = EXTRA_IDLE_MS, watchdogMs = WATCHDOG_MS, setTimer = setTimeout, clearTimer = clearTimeout }: {
   size: number; spawn: () => PoolWorker; idleMs?: number; extraIdleMs?: number; watchdogMs?: number;
   setTimer?: (run: () => void, ms: number) => unknown; clearTimer?: (timer: never) => void;
@@ -59,17 +94,7 @@ export function createWorkerPool({ size, spawn, idleMs = IDLE_MS, extraIdleMs = 
   const queue: Job[] = [];
   const slots: Slot[] = [];
   let nextId = 1;
-  let idleTimers: unknown[] = [];
-
-  // Idle: the extra workers stop first (after extraIdleMs), then the first one (after idleMs).
-  const stop = (keep: number) => { for (const slot of slots.splice(keep)) slot.worker.terminate(); };
-  const watchIdle = () => {
-    for (const timer of idleTimers) clearTimer(timer as never);
-    idleTimers = [];
-    if (queue.length || !slots.length || slots.some((slot) => slot.job)) return;
-    if (slots.length > 1) idleTimers.push(setTimer(() => stop(1), extraIdleMs));
-    idleTimers.push(setTimer(() => { stop(0); idleTimers = []; }, idleMs));
-  };
+  const watchIdle = idleStops({ queue, slots, idleMs, extraIdleMs, setTimer, clearTimer });
 
   // A worker that fails or runs out of time is stopped and replaced, so the queue keeps moving; only its own job fails.
   const drop = (slot: Slot, why: string) => {
@@ -117,18 +142,5 @@ export function createWorkerPool({ size, spawn, idleMs = IDLE_MS, extraIdleMs = 
     });
   }
 
-  /** Brings the waiting requests tagged `tag` forward to `rank` (a screen now waits on what was measured ahead). */
-  function promote(tag: string, rank: QueueRank) {
-    const moving = queue.filter((job) => job.tag === tag);
-    for (const job of moving) { queue.splice(queue.indexOf(job), 1); enqueue({ ...job, rank }); }
-  }
-
-  /** Cancels every waiting request of `rank`, failing it with `why`; requests already running finish. */
-  function cancel(rank: QueueRank, why: string) {
-    const cancelled = queue.filter((job) => job.rank === rank);
-    for (const job of cancelled) { queue.splice(queue.indexOf(job), 1); job.reject(new Error(why)); }
-    watchIdle();
-  }
-
-  return { run, promote, cancel, size, running: () => slots.length };
+  return { run, ...queueEdits(queue, enqueue, watchIdle), size, running: () => slots.length };
 }
