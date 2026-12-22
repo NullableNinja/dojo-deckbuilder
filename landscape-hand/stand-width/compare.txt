@@ -1,0 +1,9 @@
+✗ stand-6-phone-360-dark.png: 399009 of 1152000 pixels differ, in 720x850 at 0,308
+✗ stand-6-phone-360-light.png: 401748 of 1152000 pixels differ, in 720x850 at 0,308
+✗ stand-6-phone-390-dark.png: 390472 of 1316640 pixels differ, in 780x938 at 0,308
+✗ stand-6-phone-390-light.png: 428619 of 1316640 pixels differ, in 780x938 at 0,308
+✗ stand-7-phone-390-dark.png: 558618 of 1316640 pixels differ, in 780x938 at 0,308
+✗ stand-7-phone-390-light.png: 556865 of 1316640 pixels differ, in 780x938 at 0,308
+✗ stand-7-phone-412-dark.png: 646173 of 1507920 pixels differ, in 824x1112 at 0,308
+✗ stand-7-phone-412-light.png: 652666 of 1507920 pixels differ, in 824x1112 at 0,308
+4 identical, 8 different; diff images in landscape-hand/stand-width/diff

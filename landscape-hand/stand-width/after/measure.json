@@ -1,0 +1,218 @@
+[
+ {
+  "file": "stand-7-phone-360-light.png",
+  "theme": "light",
+  "size": "phone-360",
+  "idle": {
+   "cardWidth": "128px",
+   "fanHeight": 199.1875,
+   "loose": "loose",
+   "cards": 7
+  },
+  "standing": {
+   "cardWidth": "128px",
+   "fanHeight": 199.1875,
+   "loose": "loose",
+   "cards": 7
+  },
+  "applied": "light"
+ },
+ {
+  "file": "stand-6-phone-360-light.png",
+  "theme": "light",
+  "size": "phone-360",
+  "idle": {
+   "cardWidth": "117px",
+   "fanHeight": 183.796875,
+   "loose": null,
+   "cards": 6
+  },
+  "standing": {
+   "cardWidth": "117px",
+   "fanHeight": 183.796875,
+   "loose": null,
+   "cards": 6
+  },
+  "applied": "light"
+ },
+ {
+  "file": "stand-7-phone-360-dark.png",
+  "theme": "dark",
+  "size": "phone-360",
+  "idle": {
+   "cardWidth": "128px",
+   "fanHeight": 199.1875,
+   "loose": "loose",
+   "cards": 7
+  },
+  "standing": {
+   "cardWidth": "128px",
+   "fanHeight": 199.1875,
+   "loose": "loose",
+   "cards": 7
+  },
+  "applied": "dark"
+ },
+ {
+  "file": "stand-6-phone-360-dark.png",
+  "theme": "dark",
+  "size": "phone-360",
+  "idle": {
+   "cardWidth": "117px",
+   "fanHeight": 183.796875,
+   "loose": null,
+   "cards": 6
+  },
+  "standing": {
+   "cardWidth": "117px",
+   "fanHeight": 183.796875,
+   "loose": null,
+   "cards": 6
+  },
+  "applied": "dark"
+ },
+ {
+  "file": "stand-7-phone-390-light.png",
+  "theme": "light",
+  "size": "phone-390",
+  "idle": {
+   "cardWidth": "117px",
+   "fanHeight": 183.796875,
+   "loose": null,
+   "cards": 7
+  },
+  "standing": {
+   "cardWidth": "117px",
+   "fanHeight": 183.796875,
+   "loose": null,
+   "cards": 7
+  },
+  "applied": "light"
+ },
+ {
+  "file": "stand-6-phone-390-light.png",
+  "theme": "light",
+  "size": "phone-390",
+  "idle": {
+   "cardWidth": "136px",
+   "fanHeight": 210.390625,
+   "loose": null,
+   "cards": 6
+  },
+  "standing": {
+   "cardWidth": "136px",
+   "fanHeight": 210.390625,
+   "loose": null,
+   "cards": 6
+  },
+  "applied": "light"
+ },
+ {
+  "file": "stand-7-phone-390-dark.png",
+  "theme": "dark",
+  "size": "phone-390",
+  "idle": {
+   "cardWidth": "117px",
+   "fanHeight": 183.796875,
+   "loose": null,
+   "cards": 7
+  },
+  "standing": {
+   "cardWidth": "117px",
+   "fanHeight": 183.796875,
+   "loose": null,
+   "cards": 7
+  },
+  "applied": "dark"
+ },
+ {
+  "file": "stand-6-phone-390-dark.png",
+  "theme": "dark",
+  "size": "phone-390",
+  "idle": {
+   "cardWidth": "136px",
+   "fanHeight": 210.390625,
+   "loose": null,
+   "cards": 6
+  },
+  "standing": {
+   "cardWidth": "136px",
+   "fanHeight": 210.390625,
+   "loose": null,
+   "cards": 6
+  },
+  "applied": "dark"
+ },
+ {
+  "file": "stand-7-phone-412-light.png",
+  "theme": "light",
+  "size": "phone-412",
+  "idle": {
+   "cardWidth": "131px",
+   "fanHeight": 203.390625,
+   "loose": null,
+   "cards": 7
+  },
+  "standing": {
+   "cardWidth": "131px",
+   "fanHeight": 203.390625,
+   "loose": null,
+   "cards": 7
+  },
+  "applied": "light"
+ },
+ {
+  "file": "stand-6-phone-412-light.png",
+  "theme": "light",
+  "size": "phone-412",
+  "idle": {
+   "cardWidth": "140px",
+   "fanHeight": 216,
+   "loose": null,
+   "cards": 6
+  },
+  "standing": {
+   "cardWidth": "140px",
+   "fanHeight": 216,
+   "loose": null,
+   "cards": 6
+  },
+  "applied": "light"
+ },
+ {
+  "file": "stand-7-phone-412-dark.png",
+  "theme": "dark",
+  "size": "phone-412",
+  "idle": {
+   "cardWidth": "131px",
+   "fanHeight": 203.390625,
+   "loose": null,
+   "cards": 7
+  },
+  "standing": {
+   "cardWidth": "131px",
+   "fanHeight": 203.390625,
+   "loose": null,
+   "cards": 7
+  },
+  "applied": "dark"
+ },
+ {
+  "file": "stand-6-phone-412-dark.png",
+  "theme": "dark",
+  "size": "phone-412",
+  "idle": {
+   "cardWidth": "140px",
+   "fanHeight": 216,
+   "loose": null,
+   "cards": 6
+  },
+  "standing": {
+   "cardWidth": "140px",
+   "fanHeight": 216,
+   "loose": null,
+   "cards": 6
+  },
+  "applied": "dark"
+ }
+]
